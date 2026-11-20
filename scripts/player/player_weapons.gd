@@ -1,0 +1,874 @@
+class_name PlayerWeapons
+extends Node
+## Weapon handling: equip/holster, firing modes (semi/auto/pump), magazine and
+## per-shell reloads, ammo types, ADS, recoil, spread and a procedural viewmodel.
+
+signal fired(weapon_id: String)
+signal hit_confirmed(kind: String)
+signal notice(text: String, kind: String)
+
+const HIP_POS := Vector3(0.16, -0.19, -0.44)
+const SWAP_TIME := 0.32
+
+var player: Player
+var viewmodel: Node3D
+var model: Node3D
+var arms: Node3D
+var carry_model: Node3D
+var flash: Node3D
+var flash_light: OmniLight3D
+
+var slot := ""           # "primary" | "secondary" | "" (holstered)
+var stack: ItemStack = null
+var wdef: Dictionary = {}
+var state := "idle"      # idle, drawing, holstering, reloading, pumping, lowered
+var state_t := 0.0
+var _draw_target := ""
+var ads_t := 0.0
+var _fire_cd := 0.0
+var _bloom := 0.0
+var _recoil_accum := 0.0
+var _sway_t := 0.0
+# Viewmodel animation. The "pose" is a critically damped follow of the target
+# pose (no overshoot, smooth starts/stops); the "spring" layer is underdamped
+# and receives impulses (recoil, mouse inertia, landings, reload jolts) so the
+# weapon reacts with weight and settles naturally.
+const POSE_W := 17.0
+const SPR_POS_K := 170.0
+const SPR_POS_C := 17.0
+const SPR_ROT_K := 150.0
+const SPR_ROT_C := 15.0
+var _pose_pos := Vector3.ZERO
+var _pose_pos_v := Vector3.ZERO
+var _pose_rot := Vector3.ZERO
+var _pose_rot_v := Vector3.ZERO
+var _spr_pos := Vector3.ZERO
+var _spr_pos_v := Vector3.ZERO
+var _spr_rot := Vector3.ZERO
+var _spr_rot_v := Vector3.ZERO
+var _vel_local := Vector3.ZERO
+var _sprint_w := 0.0
+var _lower_w := 0.0
+var _was_on_floor := true
+var _was_crouching := false
+var _prev_vy := 0.0
+var _arm_l: Node3D
+var _arm_l_base := Vector3.ZERO
+var _mag_rest := Vector3.ZERO
+var _mag_rest_rot := Vector3.ZERO
+var _act_rest := Vector3.ZERO
+var _semi_ready := true
+var _needs_pump := false
+var _reload_empty := false
+var _shell_loading := false
+var _reload_events: Array = []
+var _wall_pull := 0.0
+var _flash_t := 0.0
+var _lowered_for_item := false
+var pending_ammo := ""
+var shots_fired := 0
+var hits := 0
+
+func _ready() -> void:
+	viewmodel = Node3D.new()
+	viewmodel.name = "ViewModel"
+	player.camera.add_child(viewmodel)
+	player.loadout.changed.connect(_on_loadout_changed)
+
+func equip_initial() -> void:
+	var first := "primary" if player.loadout.slots["primary"] != null else ("secondary" if player.loadout.slots["secondary"] != null else "")
+	_set_weapon(first)
+	state = "drawing"
+	state_t = 0.0
+
+# ------------------------------------------------------------------ queries
+
+func is_aiming() -> bool:
+	return ads_t > 0.5 and state in ["idle", "pumping"]
+
+func target_fov() -> float:
+	var base: float = Game.settings.fov
+	if stack == null:
+		return base
+	var ads_fov := float(wdef.get("ads_fov", base))
+	if _scoped():
+		# Only a slight zoom while the optic is raised; the real magnification
+		# happens once the eye is behind the lens, so the scope body is never
+		# blown up across the screen.
+		var pre := lerpf(base, base - 6.0, _ease(ads_t))
+		return lerpf(pre, ads_fov, _ease(scope_overlay()))
+	return lerpf(base, ads_fov, _ease(ads_t))
+
+func _scoped() -> bool:
+	return stack != null and model != null and model.get_meta("sight_kind", "") == "scope"
+
+func sensitivity_mult() -> float:
+	return lerpf(1.0, target_fov() / Game.settings.fov, ads_t) if stack else 1.0
+
+func busy_with_item() -> bool:
+	return player.condition.using_item()
+
+func scope_overlay() -> float:
+	if not _scoped() or player.carrying_bulky():
+		return 0.0
+	return clampf((ads_t - 0.6) / 0.4, 0.0, 1.0)
+
+## Where the shot will actually go relative to screen centre, in degrees
+## (x = yaw left, y = pitch up). Optics draw their aim point here.
+func aim_offset_deg() -> Vector2:
+	return _aim_sway_offset()
+
+## Scope shadow / eye-box displacement in half-screen-height units, driven by
+## the recoil and inertia springs (the lens moves, the eye does not).
+func scope_shadow() -> Vector2:
+	var v := Vector2(-_spr_rot.y, -_spr_rot.x) * 1.1 + Vector2(_spr_pos.x, -_spr_pos.y) * 3.0
+	return v.limit_length(0.22)
+
+func dot_sight() -> bool:
+	return model != null and model.get_meta("sight_kind", "") == "dot" and ads_t > 0.9
+
+func ammo_def() -> Dictionary:
+	if stack == null:
+		return {}
+	return ItemDB.ammo(stack.ammo_type)
+
+func reserve_count() -> int:
+	if stack == null:
+		return 0
+	return player.loadout.count_item(stack.ammo_type)
+
+func compatible_carried_ammo() -> Array:
+	if stack == null:
+		return []
+	var out := []
+	for id in ItemDB.ammo_ids_for_caliber(wdef.caliber):
+		if player.loadout.count_item(id) > 0:
+			out.append(id)
+	return out
+
+# ------------------------------------------------------------------ equip
+
+func _on_loadout_changed() -> void:
+	# Weapon removed or swapped via inventory; bulky item picked up or dropped.
+	if player.carrying_bulky():
+		if carry_model == null:
+			_show_carry()
+		return
+	elif carry_model != null:
+		carry_model.queue_free()
+		carry_model = null
+		if slot != "":
+			_set_weapon(slot)
+			state = "drawing"
+			state_t = 0.0
+	if slot != "" and player.loadout.slots[slot] != stack:
+		_set_weapon(slot if player.loadout.slots[slot] != null else _fallback_slot())
+		state = "drawing"
+		state_t = 0.0
+	elif slot == "" and stack == null and not _lowered_for_item and state != "holstering":
+		var fb := _fallback_slot()
+		if fb != "" and state == "idle" and player.loadout.slots[fb] != null and _draw_target == "":
+			pass
+
+func _fallback_slot() -> String:
+	for s in ["primary", "secondary"]:
+		if player.loadout.slots[s] != null:
+			return s
+	return ""
+
+func _set_weapon(s: String) -> void:
+	if model:
+		model.queue_free()
+		model = null
+	slot = s
+	stack = player.loadout.slots.get(s) if s != "" else null
+	wdef = stack.def().weapon if stack else {}
+	ads_t = 0.0
+	_needs_pump = false
+	_shell_loading = false
+	pending_ammo = ""
+	if stack == null:
+		return
+	model = WeaponModels.build(wdef.model)
+	viewmodel.add_child(model)
+	_build_arms()
+	_build_flash()
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mag := model.get_node_or_null("Mag") as Node3D
+	if mag:
+		_mag_rest = mag.position
+		_mag_rest_rot = mag.rotation
+	var act := model.get_node_or_null("Action") as Node3D
+	if act:
+		_act_rest = act.position
+		act.set_meta("base_z", act.position.z)
+	# Start from the lowered "off-screen" pose so the draw animation rises in.
+	_pose_pos = HIP_POS + _LOWERED_POS
+	_pose_rot = _LOWERED_ROT
+	_pose_pos_v = Vector3.ZERO
+	_pose_rot_v = Vector3.ZERO
+	_spr_pos = Vector3.ZERO
+	_spr_pos_v = Vector3.ZERO
+	_spr_rot = Vector3.ZERO
+	_spr_rot_v = Vector3.ZERO
+	model.position = _pose_pos
+	model.rotation = _pose_rot
+
+const _LOWERED_POS := Vector3(0.06, -0.32, 0.07)
+const _LOWERED_ROT := Vector3(-0.8, 0.35, 0.55)
+
+func _build_arms() -> void:
+	_arm_l = null
+	for marker_name in ["GripR", "GripL"]:
+		var m := model.get_node_or_null(marker_name) as Marker3D
+		if m == null:
+			continue
+		var mk := MeshKit.new()
+		var right: bool = marker_name == "GripR"
+		var elbow := Vector3(0.1 if right else -0.16, -0.24, 0.32 - m.position.z * 0.2) - m.position
+		mk.box("fabric_olive" if right else "fabric_olive", Vector3.ZERO, Vector3(0.05, 0.075, 0.09), 0.015)
+		mk.box("rubber", Vector3(0, 0.0, -0.01), Vector3(0.055, 0.05, 0.07), 0.012)
+		mk.tube("fabric_tan", Vector3(0, -0.02, 0.04), elbow, 0.035, 0.05, 7)
+		mk.tube("polymer", Vector3(0, -0.02, 0.035), Vector3(0, -0.02, 0.06), 0.037, 0.037, 7)
+		var mi := mk.build_instance(false)
+		mi.position = m.position
+		model.add_child(mi)
+		if not right:
+			_arm_l = mi
+			_arm_l_base = m.position
+
+func _build_flash() -> void:
+	var mz := model.get_node_or_null("Muzzle") as Marker3D
+	flash = Node3D.new()
+	var mk := MeshKit.new()
+	for i in 4:
+		mk.push_at(Vector3.ZERO, Vector3(0, 0, i * 45.0))
+		mk.box("muzzle", Vector3(0, 0, -0.04), Vector3(0.09, 0.012, 0.1))
+		mk.pop()
+	mk.tube("muzzle", Vector3.ZERO, Vector3(0, 0, -0.14), 0.03, 0.0, 6)
+	flash.add_child(mk.build_instance(false))
+	flash.position = mz.position if mz else Vector3(0, 0, -0.5)
+	flash.visible = false
+	model.add_child(flash)
+	flash_light = OmniLight3D.new()
+	flash_light.light_color = Color(1.0, 0.75, 0.45)
+	flash_light.omni_range = 7.0
+	flash_light.light_energy = 0.0
+	flash_light.shadow_enabled = false
+	flash.add_child(flash_light)
+	flash_light.position = Vector3(0, 0, -0.1)
+
+func _show_carry() -> void:
+	if model:
+		model.visible = false
+	carry_model = ItemModels.build(player.loadout.hands.id)
+	carry_model.position = Vector3(0, -0.42, -0.62)
+	carry_model.rotation_degrees = Vector3(8, 0, 0)
+	for mi in carry_model.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	viewmodel.add_child(carry_model)
+	ads_t = 0.0
+
+func request_slot(s: String) -> void:
+	if player.carrying_bulky():
+		notice.emit("Drop the carried salvage first [G]", "info")
+		return
+	if s != "" and player.loadout.slots.get(s) == null:
+		notice.emit("No %s equipped" % Loadout.SLOT_LABEL[s].to_lower(), "info")
+		return
+	if s == slot and state != "holstering":
+		return
+	_cancel_reload()
+	_draw_target = s
+	state = "holstering"
+	state_t = 0.0
+
+func lower_for_item() -> void:
+	_lowered_for_item = true
+	_cancel_reload()
+	ads_t = 0.0
+
+func raise_after_item() -> void:
+	_lowered_for_item = false
+
+func interrupt_for_sprint() -> void:
+	if state == "reloading" and not _shell_loading:
+		return # magazine reloads continue while moving
+	ads_t = maxf(0.0, ads_t - 0.2)
+
+# ------------------------------------------------------------------ frame
+
+func _process(dt: float) -> void:
+	if player.dead:
+		return
+	var can_act := player.input_enabled and not player.ui_open
+	state_t += dt
+	_fire_cd = maxf(0.0, _fire_cd - dt)
+	_bloom = maxf(0.0, _bloom - dt * 2.5)
+	_handle_states(dt)
+	if can_act:
+		_handle_input(dt)
+	else:
+		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
+	_recover_recoil(dt)
+	_animate(dt)
+
+func _handle_states(dt: float) -> void:
+	match state:
+		"holstering":
+			if state_t >= (SWAP_TIME if stack else 0.0):
+				_set_weapon(_draw_target)
+				_draw_target = ""
+				state = "drawing"
+				state_t = 0.0
+				if stack:
+					Sfx.play("weapon_raise", -10.0)
+		"drawing":
+			var draw_time := 0.45 / float(wdef.get("handling", 1.0)) if stack else 0.0
+			if state_t >= draw_time:
+				state = "idle"
+		"reloading":
+			_process_reload()
+		"pumping":
+			if state_t >= float(wdef.get("cycle", 0.7)):
+				_needs_pump = false
+				state = "idle"
+
+func _handle_input(dt: float) -> void:
+	if Input.is_action_just_pressed("weapon_primary"):
+		request_slot("primary")
+	elif Input.is_action_just_pressed("weapon_secondary"):
+		request_slot("secondary")
+	elif Input.is_action_just_pressed("holster"):
+		request_slot("")
+	if Input.is_action_just_pressed("use_bandage"):
+		player.condition.quick_use(func(s): return s.def().get("medical", {}).get("stop_bleed", false) and float(s.def().medical.get("heal", 0)) == 0.0, "No bandages carried")
+	elif Input.is_action_just_pressed("use_medkit"):
+		player.condition.quick_use(func(s): return float(s.def().get("medical", {}).get("heal", 0)) > 0.0, "No trauma kit carried")
+	elif Input.is_action_just_pressed("use_treatment"):
+		player.condition.quick_use(func(s): return s.def().has("treatment"), "No infection treatment carried")
+	if Input.is_action_just_pressed("drop_carry") and player.carrying_bulky():
+		_drop_carry()
+	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting
+	var aim := Input.is_action_pressed("aim") and not blocked and state in ["idle", "pumping", "reloading"] and not (state == "reloading" and not _shell_loading)
+	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)))
+	ads_t = move_toward(ads_t, 1.0 if aim else 0.0, dt * ads_speed)
+	if blocked:
+		return
+	if Input.is_action_just_pressed("reload"):
+		start_reload()
+	if Input.is_action_just_pressed("cycle_ammo"):
+		_cycle_ammo()
+	var trigger := Input.is_action_pressed("fire")
+	if not trigger:
+		_semi_ready = true
+	if trigger:
+		_try_fire()
+
+func _drop_carry() -> void:
+	var s := player.loadout.unequip("hands")
+	if s and Game.raid:
+		var pos := player.global_position + player.global_transform.basis * Vector3(0, 0.3, -0.9)
+		Game.raid.spawn_loose_item(s, pos)
+		notice.emit("Set down %s" % ItemDB.display_name(s.id), "info")
+
+# ------------------------------------------------------------------ fire
+
+func _try_fire() -> void:
+	if state == "reloading" and _shell_loading and stack.rounds > 0:
+		_cancel_reload()  # firing interrupts a per-shell reload
+		state = "idle"
+	if state != "idle" or _fire_cd > 0.0:
+		return
+	var mode: String = wdef.mode
+	if mode != "auto" and not _semi_ready:
+		return
+	_semi_ready = false
+	if mode == "pump" and _needs_pump:
+		_pump()
+		return
+	if stack.rounds <= 0:
+		Sfx.play("dry_fire", -6.0)
+		_fire_cd = 0.25
+		if reserve_count() > 0 or compatible_carried_ammo().size() > 0:
+			notice.emit("Empty. Reload [R]", "info")
+		else:
+			notice.emit("Out of ammunition for this weapon", "warn")
+		return
+	_fire()
+
+func _fire() -> void:
+	var a := ammo_def()
+	stack.rounds -= 1
+	shots_fired += 1
+	_fire_cd = 60.0 / float(wdef.rpm)
+	var aiming := ads_t > 0.8
+	var base_spread := float(wdef.spread_ads if aiming else wdef.spread_hip)
+	var hv := Vector2(player.velocity.x, player.velocity.z).length()
+	base_spread += float(wdef.spread_move) * clampf(hv / Player.SPRINT, 0.0, 1.0)
+	base_spread += _bloom
+	if not player.is_on_floor():
+		base_spread += 3.0
+	var sway := _aim_sway_offset()
+	var dir := _rotated(player.look_dir(), sway.x, sway.y)
+	var pellets := int(a.get("pellets", 1))
+	var muzzle_pos: Vector3 = flash.global_position if flash else player.eye_pos()
+	for i in pellets:
+		var cone := base_spread * 0.5 + (float(a.get("spread", 1.0)) if pellets > 1 else 0.0)
+		var d := _random_in_cone(dir, cone)
+		if Game.raid and Game.raid.ballistics:
+			Game.raid.ballistics.fire(player.eye_pos(), d, a, stack.id, player, muzzle_pos, i == 0)
+	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0, 2.5)
+	# Recoil: a kick the player must control; most of it recovers.
+	var rv := float(wdef.recoil_v) * (0.8 if aiming else 1.0) * randf_range(0.9, 1.1) * (1.15 if player.crouching == false else 0.85)
+	var rh := float(wdef.recoil_h) * randf_range(-1.0, 1.0)
+	player.add_recoil(rv, rh)
+	_recoil_accum += rv * 0.72
+	# Viewmodel recoil: a rearward shove into the shoulder, muzzle climb and a
+	# little random roll. Shouldered (ADS) shots stay tighter.
+	var s := clampf(rv / 3.0, 0.3, 2.0)
+	var held := 0.6 if aiming else 1.0
+	_spr_pos_v += Vector3(randf_range(-0.06, 0.06) * s * held, 0.1 * s * held, 0.85 * s * (0.8 if aiming else 1.0))
+	_spr_rot_v += Vector3(1.5 * s * (0.75 if aiming else 1.0), deg_to_rad(rh) * 6.0 * held, randf_range(-0.6, 0.6) * s * held)
+	_flash_t = 0.05
+	var cue: String = "shot_" + wdef.model
+	Sfx.play(cue, 0.0 if wdef.model != "smg" else -3.0, 0.05)
+	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
+	player.condition.on_own_shot(float(wdef.noise))
+	if wdef.model == "pistol":
+		var act := model.get_node_or_null("Action")
+		if act:
+			var tw := create_tween()
+			tw.tween_property(act, "position:z", 0.035, 0.03)
+			tw.tween_property(act, "position:z", 0.0, 0.07)
+	if wdef.mode == "pump":
+		_needs_pump = true
+		get_tree().create_timer(0.18).timeout.connect(func():
+			if is_instance_valid(self) and _needs_pump and state == "idle" and stack and stack.rounds >= 0:
+				_pump())
+	fired.emit(stack.id)
+
+func _pump() -> void:
+	if state != "idle":
+		return
+	state = "pumping"
+	state_t = 0.0
+	Sfx.play("pump", -4.0)
+	var act := model.get_node_or_null("Action")
+	if act:
+		var base_z: float = act.get_meta("base_z", act.position.z)
+		act.set_meta("base_z", base_z)
+		var tw := create_tween()
+		tw.tween_property(act, "position:z", base_z + 0.09, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func(): _impulse(Vector3(0, -0.12, 0.35), Vector3(-0.3, 0, 0.25)))
+		tw.tween_property(act, "position:z", base_z, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func(): _impulse(Vector3(0, 0.05, -0.4), Vector3(0.35, 0, -0.15)))
+
+func on_projectile_hit(kind: String) -> void:
+	hits += 1
+	hit_confirmed.emit(kind)
+
+func _aim_sway_offset() -> Vector2:
+	var m := player.condition.sway_mult()
+	var amp := 0.12 * m * (0.6 if ads_t > 0.8 else 1.0)
+	if player.exhausted:
+		amp += 0.35
+	return Vector2(sin(_sway_t * 1.3) * amp, sin(_sway_t * 2.1 + 0.7) * amp * 0.7)
+
+func _rotated(dir: Vector3, yaw_deg: float, pitch_deg: float) -> Vector3:
+	var right := dir.cross(Vector3.UP).normalized()
+	var d := dir.rotated(Vector3.UP, deg_to_rad(yaw_deg))
+	return d.rotated(right, deg_to_rad(pitch_deg)).normalized()
+
+func _random_in_cone(dir: Vector3, deg: float) -> Vector3:
+	if deg <= 0.0001:
+		return dir
+	var ang := deg_to_rad(deg) * sqrt(randf())
+	var roll := randf() * TAU
+	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
+	var u := dir.cross(up).normalized()
+	var v := dir.cross(u).normalized()
+	return (dir * cos(ang) + (u * cos(roll) + v * sin(roll)) * sin(ang)).normalized()
+
+func _recover_recoil(dt: float) -> void:
+	if _recoil_accum <= 0.0 or stack == null:
+		return
+	if _fire_cd > 0.0 and wdef.mode == "auto" and Input.is_action_pressed("fire"):
+		return
+	var r := minf(_recoil_accum, float(wdef.recoil_recover) * dt)
+	_recoil_accum -= r
+	player.add_recoil(-r, 0.0)
+
+## Mouse look: the weapon's inertia makes it lag behind the camera, then the
+## spring catches it up. Heavier weapons lag more; aiming braces it.
+func add_sway(rel: Vector2) -> void:
+	if stack == null:
+		return
+	var k := 0.0045 * (1.0 - 0.65 * _ease(ads_t)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.6)
+	_spr_rot_v += Vector3(rel.y * k, rel.x * k, rel.x * k * 0.7)
+	_spr_pos_v.x -= rel.x * k * 0.04
+	_spr_pos_v.y += rel.y * k * 0.03
+
+func _impulse(pos_v: Vector3, rot_v: Vector3) -> void:
+	_spr_pos_v += pos_v
+	_spr_rot_v += rot_v
+
+# ------------------------------------------------------------------ reload
+
+func start_reload() -> void:
+	if stack == null or state != "idle":
+		return
+	var ammo_id := pending_ammo if pending_ammo != "" else stack.ammo_type
+	if player.loadout.count_item(ammo_id) <= 0:
+		var alts := compatible_carried_ammo()
+		if alts.is_empty():
+			notice.emit("No %s ammunition carried" % ItemDB.get_def(stack.ammo_type).get("short", ""), "warn")
+			return
+		ammo_id = alts[0]
+	var cap := int(wdef.mag) + (1 if stack.rounds > 0 and wdef.reload_style == "mag" and ammo_id == stack.ammo_type else 0)
+	if stack.rounds >= cap and ammo_id == stack.ammo_type:
+		return
+	if ammo_id != stack.ammo_type:
+		# Switching ammo type: unload the current rounds back into the inventory.
+		if stack.rounds > 0:
+			var back := ItemStack.create(stack.ammo_type, stack.rounds)
+			if not player.loadout.add_auto(back):
+				notice.emit("No room to keep the unloaded rounds", "warn")
+			stack.rounds = 0
+		stack.ammo_type = ammo_id
+		pending_ammo = ""
+	ads_t = 0.0 if wdef.reload_style == "mag" else ads_t
+	state = "reloading"
+	state_t = 0.0
+	_reload_empty = stack.rounds == 0
+	_shell_loading = wdef.reload_style == "shell"
+	_reload_events.clear()
+	if _shell_loading:
+		_reload_events = [{"t": float(wdef.get("reload_start", 0.3)), "ev": "shell"}]
+	else:
+		var total := float(wdef.reload_empty if _reload_empty else wdef.reload)
+		_reload_events = [{"t": total * 0.18, "ev": "mag_out"}, {"t": total * 0.62, "ev": "mag_in"}]
+		if _reload_empty:
+			_reload_events.append({"t": total * 0.86, "ev": "bolt"})
+		_reload_events.append({"t": total, "ev": "done"})
+
+func _process_reload() -> void:
+	while not _reload_events.is_empty() and state_t >= _reload_events[0].t:
+		var ev: Dictionary = _reload_events.pop_front()
+		match ev.ev:
+			"mag_out":
+				Sfx.play("mag_out", -6.0)
+				Stimuli.emit(player.global_position, 5.0, "interaction", player)
+				_impulse(Vector3(0, 0.12, 0), Vector3(0.4, 0, 0.3))
+			"mag_in":
+				Sfx.play("mag_in", -6.0)
+				# Seating the magazine: an upward slap through the receiver.
+				_impulse(Vector3(0, 0.45, 0.08), Vector3(1.1, 0.1, -0.4))
+				var cap := int(wdef.mag) + (0 if _reload_empty else 1)
+				var need := cap - stack.rounds
+				stack.rounds += player.loadout.take_item(stack.ammo_type, need)
+			"bolt":
+				Sfx.play("bolt", -6.0)
+				_impulse(Vector3(0.05, 0, 0.55), Vector3(-0.3, -0.5, 0.4))
+			"done":
+				state = "idle"
+				_needs_pump = false
+			"shell":
+				if stack.rounds >= int(wdef.mag) or player.loadout.take_item(stack.ammo_type, 1) <= 0:
+					_finish_shells()
+					return
+				stack.rounds += 1
+				Sfx.play("shell_in", -6.0)
+				_animate_shell()
+				_impulse(Vector3(0, 0.1, -0.2), Vector3(0.25, 0, 0.15))
+				if stack.rounds >= int(wdef.mag) or player.loadout.count_item(stack.ammo_type) <= 0:
+					_reload_events = [{"t": state_t + 0.3, "ev": "shells_done"}]
+				else:
+					_reload_events = [{"t": state_t + float(wdef.reload), "ev": "shell"}]
+			"shells_done":
+				_finish_shells()
+
+func _finish_shells() -> void:
+	_shell_loading = false
+	_reload_events.clear()
+	if _reload_empty and stack.rounds > 0:
+		state = "idle"
+		_needs_pump = true
+		_pump()
+	else:
+		state = "idle"
+
+func _cancel_reload() -> void:
+	if state == "reloading":
+		_reload_events.clear()
+		_shell_loading = false
+		state = "idle"
+
+func _cycle_ammo() -> void:
+	var ids := ItemDB.ammo_ids_for_caliber(wdef.caliber)
+	if ids.size() <= 1:
+		notice.emit("Only one ammunition type for this caliber", "info")
+		return
+	var carried := compatible_carried_ammo()
+	var cur := pending_ammo if pending_ammo != "" else stack.ammo_type
+	var idx := ids.find(cur)
+	for k in range(1, ids.size() + 1):
+		var cand: String = ids[(idx + k) % ids.size()]
+		if cand in carried and cand != cur:
+			pending_ammo = cand if cand != stack.ammo_type else ""
+			notice.emit("Next reload: %s" % ItemDB.display_name(cand), "info")
+			return
+	notice.emit("No other compatible ammunition carried", "info")
+
+func _animate_shell() -> void:
+	var sh := model.get_node_or_null("Mag")
+	if sh == null:
+		return
+	sh.visible = true
+	sh.position = Vector3(0.0, -0.12, -0.02)
+	var tw := create_tween()
+	# Shell comes up to the loading port, then is thumbed forward into the tube.
+	tw.tween_property(sh, "position", Vector3(0, -0.06, -0.07), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(sh, "position", Vector3(0, -0.03, -0.15), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): sh.visible = false)
+
+# ------------------------------------------------------------------ viewmodel animation
+
+func _ease(t: float) -> float:
+	return t * t * (3.0 - 2.0 * t)
+
+func _ease_out_back(t: float) -> float:
+	var c1 := 1.3
+	var c3 := c1 + 1.0
+	return 1.0 + c3 * pow(t - 1.0, 3) + c1 * pow(t - 1.0, 2)
+
+## 0 -> 1 between a and b, smoothed.
+func _ramp(f: float, a: float, b: float) -> float:
+	return _ease(clampf((f - a) / (b - a), 0.0, 1.0))
+
+## Smooth 0 -> 1 -> 0 window over [a, b].
+func _bump(f: float, a: float, b: float) -> float:
+	if f <= a or f >= b:
+		return 0.0
+	return 0.5 - 0.5 * cos((f - a) / (b - a) * TAU)
+
+func _animate(dt: float) -> void:
+	_sway_t += dt
+	if model == null or player.carrying_bulky():
+		if carry_model:
+			var cb := sin(Time.get_ticks_msec() * 0.006) * 0.01 * clampf(player.velocity.length() / 3.0, 0, 1)
+			carry_model.position = Vector3(0, -0.42 + cb, -0.62)
+		return
+	# Once the eye is behind the scope the lens shader takes over the view.
+	model.visible = scope_overlay() <= 0.0
+	if flash:
+		_flash_t -= dt
+		flash.visible = _flash_t > 0.0
+		flash.rotation.z = randf() * TAU
+		flash_light.light_energy = 3.0 if _flash_t > 0.0 else 0.0
+	_update_wall_pull(dt)
+	_detect_body_events()
+
+	var t := Time.get_ticks_msec() / 1000.0
+	var e := _ease(ads_t)
+	var hip := 1.0 - e
+	var sight := model.get_node_or_null("Sight") as Marker3D
+	var eye_d: float = {"scope": 0.07, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
+	var ads_pos := Vector3(0, 0, -eye_d) - (sight.position if sight else Vector3.ZERO)
+	var pos := HIP_POS.lerp(ads_pos, e)
+	var rot := Vector3.ZERO
+	# Raising to the shoulder follows a slight arc (dip, cant, then settle).
+	var arc := sin(e * PI)
+	pos += Vector3(-0.01, -0.018, 0.015) * arc
+	rot.z += 0.07 * arc
+
+	# --- Locomotion
+	var lv := player.global_transform.basis.inverse() * player.velocity
+	_vel_local = _vel_local.lerp(lv, clampf(dt * 8.0, 0.0, 1.0))
+	var hv := Vector2(_vel_local.x, _vel_local.z).length()
+	var move_amt := clampf(hv / Player.SPRINT, 0.0, 1.0)
+	var grounded := player.is_on_floor()
+	_sprint_w = move_toward(_sprint_w, 1.0 if player.sprinting else 0.0, dt * 4.5)
+	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item()) else 0.0, dt * 4.0)
+	var bob_amp := move_amt * (1.0 - e * 0.85) * (1.0 + _sprint_w * 0.9) * (1.0 if grounded else 0.2)
+	var b: float = player._bob_t
+	# Figure-eight: side-to-side once per stride, a dip on every footfall,
+	# lagging the camera bob slightly so the weapon feels carried.
+	pos.x += sin(b) * 0.013 * bob_amp
+	pos.y += (sin(b * 2.0 - 0.7) * 0.5 - 0.5) * 0.014 * bob_amp
+	rot.z += sin(b) * 0.03 * bob_amp
+	rot.y += sin(b + 0.4) * 0.018 * bob_amp
+	rot.x += sin(b * 2.0 - 1.1) * 0.012 * bob_amp
+	# Strafing cants the weapon, forward motion pushes it in, vertical motion
+	# makes it trail.
+	rot.z -= clampf(_vel_local.x * 0.012, -0.08, 0.08) * (1.0 - e * 0.6)
+	pos.x -= clampf(_vel_local.x * 0.003, -0.012, 0.012) * hip
+	pos.z += clampf(-_vel_local.z * 0.003, -0.01, 0.015) * hip
+	pos.y -= clampf(player.velocity.y * 0.004, -0.03, 0.03) * (1.0 - e * 0.5)
+	# Idle breathing (reduced when aiming).
+	var br := 1.0 - e * 0.65
+	pos += Vector3(sin(t * 0.9) * 0.0015, sin(t * 1.7) * 0.0025, 0) * br
+	rot += Vector3(sin(t * 1.7 + 0.6) * 0.004, sin(t * 0.9 + 0.3) * 0.003, 0) * br
+	# Aim drift (the actual shot direction) carried by the weapon.
+	var swayv := _aim_sway_offset()
+	rot.x += deg_to_rad(swayv.y)
+	rot.y += deg_to_rad(swayv.x)
+
+	# --- State poses
+	var sp := _state_pose()
+	pos += sp[0]
+	rot += sp[1]
+	# Sprint carry: muzzle down and across the body.
+	var sw := _ease(_sprint_w)
+	pos += Vector3(-0.05, -0.06, 0.05) * sw
+	rot += Vector3(-0.4, 0.65, 0.22) * sw
+	var lw := _ease(_lower_w)
+	pos += Vector3(0.02, -0.3, 0.04) * lw
+	rot += Vector3(-0.6, 0.2, 0.3) * lw
+	pos += Vector3(0, -0.06, 0.12) * _wall_pull
+	rot.x += 0.55 * _wall_pull
+
+	_step_springs(pos, rot, dt)
+	model.position = _pose_pos + _spr_pos
+	model.rotation = _pose_rot + _spr_rot
+	_animate_parts(dt)
+
+## Additive [position, rotation] offsets for the current weapon state.
+func _state_pose() -> Array:
+	var p := Vector3.ZERO
+	var r := Vector3.ZERO
+	match state:
+		"holstering":
+			var k := clampf(state_t / SWAP_TIME, 0, 1)
+			k = k * k * k
+			p += _LOWERED_POS * k
+			r += _LOWERED_ROT * k
+		"drawing":
+			var dur := 0.45 / float(wdef.get("handling", 1.0))
+			var k := 1.0 - _ease_out_back(clampf(state_t / dur, 0, 1))
+			p += _LOWERED_POS * k
+			r += _LOWERED_ROT * k
+		"reloading":
+			if not _shell_loading:
+				var total := float(wdef.reload_empty if _reload_empty else wdef.reload)
+				var f := clampf(state_t / total, 0, 1)
+				# Cant the magwell toward the support hand, glance at it while
+				# the magazine is out, then (empty) roll the other way to rack.
+				var tilt := _ramp(f, 0.0, 0.16) * (1.0 - _ramp(f, 0.84, 1.0))
+				r += Vector3(0.22, 0.08, -0.5) * tilt
+				p += Vector3(-0.04, -0.02, 0.02) * tilt
+				var look := _bump(f, 0.18, 0.66)
+				p.y += 0.012 * look
+				r.x += 0.06 * look
+				if _reload_empty:
+					var rack := _bump(f, 0.7, 0.98)
+					r += Vector3(0.04, -0.08, 0.75) * rack
+					p += Vector3(0.03, 0.01, -0.01) * rack
+			else:
+				var into := _ramp(state_t, 0.0, 0.25)
+				r += Vector3(0.14, 0.1, -0.38) * into
+				p += Vector3(-0.03, -0.025, 0.01) * into
+		"pumping":
+			var cyc := float(wdef.get("cycle", 0.7))
+			var k := _bump(state_t, 0.0, cyc)
+			r += Vector3(0.05, 0.04, 0.1) * k
+			p += Vector3(-0.01, -0.01, 0.01) * k
+	return [p, r]
+
+## Critically damped follow for the pose; underdamped impulse springs on top.
+## Fixed substeps keep both stable at low frame rates.
+func _step_springs(target_pos: Vector3, target_rot: Vector3, dt: float) -> void:
+	var dtc := minf(dt, 0.064)
+	var steps := clampi(ceili(dtc / 0.004), 1, 16)
+	var h := dtc / steps
+	var w2 := POSE_W * POSE_W
+	var c := 2.0 * POSE_W
+	for i in steps:
+		_pose_pos_v += ((target_pos - _pose_pos) * w2 - _pose_pos_v * c) * h
+		_pose_pos += _pose_pos_v * h
+		_pose_rot_v += ((target_rot - _pose_rot) * w2 - _pose_rot_v * c) * h
+		_pose_rot += _pose_rot_v * h
+		_spr_pos_v += (-_spr_pos * SPR_POS_K - _spr_pos_v * SPR_POS_C) * h
+		_spr_pos += _spr_pos_v * h
+		_spr_rot_v += (-_spr_rot * SPR_ROT_K - _spr_rot_v * SPR_ROT_C) * h
+		_spr_rot += _spr_rot_v * h
+	_spr_pos = _spr_pos.clamp(Vector3(-0.06, -0.06, -0.04), Vector3(0.06, 0.06, 0.09))
+	_spr_rot = _spr_rot.clamp(Vector3(-0.35, -0.35, -0.4), Vector3(0.35, 0.35, 0.4))
+
+func _update_wall_pull(dt: float) -> void:
+	# Wall proximity pulls the weapon in so it doesn't clip through walls.
+	var q := PhysicsRayQueryParameters3D.create(player.eye_pos(), player.eye_pos() + player.look_dir() * 0.8, 1)
+	q.exclude = [player.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
+	var pull_target := 0.0
+	if not hit.is_empty():
+		pull_target = 1.0 - player.eye_pos().distance_to(hit.position) / 0.8
+	_wall_pull = move_toward(_wall_pull, pull_target, dt * 4.0)
+
+## Jumps, landings and stance changes jolt the weapon.
+func _detect_body_events() -> void:
+	var on_floor := player.is_on_floor()
+	var damp := 1.0 - 0.5 * _ease(ads_t)
+	if on_floor and not _was_on_floor:
+		var impact := clampf(-_prev_vy / 6.0, 0.15, 1.6) * damp
+		_impulse(Vector3(0, -0.55, 0.1) * impact, Vector3(-0.9, 0, randf_range(-0.3, 0.3)) * impact)
+	elif not on_floor and _was_on_floor and player.velocity.y > 0.5:
+		_impulse(Vector3(0, -0.3, 0) * damp, Vector3(-0.4, 0, 0) * damp)
+	if player.crouching != _was_crouching:
+		var dir := -1.0 if player.crouching else 1.0
+		_impulse(Vector3(0, 0.2 * dir, 0) * damp, Vector3(0.25 * dir, 0, 0.1) * damp)
+	_was_on_floor = on_floor
+	_was_crouching = player.crouching
+	_prev_vy = player.velocity.y
+
+## Magazine, action and support-hand animation.
+func _animate_parts(dt: float) -> void:
+	var mag := model.get_node_or_null("Mag") as Node3D
+	var act := model.get_node_or_null("Action") as Node3D
+	var hand_target := _arm_l_base
+	var mag_style: bool = wdef.get("reload_style", "mag") == "mag"
+	if mag_style and mag:
+		var off := Vector3.ZERO
+		var tilt := 0.0
+		var vis := true
+		var f := -1.0
+		if state == "reloading" and not _shell_loading:
+			f = state_t / float(wdef.reload_empty if _reload_empty else wdef.reload)
+		if f > 0.18 and f < 0.42:
+			# Released magazine drops out under gravity.
+			var u := (f - 0.18) / 0.24
+			off = Vector3(0, -0.03 * u - 0.45 * u * u, 0.03 * u)
+			tilt = 0.6 * u
+			vis = u < 0.85
+		elif f >= 0.42 and f < 0.62:
+			# Fresh magazine rises from the pouch and is pushed into the well.
+			var u := (f - 0.42) / 0.2
+			var k := 1.0 - pow(1.0 - u, 3)
+			off = Vector3(0, -0.24 * (1.0 - k), 0.03 * (1.0 - k))
+			tilt = 0.35 * (1.0 - k)
+		mag.position = _mag_rest + off
+		mag.rotation = _mag_rest_rot + Vector3(tilt, 0, 0)
+		mag.visible = vis
+		if f >= 0.0:
+			# Support hand: strip the old magazine, fetch the new one, seat it,
+			# then (empty) reach up and rack the action.
+			var grip := _mag_rest + Vector3(0, -0.07, 0.01)
+			var hand := grip
+			if f > 0.18 and f < 0.42:
+				hand = grip + Vector3(0.02, -0.26, 0.08) * _ramp(f, 0.2, 0.4)
+			elif f >= 0.42:
+				hand = mag.position + Vector3(0, -0.07, 0.01)
+			var reach := _ramp(f, 0.05, 0.17) * (1.0 - _ramp(f, 0.63, 0.76))
+			hand_target = _arm_l_base.lerp(hand, reach)
+			if _reload_empty and act:
+				var rack := _bump(f, 0.72, 0.96)
+				hand_target = hand_target.lerp(_act_rest + Vector3(-0.03, 0.0, 0.03), rack)
+				act.position.z = _act_rest.z + 0.055 * _bump(f, 0.8, 0.92)
+	elif not mag_style and act:
+		# Pump: the support hand rides the fore-end, or feeds shells.
+		hand_target = _arm_l_base + (act.position - _act_rest)
+		if _shell_loading and mag:
+			hand_target = (mag.position + Vector3(0, -0.04, 0.02)) if mag.visible else Vector3(0.0, -0.14, 0.0)
+	if _arm_l:
+		_arm_l.position = _arm_l.position.lerp(hand_target, clampf(dt * 16.0, 0.0, 1.0))

@@ -1,0 +1,226 @@
+class_name Loadout
+extends RefCounted
+## What the player wears and carries into a raid: equipment slots, pockets,
+## the grids provided by an equipped rig/backpack, and one hand-carried bulky item.
+
+signal changed
+
+const SLOTS := ["primary", "secondary", "armor", "rig", "backpack"]
+const SLOT_LABEL := {"primary": "Primary", "secondary": "Sidearm", "armor": "Body Armor", "rig": "Chest Rig", "backpack": "Backpack", "hands": "Hands"}
+
+var slots: Dictionary = {}
+var pockets: InvGrid
+## Bulky salvage held in both hands (weapon holstered while carried).
+var hands: ItemStack = null
+
+func _init() -> void:
+	for s in SLOTS:
+		slots[s] = null
+	pockets = InvGrid.new(4, 1)
+	pockets.changed.connect(func(): changed.emit())
+
+func get_slot(slot: String) -> ItemStack:
+	if slot == "hands":
+		return hands
+	return slots.get(slot)
+
+func slot_accepts(slot: String, stack: ItemStack) -> bool:
+	if stack == null:
+		return false
+	var d := stack.def()
+	match slot:
+		"primary", "secondary":
+			return d.has("weapon") and (d["weapon"]["slot"] == slot or slot == "primary")
+		"armor":
+			return d.get("category") == "armor"
+		"rig":
+			return d.get("category") == "rig"
+		"backpack":
+			return d.get("category") == "backpack"
+		"hands":
+			return ItemDB.is_bulky(stack.id)
+	return false
+
+## Puts a stack into an empty slot. Returns false if the slot is occupied or incompatible.
+func equip(slot: String, stack: ItemStack) -> bool:
+	if not slot_accepts(slot, stack) or get_slot(slot) != null:
+		return false
+	if slot == "hands":
+		hands = stack
+	else:
+		slots[slot] = stack
+		if stack.contents != null:
+			if not stack.contents.changed.is_connected(_on_child_changed):
+				stack.contents.changed.connect(_on_child_changed)
+	changed.emit()
+	return true
+
+func unequip(slot: String) -> ItemStack:
+	var s := get_slot(slot)
+	if s == null:
+		return null
+	if slot == "hands":
+		hands = null
+	else:
+		slots[slot] = null
+		if s.contents != null and s.contents.changed.is_connected(_on_child_changed):
+			s.contents.changed.disconnect(_on_child_changed)
+	changed.emit()
+	return s
+
+func _on_child_changed() -> void:
+	changed.emit()
+
+## Carried grids in the order the UI shows them.
+func carried_grids() -> Array:
+	var out := [pockets]
+	for slot in ["rig", "backpack"]:
+		var s: ItemStack = slots[slot]
+		if s != null and s.contents != null:
+			out.append(s.contents)
+	return out
+
+func _grids_for(stack: ItemStack) -> Array:
+	var cat: String = stack.def().get("category", "")
+	var rig: InvGrid = slots["rig"].contents if slots["rig"] != null else null
+	var bag: InvGrid = slots["backpack"].contents if slots["backpack"] != null else null
+	var order := []
+	if cat in ["ammo", "medical", "treatment"]:
+		order = [rig, pockets, bag]
+	else:
+		order = [bag, pockets, rig]
+	return order.filter(func(g): return g != null)
+
+## Auto-stores a picked-up stack. Returns true if it was fully stored.
+func add_auto(stack: ItemStack) -> bool:
+	if ItemDB.is_bulky(stack.id):
+		return equip("hands", stack)
+	# Empty slot? Equip weapons/armor/bags directly, like grabbing gear off a shelf.
+	for slot in SLOTS:
+		if slots[slot] == null and slot_accepts(slot, stack) and (stack.contents == null or stack.contents.is_empty()):
+			if slot == "primary" and stack.def()["weapon"]["slot"] == "secondary" and slots["secondary"] == null:
+				continue
+			return equip(slot, stack)
+	var grids := _grids_for(stack)
+	# Merge pass across all grids first so stacks consolidate.
+	if stack.max_stack() > 1:
+		for g in grids:
+			for e in g.entries:
+				if e.stack.can_merge_with(stack):
+					e.stack.merge_from(stack)
+					if stack.count <= 0:
+						g.changed.emit()
+						return true
+	for g in grids:
+		var spot: Dictionary = g.find_space(stack)
+		if not spot.is_empty():
+			return g.place(stack, spot.pos, spot.rot)
+	return false
+
+func can_store(stack: ItemStack) -> bool:
+	if ItemDB.is_bulky(stack.id):
+		return hands == null
+	for slot in SLOTS:
+		if slots[slot] == null and slot_accepts(slot, stack):
+			return true
+	for g in _grids_for(stack):
+		if g.can_fit(stack):
+			return true
+	return false
+
+func count_item(item_id: String) -> int:
+	var n := 0
+	for g in carried_grids():
+		n += g.count_of(item_id)
+	return n
+
+func take_item(item_id: String, n: int) -> int:
+	var taken := 0
+	for g in carried_grids():
+		if taken >= n:
+			break
+		taken += g.take(item_id, n - taken)
+	return taken
+
+## First carried stack matching a predicate (used for quick-use medical).
+func find_stack(pred: Callable) -> ItemStack:
+	for g in carried_grids():
+		for e in g.entries:
+			if pred.call(e.stack):
+				return e.stack
+	return null
+
+func remove_stack(stack: ItemStack) -> bool:
+	for g in carried_grids():
+		if g.remove(stack):
+			return true
+	for slot in SLOTS:
+		if slots[slot] == stack:
+			unequip(slot)
+			return true
+	if hands == stack:
+		unequip("hands")
+		return true
+	return false
+
+func total_weight() -> float:
+	var w := pockets.total_weight()
+	for slot in SLOTS:
+		if slots[slot] != null:
+			w += slots[slot].total_weight()
+	if hands != null:
+		w += hands.total_weight()
+	return w
+
+func total_value() -> int:
+	var v := pockets.total_value()
+	for slot in SLOTS:
+		if slots[slot] != null:
+			v += slots[slot].total_value()
+	if hands != null:
+		v += hands.total_value()
+	return v
+
+## Every top-level stack plus the contents of carried containers (for results/loss summaries).
+func all_stacks_flat() -> Array:
+	var out := []
+	for slot in SLOTS:
+		if slots[slot] != null:
+			out.append(slots[slot])
+	if hands != null:
+		out.append(hands)
+	for g in carried_grids():
+		out.append_array(g.stacks())
+	return out
+
+func is_empty() -> bool:
+	return all_stacks_flat().is_empty()
+
+func clear() -> void:
+	for slot in SLOTS:
+		slots[slot] = null
+	hands = null
+	pockets.clear()
+	changed.emit()
+
+func to_dict() -> Dictionary:
+	var d := {"pockets": pockets.to_dict()}
+	for slot in SLOTS:
+		if slots[slot] != null:
+			d[slot] = slots[slot].to_dict()
+	if hands != null:
+		d["hands"] = hands.to_dict()
+	return d
+
+static func from_dict(d: Dictionary) -> Loadout:
+	var l := Loadout.new()
+	if d.has("pockets"):
+		var p := InvGrid.from_dict(d["pockets"])
+		for e in p.entries:
+			l.pockets.place(e.stack, e.pos, e.rot)
+	for slot in SLOTS + ["hands"]:
+		if d.has(slot):
+			var s := ItemStack.from_dict(d[slot])
+			if s != null:
+				l.equip(slot, s)
+	return l

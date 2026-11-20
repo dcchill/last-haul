@@ -1,46 +1,147 @@
-﻿class_name Ballistics
-extends RefCounted
+class_name Ballistics
+extends Node3D
+## Stepped projectile simulation: travel time, drop, damage falloff, hit zones via
+## hitbox areas, armor checks and basic penetration of thin cover.
+## World colliders may carry meta: surface (concrete/metal/wood/grass/glass/flesh),
+## pen_resist (penetration needed to pass, default: impenetrable), thickness (m).
 
-const HITSCAN_METERS := 20.0
-const TRACER_FADE_METERS := 5.0
+const GRAVITY := 9.8
+const MAX_LIFE := 2.5
+const MASK := 1 | (1 << 3) | (1 << 6)
 
-signal impact(position: Vector3, normal: Vector3, material_id: String, entity_id: String)
-signal ricochet(position: Vector3, normal: Vector3, incoming: Vector3)
+var _projectiles: Array = []
+var _tracer_mesh: Mesh
 
-static func shoot(direction: Vector3, speed: float, spread: float, rng: RandomNumberGenerator) -> Vector3:
-	var deviation := 0.0172275 * spread
-	return (direction.normalized() + Vector3((rng.randf() - rng.randf()) * deviation, (rng.randf() - rng.randf()) * deviation, (rng.randf() - rng.randf()) * deviation)) * speed
+func _ready() -> void:
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.012, 0.012, 1.0)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.85, 0.55, 0.65)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.8, 0.4)
+	m.emission_energy_multiplier = 2.0
+	bm.material = m
+	_tracer_mesh = bm
 
-func make_bullet(origin: Vector3, direction: Vector3, speed: float, spread: float, damage: float, head_multiplier: float, seed_value: int, exclude: Array[RID], kind: String = "bullet") -> Dictionary:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	return {"position": origin, "previous": origin, "velocity": shoot(direction, speed, spread, rng), "damage": damage,
-		"head_multiplier": head_multiplier, "age": 0, "distance": 0.0, "exclude": exclude.duplicate(), "kind": kind, "rng": rng}
+## Spawns a projectile. `origin` is the aim point (eye); `visual_from` is the muzzle.
+func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, shooter: Node, visual_from: Vector3, tracer := true) -> void:
+	var p := {
+		"pos": origin, "vel": dir * float(ammo.get("velocity", 400.0)),
+		"dmg": float(ammo.get("damage", 20.0)), "pen": float(ammo.get("pen", 10.0)),
+		"falloff": ammo.get("falloff", [20, 60, 0.5]), "dist": 0.0, "life": 0.0,
+		"shooter": shooter, "weapon": weapon_id, "tracer": null, "vis_off": visual_from - origin, "vis_start": visual_from,
+	}
+	if tracer:
+		var t := MeshInstance3D.new()
+		t.mesh = _tracer_mesh
+		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Hidden until the first simulation step places it; an unoriented box
+		# would otherwise render for a frame lying along world Z (sideways).
+		t.visible = false
+		add_child(t)
+		t.global_transform = _tracer_xform(visual_from, visual_from + dir * 0.05)
+		p.tracer = t
+	_projectiles.append(p)
 
-static func advance(projectile: Dictionary) -> void:
-	projectile.previous = projectile.position
-	projectile.position += projectile.velocity
-	projectile.distance = float(projectile.get("distance", 0.0)) + projectile.velocity.length()
-	projectile.age += 1
-	projectile.velocity = projectile.velocity * (0.999 if projectile.kind == "bullet" else 0.99) + Vector3.DOWN * (0.015 if projectile.kind == "bullet" else 0.05)
+func _physics_process(dt: float) -> void:
+	if _projectiles.is_empty():
+		return
+	var space := get_world_3d().direct_space_state
+	var keep: Array = []
+	for p in _projectiles:
+		if _step(p, dt, space):
+			keep.append(p)
+		elif p.tracer != null and is_instance_valid(p.tracer):
+			p.tracer.queue_free()
+	_projectiles = keep
 
-static func tracer_opacity(distance: float) -> float:
-	return clampf((distance - HITSCAN_METERS) / TRACER_FADE_METERS, 0.0, 1.0) * 0.7
+func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
+	p.life += dt
+	if p.life > MAX_LIFE:
+		return false
+	var from: Vector3 = p.pos
+	p.vel.y -= GRAVITY * dt
+	var to: Vector3 = from + p.vel * dt
+	var excl := []
+	if is_instance_valid(p.shooter) and p.shooter is CollisionObject3D:
+		excl.append(p.shooter.get_rid())
+	var guard := 0
+	while guard < 4:
+		guard += 1
+		var q := PhysicsRayQueryParameters3D.create(from, to, MASK)
+		q.collide_with_areas = true
+		q.exclude = excl
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			break
+		var seg: float = from.distance_to(hit.position)
+		p.dist += seg
+		var dir: Vector3 = p.vel.normalized()
+		var col: Object = hit.collider
+		if col is Hitbox:
+			_hit_actor(p, col, hit.position, dir)
+			return false
+		var surface: String = col.get_meta("surface", "concrete") if col else "concrete"
+		Effects.impact(self, hit.position, hit.normal, surface)
+		Stimuli.emit(hit.position, 11.0, "impact", p.shooter)
+		var resist: float = col.get_meta("pen_resist", 9999.0) if col else 9999.0
+		if p.pen > resist:
+			var thick: float = col.get_meta("thickness", 0.15)
+			p.pen -= resist
+			p.dmg *= 0.55
+			from = hit.position + dir * (thick + 0.02)
+			Effects.impact(self, from, dir, surface)
+			excl.append(hit.rid)
+			continue
+		if surface == "metal" and randf() < 0.25:
+			Sfx.play_at("ricochet", hit.position, -6.0, 35.0)
+		return false
+	p.dist += from.distance_to(to)
+	p.pos = to
+	if p.tracer != null and is_instance_valid(p.tracer):
+		var t: MeshInstance3D = p.tracer
+		# Tracer converges from the muzzle offset to the true path.
+		p.vis_off = p.vis_off * maxf(0.0, 1.0 - dt * 12.0)
+		var head: Vector3 = to + p.vis_off
+		var vdir: Vector3 = p.vel.normalized()
+		var length := clampf(p.vel.length() * dt * 1.4, 0.5, 6.0)
+		var tail: Vector3 = head - vdir * length
+		# Never extend the streak back past the muzzle: early on it spans
+		# muzzle -> head, so it visibly leaves the barrel along the shot.
+		if (head - p.vis_start).dot(vdir) < length:
+			tail = p.vis_start
+		if head.distance_to(tail) > 0.05:
+			t.global_transform = _tracer_xform(tail, head)
+			t.visible = true
+	return true
 
-static func can_ricochet(surface: MaterialDef, normal: Vector3, incoming: Vector3) -> bool:
-	return surface != null and surface.ricochet > 0.0 and not normal.is_zero_approx() and absf(incoming.normalized().dot(normal.normalized())) < 0.35
+## Transform that stretches the unit-length tracer box from tail to head.
+func _tracer_xform(tail: Vector3, head: Vector3) -> Transform3D:
+	var d := head - tail
+	var n := d.normalized()
+	var up := Vector3.UP if absf(n.y) < 0.99 else Vector3.RIGHT
+	var b := Basis.looking_at(n, up) * Basis.from_scale(Vector3(1, 1, d.length()))
+	return Transform3D(b, (tail + head) * 0.5)
 
-func trace(world: World3D, origin: Vector3, direction: Vector3, distance: float, exclude: Array[RID]) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction.normalized() * distance, 1, exclude)
-	query.hit_from_inside = true
-	return world.direct_space_state.intersect_ray(query)
+func _falloff_mult(p: Dictionary) -> float:
+	var f: Array = p.falloff
+	var d: float = p.dist
+	if d <= float(f[0]):
+		return 1.0
+	if d >= float(f[1]):
+		return float(f[2])
+	return lerpf(1.0, float(f[2]), (d - float(f[0])) / (float(f[1]) - float(f[0])))
 
-static func headshot(target: Node3D, point: Vector3) -> bool:
-	var eye: float = target.eye_position().y if target is RaidPlayer else target.global_position.y + 1.62
-	return point.y >= eye - 0.18
-
-static func torso_hit(target: Node3D, point: Vector3) -> bool:
-	var collision: CollisionShape3D = target.get_node("CollisionShape3D")
-	var height: float = collision.shape.size.y if collision.shape is BoxShape3D else collision.shape.height
-	var lower := collision.global_position.y - height * 0.5
-	return not headshot(target, point) and point.y >= lower + height * 0.45
+func _hit_actor(p: Dictionary, hb: Hitbox, pos: Vector3, dir: Vector3) -> void:
+	var actor := hb.actor
+	if actor == null or not is_instance_valid(actor) or not actor.has_method("apply_hit"):
+		return
+	var info := DamageInfo.ballistic(p.dmg * _falloff_mult(p), p.pen, pos, dir, p.shooter, p.weapon)
+	info.zone = hb.zone
+	var res: Dictionary = actor.apply_hit(info, hb)
+	Effects.impact(self, pos, -dir, "armor" if info.blocked_by_armor else "flesh")
+	if is_instance_valid(p.shooter) and p.shooter.get("weapons") != null:
+		var kind := "kill" if res.get("killed", false) else ("armor" if info.blocked_by_armor else ("head" if hb.zone == "head" else "hit"))
+		p.shooter.weapons.on_projectile_hit(kind)

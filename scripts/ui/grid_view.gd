@@ -1,0 +1,70 @@
+class_name GridView
+extends Control
+## Draws one InvGrid and forwards mouse input to the owning InventoryPanel.
+
+const CELL := 40.0
+
+var grid: InvGrid
+var panel  # InventoryPanel
+var title := ""
+var hover_cell := Vector2i(-1, -1)
+
+func setup(g: InvGrid, p, t: String) -> void:
+	grid = g
+	panel = p
+	title = t
+	custom_minimum_size = Vector2(g.width * CELL, g.height * CELL)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	if not g.changed.is_connected(queue_redraw):
+		g.changed.connect(queue_redraw)
+
+func cell_at(local: Vector2) -> Vector2i:
+	return Vector2i(int(floor(local.x / CELL)), int(floor(local.y / CELL)))
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		hover_cell = cell_at(event.position)
+		var e := grid.entry_at(hover_cell)
+		panel.set_hover(e.stack if not e.is_empty() else null)
+		queue_redraw()
+	elif event is InputEventMouseButton and event.pressed:
+		var cell := cell_at(event.position)
+		var e := grid.entry_at(cell)
+		if e.is_empty():
+			return
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.ctrl_pressed:
+				panel.quick_move(e.stack, self)
+			else:
+				var grab: Vector2 = event.position - Vector2(e.pos) * CELL
+				panel.begin_drag_grid(e, self, grab, event.shift_pressed)
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			panel.open_context(e.stack, self, get_global_mouse_position())
+			accept_event()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT:
+		hover_cell = Vector2i(-1, -1)
+		queue_redraw()
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.055, 0.05, 0.9))
+	for y in grid.height:
+		for x in grid.width:
+			draw_rect(Rect2(Vector2(x, y) * CELL + Vector2(1, 1), Vector2(CELL - 2, CELL - 2)), Color(0.1, 0.11, 0.1))
+	for e in grid.entries:
+		ItemDraw.draw_item(self, e.stack, Rect2(Vector2(e.pos) * CELL, Vector2(e.stack.footprint(e.rot)) * CELL), e.rot, panel.hover_stack == e.stack)
+	# Drop preview
+	if panel.dragging() and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
+		var d: Dictionary = panel.drag
+		var origin := cell_at(get_local_mouse_position() - d.grab + Vector2(CELL, CELL) * 0.5)
+		var fp: Vector2i = d.stack.footprint(d.rot)
+		var target := grid.entry_at(cell_at(get_local_mouse_position()))
+		var ok: bool = grid.can_place(d.stack, origin, d.rot)
+		var merge: bool = not target.is_empty() and target.stack.id == d.stack.id and target.stack.max_stack() > 1 and target.stack.count < target.stack.max_stack()
+		var col := Color(0.3, 0.7, 0.3, 0.35) if ok or merge else Color(0.8, 0.2, 0.15, 0.35)
+		if merge:
+			draw_rect(Rect2(Vector2(target.pos) * CELL, Vector2(target.stack.footprint(target.rot)) * CELL), col)
+		else:
+			draw_rect(Rect2(Vector2(origin) * CELL, Vector2(fp) * CELL), col)

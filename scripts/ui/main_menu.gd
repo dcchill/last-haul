@@ -1,0 +1,167 @@
+extends Control
+## Title screen: continue, new game, settings, quit. A slow 3D vignette of a
+## Stalker in fog sits behind the menu.
+
+var _vp: SubViewport
+var _rig: Node3D
+var _settings: PanelContainer
+var _confirm_new := false
+var _new_btn: Button
+
+func _ready() -> void:
+	theme = UITheme.theme()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_backdrop()
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.02, 0.02, 0.02, 0.45)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	var v := VBoxContainer.new()
+	v.position = Vector2(72, 140)
+	v.add_theme_constant_override("separation", 10)
+	add_child(v)
+	v.add_child(UITheme.label("LAST HAUL", 64, Color(0.88, 0.86, 0.78)))
+	v.add_child(UITheme.label("The world is dying. Everything still has a price.", 17, UITheme.DIM))
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 30
+	v.add_child(spacer)
+	if Profile.has_save():
+		v.add_child(UITheme.button("Continue", _continue, 280))
+	_new_btn = UITheme.button("New Game", _new_game, 280)
+	v.add_child(_new_btn)
+	v.add_child(UITheme.button("Settings", func(): _settings.visible = not _settings.visible, 280))
+	v.add_child(UITheme.button("Quit", func(): get_tree().quit(), 280))
+	var foot := UITheme.label("First playable prototype · solo · Halden Annex", 12, UITheme.DIM)
+	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	foot.position = Vector2(72, -40)
+	add_child(foot)
+	_build_settings()
+	Sfx.ui("ui_hover", -20.0)
+
+func _continue() -> void:
+	Profile.load_save()
+	if Profile.recovered_mia:
+		Game.main.show_screen("results", {"result": Profile.last_result})
+	else:
+		Game.goto_hub()
+
+func _new_game() -> void:
+	if Profile.has_save() and not _confirm_new:
+		_confirm_new = true
+		_new_btn.text = "Confirm: erase the existing save"
+		return
+	Profile.delete_save()
+	Profile.new_profile()
+	Profile.save()
+	Game.goto_hub("operations")
+
+func _build_backdrop() -> void:
+	var svc := SubViewportContainer.new()
+	svc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	svc.stretch = true
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(svc)
+	_vp = SubViewport.new()
+	_vp.own_world_3d = true
+	svc.add_child(_vp)
+	var root := Node3D.new()
+	_vp.add_child(root)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.1, 0.11, 0.1)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.3, 0.33, 0.3)
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.2, 0.22, 0.2)
+	e.fog_density = 0.08
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.glow_enabled = true
+	env.environment = e
+	root.add_child(env)
+	var key := SpotLight3D.new()
+	key.position = Vector3(2.5, 4.0, 2.0)
+	key.light_energy = 6.0
+	key.spot_range = 12.0
+	key.spot_angle = 30.0
+	key.shadow_enabled = true
+	root.add_child(key)
+	key.look_at(Vector3(0, 1.0, 0))
+	var rim := OmniLight3D.new()
+	rim.position = Vector3(-1.5, 1.8, -1.5)
+	rim.light_color = Color(0.9, 0.2, 0.12)
+	rim.light_energy = 1.6
+	rim.omni_range = 5.0
+	root.add_child(rim)
+	var ground := MeshKit.new()
+	ground.box("concrete_dark", Vector3(0, -0.05, 0), Vector3(20, 0.1, 20))
+	ground.box("plaster", Vector3(0, 2.0, -2.5), Vector3(8, 4, 0.2))
+	root.add_child(ground.build_instance())
+	Props.place(root, "hospital_bed", Vector3(-1.8, 0, -1.2), 80)
+	_rig = InfectedModels.build("stalker")
+	_rig.position = Vector3(0.6, 0, 0)
+	root.add_child(_rig)
+	var j: Dictionary = _rig.get_meta("j")
+	j.spine.rotation_degrees.x = 34
+	j.neck.rotation_degrees.x = -30
+	j.knee_l.rotation_degrees.x = 30
+	j.knee_r.rotation_degrees.x = 20
+	j.hip_l.rotation_degrees.x = -22
+	j.hip_r.rotation_degrees.x = -10
+	j.hips.position.y -= 0.18
+	j.shoulder_r.rotation_degrees.x = -50
+	j.shoulder_l.rotation_degrees.x = -15
+	var cam := Camera3D.new()
+	cam.fov = 45
+	root.add_child(cam)
+	cam.look_at_from_position(Vector3(-1.2, 1.5, 4.2), Vector3(0.9, 1.1, 0))
+
+func _process(dt: float) -> void:
+	if _rig:
+		var t := Time.get_ticks_msec() / 1000.0
+		_rig.rotation.y = -0.5 + sin(t * 0.25) * 0.25
+		var j: Dictionary = _rig.get_meta("j")
+		j.neck.rotation_degrees.y = sin(t * 0.8) * 30.0
+
+func _build_settings() -> void:
+	_settings = PanelContainer.new()
+	_settings.position = Vector2(400, 260)
+	_settings.custom_minimum_size = Vector2(420, 0)
+	add_child(_settings)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	_settings.add_child(v)
+	v.add_child(UITheme.label("SETTINGS", 16, UITheme.ACCENT))
+	_slider(v, "Mouse sensitivity", "mouse_sensitivity", 0.03, 0.4)
+	_slider(v, "Field of view", "fov", 65.0, 100.0)
+	_slider(v, "Master volume", "master_volume", 0.0, 1.0)
+	_slider(v, "Effects volume", "sfx_volume", 0.0, 1.0)
+	_slider(v, "Ambience volume", "ambience_volume", 0.0, 1.0)
+	var bob := CheckBox.new()
+	bob.text = "Subtle head motion"
+	bob.button_pressed = Game.settings.head_bob
+	bob.toggled.connect(func(on): Game.set_setting("head_bob", on))
+	v.add_child(bob)
+	var fs := CheckBox.new()
+	fs.text = "Fullscreen"
+	fs.button_pressed = Game.settings.fullscreen
+	fs.toggled.connect(func(on): Game.set_setting("fullscreen", on))
+	v.add_child(fs)
+	v.add_child(UITheme.button("Close", func(): _settings.visible = false))
+	_settings.visible = false
+
+func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -> void:
+	var h := HBoxContainer.new()
+	var l := UITheme.label(text, 13)
+	l.custom_minimum_size.x = 160
+	h.add_child(l)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = (hi - lo) / 100.0
+	s.value = float(Game.settings[key])
+	s.custom_minimum_size.x = 200
+	s.value_changed.connect(func(val): Game.set_setting(key, val))
+	h.add_child(s)
+	parent.add_child(h)

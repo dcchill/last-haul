@@ -1,0 +1,110 @@
+extends RefCounted
+## End-to-end loop through the real screen flow (Main, hub, raid with HUD, results).
+
+var t
+
+func _wait_raid(main: Node) -> Raid:
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 60000:
+		await t.get_tree().process_frame
+		if main.current is Raid and main.current.started:
+			break
+	var r: Raid = main.current
+	for e in r.infected:
+		e.queue_free()
+	r.infected.clear()
+	return r
+
+func _wait_screen(main: Node, script_name: String, ms := 20000) -> bool:
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < ms:
+		await t.get_tree().process_frame
+		if main.current and main.current.get_script() and main.current.get_script().resource_path.ends_with(script_name):
+			return true
+	return false
+
+func test_three_raid_loop() -> void:
+	Profile.new_profile()
+	Profile.save()
+	var main: Node = load("res://scripts/core/main.gd").new()
+	t.add_child(main)
+	await t.get_tree().process_frame
+	t.check(main.current.get_script().resource_path.ends_with("main_menu.gd"), "launches into the main menu")
+	# --- Raid 1: loot and extract
+	main.show_screen("hub", {"tab": "operations"})
+	await t.get_tree().process_frame
+	main.current._deploy()
+	var r: Raid = await _wait_raid(main)
+	t.check(r.hud != null and r.inventory_ui != null, "raid has HUD and inventory")
+	var c: LootContainer = r.zone.containers[0]
+	for cc in r.zone.containers:
+		if not cc.grid.is_empty():
+			c = cc
+			break
+	c.interact(r.player)
+	t.check(r.inventory_ui.is_open, "searching opens the transfer UI")
+	r.inventory_ui.panel._take_all()
+	r.inventory_ui._set_open(false)
+	var shard := ItemStack.create("val_shard")
+	shard.found_in_raid = true
+	Profile.loadout.add_auto(shard)
+	var north: ExtractionPoint = r.zone.extractions.filter(func(e): return e.extract_id == "north")[0]
+	r.player.global_position = north.zone_pos() + Vector3(0, 0.2, 0)
+	north.interact(r.player)
+	var start := Time.get_ticks_msec()
+	while is_instance_valid(r) and not r.finished and Time.get_ticks_msec() - start < 20000:
+		if is_instance_valid(r) and is_instance_valid(r.player):
+			r.player.global_position = north.zone_pos() + Vector3(0, 0.2, 0)
+		await t.get_tree().process_frame
+	t.check(await _wait_screen(main, "results.gd"), "extraction leads to the results screen")
+	t.eq(int(Profile.stats.extracts), 1, "extraction recorded")
+	t.check(Profile.loadout.count_item("val_shard") == 1, "extracted loot carried home")
+	# --- Hub: move loot to stash, sell, buy, treat
+	main.show_screen("hub")
+	await t.get_tree().process_frame
+	var hub = main.current
+	var s := Profile.loadout.find_stack(func(x): return x.id == "val_shard")
+	Profile.loadout.remove_stack(s)
+	Profile.stash.add_auto(s)
+	var cur := Profile.currency
+	hub._sell_salvage()
+	t.check(Profile.currency > cur, "salvage sold for scrip")
+	cur = Profile.currency
+	hub._buy("treat_suppressant", 1, ItemDB.buy_price("treat_suppressant"))
+	t.check(Profile.currency < cur and Profile.stash.count_of("treat_suppressant") >= 1, "bought a suppressant")
+	var sup0: float = Profile.infection.suppression
+	hub._use_in_hub(Profile.stash.stacks().filter(func(x): return x.id == "treat_suppressant")[0])
+	t.check(Profile.infection.suppression > sup0, "treatment applied in the settlement")
+	# --- Raid 2: die
+	hub._deploy()
+	r = await _wait_raid(main)
+	t.eq(int(r.conditions.raid_no), 2, "second raid uses the next raid number")
+	r.player.condition.kill("test")
+	t.check(await _wait_screen(main, "results.gd", 15000), "death leads to the results screen")
+	t.check(Profile.loadout.is_empty(), "death forfeits carried gear")
+	t.eq(int(Profile.stats.deaths), 1, "death recorded")
+	# --- Persistence across sessions
+	var stash_n := Profile.stash.entries.size()
+	var money := Profile.currency
+	Profile.save()
+	Profile.new_profile()
+	Profile.load_save()
+	t.eq(Profile.stash.entries.size(), stash_n, "stash persists across sessions")
+	t.eq(Profile.currency, money, "currency persists across sessions")
+	t.eq(int(Profile.stats.raids), 2, "raid count persists")
+	# --- Raid 3: re-equip from the issue kit path, then abandon (MIA)
+	main.show_screen("hub", {"tab": "operations"})
+	await t.get_tree().process_frame
+	hub = main.current
+	if Profile.stash.stacks().filter(func(x): return x.def().has("weapon")).size() > 0:
+		var w: ItemStack = Profile.stash.stacks().filter(func(x): return x.def().has("weapon"))[0]
+		Profile.stash.remove(w)
+		Profile.loadout.equip("primary", w)
+	hub._deploy()
+	r = await _wait_raid(main)
+	t.check(r.player.weapons.stack != null or Profile.loadout.slots.primary != null, "re-equipped for raid 3")
+	r.abandon()
+	t.check(await _wait_screen(main, "results.gd"), "abandoning shows results")
+	t.eq(Profile.last_result.outcome, "mia", "abandon resolves as MIA")
+	main.queue_free()
+	await t.get_tree().process_frame
