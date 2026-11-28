@@ -36,7 +36,8 @@ static func _tex() -> void:
 			var d := Vector2(x - 31.5, y - 31.5).length() / 32.0
 			var v := n.get_noise_2d(x, y) * 0.5 + 0.5
 			var a := clampf((1.0 - d) * 1.6 - (1.0 - v) * 0.9, 0.0, 1.0)
-			blood.set_pixel(x, y, Color(0.22, 0.02, 0.02, a * 0.9))
+			# Dried toward red-brown at the edges, darker where it pooled.
+			blood.set_pixel(x, y, Color(0.17, 0.03, 0.02).lerp(Color(0.26, 0.09, 0.05), clampf(d * 1.4 - 0.3, 0.0, 1.0)) * Color(1, 1, 1, a * 0.9))
 	_hole_tex = ImageTexture.create_from_image(img)
 	_blood_tex = ImageTexture.create_from_image(blood)
 	var bm := BoxMesh.new()

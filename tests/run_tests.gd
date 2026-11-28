@@ -1,6 +1,7 @@
 extends Node
 ## Headless test runner.
 ##   godot --headless --path . res://tests/test_runner.tscn
+## Set LH_SUITES=raid,ai to run only those suites.
 ## Exits with code 0 when every test passes, 1 otherwise.
 
 var _failures := 0
@@ -13,7 +14,7 @@ func _ready() -> void:
 		preload("res://tests/test_inventory.gd").new(),
 		preload("res://tests/test_profile.gd").new(),
 	]
-	for extra in ["res://tests/test_compile.gd", "res://tests/test_raid.gd", "res://tests/test_ai.gd", "res://tests/test_ui.gd", "res://tests/test_loop.gd"]:
+	for extra in ["res://tests/test_compile.gd", "res://tests/test_raid.gd", "res://tests/test_ai.gd", "res://tests/test_ui.gd", "res://tests/test_loop.gd", "res://tests/test_helix.gd", "res://tests/test_weapons.gd", "res://tests/test_audio.gd", "res://tests/test_thermal.gd", "res://tests/test_survival.gd", "res://tests/test_reliability.gd", "res://tests/test_items_thermal.gd", "res://tests/test_thermal_infection.gd", "res://tests/test_machines.gd", "res://tests/test_thermal_scenarios.gd", "res://tests/test_props.gd", "res://tests/test_layouts.gd", "res://tests/test_dpm.gd", "res://tests/test_survivor.gd"]:
 		if ResourceLoader.exists(extra):
 			var sc = load(extra)
 			if sc == null or not sc.can_instantiate():
@@ -21,6 +22,15 @@ func _ready() -> void:
 				printerr("FAIL could not compile ", extra)
 			else:
 				suites.append(sc.new())
+	# Optional filter for quick iteration: LH_SUITES=raid,ai runs test_raid and test_ai only.
+	var only := OS.get_environment("LH_SUITES")
+	if only != "":
+		var keep := []
+		for suite in suites:
+			var base: String = suite.get_script().resource_path.get_file().get_basename().trim_prefix("test_")
+			if base in only.split(","):
+				keep.append(suite)
+		suites = keep
 	for suite in suites:
 		suite.t = self
 		for m in suite.get_method_list():

@@ -1,0 +1,169 @@
+{
+  "tick_hz": 4,
+  "volume_slices": 4,
+  "max_catchup_steps": 8,
+  "clock_rate": 12.0,
+  "blend_edge_m": 1.5,
+  "cell_size_m": 16.0,
+  "room_height_m": 3.4,
+  "door_leak": 0.07,
+  "wind_leak": 0.012,
+  "through_wall": 0.25,
+  "neutral_climate": {
+    "id": "neutral", "name": "Temperate", "base_c": 20.0, "swing_c": 0.0, "trend_c_h": 0.0,
+    "wind": 0.0, "humidity": 0.5, "precip": "", "precip_rate": 0.0,
+    "front_start": 0.0, "front_len": 0.0, "start_hour": 12.0, "interior_offset": 0.0, "ground_offset": 0.0
+  },
+  "climates": {
+    "mild":          {"name": "Mild overcast",   "weight": 5, "base_c": [9, 17],   "swing_c": 4.0, "trend_c_h": [-0.5, 0.5], "wind": [1, 5],   "humidity": [0.45, 0.7],  "precip": "",     "precip_rate": 0.0, "interior_offset": 3.0, "ground_offset": -1.0},
+    "cold_rain":     {"name": "Cold rain",       "weight": 4, "base_c": [2, 8],    "swing_c": 2.0, "trend_c_h": [-1.0, 0.0], "wind": [4, 9],   "humidity": [0.8, 0.97],  "precip": "rain", "precip_rate": 0.7, "interior_offset": 4.0, "ground_offset": -1.0},
+    "hard_frost":    {"name": "Hard frost",      "weight": 3, "base_c": [-12, -4], "swing_c": 4.0, "trend_c_h": [-1.0, 0.0], "wind": [1, 6],   "humidity": [0.5, 0.75],  "precip": "",     "precip_rate": 0.0, "interior_offset": 6.0, "ground_offset": -2.0},
+    "snowstorm":     {"name": "Snowstorm",       "weight": 2, "base_c": [-20, -9], "swing_c": 2.0, "trend_c_h": [-1.5, -0.3], "wind": [8, 15], "humidity": [0.75, 0.95], "precip": "snow", "precip_rate": 0.9, "interior_offset": 6.0, "ground_offset": -2.0},
+    "heatwave":      {"name": "Heatwave",        "weight": 3, "base_c": [31, 38],  "swing_c": 5.0, "trend_c_h": [0.0, 0.8],  "wind": [0, 3],   "humidity": [0.25, 0.5],  "precip": "",     "precip_rate": 0.0, "interior_offset": -3.0, "ground_offset": 5.0},
+    "humid_storm":   {"name": "Humid storm",     "weight": 2, "base_c": [25, 31],  "swing_c": 3.0, "trend_c_h": [-1.0, 0.0], "wind": [5, 12],  "humidity": [0.85, 0.98], "precip": "rain", "precip_rate": 1.0, "interior_offset": -1.0, "ground_offset": 1.0}
+  },
+  "volumes": {
+    "building": {"priority": 1, "leak": 0.26, "tau_s": 420.0, "shelter": 0.88, "humidity": 0.55},
+    "room":     {"priority": 2, "leak": 0.18, "tau_s": 300.0, "shelter": 0.96, "humidity": 0.5},
+    "ruin":     {"priority": 2, "leak": 0.8,  "tau_s": 90.0,  "shelter": 0.35, "humidity": 0.7},
+    "cold":     {"priority": 3, "leak": 0.08, "tau_s": 240.0, "shelter": 0.98, "humidity": 0.6},
+    "server":   {"priority": 3, "leak": 0.12, "tau_s": 240.0, "shelter": 0.98, "humidity": 0.3}
+  },
+  "room_kinds": {"cold": "cold", "server": "server"},
+  "body": {
+    "baseline_c": 37.0, "capacity_kj": 45.0, "skin_offset_c": 4.0,
+    "rest_w": 90.0, "crouch_w": 150.0, "walk_w": 250.0, "sprint_w": 650.0, "load_extra": 0.4,
+    "air_r": 0.06, "wind_r": 0.35, "clo_r": 0.08,
+    "regulate_w": 120.0, "restore_w_per_c": 140.0,
+    "shiver_w": 190.0, "shiver_span_c": 2.5, "shiver_stop_c": 31.0,
+    "sweat_w": 480.0, "sweat_start_c": 0.15, "sweat_span_c": 1.2, "sweat_tau_s": 25.0, "evap_w": 620.0,
+    "immersion_w_per_c": 45.0,
+    "wet_insulation_loss": 0.75, "water_rate": 0.012, "sweat_water_rate": 0.003, "immersion_rate": 0.2, "dry_rate": 0.0035, "layer_passthrough": 0.35,
+    "cold_effect_start_c": 36.0, "cold_effect_full_c": 30.0, "heat_effect_start_c": 38.0, "heat_effect_full_c": 41.0,
+    "lethal_cold_c": 30.0, "lethal_heat_c": 40.0, "lethal_span_c": 3.0, "lethal_min_dps": 0.4, "lethal_max_dps": 1.6,
+    "cold_effects": {"speed": 0.72, "stamina": 0.7, "regen": 0.5, "sway": 2.6, "drain": 1.4},
+    "heat_effects": {"speed": 0.8, "stamina": 0.65, "regen": 0.45, "sway": 1.7, "drain": 1.6},
+    "conditions": [
+      {"name": "Critical heatstroke", "min": 40.0, "kind": "heat", "level": 4, "hint": "You are dying of heat. Stop moving, shed layers and get somewhere cool"},
+      {"name": "Severe overheating", "min": 39.0, "kind": "heat", "level": 3, "hint": "Severe overheating. Slow down and open up your clothing"},
+      {"name": "Overheating", "min": 38.0, "kind": "heat", "level": 2, "hint": "You're overheating. Ease off or lose a layer"},
+      {"name": "Normal", "min": 36.0, "kind": "", "level": 0, "hint": ""},
+      {"name": "Chilled", "min": 35.0, "kind": "cold", "level": 1, "hint": "You're chilled. Keep moving or get out of the weather"},
+      {"name": "Hypothermia", "min": 33.0, "kind": "cold", "level": 2, "hint": "Hypothermia setting in. Find shelter, heat or dry clothes"},
+      {"name": "Severe hypothermia", "min": 30.0, "kind": "cold", "level": 3, "hint": "Severe hypothermia. You need a heat source now"},
+      {"name": "Critical hypothermia", "min": -100.0, "kind": "cold", "level": 4, "hint": "You are freezing to death. Get to heat immediately"}
+    ]
+  },
+  "needs": {
+    "energy_per_kj": 0.067, "hydration_per_s": 0.012, "hydration_per_sweat_s": 0.05, "penalty_below": 35.0,
+    "energy_regen": 0.35, "energy_stamina": 0.2, "energy_heat": 0.15, "hydration_regen": 0.3, "hydration_sweat": 0.4,
+    "hub_floor": 60.0, "death_value": 60.0
+  },
+  "reliability": {
+    "max_chance": 0.35, "wet_base": 0.004, "wet_cold": 0.12,
+    "foul_per_shot": 0.0012, "lube_per_shot": 0.0015,
+    "sluggish_max": 1.35, "heat_spread_max": 0.6,
+    "weapon_water_rate": 0.006, "weapon_dry_rate": 0.002, "hand_warmth": 0.15, "stowed_warmth": 0.3, "body_surface_c": 30.0, "stowed_insulation": 0.6,
+    "hub_c": 16.0, "hub_dry": 0.7,
+    "optic_cold_c": -22.0, "optic_battery_span_c": 18.0, "optic_recover_c": 3.0, "battery_per_s": 0.00004,
+    "warm_add_c": 30.0, "warm_cap_c": 35.0, "clean_strip": 0.5, "clean_dry": 0.3,
+    "lubes": {
+      "general": {"name": "general lube", "cold_shift": 0.0, "heat_shift": 0.0},
+      "cold": {"name": "cold-weather lube", "cold_shift": 14.0, "heat_shift": -40.0},
+      "": {"name": "no lube", "cold_shift": -6.0, "heat_shift": -30.0}
+    },
+    "stoppages": {
+      "fire":    {"label": "Failure to fire", "clear_s": 0.9, "loses_round": true},
+      "feed":    {"label": "Failure to feed", "clear_s": 1.6, "loses_round": false},
+      "eject":   {"label": "Failure to eject", "clear_s": 1.2, "loses_round": false},
+      "extract": {"label": "Failure to extract", "clear_s": 2.6, "loses_round": true},
+      "frozen":  {"label": "Frozen action", "clear_s": 3.0, "loses_round": false}
+    },
+    "cause_weights": {
+      "cold": {"feed": 3, "fire": 2, "frozen": 2, "extract": 1},
+      "heat": {"feed": 2, "extract": 3, "eject": 1},
+      "dirty": {"extract": 2, "eject": 3, "feed": 2},
+      "wet": {"fire": 3, "frozen": 1, "feed": 1}
+    },
+    "profiles": {
+      "di_carbine":  {"base": 0.0005, "cold_ok": -5.0,  "cold_bad": -30.0, "cold_p": 0.10, "heat_ok": 180.0, "heat_bad": 320.0, "heat_p": 0.05, "foul_mult": 4.0, "dry_mult": 2.0, "wet_mult": 1.2, "mass_kg": 3.3, "capacity_kj": 0.49, "conductance_w": 2.4, "wind_coupling": 0.09, "shot_kj": 0.95, "manual": false},
+      "long_stroke": {"base": 0.0004, "cold_ok": -20.0, "cold_bad": -45.0, "cold_p": 0.07, "heat_ok": 200.0, "heat_bad": 340.0, "heat_p": 0.04, "foul_mult": 1.5, "dry_mult": 1.2, "wet_mult": 0.7, "mass_kg": 3.8, "capacity_kj": 0.49, "conductance_w": 2.4, "wind_coupling": 0.09, "shot_kj": 1.1, "manual": false},
+      "short_stroke": {"base": 0.0005, "cold_ok": -12.0, "cold_bad": -38.0, "cold_p": 0.08, "heat_ok": 190.0, "heat_bad": 330.0, "heat_p": 0.05, "foul_mult": 2.5, "dry_mult": 1.6, "wet_mult": 1.0, "mass_kg": 3.7, "capacity_kj": 0.49, "conductance_w": 2.4, "wind_coupling": 0.09, "shot_kj": 1.0, "manual": false},
+      "blowback":    {"base": 0.0006, "cold_ok": -10.0, "cold_bad": -35.0, "cold_p": 0.09, "heat_ok": 170.0, "heat_bad": 300.0, "heat_p": 0.05, "foul_mult": 3.0, "dry_mult": 1.6, "wet_mult": 1.0, "mass_kg": 2.7, "capacity_kj": 0.49, "conductance_w": 2.2, "wind_coupling": 0.09, "shot_kj": 0.45, "manual": false},
+      "pistol":      {"base": 0.0006, "cold_ok": -8.0,  "cold_bad": -32.0, "cold_p": 0.08, "heat_ok": 150.0, "heat_bad": 280.0, "heat_p": 0.05, "foul_mult": 2.5, "dry_mult": 1.6, "wet_mult": 1.0, "mass_kg": 0.9, "capacity_kj": 0.49, "conductance_w": 1.1, "wind_coupling": 0.09, "shot_kj": 0.3, "manual": false},
+      "pump":        {"base": 0.0002, "cold_ok": -22.0, "cold_bad": -45.0, "cold_p": 0.04, "heat_ok": 220.0, "heat_bad": 360.0, "heat_p": 0.03, "foul_mult": 1.0, "dry_mult": 1.0, "wet_mult": 0.8, "mass_kg": 3.5, "capacity_kj": 0.49, "conductance_w": 2.3, "wind_coupling": 0.09, "shot_kj": 1.4, "manual": true},
+      "bolt":        {"base": 0.0002, "cold_ok": -25.0, "cold_bad": -50.0, "cold_p": 0.03, "heat_ok": 220.0, "heat_bad": 360.0, "heat_p": 0.03, "foul_mult": 0.8, "dry_mult": 0.8, "wet_mult": 0.7, "mass_kg": 4.0, "capacity_kj": 0.49, "conductance_w": 2.4, "wind_coupling": 0.09, "shot_kj": 1.3, "manual": true},
+      "break":       {"base": 0.0001, "cold_ok": -28.0, "cold_bad": -50.0, "cold_p": 0.025, "heat_ok": 230.0, "heat_bad": 370.0, "heat_p": 0.02, "foul_mult": 0.6, "dry_mult": 0.6, "wet_mult": 0.6, "mass_kg": 3.2, "capacity_kj": 0.49, "conductance_w": 2.2, "wind_coupling": 0.09, "shot_kj": 1.4, "manual": true},
+      "belt":        {"base": 0.0007, "cold_ok": -8.0,  "cold_bad": -30.0, "cold_p": 0.09, "heat_ok": 240.0, "heat_bad": 400.0, "heat_p": 0.05, "foul_mult": 2.5, "dry_mult": 1.8, "wet_mult": 1.1, "mass_kg": 7.5, "capacity_kj": 0.49, "conductance_w": 4.0, "wind_coupling": 0.09, "shot_kj": 0.95, "manual": false}
+    },
+    "weapons": {
+      "rifle_m4": "di_carbine", "rifle_m16": "di_carbine", "rifle_ak47": "long_stroke", "rifle_mini14": "short_stroke", "rifle_warden": "short_stroke",
+      "smg_hornet": "blowback", "smg_mp5": "blowback", "pistol_p9": "pistol", "pistol_m1911": "pistol",
+      "shotgun_farmhand": "pump", "rifle_rem700": "bolt", "shotgun_double": "break", "lmg_m249": "belt"
+    }
+  },
+  "items": {
+    "carry": {
+      "pockets":  {"warmth": 0.45, "insulation": 0.2},
+      "rig":      {"warmth": 0.25, "insulation": 0.3},
+      "backpack": {"warmth": 0.08, "insulation": 0.6}
+    },
+    "body_surface_c": 30.0,
+    "cooler_power_s": 1500.0, "cooler_tau_s": 150.0,
+    "ammo_cold_ok": -10.0, "ammo_cold_span": 30.0, "ammo_cold_mult": 0.6, "ammo_hot_ok": 70.0, "ammo_hot_span": 60.0, "ammo_hot_mult": 1.0,
+    "battery_cold_ok": 0.0, "battery_cold_span": 30.0, "battery_cold_floor": 0.45,
+    "classes": {
+      "medical":    {"mass_kg": 0.4, "capacity_kj": 2.0, "conductance_w": 1.33, "wind_coupling": 0.05, "safe_min": -15.0, "safe_max": 45.0, "loss_per_c_s": 0.00001, "floor": 0.6},
+      "treatment":  {"mass_kg": 0.1, "capacity_kj": 3.0, "conductance_w": 0.75, "wind_coupling": 0.05, "safe_min": 0.0, "safe_max": 30.0, "loss_per_c_s": 0.00004, "floor": 0.45, "freeze_c": -4.0},
+      "cold_chain": {"mass_kg": 0.2, "capacity_kj": 3.2, "conductance_w": 1.4, "wind_coupling": 0.05, "safe_min": 0.0, "safe_max": 12.0, "loss_per_c_s": 0.00005, "floor": 0.4, "freeze_c": -3.0, "value_scale": true},
+      "biological": {"mass_kg": 0.3, "capacity_kj": 3.4, "conductance_w": 1.7, "wind_coupling": 0.05, "safe_min": -30.0, "safe_max": 14.0, "loss_per_c_s": 0.00004, "floor": 0.4, "value_scale": true},
+      "food":       {"mass_kg": 0.4, "capacity_kj": 3.0, "conductance_w": 1.33, "wind_coupling": 0.05, "safe_min": -40.0, "safe_max": 28.0, "loss_per_c_s": 0.000015, "floor": 0.5},
+      "water":      {"mass_kg": 0.6, "capacity_kj": 4.2, "conductance_w": 2.8, "wind_coupling": 0.05, "safe_min": -60.0, "safe_max": 60.0, "loss_per_c_s": 0.0, "floor": 1.0, "freeze_c": -1.0},
+      "insulated_drink": {"mass_kg": 0.8, "capacity_kj": 4.2, "conductance_w": 0.48, "wind_coupling": 0.01, "safe_min": -60.0, "safe_max": 95.0, "loss_per_c_s": 0.0, "floor": 1.0, "freeze_c": -1.0},
+      "ammo":       {"mass_kg": 0.5, "capacity_kj": 0.5, "conductance_w": 0.5, "wind_coupling": 0.05, "safe_min": -60.0, "safe_max": 90.0, "loss_per_c_s": 0.00001, "floor": 0.8},
+      "battery":    {"mass_kg": 0.05, "capacity_kj": 1.0, "conductance_w": 0.25, "wind_coupling": 0.05, "safe_min": -60.0, "safe_max": 70.0, "loss_per_c_s": 0.00002, "floor": 0.6},
+      "electronic": {"mass_kg": 0.5, "capacity_kj": 0.9, "conductance_w": 0.75, "wind_coupling": 0.05, "safe_min": -30.0, "safe_max": 65.0, "loss_per_c_s": 0.00001, "floor": 0.7, "value_scale": true},
+      "explosive":  {"mass_kg": 0.5, "capacity_kj": 1.2, "conductance_w": 0.85, "wind_coupling": 0.05, "safe_min": -30.0, "safe_max": 55.0, "loss_per_c_s": 0.00003, "floor": 0.5}
+    },
+    "by_category": {"medical": "medical", "treatment": "treatment", "biological": "biological", "ammo": "ammo", "electronics": "electronic"},
+    "by_id": {
+      "med_bandage": "", "bio_samples": "cold_chain", "val_antibiotics": "cold_chain",
+      "food_ration": "food", "food_canned": "food", "drink_water": "water", "drink_electrolyte": "water", "drink_thermos": "insulated_drink",
+      "maint_battery": "battery", "ind_cell": "battery"
+    },
+    "case_profile": {"mass_kg": 1.0, "capacity_kj": 1.2, "conductance_w": 0.9, "wind_coupling": 0.04}
+  },
+  "infected": {
+    "refuge": {"min_discomfort": 0.35, "search_m": 32.0, "travel_s": 30.0, "hold_s": 45.0, "cooldown_s": 90.0, "retry_s": 30.0, "reach_m": 2.5, "satisfied": 0.1, "min_gain_c": 4.0},
+    "archetypes": {
+      "runner": {"metabolic_c": 7.0, "exertion_c": 10.0, "tau_s": 45.0, "cold_ok_c": 2.0, "cold_full_c": -16.0, "hot_ok_c": 40.0, "hot_full_c": 54.0, "cold_speed": 0.72, "hot_speed": 0.8, "cold_sense": 0.85, "hot_sense": 0.9, "prefers": "warm"},
+      "stalker": {"metabolic_c": 3.0, "exertion_c": 6.0, "tau_s": 60.0, "cold_ok_c": -8.0, "cold_full_c": -30.0, "hot_ok_c": 30.0, "hot_full_c": 44.0, "cold_speed": 0.85, "hot_speed": 0.7, "cold_sense": 1.0, "hot_sense": 0.7, "prefers": "cold"},
+      "brute": {"metabolic_c": 12.0, "exertion_c": 16.0, "tau_s": 120.0, "cold_ok_c": -6.0, "cold_full_c": -30.0, "hot_ok_c": 50.0, "hot_full_c": 66.0, "cold_speed": 0.85, "hot_speed": 0.6, "cold_sense": 0.9, "hot_sense": 0.85, "prefers": "cold"}
+    }
+  },
+  "machines": {
+    "rooms": {
+      "cold": {"type": "cold_unit"},
+      "server": {"type": "server_cooling"},
+      "isolation": {"type": "ventilation", "chance": 0.5, "max": 3},
+      "break": {"type": "wall_heater", "chance": 0.6, "max": 8},
+      "office": {"type": "wall_heater", "chance": 0.08, "max": 8},
+      "supply": {"type": "backup_power", "chance": 0.3, "max": 4}
+    },
+    "flood": {"kinds": ["restroom", "dock"], "chance": 0.2, "max": 6, "depth_m": 0.3},
+    "types": {
+      "cold_unit": {"loop": "fridge_loop", "name": "Walk-in Refrigeration", "needs_power": true, "starts_on": true, "setpoint_c": 3.0, "control": 0.92, "delta_c": -5.0, "radius_m": 3.0, "noise_m": 14.0, "noise_s": 10.0, "verb_on": "Start", "verb_off": "Shut down"},
+      "server_cooling": {"loop": "fridge_loop", "name": "Server Room Cooling", "needs_power": true, "starts_on": true, "setpoint_c": 16.0, "control": 0.8, "idle_bias_c": 16.0, "delta_c": -3.0, "radius_m": 3.0, "noise_m": 12.0, "noise_s": 10.0, "verb_on": "Start", "verb_off": "Shut down"},
+      "ventilation": {"loop": "hum_loop", "name": "Ventilation Fan", "needs_power": true, "starts_on": true, "leak_add": 0.22, "noise_m": 20.0, "noise_s": 9.0, "verb_on": "Start", "verb_off": "Power down"},
+      "wall_heater": {"name": "Wall Heater", "needs_power": true, "starts_on": false, "heat_bias_c": 12.0, "delta_c": 9.0, "radius_m": 5.0, "noise_m": 5.0, "noise_s": 12.0, "verb_on": "Turn on", "verb_off": "Turn off"},
+      "backup_power": {"loop": "generator_loop", "name": "Backup Power Unit", "provides_power": "building", "starts_on": false, "fuel_s": 480.0, "delta_c": 3.0, "radius_m": 2.5, "noise_m": 22.0, "noise_s": 8.0, "use_s": 1.5, "verb_on": "Start", "verb_off": "Stop"},
+      "yard_generator": {"loop": "generator_loop", "name": "Yard Generator", "provides_power": "all", "starts_on": false, "fuel_s": 600.0, "delta_c": 14.0, "radius_m": 6.0, "noise_m": 55.0, "noise_s": 7.0, "use_s": 2.5, "verb_on": "Start", "verb_off": "Stop"},
+      "campfire": {"loop": "fire_loop", "name": "Campfire", "starts_on": true, "fuel_s": 1500.0, "delta_c": 20.0, "radius_m": 5.5, "noise_m": 0.0, "use_s": 1.2, "light": [1.0, 0.55, 0.22], "verb_on": "Relight", "verb_off": "Put out"}
+    }
+  },
+  "object_profiles": {
+    "steel_rifle":  {"mass_kg": 3.6, "capacity_kj": 0.49, "conductance_w": 2.4, "wind_coupling": 0.09},
+    "backpack":     {"mass_kg": 1.5, "capacity_kj": 1.4,  "conductance_w": 0.8, "wind_coupling": 0.05},
+    "concrete":     {"mass_kg": 900.0, "capacity_kj": 0.88, "conductance_w": 40.0, "wind_coupling": 0.02}
+  }
+}

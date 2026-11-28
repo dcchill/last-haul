@@ -9,6 +9,8 @@ var amount: float = 0.0
 var penetration: float = 0.0
 var kind: int = Kind.BALLISTIC
 var zone: String = "torso"
+## Body region for player injuries. Empty means work it out from point and direction.
+var limb: String = ""
 var point: Vector3 = Vector3.ZERO
 var direction: Vector3 = Vector3.FORWARD
 var source: Node = null

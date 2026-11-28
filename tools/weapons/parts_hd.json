@@ -1,0 +1,16 @@
+{
+  "_doc": "Part layouts for the HD (Hunyuan3D) weapons, read off <hymodel>/output/hd_<model>/preview/<model>_side.png. Same format as parts.json; there are no cmodel sockets, so every marker is an [x, z] position in metres in the measure frame (rear x=0, bottom z=0). Sight sits on the front-post height so the post is centred when aiming.",
+  "ak47": {
+    "real": "AK-47, Hunyuan3D 2.1 remake of the CC0 AssaultRifle_2 layout",
+    "origin": [0.325, 0.163],
+    "mag": {"box": [0.368, 0.505, -0.01, 0.148], "pivot": [0.41, 0.148]},
+    "action": {"anchor": [0.462, 0.208]},
+    "markers": {
+      "Muzzle": [0.88, 0.163],
+      "Sight": [0.47, 0.228],
+      "GripR": [0.262, 0.108],
+      "GripL": [0.565, 0.162]
+    },
+    "sight_kind": "iron"
+  }
+}

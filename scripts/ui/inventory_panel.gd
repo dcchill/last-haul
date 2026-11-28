@@ -86,8 +86,8 @@ func rebuild() -> void:
 	_left.add_theme_constant_override("separation", 6)
 	left_scroll.add_child(_left)
 	_left.add_child(UITheme.label("EQUIPMENT", 14, UITheme.ACCENT))
-	var sizes := {"primary": Vector2(5, 2), "secondary": Vector2(3, 1), "armor": Vector2(3, 1.5), "rig": Vector2(3, 1.5), "backpack": Vector2(3, 1.5), "hands": Vector2(3, 1.5)}
-	for s in ["primary", "secondary", "armor", "rig", "backpack", "hands"]:
+	var sizes := {"primary": Vector2(5, 2), "secondary": Vector2(3, 1), "armor": Vector2(3, 1.5), "rig": Vector2(3, 1.5), "backpack": Vector2(3, 1.5), "hands": Vector2(3, 1.5), "head": Vector2(3, 1), "base": Vector2(3, 1), "outer": Vector2(3, 1), "gloves": Vector2(3, 1)}
+	for s in ["primary", "secondary", "armor", "rig", "backpack", "hands", "head", "base", "outer", "gloves"]:
 		var sv := SlotView.new()
 		sv.setup(s, loadout, self, sizes[s])
 		_left.add_child(sv)
@@ -107,17 +107,13 @@ func rebuild() -> void:
 	var names := ["Pockets", "Chest Rig", "Backpack"]
 	var grids := loadout.carried_grids()
 	_mid_grid_count = grids.size()
-	var gi := 0
 	for g in grids:
-		var title := "Pockets"
-		if gi > 0:
-			title = "Chest Rig" if loadout.slots.rig != null and g == loadout.slots.rig.contents else "Backpack"
+		var title := loadout.grid_title(g)
 		_mid.add_child(UITheme.label(title, 12, UITheme.DIM))
 		var gv := GridView.new()
 		gv.setup(g, self, title)
 		_mid.add_child(gv)
 		_views.append(gv)
-		gi += 1
 	# Right: other side
 	var right_scroll := ScrollContainer.new()
 	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -168,9 +164,14 @@ func _update_summary() -> void:
 	if _summary == null or not is_instance_valid(_summary):
 		return
 	var w := loadout.total_weight()
-	var txt := "Load %.1f kg / %d comfortable · %d limit\nCarried value %s" % [w, int(Player.CARRY_COMFORT), int(Player.CARRY_LIMIT), UITheme.money(loadout.total_value())]
+	var comfort := Player.CARRY_COMFORT
+	var limit := Player.CARRY_LIMIT
+	if Game.raid != null and Game.raid.player != null:
+		comfort = Game.raid.player.carry_comfort()
+		limit = Game.raid.player.carry_limit()
+	var txt := "Load %.1f kg / %d comfortable · %d limit\nCarried value %s" % [w, int(comfort), int(limit), UITheme.money(loadout.total_value())]
 	_summary.text = txt
-	_summary.add_theme_color_override("font_color", UITheme.DANGER if w > Player.CARRY_LIMIT else (UITheme.WARN if w > Player.CARRY_COMFORT else UITheme.DIM))
+	_summary.add_theme_color_override("font_color", UITheme.DANGER if w > limit else (UITheme.WARN if w > comfort else UITheme.DIM))
 
 func set_hover(s: ItemStack) -> void:
 	if s != hover_stack:
@@ -387,13 +388,13 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu.clear()
 	var d := s.def()
 	_menu.add_item("Inspect", M_INSPECT)
-	if d.has("medical") or d.has("treatment"):
+	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):
 		_menu.add_item("Use", M_USE)
 	if s.max_stack() > 1 and s.count > 1:
 		_menu.add_item("Split in half", M_SPLIT)
 	if view is SlotView:
 		_menu.add_item("Unequip", M_UNEQUIP)
-	elif d.has("weapon") or d.get("category") in ["armor", "rig", "backpack"]:
+	elif d.has("weapon") or d.get("category") in ["armor", "rig", "backpack", "clothing"]:
 		_menu.add_item("Equip", M_EQUIP)
 	if d.has("weapon") and s.rounds > 0:
 		_menu.add_item("Unload rounds", M_UNLOAD)
@@ -428,7 +429,7 @@ func _on_menu(id: int) -> void:
 		M_EQUIP:
 			for slot in Loadout.SLOTS:
 				if loadout.slots[slot] == null and loadout.slot_accepts(slot, s):
-					if slot == "primary" and s.def().weapon.slot == "secondary" and loadout.slots.secondary == null:
+					if slot == "primary" and s.def().has("weapon") and s.def().weapon.slot == "secondary" and loadout.slots.secondary == null:
 						continue
 					_detach(s)
 					loadout.equip(slot, s)

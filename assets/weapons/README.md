@@ -1,0 +1,47 @@
+# Weapon models
+
+Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppressors, bipods, lights or foregrips. Each one is a cmodel remake (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) of a gun from Quaternius' *Ultimate Gun Pack*, which is CC0 1.0 (public domain, no attribution required). The pack is at https://quaternius.itch.io/50-lowpoly-guns and https://opengameart.org/content/low-poly-guns-pack. Attachments are stripped from the source in 3D before the remake (`--accessories`), and the remake is matched back to the bare source. The in-game names stay fictional.
+
+| `model` | Game weapon | CC0 source | cmodel output | Length | Sights |
+|---|---|---|---|---|---|
+| `pistol` | P9 Service Pistol | Pistol_3 | qt_pistol3 | 0.19 m | iron |
+| `m1911` | M1911 Pistol | Pistol_1 | qt_pistol1 | 0.21 m | iron |
+| `smg` | K-45 Hornet | SubmachineGun_1 | qt_smg1 | 0.50 m | iron |
+| `m4` | M4A1 Carbine | AssaultRifle2_1 | qt_carbine1 | 0.84 m | iron |
+| `ak47` | AK-47 | AssaultRifle_2 | qt_ak2 | 0.88 m | iron |
+| `rem700` | Model 700 Hunting Rifle | SniperRifle_1, scope stripped | qt_sniper1 | 1.10 m | iron |
+| `rifle` | MR-7 Warden | SniperRifle_4, scope stripped | qt_sniper4 | 1.10 m | iron |
+| `shotgun` | Mason 12 Farmhand | Shotgun_1 | qt_shotgun1 | 1.00 m | bead |
+| `coachgun` | Double-Barrel Shotgun | Shotgun_SawedOff | qt_sawedoff | 0.72 m | bead |
+
+`m16`, `mp5`, `m249` and `mini14` have no asset yet and use the procedural fallback.
+
+Each folder has:
+- `<model>.glb` with `Body`, `Mag` and `Action` objects. Action is an empty anchor when the charging handle isn't a separate piece. Guns loaded one round at a time (`round` in the JSON) get a procedural shell or cartridge for `Mag`.
+- `<model>.json` with markers (Muzzle, Sight, GripR, GripL) in the side frame, the sight kind, and the source.
+- The extracted palette PNG. Its `.import` disables mipmaps and `detect_3d` compression so the 16 px swatches stay exact. A re-export resets this: run `godot --headless --path . --import`, then `python tools/weapons/fix_palette_imports.py`, then import again.
+
+`WeaponModels.build()` loads these and falls back to the procedural models if a file is missing.
+
+## Rebuilding a weapon
+
+Run from the repo root (system Python for the driver; ComfyUI starts on demand). Sources, output names and lengths are in `CC0` in `tools/weapons/cmodel_weapons.py`.
+
+```
+# 1. cmodel remake of the CC0 gun: attachments stripped in 3D, Qwen concept, TRELLIS.2, faceted
+#    low-poly, game-ready pass (weapon frame + Grip / SupportHand / Muzzle sockets). ~10 min on the GPU.
+python tools/weapons/cmodel_weapons.py remake <model>
+
+# 2. cut parts, set markers, export here (+ grid previews with the sockets drawn in orange)
+python tools/weapons/cmodel_weapons.py parts <model> --preview <dir>
+```
+
+The part layout for each weapon lives in `tools/weapons/parts.json`, read in metres off `<dir>/<model>_side.png`. The cmodel GLB's own frame is used, so the bore is already level and no `pitch` is needed. Each entry has:
+- origin at the trigger on the bore line
+- magazine and action cut boxes, or an action `anchor` when the charging handle isn't a separate piece
+- marker positions, which may name a cmodel socket: `"socket:Muzzle"` or `["socket:SupportHand", dx, dz]`
+- `round` (`shell` / `cartridge`) for guns loaded one round at a time
+
+`<model>_parts.png` shows the result: the magazine dropped 6 cm, cut boxes in blue, markers in green, the origin in magenta. Run `parts` without a `parts.json` entry first to get just the preview.
+
+The older real-firearm path (`concept` / `mesh`: a Qwen redraw of the procedural layout guide, then TRELLIS.2) is still in `cmodel_weapons.py` for guns that have no CC0 source.

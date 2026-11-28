@@ -65,6 +65,19 @@ static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Col
 			ci.draw_rect(Rect2(c - Vector2(m * 0.5, m * 0.1), Vector2(m * 1.0, m * 0.6)), col)
 		"armor":
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-m, -m), c + Vector2(m, -m), c + Vector2(m * 0.8, m), c + Vector2(-m * 0.8, m)]), col)
+		"clothing":
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-m, -m * 0.8), c + Vector2(-m * 0.3, -m), c + Vector2(m * 0.3, -m), c + Vector2(m, -m * 0.8), c + Vector2(m * 0.6, -m * 0.2), c + Vector2(m * 0.5, m), c + Vector2(-m * 0.5, m), c + Vector2(-m * 0.6, -m * 0.2)]), col)
+			if s.moisture > 0.15:
+				ci.draw_rect(Rect2(r.position + Vector2(3, r.size.y - 5), Vector2((r.size.x - 6) * s.moisture, 2)), Color(0.35, 0.6, 0.9))
+		"case":
+			ci.draw_rect(Rect2(c - Vector2(m, m * 0.7), Vector2(m * 2, m * 1.4)), col, false, 2.0)
+			ci.draw_line(c - Vector2(m, 0), c + Vector2(m, 0), col, 1.5)
+		"maintenance":
+			ci.draw_line(c + Vector2(-m, m), c + Vector2(m, -m), col, 3.0)
+			ci.draw_circle(c + Vector2(m, -m), m * 0.3, col)
+		"food":
+			ci.draw_rect(Rect2(c - Vector2(m * 0.5, m * 0.8), Vector2(m, m * 1.6)), col)
+			ci.draw_rect(Rect2(c - Vector2(m * 0.25, m), Vector2(m * 0.5, m * 0.25)), col)
 
 ## Multi-line description for the detail panel.
 static func describe(s: ItemStack) -> String:
@@ -78,6 +91,10 @@ static func describe(s: ItemStack) -> String:
 		lines.append("%s · %d rpm · %d-round %s · Noise %d m" % [mode, int(w.rpm), int(w.mag), "tube" if w.reload_style == "shell" else "magazine", int(w.noise)])
 		lines.append("Loaded: %d × %s" % [s.rounds, ItemDB.display_name(s.ammo_type)])
 		lines.append("Recoil %.1f · Aim time %.2fs · Reload %.1fs" % [float(w.recoil_v), float(w.ads_time), float(w.reload)])
+		lines.append("%d°C · Fouling %d%% · %s %d%% · Wet %d%%" % [int(s.temp_c), int(s.fouling * 100), String((Reliability.cfg().get("lubes", {}) as Dictionary).get(s.lube, {}).get("name", "lube")).capitalize(), int(s.lube_level * 100), int(s.moisture * 100)])
+		var rs := Reliability.status(s)
+		if rs != "":
+			lines.append(rs)
 	if d.has("ammo"):
 		var a: Dictionary = d.ammo
 		lines.append("Damage %d%s · Penetration %d · Effective to ~%d m" % [int(a.damage), (" ×%d pellets" % int(a.pellets)) if int(a.pellets) > 1 else "", int(a.pen), int(a.falloff[0])])
@@ -93,9 +110,28 @@ static func describe(s: ItemStack) -> String:
 		var parts := []
 		for k in ["suppression", "activity", "severity", "potential"]:
 			if float(t.get(k, 0)) != 0.0:
-				parts.append("%s %+d" % [k.capitalize(), int(t[k])])
+				parts.append("%s %+d" % ["HELIX infection" if k == "severity" else k.capitalize(), int(t[k])])
 		lines.append(", ".join(parts))
 		lines.append("Side effect: " + String(t.get("side", "none")))
+	var storage := ItemThermal.describe(s)
+	if storage != "":
+		lines.append(storage)
+	if d.has("clothing"):
+		var c: Dictionary = d.clothing
+		lines.append("%s · Warmth %.2f · Breathes %d%% · Water resist %d%%" % [Loadout.SLOT_LABEL.get(c.get("slot", ""), "Worn"), float(c.get("insulation", 0)), int(float(c.get("ventilation", 1)) * 100), int(float(c.get("water_resistance", 0)) * 100)])
+		if s.moisture > 0.02:
+			lines.append("Wet: %d%%. Wet clothing loses most of its warmth" % int(s.moisture * 100))
+	if d.has("consumable"):
+		var f: Dictionary = d.consumable
+		var bits := []
+		for pair in [["energy", "Energy"], ["hydration", "Hydration"]]:
+			if float(f.get(pair[0], 0)) != 0.0:
+				bits.append("%s %+d" % [pair[1], int(f[pair[0]])])
+		if float(f.get("heat_kj", 0)) > 0.0:
+			bits.append("warms you")
+		elif float(f.get("heat_kj", 0)) < 0.0:
+			bits.append("cools you")
+		lines.append("%s · %.1fs to use" % [", ".join(bits), float(f.get("use_time", 2.0))])
 	if bool(d.get("bulky", false)):
 		lines.append("BULKY: carried in both hands. Weapon holstered, slower movement, no jumping.")
 	if s.found_in_raid:

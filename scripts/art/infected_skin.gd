@@ -3,7 +3,8 @@ extends Node
 ## Drives an imported skinned infected model from the part-rig proxy joints the AI animates.
 ##
 ## Models come from the cmodel pipeline (reference sheet -> T-pose concept -> Trellis2 mesh ->
-## Blender retopo/bake/auto-rig) with Mixamo-style bone names and a T-pose rest. `bind` creates the
+## Blender retopo/bake/auto-rig) with Mixamo-style bone names and a T-pose rest. On death the
+## driver is stopped and InfectedRagdoll takes over the skeleton. `bind` creates the
 ## usual joint Node3Ds (hips, spine, chest, neck, head, shoulder_*, elbow_*, wrist_*, hip_*, knee_*,
 ## ankle_*) at the bone positions, with the arms folded down to the part-rig's arms-at-sides rest.
 ## Every frame each driven bone takes its proxy's accumulated rotation on top of that rest, so
@@ -62,6 +63,7 @@ var _hips_base := Vector3.ZERO
 var _proxy_rot: Dictionary = {}
 ## Degrees the arms hang out from vertical at rest (hitboxes follow this line).
 var arm_splay := 0.0
+var _sides := {}                     # "l"/"r" -> "Left"/"Right"
 
 ## Builds proxy joints under `rig_root` and registers them in `joints`. Returns false (leaving
 ## nothing behind but the proxies it made) when the skeleton lacks the expected humanoid bones.
@@ -85,6 +87,7 @@ func bind(rig_root: Node3D, model: Node3D, skel: Skeleton3D, joints: Dictionary,
 	# The part rig's "l" side is -X in rig space.
 	var left_is_neg: bool = rig_pos.call("LeftArm").x < 0.0
 	var sides := {"l": "Left" if left_is_neg else "Right", "r": "Right" if left_is_neg else "Left"}
+	_sides = sides
 	# Arm fold: rotates each arm to hang down in the X/Y plane at the rest splay.
 	var fold := {}
 	for s in sides:
@@ -144,6 +147,21 @@ func bind(rig_root: Node3D, model: Node3D, skel: Skeleton3D, joints: Dictionary,
 	_needed = PackedInt32Array(keys)
 	update_pose()
 	return true
+
+## The ragdoll body bone nearest a proxy joint (where a hitbox hangs), e.g. "shoulder_l" ->
+## "LeftArm". Bones without a ragdoll body map to their parent body.
+func ragdoll_bone(proxy: String) -> String:
+	var side: String = _sides.get(proxy.right(1), "")
+	var base := proxy.left(-2) if proxy.ends_with("_l") or proxy.ends_with("_r") else proxy
+	match base:
+		"head", "neck": return "Head"
+		"chest": return "Spine2"
+		"spine": return "Spine"
+		"shoulder": return side + "Arm"
+		"elbow", "wrist": return side + "ForeArm"
+		"hip": return side + "UpLeg"
+		"knee", "ankle": return side + "Leg"
+	return "Hips"
 
 func _process(_dt: float) -> void:
 	update_pose()

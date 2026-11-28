@@ -57,7 +57,6 @@ var _repath_t := 0.0
 var _stuck_t := 0.0
 var _door_t := 0.0
 var _door_pause := 0.0
-var _gait := 0.0
 var _anim_attack := 0.0
 var _anim_stagger := 0.0
 var _move_speed := 0.0
@@ -65,7 +64,18 @@ var _facing := 0.0
 var _dmg_window := 0.0
 var _sense_t := 0.0
 var harvested := false
+var ragdoll: PhysicalBoneSimulator3D = null
+var _last_hit_joint := ""
+var _harvest_box: StaticBody3D = null
 var raid_ref: Node = null
+
+## Body temperature and its effect on speed and senses.
+var heat := InfectedThermal.new()
+var _refuge_active := false
+var _refuge_pos := Vector3.ZERO
+var _refuge_t := 0.0
+var _refuge_held := false
+var _refuge_cd := 20.0
 
 func _init() -> void:
 	collision_layer = 1 << 2
@@ -76,6 +86,7 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group("infected")
 	_configure()
+	heat.setup(kind)
 	hp = max_hp
 	var cap := CapsuleShape3D.new()
 	cap.radius = radius
@@ -90,6 +101,8 @@ func _ready() -> void:
 	meshes = rig.get_meta("meshes")
 	for mi in meshes:
 		mi.material_overlay = Mats.echo_overlay()
+		# Off the default layer so story and bullet-hole decals never paint onto them.
+		mi.layers = GrungeDecals.CHARACTER_LAYER
 	_build_hitboxes()
 	debug_label = Label3D.new()
 	debug_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -154,9 +167,26 @@ func _add_hitbox(zone: String, mult: float, joint: String, shape: Shape3D, offse
 	hitboxes.append(h)
 	return h
 
+## Raid-level simulation LOD: a sleeping infected skips physics and animation.
+var sleeping := false
+
+func can_sleep() -> bool:
+	return state in [S.REST, S.IDLE, S.PATROL, S.RETURN] and is_physics_processing()
+
+func sleep_ai() -> void:
+	sleeping = true
+	velocity = Vector3.ZERO
+	set_physics_process(false)
+
+func wake_ai() -> void:
+	if sleeping:
+		sleeping = false
+		set_physics_process(true)
+
 func set_state(s: int, why: String) -> void:
 	if state == S.DEAD:
 		return
+	wake_ai()
 	if s != state:
 		state_t = 0.0
 	state = s
@@ -165,7 +195,7 @@ func set_state(s: int, why: String) -> void:
 func hearing_mult() -> float:
 	if state == S.DEAD:
 		return 0.0
-	return hearing * (0.45 if state == S.REST else 1.0)
+	return hearing * heat.sense_mult * (0.45 if state == S.REST else 1.0)
 
 func player() -> Player:
 	return raid_ref.player if raid_ref and is_instance_valid(raid_ref.player) else null
@@ -226,7 +256,7 @@ func _perceive(dt: float) -> void:
 		if get_meta("_vis", false):
 			sees_target = true
 			var prox := clampf(1.5 - d / vr, 0.3, 1.5)
-			awareness = minf(1.0, awareness + dt * awareness_rate * prox)
+			awareness = minf(1.0, awareness + dt * awareness_rate * heat.sense_mult * prox)
 			last_known = p.global_position
 			last_seen_t = 0.0
 	if not sees_target:
@@ -239,6 +269,7 @@ func _perceive(dt: float) -> void:
 func on_stimulus(pos: Vector3, rad: float, skind: String, source: Node, d: float) -> void:
 	if state == S.DEAD:
 		return
+	wake_ai()
 	var reach := rad * hearing_mult()
 	var intensity := 1.0 - d / maxf(reach, 0.01)
 	# Walls muffle: occluded sounds carry half as far.
@@ -278,18 +309,25 @@ func _physics_process(dt: float) -> void:
 	state_t += dt
 	_dmg_window = maxf(0.0, _dmg_window - dt * 30.0)
 	_perceive(dt)
-	_think(dt)
+	if _refuge_active:
+		_think_refuge(dt)
+	else:
+		_think(dt)
 	if not is_on_floor():
 		velocity.y -= 9.8 * dt
 	else:
 		velocity.y = -0.5
 	move_and_slide()
-	_animate(dt)
+	rig.rotation.y = _facing
 	_vocal_t -= dt
 	if debug_label.visible:
 		debug_label.text = "%s %s\n%s\nhp %d  aw %.2f" % [kind, STATE_NAMES[state], reason, int(hp), awareness]
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	# Posed every rendered frame (not per physics tick) so skinned limbs move smoothly at any
+	# refresh rate; the body itself is physics-interpolated.
+	if is_physics_processing():
+		_animate(dt)
 	if raid_ref and raid_ref.debug_ai != debug_label.visible:
 		debug_label.visible = raid_ref.debug_ai
 
@@ -301,7 +339,8 @@ func stop_moving() -> void:
 	_move_speed = Vector2(velocity.x, velocity.z).length()
 
 ## Navigates toward a goal; returns true when arrived.
-func move_to(goal: Vector3, speed: float, dt: float, arrive := 0.8) -> bool:
+func move_to(goal: Vector3, base_speed: float, dt: float, arrive := 0.8) -> bool:
+	var speed := base_speed * heat.speed_mult
 	if flat_dist(goal) <= arrive and absf(goal.y - global_position.y) < 2.0:
 		stop_moving()
 		return true
@@ -382,6 +421,76 @@ func random_nav_point_near(center: Vector3, r: float) -> Vector3:
 	var p := center + Vector3(randf_range(-r, r), 0, randf_range(-r, r))
 	return NavigationServer3D.map_get_closest_point(map, p)
 
+# ------------------------------------------------------------------ temperature
+
+## Called by the raid about once a second, including while this actor is asleep.
+func thermal_update(world: ThermalWorld, s: ThermalSample, dt: float) -> void:
+	world.sample(global_position + Vector3.UP, s)
+	var effort := clampf(_move_speed / maxf(run_speed, 0.1), 0.0, 1.0) if not sleeping else 0.0
+	heat.step(dt, s.effective_c(), effort)
+	_refuge_cd -= dt
+	if sleeping or _refuge_active or _refuge_cd > 0.0 or target != null:
+		return
+	if state not in [S.IDLE, S.PATROL, S.RETURN]:
+		return
+	var want := heat.wanted_direction()
+	if want == 0:
+		return
+	var r: Dictionary = InfectedThermal.refuge_cfg()
+	_refuge_cd = float(r.retry_s)
+	var spot := world.find_refuge(global_position, float(r.search_m), want > 0, float(r.min_gain_c))
+	if spot == Vector3.INF:
+		return
+	var reachable := _reachable_point(spot, float(r.reach_m))
+	if reachable == Vector3.INF or not accepts_refuge(reachable):
+		return
+	_refuge_pos = reachable
+	_refuge_active = true
+	_refuge_held = false
+	_refuge_t = float(r.travel_s)
+	investigate_pos = reachable
+	set_state(S.INVESTIGATE, "seeking warmth" if want > 0 else "seeking somewhere cool")
+
+## Archetypes can refuse a spot, for example outside their territory.
+func accepts_refuge(_pos: Vector3) -> bool:
+	return true
+
+## The navigable point near `goal`, or Vector3.INF if it can't actually be walked to.
+func _reachable_point(goal: Vector3, reach: float) -> Vector3:
+	var map := get_world_3d().navigation_map
+	var to := NavigationServer3D.map_get_closest_point(map, goal)
+	if to.distance_to(goal) > reach:
+		return Vector3.INF
+	var from := NavigationServer3D.map_get_closest_point(map, global_position)
+	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	if path.is_empty() or path[path.size() - 1].distance_to(to) > 1.0:
+		return Vector3.INF
+	return to
+
+## Walks to the refuge and stays a while. Anything that needs attention ends it.
+func _think_refuge(dt: float) -> void:
+	if target != null or state != S.INVESTIGATE or investigate_pos != _refuge_pos:
+		_refuge_active = false
+		_think(dt)
+		return
+	var r: Dictionary = InfectedThermal.refuge_cfg()
+	_refuge_t -= dt
+	if _refuge_held:
+		stop_moving()
+		if _refuge_t <= 0.0 or heat.discomfort() <= float(r.satisfied):
+			_end_refuge("comfortable again")
+	elif move_to(_refuge_pos, walk_speed, dt, 1.5):
+		_refuge_held = true
+		_refuge_t = float(r.hold_s)
+		reason = "sheltering"
+	elif _refuge_t <= 0.0:
+		_end_refuge("couldn't reach shelter")
+
+func _end_refuge(why: String) -> void:
+	_refuge_active = false
+	_refuge_cd = float(InfectedThermal.refuge_cfg().cooldown_s)
+	set_state(S.RETURN, why)
+
 # ------------------------------------------------------------------ combat
 
 func melee(damage: float, reach: float, bleed: float, exposure: float, knockback := 0.0) -> bool:
@@ -394,11 +503,13 @@ func melee(damage: float, reach: float, bleed: float, exposure: float, knockback
 	var ang := rad_to_deg(facing_dir().angle_to(Vector3(to_p.x, 0, to_p.z).normalized()))
 	if ang > 70.0:
 		return false
-	var info := DamageInfo.melee(damage, p.global_position + Vector3.UP, to_p.normalized(), self, bleed, exposure)
+	# The blow lands at the attacker's own strike height, so a player above it is hit low.
+	var strike := p.global_position + Vector3.UP * clampf(global_position.y + height * 0.72 - p.global_position.y, 0.1, 1.8)
+	var info := DamageInfo.melee(damage, strike, to_p.normalized(), self, bleed, exposure)
 	info.zone = "torso"
 	p.apply_damage(info)
 	if knockback > 0.0:
-		p.velocity += Vector3(to_p.x, 0, to_p.z).normalized() * knockback + Vector3.UP * 2.0
+		p.dpm.apply_knockback(Vector3(to_p.x, 0, to_p.z).normalized() * knockback + Vector3.UP * 2.0)
 	Sfx.play_at("impact_flesh", p.global_position + Vector3.UP, 0.0, 20.0)
 	return true
 
@@ -406,6 +517,7 @@ func melee(damage: float, reach: float, bleed: float, exposure: float, knockback
 func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 	if state == S.DEAD:
 		return {"killed": false}
+	wake_ai()
 	var dmg := info.amount * hb.multiplier
 	var armored := hb.armor > 0.0
 	if armored and hb.armor_front_only:
@@ -425,8 +537,10 @@ func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 		last_known = src.global_position
 		last_seen_t = 0.0 if sees_target else last_seen_t
 	if hp <= 0.0:
+		_last_hit_joint = String(hb.get_parent().name) if hb.get_parent() else ""
 		die(info)
 		return {"killed": true}
+	_flinch_from(info, hb.zone, dmg)
 	_vocal("pain", 0.4)
 	if _dmg_window >= stagger_threshold and state not in [S.STAGGER, S.CHARGE]:
 		_dmg_window = 0.0
@@ -452,19 +566,56 @@ func die(info: DamageInfo) -> void:
 	set_echo(0.0)
 	if raid_ref:
 		raid_ref.on_infected_killed(self, info)
-	# Collapse
-	var tw := create_tween()
-	tw.set_parallel(true)
-	var fall_dir := 1.0 if randf() < 0.5 else -1.0
-	tw.tween_property(rig, "rotation:x", deg_to_rad(-85.0 * fall_dir), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(rig, "position:y", 0.15, 0.7)
-	for j in ["shoulder_l", "shoulder_r"]:
-		if joints.has(j):
-			tw.tween_property(joints[j], "rotation:x", deg_to_rad(randf_range(-120, -40)), 0.6)
+	if not _start_ragdoll(info):
+		_collapse(info)
 	Effects.blood_splat(get_parent(), global_position)
 	if harvest_item != "":
-		Interactables.add_trigger_box(self, Vector3(1.4, 0.8, 1.8), Vector3(0, 0.3, 0))
+		_harvest_box = Interactables.add_trigger_box(self, Vector3(1.4, 0.8, 1.8), Vector3(0, 0.3, 0))
+		if ragdoll != null and is_inside_tree():
+			get_tree().create_timer(1.5).timeout.connect(_follow_corpse)
 	died.emit(self)
+
+## Hands the skinned skeleton to a physics ragdoll that keeps the body's momentum and takes the
+## killing shot's force at the hit point. Returns false for the procedural part rigs.
+func _start_ragdoll(info: DamageInfo) -> bool:
+	var driver := rig.get_node_or_null("SkinDriver") as InfectedSkin
+	if driver == null or not is_instance_valid(driver.skeleton) or not is_inside_tree():
+		return false
+	driver.update_pose()
+	driver.set_process(false)
+	ragdoll = InfectedRagdoll.build(driver.skeleton, kind, rig.global_basis.x)
+	if ragdoll == null:
+		driver.set_process(true)
+		return false
+	var dir := -facing_dir()
+	var amount := 25.0
+	var point := Vector3.INF
+	if info != null:
+		amount = info.amount
+		if info.direction.length_squared() > 0.001:
+			dir = info.direction.normalized()
+		if info.point != Vector3.ZERO:
+			point = info.point
+	var bone := driver.ragdoll_bone(_last_hit_joint) if _last_hit_joint != "" else "Spine2"
+	var hit := InfectedRagdoll.body(ragdoll, bone)
+	if point == Vector3.INF:
+		point = hit.global_position if hit else global_position + Vector3.UP
+	var flat := Vector3(dir.x, 0.0, dir.z).normalized() if Vector2(dir.x, dir.z).length() > 0.01 else -facing_dir()
+	var hit_mass := hit.mass if hit else 10.0
+	var impulse := (dir + Vector3.UP * 0.1).normalized() * clampf(amount * 0.5, 12.0, 40.0)
+	impulse = impulse.limit_length(hit_mass * 6.0)  # keep light limbs from being launched
+	var push := flat * clampf(amount * 0.04, 1.2, 3.0)
+	var momentum := Vector3(velocity.x, maxf(velocity.y, 0.0), velocity.z)
+	InfectedRagdoll.start(ragdoll, momentum, push, bone, impulse, point)
+	return true
+
+## Moves the harvest prompt to wherever the ragdoll came to rest.
+func _follow_corpse() -> void:
+	if ragdoll == null or _harvest_box == null or not is_instance_valid(_harvest_box):
+		return
+	var hips := InfectedRagdoll.body(ragdoll, "Hips")
+	if hips:
+		_harvest_box.global_position = Vector3(hips.global_position.x, global_position.y, hips.global_position.z)
 
 # Corpse harvesting
 func get_prompt(_p) -> String:
@@ -502,6 +653,16 @@ func set_echo(s: float) -> void:
 		if is_instance_valid(mi):
 			mi.set_instance_shader_parameter("strength", s)
 
+## What a HELIX-heightened ear can pick out: movement, recent vocalising and weight.
+## Holding still and quiet gives nothing away, and that includes a watched Stalker.
+func sense_signature() -> Dictionary:
+	return {
+		"alive": state != S.DEAD,
+		"moving": _move_speed > 0.4 or state in [S.ATTACK, S.CHARGE],
+		"vocal": Time.get_ticks_msec() / 1000.0 - _last_vocal < 1.5,
+		"heavy": max_hp >= 300.0 or stagger_threshold >= 60.0,
+	}
+
 func is_perceptible_by_sense() -> bool:
 	return state != S.DEAD and (_move_speed > 0.4 or Time.get_ticks_msec() / 1000.0 - _last_vocal < 1.5 or state in [S.ATTACK, S.CHARGE])
 
@@ -521,56 +682,369 @@ func _vocal_volume(_k: String) -> float:
 	return 0.0
 
 # ------------------------------------------------------------------ animation
+## Procedural animation, evaluated every rendered frame.
+## - Locomotion follows a gait cycle driven by distance travelled. Step length grows with speed,
+##   so cadence and leg sweep stay plausible from a shuffle to a sprint. The swing knee lifts, the
+##   feet stay level in stance and push off with the toes, and the pelvis is lowered so the
+##   standing foot stays on the ground.
+## - The pelvis bobs, sways, twists and rolls; the chest counter-rotates; the arms swing opposite
+##   the legs with a pendulum lag and trailing wrists.
+## - The infected are broken: each has a bad leg it limps on and drags (`limp`, `drag`) and a dead
+##   arm. The body lurches onto the bad leg and heaves back up off the good one.
+## - State postures from `_pose_override` (degrees, metres) are eased in. Attacks use keyframe
+##   curves (`_keys`).
+## - Hits kick damped springs (torso and head flinch, leg buckle). Each infected has its own
+##   breathing, idle weight shift, head tracking and nervous twitches.
+
+## Keys `_pose_override` may set. Missing keys ease back to their defaults (0, except arm_out,
+## gait and look). "rate" sets how fast the pose eases in (default 9/s).
+##   spine/spine_y/spine_z, neck/neck_y/neck_z  torso and head offsets (deg)
+##   hip/knee (+ _l/_r), arm/elbow (+ _l/_r)     limb offsets (deg; arm + = forward, hip - = forward)
+##   arm_out  arm splay (deg)    hips_y  extra pelvis height (m)    gait  leg-cycle weight (0..1)
+##   look     head tracking weight (0..1)    still  suppresses breathing and twitches (0..1)
+const POSE_KEYS := ["spine", "spine_y", "spine_z", "neck", "neck_y", "neck_z", "hip", "hip_l", "hip_r",
+	"knee", "knee_l", "knee_r", "hips_y", "arm", "arm_l", "arm_r", "arm_out", "elbow", "elbow_l",
+	"elbow_r", "gait", "look", "still"]
+## Gait tuning; archetypes override entries in `_gait_params`.
+const GAIT_DEFAULTS := {
+	"step": 0.85, "run_step": 1.9,          # step length / leg length: walking, full run
+	"lean": 8.0, "run_lean": 14.0,          # forward lean (deg)
+	"arm": 22.0, "run_arm": 45.0,           # arm swing amplitude (deg)
+	"elbow": 15.0, "run_elbow": 70.0,       # elbow bend (deg)
+	"knee": 55.0, "run_knee": 100.0,        # peak knee lift in the swing (deg)
+	"run_bounce": 0.06,                     # extra pelvis bob when running (m)
+	"sway": 0.025, "twist": 6.0, "roll": 4.0,  # pelvis side shift (m), yaw and roll (deg)
+	"stance": 0.0, "arm_out": 8.0, "crouch": 6.0,  # leg splay, arm splay, resting knee bend (deg)
+	"arm_lag": 0.35,                        # arm swing lag behind the legs (rad)
+	"jitter": 0.0, "twitch": 0.0,           # frantic noise on head/arms, nervous twitches (0..1)
+	"limp": 0.0, "drag": 0.0,               # bad-leg limp severity, how much its foot scrapes (0..1)
+	"limp_run": 0.4,                        # share of the limp kept at a full run
+}
+
+var _anim_ready := false
+var _seed := 0.0
+var _phase := 0.0
+var _pose_s := {}
+var _move_s := 0.0
+var _speed_prev := 0.0
+var _accel_lean := 0.0
+var _turn_s := 0.0
+var _prev_facing := 0.0
+var _look := Vector2.ZERO
+var _flinch := Vector3.ZERO
+var _flinch_v := Vector3.ZERO
+var _flinch_head := Vector3.ZERO
+var _flinch_head_v := Vector3.ZERO
+var _buckle := 0.0
+var _buckle_v := 0.0
+var _twitch_t := 2.0
+var _twitch := Vector3.ZERO
+var _twitch_goal := Vector3.ZERO
+var _hips_base := Vector3.ZERO
+var _leg_len := 0.9
+var _thigh := Vector3.DOWN * 0.45
+var _shin := Vector3.DOWN * 0.45
+var _foot_rest := -0.9
+var _bad_leg := "l"        # the injured leg (limp/drag)
+var _bad_off := 0.0        # its phase offset
+var _bad_sx := -1.0        # its side (-1 = l = -X)
+var _limp_arm := "l"       # the arm that hangs dead
 
 func _gait_params() -> Dictionary:
-	return {"stride": 1.3, "lean": 8.0, "arm": 25.0, "leg": 30.0, "knee": 35.0, "bounce": 0.04}
+	return {}
+
+func _anim_setup() -> void:
+	_anim_ready = true
+	_seed = randf() * 1000.0
+	_phase = randf() * TAU
+	_hips_base = joints.hips.position
+	_thigh = (joints.knee_l as Node3D).position
+	_shin = (joints.ankle_l as Node3D).position
+	_foot_rest = _thigh.y + _shin.y
+	_leg_len = maxf(0.4, _hips_base.y + (joints.hip_l as Node3D).position.y)
+	_prev_facing = _facing
+	_twitch_t = randf_range(1.0, 4.0)
+	_bad_leg = "l" if randf() < 0.5 else "r"
+	_bad_off = 0.0 if _bad_leg == "l" else PI
+	_bad_sx = -1.0 if _bad_leg == "l" else 1.0
+	_limp_arm = _bad_leg if randf() < 0.6 else ("r" if _bad_leg == "l" else "l")
 
 func _animate(dt: float) -> void:
-	rig.rotation.y = _facing
-	if state == S.DEAD:
+	if state == S.DEAD or dt <= 0.0:
 		return
-	var g := _gait_params()
-	var spd := _move_speed
-	_gait += dt * spd / float(g.stride) * PI
-	var amt := clampf(spd / maxf(run_speed, 0.1), 0.0, 1.0)
-	var walk_amt := clampf(spd / maxf(walk_speed, 0.1), 0.0, 1.0)
-	var swing := sin(_gait)
+	if not _anim_ready:
+		_anim_setup()
+	dt = minf(dt, 0.1)
+	var g := GAIT_DEFAULTS.merged(_gait_params(), true)
 	var j := joints
-	var lean: float = g.lean + amt * 14.0
-	var pose := _pose_override(dt)
-	var t := Time.get_ticks_msec() / 1000.0
-	var breathe := sin(t * 1.7) * 2.0
-	_set_rot(j.spine, Vector3(deg_to_rad(lean + breathe + pose.get("spine", 0.0)), 0, 0), dt)
-	_set_rot(j.neck, Vector3(deg_to_rad(-lean * 0.6 + pose.get("neck", 0.0)), deg_to_rad(pose.get("neck_y", 0.0)), 0), dt)
-	var leg: float = g.leg * walk_amt
-	var knee: float = g.knee * walk_amt
-	var arm: float = g.arm * walk_amt
-	for side in [["l", 1.0], ["r", -1.0]]:
+	var t := Time.get_ticks_msec() * 0.001 + _seed
+	_ease_pose(_pose_override(dt), g, dt)
+	var P := _pose_s
+	_update_springs(dt)
+
+	# Locomotion drivers. Turning on the spot shuffles the feet.
+	var turn := angle_difference(_prev_facing, _facing) / dt
+	_prev_facing = _facing
+	_turn_s = lerpf(_turn_s, turn, _k(dt, 8.0))
+	var drive := maxf(_move_speed, minf(absf(_turn_s) * _leg_len * 0.3, 0.9))
+	_move_s = lerpf(_move_s, drive, _k(dt, 7.0))
+	var accel := (_move_s - _speed_prev) / dt
+	_speed_prev = _move_s
+	_accel_lean = lerpf(_accel_lean, clampf(accel * 2.5, -10.0, 12.0), _k(dt, 4.0))
+	var gait_w: float = P.gait
+	var moving := smoothstep(0.05, 0.6, _move_s) * gait_w
+	var run := smoothstep(0.0, 1.0, clampf((_move_s - walk_speed) / maxf(run_speed - walk_speed, 0.1), 0.0, 1.0))
+	var step_len := _leg_len * lerpf(float(g.step), float(g.run_step), run)
+	# Limp: the bad leg's stance is cut short (the cycle hurries through it and lingers on the good
+	# leg), and the cadence wanders so neighbours never march in step.
+	var limp_keep := lerpf(1.0, float(g.limp_run), run)
+	var limp := float(g.limp) * limp_keep * moving
+	var drag := float(g.drag) * limp_keep * moving
+	var ph_bad := _phase + _bad_off
+	var warp := (1.0 - 0.45 * limp * cos(ph_bad)) * (1.0 + 0.1 * sin(t * 0.53) * float(g.limp))
+	_phase = fmod(_phase + _move_s / step_len * PI * dt * warp, TAU)
+	ph_bad = _phase + _bad_off
+	var lurch := limp * pow(maxf(0.0, -cos(ph_bad)), 1.5)   # weight dropping onto the bad leg
+	var heave := limp * pow(maxf(0.0, cos(ph_bad)), 2.0)    # pushing back up off the good leg
+	var leg_scale := _leg_len / 0.9
+	var hip_amp := rad_to_deg(asin(clampf(step_len * 0.5 / _leg_len, 0.0, 0.7))) * lerpf(1.0, 0.85, run) * moving
+	var knee_amp := lerpf(float(g.knee), float(g.run_knee), run) * moving
+	var still := 1.0 - float(P.still)
+	var idle := 1.0 - moving
+	var breathe := sin(t * lerpf(1.6, 2.8, run)) * still
+	var jit := float(g.jitter) * still
+	var noise := Vector3(sin(t * 7.1) + 0.5 * sin(t * 11.3 + 1.7), sin(t * 6.3 + 2.1) + 0.4 * sin(t * 13.7),
+		sin(t * 8.9 + 0.4)) * jit
+	_update_twitch(dt, float(g.twitch) * still)
+
+	# Pelvis.
+	var twist := float(g.twist) * sin(_phase) * moving
+	var roll := float(g.roll) * cos(_phase) * moving * (1.0 - 0.5 * run)
+	var sway := float(g.sway) * cos(_phase) * moving * (1.0 - 0.6 * run) + sin(t * 0.37) * 0.012 * idle * still \
+		+ _bad_sx * 0.045 * lurch * leg_scale
+	var bob := -float(g.run_bounce) * cos(2.0 * _phase) * run * moving
+	j.hips.rotation = Vector3(0.0, deg_to_rad(twist), deg_to_rad(roll))
+
+	# Legs: hip flexion follows the cycle, the knee lifts early in the swing and gives a little
+	# through stance, the ankle keeps the foot level and adds toe-off / toe-up for clearance.
+	var lowest := 0.0
+	for side in [["l", 0.0, -1.0], ["r", PI, 1.0]]:
 		var s: String = side[0]
-		var ph: float = side[1]
-		var hip_rot: float = -swing * ph * leg + pose.get("hip", 0.0)
-		var knee_rot: float = maxf(0.0, swing * ph) * knee + 10.0 + pose.get("knee", 0.0)
-		_set_rot(j["hip_" + s], Vector3(deg_to_rad(hip_rot), 0, 0), dt)
-		_set_rot(j["knee_" + s], Vector3(deg_to_rad(knee_rot), 0, 0), dt)
-		var arm_x: float = swing * ph * arm + pose.get("arm", 0.0) + (pose.get("arm_" + s, 0.0))
-		var arm_z: float = pose.get("arm_out", 8.0) * (-1.0 if s == "l" else 1.0)
-		_set_rot(j["shoulder_" + s], Vector3(deg_to_rad(-arm_x), 0, deg_to_rad(arm_z)), dt)
-		_set_rot(j["elbow_" + s], Vector3(deg_to_rad(-15.0 - pose.get("elbow", 0.0)), 0, 0), dt)
-	var bounce := absf(cos(_gait)) * float(g.bounce) * walk_amt
-	j.hips.position.y = j.hips.get_meta("base_y", j.hips.position.y)
-	if not j.hips.has_meta("base_y"):
-		j.hips.set_meta("base_y", j.hips.position.y)
-	j.hips.position.y = float(j.hips.get_meta("base_y")) + bounce + pose.get("hips_y", 0.0)
+		var ph: float = _phase + float(side[1])
+		var sx: float = side[2]
+		# The bad leg: shorter, trailing stride, stiff knee, toes dragging through the swing,
+		# swung out around the side.
+		var bad := s == _bad_leg
+		var lk := limp if bad else 0.0
+		var dk := drag if bad else 0.0
+		var flex := hip_amp * (sin(ph) * (1.0 - 0.4 * lk) - 0.35 * lk + 0.12 * run)
+		var swing_k := pow(maxf(0.0, cos(ph + 0.45)), 1.6) * (1.0 - 0.8 * lk)
+		var stance_k := maxf(0.0, -cos(ph))
+		var hip: float = -flex + float(P.hip) + float(P["hip_" + s])
+		var knee: float = knee_amp * swing_k + lerpf(8.0, 30.0, run) * stance_k * moving + float(g.crouch) \
+			+ float(P.knee) + float(P["knee_" + s]) + _buckle * 45.0
+		var toe := _bump(ph, -PI * 0.5 - 0.25, 0.35) * lerpf(22.0, 35.0, run) \
+			- (_bump(ph, 0.25, 0.6) * 12.0 + _bump(ph, PI * 0.5, 0.3) * 8.0) * (1.0 - dk) \
+			+ _bump(ph, 0.1, 0.9) * 35.0 * dk
+		var ankle := -(hip + knee) * 0.92 + toe * moving
+		var abd := float(g.stance) * sx + sx * 14.0 * lk * maxf(0.0, cos(ph))
+		j["hip_" + s].rotation = Vector3(deg_to_rad(hip), 0.0, deg_to_rad(abd))
+		j["knee_" + s].rotation = Vector3(deg_to_rad(knee), 0.0, 0.0)
+		j["ankle_" + s].rotation = Vector3(deg_to_rad(ankle), 0.0, deg_to_rad(-abd - roll))
+		var hb := Basis.from_euler(Vector3(deg_to_rad(hip), 0.0, deg_to_rad(abd)))
+		var foot := hb * (_thigh + Basis(Vector3.RIGHT, deg_to_rad(knee)) * _shin)
+		if not (bad and dk > 0.1 and cos(ph) > 0.2):  # a dragged foot scrapes, it doesn't hold the body up
+			lowest = minf(lowest, foot.y)
+	# Drop the pelvis so the standing foot stays on the ground (crouches, strides, buckles); while
+	# running the feet leave the ground and the bob takes over.
+	var ground := (_foot_rest - lowest) * (1.0 - 0.6 * run * moving)
+	var limp_y := (-0.06 * lurch + 0.015 * heave) * leg_scale
+	j.hips.position = _hips_base + Vector3(sway, ground + bob + limp_y + float(P.hips_y), 0.0)
+
+	# Torso: lean (more when running or accelerating), footfall dip, counter-twist, lead into turns.
+	var lean := float(g.lean) + float(g.run_lean) * run * moving
+	var dip := 2.5 * cos(2.0 * _phase) * run * moving
+	var turn_lead := clampf(rad_to_deg(_turn_s) * 0.1, -15.0, 15.0)
+	var bank := -clampf(rad_to_deg(_turn_s) * _move_s * 0.04, -10.0, 10.0)
+	j.spine.rotation = Vector3(
+		deg_to_rad(lean + _accel_lean + dip + 7.0 * lurch - 3.0 * heave + float(P.spine) + _flinch.x + breathe * 1.2),
+		deg_to_rad(-twist * 1.3 + turn_lead * 0.6 + float(P.spine_y) + _flinch.y),
+		deg_to_rad(-roll * 0.8 + bank - _bad_sx * 11.0 * lurch + float(P.spine_z) + _flinch.z))
+	j.chest.rotation = Vector3(deg_to_rad(breathe * 0.8), deg_to_rad(-twist * 0.5 + turn_lead * 0.4), 0.0)
+
+	# Head: tracks the target, steadies against the footfall dip, twitches.
+	var look_goal := Vector2.ZERO
+	if target != null and is_instance_valid(target) and awareness > 0.3:
+		var d := target.global_position + Vector3.UP * 1.5 - eye_pos()
+		look_goal = Vector2(clampf(angle_difference(_facing, atan2(d.x, d.z)), -1.1, 1.1),
+			clampf(-atan2(d.y, Vector2(d.x, d.z).length()), -0.6, 0.6)) * float(P.look)
+	_look = _look.lerp(look_goal, _k(dt, 5.0))
+	var look_deg := Vector2(rad_to_deg(_look.x), rad_to_deg(_look.y))
+	j.neck.rotation = Vector3(
+		deg_to_rad(-lean * 0.6 - dip * 0.8 + 9.0 * lurch + float(P.neck) + look_deg.y * 0.6 + _flinch_head.x + _twitch.x + noise.x * 3.0),
+		deg_to_rad(twist * 0.8 - turn_lead * 0.5 + float(P.neck_y) + look_deg.x * 0.6 + _flinch_head.y + _twitch.y + noise.y * 4.0),
+		deg_to_rad(_bad_sx * 5.0 * lurch + float(P.neck_z) + _flinch_head.z + _twitch.z + noise.z * 3.0))
+	j.head.rotation = Vector3(deg_to_rad(look_deg.y * 0.4 - breathe * 0.5), deg_to_rad(look_deg.x * 0.4), 0.0)
+
+	# Arms swing opposite the legs, lagging the hips; elbows bend more on the forward swing;
+	# wrists trail. A torso flinch flings the arms. The dead arm barely swings and just hangs,
+	# jolted by each lurch; the other arm reaches out for balance on the bad step.
+	var arm_amp := lerpf(float(g.arm), float(g.run_arm), run) * moving
+	var elbow_base := lerpf(float(g.elbow), float(g.run_elbow), run * moving)
+	for side in [["l", PI, -1.0], ["r", 0.0, 1.0]]:
+		var s: String = side[0]
+		var ph: float = _phase + float(side[1]) - float(g.arm_lag)
+		var sx: float = side[2]
+		var la := clampf(float(g.limp) * 1.2, 0.0, 1.0) if s == _limp_arm else 0.0
+		var balance := 0.0 if s == _limp_arm else lurch
+		var fwd: float = arm_amp * sin(ph) * (1.0 - 0.85 * la) + 12.0 * lurch * la + 8.0 * balance \
+			+ float(P.arm) + float(P["arm_" + s]) - _flinch.x * 0.8 \
+			+ sin(t * 0.9 + sx) * 2.0 * idle * still + noise.x * 6.0 * sx + breathe * 0.6
+		var elbow: float = (elbow_base + maxf(0.0, sin(ph - 0.3)) * arm_amp * 0.5) * (1.0 - 0.7 * la) \
+			+ float(P.elbow) + float(P["elbow_" + s]) + noise.y * 5.0
+		var out: float = float(P.arm_out) * (1.0 - 0.5 * la) + 14.0 * balance + noise.z * 4.0 - _flinch.z * 0.5 * sx
+		j["shoulder_" + s].rotation = Vector3(deg_to_rad(-fwd), 0.0, deg_to_rad(out * sx))
+		j["elbow_" + s].rotation = Vector3(deg_to_rad(-elbow), 0.0, 0.0)
+		j["wrist_" + s].rotation = Vector3(deg_to_rad(cos(ph) * arm_amp * 0.3 + 6.0 + 12.0 * la), 0.0, 0.0)
+
 	_anim_attack = maxf(0.0, _anim_attack - dt * 2.5)
-	_anim_stagger = maxf(0.0, _anim_stagger - dt * 2.0)
+	_anim_stagger = maxf(0.0, _anim_stagger - dt * 1.6)
 
-func _set_rot(n: Node3D, r: Vector3, dt: float) -> void:
-	n.rotation = n.rotation.lerp(r, clampf(dt * 12.0, 0.0, 1.0))
+## Eases the smoothed posture toward this frame's override targets.
+func _ease_pose(p: Dictionary, g: Dictionary, dt: float) -> void:
+	var w := _k(dt, float(p.get("rate", 9.0)))
+	for key in POSE_KEYS:
+		var def := 0.0
+		match key:
+			"arm_out": def = float(g.arm_out)
+			"gait", "look": def = 1.0
+		var goal := float(p.get(key, def))
+		_pose_s[key] = lerpf(float(_pose_s.get(key, goal)), goal, w)
 
-## Subclasses add posture offsets per state (degrees).
+## Damped springs for hit reactions (semi-implicit Euler, sub-stepped for stability).
+func _update_springs(dt: float) -> void:
+	var n := ceili(dt / 0.012)
+	var h := dt / n
+	for i in n:
+		_flinch_v += (-170.0 * _flinch - 9.0 * _flinch_v) * h
+		_flinch += _flinch_v * h
+		_flinch_head_v += (-220.0 * _flinch_head - 11.0 * _flinch_head_v) * h
+		_flinch_head += _flinch_head_v * h
+		_buckle_v += (-120.0 * _buckle - 14.0 * _buckle_v) * h
+		_buckle += _buckle_v * h
+	_flinch = _flinch.clamp(Vector3.ONE * -40.0, Vector3.ONE * 40.0)
+	_flinch_head = _flinch_head.clamp(Vector3.ONE * -50.0, Vector3.ONE * 50.0)
+	_buckle = clampf(_buckle, -0.2, 1.0)
+
+## Brief involuntary jerks of the head: snap out quickly, hold, release slowly.
+func _update_twitch(dt: float, amount: float) -> void:
+	_twitch_t -= dt
+	if _twitch_t <= 0.0:
+		if _twitch_goal == Vector3.ZERO and amount > 0.0:
+			_twitch_goal = Vector3(randf_range(-18, 18), randf_range(-30, 30), randf_range(-25, 25)) * amount
+			_twitch_t = randf_range(0.12, 0.35)
+		else:
+			_twitch_goal = Vector3.ZERO
+			_twitch_t = randf_range(1.5, 5.0)
+	if amount <= 0.0:
+		_twitch_goal = Vector3.ZERO
+	_twitch = _twitch.lerp(_twitch_goal, _k(dt, 22.0 if _twitch_goal != Vector3.ZERO else 6.0))
+
+## Kicks the flinch springs away from the shot. Heavier archetypes (higher stagger threshold)
+## react less.
+func _flinch_from(info: DamageInfo, zone: String, dmg: float) -> void:
+	if not _anim_ready:
+		return
+	var dir := info.direction if info.direction.length_squared() > 0.001 else -facing_dir()
+	var local := Basis(Vector3.UP, -_facing) * dir.normalized()
+	var amt := clampf(dmg / maxf(max_hp, 1.0) * 220.0, 4.0, 22.0) * clampf(35.0 / maxf(stagger_threshold, 1.0), 0.25, 1.2)
+	var kick := Vector3(local.z, randf_range(-0.6, 0.6), -local.x) * amt * 12.0
+	match zone:
+		"head":
+			_flinch_head_v += kick * 2.2
+			_flinch_v += kick * 0.4
+		"limb":
+			_flinch_v += kick * 0.5
+			_buckle_v += amt * 0.25
+		_:
+			_flinch_v += kick
+			_flinch_head_v += kick * 0.6
+
+## Death: the legs give out, the torso folds and the head lolls, then the body topples
+## (accelerating) away from the shot and settles with a small rebound.
+func _collapse(info: DamageInfo) -> void:
+	if not _anim_ready:
+		_anim_setup()
+	var j := joints
+	var fwd := facing_dir()
+	var dir := -fwd
+	if info != null and info.direction.length_squared() > 0.001:
+		dir = info.direction
+	var fall := 1.0 if dir.dot(fwd) > 0.0 else -1.0  # +1 = forward (shot from behind)
+	if randf() < 0.15:
+		fall = -fall
+	var side := randf_range(-1.0, 1.0)
+	var tw := create_tween().set_parallel(true)
+	for s in ["l", "r"]:
+		var sx := -1.0 if s == "l" else 1.0
+		var bend := randf_range(55.0, 85.0)
+		tw.tween_property(j["knee_" + s], "rotation", Vector3(deg_to_rad(bend), 0, 0), 0.22) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(j["hip_" + s], "rotation", Vector3(deg_to_rad(-bend * 0.6), 0, deg_to_rad(randf_range(0, 12) * sx)), 0.22) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(j["ankle_" + s], "rotation", Vector3(deg_to_rad(randf_range(20, 50)), 0, 0), 0.5)
+		tw.tween_property(j["knee_" + s], "rotation:x", deg_to_rad(randf_range(10, 35)), 0.35).set_delay(0.45)
+		tw.tween_property(j["hip_" + s], "rotation:x", deg_to_rad(randf_range(-25, 5)), 0.35).set_delay(0.45)
+		var arm_x := randf_range(-120, -40) if fall < 0.0 else randf_range(-90, 20)
+		tw.tween_property(j["shoulder_" + s], "rotation", Vector3(deg_to_rad(arm_x), 0,
+			deg_to_rad(randf_range(10, 50) * sx)), 0.5).set_delay(0.1).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(j["elbow_" + s], "rotation", Vector3(deg_to_rad(-randf_range(10, 70)), 0, 0), 0.5).set_delay(0.1)
+		tw.tween_property(j["wrist_" + s], "rotation", Vector3(deg_to_rad(randf_range(-10, 40)), 0, 0), 0.5)
+	tw.tween_property(j.spine, "rotation", Vector3(deg_to_rad(fall * 25.0 + randf_range(-5, 5)),
+		deg_to_rad(randf_range(-15, 15)), deg_to_rad(side * 10.0)), 0.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(j.chest, "rotation", Vector3(deg_to_rad(fall * 10.0), 0, 0), 0.4)
+	tw.tween_property(j.neck, "rotation", Vector3(deg_to_rad(-fall * 25.0), deg_to_rad(randf_range(-50, 50)),
+		deg_to_rad(randf_range(-20, 20))), 0.45).set_delay(0.15).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(j.hips, "position", _hips_base + Vector3(0, -_leg_len * 0.35, 0), 0.25) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(j.hips, "rotation", Vector3.ZERO, 0.25)
+	var lie := deg_to_rad(84.0 * fall)
+	var topple := create_tween()
+	topple.tween_interval(0.12)
+	topple.tween_property(rig, "rotation:x", lie * 1.04, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	topple.parallel().tween_property(rig, "rotation:z", deg_to_rad(side * 12.0), 0.55)
+	topple.parallel().tween_property(rig, "position:y", 0.12, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	topple.tween_property(rig, "rotation:x", lie * 0.96, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	topple.tween_property(rig, "rotation:x", lie, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+## Keyframe curve: [[time, value], ...] with times ascending, eased in-out between keys.
+static func _keys(t: float, keys: Array) -> float:
+	if t <= float(keys[0][0]):
+		return float(keys[0][1])
+	for i in range(1, keys.size()):
+		if t <= float(keys[i][0]):
+			var t0: float = keys[i - 1][0]
+			var u := (t - t0) / maxf(float(keys[i][0]) - t0, 0.0001)
+			return lerpf(float(keys[i - 1][1]), float(keys[i][1]), u * u * (3.0 - 2.0 * u))
+	return float(keys[keys.size() - 1][1])
+
+## Gaussian bump over a wrapped phase.
+static func _bump(ph: float, center: float, width: float) -> float:
+	var d := wrapf(ph - center, -PI, PI)
+	return exp(-d * d / (2.0 * width * width))
+
+## Frame-rate independent smoothing factor.
+static func _k(dt: float, rate: float) -> float:
+	return 1.0 - exp(-rate * dt)
+
+## Subclasses add posture offsets per state (see POSE_KEYS).
 func _pose_override(_dt: float) -> Dictionary:
 	var p := {}
 	if _anim_stagger > 0.0:
-		p.spine = -30.0 * _anim_stagger
-		p.arm = 40.0 * _anim_stagger
+		var k := smoothstep(0.0, 1.0, _anim_stagger)
+		p.spine = -26.0 * k
+		p.arm = 35.0 * k
+		p.neck = 14.0 * k
+		p.knee = 22.0 * k
+		p.rate = 16.0
 	return p

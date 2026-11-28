@@ -3,6 +3,10 @@ extends RefCounted
 
 var t
 
+## A point on the open ballfield, offset from the AI test origin.
+func _f(r: Raid, x: float, y: float, z: float) -> Vector3:
+	return (r.zone.landmarks.ai_field as Vector3) + Vector3(x, y, z)
+
 func _raid(n: int) -> Raid:
 	Profile.new_profile()
 	var r := Raid.new()
@@ -38,14 +42,14 @@ func _done(r: Raid) -> void:
 
 func test_runner_answers_gunfire_and_attacks() -> void:
 	var r: Raid = await _raid(11)
-	_place_player(r, Vector3(-60, 0.1, 30), 0)
-	var e := r.spawn_infected("runner", Vector3(-60, 0.1, 58))
+	_place_player(r, _f(r, 0, 0.1, 0), 0)
+	var e := r.spawn_infected("runner", _f(r, 0, 0.1, 28))
 	await _sim(r, 0.5)
 	var h0 := Profile.health
 	Stimuli.emit(r.player.global_position, 90.0, "gunshot", r.player)
 	var reached := {"v": false}
 	await _sim(r, 14.0, func(_i):
-		_place_player(r, Vector3(-60, 0.1, 30), 0)
+		_place_player(r, _f(r, 0, 0.1, 0), 0)
 		if Profile.health < h0:
 			reached.v = true
 			return true
@@ -56,13 +60,13 @@ func test_runner_answers_gunfire_and_attacks() -> void:
 
 func test_stalker_ambushes_from_behind() -> void:
 	var r: Raid = await _raid(12)
-	_place_player(r, Vector3(-60, 0.1, 30), 0)   # facing north (-z)
-	var e := r.spawn_infected("stalker", Vector3(-60, 0.1, 44))  # behind the player
+	_place_player(r, _f(r, 0, 0.1, 0), 0)   # facing north (-z)
+	var e := r.spawn_infected("stalker", _f(r, 0, 0.1, 14))  # behind the player
 	var states := {}
 	var hit := {"v": false}
 	var h0 := Profile.health
 	await _sim(r, 25.0, func(i):
-		_place_player(r, Vector3(-60, 0.1, 30), 0)
+		_place_player(r, _f(r, 0, 0.1, 0), 0)
 		if i % 50 == 0:
 			Stimuli.emit(r.player.global_position, 9.0, "footstep", r.player)
 		states[Infected.STATE_NAMES[e.state]] = true
@@ -76,8 +80,8 @@ func test_stalker_ambushes_from_behind() -> void:
 
 func test_stalker_retreats_when_watched() -> void:
 	var r: Raid = await _raid(13)
-	_place_player(r, Vector3(-60, 0.1, 30), 180)  # facing south toward the stalker
-	var e := r.spawn_infected("stalker", Vector3(-60, 0.1, 42))
+	_place_player(r, _f(r, 0, 0.1, 0), 180)  # facing south toward the stalker
+	var e := r.spawn_infected("stalker", _f(r, 0, 0.1, 12))
 	e.target = r.player
 	e.awareness = 1.0
 	e.set_state(Infected.S.STALK, "test")
@@ -93,12 +97,12 @@ func test_stalker_retreats_when_watched() -> void:
 
 func test_brute_charges_and_holds_territory() -> void:
 	var r: Raid = await _raid(14)
-	_place_player(r, Vector3(-60, 0.1, 30), 180)
-	var e := r.spawn_infected("brute", Vector3(-60, 0.1, 41), [], false, 12.0)
+	_place_player(r, _f(r, 0, 0.1, 0), 180)
+	var e := r.spawn_infected("brute", _f(r, 0, 0.1, 11), [], false, 12.0)
 	e._facing = PI  # facing north, toward the player
 	var states := {}
 	await _sim(r, 6.0, func(_i):
-		_place_player(r, Vector3(-60, 0.1, 30), 180)
+		_place_player(r, _f(r, 0, 0.1, 0), 180)
 		states[Infected.STATE_NAMES[e.state]] = true
 		return states.has("CHARGE"))
 	t.check(states.has("CHARGE"), "brute charged a target in the open (%s)" % str(states.keys()))
@@ -117,24 +121,27 @@ func test_brute_charges_and_holds_territory() -> void:
 
 func test_infected_force_doors() -> void:
 	var r: Raid = await _raid(15)
-	# Clinic office door (ground floor, corridor south wall at local x 2..3.25)
+	# A closed house door, with a point on either side of it.
+	var L: Dictionary = r.zone.landmarks
+	var inside: Vector3 = L.ai_door_inside + Vector3(0, 0.1, 0)
+	var outside: Vector3 = L.ai_door_outside + Vector3(0, 0.1, 0)
 	var door: Door = null
 	for d in r.get_tree().get_nodes_in_group("doors"):
-		if d.global_position.distance_to(Vector3(-48 + 2.05, 0, -62 + 10.5)) < 0.5:
+		if d.global_position.distance_to(L.ai_door) < 1.0:
 			door = d
-	t.check(door != null, "found clinic office door")
+	t.check(door != null, "found the test house door")
 	if door == null:
 		await _done(r)
 		return
 	t.check(not door.is_open, "door starts closed")
-	_place_player(r, Vector3(-48 + 3.0, 0.1, -62 + 15.0), 0)   # inside the office
-	var e := r.spawn_infected("runner", Vector3(-48 + 3.0, 0.1, -62 + 9.2))  # corridor
+	_place_player(r, inside, 0)   # inside the house
+	var e := r.spawn_infected("runner", outside)  # on the porch
 	e.target = r.player
 	e.awareness = 1.0
 	e.last_known = r.player.global_position
 	e.set_state(Infected.S.CHASE, "test")
 	await _sim(r, 6.0, func(_i):
-		_place_player(r, Vector3(-48 + 3.0, 0.1, -62 + 15.0), 0)
+		_place_player(r, inside, 0)
 		e.last_known = r.player.global_position
 		e.last_seen_t = 0.0
 		return door.is_open)
@@ -143,20 +150,30 @@ func test_infected_force_doors() -> void:
 
 func test_sensory_adaptation() -> void:
 	var r: Raid = await _raid(16)
-	Profile.adaptations = ["sensory"]
+	var hx := r.player.helix
+	Profile.adaptations = ["hyperawareness"]
+	hx.setup([{"family": "hyperawareness", "cap": 3}])
 	Profile.infection.suppression = 0.0
-	_place_player(r, Vector3(-60, 0.1, 30), 0)
-	var e := r.spawn_infected("runner", Vector3(-60, 0.1, 50), [Vector3(-60, 0, 50), Vector3(-50, 0, 50)])
+	Profile.infection.severity = 80.0
+	_place_player(r, _f(r, 0, 0.1, 10), 0)
+	var e := r.spawn_infected("runner", _f(r, 0, 0.1, 25), [_f(r, 0, 0, 25), _f(r, 10, 0, 25)])
+	await _sim(r, 1.0)
+	t.eq(e._echo, 0.0, "no echo before Predatory Perception is activated")
+	t.eq(hx.request(0), "", "Predatory Perception activates at 80%")
 	await _sim(r, 2.0)
 	t.check(e._echo > 0.0, "moving infected within range produce an echo")
+	t.check(not hx.disturbances.is_empty(), "moving infected are heard")
 	Profile.infection.suppression = 60.0
 	await _sim(r, 0.5)
-	t.eq(e._echo, 0.0, "suppression above 50% dampens the sense")
-	t.check(not r.player.condition.sensory_active(), "adaptation reported dampened")
+	t.eq(e._echo, 0.0, "suppression at 50%+ forces the adaptation dormant")
+	t.check(not hx.is_active("hyperawareness"), "adaptation ended by suppression")
 	Profile.infection.suppression = 0.0
+	hx.slots[0].cooldown_t = 0.0
+	t.eq(hx.request(0), "", "reactivates once suppression falls")
 	Stimuli.emit(r.player.global_position + Vector3(8, 0, 0), 90.0, "gunshot", null)
 	t.check(r.player.condition.overload > 0.0, "nearby gunshot causes sensory overload")
-	t.check(not r.player.condition.sensory_active(), "overload blinds the echo sense")
+	await _sim(r, 0.4)
+	t.eq(e._echo, 0.0, "overload blinds the echo sense")
 	await _done(r)
 
 func test_infection_symptoms_in_raid() -> void:

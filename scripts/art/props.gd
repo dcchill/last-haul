@@ -4,18 +4,14 @@ extends RefCounted
 ## Meshes are cached per kind; collision boxes carry surface/penetration metadata.
 
 static var _cache: Dictionary = {}
+## Kinds that were requested but have no model. Read by PropRegistry.check.
+static var unknown: Dictionary = {}
 
 ## Places a prop. Returns the root Node3D.
 static func place(parent: Node3D, kind: String, pos: Vector3, rot_y := 0.0, solid := true) -> Node3D:
-	if not _cache.has(kind):
-		var mk := MeshKit.new()
-		var cols: Array = []
-		var info := {"surface": "metal", "pen": 25.0, "shadow": true}
-		_draw(kind, mk, cols, info)
-		_cache[kind] = {"mesh": mk.build(), "cols": cols, "info": info}
-	var c: Dictionary = _cache[kind]
+	var c := entry(kind)
 	var root := Node3D.new()
-	root.name = kind
+	root.name = kind.get_slice("#", 0)
 	parent.add_child(root)
 	root.position = pos
 	root.rotation.y = deg_to_rad(rot_y)
@@ -42,6 +38,19 @@ static func place(parent: Node3D, kind: String, pos: Vector3, rot_y := 0.0, soli
 			sb.add_child(cs)
 		root.add_child(sb)
 	return root
+
+## Cached mesh, collision boxes and surface info for a prop kind.
+static func entry(kind: String) -> Dictionary:
+	if not _cache.has(kind):
+		var mk := MeshKit.new()
+		var cols: Array = []
+		var info := {"surface": "metal", "pen": 25.0, "shadow": true}
+		# "base#op,op" is a variant of a base prop; see PropVariants.
+		_draw(kind.get_slice("#", 0), mk, cols, info)
+		if kind.contains("#"):
+			PropVariants.apply(kind.get_slice("#", 1).split(","), kind, mk, cols, info)
+		_cache[kind] = {"mesh": mk.build(), "cols": cols, "info": info}
+	return _cache[kind]
 
 static func _draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> void:
 	match kind:
@@ -482,8 +491,10 @@ static func _draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> v
 				mk.tube("grass_dry" if i % 2 else "grass", Vector3(cos(a) * 0.1, 0, sin(a) * 0.1), Vector3(cos(a) * 0.3, 0.45, sin(a) * 0.3), 0.06, 0.0, 3)
 			info.shadow = false
 		_:
-			push_warning("Props: unknown prop %s" % kind)
-			mk.box("cardboard", Vector3(0, 0.25, 0), Vector3(0.5, 0.5, 0.5))
+			if not PropsUrban.draw(kind, mk, cols, info) and not PropsCatalog.draw(kind, mk, cols, info):
+				push_warning("Props: unknown prop %s" % kind)
+				unknown[kind] = true
+				mk.box("cardboard", Vector3(0, 0.25, 0), Vector3(0.5, 0.5, 0.5))
 
 static func _car(mk: MeshKit, paint: String) -> void:
 	mk.extrude(paint, PackedVector2Array([Vector2(-2.15, 0.3), Vector2(2.15, 0.3), Vector2(2.2, 0.75), Vector2(1.3, 0.9), Vector2(0.65, 1.38), Vector2(-0.9, 1.38), Vector2(-1.55, 0.92), Vector2(-2.2, 0.85)]), 1.72)
@@ -493,8 +504,18 @@ static func _car(mk: MeshKit, paint: String) -> void:
 	mk.extrude("glass_dirty", PackedVector2Array([Vector2(1.2, 0.93), Vector2(0.62, 1.33), Vector2(-0.86, 1.33), Vector2(-1.45, 0.95)]), 1.74)
 	mk.box("chrome", Vector3(2.2, 0.5, 0), Vector3(0.08, 0.14, 1.6))
 	mk.box("chrome", Vector3(-2.2, 0.5, 0), Vector3(0.08, 0.14, 1.6))
-	mk.box("light_amber", Vector3(2.2, 0.68, 0.62), Vector3(0.04, 0.1, 0.25))
-	mk.box("screen_off", Vector3(2.2, 0.68, -0.62), Vector3(0.04, 0.1, 0.25))
+	# Windscreen and rear window lie just proud of the sloped body panels.
+	for pane in [[Vector2(1.25, 0.94), Vector2(0.69, 1.35), 0.78], [Vector2(-0.94, 1.355), Vector2(-1.5, 0.96), 0.76]]:
+		var lo: Vector2 = pane[0]
+		var hi: Vector2 = pane[1]
+		var out := Vector2(hi.y - lo.y, lo.x - hi.x).normalized()
+		var off := out * 0.012
+		var hw: float = pane[2]
+		mk.quad("glass_dirty", Vector3(lo.x + off.x, lo.y + off.y, -hw), Vector3(lo.x + off.x, lo.y + off.y, hw), Vector3(hi.x + off.x, hi.y + off.y, hw * 0.94), Vector3(hi.x + off.x, hi.y + off.y, -hw * 0.94), Vector3(out.x, out.y, 0))
+	# A burnt-out wreck has dead lamps; every other car has a matching pair.
+	var lamp := "screen_off" if paint == "char" else "light_amber"
+	for s in [-1.0, 1.0]:
+		mk.box(lamp, Vector3(2.2, 0.68, s * 0.62), Vector3(0.04, 0.1, 0.25))
 	for x in [-1.35, 1.35]:
 		for z in [-0.78, 0.78]:
 			mk.cyl("rubber", Vector3(x, 0.32, z), 0.32, 0.22, 10, Vector3.BACK)

@@ -140,23 +140,55 @@ func _attack(dt: float) -> void:
 
 func _pose_override(dt: float) -> Dictionary:
 	var p := super._pose_override(dt)
+	var tm := Time.get_ticks_msec() * 0.001 + _seed
 	match state:
 		S.REST:
-			p.spine = 55.0
-			p.neck = -10.0
+			# Squatting, head hung, arms limp over the knees.
+			p.spine = 50.0
+			p.neck = 15.0
 			p.hip = -80.0
 			p.knee = 95.0
-			p.hips_y = -0.55
-			p.arm = -20.0
+			p.arm = 25.0
+			p.elbow = 25.0
+			p.gait = 0.0
+			p.look = 0.3
+		S.IDLE, S.PATROL, S.RETURN:
+			# Slack-jawed shamble: head lolling, shoulders loose.
+			p.spine = 6.0
+			p.neck = 16.0 + sin(tm * 0.6) * 6.0
+			p.neck_z = sin(tm * 0.45) * 10.0
+			p.elbow = 8.0
+		S.INVESTIGATE, S.SEARCH:
+			p.spine = 4.0
+			p.neck_y = sin(tm * 1.3) * 35.0
+			p.arm_out = 16.0
 		S.CHASE:
+			# Arms out, clawing forward; heaving and hunched while winded.
+			p.arm = 4.0
 			p.arm_out = 20.0
-			p.elbow = 40.0
+			p.elbow = 10.0
+			if winded > 0.0:
+				p.spine = 18.0 + sin(tm * 9.0) * 5.0
+				p.neck = -12.0
+				p.arm = 5.0
 		S.ATTACK:
-			var k := _anim_attack
-			p.arm_r = 110.0 * k
-			p.arm_l = 60.0 * k
-			p.spine = 15.0 * k
+			# Wind up (rear back, twist), rake across with the right, follow with the left.
+			var a := state_t
+			p.rate = 40.0
+			p.arm_r = _keys(a, [[0.0, 0.0], [0.24, 150.0], [0.34, -25.0], [0.5, -10.0], [0.75, 0.0]])
+			p.arm_l = _keys(a, [[0.0, 0.0], [0.24, 45.0], [0.38, 85.0], [0.55, 30.0], [0.75, 0.0]])
+			p.arm_out = _keys(a, [[0.0, 12.0], [0.24, 35.0], [0.34, 12.0], [0.75, 12.0]])
+			p.elbow_r = _keys(a, [[0.0, 0.0], [0.24, 60.0], [0.34, -10.0], [0.75, 0.0]])
+			p.spine = _keys(a, [[0.0, 8.0], [0.24, -10.0], [0.34, 30.0], [0.55, 22.0], [0.75, 8.0]])
+			p.spine_y = _keys(a, [[0.0, 0.0], [0.24, 25.0], [0.36, -28.0], [0.6, -8.0], [0.75, 0.0]])
+			p.neck = _keys(a, [[0.0, 0.0], [0.24, -12.0], [0.34, 14.0], [0.75, 0.0]])
+			p.hip_l = _keys(a, [[0.0, 0.0], [0.28, 0.0], [0.38, -32.0], [0.75, -8.0]])
+			p.knee_l = _keys(a, [[0.0, 0.0], [0.38, 28.0], [0.75, 8.0]])
+			p.hip_r = _keys(a, [[0.0, 0.0], [0.38, 14.0], [0.75, 4.0]])
 	return p
 
 func _gait_params() -> Dictionary:
-	return {"stride": 1.7, "lean": 12.0, "arm": 45.0, "leg": 42.0, "knee": 60.0, "bounce": 0.06}
+	return {"step": 0.9, "run_step": 2.1, "lean": 10.0, "run_lean": 18.0, "arm": 25.0, "run_arm": 40.0,
+		"elbow": 18.0, "run_elbow": 75.0, "knee": 60.0, "run_knee": 115.0, "run_bounce": 0.07,
+		"sway": 0.03, "twist": 8.0, "roll": 5.0, "arm_out": 10.0, "jitter": 0.6, "twitch": 1.0,
+		"limp": 0.85, "drag": 0.8, "limp_run": 0.4}

@@ -47,15 +47,75 @@ func _studio(cam_pos: Vector3, look: Vector3, fov := 50.0) -> Node3D:
 	cam.near = 0.01
 	return root
 
+func _tree_aabb(n: Node) -> AABB:
+	var out := AABB()
+	var first := true
+	var stack: Array = [[n, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var e: Array = stack.pop_back()
+		var node: Node = e[0]
+		var xf: Transform3D = e[1]
+		if node is Node3D and node != n:
+			xf = xf * (node as Node3D).transform
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+			var b: AABB = xf * (node as MeshInstance3D).mesh.get_aabb()
+			out = b if first else out.merge(b)
+			first = false
+		for ch in node.get_children():
+			stack.append([ch, xf])
+	return out
+
 func _build_view() -> void:
 	if view == "weapons":
-		var r := _studio(Vector3(0.0, 0.25, 1.9), Vector3(0, 0.0, 0), 38)
-		var models := ["rifle", "smg", "shotgun", "pistol"]
+		var r := _studio(Vector3(0.0, 0.1, 2.5), Vector3(0, 0.0, 0), 38)
+		# long guns on the left, short ones on the right
+		var models := ["rifle", "rem700", "shotgun", "ak47", "m4", "coachgun", "smg", "m1911", "pistol"]
 		for i in models.size():
 			var w := WeaponModels.build(models[i])
 			w.rotation_degrees = Vector3(0, 90, 0)
-			w.position = Vector3(-0.15, 0.42 - i * 0.28, 0)
+			var col := 0 if i < 5 else 1
+			var row := i if i < 5 else i - 5
+			w.position = Vector3(-0.45 + col * 1.15, 0.62 - row * 0.3, 0)
 			r.add_child(w)
+	elif view.begins_with("weaponref:"):
+		# Reference render for the cmodel weapon pipeline: one weapon, three-quarter view
+		# from the left, muzzle to the right, white background, flat light.
+		# "weaponref:asset:<model>" renders the current asset instead (the HD pipeline's reference).
+		var m := view.substr(10)
+		var from_asset := m.begins_with("asset:")
+		if from_asset:
+			m = m.substr(6)
+		var w := WeaponModels.build(m, not from_asset)
+		var aabb := _tree_aabb(w)
+		var length := maxf(aabb.size.z, 0.34)
+		var c := aabb.get_center()
+		var r := _studio(c + Vector3(length * 1.1, length * 0.3, -length * 0.38), c, 40)
+		var env: Environment = (r.get_child(0) as WorldEnvironment).environment
+		env.background_color = Color(1, 1, 1)
+		env.ambient_light_color = Color(1, 1, 1)
+		env.ambient_light_energy = 1.0
+		env.ssao_enabled = false
+		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		r.add_child(w)
+	elif view.begins_with("weapon3q:"):
+		# Same framing with the current (possibly cmodel) model, on the normal studio grey.
+		# "weapon3q:hd:<model>" shows the HD (Hunyuan3D) model.
+		var m2 := view.substr(9)
+		if m2.begins_with("hd:"):
+			m2 = m2.substr(3)
+			WeaponModels.hd = true
+		var w2 := WeaponModels.build(m2)
+		var aabb2 := _tree_aabb(w2)
+		var length2 := maxf(aabb2.size.z, 0.34)
+		var c2 := aabb2.get_center()
+		var r2 := _studio(c2 + Vector3(length2 * 1.1, length2 * 0.3, -length2 * 0.38), c2, 40)
+		r2.add_child(w2)
+	elif view.begins_with("propline:"):
+		# "|" separates props when variant kinds contain commas.
+		var line := view.substr(9)
+		_view_propline(line.split("|") if line.contains("|") else line.split(","))
+	elif view.begins_with("propsheet:"):
+		_view_propsheet(view.substr(10).split(","))
 	elif view.begins_with("scene:"):
 		var path := view.substr(6)
 		var s = load(path).new()
@@ -64,14 +124,76 @@ func _build_view() -> void:
 			await s.screenshot_setup()
 	elif view.begins_with("raid:"):
 		await _view_raid(view.substr(5))
+	elif view.begins_with("plans:"):
+		await _view_plans(view.substr(6))
 	elif view.begins_with("ui:"):
 		await _view_ui(view.substr(3))
 	elif view.begins_with("infected_poses:"):
 		_view_infected_poses(view.substr(15))
+	elif view.begins_with("infected_anim:"):
+		await _view_infected_anim(view.substr(14))
 	elif has_method("_view_" + view):
 		await call("_view_" + view)
 	else:
 		push_error("unknown view " + view)
+
+## Contact sheet: each prop scaled to the same size, three-quarter view, left to right, top to bottom.
+func _view_propsheet(kinds: PackedStringArray) -> void:
+	var cols := ceili(sqrt(kinds.size() * 1.6))
+	var rows := ceili(float(kinds.size()) / cols)
+	var step := 1.55
+	var mid := Vector3((cols - 1) * step * 0.5, 0.2, (rows - 1) * step * 0.5)
+	var dist := maxf(cols * 0.95, rows * 1.7) * step
+	var r := _studio(mid + Vector3(0, dist * 0.62, dist * 0.86), mid, 40)
+	var ground := MeshKit.new()
+	ground.box("concrete", Vector3(mid.x, -0.05, mid.z), Vector3(cols * step + 30, 0.1, rows * step + 30))
+	r.add_child(ground.build_instance())
+	for i in kinds.size():
+		var box: AABB = Props.entry(kinds[i]).mesh.get_aabb()
+		var s := 1.2 / box.get_longest_axis_size()
+		var pos := Vector3((i % cols) * step, -box.position.y * s, (i / cols) * step)
+		var p := Props.place(r, kinds[i], pos, -32.0, false)
+		p.scale = Vector3.ONE * s
+		print("%s size %s" % [kinds[i], box.size])
+
+## True-scale lineup: orthographic camera, unscaled props, a 1.8 m figure at the start of each row.
+func _view_propline(kinds: PackedStringArray) -> void:
+	var r := _studio(Vector3(0, 17, 30), Vector3.ZERO, 40)
+	var max_w := 14.0
+	var row_step := 7.0
+	var x := 1.0
+	var row := 0
+	_scale_figure(r, Vector3(0.3, 0, 0))
+	for k in kinds:
+		var box: AABB = Props.entry(k).mesh.get_aabb()
+		if x + box.size.x > max_w:
+			row += 1
+			x = 1.0
+			_scale_figure(r, Vector3(0.3, 0, -row * row_step))
+		Props.place(r, k, Vector3(x - box.position.x, -box.position.y, -row * row_step), 0.0, false)
+		print("%s size %s" % [k, box.size])
+		x += box.size.x + 0.55
+	var mid := Vector3(max_w * 0.5, 1.0, -row * row_step * 0.5)
+	var ground := MeshKit.new()
+	ground.box("concrete", Vector3(mid.x, -0.05, mid.z), Vector3(max_w + 30, 0.1, row * row_step + 40))
+	r.add_child(ground.build_instance())
+	for ch in r.get_children():
+		if ch is Camera3D:
+			var cam := ch as Camera3D
+			cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+			cam.size = maxf((row + 1) * 3.6 + 1.5, max_w / 1.6)
+			cam.far = 200.0
+			cam.look_at_from_position(mid + Vector3(0, 17, 30), mid)
+
+func _scale_figure(parent: Node3D, feet: Vector3) -> void:
+	var m := MeshKit.new()
+	m.tube("fabric_olive", feet + Vector3(-0.09, 0, 0), feet + Vector3(-0.1, 0.9, 0), 0.07, 0.09, 6)
+	m.tube("fabric_olive", feet + Vector3(0.09, 0, 0), feet + Vector3(0.1, 0.9, 0), 0.07, 0.09, 6)
+	m.box("fabric_tan", feet + Vector3(0, 1.17, 0), Vector3(0.42, 0.56, 0.24), 0.04)
+	for s in [-1.0, 1.0]:
+		m.tube("fabric_tan", feet + Vector3(s * 0.26, 1.42, 0), feet + Vector3(s * 0.29, 0.82, 0), 0.05, 0.04, 6)
+	m.sphere("skin_pale", feet + Vector3(0, 1.66, 0), Vector3(0.11, 0.14, 0.12))
+	parent.add_child(m.build_instance())
 
 func _view_infected() -> void:
 	var r := _studio(Vector3(0.6, 1.4, 5.2), Vector3(0, 1.0, 0), 45)
@@ -142,6 +264,100 @@ func _view_infected_poses(kind: String) -> void:
 			j[jn].rotation_degrees = poses[i][1][jn]
 		j.hips.position.y += poses[i][2]
 
+## Filmstrip of a real actor's procedural animation, side view, left to right through time:
+##   infected_anim:<kind>:<walk|run|idle|attack|charge|stalk|limp|hit|death|death_back>
+func _view_infected_anim(spec: String) -> void:
+	var parts := spec.split(":")
+	var kind := parts[0]
+	var mode := parts[1] if parts.size() > 1 else "walk"
+	var tall := 2.4 if kind == "brute" else 1.85
+	var frames := 8
+	var gap := tall * 0.5
+	var r := _studio(Vector3(0, tall * 0.5, gap * frames * 0.72 + tall * 0.6), Vector3(0, tall * 0.42, 0), 40)
+	var ground := MeshKit.new()
+	ground.box("concrete", Vector3(0, -0.05, 0), Vector3(40, 0.1, 12))
+	r.add_child(ground.build_instance())
+	var floor_body := StaticBody3D.new()
+	var floor_shape := CollisionShape3D.new()
+	floor_shape.shape = BoxShape3D.new()
+	(floor_shape.shape as BoxShape3D).size = Vector3(40, 0.1, 12)
+	floor_shape.position.y = -0.05
+	floor_body.add_child(floor_shape)
+	r.add_child(floor_body)
+	var cls: GDScript = {"runner": Runner, "brute": Brute, "stalker": Stalker}[kind]
+	var dt := 1.0 / 60.0
+	var dying: Array[Infected] = []
+	for i in frames:
+		var a: Infected = cls.new()
+		a.position = Vector3((i - (frames - 1) * 0.5) * gap, 0, 0)
+		r.add_child(a)
+		a.set_physics_process(false)
+		a._anim_setup()
+		a._phase = 0.0
+		a._facing = PI * 0.5
+		a._prev_facing = a._facing
+		a.rig.rotation.y = a._facing
+		var u := float(i) / float(frames)
+		var sim := func(state_: int, speed: float, secs: float) -> void:
+			a.state = state_
+			a._move_speed = speed
+			for f in int(secs / dt):
+				a.state_t += dt
+				if a is Stalker:
+					a._lunge_t += dt
+				a._animate(dt)
+		match mode:
+			"walk", "run", "stalk", "limp":
+				if mode == "limp":
+					# Bad leg and dead arm on the camera side.
+					a._bad_leg = "l"
+					a._bad_off = 0.0
+					a._bad_sx = -1.0
+					a._limp_arm = "l"
+				var st: int = {"walk": Infected.S.PATROL, "limp": Infected.S.PATROL, "run": Infected.S.CHASE, "stalk": Infected.S.STALK}[mode]
+				var spd: float = a.walk_speed * (1.2 if mode == "stalk" else 1.0) if mode != "run" else a.run_speed
+				sim.call(st, spd, 2.0)
+				# One full gait cycle (two steps) across the strip.
+				var g := Infected.GAIT_DEFAULTS.merged(a._gait_params(), true)
+				var run := clampf((spd - a.walk_speed) / maxf(a.run_speed - a.walk_speed, 0.1), 0.0, 1.0)
+				var step := a._leg_len * lerpf(float(g.step), float(g.run_step), smoothstep(0.0, 1.0, run))
+				sim.call(st, spd, u * 2.0 * step / spd)
+			"idle":
+				sim.call(Infected.S.IDLE, 0.0, 1.0 + u * 3.0)
+			"attack":
+				sim.call(Infected.S.IDLE, 0.0, 1.0)
+				a.state_t = 0.0
+				if a is Stalker:
+					a._lunge_t = 0.0
+				var dur := 1.5 if a is Brute else 0.75
+				sim.call(Infected.S.ATTACK, 8.5 if a is Stalker else 0.0, u * dur * float(frames) / float(frames - 1))
+			"charge":
+				sim.call(Infected.S.IDLE, 0.0, 1.0)
+				a.state_t = 0.0
+				a.set("_windup", 0.95)
+				var tt := u * 1.5 * float(frames) / float(frames - 1)
+				sim.call(Infected.S.CHARGE, 0.0, minf(tt, 0.95))
+				if tt > 0.95:
+					sim.call(Infected.S.CHARGE, 8.0, tt - 0.95)
+			"hit":
+				sim.call(Infected.S.IDLE, 0.0, 1.0)
+				var info := DamageInfo.new()
+				info.amount = 30.0
+				info.direction = Vector3(-1, 0, 0)
+				a._flinch_from(info, "torso", 30.0)
+				sim.call(Infected.S.IDLE, 0.0, u * 0.6)
+			"death", "death_back":
+				# Real ragdolls: killed right to left, 0.15 s apart, so the strip reads left to right.
+				sim.call(Infected.S.IDLE, 0.0, 1.0)
+				dying.append(a)
+	for k in range(dying.size() - 1, -1, -1):
+		var shot := Vector3(1, 0, 0) if mode == "death_back" else Vector3(-1, 0, 0)
+		var info := DamageInfo.ballistic(60.0, 30.0, dying[k].global_position + Vector3(0, 1.3, 0), shot, null)
+		dying[k]._last_hit_joint = "chest"
+		dying[k].die(info)
+		for f in 9:
+			await get_tree().physics_frame
+
 ## Real infected actors at rest (front + side) with their damage hitboxes drawn translucent
 ## (weak points red), to check hit zones against the model silhouettes.
 func _view_infected_hitboxes() -> void:
@@ -179,16 +395,120 @@ func _view_infected_hitboxes() -> void:
 				h.add_child(mi)
 			i += 1
 
-## raid:x,y,z,yaw,pitch[,flags]  flags: f=flashlight, i=inventory, m=map, e=spawn infected nearby, d=debug
+## raid:x,y,z,yaw,pitch[,flags]  flags: f=flashlight, i=inventory, m=map, e=spawn infected nearby, d=debug,
+##   F=freeze the player (aerial shots), p=print PERF, D=dusk, O=fog weather, X=screen treatment off, K=blocky upscale
+## Top-down floor plans of the real map, cut just below the ceiling.
+## Spec: name:center_x:center_z:width_m:floor_y entries separated by ";". Each is saved
+## beside the output file as <out>_<name>.png.
+func _view_plans(spec: String) -> void:
+	Profile.save_path = "user://shot_profile.json"
+	Profile.new_profile()
+	var r := Raid.new()
+	r.headless_test = true
+	r.setup(Raid.roll_conditions(1, []))
+	add_child(r)
+	while not r.started:
+		await get_tree().process_frame
+	for e in r.infected:
+		e.queue_free()
+	r.infected.clear()
+	r.player.set_physics_process(false)
+	r.player.visible = false
+	for n in r.zone.find_children("*", "WorldEnvironment", true, false):
+		var env: Environment = (n as WorldEnvironment).environment
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color(0.08, 0.08, 0.09)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(1, 1, 1)
+		env.ambient_light_energy = 0.95
+		env.fog_enabled = false
+		env.glow_enabled = false
+	for n in r.zone.find_children("*", "DirectionalLight3D", true, false):
+		(n as DirectionalLight3D).shadow_enabled = false
+		(n as DirectionalLight3D).rotation_degrees = Vector3(-80, 20, 0)
+		(n as DirectionalLight3D).light_energy = 0.45
+	for n in r.zone.find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).visibility_range_end = 0.0
+	# Boxes are hollow once cut, so draw every wall's section in solid black.
+	var section := StandardMaterial3D.new()
+	section.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	section.albedo_color = Color(0.03, 0.03, 0.04)
+	var wall_mesh := BoxMesh.new()
+	wall_mesh.size = Vector3.ONE
+	wall_mesh.material = section
+	var xforms: Array[Transform3D] = []
+	for n in r.zone.find_children("*", "CollisionShape3D", true, false):
+		var cs := n as CollisionShape3D
+		var box := cs.shape as BoxShape3D
+		var parent_body := cs.get_parent()
+		if box == null or parent_body == null or String(parent_body.name).begins_with("Furn_"):
+			continue
+		if box.size.y < 1.6 or minf(box.size.x, box.size.z) > 0.32 or not parent_body.get_parent().has_meta("building"):
+			continue
+		var g := cs.global_transform
+		xforms.append(Transform3D(g.basis.orthonormalized().scaled(Vector3(box.size.x, 0.02, box.size.z)), g.origin))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = wall_mesh
+	mm.instance_count = xforms.size()
+	var wall_heights: Array[float] = []
+	for i in xforms.size():
+		wall_heights.append(xforms[i].origin.y)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	add_child(mmi)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.near = 0.01
+	cam.far = 4.0
+	add_child(cam)
+	cam.rotation_degrees = Vector3(-90, 0, 0)
+	cam.current = true
+	for entry in spec.split(";"):
+		var f := entry.split(":")
+		cam.size = float(f[3]) * float(get_viewport().get_visible_rect().size.y) / float(get_viewport().get_visible_rect().size.x)
+		cam.global_position = Vector3(float(f[1]), float(f[4]) + 2.05, float(f[2]))
+		# Lay this floor's wall sections just under the cut plane.
+		var floor_y := float(f[4])
+		for i in xforms.size():
+			var x := xforms[i]
+			var on_floor := wall_heights[i] > floor_y + 0.2 and wall_heights[i] < floor_y + 3.4
+			x.origin.y = floor_y + 2.0 if on_floor else -50.0
+			mm.set_instance_transform(i, x)
+		for i in 6:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out.get_basename() + "_" + f[0] + ".png")
+
 func _view_raid(spec: String) -> void:
 	var a := spec.split(",")
 	Profile.save_path = "user://shot_profile.json"
 	Profile.new_profile()
+	# Weapon flags: R rifle, G shotgun in the primary slot; P draws the pistol; A aims down sights.
+	var wflags: String = a[5] if a.size() > 5 else ""
+	for pair in [["R", "rifle_warden", "ammo_762"], ["G", "shotgun_farmhand", "ammo_12buck"]]:
+		if pair[0] in wflags:
+			var w := ItemStack.create(pair[1])
+			w.ammo_type = pair[2]
+			w.rounds = int(w.def().weapon.mag)
+			Profile.loadout.unequip("primary")
+			Profile.loadout.equip("primary", w)
 	var main: Node = load("res://scripts/core/main.gd").new()
 	add_child(main)
 	var cond := Raid.roll_conditions(1, [])
-	cond.weather = "clear"
-	cond.time = "day"
+	cond.weather = "fog" if "O" in wflags else "clear"
+	cond.time = "dusk" if "D" in wflags else "day"
+	# X: review with the screen treatment off (not saved to the user's settings).
+	Game.settings.post_fx = not "X" in wflags
+	Game.settings.blocky_upscale = "K" in wflags
+	ScreenFx.apply()
+	for wx in [["1", "cold_rain"], ["2", "snowstorm"], ["3", "heatwave"], ["4", "hard_frost"]]:
+		if wx[0] in wflags:
+			var def: Dictionary = ThermalDB.climates()[wx[1]]
+			cond.climate = {"id": wx[1], "name": def.name, "base_c": (float(def.base_c[0]) + float(def.base_c[1])) * 0.5,
+				"swing_c": 0.0, "trend_c_h": 0.0, "wind": float(def.wind[1]), "humidity": float(def.humidity[1]), "precip": String(def.get("precip", "")),
+				"precip_rate": float(def.get("precip_rate", 0.0)), "front_start": -400.0, "front_len": 100000.0 if String(def.get("precip", "")) != "" else 0.0,
+				"start_hour": 12.0, "interior_offset": float(def.get("interior_offset", 0.0)), "ground_offset": 0.0}
 	main.show_screen("raid", {"conditions": cond})
 	var r: Raid = main.current
 	while not r.started:
@@ -197,8 +517,19 @@ func _view_raid(spec: String) -> void:
 	r.player.global_position = Vector3(float(a[0]), float(a[1]), float(a[2]))
 	r.player._yaw = deg_to_rad(float(a[3]))
 	r.player._pitch = deg_to_rad(float(a[4]))
+	if "F" in flags:
+		# Freeze the player in place (aerial review shots) and hide the viewmodel.
+		r.player.set_physics_process(false)
+		r.player.rotation.y = r.player._yaw
+		r.player.head.rotation.x = r.player._pitch
+		r.player.camera.far = 900.0
+		for c in r.player.camera.get_children():
+			if c is Node3D and not c is Light3D:
+				c.visible = false
 	if "f" in flags:
 		r.player.flashlight.visible = true
+	if r.zone.get("grade") != null:
+		r.zone.grade.snap()
 	if "e" in flags:
 		var fwd := Vector3(-sin(r.player._yaw), 0, -cos(r.player._yaw))
 		var kinds := ["stalker", "runner", "brute"]
@@ -208,10 +539,26 @@ func _view_raid(spec: String) -> void:
 			e._facing = r.player._yaw
 	if "d" in flags:
 		r.debug_ai = true
-	if "s" in flags:
-		Profile.adaptations = ["sensory"]
+	if "N" in flags:
+		_nav_overlay(r)
+	if "P" in flags:
+		r.player.weapons.request_slot("secondary")
+	if "A" in flags:
+		Input.action_press("aim")
+	if "s" in flags or "h" in flags:
+		Profile.adaptations = ["hyperawareness", "overdrive"]
+		r.player.helix.setup([{"family": "overdrive", "cap": 3}, {"family": "hyperawareness", "cap": 3}])
+		Profile.infection.severity = 78.0
+		Profile.infection.suppression = 0.0
+		Profile.infection.potential = 30.0
 		for e in r.infected:
 			e._move_speed = 1.0
+		r.player.helix.request(1)
+		if "h" in flags:
+			r.player.helix.request(0)
+			r.player.helix.slots[0].active_t = 0.01
+	if "x" in flags:
+		Profile.infection.severity = 93.0
 	for i in 30:
 		await get_tree().process_frame
 	var cur: Node = main.current
@@ -236,9 +583,92 @@ func _view_raid(spec: String) -> void:
 	if "p" in flags:
 		for i in 240:
 			await get_tree().process_frame
-		print("PERF fps=", Engine.get_frames_per_second(), " infected=", r.infected.size(), " draw_calls=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " nodes=", get_tree().get_node_count())
+		print("PERF fps=", Engine.get_frames_per_second(), " infected=", r.infected.size(), " draw_calls=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " nodes=", get_tree().get_node_count(), " containers=", r.zone.containers.size(), " spawns=", r.zone.enemy_spawns.size(), " extracts=", r.zone.extractions.map(func(e): return e.extract_id))
+	if "p" in flags:
+		print("DRESSING ", r.zone.get("dressing_stats"))
+		var near: Array = r.zone.find_children("*", "Decal", true, false)
+		near.sort_custom(func(x, y): return x.global_position.distance_to(r.player.global_position) < y.global_position.distance_to(r.player.global_position))
+		for dcl in near.slice(0, 4):
+			print("DECAL ", dcl.global_position, " size=", dcl.size, " tex=", dcl.texture_albedo.resource_path.get_file())
+	if "B" in flags:
+		await _draw_call_breakdown(r)
 	for i in 20:
 		await get_tree().process_frame
+
+## Draws the baked navmesh polygons as a translucent overlay (flag N).
+func _nav_overlay(r: Raid) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 0
+	for reg in r.find_children("*", "NavigationRegion3D", true, false):
+		var nm: NavigationMesh = (reg as NavigationRegion3D).navigation_mesh
+		if nm == null:
+			continue
+		var verts := nm.get_vertices()
+		for pi in nm.get_polygon_count():
+			var poly := nm.get_polygon(pi)
+			var col := Color.from_hsv(fmod(pi * 0.137, 1.0), 0.7, 0.9, 0.55)
+			for k in range(1, poly.size() - 1):
+				for idx in [poly[0], poly[k], poly[k + 1]]:
+					st.set_color(col)
+					st.add_vertex(verts[idx] + Vector3(0, 0.06, 0))
+			n += 1
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.no_depth_test = false
+	mi.material_override = mat
+	r.add_child(mi)
+	print("NAV overlay polygons: ", n)
+
+## Hides one category of geometry at a time and prints how many draw calls it costs.
+func _draw_call_breakdown(r: Raid) -> void:
+	var cats := {}
+	var add := func(cat: String, n: Node3D) -> void:
+		if not cats.has(cat):
+			cats[cat] = []
+		cats[cat].append(n)
+	for c in r.zone.containers:
+		add.call("containers", c.get_parent())
+	var stack: Array = [r.zone]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for ch in n.get_children():
+			stack.append(ch)
+		if n is Door:
+			add.call("doors", n)
+		elif n is Label3D:
+			add.call("labels", n)
+		elif n is MultiMeshInstance3D:
+			add.call("batch", n)
+		elif n is LooseItem:
+			add.call("loose", n)
+		elif n is RecordNote:
+			add.call("records", n)
+		elif n is MeshInstance3D and n.name == "Interior":
+			add.call("bk_interior", n)
+		elif n is MeshInstance3D and n.name == "Mesh" and n.get_parent().get_parent() != null:
+			add.call("bk_exterior", n)
+	add.call("infected", r.get_node_or_null("Infected") if r.get_node_or_null("Infected") else Node3D.new())
+	var base := await _dc()
+	print("BREAKDOWN base=", base)
+	for cat in cats:
+		for n in cats[cat]:
+			n.visible = false
+		var d := await _dc()
+		print("  %-12s n=%5d  saves=%d" % [cat, cats[cat].size(), base - d])
+		for n in cats[cat]:
+			n.visible = true
+	await _dc()
+
+func _dc() -> int:
+	for i in 30:
+		await get_tree().process_frame
+	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 
 func _view_ui(which: String) -> void:
 	Profile.save_path = "user://shot_profile.json"
@@ -246,9 +676,11 @@ func _view_ui(which: String) -> void:
 	Profile.stash.add_auto(ItemStack.create("val_centrifuge"))
 	Profile.stash.add_auto(ItemStack.create("elec_scanner"))
 	Profile.stash.add_auto(ItemStack.create("bio_gland"))
-	Profile.discoveries = ["stalker_research"]
+	Profile.discoveries = ["stalker_research", "ex7_notes"]
 	Profile.infection.potential = 22.0
 	Profile.infection.severity = 31.0
+	Profile.adaptations = ["overdrive"]
+	Profile.helix_loadout = [{"family": "overdrive", "cap": 3}, {"family": "", "cap": 3}]
 	var main: Node = load("res://scripts/core/main.gd").new()
 	add_child(main)
 	match which:

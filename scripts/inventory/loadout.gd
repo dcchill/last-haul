@@ -5,8 +5,9 @@ extends RefCounted
 
 signal changed
 
-const SLOTS := ["primary", "secondary", "armor", "rig", "backpack"]
-const SLOT_LABEL := {"primary": "Primary", "secondary": "Sidearm", "armor": "Body Armor", "rig": "Chest Rig", "backpack": "Backpack", "hands": "Hands"}
+const SLOTS := ["primary", "secondary", "armor", "rig", "backpack", "head", "base", "outer", "gloves"]
+const CLOTHING_SLOTS := ["head", "base", "outer", "gloves"]
+const SLOT_LABEL := {"primary": "Primary", "secondary": "Sidearm", "armor": "Body Armor", "rig": "Chest Rig", "backpack": "Backpack", "hands": "Hands", "head": "Headwear", "base": "Base Layer", "outer": "Outerwear", "gloves": "Gloves"}
 
 var slots: Dictionary = {}
 var pockets: InvGrid
@@ -39,7 +40,13 @@ func slot_accepts(slot: String, stack: ItemStack) -> bool:
 			return d.get("category") == "backpack"
 		"hands":
 			return ItemDB.is_bulky(stack.id)
+		"head", "base", "outer", "gloves":
+			return String(d.get("clothing", {}).get("slot", "")) == slot
 	return false
+
+## Whether this exact stack is still worn or carried.
+func holds(stack: ItemStack) -> bool:
+	return all_stacks_flat().has(stack)
 
 ## Puts a stack into an empty slot. Returns false if the slot is occupied or incompatible.
 func equip(slot: String, stack: ItemStack) -> bool:
@@ -78,7 +85,28 @@ func carried_grids() -> Array:
 		var s: ItemStack = slots[slot]
 		if s != null and s.contents != null:
 			out.append(s.contents)
+	# Thermal cases carried in those grids stay reachable.
+	for i in out.size():
+		for e in out[i].entries:
+			if e.stack.is_thermal_case():
+				out.append(e.stack.contents)
 	return out
+
+## Display title for one of carried_grids().
+func grid_title(g: InvGrid) -> String:
+	if g == pockets:
+		return "Pockets"
+	if slots.rig != null and g == slots.rig.contents:
+		return "Chest Rig"
+	if slots.backpack != null and g == slots.backpack.contents:
+		return "Backpack"
+	for owner_grid in [pockets, slots.rig.contents if slots.rig != null else null, slots.backpack.contents if slots.backpack != null else null]:
+		if owner_grid == null:
+			continue
+		for e in owner_grid.entries:
+			if e.stack.contents == g:
+				return ItemDB.display_name(e.stack.id)
+	return "Container"
 
 func _grids_for(stack: ItemStack) -> Array:
 	var cat: String = stack.def().get("category", "")
@@ -98,7 +126,7 @@ func add_auto(stack: ItemStack) -> bool:
 	# Empty slot? Equip weapons/armor/bags directly, like grabbing gear off a shelf.
 	for slot in SLOTS:
 		if slots[slot] == null and slot_accepts(slot, stack) and (stack.contents == null or stack.contents.is_empty()):
-			if slot == "primary" and stack.def()["weapon"]["slot"] == "secondary" and slots["secondary"] == null:
+			if slot == "primary" and stack.def().has("weapon") and stack.def()["weapon"]["slot"] == "secondary" and slots["secondary"] == null:
 				continue
 			return equip(slot, stack)
 	var grids := _grids_for(stack)

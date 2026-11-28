@@ -157,9 +157,10 @@ func _lunge(dt: float, p: Player) -> void:
 		_lunge_dir = _lunge_dir.lerp(to.normalized(), clampf(dt * 6.0, 0, 1)).normalized()
 	_turn_toward(global_position + _lunge_dir, dt, 12.0)
 	if _lunge_t < 0.75:
-		velocity.x = _lunge_dir.x * 8.5
-		velocity.z = _lunge_dir.z * 8.5
-		_move_speed = 8.5
+		var lunge_speed := 8.5 * heat.speed_mult
+		velocity.x = _lunge_dir.x * lunge_speed
+		velocity.z = _lunge_dir.z * lunge_speed
+		_move_speed = lunge_speed
 		if not _lunge_hit and p and global_position.distance_to(p.global_position) < attack_range:
 			_lunge_hit = melee(30.0, attack_range, 0.65, 6.0, 3.0)
 			if _lunge_hit:
@@ -201,30 +202,57 @@ func _retreat(dt: float) -> void:
 
 func _pose_override(dt: float) -> Dictionary:
 	var p := super._pose_override(dt)
+	var tm := Time.get_ticks_msec() * 0.001 + _seed
 	match state:
 		S.STALK, S.SEARCH, S.INVESTIGATE:
+			# Low creep, long arms dangling forward, head sweeping when it has no target.
 			p.spine = 35.0
 			p.neck = -30.0
 			p.knee = 35.0
 			p.hip = -25.0
-			p.hips_y = -0.22
 			p.arm = 25.0
 			p.arm_out = 18.0
-			p.neck_y = sin(Time.get_ticks_msec() * 0.003) * 25.0
+			if target == null:
+				p.neck_y = sin(tm * 1.4) * 30.0
+			if state == S.STALK and _watched_t > 0.0 and _move_speed < 0.3:
+				# Caught in the light: freeze dead still, head cocked.
+				p.still = 1.0
+				p.gait = 0.0
+				p.neck_z = 24.0
+				p.rate = 20.0
 		S.ATTACK:
-			p.spine = 50.0
-			p.arm = 120.0 * _anim_attack
-			p.arm_out = 30.0
-			p.neck = -45.0
+			# Coil, then leap: rear leg drives back, front leg tucks, claws reach out; rake down
+			# and land in a crouch.
+			var a := _lunge_t
+			p.rate = 40.0
+			p.gait = 0.0
+			p.spine = _keys(a, [[0.0, 50.0], [0.1, 60.0], [0.22, 30.0], [0.45, 40.0], [0.75, 45.0]])
+			p.arm = _keys(a, [[0.0, -30.0], [0.1, -45.0], [0.22, 70.0], [0.35, 80.0], [0.5, -5.0], [0.75, 15.0]])
+			p.elbow = _keys(a, [[0.0, 60.0], [0.22, 5.0], [0.35, 10.0], [0.5, 55.0], [0.75, 30.0]])
+			p.arm_out = _keys(a, [[0.0, 25.0], [0.22, 30.0], [0.5, 15.0]])
+			p.hip_l = _keys(a, [[0.0, -40.0], [0.1, -50.0], [0.22, -55.0], [0.4, -45.0], [0.55, -35.0], [0.75, -25.0]])
+			p.knee_l = _keys(a, [[0.0, 60.0], [0.1, 70.0], [0.22, 80.0], [0.4, 60.0], [0.55, 45.0], [0.75, 40.0]])
+			p.hip_r = _keys(a, [[0.0, -40.0], [0.1, -30.0], [0.22, 35.0], [0.4, 10.0], [0.55, -25.0], [0.75, -25.0]])
+			p.knee_r = _keys(a, [[0.0, 60.0], [0.1, 55.0], [0.22, 15.0], [0.4, 50.0], [0.55, 45.0], [0.75, 40.0]])
+			p.hips_y = _keys(a, [[0.0, 0.0], [0.1, -0.05], [0.22, 0.12], [0.38, 0.1], [0.5, 0.0]])
+			p.neck = _keys(a, [[0.0, -40.0], [0.22, -50.0], [0.75, -35.0]])
 		S.RETREAT:
-			p.spine = 40.0
-			p.neck = -20.0
+			# Scuttling away, low and fast.
+			p.spine = 42.0
+			p.neck = -25.0
+			p.arm = -10.0
+			p.arm_out = 22.0
+			p.knee = 20.0
 		S.IDLE, S.REST:
 			p.spine = 28.0
 			p.neck = -20.0
 			p.knee = 20.0
-			p.neck_y = sin(Time.get_ticks_msec() * 0.0015) * 40.0
+			p.neck_y = sin(tm * 0.8) * 40.0
+			p.neck_z = sin(tm * 0.5) * 12.0
 	return p
 
 func _gait_params() -> Dictionary:
-	return {"stride": 1.5, "lean": 20.0, "arm": 15.0, "leg": 30.0, "knee": 45.0, "bounce": 0.02}
+	return {"step": 1.0, "run_step": 2.2, "lean": 20.0, "run_lean": 16.0, "arm": 12.0, "run_arm": 28.0,
+		"elbow": 15.0, "run_elbow": 45.0, "knee": 55.0, "run_knee": 95.0, "run_bounce": 0.05,
+		"sway": 0.02, "twist": 5.0, "roll": 3.0, "arm_out": 10.0, "arm_lag": 0.5, "jitter": 0.15,
+		"twitch": 0.8, "limp": 0.35, "drag": 0.4, "limp_run": 0.2}

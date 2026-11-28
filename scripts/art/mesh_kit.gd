@@ -234,6 +234,26 @@ func wedge(mat: String, center: Vector3, size: Vector3) -> void:
 	poly(mat, [p[1], p[2], p[4]], Vector3.RIGHT)
 	poly(mat, [p[0], p[3], p[5]], Vector3.LEFT)
 
+## Appends a built mesh (surfaces named by material key) under `t` and the current transform.
+func add_mesh(mesh: ArrayMesh, t: Transform3D) -> void:
+	var full := xform * t
+	var nb := full.basis.inverse().transposed()
+	for i in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(i)
+		var sv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var sn: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var s := _surf(mesh.surface_get_name(i))
+		for k in sv.size():
+			s.v.append(full * sv[k])
+			s.n.append((nb * sn[k]).normalized())
+
+## Number of vertices across all surfaces.
+func vertex_count() -> int:
+	var n := 0
+	for key in _surfaces:
+		n += _surfaces[key].v.size()
+	return n
+
 # ------------------------------------------------------------------ output
 
 func build() -> ArrayMesh:

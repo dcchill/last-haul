@@ -1,0 +1,73 @@
+extends Node
+## Era screen treatment (docs/design/01_ART_DIRECTION_BIBLE.md, Post-processing).
+## The 3D view renders at a lower internal resolution and is upscaled smoothly and
+## sharpened (a blocky nearest-style upscale is an opt-in setting); a full-screen
+## pass adds the zone grade, a contrast curve, film grain, a light vignette, optional
+## scanlines and a reduced-colour ordered dither. Every effect has
+## a setting in Game.settings, and F8 (`post_fx`) turns the whole stack off so
+## assets can be reviewed without it. Bloom lives in the world Environment.
+
+const SHADER := preload("res://shaders/screen_fx.gdshader")
+## Neutral grade, used outside raids and while post-processing is off.
+const NEUTRAL := {"tint": Color(1, 1, 1), "sat": 1.0, "lift": 0.0}
+
+var _layer: CanvasLayer
+var _rect: ColorRect
+var _mat: ShaderMaterial
+var _grade := NEUTRAL.duplicate()
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_layer = CanvasLayer.new()
+	# Above the heat shimmer (-1), below the HUD and menus (1+), so text stays clean.
+	_layer.layer = 0
+	add_child(_layer)
+	_rect = ColorRect.new()
+	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mat = ShaderMaterial.new()
+	_mat.shader = SHADER
+	_rect.material = _mat
+	_layer.add_child(_rect)
+	Game.settings_changed.connect(apply)
+	get_tree().root.size_changed.connect(apply)
+	apply()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("post_fx"):
+		Game.set_setting("post_fx", not bool(Game.settings.post_fx))
+
+func enabled() -> bool:
+	return bool(Game.settings.get("post_fx", true))
+
+## Called by the zone grade controller each frame. tint is a colour multiplier,
+## sat a saturation factor, lift how far shadows are raised toward the tint.
+func set_grade(tint: Color, sat: float, lift: float) -> void:
+	_grade = {"tint": tint, "sat": sat, "lift": lift}
+	if enabled():
+		_push_grade()
+
+func clear_grade() -> void:
+	set_grade(NEUTRAL.tint, NEUTRAL.sat, NEUTRAL.lift)
+
+func apply() -> void:
+	var on := enabled()
+	var root := get_tree().root
+	var scale := clampf(float(Game.settings.get("render_scale", 0.5)), 0.25, 1.0) if on else 1.0
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	root.scaling_3d_scale = scale
+	_rect.visible = on
+	_mat.set_shader_parameter("internal_res", Vector2(root.size) * scale)
+	_mat.set_shader_parameter("block", 1.0 if bool(Game.settings.get("blocky_upscale", false)) else 0.0)
+	_mat.set_shader_parameter("sharpen", float(Game.settings.get("sharpen", 0.6)))
+	_mat.set_shader_parameter("grain", float(Game.settings.get("grain", 0.65)))
+	_mat.set_shader_parameter("dither", float(Game.settings.get("dither", 0.8)))
+	_mat.set_shader_parameter("scanlines", float(Game.settings.get("scanlines", 0.0)))
+	_mat.set_shader_parameter("vignette", 0.3)
+	_push_grade()
+
+func _push_grade() -> void:
+	var t: Color = _grade.tint
+	_mat.set_shader_parameter("grade_tint", Vector3(t.r, t.g, t.b))
+	_mat.set_shader_parameter("grade_sat", _grade.sat)
+	_mat.set_shader_parameter("grade_lift", _grade.lift)

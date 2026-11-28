@@ -1,13 +1,32 @@
 class_name WeaponModels
 extends RefCounted
-## Detailed low-poly weapon models. Built in a side-view frame (x = forward,
-## y = up, z = width), then rotated so the muzzle points along -Z.
+## Low-poly weapon models in a side-view frame (x = forward, y = up, z = width),
+## rotated so the muzzle points along -Z.
 ## Child nodes: Body, Mag (removable), Action (pump/slide/charging handle),
 ## and markers Muzzle, Sight, GripR, GripL.
+##
+## Each weapon is a bare (no attachments) faceted cmodel remake of a CC0 low-poly gun
+## (assets/weapons/<model>/<model>.glb + .json, see assets/weapons/README.md). The
+## procedural builders below are the fallback when an asset is missing, and the layout
+## guide the pipeline starts from.
 
-static func build(model: String) -> Node3D:
+const ASSET_DIR := "res://assets/weapons/%s/%s"
+## Experimental high-detail set from the Hunyuan3D pipeline (tools/weapons/hy_weapons.py): same parts and
+## markers, PBR materials (albedo / metallic-roughness / baked normal) kept as authored.
+const HD_DIR := "res://assets/weapons_hd/%s/%s"
+
+## Set from Game.settings.hd_weapons; weapons without an HD asset keep the low-poly one.
+static var hd := false
+static var _matted: Dictionary = {}
+
+static func build(model: String, procedural := false) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Weapon_" + model
+	if not procedural and hd and _from_asset(root, model, HD_DIR, false):
+		root.set_meta("hd", true)
+		return root
+	if not procedural and _from_asset(root, model):
+		return root
 	match model:
 		"rifle": _rifle(root)
 		"smg": _smg(root)
@@ -15,6 +34,81 @@ static func build(model: String) -> Node3D:
 		"pistol": _pistol(root)
 		_: _smg(root)
 	return root
+
+## Loads the cmodel weapon: Body / Mag / Action meshes keep their own nodes so the
+## reload, pump and slide animations work unchanged. Returns false if the asset is missing.
+static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := true) -> bool:
+	var base := dir % [model, model]
+	if not ResourceLoader.exists(base + ".glb") or not FileAccess.file_exists(base + ".json"):
+		return false
+	var ps := load(base + ".glb") as PackedScene
+	var meta = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+	if ps == null or typeof(meta) != TYPE_DICTIONARY:
+		return false
+	var scene := ps.instantiate()
+	# glTF from Blender arrives as x forward, y up, z = the weapon's right: the side frame.
+	var to_weapon := Basis(Vector3.UP, deg_to_rad(90.0))
+	for part in ["Body", "Mag", "Action"]:
+		var holder := Node3D.new()
+		holder.name = part
+		root.add_child(holder)
+		var src := scene.find_child(part, true, false) as Node3D
+		if src == null:
+			continue
+		var xf := _relative_xf(src, scene)
+		holder.position = to_weapon * xf.origin
+		for mi in [src] + src.find_children("*", "MeshInstance3D", true, false):
+			if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
+				var m := MeshInstance3D.new()
+				m.name = "Mesh"
+				m.mesh = (mi as MeshInstance3D).mesh
+				var local := _relative_xf(mi, src) if mi != src else Transform3D.IDENTITY
+				m.transform = Transform3D(to_weapon * xf.basis, Vector3.ZERO) * local
+				if matte:
+					_matte(m)
+				holder.add_child(m)
+	scene.free()
+	for k in meta.get("markers", {}):
+		var p: Array = meta.markers[k]
+		_marker(root, k, Vector3(float(p[0]), float(p[1]), float(p[2])))
+	root.set_meta("sight_kind", String(meta.get("sight_kind", "iron")))
+	root.set_meta("real", String(meta.get("real", "")))
+	# Weapons loaded one round at a time show a procedural round in "Mag" during reloads.
+	var round_kind := String(meta.get("round", "shell" if model == "shotgun" else ""))
+	if round_kind != "":
+		var placeholder := root.get_node("Mag")
+		root.remove_child(placeholder)
+		placeholder.free()
+		_shotgun_shell(root, round_kind)
+	return true
+
+static func _relative_xf(n: Node, ancestor: Node) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur := n
+	while cur != null and cur != ancestor:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+## Palette-coloured faceted models: swatches sampled at their centres (linear, no mipmaps),
+## the palette aged toward the restrained palette, grime from Mats.grime_pass, low specular.
+static func _matte(mi: MeshInstance3D) -> void:
+	for s in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(s) as StandardMaterial3D
+		if m == null or _matted.has(m):
+			continue
+		_matted[m] = true
+		m.next_pass = Mats.grime_pass("weapon")
+		if m.albedo_texture != null:
+			m.albedo_texture = Mats.weathered_palette(m.albedo_texture, 0.3)
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		m.normal_enabled = false
+		m.roughness_texture = null
+		m.metallic_texture = null
+		m.roughness = 0.72
+		m.metallic = 0.0
+		m.metallic_specular = 0.3
 
 static func _side(mk: MeshKit) -> void:
 	# x forward -> -Z
@@ -174,12 +268,7 @@ static func _shotgun(root: Node3D) -> void:
 		pump.box("wood", Vector3(-0.065 + i * 0.026, -0.022, 0.0255), Vector3(0.012, 0.03, 0.002))
 		pump.box("wood", Vector3(-0.065 + i * 0.026, -0.022, -0.0255), Vector3(0.012, 0.03, 0.002))
 	_part(root, "Action", pump, Vector3(0, 0, -0.38))
-	var mag := MeshKit.new()
-	_side(mag)
-	mag.tube("medical_red", Vector3(0, 0, 0), Vector3(0.06, 0, 0), 0.0105, 0.0105, 8)
-	mag.tube("brass", Vector3(-0.012, 0, 0), Vector3(0.0, 0, 0), 0.0115, 0.0115, 8)
-	var shell := _part(root, "Mag", mag, Vector3(0, -0.05, -0.05))
-	shell.visible = false
+	_shotgun_shell(root)
 	_marker(root, "Muzzle", Vector3(0.83, 0.012, 0))
 	_marker(root, "Sight", Vector3(-0.14, 0.05, 0))
 	_marker(root, "GripR", Vector3(-0.09, -0.07, 0))
@@ -214,3 +303,18 @@ static func _pistol(root: Node3D) -> void:
 	_marker(root, "GripR", Vector3(-0.03, -0.07, 0))
 	_marker(root, "GripL", Vector3(-0.03, -0.08, 0.02))
 	root.set_meta("sight_kind", "iron")
+
+## The single round fed in during a per-round reload (hidden at rest): a 12 gauge shell
+## or a rifle cartridge.
+static func _shotgun_shell(root: Node3D, kind := "shell") -> void:
+	var mag := MeshKit.new()
+	_side(mag)
+	if kind == "cartridge":
+		mag.tube("brass", Vector3(-0.01, 0, 0), Vector3(0.045, 0, 0), 0.006, 0.006, 6)
+		mag.tube("brass", Vector3(0.045, 0, 0), Vector3(0.055, 0, 0), 0.006, 0.0035, 6)
+		mag.tube("steel_dark", Vector3(0.055, 0, 0), Vector3(0.072, 0, 0), 0.0038, 0.001, 6)
+	else:
+		mag.tube("medical_red", Vector3(0, 0, 0), Vector3(0.06, 0, 0), 0.0105, 0.0105, 8)
+		mag.tube("brass", Vector3(-0.012, 0, 0), Vector3(0.0, 0, 0), 0.0115, 0.0115, 8)
+	var shell := _part(root, "Mag", mag, Vector3(0, -0.05, -0.05))
+	shell.visible = false

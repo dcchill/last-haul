@@ -5,12 +5,13 @@ extends RefCounted
 ## Returns a root Node3D with meta "j" (joint name -> Node3D) and "meshes".
 ## Limbs hang along -Y from their joint so rotating a joint about X swings it.
 
-## Skinned low-poly models built by tools/build_infected_models.py (see assets/infected/README.md).
-## Optional "splay": fold the arms to hang at this angle; omitted keeps the modelled angle.
+## Faceted low-poly skinned models from the cmodel pipeline (see assets/infected/README.md),
+## rigged in T-pose.
+## "splay": fold the arms to hang at this angle from vertical; omitted keeps the modelled angle.
 const SKINNED := {
-	"runner": {"path": "res://assets/infected/runner/runner.glb"},
-	"brute": {"path": "res://assets/infected/brute/brute.glb"},
-	"stalker": {"path": "res://assets/infected/stalker/stalker.glb"},
+	"runner": {"path": "res://assets/infected/runner/runner.glb", "splay": 8.0},
+	"brute": {"path": "res://assets/infected/brute/brute.glb", "splay": 14.0},
+	"stalker": {"path": "res://assets/infected/stalker/stalker.glb", "splay": 7.0},
 }
 
 static var _roughened := {}
@@ -60,20 +61,33 @@ static func _skinned(ctx: Dictionary, cfg: Dictionary) -> bool:
 		_matte(mi)
 	return true
 
-## Models are vertex-painted with flat facets; keep them matte like the rest of the world.
-static func _matte(mi: MeshInstance3D) -> void:
+## Adapts the imported cmodel models to the Art Direction Bible in engine (glTF materials
+## import with Blender's default 0.5 roughness, which reads as wet plastic). Each face samples
+## the centre of a 16 px swatch in a small palette texture, so linear filtering (no mipmaps)
+## does not bleed between swatches. The palette is aged toward the restrained palette and a
+## grime multiply pass (Mats.grime_pass) adds dirt; infected also get damp, sickly mottling
+## and a slight wet sheen. Untextured models are vertex-painted. kind: "infected" or "survivor".
+static func _matte(mi: MeshInstance3D, kind := "infected") -> void:
 	if mi.mesh == null:
 		return
+	var infected := kind == "infected"
 	for s in mi.mesh.get_surface_count():
 		var m := mi.mesh.surface_get_material(s) as StandardMaterial3D
 		if m != null and not _roughened.has(m):
 			_roughened[m] = true
-			m.vertex_color_use_as_albedo = true
-			m.vertex_color_is_srgb = false
-			m.albedo_color = Color.WHITE
-			m.roughness = 0.88
+			if m.albedo_texture == null:
+				m.vertex_color_use_as_albedo = true
+				m.vertex_color_is_srgb = false
+				m.albedo_color = Color.WHITE
+			else:
+				m.albedo_texture = Mats.weathered_palette(m.albedo_texture, 0.5 if infected else 0.3)
+				m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+			m.normal_enabled = false
+			m.roughness_texture = null
+			m.roughness = 0.45 if infected else 0.88
 			m.metallic = 0.0
-			m.metallic_specular = 0.25
+			m.metallic_specular = 0.45 if infected else 0.25
+			m.next_pass = Mats.grime_pass(kind)
 
 static func _joint(ctx: Dictionary, jname: String, parent: Node3D, pos: Vector3) -> Node3D:
 	var n := Node3D.new()

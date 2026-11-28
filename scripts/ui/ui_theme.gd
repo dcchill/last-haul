@@ -99,6 +99,7 @@ static func kind_color(kind: String) -> Color:
 		"good": return GOOD
 		"warn": return WARN
 		"danger": return DANGER
+		"bio": return BIO
 	return TEXT
 
 static func money(n: int) -> String:

@@ -9,7 +9,7 @@ static func build(id: String) -> Node3D:
 	var d := ItemDB.get_def(id)
 	if d.has("weapon"):
 		var w := WeaponModels.build(d.weapon.model)
-		w.rotation_degrees = Vector3(0, 90, 90) if d.weapon.model != "pistol" else Vector3(0, 90, 0)
+		w.rotation_degrees = Vector3(0, 90, 90) if d.weapon.slot != "secondary" else Vector3(0, 90, 0)
 		var holder := Node3D.new()
 		holder.add_child(w)
 		w.position.y = 0.03
@@ -28,7 +28,7 @@ static func build(id: String) -> Node3D:
 static func bounds(id: String) -> Vector3:
 	var d := ItemDB.get_def(id)
 	if d.has("weapon"):
-		return Vector3(0.05, 0.06, 0.4) if d.weapon.model != "pistol" else Vector3(0.1, 0.05, 0.1)
+		return Vector3(0.05, 0.06, 0.4) if d.weapon.slot != "secondary" else Vector3(0.1, 0.05, 0.1)
 	var w := float(d.get("w", 1))
 	var h := float(d.get("h", 1))
 	return Vector3(0.05 + 0.06 * w, 0.04 + 0.03 * maxf(w, h), 0.05 + 0.06 * h)

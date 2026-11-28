@@ -14,6 +14,18 @@ var settings := {
 	"ambience_volume": 0.8,
 	"head_bob": true,
 	"fullscreen": false,
+	# Screen treatment (see ScreenFx). post_fx is the master switch, also on F8.
+	"post_fx": true,
+	"render_scale": 0.5,
+	"blocky_upscale": false,
+	"sharpen": 0.6,
+	"grain": 0.65,
+	"dither": 0.8,
+	"scanlines": 0.0,
+	"flicker": 1.0,
+	"haze": true,
+	# Experimental Hunyuan3D weapons (assets/weapons_hd); applies to weapons built after the change.
+	"hd_weapons": false,
 }
 
 var main: Node = null
@@ -29,8 +41,17 @@ const ACTIONS := {
 	"use_bandage": [KEY_4], "use_medkit": [KEY_5], "use_treatment": [KEY_6],
 	"drop_carry": [KEY_G], "inventory": [KEY_TAB, KEY_I], "map": [KEY_M],
 	"debug_ai": [KEY_F3], "pause": [KEY_ESCAPE], "rotate_item": [KEY_R], "flashlight": [KEY_L],
+	"helix_1": [KEY_Q], "helix_2": [KEY_E], "helix_3": [KEY_X], "melee": [KEY_V],
+	"prone": [KEY_Z], "dive": [KEY_B], "dpm_debug": [KEY_F4], "view_toggle": [KEY_H],
+	"post_fx": [KEY_F8],
 }
 const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT}
+## Gamepad bindings. HELIX adaptations sit on the shoulders so they can be fired
+## without letting go of the sticks. (Stick movement/look is not implemented yet.)
+const JOY_ACTIONS := {
+	"helix_1": JOY_BUTTON_LEFT_SHOULDER, "helix_2": JOY_BUTTON_RIGHT_SHOULDER, "helix_3": JOY_BUTTON_Y,
+	"melee": JOY_BUTTON_RIGHT_STICK,
+}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,6 +72,12 @@ func _setup_input() -> void:
 		var mb := InputEventMouseButton.new()
 		mb.button_index = MOUSE_ACTIONS[a]
 		InputMap.action_add_event(a, mb)
+	for a in JOY_ACTIONS:
+		if not InputMap.has_action(a):
+			InputMap.add_action(a)
+		var jb := InputEventJoypadButton.new()
+		jb.button_index = JOY_ACTIONS[a]
+		InputMap.action_add_event(a, jb)
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -66,6 +93,7 @@ func save_settings() -> void:
 	cfg.save(SETTINGS_PATH)
 
 func apply_settings() -> void:
+	WeaponModels.hd = bool(settings.hd_weapons)
 	Sfx.set_volume("Master", settings.master_volume)
 	Sfx.set_volume("SFX", settings.sfx_volume)
 	Sfx.set_volume("Ambience", settings.ambience_volume)

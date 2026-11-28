@@ -66,14 +66,21 @@ var _wall_pull := 0.0
 var _flash_t := 0.0
 var _lowered_for_item := false
 var pending_ammo := ""
+## Rounds left in the current burst ("burst" fire mode).
+var _burst_left := 0
 var shots_fired := 0
 var hits := 0
+var optic_powered := true
+var _clear_time := 1.0
+## Malfunction decisions use their own stream so they replay from the raid seed.
+var _rel_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	viewmodel = Node3D.new()
 	viewmodel.name = "ViewModel"
 	player.camera.add_child(viewmodel)
 	player.loadout.changed.connect(_on_loadout_changed)
+	_rel_rng.seed = hash("reliability-%d" % int(Game.raid.conditions.get("seed", 1))) if Game.raid else 1
 
 func equip_initial() -> void:
 	var first := "primary" if player.loadout.slots["primary"] != null else ("secondary" if player.loadout.slots["secondary"] != null else "")
@@ -125,7 +132,26 @@ func scope_shadow() -> Vector2:
 	return v.limit_length(0.22)
 
 func dot_sight() -> bool:
-	return model != null and model.get_meta("sight_kind", "") == "dot" and ads_t > 0.9
+	return has_electronic_optic() and optic_powered and ads_t > 0.9
+
+## Red-dot sights run on a battery; scopes and irons don't.
+func has_electronic_optic() -> bool:
+	return stack != null and model != null and model.get_meta("sight_kind", "") == "dot"
+
+## Re-checks the optic against the weapon's temperature and battery.
+func update_optic() -> void:
+	if not has_electronic_optic():
+		optic_powered = true
+		return
+	var on := Reliability.optic_on(stack, optic_powered)
+	if on != optic_powered:
+		optic_powered = on
+		if on:
+			notice.emit("Optic back on", "good")
+		elif stack.battery <= 0.01:
+			notice.emit("Optic dead: battery flat. Fit a new one", "warn")
+		else:
+			notice.emit("Optic failed: battery too cold. Warm it or fit a fresh one", "warn")
 
 func ammo_def() -> Dictionary:
 	if stack == null:
@@ -177,6 +203,7 @@ func _fallback_slot() -> String:
 	return ""
 
 func _set_weapon(s: String) -> void:
+	_burst_left = 0
 	if model:
 		model.queue_free()
 		model = null
@@ -186,7 +213,9 @@ func _set_weapon(s: String) -> void:
 	ads_t = 0.0
 	_needs_pump = false
 	_shell_loading = false
+	_reload_events.clear()
 	pending_ammo = ""
+	optic_powered = true
 	if stack == null:
 		return
 	model = WeaponModels.build(wdef.model)
@@ -309,7 +338,11 @@ func _process(dt: float) -> void:
 	_handle_states(dt)
 	if can_act:
 		_handle_input(dt)
+		# A burst finishes on its own once started, as long as nothing interrupts it.
+		if _burst_left > 0 and stack != null and state == "idle" and _fire_cd <= 0.0 and not player.sprinting and not player.carrying_bulky() and not player.traversing():
+			_try_fire()
 	else:
+		_burst_left = 0
 		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
 	_recover_recoil(dt)
 	_animate(dt)
@@ -328,7 +361,7 @@ func _handle_states(dt: float) -> void:
 			var draw_time := 0.45 / float(wdef.get("handling", 1.0)) if stack else 0.0
 			if state_t >= draw_time:
 				state = "idle"
-		"reloading":
+		"reloading", "clearing":
 			_process_reload()
 		"pumping":
 			if state_t >= float(wdef.get("cycle", 0.7)):
@@ -350,7 +383,7 @@ func _handle_input(dt: float) -> void:
 		player.condition.quick_use(func(s): return s.def().has("treatment"), "No infection treatment carried")
 	if Input.is_action_just_pressed("drop_carry") and player.carrying_bulky():
 		_drop_carry()
-	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting
+	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or player.traversing()
 	var aim := Input.is_action_pressed("aim") and not blocked and state in ["idle", "pumping", "reloading"] and not (state == "reloading" and not _shell_loading)
 	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)))
 	ads_t = move_toward(ads_t, 1.0 if aim else 0.0, dt * ads_speed)
@@ -382,13 +415,18 @@ func _try_fire() -> void:
 	if state != "idle" or _fire_cd > 0.0:
 		return
 	var mode: String = wdef.mode
-	if mode != "auto" and not _semi_ready:
+	if mode == "burst" and _burst_left > 0:
+		pass  # continuing a burst
+	elif mode != "auto" and not _semi_ready:
 		return
+	elif mode == "burst":
+		_burst_left = int(wdef.get("burst", 3))
 	_semi_ready = false
 	if mode == "pump" and _needs_pump:
 		_pump()
 		return
 	if stack.rounds <= 0:
+		_burst_left = 0
 		Sfx.play("dry_fire", -6.0)
 		_fire_cd = 0.25
 		if reserve_count() > 0 or compatible_carried_ammo().size() > 0:
@@ -396,15 +434,51 @@ func _try_fire() -> void:
 		else:
 			notice.emit("Out of ammunition for this weapon", "warn")
 		return
+	if stack.jam != "":
+		_burst_left = 0
+		Sfx.play("dry_fire", -6.0)
+		_fire_cd = 0.3
+		notice.emit("%s. Clear it [R]" % String(Reliability.stoppage(stack.jam).get("label", "Jammed")), "warn")
+		return
+	var failed := Reliability.roll(stack, _rel_rng, ItemThermal.ammo_mult(stack.ammo_type, stack.temp_c))
+	if failed != "":
+		force_malfunction(failed)
+		return
 	_fire()
+
+## Puts the weapon into a stoppage. Every malfunction enters through here.
+func force_malfunction(kind: String) -> void:
+	if stack == null or Reliability.stoppage(kind).is_empty():
+		return
+	stack.jam = kind
+	_burst_left = 0
+	_fire_cd = 0.3
+	Sfx.play("dry_fire", -3.0)
+	_impulse(Vector3(0, -0.08, 0.2), Vector3(-0.25, 0.1, 0.2))
+	var why: String = {"cold": "the cold", "heat": "heat", "dirty": "fouling", "wet": "moisture"}.get(Reliability.main_cause(stack), "wear")
+	notice.emit("%s from %s. Clear it [R]" % [String(Reliability.stoppage(kind).label), why], "danger")
+
+func _start_clear() -> void:
+	var info := Reliability.stoppage(stack.jam)
+	_clear_time = float(info.get("clear_s", 1.5)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.4)
+	ads_t = 0.0
+	state = "clearing"
+	state_t = 0.0
+	_reload_events = [
+		{"t": _clear_time * 0.3, "ev": "bolt"},
+		{"t": _clear_time * 0.75, "ev": "mag_in_sound"},
+		{"t": _clear_time, "ev": "cleared"},
+	]
 
 func _fire() -> void:
 	var a := ammo_def()
 	stack.rounds -= 1
 	shots_fired += 1
-	_fire_cd = 60.0 / float(wdef.rpm)
+	_burst_left = maxi(0, _burst_left - 1)
+	_fire_cd = 60.0 / float(wdef.rpm) * Reliability.cycle_mult(stack)
+	Reliability.on_shot(stack)
 	var aiming := ads_t > 0.8
-	var base_spread := float(wdef.spread_ads if aiming else wdef.spread_hip)
+	var base_spread := float(wdef.spread_ads if aiming else wdef.spread_hip) + Reliability.heat_spread(stack)
 	var hv := Vector2(player.velocity.x, player.velocity.z).length()
 	base_spread += float(wdef.spread_move) * clampf(hv / Player.SPRINT, 0.0, 1.0)
 	base_spread += _bloom
@@ -432,11 +506,11 @@ func _fire() -> void:
 	_spr_pos_v += Vector3(randf_range(-0.06, 0.06) * s * held, 0.1 * s * held, 0.85 * s * (0.8 if aiming else 1.0))
 	_spr_rot_v += Vector3(1.5 * s * (0.75 if aiming else 1.0), deg_to_rad(rh) * 6.0 * held, randf_range(-0.6, 0.6) * s * held)
 	_flash_t = 0.05
-	var cue: String = "shot_" + wdef.model
-	Sfx.play(cue, 0.0 if wdef.model != "smg" else -3.0, 0.05)
+	var sound := String(wdef.get("sound", wdef.model))
+	Sfx.play("shot_" + sound, -3.0 if sound == "smg" else 0.0, 0.05)
 	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
 	player.condition.on_own_shot(float(wdef.noise))
-	if wdef.model == "pistol":
+	if bool(wdef.get("slide", wdef.model == "pistol")):
 		var act := model.get_node_or_null("Action")
 		if act:
 			var tw := create_tween()
@@ -454,7 +528,7 @@ func _pump() -> void:
 		return
 	state = "pumping"
 	state_t = 0.0
-	Sfx.play("pump", -4.0)
+	Sfx.play(String(wdef.get("cycle_sfx", "pump")), -4.0)
 	var act := model.get_node_or_null("Action")
 	if act:
 		var base_z: float = act.get_meta("base_z", act.position.z)
@@ -510,6 +584,11 @@ func add_sway(rel: Vector2) -> void:
 	_spr_pos_v.x -= rel.x * k * 0.04
 	_spr_pos_v.y += rel.y * k * 0.03
 
+## Viewmodel jab for a melee strike.
+func melee_motion() -> void:
+	ads_t = 0.0
+	_impulse(Vector3(-0.05, 0.08, -0.9), Vector3(0.6, 0.5, -0.5))
+
 func _impulse(pos_v: Vector3, rot_v: Vector3) -> void:
 	_spr_pos_v += pos_v
 	_spr_rot_v += rot_v
@@ -518,6 +597,10 @@ func _impulse(pos_v: Vector3, rot_v: Vector3) -> void:
 
 func start_reload() -> void:
 	if stack == null or state != "idle":
+		return
+	_burst_left = 0
+	if stack.jam != "":
+		_start_clear()
 		return
 	var ammo_id := pending_ammo if pending_ammo != "" else stack.ammo_type
 	if player.loadout.count_item(ammo_id) <= 0:
@@ -574,6 +657,16 @@ func _process_reload() -> void:
 			"done":
 				state = "idle"
 				_needs_pump = false
+			"mag_in_sound":
+				Sfx.play("mag_in", -8.0)
+				_impulse(Vector3(0, 0.2, 0.04), Vector3(0.5, 0, -0.2))
+			"cleared":
+				if bool(Reliability.stoppage(stack.jam).get("loses_round", false)) and stack.rounds > 0:
+					stack.rounds -= 1
+				stack.jam = ""
+				_needs_pump = false
+				state = "idle"
+				notice.emit("Stoppage cleared", "good")
 			"shell":
 				if stack.rounds >= int(wdef.mag) or player.loadout.take_item(stack.ammo_type, 1) <= 0:
 					_finish_shells()
@@ -592,7 +685,7 @@ func _process_reload() -> void:
 func _finish_shells() -> void:
 	_shell_loading = false
 	_reload_events.clear()
-	if _reload_empty and stack.rounds > 0:
+	if _reload_empty and stack.rounds > 0 and wdef.mode == "pump":
 		state = "idle"
 		_needs_pump = true
 		_pump()
@@ -600,7 +693,7 @@ func _finish_shells() -> void:
 		state = "idle"
 
 func _cancel_reload() -> void:
-	if state == "reloading":
+	if state == "reloading" or state == "clearing":
 		_reload_events.clear()
 		_shell_loading = false
 		state = "idle"
@@ -728,6 +821,11 @@ func _animate(dt: float) -> void:
 	rot += Vector3(-0.6, 0.2, 0.3) * lw
 	pos += Vector3(0, -0.06, 0.12) * _wall_pull
 	rot.x += 0.55 * _wall_pull
+	# Physical inertia from the movement simulation.
+	var dyn := player.dpm.weapon
+	dyn.update(dt, player.dpm.state, player.dpm.cfg, float(stack.def().get("weight", 3.0)), e, LimbInjuries.shoulder_droop(Profile.injuries))
+	pos += dyn.offset_pos()
+	rot += dyn.offset_rot()
 
 	_step_springs(pos, rot, dt)
 	model.position = _pose_pos + _spr_pos
@@ -769,6 +867,15 @@ func _state_pose() -> Array:
 				var into := _ramp(state_t, 0.0, 0.25)
 				r += Vector3(0.14, 0.1, -0.38) * into
 				p += Vector3(-0.03, -0.025, 0.01) * into
+		"clearing":
+			# Roll the ejection port up and rack the action.
+			var f := clampf(state_t / maxf(0.05, _clear_time), 0, 1)
+			var tilt := _ramp(f, 0.0, 0.18) * (1.0 - _ramp(f, 0.85, 1.0))
+			r += Vector3(0.18, -0.06, 0.62) * tilt
+			p += Vector3(-0.03, 0.0, 0.02) * tilt
+			var rack := _bump(f, 0.22, 0.5) + _bump(f, 0.55, 0.82) * 0.6
+			p.z += 0.025 * rack
+			r.x -= 0.05 * rack
 		"pumping":
 			var cyc := float(wdef.get("cycle", 0.7))
 			var k := _bump(state_t, 0.0, cyc)

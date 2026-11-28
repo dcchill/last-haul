@@ -1,0 +1,9156 @@
+{
+ "version": 1,
+ "props": [
+  {
+   "id": 1,
+   "key": "concrete_road_barrier",
+   "name": "Concrete road barrier",
+   "category": "streets",
+   "kind": "jersey",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Cracked",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    },
+    {
+     "name": "Collapsed",
+     "ops": [
+      "crush",
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 2,
+   "key": "traffic_cone",
+   "name": "Traffic cone",
+   "category": "streets",
+   "kind": "traffic_cone",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Upright",
+     "ops": []
+    },
+    {
+     "name": "Faded",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Crushed",
+     "ops": [
+      "crush",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 5,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 3,
+   "key": "metal_road_barricade",
+   "name": "Metal road barricade",
+   "category": "streets",
+   "kind": "road_barrier",
+   "height": 0.0,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Bent",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    },
+    {
+     "name": "Improvised",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 4,
+   "key": "highway_guardrail",
+   "name": "Highway guardrail",
+   "category": "streets",
+   "kind": "highway_guardrail",
+   "height": 0.8,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Straight",
+     "ops": []
+    },
+    {
+     "name": "Curved",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Overgrown",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 5,
+   "key": "streetlight_pole",
+   "name": "Streetlight pole",
+   "category": "streets",
+   "kind": "streetlight",
+   "height": 0.0,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Working",
+     "ops": []
+    },
+    {
+     "name": "Flickering",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Fallen",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 6,
+   "key": "traffic_light",
+   "name": "Traffic light",
+   "category": "streets",
+   "kind": "traffic_light",
+   "height": 0.0,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Hanging",
+     "ops": [
+      "tilt"
+     ]
+    },
+    {
+     "name": "Shattered",
+     "ops": [
+      "shatter",
+      "break"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 7,
+   "key": "road_sign",
+   "name": "Road sign",
+   "category": "streets",
+   "kind": "stop_sign",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Directional",
+     "ops": []
+    },
+    {
+     "name": "Warning",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Faded",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Vandalized",
+     "ops": [
+      "dent",
+      "rust",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 8,
+   "key": "bus_stop_shelter",
+   "name": "Bus stop shelter",
+   "category": "streets",
+   "kind": "bus_shelter",
+   "height": 0.0,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Shattered",
+     "ops": [
+      "shatter",
+      "break"
+     ]
+    },
+    {
+     "name": "Fortified",
+     "ops": [
+      "large"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 9,
+   "key": "newspaper_dispenser",
+   "name": "Newspaper dispenser",
+   "category": "streets",
+   "kind": "newspaper_dispenser",
+   "height": 1.1,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Empty",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 10,
+   "key": "parking_meter",
+   "name": "Parking meter",
+   "category": "streets",
+   "kind": "parking_meter",
+   "height": 1.5,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 11,
+   "key": "wooden_pallet",
+   "name": "Wooden pallet",
+   "category": "streets",
+   "kind": "pallet",
+   "height": 0.0,
+   "gameplay": "destructible",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Stacked",
+     "ops": [
+      "stack"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Loaded",
+     "ops": [
+      "load"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 12,
+   "key": "garbage_pile",
+   "name": "Garbage pile",
+   "category": "streets",
+   "kind": "garbage_pile",
+   "height": 0.8,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Household",
+     "ops": []
+    },
+    {
+     "name": "Industrial",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    },
+    {
+     "name": "Wet",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 13,
+   "key": "trash_bag_cluster",
+   "name": "Trash bag cluster",
+   "category": "streets",
+   "kind": "trash_bags",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Torn",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 14,
+   "key": "rubble_pile",
+   "name": "Rubble pile",
+   "category": "streets",
+   "kind": "debris",
+   "height": 0.0,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Brick",
+     "ops": []
+    },
+    {
+     "name": "Concrete",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Mixed",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 15,
+   "key": "concrete_roadblock",
+   "name": "Concrete roadblock",
+   "category": "streets",
+   "kind": "concrete_roadblock",
+   "height": 0.9,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Single",
+     "ops": []
+    },
+    {
+     "name": "Stacked",
+     "ops": [
+      "stack"
+     ]
+    },
+    {
+     "name": "Cracked",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 16,
+   "key": "construction_fencing",
+   "name": "Construction fencing",
+   "category": "streets",
+   "kind": "construction_fencing",
+   "height": 2.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Straight",
+     "ops": []
+    },
+    {
+     "name": "Bent",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    },
+    {
+     "name": "Torn",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Fallen",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 17,
+   "key": "manhole_cover",
+   "name": "Manhole cover",
+   "category": "streets",
+   "kind": "manhole",
+   "height": 0.0,
+   "gameplay": "traversable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Ajar",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Missing",
+     "ops": [
+      "open",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 18,
+   "key": "drainage_grate",
+   "name": "Drainage grate",
+   "category": "streets",
+   "kind": "drainage_grate",
+   "height": 0.12,
+   "gameplay": "traversable",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Clogged",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 19,
+   "key": "shopping_cart",
+   "name": "Abandoned shopping cart",
+   "category": "streets",
+   "kind": "shopping_cart",
+   "height": 1.05,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Loaded",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Overturned",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 20,
+   "key": "scrap_metal_heap",
+   "name": "Scrap metal heap",
+   "category": "streets",
+   "kind": "scrap_metal_heap",
+   "height": 1.0,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "yard"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 21,
+   "key": "metal_exterior_door",
+   "name": "Metal exterior door",
+   "category": "exteriors",
+   "kind": "metal_exterior_door",
+   "height": 2.2,
+   "gameplay": "interactive",
+   "variants": [
+    {
+     "name": "Plain",
+     "ops": []
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.6
+   }
+  },
+  {
+   "id": 22,
+   "key": "wooden_exterior_door",
+   "name": "Wooden exterior door",
+   "category": "exteriors",
+   "kind": "wooden_exterior_door",
+   "height": 2.2,
+   "gameplay": "interactive",
+   "variants": [
+    {
+     "name": "Residential",
+     "ops": []
+    },
+    {
+     "name": "Boarded",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.6
+   }
+  },
+  {
+   "id": 23,
+   "key": "rollup_garage_door",
+   "name": "Roll-up garage door",
+   "category": "exteriors",
+   "kind": "rollup_garage_door",
+   "height": 3.2,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Partially open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Destroyed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 24,
+   "key": "storefront_shutter",
+   "name": "Storefront shutter",
+   "category": "exteriors",
+   "kind": "storefront_shutter",
+   "height": 2.8,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Bent",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    },
+    {
+     "name": "Breached",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 25,
+   "key": "window_frame",
+   "name": "Window frame",
+   "category": "exteriors",
+   "kind": "window_frame",
+   "height": 1.5,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Shattered",
+     "ops": [
+      "shatter",
+      "break"
+     ]
+    },
+    {
+     "name": "Boarded",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Barred",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 26,
+   "key": "exterior_air_conditioner",
+   "name": "Exterior air-conditioner",
+   "category": "exteriors",
+   "kind": "exterior_air_conditioner",
+   "height": 0.8,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Working",
+     "ops": []
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 27,
+   "key": "rooftop_ventilation_unit",
+   "name": "Rooftop ventilation unit",
+   "category": "exteriors",
+   "kind": "hvac",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "roof",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 28,
+   "key": "rain_gutter",
+   "name": "Rain gutter",
+   "category": "exteriors",
+   "kind": "rain_gutter",
+   "height": 0.15,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Straight",
+     "ops": []
+    },
+    {
+     "name": "Bent",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    },
+    {
+     "name": "Detached",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 29,
+   "key": "drainpipe",
+   "name": "Drainpipe",
+   "category": "exteriors",
+   "kind": "drainpipe",
+   "height": 3.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Leaking",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 30,
+   "key": "fire_escape_ladder",
+   "name": "Fire escape ladder",
+   "category": "exteriors",
+   "kind": "fire_escape_ladder",
+   "height": 3.5,
+   "gameplay": "traversable",
+   "variants": [
+    {
+     "name": "Folded",
+     "ops": []
+    },
+    {
+     "name": "Extended",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 31,
+   "key": "exterior_staircase",
+   "name": "Exterior staircase",
+   "category": "exteriors",
+   "kind": "exterior_staircase",
+   "height": 3.0,
+   "gameplay": "traversable",
+   "variants": [
+    {
+     "name": "Metal",
+     "ops": []
+    },
+    {
+     "name": "Concrete",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Ruined",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 32,
+   "key": "building_awning",
+   "name": "Building awning",
+   "category": "exteriors",
+   "kind": "building_awning",
+   "height": 1.3,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Fabric",
+     "ops": []
+    },
+    {
+     "name": "Metal",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Torn",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 33,
+   "key": "shop_sign",
+   "name": "Shop sign",
+   "category": "exteriors",
+   "kind": "shop_sign",
+   "height": 1.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Lit",
+     "ops": []
+    },
+    {
+     "name": "Faded",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Hanging",
+     "ops": [
+      "tilt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 34,
+   "key": "security_camera",
+   "name": "Security camera",
+   "category": "exteriors",
+   "kind": "security_camera",
+   "height": 0.3,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Active",
+     "ops": []
+    },
+    {
+     "name": "Disabled",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Smashed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 35,
+   "key": "electrical_box",
+   "name": "Wall-mounted electrical box",
+   "category": "exteriors",
+   "kind": "electrical_box",
+   "height": 0.8,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 36,
+   "key": "chain_link_fence",
+   "name": "Chain-link fence segment",
+   "category": "exteriors",
+   "kind": "fence",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Barbed",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Torn",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Patched",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 37,
+   "key": "fence_gate",
+   "name": "Fence gate",
+   "category": "exteriors",
+   "kind": "fence_gate",
+   "height": 2.1,
+   "gameplay": "interactive",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Locked",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   }
+  },
+  {
+   "id": 38,
+   "key": "satellite_dish",
+   "name": "Rooftop satellite dish",
+   "category": "exteriors",
+   "kind": "satellite_dish",
+   "height": 1.2,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Tilted",
+     "ops": [
+      "tilt"
+     ]
+    },
+    {
+     "name": "Destroyed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "roof",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 39,
+   "key": "window_barricade",
+   "name": "Reinforced window barricade",
+   "category": "exteriors",
+   "kind": "window_barricade",
+   "height": 1.5,
+   "gameplay": "destructible",
+   "variants": [
+    {
+     "name": "Wood",
+     "ops": []
+    },
+    {
+     "name": "Sheet metal",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Welded",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 40,
+   "key": "entrance_canopy",
+   "name": "Building entrance canopy",
+   "category": "exteriors",
+   "kind": "entrance_canopy",
+   "height": 3.2,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Concrete",
+     "ops": []
+    },
+    {
+     "name": "Metal",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "facade",
+     "street",
+     "roof"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 41,
+   "key": "office_desk",
+   "name": "Office desk",
+   "category": "interiors",
+   "kind": "desk",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Cluttered",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Looted",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "office_desk",
+    "label": "Desk",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 42,
+   "key": "office_chair",
+   "name": "Office chair",
+   "category": "interiors",
+   "kind": "chair",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Worn",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Overturned",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 43,
+   "key": "filing_cabinet",
+   "name": "Filing cabinet",
+   "category": "interiors",
+   "kind": "filing_cabinet",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Locked",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "filing_drawer",
+    "label": "File Drawer",
+    "locked": false,
+    "hidden": false,
+    "compartments": 4
+   }
+  },
+  {
+   "id": 44,
+   "key": "bookshelf",
+   "name": "Bookshelf",
+   "category": "interiors",
+   "kind": "bookshelf",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Stocked",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Collapsed",
+     "ops": [
+      "crush",
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 45,
+   "key": "metal_shelving",
+   "name": "Metal shelving unit",
+   "category": "interiors",
+   "kind": "shelf_metal",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Stocked",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Collapsed",
+     "ops": [
+      "crush",
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 46,
+   "key": "wooden_table",
+   "name": "Wooden table",
+   "category": "interiors",
+   "kind": "dining_table",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 47,
+   "key": "dining_chair",
+   "name": "Dining chair",
+   "category": "interiors",
+   "kind": "dining_chair",
+   "height": 0.92,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Wood",
+     "ops": []
+    },
+    {
+     "name": "Metal",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 48,
+   "key": "sofa",
+   "name": "Sofa",
+   "category": "interiors",
+   "kind": "sofa",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Torn",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Stained",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Barricaded",
+     "ops": [
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 49,
+   "key": "bed_frame",
+   "name": "Bed frame",
+   "category": "interiors",
+   "kind": "bed_single",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Single",
+     "ops": []
+    },
+    {
+     "name": "Double",
+     "ops": [
+      "stack"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 50,
+   "key": "mattress",
+   "name": "Mattress",
+   "category": "interiors",
+   "kind": "mattress",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Dirty",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Bloodstained",
+     "ops": [
+      "blood",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 51,
+   "key": "wardrobe",
+   "name": "Wardrobe",
+   "category": "interiors",
+   "kind": "wardrobe",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "house_bedroom",
+    "label": "Wardrobe",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 52,
+   "key": "kitchen_cabinet",
+   "name": "Kitchen cabinet",
+   "category": "interiors",
+   "kind": "kitchen_counter",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Wall",
+     "ops": []
+    },
+    {
+     "name": "Floor",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "house_kitchen",
+    "label": "Kitchen Cabinet",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 53,
+   "key": "refrigerator",
+   "name": "Refrigerator",
+   "category": "interiors",
+   "kind": "fridge",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "house_kitchen",
+    "label": "Refrigerator",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 54,
+   "key": "stove_oven",
+   "name": "Stove / oven",
+   "category": "interiors",
+   "kind": "stove",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Dirty",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 55,
+   "key": "bathroom_sink",
+   "name": "Bathroom sink",
+   "category": "interiors",
+   "kind": "bathroom_sink",
+   "height": 0.9,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Cracked",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Detached",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 56,
+   "key": "toilet",
+   "name": "Toilet",
+   "category": "interiors",
+   "kind": "toilet",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Dirty",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 57,
+   "key": "television",
+   "name": "Television",
+   "category": "interiors",
+   "kind": "television",
+   "height": 0.92,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "CRT",
+     "ops": []
+    },
+    {
+     "name": "Flatscreen",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Shattered",
+     "ops": [
+      "shatter",
+      "break"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 58,
+   "key": "computer_workstation",
+   "name": "Computer workstation",
+   "category": "interiors",
+   "kind": "computer_workstation",
+   "height": 0.55,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Office",
+     "ops": []
+    },
+    {
+     "name": "Gaming",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    },
+    {
+     "name": "Destroyed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 59,
+   "key": "wall_clock",
+   "name": "Wall clock",
+   "category": "interiors",
+   "kind": "wall_clock",
+   "height": 0.35,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Working",
+     "ops": []
+    },
+    {
+     "name": "Stopped",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "wall",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 60,
+   "key": "interior_divider",
+   "name": "Interior divider",
+   "category": "interiors",
+   "kind": "cubicle",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Office partition",
+     "ops": []
+    },
+    {
+     "name": "Curtain",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Improvised",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "office",
+     "residential",
+     "retail"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 61,
+   "key": "industrial_workbench",
+   "name": "Industrial workbench",
+   "category": "industrial",
+   "kind": "workbench",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Cluttered",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 62,
+   "key": "tool_trolley",
+   "name": "Tool trolley",
+   "category": "industrial",
+   "kind": "tool_trolley",
+   "height": 0.95,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Looted",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "tool_kit",
+    "label": "Tool Trolley",
+    "locked": false,
+    "hidden": false,
+    "compartments": 2
+   }
+  },
+  {
+   "id": 63,
+   "key": "welding_station",
+   "name": "Welding station",
+   "category": "industrial",
+   "kind": "welding_station",
+   "height": 1.2,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Complete",
+     "ops": []
+    },
+    {
+     "name": "Dismantled",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 64,
+   "key": "industrial_lathe",
+   "name": "Industrial lathe",
+   "category": "industrial",
+   "kind": "industrial_lathe",
+   "height": 1.4,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Destroyed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 65,
+   "key": "drill_press",
+   "name": "Drill press",
+   "category": "industrial",
+   "kind": "drill_press",
+   "height": 1.7,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Worn",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 66,
+   "key": "hydraulic_press",
+   "name": "Hydraulic press",
+   "category": "industrial",
+   "kind": "hydraulic_press",
+   "height": 2.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 67,
+   "key": "conveyor_section",
+   "name": "Conveyor section",
+   "category": "industrial",
+   "kind": "conveyor_section",
+   "height": 1.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Straight",
+     "ops": []
+    },
+    {
+     "name": "Corner",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Inclined",
+     "ops": [
+      "tilt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 68,
+   "key": "industrial_generator",
+   "name": "Industrial generator",
+   "category": "industrial",
+   "kind": "generator",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Ruined",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 69,
+   "key": "compressor_unit",
+   "name": "Compressor unit",
+   "category": "industrial",
+   "kind": "compressor_unit",
+   "height": 1.1,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Portable",
+     "ops": []
+    },
+    {
+     "name": "Stationary",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Leaking",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 70,
+   "key": "industrial_water_tank",
+   "name": "Industrial water tank",
+   "category": "industrial",
+   "kind": "water_tank",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Horizontal",
+     "ops": []
+    },
+    {
+     "name": "Vertical",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Leaking",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 71,
+   "key": "chemical_tank",
+   "name": "Chemical storage tank",
+   "category": "industrial",
+   "kind": "chemical_tank",
+   "height": 2.4,
+   "gameplay": "hazard",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Leaking",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Ruptured",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 72,
+   "key": "pipe_section",
+   "name": "Industrial pipe section",
+   "category": "industrial",
+   "kind": "pipe_section",
+   "height": 1.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Straight",
+     "ops": []
+    },
+    {
+     "name": "Elbow",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Junction",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 73,
+   "key": "valve_assembly",
+   "name": "Valve assembly",
+   "category": "industrial",
+   "kind": "valve_assembly",
+   "height": 0.9,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Manual",
+     "ops": []
+    },
+    {
+     "name": "Wheel",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Motorized",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 74,
+   "key": "control_console",
+   "name": "Factory control console",
+   "category": "industrial",
+   "kind": "control_console",
+   "height": 1.4,
+   "gameplay": "interactive",
+   "variants": [
+    {
+     "name": "Active",
+     "ops": []
+    },
+    {
+     "name": "Unpowered",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Smashed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   }
+  },
+  {
+   "id": 75,
+   "key": "industrial_fan",
+   "name": "Industrial fan",
+   "category": "industrial",
+   "kind": "industrial_fan",
+   "height": 1.5,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Wall",
+     "ops": []
+    },
+    {
+     "name": "Floor",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 76,
+   "key": "crane_hook",
+   "name": "Factory crane hook",
+   "category": "industrial",
+   "kind": "crane_hook",
+   "height": 1.2,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Hanging",
+     "ops": []
+    },
+    {
+     "name": "Lowered",
+     "ops": [
+      "small"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "ceiling",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 77,
+   "key": "chain_assembly",
+   "name": "Suspended chain assembly",
+   "category": "industrial",
+   "kind": "chain_assembly",
+   "height": 2.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Short",
+     "ops": []
+    },
+    {
+     "name": "Long",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Rusted",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "ceiling",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 78,
+   "key": "forklift_pallet",
+   "name": "Forklift loading pallet",
+   "category": "industrial",
+   "kind": "pallet_stack",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Cargo",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Collapsed",
+     "ops": [
+      "crush",
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 79,
+   "key": "steel_storage_rack",
+   "name": "Steel storage rack",
+   "category": "industrial",
+   "kind": "rack_pallet",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Loaded",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 80,
+   "key": "pressure_vessel",
+   "name": "Pressure vessel",
+   "category": "industrial",
+   "kind": "pressure_vessel",
+   "height": 1.8,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Ruptured",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "factory",
+     "warehouse",
+     "workshop"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 81,
+   "key": "electrical_transformer",
+   "name": "Electrical transformer",
+   "category": "utilities",
+   "kind": "transformer",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 82,
+   "key": "power_distribution_cabinet",
+   "name": "Power distribution cabinet",
+   "category": "utilities",
+   "kind": "switchgear_cab",
+   "height": 0.0,
+   "gameplay": "interactive",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   }
+  },
+  {
+   "id": 83,
+   "key": "junction_panel",
+   "name": "Electrical junction panel",
+   "category": "utilities",
+   "kind": "junction_panel",
+   "height": 1.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Exposed",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Ruined",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "wall",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 84,
+   "key": "portable_generator",
+   "name": "Portable power generator",
+   "category": "utilities",
+   "kind": "portable_generator",
+   "height": 0.7,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Civilian",
+     "ops": []
+    },
+    {
+     "name": "Industrial",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Improvised",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 85,
+   "key": "cable_spool",
+   "name": "Cable spool",
+   "category": "utilities",
+   "kind": "cable_spool",
+   "height": 1.1,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Wooden",
+     "ops": []
+    },
+    {
+     "name": "Metal",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Empty",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    },
+    {
+     "name": "Loaded",
+     "ops": [
+      "load"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 86,
+   "key": "cable_bundle",
+   "name": "Cable bundle",
+   "category": "utilities",
+   "kind": "cable_bundle",
+   "height": 0.25,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Coiled",
+     "ops": []
+    },
+    {
+     "name": "Loose",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    },
+    {
+     "name": "Hanging",
+     "ops": [
+      "tilt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 87,
+   "key": "street_utility_pole",
+   "name": "Street utility pole",
+   "category": "utilities",
+   "kind": "utility_pole",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Wooden",
+     "ops": []
+    },
+    {
+     "name": "Concrete",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Fallen",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 88,
+   "key": "water_pump",
+   "name": "Water pump",
+   "category": "utilities",
+   "kind": "water_pump",
+   "height": 0.7,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 89,
+   "key": "water_filtration",
+   "name": "Water filtration machine",
+   "category": "utilities",
+   "kind": "water_filtration",
+   "height": 1.8,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Commercial",
+     "ops": []
+    },
+    {
+     "name": "Improvised",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 90,
+   "key": "fuel_drum",
+   "name": "Fuel drum",
+   "category": "utilities",
+   "kind": "barrel",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Leaking",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Crushed",
+     "ops": [
+      "crush",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 4,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 91,
+   "key": "plastic_chemical_barrel",
+   "name": "Plastic chemical barrel",
+   "category": "utilities",
+   "kind": "plastic_chemical_barrel",
+   "height": 0.95,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Blue",
+     "ops": []
+    },
+    {
+     "name": "Yellow",
+     "ops": [
+      "small"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Contaminated",
+     "ops": [
+      "blood",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 4,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 92,
+   "key": "propane_cylinder",
+   "name": "Propane cylinder",
+   "category": "utilities",
+   "kind": "propane_cylinder",
+   "height": 0.8,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 93,
+   "key": "ventilation_duct",
+   "name": "Ventilation duct",
+   "category": "utilities",
+   "kind": "ventilation_duct",
+   "height": 0.6,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Straight",
+     "ops": []
+    },
+    {
+     "name": "Bend",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    },
+    {
+     "name": "Branch",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Collapsed",
+     "ops": [
+      "crush",
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 94,
+   "key": "battery_bank",
+   "name": "Backup battery bank",
+   "category": "utilities",
+   "kind": "battery_bank",
+   "height": 1.5,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Functional",
+     "ops": []
+    },
+    {
+     "name": "Depleted",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 95,
+   "key": "radio_cabinet",
+   "name": "Radio communications cabinet",
+   "category": "utilities",
+   "kind": "radio_cabinet",
+   "height": 1.9,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Active",
+     "ops": []
+    },
+    {
+     "name": "Abandoned",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "plant",
+     "basement",
+     "yard"
+    ],
+    "faction": "industrial",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 96,
+   "key": "hospital_bed",
+   "name": "Hospital bed",
+   "category": "medical",
+   "kind": "hospital_bed",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Abandoned",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Bloody",
+     "ops": [
+      "blood",
+      "dent"
+     ]
+    },
+    {
+     "name": "Improvised",
+     "ops": [
+      "dent",
+      "rust",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 97,
+   "key": "medical_stretcher",
+   "name": "Medical stretcher",
+   "category": "medical",
+   "kind": "gurney",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Folded",
+     "ops": [
+      "crush",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 98,
+   "key": "iv_stand",
+   "name": "IV stand",
+   "category": "medical",
+   "kind": "iv_stand",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Equipped",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Bent",
+     "ops": [
+      "bend",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 99,
+   "key": "medical_cart",
+   "name": "Medical equipment cart",
+   "category": "medical",
+   "kind": "medical_cart",
+   "height": 1.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Stocked",
+     "ops": []
+    },
+    {
+     "name": "Empty",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    },
+    {
+     "name": "Overturned",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "medical_cabinet",
+    "label": "Medical Cart",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 100,
+   "key": "patient_monitor",
+   "name": "Patient monitor",
+   "category": "medical",
+   "kind": "patient_monitor",
+   "height": 1.4,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Working",
+     "ops": []
+    },
+    {
+     "name": "Flickering",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 101,
+   "key": "oxygen_rack",
+   "name": "Oxygen cylinder rack",
+   "category": "medical",
+   "kind": "oxygen_rack",
+   "height": 1.5,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Full",
+     "ops": []
+    },
+    {
+     "name": "Partial",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Empty",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 102,
+   "key": "surgical_table",
+   "name": "Surgical table",
+   "category": "medical",
+   "kind": "surgical_table",
+   "height": 1.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Clean",
+     "ops": []
+    },
+    {
+     "name": "Used",
+     "ops": [
+      "blood",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 103,
+   "key": "instrument_tray",
+   "name": "Medical instrument tray",
+   "category": "medical",
+   "kind": "instrument_tray",
+   "height": 1.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Organized",
+     "ops": []
+    },
+    {
+     "name": "Scattered",
+     "ops": [
+      "topple"
+     ]
+    },
+    {
+     "name": "Contaminated",
+     "ops": [
+      "blood",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 104,
+   "key": "pharma_fridge",
+   "name": "Pharmaceutical refrigerator",
+   "category": "medical",
+   "kind": "pharma_fridge",
+   "height": 1.8,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Powerless",
+     "ops": [
+      "dark"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "pharmacy_shelf",
+    "label": "Pharma Fridge",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 105,
+   "key": "laboratory_workstation",
+   "name": "Laboratory workstation",
+   "category": "medical",
+   "kind": "lab_bench",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Active",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Ruined",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 106,
+   "key": "sample_rack",
+   "name": "Sample storage rack",
+   "category": "medical",
+   "kind": "sample_rack",
+   "height": 0.3,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Filled",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Shattered",
+     "ops": [
+      "shatter",
+      "break"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 107,
+   "key": "quarantine_curtain",
+   "name": "Quarantine curtain divider",
+   "category": "medical",
+   "kind": "privacy_curtain",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Torn",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 108,
+   "key": "biohazard_bin",
+   "name": "Biohazard waste bin",
+   "category": "medical",
+   "kind": "biohazard_bin",
+   "height": 0.9,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Overflowing",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Tipped",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 109,
+   "key": "decon_shower",
+   "name": "Decontamination shower",
+   "category": "medical",
+   "kind": "decon_shower",
+   "height": 0.0,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Leaking",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 110,
+   "key": "diagnostic_terminal",
+   "name": "Medtac diagnostic terminal",
+   "category": "medical",
+   "kind": "terminal",
+   "height": 0.0,
+   "gameplay": "interactive",
+   "variants": [
+    {
+     "name": "Active",
+     "ops": []
+    },
+    {
+     "name": "Offline",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Sabotaged",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Emergency",
+     "ops": [
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "interior",
+    "surface": "floor",
+    "rooms": [
+     "ward",
+     "lab",
+     "clinic"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   }
+  },
+  {
+   "id": 111,
+   "key": "sandbag_barricade",
+   "name": "Sandbag barricade",
+   "category": "military",
+   "kind": "sandbags",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Low",
+     "ops": []
+    },
+    {
+     "name": "High",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Corner",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Breached",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 112,
+   "key": "concrete_defensive_barrier",
+   "name": "Concrete defensive barrier",
+   "category": "military",
+   "kind": "twall",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Single",
+     "ops": []
+    },
+    {
+     "name": "Double",
+     "ops": [
+      "stack"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 113,
+   "key": "checkpoint_booth",
+   "name": "Military checkpoint booth",
+   "category": "military",
+   "kind": "booth",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Civilianized",
+     "ops": []
+    },
+    {
+     "name": "Fortified",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Abandoned",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 114,
+   "key": "guard_desk",
+   "name": "Security guard desk",
+   "category": "military",
+   "kind": "guard_desk",
+   "height": 1.15,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Staffed-era",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Ransacked",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 115,
+   "key": "metal_detector",
+   "name": "Metal detector gate",
+   "category": "military",
+   "kind": "metal_detector",
+   "height": 2.1,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Disabled",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Destroyed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 116,
+   "key": "weapon_rack",
+   "name": "Weapon storage rack",
+   "category": "military",
+   "kind": "weapon_rack",
+   "height": 1.4,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Stocked",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Looted",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 117,
+   "key": "ammo_pallet",
+   "name": "Ammunition stacking pallet",
+   "category": "military",
+   "kind": "ammo_pallet",
+   "height": 1.1,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Opened",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Scattered",
+     "ops": [
+      "topple"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "military_crate",
+    "label": "Ammo Pallet",
+    "locked": false,
+    "hidden": false,
+    "compartments": 2
+   }
+  },
+  {
+   "id": 118,
+   "key": "field_radio",
+   "name": "Military field radio",
+   "category": "military",
+   "kind": "field_radio",
+   "height": 1.3,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Active",
+     "ops": []
+    },
+    {
+     "name": "Dead",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 119,
+   "key": "portable_floodlight",
+   "name": "Portable floodlight",
+   "category": "military",
+   "kind": "floodlight",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Upright",
+     "ops": []
+    },
+    {
+     "name": "Folded",
+     "ops": [
+      "crush",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 120,
+   "key": "searchlight",
+   "name": "Watchtower searchlight",
+   "category": "military",
+   "kind": "searchlight",
+   "height": 1.2,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Functional",
+     "ops": []
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Detached",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 121,
+   "key": "razor_wire",
+   "name": "Razor wire barricade",
+   "category": "military",
+   "kind": "razor_wire",
+   "height": 1.0,
+   "gameplay": "hazard",
+   "variants": [
+    {
+     "name": "Straight",
+     "ops": []
+    },
+    {
+     "name": "Coiled",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 122,
+   "key": "ballistic_shield",
+   "name": "Portable ballistic shield",
+   "category": "military",
+   "kind": "ballistic_shield",
+   "height": 1.2,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Standing",
+     "ops": []
+    },
+    {
+     "name": "Leaning",
+     "ops": [
+      "tilt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 123,
+   "key": "military_locker",
+   "name": "Military equipment locker",
+   "category": "military",
+   "kind": "military_locker",
+   "height": 1.9,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Forced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "locker",
+    "label": "Military Locker",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 124,
+   "key": "surveillance_station",
+   "name": "Surveillance station",
+   "category": "military",
+   "kind": "surveillance_station",
+   "height": 1.5,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Active",
+     "ops": []
+    },
+    {
+     "name": "Offline",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Destroyed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 125,
+   "key": "alarm_beacon",
+   "name": "Emergency alarm beacon",
+   "category": "military",
+   "kind": "alarm_beacon",
+   "height": 0.35,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Off",
+     "ops": []
+    },
+    {
+     "name": "Flashing",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "wall",
+    "rooms": [
+     "checkpoint",
+     "armory",
+     "barracks"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 126,
+   "key": "sleeping_cot",
+   "name": "Improvised sleeping cot",
+   "category": "camps",
+   "kind": "cot",
+   "height": 0.0,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Basic",
+     "ops": []
+    },
+    {
+     "name": "Padded",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 127,
+   "key": "scavenger_tent",
+   "name": "Scavenger tent",
+   "category": "camps",
+   "kind": "scavenger_tent",
+   "height": 1.5,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Patched",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Collapsed",
+     "ops": [
+      "crush",
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 128,
+   "key": "tarp_shelter",
+   "name": "Tarp shelter",
+   "category": "camps",
+   "kind": "tarp_shelter",
+   "height": 0.0,
+   "gameplay": "soft_cover",
+   "variants": [
+    {
+     "name": "Lean-to",
+     "ops": []
+    },
+    {
+     "name": "Covered",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Torn",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 129,
+   "key": "scrap_barricade",
+   "name": "Scrap metal barricade",
+   "category": "camps",
+   "kind": "barricade",
+   "height": 0.0,
+   "gameplay": "destructible",
+   "variants": [
+    {
+     "name": "Low",
+     "ops": []
+    },
+    {
+     "name": "Tall",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Corner",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 130,
+   "key": "makeshift_stove",
+   "name": "Makeshift cooking stove",
+   "category": "camps",
+   "kind": "makeshift_stove",
+   "height": 1.65,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Wood-fired",
+     "ops": []
+    },
+    {
+     "name": "Gas-fired",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 131,
+   "key": "campfire_ring",
+   "name": "Campfire ring",
+   "category": "camps",
+   "kind": "campfire",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Cold",
+     "ops": []
+    },
+    {
+     "name": "Burning",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Extinguished",
+     "ops": [
+      "dark"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 132,
+   "key": "scavenger_workbench",
+   "name": "Scavenger workbench",
+   "category": "camps",
+   "kind": "scavenger_workbench",
+   "height": 1.3,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Basic",
+     "ops": []
+    },
+    {
+     "name": "Mechanical",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Upgraded",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 133,
+   "key": "rainwater_collector",
+   "name": "Rainwater collector",
+   "category": "camps",
+   "kind": "rainwater_collector",
+   "height": 1.8,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Full",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 134,
+   "key": "drying_rack",
+   "name": "Improvised drying rack",
+   "category": "camps",
+   "kind": "drying_rack",
+   "height": 1.5,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Clothes",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Food",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 135,
+   "key": "bedroll",
+   "name": "Bedroll",
+   "category": "camps",
+   "kind": "bedroll",
+   "height": 0.3,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Rolled",
+     "ops": []
+    },
+    {
+     "name": "Laid out",
+     "ops": [
+      "crush",
+      "dent"
+     ]
+    },
+    {
+     "name": "Abandoned",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 136,
+   "key": "watch_post",
+   "name": "Makeshift watch post",
+   "category": "camps",
+   "kind": "watch_post",
+   "height": 3.2,
+   "gameplay": "traversable",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Raised",
+     "ops": [
+      "tilt"
+     ]
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 137,
+   "key": "scrap_storage",
+   "name": "Scrap storage pile",
+   "category": "camps",
+   "kind": "scrap_storage",
+   "height": 1.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Metal",
+     "ops": []
+    },
+    {
+     "name": "Electronics",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Mixed",
+     "ops": [
+      "load"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "tool_kit",
+    "label": "Scrap Crates",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 138,
+   "key": "notice_board",
+   "name": "Survivor notice board",
+   "category": "camps",
+   "kind": "notice_board",
+   "height": 1.9,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Blank",
+     "ops": []
+    },
+    {
+     "name": "Notices",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Vandalized",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 139,
+   "key": "improvised_heater",
+   "name": "Improvised heater",
+   "category": "camps",
+   "kind": "improvised_heater",
+   "height": 1.1,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Barrel",
+     "ops": []
+    },
+    {
+     "name": "Electric",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 140,
+   "key": "supply_stash",
+   "name": "Camouflaged supply stash",
+   "category": "camps",
+   "kind": "supply_stash",
+   "height": 0.6,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Buried",
+     "ops": []
+    },
+    {
+     "name": "Wall-hidden",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Disguised",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "camp",
+     "yard",
+     "ruin"
+    ],
+    "faction": "survivor",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "hidden_cache",
+    "label": "Stash",
+    "locked": false,
+    "hidden": true,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 141,
+   "key": "dead_tree",
+   "name": "Dead tree",
+   "category": "nature",
+   "kind": "tree_dead",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Medium",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Fallen",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 142,
+   "key": "overgrown_tree",
+   "name": "Overgrown tree",
+   "category": "nature",
+   "kind": "tree_oak",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Young",
+     "ops": []
+    },
+    {
+     "name": "Mature",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 143,
+   "key": "bush_cluster",
+   "name": "Bush cluster",
+   "category": "nature",
+   "kind": "bush",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Sparse",
+     "ops": []
+    },
+    {
+     "name": "Dense",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Dead",
+     "ops": [
+      "dark"
+     ]
+    },
+    {
+     "name": "Infected",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 144,
+   "key": "tall_grass",
+   "name": "Tall grass patch",
+   "category": "nature",
+   "kind": "grass_tuft",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Green",
+     "ops": []
+    },
+    {
+     "name": "Dry",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Trampled",
+     "ops": [
+      "crush",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 6,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 145,
+   "key": "climbing_vines",
+   "name": "Climbing vines",
+   "category": "nature",
+   "kind": "climbing_vines",
+   "height": 2.2,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Thin",
+     "ops": []
+    },
+    {
+     "name": "Dense",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Dried",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "wall",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 146,
+   "key": "root_growth",
+   "name": "Root growth",
+   "category": "nature",
+   "kind": "root_growth",
+   "height": 0.5,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Wall",
+     "ops": []
+    },
+    {
+     "name": "Pavement",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Massive",
+     "ops": [
+      "large"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 147,
+   "key": "mushroom_cluster",
+   "name": "Mushroom cluster",
+   "category": "nature",
+   "kind": "mushroom_cluster",
+   "height": 0.15,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Pale",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Decaying",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 148,
+   "key": "rock_formation",
+   "name": "Rock formation",
+   "category": "nature",
+   "kind": "rock",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Medium",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Fractured",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 149,
+   "key": "fallen_trunk",
+   "name": "Fallen tree trunk",
+   "category": "nature",
+   "kind": "fallen_trunk",
+   "height": 0.8,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Whole",
+     "ops": []
+    },
+    {
+     "name": "Cut",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Decayed",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 150,
+   "key": "stump",
+   "name": "Stump",
+   "category": "nature",
+   "kind": "stump",
+   "height": 0.6,
+   "gameplay": "partial_cover",
+   "variants": [
+    {
+     "name": "Fresh",
+     "ops": []
+    },
+    {
+     "name": "Rotten",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    },
+    {
+     "name": "Overgrown",
+     "ops": [
+      "grow",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 151,
+   "key": "mud_mound",
+   "name": "Muddy ground mound",
+   "category": "nature",
+   "kind": "mud_mound",
+   "height": 0.35,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Waterlogged",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 152,
+   "key": "puddle_overlay",
+   "name": "Puddle overlay",
+   "category": "nature",
+   "kind": "puddle_overlay",
+   "height": 0.0,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Clear",
+     "ops": []
+    },
+    {
+     "name": "Muddy",
+     "ops": [
+      "mat_stain"
+     ]
+    },
+    {
+     "name": "Oily",
+     "ops": [
+      "mat_oil"
+     ]
+    },
+    {
+     "name": "Stagnant",
+     "ops": [
+      "mat_vegetation_dark"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 153,
+   "key": "contaminated_vegetation",
+   "name": "Contaminated vegetation",
+   "category": "nature",
+   "kind": "contaminated_vegetation",
+   "height": 0.7,
+   "gameplay": "hazard",
+   "variants": [
+    {
+     "name": "Wilted",
+     "ops": []
+    },
+    {
+     "name": "Discolored",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    },
+    {
+     "name": "Dead",
+     "ops": [
+      "dark"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 154,
+   "key": "leaf_litter",
+   "name": "Leaf and litter pile",
+   "category": "nature",
+   "kind": "leaf_litter",
+   "height": 0.25,
+   "gameplay": "decorative",
+   "variants": [
+    {
+     "name": "Dry",
+     "ops": []
+    },
+    {
+     "name": "Wet",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Mixed",
+     "ops": [
+      "load"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 155,
+   "key": "pavement_slab",
+   "name": "Broken pavement slab",
+   "category": "nature",
+   "kind": "pavement_slab",
+   "height": 0.3,
+   "gameplay": "traversable",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Raised",
+     "ops": [
+      "tilt"
+     ]
+    },
+    {
+     "name": "Root-split",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "park",
+     "yard",
+     "roadside"
+    ],
+    "faction": "none",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 156,
+   "key": "sedan",
+   "name": "Civilian sedan",
+   "category": "vehicles",
+   "kind": "car",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Abandoned",
+     "ops": []
+    },
+    {
+     "name": "Crashed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 157,
+   "key": "hatchback",
+   "name": "Compact hatchback",
+   "category": "vehicles",
+   "kind": "hatchback",
+   "height": 1.45,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Wrecked",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 158,
+   "key": "pickup_truck",
+   "name": "Pickup truck",
+   "category": "vehicles",
+   "kind": "pickup_truck",
+   "height": 1.85,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Loaded",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Crashed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Fortified",
+     "ops": [
+      "large"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 159,
+   "key": "delivery_van",
+   "name": "Delivery van",
+   "category": "vehicles",
+   "kind": "delivery_van",
+   "height": 2.4,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Abandoned",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 160,
+   "key": "cargo_box_truck",
+   "name": "Cargo box truck",
+   "category": "vehicles",
+   "kind": "truck_box",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Wrecked",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 161,
+   "key": "ambulance",
+   "name": "Ambulance",
+   "category": "vehicles",
+   "kind": "ambulance",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Operational-era",
+     "ops": []
+    },
+    {
+     "name": "Abandoned",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Ransacked",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 162,
+   "key": "police_cruiser",
+   "name": "Police cruiser",
+   "category": "vehicles",
+   "kind": "police_car",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Crashed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 163,
+   "key": "military_truck",
+   "name": "Military transport truck",
+   "category": "vehicles",
+   "kind": "military_truck",
+   "height": 3.2,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Covered",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Wrecked",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 164,
+   "key": "city_bus",
+   "name": "City bus",
+   "category": "vehicles",
+   "kind": "bus",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Abandoned",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Destroyed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 165,
+   "key": "motorcycle",
+   "name": "Motorcycle",
+   "category": "vehicles",
+   "kind": "motorcycle",
+   "height": 1.15,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Intact",
+     "ops": []
+    },
+    {
+     "name": "Fallen",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 166,
+   "key": "bicycle",
+   "name": "Bicycle",
+   "category": "vehicles",
+   "kind": "bicycle",
+   "height": 1.05,
+   "gameplay": "obstacle",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Cargo",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 167,
+   "key": "forklift",
+   "name": "Forklift vehicle",
+   "category": "vehicles",
+   "kind": "forklift",
+   "height": 0.0,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Idle",
+     "ops": []
+    },
+    {
+     "name": "Loaded",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Wrecked",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 168,
+   "key": "fuel_tanker",
+   "name": "Fuel tanker trailer",
+   "category": "vehicles",
+   "kind": "fuel_tanker",
+   "height": 3.5,
+   "gameplay": "hazard",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Leaking",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Overturned",
+     "ops": [
+      "topple",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 169,
+   "key": "vehicle_chassis",
+   "name": "Vehicle chassis",
+   "category": "vehicles",
+   "kind": "vehicle_chassis",
+   "height": 0.8,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Sedan",
+     "ops": []
+    },
+    {
+     "name": "Truck",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Heavily stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 170,
+   "key": "utility_trailer",
+   "name": "Utility trailer",
+   "category": "vehicles",
+   "kind": "utility_trailer",
+   "height": 1.1,
+   "gameplay": "hard_cover",
+   "variants": [
+    {
+     "name": "Empty",
+     "ops": []
+    },
+    {
+     "name": "Loaded",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "exterior",
+    "surface": "floor",
+    "rooms": [
+     "street",
+     "parking",
+     "depot"
+    ],
+    "faction": "civilian",
+    "rarity": "uncommon",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.2
+   }
+  },
+  {
+   "id": 171,
+   "key": "wooden_crate",
+   "name": "Wooden supply crate",
+   "category": "containers",
+   "kind": "crate",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Medium",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "crate",
+    "label": "Crate",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 172,
+   "key": "metal_crate",
+   "name": "Industrial metal crate",
+   "category": "containers",
+   "kind": "metal_crate",
+   "height": 0.9,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Rusty",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    },
+    {
+     "name": "Sealed",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 2,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "crate",
+    "label": "Metal Crate",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 173,
+   "key": "ammo_box",
+   "name": "Military ammunition box",
+   "category": "containers",
+   "kind": "ammo_box",
+   "height": 0.22,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Weathered",
+     "ops": [
+      "rust",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 3,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "military_crate",
+    "label": "Ammo Can",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 174,
+   "key": "military_chest",
+   "name": "Military supply chest",
+   "category": "containers",
+   "kind": "crate_mil",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "military",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "military_crate",
+    "label": "Military Chest",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 175,
+   "key": "medical_case",
+   "name": "Medical supply case",
+   "category": "containers",
+   "kind": "medical_case",
+   "height": 0.3,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Civilian",
+     "ops": []
+    },
+    {
+     "name": "Emergency",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Medtac",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "medical_case",
+    "label": "Medical Case",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 176,
+   "key": "first_aid_cabinet",
+   "name": "First aid wall cabinet",
+   "category": "containers",
+   "kind": "first_aid_cabinet",
+   "height": 0.55,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Sealed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Looted",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "wall",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "bathroom_cabinet",
+    "label": "First Aid Cabinet",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 177,
+   "key": "pharma_case",
+   "name": "Pharmaceutical storage case",
+   "category": "containers",
+   "kind": "pharma_case",
+   "height": 0.45,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Refrigerated",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Secure",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "medtac",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "medical_case",
+    "label": "Pharma Case",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 178,
+   "key": "tool_box",
+   "name": "Tool box",
+   "category": "containers",
+   "kind": "tool_box",
+   "height": 0.25,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Plastic",
+     "ops": []
+    },
+    {
+     "name": "Metal",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Industrial",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Worn",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "tool_kit",
+    "label": "Tool Box",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 179,
+   "key": "tool_chest",
+   "name": "Mechanic's tool chest",
+   "category": "containers",
+   "kind": "tool_chest",
+   "height": 1.3,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "tool_cabinet",
+    "label": "Tool Chest",
+    "locked": false,
+    "hidden": false,
+    "compartments": 3
+   }
+  },
+  {
+   "id": 180,
+   "key": "duffel_bag",
+   "name": "Duffel bag",
+   "category": "containers",
+   "kind": "duffel_bag",
+   "height": 0.35,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Civilian",
+     "ops": []
+    },
+    {
+     "name": "Tactical",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Worn",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    },
+    {
+     "name": "Overstuffed",
+     "ops": [
+      "load"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "survivor",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "quick_bag",
+    "label": "Duffel Bag",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 181,
+   "key": "backpack",
+   "name": "Backpack",
+   "category": "containers",
+   "kind": "backpack",
+   "height": 0.55,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "School",
+     "ops": []
+    },
+    {
+     "name": "Hiking",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Tactical",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    },
+    {
+     "name": "Scavenger",
+     "ops": [
+      "alt",
+      "dent",
+      "tilt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "quick_bag",
+    "label": "Backpack",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 182,
+   "key": "suitcase",
+   "name": "Suitcase",
+   "category": "containers",
+   "kind": "suitcase",
+   "height": 0.7,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Hard-shell",
+     "ops": []
+    },
+    {
+     "name": "Fabric",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "quick_bag",
+    "label": "Suitcase",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 183,
+   "key": "lockable_locker",
+   "name": "Lockable metal locker",
+   "category": "containers",
+   "kind": "locker",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Civilian",
+     "ops": []
+    },
+    {
+     "name": "Industrial",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Military",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Breached",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "locker",
+    "label": "Locker",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 184,
+   "key": "wall_safe",
+   "name": "Wall-mounted safe",
+   "category": "containers",
+   "kind": "wall_safe",
+   "height": 0.5,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "wall",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "safe_valuables",
+    "label": "Wall Safe",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 185,
+   "key": "floor_safe",
+   "name": "Floor safe",
+   "category": "containers",
+   "kind": "gun_safe",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Heavy-duty",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Breached",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "safe_valuables",
+    "label": "Floor Safe",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 186,
+   "key": "cash_register",
+   "name": "Cash register",
+   "category": "containers",
+   "kind": "cash_register",
+   "height": 0.4,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Old",
+     "ops": []
+    },
+    {
+     "name": "Modern",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Smashed",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "cash_tray",
+    "label": "Cash Register",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 187,
+   "key": "cash_drawer",
+   "name": "Cash drawer",
+   "category": "containers",
+   "kind": "cash_drawer",
+   "height": 0.12,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "cash_tray",
+    "label": "Cash Drawer",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 188,
+   "key": "electronics_case",
+   "name": "Electronics storage case",
+   "category": "containers",
+   "kind": "electronics_case",
+   "height": 0.25,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Civilian",
+     "ops": []
+    },
+    {
+     "name": "Industrial",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Secure",
+     "ops": [
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "electronics_case",
+    "label": "Electronics Case",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 189,
+   "key": "computer_tower",
+   "name": "Computer tower",
+   "category": "containers",
+   "kind": "computer_tower",
+   "height": 0.45,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Office",
+     "ops": []
+    },
+    {
+     "name": "Workstation",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Stripped",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "electronics_case",
+    "label": "Computer Tower",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 190,
+   "key": "server_rack",
+   "name": "Server rack storage",
+   "category": "containers",
+   "kind": "server_rack",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Standard",
+     "ops": []
+    },
+    {
+     "name": "Secured",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "server_rack",
+    "label": "Server Rack",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 191,
+   "key": "food_box",
+   "name": "Food supply box",
+   "category": "containers",
+   "kind": "food_box",
+   "height": 0.35,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Cardboard",
+     "ops": []
+    },
+    {
+     "name": "Plastic",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Sealed",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    },
+    {
+     "name": "Rotten",
+     "ops": [
+      "grow",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 4,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "food_supply",
+    "label": "Food Box",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 192,
+   "key": "food_cooler",
+   "name": "Refrigerated food cooler",
+   "category": "containers",
+   "kind": "food_cooler",
+   "height": 0.45,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Small",
+     "ops": []
+    },
+    {
+     "name": "Large",
+     "ops": [
+      "large"
+     ]
+    },
+    {
+     "name": "Broken",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "food_supply",
+    "label": "Cooler",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 193,
+   "key": "pantry_cabinet",
+   "name": "Kitchen pantry cabinet",
+   "category": "containers",
+   "kind": "pantry_cabinet",
+   "height": 2.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Full",
+     "ops": []
+    },
+    {
+     "name": "Sparse",
+     "ops": [
+      "strip",
+      "dent"
+     ]
+    },
+    {
+     "name": "Ransacked",
+     "ops": [
+      "strip",
+      "dent",
+      "alt"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "house_kitchen",
+    "label": "Pantry",
+    "locked": false,
+    "hidden": false,
+    "compartments": 2
+   }
+  },
+  {
+   "id": 194,
+   "key": "garbage_bin",
+   "name": "Garbage bin",
+   "category": "containers",
+   "kind": "trash_can",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Residential",
+     "ops": []
+    },
+    {
+     "name": "Commercial",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Industrial",
+     "ops": [
+      "large"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "scrap_bin",
+    "label": "Garbage Bin",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 195,
+   "key": "dumpster",
+   "name": "Dumpster",
+   "category": "containers",
+   "kind": "dumpster",
+   "height": 0.0,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Closed",
+     "ops": []
+    },
+    {
+     "name": "Open",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Overflowing",
+     "ops": [
+      "load"
+     ]
+    },
+    {
+     "name": "Burned",
+     "ops": [
+      "burn",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "civilian",
+    "rarity": "common",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "scrap_bin",
+    "label": "Dumpster",
+    "locked": false,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 196,
+   "key": "buried_cache",
+   "name": "Buried scavenger cache",
+   "category": "containers",
+   "kind": "buried_cache",
+   "height": 0.35,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Plastic",
+     "ops": []
+    },
+    {
+     "name": "Metal",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Improvised",
+     "ops": [
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "survivor",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "hidden_cache",
+    "label": "Buried Cache",
+    "locked": false,
+    "hidden": true,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 197,
+   "key": "wall_compartment",
+   "name": "Hidden wall compartment",
+   "category": "containers",
+   "kind": "wall_compartment",
+   "height": 1.1,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Concealed",
+     "ops": []
+    },
+    {
+     "name": "Exposed",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Forced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "wall",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "survivor",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 1,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "hidden_cache",
+    "label": "Wall Compartment",
+    "locked": false,
+    "hidden": true,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 198,
+   "key": "weapon_case",
+   "name": "Weapon storage case",
+   "category": "containers",
+   "kind": "weapon_case",
+   "height": 0.16,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Civilian",
+     "ops": []
+    },
+    {
+     "name": "Tactical",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Reinforced",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "military",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "weapon_crate",
+    "label": "Weapon Case",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 199,
+   "key": "research_case",
+   "name": "Medtac secure research case",
+   "category": "containers",
+   "kind": "research_case",
+   "height": 0.35,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Locked",
+     "ops": []
+    },
+    {
+     "name": "Damaged",
+     "ops": [
+      "break",
+      "dent"
+     ]
+    },
+    {
+     "name": "Opened",
+     "ops": [
+      "open"
+     ]
+    },
+    {
+     "name": "Contaminated",
+     "ops": [
+      "blood",
+      "dent"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "medtac",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "research_case",
+    "label": "Research Case",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  },
+  {
+   "id": 200,
+   "key": "high_security_container",
+   "name": "High-security supply container",
+   "category": "containers",
+   "kind": "high_security_container",
+   "height": 1.2,
+   "gameplay": "searchable",
+   "variants": [
+    {
+     "name": "Industrial",
+     "ops": []
+    },
+    {
+     "name": "Military",
+     "ops": [
+      "alt"
+     ]
+    },
+    {
+     "name": "Medtac",
+     "ops": [
+      "alt",
+      "dent"
+     ]
+    },
+    {
+     "name": "Breached",
+     "ops": [
+      "break",
+      "dent",
+      "rust"
+     ]
+    }
+   ],
+   "placement": {
+    "environment": "both",
+    "surface": "floor",
+    "rooms": [
+     "storage",
+     "office",
+     "residential"
+    ],
+    "faction": "medtac",
+    "rarity": "rare",
+    "cluster": 1,
+    "rotations": 4,
+    "clearance": 0.6
+   },
+   "loot": {
+    "table": "high_security",
+    "label": "Secure Container",
+    "locked": true,
+    "hidden": false,
+    "compartments": 1
+   }
+  }
+ ]
+}

@@ -32,7 +32,7 @@ func _ready() -> void:
 	v.add_child(_new_btn)
 	v.add_child(UITheme.button("Settings", func(): _settings.visible = not _settings.visible, 280))
 	v.add_child(UITheme.button("Quit", func(): get_tree().quit(), 280))
-	var foot := UITheme.label("First playable prototype · solo · Halden Annex", 12, UITheme.DIM)
+	var foot := UITheme.label("First playable prototype · solo · MedTac Outbreak Perimeter", 12, UITheme.DIM)
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	foot.position = Vector2(72, -40)
 	add_child(foot)
@@ -51,10 +51,8 @@ func _new_game() -> void:
 		_confirm_new = true
 		_new_btn.text = "Confirm: erase the existing save"
 		return
-	Profile.delete_save()
-	Profile.new_profile()
-	Profile.save()
-	Game.goto_hub("operations")
+	# The creator replaces the save only when the player presses Begin.
+	Game.main.show_screen("creator")
 
 func _build_backdrop() -> void:
 	var svc := SubViewportContainer.new()
@@ -126,7 +124,7 @@ func _process(dt: float) -> void:
 
 func _build_settings() -> void:
 	_settings = PanelContainer.new()
-	_settings.position = Vector2(400, 260)
+	_settings.position = Vector2(400, 40)
 	_settings.custom_minimum_size = Vector2(420, 0)
 	add_child(_settings)
 	var v := VBoxContainer.new()
@@ -148,8 +146,30 @@ func _build_settings() -> void:
 	fs.button_pressed = Game.settings.fullscreen
 	fs.toggled.connect(func(on): Game.set_setting("fullscreen", on))
 	v.add_child(fs)
+	v.add_child(UITheme.label("SCREEN", 13, UITheme.ACCENT))
+	var fx := CheckBox.new()
+	fx.text = "Screen treatment (F8)"
+	fx.button_pressed = Game.settings.post_fx
+	fx.toggled.connect(func(on): Game.set_setting("post_fx", on))
+	v.add_child(fx)
+	_slider(v, "Render scale", "render_scale", 0.25, 1.0)
+	_check(v, "Blocky upscale", "blocky_upscale")
+	_slider(v, "Sharpen", "sharpen", 0.0, 1.5)
+	_slider(v, "Film grain", "grain", 0.0, 1.0)
+	_slider(v, "Colour dither", "dither", 0.0, 1.0)
+	_slider(v, "Scanlines", "scanlines", 0.0, 1.0)
+	_slider(v, "Light flicker", "flicker", 0.0, 1.0)
+	_check(v, "Haze in light beams", "haze")
+	_check(v, "HD weapon models (experimental)", "hd_weapons")
 	v.add_child(UITheme.button("Close", func(): _settings.visible = false))
 	_settings.visible = false
+
+func _check(parent: Control, text: String, key: String) -> void:
+	var c := CheckBox.new()
+	c.text = text
+	c.button_pressed = bool(Game.settings[key])
+	c.toggled.connect(func(on): Game.set_setting(key, on))
+	parent.add_child(c)
 
 func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -> void:
 	var h := HBoxContainer.new()

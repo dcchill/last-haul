@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "_note": "HELIX infection and adaptation tuning. All values are PROPOSED and meant to be tuned in playtests. Infection level is Profile.infection.severity (0-100).",
+
+  "loadout_slots": 2,
+  "suppression_block": 50,
+  "concurrent_surcharge": 2,
+  "activity_per_point": 0.4,
+  "min_active_before_cancel": 0.5,
+
+  "tiers": [
+    {"tier": 1, "min": 25, "cost": 3},
+    {"tier": 2, "min": 50, "cost": 7},
+    {"tier": 3, "min": 75, "cost": 12}
+  ],
+  "critical_min": 90,
+
+  "stages": [
+    {"name": "Latent", "min": 0,
+      "desc": "No outward symptoms. HELIX is too quiet to drive any adaptation.",
+      "mods": {}},
+    {"name": "Symptomatic", "min": 25,
+      "desc": "Tier I adaptations available. Hand tremor adds weapon sway. Occasional coughing fits make noise, and you get a warning before each one.",
+      "mods": {"sway_mult": 1.45, "cough_interval": 75, "baseline_c_add": 0.1, "metabolic_mult": 1.04}},
+    {"name": "Advanced", "min": 50,
+      "desc": "Tier II adaptations available. Maximum stamina reduced. Pulsing vision at the edges. Coughing comes more often.",
+      "mods": {"sway_mult": 1.7, "max_stamina_mult": 0.75, "cough_interval": 45, "baseline_c_add": 0.25, "metabolic_mult": 1.08, "dissipation_mult": 0.97, "cold_tolerance_c": 0.2}},
+    {"name": "Severe", "min": 75,
+      "desc": "Tier III adaptations available. Maximum health and stamina reduced, and healing items work at three-quarter strength.",
+      "mods": {"sway_mult": 2.0, "max_stamina_mult": 0.65, "max_health": 85, "heal_mult": 0.75, "cough_interval": 30, "baseline_c_add": 0.5, "metabolic_mult": 1.15, "dissipation_mult": 0.92, "cold_tolerance_c": 0.5, "heat_tolerance_c": -0.1}},
+    {"name": "Critical", "min": 90,
+      "desc": "HELIX is unstable. Heart racing, poor stamina recovery, telegraphed muscle spasms, healing at half strength. Every new spike hits 30% harder and treatment works at 60%. You keep control, but not for free.",
+      "mods": {"sway_mult": 2.2, "max_stamina_mult": 0.6, "max_health": 70, "heal_mult": 0.5, "cough_interval": 25,
+               "stamina_regen_mult": 0.7, "spasm_interval": 35, "vulnerability": 1.3, "treatment_eff": 0.6,
+               "baseline_c_add": 0.8, "metabolic_mult": 1.25, "dissipation_mult": 0.85, "cold_tolerance_c": 0.8, "heat_tolerance_c": -0.3}}
+  ],
+
+  "families": {
+    "overdrive": {
+      "name": "Overdrive",
+      "branch": "Muscular",
+      "color": [0.86, 0.46, 0.2],
+      "blurb": "HELIX rewires muscle fibre recruitment and floods you with adrenal analogues. You move and hit like something else, then pay for it.",
+      "unlock": {
+        "kills": {"runner": 3},
+        "items": {"bio_adrenal": 1},
+        "potential": 20,
+        "fee": 500,
+        "severity": 6,
+        "research": "Observe Runner physiology: kill 3 Runners (career)."
+      },
+      "tiers": [
+        {"name": "Adrenal Surge", "duration": 14, "cooldown": 40,
+          "desc": "A hormone dump that pushes your legs harder.",
+          "effects": {"speed_mult": 1.12, "sprint_drain_mult": 1.35},
+          "after": {"label": "Muscle fatigue", "duration": 10, "effects": {"speed_mult": 0.92, "stamina_regen_mult": 0.6}}},
+        {"name": "Muscular Overdrive", "duration": 14, "cooldown": 60,
+          "desc": "Fibres recruit all at once. Faster, and your strikes land like a hammer.",
+          "effects": {"speed_mult": 1.2, "melee_damage_mult": 1.6, "sprint_drain_mult": 1.6},
+          "after": {"label": "Muscle fatigue", "duration": 16, "effects": {"speed_mult": 0.88, "stamina_regen_mult": 0.5, "max_stamina_mult": 0.8}}},
+        {"name": "Maximum Output", "duration": 12, "cooldown": 90,
+          "desc": "Every safety limit in the body switched off. You can haul what you could not lift.",
+          "effects": {"speed_mult": 1.32, "melee_damage_mult": 2.4, "carry_bonus": 18, "sprint_drain_mult": 1.9, "sway_mult": 1.25},
+          "after": {"label": "Exhaustion", "duration": 24, "effects": {"speed_mult": 0.8, "stamina_regen_mult": 0.35, "max_stamina_mult": 0.6, "sway_mult": 1.3}}}
+      ]
+    },
+
+    "hyperawareness": {
+      "name": "Hyperawareness",
+      "branch": "Sensory",
+      "color": [0.62, 0.8, 0.34],
+      "blurb": "Grafted auditory tissue from Stalker glands. You hear what moves around you. You also hear everything else.",
+      "unlock": {
+        "discovery": "stalker_research",
+        "items": {"bio_gland": 1},
+        "potential": 35,
+        "fee": 600,
+        "severity": 10,
+        "research": "Recover the Stalker observation records (MedTac Central, third-floor BIO-DIV lab)."
+      },
+      "tiers": [
+        {"name": "Heightened Hearing", "duration": 20, "cooldown": 35,
+          "desc": "You pick out footsteps and movement. You get a rough direction, not a position.",
+          "effects": {"hear_range": 16, "overload_range": 14, "overload_time": 1.5}},
+        {"name": "Threat Awareness", "duration": 18, "cooldown": 50,
+          "desc": "Your hearing separates the shapes of sound. You can tell heavy from light, and you notice breathing and vocalising as well as footsteps.",
+          "effects": {"hear_range": 26, "hear_identify": 1, "overload_range": 22, "overload_time": 2.5},
+          "after": {"label": "Disorientation", "duration": 6, "effects": {"sway_mult": 1.5}}},
+        {"name": "Predatory Perception", "duration": 12, "cooldown": 80,
+          "desc": "Sound resolves into shape. Moving threats appear as faint outlines nearby, and the closest ones show through thin walls. Anything holding still stays hidden.",
+          "effects": {"hear_range": 30, "hear_identify": 1, "echo_range": 20, "echo_walls": 9, "overload_range": 30, "overload_time": 3.5},
+          "after": {"label": "Sensory crash", "duration": 10, "effects": {"sway_mult": 1.8, "muffled": 1}}}
+      ]
+    },
+
+    "reinforcement": {
+      "name": "Reinforcement",
+      "branch": "Structural",
+      "color": [0.56, 0.6, 0.68],
+      "blurb": "HELIX lays down keratin and collagen in hours instead of years. It works like Brute plating, and it moves like Brute plating too.",
+      "unlock": {
+        "discovery": "helix_dossier",
+        "items": {"bio_plate": 1},
+        "potential": 30,
+        "fee": 900,
+        "severity": 8,
+        "research": "Recover the classified HELIX programme dossier (MedTac Central, third-floor executive offices)."
+      },
+      "tiers": [
+        {"name": "Tissue Hardening", "duration": 20, "cooldown": 45,
+          "desc": "Subdermal tissue thickens and absorbs some of each blow.",
+          "effects": {"damage_taken_mult": 0.85, "speed_mult": 0.95, "sprint_drain_mult": 1.2}},
+        {"name": "Structural Reinforcement", "duration": 16, "cooldown": 60,
+          "desc": "Connective tissue locks up under load. Hits hurt less and barely move you.",
+          "effects": {"damage_taken_mult": 0.7, "flinch_mult": 0.4, "speed_mult": 0.88, "sprint_drain_mult": 1.35, "jump_mult": 0.8},
+          "after": {"label": "Stiffness", "duration": 6, "effects": {"speed_mult": 0.92}}},
+        {"name": "Biological Fortification", "duration": 10, "cooldown": 90,
+          "desc": "Your body turns into armour. You can take a beating, but you cannot run from one.",
+          "effects": {"damage_taken_mult": 0.45, "flinch_mult": 0.15, "speed_mult": 0.75, "sprint_drain_mult": 1.6, "jump_mult": 0.6},
+          "after": {"label": "Stiffness", "duration": 10, "effects": {"speed_mult": 0.85, "stamina_regen_mult": 0.7}}}
+      ]
+    },
+
+    "recovery": {
+      "name": "Recovery",
+      "branch": "Regenerative",
+      "color": [0.78, 0.3, 0.36],
+      "blurb": "The EX-7 line taught HELIX to repair its host. It burns through your reserves to do it, and it feeds the infection while it works.",
+      "unlock": {
+        "discovery": "ex7_notes",
+        "items": {"bio_samples": 2},
+        "potential": 25,
+        "fee": 700,
+        "severity": 8,
+        "research": "Recover the EX-7 pharmacy memo (MedTac Central, ground-floor pharmacy)."
+      },
+      "tiers": [
+        {"name": "Accelerated Clotting", "duration": 15, "cooldown": 50, "activity": 3,
+          "desc": "Blood thickens at the wound. Bleeding slows at once and seals when it ends. Slower than a bandage, but your hands stay free.",
+          "effects": {"bleed_rate_mult": 0.2, "seal_bleed": 1, "regen_per_sec": 0.4},
+          "after": {"label": "Weakness", "duration": 15, "effects": {"stamina_regen_mult": 0.8}}},
+        {"name": "Rapid Regeneration", "duration": 18, "cooldown": 90, "activity": 5,
+          "desc": "Tissue knits visibly. Steady healing, and bleeding stops while it runs.",
+          "effects": {"bleed_rate_mult": 0.0, "seal_bleed": 1, "regen_per_sec": 1.4},
+          "after": {"label": "Metabolic crash", "duration": 30, "effects": {"stamina_regen_mult": 0.6, "max_stamina_mult": 0.8}}},
+        {"name": "Emergency Regeneration", "duration": 12, "cooldown": 150, "activity": 8,
+          "desc": "HELIX throws everything at keeping its host alive. It stops bleeding immediately and heals a serious wound in seconds.",
+          "effects": {"stop_bleed": 1, "regen_per_sec": 4.0},
+          "after": {"label": "Metabolic crash", "duration": 45, "effects": {"stamina_regen_mult": 0.45, "max_stamina_mult": 0.65, "speed_mult": 0.9}}}
+      ]
+    },
+
+    "cold_adaptation": {
+      "name": "Cold Adaptation",
+      "branch": "Thermal",
+      "passive": true,
+      "color": [0.42, 0.68, 0.86],
+      "blurb": "HELIX thickens the fat under your skin and clamps the vessels near it. You keep heat in the cold, and you can't get rid of it anywhere else.",
+      "unlock": {
+        "kills": {"stalker": 2},
+        "items": {"bio_gland": 1},
+        "potential": 25,
+        "fee": 650,
+        "severity": 6,
+        "research": "Study how Stalkers tolerate cold: kill 2 Stalkers (career)."
+      },
+      "tiers": [
+        {"name": "Vasoconstriction", "desc": "Skin vessels close early, so you lose heat more slowly.",
+          "effects": {"cold_tolerance_c": 1.0, "body_dissipation_mult": 0.9, "heat_tolerance_c": -0.3, "infection_per_min": 0.06}},
+        {"name": "Insulating Tissue", "desc": "A layer of dense tissue holds your core warm. Sweating gets harder.",
+          "effects": {"cold_tolerance_c": 1.8, "body_dissipation_mult": 0.82, "body_sweat_mult": 0.85, "heat_tolerance_c": -0.6, "infection_per_min": 0.12}},
+        {"name": "Arctic Physiology", "desc": "You function in cold that should stop you. Warm rooms and hard running become dangerous.",
+          "effects": {"cold_tolerance_c": 3.0, "body_dissipation_mult": 0.72, "body_sweat_mult": 0.7, "heat_tolerance_c": -1.0, "infection_per_min": 0.2}}
+      ]
+    },
+
+    "thermal_regulation": {
+      "name": "Thermal Regulation",
+      "branch": "Thermal",
+      "passive": true,
+      "color": [0.5, 0.78, 0.66],
+      "blurb": "HELIX takes over your body's thermostat. You hold a steady temperature through almost anything, and it costs food, water and stamina to run.",
+      "unlock": {
+        "kills": {"runner": 5},
+        "items": {"bio_samples": 1},
+        "potential": 30,
+        "fee": 800,
+        "severity": 7,
+        "research": "Study infected temperature control: kill 5 Runners (career)."
+      },
+      "tiers": [
+        {"name": "Steady Core", "desc": "Your body corrects small temperature swings on its own.",
+          "effects": {"body_regulation_mult": 1.3, "cold_tolerance_c": 0.3, "heat_tolerance_c": 0.3, "hunger_mult": 1.2, "thirst_mult": 1.2, "infection_per_min": 0.08}},
+        {"name": "Homeostatic Drive", "desc": "Heat is moved around your body faster than it can build or drain.",
+          "effects": {"body_regulation_mult": 1.65, "cold_tolerance_c": 0.6, "heat_tolerance_c": 0.6, "hunger_mult": 1.4, "thirst_mult": 1.4, "max_stamina_mult": 0.95, "infection_per_min": 0.15}},
+        {"name": "Absolute Set Point", "desc": "Your core barely moves. The upkeep leaves less for your legs.",
+          "effects": {"body_regulation_mult": 2.1, "cold_tolerance_c": 1.0, "heat_tolerance_c": 1.0, "hunger_mult": 1.7, "thirst_mult": 1.7, "max_stamina_mult": 0.88, "infection_per_min": 0.25}}
+      ]
+    },
+
+    "metabolic_surge": {
+      "name": "Metabolic Surge",
+      "branch": "Thermal",
+      "passive": true,
+      "color": [0.9, 0.56, 0.24],
+      "blurb": "HELIX runs your metabolism hot. You recover fast and stay warm without trying, but you burn through food and overheat under load.",
+      "unlock": {
+        "kills": {"runner": 8},
+        "items": {"bio_adrenal": 1},
+        "potential": 25,
+        "fee": 700,
+        "severity": 7,
+        "research": "Study Runner metabolism: kill 8 Runners (career)."
+      },
+      "tiers": [
+        {"name": "Raised Metabolism", "desc": "You make more heat and get your breath back sooner.",
+          "effects": {"body_metabolic_mult": 1.15, "stamina_regen_mult": 1.12, "hunger_mult": 1.4, "thirst_mult": 1.15, "heat_tolerance_c": -0.2, "infection_per_min": 0.08}},
+        {"name": "Furnace Tissue", "desc": "Muscle burns fuel constantly, even at rest.",
+          "effects": {"body_metabolic_mult": 1.3, "stamina_regen_mult": 1.25, "hunger_mult": 1.8, "thirst_mult": 1.3, "heat_tolerance_c": -0.4, "infection_per_min": 0.15}},
+        {"name": "Runaway Metabolism", "desc": "You're a walking furnace. Stop eating and it starts on you.",
+          "effects": {"body_metabolic_mult": 1.5, "stamina_regen_mult": 1.4, "hunger_mult": 2.4, "thirst_mult": 1.5, "heat_tolerance_c": -0.7, "infection_per_min": 0.25}}
+      ]
+    },
+
+    "heat_dissipation": {
+      "name": "Heat Dissipation",
+      "branch": "Thermal",
+      "passive": true,
+      "color": [0.86, 0.74, 0.36],
+      "blurb": "HELIX opens your skin to the air. You shed heat quickly and sweat heavily, which is a gift in a heatwave and a problem in the snow.",
+      "unlock": {
+        "kills": {"brute": 1},
+        "items": {"bio_plate": 1},
+        "potential": 25,
+        "fee": 700,
+        "severity": 6,
+        "research": "Study how Brutes shed heat: kill a Brute (career)."
+      },
+      "tiers": [
+        {"name": "Dilated Vessels", "desc": "More blood reaches the skin, so heat escapes faster.",
+          "effects": {"body_dissipation_mult": 1.12, "body_sweat_mult": 1.2, "heat_tolerance_c": 0.5, "cold_tolerance_c": -0.3, "thirst_mult": 1.3, "infection_per_min": 0.06}},
+        {"name": "Hyperhidrosis", "desc": "You sweat early and heavily. Your clothes pay for it.",
+          "effects": {"body_dissipation_mult": 1.25, "body_sweat_mult": 1.45, "heat_tolerance_c": 1.0, "cold_tolerance_c": -0.6, "thirst_mult": 1.6, "infection_per_min": 0.12}},
+        {"name": "Radiant Skin", "desc": "You can work through extreme heat. Cold air pulls the warmth straight out of you.",
+          "effects": {"body_dissipation_mult": 1.4, "body_sweat_mult": 1.7, "heat_tolerance_c": 1.6, "cold_tolerance_c": -1.0, "thirst_mult": 2.0, "infection_per_min": 0.2}}
+      ]
+    }
+  }
+}

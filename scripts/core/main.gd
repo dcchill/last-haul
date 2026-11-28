@@ -26,6 +26,8 @@ func show_screen(screen: String, args := {}) -> void:
 	match screen:
 		"menu":
 			current = load("res://scripts/ui/main_menu.gd").new()
+		"creator":
+			current = load("res://scripts/ui/character_creator.gd").new()
 		"hub":
 			current = load("res://scripts/ui/hub.gd").new()
 			current.initial_tab = args.get("tab", "")
@@ -59,7 +61,7 @@ func _show_loading(cond: Dictionary) -> void:
 	v.position = Vector2(-300, -60)
 	v.custom_minimum_size = Vector2(600, 0)
 	loading.add_child(v)
-	v.add_child(UITheme.label("DEPLOYING: HALDEN ANNEX", 26, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
-	v.add_child(UITheme.label("Raid %d · population %s · %s · %s" % [int(cond.get("raid_no", 0)), cond.get("population", "?"), cond.get("time", "day"), cond.get("weather", "clear")], 15, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UITheme.label("DEPLOYING: MEDTAC OUTBREAK PERIMETER", 26, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UITheme.label("Raid %d · population %s · %s · %s" % [int(cond.get("raid_no", 0)), cond.get("population", "?"), cond.get("time", "day"), String(cond.get("climate", {}).get("name", cond.get("weather", "clear")))], 15, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UITheme.label("Infected hunt by sound. Gunfire, doors, machinery and sprinting all carry.", 14, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	add_child(loading)

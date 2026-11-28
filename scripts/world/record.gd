@@ -15,18 +15,33 @@ const RECORDS := {
 		"unlock": "Settlement medic can now stock EX-7 Experimental Serum",
 	},
 	"substation_manual": {
-		"title": "Depot Notice — Freight Lift Power",
-		"body": "The freight lift runs on the east substation. If the relay blows again, there are spare relay fuses in the depot maintenance cabinets. Swap it at the switchgear. It is LOUD when it spins up, so clear the yard first.",
-		"unlock": "Map: substation and freight lift procedure marked for future raids",
+		"title": "Campus Power Notice — Helipad Beacon",
+		"body": "The helipad beacon and pad lights run off the utility-yard switchgear in the southeast corner of the campus. If the relay blows again, spare relay fuses are kept in the maintenance lockers: hospital loading dock, the office park supply closets, most home garages. Swap it at the switchgear.\n\nIt is LOUD when it spins up, and the beacon is louder. Clear the yard first, and be ready to hold the roof.",
+		"unlock": "Map: campus power and helipad procedure marked for future raids",
 	},
 	"survivor_diary": {
 		"title": "Diary, Found Under a Cot",
-		"body": "We cut through the west fence behind the camp. Mara says the patrols stopped coming weeks ago. We keep the gap covered with a tarp so they don't hear the wind through it. If you found this, the breach is still there. Go quietly. They come when you're loud.",
-		"unlock": "Intel: the west fence breach will be known in future raids",
+		"body": "We went out through the storm drain at the west end of the neighborhood, past the fence. The culvert runs under the wire and comes up in the ditch by the old county road. Mara says the patrols stopped coming weeks ago. We keep the grate covered with a tarp so they don't hear the wind through it.\n\nIf you found this, the drain is still open. Go quietly. They come when you're loud.",
+		"unlock": "Intel: the west storm drain will be known in future raids",
+	},
+	"helix_dossier": {
+		"title": "CLASSIFIED — HELIX Programme Summary (MedTac BIO-DIV)",
+		"body": "HELIX is not a pathogen. It is a delivery agent. It reads the host's tissue and rewrites it toward whatever the host's body is being asked to do.\n\nBrute-line subjects were asked to survive. Their dermis keratinised into plate within weeks. Host trials (BIO-STRUCT-02) reproduced localised hardening in hours, under a controlled spike of agent activity, at the cost of joint mobility.\n\nEvery adaptation pushes the agent further. Subjects who kept adapting stopped coming back to the ward.",
+		"unlock": "Biolab: Reinforcement adaptation research (needs a Brute Dermal Plate)",
 	},
 	"intake_log": {
-		"title": "Clinic 4 Intake Board",
+		"title": "ER Intake Board",
 		"body": "Line A (asymptomatic): proceed to checkpoint.\nLine B (febrile): hold for screening.\nLine C: DO NOT RELEASE.\n\nSomeone has crossed out every name in Line C and written 'they all went upstairs.'",
+		"unlock": "",
+	},
+	"quarantine_notice": {
+		"title": "Notice of Residential Quarantine — Zone 3",
+		"body": "By order of the County Health Authority, residents of Elm Street, Birch Court, Maple Avenue, Oak Street and Cedar Loop are confined to their homes pending screening by MedTac personnel.\n\nDo not approach the fence. Do not attempt to leave by the Boulevard checkpoints. Mark your door with the number of occupants. If anyone in your home needs medical assistance, mark the door with a red X and wait indoors.\n\nAssistance will come.",
+		"unlock": "",
+	},
+	"police_log": {
+		"title": "Substation 9 Duty Log",
+		"body": "0412  Avenue checkpoint requests backup. Denied, no units.\n0530  Two officers back from the pileup at the Boulevard. Larkin is bitten. Holding him in cell 2 for observation.\n0610  Larkin quiet.\n0655  Larkin not quiet. Cell doors holding.\n0800  MedTac buses leaving by the south barricade. They did not stop for us.\n0900  Armory issued. The roof is ours.\n\nIf anyone finds this: the north checkpoint on the Avenue was still manned yesterday.",
 		"unlock": "",
 	},
 }

@@ -1,0 +1,361 @@
+{
+  "_doc": "Measure frame (see weapon_parts.py): x metres from the rearmost point, z metres from the lowest point, read off <model>_side.png. box = [x0, x1, z0, z1(, width)]. origin = trigger / bore line, the point the viewmodel holds at the hip. Sight = where the eye sits for ADS, behind the real sight by the old models' eye relief. CC0 remakes (cmodel game-ready GLBs) keep cmodel's own frame (bore level, no PCA fit); a marker or origin may name a cmodel socket: \"socket:Muzzle\" or [\"socket:Grip\", dx, dz].",
+  "m1911": {
+    "real": "Quaternius Pistol_1 (CC0), cmodel remake",
+    "origin": [
+      0.098,
+      0.115
+    ],
+    "action": {
+      "box": [
+        -0.005,
+        0.215,
+        0.096,
+        0.14
+      ]
+    },
+    "mag": {
+      "box": [
+        -0.005,
+        0.065,
+        -0.01,
+        0.009
+      ],
+      "pivot": [
+        0.045,
+        0.085
+      ],
+      "insert": {
+        "center": [
+          0.037,
+          0.045
+        ],
+        "size": [
+          0.028,
+          0.08,
+          0.02
+        ],
+        "tilt": -22
+      }
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        -0.07,
+        0.131
+      ],
+      "GripR": "socket:Grip",
+      "GripL": [
+        "socket:Grip",
+        0.004,
+        -0.01
+      ]
+    },
+    "sight_kind": "iron"
+  },
+  "m4": {
+    "real": "Quaternius AssaultRifle2_1 (CC0), cmodel remake",
+    "origin": [
+      0.355,
+      0.217
+    ],
+    "mag": {
+      "box": [
+        0.368,
+        0.48,
+        -0.01,
+        0.14
+      ],
+      "pivot": [
+        0.42,
+        0.14
+      ]
+    },
+    "action": {
+      "anchor": [
+        0.255,
+        0.25
+      ]
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        0.24,
+        0.272
+      ],
+      "GripR": "socket:Grip",
+      "GripL": [
+        "socket:SupportHand",
+        0.0,
+        -0.02
+      ]
+    },
+    "sight_kind": "iron"
+  },
+  "rem700": {
+    "real": "Quaternius SniperRifle_1 (CC0, scope removed), cmodel remake",
+    "round": "cartridge",
+    "origin": [
+      0.385,
+      0.162
+    ],
+    "action": {
+      "box": [
+        0.33,
+        0.42,
+        0.145,
+        0.195
+      ]
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        0.33,
+        0.183
+      ],
+      "GripR": "socket:Grip",
+      "GripL": [
+        "socket:SupportHand",
+        0.0,
+        -0.015
+      ]
+    },
+    "sight_kind": "iron"
+  },
+  "shotgun": {
+    "real": "Quaternius Shotgun_1 (CC0), cmodel remake",
+    "round": "shell",
+    "origin": [
+      0.368,
+      0.152
+    ],
+    "action": {
+      "box": [
+        0.62,
+        0.835,
+        0.075,
+        0.138
+      ]
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        0.3,
+        0.175
+      ],
+      "GripR": "socket:Grip",
+      "GripL": "socket:SupportHand"
+    },
+    "sight_kind": "bead"
+  },
+  "smg": {
+    "real": "Quaternius SubmachineGun_1 (CC0), cmodel remake",
+    "origin": [
+      0.171,
+      0.251
+    ],
+    "mag": {
+      "box": [
+        0.227,
+        0.31,
+        -0.01,
+        0.151
+      ],
+      "pivot": [
+        0.265,
+        0.151
+      ]
+    },
+    "action": {
+      "anchor": [
+        0.03,
+        0.28
+      ]
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        0.03,
+        0.304
+      ],
+      "GripR": [
+        "socket:Grip",
+        -0.03,
+        -0.02
+      ],
+      "GripL": "socket:SupportHand"
+    },
+    "sight_kind": "iron"
+  },
+  "coachgun": {
+    "real": "Quaternius Shotgun_SawedOff (CC0), cmodel remake",
+    "round": "shell",
+    "origin": [
+      0.184,
+      0.174
+    ],
+    "action": {
+      "anchor": [
+        0.18,
+        0.19
+      ]
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        0.22,
+        0.197
+      ],
+      "GripR": "socket:Grip",
+      "GripL": [
+        "socket:SupportHand",
+        0.0,
+        -0.02
+      ]
+    },
+    "sight_kind": "bead"
+  },
+  "rifle": {
+    "real": "Quaternius SniperRifle_4 (CC0, scope removed), cmodel remake",
+    "origin": [
+      0.376,
+      0.165
+    ],
+    "mag": {
+      "box": [
+        0.445,
+        0.51,
+        0.1,
+        0.128
+      ],
+      "pivot": [
+        0.477,
+        0.128
+      ],
+      "insert": {
+        "center": [
+          0.477,
+          0.15
+        ],
+        "size": [
+          0.055,
+          0.045,
+          0.022
+        ],
+        "tilt": 0
+      }
+    },
+    "action": {
+      "anchor": [
+        0.45,
+        0.18
+      ]
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        0.33,
+        0.182
+      ],
+      "GripR": "socket:Grip",
+      "GripL": [
+        "socket:SupportHand",
+        0.0,
+        -0.015
+      ]
+    },
+    "sight_kind": "iron"
+  },
+  "pistol": {
+    "real": "Quaternius Pistol_3 (CC0), cmodel remake",
+    "origin": [
+      0.084,
+      0.127
+    ],
+    "action": {
+      "box": [
+        -0.005,
+        0.2,
+        0.088,
+        0.145
+      ]
+    },
+    "mag": {
+      "box": [
+        -0.005,
+        0.055,
+        -0.01,
+        0.006
+      ],
+      "pivot": [
+        0.035,
+        0.08
+      ],
+      "insert": {
+        "center": [
+          0.03,
+          0.04
+        ],
+        "size": [
+          0.026,
+          0.075,
+          0.02
+        ],
+        "tilt": -20
+      }
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        -0.07,
+        0.138
+      ],
+      "GripR": "socket:Grip",
+      "GripL": [
+        "socket:Grip",
+        0.004,
+        -0.01
+      ]
+    },
+    "sight_kind": "iron"
+  },
+  "ak47": {
+    "real": "Quaternius AssaultRifle_2 (CC0), cmodel remake",
+    "origin": [
+      0.346,
+      0.203
+    ],
+    "mag": {
+      "box": [
+        0.396,
+        0.54,
+        -0.01,
+        0.14
+      ],
+      "pivot": [
+        0.43,
+        0.14
+      ]
+    },
+    "action": {
+      "anchor": [
+        0.48,
+        0.206
+      ]
+    },
+    "markers": {
+      "Muzzle": "socket:Muzzle",
+      "Sight": [
+        0.47,
+        0.252
+      ],
+      "GripR": "socket:Grip",
+      "GripL": [
+        "socket:SupportHand",
+        0.0,
+        -0.02
+      ]
+    },
+    "sight_kind": "iron"
+  }
+}

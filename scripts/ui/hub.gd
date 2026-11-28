@@ -14,16 +14,20 @@ var _sell_list: VBoxContainer
 var _msg: Label
 
 const VENDORS := {
-	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_warden", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762",
-		"armor_soft", "armor_plate", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse"],
-	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_serum"],
+	"Holt — Quartermaster": ["pistol_p9", "pistol_m1911", "smg_hornet", "smg_mp5", "shotgun_farmhand", "shotgun_double", "rifle_mini14", "rifle_rem700", "rifle_warden", "rifle_ak47", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_556", "ammo_762x39",
+		"armor_soft", "armor_plate", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse",
+		"maint_lube_general", "maint_lube_cold", "maint_clean", "maint_desiccant", "maint_warmer", "maint_battery"],
+	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_catalyst", "treat_serum"],
+	"Marta — Outfitter": ["cloth_vent_shirt", "cloth_thermal", "cloth_fleece", "cloth_rainshell", "cloth_parka", "cloth_hazmat", "cloth_beanie", "cloth_sunhat", "cloth_gloves",
+		"food_ration", "food_canned", "drink_water", "drink_electrolyte", "drink_thermos",
+		"case_improvised", "case_med", "case_weapon", "case_cooler"],
 }
-const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "med_bandage": 2}
+const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_556": 30, "ammo_762x39": 30, "med_bandage": 2}
 const SERVICES := [
 	{"id": "clinic_course", "name": "Clinical suppression course", "cost": 900, "effect": {"suppression": 50, "activity": -15},
 		"desc": "Supervised suppressant infusion. Strong suppression for your next deployment, and infection activity goes down."},
 	{"id": "stabilization", "name": "Intensive stabilization", "cost": 2400, "effect": {"severity": -30, "activity": -10, "potential": -15},
-		"desc": "Days of care in the settlement ward. Severity is reversed substantially, but it also burns off adaptation potential."},
+		"desc": "Days of care in the settlement ward. The HELIX level is reversed substantially, but it also burns off adaptation potential."},
 ]
 
 func _ready() -> void:
@@ -110,7 +114,7 @@ func _deferred_save() -> void:
 func _refresh_top() -> void:
 	if top == null:
 		return
-	top.text = "%s    Health %d/%d    Infection: %s (%d%%)    Raids %d · Extracts %d    " % [UITheme.money(Profile.currency), int(Profile.health), int(Profile.max_health()), Infection.stage_name(Profile.infection), int(Profile.infection.severity), int(Profile.stats.get("raids", 0)), int(Profile.stats.get("extracts", 0))]
+	top.text = "%s    Health %d/%d    HELIX %d%% (%s)    Raids %d · Extracts %d    " % [UITheme.money(Profile.currency), int(Profile.health), int(Profile.max_health()), int(Infection.level(Profile.infection)), Infection.stage_name(Profile.infection), int(Profile.stats.get("raids", 0)), int(Profile.stats.get("extracts", 0))]
 
 func _say(text: String, kind := "warn") -> void:
 	_msg.text = text
@@ -140,9 +144,14 @@ func _build_trader() -> void:
 		buy.add_child(UITheme.label(vendor.to_upper(), 16, UITheme.ACCENT))
 		for id in VENDORS[vendor]:
 			if id == "treat_serum" and not Profile.has_discovery("ex7_notes"):
-				var locked := UITheme.label("EX-7 Experimental Serum: Varga won't make it without the formula (find the pharmacy memo at the MedTac clinic)", 12, UITheme.DIM)
+				var locked := UITheme.label("EX-7 Experimental Serum: Varga won't make it without the formula (find the pharmacy memo at MedTac Central)", 12, UITheme.DIM)
 				locked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				buy.add_child(locked)
+				continue
+			if id == "treat_catalyst" and Profile.adaptations.is_empty():
+				var locked2 := UITheme.label("HX-2 Catalyst: Varga only doses people who already carry an established adaptation", 12, UITheme.DIM)
+				locked2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				buy.add_child(locked2)
 				continue
 			var qty: int = BUY_QTY.get(id, 1)
 			var price := ItemDB.buy_price(id) * qty
@@ -243,23 +252,36 @@ func _build_medical() -> void:
 	cols.add_child(left)
 	left.add_child(UITheme.label("MEDICAL STATION", 16, UITheme.ACCENT))
 	left.add_child(UITheme.label("Health %d / %d. Resting in the settlement restores you to %d for free." % [int(Profile.health), int(Profile.max_health()), int(Profile.FREE_REST_HEALTH)], 14))
+	var limbs := LimbInjuries.summary(Profile.injuries)
+	if not limbs.is_empty():
+		left.add_child(UITheme.label("Injured: %s. Time between raids helps, treatment clears them." % ", ".join(limbs), 14, UITheme.WARN))
 	var missing := Profile.max_health() - Profile.health
-	var heal_cost := int(ceil(missing * 6.0))
+	var injury_load := LimbInjuries.total(Profile.injuries)
+	var heal_cost := int(ceil(missing * 6.0 + injury_load * 120.0))
 	var hb := UITheme.button("Treat wounds to full (%s)" % UITheme.money(heal_cost), func():
 		if Profile.spend(heal_cost):
 			Profile.health = Profile.max_health()
+			LimbInjuries.clear(Profile.injuries)
 			Sfx.ui("ui_buy")
 			Profile.save()
 			_rebuild_tabs()
 		else:
 			_say("Not enough scrip"))
-	hb.disabled = missing <= 0.5 or Profile.currency < heal_cost
+	hb.disabled = (missing <= 0.5 and injury_load <= 0.01) or Profile.currency < heal_cost
 	left.add_child(hb)
 	left.add_child(HSeparator.new())
-	left.add_child(UITheme.label("INFECTION", 16, UITheme.ACCENT))
+	left.add_child(UITheme.label("HELIX INFECTION", 16, UITheme.ACCENT))
 	var stage := Infection.stage_index(inf)
-	left.add_child(UITheme.label("Stage: %s. %s" % [Infection.STAGES[stage].name, Infection.STAGES[stage].desc], 14, [UITheme.TEXT, UITheme.WARN, UITheme.WARN, UITheme.DANGER][stage]))
-	for k in [["severity", "Severity: accumulated symptom load. Drives the stage.", UITheme.DANGER], ["activity", "Activity: how fast severity grows during raids. Rises with infected contact.", UITheme.WARN], ["suppression", "Suppression: treatment effect. Slows progression, decays in raids, dampens adaptations above 50%.", UITheme.MED], ["potential", "Adaptation potential: built by unsuppressed infection. Needed to establish adaptations.", UITheme.BIO]]:
+	var st := Infection.stage(inf)
+	var stage_l := UITheme.label("%d%% · %s. %s" % [int(Infection.level(inf)), st.name, st.desc], 14, [UITheme.TEXT, UITheme.WARN, UITheme.WARN, UITheme.DANGER, UITheme.DANGER][mini(stage, 4)])
+	stage_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stage_l.custom_minimum_size.x = 540
+	left.add_child(stage_l)
+	var ladder := []
+	for s0 in HelixDB.stages():
+		ladder.append("%d%% %s" % [int(s0.min), s0.name])
+	left.add_child(UITheme.label("Stages: " + " · ".join(ladder), 12, UITheme.DIM))
+	for k in [["severity", "Infection level: how far HELIX has rewritten you. Adaptation tiers open at %d/%d/%d%%. Critical at %d%%." % [int(HelixDB.tier_min(1)), int(HelixDB.tier_min(2)), int(HelixDB.tier_min(3)), int(HelixDB.critical_min())], UITheme.DANGER], ["activity", "Activity: how fast the level climbs during raids. Rises with infected contact and with every adaptation you drive.", UITheme.WARN], ["suppression", "Suppression: treatment effect. Slows progression and decays in raids. At %d%% or more, adaptations stay dormant." % int(Infection.suppression_block()), UITheme.MED], ["potential", "Adaptation potential: built by unsuppressed infection. The biolab spends it to establish adaptations.", UITheme.BIO]]:
 		var h := HBoxContainer.new()
 		var bar := ProgressBar.new()
 		bar.max_value = 100
@@ -273,7 +295,7 @@ func _build_medical() -> void:
 		lab.custom_minimum_size.x = 420
 		h.add_child(lab)
 		left.add_child(h)
-	left.add_child(UITheme.label("Infection never kills you outright. Unchecked, it erodes stamina, aim and health.\nSuppression keeps you predictable. Letting it run builds the potential the biolab needs.", 13, UITheme.DIM))
+	left.add_child(UITheme.label("HELIX never kills you outright. Unchecked, it erodes stamina, aim and health.\nSuppression keeps you predictable. Letting it run feeds your adaptations.", 13, UITheme.DIM))
 	for svc in SERVICES:
 		var h2 := HBoxContainer.new()
 		var b := UITheme.button("%s (%s)" % [svc.name, UITheme.money(svc.cost)], _service.bind(svc), 330)
@@ -291,46 +313,148 @@ func _build_medical() -> void:
 			left.add_child(UITheme.button("Administer %s now (%s)" % [ItemDB.display_name(s.id), s.def().treatment.get("side", "")], _use_in_hub.bind(s)))
 	# Biolab
 	var right := VBoxContainer.new()
-	right.custom_minimum_size.x = 560
+	right.custom_minimum_size.x = 570
 	right.add_theme_constant_override("separation", 8)
 	cols.add_child(right)
-	right.add_child(UITheme.label("BIOLAB: ADAPTATION", 16, UITheme.BIO))
-	right.add_child(UITheme.label("Adaptations are permanent changes to your biology. Each one gives a focused advantage with a real cost.", 13, UITheme.DIM))
-	for aid in Infection.ADAPTATIONS:
-		var a: Dictionary = Infection.ADAPTATIONS[aid]
-		var p := PanelContainer.new()
-		right.add_child(p)
-		var v := VBoxContainer.new()
-		p.add_child(v)
-		var owned: bool = aid in Profile.adaptations
-		v.add_child(UITheme.label("%s  [%s branch]%s" % [a.name, a.branch, "  ESTABLISHED" if owned else ""], 15, UITheme.BIO if owned else UITheme.TEXT))
-		for line in ["+ " + a.benefit, "− " + a.drawback, a.note]:
-			var l := UITheme.label(line, 13, UITheme.TEXT if line.begins_with("+") else UITheme.DIM)
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size.x = 500
-			v.add_child(l)
-		if not owned:
-			var reqs := [
-				["Research: Stalker observation records (MedTac clinic lab)", Profile.has_discovery(a.requires_discovery)],
-				["Specimen: %s in stash" % ItemDB.display_name(a.requires_item), Profile.stash.count_of(a.requires_item) > 0],
-				["Adaptation potential ≥ %d%% (now %d%%)" % [int(a.requires_potential), int(inf.potential)], float(inf.potential) >= float(a.requires_potential)],
-				["Procedure fee %s" % UITheme.money(int(a.fee)), Profile.currency >= int(a.fee)],
-			]
-			for r in reqs:
-				v.add_child(UITheme.label(("✓ " if r[1] else "✗ ") + r[0], 13, UITheme.GOOD if r[1] else UITheme.DANGER))
-			v.add_child(UITheme.label("Cost: severity +%d, activity +%d" % [int(a.cost_severity), int(a.cost_activity)], 12, UITheme.WARN))
-			var blocker := Infection.adaptation_blocker(aid, inf, Profile.discoveries, Profile.stash.count_of(a.requires_item) > 0, Profile.currency, Profile.adaptations)
-			var eb := UITheme.button("Establish adaptation", func():
-				var why := Profile.establish_adaptation(aid)
-				if why == "":
-					Sfx.ui("ui_buy")
-					_say("Adaptation established: %s" % a.name, "good")
-				else:
+	_build_biolab(right)
+
+# ------------------------------------------------------------------ biolab
+
+## HELIX adaptation research, the pre-raid adaptation loadout, and a full readout of
+## every tier: what it does, what it costs, and what it leaves you with afterwards.
+func _build_biolab(right: VBoxContainer) -> void:
+	var inf: Dictionary = Profile.infection
+	right.add_child(UITheme.label("BIOLAB: HELIX ADAPTATION", 16, UITheme.BIO))
+	var intro := UITheme.label("Establishing an adaptation is permanent. Driving it in the field is your choice: each activation raises your HELIX level, and stronger tiers need a higher level. Equip up to %d adaptations before you deploy. Each one fires at the highest tier your infection allows, up to the cap you set." % HelixDB.slots(), 13, UITheme.DIM)
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.custom_minimum_size.x = 550
+	right.add_child(intro)
+	# Loadout summary
+	var lp := PanelContainer.new()
+	right.add_child(lp)
+	var lv := VBoxContainer.new()
+	lp.add_child(lv)
+	var tier_now := Infection.tier(inf)
+	var lvl_txt := "HELIX %d%%: " % int(Infection.level(inf))
+	if tier_now <= 0:
+		lvl_txt += "dormant. Tier I opens at %d%%." % int(HelixDB.tier_min(1))
+	elif tier_now < HelixDB.max_tier():
+		lvl_txt += "Tier %s available. Tier %s at %d%%." % [HelixController._roman(tier_now), HelixController._roman(tier_now + 1), int(HelixDB.tier_min(tier_now + 1))]
+	else:
+		lvl_txt += "Tier %s available. Critical at %d%%." % [HelixController._roman(tier_now), int(HelixDB.critical_min())]
+	if Infection.adaptation_dampened(inf):
+		lvl_txt += " Suppressed (%d%%): adaptations dormant." % int(inf.suppression)
+	lv.add_child(UITheme.label(lvl_txt, 14, UITheme.BIO if tier_now > 0 and not Infection.adaptation_dampened(inf) else UITheme.DIM))
+	for i in Profile.helix_loadout.size():
+		var e: Dictionary = Profile.helix_loadout[i]
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		lv.add_child(h)
+		var key := HelixController.key_label(i)
+		var name_txt := "[%s]  %s" % [key, HelixDB.family_name(e.family) if e.family != "" else "— empty —"]
+		var nl := UITheme.label(name_txt, 14, HelixDB.family_color(e.family) if e.family != "" else UITheme.DIM)
+		nl.custom_minimum_size.x = 220
+		h.add_child(nl)
+		if e.family != "":
+			var cap := OptionButton.new()
+			for tt in HelixDB.max_tier():
+				cap.add_item("Max tier %s" % HelixController._roman(tt + 1), tt + 1)
+			cap.select(clampi(int(e.cap), 1, HelixDB.max_tier()) - 1)
+			cap.tooltip_text = "Limits how hard this slot drives HELIX. A lower cap keeps the infection cost down at high levels."
+			var slot_i := i
+			cap.item_selected.connect(func(idx):
+				Profile.set_adaptation_cap(slot_i, idx + 1)
+				Profile.save()
+				_rebuild_tabs())
+			h.add_child(cap)
+			h.add_child(UITheme.button("Unequip", func():
+				Profile.equip_adaptation(slot_i, "")
+				Profile.save()
+				_rebuild_tabs(), 90))
+	# Families
+	for fid in HelixDB.family_ids():
+		_build_family_panel(right, fid)
+
+func _build_family_panel(right: VBoxContainer, fid: String) -> void:
+	var inf: Dictionary = Profile.infection
+	var f: Dictionary = HelixDB.family(fid)
+	var col := HelixDB.family_color(fid)
+	var owned := Profile.has_adaptation(fid)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL, col if owned else UITheme.LINE, 1))
+	right.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	p.add_child(v)
+	var slot := HelixProgression.slot_of(fid, Profile.helix_loadout)
+	var tag := ""
+	if owned:
+		tag = "  ESTABLISHED" + ("  · equipped [%s]" % HelixController.key_label(slot) if slot >= 0 else "")
+	v.add_child(UITheme.label("%s  ·  %s%s" % [String(f.name).to_upper(), f.branch, tag], 15, col if owned else UITheme.TEXT))
+	var blurb := UITheme.label(String(f.get("blurb", "")), 12, UITheme.DIM)
+	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	blurb.custom_minimum_size.x = 545
+	v.add_child(blurb)
+	var tier_now := Infection.tier(inf)
+	for t in HelixDB.tier_count(fid):
+		var d := HelixDB.tier_def(fid, t + 1)
+		var reachable := tier_now >= t + 1
+		var head_text := "%s  %s   %d%%+ HELIX · cost +%d%% · %d s · cooldown %d s" % [HelixController._roman(t + 1), d.name, int(HelixDB.tier_min(t + 1)), int(d.cost), int(d.duration), int(d.cooldown)]
+		if HelixDB.is_passive(fid):
+			head_text = "%s  %s   %d%%+ HELIX · passive while equipped" % [HelixController._roman(t + 1), d.name, int(HelixDB.tier_min(t + 1))]
+		var head := UITheme.label(head_text, 13, UITheme.TEXT if reachable else UITheme.DIM)
+		v.add_child(head)
+		var lines := []
+		lines.append(["   " + String(d.get("desc", "")), UITheme.DIM])
+		var fx := HelixEffects.describe(d.effects, float(d.duration))
+		for l in fx:
+			if l.get("neutral", false):
+				lines.append(["   · %s" % l.text, UITheme.DIM])
+			else:
+				lines.append(["   %s %s" % ["+" if l.good else "−", l.text], UITheme.GOOD if l.good else UITheme.WARN])
+		var af: Dictionary = d.get("after", {})
+		if not af.is_empty():
+			lines.append(["   Afterwards, %s for %d s: %s" % [String(af.label).to_lower(), int(af.duration), HelixEffects.summary(af.get("effects", {}))], UITheme.WARN])
+		if float(d.get("activity", 0)) >= 3.0:
+			lines.append(["   − Infection activity +%d" % int(round(float(d.activity))), UITheme.WARN])
+		for l2 in lines:
+			var lab := UITheme.label(l2[0], 12, l2[1])
+			lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lab.custom_minimum_size.x = 545
+			v.add_child(lab)
+	if owned:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		v.add_child(h)
+		for i in Profile.helix_loadout.size():
+			var slot_i := i
+			var b := UITheme.button("In slot [%s]" % HelixController.key_label(i) if slot == i else "Equip to [%s]" % HelixController.key_label(i), func():
+				var why := Profile.equip_adaptation(slot_i, fid)
+				if why != "":
 					_say(why)
-				_rebuild_tabs()
-				inv_panel.rebuild())
-			eb.disabled = blocker != ""
-			v.add_child(eb)
+				Profile.save()
+				_rebuild_tabs(), 150)
+			b.disabled = slot == i
+			h.add_child(b)
+		return
+	for r in HelixProgression.requirements(fid, Profile):
+		v.add_child(UITheme.label(("✓ " if r.met else "✗ ") + r.text, 13, UITheme.GOOD if r.met else UITheme.DANGER))
+	var u: Dictionary = f.get("unlock", {})
+	if float(u.get("severity", 0)) > 0.0:
+		v.add_child(UITheme.label("The procedure raises HELIX by %d%%." % int(u.severity), 12, UITheme.WARN))
+	var blocker := HelixProgression.unlock_blocker(fid, Profile)
+	var eb := UITheme.button("Establish %s" % f.name, func():
+		var why := Profile.establish_adaptation(fid)
+		if why == "":
+			Sfx.ui("ui_buy")
+			_say("Adaptation established: %s" % f.name, "good")
+		else:
+			_say(why)
+		_rebuild_tabs()
+		inv_panel.rebuild())
+	eb.disabled = blocker != ""
+	eb.tooltip_text = blocker
+	v.add_child(eb)
 
 func _service(svc: Dictionary) -> void:
 	if not Profile.spend(int(svc.cost)):
@@ -344,16 +468,30 @@ func _service(svc: Dictionary) -> void:
 
 func _use_in_hub(s: ItemStack) -> void:
 	var d := s.def()
-	if d.has("treatment"):
-		Infection.apply_treatment(Profile.infection, d.treatment)
-		if float(d.treatment.get("heal", 0)) > 0:
-			Profile.health = minf(Profile.max_health(), Profile.health + float(d.treatment.heal))
+	if d.has("maintenance"):
+		var target: ItemStack = Profile.loadout.slots.primary if Profile.loadout.slots.primary != null else Profile.loadout.slots.secondary
+		if target == null:
+			_say("Equip a weapon to service it", "info")
+			return
+		_say(Reliability.apply_maintenance(String(d.maintenance.kind), target, s), "good")
+	elif d.has("consumable"):
+		var why := Consumables.blocked(d)
+		if why != "":
+			_say(why, "info")
+			return
+		Consumables.apply(d, null, s.potency)
+		_say("%s consumed" % ItemDB.display_name(s.id), "good")
+	elif d.has("treatment"):
+		var dose := ItemThermal.scaled_treatment(d.treatment, s.potency)
+		Infection.apply_treatment(Profile.infection, dose)
+		if float(dose.get("heal", 0)) > 0:
+			Profile.health = minf(Profile.max_health(), Profile.health + float(dose.heal))
 		_say("%s administered" % ItemDB.display_name(s.id), "good")
 	elif d.has("medical"):
 		if float(d.medical.get("heal", 0)) <= 0.0:
 			_say("Bandages only matter when you're bleeding", "info")
 			return
-		Profile.health = minf(Profile.max_health(), Profile.health + float(d.medical.heal))
+		Profile.health = minf(Profile.max_health(), Profile.health + float(d.medical.heal) * s.potency)
 		s.uses -= 1
 		_say("%s used" % ItemDB.display_name(s.id), "good")
 		if s.uses > 0:
@@ -375,18 +513,19 @@ func _build_ops() -> void:
 	_clear(ops_box)
 	var c := conditions
 	ops_box.add_child(UITheme.label("OPERATIONS: NEXT DEPLOYMENT", 16, UITheme.ACCENT))
-	ops_box.add_child(UITheme.label("Zone: Halden Annex (Quarantine Zone 7). A MedTac field clinic, logistics depot and evacuation lots, abandoned mid-screening.", 14))
+	ops_box.add_child(UITheme.label("Zone: MedTac Outbreak Perimeter (Quarantine Zone 3). A walled hospital campus, a fenced-off neighborhood, an office park and city blocks, abandoned mid-evacuation.", 14))
 	var pop_txt: String = {"low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
 	var lines := [
-		"Raid %d · %s · %s" % [int(c.raid_no), "Dusk" if c.time == "dusk" else "Daylight", "Fog" if c.weather == "fog" else "Clear"],
+		"Raid %d · %s · %s" % [int(c.raid_no), "Dusk" if c.time == "dusk" else "Daylight", String(c.get("climate", {}).get("name", "Clear")) + (" with fog" if c.weather == "fog" else "")],
 		"Infected population: " + pop_txt,
-		"Known exit: North Checkpoint. Signal at the beacon and hold the zone for 12 s. The beacon is loud.",
-		"Conditional exit: Freight Lift 2 (NE). It needs power from the east substation, and the switchgear needs a Relay Fuse.",
+		"Insertion: " + ZonePerimeter.insertion_title(String(c.get("insertion", ""))) + ".",
+		"Known exits: North Avenue Checkpoint and South Avenue Barricade. Signal at the beacon and hold the zone for 12 s. The beacon is loud.",
+		"Conditional exit: MedTac Helipad on the hospital roof. It needs campus power from the utility-yard switchgear, and the switchgear needs a Relay Fuse. The 20 s call is very loud.",
 	]
-	if c.breach and c.breach_known:
-		lines.append("Survivor intel: the west fence breach behind the camp is open. Quick and quiet, but it's a long walk.")
+	if c.drain and c.drain_known:
+		lines.append("Survivor intel: the west storm drain past the neighborhood fence is open. Quick and quiet, but it's in the far southwest.")
 	elif Profile.has_discovery("survivor_diary"):
-		lines.append("The west fence breach is patched this time.")
+		lines.append("The west storm drain is flooded this time.")
 	else:
 		lines.append("No intel on alternative routes.")
 	for l in lines:
@@ -395,9 +534,19 @@ func _build_ops() -> void:
 		lab.custom_minimum_size.x = 1100
 		ops_box.add_child(lab)
 	ops_box.add_child(HSeparator.new())
+	var fc := Forecast.build(c.get("climate", ThermalDB.neutral_climate()))
+	ops_box.add_child(UITheme.label("WEATHER FORECAST: " + String(fc.headline).to_upper(), 16, UITheme.ACCENT))
+	for fl in fc.lines:
+		var fl_lab := UITheme.label("• " + String(fl), 14)
+		fl_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fl_lab.custom_minimum_size.x = 1100
+		ops_box.add_child(fl_lab)
+	ops_box.add_child(HSeparator.new())
 	ops_box.add_child(UITheme.label("LOADOUT CHECK", 16, UITheme.ACCENT))
 	var l2 := Profile.loadout
 	var warnings := []
+	for kw in Forecast.kit_warnings(fc, l2):
+		warnings.append([String(kw.text), UITheme.DANGER if kw.severe else UITheme.WARN])
 	var has_weapon := l2.slots.primary != null or l2.slots.secondary != null
 	if not has_weapon:
 		warnings.append(["No weapon equipped.", UITheme.DANGER])
@@ -417,8 +566,19 @@ func _build_ops() -> void:
 		warnings.append(["Already over comfortable carry weight (%.1f kg). There's little room to haul." % l2.total_weight(), UITheme.WARN])
 	if Profile.health < 60:
 		warnings.append(["Deploying wounded (%d health)." % int(Profile.health), UITheme.WARN])
-	if Infection.adaptation_dampened(Profile.infection) and "sensory" in Profile.adaptations:
-		warnings.append(["Suppression is above 50%, so your sensory adaptation will be dampened until it wears off.", UITheme.MED])
+	var inf: Dictionary = Profile.infection
+	var equipped := Profile.equipped_adaptations()
+	if not equipped.is_empty():
+		if Infection.adaptation_dampened(inf):
+			warnings.append(["Suppression is %d%%. Equipped adaptations stay dormant until it falls below %d%% (it decays during the raid)." % [int(inf.suppression), int(Infection.suppression_block())], UITheme.MED])
+		elif Infection.tier(inf) <= 0:
+			warnings.append(["HELIX is at %d%%, below Tier I (%d%%). Equipped adaptations will be dormant until the infection rises." % [int(Infection.level(inf)), int(HelixDB.tier_min(1))], UITheme.MED])
+	elif not Profile.adaptations.is_empty():
+		warnings.append(["You have established adaptations but none equipped (Medical & Biolab tab).", UITheme.WARN])
+	if Infection.is_critical(inf):
+		warnings.append(["HELIX is CRITICAL (%d%%): spasms, poor stamina recovery, half-strength healing, and each new spike hits harder. Consider stabilization." % int(Infection.level(inf)), UITheme.DANGER])
+	elif Infection.level(inf) >= HelixDB.critical_min() - 12.0:
+		warnings.append(["HELIX is %d%%, close to critical (%d%%). A couple of Tier III activations will tip you over." % [int(Infection.level(inf)), int(HelixDB.critical_min())], UITheme.WARN])
 	if warnings.is_empty():
 		ops_box.add_child(UITheme.label("✓ Loadout ready.", 14, UITheme.GOOD))
 	for w2 in warnings:
@@ -438,7 +598,7 @@ func _build_ops() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 12
 	ops_box.add_child(spacer)
-	var dep := UITheme.button("DEPLOY TO HALDEN ANNEX", _deploy, 360)
+	var dep := UITheme.button("DEPLOY TO THE PERIMETER", _deploy, 360)
 	dep.add_theme_font_size_override("font_size", 20)
 	dep.custom_minimum_size.y = 48
 	ops_box.add_child(dep)

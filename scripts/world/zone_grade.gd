@@ -1,0 +1,197 @@
+class_name ZoneGrade
+extends Node
+## Per-district colour temperature and atmosphere (Art Direction Bible, Palette and
+## Lighting). Each district has a mood: fog colour and density, ambient level and
+## a screen grade (ScreenFx). The camera's position blends between moods with soft
+## edges; inside a furnished room the interior mood takes over, so the flashlight and
+## practical lights dominate while a faint ambient term keeps layouts readable.
+## Rooms by recipe: clinical rooms run cold green, contamination rooms red-black,
+## and the rest yellow-brown.
+
+## Rect is (x, z) on the ground plane. Moods are for daylight; dusk darkens them.
+const DISTRICTS := [
+	{"rect": Rect2(-205, -146, 315, 156), "mood": "campus"},
+	{"rect": Rect2(-331, 47, 449, 149), "mood": "neighborhood"},
+	{"rect": Rect2(195, -160, 110, 145), "mood": "office"},
+	{"rect": Rect2(192, 55, 120, 135), "mood": "city"},
+]
+## fog: fog colour; dens: fog density multiplier; amb: ambient multiplier;
+## tint/sat/lift: the ScreenFx grade; haze: volumetric fog density (light beams).
+const MOODS := {
+	"outskirts": {"fog": Color(0.55, 0.58, 0.55), "dens": 1.0, "amb": 1.0, "tint": Color(0.97, 1.0, 0.96), "sat": 0.70, "lift": 0.0, "haze": 0.003},
+	"campus": {"fog": Color(0.54, 0.59, 0.57), "dens": 1.05, "amb": 1.0, "tint": Color(0.93, 1.0, 0.97), "sat": 0.62, "lift": 0.0, "haze": 0.003},
+	"neighborhood": {"fog": Color(0.57, 0.58, 0.54), "dens": 1.0, "amb": 1.0, "tint": Color(0.98, 1.0, 0.94), "sat": 0.68, "lift": 0.0, "haze": 0.003},
+	"office": {"fog": Color(0.54, 0.57, 0.61), "dens": 1.0, "amb": 1.0, "tint": Color(0.94, 0.97, 1.03), "sat": 0.64, "lift": 0.0, "haze": 0.003},
+	"city": {"fog": Color(0.60, 0.57, 0.50), "dens": 1.1, "amb": 1.0, "tint": Color(1.04, 0.98, 0.88), "sat": 0.70, "lift": 0.0, "haze": 0.004},
+	"interior": {"fog": Color(0.20, 0.18, 0.15), "dens": 0.35, "amb": 0.45, "tint": Color(1.04, 0.97, 0.86), "sat": 0.72, "lift": 0.0, "haze": 0.012},
+	"clinical": {"fog": Color(0.16, 0.19, 0.18), "dens": 0.35, "amb": 0.45, "tint": Color(0.92, 1.02, 0.96), "sat": 0.64, "lift": 0.0, "haze": 0.012},
+	"contaminated": {"fog": Color(0.12, 0.05, 0.04), "dens": 0.5, "amb": 0.32, "tint": Color(1.08, 0.88, 0.84), "sat": 0.78, "lift": 0.0, "haze": 0.018},
+}
+const CLINICAL := ["ward", "icu", "nurse", "er", "radiology", "pharmacy", "restroom", "bath"]
+const CONTAMINATED := ["biolab", "isolation", "cold", "lab"]
+## Width of the blend band around a district, metres.
+const EDGE := 35.0
+const ROOM_CHECK := 0.2
+
+var zone: ZonePerimeter
+var env: Environment
+var base_density := 0.01
+var base_ambient := 0.3
+var dusk := false
+
+var _cur := {}
+var _room_mood := ""
+var _room_t := 0.0
+## Cached rooms: [inverse transform, rect, floor y, mood].
+var _rooms: Array = []
+var _cached := false
+
+func setup(zone_: ZonePerimeter, env_: Environment, dusk_: bool) -> void:
+	zone = zone_
+	env = env_
+	dusk = dusk_
+	base_density = env.fog_density
+	base_ambient = env.ambient_light_energy
+	_cur = _mood_values("outskirts")
+
+## Rooms are cached on first use: the zone adds this node before it builds them.
+func _cache_rooms() -> void:
+	_cached = true
+	for room in zone.interior_rooms:
+		var f: Interiors = room
+		var mood := "interior"
+		if f.recipe in CONTAMINATED:
+			mood = "contaminated"
+		elif f.recipe in CLINICAL:
+			mood = "clinical"
+		_rooms.append([f.b.root.transform.affine_inverse(), f.rect, f.y, mood])
+
+## Sparse dust motes hanging in still indoor air, caught by the flashlight and practicals.
+var _dust: GPUParticles3D
+## Sparse ash and dust drifting outdoors.
+var _drift: GPUParticles3D
+
+func _ready() -> void:
+	_drift = _motes(60, Vector3(14, 4, 14), 0.03, Color(0.6, 0.58, 0.54, 0.4))
+	_dust = _motes(220, Vector3(6, 2.5, 6), 0.016, Color(0.85, 0.8, 0.7, 0.5))
+
+func _motes(count: int, box: Vector3, size: float, col: Color) -> GPUParticles3D:
+	var ps := GPUParticles3D.new()
+	ps.amount = count
+	ps.lifetime = 9.0
+	ps.preprocess = 9.0
+	ps.local_coords = false
+	ps.emitting = false
+	ps.visibility_aabb = AABB(-box - Vector3.ONE * 2.0, (box + Vector3.ONE * 2.0) * 2.0)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = box
+	pm.gravity = Vector3(0, -0.01, 0)
+	pm.initial_velocity_min = 0.0
+	pm.initial_velocity_max = 0.04
+	pm.direction = Vector3(0, 1, 0)
+	pm.spread = 180.0
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.05
+	pm.turbulence_noise_speed = Vector3(0.02, 0.01, 0.02)
+	ps.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size)
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = col
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	q.material = m
+	ps.draw_pass_1 = q
+	ps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ps)
+	return ps
+
+func _exit_tree() -> void:
+	ScreenFx.clear_grade()
+
+func _process(dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var p := cam.global_position
+	_room_t -= dt
+	if _room_t <= 0.0:
+		_room_t = ROOM_CHECK
+		_room_mood = _room_at(p)
+		_dust.emitting = _room_mood != ""
+		_dust.global_position = p
+		_drift.emitting = _room_mood == ""
+		_drift.global_position = p
+	var target := _mood_values(_room_mood) if _room_mood != "" else _outdoor(p)
+	# Doorways blend over about a second; districts blend spatially as well.
+	var k := clampf(dt * 2.5, 0.0, 1.0)
+	for key in _cur:
+		_cur[key] = lerp(_cur[key], target[key], k)
+	_apply()
+
+## Step-in snap, for screenshots and teleports.
+func snap() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	_room_mood = _room_at(cam.global_position)
+	_cur = _mood_values(_room_mood) if _room_mood != "" else _outdoor(cam.global_position)
+	_apply()
+
+func _apply() -> void:
+	env.fog_light_color = _cur.fog
+	env.fog_density = base_density * _cur.dens
+	env.ambient_light_energy = base_ambient * _cur.amb
+	env.volumetric_fog_enabled = bool(Game.settings.get("haze", true))
+	env.volumetric_fog_density = _cur.haze
+	ScreenFx.set_grade(_cur.tint, _cur.sat, _cur.lift)
+
+func _room_at(p: Vector3) -> String:
+	if not _cached:
+		_cache_rooms()
+	for r in _rooms:
+		var local: Vector3 = (r[0] as Transform3D) * p
+		var dy: float = local.y - float(r[2])
+		if dy < -0.2 or dy > 3.2:
+			continue
+		if (r[1] as Rect2).has_point(Vector2(local.x, local.z)):
+			return r[3]
+	# Corridors, stairs and halls are not furnished rooms: a slab overhead means indoors.
+	if _roofed(p):
+		return "interior"
+	return ""
+
+func _roofed(p: Vector3) -> bool:
+	var space := get_viewport().world_3d.direct_space_state
+	if space == null:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.3, 0), p + Vector3(0, 9.0, 0))
+	q.collide_with_areas = false
+	return not space.intersect_ray(q).is_empty()
+
+func _outdoor(p: Vector3) -> Dictionary:
+	var acc := _mood_values("outskirts")
+	var q := Vector2(p.x, p.z)
+	for d in DISTRICTS:
+		var r: Rect2 = d.rect
+		var dx := maxf(maxf(r.position.x - q.x, q.x - r.end.x), 0.0)
+		var dz := maxf(maxf(r.position.y - q.y, q.y - r.end.y), 0.0)
+		var w := 1.0 - clampf(Vector2(dx, dz).length() / EDGE, 0.0, 1.0)
+		if w <= 0.0:
+			continue
+		var m := _mood_values(d.mood)
+		for key in acc:
+			acc[key] = lerp(acc[key], m[key], w)
+	return acc
+
+func _mood_values(name: String) -> Dictionary:
+	var m: Dictionary = MOODS[name]
+	var out := {"fog": m.fog, "dens": float(m.dens), "amb": float(m.amb), "tint": m.tint, "sat": float(m.sat), "lift": float(m.lift), "haze": float(m.haze)}
+	if dusk:
+		# Toward night: fog sinks to near-black and the grade warms and darkens.
+		out.fog = (m.fog as Color) * Color(0.42, 0.38, 0.37)
+		out.tint = (m.tint as Color) * Color(1.0, 0.92, 0.86)
+		out.lift = 0.0
+	return out

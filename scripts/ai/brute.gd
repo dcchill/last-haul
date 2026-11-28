@@ -60,6 +60,9 @@ func _vocal_cue(k: String) -> String:
 func _vocal_volume(k: String) -> float:
 	return 6.0 if k == "roar" else 0.0
 
+func accepts_refuge(pos: Vector3) -> bool:
+	return not _outside_territory(pos)
+
 func _outside_territory(p: Vector3) -> bool:
 	return territory > 0.0 and Vector2(p.x - home.x, p.z - home.z).length() > territory + 4.0
 
@@ -159,9 +162,10 @@ func _charge(dt: float, p: Player) -> void:
 		return
 	if _charge_dir == Vector3.ZERO:
 		_charge_dir = facing_dir()
-	velocity.x = _charge_dir.x * 8.0
-	velocity.z = _charge_dir.z * 8.0
-	_move_speed = 8.0
+	var charge_speed := 8.0 * heat.speed_mult
+	velocity.x = _charge_dir.x * charge_speed
+	velocity.z = _charge_dir.z * charge_speed
+	_move_speed = charge_speed
 	if not _charge_hit and p and global_position.distance_to(p.global_position) < 2.0:
 		_charge_hit = melee(50.0, 2.2, 0.4, 8.0, 9.0)
 	# A wall ends the charge and stuns the brute.
@@ -180,30 +184,58 @@ func _charge(dt: float, p: Player) -> void:
 
 func _pose_override(dt: float) -> Dictionary:
 	var p := super._pose_override(dt)
+	var tm := Time.get_ticks_msec() * 0.001 + _seed
 	match state:
 		S.CHARGE:
 			if state_t < _windup:
-				p.spine = -10.0
-				p.arm = 70.0
-				p.arm_out = 45.0
-				p.neck = 20.0
+				# Roar: chest out, arms flung wide, head thrown back, trembling; then drop into
+				# the charge stance just before launching.
+				var a := state_t
+				var w := maxf(_windup, 0.8)
+				var tremble := sin(tm * 47.0) * 3.0 * clampf(a / 0.3, 0.0, 1.0)
+				p.rate = 14.0
+				p.spine = _keys(a, [[0.0, 15.0], [0.35, -18.0], [w - 0.2, -15.0], [w, 35.0]]) + tremble
+				p.arm = _keys(a, [[0.0, 0.0], [0.35, 55.0], [w - 0.2, 60.0], [w, -25.0]])
+				p.arm_out = _keys(a, [[0.0, 14.0], [0.35, 65.0], [w - 0.2, 60.0], [w, 25.0]])
+				p.elbow = _keys(a, [[0.0, 20.0], [0.35, 70.0], [w, 30.0]])
+				p.neck = _keys(a, [[0.0, 0.0], [0.35, -35.0], [w - 0.2, -30.0], [w, -20.0]]) + tremble
+				p.knee = _keys(a, [[0.0, 0.0], [0.35, 10.0], [w, 35.0]])
+				p.look = 0.0
 			else:
-				p.spine = 45.0
-				p.arm = -30.0
-				p.neck = -30.0
+				# Head down, arms swept back, bulldozing.
+				p.spine = 40.0
+				p.arm = -35.0
+				p.arm_out = 25.0
+				p.elbow = 40.0
+				p.neck = -35.0
+				p.look = 0.5
 		S.ATTACK:
-			var k := clampf(state_t / 0.75, 0, 1)
-			p.arm = lerpf(150.0, -10.0, k * k) if state_t < 0.9 else -10.0
-			p.spine = lerpf(-15.0, 35.0, k)
+			# Both fists up overhead (body rises and arches), hammer down with a crouch at the
+			# hit (0.75 s), hold the impact, then recover.
+			var a := state_t
+			p.rate = 40.0
+			p.arm = _keys(a, [[0.0, 0.0], [0.55, 165.0], [0.68, 170.0], [0.8, -15.0], [1.1, -10.0], [1.5, 0.0]])
+			p.arm_out = _keys(a, [[0.0, 14.0], [0.55, 30.0], [0.8, 18.0], [1.5, 14.0]])
+			p.elbow = _keys(a, [[0.0, 20.0], [0.55, 50.0], [0.8, 10.0], [1.5, 20.0]])
+			p.spine = _keys(a, [[0.0, 10.0], [0.55, -18.0], [0.68, -20.0], [0.8, 45.0], [1.1, 40.0], [1.5, 10.0]])
+			p.neck = _keys(a, [[0.0, 0.0], [0.55, 18.0], [0.8, -25.0], [1.5, 0.0]])
+			p.hips_y = _keys(a, [[0.0, 0.0], [0.55, 0.06], [0.68, 0.06], [0.8, 0.0]])
+			p.knee = _keys(a, [[0.0, 0.0], [0.55, -5.0], [0.8, 45.0], [1.1, 40.0], [1.5, 0.0]])
+			p.hip = _keys(a, [[0.0, 0.0], [0.8, -25.0], [1.1, -20.0], [1.5, 0.0]])
 		S.STUNNED:
-			p.spine = 50.0
-			p.neck = 30.0
-			p.arm = -10.0
-			p.knee = 30.0
-			p.hips_y = -0.15
-		_:
-			p.arm_out = 14.0
+			# Dazed: doubled over, swaying, shaking its head.
+			p.spine = 48.0 + sin(tm * 2.1) * 6.0
+			p.spine_z = sin(tm * 1.7) * 8.0
+			p.neck = 28.0
+			p.neck_y = sin(tm * 3.3) * 18.0
+			p.arm = -8.0
+			p.elbow = 10.0
+			p.knee = 32.0
+			p.look = 0.0
 	return p
 
 func _gait_params() -> Dictionary:
-	return {"stride": 1.6, "lean": 18.0, "arm": 18.0, "leg": 22.0, "knee": 28.0, "bounce": 0.08}
+	return {"step": 0.8, "run_step": 1.5, "lean": 16.0, "run_lean": 14.0, "arm": 16.0, "run_arm": 30.0,
+		"elbow": 22.0, "run_elbow": 50.0, "knee": 45.0, "run_knee": 75.0, "run_bounce": 0.07,
+		"sway": 0.07, "twist": 9.0, "roll": 6.0, "stance": 5.0, "arm_out": 12.0, "crouch": 10.0,
+		"arm_lag": 0.6, "twitch": 0.25, "limp": 0.7, "drag": 0.9, "limp_run": 0.5}

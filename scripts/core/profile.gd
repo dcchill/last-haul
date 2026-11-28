@@ -4,7 +4,7 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 3
 const DEFAULT_PATH := "user://last_haul_profile.json"
 const STASH_W := 10
 const STASH_H := 18
@@ -16,8 +16,18 @@ var currency := 0
 var stash: InvGrid
 var loadout: Loadout
 var health := 100.0
+## Hunger and thirst, 0..100. Low values weaken you but never kill directly.
+var energy := 100.0
+var hydration := 100.0
 var infection: Dictionary = {}
+## Body-region injuries, 0..1 per region. See LimbInjuries.
+var injuries: Dictionary = {}
+## Chosen appearance, {"outfit": id, "head": id}. See SurvivorLook.
+var look: Dictionary = SurvivorLook.default_look()
+## Established HELIX adaptation families (permanent).
 var adaptations: Array = []
+## Pre-raid HELIX loadout: [{family, cap}] per slot. See HelixProgression.
+var helix_loadout: Array = []
 var discoveries: Array = []
 var flags: Dictionary = {}
 var stats: Dictionary = {}
@@ -39,8 +49,13 @@ func new_profile() -> void:
 	stash.allow_bulky = true
 	loadout = Loadout.new()
 	health = 100.0
+	energy = 100.0
+	hydration = 100.0
 	infection = Infection.new_state()
+	injuries = LimbInjuries.new_state()
+	look = SurvivorLook.default_look()
 	adaptations = []
+	helix_loadout = HelixProgression.empty_loadout()
 	discoveries = []
 	flags = {}
 	stats = {"raids": 0, "extracts": 0, "deaths": 0, "kills": {}, "value_extracted": 0, "best_haul": 0}
@@ -53,6 +68,7 @@ func new_profile() -> void:
 	loadout.equip("secondary", _loaded("pistol_p9", "ammo_9mm"))
 	loadout.equip("rig", ItemStack.create("rig_chest"))
 	loadout.equip("backpack", ItemStack.create("bag_sling"))
+	issue_basic_clothing()
 	loadout.add_auto(ItemStack.create("ammo_45", 50))
 	loadout.add_auto(ItemStack.create("ammo_9mm", 24))
 	loadout.add_auto(ItemStack.create("med_bandage", 2))
@@ -69,6 +85,13 @@ func _loaded(weapon_id: String, ammo_id: String) -> ItemStack:
 	s.ammo_type = ammo_id
 	s.rounds = int(s.def()["weapon"]["mag"])
 	return s
+
+## Fills empty torso slots with worthless settlement clothing, so nobody deploys
+## bare after a death. Issued items sell for nothing.
+func issue_basic_clothing() -> void:
+	for pair in [["base", "cloth_issue_shirt"], ["outer", "cloth_issue_jacket"]]:
+		if loadout.get_slot(pair[0]) == null:
+			loadout.equip(pair[0], ItemStack.create(pair[1]))
 
 func max_health() -> float:
 	return Infection.max_health(infection)
@@ -113,13 +136,21 @@ func apply_raid_result(result: Dictionary) -> void:
 			lost.append({"id": s.id, "count": s.count, "value": s.total_value()})
 		loadout.clear()
 		health = DEATH_HEALTH
+		var revive := float((ThermalDB.data().get("needs", {}) as Dictionary).get("death_value", 60.0))
+		energy = revive
+		hydration = revive
 		Infection.expose(infection, 6.0)
+		# Whoever dragged you back patched you up, at the cost of everything you carried.
+		LimbInjuries.clear(injuries)
 	var kills: Dictionary = stats.get("kills", {})
 	for k in result.get("kills", {}):
 		kills[k] = int(kills.get(k, 0)) + int(result.kills[k])
 	stats.kills = kills
 	Infection.settle(infection)
+	LimbInjuries.treat(injuries, DPMConfig.shared().injury_settle)
 	health = minf(health, max_health())
+	for s in loadout.all_stacks_flat():
+		Reliability.settle_between_raids(s)
 	result["lost"] = lost
 	last_result = result
 	save()
@@ -128,6 +159,11 @@ func apply_raid_result(result: Dictionary) -> void:
 ## Free settlement rest: brings health up to a floor without cost.
 func free_rest() -> void:
 	health = maxf(health, minf(FREE_REST_HEALTH, max_health()))
+	# The settlement's free ration: a floor, so being broke can't lock anyone out.
+	var floor_v := float((ThermalDB.data().get("needs", {}) as Dictionary).get("hub_floor", 60.0))
+	energy = maxf(energy, floor_v)
+	hydration = maxf(hydration, floor_v)
+	issue_basic_clothing()
 
 # ---------------------------------------------------------------- economy
 
@@ -149,20 +185,31 @@ func earn(n: int) -> void:
 func owned_count(item_id: String) -> int:
 	return stash.count_of(item_id) + loadout.count_item(item_id)
 
-func establish_adaptation(adapt_id: String) -> String:
-	var a: Dictionary = Infection.ADAPTATIONS.get(adapt_id, {})
-	var blocker := Infection.adaptation_blocker(adapt_id, infection, discoveries, stash.count_of(a.get("requires_item", "")) > 0, currency, adaptations)
-	if blocker != "":
-		return blocker
-	stash.take(a.requires_item, 1)
-	currency -= int(a.fee)
-	infection.potential = maxf(0.0, infection.potential - float(a.requires_potential))
-	infection.severity = clampf(infection.severity + float(a.cost_severity), 0.0, 100.0)
-	infection.activity = clampf(infection.activity + float(a.cost_activity), 0.0, 100.0)
-	adaptations.append(adapt_id)
-	save()
+# ---------------------------------------------------------------- HELIX adaptations
+
+## Establishes (permanently unlocks) an adaptation family. Returns "" on success.
+func establish_adaptation(family_id: String) -> String:
+	var why := HelixProgression.establish(HelixProgression.LEGACY.get(family_id, family_id), self)
+	if why == "":
+		save()
+		changed.emit()
+	return why
+
+func equip_adaptation(slot: int, family_id: String) -> String:
+	var why := HelixProgression.equip(slot, family_id, self)
+	if why == "":
+		changed.emit()
+	return why
+
+func set_adaptation_cap(slot: int, cap: int) -> void:
+	HelixProgression.set_cap(slot, cap, self)
 	changed.emit()
-	return ""
+
+func has_adaptation(family_id: String) -> bool:
+	return family_id in adaptations
+
+func equipped_adaptations() -> Array:
+	return helix_loadout.map(func(e): return e.family).filter(func(f): return f != "")
 
 # ---------------------------------------------------------------- persistence
 
@@ -173,8 +220,13 @@ func to_dict() -> Dictionary:
 		"stash": stash.to_dict(),
 		"loadout": loadout.to_dict(),
 		"health": snappedf(health, 0.1),
+		"energy": snappedf(energy, 0.1),
+		"hydration": snappedf(hydration, 0.1),
 		"infection": infection.duplicate(),
+		"injuries": injuries.duplicate(),
+		"look": look.duplicate(),
 		"adaptations": adaptations.duplicate(),
+		"helix_loadout": helix_loadout.duplicate(true),
 		"discoveries": discoveries.duplicate(),
 		"flags": flags.duplicate(true),
 		"stats": stats.duplicate(true),
@@ -196,12 +248,28 @@ func from_dict(d: Dictionary) -> void:
 			stash = bigger
 	if d.has("loadout"):
 		loadout = Loadout.from_dict(d["loadout"])
+		# v3 added clothing slots. Older characters get the free settlement issue.
+		if int(d.get("version", 1)) < 3:
+			issue_basic_clothing()
 	health = float(d.get("health", 100.0))
+	energy = clampf(float(d.get("energy", 100.0)), 0.0, 100.0)
+	hydration = clampf(float(d.get("hydration", 100.0)), 0.0, 100.0)
 	var inf: Dictionary = Infection.new_state()
 	for k in inf:
 		inf[k] = float(d.get("infection", {}).get(k, inf[k]))
 	infection = inf
-	adaptations = Array(d.get("adaptations", []))
+	injuries = LimbInjuries.sanitize(d.get("injuries", {}))
+	look = SurvivorLook.sanitize(d.get("look", {}))
+	# v1 saves used "sensory" for the passive sensory graft; it is now Hyperawareness.
+	adaptations = HelixProgression.migrate_ids(Array(d.get("adaptations", [])))
+	helix_loadout = HelixProgression.sanitize_loadout(Array(d.get("helix_loadout", [])), adaptations)
+	if not d.has("helix_loadout"):
+		for fid in adaptations:
+			if HelixProgression.slot_of(fid, helix_loadout) < 0:
+				for e in helix_loadout:
+					if e.family == "":
+						e.family = fid
+						break
 	discoveries = Array(d.get("discoveries", []))
 	flags = d.get("flags", {})
 	stats = d.get("stats", stats)

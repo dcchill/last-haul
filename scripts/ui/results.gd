@@ -79,10 +79,14 @@ func _ready() -> void:
 	var ib: Dictionary = result.get("infection_before", {})
 	var ia: Dictionary = Profile.infection
 	if not ib.is_empty():
-		right.add_child(UITheme.label("Infection: %s → %s" % [Infection.stage_name(ib), Infection.stage_name(ia)], 14))
+		right.add_child(UITheme.label("HELIX infection: %s → %s" % [Infection.stage_name(ib), Infection.stage_name(ia)], 14))
 		for k in ["severity", "activity", "suppression", "potential"]:
 			var delta := float(ia.get(k, 0)) - float(ib.get(k, 0))
-			right.add_child(UITheme.label("  %s %d%% (%+d)" % [k.capitalize(), int(ia.get(k, 0)), int(round(delta))], 13, UITheme.DIM))
+			var label: String = "Infection level" if k == "severity" else k.capitalize()
+			right.add_child(UITheme.label("  %s %d%% (%+d)" % [label, int(ia.get(k, 0)), int(round(delta))], 13, UITheme.DIM))
+		var acts := int(result.get("helix_activations", 0))
+		if acts > 0:
+			right.add_child(UITheme.label("  Adaptations driven: %d" % acts, 13, UITheme.BIO))
 	right.add_child(HSeparator.new())
 	right.add_child(UITheme.label("STATISTICS", 16, UITheme.ACCENT))
 	var kills: Dictionary = result.get("kills", {})
@@ -95,8 +99,13 @@ func _ready() -> void:
 	right.add_child(UITheme.label("Shots %d · hits %d%s" % [shots, hits, (" (%d%%)" % int(100.0 * hits / shots)) if shots > 0 else ""], 14))
 	right.add_child(UITheme.label("Damage dealt %d · taken %d" % [int(result.get("damage_dealt", 0)), int(result.get("damage_taken", 0))], 14))
 	right.add_child(UITheme.label("Distance %.0f m" % float(result.get("distance", 0.0)), 14))
+	if String(result.get("climate", "")) != "":
+		var lo := float(result.get("core_min", 37.0))
+		var hi := float(result.get("core_max", 37.0))
+		var risky := lo < 35.0 or hi >= 39.0
+		right.add_child(UITheme.label("%s · body temperature %.1f to %.1f°C" % [result.climate, lo, hi], 14, UITheme.WARN if risky else UITheme.TEXT))
 	if result.get("power_restored", false):
-		right.add_child(UITheme.label("Restored power to the freight lift", 14, UITheme.GOOD))
+		right.add_child(UITheme.label("Restored campus power to the helipad", 14, UITheme.GOOD))
 	right.add_child(UITheme.label("Career: %d raids · %d extracts · %d deaths" % [int(Profile.stats.get("raids", 0)), int(Profile.stats.get("extracts", 0)), int(Profile.stats.get("deaths", 0))], 13, UITheme.DIM))
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 16
@@ -118,6 +127,10 @@ func _cause() -> String:
 		return " You bled out."
 	if c == "fall":
 		return " The fall did it."
+	if c == "hypothermia":
+		return " The cold killed you."
+	if c == "heatstroke":
+		return " Heatstroke killed you."
 	if c in ["stalker", "runner", "brute"]:
 		return " Killed by a %s." % c
 	return ""

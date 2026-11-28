@@ -17,6 +17,19 @@ var uses: int = 0
 var durability: float = 0.0
 ## Backpacks/rigs carry their own grid with them.
 var contents: InvGrid = null
+## Clothing: how soaked this garment is, 0..1. Persists until it dries.
+var moisture := 0.0
+## Current temperature of this object in Celsius.
+var temp_c := 16.0
+## Effectiveness after temperature abuse, 1 = pristine. Has a per-class floor.
+var potency := 1.0
+## Weapons: carbon buildup 0..1, lubricant type and amount, current stoppage,
+## and the charge of an electronic optic's battery.
+var fouling := 0.1
+var lube := "general"
+var lube_level := 0.7
+var jam := ""
+var battery := 1.0
 
 static func create(item_id: String, n: int = 1) -> ItemStack:
 	var s := ItemStack.new()
@@ -31,6 +44,7 @@ static func create(item_id: String, n: int = 1) -> ItemStack:
 		s.durability = float(d["armor"].get("durability", 0))
 	if d.has("container"):
 		s.contents = InvGrid.new(int(d["container"]["w"]), int(d["container"]["h"]))
+		s.contents.no_containers = bool(d["container"].get("thermal_case", false))
 	if d.has("weapon"):
 		s.rounds = 0
 		var ids := ItemDB.ammo_ids_for_caliber(d["weapon"]["caliber"])
@@ -39,6 +53,9 @@ static func create(item_id: String, n: int = 1) -> ItemStack:
 
 func def() -> Dictionary:
 	return ItemDB.get_def(id)
+
+func is_thermal_case() -> bool:
+	return contents != null and bool(def().get("container", {}).get("thermal_case", false))
 
 func max_stack() -> int:
 	return int(def().get("stack", 1))
@@ -64,6 +81,8 @@ func total_value() -> int:
 	var v := int(def().get("value", 0)) * count
 	if def().has("medical") and int(def()["medical"].get("uses", 1)) > 1:
 		v = int(v * float(uses) / float(def()["medical"]["uses"]))
+	if potency < 0.999 and bool(ItemThermal.class_of(id).get("value_scale", false)):
+		v = int(v * potency)
 	if rounds > 0 and ammo_type != "":
 		v += int(ItemDB.get_def(ammo_type).get("value", 0)) * rounds
 	if contents != null:
@@ -78,6 +97,12 @@ func merge_from(other: ItemStack) -> int:
 	if other.id != id:
 		return 0
 	var moved: int = min(max_stack() - count, other.count)
+	# A merged stack holds the average condition of what went into it.
+	if moved > 0:
+		var share := float(moved) / float(count + moved)
+		temp_c = lerpf(temp_c, other.temp_c, share)
+		potency = lerpf(potency, other.potency, share)
+		moisture = lerpf(moisture, other.moisture, share)
 	count += moved
 	other.count -= moved
 	found_in_raid = found_in_raid or other.found_in_raid
@@ -88,6 +113,9 @@ func split(n: int) -> ItemStack:
 		return null
 	var s := ItemStack.create(id, n)
 	s.found_in_raid = found_in_raid
+	s.temp_c = temp_c
+	s.potency = potency
+	s.moisture = moisture
 	count -= n
 	return s
 
@@ -105,6 +133,22 @@ func to_dict() -> Dictionary:
 		d["dur"] = snappedf(durability, 0.01)
 	if contents != null:
 		d["contents"] = contents.to_dict()
+	if moisture > 0.005:
+		d["wet"] = snappedf(moisture, 0.01)
+	if potency < 0.999:
+		d["pot"] = snappedf(potency, 0.001)
+	if is_thermal_case():
+		d["bat"] = snappedf(battery, 0.001)
+	if not def().has("weapon") and (is_thermal_case() or not ItemThermal.class_of(id).is_empty()):
+		d["tc"] = snappedf(temp_c, 0.1)
+	if def().has("weapon"):
+		d["tc"] = snappedf(temp_c, 0.1)
+		d["foul"] = snappedf(fouling, 0.001)
+		d["lube"] = lube
+		d["lube_lv"] = snappedf(lube_level, 0.001)
+		d["bat"] = snappedf(battery, 0.001)
+		if jam != "":
+			d["jam"] = jam
 	return d
 
 static func from_dict(d: Dictionary) -> ItemStack:
@@ -123,4 +167,13 @@ static func from_dict(d: Dictionary) -> ItemStack:
 		s.durability = float(d["dur"])
 	if d.has("contents") and s.contents != null:
 		s.contents = InvGrid.from_dict(d["contents"])
+		s.contents.no_containers = s.is_thermal_case()
+	s.potency = clampf(float(d.get("pot", 1.0)), 0.0, 1.0)
+	s.moisture = clampf(float(d.get("wet", 0.0)), 0.0, 1.0)
+	s.temp_c = float(d.get("tc", s.temp_c))
+	s.fouling = clampf(float(d.get("foul", s.fouling)), 0.0, 1.0)
+	s.lube = String(d.get("lube", s.lube))
+	s.lube_level = clampf(float(d.get("lube_lv", s.lube_level)), 0.0, 1.0)
+	s.battery = clampf(float(d.get("bat", s.battery)), 0.0, 1.0)
+	s.jam = String(d.get("jam", ""))
 	return s

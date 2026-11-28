@@ -1,22 +1,15 @@
 class_name Player
 extends CharacterBody3D
-## First-person survivor controller: grounded, deliberate movement with stamina and
-## carry-weight tradeoffs; interaction ray; routes input to weapons and condition.
+## First-person survivor. DPMController solves movement. This node owns stamina, carry
+## weight and the interaction ray, and routes input to weapons and condition.
 
 signal interacted(target)
 signal died
 
-const WALK := 3.4
 const SPRINT := 5.6
-const CROUCH := 1.7
-const ACCEL := 20.0
 const DECEL := 24.0
-const AIR_ACCEL := 3.0
-const JUMP_V := 4.1
 const STAND_H := 1.75
-const CROUCH_H := 1.15
 const EYE_STAND := 1.62
-const EYE_CROUCH := 1.04
 const INTERACT_RANGE := 2.3
 const CARRY_COMFORT := 30.0
 const CARRY_LIMIT := 55.0
@@ -27,6 +20,9 @@ var collider: CollisionShape3D
 var capsule: CapsuleShape3D
 var weapons: PlayerWeapons
 var condition: PlayerCondition
+var helix: HelixController
+var melee: PlayerMelee
+var thermal: PlayerThermal
 var loadout: Loadout
 
 var stamina := 100.0
@@ -35,15 +31,20 @@ var _stamina_delay := 0.0
 var exhausted := false
 var crouching := false
 var sprinting := false
-var _crouch_t := 0.0
 var _pitch := 0.0
 var _yaw := 0.0
 var _stride := 0.0
 var _bob_t := 0.0
 var _land_dip := 0.0
-var _was_on_floor := true
-var _fall_speed := 0.0
 var move_input := Vector2.ZERO
+## Dynamic Procedural Movement: the solver and its shared physical state.
+var dpm: DPMController
+## When set, DPM reads this instead of local input (tests, future remote commands).
+var intent_override: DPMIntent = null
+var _local_intent := DPMIntent.new()
+var _dpm_debug: DPMDebug = null
+var body: DPMBody
+var view: DPMView
 var input_enabled := true
 var ui_open := false
 var dead := false
@@ -85,22 +86,43 @@ func _ready() -> void:
 	camera.fov = Game.settings.fov
 	head.add_child(camera)
 	camera.current = true
+	helix = HelixController.new()
+	helix.player = self
+	helix.setup(Profile.helix_loadout)
+	add_child(helix)
 	condition = PlayerCondition.new()
 	condition.player = self
 	add_child(condition)
+	thermal = PlayerThermal.new()
+	thermal.player = self
+	add_child(thermal)
 	weapons = PlayerWeapons.new()
 	weapons.player = self
 	add_child(weapons)
+	melee = PlayerMelee.new()
+	melee.player = self
+	add_child(melee)
 	_yaw = rotation.y
 	rotation = Vector3.ZERO
+	dpm = DPMController.new(self)
+	dpm.state.body_yaw = _yaw
 	weapons.equip_initial()
+	body = DPMBody.new()
+	body.player = self
+	add_child(body)
+	view = DPMView.new()
+	view.player = self
+	add_child(view)
 	flashlight = SpotLight3D.new()
 	flashlight.name = "Flashlight"
-	flashlight.light_color = Color(1.0, 0.95, 0.85)
-	flashlight.light_energy = 2.4
-	flashlight.spot_range = 22.0
-	flashlight.spot_angle = 26.0
-	flashlight.spot_attenuation = 1.2
+	# Slightly warm, with a visible falloff: it reveals form and texture, not everything.
+	flashlight.light_color = Color(1.0, 0.9, 0.72)
+	flashlight.light_energy = 3.0
+	flashlight.spot_range = 26.0
+	flashlight.spot_angle = 30.0
+	flashlight.spot_angle_attenuation = 1.6
+	flashlight.spot_attenuation = 1.5
+	flashlight.light_volumetric_fog_energy = 1.5
 	flashlight.shadow_enabled = true
 	flashlight.position = Vector3(0.12, -0.08, 0.0)
 	flashlight.visible = false
@@ -143,12 +165,19 @@ func eye_pos() -> Vector3:
 func carried_weight() -> float:
 	return loadout.total_weight() if loadout else 0.0
 
+## Carry thresholds; HELIX Overdrive can raise both temporarily.
+func carry_comfort() -> float:
+	return CARRY_COMFORT + helix.mod("carry_bonus")
+
+func carry_limit() -> float:
+	return CARRY_LIMIT + helix.mod("carry_bonus")
+
 ## 0 at comfortable weight, 1 at the carry limit, >1 overloaded.
 func load_factor() -> float:
-	return (carried_weight() - CARRY_COMFORT) / (CARRY_LIMIT - CARRY_COMFORT)
+	return (carried_weight() - carry_comfort()) / (carry_limit() - carry_comfort())
 
 func overloaded() -> bool:
-	return carried_weight() > CARRY_LIMIT
+	return carried_weight() > carry_limit()
 
 func carrying_bulky() -> bool:
 	return loadout != null and loadout.hands != null
@@ -160,7 +189,7 @@ func speed_mult() -> float:
 		m = 0.5
 	if carrying_bulky():
 		m *= 0.8
-	return m * condition.speed_mult()
+	return m * condition.speed_mult() * helix.mod("speed_mult")
 
 func _physics_process(dt: float) -> void:
 	if dead:
@@ -174,63 +203,40 @@ func _physics_process(dt: float) -> void:
 	var can_act := input_enabled and not ui_open
 	move_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_act else Vector2.ZERO
 	max_stamina = 100.0 * condition.max_stamina_mult()
+	if can_act:
+		for i in helix.slot_count():
+			if Input.is_action_just_pressed("helix_%d" % (i + 1)):
+				helix.request(i)
+		if Input.is_action_just_pressed("melee"):
+			melee.request()
 
-	# Crouch (toggle-free hold or press; prevent standing under low ceilings)
-	var want_crouch := can_act and Input.is_action_pressed("crouch")
-	if not want_crouch and crouching and _blocked_above():
-		want_crouch = true
-	crouching = want_crouch
-	_crouch_t = move_toward(_crouch_t, 1.0 if crouching else 0.0, dt * 6.0)
-	capsule.height = lerpf(STAND_H, CROUCH_H, _crouch_t)
-	collider.position.y = capsule.height * 0.5
-	var eye := lerpf(EYE_STAND, EYE_CROUCH, _crouch_t)
-
-	# Sprint
-	var moving_fwd := move_input.y < -0.3
-	var want_sprint := can_act and Input.is_action_pressed("sprint") and moving_fwd and not crouching and not overloaded() and not exhausted and not weapons.is_aiming()
-	sprinting = want_sprint and is_on_floor()
+	# All movement is solved by DPM from this tick's intent.
+	var intent := intent_override if intent_override != null else _local_intent
+	if intent_override == null:
+		intent.read_local(can_act)
+	intent.yaw = _yaw
+	intent.pitch = _pitch
+	intent.aiming = weapons.is_aiming()
+	intent.busy = condition.using_item()
+	move_input = intent.move
+	var before := global_position
+	dpm.step(dt, intent)
+	crouching = dpm.state.stance != DPMState.Stance.STAND
+	sprinting = dpm.state.sprinting
 	if sprinting:
 		weapons.interrupt_for_sprint()
-
-	var base := WALK
-	if sprinting:
-		base = SPRINT
-	elif crouching:
-		base = CROUCH
-	if weapons.is_aiming():
-		base *= 0.62
-	if condition.using_item():
-		base *= 0.55
-	var target_speed := base * speed_mult()
-	var dir := (global_transform.basis * Vector3(move_input.x, 0, move_input.y))
-	dir.y = 0
-	if dir.length() > 1.0:
-		dir = dir.normalized()
-	var target := dir * target_speed
 	var hv := Vector3(velocity.x, 0, velocity.z)
-	if is_on_floor():
-		var rate := ACCEL if target.length() > hv.length() else DECEL
-		hv = hv.move_toward(target, rate * dt)
-	else:
-		hv = hv.move_toward(target, AIR_ACCEL * dt)
-		velocity.y -= 9.8 * dt
-		_fall_speed = maxf(_fall_speed, -velocity.y)
-
-	# Jump: costs stamina, not available when overloaded or carrying bulky salvage.
-	if can_act and Input.is_action_just_pressed("jump") and is_on_floor() and not crouching and stamina > 15.0 and not overloaded() and not carrying_bulky():
-		velocity.y = JUMP_V * (1.0 - 0.25 * clampf(load_factor(), 0.0, 1.0))
-		_spend_stamina(14.0)
-	velocity.x = hv.x
-	velocity.z = hv.z
-	var before := global_position
-	move_and_slide()
 	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
 	distance_moved += moved
+	if Input.is_action_just_pressed("dpm_debug"):
+		_toggle_dpm_debug()
+	if can_act and Input.is_action_just_pressed("view_toggle"):
+		view.toggle()
 
 	# Stamina
 	var lf := clampf(load_factor(), 0.0, 1.0)
 	if sprinting and hv.length() > 0.5:
-		var drain := 13.0 * (1.0 + lf) * (1.5 if carrying_bulky() else 1.0)
+		var drain := 13.0 * (1.0 + lf) * (1.5 if carrying_bulky() else 1.0) * helix.mod("sprint_drain_mult") * thermal.sprint_drain_mult() * LimbInjuries.drain_mult(Profile.injuries)
 		_spend_stamina(drain * dt)
 	else:
 		if _stamina_delay > 0.0:
@@ -244,20 +250,10 @@ func _physics_process(dt: float) -> void:
 		exhausted = false
 	stamina = minf(stamina, max_stamina)
 
-	# Landing
-	if is_on_floor() and not _was_on_floor:
-		if _fall_speed > 3.0:
-			_land_dip = clampf(_fall_speed * 0.02, 0.0, 0.12)
-			Sfx.play("land", -8.0)
-			Stimuli.emit(global_position, 8.0 + _fall_speed, "footstep", self)
-			if _fall_speed > 9.0:
-				condition.take_fall_damage((_fall_speed - 9.0) * 9.0)
-		_fall_speed = 0.0
-	_was_on_floor = is_on_floor()
-
 	# Footsteps and head motion
 	var speed := hv.length()
-	if is_on_floor() and speed > 0.3:
+	var eye := dpm.state.eye
+	if dpm.state.grounded and speed > 0.3 and dpm.state.action == DPMState.Action.NONE:
 		var stride := 2.0 if sprinting else (1.05 if crouching else 1.55)
 		_stride += moved
 		_bob_t += moved / stride * PI
@@ -270,6 +266,7 @@ func _physics_process(dt: float) -> void:
 	_land_dip = move_toward(_land_dip, 0.0, dt * 0.4)
 	head.position.y = eye + bob - _land_dip
 	camera.fov = lerpf(camera.fov, weapons.target_fov(), clampf(dt * 14.0, 0.0, 1.0))
+	view.physics_update(dt)
 
 	if can_act and Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
@@ -285,39 +282,36 @@ func _spend_stamina(n: float) -> void:
 		exhausted = true
 		Sfx.play("breath_heavy", -10.0)
 
-func _blocked_above() -> bool:
-	var q := PhysicsShapeQueryParameters3D.new()
-	var s := SphereShape3D.new()
-	s.radius = 0.3
-	q.shape = s
-	q.transform = Transform3D(Basis(), global_position + Vector3(0, STAND_H - 0.3, 0))
-	q.collision_mask = 1
-	q.exclude = [get_rid()]
-	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+## Mid-vault or mid-climb: the hands are busy and the weapon cannot be used.
+func traversing() -> bool:
+	return dpm != null and dpm.state.action in [DPMState.Action.VAULT, DPMState.Action.MANTLE]
 
-func _surface_below() -> String:
-	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.2, global_position + Vector3.DOWN * 0.4, 1)
-	q.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty():
-		return "concrete"
-	var c: Object = hit.collider
-	return c.get_meta("surface", "concrete") if c else "concrete"
+func _toggle_dpm_debug() -> void:
+	if _dpm_debug != null:
+		_dpm_debug.queue_free()
+		_dpm_debug = null
+		return
+	_dpm_debug = DPMDebug.new()
+	_dpm_debug.player = self
+	add_child(_dpm_debug)
 
 func _footstep(speed: float) -> void:
-	var surf := _surface_below()
+	var surf := dpm.state.surface
 	var vol := -14.0
 	var radius := 9.0
 	if sprinting:
 		vol = -7.0
 		radius = 20.0
+	elif dpm.state.stance == DPMState.Stance.PRONE:
+		vol = -26.0
+		radius = 1.5
 	elif crouching:
 		vol = -22.0
 		radius = 3.0
-	radius *= 1.0 + 0.4 * clampf(load_factor(), 0.0, 1.5)
+	radius *= surf.noise * (1.0 + 0.4 * clampf(load_factor(), 0.0, 1.5))
 	if carrying_bulky():
 		radius *= 1.2
-	Sfx.play("step_" + surf, vol, 0.12)
+	Sfx.play("step_" + surf.sound, vol, 0.12)
 	Stimuli.emit(global_position, radius, "footstep", self)
 
 # ------------------------------------------------------------------ interaction
@@ -398,6 +392,7 @@ func on_death() -> void:
 		return
 	dead = true
 	weapons.set_process(false)
+	view.set_third_person(false)
 	var tw := create_tween()
 	tw.tween_property(head, "position:y", 0.35, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(head, "rotation:z", deg_to_rad(70), 0.9)

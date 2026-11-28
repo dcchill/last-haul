@@ -10,12 +10,15 @@ const POPULATION := {"low": 0.65, "medium": 1.0, "high": 1.35}
 
 var conditions: Dictionary = {}
 var rng := RandomNumberGenerator.new()
-var zone: ZoneHalden
+var zone: Zone
 var player: Player
 var ballistics: Ballistics
+var thermal: ThermalWorld
+var machines: ThermalMachines
 var hud: Node
 var inventory_ui: Node
-var nav_region: NavigationRegion3D
+var nav_regions: Array = []
+var nav_ms := 0
 var debug_ai := false
 var finished := false
 var started := false
@@ -26,22 +29,40 @@ var stats := {"kills": {}, "damage_dealt": 0.0, "shots": 0, "hits": 0, "items_fo
 var infection_start: Dictionary = {}
 var health_start := 0.0
 var headless_test := false
+var _lod_t := 0.0
+var _nav_pending := 0
+var _nav_meshes: Array = []
+var _nav_t0 := 0
+
+## Baked navigation tiles per zone geometry key. Geography never changes, so a
+## session bakes each zone once.
+static var _nav_cache: Dictionary = {}
+const NAV_TILE := 120.0
+const NAV_BORDER := 1.0
+## Infected farther than this from the player sleep while calm.
+const AI_SLEEP_DIST := 120.0
+const AI_WAKE_DIST := 100.0
 
 ## Rolls raid conditions for a given raid number. Geography never changes.
 static func roll_conditions(raid_no: int, discoveries: Array) -> Dictionary:
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("halden-%d" % raid_no)
+	r.seed = hash("perimeter-%d" % raid_no)
 	var pop: String = ["low", "medium", "medium", "high"][r.randi() % 4]
-	var breach := r.randf() < 0.5 or "survivor_diary" in discoveries
-	return {
+	var drain := r.randf() < 0.5 or "survivor_diary" in discoveries
+	var ids: Array = ZonePerimeter.INSERTION_IDS
+	var insertion: String = ids[r.randi() % ids.size()]
+	var cond := {
 		"seed": r.randi(),
 		"population": pop,
-		"breach": breach,
-		"breach_known": "survivor_diary" in discoveries,
+		"insertion": insertion,
+		"drain": drain,
+		"drain_known": "survivor_diary" in discoveries,
 		"time": "dusk" if r.randf() < 0.3 else "day",
 		"weather": "fog" if r.randf() < 0.25 else "clear",
 		"raid_no": raid_no,
 	}
+	cond["climate"] = Climate.roll(raid_no, cond.time)
+	return cond
 
 func setup(cond: Dictionary) -> void:
 	conditions = cond
@@ -56,10 +77,27 @@ func _ready() -> void:
 	ballistics = Ballistics.new()
 	ballistics.name = "Ballistics"
 	add_child(ballistics)
-	zone = ZoneHalden.new()
+	zone = make_zone()
 	add_child(zone)
 	zone.build(rng, conditions)
+	thermal = ThermalWorld.new()
+	add_child(thermal)
+	thermal.setup(conditions, zone.thermal_rooms, headless_test)
+	thermal.link_doors(get_tree().get_nodes_in_group("doors"))
+	# Test raids stay machine-free unless they ask for a real climate.
+	if not headless_test or conditions.get("climate_forced", false):
+		machines = ThermalMachines.new()
+		add_child(machines)
+		machines.setup(thermal, zone, int(conditions.get("raid_no", 1)))
+	if OS.is_debug_build() and not headless_test:
+		var dbg := ThermalDebug.new()
+		dbg.world = thermal
+		dbg.raid = self
+		add_child(dbg)
 	_bake_navigation()
+
+static func make_zone() -> Zone:
+	return ZonePerimeter.new()
 
 func _exit_tree() -> void:
 	if Game.raid == self:
@@ -68,8 +106,7 @@ func _exit_tree() -> void:
 	Sfx.set_muffled(false)
 	Sfx.world_root = null
 
-func _bake_navigation() -> void:
-	nav_region = NavigationRegion3D.new()
+static func _nav_template() -> NavigationMesh:
 	var nm := NavigationMesh.new()
 	nm.cell_size = 0.2
 	nm.cell_height = 0.1
@@ -78,25 +115,86 @@ func _bake_navigation() -> void:
 	nm.agent_max_climb = 0.35
 	nm.agent_max_slope = 42.0
 	nm.region_min_size = 4.0
+	nm.edge_max_error = 1.0
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
-	nm.filter_baking_aabb = AABB(Vector3(-106, -2, -89), Vector3(208, 16, 178))
-	add_child(nav_region)
-	var src := NavigationMeshSourceGeometryData3D.new()
-	NavigationServer3D.parse_source_geometry_data(nm, src, zone)
-	NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func():
-		_on_nav_baked.call_deferred(nm))
+	# Watershed partitioning drops the narrow stair flights and landings inside
+	# U-stair cores once the agent radius is eroded; monotone keeps them.
+	nm.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_MONOTONE
+	return nm
 
-func _on_nav_baked(nm: NavigationMesh) -> void:
+## Bakes the zone in tiles on worker threads. Tiles share edges exactly (border
+## size plus aligned bounds), so the regions connect into one walkable map.
+func _bake_navigation() -> void:
+	_nav_t0 = Time.get_ticks_msec()
+	var key := zone.nav_key()
+	if _nav_cache.has(key):
+		for nm in _nav_cache[key]:
+			_add_nav_region(nm)
+		_on_nav_ready()
+		return
+	var src := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(_nav_template(), src, zone)
+	var full := zone.nav_aabb()
+	var nx := maxi(1, ceili(full.size.x / NAV_TILE))
+	var nz := maxi(1, ceili(full.size.z / NAV_TILE))
+	# Align tile edges to the cell grid.
+	var tw := ceilf(full.size.x / nx / 0.2) * 0.2
+	var td := ceilf(full.size.z / nz / 0.2) * 0.2
+	var ox := floorf(full.position.x / 0.2) * 0.2
+	var oz := floorf(full.position.z / 0.2) * 0.2
+	_nav_pending = nx * nz
+	_nav_meshes.clear()
+	for ix in nx:
+		for iz in nz:
+			var nm := _nav_template()
+			# The border is carved inward from the filter box, so grow the box by it:
+			# the baked polygons then end exactly on the tile edge.
+			nm.border_size = NAV_BORDER
+			nm.filter_baking_aabb = AABB(Vector3(ox + ix * tw - NAV_BORDER, full.position.y, oz + iz * td - NAV_BORDER), Vector3(tw + NAV_BORDER * 2.0, full.size.y, td + NAV_BORDER * 2.0))
+			NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func():
+				_on_tile_baked.call_deferred(nm, key))
+
+func _on_tile_baked(nm: NavigationMesh, key: String) -> void:
 	if not is_inside_tree():
 		return
-	nav_region.navigation_mesh = nm
-	# Wait until the navigation map has synced the new region before agents query paths.
+	_nav_meshes.append(nm)
+	_nav_pending -= 1
+	if _nav_pending > 0:
+		return
+	_nav_cache[key] = _nav_meshes.duplicate()
+	for m in _nav_meshes:
+		_add_nav_region(m)
+	_on_nav_ready()
+
+func _add_nav_region(nm: NavigationMesh) -> void:
+	var reg := NavigationRegion3D.new()
+	reg.navigation_mesh = nm
+	add_child(reg)
+	nav_regions.append(reg)
+
+func nav_polygon_count() -> int:
+	var n := 0
+	for reg in nav_regions:
+		n += reg.navigation_mesh.get_polygon_count()
+	return n
+
+func _on_nav_ready() -> void:
+	if not is_inside_tree():
+		return
+	# Wait until the navigation map has synced the new regions before agents query
+	# paths. Maps sync asynchronously, and a map reused from an earlier raid already
+	# has an iteration id, so require two fresh iterations and a mesh at the spawn.
 	var map := get_world_3d().navigation_map
+	var it0 := NavigationServer3D.map_get_iteration_id(map)
+	var probe := zone.player_spawn.origin
 	for i in 240:
 		await get_tree().physics_frame
-		if NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_closest_point(map, zone.player_spawn.origin).distance_to(zone.player_spawn.origin) < 2.0:
+		if not is_inside_tree():
+			return
+		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 2.0:
 			break
+	nav_ms = Time.get_ticks_msec() - _nav_t0
 	_spawn_player()
 	_spawn_infected()
 	infection_start = Profile.infection.duplicate()
@@ -155,6 +253,34 @@ func _process(dt: float) -> void:
 	elapsed += dt
 	if Input.is_action_just_pressed("debug_ai"):
 		debug_ai = not debug_ai
+	_update_ai_lod(dt)
+
+## Distant calm infected stop simulating until the player approaches or a
+## stimulus reaches them (see Infected.on_stimulus).
+var _ai_heat_phase := 0
+var _ai_sample := ThermalSample.new()
+
+func _update_ai_lod(dt: float) -> void:
+	_lod_t -= dt
+	if _lod_t > 0.0 or player == null:
+		return
+	_lod_t = 0.25
+	var pp := player.global_position
+	_ai_heat_phase = (_ai_heat_phase + 1) % 4
+	var index := -1
+	for e in infected:
+		index += 1
+		if not is_instance_valid(e) or e.state == Infected.S.DEAD:
+			continue
+		# Each actor's temperature updates once a second, spread across four ticks.
+		if thermal != null and index % 4 == _ai_heat_phase:
+			e.thermal_update(thermal, _ai_sample, 1.0)
+		var d2: float = e.global_position.distance_squared_to(pp)
+		if e.sleeping:
+			if d2 < AI_WAKE_DIST * AI_WAKE_DIST:
+				e.wake_ai()
+		elif d2 > AI_SLEEP_DIST * AI_SLEEP_DIST and e.can_sleep():
+			e.sleep_ai()
 
 # ------------------------------------------------------------------ world callbacks
 
@@ -164,6 +290,11 @@ func notify(text: String, kind := "info") -> void:
 
 func open_container(c: LootContainer) -> void:
 	stats.containers_searched += 1
+	if thermal != null and not c.has_meta("thermal_seen"):
+		c.set_meta("thermal_seen", true)
+		var here := ThermalSample.new()
+		thermal.sample(c.global_position + Vector3.UP * 0.5, here)
+		ItemThermal.expose_loot(c.grid, here.effective_c())
 	if inventory_ui:
 		inventory_ui.open_with_container(c)
 
@@ -235,8 +366,12 @@ func build_result(outcome: String, where: String) -> Dictionary:
 		"health_before": health_start,
 		"health_after": Profile.health,
 		"death_cause": player.get_meta("death_cause", "") if player else "",
+		"climate": String(thermal.climate.get("name", "")) if thermal else "",
+		"core_min": player.thermal.core_min if player and player.thermal else 37.0,
+		"core_max": player.thermal.core_max if player and player.thermal else 37.0,
 		"conditions": conditions.duplicate(),
 		"power_restored": stats.power_restored,
+		"helix_activations": player.helix.activations if player else 0,
 	}
 
 func _finish(outcome: String, where: String) -> void:

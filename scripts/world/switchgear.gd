@@ -1,7 +1,7 @@
 class_name Switchgear
 extends Node3D
-## Substation switchgear. Installing a Relay Fuse and restarting power is a loud,
-## lengthy job that unlocks the freight lift extraction.
+## Utility-yard switchgear. Installing a Relay Fuse and restarting power is a loud,
+## lengthy job that unlocks the extractions in `unlocks` (the helipad beacon).
 
 signal powered
 
@@ -46,7 +46,7 @@ func interact(p) -> void:
 	for e in unlocks:
 		e.unlock()
 	if Game.raid:
-		Game.raid.notify("Power restored. The freight lift is live, and everything nearby heard it.", "good")
+		Game.raid.notify("Power restored. The helipad beacon is live, and everything nearby heard it.", "good")
 		Game.raid.stats.power_restored = true
 	powered.emit()
 

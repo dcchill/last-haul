@@ -3,6 +3,8 @@ extends Node3D
 ## Hinged door. Blocks movement, sight and (weakly) bullets. Infected can force
 ## doors open, which is loud and slow — closing a door buys time.
 
+signal toggled(is_open: bool)
+
 var is_open := false
 var width := 1.0
 var height := 2.1
@@ -11,6 +13,9 @@ var _swing := 1.0
 var _tween: Tween
 var material := "wood"
 var label := "door"
+
+## Doors are drawn only this close to the camera.
+const VIS_RANGE := 55.0
 
 ## Origin is the hinge at floor level; the door spans +X.
 func setup(w: float, h: float, mat := "wood", open := false, swing := 1.0) -> void:
@@ -38,7 +43,12 @@ func setup(w: float, h: float, mat := "wood", open := false, swing := 1.0) -> vo
 		mk.box("steel", Vector3(w * 0.5, h * 0.45, 0.03), Vector3(w * 0.7, 0.04, 0.04))
 	for z in [-0.04, 0.04]:
 		mk.box("steel", Vector3(w - 0.1, 1.0, z), Vector3(0.12, 0.025, 0.025))
-	panel.add_child(mk.build_instance())
+	var mi := mk.build_instance()
+	mi.visibility_range_end = VIS_RANGE
+	mi.visibility_range_end_margin = 5.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	panel.add_child(mi)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(w - 0.04, h - 0.04, 0.06)
@@ -58,6 +68,7 @@ func interact(p) -> void:
 
 func toggle(from_pos: Vector3, forced: bool) -> void:
 	is_open = not is_open
+	toggled.emit(is_open)
 	var target := 0.0
 	if is_open:
 		# Swing away from whoever opens it.
