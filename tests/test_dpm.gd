@@ -467,6 +467,125 @@ func test_gait_keeps_feet_grounded_and_in_reach() -> void:
 		i.sprint = false
 	await _done(a)
 
+## Runs the pose for some ticks and returns the farthest any foot got from its hip, level.
+func _leg_spread(a: DPMArena, ticks: int) -> float:
+	var b: DPMBody = a.player.body
+	var far := 0.0
+	for n in ticks:
+		a.player.stamina = a.player.max_stamina
+		await _pose_ticks(a, 1)
+		var inv := b.global_transform.affine_inverse()
+		for i in 2:
+			var hip: Vector3 = b.joints["hip_l" if i == 0 else "hip_r"]
+			var foot: Vector3 = inv * b.feet[i].plant
+			far = maxf(far, Vector2(foot.x - hip.x, foot.z - hip.z).length())
+	return far
+
+func test_legs_stay_under_the_body_in_every_direction() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	var i: DPMIntent = p.intent_override
+	for mode in ["walk", "sprint", "crouch"]:
+		for n in 8:
+			var dir := Vector2(0, -1).rotated(n * PI / 4.0)
+			await _put(a, "flat", 20)
+			i.crouch = mode == "crouch"
+			i.sprint = mode == "sprint"
+			await _pose_ticks(a, 20)
+			i.move = dir
+			var far := await _leg_spread(a, 90)
+			t.check(far < 0.56, "%s %d deg: feet stay near the hips (%.2f m)" % [mode, n * 45, far])
+			t.check(p.body._rate * 2.0 < 3.8, "%s %d deg: cadence stays human (%.2f)" % [mode, n * 45, p.body._rate * 2.0])
+	await _done(a)
+
+func test_legs_keep_up_with_starts_stops_and_reversals() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	var i: DPMIntent = p.intent_override
+	await _put(a, "flat", 20)
+	await _pose_ticks(a, 20)
+	i.move = Vector2(1, 0)
+	var first := -1
+	for n in 12:
+		await _pose_ticks(a, 1)
+		if first < 0 and (p.body.feet[0].swinging or p.body.feet[1].swinging):
+			first = n
+	t.check(first >= 0 and first <= 3, "the first step begins at once (tick %d)" % first)
+	var far := 0.0
+	for n in 6:
+		i.move.x = -i.move.x
+		far = maxf(far, await _leg_spread(a, 22))
+	t.check(far < 0.6, "legs follow left-right reversals (%.2f m)" % far)
+	i.move = Vector2.ZERO
+	far = await _leg_spread(a, 40)
+	t.check(far < 0.6, "legs follow a stop (%.2f m)" % far)
+	far = await _leg_spread(a, 5)
+	t.check(far < 0.3, "the feet settle under the body (%.2f m)" % far)
+	await _done(a)
+
+func test_strafing_turns_the_hips_but_not_the_aim() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	await _put(a, "flat", 20)
+	await _pose_ticks(a, 20)
+	p.intent_override.move = Vector2(1, 0)
+	await _pose_ticks(a, 50)
+	var j := p.body.joints
+	t.check(absf(p.body._hip_yaw) > 0.6, "hips turn toward a strafe (%.2f)" % p.body._hip_yaw)
+	t.check((j.aim_basis as Basis).z.angle_to(Vector3.BACK) < 0.02, "the weapon still points where the camera does")
+	t.check((j.torso as Basis).x.angle_to(Vector3.RIGHT) < 0.35, "the chest keeps facing the aim")
+	await _done(a)
+
+func test_planted_boots_do_not_spin_in_place() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	await _put(a, "flat", 20)
+	await _pose_ticks(a, 30)
+	var f: DPMBody.Foot = p.body.feet[0]
+	var held := f.yaw
+	p._yaw = 0.25
+	await _pose_ticks(a, 30)
+	t.check(absf(f.yaw - held) < 0.01, "a small turn leaves the boots planted")
+	p._yaw = 1.4
+	var stepped := false
+	for n in 60:
+		await _pose_ticks(a, 1)
+		stepped = stepped or f.swinging
+	t.check(stepped, "a large turn steps around")
+	t.check(absf(wrapf(f.yaw - p.dpm.state.body_yaw, -PI, PI)) < p.dpm.cfg.foot_yaw_limit, "toes come back in line")
+	await _done(a)
+
+func test_stairs_keep_the_pelvis_steady_and_walls_stop_feet() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	var b: DPMBody = p.body
+	await _put(a, "stairs", 20)
+	await _pose_ticks(a, 20)
+	p.intent_override.move = Vector2(0, -1)
+	var jump := 0.0
+	var low := INF
+	var last := b.global_position.y + float(b.joints.pelvis.y)
+	for n in 85:
+		await _pose_ticks(a, 1)
+		var y := b.global_position.y + float(b.joints.pelvis.y)
+		jump = maxf(jump, absf(y - last))
+		low = minf(low, b.joints.pelvis.y)
+		last = y
+	t.check(jump < 0.12, "the pelvis does not hop with each tread (%.3f m)" % jump)
+	t.check(low > 0.3, "climbing does not fold the body down (%.2f m)" % low)
+	await _put(a, "corridor", 20)
+	await _pose_ticks(a, 20)
+	p.global_position.z = 24.0
+	p.intent_override.move = Vector2(1, 0)
+	await _pose_ticks(a, 30)
+	var out := 0.0
+	for n in 40:
+		await _pose_ticks(a, 1)
+		for foot in b.feet:
+			out = maxf(out, foot.plant.x)
+	t.check(out < 30.45, "feet stay on this side of a wall (%.2f)" % out)
+	await _done(a)
+
 func test_body_leans_with_real_acceleration() -> void:
 	var a: DPMArena = await _arena()
 	var p := a.player
