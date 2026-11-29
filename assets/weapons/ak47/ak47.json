@@ -1,28 +1,61 @@
 {
-  "real": "Quaternius AssaultRifle_2 (CC0), cmodel remake",
+  "real": "AK-47, built by tools/weapons/ak47/build_ak47.py",
   "length": 0.88,
   "sight_kind": "iron",
   "round": "",
+  "forward": "-z",
+  "origin": [
+    -0.064,
+    -0.087,
+    0.0
+  ],
+  "parts": {
+    "Body": [
+      "Receiver",
+      "DustCover",
+      "Stock",
+      "PistolGrip",
+      "TriggerGuard",
+      "LowerHandguard",
+      "UpperHandguard",
+      "Barrel",
+      "FrontSight",
+      "RearSight",
+      "Muzzle",
+      "SelectorLever",
+      "SlingLoopFront",
+      "SlingLoopRear"
+    ],
+    "Mag": [
+      "Magazine"
+    ],
+    "Action": [
+      "ChargingHandle"
+    ],
+    "Trigger": [
+      "Trigger"
+    ]
+  },
   "markers": {
     "Muzzle": [
-      0.5343,
-      0.0002,
+      0.534,
+      0.0,
       0.0
     ],
     "Sight": [
-      0.124,
-      0.049,
+      0.118,
+      0.054,
       0.0
     ],
     "GripR": [
-      -0.0502,
-      -0.0575,
-      0.0
+      -0.06,
+      -0.072,
+      0
     ],
     "GripL": [
-      0.2414,
-      -0.0143,
-      0.0
+      0.24,
+      -0.022,
+      0
     ]
   }
 }

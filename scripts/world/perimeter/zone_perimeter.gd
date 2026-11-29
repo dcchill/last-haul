@@ -252,7 +252,7 @@ func _containment() -> void:
 			1: p = Vector2(r.randf_range(-380, 380), r.randf_range(212, 232))
 			2: p = Vector2(r.randf_range(-380, -352), r.randf_range(-230, 230))
 			3: p = Vector2(r.randf_range(352, 380), r.randf_range(-230, 230))
-		var kind := "tree_pine" if r.randf() < 0.65 else "tree_oak"
+		var kind := "tree_spruce" if r.randf() < 0.65 else "tree_fir"
 		prop(self, kind, Vector3(p.x, 0, p.y), r.randf_range(0, 360), false, r.randf_range(1.0, 1.6))
 
 # ================================================================== insertions
@@ -318,7 +318,7 @@ func _vegetation() -> void:
 			if not is_clear(p, 1.5):
 				continue
 			var roll := r.randf()
-			var kind := "tree_pine" if roll < 0.55 else ("tree_oak" if roll < 0.93 else "tree_dead")
+			var kind := "tree_spruce" if roll < 0.55 else ("tree_fir" if roll < 0.93 else "tree_dead")
 			prop(self, kind, Vector3(p.x, 0, p.y), r.randf_range(0, 360), true, r.randf_range(0.85, 1.35))
 		for i in int(area * float(st[2]) / 100.0):
 			var p := Vector2(r.randf_range(rect.position.x, rect.end.x), r.randf_range(rect.position.y, rect.end.y))

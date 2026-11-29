@@ -57,6 +57,7 @@ var _arm_l_base := Vector3.ZERO
 var _mag_rest := Vector3.ZERO
 var _mag_rest_rot := Vector3.ZERO
 var _act_rest := Vector3.ZERO
+var _cycle_tween: Tween
 var _semi_ready := true
 var _needs_pump := false
 var _reload_empty := false
@@ -511,17 +512,27 @@ func _fire() -> void:
 	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
 	player.condition.on_own_shot(float(wdef.noise))
 	if bool(wdef.get("slide", wdef.model == "pistol")):
-		var act := model.get_node_or_null("Action")
-		if act:
-			var tw := create_tween()
-			tw.tween_property(act, "position:z", 0.035, 0.03)
-			tw.tween_property(act, "position:z", 0.0, 0.07)
+		_cycle_action(0.035, 0.03, 0.07)
+	elif bool(wdef.get("cycle_action", false)):
+		# Charging handle: out and back inside one cycle, so automatic fire stays in step.
+		_cycle_action(0.055, _fire_cd * 0.3, _fire_cd * 0.55)
 	if wdef.mode == "pump":
 		_needs_pump = true
 		get_tree().create_timer(0.18).timeout.connect(func():
 			if is_instance_valid(self) and _needs_pump and state == "idle" and stack and stack.rounds >= 0:
 				_pump())
 	fired.emit(stack.id)
+
+## Slide or charging handle kicked back by a shot, relative to where it rests.
+func _cycle_action(travel: float, back: float, forward: float) -> void:
+	var act := model.get_node_or_null("Action") as Node3D
+	if act == null:
+		return
+	if _cycle_tween != null and _cycle_tween.is_valid():
+		_cycle_tween.kill()
+	_cycle_tween = act.create_tween()
+	_cycle_tween.tween_property(act, "position:z", _act_rest.z + travel, back)
+	_cycle_tween.tween_property(act, "position:z", _act_rest.z, forward)
 
 func _pump() -> void:
 	if state != "idle":
@@ -933,6 +944,10 @@ func _detect_body_events() -> void:
 func _animate_parts(dt: float) -> void:
 	var mag := model.get_node_or_null("Mag") as Node3D
 	var act := model.get_node_or_null("Action") as Node3D
+	var trigger := model.get_node_or_null("Trigger") as Node3D
+	if trigger:
+		var pulled := not _semi_ready and Input.is_action_pressed("fire")
+		trigger.rotation.x = move_toward(trigger.rotation.x, deg_to_rad(-18.0) if pulled else 0.0, dt * 8.0)
 	var hand_target := _arm_l_base
 	var mag_style: bool = wdef.get("reload_style", "mag") == "mag"
 	if mag_style and mag:
@@ -972,6 +987,8 @@ func _animate_parts(dt: float) -> void:
 				var rack := _bump(f, 0.72, 0.96)
 				hand_target = hand_target.lerp(_act_rest + Vector3(-0.03, 0.0, 0.03), rack)
 				act.position.z = _act_rest.z + 0.055 * _bump(f, 0.8, 0.92)
+		elif act and (_cycle_tween == null or not _cycle_tween.is_valid()):
+			act.position = _act_rest  # a cancelled reload must not leave the action open
 	elif not mag_style and act:
 		# Pump: the support hand rides the fore-end, or feeds shells.
 		hand_target = _arm_l_base + (act.position - _act_rest)

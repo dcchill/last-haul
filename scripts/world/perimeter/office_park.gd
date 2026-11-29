@@ -251,7 +251,7 @@ func _b_grounds() -> void:
 	z.prop(root, "tent_mil", Vector3(282, 0, -66.0), 0)
 	z.container(root, "crate_mil", Vector3(286, 0, -62.0), 0, "Screening Supplies", "medical_cabinet")
 	for i in 3:
-		z.prop(root, "tree_oak", Vector3(212.0 + i * 6.0, 0, -66.0), i * 70.0, true, 1.1)
+		z.prop(root, "tree_fir", Vector3(212.0 + i * 6.0, 0, -66.0), i * 70.0, true, 1.1)
 	# Drives into the podium from Central Avenue and the East Ring Road.
 	var dz := b.c0 + 1.5
 	pv.slab("asphalt", Rect2(160, dz, B.position.x - 160 + 0.2, 6.0))

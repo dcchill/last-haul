@@ -8,6 +8,7 @@ extends RefCounted
 
 static var _cache: Dictionary = {}
 const SURFACE_SHADER := preload("res://shaders/surface.gdshader")
+const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
 const GRIME_TEX := preload("res://assets/textures/grime.png")
 
 ## Desaturation applied to every tint except functional accents, so the world
@@ -42,7 +43,7 @@ const TEX := {
 	"steel_dark": ["metal_worn", 1.0, 0.4], "steel": ["metal_worn", 1.0, 0.4],
 	"brass": ["metal_worn", 1.0, 0.3], "chrome": ["metal_worn", 1.0, 0.25],
 	"wood": ["wood", 1.0, 1.0], "wood_dark": ["wood", 1.0, 1.0], "plywood": ["wood", 0.6, 0.7],
-	"cardboard": ["wood", 1.5, 0.35], "bark": ["wood", 1.2, 0.8],
+	"cardboard": ["wood", 1.5, 0.35], "bark": ["wood", 1.2, 0.8], "bark_conifer": ["wood", 0.8, 0.5],
 	"wood_floor": ["wood_floor", 0.8, 1.0],
 	"carpet": ["carpet", 1.0, 1.0], "carpet_red": ["carpet", 1.0, 1.0],
 	"fabric_olive": ["fabric", 2.0, 0.8], "fabric_tan": ["fabric", 2.0, 0.8],
@@ -124,6 +125,12 @@ const DEFS := {
 	"vegetation": [Color(0.24, 0.29, 0.19), 0.9, 0.0, "obj"],
 	"vegetation_dark": [Color(0.16, 0.22, 0.13), 0.9, 0.0, "obj"],
 	"bark": [Color(0.27, 0.22, 0.17), 1.0, 0.0, "obj"],
+	# Conifers (TreeModels)
+	"bark_conifer": [Color(0.44, 0.29, 0.22), 1.0, 0.0, "obj"],
+	"needles_spruce": [Color(0.41, 0.46, 0.17), 1.0, 0.0, "foliage"],
+	"needles_fir": [Color(0.34, 0.47, 0.20), 1.0, 0.0, "foliage"],
+	"needles_orange": [Color(0.82, 0.40, 0.17), 1.0, 0.0, "foliage"],
+	"needles_amber": [Color(0.68, 0.42, 0.14), 1.0, 0.0, "foliage"],
 	# Outbreak Perimeter: residential, civic and street finishes
 	"siding_white": [Color(0.64, 0.62, 0.55), 0.9, 0.0, "world"],
 	"siding_blue": [Color(0.40, 0.48, 0.54), 0.9, 0.0, "world"],
@@ -208,6 +215,11 @@ static func get_mat(key: String) -> Material:
 		var d: Array = DEFS[key]
 		if d[3] in ["world", "obj"]:
 			m = _surface(key, d)
+		elif d[3] == "foliage":
+			var fm := ShaderMaterial.new()
+			fm.shader = FOLIAGE_SHADER
+			fm.set_shader_parameter("tint", tint(key))
+			m = fm
 		else:
 			var sm := StandardMaterial3D.new()
 			sm.albedo_color = tint(key)

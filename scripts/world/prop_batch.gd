@@ -30,7 +30,7 @@ static func _cell_size(aabb: AABB) -> float:
 
 func add(kind: String, xf: Transform3D, solid: bool) -> void:
 	var e := Props.entry(kind)
-	var cs := _cell_size(e.mesh.get_aabb())
+	var cs := TreeModels.LOD_CELL if e.has("lod") else _cell_size(e.mesh.get_aabb())
 	var key := "%s|%d|%d" % [kind, int(floor(xf.origin.x / cs)), int(floor(xf.origin.z / cs))]
 	if not _groups.has(key):
 		_groups[key] = {"kind": kind, "xforms": [], "solid": []}
@@ -43,25 +43,38 @@ func count() -> int:
 		n += _groups[k].xforms.size()
 	return n
 
+func _instances(mesh: Mesh, xforms: Array) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	return mmi
+
 func flush() -> void:
 	for key in _groups:
 		var g: Dictionary = _groups[key]
 		var e := Props.entry(g.kind)
 		var mesh: ArrayMesh = e.mesh
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = g.xforms.size()
-		for i in g.xforms.size():
-			mm.set_instance_transform(i, g.xforms[i])
-		var mmi := MultiMeshInstance3D.new()
+		var mmi := _instances(mesh, g.xforms)
 		mmi.name = "Batch_" + key.replace("|", "_").replace("-", "m")
-		mmi.multimesh = mm
 		var vr := vis_range(mesh.get_aabb())
 		if vr > 0.0:
 			mmi.visibility_range_end = vr
 			mmi.visibility_range_end_margin = 8.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if e.has("lod"):
+			var far := _instances(e.lod, g.xforms)
+			far.name = "Lod_" + mmi.name.substr(6)
+			far.visibility_range_begin = TreeModels.LOD_RANGE
+			far.visibility_range_begin_margin = 4.0
+			far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = TreeModels.LOD_RANGE
+			mmi.visibility_range_end_margin = 4.0
+			zone.add_child(far)
 		if not e.info.shadow:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		zone.add_child(mmi)

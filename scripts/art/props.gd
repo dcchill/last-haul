@@ -50,6 +50,8 @@ static func entry(kind: String) -> Dictionary:
 		if kind.contains("#"):
 			PropVariants.apply(kind.get_slice("#", 1).split(","), kind, mk, cols, info)
 		_cache[kind] = {"mesh": mk.build(), "cols": cols, "info": info}
+		if TreeModels.is_tree(kind.get_slice("#", 0)):
+			_cache[kind].merge(TreeModels.finish(kind, _cache[kind].mesh), true)
 	return _cache[kind]
 
 static func _draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> void:
@@ -450,31 +452,6 @@ static func _draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> v
 			info.surface = "wood"
 			info.pen = 12.0
 		# ---------------------------------------------------------- vegetation
-		"tree_pine":
-			mk.tube("bark", Vector3(0, 0, 0), Vector3(0, 7.5, 0), 0.22, 0.08, 6)
-			for i in 5:
-				var y := 2.0 + i * 1.15
-				var r := 2.1 - i * 0.38
-				mk.tube("vegetation_dark" if i % 2 else "vegetation", Vector3(0, y, 0), Vector3(0, y + 1.7, 0), r, 0.05, 7, true, i * 0.4)
-			cols.append([Vector3(0, 2.0, 0), Vector3(0.45, 4.0, 0.45)])
-			info.surface = "wood"
-			info.pen = 9999.0
-		"tree_oak":
-			mk.tube("bark", Vector3(0, 0, 0), Vector3(0.2, 3.2, 0), 0.28, 0.18, 7)
-			mk.tube("bark", Vector3(0.2, 2.6, 0), Vector3(1.3, 3.8, 0.3), 0.12, 0.06, 5)
-			mk.tube("bark", Vector3(0.1, 2.8, 0), Vector3(-1.0, 4.0, -0.4), 0.12, 0.06, 5)
-			mk.sphere("vegetation", Vector3(0.2, 4.6, 0), Vector3(2.4, 1.7, 2.2), 1)
-			mk.sphere("vegetation_dark", Vector3(1.4, 4.0, 0.5), Vector3(1.4, 1.1, 1.3), 0)
-			mk.sphere("vegetation_dark", Vector3(-1.2, 4.2, -0.6), Vector3(1.3, 1.0, 1.4), 0)
-			cols.append([Vector3(0, 1.6, 0), Vector3(0.55, 3.2, 0.55)])
-			info.surface = "wood"
-			info.pen = 9999.0
-		"tree_dead":
-			mk.tube("bark", Vector3(0, 0, 0), Vector3(0, 5.0, 0.2), 0.2, 0.05, 6)
-			mk.tube("bark", Vector3(0, 2.5, 0.1), Vector3(1.2, 3.8, 0.1), 0.08, 0.02, 4)
-			mk.tube("bark", Vector3(0, 3.4, 0.15), Vector3(-0.9, 4.4, -0.2), 0.06, 0.02, 4)
-			cols.append([Vector3(0, 2.0, 0), Vector3(0.4, 4.0, 0.4)])
-			info.surface = "wood"
 		"bush":
 			mk.sphere("vegetation", Vector3(0, 0.45, 0), Vector3(0.9, 0.55, 0.8), 1)
 			mk.sphere("vegetation_dark", Vector3(0.5, 0.35, 0.3), Vector3(0.55, 0.4, 0.5), 0)
@@ -491,7 +468,9 @@ static func _draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> v
 				mk.tube("grass_dry" if i % 2 else "grass", Vector3(cos(a) * 0.1, 0, sin(a) * 0.1), Vector3(cos(a) * 0.3, 0.45, sin(a) * 0.3), 0.06, 0.0, 3)
 			info.shadow = false
 		_:
-			if not PropsUrban.draw(kind, mk, cols, info) and not PropsCatalog.draw(kind, mk, cols, info):
+			if TreeModels.is_tree(kind):
+				TreeModels.draw(kind, mk, cols, info)
+			elif not PropsUrban.draw(kind, mk, cols, info) and not PropsCatalog.draw(kind, mk, cols, info):
 				push_warning("Props: unknown prop %s" % kind)
 				unknown[kind] = true
 				mk.box("cardboard", Vector3(0, 0.25, 0), Vector3(0.5, 0.5, 0.5))

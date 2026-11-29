@@ -104,3 +104,29 @@ func test_container_behaviour() -> void:
 	hidden.discovered = true
 	t.check(hidden.get_prompt(null) != "", "discovered cache can be searched")
 	host.queue_free()
+
+func test_tree_models() -> void:
+	for name in TreeModels.MODELS:
+		var e := Props.entry("tree_" + name)
+		var full := _verts(e.mesh) / 3
+		var lod := _verts(e.lod) / 3
+		t.check(full >= 200 and full <= 1200, "%s has %d tris" % [name, full])
+		t.check(lod >= 150 and lod <= 350, "%s LOD has %d tris" % [name, lod])
+		t.check(absf(e.mesh.get_aabb().end.y - e.lod.get_aabb().end.y) < 0.5, "%s LOD is as tall as the tree" % name)
+		t.check(absf(e.mesh.get_aabb().position.y) < 0.3, "%s stands on the ground" % name)
+		for mesh: ArrayMesh in [e.mesh, e.lod]:
+			for i in mesh.get_surface_count():
+				t.check(Mats.DEFS.has(mesh.surface_get_name(i)), "%s material %s" % [name, mesh.surface_get_name(i)])
+		t.eq(e.cols.size(), 1, "%s has one trunk collider" % name)
+		t.check(e.cols[0][1].x < 0.6 and e.cols[0][1].y > 3.0, "%s collider wraps the trunk" % name)
+
+func test_tree_choice_is_deterministic() -> void:
+	for family in TreeModels.FAMILIES:
+		var seen := {}
+		for i in 400:
+			var p := Vector3(i * 7.3 - 300.0, 0, i * 3.1 - 200.0)
+			var k := TreeModels.pick(family, p)
+			t.eq(k, TreeModels.pick(family, p), "same place, same tree")
+			seen[k] = true
+		var f: Dictionary = TreeModels.FAMILIES[family]
+		t.eq(seen.size(), f.models.size() + (1 if f.autumn != "" else 0), "%s uses all its models" % family)

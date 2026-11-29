@@ -1,14 +1,14 @@
 # Weapon models
 
-Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppressors, bipods, lights or foregrips. Each one is a cmodel remake (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) of a gun from Quaternius' *Ultimate Gun Pack*, which is CC0 1.0 (public domain, no attribution required). The pack is at https://quaternius.itch.io/50-lowpoly-guns and https://opengameart.org/content/low-poly-guns-pack. Attachments are stripped from the source in 3D before the remake (`--accessories`), and the remake is matched back to the bare source. The in-game names stay fictional.
+Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppressors, bipods, lights or foregrips. Except for the AK-47 and the UMP-45 (`smg`), each one is a cmodel remake (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) of a gun from Quaternius' *Ultimate Gun Pack*, which is CC0 1.0 (public domain, no attribution required). The pack is at https://quaternius.itch.io/50-lowpoly-guns and https://opengameart.org/content/low-poly-guns-pack. Attachments are stripped from the source in 3D before the remake (`--accessories`), and the remake is matched back to the bare source. The in-game names stay fictional.
 
 | `model` | Game weapon | CC0 source | cmodel output | Length | Sights |
 |---|---|---|---|---|---|
 | `pistol` | P9 Service Pistol | Pistol_3 | qt_pistol3 | 0.19 m | iron |
 | `m1911` | M1911 Pistol | Pistol_1 | qt_pistol1 | 0.21 m | iron |
-| `smg` | K-45 Hornet | SubmachineGun_1 | qt_smg1 | 0.50 m | iron |
+| `smg` | K-45 Hornet (a UMP-45) | none: original, built by script (below) | n/a | 0.69 m | iron |
 | `m4` | M4A1 Carbine | AssaultRifle2_1 | qt_carbine1 | 0.84 m | iron |
-| `ak47` | AK-47 | AssaultRifle_2 | qt_ak2 | 0.88 m | iron |
+| `ak47` | AK-47 | none: original, built by script (below) | n/a | 0.88 m | iron |
 | `rem700` | Model 700 Hunting Rifle | SniperRifle_1, scope stripped | qt_sniper1 | 1.10 m | iron |
 | `rifle` | MR-7 Warden | SniperRifle_4, scope stripped | qt_sniper4 | 1.10 m | iron |
 | `shotgun` | Mason 12 Farmhand | Shotgun_1 | qt_shotgun1 | 1.00 m | bead |
@@ -22,6 +22,33 @@ Each folder has:
 - The extracted palette PNG. Its `.import` disables mipmaps and `detect_3d` compression so the 16 px swatches stay exact. A re-export resets this: run `godot --headless --path . --import`, then `python tools/weapons/fix_palette_imports.py`, then import again.
 
 `WeaponModels.build()` loads these and falls back to the procedural models if a file is missing.
+
+## The AK-47
+
+The AK-47 is built by [tools/weapons/ak47/build_ak47.py](../../tools/weapons/ak47/build_ak47.py) in Blender 4.x or 5.x, in three solid-colour materials with no texture. From the repo root:
+
+```
+blender -b --factory-startup -P tools/weapons/ak47/build_ak47.py -- --game assets/weapons/ak47
+```
+
+This checks the mesh, renders review images, saves the `.blend` and `AK47.glb` beside the script, and writes `ak47.glb` and `ak47.json` here. Don't run `cmodel_weapons.py parts ak47`: it overwrites this model with the old one.
+
+Every component is its own node, so its JSON has three extra fields that `WeaponModels` reads:
+- `parts`: the GLB nodes that make up `Body`, `Mag`, `Action` and `Trigger`
+- `forward`: `"-z"`, because the GLB already points down -Z
+- `origin`: the GLB's pivot (the pistol grip) in the side frame
+
+In `data/items.json`, `cycle_action` makes a gun's charging handle move with every shot.
+
+## The UMP-45 (`smg`)
+
+Built the same way by [tools/weapons/ump45/build_ump45.py](../../tools/weapons/ump45/build_ump45.py), with the same JSON fields:
+
+```
+blender -b --factory-startup -P tools/weapons/ump45/build_ump45.py -- --game assets/weapons/smg
+```
+
+Don't run `cmodel_weapons.py parts smg`: it overwrites this model with the old one. Its charging handle only moves on reloads, so the K-45 has no `cycle_action`.
 
 ## Rebuilding a weapon
 

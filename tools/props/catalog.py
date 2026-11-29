@@ -155,7 +155,7 @@ ROWS = """
 139|improvised_heater|Improvised heater|Barrel,Electric,Broken||1.1|prop|a barrel heater, a rusty steel oil drum with vent holes cut in the side, standing on bricks with a stovepipe out of the top
 140|supply_stash|Camouflaged supply stash|Buried,Wall-hidden,Disguised||0.6|prop|a low hidden supply stash, a wooden box half covered by a camouflage net, branches and dead leaves
 141|dead_tree|Dead tree|Small,Medium,Large,Fallen|tree_dead|||
-142|overgrown_tree|Overgrown tree|Young,Mature,Damaged|tree_oak|||
+142|overgrown_tree|Overgrown tree|Young,Mature,Damaged|tree_fir|||
 143|bush_cluster|Bush cluster|Sparse,Dense,Dead,Infected|bush|||
 144|tall_grass|Tall grass patch|Green,Dry,Trampled|grass_tuft|||
 145|climbing_vines|Climbing vines|Thin,Dense,Dried||2.2|plant|a flat curtain of thick climbing ivy vines growing up as if on a wall, with clumps of chunky dark green leaves

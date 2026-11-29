@@ -3,7 +3,7 @@ extends RefCounted
 ## Low-poly weapon models in a side-view frame (x = forward, y = up, z = width),
 ## rotated so the muzzle points along -Z.
 ## Child nodes: Body, Mag (removable), Action (pump/slide/charging handle),
-## and markers Muzzle, Sight, GripR, GripL.
+## and markers Muzzle, Sight, GripR, GripL. Models that have one also get a Trigger.
 ##
 ## Each weapon is a bare (no attachments) faceted cmodel remake of a CC0 low-poly gun
 ## (assets/weapons/<model>/<model>.glb + .json, see assets/weapons/README.md). The
@@ -47,26 +47,41 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 		return false
 	var scene := ps.instantiate()
 	# glTF from Blender arrives as x forward, y up, z = the weapon's right: the side frame.
-	var to_weapon := Basis(Vector3.UP, deg_to_rad(90.0))
-	for part in ["Body", "Mag", "Action"]:
+	# "forward": "-z" marks a model that already points down -Z (tools/weapons/ak47).
+	var to_weapon := Basis.IDENTITY if meta.get("forward", "x") == "-z" else Basis(Vector3.UP, deg_to_rad(90.0))
+	# Where the GLB's own origin sits relative to the trigger / bore, in the side frame.
+	var origin: Array = meta.get("origin", [0.0, 0.0, 0.0])
+	var offset := Vector3(float(origin[2]), float(origin[1]), -float(origin[0]))
+	# Optional: the GLB nodes that make up each part, for models with a node per component.
+	var parts: Dictionary = meta.get("parts", {})
+	for part in ["Body", "Mag", "Action", "Trigger"]:
+		if part == "Trigger" and not parts.has(part):
+			continue
 		var holder := Node3D.new()
 		holder.name = part
 		root.add_child(holder)
-		var src := scene.find_child(part, true, false) as Node3D
-		if src == null:
-			continue
-		var xf := _relative_xf(src, scene)
-		holder.position = to_weapon * xf.origin
-		for mi in [src] + src.find_children("*", "MeshInstance3D", true, false):
-			if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
-				var m := MeshInstance3D.new()
-				m.name = "Mesh"
-				m.mesh = (mi as MeshInstance3D).mesh
-				var local := _relative_xf(mi, src) if mi != src else Transform3D.IDENTITY
-				m.transform = Transform3D(to_weapon * xf.basis, Vector3.ZERO) * local
-				if matte:
-					_matte(m)
-				holder.add_child(m)
+		var anchor := Vector3.ZERO
+		var first := true
+		for node_name in parts.get(part, [part]):
+			var src := scene.find_child(node_name, true, false) as Node3D
+			if src == null:
+				continue
+			var xf := _relative_xf(src, scene)
+			if first:
+				# The first node is the part's pivot.
+				first = false
+				anchor = xf.origin
+				holder.position = offset + to_weapon * anchor
+			for mi in [src] + src.find_children("*", "MeshInstance3D", true, false):
+				if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
+					var m := MeshInstance3D.new()
+					m.name = "Mesh"
+					m.mesh = (mi as MeshInstance3D).mesh
+					var local := _relative_xf(mi, src) if mi != src else Transform3D.IDENTITY
+					m.transform = Transform3D(to_weapon * xf.basis, to_weapon * (xf.origin - anchor)) * local
+					if matte:
+						_matte(m)
+					holder.add_child(m)
 	scene.free()
 	for k in meta.get("markers", {}):
 		var p: Array = meta.markers[k]

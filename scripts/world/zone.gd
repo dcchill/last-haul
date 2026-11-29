@@ -174,7 +174,10 @@ func prop(parent: Node3D, kind: String, pos: Vector3, rot := 0.0, solid := true,
 	if batch == null:
 		batch = PropBatch.new(self)
 	var local := Transform3D(Basis.from_euler(Vector3(0, deg_to_rad(rot), 0)).scaled(Vector3.ONE * scl), pos)
-	batch.add(kind, _rel_xform(parent) * local, solid)
+	var xf := _rel_xform(parent) * local
+	if TreeModels.FAMILIES.has(kind):
+		kind = TreeModels.pick(kind, xf.origin)
+	batch.add(kind, xf, solid)
 
 ## Unbatched prop (needed when the node is a parent for interaction or lights).
 func place(parent: Node3D, kind: String, pos: Vector3, rot := 0.0, solid := true) -> Node3D:

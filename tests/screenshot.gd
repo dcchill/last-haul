@@ -484,9 +484,9 @@ func _view_raid(spec: String) -> void:
 	var a := spec.split(",")
 	Profile.save_path = "user://shot_profile.json"
 	Profile.new_profile()
-	# Weapon flags: R rifle, G shotgun in the primary slot; P draws the pistol; A aims down sights.
+	# Weapon flags: R rifle, Q AK-47, G shotgun in the primary slot; P draws the pistol; A aims down sights.
 	var wflags: String = a[5] if a.size() > 5 else ""
-	for pair in [["R", "rifle_warden", "ammo_762"], ["G", "shotgun_farmhand", "ammo_12buck"]]:
+	for pair in [["R", "rifle_warden", "ammo_762"], ["Q", "rifle_ak47", "ammo_762x39"], ["G", "shotgun_farmhand", "ammo_12buck"]]:
 		if pair[0] in wflags:
 			var w := ItemStack.create(pair[1])
 			w.ammo_type = pair[2]

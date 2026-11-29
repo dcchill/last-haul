@@ -170,7 +170,7 @@ func _lot(l: Array, idx: int) -> void:
 			z.prop(root, "lawn_chair", at.call(1.6, -D * 0.5 - 3.2), rot + 200.0)
 		for k in 2 + rr.randi() % 2:
 			var tp: Vector3 = at.call(rr.randf_range(-lw * 0.5 + 2, lw * 0.5 - 2), -D * 0.5 - rr.randf_range(6.0, yb - 2.0))
-			z.prop(root, "tree_oak", tp, rr.randf_range(0, 360), true, rr.randf_range(0.8, 1.1))
+			z.prop(root, "tree_fir", tp, rr.randf_range(0, 360), true, rr.randf_range(0.8, 1.1))
 	z.prop(root, "trash_bags", at.call(du1 + 0.6, D * 0.5 - 0.5), rr.randf_range(0, 360), false)
 	if rr.randf() < 0.3:
 		z.ground_mark(at.call(fu, D * 0.5 + 1.5), "blood", 0.9)
@@ -258,7 +258,7 @@ func _green() -> void:
 	pv.slab("gravel", Rect2(27.5, 107, 3, 51), 0.02)
 	pv.slab("gravel", Rect2(7, 131, 44, 3), 0.02)
 	for p in [Vector3(12, 0, 112), Vector3(46, 0, 112), Vector3(12, 0, 153), Vector3(46, 0, 153), Vector3(20, 0, 145), Vector3(40, 0, 120)]:
-		z.prop(root, "tree_oak", p, p.x * 11.0, true, 1.2)
+		z.prop(root, "tree_fir", p, p.x * 11.0, true, 1.2)
 	for p in [[Vector3(25, 0, 126), 90], [Vector3(33, 0, 126), -90], [Vector3(25, 0, 138), 90], [Vector3(33, 0, 138), -90]]:
 		z.prop(root, "bench", p[0], p[1])
 	z.prop(root, "swing_set", Vector3(14, 0, 140), 90)

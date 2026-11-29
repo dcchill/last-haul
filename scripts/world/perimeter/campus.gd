@@ -145,7 +145,7 @@ func _grounds() -> void:
 		z.prop(root, "flag_pole", Vector3(x, 0, -45), 0)
 	z.prop(root, "sign_board", Vector3(-30, 0, -43), 180)
 	for p in [Vector3(-58, 0, -39), Vector3(-22, 0, -47), Vector3(-56, 0, -47)]:
-		z.prop(root, "tree_oak", p, p.x * 13.0, true, 0.9)
+		z.prop(root, "tree_fir", p, p.x * 13.0, true, 0.9)
 	z.prop(root, "bush", Vector3(-26, 0, -38), 0, false)
 	z.prop(root, "ambulance", Vector3(-66, 0, -53), 90)
 	z.container(root, "ambulance", Vector3(-12, 0, -44), 0, "Abandoned Ambulance", "ambulance")
@@ -385,7 +385,7 @@ func _lawns() -> void:
 		var p := Vector2(r.randf_range(WX0 + 3, WX1 - 3), r.randf_range(WZ0 + 3, WZ1 - 3))
 		if not z.is_clear(p, 2.0):
 			continue
-		var kind := "tree_oak" if r.randf() < 0.7 else "tree_pine"
+		var kind := "tree_fir" if r.randf() < 0.7 else "tree_spruce"
 		z.prop(root, kind, Vector3(p.x, 0, p.y), r.randf_range(0, 360), true, r.randf_range(0.8, 1.15))
 	for i in 120:
 		var p := Vector2(r.randf_range(WX0 + 2, WX1 - 2), r.randf_range(WZ0 + 2, WZ1 - 2))

@@ -254,7 +254,7 @@ func _grounds() -> void:
 	z.fence_line(Vector2(200, 104), Vector2(238, 104), 2.0)
 	z.fence_line(Vector2(250, 104), Vector2(300, 104), 2.0)
 	for t in [Vector2(212, 114), Vector2(226, 122), Vector2(266, 112), Vector2(284, 124), Vector2(292, 110)]:
-		z.prop(root, "tree_oak", Vector3(t.x, 0, t.y), t.x * 3.0, true, 1.1)
+		z.prop(root, "tree_fir", Vector3(t.x, 0, t.y), t.x * 3.0, true, 1.1)
 	z.prop(root, "swing_set", Vector3(274, 0, 120), 0)
 	z.prop(root, "tarp_shelter", Vector3(216, 0, 124), 90)
 	z.prop(root, "campfire", Vector3(219, 0, 121), 0, false)
