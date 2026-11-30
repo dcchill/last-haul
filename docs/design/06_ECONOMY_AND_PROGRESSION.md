@@ -39,6 +39,8 @@ Facility upgrades may unlock capacity, options or services. They should not beco
 - **Knowledge:** Zone familiarity, discoveries, research and understanding of enemy behavior.
 - **Character:** Medical capability, physical conditioning, weapon proficiency and biological adaptations.
 
+Character growth is **DECIDED as direction**: use-based skills with no character level, permanent traits bought with a small point budget, a previous occupation, and perk choices at skill milestones. No skill, trait or perk raises damage, top speed or loot quantity. Costs, rates and effects are **PROPOSED**. Rules and current values: [progression.md](../progression.md).
+
 Avoid excessive RPG power creep. Equipment, preparation, route knowledge and player skill remain relevant throughout progression. Growth should add tactical options and resilience, not make earlier survival decisions obsolete.
 
 ## Discovery rewards

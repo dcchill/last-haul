@@ -9,14 +9,14 @@ const CATEGORY_LABEL := {
 	"weapon": "Weapon", "ammo": "Ammunition", "medical": "Medical", "treatment": "Infection Treatment",
 	"armor": "Armor", "rig": "Chest Rig", "backpack": "Backpack", "electronics": "Electronics",
 	"industrial": "Industrial", "biological": "Biological", "valuable": "Valuable",
-	"clothing": "Clothing", "food": "Food & Water", "maintenance": "Weapon Maintenance", "case": "Thermal Case",
+	"clothing": "Clothing", "food": "Food & Water", "maintenance": "Weapon Maintenance", "case": "Thermal Case", "book": "Training Volume", "part": "Weapon Part",
 }
 const CATEGORY_COLOR := {
 	"weapon": Color(0.36, 0.38, 0.34), "ammo": Color(0.55, 0.45, 0.22), "medical": Color(0.62, 0.62, 0.58),
 	"treatment": Color(0.30, 0.52, 0.50), "armor": Color(0.36, 0.40, 0.28), "rig": Color(0.34, 0.38, 0.26),
 	"backpack": Color(0.40, 0.36, 0.26), "electronics": Color(0.24, 0.34, 0.42), "industrial": Color(0.52, 0.34, 0.20),
 	"biological": Color(0.50, 0.18, 0.20), "valuable": Color(0.58, 0.50, 0.24),
-	"clothing": Color(0.34, 0.36, 0.46), "food": Color(0.46, 0.44, 0.24), "maintenance": Color(0.42, 0.40, 0.36), "case": Color(0.28, 0.42, 0.50),
+	"clothing": Color(0.34, 0.36, 0.46), "food": Color(0.46, 0.44, 0.24), "maintenance": Color(0.42, 0.40, 0.36), "case": Color(0.28, 0.42, 0.50), "book": Color(0.44, 0.36, 0.28), "part": Color(0.36, 0.38, 0.40),
 }
 const RARITY_COLOR := {
 	"common": Color(0.62, 0.62, 0.58), "uncommon": Color(0.48, 0.66, 0.40),
@@ -32,6 +32,11 @@ func _ready() -> void:
 func load_data() -> void:
 	items = _read_json(ITEMS_PATH).get("items", {})
 	loot_tables = _read_json(LOOT_PATH).get("tables", {})
+	items.merge(SkillDB.book_items())
+	var volumes := SkillDB.book_loot()
+	for table in volumes:
+		if loot_tables.has(table):
+			loot_tables[table].entries.append_array(volumes[table])
 	for id in items:
 		var d: Dictionary = items[id]
 		d["id"] = id
@@ -85,8 +90,12 @@ func has_tag(id: String, tag: String) -> bool:
 func sell_price(id: String) -> int:
 	return int(round(float(get_def(id).get("value", 0)) * 0.6))
 
+## A weapon is sold complete, so its price includes its factory parts.
 func buy_price(id: String) -> int:
-	return int(get_def(id).get("value", 0))
+	var v := int(get_def(id).get("value", 0))
+	for part in weapon(id).get("factory", {}).values():
+		v += int(get_def(part).get("value", 0))
+	return v
 
 ## Rolls a loot table into a list of ItemStacks using the given RNG.
 func roll_table(table_id: String, rng: RandomNumberGenerator) -> Array:

@@ -6,7 +6,7 @@ var stack: ItemStack
 
 func setup(s: ItemStack) -> void:
 	stack = s
-	var m := ItemModels.build(s.id)
+	var m := ItemModels.build_stack(s)
 	add_child(m)
 	var b := ItemModels.bounds(s.id)
 	Interactables.add_trigger_box(self, b * 2.0 + Vector3(0.08, 0.1, 0.08), Vector3(0, b.y, 0))
@@ -18,18 +18,32 @@ func get_prompt(p) -> String:
 	if ItemDB.is_bulky(stack.id):
 		if p.loadout.hands != null:
 			return "%s (hands full)" % n
-		return "Lift %s (both hands, %.0f kg)" % [n, stack.total_weight()]
-	return "Take %s" % n
+		return "Lift %s (both hands, %.0f kg)%s" % [n, stack.total_weight(), _appraisal(p)]
+	return "Take %s%s" % [n, _appraisal(p)]
 
-func get_interact_time(_p) -> float:
-	return 1.2 if ItemDB.is_bulky(stack.id) else 0.0
+## What a trained eye sees in it: its price, then what it is for.
+func _appraisal(p) -> String:
+	var eye := CharacterProgression.of(p).mod("appraise")
+	if eye <= 0.0:
+		return ""
+	var use := ""
+	if eye >= 2.0:
+		use = ", specimen" if ItemDB.has_tag(stack.id, "specimen") else ", %s" % ItemDB.category(stack.id)
+	return " (%s%s)" % [UITheme.money(stack.total_value()), use]
+
+## Made out from too far away to reach.
+func spotted(_p) -> String:
+	return ItemDB.display_name(stack.id)
+
+func get_interact_time(p) -> float:
+	return 1.2 * CharacterProgression.of(p).mod("lift_time_mult") if ItemDB.is_bulky(stack.id) else 0.0
 
 func interact(p) -> void:
 	if p.loadout.add_auto(stack):
 		Sfx.play("pickup", -6.0)
-		Stimuli.emit(global_position, 3.0, "interaction", p)
+		Stimuli.emit(global_position, 3.0 * CharacterProgression.of(p).mod("handling_noise_mult"), "interaction", p)
 		if Game.raid:
-			Game.raid.on_item_picked(stack)
+			Game.raid.on_item_picked(stack, p)
 		queue_free()
 	else:
 		if Game.raid:

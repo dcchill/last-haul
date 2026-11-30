@@ -18,6 +18,8 @@ const SHOVE := 2.2
 var player: Player
 var _cd := 0.0
 var _pending := -1.0
+## The instant strike has been used since the last hit taken.
+var _countered := false
 
 func _ready() -> void:
 	name = "Melee"
@@ -25,18 +27,30 @@ func _ready() -> void:
 func damage() -> float:
 	return BASE_DAMAGE * player.helix.mod("melee_damage_mult")
 
+## Stamina one strike costs this survivor.
+func cost() -> float:
+	return STAMINA * player.character.mod("melee_stamina_mult")
+
+## Just after being hit, a trained fighter's next strike is ready at once.
+func countering() -> bool:
+	var window := player.character.mod("counter_window")
+	var since := Time.get_ticks_msec() / 1000.0 - player.condition.last_hit_time
+	return window > 0.0 and not _countered and player.condition.last_hit_time > 0.0 and since <= window
+
 ## Starts a strike. Returns false when it can't be thrown right now.
 func request() -> bool:
-	if _cd > 0.0 or player.dead or player.condition.using_item() or player.carrying_bulky():
+	var ready := _cd <= 0.0 or countering()
+	if not ready or player.dead or player.condition.using_item() or player.carrying_bulky():
 		return false
 	if player.weapons.state == "reloading":
 		return false
-	if player.stamina < STAMINA * 0.5:
+	if player.stamina < cost() * 0.5:
 		player.condition.notice.emit("Too winded to strike", "info")
 		return false
-	_cd = COOLDOWN
+	_countered = _cd > 0.0
+	_cd = COOLDOWN * player.character.mod("melee_cooldown_mult")
 	_pending = WINDUP
-	player._spend_stamina(STAMINA)
+	player._spend_stamina(cost())
 	player.thermal.add_exertion(900.0)
 	player.weapons.melee_motion()
 	Sfx.play("swipe", -8.0, 0.1)
@@ -44,6 +58,8 @@ func request() -> bool:
 
 func _physics_process(dt: float) -> void:
 	_cd = maxf(0.0, _cd - dt)
+	if _cd <= 0.0:
+		_countered = false
 	if _pending > 0.0:
 		_pending -= dt
 		if _pending <= 0.0:
@@ -79,13 +95,30 @@ func resolve() -> Node:
 	info.zone = best.zone
 	info.weapon_id = "melee"
 	var actor: Node = best.actor
+	var foe := actor as Infected
+	var attacking := foe != null and foe.state in [Infected.S.ATTACK, Infected.S.CHARGE]
+	var alive := foe != null and foe.state != Infected.S.DEAD
 	var res: Dictionary = actor.apply_hit(info, best)
+	if alive:
+		_learn(foe, attacking, res.get("killed", false))
+		if not res.get("killed", false):
+			foe.unbalance(player.character.mod("melee_stagger"))
+			if attacking and player.character.flag("grapple"):
+				foe.break_attack()
 	if "velocity" in actor and not res.get("killed", false):
-		actor.velocity += Vector3(look.x, 0.0, look.z).normalized() * SHOVE * sqrt(player.helix.mod("melee_damage_mult"))
+		actor.velocity += Vector3(look.x, 0.0, look.z).normalized() * SHOVE * sqrt(player.helix.mod("melee_damage_mult")) * player.character.mod("melee_shove_mult")
 	Sfx.play_at("impact_armor" if info.blocked_by_armor else "impact_flesh", best.global_position, -2.0, 25.0)
 	Stimuli.emit(best.global_position, 8.0, "impact", player)
 	struck.emit("kill" if res.get("killed", false) else ("armor" if info.blocked_by_armor else "hit"))
 	return actor
+
+func _learn(foe: Infected, attacking: bool, killed: bool) -> void:
+	var id := str(foe.get_instance_id())
+	player.character.award("melee_hit", {"source": id})
+	if attacking:
+		player.character.award("melee_defend", {"source": id})
+	if killed:
+		player.character.award("melee_kill", {"source": id})
 
 func _clear_path(from: Vector3, to: Vector3) -> bool:
 	var rq := PhysicsRayQueryParameters3D.create(from, to, 1)

@@ -32,6 +32,10 @@ Search places that plausibly contain the item. Containers and loose objects shou
 
 Large salvage is **PROPOSED** as a cooperative and solo decision: bulky items may occupy hands, limit weapon readiness or require a slower carry; a teammate can help move or protect the carrier. Define movement, interaction, drop and extraction behavior before implementation. The penalty must be visible and predictable; do not make item handling arbitrarily obstructive.
 
+## Survivor identity
+
+**PROPOSED.** A survivor's occupation, traits, skills and perks change how they approach a raid: what they notice, how quietly and quickly they work, and which alternatives they have. Essential actions stay open to everyone. An old trade adds information or another way to do something and never gates the only way. See [progression.md](../progression.md).
+
 ## Risk and extraction
 
 Known extraction locations make route learning and planning possible. Conditional alternatives emerge from a world interaction such as restored power, access credentials, repaired machinery or a cleared route. Alternatives carry an understandable cost or exposure and do not appear as arbitrary exit markers. The player should know the relevant condition before investing where practical.

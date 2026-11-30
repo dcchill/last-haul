@@ -46,6 +46,8 @@ Names describe intended roles; formulas, item count, duration, side effects and 
 
 Biological research may use recovered specimens, records, treatment materials and observed discoveries. A discovery can unlock a new treatment, adaptation option or understanding of a species. Research is persistent knowledge, distinct from a character's current biological state. Settlement medical station and biological lab support treatment and study; see [06 Economy and Progression](06_ECONOMY_AND_PROGRESSION.md).
 
+Biology skill is separate from adaptation. It improves harvesting, identification and learning from specimens. It never unlocks an adaptation or changes HELIX rules. Two optional traits change only a new survivor's starting condition. See [progression.md](../progression.md).
+
 ## Tuning principles
 
 1. Keep suppression useful without making adaptation a mistake.

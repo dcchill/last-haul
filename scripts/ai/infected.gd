@@ -240,6 +240,7 @@ func _perceive(dt: float) -> void:
 		vr *= 0.65
 	if p.velocity.length() < 0.3:
 		vr *= 0.8
+	vr *= p.character.mod("visibility_mult")
 	if p.has_method("flashlight_on") and p.flashlight_on():
 		vr *= 1.5
 	if state == S.REST:
@@ -550,6 +551,23 @@ func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 	on_alerted_by_damage(info)
 	return {"killed": false}
 
+## Throws the actor off balance without hurting it. Heavy bodies shrug it off.
+func unbalance(amount: float) -> void:
+	if amount <= 0.0 or state in [S.DEAD, S.STAGGER, S.CHARGE, S.STUNNED]:
+		return
+	_dmg_window += amount
+	if _dmg_window >= stagger_threshold:
+		_dmg_window = 0.0
+		_anim_stagger = 1.0
+		set_state(S.STAGGER, "knocked off balance")
+
+## Breaks off an attack in progress. Only light infected can be grappled out of one.
+func break_attack() -> void:
+	if state == S.ATTACK and not bool(sense_signature().heavy):
+		_dmg_window = 0.0
+		_anim_stagger = 1.0
+		set_state(S.STAGGER, "grappled")
+
 func damage_taken_mult() -> float:
 	return 1.0
 
@@ -621,10 +639,16 @@ func _follow_corpse() -> void:
 func get_prompt(_p) -> String:
 	if state != S.DEAD or harvest_item == "" or harvested:
 		return ""
+	var c := CharacterProgression.of(_p)
+	if c.flag("specimen_insight") or c.knows("biology"):
+		return "Harvest %s (%d%% intact)" % [ItemDB.display_name(harvest_item), int(round(harvest_odds(_p) * 100.0))]
 	return "Harvest specimen (%s)" % kind.capitalize()
 
 func get_interact_time(_p) -> float:
-	return 3.0
+	return 3.0 * CharacterProgression.of(_p).mod("harvest_time_mult")
+
+func harvest_odds(p) -> float:
+	return minf(1.0, harvest_chance + CharacterProgression.of(p).mod("harvest_chance_add"))
 
 func on_hold_start(_p) -> void:
 	Sfx.play_at("rummage", global_position, -4.0, 15.0)
@@ -633,14 +657,15 @@ func interact(p) -> void:
 	if harvested:
 		return
 	harvested = true
-	if randf() > harvest_chance:
+	CharacterProgression.of(p).award("harvest", {"source": str(get_instance_id())})
+	if randf() > harvest_odds(p):
 		raid_ref.notify("The specimen was too damaged to recover", "info")
 		return
 	var s := ItemStack.create(harvest_item)
 	s.found_in_raid = true
 	if p.loadout.add_auto(s):
 		raid_ref.notify("Recovered %s" % ItemDB.display_name(harvest_item), "good")
-		raid_ref.on_item_picked(s)
+		raid_ref.on_item_picked(s, p)
 	else:
 		raid_ref.spawn_loose_item(s, global_position + Vector3.UP * 0.3)
 		raid_ref.notify("No room. The %s is on the ground" % ItemDB.display_name(harvest_item), "warn")

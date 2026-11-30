@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "curve": [100, 175, 275, 400, 575, 800, 1100, 1500, 2000, 2700],
+  "milestones": [2, 4, 6, 8, 10],
+  "start_level_cap": 2,
+  "xp_mult_cap": 3.0,
+  "checkpoint_s": 60.0,
+  "groups": ["Combat", "Survival", "Technical", "Medical and Biological"],
+  "skills": {
+    "firearms": {
+      "name": "Firearms", "group": "Combat",
+      "blurb": "Running a weapon without thinking about it: reloads, presentation, recoil and stoppages. It never adds damage.",
+      "per_level": {"reload_time_mult": -0.012, "ads_time_mult": -0.01, "draw_time_mult": -0.012, "clear_time_mult": -0.02, "recoil_recover_mult": 0.015}
+    },
+    "close_quarters": {
+      "name": "Close Quarters", "group": "Combat",
+      "blurb": "Fighting at arm's reach: striking without burning out, recovering, and putting a body off balance.",
+      "per_level": {"melee_stamina_mult": -0.018, "melee_cooldown_mult": -0.012, "melee_shove_mult": 0.02}
+    },
+    "fieldcraft": {
+      "name": "Fieldcraft", "group": "Combat",
+      "blurb": "Moving without being noticed and reading what the place is telling you.",
+      "per_level": {"noise_mult": -0.015, "visibility_mult": -0.008},
+      "at_level": {"3": {"sound_cues": 6}, "7": {"sound_cues": 10}}
+    },
+    "scavenging": {
+      "name": "Scavenging", "group": "Survival",
+      "blurb": "Searching fast, searching quietly, and knowing what is worth carrying. It never changes what is there.",
+      "per_level": {"search_time_mult": -0.02, "search_noise_mult": -0.015},
+      "at_level": {"3": {"search_hint": 1}, "7": {"search_hint": 2}}
+    },
+    "survival": {
+      "name": "Survival", "group": "Survival",
+      "blurb": "Managing cold, heat, food and water before they manage you.",
+      "per_level": {"regulation_mult": 0.01, "hunger_mult": -0.01, "thirst_mult": -0.01, "dry_mult": 0.02, "cold_tolerance_c": 0.02, "heat_tolerance_c": 0.02}
+    },
+    "mobility": {
+      "name": "Mobility", "group": "Survival",
+      "blurb": "Spending less to cross the same ground, and getting your feet back under you. It never makes you faster.",
+      "per_level": {"traverse_stamina_mult": -0.02, "agility_stamina_mult": -0.015, "sprint_drain_mult": -0.008, "recovery_mult": 0.012}
+    },
+    "maintenance": {
+      "name": "Maintenance", "group": "Technical",
+      "blurb": "Keeping equipment working: cleaning, lubricating, diagnosing and making supplies last.",
+      "per_level": {"service_time_mult": -0.02, "foul_mult": -0.015, "lube_wear_mult": -0.015, "service_save": 0.02}
+    },
+    "engineering": {
+      "name": "Engineering", "group": "Technical",
+      "blurb": "Machinery and power: getting it running sooner, quieter and with less.",
+      "per_level": {"machine_time_mult": -0.025, "machine_noise_mult": -0.012},
+      "at_level": {"4": {"machine_insight": 1}, "8": {"jury_rig": 1}}
+    },
+    "medicine": {
+      "name": "Medicine", "group": "Medical and Biological",
+      "blurb": "Treating real injuries well. Supplies are still needed; they just do more in practised hands.",
+      "per_level": {"treat_time_mult": -0.02, "limb_treat_mult": 0.02, "med_save": 0.015},
+      "at_level": {"3": {"injury_insight": 1}}
+    },
+    "biology": {
+      "name": "Biology", "group": "Medical and Biological",
+      "blurb": "Understanding the infected as organisms. Knowledge only: it never substitutes for HELIX adaptation.",
+      "per_level": {"harvest_time_mult": -0.025, "harvest_chance_add": 0.01, "analysis_mult": 0.03},
+      "at_level": {"3": {"specimen_insight": 1}}
+    }
+  },
+  "events": {
+    "gun_hit": {"skill": "firearms", "xp": 4, "per_source": 4, "decay": 0.97, "cap": 160, "pressure": 1.5},
+    "gun_kill": {"skill": "firearms", "xp": 18, "per_source": 1, "decay": 0.96, "cap": 240, "pressure": 1.5},
+    "gun_reload": {"skill": "firearms", "xp": 5, "decay": 0.92, "cap": 50, "pressure": 1.5},
+    "gun_clear": {"skill": "firearms", "xp": 12, "decay": 0.9, "cap": 70, "pressure": 1.5},
+    "melee_hit": {"skill": "close_quarters", "xp": 9, "per_source": 4, "decay": 0.96, "cap": 180, "pressure": 1.0},
+    "melee_kill": {"skill": "close_quarters", "xp": 20, "per_source": 1, "decay": 0.95, "cap": 160},
+    "melee_defend": {"skill": "close_quarters", "xp": 14, "per_source": 2, "decay": 0.94, "cap": 120},
+    "evade": {"skill": "fieldcraft", "xp": 26, "per_source": 1, "decay": 0.92, "cap": 200},
+    "slip_past": {"skill": "fieldcraft", "xp": 18, "per_source": 1, "decay": 0.93, "cap": 200},
+    "spot_threat": {"skill": "fieldcraft", "xp": 6, "per_source": 1, "decay": 0.95, "cap": 60},
+    "search": {"skill": "scavenging", "xp": 9, "per_source": 1, "decay": 0.985, "cap": 260},
+    "recover": {"skill": "scavenging", "xp": 10, "per_source": 1, "decay": 0.97, "cap": 180},
+    "identify": {"skill": "scavenging", "xp": 5, "per_source": 1, "decay": 1.0, "cap": 80},
+    "bulky_haul": {"skill": "scavenging", "xp": 60, "per_source": 1, "decay": 1.0, "cap": 120},
+    "recover_exposure": {"skill": "survival", "xp": 40, "decay": 0.8, "cap": 160},
+    "weather_extract": {"skill": "survival", "xp": 70, "per_source": 1, "decay": 1.0, "cap": 70},
+    "consume": {"skill": "survival", "xp": 22, "decay": 0.85, "cap": 110},
+    "traverse": {"skill": "mobility", "xp": 9, "per_source": 1, "decay": 0.97, "cap": 150},
+    "slide": {"skill": "mobility", "xp": 5, "per_source": 1, "decay": 0.95, "cap": 60},
+    "dive": {"skill": "mobility", "xp": 5, "per_source": 1, "decay": 0.95, "cap": 60},
+    "ground": {"skill": "mobility", "xp": 1.2, "per_source": 1, "decay": 0.998, "cap": 160},
+    "service": {"skill": "maintenance", "xp": 45, "decay": 0.9, "cap": 200},
+    "diagnose": {"skill": "maintenance", "xp": 10, "decay": 0.9, "cap": 60},
+    "machine": {"skill": "engineering", "xp": 35, "per_source": 1, "decay": 0.95, "cap": 260},
+    "switchgear": {"skill": "engineering", "xp": 120, "per_source": 1, "decay": 1.0, "cap": 120},
+    "treat": {"skill": "medicine", "xp": 45, "decay": 0.92, "cap": 260},
+    "stop_bleed": {"skill": "medicine", "xp": 25, "decay": 0.88, "cap": 140},
+    "harvest": {"skill": "biology", "xp": 32, "per_source": 1, "decay": 0.95, "cap": 220},
+    "research": {"skill": "biology", "xp": 40, "per_source": 1, "decay": 1.0, "cap": 160, "once": true},
+    "analyze": {"skill": "biology", "xp": 45, "decay": 0.9, "cap": 260},
+    "observe": {"skill": "biology", "xp": 14, "per_source": 1, "decay": 0.9, "cap": 80},
+    "establish": {"skill": "biology", "xp": 90, "per_source": 1, "decay": 1.0, "cap": 180, "once": true}
+  },
+  "books": {
+    "xp_mult": 2.0,
+    "read_per_raid": 1.0,
+    "volumes": [
+      {"roman": "I", "min": 0, "max": 2, "value": 180},
+      {"roman": "II", "min": 3, "max": 4, "value": 320},
+      {"roman": "III", "min": 5, "max": 6, "value": 520},
+      {"roman": "IV", "min": 7, "max": 8, "value": 800},
+      {"roman": "V", "min": 9, "max": 9, "value": 1200}
+    ],
+    "titles": {
+      "firearms": "Service Weapon Handling", "close_quarters": "Hand-to-Hand for Guards", "fieldcraft": "Observation and Concealment",
+      "scavenging": "Salvage Assessment", "survival": "Exposure and Provision", "mobility": "Obstacle Movement",
+      "maintenance": "Armorer's Notes", "engineering": "Plant and Power Systems", "medicine": "Field Care", "biology": "Comparative Pathology"
+    },
+    "loot_share": [8, 5, 3, 2, 1],
+    "loot": {
+      "office_desk": {"weight": 3, "skills": ["scavenging", "engineering", "medicine"]},
+      "filing_drawer": {"weight": 3, "skills": ["scavenging", "engineering", "biology"]},
+      "house_bedroom": {"weight": 4, "skills": ["survival", "mobility", "fieldcraft", "close_quarters"]},
+      "survivor_stash": {"weight": 6, "skills": ["survival", "fieldcraft", "scavenging", "medicine"]},
+      "lab_bench": {"weight": 4, "skills": ["biology", "medicine"]},
+      "research_case": {"weight": 4, "skills": ["biology"]},
+      "medical_cabinet": {"weight": 2, "skills": ["medicine"]},
+      "locker": {"weight": 5, "skills": ["firearms", "close_quarters", "mobility", "maintenance"]},
+      "tool_cabinet": {"weight": 4, "skills": ["maintenance", "engineering"]},
+      "weapon_crate": {"weight": 3, "skills": ["firearms", "maintenance"]},
+      "server_rack": {"weight": 1, "skills": ["engineering"]},
+      "quick_bag": {"weight": 2, "skills": ["survival", "fieldcraft", "mobility"]}
+    }
+  }
+}

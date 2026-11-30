@@ -52,14 +52,31 @@ static func add(state: Dictionary, region: String, damage: float) -> int:
 	state[region] = after
 	return band(after) if band(after) > band(before) else -1
 
-## Reduces every region, such as from a trauma kit or time between raids.
-static func treat(state: Dictionary, amount: float) -> void:
+## Reduces every region, such as from a trauma kit or time between raids. `floors` holds
+## regions that can't heal any further than a given severity (an old injury).
+static func treat(state: Dictionary, amount: float, floors: Dictionary = {}) -> void:
 	for r in REGIONS:
-		state[r] = maxf(0.0, sev(state, r) - amount)
+		var least := minf(sev(state, r), float(floors.get(r, 0.0)))
+		state[r] = maxf(least, sev(state, r) - amount)
 
-static func clear(state: Dictionary) -> void:
+static func clear(state: Dictionary, floors: Dictionary = {}) -> void:
+	treat(state, 1.0, floors)
+
+## How much of the total can actually be treated.
+static func treatable(state: Dictionary, floors: Dictionary = {}) -> float:
+	var n := 0.0
 	for r in REGIONS:
-		state[r] = 0.0
+		n += maxf(0.0, sev(state, r) - float(floors.get(r, 0.0)))
+	return n
+
+## A copy with every severity scaled, for how badly the injuries are felt.
+static func felt(state: Dictionary, scale: float) -> Dictionary:
+	if is_equal_approx(scale, 1.0):
+		return state
+	var d := {}
+	for r in REGIONS:
+		d[r] = sev(state, r) * scale
+	return d
 
 ## Which region a hit lands on, from its height on the body (0 feet, 1 top) and the side
 ## it arrives from. `right` is the body's right and `dir` is the direction of travel.

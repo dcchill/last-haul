@@ -90,7 +90,7 @@ func _column(parent: Control, title: String, width: float, expand := false) -> V
 
 func rebuild() -> void:
 	for c in get_children():
-		if c != _menu:
+		if c != _menu and c != mod_panel:
 			c.queue_free()
 	_views.clear()
 	var root := HBoxContainer.new()
@@ -179,6 +179,8 @@ func rebuild() -> void:
 		_menu.id_pressed.connect(_on_menu)
 		_style_menu()
 		add_child(_menu)
+	if is_instance_valid(mod_panel):
+		move_child(mod_panel, -1)
 	_update_summary()
 
 func _grid(g: InvGrid, title: String) -> GridView:
@@ -369,7 +371,7 @@ func _ground(s: ItemStack) -> void:
 	if mode == "raid" and Game.raid and player:
 		var pos := player.global_position + player.global_transform.basis * Vector3(randf_range(-0.3, 0.3), 0.3, -0.8)
 		Game.raid.spawn_loose_item(s, pos)
-		Stimuli.emit(player.global_position, 4.0, "interaction", player)
+		Stimuli.emit(player.global_position, 4.0 * player.character.mod("handling_noise_mult"), "interaction", player)
 	elif other_grid:
 		other_grid.add_auto(s)
 
@@ -451,7 +453,9 @@ func _take_all() -> void:
 
 # ------------------------------------------------------------------ context menu
 
-enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL }
+enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY }
+
+var mod_panel: WeaponModPanel = null
 
 func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu_stack = s
@@ -469,6 +473,8 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 		_menu.add_item("Equip", M_EQUIP)
 	if d.has("weapon") and s.rounds > 0:
 		_menu.add_item("Unload rounds", M_UNLOAD)
+	if WeaponParts.moddable(s):
+		_menu.add_item("Modify", M_MODIFY)
 	if mode == "raid":
 		_menu.add_item("Drop on ground", M_DROP)
 	else:
@@ -524,6 +530,9 @@ func _on_menu(id: int) -> void:
 			s.rounds = 0
 			if not loadout.add_auto(back) and not (other_grid and other_grid.add_auto(back)):
 				_ground(back)
+		M_MODIFY:
+			open_modify(s)
+			return
 		M_DROP:
 			_detach(s)
 			_ground(s)
@@ -535,6 +544,18 @@ func _on_menu(id: int) -> void:
 	if other_grid:
 		other_grid.changed.emit()
 	_redraw_all()
+
+## In a raid the weapon must be carried: what lies in a container is not in hand to work on.
+func open_modify(s: ItemStack) -> void:
+	if mode == "raid" and not loadout.holds(s):
+		Game.raid.notify("Pick it up first", "info")
+		return
+	if is_instance_valid(mod_panel):
+		mod_panel.close()
+	mod_panel = WeaponModPanel.new()
+	add_child(mod_panel)
+	mod_panel.closed.connect(func(): mod_panel = null)
+	mod_panel.setup(s, loadout, other_grid, player)
 
 func _detach(s: ItemStack) -> void:
 	if not loadout.remove_stack(s) and other_grid:

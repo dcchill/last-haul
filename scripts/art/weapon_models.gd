@@ -35,6 +35,105 @@ static func build(model: String, procedural := false) -> Node3D:
 		_: _smg(root)
 	return root
 
+const MODULE_DIR := "res://assets/weapons/%s/%s"
+static var _module_meta: Dictionary = {}
+
+## The weapon as this stack is built: its receiver plus a module for each fitted part.
+static func build_stack(s: ItemStack) -> Node3D:
+	var w: Dictionary = s.def().get("weapon", {})
+	if not w.has("slots"):
+		return build(String(w.get("model", "")))
+	var set_name := String(w.model)
+	var base := _module(set_name, "receiver")
+	if base.is_empty():
+		return build(set_name)
+	var root := Node3D.new()
+	root.name = "Weapon_" + set_name
+	var use := [[base, "receiver", Vector3.ZERO]]
+	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
+	for slot in WeaponParts.ORDER:
+		if not s.parts.has(slot):
+			continue
+		var part: String = WeaponParts.part_of(s.parts[slot]).model
+		var meta := _module(set_name, part)
+		if meta.is_empty():
+			continue
+		use.append([meta, part, _side_to_weapon(mounts[slot]) if mounts.has(slot) else Vector3.ZERO])
+		mounts.merge(meta.mounts, true)
+		var extra: Dictionary = meta.get("companion", {})
+		if not extra.is_empty() and mounts.has(extra.mount):
+			use.append([_module(set_name, extra.model), extra.model, _side_to_weapon(mounts[extra.mount])])
+	var hidden := []
+	for u in use:
+		hidden.append_array(u[0].get("hides", []))
+	var holders := {}
+	for part in ["Body", "Mag", "Action", "Trigger"]:
+		holders[part] = Node3D.new()
+		holders[part].name = part
+		root.add_child(holders[part])
+	var moving := {"Magazine": "Mag", "ChargingHandle": "Action", "Trigger": "Trigger"}
+	var marks := {}
+	for u in use:
+		var ps := load(MODULE_DIR % [set_name, u[1]] + ".glb") as PackedScene
+		var scene := ps.instantiate()
+		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
+		for node_name in u[0].nodes:
+			var src := scene.find_child(node_name, true, false) as MeshInstance3D
+			if src == null or node_name in hidden:
+				continue
+			var xf := _relative_xf(src, scene)
+			var holder: Node3D = holders[moving.get(node_name, "Body")]
+			if moving.has(node_name):
+				holder.position = at + xf.origin
+			var m := MeshInstance3D.new()
+			m.name = "Mesh"
+			m.mesh = src.mesh
+			m.transform = Transform3D(xf.basis, at + xf.origin - holder.position)
+			_matte(m)
+			holder.add_child(m)
+		scene.free()
+		for k in u[0].markers:
+			marks[k] = _side_to_weapon(u[0].markers[k]) + u[2]
+	for k in marks:
+		var mk := Marker3D.new()
+		mk.name = k
+		mk.position = marks[k]
+		root.add_child(mk)
+	root.set_meta("sight_kind", WeaponParts.sight_kind(s))
+	root.set_meta("real", String(base.real))
+	return root
+
+static func _module(set_name: String, part: String) -> Dictionary:
+	var path := MODULE_DIR % [set_name, part]
+	if not _module_meta.has(path):
+		var ok := ResourceLoader.exists(path + ".glb") and FileAccess.file_exists(path + ".json")
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path + ".json")) if ok else null
+		_module_meta[path] = parsed if parsed is Dictionary else {}
+	return _module_meta[path]
+
+## One loose part, for its item model and icon.
+static func build_part(set_name: String, part: String) -> Node3D:
+	var root := Node3D.new()
+	var meta := _module(set_name, part)
+	if meta.is_empty():
+		return root
+	var scene := (load(MODULE_DIR % [set_name, part] + ".glb") as PackedScene).instantiate()
+	for node_name in meta.nodes:
+		var src := scene.find_child(node_name, true, false) as MeshInstance3D
+		if src == null:
+			continue
+		var m := MeshInstance3D.new()
+		m.mesh = src.mesh
+		m.transform = _relative_xf(src, scene)
+		_matte(m)
+		root.add_child(m)
+	scene.free()
+	return root
+
+## Side frame (x forward, y up, z right) to the weapon frame (-z forward).
+static func _side_to_weapon(p: Array) -> Vector3:
+	return Vector3(float(p[2]), float(p[1]), -float(p[0]))
+
 ## Loads the cmodel weapon: Body / Mag / Action meshes keep their own nodes so the
 ## reload, pump and slide animations work unchanged. Returns false if the asset is missing.
 static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := true) -> bool:

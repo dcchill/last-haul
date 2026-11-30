@@ -1,0 +1,251 @@
+class_name WeaponModPanel
+extends Control
+## Fits and strips weapon parts, over the inventory. Everything can be changed in the hub. In a raid
+## only what needs no bench can, and each change takes a moment, makes a little noise and stops if
+## the panel closes or the player is hurt.
+
+signal closed
+
+var stack: ItemStack
+var loadout: Loadout
+var other: InvGrid = null
+var player: Player = null
+
+var _vp: SubViewport
+var _pivot: Node3D
+var _slots: VBoxContainer
+var _choices: VBoxContainer
+var _stats: Label
+var _msg: Label
+var _selected := ""
+var _pending := Callable()
+var _left := 0.0
+
+func setup(s: ItemStack, l: Loadout, other_grid: InvGrid, p: Player) -> void:
+	stack = s
+	loadout = l
+	# In a raid the other grid is a container or corpse; parts only move to and from what is carried.
+	other = other_grid if p == null else null
+	player = p
+	if player != null:
+		player.condition.damaged.connect(_on_hurt)
+	_build()
+	_refresh()
+
+func _build() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(UITheme.backdrop(0.9))
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 12
+	row.offset_top = 12
+	row.offset_right = -12
+	row.offset_bottom = -12
+	row.add_theme_constant_override("separation", 8)
+	add_child(row)
+	var left := UITheme.window(row, ItemDB.display_name(stack.id), Vector2(420, 0))
+	(left.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var holder := SubViewportContainer.new()
+	holder.stretch = true
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	holder.custom_minimum_size = Vector2(380, 180)
+	holder.gui_input.connect(_turn)
+	left.add_child(holder)
+	_vp = SubViewport.new()
+	_vp.own_world_3d = true
+	_vp.transparent_bg = true
+	holder.add_child(_vp)
+	_studio()
+	_stats = UITheme.wrapped("", UITheme.TEXT)
+	left.add_child(_stats)
+	_msg = UITheme.wrapped("Drag to turn the weapon.", UITheme.DIM)
+	left.add_child(_msg)
+	left.add_child(UITheme.button("Done", close, 120))
+	_slots = VBoxContainer.new()
+	UITheme.window(row, "Parts", Vector2(250, 0)).add_child(_slots)
+	var pick := UITheme.window(row, "Available", Vector2(320, 0))
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pick.add_child(sc)
+	_choices = VBoxContainer.new()
+	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_choices)
+
+func _studio() -> void:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_CLEAR_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.75, 0.78, 0.82)
+	e.ambient_light_energy = 1.0
+	var we := WorldEnvironment.new()
+	we.environment = e
+	_vp.add_child(we)
+	var cam := Camera3D.new()
+	cam.position = Vector3(0, 0.0, 1.5)
+	cam.fov = 38.0
+	_vp.add_child(cam)
+	for l in [[Vector3(-45, -35, 0), 2.2], [Vector3(-10, 60, 0), 0.8]]:
+		var s := DirectionalLight3D.new()
+		s.rotation_degrees = l[0]
+		s.light_energy = l[1]
+		cam.add_child(s)
+	_pivot = Node3D.new()
+	_pivot.rotation_degrees = Vector3(8, 64, 0)
+	_vp.add_child(_pivot)
+
+func _turn(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_pivot.rotation.y += e.relative.x * 0.01
+		_pivot.rotation.x = clampf(_pivot.rotation.x + e.relative.y * 0.01, -0.9, 0.9)
+
+## Where parts come from and go back to.
+func grids() -> Array:
+	var out := []
+	if other != null:
+		out.append(other)
+	out.append_array(loadout.carried_grids().filter(func(g): return not g.no_containers))
+	return out
+
+func locked(slot: String) -> bool:
+	return player != null and slot in WeaponParts.BENCH
+
+func _refresh() -> void:
+	for c in _pivot.get_children():
+		c.queue_free()
+	var m := WeaponModels.build_stack(stack)
+	_pivot.add_child(m)
+	var muzzle := m.get_node_or_null("Muzzle") as Node3D
+	m.position = Vector3(0, 0.03, -(muzzle.position.z + 0.3) * 0.5 if muzzle else 0.0)
+	_show_stats(WeaponParts.effective(stack))
+	for c in _slots.get_children():
+		c.queue_free()
+	var open := WeaponParts.slots(stack)
+	if not _selected in open:
+		_selected = open[0] if not open.is_empty() else ""
+	for slot in open:
+		_slots.add_child(UITheme.label(String(WeaponParts.LABEL[slot]), 13, UITheme.ACCENT if slot == _selected else UITheme.DIM))
+		var part: ItemStack = stack.parts.get(slot)
+		var b := UITheme.button(UITheme.fit(ItemDB.display_name(part.id) if part else "Empty", 210), _select.bind(slot), 226)
+		_slots.add_child(b)
+	_list_choices()
+
+func _select(slot: String) -> void:
+	_selected = slot
+	_refresh()
+
+func _list_choices() -> void:
+	for c in _choices.get_children():
+		c.queue_free()
+	if _selected == "":
+		return
+	if locked(_selected):
+		_choices.add_child(UITheme.wrapped("Needs a bench. Change this in the settlement.", UITheme.DIM, 280))
+		return
+	if stack.parts.has(_selected):
+		var gone := WeaponParts.would_remove(stack, _selected)
+		_choices.add_child(UITheme.button("Remove", _act.bind(WeaponParts.remove.bind(stack, _selected, grids())), 120))
+		if gone.size() > 1:
+			_choices.add_child(UITheme.wrapped("Also takes off: " + ", ".join(gone.slice(1).map(func(p): return ItemDB.display_name(p.id))), UITheme.WARN, 280))
+		_choices.add_child(HSeparator.new())
+	var any := false
+	for g in grids():
+		for s: ItemStack in g.stacks():
+			var p := WeaponParts.part_of(s)
+			if p.get("slot", "") != _selected:
+				continue
+			any = true
+			var row := HBoxContainer.new()
+			row.add_child(ItemIcons.rect(s.id))
+			var why := WeaponParts.refusal(stack, s)
+			var b := UITheme.button(UITheme.fit(ItemDB.display_name(s.id), 190), _act.bind(WeaponParts.fit.bind(stack, s, grids())), 205)
+			b.disabled = why != ""
+			b.mouse_entered.connect(_preview.bind(s))
+			b.mouse_exited.connect(func(): _show_stats(WeaponParts.effective(stack)))
+			row.add_child(b)
+			_choices.add_child(row)
+			var note := why if why != "" else WeaponParts.describe_mods(p.get("mods", {}))
+			if note != "":
+				_choices.add_child(UITheme.wrapped(note, UITheme.WARN if why != "" else UITheme.DIM, 280))
+	if not any:
+		_choices.add_child(UITheme.wrapped("No parts for this slot in reach.", UITheme.DIM, 280))
+
+func _preview(part: ItemStack) -> void:
+	var trial := ItemStack.create(stack.id)
+	trial.parts = stack.parts.duplicate()
+	trial.parts[WeaponParts.part_of(part).slot] = part
+	_show_stats(WeaponParts.effective(trial))
+
+## Current stats, with the change in brackets while a part is pointed at.
+func _show_stats(w: Dictionary) -> void:
+	var now := WeaponParts.effective(stack)
+	var bits := []
+	for row in [["Recoil", "recoil_v", "%.2f"], ["Aimed spread", "spread_ads", "%.2f"], ["Hip spread", "spread_hip", "%.1f"],
+			["Aim time", "ads_time", "%.2f"], ["Handling", "handling", "%.2f"], ["Noise", "noise", "%.0f"]]:
+		var t: String = "%s %s" % [row[0], row[2] % float(w[row[1]])]
+		if absf(float(w[row[1]]) - float(now[row[1]])) > 0.004:
+			t += " (%+d%%)" % roundi((float(w[row[1]]) / float(now[row[1]]) - 1.0) * 100.0)
+		bits.append(t)
+	_stats.text = "  ".join(bits)
+	if not WeaponParts.has_barrel(stack):
+		_stats.text += "\nNo barrel: it cannot fire."
+	elif WeaponParts.sight_kind(stack) == "none":
+		_stats.text += "\nNothing to aim through."
+
+# ------------------------------------------------------------------ changes
+
+func _act(change: Callable) -> void:
+	if _pending.is_valid():
+		return
+	if player == null:
+		_apply(change)
+		return
+	if player.weapons.stack == stack and player.weapons.state != "idle":
+		_say("Wait until the weapon is ready", UITheme.WARN)
+		return
+	_pending = change
+	_left = WeaponParts.FIELD_TIME
+	_say("Working...", UITheme.ACCENT)
+	Stimuli.emit(player.global_position, WeaponParts.FIELD_NOISE * player.character.mod("handling_noise_mult"), "interaction", player)
+
+func _process(dt: float) -> void:
+	if not _pending.is_valid():
+		return
+	if not is_visible_in_tree():
+		close()
+		return
+	_left -= dt
+	if _left <= 0.0:
+		var change := _pending
+		_pending = Callable()
+		_apply(change)
+
+func _apply(change: Callable) -> void:
+	# The weapon may have been dropped or sold while this was open.
+	if not loadout.holds(stack) and not (other != null and other.contains(stack)):
+		close()
+		return
+	var why: String = change.call()
+	Sfx.ui("ui_place" if why == "" else "ui_error", -10.0)
+	_say(why if why != "" else "Done", UITheme.WARN if why != "" else UITheme.GOOD)
+	loadout.changed.emit()
+	if other != null:
+		other.changed.emit()
+	if player == null:
+		Profile.save()
+	_refresh()
+
+func _say(text: String, col: Color) -> void:
+	_msg.text = text
+	_msg.add_theme_color_override("font_color", col)
+
+func _on_hurt(_amount: float, _dir: Vector3, _info: DamageInfo) -> void:
+	if _pending.is_valid():
+		_pending = Callable()
+		_say("Interrupted", UITheme.DANGER)
+
+func close() -> void:
+	_pending = Callable()
+	closed.emit()
+	queue_free()

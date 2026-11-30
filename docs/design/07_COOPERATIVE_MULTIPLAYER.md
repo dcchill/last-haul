@@ -22,6 +22,8 @@ These are interaction directions, not a final mandatory checklist for the first 
 
 Possible specializations include combat specialist, field medic, scavenger and biological specialist. They are equipment and progression emphases, not locked classes. Any teammate may contribute to core survival tasks with appropriate equipment and cost. No role should be mandatory for a four-player raid or secretly required for solo success.
 
+Each survivor owns their own traits, skills and perks, and experience goes to whoever acted. Nothing is shared automatically. Skills improve efficiency and add alternatives, and every essential action remains available at level 0. See [progression.md](../progression.md).
+
 ## Solo compatibility and balance
 
 Provide a solo method for every essential task, even if it is slower, riskier or uses different resources. Do not scale enemy health as the only co-op adjustment; consider detection, positioning, encounter composition, task coverage and reward economy. Group size and expected capability should be visible to encounter design. Avoid tying progression to matchmaking or a specific teammate role.

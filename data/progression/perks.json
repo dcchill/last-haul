@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "perks": {
+    "quick_hands": {"name": "Quick Hands", "skill": "firearms", "milestone": 2, "desc": "Magazine and shell changes are faster.", "effects": {"reload_time_mult": 0.92}},
+    "steady_aim": {"name": "Steady Aim", "skill": "firearms", "milestone": 2, "desc": "The weapon settles sooner when you bring it up, and wanders less.", "effects": {"ads_time_mult": 0.9, "sway_mult": 0.92}},
+    "recoil_control": {"name": "Recoil Control", "skill": "firearms", "milestone": 4, "desc": "You bring the muzzle back down faster.", "effects": {"recoil_recover_mult": 1.2}},
+    "malfunction_drills": {"name": "Malfunction Drills", "skill": "firearms", "milestone": 4, "desc": "You clear a stoppage by feel.", "effects": {"clear_time_mult": 0.75}},
+    "combat_reloading": {"name": "Combat Reloading", "skill": "firearms", "milestone": 6, "when": "under_pressure", "desc": "Reloads are faster still when you are hurt or hunted.", "effects": {"reload_time_mult": 0.87}},
+    "controlled_fire": {"name": "Controlled Fire", "skill": "firearms", "milestone": 6, "desc": "Follow-up shots open up less.", "effects": {"bloom_mult": 0.78}},
+    "weaponsmith": {"name": "Weaponsmith", "skill": "firearms", "milestone": 8, "desc": "You can read a weapon's exact condition and what is most likely to stop it.", "effects": {"diagnose": 1}},
+    "combat_reflexes": {"name": "Combat Reflexes", "skill": "firearms", "milestone": 8, "desc": "The weapon is ready sooner after you draw it or put something away.", "effects": {"draw_time_mult": 0.75}},
+    "veteran_gunfighter": {"name": "Veteran Gunfighter", "skill": "firearms", "milestone": 10, "desc": "Mastery of every weapon: reloads, presentation, recovery and stoppages all improve a little.", "effects": {"reload_time_mult": 0.95, "ads_time_mult": 0.95, "recoil_recover_mult": 1.08, "clear_time_mult": 0.92, "draw_time_mult": 0.94}},
+    "specialist": {"name": "Specialist", "skill": "firearms", "milestone": 10, "choice": "family", "when": "specialty", "desc": "Mastery of one family of firearm. Reloads, presentation and recovery improve a lot with it.", "effects": {"reload_time_mult": 0.88, "ads_time_mult": 0.88, "recoil_recover_mult": 1.18, "clear_time_mult": 0.85}},
+
+    "efficient_fighter": {"name": "Efficient Fighter", "skill": "close_quarters", "desc": "Strikes cost you less.", "effects": {"melee_stamina_mult": 0.85}, "rank2": {"melee_stamina_mult": 0.72}},
+    "heavy_hitter": {"name": "Heavy Hitter", "skill": "close_quarters", "desc": "Your strikes put a body off balance. They do no extra damage.", "effects": {"melee_stagger": 8, "melee_shove_mult": 1.1}, "rank2": {"melee_stagger": 14, "melee_shove_mult": 1.2}},
+    "defensive_footwork": {"name": "Defensive Footwork", "skill": "close_quarters", "desc": "You keep your feet when something hits you.", "effects": {"stagger_resist_mult": 1.15, "balance_mult": 1.04}, "rank2": {"stagger_resist_mult": 1.28, "balance_mult": 1.07}},
+    "counterattack": {"name": "Counterattack", "skill": "close_quarters", "desc": "Just after you are hit, your next strike is ready at once.", "effects": {"counter_window": 1.2}, "rank2": {"counter_window": 2.0}},
+    "grappler": {"name": "Grappler", "skill": "close_quarters", "capstone": true, "desc": "Striking a light infected in the middle of its attack breaks the attack.", "effects": {"grapple": 1}},
+
+    "lightfoot": {"name": "Lightfoot", "skill": "fieldcraft", "desc": "Your steps carry less far.", "effects": {"noise_mult": 0.92}, "rank2": {"noise_mult": 0.86}},
+    "shadow_walker": {"name": "Shadow Walker", "skill": "fieldcraft", "when": "crouched", "desc": "While low, you are harder to see.", "effects": {"visibility_mult": 0.9}, "rank2": {"visibility_mult": 0.83}},
+    "threat_reader": {"name": "Threat Reader", "skill": "fieldcraft", "desc": "You can place sounds by direction, and later tell heavy from light.", "effects": {"sound_cues": 9}, "rank2": {"sound_cues": 13, "cue_identify": 1}},
+    "silent_interactions": {"name": "Silent Interactions", "skill": "fieldcraft", "desc": "Doors, pickups and reloads make less noise.", "effects": {"handling_noise_mult": 0.7}, "rank2": {"handling_noise_mult": 0.5}},
+    "environmental_awareness": {"name": "Environmental Awareness", "skill": "fieldcraft", "capstone": true, "desc": "You feel it when something moving nearby, with a clear view of you, is watching you.", "effects": {"watched_range": 10}},
+
+    "efficient_searcher": {"name": "Efficient Searcher", "skill": "scavenging", "desc": "Searching takes less time.", "effects": {"search_time_mult": 0.88}, "rank2": {"search_time_mult": 0.78}},
+    "keen_eye": {"name": "Keen Eye", "skill": "scavenging", "desc": "You notice hidden caches from further away.", "effects": {"discover_range_mult": 1.4}, "rank2": {"discover_range_mult": 1.7, "discover_standing": 1}},
+    "material_recognition": {"name": "Material Recognition", "skill": "scavenging", "desc": "You can price loose items where they lie, and later say what they are for.", "effects": {"appraise": 1}, "rank2": {"appraise": 2}},
+    "careful_handling": {"name": "Careful Handling", "skill": "scavenging", "desc": "You search and lift things quietly.", "effects": {"search_noise_mult": 0.8, "handling_noise_mult": 0.85}, "rank2": {"search_noise_mult": 0.65, "handling_noise_mult": 0.72}},
+    "salvage_specialist": {"name": "Salvage Specialist", "skill": "scavenging", "capstone": true, "desc": "Bulky salvage tires you and gives you away far less, and you lift it sooner.", "effects": {"bulky_strain_mult": 0.6, "lift_time_mult": 0.5}},
+
+    "cold_adapted": {"name": "Cold Adapted", "skill": "survival", "desc": "You work a little deeper into the cold before it tells.", "effects": {"cold_tolerance_c": 0.15}, "rank2": {"cold_tolerance_c": 0.25}},
+    "resource_conservation": {"name": "Resource Conservation", "skill": "survival", "desc": "Hunger and thirst come on slower.", "effects": {"hunger_mult": 0.92, "thirst_mult": 0.92}, "rank2": {"hunger_mult": 0.86, "thirst_mult": 0.86}},
+    "environmental_preparation": {"name": "Environmental Preparation", "skill": "survival", "desc": "Your clothes soak through slower and dry sooner.", "effects": {"wet_mult": 0.85, "dry_mult": 1.2}, "rank2": {"wet_mult": 0.75, "dry_mult": 1.4}},
+    "efficient_rationing": {"name": "Efficient Rationing", "skill": "survival", "desc": "Food and drink do more for you.", "effects": {"food_mult": 1.12}, "rank2": {"food_mult": 1.22}},
+    "field_survivalist": {"name": "Field Survivalist", "skill": "survival", "capstone": true, "desc": "Running low on food or water weakens you less.", "effects": {"need_penalty_mult": 0.6}},
+
+    "efficient_vaulting": {"name": "Efficient Vaulting", "skill": "mobility", "desc": "Vaulting and climbing cost less.", "effects": {"traverse_stamina_mult": 0.85}, "rank2": {"traverse_stamina_mult": 0.74}},
+    "controlled_landing": {"name": "Controlled Landing", "skill": "mobility", "desc": "Bad landings hurt you less.", "effects": {"fall_damage_mult": 0.85}, "rank2": {"fall_damage_mult": 0.75}},
+    "endurance_runner": {"name": "Endurance Runner", "skill": "mobility", "desc": "Running costs less.", "effects": {"sprint_drain_mult": 0.93}, "rank2": {"sprint_drain_mult": 0.88}},
+    "recovery_technique": {"name": "Recovery Technique", "skill": "mobility", "desc": "You get your breath and your feet back sooner.", "effects": {"stamina_delay_mult": 0.82, "recovery_mult": 1.08}, "rank2": {"stamina_delay_mult": 0.68, "recovery_mult": 1.15}},
+    "advanced_traversal": {"name": "Advanced Traversal", "skill": "mobility", "capstone": true, "desc": "You can still climb when you have almost nothing left, at the cost of all of it.", "effects": {"climb_spent": 1}},
+
+    "field_armorer": {"name": "Field Armorer", "skill": "maintenance", "desc": "Servicing a weapon takes less time.", "effects": {"service_time_mult": 0.8}, "rank2": {"service_time_mult": 0.65}},
+    "efficient_cleaning": {"name": "Efficient Cleaning", "skill": "maintenance", "desc": "Cleaning strips less lubricant.", "effects": {"clean_strip_mult": 0.6}, "rank2": {"clean_strip_mult": 0.25}},
+    "improvised_repair": {"name": "Improvised Repair", "skill": "maintenance", "desc": "Supplies stretch further, and later you clear stoppages without losing the round.", "effects": {"service_save": 0.12}, "rank2": {"service_save": 0.2, "clear_saves_round": 1}},
+    "reliability_specialist": {"name": "Reliability Specialist", "skill": "maintenance", "desc": "Weapons in your hands foul and dry out slower.", "effects": {"foul_mult": 0.88, "lube_wear_mult": 0.88}, "rank2": {"foul_mult": 0.78, "lube_wear_mult": 0.78}},
+    "advanced_diagnosis": {"name": "Advanced Diagnosis", "skill": "maintenance", "capstone": true, "desc": "You read a weapon's exact condition, and your armor takes less wear.", "effects": {"diagnose": 1, "armor_wear_mult": 0.8}},
+
+    "improviser": {"name": "Improviser", "skill": "engineering", "desc": "You can jury-rig a blown relay from wire and a power cell. Rank II makes the job quicker.", "effects": {"jury_rig": 1}, "rank2": {"jury_rig": 1, "machine_time_mult": 0.85}},
+    "electrical_specialist": {"name": "Electrical Specialist", "skill": "engineering", "desc": "Switchgear and machinery take less time to bring up.", "effects": {"machine_time_mult": 0.8}, "rank2": {"machine_time_mult": 0.68}},
+    "generator_technician": {"name": "Generator Technician", "skill": "engineering", "desc": "Machines you start burn fuel slower.", "effects": {"fuel_mult": 0.82}, "rank2": {"fuel_mult": 0.68}},
+    "security_technician": {"name": "Security Technician", "skill": "engineering", "desc": "Locked containers give sooner, and later more quietly.", "effects": {"force_time_mult": 0.75}, "rank2": {"force_time_mult": 0.6, "force_noise_mult": 0.6}},
+    "systems_engineer": {"name": "Systems Engineer", "skill": "engineering", "capstone": true, "desc": "Machines you start run quieter for as long as they run.", "effects": {"running_noise_mult": 0.7}},
+
+    "combat_medic": {"name": "Combat Medic", "skill": "medicine", "desc": "A hit has to be harder to interrupt you while you are using an item.", "effects": {"interrupt_resist": 6}, "rank2": {"interrupt_resist": 12}},
+    "efficient_bandaging": {"name": "Efficient Bandaging", "skill": "medicine", "desc": "Supplies stretch further.", "effects": {"med_save": 0.12}, "rank2": {"med_save": 0.22}},
+    "trauma_specialist": {"name": "Trauma Specialist", "skill": "medicine", "desc": "Treatment does more for injured limbs.", "effects": {"limb_treat_mult": 1.15}, "rank2": {"limb_treat_mult": 1.3}},
+    "field_stabilization": {"name": "Field Stabilization", "skill": "medicine", "desc": "You bleed slower while you are applying a medical item.", "effects": {"stabilize": 0.5}, "rank2": {"stabilize": 0.8}},
+    "advanced_medical_diagnosis": {"name": "Advanced Diagnosis", "skill": "medicine", "capstone": true, "desc": "You can judge every injury exactly, and treatment works sooner.", "effects": {"injury_insight": 2, "heal_rate_mult": 1.4}},
+
+    "tissue_analysis": {"name": "Tissue Analysis", "skill": "biology", "desc": "Analyzing a specimen teaches you more.", "effects": {"analysis_mult": 1.2}, "rank2": {"analysis_mult": 1.35}},
+    "specimen_specialist": {"name": "Specimen Specialist", "skill": "biology", "desc": "Some analyses leave the specimen intact.", "effects": {"analysis_save": 0.25}, "rank2": {"analysis_save": 0.4}},
+    "biological_harvesting": {"name": "Biological Harvesting", "skill": "biology", "desc": "Harvesting is quicker and spoils fewer specimens.", "effects": {"harvest_time_mult": 0.82, "harvest_chance_add": 0.06}, "rank2": {"harvest_time_mult": 0.7, "harvest_chance_add": 0.12}},
+    "infection_researcher": {"name": "Infection Researcher", "skill": "biology", "desc": "You can read how agitated an infected is, and later how badly it is hurt, when you have a clear view of it.", "effects": {"infected_insight": 1}, "rank2": {"infected_insight": 2}},
+    "helix_research_specialist": {"name": "HELIX Research Specialist", "skill": "biology", "capstone": true, "desc": "The biolab readout shows how fast your infection is climbing and when the next stage will come. It changes nothing about HELIX itself.", "effects": {"helix_insight": 1}}
+  }
+}

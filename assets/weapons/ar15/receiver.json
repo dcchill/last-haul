@@ -1,0 +1,50 @@
+{
+ "real": "AR-15 family, built by tools/weapons/ar15/build_ar15.py",
+ "forward": "-z",
+ "origin": [
+  -0.052,
+  -0.092,
+  0.0
+ ],
+ "nodes": [
+  "UpperReceiver",
+  "LowerReceiver",
+  "ControlsLeft",
+  "SelectorLever",
+  "MagRelease",
+  "TriggerGuard",
+  "Trigger",
+  "PistolGrip",
+  "Magazine",
+  "ChargingHandle"
+ ],
+ "markers": {
+  "GripR": [
+   -0.05,
+   -0.078,
+   0
+  ],
+  "GripL": [
+   0.138,
+   -0.06,
+   0
+  ],
+  "Muzzle": [
+   0.17,
+   0,
+   0
+  ],
+  "Sight": [
+   -0.03,
+   0.08,
+   0
+  ]
+ },
+ "mounts": {
+  "optic": [
+   0.062,
+   0.04,
+   0
+  ]
+ }
+}

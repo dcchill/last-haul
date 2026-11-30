@@ -137,12 +137,14 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
+const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_m16_service", "rifle_m4_carbine", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
+## Built from swappable parts, so they have no fixed stats to record.
+const MODULAR := ["rifle_m16_service", "rifle_m4_carbine"]
 
 func test_roster() -> void:
 	var ids: Array = ItemDB.items.keys().filter(func(id): return ItemDB.items[id].has("weapon"))
 	ids.sort()
-	t.eq(ids, ROSTER, "the five weapons of the game")
+	t.eq(ids, ROSTER, "the weapons of the game")
 	for id in ItemDB.items:
 		if ItemDB.items[id].has("ammo"):
 			var cal: String = ItemDB.items[id].ammo.caliber
@@ -158,7 +160,7 @@ func test_roster() -> void:
 ## Stats as they were before attachments existed. A bare gun must keep them exactly.
 func test_bare_weapons_match_the_recorded_stats() -> void:
 	var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/bare_weapons.json"))
-	t.eq(rec.size(), ROSTER.size(), "every weapon is recorded")
+	t.eq(rec.size(), ROSTER.size() - MODULAR.size(), "every weapon is recorded")
 	for id in rec:
 		t.eq(float(ItemDB.get_def(id).weight), float(rec[id].weight), "%s weight" % id)
 		t.check(ItemDB.weapon(id) == rec[id].weapon, "%s weapon block" % id)

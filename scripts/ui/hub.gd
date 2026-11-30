@@ -9,20 +9,24 @@ var inv_panel: InventoryPanel
 var trader_box: VBoxContainer
 var medical_box: VBoxContainer
 var ops_box: VBoxContainer
+var survivor_box: VBoxContainer
 var conditions: Dictionary = {}
 var _sell_list: VBoxContainer
 var _msg: Label
 
 const VENDORS := {
-	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39",
+	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_556_nato",
+		"part_barrel_145", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_handguard_ris", "part_handguard_slim", "part_stock_m4", "part_stock_m16",
+		"part_carry_handle", "part_flip_sights", "part_red_dot", "part_grip_angled", "part_grip_vertical", "part_hand_stop", "part_weapon_light", "part_suppressor",
 		"armor_soft", "armor_plate", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse",
 		"maint_lube_general", "maint_lube_cold", "maint_clean", "maint_desiccant", "maint_warmer", "maint_battery"],
 	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_catalyst", "treat_serum"],
 	"Marta — Outfitter": ["cloth_vent_shirt", "cloth_thermal", "cloth_fleece", "cloth_rainshell", "cloth_parka", "cloth_hazmat", "cloth_beanie", "cloth_sunhat", "cloth_gloves",
 		"food_ration", "food_canned", "drink_water", "drink_electrolyte", "drink_thermos",
-		"case_improvised", "case_med", "case_weapon", "case_cooler"],
+		"case_improvised", "case_med", "case_weapon", "case_cooler",
+		"book_survival_1", "book_fieldcraft_1", "book_scavenging_1", "book_maintenance_1", "book_medicine_1"],
 }
-const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "med_bandage": 2}
+const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "ammo_556_nato": 30, "med_bandage": 2}
 const SERVICES := [
 	{"id": "clinic_course", "name": "Clinical suppression course", "cost": 900, "effect": {"suppression": 50, "activity": -15},
 		"desc": "Supervised suppressant infusion. Strong suppression for your next deployment, and infection activity goes down."},
@@ -78,6 +82,7 @@ func _ready() -> void:
 	trader_box = _scroll_tab("Trading Post")
 	medical_box = _scroll_tab("Medical & Biolab")
 	ops_box = _scroll_tab("Operations")
+	survivor_box = _scroll_tab("Survivor")
 	Profile.changed.connect(_refresh_top)
 	tabs.tab_changed.connect(func(_i): _rebuild_tabs())
 	_rebuild_tabs()
@@ -85,7 +90,9 @@ func _ready() -> void:
 	match initial_tab:
 		"operations": tabs.current_tab = 3
 		"medical": tabs.current_tab = 2
+		"survivor": tabs.current_tab = 4
 	_show_refund()
+	_show_identity()
 
 ## Once after an upgrade: what was retired from this save, and what was paid for it.
 func _show_refund() -> void:
@@ -101,6 +108,22 @@ func _show_refund() -> void:
 	var dlg := AcceptDialog.new()
 	dlg.title = "Holt bought back retired gear"
 	dlg.dialog_text = "%s\n\nPaid at full value: %s" % ["\n".join(lines), UITheme.money(int(r.get("refund", 0)))]
+	add_child(dlg)
+	dlg.popup_centered()
+
+## Once after an upgrade: who an older save's survivor turned out to be.
+func _show_identity() -> void:
+	if not bool(Profile.flags.get("assigned_identity", false)):
+		return
+	Profile.flags.erase("assigned_identity")
+	Profile.save()
+	var c := Profile.character
+	var names := c.traits.map(func(id): return TraitDB.trait_name(id))
+	var dlg := AcceptDialog.new()
+	dlg.title = "Your record was found"
+	dlg.dialog_autowrap = true
+	dlg.min_size = Vector2i(620, 0)
+	dlg.dialog_text = "%s\n\nOccupation: %s\nTraits: %s\n\nNothing you own or have achieved has changed. See the Survivor tab." % [c.biography, BackgroundDB.background_name(c.background_id), ", ".join(names) if not names.is_empty() else "none"]
 	add_child(dlg)
 	dlg.popup_centered()
 
@@ -143,11 +166,25 @@ func _clear(box: Control) -> void:
 	for c in box.get_children():
 		c.queue_free()
 
+## Redraws everything after the profile was changed from outside this screen.
+func refresh() -> void:
+	_rebuild_tabs()
+	inv_panel.rebuild()
+
 func _rebuild_tabs() -> void:
 	_build_trader()
 	_build_medical()
 	_build_ops()
+	_build_survivor()
 	_refresh_top()
+
+func _build_survivor() -> void:
+	_clear(survivor_box)
+	var open := Profile.character.open_perk_choices()
+	tabs.set_tab_title(4, "Survivor" if open == 0 else "Survivor (%d)" % open)
+	ProgressionUI.build(survivor_box, Profile.character, _say, func():
+		Profile.save()
+		_rebuild_tabs())
 
 # ------------------------------------------------------------------ trader
 
@@ -281,12 +318,12 @@ func _build_medical() -> void:
 	if not limbs.is_empty():
 		left.add_child(UITheme.wrapped("Injured: %s. Time between raids helps, treatment clears them." % ", ".join(limbs), UITheme.WARN, 550))
 	var missing := Profile.max_health() - Profile.health
-	var injury_load := LimbInjuries.total(Profile.injuries)
+	var injury_load := LimbInjuries.treatable(Profile.injuries, Profile.character.injury_floors())
 	var heal_cost := int(ceil(missing * 6.0 + injury_load * 120.0))
 	var hb := UITheme.button("Treat wounds to full (%s)" % UITheme.money(heal_cost), func():
 		if Profile.spend(heal_cost):
 			Profile.health = Profile.max_health()
-			LimbInjuries.clear(Profile.injuries)
+			LimbInjuries.clear(Profile.injuries, Profile.character.injury_floors())
 			Sfx.ui("ui_buy")
 			Profile.save()
 			_rebuild_tabs()
@@ -397,9 +434,53 @@ func _build_biolab(right: VBoxContainer) -> void:
 				Profile.equip_adaptation(slot_i, "")
 				Profile.save()
 				_rebuild_tabs(), 90))
+	if Profile.character.flag("helix_insight"):
+		_build_helix_readout(right)
+	_build_specimens(right)
 	# Families
 	for fid in HelixDB.family_ids():
 		_build_family_panel(right, fid)
+
+## For someone who can read the numbers. Information only.
+func _build_helix_readout(right: VBoxContainer) -> void:
+	var inf: Dictionary = Profile.infection
+	var v := UITheme.window(right, "HELIX research readout", Vector2(590, 0))
+	var rate := Infection.effective_activity(inf) * Infection.SEVERITY_RATE * 60.0
+	v.add_child(UITheme.wrapped("Climbing %.2f%% per minute in the field at present activity and suppression." % rate, UITheme.BIO, 550))
+	for st in HelixDB.stages():
+		if float(st.min) > Infection.level(inf) and rate > 0.0:
+			v.add_child(UITheme.wrapped("%s in about %d minutes of raid time." % [st.name, int((float(st.min) - Infection.level(inf)) / rate)], UITheme.DIM, 550))
+			break
+
+## Specimens can be studied for Biology experience. It uses them up, and gives nothing toward
+## HELIX: an adaptation still needs its own specimen, potential and research.
+func _build_specimens(right: VBoxContainer) -> void:
+	var have := Profile.stash.stacks().filter(func(s): return s.def().get("category", "") == "biological")
+	if have.is_empty():
+		return
+	var v := UITheme.window(right, "Specimen analysis", Vector2(590, 0))
+	v.add_child(UITheme.wrapped("Studying a specimen uses it up and teaches Biology. It adds nothing to adaptation research.", UITheme.DIM, 550))
+	for s in have:
+		v.add_child(UITheme.button("Analyze %s" % ItemDB.display_name(s.id), analyze.bind(s), 330))
+
+func analyze(s: ItemStack) -> void:
+	if not Profile.stash.contains(s):
+		return
+	var c := Profile.character
+	var got := c.award("analyze", {"scale": clampf(s.total_value() / float(s.count) / 800.0, 0.5, 2.0) * c.mod("analysis_mult")})
+	if got <= 0.0:
+		var done := c.skill_level("biology") >= SkillDB.max_level()
+		_say("There is nothing left for you to learn from specimens" if done else "Nothing more to learn from specimens before you next deploy", "info")
+		return
+	if c.thrift("analysis", c.mod("analysis_save")):
+		_say("Analyzed, and the specimen is intact. Biology +%d" % int(got), "good")
+	else:
+		Profile.stash.take(s.id, 1)
+		_say("Analyzed %s. Biology +%d" % [ItemDB.display_name(s.id), int(got)], "good")
+	Sfx.ui("ui_buy")
+	Profile.save()
+	_rebuild_tabs()
+	inv_panel.rebuild()
 
 func _build_family_panel(right: VBoxContainer, fid: String) -> void:
 	var inf: Dictionary = Profile.infection
@@ -470,6 +551,7 @@ func _build_family_panel(right: VBoxContainer, fid: String) -> void:
 		if why == "":
 			Sfx.ui("ui_buy")
 			_say("Adaptation established: %s" % f.name, "good")
+			Profile.character.award("establish", {"source": fid})
 		else:
 			_say(why)
 		_rebuild_tabs()
@@ -495,13 +577,18 @@ func _use_in_hub(s: ItemStack) -> void:
 		if target == null:
 			_say("Equip a weapon to service it", "info")
 			return
-		_say(Reliability.apply_maintenance(String(d.maintenance.kind), target, s), "good")
+		_say(PlayerCondition.service(target, s, Profile.character), "good")
+		if Profile.character.thrift("service", Profile.character.mod("service_save")):
+			_say("Serviced, with enough left to use again", "good")
+			Profile.save()
+			_rebuild_tabs()
+			return
 	elif d.has("consumable"):
 		var why := Consumables.blocked(d)
 		if why != "":
 			_say(why, "info")
 			return
-		Consumables.apply(d, null, s.potency)
+		Consumables.consume(d, Profile.character, null, s.potency)
 		_say("%s consumed" % ItemDB.display_name(s.id), "good")
 	elif d.has("treatment"):
 		var dose := ItemThermal.scaled_treatment(d.treatment, s.potency)
@@ -513,7 +600,10 @@ func _use_in_hub(s: ItemStack) -> void:
 		if float(d.medical.get("heal", 0)) <= 0.0:
 			_say("Bandages only matter when you're bleeding", "info")
 			return
+		var mended := minf(float(d.medical.heal) * s.potency, Profile.max_health() - Profile.health)
 		Profile.health = minf(Profile.max_health(), Profile.health + float(d.medical.heal) * s.potency)
+		if mended > 1.0:
+			Profile.character.award("treat", {"scale": mended / 50.0})
 		s.uses -= 1
 		_say("%s used" % ItemDB.display_name(s.id), "good")
 		if s.uses > 0:

@@ -486,7 +486,7 @@ func _view_raid(spec: String) -> void:
 	Profile.new_profile()
 	# Weapon flags: R rifle, Q AK-47, G shotgun in the primary slot; P draws the pistol; A aims down sights.
 	var wflags: String = a[5] if a.size() > 5 else ""
-	for pair in [["R", "rifle_rem700", "ammo_762"], ["Q", "rifle_ak47", "ammo_762x39"], ["G", "shotgun_farmhand", "ammo_12buck"]]:
+	for pair in [["R", "rifle_rem700", "ammo_762"], ["Q", "rifle_ak47", "ammo_762x39"], ["G", "shotgun_farmhand", "ammo_12buck"], ["M", "rifle_m4_carbine", "ammo_556_nato"], ["B", "rifle_m16_service", "ammo_556_nato"]]:
 		if pair[0] in wflags:
 			var w := ItemStack.create(pair[1])
 			w.ammo_type = pair[2]
@@ -543,6 +543,18 @@ func _view_raid(spec: String) -> void:
 			var e := r.spawn_infected(kinds[i], r.player.global_position + fwd * (5.0 + i * 0.5) + fwd.cross(Vector3.UP) * (i - 1) * 2.2)
 			e.set_physics_process(false)
 			e._facing = r.player._yaw
+	# z: a trained survivor's senses, weapon readout and experience feed. t: impaired sight.
+	if "z" in flags:
+		var ch := r.player.character
+		ch.apply_identity("hunter", ["gunsmith", "keen_hearing", "night_vision"])
+		ch.add_xp("fieldcraft", 2500.0)
+		r.player.tracker.set_physics_process(false)
+		var pos := r.player.global_position
+		r.player.tracker.cues = [{"pos": pos + Vector3(6, 0, -3), "strength": 0.9, "heavy": false, "t": 1.2}, {"pos": pos + Vector3(-5, 0, 6), "strength": 0.6, "heavy": true, "t": 1.2}]
+		r.player.tracker.watchers = [Vector3(-1, 0, 0.6).normalized()]
+		r.player.tracker.feed = [{"text": "+18 Firearms", "t": 3.0}, {"text": "+9 Scavenging", "t": 2.4}]
+	if "t" in flags:
+		r.player.character.apply_identity("office_worker", ["poor_eyesight", "tunnel_vision", "light_sensitive"])
 	if "d" in flags:
 		r.debug_ai = true
 	if "N" in flags:
@@ -704,6 +716,21 @@ func _view_ui(which: String) -> void:
 			main.show_screen("menu")
 			main.current._toggle(main.current._credits)
 		"creator": main.show_screen("creator")
+		"creator_1", "creator_2", "creator_3", "creator_4", "creator_5", "creator_6", "creator_7", "creator_8":
+			main.show_screen("creator")
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 21
+			main.current.randomize_survivor(rng)
+			main.current.go_step(int(which.right(1)) - 1)
+			main.current._focus_id = "eagle_eyed" if which == "creator_3" else ("composed" if which == "creator_4" else "locksmith")
+			main.current._refresh_detail()
+		"hub_survivor":
+			var c := Profile.character
+			c.apply_identity("hunter", ["survivalist", "night_owl", "old_injury"], {"old_injury": "leg_l"})
+			c.add_xp("firearms", 700.0)
+			c.add_xp("fieldcraft", 1400.0)
+			c.choose_perk("fieldcraft", 2, "lightfoot")
+			main.show_screen("hub", {"tab": "survivor"})
 		"hub_stash": main.show_screen("hub")
 		"hub_trader":
 			main.show_screen("hub")
@@ -742,3 +769,27 @@ func _view_icons() -> void:
 			c.draw_texture_rect(ItemIcons.small(id), Rect2(o + Vector2(2, 100) * 1.0 + Vector2(2, 2) * (k - 1.0), g * k), false)
 			c.draw_string(ThemeDB.fallback_font, o + Vector2(0, 218), id, HORIZONTAL_ALIGNMENT_LEFT, 140, 12)
 			i += 1)
+
+## The Modify screen on a fully railed M4.
+func _view_modify() -> void:
+	Profile.save_path = "user://shot_profile.json"
+	Profile.new_profile()
+	var l := Profile.loadout
+	var s := ItemStack.create("rifle_m4_carbine")
+	l.unequip("primary")
+	l.equip("primary", s)
+	var g := InvGrid.new(10, 12)
+	for id in ["handguard_ris", "red_dot", "flip_sights", "grip_angled", "weapon_light", "suppressor", "handguard_m16", "grip_vertical"]:
+		g.add_auto(ItemStack.create("part_" + id))
+	for id in ["handguard_ris", "flip_sights", "red_dot", "grip_angled", "weapon_light", "suppressor"]:
+		for p in g.stacks():
+			if p.id == "part_" + id:
+				WeaponParts.fit(s, p, [g])
+	var inv := InventoryPanel.new()
+	add_child(inv)
+	inv.setup(l, "hub")
+	inv.set_other(g, "Stash")
+	inv.open_modify(s)
+	inv.mod_panel._select("handguard")
+	for i in 10:
+		await get_tree().process_frame

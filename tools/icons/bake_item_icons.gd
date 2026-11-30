@@ -13,7 +13,7 @@ var _cam: Camera3D
 
 func _ready() -> void:
 	var only := OS.get_cmdline_user_args()
-	var ids: Array = ItemDB.items.keys() if only.is_empty() else Array(only[0].split(","))
+	var ids: Array = ItemDB.items.keys().filter(func(i): return ItemIcons.art_id(i) == i) if only.is_empty() else Array(only[0].split(","))
 	_build_studio()
 	for dir in [ItemIcons.DIR, ItemIcons.DIR + "large/"]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
@@ -55,13 +55,15 @@ func _bake(id: String) -> void:
 	var model: Node3D
 	var dir := Vector3(0.45, 0.42, 1.0)
 	if d.has("weapon"):
-		model = WeaponModels.build(d.weapon.model)
+		model = WeaponModels.build_stack(ItemStack.create(id))
 		dir = Vector3(1, 0.12, 0.0)   # side profile, muzzle to the right
 	else:
 		model = ItemModels.build(id)
+		if d.has("part"):
+			dir = Vector3(0, 0.12, 1)
 	_vp.add_child(model)
 	var box := _aabb(model)
-	if not d.has("weapon") and box.size.y < 0.4 * maxf(box.size.x, box.size.z):
+	if not d.has("weapon") and not d.has("part") and box.size.y < 0.4 * maxf(box.size.x, box.size.z):
 		dir = Vector3(0.3, 1.3, 0.8)   # lies flat: look down on it
 	_cam.size = box.size.length() * 1.05 + 0.01
 	_cam.look_at_from_position(box.get_center() + dir.normalized() * 5.0, box.get_center(), Vector3.UP)

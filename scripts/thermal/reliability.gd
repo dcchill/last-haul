@@ -85,14 +85,15 @@ static func stoppage(kind: String) -> Dictionary:
 	return (cfg().get("stoppages", {}) as Dictionary).get(kind, {})
 
 ## Records one fired round: barrel heat, fouling and lubricant wear.
-static func on_shot(s: ItemStack) -> void:
+## `foul` and `wear` scale fouling and lubricant loss by how the shooter looks after it.
+static func on_shot(s: ItemStack, foul := 1.0, wear := 1.0) -> void:
 	var p := ThermalDB.weapon_profile(s.id)
 	if p.is_empty():
 		return
 	var c := cfg()
 	s.temp_c += float(p.shot_kj) / (float(p.mass_kg) * float(p.capacity_kj))
-	s.fouling = minf(1.0, s.fouling + float(c.foul_per_shot))
-	s.lube_level = maxf(0.0, s.lube_level - float(c.lube_per_shot))
+	s.fouling = minf(1.0, s.fouling + float(c.foul_per_shot) * foul)
+	s.lube_level = maxf(0.0, s.lube_level - float(c.lube_per_shot) * wear)
 
 ## Cycle time multiplier. Thick lubricant slows self-loading actions in the cold.
 static func cycle_mult(s: ItemStack) -> float:
@@ -136,8 +137,17 @@ static func step_weapon(s: ItemStack, env: ThermalSample, dt: float, in_hand: bo
 	if optic_powered:
 		s.battery = maxf(0.0, s.battery - float(c.battery_per_s) * dt)
 
-## Applies a maintenance item to a weapon. Returns player-facing text.
-static func apply_maintenance(kind: String, s: ItemStack, item: ItemStack = null) -> String:
+## How much is wrong with a weapon, for judging whether servicing achieved anything.
+static func neglect(s: ItemStack) -> float:
+	return s.fouling + (1.0 - s.lube_level) * 0.7 + s.moisture * 0.6 + (0.4 if s.jam != "" else 0.0) + (1.0 - s.battery) * 0.4
+
+## Everything at once, for someone who can read a weapon exactly.
+static func readout(s: ItemStack, ammo_mult := 1.0) -> String:
+	return "Foul %d%%  Lube %d%%  Wet %d%%  Risk %.1f%%" % [int(s.fouling * 100.0), int(s.lube_level * 100.0), int(s.moisture * 100.0), chance(s, ammo_mult) * 100.0]
+
+## Applies a maintenance item to a weapon. Returns player-facing text. `strip` scales the
+## lubricant that cleaning takes off.
+static func apply_maintenance(kind: String, s: ItemStack, item: ItemStack = null, strip := 1.0) -> String:
 	var c := cfg()
 	var title := ItemDB.display_name(s.id)
 	match kind:
@@ -148,7 +158,7 @@ static func apply_maintenance(kind: String, s: ItemStack, item: ItemStack = null
 		"clean":
 			s.fouling = 0.0
 			s.moisture *= float(c.clean_dry)
-			s.lube_level *= float(c.clean_strip)
+			s.lube_level *= lerpf(1.0, float(c.clean_strip), strip)
 			s.jam = ""
 			return "%s cleaned. Cleaning strips some lubricant" % title
 		"desiccant":

@@ -13,6 +13,8 @@ func _ready() -> void:
 	ui_layer = CanvasLayer.new()
 	ui_layer.name = "UI"
 	add_child(ui_layer)
+	if OS.is_debug_build():
+		add_child(DevConsole.new())
 	show_screen("menu")
 
 func show_screen(screen: String, args := {}) -> void:

@@ -84,9 +84,9 @@ func _apply_physiology() -> void:
 	body.metabolic_mult = Infection.mod(inf, "metabolic_mult") * h.call("body_metabolic_mult")
 	body.dissipation_mult = Infection.mod(inf, "dissipation_mult") * h.call("body_dissipation_mult")
 	body.sweat_mult = h.call("body_sweat_mult")
-	body.regulation_mult = h.call("body_regulation_mult")
-	body.cold_tolerance_c = Infection.mod(inf, "cold_tolerance_c") + h.call("cold_tolerance_c")
-	body.heat_tolerance_c = Infection.mod(inf, "heat_tolerance_c") + h.call("heat_tolerance_c")
+	body.regulation_mult = h.call("body_regulation_mult") * player.character.mod("regulation_mult")
+	body.cold_tolerance_c = Infection.mod(inf, "cold_tolerance_c") + h.call("cold_tolerance_c") + player.character.mod("cold_tolerance_c")
+	body.heat_tolerance_c = Infection.mod(inf, "heat_tolerance_c") + h.call("heat_tolerance_c") + player.character.mod("heat_tolerance_c")
 
 func simulate(dt: float) -> void:
 	world.sample(player.global_position + Vector3.UP, env)
@@ -98,8 +98,8 @@ func simulate(dt: float) -> void:
 	var n := ThermalDB.data().get("needs", {}) as Dictionary
 	var act := _activity() + _exertion_j / dt
 	_exertion_j = 0.0
-	var starving := _need_deficit(Profile.energy)
-	var parched := _need_deficit(Profile.hydration)
+	var starving := _weakness(Profile.energy)
+	var parched := _weakness(Profile.hydration)
 	var meta := 1.0 - float(n.get("energy_heat", 0.0)) * starving
 	var sweat_cap := 1.0 - float(n.get("hydration_sweat", 0.0)) * parched
 	var keep_meta := body.metabolic_mult
@@ -117,6 +117,8 @@ func simulate(dt: float) -> void:
 		_item_t = 0.0
 	var hunger: float = player.helix.mod("hunger_mult") if player.helix != null else 1.0
 	var thirst: float = player.helix.mod("thirst_mult") if player.helix != null else 1.0
+	hunger *= player.character.mod("hunger_mult")
+	thirst *= player.character.mod("thirst_mult")
 	Profile.energy = maxf(0.0, Profile.energy - burned_kj * float(n.get("energy_per_kj", 0.0)) * hunger)
 	Profile.hydration = maxf(0.0, Profile.hydration - (float(n.get("hydration_per_s", 0.0)) + body.sweat * float(n.get("hydration_per_sweat_s", 0.0))) * dt * thirst)
 	core_min = minf(core_min, body.core_c)
@@ -146,11 +148,12 @@ func _update_moisture(dt: float, b: Dictionary) -> void:
 		var water := (env.rain + env.snow * 0.5) * float(b.water_rate) * dt
 		if env.immersion > 0.0:
 			water += env.immersion * float(b.immersion_rate) * dt
+		water *= player.character.mod("wet_mult")
 		if water > 0.0:
 			ThermalBody.wet_layers(_layers, water)
 		if body.sweat_excess > 0.0:
 			ThermalBody.sweat_into(_layers, body.sweat_excess * float(b.sweat_water_rate) * dt)
-		ThermalBody.dry_layers(_layers, env, dt)
+		ThermalBody.dry_layers(_layers, env, dt * player.character.mod("dry_mult"))
 	var total := 0.0
 	var weight := 0.0
 	for s: ItemStack in _layers:
@@ -172,6 +175,10 @@ func _warn() -> void:
 		_worst_level = 0
 		_worst_kind = ""
 
+## Hunger or thirst as this survivor feels it, 0..1.
+func _weakness(v: float) -> float:
+	return _need_deficit(v) * player.character.mod("need_penalty_mult")
+
 static func _need_deficit(v: float) -> float:
 	var below := float((ThermalDB.data().get("needs", {}) as Dictionary).get("penalty_below", 35.0))
 	return clampf((below - v) / maxf(1.0, below), 0.0, 1.0)
@@ -183,12 +190,12 @@ func speed_mult() -> float:
 
 func max_stamina_mult() -> float:
 	var n: Dictionary = ThermalDB.data().get("needs", {})
-	return body.effect("stamina") * (1.0 - float(n.get("energy_stamina", 0.0)) * _need_deficit(Profile.energy))
+	return body.effect("stamina") * (1.0 - float(n.get("energy_stamina", 0.0)) * _weakness(Profile.energy))
 
 func stamina_regen_mult() -> float:
 	var n: Dictionary = ThermalDB.data().get("needs", {})
-	var m := 1.0 - float(n.get("energy_regen", 0.0)) * _need_deficit(Profile.energy)
-	m *= 1.0 - float(n.get("hydration_regen", 0.0)) * _need_deficit(Profile.hydration)
+	var m := 1.0 - float(n.get("energy_regen", 0.0)) * _weakness(Profile.energy)
+	m *= 1.0 - float(n.get("hydration_regen", 0.0)) * _weakness(Profile.hydration)
 	return body.effect("regen") * m
 
 func sway_mult() -> float:

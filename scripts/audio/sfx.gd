@@ -115,6 +115,9 @@ func _set_loop(s: AudioStream) -> void:
 # ------------------------------------------------------------------ playback
 
 ## Spatial one-shot at a world position.
+## How far the listener's ears reach. Set from the local survivor; 1 outside raids.
+var hearing := 1.0
+
 func play_at(cue: String, pos: Vector3, volume_db := 0.0, max_distance := 60.0, pitch_var := 0.06) -> AudioStreamPlayer3D:
 	if world_root == null or not is_instance_valid(world_root):
 		return null
@@ -125,8 +128,8 @@ func play_at(cue: String, pos: Vector3, volume_db := 0.0, max_distance := 60.0, 
 	p.stream = s
 	p.bus = "SFX"
 	p.volume_db = volume_db + gain_db(cue)
-	p.max_distance = max_distance
-	p.unit_size = 6.0
+	p.max_distance = max_distance * hearing
+	p.unit_size = 6.0 * hearing
 	p.attenuation_filter_cutoff_hz = 6000.0
 	p.attenuation_filter_db = -18.0
 	p.pitch_scale = 1.0 + _rng.randf_range(-pitch_var, pitch_var)

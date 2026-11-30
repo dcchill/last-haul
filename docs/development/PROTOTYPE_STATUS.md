@@ -22,6 +22,7 @@ Test suites: `test_inventory` (grids, rotation, stacks, bulky rules, nesting, se
 | Loot | 34 data-defined items across all required categories (`data/items.json`); 14 loot tables (`data/loot_tables.json`) seeded per raid. |
 | Hauling | Comfortable 30 kg / limit 55 kg with speed and stamina penalties; bulky salvage carried in both hands (weapon holstered, slower, no jump, droppable with G). |
 | Weapons | K-45 auto SMG (quiet, low penetration), AK-47, Mason 12 pump shotgun (per-shell reload, pump cycle, buckshot/slug), Model 700 bolt-action, P9 sidearm. Other guns were retired in save v4, which refunds them (`SaveMigration`). Magazine/tube ammo, tactical +1, ammo-type switching, ADS, recoil with partial recovery, spread/bloom, switching. |
+| Weapon parts | M4 (auto) and M16 (3-round burst) with swappable barrel, handguard, stock, sights, optic, grip, light and suppressor (`WeaponParts`, `test_weapon_parts`). Fitted from Modify in the inventory menu: everything in the hub, attachments only in a raid. Balance not yet hand-playtested. |
 | Ballistics and damage | Stepped projectiles with drop and falloff; hit zones via hitboxes; armor penetration thresholds (front-only dermal plating); penetration through plaster/wood/sheet metal; shared `DamageInfo`. |
 | Infected | Runner, Stalker and Brute with distinct perception, decisions, silhouettes and procedural animation (see table below). |
 | Perception | Vision cone + line of sight with awareness build-up (crouch, stillness, flashlight matter); occlusion-aware hearing via bounded `Stimuli`; investigate → search → return; F3 shows state and reason. |
@@ -32,7 +33,8 @@ Test suites: `test_inventory` (grids, rotation, stacks, bulky rules, nesting, se
 | Extraction | North and South Avenue exits (always), MedTac Helipad (power-gated by a Relay Fuse at the utility-yard switchgear), West Storm Drain (variable; guaranteed after the survivor diary). Beacon call + hold-the-zone countdown; leaving aborts. |
 | Raid loop | Deploy from operations, raid, results screen, hub, repeat. Death/MIA forfeit carried gear; quitting mid-raid resolves as MIA on next launch. |
 | Hub and economy | Stash, loadout, two vendors (buy/sell at 60%), medical station (healing, services, in-stash treatments), biolab, operations intel and loadout warnings, free issue kit when unarmed. |
-| Save | Versioned JSON, atomic write, corrupt-file backup, unknown IDs dropped with warning. Saves stash, loadout, currency, health, infection, adaptations, discoveries, stats, raid counter. |
+| Character progression | 15 backgrounds, 47 traits (14 more pending), 10 use-based skills, 55 perks, 50 training volumes, an eight-page creator with random survivors, and a Survivor tab in the hub. See [progression.md](../progression.md) and [PROGRESSION_REPORT.md](PROGRESSION_REPORT.md). |
+| Save | Versioned JSON (v5), atomic write, corrupt-file backup, unknown IDs dropped with warning. Saves stash, loadout, currency, health, infection, adaptations, discoveries, stats, raid counter and the survivor. Skills learned in a raid survive a hard quit. |
 
 ### Infected behaviour (verified by `test_ai`)
 

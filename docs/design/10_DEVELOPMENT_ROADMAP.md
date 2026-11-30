@@ -26,6 +26,8 @@ Turn the validated slice into one complete, learnable quarantine zone with a dis
 
 Connect persistent infection choices, treatment, biological research, discovery rewards and settlement facilities to repeated expeditions. Tune economy and progression to preserve preparation and knowledge value without power creep. **Depends on:** validated infection prototype, item purpose and extraction persistence.
 
+Character identity (backgrounds, traits, skills, perks, volumes) is implemented and awaits playtesting. Fourteen traits wait on stress, fear, sleep, addiction and chronic-condition systems, none of which are scheduled. See [progression.md](../progression.md).
+
 ## 6. Cooperative development
 
 Add up to four-player cooperative interactions, host-authoritative simulation and persistent result handling. Test solo alongside groups; cover revive, treatment, item transfer, shared hauling, discovery credit, disconnect and extraction outcomes. Build session security and trust rules to the actual distribution model. **Depends on:** stable participant boundaries, raid result contracts and solo content.

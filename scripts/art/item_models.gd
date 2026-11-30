@@ -6,9 +6,16 @@ extends RefCounted
 static var _mesh_cache: Dictionary = {}
 
 static func build(id: String) -> Node3D:
+	return build_stack(ItemStack.create(id))
+
+## This particular item, with the parts it carries.
+static func build_stack(s: ItemStack) -> Node3D:
+	var id := s.id
 	var d := ItemDB.get_def(id)
+	if d.has("part"):
+		return _loose_part(d.part)
 	if d.has("weapon"):
-		var w := WeaponModels.build(d.weapon.model)
+		var w := WeaponModels.build_stack(s)
 		w.rotation_degrees = Vector3(0, 90, 90) if d.weapon.slot != "secondary" else Vector3(0, 90, 0)
 		var holder := Node3D.new()
 		holder.add_child(w)
@@ -24,6 +31,21 @@ static func build(id: String) -> Node3D:
 	root.add_child(mi)
 	return root
 
+## A weapon part lying on its side, centred over the spot.
+static func _loose_part(part: Dictionary) -> Node3D:
+	var m := WeaponModels.build_part(String(part.platform), String(part.model))
+	var box := AABB()
+	var first := true
+	for mi in m.get_children():
+		var b: AABB = mi.transform * (mi as MeshInstance3D).mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	var turn := Basis.from_euler(Vector3(0, PI * 0.5, 0))
+	m.transform = Transform3D(turn, turn * -box.get_center() + Vector3(0, box.size.y * 0.5, 0))
+	var holder := Node3D.new()
+	holder.add_child(m)
+	return holder
+
 ## Approximate half-extents for collision.
 static func bounds(id: String) -> Vector3:
 	var d := ItemDB.get_def(id)
@@ -35,8 +57,8 @@ static func bounds(id: String) -> Vector3:
 
 static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 	match id:
-		"ammo_762", "ammo_45", "ammo_9mm":
-			var band: String = {"ammo_762": "metal_olive", "ammo_45": "medical_red", "ammo_9mm": "plastic_blue"}[id]
+		"ammo_762", "ammo_45", "ammo_9mm", "ammo_556_nato":
+			var band: String = {"ammo_762": "metal_olive", "ammo_45": "medical_red", "ammo_9mm": "plastic_blue", "ammo_556_nato": "metal_olive"}[id]
 			mk.box("cardboard", Vector3(0, 0.035, 0), Vector3(0.13, 0.07, 0.085), 0.004)
 			mk.box(band, Vector3(0, 0.035, 0.0), Vector3(0.132, 0.025, 0.087))
 			for i in 3:
@@ -295,8 +317,24 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 			mk.box("polymer", Vector3(0.058, 0.11, 0), Vector3(0.014, 0.1, 0.02))
 			for y in [0.065, 0.155]:
 				mk.box("polymer", Vector3(0.046, y, 0), Vector3(0.03, 0.014, 0.02))
+		_ when d.has("book"):
+			_book(mk, String(d.book.skill))
 		_:
 			mk.box("cardboard", Vector3(0, 0.05, 0), Vector3(0.1, 0.1, 0.1), 0.01)
+
+const BOOK_COVERS := {"firearms": "metal_olive", "close_quarters": "fabric_red", "fieldcraft": "fabric_green", "scavenging": "cardboard", "survival": "paint_orange",
+	"mobility": "fabric_tan", "maintenance": "metal_grey", "engineering": "plastic_blue", "medicine": "medical_red", "biology": "leather"}
+
+## A worn manual lying on its back cover, spine to the left, title plate up.
+static func _book(mk: MeshKit, skill: String) -> void:
+	var cover: String = BOOK_COVERS.get(skill, "leather")
+	mk.box("paper", Vector3(0.004, 0.02, 0), Vector3(0.14, 0.03, 0.2))
+	mk.box(cover, Vector3(0, 0.003, 0), Vector3(0.155, 0.006, 0.215))
+	mk.box(cover, Vector3(0, 0.038, 0), Vector3(0.155, 0.006, 0.215))
+	mk.box(cover, Vector3(-0.074, 0.02, 0), Vector3(0.008, 0.04, 0.215))
+	mk.box("paper", Vector3(0.006, 0.0415, -0.035), Vector3(0.1, 0.002, 0.07))
+	mk.box("polymer", Vector3(0.006, 0.0428, -0.045), Vector3(0.074, 0.001, 0.012))
+	mk.box("polymer", Vector3(0.006, 0.0428, -0.02), Vector3(0.05, 0.001, 0.008))
 
 ## Folded-out garment, front towards +Z, hem on the ground.
 static func _top(mk: MeshKit, mat: String, depth: float, long: bool) -> void:

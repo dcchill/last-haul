@@ -69,10 +69,16 @@ var _lowered_for_item := false
 var pending_ammo := ""
 ## Rounds left in the current burst ("burst" fire mode).
 var _burst_left := 0
+## The build the current model was made from.
+var _signature := ""
 var shots_fired := 0
 var hits := 0
 var optic_powered := true
 var _clear_time := 1.0
+## Reload speed is fixed when a reload starts, so timing, pose and parts can't drift apart.
+var _reload_scale := 1.0
+var _shots_since_reload := 0
+var _shells_in := 0
 ## Malfunction decisions use their own stream so they replay from the raid seed.
 var _rel_rng := RandomNumberGenerator.new()
 
@@ -139,6 +145,10 @@ func dot_sight() -> bool:
 func has_electronic_optic() -> bool:
 	return stack != null and model != null and model.get_meta("sight_kind", "") == "dot"
 
+## Whether there is anything to aim through: a working dot, or sights that line up.
+func can_aim() -> bool:
+	return stack != null and (_scoped() or (has_electronic_optic() and optic_powered) or WeaponParts.irons(stack))
+
 ## Re-checks the optic against the weapon's temperature and battery.
 func update_optic() -> void:
 	if not has_electronic_optic():
@@ -192,6 +202,12 @@ func _on_loadout_changed() -> void:
 		_set_weapon(slot if player.loadout.slots[slot] != null else _fallback_slot())
 		state = "drawing"
 		state_t = 0.0
+	elif stack != null and WeaponParts.signature(stack) != _signature:
+		# Parts were swapped on the weapon in hand.
+		_cancel_reload()
+		_set_weapon(slot)
+		state = "drawing"
+		state_t = 0.0
 	elif slot == "" and stack == null and not _lowered_for_item and state != "holstering":
 		var fb := _fallback_slot()
 		if fb != "" and state == "idle" and player.loadout.slots[fb] != null and _draw_target == "":
@@ -210,7 +226,9 @@ func _set_weapon(s: String) -> void:
 		model = null
 	slot = s
 	stack = player.loadout.slots.get(s) if s != "" else null
-	wdef = stack.def().weapon if stack else {}
+	wdef = WeaponParts.effective(stack) if stack else {}
+	_signature = WeaponParts.signature(stack)
+	player.aim_flashlight(null)
 	ads_t = 0.0
 	_needs_pump = false
 	_shell_loading = false
@@ -219,7 +237,7 @@ func _set_weapon(s: String) -> void:
 	optic_powered = true
 	if stack == null:
 		return
-	model = WeaponModels.build(wdef.model)
+	model = WeaponModels.build_stack(stack)
 	viewmodel.add_child(model)
 	_build_arms()
 	_build_flash()
@@ -361,8 +379,7 @@ func _handle_states(dt: float) -> void:
 				if stack:
 					Sfx.play("weapon_raise", -10.0)
 		"drawing":
-			var draw_time := 0.45 / float(wdef.get("handling", 1.0)) if stack else 0.0
-			if state_t >= draw_time:
+			if state_t >= draw_time():
 				state = "idle"
 		"reloading", "clearing":
 			_process_reload()
@@ -388,7 +405,7 @@ func _handle_input(dt: float) -> void:
 		_drop_carry()
 	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or player.traversing()
 	var aim := Input.is_action_pressed("aim") and not blocked and state in ["idle", "pumping", "reloading"] and not (state == "reloading" and not _shell_loading)
-	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)))
+	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult"))
 	ads_t = move_toward(ads_t, 1.0 if aim else 0.0, dt * ads_speed)
 	if blocked:
 		return
@@ -416,6 +433,11 @@ func _try_fire() -> void:
 		_cancel_reload()  # firing interrupts a per-shell reload
 		state = "idle"
 	if state != "idle" or _fire_cd > 0.0:
+		return
+	if not WeaponParts.has_barrel(stack):
+		_burst_left = 0
+		_fire_cd = 0.6
+		notice.emit("No barrel fitted", "warn")
 		return
 	var mode: String = wdef.mode
 	if mode == "burst" and _burst_left > 0:
@@ -463,7 +485,7 @@ func force_malfunction(kind: String) -> void:
 
 func _start_clear() -> void:
 	var info := Reliability.stoppage(stack.jam)
-	_clear_time = float(info.get("clear_s", 1.5)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.4)
+	_clear_time = float(info.get("clear_s", 1.5)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.4) * player.character.mod("clear_time_mult")
 	ads_t = 0.0
 	state = "clearing"
 	state_t = 0.0
@@ -477,14 +499,17 @@ func _fire() -> void:
 	var a := ammo_def()
 	stack.rounds -= 1
 	shots_fired += 1
+	_shots_since_reload += 1
 	_burst_left = maxi(0, _burst_left - 1)
 	_fire_cd = 60.0 / float(wdef.rpm) * Reliability.cycle_mult(stack)
-	Reliability.on_shot(stack)
+	Reliability.on_shot(stack, player.character.mod("foul_mult"), player.character.mod("lube_wear_mult"))
 	var aiming := ads_t > 0.8
 	var base_spread := float(wdef.spread_ads if aiming else wdef.spread_hip) + Reliability.heat_spread(stack)
 	var hv := Vector2(player.velocity.x, player.velocity.z).length()
 	base_spread += float(wdef.spread_move) * clampf(hv / Player.SPRINT, 0.0, 1.0)
 	base_spread += _bloom
+	if aiming and not can_aim():
+		base_spread += WeaponParts.NO_SIGHT_SPREAD
 	if not player.is_on_floor():
 		base_spread += 3.0
 	var sway := _aim_sway_offset()
@@ -496,7 +521,7 @@ func _fire() -> void:
 		var d := _random_in_cone(dir, cone)
 		if Game.raid and Game.raid.ballistics:
 			Game.raid.ballistics.fire(player.eye_pos(), d, a, stack.id, player, muzzle_pos, i == 0)
-	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0, 2.5)
+	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
 	# Recoil: a kick the player must control; most of it recovers.
 	var rv := float(wdef.recoil_v) * (0.8 if aiming else 1.0) * randf_range(0.9, 1.1) * (1.15 if player.crouching == false else 0.85)
 	var rh := float(wdef.recoil_h) * randf_range(-1.0, 1.0)
@@ -508,9 +533,12 @@ func _fire() -> void:
 	var held := 0.6 if aiming else 1.0
 	_spr_pos_v += Vector3(randf_range(-0.06, 0.06) * s * held, 0.1 * s * held, 0.85 * s * (0.8 if aiming else 1.0))
 	_spr_rot_v += Vector3(1.5 * s * (0.75 if aiming else 1.0), deg_to_rad(rh) * 6.0 * held, randf_range(-0.6, 0.6) * s * held)
-	_flash_t = 0.05
+	var quiet := bool(wdef.get("suppressed", false))
+	_flash_t = 0.0 if quiet else 0.05
 	var sound := String(wdef.get("sound", wdef.model))
-	Sfx.play("shot_" + sound, -3.0 if sound == "smg" else 0.0, 0.05)
+	var shot := Sfx.play("shot_" + sound, (-3.0 if sound == "smg" else 0.0) - (13.0 if quiet else 0.0), 0.05)
+	if quiet and shot != null:
+		shot.pitch_scale *= 0.82
 	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
 	player.condition.on_own_shot(float(wdef.noise))
 	if bool(wdef.get("slide", wdef.model == "pistol")):
@@ -552,15 +580,29 @@ func _pump() -> void:
 		tw.tween_property(act, "position:z", base_z, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func(): _impulse(Vector3(0, 0.05, -0.4), Vector3(0.35, 0, -0.15)))
 
-func on_projectile_hit(kind: String) -> void:
+func on_projectile_hit(kind: String, actor: Node = null) -> void:
 	hits += 1
 	hit_confirmed.emit(kind)
+	if actor is Infected:
+		var id := str(actor.get_instance_id())
+		player.character.award("gun_hit", {"source": id, "scale": 0.4 if kind == "armor" else 1.0})
+		if kind == "kill":
+			player.character.award("gun_kill", {"source": id})
+
+## Seconds to bring the weapon up.
+func draw_time() -> float:
+	return 0.45 / float(wdef.get("handling", 1.0)) * player.character.mod("draw_time_mult") if stack else 0.0
+
+## Seconds the reload under way takes in full. Everything that times or animates a reload
+## asks here.
+func reload_total() -> float:
+	return float(wdef.reload_empty if _reload_empty else wdef.reload) * _reload_scale
 
 func _aim_sway_offset() -> Vector2:
 	var m := player.condition.sway_mult()
 	var amp := 0.12 * m * (0.6 if ads_t > 0.8 else 1.0)
 	if player.exhausted:
-		amp += 0.35
+		amp += 0.35 * player.character.mod("exhausted_sway_mult")
 	return Vector2(sin(_sway_t * 1.3) * amp, sin(_sway_t * 2.1 + 0.7) * amp * 0.7)
 
 func _rotated(dir: Vector3, yaw_deg: float, pitch_deg: float) -> Vector3:
@@ -581,9 +623,11 @@ func _random_in_cone(dir: Vector3, deg: float) -> Vector3:
 func _recover_recoil(dt: float) -> void:
 	if _recoil_accum <= 0.0 or stack == null:
 		return
+	if _burst_left > 0:
+		return
 	if _fire_cd > 0.0 and wdef.mode == "auto" and Input.is_action_pressed("fire"):
 		return
-	var r := minf(_recoil_accum, float(wdef.recoil_recover) * dt)
+	var r := minf(_recoil_accum, float(wdef.recoil_recover) * player.character.mod("recoil_recover_mult") * dt)
 	_recoil_accum -= r
 	player.add_recoil(-r, 0.0)
 
@@ -638,12 +682,14 @@ func start_reload() -> void:
 	state = "reloading"
 	state_t = 0.0
 	_reload_empty = stack.rounds == 0
+	_shells_in = 0
+	_reload_scale = player.character.mod("reload_time_mult")
 	_shell_loading = wdef.reload_style == "shell"
 	_reload_events.clear()
 	if _shell_loading:
-		_reload_events = [{"t": float(wdef.get("reload_start", 0.3)), "ev": "shell"}]
+		_reload_events = [{"t": float(wdef.get("reload_start", 0.3)) * _reload_scale, "ev": "shell"}]
 	else:
-		var total := float(wdef.reload_empty if _reload_empty else wdef.reload)
+		var total := reload_total()
 		_reload_events = [{"t": total * 0.18, "ev": "mag_out"}, {"t": total * 0.62, "ev": "mag_in"}]
 		if _reload_empty:
 			_reload_events.append({"t": total * 0.86, "ev": "bolt"})
@@ -655,7 +701,7 @@ func _process_reload() -> void:
 		match ev.ev:
 			"mag_out":
 				Sfx.play("mag_out", -6.0)
-				Stimuli.emit(player.global_position, 5.0, "interaction", player)
+				Stimuli.emit(player.global_position, 5.0 * player.character.mod("handling_noise_mult"), "interaction", player)
 				_impulse(Vector3(0, 0.12, 0), Vector3(0.4, 0, 0.3))
 			"mag_in":
 				Sfx.play("mag_in", -6.0)
@@ -663,7 +709,9 @@ func _process_reload() -> void:
 				_impulse(Vector3(0, 0.45, 0.08), Vector3(1.1, 0.1, -0.4))
 				var cap := int(wdef.mag) + (0 if _reload_empty else 1)
 				var need := cap - stack.rounds
-				stack.rounds += player.loadout.take_item(stack.ammo_type, need)
+				var got := player.loadout.take_item(stack.ammo_type, need)
+				stack.rounds += got
+				_learn_reload(got)
 			"bolt":
 				Sfx.play("bolt", -6.0)
 				_impulse(Vector3(0.05, 0, 0.55), Vector3(-0.3, -0.5, 0.4))
@@ -674,7 +722,10 @@ func _process_reload() -> void:
 				Sfx.play("mag_in", -8.0)
 				_impulse(Vector3(0, 0.2, 0.04), Vector3(0.5, 0, -0.2))
 			"cleared":
-				if bool(Reliability.stoppage(stack.jam).get("loses_round", false)) and stack.rounds > 0:
+				var loses := bool(Reliability.stoppage(stack.jam).get("loses_round", false)) and not player.character.flag("clear_saves_round")
+				player.character.award("gun_clear")
+				player.character.award("diagnose")
+				if loses and stack.rounds > 0:
 					stack.rounds -= 1
 				stack.jam = ""
 				_needs_pump = false
@@ -685,17 +736,27 @@ func _process_reload() -> void:
 					_finish_shells()
 					return
 				stack.rounds += 1
+				_shells_in += 1
 				Sfx.play("shell_in", -6.0)
 				_animate_shell()
 				_impulse(Vector3(0, 0.1, -0.2), Vector3(0.25, 0, 0.15))
 				if stack.rounds >= int(wdef.mag) or player.loadout.count_item(stack.ammo_type) <= 0:
 					_reload_events = [{"t": state_t + 0.3, "ev": "shells_done"}]
 				else:
-					_reload_events = [{"t": state_t + float(wdef.reload), "ev": "shell"}]
+					_reload_events = [{"t": state_t + float(wdef.reload) * _reload_scale, "ev": "shell"}]
 			"shells_done":
 				_finish_shells()
 
+## Reloading teaches only when it answers real shooting: topping up for practice pays nothing.
+func _learn_reload(rounds: int) -> void:
+	var worth := mini(rounds, _shots_since_reload)
+	_shots_since_reload = 0
+	if worth >= maxi(2, int(float(wdef.mag) * 0.25)):
+		player.character.award("gun_reload")
+
 func _finish_shells() -> void:
+	_learn_reload(_shells_in)
+	_shells_in = 0
 	_shell_loading = false
 	_reload_events.clear()
 	if _reload_empty and stack.rounds > 0 and wdef.mode == "pump":
@@ -844,6 +905,7 @@ func _animate(dt: float) -> void:
 	model.position = _pose_pos + _spr_pos
 	model.rotation = _pose_rot + _spr_rot
 	_animate_parts(dt)
+	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null)
 
 ## Additive [position, rotation] offsets for the current weapon state.
 func _state_pose() -> Array:
@@ -856,14 +918,13 @@ func _state_pose() -> Array:
 			p += _LOWERED_POS * k
 			r += _LOWERED_ROT * k
 		"drawing":
-			var dur := 0.45 / float(wdef.get("handling", 1.0))
+			var dur := draw_time()
 			var k := 1.0 - _ease_out_back(clampf(state_t / dur, 0, 1))
 			p += _LOWERED_POS * k
 			r += _LOWERED_ROT * k
 		"reloading":
 			if not _shell_loading:
-				var total := float(wdef.reload_empty if _reload_empty else wdef.reload)
-				var f := clampf(state_t / total, 0, 1)
+				var f := clampf(state_t / reload_total(), 0, 1)
 				# Cant the magwell toward the support hand, glance at it while
 				# the magazine is out, then (empty) roll the other way to rack.
 				var tilt := _ramp(f, 0.0, 0.16) * (1.0 - _ramp(f, 0.84, 1.0))
@@ -958,7 +1019,7 @@ func _animate_parts(dt: float) -> void:
 		var vis := true
 		var f := -1.0
 		if state == "reloading" and not _shell_loading:
-			f = state_t / float(wdef.reload_empty if _reload_empty else wdef.reload)
+			f = state_t / reload_total()
 		if f > 0.18 and f < 0.42:
 			# Released magazine drops out under gravity.
 			var u := (f - 0.18) / 0.24

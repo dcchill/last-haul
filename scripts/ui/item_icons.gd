@@ -13,13 +13,17 @@ static func grid_size(id: String) -> Vector2i:
 	var d := ItemDB.get_def(id)
 	return Vector2i(int(d.get("w", 1)), int(d.get("h", 1))) * CELL_ART - Vector2i.ONE * RIM * 2
 
+## The item whose art this one uses: its own unless it shares another's.
+static func art_id(id: String) -> String:
+	return String(ItemDB.get_def(id).get("icon", id))
+
 ## Grid preview at 1x art size, or null when it has not been baked.
 static func small(id: String, rot := false) -> Texture2D:
-	return _tex_at(DIR + id + ".png", rot)
+	return _tex_at(DIR + art_id(id) + ".png", rot)
 
 ## 96x96 examine preview.
 static func large(id: String) -> Texture2D:
-	return _tex_at(DIR + "large/" + id + ".png", false)
+	return _tex_at(DIR + "large/" + art_id(id) + ".png", false)
 
 static func _tex_at(path: String, rot: bool) -> Texture2D:
 	var key := path + ("#r" if rot else "")

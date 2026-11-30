@@ -793,14 +793,14 @@ func _apply_meshes(s: DPMState) -> void:
 
 func _update_weapon(j: Dictionary) -> void:
 	var w := player.weapons
-	var id: String = String(w.wdef.get("model", "")) if w != null and w.stack != null and not player.carrying_bulky() else ""
+	var id: String = WeaponParts.signature(w.stack) if w != null and w.stack != null and not player.carrying_bulky() else ""
 	if id != _weapon_id:
 		_weapon_id = id
 		if _weapon != null:
 			_weapon.queue_free()
 			_weapon = null
 		if id != "":
-			_weapon = WeaponModels.build(id)
+			_weapon = WeaponModels.build_stack(w.stack)
 			add_child(_weapon)
 			_set_layer(_weapon)
 			var gr := _weapon.get_node_or_null("GripR") as Node3D

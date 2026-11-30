@@ -161,11 +161,13 @@ func _target_speed(i: DPMIntent) -> float:
 	var lat := absf(n.x)
 	var total := fw + bk + lat
 	var eff := (fw + bk * back + lat * lateral) / total if total > 0.0 else 1.0
-	return base * eff * mods.speed
+	return base * eff * mods.speed * body.dev_speed_scale
 
 func _ground(hv: Vector3, wish: Vector3, i: DPMIntent, dt: float) -> Vector3:
 	var surf := state.surface
-	var brake := cfg.decel * surf.friction * mods.handling
+	# A raised dev speed needs matching acceleration and braking to stay controllable.
+	var boost := maxf(1.0, body.dev_speed_scale)
+	var brake := cfg.decel * surf.friction * mods.handling * boost
 	var amount := wish.length()
 	if amount < 0.01:
 		return hv.move_toward(Vector3.ZERO, brake * dt)
@@ -176,7 +178,7 @@ func _ground(hv: Vector3, wish: Vector3, i: DPMIntent, dt: float) -> Vector3:
 	var rate := brake
 	if along < target:
 		var nearness := clampf(along / maxf(cfg.sprint_speed, 0.1), 0.0, 1.0)
-		rate = cfg.accel * surf.traction * mods.handling * (1.0 - cfg.accel_falloff * nearness * nearness)
+		rate = cfg.accel * surf.traction * mods.handling * boost * (1.0 - cfg.accel_falloff * nearness * nearness)
 		if along < 0.0:
 			rate = maxf(rate, brake)
 	along = move_toward(along, target, rate * dt)
@@ -208,7 +210,7 @@ func _slide(hv: Vector3, wish: Vector3, dt: float, i: DPMIntent) -> Vector3:
 	if _slide_noise <= 0.0:
 		_slide_noise = cfg.slide_noise_interval
 		Sfx.play("step_" + s.surface.sound, -16.0, 0.2)
-		Stimuli.emit(body.global_position, cfg.slide_noise_radius * s.surface.noise, "footstep", body)
+		Stimuli.emit(body.global_position, cfg.slide_noise_radius * s.surface.noise * body.character.mod("noise_mult"), "footstep", body)
 	var ended := speed < cfg.slide_exit_speed or not body.is_on_floor()
 	if not _belly and not i.crouch:
 		ended = true
@@ -255,7 +257,7 @@ func _try_jump() -> bool:
 	if s.action == Action.SLIDE or s.action == Action.RECOVER:
 		s.action = Action.NONE
 	body.velocity.y = cfg.jump_velocity * mods.jump
-	body._spend_stamina(cfg.jump_stamina)
+	body._spend_stamina(cfg.jump_stamina * body.character.mod("agility_stamina_mult"))
 	_coyote = 0.0
 	_step_carry = 0.0
 	return true
@@ -263,9 +265,11 @@ func _try_jump() -> bool:
 func _try_slide(i: DPMIntent) -> void:
 	var s := state
 	var hv := Vector3(body.velocity.x, 0.0, body.velocity.z)
-	if hv.length() < cfg.slide_min_speed or body.stamina < cfg.slide_stamina:
+	var cost := cfg.slide_stamina * body.character.mod("agility_stamina_mult")
+	if hv.length() < cfg.slide_min_speed or body.stamina < cost:
 		return
-	body._spend_stamina(cfg.slide_stamina)
+	body._spend_stamina(cost)
+	body.character.award("slide", {"source": body.tracker.cell()})
 	var boosted := minf(hv.length() + cfg.slide_boost * mods.handling, cfg.slide_max_speed)
 	hv = hv.normalized() * boosted
 	body.velocity.x = hv.x
@@ -283,10 +287,12 @@ func _try_dive(i: DPMIntent, wish: Vector3, on_floor: bool) -> void:
 	if not mods.can_jump:
 		_tell("Too heavy to dive")
 		return
-	if body.stamina < cfg.dive_stamina:
+	var cost := cfg.dive_stamina * body.character.mod("agility_stamina_mult")
+	if body.stamina < cost:
 		_tell("Too exhausted to dive")
 		return
-	body._spend_stamina(cfg.dive_stamina)
+	body._spend_stamina(cost)
+	body.character.award("dive", {"source": body.tracker.cell()})
 	var dir := _forward(i)
 	if wish.length() > 0.1:
 		dir = wish.normalized()
@@ -314,10 +320,12 @@ func _try_route(dir: Vector3) -> bool:
 		if env.ledge_fail == DPMEnv.Fail.NO_ROOM:
 			_tell("No room to climb")
 		return false
-	if body.stamina < cfg.traverse_stamina:
+	var cost := cfg.traverse_stamina * body.character.mod("traverse_stamina_mult")
+	var spent := body.character.flag("climb_spent") and body.stamina > 1.0
+	if body.stamina < cost and not spent:
 		_tell("Too exhausted to climb")
 		return false
-	body._spend_stamina(cfg.traverse_stamina)
+	body._spend_stamina(cost)
 	var entry := Vector2(body.velocity.x, body.velocity.z).length()
 	_route_land = env.ledge_land
 	_route_top = env.ledge_top
@@ -346,7 +354,7 @@ func apply_knockback(dv: Vector3) -> void:
 		_end_route(false)
 	body.velocity += dv
 	balance.shove(dv, s.body_yaw, cfg.shove_gain)
-	var resist := (mods.mass / (cfg.body_mass + cfg.reference_load)) * mods.balance * body.helix.mod("stagger_resist_mult")
+	var resist := (mods.mass / (cfg.body_mass + cfg.reference_load)) * mods.balance * body.helix.mod("stagger_resist_mult") * body.character.mod("stagger_resist_mult")
 	var flat := Vector2(dv.x, dv.z).length()
 	if flat / maxf(resist, 0.1) >= cfg.stagger_impulse and s.action != Action.DIVE:
 		s.action = Action.STAGGER
@@ -394,6 +402,8 @@ func _end_route(completed: bool) -> void:
 	s.fall_speed = 0.0
 	_coyote = 0.0
 	body.velocity = _route_exit if completed else Vector3.ZERO
+	if completed:
+		body.character.award("traverse", {"source": body.tracker.cell()})
 
 # ------------------------------------------------------------------ landing
 
@@ -406,7 +416,7 @@ func _land(i: DPMIntent) -> void:
 	if impact > cfg.land_feedback_speed:
 		body._land_dip = clampf(impact * 0.02, 0.0, 0.12)
 		Sfx.play("land", -8.0)
-		Stimuli.emit(body.global_position, (8.0 + impact) * s.surface.noise, "footstep", body)
+		Stimuli.emit(body.global_position, (8.0 + impact) * s.surface.noise * body.character.mod("noise_mult"), "footstep", body)
 	var limit := cfg.dive_injury_speed if was_dive else cfg.injury_speed
 	if impact > limit:
 		var hurt_regions: Array = ["torso", "shoulder_l", "shoulder_r"] if was_dive else ["leg_l", "leg_r"]

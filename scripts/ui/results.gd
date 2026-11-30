@@ -102,6 +102,16 @@ func _ready() -> void:
 		var hi := float(result.get("core_max", 37.0))
 		var risky := lo < 35.0 or hi >= 39.0
 		right.add_child(UITheme.wrapped("%s · body temperature %.1f to %.1f°C" % [result.climate, lo, hi], UITheme.WARN if risky else UITheme.TEXT, 520))
+	var learned: Dictionary = result.get("learned", {})
+	if not learned.is_empty():
+		var lv := UITheme.window(right_col, "Learned", Vector2(560, 0))
+		for id in SkillDB.ids():
+			if float(learned.get(id, 0.0)) >= 1.0:
+				CharacterProfileUI.skill_row(lv, Profile.character.skills, id, 420)
+				lv.add_child(UITheme.label("  +%d" % int(learned[id]), 13, UITheme.GOOD))
+		var open := Profile.character.open_perk_choices()
+		if open > 0:
+			lv.add_child(UITheme.wrapped("%d specialization%s waiting in the Survivor tab." % [open, "" if open == 1 else "s"], UITheme.WARN, 520))
 	if result.get("power_restored", false):
 		right.add_child(UITheme.label("Restored campus power to the helipad", 14, UITheme.GOOD))
 	right.add_child(UITheme.label("Career: %d raids · %d extracts · %d deaths" % [int(Profile.stats.get("raids", 0)), int(Profile.stats.get("extracts", 0)), int(Profile.stats.get("deaths", 0))], 13, UITheme.DIM))

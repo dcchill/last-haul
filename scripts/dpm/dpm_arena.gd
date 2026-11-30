@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func _spawn() -> void:
 	player = Player.new()
-	player.setup(Profile.loadout)
+	player.setup(Profile.loadout, Profile.character)
 	add_child(player)
 	player.global_position = spots.flat
 	player.died.connect(_on_died)

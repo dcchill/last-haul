@@ -8,6 +8,8 @@ var uid: int
 var id: String
 var count: int = 1
 var found_in_raid := false
+## Picking this up has already counted. Not saved: it only matters during the raid.
+var recovered := false
 ## Weapons: rounds currently loaded and their ammo id.
 var rounds: int = 0
 var ammo_type: String = ""
@@ -30,6 +32,8 @@ var lube := "general"
 var lube_level := 0.7
 var jam := ""
 var battery := 1.0
+## Weapons with swappable parts: slot -> ItemStack. See WeaponParts.
+var parts: Dictionary = {}
 
 static func create(item_id: String, n: int = 1) -> ItemStack:
 	var s := ItemStack.new()
@@ -49,6 +53,8 @@ static func create(item_id: String, n: int = 1) -> ItemStack:
 		s.rounds = 0
 		var ids := ItemDB.ammo_ids_for_caliber(d["weapon"]["caliber"])
 		s.ammo_type = ids[0] if ids.size() > 0 else ""
+		for slot in WeaponParts.factory(item_id):
+			s.parts[slot] = ItemStack.create(WeaponParts.factory(item_id)[slot])
 	return s
 
 func def() -> Dictionary:
@@ -74,6 +80,8 @@ func total_weight() -> float:
 		w += float(ItemDB.get_def(ammo_type).get("weight", 0.0)) * rounds
 	if contents != null:
 		w += contents.total_weight()
+	for p in parts.values():
+		w += p.total_weight()
 	return w
 
 ## Trade value including loaded rounds and contents.
@@ -87,6 +95,8 @@ func total_value() -> int:
 		v += int(ItemDB.get_def(ammo_type).get("value", 0)) * rounds
 	if contents != null:
 		v += contents.total_value()
+	for p in parts.values():
+		v += p.total_value()
 	return v
 
 func can_merge_with(other: ItemStack) -> bool:
@@ -103,6 +113,7 @@ func merge_from(other: ItemStack) -> int:
 		temp_c = lerpf(temp_c, other.temp_c, share)
 		potency = lerpf(potency, other.potency, share)
 		moisture = lerpf(moisture, other.moisture, share)
+		recovered = recovered or other.recovered
 	count += moved
 	other.count -= moved
 	found_in_raid = found_in_raid or other.found_in_raid
@@ -113,6 +124,7 @@ func split(n: int) -> ItemStack:
 		return null
 	var s := ItemStack.create(id, n)
 	s.found_in_raid = found_in_raid
+	s.recovered = recovered
 	s.temp_c = temp_c
 	s.potency = potency
 	s.moisture = moisture
@@ -149,6 +161,10 @@ func to_dict() -> Dictionary:
 		d["bat"] = snappedf(battery, 0.001)
 		if jam != "":
 			d["jam"] = jam
+		if WeaponParts.moddable(self):
+			d["parts"] = {}
+			for slot in parts:
+				d["parts"][slot] = parts[slot].to_dict()
 	return d
 
 static func from_dict(d: Dictionary) -> ItemStack:
@@ -176,4 +192,11 @@ static func from_dict(d: Dictionary) -> ItemStack:
 	s.lube_level = clampf(float(d.get("lube_lv", s.lube_level)), 0.0, 1.0)
 	s.battery = clampf(float(d.get("bat", s.battery)), 0.0, 1.0)
 	s.jam = String(d.get("jam", ""))
+	# A saved build is exact: an empty slot stays empty.
+	if WeaponParts.moddable(s) and d.get("parts") is Dictionary:
+		s.parts.clear()
+		for slot in d["parts"]:
+			var p := ItemStack.from_dict(d["parts"][slot])
+			if p != null and WeaponParts.part_of(p).get("slot", "") == slot:
+				s.parts[slot] = p
 	return s

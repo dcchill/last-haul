@@ -23,16 +23,17 @@ func evaluate(p: Player, cfg: DPMConfig) -> void:
 	var carried := p.carried_weight()
 	mass = cfg.body_mass + carried
 	var inj: Dictionary = Profile.injuries
+	var felt := p.condition.felt_injuries()
 	# Existing speed rules stay authoritative, including load, health, heat and HELIX.
 	speed = p.speed_mult()
 	var inertia := (cfg.body_mass + cfg.reference_load) / maxf(mass, 1.0)
 	var muscle := p.thermal.speed_mult() if p.thermal != null else 1.0
 	var adapted := p.helix.mod("handling_mult")
-	handling = clampf(pow(inertia, cfg.inertia_exponent) * muscle * LimbInjuries.handling_mult(inj) * adapted, cfg.min_handling, 1.3)
-	jump = (1.0 - 0.25 * clampf(p.load_factor(), 0.0, 1.0)) * sqrt(p.helix.mod("jump_mult")) * LimbInjuries.jump_mult(inj)
+	handling = clampf(pow(inertia, cfg.inertia_exponent) * muscle * LimbInjuries.handling_mult(felt) * adapted, cfg.min_handling, 1.3)
+	jump = (1.0 - 0.25 * clampf(p.load_factor(), 0.0, 1.0)) * sqrt(p.helix.mod("jump_mult")) * LimbInjuries.jump_mult(felt)
 	var vitality := 0.7 + 0.3 * clampf(p.condition.health() / 60.0, 0.0, 1.0)
-	recovery = clampf(handling * vitality * p.helix.mod("recovery_mult"), 0.4, 1.6)
-	balance = clampf(muscle * LimbInjuries.balance_mult(inj) * p.helix.mod("balance_mult"), 0.35, 1.5)
+	recovery = clampf(handling * vitality * p.helix.mod("recovery_mult") * p.character.mod("recovery_mult"), 0.4, 1.6)
+	balance = clampf(muscle * LimbInjuries.balance_mult(felt) * p.helix.mod("balance_mult") * p.character.mod("balance_mult"), 0.35, 1.5)
 	var over := p.overloaded()
 	var bulky := p.carrying_bulky()
 	can_sprint = not over and not p.exhausted and LimbInjuries.can_sprint(inj)

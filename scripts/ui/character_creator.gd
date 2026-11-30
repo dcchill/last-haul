@@ -1,23 +1,52 @@
 extends Control
-## New Game character creator. Nothing is saved or erased until the player presses Begin,
-## so backing out leaves an existing save untouched.
+## New Game character creator: a survivor's personnel record, filled in one page at a time
+## beside a live 3D preview. Nothing is saved or erased until the player presses Begin, so
+## backing out leaves an existing save untouched.
+
+const STEPS := [
+	{"id": "look", "name": "Appearance"},
+	{"id": "background", "name": "Occupation"},
+	{"id": "body", "name": "Body and senses", "cats": ["physical", "sensory"]},
+	{"id": "mind", "name": "Mind", "cats": ["psychological"]},
+	{"id": "habits", "name": "Habits", "cats": ["lifestyle"]},
+	{"id": "history", "name": "Training and history", "cats": ["professional", "medical"]},
+	{"id": "skills", "name": "Starting skills"},
+	{"id": "summary", "name": "Review"},
+]
+const PANEL_W := 700.0
+const INNER_W := 630.0
 
 var look: Dictionary = SurvivorLook.default_look()
+var background := "office_worker"
+var traits: Array = []
+var trait_params: Dictionary = {}
+var step := 0
 
 var _stage: Node3D
 var _model: SurvivorModel
+var _shown_look: Dictionary = {}
 var _yaw := 0.0
 var _dragging := false
 var _spin := true
-var _buttons := {"outfit": {}, "head": {}}
-var _blurb: Label
+var _title: Label
+var _tabs: Array = []
+var _page: VBoxContainer
+var _scroll: ScrollContainer
+var _detail: VBoxContainer
+var _ledger: Label
+var _problem: Label
+var _back: Button
+var _next: Button
+## Buttons on the page now, by option or trait id.
+var _buttons: Dictionary = {}
+var _focus_id := ""
 
 func _ready() -> void:
 	theme = UITheme.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_preview()
 	_build_panel()
-	_refresh()
+	go_step(0)
 
 func _process(dt: float) -> void:
 	if _spin and not _dragging:
@@ -86,53 +115,81 @@ func _build_preview() -> void:
 	cam.fov = 30.0
 	root.add_child(cam)
 	# Aimed right of the model, so it stands in the open space left of the panel.
-	cam.look_at_from_position(Vector3(0.85, 1.1, 5.0), Vector3(0.85, 0.92, 0), Vector3.UP)
+	cam.look_at_from_position(Vector3(1.28, 1.1, 5.0), Vector3(1.28, 0.92, 0), Vector3.UP)
 	cam.current = true
 
 func _build_panel() -> void:
-	var v := UITheme.window(self, "Create your survivor")
-	v.add_theme_constant_override("separation", 10)
+	var v := UITheme.window(self, "Survivor record")
+	v.add_theme_constant_override("separation", 8)
+	_title = v.get_node("Title")
 	var panel := v.get_parent() as Control
 	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	panel.offset_left = -560
+	panel.offset_left = -PANEL_W - 24
 	panel.offset_right = -24
-	panel.offset_top = 24
-	panel.offset_bottom = -24
-	v.add_child(UITheme.label("Looks only. It does not change your stats.", 14, UITheme.DIM))
-	_add_group(v, "Outfit", "outfit", SurvivorLook.OUTFITS)
-	_add_group(v, "Head", "head", SurvivorLook.HEADS)
-	_blurb = UITheme.label("", 14, UITheme.DIM)
-	_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_blurb.custom_minimum_size.y = 44
-	v.add_child(_blurb)
-	var grow := Control.new()
-	grow.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(grow)
-	v.add_child(UITheme.button("Randomize", randomize_look, 0))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	v.add_child(row)
-	var back := UITheme.button("Back", func(): Game.main.show_screen("menu"), 0)
-	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(back)
-	var begin := UITheme.button("Begin", begin_game, 0)
-	begin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(begin)
-
-func _add_group(parent: Control, title: String, key: String, options: Array) -> void:
-	parent.add_child(UITheme.label(title, 15, UITheme.ACCENT))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	parent.add_child(grid)
-	for o in options:
-		var id: String = o.id
-		var b := UITheme.button(o.name, func(): choose(key, id), 0)
+	panel.offset_top = 16
+	panel.offset_bottom = -16
+	var strip := HBoxContainer.new()
+	strip.add_theme_constant_override("separation", 4)
+	v.add_child(strip)
+	for i in STEPS.size():
+		var b := UITheme.button(str(i + 1), go_step.bind(i), 0)
 		b.toggle_mode = true
+		b.tooltip_text = STEPS[i].name
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(b)
-		_buttons[key][id] = b
+		strip.add_child(b)
+		_tabs.append(b)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(_scroll)
+	_page = VBoxContainer.new()
+	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_page.add_theme_constant_override("separation", 6)
+	_scroll.add_child(_page)
+	_detail = VBoxContainer.new()
+	_detail.add_theme_constant_override("separation", 2)
+	_detail.custom_minimum_size.y = 118
+	v.add_child(_detail)
+	_ledger = UITheme.label("", 14, UITheme.DIM)
+	v.add_child(_ledger)
+	_problem = UITheme.wrapped("", UITheme.DANGER, INNER_W)
+	_problem.visible = false
+	v.add_child(_problem)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	v.add_child(row)
+	_back = _expand(row, UITheme.button("Back", back, 0))
+	_expand(row, UITheme.button("Random look", randomize_look, 0))
+	_expand(row, UITheme.button("Random survivor", randomize_survivor, 0))
+	_next = _expand(row, UITheme.button("Next", next, 0))
+
+func _expand(row: Control, b: Button) -> Button:
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(b)
+	return b
+
+# ------------------------------------------------------------------ navigation
+
+func go_step(i: int) -> void:
+	step = clampi(i, 0, STEPS.size() - 1)
+	_focus_id = ""
+	_rebuild()
+	_scroll.scroll_vertical = 0
+
+func next() -> void:
+	if step == STEPS.size() - 1:
+		begin_game()
+	else:
+		go_step(step + 1)
+
+## The previous page, or the menu from the first. Choices are kept either way until then.
+func back() -> void:
+	if step > 0:
+		go_step(step - 1)
+	elif Game.main:
+		Game.main.show_screen("menu")
+
+# ------------------------------------------------------------------ choices
 
 func choose(key: String, id: String) -> void:
 	look[key] = id
@@ -143,24 +200,240 @@ func randomize_look() -> void:
 	look = {"outfit": SurvivorLook.OUTFITS.pick_random().id, "head": SurvivorLook.HEADS.pick_random().id}
 	_refresh()
 
-func _refresh() -> void:
-	for key in _buttons:
-		for id in _buttons[key]:
-			(_buttons[key][id] as Button).set_pressed_no_signal(id == look[key])
-	var o := SurvivorLook.entry(SurvivorLook.OUTFITS, look.outfit)
-	var h := SurvivorLook.entry(SurvivorLook.HEADS, look.head)
-	_blurb.text = "%s %s" % [o.blurb, h.blurb]
-	if _model != null:
-		_model.queue_free()
-		_model = null
-	_model = SurvivorModel.create(look)
-	if _model != null:
-		_stage.add_child(_model)
+func choose_background(id: String) -> void:
+	if BackgroundDB.has(id):
+		background = id
+	_rebuild()
 
-## Starts the new game with this look, replacing any previous save.
+## Adds or removes a trait. Returns why it couldn't be added, or "".
+func toggle_trait(id: String) -> String:
+	var why := ""
+	if id in traits:
+		traits.erase(id)
+	else:
+		why = TraitManager.blocker(traits, id, background)
+		if why == "":
+			traits.append(id)
+	trait_params = TraitManager.sanitize_params(trait_params, traits)
+	_focus_id = id
+	_refresh(why)
+	return why
+
+func choose_region(id: String, region: String) -> void:
+	trait_params[id] = region
+	trait_params = TraitManager.sanitize_params(trait_params, traits)
+	_refresh()
+
+## A complete valid survivor to review and change.
+func randomize_survivor(rng: RandomNumberGenerator = null) -> void:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var b := TraitManager.random_build(rng)
+	background = b.background
+	traits = b.traits
+	trait_params = b.params
+	look = {"outfit": SurvivorLook.OUTFITS[rng.randi() % SurvivorLook.OUTFITS.size()].id, "head": SurvivorLook.HEADS[rng.randi() % SurvivorLook.HEADS.size()].id}
+	_rebuild()
+
+## Everything stopping this survivor from being confirmed.
+func errors() -> Array:
+	var out := TraitManager.validate(traits, background)
+	if not BackgroundDB.has(background):
+		out.push_front("Choose an occupation.")
+	return out
+
+## The survivor as they would start, for the review pages.
+func draft() -> CharacterProgression:
+	var c := CharacterProgression.new()
+	c.apply_identity(background, traits, trait_params)
+	return c
+
+## Starts the new game with this survivor, replacing any previous save.
 func begin_game() -> void:
+	var bad := errors()
+	if not bad.is_empty():
+		Sfx.ui("ui_error")
+		_refresh(bad[0])
+		return
 	Profile.delete_save()
 	Profile.new_profile()
 	Profile.look = SurvivorLook.sanitize(look)
+	Profile.character.apply_identity(background, traits, trait_params)
+	Profile.character.apply_start_state(Profile.infection, Profile.injuries)
 	Profile.save()
 	Game.goto_hub("operations")
+
+# ------------------------------------------------------------------ pages
+
+## Rebuilds the page for the current step.
+func _rebuild() -> void:
+	for c in _page.get_children():
+		_page.remove_child(c)
+		c.queue_free()
+	_buttons = {}
+	var s: Dictionary = STEPS[step]
+	_title.text = "Survivor record: %s" % s.name
+	match s.id:
+		"look": _page_look()
+		"background": _page_background()
+		"skills": _page_skills()
+		"summary": _page_summary()
+		_: _page_traits(s.cats)
+	_refresh()
+
+func _heading(text: String) -> void:
+	_page.add_child(UITheme.label(text, 15, UITheme.ACCENT))
+
+func _grid() -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 4)
+	_page.add_child(g)
+	return g
+
+func _option(grid: GridContainer, id: String, text: String, cb: Callable, hover := "") -> Button:
+	var b := UITheme.button(text, cb, 0)
+	b.toggle_mode = true
+	b.clip_text = true
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if hover != "":
+		b.mouse_entered.connect(func():
+			_focus_id = hover
+			_refresh_detail())
+	grid.add_child(b)
+	_buttons[id] = b
+	return b
+
+func _page_look() -> void:
+	_page.add_child(UITheme.label("Looks only. It does not change what you can do.", 14, UITheme.DIM))
+	_heading("Outfit")
+	var g := _grid()
+	for o in SurvivorLook.OUTFITS:
+		_option(g, "outfit:" + o.id, o.name, choose.bind("outfit", o.id))
+	_heading("Head")
+	g = _grid()
+	for o in SurvivorLook.HEADS:
+		_option(g, "head:" + o.id, o.name, choose.bind("head", o.id))
+
+func _page_background() -> void:
+	_page.add_child(UITheme.wrapped("What you did before. It gives you a start and some things you recognize. It never limits what you can become.", UITheme.DIM, INNER_W))
+	var g := _grid()
+	for id in BackgroundDB.ids():
+		_option(g, "bg:" + id, BackgroundDB.background_name(id), choose_background.bind(id), id)
+
+func _page_traits(cats: Array) -> void:
+	for cat in TraitDB.categories():
+		if cat.id not in cats:
+			continue
+		_heading(cat.name)
+		var g := _grid()
+		var ids := TraitDB.in_category(cat.id)
+		var by_cost := func(a, b): return TraitDB.cost(a) < TraitDB.cost(b)
+		var ready := ids.filter(TraitDB.is_selectable)
+		ready.sort_custom(by_cost)
+		for id in ready:
+			var b := _option(g, id, "%s  %s" % [TraitDB.trait_name(id), cost_text(id)], toggle_trait.bind(id), id)
+			if TraitDB.is_drawback(id):
+				b.add_theme_color_override("font_color", UITheme.WARN)
+		for id in ids:
+			if not TraitDB.is_selectable(id):
+				_option(g, id, "%s  %s" % [TraitDB.trait_name(id), cost_text(id)], func(): pass, id).disabled = true
+
+static func cost_text(id: String) -> String:
+	var c := TraitDB.cost(id)
+	return "%+d" % c if c != 0 else "0"
+
+func _page_skills() -> void:
+	_page.add_child(UITheme.wrapped("From your occupation and training. Everything else is learned by doing it.", UITheme.DIM, INNER_W))
+	CharacterProfileUI.skills(_page, draft().skills, INNER_W)
+
+func _page_summary() -> void:
+	var c := draft()
+	CharacterProfileUI.fill(_page, c, INNER_W)
+	CharacterProfileUI.skills(_page, c.skills, INNER_W, true)
+
+# ------------------------------------------------------------------ state
+
+func _refresh(problem := "") -> void:
+	for i in _tabs.size():
+		(_tabs[i] as Button).set_pressed_no_signal(i == step)
+	for id: String in _buttons:
+		var b: Button = _buttons[id]
+		var on: bool = id in traits or id == "bg:" + background or id == "outfit:" + look.outfit or id == "head:" + look.head
+		b.set_pressed_no_signal(on)
+		if TraitDB.has(id):
+			var open: bool = on or TraitManager.blocker(traits, id, background) == ""
+			b.modulate.a = 1.0 if open else 0.55
+	var left := TraitManager.points_left(traits)
+	_ledger.text = "Points left %d    Spent %d    Refunded %d/%d    Drawbacks %d/%d" % [left, TraitManager.spent(traits), TraitManager.refunded(traits), TraitDB.refund_cap(), TraitManager.drawbacks(traits), TraitDB.max_drawbacks()]
+	_ledger.add_theme_color_override("font_color", UITheme.DANGER if left < 0 else UITheme.DIM)
+	var bad := errors()
+	if problem == "" and not bad.is_empty():
+		problem = bad[0]
+	_problem.text = problem
+	_problem.visible = problem != ""
+	_back.text = "Back" if step > 0 else "Menu"
+	_next.text = "Begin" if step == STEPS.size() - 1 else "Next"
+	_refresh_detail()
+	if look != _shown_look:
+		_shown_look = look.duplicate()
+		if _model != null:
+			_model.queue_free()
+			_model = null
+		_model = SurvivorModel.create(look)
+		if _model != null:
+			_stage.add_child(_model)
+
+## The box under the list: what the option under the mouse, or just chosen, means.
+func _refresh_detail() -> void:
+	for c in _detail.get_children():
+		_detail.remove_child(c)
+		c.queue_free()
+	var s: Dictionary = STEPS[step]
+	_detail.visible = s.id not in ["skills", "summary"]
+	if s.id == "look":
+		var o := SurvivorLook.entry(SurvivorLook.OUTFITS, look.outfit)
+		var h := SurvivorLook.entry(SurvivorLook.HEADS, look.head)
+		_detail.add_child(UITheme.wrapped("%s %s" % [o.blurb, h.blurb], UITheme.DIM, INNER_W))
+	elif s.id == "background":
+		_detail_background(_focus_id if BackgroundDB.has(_focus_id) else background)
+	elif s.has("cats"):
+		_detail_trait(_focus_id)
+
+func _detail_background(id: String) -> void:
+	var d := BackgroundDB.entry(id)
+	_detail.add_child(UITheme.label(d.name, 14))
+	_detail.add_child(UITheme.wrapped(d.desc, UITheme.DIM, INNER_W))
+	var xp := []
+	for sk in d.xp:
+		xp.append("%s +%d XP" % [SkillDB.skill_name(sk), int(d.xp[sk])])
+	_detail.add_child(UITheme.wrapped(" · ".join(xp), UITheme.GOOD, INNER_W))
+
+func _detail_trait(id: String) -> void:
+	if not TraitDB.has(id):
+		_detail.add_child(UITheme.wrapped("Point at a trait to read it. Benefits cost points, drawbacks give them back. You may leave points unspent.", UITheme.DIM, INNER_W))
+		return
+	var d := TraitDB.entry(id)
+	var kind := "Special. " if d.get("special", false) else ("Mixed. " if d.get("mixed", false) else "")
+	_detail.add_child(UITheme.wrapped("%s: %s%s" % [d.name, kind, d.desc], UITheme.TEXT, INNER_W))
+	if TraitDB.is_pending(id):
+		_detail.add_child(UITheme.wrapped("Not available yet. It needs %s." % d.pending, UITheme.WARN, INNER_W))
+		return
+	var parts := TraitDB.describe(id).map(func(l): return l.text)
+	_detail.add_child(UITheme.wrapped(" · ".join(parts), UITheme.WARN if TraitDB.is_drawback(id) else UITheme.GOOD, INNER_W))
+	if id in traits and d.get("choice", "") == "region":
+		_detail.add_child(_region_row(id))
+	elif id not in traits:
+		var why := TraitManager.blocker(traits, id, background)
+		if why != "":
+			_detail.add_child(UITheme.wrapped(why, UITheme.DANGER, INNER_W))
+
+func _region_row(id: String) -> Control:
+	var o := OptionButton.new()
+	for r in TraitDB.REGIONS:
+		o.add_item(LimbInjuries.LABEL[r])
+	o.select(TraitDB.REGIONS.find(trait_params.get(id, TraitDB.REGIONS[0])))
+	o.item_selected.connect(func(i): choose_region(id, TraitDB.REGIONS[i]))
+	return o

@@ -1,10 +1,11 @@
 extends Node
 ## Persistent player progression: stash, loadout, currency, condition, infection,
-## adaptations, discoveries and stats. The only state that survives a raid.
+## adaptations, discoveries, stats and the survivor's progression. The only state that
+## survives a raid.
 
 signal changed
 
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const DEFAULT_PATH := "user://last_haul_profile.json"
 const STASH_W := 10
 const STASH_H := 18
@@ -24,6 +25,8 @@ var infection: Dictionary = {}
 var injuries: Dictionary = {}
 ## Chosen appearance, {"outfit": id, "head": id}. See SurvivorLook.
 var look: Dictionary = SurvivorLook.default_look()
+## Who this survivor is and what they have learned: background, traits, skills and perks.
+var character := CharacterProgression.new()
 ## Established HELIX adaptation families (permanent).
 var adaptations: Array = []
 ## Pre-raid HELIX loadout: [{family, cap}] per slot. See HelixProgression.
@@ -36,9 +39,16 @@ var raid_in_progress := false
 ## Set on load when the previous session ended mid-raid.
 var recovered_mia := false
 var last_result: Dictionary = {}
+## The save as it stood when the current raid began. Only its character block is ever
+## updated during the raid (see checkpoint_character).
+var _raid_save: Dictionary = {}
 
 func _ready() -> void:
 	new_profile()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		checkpoint_character()
 
 func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
@@ -54,6 +64,8 @@ func new_profile() -> void:
 	infection = Infection.new_state()
 	injuries = LimbInjuries.new_state()
 	look = SurvivorLook.default_look()
+	character.reset()
+	_raid_save = {}
 	adaptations = []
 	helix_loadout = HelixProgression.empty_loadout()
 	discoveries = []
@@ -112,14 +124,26 @@ func begin_raid() -> int:
 	raid_counter += 1
 	raid_in_progress = true
 	stats.raids = int(stats.get("raids", 0)) + 1
+	character.begin_raid()
 	save()
+	_raid_save = to_dict()
 	return raid_counter
+
+## Writes what has been learned so far into the save made when this raid began. Nothing else
+## changes: quitting mid-raid still resolves as MIA with the gear lost, but experience is kept.
+func checkpoint_character() -> bool:
+	if not raid_in_progress or _raid_save.is_empty():
+		return false
+	_raid_save["character"] = character.to_dict()
+	return _write(_raid_save)
 
 ## Applies a finished raid. `result.outcome` is "extracted", "died" or "mia".
 ## Loss rule (prototype): death/MIA forfeits everything equipped and carried;
 ## the stash and currency are never at risk.
 func apply_raid_result(result: Dictionary) -> void:
 	raid_in_progress = false
+	_raid_save = {}
+	character.clear_conditions()
 	var outcome: String = result.get("outcome", "died")
 	var lost: Array = []
 	if outcome == "extracted":
@@ -141,13 +165,13 @@ func apply_raid_result(result: Dictionary) -> void:
 		hydration = revive
 		Infection.expose(infection, 6.0)
 		# Whoever dragged you back patched you up, at the cost of everything you carried.
-		LimbInjuries.clear(injuries)
+		LimbInjuries.clear(injuries, character.injury_floors())
 	var kills: Dictionary = stats.get("kills", {})
 	for k in result.get("kills", {}):
 		kills[k] = int(kills.get(k, 0)) + int(result.kills[k])
 	stats.kills = kills
 	Infection.settle(infection)
-	LimbInjuries.treat(injuries, DPMConfig.shared().injury_settle)
+	LimbInjuries.treat(injuries, DPMConfig.shared().injury_settle, character.injury_floors())
 	health = minf(health, max_health())
 	for s in loadout.all_stacks_flat():
 		Reliability.settle_between_raids(s)
@@ -225,6 +249,7 @@ func to_dict() -> Dictionary:
 		"infection": infection.duplicate(),
 		"injuries": injuries.duplicate(),
 		"look": look.duplicate(),
+		"character": character.to_dict(),
 		"adaptations": adaptations.duplicate(),
 		"helix_loadout": helix_loadout.duplicate(true),
 		"discoveries": discoveries.duplicate(),
@@ -265,6 +290,7 @@ func from_dict(d: Dictionary) -> void:
 	infection = inf
 	injuries = LimbInjuries.sanitize(d.get("injuries", {}))
 	look = SurvivorLook.sanitize(d.get("look", {}))
+	character.from_dict(d.get("character", {}))
 	# v1 saves used "sensory" for the passive sensory graft; it is now Hyperawareness.
 	adaptations = HelixProgression.migrate_ids(Array(d.get("adaptations", [])))
 	helix_loadout = HelixProgression.sanitize_loadout(Array(d.get("helix_loadout", [])), adaptations)
@@ -276,7 +302,7 @@ func from_dict(d: Dictionary) -> void:
 						e.family = fid
 						break
 	discoveries = Array(d.get("discoveries", []))
-	flags = d.get("flags", {})
+	flags = (d.get("flags", {}) as Dictionary).duplicate(true)
 	# The hub tells the player once what was taken and paid for.
 	if int(retired.get("refund", 0)) > 0:
 		flags["retired_refund"] = retired
@@ -284,13 +310,20 @@ func from_dict(d: Dictionary) -> void:
 	raid_counter = int(d.get("raid_counter", 0))
 	raid_in_progress = bool(d.get("raid_in_progress", false))
 	recovered_mia = false
+	# v5 added identity. Older survivors are given one, before an unfinished raid saves.
+	if version < 5:
+		SaveMigration.assign_identity(character, d)
+		flags["assigned_identity"] = true
 	if raid_in_progress:
 		# The previous session ended inside a raid. Resolve it as missing in action.
 		recovered_mia = true
 		apply_raid_result({"outcome": "mia", "duration": 0.0, "kills": {}})
 
 func save() -> bool:
-	var text := JSON.stringify(to_dict(), "  ")
+	return _write(to_dict())
+
+func _write(data: Dictionary) -> bool:
+	var text := JSON.stringify(data, "  ")
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -312,6 +345,8 @@ func load_save() -> bool:
 	if f == null:
 		return false
 	var parsed = JSON.parse_string(f.get_as_text())
+	# Resolving an unfinished raid saves, and Windows can't replace a file that is still open.
+	f.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("Profile: save file is corrupt; keeping a backup and starting fresh")
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(save_path), ProjectSettings.globalize_path(save_path + ".corrupt"))

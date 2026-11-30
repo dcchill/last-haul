@@ -109,15 +109,26 @@ static func describe(s: ItemStack) -> String:
 	lines.append("%s · %s · %s" % [ItemDB.CATEGORY_LABEL.get(d.category, d.category), String(d.rarity).capitalize(), "%dx%d" % [int(d.w), int(d.h)]])
 	lines.append("Weight %.2f kg · Value %s (sells for %s)" % [s.total_weight(), UITheme.money(s.total_value()), UITheme.money(int(s.total_value() * 0.6))])
 	if d.has("weapon"):
-		var w: Dictionary = d.weapon
-		var mode: String = {"semi": "Semi-automatic", "auto": "Automatic", "pump": "Pump-action"}.get(w.mode, w.mode)
+		var w := WeaponParts.effective(s)
+		var mode: String = {"semi": "Semi-automatic", "auto": "Automatic", "pump": "Pump-action", "burst": "%d-round burst" % int(w.get("burst", 3))}.get(w.mode, w.mode)
 		lines.append("%s · %d rpm · %d-round %s · Noise %d m" % [mode, int(w.rpm), int(w.mag), "tube" if w.reload_style == "shell" else "magazine", int(w.noise)])
 		lines.append("Loaded: %d × %s" % [s.rounds, ItemDB.display_name(s.ammo_type)])
 		lines.append("Recoil %.1f · Aim time %.2fs · Reload %.1fs" % [float(w.recoil_v), float(w.ads_time), float(w.reload)])
 		lines.append("%d°C · Fouling %d%% · %s %d%% · Wet %d%%" % [int(s.temp_c), int(s.fouling * 100), String((Reliability.cfg().get("lubes", {}) as Dictionary).get(s.lube, {}).get("name", "lube")).capitalize(), int(s.lube_level * 100), int(s.moisture * 100)])
+		for slot in WeaponParts.slots(s):
+			lines.append("%s: %s" % [WeaponParts.LABEL[slot], ItemDB.display_name(s.parts[slot].id) if s.parts.has(slot) else "empty"])
+		if not WeaponParts.has_barrel(s):
+			lines.append("No barrel: it cannot fire")
 		var rs := Reliability.status(s)
 		if rs != "":
 			lines.append(rs)
+	if d.has("part"):
+		lines.append("%s · fits M4 and M16" % WeaponParts.LABEL[d.part.slot])
+		if not d.part.get("opens", []).is_empty():
+			lines.append("Opens: " + ", ".join(d.part.opens.map(func(o): return WeaponParts.LABEL[o])))
+		var fx := WeaponParts.describe_mods(d.part.mods)
+		if fx != "":
+			lines.append(fx)
 	if d.has("ammo"):
 		var a: Dictionary = d.ammo
 		lines.append("Damage %d%s · Penetration %d · Effective to ~%d m" % [int(a.damage), (" ×%d pellets" % int(a.pellets)) if int(a.pellets) > 1 else "", int(a.pen), int(a.falloff[0])])

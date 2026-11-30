@@ -2,6 +2,8 @@
 
 The player carries MedTac's HELIX agent. Its **infection level** (0–100%) is the persistent meter that drives symptoms and determines which adaptation tiers you can use. You drive an adaptation by choice. Every activation pushes the level up, and the drawback that follows depends on the adaptation family. All numbers are **PROPOSED** and live in `data/helix.json`.
 
+HELIX is independent of character progression ([progression.md](progression.md)). Skills, traits and perks never change infection rules, tiers, costs or adaptations. Experimental Subject and Previous Patient change only a new survivor's starting values.
+
 ## Rules at a glance
 
 | Level | Stage | Access | Symptoms (data `stages[].mods`) |

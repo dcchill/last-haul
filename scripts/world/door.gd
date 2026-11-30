@@ -64,9 +64,10 @@ func get_prompt(_p) -> String:
 	return "Close door" if is_open else "Open door"
 
 func interact(p) -> void:
-	toggle(p.global_position if p else global_position, false)
+	toggle(p.global_position if p else global_position, false, CharacterProgression.of(p).mod("handling_noise_mult"))
 
-func toggle(from_pos: Vector3, forced: bool) -> void:
+## `quiet` scales the noise of opening or closing it by hand.
+func toggle(from_pos: Vector3, forced: bool, quiet := 1.0) -> void:
 	is_open = not is_open
 	toggled.emit(is_open)
 	var target := 0.0
@@ -80,7 +81,7 @@ func toggle(from_pos: Vector3, forced: bool) -> void:
 	_tween = create_tween()
 	_tween.tween_property(panel, "rotation:y", target, 0.18 if forced else 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	Sfx.play_at("door_bash" if forced else "door_open", global_position + Vector3.UP, 0.0 if forced else -6.0, 30.0)
-	Stimuli.emit(global_position, 22.0 if forced else 6.0, "door_bash" if forced else "door", null)
+	Stimuli.emit(global_position, 22.0 if forced else 6.0 * quiet, "door_bash" if forced else "door", null)
 
 ## Infected use this. Returns true once the door is open.
 func force_open(from_pos: Vector3) -> void:

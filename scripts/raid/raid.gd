@@ -211,7 +211,7 @@ func _on_nav_ready() -> void:
 
 func _spawn_player() -> void:
 	player = Player.new()
-	player.setup(Profile.loadout)
+	player.setup(Profile.loadout, Profile.character)
 	add_child(player)
 	player.global_transform = zone.player_spawn
 	player.died.connect(_on_player_died)
@@ -315,9 +315,27 @@ func spawn_loose_item(s: ItemStack, pos: Vector3) -> LooseItem:
 	li.setup(s)
 	return li
 
-func on_item_picked(s: ItemStack) -> void:
-	if s.found_in_raid:
+## `who` picked it up (the local player unless said otherwise).
+func on_item_picked(s: ItemStack, who: Node = null) -> void:
+	if s.found_in_raid and not s.recovered:
+		s.recovered = true
 		stats.items_found += 1
+		var worth := s.total_value()
+		if worth >= 100:
+			CharacterProgression.of(who if who != null else player).award("recover", {"source": str(s.get_instance_id()), "scale": clampf(worth / 600.0, 0.3, 2.0)})
+
+func grid_powered() -> bool:
+	return machines != null and machines.circuit != null and machines.circuit.grid_on
+
+## Experience that only bringing it home earns.
+func _learn_from_extraction() -> void:
+	var c := player.character
+	if player.loadout.hands != null and player.loadout.hands.found_in_raid:
+		c.award("bulky_haul", {"source": str(player.loadout.hands.get_instance_id())})
+	var air := thermal.state.ambient_c if thermal != null else 20.0
+	var th := player.thermal
+	if th != null and (air <= 0.0 or air >= 32.0) and th.core_min >= 35.5 and th.core_max <= 38.8 and elapsed >= 120.0:
+		c.award("weather_extract", {"source": "raid"})
 
 func on_infected_killed(e: Infected, _info: DamageInfo) -> void:
 	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
@@ -336,6 +354,7 @@ func show_record(id: String) -> void:
 func extract(e: ExtractionPoint) -> void:
 	if finished:
 		return
+	_learn_from_extraction()
 	_finish("extracted", e.display_name)
 
 func _on_player_died() -> void:
@@ -380,6 +399,7 @@ func build_result(outcome: String, where: String) -> Dictionary:
 		"conditions": conditions.duplicate(),
 		"power_restored": stats.power_restored,
 		"helix_activations": player.helix.activations if player else 0,
+		"learned": player.character.ledger.get("gained", {}).duplicate() if player else {},
 	}
 
 func _finish(outcome: String, where: String) -> void:

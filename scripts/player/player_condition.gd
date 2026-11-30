@@ -15,6 +15,8 @@ const OVERLOAD_KINDS := ["gunshot", "scream", "roar", "door_bash", "machinery", 
 
 var player: Player
 var bleeding := false
+## Dev console cheat: nothing hurts, bleeds, infects or kills.
+var god_mode := false
 var damage_taken := 0.0
 var _heal_pool := 0.0
 var _heal_rate := 0.0
@@ -57,30 +59,38 @@ func inf() -> Dictionary:
 func hx(key: String) -> float:
 	return player.helix.mod(key) if player != null and player.helix != null else HelixEffects.default_value(key)
 
+## A survivor modifier (traits, skills, perks).
+func ch(key: String) -> float:
+	return player.character.mod(key) if player != null else SkillEffects.default_value(key)
+
+## Injuries as they are felt. Crippled-limb rules (sprinting, climbing) use the real ones.
+func felt_injuries() -> Dictionary:
+	return LimbInjuries.felt(Profile.injuries, ch("injury_feel_mult"))
+
 func using_item() -> bool:
 	return using_stack != null
 
 func speed_mult() -> float:
 	var m := 1.0
 	if health() < 30.0:
-		m *= 0.85
+		m *= 1.0 - 0.15 * ch("low_health_slow_mult")
 	if _reaction > 0.0:
 		m *= 0.7
-	return m * _thermal_mod("speed_mult") * LimbInjuries.speed_mult(Profile.injuries)
+	return m * _thermal_mod("speed_mult") * LimbInjuries.speed_mult(felt_injuries())
 
 ## A thermal multiplier, or neutral before the thermal node exists.
 func _thermal_mod(method: String) -> float:
 	return float(player.thermal.call(method)) if player != null and player.thermal != null else 1.0
 
 func max_stamina_mult() -> float:
-	return Infection.max_stamina_mult(inf()) * hx("max_stamina_mult") * _thermal_mod("max_stamina_mult")
+	return Infection.max_stamina_mult(inf()) * hx("max_stamina_mult") * _thermal_mod("max_stamina_mult") * ch("max_stamina_mult")
 
 func stamina_regen_mult() -> float:
-	return (0.65 if drowsy > 0.0 else 1.0) * Infection.mod(inf(), "stamina_regen_mult") * hx("stamina_regen_mult") * _thermal_mod("stamina_regen_mult")
+	return (0.65 if drowsy > 0.0 else 1.0) * Infection.mod(inf(), "stamina_regen_mult") * hx("stamina_regen_mult") * _thermal_mod("stamina_regen_mult") * ch("stamina_regen_mult")
 
 ## Extra weapon sway from tremor, overload, acute reactions, spasms and adaptations.
 func sway_mult() -> float:
-	var m := Infection.sway_mult(inf()) * hx("sway_mult") * _thermal_mod("sway_mult") * LimbInjuries.sway_mult(Profile.injuries)
+	var m := Infection.sway_mult(inf()) * hx("sway_mult") * _thermal_mod("sway_mult") * LimbInjuries.sway_mult(felt_injuries()) * ch("sway_mult")
 	if spasm_warning > 0.0:
 		m *= 1.4
 	if overload > 0.0:
@@ -96,10 +106,11 @@ func _process(dt: float) -> void:
 	if Profile.health > max_health():
 		Profile.health = max_health()
 	if bleeding:
-		_hurt_raw(BLEED_RATE * hx("bleed_rate_mult") * dt, "bleeding")
+		var held := 1.0 - ch("stabilize") if using_stack != null and using_stack.def().has("medical") else 1.0
+		_hurt_raw(BLEED_RATE * hx("bleed_rate_mult") * held * dt, "bleeding")
 	var regen := hx("regen_per_sec")
 	if regen > 0.0:
-		LimbInjuries.treat(Profile.injuries, regen * DPMConfig.shared().injury_regen * dt)
+		LimbInjuries.treat(Profile.injuries, regen * DPMConfig.shared().injury_regen * dt, player.character.injury_floors())
 	if _heal_pool > 0.0:
 		var h := minf(_heal_pool, _heal_rate * dt)
 		_heal_pool -= h
@@ -116,7 +127,7 @@ func _process(dt: float) -> void:
 # ------------------------------------------------------------------ damage
 
 func apply_damage(info: DamageInfo) -> void:
-	if player.dead:
+	if player.dead or god_mode:
 		return
 	var amount := info.amount
 	var armor: ItemStack = player.loadout.slots.get("armor") if player.loadout else null
@@ -124,7 +135,7 @@ func apply_damage(info: DamageInfo) -> void:
 		var a: Dictionary = armor.def().armor
 		var red: float = a.reduction
 		amount *= 1.0 - red
-		armor.durability = maxf(0.0, armor.durability - info.amount * 0.5)
+		armor.durability = maxf(0.0, armor.durability - info.amount * 0.5 * ch("armor_wear_mult"))
 		info.blocked_by_armor = true
 		if armor.durability <= 0.0:
 			notice.emit("Your armor is shredded", "warn")
@@ -139,7 +150,7 @@ func apply_damage(info: DamageInfo) -> void:
 	last_hit_dir = info.direction
 	Sfx.play("hurt", -4.0, 0.1)
 	_flinch(amount)
-	if using_stack != null and amount > 12.0:
+	if using_stack != null and amount > 12.0 + ch("interrupt_resist"):
 		_cancel_item("Interrupted")
 	var cause := "unknown"
 	if info.source != null and info.source.get("kind") != null:
@@ -149,8 +160,10 @@ func apply_damage(info: DamageInfo) -> void:
 	damaged.emit(amount, -info.direction, info)
 
 func take_fall_damage(n: float, regions: Array = ["leg_l", "leg_r"]) -> void:
+	if god_mode:
+		return
 	notice.emit("Hard landing", "warn")
-	var amount := n * hx("damage_taken_mult")
+	var amount := n * hx("damage_taken_mult") * ch("fall_damage_mult")
 	for r in regions:
 		_injure(String(r), amount)
 	_hurt_raw(amount, "fall")
@@ -172,7 +185,7 @@ func _injure(region: String, amount: float) -> void:
 
 ## Aim punch from a hit. Structural reinforcement damps it.
 func _flinch(amount: float) -> void:
-	var k := clampf(amount / 10.0, 0.4, 3.5) * hx("flinch_mult")
+	var k := clampf(amount / 10.0, 0.4, 3.5) * hx("flinch_mult") * ch("flinch_mult")
 	if k > 0.05:
 		player.add_recoil(randf_range(0.6, 1.0) * k, randf_range(-1.0, 1.0) * k)
 
@@ -182,13 +195,15 @@ func stop_bleeding(text: String) -> void:
 		notice.emit(text, "good")
 
 func _hurt_raw(n: float, cause: String) -> void:
+	if god_mode:
+		return
 	Profile.health = maxf(0.0, Profile.health - n)
 	damage_taken += n
 	if Profile.health <= 0.0:
 		kill(cause)
 
 func kill(cause: String) -> void:
-	if player.dead:
+	if player.dead or god_mode:
 		return
 	Profile.health = 0.0
 	player.set_meta("death_cause", cause)
@@ -205,7 +220,7 @@ func can_use(stack: ItemStack) -> String:
 		return frozen
 	if d.has("medical"):
 		var m: Dictionary = d.medical
-		var treats_limbs := float(m.get("limb_treat", 0.0)) > 0.0 and LimbInjuries.total(Profile.injuries) > 0.01
+		var treats_limbs := float(m.get("limb_treat", 0.0)) > 0.0 and LimbInjuries.treatable(Profile.injuries, player.character.injury_floors()) > 0.01
 		if not bleeding and float(m.get("heal", 0)) <= 0.0 and not treats_limbs:
 			return "You're not bleeding"
 		if not bleeding and Profile.health >= max_health() - 0.5 and not treats_limbs:
@@ -230,6 +245,10 @@ func start_use(stack: ItemStack) -> String:
 	_service_target = player.weapons.stack if d.has("maintenance") else null
 	using_stack = stack
 	use_time = float(block.get("use_time", 2.0))
+	if d.has("medical") or d.has("treatment"):
+		use_time *= ch("treat_time_mult")
+	elif d.has("maintenance"):
+		use_time *= ch("service_time_mult")
 	use_t = 0.0
 	player.weapons.lower_for_item()
 	Sfx.play("bandage" if d.has("medical") else "zip", -6.0)
@@ -258,35 +277,50 @@ func _update_item_use(dt: float) -> void:
 	var d := s.def()
 	if d.has("maintenance"):
 		if _service_target != null and player.loadout.holds(_service_target):
-			var msg := Reliability.apply_maintenance(String(d.maintenance.kind), _service_target, s)
-			_consume(s)
+			var msg := service(_service_target, s, player.character)
+			if player.character.thrift("service", ch("service_save")):
+				msg += ". Enough left to use again"
+			else:
+				_consume(s)
 			notice.emit(msg, "good")
 		else:
 			notice.emit("The weapon is no longer in reach", "info")
 		_service_target = null
 	elif d.has("consumable"):
-		Consumables.apply(d, player.thermal.body if player.thermal else null, s.potency)
+		Consumables.consume(d, player.character, player.thermal.body if player.thermal else null, s.potency)
 		_consume(s)
 		notice.emit("%s consumed" % ItemDB.display_name(s.id), "good")
 	elif d.has("medical"):
 		var m: Dictionary = d.medical
+		var floors := player.character.injury_floors()
+		var hurt_before := LimbInjuries.treatable(Profile.injuries, floors)
 		if bool(m.get("stop_bleed", false)):
+			if bleeding:
+				player.character.award("stop_bleed")
 			bleeding = false
-		LimbInjuries.treat(Profile.injuries, float(m.get("limb_treat", 0.0)) * s.potency)
+		LimbInjuries.treat(Profile.injuries, float(m.get("limb_treat", 0.0)) * s.potency * ch("limb_treat_mult"), floors)
 		var heal := float(m.get("heal", 0)) * Infection.heal_mult(inf()) * s.potency
+		# Only what was really wrong counts: topping up full health teaches nothing.
+		var mended := minf(heal, maxf(0.0, max_health() - Profile.health - _heal_pool)) / 50.0 + (hurt_before - LimbInjuries.treatable(Profile.injuries, floors))
+		if mended > 0.02:
+			player.character.award("treat", {"scale": mended})
 		if heal > 0.0:
 			_heal_pool += heal
-			_heal_rate = heal / float(m.get("heal_time", 5.0))
-		s.uses -= 1
-		if s.uses <= 0:
-			_consume(s)
+			_heal_rate = heal / float(m.get("heal_time", 5.0)) * ch("heal_rate_mult")
+		if not player.character.thrift("med", ch("med_save")):
+			s.uses -= 1
+			if s.uses <= 0:
+				_consume(s)
 		notice.emit("%s applied" % ItemDB.display_name(s.id), "good")
 	elif d.has("treatment"):
 		var t: Dictionary = ItemThermal.scaled_treatment(d.treatment, s.potency)
 		if s.potency < 0.95:
 			notice.emit("Degraded by poor storage: %d%% strength" % int(s.potency * 100.0), "warn")
 		var resist := Infection.mod(inf(), "treatment_eff")
+		var sick_before := Infection.level(inf())
 		Infection.apply_treatment(inf(), t)
+		if Infection.level(inf()) < sick_before - 0.5:
+			player.character.award("treat", {"scale": (sick_before - Infection.level(inf())) / 20.0})
 		if resist < 1.0:
 			notice.emit("HELIX resists treatment: it only works at %d%% while critical" % int(resist * 100.0), "warn")
 		if float(t.get("heal", 0)) > 0.0:
@@ -302,6 +336,15 @@ func _update_item_use(dt: float) -> void:
 		notice.emit("%s administered. HELIX %d%%, suppression %d%%" % [ItemDB.display_name(s.id), int(Infection.level(inf())), int(inf().suppression)], "good")
 	item_used.emit(s.id)
 	player.weapons.raise_after_item()
+
+## Services a weapon and credits what actually improved. Shared with the settlement.
+static func service(target: ItemStack, item: ItemStack, c: CharacterProgression) -> String:
+	var before := Reliability.neglect(target)
+	var msg := Reliability.apply_maintenance(String(item.def().maintenance.kind), target, item, c.mod("clean_strip_mult"))
+	var better := before - Reliability.neglect(target)
+	if better > 0.05:
+		c.award("service", {"scale": better})
+	return msg
 
 func _consume(s: ItemStack) -> void:
 	if s.max_stack() > 1 and s.count > 1 and not s.def().has("medical"):
@@ -334,7 +377,7 @@ func _update_cough(dt: float) -> void:
 		cough_warning = 0.0
 		return
 	_cough_timer -= dt
-	if _cough_timer <= 3.0 and _cough_timer > 0.0:
+	if _cough_timer <= 3.0 + ch("cough_warning_add") and _cough_timer > 0.0:
 		if cough_warning <= 0.0:
 			notice.emit("Your throat is tightening...", "warn")
 		cough_warning = _cough_timer

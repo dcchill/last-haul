@@ -38,6 +38,10 @@ Other systems keep using `player.crouching`, `player.sprinting`, `player.velocit
 - Bandages and trauma kits can be used at full health to treat injuries.
 - The settlement's treatment price now includes injuries.
 
+## Character progression
+
+Survivor modifiers reach DPM in four places: `DPMCondition.recovery` and `balance`, stamina costs of jumping, sliding, diving and climbing, stagger resistance, and movement noise. Speed, acceleration, jump, mass and momentum have no modifiers. Pain traits scale how injuries are felt. `can_sprint` and ledge limits always read the real injury.
+
 ## Saves
 
 `Profile.injuries` is saved with the profile. `Profile.look` stores the chosen outfit and head. Older saves load with no injuries and the default look, so the save version did not change.

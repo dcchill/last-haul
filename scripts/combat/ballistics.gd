@@ -144,4 +144,4 @@ func _hit_actor(p: Dictionary, hb: Hitbox, pos: Vector3, dir: Vector3) -> void:
 	Effects.impact(self, pos, -dir, "armor" if info.blocked_by_armor else "flesh")
 	if is_instance_valid(p.shooter) and p.shooter.get("weapons") != null:
 		var kind := "kill" if res.get("killed", false) else ("armor" if info.blocked_by_armor else ("head" if hb.zone == "head" else "hit"))
-		p.shooter.weapons.on_projectile_hit(kind)
+		p.shooter.weapons.on_projectile_hit(kind, actor)

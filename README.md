@@ -4,7 +4,7 @@ Tactical survival-action extraction game about an infected scavenger working aba
 
 ## Current state
 
-The **first playable prototype** (Goal 002) is in place. You can launch, prepare in the settlement hub, deploy into Map 01, the MedTac Outbreak Perimeter (about 700 × 420 m), scavenge, fight or avoid three distinct infected archetypes, manage a persistent HELIX infection, research and drive four HELIX adaptation families (see [docs/helix.md](docs/helix.md)), extract (or die), and come back to sell, buy, treat and redeploy. Progress persists across sessions.
+The **first playable prototype** (Goal 002) is in place. You can launch, prepare in the settlement hub, deploy into Map 01, the MedTac Outbreak Perimeter (about 700 × 420 m), scavenge, fight or avoid three distinct infected archetypes, manage a persistent HELIX infection, research and drive four HELIX adaptation families (see [docs/helix.md](docs/helix.md)), extract (or die), and come back to sell, buy, treat and redeploy. Every survivor has an occupation, traits, use-based skills and perks (see [docs/progression.md](docs/progression.md)). Progress persists across sessions.
 
 - Status, test evidence and known limitations: [docs/development/PROTOTYPE_STATUS.md](docs/development/PROTOTYPE_STATUS.md)
 - Implementation plan and architecture: [docs/development/PROTOTYPE_IMPLEMENTATION_PLAN.md](docs/development/PROTOTYPE_IMPLEMENTATION_PLAN.md)
@@ -19,6 +19,7 @@ The UI is built on PSX Horror UI Free by heyheythere (CC BY 4.0), credited in [a
 ## Running
 
 - Play: open the project in Godot 4.7.2 and press Play.
+- Dev console (debug builds only): press `` ` ``, then type `help`. Includes `godmode`, `noclip`, `walkspeed`, `give`, `items` and `heal`.
 - Tests: `godot --headless --path . res://tests/test_runner.tscn` (exits 0 on success).
 - Visual review: `godot --path . res://tests/screenshot.tscn -- <view> <out.png>`. Add `--position -4000,-4000` to keep the window off-screen. In `raid:` views, the `D` flag gives dusk, `O` fog, and `X` turns the screen treatment off.
 
@@ -30,4 +31,4 @@ Inventory: drag to move, R rotates while dragging, Shift+drag splits, Ctrl+click
 
 ## Layout
 
-`data/` item and loot definitions · `scripts/core` flow, profile, infection · `scripts/inventory` · `scripts/player` · `scripts/combat` · `scripts/ai` · `scripts/world` zone, buildings, interactables · `scripts/raid` · `scripts/ui` · `scripts/art` code-built meshes and materials · `shaders/` surface, grime and screen shaders · `assets/textures` CC0 surface textures (`tools/textures/prep_textures.gd`) · `scripts/audio` sound cue playback (`data/sfx.json`, `assets/audio/`) · `tools/audio` sound library build · `tests/`.
+`data/` item and loot definitions, `data/progression/` skills, traits, backgrounds and perks · `scripts/progression` · `scripts/core` flow, profile, infection · `scripts/inventory` · `scripts/player` · `scripts/combat` · `scripts/ai` · `scripts/world` zone, buildings, interactables · `scripts/raid` · `scripts/ui` · `scripts/art` code-built meshes and materials · `shaders/` surface, grime and screen shaders · `assets/textures` CC0 surface textures (`tools/textures/prep_textures.gd`) · `scripts/audio` sound cue playback (`data/sfx.json`, `assets/audio/`) · `tools/audio` sound library build · `tests/`.

@@ -13,6 +13,9 @@ var building_volumes: Array = []
 var circuit: PowerCircuit = null
 var switched_on := false
 var fuel_s := 0.0
+## Set by whoever last started it: how quietly and frugally it runs.
+var run_noise := 1.0
+var fuel_rate := 1.0
 
 var _bias := 0.0
 var _leak := 0.0
@@ -80,7 +83,7 @@ func tick(dt: float) -> void:
 	if not running:
 		return
 	if uses_fuel():
-		fuel_s = maxf(0.0, fuel_s - dt)
+		fuel_s = maxf(0.0, fuel_s - dt * fuel_rate)
 		if fuel_s <= 0.0:
 			refresh()
 			if Game.raid != null and is_inside_tree():
@@ -92,24 +95,31 @@ func tick(dt: float) -> void:
 		if _noise_t <= 0.0:
 			_noise_t = float(def.get("noise_s", 8.0))
 			if is_inside_tree():
-				Stimuli.emit(global_position, noise, "machinery", null)
+				Stimuli.emit(global_position, noise * run_noise, "machinery", null)
 
 # ------------------------------------------------------------------ interaction
 
-func get_prompt(_p) -> String:
+func get_prompt(p) -> String:
+	var c := CharacterProgression.of(p)
 	var n := display_name()
+	var more := ""
+	if c.flag("machine_insight") or c.knows("mechanical") or c.knows("electrical"):
+		if uses_fuel() and fuel_s > 0.0:
+			more = ", %d:%02d of fuel" % [int(fuel_s / fuel_rate) / 60, int(fuel_s / fuel_rate) % 60]
+		elif needs_power():
+			more = ", powered" if has_power() else ", needs this building's power"
 	if uses_fuel() and fuel_s <= 0.0:
 		return "%s: out of fuel" % n
 	if switched_on and not running:
 		return "%s: no power. Switch off" % n
 	var verb: String = String(def.get("verb_off", "Switch off")) if switched_on else String(def.get("verb_on", "Switch on"))
 	var loud := "  (loud)" if not switched_on and float(def.get("noise_m", 0.0)) >= 25.0 else ""
-	return "%s %s%s" % [verb, n, loud]
+	return "%s %s%s%s" % [verb, n, more, loud]
 
-func get_interact_time(_p) -> float:
+func get_interact_time(p) -> float:
 	if uses_fuel() and fuel_s <= 0.0:
 		return 0.0
-	return float(def.get("use_s", 0.8))
+	return float(def.get("use_s", 0.8)) * CharacterProgression.of(p).mod("machine_time_mult")
 
 func on_hold_start(_p) -> void:
 	Sfx.play_at("relay_click", global_position, -6.0, 12.0)
@@ -118,12 +128,17 @@ func interact(p) -> void:
 	if uses_fuel() and fuel_s <= 0.0:
 		return
 	switched_on = not switched_on
+	var c := CharacterProgression.of(p)
+	if switched_on:
+		run_noise = c.mod("running_noise_mult")
+		fuel_rate = c.mod("fuel_mult")
 	refresh()
 	if running:
+		c.award("machine", {"source": str(get_instance_id()), "scale": 1.0 if def.has("provides_power") else 0.5})
 		_noise_t = 0.0
 		var noise := float(def.get("noise_m", 0.0))
 		if noise > 0.0 and is_inside_tree():
-			Stimuli.emit(global_position, noise, "machinery", p)
+			Stimuli.emit(global_position, noise * c.mod("machine_noise_mult"), "machinery", p)
 	if Game.raid != null and is_inside_tree():
 		var state := "running" if running else ("on, but it has no power" if switched_on else "off")
 		Game.raid.notify("%s: %s" % [display_name(), state], "info")

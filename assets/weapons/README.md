@@ -1,6 +1,6 @@
 # Weapon models
 
-Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppressors, bipods, lights or foregrips. Except for the AK-47 and the UMP-45 (`smg`), each one is a cmodel remake (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) of a gun from Quaternius' *Ultimate Gun Pack*, which is CC0 1.0 (public domain, no attribution required). The pack is at https://quaternius.itch.io/50-lowpoly-guns and https://opengameart.org/content/low-poly-guns-pack. Attachments are stripped from the source in 3D before the remake (`--accessories`), and the remake is matched back to the bare source. The in-game names stay fictional.
+Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppressors, bipods, lights or foregrips. The modular M4 and M16 (`ar15/`, below) are the exception: they take parts. Except for those, the AK-47 and the UMP-45 (`smg`), each one is a cmodel remake (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) of a gun from Quaternius' *Ultimate Gun Pack*, which is CC0 1.0 (public domain, no attribution required). The pack is at https://quaternius.itch.io/50-lowpoly-guns and https://opengameart.org/content/low-poly-guns-pack. Attachments are stripped from the source in 3D before the remake (`--accessories`), and the remake is matched back to the bare source. The in-game names stay fictional.
 
 | `model` | Game weapon | CC0 source | cmodel output | Length | Sights |
 |---|---|---|---|---|---|
@@ -14,7 +14,7 @@ Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppre
 | `shotgun` | Mason 12 Farmhand | Shotgun_1 | qt_shotgun1 | 1.00 m | bead |
 | `coachgun` | Double-Barrel Shotgun | Shotgun_SawedOff | qt_sawedoff | 0.72 m | bead |
 
-Only `pistol`, `smg`, `ak47`, `rem700` and `shotgun` are in the game. `m1911`, `m4`, `rifle` and `coachgun` belong to retired weapons and are kept on disk unused.
+Only `pistol`, `smg`, `ak47`, `rem700`, `shotgun` and the modular `ar15` are in the game. `m1911`, `m4`, `rifle` and `coachgun` belong to retired weapons and are kept on disk unused.
 
 Each folder has:
 - `<model>.glb` with `Body`, `Mag` and `Action` objects. Action is an empty anchor when the charging handle isn't a separate piece. Guns loaded one round at a time (`round` in the JSON) get a procedural shell or cartridge for `Mag`.
@@ -49,6 +49,18 @@ blender -b --factory-startup -P tools/weapons/ump45/build_ump45.py -- --game ass
 ```
 
 Don't run `cmodel_weapons.py parts smg`: it overwrites this model with the old one. Its charging handle only moves on reloads, so the K-45 has no `cycle_action`.
+
+## The M4 and M16 (`ar15`)
+
+Both rifles are one receiver plus swappable parts, built by [tools/weapons/ar15/build_ar15.py](../../tools/weapons/ar15/build_ar15.py) with one GLB and JSON per part:
+
+```
+blender -b --factory-startup -P tools/weapons/ar15/build_ar15.py -- --game assets/weapons/ar15
+```
+
+It checks every legal build before writing anything. `WeaponModels.build_stack()` assembles a weapon from its fitted parts, and `WeaponParts` holds the fit rules and stat effects. Each JSON has `nodes`, `markers`, `mounts` (where rail and muzzle attachments go), `hides` (nodes this part removes from others) and `companion` (a second model placed at a mount). Afterwards run `--import`, bake the icons again, and import once more.
+
+The old `m4` folder belongs to the retired rifle. The item ids `rifle_m4`, `rifle_m16` and `ammo_556` must stay unused: old saves refund them.
 
 ## Rebuilding a weapon
 

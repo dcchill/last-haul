@@ -53,7 +53,12 @@ func get_prompt(_p) -> String:
 	var r: Dictionary = RECORDS.get(record_id, {})
 	return ("Read: " if not read else "Re-read: ") + String(r.get("title", "document"))
 
-func interact(_p) -> void:
+## Made out from too far away to reach.
+func spotted(_p) -> String:
+	return "A document"
+
+func interact(p) -> void:
 	read = true
+	CharacterProgression.of(p).award("research", {"source": record_id})
 	if Game.raid:
 		Game.raid.show_record(record_id)

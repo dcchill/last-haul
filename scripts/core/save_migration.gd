@@ -34,6 +34,15 @@ static func retire_items(d: Dictionary) -> Dictionary:
 			out["items"][n] = int(out["items"].get(n, 0)) + int(carried["items"][n])
 	return out
 
+## v5 gave survivors a background and traits. Builds a valid one for an older save. The seed
+## comes from the save itself, so loading it again before saving gives the same survivor. It
+## leaves out traits that change starting HELIX or injuries, so nothing earned is altered.
+static func assign_identity(c: CharacterProgression, d: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s|%s|%d|%d" % [JSON.stringify(d.get("look", {})), JSON.stringify(d.get("stats", {})), int(d.get("raid_counter", 0)), int(d.get("currency", 0))])
+	var build := TraitManager.random_build(rng, false)
+	c.apply_identity(build.background, build.traits, build.params)
+
 static func _strip_grid(g: Dictionary, out: Dictionary) -> void:
 	var keep := []
 	for e in g.get("entries", []):

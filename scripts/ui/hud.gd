@@ -419,6 +419,12 @@ func _draw_hud() -> void:
 				draw.draw_rect(Rect2(0, gy, vs.x, 6.0 + i * 4.0), Color(0.6, 0.85, 0.4, 0.08))
 	if _pulse_t > 0.0:
 		_vignette(vs, Color(_pulse_col.r, _pulse_col.g, _pulse_col.b, _pulse_t * _pulse_t * 0.4))
+	if p.character.flag("glare"):
+		draw.draw_rect(Rect2(Vector2.ZERO, vs), Color(1.0, 0.97, 0.88, 0.1))
+		_vignette(vs, Color(1.0, 0.95, 0.8, 0.28))
+	if p.character.flag("tunnel"):
+		for i in 3:
+			_vignette(vs, Color(0, 0, 0, 0.85))
 	if cond.overload > 0.0:
 		draw.draw_rect(Rect2(Vector2.ZERO, vs), Color(0.95, 0.95, 0.9, clampf(cond.overload / 3.5, 0, 1) * 0.35))
 	if Profile.health < 35.0:
@@ -449,6 +455,8 @@ func _draw_hud() -> void:
 		hc.a = hit_t / 0.18
 		for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			draw.draw_line(c + d * 6.0, c + d * 13.0, hc, 2.0)
+	if p.spotted_text != "" and p.focus_prompt == "" and not p.ui_open:
+		_txt(Vector2(0, c.y + 52), p.spotted_text, 14, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	# --- Interaction prompt and hold progress
 	if p.focus_prompt != "" and not p.ui_open:
 		var hold := p.hold_fraction()
@@ -498,7 +506,7 @@ func _draw_hud() -> void:
 	var status := []
 	if cond.bleeding:
 		status.append(["BLEEDING [4]", UITheme.DANGER])
-	var limbs := LimbInjuries.summary(Profile.injuries)
+	var limbs := injury_words(p)
 	if not limbs.is_empty():
 		status.append([" ".join(limbs.slice(0, 2)) + (" +%d" % (limbs.size() - 2) if limbs.size() > 2 else ""), UITheme.DANGER])
 	if p.exhausted:
@@ -525,6 +533,8 @@ func _draw_hud() -> void:
 	_draw_helix_meter(Vector2(bx, by + 82), p, t)
 	_draw_helix_slots(vs, p)
 	_draw_disturbances(c, p)
+	_draw_senses(c, vs, p)
+	_draw_feed(vs, p)
 	# --- Bottom-right: weapon and load
 	var wp := Rect2(vs.x - 352, vs.y - 148, 340, 136)
 	_panel(wp)
@@ -570,6 +580,9 @@ func _draw_hud() -> void:
 	var wcol := UITheme.DANGER if p.overloaded() else (UITheme.WARN if wt > p.carry_comfort() else UITheme.DIM)
 	var boost := " +%d" % int(p.helix.mod("carry_bonus")) if p.helix.mod("carry_bonus") > 0.0 else ""
 	line.call(122.0, "Load %.1f/%d kg (max %d)%s" % [wt, int(p.carry_comfort()), int(p.carry_limit()), boost], wcol)
+	# Someone who can read a weapon sees its whole condition, above the panel.
+	if w.stack != null and p.character.flag("diagnose"):
+		line.call(-32.0, Reliability.readout(w.stack, ItemThermal.ammo_mult(w.stack.ammo_type, w.stack.temp_c)), UITheme.DIM)
 	if p.flashlight_on():
 		line.call(-10.0, "Flashlight: easier to see", UITheme.WARN)
 	if p.dead:
@@ -800,6 +813,54 @@ func _key_badge(pos: Vector2, key: String, col: Color) -> void:
 	draw.draw_rect(Rect2(pos, Vector2(26, 24)), Color(0, 0, 0, 0.6))
 	draw.draw_rect(Rect2(pos, Vector2(26, 24)).grow(-1), col, false, 2.0)
 	_txt(pos + Vector2(0, 18), key, 12, col, HORIZONTAL_ALIGNMENT_CENTER, 26)
+
+## Injury words for the status line. A trained eye sees slight ones, then exact severity.
+func injury_words(p: Player) -> Array:
+	var eye := p.character.mod("injury_insight")
+	if eye <= 0.0:
+		return LimbInjuries.summary(Profile.injuries)
+	var hurt := LimbInjuries.REGIONS.filter(func(r): return LimbInjuries.sev(Profile.injuries, r) >= (0.05 if eye >= 2.0 else 0.15))
+	hurt.sort_custom(func(a, b): return LimbInjuries.sev(Profile.injuries, a) > LimbInjuries.sev(Profile.injuries, b))
+	if eye < 2.0:
+		return hurt.map(func(r): return LimbInjuries.SHORT[r])
+	return hurt.map(func(r): return "%s %d%%" % [LimbInjuries.SHORT[r], int(LimbInjuries.sev(Profile.injuries, r) * 100.0)])
+
+## What ordinary but trained senses pick up: sounds placed by ear as thin arcs, a watcher as a
+## mark at the edge, and what can be read off an infected in plain view. Thinner and paler
+## than HELIX sensing, so the two are never confused.
+func _draw_senses(c: Vector2, vs: Vector2, p: Player) -> void:
+	if p.ui_open or p.dead:
+		return
+	for cue in p.tracker.cues:
+		var ang := _bearing(p, (cue.pos as Vector3) - p.global_position)
+		var a: float = clampf(cue.t / RaidTracker.CUE_S, 0.0, 1.0) * (0.15 + 0.35 * cue.strength)
+		var half := deg_to_rad(9.0)
+		draw.draw_arc(c, 182.0, ang - half, ang + half, 10, Color(UITheme.TEXT.r, UITheme.TEXT.g, UITheme.TEXT.b, a), 4.0 if cue.heavy else 2.0, true)
+	for dir in p.tracker.watchers:
+		var at := _bearing(p, dir)
+		var o := c + Vector2(cos(at) * vs.x * 0.4, sin(at) * vs.y * 0.38)
+		draw.draw_circle(o, 5.0, Color(UITheme.DANGER.r, UITheme.DANGER.g, UITheme.DANGER.b, 0.55))
+	var read := p.character.mod("infected_insight")
+	var e := p.tracker.looking_at
+	if read > 0.0 and e != null and is_instance_valid(e) and e.state != Infected.S.DEAD and p.focus_prompt == "":
+		var mood := "calm" if e.awareness < 0.35 else ("stirring" if e.awareness < 1.0 else "hunting")
+		var hurt := ""
+		if read >= 2.0 and e.hp < e.max_hp * 0.95:
+			hurt = ", hurt" if e.hp > e.max_hp * 0.5 else ", badly hurt"
+		_txt(Vector2(0, c.y + 30), "%s: %s%s" % [e.kind.capitalize(), mood, hurt], 13, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+
+## Screen angle of a world direction around the crosshair.
+func _bearing(p: Player, dir: Vector3) -> float:
+	return atan2(dir.dot(p.global_transform.basis.x), dir.dot(-p.global_transform.basis.z)) - PI * 0.5
+
+## Experience earned, quietly, above the weapon panel.
+func _draw_feed(vs: Vector2, p: Player) -> void:
+	var y := vs.y * 0.5 + 40.0
+	for f in p.tracker.feed:
+		var col := UITheme.DIM
+		col.a = clampf(f.t, 0.0, 1.0)
+		_txt(Vector2(vs.x - 340, y), f.text, 13, col, HORIZONTAL_ALIGNMENT_RIGHT, 320)
+		y += 20.0
 
 ## Heard movement: soft arcs around the crosshair. They give a direction, never a position.
 func _draw_disturbances(c: Vector2, p: Player) -> void:

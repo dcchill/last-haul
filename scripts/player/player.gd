@@ -13,6 +13,8 @@ const EYE_STAND := 1.62
 const INTERACT_RANGE := 2.3
 const CARRY_COMFORT := 30.0
 const CARRY_LIMIT := 55.0
+const NOCLIP_SPEED := 8.0
+const NOCLIP_FAST := 3.0
 
 var head: Node3D
 var camera: Camera3D
@@ -24,6 +26,9 @@ var helix: HelixController
 var melee: PlayerMelee
 var thermal: PlayerThermal
 var loadout: Loadout
+## This survivor's own traits, skills and perks. Other systems ask it for modifiers.
+var character: CharacterProgression = Profile.character
+var tracker: RaidTracker
 
 var stamina := 100.0
 var max_stamina := 100.0
@@ -52,9 +57,15 @@ var dead := false
 ## Interaction state
 var focus: Node = null
 var focus_prompt := ""
+## Something too far off to use, but made out by good eyes.
+var spotted_text := ""
 var hold_target: Node = null
 var hold_progress := 0.0
 var hold_time := 0.0
+
+## Dev console cheats.
+var noclip := false
+var dev_speed_scale := 1.0
 
 ## Raid statistics
 var distance_moved := 0.0
@@ -106,6 +117,10 @@ func _ready() -> void:
 	melee = PlayerMelee.new()
 	melee.player = self
 	add_child(melee)
+	tracker = RaidTracker.new()
+	tracker.player = self
+	tracker.character = character
+	add_child(tracker)
 	_yaw = rotation.y
 	rotation = Vector3.ZERO
 	dpm = DPMController.new(self)
@@ -134,14 +149,35 @@ func _ready() -> void:
 
 var flashlight: SpotLight3D
 
+const FLASHLIGHT_REST := Transform3D(Basis.IDENTITY, Vector3(0.12, -0.08, 0.0))
+
+## A weapon light takes the beam over: brighter, narrower, and pointed where the weapon is.
+func aim_flashlight(lamp: Node3D) -> void:
+	if flashlight == null:
+		return
+	if lamp != null and lamp.is_inside_tree():
+		flashlight.global_transform = lamp.global_transform.orthonormalized()
+	else:
+		flashlight.transform = FLASHLIGHT_REST
+	flashlight.light_energy = 5.5 if lamp != null else 3.0
+	flashlight.spot_range = 38.0 if lamp != null else 26.0
+	flashlight.spot_angle = 21.0 if lamp != null else 30.0
+
 func flashlight_on() -> bool:
 	return flashlight != null and flashlight.visible
 
-func on_stimulus(pos: Vector3, radius: float, kind: String, source: Node, _d: float) -> void:
+func on_stimulus(pos: Vector3, radius: float, kind: String, source: Node, d: float) -> void:
 	condition.on_loud_sound(pos, radius, kind)
+	tracker.heard(pos, radius, kind, source, d)
+	if hold_target != null and source != self and kind in RaidTracker.LOUD and character.flag("distractible"):
+		if hold_progress > hold_time * 0.15:
+			condition.notice.emit("You lose your place", "info")
+		hold_progress *= 0.4
 
-func setup(l: Loadout) -> void:
+func setup(l: Loadout, c: CharacterProgression = null) -> void:
 	loadout = l
+	if c != null:
+		character = c
 
 # ------------------------------------------------------------------ input
 
@@ -169,16 +205,29 @@ func eye_pos() -> Vector3:
 func carried_weight() -> float:
 	return loadout.total_weight() if loadout else 0.0
 
+## How heavy the load feels. A well-packed backpack rides lighter than it weighs, but the
+## real weight still decides momentum and the carry limit.
+func burden() -> float:
+	var w := carried_weight()
+	var pack: ItemStack = loadout.slots.get("backpack") if loadout else null
+	if pack != null:
+		w -= pack.total_weight() * (1.0 - character.mod("pack_weight_mult"))
+	return w
+
 ## Carry thresholds; HELIX Overdrive can raise both temporarily.
 func carry_comfort() -> float:
-	return CARRY_COMFORT + helix.mod("carry_bonus")
+	return CARRY_COMFORT + helix.mod("carry_bonus") + character.mod("carry_comfort_add")
 
 func carry_limit() -> float:
-	return CARRY_LIMIT + helix.mod("carry_bonus")
+	return CARRY_LIMIT + helix.mod("carry_bonus") + character.mod("carry_limit_add")
 
 ## 0 at comfortable weight, 1 at the carry limit, >1 overloaded.
 func load_factor() -> float:
-	return (carried_weight() - carry_comfort()) / (carry_limit() - carry_comfort())
+	return (burden() - carry_comfort()) / (carry_limit() - carry_comfort())
+
+## The extra cost of bulky salvage, scaled by how well the survivor handles it.
+func bulky_mult(full: float) -> float:
+	return 1.0 + (full - 1.0) * character.mod("bulky_strain_mult") if carrying_bulky() else 1.0
 
 func overloaded() -> bool:
 	return carried_weight() > carry_limit()
@@ -204,6 +253,9 @@ func _physics_process(dt: float) -> void:
 		return
 	rotation.y = _yaw
 	head.rotation.x = _pitch
+	if noclip:
+		_noclip_move(dt)
+		return
 	var can_act := input_enabled and not ui_open
 	move_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_act else Vector2.ZERO
 	max_stamina = 100.0 * condition.max_stamina_mult()
@@ -224,8 +276,13 @@ func _physics_process(dt: float) -> void:
 	intent.busy = condition.using_item()
 	move_input = intent.move
 	var before := global_position
+	var was_low := crouching
 	dpm.step(dt, intent)
 	crouching = dpm.state.stance != DPMState.Stance.STAND
+	character.set_condition("crouched", crouching)
+	if was_low and not crouching and character.flag("stand_noise"):
+		Sfx.play("step_wood", -16.0, 0.2)
+		Stimuli.emit(global_position, 6.0, "footstep", self)
 	sprinting = dpm.state.sprinting
 	if sprinting:
 		weapons.interrupt_for_sprint()
@@ -240,7 +297,7 @@ func _physics_process(dt: float) -> void:
 	# Stamina
 	var lf := clampf(load_factor(), 0.0, 1.0)
 	if sprinting and hv.length() > 0.5:
-		var drain := 13.0 * (1.0 + lf) * (1.5 if carrying_bulky() else 1.0) * helix.mod("sprint_drain_mult") * thermal.sprint_drain_mult() * LimbInjuries.drain_mult(Profile.injuries)
+		var drain := 13.0 * (1.0 + lf) * bulky_mult(1.5) * helix.mod("sprint_drain_mult") * thermal.sprint_drain_mult() * LimbInjuries.drain_mult(condition.felt_injuries()) * character.mod("sprint_drain_mult")
 		_spend_stamina(drain * dt)
 	else:
 		if _stamina_delay > 0.0:
@@ -271,6 +328,7 @@ func _physics_process(dt: float) -> void:
 	head.position.y = eye + bob - _land_dip
 	camera.fov = lerpf(camera.fov, weapons.target_fov(), clampf(dt * 14.0, 0.0, 1.0))
 	view.physics_update(dt)
+	_update_eyes(dt)
 
 	if can_act and Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
@@ -279,9 +337,40 @@ func _physics_process(dt: float) -> void:
 	if global_position.y < -30.0:
 		condition.kill("fell")
 
+func set_noclip(on: bool) -> void:
+	noclip = on
+	collider.disabled = on
+	velocity = Vector3.ZERO
+	_cancel_hold()
+	# The solver resumes from rest: no leftover action, momentum or fall to land from.
+	dpm.state.action = DPMState.Action.NONE
+	dpm.state.grounded = false
+	dpm.state.sprinting = false
+	dpm.state.fall_speed = 0.0
+	sprinting = false
+
+## Free flight along the view in place of the movement solver. Makes no noise.
+func _noclip_move(dt: float) -> void:
+	var can_act := input_enabled and not ui_open
+	move_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_act else Vector2.ZERO
+	if can_act:
+		var dir := camera.global_transform.basis * Vector3(move_input.x, 0.0, move_input.y)
+		dir.y += Input.get_axis("crouch", "jump")
+		var speed := NOCLIP_SPEED * dev_speed_scale * (NOCLIP_FAST if Input.is_action_pressed("sprint") else 1.0)
+		global_position += dir.limit_length(1.0) * speed * dt
+		if Input.is_action_just_pressed("view_toggle"):
+			view.toggle()
+		if Input.is_action_just_pressed("flashlight"):
+			flashlight.visible = not flashlight.visible
+	stamina = max_stamina
+	head.position.y = dpm.state.eye
+	camera.fov = lerpf(camera.fov, weapons.target_fov(), clampf(dt * 14.0, 0.0, 1.0))
+	view.physics_update(dt)
+	_update_interaction(dt, can_act)
+
 func _spend_stamina(n: float) -> void:
 	stamina = maxf(0.0, stamina - n)
-	_stamina_delay = 1.1
+	_stamina_delay = 1.1 * character.mod("stamina_delay_mult")
 	if stamina <= 0.0:
 		exhausted = true
 		Sfx.play("breath_heavy", -10.0)
@@ -313,10 +402,38 @@ func _footstep(speed: float) -> void:
 		vol = -22.0
 		radius = 3.0
 	radius *= surf.noise * (1.0 + 0.4 * clampf(load_factor(), 0.0, 1.5))
-	if carrying_bulky():
-		radius *= 1.2
+	radius *= bulky_mult(1.2) * character.mod("noise_mult")
 	Sfx.play("step_" + surf.sound, vol, 0.12)
 	Stimuli.emit(global_position, radius, "footstep", self)
+
+# ------------------------------------------------------------------ eyes
+
+## Distance blur, and what trained eyes make of poor light. Exposure multiplies the light that
+## is there, so a black room stays black.
+const BLUR_FROM := 16.0
+var _eyes: CameraAttributesPractical = null
+
+func _update_eyes(dt: float) -> void:
+	var blur := character.flag("far_blur") and weapons.scope_overlay() <= 0.0
+	var gain := maxf(1.0, character.mod("dark_exposure")) if low_light() else 1.0
+	if _eyes == null:
+		if not blur and gain <= 1.0:
+			return
+		_eyes = CameraAttributesPractical.new()
+		_eyes.dof_blur_far_distance = BLUR_FROM
+		_eyes.dof_blur_far_transition = 14.0
+		_eyes.dof_blur_amount = 0.12
+		camera.attributes = _eyes
+	_eyes.dof_blur_far_enabled = blur
+	_eyes.exposure_multiplier = move_toward(_eyes.exposure_multiplier, gain, dt * 0.4)
+
+## Dusk, or indoors without power, and no flashlight lit.
+func low_light() -> bool:
+	if flashlight_on() or tracker == null:
+		return false
+	if character.condition("dusk"):
+		return true
+	return Game.raid != null and not tracker.outdoors() and not Game.raid.grid_powered()
 
 # ------------------------------------------------------------------ interaction
 
@@ -335,13 +452,20 @@ func _resolve_interactable(c: Object) -> Node:
 func _update_interaction(dt: float, can_act: bool) -> void:
 	focus = null
 	focus_prompt = ""
-	var q := PhysicsRayQueryParameters3D.create(eye_pos(), eye_pos() + look_dir() * INTERACT_RANGE, 1 | (1 << 4) | (1 << 6))
+	spotted_text = ""
+	var reach := INTERACT_RANGE + maxf(character.mod("spot_range_add"), character.mod("record_range_add"))
+	var q := PhysicsRayQueryParameters3D.create(eye_pos(), eye_pos() + look_dir() * reach, 1 | (1 << 4) | (1 << 6))
 	q.collide_with_areas = true
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if not hit.is_empty():
 		var it := _resolve_interactable(hit.collider)
-		if it != null and is_instance_valid(it):
+		var far := eye_pos().distance_to(hit.position) - INTERACT_RANGE
+		if it != null and far > 0.0:
+			var limit := character.mod("record_range_add") if it is RecordNote else character.mod("spot_range_add")
+			if far <= limit and it.has_method("spotted"):
+				spotted_text = it.spotted(self)
+		elif it != null and is_instance_valid(it):
 			var p: String = it.get_prompt(self)
 			if p != "":
 				focus = it
@@ -389,7 +513,7 @@ func apply_damage(info: DamageInfo) -> void:
 	condition.apply_damage(info)
 
 func hearing_mult() -> float:
-	return 1.0
+	return character.mod("hearing_range_mult")
 
 func on_death() -> void:
 	if dead:

@@ -35,6 +35,8 @@ func _set_open(on: bool) -> void:
 	if not on:
 		container = null
 		panel.drag = {}
+		if is_instance_valid(panel.mod_panel):
+			panel.mod_panel.close()
 		if panel.other_grid != null:
 			panel.set_other(null, "")
 	Game.set_mouse_captured(not on)
