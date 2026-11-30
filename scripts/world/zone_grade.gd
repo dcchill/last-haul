@@ -53,6 +53,8 @@ func setup(zone_: ZonePerimeter, env_: Environment, dusk_: bool) -> void:
 	base_density = env.fog_density
 	base_ambient = env.ambient_light_energy
 	_cur = _mood_values("outskirts")
+	# _process stops while paused, where the graphics page is; keep its preview true.
+	Game.settings_changed.connect(_apply)
 
 ## Rooms are cached on first use: the zone adds this node before it builds them.
 func _cache_rooms() -> void:
@@ -147,6 +149,32 @@ func _apply() -> void:
 	env.volumetric_fog_enabled = bool(Game.settings.get("haze", true))
 	env.volumetric_fog_density = _cur.haze
 	ScreenFx.set_grade(_cur.tint, _cur.sat, _cur.lift)
+	_apply_fill()
+
+## SDFGI replaces the sky ambient, which would leave unlit rooms pitch black. Two weak
+## shadowless lights, from above and below, stand in for the mood's ambient indoors.
+## Strength of the upper and lower light; ceilings are pale, so little comes from below.
+const FILL := [2.8, 2.2]
+var _fill: Array[DirectionalLight3D] = []
+
+func _apply_fill() -> void:
+	var on := env.sdfgi_enabled
+	if on and _fill.is_empty():
+		for dir in [Vector3(0.5, -0.6, 0.6), Vector3(-0.7, 0.2, -0.7)]:
+			var l := DirectionalLight3D.new()
+			l.basis = Basis.looking_at(dir)
+			l.light_color = Color(0.8, 0.84, 0.86)
+			l.light_specular = 0.0
+			l.light_volumetric_fog_energy = 0.0
+			l.light_bake_mode = Light3D.BAKE_DISABLED
+			l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+			add_child(l)
+			_fill.append(l)
+	# Moods dimmer than the outdoors are the indoor ones; the fill fades in with them.
+	var e: float = env.ambient_light_energy * clampf((1.0 - float(_cur.amb)) * 2.0, 0.0, 1.0)
+	for i in _fill.size():
+		_fill[i].visible = on and e > 0.001
+		_fill[i].light_energy = e * float(FILL[i])
 
 func _room_at(p: Vector3) -> String:
 	if not _cached:

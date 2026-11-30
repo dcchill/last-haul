@@ -206,6 +206,7 @@ func _environment() -> void:
 	sun.directional_shadow_split_3 = 0.5
 	sun.shadow_blur = 1.5
 	add_child(sun)
+	Graphics.register(we, sun)
 	grade = ZoneGrade.new()
 	grade.name = "ZoneGrade"
 	grade.setup(self, env, late)
@@ -227,6 +228,8 @@ func _ground() -> void:
 		mk.box(m, p, Vector3(r.randf_range(8, 30), 0.004, r.randf_range(8, 30)), 0.0, Vector3(0, r.randf_range(0, 90), 0))
 	var gi := mk.build_instance(false)
 	gi.name = "GroundPatches"
+	# Millimetre-thick overlays would replace the road and grass in SDFGI's voxels.
+	gi.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	add_child(gi)
 
 func _containment() -> void:

@@ -1,10 +1,11 @@
 extends CanvasLayer
 ## In-raid HUD. Shows what the player needs to decide: condition, infection,
 ## weapon state, carry load, interaction and extraction progress. No minimap or
-## enemy markers; the paper map (M) shows geography and known exits.
+## enemy markers; the map (M, map_screen.gd) shows geography and known exits.
 
 var raid: Raid
 var draw: Control
+var _ecg_x := 0.0
 var font: Font
 var notes: Array = []   # {text, kind, t}
 var hit_t := 0.0
@@ -16,7 +17,19 @@ var record_title: Label
 var record_body: Label
 var record_unlock: Label
 var pause_panel: PanelContainer
-var map_open := false
+var graphics_panel: GraphicsPanel
+var map_screen: MapScreen
+var map_open := false:
+	set(on):
+		if on == map_open or map_screen == null:
+			return
+		map_open = on
+		if on:
+			map_screen.open()
+		else:
+			map_screen.visible = false
+		raid.player.ui_open = on
+		Game.set_mouse_captured(not on)
 var confirm_abandon := false
 var _abandon_btn: Button
 var _death_t := 0.0
@@ -33,13 +46,16 @@ var _glitch_cd := 6.0
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	font = ThemeDB.fallback_font
+	font = UITheme.font()
 	draw = Control.new()
 	draw.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	draw.draw.connect(_draw_hud)
 	add_child(draw)
 	_build_scope()
+	map_screen = MapScreen.new()
+	map_screen.raid = raid
+	add_child(map_screen)
 	_build_record_panel()
 	_build_pause()
 	var p := raid.player
@@ -80,6 +96,7 @@ func notify(text: String, kind := "info") -> void:
 	notes.push_front({"text": text, "kind": kind, "t": 6.0})
 	if notes.size() > 6:
 		notes.pop_back()
+	notes[0]["lines"] = _wrap(text, 620.0)
 	if kind == "danger":
 		Sfx.ui("ui_error", -12.0)
 
@@ -91,41 +108,40 @@ func show_record(title: String, body: String, unlock: String) -> void:
 	record_panel.visible = true
 
 func _build_record_panel() -> void:
+	var holder := CenterContainer.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
 	record_panel = PanelContainer.new()
 	record_panel.theme = UITheme.theme()
-	record_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	record_panel.custom_minimum_size = Vector2(560, 0)
-	record_panel.position = Vector2(-280, -200)
-	record_panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.82, 0.8, 0.72, 0.97), Color(0.4, 0.38, 0.32), 2))
+	record_panel.theme_type_variation = "DocumentPanel"
+	holder.add_child(record_panel)
+	var m := MarginContainer.new()
+	for k in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + k, 16)
+	record_panel.add_child(m)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	record_panel.add_child(v)
-	record_title = UITheme.label("", 20, Color(0.12, 0.12, 0.1))
-	record_body = UITheme.label("", 15, Color(0.15, 0.14, 0.12))
-	record_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	record_body.custom_minimum_size.x = 520
-	record_unlock = UITheme.label("", 14, Color(0.45, 0.3, 0.02))
-	record_unlock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	record_unlock.custom_minimum_size.x = 520
-	v.add_child(record_title)
-	v.add_child(record_body)
-	v.add_child(record_unlock)
-	v.add_child(UITheme.label("[F] / [Esc] close", 12, Color(0.3, 0.3, 0.28)))
+	v.add_theme_constant_override("separation", 14)
+	m.add_child(v)
+	record_title = UITheme.wrapped("", Color(0.45, 0.1, 0.06), 640)
+	record_body = UITheme.wrapped("", UITheme.INK, 640)
+	record_unlock = UITheme.wrapped("", Color(0.45, 0.24, 0.02), 640)
+	for l in [record_title, record_body, record_unlock, UITheme.label("[F] / [Esc] close", 12, Color(0.38, 0.32, 0.28))]:
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+		v.add_child(l)
 	record_panel.visible = false
-	add_child(record_panel)
 
 func _build_pause() -> void:
-	pause_panel = PanelContainer.new()
-	pause_panel.theme = UITheme.theme()
-	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	pause_panel.position = Vector2(-200, -190)
-	pause_panel.custom_minimum_size = Vector2(400, 0)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	pause_panel.add_child(v)
-	v.add_child(UITheme.label("PAUSED", 24, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
-	v.add_child(UITheme.button("Resume", _toggle_pause))
-	_abandon_btn = UITheme.button("Abandon raid (lose carried gear)", func():
+	var holder := CenterContainer.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.theme = UITheme.theme()
+	add_child(holder)
+	var v := UITheme.window(holder, "Paused", Vector2(720, 0))
+	pause_panel = v.get_parent()
+	v.add_child(UITheme.menu_item("Resume", _toggle_pause))
+	v.add_child(UITheme.menu_item("Graphics", _show_graphics.bind(true)))
+	_abandon_btn = UITheme.menu_item(ABANDON, func():
 		if not confirm_abandon:
 			confirm_abandon = true
 			_abandon_btn.text = "Confirm: abandon and lose everything carried"
@@ -133,24 +149,35 @@ func _build_pause() -> void:
 			get_tree().paused = false
 			raid.abandon())
 	v.add_child(_abandon_btn)
-	var controls := UITheme.label(
-		"WASD move · Shift sprint · C/Ctrl crouch · Space jump\n" +
-		"LMB fire · RMB aim · R reload · T cycle ammo · 1/2/3 weapons\n" +
-		"F interact (hold to search) · Tab inventory · M map · L flashlight\n" +
-		"4 bandage · 5 trauma kit · 6 infection treatment · G drop carried salvage
-" +
-		"Q / E HELIX adaptation slots (press again to end early) · V melee strike
-" +
-		"Inventory: drag items · R rotate while dragging · Ctrl+click quick move\n" +
-		"Shift+drag split stack · right-click for options · F3 AI debug", 12, UITheme.DIM)
-	v.add_child(controls)
+	v.add_child(HSeparator.new())
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 0)
+	v.add_child(grid)
+	for row in [["WASD", "Move"], ["Shift, C/Ctrl, Space", "Sprint, crouch, jump"], ["LMB, RMB", "Fire, aim"], ["R, T", "Reload, cycle ammo"],
+			["1 / 2 / 3", "Primary, sidearm, holster"], ["F", "Interact (hold to search)"], ["Tab, M", "Inventory, map"], ["L, V, G", "Flashlight, strike, drop salvage"],
+			["4 / 5 / 6", "Bandage, trauma kit, treatment"], ["Q / E", "HELIX slots (again to end)"], ["Inventory", "Drag, R rotate, Ctrl+click send"],
+			["", "Shift+drag split, right click"], ["F3", "AI debug"]]:
+		grid.add_child(UITheme.label(row[0], 12, UITheme.TEXT))
+		grid.add_child(UITheme.label(row[1], 12, UITheme.DIM))
 	pause_panel.visible = false
-	add_child(pause_panel)
+	graphics_panel = GraphicsPanel.new()
+	graphics_panel.visible = false
+	graphics_panel.closed.connect(_show_graphics.bind(false))
+	holder.add_child(graphics_panel)
+
+## Swaps between the pause menu and its graphics page.
+func _show_graphics(on: bool) -> void:
+	graphics_panel.visible = on
+	pause_panel.visible = not on
+
+const ABANDON := "Abandon raid (lose carried gear)"
 
 func _toggle_pause() -> void:
 	pause_panel.visible = not pause_panel.visible
 	confirm_abandon = false
-	_abandon_btn.text = "Abandon raid (lose carried gear)"
+	_abandon_btn.text = ABANDON
 	get_tree().paused = pause_panel.visible
 	Game.set_mouse_captured(not pause_panel.visible and not raid.player.ui_open)
 
@@ -160,6 +187,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		if record_panel.visible:
 			record_panel.visible = false
+		elif graphics_panel.visible:
+			_show_graphics(false)
+		elif map_open:
+			map_open = false
 		elif raid.player.ui_open:
 			return
 		else:
@@ -168,7 +199,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif record_panel.visible and event.is_action_pressed("interact"):
 		record_panel.visible = false
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("map") and not raid.player.ui_open:
+	elif event.is_action_pressed("map") and not get_tree().paused and not raid.player.dead and (map_open or not raid.player.ui_open):
 		map_open = not map_open
 
 func _process(dt: float) -> void:
@@ -188,6 +219,8 @@ func _process(dt: float) -> void:
 			_glitch_t = 0.18
 	if raid.player and raid.player.dead:
 		_death_t += dt
+		map_open = false
+	_ecg_x += dt * float(EcgMonitor.SPEED[EcgMonitor.current(raid.player)])
 	draw.queue_redraw()
 
 # ------------------------------------------------------------------ scope
@@ -334,13 +367,25 @@ func _clip_to_circle(p0: Vector2, p1: Vector2, centre: Vector2, rad: float) -> P
 # ------------------------------------------------------------------ drawing
 
 func _txt(pos: Vector2, s: String, size := 15, col := UITheme.TEXT, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
-	draw.draw_string(font, pos + Vector2(1, 1), s, align, width, size, Color(0, 0, 0, 0.7 * col.a))
-	draw.draw_string(font, pos, s, align, width, size, col)
+	UITheme.draw_text(draw, pos, s, col, size, align, width)
 
-func _bar(pos: Vector2, size: Vector2, frac: float, col: Color, back := Color(0, 0, 0, 0.55)) -> void:
-	draw.draw_rect(Rect2(pos, size), back)
-	draw.draw_rect(Rect2(pos, Vector2(size.x * clampf(frac, 0, 1), size.y)), col)
-	draw.draw_rect(Rect2(pos, size), Color(1, 1, 1, 0.12), false, 1.0)
+func _bar(pos: Vector2, size: Vector2, frac: float, col: Color) -> void:
+	UITheme.draw_bar(draw, Rect2(pos, size), frac, col)
+
+## Window panel behind a HUD block, see-through enough to keep the world readable.
+func _panel(r: Rect2) -> void:
+	draw.draw_rect(r, Color(0.05, 0.05, 0.04, 0.72))
+	draw.draw_rect(r.grow(-1), UITheme.LINE, false, 2.0)
+
+func _wrap(text: String, width: float) -> Array:
+	var out := [""]
+	for w in text.split(" "):
+		var next: String = w if out[-1] == "" else out[-1] + " " + w
+		if out[-1] != "" and UITheme.text_width(next) > width:
+			out.append(w)
+		else:
+			out[-1] = next
+	return out
 
 func _draw_hud() -> void:
 	var p := raid.player
@@ -413,7 +458,7 @@ func _draw_hud() -> void:
 			draw.draw_arc(c, 22.0, -PI * 0.5, -PI * 0.5 + TAU * hold, 40, UITheme.ACCENT, 3.0)
 	if cond.using_item():
 		var frac := cond.use_fraction()
-		_bar(Vector2(c.x - 110, c.y + 80), Vector2(220, 6), frac, UITheme.MED)
+		_bar(Vector2(c.x - 110, c.y + 72), Vector2(220, 12), frac, UITheme.MED)
 		_txt(Vector2(0, c.y + 104), "Using %s" % ItemDB.display_name(cond.using_stack.id), 14, UITheme.MED, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	# --- Compass
 	_draw_compass(Vector2(c.x, 26), p)
@@ -421,30 +466,35 @@ func _draw_hud() -> void:
 	for e in raid.zone.extractions:
 		if e.state == "calling":
 			var frac2: float = e.progress()
-			_bar(Vector2(c.x - 160, 52), Vector2(320, 8), frac2, UITheme.GOOD)
+			_bar(Vector2(c.x - 160, 44), Vector2(320, 14), frac2, UITheme.GOOD)
 			_txt(Vector2(0, 80), "EXTRACTING: %s (%ds). Stay in the zone" % [e.display_name, ceili(e.countdown * (1.0 - frac2))], 16, UITheme.GOOD, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 		elif e.state != "locked" and e.player_in_zone(p) and e.state == "available":
 			_txt(Vector2(0, 62), "In extraction zone: %s. Signal at the beacon" % e.display_name, 14, UITheme.GOOD, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	# --- Notifications
-	var ny := 26.0
+	var ny := 128.0
 	for n in notes:
 		var col2 := UITheme.kind_color(n.kind)
 		col2.a = clampf(n.t, 0, 1)
-		_txt(Vector2(18, ny), n.text, 14, col2)
-		ny += 20.0
+		for ln in n.lines:
+			_txt(Vector2(18, ny), ln, 14, col2)
+			ny += 22.0
 	# --- Bottom-left: condition
-	var bx := 18.0
-	var by := vs.y - 118.0
-	draw.draw_rect(Rect2(bx - 8, by - 22, 300, 128), Color(0, 0, 0, 0.35))
+	var lp := Rect2(12, vs.y - 196, 360, 184)
+	_panel(lp)
+	var bx := lp.position.x + 12.0
+	var by := lp.position.y
 	var hp_frac := Profile.health / 100.0
 	var mh := Profile.max_health()
-	_txt(Vector2(bx, by - 6), "HEALTH %d / %d" % [int(Profile.health), int(mh)], 13, UITheme.TEXT)
-	_bar(Vector2(bx, by), Vector2(280, 10), hp_frac, UITheme.DANGER if Profile.health < 35 else Color(0.78, 0.76, 0.7))
+	var vital := EcgMonitor.current(p)
+	EcgMonitor.draw_on(draw, Rect2(bx, by + 8, 116, 44), vital, _ecg_x)
+	_txt(Vector2(bx + 126, by + 24), "%d/%d" % [int(Profile.health), int(mh)])
+	_txt(Vector2(bx + 126, by + 46), EcgMonitor.WORD[vital], 13, EcgMonitor.COLORS[vital])
+	_bar(Vector2(bx, by + 56), Vector2(336, 14), hp_frac, EcgMonitor.COLORS[vital])
 	if mh < 100.0:
-		draw.draw_rect(Rect2(bx + 280 * mh / 100.0, by, 280 * (1.0 - mh / 100.0), 10), Color(0.25, 0.3, 0.1, 0.8))
-	_bar(Vector2(bx, by + 16), Vector2(280, 5), p.stamina / 100.0, UITheme.WARN if p.exhausted else Color(0.55, 0.65, 0.55))
+		draw.draw_rect(Rect2(bx + 336 * mh / 100.0, by + 58, 336 * (1.0 - mh / 100.0) - 2, 10), Color(0.35, 0.42, 0.14, 0.7))
+	_bar(Vector2(bx, by + 72), Vector2(336, 6), p.stamina / 100.0, UITheme.WARN if p.exhausted else Color(0.55, 0.65, 0.55))
 	if p.max_stamina < 100.0:
-		draw.draw_rect(Rect2(bx + 280 * p.max_stamina / 100.0, by + 16, 280 * (1.0 - p.max_stamina / 100.0), 5), Color(0.25, 0.3, 0.1, 0.8))
+		draw.draw_rect(Rect2(bx + 336 * p.max_stamina / 100.0, by + 72, 336 * (1.0 - p.max_stamina / 100.0), 6), Color(0.35, 0.42, 0.14, 0.8))
 	var status := []
 	if cond.bleeding:
 		status.append(["BLEEDING [4]", UITheme.DANGER])
@@ -461,34 +511,51 @@ func _draw_hud() -> void:
 		status.append(["SENSORY OVERLOAD", UITheme.DANGER])
 	if cond.spasm_warning > 0.0:
 		status.append(["SPASM IMMINENT", UITheme.DANGER])
-	_draw_thermal(Vector2(bx, by - 6), p, status)
+	_draw_thermal(Vector2(bx, by), p, status)
+	# Status words stack above the panel, wrapping upward.
 	var sx := bx
+	var sy := by - 10.0
 	for s in status:
-		_txt(Vector2(sx, by + 38), s[0], 12, s[1])
-		sx += font.get_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12
-	_draw_helix_meter(Vector2(bx, by + 50), p, t)
+		var sw := UITheme.text_width(s[0])
+		if sx > bx and sx + sw > bx + 420.0:
+			sx = bx
+			sy -= 22.0
+		_txt(Vector2(sx, sy), s[0], 12, s[1])
+		sx += sw + 14.0
+	_draw_helix_meter(Vector2(bx, by + 82), p, t)
 	_draw_helix_slots(vs, p)
 	_draw_disturbances(c, p)
 	# --- Bottom-right: weapon and load
-	var rx := vs.x - 18.0
-	var ry := vs.y - 96.0
-	draw.draw_rect(Rect2(rx - 290, ry - 24, 298, 106), Color(0, 0, 0, 0.35))
+	var wp := Rect2(vs.x - 352, vs.y - 148, 340, 136)
+	_panel(wp)
+	var rx := wp.end.x - 12.0
+	var ry := wp.position.y
+	var ww := wp.size.x - 24.0
+	var line := func(y: float, text: String, col: Color) -> void:
+		_txt(Vector2(rx - ww, ry + y), UITheme.fit(text, ww), 14, col, HORIZONTAL_ALIGNMENT_RIGHT, ww)
 	if p.carrying_bulky():
-		_txt(Vector2(rx - 280, ry - 4), "CARRYING %s" % ItemDB.display_name(p.loadout.hands.id).to_upper(), 14, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_RIGHT, 280)
-		_txt(Vector2(rx - 280, ry + 18), "Weapon holstered · [G] set down", 13, UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, 280)
+		line.call(24.0, "Carrying " + ItemDB.display_name(p.loadout.hands.id), UITheme.ACCENT)
+		line.call(54.0, "[G] set down", UITheme.DIM)
 	elif w.stack != null:
-		_txt(Vector2(rx - 280, ry - 4), ItemDB.display_name(w.stack.id).to_upper(), 14, UITheme.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 280)
+		line.call(24.0, ItemDB.display_name(w.stack.id), UITheme.TEXT)
 		var mag := int(w.wdef.mag)
 		var rcol := UITheme.DANGER if w.stack.rounds == 0 else (UITheme.WARN if w.stack.rounds <= mag / 4 else UITheme.TEXT)
-		_txt(Vector2(rx - 280, ry + 30), "%d" % w.stack.rounds, 30, rcol, HORIZONTAL_ALIGNMENT_RIGHT, 200)
-		_txt(Vector2(rx - 72, ry + 30), "/ %d" % w.reserve_count(), 16, UITheme.DIM)
+		var icon := ItemIcons.small(w.stack.id)
+		if icon:
+			var isz := Vector2(icon.get_size()) * UITheme.PX
+			var ik := minf(1.0, minf(176.0 / isz.x, 48.0 / isz.y))
+			draw.draw_texture_rect(icon, Rect2(UITheme.snap(Vector2(wp.position.x + 10, ry + 56 - isz.y * ik * 0.5)), UITheme.snap(isz * ik)), false)
+		var res := "/%d" % w.reserve_count()
+		var rw := UITheme.text_width(res)
+		line.call(68.0, res, UITheme.DIM)
+		_txt(Vector2(rx - rw - 8 - 120, ry + 68), "%d" % w.stack.rounds, 30, rcol, HORIZONTAL_ALIGNMENT_RIGHT, 120)
 		var ammo_s: String = ItemDB.get_def(w.stack.ammo_type).get("short", "")
 		if w.pending_ammo != "":
 			ammo_s += " → " + String(ItemDB.get_def(w.pending_ammo).get("short", ""))
-		var st2: String = {"reloading": "RELOADING", "pumping": "PUMPING", "drawing": "READYING", "holstering": "SWITCHING", "clearing": "CLEARING"}.get(w.state, String(w.wdef.mode).to_upper())
+		var st2: String = {"reloading": "Reloading", "pumping": "Pumping", "drawing": "Readying", "holstering": "Switching", "clearing": "Clearing"}.get(w.state, String(w.wdef.mode).capitalize())
 		var rel := Reliability.status(w.stack) if w.state != "clearing" else ""
 		if w.has_electronic_optic() and not w.optic_powered:
-			rel = "OPTIC OFF" if rel == "" else rel
+			rel = "Optic off" if rel == "" else rel
 		if rel != "":
 			st2 = rel
 		var st_col := UITheme.DIM
@@ -496,24 +563,22 @@ func _draw_hud() -> void:
 			st_col = UITheme.DANGER
 		elif rel != "":
 			st_col = UITheme.WARN
-		_txt(Vector2(rx - 280, ry + 50), "%s · %s" % [ammo_s, st2], 12, st_col, HORIZONTAL_ALIGNMENT_RIGHT, 280)
+		line.call(98.0, "%s · %s" % [ammo_s, st2], st_col)
 	else:
-		_txt(Vector2(rx - 280, ry + 10), "UNARMED", 14, UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, 280)
+		line.call(24.0, "Unarmed", UITheme.DIM)
 	var wt := p.carried_weight()
 	var wcol := UITheme.DANGER if p.overloaded() else (UITheme.WARN if wt > p.carry_comfort() else UITheme.DIM)
-	var boost := "  HELIX +%d" % int(p.helix.mod("carry_bonus")) if p.helix.mod("carry_bonus") > 0.0 else ""
-	_txt(Vector2(rx - 280, ry + 72), "LOAD %.1f kg  (comfort %d · limit %d)%s" % [wt, int(p.carry_comfort()), int(p.carry_limit()), boost], 12, wcol, HORIZONTAL_ALIGNMENT_RIGHT, 280)
+	var boost := " +%d" % int(p.helix.mod("carry_bonus")) if p.helix.mod("carry_bonus") > 0.0 else ""
+	line.call(122.0, "Load %.1f/%d kg (max %d)%s" % [wt, int(p.carry_comfort()), int(p.carry_limit()), boost], wcol)
 	if p.flashlight_on():
-		_txt(Vector2(rx - 280, ry - 32), "FLASHLIGHT (you are easier to see)", 11, UITheme.WARN, HORIZONTAL_ALIGNMENT_RIGHT, 280)
-	if map_open and not p.ui_open:
-		_draw_map(vs, p)
+		line.call(-10.0, "Flashlight: easier to see", UITheme.WARN)
 	if p.dead:
 		var a := clampf(_death_t / 2.0, 0, 0.85)
 		draw.draw_rect(Rect2(Vector2.ZERO, vs), Color(0.08, 0.0, 0.0, a))
 		_txt(Vector2(0, c.y - 10), "YOU DIDN'T MAKE IT", 34, Color(0.85, 0.2, 0.15, a / 0.85), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 		_txt(Vector2(0, c.y + 24), "Everything you carried stays in the zone.", 16, Color(0.8, 0.78, 0.7, a / 0.85), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	if raid.debug_ai:
-		_txt(Vector2(18, vs.y - 150), "AI DEBUG: state and reason shown above each infected", 12, UITheme.ACCENT)
+		_txt(Vector2(18, 106), "AI DEBUG: state and reason shown above each infected", 12, UITheme.ACCENT)
 
 ## Body temperature, direction and cause, right-aligned on the health row.
 func _draw_thermal(pos: Vector2, p: Player, status: Array) -> void:
@@ -535,8 +600,8 @@ func _draw_thermal(pos: Vector2, p: Player, status: Array) -> void:
 		arrow = " ↓"
 	var label := "%.1f°C%s" % [th.body.core_c, arrow]
 	if level > 0:
-		label = "%s %s" % [String(c.name).to_upper(), label]
-	_txt(pos, label, 13, col, HORIZONTAL_ALIGNMENT_RIGHT, 280)
+		_txt(pos + Vector2(206, 46), UITheme.fit(String(c.name), 130), 13, col, HORIZONTAL_ALIGNMENT_RIGHT, 130)
+	_txt(pos + Vector2(206, 24), label, 13, col, HORIZONTAL_ALIGNMENT_RIGHT, 130)
 	# Frost or heat at the screen edge, only once the body is really affected.
 	var vs := get_viewport().get_visible_rect().size
 	if th.body.cold_level() > 0.2:
@@ -563,56 +628,18 @@ func _vignette(vs: Vector2, col: Color) -> void:
 func _draw_compass(center: Vector2, p: Player) -> void:
 	var heading := fposmod(-rad_to_deg(p.rotation.y), 360.0)
 	var width := 360.0
-	draw.draw_rect(Rect2(center.x - width * 0.5, center.y - 12, width, 22), Color(0, 0, 0, 0.3))
+	_panel(Rect2(center.x - width * 0.5, center.y - 16, width, 30))
 	for deg in range(0, 360, 15):
 		var rel := wrapf(deg - heading, -180.0, 180.0)
-		if absf(rel) > 60.0:
+		if absf(rel) > 56.0:
 			continue
 		var x := center.x + rel / 60.0 * width * 0.5
 		var label: String = {0: "N", 90: "E", 180: "S", 270: "W"}.get(deg, "")
 		if label != "":
-			_txt(Vector2(x - 6, center.y + 5), label, 15, UITheme.ACCENT if label == "N" else UITheme.TEXT)
+			_txt(Vector2(x - 8, center.y + 6), label, 15, UITheme.ACCENT if label == "N" else UITheme.TEXT)
 		else:
-			draw.draw_line(Vector2(x, center.y - 4), Vector2(x, center.y + 4), Color(1, 1, 1, 0.4), 1.0)
-	draw.draw_line(Vector2(center.x, center.y - 14), Vector2(center.x, center.y - 8), UITheme.ACCENT, 2.0)
-
-func _draw_map(vs: Vector2, p: Player) -> void:
-	var md: Dictionary = raid.zone.map_data
-	var b: Rect2 = raid.zone.bounds
-	var scale := minf((vs.x - 120) / b.size.x, (vs.y - 120) / b.size.y)
-	var origin := vs * 0.5 - b.size * scale * 0.5
-	var to_s := func(v: Vector2) -> Vector2: return origin + (v - b.position) * scale
-	draw.draw_rect(Rect2(origin - Vector2(20, 40), b.size * scale + Vector2(40, 60)), Color(0.78, 0.76, 0.66, 0.97))
-	draw.draw_rect(Rect2(origin, b.size * scale), Color(0.62, 0.66, 0.52, 1.0))
-	for ar in md.get("areas", []):
-		var rr0: Rect2 = ar.rect
-		draw.draw_rect(Rect2(to_s.call(rr0.position), rr0.size * scale), ar.color)
-	for r in md.roads:
-		draw.draw_rect(Rect2(to_s.call(r.position), r.size * scale), Color(0.42, 0.42, 0.4))
-	for bl in md.buildings:
-		var rr: Rect2 = bl.rect
-		draw.draw_rect(Rect2(to_s.call(rr.position), rr.size * scale), Color(0.3, 0.28, 0.25))
-		draw.draw_rect(Rect2(to_s.call(rr.position), rr.size * scale), Color(0.1, 0.1, 0.1), false, 1.5)
-	draw.draw_rect(Rect2(origin, b.size * scale), Color(0.2, 0.2, 0.18), false, 2.0)
-	for poi in md.pois:
-		_txt(to_s.call(poi.pos) + Vector2(-60, -6), poi.name, 13, Color(0.1, 0.1, 0.08), HORIZONTAL_ALIGNMENT_CENTER, 120)
-	for e in raid.zone.extractions:
-		if (e.extract_id == "breach" and not raid.conditions.get("breach_known", false)) or (e.extract_id == "drain" and not raid.conditions.get("drain_known", false)):
-			continue
-		var pos: Vector2 = to_s.call(Vector2(e.zone_pos().x, e.zone_pos().z))
-		var col := Color(0.15, 0.5, 0.15) if e.state != "locked" else Color(0.6, 0.15, 0.1)
-		draw.draw_circle(pos, 7.0, col)
-		var note: String = "EXIT: " + e.display_name + ("" if e.state != "locked" else " (no power)")
-		_txt(pos + Vector2(-80, 20), note, 12, col, HORIZONTAL_ALIGNMENT_CENTER, 160)
-	var pp: Vector2 = to_s.call(Vector2(p.global_position.x, p.global_position.z))
-	var fwd := Vector2(-sin(p.rotation.y), -cos(p.rotation.y))
-	draw.draw_colored_polygon(PackedVector2Array([pp + fwd * 10, pp + fwd.orthogonal() * 5 - fwd * 4, pp - fwd.orthogonal() * 5 - fwd * 4]), Color(0.75, 0.1, 0.05))
-	_txt(origin + Vector2(0, -16), "%s   (N ↑)   [M] close" % raid.zone.display_name.to_upper(), 15, Color(0.12, 0.12, 0.1))
-	var note_y := b.size.y * scale + 16
-	for id in raid.zone.discovery_notes:
-		if Profile.has_discovery(id):
-			_txt(origin + Vector2(0, note_y), raid.zone.discovery_notes[id], 12, Color(0.15, 0.15, 0.12))
-			note_y += 16
+			draw.draw_line(Vector2(roundf(x / 2.0) * 2.0, center.y - 4), Vector2(roundf(x / 2.0) * 2.0, center.y + 4), Color(1, 1, 1, 0.4), 2.0)
+	draw.draw_line(Vector2(center.x, center.y + 14), Vector2(center.x, center.y + 20), UITheme.ACCENT, 2.0)
 
 # ------------------------------------------------------------------ HELIX
 
@@ -629,47 +656,32 @@ func _draw_helix_meter(o: Vector2, p: Player, t: float) -> void:
 	var idx := Infection.stage_index(inf)
 	var col := _stage_col(idx)
 	var critical := Infection.is_critical(inf)
-	var w := 280.0
+	var w := 336.0
 	var eff := Infection.effective_activity(inf)
 	var arrow := "▲" if eff > 12.0 else ("►" if eff > 4.0 else "▼")
-	var head := "HELIX %d%%  %s %s" % [int(lvl), Infection.stage_name(inf).to_upper(), arrow]
+	var head := "HELIX %d%% %s" % [int(lvl), arrow]
 	if critical:
 		col.a = 0.65 + 0.35 * pow(maxf(0.0, sin(t * TAU / 0.85)), 4.0)
-	_txt(o + Vector2(0, 8), head, 13, col)
+	_txt(o + Vector2(0, 18), head, 13, col)
 	var tier := Infection.tier(inf)
-	var tier_txt := "DORMANT"
+	var tier_txt := "Dormant"
 	var tier_col := UITheme.DIM
 	if Infection.adaptation_dampened(inf):
-		tier_txt = "SUPPRESSED"
+		tier_txt = "Suppressed"
 		tier_col = UITheme.MED
 	elif tier > 0:
-		tier_txt = "TIER " + HelixController._roman(tier)
+		tier_txt = "Tier " + HelixController._roman(tier)
 		tier_col = UITheme.BIO
-	_txt(o + Vector2(0, 8), tier_txt, 12, tier_col, HORIZONTAL_ALIGNMENT_RIGHT, w)
-	# Pulse trace: a small ECG-like line whose rate rises with the infection level.
-	var tx := o.x + 170.0
-	var tw := 34.0
-	var rate := 0.9 + lvl / 100.0 * 1.8
-	var pts := PackedVector2Array()
-	for i in 18:
-		var f := float(i) / 17.0
-		var ph := fposmod(t * rate - f * 1.2, 1.0)
-		var yv := 0.0
-		if ph < 0.08:
-			yv = -sin(ph / 0.08 * PI) * 5.0
-		elif ph < 0.14:
-			yv = sin((ph - 0.08) / 0.06 * PI) * 2.0
-		pts.append(Vector2(tx + f * tw, o.y + 3.0 + yv))
-	draw.draw_polyline(pts, Color(col.r, col.g, col.b, 0.7), 1.2, true)
+	_txt(o + Vector2(0, 18), tier_txt, 12, tier_col, HORIZONTAL_ALIGNMENT_RIGHT, w)
 	# Meter
-	var my := o.y + 13.0
-	_bar(Vector2(o.x, my), Vector2(w, 7), lvl / 100.0, col)
+	var my := o.y + 26.0
+	_bar(Vector2(o.x, my), Vector2(w, 12), lvl / 100.0, col)
 	if _spike_t > 0.0 and _spike_amt > 0.0:
 		var a := clampf(_spike_t / 1.8, 0.0, 1.0)
 		var x0 := o.x + w * maxf(0.0, lvl - _spike_amt) / 100.0
-		draw.draw_rect(Rect2(x0, my, w * _spike_amt / 100.0, 7), Color(1, 1, 1, 0.75 * a * (0.6 + 0.4 * sin(t * 18.0))))
-		var lx := minf(o.x + w * lvl / 100.0 - 14.0, o.x + 212.0)
-		_txt(Vector2(lx, o.y + 8.0 - (1.0 - a) * 6.0), "+%d%%" % int(round(_spike_amt)), 13, Color(1, 1, 1, a))
+		draw.draw_rect(Rect2(x0, my, w * _spike_amt / 100.0, 12), Color(1, 1, 1, 0.75 * a * (0.6 + 0.4 * sin(t * 18.0))))
+		var lx := minf(o.x + w * lvl / 100.0 + 6.0, o.x + w - 60.0)
+		_txt(Vector2(lx, o.y + 18.0 - (1.0 - a) * 6.0), "+%d%%" % int(round(_spike_amt)), 13, Color(1, 1, 1, a))
 	var marks := []
 	for i in HelixDB.max_tier():
 		marks.append([HelixDB.tier_min(i + 1), HelixController._roman(i + 1)])
@@ -680,29 +692,29 @@ func _draw_helix_meter(o: Vector2, p: Player, t: float) -> void:
 		var mc := Color(1, 1, 1, 0.55 if reached else 0.25)
 		if m[1] == "CRIT":
 			mc = Color(0.9, 0.2, 0.35, 0.8 if reached else 0.45)
-		draw.draw_line(Vector2(mx, my - 2), Vector2(mx, my + 9), mc, 1.0)
-		_txt(Vector2(mx - 8, my + 19), String(m[1]), 9, mc)
+		draw.draw_line(Vector2(mx, my - 2), Vector2(mx, my + 18), mc, 2.0)
+		_txt(Vector2(mx + 5, my + 32), String(m[1]) if m[1] != "CRIT" else "!", 9, mc)
 	# Suppression trace under the meter, with the dormancy threshold marked
-	var sy := my + 9.0
+	var sy := my + 14.0
 	var sup := float(inf.suppression)
-	draw.draw_rect(Rect2(o.x, sy, w * sup / 100.0, 2), UITheme.MED)
+	draw.draw_rect(Rect2(o.x, sy, w * sup / 100.0, 4), UITheme.MED)
 	var bx := o.x + w * Infection.suppression_block() / 100.0
-	draw.draw_line(Vector2(bx, sy - 1), Vector2(bx, sy + 3), Color(UITheme.MED.r, UITheme.MED.g, UITheme.MED.b, 0.8), 1.0)
-	var foot := "Suppression %d%% · Potential %d%%" % [int(sup), int(inf.potential)]
+	draw.draw_line(Vector2(bx, sy - 2), Vector2(bx, sy + 6), Color(UITheme.MED.r, UITheme.MED.g, UITheme.MED.b, 0.8), 1.0)
+	var foot := "%s  Sup %d%%  Pot %d%%" % [Infection.stage_name(inf), int(sup), int(inf.potential)]
 	var foot_col := UITheme.DIM
 	if Infection.adaptation_dampened(inf):
-		foot = "Suppression %d%%: adaptations dormant until < %d%%" % [int(sup), int(Infection.suppression_block())]
+		foot = "Sup %d%%: dormant until < %d%%" % [int(sup), int(Infection.suppression_block())]
 		foot_col = UITheme.MED
 	elif critical:
-		foot = "CRITICAL: spikes ×%.1f · treatment %d%%" % [Infection.mod(inf, "vulnerability"), int(Infection.mod(inf, "treatment_eff") * 100.0)]
+		foot = "Critical: spikes ×%.1f, treat %d%%" % [Infection.mod(inf, "vulnerability"), int(Infection.mod(inf, "treatment_eff") * 100.0)]
 		foot_col = UITheme.DANGER
 	elif lvl >= HelixDB.critical_min() - 10.0:
 		foot = "Critical at %d%%: %d%% to go" % [int(HelixDB.critical_min()), ceili(HelixDB.critical_min() - lvl)]
 		foot_col = UITheme.WARN
-	_txt(Vector2(o.x, my + 34), foot, 11, foot_col)
+	_txt(Vector2(o.x, my + 56), UITheme.fit(foot, w), 11, foot_col)
 	if critical and not p.dead:
 		var ca := 0.55 + 0.45 * pow(maxf(0.0, sin(t * TAU / 0.85)), 3.0)
-		_txt(Vector2(0, 110), "CRITICAL INFECTION · HELIX UNSTABLE", 15, Color(0.9, 0.18, 0.32, ca), HORIZONTAL_ALIGNMENT_CENTER, draw.size.x)
+		_txt(Vector2(0, 104), "CRITICAL INFECTION · HELIX UNSTABLE", 15, Color(0.9, 0.18, 0.32, ca), HORIZONTAL_ALIGNMENT_CENTER, draw.size.x)
 
 ## Equipped adaptation slots, bottom centre.
 func _draw_helix_slots(vs: Vector2, p: Player) -> void:
@@ -716,20 +728,19 @@ func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 	if not any:
 		return
 	var n := hx.slot_count()
-	var sw := 178.0
-	var sh := 60.0
 	var gap := 8.0
-	var x0 := vs.x * 0.5 - (n * sw + (n - 1) * gap) * 0.5
-	var y0 := vs.y - sh - 14.0
+	var sw := floorf(minf(264.0, (vs.x - 372.0 - 352.0 - 24.0 - gap * (n - 1)) / n) / 2.0) * 2.0
+	var sh := 84.0
+	var x0 := (372.0 + vs.x - 352.0) * 0.5 - (n * sw + (n - 1) * gap) * 0.5
+	var y0 := vs.y - sh - 12.0
 	var inf: Dictionary = Profile.infection
 	for i in n:
 		var st: Dictionary = hx.status(i)
 		var r := Rect2(x0 + i * (sw + gap), y0, sw, sh)
-		draw.draw_rect(r, Color(0, 0, 0, 0.45))
+		_panel(r)
 		if st.empty:
 			_key_badge(r.position + Vector2(6, 6), st.key, UITheme.DIM)
-			_txt(r.position + Vector2(32, 20), "No adaptation", 12, UITheme.DIM)
-			draw.draw_rect(r, Color(1, 1, 1, 0.08), false, 1.0)
+			_txt(r.position + Vector2(40, 24), "No adaptation", 12, UITheme.DIM)
 			continue
 		var fc: Color = st.color
 		var ready: bool = st.reason == "" and not st.active
@@ -739,25 +750,25 @@ func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 		elif st.cooldown_left > 0.0:
 			var cw := sw * float(st.cooldown_frac)
 			draw.draw_rect(Rect2(r.end.x - cw, r.position.y, cw, sh), Color(0, 0, 0, 0.4))
-		var border := fc if (ready or st.active) else Color(1, 1, 1, 0.14)
+		var border := fc if (ready or st.active) else UITheme.LINE
 		if _deny_t > 0.0 and _deny_slot == i:
 			border = Color(UITheme.DANGER.r, UITheme.DANGER.g, UITheme.DANGER.b, _deny_t / 0.6)
-		draw.draw_rect(r, border, false, 2.0 if st.active else 1.0)
+		draw.draw_rect(r.grow(-1), border, false, 2.0)
 		_key_badge(r.position + Vector2(6, 6), st.key, fc if ready or st.active else UITheme.DIM)
-		_txt(r.position + Vector2(32, 19), String(st.name).to_upper(), 12, fc if ready or st.active else UITheme.DIM)
+		_txt(r.position + Vector2(40, 24), UITheme.fit(String(st.name), sw - 80), 12, fc if ready or st.active else UITheme.DIM)
 		var tier_s := HelixController._roman(int(st.active_tier if st.active else st.tier)) if (st.active or st.tier > 0) else "—"
-		_txt(r.position + Vector2(0, 21), tier_s, 16, fc if ready or st.active else UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, sw - 8)
+		_txt(r.position + Vector2(0, 24), tier_s, 16, fc if ready or st.active else UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, sw - 8)
 		var l2 := ""
 		var l2c := UITheme.TEXT
 		var l3 := ""
 		var l3c := UITheme.DIM
 		if st.active:
 			l2 = String(st.active_name)
-			l3 = "ACTIVE %ds · [%s] end" % [ceili(st.active_left), st.key]
+			l3 = "Active %ds [%s] end" % [ceili(st.active_left), st.key]
 			l3c = fc
 		elif st.cooldown_left > 0.0:
 			l2 = String(st.tier_name) if st.tier > 0 else "Recovering"
-			l3 = "RECOVERING %ds" % ceili(st.cooldown_left)
+			l3 = "Recovering %ds" % ceili(st.cooldown_left)
 		elif Infection.adaptation_dampened(inf):
 			l2 = "Suppressed"
 			l2c = UITheme.MED
@@ -769,26 +780,26 @@ func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 		else:
 			l2 = String(st.tier_name)
 			if st.passive:
-				l3 = "PASSIVE"
+				l3 = "Passive"
 				l3c = fc
 			else:
-				l3 = "+%d%% HELIX%s" % [int(round(float(st.cost))), (" · then " + String(st.after_label).to_lower()) if st.after_label != "" else ""]
+				l3 = "+%d%%%s" % [int(round(float(st.cost))), (", then " + String(st.after_label).to_lower()) if st.after_label != "" else ""]
 				l3c = UITheme.WARN
-		_txt(r.position + Vector2(8, 38), l2, 12, l2c)
-		_txt(r.position + Vector2(8, 52), l3, 11, l3c)
+		_txt(r.position + Vector2(10, 48), UITheme.fit(l2, sw - 20 - (80 if not st.active and float(st.next_tier_at) > 0.0 and st.tier > 0 else 0)), 12, l2c)
+		_txt(r.position + Vector2(10, 72), UITheme.fit(l3, sw - 20), 11, l3c)
 		if not st.active and float(st.next_tier_at) > 0.0 and st.tier > 0:
-			_txt(r.position + Vector2(0, 38), "%s @%d%%" % [HelixController._roman(int(st.tier) + 1), int(st.next_tier_at)], 10, UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, sw - 8)
+			_txt(r.position + Vector2(0, 48), "%s @%d%%" % [HelixController._roman(int(st.tier) + 1), int(st.next_tier_at)], 10, UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, sw - 8)
 	# Running after-effects (drawbacks) above the slots
 	var chips := []
 	for a in hx.afters:
 		chips.append("%s %ds" % [String(a.label).to_upper(), ceili(a.t)])
 	if not chips.is_empty():
-		_txt(Vector2(0, y0 - 8), "  ·  ".join(chips), 12, UITheme.WARN, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		_txt(Vector2(0, y0 - 12), "  ·  ".join(chips), 12, UITheme.WARN, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 
 func _key_badge(pos: Vector2, key: String, col: Color) -> void:
-	draw.draw_rect(Rect2(pos, Vector2(20, 18)), Color(0, 0, 0, 0.5))
-	draw.draw_rect(Rect2(pos, Vector2(20, 18)), col, false, 1.0)
-	_txt(pos + Vector2(0, 14), key, 12, col, HORIZONTAL_ALIGNMENT_CENTER, 20)
+	draw.draw_rect(Rect2(pos, Vector2(26, 24)), Color(0, 0, 0, 0.6))
+	draw.draw_rect(Rect2(pos, Vector2(26, 24)).grow(-1), col, false, 2.0)
+	_txt(pos + Vector2(0, 18), key, 12, col, HORIZONTAL_ALIGNMENT_CENTER, 26)
 
 ## Heard movement: soft arcs around the crosshair. They give a direction, never a position.
 func _draw_disturbances(c: Vector2, p: Player) -> void:

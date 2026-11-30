@@ -11,6 +11,9 @@ const SHADER := preload("res://shaders/screen_fx.gdshader")
 ## Neutral grade, used outside raids and while post-processing is off.
 const NEUTRAL := {"tint": Color(1, 1, 1), "sat": 1.0, "lift": 0.0}
 
+## Texels per repeat of a surface texture (the addon's default).
+const PSX_TEXELS := 128.0
+
 var _layer: CanvasLayer
 var _rect: ColorRect
 var _mat: ShaderMaterial
@@ -64,7 +67,21 @@ func apply() -> void:
 	_mat.set_shader_parameter("dither", float(Game.settings.get("dither", 0.8)))
 	_mat.set_shader_parameter("scanlines", float(Game.settings.get("scanlines", 0.0)))
 	_mat.set_shader_parameter("vignette", 0.3)
+	_apply_psx(on and bool(Game.settings.get("psx", true)))
 	_push_grade()
+
+## Drives the psx_visuals addon's shader globals (read by shaders/psx.gdshaderinc).
+## Zero switches an effect off. The addon's post-process autoload stays unused: it
+## would dither the HUD, and this pass already dithers the 3D view.
+func _apply_psx(on: bool) -> void:
+	var wobble := clampf(float(Game.settings.get("psx_wobble", 0.5)), 0.0, 1.0) if on else 0.0
+	# Grid steps per field of view: 256 (the addon's default) at 0.5, 128 at full wobble.
+	_set_global(&"psx_precision_xy", 128.0 / wobble if wobble > 0.01 else 0.0)
+	_set_global(&"psx_affine_strength", float(Game.settings.get("psx_affine", 0.6)) if on else 0.0)
+	_set_global(&"psx_precision_uv", PSX_TEXELS if on and bool(Game.settings.get("psx_texels", true)) else 0.0)
+
+func _set_global(param: StringName, value: float) -> void:
+	RenderingServer.global_shader_parameter_set(param, value)
 
 func _push_grade() -> void:
 	var t: Color = _grade.tint

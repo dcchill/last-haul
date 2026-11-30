@@ -266,6 +266,7 @@ func _update_ai_lod(dt: float) -> void:
 		return
 	_lod_t = 0.25
 	var pp := player.global_position
+	zone.update_visited(pp)
 	_ai_heat_phase = (_ai_heat_phase + 1) % 4
 	var index := -1
 	for e in infected:

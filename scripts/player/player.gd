@@ -84,6 +84,10 @@ func _ready() -> void:
 	camera.near = 0.02
 	camera.far = 600.0
 	camera.fov = Game.settings.fov
+	# Physics stops while paused, where the graphics page is; keep its preview true.
+	Game.settings_changed.connect(func():
+		if get_tree().paused:
+			camera.fov = weapons.target_fov())
 	head.add_child(camera)
 	camera.current = true
 	helix = HelixController.new()

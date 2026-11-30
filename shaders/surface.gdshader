@@ -11,6 +11,8 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
+#include "res://shaders/psx.gdshaderinc"
+
 uniform vec4 tint : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 uniform sampler2D detail : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float detail_scale = 0.5;   // repeats per metre
@@ -27,6 +29,8 @@ uniform float specular_v : hint_range(0.0, 1.0) = 0.3;
 uniform float mip_bias = -0.6;
 
 varying vec3 tp_pos;
+// tp_pos and 1, scaled by view depth: dividing them undoes perspective correction (affine).
+varying vec4 tp_affine;
 varying vec3 tp_n;
 varying vec3 w_pos;
 varying vec3 w_n;
@@ -36,20 +40,38 @@ void vertex() {
 	w_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tp_pos = world_space ? w_pos : VERTEX;
 	tp_n = world_space ? w_n : NORMAL;
+	if (!IN_SHADOW_PASS) {
+		VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(8.0, 25.0), 0.0);
+	}
+	tp_affine = vec4(tp_pos, 1.0) * -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
+}
+
+// Samples on the PSX texel grid, with the gradients of the unsnapped position so mip
+// selection does not break at texel edges.
+vec3 texel(sampler2D t, vec2 uv) {
+	float bias = exp2(mip_bias);
+	vec2 q = psx_precision_uv > 0.0 ? (floor(uv * psx_precision_uv) + 0.5) / psx_precision_uv : uv;
+	return textureGrad(t, q, dFdx(uv) * bias, dFdy(uv) * bias).rgb;
 }
 
 vec3 tri(sampler2D t, vec3 p, vec3 n, float s) {
 	vec3 b = pow(abs(n), vec3(4.0));
 	b /= max(b.x + b.y + b.z, 1e-4);
 	// Image up = world up on walls, so brick courses and streaks run the right way.
-	vec3 x = texture(t, vec2(p.z, -p.y) * s, mip_bias).rgb;
-	vec3 y = texture(t, p.xz * s, mip_bias).rgb;
-	vec3 z = texture(t, vec2(p.x, -p.y) * s, mip_bias).rgb;
+	vec3 x = texel(t, vec2(p.z, -p.y) * s);
+	vec3 y = texel(t, p.xz * s);
+	vec3 z = texel(t, vec2(p.x, -p.y) * s);
 	return x * b.x + y * b.y + z * b.z;
 }
 
 void fragment() {
-	vec3 d = tri(detail, tp_pos, tp_n, detail_scale) * 2.0;
+	// Affine warp on props only: walls and floors are single quads many metres long,
+	// where it would tear the texture apart.
+	vec3 pos = tp_pos;
+	if (!world_space && tp_affine.w > 0.01) {
+		pos = mix(tp_pos, tp_affine.xyz / tp_affine.w, psx_affine_strength);
+	}
+	vec3 d = tri(detail, pos, tp_n, detail_scale) * 2.0;
 	vec3 col = tint.rgb * mix(vec3(1.0), d, detail_mix);
 
 	// Large blotches of dirt and damp: the grime mask at ~9 m scale.
@@ -67,7 +89,7 @@ void fragment() {
 	float h = clamp(w_pos.y / 0.7, 0.0, 1.0);
 	g *= mix(1.0, 0.7 + 0.3 * h, foot * vert);
 
-	ALBEDO = col * g * COLOR.rgb;
+	ALBEDO = gi_albedo(col * g * COLOR.rgb, PROJECTION_MATRIX);
 	ROUGHNESS = roughness_v;
 	METALLIC = metallic_v;
 	SPECULAR = specular_v;

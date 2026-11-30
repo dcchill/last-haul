@@ -1,38 +1,63 @@
 class_name ItemDraw
 extends RefCounted
-## Item icon rendering for inventory grids and slots (temporary stand-in for
-## rendered item icons): category-coded plate, rarity edge, glyph and short name.
+## Item rendering for inventory grids and slots: one item box over the whole footprint,
+## the pixelated preview, and the count or rounds in the corner. Names are shown by the
+## examine panel and tooltips.
 
-static func draw_item(ci: CanvasItem, s: ItemStack, r: Rect2, rot := false, hovered := false) -> void:
+const EDGE := 2.0 * UITheme.PX
+
+static func draw_item(ci: CanvasItem, s: ItemStack, r: Rect2, rot := false, hovered := false, equipped := false) -> void:
 	var d := s.def()
-	var cat: String = d.get("category", "")
-	var base: Color = ItemDB.CATEGORY_COLOR.get(cat, Color(0.3, 0.3, 0.3))
-	var rar: Color = ItemDB.RARITY_COLOR.get(d.get("rarity", "common"), Color.GRAY)
-	var inner := r.grow(-2)
-	ci.draw_rect(inner, base.darkened(0.45))
-	ci.draw_rect(Rect2(inner.position, Vector2(inner.size.x, inner.size.y * 0.5)), Color(1, 1, 1, 0.04))
-	_glyph(ci, cat, s, inner, base.lightened(0.15))
-	ci.draw_rect(Rect2(inner.position, Vector2(inner.size.x, 3)), rar)
-	ci.draw_rect(inner, Color(1, 1, 1, 0.35 if hovered else 0.12), false, 1.0)
-	var f := ThemeDB.fallback_font
-	var label: String = d.get("short", s.id)
-	ci.draw_string(f, inner.position + Vector2(4, 15), label, HORIZONTAL_ALIGNMENT_LEFT, inner.size.x - 6, 11, Color(0.92, 0.9, 0.84))
-	var br := ""
-	if s.max_stack() > 1:
-		br = "x%d" % s.count
-	elif d.has("weapon"):
-		br = "%d/%d" % [s.rounds, int(d.weapon.mag)]
-	elif d.has("medical") and int(d.medical.get("uses", 1)) > 1:
-		br = "%d/%d" % [s.uses, int(d.medical.uses)]
-	elif s.contents != null and not s.contents.is_empty():
-		br = "%.1fkg" % s.total_weight()
-	if br != "":
-		ci.draw_string(f, inner.position + Vector2(0, inner.size.y - 4), br, HORIZONTAL_ALIGNMENT_RIGHT, inner.size.x - 4, 11, Color(0.95, 0.93, 0.85))
+	ci.draw_style_box(UITheme.slot_box("selected" if hovered else ("equipped" if equipped else "")), r)
+	var tex := ItemIcons.small(s.id, rot)
+	if tex:
+		draw_icon(ci, tex, r)
+	else:
+		var cat: String = d.get("category", "")
+		_glyph(ci, cat, s, r.grow(-EDGE), (ItemDB.CATEGORY_COLOR.get(cat, Color(0.3, 0.3, 0.3)) as Color).lightened(0.15))
+	# Rarity pip, bottom left. Common items stay plain.
+	var rar: String = d.get("rarity", "common")
+	if rar != "common":
+		ci.draw_rect(Rect2(r.position.x + EDGE, r.end.y - EDGE - 6, 6, 6), UITheme.SHADOW)
+		ci.draw_rect(Rect2(r.position.x + EDGE, r.end.y - EDGE - 6, 4, 4), ItemDB.RARITY_COLOR.get(rar, Color.GRAY))
+	var bars := []
 	if d.has("armor"):
 		var frac := s.durability / float(d.armor.durability)
-		ci.draw_rect(Rect2(inner.position + Vector2(3, inner.size.y - 5), Vector2((inner.size.x - 6) * frac, 2)), Color(0.5, 0.75, 0.45) if frac > 0.3 else Color(0.85, 0.3, 0.2))
+		bars.append([frac, UITheme.GOOD if frac > 0.3 else UITheme.DANGER])
+	if s.moisture > 0.15:
+		bars.append([s.moisture, Color(0.35, 0.6, 0.9)])
+	var by := r.end.y - EDGE - 4.0
+	for b in bars:
+		ci.draw_rect(Rect2(r.position.x + 12, by - 2, r.size.x - 24, 6), UITheme.SHADOW)
+		ci.draw_rect(Rect2(r.position.x + 14, by, roundf((r.size.x - 28) * clampf(b[0], 0, 1) / 2.0) * 2.0, 2), b[1])
+		by -= 6.0
+	var br := corner_text(s)
+	if br != "":
+		UITheme.draw_text(ci, Vector2(r.position.x, by + 2.0 if not bars.is_empty() else r.end.y - 6.0), br, Color.WHITE, UITheme.BODY, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6.0)
 	if s.found_in_raid:
-		ci.draw_circle(inner.position + Vector2(inner.size.x - 6, 9), 2.5, Color(0.85, 0.7, 0.25))
+		ci.draw_rect(Rect2(r.end.x - EDGE - 6, r.position.y + EDGE, 6, 6), UITheme.SHADOW)
+		ci.draw_rect(Rect2(r.end.x - EDGE - 6, r.position.y + EDGE, 4, 4), UITheme.WARN)
+
+## The short number in an item's corner: count, rounds loaded, uses left, or contents weight.
+static func corner_text(s: ItemStack) -> String:
+	var d := s.def()
+	if s.max_stack() > 1:
+		return str(s.count) if s.count > 1 else ""
+	if d.has("weapon"):
+		return str(s.rounds)
+	if d.has("medical") and int(d.medical.get("uses", 1)) > 1:
+		return str(s.uses)
+	if s.contents != null and not s.contents.is_empty():
+		return "%.0fkg" % s.total_weight()
+	return ""
+
+## Draws a preview at PX scale, centered. Shrinks only when the box is smaller than the art.
+static func draw_icon(ci: CanvasItem, tex: Texture2D, r: Rect2, tint := Color.WHITE) -> void:
+	var sz := Vector2(tex.get_size()) * UITheme.PX
+	var room := r.size - Vector2(EDGE, EDGE)
+	if sz.x > room.x or sz.y > room.y:
+		sz = UITheme.snap(sz * minf(room.x / sz.x, room.y / sz.y))
+	ci.draw_texture_rect(tex, Rect2(UITheme.snap(r.position + (r.size - sz) * 0.5), sz), false, tint)
 
 static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Color) -> void:
 	var c := r.get_center() + Vector2(0, 4)
@@ -67,8 +92,6 @@ static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Col
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-m, -m), c + Vector2(m, -m), c + Vector2(m * 0.8, m), c + Vector2(-m * 0.8, m)]), col)
 		"clothing":
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-m, -m * 0.8), c + Vector2(-m * 0.3, -m), c + Vector2(m * 0.3, -m), c + Vector2(m, -m * 0.8), c + Vector2(m * 0.6, -m * 0.2), c + Vector2(m * 0.5, m), c + Vector2(-m * 0.5, m), c + Vector2(-m * 0.6, -m * 0.2)]), col)
-			if s.moisture > 0.15:
-				ci.draw_rect(Rect2(r.position + Vector2(3, r.size.y - 5), Vector2((r.size.x - 6) * s.moisture, 2)), Color(0.35, 0.6, 0.9))
 		"case":
 			ci.draw_rect(Rect2(c - Vector2(m, m * 0.7), Vector2(m * 2, m * 1.4)), col, false, 2.0)
 			ci.draw_line(c - Vector2(m, 0), c + Vector2(m, 0), col, 1.5)

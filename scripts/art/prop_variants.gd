@@ -22,7 +22,12 @@ static func apply(ops: PackedStringArray, token: String, mk: MeshKit, cols: Arra
 			"crush": _crush(mk, cols)
 			"topple": _topple(mk, cols, rng)
 			"break": _break(mk, cols, rng)
-			"open": _cut(mk, cols, 1, 1.0, 0.82, 0.0, rng)
+			"open":
+				# Props with doors, lids or drawers were already drawn open (see Props.entry).
+				if PropModels.opens(token.get_slice("#", 0)):
+					rng.randi()
+				else:
+					_cut(mk, cols, 1, 1.0, 0.82, 0.0, rng)
 			"rust": _patch(mk, METALS, "rust", 0.1, rng)
 			"burn": _burn(mk, rng)
 			"shatter": _remove(mk, GLASS)
@@ -88,32 +93,44 @@ static func _warp(mk: MeshKit, cols: Array, f: Callable) -> void:
 static func _tess(mk: MeshKit, max_edge: float) -> void:
 	for key in mk._surfaces:
 		var src: PackedVector3Array = mk._surfaces[key].v
+		var sc: PackedColorArray = mk._surfaces[key].c
+		var tinted := not sc.is_empty()
 		var out := PackedVector3Array()
+		var oc := PackedColorArray()
 		var i := 0
 		while i + 2 < src.size():
-			var todo: Array = [[src[i], src[i + 1], src[i + 2]]]
+			var todo: Array = [[src[i], src[i + 1], src[i + 2]] + ([sc[i], sc[i + 1], sc[i + 2]] if tinted else [Color.WHITE, Color.WHITE, Color.WHITE])]
 			while not todo.is_empty():
 				var t: Array = todo.pop_back()
 				var a: Vector3 = t[0]
 				var b: Vector3 = t[1]
 				var c: Vector3 = t[2]
+				var ka: Color = t[3]
+				var kb: Color = t[4]
+				var kc: Color = t[5]
 				var ab := a.distance_squared_to(b)
 				var bc := b.distance_squared_to(c)
 				var ca := c.distance_squared_to(a)
 				var longest := maxf(ab, maxf(bc, ca))
 				if longest <= max_edge * max_edge or mk.vertex_count() + out.size() > MAX_VERTS:
 					out.append(a); out.append(b); out.append(c)
+					if tinted:
+						oc.append(ka); oc.append(kb); oc.append(kc)
 				elif longest == ab:
 					var m := (a + b) * 0.5
-					todo.append([a, m, c]); todo.append([m, b, c])
+					var km := ka.lerp(kb, 0.5)
+					todo.append([a, m, c, ka, km, kc]); todo.append([m, b, c, km, kb, kc])
 				elif longest == bc:
 					var m := (b + c) * 0.5
-					todo.append([a, b, m]); todo.append([a, m, c])
+					var km := kb.lerp(kc, 0.5)
+					todo.append([a, b, m, ka, kb, km]); todo.append([a, m, c, ka, km, kc])
 				else:
 					var m := (c + a) * 0.5
-					todo.append([a, b, m]); todo.append([m, b, c])
+					var km := kc.lerp(ka, 0.5)
+					todo.append([a, b, m, ka, kb, km]); todo.append([m, b, c, km, kb, kc])
 			i += 3
 		mk._surfaces[key].v = out
+		mk._surfaces[key].c = oc
 		var n := PackedVector3Array()
 		n.resize(out.size())
 		mk._surfaces[key].n = n
@@ -210,8 +227,8 @@ static func _alt(mk: MeshKit, cols: Array) -> void:
 		if String(key).ends_with("__alt"):
 			var target := String(key).trim_suffix("__alt")
 			var s: Dictionary = mk._surf(target)
-			s.v.append_array(mk._surfaces[key].v)
-			s.n.append_array(mk._surfaces[key].n)
+			var src: Dictionary = mk._surfaces[key]
+			MeshKit.append(s, src.v, src.n, src.c)
 			mk._surfaces.erase(key)
 
 static func _break(mk: MeshKit, cols: Array, rng: RandomNumberGenerator) -> void:
@@ -235,7 +252,9 @@ static func _cut(mk: MeshKit, cols: Array, axis: int, sgn: float, frac: float, j
 	var inner := PackedVector3Array()
 	for key in mk._surfaces.keys():
 		var v: PackedVector3Array = mk._surfaces[key].v
+		var shade: PackedColorArray = mk._surfaces[key].c
 		var keep := PackedVector3Array()
+		var keep_c := PackedColorArray()
 		var i := 0
 		while i + 2 < v.size():
 			var c := (v[i] + v[i + 1] + v[i + 2]) / 3.0
@@ -250,6 +269,8 @@ static func _cut(mk: MeshKit, cols: Array, axis: int, sgn: float, frac: float, j
 					p1[axis] = minf(p1[axis], limit)
 					p2[axis] = minf(p2[axis], limit)
 				keep.append(p0); keep.append(p1); keep.append(p2)
+				if not shade.is_empty():
+					keep_c.append(shade[i]); keep_c.append(shade[i + 1]); keep_c.append(shade[i + 2])
 				var w := (p2 - p0).cross(p1 - p0).normalized() * 0.003
 				inner.append(p0 - w); inner.append(p2 - w); inner.append(p1 - w)
 			i += 3
@@ -257,12 +278,14 @@ static func _cut(mk: MeshKit, cols: Array, axis: int, sgn: float, frac: float, j
 			mk._surfaces.erase(key)
 		else:
 			mk._surfaces[key].v = keep
+			mk._surfaces[key].c = keep_c
 			var n := PackedVector3Array()
 			n.resize(keep.size())
 			mk._surfaces[key].n = n
 	var s := mk._surf("char")
-	s.v.append_array(inner)
-	s.n.resize(s.v.size())
+	var inner_n := PackedVector3Array()
+	inner_n.resize(inner.size())
+	MeshKit.append(s, inner, inner_n)
 	for i in range(cols.size() - 1, -1, -1):
 		var c: Vector3 = cols[i][0]
 		var e: Vector3 = cols[i][1]
@@ -289,9 +312,8 @@ static func _stack(mk: MeshKit, cols: Array) -> void:
 		extra.resize(v.size())
 		for i in v.size():
 			extra[i] = bs * v[i] + up
-		v.append_array(extra)
-		mk._surfaces[key].v = v
-		mk._surfaces[key].n.resize(v.size())
+		var s: Dictionary = mk._surfaces[key]
+		MeshKit.append(s, extra, s.n.duplicate(), s.c.duplicate())
 	for c in cols.duplicate():
 		cols.append([bs * Vector3(c[0]) + up, Vector3(c[1]) * 1.04])
 
@@ -314,8 +336,7 @@ static func _remap_all(mk: MeshKit, from: Array, to: String) -> void:
 		if m == to or not mk._surfaces.has(m):
 			continue
 		var s: Dictionary = mk._surf(to)
-		s.v.append_array(mk._surfaces[m].v)
-		s.n.append_array(mk._surfaces[m].n)
+		MeshKit.append(s, mk._surfaces[m].v, mk._surfaces[m].n, mk._surfaces[m].c)
 		mk._surfaces.erase(m)
 
 ## Moves patches of triangles to another material. Patches favour low, weather-exposed areas.
@@ -328,22 +349,33 @@ static func _patch(mk: MeshKit, from: Array, to: String, coverage: float, rng: R
 		if m == to or not mk._surfaces.has(m):
 			continue
 		var v: PackedVector3Array = mk._surfaces[m].v
+		var shade: PackedColorArray = mk._surfaces[m].c
 		var keep := PackedVector3Array()
+		var keep_c := PackedColorArray()
+		var moved := PackedVector3Array()
+		var moved_c := PackedColorArray()
 		var i := 0
 		while i + 2 < v.size():
 			var c := (v[i] + v[i + 1] + v[i + 2]) / 3.0
 			var low := 1.0 - clampf((c.y - b.position.y) / maxf(b.size.y, 0.05), 0.0, 1.0)
 			if fn.get_noise_3d(c.x, c.y, c.z) + low * low * 0.34 > 0.56 - coverage:
-				target.v.append(v[i]); target.v.append(v[i + 1]); target.v.append(v[i + 2])
+				moved.append(v[i]); moved.append(v[i + 1]); moved.append(v[i + 2])
+				if not shade.is_empty():
+					moved_c.append(shade[i]); moved_c.append(shade[i + 1]); moved_c.append(shade[i + 2])
 			else:
 				keep.append(v[i]); keep.append(v[i + 1]); keep.append(v[i + 2])
+				if not shade.is_empty():
+					keep_c.append(shade[i]); keep_c.append(shade[i + 1]); keep_c.append(shade[i + 2])
 			i += 3
 		if keep.is_empty():
 			mk._surfaces.erase(m)
 		else:
 			mk._surfaces[m].v = keep
+			mk._surfaces[m].c = keep_c
 			mk._surfaces[m].n.resize(keep.size())
-	target.n.resize(target.v.size())
+		var moved_n := PackedVector3Array()
+		moved_n.resize(moved.size())
+		MeshKit.append(target, moved, moved_n, moved_c)
 
 static func _burn(mk: MeshKit, rng: RandomNumberGenerator) -> void:
 	_remove(mk, GLASS)

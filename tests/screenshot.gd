@@ -501,6 +501,12 @@ func _view_raid(spec: String) -> void:
 	# X: review with the screen treatment off (not saved to the user's settings).
 	Game.settings.post_fx = not "X" in wflags
 	Game.settings.blocky_upscale = "K" in wflags
+	# g: pause menu's graphics page. I: SDFGI on. U: every quality setting at its highest.
+	if "U" in wflags:
+		Game.settings.merge(Graphics.PRESETS.Ultra, true)
+	elif "I" in wflags:
+		Game.settings.sdfgi = 2
+	Graphics.apply(get_tree())
 	ScreenFx.apply()
 	for wx in [["1", "cold_rain"], ["2", "snowstorm"], ["3", "heatwave"], ["4", "hard_frost"]]:
 		if wx[0] in wflags:
@@ -575,9 +581,16 @@ func _view_raid(spec: String) -> void:
 			if best == null or c.global_position.distance_to(r.player.global_position) < best.global_position.distance_to(r.player.global_position):
 				best = c
 		best.searched = true
+		r.player.global_position = best.global_position + Vector3(0, 0.2, 1.2)
 		r.open_container(best)
+		var shown := r.inventory_ui.panel as InventoryPanel
+		shown.set_hover(Profile.loadout.slots.primary)
 	if "m" in flags:
 		r.hud.map_open = true
+	if "u" in flags or "g" in flags:
+		r.hud._toggle_pause()
+		if "g" in flags:
+			r.hud._show_graphics(true)
 	if "r" in flags:
 		r.show_record("stalker_research")
 	if "p" in flags:
@@ -685,6 +698,13 @@ func _view_ui(which: String) -> void:
 	add_child(main)
 	match which:
 		"menu": main.show_screen("menu")
+		"settings":
+			main.show_screen("menu")
+			main.current._toggle(main.current._settings)
+		"credits":
+			main.show_screen("menu")
+			main.current._toggle(main.current._credits)
+		"creator": main.show_screen("creator")
 		"hub_stash": main.show_screen("hub")
 		"hub_trader":
 			main.show_screen("hub")
@@ -703,3 +723,23 @@ func _view_ui(which: String) -> void:
 		print("DEBUG screen size=", cur.size, " pos=", cur.position, " anchors=", cur.anchor_right, ",", cur.anchor_bottom, " parent=", cur.get_parent().get_class())
 		if cur.get("tabs") != null:
 			print("DEBUG tabs size=", cur.tabs.size, " anchors=", cur.tabs.anchor_right, " offsets=", cur.tabs.offset_right, " min=", cur.tabs.get_combined_minimum_size())
+
+## Contact sheet of every baked item preview: examine size and grid size, in item boxes.
+func _view_icons() -> void:
+	get_window().size = Vector2i(1900, 1400)
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	UITheme.apply_root(get_window())
+	var c := Control.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(c)
+	c.draw.connect(func():
+		var i := 0
+		for id in ItemDB.items:
+			var o := Vector2((i % 13) * 145, (i / 13) * 230) + Vector2(4, 4)
+			c.draw_texture(ItemIcons.large(id), o)
+			var g := Vector2(ItemIcons.grid_size(id))
+			var k := 2.0 if g.x <= 60 and g.y <= 56 else 1.0
+			c.draw_style_box(UITheme.slot_box(), Rect2(o + Vector2(0, 98), (g + Vector2(4, 4)) * k))
+			c.draw_texture_rect(ItemIcons.small(id), Rect2(o + Vector2(2, 100) * 1.0 + Vector2(2, 2) * (k - 1.0), g * k), false)
+			c.draw_string(ThemeDB.fallback_font, o + Vector2(0, 218), id, HORIZONTAL_ALIGNMENT_LEFT, 140, 12)
+			i += 1)

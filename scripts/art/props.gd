@@ -46,9 +46,16 @@ static func entry(kind: String) -> Dictionary:
 		var cols: Array = []
 		var info := {"surface": "metal", "pen": 25.0, "shadow": true}
 		# "base#op,op" is a variant of a base prop; see PropVariants.
-		_draw(kind.get_slice("#", 0), mk, cols, info)
-		if kind.contains("#"):
-			PropVariants.apply(kind.get_slice("#", 1).split(","), kind, mk, cols, info)
+		var base := kind.get_slice("#", 0)
+		var ops := kind.get_slice("#", 1).split(",") if kind.contains("#") else PackedStringArray()
+		if PropModels.has(base):
+			# The model replaces the drawn mesh; collision and surface info still come from here.
+			_draw(base, MeshKit.new(), cols, info)
+			PropModels.draw(base, "open" in ops, mk)
+		else:
+			_draw(base, mk, cols, info)
+		if not ops.is_empty():
+			PropVariants.apply(ops, kind, mk, cols, info)
 		_cache[kind] = {"mesh": mk.build(), "cols": cols, "info": info}
 		if TreeModels.is_tree(kind.get_slice("#", 0)):
 			_cache[kind].merge(TreeModels.finish(kind, _cache[kind].mesh), true)

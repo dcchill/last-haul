@@ -5,6 +5,7 @@ extends Control
 var _vp: SubViewport
 var _rig: Node3D
 var _settings: PanelContainer
+var _credits: PanelContainer
 var _confirm_new := false
 var _new_btn: Button
 
@@ -21,22 +22,25 @@ func _ready() -> void:
 	v.position = Vector2(72, 140)
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)
-	v.add_child(UITheme.label("LAST HAUL", 64, Color(0.88, 0.86, 0.78)))
+	v.add_child(_title())
 	v.add_child(UITheme.label("The world is dying. Everything still has a price.", 17, UITheme.DIM))
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 30
 	v.add_child(spacer)
 	if Profile.has_save():
-		v.add_child(UITheme.button("Continue", _continue, 280))
-	_new_btn = UITheme.button("New Game", _new_game, 280)
+		v.add_child(UITheme.menu_item("Continue", _continue, 280))
+	_new_btn = UITheme.menu_item("New Game", _new_game, 280)
 	v.add_child(_new_btn)
-	v.add_child(UITheme.button("Settings", func(): _settings.visible = not _settings.visible, 280))
-	v.add_child(UITheme.button("Quit", func(): get_tree().quit(), 280))
-	var foot := UITheme.label("First playable prototype · solo · MedTac Outbreak Perimeter", 12, UITheme.DIM)
+	v.add_child(UITheme.menu_item("Settings", func(): _toggle(_settings), 280))
+	v.add_child(UITheme.menu_item("Credits", func(): _toggle(_credits), 280))
+	v.add_child(UITheme.menu_item("Quit", func(): get_tree().quit(), 280))
+	var foot := UITheme.label("First playable prototype", 12, UITheme.DIM)
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	foot.position = Vector2(72, -40)
+	foot.offset_left = 72
+	foot.offset_top = -44
 	add_child(foot)
 	_build_settings()
+	_build_credits()
 	Sfx.ui("ui_hover", -20.0)
 
 func _continue() -> void:
@@ -122,15 +126,53 @@ func _process(dt: float) -> void:
 		var j: Dictionary = _rig.get_meta("j")
 		j.neck.rotation_degrees.y = sin(t * 0.8) * 30.0
 
+## The title: the headline font doubled again, on the same pixel grid.
+func _title() -> Label:
+	var l := UITheme.label("LAST HAUL", UITheme.HEADLINE, UITheme.ACCENT)
+	l.add_theme_font_size_override("font_size", UITheme.HEADLINE * 2)
+	l.add_theme_constant_override("shadow_offset_x", 8)
+	l.add_theme_constant_override("shadow_offset_y", 8)
+	return l
+
+## A window filling the right side of the screen.
+func _side_window(title: String) -> VBoxContainer:
+	var v := UITheme.window(self, title)
+	var p := v.get_parent() as Control
+	p.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	p.offset_left = -600
+	p.offset_right = -24
+	p.offset_top = 24
+	p.offset_bottom = -24
+	p.visible = false
+	return v
+
+func _toggle(w: Control) -> void:
+	var on := not w.visible
+	_settings.visible = false
+	_credits.visible = false
+	w.visible = on
+
+func _build_credits() -> void:
+	var v := _side_window("Credits")
+	_credits = v.get_parent()
+	v.add_child(UITheme.label("Interface", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("PSX Horror UI Free by heyheythere - https://heyheythere.itch.io/psx-horror-ui-free - CC BY 4.0 (enlarged, with added symbols)", UITheme.TEXT, 540))
+	v.add_child(UITheme.label("Sound (CC-BY 3.0)", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("ZombiePackSFX by colodical. Horror Sound Effects Library by Little Robot Sound Factory.", UITheme.TEXT, 540))
+	v.add_child(UITheme.wrapped("Full lists of sounds and textures are in the CREDITS files of assets/audio, assets/textures and assets/ui.", UITheme.DIM, 540))
+	v.add_child(UITheme.button("Close", func(): _credits.visible = false))
+
 func _build_settings() -> void:
-	_settings = PanelContainer.new()
-	_settings.position = Vector2(400, 40)
-	_settings.custom_minimum_size = Vector2(420, 0)
-	add_child(_settings)
+	var win := _side_window("Settings")
+	_settings = win.get_parent()
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	win.add_child(sc)
 	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 6)
-	_settings.add_child(v)
-	v.add_child(UITheme.label("SETTINGS", 16, UITheme.ACCENT))
+	sc.add_child(v)
 	_slider(v, "Mouse sensitivity", "mouse_sensitivity", 0.03, 0.4)
 	_slider(v, "Field of view", "fov", 65.0, 100.0)
 	_slider(v, "Master volume", "master_volume", 0.0, 1.0)
@@ -146,7 +188,7 @@ func _build_settings() -> void:
 	fs.button_pressed = Game.settings.fullscreen
 	fs.toggled.connect(func(on): Game.set_setting("fullscreen", on))
 	v.add_child(fs)
-	v.add_child(UITheme.label("SCREEN", 13, UITheme.ACCENT))
+	v.add_child(UITheme.label("Screen", 13, UITheme.ACCENT))
 	var fx := CheckBox.new()
 	fx.text = "Screen treatment (F8)"
 	fx.button_pressed = Game.settings.post_fx
@@ -158,10 +200,14 @@ func _build_settings() -> void:
 	_slider(v, "Film grain", "grain", 0.0, 1.0)
 	_slider(v, "Colour dither", "dither", 0.0, 1.0)
 	_slider(v, "Scanlines", "scanlines", 0.0, 1.0)
+	_check(v, "PSX effects", "psx")
+	_slider(v, "PSX vertex wobble", "psx_wobble", 0.0, 1.0)
+	_slider(v, "PSX texture warp", "psx_affine", 0.0, 1.0)
+	_check(v, "PSX chunky textures", "psx_texels")
 	_slider(v, "Light flicker", "flicker", 0.0, 1.0)
 	_check(v, "Haze in light beams", "haze")
 	_check(v, "HD weapon models (experimental)", "hd_weapons")
-	v.add_child(UITheme.button("Close", func(): _settings.visible = false))
+	win.add_child(UITheme.button("Close", func(): _settings.visible = false))
 	_settings.visible = false
 
 func _check(parent: Control, text: String, key: String) -> void:
@@ -174,7 +220,7 @@ func _check(parent: Control, text: String, key: String) -> void:
 func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -> void:
 	var h := HBoxContainer.new()
 	var l := UITheme.label(text, 13)
-	l.custom_minimum_size.x = 160
+	l.custom_minimum_size.x = 230
 	h.add_child(l)
 	var s := HSlider.new()
 	s.min_value = lo
@@ -182,6 +228,8 @@ func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -
 	s.step = (hi - lo) / 100.0
 	s.value = float(Game.settings[key])
 	s.custom_minimum_size.x = 200
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.value_changed.connect(func(val): Game.set_setting(key, val))
 	h.add_child(s)
 	parent.add_child(h)

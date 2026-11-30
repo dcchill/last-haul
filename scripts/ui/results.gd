@@ -7,16 +7,14 @@ var result: Dictionary = {}
 func _ready() -> void:
 	theme = UITheme.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color(0.05, 0.055, 0.05)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := UITheme.backdrop()
 	add_child(bg)
 	var sc := ScrollContainer.new()
 	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sc.offset_left = 60
+	sc.offset_left = 24
 	sc.offset_top = 30
-	sc.offset_right = -60
-	sc.offset_bottom = -30
+	sc.offset_right = -24
+	sc.offset_bottom = -74
 	add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -31,16 +29,16 @@ func _ready() -> void:
 		"extracted": sub = "Out through %s after %s." % [result.get("extract_name", "?"), _time(result.get("duration", 0.0))]
 		"died": sub = "Killed after %s.%s Everything you carried is lost." % [_time(result.get("duration", 0.0)), _cause()]
 		"mia": sub = "Contact lost. You made it back to the settlement eventually, without your gear."
-	v.add_child(UITheme.label(sub, 16, UITheme.TEXT))
+	v.add_child(UITheme.wrapped(sub, UITheme.TEXT, 900))
 	v.add_child(HSeparator.new())
 	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 40)
+	cols.add_theme_constant_override("separation", 12)
 	v.add_child(cols)
-	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 560
-	cols.add_child(left)
+	var left_col := VBoxContainer.new()
+	left_col.add_theme_constant_override("separation", 10)
+	cols.add_child(left_col)
+	var left := UITheme.window(left_col, "Recovered (found in raid)" if outcome == "extracted" else "Lost", Vector2(620, 0))
 	if outcome == "extracted":
-		left.add_child(UITheme.label("RECOVERED (found in raid)", 16, UITheme.ACCENT))
 		var found: Array = result.get("found", [])
 		if found.is_empty():
 			left.add_child(UITheme.label("Nothing new. You came back with what you brought.", 14, UITheme.DIM))
@@ -51,7 +49,6 @@ func _ready() -> void:
 		if total > 0:
 			left.add_child(UITheme.label("Haul value: %s" % UITheme.money(total), 16, UITheme.GOOD))
 	else:
-		left.add_child(UITheme.label("LOST", 16, UITheme.DANGER))
 		var lost: Array = result.get("lost", [])
 		if lost.is_empty():
 			left.add_child(UITheme.label("You carried nothing of value.", 14, UITheme.DIM))
@@ -64,18 +61,20 @@ func _ready() -> void:
 	var disc: Array = result.get("discoveries", [])
 	var disc_lost: Array = result.get("discoveries_lost", [])
 	if not disc.is_empty() or not disc_lost.is_empty():
-		left.add_child(HSeparator.new())
-		left.add_child(UITheme.label("DISCOVERIES", 16, UITheme.ACCENT))
+		left = UITheme.window(left_col, "Discoveries", Vector2(620, 0))
 		for d in disc:
 			var r: Dictionary = RecordNote.RECORDS.get(d, {})
-			left.add_child(UITheme.label("✓ %s: %s" % [r.get("title", d), r.get("unlock", "")], 14, UITheme.GOOD))
+			left.add_child(UITheme.wrapped("✓ %s: %s" % [r.get("title", d), r.get("unlock", "")], UITheme.GOOD, 580))
 		for d in disc_lost:
 			var r2: Dictionary = RecordNote.RECORDS.get(d, {})
-			left.add_child(UITheme.label("✗ %s (read, but not brought back)" % r2.get("title", d), 14, UITheme.DIM))
-	var right := VBoxContainer.new()
-	cols.add_child(right)
-	right.add_child(UITheme.label("CONDITION", 16, UITheme.ACCENT))
-	right.add_child(UITheme.label("Health %d → %d%s" % [int(result.get("health_before", 0)), int(result.get("health_after", 0)), " (recovered by settlement scouts)" if outcome != "extracted" else ""], 14))
+			left.add_child(UITheme.wrapped("✗ %s (read, but not brought back)" % r2.get("title", d), UITheme.DIM, 580))
+	var right_col := VBoxContainer.new()
+	right_col.add_theme_constant_override("separation", 10)
+	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(right_col)
+	var right := UITheme.window(right_col, "Condition", Vector2(560, 0))
+	right.add_child(EcgMonitor.new())
+	right.add_child(UITheme.label("Health %d → %d%s" % [int(result.get("health_before", 0)), int(result.get("health_after", 0)), " (found by scouts)" if outcome != "extracted" else ""], 14))
 	var ib: Dictionary = result.get("infection_before", {})
 	var ia: Dictionary = Profile.infection
 	if not ib.is_empty():
@@ -87,8 +86,7 @@ func _ready() -> void:
 		var acts := int(result.get("helix_activations", 0))
 		if acts > 0:
 			right.add_child(UITheme.label("  Adaptations driven: %d" % acts, 13, UITheme.BIO))
-	right.add_child(HSeparator.new())
-	right.add_child(UITheme.label("STATISTICS", 16, UITheme.ACCENT))
+	right = UITheme.window(right_col, "Statistics", Vector2(560, 0))
 	var kills: Dictionary = result.get("kills", {})
 	var kt := []
 	for k in kills:
@@ -103,20 +101,29 @@ func _ready() -> void:
 		var lo := float(result.get("core_min", 37.0))
 		var hi := float(result.get("core_max", 37.0))
 		var risky := lo < 35.0 or hi >= 39.0
-		right.add_child(UITheme.label("%s · body temperature %.1f to %.1f°C" % [result.climate, lo, hi], 14, UITheme.WARN if risky else UITheme.TEXT))
+		right.add_child(UITheme.wrapped("%s · body temperature %.1f to %.1f°C" % [result.climate, lo, hi], UITheme.WARN if risky else UITheme.TEXT, 520))
 	if result.get("power_restored", false):
 		right.add_child(UITheme.label("Restored campus power to the helipad", 14, UITheme.GOOD))
 	right.add_child(UITheme.label("Career: %d raids · %d extracts · %d deaths" % [int(Profile.stats.get("raids", 0)), int(Profile.stats.get("extracts", 0)), int(Profile.stats.get("deaths", 0))], 13, UITheme.DIM))
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 16
-	v.add_child(spacer)
+	# Outside the scroll, so it is always in reach.
 	var b := UITheme.button("Return to the settlement", func(): Game.goto_hub("operations" if outcome == "extracted" else "medical"), 320)
-	b.custom_minimum_size.y = 42
-	v.add_child(b)
+	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	b.offset_left = 24
+	b.offset_right = 344
+	b.offset_top = -62
+	b.offset_bottom = -20
+	add_child(b)
 	Sfx.ui("extract_done" if outcome == "extracted" else "ui_error", -6.0)
 
-func _row(f: Dictionary) -> Label:
-	return UITheme.label("  %s%s  —  %s" % [ItemDB.display_name(f.id), (" ×%d" % int(f.count)) if int(f.count) > 1 else "", UITheme.money(int(f.value))], 14)
+func _row(f: Dictionary) -> Control:
+	var h := HBoxContainer.new()
+	h.add_child(ItemIcons.rect(f.id))
+	var l := UITheme.label("%s%s" % [ItemDB.display_name(f.id), (" ×%d" % int(f.count)) if int(f.count) > 1 else ""])
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.clip_text = true
+	h.add_child(l)
+	h.add_child(UITheme.label(UITheme.money(int(f.value)), 14, UITheme.DIM))
+	return h
 
 func _time(sec: float) -> String:
 	return "%d:%02d" % [int(sec) / 60, int(sec) % 60]

@@ -2,6 +2,7 @@
 // Order: optional blocky upscale -> sharpen -> zone grade -> contrast curve and
 // black crush -> film grain (stronger in the dark) -> vignette -> optional
 // scanlines -> reduced colour depth with a 4x4 ordered dither.
+// The depth is psx_bit_depth from the psx_visuals addon (5 bits = the PS1's 32 steps).
 shader_type canvas_item;
 
 uniform sampler2D screen : hint_screen_texture, filter_linear;
@@ -15,7 +16,7 @@ uniform vec2 internal_res = vec2(640.0, 360.0);
 uniform float block : hint_range(0.0, 1.0) = 0.0;
 uniform float contrast : hint_range(0.0, 1.0) = 0.35;
 uniform float crush : hint_range(0.0, 0.2) = 0.015;
-uniform float levels = 24.0;
+global uniform int psx_bit_depth;
 uniform vec3 grade_tint = vec3(1.0);
 uniform float grade_sat = 1.0;
 uniform float grade_lift = 0.0;
@@ -69,7 +70,8 @@ void fragment() {
 	c *= 1.0 - scanlines * 0.16 * step(0.5, fract(FRAGCOORD.y * 0.5));
 
 	// Reduced colour depth; the dither amount blends from plain rounding to ordered dither.
-	if (dither > 0.0) {
+	if (dither > 0.0 && psx_bit_depth > 0 && psx_bit_depth < 8) {
+		float levels = float((1 << psx_bit_depth) - 1);
 		float t = mix(0.5, bayer4(FRAGCOORD.xy), dither);
 		vec3 q = floor(c * levels + t) / levels;
 		c = mix(c, q, clamp(dither * 2.0, 0.0, 1.0));

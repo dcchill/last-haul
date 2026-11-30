@@ -124,6 +124,7 @@ static func _matte(mi: MeshInstance3D) -> void:
 		m.roughness = 0.72
 		m.metallic = 0.0
 		m.metallic_specular = 0.3
+		mi.mesh.surface_set_material(s, Mats.psx_model(m))
 
 static func _side(mk: MeshKit) -> void:
 	# x forward -> -Z

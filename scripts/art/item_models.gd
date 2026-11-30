@@ -165,5 +165,155 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 			mk.box("polymer", Vector3(0, 0.39, 0), Vector3(0.18, 0.03, 0.03), 0.01)
 			for x in [-0.25, 0.25]:
 				mk.box("steel", Vector3(x, 0.28, 0), Vector3(0.03, 0.06, 0.1))
+		"ammo_556", "ammo_762x39":
+			var band2: String = "fabric_green" if id == "ammo_556" else "fabric_red"
+			mk.box("cardboard", Vector3(0, 0.035, 0), Vector3(0.12, 0.07, 0.075), 0.004)
+			mk.box(band2, Vector3(0, 0.035, 0), Vector3(0.122, 0.03, 0.077))
+			for i in 3:
+				var bx := -0.03 + i * 0.03
+				mk.tube("brass", Vector3(bx, 0.007, 0.06), Vector3(bx, 0.007, 0.1), 0.007, 0.007, 6)
+				mk.tube("steel" if id == "ammo_556" else "rust", Vector3(bx, 0.007, 0.1), Vector3(bx, 0.007, 0.125), 0.005, 0.001, 6)
+		"treat_catalyst":
+			mk.tube("metal_grey", Vector3(-0.08, 0.02, 0), Vector3(0.0, 0.02, 0), 0.02, 0.02, 8)
+			mk.tube("bio_glow", Vector3(0.0, 0.02, 0), Vector3(0.05, 0.02, 0), 0.016, 0.016, 8)
+			mk.tube("steel", Vector3(0.05, 0.02, 0), Vector3(0.07, 0.02, 0), 0.02, 0.012, 8)
+			mk.tube("steel", Vector3(0.07, 0.02, 0), Vector3(0.12, 0.02, 0), 0.004, 0.002, 6)
+			mk.box("medical_red", Vector3(-0.09, 0.02, 0), Vector3(0.02, 0.03, 0.03), 0.004)
+		"case_improvised":
+			mk.box("cardboard", Vector3(0, 0.1, 0), Vector3(0.28, 0.2, 0.24), 0.008)
+			mk.box("plastic_grey", Vector3(0, 0.21, 0), Vector3(0.29, 0.03, 0.25), 0.006)
+			mk.box("fabric_tan", Vector3(0, 0.113, 0), Vector3(0.04, 0.232, 0.256))
+			mk.box("fabric_tan", Vector3(0, 0.1, 0), Vector3(0.286, 0.04, 0.246))
+		"case_med":
+			_case(mk, Vector3(0.34, 0.22, 0.16), "plastic_white")
+			mk.box("medical_red", Vector3(0, 0.08, 0.082), Vector3(0.11, 0.032, 0.006))
+			mk.box("medical_red", Vector3(0, 0.08, 0.082), Vector3(0.032, 0.11, 0.006))
+		"case_weapon":
+			_case(mk, Vector3(0.86, 0.3, 0.12), "polymer")
+			for x in [-0.36, -0.18, 0.0, 0.18, 0.36]:
+				mk.box("plastic_grey", Vector3(x, 0.15, 0.062), Vector3(0.025, 0.26, 0.012))
+		"case_cooler":
+			_case(mk, Vector3(0.36, 0.24, 0.2), "plastic_blue")
+			mk.box("plastic_white", Vector3(0, 0.215, 0), Vector3(0.37, 0.05, 0.21), 0.01)
+			mk.box("screen", Vector3(-0.09, 0.1, 0.102), Vector3(0.09, 0.05, 0.006))
+			mk.box("light_green", Vector3(0.1, 0.1, 0.102), Vector3(0.02, 0.02, 0.006))
+		"maint_lube_general", "maint_lube_cold":
+			var body: String = "metal_yellow" if id == "maint_lube_general" else "plastic_blue"
+			mk.tube(body, Vector3(0, 0, 0), Vector3(0, 0.1, 0), 0.03, 0.03, 10)
+			mk.tube(body, Vector3(0, 0.1, 0), Vector3(0, 0.12, 0), 0.03, 0.01, 10)
+			mk.tube("metal_red" if id == "maint_lube_general" else "plastic_white", Vector3(0, 0.12, 0), Vector3(0, 0.16, 0), 0.01, 0.003, 6)
+			mk.tube("paper", Vector3(0, 0.03, 0), Vector3(0, 0.07, 0), 0.031, 0.031, 10)
+		"maint_clean":
+			mk.box("fabric_olive", Vector3(0, 0.02, 0), Vector3(0.24, 0.03, 0.18), 0.008)
+			for i in 3:
+				mk.tube("brass", Vector3(-0.09, 0.042, -0.05 + i * 0.03), Vector3(0.09, 0.042, -0.05 + i * 0.03), 0.006, 0.006, 6)
+				mk.tube("rubber", Vector3(0.05, 0.042, -0.05 + i * 0.03), Vector3(0.09, 0.042, -0.05 + i * 0.03), 0.011, 0.011, 6)
+			mk.box("paper", Vector3(-0.05, 0.045, 0.05), Vector3(0.07, 0.02, 0.05))
+			mk.tube("plastic_white", Vector3(0.05, 0.03, 0.05), Vector3(0.05, 0.09, 0.05), 0.02, 0.016, 8)
+		"maint_desiccant":
+			mk.box("paper", Vector3(0, 0.07, 0), Vector3(0.11, 0.14, 0.035), 0.014)
+			mk.box("plastic_blue", Vector3(0, 0.09, 0.016), Vector3(0.09, 0.03, 0.006))
+			mk.box("paper", Vector3(0, 0.145, 0), Vector3(0.115, 0.015, 0.008))
+		"maint_warmer":
+			mk.box("fabric_red", Vector3(0, 0.06, 0), Vector3(0.14, 0.12, 0.04), 0.016)
+			mk.box("warning_yellow", Vector3(0, 0.06, 0.019), Vector3(0.1, 0.05, 0.006))
+			mk.box("metal_red", Vector3(0, 0.06, 0.023), Vector3(0.03, 0.07, 0.004))
+		"maint_battery":
+			mk.tube("steel_dark", Vector3(0, 0, 0), Vector3(0, 0.065, 0), 0.024, 0.024, 10)
+			mk.tube("brass", Vector3(0, 0.065, 0), Vector3(0, 0.1, 0), 0.0245, 0.0245, 10)
+			mk.tube("steel", Vector3(0, 0.1, 0), Vector3(0, 0.11, 0), 0.01, 0.01, 8)
+		"cloth_issue_shirt":
+			_top(mk, "fabric_tan", 0.05, false)
+			mk.box("canvas", Vector3(0.09, 0.26, 0.026), Vector3(0.1, 0.09, 0.01))
+		"cloth_issue_jacket":
+			_top(mk, "fabric_olive", 0.08, true)
+			_front(mk, "wood_dark", 0.08)
+			for x in [-0.1, 0.1]:
+				mk.box("canvas", Vector3(x, 0.14, 0.042), Vector3(0.1, 0.1, 0.012), 0.004)
+		"cloth_thermal":
+			_top(mk, "fabric_grey", 0.05, true)
+			for y in [0.1, 0.18, 0.26]:
+				mk.box("fabric_blue", Vector3(0, y, 0.0), Vector3(0.355, 0.014, 0.056))
+		"cloth_vent_shirt":
+			_top(mk, "canvas", 0.04, false)
+			for y in [0.12, 0.17, 0.22, 0.27]:
+				mk.box("fabric_grey", Vector3(0, y, 0.0), Vector3(0.25, 0.014, 0.046))
+		"cloth_parka":
+			_top(mk, "fabric_blue", 0.14, true)
+			_front(mk, "steel", 0.14)
+			for y in [0.1, 0.21, 0.32]:
+				mk.box("fabric_grey", Vector3(0, y, 0), Vector3(0.356, 0.012, 0.146))
+			mk.box("fabric_tan", Vector3(0, 0.47, 0), Vector3(0.24, 0.1, 0.16), 0.04)
+		"cloth_fleece":
+			_top(mk, "fabric_green", 0.08, true)
+			mk.box("fabric_green", Vector3(0, 0.46, 0), Vector3(0.13, 0.06, 0.08), 0.012)
+			mk.box("polymer", Vector3(0, 0.36, 0.042), Vector3(0.018, 0.2, 0.008))
+		"cloth_rainshell":
+			_top(mk, "metal_yellow", 0.07, true)
+			_front(mk, "polymer", 0.07)
+			mk.box("metal_yellow", Vector3(0, 0.49, -0.01), Vector3(0.18, 0.12, 0.08), 0.035)
+		"cloth_hazmat":
+			_top(mk, "warning_yellow", 0.09, true)
+			mk.sphere("warning_yellow", Vector3(0, 0.53, 0), Vector3(0.11, 0.12, 0.09))
+			mk.box("polymer", Vector3(0, 0.54, 0.076), Vector3(0.15, 0.09, 0.03), 0.006)
+			_front(mk, "polymer", 0.09)
+			mk.box("medical_red", Vector3(0.09, 0.3, 0.048), Vector3(0.06, 0.06, 0.008))
+		"cloth_beanie":
+			mk.sphere("fabric_grey", Vector3(0, 0.07, 0), Vector3(0.1, 0.11, 0.1))
+			mk.tube("fabric_blue", Vector3(0, 0.0, 0), Vector3(0, 0.06, 0), 0.112, 0.112, 12)
+		"cloth_sunhat":
+			mk.tube("fabric_tan", Vector3(0, 0.0, 0), Vector3(0, 0.015, 0), 0.2, 0.17, 14)
+			mk.tube("fabric_tan", Vector3(0, 0.01, 0), Vector3(0, 0.11, 0), 0.1, 0.085, 12)
+			mk.tube("leather", Vector3(0, 0.02, 0), Vector3(0, 0.04, 0), 0.103, 0.1, 12)
+		"cloth_gloves":
+			for sx in [-1.0, 1.0]:
+				var gx: float = sx * 0.07
+				mk.box("leather", Vector3(gx, 0.07, 0), Vector3(0.09, 0.1, 0.035), 0.01)
+				mk.box("fabric_grey", Vector3(gx, 0.01, 0), Vector3(0.1, 0.05, 0.045), 0.008)
+				for i in 4:
+					mk.box("leather", Vector3(gx - 0.034 + i * 0.023, 0.145 + (0.012 if i in [1, 2] else 0.0), 0), Vector3(0.019, 0.07, 0.028), 0.006)
+				mk.box("leather", Vector3(gx - sx * 0.055, 0.08, 0), Vector3(0.022, 0.06, 0.028), 0.006, Vector3(0, 0, sx * 25))
+		"food_ration":
+			mk.box("fabric_olive", Vector3(0, 0.09, 0), Vector3(0.14, 0.18, 0.045), 0.016)
+			mk.box("fabric_tan", Vector3(0, 0.1, 0.022), Vector3(0.1, 0.07, 0.006))
+			mk.box("polymer", Vector3(0, 0.11, 0.026), Vector3(0.07, 0.015, 0.004))
+			mk.box("fabric_olive", Vector3(0, 0.185, 0), Vector3(0.145, 0.016, 0.01))
+		"food_canned":
+			mk.tube("steel", Vector3(0, 0, 0), Vector3(0, 0.11, 0), 0.042, 0.042, 12)
+			mk.tube("medical_red", Vector3(0, 0.015, 0), Vector3(0, 0.095, 0), 0.043, 0.043, 12)
+			mk.tube("paper", Vector3(0, 0.04, 0), Vector3(0, 0.07, 0), 0.044, 0.044, 12)
+		"drink_water", "drink_electrolyte":
+			var liquid: String = "plastic_blue" if id == "drink_water" else "paint_orange"
+			mk.tube(liquid, Vector3(0, 0, 0), Vector3(0, 0.15, 0), 0.036, 0.036, 10)
+			mk.tube(liquid, Vector3(0, 0.15, 0), Vector3(0, 0.19, 0), 0.036, 0.014, 10)
+			mk.tube("plastic_white", Vector3(0, 0.19, 0), Vector3(0, 0.21, 0), 0.017, 0.017, 8)
+			mk.tube("plastic_white" if id == "drink_water" else "plastic_blue", Vector3(0, 0.06, 0), Vector3(0, 0.11, 0), 0.037, 0.037, 10)
+		"drink_thermos":
+			mk.tube("metal_olive", Vector3(0, 0, 0), Vector3(0, 0.2, 0), 0.04, 0.04, 10)
+			mk.tube("steel", Vector3(0, 0.2, 0), Vector3(0, 0.215, 0), 0.041, 0.041, 10)
+			mk.tube("metal_grey", Vector3(0, 0.215, 0), Vector3(0, 0.27, 0), 0.036, 0.03, 10)
+			mk.box("polymer", Vector3(0.058, 0.11, 0), Vector3(0.014, 0.1, 0.02))
+			for y in [0.065, 0.155]:
+				mk.box("polymer", Vector3(0.046, y, 0), Vector3(0.03, 0.014, 0.02))
 		_:
 			mk.box("cardboard", Vector3(0, 0.05, 0), Vector3(0.1, 0.1, 0.1), 0.01)
+
+## Folded-out garment, front towards +Z, hem on the ground.
+static func _top(mk: MeshKit, mat: String, depth: float, long: bool) -> void:
+	mk.box(mat, Vector3(0, 0.22, 0), Vector3(0.35, 0.44, depth), depth * 0.2)
+	for sx in [-1.0, 1.0]:
+		var tip := Vector3(sx * 0.3, 0.06, 0) if long else Vector3(sx * 0.27, 0.27, 0)
+		mk.tube(mat, Vector3(sx * 0.15, 0.39, 0), tip, maxf(depth * 0.55, 0.05), maxf(depth * 0.4, 0.04), 8)
+	mk.tube("polymer", Vector3(0, 0.435, 0), Vector3(0, 0.445, 0), 0.05, 0.05, 8)
+
+static func _front(mk: MeshKit, mat: String, depth: float) -> void:
+	mk.box(mat, Vector3(0, 0.22, depth * 0.5), Vector3(0.014, 0.42, 0.012))
+
+## Upright hard case with a handle and latches, front towards +Z.
+static func _case(mk: MeshKit, size: Vector3, mat: String) -> void:
+	mk.box(mat, Vector3(0, size.y * 0.5, 0), size, 0.015)
+	mk.box("rubber", Vector3(0, size.y * 0.72, 0), Vector3(size.x + 0.004, 0.008, size.z + 0.004))
+	for sx in [-1.0, 1.0]:
+		mk.box("steel", Vector3(sx * size.x * 0.32, size.y * 0.72, size.z * 0.5 + 0.004), Vector3(0.03, 0.05, 0.012))
+		mk.box("rubber", Vector3(sx * 0.05, size.y + 0.015, 0), Vector3(0.014, 0.03, 0.025))
+	mk.box("rubber", Vector3(0, size.y + 0.035, 0), Vector3(0.12, 0.016, 0.028))

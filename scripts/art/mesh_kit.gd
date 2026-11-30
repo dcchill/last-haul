@@ -4,7 +4,9 @@ extends RefCounted
 ## deliberate forms — chamfered boxes, tapered tubes, faceted spheres and extruded
 ## 2D profiles — grouped into one surface per shared material.
 
-var _surfaces: Dictionary = {}   # mat_key -> {"v": PackedVector3Array, "n": PackedVector3Array}
+# mat_key -> {"v": PackedVector3Array, "n": PackedVector3Array, "c": PackedColorArray}.
+# "c" is empty while the whole surface is white, otherwise as long as "v".
+var _surfaces: Dictionary = {}
 var _stack: Array[Transform3D] = []
 var xform := Transform3D.IDENTITY
 
@@ -26,7 +28,7 @@ func is_empty() -> bool:
 
 func _surf(mat: String) -> Dictionary:
 	if not _surfaces.has(mat):
-		_surfaces[mat] = {"v": PackedVector3Array(), "n": PackedVector3Array()}
+		_surfaces[mat] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray()}
 	return _surfaces[mat]
 
 ## Emits a triangle with outward normal facing `hint` (in local space).
@@ -44,6 +46,25 @@ func _tri(s: Dictionary, a: Vector3, b: Vector3, c: Vector3, hint: Vector3) -> v
 	# Godot treats clockwise triangles as front faces.
 	s.v.append(a); s.v.append(c); s.v.append(b)
 	s.n.append(wn); s.n.append(wn); s.n.append(wn)
+	if not s.c.is_empty():
+		s.c.append(Color.WHITE); s.c.append(Color.WHITE); s.c.append(Color.WHITE)
+
+## Appends triangles to a surface. An empty `c` means white.
+static func append(s: Dictionary, v: PackedVector3Array, n: PackedVector3Array, c := PackedColorArray()) -> void:
+	if not c.is_empty() or not s.c.is_empty():
+		var sc: PackedColorArray = s.c
+		_fill_white(sc, s.v.size())
+		sc.append_array(c)
+		_fill_white(sc, s.v.size() + v.size())
+		s.c = sc
+	s.v.append_array(v)
+	s.n.append_array(n)
+
+static func _fill_white(c: PackedColorArray, size: int) -> void:
+	var from := c.size()
+	c.resize(size)
+	for i in range(from, size):
+		c[i] = Color.WHITE
 
 ## Convex polygon (fan-triangulated).
 func poly(mat: String, pts: Array, hint: Vector3) -> void:
@@ -242,10 +263,15 @@ func add_mesh(mesh: ArrayMesh, t: Transform3D) -> void:
 		var arrays := mesh.surface_get_arrays(i)
 		var sv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var sn: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		var s := _surf(mesh.surface_get_name(i))
+		var v := PackedVector3Array()
+		var n := PackedVector3Array()
+		v.resize(sv.size())
+		n.resize(sv.size())
 		for k in sv.size():
-			s.v.append(full * sv[k])
-			s.n.append((nb * sn[k]).normalized())
+			v[k] = full * sv[k]
+			n[k] = (nb * sn[k]).normalized()
+		var colors = arrays[Mesh.ARRAY_COLOR]
+		append(_surf(mesh.surface_get_name(i)), v, n, colors if colors is PackedColorArray else PackedColorArray())
 
 ## Number of vertices across all surfaces.
 func vertex_count() -> int:
@@ -266,6 +292,8 @@ func build() -> ArrayMesh:
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = s.v
 		arrays[Mesh.ARRAY_NORMAL] = s.n
+		if not s.c.is_empty():
+			arrays[Mesh.ARRAY_COLOR] = s.c
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, Mats.get_mat(key))
 		mesh.surface_set_name(mesh.get_surface_count() - 1, key)

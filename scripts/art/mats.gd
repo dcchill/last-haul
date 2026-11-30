@@ -9,6 +9,9 @@ extends RefCounted
 static var _cache: Dictionary = {}
 const SURFACE_SHADER := preload("res://shaders/surface.gdshader")
 const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
+const FLAT_SHADER := preload("res://shaders/flat.gdshader")
+const MODEL_SHADER := preload("res://shaders/model.gdshader")
+const MODEL_TWO_SIDED_SHADER := preload("res://shaders/model_two_sided.gdshader")
 const GRIME_TEX := preload("res://assets/textures/grime.png")
 
 ## Desaturation applied to every tint except functional accents, so the world
@@ -204,13 +207,14 @@ static func get_mat(key: String) -> Material:
 	var m: Material
 	if EMISSIVE.has(key):
 		var e: Array = EMISSIVE[key]
-		var sm := StandardMaterial3D.new()
-		sm.albedo_color = e[0]
-		sm.emission_enabled = e[1] > 0.0
-		sm.emission = e[0]
-		sm.emission_energy_multiplier = e[1]
-		sm.roughness = 0.4
-		m = sm
+		var em := ShaderMaterial.new()
+		em.shader = FLAT_SHADER
+		em.set_shader_parameter("albedo", e[0])
+		em.set_shader_parameter("emission", e[0])
+		em.set_shader_parameter("emission_energy", e[1])
+		em.set_shader_parameter("roughness_v", 0.4)
+		em.set_shader_parameter("specular_v", 0.5)
+		m = em
 	elif DEFS.has(key):
 		var d: Array = DEFS[key]
 		if d[3] in ["world", "obj"]:
@@ -220,16 +224,23 @@ static func get_mat(key: String) -> Material:
 			fm.shader = FOLIAGE_SHADER
 			fm.set_shader_parameter("tint", tint(key))
 			m = fm
-		else:
+		elif d[3] == "glass":
 			var sm := StandardMaterial3D.new()
 			sm.albedo_color = tint(key)
 			sm.roughness = d[1]
 			sm.metallic = d[2]
 			sm.metallic_specular = 0.3
-			if d[3] == "glass":
-				sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			sm.cull_mode = BaseMaterial3D.CULL_DISABLED
 			m = sm
+		else:
+			var pm := ShaderMaterial.new()
+			pm.shader = FLAT_SHADER
+			pm.set_shader_parameter("albedo", tint(key))
+			pm.set_shader_parameter("roughness_v", d[1])
+			pm.set_shader_parameter("metallic_v", d[2])
+			pm.set_shader_parameter("specular_v", 0.3)
+			m = pm
 	else:
 		push_warning("Mats: unknown material %s" % key)
 		var sm := StandardMaterial3D.new()
@@ -265,6 +276,24 @@ static func grime_pass(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("darken", 0.9)
 	m.render_priority = 1
 	_cache[key] = m
+	return m
+
+## The PSX version of a tuned imported material (shaders/model.gdshader). Opaque
+## materials only; anything see-through keeps its StandardMaterial3D.
+static func psx_model(src: BaseMaterial3D) -> Material:
+	if src.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		return src
+	var m := ShaderMaterial.new()
+	m.shader = MODEL_SHADER if src.cull_mode == BaseMaterial3D.CULL_BACK else MODEL_TWO_SIDED_SHADER
+	m.resource_name = src.resource_name
+	m.set_shader_parameter("albedo", src.albedo_color)
+	if src.albedo_texture != null:
+		m.set_shader_parameter("albedo_tex", src.albedo_texture)
+	m.set_shader_parameter("use_vertex_color", src.vertex_color_use_as_albedo)
+	m.set_shader_parameter("roughness_v", src.roughness)
+	m.set_shader_parameter("metallic_v", src.metallic)
+	m.set_shader_parameter("specular_v", src.metallic_specular)
+	m.next_pass = src.next_pass
 	return m
 
 ## The palette texture of an imported model, aged: desaturated toward the bible's

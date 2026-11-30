@@ -90,24 +90,17 @@ func _build_preview() -> void:
 	cam.current = true
 
 func _build_panel() -> void:
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	panel.offset_left = -520
-	panel.offset_right = -32
-	panel.offset_top = 32
-	panel.offset_bottom = -32
-	add_child(panel)
-	var m := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 20)
-	panel.add_child(m)
-	var v := VBoxContainer.new()
+	var v := UITheme.window(self, "Create your survivor")
 	v.add_theme_constant_override("separation", 10)
-	m.add_child(v)
-	v.add_child(UITheme.label("CREATE YOUR SURVIVOR", 26, UITheme.TEXT))
-	v.add_child(UITheme.label("Appearance only. It does not change your stats.", 14, UITheme.DIM))
-	_add_group(v, "OUTFIT", "outfit", SurvivorLook.OUTFITS)
-	_add_group(v, "HEAD", "head", SurvivorLook.HEADS)
+	var panel := v.get_parent() as Control
+	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	panel.offset_left = -560
+	panel.offset_right = -24
+	panel.offset_top = 24
+	panel.offset_bottom = -24
+	v.add_child(UITheme.label("Looks only. It does not change your stats.", 14, UITheme.DIM))
+	_add_group(v, "Outfit", "outfit", SurvivorLook.OUTFITS)
+	_add_group(v, "Head", "head", SurvivorLook.HEADS)
 	_blurb = UITheme.label("", 14, UITheme.DIM)
 	_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_blurb.custom_minimum_size.y = 44

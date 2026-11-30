@@ -14,6 +14,8 @@ The look follows the PS2-era survival-horror direction in [docs/design/01_ART_DI
 
 Audio is recorded material from free CC0 and CC-BY packs (Kenney, OpenGameArt, The Free Firearm Sound Library), listed with authors and licenses in [assets/audio/CREDITS.md](assets/audio/CREDITS.md). To add or change a sound, download a CC0/CC-BY recording, add it to `RECIPES` in `tools/audio/build_sfx.py` and rerun the tool; don't synthesise audio.
 
+The UI is built on PSX Horror UI Free by heyheythere (CC BY 4.0), credited in [assets/ui/CREDITS.md](assets/ui/CREDITS.md). Item previews are baked from the game's own models.
+
 ## Running
 
 - Play: open the project in Godot 4.7.2 and press Play.

@@ -9,6 +9,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Game.main = self
 	get_window().title = "Last Haul"
+	UITheme.apply_root(get_window())
 	ui_layer = CanvasLayer.new()
 	ui_layer.name = "UI"
 	add_child(ui_layer)
@@ -52,14 +53,12 @@ func show_screen(screen: String, args := {}) -> void:
 func _show_loading(cond: Dictionary) -> void:
 	loading = CanvasLayer.new()
 	loading.layer = 50
-	var bg := ColorRect.new()
-	bg.color = Color(0.04, 0.045, 0.04)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := UITheme.backdrop()
 	loading.add_child(bg)
 	var v := VBoxContainer.new()
 	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	v.position = Vector2(-300, -60)
-	v.custom_minimum_size = Vector2(600, 0)
+	v.position = Vector2(-460, -60)
+	v.custom_minimum_size = Vector2(920, 0)
 	loading.add_child(v)
 	v.add_child(UITheme.label("DEPLOYING: MEDTAC OUTBREAK PERIMETER", 26, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UITheme.label("Raid %d · population %s · %s · %s" % [int(cond.get("raid_no", 0)), cond.get("population", "?"), cond.get("time", "day"), String(cond.get("climate", {}).get("name", cond.get("weather", "clear")))], 15, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER))

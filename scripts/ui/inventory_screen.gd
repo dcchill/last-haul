@@ -9,9 +9,7 @@ var is_open := false
 
 func _ready() -> void:
 	layer = 20
-	bg = ColorRect.new()
-	bg.color = Color(0.02, 0.025, 0.02, 0.78)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg = UITheme.backdrop(0.9)
 	add_child(bg)
 	panel = InventoryPanel.new()
 	add_child(panel)
@@ -26,6 +24,8 @@ func open_with_container(c: LootContainer) -> void:
 	Sfx.ui("zip", -8.0)
 
 func _set_open(on: bool) -> void:
+	if on and Game.raid and Game.raid.hud:
+		Game.raid.hud.map_open = false
 	is_open = on
 	bg.visible = on
 	panel.visible = on

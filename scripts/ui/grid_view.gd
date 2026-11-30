@@ -26,6 +26,7 @@ func _gui_input(event: InputEvent) -> void:
 		hover_cell = cell_at(event.position)
 		var e := grid.entry_at(hover_cell)
 		panel.set_hover(e.stack if not e.is_empty() else null)
+		tooltip_text = ItemDB.display_name(e.stack.id) if not e.is_empty() else ""
 		queue_redraw()
 	elif event is InputEventMouseButton and event.pressed:
 		var cell := cell_at(event.position)
@@ -49,12 +50,12 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.055, 0.05, 0.9))
+	var empty := UITheme.slot_box()
 	for y in grid.height:
 		for x in grid.width:
-			draw_rect(Rect2(Vector2(x, y) * CELL + Vector2(1, 1), Vector2(CELL - 2, CELL - 2)), Color(0.1, 0.11, 0.1))
+			draw_style_box(empty, Rect2(Vector2(x, y) * CELL, Vector2(CELL, CELL)))
 	for e in grid.entries:
-		ItemDraw.draw_item(self, e.stack, Rect2(Vector2(e.pos) * CELL, Vector2(e.stack.footprint(e.rot)) * CELL), e.rot, panel.hover_stack == e.stack)
+		ItemDraw.draw_item(self, e.stack, Rect2(Vector2(e.pos) * CELL, Vector2(e.stack.footprint(e.rot)) * CELL), e.rot, panel.is_marked(e.stack))
 	# Drop preview
 	if panel.dragging() and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
 		var d: Dictionary = panel.drag
@@ -63,7 +64,7 @@ func _draw() -> void:
 		var target := grid.entry_at(cell_at(get_local_mouse_position()))
 		var ok: bool = grid.can_place(d.stack, origin, d.rot)
 		var merge: bool = not target.is_empty() and target.stack.id == d.stack.id and target.stack.max_stack() > 1 and target.stack.count < target.stack.max_stack()
-		var col := Color(0.3, 0.7, 0.3, 0.35) if ok or merge else Color(0.8, 0.2, 0.15, 0.35)
+		var col := Color(UITheme.GOOD, 0.3) if ok or merge else Color(UITheme.DANGER, 0.35)
 		if merge:
 			draw_rect(Rect2(Vector2(target.pos) * CELL, Vector2(target.stack.footprint(target.rot)) * CELL), col)
 		else:

@@ -6,6 +6,8 @@
 shader_type spatial;
 render_mode blend_mul, unshaded, depth_draw_never, cull_back, fog_disabled;
 
+#include "res://shaders/psx.gdshaderinc"
+
 uniform sampler2D grime_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float scale = 1.5;
 uniform float amount : hint_range(0.0, 1.0) = 0.4;
@@ -25,6 +27,10 @@ varying vec3 on;
 void vertex() {
 	op = VERTEX;
 	on = NORMAL;
+	// Must match model.gdshader exactly: this pass draws on the same surface.
+	if (!IN_SHADOW_PASS) {
+		VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(20.0, 50.0), 0.0);
+	}
 }
 
 float tri(vec3 p, vec3 n, float s) {

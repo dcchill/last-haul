@@ -130,3 +130,93 @@ func test_tree_choice_is_deterministic() -> void:
 			seen[k] = true
 		var f: Dictionary = TreeModels.FAMILIES[family]
 		t.eq(seen.size(), f.models.size() + (1 if f.autumn != "" else 0), "%s uses all its models" % family)
+
+# ------------------------------------------------------------------ Blender models (PropModels)
+
+func _baseline() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://tools/props/baseline.json"))
+
+func _v3(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+## Maps place props by their bounds and collision, so a new model may not move either.
+func test_models_match_baseline() -> void:
+	var base := _baseline()
+	t.check(PropModels.index().size() >= 12, "the pilot models are indexed")
+	for kind in PropModels.index():
+		t.check(ResourceLoader.exists(PropModels.DIR % kind), "%s model exists" % kind)
+		var b: Dictionary = base[kind]
+		var e := Props.entry(kind)
+		var box: AABB = e.mesh.get_aabb()
+		var lo := _v3(b.min)
+		var hi := _v3(b.max)
+		for i in 3:
+			var tol := maxf(0.03, 0.03 * (hi[i] - lo[i])) + 0.002
+			t.check(absf(box.position[i] - lo[i]) <= tol and absf(box.end[i] - hi[i]) <= tol, "%s keeps its bounds on axis %d" % [kind, i])
+		t.eq(e.cols.size(), b.cols.size(), "%s keeps its collision boxes" % kind)
+		for i in mini(e.cols.size(), b.cols.size()):
+			for k in e.cols[i].size():
+				t.check((e.cols[i][k] as Vector3).is_equal_approx(_v3(b.cols[i][k])), "%s collision box %d" % [kind, i])
+		t.eq([e.info.surface, float(e.info.pen), e.info.shadow], [b.surface, float(b.pen), b.shadow], "%s surface info" % kind)
+
+func test_every_hard_prop_has_one_wave() -> void:
+	var src := FileAccess.get_file_as_string("res://tools/props/blender/waves.py")
+	var lists := src.substr(0, src.find("CLASS = {"))
+	var seen := {}
+	for m in RegEx.create_from_string("[a-z_0-9]+").search_all(lists):
+		seen[m.get_string()] = int(seen.get(m.get_string(), 0)) + 1
+	for kind in _baseline():
+		t.eq(int(seen.get(kind, 0)), 1, "%s is listed once in waves.py" % kind)
+
+## Vertex colours are the models' shading: they must reach merged rooms and every variant.
+func test_model_colors_survive() -> void:
+	for kind in PropModels.index():
+		var ops := ["dent", "bend", "tilt", "crush", "topple", "break", "rust", "burn", "strip", "shatter", "dark", "blood", "grow", "stack", "load", "small", "large", "alt", "open"]
+		for op in [""] + ops:
+			var mesh: ArrayMesh = Props.entry(kind if op == "" else "%s#%s" % [kind, op]).mesh
+			var shaded := false
+			for i in mesh.get_surface_count():
+				var a := mesh.surface_get_arrays(i)
+				var c = a[Mesh.ARRAY_COLOR]
+				if c is PackedColorArray and not c.is_empty():
+					t.eq(c.size(), a[Mesh.ARRAY_VERTEX].size(), "%s#%s has a colour per vertex" % [kind, op])
+					for k in c:
+						shaded = shaded or k.r < 0.95
+			t.check(shaded, "%s#%s keeps its shading" % [kind, op])
+		var mk := MeshKit.new()
+		mk.box("concrete", Vector3.ZERO, Vector3.ONE)
+		mk.add_mesh(Props.entry(kind).mesh, Transform3D.IDENTITY)
+		mk.box("concrete", Vector3.ZERO, Vector3.ONE)
+		for key in mk._surfaces:
+			var s: Dictionary = mk._surfaces[key]
+			t.check(s.c.is_empty() or s.c.size() == s.v.size(), "%s merged with plain geometry" % kind)
+
+## Doors, lids and drawers move; nothing is cut away.
+func test_moving_parts_open() -> void:
+	for kind in PropModels.index():
+		if not PropModels.opens(kind):
+			continue
+		var shut: ArrayMesh = Props.entry(kind).mesh
+		var open: ArrayMesh = Props.entry(kind + "#open").mesh
+		t.eq(_verts(open), _verts(shut), "%s keeps every face when opened" % kind)
+		t.check(not open.get_aabb().is_equal_approx(shut.get_aabb()), "%s opens outwards" % kind)
+		t.check(open.get_aabb().end.y >= shut.get_aabb().end.y - 0.15, "%s keeps its top" % kind)
+
+## Furniture that maps place through Zone.container swings open when it is searched.
+func test_zone_container_opens() -> void:
+	var zone := Zone.new()
+	zone.rng = RandomNumberGenerator.new()
+	var host := Node3D.new()
+	zone.add_child(host)
+	for kind in ["fridge", "wardrobe#rust", "crate", "ambulance",
+			"metal_crate", "ammo_box", "medical_case", "first_aid_cabinet", "pharma_case", "tool_box",
+			"tool_chest", "tool_trolley", "duffel_bag", "backpack", "suitcase", "wall_safe",
+			"cash_register", "cash_drawer", "electronics_case", "computer_tower", "food_box", "food_cooler",
+			"pantry_cabinet", "buried_cache", "wall_compartment", "weapon_case", "research_case", "high_security_container"]:
+		var lc := zone.container(host, kind, Vector3.ZERO, 0.0, "Test", ItemDB.loot_tables.keys()[0])
+		t.check(lc.prop_mesh != null, "%s has a mesh to swap" % kind)
+		var shut: ArrayMesh = lc.prop_mesh.mesh
+		lc.mark_searched()
+		t.check(lc.prop_mesh.mesh != shut, "%s changes when searched" % kind)
+		t.eq(_verts(lc.prop_mesh.mesh), _verts(shut), "%s swings open without losing faces" % kind)
+	zone.free()

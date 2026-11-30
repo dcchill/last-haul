@@ -42,6 +42,10 @@ window/size/min_height=600
 
 export/convert_text_resources_to_binary=false
 
+[filesystem]
+
+import/blender/enabled=false
+
 [layer_names]
 
 3d_physics/layer_1="world"
@@ -66,6 +70,5 @@ common/physics_interpolation=true
 [rendering]
 
 renderer/rendering_method.mobile="gl_compatibility"
-anti_aliasing/quality/msaa_3d=0
 environment/defaults/default_clear_color=Color(0.04, 0.06, 0.09, 1)
 occlusion_culling/use_occlusion_culling=true

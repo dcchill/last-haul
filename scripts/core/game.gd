@@ -21,6 +21,11 @@ var settings := {
 	"sharpen": 0.6,
 	"grain": 0.65,
 	"dither": 0.8,
+	# PSX effects (addons/psx, shaders/psx.gdshaderinc); psx is their master switch.
+	"psx": true,
+	"psx_wobble": 0.5,
+	"psx_affine": 0.6,
+	"psx_texels": true,
 	"scanlines": 0.0,
 	"flicker": 1.0,
 	"haze": true,
@@ -56,6 +61,8 @@ const JOY_ACTIONS := {
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
+	get_tree().node_added.connect(Graphics.on_node_added)
+	settings.merge(Graphics.DEFAULTS)
 	load_settings()
 
 func _setup_input() -> void:
@@ -101,10 +108,15 @@ func apply_settings() -> void:
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
 			DisplayServer.window_set_mode(want)
+	Graphics.apply(get_tree())
 	settings_changed.emit()
 
 func set_setting(k: String, v) -> void:
-	settings[k] = v
+	set_settings({k: v})
+
+## Changes several settings at once.
+func set_settings(values: Dictionary) -> void:
+	settings.merge(values, true)
 	apply_settings()
 	save_settings()
 

@@ -28,6 +28,9 @@ var switchgear: Switchgear
 ## Named positions for tests, review captures and debugging.
 var landmarks: Dictionary = {}
 var map_data := {"buildings": [], "roads": [], "pois": [], "extracts": [], "areas": []}
+## Buildings (map_data index) entered this raid, and the one the player is in, or -1.
+var visited_buildings: Dictionary = {}
+var current_building := -1
 ## Discovery id -> note printed on the raid map once that record is extracted.
 var discovery_notes: Dictionary = {}
 ## Indoor air spaces for the thermal simulation: {aabb, kind, building, ruin}.
@@ -210,6 +213,9 @@ func container(parent: Node3D, kind: String, pos: Vector3, rot: float, label: St
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var lc := LootContainer.new()
 	lc.setup(label, table, rng)
+	if PropModels.opens(kind.get_slice("#", 0)):
+		lc.prop_mesh = p.get_child(0) as MeshInstance3D
+		lc.looted_kind = PropRegistry._looted_kind(kind)
 	p.add_child(lc)
 	var aabb: AABB = (p.get_child(0) as MeshInstance3D).mesh.get_aabb()
 	Interactables.add_trigger_box(lc, aabb.size + Vector3(0.1, 0.1, 0.1), aabb.get_center())
@@ -340,6 +346,21 @@ func bld(title: String, rect: Rect2) -> void:
 
 func area(title: String, rect: Rect2, color: Color) -> void:
 	map_data.areas.append({"name": title, "rect": rect, "color": color})
+
+## Tracks which building the player is in and which have been entered this raid.
+func update_visited(pos: Vector3) -> void:
+	current_building = -1
+	for i in map_data.buildings.size():
+		var rect: Rect2 = map_data.buildings[i].rect
+		if not MapScreen.is_wall(rect) and rect.has_point(Vector2(pos.x, pos.z)):
+			current_building = i
+			visited_buildings[i] = true
+
+## Map style of a building: the UI kit's room variation.
+func map_state(i: int) -> String:
+	if i == current_building:
+		return "MapRoomCurrent"
+	return "MapRoom" if visited_buildings.has(i) else "MapRoomUnknown"
 
 # ================================================================== ground marks
 

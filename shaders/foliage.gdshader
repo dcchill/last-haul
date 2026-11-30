@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 
+#include "res://shaders/psx.gdshaderinc"
+
 uniform vec4 tint : source_color = vec4(0.3, 0.35, 0.1, 1.0);
 uniform float backlight : hint_range(0.0, 1.0) = 0.5;
 
@@ -12,12 +14,15 @@ void vertex() {
 	// Each instance gets its own slight brightness and warmth, from where it stands.
 	vec3 o = MODEL_MATRIX[3].xyz;
 	vary = fract(sin(dot(floor(o.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+	if (!IN_SHADOW_PASS) {
+		VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(8.0, 25.0), 0.0);
+	}
 }
 
 void fragment() {
 	vec3 col = tint.rgb * COLOR.rgb * 1.5;
 	col *= 1.0 + vary * vec3(0.30, 0.20, 0.10);
-	ALBEDO = col;
+	ALBEDO = gi_albedo(col, PROJECTION_MATRIX);
 	BACKLIGHT = col * backlight;
 	ROUGHNESS = 1.0;
 }

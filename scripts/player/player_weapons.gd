@@ -286,6 +286,8 @@ func _build_flash() -> void:
 	flash_light.omni_range = 7.0
 	flash_light.light_energy = 0.0
 	flash_light.shadow_enabled = false
+	# Over before SDFGI could catch up with it.
+	flash_light.light_bake_mode = Light3D.BAKE_DISABLED
 	flash.add_child(flash_light)
 	flash_light.position = Vector3(0, 0, -0.1)
 

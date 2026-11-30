@@ -163,3 +163,20 @@ Review flags:
 | `p` | Print performance, dressing stats and the nearest decals |
 
 Review every look change with `X` as well. The bible requires assets to read with post-processing off.
+
+## UI
+
+The UI is built on the PSX Horror UI Free kit (`addons/psx_horror_ui`, CC BY 4.0). The credit is in `assets/ui/CREDITS.md` and must stay in the main menu's Credits window.
+
+- **Grid:** one art pixel is 2 logical pixels (`UITheme.PX`). Kit textures are enlarged once at load, and positions drawn in code go through `UITheme.snap`. Pixels are even at 720p, 1080p, 1440p and 4K, and slightly uneven at other sizes.
+- **Filtering:** Nearest is set on the root window's canvas and on popups only (`UITheme.apply_root`). The 3D world keeps linear filtering. Don't set the project-wide Nearest filter or `content_scale_factor`.
+- **Text:** the bitmap font has two clean sizes, 18 and 36. Other sizes snap to one of them. Allow about 12 px per character. A character missing from the font needs a glyph in `UITheme.GLYPHS`; `test_ui_kit` fails otherwise.
+- **Parts:** use `UITheme.window`, `button`, `menu_item`, `wrapped`, `draw_bar` and `draw_text` instead of new styleboxes.
+- **Item previews** are baked from the game's own models in `item_models.gd` and `weapon_models.gd`, never drawn by hand or taken from the kit. After adding or changing an item or its model, run:
+
+```
+godot --path . --position -4000,-4000 res://tools/icons/bake_item_icons.tscn -- item_id
+godot --headless --path . --import
+```
+
+Leave the id out to bake every item.

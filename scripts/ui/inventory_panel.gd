@@ -18,6 +18,10 @@ var _left: VBoxContainer
 var _mid: VBoxContainer
 var _right: VBoxContainer
 var _detail: Label
+var _detail_name: Label
+var _preview: Control
+var _state: Label
+var _health: Label
 var _summary: Label
 var _overlay: Control
 var _menu: PopupMenu
@@ -63,6 +67,28 @@ func _do_refresh() -> void:
 
 var _mid_grid_count := -1
 
+const HINT := "Point at an item to examine it.\n\nDrag: move\nR: rotate while dragging\nShift+drag: split\nCtrl+click: send across\nRight click: commands"
+const SLOT_ROWS := [["primary"], ["secondary", "hands", "gloves"], ["armor", "rig", "backpack"], ["head", "base", "outer"]]
+const SLOT_CELLS := {"primary": Vector2(5.7, 1.5), "secondary": Vector2(1.8, 1), "hands": Vector2(1.8, 1), "gloves": Vector2(1.8, 1),
+	"armor": Vector2(1.8, 1.5), "rig": Vector2(1.8, 1.5), "backpack": Vector2(1.8, 1.5),
+	"head": Vector2(1.8, 1.4), "base": Vector2(1.8, 1.4), "outer": Vector2(1.8, 1.4)}
+
+## Window holding one scrolling column.
+func _column(parent: Control, title: String, width: float, expand := false) -> VBoxContainer:
+	var win := UITheme.window(parent, title, Vector2(width, 0))
+	var p := win.get_parent() as Control
+	if expand:
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	win.add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 4)
+	sc.add_child(v)
+	return v
+
 func rebuild() -> void:
 	for c in get_children():
 		if c != _menu:
@@ -70,95 +96,115 @@ func rebuild() -> void:
 	_views.clear()
 	var root := HBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 24
-	root.offset_top = 20
-	root.offset_right = -24
-	root.offset_bottom = -104
-	root.add_theme_constant_override("separation", 22)
+	var edge := 12.0 if mode == "raid" else 4.0
+	root.offset_left = edge
+	root.offset_top = edge
+	root.offset_right = -edge
+	root.offset_bottom = -edge
+	root.add_theme_constant_override("separation", 8)
 	add_child(root)
-	# Left: equipment
-	var left_scroll := ScrollContainer.new()
-	left_scroll.custom_minimum_size = Vector2(GridView.CELL * 5 + 30, 0)
-	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(left_scroll)
-	_left = VBoxContainer.new()
-	_left.add_theme_constant_override("separation", 6)
-	left_scroll.add_child(_left)
-	_left.add_child(UITheme.label("EQUIPMENT", 14, UITheme.ACCENT))
-	var sizes := {"primary": Vector2(5, 2), "secondary": Vector2(3, 1), "armor": Vector2(3, 1.5), "rig": Vector2(3, 1.5), "backpack": Vector2(3, 1.5), "hands": Vector2(3, 1.5), "head": Vector2(3, 1), "base": Vector2(3, 1), "outer": Vector2(3, 1), "gloves": Vector2(3, 1)}
-	for s in ["primary", "secondary", "armor", "rig", "backpack", "hands", "head", "base", "outer", "gloves"]:
-		var sv := SlotView.new()
-		sv.setup(s, loadout, self, sizes[s])
-		_left.add_child(sv)
-		_views.append(sv)
+	# Condition and equipment
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 8)
+	root.add_child(left)
+	var cond := UITheme.window(left, "Condition", Vector2(256, 0))
+	cond.add_child(EcgMonitor.new())
+	var row := HBoxContainer.new()
+	cond.add_child(row)
+	_state = UITheme.label("")
+	_state.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_state)
+	_health = UITheme.label("", 15, UITheme.DIM)
+	row.add_child(_health)
 	_summary = UITheme.label("", 13, UITheme.DIM)
-	_left.add_child(_summary)
-	# Middle: carried grids
-	var mid_scroll := ScrollContainer.new()
-	mid_scroll.custom_minimum_size = Vector2(GridView.CELL * 6 + 24, 0)
-	mid_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mid_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(mid_scroll)
-	_mid = VBoxContainer.new()
-	_mid.add_theme_constant_override("separation", 6)
-	mid_scroll.add_child(_mid)
-	_mid.add_child(UITheme.label("CARRIED", 14, UITheme.ACCENT))
-	var names := ["Pockets", "Chest Rig", "Backpack"]
+	cond.add_child(_summary)
+	_left = _column(left, "Equipped", 256)
+	(_left.get_parent().get_parent().get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for slots in SLOT_ROWS:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		_left.add_child(h)
+		for s in slots:
+			var sv := SlotView.new()
+			sv.setup(s, loadout, self, SLOT_CELLS[s])
+			h.add_child(sv)
+			_views.append(sv)
+	# Carried grids
 	var grids := loadout.carried_grids()
+	var widest := 4
+	for g in grids:
+		widest = maxi(widest, g.width)
+	_mid = _column(root, "Carried", GridView.CELL * widest + 36)
 	_mid_grid_count = grids.size()
 	for g in grids:
 		var title := loadout.grid_title(g)
-		_mid.add_child(UITheme.label(title, 12, UITheme.DIM))
-		var gv := GridView.new()
-		gv.setup(g, self, title)
-		_mid.add_child(gv)
-		_views.append(gv)
-	# Right: other side
-	var right_scroll := ScrollContainer.new()
-	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(right_scroll)
-	_right = VBoxContainer.new()
-	right_scroll.add_child(_right)
+		_mid.add_child(UITheme.label(UITheme.fit(title, GridView.CELL * 6), 12, UITheme.DIM))
+		_mid.add_child(_grid(g, title))
+	# Other side
+	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), GridView.CELL * (maxi(8, other_grid.width) if other_grid != null else 8) + 36, false)
 	if other_grid != null:
-		var hdr := HBoxContainer.new()
-		hdr.add_child(UITheme.label(other_title.to_upper(), 14, UITheme.ACCENT))
-		_right.add_child(hdr)
 		if mode == "raid":
 			var take := UITheme.button("Take all", _take_all)
-			hdr.add_child(take)
-		var gv2 := GridView.new()
-		gv2.setup(other_grid, self, other_title)
-		_right.add_child(gv2)
-		_views.append(gv2)
+			take.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			_right.add_child(take)
+		_right.add_child(_grid(other_grid, other_title))
 		if other_grid.is_empty() and mode == "raid":
 			_right.add_child(UITheme.label("Nothing left here.", 13, UITheme.DIM))
 	elif mode == "raid":
-		_right.add_child(UITheme.label("GROUND", 14, UITheme.ACCENT))
-		var l := UITheme.label("Drag items out here to leave them on the ground.\nDropping makes a little noise.", 13, UITheme.DIM)
-		_right.add_child(l)
-	# Bottom: detail
-	var bottom := PanelContainer.new()
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -96
-	bottom.offset_left = 24
-	bottom.offset_right = -24
-	bottom.offset_bottom = -10
-	add_child(bottom)
-	_detail = UITheme.label("Hover an item for details. Drag to move, R rotates, Shift+drag splits, Ctrl+click moves to the other side, right-click for options.", 13, UITheme.DIM)
-	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bottom.add_child(_detail)
+		_right.add_child(UITheme.wrapped("Drag items here to leave them on the ground. Dropping makes a little noise.", UITheme.DIM, 300))
+	# Examine
+	var ex := UITheme.window(root, "Examine", Vector2(236, 0))
+	(ex.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preview = Control.new()
+	_preview.custom_minimum_size = Vector2(0, 212)
+	_preview.draw.connect(_draw_preview.bind(_preview))
+	ex.add_child(_preview)
+	_detail_name = UITheme.wrapped("", UITheme.ACCENT)
+	ex.add_child(_detail_name)
+	ex.add_child(HSeparator.new())
+	var dsc := ScrollContainer.new()
+	dsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ex.add_child(dsc)
+	_detail = UITheme.wrapped(HINT, UITheme.DIM)
+	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dsc.add_child(_detail)
+	_show_detail()
 	_overlay = Control.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.draw.connect(_draw_overlay)
+	_overlay.draw.connect(_draw_overlay.bind(_overlay))
 	add_child(_overlay)
 	if _menu == null:
 		_menu = PopupMenu.new()
 		_menu.id_pressed.connect(_on_menu)
+		_style_menu()
 		add_child(_menu)
 	_update_summary()
+
+func _grid(g: InvGrid, title: String) -> GridView:
+	var gv := GridView.new()
+	gv.setup(g, self, title)
+	gv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_views.append(gv)
+	return gv
+
+## The command menu: a kit window with a pointer band on the hovered line.
+func _style_menu() -> void:
+	_menu.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	var sb := UITheme.stylebox("WindowPanel").duplicate() as StyleBox
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 6
+	_menu.add_theme_stylebox_override("panel", sb)
+	_menu.add_theme_stylebox_override("hover", UITheme.stylebox("MenuItem", "hover"))
+	_menu.add_theme_stylebox_override("separator", StyleBoxEmpty.new())
+	_menu.add_theme_stylebox_override("labeled_separator_left", StyleBoxEmpty.new())
+	_menu.add_theme_stylebox_override("labeled_separator_right", StyleBoxEmpty.new())
+	_menu.add_theme_color_override("font_separator_color", UITheme.TEXT)
+	_menu.add_theme_color_override("font_color", UITheme.DIM)
+	_menu.add_theme_constant_override("item_start_padding", 16)
+	_menu.add_theme_constant_override("item_end_padding", 24)
 
 func _update_summary() -> void:
 	if _summary == null or not is_instance_valid(_summary):
@@ -169,7 +215,11 @@ func _update_summary() -> void:
 	if Game.raid != null and Game.raid.player != null:
 		comfort = Game.raid.player.carry_comfort()
 		limit = Game.raid.player.carry_limit()
-	var txt := "Load %.1f kg / %d comfortable · %d limit\nCarried value %s" % [w, int(comfort), int(limit), UITheme.money(loadout.total_value())]
+	var txt := "Load %.1f/%d (%d) kg\nWorth %s" % [w, int(comfort), int(limit), UITheme.money(loadout.total_value())]
+	var st := EcgMonitor.current(player)
+	_state.text = EcgMonitor.WORD[st]
+	_state.add_theme_color_override("font_color", EcgMonitor.COLORS[st])
+	_health.text = "%d / %d" % [int(Profile.health), int(Profile.max_health())]
 	_summary.text = txt
 	_summary.add_theme_color_override("font_color", UITheme.DANGER if w > limit else (UITheme.WARN if w > comfort else UITheme.DIM))
 
@@ -179,10 +229,36 @@ func set_hover(s: ItemStack) -> void:
 		for v in _views:
 			if is_instance_valid(v):
 				v.queue_redraw()
-	var show := pinned if pinned else s
-	if show and _detail:
-		_detail.text = "%s\n%s" % [ItemDB.display_name(show.id).to_upper(), ItemDraw.describe(show)]
-		_detail.add_theme_color_override("font_color", UITheme.TEXT)
+	_show_detail()
+
+func is_marked(s: ItemStack) -> bool:
+	return s != null and (s == hover_stack or s == pinned)
+
+func _shown() -> ItemStack:
+	return pinned if pinned else hover_stack
+
+var _last_shown: ItemStack = null
+
+## Keeps the last examined item up until another one is pointed at.
+func _show_detail() -> void:
+	var s := _shown()
+	if s:
+		_last_shown = s
+	if _detail == null or not is_instance_valid(_detail) or _last_shown == null:
+		return
+	_detail_name.text = ItemDB.display_name(_last_shown.id)
+	_detail.text = ItemDraw.describe(_last_shown).replace(" · ", "\u00a0· ")
+	_detail.add_theme_color_override("font_color", UITheme.TEXT)
+	_preview.queue_redraw()
+
+func _draw_preview(c: Control) -> void:
+	var box := Rect2(UITheme.snap(Vector2((c.size.x - 212) * 0.5, 0)), Vector2(212, 212))
+	c.draw_style_box(UITheme.stylebox("ExaminePanel"), box)
+	if _last_shown == null:
+		return
+	var tex := ItemIcons.large(_last_shown.id)
+	if tex:
+		ItemDraw.draw_icon(c, tex, box)
 
 # ------------------------------------------------------------------ dragging
 
@@ -259,7 +335,7 @@ func _drop(gpos: Vector2) -> void:
 					if not _restore_to_source(old):
 						if not loadout.add_auto(old) and not (other_grid and other_grid.add_auto(old)):
 							_ground(old)
-	elif mode == "raid" and v == null and other_grid == null and _right and gpos.x >= _right.get_global_rect().position.x:
+	elif mode == "raid" and v == null and other_grid == null and _right and gpos.x >= _right.get_global_rect().position.x and gpos.x < _right.get_global_rect().end.x:
 		_ground(s)
 		done = true
 	if not done:
@@ -309,16 +385,16 @@ func _redraw_all() -> void:
 	if _overlay:
 		_overlay.queue_redraw()
 
-func _draw_overlay() -> void:
+func _draw_overlay(c: Control) -> void:
 	if not dragging():
 		return
 	var s: ItemStack = drag.stack
 	var fp := Vector2(s.footprint(drag.rot)) * GridView.CELL
-	var pos: Vector2 = _overlay.get_local_mouse_position() - drag.grab
-	_overlay.draw_set_transform(Vector2.ZERO)
+	var pos: Vector2 = UITheme.snap(c.get_local_mouse_position() - drag.grab)
+	c.draw_set_transform(Vector2.ZERO)
 	var r := Rect2(pos, fp)
-	_overlay.draw_rect(r.grow(2), Color(0, 0, 0, 0.4))
-	ItemDraw.draw_item(_overlay, s, r, drag.rot, true)
+	c.draw_rect(r.grow(4), Color(0, 0, 0, 0.4))
+	ItemDraw.draw_item(c, s, r, drag.rot, true)
 
 # ------------------------------------------------------------------ quick actions
 
@@ -386,6 +462,7 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu_stack = s
 	_menu_view = view
 	_menu.clear()
+	_menu.add_separator("Command")
 	var d := s.def()
 	_menu.add_item("Inspect", M_INSPECT)
 	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):

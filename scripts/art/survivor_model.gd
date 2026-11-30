@@ -212,8 +212,11 @@ func _build_lower() -> void:
 		var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if per == 8 else 0
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 		# Seen from above, the open top of the trouser leg must still read as cloth.
-		var mat := mesh.surface_get_material(s).duplicate() as BaseMaterial3D
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var mat := mesh.surface_get_material(s).duplicate() as Material
+		if mat is ShaderMaterial:
+			(mat as ShaderMaterial).shader = Mats.MODEL_TWO_SIDED_SHADER
+		else:
+			(mat as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 		out.surface_set_material(out.get_surface_count() - 1, mat)
 	if out.get_surface_count() == 0:
 		return

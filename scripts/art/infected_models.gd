@@ -88,6 +88,7 @@ static func _matte(mi: MeshInstance3D, kind := "infected") -> void:
 			m.metallic = 0.0
 			m.metallic_specular = 0.45 if infected else 0.25
 			m.next_pass = Mats.grime_pass(kind)
+			mi.mesh.surface_set_material(s, Mats.psx_model(m))
 
 static func _joint(ctx: Dictionary, jname: String, parent: Node3D, pos: Vector3) -> Node3D:
 	var n := Node3D.new()
