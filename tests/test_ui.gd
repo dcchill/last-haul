@@ -68,3 +68,23 @@ func test_unload_weapon() -> void:
 	t.eq(smg.rounds, 0, "weapon unloaded")
 	t.eq(Profile.loadout.count_item("ammo_45") + Profile.stash.count_of("ammo_45"), before + rounds, "unloaded rounds kept")
 	p.queue_free()
+
+func _dialogs(n: Node) -> Array:
+	return n.get_children().filter(func(c): return c is AcceptDialog and not c.is_queued_for_deletion())
+
+func test_hub_announces_a_refund_once() -> void:
+	Profile.new_profile()
+	Profile.flags["retired_refund"] = {"refund": 3400, "items": {"M4A1 Carbine": 1}}
+	var hub: Control = load("res://scripts/ui/hub.gd").new()
+	t.add_child(hub)
+	var d := _dialogs(hub)
+	t.eq(d.size(), 1, "one notice")
+	if not d.is_empty():
+		t.check("M4A1 Carbine" in d[0].dialog_text and UITheme.money(3400) in d[0].dialog_text, "it names the item and the refund (%s)" % d[0].dialog_text)
+	hub.free()
+	t.check(not Profile.flags.has("retired_refund"), "and it is marked as seen")
+	hub = load("res://scripts/ui/hub.gd").new()
+	t.add_child(hub)
+	t.eq(_dialogs(hub).size(), 0, "no second notice")
+	hub.free()
+	Profile.new_profile()

@@ -114,3 +114,63 @@ func test_adaptation_requirements() -> void:
 	t.eq(Profile.currency, 4400, "fee charged")
 	Profile.infection.suppression = 60.0
 	t.check(Infection.adaptation_dampened(Profile.infection), "suppression above 50 dampens adaptation")
+
+## A v3 save with retired guns in every place one can be.
+func _v3_save(in_raid := false) -> Dictionary:
+	Profile.new_profile()
+	Profile.currency = 1000
+	var d: Dictionary = JSON.parse_string(JSON.stringify(Profile.to_dict()))
+	d["version"] = 3
+	d["raid_in_progress"] = in_raid
+	d["stash"]["entries"].append({"item": {"id": "rifle_m4", "count": 1, "rounds": 10, "ammo": "ammo_556"}, "x": 0, "y": 10, "r": false})
+	d["stash"]["entries"].append({"item": {"id": "smg_mp5", "count": 1, "rounds": 4, "ammo": "ammo_9mm"}, "x": 0, "y": 12, "r": false})
+	d["loadout"]["primary"] = {"id": "rifle_warden", "count": 1}
+	d["loadout"]["backpack"]["contents"]["entries"].append({"item": {"id": "ammo_556", "count": 30}, "x": 0, "y": 0, "r": false})
+	return d
+
+func _count_retired(d: Dictionary) -> int:
+	var text := JSON.stringify(d)
+	var n := 0
+	for id in SaveMigration.retired():
+		n += text.count('"id":"%s"' % id)
+	return n
+
+func test_retired_items_are_refunded() -> void:
+	var v := func(id: String) -> int: return int(SaveMigration.retired()[id].value)
+	var round9 := int(ItemDB.get_def("ammo_9mm").value)
+	var stash_part: int = v.call("rifle_m4") + v.call("ammo_556") * 10 + v.call("smg_mp5") + round9 * 4
+	var carried_part: int = v.call("rifle_warden") + v.call("ammo_556") * 30
+	t.check(SaveMigration.retired().keys().all(func(id): return not ItemDB.has(id)), "retired items are out of the game")
+	t.check(v.call("rifle_m4") > 0, "and have a refund value")
+	var d := _v3_save()
+	t.check(_count_retired(d) == 4, "the test save holds four retired stacks")
+	var ammo_before := Profile.loadout.count_item("ammo_9mm")
+	var before := d.duplicate(true)
+	Profile.from_dict(d)
+	t.check(d == before, "the caller's save data is not altered")
+	t.eq(Profile.currency, 1000 + stash_part + carried_part, "stash, carried, nested and loaded rounds refunded in full")
+	t.eq(_count_retired(Profile.to_dict()), 0, "none left in the save")
+	t.check(Profile.loadout.slots.primary == null and Profile.loadout.slots.secondary != null, "only the retired gun is gone")
+	t.eq(Profile.loadout.count_item("ammo_9mm"), ammo_before, "kept items are untouched")
+	t.check(Profile.flags.has("retired_refund"), "the hub has something to announce")
+	Profile.from_dict(JSON.parse_string(JSON.stringify(Profile.to_dict())))
+	t.eq(Profile.currency, 1000 + stash_part + carried_part, "loading again pays nothing more")
+	Profile.from_dict(_v3_save(true))
+	t.eq(Profile.currency, 1000 + stash_part, "gear forfeited in an unfinished raid is not refunded")
+	t.check(Profile.loadout.is_empty(), "and that raid still resolves as MIA")
+	Profile.new_profile()
+
+func test_old_save_is_backed_up() -> void:
+	var text := JSON.stringify(_v3_save())
+	var f := FileAccess.open(Profile.save_path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+	var bak := Profile.save_path + ".v3.bak"
+	if FileAccess.file_exists(bak):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(bak))
+	t.check(Profile.load_save(), "old save loads")
+	t.eq(FileAccess.get_file_as_string(bak), text, "backup is byte for byte the old save")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(bak))
+	Profile.save()
+	t.check(Profile.load_save() and not FileAccess.file_exists(bak), "a current save makes no backup")
+	Profile.new_profile()

@@ -4,7 +4,7 @@ var t
 
 func test_footprint_and_rotation() -> void:
 	var g := InvGrid.new(5, 3)
-	var rifle := ItemStack.create("rifle_warden") # 5x2
+	var rifle := ItemStack.create("rifle_rem700") # 5x2
 	t.check(g.can_place(rifle, Vector2i(0, 0), false), "5x2 fits unrotated in 5x3")
 	t.check(not g.can_place(rifle, Vector2i(1, 0), false), "5x2 overflows when offset")
 	t.check(not g.can_place(rifle, Vector2i(0, 0), true), "rotated 2x5 does not fit 3 rows")
@@ -16,7 +16,7 @@ func test_footprint_and_rotation() -> void:
 
 func test_auto_rotation_finds_space() -> void:
 	var g := InvGrid.new(2, 5)
-	var rifle := ItemStack.create("rifle_warden")
+	var rifle := ItemStack.create("rifle_rem700")
 	t.check(g.add_auto(rifle), "5x2 rifle auto-rotates into a 2x5 grid")
 	t.check(g.find_entry(rifle).rot, "stored rotated")
 
@@ -94,14 +94,14 @@ func test_serialization_roundtrip() -> void:
 	l.add_auto(ItemStack.create("med_kit"))
 	var kit: ItemStack = l.find_stack(func(s): return s.id == "med_kit")
 	kit.uses = 2
-	var rifle := ItemStack.create("rifle_warden")
-	rifle.rounds = 7
+	var rifle := ItemStack.create("rifle_rem700")
+	rifle.rounds = 3
 	rifle.ammo_type = "ammo_762"
 	l.equip("primary", rifle)
 	l.equip("hands", ItemStack.create("val_centrifuge"))
 	var d: Dictionary = JSON.parse_string(JSON.stringify(l.to_dict()))
 	var l2 := Loadout.from_dict(d)
-	t.eq(l2.slots["primary"].rounds, 7, "rounds survive save")
+	t.eq(l2.slots["primary"].rounds, 3, "rounds survive save")
 	t.eq(l2.slots["primary"].ammo_type, "ammo_762", "ammo type survives save")
 	t.eq(l2.slots["backpack"].contents.count_of("elec_scanner"), 1, "bag contents survive save")
 	t.eq(l2.find_stack(func(s): return s.id == "med_kit").uses, 2, "medkit uses survive save")

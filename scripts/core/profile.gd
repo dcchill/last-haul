@@ -4,7 +4,7 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 const DEFAULT_PATH := "user://last_haul_profile.json"
 const STASH_W := 10
 const STASH_H := 18
@@ -236,7 +236,12 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	new_profile()
-	currency = int(d.get("currency", currency))
+	var version := int(d.get("version", 1))
+	var retired := {}
+	if version < 4:
+		d = d.duplicate(true)
+		retired = SaveMigration.retire_items(d)
+	currency = int(d.get("currency", currency)) + int(retired.get("refund", 0))
 	if d.has("stash"):
 		stash = InvGrid.from_dict(d["stash"])
 		stash.allow_bulky = true
@@ -249,7 +254,7 @@ func from_dict(d: Dictionary) -> void:
 	if d.has("loadout"):
 		loadout = Loadout.from_dict(d["loadout"])
 		# v3 added clothing slots. Older characters get the free settlement issue.
-		if int(d.get("version", 1)) < 3:
+		if version < 3:
 			issue_basic_clothing()
 	health = float(d.get("health", 100.0))
 	energy = clampf(float(d.get("energy", 100.0)), 0.0, 100.0)
@@ -272,6 +277,9 @@ func from_dict(d: Dictionary) -> void:
 						break
 	discoveries = Array(d.get("discoveries", []))
 	flags = d.get("flags", {})
+	# The hub tells the player once what was taken and paid for.
+	if int(retired.get("refund", 0)) > 0:
+		flags["retired_refund"] = retired
 	stats = d.get("stats", stats)
 	raid_counter = int(d.get("raid_counter", 0))
 	raid_in_progress = bool(d.get("raid_in_progress", false))
@@ -308,9 +316,21 @@ func load_save() -> bool:
 		push_error("Profile: save file is corrupt; keeping a backup and starting fresh")
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(save_path), ProjectSettings.globalize_path(save_path + ".corrupt"))
 		return false
+	var version := int(parsed.get("version", 1))
+	if version < SAVE_VERSION:
+		_backup_old_save(version)
 	from_dict(parsed)
 	changed.emit()
 	return true
+
+## Keeps the file as it was before an upgrade. Never replaces an earlier backup.
+func _backup_old_save(version: int) -> void:
+	var to := "%s.v%d.bak" % [save_path, version]
+	if FileAccess.file_exists(to):
+		to = "%s.v%d.%d.bak" % [save_path, version, int(Time.get_unix_time_from_system())]
+	var err := DirAccess.copy_absolute(ProjectSettings.globalize_path(save_path), ProjectSettings.globalize_path(to))
+	if err != OK:
+		push_error("Profile: could not back up the save before upgrading it (%d)" % err)
 
 func delete_save() -> void:
 	if has_save():

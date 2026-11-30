@@ -135,19 +135,19 @@ func test_weak_treatment_does_less() -> void:
 	t.eq(float(d.suppression), 40.0, "definitions aren't mutated")
 
 func test_cold_ammo_and_batteries() -> void:
-	t.eq(ItemThermal.ammo_mult("ammo_556", 15.0), 1.0, "ammo is fine at room temperature")
-	t.check(ItemThermal.ammo_mult("ammo_556", -35.0) > 1.3, "cold primers are less reliable")
+	t.eq(ItemThermal.ammo_mult("ammo_762x39", 15.0), 1.0, "ammo is fine at room temperature")
+	t.check(ItemThermal.ammo_mult("ammo_762x39", -35.0) > 1.3, "cold primers are less reliable")
 	t.check(ItemThermal.battery_capacity(-25.0) < 0.7, "cold batteries lose capacity")
 	t.eq(ItemThermal.battery_capacity(10.0), 1.0, "and recover when warm")
-	var gun := ItemStack.create("rifle_m4")
+	var gun := ItemStack.create("rifle_ak47")
 	var spare := ItemStack.create("maint_battery")
 	spare.temp_c = -25.0
 	Reliability.apply_maintenance("battery", gun, spare)
 	t.check(gun.battery < 0.75, "a frozen spare delivers less")
 
 func test_stack_merge_and_split_keep_state() -> void:
-	var a := ItemStack.create("ammo_556", 10)
-	var b := ItemStack.create("ammo_556", 10)
+	var a := ItemStack.create("ammo_762x39", 10)
+	var b := ItemStack.create("ammo_762x39", 10)
 	a.temp_c = 0.0
 	b.temp_c = 20.0
 	a.merge_from(b)

@@ -14,7 +14,7 @@ var _sell_list: VBoxContainer
 var _msg: Label
 
 const VENDORS := {
-	"Holt — Quartermaster": ["pistol_p9", "pistol_m1911", "smg_hornet", "smg_mp5", "shotgun_farmhand", "shotgun_double", "rifle_mini14", "rifle_rem700", "rifle_warden", "rifle_ak47", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_556", "ammo_762x39",
+	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39",
 		"armor_soft", "armor_plate", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse",
 		"maint_lube_general", "maint_lube_cold", "maint_clean", "maint_desiccant", "maint_warmer", "maint_battery"],
 	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_catalyst", "treat_serum"],
@@ -22,7 +22,7 @@ const VENDORS := {
 		"food_ration", "food_canned", "drink_water", "drink_electrolyte", "drink_thermos",
 		"case_improvised", "case_med", "case_weapon", "case_cooler"],
 }
-const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_556": 30, "ammo_762x39": 30, "med_bandage": 2}
+const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "med_bandage": 2}
 const SERVICES := [
 	{"id": "clinic_course", "name": "Clinical suppression course", "cost": 900, "effect": {"suppression": 50, "activity": -15},
 		"desc": "Supervised suppressant infusion. Strong suppression for your next deployment, and infection activity goes down."},
@@ -85,6 +85,24 @@ func _ready() -> void:
 	match initial_tab:
 		"operations": tabs.current_tab = 3
 		"medical": tabs.current_tab = 2
+	_show_refund()
+
+## Once after an upgrade: what was retired from this save, and what was paid for it.
+func _show_refund() -> void:
+	var r: Dictionary = Profile.flags.get("retired_refund", {})
+	if r.is_empty():
+		return
+	Profile.flags.erase("retired_refund")
+	Profile.save()
+	var lines := []
+	var gone: Dictionary = r.get("items", {})
+	for n in gone:
+		lines.append("%s x%d" % [n, int(gone[n])])
+	var dlg := AcceptDialog.new()
+	dlg.title = "Holt bought back retired gear"
+	dlg.dialog_text = "%s\n\nPaid at full value: %s" % ["\n".join(lines), UITheme.money(int(r.get("refund", 0)))]
+	add_child(dlg)
+	dlg.popup_centered()
 
 func _scroll_tab(title: String) -> VBoxContainer:
 	var sc := ScrollContainer.new()

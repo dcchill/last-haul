@@ -33,9 +33,9 @@ func test_room_temperature_is_reliable() -> void:
 		t.check(Reliability.chance(s) < 0.005, "%s is reliable in ordinary conditions (%.4f)" % [id, Reliability.chance(s)])
 
 func test_cold_hurts_neglected_rifle() -> void:
-	var neglected := _gun("rifle_m4", -20.0, 0.8, "general", 0.1)
-	var prepared := _gun("rifle_m4", -20.0, 0.0, "cold", 1.0)
-	var warm := _gun("rifle_m4", 15.0, 0.8, "general", 0.1)
+	var neglected := _gun("smg_hornet", -20.0, 0.8, "general", 0.1)
+	var prepared := _gun("smg_hornet", -20.0, 0.0, "cold", 1.0)
+	var warm := _gun("smg_hornet", 15.0, 0.8, "general", 0.1)
 	t.check(Reliability.chance(neglected) > Reliability.chance(warm) * 3.0, "cold makes a neglected rifle worse")
 	t.check(Reliability.chance(neglected) > Reliability.chance(prepared) * 8.0, "preparation matters (%.4f vs %.4f)" % [Reliability.chance(neglected), Reliability.chance(prepared)])
 	var bad := _failures(neglected, 2000, 11)
@@ -43,31 +43,31 @@ func test_cold_hurts_neglected_rifle() -> void:
 	t.check(bad > good * 5, "and shows up in actual stoppages (%d vs %d)" % [bad, good])
 
 func test_cold_lube_beats_general_lube() -> void:
-	var general := _gun("rifle_m4", -20.0, 0.1, "general", 1.0)
-	var cold := _gun("rifle_m4", -20.0, 0.1, "cold", 1.0)
+	var general := _gun("smg_hornet", -20.0, 0.1, "general", 1.0)
+	var cold := _gun("smg_hornet", -20.0, 0.1, "cold", 1.0)
 	t.check(Reliability.chance(cold) < Reliability.chance(general) * 0.4, "arctic lube works in deep cold")
 
 func test_weapons_differ() -> void:
 	var ak := _gun("rifle_ak47", -25.0, 0.3, "general", 0.6)
-	var m4 := _gun("rifle_m4", -25.0, 0.3, "general", 0.6)
+	var smg := _gun("smg_hornet", -25.0, 0.3, "general", 0.6)
 	var bolt := _gun("rifle_rem700", -25.0, 0.3, "general", 0.6)
-	t.check(Reliability.chance(ak) < Reliability.chance(m4), "a long-stroke AK shrugs off cold better than a DI carbine")
+	t.check(Reliability.chance(ak) < Reliability.chance(smg), "a long-stroke AK shrugs off cold better than a blowback SMG")
 	t.check(Reliability.chance(bolt) < Reliability.chance(ak), "a bolt action is simplest of all")
 
 func test_wet_and_frozen() -> void:
-	var dry := _gun("rifle_m4", -15.0, 0.1, "general", 0.8)
-	var wet := _gun("rifle_m4", -15.0, 0.1, "general", 0.8, 0.9)
+	var dry := _gun("smg_hornet", -15.0, 0.1, "general", 0.8)
+	var wet := _gun("smg_hornet", -15.0, 0.1, "general", 0.8, 0.9)
 	t.check(Reliability.chance(wet) > Reliability.chance(dry) * 1.5, "water in a freezing action is dangerous")
 
 func test_sustained_fire_heats() -> void:
-	var a := ItemStack.create("rifle_m4")
-	var lmg := ItemStack.create("lmg_m249")
+	var a := ItemStack.create("rifle_ak47")
+	var smg := ItemStack.create("smg_hornet")
 	var t0 := a.temp_c
 	for i in 90:
 		Reliability.on_shot(a)
-		Reliability.on_shot(lmg)
+		Reliability.on_shot(smg)
 	t.check(a.temp_c > t0 + 30.0, "firing heats the barrel (%.0f)" % a.temp_c)
-	t.check(lmg.temp_c < a.temp_c, "a heavier weapon heats more slowly")
+	t.check(smg.temp_c < a.temp_c, "pistol-calibre fire heats a gun more slowly")
 	var e := ThermalSample.new()
 	e.air_c = 10.0
 	var hot := a.temp_c
@@ -75,14 +75,14 @@ func test_sustained_fire_heats() -> void:
 	t.check(a.temp_c < hot and a.temp_c > 10.0, "and it cools gradually")
 
 func test_overheating_hurts_only_at_extremes() -> void:
-	var normal := _gun("rifle_m4", 90.0, 0.1, "general", 0.8)
-	var cooked := _gun("rifle_m4", 330.0, 0.1, "general", 0.8)
+	var normal := _gun("smg_hornet", 90.0, 0.1, "general", 0.8)
+	var cooked := _gun("smg_hornet", 330.0, 0.1, "general", 0.8)
 	t.check(Reliability.chance(normal) < 0.005, "an ordinary firefight's heat has no penalty")
 	t.check(Reliability.chance(cooked) > 0.02, "a cooked barrel does")
 	t.check(Reliability.heat_spread(cooked) > 0.0 and Reliability.heat_spread(normal) == 0.0, "extreme heat opens the group")
 
 func test_weapon_tracks_environment_slowly() -> void:
-	var s := ItemStack.create("rifle_m4")
+	var s := ItemStack.create("rifle_ak47")
 	s.temp_c = 20.0
 	var e := ThermalSample.new()
 	e.air_c = -15.0
@@ -100,7 +100,7 @@ func test_manual_actions_only_misfire() -> void:
 		t.check(Reliability.pick_stoppage(s, r) in ["fire", "frozen"], "manual action stoppage")
 
 func test_maintenance() -> void:
-	var s := _gun("rifle_m4", -20.0, 0.9, "general", 0.1, 0.7)
+	var s := _gun("smg_hornet", -20.0, 0.9, "general", 0.1, 0.7)
 	s.jam = "feed"
 	Reliability.apply_maintenance("clean", s)
 	t.eq(s.fouling, 0.0, "cleaning removes fouling")
@@ -115,7 +115,7 @@ func test_maintenance() -> void:
 	t.check(s.temp_c > 5.0, "warming pouch thaws")
 
 func test_optic_and_battery() -> void:
-	var s := ItemStack.create("rifle_m4")
+	var s := ItemStack.create("rifle_ak47")
 	s.temp_c = 10.0
 	t.check(Reliability.optic_on(s, true), "works when warm")
 	s.temp_c = -30.0

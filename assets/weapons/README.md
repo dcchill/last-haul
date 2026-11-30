@@ -14,7 +14,7 @@ Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppre
 | `shotgun` | Mason 12 Farmhand | Shotgun_1 | qt_shotgun1 | 1.00 m | bead |
 | `coachgun` | Double-Barrel Shotgun | Shotgun_SawedOff | qt_sawedoff | 0.72 m | bead |
 
-`m16`, `mp5`, `m249` and `mini14` have no asset yet and use the procedural fallback.
+Only `pistol`, `smg`, `ak47`, `rem700` and `shotgun` are in the game. `m1911`, `m4`, `rifle` and `coachgun` belong to retired weapons and are kept on disk unused.
 
 Each folder has:
 - `<model>.glb` with `Body`, `Mag` and `Action` objects. Action is an empty anchor when the charging handle isn't a separate piece. Guns loaded one round at a time (`round` in the JSON) get a procedural shell or cartridge for `Mag`.

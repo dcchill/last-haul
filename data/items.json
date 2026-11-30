@@ -1,17 +1,6 @@
 {
   "version": 1,
   "items": {
-    "rifle_warden": {
-      "name": "MR-7 Warden", "short": "MR-7", "category": "weapon", "w": 5, "h": 2, "weight": 4.4, "value": 2600, "rarity": "rare",
-      "desc": "Semi-automatic marksman rifle on a wooden hunting stock, with plain iron sights. Heavy 7.62 rounds punch through armor and light cover. Every shot is loud and kicks hard, so you have to make each one count.",
-      "weapon": {
-        "slot": "primary", "caliber": "762", "mode": "semi", "rpm": 280, "mag": 10,
-        "reload": 2.6, "reload_empty": 3.3, "reload_style": "mag",
-        "recoil_v": 3.4, "recoil_h": 0.7, "recoil_recover": 9.0,
-        "spread_hip": 3.2, "spread_ads": 0.04, "spread_move": 2.5, "bloom": 0.0,
-        "ads_time": 0.34, "ads_fov": 42, "noise": 110, "handling": 0.8, "model": "rifle"
-      }
-    },
     "smg_hornet": {
       "name": "K-45 Hornet", "short": "K-45", "category": "weapon", "w": 3, "h": 2, "weight": 2.7, "value": 1400, "rarity": "uncommon",
       "desc": "Compact automatic submachine gun firing subsonic .45. Controllable bursts and a fast reload suit room clearing, and it is quieter than most. The low-penetration rounds bounce off armored tissue.",
@@ -46,59 +35,15 @@
       }
     },
 
-    "rifle_m4": {
-      "name": "M4A1 Carbine", "short": "M4", "category": "weapon", "w": 4, "h": 2, "weight": 3.2, "value": 3400, "rarity": "rare",
-      "desc": "Fully automatic 5.56 carbine left behind by the checkpoint garrison. It is a bare rifle with fixed iron sights. It handles well, recoil stays controllable, and it chews through ammunition.",
-      "weapon": {
-        "slot": "primary", "caliber": "556", "mode": "auto", "rpm": 800, "mag": 30,
-        "reload": 2.3, "reload_empty": 2.9, "reload_style": "mag",
-        "recoil_v": 1.25, "recoil_h": 0.5, "recoil_recover": 7.0,
-        "spread_hip": 2.6, "spread_ads": 0.3, "spread_move": 1.6, "bloom": 0.08,
-        "ads_time": 0.22, "ads_fov": 55, "noise": 105, "handling": 1.1, "model": "m4", "sound": "carbine"
-      }
-    },
-    "rifle_m16": {
-      "name": "M16A4 Rifle", "short": "M16", "category": "weapon", "w": 5, "h": 2, "weight": 3.8, "value": 3200, "rarity": "rare",
-      "desc": "Full-length 5.56 service rifle with carry-handle iron sights. Its three-round burst and long barrel make it accurate at range, but it is slower to bring up than the carbine.",
-      "weapon": {
-        "slot": "primary", "caliber": "556", "mode": "burst", "burst": 3, "rpm": 800, "mag": 30,
-        "reload": 2.5, "reload_empty": 3.1, "reload_style": "mag",
-        "recoil_v": 1.3, "recoil_h": 0.4, "recoil_recover": 8.0,
-        "spread_hip": 3.0, "spread_ads": 0.15, "spread_move": 2.0, "bloom": 0.05,
-        "ads_time": 0.27, "ads_fov": 50, "noise": 110, "handling": 0.9, "model": "m16", "sound": "carbine"
-      }
-    },
     "rifle_ak47": {
       "name": "AK-47", "short": "AK", "category": "weapon", "w": 4, "h": 2, "weight": 4.3, "value": 2900, "rarity": "rare",
-      "desc": "Wood-furnished 7.62x39 automatic rifle traded in through the survivor camps. It hits harder than 5.56 and keeps working when it is filthy. It also climbs hard on full auto, and its iron sights are crude.",
+      "desc": "Wood-furnished 7.62x39 automatic rifle traded in through the survivor camps. It hits hard and keeps working when it is filthy. It also climbs hard on full auto, and its iron sights are crude.",
       "weapon": {
         "slot": "primary", "caliber": "762x39", "mode": "auto", "rpm": 600, "mag": 30,
         "reload": 2.5, "reload_empty": 3.2, "reload_style": "mag",
         "recoil_v": 1.9, "recoil_h": 0.9, "recoil_recover": 6.5,
         "spread_hip": 3.0, "spread_ads": 0.5, "spread_move": 1.8, "bloom": 0.12,
         "ads_time": 0.25, "ads_fov": 58, "noise": 112, "handling": 0.95, "model": "ak47", "sound": "ak", "cycle_action": true
-      }
-    },
-    "smg_mp5": {
-      "name": "MP5 Submachine Gun", "short": "MP5", "category": "weapon", "w": 3, "h": 2, "weight": 2.9, "value": 1900, "rarity": "uncommon",
-      "desc": "MedTac security's 9mm submachine gun. Smooth, accurate and easy to control, with plain ring sights. 9mm penetrates poorly against armored tissue.",
-      "weapon": {
-        "slot": "primary", "caliber": "9mm", "mode": "auto", "rpm": 800, "mag": 30,
-        "reload": 2.1, "reload_empty": 2.7, "reload_style": "mag",
-        "recoil_v": 0.7, "recoil_h": 0.45, "recoil_recover": 7.0,
-        "spread_hip": 2.2, "spread_ads": 0.45, "spread_move": 1.1, "bloom": 0.1,
-        "ads_time": 0.18, "ads_fov": 60, "noise": 70, "handling": 1.25, "model": "mp5", "sound": "pistol"
-      }
-    },
-    "pistol_m1911": {
-      "name": "M1911 Pistol", "short": "1911", "category": "weapon", "w": 2, "h": 1, "weight": 1.1, "value": 650, "rarity": "uncommon",
-      "desc": "Old steel .45 sidearm with wooden grips. It holds only seven rounds, but each one lands harder than the P9's 9mm, and it shares ammunition with the K-45.",
-      "weapon": {
-        "slot": "secondary", "caliber": "45", "mode": "semi", "rpm": 380, "mag": 7,
-        "reload": 1.6, "reload_empty": 2.0, "reload_style": "mag", "slide": true,
-        "recoil_v": 2.2, "recoil_h": 0.7, "recoil_recover": 9.0,
-        "spread_hip": 2.0, "spread_ads": 0.5, "spread_move": 1.0, "bloom": 0.0,
-        "ads_time": 0.16, "ads_fov": 64, "noise": 75, "handling": 1.3, "model": "m1911", "sound": "pistol"
       }
     },
     "rifle_rem700": {
@@ -110,39 +55,6 @@
         "recoil_v": 4.2, "recoil_h": 0.8, "recoil_recover": 8.0,
         "spread_hip": 3.6, "spread_ads": 0.02, "spread_move": 2.8, "bloom": 0.0,
         "ads_time": 0.38, "ads_fov": 40, "noise": 115, "handling": 0.75, "model": "rem700", "sound": "rifle"
-      }
-    },
-    "lmg_m249": {
-      "name": "M249 SAW", "short": "M249", "category": "weapon", "w": 6, "h": 2, "weight": 8.0, "value": 5600, "rarity": "epic",
-      "desc": "Belt-fed 5.56 light machine gun from the checkpoint. A 100-round box keeps it firing longer than anything else, but it is heavy, slow to aim and slow to reload, and everything for a long way hears it.",
-      "weapon": {
-        "slot": "primary", "caliber": "556", "mode": "auto", "rpm": 750, "mag": 100,
-        "reload": 5.4, "reload_empty": 6.2, "reload_style": "mag",
-        "recoil_v": 1.1, "recoil_h": 0.7, "recoil_recover": 5.0,
-        "spread_hip": 4.2, "spread_ads": 0.6, "spread_move": 3.0, "bloom": 0.06,
-        "ads_time": 0.42, "ads_fov": 55, "noise": 118, "handling": 0.6, "model": "m249", "sound": "lmg"
-      }
-    },
-    "rifle_mini14": {
-      "name": "Mini-14 Ranch Rifle", "short": "MINI", "category": "weapon", "w": 5, "h": 2, "weight": 3.0, "value": 1800, "rarity": "uncommon",
-      "desc": "Semi-automatic 5.56 ranch rifle from an abandoned farm. It is light, accurate and gentle on the shoulder. It uses the same rounds as the military rifles but fires only as fast as you pull the trigger.",
-      "weapon": {
-        "slot": "primary", "caliber": "556", "mode": "semi", "rpm": 380, "mag": 20,
-        "reload": 2.4, "reload_empty": 3.0, "reload_style": "mag",
-        "recoil_v": 1.5, "recoil_h": 0.4, "recoil_recover": 9.0,
-        "spread_hip": 2.9, "spread_ads": 0.12, "spread_move": 2.0, "bloom": 0.0,
-        "ads_time": 0.28, "ads_fov": 50, "noise": 108, "handling": 0.95, "model": "mini14", "sound": "carbine"
-      }
-    },
-    "shotgun_double": {
-      "name": "Double-Barrel Shotgun", "short": "2BBL", "category": "weapon", "w": 4, "h": 1, "weight": 3.2, "value": 700, "rarity": "common",
-      "desc": "Sawn-off farmhouse 12 gauge: twin barrels cut short and a stock cut down to a grip. You get two quick shots, then break it open and reload. It is cheap and brutal up close.",
-      "weapon": {
-        "slot": "primary", "caliber": "12g", "mode": "semi", "rpm": 300, "mag": 2,
-        "reload": 0.45, "reload_start": 0.5, "reload_style": "shell",
-        "recoil_v": 6.5, "recoil_h": 1.4, "recoil_recover": 6.5,
-        "spread_hip": 1.8, "spread_ads": 0.5, "spread_move": 1.0, "bloom": 0.0,
-        "ads_time": 0.22, "ads_fov": 64, "noise": 95, "handling": 1.05, "model": "coachgun", "sound": "shotgun"
       }
     },
 
@@ -172,14 +84,9 @@
       "ammo": {"caliber": "12g", "damage": 92, "pen": 32, "pellets": 1, "spread": 0.35, "velocity": 450, "falloff": [30, 90, 0.6]}
     },
 
-    "ammo_556": {
-      "name": "5.56 NATO", "short": "5.56", "category": "ammo", "w": 1, "h": 1, "weight": 0.012, "value": 9, "rarity": "uncommon", "stack": 60,
-      "desc": "Military intermediate rounds from the checkpoint stores. Fast and flat-shooting, they cut through light armor and plaster.",
-      "ammo": {"caliber": "556", "damage": 44, "pen": 30, "pellets": 1, "spread": 1.0, "velocity": 900, "falloff": [60, 220, 0.7]}
-    },
     "ammo_762x39": {
       "name": "7.62x39", "short": "7.62S", "category": "ammo", "w": 1, "h": 1, "weight": 0.016, "value": 10, "rarity": "uncommon", "stack": 60,
-      "desc": "Steel-cased intermediate rounds for the AK. Heavier than 5.56 and slower, and they still punch through plating at close range.",
+      "desc": "Steel-cased intermediate rounds for the AK. Heavy and slow, and they still punch through plating at close range.",
       "ammo": {"caliber": "762x39", "damage": 52, "pen": 28, "pellets": 1, "spread": 1.0, "velocity": 700, "falloff": [50, 180, 0.65]}
     },
 

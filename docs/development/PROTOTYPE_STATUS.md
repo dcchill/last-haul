@@ -21,7 +21,7 @@ Test suites: `test_inventory` (grids, rotation, stacks, bulky rules, nesting, se
 | Inventory | Grid footprints, rotation, stacking/split/merge, nested bags, equipment slots, weight and value, drag-and-drop UI, quick-move, context menu, ground drop. |
 | Loot | 34 data-defined items across all required categories (`data/items.json`); 14 loot tables (`data/loot_tables.json`) seeded per raid. |
 | Hauling | Comfortable 30 kg / limit 55 kg with speed and stamina penalties; bulky salvage carried in both hands (weapon holstered, slower, no jump, droppable with G). |
-| Weapons | MR-7 semi marksman (scope), K-45 auto SMG (red dot, quiet, low penetration), Mason 12 pump shotgun (per-shell reload, pump cycle, buckshot/slug), P9 sidearm. Magazine/tube ammo, tactical +1, ammo-type switching, ADS, recoil with partial recovery, spread/bloom, switching. |
+| Weapons | K-45 auto SMG (quiet, low penetration), AK-47, Mason 12 pump shotgun (per-shell reload, pump cycle, buckshot/slug), Model 700 bolt-action, P9 sidearm. Other guns were retired in save v4, which refunds them (`SaveMigration`). Magazine/tube ammo, tactical +1, ammo-type switching, ADS, recoil with partial recovery, spread/bloom, switching. |
 | Ballistics and damage | Stepped projectiles with drop and falloff; hit zones via hitboxes; armor penetration thresholds (front-only dermal plating); penetration through plaster/wood/sheet metal; shared `DamageInfo`. |
 | Infected | Runner, Stalker and Brute with distinct perception, decisions, silhouettes and procedural animation (see table below). |
 | Perception | Vision cone + line of sight with awareness build-up (crouch, stillness, flashlight matter); occlusion-aware hearing via bounded `Stimuli`; investigate → search → return; F3 shows state and reason. |

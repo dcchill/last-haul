@@ -32,11 +32,11 @@ func test_underdressed_in_freezing_raid_declines() -> void:
 	t.check(dressed.core_c > b.core_c + 1.0, "proper clothing changes the outcome (%.1f vs %.1f)" % [dressed.core_c, b.core_c])
 
 func test_neglected_rifle_fails_more_than_prepared() -> void:
-	var neglected := ItemStack.create("rifle_m4")
+	var neglected := ItemStack.create("smg_hornet")
 	neglected.temp_c = -25.0
 	neglected.fouling = 0.8
 	neglected.moisture = 0.7
-	var prepared := ItemStack.create("rifle_m4")
+	var prepared := ItemStack.create("smg_hornet")
 	prepared.temp_c = -25.0
 	Reliability.apply_maintenance("clean", prepared)
 	Reliability.apply_maintenance("lube_cold", prepared)

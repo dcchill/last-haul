@@ -136,3 +136,29 @@ func _aabb(root: Node3D) -> AABB:
 		out = b if first else out.merge(b)
 		first = false
 	return out
+
+const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
+
+func test_roster() -> void:
+	var ids: Array = ItemDB.items.keys().filter(func(id): return ItemDB.items[id].has("weapon"))
+	ids.sort()
+	t.eq(ids, ROSTER, "the five weapons of the game")
+	for id in ItemDB.items:
+		if ItemDB.items[id].has("ammo"):
+			var cal: String = ItemDB.items[id].ammo.caliber
+			t.check(ids.any(func(w): return ItemDB.weapon(w).caliber == cal), "something fires %s" % id)
+	for table in ItemDB.loot_tables:
+		for e in ItemDB.loot_tables[table].entries:
+			t.check(ItemDB.has(e[0]), "%s: %s exists" % [table, e[0]])
+	var vendors: Dictionary = load("res://scripts/ui/hub.gd").VENDORS
+	for v in vendors:
+		for id in vendors[v]:
+			t.check(ItemDB.has(id), "%s sells a real item (%s)" % [v, id])
+
+## Stats as they were before attachments existed. A bare gun must keep them exactly.
+func test_bare_weapons_match_the_recorded_stats() -> void:
+	var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/bare_weapons.json"))
+	t.eq(rec.size(), ROSTER.size(), "every weapon is recorded")
+	for id in rec:
+		t.eq(float(ItemDB.get_def(id).weight), float(rec[id].weight), "%s weight" % id)
+		t.check(ItemDB.weapon(id) == rec[id].weapon, "%s weapon block" % id)

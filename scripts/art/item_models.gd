@@ -165,14 +165,14 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 			mk.box("polymer", Vector3(0, 0.39, 0), Vector3(0.18, 0.03, 0.03), 0.01)
 			for x in [-0.25, 0.25]:
 				mk.box("steel", Vector3(x, 0.28, 0), Vector3(0.03, 0.06, 0.1))
-		"ammo_556", "ammo_762x39":
-			var band2: String = "fabric_green" if id == "ammo_556" else "fabric_red"
+		"ammo_762x39":
+			var band2: String = "fabric_red"
 			mk.box("cardboard", Vector3(0, 0.035, 0), Vector3(0.12, 0.07, 0.075), 0.004)
 			mk.box(band2, Vector3(0, 0.035, 0), Vector3(0.122, 0.03, 0.077))
 			for i in 3:
 				var bx := -0.03 + i * 0.03
 				mk.tube("brass", Vector3(bx, 0.007, 0.06), Vector3(bx, 0.007, 0.1), 0.007, 0.007, 6)
-				mk.tube("steel" if id == "ammo_556" else "rust", Vector3(bx, 0.007, 0.1), Vector3(bx, 0.007, 0.125), 0.005, 0.001, 6)
+				mk.tube("rust", Vector3(bx, 0.007, 0.1), Vector3(bx, 0.007, 0.125), 0.005, 0.001, 6)
 		"treat_catalyst":
 			mk.tube("metal_grey", Vector3(-0.08, 0.02, 0), Vector3(0.0, 0.02, 0), 0.02, 0.02, 8)
 			mk.tube("bio_glow", Vector3(0.0, 0.02, 0), Vector3(0.05, 0.02, 0), 0.016, 0.016, 8)
