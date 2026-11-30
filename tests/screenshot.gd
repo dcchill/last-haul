@@ -598,7 +598,6 @@ func _view_raid(spec: String) -> void:
 			await get_tree().process_frame
 		print("PERF fps=", Engine.get_frames_per_second(), " infected=", r.infected.size(), " draw_calls=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " nodes=", get_tree().get_node_count(), " containers=", r.zone.containers.size(), " spawns=", r.zone.enemy_spawns.size(), " extracts=", r.zone.extractions.map(func(e): return e.extract_id))
 	if "p" in flags:
-		print("DRESSING ", r.zone.get("dressing_stats"))
 		var near: Array = r.zone.find_children("*", "Decal", true, false)
 		near.sort_custom(func(x, y): return x.global_position.distance_to(r.player.global_position) < y.global_position.distance_to(r.player.global_position))
 		for dcl in near.slice(0, 4):

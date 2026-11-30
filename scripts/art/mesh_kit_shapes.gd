@@ -1,3 +1,4 @@
+@tool
 class_name MeshKitShapes
 extends RefCounted
 ## Reusable 2D profiles for MeshKit.extrude.

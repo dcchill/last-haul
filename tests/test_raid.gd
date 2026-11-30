@@ -74,9 +74,6 @@ func test_raid_builds_and_navigates() -> void:
 	for id in ["north", "south", "helipad"]:
 		t.check(id in ids, "extraction %s exists" % id)
 	t.check(r.zone.containers.size() >= 250, "searchable containers (%d)" % r.zone.containers.size())
-	var dressed: Dictionary = r.zone.dressing_stats
-	print("  neighborhood props: ", dressed.placed, "/", dressed.total, " loot: ", dressed.loot, " skipped: ", dressed.skipped)
-	t.eq(dressed.placed, dressed.total, "every neighborhood prop found a free spot")
 	t.check(r.zone.enemy_spawns.size() >= 70, "infected spawn points (%d)" % r.zone.enemy_spawns.size())
 	t.check(r.infected.size() >= 20, "infected spawned (%d)" % r.infected.size())
 	var kinds := {}
@@ -98,7 +95,7 @@ func test_insertions_and_extracts() -> void:
 	var lm: Dictionary = r.zone.landmarks
 	var ids: Array = r.zone.extractions.map(func(e): return e.extract_id)
 	t.check("drain" in ids, "storm drain extract present when the diary is known")
-	for ins in ZonePerimeter.INSERTIONS:
+	for ins in r.zone.insertions:
 		var p: Vector3 = ins.pos
 		var nearest := INF
 		for e in r.zone.extractions:

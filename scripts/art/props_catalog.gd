@@ -1,3 +1,4 @@
+@tool
 class_name PropsCatalog
 extends RefCounted
 ## Hand-modelled props from the 200-prop catalog (tools/props/catalog.py), keyed by catalog key.

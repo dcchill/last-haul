@@ -56,22 +56,22 @@ The cmodel GLBs use flat-shaded per-face palettes. They are adapted in engine ra
 - `InfectedModels._matte` (`kind` "infected" or "survivor") and `WeaponModels._matte` desaturate the palette with `Mats.weathered_palette` and switch to linear filtering. Every face samples the centre of its swatch, so swatches don't bleed into each other.
 - They add `Mats.grime_pass(kind)` as the material's `next_pass`. This is a multiply-blend shader ([shaders/grime_pass.gdshader](../shaders/grime_pass.gdshader)) that adds object-space grime and caked filth low on the body.
 - Infected also get sickly yellow-green mottling, dried stains, a darker value and a damp sheen.
-- Infected meshes render on `GrungeDecals.CHARACTER_LAYER` (bit 12), so world decals never paint onto them. Bits 10 and 11 belong to the DPM first-person body.
+- Infected meshes render on `Zone.CHARACTER_LAYER` (bit 12), so world decals never paint onto them. Bits 10 and 11 belong to the DPM first-person body.
 
 ## Story decals
 
-[scripts/world/grunge_decals.gd](../scripts/world/grunge_decals.gd) runs once per build and places Godot `Decal` nodes.
+Story decals are `Decal` nodes in the map scenes (see [map_editing.md](map_editing.md)).
 
 **Placement:**
 
-- **Rooms:** each room is seeded by its position, so a room shows the same history every raid.
+- **Rooms:** a room shows the same history every raid.
   - Most rooms get floor grime.
-  - Leaks, drips and streaks run down solid wall. Placement uses `Interiors._solid_spans`, so nothing crosses a door or window.
+  - Leaks, drips and streaks run down solid wall. Nothing crosses a door or window.
   - Clinical and contamination recipes get blood pools, or drag smears that point at the door.
   - The odd scorch mark.
-- **Facades:** leaks down the outside of every `bld` footprint.
+- **Facades:** leaks down the outside of every building.
 
-**Budget:** `MAX_DECALS` (2600) caps the total. Decals fade from 32 m, so only a few dozen draw at once.
+**Budget:** stay under about 2,600 in total. Decals fade from 32 m, so only a few dozen draw at once.
 
 **Textures:** decal textures are RGBA images. The `DECALS` table in the same prep tool builds them from CC0 masks, and recolours those masks for blood and scorch.
 
@@ -80,10 +80,17 @@ The cmodel GLBs use flat-shaded per-face palettes. They are adapted in engine ra
 **Environment.** `ZonePerimeter._environment()` sets up:
 
 - dense exponential depth fog in the zone's colour
-- weak sky ambient
+- weak sky ambient, from the overcast sky below
 - AgX tone mapping and SSAO
 - bloom only on real lights (threshold 0.9)
 - thin volumetric haze, so flashlight and practical beams read
+
+**Sky.** [shaders/sky_overcast.gdshader](../shaders/sky_overcast.gdshader) draws a heavy overcast: two drifting cloud layers with darker bellies, and a pale patch where the sun is hidden. The patch follows the sun light, so it always agrees with the shadows. Drift speed follows the raid's wind.
+
+- **Horizon.** The shader fogs its own horizon with the district's outdoor fog colour, including the fog's sun glow, so fogged geometry meets the sky without a seam. `fog_sky_affect` stays at 0; engine sky fog would paint over the clouds. Indoors, the sky keeps the outdoor colour.
+- **Conditions.** `ZonePerimeter.SKY_LOOKS` holds the day and dusk sky, sun and ambient values. `sky_look()` adjusts them for fog (cloud washes out) and for rain or snow (darker or paler cloud, weaker sun, softer shadows, no sun glow in the fog).
+- **Ambient light.** Set it with `ambient_gain`, which scales only the sky's ambient map. `Environment.ambient_light_energy` has no visible effect on sky ambient at the default graphics settings; it drives the SDFGI fill lights.
+- **Cost.** `ZoneGrade` sets the horizon colour and drift time as global shader uniforms (`lh_sky_horizon`, `lh_sky_time`). Don't use `TIME` in the sky shader or set its material parameters every frame, because both rebuild the ambient map.
 
 **Per-zone grade.** [scripts/world/zone_grade.gd](../scripts/world/zone_grade.gd) blends a mood for each district by camera position, with 35 m soft edges.
 
@@ -106,8 +113,8 @@ Dusk darkens every mood toward near-black fog. The grade node also emits indoor 
 
 **Practical lights:**
 
-- **Ceiling fixtures:** `BuildingKit.light()` shifts near-white light toward a stale fluorescent green-yellow at 85% energy. About a third of ceiling and emergency fixtures flicker ([scripts/world/flicker.gd](../scripts/world/flicker.gd)).
-- **Streetlights:** every third one is a sodium practical (`ZonePerimeter.prop`).
+- **Ceiling fixtures:** near-white light is shifted toward a stale fluorescent green-yellow at 85% energy. About a third of ceiling and emergency fixtures flicker ([scripts/world/flicker.gd](../scripts/world/flicker.gd)).
+- **Streetlights:** every third one is a `streetlight_lit` prop, whose sodium light is added by `ZonePerimeter.prop_at`.
 - **Flashlight:** warm, with visible falloff and volumetric fog energy, so the beam shows.
 
 ## Screen treatment

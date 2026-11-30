@@ -1,0 +1,813 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_wnssv"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/hollis_farm_mesh.res" id="2_c0iu3"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="3_tt2bx"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/hollis_farm_interior.res" id="4_f8uns"]
+[ext_resource type="ArrayOccluder3D" path="res://scenes/maps/outbreak_perimeter/meshes/hollis_farm_occluder.res" id="5_ddpme"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="6_rctsw"]
+[ext_resource type="Script" path="res://scripts/world/map/map_furniture.gd" id="7_6k4x1"]
+[ext_resource type="Script" path="res://scripts/world/map/map_container.gd" id="8_n0ck0"]
+[ext_resource type="Script" path="res://scripts/world/map/map_loose.gd" id="9_gdl5q"]
+[ext_resource type="Script" path="res://scripts/world/map/map_door.gd" id="10_8u4e4"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mark.gd" id="11_yds8b"]
+[ext_resource type="Script" path="res://scripts/world/map/map_sign.gd" id="12_ecwhc"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/grime_patch.png" id="13_tbcb5"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/leak_stain.png" id="14_fyoak"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/scorch.png" id="15_2tqeh"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/streaks.png" id="16_0qhpq"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/drips.png" id="17_w0uc5"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/drips_b.png" id="18_7os2a"]
+[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="19_7q86c"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_57v5t"]
+size = Vector3(11, 0.1, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lmxg1"]
+size = Vector3(5, 0.08, 9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e5r43"]
+size = Vector3(2.5, 2.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1oypv"]
+size = Vector3(1.25, 0.7, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vuyh6"]
+size = Vector3(1.15, 2.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_02n0w"]
+size = Vector3(1.2, 0.95, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bob6t"]
+size = Vector3(1.2, 0.45, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4k78x"]
+size = Vector3(1.8, 2.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v7imw"]
+size = Vector3(1.9, 2.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8fj5o"]
+size = Vector3(0.3, 2.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sy26t"]
+size = Vector3(0.3, 0.95, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ve6ff"]
+size = Vector3(0.3, 0.45, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jwon8"]
+size = Vector3(0.3, 2.8, 4.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4aqhv"]
+size = Vector3(0.2, 2.8, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hoi80"]
+size = Vector3(0.2, 0.7, 1.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tqes6"]
+size = Vector3(0.2, 2.8, 1.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eij6o"]
+size = Vector3(0.5, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dnmek"]
+size = Vector3(4, 0.5, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j7jc5"]
+size = Vector3(5, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uxfgy"]
+size = Vector3(0.2, 2.8, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qwuud"]
+size = Vector3(0.2, 1, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3ks40"]
+size = Vector3(0.2, 0.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l0nt0"]
+size = Vector3(0.2, 2.8, 4.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3sjqc"]
+size = Vector3(11, 0.2, 6.836637)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0homs"]
+size = Vector3(3.4183185, 0.2, 9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wdnds"]
+size = Vector3(1.2, 2.8, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1vxwv"]
+size = Vector3(1.25, 0.7, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o4h2b"]
+size = Vector3(2.25, 2.8, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_euahm"]
+size = Vector3(0.55, 2.8, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cs24i"]
+size = Vector3(1, 2.8, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rtpyp"]
+size = Vector3(2.6, 0.5, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6yl8g"]
+size = Vector3(2.9, 2.8, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bg8bh"]
+size = Vector3(4.5, 2.8, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nawxq"]
+size = Vector3(0.12, 2.8, 3.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m0a1n"]
+size = Vector3(0.12, 2.8, 3.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hvba2"]
+size = Vector3(0.12, 0.7, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rvvk7"]
+size = Vector3(0.12, 2.8, 0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a74v3"]
+size = Vector3(0.12, 2.8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6orfu"]
+size = Vector3(0.12, 0.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jtds0"]
+size = Vector3(0.12, 2.8, 1.7)
+
+[node name="Hollis Farm" type="Node3D" unique_id=1801074405]
+script = ExtResource("1_wnssv")
+map_title = "Hollis Farm"
+footprint = Rect2(0, 0, 16, 10)
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=68382800]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.3
+
+[node name="Box" type="CollisionShape3D" parent="Body" unique_id=519414511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.01, 5)
+shape = SubResource("BoxShape3D_57v5t")
+
+[node name="Box2" type="CollisionShape3D" parent="Body" unique_id=161241752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 5.5)
+shape = SubResource("BoxShape3D_lmxg1")
+
+[node name="Box3" type="CollisionShape3D" parent="Body" unique_id=818211943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 1.4, 10)
+shape = SubResource("BoxShape3D_e5r43")
+
+[node name="Box4" type="CollisionShape3D" parent="Body" unique_id=881230371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.125, 2.45, 10)
+shape = SubResource("BoxShape3D_1oypv")
+
+[node name="Box5" type="CollisionShape3D" parent="Body" unique_id=398620010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.325, 1.4, 10)
+shape = SubResource("BoxShape3D_vuyh6")
+
+[node name="Box6" type="CollisionShape3D" parent="Body" unique_id=1296744947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.475, 10)
+shape = SubResource("BoxShape3D_02n0w")
+
+[node name="Box7" type="CollisionShape3D" parent="Body" unique_id=1420245312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.575, 10)
+shape = SubResource("BoxShape3D_bob6t")
+
+[node name="Box8" type="CollisionShape3D" parent="Body" unique_id=1588882339]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.4, 10)
+shape = SubResource("BoxShape3D_4k78x")
+
+[node name="Box9" type="CollisionShape3D" parent="Body" unique_id=305946463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.475, 10)
+shape = SubResource("BoxShape3D_02n0w")
+
+[node name="Box10" type="CollisionShape3D" parent="Body" unique_id=1218804939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.575, 10)
+shape = SubResource("BoxShape3D_bob6t")
+
+[node name="Box11" type="CollisionShape3D" parent="Body" unique_id=1834854829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 1.4, 10)
+shape = SubResource("BoxShape3D_v7imw")
+
+[node name="Box12" type="CollisionShape3D" parent="Body" unique_id=300311989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.4, 0)
+shape = SubResource("BoxShape3D_v7imw")
+
+[node name="Box13" type="CollisionShape3D" parent="Body" unique_id=985807236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.475, 0)
+shape = SubResource("BoxShape3D_02n0w")
+
+[node name="Box14" type="CollisionShape3D" parent="Body" unique_id=428058212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.575, 0)
+shape = SubResource("BoxShape3D_bob6t")
+
+[node name="Box15" type="CollisionShape3D" parent="Body" unique_id=1305653308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.4, 0)
+shape = SubResource("BoxShape3D_4k78x")
+
+[node name="Box16" type="CollisionShape3D" parent="Body" unique_id=1127736972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.475, 0)
+shape = SubResource("BoxShape3D_02n0w")
+
+[node name="Box17" type="CollisionShape3D" parent="Body" unique_id=1248577125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.575, 0)
+shape = SubResource("BoxShape3D_bob6t")
+
+[node name="Box18" type="CollisionShape3D" parent="Body" unique_id=1733869097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.4, 0)
+shape = SubResource("BoxShape3D_4k78x")
+
+[node name="Box19" type="CollisionShape3D" parent="Body" unique_id=28113167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.475, 0)
+shape = SubResource("BoxShape3D_02n0w")
+
+[node name="Box20" type="CollisionShape3D" parent="Body" unique_id=1124189481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.575, 0)
+shape = SubResource("BoxShape3D_bob6t")
+
+[node name="Box21" type="CollisionShape3D" parent="Body" unique_id=612612492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 1.4, 0)
+shape = SubResource("BoxShape3D_v7imw")
+
+[node name="Box22" type="CollisionShape3D" parent="Body" unique_id=283625646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.7)
+shape = SubResource("BoxShape3D_8fj5o")
+
+[node name="Box23" type="CollisionShape3D" parent="Body" unique_id=145533565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 2)
+shape = SubResource("BoxShape3D_sy26t")
+
+[node name="Box24" type="CollisionShape3D" parent="Body" unique_id=344036547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.575, 2)
+shape = SubResource("BoxShape3D_ve6ff")
+
+[node name="Box25" type="CollisionShape3D" parent="Body" unique_id=620408282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 5)
+shape = SubResource("BoxShape3D_jwon8")
+
+[node name="Box26" type="CollisionShape3D" parent="Body" unique_id=326322620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 8)
+shape = SubResource("BoxShape3D_sy26t")
+
+[node name="Box27" type="CollisionShape3D" parent="Body" unique_id=2002048524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.575, 8)
+shape = SubResource("BoxShape3D_ve6ff")
+
+[node name="Box28" type="CollisionShape3D" parent="Body" unique_id=405922340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 9.3)
+shape = SubResource("BoxShape3D_8fj5o")
+
+[node name="Box29" type="CollisionShape3D" parent="Body" unique_id=395565303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.4, 3.5)
+shape = SubResource("BoxShape3D_4aqhv")
+
+[node name="Box30" type="CollisionShape3D" parent="Body" unique_id=1182666189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.45, 7.625)
+shape = SubResource("BoxShape3D_hoi80")
+
+[node name="Box31" type="CollisionShape3D" parent="Body" unique_id=632332974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.4, 9.125)
+shape = SubResource("BoxShape3D_tqes6")
+
+[node name="Box32" type="CollisionShape3D" parent="Body" unique_id=676558959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 1.4, 10)
+shape = SubResource("BoxShape3D_eij6o")
+
+[node name="Box33" type="CollisionShape3D" parent="Body" unique_id=733442642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2.55, 10)
+shape = SubResource("BoxShape3D_dnmek")
+
+[node name="Box34" type="CollisionShape3D" parent="Body" unique_id=1980296402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 1.4, 10)
+shape = SubResource("BoxShape3D_eij6o")
+
+[node name="Box35" type="CollisionShape3D" parent="Body" unique_id=643628293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1.4, 1)
+shape = SubResource("BoxShape3D_j7jc5")
+
+[node name="Box36" type="CollisionShape3D" parent="Body" unique_id=1674598651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.4, 2.5)
+shape = SubResource("BoxShape3D_uxfgy")
+
+[node name="Box37" type="CollisionShape3D" parent="Body" unique_id=755044211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.5, 4.6)
+shape = SubResource("BoxShape3D_qwuud")
+
+[node name="Box38" type="CollisionShape3D" parent="Body" unique_id=2026644887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5, 4.6)
+shape = SubResource("BoxShape3D_3ks40")
+
+[node name="Box39" type="CollisionShape3D" parent="Body" unique_id=1177091737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.4, 7.6)
+shape = SubResource("BoxShape3D_l0nt0")
+
+[node name="Box40" type="CollisionShape3D" parent="Body" unique_id=1897550429]
+transform = Transform3D(1, 0, 0, 0, 0.7313537, 0.6819984, 0, -0.6819984, 0.7313537, 5.5, 5.1312876, 2.5)
+shape = SubResource("BoxShape3D_3sjqc")
+
+[node name="Box41" type="CollisionShape3D" parent="Body" unique_id=1978237894]
+transform = Transform3D(1, 0, 0, 0, 0.7313537, -0.6819984, 0, 0.6819984, 0.7313537, 5.5, 5.1312876, 7.5)
+shape = SubResource("BoxShape3D_3sjqc")
+
+[node name="Box42" type="CollisionShape3D" parent="Body" unique_id=198899359]
+transform = Transform3D(0.7313537, -0.6819984, 0, 0.6819984, 0.7313537, 0, 0, 0, 1, 12.25, 3.965644, 5.5)
+shape = SubResource("BoxShape3D_0homs")
+
+[node name="Box43" type="CollisionShape3D" parent="Body" unique_id=721901319]
+transform = Transform3D(0.7313537, 0.6819984, 0, -0.6819984, 0.7313537, 0, 0, 0, 1, 14.75, 3.965644, 5.5)
+shape = SubResource("BoxShape3D_0homs")
+
+[node name="Body2" type="StaticBody3D" parent="." unique_id=628121490]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 16.0
+metadata/thickness = 0.14
+
+[node name="Box" type="CollisionShape3D" parent="Body2" unique_id=930178200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.4, 3.9)
+shape = SubResource("BoxShape3D_wdnds")
+
+[node name="Box2" type="CollisionShape3D" parent="Body2" unique_id=314571285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.825, 2.45, 3.9)
+shape = SubResource("BoxShape3D_1vxwv")
+
+[node name="Box3" type="CollisionShape3D" parent="Body2" unique_id=1268221325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.575, 1.4, 3.9)
+shape = SubResource("BoxShape3D_o4h2b")
+
+[node name="Box4" type="CollisionShape3D" parent="Body2" unique_id=450602009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.325, 2.45, 3.9)
+shape = SubResource("BoxShape3D_1vxwv")
+
+[node name="Box5" type="CollisionShape3D" parent="Body2" unique_id=319769086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.225, 1.4, 3.9)
+shape = SubResource("BoxShape3D_euahm")
+
+[node name="Box6" type="CollisionShape3D" parent="Body2" unique_id=1106010510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.4, 5.1)
+shape = SubResource("BoxShape3D_cs24i")
+
+[node name="Box7" type="CollisionShape3D" parent="Body2" unique_id=1861561910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2.55, 5.1)
+shape = SubResource("BoxShape3D_rtpyp")
+
+[node name="Box8" type="CollisionShape3D" parent="Body2" unique_id=1893231884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, 1.4, 5.1)
+shape = SubResource("BoxShape3D_6yl8g")
+
+[node name="Box9" type="CollisionShape3D" parent="Body2" unique_id=1977945006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.4, 5.1)
+shape = SubResource("BoxShape3D_bg8bh")
+
+[node name="Box10" type="CollisionShape3D" parent="Body2" unique_id=866278527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.4, 1.95)
+shape = SubResource("BoxShape3D_nawxq")
+
+[node name="Box11" type="CollisionShape3D" parent="Body2" unique_id=611882504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.4, 1.975)
+shape = SubResource("BoxShape3D_m0a1n")
+
+[node name="Box12" type="CollisionShape3D" parent="Body2" unique_id=1735850392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.45, 4.5)
+shape = SubResource("BoxShape3D_hvba2")
+
+[node name="Box13" type="CollisionShape3D" parent="Body2" unique_id=1135458822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.4, 5.075)
+shape = SubResource("BoxShape3D_rvvk7")
+
+[node name="Box14" type="CollisionShape3D" parent="Body2" unique_id=999832322]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.4, 5.6)
+shape = SubResource("BoxShape3D_a74v3")
+
+[node name="Box15" type="CollisionShape3D" parent="Body2" unique_id=1191391264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.55, 7.2)
+shape = SubResource("BoxShape3D_6orfu")
+
+[node name="Box16" type="CollisionShape3D" parent="Body2" unique_id=2127777805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.4, 9.15)
+shape = SubResource("BoxShape3D_jtds0")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1760962481]
+mesh = ExtResource("2_c0iu3")
+script = ExtResource("3_tt2bx")
+
+[node name="Interior" type="MeshInstance3D" parent="." unique_id=1069059462]
+cast_shadow = 0
+visibility_range_end = 95.0
+visibility_range_end_margin = 10.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("4_f8uns")
+script = ExtResource("3_tt2bx")
+
+[node name="Occluder" type="OccluderInstance3D" parent="." unique_id=1838094312]
+occluder = ExtResource("5_ddpme")
+
+[node name="Rooms" type="Node3D" parent="." unique_id=1703661783]
+
+[node name="Living" type="Node3D" parent="Rooms" unique_id=528119941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, 7.55)
+script = ExtResource("6_rctsw")
+size = Vector2(6.16, 4.56)
+recipe = "living"
+
+[node name="TvStand" type="Node3D" parent="Rooms/Living" unique_id=2098873772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35001, 0, -2.03)
+script = ExtResource("7_6k4x1")
+kind = "tv_stand"
+
+[node name="SofaRed" type="Node3D" parent="Rooms/Living" unique_id=1059201725]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.85001, 0, 0.94)
+script = ExtResource("7_6k4x1")
+kind = "sofa_red"
+
+[node name="CoffeeTable" type="Node3D" parent="Rooms/Living" unique_id=2023974975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35001, 0, -0.37216)
+script = ExtResource("7_6k4x1")
+kind = "coffee_table"
+
+[node name="Bookshelf" type="Node3D" parent="Rooms/Living" unique_id=456695378]
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, -2.88, 0, -0.73)
+script = ExtResource("7_6k4x1")
+kind = "bookshelf"
+
+[node name="Kitchen" type="Node3D" parent="Rooms" unique_id=1832256183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0, 7.55)
+script = ExtResource("6_rctsw")
+size = Vector2(4.16, 4.56)
+recipe = "kitchen"
+
+[node name="Fridge" type="Node3D" parent="Rooms/Kitchen" unique_id=1596509518]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.655, 0, 1.9)
+script = ExtResource("7_6k4x1")
+kind = "fridge"
+
+[node name="KitchenCupboards" type="Node3D" parent="Rooms/Kitchen" unique_id=1050581387]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.04501, 0, 1.93)
+script = ExtResource("8_n0ck0")
+kind = "kitchen_counter"
+label = "Kitchen Cupboards"
+table = "house_kitchen"
+
+[node name="Stove" type="Node3D" parent="Rooms/Kitchen" unique_id=921552074]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.57501, 0, 1.93)
+script = ExtResource("7_6k4x1")
+kind = "stove"
+
+[node name="DiningTable" type="Node3D" parent="Rooms/Kitchen" unique_id=1945684705]
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, 0.07001, 0, -0.46)
+script = ExtResource("7_6k4x1")
+kind = "dining_table"
+
+[node name="Hall" type="Node3D" parent="Rooms" unique_id=852695412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, 4.5)
+script = ExtResource("6_rctsw")
+size = Vector2(6.16, 0.86)
+recipe = "hall"
+
+[node name="Bedroom" type="Node3D" parent="Rooms" unique_id=1524903758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.10001, 0, 1.95)
+script = ExtResource("6_rctsw")
+size = Vector2(3.86, 3.56)
+recipe = "bedroom"
+
+[node name="BedDouble" type="Node3D" parent="Rooms/Bedroom" unique_id=1530358955]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.85001, 0, 0.09)
+script = ExtResource("7_6k4x1")
+kind = "bed_double"
+
+[node name="Nightstand" type="Node3D" parent="Rooms/Bedroom" unique_id=1104844698]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.66998, 0, -1.04)
+script = ExtResource("7_6k4x1")
+kind = "nightstand"
+
+[node name="Nightstand2" type="Node3D" parent="Rooms/Bedroom" unique_id=1954671294]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.66998, 0, 1.22)
+script = ExtResource("7_6k4x1")
+kind = "nightstand"
+
+[node name="Wardrobe" type="Node3D" parent="Rooms/Bedroom" unique_id=1274701386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0, -1.44)
+script = ExtResource("7_6k4x1")
+kind = "wardrobe"
+
+[node name="LooseValuable" type="Node3D" parent="Rooms/Bedroom" unique_id=244843810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29691, 0.03, 1.335)
+script = ExtResource("9_gdl5q")
+item = "loose_valuable"
+chance = 0.15
+
+[node name="Bath" type="Node3D" parent="Rooms" unique_id=562570858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35001, 0, 1.95)
+script = ExtResource("6_rctsw")
+size = Vector2(1.96, 3.56)
+recipe = "bath"
+
+[node name="Bathtub" type="Node3D" parent="Rooms/Bath" unique_id=1466424526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54498, 0, -0.88)
+script = ExtResource("7_6k4x1")
+kind = "bathtub"
+
+[node name="Toilet" type="Node3D" parent="Rooms/Bath" unique_id=834907439]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.63998, 0, 0.3)
+script = ExtResource("7_6k4x1")
+kind = "toilet"
+
+[node name="BathroomCabinet" type="Node3D" parent="Rooms/Bath" unique_id=2018228985]
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, -0.69, 0, -0.46)
+script = ExtResource("7_6k4x1")
+kind = "bathroom_cabinet"
+
+[node name="Den" type="Node3D" parent="Rooms" unique_id=1274691573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0, 2.55)
+script = ExtResource("6_rctsw")
+size = Vector2(4.16, 4.76)
+recipe = "den"
+
+[node name="Desk" type="Node3D" parent="Rooms/Den" unique_id=1912858519]
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, 0.67999, 0, -0.03)
+script = ExtResource("7_6k4x1")
+kind = "desk"
+
+[node name="Chair" type="Node3D" parent="Rooms/Den" unique_id=578073005]
+transform = Transform3D(1.1924882e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924882e-08, 1.17926, 0, -0.02999)
+script = ExtResource("7_6k4x1")
+kind = "chair"
+
+[node name="Terminal" type="Node3D" parent="Rooms/Den" unique_id=1746927126]
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, 0.48001, 0.77, 0.12)
+script = ExtResource("7_6k4x1")
+kind = "terminal"
+solid = false
+
+[node name="Bookshelf" type="Node3D" parent="Rooms/Den" unique_id=1387532168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85001, 0, -2.18)
+script = ExtResource("7_6k4x1")
+kind = "bookshelf"
+
+[node name="Bookshelf2" type="Node3D" parent="Rooms/Den" unique_id=533418890]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.88, 0, -1.83)
+script = ExtResource("7_6k4x1")
+kind = "bookshelf"
+
+[node name="GunSafe" type="Node3D" parent="Rooms/Den" unique_id=1719975997]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.75, 0, 1.023)
+script = ExtResource("8_n0ck0")
+kind = "gun_safe"
+label = "Gun Safe"
+table = "gun_safe"
+
+[node name="Armchair" type="Node3D" parent="Rooms/Den" unique_id=1221860847]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.04001, 0, 1.895)
+script = ExtResource("7_6k4x1")
+kind = "armchair"
+
+[node name="PlantPot" type="Node3D" parent="Rooms/Den" unique_id=2119083168]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.83026, 0, 2.00974)
+script = ExtResource("7_6k4x1")
+kind = "plant_pot"
+
+[node name="LooseValuable" type="Node3D" parent="Rooms/Den" unique_id=1880283887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.67999, 0.8, -0.03)
+script = ExtResource("9_gdl5q")
+item = "loose_valuable"
+chance = 0.1
+
+[node name="Garage" type="Node3D" parent="Rooms" unique_id=894773557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 5.5)
+script = ExtResource("6_rctsw")
+size = Vector2(4.66, 8.66)
+recipe = "garage"
+
+[node name="Workbench" type="Node3D" parent="Rooms/Garage" unique_id=1993753190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 0, -3.95)
+script = ExtResource("8_n0ck0")
+kind = "workbench"
+label = "Workbench"
+table = "tool_cabinet"
+
+[node name="ToolCabinet" type="Node3D" parent="Rooms/Garage" unique_id=1667154526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3775, 0, -4.05)
+script = ExtResource("8_n0ck0")
+kind = "locker"
+label = "Tool Cabinet"
+table = "tool_cabinet"
+
+[node name="ShelfMetal" type="Node3D" parent="Rooms/Garage" unique_id=822436505]
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, -2.00101, 0, -2.51)
+script = ExtResource("7_6k4x1")
+kind = "shelf_metal"
+
+[node name="Boxes" type="Node3D" parent="Rooms/Garage" unique_id=489005358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.315, 0, -4.05)
+script = ExtResource("7_6k4x1")
+kind = "boxes"
+
+[node name="Doors" type="Node3D" parent="." unique_id=833612035]
+
+[node name="Door" type="Node3D" parent="Doors" unique_id=1881329436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 3.9)
+script = ExtResource("10_8u4e4")
+
+[node name="Door2" type="Node3D" parent="Doors" unique_id=1172407915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, 3.9)
+script = ExtResource("10_8u4e4")
+
+[node name="Door3" type="Node3D" parent="Doors" unique_id=951884300]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.5, 0, 4)
+script = ExtResource("10_8u4e4")
+width = 1.0
+open = true
+
+[node name="Door4" type="Node3D" parent="Doors" unique_id=306459357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.54999, 0, 10)
+script = ExtResource("10_8u4e4")
+
+[node name="Door5" type="Node3D" parent="Doors" unique_id=1402579296]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11, 0, 7.05)
+script = ExtResource("10_8u4e4")
+
+[node name="Marks" type="Node3D" parent="." unique_id=734734860]
+
+[node name="Blood" type="Node3D" parent="Marks" unique_id=1606739535]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.25, 0, 4.5)
+script = ExtResource("11_yds8b")
+seed_state = -1944931269688795013
+
+[node name="Blood2" type="Node3D" parent="Marks" unique_id=157613274]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 5.35001, 0, 1.95)
+script = ExtResource("11_yds8b")
+seed_state = 6095667355359134743
+
+[node name="Signs" type="Node3D" parent="." unique_id=1701795482]
+
+[node name="X" type="Label3D" parent="Signs" unique_id=149093246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.39999, 1.6, 10.16)
+visibility_range_end = 70.0
+pixel_size = 0.0046875
+shaded = true
+double_sided = false
+modulate = Color(0.75, 0.12, 0.06, 1)
+text = "X
+9/15  1 DOA"
+font_size = 64
+outline_size = 0
+script = ExtResource("12_ecwhc")
+
+[node name="Decals" type="Node3D" parent="." unique_id=1326004917]
+
+[node name="GrimePatch" type="Decal" parent="Decals" unique_id=1617734998]
+transform = Transform3D(0.80570734, 0, 0.5923138, 0, 1, 0, -0.5923138, 0, 0.80570734, 3.76529, 0.1, 8.01664)
+size = Vector3(1.8463742, 0.5, 1.8463742)
+texture_albedo = ExtResource("13_tbcb5")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="GrimePatch2" type="Decal" parent="Decals" unique_id=501984395]
+transform = Transform3D(0.70628315, 0, -0.70792943, 0, 1, 0, 0.70792943, 0, 0.70628315, 9.65671, 0.1, 7.21856)
+size = Vector3(1.8483868, 0.5, 1.8483868)
+texture_albedo = ExtResource("13_tbcb5")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="LeakStain" type="Decal" parent="Decals" unique_id=1194677607]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 8.83612, 1.45, 5.32)
+size = Vector3(1.2479968, 0.6, 2.5)
+texture_albedo = ExtResource("14_fyoak")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="Scorch" type="Decal" parent="Decals" unique_id=1203282088]
+transform = Transform3D(0.91201174, 0, -0.41016406, 0, 1, 0, 0.41016406, 0, 0.91201174, 2.10001, 0.1, 1.95)
+size = Vector3(1.5090938, 0.5, 1.5090938)
+texture_albedo = ExtResource("15_2tqeh")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="Streaks" type="Decal" parent="Decals" unique_id=28028740]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 3.98001, 1.45, 3.27)
+size = Vector3(0.61999995, 0.6, 2.5)
+texture_albedo = ExtResource("16_0qhpq")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="GrimePatch3" type="Decal" parent="Decals" unique_id=469891694]
+transform = Transform3D(-0.9872515, 0, 0.15916803, 0, 1, 0, -0.15916803, 0, -0.9872515, 5.69827, 0.1, 2.62453)
+size = Vector3(1.96, 0.5, 1.96)
+texture_albedo = ExtResource("13_tbcb5")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="Streaks2" type="Decal" parent="Decals" unique_id=268599468]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 4.42001, 1.45, 0.62)
+size = Vector3(0.6, 0.6, 2.5)
+texture_albedo = ExtResource("16_0qhpq")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="GrimePatch4" type="Decal" parent="Decals" unique_id=534956198]
+transform = Transform3D(-0.78172654, 0, 0.62362134, 0, 1, 0, -0.62362134, 0, -0.78172654, 9.69131, 0.1, 2.06698)
+size = Vector3(2.3992176, 0.5, 2.3992176)
+texture_albedo = ExtResource("13_tbcb5")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="Drips" type="Decal" parent="Decals" unique_id=1477386059]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 6.72, 1.45, 2.13315)
+size = Vector3(1.3557968, 0.6, 2.5)
+texture_albedo = ExtResource("17_w0uc5")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="DripsB" type="Decal" parent="Decals" unique_id=1780174211]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 7.54602, 1.45, 4.88)
+size = Vector3(1.2945793, 0.6, 2.5)
+texture_albedo = ExtResource("18_7os2a")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="GrimePatch5" type="Decal" parent="Decals" unique_id=638836653]
+transform = Transform3D(-0.96177953, 0, -0.2738249, 0, 1, 0, 0.2738249, 0, -0.96177953, 11.72543, 0.1, 6.63125)
+size = Vector3(1.418479, 0.5, 1.418479)
+texture_albedo = ExtResource("13_tbcb5")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="LeakStain2" type="Decal" parent="Decals" unique_id=1314130884]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 15.78, 1.45, 7.65693)
+size = Vector3(1.2596416, 0.6, 2.5)
+texture_albedo = ExtResource("14_fyoak")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=178998078]
+
+[node name="Farm0" type="Node3D" parent="Landmarks" unique_id=860706094]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.25, 0, 7.4075)
+script = ExtResource("19_7q86c")
+id = "farm_0"

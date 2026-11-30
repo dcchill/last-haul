@@ -1,3 +1,4 @@
+@tool
 class_name PropsCatalogLoot
 extends RefCounted
 ## Catalog props that hold loot. Same conventions as PropsCatalog: origin on the floor, front

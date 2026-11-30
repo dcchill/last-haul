@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_47eh0"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/drain_culvert_mesh.res" id="2_5l8gd"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="3_hte8l"]
+[ext_resource type="Script" path="res://scripts/world/map/map_sign.gd" id="4_cejvy"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mqd4v"]
+size = Vector3(7, 2.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vmey3"]
+size = Vector3(0.5, 1.8, 2.4)
+
+[node name="DrainCulvert" type="Node3D" unique_id=943434720]
+script = ExtResource("1_47eh0")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1258955260]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.3
+
+[node name="Box" type="CollisionShape3D" parent="Body" unique_id=1987956455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_mqd4v")
+
+[node name="Box2" type="CollisionShape3D" parent="Body" unique_id=1448683133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.9, -1.2)
+shape = SubResource("BoxShape3D_vmey3")
+
+[node name="Box3" type="CollisionShape3D" parent="Body" unique_id=83272798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.9, -1.2)
+shape = SubResource("BoxShape3D_vmey3")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=750038562]
+mesh = ExtResource("2_5l8gd")
+script = ExtResource("3_hte8l")
+
+[node name="Signs" type="Node3D" parent="." unique_id=911180179]
+
+[node name="StormDrain7—NoEntry" type="Label3D" parent="Signs" unique_id=2010629841]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.9, -0.32001)
+visibility_range_end = 70.0
+pixel_size = 0.0034375
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+text = "STORM DRAIN 7 — NO ENTRY"
+font_size = 64
+outline_size = 0
+script = ExtResource("4_cejvy")
+plate = "warning_yellow"
+plate_size = Vector2(2.4, 0.4)

@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_m48qu"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/campus_wall_mesh.res" id="2_p17tj"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="3_apqvd"]
+[ext_resource type="ArrayOccluder3D" path="res://scenes/maps/outbreak_perimeter/meshes/campus_wall_occluder.res" id="4_ffvqg"]
+[ext_resource type="Script" path="res://scripts/world/map/map_sign.gd" id="5_hndv3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n8g73"]
+size = Vector3(159, 3.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rft53"]
+size = Vector3(144, 3.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yqxol"]
+size = Vector3(270, 3.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hmyoo"]
+size = Vector3(35, 3.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tgge5"]
+size = Vector3(0.4, 3.2, 93)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1irmo"]
+size = Vector3(0.4, 3.2, 53)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_amdoe"]
+size = Vector3(0.4, 3.2, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yster"]
+size = Vector3(0.4, 3.2, 64)
+
+[node name="CampusWall" type="Node3D" unique_id=1344429763]
+script = ExtResource("1_m48qu")
+map_title = "Campus Wall"
+footprint = Rect2(-205, 9.8, 315, 0.4)
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=268180660]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.3
+
+[node name="Box" type="CollisionShape3D" parent="Body" unique_id=1092673094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.5, 1.6, 10)
+shape = SubResource("BoxShape3D_n8g73")
+
+[node name="Box2" type="CollisionShape3D" parent="Body" unique_id=1777081016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 1.6, 10)
+shape = SubResource("BoxShape3D_rft53")
+
+[node name="Box3" type="CollisionShape3D" parent="Body" unique_id=25182563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 1.6, -146)
+shape = SubResource("BoxShape3D_yqxol")
+
+[node name="Box4" type="CollisionShape3D" parent="Body" unique_id=1855720445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 1.6, -146)
+shape = SubResource("BoxShape3D_hmyoo")
+
+[node name="Box5" type="CollisionShape3D" parent="Body" unique_id=447995889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -205, 1.6, -99.5)
+shape = SubResource("BoxShape3D_tgge5")
+
+[node name="Box6" type="CollisionShape3D" parent="Body" unique_id=460273489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -205, 1.6, -16.5)
+shape = SubResource("BoxShape3D_1irmo")
+
+[node name="Box7" type="CollisionShape3D" parent="Body" unique_id=270493775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 1.6, -106)
+shape = SubResource("BoxShape3D_amdoe")
+
+[node name="Box8" type="CollisionShape3D" parent="Body" unique_id=1638989790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 1.6, -22)
+shape = SubResource("BoxShape3D_yster")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=405721017]
+mesh = ExtResource("2_p17tj")
+script = ExtResource("3_apqvd")
+
+[node name="Occluder" type="OccluderInstance3D" parent="." unique_id=585650483]
+occluder = ExtResource("4_ffvqg")
+
+[node name="Signs" type="Node3D" parent="." unique_id=982937182]
+
+[node name="Medtac—Restricted" type="Label3D" parent="Signs" unique_id=393194076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 1.8, 10.22)
+visibility_range_end = 70.0
+pixel_size = 0.0046875
+shaded = true
+double_sided = false
+modulate = Color(0.75, 0.1, 0.08, 1)
+text = "MEDTAC — RESTRICTED"
+font_size = 64
+outline_size = 0
+script = ExtResource("5_hndv3")
+
+[node name="Medtac—Restricted2" type="Label3D" parent="Signs" unique_id=371578261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 1.8, 10.22)
+visibility_range_end = 70.0
+pixel_size = 0.0046875
+shaded = true
+double_sided = false
+modulate = Color(0.75, 0.1, 0.08, 1)
+text = "MEDTAC — RESTRICTED"
+font_size = 64
+outline_size = 0
+script = ExtResource("5_hndv3")
+
+[node name="Medtac—Restricted3" type="Label3D" parent="Signs" unique_id=1578185705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.8, 10.22)
+visibility_range_end = 70.0
+pixel_size = 0.0046875
+shaded = true
+double_sided = false
+modulate = Color(0.75, 0.1, 0.08, 1)
+text = "MEDTAC — RESTRICTED"
+font_size = 64
+outline_size = 0
+script = ExtResource("5_hndv3")
+
+[node name="Medtac—Restricted4" type="Label3D" parent="Signs" unique_id=1174959498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.8, 10.22)
+visibility_range_end = 70.0
+pixel_size = 0.0046875
+shaded = true
+double_sided = false
+modulate = Color(0.75, 0.1, 0.08, 1)
+text = "MEDTAC — RESTRICTED"
+font_size = 64
+outline_size = 0
+script = ExtResource("5_hndv3")

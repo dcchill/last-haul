@@ -1,3 +1,4 @@
+@tool
 class_name PropModels
 extends RefCounted
 ## Hard props modelled in Blender by tools/props/blender. assets/props/<kind>.glb holds the

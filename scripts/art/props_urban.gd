@@ -1,3 +1,4 @@
+@tool
 class_name PropsUrban
 extends RefCounted
 ## Prop catalog for the Outbreak Perimeter: homes, streets, offices, retail,
@@ -249,7 +250,7 @@ static func draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> bo
 			info.shadow = false
 		# ---------------------------------------------------------- street
 		"streetlight", "streetlight_lit":
-			# The lit variant still runs on a backup circuit: a sodium lens (ZonePerimeter.prop adds the light).
+			# The lit variant still runs on a backup circuit: a sodium lens (ZonePerimeter.prop_at adds the light).
 			mk.tube("metal_grey", Vector3(0, 0, 0), Vector3(0, 7.0, 0), 0.1, 0.07, 8)
 			mk.tube("metal_grey", Vector3(0, 6.8, 0), Vector3(0, 7.3, 1.6), 0.05, 0.04, 6)
 			mk.box("metal_grey", Vector3(0, 7.25, 1.8), Vector3(0.35, 0.14, 0.7), 0.03)

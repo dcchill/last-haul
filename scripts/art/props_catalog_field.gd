@@ -1,3 +1,4 @@
+@tool
 class_name PropsCatalogField
 extends RefCounted
 ## Catalog props for the outdoors and its factions: military, survivor camps, nature, vehicles.

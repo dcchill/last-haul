@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_gmt5k"]
+[ext_resource type="Script" path="res://scripts/world/flicker.gd" id="2_3twai"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/switchgear_house_mesh.res" id="3_kxh14"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="4_h7uw5"]
+[ext_resource type="ArrayOccluder3D" path="res://scenes/maps/outbreak_perimeter/meshes/switchgear_house_occluder.res" id="5_6yai3"]
+[ext_resource type="Script" path="res://scripts/world/map/map_door.gd" id="6_4w7vb"]
+[ext_resource type="Script" path="res://scripts/world/map/map_sign.gd" id="7_jvw5c"]
+[ext_resource type="Script" path="res://scripts/world/map/map_furniture.gd" id="8_78l1b"]
+[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="9_bpsak"]
+[ext_resource type="Script" path="res://scripts/world/map/map_container.gd" id="10_a3thf"]
+[ext_resource type="Script" path="res://scripts/world/map/map_record.gd" id="11_mnebr"]
+[ext_resource type="Script" path="res://scripts/world/map/map_loose.gd" id="12_nkgm3"]
+[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="13_c7iiu"]
+[ext_resource type="Script" path="res://scripts/world/map/map_switchgear.gd" id="14_1y4ap"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i6wyg"]
+size = Vector3(8, 0.06, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f7fg0"]
+size = Vector3(5.5, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6qptt"]
+size = Vector3(1.4, 1.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xt5bu"]
+size = Vector3(1.4, 0.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_du4mi"]
+size = Vector3(1.1, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ktuit"]
+size = Vector3(8, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ssa58"]
+size = Vector3(0.3, 3.2, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7jyja"]
+size = Vector3(0.3, 1.1, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lg5ng"]
+size = Vector3(0.3, 3.2, 2.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ii0qd"]
+size = Vector3(0.3, 3.2, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3e8tc"]
+size = Vector3(8.6, 0.2, 6.6)
+
+[node name="SwitchgearHouse" type="Node3D" unique_id=1917050368]
+script = ExtResource("1_gmt5k")
+map_title = "Switchgear House"
+footprint = Rect2(0, 0, 8, 6)
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1053743619]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.3
+
+[node name="Box" type="CollisionShape3D" parent="Body" unique_id=1780551688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 3)
+shape = SubResource("BoxShape3D_i6wyg")
+
+[node name="Box2" type="CollisionShape3D" parent="Body" unique_id=1103898936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 1.6, 0)
+shape = SubResource("BoxShape3D_f7fg0")
+
+[node name="Box3" type="CollisionShape3D" parent="Body" unique_id=1436973764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.9, 0)
+shape = SubResource("BoxShape3D_6qptt")
+
+[node name="Box4" type="CollisionShape3D" parent="Body" unique_id=2117845556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 2.9, 0)
+shape = SubResource("BoxShape3D_xt5bu")
+
+[node name="Box5" type="CollisionShape3D" parent="Body" unique_id=135687236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45, 1.6, 0)
+shape = SubResource("BoxShape3D_du4mi")
+
+[node name="Box6" type="CollisionShape3D" parent="Body" unique_id=1429015400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.6, 6)
+shape = SubResource("BoxShape3D_ktuit")
+
+[node name="Box7" type="CollisionShape3D" parent="Body" unique_id=1680518225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 1.2)
+shape = SubResource("BoxShape3D_ssa58")
+
+[node name="Box8" type="CollisionShape3D" parent="Body" unique_id=1966305233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 3.05)
+shape = SubResource("BoxShape3D_7jyja")
+
+[node name="Box9" type="CollisionShape3D" parent="Body" unique_id=897153385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 4.85)
+shape = SubResource("BoxShape3D_lg5ng")
+
+[node name="Box10" type="CollisionShape3D" parent="Body" unique_id=299434899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.6, 3)
+shape = SubResource("BoxShape3D_ii0qd")
+
+[node name="Box11" type="CollisionShape3D" parent="Body" unique_id=1042546854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.3, 3)
+shape = SubResource("BoxShape3D_3e8tc")
+
+[node name="Lights" type="Node3D" parent="." unique_id=991361495]
+
+[node name="Light" type="OmniLight3D" parent="Lights" unique_id=1132771498 groups=["power_lamps"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, 3)
+visible = false
+light_color = Color(1, 0.9, 0.7, 1)
+light_energy = 0.85
+light_indirect_energy = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 25.0
+distance_fade_length = 15.0
+omni_range = 7.0
+omni_attenuation = 1.2
+
+[node name="Flicker" type="Node" parent="Lights/Light" unique_id=615699712]
+script = ExtResource("2_3twai")
+
+[node name="Light2" type="OmniLight3D" parent="Lights" unique_id=1907323555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.35, 0.4)
+light_color = Color(1, 0.2, 0.12, 1)
+light_energy = 0.51
+light_indirect_energy = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 25.0
+distance_fade_length = 15.0
+omni_range = 4.0
+omni_attenuation = 1.2
+
+[node name="Flicker" type="Node" parent="Lights/Light2" unique_id=1692558543]
+script = ExtResource("2_3twai")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=387844137]
+mesh = ExtResource("3_kxh14")
+script = ExtResource("4_h7uw5")
+
+[node name="Occluder" type="OccluderInstance3D" parent="." unique_id=1571341510]
+occluder = ExtResource("5_6yai3")
+
+[node name="Doors" type="Node3D" parent="." unique_id=209985953]
+
+[node name="Door" type="Node3D" parent="Doors" unique_id=898975825]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 2.45)
+script = ExtResource("6_4w7vb")
+width = 1.2
+material = "metal"
+open = true
+
+[node name="Signs" type="Node3D" parent="." unique_id=1691420200]
+
+[node name="Danger—HighVoltage" type="Label3D" parent="Signs" unique_id=33637547]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.17, 2.6, 1.3)
+visibility_range_end = 70.0
+pixel_size = 0.0034375
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+text = "DANGER — HIGH VOLTAGE"
+font_size = 64
+outline_size = 0
+script = ExtResource("7_jvw5c")
+plate = "warning_yellow"
+plate_size = Vector2(2.4, 0.4)
+
+[node name="CampusFeedB—Helipad" type="Label3D" parent="Signs" unique_id=1529711141]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4, 2.4, 5.83)
+visibility_range_end = 70.0
+pixel_size = 0.003125
+shaded = true
+double_sided = false
+modulate = Color(0.9, 0.88, 0.8, 1)
+text = "CAMPUS FEED B — HELIPAD / BEACON"
+font_size = 64
+outline_size = 0
+script = ExtResource("7_jvw5c")
+plate = "metal_grey"
+plate_size = Vector2(3.6, 0.4)
+
+[node name="Furniture" type="Node3D" parent="." unique_id=771667723]
+
+[node name="LightCeiling" type="Node3D" parent="Furniture" unique_id=482008906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.87, 3)
+script = ExtResource("8_78l1b")
+kind = "light_ceiling"
+solid = false
+
+[node name="LightEmergency" type="Node3D" parent="Furniture" unique_id=1105314018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.22, 0.4)
+script = ExtResource("8_78l1b")
+kind = "light_emergency"
+solid = false
+
+[node name="Props" type="Node3D" parent="." unique_id=2023198324]
+
+[node name="SwitchgearCab" type="Node3D" parent="Props" unique_id=190784410]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.5, 0, 5.4)
+script = ExtResource("9_bpsak")
+kind = "switchgear_cab"
+
+[node name="Desk" type="Node3D" parent="Props" unique_id=924485716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 0.6)
+script = ExtResource("9_bpsak")
+kind = "desk"
+
+[node name="Containers" type="Node3D" parent="." unique_id=1933533234]
+
+[node name="Electrician\'sLocker" type="Node3D" parent="Containers" unique_id=695478468]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.3, 0, 1)
+script = ExtResource("10_a3thf")
+kind = "locker"
+label = "Electrician's Locker"
+table = "tool_cabinet"
+
+[node name="Records" type="Node3D" parent="." unique_id=1200718337]
+
+[node name="SubstationManual" type="Node3D" parent="Records" unique_id=427471243]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 1.4, 0.78, 0.6)
+script = ExtResource("11_mnebr")
+record_id = "substation_manual"
+
+[node name="Loose" type="Node3D" parent="." unique_id=2059404886]
+
+[node name="IndFuse" type="Node3D" parent="Loose" unique_id=1087080911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.03, 3)
+script = ExtResource("12_nkgm3")
+item = "ind_fuse"
+chance = 0.35
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=909898664]
+
+[node name="Switchgear" type="Node3D" parent="Landmarks" unique_id=1333100976]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 4)
+script = ExtResource("13_c7iiu")
+id = "switchgear"
+
+[node name="Switchgear" type="Node3D" parent="." unique_id=764006634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 5)
+script = ExtResource("14_1y4ap")

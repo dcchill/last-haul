@@ -38,7 +38,14 @@ var env: Environment
 var base_density := 0.01
 var base_ambient := 0.3
 var dusk := false
+var base_scatter := 0.0
+## Cloud drift speed, from the raid's wind.
+var sky_drift := 1.0
 
+var _sky_time := 0.0
+## The sky's horizon colour: always the outdoor fog, so windows don't show an
+## indoor-coloured sky.
+var _horizon := Color.BLACK
 var _cur := {}
 var _room_mood := ""
 var _room_t := 0.0
@@ -52,7 +59,10 @@ func setup(zone_: ZonePerimeter, env_: Environment, dusk_: bool) -> void:
 	dusk = dusk_
 	base_density = env.fog_density
 	base_ambient = env.ambient_light_energy
+	base_scatter = env.fog_sun_scatter
 	_cur = _mood_values("outskirts")
+	_horizon = _cur.fog
+	_apply_sky()
 	# _process stops while paused, where the graphics page is; keep its preview true.
 	Game.settings_changed.connect(_apply)
 
@@ -60,13 +70,12 @@ func setup(zone_: ZonePerimeter, env_: Environment, dusk_: bool) -> void:
 func _cache_rooms() -> void:
 	_cached = true
 	for room in zone.interior_rooms:
-		var f: Interiors = room
 		var mood := "interior"
-		if f.recipe in CONTAMINATED:
+		if room.recipe in CONTAMINATED:
 			mood = "contaminated"
-		elif f.recipe in CLINICAL:
+		elif room.recipe in CLINICAL:
 			mood = "clinical"
-		_rooms.append([f.b.root.transform.affine_inverse(), f.rect, f.y, mood])
+		_rooms.append([(room.xform as Transform3D).affine_inverse(), room.rect, 0.0, mood])
 
 ## Sparse dust motes hanging in still indoor air, caught by the flashlight and practicals.
 var _dust: GPUParticles3D
@@ -126,12 +135,16 @@ func _process(dt: float) -> void:
 		_dust.global_position = p
 		_drift.emitting = _room_mood == ""
 		_drift.global_position = p
-	var target := _mood_values(_room_mood) if _room_mood != "" else _outdoor(p)
+	var outdoor := _outdoor(p)
+	var target := _mood_values(_room_mood) if _room_mood != "" else outdoor
 	# Doorways blend over about a second; districts blend spatially as well.
 	var k := clampf(dt * 2.5, 0.0, 1.0)
 	for key in _cur:
 		_cur[key] = lerp(_cur[key], target[key], k)
+	_horizon = _horizon.lerp(outdoor.fog, k)
+	_sky_time += dt * sky_drift
 	_apply()
+	_apply_sky()
 
 ## Step-in snap, for screenshots and teleports.
 func snap() -> void:
@@ -140,12 +153,20 @@ func snap() -> void:
 		return
 	_room_mood = _room_at(cam.global_position)
 	_cur = _mood_values(_room_mood) if _room_mood != "" else _outdoor(cam.global_position)
+	_horizon = _outdoor(cam.global_position).fog
 	_apply()
+	_apply_sky()
+
+func _apply_sky() -> void:
+	RenderingServer.global_shader_parameter_set(&"lh_sky_horizon", _horizon)
+	RenderingServer.global_shader_parameter_set(&"lh_sky_time", _sky_time)
 
 func _apply() -> void:
 	env.fog_light_color = _cur.fog
 	env.fog_density = base_density * _cur.dens
 	env.ambient_light_energy = base_ambient * _cur.amb
+	# No sun glowing in the fog indoors.
+	env.fog_sun_scatter = base_scatter * (1.0 - _indoors())
 	env.volumetric_fog_enabled = bool(Game.settings.get("haze", true))
 	env.volumetric_fog_density = _cur.haze
 	ScreenFx.set_grade(_cur.tint, _cur.sat, _cur.lift)
@@ -170,11 +191,14 @@ func _apply_fill() -> void:
 			l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 			add_child(l)
 			_fill.append(l)
-	# Moods dimmer than the outdoors are the indoor ones; the fill fades in with them.
-	var e: float = env.ambient_light_energy * clampf((1.0 - float(_cur.amb)) * 2.0, 0.0, 1.0)
+	var e: float = env.ambient_light_energy * _indoors()
 	for i in _fill.size():
 		_fill[i].visible = on and e > 0.001
 		_fill[i].light_energy = e * float(FILL[i])
+
+## Moods dimmer than the outdoors are the indoor ones: 0 outdoors, 1 fully inside.
+func _indoors() -> float:
+	return clampf((1.0 - float(_cur.amb)) * 2.0, 0.0, 1.0)
 
 func _room_at(p: Vector3) -> String:
 	if not _cached:

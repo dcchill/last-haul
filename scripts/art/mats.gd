@@ -1,3 +1,4 @@
+@tool
 class_name Mats
 extends RefCounted
 ## Shared material library (docs/design/01_ART_DIRECTION_BIBLE.md). Related assets
@@ -248,6 +249,25 @@ static func get_mat(key: String) -> Material:
 		m = sm
 	_cache[key] = m
 	return m
+
+## The variant of a key for architecture: no PSX vertex wobble. Snapping moves vertices
+## by centimetres, which cracks walls and makes thin layers (frames, paving) fight.
+static func still(key: String) -> Material:
+	var cache_key := "__still_" + key
+	if not _cache.has(cache_key):
+		var m := get_mat(key)
+		if m is ShaderMaterial:
+			m = m.duplicate()
+			(m as ShaderMaterial).set_shader_parameter("snap", false)
+		_cache[cache_key] = m
+	return _cache[cache_key]
+
+## Gives every surface of a mesh (named by material key) its still material.
+static func make_still(mesh: ArrayMesh) -> void:
+	for i in mesh.get_surface_count():
+		var key := mesh.surface_get_name(i)
+		if key != "":
+			mesh.surface_set_material(i, still(key))
 
 ## Grime multiply pass for imported palette models: "infected", "survivor" or "weapon".
 static func grime_pass(kind: String) -> ShaderMaterial:

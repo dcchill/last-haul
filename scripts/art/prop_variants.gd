@@ -1,3 +1,4 @@
+@tool
 class_name PropVariants
 extends RefCounted
 ## Geometry operations that turn a base prop into a variant. A variant kind is written

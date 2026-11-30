@@ -1,7 +1,7 @@
 extends RefCounted
-## Audits every furnished room on the Outbreak Perimeter map: furniture stays in the
-## room, nothing overlaps, doors stay connected, loot is reachable, windows stay
-## clear, and each kind of room holds the furniture that makes it that kind of room.
+## Audits every room in the Outbreak Perimeter scene: furniture stays in the room,
+## nothing overlaps, loot can be reached on foot, and each kind of room holds the
+## furniture that makes it that kind of room.
 
 var t
 
@@ -37,67 +37,82 @@ const REQUIRED := {
 	"cells": [["cot"], ["toilet"], ["cell_bars"]],
 	"armory": [["locker"], ["gun_safe"]],
 }
-## Booths sit against the glass on purpose. A low headboard or a sink counter under a
-## window is normal in a small room.
-const WINDOW_OK := ["diner_booth", "bed_double", "bed_single", "kitchen_counter", "checkout"]
+## Chairs tuck under tables and drawers into cubicles; curtains, fixtures and things set on a surface overlap by design.
+const MAY_OVERLAP := ["cubicle", "chair", "dining_chair", "privacy_curtain", "light_ceiling", "light_ceiling_off", "light_emergency"]
+## A container this close to walkable floor can be searched.
+const REACH := 1.8
 
-func _make_raid() -> Raid:
+func _footprint(kind: String, xf: Transform3D) -> Rect2:
+	var a: AABB = xf * Props.entry(kind).mesh.get_aabb()
+	return Rect2(a.position.x, a.position.z, a.size.x, a.size.z)
+
+func test_every_room_layout() -> void:
+	var z: ZonePerimeter = (load(ZonePerimeter.SCENE) as PackedScene).instantiate()
+	t.add_child(z)
+	var problems := {}
+	var rooms := 0
+	for b: MapBuilding in z.find_children("*", "Node3D", true, false).filter(func(n): return n is MapBuilding):
+		var pieces := []
+		for n in b.find_children("*", "Node3D", true, false):
+			if n is MapFurniture or n is MapContainer:
+				pieces.append([n.kind, b.global_transform.affine_inverse() * n.global_transform, n])
+		for n in b.find_children("*", "Node3D", true, false):
+			if n is MapRoom:
+				rooms += 1
+				_audit(b, n, pieces, problems)
+	var keys := problems.keys()
+	keys.sort()
+	for k in keys:
+		print("  layout issue: ", k, " x", problems[k])
+		t.check(false, "layout: %s (%d)" % [k, problems[k]])
+	t.check(rooms > 300, "rooms audited (%d)" % rooms)
+	z.free()
+
+func _note(problems: Dictionary, what: String) -> void:
+	problems[what] = int(problems.get(what, 0)) + 1
+
+func _audit(b: MapBuilding, r: MapRoom, pieces: Array, problems: Dictionary) -> void:
+	var inv := r.global_transform.affine_inverse() * b.global_transform
+	var rect := r.rect()
+	var kinds := []
+	var own := []
+	for p in pieces:
+		var xf: Transform3D = inv * p[1]
+		if absf(xf.origin.y) < 3.9 and xf.origin.y > -0.1 and rect.grow(0.05).has_point(Vector2(xf.origin.x, xf.origin.z)):
+			kinds.append(p[0])
+			if r.is_ancestor_of(p[2]) and xf.origin.y < 0.05 and not p[0] in MAY_OVERLAP and not Props.entry(p[0]).cols.is_empty() and not (p[2] is MapFurniture and not p[2].solid):
+				own.append([p[0], _footprint(p[0], xf)])
+	for i in own.size():
+		if not rect.grow(0.05).encloses(own[i][1]):
+			_note(problems, "%s: %s outside the room" % [r.recipe, own[i][0]])
+		for j in range(i + 1, own.size()):
+			if (own[i][1] as Rect2).grow(-0.03).intersects((own[j][1] as Rect2).grow(-0.03)):
+				_note(problems, "%s: %s overlaps %s" % [r.recipe, own[i][0], own[j][0]])
+	for need in REQUIRED.get(r.recipe, []):
+		if not need.any(func(k): return k in kinds):
+			_note(problems, "%s: missing %s" % [r.recipe, "/".join(need)])
+
+func test_loot_is_reachable() -> void:
+	Profile.new_profile()
 	var r := Raid.new()
 	r.headless_test = true
 	r.setup(Raid.roll_conditions(1, []))
 	t.add_child(r)
 	var start := Time.get_ticks_msec()
-	while not r.started and Time.get_ticks_msec() - start < 60000:
+	while not r.started and Time.get_ticks_msec() - start < 120000:
 		await t.get_tree().process_frame
-	return r
-
-func test_every_room_layout() -> void:
-	Profile.new_profile()
-	var r: Raid = await _make_raid()
-	var zone: ZonePerimeter = r.zone
-	t.check(zone.interior_rooms.size() > 300, "rooms audited (%d)" % zone.interior_rooms.size())
-	var by_recipe := {}
-	var problems := {}
-	for room in zone.interior_rooms:
-		var f: Interiors = room
-		by_recipe[f.recipe] = int(by_recipe.get(f.recipe, 0)) + 1
-		_audit(f, problems)
-	var keys := problems.keys()
-	keys.sort()
-	for k in keys:
-		print("  layout issue: ", k, " x", problems[k])
-		t.check(false, "layout: %s (%d rooms)" % [k, problems[k]])
-	print("  rooms: ", zone.interior_rooms.size(), " recipes: ", by_recipe.size(), " containers: ", zone.containers.size())
-	t.check(not by_recipe.has("apartment"), "no one-room placeholder apartments remain")
+	var map := r.get_world_3d().navigation_map
+	while NavigationServer3D.map_get_closest_point(map, r.zone.player_spawn.origin).distance_to(r.zone.player_spawn.origin) > 2.0 and Time.get_ticks_msec() - start < 240000:
+		await t.get_tree().physics_frame
+	var far := 0
+	for c: LootContainer in r.zone.containers:
+		var mi := c.get_parent().get_child(0) as MeshInstance3D
+		var box: AABB = mi.global_transform * mi.mesh.get_aabb()
+		var p := NavigationServer3D.map_get_closest_point(map, Vector3(box.get_center().x, box.position.y, box.get_center().z))
+		var q := p.clamp(box.position, box.end)
+		if p.distance_to(q) > REACH:
+			far += 1
+			print("  loot out of reach: ", c.label, " at ", c.global_position, " (%.1f m)" % p.distance_to(q))
+	t.eq(far, 0, "every container is within reach of walkable floor")
 	r.queue_free()
 	await t.get_tree().process_frame
-
-func _note(problems: Dictionary, what: String) -> void:
-	problems[what] = int(problems.get(what, 0)) + 1
-
-func _audit(f: Interiors, problems: Dictionary) -> void:
-	var solid := f.items.filter(func(i): return not i.ghost)
-	for i in solid.size():
-		var a: Rect2 = solid[i].rect
-		if not f.rect.grow(0.03).encloses(a):
-			_note(problems, "%s: %s outside the room" % [f.recipe, solid[i].kind])
-		for j in range(i + 1, solid.size()):
-			if a.grow(-0.03).intersects(solid[j].rect.grow(-0.03)):
-				_note(problems, "%s: %s overlaps %s" % [f.recipe, solid[i].kind, solid[j].kind])
-		if not solid[i].kind in WINDOW_OK and f._covers_window(solid[i].kind, a):
-			_note(problems, "%s: %s covers a window" % [f.recipe, solid[i].kind])
-	var flood := f._flood(f._grid)
-	if flood.is_empty():
-		_note(problems, "%s: doors cut off" % f.recipe)
-	else:
-		for it in f.items:
-			if it.loot and not f._touches_reach(flood, it.rect):
-				_note(problems, "%s: %s out of reach" % [f.recipe, it.kind])
-	for need in REQUIRED.get(f.recipe, []):
-		var found := false
-		for it in f.items:
-			if it.kind in need:
-				found = true
-				break
-		if not found:
-			_note(problems, "%s: missing %s" % [f.recipe, "/".join(need)])

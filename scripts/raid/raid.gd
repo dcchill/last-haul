@@ -39,6 +39,8 @@ var _nav_t0 := 0
 static var _nav_cache: Dictionary = {}
 const NAV_TILE := 120.0
 const NAV_BORDER := 1.0
+## Start the raid anyway if navigation has not synced by then.
+const NAV_SYNC_TIMEOUT_MS := 60000
 ## Infected farther than this from the player sleep while calm.
 const AI_SLEEP_DIST := 120.0
 const AI_WAKE_DIST := 100.0
@@ -97,7 +99,7 @@ func _ready() -> void:
 	_bake_navigation()
 
 static func make_zone() -> Zone:
-	return ZonePerimeter.new()
+	return (load(ZonePerimeter.SCENE) as PackedScene).instantiate()
 
 func _exit_tree() -> void:
 	if Game.raid == self:
@@ -188,11 +190,16 @@ func _on_nav_ready() -> void:
 	var map := get_world_3d().navigation_map
 	var it0 := NavigationServer3D.map_get_iteration_id(map)
 	var probe := zone.player_spawn.origin
-	for i in 240:
+	# A sync of the full map takes several seconds, so limit by time, not by frames.
+	var sync_t0 := Time.get_ticks_msec()
+	while true:
 		await get_tree().physics_frame
 		if not is_inside_tree():
 			return
 		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 2.0:
+			break
+		if Time.get_ticks_msec() - sync_t0 > NAV_SYNC_TIMEOUT_MS:
+			push_warning("Navigation did not sync at the spawn in time; paths may fail.")
 			break
 	nav_ms = Time.get_ticks_msec() - _nav_t0
 	_spawn_player()

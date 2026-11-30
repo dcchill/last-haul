@@ -102,7 +102,7 @@ func _ready() -> void:
 	for mi in meshes:
 		mi.material_overlay = Mats.echo_overlay()
 		# Off the default layer so story and bullet-hole decals never paint onto them.
-		mi.layers = GrungeDecals.CHARACTER_LAYER
+		mi.layers = Zone.CHARACTER_LAYER
 	_build_hitboxes()
 	debug_label = Label3D.new()
 	debug_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

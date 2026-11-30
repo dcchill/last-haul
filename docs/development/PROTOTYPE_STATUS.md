@@ -44,7 +44,7 @@ Test suites: `test_inventory` (grids, rotation, stacks, bulky rules, nesting, se
 
 ## Zone: MedTac Outbreak Perimeter (Map 01)
 
-About 700 × 420 m with stable geography, built in code under `scripts/world/perimeter/` from the concept image `docs/design/outbreak_perimeter_map.png`. Every building is enterable.
+About 700 × 420 m with stable geography, stored as editable scenes in `scenes/maps/outbreak_perimeter/` (see [map_editing.md](../map_editing.md)), originally generated from the concept image `docs/design/outbreak_perimeter_map.png`. Every building is enterable.
 
 - **MedTac Campus:** walled grounds with four ways in, parking, triage camp, utility yard, and MedTac Central (three-storey wing, two-storey main block, fire escape, helipad roof).
 - **Quarantined Neighborhood:** fenced houses from four floor plans, checkpoints, central green, survivor house, storm drain. Three farmhouses and the Old Ballfield lie to the west.

@@ -1,3 +1,4 @@
+@tool
 class_name MeshKit
 extends RefCounted
 ## Builder for flat-shaded, detailed low-poly meshes. Assets are composed from
@@ -272,6 +273,13 @@ func add_mesh(mesh: ArrayMesh, t: Transform3D) -> void:
 			n[k] = (nb * sn[k]).normalized()
 		var colors = arrays[Mesh.ARRAY_COLOR]
 		append(_surf(mesh.surface_get_name(i)), v, n, colors if colors is PackedColorArray else PackedColorArray())
+
+## Appends a built, unindexed mesh unchanged (surfaces named by material key).
+func add_surfaces(mesh: ArrayMesh) -> void:
+	for i in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(i)
+		var colors = arrays[Mesh.ARRAY_COLOR]
+		append(_surf(mesh.surface_get_name(i)), arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL], colors if colors is PackedColorArray else PackedColorArray())
 
 ## Number of vertices across all surfaces.
 func vertex_count() -> int:

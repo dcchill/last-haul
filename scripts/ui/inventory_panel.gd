@@ -11,7 +11,6 @@ var other_grid: InvGrid = null
 var other_title := ""
 var player: Player = null
 var hover_stack: ItemStack = null
-var pinned: ItemStack = null
 var drag := {}
 
 var _left: VBoxContainer
@@ -232,18 +231,14 @@ func set_hover(s: ItemStack) -> void:
 	_show_detail()
 
 func is_marked(s: ItemStack) -> bool:
-	return s != null and (s == hover_stack or s == pinned)
-
-func _shown() -> ItemStack:
-	return pinned if pinned else hover_stack
+	return s != null and s == hover_stack
 
 var _last_shown: ItemStack = null
 
 ## Keeps the last examined item up until another one is pointed at.
 func _show_detail() -> void:
-	var s := _shown()
-	if s:
-		_last_shown = s
+	if hover_stack:
+		_last_shown = hover_stack
 	if _detail == null or not is_instance_valid(_detail) or _last_shown == null:
 		return
 	_detail_name.text = ItemDB.display_name(_last_shown.id)
@@ -456,7 +451,7 @@ func _take_all() -> void:
 
 # ------------------------------------------------------------------ context menu
 
-enum { M_INSPECT, M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL }
+enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL }
 
 func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu_stack = s
@@ -464,7 +459,6 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu.clear()
 	_menu.add_separator("Command")
 	var d := s.def()
-	_menu.add_item("Inspect", M_INSPECT)
 	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):
 		_menu.add_item("Use", M_USE)
 	if s.max_stack() > 1 and s.count > 1:
@@ -488,9 +482,6 @@ func _on_menu(id: int) -> void:
 	if s == null:
 		return
 	match id:
-		M_INSPECT:
-			pinned = s if pinned != s else null
-			set_hover(s)
 		M_USE:
 			if mode == "raid" and player:
 				player.condition.start_use(s)

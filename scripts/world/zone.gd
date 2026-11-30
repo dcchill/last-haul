@@ -1,7 +1,7 @@
 class_name Zone
 extends Node3D
-## Base for handcrafted raid zones. A zone builds stable geography in code and
-## exposes what the raid needs: the player spawn, infected spawn points,
+## Base for raid zones. A zone loads its geography from a scene of map pieces
+## (scripts/world/map) and exposes what the raid needs: the player spawn, infected spawn points,
 ## extractions, searchable containers and map data. Raids vary conditions, loot
 ## and encounters, never the architecture.
 ## Coordinates: x = east, -z = north, meters. Ground at y = 0.
@@ -10,6 +10,8 @@ extends Node3D
 const GEOMETRY_VERSION := 3
 ## Draw range for containers inside buildings.
 const INDOOR_RANGE := 60.0
+## Render layer (bit) infected meshes are moved to so story decals leave them alone.
+const CHARACTER_LAYER := 1 << 12  # 10 and 11 belong to DPMBody (first-person body layers)
 
 var rng: RandomNumberGenerator
 var conditions: Dictionary
@@ -37,10 +39,13 @@ var discovery_notes: Dictionary = {}
 var thermal_rooms: Array = []
 ## Machines at fixed places outside rooms: {type, pos, building}.
 var machine_sites: Array = []
+## Every room: {xform, rect, recipe, building}. `rect` is in the room's own space.
+var interior_rooms: Array = []
+## Extractions that unlock when campus power is restored.
+var powered_extracts: Array = []
 var batch: PropBatch
 var _marks: MeshKit
 var _mark_rng := RandomNumberGenerator.new()
-var _layer := 0.0
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	rng = rng_
@@ -53,27 +58,45 @@ func finish_build() -> void:
 	if _marks and not _marks.is_empty():
 		var mi := _marks.build_instance(false)
 		mi.name = "GroundMarks"
+		# Marks lie millimetres above paving, which does not wobble.
+		Mats.make_still(mi.mesh)
 		add_child(mi)
 	_marks = null
 
-## Records a furnished room as an indoor air space. `rect` is in the kit's local space.
-func add_thermal_room(kit: BuildingKit, rect: Rect2, floor_y: float, kind: String) -> void:
+## Records an indoor air space. `rect` lies on the floor plane of `xf` (zone space).
+func add_thermal_room(xf: Transform3D, rect: Rect2, kind: String, building: String, ruin: bool) -> void:
 	var h := ThermalDB.num("room_height_m", 3.4)
-	var local := AABB(Vector3(rect.position.x, floor_y, rect.position.y), Vector3(rect.size.x, h, rect.size.y))
-	var xf: Transform3D = kit.root.global_transform if kit.root.is_inside_tree() else kit.root.transform
-	thermal_rooms.append({"aabb": xf * local, "kind": kind, "building": String(kit.root.name), "ruin": kit.root.has_meta("thermal_ruin")})
+	var local := AABB(Vector3(rect.position.x, 0, rect.position.y), Vector3(rect.size.x, h, rect.size.y))
+	thermal_rooms.append({"aabb": xf * local, "kind": kind, "building": building, "ruin": ruin})
 
-## Marks a spot for a thermal machine, such as an existing campfire or generator prop.
-func add_machine_site(parent: Node3D, type_id: String, pos: Vector3, building := "") -> void:
-	machine_sites.append({"type": type_id, "pos": _rel_xform(parent) * pos, "building": building})
+## Emits every map piece under `n`, children first inside buildings, then drops the
+## pieces, which are only needed while building.
+func emit_pieces(n: Node) -> void:
+	for c in n.get_children():
+		if c is MapPiece:
+			(c as MapPiece).emit(self)
+		emit_pieces(c)
+		if c is MapBuilding:
+			(c as MapBuilding).finish()
+
+func drop_pieces(n: Node) -> void:
+	for c in n.get_children():
+		drop_pieces(c)
+		if c is MapPiece and not c is MapBuilding and c.get_child_count() == 0:
+			c.free()
+
+## Top-down bounds in zone space of a rect on the floor plane of `xf`.
+static func flat_rect(xf: Transform3D, r: Rect2) -> Rect2:
+	var a: AABB = xf * AABB(Vector3(r.position.x, 0, r.position.y), Vector3(r.size.x, 0, r.size.y))
+	return Rect2(a.position.x, a.position.z, a.size.x, a.size.z)
 
 func nav_aabb() -> AABB:
 	return AABB(Vector3(bounds.position.x - 4.0, -2.0, bounds.position.y - 4.0), Vector3(bounds.size.x + 8.0, nav_height + 2.0, bounds.size.y + 8.0))
 
 ## Identifies the navigation geometry for caching. Conditions must never change
-## navigable geometry, so the script and version are enough.
+## navigable geometry, so the scene and version are enough.
 func nav_key() -> String:
-	return "%s#%d" % [get_script().resource_path, GEOMETRY_VERSION]
+	return "%s#%d" % [scene_file_path if scene_file_path != "" else get_script().resource_path, GEOMETRY_VERSION]
 
 ## Picks the insertion and sets player_spawn. Falls back to the first entry.
 func choose_insertion(id: String) -> void:
@@ -95,89 +118,54 @@ func insertion_name(id: String) -> String:
 
 # ================================================================== geometry helpers
 
-func static_box(center: Vector3, size: Vector3, mat: String, surface: String, pen := 9999.0, rot := Vector3.ZERO, mesh := true) -> void:
-	var sb := StaticBody3D.new()
-	sb.collision_layer = 1
-	sb.set_meta("surface", surface)
-	sb.set_meta("pen_resist", pen)
-	var cs := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = size
-	cs.shape = bs
-	sb.add_child(cs)
-	sb.position = center
-	sb.rotation_degrees = rot
-	add_child(sb)
-	if mesh:
-		var mk := MeshKit.new()
-		mk.box(mat, Vector3.ZERO, size)
-		var mi := mk.build_instance()
-		sb.add_child(mi)
+## Adds prop collision boxes ([center, size, rotation?]) to a body under `t`.
+static func add_boxes(body: Node3D, cols: Array, t: Transform3D) -> void:
+	var scl := t.basis.get_scale()
+	var rot := t.basis.orthonormalized()
+	for c in cols:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = (c[1] as Vector3) * scl
+		cs.shape = bs
+		var lb := Basis.from_euler((c[2] as Vector3) * (PI / 180.0)) if c.size() > 2 else Basis.IDENTITY
+		cs.transform = Transform3D(rot * lb, t * (c[0] as Vector3))
+		body.add_child(cs)
 
-func road(x0: float, z0: float, x1: float, z1: float, lines := true) -> void:
-	_layer += 0.003
-	var c := Vector3((x0 + x1) * 0.5, _layer, (z0 + z1) * 0.5)
-	var s := Vector3(absf(x1 - x0), 0.04, absf(z1 - z0))
-	static_box(c, s, "asphalt", "concrete")
-	map_data.roads.append(Rect2(minf(x0, x1), minf(z0, z1), s.x, s.z))
-	if lines:
-		var mk := MeshKit.new()
-		var along_x := s.x > s.z
-		var n := int((s.x if along_x else s.z) / 6.0)
-		for i in n:
-			var t := (i + 0.5) / n
-			var p := Vector3(lerpf(x0, x1, t), 0.021 + _layer, c.z) if along_x else Vector3(c.x, 0.021 + _layer, lerpf(z0, z1, t))
-			mk.box("road_line", p, Vector3(2.4, 0.004, 0.14) if along_x else Vector3(0.14, 0.004, 2.4))
-		add_child(mk.build_instance(false))
-
-## Chainlink fence with barbed wire. Collision is one penetrable box.
-func fence_line(a: Vector2, b: Vector2, h := 2.5) -> void:
+## Chainlink fence with barbed wire, running from the origin along +X.
+static func fence_mesh(length: float, h: float) -> MeshInstance3D:
 	var mk := MeshKit.new()
-	var len := a.distance_to(b)
-	var n := maxi(1, int(len / 3.0))
+	var n := maxi(1, int(length / 3.0))
 	for i in n + 1:
-		var p := a.lerp(b, float(i) / n)
-		mk.tube("metal_galv", Vector3(p.x, 0, p.y), Vector3(p.x, h, p.y), 0.035, 0.035, 6)
-	var a3 := Vector3(a.x, 0, a.y)
-	var b3 := Vector3(b.x, 0, b.y)
-	mk.tube("metal_galv", a3 + Vector3.UP * (h - 0.15), b3 + Vector3.UP * (h - 0.15), 0.022, 0.022, 5)
+		var x := length * float(i) / n
+		mk.tube("metal_galv", Vector3(x, 0, 0), Vector3(x, h, 0), 0.035, 0.035, 6)
+	var end := Vector3(length, 0, 0)
+	mk.tube("metal_galv", Vector3.UP * (h - 0.15), end + Vector3.UP * (h - 0.15), 0.022, 0.022, 5)
 	for k in 3:
-		mk.tube("steel", a3 + Vector3.UP * (h + 0.05 + k * 0.1), b3 + Vector3.UP * (h + 0.05 + k * 0.1), 0.006, 0.006, 3)
-	var c := (a3 + b3) * 0.5
-	var along_x := absf(b.x - a.x) > absf(b.y - a.y)
-	mk.box("chainlink", c + Vector3.UP * (h - 0.2) * 0.5, Vector3(len, h - 0.2, 0.01) if along_x else Vector3(0.01, h - 0.2, len))
-	var mi := mk.build_instance()
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mk.tube("steel", Vector3.UP * (h + 0.05 + k * 0.1), end + Vector3.UP * (h + 0.05 + k * 0.1), 0.006, 0.006, 3)
+	mk.box("chainlink", Vector3(length * 0.5, (h - 0.2) * 0.5, 0), Vector3(length, h - 0.2, 0.01))
+	var mi := mk.build_instance(false)
 	mi.visibility_range_end = 220.0
+	return mi
+
+## Fence visual plus one penetrable collision box.
+func fence_at(xf: Transform3D, length: float, h := 2.5) -> void:
+	var mi := fence_mesh(length, h)
+	mi.transform = xf
 	add_child(mi)
 	var sb := StaticBody3D.new()
 	sb.set_meta("surface", "metal")
 	sb.set_meta("pen_resist", 0.0)
-	var cs := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = Vector3(len, 4.0, 0.2) if along_x else Vector3(0.2, 4.0, len)
-	cs.shape = bs
-	cs.position = c + Vector3.UP * 2.0
-	sb.add_child(cs)
+	sb.transform = xf
+	add_boxes(sb, [[Vector3(length * 0.5, 2.0, 0), Vector3(length, 4.0, 0.2)]], Transform3D.IDENTITY)
 	add_child(sb)
-
-static func win(at: float, w := 1.4, kind := "window") -> Dictionary:
-	return {"at": at, "w": w, "h": 1.3, "sill": 1.0, "kind": kind}
-
-static func door(at: float, w := 1.25, door_mat := "wood", open := false) -> Dictionary:
-	return {"at": at, "w": w, "h": 2.1, "kind": "door", "door": door_mat, "open": open}
-
-static func gap(at: float, w := 1.6, h := 2.4) -> Dictionary:
-	return {"at": at, "w": w, "h": h, "kind": "gap"}
 
 # ================================================================== props
 
 ## Decorative prop: collision per instance, visuals batched into MultiMeshes.
-func prop(parent: Node3D, kind: String, pos: Vector3, rot := 0.0, solid := true, scl := 1.0) -> void:
+## `xf` is in zone space.
+func prop_at(kind: String, xf: Transform3D, solid := true) -> void:
 	if batch == null:
 		batch = PropBatch.new(self)
-	var local := Transform3D(Basis.from_euler(Vector3(0, deg_to_rad(rot), 0)).scaled(Vector3.ONE * scl), pos)
-	var xf := _rel_xform(parent) * local
 	if TreeModels.FAMILIES.has(kind):
 		kind = TreeModels.pick(kind, xf.origin)
 	batch.add(kind, xf, solid)
@@ -231,7 +219,7 @@ func catalog_prop(parent: Node3D, id_or_key, pos: Vector3, rot := 0.0, variant :
 		return null
 	var index := variant if variant >= 0 else PropRegistry.pick_variant(d, int(pos.x * 10.0) * 7919 + int(pos.z * 10.0))
 	if not d.has("loot"):
-		prop(parent, PropRegistry.variant_kind(d, index), pos, rot)
+		prop_at(PropRegistry.variant_kind(d, index), _rel_xform(parent) * Transform3D(Basis.from_euler(Vector3(0, deg_to_rad(rot), 0)), pos), true)
 		return null
 	var p := PropRegistry.spawn(parent, id_or_key, pos, rot, index, rng, containers)
 	var mi := p.get_child(0) as MeshInstance3D
@@ -240,14 +228,29 @@ func catalog_prop(parent: Node3D, id_or_key, pos: Vector3, rot := 0.0, variant :
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	return p
 
-## Searchable compartment attached to an existing node (vehicle trunks, ambulances).
-func attach_container(node: Node3D, label: String, table: String, size: Vector3, offset: Vector3) -> LootContainer:
-	var lc := LootContainer.new()
-	lc.setup(label, table, rng)
-	node.add_child(lc)
-	Interactables.add_trigger_box(lc, size, offset)
-	containers.append(lc)
+## container() and catalog_prop() for any transform, including tilted and scaled ones.
+func container_at(parent: Node3D, kind: String, xf: Transform3D, label: String, table: String) -> LootContainer:
+	var lc := container(parent, kind, Vector3.ZERO, 0.0, label, table)
+	_set_xform(lc.get_parent(), xf)
 	return lc
+
+func catalog_at(parent: Node3D, key: String, xf: Transform3D, variant: int) -> Node3D:
+	var p := catalog_prop(parent, key, Vector3.ZERO, 0.0, variant)
+	if p != null:
+		_set_xform(p, xf)
+	return p
+
+## Physics bodies must not be scaled, so scale goes to the mesh and the box shapes.
+func _set_xform(p: Node3D, xf: Transform3D) -> void:
+	p.transform = xf.orthonormalized()
+	var scl := xf.basis.get_scale()
+	if scl.is_equal_approx(Vector3.ONE):
+		return
+	for mi: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false):
+		mi.scale = scl
+	for cs: CollisionShape3D in p.find_children("*", "CollisionShape3D", true, false):
+		cs.position *= scl
+		(cs.shape as BoxShape3D).size *= scl
 
 func loose(parent: Node3D, pos: Vector3, what: String, chance := 1.0) -> void:
 	if rng.randf() > chance:
@@ -274,12 +277,11 @@ func loose(parent: Node3D, pos: Vector3, what: String, chance := 1.0) -> void:
 		g.visibility_range_end_margin = 4.0
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func record(parent: Node3D, pos: Vector3, rot: float, id: String, model := "paper") -> void:
+func record_at(parent: Node3D, xf: Transform3D, id: String, model := "paper") -> void:
 	var rn := RecordNote.new()
 	rn.record_id = id
 	parent.add_child(rn)
-	rn.position = pos
-	rn.rotation.y = deg_to_rad(rot)
+	rn.transform = xf.orthonormalized()
 	var mk := MeshKit.new()
 	match model:
 		"terminal":
@@ -366,40 +368,45 @@ func map_state(i: int) -> String:
 
 ## Permanent flat dressing (blood, oil, scorch, puddles, cracks, paint) merged
 ## into one mesh. Unlike combat decals these never get recycled.
-func ground_mark(pos: Vector3, kind: String, size := 1.0, rot := -1.0) -> void:
+## `seed_state` picks the shape.
+func mark_at(xf: Transform3D, kind: String, size: float, rot: float, seed_state: int) -> void:
 	if _marks == null:
 		_marks = MeshKit.new()
-		_mark_rng.seed = 7171
-	var r := _mark_rng
+	_mark_rng.state = seed_state
+	_marks.push(xf)
+	draw_mark(_marks, _mark_rng, Vector3.ZERO, kind, size, rot)
+	_marks.pop()
+
+static func draw_mark(mk: MeshKit, r: RandomNumberGenerator, pos: Vector3, kind: String, size: float, rot: float) -> void:
 	var a0 := deg_to_rad(rot) if rot >= 0.0 else r.randf_range(0, TAU)
 	var y := pos.y + 0.012 + r.randf() * 0.004
 	match kind:
 		"blood", "oil", "scorch", "puddle", "stain":
 			var mat: String = kind
-			_blob(mat, Vector3(pos.x, y, pos.z), size, a0, 9)
+			_blob(mk, r, mat, Vector3(pos.x, y, pos.z), size, a0, 9)
 			var drops := 3 if kind == "blood" else 1
 			for i in drops:
 				var off := Vector3(cos(a0 + i * 2.1), 0, sin(a0 + i * 2.1)) * size * r.randf_range(0.7, 1.2)
-				_blob(mat, Vector3(pos.x, y, pos.z) + off, size * r.randf_range(0.12, 0.3), a0 + i, 6)
+				_blob(mk, r, mat, Vector3(pos.x, y, pos.z) + off, size * r.randf_range(0.12, 0.3), a0 + i, 6)
 		"drag":
 			# Blood trail: a line of smears
 			var dir := Vector3(cos(a0), 0, sin(a0))
 			for i in 6:
-				_blob("blood", Vector3(pos.x, y, pos.z) + dir * size * i * 0.45, size * r.randf_range(0.18, 0.3), a0, 6)
+				_blob(mk, r, "blood", Vector3(pos.x, y, pos.z) + dir * size * i * 0.45, size * r.randf_range(0.18, 0.3), a0, 6)
 		"crack":
 			var p := Vector3(pos.x, y, pos.z)
 			var dir := Vector3(cos(a0), 0, sin(a0))
 			for i in 5:
 				var nd := dir.rotated(Vector3.UP, r.randf_range(-0.6, 0.6))
 				var q := p + nd * size * r.randf_range(0.3, 0.6)
-				_marks.box("crack", (p + q) * 0.5, Vector3(0.06, 0.004, p.distance_to(q)), 0.0, Vector3(0, rad_to_deg(atan2(nd.x, nd.z)), 0))
+				mk.box("crack", (p + q) * 0.5, Vector3(0.06, 0.004, p.distance_to(q)), 0.0, Vector3(0, rad_to_deg(atan2(nd.x, nd.z)), 0))
 				p = q
 				dir = nd
 
-func _blob(mat: String, c: Vector3, radius: float, a0: float, sides: int) -> void:
+static func _blob(mk: MeshKit, r: RandomNumberGenerator, mat: String, c: Vector3, radius: float, a0: float, sides: int) -> void:
 	var pts := []
 	for i in sides:
 		var a := a0 + TAU * i / float(sides)
-		var rr := radius * _mark_rng.randf_range(0.65, 1.1)
-		pts.append(c + Vector3(cos(a) * rr, 0, sin(a) * rr * _mark_rng.randf_range(0.7, 1.0)))
-	_marks.poly(mat, pts, Vector3.UP)
+		var rr := radius * r.randf_range(0.65, 1.1)
+		pts.append(c + Vector3(cos(a) * rr, 0, sin(a) * rr * r.randf_range(0.7, 1.0)))
+	mk.poly(mat, pts, Vector3.UP)

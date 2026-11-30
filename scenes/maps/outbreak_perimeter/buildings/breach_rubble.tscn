@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_vspna"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/breach_rubble_mesh.res" id="2_l42wi"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="3_la8tr"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f761e"]
+size = Vector3(1.4, 1, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ly57c"]
+size = Vector3(1.2, 0.7, 1.4)
+
+[node name="BreachRubble" type="Node3D" unique_id=1055306352]
+script = ExtResource("1_vspna")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=662180802]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.3
+
+[node name="Box" type="CollisionShape3D" parent="Body" unique_id=334967008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 0.5, -65.2)
+shape = SubResource("BoxShape3D_f761e")
+
+[node name="Box2" type="CollisionShape3D" parent="Body" unique_id=2007644611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.6, 0.35, -54.8)
+shape = SubResource("BoxShape3D_ly57c")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1994265507]
+mesh = ExtResource("2_l42wi")
+script = ExtResource("3_la8tr")

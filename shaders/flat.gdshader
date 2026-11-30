@@ -11,10 +11,19 @@ uniform float metallic_v : hint_range(0.0, 1.0) = 0.0;
 uniform float specular_v : hint_range(0.0, 1.0) = 0.3;
 uniform vec3 emission : source_color = vec3(0.0);
 uniform float emission_energy = 0.0;
+// False on architecture, which must not wobble (Mats.still).
+uniform bool snap = true;
 
 void vertex() {
 	if (!IN_SHADOW_PASS) {
-		VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(8.0, 25.0), 0.012);
+		if (snap) {
+			VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(8.0, 25.0), 0.012);
+		} else if (PROJECTION_MATRIX[3][3] == 0.0) {
+			// No wobble, but still drawn over the paving: many marks lie just below its top.
+			vec4 p = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+			p.xyz *= 1.0 - 0.012 * (1.0 - smoothstep(8.0, 25.0, -p.z));
+			VERTEX = (inverse(MODELVIEW_MATRIX) * p).xyz;
+		}
 	}
 }
 

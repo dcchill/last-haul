@@ -14,7 +14,7 @@ func _ready() -> void:
 		preload("res://tests/test_inventory.gd").new(),
 		preload("res://tests/test_profile.gd").new(),
 	]
-	for extra in ["res://tests/test_compile.gd", "res://tests/test_raid.gd", "res://tests/test_ai.gd", "res://tests/test_ui.gd", "res://tests/test_loop.gd", "res://tests/test_helix.gd", "res://tests/test_weapons.gd", "res://tests/test_audio.gd", "res://tests/test_thermal.gd", "res://tests/test_survival.gd", "res://tests/test_reliability.gd", "res://tests/test_items_thermal.gd", "res://tests/test_thermal_infection.gd", "res://tests/test_machines.gd", "res://tests/test_thermal_scenarios.gd", "res://tests/test_props.gd", "res://tests/test_layouts.gd", "res://tests/test_dpm.gd", "res://tests/test_survivor.gd", "res://tests/test_ui_kit.gd"]:
+	for extra in ["res://tests/test_compile.gd", "res://tests/test_raid.gd", "res://tests/test_ai.gd", "res://tests/test_ui.gd", "res://tests/test_loop.gd", "res://tests/test_helix.gd", "res://tests/test_weapons.gd", "res://tests/test_audio.gd", "res://tests/test_thermal.gd", "res://tests/test_survival.gd", "res://tests/test_reliability.gd", "res://tests/test_items_thermal.gd", "res://tests/test_thermal_infection.gd", "res://tests/test_machines.gd", "res://tests/test_thermal_scenarios.gd", "res://tests/test_props.gd", "res://tests/test_layouts.gd", "res://tests/test_map_scene.gd", "res://tests/test_dpm.gd", "res://tests/test_survivor.gd", "res://tests/test_ui_kit.gd"]:
 		if ResourceLoader.exists(extra):
 			var sc = load(extra)
 			if sc == null or not sc.can_instantiate():

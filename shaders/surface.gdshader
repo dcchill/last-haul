@@ -27,6 +27,8 @@ uniform float metallic_v : hint_range(0.0, 1.0) = 0.0;
 uniform float specular_v : hint_range(0.0, 1.0) = 0.3;
 // Negative mip bias keeps photo detail crisp at mid-range (period crunch, not mush).
 uniform float mip_bias = -0.6;
+// False on architecture, which must not wobble (Mats.still).
+uniform bool snap = true;
 
 varying vec3 tp_pos;
 // tp_pos and 1, scaled by view depth: dividing them undoes perspective correction (affine).
@@ -40,7 +42,7 @@ void vertex() {
 	w_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tp_pos = world_space ? w_pos : VERTEX;
 	tp_n = world_space ? w_n : NORMAL;
-	if (!IN_SHADOW_PASS) {
+	if (snap && !IN_SHADOW_PASS) {
 		VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(8.0, 25.0), 0.0);
 	}
 	tp_affine = vec4(tp_pos, 1.0) * -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;

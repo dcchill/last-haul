@@ -1,3 +1,4 @@
+@tool
 class_name PropRegistry
 extends RefCounted
 ## All 200 catalog props, addressable by id or key. Data comes from data/props.json,

@@ -1,3 +1,4 @@
+@tool
 class_name Props
 extends RefCounted
 ## Prop catalog. Each prop draws into a MeshKit and declares its collision boxes.

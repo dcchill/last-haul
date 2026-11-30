@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://tfhenjuv1lim" path="res://scripts/world/zone_perimeter.gd" id="0_zone"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/wilderness.tscn" id="1_jvuxc"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/streets.tscn" id="2_t0or4"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/campus.tscn" id="3_0pv35"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/neighborhood.tscn" id="4_314kf"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/office_park.tscn" id="5_56etp"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/city.tscn" id="6_myx0d"]
+
+[node name="OutbreakPerimeter" type="Node3D" unique_id=1401196530]
+script = ExtResource("0_zone")
+
+[node name="Wilderness" parent="." unique_id=2142805271 instance=ExtResource("1_jvuxc")]
+
+[node name="Streets" parent="." unique_id=1476174133 instance=ExtResource("2_t0or4")]
+
+[node name="Campus" parent="." unique_id=926573679 instance=ExtResource("3_0pv35")]
+
+[node name="Neighborhood" parent="." unique_id=195121199 instance=ExtResource("4_314kf")]
+
+[node name="OfficePark" parent="." unique_id=1361155252 instance=ExtResource("5_56etp")]
+
+[node name="City" parent="." unique_id=494990925 instance=ExtResource("6_myx0d")]
