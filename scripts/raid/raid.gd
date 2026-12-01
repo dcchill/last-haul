@@ -5,6 +5,17 @@ extends Node3D
 ## Owns no persistent state: the profile applies the returned result.
 
 signal ready_to_play
+## How far loading has got, 0..1, and what it is doing now.
+signal load_progress(fraction: float, stage: String)
+
+## Where on the loading bar each stage starts, weighted by measured load times.
+const LOAD_ZONE := 0.0
+const LOAD_PLACE := 0.03
+const LOAD_BUILD := 0.05
+const LOAD_CLIMATE := 0.61
+const LOAD_NAV := 0.62
+const LOAD_SYNC := 0.66
+const LOAD_SPAWN := 0.94
 
 const POPULATION := {"low": 0.65, "medium": 1.0, "high": 1.35}
 
@@ -24,15 +35,22 @@ var finished := false
 var started := false
 var elapsed := 0.0
 var infected: Array = []
+var scavengers: Array[Scavenger] = []
+var _squad_targets: Dictionary = {}
 var pending_discoveries: Array = []
 var stats := {"kills": {}, "damage_dealt": 0.0, "shots": 0, "hits": 0, "items_found": 0, "value_found": 0, "power_restored": false, "containers_searched": 0}
 var infection_start: Dictionary = {}
 var health_start := 0.0
 var headless_test := false
+## Set before entering the tree to spread loading over frames, so a loading screen
+## can redraw. Otherwise everything up to the navigation bake happens in add_child.
+var staged := false
+var _nav_total := 0
 var _lod_t := 0.0
 var _nav_pending := 0
 var _nav_meshes: Array = []
 var _nav_t0 := 0
+var _zone_scene: Resource
 
 ## Baked navigation tiles per zone geometry key. Geography never changes, so a
 ## session bakes each zone once.
@@ -46,7 +64,7 @@ const AI_SLEEP_DIST := 120.0
 const AI_WAKE_DIST := 100.0
 
 ## The maps a raid can deploy to.
-const ZONE_IDS := ["perimeter", "everglades"]
+const ZONE_IDS := ["perimeter", "everglades", "terminal"]
 
 ## Rolls raid conditions for a given raid number. Geography never changes.
 static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perimeter") -> Dictionary:
@@ -55,14 +73,14 @@ static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perime
 	r.seed = hash("%s-%d" % [zone_id, raid_no])
 	var pop: String = ["low", "medium", "medium", "high"][r.randi() % 4]
 	var drain := r.randf() < 0.5 or "survivor_diary" in discoveries
-	var ids: Array = ZoneEverglades.INSERTION_IDS if glades else ZonePerimeter.INSERTION_IDS
+	var ids: Array = zone_insertion_ids(zone_id)
 	var insertion: String = ids[r.randi() % ids.size()]
 	var cond := {
 		"zone": zone_id,
 		"seed": r.randi(),
 		"population": pop,
 		"insertion": insertion,
-		"drain": drain and not glades,
+		"drain": drain and zone_id == "perimeter",
 		"drain_known": "survivor_diary" in discoveries,
 		"airboat": glades and r.randf() < 0.5,
 		"time": "dusk" if r.randf() < 0.3 else "day",
@@ -85,9 +103,24 @@ func _ready() -> void:
 	ballistics = Ballistics.new()
 	ballistics.name = "Ballistics"
 	add_child(ballistics)
-	zone = make_zone(String(conditions.get("zone", "perimeter")))
+	var zone_id := String(conditions.get("zone", "perimeter"))
+	if staged:
+		await _load_zone_scene(zone_id)
+		if not is_inside_tree():
+			return
+	await _stage(LOAD_PLACE, "Placing the zone")
+	if not is_inside_tree():
+		return
+	zone = make_zone(zone_id)
+	# The zone must be built in the frame it enters the tree.
+	if staged:
+		load_progress.emit(LOAD_BUILD, "Building the zone")
 	add_child(zone)
+	zone.rare_loot_mult = Profile.character.mod("rare_loot_mult")
 	zone.build(rng, conditions)
+	await _stage(LOAD_CLIMATE, "Reading the weather")
+	if not is_inside_tree():
+		return
 	thermal = ThermalWorld.new()
 	add_child(thermal)
 	thermal.setup(conditions, zone.thermal_rooms, headless_test)
@@ -104,11 +137,80 @@ func _ready() -> void:
 		dbg.world = thermal
 		dbg.raid = self
 		add_child(dbg)
+	await _stage(LOAD_NAV, "Mapping routes")
+	if not is_inside_tree():
+		return
 	_bake_navigation()
 
+## Reports a stage and, when staged, lets it be drawn before the work that follows
+## blocks the main thread. Returns at once otherwise.
+func _stage(fraction: float, text: String) -> void:
+	if not staged:
+		return
+	load_progress.emit(fraction, text)
+	# process_frame fires before drawing, so the first frame is only drawn by the second.
+	for i in 2:
+		await get_tree().process_frame
+
+## Reads the zone scene from disk on a worker thread. make_zone then finds it cached.
+func _load_zone_scene(zone_id: String) -> void:
+	var path := zone_scene_path(zone_id)
+	await _stage(LOAD_ZONE, "Loading the zone")
+	if ResourceLoader.load_threaded_request(path) != OK:
+		return
+	var progress := []
+	while ResourceLoader.load_threaded_get_status(path, progress) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		load_progress.emit(lerpf(LOAD_ZONE, LOAD_PLACE, progress[0]), "Loading the zone")
+		await get_tree().process_frame
+	# Holding the scene keeps it cached until make_zone asks for it.
+	_zone_scene = ResourceLoader.load_threaded_get(path)
+
+static func zone_scene_path(zone_id: String) -> String:
+	match zone_id:
+		"terminal":
+			return ZoneTerminal.SCENE
+		"everglades":
+			return ZoneEverglades.SCENE
+	return ZonePerimeter.SCENE
+
+## Per-map text and ids for the hub and the loading screen.
+static func zone_title(zone_id: String) -> String:
+	match zone_id:
+		"terminal":
+			return ZoneTerminal.TITLE
+		"everglades":
+			return ZoneEverglades.TITLE
+	return ZonePerimeter.TITLE
+
+static func zone_short_name(zone_id: String) -> String:
+	return {"terminal": "Terminal", "everglades": "Everglades"}.get(zone_id, "Perimeter")
+
+static func zone_brief(zone_id: String) -> String:
+	match zone_id:
+		"terminal":
+			return ZoneTerminal.BRIEF
+		"everglades":
+			return ZoneEverglades.BRIEF
+	return ZonePerimeter.BRIEF
+
+static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
+	match zone_id:
+		"terminal":
+			return ZoneTerminal.exit_lines(c)
+		"everglades":
+			return ZoneEverglades.exit_lines(c)
+	return ZonePerimeter.exit_lines(c)
+
+static func zone_insertion_ids(zone_id: String) -> Array:
+	match zone_id:
+		"terminal":
+			return ZoneTerminal.INSERTION_IDS
+		"everglades":
+			return ZoneEverglades.INSERTION_IDS
+	return ZonePerimeter.INSERTION_IDS
+
 static func make_zone(zone_id := "perimeter") -> Zone:
-	var path: String = ZoneEverglades.SCENE if zone_id == "everglades" else ZonePerimeter.SCENE
-	return (load(path) as PackedScene).instantiate()
+	return (load(zone_scene_path(zone_id)) as PackedScene).instantiate()
 
 func _exit_tree() -> void:
 	if Game.raid == self:
@@ -158,6 +260,7 @@ func _bake_navigation() -> void:
 	var oz := floorf(full.position.z / 0.2) * 0.2
 	_nav_pending = nx * nz
 	_nav_meshes.clear()
+	_nav_total = _nav_pending
 	for ix in nx:
 		for iz in nz:
 			var nm := _nav_template()
@@ -173,6 +276,7 @@ func _on_tile_baked(nm: NavigationMesh, key: String) -> void:
 		return
 	_nav_meshes.append(nm)
 	_nav_pending -= 1
+	load_progress.emit(lerpf(LOAD_NAV, LOAD_SYNC, 1.0 - float(_nav_pending) / _nav_total), "Mapping routes")
 	if _nav_pending > 0:
 		return
 	_nav_cache[key] = _nav_meshes.duplicate()
@@ -207,12 +311,18 @@ func _on_nav_ready() -> void:
 		await get_tree().physics_frame
 		if not is_inside_tree():
 			return
+		# The sync reports no progress, so approach the next stage without reaching it.
+		var waited := (Time.get_ticks_msec() - sync_t0) / 1000.0
+		load_progress.emit(lerpf(LOAD_SYNC, LOAD_SPAWN, 1.0 - exp(-waited / 4.0)), "Linking routes")
 		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 2.0:
 			break
 		if Time.get_ticks_msec() - sync_t0 > NAV_SYNC_TIMEOUT_MS:
 			push_warning("Navigation did not sync at the spawn in time; paths may fail.")
 			break
 	nav_ms = Time.get_ticks_msec() - _nav_t0
+	await _stage(LOAD_SPAWN, "Inserting")
+	if not is_inside_tree():
+		return
 	_spawn_player()
 	_spawn_infected()
 	infection_start = Profile.infection.duplicate()
@@ -241,11 +351,15 @@ func _spawn_player() -> void:
 func _spawn_infected() -> void:
 	var mult: float = POPULATION.get(conditions.get("population", "medium"), 1.0)
 	for sp in zone.enemy_spawns:
-		var chance: float = clampf(float(sp.chance) * mult, 0.0, 1.0)
+		var kinds: Array = sp.kinds
+		var chance: float = clampf(float(sp.chance) * (1.0 if kinds == ["scavenger"] else mult), 0.0, 1.0)
 		if rng.randf() > chance:
 			continue
-		var k: String = sp.kinds[rng.randi() % sp.kinds.size()]
-		spawn_infected(k, sp.pos, sp.patrol, sp.rest, sp.territory)
+		var k: String = kinds[rng.randi() % kinds.size()]
+		if k == "scavenger":
+			spawn_scavenger(sp)
+		else:
+			spawn_infected(k, sp.pos, sp.patrol, sp.rest, sp.territory)
 
 func spawn_infected(k: String, pos: Vector3, patrol: Array = [], rest := false, territory := 0.0) -> Infected:
 	var e: Infected
@@ -264,6 +378,101 @@ func spawn_infected(k: String, pos: Vector3, patrol: Array = [], rest := false, 
 	add_child(e)
 	infected.append(e)
 	return e
+
+func spawn_scavenger(spawn: Dictionary) -> Scavenger:
+	var options: Array[String] = []
+	for id in ItemDB.items:
+		var w: Dictionary = ItemDB.weapon(id)
+		if not w.is_empty() and w.get("reload_style", "mag") == "mag" and not ItemDB.ammo_ids_for_caliber(String(w.get("caliber", ""))).is_empty():
+			options.append(String(id))
+	options.sort()
+	if options.is_empty():
+		push_error("No magazine-fed weapon with ammunition is available for scavengers")
+		return null
+	var resolved_spawn := spawn.duplicate()
+	var spawn_pos: Vector3 = resolved_spawn.get("pos", Vector3.ZERO)
+	var nav_pos := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, spawn_pos)
+	if spawn_pos.distance_to(nav_pos) < 4.0:
+		resolved_spawn["pos"] = nav_pos
+	var e := Scavenger.new()
+	e.name = "Scavenger_%d" % scavengers.size()
+	e.setup(self, resolved_spawn, options[rng.randi_range(0, options.size() - 1)], rng.randi())
+	add_child(e)
+	scavengers.append(e)
+	return e
+
+func is_valid_combatant(actor: Object) -> bool:
+	if actor == null or not is_instance_valid(actor):
+		return false
+	if actor is Player:
+		return not actor.dead
+	if actor is Infected:
+		return actor.state != Infected.S.DEAD
+	if actor is Scavenger:
+		return actor.state != Scavenger.S.DEAD
+	return false
+
+func are_hostile(a: Object, b: Object) -> bool:
+	if a == null or b == null or a == b or not is_instance_valid(a) or not is_instance_valid(b):
+		return false
+	var ag := _faction(a)
+	var bg := _faction(b)
+	return ag != "" and bg != "" and ag != bg
+
+func hostile_targets_for(actor: Object) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if is_valid_combatant(player) and are_hostile(actor, player):
+		out.append(player)
+	for e in infected:
+		if is_valid_combatant(e) and are_hostile(actor, e):
+			out.append(e)
+	for e in scavengers:
+		if is_valid_combatant(e) and are_hostile(actor, e):
+			out.append(e)
+	return out
+
+func actor_eye_pos(actor: Node3D) -> Vector3:
+	if actor.has_method("eye_pos"):
+		return actor.call("eye_pos")
+	return actor.global_position + Vector3.UP * 1.4
+
+func _faction(actor: Object) -> String:
+	if actor is Player:
+		return "player"
+	if actor is Infected:
+		return "infected"
+	if actor is Scavenger:
+		return "scavenger"
+	return ""
+
+func share_squad_target(id: String, actor: Node3D) -> void:
+	if id != "" and is_valid_combatant(actor):
+		_squad_targets[id] = actor
+
+func squad_target(id: String) -> Node3D:
+	var actor: Node3D = _squad_targets.get(id)
+	return actor if is_valid_combatant(actor) else null
+
+func squad_rank(actor: Scavenger) -> int:
+	var rank := 0
+	for member in scavengers:
+		if not is_instance_valid(member) or member.state == Scavenger.S.DEAD or member.squad_id != actor.squad_id:
+			continue
+		if member == actor:
+			return rank
+		rank += 1
+	return rank
+
+func squad_cover_taken(id: String, pos: Vector3, actor: Scavenger) -> bool:
+	if id == "":
+		return false
+	for member in scavengers:
+		if is_instance_valid(member) and member != actor and member.squad_id == id and member.state != Scavenger.S.DEAD and member._cover_goal.distance_to(pos) < 2.5:
+			return true
+	return false
+
+func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
+	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
 
 func _process(dt: float) -> void:
 	if not started or finished:

@@ -374,6 +374,75 @@ def red_dot():
     p.cyl((0.0180, 0.002, axis), (0.0275, 0.002, axis), 0.0105, 0.0095, WORN)
 
 
+def _scope(name, length, radius):
+    axis = SIGHT_U - RAIL_U - 0.004
+    m = Module(name, ZERO, markers={"Sight": (0, -length * 0.43, axis), "ScopeLens": (0, -length * 0.5, axis)})
+    p = m.part("ScopeMount")
+    p.box((-0.013, 0.013), (-length * 0.34, length * 0.34), (-0.004, 0.006), METAL, 0.0012)
+    for f in (-length * 0.25, length * 0.22):
+        p.box((-0.012, 0.012), (f - 0.006, f + 0.006), (0.003, axis - radius * 0.68), METAL)
+    p = m.part("ScopeTube")
+    stations = ((-length * 0.5, radius), (length * 0.5, radius),
+                (length * 0.5, radius * 0.76), (-length * 0.5, radius * 0.76))
+    verts = [(math.cos((i + 0.5) * math.tau / 8) * r, f, axis + math.sin((i + 0.5) * math.tau / 8) * r)
+             for f, r in stations for i in range(8)]
+    faces = [[k * 8 + i, k * 8 + (i + 1) % 8, ((k + 1) % 4) * 8 + (i + 1) % 8, ((k + 1) % 4) * 8 + i]
+             for k in range(4) for i in range(8)]
+    p.shell(verts, faces, METAL)
+    p = m.part("ScopeRings")
+    for f in (-length * 0.34, length * 0.34):
+        p.ring((0, f, axis), (0, 1, 0), (0, 0, 1), radius * 1.13, radius * 1.13, 0.006, WORN, 8)
+    p = m.part("ScopeTurrets")
+    p.cyl((0, -0.004, axis + radius * 0.55), (0, -0.004, axis + radius * 1.22), radius * 0.42, radius * 0.42, METAL, 8)
+    p.cyl((0, -0.004, axis + radius * 1.20), (0, -0.004, axis + radius * 1.38), radius * 0.48, radius * 0.48, WORN, 8)
+    p.cyl((-radius * 0.5, -0.004, axis + radius * 0.55), (-radius * 1.15, -0.004, axis + radius * 0.55), radius * 0.34, radius * 0.34, METAL, 8)
+
+
+def scopes():
+    _scope("scope_6x", 0.150, 0.021)
+    _scope("scope_1_4x", 0.112, 0.018)
+
+
+def holo_sight():
+    axis = SIGHT_U - RAIL_U - 0.004
+    m = Module("holo_sight", ZERO, markers={"Sight": (0, -0.024, axis)})
+    p = m.part("HoloBase")
+    p.box((-0.020, 0.020), (-0.039, 0.039), (-0.004, 0.009), METAL, 0.0015)
+    p.box((-0.017, 0.017), (-0.032, 0.032), (0.006, 0.012), WORN)
+    p = m.part("HoloFrame")
+    # A deep armored hood and broad cheeks give the optic the solid EOTech silhouette.
+    points = ((-0.034, 0.004), (0.034, 0.004), (0.034, axis + 0.032), (-0.034, axis + 0.032),
+              (-0.019, axis - 0.016), (0.019, axis - 0.016), (0.019, axis + 0.016), (-0.019, axis + 0.016))
+    verts = [(r, f, u) for f, ring in ((-0.044, points[:4]), (0.008, points[:4]),
+                                       (0.008, points[4:]), (-0.044, points[4:])) for r, u in ring]
+    faces = [[k * 4 + i, k * 4 + (i + 1) % 4, ((k + 1) % 4) * 4 + (i + 1) % 4, ((k + 1) % 4) * 4 + i]
+             for k in range(4) for i in range(4)]
+    p.shell(verts, faces, METAL)
+    p = m.part("HoloBattery")
+    p.box((-0.030, 0.030), (0.006, 0.039), (0.009, axis - 0.010), POLY, 0.002)
+    p.box((-0.032, 0.032), (0.019, 0.034), (axis - 0.011, axis - 0.004), METAL, 0.001)
+
+
+def laser_sight():
+    m = Module("laser_sight", ZERO, markers={"Laser": (-0.004, 0.030, 0.003)})
+    p = m.part("LaserBody")
+    p.box((-0.012, 0.012), (-0.030, 0.026), (-0.008, 0.008), METAL, 0.0015)
+    p.cyl((0, 0.026, 0), (0, 0.033, 0), 0.008, 0.008, WORN, 8)
+    p.box((-0.009, 0.009), (-0.022, -0.006), (0.008, 0.012), POLY, 0.001)
+
+
+def bipod():
+    m = Module("bipod", ZERO)
+    p = m.part("BipodMount")
+    p.box((-0.014, 0.014), (-0.028, 0.028), (-0.004, 0.006), METAL, 0.0012)
+    p = m.part("BipodLegs")
+    for s in (-1, 1):
+        p.cyl((s * 0.010, -0.006, -0.002), (s * 0.016, 0.064, -0.112), 0.0055, 0.0045, METAL, 8)
+        p.cyl((s * 0.016, 0.064, -0.112), (s * 0.020, 0.080, -0.120), 0.0045, 0.006, WORN, 8)
+        p.box((s * 0.020 - 0.009, s * 0.020 + 0.009), (0.071, 0.092), (-0.124, -0.117), POLY, 0.001)
+    p.cyl((-0.018, -0.004, -0.004), (0.018, -0.004, -0.004), 0.005, 0.005, WORN, 8)
+
+
 # ------------------------------------------------------------------ attachments
 
 
@@ -423,6 +492,10 @@ stock_m16()
 carry_handle()
 flip_sights()
 red_dot()
+scopes()
+holo_sight()
+laser_sight()
+bipod()
 attachments()
 
 # ------------------------------------------------------------------ assembly and checks
@@ -430,15 +503,19 @@ attachments()
 FITS = {"handguard_m4": ["barrel_145"], "handguard_ris": ["barrel_145"], "handguard_m16": ["barrel_20"],
         "handguard_slim": list(BARRELS)}
 RAILED = ("handguard_ris", "handguard_slim")
-SIGHTS = (("carry_handle",), ("flip_rear",), ("red_dot",), ("red_dot", "flip_rear"))
-MOUNT = {"red_dot": "optic", "grip_angled": "under", "grip_vertical": "under", "hand_stop": "under",
-         "weapon_light": "side", "suppressor": "muzzle"}
+OPTICS = ("red_dot", "holo_sight", "scope_6x", "scope_1_4x")
+SIGHTS = (("carry_handle",), ("flip_rear",), *((o,) for o in OPTICS), *((o, "flip_rear") for o in OPTICS))
+MOUNT = {**{o: "optic" for o in OPTICS}, "grip_angled": "under", "grip_vertical": "under", "hand_stop": "under",
+         "bipod": "under", "laser_sight": "side", "weapon_light": "side", "suppressor": "muzzle"}
 FACTORY = {"m4": ["receiver", "barrel_145", "handguard_m4", "stock_m4", "carry_handle"],
            "m16": ["receiver", "barrel_20", "handguard_m16", "stock_m16", "carry_handle"]}
 RENDERS = {**FACTORY,
            "m4_quad": ["receiver", "barrel_145", "handguard_ris", "stock_m4", "carry_handle", "grip_angled"],
            "m4_slim": ["receiver", "barrel_145", "handguard_slim", "stock_m4", "flip_rear", "red_dot", "hand_stop"],
-           "m16_full": ["receiver", "barrel_20", "handguard_slim", "stock_m16", "red_dot", "grip_vertical", "weapon_light", "suppressor"]}
+           "m16_full": ["receiver", "barrel_20", "handguard_slim", "stock_m16", "red_dot", "grip_vertical", "weapon_light", "suppressor"],
+           "m4_scope_6x": ["receiver", "barrel_145", "handguard_slim", "stock_m4", "flip_rear", "scope_6x", "bipod", "laser_sight"],
+           "m4_scope_1_4x": ["receiver", "barrel_145", "handguard_ris", "stock_m4", "flip_rear", "scope_1_4x", "bipod", "laser_sight"],
+           "m4_holo": ["receiver", "barrel_145", "handguard_slim", "stock_m4", "flip_rear", "holo_sight", "bipod", "laser_sight"]}
 
 
 def assemble(names):
@@ -574,7 +651,7 @@ def all_checks():
     for b, h, s, sight in itertools.product(BARRELS, FITS, ("stock_m4", "stock_m16"), SIGHTS):
         if b not in FITS[h]:
             continue
-        for under, lamp, muz in itertools.product(("", "grip_angled", "grip_vertical", "hand_stop"), ("", "weapon_light"), ("", "suppressor")):
+        for under, lamp, muz in itertools.product(("", "grip_angled", "grip_vertical", "hand_stop", "bipod"), ("", "weapon_light", "laser_sight"), ("", "suppressor")):
             if (under or lamp) and h not in RAILED:
                 continue
             e, n = check_build(["receiver", b, h, s, *sight, *[x for x in (under, lamp, muz) if x]], (1200, TRI_BUDGET_RAILED))

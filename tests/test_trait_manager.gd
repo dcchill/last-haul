@@ -7,13 +7,13 @@ func test_catalog() -> void:
 	TraitDB.override({})
 	TraitDB.data()
 	t.eq(TraitDB.validate(), [], "traits.json validates")
-	t.eq(TraitDB.ids().size(), 61, "the whole catalog is defined")
+	t.eq(TraitDB.ids().size(), 63, "the whole catalog is defined")
 	t.eq(TraitDB.categories().size(), 6, "six categories")
 	var counts := {}
 	for id in TraitDB.ids():
 		var cat: String = TraitDB.entry(id).category
 		counts[cat] = int(counts.get(cat, 0)) + 1
-	t.eq(counts, {"physical": 12, "sensory": 9, "psychological": 10, "lifestyle": 10, "professional": 12, "medical": 8}, "traits per category")
+	t.eq(counts, {"physical": 12, "sensory": 9, "psychological": 12, "lifestyle": 10, "professional": 12, "medical": 8}, "traits per category")
 	t.eq(TraitDB.pending_ids().size(), 14, "pending traits")
 
 func test_specified_costs() -> void:
@@ -25,8 +25,8 @@ func test_specified_costs() -> void:
 		"heavy_sleeper": 0, "light_sleeper": 0, "gunsmith": -5, "combat_trained": -5, "field_medic": -5, "mechanically_inclined": -5, "electrician": -4,
 		"locksmith": -4, "hunter": -4, "survivalist": -5, "scavenger": -4, "researcher": -5, "construction_experience": -4, "former_security": -4,
 		"medtac_insider": -5, "previous_patient": 0, "experimental_subject": 0, "chronic_illness": 5, "old_injury": 4, "high_pain_threshold": -4,
-		"medication_dependent": 4, "medical_knowledge": -5}
-	t.eq(want.size(), 61, "every trait is checked")
+		"medication_dependent": 4, "medical_knowledge": -5, "four_leaf_clover": -20, "no_leaf_clover": 15}
+	t.eq(want.size(), 63, "every trait is checked")
 	for id in want:
 		t.eq(TraitDB.cost(id), int(want[id]), "cost of %s" % id)
 
@@ -39,13 +39,17 @@ func test_benefits_spend_points() -> void:
 func test_drawbacks_refund_points() -> void:
 	t.eq(TraitManager.points_left(["tremors"]), 17, "Tremors refunds five")
 	t.eq(TraitManager.points_left(["tremors", "athletic"]), 11, "which can be spent")
-	t.eq(TraitManager.refunded(["tremors", "frail", "bad_knees", "hard_of_hearing"]), 12, "refunds stop at the cap")
+	t.eq(TraitManager.points_left(["four_leaf_clover"]), -8, "Four Leaf Clover costs twenty")
+	t.eq(TraitManager.refunded(["no_leaf_clover"]), 15, "No Leaf Clover refunds fifteen")
+	t.eq(TraitManager.points_left(["no_leaf_clover"]), 27, "No Leaf Clover adds fifteen points")
+	t.eq(TraitManager.refunded(["tremors", "frail", "bad_knees", "hard_of_hearing"]), 15, "refunds stop at the new cap")
 
 func test_budget_is_enforced() -> void:
 	var full := ["athletic", "strong"]
 	t.check(TraitManager.blocker(full, "nimble").begins_with("Needs 3 more points"), "can't overspend")
 	t.check(not TraitManager.validate(full + ["nimble"]).is_empty(), "nor confirm an overspent survivor")
 	t.eq(TraitManager.blocker(full + ["clumsy"], "pack_rat"), "", "a drawback pays for another benefit")
+	t.check(not TraitManager.blocker(["four_leaf_clover"], "no_leaf_clover").is_empty(), "opposing luck traits can't be combined")
 
 func test_drawback_limit() -> void:
 	var four := ["tremors", "frail", "bad_knees", "hard_of_hearing"]

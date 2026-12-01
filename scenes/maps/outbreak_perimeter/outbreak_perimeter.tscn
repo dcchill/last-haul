@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/neighborhood.tscn" id="4_314kf"]
 [ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/office_park.tscn" id="5_56etp"]
 [ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/city.tscn" id="6_myx0d"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outbreak_perimeter/districts/backdrop.tscn" id="7_backdrop"]
 
 [node name="OutbreakPerimeter" type="Node3D" unique_id=1401196530]
 script = ExtResource("0_zone")
@@ -22,3 +23,5 @@ script = ExtResource("0_zone")
 [node name="OfficePark" parent="." unique_id=1361155252 instance=ExtResource("5_56etp")]
 
 [node name="City" parent="." unique_id=494990925 instance=ExtResource("6_myx0d")]
+
+[node name="Backdrop" parent="." instance=ExtResource("7_backdrop")]

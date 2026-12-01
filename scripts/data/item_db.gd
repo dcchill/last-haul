@@ -81,7 +81,11 @@ func ammo_ids_for_caliber(caliber: String) -> Array:
 	for id in items:
 		if items[id].get("ammo", {}).get("caliber", "") == caliber:
 			out.append(id)
-	out.sort()
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var a_default := bool(items[a].get("ammo", {}).get("default", false))
+		var b_default := bool(items[b].get("ammo", {}).get("default", false))
+		return a_default if a_default != b_default else a < b
+	)
 	return out
 
 func has_tag(id: String, tag: String) -> bool:
@@ -98,7 +102,7 @@ func buy_price(id: String) -> int:
 	return v
 
 ## Rolls a loot table into a list of ItemStacks using the given RNG.
-func roll_table(table_id: String, rng: RandomNumberGenerator) -> Array:
+func roll_table(table_id: String, rng: RandomNumberGenerator, rare_mult := 1.0) -> Array:
 	var t: Dictionary = loot_tables.get(table_id, {})
 	var out: Array = []
 	if t.is_empty():
@@ -108,11 +112,11 @@ func roll_table(table_id: String, rng: RandomNumberGenerator) -> Array:
 	var entries: Array = t.get("entries", [])
 	var total := 0.0
 	for e in entries:
-		total += float(e[1])
+		total += _loot_weight(e, rare_mult)
 	for i in n:
 		var pick := rng.randf() * total
 		for e in entries:
-			pick -= float(e[1])
+			pick -= _loot_weight(e, rare_mult)
 			if pick <= 0.0:
 				var count := rng.randi_range(int(e[2]), int(e[3]))
 				var s := ItemStack.create(e[0], count)
@@ -120,3 +124,6 @@ func roll_table(table_id: String, rng: RandomNumberGenerator) -> Array:
 				out.append(s)
 				break
 	return out
+
+func _loot_weight(entry: Array, rare_mult: float) -> float:
+	return float(entry[1]) * (rare_mult if get_def(entry[0]).get("rarity", "") == "rare" else 1.0)

@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scenes/maps/shipping_terminal/meshes/terminal_grass.res" id="1_hbdh5"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="2_2ak0b"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/shipping_terminal/meshes/terminal_pavement.res" id="3_lqe5h"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/shipping_terminal/meshes/terminal_roads.res" id="4_apgty"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/shipping_terminal/meshes/terminal_road_paint.res" id="5_mhsfm"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/shipping_terminal/meshes/terminal_quay.res" id="6_nmvny"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/shipping_terminal/meshes/terminal_seabed.res" id="7_fef4e"]
+[ext_resource type="Script" path="res://scripts/world/map/map_water.gd" id="8_4w8wd"]
+[ext_resource type="Script" path="res://scripts/world/map/map_ladder.gd" id="9_wvf45"]
+[ext_resource type="Script" path="res://scripts/world/map/map_region.gd" id="10_2nv3j"]
+[ext_resource type="Script" path="res://scripts/world/map/map_path.gd" id="11_hrlr2"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_qo7ho"]
+data = PackedVector3Array(-381.25, 0, -33.75, -381.25, 0, -350, 381.25, 0, -350, 381.25, 0, -350, 381.25, 0, -33.75, -381.25, 0, -33.75)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ldsw1"]
+data = PackedVector3Array(-381.25, 0, 162, -381.25, 0, -33.75, 381.25, 0, -33.75, 381.25, 0, -33.75, 381.25, 0, 83.75, 231.25, 0, 83.75, 56.25, 0, 83.75, -22, 0, 162, -231.25, 0, 162, -231.25, 0, 162, -381.25, 0, 162, 381.25, 0, -33.75, 381.25, 0, -33.75, 231.25, 0, 83.75, 56.25, 0, 83.75, 56.25, 0, 83.75, -231.25, 0, 162, 381.25, 0, -33.75)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_8jjc5"]
+data = PackedVector3Array(-381.25, 0.012, -173.5, -381.25, 0.012, -193.25, 381.25, 0.012, -193.25, 381.25, 0.012, -193.25, 381.25, 0.012, -173.5, -381.25, 0.012, -173.5, 47.5, 0.012, -173.5, 47.5, 0.012, -29, 32.5, 0.012, -29, 32.5, 0.012, -29, 32.5, 0.012, -173.5, 47.5, 0.012, -173.5, 231.25, 0.012, -29, 231.25, 0.012, -15.75, -206.25, 0.012, -15.75, -206.25, 0.012, -15.75, -206.25, 0.012, -29, 231.25, 0.012, -29, 231.25, 0.012, 30, 231.25, 0.012, 45, -206.25, 0.012, 45, -206.25, 0.012, 45, -206.25, 0.012, 30, 231.25, 0.012, 30, -95, 0.012, 45, -95, 0.012, 141.25, -110, 0.012, 141.25, -110, 0.012, 141.25, -110, 0.012, 45, -95, 0.012, 45, -95, 0.012, -15.75, -95, 0.012, 30, -110, 0.012, 30, -110, 0.012, 30, -110, 0.012, -15.75, -95, 0.012, -15.75, 47, 0.012, 45, 47, 0.012, 65, 32.25, 0.012, 65, 32.25, 0.012, 65, 32.25, 0.012, 45, 47, 0.012, 45, 47, 0.012, -15.75, 47, 0.012, 30, 32.25, 0.012, 30, 32.25, 0.012, 30, 32.25, 0.012, -15.75, 47, 0.012, -15.75, 153, 0.012, -15.75, 153, 0.012, 30, 142.5, 0.012, 30, 142.5, 0.012, 30, 142.5, 0.012, -15.75, 153, 0.012, -15.75, 47, 0.012, 65, 47, 0.012, 57.5, 47.0625, 0.012, 57.5, 47.0625, 0.012, 66.75, 46.8135, 0.012, 68.658195, 46.0834, 0.012, 70.4386, 46.0834, 0.012, 70.4386, 44.968597, 0.012, 71.9233, -27.156399, 0.012, 146.4233, -27.156399, 0.012, 146.4233, -28.662498, 0.012, 147.621, -30.425499, 0.012, 148.3923, -30.425499, 0.012, 148.3923, -32.3274, 0.012, 148.6855, -32.5, 0.012, 148.6875, -32.5, 0.012, 148.6875, -206.25, 0.012, 148.6875, -206.25, 0.012, 133.8125, -206.25, 0.012, 133.8125, -110, 0.012, 133.8125, -110, 0.012, 141.25, -95, 0.012, 141.25, -95, 0.012, 133.8125, -35.6515, 0.012, 133.8125, 32.1875, 0.012, 63.739597, 32.1875, 0.012, 57.5, 32.25, 0.012, 57.5, 47, 0.012, 65, 47.0625, 0.012, 57.5, 47.0625, 0.012, 66.75, 47.0625, 0.012, 66.75, 46.0834, 0.012, 70.4386, -27.156399, 0.012, 146.4233, -27.156399, 0.012, 146.4233, -30.425499, 0.012, 148.3923, -32.5, 0.012, 148.6875, -32.5, 0.012, 148.6875, -206.25, 0.012, 133.8125, -110, 0.012, 141.25, 32.1875, 0.012, 63.739597, 32.25, 0.012, 57.5, 32.25, 0.012, 65, 32.25, 0.012, 65, 47, 0.012, 65, 47.0625, 0.012, 66.75, 47.0625, 0.012, 66.75, -27.156399, 0.012, 146.4233, -32.5, 0.012, 148.6875, -32.5, 0.012, 148.6875, -110, 0.012, 141.25, -95, 0.012, 141.25, -35.6515, 0.012, 133.8125, 32.1875, 0.012, 63.739597, 32.25, 0.012, 65, 32.25, 0.012, 65, 47.0625, 0.012, 66.75, -32.5, 0.012, 148.6875, -32.5, 0.012, 148.6875, -95, 0.012, 141.25, -35.6515, 0.012, 133.8125, -35.6515, 0.012, 133.8125, 32.25, 0.012, 65, -32.5, 0.012, 148.6875)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4630d"]
+size = Vector3(150, 4.495, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m7si6"]
+size = Vector3(209.25, 4.495, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cxpab"]
+size = Vector3(110.66221, 4.495, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4r0ej"]
+size = Vector3(175, 4.495, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ujsvb"]
+size = Vector3(150, 4.495, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jm1u8"]
+size = Vector3(762.5, 1, 266.25)
+
+[node name="Ground" type="Node3D" unique_id=1978476865]
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=198768018]
+cast_shadow = 0
+mesh = ExtResource("1_hbdh5")
+script = ExtResource("2_2ak0b")
+
+[node name="GrassBody" type="StaticBody3D" parent="." unique_id=1921189217 groups=["terrain_ground"]]
+collision_mask = 0
+metadata/surface = "grass"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Faces" type="CollisionShape3D" parent="GrassBody" unique_id=639466977]
+shape = SubResource("ConcavePolygonShape3D_qo7ho")
+
+[node name="Pavement" type="MeshInstance3D" parent="." unique_id=1777908986]
+cast_shadow = 0
+mesh = ExtResource("3_lqe5h")
+script = ExtResource("2_2ak0b")
+
+[node name="PavementBody" type="StaticBody3D" parent="." unique_id=1585457670 groups=["terrain_ground"]]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Faces" type="CollisionShape3D" parent="PavementBody" unique_id=2074652369]
+shape = SubResource("ConcavePolygonShape3D_ldsw1")
+
+[node name="Roads" type="MeshInstance3D" parent="." unique_id=1109296800]
+cast_shadow = 0
+mesh = ExtResource("4_apgty")
+script = ExtResource("2_2ak0b")
+
+[node name="RoadBody" type="StaticBody3D" parent="." unique_id=156083642 groups=["terrain_ground"]]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Faces" type="CollisionShape3D" parent="RoadBody" unique_id=324794809]
+shape = SubResource("ConcavePolygonShape3D_8jjc5")
+
+[node name="RoadPaint" type="MeshInstance3D" parent="." unique_id=1978192806]
+cast_shadow = 0
+mesh = ExtResource("5_mhsfm")
+script = ExtResource("2_2ak0b")
+
+[node name="QuayBody" type="StaticBody3D" parent="." unique_id=146238944]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Wall0" type="CollisionShape3D" parent="QuayBody" unique_id=1654586017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -306.25, -2.2525, 161.5)
+shape = SubResource("BoxShape3D_4630d")
+
+[node name="Wall1" type="CollisionShape3D" parent="QuayBody" unique_id=2452960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.625, -2.2525, 161.5)
+shape = SubResource("BoxShape3D_m7si6")
+
+[node name="Wall2" type="CollisionShape3D" parent="QuayBody" unique_id=1277706728]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 16.771446, -2.2525, 122.52145)
+shape = SubResource("BoxShape3D_cxpab")
+
+[node name="Wall3" type="CollisionShape3D" parent="QuayBody" unique_id=2138520220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143.75, -2.2525, 83.25)
+shape = SubResource("BoxShape3D_4r0ej")
+
+[node name="Wall4" type="CollisionShape3D" parent="QuayBody" unique_id=1806088382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306.25, -2.2525, 83.25)
+shape = SubResource("BoxShape3D_ujsvb")
+
+[node name="Quay" type="MeshInstance3D" parent="." unique_id=554735384]
+mesh = ExtResource("6_nmvny")
+script = ExtResource("2_2ak0b")
+
+[node name="Seabed" type="MeshInstance3D" parent="." unique_id=1024831676]
+cast_shadow = 0
+mesh = ExtResource("7_fef4e")
+script = ExtResource("2_2ak0b")
+
+[node name="SeabedBody" type="StaticBody3D" parent="." unique_id=156144876]
+collision_mask = 0
+metadata/surface = "dirt"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Floor" type="CollisionShape3D" parent="SeabedBody" unique_id=1496013917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 216.875)
+shape = SubResource("BoxShape3D_jm1u8")
+
+[node name="Water" type="Node3D" parent="." unique_id=689856445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 216.875)
+script = ExtResource("8_4w8wd")
+size = Vector2(762.5, 266.25)
+depth = 2.9
+
+[node name="Ladders" type="Node3D" parent="." unique_id=1751134899]
+
+[node name="Ladder1" type="Node3D" parent="Ladders" unique_id=1158848232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -186.25, 0, 162)
+script = ExtResource("9_wvf45")
+
+[node name="Ladder2" type="Node3D" parent="Ladders" unique_id=1581846131]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 17.125, 0, 122.875)
+script = ExtResource("9_wvf45")
+
+[node name="Ladder3" type="Node3D" parent="Ladders" unique_id=2101399838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.75, 0, 83.75)
+script = ExtResource("9_wvf45")
+
+[node name="RaidMap" type="Node3D" parent="." unique_id=40153131]
+
+[node name="Forest" type="Node3D" parent="RaidMap" unique_id=1528758322]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -116.875)
+script = ExtResource("10_2nv3j")
+title = "North Forest"
+size = Vector2(462.5, 166.25)
+color = Color(0.3, 0.42, 0.28, 0.2)
+
+[node name="Port" type="Node3D" parent="RaidMap" unique_id=163991158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 25)
+script = ExtResource("10_2nv3j")
+title = "Port"
+size = Vector2(462.5, 117.5)
+color = Color(0.55, 0.55, 0.52, 0.16)
+
+[node name="PortSouthWest" type="Node3D" parent="RaidMap" unique_id=1940519488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.625, 0, 122.875)
+script = ExtResource("10_2nv3j")
+title = "Port"
+size = Vector2(209.25, 78.25)
+color = Color(0.55, 0.55, 0.52, 0.16)
+
+[node name="Highway" type="Node3D" parent="RaidMap" unique_id=1889661931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.5, 0, -183.375)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(217, 19.75)
+color = Color(1, 1, 1, 1)
+
+[node name="AccessRoad" type="Node3D" parent="RaidMap" unique_id=567000224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -101.25)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(15, 144.5)
+color = Color(1, 1, 1, 1)
+
+[node name="PortNorthStreet1" type="Node3D" parent="RaidMap" unique_id=1512945034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.3125, 0, -22.375)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(345.875, 13.25)
+color = Color(1, 1, 1, 1)
+
+[node name="PortNorthStreet2" type="Node3D" parent="RaidMap" unique_id=2147332194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.4375, 0, -22.375)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(89.625, 13.25)
+color = Color(1, 1, 1, 1)
+
+[node name="PortMiddleStreet1" type="Node3D" parent="RaidMap" unique_id=1439544954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.3125, 0, 37.5)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(345.875, 15)
+color = Color(1, 1, 1, 1)
+
+[node name="PortMiddleStreet2" type="Node3D" parent="RaidMap" unique_id=1823833795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.4375, 0, 37.5)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(89.625, 15)
+color = Color(1, 1, 1, 1)
+
+[node name="WestCrossStreet" type="Node3D" parent="RaidMap" unique_id=1619281155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.5, 0, 62.75)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(15, 157)
+color = Color(1, 1, 1, 1)
+
+[node name="GateStreet" type="Node3D" parent="RaidMap" unique_id=838330228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.625, 0, 18)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(14.75, 94)
+color = Color(1, 1, 1, 1)
+
+[node name="EastCrossStreet" type="Node3D" parent="RaidMap" unique_id=1786298172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.75, 0, 8)
+script = ExtResource("10_2nv3j")
+type = "road"
+size = Vector2(10.5, 74)
+color = Color(1, 1, 1, 1)
+
+[node name="SouthLoop" type="Node3D" parent="RaidMap" unique_id=720319941]
+script = ExtResource("11_hrlr2")
+points = PackedVector2Array(-206.25, 141.25, -32.5, 141.25, 39.625, 66.75, 39.625, 57.5)
+width = 14.875

@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/zone_terminal.gd" id="1_juuyu"]
+[ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/ground.tscn" id="2_3qeum"]
+[ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/barriers.tscn" id="3_17gon"]
+[ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/buildings.tscn" id="4_42yle"]
+[ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/yard.tscn" id="5_6gf32"]
+[ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/boats.tscn" id="6_m1tqk"]
+[ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/dressing.tscn" id="7_kqwoj"]
+[ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/encounters.tscn" id="8_uqm1e"]
+
+[node name="ShippingTerminal" type="Node3D" unique_id=1109146942]
+script = ExtResource("1_juuyu")
+sea_outline = PackedVector2Array(-381.25, 162, -231.25, 162, -22, 162, 56.25, 83.75, 231.25, 83.75, 381.25, 83.75, 381.25, 350, -381.25, 350)
+map_shapes = Array[Dictionary]([{
+"color": Color(0.1, 0.19, 0.11, 0.85),
+"filled": true,
+"points": PackedVector2Array(-180.5, -30.5, -180.5, -33.75, -186.25, -41.5, -198, -67.75, -198.75, -95, -192.25, -114.5, -180.5, -124.5, -174.75, -126.5, -162.5, -125.75, -153, -122, -144, -115.5, -132.75, -102.25, -126.25, -81, -116.25, -62.75, -108.25, -65.5, -71.75, -66.75, -61, -68.5, -50.75, -77.5, -43.5, -88.5, -43, -102.75, -39.5, -108.5, -20.25, -125.75, -7, -127.5, -0.25, -131, 11.5, -152.25, 18.25, -173.5, -24.925003, -173.5, -24.925003, -170.5, -16.5, -168.25, -30.5, -162.75, -44.5, -150.25, -56, -134.5, -64, -118.75, -73, -105.5, -83, -95.5, -98.75, -84.5, -109.5, -86, -113.75, -91.5, -116, -100.25, -117.5, -126, -119.5, -134, -123.75, -144, -129, -151.5, -146.5, -160, -168.5, -165.75, -191.5, -166, -199.75, -162.25, -206.25, -154.5, -206.25, -32.5),
+"width": 1.0
+}, {
+"color": Color(0.1, 0.19, 0.11, 0.85),
+"filled": true,
+"points": PackedVector2Array(-11.100006, -193.25, 195.25, -193.25, 184.75, -200, -11.75, -200),
+"width": 1.0
+}, {
+"color": Color(0.1, 0.19, 0.11, 0.85),
+"filled": true,
+"points": PackedVector2Array(202.75, -173.5, 173.75, -173.5, 178.75, -145.25, 178.75, -132.5, 173.25, -116.25, 165, -108.25, 151.5, -101, 128.75, -101.5, 121, -99.5, 118.25, -92, 109.25, -85.25, 100.75, -74.75, 98.5, -68.75, 100, -63, 162.5, -63, 169.75, -68.75, 195.75, -83.75, 203.25, -86, 209.5, -86, 216.25, -90, 232.75, -90.5, 232.75, -106.25, 220, -100.75, 189.75, -98.25, 185.25, -95.75, 176.5, -85.25, 164, -79.5, 138.25, -76, 130, -77, 131, -80.5, 134.75, -83, 149.25, -86, 162.5, -86.5, 172.5, -89.25, 179, -95.25, 186.25, -111, 202.25, -151.25),
+"width": 1.0
+}, {
+"color": Color(0.62, 0.62, 0.58, 0.9),
+"filled": false,
+"points": PackedVector2Array(-210.54604, -31.25, 26.5, -31.25),
+"width": 1.5
+}, {
+"color": Color(0.62, 0.62, 0.58, 0.9),
+"filled": false,
+"points": PackedVector2Array(54.75, -31.25, 232.25, -31.25),
+"width": 1.5
+}, {
+"color": Color(0.62, 0.62, 0.58, 0.9),
+"filled": false,
+"points": PackedVector2Array(140.625, -31.25, 140.625, 88.5),
+"width": 1.5
+}, {
+"color": Color(0.45, 0.62, 0.66, 0.95),
+"filled": false,
+"points": PackedVector2Array(-205.75, -90.75, -207.1059, -72.7691, -208.63889, -54.361115, -210.17188, -35.953125, -211.52777, -17.972229, -212.52951, -0.8454895, -213, 15, -212.69098, 29.461807, -211.69444, 42.8611, -210.34375, 55.40625, -208.97223, 67.30557, -207.9132, 78.767365, -207.5, 90, -207.86806, 101.23782, -208.77777, 112.361115, -210, 123.046875, -211.30556, 132.9722, -212.46527, 141.81424, -213.25, 149.25, -213.63715, 154.88193, -213.80556, 158.88889, -213.82813, 161.8125, -213.77777, 164.19443, -213.72743, 166.57639, -213.75, 169.5),
+"width": 4.2
+}, {
+"color": Color(0.5, 0.3, 0.42, 0.95),
+"filled": false,
+"points": PackedVector2Array(-11.100006, -193.25, -24.925003, -173.5),
+"width": 3.2
+}, {
+"color": Color(0.5, 0.3, 0.42, 0.95),
+"filled": false,
+"points": PackedVector2Array(195.25, -193.25, 202.75, -173.5),
+"width": 3.2
+}, {
+"color": Color(0.5, 0.25, 0.2, 0.55),
+"filled": true,
+"points": PackedVector2Array(-197.375, 55.5, -135.375, 55.5, -135.375, 97.5, -197.375, 97.5),
+"width": 1.0
+}])
+dev_spawn = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 40, 0.1, -50)
+
+[node name="Ground" type="Node3D" parent="." unique_id=1978476865 instance=ExtResource("2_3qeum")]
+
+[node name="Barriers" type="Node3D" parent="." unique_id=517346299 instance=ExtResource("3_17gon")]
+
+[node name="Buildings" type="Node3D" parent="." unique_id=1369124888 instance=ExtResource("4_42yle")]
+
+[node name="Yard" type="Node3D" parent="." unique_id=172479017 instance=ExtResource("5_6gf32")]
+
+[node name="Boats" type="Node3D" parent="." unique_id=1880624191 instance=ExtResource("6_m1tqk")]
+
+[node name="Dressing" type="Node3D" parent="." unique_id=1617113289 instance=ExtResource("7_kqwoj")]
+
+[node name="Encounters" type="Node3D" parent="." unique_id=124349832 instance=ExtResource("8_uqm1e")]

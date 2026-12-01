@@ -27,6 +27,8 @@ var stats := {}
 var shots: Array = []
 var raid: Raid
 var nav: RID
+## The built map's terrain nodes, found on first use.
+var _terrains: Variant = null
 ## Snapshot of the map pieces, taken before a raid consumes them.
 var buildings: Array = []   # {path, scene, pos, rooms: []}
 var rooms: Array = []       # {path, building, recipe, xf, rect, pos}
@@ -349,12 +351,24 @@ func _ring_ways(centre: Vector3, radius: float) -> int:
 	for i in n:
 		var a := TAU * i / n
 		var p := centre + Vector3(cos(a), 0.0, sin(a)) * radius
+		# A fight on open ground follows the lie of the land.
+		if absf(centre.y - _ground_height(centre)) < 0.4:
+			p.y = _ground_height(p)
 		var ok := _walkable(p, 0.4, 1.0)
 		if ok:
 			var path := _path(p, centre)
 			ok = not path.is_empty() and path[path.size() - 1].distance_to(_snap(centre)) < 1.0 and _length(path) <= radius * 1.35
 		open.append(ok)
 	return _count_ways(open, step, 1.5, 9.0)
+
+## Height of the map's terrain under `p`, or zero where it has none.
+func _ground_height(p: Vector3) -> float:
+	if _terrains == null:
+		_terrains = raid.zone.find_children("*", "Node3D", true, false).filter(func(n): return n is MapRiverTerrain)
+	for terrain: MapRiverTerrain in _terrains:
+		var local := terrain.global_transform.affine_inverse() * p
+		return terrain.height_at(Vector2(local.x, local.z))
+	return 0.0
 
 ## A combat space is a room, or open ground, with an infected spawn in it.
 func _check_approaches() -> void:
@@ -384,6 +398,20 @@ func _mounted(p: Dictionary) -> bool:
 	var d := PropRegistry.def(String(p.kind).get_slice("#", 0))
 	return not d.is_empty() and d.placement.surface != "floor"
 
+## True when the terrain surface is just above `base`, looking past everything else.
+func _ground_over(base: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(base + Vector3.UP * 0.5, base + Vector3.DOWN * 0.02, 1)
+	for i in 8:
+		var top := raid.get_world_3d().direct_space_state.intersect_ray(query)
+		if top.is_empty():
+			return false
+		if (top.collider as Node).is_in_group(MapRiverTerrain.GROUND_GROUP):
+			return true
+		var skip := query.exclude
+		skip.append(top.rid)
+		query.exclude = skip
+	return false
+
 func _check_floating() -> void:
 	var space := raid.get_world_3d().direct_space_state
 	for p in pieces:
@@ -399,6 +427,9 @@ func _check_floating() -> void:
 		under.position = Vector3(xf.origin.x, world.position.y - 0.02, xf.origin.z)
 		under.collision_mask = 1
 		hit = not space.intersect_point(under, 1).is_empty()
+		# Terrain is only a surface, so look for it just above a base that is sunk into it.
+		if not hit:
+			hit = _ground_over(Vector3(xf.origin.x, world.position.y, xf.origin.z))
 		for off: Vector2 in [Vector2.ZERO, Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
 			var at := xf * Vector3(c.x + off.x * local.size.x * 0.35, local.position.y, c.z + off.y * local.size.z * 0.35)
 			at.y = world.position.y

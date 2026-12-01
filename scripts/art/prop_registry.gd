@@ -56,7 +56,7 @@ static func pick_variant(d: Dictionary, seed_value: int) -> int:
 
 ## Spawns a prop. variant -1 picks one from the position, so a map always rebuilds the same.
 ## Searchable props get LootContainers, which are appended to out_containers when given.
-static func spawn(parent: Node3D, id_or_key, pos: Vector3, rot_y := 0.0, variant := -1, rng: RandomNumberGenerator = null, out_containers: Array = []) -> Node3D:
+static func spawn(parent: Node3D, id_or_key, pos: Vector3, rot_y := 0.0, variant := -1, rng: RandomNumberGenerator = null, out_containers: Array = [], rare_mult := 1.0) -> Node3D:
 	var d := def(id_or_key)
 	if d.is_empty():
 		push_warning("PropRegistry: unknown prop %s" % str(id_or_key))
@@ -70,17 +70,17 @@ static func spawn(parent: Node3D, id_or_key, pos: Vector3, rot_y := 0.0, variant
 	root.set_meta("prop_key", d.key)
 	root.set_meta("variant", index)
 	if d.has("loot") and rng != null:
-		_add_loot(root, d, kind, rng, out_containers)
+		_add_loot(root, d, kind, rng, out_containers, rare_mult)
 	return root
 
-static func _add_loot(root: Node3D, d: Dictionary, kind: String, rng: RandomNumberGenerator, out: Array) -> void:
+static func _add_loot(root: Node3D, d: Dictionary, kind: String, rng: RandomNumberGenerator, out: Array, rare_mult: float) -> void:
 	var mi := root.get_child(0) as MeshInstance3D
 	var box: AABB = mi.mesh.get_aabb()
 	var n := int(d.loot.compartments)
 	for i in n:
 		var lc := LootContainer.new()
 		var label: String = d.loot.label if n == 1 else "%s %d" % [d.loot.label, n - i]
-		lc.setup(label, d.loot.table, rng)
+		lc.setup(label, d.loot.table, rng, rare_mult)
 		lc.locked = bool(d.loot.locked)
 		lc.hidden = bool(d.loot.hidden)
 		if n == 1:

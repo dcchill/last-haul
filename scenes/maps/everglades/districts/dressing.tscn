@@ -1070,3 +1070,73 @@ kind = "drag"
 size = 0.9
 direction = 120.0
 seed_state = 244
+
+[node name="ScavNorth1" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -115.375, 0.05, -113.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "north_camp"
+squad_id = "everglades_north_alpha"
+
+[node name="ScavNorth2" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109.375, 0.05, -108.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "north_camp"
+squad_id = "everglades_north_alpha"
+
+[node name="ScavNorth3" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.375, 0.05, -104.25)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "north_camp"
+squad_id = "everglades_north_bravo"
+
+[node name="ScavNorth4" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.375, 0.05, -98.25)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "north_camp"
+squad_id = "everglades_north_bravo"
+
+[node name="ScavNorth5" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -135.375, 0.05, -151.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "north_camp"
+squad_id = "everglades_north_charlie"
+
+[node name="ScavNorth6" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -129.375, 0.05, -146.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "north_camp"
+squad_id = "everglades_north_charlie"
+
+[node name="ScavEast1" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.125, 0.05, -63.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "east_camp"
+squad_id = "everglades_east_alpha"
+
+[node name="ScavEast2" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.125, 0.05, -58.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "east_camp"
+squad_id = "everglades_east_alpha"
+
+[node name="ScavEast3" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.125, 0.05, 41.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "east_camp"
+squad_id = "everglades_east_bravo"
+
+[node name="ScavEast4" type="Node3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.125, 0.05, 46.5)
+script = ExtResource("4_wj0x7")
+kinds = PackedStringArray("scavenger")
+area = "east_camp"
+squad_id = "everglades_east_bravo"

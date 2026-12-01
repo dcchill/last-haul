@@ -74,8 +74,8 @@ func _think(dt: float) -> void:
 		_step_t = 0.55 if _move_speed < 2.5 else 0.35
 		Sfx.play_at("brute_step", global_position, -2.0, 30.0)
 		Stimuli.emit(global_position, 6.0, "footstep", self)
-	var p := player()
-	if p == null or p.dead:
+	var p := target if valid_target() else null
+	if target != null and p == null:
 		target = null
 	if target != null and state in [S.IDLE, S.PATROL, S.INVESTIGATE, S.SEARCH, S.RETURN, S.REST]:
 		_vocal("roar", 4.0)
@@ -116,7 +116,7 @@ func _think(dt: float) -> void:
 			if state_t > 0.8:
 				set_state(S.CHASE if target else S.RETURN, "recovered")
 
-func _chase(dt: float, p: Player) -> void:
+func _chase(dt: float, p: Node3D) -> void:
 	if p == null:
 		set_state(S.RETURN, "no target")
 		return
@@ -141,7 +141,7 @@ func _chase(dt: float, p: Player) -> void:
 		_anim_attack = 1.0
 		set_state(S.ATTACK, "slam")
 
-func _slam(dt: float, p: Player) -> void:
+func _slam(dt: float, p: Node3D) -> void:
 	stop_moving()
 	if p and state_t < 0.4:
 		_turn_toward(p.global_position, dt, 5.0)
@@ -154,7 +154,7 @@ func _slam(dt: float, p: Player) -> void:
 		_slam_cd = 1.0
 		set_state(S.CHASE, "slam recovered")
 
-func _charge(dt: float, p: Player) -> void:
+func _charge(dt: float, p: Node3D) -> void:
 	if state_t < _windup:
 		stop_moving()
 		if p:

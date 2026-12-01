@@ -26,12 +26,13 @@ func _ready() -> void:
 	_tracer_mesh = bm
 
 ## Spawns a projectile. `origin` is the aim point (eye); `visual_from` is the muzzle.
-func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, shooter: Node, visual_from: Vector3, tracer := true) -> void:
+func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, shooter: Node, visual_from: Vector3, tracer := true, headshot := false, no_damage := false) -> void:
 	var p := {
 		"pos": origin, "vel": dir * float(ammo.get("velocity", 400.0)),
 		"dmg": float(ammo.get("damage", 20.0)), "pen": float(ammo.get("pen", 10.0)),
 		"falloff": ammo.get("falloff", [20, 60, 0.5]), "dist": 0.0, "life": 0.0,
 		"shooter": shooter, "weapon": weapon_id, "tracer": null, "vis_off": visual_from - origin, "vis_start": visual_from,
+		"headshot": headshot, "no_damage": no_damage,
 	}
 	if tracer:
 		var t := MeshInstance3D.new()
@@ -81,6 +82,10 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		var dir: Vector3 = p.vel.normalized()
 		var col: Object = hit.collider
 		if col is Hitbox:
+			if is_instance_valid(p.shooter) and Game.raid and not Game.raid.are_hostile(p.shooter, col.actor):
+				excl.append(hit.rid)
+				from = hit.position + dir * 0.01
+				continue
 			_hit_actor(p, col, hit.position, dir)
 			return false
 		var surface: String = col.get_meta("surface", "concrete") if col else "concrete"
@@ -138,10 +143,13 @@ func _hit_actor(p: Dictionary, hb: Hitbox, pos: Vector3, dir: Vector3) -> void:
 	var actor := hb.actor
 	if actor == null or not is_instance_valid(actor) or not actor.has_method("apply_hit"):
 		return
-	var info := DamageInfo.ballistic(p.dmg * _falloff_mult(p), p.pen, pos, dir, p.shooter, p.weapon)
-	info.zone = hb.zone
+	var damage: float = p.dmg * _falloff_mult(p)
+	if p.headshot and hb.zone != "head":
+		damage *= 3.0 / hb.multiplier
+	var info := DamageInfo.ballistic(0.0 if p.no_damage else damage, p.pen, pos, dir, p.shooter, p.weapon)
+	info.zone = "head" if p.headshot else hb.zone
 	var res: Dictionary = actor.apply_hit(info, hb)
 	Effects.impact(self, pos, -dir, "armor" if info.blocked_by_armor else "flesh")
-	if is_instance_valid(p.shooter) and p.shooter.get("weapons") != null:
-		var kind := "kill" if res.get("killed", false) else ("armor" if info.blocked_by_armor else ("head" if hb.zone == "head" else "hit"))
+	if is_instance_valid(p.shooter) and p.shooter is Player and p.shooter.weapons != null:
+		var kind := "kill" if res.get("killed", false) else ("armor" if info.blocked_by_armor else ("head" if info.zone == "head" else "hit"))
 		p.shooter.weapons.on_projectile_hit(kind, actor)

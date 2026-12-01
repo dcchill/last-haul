@@ -19,6 +19,7 @@ const NOCLIP_FAST := 3.0
 var head: Node3D
 var camera: Camera3D
 var collider: CollisionShape3D
+var _ballistic_hitboxes: Array[Hitbox] = []
 var capsule: CapsuleShape3D
 var weapons: PlayerWeapons
 var condition: PlayerCondition
@@ -86,10 +87,17 @@ func _ready() -> void:
 	collider.shape = capsule
 	collider.position.y = STAND_H * 0.5
 	add_child(collider)
+	var torso_shape := CapsuleShape3D.new()
+	torso_shape.radius = 0.25
+	torso_shape.height = 0.9
+	_add_ballistic_hitbox("torso", torso_shape, self, Vector3(0, 0.88, 0))
 	head = Node3D.new()
 	head.name = "Head"
 	head.position.y = EYE_STAND
 	add_child(head)
+	var head_shape := SphereShape3D.new()
+	head_shape.radius = 0.15
+	_add_ballistic_hitbox("head", head_shape, head, Vector3(0, -0.05, 0), 2.5)
 	camera = Camera3D.new()
 	camera.name = "Camera"
 	camera.near = 0.02
@@ -527,6 +535,19 @@ func hold_fraction() -> float:
 
 func apply_damage(info: DamageInfo) -> void:
 	condition.apply_damage(info)
+
+func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
+	if dead:
+		return {"killed": false}
+	info.amount *= hb.multiplier
+	apply_damage(info)
+	return {"killed": dead}
+
+func _add_ballistic_hitbox(zone: String, shape: Shape3D, parent: Node3D, offset: Vector3, mult := 1.0) -> void:
+	var hb := Hitbox.make(self, zone, mult, shape)
+	parent.add_child(hb)
+	hb.position = offset
+	_ballistic_hitboxes.append(hb)
 
 func hearing_mult() -> float:
 	return character.mod("hearing_range_mult")

@@ -26,6 +26,8 @@ const LIGHTS := {
 ## Furniture that tucks under or hangs over other things, so it skips the overlap test.
 const LOOSE_FIT := ["chair", "dining_chair", "privacy_curtain"]
 
+## Where scenes and meshes are written. Other maps set this before build().
+var out_root := Gen.ROOT
 var name_: String
 var spec: Dictionary
 var rooms: Dictionary = {}   # id -> {rect, recipe, opts, h}
@@ -70,7 +72,7 @@ func build(key: String, s: Dictionary) -> void:
 	_roofs()
 	_trim()
 	_porches()
-	shell.finish(root, Gen.ROOT + "meshes/%s_mesh.res" % name_)
+	shell.finish(root, out_root + "meshes/%s_mesh.res" % name_)
 	_occluder()
 	_rooms()
 	_doors()
@@ -78,7 +80,7 @@ func build(key: String, s: Dictionary) -> void:
 	_sign()
 	var lm := Gen.group(root, "Landmarks")
 	Gen.piece(lm, "map_landmark", "Centre", Gen.at(Vector3(foot.get_center().x, FLOOR, foot.get_center().y)), {"id": "lm_" + name_})
-	Gen.save_scene(root, Gen.ROOT + "buildings/%s.tscn" % name_)
+	Gen.save_scene(root, out_root + "buildings/%s.tscn" % name_)
 	root.free()
 
 # ------------------------------------------------------------------ walls
@@ -462,7 +464,7 @@ func _occluder() -> void:
 		return
 	var occ := ArrayOccluder3D.new()
 	occ.set_arrays(occ_verts, occ_index)
-	Gen.save_res(occ, Gen.ROOT + "meshes/%s_occluder.res" % name_)
+	Gen.save_res(occ, out_root + "meshes/%s_occluder.res" % name_)
 	var oi := OccluderInstance3D.new()
 	oi.occluder = occ
 	Gen.node(root, oi, "Occluder")
@@ -655,7 +657,7 @@ func _spawn(holder: Node3D, id: String, room: Dictionary, placed: Array) -> void
 			var p := centre + Vector2.from_angle(TAU * k / maxi(1, ring * 6) + 0.6) * ring * 0.3
 			var fp := Rect2(p - Vector2(0.45, 0.45), Vector2(0.9, 0.9))
 			if clear.encloses(fp) and not placed.any(func(r): return (r as Rect2).intersects(fp)):
-				Gen.piece(holder, "map_spawn", id.to_pascal_case() + "Spawn", Gen.at(Vector3(p.x, FLOOR, p.y)), {"kinds": PackedStringArray(s[0]), "chance": float(s[1]), "rest": bool(s[2]), "area": name_})
+				Gen.piece(holder, "map_spawn", id.to_pascal_case() + "Spawn", Gen.at(Vector3(p.x, FLOOR, p.y)), {"kinds": PackedStringArray(s[0]), "chance": float(s[1]), "rest": bool(s[2]), "area": name_, "squad_id": String(s[3]) if s.size() > 3 else ""})
 				return
 	warnings.append("%s/%s: no room for a spawn" % [name_, id])
 

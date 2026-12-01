@@ -1,13 +1,21 @@
 @tool
 class_name MapRiverTerrain
 extends MapPiece
-## Flat ground at y = 0 with riverbeds sunk into it, and the water that fills them. Each
-## RiverChannel child cuts a channel or basin. Where they overlap the deeper cut wins, so
-## junctions, islands and estuaries need no extra work. This replaces the map's ground
-## inside `size`: don't leave another ground mesh or collider there. Don't rotate it.
+## Ground that is flat at y = 0 except where its RiverChannel children shape it:
+## riverbeds and ditches cut down, berms and mounds raised. Overlapping cuts take the
+## deeper one, so junctions, islands and estuaries need no extra work; overlapping rises
+## take the higher one; a cut beats a rise. Cuts that aren't `dry` fill with water below
+## `water_level`. This replaces the map's ground inside `size`: don't leave another
+## ground mesh or collider there. Don't rotate it.
 
-## Cells per chunk side. Chunks nothing cuts into are a single quad.
+## Cells per chunk side. Chunks nothing shapes are a single quad.
 const CHUNK := 24
+## Longest side of one mesh and collider, in metres, so big maps still cull.
+const TILE := 120.0
+## The ground's bodies. They are surfaces, not solids.
+const GROUND_GROUP := "terrain_ground"
+## Steepest slope that can still be walked.
+const MAX_SLOPE := 40.0
 
 @export var size := Vector2(96, 96):
 	set(v):
@@ -45,6 +53,10 @@ const DRAWN := {"mud": "dirt"}
 		queue_refresh()
 
 var _heights := PackedFloat32Array()
+## Cuts that can hold water, dry cuts and rises. `_heights` is composed from them.
+var _wet := PackedFloat32Array()
+var _dry := PackedFloat32Array()
+var _rise := PackedFloat32Array()
 var _nx := 0
 var _nz := 0
 var _step := Vector2.ONE
@@ -61,20 +73,31 @@ func queue_refresh() -> void:
 func channels() -> Array:
 	return get_children().filter(func(c): return c is RiverChannel)
 
-## Samples every grid corner. Heights are zero or below.
+## Samples every grid corner.
 func compute_heights() -> void:
 	_nx = maxi(1, ceili(size.x / cell))
 	_nz = maxi(1, ceili(size.y / cell))
 	_step = Vector2(size.x / _nx, size.y / _nz)
-	_heights = PackedFloat32Array()
-	_heights.resize((_nx + 1) * (_nz + 1))
+	var count := (_nx + 1) * (_nz + 1)
+	_wet = _zeroes(count)
+	_dry = _zeroes(count)
+	_rise = _zeroes(count)
 	for c: RiverChannel in channels():
 		var pts := c.outline_points()
 		if c.filled:
-			_cut_basin(c, pts)
+			_shape_basin(c, pts)
 		else:
 			for k in pts.size() - 1:
-				_cut_segment(c, pts[k], pts[k + 1])
+				_shape_segment(c, pts[k], pts[k + 1])
+	_heights = _zeroes(count)
+	for k in count:
+		var cut := minf(_wet[k], _dry[k])
+		_heights[k] = cut if cut < 0.0 else _rise[k]
+
+static func _zeroes(count: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(count)
+	return out
 
 func _corner(i: int, j: int) -> Vector2:
 	return Vector2(i * _step.x, j * _step.y) - size * 0.5
@@ -85,22 +108,28 @@ func _corners_in(r: Rect2) -> Array:
 	var hi := (r.end + size * 0.5) / _step
 	return [clampi(floori(lo.x), 0, _nx), clampi(ceili(hi.x), 0, _nx), clampi(floori(lo.y), 0, _nz), clampi(ceili(hi.y), 0, _nz)]
 
-func _lower(i: int, j: int, h: float) -> void:
+## Applies `amount` (0 or more) of feature `c` at a grid corner.
+func _apply(c: RiverChannel, i: int, j: int, amount: float) -> void:
 	var k := j * (_nx + 1) + i
-	_heights[k] = minf(_heights[k], h)
+	if c.raised:
+		_rise[k] = maxf(_rise[k], amount)
+	elif c.dry:
+		_dry[k] = minf(_dry[k], -amount)
+	else:
+		_wet[k] = minf(_wet[k], -amount)
 
-func _cut_segment(c: RiverChannel, a: Vector2, b: Vector2) -> void:
+func _shape_segment(c: RiverChannel, a: Vector2, b: Vector2) -> void:
 	var half := c.width * 0.5
-	var run := minf(c.bank, half)
+	var run := c.run()
 	var n := _corners_in(Rect2(a, Vector2.ZERO).expand(b).grow(half))
 	for j in range(n[2], n[3] + 1):
 		for i in range(n[0], n[1] + 1):
 			var p := _corner(i, j)
 			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
 			if d < half:
-				_lower(i, j, -c.depth * clampf((half - d) / run, 0.0, 1.0))
+				_apply(c, i, j, c.depth * c.profile((half - d) / run))
 
-func _cut_basin(c: RiverChannel, pts: PackedVector2Array) -> void:
+func _shape_basin(c: RiverChannel, pts: PackedVector2Array) -> void:
 	if pts.size() < 3:
 		return
 	var box := Rect2(pts[0], Vector2.ZERO)
@@ -115,7 +144,7 @@ func _cut_basin(c: RiverChannel, pts: PackedVector2Array) -> void:
 			var edge := INF
 			for k in pts.size():
 				edge = minf(edge, p.distance_to(Geometry2D.get_closest_point_to_segment(p, pts[k], pts[(k + 1) % pts.size()])))
-			_lower(i, j, -c.depth * clampf(edge / c.bank, 0.0, 1.0))
+			_apply(c, i, j, c.depth * c.profile(edge / c.bank))
 
 ## Ground height at a local point, for placing things on banks. Call compute_heights first.
 func height_at(p: Vector2) -> float:
@@ -133,11 +162,67 @@ func height_at(p: Vector2) -> float:
 	var h01 := _heights[(j + 1) * w + i]
 	return h00 + (h11 - h01) * f.x + (h01 - h00) * f.y
 
+## Depth of the lowest ground.
 func max_depth() -> float:
 	var low := 0.0
 	for h in _heights:
 		low = minf(low, h)
 	return -low
+
+## Depth of the lowest ground that holds water.
+func water_depth() -> float:
+	var low := 0.0
+	for h in _wet:
+		low = minf(low, h)
+	return -low
+
+## The grid cells touching a local rect, each as a local rect. Call compute_heights first.
+func cells_in(r: Rect2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var n := _corners_in(r)
+	for j in range(n[2], n[3]):
+		for i in range(n[0], n[1]):
+			out.append(Rect2(_corner(i, j), _step))
+	return out
+
+## Grid corners further than `flat` from level, in local space. Call compute_heights first.
+func shaped_corners(flat := 0.02) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for j in _nz + 1:
+		for i in _nx + 1:
+			if absf(_heights[j * (_nx + 1) + i]) > flat:
+				out.append(_vertex(i, j))
+	return out
+
+## One byte per grid cell, row by row: 1 where a wet cut reaches below the water.
+func water_cells() -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(_nx * _nz)
+	var w := _nx + 1
+	for j in _nz:
+		for i in _nx:
+			var k := j * w + i
+			if minf(minf(_wet[k], _wet[k + 1]), minf(_wet[k + w], _wet[k + w + 1])) < water_level:
+				out[j * _nx + i] = 1
+	return out
+
+## Local points where a dry cut runs into water, which would end in a wall of it.
+func flooded_dry_cuts() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var cells := water_cells()
+	var w := _nx + 1
+	for j in _nz + 1:
+		for i in _nx + 1:
+			var k := j * w + i
+			if _dry[k] >= water_level or _wet[k] < water_level:
+				continue
+			var touches := false
+			for cj in range(maxi(j - 1, 0), mini(j + 1, _nz)):
+				for ci in range(maxi(i - 1, 0), mini(i + 1, _nx)):
+					touches = touches or cells[cj * _nx + ci] == 1
+			if touches:
+				out.append(_corner(i, j))
+	return out
 
 ## {surface id: PackedVector3Array of triangle corners}, in local space.
 func triangles() -> Dictionary:
@@ -151,7 +236,7 @@ func triangles() -> Dictionary:
 			var cut := false
 			for j in range(cj, j1 + 1):
 				for i in range(ci, i1 + 1):
-					if _heights[j * w + i] < 0.0:
+					if _heights[j * w + i] != 0.0:
 						cut = true
 						break
 				if cut:
@@ -211,32 +296,55 @@ func _mesh(tris: Dictionary) -> ArrayMesh:
 		mesh.surface_set_material(i, Mats.still(drawn))
 	return mesh
 
+## `tris` split into tiles of about TILE metres: {Vector2i: {surface id: corners}}.
+func _tiles(tris: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var across := Vector2i(maxi(1, ceili(size.x / TILE)), maxi(1, ceili(size.y / TILE)))
+	var tile := size / Vector2(across)
+	for key: String in tris:
+		var verts: PackedVector3Array = tris[key]
+		for k in range(0, verts.size(), 3):
+			var mid := (verts[k] + verts[k + 1] + verts[k + 2]) / 3.0
+			var at := Vector2i(((Vector2(mid.x, mid.z) + size * 0.5) / tile).floor()).clamp(Vector2i.ZERO, across - Vector2i.ONE)
+			if not out.has(at):
+				out[at] = {}
+			var list: PackedVector3Array = out[at].get(key, PackedVector3Array())
+			list.append_array(PackedVector3Array([verts[k], verts[k + 1], verts[k + 2]]))
+			out[at][key] = list
+	return out
+
 ## The ground, its collision and its water as ordinary nodes.
 func build() -> Node3D:
-	var tris := triangles()
+	var tiles := _tiles(triangles())
 	var root := Node3D.new()
 	root.name = "RiverGround"
-	var mi := MeshInstance3D.new()
-	mi.name = "Mesh"
-	mi.mesh = _mesh(tris)
-	root.add_child(mi)
-	for key: String in tris:
-		var body := StaticBody3D.new()
-		body.name = "Ground_" + key
-		body.collision_layer = 1
-		body.collision_mask = 0
-		body.set_meta("surface", key)
-		var shape := ConcavePolygonShape3D.new()
-		shape.set_faces(tris[key])
-		var cs := CollisionShape3D.new()
-		cs.shape = shape
-		body.add_child(cs)
-		root.add_child(body)
-	var deepest := max_depth()
+	for at: Vector2i in tiles:
+		var suffix := "" if tiles.size() == 1 else "_%d_%d" % [at.x, at.y]
+		var mi := MeshInstance3D.new()
+		mi.name = "Mesh" + suffix
+		mi.mesh = _mesh(tiles[at])
+		root.add_child(mi)
+		for key: String in tiles[at]:
+			var body := StaticBody3D.new()
+			body.name = "Ground_" + key + suffix
+			body.add_to_group(GROUND_GROUP)
+			body.collision_layer = 1
+			body.collision_mask = 0
+			body.set_meta("surface", key)
+			var shape := ConcavePolygonShape3D.new()
+			shape.set_faces(tiles[at][key])
+			var cs := CollisionShape3D.new()
+			cs.shape = shape
+			body.add_child(cs)
+			root.add_child(body)
+	var deepest := water_depth()
 	if deepest > -water_level:
 		var water := WaterBody.new(size, deepest + water_level)
 		water.name = "Water"
 		water.position.y = water_level
+		# Without dry cuts the whole rectangle is water, hidden wherever ground covers it.
+		if channels().any(func(c): return c.dry and not c.raised):
+			water.set_cells(water_cells(), Vector2i(_nx, _nz))
 		root.add_child(water)
 	return root
 
@@ -248,9 +356,13 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if channels().is_empty():
 		out.append("Add RiverChannel children to cut riverbeds.")
 	for c: RiverChannel in channels():
-		var run := c.bank if c.filled else minf(c.bank, c.width * 0.5)
-		if rad_to_deg(atan(c.depth / run)) > 40.0:
-			out.append("%s: banks too steep to walk out of. Widen `bank` or reduce `depth`." % c.name)
+		if c.max_slope() > MAX_SLOPE:
+			out.append("%s: sides too steep to walk (%.0f degrees). Widen `bank` or reduce `depth`." % [c.name, c.max_slope()])
+	if is_inside_tree():
+		compute_heights()
+		var flooded := flooded_dry_cuts()
+		if not flooded.is_empty():
+			out.append("A dry cut runs into water near local %s. Keep it clear, or make it wet." % flooded[0].round())
 	return out
 
 func emit(zone: Zone) -> void:

@@ -7,7 +7,7 @@ extends Node3D
 ## Coordinates: x = east, -z = north, meters. Ground at y = 0.
 
 ## Bump when geometry changes so cached navigation is rebuilt.
-const GEOMETRY_VERSION := 3
+const GEOMETRY_VERSION := 7
 ## Draw range for containers inside buildings.
 const INDOOR_RANGE := 60.0
 ## Render layer (bit) infected meshes are moved to so story decals leave them alone.
@@ -15,6 +15,7 @@ const CHARACTER_LAYER := 1 << 12  # 10 and 11 belong to DPMBody (first-person bo
 
 var rng: RandomNumberGenerator
 var conditions: Dictionary
+var rare_loot_mult := 1.0
 var display_name := "Zone"
 var bounds := Rect2(-100, -100, 200, 200)
 ## Height of the navigation bake volume (covers roofs).
@@ -201,7 +202,7 @@ func container(parent: Node3D, kind: String, pos: Vector3, rot: float, label: St
 		mi.visibility_range_end_margin = 5.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var lc := LootContainer.new()
-	lc.setup(label, table, rng)
+	lc.setup(label, table, rng, rare_loot_mult)
 	if PropModels.opens(kind.get_slice("#", 0)):
 		lc.prop_mesh = p.get_child(0) as MeshInstance3D
 		lc.looted_kind = PropRegistry._looted_kind(kind)
@@ -222,7 +223,7 @@ func catalog_prop(parent: Node3D, id_or_key, pos: Vector3, rot := 0.0, variant :
 	if not d.has("loot"):
 		prop_at(PropRegistry.variant_kind(d, index), _rel_xform(parent) * Transform3D(Basis.from_euler(Vector3(0, deg_to_rad(rot), 0)), pos), true)
 		return null
-	var p := PropRegistry.spawn(parent, id_or_key, pos, rot, index, rng, containers)
+	var p := PropRegistry.spawn(parent, id_or_key, pos, rot, index, rng, containers, rare_loot_mult)
 	var mi := p.get_child(0) as MeshInstance3D
 	mi.visibility_range_end = PropBatch.vis_range(mi.mesh.get_aabb())
 	mi.visibility_range_end_margin = 6.0 if mi.visibility_range_end > 0.0 else 0.0
@@ -260,7 +261,7 @@ func loose(parent: Node3D, pos: Vector3, what: String, chance := 1.0) -> void:
 	if ItemDB.has(what):
 		s = ItemStack.create(what)
 	else:
-		var rolled := ItemDB.roll_table(what, rng)
+		var rolled := ItemDB.roll_table(what, rng, rare_loot_mult)
 		if rolled.is_empty():
 			return
 		s = rolled[0]
@@ -336,8 +337,8 @@ func extraction(id: String, title: String, pos: Vector3, zone_off: Vector3, lock
 	map_data.extracts.append({"id": id, "name": title, "pos": Vector2(pos.x + zone_off.x, pos.z + zone_off.z), "locked": locked})
 	return e
 
-func spawn(pos: Vector3, kinds: Array, area: String, patrol: Array = [], rest := false, territory := 0.0, chance := 1.0) -> void:
-	enemy_spawns.append({"pos": pos, "kinds": kinds, "area": area, "patrol": patrol, "rest": rest, "territory": territory, "chance": chance})
+func spawn(pos: Vector3, kinds: Array, area: String, patrol: Array = [], rest := false, territory := 0.0, chance := 1.0, squad_id := "") -> void:
+	enemy_spawns.append({"pos": pos, "kinds": kinds, "area": area, "patrol": patrol, "rest": rest, "territory": territory, "chance": chance, "squad_id": squad_id})
 
 # ================================================================== map data
 

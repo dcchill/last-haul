@@ -2,7 +2,7 @@
   "version": 1,
   "points": 12,
   "max_drawbacks": 4,
-  "refund_cap": 12,
+  "refund_cap": 15,
   "wired_phase": 9,
   "categories": [
     {"id": "physical", "name": "Physical"},
@@ -46,6 +46,8 @@
     "hemophobic": {"name": "Hemophobic", "category": "psychological", "cost": 3, "desc": "Blood and bad injuries wear on you.", "pending": "a stress system"},
     "paranoid": {"name": "Paranoid", "category": "psychological", "cost": 3, "desc": "Every sound could be something.", "pending": "a stress system"},
     "nightmares": {"name": "Nightmares", "category": "psychological", "cost": 4, "desc": "Sleep does not rest you.", "pending": "a sleep system"},
+    "four_leaf_clover": {"name": "Four Leaf Clover", "category": "psychological", "cost": -20, "excludes": ["no_leaf_clover"], "desc": "Extreme luck: rare loot appears five times as often. Shots have a 10% chance to count as headshots.", "effects": {"rare_loot_mult": 5.0, "headshot_chance_add": 0.1}},
+    "no_leaf_clover": {"name": "No Leaf Clover", "category": "psychological", "cost": 15, "excludes": ["four_leaf_clover"], "desc": "Bad luck: rare loot appears three times less often. Shots have a 10% chance to do no damage.", "effects": {"rare_loot_mult": 0.3333333333, "no_damage_chance_add": 0.1}},
 
     "night_owl": {"name": "Night Owl", "category": "lifestyle", "cost": -3, "desc": "On dusk deployments you move quieter, recover faster and catch sounds others miss.", "when": "dusk", "effects": {"noise_mult": 0.88, "stamina_regen_mult": 1.1, "sound_cues": 6}},
     "early_riser": {"name": "Early Riser", "category": "lifestyle", "cost": -3, "desc": "Sharp from the moment you wake.", "pending": "a sleep system"},

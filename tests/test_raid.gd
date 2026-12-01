@@ -76,6 +76,10 @@ func test_raid_builds_and_navigates() -> void:
 	t.check(r.zone.containers.size() >= 250, "searchable containers (%d)" % r.zone.containers.size())
 	t.check(r.zone.enemy_spawns.size() >= 70, "infected spawn points (%d)" % r.zone.enemy_spawns.size())
 	t.check(r.infected.size() >= 20, "infected spawned (%d)" % r.infected.size())
+	t.eq(r.scavengers.size(), 10, "ten scavengers spawned from authored perimeter positions")
+	for scav in r.scavengers:
+		var nav_pos := NavigationServer3D.map_get_closest_point(r.get_world_3d().navigation_map, scav.global_position)
+		t.check(scav.global_position.distance_to(nav_pos) < 0.5, "%s starts on the rebuilt navmesh" % scav.name)
 	var kinds := {}
 	for e in r.infected:
 		kinds[e.kind] = true

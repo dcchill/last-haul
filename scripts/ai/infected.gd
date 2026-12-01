@@ -72,6 +72,7 @@ var _move_speed := 0.0
 var _facing := 0.0
 var _dmg_window := 0.0
 var _sense_t := 0.0
+var _visible_hostile: Node3D
 var harvested := false
 var ragdoll: PhysicalBoneSimulator3D = null
 var _last_hit_joint := ""
@@ -209,6 +210,9 @@ func hearing_mult() -> float:
 func player() -> Player:
 	return raid_ref.player if raid_ref and is_instance_valid(raid_ref.player) else null
 
+func valid_target() -> bool:
+	return raid_ref != null and raid_ref.is_valid_combatant(target) and raid_ref.are_hostile(self, target)
+
 func eye_pos() -> Vector3:
 	return (joints.head as Node3D).global_position if joints.has("head") else global_position + Vector3.UP * height * 0.9
 
@@ -236,45 +240,56 @@ func player_busy(p: Player) -> bool:
 # ------------------------------------------------------------------ perception
 
 func _perceive(dt: float) -> void:
-	var p := player()
 	sees_target = false
-	if p == null or p.dead:
-		awareness = maxf(0.0, awareness - dt * 0.3)
-		return
 	_sense_t -= dt
-	var to_p := p.global_position - global_position
-	var d := to_p.length()
-	var vr := vision_range
-	if p.crouching:
-		vr *= 0.65
-	if p.velocity.length() < 0.3:
-		vr *= 0.8
-	vr *= p.character.mod("visibility_mult")
-	if p.has_method("flashlight_on") and p.flashlight_on():
-		vr *= 1.5
-	if state == S.REST:
-		vr *= 0.35
-	var in_cone := false
-	if d < vr:
-		var ang := rad_to_deg(facing_dir().angle_to(Vector3(to_p.x, 0, to_p.z).normalized()))
-		in_cone = ang < vision_fov * 0.5 or d < 2.5
-	if in_cone:
-		if _sense_t <= 0.0:
-			_sense_t = 0.15
-			var vis := line_of_sight(eye_pos(), p.eye_pos()) or line_of_sight(eye_pos(), p.global_position + Vector3.UP * 0.9)
-			set_meta("_vis", vis)
-		if get_meta("_vis", false):
-			sees_target = true
-			var prox := clampf(1.5 - d / vr, 0.3, 1.5)
-			awareness = minf(1.0, awareness + dt * awareness_rate * heat.sense_mult * prox)
-			last_known = p.global_position
-			last_seen_t = 0.0
+	if not valid_target():
+		target = null
+	var visible: Node3D
+	if _sense_t <= 0.0:
+		_sense_t = 0.15
+		_visible_hostile = null
+		var best := vision_range
+		for candidate in raid_ref.hostile_targets_for(self):
+			var delta: Vector3 = candidate.global_position - global_position
+			var d: float = delta.length()
+			var vr := vision_range
+			if candidate is Player:
+				if candidate.crouching:
+					vr *= 0.65
+				if candidate.velocity.length() < 0.3:
+					vr *= 0.8
+				vr *= candidate.character.mod("visibility_mult")
+				if candidate.flashlight_on():
+					vr *= 1.5
+			if state == S.REST:
+				vr *= 0.35
+			if d >= minf(vr, best):
+				continue
+			var ang := rad_to_deg(facing_dir().angle_to(Vector3(delta.x, 0, delta.z).normalized()))
+			if ang >= vision_fov * 0.5 and d >= 2.5:
+				continue
+			if line_of_sight(eye_pos(), raid_ref.actor_eye_pos(candidate)) or line_of_sight(eye_pos(), candidate.global_position + Vector3.UP * 0.9):
+				visible = candidate
+				_visible_hostile = candidate
+				best = d
+	else:
+		visible = _visible_hostile if raid_ref.is_valid_combatant(_visible_hostile) and raid_ref.are_hostile(self, _visible_hostile) else null
+	if visible != null:
+		sees_target = true
+		var prox := clampf(1.5 - global_position.distance_to(visible.global_position) / vision_range, 0.3, 1.5)
+		awareness = minf(1.0, awareness + dt * awareness_rate * heat.sense_mult * prox)
+		last_known = visible.global_position
+		last_seen_t = 0.0
+		if awareness >= 1.0 or target == visible:
+			target = visible
+			if visible is Scavenger:
+				set_state(S.CHASE, "spotted scavenger")
 	if not sees_target:
 		last_seen_t += dt
 		if state not in [S.CHASE, S.ATTACK, S.STALK, S.CHARGE]:
 			awareness = maxf(0.0, awareness - dt * 0.12)
-	if awareness >= 1.0 and target == null:
-		target = p
+	if awareness >= 1.0 and target == null and visible != null:
+		target = visible
 
 func on_stimulus(pos: Vector3, rad: float, skind: String, source: Node, d: float) -> void:
 	if state == S.DEAD:
@@ -287,15 +302,16 @@ func on_stimulus(pos: Vector3, rad: float, skind: String, source: Node, d: float
 		intensity -= 0.5
 	if intensity <= 0.0:
 		return
-	var from_player := source != null and source is Player
+	var from_hostile: bool = source != null and raid_ref != null and raid_ref.are_hostile(self, source)
+	var from_player := source is Player
 	if from_player:
 		_player_cue_t = PLAYER_CUE_S
 	# Nothing turns a fleeing infected around.
 	if state == S.FLEE:
 		return
-	if from_player and intensity > 0.55 and d < 8.0:
+	if from_hostile and intensity > 0.55 and d < 8.0:
 		awareness = 1.0
-		target = source
+		target = source as Node3D
 		last_known = pos
 		last_seen_t = 0.0
 	_heard(pos, intensity, skind, from_player)
@@ -498,6 +514,8 @@ func _check_cut_off(dt: float) -> void:
 	_cutoff_t = CUTOFF_CHECK_S
 	if target == null and _player_cue_t <= 0.0:
 		return
+	if target != null and not target is Player:
+		return
 	var p := player()
 	if p == null or p.dead or not cut_off_by_water(p):
 		return
@@ -621,9 +639,9 @@ func _end_refuge(why: String) -> void:
 # ------------------------------------------------------------------ combat
 
 func melee(damage: float, reach: float, bleed: float, exposure: float, knockback := 0.0) -> bool:
-	var p := player()
-	if p == null or p.dead:
+	if not valid_target():
 		return false
+	var p := target
 	var to_p := p.global_position - global_position
 	if to_p.length() > reach + 0.3 or absf(to_p.y) > 1.6:
 		return false
@@ -634,11 +652,29 @@ func melee(damage: float, reach: float, bleed: float, exposure: float, knockback
 	var strike := p.global_position + Vector3.UP * clampf(global_position.y + height * 0.72 - p.global_position.y, 0.1, 1.8)
 	var info := DamageInfo.melee(damage, strike, to_p.normalized(), self, bleed, exposure)
 	info.zone = "torso"
-	p.apply_damage(info)
-	if knockback > 0.0:
+	if p.has_method("apply_damage"):
+		p.apply_damage(info)
+	elif p.has_method("apply_melee"):
+		p.apply_melee(info)
+	else:
+		return false
+	if knockback > 0.0 and p is Player:
 		p.dpm.apply_knockback(Vector3(to_p.x, 0, to_p.z).normalized() * knockback + Vector3.UP * 2.0)
 	Sfx.play_at("impact_flesh", p.global_position + Vector3.UP, 0.0, 20.0)
 	return true
+
+func apply_melee(info: DamageInfo) -> void:
+	if state == S.DEAD:
+		return
+	hp -= info.amount
+	var src := info.source as Node3D
+	if src != null and raid_ref.are_hostile(self, src):
+		target = src
+		awareness = 1.0
+		last_known = src.global_position
+		set_state(S.CHASE, "hit by scavenger")
+	if hp <= 0.0:
+		die(info)
 
 ## Ballistic hit from a hitbox. Returns {"killed": bool}.
 func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
@@ -658,7 +694,7 @@ func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 	if raid_ref:
 		raid_ref.stats.damage_dealt += dmg
 	var src := info.source as Node3D
-	if src != null and src is Player:
+	if src != null and raid_ref != null and raid_ref.are_hostile(self, src):
 		target = src
 		awareness = 1.0
 		last_known = src.global_position

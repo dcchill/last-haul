@@ -147,6 +147,8 @@ static func _store(stacks: Array, grids: Array) -> bool:
 static func irons(s: ItemStack) -> bool:
 	if not moddable(s):
 		return true
+	if not "rear" in slots(s):
+		return true
 	var rear := _find(s, "rear")
 	if rear == null:
 		return false
@@ -162,8 +164,23 @@ static func sight_kind(s: ItemStack) -> String:
 		return String(part_of(optic).get("sight", "dot"))
 	return "iron" if irons(s) else "none"
 
+static func zoom_range(s: ItemStack) -> Vector2:
+	if not moddable(s):
+		return Vector2.ONE
+	var optic := _find(s, "optic")
+	if optic == null or part_of(optic).get("sight", "dot") != "scope":
+		return Vector2.ONE
+	var zoom: Array = part_of(optic).get("zoom", [1.0, 1.0])
+	return Vector2(float(zoom[0]), float(zoom[1]))
+
+static func bipod_braced(s: ItemStack, crouching: bool, grounded: bool, speed: float) -> bool:
+	if not moddable(s):
+		return false
+	var under := _find(s, "under")
+	return crouching and grounded and speed < 0.1 and under != null and bool(part_of(under).get("bipod", false))
+
 static func has_barrel(s: ItemStack) -> bool:
-	return not moddable(s) or s.parts.has("barrel")
+	return not "barrel" in slots(s) or s.parts.has("barrel")
 
 ## The weapon block with every fitted part, and every missing one, applied.
 static func effective(s: ItemStack) -> Dictionary:

@@ -50,7 +50,8 @@ const ACTIONS := {
 	"prone": [KEY_Z], "dive": [KEY_B], "dpm_debug": [KEY_F4], "view_toggle": [KEY_H],
 	"post_fx": [KEY_F8],
 }
-const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT}
+const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT,
+	"scope_zoom_in": MOUSE_BUTTON_WHEEL_UP, "scope_zoom_out": MOUSE_BUTTON_WHEEL_DOWN}
 ## Gamepad bindings. HELIX adaptations sit on the shoulders so they can be fired
 ## without letting go of the sticks. (Stick movement/look is not implemented yet.)
 const JOY_ACTIONS := {

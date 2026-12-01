@@ -1610,19 +1610,22 @@ script = ExtResource("31_vhybw")
 kind = "streetlight_lit"
 
 [node name="Streetlight" type="Node3D" parent="Props" unique_id=2028159392]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -298, 0, -72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -298, -1.383, -72)
 script = ExtResource("31_vhybw")
 kind = "streetlight"
+metadata/terrain_y = -1.383
 
 [node name="Streetlight2" type="Node3D" parent="Props" unique_id=1784277498]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -222, 0, -138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -222, -1.08, -138)
 script = ExtResource("31_vhybw")
 kind = "streetlight"
+metadata/terrain_y = -1.08
 
 [node name="StreetlightLit2" type="Node3D" parent="Props" unique_id=815318622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -222, 0, -72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -222, -1.09, -72)
 script = ExtResource("31_vhybw")
 kind = "streetlight_lit"
+metadata/terrain_y = -1.09
 
 [node name="TrashCan2" type="Node3D" parent="Props" unique_id=1934072600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -293, 0, -111)
@@ -3340,3 +3343,83 @@ script = ExtResource("41_j5rul")
 title = "Old Ballfield"
 size = Vector2(80, 70)
 color = Color(0.55, 0.75, 0.4, 0.14)
+
+[node name="ScavengerSpawns" type="Node3D" parent="."]
+
+[node name="FarmSquad1" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -282, 0, -36)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_hollis"
+
+[node name="FarmSquad2" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244, 0, -35)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_pruitt"
+
+[node name="BallfieldSquad" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -255, 0, -105)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_ballfield"
+
+[node name="CampAlpha1" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -291, 0, 178)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_alpha"
+
+[node name="CampAlpha2" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -286, 0, 184)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_alpha"
+
+[node name="CampBravo1" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -278, 0, 165)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_bravo"
+
+[node name="CampBravo2" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272, 0, 166)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_bravo"
+
+[node name="CampCharlie1" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265, 0, 171)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_charlie"
+
+[node name="CampCharlie2" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -259, 0, 176)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_charlie"
+
+[node name="CampDelta1" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -254, 0, 187)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_delta"
+
+[node name="CampDelta2" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270, 0, 192)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_delta"
+
+[node name="CampEcho1" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -285, 0, 191)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_echo"
+
+[node name="CampEcho2" type="Node3D" parent="ScavengerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -291, 0, 186)
+script = ExtResource("38_8rrk8")
+kinds = PackedStringArray("scavenger")
+squad_id = "perimeter_camp_echo"

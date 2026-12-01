@@ -119,6 +119,82 @@ func test_banks_can_be_walked_out_of() -> void:
 	await _done(b)
 	b = null
 
+## A 64 x 64 m patch: a dry ditch on the left, a mound on the right and a wet pond.
+func _relief() -> MapRiverTerrain:
+	var terrain := MapRiverTerrain.new()
+	terrain.size = Vector2(64, 64)
+	var ditch := _channel([Vector2(-14, -20), Vector2(-14, 20)], 7.0)
+	ditch.depth = 1.2
+	ditch.bank = 2.5
+	ditch.dry = true
+	ditch.smooth = true
+	terrain.add_child(ditch)
+	var mound := _channel([Vector2(8, -10), Vector2(24, -10), Vector2(24, 10), Vector2(8, 10)])
+	mound.filled = true
+	mound.raised = true
+	mound.smooth = true
+	mound.depth = 2.0
+	mound.bank = 6.0
+	terrain.add_child(mound)
+	var pond := _channel([Vector2(-6, 18), Vector2(6, 18), Vector2(6, 30), Vector2(-6, 30)])
+	pond.filled = true
+	pond.depth = 2.4
+	pond.bank = 3.2
+	terrain.add_child(pond)
+	return terrain
+
+func test_dry_ditches_and_mounds() -> void:
+	var terrain := _relief()
+	var ground := terrain.build()
+	t.add_child(ground)
+	await t.get_tree().physics_frame
+	t.check(absf(terrain.height_at(Vector2(-14, 0)) + 1.2) < 0.05, "the ditch is at depth (%.2f)" % terrain.height_at(Vector2(-14, 0)))
+	t.check(absf(terrain.height_at(Vector2(16, 0)) - 2.0) < 0.05, "the mound is at height (%.2f)" % terrain.height_at(Vector2(16, 0)))
+	t.eq(terrain.height_at(Vector2(0, 0)), 0.0, "ground between them is flat")
+	var space: PhysicsDirectSpaceState3D = ground.get_world_3d().direct_space_state
+	for x: float in [-16.0, -14.0, 10.0, 16.0]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 6, 3.3), Vector3(x, -6, 3.3), 1))
+		t.check(not hit.is_empty() and absf(hit.position.y - terrain.height_at(Vector2(x, 3.3))) < 0.05, "collision matches the ground at x %.0f" % x)
+	t.eq(WaterBody.submersion(t.get_tree(), Vector3(-14, -1.2, 0)), 0.0, "a dry ditch holds no water")
+	t.check(WaterBody.submersion(t.get_tree(), Vector3(0, -2.4, 24)) > 1.8, "the pond does")
+	t.check(terrain.flooded_dry_cuts().is_empty(), "no dry cut runs into water")
+	for c: RiverChannel in terrain.channels():
+		if c.dry or c.raised:
+			t.check(c.max_slope() <= MapRiverTerrain.MAX_SLOPE, "feature can be walked (%.0f degrees)" % c.max_slope())
+	var nm := Raid._nav_template()
+	var src := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nm, src, ground)
+	WaterBody.carve(src, t.get_tree().get_nodes_in_group(WaterBody.GROUP))
+	NavigationServer3D.bake_from_source_geometry_data(nm, src)
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = nm
+	ground.add_child(region)
+	var map: RID = ground.get_world_3d().navigation_map
+	var it := NavigationServer3D.map_get_iteration_id(map)
+	var start := Time.get_ticks_msec()
+	while NavigationServer3D.map_get_iteration_id(map) <= it + 1 and Time.get_ticks_msec() - start < 5000:
+		await t.get_tree().physics_frame
+	var floor_pt := NavigationServer3D.map_get_closest_point(map, Vector3(-14, -1.2, 0))
+	t.check(floor_pt.distance_to(Vector3(-14, -1.2, 0)) < 0.5, "the ditch floor is on the navmesh (%s)" % floor_pt)
+	var path := NavigationServer3D.map_get_path(map, Vector3(-24, 0, 0), Vector3(16, 2.0, 0), true)
+	t.check(not path.is_empty() and path[path.size() - 1].distance_to(Vector3(16, 2.0, 0)) < 0.8, "a path crosses the ditch and climbs the mound")
+	var wet_pt := NavigationServer3D.map_get_closest_point(map, Vector3(0, -2.4, 24))
+	t.check(wet_pt.distance_to(Vector3(0, -2.4, 24)) > 1.5, "no navmesh under the pond (%s)" % wet_pt)
+	ground.free()
+	terrain.free()
+	await t.get_tree().physics_frame
+
+func test_dry_cut_into_water_is_reported() -> void:
+	var terrain := _relief()
+	var spur := _channel([Vector2(0, 10), Vector2(0, 24)], 7.0)
+	spur.depth = 1.2
+	spur.bank = 2.5
+	spur.dry = true
+	terrain.add_child(spur)
+	terrain.compute_heights()
+	t.check(not terrain.flooded_dry_cuts().is_empty(), "a dry cut into the pond is found")
+	terrain.free()
+
 func test_navmesh_stays_out_of_deep_water() -> void:
 	var b: Bed = await _bed()
 	var map := b.get_world_3d().navigation_map

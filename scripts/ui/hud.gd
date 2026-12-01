@@ -54,7 +54,6 @@ func _ready() -> void:
 	draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	draw.draw.connect(_draw_hud)
 	add_child(draw)
-	_build_scope()
 	_build_underwater()
 	map_screen = MapScreen.new()
 	map_screen.raid = raid
@@ -271,147 +270,6 @@ func _draw_oxygen(vs: Vector2, cond: PlayerCondition) -> void:
 	var label := "DROWNING" if cond.oxygen <= 0.0 else "OXYGEN %d%%" % ceili(cond.oxygen)
 	_txt(Vector2(0, at.y + 32), label, 13, col, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 
-# ------------------------------------------------------------------ scope
-
-const SCOPE_SHADER := """
-shader_type canvas_item;
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
-uniform float open = 0.0;
-uniform vec2 rect_size = vec2(1280.0, 720.0);
-uniform vec2 lens_center = vec2(640.0, 360.0);
-uniform float radius = 0.9;
-
-void fragment() {
-	float hh = rect_size.y * 0.5;
-	vec2 d = (UV * rect_size - lens_center) / hh;
-	float r = length(d);
-	float aa = 2.5 / hh;
-	float inside = 1.0 - smoothstep(radius - aa, radius + aa, r);
-	// Lens: darkening toward the rim, a touch of barrel distortion and
-	// chromatic fringing near the edge.
-	float edge = smoothstep(radius * 0.55, radius, r);
-	vec2 dir = r > 0.0001 ? d / r : vec2(0.0);
-	vec2 px = SCREEN_PIXEL_SIZE * hh;
-	vec2 warp = -dir * edge * edge * 0.035 * px;
-	vec2 ca = dir * edge * edge * 0.006 * px;
-	vec2 suv = SCREEN_UV + warp;
-	vec3 col;
-	col.r = textureLod(screen_tex, suv - ca, 0.0).r;
-	col.g = textureLod(screen_tex, suv, 0.0).g;
-	col.b = textureLod(screen_tex, suv + ca, 0.0).b;
-	col *= (1.0 - edge * 0.65) * vec3(0.97, 1.0, 0.98);
-	// Soft dark ring where the tube meets the lens.
-	col *= 1.0 - smoothstep(radius - 0.05, radius, r) * 0.6;
-	COLOR = vec4(col * inside, open);
-}
-"""
-
-var _scope_rect: ColorRect
-var _scope_mat: ShaderMaterial
-
-func _build_scope() -> void:
-	_scope_rect = ColorRect.new()
-	_scope_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_scope_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sh := Shader.new()
-	sh.code = SCOPE_SHADER
-	_scope_mat = ShaderMaterial.new()
-	_scope_mat.shader = sh
-	_scope_rect.material = _scope_mat
-	_scope_rect.visible = false
-	add_child(_scope_rect)
-	move_child(_scope_rect, 0)  # under the HUD drawing (reticle, text)
-
-## Scope geometry in screen space: [open, lens centre, reticle centre, radius px].
-func _scope_state() -> Array:
-	var p := raid.player
-	var vs := draw.size
-	var h := vs.y * 0.5
-	if p == null or p.dead or p.ui_open:
-		return [0.0, vs * 0.5, vs * 0.5, h]
-	var open: float = p.weapons.scope_overlay()
-	var e: float = open * open * (3.0 - 2.0 * open)
-	# The eyepiece fills the view as the eye closes in on it.
-	var radius: float = lerpf(0.3, 0.93, e) * h
-	var reticle: Vector2 = vs * 0.5 + _aim_px(p)
-	var lens: Vector2 = reticle + p.weapons.scope_shadow() * h
-	return [open, lens, reticle, radius]
-
-## Screen-space offset of where the shot will land (sway/drift).
-func _aim_px(p: Player) -> Vector2:
-	if p == null:
-		return Vector2.ZERO
-	var off := p.weapons.aim_offset_deg()
-	var tf := tan(deg_to_rad(p.camera.fov) * 0.5)
-	var h := draw.size.y * 0.5
-	return Vector2(-tan(deg_to_rad(off.x)), -tan(deg_to_rad(off.y))) / tf * h
-
-func _update_scope() -> void:
-	if _scope_rect == null:
-		return
-	var st := _scope_state()
-	var open: float = st[0]
-	_scope_rect.visible = open > 0.0
-	if open <= 0.0:
-		return
-	_scope_mat.set_shader_parameter("open", clampf(open * 5.0, 0.0, 1.0))
-	_scope_mat.set_shader_parameter("rect_size", draw.size)
-	_scope_mat.set_shader_parameter("lens_center", st[1])
-	_scope_mat.set_shader_parameter("radius", float(st[3]) / (draw.size.y * 0.5))
-
-func _draw_reticle() -> void:
-	var st := _scope_state()
-	var open: float = st[0]
-	if open <= 0.0:
-		return
-	var c: Vector2 = st[2]
-	var lens: Vector2 = st[1]
-	var r: float = st[3]
-	var a := clampf(open * 3.0 - 0.6, 0.0, 1.0)
-	if a <= 0.0:
-		return
-	var ink := Color(0.02, 0.02, 0.02, a * 0.92)
-	# Clip each reticle line to the visible lens circle.
-	var seg := func(p0: Vector2, p1: Vector2, w: float) -> void:
-		var q0 := _clip_to_circle(p0, p1, lens, r - 2.0)
-		if q0.size() == 2:
-			draw.draw_line(q0[0], q0[1], ink, w, true)
-	var big := r * 2.2
-	# Duplex: heavy outer posts, fine centre crosshair.
-	seg.call(c - Vector2(big, 0), c - Vector2(r * 0.42, 0), 3.0)
-	seg.call(c + Vector2(r * 0.42, 0), c + Vector2(big, 0), 3.0)
-	seg.call(c + Vector2(0, r * 0.42), c + Vector2(0, big), 3.5)
-	seg.call(c - Vector2(0, big), c - Vector2(0, r * 0.42), 3.0)
-	seg.call(c - Vector2(r * 0.42, 0), c - Vector2(7, 0), 1.0)
-	seg.call(c + Vector2(7, 0), c + Vector2(r * 0.42, 0), 1.0)
-	seg.call(c - Vector2(0, r * 0.42), c - Vector2(0, 7), 1.0)
-	seg.call(c + Vector2(0, 7), c + Vector2(0, r * 0.42), 1.0)
-	# Holdover stadia below centre.
-	for k in 4:
-		var y := 20.0 + k * 20.0
-		var hw := 6.0 - k
-		seg.call(c + Vector2(-hw, y), c + Vector2(hw, y), 1.0)
-	draw.draw_circle(c, 1.6, Color(0.95, 0.18, 0.1, a))
-
-## Portion of segment p0-p1 inside circle (centre, rad); empty if none.
-func _clip_to_circle(p0: Vector2, p1: Vector2, centre: Vector2, rad: float) -> PackedVector2Array:
-	var d := p1 - p0
-	var f := p0 - centre
-	var A := d.dot(d)
-	if A < 0.0001:
-		return PackedVector2Array()
-	var B := 2.0 * f.dot(d)
-	var C := f.dot(f) - rad * rad
-	var disc := B * B - 4.0 * A * C
-	if disc <= 0.0:
-		return PackedVector2Array()
-	var sq := sqrt(disc)
-	var t0 := clampf((-B - sq) / (2.0 * A), 0.0, 1.0)
-	var t1 := clampf((-B + sq) / (2.0 * A), 0.0, 1.0)
-	if t1 - t0 <= 0.0:
-		return PackedVector2Array()
-	return PackedVector2Array([p0 + d * t0, p0 + d * t1])
-
 # ------------------------------------------------------------------ drawing
 
 func _txt(pos: Vector2, s: String, size := 15, col := UITheme.TEXT, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
@@ -435,6 +293,12 @@ func _wrap(text: String, width: float) -> Array:
 			out[-1] = next
 	return out
 
+func _aim_px(p: Player) -> Vector2:
+	var off := p.weapons.aim_offset_deg()
+	var tf := tan(deg_to_rad(p.camera.fov) * 0.5)
+	var h := draw.size.y * 0.5
+	return Vector2(-tan(deg_to_rad(off.x)), -tan(deg_to_rad(off.y))) / tf * h
+
 func _draw_hud() -> void:
 	var p := raid.player
 	if p == null:
@@ -446,14 +310,13 @@ func _draw_hud() -> void:
 	var inf: Dictionary = Profile.infection
 	var t := Time.get_ticks_msec() / 1000.0
 	# --- Full-screen states
-	# Scope lens is a shader (see _build_scope); only the reticle is drawn here.
-	# Updated at draw time so lens and reticle use the same frame's state.
 	_water_rect.visible = cond.underwater
 	(_water_rect.material as ShaderMaterial).set_shader_parameter("choke", clampf(1.0 - cond.oxygen / PlayerCondition.OXYGEN_LOW, 0.0, 1.0))
-	_update_scope()
 	var scope := w.scope_overlay() if not p.ui_open else 0.0
 	if scope > 0.0 and not p.dead:
-		_draw_reticle()
+		var zoom := WeaponParts.zoom_range(w.stack)
+		var zoom_text := "%d×" % w.scope_magnification() + ("  ·  wheel" if zoom.x < zoom.y else "")
+		_txt(Vector2(0, c.y + 78), zoom_text, 13, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	# Infection: advanced-stage peripheral pulse; critical adds a heartbeat-synced throb
 	var stage := Infection.stage_index(inf)
 	var critical := Infection.is_critical(inf)
@@ -489,6 +352,8 @@ func _draw_hud() -> void:
 			draw.draw_circle(dpos, 9.0, Color(0.85, 0.1, 0.05, dmg_t))
 	# --- Crosshair / sights
 	if not p.ui_open and not p.dead and w.stack != null and not p.carrying_bulky() and not p.swimming() and scope <= 0.0:
+		if w.laser_visible():
+			draw.draw_circle(w.laser_screen_point(), 2.6, Color(1.0, 0.12, 0.08, 0.95))
 		if w.dot_sight():
 			draw.draw_circle(c + _aim_px(p), 2.2, Color(1.0, 0.15, 0.1, 0.95))
 		elif w.ads_t < 0.6:

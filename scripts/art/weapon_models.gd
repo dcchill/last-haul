@@ -46,7 +46,17 @@ static func build_stack(s: ItemStack) -> Node3D:
 	var set_name := String(w.model)
 	var base := _module(set_name, "receiver")
 	if base.is_empty():
-		return build(set_name)
+		var root := build(set_name)
+		if s.parts.has("optic"):
+			var sight := root.get_node_or_null("Sight") as Marker3D
+			if sight != null:
+				var mount := Vector3(sight.position.x, 0.05 if set_name == "smg" else 0.047, sight.position.z)
+				var optic := build_part("ar15", String(WeaponParts.part_of(s.parts.optic).model))
+				optic.position = mount
+				root.add_child(optic)
+				sight.position = mount + Vector3(0, 0.04, 0)
+		root.set_meta("sight_kind", WeaponParts.sight_kind(s))
+		return root
 	var root := Node3D.new()
 	root.name = "Weapon_" + set_name
 	var use := [[base, "receiver", Vector3.ZERO]]
@@ -66,6 +76,8 @@ static func build_stack(s: ItemStack) -> Node3D:
 	var hidden := []
 	for u in use:
 		hidden.append_array(u[0].get("hides", []))
+	for fitted in s.parts.values():
+		hidden.append_array(WeaponParts.part_of(fitted).get("hides", []))
 	var holders := {}
 	for part in ["Body", "Mag", "Action", "Trigger"]:
 		holders[part] = Node3D.new()
@@ -77,12 +89,17 @@ static func build_stack(s: ItemStack) -> Node3D:
 		var ps := load(MODULE_DIR % [set_name, u[1]] + ".glb") as PackedScene
 		var scene := ps.instantiate()
 		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
+		if String(u[1]).begins_with("scope_") and not holders.has("Optic"):
+			holders["Optic"] = Node3D.new()
+			holders["Optic"].name = "Optic"
+			holders["Optic"].position = at
+			root.add_child(holders["Optic"])
 		for node_name in u[0].nodes:
 			var src := scene.find_child(node_name, true, false) as MeshInstance3D
 			if src == null or node_name in hidden:
 				continue
 			var xf := _relative_xf(src, scene)
-			var holder: Node3D = holders[moving.get(node_name, "Body")]
+			var holder: Node3D = holders[moving.get(node_name, "Optic" if String(u[1]).begins_with("scope_") else "Body")]
 			if moving.has(node_name):
 				holder.position = at + xf.origin
 			var m := MeshInstance3D.new()
@@ -93,7 +110,13 @@ static func build_stack(s: ItemStack) -> Node3D:
 			holder.add_child(m)
 		scene.free()
 		for k in u[0].markers:
-			marks[k] = _side_to_weapon(u[0].markers[k]) + u[2]
+			if k == "ScopeLens" and holders.has("Optic"):
+				var lens := Marker3D.new()
+				lens.name = k
+				lens.position = _side_to_weapon(u[0].markers[k])
+				holders["Optic"].add_child(lens)
+			else:
+				marks[k] = _side_to_weapon(u[0].markers[k]) + u[2]
 	for k in marks:
 		var mk := Marker3D.new()
 		mk.name = k
@@ -112,13 +135,15 @@ static func _module(set_name: String, part: String) -> Dictionary:
 	return _module_meta[path]
 
 ## One loose part, for its item model and icon.
-static func build_part(set_name: String, part: String) -> Node3D:
+static func build_part(set_name: String, part: String, hides := []) -> Node3D:
 	var root := Node3D.new()
 	var meta := _module(set_name, part)
 	if meta.is_empty():
 		return root
 	var scene := (load(MODULE_DIR % [set_name, part] + ".glb") as PackedScene).instantiate()
 	for node_name in meta.nodes:
+		if node_name in hides:
+			continue
 		var src := scene.find_child(node_name, true, false) as MeshInstance3D
 		if src == null:
 			continue

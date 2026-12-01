@@ -522,6 +522,23 @@ func _probe(key: String) -> float:
 			return _worth(p.condition.cough_warning > 0.0)
 		"harvest_time_mult": return _corpse().get_interact_time(p)
 		"harvest_chance_add": return _corpse().harvest_odds(p)
+		"rare_loot_mult":
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 791
+			var rare := 0
+			for i in 2000:
+				for s: ItemStack in ItemDB.roll_table("safe_valuables", rng, c.mod(key)):
+					if s.id == "val_shard": rare += 1
+			return float(rare)
+		"headshot_chance_add", "no_damage_chance_add":
+			seed(2207)
+			var procs := 0
+			for i in 1000:
+				var shot: Dictionary = w._shot_effects()
+				var proc: bool = shot.headshot if key == "headshot_chance_add" else shot.no_damage
+				if proc:
+					procs += 1
+			return float(procs if key == "headshot_chance_add" else -procs)
 		"specimen_insight": return _worth(_corpse().get_prompt(p).contains("%"))
 		"analysis_mult":
 			Profile.stash.add_auto(ItemStack.create("bio_samples"))
@@ -637,6 +654,50 @@ func test_every_effect_reaches_its_consumer() -> void:
 			c._refresh()
 			var got := _probe(key)
 			t.check(_moved(key, float(fx[key]), base[key], got), "skill %s: %s reaches gameplay (%.3f -> %.3f)" % [id, key, base[key], got])
+	await _teardown()
+
+func test_shot_effects_are_shared_by_a_shotgun_shell() -> void:
+	await _setup()
+	_blank()
+	c.traits = ["four_leaf_clover"]
+	c._refresh()
+	seed(13)
+	p.weapons.stack.ammo_type = "ammo_12buck"
+	p.weapons.stack.rounds = 10
+	r.ballistics._projectiles.clear()
+	p.weapons._fire()
+	var pellets: Array = r.ballistics._projectiles
+	t.eq(pellets.size(), 8, "a buckshot shell creates eight projectiles")
+	t.check(pellets.size() == 8 and pellets.all(func(projectile): return projectile.headshot == pellets[0].headshot), "every pellet shares the shell's headshot roll")
+	r.ballistics._projectiles.clear()
+	_blank()
+	c.traits = ["no_leaf_clover"]
+	c._refresh()
+	p.weapons.stack.ammo_type = "ammo_12buck"
+	p.weapons.stack.rounds = 10
+	p.weapons._fire()
+	pellets = r.ballistics._projectiles
+	t.eq(pellets.size(), 8, "the next buckshot shell creates eight projectiles")
+	t.check(pellets.size() == 8 and pellets.all(func(projectile): return projectile.no_damage == pellets[0].no_damage), "every pellet shares the shell's no-damage roll")
+	await _teardown()
+
+func test_lucky_headshot_and_unlucky_no_damage_hits() -> void:
+	await _setup()
+	var e := _enemy("runner", field + Vector3(0, 0.1, -5))
+	var torso: Hitbox
+	for hb: Hitbox in e.hitboxes:
+		if hb.zone == "torso":
+			torso = hb
+			break
+	var shot := {"dmg": 10.0, "pen": 20.0, "dist": 0.0, "falloff": [20.0, 60.0, 0.5], "headshot": true, "no_damage": false, "shooter": null, "weapon": "rifle_ak47"}
+	var before := e.hp
+	r.ballistics._hit_actor(shot, torso, e.global_position, Vector3.FORWARD)
+	t.eq(before - e.hp, 30.0, "a proc'd torso hit uses the existing threefold headshot damage")
+	shot.headshot = false
+	shot.no_damage = true
+	before = e.hp
+	r.ballistics._hit_actor(shot, torso, e.global_position, Vector3.FORWARD)
+	t.eq(e.hp, before, "a no-damage proc leaves infected health unchanged")
 	await _teardown()
 
 func test_actions_teach() -> void:

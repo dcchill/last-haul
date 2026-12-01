@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_insertion.gd" id="1_0b6qo"]
+[ext_resource type="Script" path="res://scripts/world/map/map_extraction.gd" id="2_w8n0f"]
+
+[node name="Encounters" type="Node3D" unique_id=124349832]
+
+[node name="Insertions" type="Node3D" parent="." unique_id=320884228]
+
+[node name="Highway" type="Node3D" parent="Insertions" unique_id=1024722521]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 158.75, 0, -181)
+script = ExtResource("1_0b6qo")
+id = "highway"
+
+[node name="SouthBoat" type="Node3D" parent="Insertions" unique_id=990078083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.75, 1.2, 177.5)
+script = ExtResource("1_0b6qo")
+id = "south_boat"
+
+[node name="Forest" type="Node3D" parent="Insertions" unique_id=1062967739]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -148.75, 0, -70)
+script = ExtResource("1_0b6qo")
+id = "forest"
+
+[node name="Extracts" type="Node3D" parent="." unique_id=1930923695]
+
+[node name="HighwayWest" type="Node3D" parent="Extracts" unique_id=133779288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -184)
+script = ExtResource("2_w8n0f")
+id = "highway_west"
+title = "Highway Roadblock"
+radius = 7.0
+countdown = 12.0
+noise_radius = 45.0
+
+[node name="WestGate" type="Node3D" parent="Extracts" unique_id=677028001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.5, 0, 38.25)
+script = ExtResource("2_w8n0f")
+id = "west_gate"
+title = "West Gate"
+countdown = 12.0
+noise_radius = 45.0
+
+[node name="Helipad" type="Node3D" parent="Extracts" unique_id=790003273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 202.5, 1.2, 101.25)
+script = ExtResource("2_w8n0f")
+id = "helipad"
+title = "Port Helipad"
+radius = 7.0
+countdown = 20.0
+noise_radius = 80.0

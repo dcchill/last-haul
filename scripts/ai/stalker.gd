@@ -67,9 +67,15 @@ func _think(dt: float) -> void:
 	if _click_t <= 0.0 and state in [S.STALK, S.INVESTIGATE, S.SEARCH, S.PATROL]:
 		_click_t = randf_range(3.5, 7.0) if state == S.STALK else randf_range(6.0, 12.0)
 		_vocal("click", 1.0)
-	var p := player()
-	if p == null or p.dead:
+	if target != null and not valid_target():
 		target = null
+	if target != null and not target is Player:
+		if state == S.ATTACK:
+			_lunge(dt, target)
+		else:
+			_hunt_non_player(dt)
+		return
+	var p := target as Player
 	if target != null and state in [S.IDLE, S.PATROL, S.INVESTIGATE, S.SEARCH, S.REST, S.RETURN]:
 		set_state(S.STALK, "acquired by proximity")
 	match state:
@@ -103,6 +109,17 @@ func _think(dt: float) -> void:
 			stop_moving()
 			if state_t > 0.5:
 				_begin_retreat(p, "hurt, breaking contact")
+
+func _hunt_non_player(dt: float) -> void:
+	if last_seen_t > 20.0:
+		target = null
+		set_state(S.SEARCH, "lost the trail")
+		return
+	var prey := target
+	if sees_target and global_position.distance_to(prey.global_position) <= attack_range + 0.2:
+		_start_lunge(prey, "closing on hostile")
+		return
+	move_to(prey.global_position if sees_target else last_known, run_speed * 0.8, dt, attack_range * 0.8)
 
 func _stalk(dt: float, p: Player) -> void:
 	if p == null:
@@ -139,7 +156,7 @@ func _stalk(dt: float, p: Player) -> void:
 		spd = run_speed * 0.6
 	move_to(_stalk_goal, spd, dt, 1.0)
 
-func _start_lunge(p: Player, why: String) -> void:
+func _start_lunge(p: Node3D, why: String) -> void:
 	_lunge_t = 0.0
 	_lunge_hit = false
 	_lunge_dir = (p.global_position - global_position)
@@ -149,7 +166,7 @@ func _start_lunge(p: Player, why: String) -> void:
 	_vocal("lunge", 0.0)
 	set_state(S.ATTACK, why)
 
-func _lunge(dt: float, p: Player) -> void:
+func _lunge(dt: float, p: Node3D) -> void:
 	_lunge_t += dt
 	if p and _lunge_t < 0.25:
 		var to := p.global_position - global_position
@@ -169,7 +186,7 @@ func _lunge(dt: float, p: Player) -> void:
 		lunges += 1
 		_begin_retreat(p, "hit and run" if _lunge_hit else "missed lunge")
 
-func _begin_retreat(p: Player, why: String) -> void:
+func _begin_retreat(p: Node3D, why: String) -> void:
 	_watched_t = 0.0
 	var away := global_position
 	if p:
@@ -180,7 +197,7 @@ func _begin_retreat(p: Player, why: String) -> void:
 		var best := global_position + dir * 10.0
 		for i in 6:
 			var cand := random_nav_point_near(global_position + dir.rotated(Vector3.UP, randf_range(-1.2, 1.2)) * 10.0, 3.0)
-			if not line_of_sight(p.eye_pos(), cand + Vector3.UP * 1.2):
+			if not line_of_sight(raid_ref.actor_eye_pos(p), cand + Vector3.UP * 1.2):
 				best = cand
 				break
 		away = best

@@ -52,11 +52,15 @@ func test_every_piece_is_configured() -> void:
 func _check_pieces(z: Zone, at_least: int) -> void:
 	t.add_child(z)
 	var n := 0
+	var scavengers := 0
 	var ids := {}
 	for node in z.find_children("*", "Node3D", true, false):
 		if not node is MapPiece:
 			continue
 		n += 1
+		if node is MapSpawn and "scavenger" in (node as MapSpawn).kinds:
+			scavengers += 1
+			t.check((node as MapSpawn).squad_id != "", "%s has a squad id" % z.get_path_to(node))
 		for w in (node as MapPiece)._get_configuration_warnings():
 			t.check(false, "%s: %s" % [z.get_path_to(node), w])
 		if node is MapLoose:
@@ -70,7 +74,25 @@ func _check_pieces(z: Zone, at_least: int) -> void:
 			t.check(node.building() != null, "%s is inside a building" % z.get_path_to(node))
 	print("  map pieces: ", n)
 	t.check(n > at_least, "pieces found (%d)" % n)
+	t.eq(scavengers, 13 if z.name == "Outbreak Perimeter" else 10, "%s has authored scavenger spawns" % z.name)
 	z.free()
+
+## Relief belongs in open ground: nothing rises or dips under buildings, paving, fences,
+## big props or the places the raid relies on.
+func test_relief_stays_clear_of_fixed_things() -> void:
+	const Relief := preload("res://tools/maps/relief.gd")
+	for path: String in [ZonePerimeter.SCENE, ZoneEverglades.SCENE]:
+		var map: Node = (load(path) as PackedScene).instantiate()
+		var relief := Relief.new()
+		relief.collect(map)
+		for v: Dictionary in relief.violations(map):
+			t.check(false, "%s: %s covers flat ground at %s: %s %s" % [path.get_file(), v.feature, v.at.round(), v.kind, v.area])
+		var terrains: Array = Relief.terrains(map)
+		t.check(not terrains.is_empty(), "%s has terrain" % path.get_file())
+		for terrain: MapRiverTerrain in terrains:
+			for c: RiverChannel in terrain.channels():
+				t.check(c.max_slope() <= MapRiverTerrain.MAX_SLOPE + 0.01 or not (c.dry or c.raised), "%s/%s can be walked (%.0f degrees)" % [path.get_file(), c.name, c.max_slope()])
+		map.free()
 
 func test_every_insertion_is_placed() -> void:
 	var z := _map()

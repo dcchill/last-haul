@@ -33,7 +33,7 @@ static func build_stack(s: ItemStack) -> Node3D:
 
 ## A weapon part lying on its side, centred over the spot.
 static func _loose_part(part: Dictionary) -> Node3D:
-	var m := WeaponModels.build_part(String(part.platform), String(part.model))
+	var m := WeaponModels.build_part(String(part.platform), String(part.model), part.get("hides", []))
 	var box := AABB()
 	var first := true
 	for mi in m.get_children():
@@ -57,8 +57,8 @@ static func bounds(id: String) -> Vector3:
 
 static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 	match id:
-		"ammo_762", "ammo_45", "ammo_9mm", "ammo_556_nato":
-			var band: String = {"ammo_762": "metal_olive", "ammo_45": "medical_red", "ammo_9mm": "plastic_blue", "ammo_556_nato": "metal_olive"}[id]
+		"ammo_762", "ammo_45", "ammo_9mm", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp":
+			var band: String = {"ammo_762": "metal_olive", "ammo_45": "medical_red", "ammo_9mm": "plastic_blue", "ammo_556_nato": "metal_olive", "ammo_556_nato_ap": "metal_olive", "ammo_556_nato_sp": "metal_olive"}[id]
 			mk.box("cardboard", Vector3(0, 0.035, 0), Vector3(0.13, 0.07, 0.085), 0.004)
 			mk.box(band, Vector3(0, 0.035, 0.0), Vector3(0.132, 0.025, 0.087))
 			for i in 3:
@@ -187,7 +187,7 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 			mk.box("polymer", Vector3(0, 0.39, 0), Vector3(0.18, 0.03, 0.03), 0.01)
 			for x in [-0.25, 0.25]:
 				mk.box("steel", Vector3(x, 0.28, 0), Vector3(0.03, 0.06, 0.1))
-		"ammo_762x39":
+		"ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp":
 			var band2: String = "fabric_red"
 			mk.box("cardboard", Vector3(0, 0.035, 0), Vector3(0.12, 0.07, 0.075), 0.004)
 			mk.box(band2, Vector3(0, 0.035, 0), Vector3(0.122, 0.03, 0.077))

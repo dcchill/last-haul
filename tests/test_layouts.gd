@@ -43,7 +43,7 @@ const REQUIRED := {
 	"workshop": [["workbench", "scavenger_workbench"], ["tool_chest", "tool_trolley", "tool_box"]],
 }
 ## [zone id, rooms the audit must at least find].
-const ZONES := [["perimeter", 300], ["everglades", 60]]
+const ZONES := [["perimeter", 300], ["everglades", 60], ["terminal", 15]]
 ## Chairs tuck under tables and drawers into cubicles; curtains, fixtures and things set on a surface overlap by design.
 const MAY_OVERLAP := ["cubicle", "chair", "dining_chair", "privacy_curtain", "light_ceiling", "light_ceiling_off", "light_emergency"]
 ## A container this close to walkable floor can be searched.

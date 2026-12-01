@@ -122,6 +122,22 @@ func test_loot_tables_valid() -> void:
 	for i in 50:
 		total += ItemDB.roll_table("tool_cabinet", rng).size()
 	t.check(total >= 50, "tool cabinet rolls at least one item each time")
+	var plain_rng := RandomNumberGenerator.new()
+	var lucky_rng := RandomNumberGenerator.new()
+	var unlucky_rng := RandomNumberGenerator.new()
+	plain_rng.seed = 171
+	lucky_rng.seed = 171
+	unlucky_rng.seed = 171
+	var rare_counts := [0, 0, 0]
+	for i in 3000:
+		for s: ItemStack in ItemDB.roll_table("safe_valuables", plain_rng):
+			if s.id == "val_shard": rare_counts[0] += 1
+		for s: ItemStack in ItemDB.roll_table("safe_valuables", lucky_rng, 5.0):
+			if s.id == "val_shard": rare_counts[1] += 1
+		for s: ItemStack in ItemDB.roll_table("safe_valuables", unlucky_rng, 1.0 / 3.0):
+			if s.id == "val_shard": rare_counts[2] += 1
+	t.check(rare_counts[1] > rare_counts[0] * 2, "fivefold rare weight increases rare loot frequency: %s" % str(rare_counts))
+	t.check(rare_counts[2] < rare_counts[0] * 0.6, "one-third rare weight decreases rare loot frequency: %s" % str(rare_counts))
 
 func test_item_defs_complete() -> void:
 	for id in ItemDB.items:
@@ -130,3 +146,46 @@ func test_item_defs_complete() -> void:
 			t.check(d.has(k), "%s has %s" % [id, k])
 		if d.has("weapon"):
 			t.check(ItemDB.ammo_ids_for_caliber(d.weapon.caliber).size() > 0, "%s has ammo for its caliber" % id)
+
+func test_rifle_ammo_variants() -> void:
+	var cases := [
+		{"weapon": "rifle_ak47", "caliber": "762x39", "standard": "ammo_762x39", "ap": "ammo_762x39_ap", "sp": "ammo_762x39_sp"},
+		{"weapon": "rifle_m4_carbine", "caliber": "556", "standard": "ammo_556_nato", "ap": "ammo_556_nato_ap", "sp": "ammo_556_nato_sp"},
+	]
+	for c in cases:
+		var ids := ItemDB.ammo_ids_for_caliber(c.caliber)
+		t.eq(ids.size(), 3, "%s has standard, AP, and soft-point ammo" % c.weapon)
+		t.eq(ids[0], c.standard, "%s keeps standard ammo as its default" % c.weapon)
+		var base: Dictionary = ItemDB.ammo(c.standard)
+		var ap: Dictionary = ItemDB.ammo(c.ap)
+		var sp: Dictionary = ItemDB.ammo(c.sp)
+		t.check(ap.damage < base.damage and ap.pen > base.pen, "%s AP trades damage for penetration" % c.weapon)
+		t.check(sp.damage > base.damage and sp.pen < base.pen, "%s soft point trades penetration for damage" % c.weapon)
+		for variant in [ap, sp]:
+			t.eq(variant.velocity, base.velocity, "%s keeps baseline velocity" % c.weapon)
+			t.eq(variant.falloff, base.falloff, "%s keeps baseline falloff" % c.weapon)
+		for id in [c.ap, c.sp]:
+			t.eq(ItemDB.get_def(id).icon, c.standard, "%s reuses the standard ammo icon" % id)
+			t.check(ItemDB.loot_tables.weapon_crate.entries.any(func(e): return e[0] == id), "%s appears in weapon-crate loot" % id)
+		t.eq(ItemStack.create(c.weapon).ammo_type, c.standard, "%s starts loaded with standard ammo" % c.weapon)
+	for c in cases:
+		var player := Player.new()
+		player.loadout = Loadout.new()
+		player.character = CharacterProgression.new()
+		for id in ItemDB.ammo_ids_for_caliber(c.caliber):
+			player.loadout.add_auto(ItemStack.create(id, 30))
+		var weapon := ItemStack.create(c.weapon)
+		var weapons := PlayerWeapons.new()
+		weapons.player = player
+		weapons.stack = weapon
+		weapons.wdef = ItemDB.weapon(c.weapon)
+		weapons._cycle_ammo()
+		t.eq(weapons.pending_ammo, c.ap, "%s cycles to carried AP ammo" % c.weapon)
+		weapons.start_reload()
+		t.eq(weapon.ammo_type, c.ap, "%s reload selects AP ammo" % c.weapon)
+		weapons.state = "idle"
+		weapons.pending_ammo = c.sp
+		weapons.start_reload()
+		t.eq(weapon.ammo_type, c.sp, "%s reload selects soft-point ammo" % c.weapon)
+		weapons.free()
+		player.free()

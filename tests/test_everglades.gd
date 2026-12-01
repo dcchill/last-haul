@@ -53,6 +53,10 @@ func test_crossings_and_exits() -> void:
 	var r: Raid = await _raid()
 	var map := r.get_world_3d().navigation_map
 	t.eq(r.zone.display_name, ZoneEverglades.TITLE, "the Everglades loaded")
+	t.eq(r.scavengers.size(), 10, "ten scavengers spawned from authored Everglades positions")
+	for scav in r.scavengers:
+		var nav_pos := NavigationServer3D.map_get_closest_point(map, scav.global_position)
+		t.check(scav.global_position.distance_to(nav_pos) < 0.5, "%s starts on the Everglades navmesh" % scav.name)
 	t.eq(r.zone.insertions.size(), ZoneEverglades.INSERTION_IDS.size(), "every insertion is placed")
 	for name_: String in CROSSINGS:
 		var a: Vector3 = r.zone.landmarks.get(name_ + "_a", Vector3.INF)

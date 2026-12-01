@@ -1,0 +1,126 @@
+class_name ScavModel
+extends Node3D
+## A skinned scav from assets/scavs (tools/scavs/build_scavs.py), one per concept on the scav
+## character sheet. The models carry no animation: the arms are posed once to hold the weapon
+## and dropped to the sides when the scav dies. All pose math is in body space (forward is -Z).
+
+const PATH := "res://assets/scavs/%s.glb"
+const KINDS: Array[String] = ["outlaw", "trader", "hunter", "militia", "bandit", "survivalist", "scavenger", "drunk"]
+## Wrist to the middle of the palm, as a fraction of the forearm.
+const PALM := 0.2
+## Grips closer together than this are held two-handed like a pistol.
+const SHORT_GUN := 0.16
+## Where the trigger hand holds a long gun and a pistol, for a 1.8 m body.
+const LONG_HOLD := Vector3(0.13, 1.20, -0.15)
+const SHORT_HOLD := Vector3(0.05, 1.28, -0.36)
+
+var kind: String
+var skeleton: Skeleton3D
+
+var _to_body := Transform3D()
+var _to_skel := Transform3D()
+## Side ("L" or "R") to [wrist target, hand direction, elbow pole].
+var _arms := {}
+
+static func kind_for(seed_value: int) -> String:
+	return KINDS[posmod(seed_value, KINDS.size())]
+
+## Builds a model, or returns null when the asset is missing or has no skeleton.
+static func create(wanted: String) -> ScavModel:
+	var path := PATH % wanted
+	if not ResourceLoader.exists(path):
+		return null
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return null
+	var model := scene.instantiate() as Node3D
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		model.free()
+		return null
+	var m := ScavModel.new()
+	m.name = "Scav"
+	m.kind = wanted
+	m.skeleton = skeletons[0]
+	# glTF models face +Z and the body faces -Z.
+	model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	m.add_child(model)
+	m._to_body = model.transform * InfectedSkin._relative(m.skeleton, model)
+	m._to_skel = m._to_body.affine_inverse()
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mi.extra_cull_margin = 1.0
+		InfectedModels._matte(mi, "survivor")
+	m._relax_targets()
+	return m
+
+## Bone poses set before entering the tree are not drawn, so they are applied here too.
+func _ready() -> void:
+	_pose()
+
+## Places `weapon` (a sibling in body space, muzzle along -Z) and puts both hands on it.
+func hold(weapon: Node3D) -> void:
+	var right := weapon.get_node_or_null("GripR") as Node3D
+	var left := weapon.get_node_or_null("GripL") as Node3D
+	var grip_r := right.position if right != null else Vector3.ZERO
+	var grip_l := left.position if left != null else grip_r
+	var short := grip_r.distance_to(grip_l) < SHORT_GUN
+	# Long guns rest muzzle-down across the body; pistols point ahead, a little low.
+	var aim := Basis.IDENTITY if short else Basis(Vector3.UP, deg_to_rad(24.0))
+	aim = aim * Basis(Vector3.RIGHT, deg_to_rad(-8.0 if short else -20.0))
+	var hold_at := (SHORT_HOLD if short else LONG_HOLD) * (_rest_pos("Head").y / 1.55)
+	weapon.transform = Transform3D(aim, hold_at - aim * grip_r)
+	# On a pistol the support hand cups the trigger hand from below and behind, so it cannot poke past the gun.
+	var support := weapon.transform * grip_l + (aim * Vector3(-0.028, -0.038, 0.025) if short else Vector3.ZERO)
+	_reach("R", hold_at, aim * Vector3(-0.35, -0.2, -0.9), Vector3(0.7, -0.8, 0.4))
+	_reach("L", support, aim * (Vector3(0.35, 0.35, -0.85) if short else Vector3(0.65, 0.2, -0.7)),
+		Vector3(-0.8, -0.8, 0.1))
+	_pose()
+
+## Lets the arms fall to the sides, for a body on the ground.
+func relax() -> void:
+	_relax_targets()
+	_pose()
+
+## Where the palm of "L" or "R" is in body space, as posed.
+func palm_position(side: String) -> Vector3:
+	var wrist := _to_body * skeleton.get_bone_global_pose(skeleton.find_bone("Hand." + side))
+	return wrist.origin + wrist.basis.y.normalized() * (_forearm(side) * PALM)
+
+func _relax_targets() -> void:
+	for side in ["L", "R"]:
+		var out := 1.0 if side == "R" else -1.0
+		var shoulder := _rest_pos("UpperArm." + side)
+		var length := _rest_pos("LowerArm." + side).distance_to(shoulder) + _forearm(side)
+		var wrist := shoulder + Vector3(out * 0.16, -1.0, -0.06).normalized() * length * 0.98
+		_arms[side] = [wrist, Vector3(out * 0.05, -1.0, -0.05), Vector3(out * 0.3, 0.0, 1.0)]
+
+func _reach(side: String, palm: Vector3, hand_dir: Vector3, pole: Vector3) -> void:
+	var dir := hand_dir.normalized()
+	_arms[side] = [palm - dir * (_forearm(side) * PALM), dir, pole]
+
+func _pose() -> void:
+	for side: String in _arms:
+		var target: Array = _arms[side]
+		var shoulder := _rest_pos("UpperArm." + side)
+		var upper := _rest_pos("LowerArm." + side).distance_to(shoulder)
+		var fore := _forearm(side)
+		var wrist := DPMIK.reach_point(shoulder, target[0], upper, fore)
+		var elbow := DPMIK.solve(shoulder, wrist, upper, fore, target[2])
+		_aim_bone("UpperArm." + side, "LowerArm." + side, shoulder, elbow - shoulder)
+		_aim_bone("LowerArm." + side, "Hand." + side, elbow, wrist - elbow)
+		_aim_bone("Hand." + side, "", wrist, target[1])
+
+## Swings a bone from its rest direction (towards `child`, or its own Y) onto `want`.
+func _aim_bone(bone: String, child: String, at: Vector3, want: Vector3) -> void:
+	var index := skeleton.find_bone(bone)
+	var rest := skeleton.get_bone_global_rest(index)
+	var from := _rest_pos(child) - _rest_pos(bone) if child != "" else _to_body.basis * rest.basis.y
+	var swing := Basis(Quaternion(from.normalized(), want.normalized()))
+	var posed := _to_body.basis.inverse() * swing * _to_body.basis * rest.basis
+	skeleton.set_bone_global_pose(index, Transform3D(posed, _to_skel * at))
+
+func _rest_pos(bone: String) -> Vector3:
+	return _to_body * skeleton.get_bone_global_rest(skeleton.find_bone(bone)).origin
+
+func _forearm(side: String) -> float:
+	return _rest_pos("Hand." + side).distance_to(_rest_pos("LowerArm." + side))

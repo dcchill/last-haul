@@ -426,6 +426,8 @@ func _try_route(dir: Vector3) -> bool:
 	# Floating, the feet hang far below the bank, so measure the reach from the surface.
 	if s.swimming and reach > 0.0:
 		reach = maxf(reach, s.water_depth + cfg.swim_climb_reach)
+		# A ladder reaches down to a swimmer from banks too high to haul out on.
+		reach = maxf(reach, WaterLadder.reach(body.get_tree(), feet, dir))
 	if not env.find_ledge(feet, dir, reach):
 		if env.ledge_fail == DPMEnv.Fail.NO_ROOM:
 			_tell("No room to climb")

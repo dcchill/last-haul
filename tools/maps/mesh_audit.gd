@@ -5,7 +5,7 @@ extends RefCounted
 ## MeshKit writes a plain box as 36 consecutive vertices. Anything else (rotated boxes,
 ## tubes, extrusions) is ignored.
 
-const DIRS := ["res://scenes/maps/outbreak_perimeter/meshes/", "res://scenes/maps/everglades/meshes/"]
+const DIRS := ["res://scenes/maps/outbreak_perimeter/meshes/", "res://scenes/maps/everglades/meshes/", "res://scenes/maps/shipping_terminal/meshes/"]
 ## Faces closer than this are treated as one plane.
 const TOLERANCE := 0.0015
 const CELL := 4.0

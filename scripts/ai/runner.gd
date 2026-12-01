@@ -46,8 +46,7 @@ func _think(dt: float) -> void:
 	if _breath_t <= 0.0 and state != S.REST:
 		_breath_t = randf_range(3.0, 6.0)
 		_vocal("breath", 1.0)
-	var p := player()
-	if target != null and (p == null or p.dead):
+	if target != null and not valid_target():
 		target = null
 		set_state(S.SEARCH, "target lost")
 	if target != null and state in [S.REST, S.IDLE, S.PATROL, S.INVESTIGATE, S.SEARCH, S.RETURN]:
@@ -95,7 +94,7 @@ func _think(dt: float) -> void:
 				set_state(S.CHASE if target else S.SEARCH, "recovered")
 
 func _chase(dt: float) -> void:
-	var p := player()
+	var p := target if valid_target() else null
 	if p == null:
 		return
 	if last_seen_t > 6.0:
@@ -125,7 +124,7 @@ func _chase(dt: float) -> void:
 		set_state(S.ATTACK, "in reach")
 
 func _attack(dt: float) -> void:
-	var p := player()
+	var p := target if valid_target() else null
 	stop_moving()
 	if p:
 		_turn_toward(p.global_position, dt, 10.0)

@@ -1,0 +1,662 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_apron_e.res" id="1_d0t5q"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="2_evfr8"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_apron_ne.res" id="3_6t1d2"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_apron_nw.res" id="4_ih3oi"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_apron_se.res" id="5_lnrqv"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_apron_sw.res" id="6_j520c"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_apron_w.res" id="7_w3eme"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_road_e.res" id="8_3v8sb"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_road_ne.res" id="9_45o7u"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_road_se.res" id="10_j3hqi"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_road_w.res" id="11_ufl0c"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_poles_meadow.res" id="12_p2wly"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_poles_ne.res" id="13_48alr"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_poles_se.res" id="14_o0d54"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_poles_w.res" id="15_3deht"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_fields_w.res" id="16_mof1o"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_hedges_se.res" id="17_8b8r7"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_hedges_sw.res" id="18_sv1rl"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_hedges_w.res" id="19_stjut"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_drainage.res" id="20_vd5q2"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_woods_e.res" id="21_tuiqx"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_woods_ne.res" id="22_jajpb"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_woods_nw.res" id="23_bhgok"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_woods_se.res" id="24_ysrvh"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_woods_sw.res" id="25_op3jq"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_woods_w.res" id="26_0pttl"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_farms_nw.res" id="27_o1xr2"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_farms_se.res" id="28_tyokr"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_farms_sw.res" id="29_jchgi"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_farms_w.res" id="30_jh23p"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_city_m.res" id="31_x6hf0"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_city_n.res" id="32_ppx4u"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_city_s.res" id="33_08svw"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_water_tower.res" id="34_kcfow"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_mast.res" id="35_0iy07"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_east1.res" id="36_ium42"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_east2.res" id="37_e5kwo"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_east3.res" id="38_p2fmq"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_east4.res" id="39_kekft"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_eastwall0.res" id="40_hmfdp"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_eastwall1.res" id="41_uy3pv"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_eastwall2.res" id="42_jlya0"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_eastwall3.res" id="43_dt67t"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_north1.res" id="44_wi58w"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_north2.res" id="45_adb0u"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_north3.res" id="46_tfm6i"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_north4.res" id="47_cxkte"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_south1.res" id="48_geste"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_south2.res" id="49_lqiba"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_south3.res" id="50_g0ou3"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_south4.res" id="51_1kn70"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_west1.res" id="52_jhc6o"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_west2.res" id="53_qjlbk"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/outbreak_perimeter/meshes/backdrop_wire_west3.res" id="54_togg7"]
+[ext_resource type="Script" path="res://scripts/world/map/map_scatter.gd" id="55_a7pf8"]
+
+[node name="Backdrop" type="Node3D" unique_id=2106125400]
+
+[node name="ApronE" type="MeshInstance3D" parent="." unique_id=832247066]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("1_d0t5q")
+script = ExtResource("2_evfr8")
+
+[node name="ApronNe" type="MeshInstance3D" parent="." unique_id=63401817]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("3_6t1d2")
+script = ExtResource("2_evfr8")
+
+[node name="ApronNw" type="MeshInstance3D" parent="." unique_id=691185668]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("4_ih3oi")
+script = ExtResource("2_evfr8")
+
+[node name="ApronSe" type="MeshInstance3D" parent="." unique_id=1991877844]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("5_lnrqv")
+script = ExtResource("2_evfr8")
+
+[node name="ApronSw" type="MeshInstance3D" parent="." unique_id=1677472338]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("6_j520c")
+script = ExtResource("2_evfr8")
+
+[node name="ApronW" type="MeshInstance3D" parent="." unique_id=440215457]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("7_w3eme")
+script = ExtResource("2_evfr8")
+
+[node name="RoadE" type="MeshInstance3D" parent="." unique_id=1194390483]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("8_3v8sb")
+script = ExtResource("2_evfr8")
+
+[node name="RoadNe" type="MeshInstance3D" parent="." unique_id=796780170]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("9_45o7u")
+script = ExtResource("2_evfr8")
+
+[node name="RoadSe" type="MeshInstance3D" parent="." unique_id=1998934439]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("10_j3hqi")
+script = ExtResource("2_evfr8")
+
+[node name="RoadW" type="MeshInstance3D" parent="." unique_id=1437264086]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("11_ufl0c")
+script = ExtResource("2_evfr8")
+
+[node name="PolesMeadow" type="MeshInstance3D" parent="." unique_id=2060785529]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("12_p2wly")
+script = ExtResource("2_evfr8")
+
+[node name="PolesNe" type="MeshInstance3D" parent="." unique_id=1311661975]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("13_48alr")
+script = ExtResource("2_evfr8")
+
+[node name="PolesSe" type="MeshInstance3D" parent="." unique_id=1756340286]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("14_o0d54")
+script = ExtResource("2_evfr8")
+
+[node name="PolesW" type="MeshInstance3D" parent="." unique_id=955509719]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("15_3deht")
+script = ExtResource("2_evfr8")
+
+[node name="FieldsW" type="MeshInstance3D" parent="." unique_id=1659579073]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("16_mof1o")
+script = ExtResource("2_evfr8")
+
+[node name="HedgesSe" type="MeshInstance3D" parent="." unique_id=1958227459]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("17_8b8r7")
+script = ExtResource("2_evfr8")
+
+[node name="HedgesSw" type="MeshInstance3D" parent="." unique_id=1349252567]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("18_sv1rl")
+script = ExtResource("2_evfr8")
+
+[node name="HedgesW" type="MeshInstance3D" parent="." unique_id=187114607]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("19_stjut")
+script = ExtResource("2_evfr8")
+
+[node name="Drainage" type="MeshInstance3D" parent="." unique_id=1396375036]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("20_vd5q2")
+script = ExtResource("2_evfr8")
+
+[node name="WoodsE" type="MeshInstance3D" parent="." unique_id=630002604]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("21_tuiqx")
+script = ExtResource("2_evfr8")
+
+[node name="WoodsNe" type="MeshInstance3D" parent="." unique_id=1830885627]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("22_jajpb")
+script = ExtResource("2_evfr8")
+
+[node name="WoodsNw" type="MeshInstance3D" parent="." unique_id=227636542]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("23_bhgok")
+script = ExtResource("2_evfr8")
+
+[node name="WoodsSe" type="MeshInstance3D" parent="." unique_id=45278211]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("24_ysrvh")
+script = ExtResource("2_evfr8")
+
+[node name="WoodsSw" type="MeshInstance3D" parent="." unique_id=1179731458]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("25_op3jq")
+script = ExtResource("2_evfr8")
+
+[node name="WoodsW" type="MeshInstance3D" parent="." unique_id=1508488028]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("26_0pttl")
+script = ExtResource("2_evfr8")
+
+[node name="FarmsNw" type="MeshInstance3D" parent="." unique_id=1647780574]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("27_o1xr2")
+script = ExtResource("2_evfr8")
+
+[node name="FarmsSe" type="MeshInstance3D" parent="." unique_id=1951683061]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("28_tyokr")
+script = ExtResource("2_evfr8")
+
+[node name="FarmsSw" type="MeshInstance3D" parent="." unique_id=1074080733]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("29_jchgi")
+script = ExtResource("2_evfr8")
+
+[node name="FarmsW" type="MeshInstance3D" parent="." unique_id=1220836483]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("30_jh23p")
+script = ExtResource("2_evfr8")
+
+[node name="CityM" type="MeshInstance3D" parent="." unique_id=1947341882]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("31_x6hf0")
+script = ExtResource("2_evfr8")
+
+[node name="CityN" type="MeshInstance3D" parent="." unique_id=1487379862]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("32_ppx4u")
+script = ExtResource("2_evfr8")
+
+[node name="CityS" type="MeshInstance3D" parent="." unique_id=787291543]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("33_08svw")
+script = ExtResource("2_evfr8")
+
+[node name="WaterTower" type="MeshInstance3D" parent="." unique_id=1046015127]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("34_kcfow")
+script = ExtResource("2_evfr8")
+
+[node name="Mast" type="MeshInstance3D" parent="." unique_id=1064258067]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("35_0iy07")
+script = ExtResource("2_evfr8")
+
+[node name="WireEast1" type="MeshInstance3D" parent="." unique_id=297877562]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("36_ium42")
+script = ExtResource("2_evfr8")
+
+[node name="WireEast2" type="MeshInstance3D" parent="." unique_id=1792723232]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("37_e5kwo")
+script = ExtResource("2_evfr8")
+
+[node name="WireEast3" type="MeshInstance3D" parent="." unique_id=583786571]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("38_p2fmq")
+script = ExtResource("2_evfr8")
+
+[node name="WireEast4" type="MeshInstance3D" parent="." unique_id=183701939]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("39_kekft")
+script = ExtResource("2_evfr8")
+
+[node name="WireEastwall0" type="MeshInstance3D" parent="." unique_id=626704676]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("40_hmfdp")
+script = ExtResource("2_evfr8")
+
+[node name="WireEastwall1" type="MeshInstance3D" parent="." unique_id=587227645]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("41_uy3pv")
+script = ExtResource("2_evfr8")
+
+[node name="WireEastwall2" type="MeshInstance3D" parent="." unique_id=1922949934]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("42_jlya0")
+script = ExtResource("2_evfr8")
+
+[node name="WireEastwall3" type="MeshInstance3D" parent="." unique_id=298987577]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("43_dt67t")
+script = ExtResource("2_evfr8")
+
+[node name="WireNorth1" type="MeshInstance3D" parent="." unique_id=118348115]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("44_wi58w")
+script = ExtResource("2_evfr8")
+
+[node name="WireNorth2" type="MeshInstance3D" parent="." unique_id=1930163376]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("45_adb0u")
+script = ExtResource("2_evfr8")
+
+[node name="WireNorth3" type="MeshInstance3D" parent="." unique_id=1022645901]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("46_tfm6i")
+script = ExtResource("2_evfr8")
+
+[node name="WireNorth4" type="MeshInstance3D" parent="." unique_id=1188349486]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("47_cxkte")
+script = ExtResource("2_evfr8")
+
+[node name="WireSouth1" type="MeshInstance3D" parent="." unique_id=1209868987]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("48_geste")
+script = ExtResource("2_evfr8")
+
+[node name="WireSouth2" type="MeshInstance3D" parent="." unique_id=730666442]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("49_lqiba")
+script = ExtResource("2_evfr8")
+
+[node name="WireSouth3" type="MeshInstance3D" parent="." unique_id=1836884838]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("50_g0ou3")
+script = ExtResource("2_evfr8")
+
+[node name="WireSouth4" type="MeshInstance3D" parent="." unique_id=1958234913]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("51_1kn70")
+script = ExtResource("2_evfr8")
+
+[node name="WireWest1" type="MeshInstance3D" parent="." unique_id=897479198]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("52_jhc6o")
+script = ExtResource("2_evfr8")
+
+[node name="WireWest2" type="MeshInstance3D" parent="." unique_id=98929879]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("53_qjlbk")
+script = ExtResource("2_evfr8")
+
+[node name="WireWest3" type="MeshInstance3D" parent="." unique_id=2122654306]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 260.0
+mesh = ExtResource("54_togg7")
+script = ExtResource("2_evfr8")
+
+[node name="DeadAE" type="Node3D" parent="." unique_id=1664268314]
+script = ExtResource("55_a7pf8")
+kind = "tree_dead_a"
+points = PackedVector3Array(367.76172, -0.05, 129.46877, 364.25616, -0.05, 134.09966)
+yaws = PackedFloat32Array(126.25942, 133.33878)
+scales = PackedFloat32Array(0.8781358, 0.8664587)
+
+[node name="DeadANe" type="Node3D" parent="." unique_id=196169176]
+script = ExtResource("55_a7pf8")
+kind = "tree_dead_a"
+points = PackedVector3Array(99.71858, -0.05, -244.64276, 100.00007, -0.048068214, -264.78207, 107.26675, -0.05, -244.9226, 111.26058, -0.05, -252.69257, 100.2691, -0.05, -259.26044)
+yaws = PackedFloat32Array(43.575924, 31.065151, 243.71274, 331.08258, 272.59854)
+scales = PackedFloat32Array(0.60650486, 0.823463, 0.6970998, 0.6977597, 0.6528)
+
+[node name="DeadASw" type="Node3D" parent="." unique_id=961908291]
+script = ExtResource("55_a7pf8")
+kind = "tree_dead_a"
+points = PackedVector3Array(-391.87418, -0.05, 237.91243, -289.3196, -0.05, 238.09866, -282.50168, -0.05, 239.2212, -289.7369, -0.05, 246.30484)
+yaws = PackedFloat32Array(351.15094, 71.009964, 242.09178, 49.81757)
+scales = PackedFloat32Array(0.907093, 1.059409, 0.7248825, 0.6852666)
+
+[node name="DeadAW" type="Node3D" parent="." unique_id=919109460]
+script = ExtResource("55_a7pf8")
+kind = "tree_dead_a"
+points = PackedVector3Array(-366.03873, -0.05, 171.98184, -371.3332, -0.05, 163.89665, -360.5279, -0.05, 137.44608, -370.0201, -0.05, 150.85362, -369.50574, -0.05, 139.55266, -371.77945, -0.05, 144.85667, -396.31647, -0.05, 226.64021, -383.57443, -0.05, 220.5699, -396.95856, -0.05, 234.18713, -371.23264, -0.05, 234.50377, -388.30142, -0.05, 230.66599, -278.65762, -0.05, 224.57126)
+yaws = PackedFloat32Array(130.39671, 289.3731, 117.76712, 147.33029, 295.12445, 16.948011, 66.1226, 325.1147, 74.949326, 68.061005, 355.1892, 58.272636)
+scales = PackedFloat32Array(0.90666556, 0.8669158, 0.8677893, 1.1804593, 0.9457495, 0.81272453, 0.6368656, 0.83246696, 0.6910738, 0.7112842, 1.1070384, 0.90318096)
+
+[node name="FirAmberNe" type="Node3D" parent="." unique_id=1450253234]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_amber"
+points = PackedVector3Array(337.94934, -0.048776735, -262.5669, 328.45935, -0.049140904, -261.7855, 336.25677, -0.05, -257.31458)
+yaws = PackedFloat32Array(218.4933, 211.83826, 75.72884)
+scales = PackedFloat32Array(0.63161415, 0.6456764, 1.0264363)
+
+[node name="FirAmberNw" type="Node3D" parent="." unique_id=2080717499]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_amber"
+points = PackedVector3Array(-149.33655, -0.05, -245.60997, -149.22134, -0.05, -237.0507, -141.36317, -0.05, -259.59448, -163.21373, -0.05, -258.8469, -134.46912, -0.05, -246.42752, -154.5465, -0.05, -242.91211, -159.15851, -0.05, -258.7464, -137.9599, -0.05, -252.12267)
+yaws = PackedFloat32Array(291.78433, 140.11293, 130.91472, 144.76251, 273.597, 183.37746, 198.46362, 304.35544)
+scales = PackedFloat32Array(0.88409656, 0.81521857, 0.98464715, 0.6448884, 0.69593275, 0.89897436, 1.0274705, 1.0005999)
+
+[node name="FirAmberW" type="Node3D" parent="." unique_id=1620287603]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_amber"
+points = PackedVector3Array(-392.84467, -0.05, -92.13322, -374.18536, -0.05, -92.56637, -383.02133, -0.05, -100.76744)
+yaws = PackedFloat32Array(93.92811, 199.25226, 2.2388196)
+scales = PackedFloat32Array(0.94598997, 0.9948648, 0.71915615)
+
+[node name="FirAE" type="Node3D" parent="." unique_id=968193631]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_a"
+points = PackedVector3Array(63.552284, -0.05, -228.46577, 72.599754, -0.05, -215.57045, 30.915295, -0.05, -230.2231, 221.1996, -0.05, -229.59253, 225.69948, -0.05, -226.2507, 280.24072, -0.05, -230.93475, 50.716614, -0.05, 223.50293, 283.71814, -0.05, 230.05827, 358.55148, -0.05, -228.4701, 369.26764, -0.05, -229.53589)
+yaws = PackedFloat32Array(277.94583, 145.75854, 284.77478, 211.32938, 89.243, 305.83694, 39.627056, 295.22653, 240.51231, 32.04316)
+scales = PackedFloat32Array(0.7813136, 0.58832943, 0.94257456, 0.9147997, 0.9494236, 0.83547854, 0.7828352, 0.78109276, 0.6599881, 0.9712951)
+
+[node name="FirANe" type="Node3D" parent="." unique_id=204747200]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_a"
+points = PackedVector3Array(-104.35257, -0.05, -238.63277, -74.07032, -0.05, -240.19554, -65.139786, -0.05, -242.73557, 11.952322, -0.049075335, -261.72644, 5.306139, -0.05, -252.49158, 179.49846, -0.05, -244.57935, 211.6456, -0.05, -247.07774, 199.05336, -0.05, -257.89197, 270.85513, -0.05, -244.12863)
+yaws = PackedFloat32Array(101.38918, 141.22556, 313.81445, 330.26822, 208.09868, 232.30406, 145.76001, 279.4891, 49.274143)
+scales = PackedFloat32Array(0.84584504, 0.7050905, 0.7914089, 0.66111207, 0.8308391, 0.54159373, 0.9211921, 0.54859567, 0.63656265)
+
+[node name="FirANw" type="Node3D" parent="." unique_id=844211746]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_a"
+points = PackedVector3Array(-355.09683, -0.05, -236.1893, -337.40637, -0.05, -235.754, -281.31146, -0.05, -244.56178, -265.87988, -0.05, -245.57483, -280.43045, -0.049499743, -260.7061, -298.0469, -0.05, -253.24225, -228.14719, -0.05, -238.01907, -194.82816, -0.05, -236.54805)
+yaws = PackedFloat32Array(58.4952, 301.9806, 122.54538, 280.23923, 103.88642, 212.04208, 29.586378, 280.6968)
+scales = PackedFloat32Array(1.0154804, 1.1850158, 1.0737159, 0.9080512, 0.7243348, 0.6988436, 0.9999092, 1.1201675)
+
+[node name="FirASw" type="Node3D" parent="." unique_id=1777532733]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_a"
+points = PackedVector3Array(-120.36702, -0.05, 257.52313, -125.274704, -0.05, 249.04327, -137.84183, -0.05, 249.20438)
+yaws = PackedFloat32Array(136.59741, 250.73792, 50.5791)
+scales = PackedFloat32Array(0.7141721, 0.7623691, 0.9072644)
+
+[node name="FirAW" type="Node3D" parent="." unique_id=1913581587]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_a"
+points = PackedVector3Array(-330.4847, -0.05, -229.88464, -280.33936, -0.05, -229.55656, -187.8932, -0.05, -226.97894, -219.54059, -0.05, -230.09508, -104.18923, -0.05, -221.51411, -91.50166, -0.05, -222.89786, -377.9463, -0.05, -111.16858, -385.2683, -0.05, -122.33231, -370.6828, -0.05, -31.041132, -364.88693, -0.05, -15.720961, -369.1104, -0.05, -48.988583, -383.32578, -0.05, 98.37222, -388.88104, -0.05, 112.85719, -370.38275, -0.05, 85.82847)
+yaws = PackedFloat32Array(109.80553, 105.27942, 113.39713, 114.173935, 164.80547, 88.17793, 5.29267, 44.006493, 212.37012, 103.3496, 52.714565, 179.10016, 271.2503, 248.7474)
+scales = PackedFloat32Array(0.68559235, 0.9639884, 1.0779289, 1.039834, 0.9049329, 1.027223, 0.73458517, 0.5895168, 1.1213597, 0.8959757, 0.9862096, 1.0301561, 0.8946509, 0.854195)
+
+[node name="FirBE" type="Node3D" parent="." unique_id=1448327353]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_b"
+points = PackedVector3Array(1.1290607, -0.05, -233.61401, 72.8421, -0.05, -231.87169, 51.6977, -0.05, -215.84087, 199.77283, -0.05, -227.80357, 44.129253, -0.05, 232.9359)
+yaws = PackedFloat32Array(254.26091, 215.7256, 13.355467, 266.55762, 294.40848)
+scales = PackedFloat32Array(0.650529, 0.94181776, 0.8590179, 1.0538653, 0.9222602)
+
+[node name="FirBNe" type="Node3D" parent="." unique_id=1276286320]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_b"
+points = PackedVector3Array(-73.99231, -0.05, -244.80669, 8.594486, -0.05, -251.42065, 15.742443, -0.05, -239.85687, 7.895152, -0.05, -255.357, 3.5402746, -0.05, -235.80148, -10.375221, -0.05, -251.36125, 197.41196, -0.05, -237.75356, 193.0929, -0.05, -246.56868, 200.80582, -0.05, -239.81004, 370.37305, -0.05, -235.34494)
+yaws = PackedFloat32Array(247.1504, 93.76053, 246.38785, 7.389547, 224.57329, 121.46012, 59.631954, 45.401253, 131.97043, 33.87176)
+scales = PackedFloat32Array(1.0491948, 0.89534634, 0.60755765, 1.0501, 0.95815563, 1.0783241, 0.706753, 0.8600329, 1.0123327, 0.8116349)
+
+[node name="FirBNw" type="Node3D" parent="." unique_id=1922420328]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_b"
+points = PackedVector3Array(-351.61404, -0.05, -240.54907, -333.54816, -0.05, -254.67572, -281.76718, -0.05, -255.30843, -285.61618, -0.05, -247.64088, -306.16562, -0.05, -253.0889, -192.97714, -0.05, -242.25305)
+yaws = PackedFloat32Array(106.862526, 126.651825, 113.28227, 167.84975, 151.58612, 256.50708)
+scales = PackedFloat32Array(1.0250819, 0.6837401, 0.85124165, 1.0519454, 0.6455581, 0.9782504)
+
+[node name="FirBSe" type="Node3D" parent="." unique_id=391442481]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_b"
+points = PackedVector3Array(-95.65002, -0.05, 241.95743, -109.22551, -0.05, 243.91699, 50.275578, -0.05, 238.74344, 42.735874, -0.05, 240.18935, 236.86131, -0.05, 241.42723, 257.98193, -0.05, 253.35654, 283.78415, -0.05, 241.1349)
+yaws = PackedFloat32Array(237.04413, 313.1161, 51.343338, 206.01509, 177.70157, 235.34294, 187.39862)
+scales = PackedFloat32Array(0.8096083, 1.0458246, 0.7387314, 0.7829803, 0.8325635, 0.63297695, 0.6561759)
+
+[node name="FirBW" type="Node3D" parent="." unique_id=1401517396]
+script = ExtResource("55_a7pf8")
+kind = "tree_fir_b"
+points = PackedVector3Array(-340.96088, -0.05, -231.80309, -351.22235, -0.05, -233.7739, -361.27115, -0.05, -231.48567, -288.5978, -0.05, -231.67624, -194.59737, -0.05, -219.37184, -177.66136, -0.05, -231.2386, -210.21335, -0.05, -232.33018, -206.2895, -0.05, -232.09428, -190.86954, -0.05, -230.13055, -204.68254, -0.05, -226.50702, -67.70813, -0.05, -223.77722, -87.31589, -0.05, -222.70732, -89.37755, -0.05, -233.90178, -58.238476, -0.05, -226.49231, -378.4561, -0.05, -139.47125, -373.32385, -0.05, -125.52174, -360.60757, -0.05, -22.27725, -359.97787, -0.05, -40.661057, -366.99103, -0.05, 105.38593, -376.47543, -0.05, 86.25561)
+yaws = PackedFloat32Array(290.56793, 171.9315, 296.93765, 49.709816, 202.7662, 111.71156, 7.112877, 210.85472, 75.59762, 72.69515, 20.056257, 310.88306, 75.45294, 153.53928, 68.17803, 128.54448, 305.11075, 145.87645, 17.084911, 167.49612)
+scales = PackedFloat32Array(1.0507563, 0.9155685, 0.62326074, 0.8557952, 0.62652355, 0.869409, 1.1743243, 1.0467672, 0.80878806, 0.7575762, 0.9776501, 0.6452606, 0.8432711, 0.85055757, 0.65839624, 1.0512441, 0.86961883, 0.7836838, 0.85044867, 0.8159624)
+
+[node name="SpruceAE" type="Node3D" parent="." unique_id=816344391]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_a"
+points = PackedVector3Array(78.17512, -0.05, -234.29074, 83.97896, -0.05, -227.845, 47.194084, -0.05, -230.34178, 43.924072, -0.05, -225.34834, 58.55174, -0.05, -232.94687, 75.590195, -0.05, -227.03987, 77.88199, -0.05, -216.63132, 342.356, -0.05, -230.54846, 369.50812, -0.05, -204.75882)
+yaws = PackedFloat32Array(285.39676, 321.33533, 115.62946, 74.58462, 349.82117, 160.11557, 165.7501, 19.77159, 77.57852)
+scales = PackedFloat32Array(0.69308543, 1.0028702, 1.0041741, 1.0069485, 1.0995196, 0.7447655, 0.89402366, 0.7433403, 0.6929395)
+
+[node name="SpruceANe" type="Node3D" parent="." unique_id=2031137922]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_a"
+points = PackedVector3Array(-87.861595, -0.05, -241.53506, -23.763641, -0.05, -250.39899, -19.818338, -0.05, -249.76767, -11.248103, -0.05, -245.89731, 197.12473, -0.05, -248.65703, 199.4631, -0.05, -246.12444, 188.98846, -0.05, -253.15308, 232.20767, -0.05, -242.98495, 276.94186, -0.05, -237.82318, 261.5555, -0.05, -236.56029, 342.07547, -0.05, -252.36586, 336.29413, -0.05, -246.06964)
+yaws = PackedFloat32Array(346.68686, 328.081, 347.22272, 273.3717, 178.66815, 252.9183, 257.55432, 189.61737, 357.69785, 264.45734, 263.94534, 6.755639)
+scales = PackedFloat32Array(0.69662255, 0.6453079, 0.9163922, 0.7298315, 0.9713692, 0.6814011, 0.6768778, 0.76629496, 0.68797415, 0.86843413, 0.98557556, 1.0855927)
+
+[node name="SpruceANw" type="Node3D" parent="." unique_id=2050892864]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_a"
+points = PackedVector3Array(-323.7493, -0.05, -252.00902, -327.03778, -0.05, -251.8435, -345.81015, -0.05, -238.37985, -316.36734, -0.05, -241.07945, -275.0034, -0.05, -252.68588, -283.69543, -0.04850389, -262.11166, -288.46762, -0.05, -245.87732, -213.8866, -0.05, -238.60257, -187.50742, -0.05, -239.09573)
+yaws = PackedFloat32Array(339.14188, 241.28612, 301.88232, 344.6081, 352.1252, 223.55257, 345.27002, 313.6451, 347.0248)
+scales = PackedFloat32Array(0.6493115, 0.5815303, 1.1646303, 0.65060586, 1.0765017, 0.78732723, 0.8812104, 0.7630854, 1.0270835)
+
+[node name="SpruceASe" type="Node3D" parent="." unique_id=1453442807]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_a"
+points = PackedVector3Array(42.067844, -0.05, 237.02386, 256.87265, -0.05, 237.97899, 277.68893, -0.05, 236.62256)
+yaws = PackedFloat32Array(94.210014, 233.57925, 116.5558)
+scales = PackedFloat32Array(0.65468866, 0.8677632, 0.91966546)
+
+[node name="SpruceASw" type="Node3D" parent="." unique_id=1664580418]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_a"
+points = PackedVector3Array(-122.15327, -0.05, 254.31772)
+yaws = PackedFloat32Array(245.8869)
+scales = PackedFloat32Array(0.9068786)
+
+[node name="SpruceAW" type="Node3D" parent="." unique_id=921535417]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_a"
+points = PackedVector3Array(-348.2124, -0.05, -226.96457, -343.58148, -0.05, -225.01517, -345.75348, -0.05, -221.93958, -303.02228, -0.05, -234.77382, -274.32718, -0.05, -231.7399, -197.48468, -0.05, -227.74364, -204.79385, -0.05, -217.62001, -210.6056, -0.05, -218.39043, -221.95212, -0.05, -232.58539, -215.40508, -0.05, -231.91556, -81.621254, -0.05, -226.76387, -98.38226, -0.05, -233.4875, -376.15738, -0.05, -122.02841, -382.25278, -0.05, -131.39905, -365.46753, -0.05, -149.7358, -365.8965, -0.05, -106.102684, -393.80768, -0.05, -96.07152, -389.3311, -0.05, -94.53123, -380.00024, -0.05, -85.47378, -365.37228, -0.05, -26.266506, -367.57565, -0.05, 87.457855, -375.46817, -0.05, 125.04653, -365.04364, -0.05, 96.45641, -372.55066, -0.05, 127.28033)
+yaws = PackedFloat32Array(71.07028, 272.2708, 210.84373, 69.47819, 8.199784, 195.12991, 18.801445, 91.7646, 56.831837, 65.427315, 245.06882, 110.30849, 271.84573, 71.77004, 244.04808, 257.3635, 81.73775, 354.52472, 234.44513, 309.69672, 201.01875, 328.1738, 208.112, 191.64859)
+scales = PackedFloat32Array(1.0272374, 0.8069859, 0.73079324, 0.60842013, 0.7010628, 0.93200064, 0.90398616, 0.8964965, 1.0906384, 0.9521345, 0.9201422, 0.9300573, 0.910395, 0.95849305, 0.9225332, 0.7983121, 0.8258079, 0.8545831, 0.748091, 0.6811369, 0.88155496, 0.762285, 0.6800801, 0.73297864)
+
+[node name="SpruceBE" type="Node3D" parent="." unique_id=1535838653]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_b"
+points = PackedVector3Array(6.6427956, -0.05, -232.52884, 59.535854, -0.05, -227.39058, 62.082653, -0.05, -224.84314, 89.5645, -0.05, -225.95084, 216.72516, -0.05, -227.2395, 228.2786, -0.05, -229.31967, 261.84708, -0.05, -219.53723, 270.93716, -0.05, -222.13428, 281.41333, -0.05, -217.80913, 51.279636, -0.05, 233.81279, 278.07672, -0.05, 232.6788, 368.99536, -0.05, -222.65968, 367.2706, -0.05, -232.44507)
+yaws = PackedFloat32Array(328.82016, 240.84889, 61.131508, 232.87044, 27.236204, 307.38507, 138.58015, 330.0187, 231.69986, 75.37166, 127.007416, 83.34015, 238.56654)
+scales = PackedFloat32Array(0.699471, 1.032325, 1.0509816, 0.5518423, 0.6231375, 0.7917602, 0.85084414, 0.91269535, 0.7204756, 0.72596204, 0.9060868, 1.1091232, 0.77633363)
+
+[node name="SpruceBNe" type="Node3D" parent="." unique_id=1286305526]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_b"
+points = PackedVector3Array(-97.36187, -0.05, -246.12358, -80.31113, -0.05, -242.50464, -83.32671, -0.05, -243.61049, -109.61209, -0.05, -238.61902, -91.336784, -0.05, -247.2237, -83.72824, -0.05, -239.13835, -9.240388, -0.05, -236.9239, -2.9062576, -0.05, -252.55547, -3.5369768, -0.05, -243.43828, -10.966971, -0.04931604, -261.35535, 82.477, -0.05, -236.72565, 68.82386, -0.05, -235.10855, 211.48756, -0.05, -243.10439, 272.80594, -0.05, -239.6175)
+yaws = PackedFloat32Array(81.36008, 110.166275, 308.38275, 348.44437, 216.4368, 52.002834, 266.2842, 105.16364, 309.49396, 123.362915, 98.31663, 190.8638, 117.0358, 60.569637)
+scales = PackedFloat32Array(0.87928164, 0.89920205, 0.6555789, 0.6815396, 0.9990038, 0.91519135, 1.0569746, 0.7553246, 0.793077, 0.9740745, 0.6389619, 0.78305876, 0.7803948, 1.04726)
+
+[node name="SpruceBNw" type="Node3D" parent="." unique_id=1442806072]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_b"
+points = PackedVector3Array(-339.3795, -0.05, -246.28867, -285.1728, -0.05, -253.95032, -273.0154, -0.04923969, -261.10416, -304.76917, -0.05, -250.04852, -289.7089, -0.05, -255.65128, -177.84201, -0.05, -238.16722)
+yaws = PackedFloat32Array(229.04597, 44.19254, 350.7968, 122.132706, 48.624447, 77.843056)
+scales = PackedFloat32Array(0.6690435, 0.7684122, 0.7891623, 0.6140128, 1.0567807, 0.6899381)
+
+[node name="SpruceBSe" type="Node3D" parent="." unique_id=656891500]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_b"
+points = PackedVector3Array(-113.78708, -0.05, 245.11978, -113.80912, -0.05, 237.04562, 278.71786, -0.05, 247.31593, 246.81667, -0.05, 246.78857)
+yaws = PackedFloat32Array(224.4792, 147.60263, 135.9408, 6.7021623)
+scales = PackedFloat32Array(0.75230956, 0.8108294, 1.015506, 0.8093477)
+
+[node name="SpruceBSw" type="Node3D" parent="." unique_id=302886693]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_b"
+points = PackedVector3Array(-130.74226, -0.05, 243.51582)
+yaws = PackedFloat32Array(323.7068)
+scales = PackedFloat32Array(0.86249596)
+
+[node name="SpruceBW" type="Node3D" parent="." unique_id=1706748811]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_b"
+points = PackedVector3Array(-359.75415, -0.05, -227.06175, -338.09323, -0.05, -228.92862, -321.73206, -0.05, -233.89963, -209.53738, -0.05, -227.96788, -199.4902, -0.05, -231.52483, -182.37515, -0.05, -230.08925, -183.70146, -0.05, -222.75148, -74.58569, -0.05, -232.08455, -23.233864, -0.05, -232.3621, -374.6577, -0.05, -104.52951, -370.7479, -0.05, -100.30235, -358.67883, -0.05, -119.7626, -375.74832, -0.05, -132.33304, -378.00366, -0.05, 102.17253, -381.72684, -0.05, 78.21884, -381.2377, -0.05, 112.5128, -386.24033, -0.05, 81.36874)
+yaws = PackedFloat32Array(181.18816, 194.07484, 24.877855, 59.30162, 292.95718, 277.62323, 214.78902, 160.82538, 295.3616, 314.12564, 312.6354, 114.12412, 0.6112822, 160.95624, 311.36435, 4.0125666, 140.17583)
+scales = PackedFloat32Array(0.6949789, 0.9263718, 0.6127137, 1.0919192, 1.1277835, 0.9313693, 0.5868063, 1.0257667, 0.7948281, 0.7965754, 0.74279183, 0.57402694, 1.1176511, 0.9523705, 0.7174254, 0.66487247, 0.780997)
+
+[node name="SpruceCE" type="Node3D" parent="." unique_id=1657349647]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_c"
+points = PackedVector3Array(71.01153, -0.05, -224.55043, 38.445984, -0.05, -226.81657, 57.461193, -0.05, -216.44255, 211.02751, -0.05, -228.79312, 264.6581, -0.05, -222.10785, 288.18137, -0.05, -233.82495, 276.7663, -0.05, -225.05191, 267.102, -0.05, 234.14624, 253.00706, -0.05, 227.19008, 244.49036, -0.05, 230.68173, 362.59717, -0.05, 126.15315, 359.59064, -0.05, 142.26625)
+yaws = PackedFloat32Array(359.4571, 48.34679, 89.27296, 93.611694, 41.38535, 207.33295, 81.825775, 109.437164, 266.34848, 328.61697, 144.22234, 324.48254)
+scales = PackedFloat32Array(0.74690884, 1.0517135, 0.63048714, 0.8145154, 0.6051225, 1.0017742, 0.76867944, 1.0462382, 0.890636, 0.7579319, 0.6776586, 0.82271445)
+
+[node name="SpruceCNe" type="Node3D" parent="." unique_id=205306353]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_c"
+points = PackedVector3Array(-82.82589, -0.05, -250.44046, -14.310101, -0.05, -243.52084, 125.4104, -0.05, -259.55334, 113.82227, -0.05, -256.06964, 117.52506, -0.05, -256.4218, 114.96686, -0.05, -246.94646, 123.91682, -0.05, -256.54343, 195.2855, -0.05, -242.04236, 204.46661, -0.05, -238.33531, 183.72318, -0.05, -242.15489, 225.8811, -0.05, -236.61185, 208.05785, -0.05, -251.77637, 283.5845, -0.05, -243.71242)
+yaws = PackedFloat32Array(268.07407, 212.42374, 205.03392, 107.11611, 282.0896, 299.89487, 53.53403, 337.63583, 48.92142, 186.80757, 265.62756, 268.19705, 72.13036)
+scales = PackedFloat32Array(0.83601576, 0.8627456, 0.8651197, 1.1768614, 0.9857641, 0.9334576, 0.72040236, 1.0373592, 0.8357913, 0.6820655, 0.80757946, 1.0877556, 0.8316999)
+
+[node name="SpruceCNw" type="Node3D" parent="." unique_id=816703624]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_c"
+points = PackedVector3Array(-350.40384, -0.05, -250.48402, -342.83112, -0.05, -250.8562, -331.42804, -0.05, -247.41911, -295.89975, -0.05, -249.86441, -292.20047, -0.05, -248.69884)
+yaws = PackedFloat32Array(130.85619, 89.413605, 28.046047, 311.8893, 65.40892)
+scales = PackedFloat32Array(0.8078129, 0.71392536, 0.9079508, 1.0164961, 1.0065538)
+
+[node name="SpruceCSe" type="Node3D" parent="." unique_id=2030043536]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_c"
+points = PackedVector3Array(-110.71249, -0.05, 249.92773, 254.65724, -0.05, 246.61531, 256.2682, -0.05, 249.38867)
+yaws = PackedFloat32Array(147.63062, 135.0052, 335.4461)
+scales = PackedFloat32Array(0.864506, 0.76199377, 1.0539924)
+
+[node name="SpruceCSw" type="Node3D" parent="." unique_id=673469301]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_c"
+points = PackedVector3Array(-395.94183, -0.05, 239.35353, -399.68768, -0.05, 241.0739, -381.56433, -0.05, 250.78275, -269.5573, -0.05, 235.17618, -294.44907, -0.05, 236.23749, -120.1221, -0.05, 246.37033)
+yaws = PackedFloat32Array(196.39224, 109.98633, 2.4678166, 23.939167, 345.7664, 171.01991)
+scales = PackedFloat32Array(0.8950635, 0.7475504, 0.95216185, 0.6442271, 0.9929502, 0.73925626)
+
+[node name="SpruceCW" type="Node3D" parent="." unique_id=663221403]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_c"
+points = PackedVector3Array(-187.41, -0.05, -221.59203, -71.7371, -0.05, -228.49023, -371.88257, -0.05, -108.3524, -380.70804, -0.05, -114.38444, -368.27335, -0.05, -153.5066, -371.29712, -0.05, -142.72192, -367.26086, -0.05, -33.450684, -361.1365, -0.05, -50.378914, -369.2074, -0.05, 113.77235, -377.40277, -0.05, 83.089386, -367.73248, -0.05, 110.02973, -365.2505, -0.05, 101.516075, -388.26907, -0.05, 84.629524, -374.54855, -0.05, 138.29913, -377.03436, -0.05, 149.17838, -362.53156, -0.05, 168.53128, -364.5762, -0.05, 131.94772, -281.6048, -0.05, 233.71619, -288.03088, -0.05, 231.98434, -275.78595, -0.05, 234.63957)
+yaws = PackedFloat32Array(268.8446, 98.00093, 294.8326, 200.98314, 156.041, 200.04597, 159.06241, 137.24127, 70.341095, 337.49078, 145.8464, 300.10178, 40.290367, 326.52707, 142.78473, 222.28865, 170.98715, 43.076973, 114.0036, 35.03162)
+scales = PackedFloat32Array(0.95890766, 0.827357, 0.8540468, 0.9370367, 0.62900734, 0.85243315, 0.7117748, 0.8485549, 0.7246866, 0.9995922, 0.66044915, 0.755217, 0.93888736, 0.83817124, 1.0515797, 0.78082645, 0.6271732, 0.73191357, 0.9254945, 0.83642274)
+
+[node name="SpruceOrangeNe" type="Node3D" parent="." unique_id=1756795419]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_orange"
+points = PackedVector3Array(332.59286, -0.04850529, -263.1065, 354.03613, -0.05, -254.53438, 323.3262, -0.05, -237.88457, 349.8075, -0.05, -251.88336)
+yaws = PackedFloat32Array(128.82787, 247.04343, 270.31155, 83.79058)
+scales = PackedFloat32Array(0.9719979, 0.72770673, 0.8265259, 0.8734718)
+
+[node name="SpruceOrangeNw" type="Node3D" parent="." unique_id=1003842882]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_orange"
+points = PackedVector3Array(-149.7754, -0.05, -249.5616, -153.62141, -0.047451247, -263.53143, -162.3188, -0.05, -246.83641, -145.76355, -0.049781352, -260.30295)
+yaws = PackedFloat32Array(6.3405538, 103.549866, 69.773926, 221.3698)
+scales = PackedFloat32Array(1.0273751, 0.9376725, 0.9560567, 0.98739135)
+
+[node name="SpruceOrangeW" type="Node3D" parent="." unique_id=1436496532]
+script = ExtResource("55_a7pf8")
+kind = "tree_spruce_orange"
+points = PackedVector3Array(-383.64856, -0.05, -93.62562, -392.10873, -0.05, -88.31621)
+yaws = PackedFloat32Array(31.859947, 87.516106)
+scales = PackedFloat32Array(1.0304064, 0.78285265)

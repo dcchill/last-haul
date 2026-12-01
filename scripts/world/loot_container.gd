@@ -23,7 +23,7 @@ var looted_kind := ""
 var prop_mesh: MeshInstance3D = null
 var _noise_t := 0.0
 
-func setup(label_: String, table: String, rng: RandomNumberGenerator) -> void:
+func setup(label_: String, table: String, rng: RandomNumberGenerator, rare_mult := 1.0) -> void:
 	label = label_
 	table_id = table
 	var t: Dictionary = ItemDB.loot_tables.get(table, {})
@@ -31,7 +31,7 @@ func setup(label_: String, table: String, rng: RandomNumberGenerator) -> void:
 	grid = InvGrid.new(int(g[0]), int(g[1]))
 	grid.allow_bulky = true
 	search_time = float(t.get("search", 2.0))
-	for s in ItemDB.roll_table(table, rng):
+	for s in ItemDB.roll_table(table, rng, rare_mult):
 		grid.add_auto(s)
 
 func can_discover(p) -> bool:

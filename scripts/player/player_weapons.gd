@@ -9,6 +9,18 @@ signal notice(text: String, kind: String)
 
 const HIP_POS := Vector3(0.16, -0.19, -0.44)
 const SWAP_TIME := 0.32
+const SCOPE_LENS_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_mix, depth_test_disabled;
+uniform sampler2D scope_tex : filter_linear;
+void fragment() {
+	float r = length((UV - vec2(0.5)) * 2.0);
+	if (r > 0.94) discard;
+	float crosshair = max(1.0 - smoothstep(0.003, 0.006, abs(UV.x - 0.5)), 1.0 - smoothstep(0.003, 0.006, abs(UV.y - 0.5)));
+	ALBEDO = mix(texture(scope_tex, UV).rgb, vec3(0.04, 0.035, 0.025), crosshair);
+	ALPHA = 1.0;
+}
+"""
 
 var player: Player
 var viewmodel: Node3D
@@ -17,6 +29,10 @@ var arms: Node3D
 var carry_model: Node3D
 var flash: Node3D
 var flash_light: OmniLight3D
+var _scope_viewport: SubViewport
+var _scope_camera: Camera3D
+var _scope_texture: ViewportTexture
+var _scope_display: MeshInstance3D
 
 var slot := ""           # "primary" | "secondary" | "" (holstered)
 var stack: ItemStack = null
@@ -74,6 +90,10 @@ var _signature := ""
 var shots_fired := 0
 var hits := 0
 var optic_powered := true
+var _scope_zoom := 1.0
+var _scope_zoom_target := 1.0
+var _laser_screen_point := Vector2.ZERO
+var _laser_visible := false
 var _clear_time := 1.0
 ## Reload speed is fixed when a reload starts, so timing, pose and parts can't drift apart.
 var _reload_scale := 1.0
@@ -86,6 +106,19 @@ func _ready() -> void:
 	viewmodel = Node3D.new()
 	viewmodel.name = "ViewModel"
 	player.camera.add_child(viewmodel)
+	_scope_viewport = SubViewport.new()
+	_scope_viewport.size = Vector2i(512, 512)
+	_scope_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_scope_viewport.world_3d = player.camera.get_world_3d()
+	add_child(_scope_viewport)
+	_scope_camera = Camera3D.new()
+	_scope_camera.near = player.camera.near
+	_scope_camera.far = player.camera.far
+	_scope_camera.cull_mask = player.camera.cull_mask
+	_scope_camera.set_cull_mask_value(2, false)
+	_scope_camera.current = true
+	_scope_viewport.add_child(_scope_camera)
+	_scope_texture = _scope_viewport.get_texture()
 	player.loadout.changed.connect(_on_loadout_changed)
 	_rel_rng.seed = hash("reliability-%d" % int(Game.raid.conditions.get("seed", 1))) if Game.raid else 1
 
@@ -106,11 +139,7 @@ func target_fov() -> float:
 		return base
 	var ads_fov := float(wdef.get("ads_fov", base))
 	if _scoped():
-		# Only a slight zoom while the optic is raised; the real magnification
-		# happens once the eye is behind the lens, so the scope body is never
-		# blown up across the screen.
-		var pre := lerpf(base, base - 6.0, _ease(ads_t))
-		return lerpf(pre, ads_fov, _ease(scope_overlay()))
+		return lerpf(base, base - 6.0, _ease(ads_t))
 	return lerpf(base, ads_fov, _ease(ads_t))
 
 func _scoped() -> bool:
@@ -127,16 +156,19 @@ func scope_overlay() -> float:
 		return 0.0
 	return clampf((ads_t - 0.6) / 0.4, 0.0, 1.0)
 
+func scope_magnification() -> int:
+	return roundi(_scope_zoom)
+
+func laser_visible() -> bool:
+	return _laser_visible
+
+func laser_screen_point() -> Vector2:
+	return _laser_screen_point
+
 ## Where the shot will actually go relative to screen centre, in degrees
 ## (x = yaw left, y = pitch up). Optics draw their aim point here.
 func aim_offset_deg() -> Vector2:
 	return _aim_sway_offset()
-
-## Scope shadow / eye-box displacement in half-screen-height units, driven by
-## the recoil and inertia springs (the lens moves, the eye does not).
-func scope_shadow() -> Vector2:
-	var v := Vector2(-_spr_rot.y, -_spr_rot.x) * 1.1 + Vector2(_spr_pos.x, -_spr_pos.y) * 3.0
-	return v.limit_length(0.22)
 
 func dot_sight() -> bool:
 	return has_electronic_optic() and optic_powered and ads_t > 0.9
@@ -230,6 +262,10 @@ func _set_weapon(s: String) -> void:
 	_signature = WeaponParts.signature(stack)
 	player.aim_flashlight(null)
 	ads_t = 0.0
+	var zoom := WeaponParts.zoom_range(stack)
+	_scope_zoom = zoom.x
+	_scope_zoom_target = zoom.x
+	_laser_visible = false
 	_needs_pump = false
 	_shell_loading = false
 	_reload_events.clear()
@@ -243,6 +279,9 @@ func _set_weapon(s: String) -> void:
 	_build_flash()
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.layers = 2
+	if _scoped():
+		_build_scope_display()
 	var mag := model.get_node_or_null("Mag") as Node3D
 	if mag:
 		_mag_rest = mag.position
@@ -309,6 +348,29 @@ func _build_flash() -> void:
 	flash.add_child(flash_light)
 	flash_light.position = Vector3(0, 0, -0.1)
 
+func _build_scope_display() -> void:
+	var optic := model.get_node_or_null("Optic") as Node3D
+	var lens: Marker3D
+	if optic:
+		lens = optic.get_node_or_null("ScopeLens") as Marker3D
+	if lens == null:
+		return
+	var radius := (0.021 if _scope_zoom >= 6.0 else 0.018) * 0.76 / 0.94
+	_scope_display = MeshInstance3D.new()
+	_scope_display.name = "ScopeDisplay"
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * radius * 2.0
+	_scope_display.mesh = quad
+	_scope_display.position = lens.position + Vector3(0.0, 0.0, 0.0005)
+	var shader := Shader.new()
+	shader.code = SCOPE_LENS_SHADER
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("scope_tex", _scope_texture)
+	_scope_display.material_override = material
+	_scope_display.layers = 2
+	optic.add_child(_scope_display)
+
 func _show_carry() -> void:
 	if model:
 		model.visible = false
@@ -362,6 +424,10 @@ func _process(dt: float) -> void:
 	state_t += dt
 	_fire_cd = maxf(0.0, _fire_cd - dt)
 	_bloom = maxf(0.0, _bloom - dt * 2.5)
+	_scope_zoom = lerpf(_scope_zoom, _scope_zoom_target, 1.0 - exp(-8.0 * dt))
+	if absf(_scope_zoom - _scope_zoom_target) < 0.01:
+		_scope_zoom = _scope_zoom_target
+	_update_scope_camera()
 	_handle_states(dt)
 	if can_act:
 		_handle_input(dt)
@@ -419,6 +485,11 @@ func _handle_input(dt: float) -> void:
 		start_reload()
 	if Input.is_action_just_pressed("cycle_ammo"):
 		_cycle_ammo()
+	if _scoped() and aim:
+		var zoom := WeaponParts.zoom_range(stack)
+		var step := int(Input.is_action_just_pressed("scope_zoom_in")) - int(Input.is_action_just_pressed("scope_zoom_out"))
+		if step != 0 and zoom.x < zoom.y:
+			_scope_zoom_target = clampf(_scope_zoom_target + step, zoom.x, zoom.y)
 	var trigger := Input.is_action_pressed("fire")
 	if not trigger:
 		_semi_ready = true
@@ -522,14 +593,17 @@ func _fire() -> void:
 	var dir := _rotated(player.look_dir(), sway.x, sway.y)
 	var pellets := int(a.get("pellets", 1))
 	var muzzle_pos: Vector3 = flash.global_position if flash else player.eye_pos()
+	var shot_effects := _shot_effects()
 	for i in pellets:
 		var cone := base_spread * 0.5 + (float(a.get("spread", 1.0)) if pellets > 1 else 0.0)
 		var d := _random_in_cone(dir, cone)
 		if Game.raid and Game.raid.ballistics:
-			Game.raid.ballistics.fire(player.eye_pos(), d, a, stack.id, player, muzzle_pos, i == 0)
+			Game.raid.ballistics.fire(player.eye_pos(), d, a, stack.id, player, muzzle_pos, i == 0, shot_effects.headshot, shot_effects.no_damage)
 	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
 	# Recoil: a kick the player must control; most of it recovers.
 	var rv := float(wdef.recoil_v) * (0.8 if aiming else 1.0) * randf_range(0.9, 1.1) * (1.15 if player.crouching == false else 0.85)
+	if WeaponParts.bipod_braced(stack, player.crouching, player.is_on_floor(), Vector2(player.velocity.x, player.velocity.z).length()):
+		rv *= 0.55
 	var rh := float(wdef.recoil_h) * randf_range(-1.0, 1.0)
 	player.add_recoil(rv, rh)
 	_recoil_accum += rv * 0.72
@@ -558,6 +632,15 @@ func _fire() -> void:
 			if is_instance_valid(self) and _needs_pump and state == "idle" and stack and stack.rounds >= 0:
 				_pump())
 	fired.emit(stack.id)
+
+func _shot_effects() -> Dictionary:
+	var c: CharacterProgression = player.character
+	var headshot_chance := c.mod("headshot_chance_add")
+	var no_damage_chance := c.mod("no_damage_chance_add")
+	return {
+		"headshot": headshot_chance > 0.0 and randf() < headshot_chance,
+		"no_damage": no_damage_chance > 0.0 and randf() < no_damage_chance,
+	}
 
 ## Slide or charging handle kicked back by a shot, relative to where it rests.
 func _cycle_action(travel: float, back: float, forward: float) -> void:
@@ -828,13 +911,12 @@ func _bump(f: float, a: float, b: float) -> float:
 
 func _animate(dt: float) -> void:
 	_sway_t += dt
+	_laser_visible = false
 	if model == null or player.carrying_bulky():
 		if carry_model:
 			var cb := sin(Time.get_ticks_msec() * 0.006) * 0.01 * clampf(player.velocity.length() / 3.0, 0, 1)
 			carry_model.position = Vector3(0, -0.42 + cb, -0.62)
 		return
-	# Once the eye is behind the scope the lens shader takes over the view.
-	model.visible = scope_overlay() <= 0.0
 	if flash:
 		_flash_t -= dt
 		flash.visible = _flash_t > 0.0
@@ -912,6 +994,38 @@ func _animate(dt: float) -> void:
 	model.rotation = _pose_rot + _spr_rot
 	_animate_parts(dt)
 	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null)
+	_update_laser()
+
+func _update_scope_camera() -> void:
+	var open := scope_overlay() if _scoped() else 0.0
+	if _scope_display:
+		_scope_display.visible = open > 0.0
+	_scope_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if open > 0.0 else SubViewport.UPDATE_DISABLED
+	if open <= 0.0:
+		return
+	_scope_camera.cull_mask = player.camera.cull_mask
+	_scope_camera.set_cull_mask_value(2, false)
+	_scope_camera.global_transform = _scope_display.global_transform
+	_scope_camera.fov = player.camera.fov / lerpf(1.0, _scope_zoom, open)
+
+func _update_laser() -> void:
+	if model == null or stack == null or not stack.parts.has("side") or not bool(WeaponParts.part_of(stack.parts.side).get("laser", false)):
+		return
+	if ads_t >= 0.6 or player.ui_open or player.sprinting or player.carrying_bulky() or player.traversing():
+		return
+	var marker := model.get_node_or_null("Laser") as Marker3D
+	if marker == null:
+		return
+	var start := marker.global_position
+	var finish := start - marker.global_basis.z * 80.0
+	var query := PhysicsRayQueryParameters3D.create(start, finish)
+	query.exclude = [player.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+	var point: Vector3 = hit.position if not hit.is_empty() else finish
+	if player.camera.is_position_behind(point):
+		return
+	_laser_screen_point = player.camera.unproject_position(point)
+	_laser_visible = true
 
 ## Additive [position, rotation] offsets for the current weapon state.
 func _state_pose() -> Array:

@@ -19,8 +19,56 @@ func _raid(n: int) -> Raid:
 	for e in r.infected:
 		e.queue_free()
 	r.infected.clear()
+	for e in r.scavengers:
+		e.queue_free()
+	r.scavengers.clear()
 	await t.get_tree().physics_frame
 	return r
+
+func test_scavengers_share_targets_and_leave_a_searchable_body() -> void:
+	var r: Raid = await _raid(21)
+	var spawn := {"pos": _f(r, 4, 0.1, 4), "squad_id": "test_squad"}
+	r.rng.seed = 83
+	var lead := r.spawn_scavenger(spawn)
+	var lead_weapon := lead.weapon_stack.id
+	r.rng.seed = 83
+	var wing := r.spawn_scavenger(spawn)
+	t.eq(wing.weapon_stack.id, lead_weapon, "weapon roll follows the raid RNG seed")
+	t.eq(wing.weapon_stack.ammo_type, lead.weapon_stack.ammo_type, "matching ammo follows the weapon definition")
+	t.check(r.are_hostile(lead, r.player), "scavengers are hostile to the player")
+	lead._set_target(r.player)
+	wing._perceive()
+	t.eq(wing.target, r.player, "squad mate shares the target")
+	t.eq(r.squad_rank(lead), 0, "first squad member holds the firing position")
+	t.eq(r.squad_rank(wing), 1, "second squad member takes the flanking role")
+	var infected := r.spawn_infected("runner", _f(r, -4, 0.1, 4))
+	t.check(r.are_hostile(lead, infected), "scavengers are hostile to infected")
+	var weapon_id := lead.weapon_stack.id
+	var ammo_id := lead.weapon_stack.ammo_type
+	var hitbox := lead._hitboxes[0]
+	var info := DamageInfo.ballistic(1000.0, 100.0, lead.global_position, Vector3.FORWARD, r.player, "test")
+	var result: Dictionary = lead.apply_hit(info, hitbox)
+	t.check(result.killed, "player damage kills a scavenger")
+	t.eq(r.stats.kills.get("scavenger", 0), 1, "scavenger kill is recorded")
+	t.check(lead.corpse != null, "a dead scavenger is a container")
+	t.check(not lead.corpse.searched, "its body still has to be searched")
+	var held := {}
+	for item: ItemStack in lead.corpse.grid.stacks():
+		held[item.id] = item
+	t.check(held.has(weapon_id), "the body holds its weapon")
+	t.check(held.has(ammo_id), "the body holds reserve ammunition")
+	t.check(r.find_children("*", "LooseItem", true, false).all(func(i: LooseItem): return i.stack.id != weapon_id), "the weapon is not also lying loose")
+	t.check(lead.corpse.get_prompt(r.player).begins_with("Search"), "the player is prompted to search it")
+	t.check(lead.corpse.get_interact_time(r.player) > 0.0, "searching takes time")
+	await t.get_tree().physics_frame
+	await t.get_tree().physics_frame
+	var at := lead.corpse.global_position
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.0, at, 1 << 4)
+	var hit := r.get_world_3d().direct_space_state.intersect_ray(ray)
+	t.check(not hit.is_empty() and r.player._resolve_interactable(hit.collider) == lead.corpse, "the interaction ray finds the body")
+	lead.corpse.interact(r.player)
+	t.check(lead.corpse.searched, "searching opens it")
+	await _done(r)
 
 func _place_player(r: Raid, pos: Vector3, yaw_deg: float) -> void:
 	r.player.global_position = pos

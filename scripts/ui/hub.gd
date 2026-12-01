@@ -15,9 +15,9 @@ var _sell_list: VBoxContainer
 var _msg: Label
 
 const VENDORS := {
-	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_556_nato",
-		"part_barrel_145", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_handguard_ris", "part_handguard_slim", "part_stock_m4", "part_stock_m16",
-		"part_carry_handle", "part_flip_sights", "part_red_dot", "part_grip_angled", "part_grip_vertical", "part_hand_stop", "part_weapon_light", "part_suppressor",
+	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
+		"part_barrel_145", "part_barrel_145_no_sight", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_handguard_ris", "part_handguard_slim", "part_stock_m4", "part_stock_m16",
+		"part_carry_handle", "part_flip_sights", "part_red_dot", "part_scope_6x", "part_scope_1_4x", "part_holo_sight", "part_laser_sight", "part_bipod", "part_grip_angled", "part_grip_vertical", "part_hand_stop", "part_weapon_light", "part_suppressor",
 		"armor_soft", "armor_plate", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse",
 		"maint_lube_general", "maint_lube_cold", "maint_clean", "maint_desiccant", "maint_warmer", "maint_battery"],
 	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_catalyst", "treat_serum"],
@@ -26,7 +26,7 @@ const VENDORS := {
 		"case_improvised", "case_med", "case_weapon", "case_cooler",
 		"book_survival_1", "book_fieldcraft_1", "book_scavenging_1", "book_maintenance_1", "book_medicine_1"],
 }
-const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "ammo_556_nato": 30, "med_bandage": 2}
+const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "ammo_762x39_ap": 30, "ammo_762x39_sp": 30, "ammo_556_nato": 30, "ammo_556_nato_ap": 30, "ammo_556_nato_sp": 30, "med_bandage": 2}
 const SERVICES := [
 	{"id": "clinic_course", "name": "Clinical suppression course", "cost": 900, "effect": {"suppression": 50, "activity": -15},
 		"desc": "Supervised suppressant infusion. Strong suppression for your next deployment, and infection activity goes down."},
@@ -631,19 +631,19 @@ func _build_ops() -> void:
 	var picker := HBoxContainer.new()
 	ops.add_child(picker)
 	for id in Raid.ZONE_IDS:
-		var title: String = ZoneEverglades.TITLE if id == "everglades" else ZonePerimeter.TITLE
+		var title: String = Raid.zone_title(id)
 		var pick := UITheme.button(("[x] " if id == picked_zone else "[  ] ") + title, _pick_zone.bind(id), 320)
 		pick.disabled = id == picked_zone
 		picker.add_child(pick)
-	var glades := String(c.get("zone", "perimeter")) == "everglades"
-	ops.add_child(UITheme.wrapped(ZoneEverglades.BRIEF if glades else ZonePerimeter.BRIEF, UITheme.TEXT, 1100))
+	var zone_id := String(c.get("zone", "perimeter"))
+	ops.add_child(UITheme.wrapped(Raid.zone_brief(zone_id), UITheme.TEXT, 1100))
 	var pop_txt: String = {"low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
 	var lines := [
 		"Raid %d · %s · %s" % [int(c.raid_no), "Dusk" if c.time == "dusk" else "Daylight", String(c.get("climate", {}).get("name", "Clear")) + (" with fog" if c.weather == "fog" else "")],
 		"Infected population: " + pop_txt,
 		"Insertion: " + MapInsertion.title_of(String(c.get("insertion", ""))) + ".",
 	]
-	lines.append_array(ZoneEverglades.exit_lines(c) if glades else ZonePerimeter.exit_lines(c))
+	lines.append_array(Raid.zone_exit_lines(zone_id, c))
 	for l in lines:
 		var lab := UITheme.label("• " + l, 14)
 		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -709,7 +709,7 @@ func _build_ops() -> void:
 			Profile.save()
 			_rebuild_tabs()
 			inv_panel.rebuild()))
-	var dep := UITheme.button("Deploy to the " + ("Everglades" if glades else "Perimeter"), _deploy, 360)
+	var dep := UITheme.button("Deploy to the " + Raid.zone_short_name(zone_id), _deploy, 360)
 	dep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	dep.custom_minimum_size.y = 48
 	ops_box.add_child(dep)

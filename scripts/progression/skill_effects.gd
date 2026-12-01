@@ -118,6 +118,9 @@ const KEYS := {
 	# Biology
 	"harvest_time_mult":   {"kind": "mult", "min": 0.5, "max": 1.3, "good": "down", "label": "Harvest time"},
 	"harvest_chance_add":  {"kind": "add", "min": 0.0, "max": 0.2, "good": "up", "label": "Harvest success", "pct": true},
+	"rare_loot_mult":      {"kind": "mult", "min": 0.3333333333, "max": 5.0, "good": "up", "label": "Rare loot weight"},
+	"headshot_chance_add": {"kind": "add", "min": 0.0, "max": 0.1, "good": "up", "label": "Bonus headshot chance", "pct": true},
+	"no_damage_chance_add":{"kind": "add", "min": 0.0, "max": 0.1, "good": "down", "label": "Chance for a shot to do no damage", "pct": true},
 	"analysis_mult":       {"kind": "mult", "min": 0.8, "max": 1.75, "good": "up", "label": "Learning from specimens"},
 	"analysis_save":       {"kind": "max", "max": 0.5, "good": "up", "label": "Specimens left intact by analysis", "pct": true},
 	"specimen_insight":    {"kind": "max", "good": "up", "label": "Identify what a corpse will yield"},
