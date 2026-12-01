@@ -11,6 +11,7 @@ CC-BY. Clips were trimmed, downmixed and level-matched by
 
 ## Public domain (CC0)
 
+- **40 CC0 water / splash / slime SFX** by rubberduck: https://opengameart.org/content/40-cc0-water-splash-slime-sfx
 - **Zipper** by AntumDeluge: https://opengameart.org/content/zipper
 - **Fire Crackling** by AntumDeluge: https://opengameart.org/content/fire-crackling
 - **Rain Loop 1** and **Fridge Loop 1** by Kresiek The Furry: https://opengameart.org/content/amb-rain-loop-1 and https://opengameart.org/content/fridge-loop-1
@@ -317,3 +318,18 @@ CC-BY. Clips were trimmed, downmixed and level-matched by
 | thermal/generator_loop.mp3 | Generator Loop | loop_generator_1.mp3 | CC0 |
 | thermal/fridge_loop.ogg | Fridge Loop 1 | amb_fridge_loop_1.ogg | CC0 |
 | thermal/drip_loop.mp3 | Dripping Water Loop | atmo.mp3 | CC0 |
+| steps/step_water_1.ogg | 40 CC0 water / splash / slime SFX | splash_06.ogg | CC0 |
+| steps/step_water_2.ogg | 40 CC0 water / splash / slime SFX | splash_09.ogg | CC0 |
+| steps/step_water_3.ogg | 40 CC0 water / splash / slime SFX | splash_10.ogg | CC0 |
+| steps/step_water_4.ogg | 40 CC0 water / splash / slime SFX | splash_15.ogg | CC0 |
+| water/swim_stroke_1.ogg | 40 CC0 water / splash / slime SFX | splash_03.ogg | CC0 |
+| water/swim_stroke_2.ogg | 40 CC0 water / splash / slime SFX | splash_05.ogg | CC0 |
+| water/swim_stroke_3.ogg | 40 CC0 water / splash / slime SFX | splash_12.ogg | CC0 |
+| water/swim_stroke_4.ogg | 40 CC0 water / splash / slime SFX | splash_14.ogg | CC0 |
+| water/splash_1.ogg | 40 CC0 water / splash / slime SFX | splash_01.ogg | CC0 |
+| water/splash_2.ogg | 40 CC0 water / splash / slime SFX | splash_07.ogg | CC0 |
+| water/splash_3.ogg | 40 CC0 water / splash / slime SFX | splash_11.ogg | CC0 |
+| water/drown_bubbles_1.ogg | 40 CC0 water / splash / slime SFX | bubble_01.ogg | CC0 |
+| water/drown_bubbles_2.ogg | 40 CC0 water / splash / slime SFX | bubble_02.ogg | CC0 |
+| water/drown_bubbles_3.ogg | 40 CC0 water / splash / slime SFX | bubble_03.ogg | CC0 |
+| water/underwater_loop_1.ogg | 40 CC0 water / splash / slime SFX | loop_bubbles_02.ogg | CC0 |

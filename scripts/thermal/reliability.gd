@@ -173,13 +173,20 @@ static func apply_maintenance(kind: String, s: ItemStack, item: ItemStack = null
 			return "%s optic battery replaced" % title
 	return ""
 
-## Between raids everything settles to settlement conditions and largely dries.
+## Between raids everything returns to settlement conditions: room temperature, dry and
+## unjammed, including whatever is packed inside it or mounted on it. Wear stays.
 static func settle_between_raids(s: ItemStack) -> void:
 	var c := cfg()
 	s.temp_c = float(c.get("hub_c", 16.0))
-	s.moisture *= 1.0 - float(c.get("hub_dry", 0.7))
+	s.moisture = 0.0
+	s.jam = ""
 	if s.is_thermal_case():
 		s.battery = 1.0  # coolers recharge at the settlement
+	if s.contents != null:
+		for e in s.contents.entries:
+			settle_between_raids(e.stack)
+	for part in s.parts.values():
+		settle_between_raids(part)
 
 ## One short status for the weapon panel. Empty when there's nothing to report.
 static func status(s: ItemStack) -> String:

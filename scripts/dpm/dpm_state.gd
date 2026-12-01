@@ -19,6 +19,11 @@ var stance := Stance.STAND
 var action := Action.NONE
 var action_t := 0.0
 var sprinting := false
+## Out of its depth: swimming replaces ground and air movement.
+var swimming := false
+var swim_fast := false
+## How far the feet are under water, 0 when dry.
+var water_depth := 0.0
 var grounded := true
 var ground_normal := Vector3.UP
 var slope_deg := 0.0
@@ -46,6 +51,8 @@ func mode_name() -> String:
 		Action.MANTLE: return "Climbing"
 		Action.RECOVER: return "Recovering"
 		Action.STAGGER: return "Staggered"
+	if swimming:
+		return "Swimming"
 	if not grounded:
 		return "Jumping" if velocity.y > 0.0 else "Falling"
 	if stance == Stance.PRONE:

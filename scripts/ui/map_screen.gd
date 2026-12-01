@@ -99,6 +99,20 @@ func _draw_canvas() -> void:
 		_canvas.draw_rect(to_rect.call(ar.rect), Color(col.r, col.g, col.b, 0.07))
 		if (ar.rect as Rect2).has_point(here):
 			area_name = ar.name
+	for sh in zone.map_data.shapes:
+		var pts := PackedVector2Array()
+		for sp: Vector2 in sh.points:
+			pts.append(at.call(sp.clamp(b.position, b.end)))
+		if sh.filled:
+			if pts.size() > 2 and not Geometry2D.triangulate_polygon(pts).is_empty():
+				_canvas.draw_colored_polygon(pts, sh.color)
+		elif pts.size() > 1:
+			var thick := maxf(2.0, float(sh.width) * k)
+			_canvas.draw_polyline(pts, sh.color, thick)
+			# Round the joints, so wide curves don't break into slats.
+			for joint in pts:
+				if inner.grow(-thick * 0.5).has_point(joint):
+					_canvas.draw_circle(joint, thick * 0.5, sh.color)
 	for r in zone.map_data.roads:
 		_canvas.draw_rect(to_rect.call((r as Rect2).intersection(b)), Color(0.25, 0.23, 0.2, 0.75))
 	var mouse := _canvas.get_local_mouse_position()

@@ -797,3 +797,76 @@ func test_helix_movement_keys_are_neutral_by_default() -> void:
 	for key in ["handling_mult", "balance_mult", "recovery_mult", "stagger_resist_mult"]:
 		t.check(HelixEffects.is_known(key), "%s is a HELIX effect" % key)
 		t.eq(HelixEffects.default_value(key), 1.0, "%s is neutral by default" % key)
+
+func test_swimming_floats_and_blocks_weapons() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	await _put(a, "pool", 120)
+	t.check(p.swimming(), "deep water starts swimming")
+	t.check(p.traversing(), "weapons are unusable while swimming")
+	t.check(not p.condition.underwater, "floating keeps the head above water (depth %.2f)" % p.dpm.state.water_depth)
+	t.eq(p.condition.oxygen, 100.0, "so no oxygen is spent")
+	await _done(a)
+
+func test_diving_drains_oxygen_and_surfacing_restores_it() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	var i: DPMIntent = p.intent_override
+	await _put(a, "pool", 60)
+	i.crouch = true
+	await _run(a, 180)
+	t.check(p.condition.underwater, "crouch sinks below the surface")
+	var low := p.condition.oxygen
+	t.check(low < 95.0, "oxygen drains under water (%.0f)" % low)
+	i.crouch = false
+	i.jump_held = true
+	await _run(a, 150)
+	i.jump_held = false
+	await _run(a, 90)
+	t.check(not p.condition.underwater, "jump swims back up")
+	t.check(p.condition.oxygen > low, "and air comes back")
+	t.check(p.global_position.y < 1.6, "without leaving the water upward (%.2f)" % p.global_position.y)
+	await _done(a)
+
+func test_out_of_air_drowns() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	await _put(a, "pool", 30)
+	p.intent_override.crouch = true
+	await _run(a, 90)
+	p.condition.oxygen = 0.0
+	var hp := Profile.health
+	await _run(a, 60)
+	t.check(Profile.health < hp - 3.0, "no air costs health (%.0f from %.0f)" % [Profile.health, hp])
+	Profile.health = 0.5
+	await _run(a, 30)
+	t.check(p.dead, "and eventually kills")
+	t.eq(String(p.get_meta("death_cause", "")), "drowning", "recorded as drowning")
+	await _done(a)
+
+func test_climbing_out_of_water() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	var i: DPMIntent = p.intent_override
+	await _put(a, "pool", 60)
+	i.move = Vector2(0, -1)
+	await _run(a, 150)
+	p.stamina = 0.5
+	p.exhausted = true
+	i.move = Vector2.ZERO
+	i.jump_pressed = true
+	await _run(a, 150)
+	t.check(p.global_position.y > 2.9, "even exhausted, jump at the rim climbs out (%s)" % p.global_position)
+	t.check(not p.swimming(), "and swimming ends")
+	await _done(a)
+
+func test_overload_sinks_the_swimmer() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	await _put(a, "pool", 60)
+	p.loadout.hands = ItemStack.create("val_centrifuge")
+	p.intent_override.jump_held = true
+	await _run(a, 180)
+	t.check(p.condition.underwater, "bulky salvage drags the swimmer under even when kicking")
+	p.loadout.hands = null
+	await _done(a)

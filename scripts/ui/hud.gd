@@ -3,6 +3,8 @@ extends CanvasLayer
 ## weapon state, carry load, interaction and extraction progress. No minimap or
 ## enemy markers; the map (M, map_screen.gd) shows geography and known exits.
 
+const HelixIcons := preload("res://scripts/ui/helix_icons.gd")
+
 var raid: Raid
 var draw: Control
 var _ecg_x := 0.0
@@ -53,6 +55,7 @@ func _ready() -> void:
 	draw.draw.connect(_draw_hud)
 	add_child(draw)
 	_build_scope()
+	_build_underwater()
 	map_screen = MapScreen.new()
 	map_screen.raid = raid
 	add_child(map_screen)
@@ -156,7 +159,7 @@ func _build_pause() -> void:
 	grid.add_theme_constant_override("v_separation", 0)
 	v.add_child(grid)
 	for row in [["WASD", "Move"], ["Shift, C/Ctrl, Space", "Sprint, crouch, jump"], ["LMB, RMB", "Fire, aim"], ["R, T", "Reload, cycle ammo"],
-			["1 / 2 / 3", "Primary, sidearm, holster"], ["F", "Interact (hold to search)"], ["Tab, M", "Inventory, map"], ["L, V, G", "Flashlight, strike, drop salvage"],
+			["1 / 2 / 3", "Primary, sidearm, holster"], ["F", "Interact (hold to search)"], ["Tab, M", "Inventory, map"], ["L, V, G", "Flashlight, strike, drop salvage"], ["In water: Space, C", "Rise, sink. Space at a bank climbs out"],
 			["4 / 5 / 6", "Bandage, trauma kit, treatment"], ["Q / E", "HELIX slots (again to end)"], ["Inventory", "Drag, R rotate, Ctrl+click send"],
 			["", "Shift+drag split, right click"], ["F3", "AI debug"]]:
 		grid.add_child(UITheme.label(row[0], 12, UITheme.TEXT))
@@ -222,6 +225,51 @@ func _process(dt: float) -> void:
 		map_open = false
 	_ecg_x += dt * float(EcgMonitor.SPEED[EcgMonitor.current(raid.player)])
 	draw.queue_redraw()
+
+# ------------------------------------------------------------------ water
+
+const UNDERWATER_SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float choke = 0.0;
+
+void fragment() {
+	vec2 wave = vec2(sin(SCREEN_UV.y * 22.0 + TIME * 1.7), cos(SCREEN_UV.x * 17.0 + TIME * 1.3)) * 0.0035;
+	vec3 col = textureLod(screen_tex, SCREEN_UV + wave, 1.6).rgb;
+	// Silt swallows red first and the edges of the view most.
+	col = mix(col * vec3(0.5, 0.78, 0.7), vec3(0.025, 0.055, 0.045), 0.28);
+	float edge = smoothstep(0.2, 0.75, distance(UV, vec2(0.5)));
+	col *= 1.0 - edge * (0.55 + 0.4 * choke);
+	COLOR = vec4(col * (1.0 - 0.45 * choke), 1.0);
+}
+"""
+
+var _water_rect: ColorRect
+
+func _build_underwater() -> void:
+	_water_rect = ColorRect.new()
+	_water_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_water_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = UNDERWATER_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	_water_rect.material = mat
+	_water_rect.visible = false
+	add_child(_water_rect)
+	move_child(_water_rect, 0)  # under the scope and the HUD drawing
+
+## Oxygen, shown only while it matters.
+func _draw_oxygen(vs: Vector2, cond: PlayerCondition) -> void:
+	if not cond.underwater and cond.oxygen >= 99.5:
+		return
+	var at := Vector2(vs.x * 0.5 - 130.0, vs.y * 0.5 + 138.0)
+	var col := Color(0.45, 0.7, 0.85)
+	if cond.oxygen < PlayerCondition.OXYGEN_LOW:
+		col = UITheme.DANGER if cond.oxygen <= 0.0 or fmod(Time.get_ticks_msec() / 1000.0, 0.6) < 0.4 else UITheme.WARN
+	_bar(at, Vector2(260, 12), cond.oxygen / 100.0, col)
+	var label := "DROWNING" if cond.oxygen <= 0.0 else "OXYGEN %d%%" % ceili(cond.oxygen)
+	_txt(Vector2(0, at.y + 32), label, 13, col, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 
 # ------------------------------------------------------------------ scope
 
@@ -400,6 +448,8 @@ func _draw_hud() -> void:
 	# --- Full-screen states
 	# Scope lens is a shader (see _build_scope); only the reticle is drawn here.
 	# Updated at draw time so lens and reticle use the same frame's state.
+	_water_rect.visible = cond.underwater
+	(_water_rect.material as ShaderMaterial).set_shader_parameter("choke", clampf(1.0 - cond.oxygen / PlayerCondition.OXYGEN_LOW, 0.0, 1.0))
 	_update_scope()
 	var scope := w.scope_overlay() if not p.ui_open else 0.0
 	if scope > 0.0 and not p.dead:
@@ -438,7 +488,7 @@ func _draw_hud() -> void:
 			var dpos := c + Vector2(sin(ang), -cos(ang)) * 120.0
 			draw.draw_circle(dpos, 9.0, Color(0.85, 0.1, 0.05, dmg_t))
 	# --- Crosshair / sights
-	if not p.ui_open and not p.dead and w.stack != null and not p.carrying_bulky() and scope <= 0.0:
+	if not p.ui_open and not p.dead and w.stack != null and not p.carrying_bulky() and not p.swimming() and scope <= 0.0:
 		if w.dot_sight():
 			draw.draw_circle(c + _aim_px(p), 2.2, Color(1.0, 0.15, 0.1, 0.95))
 		elif w.ads_t < 0.6:
@@ -468,6 +518,8 @@ func _draw_hud() -> void:
 		var frac := cond.use_fraction()
 		_bar(Vector2(c.x - 110, c.y + 72), Vector2(220, 12), frac, UITheme.MED)
 		_txt(Vector2(0, c.y + 104), "Using %s" % ItemDB.display_name(cond.using_stack.id), 14, UITheme.MED, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+	if not p.dead and not p.ui_open:
+		_draw_oxygen(vs, cond)
 	# --- Compass
 	_draw_compass(Vector2(c.x, 26), p)
 	# --- Extraction state
@@ -515,6 +567,8 @@ func _draw_hud() -> void:
 		status.append(["DROWSY", UITheme.WARN])
 	if cond.cough_warning > 0.0:
 		status.append(["COUGH IMMINENT", UITheme.WARN])
+	if p.swimming():
+		status.append(["SWIMMING", Color(0.45, 0.7, 1.0)])
 	if cond.overload > 0.0:
 		status.append(["SENSORY OVERLOAD", UITheme.DANGER])
 	if cond.spasm_warning > 0.0:
@@ -729,7 +783,7 @@ func _draw_helix_meter(o: Vector2, p: Player, t: float) -> void:
 		var ca := 0.55 + 0.45 * pow(maxf(0.0, sin(t * TAU / 0.85)), 3.0)
 		_txt(Vector2(0, 104), "CRITICAL INFECTION · HELIX UNSTABLE", 15, Color(0.9, 0.18, 0.32, ca), HORIZONTAL_ALIGNMENT_CENTER, draw.size.x)
 
-## Equipped adaptation slots, bottom centre.
+## Equipped adaptation slots, bottom centre: one symbol tile each.
 func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 	var hx := p.helix
 	if hx == null or hx.slot_count() == 0 or p.dead:
@@ -742,72 +796,62 @@ func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 		return
 	var n := hx.slot_count()
 	var gap := 8.0
-	var sw := floorf(minf(264.0, (vs.x - 372.0 - 352.0 - 24.0 - gap * (n - 1)) / n) / 2.0) * 2.0
+	var sw := 64.0
 	var sh := 84.0
 	var x0 := (372.0 + vs.x - 352.0) * 0.5 - (n * sw + (n - 1) * gap) * 0.5
 	var y0 := vs.y - sh - 12.0
 	var inf: Dictionary = Profile.infection
 	for i in n:
 		var st: Dictionary = hx.status(i)
-		var r := Rect2(x0 + i * (sw + gap), y0, sw, sh)
+		var r := Rect2(UITheme.snap(Vector2(x0 + i * (sw + gap), y0)), Vector2(sw, sh))
+		var badge := r.position + Vector2((sw - 26) * 0.5, -14)
 		_panel(r)
 		if st.empty:
-			_key_badge(r.position + Vector2(6, 6), st.key, UITheme.DIM)
-			_txt(r.position + Vector2(40, 24), "No adaptation", 12, UITheme.DIM)
+			draw.draw_rect(Rect2(r.position + Vector2(22, 38), Vector2(20, 4)), UITheme.LINE)
+			_key_badge(badge, st.key, UITheme.DIM)
 			continue
 		var fc: Color = st.color
 		var ready: bool = st.reason == "" and not st.active
+		var dampened := Infection.adaptation_dampened(inf)
+		var working: bool = st.passive and st.tier > 0 and not dampened
+		var lit: bool = ready or st.active or working
+		# A passive has nothing to press, so its frame and key stay quiet
+		var pressable: bool = (ready or st.active) and not st.passive
 		if st.active:
 			draw.draw_rect(r, Color(fc.r, fc.g, fc.b, 0.16))
-			draw.draw_rect(Rect2(r.position.x, r.end.y - 5, sw * float(st.active_frac), 5), fc)
-		elif st.cooldown_left > 0.0:
-			var cw := sw * float(st.cooldown_frac)
-			draw.draw_rect(Rect2(r.end.x - cw, r.position.y, cw, sh), Color(0, 0, 0, 0.4))
-		var border := fc if (ready or st.active) else UITheme.LINE
+			draw.draw_rect(Rect2(r.position.x, r.end.y - 4, sw * float(st.active_frac), 4), fc)
+		var tint := fc if lit else Color(UITheme.DIM.r, UITheme.DIM.g, UITheme.DIM.b, 0.55)
+		if dampened and not st.active:
+			tint = Color(UITheme.MED.r, UITheme.MED.g, UITheme.MED.b, 0.5)
+		var tex: Texture2D = HelixIcons.icon(st.family)
+		if tex != null:
+			draw.draw_texture_rect(tex, Rect2(r.position + Vector2(8, 14), Vector2(48, 48)), false, tint)
+		var left := float(st.active_left if st.active else st.cooldown_left)
+		if left > 0.0:
+			if not st.active:
+				var ch := sh * float(st.cooldown_frac)
+				draw.draw_rect(Rect2(r.position.x, r.end.y - ch, sw, ch), Color(0, 0, 0, 0.4))
+		# Bottom row: seconds while a timer runs, otherwise tier pips
+		var tier := int(st.active_tier if st.active else st.tier)
+		if left > 0.0:
+			_txt(r.position + Vector2(0, sh - 8), "%ds" % ceili(left), 12, fc if st.active else UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER, sw)
+		else:
+			var px0 := r.position.x + (sw - (tier * 10.0 - 4.0)) * 0.5
+			for t in tier:
+				draw.draw_rect(Rect2(px0 + t * 10.0, r.end.y - 14, 6, 6), tint)
+		var border := fc if pressable else UITheme.LINE
+		if dampened and not st.active:
+			border = tint
 		if _deny_t > 0.0 and _deny_slot == i:
 			border = Color(UITheme.DANGER.r, UITheme.DANGER.g, UITheme.DANGER.b, _deny_t / 0.6)
 		draw.draw_rect(r.grow(-1), border, false, 2.0)
-		_key_badge(r.position + Vector2(6, 6), st.key, fc if ready or st.active else UITheme.DIM)
-		_txt(r.position + Vector2(40, 24), UITheme.fit(String(st.name), sw - 80), 12, fc if ready or st.active else UITheme.DIM)
-		var tier_s := HelixController._roman(int(st.active_tier if st.active else st.tier)) if (st.active or st.tier > 0) else "—"
-		_txt(r.position + Vector2(0, 24), tier_s, 16, fc if ready or st.active else UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, sw - 8)
-		var l2 := ""
-		var l2c := UITheme.TEXT
-		var l3 := ""
-		var l3c := UITheme.DIM
-		if st.active:
-			l2 = String(st.active_name)
-			l3 = "Active %ds [%s] end" % [ceili(st.active_left), st.key]
-			l3c = fc
-		elif st.cooldown_left > 0.0:
-			l2 = String(st.tier_name) if st.tier > 0 else "Recovering"
-			l3 = "Recovering %ds" % ceili(st.cooldown_left)
-		elif Infection.adaptation_dampened(inf):
-			l2 = "Suppressed"
-			l2c = UITheme.MED
-			l3 = "Needs suppression < %d%%" % int(Infection.suppression_block())
-		elif st.tier <= 0:
-			l2 = "Dormant"
-			l2c = UITheme.DIM
-			l3 = "Tier I at %d%% HELIX" % int(HelixDB.tier_min(1))
-		else:
-			l2 = String(st.tier_name)
-			if st.passive:
-				l3 = "Passive"
-				l3c = fc
-			else:
-				l3 = "+%d%%%s" % [int(round(float(st.cost))), (", then " + String(st.after_label).to_lower()) if st.after_label != "" else ""]
-				l3c = UITheme.WARN
-		_txt(r.position + Vector2(10, 48), UITheme.fit(l2, sw - 20 - (80 if not st.active and float(st.next_tier_at) > 0.0 and st.tier > 0 else 0)), 12, l2c)
-		_txt(r.position + Vector2(10, 72), UITheme.fit(l3, sw - 20), 11, l3c)
-		if not st.active and float(st.next_tier_at) > 0.0 and st.tier > 0:
-			_txt(r.position + Vector2(0, 48), "%s @%d%%" % [HelixController._roman(int(st.tier) + 1), int(st.next_tier_at)], 10, UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT, sw - 8)
+		_key_badge(badge, st.key, fc if pressable else UITheme.DIM)
 	# Running after-effects (drawbacks) above the slots
 	var chips := []
 	for a in hx.afters:
 		chips.append("%s %ds" % [String(a.label).to_upper(), ceili(a.t)])
 	if not chips.is_empty():
-		_txt(Vector2(0, y0 - 12), "  ·  ".join(chips), 12, UITheme.WARN, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		_txt(Vector2(0, y0 - 24), "  ·  ".join(chips), 12, UITheme.WARN, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 
 func _key_badge(pos: Vector2, key: String, col: Color) -> void:
 	draw.draw_rect(Rect2(pos, Vector2(26, 24)), Color(0, 0, 0, 0.6))

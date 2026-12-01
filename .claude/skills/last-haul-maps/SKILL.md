@@ -1,6 +1,6 @@
 ---
 name: last-haul-maps
-description: Keeps Last Haul map work in the established look (grimy PS2-era survival horror). Use whenever creating or changing anything that affects how a map looks or is laid out - a new zone, district, building, floor plan, room or interior; placing or dressing props, furniture, loot rooms, lights, decals, blood, signs or foliage; adding a material or texture for architecture; or tuning fog, sky, colour grade or practical lights. Also use it to review or critique a map area, and when the user says something looks off, too clean, too bright, too empty, cluttered, flat or "not like the rest of the game", even if they never mention art direction.
+description: Creates and checks Last Haul maps, and the props they need, in the Outbreak Perimeter art style (grimy PS2-era survival horror), then verifies them in Godot and iterates until they pass. Use whenever the user wants a new map or zone (including from a plan image), a new map prop or model, map QA, screenshots of a level, or a check for navmesh, AI pathing, floating objects, clipping, z-fighting, repetitive layouts or one-way-in fights. Also use whenever creating or changing anything that affects how a map looks or is laid out - a new zone, district, building, floor plan, room or interior; placing or dressing props, furniture, loot rooms, lights, decals, blood, signs or foliage; adding a material or texture for architecture; or tuning fog, sky, colour grade or practical lights. Also use it to review or critique a map area, and when the user says something looks off, too clean, too bright, too empty, cluttered, flat or "not like the rest of the game", even if they never mention art direction.
 ---
 
 # Last Haul map authoring
@@ -19,13 +19,21 @@ The goal is that a player cannot tell which parts of the map are new. The look i
 
 Numbers below are measured from the current map. If the code or scenes have moved on, they win; say so.
 
+## Which guide to read
+
+- **A whole new map or zone** (from a plan image or an idea): read `references/new_map.md` first.
+- **A prop that doesn't exist yet:** read `references/new_props.md`.
+- **Any change to a map:** follow the workflow below and finish with the QA loop.
+
+"Outbreak style" means the look of this game's Outbreak Perimeter map, as set out here.
+
 ## Workflow
 
 1. **Pick a reference.** Name the existing building, room or district closest to what you're making, and read its `.tscn`.
-2. **Render it before you start** (see Review), so you have something to compare against.
+2. **Before editing, save a baseline:** run QA (below) on the area, and render it, so you can tell your problems from existing ones and have something to compare against.
 3. **State the story** in one or two sentences: what this place was for, what happened, what the player should notice. Every prop, stain and light should follow from it.
 4. **Build** with existing map nodes, props, materials and decals.
-5. **Check, test and render**, then compare with the reference.
+5. **Run the QA loop** until the map meets the requirement.
 
 ## What the shared systems own
 
@@ -73,7 +81,7 @@ Typical furniture plus containers per room (median): hall 0, bath 3, kitchen 3, 
 - Dress by story, not by filling space. One overturned wheelchair in an empty corridor beats a random pile. Quiet, empty rooms are pacing, so keep halls clear.
 - Furniture faces the way people would use it and sits against walls where it would. Leave doors, windows and the walking line clear.
 - Use `MapFurniture` (merged, indoors), `MapContainer` or `MapCatalogContainer` (searchable), `MapProp` and `MapScatter` (outdoors). Check `data/props.json` and `scripts/art/props_catalog*.gd` before modelling anything.
-- A new prop is modelled in code with `MeshKit` and existing material keys (`docs/props.md`). It has real-world size, a silhouette that reads in fog, simple box collision, and wear that fits its history.
+- New hard-surface props are Blender models (`references/new_props.md`); organic ones are `MeshKit` code. Both use existing material keys. Each has real-world size, a silhouette that reads in fog, simple box collision, and wear that fits its history.
 - Loot must be recognisable by shape under a flashlight. No glow or outlines.
 - Vary repeated items by rotation, prop variant and which things are damaged. Visible repetition breaks the dread.
 
@@ -139,51 +147,100 @@ Fog sets how far the player sees, so give landmarks a silhouette that reads thro
 
 **New district:** give it its own colour temperature and value range, and add a `DISTRICTS` rect and `MOODS` entry in `zone_grade.gd`. Keep it muted and distinct from its neighbours.
 
-**New zone:** agree the identity, history, landmarks, routes, extracts and mood with the user before building. `ZoneGrade`, `ZonePerimeter.INSERTIONS` and the map tests are currently tied to the Outbreak Perimeter, so plan which of these the new zone needs to share or copy.
+**New zone:** follow `references/new_map.md`.
 
-## Check, test, review
+## QA loop
 
-From the repo root. `<godot>` is the Godot 4.7.2 **console** executable; ask the user if you can't find it.
+A map is finished when it **meets the requirement**, not when it has been built. From the repo root. `<godot>` is the Godot 4.7.2 **console** executable; ask the user if you can't find it. `<qa>` is `res://.claude/skills/last-haul-maps/scripts/map_qa.tscn`. Put all output outside the repo.
 
-**1. Look conventions** (decals, lights, materials, recipes). The tests don't cover these.
+### The requirement
+
+1. The raid launches with no new script errors.
+2. QA reports no new errors in the scope.
+3. Every new QA warning is fixed, or explained to the user.
+4. `check_look.py` reports no new errors.
+5. The `map_scene`, `layouts` and `raid` suites pass.
+6. You have opened the renders and each passes the visual review.
+
+Add any requirement the user gave for this task (room count, a landmark, a sightline, a performance limit).
+
+### Each round
+
+**1. Launch and check.** This builds a real raid, bakes its navmesh and checks it. It takes about a minute.
+
+```
+<godot> --headless --path . <qa> -- --out <dir> --building police_substation_9 --baseline <before>/report.json
+```
+
+Add `--zone everglades` for the second map (the default is the perimeter; the screenshot harness takes it from the `LH_ZONE` environment variable). Scope with `--building <part of scene path>` or `--area x0,z0,x1,z1`; leave both out for the whole map. `--checks` picks from `nav,approaches,geometry,repetition`. `--baseline` hides what was there before your change, so make the baseline with the same scope before editing. For a new building or zone there is no baseline and every finding is yours. Read `<dir>/report.md`, and search the log for `SCRIPT ERROR` and `Parse Error`; an exit code of 2, or no report, means the map didn't launch.
+
+**2. Look conventions and tests.**
 
 ```
 python .claude/skills/last-haul-maps/scripts/check_look.py
-```
-
-Fix errors. Warnings mark departures from established practice: fix them, or tell the user why each is deliberate. To check a scene stored elsewhere, pass its folder as an argument.
-
-**2. Tests** (ids, kinds, room contents, reachability). PowerShell:
-
-```
 $env:LH_SUITES='map_scene,layouts,raid'; <godot> --headless --path . res://tests/test_runner.tscn
 ```
 
-These only load the Outbreak Perimeter scene. A new building must be placed in it to be covered.
+The checker covers decals, lights, materials and recipes. Pass it a folder to check scenes stored elsewhere. The tests load only what the zone scene contains, so a new building must be placed in it.
 
-**3. Render and look.** A passing check says nothing about whether it looks right, so open the images.
+**3. Photograph.** Same command with a window and `--shots`:
 
 ```
-<godot> --path . --position -4000,-4000 res://tests/screenshot.tscn -- raid:x,y,z,yaw,pitch,FLAGS <out.png>
+<godot> --path . --position -4000,-4000 <qa> -- --out <dir> --building <name> --shots --max-shots 60
 ```
 
-- Coordinates are world metres: x east, negative z north, `y` is floor height + 0.2. Yaw 0 faces north, -90 faces east.
-- Positions inside a building scene are local. Add the building's transform from its district scene, including any rotation.
-- Always use `F` (freeze). Add `f` flashlight, `D` dusk, `O` fog weather, `X` screen treatment off.
-- Save images outside the repo.
+It takes places that failed a check first, then each room type in a building with and without the flashlight, then each building from four sides. Add positions with `--view x,y,z,yaw,pitch` (world metres, y is floor + 0.2, yaw 0 north, -90 east; repeatable). Positions inside a building scene are local, so add the building's transform. Room views need `--building` or `--area`. Raise `--max-shots` if the log says views were left out.
 
-For each new area, render an approach from outside and each distinct room type. Interiors need a view with the flashlight and one without; the whole area needs one with `X` (the bible requires it to read without post effects) and, outdoors, `D` and `O`.
+For floor plans and for views without screen effects, at dusk or in fog, use the screenshot harness:
 
-Put the new view next to the reference render and ask:
+```
+<godot> --path . --position -4000,-4000 res://tests/screenshot.tscn -- plans:name:center_x:center_z:width_m:floor_y <out.png>
+<godot> --path . --position -4000,-4000 res://tests/screenshot.tscn -- raid:x,y,z,yaw,pitch,FX <out.png>
+```
 
-- Is the saturation and brightness in the same family? Does anything pop that isn't a functional signal?
-- Do silhouettes and doorways read in fog and in the dark?
-- Does the room's purpose come across at a glance?
-- Is there a visible story, or just scattered objects?
-- Do any surfaces look flat, clean or tiled next to the reference?
-- Does every light have a visible source?
-- Any floating props, clipping, z-fighting or decals across openings?
+`plans` writes `<out>_name.png`, one per floor given (separate entries with `;`). `raid` flags: `F` freeze (always), `f` flashlight, `D` dusk, `O` fog, `X` screen treatment off, `N` navmesh overlay. The whole area needs a view with `X` (it must read without post effects) and, outdoors, `D` and `O`.
+
+**4. Review every image and plan.** A passing check says nothing about how it looks. Beside the reference render:
+
+- Interior layout: does each room have a plausible job, a sensible way in, a clear walking line and furniture facing the way it would be used? Is anything stranded in the middle, blocking a window, or facing a wall?
+- Plan: does the building read as designed for a use, or as rows of equal boxes? Are there main spaces, service spaces and more than one loop?
+- Combat spaces: are the approaches from different directions, with cover, or two doors side by side?
+- Is saturation and brightness in the reference's family? Does anything pop that isn't a functional signal?
+- Do silhouettes and doorways read in fog and in the dark? Does every light have a visible source?
+- Is there a visible story, or scattered objects? Any flat, clean or visibly tiled surface?
+- Floating, clipping, flickering surfaces, decals across openings?
+
+**5. Fix and repeat.** Fix causes, in this order: launch errors, routes and navmesh, approaches, geometry, layout, look. Moving walls or doors invalidates later work. After geometry changes bump `Zone.GEOMETRY_VERSION`. Rerun the whole round, since a fix can break something that passed. Keep a short note per round: what failed, what you changed, what remains.
+
+**Stop** when the requirement is met. Stop and ask the user if the same finding survives two rounds of different fixes, after five rounds, or if meeting the requirement needs a change to shared systems or to the design. Don't reach a pass by narrowing the scope, baselining your own findings, editing the checker or a test to hide a real problem, or deleting the content that fails. If the checker itself is wrong, show the user the evidence.
+
+### What the findings mean
+
+| Check | Finds | Usual fix |
+|---|---|---|
+| `nav` | Spawns, patrol points, rooms or loot off the navmesh or cut off; insertions with no route to an extract | A doorway too narrow once the 0.3 m agent radius is taken off each side, furniture pinching a route, a missing `NavigationLink3D` on stairs |
+| `approaches` | A room, or open ground, with an infected spawn and fewer than two ways in | Add a second door, breach or route; or move the spawn if the room should be quiet |
+| `floating` | A floor prop with nothing under it | Set it on the surface |
+| `clipping` | Solid props cutting into walls (error) or each other (warning) | Move or rotate. Deliberate stacking and tucking can be waived |
+| `layout` | Furniture in a doorway's swing space. Room contents are checked by the `layouts` suite | Clear the doorway |
+| `z-fighting` | Duplicate props, and coplanar faces of two materials in baked meshes | Delete the duplicate; for meshes run `tools/maps/repair_meshes.gd` (report first, `--write` with the map closed in the editor, and only after telling the user) |
+| `repetition` | Buildings whose rooms are mostly one size, identically dressed rooms, twin buildings close together | Check the floor plan. Vary room sizes by use, then dressing and damage. Apartments, wards and cell blocks may repeat for a reason |
+
+An intentional exception goes in a waivers file passed with `--waivers`: `{"<key from report.md>": "why this is intentional"}`. Waive only what you can defend from the render, and list every waiver in your report.
+
+### Existing findings
+
+The Outbreak Perimeter does not pass this QA clean, so always baseline before editing it. A whole-map run when the tool was written found several hundred errors, mostly rooms cut off from the navmesh (many in the City Block apartments and Northgate offices, confirmed on a navmesh plot of one City Block A floor, although the test suites pass), plus furniture cutting into walls and combat rooms with one way in. The clipping and one-way-in results were not each checked by eye. Don't fix these unasked; mention the ones in your scope.
+
+### What QA can't tell you
+
+- Paths are checked on the navmesh. No infected walks them, and the mesh assumes a 0.3 m radius, so check by eye that large infected fit where they spawn.
+- The QA tool searches whole paths. `scripts/ai/infected.gd` calls `map_get_path`, which stops after a few thousand polygons, so very long pursuits can behave differently.
+- Approaches are counted from walkable openings around a room, or around a 12 m ring outdoors. Two openings can still lead to the same corridor.
+- Clipping uses collision boxes, so props with no collision and overlaps between visual meshes only show in renders. Floating covers hand-placed props, not scatter, trees given as a family name, loose items or `MapCatalogContainer`.
+- Baked-mesh z-fighting covers axis-aligned boxes in `Audit.DIR`. Decals and angled faces only show in renders.
+- Atmosphere, fun and pacing need the user to play it.
 
 ## Report back
 
-Say which reference you matched, what you changed, the checker and test results, and show or link the renders. List any new materials, recipes, moods or props, and any rule you departed from, with the reason. Automated checks can't judge atmosphere or how a route plays, so leave that call to the user and say what still needs a playtest.
+Say which reference you matched and what you changed, how many rounds you ran, and where each requirement stands. Give the QA, checker and test results, show or link the renders, and list waivers, new props, materials, recipes and moods, stand-ins, and any rule you departed from, with the reason. Mention problems QA found outside your scope without fixing them. Say what still needs a playtest.

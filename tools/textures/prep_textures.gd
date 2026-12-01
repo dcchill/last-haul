@@ -28,6 +28,7 @@ const SETS := {
 	"ground": ["Ground037", 512, 0.5],
 	"dirt": ["Ground079S", 512, 0.3],
 	"gravel": ["Gravel023", 512, 0.2],
+	"sand": ["Ground080", 512, 0.3],
 	"grime": ["SurfaceImperfections003", 512, 0.0],
 }
 

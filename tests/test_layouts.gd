@@ -1,5 +1,5 @@
 extends RefCounted
-## Audits every room in the Outbreak Perimeter scene: furniture stays in the room,
+## Audits every room in each zone scene: furniture stays in the room,
 ## nothing overlaps, loot can be reached on foot, and each kind of room holds the
 ## furniture that makes it that kind of room.
 
@@ -36,7 +36,14 @@ const REQUIRED := {
 	"cafeteria": [["dining_table"], ["stove"], ["display_case"]],
 	"cells": [["cot"], ["toilet"], ["cell_bars"]],
 	"armory": [["locker"], ["gun_safe"]],
+	"dorm": [["bed_single", "cot"], ["locker"]],
+	"warehouse": [["rack_pallet"], ["pallet_stack", "pallet"]],
+	"dock": [["forklift"], ["pallet_stack", "pallet"]],
+	"plant": [["generator", "transformer", "compressor_unit"]],
+	"workshop": [["workbench", "scavenger_workbench"], ["tool_chest", "tool_trolley", "tool_box"]],
 }
+## [zone id, rooms the audit must at least find].
+const ZONES := [["perimeter", 300], ["everglades", 60]]
 ## Chairs tuck under tables and drawers into cubicles; curtains, fixtures and things set on a surface overlap by design.
 const MAY_OVERLAP := ["cubicle", "chair", "dining_chair", "privacy_curtain", "light_ceiling", "light_ceiling_off", "light_emergency"]
 ## A container this close to walkable floor can be searched.
@@ -47,7 +54,11 @@ func _footprint(kind: String, xf: Transform3D) -> Rect2:
 	return Rect2(a.position.x, a.position.z, a.size.x, a.size.z)
 
 func test_every_room_layout() -> void:
-	var z: ZonePerimeter = (load(ZonePerimeter.SCENE) as PackedScene).instantiate()
+	for zone: Array in ZONES:
+		_audit_zone(zone[0], zone[1])
+
+func _audit_zone(id: String, at_least: int) -> void:
+	var z: Zone = Raid.make_zone(id)
 	t.add_child(z)
 	var problems := {}
 	var rooms := 0
@@ -63,9 +74,9 @@ func test_every_room_layout() -> void:
 	var keys := problems.keys()
 	keys.sort()
 	for k in keys:
-		print("  layout issue: ", k, " x", problems[k])
-		t.check(false, "layout: %s (%d)" % [k, problems[k]])
-	t.check(rooms > 300, "rooms audited (%d)" % rooms)
+		print("  layout issue (%s): " % id, k, " x", problems[k])
+		t.check(false, "%s layout: %s (%d)" % [id, k, problems[k]])
+	t.check(rooms >= at_least, "%s rooms audited (%d)" % [id, rooms])
 	z.free()
 
 func _note(problems: Dictionary, what: String) -> void:
@@ -93,10 +104,14 @@ func _audit(b: MapBuilding, r: MapRoom, pieces: Array, problems: Dictionary) -> 
 			_note(problems, "%s: missing %s" % [r.recipe, "/".join(need)])
 
 func test_loot_is_reachable() -> void:
+	for zone: Array in ZONES:
+		await _reach_loot(zone[0])
+
+func _reach_loot(id: String) -> void:
 	Profile.new_profile()
 	var r := Raid.new()
 	r.headless_test = true
-	r.setup(Raid.roll_conditions(1, []))
+	r.setup(Raid.roll_conditions(1, [], id))
 	t.add_child(r)
 	var start := Time.get_ticks_msec()
 	while not r.started and Time.get_ticks_msec() - start < 120000:
@@ -113,6 +128,7 @@ func test_loot_is_reachable() -> void:
 		if p.distance_to(q) > REACH:
 			far += 1
 			print("  loot out of reach: ", c.label, " at ", c.global_position, " (%.1f m)" % p.distance_to(q))
-	t.eq(far, 0, "every container is within reach of walkable floor")
+	t.eq(far, 0, "%s: every container is within reach of walkable floor" % id)
 	r.queue_free()
 	await t.get_tree().process_frame
+	await t.get_tree().physics_frame

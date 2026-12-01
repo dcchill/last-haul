@@ -62,7 +62,8 @@ func _show_loading(cond: Dictionary) -> void:
 	v.position = Vector2(-460, -60)
 	v.custom_minimum_size = Vector2(920, 0)
 	loading.add_child(v)
-	v.add_child(UITheme.label("DEPLOYING: MEDTAC OUTBREAK PERIMETER", 26, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
+	var zone_title: String = ZoneEverglades.TITLE if cond.get("zone", "") == "everglades" else ZonePerimeter.TITLE
+	v.add_child(UITheme.label("DEPLOYING: " + zone_title.to_upper(), 26, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UITheme.label("Raid %d · population %s · %s · %s" % [int(cond.get("raid_no", 0)), cond.get("population", "?"), cond.get("time", "day"), String(cond.get("climate", {}).get("name", cond.get("weather", "clear")))], 15, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UITheme.label("Infected hunt by sound. Gunfire, doors, machinery and sprinting all carry.", 14, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	add_child(loading)

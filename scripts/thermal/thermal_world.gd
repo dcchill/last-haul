@@ -16,6 +16,8 @@ var step_dt := 0.25
 var last_tick_usec := 0
 ## Standing water, as boxes whose top is the water surface.
 var water: Array[AABB] = []
+## Swimmable water on the map.
+var bodies: Array[WaterBody] = []
 
 var _acc := 0.0
 var _cells: Dictionary = {}
@@ -196,6 +198,12 @@ func sample(p: Vector3, s: ThermalSample) -> void:
 			s.immersion = clampf((box.end.y - feet) / 1.2, 0.0, 1.0)
 			s.water_c = maxf(0.5, state.mass_c)
 			break
+	for w in bodies:
+		var foot := Vector3(p.x, p.y - 1.0, p.z)
+		var level := w.level_at(foot)
+		if not is_nan(level) and level > foot.y:
+			s.immersion = maxf(s.immersion, clampf((level - foot.y) / 1.2, 0.0, 1.0))
+			s.water_c = maxf(0.5, state.mass_c)
 
 ## The best nearby place to warm up or cool down, or Vector3.INF if nothing within
 ## `radius` beats the current spot by at least `min_gain` degrees.

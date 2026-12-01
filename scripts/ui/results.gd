@@ -142,6 +142,8 @@ func _cause() -> String:
 	var c: String = result.get("death_cause", "")
 	if c == "bleeding":
 		return " You bled out."
+	if c == "drowning":
+		return " You drowned."
 	if c == "fall":
 		return " The fall did it."
 	if c == "hypothermia":

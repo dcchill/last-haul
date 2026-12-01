@@ -25,8 +25,14 @@ func test_baked_faces_do_not_fight() -> void:
 	t.check(boxes > 10000, "mesh boxes found (%d)" % boxes)
 
 func test_architecture_does_not_wobble() -> void:
-	var z := _map()
-	_build(z)
+	_check_still(_map(), 100)
+	_check_still(Raid.make_zone("everglades"), 40)
+
+func _check_still(z: Zone, at_least: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	t.add_child(z)
+	z.build(rng, {"drain": true})
 	var n := 0
 	for mi: MeshInstance3D in z.find_children("*", "MeshInstance3D", true, false):
 		if not (mi is MapMesh or mi.name == "Interior" or mi.name == "GroundMarks"):
@@ -36,11 +42,14 @@ func test_architecture_does_not_wobble() -> void:
 			if mat != null:
 				n += 1
 				t.check(mat.get_shader_parameter("snap") == false, "%s surface %d is still" % [z.get_path_to(mi), i])
-	t.check(n > 100, "architecture surfaces found (%d)" % n)
+	t.check(n > at_least, "architecture surfaces found (%d)" % n)
 	z.free()
 
 func test_every_piece_is_configured() -> void:
-	var z := _map()
+	_check_pieces(_map(), 5000)
+	_check_pieces(Raid.make_zone("everglades"), 500)
+
+func _check_pieces(z: Zone, at_least: int) -> void:
 	t.add_child(z)
 	var n := 0
 	var ids := {}
@@ -60,7 +69,7 @@ func test_every_piece_is_configured() -> void:
 		elif node is MapFurniture:
 			t.check(node.building() != null, "%s is inside a building" % z.get_path_to(node))
 	print("  map pieces: ", n)
-	t.check(n > 5000, "pieces found (%d)" % n)
+	t.check(n > at_least, "pieces found (%d)" % n)
 	z.free()
 
 func test_every_insertion_is_placed() -> void:

@@ -59,6 +59,7 @@ SOURCES = {
 	"wind_loop": ("Wind Whoosh Loop", "SketchMan3", "CC0", OGA + "wind-whoosh-loop"),
 	"buzz": ("Electric Buzz", "themightyglider", "CC0", OGA + "electric-buzz"),
 	"dungeon": ("Loopable Dungeon Ambience", "jaggedstone", "CC0", OGA + "loopable-dungeon-ambience"),
+	"water": ("40 CC0 water / splash / slime SFX", "rubberduck", "CC0", OGA + "40-cc0-water-splash-slime-sfx"),
 }
 
 # Relative roots of each pack inside <source_dir>.
@@ -81,6 +82,7 @@ BASE = {
 	"zipper": "oga/zipper", "static": "oga/frequency-static-sound-effects",
 	"beep": "oga/beep-tone-sound-sfx", "wind_loop": "oga/wind-whoosh-loop",
 	"buzz": "oga/electric-buzz", "dungeon": "oga/loopable-dungeon-ambience",
+	"water": "oga/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx_x",
 }
 
 def many(pack, pattern, items, **op):
@@ -115,6 +117,12 @@ RECIPES = {
 	"step_wood": ("steps", -4.0, False, many("k_impact", "footstep_wood_%03d.ogg", range(5))),
 	"step_metal": ("steps", -10.0, False, many("k_impact", "impactPlate_light_%03d.ogg", range(5))),
 	"land": ("steps", -3.0, False, many("k_impact", "impactSoft_heavy_%03d.ogg", range(5))),
+	# ---- water
+	"step_water": ("steps", -9.0, False, many("water", "splash_%02d.ogg", [6, 9, 10, 15])),
+	"swim_stroke": ("water", -6.0, False, many("water", "splash_%02d.ogg", [3, 5, 12, 14])),
+	"splash": ("water", 0.0, False, many("water", "splash_%02d.ogg", [1, 7, 11])),
+	"drown_bubbles": ("water", -2.0, False, many("water", "bubble_%02d.ogg", [1, 2, 3])),
+	"underwater_loop": ("water", -4.0, True, [("water", "loop_bubbles_02.ogg", {})]),
 	# ---- impacts
 	"impact_concrete": ("impacts", -2.0, False, many("k_impact", "impactGeneric_light_%03d.ogg", range(5)) + many("combat150", "SmallImpact_%02d_s01.wav", range(1, 4))),
 	"impact_metal": ("impacts", -4.0, False, many("k_impact", "impactMetal_light_%03d.ogg", range(5)) + many("k_impact", "impactMetal_medium_%03d.ogg", range(3))),

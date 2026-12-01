@@ -5,7 +5,7 @@ extends RefCounted
 ## MeshKit writes a plain box as 36 consecutive vertices. Anything else (rotated boxes,
 ## tubes, extrusions) is ignored.
 
-const DIR := "res://scenes/maps/outbreak_perimeter/meshes/"
+const DIRS := ["res://scenes/maps/outbreak_perimeter/meshes/", "res://scenes/maps/everglades/meshes/"]
 ## Faces closer than this are treated as one plane.
 const TOLERANCE := 0.0015
 const CELL := 4.0
@@ -26,19 +26,26 @@ var _grid: Dictionary = {}
 ## Groups of mesh files that share a space: each building's shell with its interior,
 ## and all the ground work together.
 static func groups() -> Array:
+	var out := []
+	for dir: String in DIRS:
+		out.append_array(_groups_in(dir))
+	return out
+
+static func _groups_in(dir: String) -> Array:
 	var ground := []
 	var out := []
-	var files := Array(DirAccess.get_files_at(DIR))
+	var files := Array(DirAccess.get_files_at(dir))
 	for f: String in files:
 		if (f.ends_with("_mesh.res") or f.begins_with("porch_")) and f != "streets_streets_street_mesh.res":
-			var g := [DIR + f]
+			var g := [dir + f]
 			var inside := f.replace("_mesh.res", "_interior.res")
 			if inside in files:
-				g.append(DIR + inside)
+				g.append(dir + inside)
 			out.append(g)
 		elif f.contains("paving") or f.contains("street") or f.contains("ground"):
-			ground.append(DIR + f)
-	out.append(ground)
+			ground.append(dir + f)
+	if not ground.is_empty():
+		out.append(ground)
 	return out
 
 func load_group(paths: Array) -> void:

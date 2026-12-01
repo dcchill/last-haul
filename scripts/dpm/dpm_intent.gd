@@ -8,6 +8,8 @@ var yaw := 0.0
 var pitch := 0.0
 var sprint := false
 var crouch := false
+## Held, for swimming upward. Jumping uses the jump_pressed edge.
+var jump_held := false
 var aiming := false
 var busy := false
 ## One-tick edges, cleared by consume_edges() after the solver has read them.
@@ -21,10 +23,12 @@ func read_local(can_act: bool) -> void:
 		move = Vector2.ZERO
 		sprint = false
 		crouch = false
+		jump_held = false
 		return
 	move = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	sprint = Input.is_action_pressed("sprint")
 	crouch = Input.is_action_pressed("crouch")
+	jump_held = Input.is_action_pressed("jump")
 	crouch_pressed = Input.is_action_just_pressed("crouch")
 	jump_pressed = Input.is_action_just_pressed("jump")
 	dive_pressed = Input.is_action_just_pressed("dive")

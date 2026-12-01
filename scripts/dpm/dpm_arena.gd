@@ -98,6 +98,16 @@ func _build() -> void:
 	_box(Vector3(62, 1.5, 29), Vector3(4, 3, 6), "metal")
 	_box(Vector3(62, 1.5, 20), Vector3(4, 3, 6), "metal")
 
+	# A walled tank to swim in: 2.7 m of water, its rim 0.3 m above the surface.
+	spots.pool = Vector3(90, 1.22, 54)
+	spots.poolside = Vector3(90, 3.02, 49.2)
+	for side in [-1.0, 1.0]:
+		_box(Vector3(90 + side * 5.0, 1.5, 55), Vector3(2, 3, 12), "concrete")
+		_box(Vector3(90, 1.5, 55 + side * 5.0), Vector3(8, 3, 2), "concrete")
+	var tank := WaterBody.new(Vector2(8, 8), 2.7)
+	tank.position = Vector3(90, 2.7, 55)
+	add_child(tank)
+
 	# Row 3: one 18 m lane per surface material.
 	for n in SURFACES.size():
 		var id: String = SURFACES[n]

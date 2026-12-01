@@ -4,6 +4,7 @@ Every kind in ../baseline.json is listed exactly once, here or in ORGANIC.
 """
 
 ORGANIC = """bush climbing_vines contaminated_vegetation fallen_trunk grass_tuft hedge leaf_litter mud_mound
+lilypad_cluster lilypad_patch grass_raft duckweed_mat sawgrass_clump cattail_reeds palmetto driftwood
 mushroom_cluster plant_pot puddle_overlay rock root_growth stump tree_dead tree_fir""".split()
 
 # Triangle range per class (lowpoly-props skill, plus "large" from the art bible).
@@ -58,6 +59,8 @@ WAVES = {
         pressure_vessel junction_panel portable_generator cable_spool cable_bundle water_pump
         water_filtration plastic_chemical_barrel propane_cylinder ventilation_duct battery_bank
         radio_cabinet""",
+	# New map props
+	9: """skiff outboard_motor crab_trap fishing_net_rack buoy shipping_container airboat""",
 }
 WAVES = {w: names.split() for w, names in WAVES.items()}
 
@@ -97,6 +100,20 @@ for _cls, _names in {
         weapon_case research_case high_security_container store_shelf checkout diner_booth display_case dining_table bookshelf workbench cubicle conference_table computer_workstation""",
 }.items():
     CLASS.update(dict.fromkeys(_names.split(), _cls))
+
+CLASS["skiff"] = "large"
+
+CLASS["outboard_motor"] = "large"
+
+CLASS["crab_trap"] = "large"
+
+CLASS["fishing_net_rack"] = "large"
+
+CLASS["buoy"] = "decoration"
+
+CLASS["shipping_container"] = "large"
+
+CLASS["airboat"] = "vehicle"
 
 
 def wave_of(kind):

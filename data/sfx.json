@@ -714,5 +714,50 @@
     ],
     "gain_db": -3.0,
     "loop": true
+  },
+  "step_water": {
+    "files": [
+      "res://assets/audio/steps/step_water_1.ogg",
+      "res://assets/audio/steps/step_water_2.ogg",
+      "res://assets/audio/steps/step_water_3.ogg",
+      "res://assets/audio/steps/step_water_4.ogg"
+    ],
+    "gain_db": -9.0,
+    "loop": false
+  },
+  "swim_stroke": {
+    "files": [
+      "res://assets/audio/water/swim_stroke_1.ogg",
+      "res://assets/audio/water/swim_stroke_2.ogg",
+      "res://assets/audio/water/swim_stroke_3.ogg",
+      "res://assets/audio/water/swim_stroke_4.ogg"
+    ],
+    "gain_db": -6.0,
+    "loop": false
+  },
+  "splash": {
+    "files": [
+      "res://assets/audio/water/splash_1.ogg",
+      "res://assets/audio/water/splash_2.ogg",
+      "res://assets/audio/water/splash_3.ogg"
+    ],
+    "gain_db": 0.0,
+    "loop": false
+  },
+  "drown_bubbles": {
+    "files": [
+      "res://assets/audio/water/drown_bubbles_1.ogg",
+      "res://assets/audio/water/drown_bubbles_2.ogg",
+      "res://assets/audio/water/drown_bubbles_3.ogg"
+    ],
+    "gain_db": -2.0,
+    "loop": false
+  },
+  "underwater_loop": {
+    "files": [
+      "res://assets/audio/water/underwater_loop_1.ogg"
+    ],
+    "gain_db": -4.0,
+    "loop": true
   }
 }

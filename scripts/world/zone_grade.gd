@@ -9,7 +9,7 @@ extends Node
 ## and the rest yellow-brown.
 
 ## Rect is (x, z) on the ground plane. Moods are for daylight; dusk darkens them.
-const DISTRICTS := [
+const PERIMETER_DISTRICTS := [
 	{"rect": Rect2(-205, -146, 315, 156), "mood": "campus"},
 	{"rect": Rect2(-331, 47, 449, 149), "mood": "neighborhood"},
 	{"rect": Rect2(195, -160, 110, 145), "mood": "office"},
@@ -26,6 +26,10 @@ const MOODS := {
 	"interior": {"fog": Color(0.20, 0.18, 0.15), "dens": 0.35, "amb": 0.45, "tint": Color(1.04, 0.97, 0.86), "sat": 0.72, "lift": 0.0, "haze": 0.012},
 	"clinical": {"fog": Color(0.16, 0.19, 0.18), "dens": 0.35, "amb": 0.45, "tint": Color(0.92, 1.02, 0.96), "sat": 0.64, "lift": 0.0, "haze": 0.012},
 	"contaminated": {"fog": Color(0.12, 0.05, 0.04), "dens": 0.5, "amb": 0.32, "tint": Color(1.08, 0.88, 0.84), "sat": 0.78, "lift": 0.0, "haze": 0.018},
+	# Everglades: silted greens in the wetland, washed-out salt haze on the coast, rust at the depot.
+	"swamp": {"fog": Color(0.50, 0.55, 0.47), "dens": 1.15, "amb": 1.0, "tint": Color(0.96, 1.01, 0.91), "sat": 0.66, "lift": 0.0, "haze": 0.004},
+	"coast": {"fog": Color(0.58, 0.60, 0.58), "dens": 0.85, "amb": 1.0, "tint": Color(0.99, 1.0, 0.97), "sat": 0.64, "lift": 0.0, "haze": 0.002},
+	"depot": {"fog": Color(0.55, 0.54, 0.47), "dens": 1.05, "amb": 1.0, "tint": Color(1.03, 0.98, 0.90), "sat": 0.66, "lift": 0.0, "haze": 0.003},
 }
 const CLINICAL := ["ward", "icu", "nurse", "er", "radiology", "pharmacy", "restroom", "bath"]
 const CONTAMINATED := ["biolab", "isolation", "cold", "lab"]
@@ -33,7 +37,7 @@ const CONTAMINATED := ["biolab", "isolation", "cold", "lab"]
 const EDGE := 35.0
 const ROOM_CHECK := 0.2
 
-var zone: ZonePerimeter
+var zone: ZoneOutdoor
 var env: Environment
 var base_density := 0.01
 var base_ambient := 0.3
@@ -53,7 +57,7 @@ var _room_t := 0.0
 var _rooms: Array = []
 var _cached := false
 
-func setup(zone_: ZonePerimeter, env_: Environment, dusk_: bool) -> void:
+func setup(zone_: ZoneOutdoor, env_: Environment, dusk_: bool) -> void:
 	zone = zone_
 	env = env_
 	dusk = dusk_
@@ -226,7 +230,7 @@ func _roofed(p: Vector3) -> bool:
 func _outdoor(p: Vector3) -> Dictionary:
 	var acc := _mood_values("outskirts")
 	var q := Vector2(p.x, p.z)
-	for d in DISTRICTS:
+	for d in zone.districts():
 		var r: Rect2 = d.rect
 		var dx := maxf(maxf(r.position.x - q.x, q.x - r.end.x), 0.0)
 		var dz := maxf(maxf(r.position.y - q.y, q.y - r.end.y), 0.0)

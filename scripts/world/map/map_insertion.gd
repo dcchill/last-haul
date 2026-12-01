@@ -2,7 +2,7 @@
 class_name MapInsertion
 extends MapPiece
 ## A player insertion point. The player faces this node's -Z. Ids and names are in
-## ZonePerimeter.INSERTIONS, because raids are planned before the map is loaded.
+## each zone class's INSERTIONS, because raids are planned before the map is loaded.
 
 @export var id := "":
 	set(v):
@@ -19,7 +19,12 @@ func _preview() -> Node3D:
 func emit(zone: Zone) -> void:
 	var xf := zone._rel_xform(self)
 	var yaw := rad_to_deg(xf.basis.get_euler().y)
-	zone.insertions.append({"id": id, "name": ZonePerimeter.insertion_title(id), "pos": xf.origin, "yaw": yaw})
+	zone.insertions.append({"id": id, "name": title_of(id), "pos": xf.origin, "yaw": yaw})
 
 func _get_configuration_warnings() -> PackedStringArray:
-	return PackedStringArray() if id in ZonePerimeter.INSERTION_IDS else PackedStringArray(["Unknown insertion id: %s" % id])
+	return PackedStringArray() if id in ZonePerimeter.INSERTION_IDS or id in ZoneEverglades.INSERTION_IDS else PackedStringArray(["Unknown insertion id: %s" % id])
+
+static func title_of(of_id: String) -> String:
+	if of_id in ZoneEverglades.INSERTION_IDS:
+		return ZoneEverglades.insertion_title(of_id)
+	return ZonePerimeter.insertion_title(of_id)

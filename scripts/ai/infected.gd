@@ -7,8 +7,8 @@ extends CharacterBody3D
 
 signal died(actor)
 
-enum S { REST, IDLE, PATROL, INVESTIGATE, SEARCH, STALK, CHASE, ATTACK, RETREAT, RETURN, STAGGER, CHARGE, STUNNED, DEAD }
-const STATE_NAMES := ["REST", "IDLE", "PATROL", "INVESTIGATE", "SEARCH", "STALK", "CHASE", "ATTACK", "RETREAT", "RETURN", "STAGGER", "CHARGE", "STUNNED", "DEAD"]
+enum S { REST, IDLE, PATROL, INVESTIGATE, SEARCH, STALK, CHASE, ATTACK, RETREAT, RETURN, STAGGER, CHARGE, STUNNED, DEAD, FLEE }
+const STATE_NAMES := ["REST", "IDLE", "PATROL", "INVESTIGATE", "SEARCH", "STALK", "CHASE", "ATTACK", "RETREAT", "RETURN", "STAGGER", "CHARGE", "STUNNED", "DEAD", "FLEE"]
 
 var kind := "infected"
 var max_hp := 100.0
@@ -40,6 +40,15 @@ var patrol: Array = []
 var patrol_i := 0
 var resting := false
 var sees_target := false
+## How often a hunter checks whether water has put its prey out of reach, and how long
+## a sound from the player keeps it interested enough to care.
+const CUTOFF_CHECK_S := 0.5
+const PLAYER_CUE_S := 6.0
+const FLEE_DIST := 35.0
+const FLEE_MAX_S := 10.0
+var _cutoff_t := 0.0
+var _player_cue_t := 0.0
+var _flee_goal := Vector3.INF
 
 var rig: Node3D
 var joints: Dictionary = {}
@@ -279,6 +288,11 @@ func on_stimulus(pos: Vector3, rad: float, skind: String, source: Node, d: float
 	if intensity <= 0.0:
 		return
 	var from_player := source != null and source is Player
+	if from_player:
+		_player_cue_t = PLAYER_CUE_S
+	# Nothing turns a fleeing infected around.
+	if state == S.FLEE:
+		return
 	if from_player and intensity > 0.55 and d < 8.0:
 		awareness = 1.0
 		target = source
@@ -310,10 +324,14 @@ func _physics_process(dt: float) -> void:
 	state_t += dt
 	_dmg_window = maxf(0.0, _dmg_window - dt * 30.0)
 	_perceive(dt)
-	if _refuge_active:
+	_check_cut_off(dt)
+	if state == S.FLEE:
+		_think_flee(dt)
+	elif _refuge_active:
 		_think_refuge(dt)
 	else:
 		_think(dt)
+	_stay_out_of_water()
 	if not is_on_floor():
 		velocity.y -= 9.8 * dt
 	else:
@@ -421,6 +439,114 @@ func random_nav_point_near(center: Vector3, r: float) -> Vector3:
 	var map := get_world_3d().navigation_map
 	var p := center + Vector3(randf_range(-r, r), 0, randf_range(-r, r))
 	return NavigationServer3D.map_get_closest_point(map, p)
+
+# ------------------------------------------------------------------ water
+
+## The last word on movement: lunges, charges and shoves don't follow the navmesh, so
+## none of them may carry the body off the bank. One already in the water wades out.
+func _stay_out_of_water() -> void:
+	var tree := get_tree()
+	if tree.get_first_node_in_group(WaterBody.GROUP) == null:
+		return
+	if WaterBody.submersion(tree, global_position) > WaterBody.WADE_LIMIT:
+		var shore := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, global_position)
+		var out := Vector3(shore.x - global_position.x, 0.0, shore.z - global_position.z)
+		if out.length() > 0.1:
+			out = out.normalized() * walk_speed
+			velocity.x = out.x
+			velocity.z = out.z
+		return
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() < 0.05:
+		return
+	var ahead := global_position + flat.normalized() * (radius + 0.25)
+	if WaterBody.too_deep(get_world_3d(), tree, ahead):
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_move_speed = 0.0
+
+## Whether water is what keeps this actor from the player: the player is in it, or the
+## walk stops short and open water lies across the rest of the way.
+func cut_off_by_water(p: Player) -> bool:
+	var tree := get_tree()
+	if tree.get_first_node_in_group(WaterBody.GROUP) == null:
+		return false
+	var feet := p.global_position
+	if p.swimming() or WaterBody.submersion(tree, feet) > WaterBody.WADE_LIMIT:
+		return true
+	var map := get_world_3d().navigation_map
+	var from := NavigationServer3D.map_get_closest_point(map, global_position)
+	var to := NavigationServer3D.map_get_closest_point(map, feet)
+	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	var end := path[path.size() - 1] if not path.is_empty() else global_position
+	if Vector2(end.x - feet.x, end.z - feet.z).length() <= attack_range and absf(end.y - feet.y) < 1.6:
+		return false
+	var steps := ceili(end.distance_to(feet))
+	var top := maxf(end.y, feet.y)
+	for n in range(1, steps):
+		var at := end.lerp(feet, float(n) / steps)
+		if WaterBody.too_deep(get_world_3d(), tree, Vector3(at.x, top, at.z)):
+			return true
+	return false
+
+## Hunters that find their prey across water lose their nerve and run.
+func _check_cut_off(dt: float) -> void:
+	_player_cue_t = maxf(0.0, _player_cue_t - dt)
+	_cutoff_t -= dt
+	if _cutoff_t > 0.0 or state in [S.FLEE, S.STAGGER, S.STUNNED]:
+		return
+	_cutoff_t = CUTOFF_CHECK_S
+	if target == null and _player_cue_t <= 0.0:
+		return
+	var p := player()
+	if p == null or p.dead or not cut_off_by_water(p):
+		return
+	target = null
+	_refuge_active = false
+	_flee_goal = Vector3.INF
+	_vocal("pain", 1.0)
+	set_state(S.FLEE, "prey across water")
+
+func _think_flee(dt: float) -> void:
+	var p := player()
+	var far := p == null or flat_dist(p.global_position) >= FLEE_DIST
+	if far or state_t > FLEE_MAX_S:
+		target = null
+		awareness = 0.0
+		_player_cue_t = 0.0
+		_end_flee()
+		return
+	if _flee_goal == Vector3.INF or move_to(_flee_goal, run_speed, dt, 1.5):
+		_flee_goal = _pick_flee_goal(p.global_position)
+		_repath(_flee_goal)
+
+## The reachable spot, among a fan of directions away from the threat, that ends up
+## farthest from it.
+func _pick_flee_goal(threat: Vector3) -> Vector3:
+	var map := get_world_3d().navigation_map
+	var away := Vector3(global_position.x - threat.x, 0.0, global_position.z - threat.z)
+	away = away.normalized() if away.length() > 0.1 else -facing_dir()
+	var from := NavigationServer3D.map_get_closest_point(map, global_position)
+	var best := global_position
+	var best_score := -INF
+	for turn: float in [0.0, -0.6, 0.6, -1.3, 1.3, -2.0, 2.0]:
+		var to := NavigationServer3D.map_get_closest_point(map, global_position + away.rotated(Vector3.UP, turn) * 15.0)
+		var path := NavigationServer3D.map_get_path(map, from, to, true)
+		if path.is_empty():
+			continue
+		var end := path[path.size() - 1]
+		var score := end.distance_to(threat) - absf(turn)
+		if score > best_score and end.distance_to(from) > 2.0:
+			best = end
+			best_score = score
+	return best
+
+## Settles where it ended up. Territorial kinds go home instead.
+func _end_flee() -> void:
+	if territory <= 0.0:
+		home = global_position
+		patrol = []
+	set_state(S.RETURN, "got away from the water")
 
 # ------------------------------------------------------------------ temperature
 
@@ -1065,6 +1191,11 @@ static func _k(dt: float, rate: float) -> float:
 ## Subclasses add posture offsets per state (see POSE_KEYS).
 func _pose_override(_dt: float) -> Dictionary:
 	var p := {}
+	if state == S.FLEE:
+		# Hunched, arms in, glancing back over a shoulder.
+		p.spine = 14.0
+		p.neck_y = 30.0 * sin(state_t * 2.2)
+		p.look = 0.0
 	if _anim_stagger > 0.0:
 		var k := smoothstep(0.0, 1.0, _anim_stagger)
 		p.spine = -26.0 * k

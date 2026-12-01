@@ -60,6 +60,18 @@ func test_cooler_needs_charge() -> void:
 	Reliability.settle_between_raids(c)
 	t.eq(c.battery, 1.0, "it recharges at the settlement")
 
+func test_everything_returns_to_normal_after_a_raid() -> void:
+	var bag := ItemStack.create("bag_hiker")
+	var gun := ItemStack.create("pistol_p9")
+	gun.temp_c = -20.0
+	gun.moisture = 0.9
+	gun.jam = "fire"
+	bag.contents.add_auto(gun)
+	Reliability.settle_between_raids(bag)
+	t.eq(gun.temp_c, float(Reliability.cfg().hub_c), "packed items come back to room temperature")
+	t.eq(gun.moisture, 0.0, "and dry")
+	t.eq(gun.jam, "", "and unjammed")
+
 func test_filled_case_nests_and_survives_save() -> void:
 	var c := ItemStack.create("case_med")
 	var med := ItemStack.create("bio_samples")

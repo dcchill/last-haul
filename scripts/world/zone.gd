@@ -29,7 +29,8 @@ var containers: Array = []
 var switchgear: Switchgear
 ## Named positions for tests, review captures and debugging.
 var landmarks: Dictionary = {}
-var map_data := {"buildings": [], "roads": [], "pois": [], "extracts": [], "areas": []}
+## "shapes" are curved features: {points, width, color, filled}.
+var map_data := {"buildings": [], "roads": [], "shapes": [], "pois": [], "extracts": [], "areas": []}
 ## Buildings (map_data index) entered this raid, and the one the player is in, or -1.
 var visited_buildings: Dictionary = {}
 var current_building := -1

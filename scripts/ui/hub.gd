@@ -34,13 +34,16 @@ const SERVICES := [
 		"desc": "Days of care in the settlement ward. The HELIX level is reversed substantially, but it also burns off adaptation potential."},
 ]
 
+## The map chosen on the Operations tab; kept while the game runs.
+static var picked_zone := "perimeter"
+
 func _ready() -> void:
 	theme = UITheme.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := UITheme.backdrop()
 	add_child(bg)
 	Profile.free_rest()
-	conditions = Raid.roll_conditions(Profile.raid_counter + 1, Profile.discoveries)
+	conditions = Raid.roll_conditions(Profile.raid_counter + 1, Profile.discoveries, picked_zone)
 	var bar := HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	bar.offset_left = 14
@@ -625,21 +628,22 @@ func _build_ops() -> void:
 	_clear(ops_box)
 	var c := conditions
 	var ops := UITheme.window(ops_box, "Operations: next deployment")
-	ops.add_child(UITheme.wrapped("Zone: MedTac Outbreak Perimeter (Quarantine Zone 3). A walled hospital campus, a fenced-off neighborhood, an office park and city blocks, abandoned mid-evacuation.", UITheme.TEXT, 1100))
+	var picker := HBoxContainer.new()
+	ops.add_child(picker)
+	for id in Raid.ZONE_IDS:
+		var title: String = ZoneEverglades.TITLE if id == "everglades" else ZonePerimeter.TITLE
+		var pick := UITheme.button(("[x] " if id == picked_zone else "[  ] ") + title, _pick_zone.bind(id), 320)
+		pick.disabled = id == picked_zone
+		picker.add_child(pick)
+	var glades := String(c.get("zone", "perimeter")) == "everglades"
+	ops.add_child(UITheme.wrapped(ZoneEverglades.BRIEF if glades else ZonePerimeter.BRIEF, UITheme.TEXT, 1100))
 	var pop_txt: String = {"low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
 	var lines := [
 		"Raid %d · %s · %s" % [int(c.raid_no), "Dusk" if c.time == "dusk" else "Daylight", String(c.get("climate", {}).get("name", "Clear")) + (" with fog" if c.weather == "fog" else "")],
 		"Infected population: " + pop_txt,
-		"Insertion: " + ZonePerimeter.insertion_title(String(c.get("insertion", ""))) + ".",
-		"Known exits: North Avenue Checkpoint and South Avenue Barricade. Signal at the beacon and hold the zone for 12 s. The beacon is loud.",
-		"Conditional exit: MedTac Helipad on the hospital roof. It needs campus power from the utility-yard switchgear, and the switchgear needs a Relay Fuse. The 20 s call is very loud.",
+		"Insertion: " + MapInsertion.title_of(String(c.get("insertion", ""))) + ".",
 	]
-	if c.drain and c.drain_known:
-		lines.append("Survivor intel: the west storm drain past the neighborhood fence is open. Quick and quiet, but it's in the far southwest.")
-	elif Profile.has_discovery("survivor_diary"):
-		lines.append("The west storm drain is flooded this time.")
-	else:
-		lines.append("No intel on alternative routes.")
+	lines.append_array(ZoneEverglades.exit_lines(c) if glades else ZonePerimeter.exit_lines(c))
 	for l in lines:
 		var lab := UITheme.label("• " + l, 14)
 		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -705,10 +709,15 @@ func _build_ops() -> void:
 			Profile.save()
 			_rebuild_tabs()
 			inv_panel.rebuild()))
-	var dep := UITheme.button("Deploy to the Perimeter", _deploy, 360)
+	var dep := UITheme.button("Deploy to the " + ("Everglades" if glades else "Perimeter"), _deploy, 360)
 	dep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	dep.custom_minimum_size.y = 48
 	ops_box.add_child(dep)
+
+func _pick_zone(id: String) -> void:
+	picked_zone = id
+	conditions = Raid.roll_conditions(Profile.raid_counter + 1, Profile.discoveries, id)
+	_build_ops()
 
 func _deploy() -> void:
 	var c := conditions

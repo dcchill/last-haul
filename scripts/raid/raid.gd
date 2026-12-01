@@ -45,25 +45,31 @@ const NAV_SYNC_TIMEOUT_MS := 60000
 const AI_SLEEP_DIST := 120.0
 const AI_WAKE_DIST := 100.0
 
+## The maps a raid can deploy to.
+const ZONE_IDS := ["perimeter", "everglades"]
+
 ## Rolls raid conditions for a given raid number. Geography never changes.
-static func roll_conditions(raid_no: int, discoveries: Array) -> Dictionary:
+static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perimeter") -> Dictionary:
+	var glades := zone_id == "everglades"
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("perimeter-%d" % raid_no)
+	r.seed = hash("%s-%d" % [zone_id, raid_no])
 	var pop: String = ["low", "medium", "medium", "high"][r.randi() % 4]
 	var drain := r.randf() < 0.5 or "survivor_diary" in discoveries
-	var ids: Array = ZonePerimeter.INSERTION_IDS
+	var ids: Array = ZoneEverglades.INSERTION_IDS if glades else ZonePerimeter.INSERTION_IDS
 	var insertion: String = ids[r.randi() % ids.size()]
 	var cond := {
+		"zone": zone_id,
 		"seed": r.randi(),
 		"population": pop,
 		"insertion": insertion,
-		"drain": drain,
+		"drain": drain and not glades,
 		"drain_known": "survivor_diary" in discoveries,
+		"airboat": glades and r.randf() < 0.5,
 		"time": "dusk" if r.randf() < 0.3 else "day",
 		"weather": "fog" if r.randf() < 0.25 else "clear",
 		"raid_no": raid_no,
 	}
-	cond["climate"] = Climate.roll(raid_no, cond.time)
+	cond["climate"] = Climate.roll(raid_no, cond.time, ZoneEverglades.BANNED_CLIMATES if glades else [])
 	return cond
 
 func setup(cond: Dictionary) -> void:
@@ -79,13 +85,15 @@ func _ready() -> void:
 	ballistics = Ballistics.new()
 	ballistics.name = "Ballistics"
 	add_child(ballistics)
-	zone = make_zone()
+	zone = make_zone(String(conditions.get("zone", "perimeter")))
 	add_child(zone)
 	zone.build(rng, conditions)
 	thermal = ThermalWorld.new()
 	add_child(thermal)
 	thermal.setup(conditions, zone.thermal_rooms, headless_test)
 	thermal.link_doors(get_tree().get_nodes_in_group("doors"))
+	for w: WaterBody in get_tree().get_nodes_in_group(WaterBody.GROUP):
+		thermal.bodies.append(w)
 	# Test raids stay machine-free unless they ask for a real climate.
 	if not headless_test or conditions.get("climate_forced", false):
 		machines = ThermalMachines.new()
@@ -98,8 +106,9 @@ func _ready() -> void:
 		add_child(dbg)
 	_bake_navigation()
 
-static func make_zone() -> Zone:
-	return (load(ZonePerimeter.SCENE) as PackedScene).instantiate()
+static func make_zone(zone_id := "perimeter") -> Zone:
+	var path: String = ZoneEverglades.SCENE if zone_id == "everglades" else ZonePerimeter.SCENE
+	return (load(path) as PackedScene).instantiate()
 
 func _exit_tree() -> void:
 	if Game.raid == self:
@@ -129,7 +138,8 @@ static func _nav_template() -> NavigationMesh:
 ## size plus aligned bounds), so the regions connect into one walkable map.
 func _bake_navigation() -> void:
 	_nav_t0 = Time.get_ticks_msec()
-	var key := zone.nav_key()
+	var water := get_tree().get_nodes_in_group(WaterBody.GROUP)
+	var key := "%s#%d" % [zone.nav_key(), WaterBody.signature(water)]
 	if _nav_cache.has(key):
 		for nm in _nav_cache[key]:
 			_add_nav_region(nm)
@@ -137,6 +147,7 @@ func _bake_navigation() -> void:
 		return
 	var src := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(_nav_template(), src, zone)
+	WaterBody.carve(src, water)
 	var full := zone.nav_aabb()
 	var nx := maxi(1, ceili(full.size.x / NAV_TILE))
 	var nz := maxi(1, ceili(full.size.z / NAV_TILE))

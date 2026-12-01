@@ -210,3 +210,35 @@ static func shared() -> DPMConfig:
 			push_error("DPM: missing %s, using script defaults" % PATH)
 			_shared = DPMConfig.new()
 	return _shared
+
+@export_group("Water")
+## Feet depth at which the survivor starts and stops swimming. The gap stops flicker.
+@export var swim_enter_depth := 1.35
+@export var swim_exit_depth := 1.1
+## Feet depth when floating, which leaves the eyes just clear of the surface.
+@export var swim_float_depth := 1.48
+@export var swim_speed := 1.9
+@export var swim_fast_speed := 2.8
+@export var swim_vertical_speed := 1.4
+@export var swim_accel := 5.0
+## Extra braking per m/s above swimming speed, such as after a jump in.
+@export var swim_entry_drag := 3.0
+## Looking this far down (radians) while swimming forward ducks under.
+@export var swim_dive_pitch := 0.5
+## Load factor above which gear drags the swimmer down, and how hard (m/s).
+@export var swim_sink_load := 0.5
+@export var swim_sink_rate := 1.0
+@export var swim_overload_sink := 1.8
+@export var swim_exhausted_sink := 0.35
+## How far above the surface a bank can be and still be climbed from the water.
+@export var swim_climb_reach := 0.65
+@export var swim_stroke_interval := 1.1
+@export var swim_stroke_noise := 6.0
+@export var swim_fast_noise := 14.0
+## Stamina per second. Treading water at the surface recovers a little.
+@export var swim_stamina := 3.5
+@export var swim_fast_stamina := 11.0
+@export var swim_tread_regen := 5.0
+## Wading: slowdown begins here and is full at swimming depth.
+@export var wade_depth := 0.3
+@export var wade_speed_mult := 0.55

@@ -13,6 +13,7 @@ const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
 const FLAT_SHADER := preload("res://shaders/flat.gdshader")
 const MODEL_SHADER := preload("res://shaders/model.gdshader")
 const MODEL_TWO_SIDED_SHADER := preload("res://shaders/model_two_sided.gdshader")
+const WATER_SHADER := preload("res://shaders/water.gdshader")
 const GRIME_TEX := preload("res://assets/textures/grime.png")
 
 ## Desaturation applied to every tint except functional accents, so the world
@@ -35,6 +36,7 @@ const TEX := {
 	"brick": ["brick", 1.1, 1.0], "brick_pale": ["brick", 1.1, 1.0],
 	"asphalt": ["asphalt", 0.2, 1.0], "roof_felt": ["asphalt", 0.3, 0.8],
 	"dirt": ["dirt", 0.25, 1.0], "gravel": ["gravel", 0.4, 1.0],
+	"sand": ["sand", 0.3, 1.0],
 	"grass": ["ground", 0.15, 1.0], "grass_dry": ["ground", 0.15, 1.0],
 	"shingle": ["roof", 0.7, 1.0], "shingle_red": ["roof", 0.7, 1.0], "shingle_brown": ["roof", 0.7, 1.0],
 	"rust": ["rust", 0.5, 1.0],
@@ -47,6 +49,7 @@ const TEX := {
 	"steel_dark": ["metal_worn", 1.0, 0.4], "steel": ["metal_worn", 1.0, 0.4],
 	"brass": ["metal_worn", 1.0, 0.3], "chrome": ["metal_worn", 1.0, 0.25],
 	"wood": ["wood", 1.0, 1.0], "wood_dark": ["wood", 1.0, 1.0], "plywood": ["wood", 0.6, 0.7],
+	"driftwood": ["wood", 1.1, 0.8], "bark_palm": ["wood", 1.6, 0.7],
 	"cardboard": ["wood", 1.5, 0.35], "bark": ["wood", 1.2, 0.8], "bark_conifer": ["wood", 0.8, 0.5],
 	"wood_floor": ["wood_floor", 0.8, 1.0],
 	"carpet": ["carpet", 1.0, 1.0], "carpet_red": ["carpet", 1.0, 1.0],
@@ -58,7 +61,7 @@ const TEX := {
 	"vegetation": ["ground", 0.8, 0.6], "vegetation_dark": ["ground", 0.8, 0.6],
 }
 
-## key: [albedo, roughness, metallic, mode] — mode: "world" (world triplanar), "obj" (object triplanar), "flat"
+## key: [albedo, roughness, metallic, mode] — mode: "world" (world triplanar), "obj" (object triplanar), "flat", "foliage", "glass", "water"
 const DEFS := {
 	# Architecture and ground
 	"concrete": [Color(0.50, 0.50, 0.48), 0.92, 0.0, "world"],
@@ -73,7 +76,9 @@ const DEFS := {
 	"road_line": [Color(0.70, 0.62, 0.32), 0.85, 0.0, "flat"],
 	"dirt": [Color(0.33, 0.29, 0.22), 1.0, 0.0, "world"],
 	"gravel": [Color(0.42, 0.41, 0.38), 1.0, 0.0, "world"],
+	"sand": [Color(0.52, 0.45, 0.32), 1.0, 0.0, "world"],
 	"grass": [Color(0.30, 0.33, 0.23), 1.0, 0.0, "world"],
+	"water": [Color(0.10, 0.14, 0.12, 0.86), 0.12, 0.0, "water"],
 	"grass_dry": [Color(0.42, 0.40, 0.25), 1.0, 0.0, "world"],
 	"roof_felt": [Color(0.22, 0.22, 0.22), 0.95, 0.0, "world"],
 	# Metals
@@ -135,6 +140,17 @@ const DEFS := {
 	"needles_fir": [Color(0.34, 0.47, 0.20), 1.0, 0.0, "foliage"],
 	"needles_orange": [Color(0.82, 0.40, 0.17), 1.0, 0.0, "foliage"],
 	"needles_amber": [Color(0.68, 0.42, 0.14), 1.0, 0.0, "foliage"],
+	# Palms and wetland plants (TreeModels, PropsSwamp)
+	"bark_palm": [Color(0.36, 0.30, 0.22), 1.0, 0.0, "obj"],
+	"needles_palm": [Color(0.31, 0.39, 0.17), 1.0, 0.0, "foliage"],
+	"needles_palm_dry": [Color(0.46, 0.38, 0.20), 1.0, 0.0, "foliage"],
+	"sawgrass": [Color(0.33, 0.38, 0.17), 1.0, 0.0, "foliage"],
+	"sawgrass_dry": [Color(0.46, 0.41, 0.23), 1.0, 0.0, "foliage"],
+	"lilypad": [Color(0.24, 0.33, 0.16), 0.55, 0.0, "flat"],
+	"lilypad_brown": [Color(0.33, 0.30, 0.15), 0.6, 0.0, "flat"],
+	"lily_bloom": [Color(0.72, 0.68, 0.56), 0.8, 0.0, "flat"],
+	"duckweed": [Color(0.31, 0.38, 0.14), 0.7, 0.0, "flat"],
+	"driftwood": [Color(0.47, 0.43, 0.36), 1.0, 0.0, "obj"],
 	# Outbreak Perimeter: residential, civic and street finishes
 	"siding_white": [Color(0.64, 0.62, 0.55), 0.9, 0.0, "world"],
 	"siding_blue": [Color(0.40, 0.48, 0.54), 0.9, 0.0, "world"],
@@ -225,6 +241,12 @@ static func get_mat(key: String) -> Material:
 			fm.shader = FOLIAGE_SHADER
 			fm.set_shader_parameter("tint", tint(key))
 			m = fm
+		elif d[3] == "water":
+			var wm := ShaderMaterial.new()
+			wm.shader = WATER_SHADER
+			wm.set_shader_parameter("tint", tint(key))
+			wm.set_shader_parameter("ripple_tex", GRIME_TEX)
+			m = wm
 		elif d[3] == "glass":
 			var sm := StandardMaterial3D.new()
 			sm.albedo_color = tint(key)

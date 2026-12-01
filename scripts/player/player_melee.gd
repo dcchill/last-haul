@@ -40,7 +40,7 @@ func countering() -> bool:
 ## Starts a strike. Returns false when it can't be thrown right now.
 func request() -> bool:
 	var ready := _cd <= 0.0 or countering()
-	if not ready or player.dead or player.condition.using_item() or player.carrying_bulky():
+	if not ready or player.dead or player.condition.using_item() or player.carrying_bulky() or player.swimming():
 		return false
 	if player.weapons.state == "reloading":
 		return false

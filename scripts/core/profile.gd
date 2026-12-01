@@ -173,7 +173,8 @@ func apply_raid_result(result: Dictionary) -> void:
 	Infection.settle(infection)
 	LimbInjuries.treat(injuries, DPMConfig.shared().injury_settle, character.injury_floors())
 	health = minf(health, max_health())
-	for s in loadout.all_stacks_flat():
+	# The stash too, so nothing put away wet or cold stays that way.
+	for s in loadout.all_stacks_flat() + stash.stacks():
 		Reliability.settle_between_raids(s)
 	result["lost"] = lost
 	last_result = result

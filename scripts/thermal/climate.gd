@@ -14,8 +14,11 @@ class State:
 	var hour := 12.0
 
 ## Uses its own RNG so adding climate never shifts the other raid rolls.
-static func roll(raid_no: int, time: String) -> Dictionary:
-	var defs := ThermalDB.climates()
+## `banned` lists climate ids a zone can't have.
+static func roll(raid_no: int, time: String, banned: Array = []) -> Dictionary:
+	var defs := ThermalDB.climates().duplicate()
+	for id in banned:
+		defs.erase(id)
 	if defs.is_empty():
 		return ThermalDB.neutral_climate()
 	var r := RandomNumberGenerator.new()

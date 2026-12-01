@@ -478,7 +478,7 @@ static func _draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> v
 		_:
 			if TreeModels.is_tree(kind):
 				TreeModels.draw(kind, mk, cols, info)
-			elif not PropsUrban.draw(kind, mk, cols, info) and not PropsCatalog.draw(kind, mk, cols, info):
+			elif not PropsUrban.draw(kind, mk, cols, info) and not PropsSwamp.draw(kind, mk, cols, info) and not PropsCatalog.draw(kind, mk, cols, info):
 				push_warning("Props: unknown prop %s" % kind)
 				unknown[kind] = true
 				mk.box("cardboard", Vector3(0, 0.25, 0), Vector3(0.5, 0.5, 0.5))

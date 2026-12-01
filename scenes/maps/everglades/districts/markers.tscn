@@ -1,0 +1,354 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_insertion.gd" id="1_v0ciw"]
+[ext_resource type="Script" path="res://scripts/world/map/map_extraction.gd" id="2_smupw"]
+[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="3_ugusj"]
+[ext_resource type="Script" path="res://scripts/world/map/map_poi.gd" id="4_tqljj"]
+[ext_resource type="Script" path="res://scripts/world/map/map_region.gd" id="5_w8kcx"]
+[ext_resource type="Script" path="res://scripts/world/map/map_path.gd" id="6_yxb05"]
+
+[node name="Markers" type="Node3D" unique_id=940473303]
+
+[node name="Insertions" type="Node3D" parent="." unique_id=344790027]
+
+[node name="SwGrove" type="Node3D" parent="Insertions" unique_id=508963056]
+transform = Transform3D(0.4001416, 0, -0.9164533, 0, 1, 0, 0.9164533, 0, 0.4001416, -194.375, 0, 109)
+script = ExtResource("1_v0ciw")
+id = "sw_grove"
+
+[node name="HighwayNorth" type="Node3D" parent="Insertions" unique_id=1190357451]
+transform = Transform3D(-0.69845283, 0, -0.7156561, 0, 1, 0, 0.7156561, 0, -0.69845283, -189.875, 0, -94.5)
+script = ExtResource("1_v0ciw")
+id = "highway_north"
+
+[node name="HighwaySouth" type="Node3D" parent="Insertions" unique_id=1621725940]
+transform = Transform3D(0.6347394, 0, 0.77272624, 0, 1, 0, -0.77272624, 0, 0.6347394, 68.125, 0, 168.5)
+script = ExtResource("1_v0ciw")
+id = "highway_south"
+
+[node name="NorthBeach" type="Node3D" parent="Insertions" unique_id=1625300712]
+transform = Transform3D(-0.3051112, 0, 0.95231676, 0, 1, 0, -0.95231676, 0, -0.3051112, -21.375, 0, -129)
+script = ExtResource("1_v0ciw")
+id = "north_beach"
+
+[node name="SeGrove" type="Node3D" parent="Insertions" unique_id=1112647182]
+transform = Transform3D(0.43627346, 0, 0.8998141, 0, 1, 0, -0.8998141, 0, 0.43627346, 161.625, 0, 96.5)
+script = ExtResource("1_v0ciw")
+id = "se_grove"
+
+[node name="Extractions" type="Node3D" parent="." unique_id=1890387482]
+
+[node name="HighwayNorthExit" type="Node3D" parent="Extractions" unique_id=16923142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.375, 0, -108)
+script = ExtResource("2_smupw")
+id = "highway_north_exit"
+title = "North Highway Roadblock"
+zone_offset = Vector3(7, 0, 5.5)
+countdown = 12.0
+noise_radius = 45.0
+condition = "exit_north"
+
+[node name="HighwaySouthExit" type="Node3D" parent="Extractions" unique_id=14375009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.625, 0, 181)
+script = ExtResource("2_smupw")
+id = "highway_south_exit"
+title = "South Highway Roadblock"
+zone_offset = Vector3(-5, 0, -6)
+countdown = 12.0
+noise_radius = 45.0
+condition = "exit_south"
+
+[node name="AirboatLanding" type="Node3D" parent="Extractions" unique_id=688615370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.625, 0, 123.25)
+script = ExtResource("2_smupw")
+id = "airboat_landing"
+title = "Airboat Landing"
+zone_offset = Vector3(0, 0, -3.75)
+countdown = 15.0
+noise_radius = 80.0
+condition = "airboat"
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=1262251386]
+
+[node name="FootbridgeWestA" type="Node3D" parent="Landmarks" unique_id=1911713223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -142.625, 0.05, -71.75)
+script = ExtResource("3_ugusj")
+id = "footbridge_west_a"
+
+[node name="FootbridgeWestB" type="Node3D" parent="Landmarks" unique_id=92544094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -113.125, 0.05, -102.25)
+script = ExtResource("3_ugusj")
+id = "footbridge_west_b"
+
+[node name="FootbridgeEastA" type="Node3D" parent="Landmarks" unique_id=1397229612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.625, 0.05, 89.5)
+script = ExtResource("3_ugusj")
+id = "footbridge_east_a"
+
+[node name="FootbridgeEastB" type="Node3D" parent="Landmarks" unique_id=1673562639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.125, 0.05, 61.5)
+script = ExtResource("3_ugusj")
+id = "footbridge_east_b"
+
+[node name="HighwayBridgeA" type="Node3D" parent="Landmarks" unique_id=1844591194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.375, 0.05, 27)
+script = ExtResource("3_ugusj")
+id = "highway_bridge_a"
+
+[node name="HighwayBridgeB" type="Node3D" parent="Landmarks" unique_id=1482724034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.375, 0.05, 67)
+script = ExtResource("3_ugusj")
+id = "highway_bridge_b"
+
+[node name="FordIslandNorthA" type="Node3D" parent="Landmarks" unique_id=575121274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.125, 0.05, -85)
+script = ExtResource("3_ugusj")
+id = "ford_island_north_a"
+
+[node name="FordIslandNorthB" type="Node3D" parent="Landmarks" unique_id=1228221978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.875, 0.05, -69)
+script = ExtResource("3_ugusj")
+id = "ford_island_north_b"
+
+[node name="FordIslandSouthA" type="Node3D" parent="Landmarks" unique_id=1805878793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.875, 0.05, -44)
+script = ExtResource("3_ugusj")
+id = "ford_island_south_a"
+
+[node name="FordIslandSouthB" type="Node3D" parent="Landmarks" unique_id=2033214872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.375, 0.05, -22.5)
+script = ExtResource("3_ugusj")
+id = "ford_island_south_b"
+
+[node name="FordIslandEastA" type="Node3D" parent="Landmarks" unique_id=1025388085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.375, 0.05, -36.5)
+script = ExtResource("3_ugusj")
+id = "ford_island_east_a"
+
+[node name="FordIslandEastB" type="Node3D" parent="Landmarks" unique_id=132858878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.375, 0.05, -43.5)
+script = ExtResource("3_ugusj")
+id = "ford_island_east_b"
+
+[node name="FordEastA" type="Node3D" parent="Landmarks" unique_id=602160099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.125, 0.05, 151)
+script = ExtResource("3_ugusj")
+id = "ford_east_a"
+
+[node name="FordEastB" type="Node3D" parent="Landmarks" unique_id=1133292361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130.125, 0.05, 114.5)
+script = ExtResource("3_ugusj")
+id = "ford_east_b"
+
+[node name="Island" type="Node3D" parent="Landmarks" unique_id=1157945152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.875, 0.05, -61.25)
+script = ExtResource("3_ugusj")
+id = "island"
+
+[node name="RaidMap" type="Node3D" parent="." unique_id=1299904988]
+
+[node name="GulfColdStorage" type="Node3D" parent="RaidMap" unique_id=815221392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.875, 0, 12.5)
+script = ExtResource("4_tqljj")
+title = "Gulf Cold Storage"
+
+[node name="GulfColdStorageArea" type="Node3D" parent="RaidMap" unique_id=597657094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.875, 0, 12.5)
+script = ExtResource("5_w8kcx")
+title = "Gulf Cold Storage"
+size = Vector2(85, 82.5)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="NorthCamp" type="Node3D" parent="RaidMap" unique_id=1106001081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.875, 0, -123.75)
+script = ExtResource("4_tqljj")
+title = "North Camp"
+
+[node name="NorthCampArea" type="Node3D" parent="RaidMap" unique_id=1108701404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.875, 0, -123.75)
+script = ExtResource("5_w8kcx")
+title = "North Camp"
+size = Vector2(130, 67.5)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="HeronIsland" type="Node3D" parent="RaidMap" unique_id=117792841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.375, 0, -53.75)
+script = ExtResource("4_tqljj")
+title = "Heron Island"
+
+[node name="HeronIslandArea" type="Node3D" parent="RaidMap" unique_id=795399190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.375, 0, -53.75)
+script = ExtResource("5_w8kcx")
+title = "Heron Island"
+size = Vector2(60, 45)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="EastCamp" type="Node3D" parent="RaidMap" unique_id=1939800441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.625, 0, 10)
+script = ExtResource("4_tqljj")
+title = "East Camp"
+
+[node name="EastCampArea" type="Node3D" parent="RaidMap" unique_id=2017866593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.625, 0, 10)
+script = ExtResource("5_w8kcx")
+title = "East Camp"
+size = Vector2(140, 160)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="RangerStation" type="Node3D" parent="RaidMap" unique_id=373477546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.875, 0, 58.75)
+script = ExtResource("4_tqljj")
+title = "Ranger Station"
+
+[node name="RangerStationArea" type="Node3D" parent="RaidMap" unique_id=1651004936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.875, 0, 58.75)
+script = ExtResource("5_w8kcx")
+title = "Ranger Station"
+size = Vector2(75, 62.5)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="SouthPalms" type="Node3D" parent="RaidMap" unique_id=821967088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.875, 0, 142.5)
+script = ExtResource("4_tqljj")
+title = "South Palms"
+
+[node name="SouthPalmsArea" type="Node3D" parent="RaidMap" unique_id=1668372745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.875, 0, 142.5)
+script = ExtResource("5_w8kcx")
+title = "South Palms"
+size = Vector2(225, 75)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="Roads" type="Node3D" parent="RaidMap" unique_id=550356276]
+
+[node name="Track0" type="Node3D" parent="RaidMap/Roads" unique_id=666206934]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-195.875, -121.5, -184.875, -107, -172.375, -93.5, -157.375, -82.25, -145.375, -75, -141.375, -69.5, -144.125, -61, -150.875, -53, -157.375, -45.5, -157.625, -39.5, -153.375, -33.5, -143.875, -26.25, -134.375, -17.75, -129.625, -9.5, -128.875, -5.5)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track1" type="Node3D" parent="RaidMap/Roads" unique_id=942161210]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-129.375, -9, -127.625, 2.5, -124.375, 18, -123.375, 30.5, -126.625, 41.5, -135.125, 46.5, -150.375, 48.75, -165.375, 48.75, -176.375, 48)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track2" type="Node3D" parent="RaidMap/Roads" unique_id=180726467]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-127.125, -20.5, -131.625, -12.5, -129.375, -8.5)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track3" type="Node3D" parent="RaidMap/Roads" unique_id=1027187256]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-142.875, -71.5, -136.875, -77.75)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track4" type="Node3D" parent="RaidMap/Roads" unique_id=891246050]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-118.875, -96, -112.875, -105.5)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track5" type="Node3D" parent="RaidMap/Roads" unique_id=110760090]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-112.875, -105.5, -110.625, -112.5, -110.625, -120, -113.625, -128.75, -117.125, -134.75, -122.875, -145, -130.375, -154.5)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track6" type="Node3D" parent="RaidMap/Roads" unique_id=254283244]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-115.875, -134.25, -105.375, -131, -94.875, -127.25, -86.375, -123)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track7" type="Node3D" parent="RaidMap/Roads" unique_id=183347060]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-112.875, -105.5, -105.375, -113, -96.375, -120.5, -86.375, -123.75, -75.375, -121.25, -62.875, -114.75, -50.375, -106.25, -39.875, -98.75)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track8" type="Node3D" parent="RaidMap/Roads" unique_id=325591131]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-76.875, -121, -72.625, -124.25, -70.875, -127.5)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track9" type="Node3D" parent="RaidMap/Roads" unique_id=1508780191]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-74.625, -130.25, -65.875, -124.75)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track10" type="Node3D" parent="RaidMap/Roads" unique_id=1657311531]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(16.875, -73.5, 24.625, -62.5, 30.875, -51, 33.375, -37.5, 34.625, -20.5, 37.375, -6.5, 42.625, 10.75)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track11" type="Node3D" parent="RaidMap/Roads" unique_id=290199865]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(3.125, -20.5, 17.125, -12.5, 31.125, -2.25, 42.625, 10.75, 51.125, 25.25, 58.625, 37.5, 68.125, 48.5, 82.375, 59, 98.625, 65, 114.625, 68.75, 130.125, 71.75, 144.375, 78.25)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track12" type="Node3D" parent="RaidMap/Roads" unique_id=1601500442]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(97.875, 64.5, 102.375, 60, 103.625, 51.25, 107.625, 47.25)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track13" type="Node3D" parent="RaidMap/Roads" unique_id=879889342]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(99.875, 43.5, 115.375, 51.5)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track14" type="Node3D" parent="RaidMap/Roads" unique_id=2140741417]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(68.125, 48, 52.125, 68)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track15" type="Node3D" parent="RaidMap/Roads" unique_id=1766436186]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(33.875, 84, 30.625, 86.5, 19.625, 90, 5.125, 93.5, -4.875, 102, -11.375, 112.5)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track16" type="Node3D" parent="RaidMap/Roads" unique_id=1401375127]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-36.375, 46.75, -37.125, 60, -34.125, 70, -26.875, 80, -21.625, 88, -18.375, 97.5, -15.375, 111.25)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track17" type="Node3D" parent="RaidMap/Roads" unique_id=1126025727]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-26.625, 79, -24.875, 73.75, -14.875, 70.25, -2.875, 71.75, 3.625, 70)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="Track18" type="Node3D" parent="RaidMap/Roads" unique_id=1006412284]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-4.875, 65.5, 12.125, 73.25)
+width = 2.8
+color = Color(0.38, 0.3, 0.18, 0.8)
+
+[node name="CoastHighway" type="Node3D" parent="RaidMap/Roads" unique_id=712578792]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-260.375, -140, -222.875, -113.5, -187.875, -88, -162.875, -67.5, -138.875, -43.5, -123.375, -22.5, -112.375, -2, -102.375, 20.5, -88.625, 41.25, -70.375, 64, -47.875, 86.5, -24.875, 107, 0.125, 125, 27.625, 140.5, 54.625, 155.5, 74.625, 171, 87.125, 187.5, 102.625, 217.5)
+width = 11.0
+color = Color(0.32, 0.31, 0.29, 0.95)
+
+[node name="FootbridgeWest" type="Node3D" parent="RaidMap/Roads" unique_id=325830406]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(-138.375, -76, -116.875, -98)
+width = 4.0
+color = Color(0.5, 0.38, 0.2, 1)
+
+[node name="FootbridgeEast" type="Node3D" parent="RaidMap/Roads" unique_id=754147731]
+script = ExtResource("6_yxb05")
+points = PackedVector2Array(31.125, 86.5, 54.625, 65.25)
+width = 4.0
+color = Color(0.5, 0.38, 0.2, 1)

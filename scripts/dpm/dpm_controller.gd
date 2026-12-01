@@ -21,6 +21,7 @@ var _prone := false
 var _belly := false
 var _notice_cd := 0.0
 var _slide_noise := 0.0
+var _stroke_t := 0.0
 var _rise_done := false
 var _route_land := Vector3.ZERO
 var _route_top := 0.0
@@ -48,9 +49,14 @@ func step(dt: float, i: DPMIntent) -> void:
 	mods.evaluate(body, cfg)
 	var v0 := body.velocity
 	if s.action == Action.VAULT or s.action == Action.MANTLE:
+		s.water_depth = WaterBody.submersion(body.get_tree(), body.global_position)
 		_step_route(dt)
 	else:
-		_step_free(dt, i)
+		_update_water()
+		if s.swimming:
+			_step_swim(dt, i)
+		else:
+			_step_free(dt, i)
 	s.velocity = body.velocity
 	s.acceleration = (body.velocity - v0) / dt
 	_update_rotation(dt, i)
@@ -70,7 +76,7 @@ func _step_free(dt: float, i: DPMIntent) -> void:
 			s.slope_deg = rad_to_deg(acos(clampf(s.ground_normal.y, -1.0, 1.0)))
 		_coyote = cfg.coyote_time
 		if s.tick % cfg.surface_sample_ticks == 0:
-			s.surface = surfaces.lookup(env.surface_id(body.global_position))
+			s.surface = surfaces.lookup("water" if s.water_depth > 0.12 else env.surface_id(body.global_position))
 	else:
 		_coyote = maxf(0.0, _coyote - dt)
 	_jump_buffer = cfg.jump_buffer if i.jump_pressed else maxf(0.0, _jump_buffer - dt)
@@ -155,6 +161,9 @@ func _target_speed(i: DPMIntent) -> float:
 		base *= cfg.item_speed_mult
 	if _recovering():
 		base *= cfg.recover_speed_mult
+	if s.water_depth > cfg.wade_depth:
+		var wade := clampf((s.water_depth - cfg.wade_depth) / (cfg.swim_enter_depth - cfg.wade_depth), 0.0, 1.0)
+		base *= lerpf(1.0, cfg.wade_speed_mult, wade)
 	var n := i.move.normalized()
 	var fw := maxf(-n.y, 0.0)
 	var bk := maxf(n.y, 0.0)
@@ -220,6 +229,103 @@ func _slide(hv: Vector3, wish: Vector3, dt: float, i: DPMIntent) -> Vector3:
 			_prone = true
 		_belly = false
 	return dir * speed
+
+# ------------------------------------------------------------------ water
+
+func _update_water() -> void:
+	var s := state
+	s.water_depth = WaterBody.submersion(body.get_tree(), body.global_position)
+	if s.swimming:
+		if s.water_depth < cfg.swim_exit_depth:
+			s.swimming = false
+			s.swim_fast = false
+	elif s.water_depth >= cfg.swim_enter_depth:
+		_start_swim()
+
+func _start_swim() -> void:
+	var s := state
+	var impact := maxf(s.fall_speed, -body.velocity.y)
+	s.swimming = true
+	s.action = Action.NONE
+	s.sprinting = false
+	s.grounded = false
+	s.fall_speed = 0.0
+	_prone = false
+	_belly = false
+	_coyote = 0.0
+	_jump_buffer = 0.0
+	_step_carry = 0.0
+	_stroke_t = cfg.swim_stroke_interval
+	# Water takes the fall: no landing, no injury.
+	body.velocity.y *= 0.5
+	body.weapons.interrupt_for_swim()
+	body.condition.interrupt_for_swim()
+	if impact > 2.0:
+		Sfx.play("splash", clampf(impact - 14.0, -12.0, 0.0), 0.1)
+		Stimuli.emit(body.global_position, (8.0 + impact) * body.character.mod("noise_mult"), "footstep", body)
+
+## Free movement in three dimensions. Jump rises, crouch sinks, and looking down while
+## swimming forward ducks under. A heavy load, or no breath left to kick, drags you down.
+func _step_swim(dt: float, i: DPMIntent) -> void:
+	var s := state
+	s.grounded = false
+	s.sprinting = false
+	s.stance = Stance.STAND
+	_prone = false
+	if s.height < cfg.stand_height:
+		var h := minf(cfg.stand_height, s.height + cfg.height_rate * dt)
+		if env.clear_above(body.global_position, h):
+			_set_height(h)
+
+	if i.jump_pressed and s.water_depth <= cfg.swim_float_depth + 0.25:
+		var ahead := _wish(i).normalized() if i.move.length() > 0.1 else _forward(i)
+		if _try_route(ahead):
+			s.swimming = false
+			s.swim_fast = false
+			_step_route(dt)
+			return
+
+	s.swim_fast = i.sprint and i.move.length() > 0.3 and mods.can_sprint and not body.exhausted
+	var speed := (cfg.swim_fast_speed if s.swim_fast else cfg.swim_speed) * mods.speed * body.dev_speed_scale
+	var target := _wish(i) * speed
+	var under := s.water_depth > cfg.swim_float_depth + 0.2
+	var rise := 0.0
+	var steering := true
+	if i.jump_held:
+		rise = cfg.swim_vertical_speed
+	elif i.crouch:
+		rise = -cfg.swim_vertical_speed
+	elif i.move.y < -0.3 and (under or i.pitch < -cfg.swim_dive_pitch):
+		rise = sin(i.pitch) * speed
+		target *= cos(i.pitch)
+	else:
+		steering = false
+		rise = clampf((s.water_depth - cfg.swim_float_depth) * 1.5, -0.6, 0.5)
+	var sink := maxf(0.0, body.load_factor() - cfg.swim_sink_load) * cfg.swim_sink_rate
+	if body.exhausted:
+		sink += cfg.swim_exhausted_sink
+	if body.overloaded() or body.carrying_bulky():
+		sink = cfg.swim_overload_sink
+		_tell("Your load is dragging you under")
+	rise -= sink
+
+	var v := body.velocity
+	var rate := cfg.swim_accel + maxf(0.0, v.length() - speed) * cfg.swim_entry_drag
+	v = v.move_toward(Vector3(target.x, rise, target.z), rate * dt)
+	# Nobody swims up out of the water: rising stops at floating height.
+	if v.y > 0.0:
+		v.y = minf(v.y, maxf(0.0, s.water_depth - cfg.swim_float_depth) / dt)
+	body.velocity = v
+	body.move_and_slide()
+
+	_stroke_t -= dt
+	if _stroke_t <= 0.0 and (i.move.length() > 0.3 or steering):
+		_stroke_t = cfg.swim_stroke_interval * (0.65 if s.swim_fast else 1.0)
+		# Strokes under the surface are all but silent to anything above it.
+		if not under:
+			Sfx.play("swim_stroke", -8.0 if s.swim_fast else -14.0, 0.12)
+			var radius := cfg.swim_fast_noise if s.swim_fast else cfg.swim_stroke_noise
+			Stimuli.emit(body.global_position, radius * body.character.mod("noise_mult"), "footstep", body)
 
 # ------------------------------------------------------------------ requests
 
@@ -316,13 +422,18 @@ func _try_route(dir: Vector3) -> bool:
 	if s.stance == Stance.PRONE or _recovering():
 		return false
 	var feet := body.global_position
-	if not env.find_ledge(feet, dir, mods.max_ledge):
+	var reach := mods.max_ledge
+	# Floating, the feet hang far below the bank, so measure the reach from the surface.
+	if s.swimming and reach > 0.0:
+		reach = maxf(reach, s.water_depth + cfg.swim_climb_reach)
+	if not env.find_ledge(feet, dir, reach):
 		if env.ledge_fail == DPMEnv.Fail.NO_ROOM:
 			_tell("No room to climb")
 		return false
 	var cost := cfg.traverse_stamina * body.character.mod("traverse_stamina_mult")
 	var spent := body.character.flag("climb_spent") and body.stamina > 1.0
-	if body.stamina < cost and not spent:
+	# Hauling out of water is never refused for want of breath: it would be a death trap.
+	if body.stamina < cost and not spent and not s.swimming:
 		_tell("Too exhausted to climb")
 		return false
 	body._spend_stamina(cost)

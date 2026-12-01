@@ -29,6 +29,7 @@ wear.
 | `ground.png` | [Ground037](https://ambientcg.com/view?id=Ground037) |
 | `dirt.png` | [Ground079S](https://ambientcg.com/view?id=Ground079S) |
 | `gravel.png` | [Gravel023](https://ambientcg.com/view?id=Gravel023) |
+| `sand.png` | [Ground080](https://ambientcg.com/view?id=Ground080) |
 | `grime.png` | [SurfaceImperfections003](https://ambientcg.com/view?id=SurfaceImperfections003) (grime mask: white is clean, black is grime) |
 
 ## Story decals (`decals/`)

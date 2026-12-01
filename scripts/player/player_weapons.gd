@@ -342,6 +342,12 @@ func lower_for_item() -> void:
 func raise_after_item() -> void:
 	_lowered_for_item = false
 
+## Both hands go to swimming: a reload in progress is lost.
+func interrupt_for_swim() -> void:
+	_cancel_reload()
+	_burst_left = 0
+	ads_t = 0.0
+
 func interrupt_for_sprint() -> void:
 	if state == "reloading" and not _shell_loading:
 		return # magazine reloads continue while moving
@@ -857,7 +863,7 @@ func _animate(dt: float) -> void:
 	var move_amt := clampf(hv / Player.SPRINT, 0.0, 1.0)
 	var grounded := player.is_on_floor()
 	_sprint_w = move_toward(_sprint_w, 1.0 if player.sprinting else 0.0, dt * 4.5)
-	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item()) else 0.0, dt * 4.0)
+	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item() or player.swimming()) else 0.0, dt * 4.0)
 	var bob_amp := move_amt * (1.0 - e * 0.85) * (1.0 + _sprint_w * 0.9) * (1.0 if grounded else 0.2)
 	var b: float = player._bob_t
 	# Figure-eight: side-to-side once per stride, a dip on every footfall,

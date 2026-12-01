@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/zone_everglades.gd" id="1_206y3"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/districts/terrain.tscn" id="2_kv304"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/districts/ground.tscn" id="3_40pjs"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/districts/structures.tscn" id="4_uc1ir"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/districts/dressing.tscn" id="5_12h0v"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/districts/vegetation.tscn" id="6_iokxy"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/districts/markers.tscn" id="7_c8fm2"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/family_cabin.tscn" id="8_csaq4"]
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="9_mi73a"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/wreck_net_shed.tscn" id="10_5641h"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/wreck_smokehouse.tscn" id="11_55qa4"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/bunkhouse.tscn" id="12_lfgxg"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/boat_shed.tscn" id="13_wkmeq"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/gulf_lodge.tscn" id="14_irwwv"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/wreck_tip_shack.tscn" id="15_f30vb"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/bait_marina.tscn" id="16_kxnow"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/cook_shack.tscn" id="17_p112y"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/wreck_roadside_shack.tscn" id="18_rpaly"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/ranger_station.tscn" id="19_725lr"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/cold_store.tscn" id="20_tpass"]
+
+[node name="Everglades" type="Node3D" unique_id=740821437]
+script = ExtResource("1_206y3")
+
+[node name="Terrain" type="Node3D" parent="." unique_id=1171892499 instance=ExtResource("2_kv304")]
+
+[node name="Ground" type="Node3D" parent="." unique_id=1265978550 instance=ExtResource("3_40pjs")]
+
+[node name="Structures" type="Node3D" parent="." unique_id=157795692 instance=ExtResource("4_uc1ir")]
+
+[node name="Dressing" type="Node3D" parent="." unique_id=388263087 instance=ExtResource("5_12h0v")]
+
+[node name="Vegetation" type="Node3D" parent="." unique_id=423933392 instance=ExtResource("6_iokxy")]
+
+[node name="Markers" type="Node3D" parent="." unique_id=940473303 instance=ExtResource("7_c8fm2")]
+
+[node name="Buildings" type="Node3D" parent="." unique_id=528129575]
+
+[node name="East" type="Node3D" parent="Buildings" unique_id=596499493]
+
+[node name="Family Cabin" type="Node3D" parent="Buildings/East" unique_id=1749795193 instance=ExtResource("8_csaq4")]
+transform = Transform3D(0.5717926, 0, -0.8203982, 0, 1, 0, 0.8203982, 0, 0.5717926, 16.125, 0, -59.75)
+script = ExtResource("9_mi73a")
+map_title = "Family Cabin"
+footprint = Rect2(-10, -5.75, 20, 11.5)
+
+[node name="Wrecked Net Shed" type="Node3D" parent="Buildings/East" unique_id=1359947698 instance=ExtResource("10_5641h")]
+transform = Transform3D(0.24615385, 0, -0.9692308, 0, 1, 0, 0.9692308, 0, 0.24615385, 38.375, 0, -52.75)
+script = ExtResource("9_mi73a")
+map_title = "Wrecked Net Shed"
+footprint = Rect2(-8, -5, 16, 10)
+ruin = true
+
+[node name="Burnt Smokehouse" type="Node3D" parent="Buildings/East" unique_id=741356816 instance=ExtResource("11_55qa4")]
+transform = Transform3D(0.88409495, 0, -0.46730733, 0, 1, 0, 0.46730733, 0, 0.88409495, 16.375, 0, -21.25)
+script = ExtResource("9_mi73a")
+map_title = "Burnt Smokehouse"
+footprint = Rect2(-10, -4.5, 20, 9)
+ruin = true
+
+[node name="Crew Bunkhouse" type="Node3D" parent="Buildings/East" unique_id=1385819953 instance=ExtResource("12_lfgxg")]
+transform = Transform3D(0.09842096, 0, -0.99514484, 0, 1, 0, 0.99514484, 0, 0.09842096, 43.625, 0, -19.75)
+script = ExtResource("9_mi73a")
+map_title = "Crew Bunkhouse"
+footprint = Rect2(-11.5, -5.5, 23, 11)
+
+[node name="Boat Repair Shed" type="Node3D" parent="Buildings/East" unique_id=1843043246 instance=ExtResource("13_wkmeq")]
+transform = Transform3D(0.49026126, 0, -0.87157553, 0, 1, 0, 0.87157553, 0, 0.49026126, 67.375, 0, 13.5)
+script = ExtResource("9_mi73a")
+map_title = "Boat Repair Shed"
+footprint = Rect2(-16, -9, 32, 18)
+
+[node name="Gulf Lodge Motel" type="Node3D" parent="Buildings/East" unique_id=1191981637 instance=ExtResource("14_irwwv")]
+transform = Transform3D(0.90015924, 0, -0.43556094, 0, 1, 0, 0.43556094, 0, 0.90015924, 129.125, 0, 54.25)
+script = ExtResource("9_mi73a")
+map_title = "Gulf Lodge Motel"
+footprint = Rect2(-43, -10.5, 64.5, 19.5)
+
+[node name="Northwest" type="Node3D" parent="Buildings" unique_id=513102980]
+
+[node name="Collapsed Pier Shack" type="Node3D" parent="Buildings/Northwest" unique_id=580836765 instance=ExtResource("15_f30vb")]
+transform = Transform3D(0.5700816, 0, -0.8215881, 0, 1, 0, 0.8215881, 0, 0.5700816, -118.125, 0, -151.25)
+script = ExtResource("9_mi73a")
+map_title = "Collapsed Pier Shack"
+footprint = Rect2(-7.5, -4.5, 15, 9)
+ruin = true
+
+[node name="Bait & Tackle Marina Store" type="Node3D" parent="Buildings/Northwest" unique_id=2025714842 instance=ExtResource("16_kxnow")]
+transform = Transform3D(0.84459174, 0, -0.5354109, 0, 1, 0, 0.5354109, 0, 0.84459174, -51.375, 0, -122.5)
+script = ExtResource("9_mi73a")
+map_title = "Bait & Tackle Marina Store"
+footprint = Rect2(-27.5, -7.5, 44, 15)
+
+[node name="Cook Shack" type="Node3D" parent="Buildings/Northwest" unique_id=1577665511 instance=ExtResource("17_p112y")]
+transform = Transform3D(0.84646076, 0, -0.53245115, 0, 1, 0, 0.53245115, 0, 0.84646076, -71.625, 0, -108.75)
+script = ExtResource("9_mi73a")
+map_title = "Cook Shack"
+footprint = Rect2(-9, -5.5, 18, 11)
+
+[node name="Boarded Roadside Shack" type="Node3D" parent="Buildings/Northwest" unique_id=1135431348 instance=ExtResource("18_rpaly")]
+transform = Transform3D(0.6321267, 0, -0.77486503, 0, 1, 0, 0.77486503, 0, 0.6321267, -187.125, 0, -120.25)
+script = ExtResource("9_mi73a")
+map_title = "Boarded Roadside Shack"
+footprint = Rect2(-6, -4, 12, 8)
+ruin = true
+
+[node name="South" type="Node3D" parent="Buildings" unique_id=490534203]
+
+[node name="Wildlife Ranger Station" type="Node3D" parent="Buildings/South" unique_id=1411894612 instance=ExtResource("19_725lr")]
+transform = Transform3D(0.9007687, 0, -0.43429917, 0, 1, 0, 0.43429917, 0, 0.9007687, -6.375, 0, 54.5)
+script = ExtResource("9_mi73a")
+map_title = "Wildlife Ranger Station"
+footprint = Rect2(-15.5, -10, 46.5, 20)
+
+[node name="Warehouse" type="Node3D" parent="Buildings" unique_id=1352730776]
+
+[node name="Gulf Cold Storage" type="Node3D" parent="Buildings/Warehouse" unique_id=408036155 instance=ExtResource("20_tpass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -173.625, 0, 16.25)
+script = ExtResource("9_mi73a")
+map_title = "Gulf Cold Storage"
+footprint = Rect2(-36, -29.25, 72, 58.5)

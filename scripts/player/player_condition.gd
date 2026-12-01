@@ -13,11 +13,23 @@ const SPASM_WARNING := 1.6
 ## Loud world sounds that can overwhelm HELIX-heightened hearing.
 const OVERLOAD_KINDS := ["gunshot", "scream", "roar", "door_bash", "machinery", "slam"]
 
+## Breath: seconds a rested survivor floating still can hold it.
+const BREATH_S := 30.0
+## Oxygen percent recovered per second with the head above water.
+const OXYGEN_RECOVER := 40.0
+const OXYGEN_LOW := 35.0
+const DROWN_DPS := 9.0
+
 var player: Player
 var bleeding := false
 ## Dev console cheat: nothing hurts, bleeds, infects or kills.
 var god_mode := false
 var damage_taken := 0.0
+## 0..100. Drains with the head under water; at 0 the survivor is drowning.
+var oxygen := 100.0
+var underwater := false
+var _bubble_t := 0.0
+var _underwater_loop: AudioStreamPlayer = null
 var _heal_pool := 0.0
 var _heal_rate := 0.0
 var drowsy := 0.0
@@ -117,6 +129,7 @@ func _process(dt: float) -> void:
 		Profile.health = minf(max_health(), Profile.health + h)
 	drowsy = maxf(0.0, drowsy - dt)
 	_reaction = maxf(0.0, _reaction - dt)
+	_update_breath(dt)
 	_update_item_use(dt)
 	_update_cough(dt)
 	_update_overload(dt)
@@ -213,6 +226,8 @@ func kill(cause: String) -> void:
 
 func can_use(stack: ItemStack) -> String:
 	var d := stack.def()
+	if player != null and player.swimming():
+		return "Not while swimming"
 	if using_stack != null:
 		return "Already using an item"
 	var frozen := ItemThermal.blocked(stack)
@@ -233,6 +248,11 @@ func can_use(stack: ItemStack) -> String:
 	if d.has("maintenance"):
 		return "" if player.weapons.stack != null else "Draw a weapon to service it"
 	return "Can't use this"
+
+## Whatever was in the survivor's hands is put away to swim.
+func interrupt_for_swim() -> void:
+	if using_stack != null:
+		_cancel_item("Interrupted")
 
 ## Starts using a carried medical/treatment item. Returns "" on success.
 func start_use(stack: ItemStack) -> String:
@@ -365,6 +385,59 @@ func quick_use(pred: Callable, missing_text: String) -> void:
 		return
 	start_use(s)
 
+# ------------------------------------------------------------------ breath
+
+func _head_underwater() -> bool:
+	if player.dpm == null or player.noclip or not player.is_inside_tree():
+		return false
+	var eye := player.global_position + Vector3.UP * player.dpm.state.eye
+	return WaterBody.submersion(player.get_tree(), eye) > 0.0
+
+## How fast breath is used, in percent per second. Effort and exhaustion cost more.
+func oxygen_drain() -> float:
+	var m := 1.0
+	if player.dpm.state.swim_fast:
+		m += 0.8
+	elif player.move_input.length() > 0.3:
+		m += 0.25
+	if player.exhausted:
+		m *= 1.5
+	return 100.0 / BREATH_S * m
+
+func _update_breath(dt: float) -> void:
+	var was := underwater
+	underwater = _head_underwater()
+	if underwater != was:
+		_set_underwater_audio(underwater)
+		if not underwater and oxygen < 60.0:
+			Sfx.play("breath_heavy", -6.0, 0.05)
+	if not underwater:
+		oxygen = minf(100.0, oxygen + OXYGEN_RECOVER * dt)
+		return
+	var before := oxygen
+	oxygen = maxf(0.0, oxygen - oxygen_drain() * dt)
+	if before >= OXYGEN_LOW and oxygen < OXYGEN_LOW:
+		notice.emit("You're running out of air", "warn")
+	if oxygen > 0.0:
+		return
+	if before > 0.0:
+		_bubble_t = 0.0
+		notice.emit("You're drowning", "danger")
+	_bubble_t -= dt
+	if _bubble_t <= 0.0:
+		_bubble_t = 1.3
+		Sfx.play("drown_bubbles", -4.0, 0.1)
+	_hurt_raw(DROWN_DPS * dt, "drowning")
+
+func _set_underwater_audio(on: bool) -> void:
+	if on and _underwater_loop == null:
+		_underwater_loop = Sfx.make_loop("underwater_loop", -10.0)
+		add_child(_underwater_loop)
+	elif on:
+		_underwater_loop.play()
+	elif _underwater_loop != null:
+		_underwater_loop.stop()
+
 # ------------------------------------------------------------------ symptoms
 
 func _reset_cough() -> void:
@@ -415,7 +488,7 @@ func _update_overload(dt: float) -> void:
 
 ## Overload and some after-effects dull hearing. One owner for the bus filter.
 func _update_muffle() -> void:
-	var want := overload > 0.0 or hx("muffled") > 0.0
+	var want := overload > 0.0 or underwater or hx("muffled") > 0.0
 	if want != _muffled:
 		_muffled = want
 		Sfx.set_muffled(want)

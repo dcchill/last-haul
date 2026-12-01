@@ -397,15 +397,21 @@ func _view_infected_hitboxes() -> void:
 
 ## raid:x,y,z,yaw,pitch[,flags]  flags: f=flashlight, i=inventory, m=map, e=spawn infected nearby, d=debug,
 ##   F=freeze the player (aerial shots), p=print PERF, D=dusk, O=fog weather, X=screen treatment off, K=blocky upscale
+## LH_ZONE picks the map for raid and plan views; the perimeter by default.
+static func _zone_id() -> String:
+	var id := OS.get_environment("LH_ZONE")
+	return id if id != "" else "perimeter"
+
 ## Top-down floor plans of the real map, cut just below the ceiling.
 ## Spec: name:center_x:center_z:width_m:floor_y entries separated by ";". Each is saved
-## beside the output file as <out>_<name>.png.
+## beside the output file as <out>_<name>.png. A floor_y of "sky" gives an uncut aerial
+## view; the image height then covers width x height / width of the window.
 func _view_plans(spec: String) -> void:
 	Profile.save_path = "user://shot_profile.json"
 	Profile.new_profile()
 	var r := Raid.new()
 	r.headless_test = true
-	r.setup(Raid.roll_conditions(1, []))
+	r.setup(Raid.roll_conditions(1, [], _zone_id()))
 	add_child(r)
 	while not r.started:
 		await get_tree().process_frame
@@ -469,7 +475,12 @@ func _view_plans(spec: String) -> void:
 		cam.size = float(f[3]) * float(get_viewport().get_visible_rect().size.y) / float(get_viewport().get_visible_rect().size.x)
 		cam.global_position = Vector3(float(f[1]), float(f[4]) + 2.05, float(f[2]))
 		# Lay this floor's wall sections just under the cut plane.
-		var floor_y := float(f[4])
+		var sky := f[4] == "sky"
+		var floor_y := 0.0 if sky else float(f[4])
+		cam.far = 400.0 if sky else 4.0
+		mmi.visible = not sky
+		if sky:
+			cam.global_position.y = 150.0
 		for i in xforms.size():
 			var x := xforms[i]
 			var on_floor := wall_heights[i] > floor_y + 0.2 and wall_heights[i] < floor_y + 3.4
@@ -495,7 +506,7 @@ func _view_raid(spec: String) -> void:
 			Profile.loadout.equip("primary", w)
 	var main: Node = load("res://scripts/core/main.gd").new()
 	add_child(main)
-	var cond := Raid.roll_conditions(1, [])
+	var cond := Raid.roll_conditions(1, [], _zone_id())
 	cond.weather = "fog" if "O" in wflags else "clear"
 	cond.time = "dusk" if "D" in wflags else "day"
 	# X: review with the screen treatment off (not saved to the user's settings).

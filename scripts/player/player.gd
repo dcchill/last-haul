@@ -296,7 +296,9 @@ func _physics_process(dt: float) -> void:
 
 	# Stamina
 	var lf := clampf(load_factor(), 0.0, 1.0)
-	if sprinting and hv.length() > 0.5:
+	if swimming():
+		_swim_stamina(dt, intent, lf)
+	elif sprinting and hv.length() > 0.5:
 		var drain := 13.0 * (1.0 + lf) * bulky_mult(1.5) * helix.mod("sprint_drain_mult") * thermal.sprint_drain_mult() * LimbInjuries.drain_mult(condition.felt_injuries()) * character.mod("sprint_drain_mult")
 		_spend_stamina(drain * dt)
 	else:
@@ -347,6 +349,7 @@ func set_noclip(on: bool) -> void:
 	dpm.state.grounded = false
 	dpm.state.sprinting = false
 	dpm.state.fall_speed = 0.0
+	dpm.state.swimming = false
 	sprinting = false
 
 ## Free flight along the view in place of the movement solver. Makes no noise.
@@ -375,9 +378,22 @@ func _spend_stamina(n: float) -> void:
 		exhausted = true
 		Sfx.play("breath_heavy", -10.0)
 
-## Mid-vault or mid-climb: the hands are busy and the weapon cannot be used.
+## Mid-vault, mid-climb or swimming: the hands are busy and the weapon cannot be used.
 func traversing() -> bool:
-	return dpm != null and dpm.state.action in [DPMState.Action.VAULT, DPMState.Action.MANTLE]
+	return dpm != null and (dpm.state.swimming or dpm.state.action in [DPMState.Action.VAULT, DPMState.Action.MANTLE])
+
+func swimming() -> bool:
+	return dpm != null and dpm.state.swimming
+
+## Swimming costs breath; floating still at the surface gets a little back.
+func _swim_stamina(dt: float, i: DPMIntent, lf: float) -> void:
+	var cfg := dpm.cfg
+	if i.move.length() > 0.3 or i.jump_held or i.crouch:
+		if stamina > 0.0:
+			var rate := cfg.swim_fast_stamina if dpm.state.swim_fast else cfg.swim_stamina
+			_spend_stamina(rate * (1.0 + lf) * character.mod("sprint_drain_mult") * dt)
+	elif dpm.state.water_depth <= cfg.swim_float_depth + 0.2:
+		stamina = minf(max_stamina, stamina + cfg.swim_tread_regen * dt)
 
 func _toggle_dpm_debug() -> void:
 	if _dpm_debug != null:
