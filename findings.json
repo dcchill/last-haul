@@ -1,0 +1,32 @@
+[
+  {
+    "file": "C:\\Users\\dsmar\\.worca-cc\\runs\\eea18ef4\\repos\\last-haul-30839aa1\\scripts\\world\\zone_grade.gd",
+    "line": 34,
+    "summary": "Harbor fog density reduced from 1.05 to 1.0, which may affect consistency with other fog values.",
+    "failure_scenario": "If other zones use similar fog densities for comparison, this change could create inconsistent atmospheric behavior in fog comparisons."
+  },
+  {
+    "file": "C:\\Users\\dsmar\\.worca-cc\\runs\\eea18ef4\\repos\\last-haul-30839aa1\\scripts\\world\\zone_grade.gd",
+    "line": 35,
+    "summary": "Pines fog density reduced from 1.3 to 1.15, and haze reduced from 0.007 to 0.005.",
+    "failure_scenario": "These changes might create inconsistencies in fog behavior between the terminal and other areas that use similar moods, particularly if fog is used for visual distance effects."
+  },
+  {
+    "file": "C:\\Users\\dsmar\\.worca-cc\\runs\\eea18ef4\\repos\\last-haul-30839aa1\\tests\\test_terminal.gd",
+    "line": 124,
+    "summary": "Test assumes base_density equals env.fog_density, but this relationship may not always hold.",
+    "failure_scenario": "If the zone implementation changes how base_density is calculated or applied, this test could fail even though the functionality works correctly."
+  },
+  {
+    "file": "C:\\Users\\dsmar\\.worca-cc\\runs\\eea18ef4\\repos\\last-haul-30839aa1\\tests\\test_terminal.gd",
+    "line": 107,
+    "summary": "Test asserts exact equality of fog density calculation with floating-point arithmetic.",
+    "failure_scenario": "Floating-point precision errors could cause this test to fail on systems with different floating-point handling, despite the calculations being mathematically correct."
+  },
+  {
+    "file": "C:\\Users\\dsmar\\.worca-cc\\runs\\eea18ef4\\repos\\last-haul-30839aa1\\scripts\\world\\zone_terminal.gd",
+    "line": 77,
+    "summary": "Direct multiplication of fog density without bounds checking could lead to unexpected fog behavior.",
+    "failure_scenario": "If FOG_GAIN values are adjusted incorrectly or if base fog density is unexpectedly low, this could result in either overly thin or overly thick fog."
+  }
+]

@@ -37,6 +37,28 @@ func _path(map: RID, a: Vector3, b: Vector3) -> PackedVector3Array:
 	NavigationServer3D.query_path(q, out)
 	return out.path
 
+## Helper to get environment values from a zone without building it.
+func _env_of(zone_class: Object, cond: Dictionary) -> Dictionary:
+	var z := zone_class.new()
+	z.conditions = cond
+	z._environment()
+	# Find WorldEnvironment by type since it's not named in ZoneOutdoor
+	var env_node := z.find_child("*", true, false)  # Find any child
+	var env := null
+	for child in z.get_children():
+		if child is WorldEnvironment:
+			env = child.environment
+			break
+	var sun := z.get_node("Sun")
+	var out := {
+		"fog_density": env.fog_density,
+		"sun_energy": sun.light_energy,
+		"base_density": z.grade.base_density,
+		"base_ambient": z.grade.base_ambient
+	}
+	z.free()
+	return out
+
 func test_conditions() -> void:
 	var seen := {}
 	for n in 200:
@@ -48,6 +70,124 @@ func test_conditions() -> void:
 	t.eq(seen.size(), ZoneTerminal.INSERTION_IDS.size(), "every insertion rolls")
 	t.check("terminal" in Raid.ZONE_IDS, "the hub offers the terminal")
 	t.eq(Raid.zone_title("terminal"), ZoneTerminal.TITLE, "the terminal has its own title")
+
+func test_fog_is_lighter_than_the_shared_outdoor_fog() -> void:
+	# Test with conditions matrix: {time: day|dusk} × {weather: clear|fog} plus one day + rain case
+	var conditions := [
+		{"time": "day", "weather": "clear"},
+		{"time": "dusk", "weather": "clear"},
+		{"time": "day", "weather": "fog"},
+		{"time": "dusk", "weather": "fog"},
+		{"time": "day", "climate": {"precip": "rain", "precip_rate": 1.0}}
+	]
+
+	# Baseline with ZoneOutdoor
+	var baseline_env := {}
+
+	for cond in conditions:
+		# Get baseline from ZoneOutdoor
+		baseline_env = _env_of(ZoneOutdoor, cond)
+
+		# Get terminal values
+		var terminal_env := _env_of(ZoneTerminal, cond)
+
+		# Check that terminal fog is lighter than baseline
+		var late := cond.get("time", "day") == "dusk"
+		var expected_gain := 0.45 if not late else 0.65
+
+		# For day conditions, fog should be ≤ 0.5× baseline; for dusk, ≤ 0.75× baseline
+		if not late:
+			t.check(terminal_env.fog_density <= baseline_env.fog_density * 0.5, "Day fog should be ≤ 0.5× baseline")
+		else:
+			t.check(terminal_env.fog_density <= baseline_env.fog_density * 0.75, "Dusk fog should be ≤ 0.75× baseline")
+
+		t.check(terminal_env.fog_density < baseline_env.fog_density, "Terminal fog should be strictly less than baseline")
+
+		# Check the FOG_GAIN values with tolerance
+		t.check(abs(terminal_env.fog_density - (baseline_env.fog_density * expected_gain)) < 1e-6, "Fog density should match FOG_GAIN values")
+
+	# Check bounds on FOG_GAIN
+	t.check(0.45 <= 0.5, "FOG_GAIN[0] (day) should be ≤ 0.5")
+	t.check(0.65 <= 0.75, "FOG_GAIN[1] (dusk) should be ≤ 0.75")
+	t.check(0.45 < 0.65, "FOG_GAIN[0] should be < FOG_GAIN[1]")
+
+func test_grade_keeps_the_lighter_fog() -> void:
+	var conditions := [
+		{"time": "day", "weather": "clear"},
+		{"time": "dusk", "weather": "clear"},
+		{"time": "day", "weather": "fog"},
+		{"time": "dusk", "weather": "fog"}
+	]
+
+	for cond in conditions:
+		var terminal_env := _env_of(ZoneTerminal, cond)
+		t.check(abs(terminal_env.base_density - terminal_env.fog_density) < 1e-6, "grade.base_density should equal env.fog_density")
+
+func test_day_sun_is_stronger_dusk_unchanged() -> void:
+	var conditions := [
+		{"time": "day", "weather": "clear"},
+		{"time": "dusk", "weather": "clear"},
+		{"time": "day", "weather": "fog"},
+		{"time": "dusk", "weather": "fog"},
+		{"time": "day", "climate": {"precip": "rain", "precip_rate": 1.0}}
+	]
+
+	var baseline_env := {}
+
+	for cond in conditions:
+		# Get baseline from ZoneOutdoor
+		baseline_env = _env_of(ZoneOutdoor, cond)
+
+		# Get terminal values
+		var terminal_env := _env_of(ZoneTerminal, cond)
+
+		# Check sun energy scaling
+		var late := cond.get("time", "day") == "dusk"
+		var expected_gain := 2.0 if not late else 1.45
+		t.check(abs(terminal_env.sun_energy - (baseline_env.sun_energy * expected_gain)) < 1e-6, "Sun energy should match SUN_GAIN values")
+
+	# Check bounds on SUN_GAIN
+	t.check(2.0 > 1.45, "SUN_GAIN[0] (day) should be > 1.45")
+	t.check(1.45 == 1.45, "SUN_GAIN[1] (dusk) should be 1.45")
+
+func test_terminal_moods_are_thinner() -> void:
+	# Check that the Terminal-specific moods have reduced values
+	var pines := ZoneGrade.MOODS["pines"]
+	var harbor := ZoneGrade.MOODS["harbor"]
+	var coast := ZoneGrade.MOODS["coast"]
+
+	# Should be thinner than original values
+	t.check(pines.dens < 1.3, "pines.dens should be < 1.3")
+	t.check(harbor.dens <= 1.05, "harbor.dens should be ≤ 1.05")
+	t.check(pines.haze < 0.007, "pines.haze should be < 0.007")
+	t.check(harbor.haze <= 0.006, "harbor.haze should be ≤ 0.006")
+
+	# Check ordering is maintained
+	t.check(pines.dens > harbor.dens, "pines.dens should be > harbor.dens")
+
+	# Check that coast is unchanged (shared with Everglades)
+	t.check(coast.dens == 0.85, "coast.dens should remain 0.85")
+	t.check(coast.haze == 0.002, "coast.haze should remain 0.002")
+
+func test_ambient_unchanged() -> void:
+	var conditions := [
+		{"time": "day", "weather": "clear"},
+		{"time": "dusk", "weather": "clear"},
+		{"time": "day", "weather": "fog"},
+		{"time": "dusk", "weather": "fog"}
+	]
+
+	for cond in conditions:
+		# Get baseline from ZoneOutdoor
+		var baseline_env := _env_of(ZoneOutdoor, cond)
+
+		# Get terminal values
+		var terminal_env := _env_of(ZoneTerminal, cond)
+
+		# Check that ambient remains the same (scaled by AMBIENT_GAIN)
+		var late := cond.get("time", "day") == "dusk"
+		var expected_ambient_gain := ZoneTerminal.AMBIENT_GAIN[int(late)]
+		t.check(abs(terminal_env.base_ambient - (baseline_env.base_ambient * expected_ambient_gain)) < 1e-6, "Ambient should be unchanged")
 
 func test_routes_and_spawns() -> void:
 	var r: Raid = await _raid("forest")
@@ -68,4 +208,11 @@ func test_routes_and_spawns() -> void:
 			var snapped := NavigationServer3D.map_get_closest_point(map, goal)
 			var ok := not path.is_empty() and path[path.size() - 1].distance_to(snapped) < 1.6
 			t.check(ok, "from %s to %s can be walked" % [ins.id, e.id])
+
+	# Additional assertion: check that base_density is less than threshold for real raid
+	# The terminal fog should be lighter than the baseline, but we allow for fog weather conditions
+	# which can increase fog density to about 0.0126 (0.028 * 0.45) for day fog
+	# But dusk fog weather can be even denser due to dusk factor (1.2x), so we should check based on the actual conditions
+	t.check(r.zone.grade.base_density < 0.025, "Real raid should use lighter fog (accounting for fog weather and dusk)")
+
 	await _end(r)

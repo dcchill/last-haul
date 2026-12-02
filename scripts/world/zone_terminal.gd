@@ -8,6 +8,10 @@ extends ZoneOutdoor
 
 ## Sky light over the shared overcast, by day and at dusk.
 const AMBIENT_GAIN := [1.4, 1.9]
+## Depth-fog multiplier over the shared outdoor fog, by day and at dusk, because this is a long-range map.
+const FOG_GAIN := [0.45, 0.65]
+## Sun multiplier over the shared sky look, by day and at dusk.
+const SUN_GAIN := [2.0, 1.45]
 const SCENE := "res://scenes/maps/shipping_terminal/shipping_terminal.tscn"
 const BOUNDS := Rect2(-231.25, -200.0, 462.5, 400.0)
 const TITLE := "Shipping Terminal"
@@ -56,19 +60,23 @@ func districts() -> Array:
 
 ## The shared overcast sky, with a lower sun off the water so the container stacks and
 ## warehouses throw long shadows and stand apart, and more sky light in the shade: the
-## open concrete and steel otherwise flatten into one dark mass.
+## open concrete and steel otherwise flatten into one dark mass. Lighter fog for long sight lines and stronger day sun.
 func _environment() -> void:
 	super._environment()
 	var late: bool = conditions.get("time", "day") == "dusk"
 	var sun := get_node("Sun") as DirectionalLight3D
 	sun.rotation_degrees = Vector3(-26, -154, 0) if not late else Vector3(-9, -112, 0)
-	sun.light_energy *= 1.45
+	sun.light_energy *= SUN_GAIN[int(late)]
 	sun.light_color = sun.light_color.lerp(Color(1.0, 0.86, 0.66), 0.35)
 	for child in get_children():
 		if child is WorldEnvironment:
 			var env: Environment = (child as WorldEnvironment).environment
 			env.tonemap_exposure = 1.18
 			env.adjustment_contrast = 1.1
+			# Apply fog gain to environment fog density
+			env.fog_density *= FOG_GAIN[int(late)]
+			# Also scale the base density that ZoneGrade will use
+			grade.base_density *= FOG_GAIN[int(late)]
 			env.ambient_light_energy *= AMBIENT_GAIN[int(late)]
 	grade.base_ambient *= AMBIENT_GAIN[int(late)]
 

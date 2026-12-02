@@ -30,9 +30,9 @@ const MOODS := {
 	"swamp": {"fog": Color(0.50, 0.55, 0.47), "dens": 1.15, "amb": 1.0, "tint": Color(0.96, 1.01, 0.91), "sat": 0.66, "lift": 0.0, "haze": 0.004},
 	"coast": {"fog": Color(0.58, 0.60, 0.58), "dens": 0.85, "amb": 1.0, "tint": Color(0.99, 1.0, 0.97), "sat": 0.64, "lift": 0.0, "haze": 0.002},
 	"depot": {"fog": Color(0.55, 0.54, 0.47), "dens": 1.05, "amb": 1.0, "tint": Color(1.03, 0.98, 0.90), "sat": 0.66, "lift": 0.0, "haze": 0.003},
-	# Shipping Terminal: cold sea mist over the port, a damper green under the pines.
-	"harbor": {"fog": Color(0.53, 0.575, 0.58), "dens": 1.05, "amb": 1.12, "tint": Color(0.98, 1.0, 1.015), "sat": 0.72, "lift": 0.006, "haze": 0.006},
-	"pines": {"fog": Color(0.48, 0.55, 0.52), "dens": 1.3, "amb": 1.08, "tint": Color(0.93, 1.01, 0.98), "sat": 0.68, "lift": 0.004, "haze": 0.007},
+	# Shipping Terminal: cold sea mist over the port, a damper green under the pines (lighter on this long-range map).
+	"harbor": {"fog": Color(0.53, 0.575, 0.58), "dens": 1.0, "amb": 1.12, "tint": Color(0.98, 1.0, 1.015), "sat": 0.72, "lift": 0.006, "haze": 0.0045},
+	"pines": {"fog": Color(0.48, 0.55, 0.52), "dens": 1.15, "amb": 1.08, "tint": Color(0.93, 1.01, 0.98), "sat": 0.68, "lift": 0.004, "haze": 0.005},
 }
 const CLINICAL := ["ward", "icu", "nurse", "er", "radiology", "pharmacy", "restroom", "bath"]
 const CONTAMINATED := ["biolab", "isolation", "cold", "lab"]
