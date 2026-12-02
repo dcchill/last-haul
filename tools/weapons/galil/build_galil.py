@@ -57,7 +57,8 @@ SCOPE_AXIS = 0.085                              # scope sight line over the bore
 def receiver():
     m = Module("receiver", GRIP, markers={"GripR": (0, -0.050, -0.078), "GripL": (0, 0.250, -0.034),
                                           "Muzzle": (0, TIP, 0), "Sight": (0, REAR_F, SIGHT_U)},
-               mounts={"optic": (0, OPTIC_F, RAIL_TOP)})
+               mounts={"optic": (0, OPTIC_F, RAIL_TOP)},
+               optic_hides=["RearSight"])
     p = m.part("Receiver")
     p.loft([ak.arch(f, -0.040, 0.012, 0.0345, 0.0185, 0.55) for f in (RECV_BACK, 0.172)], METAL, 0.0010)
     p.box((-0.0200, 0.0200), (0.150, RECV_FRONT), (-0.036, 0.030), METAL, 0.0012)           # front trunnion
@@ -124,7 +125,7 @@ def receiver():
 
 
 def barrel():
-    m = Module("barrel_long", GRIP, markers={"Muzzle": (0, TIP, 0)}, mounts={"muzzle": (0, TIP, 0)})
+    m = Module("barrel_long", GRIP, markers={"Muzzle": (0, TIP, 0)}, mounts={"muzzle": (0, TIP - 0.038, 0)})
     p = m.part("Barrel")
     tube(p, [(RECV_FRONT - 0.004, 0.0120), (0.300, 0.0108), (FSB, 0.0098), (TIP - 0.075, 0.0094)], METAL)
     p.cyl((0, RECV_FRONT - 0.004, 0.0185), (0, 0.386, 0.0185), 0.0052, 0.0052, WORN, 6)      # gas tube
@@ -171,7 +172,7 @@ def handguard_classic():
 def handguard_modern():
     f0, f1 = RECV_FRONT - 0.004, 0.398
     m = Module("handguard_modern", GRIP, markers={"GripL": (0, 0.300, -0.0335)},
-               mounts={"under": (0, 0.318, -0.0345)})
+               mounts={"under": (0, 0.318, -0.0345), "side": (-0.033, 0.318, 0)})
     ring = m.part("HandguardRing")
     tube(ring, [(f0, 0.0272), (f0 + 0.004, 0.0300), (f0 + 0.014, 0.0300), (f0 + 0.018, 0.0275)], METAL)
     p = m.part("Handguard")
@@ -380,7 +381,7 @@ def install(folder):
                 "nodes": [p.name for p in m.parts],
                 "markers": {k: side(v) for k, v in m.meta.get("markers", {}).items()},
                 "mounts": {k: side(v) for k, v in m.meta.get("mounts", {}).items()}}
-        meta.update({k: m.meta[k] for k in ("hides", "companion") if k in m.meta})
+        meta.update({k: m.meta[k] for k in ("hides", "companion", "optic_hides") if k in m.meta})
         with open(os.path.join(folder, m.name + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(meta, f, indent=1)
             f.write("\n")

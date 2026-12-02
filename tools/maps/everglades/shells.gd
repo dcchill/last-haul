@@ -618,21 +618,32 @@ func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int)
 	var def: Array = LIGHTS[kind]
 	var h: float = room.h
 	var count := 1 if r.size.x * r.size.y < 260.0 else (2 if r.size.x * r.size.y < 700.0 else 4)
+	# A hall too big for four lamps can ask for a grid of them, about this far apart.
+	var grid: float = room.opts.get("light_grid", 0.0)
+	var cols := 0
+	var rows := 0
+	if grid > 0.0:
+		cols = maxi(1, roundi(r.size.x / grid))
+		rows = maxi(1, roundi(r.size.y / grid))
+		count = cols * rows
 	for k in count:
 		var off := Vector2.ZERO
-		if count == 2:
+		if grid > 0.0:
+			off = Vector2((k % cols + 0.5) / cols - 0.5, (k / cols + 0.5) / rows - 0.5) * r.size
+		elif count == 2:
 			off = Vector2(0, (k - 0.5) * r.size.y * 0.5) if r.size.y > r.size.x else Vector2((k - 0.5) * r.size.x * 0.5, 0)
 		elif count == 4:
 			off = Vector2((k % 2 - 0.5) * r.size.x * 0.5, (k / 2 - 0.5) * r.size.y * 0.5)
 		var fixture_box: AABB = Props.entry(def[2]).mesh.get_aabb()
 		var fy := h - FLOOR - fixture_box.end.y - 0.001
 		Gen.piece(room_node, "map_furniture", "Fixture%d" % k, Gen.at(Vector3(off.x, fy, off.y)), {"kind": def[2], "solid": false})
-		if kind == "off":
+		# In a grid about one fitting in five has failed.
+		if kind == "off" or (grid > 0.0 and (i * 3 + k * 7) % 5 == 0):
 			continue
 		var l := OmniLight3D.new()
 		l.light_color = def[0]
-		l.light_energy = def[1]
-		l.omni_range = clampf(maxf(r.size.x, r.size.y) * 0.75 / sqrt(count) + 2.5, 5.0, 13.0)
+		l.light_energy = def[1] * float(room.opts.get("light_gain", 1.0))
+		l.omni_range = clampf(maxf(r.size.x, r.size.y) * 0.75 / sqrt(count) + 2.5, 5.0, 13.0) if grid <= 0.0 else grid
 		l.omni_attenuation = 1.2
 		l.light_indirect_energy = 8.0
 		l.distance_fade_enabled = true

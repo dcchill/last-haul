@@ -111,10 +111,6 @@ const TRAIN_CAR_M := 16.0
 ## Cars are joined by narrower blocks, so there is no way between them.
 const COUPLER_M := 1.2
 const COUPLER_WIDTH_M := 1.6
-const TRAIN_MATERIAL := "rust"
-## The freight cars take these in turn, so the train does not read as one slab.
-const TRAIN_MATERIALS := ["rust", "metal_olive", "rust", "metal_blue", "metal_grey", "rust"]
-const COUPLER_MATERIAL := "steel_dark"
 
 ## Pile-ups across the highway: the plan's diagonals, carried out to both highway edges.
 const CAR_ROWS := {

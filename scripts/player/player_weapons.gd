@@ -16,8 +16,10 @@ uniform sampler2D scope_tex : filter_linear;
 void fragment() {
 	float r = length((UV - vec2(0.5)) * 2.0);
 	if (r > 0.94) discard;
-	float crosshair = max(1.0 - smoothstep(0.003, 0.006, abs(UV.x - 0.5)), 1.0 - smoothstep(0.003, 0.006, abs(UV.y - 0.5)));
-	ALBEDO = mix(texture(scope_tex, UV).rgb, vec3(0.04, 0.035, 0.025), crosshair);
+	float crosshair = max(1.0 - smoothstep(0.003, 0.0055, abs(UV.x - 0.5)), 1.0 - smoothstep(0.003, 0.0055, abs(UV.y - 0.5)));
+	// Darkens toward the tube wall.
+	vec3 view = texture(scope_tex, UV).rgb * (1.0 - smoothstep(0.72, 0.94, r));
+	ALBEDO = mix(view, vec3(0.0), crosshair);
 	ALPHA = 1.0;
 }
 """
@@ -33,6 +35,10 @@ var _scope_viewport: SubViewport
 var _scope_camera: Camera3D
 var _scope_texture: ViewportTexture
 var _scope_display: MeshInstance3D
+## Half the lens quad's width, metres.
+var _scope_radius := 0.0
+## The zone's environment without tonemapping, so the lens picture is only tonemapped once.
+var _scope_env: Environment
 
 var slot := ""           # "primary" | "secondary" | "" (holstered)
 var stack: ItemStack = null
@@ -108,6 +114,8 @@ func _ready() -> void:
 	player.camera.add_child(viewmodel)
 	_scope_viewport = SubViewport.new()
 	_scope_viewport.size = Vector2i(512, 512)
+	# Linear HDR, tonemapped once with the rest of the frame.
+	_scope_viewport.use_hdr_2d = true
 	_scope_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_scope_viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_scope_viewport.world_3d = player.camera.get_world_3d()
@@ -147,7 +155,9 @@ func _scoped() -> bool:
 	return stack != null and model != null and model.get_meta("sight_kind", "") == "scope"
 
 func sensitivity_mult() -> float:
-	return lerpf(1.0, target_fov() / Game.settings.fov, ads_t) if stack else 1.0
+	if stack == null:
+		return 1.0
+	return lerpf(1.0, target_fov() / Game.settings.fov, ads_t) / lerpf(1.0, _scope_zoom, scope_overlay())
 
 func busy_with_item() -> bool:
 	return player.condition.using_item()
@@ -257,6 +267,7 @@ func _set_weapon(s: String) -> void:
 	if model:
 		model.queue_free()
 		model = null
+	_scope_display = null
 	slot = s
 	stack = player.loadout.slots.get(s) if s != "" else null
 	wdef = WeaponParts.effective(stack) if stack else {}
@@ -356,11 +367,11 @@ func _build_scope_display() -> void:
 		lens = optic.get_node_or_null("ScopeLens") as Marker3D
 	if lens == null:
 		return
-	var radius := (0.021 if _scope_zoom >= 6.0 else 0.018) * 0.76 / 0.94
+	_scope_radius = (0.021 if _scope_zoom >= 6.0 else 0.018) * 0.76 / 0.94
 	_scope_display = MeshInstance3D.new()
 	_scope_display.name = "ScopeDisplay"
 	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * radius * 2.0
+	quad.size = Vector2.ONE * _scope_radius * 2.0
 	_scope_display.mesh = quad
 	_scope_display.position = lens.position + Vector3(0.0, 0.0, 0.0005)
 	var shader := Shader.new()
@@ -368,6 +379,8 @@ func _build_scope_display() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	material.set_shader_parameter("scope_tex", _scope_texture)
+	# After the weapon's grime passes, which otherwise paint the inside of the tube over the lens.
+	material.render_priority = Material.RENDER_PRIORITY_MAX
 	_scope_display.material_override = material
 	_scope_display.layers = 2
 	optic.add_child(_scope_display)
@@ -998,16 +1011,40 @@ func _animate(dt: float) -> void:
 	_update_laser()
 
 func _update_scope_camera() -> void:
-	var open := scope_overlay() if _scoped() else 0.0
-	if _scope_display:
+	var live := is_instance_valid(_scope_display)
+	var open := scope_overlay() if live and _scoped() else 0.0
+	if live:
 		_scope_display.visible = open > 0.0
 	_scope_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if open > 0.0 else SubViewport.UPDATE_DISABLED
 	if open <= 0.0:
 		return
 	_scope_camera.cull_mask = player.camera.cull_mask
 	_scope_camera.set_cull_mask_value(2, false)
-	_scope_camera.global_transform = _scope_display.global_transform
-	_scope_camera.fov = player.camera.fov / lerpf(1.0, _scope_zoom, open)
+	_sync_scope_environment()
+	# Look from the eye through the middle of the lens. At 1x the lens then shows exactly
+	# what it covers on screen, and each step of zoom magnifies that.
+	var eye := player.camera.global_position
+	var to_lens := _scope_display.global_position - eye
+	var dist := maxf(to_lens.length(), 0.01)
+	_scope_camera.look_at_from_position(eye, eye + to_lens, _scope_display.global_basis.y.normalized())
+	var zoom := lerpf(1.0, _scope_zoom, open)
+	_scope_camera.fov = rad_to_deg(2.0 * atan(_scope_radius / (dist * zoom)))
+
+func _sync_scope_environment() -> void:
+	var world := player.camera.get_world_3d()
+	var env := player.camera.environment if player.camera.environment else world.environment
+	if env == null:
+		return
+	if _scope_env == null:
+		_scope_env = env.duplicate()
+		_scope_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		_scope_env.tonemap_exposure = 1.0
+		_scope_env.glow_enabled = false
+		_scope_env.adjustment_enabled = false
+		_scope_camera.environment = _scope_env
+	# ZoneGrade shifts these as the player moves.
+	for key in ["fog_light_color", "fog_density", "fog_sun_scatter", "ambient_light_energy", "volumetric_fog_enabled", "volumetric_fog_density"]:
+		_scope_env.set(key, env.get(key))
 
 func _update_laser() -> void:
 	if model == null or stack == null or not stack.parts.has("side") or not bool(WeaponParts.part_of(stack.parts.side).get("laser", false)):

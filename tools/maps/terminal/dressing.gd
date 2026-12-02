@@ -9,6 +9,7 @@ extends RefCounted
 const L := preload("res://tools/maps/terminal/layout.gd")
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const Build := preload("res://tools/maps/terminal/build.gd")
+const Specs := preload("res://tools/maps/terminal/specs.gd")
 
 const VEHICLES := ["car", "hatchback", "pickup_truck", "delivery_van", "bus", "ambulance", "police_car", "military_truck", "fuel_tanker", "truck_box", "utility_trailer", "motorcycle"]
 
@@ -24,16 +25,16 @@ const PROPS := [
 	["watch_post", 1010, 641, 90], ["watch_post", 1162, 641, -90], ["sandbags", 1030, 627, 0], ["sandbags", 1140, 627, 0],
 	["searchlight", 1021, 633, 200], ["guard_desk", 1133, 708, 0],
 	# Warehouse A docks, south and north
-	["truck_box", 611, 912, 0], ["truck_box#rust", 811, 912, 180], ["delivery_van", 890, 927, 270, "Delivery Van", "vehicle"],
+	["truck_box", 640, 907, 90], ["truck_box#rust", 811, 907, 270], ["delivery_van", 895, 907, 270, "Delivery Van", "vehicle"],
 	["forklift", 760, 908, 30], ["pallet_stack", 590, 905, 10], ["pallet_stack", 596, 908, 95], ["barrel", 930, 908, 0], ["barrel", 936, 910, 0],
-	["truck_box#rust", 896, 751, 0], ["pallet_stack", 640, 752, 20], ["#crate", 700, 754, 5, "Dock Crate", "crate"], ["dumpster", 1000, 750, 90, "Dumpster", "scrap_bin"],
+	["truck_box#rust", 896, 750, 90], ["pallet_stack", 640, 752, 20], ["#crate", 700, 754, 5, "Dock Crate", "crate"], ["dumpster", 1000, 750, 90, "Dumpster", "scrap_bin"],
 	# Freight Station B
-	["truck_box", 1162, 914, 0], ["military_truck", 1340, 914, 5, "Supply Truck", "military_crate"], ["pallet_stack", 1260, 908, 12],
-	["pallet", 1268, 910, 40], ["forklift", 1200, 910, -30], ["utility_trailer#load", 1420, 912, 95], ["fuel_tanker#rust", 1440, 950, 90],
-	["truck_box#rust", 1190, 752, 0], ["pallet_stack", 1250, 752, 0], ["barrel", 1400, 752, 0], ["barrel", 1405, 754, 0],
+	["truck_box", 1165, 907, 90], ["military_truck", 1340, 907, 90, "Supply Truck", "military_crate"], ["pallet_stack", 1260, 908, 12],
+	["pallet", 1268, 910, 40], ["forklift", 1200, 910, -30], ["utility_trailer#load", 1430, 907, 90], ["fuel_tanker#rust", 1320, 1068, 85],
+	["truck_box#rust", 1180, 750, 90], ["pallet_stack", 1250, 752, 0], ["barrel", 1400, 752, 0], ["barrel", 1405, 754, 0],
 	# between the warehouses and along the cross streets
-	["pickup_truck#rust", 1070, 800, 0, "Pickup Truck", "vehicle"], ["forklift", 1098, 868, 20], ["car#rust", 515, 790, 4],
-	["pallet_stack", 500, 880, 10], ["car#burn", 520, 1010, 180], ["bus#rust", 515, 1190, 0], ["hatchback#rust", 513, 1290, 175],
+	["pickup_truck#rust", 1140, 1040, 12, "Pickup Truck", "vehicle"], ["forklift", 1098, 868, 20], ["car#rust", 555, 790, 3],
+	["pallet_stack", 500, 880, 10], ["car#burn", 565, 1045, 176], ["bus#rust", 569, 1190, 0], ["hatchback#rust", 566, 1290, 175],
 	# The Collector's compound: roadblocks outside its four gates
 	["jersey", 196, 1011, 90], ["jersey", 228, 1011, 90], ["jersey", 262, 1011, 90], ["jersey", 296, 1011, 90], ["pickup_truck#rust", 150, 1000, 100],
 	["jersey", 395, 1085, 0], ["jersey", 395, 1148, 0], ["car#burn", 432, 1100, 10], ["barrel", 421, 1160, 0], ["barrel", 427, 1163, 0],
@@ -41,16 +42,16 @@ const PROPS := [
 	["traffic_cone", 311, 1198, 0], ["debris", 398, 1205, 40],
 	# Containers 3 and the east quay yard
 	["forklift", 880, 1130, 60], ["pallet_stack", 872, 1150, 0], ["cable_spool", 800, 1180, 30], ["crate_mil", 996, 1070, 10, "Military Crate", "military_crate"],
-	["truck_box#rust", 1250, 1050, 270], ["fuel_tank", 1180, 1100, 0], ["chemical_tank", 1192, 1050, 0], ["barrel", 1215, 1100, 0],
+	["truck_box#rust", 1250, 1040, 270], ["fuel_tank", 1180, 1100, 0], ["chemical_tank", 1192, 1050, 0], ["barrel", 1215, 1100, 0],
 	["metal_crate", 1300, 1088, 20, "Quay Crate", "crate"], ["crate_mil", 1352, 1100, 40, "Military Crate", "military_crate"], ["dumpster", 1420, 1010, 90, "Dumpster", "scrap_bin"],
 	["pallet_stack", 1340, 1020, 0], ["pallet_stack", 1348, 1024, 80], ["scrap_metal_heap", 1450, 1100, 30], ["water_tank", 1135, 1000, 0], ["generator", 1380, 1000, 0],
 	# the south street and the diagonal
-	["pickup_truck", 230, 1362, 90, "Pickup Truck", "vehicle"], ["bus#rust", 700, 1366, 92], ["hatchback#rust", 880, 1250, 45], ["car", 965, 1180, 200],
+	["pickup_truck", 230, 1320, 90, "Pickup Truck", "vehicle"], ["bus#rust", 700, 1321, 90], ["hatchback#rust", 830, 1215, 45], ["car", 905, 1160, 200],
 	# the quay edge
 	["cable_spool", 600, 1432, 20], ["barrel", 640, 1436, 0], ["barrel", 648, 1432, 0], ["scrap_metal_heap", 400, 1424, 30], ["debris", 830, 1440, 70],
 	["crane_hook", 560, 1438, 0], ["chain_assembly", 570, 1436, 30], ["trash_bags", 250, 1430, 0],
 	# the highway extract and the west gate extract
-	["jersey", 930, 48, 8], ["jersey", 930, 82, -8], ["sandbags", 952, 44, 0], ["sandbags", 952, 88, 0], ["searchlight", 938, 34, 200],
+	["jersey", 930, 48, 8], ["jersey", 930, 82, -8], ["sandbags", 952, 44, 90], ["sandbags", 952, 88, 90], ["searchlight", 938, 34, 90],
 	["fence_gate", 108, 953, 90], ["sandbags", 142, 925, 0], ["sandbags", 142, 983, 0], ["jersey", 152, 952, 90], ["searchlight", 138, 940, 120],
 	# traffic stopped on the highway, clear of its middle
 	["car#rust", 1000, 92, 90], ["military_truck", 1250, 92, 90, "Supply Truck", "military_crate"], ["pickup_truck", 1180, 96, 88, "Pickup Truck", "vehicle"],
@@ -62,11 +63,11 @@ const PROPS := [
 const DECK_PROPS := [
 	["crate_mil", 420, 1496, 20, "Ship's Locker", "weapon_crate"], ["barrel", 445, 1530, 0], ["barrel", 452, 1527, 0], ["pallet_stack", 470, 1482, 10],
 	["cable_spool", 500, 1520, 0], ["high_security_container", 640, 1534, 90, "Sealed Container", "high_security"],
-	["floodlight", 385, 1470, 180], ["floodlight", 700, 1467, 180], ["floodlight", 650, 1548, 0], ["barrel", 395, 1535, 0],
+	["floodlight", 385, 1470, 0], ["floodlight", 700, 1467, 0], ["floodlight", 650, 1548, 180], ["barrel", 395, 1535, 0],
 	["metal_crate", 360, 1500, 10, "Crew Crate", "crate"], ["trash_bags", 470, 1540, 20],
-	["floodlight", 1700, 1236, 0], ["floodlight", 1770, 1170, 180], ["barrel", 1250, 1175, 0], ["barrel", 1256, 1178, 0],
+	["floodlight", 1700, 1236, 180], ["floodlight", 1770, 1170, 0], ["barrel", 1250, 1175, 0], ["barrel", 1256, 1178, 0],
 	["metal_crate", 1300, 1230, 10, "Deck Crate", "crate"], ["crate_mil", 1560, 1240, 30, "Military Crate", "military_crate"],
-	["pallet_stack", 1520, 1185, 0], ["scrap_metal_heap", 1690, 1236, 30], ["cable_spool", 1380, 1230, 0], ["floodlight", 1200, 1240, 0],
+	["pallet_stack", 1520, 1185, 0], ["scrap_metal_heap", 1690, 1236, 30], ["cable_spool", 1380, 1230, 0], ["floodlight", 1200, 1240, 180],
 	["trash_bags", 1450, 1235, 0],
 ]
 
@@ -79,21 +80,32 @@ const PILES := {
 
 ## Marks: [kind, x, y, size m, direction].
 const MARKS := [
-	["oil", 611, 925, 1.8, -1], ["oil", 811, 925, 1.4, -1], ["blood", 1085, 700, 1.0, 90], ["drag", 1085, 640, 1.2, 90], ["puddle", 700, 950, 2.2, -1],
-	["scorch", 1103, 585, 2.2, -1], ["blood", 240, 1010, 0.9, -1], ["puddle", 1250, 1050, 2.0, -1], ["oil", 1162, 925, 1.6, -1],
-	["scorch", 430, 1100, 2.0, -1], ["blood", 903, 70, 1.0, -1], ["drag", 120, 955, 1.0, 0], ["puddle", 500, 800, 1.6, -1], ["oil", 1350, 925, 1.5, -1],
+	["oil", 640, 906, 1.8, -1], ["oil", 811, 906, 1.4, -1], ["blood", 1085, 700, 1.0, 90], ["drag", 1085, 640, 1.2, 90], ["puddle", 700, 950, 2.2, -1],
+	["scorch", 1103, 585, 2.2, -1], ["blood", 240, 1010, 0.9, -1], ["puddle", 1250, 1050, 2.0, -1], ["oil", 1165, 906, 1.6, -1],
+	["scorch", 430, 1100, 2.0, -1], ["blood", 903, 70, 1.0, -1], ["drag", 120, 955, 1.0, 0], ["puddle", 500, 800, 1.6, -1], ["oil", 1340, 906, 1.5, -1],
 	["blood", 1400, 1105, 0.9, -1], ["puddle", 900, 1300, 2.2, -1], ["stain", 520, 1200, 1.5, -1], ["crack", 1000, 820, 1.6, 0],
 ]
 
 ## Loose loot on the ground: [loot table or item, x, y, chance].
 const LOOSE := [
-	["loose_ammo", 612, 920, 0.5], ["loose_tech", 812, 920, 0.4], ["loose_med", 1086, 610, 0.5], ["loose_valuable", 1104, 592, 0.35],
+	["loose_ammo", 645, 912, 0.5], ["loose_tech", 816, 912, 0.4], ["loose_med", 1086, 610, 0.5], ["loose_valuable", 1104, 592, 0.35],
 	["loose_ammo", 1068, 548, 0.45], ["loose_med", 1104, 500, 0.5], ["loose_ammo", 240, 1006, 0.6], ["loose_tech", 300, 1006, 0.5],
-	["loose_med", 1164, 920, 0.45], ["loose_ammo", 1342, 920, 0.45], ["loose_tech", 1300, 1090, 0.45], ["loose_valuable", 1420, 1100, 0.3],
+	["loose_med", 1170, 912, 0.45], ["loose_ammo", 1344, 912, 0.45], ["loose_tech", 1300, 1090, 0.45], ["loose_valuable", 1420, 1100, 0.3],
 	["loose_ammo", 780, 1050, 0.45], ["loose_med", 500, 884, 0.4], ["loose_tech", 905, 62, 0.5], ["loose_ammo", 1250, 90, 0.5],
 	["loose_med", 1370, 52, 0.4], ["loose_ammo", 116, 953, 0.5], ["loose_valuable", 640, 1438, 0.3], ["loose_tech", 1130, 1005, 0.4],
 	["loose_ammo", 515, 1360, 0.4], ["loose_med", 700, 1364, 0.4], ["loose_ammo", 300, 1364, 0.4],
 ]
+
+## A warehouse room gets one loose-loot spot for about this many square metres.
+const LOOSE_AREA_M2 := 65.0
+## Which tables each warehouse room scatters; rooms not listed use the hall's.
+const ROOM_LOOSE := {
+	"hall": ["loose_ammo", "loose_tech", "loose_med", "loose_ammo", "loose_tech", "loose_valuable"],
+	"cage": ["loose_ammo", "loose_valuable", "loose_ammo", "loose_tech"],
+	"office": ["loose_tech", "loose_valuable", "loose_med"],
+	"break": ["loose_med", "loose_valuable"], "cold": ["loose_med"],
+	"plant": ["loose_tech"], "workshop": ["loose_tech", "loose_ammo"],
+}
 
 ## Infected and scavengers: [x, y, kinds, chance, patrol points, area]. A trailing true puts
 ## it on a deck.
@@ -198,6 +210,25 @@ static func _footprint(kind: String, p: Vector2, yaw: float) -> Rect2:
 	var a: AABB = Gen.at(Vector3(p.x, 0, p.y), yaw) * Props.entry(kind).mesh.get_aabb()
 	return Rect2(a.position.x, a.position.z, a.size.x, a.size.z)
 
+## True when a footprint (world x, z) reaches onto one of the port's streets. The highway
+## and the gate queue north of the fence are meant to be full of traffic.
+static func on_port_road(fp: Rect2) -> bool:
+	var north := L.w(Vector2(0, L.NORTH_FENCE_Y)).y
+	if fp.get_center().y < north:
+		return false
+	for r: Array in L.ROADS.values():
+		var road := L.rect([r[0], maxf(r[1], L.NORTH_FENCE_Y), r[2], r[3]])
+		if road.size.y > 0.0 and road.intersects(fp):
+			return true
+	var half: float = L.SOUTH_LOOP_WIDTH * 0.5 * L.METERS_PER_PIXEL
+	var outline := PackedVector2Array([fp.position, Vector2(fp.end.x, fp.position.y), fp.end, Vector2(fp.position.x, fp.end.y)])
+	for i in L.SOUTH_LOOP.size() - 1:
+		var line := PackedVector2Array([L.w(L.SOUTH_LOOP[i]), L.w(L.SOUTH_LOOP[i + 1])])
+		for band: PackedVector2Array in Geometry2D.offset_polyline(line, half):
+			if not Geometry2D.intersect_polygons(band, outline).is_empty():
+				return true
+	return false
+
 ## Yaw that lines a vehicle's long axis up with `heading` (0 south, 90 east).
 static func _vehicle_yaw(kind: String, heading: float) -> float:
 	var size: Vector3 = Props.entry(kind).mesh.get_aabb().size
@@ -231,6 +262,8 @@ func _settle(kind: String, p: Vector2, yaw: float) -> Variant:
 			var fp := _footprint(kind, q, yaw)
 			var corners := [fp.position, fp.end, Vector2(fp.position.x, fp.end.y), Vector2(fp.end.x, fp.position.y), fp.get_center()]
 			if corners.any(func(c: Vector2) -> bool: return _blocked(c)):
+				continue
+			if _is_vehicle(kind) and on_port_road(fp):
 				continue
 			if solid and spots.any(func(r: Rect2) -> bool: return r.intersects(fp)):
 				continue
@@ -270,6 +303,7 @@ func build(parent: Node3D) -> void:
 	_streetlights(props)
 	_guardrails(parent)
 	_loose(parent)
+	_warehouse_loose(parent)
 	_marks(parent)
 	_spawns(parent)
 	_pois(parent)
@@ -378,7 +412,7 @@ func _streetlights(props: Node3D) -> void:
 			i += 1
 			# The arm reaches along +Z; turn it over the street.
 			var yaw := rad_to_deg(atan2(float(line[3].x), float(line[3].y)))
-			var kind := "streetlight_lit" if i % 3 == 1 else "streetlight"
+			var kind := "streetlight_lit" if i % 2 == 1 else "streetlight"
 			Gen.piece(props, "map_prop", "Lamp%d" % i, Gen.at(Vector3(p.x, 0, p.y), yaw), {"kind": kind, "solid": true})
 			spots.append(_footprint(kind, p, yaw).grow(0.3))
 
@@ -409,6 +443,43 @@ func _loose(parent: Node3D) -> void:
 		i += 1
 		var p := L.w(Vector2(def[1], def[2]))
 		Gen.piece(holder, "map_loose", "Loose%d" % i, Gen.at(Vector3(p.x, 0.05, p.y), rng.randf_range(0, 360)), {"item": def[0], "chance": def[3]})
+
+## Loose finds about the warehouse floors, where no rack, stack or fitting stands. Tried
+## on a seeded scatter, so a rebuild lays them the same way.
+func _warehouse_loose(parent: Node3D) -> void:
+	var holder := Gen.group(parent, "WarehouseLoose")
+	var pick := RandomNumberGenerator.new()
+	pick.seed = 8080
+	var i := 0
+	for key: String in L.BUILDINGS:
+		var spec: Dictionary = Specs.finish(key, (Specs.BUILDINGS[key] as Dictionary).duplicate(true))
+		var centre := L.rect(L.BUILDINGS[key]).get_center()
+		for room_name: String in spec.rooms:
+			var room: Array = spec.rooms[room_name]
+			var area := Rect2(room[0], room[1], float(room[2]) - float(room[0]), float(room[3]) - float(room[1]))
+			var taken: Array = []
+			for f: Array in room[5].f:
+				if f[1] != "C":
+					continue
+				var local: Vector2 = area.get_center() + (f[2] as Vector2)
+				taken.append(_footprint(String(f[0]).trim_prefix("#"), local, float(f[3])).grow(0.35))
+			# Clear of the walls, and of the furniture that stands against them.
+			var inner := area.grow(-1.3)
+			var want := clampi(roundi(area.get_area() / LOOSE_AREA_M2), 2, 28)
+			var placed := 0
+			for attempt in want * 12:
+				if placed >= want:
+					break
+				var p := Vector2(pick.randf_range(inner.position.x, inner.end.x), pick.randf_range(inner.position.y, inner.end.y))
+				if taken.any(func(r: Rect2) -> bool: return r.has_point(p)):
+					continue
+				taken.append(Rect2(p - Vector2.ONE * 1.2, Vector2.ONE * 2.4))
+				placed += 1
+				i += 1
+				var tables: Array = ROOM_LOOSE.get(room_name, ROOM_LOOSE.hall)
+				var q := centre + p
+				Gen.piece(holder, "map_loose", "Floor%d" % i, Gen.at(Vector3(q.x, 0.1, q.y), pick.randf_range(0, 360)), {"item": tables[pick.randi() % tables.size()], "chance": 0.6})
+	print("BUILD warehouse loose loot: %d spots" % i)
 
 func _marks(parent: Node3D) -> void:
 	var holder := Gen.group(parent, "Marks")

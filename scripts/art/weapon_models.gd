@@ -46,38 +46,36 @@ static func build_stack(s: ItemStack) -> Node3D:
 	var set_name := String(w.model)
 	var base := _module(set_name, "receiver")
 	if base.is_empty():
-		var root := build(set_name)
-		if s.parts.has("optic"):
-			var sight := root.get_node_or_null("Sight") as Marker3D
-			if sight != null:
-				var mount := Vector3(sight.position.x, 0.05 if set_name == "smg" else 0.047, sight.position.z)
-				var optic := build_part("ar15", String(WeaponParts.part_of(s.parts.optic).model))
-				optic.position = mount
-				root.add_child(optic)
-				sight.position = mount + Vector3(0, 0.04, 0)
-		root.set_meta("sight_kind", WeaponParts.sight_kind(s))
-		return root
+		return _build_with_add_ons(s, set_name)
 	var root := Node3D.new()
 	root.name = "Weapon_" + set_name
-	var use := [[base, "receiver", Vector3.ZERO]]
+	var use := [[base, "receiver", Vector3.ZERO, set_name]]
 	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
 	for slot in WeaponParts.ORDER:
 		if not s.parts.has(slot):
 			continue
-		var part: String = WeaponParts.part_of(s.parts[slot]).model
-		var meta := _module(set_name, part)
+		var fitted := WeaponParts.part_of(s.parts[slot])
+		var part: String = fitted.model
+		# A part borrowed from another family (AR-15 optics on a Galil) keeps its own model.
+		var folder := set_name
+		if _module(folder, part).is_empty():
+			folder = String(fitted.platform)
+		var meta := _module(folder, part)
 		if meta.is_empty():
 			continue
-		use.append([meta, part, _side_to_weapon(mounts[slot]) if mounts.has(slot) else Vector3.ZERO])
+		use.append([meta, part, _side_to_weapon(mounts[slot]) if mounts.has(slot) else Vector3.ZERO, folder])
 		mounts.merge(meta.mounts, true)
 		var extra: Dictionary = meta.get("companion", {})
 		if not extra.is_empty() and mounts.has(extra.mount):
-			use.append([_module(set_name, extra.model), extra.model, _side_to_weapon(mounts[extra.mount])])
+			use.append([_module(folder, extra.model), extra.model, _side_to_weapon(mounts[extra.mount]), folder])
 	var hidden := []
 	for u in use:
 		hidden.append_array(u[0].get("hides", []))
 	for fitted in s.parts.values():
 		hidden.append_array(WeaponParts.part_of(fitted).get("hides", []))
+	# Fixed sights that a borrowed optic would have to look straight through.
+	if s.parts.has("optic") and String(WeaponParts.part_of(s.parts.optic).platform) != set_name:
+		hidden.append_array(base.get("optic_hides", []))
 	var holders := {}
 	for part in ["Body", "Mag", "Action", "Trigger"]:
 		holders[part] = Node3D.new()
@@ -86,7 +84,7 @@ static func build_stack(s: ItemStack) -> Node3D:
 	var moving := {"Magazine": "Mag", "ChargingHandle": "Action", "Trigger": "Trigger"}
 	var marks := {}
 	for u in use:
-		var ps := load(MODULE_DIR % [set_name, u[1]] + ".glb") as PackedScene
+		var ps := load(MODULE_DIR % [u[3], u[1]] + ".glb") as PackedScene
 		var scene := ps.instantiate()
 		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
 		if String(u[1]).begins_with("scope_") and not holders.has("Optic"):
@@ -124,6 +122,35 @@ static func build_stack(s: ItemStack) -> Node3D:
 		root.add_child(mk)
 	root.set_meta("sight_kind", WeaponParts.sight_kind(s))
 	root.set_meta("real", String(base.real))
+	return root
+
+## A single-piece gun with attachments bolted to the "mounts" in its asset JSON. Each part
+## keeps its own platform's model.
+static func _build_with_add_ons(s: ItemStack, set_name: String) -> Node3D:
+	var root := build(set_name)
+	var mounts: Dictionary = _module(set_name, set_name).get("mounts", {})
+	for slot in WeaponParts.ORDER:
+		if not s.parts.has(slot) or not mounts.has(slot):
+			continue
+		var part := WeaponParts.part_of(s.parts[slot])
+		var at := _side_to_weapon(mounts[slot])
+		var node := build_part(String(part.platform), String(part.model), part.get("hides", []))
+		node.name = "Optic" if slot == "optic" else "Part_" + String(slot)
+		node.position = at
+		root.add_child(node)
+		var marks: Dictionary = _module(String(part.platform), String(part.model)).get("markers", {})
+		for k in marks:
+			# The scope's lens travels with the optic; everything else is the weapon's.
+			var parent: Node3D = node if k == "ScopeLens" else root
+			var mk := parent.get_node_or_null(String(k)) as Marker3D
+			if mk == null:
+				mk = Marker3D.new()
+				mk.name = k
+				parent.add_child(mk)
+			mk.position = _side_to_weapon(marks[k]) + (Vector3.ZERO if parent == node else at)
+	# Without an optic the gun keeps its own sights (a bead stays a bead).
+	if s.parts.has("optic"):
+		root.set_meta("sight_kind", WeaponParts.sight_kind(s))
 	return root
 
 static func _module(set_name: String, part: String) -> Dictionary:

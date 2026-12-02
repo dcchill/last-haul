@@ -6,6 +6,8 @@ extends ZoneOutdoor
 ## Coordinates: x = east, -z = north, meters. Land at y = 0. 462.5 x 400 m.
 ## Plan and progress: docs/development/Terminal Map/.
 
+## Sky light over the shared overcast, by day and at dusk.
+const AMBIENT_GAIN := [1.4, 1.9]
 const SCENE := "res://scenes/maps/shipping_terminal/shipping_terminal.tscn"
 const BOUNDS := Rect2(-231.25, -200.0, 462.5, 400.0)
 const TITLE := "Shipping Terminal"
@@ -18,10 +20,11 @@ const INSERTIONS := [
 ]
 const BRIEF := "Zone: Shipping Terminal. A container port behind a customs gate, cut off from the coast highway by forest and a derailed train. Two freighters are still moored; one has a helipad. The scavengers hold the old port-authority block."
 
-## Rect is (x, z) on the ground plane. The port is a yard of concrete and steel: the
-## warm depot grade. Everything else keeps the outskirts grade.
+## Rect is (x, z) on the ground plane. The port sits in cold sea mist, so its sodium
+## lamps read warm against it; the forest north of the fence is damper and greener.
 const DISTRICTS := [
-	{"rect": Rect2(-231, -25, 462, 225), "mood": "depot"},
+	{"rect": Rect2(-231, -200, 462, 140), "mood": "pines"},
+	{"rect": Rect2(-231, -25, 462, 225), "mood": "harbor"},
 	{"rect": Rect2(-170, 150, 150, 50), "mood": "coast"},
 	{"rect": Rect2(60, 85, 175, 30), "mood": "coast"},
 ]
@@ -50,6 +53,24 @@ static func exit_lines(_c: Dictionary) -> Array:
 
 func districts() -> Array:
 	return DISTRICTS
+
+## The shared overcast sky, with a lower sun off the water so the container stacks and
+## warehouses throw long shadows and stand apart, and more sky light in the shade: the
+## open concrete and steel otherwise flatten into one dark mass.
+func _environment() -> void:
+	super._environment()
+	var late: bool = conditions.get("time", "day") == "dusk"
+	var sun := get_node("Sun") as DirectionalLight3D
+	sun.rotation_degrees = Vector3(-26, -154, 0) if not late else Vector3(-9, -112, 0)
+	sun.light_energy *= 1.45
+	sun.light_color = sun.light_color.lerp(Color(1.0, 0.86, 0.66), 0.35)
+	for child in get_children():
+		if child is WorldEnvironment:
+			var env: Environment = (child as WorldEnvironment).environment
+			env.tonemap_exposure = 1.18
+			env.adjustment_contrast = 1.1
+			env.ambient_light_energy *= AMBIENT_GAIN[int(late)]
+	grade.base_ambient *= AMBIENT_GAIN[int(late)]
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	name = "ZoneTerminal"

@@ -94,3 +94,7 @@ blender -b --factory-startup -P tools/weapons/galil/build_galil.py -- --game ass
 ```
 
 The plain rifle has the wood handguard and folding stock. The modern handguard (it opens an under rail) and modern stock are boss drops: no loot table or vendor has them, and `rifle_galil` is `boss_only`, so no ordinary scav is handed one. See [docs/development/Collector Boss](../../docs/development/Collector%20Boss/COLLECTOR_BOSS.md).
+
+## Attachments on single-piece guns
+
+The AK-47, UMP-45, Model 700, shotgun and pistol are one model each, so attachments bolt on at the `mounts` in the gun's JSON (`[forward, up, right]` in metres, per slot). Which parts fit is set in `data/items.json`: the gun lists its `slots`, and the part lists the gun's `platform` (or `also`). Parts keep their own platform's model, which is also how the Galil borrows AR-15 optics and rail parts.

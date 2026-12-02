@@ -96,8 +96,8 @@ func test_fit_rules() -> void:
 	t.check(_fit(s, "grip_angled", g) != "", "no rails on the plain handguard")
 	_fit(s, "carry_handle", g)
 	t.check(_fit(s, "red_dot", g).contains("in the way"), "the carry handle blocks an optic")
-	t.check(WeaponParts.refusal(ItemStack.create("rifle_ak47"), _part("stock_m4")) != "", "other guns take no parts")
-	t.eq(WeaponParts.slots(ItemStack.create("rifle_ak47")), [], "and have no slots")
+	t.check(WeaponParts.refusal(ItemStack.create("rifle_ak47"), _part("stock_m4")) != "", "the AK takes no AR-15 stock")
+	t.eq(WeaponParts.slots(ItemStack.create("rifle_ak47")), ["optic", "muzzle", "under", "side"], "only add-on slots")
 
 func test_railed_handguards_open_slots() -> void:
 	for h in ["handguard_ris", "handguard_slim"]:
@@ -180,7 +180,9 @@ func test_save_round_trip() -> void:
 	t.eq(WeaponParts.signature(back), WeaponParts.signature(s), "a build survives saving")
 	var none := ItemStack.from_dict(JSON.parse_string(JSON.stringify(_bare().to_dict())))
 	t.check(none.parts.is_empty(), "a stripped gun stays stripped")
-	t.check(not ItemStack.create("rifle_ak47").to_dict().has("parts"), "other guns save as before")
+	var old := ItemStack.create("rifle_ak47").to_dict()
+	old.erase("parts")
+	t.check(ItemStack.from_dict(old).parts.is_empty(), "a save from before the AK took parts loads bare")
 
 func test_models() -> void:
 	for id in GUNS:
@@ -324,3 +326,34 @@ func test_firing() -> void:
 	await t.get_tree().process_frame
 	Profile.delete_save()
 	Profile.new_profile()
+
+## Every attachment a gun will take shows on the model.
+func test_add_ons_show_on_every_gun() -> void:
+	var checked := 0
+	for gun in ["rifle_ak47", "smg_hornet", "rifle_rem700", "shotgun_farmhand", "pistol_p9", "rifle_galil", "rifle_m4_carbine"]:
+		for id in ItemDB.items:
+			var d: Dictionary = ItemDB.items[id]
+			if not d.has("part") or not d.part.slot in ["muzzle", "under", "side", "optic"]:
+				continue
+			var s := ItemStack.create(gun)
+			# Rails come from the handguard on the modular rifles.
+			var rail := {"rifle_galil": "part_galil_handguard_modern", "rifle_m4_carbine": "part_handguard_ris"}
+			if rail.has(gun):
+				s.parts["handguard"] = ItemStack.create(rail[gun])
+			if gun == "rifle_m4_carbine":
+				s.parts.erase("rear")
+			if WeaponParts.refusal(s, ItemStack.create(id)) != "":
+				continue
+			var bare := WeaponModels.build_stack(s)
+			s.parts[d.part.slot] = ItemStack.create(id)
+			var built := WeaponModels.build_stack(s)
+			t.check(_meshes(built) > _meshes(bare) - (1 if d.part.slot in ["muzzle", "optic"] else 0), "%s shows on the %s" % [id, gun])
+			if d.part.get("sight", "") == "scope":
+				t.check(built.get_node_or_null("Optic/ScopeLens") != null, "%s has a lens on the %s" % [id, gun])
+			bare.free()
+			built.free()
+			checked += 1
+	t.check(checked > 50, "enough combinations fit: %d" % checked)
+
+func _meshes(n: Node) -> int:
+	return n.find_children("*", "MeshInstance3D", true, false).size()

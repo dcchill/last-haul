@@ -537,6 +537,10 @@ func _view_raid(spec: String) -> void:
 			w.rounds = int(w.def().weapon.mag)
 			Profile.loadout.unequip("primary")
 			Profile.loadout.equip("primary", w)
+	# LH_PARTS fits a comma-separated list of part ids to the primary weapon.
+	for id in OS.get_environment("LH_PARTS").split(",", false):
+		var primary: ItemStack = Profile.loadout.slots.primary
+		primary.parts[ItemDB.get_def(id).part.slot] = ItemStack.create(id)
 	var main: Node = load("res://scripts/core/main.gd").new()
 	add_child(main)
 	var cond := Raid.roll_conditions(1, [], _zone_id())

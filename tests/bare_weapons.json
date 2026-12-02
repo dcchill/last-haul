@@ -21,7 +21,14 @@
    "ads_fov": 58,
    "noise": 42,
    "handling": 1.25,
-   "model": "smg"
+   "model": "smg",
+   "platform": "ar15",
+   "slots": [
+    "optic",
+    "muzzle",
+    "under",
+    "side"
+   ]
   }
  },
  "rifle_ak47": {
@@ -47,6 +54,13 @@
    "noise": 112,
    "handling": 0.95,
    "model": "ak47",
+   "platform": "ak47",
+   "slots": [
+    "optic",
+    "muzzle",
+    "under",
+    "side"
+   ],
    "sound": "ak",
    "cycle_action": true
   }
@@ -73,7 +87,11 @@
    "ads_fov": 64,
    "noise": 60,
    "handling": 1.4,
-   "model": "pistol"
+   "model": "pistol",
+   "platform": "pistol",
+   "slots": [
+    "side"
+   ]
   }
  },
  "shotgun_farmhand": {
@@ -99,7 +117,12 @@
    "ads_fov": 62,
    "noise": 90,
    "handling": 0.95,
-   "model": "shotgun"
+   "model": "shotgun",
+   "platform": "shotgun",
+   "slots": [
+    "optic",
+    "side"
+   ]
   }
  },
  "rifle_rem700": {
@@ -127,7 +150,13 @@
    "noise": 115,
    "handling": 0.75,
    "model": "rem700",
-   "sound": "rifle"
+   "sound": "rifle",
+   "platform": "ar15",
+   "slots": [
+    "optic",
+    "muzzle",
+    "under"
+   ]
   }
  }
 }

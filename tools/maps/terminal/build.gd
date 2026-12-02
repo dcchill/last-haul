@@ -10,7 +10,11 @@ const L := preload("res://tools/maps/terminal/layout.gd")
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const Shells := preload("res://tools/maps/everglades/shells.gd")
 const Specs := preload("res://tools/maps/terminal/specs.gd")
+const Stock := preload("res://tools/maps/terminal/rolling_stock.gd")
+const Box := preload("res://tools/maps/terminal/open_container.gd")
 const ROOT := "res://scenes/maps/shipping_terminal/"
+## The share of container run ends that stand open.
+const OPEN_SHARE := 0.22
 ## Thickness of the quay and seabed collision.
 const QUAY_THICK := 1.0
 
@@ -459,23 +463,54 @@ func _train(parent: Node3D) -> void:
 	var body := _barrier_body(parent, "TrainBody", "metal")
 	var s := 0.0
 	var n := 0
+	# The track under the train, as far as the quay.
+	var shore := 0.0
+	while shore < total and not _at_sea(curve.sample_baked(shore) / L.METERS_PER_PIXEL + L.ORIGIN):
+		shore += 0.5
+	Stock.track(mk, curve, 0.0, shore - 0.5)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3302
 	while s < total - 0.01:
 		var end := minf(s + L.TRAIN_CAR_M, total)
 		# No stub of a car at the end: the last one runs on instead.
 		if total - end < L.TRAIN_CAR_M * 0.4:
 			end = total
 		n += 1
-		_wagon(mk, body, "Car%d" % n, L.TRAIN_MATERIALS[n % L.TRAIN_MATERIALS.size()], curve.sample_baked(s), curve.sample_baked(end), L.TRAIN_WIDTH_M, L.TRAIN_HEIGHT_M)
+		var a := curve.sample_baked(s)
+		var b := curve.sample_baked(end)
+		_wagon(body, "Car%d" % n, a, b, L.TRAIN_WIDTH_M, L.TRAIN_HEIGHT_M)
+		# The locomotive led the way south and hangs off the quay. (The north end is hidden
+		# in the tree border.)
+		var kind: String = "locomotive" if end >= total else Stock.KINDS[(n - 1) % Stock.KINDS.size()]
+		# Derailed: every car sits a little off true, a few of them badly.
+		var lean := deg_to_rad(rng.randf_range(-1.2, 1.2) if n % 3 != 0 else rng.randf_range(3.5, 5.0) * (1.0 if n % 2 == 0 else -1.0))
+		var yaw := deg_to_rad(rng.randf_range(-1.0, 1.0))
+		var length := a.distance_to(b)
+		# A locomotive's cab is at its -x end, and this one faced down the line.
+		var turn := PI if kind == "locomotive" else 0.0
+		mk.push(Stock.frame(a, b, 0.0) * Transform3D(Basis.from_euler(Vector3(lean, yaw + turn, 0))))
+		Stock.car(mk, kind, length, n)
+		mk.pop()
+		# The car that ran off the quay rests on one that went in before it.
+		if _at_sea(b / L.METERS_PER_PIXEL + L.ORIGIN):
+			mk.push(Stock.frame(a.lerp(b, 0.45), b + (b - a) * 0.05, -4.4) * Transform3D(Basis.from_euler(Vector3(deg_to_rad(9.0), deg_to_rad(5.0), 0))))
+			Stock.car(mk, "boxcar", length * 0.55, n + 1, false)
+			mk.pop()
 		if end < total:
-			_wagon(mk, body, "Coupler%d" % n, L.COUPLER_MATERIAL, curve.sample_baked(end - 0.5),
-				curve.sample_baked(end + L.COUPLER_M + 0.5), L.COUPLER_WIDTH_M, L.BARRIER_MIN_M)
+			var c0 := curve.sample_baked(end - 0.5)
+			var c1 := curve.sample_baked(end + L.COUPLER_M + 0.5)
+			_wagon(body, "Coupler%d" % n, c0, c1, L.COUPLER_WIDTH_M, L.BARRIER_MIN_M)
+			mk.push(Stock.frame(curve.sample_baked(end), curve.sample_baked(end + L.COUPLER_M), 0.0))
+			Stock.wreckage(mk, L.COUPLER_M, n)
+			mk.pop()
 		s = end + L.COUPLER_M
 	_mesh(parent, mk, "Train", true)
 
-## One block of the train. Over the water it reaches the seabed, so nobody swims under.
-func _wagon(mk: MeshKit, body: StaticBody3D, node_name: String, mat: String, a: Vector2, b: Vector2, width: float, height: float) -> void:
+## The solid block behind one car or coupler of the train. Over the water it reaches the
+## seabed, so nobody swims under.
+func _wagon(body: StaticBody3D, node_name: String, a: Vector2, b: Vector2, width: float, height: float) -> void:
 	var wet := _at_sea(a / L.METERS_PER_PIXEL + L.ORIGIN) or _at_sea(b / L.METERS_PER_PIXEL + L.ORIGIN)
-	_prism(mk, body, node_name, mat, _bar(a, b, width), L.SEABED_M if wet else -0.05, height)
+	_prism(null, body, node_name, "", _bar(a, b, width), L.SEABED_M if wet else -0.05, height)
 
 func _car_rows(parent: Node3D) -> void:
 	var mk := MeshKit.new()
@@ -609,7 +644,8 @@ func _barrier_gap(p: Vector2) -> float:
 	return best
 
 ## Containers stacked in a block: touching pairs of rows with an aisle between pairs.
-## Returns [world position (x, z), yaw, stack height] for each stack.
+## Returns [world position (x, z), yaw, stack height, the yaws that would turn its doors to
+## an end of its run] for each stack.
 func _container_stacks(r: Rect2, along_x: bool, rng: RandomNumberGenerator, max_h := 3) -> Array:
 	var length := r.size.x if along_x else r.size.y
 	var width := r.size.y if along_x else r.size.x
@@ -634,13 +670,22 @@ func _container_stacks(r: Rect2, along_x: bool, rng: RandomNumberGenerator, max_
 	for k in pairs:
 		for row in 2:
 			var v := vshift + k * pitch + cw * 0.5 + row * (cw + L.CONTAINER_PAIR_GAP_M)
-			for uc: float in us:
+			for j in us.size():
+				var uc: float = us[j]
 				var at := r.position + (Vector2(uc + shift, v) if along_x else Vector2(v, uc + shift))
 				var roll := rng.randf()
-				out.append([at, 90.0 if along_x else 0.0, mini(max_h, 1 if roll < 0.4 else (2 if roll < 0.85 else 3))])
+				# The container's doors are at local +Z.
+				var ends: Array = []
+				if j % L.CONTAINER_RUN == 0:
+					ends.append(-90.0 if along_x else 180.0)
+				if j % L.CONTAINER_RUN == L.CONTAINER_RUN - 1 or j == us.size() - 1:
+					ends.append(90.0 if along_x else 0.0)
+				out.append([at, 90.0 if along_x else 0.0, mini(max_h, 1 if roll < 0.4 else (2 if roll < 0.85 else 3)), ends])
 	return out
 
-func _stack_props(holder: Node3D, prefix: String, stacks: Array, rng: RandomNumberGenerator, base_y: float) -> int:
+## `open` maps a stack's index to the yaw of the walk-in container that takes its ground
+## tier; _open_containers places that one.
+func _stack_props(holder: Node3D, prefix: String, stacks: Array, rng: RandomNumberGenerator, base_y: float, open := {}) -> int:
 	var count := 0
 	for i in stacks.size():
 		var s: Array = stacks[i]
@@ -649,6 +694,8 @@ func _stack_props(holder: Node3D, prefix: String, stacks: Array, rng: RandomNumb
 		for h in int(s[2]):
 			var kind: String = L.CONTAINER_VARIANTS[rng.randi() % L.CONTAINER_VARIANTS.size()]
 			var turn := 180.0 if rng.randf() < 0.5 else 0.0
+			if h == 0 and open.has(i):
+				continue
 			Gen.piece(holder, "map_prop", "%s%d_%d" % [prefix, i, h], Gen.at(Vector3(at.x, base_y + h * L.CONTAINER_HEIGHT_M, at.y), yaw + turn), {"kind": kind})
 			count += 1
 	return count
@@ -656,7 +703,11 @@ func _stack_props(holder: Node3D, prefix: String, stacks: Array, rng: RandomNumb
 func _containers(parent: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 404
+	var open_rng := RandomNumberGenerator.new()
+	open_rng.seed = 515
+	var meshes := {}
 	var total := 0
+	var opened := 0
 	var dropped := 0
 	for key: String in L.CONTAINER_BLOCKS:
 		var def: Array = L.CONTAINER_BLOCKS[key]
@@ -668,8 +719,81 @@ func _containers(parent: Node3D) -> void:
 				dropped += 1
 			else:
 				keep.append(s)
-		total += _stack_props(Gen.group(parent, key), key, keep, rng, 0.0)
-	print("BUILD containers: %d placed, %d stacks left out near barriers" % [total, dropped])
+		var open := _pick_open(keep, open_rng)
+		var holder := Gen.group(parent, key)
+		total += _stack_props(holder, key, keep, rng, 0.0, open)
+		opened += _open_containers(holder, key, keep, open, open_rng, meshes)
+	print("BUILD containers: %d closed, %d open, %d stacks left out near barriers" % [total, opened, dropped])
+
+## About one run end in five stands open.
+func _pick_open(stacks: Array, rng: RandomNumberGenerator) -> Dictionary:
+	var out := {}
+	for i in stacks.size():
+		var ends: Array = stacks[i][3]
+		if ends.is_empty() or rng.randf() > OPEN_SHARE:
+			continue
+		var yaw: float = ends[rng.randi() % ends.size()]
+		# Two open side by side, or face to face across a cross aisle, would swing their
+		# doors into each other and pinch the way through.
+		var clear := true
+		var door := _door_front(stacks[i][0], yaw)
+		for k: int in out:
+			clear = clear and (stacks[k][0] as Vector2).distance_to(stacks[i][0]) > 4.0 and _door_front(stacks[k][0], out[k]).distance_to(door) > 3.5
+		if clear:
+			out[i] = yaw
+	return out
+
+## Just outside the doors of a container at `at` turned to `yaw`.
+static func _door_front(at: Vector2, yaw: float) -> Vector2:
+	return at + Vector2(sin(deg_to_rad(yaw)), cos(deg_to_rad(yaw))) * (L.CONTAINER_LENGTH_M * 0.5 + 0.6)
+
+## The walk-in containers of one block, each with something worth walking in for.
+func _open_containers(holder: Node3D, prefix: String, stacks: Array, open: Dictionary, rng: RandomNumberGenerator, meshes: Dictionary) -> int:
+	var n := 0
+	for i: int in open:
+		n += 1
+		var at: Vector2 = stacks[i][0]
+		var xf := Gen.at(Vector3(at.x, 0.0, at.y), open[i])
+		var paint: String = Box.PAINTS[rng.randi() % Box.PAINTS.size()]
+		var id := "%sOpen%d" % [prefix, n]
+		# One baked shell per paint, shared by every container that wears it.
+		if not meshes.has(paint):
+			var mk := MeshKit.new()
+			Box.draw(mk, paint)
+			meshes[paint] = _mesh(holder, mk, "OpenBox" + paint.to_pascal_case(), true)
+			var first := holder.get_child(holder.get_child_count() - 1) as Node3D
+			first.name = id + "Shell"
+			first.transform = xf
+		else:
+			var mi := MeshInstance3D.new()
+			mi.set_script(load(Gen.MAP + "map_mesh.gd"))
+			mi.mesh = meshes[paint]
+			mi.transform = xf
+			Gen.node(holder, mi, id + "Shell")
+		var body := _barrier_body(holder, id + "Body", "metal", 30.0)
+		body.transform = xf
+		var k := 0
+		for b: Array in Box.boxes():
+			k += 1
+			var shape := BoxShape3D.new()
+			shape.size = b[1]
+			var cs := CollisionShape3D.new()
+			cs.shape = shape
+			cs.transform = b[0]
+			Gen.node(body, cs, "Box%d" % k)
+		# The find at the back, now and then a second beside it, and something dropped.
+		_cargo(holder, id + "Cargo", xf * Gen.at(Vector3(rng.randf_range(-0.2, 0.2), 0.04, -2.15), rng.randf_range(-12.0, 12.0)), Box.pick(rng))
+		if rng.randf() < 0.35:
+			_cargo(holder, id + "Second", xf * Gen.at(Vector3(-0.55, 0.04, -0.6), 90.0 + rng.randf_range(-8.0, 8.0)), Box.pick(rng))
+		elif rng.randf() < 0.6:
+			Gen.piece(holder, "map_prop", id + "Pallet", xf * Gen.at(Vector3(-0.45, 0.04, -0.7), 90.0), {"kind": "pallet", "solid": false})
+		for j in 1 + int(rng.randf() < 0.5):
+			Gen.piece(holder, "map_loose", "%sLoose%d" % [id, j], xf * Gen.at(Vector3(rng.randf_range(0.15, 0.75), 0.08, rng.randf_range(-1.0, 2.2) - j * 0.5)),
+				{"item": Box.LOOSE[rng.randi() % Box.LOOSE.size()], "chance": 0.75})
+	return n
+
+func _cargo(holder: Node3D, node_name: String, xf: Transform3D, cargo: Array) -> void:
+	Gen.piece(holder, "map_container", node_name, xf, {"kind": cargo[0], "label": cargo[1], "table": cargo[2]})
 
 # ------------------------------------------------------------------ boats
 

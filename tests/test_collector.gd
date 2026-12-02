@@ -87,7 +87,7 @@ func test_galil_takes_the_variable_scope() -> void:
 	m4.parts.erase("rear")
 	t.eq(_fit(m4, "part_scope_1_4x", _grid()), "", "the same scope still fits an M4")
 	t.check(WeaponParts.refusal(ItemStack.create("rifle_rem700"), ItemStack.create("part_scope_1_4x")) == "", "and the 700")
-	t.check(WeaponParts.refusal(ItemStack.create("rifle_galil"), ItemStack.create("part_red_dot")) != "", "an M4-only sight still does not fit the Galil")
+	t.check(WeaponParts.refusal(ItemStack.create("rifle_galil"), ItemStack.create("part_carry_handle")) != "", "the M4 carry handle still does not fit the Galil")
 
 func test_galil_models_build() -> void:
 	for hg in ["part_galil_handguard_classic", "part_galil_handguard_modern"]:

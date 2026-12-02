@@ -9,7 +9,7 @@
         "reload": 2.0, "reload_empty": 2.6, "reload_style": "mag",
         "recoil_v": 0.85, "recoil_h": 0.55, "recoil_recover": 6.0,
         "spread_hip": 2.4, "spread_ads": 0.55, "spread_move": 1.2, "bloom": 0.12,
-        "ads_time": 0.18, "ads_fov": 58, "noise": 42, "handling": 1.25, "model": "smg", "platform": "ar15", "slots": ["optic"]
+        "ads_time": 0.18, "ads_fov": 58, "noise": 42, "handling": 1.25, "model": "smg", "platform": "ar15", "slots": ["optic", "muzzle", "under", "side"]
       }
     },
     "shotgun_farmhand": {
@@ -20,7 +20,7 @@
         "reload": 0.52, "reload_start": 0.35, "reload_style": "shell",
         "recoil_v": 6.0, "recoil_h": 1.2, "recoil_recover": 7.0,
         "spread_hip": 1.6, "spread_ads": 0.4, "spread_move": 1.0, "bloom": 0.0,
-        "ads_time": 0.26, "ads_fov": 62, "noise": 90, "handling": 0.95, "model": "shotgun"
+        "ads_time": 0.26, "ads_fov": 62, "noise": 90, "handling": 0.95, "model": "shotgun", "platform": "shotgun", "slots": ["optic", "side"]
       }
     },
     "pistol_p9": {
@@ -31,7 +31,7 @@
         "reload": 1.5, "reload_empty": 1.9, "reload_style": "mag",
         "recoil_v": 1.6, "recoil_h": 0.6, "recoil_recover": 10.0,
         "spread_hip": 1.8, "spread_ads": 0.45, "spread_move": 1.0, "bloom": 0.0,
-        "ads_time": 0.15, "ads_fov": 64, "noise": 60, "handling": 1.4, "model": "pistol"
+        "ads_time": 0.15, "ads_fov": 64, "noise": 60, "handling": 1.4, "model": "pistol", "platform": "pistol", "slots": ["side"]
       }
     },
 
@@ -43,7 +43,7 @@
         "reload": 2.5, "reload_empty": 3.2, "reload_style": "mag",
         "recoil_v": 1.9, "recoil_h": 0.9, "recoil_recover": 6.5,
         "spread_hip": 3.0, "spread_ads": 0.5, "spread_move": 1.8, "bloom": 0.12,
-        "ads_time": 0.25, "ads_fov": 58, "noise": 112, "handling": 0.95, "model": "ak47", "sound": "ak", "cycle_action": true
+        "ads_time": 0.25, "ads_fov": 58, "noise": 112, "handling": 0.95, "model": "ak47", "platform": "ak47", "slots": ["optic", "muzzle", "under", "side"], "sound": "ak", "cycle_action": true
       }
     },
     "rifle_rem700": {
@@ -54,7 +54,7 @@
         "reload": 0.6, "reload_start": 0.4, "reload_style": "shell",
         "recoil_v": 4.2, "recoil_h": 0.8, "recoil_recover": 8.0,
         "spread_hip": 3.6, "spread_ads": 0.02, "spread_move": 2.8, "bloom": 0.0,
-        "ads_time": 0.38, "ads_fov": 40, "noise": 115, "handling": 0.75, "model": "rem700", "sound": "rifle", "platform": "ar15", "slots": ["optic"]
+        "ads_time": 0.38, "ads_fov": 40, "noise": 115, "handling": 0.75, "model": "rem700", "sound": "rifle", "platform": "ar15", "slots": ["optic", "muzzle", "under"]
       }
     },
 
@@ -108,51 +108,51 @@
     },
     "part_flip_sights": {
       "name": "Flip-up Sights", "short": "BUIS", "category": "part", "w": 1, "h": 1, "weight": 0.15, "value": 260, "rarity": "uncommon", "desc": "Folding front and rear sights. Needs a railed handguard. They line up through an optic.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "rear", "model": "flip_rear", "own_front": true, "mods": {"ads_time": 0.96}}
+      "part": {"platform": "ar15", "slot": "rear", "model": "flip_rear", "own_front": true, "mods": {"ads_time": 0.96}}
     },
     "part_red_dot": {
       "name": "Red Dot Sight", "short": "Dot", "category": "part", "w": 1, "h": 1, "weight": 0.2, "value": 900, "rarity": "rare", "desc": "Battery-powered red dot. Fast to pick up. The battery dies faster in the cold.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "optic", "model": "red_dot", "sight": "dot", "mods": {"ads_time": 0.88, "spread_ads": 0.9}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47", "shotgun"], "slot": "optic", "model": "red_dot", "sight": "dot", "mods": {"ads_time": 0.88, "spread_ads": 0.9}}
     },
     "part_scope_6x": {
       "name": "6× Sniper Scope", "short": "6× Scope", "category": "part", "w": 2, "h": 1, "weight": 0.42, "value": 2100, "rarity": "rare", "desc": "Fixed six-power scope with a clear lens and a narrow field of view.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "optic", "model": "scope_6x", "sight": "scope", "zoom": [6, 6], "mods": {"ads_time": 1.2, "spread_ads": 0.78}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47"], "slot": "optic", "model": "scope_6x", "sight": "scope", "zoom": [6, 6], "mods": {"ads_time": 1.2, "spread_ads": 0.78}}
     },
     "part_scope_1_4x": {
       "name": "1–4× Variable Scope", "short": "1–4×", "category": "part", "w": 2, "h": 1, "weight": 0.36, "value": 1750, "rarity": "rare", "desc": "Variable-power scope. While aiming, use the mouse wheel to smoothly change magnification from 1× to 4×.",
-      "part": {"platform": "ar15", "slot": "optic", "also": ["galil"], "model": "scope_1_4x", "sight": "scope", "zoom": [1, 4], "mods": {"ads_time": 1.08, "spread_ads": 0.86}}
+      "part": {"platform": "ar15", "slot": "optic", "also": ["galil", "ak47", "shotgun"], "model": "scope_1_4x", "sight": "scope", "zoom": [1, 4], "mods": {"ads_time": 1.08, "spread_ads": 0.86}}
     },
     "part_holo_sight": {
       "name": "Holographic Sight", "short": "Holo", "category": "part", "w": 1, "h": 1, "weight": 0.24, "value": 1150, "rarity": "rare", "desc": "Battery-powered holographic reticle. Fast to acquire; the battery weakens in the cold.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "optic", "model": "holo_sight", "sight": "dot", "mods": {"ads_time": 0.92, "spread_ads": 0.92}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47", "shotgun"], "slot": "optic", "model": "holo_sight", "sight": "dot", "mods": {"ads_time": 0.92, "spread_ads": 0.92}}
     },
     "part_laser_sight": {
       "name": "Laser Sight", "short": "Laser", "category": "part", "w": 1, "h": 1, "weight": 0.13, "value": 700, "rarity": "uncommon", "desc": "Player-visible aiming point and improved hip-fire control. Fits a side rail.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "side", "model": "laser_sight", "laser": true, "mods": {"spread_hip": 0.72}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47", "shotgun", "pistol"], "slot": "side", "model": "laser_sight", "laser": true, "mods": {"spread_hip": 0.72}}
     },
     "part_bipod": {
       "name": "Bipod", "short": "Bipod", "category": "part", "w": 2, "h": 1, "weight": 0.38, "value": 560, "rarity": "uncommon", "desc": "Reduces recoil while crouched, grounded, and stationary. Fits an under rail.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "under", "model": "bipod", "bipod": true, "mods": {}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47"], "slot": "under", "model": "bipod", "bipod": true, "mods": {}}
     },
     "part_grip_angled": {
       "name": "Angled Foregrip", "short": "Angled", "category": "part", "w": 1, "h": 1, "weight": 0.1, "value": 240, "rarity": "uncommon", "desc": "Angled foregrip for a railed handguard. Quicker to the shoulder.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "under", "model": "grip_angled", "mods": {"ads_time": 0.92, "recoil_h": 0.9}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47"], "slot": "under", "model": "grip_angled", "mods": {"ads_time": 0.92, "recoil_h": 0.9}}
     },
     "part_grip_vertical": {
       "name": "Vertical Foregrip", "short": "V Grip", "category": "part", "w": 1, "h": 1, "weight": 0.14, "value": 240, "rarity": "uncommon", "desc": "Vertical foregrip for a railed handguard. Holds the muzzle down.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "under", "model": "grip_vertical", "mods": {"recoil_v": 0.88, "recoil_h": 0.85, "handling": 0.96}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47"], "slot": "under", "model": "grip_vertical", "mods": {"recoil_v": 0.88, "recoil_h": 0.85, "handling": 0.96}}
     },
     "part_hand_stop": {
       "name": "Hand Stop", "short": "Stop", "category": "part", "w": 1, "h": 1, "weight": 0.05, "value": 120, "rarity": "common", "desc": "Small hand stop for a railed handguard. Costs nothing to carry and helps a little.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "under", "model": "hand_stop", "mods": {"recoil_v": 0.96, "handling": 1.03}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47"], "slot": "under", "model": "hand_stop", "mods": {"recoil_v": 0.96, "handling": 1.03}}
     },
     "part_weapon_light": {
       "name": "Weapon Light", "short": "Light", "category": "part", "w": 1, "h": 1, "weight": 0.15, "value": 420, "rarity": "uncommon", "desc": "Bright, narrow light for a side rail. Replaces the handheld flashlight while the weapon is up. Infected see it just as well.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "side", "model": "weapon_light", "mods": {}}
+      "part": {"platform": "ar15", "also": ["galil", "ak47", "shotgun", "pistol"], "slot": "side", "model": "weapon_light", "mods": {}}
     },
     "part_suppressor": {
-      "name": "5.56 Suppressor", "short": "Supp.", "category": "part", "w": 2, "h": 1, "weight": 0.5, "value": 1600, "rarity": "rare", "desc": "Hides the flash and cuts how far a shot carries. It does not make the rifle quiet.",
-      "part": {"platform": "ar15", "also": ["galil"], "slot": "muzzle", "model": "suppressor", "suppressed": true, "mods": {"noise": 0.55, "recoil_v": 0.94, "ads_time": 1.08, "handling": 0.92}}
+      "name": "Rifle Suppressor", "short": "Supp.", "category": "part", "w": 2, "h": 1, "weight": 0.5, "value": 1600, "rarity": "rare", "desc": "Hides the flash and cuts how far a shot carries. It does not make the gun quiet.",
+      "part": {"platform": "ar15", "also": ["galil", "ak47"], "slot": "muzzle", "model": "suppressor", "suppressed": true, "mods": {"noise": 0.55, "recoil_v": 0.94, "ads_time": 1.08, "handling": 0.92}}
     },
     "ammo_556_nato": {
       "name": "5.56 NATO", "short": "5.56", "category": "ammo", "w": 1, "h": 1, "weight": 0.012, "value": 9, "rarity": "uncommon", "stack": 60,
@@ -498,7 +498,7 @@
     "part_galil_barrel_long": {
       "name": "Galil 460 mm Barrel", "short": "GAL BRL", "category": "part", "w": 4, "h": 1, "weight": 0.55, "value": 700, "rarity": "rare",
       "desc": "Long Galil barrel with a hooded front sight post. Tight groups, a little slower to swing.",
-      "part": {"platform": "galil", "slot": "barrel", "model": "barrel_long", "front_sight": true, "mods": {"spread_ads": 0.8, "recoil_v": 0.96, "ads_time": 1.06, "handling": 0.95, "noise": 1.04}}
+      "part": {"platform": "galil", "slot": "barrel", "opens": ["muzzle"], "model": "barrel_long", "front_sight": true, "mods": {"spread_ads": 0.8, "recoil_v": 0.96, "ads_time": 1.06, "handling": 0.95, "noise": 1.04}}
     },
     "part_galil_handguard_classic": {
       "name": "Galil Wood Handguard", "short": "GAL WOOD", "category": "part", "w": 3, "h": 1, "weight": 0.30, "value": 260, "rarity": "uncommon",
@@ -508,7 +508,7 @@
     "part_galil_handguard_modern": {
       "name": "Galil Modern Handguard", "short": "GAL MOD HG", "category": "part", "w": 3, "h": 1, "weight": 0.36, "value": 2400, "rarity": "epic",
       "desc": "Ribbed polymer handguard with an under rail. Only the Collector has one.",
-      "part": {"platform": "galil", "slot": "handguard", "model": "handguard_modern", "opens": ["under"], "needs": {"barrel": ["part_galil_barrel_long"]}, "mods": {"recoil_v": 0.95, "spread_ads": 0.92, "handling": 1.03}}
+      "part": {"platform": "galil", "slot": "handguard", "model": "handguard_modern", "opens": ["under", "side"], "needs": {"barrel": ["part_galil_barrel_long"]}, "mods": {"recoil_v": 0.95, "spread_ads": 0.92, "handling": 1.03}}
     },
     "part_galil_stock_folding": {
       "name": "Galil Folding Stock", "short": "GAL FOLD", "category": "part", "w": 3, "h": 1, "weight": 0.45, "value": 240, "rarity": "uncommon",

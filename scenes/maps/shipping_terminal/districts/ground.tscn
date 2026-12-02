@@ -39,207 +39,207 @@ size = Vector3(150, 4.495, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_jm1u8"]
 size = Vector3(762.5, 1, 266.25)
 
-[node name="Ground" type="Node3D" unique_id=533988217]
+[node name="Ground" type="Node3D" unique_id=877716996]
 
-[node name="Grass" type="MeshInstance3D" parent="." unique_id=763439545]
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=345790295]
 cast_shadow = 0
 mesh = ExtResource("1_hbdh5")
 script = ExtResource("2_2ak0b")
 
-[node name="GrassBody" type="StaticBody3D" parent="." unique_id=202754846 groups=["terrain_ground"]]
+[node name="GrassBody" type="StaticBody3D" parent="." unique_id=907370579 groups=["terrain_ground"]]
 collision_mask = 0
 metadata/surface = "grass"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Faces" type="CollisionShape3D" parent="GrassBody" unique_id=921087170]
+[node name="Faces" type="CollisionShape3D" parent="GrassBody" unique_id=1212514657]
 shape = SubResource("ConcavePolygonShape3D_qo7ho")
 
-[node name="Pavement" type="MeshInstance3D" parent="." unique_id=1457372906]
+[node name="Pavement" type="MeshInstance3D" parent="." unique_id=910499140]
 cast_shadow = 0
 mesh = ExtResource("3_lqe5h")
 script = ExtResource("2_2ak0b")
 
-[node name="PavementBody" type="StaticBody3D" parent="." unique_id=1398006304 groups=["terrain_ground"]]
+[node name="PavementBody" type="StaticBody3D" parent="." unique_id=1727336385 groups=["terrain_ground"]]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Faces" type="CollisionShape3D" parent="PavementBody" unique_id=2110481085]
+[node name="Faces" type="CollisionShape3D" parent="PavementBody" unique_id=703784856]
 shape = SubResource("ConcavePolygonShape3D_ldsw1")
 
-[node name="Roads" type="MeshInstance3D" parent="." unique_id=2049527097]
+[node name="Roads" type="MeshInstance3D" parent="." unique_id=1522093007]
 cast_shadow = 0
 mesh = ExtResource("4_apgty")
 script = ExtResource("2_2ak0b")
 
-[node name="RoadBody" type="StaticBody3D" parent="." unique_id=1042850226 groups=["terrain_ground"]]
+[node name="RoadBody" type="StaticBody3D" parent="." unique_id=457156850 groups=["terrain_ground"]]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Faces" type="CollisionShape3D" parent="RoadBody" unique_id=1226168738]
+[node name="Faces" type="CollisionShape3D" parent="RoadBody" unique_id=104267318]
 shape = SubResource("ConcavePolygonShape3D_8jjc5")
 
-[node name="RoadPaint" type="MeshInstance3D" parent="." unique_id=655234084]
+[node name="RoadPaint" type="MeshInstance3D" parent="." unique_id=707532932]
 cast_shadow = 0
 mesh = ExtResource("5_mhsfm")
 script = ExtResource("2_2ak0b")
 
-[node name="QuayBody" type="StaticBody3D" parent="." unique_id=1923959429]
+[node name="QuayBody" type="StaticBody3D" parent="." unique_id=1834265248]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Wall0" type="CollisionShape3D" parent="QuayBody" unique_id=1364201741]
+[node name="Wall0" type="CollisionShape3D" parent="QuayBody" unique_id=1424883532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -306.25, -2.2525, 161.5)
 shape = SubResource("BoxShape3D_4630d")
 
-[node name="Wall1" type="CollisionShape3D" parent="QuayBody" unique_id=1878748102]
+[node name="Wall1" type="CollisionShape3D" parent="QuayBody" unique_id=227201974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.625, -2.2525, 161.5)
 shape = SubResource("BoxShape3D_m7si6")
 
-[node name="Wall2" type="CollisionShape3D" parent="QuayBody" unique_id=1858285603]
+[node name="Wall2" type="CollisionShape3D" parent="QuayBody" unique_id=1419493651]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 16.771446, -2.2525, 122.52145)
 shape = SubResource("BoxShape3D_cxpab")
 
-[node name="Wall3" type="CollisionShape3D" parent="QuayBody" unique_id=514082098]
+[node name="Wall3" type="CollisionShape3D" parent="QuayBody" unique_id=1463433930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143.75, -2.2525, 83.25)
 shape = SubResource("BoxShape3D_4r0ej")
 
-[node name="Wall4" type="CollisionShape3D" parent="QuayBody" unique_id=1209101868]
+[node name="Wall4" type="CollisionShape3D" parent="QuayBody" unique_id=59570450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306.25, -2.2525, 83.25)
 shape = SubResource("BoxShape3D_ujsvb")
 
-[node name="Quay" type="MeshInstance3D" parent="." unique_id=1821144664]
+[node name="Quay" type="MeshInstance3D" parent="." unique_id=1888754294]
 mesh = ExtResource("6_nmvny")
 script = ExtResource("2_2ak0b")
 
-[node name="Seabed" type="MeshInstance3D" parent="." unique_id=641788884]
+[node name="Seabed" type="MeshInstance3D" parent="." unique_id=90925108]
 cast_shadow = 0
 mesh = ExtResource("7_fef4e")
 script = ExtResource("2_2ak0b")
 
-[node name="SeabedBody" type="StaticBody3D" parent="." unique_id=1783423899]
+[node name="SeabedBody" type="StaticBody3D" parent="." unique_id=22916166]
 collision_mask = 0
 metadata/surface = "dirt"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Floor" type="CollisionShape3D" parent="SeabedBody" unique_id=1992807954]
+[node name="Floor" type="CollisionShape3D" parent="SeabedBody" unique_id=1712428161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 216.875)
 shape = SubResource("BoxShape3D_jm1u8")
 
-[node name="Water" type="Node3D" parent="." unique_id=1398405714]
+[node name="Water" type="Node3D" parent="." unique_id=1899882390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 216.875)
 script = ExtResource("8_4w8wd")
 size = Vector2(762.5, 266.25)
 depth = 2.9
 
-[node name="Ladders" type="Node3D" parent="." unique_id=1634314837]
+[node name="Ladders" type="Node3D" parent="." unique_id=1457865820]
 
-[node name="Ladder1" type="Node3D" parent="Ladders" unique_id=954338616]
+[node name="Ladder1" type="Node3D" parent="Ladders" unique_id=1656564299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -186.25, 0, 162)
 script = ExtResource("9_wvf45")
 
-[node name="Ladder2" type="Node3D" parent="Ladders" unique_id=1946985033]
+[node name="Ladder2" type="Node3D" parent="Ladders" unique_id=1647142142]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 17.125, 0, 122.875)
 script = ExtResource("9_wvf45")
 
-[node name="Ladder3" type="Node3D" parent="Ladders" unique_id=1783242580]
+[node name="Ladder3" type="Node3D" parent="Ladders" unique_id=1816451201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.75, 0, 83.75)
 script = ExtResource("9_wvf45")
 
-[node name="RaidMap" type="Node3D" parent="." unique_id=674809027]
+[node name="RaidMap" type="Node3D" parent="." unique_id=1750624140]
 
-[node name="Forest" type="Node3D" parent="RaidMap" unique_id=2009912347]
+[node name="Forest" type="Node3D" parent="RaidMap" unique_id=1360822905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -116.875)
 script = ExtResource("10_2nv3j")
 title = "North Forest"
 size = Vector2(462.5, 166.25)
 color = Color(0.3, 0.42, 0.28, 0.2)
 
-[node name="Port" type="Node3D" parent="RaidMap" unique_id=554871644]
+[node name="Port" type="Node3D" parent="RaidMap" unique_id=1629572621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 25)
 script = ExtResource("10_2nv3j")
 title = "Port"
 size = Vector2(462.5, 117.5)
 color = Color(0.55, 0.55, 0.52, 0.16)
 
-[node name="PortSouthWest" type="Node3D" parent="RaidMap" unique_id=277110332]
+[node name="PortSouthWest" type="Node3D" parent="RaidMap" unique_id=1760821305]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.625, 0, 122.875)
 script = ExtResource("10_2nv3j")
 title = "Port"
 size = Vector2(209.25, 78.25)
 color = Color(0.55, 0.55, 0.52, 0.16)
 
-[node name="Highway" type="Node3D" parent="RaidMap" unique_id=949942830]
+[node name="Highway" type="Node3D" parent="RaidMap" unique_id=392395281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.5, 0, -183.375)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(217, 19.75)
 color = Color(1, 1, 1, 1)
 
-[node name="AccessRoad" type="Node3D" parent="RaidMap" unique_id=691196506]
+[node name="AccessRoad" type="Node3D" parent="RaidMap" unique_id=1536589550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -101.25)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(15, 144.5)
 color = Color(1, 1, 1, 1)
 
-[node name="PortNorthStreet1" type="Node3D" parent="RaidMap" unique_id=1673617072]
+[node name="PortNorthStreet1" type="Node3D" parent="RaidMap" unique_id=399974574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.3125, 0, -22.375)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(345.875, 13.25)
 color = Color(1, 1, 1, 1)
 
-[node name="PortNorthStreet2" type="Node3D" parent="RaidMap" unique_id=1269721621]
+[node name="PortNorthStreet2" type="Node3D" parent="RaidMap" unique_id=714831076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.4375, 0, -22.375)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(89.625, 13.25)
 color = Color(1, 1, 1, 1)
 
-[node name="PortMiddleStreet1" type="Node3D" parent="RaidMap" unique_id=1587987910]
+[node name="PortMiddleStreet1" type="Node3D" parent="RaidMap" unique_id=967429981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.3125, 0, 37.5)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(345.875, 15)
 color = Color(1, 1, 1, 1)
 
-[node name="PortMiddleStreet2" type="Node3D" parent="RaidMap" unique_id=563986341]
+[node name="PortMiddleStreet2" type="Node3D" parent="RaidMap" unique_id=2032379443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.4375, 0, 37.5)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(89.625, 15)
 color = Color(1, 1, 1, 1)
 
-[node name="WestCrossStreet" type="Node3D" parent="RaidMap" unique_id=1158435383]
+[node name="WestCrossStreet" type="Node3D" parent="RaidMap" unique_id=2098524091]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.5, 0, 62.75)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(15, 157)
 color = Color(1, 1, 1, 1)
 
-[node name="GateStreet" type="Node3D" parent="RaidMap" unique_id=1384654720]
+[node name="GateStreet" type="Node3D" parent="RaidMap" unique_id=1770198822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.625, 0, 18)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(14.75, 94)
 color = Color(1, 1, 1, 1)
 
-[node name="EastCrossStreet" type="Node3D" parent="RaidMap" unique_id=1122314141]
+[node name="EastCrossStreet" type="Node3D" parent="RaidMap" unique_id=1435079443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.75, 0, 8)
 script = ExtResource("10_2nv3j")
 type = "road"
 size = Vector2(10.5, 74)
 color = Color(1, 1, 1, 1)
 
-[node name="SouthLoop" type="Node3D" parent="RaidMap" unique_id=1369239443]
+[node name="SouthLoop" type="Node3D" parent="RaidMap" unique_id=864167025]
 script = ExtResource("11_hrlr2")
 points = PackedVector2Array(-206.25, 141.25, -32.5, 141.25, 39.625, 66.75, 39.625, 57.5)
 width = 14.875
