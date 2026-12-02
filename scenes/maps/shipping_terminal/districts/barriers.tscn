@@ -298,462 +298,462 @@ size = Vector3(1, 25.5, 400)
 [sub_resource type="BoxShape3D" id="BoxShape3D_01cv3"]
 size = Vector3(1, 25.5, 400)
 
-[node name="Barriers" type="Node3D" unique_id=517346299]
+[node name="Barriers" type="Node3D" unique_id=1087535866]
 
-[node name="Fences" type="Node3D" parent="." unique_id=1438806682]
+[node name="Fences" type="Node3D" parent="." unique_id=1074255749]
 
-[node name="NorthWest1" type="Node3D" parent="Fences" unique_id=1108951143]
+[node name="NorthWest1" type="Node3D" parent="Fences" unique_id=2051746263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -210.54604, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthWest2" type="Node3D" parent="Fences" unique_id=6150233]
+[node name="NorthWest2" type="Node3D" parent="Fences" unique_id=394605307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180.91528, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthWest3" type="Node3D" parent="Fences" unique_id=2144296151]
+[node name="NorthWest3" type="Node3D" parent="Fences" unique_id=2020089776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -151.28453, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthWest4" type="Node3D" parent="Fences" unique_id=953345526]
+[node name="NorthWest4" type="Node3D" parent="Fences" unique_id=1257405730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.65377, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthWest5" type="Node3D" parent="Fences" unique_id=2031599445]
+[node name="NorthWest5" type="Node3D" parent="Fences" unique_id=938266826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.02302, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthWest6" type="Node3D" parent="Fences" unique_id=86082094]
+[node name="NorthWest6" type="Node3D" parent="Fences" unique_id=756142760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.392258, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthWest7" type="Node3D" parent="Fences" unique_id=1133612932]
+[node name="NorthWest7" type="Node3D" parent="Fences" unique_id=1683206441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.761505, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthWest8" type="Node3D" parent="Fences" unique_id=84394113]
+[node name="NorthWest8" type="Node3D" parent="Fences" unique_id=645528412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1307526, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.630754
 height = 4.0
 
-[node name="NorthEast1" type="Node3D" parent="Fences" unique_id=628136835]
+[node name="NorthEast1" type="Node3D" parent="Fences" unique_id=1665387804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.75, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.583333333333332
 height = 4.0
 
-[node name="NorthEast2" type="Node3D" parent="Fences" unique_id=1690790934]
+[node name="NorthEast2" type="Node3D" parent="Fences" unique_id=299578083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.333336, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.583333333333332
 height = 4.0
 
-[node name="NorthEast3" type="Node3D" parent="Fences" unique_id=1929404739]
+[node name="NorthEast3" type="Node3D" parent="Fences" unique_id=1408585748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.91667, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.583333333333332
 height = 4.0
 
-[node name="NorthEast4" type="Node3D" parent="Fences" unique_id=1167066381]
+[node name="NorthEast4" type="Node3D" parent="Fences" unique_id=516380750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143.5, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.583333333333332
 height = 4.0
 
-[node name="NorthEast5" type="Node3D" parent="Fences" unique_id=1161532863]
+[node name="NorthEast5" type="Node3D" parent="Fences" unique_id=681125749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 173.08334, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.583333333333332
 height = 4.0
 
-[node name="NorthEast6" type="Node3D" parent="Fences" unique_id=1290350867]
+[node name="NorthEast6" type="Node3D" parent="Fences" unique_id=846433809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 202.66666, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.583333333333332
 height = 4.0
 
-[node name="East1" type="Node3D" parent="Fences" unique_id=1075971601]
+[node name="East1" type="Node3D" parent="Fences" unique_id=522562511]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 140.625, 0, -31.25)
 script = ExtResource("1_jbbc1")
 length = 29.9375
 height = 4.0
 
-[node name="East2" type="Node3D" parent="Fences" unique_id=1414463346]
+[node name="East2" type="Node3D" parent="Fences" unique_id=1042503569]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 140.625, 0, -1.3125)
 script = ExtResource("1_jbbc1")
 length = 29.9375
 height = 4.0
 
-[node name="East3" type="Node3D" parent="Fences" unique_id=1623372791]
+[node name="East3" type="Node3D" parent="Fences" unique_id=978152384]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 140.625, 0, 28.625)
 script = ExtResource("1_jbbc1")
 length = 29.9375
 height = 4.0
 
-[node name="East4" type="Node3D" parent="Fences" unique_id=1448246058]
+[node name="East4" type="Node3D" parent="Fences" unique_id=1724290257]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 140.625, 0, 58.5625)
 script = ExtResource("1_jbbc1")
 length = 29.9375
 height = 4.0
 
-[node name="FenceSkirtBody" type="StaticBody3D" parent="." unique_id=452861651]
+[node name="FenceSkirtBody" type="StaticBody3D" parent="." unique_id=1597657342]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 0.0
 metadata/thickness = 0.2
 
-[node name="EastUnder" type="CollisionShape3D" parent="FenceSkirtBody" unique_id=25759269]
+[node name="EastUnder" type="CollisionShape3D" parent="FenceSkirtBody" unique_id=2084456355]
 shape = SubResource("ConvexPolygonShape3D_n4oe0")
 
-[node name="FenceSkirt" type="MeshInstance3D" parent="." unique_id=1423169292]
+[node name="FenceSkirt" type="MeshInstance3D" parent="." unique_id=1481657682]
 cast_shadow = 0
 mesh = ExtResource("2_phlr2")
 script = ExtResource("3_bbim6")
 
-[node name="GateBody" type="StaticBody3D" parent="." unique_id=540053344]
+[node name="GateBody" type="StaticBody3D" parent="." unique_id=1866638759]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Post1" type="CollisionShape3D" parent="GateBody" unique_id=2029578368]
+[node name="Post1" type="CollisionShape3D" parent="GateBody" unique_id=297518768]
 shape = SubResource("ConvexPolygonShape3D_lckl3")
 
-[node name="Post2" type="CollisionShape3D" parent="GateBody" unique_id=1502095089]
+[node name="Post2" type="CollisionShape3D" parent="GateBody" unique_id=869724396]
 shape = SubResource("ConvexPolygonShape3D_txgrq")
 
-[node name="Beam" type="CollisionShape3D" parent="GateBody" unique_id=377273506]
+[node name="Beam" type="CollisionShape3D" parent="GateBody" unique_id=1776323146]
 shape = SubResource("ConvexPolygonShape3D_j424k")
 
-[node name="CustomsGate" type="MeshInstance3D" parent="." unique_id=346177812]
+[node name="CustomsGate" type="MeshInstance3D" parent="." unique_id=87833283]
 mesh = ExtResource("4_ge4u1")
 script = ExtResource("3_bbim6")
 
-[node name="TrainBody" type="StaticBody3D" parent="." unique_id=1832373604]
+[node name="TrainBody" type="StaticBody3D" parent="." unique_id=1843725583]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Car1" type="CollisionShape3D" parent="TrainBody" unique_id=578836592]
+[node name="Car1" type="CollisionShape3D" parent="TrainBody" unique_id=1716385632]
 shape = SubResource("ConvexPolygonShape3D_u00p2")
 
-[node name="Coupler1" type="CollisionShape3D" parent="TrainBody" unique_id=1262492931]
+[node name="Coupler1" type="CollisionShape3D" parent="TrainBody" unique_id=199035198]
 shape = SubResource("ConvexPolygonShape3D_2stc7")
 
-[node name="Car2" type="CollisionShape3D" parent="TrainBody" unique_id=689093374]
+[node name="Car2" type="CollisionShape3D" parent="TrainBody" unique_id=1334205130]
 shape = SubResource("ConvexPolygonShape3D_uhrcn")
 
-[node name="Coupler2" type="CollisionShape3D" parent="TrainBody" unique_id=1321822587]
+[node name="Coupler2" type="CollisionShape3D" parent="TrainBody" unique_id=973793926]
 shape = SubResource("ConvexPolygonShape3D_086v1")
 
-[node name="Car3" type="CollisionShape3D" parent="TrainBody" unique_id=717626421]
+[node name="Car3" type="CollisionShape3D" parent="TrainBody" unique_id=1365428547]
 shape = SubResource("ConvexPolygonShape3D_g57a8")
 
-[node name="Coupler3" type="CollisionShape3D" parent="TrainBody" unique_id=1973005984]
+[node name="Coupler3" type="CollisionShape3D" parent="TrainBody" unique_id=1821369873]
 shape = SubResource("ConvexPolygonShape3D_0cve5")
 
-[node name="Car4" type="CollisionShape3D" parent="TrainBody" unique_id=1511081874]
+[node name="Car4" type="CollisionShape3D" parent="TrainBody" unique_id=832475854]
 shape = SubResource("ConvexPolygonShape3D_jjijy")
 
-[node name="Coupler4" type="CollisionShape3D" parent="TrainBody" unique_id=1350565328]
+[node name="Coupler4" type="CollisionShape3D" parent="TrainBody" unique_id=152911674]
 shape = SubResource("ConvexPolygonShape3D_0t3wr")
 
-[node name="Car5" type="CollisionShape3D" parent="TrainBody" unique_id=850010845]
+[node name="Car5" type="CollisionShape3D" parent="TrainBody" unique_id=1395247342]
 shape = SubResource("ConvexPolygonShape3D_6x2qi")
 
-[node name="Coupler5" type="CollisionShape3D" parent="TrainBody" unique_id=505147381]
+[node name="Coupler5" type="CollisionShape3D" parent="TrainBody" unique_id=1928069442]
 shape = SubResource("ConvexPolygonShape3D_0x12p")
 
-[node name="Car6" type="CollisionShape3D" parent="TrainBody" unique_id=1067427624]
+[node name="Car6" type="CollisionShape3D" parent="TrainBody" unique_id=1422950633]
 shape = SubResource("ConvexPolygonShape3D_1f2jk")
 
-[node name="Coupler6" type="CollisionShape3D" parent="TrainBody" unique_id=381626725]
+[node name="Coupler6" type="CollisionShape3D" parent="TrainBody" unique_id=2038041705]
 shape = SubResource("ConvexPolygonShape3D_77ovw")
 
-[node name="Car7" type="CollisionShape3D" parent="TrainBody" unique_id=1118362837]
+[node name="Car7" type="CollisionShape3D" parent="TrainBody" unique_id=1186801834]
 shape = SubResource("ConvexPolygonShape3D_r1a3p")
 
-[node name="Coupler7" type="CollisionShape3D" parent="TrainBody" unique_id=714732864]
+[node name="Coupler7" type="CollisionShape3D" parent="TrainBody" unique_id=1645417]
 shape = SubResource("ConvexPolygonShape3D_xy47b")
 
-[node name="Car8" type="CollisionShape3D" parent="TrainBody" unique_id=599116322]
+[node name="Car8" type="CollisionShape3D" parent="TrainBody" unique_id=921420853]
 shape = SubResource("ConvexPolygonShape3D_ibbwp")
 
-[node name="Coupler8" type="CollisionShape3D" parent="TrainBody" unique_id=1385768693]
+[node name="Coupler8" type="CollisionShape3D" parent="TrainBody" unique_id=1973798724]
 shape = SubResource("ConvexPolygonShape3D_vwj4v")
 
-[node name="Car9" type="CollisionShape3D" parent="TrainBody" unique_id=46094457]
+[node name="Car9" type="CollisionShape3D" parent="TrainBody" unique_id=1897895614]
 shape = SubResource("ConvexPolygonShape3D_rov1p")
 
-[node name="Coupler9" type="CollisionShape3D" parent="TrainBody" unique_id=1302424973]
+[node name="Coupler9" type="CollisionShape3D" parent="TrainBody" unique_id=1369971227]
 shape = SubResource("ConvexPolygonShape3D_s4br2")
 
-[node name="Car10" type="CollisionShape3D" parent="TrainBody" unique_id=507562578]
+[node name="Car10" type="CollisionShape3D" parent="TrainBody" unique_id=161934437]
 shape = SubResource("ConvexPolygonShape3D_uoqpd")
 
-[node name="Coupler10" type="CollisionShape3D" parent="TrainBody" unique_id=1611284755]
+[node name="Coupler10" type="CollisionShape3D" parent="TrainBody" unique_id=1949963435]
 shape = SubResource("ConvexPolygonShape3D_75gfs")
 
-[node name="Car11" type="CollisionShape3D" parent="TrainBody" unique_id=698200494]
+[node name="Car11" type="CollisionShape3D" parent="TrainBody" unique_id=982875816]
 shape = SubResource("ConvexPolygonShape3D_y3fmd")
 
-[node name="Coupler11" type="CollisionShape3D" parent="TrainBody" unique_id=813979305]
+[node name="Coupler11" type="CollisionShape3D" parent="TrainBody" unique_id=421340823]
 shape = SubResource("ConvexPolygonShape3D_wl3uj")
 
-[node name="Car12" type="CollisionShape3D" parent="TrainBody" unique_id=67040881]
+[node name="Car12" type="CollisionShape3D" parent="TrainBody" unique_id=1424833390]
 shape = SubResource("ConvexPolygonShape3D_ftb5y")
 
-[node name="Coupler12" type="CollisionShape3D" parent="TrainBody" unique_id=1142486692]
+[node name="Coupler12" type="CollisionShape3D" parent="TrainBody" unique_id=1135275903]
 shape = SubResource("ConvexPolygonShape3D_k4uql")
 
-[node name="Car13" type="CollisionShape3D" parent="TrainBody" unique_id=584223806]
+[node name="Car13" type="CollisionShape3D" parent="TrainBody" unique_id=244463807]
 shape = SubResource("ConvexPolygonShape3D_8s1hv")
 
-[node name="Coupler13" type="CollisionShape3D" parent="TrainBody" unique_id=1293038052]
+[node name="Coupler13" type="CollisionShape3D" parent="TrainBody" unique_id=1539318365]
 shape = SubResource("ConvexPolygonShape3D_2whjj")
 
-[node name="Car14" type="CollisionShape3D" parent="TrainBody" unique_id=830743177]
+[node name="Car14" type="CollisionShape3D" parent="TrainBody" unique_id=1022450954]
 shape = SubResource("ConvexPolygonShape3D_h3n3v")
 
-[node name="Coupler14" type="CollisionShape3D" parent="TrainBody" unique_id=498397795]
+[node name="Coupler14" type="CollisionShape3D" parent="TrainBody" unique_id=1814484781]
 shape = SubResource("ConvexPolygonShape3D_0fvj3")
 
-[node name="Car15" type="CollisionShape3D" parent="TrainBody" unique_id=1910110733]
+[node name="Car15" type="CollisionShape3D" parent="TrainBody" unique_id=10538021]
 shape = SubResource("ConvexPolygonShape3D_1611l")
 
-[node name="Train" type="MeshInstance3D" parent="." unique_id=302629083]
+[node name="Train" type="MeshInstance3D" parent="." unique_id=1691300038]
 mesh = ExtResource("5_xtdrn")
 script = ExtResource("3_bbim6")
 
-[node name="CarsBody" type="StaticBody3D" parent="." unique_id=900357459]
+[node name="CarsBody" type="StaticBody3D" parent="." unique_id=1885445127]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 30.0
 metadata/thickness = 0.2
 
-[node name="CarsWest1" type="CollisionShape3D" parent="CarsBody" unique_id=1622039307]
+[node name="CarsWest1" type="CollisionShape3D" parent="CarsBody" unique_id=793135682]
 shape = SubResource("ConvexPolygonShape3D_7xdpx")
 
-[node name="CarsWest2" type="CollisionShape3D" parent="CarsBody" unique_id=1646500564]
+[node name="CarsWest2" type="CollisionShape3D" parent="CarsBody" unique_id=1447226843]
 shape = SubResource("ConvexPolygonShape3D_00p2x")
 
-[node name="CarsWest3" type="CollisionShape3D" parent="CarsBody" unique_id=846499705]
+[node name="CarsWest3" type="CollisionShape3D" parent="CarsBody" unique_id=1547111417]
 shape = SubResource("ConvexPolygonShape3D_dl4w8")
 
-[node name="CarsWest4" type="CollisionShape3D" parent="CarsBody" unique_id=101459695]
+[node name="CarsWest4" type="CollisionShape3D" parent="CarsBody" unique_id=2019034753]
 shape = SubResource("ConvexPolygonShape3D_jc1le")
 
-[node name="CarsWest5" type="CollisionShape3D" parent="CarsBody" unique_id=952961029]
+[node name="CarsWest5" type="CollisionShape3D" parent="CarsBody" unique_id=323697341]
 shape = SubResource("ConvexPolygonShape3D_1av72")
 
-[node name="CarsWest6" type="CollisionShape3D" parent="CarsBody" unique_id=494403366]
+[node name="CarsWest6" type="CollisionShape3D" parent="CarsBody" unique_id=1238364200]
 shape = SubResource("ConvexPolygonShape3D_uuqsw")
 
-[node name="CarsWest7" type="CollisionShape3D" parent="CarsBody" unique_id=1411012891]
+[node name="CarsWest7" type="CollisionShape3D" parent="CarsBody" unique_id=1297381071]
 shape = SubResource("ConvexPolygonShape3D_g2kp5")
 
-[node name="CarsEast1" type="CollisionShape3D" parent="CarsBody" unique_id=1046177518]
+[node name="CarsEast1" type="CollisionShape3D" parent="CarsBody" unique_id=1481976244]
 shape = SubResource("ConvexPolygonShape3D_afojd")
 
-[node name="CarsEast2" type="CollisionShape3D" parent="CarsBody" unique_id=2082725373]
+[node name="CarsEast2" type="CollisionShape3D" parent="CarsBody" unique_id=1336084472]
 shape = SubResource("ConvexPolygonShape3D_3mqrh")
 
-[node name="CarsEast3" type="CollisionShape3D" parent="CarsBody" unique_id=1313168206]
+[node name="CarsEast3" type="CollisionShape3D" parent="CarsBody" unique_id=1207675261]
 shape = SubResource("ConvexPolygonShape3D_86ddk")
 
-[node name="CarsEast4" type="CollisionShape3D" parent="CarsBody" unique_id=1521182662]
+[node name="CarsEast4" type="CollisionShape3D" parent="CarsBody" unique_id=1035065470]
 shape = SubResource("ConvexPolygonShape3D_2d7he")
 
-[node name="CarsEast5" type="CollisionShape3D" parent="CarsBody" unique_id=894374884]
+[node name="CarsEast5" type="CollisionShape3D" parent="CarsBody" unique_id=1816615175]
 shape = SubResource("ConvexPolygonShape3D_q7x8y")
 
-[node name="CarsEast6" type="CollisionShape3D" parent="CarsBody" unique_id=2092187574]
+[node name="CarsEast6" type="CollisionShape3D" parent="CarsBody" unique_id=361085789]
 shape = SubResource("ConvexPolygonShape3D_me1jh")
 
-[node name="TreeBody" type="StaticBody3D" parent="." unique_id=469540603]
+[node name="TreeBody" type="StaticBody3D" parent="." unique_id=235189490]
 collision_mask = 0
 metadata/surface = "wood"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="West0" type="CollisionShape3D" parent="TreeBody" unique_id=534638679]
+[node name="West0" type="CollisionShape3D" parent="TreeBody" unique_id=1322375653]
 shape = SubResource("ConvexPolygonShape3D_jgj5t")
 
-[node name="West1" type="CollisionShape3D" parent="TreeBody" unique_id=1440717135]
+[node name="West1" type="CollisionShape3D" parent="TreeBody" unique_id=917974172]
 shape = SubResource("ConvexPolygonShape3D_fnl7i")
 
-[node name="West2" type="CollisionShape3D" parent="TreeBody" unique_id=1274192535]
+[node name="West2" type="CollisionShape3D" parent="TreeBody" unique_id=189302307]
 shape = SubResource("ConvexPolygonShape3D_257sq")
 
-[node name="West3" type="CollisionShape3D" parent="TreeBody" unique_id=2092840135]
+[node name="West3" type="CollisionShape3D" parent="TreeBody" unique_id=1377427297]
 shape = SubResource("ConvexPolygonShape3D_yabfw")
 
-[node name="West4" type="CollisionShape3D" parent="TreeBody" unique_id=946543111]
+[node name="West4" type="CollisionShape3D" parent="TreeBody" unique_id=1438953218]
 shape = SubResource("ConvexPolygonShape3D_pls7w")
 
-[node name="West5" type="CollisionShape3D" parent="TreeBody" unique_id=1515044138]
+[node name="West5" type="CollisionShape3D" parent="TreeBody" unique_id=1018135683]
 shape = SubResource("ConvexPolygonShape3D_l61ka")
 
-[node name="West6" type="CollisionShape3D" parent="TreeBody" unique_id=1201824919]
+[node name="West6" type="CollisionShape3D" parent="TreeBody" unique_id=1420823882]
 shape = SubResource("ConvexPolygonShape3D_slnij")
 
-[node name="West7" type="CollisionShape3D" parent="TreeBody" unique_id=2015031880]
+[node name="West7" type="CollisionShape3D" parent="TreeBody" unique_id=353252282]
 shape = SubResource("ConvexPolygonShape3D_3h1sg")
 
-[node name="West8" type="CollisionShape3D" parent="TreeBody" unique_id=731043937]
+[node name="West8" type="CollisionShape3D" parent="TreeBody" unique_id=141299429]
 shape = SubResource("ConvexPolygonShape3D_uexdf")
 
-[node name="West9" type="CollisionShape3D" parent="TreeBody" unique_id=67325679]
+[node name="West9" type="CollisionShape3D" parent="TreeBody" unique_id=1647301309]
 shape = SubResource("ConvexPolygonShape3D_elhry")
 
-[node name="West10" type="CollisionShape3D" parent="TreeBody" unique_id=1124273870]
+[node name="West10" type="CollisionShape3D" parent="TreeBody" unique_id=1832992583]
 shape = SubResource("ConvexPolygonShape3D_qykcr")
 
-[node name="West11" type="CollisionShape3D" parent="TreeBody" unique_id=1139036408]
+[node name="West11" type="CollisionShape3D" parent="TreeBody" unique_id=1710450301]
 shape = SubResource("ConvexPolygonShape3D_f6k0p")
 
-[node name="West12" type="CollisionShape3D" parent="TreeBody" unique_id=1677662985]
+[node name="West12" type="CollisionShape3D" parent="TreeBody" unique_id=2086856843]
 shape = SubResource("ConvexPolygonShape3D_ih33o")
 
-[node name="West13" type="CollisionShape3D" parent="TreeBody" unique_id=715691323]
+[node name="West13" type="CollisionShape3D" parent="TreeBody" unique_id=350231055]
 shape = SubResource("ConvexPolygonShape3D_iiafh")
 
-[node name="West14" type="CollisionShape3D" parent="TreeBody" unique_id=643858806]
+[node name="West14" type="CollisionShape3D" parent="TreeBody" unique_id=1936100777]
 shape = SubResource("ConvexPolygonShape3D_jw8si")
 
-[node name="West15" type="CollisionShape3D" parent="TreeBody" unique_id=42176094]
+[node name="West15" type="CollisionShape3D" parent="TreeBody" unique_id=1600055873]
 shape = SubResource("ConvexPolygonShape3D_mywkl")
 
-[node name="West16" type="CollisionShape3D" parent="TreeBody" unique_id=1782957102]
+[node name="West16" type="CollisionShape3D" parent="TreeBody" unique_id=766279532]
 shape = SubResource("ConvexPolygonShape3D_lvnh4")
 
-[node name="West17" type="CollisionShape3D" parent="TreeBody" unique_id=2080357898]
+[node name="West17" type="CollisionShape3D" parent="TreeBody" unique_id=6634164]
 shape = SubResource("ConvexPolygonShape3D_lqgod")
 
-[node name="West18" type="CollisionShape3D" parent="TreeBody" unique_id=873883576]
+[node name="West18" type="CollisionShape3D" parent="TreeBody" unique_id=1446752363]
 shape = SubResource("ConvexPolygonShape3D_7ymp0")
 
-[node name="West19" type="CollisionShape3D" parent="TreeBody" unique_id=39198169]
+[node name="West19" type="CollisionShape3D" parent="TreeBody" unique_id=110535015]
 shape = SubResource("ConvexPolygonShape3D_is0w1")
 
-[node name="West20" type="CollisionShape3D" parent="TreeBody" unique_id=1900497488]
+[node name="West20" type="CollisionShape3D" parent="TreeBody" unique_id=2014942940]
 shape = SubResource("ConvexPolygonShape3D_3pdke")
 
-[node name="West21" type="CollisionShape3D" parent="TreeBody" unique_id=9102115]
+[node name="West21" type="CollisionShape3D" parent="TreeBody" unique_id=804612405]
 shape = SubResource("ConvexPolygonShape3D_6grc5")
 
-[node name="West22" type="CollisionShape3D" parent="TreeBody" unique_id=978579930]
+[node name="West22" type="CollisionShape3D" parent="TreeBody" unique_id=726196823]
 shape = SubResource("ConvexPolygonShape3D_rhl0a")
 
-[node name="West23" type="CollisionShape3D" parent="TreeBody" unique_id=1067240224]
+[node name="West23" type="CollisionShape3D" parent="TreeBody" unique_id=1785511318]
 shape = SubResource("ConvexPolygonShape3D_l5hpi")
 
-[node name="West24" type="CollisionShape3D" parent="TreeBody" unique_id=1340573001]
+[node name="West24" type="CollisionShape3D" parent="TreeBody" unique_id=1535742171]
 shape = SubResource("ConvexPolygonShape3D_ix8gf")
 
-[node name="West25" type="CollisionShape3D" parent="TreeBody" unique_id=1074577598]
+[node name="West25" type="CollisionShape3D" parent="TreeBody" unique_id=1027126193]
 shape = SubResource("ConvexPolygonShape3D_m5rra")
 
-[node name="North0" type="CollisionShape3D" parent="TreeBody" unique_id=20799444]
+[node name="North0" type="CollisionShape3D" parent="TreeBody" unique_id=705679576]
 shape = SubResource("ConvexPolygonShape3D_3jdcn")
 
-[node name="East0" type="CollisionShape3D" parent="TreeBody" unique_id=1042163401]
+[node name="East0" type="CollisionShape3D" parent="TreeBody" unique_id=1124324121]
 shape = SubResource("ConvexPolygonShape3D_tkmc7")
 
-[node name="East1" type="CollisionShape3D" parent="TreeBody" unique_id=1925636426]
+[node name="East1" type="CollisionShape3D" parent="TreeBody" unique_id=328458915]
 shape = SubResource("ConvexPolygonShape3D_hosli")
 
-[node name="East2" type="CollisionShape3D" parent="TreeBody" unique_id=1701486209]
+[node name="East2" type="CollisionShape3D" parent="TreeBody" unique_id=971749494]
 shape = SubResource("ConvexPolygonShape3D_7aiob")
 
-[node name="East3" type="CollisionShape3D" parent="TreeBody" unique_id=297804437]
+[node name="East3" type="CollisionShape3D" parent="TreeBody" unique_id=2036622200]
 shape = SubResource("ConvexPolygonShape3D_r3641")
 
-[node name="East4" type="CollisionShape3D" parent="TreeBody" unique_id=1744735422]
+[node name="East4" type="CollisionShape3D" parent="TreeBody" unique_id=1222458273]
 shape = SubResource("ConvexPolygonShape3D_joc88")
 
-[node name="East5" type="CollisionShape3D" parent="TreeBody" unique_id=1354906943]
+[node name="East5" type="CollisionShape3D" parent="TreeBody" unique_id=566651010]
 shape = SubResource("ConvexPolygonShape3D_el6jt")
 
-[node name="East6" type="CollisionShape3D" parent="TreeBody" unique_id=437425122]
+[node name="East6" type="CollisionShape3D" parent="TreeBody" unique_id=1829737839]
 shape = SubResource("ConvexPolygonShape3D_0fhb2")
 
-[node name="East7" type="CollisionShape3D" parent="TreeBody" unique_id=663695452]
+[node name="East7" type="CollisionShape3D" parent="TreeBody" unique_id=1268027985]
 shape = SubResource("ConvexPolygonShape3D_e2cww")
 
-[node name="East8" type="CollisionShape3D" parent="TreeBody" unique_id=134992044]
+[node name="East8" type="CollisionShape3D" parent="TreeBody" unique_id=2058549197]
 shape = SubResource("ConvexPolygonShape3D_cl7x2")
 
-[node name="East9" type="CollisionShape3D" parent="TreeBody" unique_id=1580365665]
+[node name="East9" type="CollisionShape3D" parent="TreeBody" unique_id=1162329193]
 shape = SubResource("ConvexPolygonShape3D_irdxe")
 
-[node name="East10" type="CollisionShape3D" parent="TreeBody" unique_id=89422292]
+[node name="East10" type="CollisionShape3D" parent="TreeBody" unique_id=189431830]
 shape = SubResource("ConvexPolygonShape3D_cy5o4")
 
-[node name="East11" type="CollisionShape3D" parent="TreeBody" unique_id=236666669]
+[node name="East11" type="CollisionShape3D" parent="TreeBody" unique_id=1513356963]
 shape = SubResource("ConvexPolygonShape3D_w46vu")
 
-[node name="East12" type="CollisionShape3D" parent="TreeBody" unique_id=1848907769]
+[node name="East12" type="CollisionShape3D" parent="TreeBody" unique_id=2122906117]
 shape = SubResource("ConvexPolygonShape3D_qp38d")
 
-[node name="East13" type="CollisionShape3D" parent="TreeBody" unique_id=259882058]
+[node name="East13" type="CollisionShape3D" parent="TreeBody" unique_id=716155242]
 shape = SubResource("ConvexPolygonShape3D_6d0ga")
 
-[node name="East14" type="CollisionShape3D" parent="TreeBody" unique_id=1017102202]
+[node name="East14" type="CollisionShape3D" parent="TreeBody" unique_id=627131497]
 shape = SubResource("ConvexPolygonShape3D_e5emq")
 
-[node name="East15" type="CollisionShape3D" parent="TreeBody" unique_id=1774722182]
+[node name="East15" type="CollisionShape3D" parent="TreeBody" unique_id=1912048329]
 shape = SubResource("ConvexPolygonShape3D_1tth0")
 
-[node name="East16" type="CollisionShape3D" parent="TreeBody" unique_id=1077916320]
+[node name="East16" type="CollisionShape3D" parent="TreeBody" unique_id=1165225293]
 shape = SubResource("ConvexPolygonShape3D_lfr6r")
 
-[node name="East17" type="CollisionShape3D" parent="TreeBody" unique_id=2059696632]
+[node name="East17" type="CollisionShape3D" parent="TreeBody" unique_id=809545767]
 shape = SubResource("ConvexPolygonShape3D_t6r8x")
 
-[node name="East18" type="CollisionShape3D" parent="TreeBody" unique_id=1627460193]
+[node name="East18" type="CollisionShape3D" parent="TreeBody" unique_id=89680818]
 shape = SubResource("ConvexPolygonShape3D_hqg5u")
 
-[node name="East19" type="CollisionShape3D" parent="TreeBody" unique_id=1945738441]
+[node name="East19" type="CollisionShape3D" parent="TreeBody" unique_id=1403196270]
 shape = SubResource("ConvexPolygonShape3D_2hrl8")
 
-[node name="TreeBorder" type="MeshInstance3D" parent="." unique_id=967685265]
+[node name="TreeBorder" type="MeshInstance3D" parent="." unique_id=1371478871]
 mesh = ExtResource("6_qln57")
 script = ExtResource("3_bbim6")
 
-[node name="Bounds" type="StaticBody3D" parent="." unique_id=323984075]
+[node name="Bounds" type="StaticBody3D" parent="." unique_id=586992259]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="North" type="CollisionShape3D" parent="Bounds" unique_id=1547056306]
+[node name="North" type="CollisionShape3D" parent="Bounds" unique_id=733405463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, -200.5)
 shape = SubResource("BoxShape3D_ejrdo")
 
-[node name="South" type="CollisionShape3D" parent="Bounds" unique_id=1294374023]
+[node name="South" type="CollisionShape3D" parent="Bounds" unique_id=433997279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, 200.5)
 shape = SubResource("BoxShape3D_iba80")
 
-[node name="West" type="CollisionShape3D" parent="Bounds" unique_id=1439063741]
+[node name="West" type="CollisionShape3D" parent="Bounds" unique_id=99448505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -231.75, 7.25, 0)
 shape = SubResource("BoxShape3D_ub4tk")
 
-[node name="East" type="CollisionShape3D" parent="Bounds" unique_id=1986219797]
+[node name="East" type="CollisionShape3D" parent="Bounds" unique_id=72942134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 231.75, 7.25, 0)
 shape = SubResource("BoxShape3D_01cv3")

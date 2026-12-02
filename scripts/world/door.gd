@@ -13,6 +13,9 @@ var _swing := 1.0
 var _tween: Tween
 var material := "wood"
 var label := "door"
+## A locked door only opens for someone carrying the item with this id. It is never forced, and the key is kept.
+var key_id := ""
+var locked := false
 
 ## Doors are drawn only this close to the camera.
 const VIS_RANGE := 55.0
@@ -60,10 +63,29 @@ func setup(w: float, h: float, mat := "wood", open := false, swing := 1.0) -> vo
 		is_open = true
 		panel.rotation.y = deg_to_rad(95.0 * _swing)
 
-func get_prompt(_p) -> String:
+func get_prompt(p) -> String:
+	if locked:
+		return "Unlock door (%s)" % ItemDB.display_name(key_id) if _has_key(p) else "Locked"
 	return "Close door" if is_open else "Open door"
 
+func _has_key(p) -> bool:
+	return p != null and p.get("loadout") != null and p.loadout.count_item(key_id) > 0
+
+## Fits a lock. The door is shut and stays shut until the key is used on it.
+func lock_with(item_id: String) -> void:
+	key_id = item_id
+	locked = true
+
 func interact(p) -> void:
+	if locked:
+		if not _has_key(p):
+			Sfx.play_at("door_open", global_position + Vector3.UP, -14.0, 12.0)
+			if Game.raid != null:
+				Game.raid.notify("Locked. It needs the %s." % ItemDB.display_name(key_id), "info")
+			return
+		locked = false
+		if Game.raid != null:
+			Game.raid.notify("Unlocked with the %s." % ItemDB.display_name(key_id), "info")
 	toggle(p.global_position if p else global_position, false, CharacterProgression.of(p).mod("handling_noise_mult"))
 
 ## `quiet` scales the noise of opening or closing it by hand.
@@ -85,7 +107,7 @@ func toggle(from_pos: Vector3, forced: bool, quiet := 1.0) -> void:
 
 ## Infected use this. Returns true once the door is open.
 func force_open(from_pos: Vector3) -> void:
-	if not is_open:
+	if not is_open and not locked:
 		toggle(from_pos, true)
 
 ## World-space centre of the doorway (for AI checks).

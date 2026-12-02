@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/dressing.tscn" id="7_kqwoj"]
 [ext_resource type="PackedScene" path="res://scenes/maps/shipping_terminal/districts/encounters.tscn" id="8_uqm1e"]
 
-[node name="ShippingTerminal" type="Node3D" unique_id=1109146942]
+[node name="ShippingTerminal" type="Node3D" unique_id=1061200706]
 script = ExtResource("1_juuyu")
 sea_outline = PackedVector2Array(-381.25, 162, -231.25, 162, -22, 162, 56.25, 83.75, 231.25, 83.75, 381.25, 83.75, 381.25, 350, -381.25, 350)
 map_shapes = Array[Dictionary]([{
@@ -65,16 +65,16 @@ map_shapes = Array[Dictionary]([{
 }])
 dev_spawn = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 40, 0.1, -50)
 
-[node name="Ground" type="Node3D" parent="." unique_id=1978476865 instance=ExtResource("2_3qeum")]
+[node name="Ground" type="Node3D" parent="." unique_id=533988217 instance=ExtResource("2_3qeum")]
 
-[node name="Barriers" type="Node3D" parent="." unique_id=517346299 instance=ExtResource("3_17gon")]
+[node name="Barriers" type="Node3D" parent="." unique_id=1087535866 instance=ExtResource("3_17gon")]
 
-[node name="Buildings" type="Node3D" parent="." unique_id=1369124888 instance=ExtResource("4_42yle")]
+[node name="Buildings" type="Node3D" parent="." unique_id=2001915808 instance=ExtResource("4_42yle")]
 
-[node name="Yard" type="Node3D" parent="." unique_id=172479017 instance=ExtResource("5_6gf32")]
+[node name="Yard" type="Node3D" parent="." unique_id=308253664 instance=ExtResource("5_6gf32")]
 
-[node name="Boats" type="Node3D" parent="." unique_id=1880624191 instance=ExtResource("6_m1tqk")]
+[node name="Boats" type="Node3D" parent="." unique_id=276318327 instance=ExtResource("6_m1tqk")]
 
-[node name="Dressing" type="Node3D" parent="." unique_id=1617113289 instance=ExtResource("7_kqwoj")]
+[node name="Dressing" type="Node3D" parent="." unique_id=1400961225 instance=ExtResource("7_kqwoj")]
 
-[node name="Encounters" type="Node3D" parent="." unique_id=124349832 instance=ExtResource("8_uqm1e")]
+[node name="Encounters" type="Node3D" parent="." unique_id=1433190061 instance=ExtResource("8_uqm1e")]

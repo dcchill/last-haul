@@ -15,6 +15,27 @@ const CORPSE_SEARCH_S := 3.0
 const CORPSE_GRID := Vector2i(6, 4)
 
 var kind := "scavenger"
+## Tunables a boss overrides in its own _init (see CollectorBoss). The defaults are the ordinary scav.
+var max_hp := 100.0
+var vision := VISION
+var view_deg := 65.0
+var move_speed := SPEED
+## Everything standing on the ground scales with this: the capsule, the hitboxes, the eye.
+var body_scale := 1.0
+var sense_interval := 0.2
+## Shots spread by spread_hip times this, in degrees. Lower is a better shot.
+var aim_spread_mult := 1.5
+var aim_delay := Vector2(0.45, 1.1)
+var burst_rounds := 3
+var burst_pause := Vector2(0.75, 1.35)
+## Seconds he keeps hunting a target he has lost sight of.
+var lose_target_s := 8.0
+## Takes cover from the first shot instead of only when hurt or in a squad.
+var seeks_cover := false
+var hearing := 1.0
+var corpse_label := "Scavenger's Body"
+var corpse_grid_size := CORPSE_GRID
+var corpse_search_s := CORPSE_SEARCH_S
 var raid_ref: Raid
 var squad_id := ""
 var patrol: Array = []
@@ -71,6 +92,7 @@ func setup(raid: Raid, spawn: Dictionary, weapon_id: String, seed: int) -> void:
 	weapon_stack.ammo_type = String(ammo_ids[0])
 	weapon_stack.rounds = int(weapon_def.get("mag", 1))
 	reserve_rounds = weapon_stack.rounds * 2
+	hp = max_hp
 	position = spawn.get("pos", Vector3.ZERO) + Vector3.UP * 0.1
 	rotation.y = _rng.randf_range(0.0, TAU)
 
@@ -78,11 +100,11 @@ func _ready() -> void:
 	add_to_group("scavenger")
 	_facing = rotation.y
 	var body := CapsuleShape3D.new()
-	body.radius = 0.32
-	body.height = HEIGHT
+	body.radius = 0.32 * body_scale
+	body.height = HEIGHT * body_scale
 	var collider := CollisionShape3D.new()
 	collider.shape = body
-	collider.position.y = HEIGHT * 0.5
+	collider.position.y = HEIGHT * body_scale * 0.5
 	add_child(collider)
 	_model = ScavModel.create(_look if _look != "" else ScavModel.KINDS[0])
 	if _model:
@@ -94,18 +116,18 @@ func _ready() -> void:
 	else:
 		var marker := MeshInstance3D.new()
 		var mesh := CapsuleMesh.new()
-		mesh.radius = 0.32
-		mesh.height = HEIGHT
+		mesh.radius = 0.32 * body_scale
+		mesh.height = HEIGHT * body_scale
 		marker.mesh = mesh
-		marker.position.y = HEIGHT * 0.5
+		marker.position.y = HEIGHT * body_scale * 0.5
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.32, 0.43, 0.27)
 		marker.material_override = material
 		add_child(marker)
-	_add_hitbox("torso", 1.0, BoxShape3D.new(), Vector3(0, 0.92, 0))
+	_add_hitbox("torso", 1.0, BoxShape3D.new(), Vector3(0, 0.92, 0) * body_scale)
 	var head := SphereShape3D.new()
-	head.radius = 0.14
-	_add_hitbox("head", 2.5, head, Vector3(0, 1.58, 0))
+	head.radius = 0.14 * body_scale
+	_add_hitbox("head", 2.5, head, Vector3(0, 1.58, 0) * body_scale)
 	Stimuli.register(self)
 	state = S.PATROL if not patrol.is_empty() else S.IDLE
 
@@ -115,16 +137,16 @@ func _exit_tree() -> void:
 func _add_hitbox(zone: String, mult: float, shape: Shape3D, offset: Vector3) -> void:
 	var hb := Hitbox.make(self, zone, mult, shape)
 	if shape is BoxShape3D:
-		(shape as BoxShape3D).size = Vector3(0.42, 0.62, 0.3)
+		(shape as BoxShape3D).size = Vector3(0.42, 0.62, 0.3) * body_scale
 	add_child(hb)
 	hb.position = offset
 	_hitboxes.append(hb)
 
 func eye_pos() -> Vector3:
-	return global_position + Vector3.UP * 1.55
+	return global_position + Vector3.UP * 1.55 * body_scale
 
 func hearing_mult() -> float:
-	return 1.0
+	return hearing
 
 func line_of_sight(from: Vector3, to: Vector3) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, to, 1 | (1 << 6))
@@ -156,7 +178,7 @@ func _physics_process(dt: float) -> void:
 	_burst_pause = maxf(0.0, _burst_pause - dt)
 	_cover_t -= dt
 	if _sense_t <= 0.0:
-		_sense_t = 0.2
+		_sense_t = sense_interval
 		_perceive()
 	if _reload_t > 0.0:
 		_reload_t -= dt
@@ -165,7 +187,7 @@ func _physics_process(dt: float) -> void:
 	if target != null and is_instance_valid(target):
 		_combat(dt)
 	elif state == S.INVESTIGATE:
-		if _move_to(_investigate, dt, SPEED):
+		if _move_to(_investigate, dt, move_speed):
 			state = S.IDLE
 	else:
 		_patrol(dt)
@@ -185,7 +207,7 @@ func _perceive() -> void:
 		if raid_ref.is_valid_combatant(shared) and raid_ref.are_hostile(self, shared):
 			_set_target(shared)
 	var closest: Node3D
-	var best := VISION
+	var best := vision
 	for candidate in raid_ref.hostile_targets_for(self):
 		if not raid_ref.is_valid_combatant(candidate):
 			continue
@@ -195,7 +217,7 @@ func _perceive() -> void:
 			continue
 		var forward := Vector3(-sin(_facing), 0, -cos(_facing))
 		var flat := Vector3(delta.x, 0, delta.z).normalized()
-		if distance > 3.0 and rad_to_deg(forward.angle_to(flat)) > 65.0:
+		if distance > 3.0 and rad_to_deg(forward.angle_to(flat)) > view_deg:
 			continue
 		if line_of_sight(eye_pos(), raid_ref.actor_eye_pos(candidate)):
 			closest = candidate
@@ -205,8 +227,8 @@ func _perceive() -> void:
 		_last_known = closest.global_position
 		_set_target(closest)
 	elif target != null:
-		_last_seen_t += 0.2
-		if _last_seen_t > 8.0:
+		_last_seen_t += sense_interval
+		if _last_seen_t > lose_target_s:
 			target = null
 			state = S.INVESTIGATE
 			_investigate = _last_known
@@ -217,7 +239,7 @@ func _set_target(actor: Node3D) -> void:
 		return
 	if target != actor:
 		target = actor
-		_aim_t = _rng.randf_range(0.45, 1.1)
+		_aim_t = _rng.randf_range(aim_delay.x, aim_delay.y)
 		_burst_left = 0
 	state = S.COMBAT
 	_last_known = actor.global_position
@@ -237,16 +259,16 @@ func _combat(dt: float) -> void:
 	var sees := line_of_sight(eye_pos(), aim)
 	if not sees:
 		_burst_left = 0
-		_move_to(_last_known if _last_seen_t > 0.2 else target.global_position, dt, SPEED)
+		_move_to(_last_known if _last_seen_t > 0.2 else target.global_position, dt, move_speed)
 		return
 	velocity.x = move_toward(velocity.x, 0.0, dt * 10.0)
 	velocity.z = move_toward(velocity.z, 0.0, dt * 10.0)
 	_aim_t = maxf(0.0, _aim_t - dt)
-	if _cover_t <= 0.0 and (hp < 75.0 or _squad_rank() > 0):
+	if _cover_t <= 0.0 and (seeks_cover or hp < max_hp * 0.75 or _squad_rank() > 0):
 		_choose_cover()
 		_cover_t = 2.5
-	if _squad_rank() > 0 and _cover_goal != Vector3.INF and global_position.distance_to(_cover_goal) > 1.3:
-		if not _move_to(_cover_goal, dt, SPEED * 1.1):
+	if (seeks_cover or _squad_rank() > 0) and _cover_goal != Vector3.INF and global_position.distance_to(_cover_goal) > 1.3:
+		if not _move_to(_cover_goal, dt, move_speed * 1.1):
 			return
 	if _aim_t > 0.0 or _reload_t > 0.0:
 		_burst_left = 0
@@ -257,13 +279,13 @@ func _combat(dt: float) -> void:
 	if _burst_left <= 0:
 		if _burst_pause > 0.0:
 			return
-		_burst_left = 1 if weapon_def.get("mode", "semi") == "semi" else int(weapon_def.get("burst", 3))
+		_burst_left = 1 if weapon_def.get("mode", "semi") == "semi" else int(weapon_def.get("burst", burst_rounds))
 	if _shot_t <= 0.0:
 		_fire(aim)
 		_burst_left -= 1
 		_shot_t = 60.0 / maxf(float(weapon_def.get("rpm", 400)), 1.0)
 		if _burst_left <= 0:
-			_burst_pause = _rng.randf_range(0.75, 1.35)
+			_burst_pause = _rng.randf_range(burst_pause.x, burst_pause.y)
 
 func _choose_cover() -> void:
 	var rank := _squad_rank()
@@ -277,7 +299,7 @@ func _choose_cover() -> void:
 		if point.distance_to(global_position) < 3.0 or raid_ref.squad_cover_taken(squad_id, point, self):
 			continue
 		var low_blocked := not line_of_sight(raid_ref.actor_eye_pos(target) - Vector3.UP * 0.65, point + Vector3.UP * 0.75)
-		var eye_clear := line_of_sight(point + Vector3.UP * 1.55, raid_ref.actor_eye_pos(target))
+		var eye_clear := line_of_sight(point + Vector3.UP * 1.55 * body_scale, raid_ref.actor_eye_pos(target))
 		if low_blocked and eye_clear:
 			candidates.append(point)
 	if candidates.is_empty():
@@ -299,7 +321,7 @@ func _fire(aim: Vector3) -> void:
 	weapon_stack.rounds -= 1
 	var ammo := ItemDB.ammo(weapon_stack.ammo_type)
 	var direction := (aim - eye_pos()).normalized()
-	var spread := deg_to_rad(float(weapon_def.get("spread_hip", 2.5)) * 1.5)
+	var spread := deg_to_rad(float(weapon_def.get("spread_hip", 2.5)) * aim_spread_mult)
 	var right := direction.cross(Vector3.UP).normalized()
 	var up := right.cross(direction).normalized()
 	var shot_dir := (direction + right * _rng.randf_range(-spread, spread) + up * _rng.randf_range(-spread, spread)).normalized()
@@ -329,7 +351,7 @@ func _patrol(dt: float) -> void:
 	if patrol.is_empty():
 		state = S.IDLE
 		return
-	if _move_to(patrol[patrol_i], dt, SPEED * 0.65):
+	if _move_to(patrol[patrol_i], dt, move_speed * 0.65):
 		patrol_i = (patrol_i + 1) % patrol.size()
 		state = S.PATROL
 
@@ -408,9 +430,9 @@ func _become_corpse() -> void:
 
 	corpse = LootContainer.new()
 	corpse.name = "Corpse"
-	corpse.label = "Scavenger's Body"
-	corpse.search_time = CORPSE_SEARCH_S
-	corpse.grid = InvGrid.new(CORPSE_GRID.x, CORPSE_GRID.y)
+	corpse.label = corpse_label
+	corpse.search_time = corpse_search_s
+	corpse.grid = InvGrid.new(corpse_grid_size.x, corpse_grid_size.y)
 	corpse.grid.allow_bulky = true
 	add_child(corpse)
 	corpse.position = Vector3(0, 0, BODY_LENGTH * 0.5 * fall)
@@ -424,6 +446,11 @@ func _become_corpse() -> void:
 		var ammo_stack := ItemStack.create(weapon_stack.ammo_type, mini(reserve_rounds, stack_max))
 		ammo_stack.found_in_raid = true
 		_stow(ammo_stack)
+	_extra_loot()
+
+## What a body holds besides its weapon and ammunition. Bosses add their own.
+func _extra_loot() -> void:
+	pass
 
 ## Puts a stack on the body, or on the ground beside it if it somehow won't fit.
 func _stow(stack: ItemStack) -> void:

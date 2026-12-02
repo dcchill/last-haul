@@ -77,6 +77,39 @@ func _build_view() -> void:
 			var row := i if i < 5 else i - 5
 			w.position = Vector3(-0.45 + col * 1.15, 0.62 - row * 0.3, 0)
 			r.add_child(w)
+	elif view.begins_with("collector"):
+		# The Collector in his fit-out. "collector" is front three-quarter, "collector_back" shows the pack,
+		# "collector_gun" is his Galil beside the pack item.
+		var gun := ItemStack.create(CollectorBoss.GALIL)
+		for slot in CollectorBoss.FIT_OUT:
+			gun.parts[slot] = ItemStack.create(CollectorBoss.FIT_OUT[slot])
+		var look := view
+		var rig := _studio(Vector3(1.6, 1.5, 3.4), Vector3(0, 0.95, 0), 38)
+		if look == "collector_back":
+			(rig.get_child(2) as Camera3D).look_at_from_position(Vector3(-1.7, 1.5, -3.2), Vector3(0, 1.0, 0))
+		if look == "collector_gun":
+			(rig.get_child(2) as Camera3D).look_at_from_position(Vector3(0.0, 0.2, 1.9), Vector3(0, 0.1, 0))
+			var g := WeaponModels.build_stack(gun)
+			g.rotation_degrees = Vector3(0, 90, 0)
+			g.position = Vector3(0.25, 0.1, 0)
+			rig.add_child(g)
+			var classic := WeaponModels.build_stack(ItemStack.create(CollectorBoss.GALIL))
+			classic.rotation_degrees = Vector3(0, 90, 0)
+			classic.position = Vector3(0.25, -0.15, 0)
+			rig.add_child(classic)
+			var pack := ItemModels.build("bag_collector")
+			pack.position = Vector3(-0.55, -0.3, 0)
+			rig.add_child(pack)
+		else:
+			# Bodies face -Z; turn him round to face the camera.
+			var holder := Node3D.new()
+			holder.rotation.y = PI
+			rig.add_child(holder)
+			var boss := ScavModel.create("collector")
+			holder.add_child(boss)
+			var weapon := WeaponModels.build_stack(gun)
+			holder.add_child(weapon)
+			boss.hold(weapon)
 	elif view.begins_with("weaponref:"):
 		# Reference render for the cmodel weapon pipeline: one weapon, three-quarter view
 		# from the left, muzzle to the right, white background, flat light.

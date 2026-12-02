@@ -40,7 +40,7 @@ static func _find(s: ItemStack, slot: String) -> ItemStack:
 ## Why this part cannot go on, or "" when it can. It replaces whatever is in its slot.
 static func refusal(s: ItemStack, part: ItemStack) -> String:
 	var p := part_of(part)
-	if not moddable(s) or p.is_empty() or p.get("platform", "") != s.def().weapon.get("platform", ""):
+	if not moddable(s) or p.is_empty() or not (p.get("platform", "") == s.def().weapon.get("platform", "") or s.def().weapon.get("platform", "") in p.get("also", [])):
 		return "Does not fit this weapon"
 	var slot: String = p.slot
 	for need in p.get("needs", {}):

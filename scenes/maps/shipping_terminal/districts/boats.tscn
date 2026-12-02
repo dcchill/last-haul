@@ -1133,1638 +1133,1638 @@ points = PackedVector3Array(65.25, 7.6, 93.475, 65.25, 9.8, 93.475, 72.25, 7.6, 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_0a25e"]
 points = PackedVector3Array(74.45, 4.6, 99.275, 74.45, 9.2, 99.275, 76.85, 4.6, 99.275, 76.85, 9.2, 99.275, 76.85, 4.6, 102.475, 76.85, 9.2, 102.475, 74.45, 4.6, 102.475, 74.45, 9.2, 102.475)
 
-[node name="Boats" type="Node3D" unique_id=1880624191]
+[node name="Boats" type="Node3D" unique_id=276318327]
 
-[node name="SouthBoat" type="Node3D" parent="." unique_id=781178485]
+[node name="SouthBoat" type="Node3D" parent="." unique_id=885841250]
 
-[node name="SouthBoatBody" type="StaticBody3D" parent="SouthBoat" unique_id=969140852]
+[node name="SouthBoatBody" type="StaticBody3D" parent="SouthBoat" unique_id=1953800074]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Hull" type="CollisionShape3D" parent="SouthBoat/SouthBoatBody" unique_id=492544057]
+[node name="Hull" type="CollisionShape3D" parent="SouthBoat/SouthBoatBody" unique_id=1299710063]
 shape = SubResource("ConvexPolygonShape3D_gph86")
 
-[node name="SouthBoatRailBody" type="StaticBody3D" parent="SouthBoat" unique_id=1696707402]
+[node name="SouthBoatRailBody" type="StaticBody3D" parent="SouthBoat" unique_id=378858424]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 30.0
 metadata/thickness = 0.2
 
-[node name="Rail0" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=344414158]
+[node name="Rail0" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1979852458]
 shape = SubResource("ConvexPolygonShape3D_rda45")
 
-[node name="Rail1" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=825622136]
+[node name="Rail1" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=390902608]
 shape = SubResource("ConvexPolygonShape3D_vc67w")
 
-[node name="Rail2" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2138723101]
+[node name="Rail2" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=477560044]
 shape = SubResource("ConvexPolygonShape3D_10gxy")
 
-[node name="Rail3" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1137898677]
+[node name="Rail3" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1967926997]
 shape = SubResource("ConvexPolygonShape3D_703hf")
 
-[node name="Rail4" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=138569406]
+[node name="Rail4" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1151834511]
 shape = SubResource("ConvexPolygonShape3D_g8n21")
 
-[node name="Rail5" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1130927588]
+[node name="Rail5" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1018174166]
 shape = SubResource("ConvexPolygonShape3D_rnvjc")
 
-[node name="Rail6" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=256055050]
+[node name="Rail6" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1966290360]
 shape = SubResource("ConvexPolygonShape3D_8pl2f")
 
-[node name="Rail7" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2060579210]
+[node name="Rail7" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1307606786]
 shape = SubResource("ConvexPolygonShape3D_snp82")
 
-[node name="Rail8" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1251677891]
+[node name="Rail8" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1470989688]
 shape = SubResource("ConvexPolygonShape3D_1wrgs")
 
-[node name="Rail9" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1857420724]
+[node name="Rail9" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=161000979]
 shape = SubResource("ConvexPolygonShape3D_bmy4t")
 
-[node name="Rail10" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1013306764]
+[node name="Rail10" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=724469959]
 shape = SubResource("ConvexPolygonShape3D_modvi")
 
-[node name="Rail11" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1535539018]
+[node name="Rail11" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1976296096]
 shape = SubResource("ConvexPolygonShape3D_1mde5")
 
-[node name="Rail12" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1043394600]
+[node name="Rail12" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1900893486]
 shape = SubResource("ConvexPolygonShape3D_ga6fd")
 
-[node name="Rail13" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=734644601]
+[node name="Rail13" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=380713550]
 shape = SubResource("ConvexPolygonShape3D_4y1fk")
 
-[node name="Rail14" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=527855430]
+[node name="Rail14" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1429897899]
 shape = SubResource("ConvexPolygonShape3D_fyv6x")
 
-[node name="Rail15" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1752364762]
+[node name="Rail15" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=417662057]
 shape = SubResource("ConvexPolygonShape3D_58t0s")
 
-[node name="Rail16" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1023064433]
+[node name="Rail16" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=847100544]
 shape = SubResource("ConvexPolygonShape3D_x31rn")
 
-[node name="Rail17" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=81760376]
+[node name="Rail17" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=826268901]
 shape = SubResource("ConvexPolygonShape3D_o50sw")
 
-[node name="Rail18" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=244079355]
+[node name="Rail18" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1695195794]
 shape = SubResource("ConvexPolygonShape3D_jj36g")
 
-[node name="Rail19" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1995759150]
+[node name="Rail19" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=873658020]
 shape = SubResource("ConvexPolygonShape3D_usb8k")
 
-[node name="Rail20" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1910580952]
+[node name="Rail20" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1034181537]
 shape = SubResource("ConvexPolygonShape3D_ykduy")
 
-[node name="Rail21" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=378531591]
+[node name="Rail21" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=422518716]
 shape = SubResource("ConvexPolygonShape3D_ljmcc")
 
-[node name="Rail22" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=447810864]
+[node name="Rail22" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=856072546]
 shape = SubResource("ConvexPolygonShape3D_oycou")
 
-[node name="Rail23" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=978372105]
+[node name="Rail23" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1417642479]
 shape = SubResource("ConvexPolygonShape3D_qa3wb")
 
-[node name="Rail24" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=238061292]
+[node name="Rail24" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1991659857]
 shape = SubResource("ConvexPolygonShape3D_ca33g")
 
-[node name="Rail25" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1587512667]
+[node name="Rail25" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=440063959]
 shape = SubResource("ConvexPolygonShape3D_pvmrc")
 
-[node name="Rail26" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1609476357]
+[node name="Rail26" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2015569387]
 shape = SubResource("ConvexPolygonShape3D_ljbyg")
 
-[node name="Rail27" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=82250185]
+[node name="Rail27" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=283959817]
 shape = SubResource("ConvexPolygonShape3D_ltwew")
 
-[node name="Rail28" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1390231638]
+[node name="Rail28" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1342957239]
 shape = SubResource("ConvexPolygonShape3D_tqhkq")
 
-[node name="Rail29" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2042768498]
+[node name="Rail29" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=369389547]
 shape = SubResource("ConvexPolygonShape3D_h0kws")
 
-[node name="Rail30" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=170096645]
+[node name="Rail30" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1426493365]
 shape = SubResource("ConvexPolygonShape3D_8ov3a")
 
-[node name="Rail31" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1355499370]
+[node name="Rail31" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=985141595]
 shape = SubResource("ConvexPolygonShape3D_3olfq")
 
-[node name="Rail32" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2015787276]
+[node name="Rail32" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1228765159]
 shape = SubResource("ConvexPolygonShape3D_x2sul")
 
-[node name="Rail33" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=33748951]
+[node name="Rail33" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1535958073]
 shape = SubResource("ConvexPolygonShape3D_1p3ji")
 
-[node name="Rail34" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1412604150]
+[node name="Rail34" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1839414960]
 shape = SubResource("ConvexPolygonShape3D_4tu5m")
 
-[node name="Rail35" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=262468274]
+[node name="Rail35" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1250063775]
 shape = SubResource("ConvexPolygonShape3D_ip11r")
 
-[node name="Rail36" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1301090181]
+[node name="Rail36" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=507267763]
 shape = SubResource("ConvexPolygonShape3D_xqguf")
 
-[node name="Rail37" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1721861741]
+[node name="Rail37" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=684929704]
 shape = SubResource("ConvexPolygonShape3D_pxljm")
 
-[node name="Rail38" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1012844937]
+[node name="Rail38" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2144150278]
 shape = SubResource("ConvexPolygonShape3D_aghgx")
 
-[node name="Rail39" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1927814724]
+[node name="Rail39" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=582674181]
 shape = SubResource("ConvexPolygonShape3D_bxm78")
 
-[node name="Rail40" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=973914943]
+[node name="Rail40" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=102820024]
 shape = SubResource("ConvexPolygonShape3D_g5tsa")
 
-[node name="Rail41" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=954118884]
+[node name="Rail41" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1780534189]
 shape = SubResource("ConvexPolygonShape3D_hwuwr")
 
-[node name="Rail42" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1530999032]
+[node name="Rail42" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1385708345]
 shape = SubResource("ConvexPolygonShape3D_xllhy")
 
-[node name="Rail43" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=483554852]
+[node name="Rail43" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1029540860]
 shape = SubResource("ConvexPolygonShape3D_e5ynv")
 
-[node name="Rail44" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1702731659]
+[node name="Rail44" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=598537313]
 shape = SubResource("ConvexPolygonShape3D_6en4t")
 
-[node name="Rail45" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1032926152]
+[node name="Rail45" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=366489590]
 shape = SubResource("ConvexPolygonShape3D_122jy")
 
-[node name="Rail46" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2103836306]
+[node name="Rail46" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1089586010]
 shape = SubResource("ConvexPolygonShape3D_uu6ux")
 
-[node name="Rail47" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2031932490]
+[node name="Rail47" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=379941868]
 shape = SubResource("ConvexPolygonShape3D_v35le")
 
-[node name="Rail48" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=652607110]
+[node name="Rail48" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=110727079]
 shape = SubResource("ConvexPolygonShape3D_rtel5")
 
-[node name="Rail49" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=92587977]
+[node name="Rail49" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=467025630]
 shape = SubResource("ConvexPolygonShape3D_5ckaq")
 
-[node name="Rail50" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=319550644]
+[node name="Rail50" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1929550072]
 shape = SubResource("ConvexPolygonShape3D_26b48")
 
-[node name="Rail51" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1568301127]
+[node name="Rail51" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=169837603]
 shape = SubResource("ConvexPolygonShape3D_y0ecs")
 
-[node name="Rail52" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1851857983]
+[node name="Rail52" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=314608993]
 shape = SubResource("ConvexPolygonShape3D_o3fkb")
 
-[node name="Rail53" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1376083156]
+[node name="Rail53" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2044182763]
 shape = SubResource("ConvexPolygonShape3D_bdgnc")
 
-[node name="Rail54" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1430240402]
+[node name="Rail54" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1935626713]
 shape = SubResource("ConvexPolygonShape3D_gt7c1")
 
-[node name="Rail55" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=575896902]
+[node name="Rail55" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1207001509]
 shape = SubResource("ConvexPolygonShape3D_mur0l")
 
-[node name="Rail56" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=528719627]
+[node name="Rail56" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=593451764]
 shape = SubResource("ConvexPolygonShape3D_aroi7")
 
-[node name="Rail57" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1010867428]
+[node name="Rail57" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2123172492]
 shape = SubResource("ConvexPolygonShape3D_ixfj2")
 
-[node name="Rail58" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1445893397]
+[node name="Rail58" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=421740403]
 shape = SubResource("ConvexPolygonShape3D_0q61r")
 
-[node name="Rail59" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1108125411]
+[node name="Rail59" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1515868026]
 shape = SubResource("ConvexPolygonShape3D_k5gs2")
 
-[node name="Rail60" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1231096195]
+[node name="Rail60" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1317170876]
 shape = SubResource("ConvexPolygonShape3D_6jlnf")
 
-[node name="Rail61" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1626918438]
+[node name="Rail61" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=610019448]
 shape = SubResource("ConvexPolygonShape3D_ujr7q")
 
-[node name="Rail62" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1760433115]
+[node name="Rail62" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=129105093]
 shape = SubResource("ConvexPolygonShape3D_wmcxe")
 
-[node name="Rail63" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=282049403]
+[node name="Rail63" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1504177647]
 shape = SubResource("ConvexPolygonShape3D_l1bfn")
 
-[node name="Rail64" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1669161269]
+[node name="Rail64" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1244176305]
 shape = SubResource("ConvexPolygonShape3D_olypu")
 
-[node name="Rail65" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=404004002]
+[node name="Rail65" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=370024115]
 shape = SubResource("ConvexPolygonShape3D_2n708")
 
-[node name="Rail66" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1208451924]
+[node name="Rail66" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=224187528]
 shape = SubResource("ConvexPolygonShape3D_1wo7b")
 
-[node name="Rail67" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=497637770]
+[node name="Rail67" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=354792370]
 shape = SubResource("ConvexPolygonShape3D_cwps0")
 
-[node name="Rail68" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1443077548]
+[node name="Rail68" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=493975358]
 shape = SubResource("ConvexPolygonShape3D_n1k6p")
 
-[node name="Rail69" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1083005883]
+[node name="Rail69" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=622750157]
 shape = SubResource("ConvexPolygonShape3D_s8hwn")
 
-[node name="Rail70" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1305864665]
+[node name="Rail70" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=333383762]
 shape = SubResource("ConvexPolygonShape3D_oypbc")
 
-[node name="Rail71" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=478309988]
+[node name="Rail71" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2079883751]
 shape = SubResource("ConvexPolygonShape3D_k3ix1")
 
-[node name="Rail72" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=195548542]
+[node name="Rail72" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1402740165]
 shape = SubResource("ConvexPolygonShape3D_d4a50")
 
-[node name="Rail73" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1263506736]
+[node name="Rail73" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=470719300]
 shape = SubResource("ConvexPolygonShape3D_paipo")
 
-[node name="Rail74" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1257136495]
+[node name="Rail74" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1822073569]
 shape = SubResource("ConvexPolygonShape3D_f4hvf")
 
-[node name="Rail75" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1553238987]
+[node name="Rail75" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1700523441]
 shape = SubResource("ConvexPolygonShape3D_6wg80")
 
-[node name="Rail76" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=836890651]
+[node name="Rail76" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2044460240]
 shape = SubResource("ConvexPolygonShape3D_uscmu")
 
-[node name="Rail77" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1328028615]
+[node name="Rail77" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=280435726]
 shape = SubResource("ConvexPolygonShape3D_2j73c")
 
-[node name="Rail78" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=437925681]
+[node name="Rail78" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2023407514]
 shape = SubResource("ConvexPolygonShape3D_t8u0v")
 
-[node name="Rail79" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1468302542]
+[node name="Rail79" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=692575713]
 shape = SubResource("ConvexPolygonShape3D_1wsh2")
 
-[node name="Rail80" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=7570209]
+[node name="Rail80" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1808743501]
 shape = SubResource("ConvexPolygonShape3D_oikfu")
 
-[node name="Rail81" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=153454669]
+[node name="Rail81" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=850257762]
 shape = SubResource("ConvexPolygonShape3D_iuwnx")
 
-[node name="Rail82" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1011639542]
+[node name="Rail82" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=252482312]
 shape = SubResource("ConvexPolygonShape3D_1ig3b")
 
-[node name="Rail83" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=507919796]
+[node name="Rail83" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=548034667]
 shape = SubResource("ConvexPolygonShape3D_2dyxv")
 
-[node name="Rail84" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1480436746]
+[node name="Rail84" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=261096763]
 shape = SubResource("ConvexPolygonShape3D_c0t8l")
 
-[node name="Rail85" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1891003759]
+[node name="Rail85" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1076133965]
 shape = SubResource("ConvexPolygonShape3D_xc66x")
 
-[node name="Rail86" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1617446147]
+[node name="Rail86" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=5707799]
 shape = SubResource("ConvexPolygonShape3D_ymsy5")
 
-[node name="Rail87" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=369116040]
+[node name="Rail87" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1981062726]
 shape = SubResource("ConvexPolygonShape3D_kayyi")
 
-[node name="Rail88" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1077788415]
+[node name="Rail88" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1315707787]
 shape = SubResource("ConvexPolygonShape3D_eqpfx")
 
-[node name="Rail89" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1457559711]
+[node name="Rail89" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2062143897]
 shape = SubResource("ConvexPolygonShape3D_yrwq2")
 
-[node name="Rail90" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1388895834]
+[node name="Rail90" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=682973683]
 shape = SubResource("ConvexPolygonShape3D_snp8a")
 
-[node name="Rail91" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=997306826]
+[node name="Rail91" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=809997540]
 shape = SubResource("ConvexPolygonShape3D_ajur0")
 
-[node name="Rail92" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=531399302]
+[node name="Rail92" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=56260149]
 shape = SubResource("ConvexPolygonShape3D_5gxvk")
 
-[node name="Rail93" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=880081440]
+[node name="Rail93" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=114954551]
 shape = SubResource("ConvexPolygonShape3D_emb4w")
 
-[node name="Rail94" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2135503522]
+[node name="Rail94" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=632374625]
 shape = SubResource("ConvexPolygonShape3D_5ktke")
 
-[node name="Rail95" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=641695385]
+[node name="Rail95" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1296468952]
 shape = SubResource("ConvexPolygonShape3D_50wge")
 
-[node name="Rail96" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1851764126]
+[node name="Rail96" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=750174902]
 shape = SubResource("ConvexPolygonShape3D_ornsk")
 
-[node name="Rail97" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=188089745]
+[node name="Rail97" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=120389228]
 shape = SubResource("ConvexPolygonShape3D_xxri6")
 
-[node name="Rail98" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1170887339]
+[node name="Rail98" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1366417138]
 shape = SubResource("ConvexPolygonShape3D_2f62j")
 
-[node name="Rail99" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2090242581]
+[node name="Rail99" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1357009509]
 shape = SubResource("ConvexPolygonShape3D_ma0c4")
 
-[node name="Rail100" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=370653759]
+[node name="Rail100" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1423362484]
 shape = SubResource("ConvexPolygonShape3D_p4auj")
 
-[node name="Rail101" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=762747537]
+[node name="Rail101" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1024865833]
 shape = SubResource("ConvexPolygonShape3D_p6euj")
 
-[node name="Rail102" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=76519205]
+[node name="Rail102" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1502664239]
 shape = SubResource("ConvexPolygonShape3D_nouu7")
 
-[node name="Rail103" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=878642834]
+[node name="Rail103" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=263347803]
 shape = SubResource("ConvexPolygonShape3D_4gqxh")
 
-[node name="Rail104" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=927223299]
+[node name="Rail104" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1395618501]
 shape = SubResource("ConvexPolygonShape3D_vtf4f")
 
-[node name="Rail105" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1642046300]
+[node name="Rail105" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1401543456]
 shape = SubResource("ConvexPolygonShape3D_6cmyg")
 
-[node name="Rail106" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1848717137]
+[node name="Rail106" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=78064835]
 shape = SubResource("ConvexPolygonShape3D_5ulqk")
 
-[node name="Rail107" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1026924860]
+[node name="Rail107" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=66778733]
 shape = SubResource("ConvexPolygonShape3D_rkawq")
 
-[node name="Rail108" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1439458245]
+[node name="Rail108" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1678277344]
 shape = SubResource("ConvexPolygonShape3D_qyu5g")
 
-[node name="Rail109" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1118259436]
+[node name="Rail109" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=769746556]
 shape = SubResource("ConvexPolygonShape3D_xncp1")
 
-[node name="Rail110" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=167974035]
+[node name="Rail110" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=549744745]
 shape = SubResource("ConvexPolygonShape3D_r2vdi")
 
-[node name="Rail111" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1660077971]
+[node name="Rail111" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1180840451]
 shape = SubResource("ConvexPolygonShape3D_f5iim")
 
-[node name="Rail112" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=524301624]
+[node name="Rail112" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1850906169]
 shape = SubResource("ConvexPolygonShape3D_ejpel")
 
-[node name="Rail113" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1817625585]
+[node name="Rail113" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=895817588]
 shape = SubResource("ConvexPolygonShape3D_t3td4")
 
-[node name="Rail114" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=158515757]
+[node name="Rail114" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1736816500]
 shape = SubResource("ConvexPolygonShape3D_w168n")
 
-[node name="Rail115" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=228331547]
+[node name="Rail115" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1517171508]
 shape = SubResource("ConvexPolygonShape3D_ok7iq")
 
-[node name="Rail116" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1175447030]
+[node name="Rail116" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=784258054]
 shape = SubResource("ConvexPolygonShape3D_r17u8")
 
-[node name="Rail117" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1939547014]
+[node name="Rail117" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1960638252]
 shape = SubResource("ConvexPolygonShape3D_6gbqc")
 
-[node name="Rail118" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1002675848]
+[node name="Rail118" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2071143017]
 shape = SubResource("ConvexPolygonShape3D_dgw4o")
 
-[node name="Rail119" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2099669539]
+[node name="Rail119" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=323909677]
 shape = SubResource("ConvexPolygonShape3D_fd8g5")
 
-[node name="Rail120" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=396475207]
+[node name="Rail120" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1096958111]
 shape = SubResource("ConvexPolygonShape3D_0wkx5")
 
-[node name="Rail121" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1372861302]
+[node name="Rail121" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1954928281]
 shape = SubResource("ConvexPolygonShape3D_amwpt")
 
-[node name="Rail122" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1914906106]
+[node name="Rail122" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1667415004]
 shape = SubResource("ConvexPolygonShape3D_b36d5")
 
-[node name="Rail123" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1322696231]
+[node name="Rail123" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=264206852]
 shape = SubResource("ConvexPolygonShape3D_yvlvu")
 
-[node name="Rail124" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1422880183]
+[node name="Rail124" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1491111417]
 shape = SubResource("ConvexPolygonShape3D_w0cem")
 
-[node name="Rail125" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1094413827]
+[node name="Rail125" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2123885713]
 shape = SubResource("ConvexPolygonShape3D_88573")
 
-[node name="Rail126" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1740675764]
+[node name="Rail126" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=143495388]
 shape = SubResource("ConvexPolygonShape3D_qcyuu")
 
-[node name="Rail127" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=243404297]
+[node name="Rail127" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1438536422]
 shape = SubResource("ConvexPolygonShape3D_l20s6")
 
-[node name="Rail128" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=11294148]
+[node name="Rail128" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=701750271]
 shape = SubResource("ConvexPolygonShape3D_03jif")
 
-[node name="Rail129" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=947086509]
+[node name="Rail129" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1744479009]
 shape = SubResource("ConvexPolygonShape3D_di37c")
 
-[node name="Rail130" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1277629381]
+[node name="Rail130" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2045100340]
 shape = SubResource("ConvexPolygonShape3D_0ipik")
 
-[node name="Rail131" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1706714570]
+[node name="Rail131" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1099727328]
 shape = SubResource("ConvexPolygonShape3D_x4lra")
 
-[node name="Rail132" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1348295429]
+[node name="Rail132" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=914122422]
 shape = SubResource("ConvexPolygonShape3D_3djas")
 
-[node name="Rail133" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2019053670]
+[node name="Rail133" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=355418813]
 shape = SubResource("ConvexPolygonShape3D_ccir8")
 
-[node name="Rail134" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=672556916]
+[node name="Rail134" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=543359513]
 shape = SubResource("ConvexPolygonShape3D_htbi0")
 
-[node name="Rail135" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1611209572]
+[node name="Rail135" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1706559114]
 shape = SubResource("ConvexPolygonShape3D_8g6c6")
 
-[node name="Rail136" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=950039414]
+[node name="Rail136" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1015713663]
 shape = SubResource("ConvexPolygonShape3D_x0y6r")
 
-[node name="Rail137" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1531288866]
+[node name="Rail137" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1363788336]
 shape = SubResource("ConvexPolygonShape3D_fvn4f")
 
-[node name="Rail138" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2044726197]
+[node name="Rail138" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=969909337]
 shape = SubResource("ConvexPolygonShape3D_epr2h")
 
-[node name="Rail139" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1744317417]
+[node name="Rail139" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1775406451]
 shape = SubResource("ConvexPolygonShape3D_38m4w")
 
-[node name="Rail140" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=534622775]
+[node name="Rail140" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1610639491]
 shape = SubResource("ConvexPolygonShape3D_ib5ts")
 
-[node name="Rail141" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=550180756]
+[node name="Rail141" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1864976998]
 shape = SubResource("ConvexPolygonShape3D_lcweu")
 
-[node name="Rail142" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=471063689]
+[node name="Rail142" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=895569520]
 shape = SubResource("ConvexPolygonShape3D_hq038")
 
-[node name="Rail143" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1616430592]
+[node name="Rail143" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2046244411]
 shape = SubResource("ConvexPolygonShape3D_daui7")
 
-[node name="Rail144" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1440289247]
+[node name="Rail144" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=100051075]
 shape = SubResource("ConvexPolygonShape3D_u8ie3")
 
-[node name="Rail145" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1743156286]
+[node name="Rail145" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=509491583]
 shape = SubResource("ConvexPolygonShape3D_qm8fc")
 
-[node name="Rail146" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=525175745]
+[node name="Rail146" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=721418700]
 shape = SubResource("ConvexPolygonShape3D_3obqg")
 
-[node name="Rail147" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1862300912]
+[node name="Rail147" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1844231960]
 shape = SubResource("ConvexPolygonShape3D_1l44e")
 
-[node name="Rail148" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1486663425]
+[node name="Rail148" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1739380804]
 shape = SubResource("ConvexPolygonShape3D_u2xap")
 
-[node name="Rail149" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1713809143]
+[node name="Rail149" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1922036252]
 shape = SubResource("ConvexPolygonShape3D_sa3fc")
 
-[node name="Rail150" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=938266626]
+[node name="Rail150" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=747989220]
 shape = SubResource("ConvexPolygonShape3D_8ryvq")
 
-[node name="Rail151" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1435318673]
+[node name="Rail151" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1344491013]
 shape = SubResource("ConvexPolygonShape3D_tu7ty")
 
-[node name="Rail152" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=999895343]
+[node name="Rail152" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1905521455]
 shape = SubResource("ConvexPolygonShape3D_x0udx")
 
-[node name="Rail153" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1437204393]
+[node name="Rail153" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=795916248]
 shape = SubResource("ConvexPolygonShape3D_w2wc0")
 
-[node name="Rail154" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=880053509]
+[node name="Rail154" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1921690478]
 shape = SubResource("ConvexPolygonShape3D_1snrq")
 
-[node name="Rail155" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=353993434]
+[node name="Rail155" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=296769308]
 shape = SubResource("ConvexPolygonShape3D_yry70")
 
-[node name="Rail156" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=535646470]
+[node name="Rail156" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=28484165]
 shape = SubResource("ConvexPolygonShape3D_ma44r")
 
-[node name="Rail157" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1862401606]
+[node name="Rail157" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=289691567]
 shape = SubResource("ConvexPolygonShape3D_dxrix")
 
-[node name="Rail158" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1542985853]
+[node name="Rail158" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1442643276]
 shape = SubResource("ConvexPolygonShape3D_vwsag")
 
-[node name="Rail159" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=574945849]
+[node name="Rail159" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1004216856]
 shape = SubResource("ConvexPolygonShape3D_1gbvr")
 
-[node name="Rail160" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=203647886]
+[node name="Rail160" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1458109036]
 shape = SubResource("ConvexPolygonShape3D_d2ryn")
 
-[node name="Rail161" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1786120257]
+[node name="Rail161" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1524992192]
 shape = SubResource("ConvexPolygonShape3D_4rsfe")
 
-[node name="Rail162" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=66032408]
+[node name="Rail162" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1894063333]
 shape = SubResource("ConvexPolygonShape3D_b1yeo")
 
-[node name="Rail163" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=911152982]
+[node name="Rail163" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1207056241]
 shape = SubResource("ConvexPolygonShape3D_6tuuw")
 
-[node name="Rail164" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=402113790]
+[node name="Rail164" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=312827360]
 shape = SubResource("ConvexPolygonShape3D_mrc5f")
 
-[node name="Rail165" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1317867237]
+[node name="Rail165" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=754190404]
 shape = SubResource("ConvexPolygonShape3D_34u04")
 
-[node name="Rail166" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=855213580]
+[node name="Rail166" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=182518138]
 shape = SubResource("ConvexPolygonShape3D_umtnj")
 
-[node name="Rail167" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=266336891]
+[node name="Rail167" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=2143191008]
 shape = SubResource("ConvexPolygonShape3D_5fcj1")
 
-[node name="Rail168" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1418213583]
+[node name="Rail168" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1290156311]
 shape = SubResource("ConvexPolygonShape3D_y8hty")
 
-[node name="Rail169" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=230855635]
+[node name="Rail169" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1835850852]
 shape = SubResource("ConvexPolygonShape3D_xy2fj")
 
-[node name="Rail170" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1818996801]
+[node name="Rail170" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=201097024]
 shape = SubResource("ConvexPolygonShape3D_ao0fw")
 
-[node name="Rail171" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=688519972]
+[node name="Rail171" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1346399080]
 shape = SubResource("ConvexPolygonShape3D_hgmfc")
 
-[node name="Rail172" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1285544981]
+[node name="Rail172" type="CollisionShape3D" parent="SouthBoat/SouthBoatRailBody" unique_id=1584627517]
 shape = SubResource("ConvexPolygonShape3D_rguyi")
 
-[node name="SouthBoatHull" type="MeshInstance3D" parent="SouthBoat" unique_id=553925720]
+[node name="SouthBoatHull" type="MeshInstance3D" parent="SouthBoat" unique_id=1312217075]
 mesh = ExtResource("1_74q8r")
 script = ExtResource("2_no3mn")
 
-[node name="EastBoat" type="Node3D" parent="." unique_id=202399711]
+[node name="EastBoat" type="Node3D" parent="." unique_id=1924292517]
 
-[node name="EastBoatBody" type="StaticBody3D" parent="EastBoat" unique_id=503188159]
+[node name="EastBoatBody" type="StaticBody3D" parent="EastBoat" unique_id=793937551]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Hull" type="CollisionShape3D" parent="EastBoat/EastBoatBody" unique_id=1022737717]
+[node name="Hull" type="CollisionShape3D" parent="EastBoat/EastBoatBody" unique_id=1938788770]
 shape = SubResource("ConvexPolygonShape3D_j0m0l")
 
-[node name="EastBoatRailBody" type="StaticBody3D" parent="EastBoat" unique_id=1764297484]
+[node name="EastBoatRailBody" type="StaticBody3D" parent="EastBoat" unique_id=1274730555]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 30.0
 metadata/thickness = 0.2
 
-[node name="Rail0" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1576367360]
+[node name="Rail0" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1892826328]
 shape = SubResource("ConvexPolygonShape3D_4hcey")
 
-[node name="Rail1" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=396397453]
+[node name="Rail1" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1702977044]
 shape = SubResource("ConvexPolygonShape3D_30ceq")
 
-[node name="Rail2" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=468275955]
+[node name="Rail2" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1750470417]
 shape = SubResource("ConvexPolygonShape3D_xsvk7")
 
-[node name="Rail3" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2101808464]
+[node name="Rail3" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1382160512]
 shape = SubResource("ConvexPolygonShape3D_exkxn")
 
-[node name="Rail4" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=645407438]
+[node name="Rail4" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1156519997]
 shape = SubResource("ConvexPolygonShape3D_4w25o")
 
-[node name="Rail5" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1666615227]
+[node name="Rail5" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=450412151]
 shape = SubResource("ConvexPolygonShape3D_vlbku")
 
-[node name="Rail6" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1638588123]
+[node name="Rail6" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1650470910]
 shape = SubResource("ConvexPolygonShape3D_t1jbj")
 
-[node name="Rail7" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=414475674]
+[node name="Rail7" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1045957077]
 shape = SubResource("ConvexPolygonShape3D_xo5sa")
 
-[node name="Rail8" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1376229284]
+[node name="Rail8" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=161551134]
 shape = SubResource("ConvexPolygonShape3D_2p3ie")
 
-[node name="Rail9" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1995446043]
+[node name="Rail9" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=993206937]
 shape = SubResource("ConvexPolygonShape3D_24h4p")
 
-[node name="Rail10" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1994905129]
+[node name="Rail10" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2023060369]
 shape = SubResource("ConvexPolygonShape3D_8hvq8")
 
-[node name="Rail11" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1155238740]
+[node name="Rail11" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1759241673]
 shape = SubResource("ConvexPolygonShape3D_mmn84")
 
-[node name="Rail12" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1983904439]
+[node name="Rail12" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1143271590]
 shape = SubResource("ConvexPolygonShape3D_8on5m")
 
-[node name="Rail13" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1025574925]
+[node name="Rail13" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1205240772]
 shape = SubResource("ConvexPolygonShape3D_6akh7")
 
-[node name="Rail14" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1315534909]
+[node name="Rail14" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=618132111]
 shape = SubResource("ConvexPolygonShape3D_1mgvt")
 
-[node name="Rail15" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1983814755]
+[node name="Rail15" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1585868030]
 shape = SubResource("ConvexPolygonShape3D_g0pjy")
 
-[node name="Rail16" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1494877231]
+[node name="Rail16" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1705403477]
 shape = SubResource("ConvexPolygonShape3D_xf1cu")
 
-[node name="Rail17" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=316949521]
+[node name="Rail17" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=716172808]
 shape = SubResource("ConvexPolygonShape3D_gr7s2")
 
-[node name="Rail18" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1187495933]
+[node name="Rail18" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=514511498]
 shape = SubResource("ConvexPolygonShape3D_mshkc")
 
-[node name="Rail19" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1448800875]
+[node name="Rail19" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1036510992]
 shape = SubResource("ConvexPolygonShape3D_jfasy")
 
-[node name="Rail20" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=306784763]
+[node name="Rail20" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1914702948]
 shape = SubResource("ConvexPolygonShape3D_aobup")
 
-[node name="Rail21" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1181764329]
+[node name="Rail21" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=497518652]
 shape = SubResource("ConvexPolygonShape3D_qunw4")
 
-[node name="Rail22" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1368347923]
+[node name="Rail22" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=980870663]
 shape = SubResource("ConvexPolygonShape3D_xn7re")
 
-[node name="Rail23" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=849658443]
+[node name="Rail23" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1955385410]
 shape = SubResource("ConvexPolygonShape3D_xud6k")
 
-[node name="Rail24" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=765700124]
+[node name="Rail24" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1934469365]
 shape = SubResource("ConvexPolygonShape3D_d5ir3")
 
-[node name="Rail25" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2111042118]
+[node name="Rail25" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2128755393]
 shape = SubResource("ConvexPolygonShape3D_704gr")
 
-[node name="Rail26" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1443294639]
+[node name="Rail26" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=918314921]
 shape = SubResource("ConvexPolygonShape3D_rhcca")
 
-[node name="Rail27" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=814523806]
+[node name="Rail27" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1587736689]
 shape = SubResource("ConvexPolygonShape3D_bkfyg")
 
-[node name="Rail28" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1067674340]
+[node name="Rail28" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1427661772]
 shape = SubResource("ConvexPolygonShape3D_hxgbg")
 
-[node name="Rail29" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=373350203]
+[node name="Rail29" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1523834312]
 shape = SubResource("ConvexPolygonShape3D_y61kc")
 
-[node name="Rail30" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1202452431]
+[node name="Rail30" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1011001867]
 shape = SubResource("ConvexPolygonShape3D_ncr23")
 
-[node name="Rail31" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=164730600]
+[node name="Rail31" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1028322570]
 shape = SubResource("ConvexPolygonShape3D_luo0l")
 
-[node name="Rail32" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=46621772]
+[node name="Rail32" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=895410649]
 shape = SubResource("ConvexPolygonShape3D_xkuoi")
 
-[node name="Rail33" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1117977502]
+[node name="Rail33" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=166411560]
 shape = SubResource("ConvexPolygonShape3D_uwwwu")
 
-[node name="Rail34" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=64641200]
+[node name="Rail34" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1659095471]
 shape = SubResource("ConvexPolygonShape3D_p1gqa")
 
-[node name="Rail35" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1642978139]
+[node name="Rail35" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=110363112]
 shape = SubResource("ConvexPolygonShape3D_vk87n")
 
-[node name="Rail36" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1108135520]
+[node name="Rail36" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1724319209]
 shape = SubResource("ConvexPolygonShape3D_htn3a")
 
-[node name="Rail37" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2108843111]
+[node name="Rail37" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1007212713]
 shape = SubResource("ConvexPolygonShape3D_cvddt")
 
-[node name="Rail38" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=231640077]
+[node name="Rail38" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1567950608]
 shape = SubResource("ConvexPolygonShape3D_v0etl")
 
-[node name="Rail39" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1569275287]
+[node name="Rail39" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2124364145]
 shape = SubResource("ConvexPolygonShape3D_v6uyq")
 
-[node name="Rail40" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=449967534]
+[node name="Rail40" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=879975761]
 shape = SubResource("ConvexPolygonShape3D_q3stn")
 
-[node name="Rail41" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=785796971]
+[node name="Rail41" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1195921364]
 shape = SubResource("ConvexPolygonShape3D_qno3n")
 
-[node name="Rail42" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2146281649]
+[node name="Rail42" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=571472650]
 shape = SubResource("ConvexPolygonShape3D_805xb")
 
-[node name="Rail43" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=408162189]
+[node name="Rail43" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=232719925]
 shape = SubResource("ConvexPolygonShape3D_1e831")
 
-[node name="Rail44" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=121693618]
+[node name="Rail44" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=762612319]
 shape = SubResource("ConvexPolygonShape3D_y6pdo")
 
-[node name="Rail45" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=701249463]
+[node name="Rail45" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1026264459]
 shape = SubResource("ConvexPolygonShape3D_fd6be")
 
-[node name="Rail46" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=164673483]
+[node name="Rail46" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1906025749]
 shape = SubResource("ConvexPolygonShape3D_rluom")
 
-[node name="Rail47" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=460909011]
+[node name="Rail47" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1569473002]
 shape = SubResource("ConvexPolygonShape3D_qudy6")
 
-[node name="Rail48" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1010390539]
+[node name="Rail48" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1621296778]
 shape = SubResource("ConvexPolygonShape3D_pc3bd")
 
-[node name="Rail49" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1672373556]
+[node name="Rail49" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=180308900]
 shape = SubResource("ConvexPolygonShape3D_52dwr")
 
-[node name="Rail50" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=979186957]
+[node name="Rail50" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=375026699]
 shape = SubResource("ConvexPolygonShape3D_cvchl")
 
-[node name="Rail51" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1990291392]
+[node name="Rail51" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1743100989]
 shape = SubResource("ConvexPolygonShape3D_cm3bd")
 
-[node name="Rail52" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=727011630]
+[node name="Rail52" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=428062175]
 shape = SubResource("ConvexPolygonShape3D_kwy0f")
 
-[node name="Rail53" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=184244757]
+[node name="Rail53" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=452225127]
 shape = SubResource("ConvexPolygonShape3D_870ef")
 
-[node name="Rail54" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1607584137]
+[node name="Rail54" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=401412087]
 shape = SubResource("ConvexPolygonShape3D_138sw")
 
-[node name="Rail55" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=286777924]
+[node name="Rail55" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2006658470]
 shape = SubResource("ConvexPolygonShape3D_55heh")
 
-[node name="Rail56" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=446158246]
+[node name="Rail56" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2083348083]
 shape = SubResource("ConvexPolygonShape3D_bdxqh")
 
-[node name="Rail57" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1321844103]
+[node name="Rail57" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=133565336]
 shape = SubResource("ConvexPolygonShape3D_xwna7")
 
-[node name="Rail58" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=933639883]
+[node name="Rail58" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1466255017]
 shape = SubResource("ConvexPolygonShape3D_tbd8r")
 
-[node name="Rail59" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1700746647]
+[node name="Rail59" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=768443487]
 shape = SubResource("ConvexPolygonShape3D_wxr18")
 
-[node name="Rail60" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=881831454]
+[node name="Rail60" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1597787490]
 shape = SubResource("ConvexPolygonShape3D_kpn1s")
 
-[node name="Rail61" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=536462376]
+[node name="Rail61" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1090700188]
 shape = SubResource("ConvexPolygonShape3D_vyiw2")
 
-[node name="Rail62" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1349117041]
+[node name="Rail62" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=745578227]
 shape = SubResource("ConvexPolygonShape3D_h8gns")
 
-[node name="Rail63" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=959402989]
+[node name="Rail63" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=846429525]
 shape = SubResource("ConvexPolygonShape3D_25h4e")
 
-[node name="Rail64" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=196994855]
+[node name="Rail64" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1233206697]
 shape = SubResource("ConvexPolygonShape3D_a4vg0")
 
-[node name="Rail65" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1896277550]
+[node name="Rail65" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1226503157]
 shape = SubResource("ConvexPolygonShape3D_qw7m1")
 
-[node name="Rail66" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=447898615]
+[node name="Rail66" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1437616535]
 shape = SubResource("ConvexPolygonShape3D_k48vj")
 
-[node name="Rail67" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1451775760]
+[node name="Rail67" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=757541532]
 shape = SubResource("ConvexPolygonShape3D_86555")
 
-[node name="Rail68" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=867663867]
+[node name="Rail68" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=118525386]
 shape = SubResource("ConvexPolygonShape3D_t8it6")
 
-[node name="Rail69" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=452302020]
+[node name="Rail69" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1548149951]
 shape = SubResource("ConvexPolygonShape3D_ym5ge")
 
-[node name="Rail70" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1834091745]
+[node name="Rail70" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=869363201]
 shape = SubResource("ConvexPolygonShape3D_1bdhy")
 
-[node name="Rail71" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1549399331]
+[node name="Rail71" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1934427143]
 shape = SubResource("ConvexPolygonShape3D_sglq0")
 
-[node name="Rail72" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1206642214]
+[node name="Rail72" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1434423390]
 shape = SubResource("ConvexPolygonShape3D_mlrqg")
 
-[node name="Rail73" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1810152803]
+[node name="Rail73" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=444419509]
 shape = SubResource("ConvexPolygonShape3D_ccnkw")
 
-[node name="Rail74" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1236517816]
+[node name="Rail74" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1829313830]
 shape = SubResource("ConvexPolygonShape3D_jnmvf")
 
-[node name="Rail75" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=366517583]
+[node name="Rail75" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=666531669]
 shape = SubResource("ConvexPolygonShape3D_sbent")
 
-[node name="Rail76" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1465293943]
+[node name="Rail76" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1584585768]
 shape = SubResource("ConvexPolygonShape3D_ga7h3")
 
-[node name="Rail77" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=588535421]
+[node name="Rail77" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1225822839]
 shape = SubResource("ConvexPolygonShape3D_0116a")
 
-[node name="Rail78" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1117477293]
+[node name="Rail78" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=589012604]
 shape = SubResource("ConvexPolygonShape3D_5pj43")
 
-[node name="Rail79" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1857629895]
+[node name="Rail79" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=28155066]
 shape = SubResource("ConvexPolygonShape3D_ncag1")
 
-[node name="Rail80" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2044649828]
+[node name="Rail80" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1970323557]
 shape = SubResource("ConvexPolygonShape3D_22tx6")
 
-[node name="Rail81" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1441203930]
+[node name="Rail81" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=644498610]
 shape = SubResource("ConvexPolygonShape3D_iw82f")
 
-[node name="Rail82" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1951366825]
+[node name="Rail82" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1601420207]
 shape = SubResource("ConvexPolygonShape3D_kcaoa")
 
-[node name="Rail83" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1638823846]
+[node name="Rail83" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=466296500]
 shape = SubResource("ConvexPolygonShape3D_fv8ro")
 
-[node name="Rail84" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=952396250]
+[node name="Rail84" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=346146261]
 shape = SubResource("ConvexPolygonShape3D_gl025")
 
-[node name="Rail85" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=912344998]
+[node name="Rail85" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2121040029]
 shape = SubResource("ConvexPolygonShape3D_8pspt")
 
-[node name="Rail86" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2053984536]
+[node name="Rail86" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=691323209]
 shape = SubResource("ConvexPolygonShape3D_1ouvm")
 
-[node name="Rail87" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=73037285]
+[node name="Rail87" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1625127322]
 shape = SubResource("ConvexPolygonShape3D_gm448")
 
-[node name="Rail88" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=900683531]
+[node name="Rail88" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2086256710]
 shape = SubResource("ConvexPolygonShape3D_nmmpi")
 
-[node name="Rail89" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1228152898]
+[node name="Rail89" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1123082334]
 shape = SubResource("ConvexPolygonShape3D_dv3qm")
 
-[node name="Rail90" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2121964771]
+[node name="Rail90" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1226223045]
 shape = SubResource("ConvexPolygonShape3D_35tb7")
 
-[node name="Rail91" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1012807192]
+[node name="Rail91" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=53425668]
 shape = SubResource("ConvexPolygonShape3D_s7n1b")
 
-[node name="Rail92" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=35290277]
+[node name="Rail92" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2143814920]
 shape = SubResource("ConvexPolygonShape3D_tosmn")
 
-[node name="Rail93" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=385645193]
+[node name="Rail93" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2131098054]
 shape = SubResource("ConvexPolygonShape3D_3m1uj")
 
-[node name="Rail94" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=202037788]
+[node name="Rail94" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1776666891]
 shape = SubResource("ConvexPolygonShape3D_n22gx")
 
-[node name="Rail95" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=498693032]
+[node name="Rail95" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=863144834]
 shape = SubResource("ConvexPolygonShape3D_urplv")
 
-[node name="Rail96" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1823828380]
+[node name="Rail96" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1993541107]
 shape = SubResource("ConvexPolygonShape3D_keq26")
 
-[node name="Rail97" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1869214500]
+[node name="Rail97" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=555383268]
 shape = SubResource("ConvexPolygonShape3D_db1wf")
 
-[node name="Rail98" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1913696646]
+[node name="Rail98" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=55644049]
 shape = SubResource("ConvexPolygonShape3D_ufy41")
 
-[node name="Rail99" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=549311966]
+[node name="Rail99" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1281573456]
 shape = SubResource("ConvexPolygonShape3D_yv2vr")
 
-[node name="Rail100" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2065409465]
+[node name="Rail100" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1816546463]
 shape = SubResource("ConvexPolygonShape3D_bhudb")
 
-[node name="Rail101" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1453498566]
+[node name="Rail101" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2137770988]
 shape = SubResource("ConvexPolygonShape3D_lt8fh")
 
-[node name="Rail102" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2030921268]
+[node name="Rail102" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1219544488]
 shape = SubResource("ConvexPolygonShape3D_uuqok")
 
-[node name="Rail103" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=947126461]
+[node name="Rail103" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1607023044]
 shape = SubResource("ConvexPolygonShape3D_oet0s")
 
-[node name="Rail104" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1218626602]
+[node name="Rail104" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=371802033]
 shape = SubResource("ConvexPolygonShape3D_aeoeu")
 
-[node name="Rail105" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=111374985]
+[node name="Rail105" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1633249163]
 shape = SubResource("ConvexPolygonShape3D_b2dnx")
 
-[node name="Rail106" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=9726544]
+[node name="Rail106" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=121847966]
 shape = SubResource("ConvexPolygonShape3D_mll5j")
 
-[node name="Rail107" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=557600815]
+[node name="Rail107" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=329395823]
 shape = SubResource("ConvexPolygonShape3D_satb0")
 
-[node name="Rail108" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=907744642]
+[node name="Rail108" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=876851024]
 shape = SubResource("ConvexPolygonShape3D_ocqu1")
 
-[node name="Rail109" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=81658230]
+[node name="Rail109" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1342818116]
 shape = SubResource("ConvexPolygonShape3D_twi8x")
 
-[node name="Rail110" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1670167473]
+[node name="Rail110" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=177992829]
 shape = SubResource("ConvexPolygonShape3D_mjtq8")
 
-[node name="Rail111" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1062432164]
+[node name="Rail111" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=151126445]
 shape = SubResource("ConvexPolygonShape3D_eed65")
 
-[node name="Rail112" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=272031050]
+[node name="Rail112" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=647367385]
 shape = SubResource("ConvexPolygonShape3D_dljfr")
 
-[node name="Rail113" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1690591413]
+[node name="Rail113" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1648029972]
 shape = SubResource("ConvexPolygonShape3D_ubtlr")
 
-[node name="Rail114" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1827979579]
+[node name="Rail114" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1122310636]
 shape = SubResource("ConvexPolygonShape3D_jnv0s")
 
-[node name="Rail115" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=193035029]
+[node name="Rail115" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1701528349]
 shape = SubResource("ConvexPolygonShape3D_uk4tm")
 
-[node name="Rail116" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1293716434]
+[node name="Rail116" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1803091026]
 shape = SubResource("ConvexPolygonShape3D_3vhbt")
 
-[node name="Rail117" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=370168897]
+[node name="Rail117" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=24860050]
 shape = SubResource("ConvexPolygonShape3D_qhdgc")
 
-[node name="Rail118" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=203109645]
+[node name="Rail118" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1297601231]
 shape = SubResource("ConvexPolygonShape3D_3ftaq")
 
-[node name="Rail119" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1816149771]
+[node name="Rail119" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1745964173]
 shape = SubResource("ConvexPolygonShape3D_7kf2k")
 
-[node name="Rail120" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1976054941]
+[node name="Rail120" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=307884484]
 shape = SubResource("ConvexPolygonShape3D_x0jw0")
 
-[node name="Rail121" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2129761055]
+[node name="Rail121" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1061431048]
 shape = SubResource("ConvexPolygonShape3D_6c0k7")
 
-[node name="Rail122" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=494459975]
+[node name="Rail122" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=881291230]
 shape = SubResource("ConvexPolygonShape3D_202u2")
 
-[node name="Rail123" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1503329875]
+[node name="Rail123" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1239158298]
 shape = SubResource("ConvexPolygonShape3D_lysdf")
 
-[node name="Rail124" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1408169713]
+[node name="Rail124" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=592530602]
 shape = SubResource("ConvexPolygonShape3D_kfalt")
 
-[node name="Rail125" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=885488646]
+[node name="Rail125" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1117617280]
 shape = SubResource("ConvexPolygonShape3D_87ukg")
 
-[node name="Rail126" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=353852549]
+[node name="Rail126" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=103545120]
 shape = SubResource("ConvexPolygonShape3D_7ubqi")
 
-[node name="Rail127" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1386533940]
+[node name="Rail127" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1546788877]
 shape = SubResource("ConvexPolygonShape3D_mku6r")
 
-[node name="Rail128" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=77626250]
+[node name="Rail128" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=891690718]
 shape = SubResource("ConvexPolygonShape3D_qegjx")
 
-[node name="Rail129" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=498269620]
+[node name="Rail129" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1479201904]
 shape = SubResource("ConvexPolygonShape3D_sy6re")
 
-[node name="Rail130" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=135116123]
+[node name="Rail130" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2094818958]
 shape = SubResource("ConvexPolygonShape3D_imjit")
 
-[node name="Rail131" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1812850465]
+[node name="Rail131" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=678668816]
 shape = SubResource("ConvexPolygonShape3D_hjktv")
 
-[node name="Rail132" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=555835114]
+[node name="Rail132" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2061248704]
 shape = SubResource("ConvexPolygonShape3D_oeipg")
 
-[node name="Rail133" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1217073152]
+[node name="Rail133" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=930557667]
 shape = SubResource("ConvexPolygonShape3D_id0nl")
 
-[node name="Rail134" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=758891278]
+[node name="Rail134" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=398623960]
 shape = SubResource("ConvexPolygonShape3D_xo68d")
 
-[node name="Rail135" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2065846404]
+[node name="Rail135" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1685351072]
 shape = SubResource("ConvexPolygonShape3D_wh8ub")
 
-[node name="Rail136" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=679400137]
+[node name="Rail136" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1552759719]
 shape = SubResource("ConvexPolygonShape3D_m47o2")
 
-[node name="Rail137" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1093303106]
+[node name="Rail137" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1772459607]
 shape = SubResource("ConvexPolygonShape3D_47pqx")
 
-[node name="Rail138" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=627721977]
+[node name="Rail138" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1989619963]
 shape = SubResource("ConvexPolygonShape3D_v6t8e")
 
-[node name="Rail139" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1839588984]
+[node name="Rail139" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1378442973]
 shape = SubResource("ConvexPolygonShape3D_p5snx")
 
-[node name="Rail140" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=810550935]
+[node name="Rail140" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1267452963]
 shape = SubResource("ConvexPolygonShape3D_0rinq")
 
-[node name="Rail141" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=687424455]
+[node name="Rail141" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=479725424]
 shape = SubResource("ConvexPolygonShape3D_5x7ne")
 
-[node name="Rail142" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2029187448]
+[node name="Rail142" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1422377231]
 shape = SubResource("ConvexPolygonShape3D_6hv05")
 
-[node name="Rail143" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1629116311]
+[node name="Rail143" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=681012631]
 shape = SubResource("ConvexPolygonShape3D_xk1qi")
 
-[node name="Rail144" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=307547600]
+[node name="Rail144" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=955364953]
 shape = SubResource("ConvexPolygonShape3D_yw27s")
 
-[node name="Rail145" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=213852216]
+[node name="Rail145" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=803846118]
 shape = SubResource("ConvexPolygonShape3D_xj8qm")
 
-[node name="Rail146" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=510742958]
+[node name="Rail146" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=287657730]
 shape = SubResource("ConvexPolygonShape3D_00f1v")
 
-[node name="Rail147" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=836585701]
+[node name="Rail147" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=434480776]
 shape = SubResource("ConvexPolygonShape3D_ee5nn")
 
-[node name="Rail148" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=127313112]
+[node name="Rail148" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2018687800]
 shape = SubResource("ConvexPolygonShape3D_dankw")
 
-[node name="Rail149" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=280068626]
+[node name="Rail149" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1903019994]
 shape = SubResource("ConvexPolygonShape3D_whhvh")
 
-[node name="Rail150" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=958393456]
+[node name="Rail150" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1658440043]
 shape = SubResource("ConvexPolygonShape3D_byu5k")
 
-[node name="Rail151" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1899459947]
+[node name="Rail151" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=243705509]
 shape = SubResource("ConvexPolygonShape3D_pk2jd")
 
-[node name="Rail152" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1054042872]
+[node name="Rail152" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=588760784]
 shape = SubResource("ConvexPolygonShape3D_ddkv6")
 
-[node name="Rail153" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=849492555]
+[node name="Rail153" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2144716612]
 shape = SubResource("ConvexPolygonShape3D_byf1x")
 
-[node name="Rail154" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=475354162]
+[node name="Rail154" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1154680962]
 shape = SubResource("ConvexPolygonShape3D_fp1cv")
 
-[node name="Rail155" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1059843820]
+[node name="Rail155" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1028326266]
 shape = SubResource("ConvexPolygonShape3D_5iwgr")
 
-[node name="Rail156" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=588851557]
+[node name="Rail156" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1623632482]
 shape = SubResource("ConvexPolygonShape3D_vkxc4")
 
-[node name="Rail157" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1051810645]
+[node name="Rail157" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1972665217]
 shape = SubResource("ConvexPolygonShape3D_hh1jl")
 
-[node name="Rail158" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=206959371]
+[node name="Rail158" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1737687551]
 shape = SubResource("ConvexPolygonShape3D_tlosf")
 
-[node name="Rail159" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=253596057]
+[node name="Rail159" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1683875855]
 shape = SubResource("ConvexPolygonShape3D_t6hrj")
 
-[node name="Rail160" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2021566345]
+[node name="Rail160" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1393404021]
 shape = SubResource("ConvexPolygonShape3D_pc0b2")
 
-[node name="Rail161" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1459813744]
+[node name="Rail161" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=376474756]
 shape = SubResource("ConvexPolygonShape3D_o7rlq")
 
-[node name="Rail162" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=164438940]
+[node name="Rail162" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=736891175]
 shape = SubResource("ConvexPolygonShape3D_y1hgw")
 
-[node name="Rail163" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1691604515]
+[node name="Rail163" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1881866744]
 shape = SubResource("ConvexPolygonShape3D_f4sgg")
 
-[node name="Rail164" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=354368565]
+[node name="Rail164" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1835564113]
 shape = SubResource("ConvexPolygonShape3D_s5i7x")
 
-[node name="Rail165" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1584020095]
+[node name="Rail165" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=374588715]
 shape = SubResource("ConvexPolygonShape3D_udcc2")
 
-[node name="Rail166" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=716161866]
+[node name="Rail166" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2107123766]
 shape = SubResource("ConvexPolygonShape3D_gw5jt")
 
-[node name="Rail167" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1184671229]
+[node name="Rail167" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=816005123]
 shape = SubResource("ConvexPolygonShape3D_nunpd")
 
-[node name="Rail168" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1697363448]
+[node name="Rail168" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1783583773]
 shape = SubResource("ConvexPolygonShape3D_1h1qn")
 
-[node name="Rail169" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1151733148]
+[node name="Rail169" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1293295770]
 shape = SubResource("ConvexPolygonShape3D_rx1jk")
 
-[node name="Rail170" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1257650766]
+[node name="Rail170" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1120879945]
 shape = SubResource("ConvexPolygonShape3D_hu6oy")
 
-[node name="Rail171" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2032510223]
+[node name="Rail171" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1752145379]
 shape = SubResource("ConvexPolygonShape3D_lcwch")
 
-[node name="Rail172" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1434997046]
+[node name="Rail172" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=179377664]
 shape = SubResource("ConvexPolygonShape3D_dfwi8")
 
-[node name="Rail173" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1639445340]
+[node name="Rail173" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1309157964]
 shape = SubResource("ConvexPolygonShape3D_307rl")
 
-[node name="Rail174" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=648448645]
+[node name="Rail174" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=378329852]
 shape = SubResource("ConvexPolygonShape3D_vrt2y")
 
-[node name="Rail175" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1482954476]
+[node name="Rail175" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1724929145]
 shape = SubResource("ConvexPolygonShape3D_0gbau")
 
-[node name="Rail176" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=532598554]
+[node name="Rail176" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1640676474]
 shape = SubResource("ConvexPolygonShape3D_08ei6")
 
-[node name="Rail177" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=986414327]
+[node name="Rail177" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1190834644]
 shape = SubResource("ConvexPolygonShape3D_2l4rd")
 
-[node name="Rail178" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=389308595]
+[node name="Rail178" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2095617770]
 shape = SubResource("ConvexPolygonShape3D_hu41l")
 
-[node name="Rail179" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=589087301]
+[node name="Rail179" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=826604996]
 shape = SubResource("ConvexPolygonShape3D_yg175")
 
-[node name="Rail180" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1075823910]
+[node name="Rail180" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=515318541]
 shape = SubResource("ConvexPolygonShape3D_2bpox")
 
-[node name="Rail181" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1650213788]
+[node name="Rail181" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1176465391]
 shape = SubResource("ConvexPolygonShape3D_4qhyn")
 
-[node name="Rail182" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=500051644]
+[node name="Rail182" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=2036506400]
 shape = SubResource("ConvexPolygonShape3D_ek4lf")
 
-[node name="Rail183" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1923003755]
+[node name="Rail183" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1370238506]
 shape = SubResource("ConvexPolygonShape3D_evs2l")
 
-[node name="Rail184" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=94122670]
+[node name="Rail184" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1170830008]
 shape = SubResource("ConvexPolygonShape3D_q7m8q")
 
-[node name="Rail185" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=148332935]
+[node name="Rail185" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1390553853]
 shape = SubResource("ConvexPolygonShape3D_xga8j")
 
-[node name="Rail186" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1175786562]
+[node name="Rail186" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=836905542]
 shape = SubResource("ConvexPolygonShape3D_rhm87")
 
-[node name="Rail187" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=929859743]
+[node name="Rail187" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1570759213]
 shape = SubResource("ConvexPolygonShape3D_31187")
 
-[node name="Rail188" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=617276345]
+[node name="Rail188" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1661710476]
 shape = SubResource("ConvexPolygonShape3D_8hkwe")
 
-[node name="Rail189" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=590989346]
+[node name="Rail189" type="CollisionShape3D" parent="EastBoat/EastBoatRailBody" unique_id=1474661834]
 shape = SubResource("ConvexPolygonShape3D_k28nd")
 
-[node name="EastBoatHull" type="MeshInstance3D" parent="EastBoat" unique_id=1094047940]
+[node name="EastBoatHull" type="MeshInstance3D" parent="EastBoat" unique_id=1371696653]
 mesh = ExtResource("3_kw67u")
 script = ExtResource("2_no3mn")
 
-[node name="Ramps" type="Node3D" parent="." unique_id=143203400]
+[node name="Ramps" type="Node3D" parent="." unique_id=1481820601]
 
-[node name="SouthRampBody" type="StaticBody3D" parent="Ramps" unique_id=721485120]
+[node name="SouthRampBody" type="StaticBody3D" parent="Ramps" unique_id=511827745]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Wedge" type="CollisionShape3D" parent="Ramps/SouthRampBody" unique_id=1503326981]
+[node name="Wedge" type="CollisionShape3D" parent="Ramps/SouthRampBody" unique_id=1599786672]
 shape = SubResource("ConvexPolygonShape3D_2o6a3")
 
-[node name="SouthRamp" type="MeshInstance3D" parent="Ramps" unique_id=2012435717]
+[node name="SouthRamp" type="MeshInstance3D" parent="Ramps" unique_id=700388766]
 mesh = ExtResource("4_w7hp8")
 script = ExtResource("2_no3mn")
 
-[node name="EastRampBody" type="StaticBody3D" parent="Ramps" unique_id=527464079]
+[node name="EastRampBody" type="StaticBody3D" parent="Ramps" unique_id=602594275]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Wedge" type="CollisionShape3D" parent="Ramps/EastRampBody" unique_id=34896124]
+[node name="Wedge" type="CollisionShape3D" parent="Ramps/EastRampBody" unique_id=1653754242]
 shape = SubResource("ConvexPolygonShape3D_52ago")
 
-[node name="EastRamp" type="MeshInstance3D" parent="Ramps" unique_id=1518564672]
+[node name="EastRamp" type="MeshInstance3D" parent="Ramps" unique_id=1073245712]
 mesh = ExtResource("5_qwtau")
 script = ExtResource("2_no3mn")
 
-[node name="DeckhouseBody" type="StaticBody3D" parent="." unique_id=2065928351]
+[node name="DeckhouseBody" type="StaticBody3D" parent="." unique_id=1649407143]
 collision_mask = 0
 metadata/surface = "metal"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="SouthBoatDeck1" type="CollisionShape3D" parent="DeckhouseBody" unique_id=599181904]
+[node name="SouthBoatDeck1" type="CollisionShape3D" parent="DeckhouseBody" unique_id=2054449099]
 shape = SubResource("ConvexPolygonShape3D_vm5pi")
 
-[node name="SouthBoatDeck2" type="CollisionShape3D" parent="DeckhouseBody" unique_id=1214228193]
+[node name="SouthBoatDeck2" type="CollisionShape3D" parent="DeckhouseBody" unique_id=1508683504]
 shape = SubResource("ConvexPolygonShape3D_o106t")
 
-[node name="SouthBoatBridge" type="CollisionShape3D" parent="DeckhouseBody" unique_id=957031643]
+[node name="SouthBoatBridge" type="CollisionShape3D" parent="DeckhouseBody" unique_id=852717681]
 shape = SubResource("ConvexPolygonShape3D_0t8cd")
 
-[node name="SouthBoatFunnel" type="CollisionShape3D" parent="DeckhouseBody" unique_id=2030093449]
+[node name="SouthBoatFunnel" type="CollisionShape3D" parent="DeckhouseBody" unique_id=284959807]
 shape = SubResource("ConvexPolygonShape3D_q1gv6")
 
-[node name="EastBoatDeck1" type="CollisionShape3D" parent="DeckhouseBody" unique_id=577028661]
+[node name="EastBoatDeck1" type="CollisionShape3D" parent="DeckhouseBody" unique_id=1434381856]
 shape = SubResource("ConvexPolygonShape3D_4byld")
 
-[node name="EastBoatDeck2" type="CollisionShape3D" parent="DeckhouseBody" unique_id=335836556]
+[node name="EastBoatDeck2" type="CollisionShape3D" parent="DeckhouseBody" unique_id=468809450]
 shape = SubResource("ConvexPolygonShape3D_0dnfu")
 
-[node name="EastBoatBridge" type="CollisionShape3D" parent="DeckhouseBody" unique_id=572279126]
+[node name="EastBoatBridge" type="CollisionShape3D" parent="DeckhouseBody" unique_id=1866159184]
 shape = SubResource("ConvexPolygonShape3D_o1ue7")
 
-[node name="EastBoatFunnel" type="CollisionShape3D" parent="DeckhouseBody" unique_id=1492926718]
+[node name="EastBoatFunnel" type="CollisionShape3D" parent="DeckhouseBody" unique_id=1215433388]
 shape = SubResource("ConvexPolygonShape3D_0a25e")
 
-[node name="Cargo" type="Node3D" parent="." unique_id=309218047]
+[node name="Cargo" type="Node3D" parent="." unique_id=781694]
 
-[node name="SouthBoatCargo" type="Node3D" parent="Cargo" unique_id=295944989]
+[node name="SouthBoatCargo" type="Node3D" parent="Cargo" unique_id=1138711367]
 
-[node name="SouthBoatBay0_0_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=2032638868]
+[node name="SouthBoatBay0_0_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=855253542]
 transform = Transform3D(0.0046563097, 0, -0.99998915, 0, 1, 0, 0.99998915, 0, 0.0046563097, -88.18, 1.2, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay0_1_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=411837744]
+[node name="SouthBoatBay0_1_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=405080749]
 transform = Transform3D(-0.008256806, 0, -0.9999659, 0, 1, 0, 0.9999659, 0, -0.008256806, -82, 1.2, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay0_2_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1310551515]
+[node name="SouthBoatBay0_2_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1646880830]
 transform = Transform3D(0.0028104864, 0, -0.99999607, 0, 1, 0, 0.99999607, 0, 0.0028104864, -75.82, 1.2, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay0_2_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1808799559]
+[node name="SouthBoatBay0_2_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1647000105]
 transform = Transform3D(-0.0028105183, 0, 0.99999607, 0, 1, 0, -0.99999607, 0, -0.0028105183, -75.82, 3.8, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_2_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=958915813]
+[node name="SouthBoatBay0_2_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1111334428]
 transform = Transform3D(0.0028104864, 0, -0.99999607, 0, 1, 0, 0.99999607, 0, 0.0028104864, -75.82, 6.4, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay0_3_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1115911480]
+[node name="SouthBoatBay0_3_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=220608428]
 transform = Transform3D(0.0049269754, 0, 0.99998784, 0, 1, 0, -0.99998784, 0, 0.0049269754, -88.18, 1.2, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="SouthBoatBay0_4_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1272814453]
+[node name="SouthBoatBay0_4_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1156576471]
 transform = Transform3D(0.0051321876, 0, -0.9999868, 0, 1, 0, 0.9999868, 0, 0.0051321876, -82, 1.2, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay0_4_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1478487871]
+[node name="SouthBoatBay0_4_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1798250310]
 transform = Transform3D(-0.0051322193, 0, 0.9999868, 0, 1, 0, -0.9999868, 0, -0.0051322193, -82, 3.8, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay0_5_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1365294834]
+[node name="SouthBoatBay0_5_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=857397841]
 transform = Transform3D(0.008002629, 0, 0.999968, 0, 1, 0, -0.999968, 0, 0.008002629, -75.82, 1.2, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay0_5_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1253209716]
+[node name="SouthBoatBay0_5_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1310860847]
 transform = Transform3D(-0.00800266, 0, -0.999968, 0, 1, 0, 0.999968, 0, -0.00800266, -75.82, 3.8, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay0_6_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=533973186]
+[node name="SouthBoatBay0_6_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=185801666]
 transform = Transform3D(0.0064673726, 0, 0.9999791, 0, 1, 0, -0.9999791, 0, 0.0064673726, -88.18, 1.2, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay0_6_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=213640479]
+[node name="SouthBoatBay0_6_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1534577004]
 transform = Transform3D(-0.0064672856, 0, -0.9999791, 0, 1, 0, 0.9999791, 0, -0.0064672856, -88.18, 3.8, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay0_7_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=137720365]
+[node name="SouthBoatBay0_7_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=842916587]
 transform = Transform3D(0.0022639772, 0, 0.99999744, 0, 1, 0, -0.99999744, 0, 0.0022639772, -82, 1.2, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_7_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1817728121]
+[node name="SouthBoatBay0_7_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1180432840]
 transform = Transform3D(-0.0022640089, 0, -0.99999744, 0, 1, 0, 0.99999744, 0, -0.0022640089, -82, 3.8, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_8_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=677095582]
+[node name="SouthBoatBay0_8_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=35461638]
 transform = Transform3D(0.0067318925, 0, 0.99997735, 0, 1, 0, -0.99997735, 0, 0.0067318925, -75.82, 1.2, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_8_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=378960439]
+[node name="SouthBoatBay0_8_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1832094092]
 transform = Transform3D(-0.006731924, 0, -0.99997735, 0, 1, 0, 0.99997735, 0, -0.006731924, -75.82, 3.8, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay0_9_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1951454794]
+[node name="SouthBoatBay0_9_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=682593332]
 transform = Transform3D(0.007124916, 0, 0.9999746, 0, 1, 0, -0.9999746, 0, 0.007124916, -88.18, 1.2, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay0_9_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=354474409]
+[node name="SouthBoatBay0_9_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1705400056]
 transform = Transform3D(0.007124916, 0, 0.9999746, 0, 1, 0, -0.9999746, 0, 0.007124916, -88.18, 3.8, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay0_9_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1757937126]
+[node name="SouthBoatBay0_9_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1986448340]
 transform = Transform3D(0.007124916, 0, 0.9999746, 0, 1, 0, -0.9999746, 0, 0.007124916, -88.18, 6.4, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay0_10_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=809568217]
+[node name="SouthBoatBay0_10_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1350261455]
 transform = Transform3D(0.0015845412, 0, -0.99999875, 0, 1, 0, 0.99999875, 0, 0.0015845412, -82, 1.2, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="SouthBoatBay0_10_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1156143469]
+[node name="SouthBoatBay0_10_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1396287365]
 transform = Transform3D(-0.0015846922, 0, 0.99999875, 0, 1, 0, -0.99999875, 0, -0.0015846922, -82, 3.8, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay0_11_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1087561393]
+[node name="SouthBoatBay0_11_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=789370598]
 transform = Transform3D(0.0064606336, 0, -0.99997914, 0, 1, 0, 0.99997914, 0, 0.0064606336, -75.82, 1.2, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay0_11_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1056229733]
+[node name="SouthBoatBay0_11_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1052451113]
 transform = Transform3D(-0.0064607845, 0, 0.99997914, 0, 1, 0, -0.99997914, 0, -0.0064607845, -75.82, 3.8, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay0_12_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=114019601]
+[node name="SouthBoatBay0_12_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1283846956]
 transform = Transform3D(-0.00018023251, 0, -1, 0, 1, 0, 1, 0, -0.00018023251, -88.18, 1.2, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_12_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1897418190]
+[node name="SouthBoatBay0_12_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1610990424]
 transform = Transform3D(-0.00018023251, 0, -1, 0, 1, 0, 1, 0, -0.00018023251, -88.18, 3.8, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay0_12_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1357432333]
+[node name="SouthBoatBay0_12_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1384976995]
 transform = Transform3D(0.00018008152, 0, 1, 0, 1, 0, -1, 0, 0.00018008152, -88.18, 6.4, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay0_13_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1513156114]
+[node name="SouthBoatBay0_13_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=235269046]
 transform = Transform3D(-0.008253946, 0, -0.9999659, 0, 1, 0, 0.9999659, 0, -0.008253946, -82, 1.2, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_13_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=485711127]
+[node name="SouthBoatBay0_13_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1303193484]
 transform = Transform3D(-0.008253946, 0, -0.9999659, 0, 1, 0, 0.9999659, 0, -0.008253946, -82, 3.8, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay0_14_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=999028417]
+[node name="SouthBoatBay0_14_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1522523090]
 transform = Transform3D(0.0019526589, 0, -0.9999981, 0, 1, 0, 0.9999981, 0, 0.0019526589, -75.82, 1.2, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_14_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1383625544]
+[node name="SouthBoatBay0_14_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=307821162]
 transform = Transform3D(0.0019526589, 0, -0.9999981, 0, 1, 0, 0.9999981, 0, 0.0019526589, -75.82, 3.8, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay0_15_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=168348898]
+[node name="SouthBoatBay0_15_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1611079289]
 transform = Transform3D(-0.0065035243, 0, -0.99997884, 0, 1, 0, 0.99997884, 0, -0.0065035243, -88.18, 1.2, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="SouthBoatBay0_15_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1787578305]
+[node name="SouthBoatBay0_15_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1313311871]
 transform = Transform3D(-0.0065035243, 0, -0.99997884, 0, 1, 0, 0.99997884, 0, -0.0065035243, -88.18, 3.8, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay0_15_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=390133518]
+[node name="SouthBoatBay0_15_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1489500759]
 transform = Transform3D(0.006503731, 0, 0.99997884, 0, 1, 0, -0.99997884, 0, 0.006503731, -88.18, 6.4, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay0_16_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=179911041]
+[node name="SouthBoatBay0_16_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=782830464]
 transform = Transform3D(0.0013396299, 0, 0.9999991, 0, 1, 0, -0.9999991, 0, 0.0013396299, -82, 1.2, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay0_16_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=299043543]
+[node name="SouthBoatBay0_16_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1817025552]
 transform = Transform3D(-0.0013394232, 0, -0.9999991, 0, 1, 0, 0.9999991, 0, -0.0013394232, -82, 3.8, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay0_17_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1532393617]
+[node name="SouthBoatBay0_17_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1673917236]
 transform = Transform3D(0.0028903007, 0, 0.9999958, 0, 1, 0, -0.9999958, 0, 0.0028903007, -75.82, 1.2, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay1_0_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1752041095]
+[node name="SouthBoatBay1_0_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=57632627]
 transform = Transform3D(0.0019168404, 0, 0.99999815, 0, 1, 0, -0.99999815, 0, 0.0019168404, -46.18, 1.2, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay1_0_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1064326624]
+[node name="SouthBoatBay1_0_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1490769018]
 transform = Transform3D(-0.0019168722, 0, -0.99999815, 0, 1, 0, 0.99999815, 0, -0.0019168722, -46.18, 3.8, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay1_1_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=815282322]
+[node name="SouthBoatBay1_1_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1344379570]
 transform = Transform3D(0.002079561, 0, 0.99999785, 0, 1, 0, -0.99999785, 0, 0.002079561, -40, 1.2, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay1_2_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=606068575]
+[node name="SouthBoatBay1_2_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=492381333]
 transform = Transform3D(-0.0013036605, 0, -0.99999917, 0, 1, 0, 0.99999917, 0, -0.0013036605, -33.82, 1.2, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay1_2_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=2021962925]
+[node name="SouthBoatBay1_2_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=391035895]
 transform = Transform3D(-0.0013036605, 0, -0.99999917, 0, 1, 0, 0.99999917, 0, -0.0013036605, -33.82, 3.8, 168.095)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay1_3_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1887735380]
+[node name="SouthBoatBay1_3_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=577823742]
 transform = Transform3D(0.00409174, 0, -0.99999166, 0, 1, 0, 0.99999166, 0, 0.00409174, -46.18, 1.2, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay1_4_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1008028691]
+[node name="SouthBoatBay1_4_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1965868562]
 transform = Transform3D(-0.0070035323, 0, 0.9999755, 0, 1, 0, -0.9999755, 0, -0.0070035323, -40, 1.2, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay1_5_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=139928269]
+[node name="SouthBoatBay1_5_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=364849967]
 transform = Transform3D(0.0028338514, 0, -0.999996, 0, 1, 0, 0.999996, 0, 0.0028338514, -33.82, 1.2, 170.75499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay1_6_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=854836264]
+[node name="SouthBoatBay1_6_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=672872210]
 transform = Transform3D(0.008574456, 0, 0.9999632, 0, 1, 0, -0.9999632, 0, 0.008574456, -46.18, 1.2, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay1_7_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=286971610]
+[node name="SouthBoatBay1_7_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1929435172]
 transform = Transform3D(-0.008609113, 0, 0.9999629, 0, 1, 0, -0.9999629, 0, -0.008609113, -40, 1.2, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay1_7_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=369609441]
+[node name="SouthBoatBay1_7_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=260823435]
 transform = Transform3D(0.008609201, 0, -0.9999629, 0, 1, 0, 0.9999629, 0, 0.008609201, -40, 3.8, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay1_7_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1766059402]
+[node name="SouthBoatBay1_7_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=481160176]
 transform = Transform3D(-0.008609113, 0, 0.9999629, 0, 1, 0, -0.9999629, 0, -0.008609113, -40, 6.4, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay1_8_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=203616401]
+[node name="SouthBoatBay1_8_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=136190566]
 transform = Transform3D(0.0019092112, 0, 0.99999815, 0, 1, 0, -0.99999815, 0, 0.0019092112, -33.82, 1.2, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay1_8_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1419930411]
+[node name="SouthBoatBay1_8_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1579060140]
 transform = Transform3D(0.0019092112, 0, 0.99999815, 0, 1, 0, -0.99999815, 0, 0.0019092112, -33.82, 3.8, 175.795)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay1_9_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=885522125]
+[node name="SouthBoatBay1_9_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1201459859]
 transform = Transform3D(-0.0009631354, 0, 0.9999995, 0, 1, 0, -0.9999995, 0, -0.0009631354, -46.18, 1.2, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay1_9_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1019944631]
+[node name="SouthBoatBay1_9_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1566734425]
 transform = Transform3D(-0.0009631354, 0, 0.9999995, 0, 1, 0, -0.9999995, 0, -0.0009631354, -46.18, 3.8, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay1_10_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1631585095]
+[node name="SouthBoatBay1_10_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=724961691]
 transform = Transform3D(-0.000117345655, 0, 1, 0, 1, 0, -1, 0, -0.000117345655, -40, 1.2, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay1_10_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=959017934]
+[node name="SouthBoatBay1_10_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1788020797]
 transform = Transform3D(0.000117313866, 0, -1, 0, 1, 0, 1, 0, 0.000117313866, -40, 3.8, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay1_11_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=405312072]
+[node name="SouthBoatBay1_11_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=732443390]
 transform = Transform3D(0.0014147873, 0, -0.999999, 0, 1, 0, 0.999999, 0, 0.0014147873, -33.82, 1.2, 178.45499)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay1_12_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1346380995]
+[node name="SouthBoatBay1_12_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1046414081]
 transform = Transform3D(-0.0022587639, 0, -0.99999744, 0, 1, 0, 0.99999744, 0, -0.0022587639, -46.18, 1.2, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="SouthBoatBay1_12_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=654212929]
+[node name="SouthBoatBay1_12_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1786578748]
 transform = Transform3D(-0.0022587639, 0, -0.99999744, 0, 1, 0, 0.99999744, 0, -0.0022587639, -46.18, 3.8, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="SouthBoatBay1_13_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=628235004]
+[node name="SouthBoatBay1_13_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1162578565]
 transform = Transform3D(-0.006911982, 0, 0.9999761, 0, 1, 0, -0.9999761, 0, -0.006911982, -40, 1.2, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay1_14_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=740626992]
+[node name="SouthBoatBay1_14_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=522798333]
 transform = Transform3D(-0.0036210816, 0, -0.99999344, 0, 1, 0, 0.99999344, 0, -0.0036210816, -33.82, 1.2, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="SouthBoatBay1_14_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=778801284]
+[node name="SouthBoatBay1_14_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=366538378]
 transform = Transform3D(-0.0036210816, 0, -0.99999344, 0, 1, 0, 0.99999344, 0, -0.0036210816, -33.82, 3.8, 183.495)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="SouthBoatBay1_15_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=297221852]
+[node name="SouthBoatBay1_15_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1875717479]
 transform = Transform3D(-0.00072626665, 0, 0.99999976, 0, 1, 0, -0.99999976, 0, -0.00072626665, -46.18, 1.2, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay1_15_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=344878246]
+[node name="SouthBoatBay1_15_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=219161534]
 transform = Transform3D(-0.00072626665, 0, 0.99999976, 0, 1, 0, -0.99999976, 0, -0.00072626665, -46.18, 3.8, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="SouthBoatBay1_15_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1191640162]
+[node name="SouthBoatBay1_15_2" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1140752197]
 transform = Transform3D(-0.00072626665, 0, 0.99999976, 0, 1, 0, -0.99999976, 0, -0.00072626665, -46.18, 6.4, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="SouthBoatBay1_16_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1141480354]
+[node name="SouthBoatBay1_16_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1432354339]
 transform = Transform3D(-0.0075918143, 0, 0.9999712, 0, 1, 0, -0.9999712, 0, -0.0075918143, -40, 1.2, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="SouthBoatBay1_16_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1941457945]
+[node name="SouthBoatBay1_16_1" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=676980454]
 transform = Transform3D(0.0075916634, 0, -0.9999712, 0, 1, 0, 0.9999712, 0, 0.0075916634, -40, 3.8, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="SouthBoatBay1_17_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=210962004]
+[node name="SouthBoatBay1_17_0" type="Node3D" parent="Cargo/SouthBoatCargo" unique_id=1423181513]
 transform = Transform3D(-0.0027188465, 0, 0.9999963, 0, 1, 0, -0.9999963, 0, -0.0027188465, -33.82, 1.2, 186.155)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="EastBoatCargo" type="Node3D" parent="Cargo" unique_id=1970182344]
+[node name="EastBoatCargo" type="Node3D" parent="Cargo" unique_id=131226647]
 
-[node name="EastBoatBay0_0_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1504295246]
+[node name="EastBoatBay0_0_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=743488342]
 transform = Transform3D(0.006207438, 0, -0.99998075, 0, 1, 0, 0.99998075, 0, 0.006207438, 142.46, 1.2, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="EastBoatBay0_1_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=2080275543]
+[node name="EastBoatBay0_1_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1938031250]
 transform = Transform3D(0.006209528, 0, 0.99998075, 0, 1, 0, -0.99998075, 0, 0.006209528, 148.64, 1.2, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="EastBoatBay0_1_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=352394709]
+[node name="EastBoatBay0_1_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1091853963]
 transform = Transform3D(-0.006209322, 0, -0.99998075, 0, 1, 0, 0.99998075, 0, -0.006209322, 148.64, 3.8, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="EastBoatBay0_2_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=431443745]
+[node name="EastBoatBay0_2_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1399148864]
 transform = Transform3D(-0.006817276, 0, -0.99997675, 0, 1, 0, 0.99997675, 0, -0.006817276, 154.82, 1.2, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="EastBoatBay0_3_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=851395572]
+[node name="EastBoatBay0_3_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=233742469]
 transform = Transform3D(-0.0056609684, 0, -0.99998397, 0, 1, 0, 0.99998397, 0, -0.0056609684, 164, 1.2, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="EastBoatBay0_4_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1221769855]
+[node name="EastBoatBay0_4_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1269719018]
 transform = Transform3D(0.007096243, 0, -0.99997485, 0, 1, 0, 0.99997485, 0, 0.007096243, 170.18, 1.2, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="EastBoatBay0_4_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1003235473]
+[node name="EastBoatBay0_4_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=485332746]
 transform = Transform3D(-0.0070962748, 0, 0.99997485, 0, 1, 0, -0.99997485, 0, -0.0070962748, 170.18, 3.8, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="EastBoatBay0_5_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=331960725]
+[node name="EastBoatBay0_5_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1132546683]
 transform = Transform3D(0.002462341, 0, 0.99999696, 0, 1, 0, -0.99999696, 0, 0.002462341, 176.36, 1.2, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#rust"
 
-[node name="EastBoatBay0_5_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=2023669293]
+[node name="EastBoatBay0_5_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=362704372]
 transform = Transform3D(0.002462341, 0, 0.99999696, 0, 1, 0, -0.99999696, 0, 0.002462341, 176.36, 3.8, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="EastBoatBay0_6_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=709354189]
+[node name="EastBoatBay0_6_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1778120391]
 transform = Transform3D(-0.0056938697, 0, -0.9999838, 0, 1, 0, 0.9999838, 0, -0.0056938697, 185.54001, 1.2, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="EastBoatBay0_6_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=941589995]
+[node name="EastBoatBay0_6_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1813039004]
 transform = Transform3D(0.0056940764, 0, 0.9999838, 0, 1, 0, -0.9999838, 0, 0.0056940764, 185.54001, 3.8, 105.345)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="EastBoatBay0_7_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=680438523]
+[node name="EastBoatBay0_7_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=85920195]
 transform = Transform3D(0.004035474, 0, -0.99999183, 0, 1, 0, 0.99999183, 0, 0.004035474, 142.46, 1.2, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="EastBoatBay0_8_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1961083151]
+[node name="EastBoatBay0_8_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=850172537]
 transform = Transform3D(0.007972231, 0, 0.99996823, 0, 1, 0, -0.99996823, 0, 0.007972231, 148.64, 1.2, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="EastBoatBay0_9_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1661322336]
+[node name="EastBoatBay0_9_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=947556033]
 transform = Transform3D(-0.002150999, 0, -0.9999977, 0, 1, 0, 0.9999977, 0, -0.002150999, 154.82, 1.2, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="EastBoatBay0_10_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=428924726]
+[node name="EastBoatBay0_10_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=865439043]
 transform = Transform3D(-0.002961198, 0, 0.9999956, 0, 1, 0, -0.9999956, 0, -0.002961198, 164, 1.2, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container"
 
-[node name="EastBoatBay0_10_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=708120727]
+[node name="EastBoatBay0_10_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=857212486]
 transform = Transform3D(-0.002961198, 0, 0.9999956, 0, 1, 0, -0.9999956, 0, -0.002961198, 164, 3.8, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="EastBoatBay0_11_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=117474984]
+[node name="EastBoatBay0_11_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1809706703]
 transform = Transform3D(0.0013199603, 0, 0.9999991, 0, 1, 0, -0.9999991, 0, 0.0013199603, 170.18, 1.2, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="EastBoatBay0_11_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1924366290]
+[node name="EastBoatBay0_11_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=998029439]
 transform = Transform3D(-0.0013198729, 0, -0.9999991, 0, 1, 0, 0.9999991, 0, -0.0013198729, 170.18, 3.8, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_red"
 
-[node name="EastBoatBay0_12_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=578394911]
+[node name="EastBoatBay0_12_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=941093697]
 transform = Transform3D(0.00027676026, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, 0.00027676026, 176.36, 1.2, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_grey,rust"
 
-[node name="EastBoatBay0_13_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=875376668]
+[node name="EastBoatBay0_13_0" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=307609259]
 transform = Transform3D(-0.0010843156, 0, -0.9999994, 0, 1, 0, 0.9999994, 0, -0.0010843156, 185.54001, 1.2, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_blue,rust"
 
-[node name="EastBoatBay0_13_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1064003243]
+[node name="EastBoatBay0_13_1" type="Node3D" parent="Cargo/EastBoatCargo" unique_id=1586981659]
 transform = Transform3D(-0.0010843156, 0, -0.9999994, 0, 1, 0, 0.9999994, 0, -0.0010843156, 185.54001, 3.8, 108.005)
 script = ExtResource("6_1l3to")
 kind = "shipping_container#mat_metal_olive"
 
-[node name="BoatFittings" type="MeshInstance3D" parent="." unique_id=544307237]
+[node name="BoatFittings" type="MeshInstance3D" parent="." unique_id=534251448]
 mesh = ExtResource("7_ffcx3")
 script = ExtResource("2_no3mn")

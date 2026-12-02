@@ -19,6 +19,8 @@ extends MapPiece
 	set(v):
 		open = v
 		refresh()
+## The id of the item that unlocks it. Empty for an ordinary door. A locked door starts shut.
+@export var key_id := ""
 
 func _preview() -> Node3D:
 	var mk := MeshKit.new()
@@ -32,4 +34,6 @@ func emit(zone: Zone) -> void:
 	var d := Door.new()
 	host(zone).add_child(d)
 	d.transform = host_xform(zone).orthonormalized()
-	d.setup(width, height, material, open)
+	d.setup(width, height, material, open and key_id == "")
+	if key_id != "":
+		d.lock_with(key_id)

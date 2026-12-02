@@ -352,12 +352,14 @@ func _spawn_infected() -> void:
 	var mult: float = POPULATION.get(conditions.get("population", "medium"), 1.0)
 	for sp in zone.enemy_spawns:
 		var kinds: Array = sp.kinds
-		var chance: float = clampf(float(sp.chance) * (1.0 if kinds == ["scavenger"] else mult), 0.0, 1.0)
+		var chance: float = clampf(float(sp.chance) * (1.0 if kinds == ["scavenger"] or kinds == ["collector"] else mult), 0.0, 1.0)
 		if rng.randf() > chance:
 			continue
 		var k: String = kinds[rng.randi() % kinds.size()]
 		if k == "scavenger":
 			spawn_scavenger(sp)
+		elif k == "collector":
+			spawn_collector(sp)
 		else:
 			spawn_infected(k, sp.pos, sp.patrol, sp.rest, sp.territory)
 
@@ -383,23 +385,35 @@ func spawn_scavenger(spawn: Dictionary) -> Scavenger:
 	var options: Array[String] = []
 	for id in ItemDB.items:
 		var w: Dictionary = ItemDB.weapon(id)
-		if not w.is_empty() and w.get("reload_style", "mag") == "mag" and not ItemDB.ammo_ids_for_caliber(String(w.get("caliber", ""))).is_empty():
+		if not w.is_empty() and w.get("reload_style", "mag") == "mag" and not bool(ItemDB.get_def(id).get("boss_only", false)) and not ItemDB.ammo_ids_for_caliber(String(w.get("caliber", ""))).is_empty():
 			options.append(String(id))
 	options.sort()
 	if options.is_empty():
 		push_error("No magazine-fed weapon with ammunition is available for scavengers")
 		return null
-	var resolved_spawn := spawn.duplicate()
-	var spawn_pos: Vector3 = resolved_spawn.get("pos", Vector3.ZERO)
-	var nav_pos := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, spawn_pos)
-	if spawn_pos.distance_to(nav_pos) < 4.0:
-		resolved_spawn["pos"] = nav_pos
 	var e := Scavenger.new()
 	e.name = "Scavenger_%d" % scavengers.size()
-	e.setup(self, resolved_spawn, options[rng.randi_range(0, options.size() - 1)], rng.randi())
+	e.setup(self, _on_navmesh(spawn), options[rng.randi_range(0, options.size() - 1)], rng.randi())
 	add_child(e)
 	scavengers.append(e)
 	return e
+
+## The Terminal's scav boss. He carries his own Galil, so no weapon is rolled for him.
+func spawn_collector(spawn: Dictionary) -> Scavenger:
+	var e := CollectorBoss.new()
+	e.name = "Collector"
+	e.setup(self, _on_navmesh(spawn), "", rng.randi())
+	add_child(e)
+	scavengers.append(e)
+	return e
+
+func _on_navmesh(spawn: Dictionary) -> Dictionary:
+	var resolved := spawn.duplicate()
+	var spawn_pos: Vector3 = resolved.get("pos", Vector3.ZERO)
+	var nav_pos := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, spawn_pos)
+	if spawn_pos.distance_to(nav_pos) < 4.0:
+		resolved["pos"] = nav_pos
+	return resolved
 
 func is_valid_combatant(actor: Object) -> bool:
 	if actor == null or not is_instance_valid(actor):

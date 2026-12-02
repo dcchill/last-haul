@@ -109,6 +109,7 @@ func _ready() -> void:
 	_scope_viewport = SubViewport.new()
 	_scope_viewport.size = Vector2i(512, 512)
 	_scope_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_scope_viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_scope_viewport.world_3d = player.camera.get_world_3d()
 	add_child(_scope_viewport)
 	_scope_camera = Camera3D.new()

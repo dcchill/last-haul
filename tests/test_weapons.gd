@@ -137,9 +137,9 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_m16_service", "rifle_m4_carbine", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
+const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
 ## Built from swappable parts, so they have no fixed stats to record.
-const MODULAR := ["rifle_m16_service", "rifle_m4_carbine"]
+const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine"]
 
 func test_roster() -> void:
 	var ids: Array = ItemDB.items.keys().filter(func(id): return ItemDB.items[id].has("weapon"))

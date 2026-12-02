@@ -76,11 +76,11 @@ const BUILDINGS := {
 	"sign": "EVERYTHING HAS A PRICE", "sign_room": "office", "windows": 6.0,
 	"story": "Where the Collector counts what the port gave him. The armory behind it has a lock he hasn't lost the key to.",
 	"rooms": {
-		"office": [-10, -4.5, 0, 4.5, "office", {"floor": "wood_floor", "light": "warm", "spawn": [["scavenger"], 1.0, true, "terminal_collector"], "f": [["#desk", "C", Vector2(0.4, -1.2), 180, ["The Collector's Desk", "office_desk"]], ["chair", "C", Vector2(0.4, -2.3), 180], ["#wall_safe", "N", 0.2, ["Ledger Safe", "safe_valuables"]], ["#filing_cabinet", "W", 0.3, ["Ledgers", "filing_drawer"]], ["field_radio", "E", 0.8], ["bookshelf", "W", 0.75], ["sofa", "S", 0.3], ["boxes", "C", Vector2(-3.4, 2.6), 20], ["notice_board", "S", 0.8]]}],
+		"office": [-10, -4.5, 0, 4.5, "office", {"floor": "wood_floor", "light": "warm", "spawn": [["collector"], 1.0, true, "terminal_collector"], "f": [["#desk", "C", Vector2(0.4, -1.2), 180, ["The Collector's Desk", "office_desk"]], ["chair", "C", Vector2(0.4, -2.3), 180], ["#wall_safe", "N", 0.2, ["Ledger Safe", "safe_valuables"]], ["#filing_cabinet", "W", 0.3, ["Ledgers", "filing_drawer"]], ["field_radio", "E", 0.8], ["bookshelf", "W", 0.75], ["sofa", "S", 0.3], ["boxes", "C", Vector2(-3.4, 2.6), 20], ["notice_board", "S", 0.8]]}],
 		"armory": [0, -4.5, 7, 4.5, "armory", {"light": "red", "spawn": [["scavenger"], 1.0, false, "terminal_collector"], "f": [["#locker", "N", 0.15, ["Armoury Lockers", "locker"]], ["locker", "N", 0.3], ["#gun_safe", "N", 0.5, ["Armoury Safe", "gun_safe"]], ["weapon_rack", "N", 0.75], ["#weapon_case", "C", Vector2(0.4, 0.4), 30, ["Weapon Case", "weapon_crate"]], ["#crate_mil", "S", 0.3, ["Military Crate", "military_crate"]], ["crate_mil", "S", 0.5], ["ammo_pallet", "S", 0.8]]}],
 		"stash": [7, -4.5, 10, 4.5, "storage", {"light": "off", "f": [["#high_security_container", "C", Vector2(0, 0), 0, ["The Collector's Stash", "high_security"]], ["#supply_stash", "E", 0.25, ["Hidden Stash", "survivor_stash"]]]}],
 	},
-	"doors": [["office", "S", 0.3, "door"], ["office", "N", 0.65, "gap", 2.2], ["office", "armory", 0.5, "door"], ["armory", "S", 0.5, "door"], ["armory", "stash", 0.5, "door"]],
+	"doors": [["office", "S", 0.3, "door"], ["office", "N", 0.65, "gap", 2.2], ["office", "armory", 0.5, "door", 1.55, "key_collector_armory"], ["armory", "S", 0.5, "door", 1.55, "key_collector_armory"], ["armory", "stash", 0.5, "door"]],
 },
 "collector_barracks": {
 	"title": "Crew Barracks", "h": 3.0, "wall": "metal_olive", "inner": "plywood", "floor": "wood_floor", "roof": "rust",

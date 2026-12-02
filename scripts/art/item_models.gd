@@ -4,6 +4,8 @@ extends RefCounted
 ## outbreak, at the scale and light where the player decides to take it.
 
 static var _mesh_cache: Dictionary = {}
+## Items modelled in Blender rather than built from boxes: id -> GLB. Painted in vertex colours, like the scavs.
+const GLB_MODELS := {"bag_collector": "res://assets/props/collectors_pack.glb"}
 
 static func build(id: String) -> Node3D:
 	return build_stack(ItemStack.create(id))
@@ -21,6 +23,8 @@ static func build_stack(s: ItemStack) -> Node3D:
 		holder.add_child(w)
 		w.position.y = 0.03
 		return holder
+	if GLB_MODELS.has(id):
+		return _glb_model(GLB_MODELS[id])
 	var root := Node3D.new()
 	if not _mesh_cache.has(id):
 		var mk := MeshKit.new()
@@ -29,6 +33,18 @@ static func build_stack(s: ItemStack) -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _mesh_cache[id]
 	root.add_child(mi)
+	return root
+
+## A Blender model standing on the spot, origin at its base.
+static func _glb_model(path: String) -> Node3D:
+	var root := Node3D.new()
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return root
+	var model := scene.instantiate() as Node3D
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		InfectedModels._matte(mi, "survivor")
+	root.add_child(model)
 	return root
 
 ## A weapon part lying on its side, centred over the spot.
@@ -122,6 +138,18 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 		"elec_drive":
 			mk.box("steel", Vector3(0, 0.012, 0), Vector3(0.1, 0.024, 0.14), 0.003)
 			mk.box("polymer", Vector3(0, 0.025, 0.0), Vector3(0.06, 0.002, 0.07))
+		"elec_radio_encrypted":
+			mk.box("steel_dark", Vector3(0, 0.09, 0), Vector3(0.07, 0.18, 0.045), 0.008)
+			mk.box("screen", Vector3(0, 0.13, 0.0235), Vector3(0.044, 0.028, 0.002))
+			mk.box("polymer", Vector3(0, 0.07, 0.0235), Vector3(0.05, 0.05, 0.003))
+			mk.box("fabric_olive", Vector3(0, 0.02, 0.0), Vector3(0.074, 0.028, 0.049), 0.004)
+			mk.tube("rubber", Vector3(0.022, 0.18, 0), Vector3(0.022, 0.30, 0), 0.006, 0.004, 6)
+			mk.tube("brass", Vector3(-0.022, 0.18, 0), Vector3(-0.022, 0.21, 0), 0.007, 0.007, 6)
+		"key_collector_armory":
+			mk.tube("brass", Vector3(-0.07, 0.01, 0), Vector3(-0.055, 0.01, 0), 0.026, 0.026, 8)
+			mk.box("brass", Vector3(0.015, 0.01, 0), Vector3(0.14, 0.014, 0.012), 0.002)
+			mk.box("brass", Vector3(0.062, 0.0, 0), Vector3(0.016, 0.03, 0.012))
+			mk.box("brass", Vector3(0.03, 0.0, 0), Vector3(0.016, 0.022, 0.012))
 		"elec_radio":
 			mk.box("polymer", Vector3(0, 0.08, 0), Vector3(0.06, 0.16, 0.035), 0.008)
 			mk.box("screen", Vector3(0, 0.12, 0.018), Vector3(0.04, 0.025, 0.002))

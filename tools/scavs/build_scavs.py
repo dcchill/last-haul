@@ -1328,9 +1328,10 @@ def preview(kind, m, rig, outdir):
     os.makedirs(outdir, exist_ok=True)
     sc, cam = setup_render(512, 512)
     h = m.h
-    mid = V(0, 0, 0.93)
+    k = max(1.0, h / 1.8)          # taller bodies (bosses) keep the same framing
+    mid = V(0, 0, 0.93 * k)
     p = lambda tag: os.path.join(outdir, "%s_%s.png" % (kind, tag))
-    shoot(sc, cam, V(0, -6, 0.93), mid, p("front"), ortho=2.1)
+    shoot(sc, cam, V(0, -6, 0.93 * k), mid, p("front"), ortho=2.1 * k)
     ref = bpy.data.meshes.new("ref")
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
@@ -1343,12 +1344,12 @@ def preview(kind, m, rig, outdir):
         d.color_srgb = (0.75, 0.55, 0.2, 1)
     refo = bpy.data.objects.new("ref", ref)
     sc.collection.objects.link(refo)
-    shoot(sc, cam, V(-6, 0, 0.93), mid, p("side"), ortho=2.1)
+    shoot(sc, cam, V(-6, 0, 0.93 * k), mid, p("side"), ortho=2.1 * k)
     bpy.data.objects.remove(refo)
-    shoot(sc, cam, V(0, 6, 0.93), mid, p("back"), ortho=2.1)
+    shoot(sc, cam, V(0, 6, 0.93 * k), mid, p("back"), ortho=2.1 * k)
     shoot(sc, cam, V(0, -0.001, 6), V(0, 0, 0), p("top"), ortho=1.5)
     eye = V(-2.3, -3.27, 1.7)
-    shoot(sc, cam, eye, V(0, 0, 0.9), p("eye"), lens=75)
+    shoot(sc, cam, eye, V(0, 0, 0.9 * k), p("eye"), lens=75)
     shoot(sc, cam, V(-0.75, -1.35, h * 0.95), V(0, 0, h * 0.87), p("head"), lens=85)
     for tag, pos in (("boot_front", V(0, -1.5, 0.16)), ("boot_side", V(-1.5, 0, 0.16)),
                      ("boot_34", V(-1.0, -1.25, 0.55))):
@@ -1358,11 +1359,11 @@ def preview(kind, m, rig, outdir):
     sc.display.shading.light = "FLAT"
     sc.display.shading.color_type = "SINGLE"
     sc.display.shading.single_color = (0, 0, 0)
-    shoot(sc, cam, V(-1.6, -5.8, 0.93), mid, p("silhouette"), ortho=2.1)
+    shoot(sc, cam, V(-1.6, -5.8, 0.93 * k), mid, p("silhouette"), ortho=2.1 * k)
     sc.display.shading.light = "STUDIO"
     sc.display.shading.color_type = "VERTEX"
     bend(rig)
-    shoot(sc, cam, V(-3.1, -4.4, 1.5), mid, p("bent"), ortho=2.1)
+    shoot(sc, cam, V(-3.1, -4.4, 1.5 * k), mid, p("bent"), ortho=2.1 * k)
 
 
 def main():

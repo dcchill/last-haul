@@ -84,3 +84,13 @@ The part layout for each weapon lives in `tools/weapons/parts.json`, read in met
 `<model>_parts.png` shows the result: the magazine dropped 6 cm, cut boxes in blue, markers in green, the origin in magenta. Run `parts` without a `parts.json` entry first to get just the preview.
 
 The older real-firearm path (`concept` / `mesh`: a Qwen redraw of the procedural layout guide, then TRELLIS.2) is still in `cmodel_weapons.py` for guns that have no CC0 source.
+
+## The Galil (`galil`)
+
+The Collector's rifle, built like the AR-15 by [tools/weapons/galil/build_galil.py](../../tools/weapons/galil/build_galil.py), which reuses that builder's kit and checks. One GLB and JSON per part (`receiver`, `barrel_long`, `handguard_classic`, `handguard_modern`, `stock_folding`, `stock_modern`, `grip_vertical`, `scope_1_4x`), platform `galil`, 0.84 m long with the stock out:
+
+```
+blender -b --factory-startup -P tools/weapons/galil/build_galil.py -- --game assets/weapons/galil
+```
+
+The plain rifle has the wood handguard and folding stock. The modern handguard (it opens an under rail) and modern stock are boss drops: no loot table or vendor has them, and `rifle_galil` is `boss_only`, so no ordinary scav is handed one. See [docs/development/Collector Boss](../../docs/development/Collector%20Boss/COLLECTOR_BOSS.md).

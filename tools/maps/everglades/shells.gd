@@ -156,7 +156,7 @@ func _place_openings() -> void:
 			width = maxf(0.9, pick.hi - pick.lo - 0.5)
 			margin = width * 0.5 + 0.2
 		var c := clampf(lerpf(pick.lo, pick.hi, float(d[2])), pick.lo + margin, pick.hi - margin)
-		_add_opening(pick, c - width * 0.5, c + width * 0.5, kind, a, b)
+		_add_opening(pick, c - width * 0.5, c + width * 0.5, kind, a, b, String(d[5]) if d.size() > 5 else "")
 	var spacing: float = spec.get("windows", 3.6)
 	if spacing <= 0.0:
 		return
@@ -176,11 +176,11 @@ func _place_openings() -> void:
 				continue
 			_add_opening(e, lo, hi, "window", room, "")
 
-func _add_opening(e: Dictionary, lo: float, hi: float, kind: String, a: String, b: String) -> void:
+func _add_opening(e: Dictionary, lo: float, hi: float, kind: String, a: String, b: String, key := "") -> void:
 	if openings.any(func(o): return o.edge == e and o.lo < hi + 0.1 and o.hi > lo - 0.1):
 		warnings.append("%s: opening %s/%s %s collides on its wall" % [name_, a, b, kind])
 		return
-	openings.append({"edge": e, "lo": lo, "hi": hi, "kind": kind, "a": a, "b": b})
+	openings.append({"edge": e, "lo": lo, "hi": hi, "kind": kind, "a": a, "b": b, "key": key})
 
 func _wall_height(e: Dictionary) -> float:
 	if _exterior(e):
@@ -675,7 +675,11 @@ func _doors() -> void:
 			xf = Gen.at(Vector3(e.at, FLOOR, o.lo), -90.0)
 		var metal: bool = _exterior(e) and spec.wall in ["metal_galv", "concrete_panel", "brick_pale"]
 		var open := rng.randf() < (0.55 if spec.get("ruin", false) else 0.3)
-		Gen.piece(holder, "map_door", "Door%d" % i, xf, {"width": o.hi - o.lo, "material": "metal" if metal else "wood", "open": open})
+		var props := {"width": o.hi - o.lo, "material": "metal" if metal else "wood", "open": open}
+		if String(o.get("key", "")) != "":
+			props["key_id"] = o.key
+			props["open"] = false
+		Gen.piece(holder, "map_door", "Door%d" % i, xf, props)
 		i += 1
 
 # ------------------------------------------------------------------ story decals

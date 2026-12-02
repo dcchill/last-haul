@@ -20,7 +20,7 @@ extends MapPiece
 @export var squad_id := ""
 
 func _preview() -> Node3D:
-	var scavenger := "scavenger" in kinds
+	var scavenger := "scavenger" in kinds or "collector" in kinds
 	var root := marker(Color(0.35, 0.65, 0.35) if scavenger else Color(1.0, 0.2, 0.2), Vector3(0.4, 1.7, 0.4))
 	for p in patrol:
 		var m := marker(Color(1.0, 0.6, 0.2), Vector3(0.25, 0.5, 0.25))
@@ -40,6 +40,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if kinds.is_empty():
 		out.append("No kinds set.")
 	for k in kinds:
-		if not k in ["runner", "stalker", "brute", "scavenger"]:
+		if not k in ["runner", "stalker", "brute", "scavenger", "collector"]:
 			out.append("Unknown enemy kind: %s" % k)
 	return out

@@ -444,7 +444,7 @@ func _handle_doors(dt: float) -> void:
 	if hit.is_empty():
 		return
 	var door = hit.collider.get_meta("interactable") if hit.collider.has_meta("interactable") else null
-	if door is Door and not door.is_open:
+	if door is Door and not door.is_open and not door.locked:
 		_open_door(door)
 
 func _open_door(door: Door) -> void:
