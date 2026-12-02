@@ -27,6 +27,8 @@ var _menu: PopupMenu
 var _menu_stack: ItemStack
 var _menu_view: Control
 var _views: Array = []
+## Contents grids of backpacks/rigs lying on the other side, shown as their own grids.
+var _inner_grids: Array = []
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -67,9 +69,9 @@ func _do_refresh() -> void:
 var _mid_grid_count := -1
 
 const HINT := "Point at an item to examine it.\n\nDrag: move\nR: rotate while dragging\nShift+drag: split\nCtrl+click: send across\nRight click: commands"
-const SLOT_ROWS := [["primary"], ["secondary", "hands", "gloves"], ["armor", "rig", "backpack"], ["head", "base", "outer"]]
+const SLOT_ROWS := [["primary"], ["secondary", "hands", "gloves"], ["helmet", "armor", "rig"], ["head", "base", "outer"], ["backpack"]]
 const SLOT_CELLS := {"primary": Vector2(5.7, 1.5), "secondary": Vector2(1.8, 1), "hands": Vector2(1.8, 1), "gloves": Vector2(1.8, 1),
-	"armor": Vector2(1.8, 1.5), "rig": Vector2(1.8, 1.5), "backpack": Vector2(1.8, 1.5),
+	"helmet": Vector2(1.8, 1.5), "armor": Vector2(1.8, 1.5), "rig": Vector2(1.8, 1.5), "backpack": Vector2(1.8, 1.5),
 	"head": Vector2(1.8, 1.4), "base": Vector2(1.8, 1.4), "outer": Vector2(1.8, 1.4)}
 
 ## Window holding one scrolling column.
@@ -93,6 +95,7 @@ func rebuild() -> void:
 		if c != _menu and c != mod_panel:
 			c.queue_free()
 	_views.clear()
+	_inner_grids.clear()
 	var root := HBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var edge := 12.0 if mode == "raid" else 4.0
@@ -149,6 +152,17 @@ func rebuild() -> void:
 		_right.add_child(_grid(other_grid, other_title))
 		if other_grid.is_empty() and mode == "raid":
 			_right.add_child(UITheme.label("Nothing left here.", 13, UITheme.DIM))
+		for stack in other_grid.stacks():
+			if stack.contents == null or stack.contents.is_empty():
+				continue
+			if ItemDB.category(stack.id) not in ["backpack", "rig"]:
+				continue
+			var title := ItemDB.display_name(stack.id) + " contents"
+			_right.add_child(UITheme.label(UITheme.fit(title, GridView.CELL * 6), 12, UITheme.DIM))
+			if not stack.contents.changed.is_connected(_refresh_soon):
+				stack.contents.changed.connect(_refresh_soon)
+			_inner_grids.append(stack.contents)
+			_right.add_child(_grid(stack.contents, title))
 	elif mode == "raid":
 		_right.add_child(UITheme.wrapped("Drag items here to leave them on the ground. Dropping makes a little noise.", UITheme.DIM, 300))
 	# Examine
@@ -332,6 +346,10 @@ func _drop(gpos: Vector2) -> void:
 					if not _restore_to_source(old):
 						if not loadout.add_auto(old) and not (other_grid and other_grid.add_auto(old)):
 							_ground(old)
+		else:
+			var reason := loadout.refusal(sv.slot, s)
+			if reason != "" and mode == "raid" and Game.raid:
+				Game.raid.notify(reason, "warn")
 	elif mode == "raid" and v == null and other_grid == null and _right and gpos.x >= _right.get_global_rect().position.x and gpos.x < _right.get_global_rect().end.x:
 		_ground(s)
 		done = true
@@ -398,7 +416,7 @@ func _draw_overlay(c: Control) -> void:
 func _side_of(view: Control) -> String:
 	if view is SlotView:
 		return "slot"
-	if view is GridView and view.grid == other_grid:
+	if view is GridView and (view.grid == other_grid or view.grid in _inner_grids):
 		return "other"
 	return "carried"
 
@@ -406,10 +424,11 @@ func quick_move(s: ItemStack, view: Control) -> void:
 	var side := _side_of(view)
 	var ok := false
 	if side == "other":
-		other_grid.remove(s)
+		var src: InvGrid = (view as GridView).grid
+		src.remove(s)
 		ok = loadout.add_auto(s)
 		if not ok:
-			other_grid.add_auto(s)
+			src.add_auto(s)
 		elif mode == "raid" and Game.raid:
 			Game.raid.on_item_picked(s)
 	else:
@@ -469,7 +488,7 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 		_menu.add_item("Split in half", M_SPLIT)
 	if view is SlotView:
 		_menu.add_item("Unequip", M_UNEQUIP)
-	elif d.has("weapon") or d.get("category") in ["armor", "rig", "backpack", "clothing"]:
+	elif d.has("weapon") or d.get("category") in ["helmet", "armor", "rig", "backpack", "clothing"]:
 		_menu.add_item("Equip", M_EQUIP)
 	if d.has("weapon") and s.rounds > 0:
 		_menu.add_item("Unload rounds", M_UNLOAD)
@@ -501,13 +520,20 @@ func _on_menu(id: int) -> void:
 					if not loadout.add_auto(part):
 						s.merge_from(part)
 		M_EQUIP:
+			var equipped := false
 			for slot in Loadout.SLOTS:
 				if loadout.slots[slot] == null and loadout.slot_accepts(slot, s):
 					if slot == "primary" and s.def().has("weapon") and s.def().weapon.slot == "secondary" and loadout.slots.secondary == null:
 						continue
 					_detach(s)
 					loadout.equip(slot, s)
+					equipped = true
 					break
+			if not equipped and mode == "raid" and Game.raid:
+				var target := "helmet" if s.def().get("category") == "helmet" else "head"
+				var reason := loadout.refusal(target, s)
+				if reason != "":
+					Game.raid.notify(reason, "warn")
 		M_UNEQUIP:
 			var slot_name: String = _menu_view.slot
 			loadout.unequip(slot_name)
@@ -558,5 +584,12 @@ func open_modify(s: ItemStack) -> void:
 	mod_panel.setup(s, loadout, other_grid, player)
 
 func _detach(s: ItemStack) -> void:
-	if not loadout.remove_stack(s) and other_grid:
-		other_grid.remove(s)
+	if loadout.remove_stack(s):
+		return
+	if other_grid and other_grid.remove(s):
+		return
+	for g in _inner_grids:
+		if g.remove(s):
+			return
+	if _menu_view is GridView and (_menu_view as GridView).grid.remove(s):
+		return

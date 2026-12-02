@@ -14,6 +14,10 @@ const ANKLE := 0.11
 const UPPER_ARM := 0.22
 const FOREARM := 0.21
 const SPINE := 0.77
+## Where worn gear sits in torso space (origin at the pelvis, +Y up), and the spine
+## length its models were authored against.
+const TORSO_GEAR_Y := 0.5
+const TORSO_GEAR_SPINE := 0.522
 const NECK := 0.09
 const HIP_W := 0.12
 const SHOULDER_W := 0.2
@@ -109,6 +113,10 @@ var _ray := PhysicsRayQueryParameters3D.new()
 var _parts: Dictionary = {}
 var _pack: Node3D
 var _armor: Node3D
+var _helmet: Node3D
+var _helmet_id := ""
+## Worn gear models by slot: slot -> {id, node}.
+var _gear: Dictionary = {}
 var _weapon: Node3D
 var _weapon_id := ""
 var _grip_r := Vector3.ZERO
@@ -787,9 +795,48 @@ func _apply_meshes(s: DPMState) -> void:
 	if skin != null:
 		skin.apply(j)
 	var lo := player.loadout
-	_pack.visible = lo != null and lo.slots.get("backpack") != null
-	_armor.visible = lo != null and lo.slots.get("armor") != null and not _vest_built_in
+	var back: ItemStack = lo.slots.get("backpack") if lo != null else null
+	var body_armor: ItemStack = lo.slots.get("armor") if lo != null else null
+	_pack.visible = back != null and not ItemModels.has_worn_gear(back.id)
+	_armor.visible = body_armor != null and not _vest_built_in and not ItemModels.has_worn_gear(body_armor.id)
+	_update_helmet(lo)
+	_update_gear(lo)
 	_update_weapon(j)
+
+## Shows the real worn model for the armor, rig and backpack slots, or nothing for a
+## slot whose item has no gear model (a plain rig, say).
+func _update_gear(lo: Loadout) -> void:
+	for slot in ["armor", "rig", "backpack"]:
+		var worn: ItemStack = lo.slots.get(slot) if lo != null else null
+		var id: String = worn.id if worn != null else ""
+		var entry: Dictionary = _gear.get(slot, {})
+		if String(entry.get("id", "")) == id:
+			continue
+		var old: Node3D = entry.get("node")
+		if old != null:
+			old.queue_free()
+		var node: Node3D = null
+		if ItemModels.has_worn_gear(id):
+			node = ItemModels.worn_gear(id)
+			node.position = Vector3(0, spine * TORSO_GEAR_Y, 0)
+			node.scale = Vector3.ONE * clampf(spine / TORSO_GEAR_SPINE, 0.9, 1.15)
+			_parts.torso.add_child(node)
+			_set_layer(node)
+		_gear[slot] = {"id": id, "node": node}
+
+func _update_helmet(lo: Loadout) -> void:
+	var worn: ItemStack = lo.slots.get("helmet") if lo != null else null
+	var id: String = worn.id if worn != null else ""
+	if id == _helmet_id:
+		return
+	_helmet_id = id
+	if _helmet != null:
+		_helmet.queue_free()
+		_helmet = null
+	if id != "":
+		_helmet = ItemModels.worn_helmet(id)
+		_parts.head.add_child(_helmet)
+		_set_layer(_helmet)
 
 func _update_weapon(j: Dictionary) -> void:
 	var w := player.weapons

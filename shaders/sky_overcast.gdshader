@@ -1,7 +1,7 @@
 // Heavy overcast sky for the outdoor zone (ZonePerimeter._environment, SKY_LOOKS).
-// Two drifting cloud layers on a flat cloud plane, a pale patch where the sun is
-// hidden, and a horizon that is exactly the fog colour, so fully fogged geometry
-// disappears into it. Needs fog_sky_affect = 0: this shader does the fogging.
+// Two drifting cloud layers on a flat cloud plane, a visible sun disc veiled by cloud,
+// and a horizon that is exactly the fog colour, so fully fogged geometry disappears
+// into it. Needs fog_sky_affect = 0: this shader does the fogging.
 // The horizon colour and drift time are globals set by ZoneGrade. Don't use TIME or
 // set material parameters per frame: both rebuild the sky's ambient map.
 shader_type sky;
@@ -34,6 +34,12 @@ uniform vec3 band_color : source_color = vec3(0.0, 0.0, 0.0);
 uniform float band_strength = 0.0;
 // Matches Environment.fog_sun_scatter outdoors.
 uniform float sun_scatter = 0.0;
+
+// The visible sun disc, veiled by the cloud above; never fully erased.
+uniform vec3 sun_disc_color : source_color = vec3(1.0, 0.93, 0.76);
+uniform float sun_disc_strength = 1.0;
+// Angular radius in degrees.
+uniform float sun_disc_radius = 1.4;
 
 void sky() {
 	vec3 dir = EYEDIR;
@@ -80,6 +86,17 @@ void sky() {
 	}
 	float clear = smoothstep(veil_start, veil_end, dir.y) * cloud_strength;
 	col = mix(fog, col, clear);
+	// The sun disc: drawn after the fog mix so the horizon haze can't wash it out,
+	// and before the ground mix so it never shows below the horizon. HDR-bright so
+	// the existing bloom catches it; cloud dims it but never erases it.
+	if (LIGHT0_ENABLED && !AT_CUBEMAP_PASS) {
+		float r = radians(sun_disc_radius);
+		float angle = acos(clamp(dot(dir, sun), -1.0, 1.0));
+		float disc = 1.0 - smoothstep(r * 0.85, r * 1.15, angle);
+		float corona = exp(-angle / (r * 3.0));
+		float veil = mix(1.0, 0.35, max(thick, belly));
+		col += sun_disc_color * sun_disc_strength * veil * (disc * 3.5 + corona * 0.25);
+	}
 	col = mix(col, ground_color, smoothstep(0.06, 0.4, -dir.y));
 
 	// Half a step of noise against banding in the long dark gradients.

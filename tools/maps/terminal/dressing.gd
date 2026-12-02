@@ -433,7 +433,7 @@ func _guardrails(parent: Node3D) -> void:
 			if px.x > 926.0 and px.x < 962.0:
 				continue
 			pts.append(Vector3(p.x, 0, p.y))
-			yaws.append(90.0 + float(edge[2]))
+			yaws.append(180.0 - float(edge[2]))
 		Gen.piece(holder, "map_scatter", "Rail" + ("South" if edge[2] == 0.0 else "North"), Transform3D.IDENTITY, {"kind": "highway_guardrail#rust", "solid": false, "points": pts, "yaws": yaws})
 
 func _loose(parent: Node3D) -> void:

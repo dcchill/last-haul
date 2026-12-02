@@ -5,7 +5,19 @@ extends RefCounted
 
 static var _mesh_cache: Dictionary = {}
 ## Items modelled in Blender rather than built from boxes: id -> GLB. Painted in vertex colours, like the scavs.
-const GLB_MODELS := {"bag_collector": "res://assets/props/collectors_pack.glb"}
+const GLB_MODELS := {"bag_collector": "res://assets/props/collectors_pack.glb",
+	"helmet_steel": "res://assets/props/helmet_steel.glb", "helmet_ballistic": "res://assets/props/helmet_ballistic.glb",
+	"rig_outlaw": "res://assets/props/rig_outlaw.glb", "rig_trader": "res://assets/props/rig_trader.glb",
+	"rig_hunter": "res://assets/props/rig_hunter.glb", "rig_militia": "res://assets/props/rig_militia.glb",
+	"rig_survivalist": "res://assets/props/rig_survivalist.glb", "rig_scavenger": "res://assets/props/rig_scavenger.glb",
+	"armor_leather": "res://assets/props/armor_leather.glb",
+	"bag_trader": "res://assets/props/bag_trader.glb", "bag_militia": "res://assets/props/bag_militia.glb",
+	"bag_survivalist": "res://assets/props/bag_survivalist.glb", "bag_scavenger": "res://assets/props/bag_scavenger.glb"}
+## The scav gear that has a separate worn model, authored on the chest bone.
+const WORN_GEAR := ["rig_outlaw", "rig_trader", "rig_hunter", "rig_militia", "rig_survivalist",
+	"rig_scavenger", "armor_leather", "bag_trader", "bag_militia", "bag_survivalist", "bag_scavenger"]
+## Height of each helmet's origin above the head bone, printed by tools/props/blender/helmets.py.
+const HELMET_WORN_ORIGIN := {"helmet_steel": 0.124, "helmet_ballistic": 0.098}
 
 static func build(id: String) -> Node3D:
 	return build_stack(ItemStack.create(id))
@@ -24,7 +36,14 @@ static func build_stack(s: ItemStack) -> Node3D:
 		w.position.y = 0.03
 		return holder
 	if GLB_MODELS.has(id):
-		return _glb_model(GLB_MODELS[id])
+		var model := _glb_model(GLB_MODELS[id])
+		# A loose helmet must not keep the strap the worn one wears.
+		if HELMET_WORN_ORIGIN.has(id):
+			var strap := model.find_child("Strap", true, false)
+			if strap != null:
+				strap.get_parent().remove_child(strap)
+				strap.free()
+		return model
 	var root := Node3D.new()
 	if not _mesh_cache.has(id):
 		var mk := MeshKit.new()
@@ -46,6 +65,26 @@ static func _glb_model(path: String) -> Node3D:
 		InfectedModels._matte(mi, "survivor")
 	root.add_child(model)
 	return root
+
+## A helmet for a head bone, origin at the bone in body space (forward is -Z), strap kept.
+static func worn_helmet(id: String) -> Node3D:
+	var holder := Node3D.new()
+	var model := _glb_model(GLB_MODELS[id])
+	model.rotation.y = PI
+	model.position.y = float(HELMET_WORN_ORIGIN[id])
+	holder.add_child(model)
+	return holder
+
+static func has_worn_gear(id: String) -> bool:
+	return id in WORN_GEAR
+
+## A piece of scav gear for a chest bone, origin at the bone in body space (forward is -Z).
+static func worn_gear(id: String) -> Node3D:
+	var holder := Node3D.new()
+	var model := _glb_model("res://assets/props/%s_worn.glb" % id)
+	model.rotation.y = PI
+	holder.add_child(model)
+	return holder
 
 ## A weapon part lying on its side, centred over the spot.
 static func _loose_part(part: Dictionary) -> Node3D:

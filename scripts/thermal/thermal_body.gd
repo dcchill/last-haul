@@ -9,9 +9,9 @@ class Clothing:
 	var ventilation := 1.0
 	var wind_block := 0.0
 
-const WORN_SLOTS := ["head", "base", "outer", "gloves", "armor", "rig", "backpack"]
+const WORN_SLOTS := ["helmet", "head", "base", "outer", "gloves", "armor", "rig", "backpack"]
 ## Weather reaches these first; sweat reaches them last.
-const LAYER_ORDER := ["head", "gloves", "outer", "armor", "base"]
+const LAYER_ORDER := ["helmet", "head", "gloves", "outer", "armor", "base"]
 
 var core_c := 37.0
 var baseline_c := 37.0

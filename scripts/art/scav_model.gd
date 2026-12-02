@@ -81,6 +81,22 @@ func relax() -> void:
 	_relax_targets()
 	_pose()
 
+## Puts a helmet on the head in place of whatever hat or hood the look wears.
+func wear(helmet: Node3D) -> void:
+	var headgear := find_child("Headgear", true, false)
+	if headgear is MeshInstance3D:
+		(headgear as MeshInstance3D).visible = false
+	add_child(helmet)
+	helmet.position = _rest_pos("Head")
+	# The helmets were authored on a head bone 1.549 m high.
+	helmet.scale = Vector3.ONE * (_rest_pos("Head").y / 1.549)
+
+## Puts a piece of scav gear on the chest in body space (forward is -Z).
+func wear_gear(gear: Node3D) -> void:
+	add_child(gear)
+	gear.position = _rest_pos("Chest")
+	gear.scale = Vector3.ONE * (_rest_pos("Chest").y / ScavGear.AUTHORED_CHEST)
+
 ## Where the palm of "L" or "R" is in body space, as posed.
 func palm_position(side: String) -> Vector3:
 	var wrist := _to_body * skeleton.get_bone_global_pose(skeleton.find_bone("Hand." + side))

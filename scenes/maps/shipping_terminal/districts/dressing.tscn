@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brcvwfry322bl"]
 
-[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="1_0g83j"]
-[ext_resource type="Script" path="res://scripts/world/map/map_container.gd" id="2_n14q6"]
-[ext_resource type="Script" path="res://scripts/world/map/map_spawn.gd" id="3_lln7c"]
-[ext_resource type="Script" path="res://scripts/world/map/map_scatter.gd" id="4_c2ytq"]
-[ext_resource type="Script" path="res://scripts/world/map/map_loose.gd" id="5_2xaql"]
-[ext_resource type="Script" path="res://scripts/world/map/map_mark.gd" id="6_1e76b"]
-[ext_resource type="Script" path="res://scripts/world/map/map_poi.gd" id="7_ivgx7"]
+[ext_resource type="Script" uid="uid://cp10wpqs7x2fu" path="res://scripts/world/map/map_prop.gd" id="1_0g83j"]
+[ext_resource type="Script" uid="uid://d3vwimf15b52x" path="res://scripts/world/map/map_container.gd" id="2_n14q6"]
+[ext_resource type="Script" uid="uid://c8co3r2hftneq" path="res://scripts/world/map/map_spawn.gd" id="3_lln7c"]
+[ext_resource type="Script" uid="uid://cthp7vkmf1ttd" path="res://scripts/world/map/map_scatter.gd" id="4_c2ytq"]
+[ext_resource type="Script" uid="uid://coq8fn8ujqxmc" path="res://scripts/world/map/map_loose.gd" id="5_2xaql"]
+[ext_resource type="Script" uid="uid://chks2ugah2cqg" path="res://scripts/world/map/map_mark.gd" id="6_1e76b"]
+[ext_resource type="Script" uid="uid://c3np38iyd7xxk" path="res://scripts/world/map/map_poi.gd" id="7_ivgx7"]
 
 [node name="Dressing" type="Node3D" unique_id=1737623998]
 
@@ -222,16 +222,6 @@ transform = Transform3D(-0.9975641, 0, 0.06975647, 0, 1, 0, -0.06975647, 0, -0.9
 script = ExtResource("1_0g83j")
 kind = "car#burn"
 
-[node name="Bus50" type="Node3D" parent="Props" unique_id=438843811]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -89, 0, 97.5)
-script = ExtResource("1_0g83j")
-kind = "bus#rust"
-
-[node name="Hatchback51" type="Node3D" parent="Props" unique_id=239863851]
-transform = Transform3D(0.087155804, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155804, -89.75, 0, 122.5)
-script = ExtResource("1_0g83j")
-kind = "hatchback#rust"
-
 [node name="Jersey52" type="Node3D" parent="Props" unique_id=21283330]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -182.25, 0, 52.75)
 script = ExtResource("1_0g83j")
@@ -376,11 +366,6 @@ kind = "water_tank"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.75, 0, 50)
 script = ExtResource("1_0g83j")
 kind = "generator"
-
-[node name="Bus86" type="Node3D" parent="Props" unique_id=1329911285]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -56.25, 0, 130.25)
-script = ExtResource("1_0g83j")
-kind = "bus#rust"
 
 [node name="Hatchback87" type="Node3D" parent="Props" unique_id=1309706069]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -23.75, 0, 103.75)
@@ -1398,13 +1383,13 @@ omni_attenuation = 1.3
 script = ExtResource("4_c2ytq")
 kind = "highway_guardrail#rust"
 points = PackedVector3Array(-2.8451087, 0, -172.875, 10.084238, 0, -172.875, 14.394022, 0, -172.875, 18.703804, 0, -172.875, 23.013586, 0, -172.875, 27.323372, 0, -172.875, 53.182064, 0, -172.875, 57.49185, 0, -172.875, 61.801636, 0, -172.875, 66.11141, 0, -172.875, 70.421196, 0, -172.875, 74.73098, 0, -172.875, 79.04076, 0, -172.875, 83.35055, 0, -172.875, 87.660324, 0, -172.875, 91.97011, 0, -172.875, 96.27989, 0, -172.875, 100.589676, 0, -172.875, 104.89945, 0, -172.875, 109.209236, 0, -172.875, 113.51902, 0, -172.875, 117.8288, 0, -172.875, 122.138596, 0, -172.875, 126.44838, 0, -172.875, 130.75815, 0, -172.875, 135.06793, 0, -172.875, 139.37772, 0, -172.875, 143.6875, 0, -172.875, 147.99728, 0, -172.875, 152.30707, 0, -172.875, 156.61685, 0, -172.875, 160.92662, 0, -172.875, 165.2364, 0, -172.875, 169.5462, 0, -172.875, 173.85599, 0, -172.875, 178.16577, 0, -172.875, 182.47554, 0, -172.875, 186.78532, 0, -172.875, 191.09511, 0, -172.875)
-yaws = PackedFloat32Array(90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90)
+yaws = PackedFloat32Array(180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180)
 
 [node name="RailNorth" type="Node3D" parent="Guardrails" unique_id=2040500953]
 script = ExtResource("4_c2ytq")
 kind = "highway_guardrail#rust"
 points = PackedVector3Array(-2.8451087, 0, -193.875, 10.084238, 0, -193.875, 14.394022, 0, -193.875, 18.703804, 0, -193.875, 23.013586, 0, -193.875, 27.323372, 0, -193.875, 31.633152, 0, -193.875, 35.942932, 0, -193.875, 40.25272, 0, -193.875, 44.5625, 0, -193.875, 48.87228, 0, -193.875, 53.182064, 0, -193.875, 57.49185, 0, -193.875, 61.801636, 0, -193.875, 66.11141, 0, -193.875, 70.421196, 0, -193.875, 74.73098, 0, -193.875, 79.04076, 0, -193.875, 83.35055, 0, -193.875, 87.660324, 0, -193.875, 91.97011, 0, -193.875, 96.27989, 0, -193.875, 100.589676, 0, -193.875, 104.89945, 0, -193.875, 109.209236, 0, -193.875, 113.51902, 0, -193.875, 117.8288, 0, -193.875, 122.138596, 0, -193.875, 126.44838, 0, -193.875, 130.75815, 0, -193.875, 135.06793, 0, -193.875, 139.37772, 0, -193.875, 143.6875, 0, -193.875, 147.99728, 0, -193.875, 152.30707, 0, -193.875, 156.61685, 0, -193.875, 160.92662, 0, -193.875, 165.2364, 0, -193.875, 169.5462, 0, -193.875, 173.85599, 0, -193.875, 178.16577, 0, -193.875, 182.47554, 0, -193.875, 186.78532, 0, -193.875, 191.09511, 0, -193.875)
-yaws = PackedFloat32Array(270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 270)
+yaws = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
 [node name="Loose" type="Node3D" parent="." unique_id=1467836036]
 

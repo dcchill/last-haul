@@ -4,7 +4,7 @@ extends Control
 
 const HEAD := 22.0
 ## Headings that fit over a two or three cell box in the UI font.
-const SHORT := {"primary": "Primary", "secondary": "Side", "armor": "Armor", "rig": "Rig", "backpack": "Pack",
+const SHORT := {"primary": "Primary", "secondary": "Side", "helmet": "Helm", "armor": "Armor", "rig": "Rig", "backpack": "Pack",
 	"hands": "Hands", "head": "Head", "base": "Shirt", "outer": "Outer", "gloves": "Gloves"}
 
 var slot := ""

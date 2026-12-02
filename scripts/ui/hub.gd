@@ -18,7 +18,7 @@ const VENDORS := {
 	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
 		"part_barrel_145", "part_barrel_145_no_sight", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_handguard_ris", "part_handguard_slim", "part_stock_m4", "part_stock_m16",
 		"part_carry_handle", "part_flip_sights", "part_red_dot", "part_scope_6x", "part_scope_1_4x", "part_holo_sight", "part_laser_sight", "part_bipod", "part_grip_angled", "part_grip_vertical", "part_hand_stop", "part_weapon_light", "part_suppressor",
-		"armor_soft", "armor_plate", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse",
+		"armor_soft", "armor_plate", "helmet_steel", "helmet_ballistic", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse",
 		"maint_lube_general", "maint_lube_cold", "maint_clean", "maint_desiccant", "maint_warmer", "maint_battery"],
 	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_catalyst", "treat_serum"],
 	"Marta — Outfitter": ["cloth_vent_shirt", "cloth_thermal", "cloth_fleece", "cloth_rainshell", "cloth_parka", "cloth_hazmat", "cloth_beanie", "cloth_sunhat", "cloth_gloves",

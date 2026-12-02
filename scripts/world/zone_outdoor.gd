@@ -61,12 +61,14 @@ const SKY_LOOKS := {
 		"cloud_color": Color(0.50, 0.52, 0.52), "belly_color": Color(0.38, 0.40, 0.42), "gap_color": Color(0.63, 0.65, 0.64),
 		"ground_color": Color(0.12, 0.12, 0.11), "veil_start": 0.04, "veil_end": 0.32, "cloud_strength": 1.0,
 		"glow_color": Color(0.90, 0.88, 0.79), "glow_strength": 0.32, "band_color": Color.BLACK, "band_strength": 0.0,
+		"sun_disc_color": Color(1.0, 0.95, 0.86), "sun_disc_strength": 1.0, "sun_disc_radius": 1.4,
 		"sun_color": Color(0.95, 0.92, 0.84), "sun_energy": 1.0, "shadow_blur": 2.0, "ambient_gain": 0.68, "ambient": 0.34, "sun_scatter": 0.08,
 	},
 	"dusk": {
 		"cloud_color": Color(0.13, 0.12, 0.13), "belly_color": Color(0.055, 0.055, 0.07), "gap_color": Color(0.23, 0.20, 0.19),
 		"ground_color": Color(0.04, 0.04, 0.035), "veil_start": 0.03, "veil_end": 0.26, "cloud_strength": 1.0,
 		"glow_color": Color(0.75, 0.42, 0.24), "glow_strength": 0.22, "band_color": Color(0.62, 0.33, 0.17), "band_strength": 0.5,
+		"sun_disc_color": Color(1.0, 0.5, 0.24), "sun_disc_strength": 0.8, "sun_disc_radius": 1.7,
 		"sun_color": Color(0.85, 0.58, 0.42), "sun_energy": 0.5, "shadow_blur": 2.0, "ambient_gain": 0.55, "ambient": 0.24, "sun_scatter": 0.15,
 	},
 }
@@ -82,6 +84,7 @@ static func sky_look(conditions_: Dictionary) -> Dictionary:
 		look.cloud_strength = 0.7
 		look.glow_strength *= 0.6
 		look.band_strength *= 0.4
+		look.sun_disc_strength *= 0.45
 		look.sun_energy *= 0.7
 		look.shadow_blur = 3.0
 	var climate: Dictionary = conditions_.get("climate", {})
@@ -98,6 +101,7 @@ static func sky_look(conditions_: Dictionary) -> Dictionary:
 		# Falling water or snow lifts the haze, so dark cloud doesn't end in a bright stripe.
 		look.veil_end = maxf(look.veil_end, 0.56)
 		look.glow_strength *= 0.15 * (1.0 - heavy)
+		look.sun_disc_strength *= lerpf(0.4, 0.05, heavy)
 		look.band_strength *= 0.3
 		look.sun_energy *= lerpf(0.75, 0.45, heavy)
 		look.shadow_blur = 3.0 + heavy

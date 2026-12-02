@@ -5,7 +5,9 @@ The eight scavs of docs/development/Scav art/scav_sheet.png, built headless in B
           [--out assets/scavs] [--preview <dir>] [--blend <dir>] [--seed 1]
 
 All eight share one skeleton, one set of proportions and two markers (Head_Point, Hand_R_Point).
-Each exports up to four skinned meshes: Body, Headgear, Vest, Backpack.
+Each exports up to two skinned meshes: Body and Headgear. The builders below also author each look's chest rig,
+vest and pack (parts in the Vest and Backpack groups), but those are wearable items, not part of the body:
+tools/props/blender/scav_gear.py exports them.
 
 Geometry is authored in fractions of the height H: Z up, front is -Y, the right side is -X.
 Colour lives in the vertex colours (the four materials are white), so one scav can mix a red
@@ -23,6 +25,8 @@ from mathutils import Matrix, Vector
 
 MATERIALS = ["Skin", "Cloth", "Gear", "Boots"]
 GROUPS = ["Body", "Headgear", "Vest", "Backpack"]
+## Authored with the look but left off the exported body.
+GEAR_GROUPS = ["Vest", "Backpack"]
 
 
 def V(*a):
@@ -797,7 +801,7 @@ def belt_pouches(m, s, col, where):
         m.box("Body", "Gear", c, (0.026, 0.045, 0.052), "Hips", col, rot=(0, 0, deg), taper=0.86)
 
 
-def cross_strap(m, s, col, from_left=True, gap=0.020, width=0.018):
+def cross_strap(m, s, col, from_left=True, gap=0.0045, width=0.018):
     """Diagonal strap from one shoulder across the chest to the opposite hip."""
     bulk = s.get("bulk", 0.0)
     sd = 1 if from_left else -1
@@ -806,8 +810,9 @@ def cross_strap(m, s, col, from_left=True, gap=0.020, width=0.018):
            V(-sd * 0.060, front_y(0.585, bulk, gap * 0.8), 0.575)]
     weights = [{"Chest": 1.0}] * 3 + [{"Spine": 0.5, "Chest": 0.5}, {"Hips": 0.5, "Spine": 0.5}]
     m.sweep("Body", "Gear", pts, width, 0.007, weights, col)
-    back = [V(sd * 0.072, 0.02, 0.846 + bulk), V(sd * 0.04, back_y(0.76, bulk, 0.010), 0.76),
-            V(-sd * 0.01, back_y(0.68, bulk, 0.010), 0.68), V(-sd * 0.060, back_y(0.585, bulk, 0.010), 0.575)]
+    under = min(gap, 0.010)
+    back = [V(sd * 0.072, 0.02, 0.846 + bulk), V(sd * 0.04, back_y(0.76, bulk, under), 0.76),
+            V(-sd * 0.01, back_y(0.68, bulk, under), 0.68), V(-sd * 0.060, back_y(0.585, bulk, under), 0.575)]
     m.sweep("Body", "Gear", back, width, 0.007,
             [{"Chest": 1.0}] * 2 + [{"Spine": 0.5, "Chest": 0.5}, {"Hips": 0.5, "Spine": 0.5}], col)
 
@@ -889,7 +894,7 @@ def outlaw(m):
     armband(m, -1, rgb("992b24"), 0.006)
     hood(m, mixed(m, [rgb("3c3c41"), rgb("414146")]), peak=0.005, deep=0.008)
     chest_rig(m, s, rgb("40342a"), rgb("5c4a35"), mags=3, top=0.715, bottom=0.615, admin=False)
-    cross_strap(m, s, rgb("231c17"), from_left=True, gap=0.022)
+    cross_strap(m, s, rgb("231c17"), from_left=True)
     belt_pouches(m, s, rgb("4c3d2c"), [-35, 195])
     # a second belt slung low over one hip
     m.sweep("Body", "Gear", [V(-0.108, -0.02, 0.535), V(-0.04, -0.072, 0.512), V(0.05, -0.068, 0.500),
@@ -1011,7 +1016,7 @@ def bandit(m):
         for z, hgt in ((0.640, 0.052), (0.712, 0.036)):
             m.box("Vest", "Gear", V(sd * 0.055, front_y(z, 0.006, 0.014), z), (0.040, 0.020, hgt), "Chest",
                   darker(leather, 1.15 if z > 0.7 else 0.85), rot=(0, 0, sd * 22))
-    cross_strap(m, s, rgb("2a2119"), from_left=False, gap=0.022, width=0.020)
+    cross_strap(m, s, rgb("2a2119"), from_left=False, width=0.020)
     patch(m, -1, rgb("8a3a2c"))
     belt_pouches(m, s, rgb("473a28"), [-45, 10, 190])
     # sheath on the left thigh
@@ -1046,7 +1051,7 @@ def survivalist(m):
     off = wts + wts
     m.shell("Body", "Cloth", rows, None, off, camo(m, [coat, darker(coat, 0.9), darker(coat, 1.07)], 22.0),
             thick=0.007)
-    cross_strap(m, s, rgb("2f2216"), from_left=True, gap=0.016, width=0.022)
+    cross_strap(m, s, rgb("2f2216"), from_left=True, width=0.022)
     chest_rig(m, s, rgb("48371f"), rgb("5d4a2c"), mags=2, top=0.690, bottom=0.612, admin=False, straps=False)
     y0, cy = backpack(m, s, rgb("5b4a2d"), width=0.158, depth=0.082, bottom=0.590, top=0.808,
                       bedroll=rgb("676040"), vest_gap=0.016)
@@ -1243,6 +1248,7 @@ def build(kind, seed):
     title, fn, height = KINDS[kind]
     m = Model(title, height, seed)
     fn(m)
+    m.parts = [p for p in m.parts if p[0] not in GEAR_GROUPS]
     root = bpy.data.objects.new(title.replace(" ", "") + "_Root", None)
     bpy.context.collection.objects.link(root)
     rig = build_rig(m, root)

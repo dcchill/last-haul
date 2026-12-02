@@ -5,9 +5,9 @@ extends RefCounted
 
 signal changed
 
-const SLOTS := ["primary", "secondary", "armor", "rig", "backpack", "head", "base", "outer", "gloves"]
+const SLOTS := ["primary", "secondary", "helmet", "armor", "rig", "backpack", "head", "base", "outer", "gloves"]
 const CLOTHING_SLOTS := ["head", "base", "outer", "gloves"]
-const SLOT_LABEL := {"primary": "Primary", "secondary": "Sidearm", "armor": "Body Armor", "rig": "Chest Rig", "backpack": "Backpack", "hands": "Hands", "head": "Headwear", "base": "Base Layer", "outer": "Outerwear", "gloves": "Gloves"}
+const SLOT_LABEL := {"primary": "Primary", "secondary": "Sidearm", "helmet": "Helmet", "armor": "Body Armor", "rig": "Chest Rig", "backpack": "Backpack", "hands": "Hands", "head": "Headwear", "base": "Base Layer", "outer": "Outerwear", "gloves": "Gloves"}
 
 var slots: Dictionary = {}
 var pockets: InvGrid
@@ -25,13 +25,25 @@ func get_slot(slot: String) -> ItemStack:
 		return hands
 	return slots.get(slot)
 
+## Why a stack cannot go into a slot, or "" if it can. Helmet and headwear are mutually exclusive.
+func refusal(slot: String, stack: ItemStack) -> String:
+	if slot == "helmet" and stack.def().get("category") == "helmet" and slots["head"] != null:
+		return "Take off your headwear first"
+	if slot == "head" and String(stack.def().get("clothing", {}).get("slot", "")) == "head" and slots["helmet"] != null:
+		return "Take off your helmet first"
+	return ""
+
 func slot_accepts(slot: String, stack: ItemStack) -> bool:
 	if stack == null:
 		return false
 	var d := stack.def()
+	if refusal(slot, stack) != "":
+		return false
 	match slot:
 		"primary", "secondary":
 			return d.has("weapon") and (d["weapon"]["slot"] == slot or slot == "primary")
+		"helmet":
+			return d.get("category") == "helmet"
 		"armor":
 			return d.get("category") == "armor"
 		"rig":

@@ -1,6 +1,8 @@
 class_name Scavenger
 extends CharacterBody3D
 ## Armed human hostile. Wears one of the eight ScavModel looks, in a static weapon-holding pose.
+## A scav may also be wearing rolled, lootable gear - a rig, body armour or a backpack -
+## which comes off onto its body when it dies.
 
 enum S { IDLE, PATROL, INVESTIGATE, COMBAT, RELOAD, DEAD }
 
@@ -12,7 +14,7 @@ const COVER_RANGE := 10.0
 const BODY_LENGTH := 1.8
 const BODY_LIFT := 0.14
 const CORPSE_SEARCH_S := 3.0
-const CORPSE_GRID := Vector2i(6, 4)
+const CORPSE_GRID := Vector2i(8, 7)
 
 var kind := "scavenger"
 ## Tunables a boss overrides in its own _init (see CollectorBoss). The defaults are the ordinary scav.
@@ -46,6 +48,12 @@ var hp := 100.0
 var weapon_stack: ItemStack
 var weapon_def: Dictionary = {}
 var reserve_rounds := 0
+## What is on his head, or null.
+var helmet_stack: ItemStack
+var _helmet_model: Node3D
+## Wearable gear (rig, armour, backpack) and the worn model for each stack.
+var gear_stacks: Array[ItemStack] = []
+var _gear_models: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _sense_t := 0.0
 var _aim_t := 0.0
@@ -83,6 +91,12 @@ func setup(raid: Raid, spawn: Dictionary, weapon_id: String, seed: int) -> void:
 	_rng.seed = seed
 	# Taken from the seed itself, so choosing a look never shifts a weapon or aim roll.
 	_look = ScavModel.kind_for(seed)
+	if kind == "scavenger":
+		var helmet_id := Helmet.roll(seed, _look)
+		if not helmet_id.is_empty():
+			helmet_stack = ItemStack.create(helmet_id)
+		for id in ScavGear.roll(seed, _look):
+			gear_stacks.append(ScavGear.make(seed, id))
 	weapon_stack = ItemStack.create(weapon_id)
 	weapon_def = weapon_stack.def().get("weapon", {})
 	var ammo_ids := ItemDB.ammo_ids_for_caliber(String(weapon_def.get("caliber", "")))
@@ -113,6 +127,13 @@ func _ready() -> void:
 		add_child(weapon)
 		_model.hold(weapon)
 		_held_weapon = weapon
+		if helmet_stack != null:
+			_helmet_model = ItemModels.worn_helmet(helmet_stack.id)
+			_model.wear(_helmet_model)
+		for stack in gear_stacks:
+			var gear_node := ItemModels.worn_gear(stack.id)
+			_model.wear_gear(gear_node)
+			_gear_models[stack] = gear_node
 	else:
 		var marker := MeshInstance3D.new()
 		var mesh := CapsuleMesh.new()
@@ -383,7 +404,9 @@ func _move_to(goal: Vector3, dt: float, speed: float) -> bool:
 func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 	if state == S.DEAD or not raid_ref.are_hostile(self, info.source):
 		return {"killed": false}
-	hp -= info.amount * hb.multiplier
+	var damage: float = info.amount * hb.multiplier
+	damage = Helmet.absorb(helmet_stack, info, damage)
+	hp -= damage
 	_set_target(info.source as Node3D)
 	if hp <= 0.0:
 		die(info)
@@ -437,6 +460,8 @@ func _become_corpse() -> void:
 	add_child(corpse)
 	corpse.position = Vector3(0, 0, BODY_LENGTH * 0.5 * fall)
 	Interactables.add_trigger_box(corpse, Vector3(0.9, 0.6, BODY_LENGTH), Vector3(0, 0.3, 0))
+	_stow_gear()
+	_stow_helmet()
 	if weapon_stack == null:
 		return
 	weapon_stack.found_in_raid = true
@@ -451,6 +476,42 @@ func _become_corpse() -> void:
 ## What a body holds besides its weapon and ammunition. Bosses add their own.
 func _extra_loot() -> void:
 	pass
+
+## Puts the worn gear on the body, backpack first, and hides each worn model once it
+## leaves the corpse grid.
+func _stow_gear() -> void:
+	if gear_stacks.is_empty():
+		return
+	for stack in gear_stacks:
+		if ItemDB.category(stack.id) == "backpack":
+			stack.found_in_raid = true
+			_stow(stack)
+	for stack in gear_stacks:
+		if ItemDB.category(stack.id) != "backpack":
+			stack.found_in_raid = true
+			_stow(stack)
+	corpse.grid.changed.connect(_show_gear)
+	_show_gear()
+
+func _show_gear() -> void:
+	var held := corpse.grid.stacks()
+	for stack in gear_stacks:
+		var node: Node3D = _gear_models.get(stack)
+		if node != null:
+			node.visible = held.has(stack)
+
+## Puts the helmet on the body, and hides the worn model once it leaves the corpse grid.
+func _stow_helmet() -> void:
+	if helmet_stack == null:
+		return
+	helmet_stack.found_in_raid = true
+	_stow(helmet_stack)
+	corpse.grid.changed.connect(_show_helmet)
+	_show_helmet()
+
+func _show_helmet() -> void:
+	if _helmet_model != null:
+		_helmet_model.visible = corpse.grid.stacks().has(helmet_stack)
 
 ## Puts a stack on the body, or on the ground beside it if it somehow won't fit.
 func _stow(stack: ItemStack) -> void:

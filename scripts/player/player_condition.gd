@@ -152,6 +152,12 @@ func apply_damage(info: DamageInfo) -> void:
 		info.blocked_by_armor = true
 		if armor.durability <= 0.0:
 			notice.emit("Your armor is shredded", "warn")
+	var helmet: ItemStack = player.loadout.slots.get("helmet") if player.loadout else null
+	if helmet != null:
+		var was_worn := helmet.durability > 0.0
+		amount = Helmet.absorb(helmet, info, amount, ch("armor_wear_mult"))
+		if was_worn and helmet.durability <= 0.0:
+			notice.emit("Your helmet is shredded", "warn")
 	amount *= hx("damage_taken_mult")
 	if info.bleed_chance > 0.0 and randf() < info.bleed_chance * (0.5 if info.blocked_by_armor else 1.0):
 		if not bleeding:

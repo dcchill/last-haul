@@ -90,6 +90,9 @@ static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Col
 			ci.draw_rect(Rect2(c - Vector2(m * 0.5, m * 0.1), Vector2(m * 1.0, m * 0.6)), col)
 		"armor":
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-m, -m), c + Vector2(m, -m), c + Vector2(m * 0.8, m), c + Vector2(-m * 0.8, m)]), col)
+		"helmet":
+			ci.draw_arc(c + Vector2(0, m * 0.2), m * 0.8, PI, TAU, 8, col, 3.0)
+			ci.draw_rect(Rect2(c + Vector2(-m, m * 0.2), Vector2(m * 2.0, m * 0.3)), col)
 		"clothing":
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-m, -m * 0.8), c + Vector2(-m * 0.3, -m), c + Vector2(m * 0.3, -m), c + Vector2(m, -m * 0.8), c + Vector2(m * 0.6, -m * 0.2), c + Vector2(m * 0.5, m), c + Vector2(-m * 0.5, m), c + Vector2(-m * 0.6, -m * 0.2)]), col)
 		"case":
@@ -133,7 +136,11 @@ static func describe(s: ItemStack) -> String:
 		var a: Dictionary = d.ammo
 		lines.append("Damage %d%s · Penetration %d · Effective to ~%d m" % [int(a.damage), (" ×%d pellets" % int(a.pellets)) if int(a.pellets) > 1 else "", int(a.pen), int(a.falloff[0])])
 	if d.has("armor"):
-		lines.append("Class %d · Melee reduction %d%% · Durability %d/%d" % [int(d.armor["class"]), int(float(d.armor.reduction) * 100), int(s.durability), int(d.armor.durability)])
+		if d.get("category") == "helmet":
+			lines.append("Class %d · Head protection %d%% up to penetration %d, %d%% above · Durability %d/%d" % [int(d.armor["class"]), int(float(d.armor.reduction) * 100), int(d.armor.pen_rating), int(float(d.armor.pierced_reduction) * 100), int(s.durability), int(d.armor.durability)])
+			lines.append("Cannot be worn with headwear")
+		else:
+			lines.append("Class %d · Melee reduction %d%% · Durability %d/%d" % [int(d.armor["class"]), int(float(d.armor.reduction) * 100), int(s.durability), int(d.armor.durability)])
 	if d.has("container"):
 		lines.append("Storage %dx%d · Contents %.1f kg" % [int(d.container.w), int(d.container.h), s.contents.total_weight() if s.contents else 0.0])
 	if d.has("medical"):
