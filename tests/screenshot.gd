@@ -79,7 +79,8 @@ func _build_view() -> void:
 			r.add_child(w)
 	elif view.begins_with("collector"):
 		# The Collector in his fit-out. "collector" is front three-quarter, "collector_back" shows the pack,
-		# "collector_gun" is his Galil beside the pack item.
+		# "collector_gun" is his Galil beside the pack item,
+		# "collector_mask" and "collector_pack" are close-ups.
 		var gun := ItemStack.create(CollectorBoss.GALIL)
 		for slot in CollectorBoss.FIT_OUT:
 			gun.parts[slot] = ItemStack.create(CollectorBoss.FIT_OUT[slot])
@@ -87,6 +88,10 @@ func _build_view() -> void:
 		var rig := _studio(Vector3(1.6, 1.5, 3.4), Vector3(0, 0.95, 0), 38)
 		if look == "collector_back":
 			(rig.get_child(2) as Camera3D).look_at_from_position(Vector3(-1.7, 1.5, -3.2), Vector3(0, 1.0, 0))
+		if look == "collector_mask":
+			(rig.get_child(2) as Camera3D).look_at_from_position(Vector3(0.40, 1.84, 0.85), Vector3(0, 1.78, 0))
+		if look == "collector_pack":
+			(rig.get_child(2) as Camera3D).look_at_from_position(Vector3(0.75, 1.62, 1.45), Vector3(0, 1.36, 0))
 		if look == "collector_gun":
 			(rig.get_child(2) as Camera3D).look_at_from_position(Vector3(0.0, 0.2, 1.9), Vector3(0, 0.1, 0))
 			var g := WeaponModels.build_stack(gun)
@@ -101,15 +106,17 @@ func _build_view() -> void:
 			pack.position = Vector3(-0.55, -0.3, 0)
 			rig.add_child(pack)
 		else:
-			# Bodies face -Z; turn him round to face the camera.
+			# Bodies face -Z; turn him round to face the camera, except to light his back for the pack.
 			var holder := Node3D.new()
-			holder.rotation.y = PI
+			holder.rotation.y = 0.0 if look == "collector_pack" else PI
 			rig.add_child(holder)
 			var boss := ScavModel.create("collector")
 			holder.add_child(boss)
 			var weapon := WeaponModels.build_stack(gun)
 			holder.add_child(weapon)
 			boss.hold(weapon)
+	elif view.begins_with("scav:"):
+		_view_scav(view.substr(5).split(":"))
 	elif view.begins_with("weaponref:"):
 		# Reference render for the cmodel weapon pipeline: one weapon, three-quarter view
 		# from the left, muzzle to the right, white background, flat light.
@@ -169,6 +176,40 @@ func _build_view() -> void:
 		await call("_view_" + view)
 	else:
 		push_error("unknown view " + view)
+
+## One scav look: "scav:<kind>[:front|back|side|head|far][:bare][:nohat][:<gear id>...]". Wears all of its
+## look's gear (or only the pieces named) and holds a rifle unless "bare", which shows the body on its own
+## with its arms down. "nohat" hides the headgear, as a helmet does.
+func _view_scav(spec: PackedStringArray) -> void:
+	var angle := spec[1] if spec.size() > 1 else "front"
+	var shots := {
+		"front": [Vector3(1.2, 1.4, 2.6), Vector3(0, 0.95, 0), 38.0],
+		"back": [Vector3(-1.2, 1.45, 2.6), Vector3(0, 0.95, 0), 38.0],
+		"side": [Vector3(2.9, 1.25, 0.15), Vector3(0, 0.95, 0), 38.0],
+		"head": [Vector3(0.50, 1.68, 1.15), Vector3(0, 1.48, 0), 36.0],
+		"far": [Vector3(4.0, 1.7, 14.4), Vector3(0, 0.95, 0), 36.0],
+	}
+	var shot: Array = shots.get(angle, shots.front)
+	var rig := _studio(shot[0], shot[1], shot[2])
+	# Bodies face -Z; turn round to face the camera.
+	var holder := Node3D.new()
+	# "back" keeps the camera on the lit side and turns the scav away instead.
+	holder.rotation.y = 0.0 if angle == "back" else PI
+	rig.add_child(holder)
+	var scav := ScavModel.create(spec[0])
+	holder.add_child(scav)
+	if spec.has("nohat"):
+		(scav.find_child("Headgear", true, false) as MeshInstance3D).visible = false
+	if spec.has("bare"):
+		scav.relax()
+		return
+	var gear: Array = ScavGear.LOOKS.get(spec[0], [])
+	var named := gear.filter(func(id: String) -> bool: return spec.has(id))
+	for id: String in (gear if named.is_empty() else named):
+		scav.wear_gear(ItemModels.worn_gear(id))
+	var weapon := WeaponModels.build_stack(ItemStack.create("rifle_ak47"))
+	holder.add_child(weapon)
+	scav.hold(weapon)
 
 ## Contact sheet: each prop scaled to the same size, three-quarter view, left to right, top to bottom.
 func _view_propsheet(kinds: PackedStringArray) -> void:

@@ -6,9 +6,9 @@ signal changed
 
 var width: int
 var height: int
-## Stashes and world containers can hold bulky salvage and filled bags. Carried bags cannot.
+## Stashes and world containers can hold bulky salvage. Carried bags cannot.
 var allow_bulky := false
-## Thermal cases hold items, never other containers, so nesting stays one level deep.
+## Thermal cases hold items, never other containers.
 var no_containers := false
 ## Each entry: {"stack": ItemStack, "pos": Vector2i, "rot": bool}
 var entries: Array = []
@@ -49,12 +49,9 @@ func accepts(stack: ItemStack) -> bool:
 	if not allow_bulky:
 		if ItemDB.is_bulky(stack.id):
 			return false
-		# Filled bags can't be carried inside bags. Sealed thermal cases can.
-		if stack.contents != null and not stack.contents.is_empty() and not stack.is_thermal_case():
-			return false
 	if no_containers and stack.contents != null:
 		return false
-	if stack.contents == self:
+	if stack.holds_grid(self):
 		return false
 	return true
 

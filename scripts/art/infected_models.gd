@@ -79,6 +79,9 @@ static func _matte(mi: MeshInstance3D, kind := "infected") -> void:
 				m.vertex_color_use_as_albedo = true
 				m.vertex_color_is_srgb = false
 				m.albedo_color = Color.WHITE
+			elif m.resource_name.begins_with("Tex_"):
+				# A texture painted for one model, already aged: kept as imported, with its mipmaps.
+				m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			else:
 				m.albedo_texture = Mats.weathered_palette(m.albedo_texture, 0.5 if infected else 0.3)
 				m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR

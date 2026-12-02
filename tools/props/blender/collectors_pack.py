@@ -3,10 +3,11 @@ The Collector's Pack as a loose item (Pickup/Decoration, lowpoly-props-godot), f
 
   blender -b --factory-startup -P tools/props/blender/collectors_pack.py -- [--out assets/props] [--preview <dir>]
 
-The geometry is collectors_pack() from tools/scavs/build_collector.py, the same pack the boss wears, minus the
-shoulder straps, so the two can never drift apart. Real size, standing, origin at the bottom centre, the
-skull flap facing -Y (Godot +Z after export is the front, as for every prop). Solid colours painted into
-vertex colours, five matte materials, one mesh, no moving parts. Budget: 600 tris (a unique item).
+The geometry is collectors_pack() from tools/scavs/collector_gear.py, the same pack the boss wears, with slack
+straps down its back instead of the shoulder straps, so the two can never drift apart. Real size, standing, origin at the bottom centre, the
+skull flap facing -Y (Godot +Z after export is the front, as for every prop). Vertex colours plus painted
+textures (tools/scavs/collector_textures.py), matte materials, one mesh, no moving parts. Budget: 9000 tris
+(a unique item).
 """
 import importlib.util
 import math
@@ -25,49 +26,23 @@ bc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bc)
 bs = bc.bs
 V = bs.V
-TRI_BUDGET = 600
+TRI_BUDGET = 9000
 
 
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = bs.Model("Collector's Pack", bc.HEIGHT, 1)
-    y0, cy = bc.collectors_pack(m, {}, bc.BULK, straps=False)
+    h = bc.HEIGHT
+    raised = V(0, 0, 0.60)               # authored clear of the ground so the scav shading does not muddy it
+    pack = bc.gear.collectors_pack(m, lambda v: Vector(v) / h + raised)
+    bc.gear.loose_straps(pack)
     parts = [p for p in m.parts if p[0] == "Backpack"]
     lo = min(v.z for p in parts for v in p[2])
-    # wearer's space (fractions of H, pack behind at +Y) -> metres, upright, flap towards -Y
-    place = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(bc.HEIGHT, 4) @ Matrix.Translation(V(0, -cy, -lo))
-    verts, faces, fmat, fcol = [], [], [], []
-    for _, mat, pv, pf, _pw, colour in parts:
-        bm = bmesh.new()
-        bv = [bm.verts.new(v) for v in pv]
-        for f in pf:
-            bm.faces.new([bv[i] for i in f])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        bm.normal_update()
-        bm.verts.index_update()
-        off = len(verts)
-        verts += [place @ v.co for v in bm.verts]
-        for f in bm.faces:
-            faces.append([off + v.index for v in f.verts])
-            fmat.append(bs.MATERIALS.index(mat))
-            fcol.append(bs.shade(m, colour, f.calc_center_median(), f.normal.copy()))
-        bm.free()
-    mesh = bpy.data.meshes.new("CollectorsPack")
-    mesh.from_pydata(verts, [], faces)
-    for mat in bs.make_materials():
-        mesh.materials.append(mat)
-    attr = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
-    uv = mesh.uv_layers.new(name="UVMap")
-    for poly in mesh.polygons:
-        poly.use_smooth = False
-        poly.material_index = fmat[poly.index]
-        n = poly.normal
-        axis = max(range(3), key=lambda i: abs(n[i]))
-        for li in poly.loop_indices:
-            attr.data[li].color_srgb = (*fcol[poly.index], 1.0)
-            co = mesh.vertices[mesh.loops[li].vertex_index].co
-            uv.data[li].uv = (co.y, co.z) if axis == 0 else (co.x, co.z) if axis == 1 else (co.x, co.y)
-    mesh.color_attributes.active_color = attr
+    ys = [v.y for p in parts for v in p[2]]
+    # authored space (fractions of H, the flap towards +Y) -> metres, upright, flap towards -Y
+    place = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(h, 4) @ \
+        Matrix.Translation(Vector((0, -(min(ys) + max(ys)) / 2, -lo)))
+    mesh, _ = bs.assemble(m, "CollectorsPack", parts, bs.make_materials(), lambda co, w: place @ co)
     root = bpy.data.objects.new("CollectorsPack_Root", None)
     bpy.context.collection.objects.link(root)
     ob = bpy.data.objects.new("CollectorsPack", mesh)
@@ -93,7 +68,8 @@ def check(ob):
 
 def render(folder):
     os.makedirs(folder, exist_ok=True)
-    sc, cam = bs.setup_render(512, 512)
+    sc, cam = bs.setup_render(768, 768)
+    bc.light(sc)
     ref = bpy.data.meshes.new("ref")
     rb = bmesh.new()
     bmesh.ops.create_cube(rb, size=1.0)
@@ -115,6 +91,7 @@ def render(folder):
     bs.shoot(sc, cam, V(0, -0.001, 6), V(0, 0, 0), p("top"), ortho=0.9)
     bs.shoot(sc, cam, V(-2.6, -3.0, 1.7), mid, p("eye"), lens=60)
     bs.shoot(sc, cam, V(-1.0, -1.1, 0.75), mid, p("three_quarter"), lens=50)
+    sc.render.engine = "BLENDER_WORKBENCH"
     sc.display.shading.light = "FLAT"
     sc.display.shading.color_type = "SINGLE"
     sc.display.shading.single_color = (0, 0, 0)

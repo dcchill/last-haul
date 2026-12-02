@@ -69,6 +69,24 @@ func test_unload_weapon() -> void:
 	t.eq(Profile.loadout.count_item("ammo_45") + Profile.stash.count_of("ammo_45"), before + rounds, "unloaded rounds kept")
 	p.queue_free()
 
+func test_open_nested_bag() -> void:
+	Profile.new_profile()
+	var stash := Profile.stash
+	var bag := ItemStack.create("bag_sling")
+	stash.add_auto(bag)
+	var p := _panel(Profile.loadout, stash)
+	var bag_view: GridView = p._views.filter(func(v): return v is GridView and v.grid == stash)[0]
+	p._menu_stack = bag
+	p._menu_view = bag_view
+	p._on_menu(InventoryPanel.M_OPEN)
+	t.eq(p._views.filter(func(v): return v is GridView and v.grid == bag.contents).size(), 1, "opening the bag shows its contents grid")
+	bag_view = p._views.filter(func(v): return v is GridView and v.grid == stash)[0]
+	p._menu_stack = bag
+	p._menu_view = bag_view
+	p._on_menu(InventoryPanel.M_OPEN)
+	t.eq(p._views.filter(func(v): return v is GridView and v.grid == bag.contents).size(), 0, "opening it again hides the contents grid")
+	p.queue_free()
+
 func _dialogs(n: Node) -> Array:
 	return n.get_children().filter(func(c): return c is AcceptDialog and not c.is_queued_for_deletion())
 

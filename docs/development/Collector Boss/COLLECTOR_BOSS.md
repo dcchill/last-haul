@@ -1,6 +1,6 @@
 # The Collector (Terminal boss): how it is built
 
-Design: [collector_lore.txt](collector_lore.txt), the [character sheet](collector%20character%20sheet.png) and the [pack sheet](collectors%20backpack.png).
+Design: [collector_lore.txt](collector_lore.txt), the [character sheet](collector%20character%20sheet.png) and the [pack sheet](collectors%20backpack.png). The mask follows the product photos [mask (1)](mask%20%281%29.png) and [mask (2)](mask%20%282%29.png).
 
 ## What he is in the game
 
@@ -43,16 +43,19 @@ Blender 4.5 is at `C:\Users\daria\AppData\Local\SINNON\AssetGenerator\modules\bl
 # Galil: one GLB + JSON per part, checks every build (floating parts, sight line, length, tris), renders
 blender -b --factory-startup -P tools/weapons/galil/build_galil.py -- --game assets/weapons/galil
 
-# The Collector: Body / Headgear / Vest / Backpack, one rig, Head_Point and Hand_R_Point. 1.95 m, <= 4000 tris
+# His painted textures (Pillow + numpy). Run before either model if the paint changes
+python tools/scavs/collector_textures.py
+
+# The Collector: Body / Headgear / Vest / Backpack, one rig, Head_Point and Hand_R_Point. 1.95 m, <= 19000 tris
 blender -b --factory-startup -P tools/scavs/build_collector.py -- --preview <abs dir>
 
-# The loose pack, from the same geometry as the worn one. <= 600 tris
+# The loose pack, from the same geometry as the worn one. <= 9000 tris
 blender -b --factory-startup -P tools/props/blender/collectors_pack.py -- --preview <abs dir>
 ```
 
 - `build_galil.py` imports the AR-15 builder's kit and checks. Modules: `receiver`, `barrel_long`, `handguard_classic`, `handguard_modern`, `stock_folding`, `stock_modern`, `grip_vertical`. The look follows the reference photos in `Galil/`.
-- `build_collector.py` imports `build_scavs.py` and registers a `collector` kind. It is not in `ScavModel.KINDS`, so no ordinary scav can roll his look. His materials are Skin, Cloth, Gear, Boots and Accent (green mask, skull patch, pack emblem), painted in vertex colours like the other scavs. `collectors_pack()` is shared with the prop script.
-- Review renders are in `tools/scavs/renders_collector/`, `tools/props/blender/renders/collectors_pack/` and `tools/weapons/galil/renders/`. The `game_*.png` files in the first folder are in-engine: `godot --path . --position -4000,-4000 res://tests/screenshot.tscn -- collector|collector_back|collector_gun <abs png>`.
+- `build_collector.py` imports `build_scavs.py` and registers a `collector` kind. It is not in `ScavModel.KINDS`, so no ordinary scav can roll his look. His body is painted in vertex colours like the other scavs. The skull mask and the pack are in `tools/scavs/collector_gear.py` and, being unique to him, carry far more triangles than ordinary gear plus painted textures (materials named `Tex_*`: mask camouflage, metal teeth, pack canvas, webbing, and the lid with the skull logo, which the shoulder patch reuses). The paint comes from `tools/scavs/collector_textures.py` into `tools/scavs/textures_collector/`; Godot extracts copies next to each GLB. `InfectedModels._matte` leaves `Tex_*` textures unweathered. He keeps his vest and pack on the body, so `build_collector.py` clears the scav kit's `GEAR_GROUPS`.
+- Review renders are in `tools/scavs/renders_collector/`, `tools/props/blender/renders/collectors_pack/` and `tools/weapons/galil/renders/`. The `game_*.png` files in the first folder are in-engine: `godot --path . --position -4000,-4000 res://tests/screenshot.tscn -- collector|collector_back|collector_gun|collector_mask|collector_pack <abs png>`.
 
 ## Locked doors
 

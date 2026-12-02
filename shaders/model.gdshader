@@ -8,7 +8,7 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 #include "res://shaders/psx.gdshaderinc"
 
 uniform vec4 albedo : source_color = vec4(1.0);
-uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear, repeat_enable;
+uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform bool use_vertex_color = false;
 uniform float roughness_v : hint_range(0.0, 1.0) = 0.9;
 uniform float metallic_v : hint_range(0.0, 1.0) = 0.0;

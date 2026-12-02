@@ -29,6 +29,8 @@ var _menu_view: Control
 var _views: Array = []
 ## Contents grids of backpacks/rigs lying on the other side, shown as their own grids.
 var _inner_grids: Array = []
+## ItemStacks whose contents the player has opened for display.
+var _opened: Array = []
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -56,9 +58,29 @@ func _do_refresh() -> void:
 	_refresh_pending = false
 	if not is_inside_tree():
 		return
-	# Grid sets can change when a rig/backpack is equipped; rebuild when they do.
-	var want := loadout.carried_grids().size()
-	if want != _mid_grid_count:
+	# While dragging, the open bags must stay put: only repaint.
+	if dragging():
+		for v in _views:
+			if is_instance_valid(v):
+				v.queue_redraw()
+		_update_summary()
+		return
+	# Rebuild when the displayed grids or their column changed (opened/moved/removed
+	# bags, filled bags appearing on the other side), not only carried grid count.
+	var want := {}
+	for entry in _display_model():
+		want[entry.grid] = entry.side
+	var have := {}
+	for v in _views:
+		if v is GridView and is_instance_valid(v):
+			have[v.grid] = _side_of(v)
+	var same := want.size() == have.size()
+	if same:
+		for k in want:
+			if not have.has(k) or have[k] != want[k]:
+				same = false
+				break
+	if not same:
 		rebuild()
 	else:
 		for v in _views:
@@ -66,9 +88,7 @@ func _do_refresh() -> void:
 				v.queue_redraw()
 	_update_summary()
 
-var _mid_grid_count := -1
-
-const HINT := "Point at an item to examine it.\n\nDrag: move\nR: rotate while dragging\nShift+drag: split\nCtrl+click: send across\nRight click: commands"
+const HINT := "Point at an item to examine it.\n\nDrag: move\nR: rotate while dragging\nShift+drag: split\nCtrl+click: send across\nRight click: commands, open bags"
 const SLOT_ROWS := [["primary"], ["secondary", "hands", "gloves"], ["helmet", "armor", "rig"], ["head", "base", "outer"], ["backpack"]]
 const SLOT_CELLS := {"primary": Vector2(5.7, 1.5), "secondary": Vector2(1.8, 1), "hands": Vector2(1.8, 1), "gloves": Vector2(1.8, 1),
 	"helmet": Vector2(1.8, 1.5), "armor": Vector2(1.8, 1.5), "rig": Vector2(1.8, 1.5), "backpack": Vector2(1.8, 1.5),
@@ -89,6 +109,39 @@ func _column(parent: Control, title: String, width: float, expand := false) -> V
 	v.add_theme_constant_override("separation", 4)
 	sc.add_child(v)
 	return v
+
+func _model_add(out: Array, shown: Dictionary, g: InvGrid, title: String, side: String, stack: ItemStack) -> void:
+	if g == null or shown.has(g):
+		return
+	shown[g] = true
+	out.append({"grid": g, "title": title, "side": side, "stack": stack})
+
+## Ordered list of every grid to display as {grid, title, side, stack}. The stack is
+## the opened bag that owns the grid, or null for grids shown automatically. Shared by
+## rebuild() and _do_refresh() so they cannot disagree about what is on screen.
+func _display_model() -> Array:
+	var out := []
+	var shown := {}
+	for g in loadout.carried_grids():
+		_model_add(out, shown, g, loadout.grid_title(g), "carried", null)
+	if other_grid != null:
+		_model_add(out, shown, other_grid, other_title, "other", null)
+		for stack in other_grid.stacks():
+			if stack.contents == null or stack.contents.is_empty():
+				continue
+			if ItemDB.category(stack.id) not in ["backpack", "rig"]:
+				continue
+			_model_add(out, shown, stack.contents, ItemDB.display_name(stack.id) + " contents", "other", null)
+	# Opened bags, to any depth, inherit the side of the grid that contains them.
+	var i := 0
+	while i < out.size():
+		var g: InvGrid = out[i].grid
+		var side: String = out[i].side
+		for e in g.entries:
+			if e.stack in _opened and e.stack.contents != null:
+				_model_add(out, shown, e.stack.contents, ItemDB.display_name(e.stack.id) + " contents", side, e.stack)
+		i += 1
+	return out
 
 func rebuild() -> void:
 	for c in get_children():
@@ -131,40 +184,57 @@ func rebuild() -> void:
 			sv.setup(s, loadout, self, SLOT_CELLS[s])
 			h.add_child(sv)
 			_views.append(sv)
-	# Carried grids
-	var grids := loadout.carried_grids()
-	var widest := 4
-	for g in grids:
-		widest = maxi(widest, g.width)
-	_mid = _column(root, "Carried", GridView.CELL * widest + 36)
-	_mid_grid_count = grids.size()
-	for g in grids:
-		var title := loadout.grid_title(g)
-		_mid.add_child(UITheme.label(UITheme.fit(title, GridView.CELL * 6), 12, UITheme.DIM))
-		_mid.add_child(_grid(g, title))
+	# Carried and other-side grids, plus any opened bags.
+	var model := _display_model()
+	var carried_w := 4
+	var other_w := 8
+	for entry in model:
+		if entry.side == "carried":
+			carried_w = maxi(carried_w, entry.grid.width)
+		else:
+			other_w = maxi(other_w, entry.grid.width)
+	var carried := loadout.carried_grids()
+	_mid = _column(root, "Carried", GridView.CELL * carried_w + 36)
+	for entry in model:
+		if entry.side != "carried":
+			continue
+		_mid.add_child(UITheme.label(UITheme.fit(entry.title, GridView.CELL * 6), 12, UITheme.DIM))
+		_mid.add_child(_grid(entry.grid, entry.title))
+		if entry.stack != null:
+			_mid.add_child(_close_button(entry.stack))
+		if entry.grid != other_grid and not (entry.grid in carried):
+			if not entry.grid.changed.is_connected(_refresh_soon):
+				entry.grid.changed.connect(_refresh_soon)
 	# Other side
-	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), GridView.CELL * (maxi(8, other_grid.width) if other_grid != null else 8) + 36, false)
-	if other_grid != null:
-		if mode == "raid":
-			var take := UITheme.button("Take all", _take_all)
-			take.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			_right.add_child(take)
-		_right.add_child(_grid(other_grid, other_title))
-		if other_grid.is_empty() and mode == "raid":
-			_right.add_child(UITheme.label("Nothing left here.", 13, UITheme.DIM))
-		for stack in other_grid.stacks():
-			if stack.contents == null or stack.contents.is_empty():
-				continue
-			if ItemDB.category(stack.id) not in ["backpack", "rig"]:
-				continue
-			var title := ItemDB.display_name(stack.id) + " contents"
-			_right.add_child(UITheme.label(UITheme.fit(title, GridView.CELL * 6), 12, UITheme.DIM))
-			if not stack.contents.changed.is_connected(_refresh_soon):
-				stack.contents.changed.connect(_refresh_soon)
-			_inner_grids.append(stack.contents)
-			_right.add_child(_grid(stack.contents, title))
-	elif mode == "raid":
+	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), GridView.CELL * other_w + 36, false)
+	if other_grid != null and mode == "raid":
+		var take := UITheme.button("Take all", _take_all)
+		take.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_right.add_child(take)
+	for entry in model:
+		if entry.side != "other":
+			continue
+		_right.add_child(UITheme.label(UITheme.fit(entry.title, GridView.CELL * 6), 12, UITheme.DIM))
+		_right.add_child(_grid(entry.grid, entry.title))
+		if entry.stack != null:
+			_right.add_child(_close_button(entry.stack))
+		if entry.grid != other_grid:
+			if not entry.grid.changed.is_connected(_refresh_soon):
+				entry.grid.changed.connect(_refresh_soon)
+			_inner_grids.append(entry.grid)
+	if other_grid != null and other_grid.is_empty() and mode == "raid":
+		_right.add_child(UITheme.label("Nothing left here.", 13, UITheme.DIM))
+	elif other_grid == null and mode == "raid":
 		_right.add_child(UITheme.wrapped("Drag items here to leave them on the ground. Dropping makes a little noise.", UITheme.DIM, 300))
+	# Forget opened stacks whose contents are no longer on screen.
+	var displayed := {}
+	for entry in model:
+		displayed[entry.grid] = true
+	var kept := []
+	for st in _opened:
+		if st.contents != null and displayed.has(st.contents):
+			kept.append(st)
+	_opened = kept
 	# Examine
 	var ex := UITheme.window(root, "Examine", Vector2(236, 0))
 	(ex.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -203,6 +273,14 @@ func _grid(g: InvGrid, title: String) -> GridView:
 	gv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_views.append(gv)
 	return gv
+
+## Small button that closes an opened bag's grid.
+func _close_button(st: ItemStack) -> Button:
+	var b := UITheme.button("Close", func():
+		_opened.erase(st)
+		call_deferred("rebuild"))
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return b
 
 ## The command menu: a kit window with a pointer band on the hovered line.
 func _style_menu() -> void:
@@ -472,9 +550,21 @@ func _take_all() -> void:
 
 # ------------------------------------------------------------------ context menu
 
-enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY }
+enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN }
 
 var mod_panel: WeaponModPanel = null
+
+## Whether this grid is shown without the player opening it.
+func _auto_shown(g: InvGrid) -> bool:
+	if other_grid != null and g == other_grid:
+		return true
+	if g in loadout.carried_grids():
+		return true
+	if other_grid != null:
+		for stack in other_grid.stacks():
+			if stack.contents == g and not stack.contents.is_empty() and ItemDB.category(stack.id) in ["backpack", "rig"]:
+				return true
+	return false
 
 func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu_stack = s
@@ -482,6 +572,8 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu.clear()
 	_menu.add_separator("Command")
 	var d := s.def()
+	if view is GridView and s.contents != null and not _auto_shown(s.contents):
+		_menu.add_item("Close" if s in _opened else "Open", M_OPEN)
 	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):
 		_menu.add_item("Use", M_USE)
 	if s.max_stack() > 1 and s.count > 1:
@@ -566,6 +658,14 @@ func _on_menu(id: int) -> void:
 			_detach(s)
 			Profile.earn(int(s.total_value() * 0.6))
 			Sfx.ui("ui_buy")
+		M_OPEN:
+			if s in _opened:
+				_opened.erase(s)
+			else:
+				_opened.append(s)
+			Sfx.ui("ui_click", -12.0)
+			rebuild()
+			return
 	loadout.changed.emit()
 	if other_grid:
 		other_grid.changed.emit()

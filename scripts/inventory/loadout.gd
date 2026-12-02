@@ -104,6 +104,22 @@ func carried_grids() -> Array:
 				out.append(e.stack.contents)
 	return out
 
+## Every carried grid plus grids nested inside carried containers, each listed once.
+func all_grids() -> Array:
+	var out := []
+	var seen := {}
+	var pending := carried_grids().duplicate()
+	while not pending.is_empty():
+		var g: InvGrid = pending.pop_front()
+		if g == null or seen.has(g):
+			continue
+		seen[g] = true
+		out.append(g)
+		for e in g.entries:
+			if e.stack.contents != null:
+				pending.append(e.stack.contents)
+	return out
+
 ## Display title for one of carried_grids().
 func grid_title(g: InvGrid) -> String:
 	if g == pockets:
@@ -191,7 +207,7 @@ func find_stack(pred: Callable) -> ItemStack:
 	return null
 
 func remove_stack(stack: ItemStack) -> bool:
-	for g in carried_grids():
+	for g in all_grids():
 		if g.remove(stack):
 			return true
 	for slot in SLOTS:
@@ -229,7 +245,7 @@ func all_stacks_flat() -> Array:
 			out.append(slots[slot])
 	if hands != null:
 		out.append(hands)
-	for g in carried_grids():
+	for g in all_grids():
 		out.append_array(g.stacks())
 	return out
 

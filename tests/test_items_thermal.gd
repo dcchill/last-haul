@@ -81,7 +81,7 @@ func test_filled_case_nests_and_survives_save() -> void:
 	t.check(bag.contents.add_auto(c), "a filled thermal case fits in a carried bag")
 	var filled := ItemStack.create("bag_sling")
 	filled.contents.add_auto(ItemStack.create("med_bandage"))
-	t.check(not bag.contents.accepts(filled), "a filled ordinary bag still doesn't")
+	t.check(bag.contents.accepts(filled), "a filled ordinary bag can nest inside a carried bag now")
 	t.check(not c.contents.accepts(ItemStack.create("case_improvised")), "cases don't nest in cases")
 	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(bag.to_dict())))
 	t.eq(back.contents.entries.size(), 1, "case survives a save inside the bag")

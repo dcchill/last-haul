@@ -76,6 +76,8 @@ static func _step_grid(g: InvGrid, how: Dictionary, air: float, skin: float, win
 			step_case(e.stack, target, ins, wind, dt)
 		else:
 			step_stack(e.stack, target, ins, wind, dt)
+			if e.stack.contents != null:
+				_step_grid(e.stack.contents, how, air, skin, wind, dt)
 
 ## Loot takes the temperature of the place it was found, the first time it's opened.
 static func expose_loot(g: InvGrid, air_c: float) -> void:

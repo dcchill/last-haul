@@ -63,6 +63,17 @@ func def() -> Dictionary:
 func is_thermal_case() -> bool:
 	return contents != null and bool(def().get("container", {}).get("thermal_case", false))
 
+## Whether `g` is this stack's grid or a grid nested anywhere inside it.
+func holds_grid(g: InvGrid) -> bool:
+	if contents == null:
+		return false
+	if contents == g:
+		return true
+	for e in contents.entries:
+		if e.stack.holds_grid(g):
+			return true
+	return false
+
 func max_stack() -> int:
 	return int(def().get("stack", 1))
 

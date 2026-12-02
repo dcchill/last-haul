@@ -4,7 +4,7 @@ The chest rigs, leather vest and packs of the eight scavs as wearable items (Pic
   blender -b --factory-startup -P tools/props/blender/scav_gear.py -- [--out assets/props] [--preview <dir>]
 
 The shapes are the Vest and Backpack parts authored by the look builders in tools/scavs/build_scavs.py. Each item
-gets two GLBs. Colour is painted into vertex colours. No collider: loose items use ItemModels.bounds.
+gets two GLBs. Colour is vertex colour over painted textures. No collider: loose items use ItemModels.bounds.
 
   <id>_worn.glb  fitted to a 1.8 m body, origin at the Chest bone (CHEST above the ground). Z up, front is -Y
                  (Godot +Z after export). The wearer scales it to its own Chest bone height.
@@ -36,82 +36,41 @@ SLUMP = 0.55
 
 ## id: (look that wore it, group, triangle budget)
 GEAR = {
-    "rig_outlaw": ("outlaw", "Vest", 700),
-    "rig_trader": ("trader", "Vest", 700),
-    "rig_hunter": ("hunter", "Vest", 700),
-    "rig_militia": ("militia", "Vest", 800),
-    "rig_survivalist": ("survivalist", "Vest", 600),
-    "rig_scavenger": ("scavenger", "Vest", 600),
-    "armor_leather": ("bandit", "Vest", 600),
-    "bag_trader": ("trader", "Backpack", 900),
-    "bag_militia": ("militia", "Backpack", 700),
-    "bag_survivalist": ("survivalist", "Backpack", 900),
-    "bag_scavenger": ("scavenger", "Backpack", 700),
+    "rig_outlaw": ("outlaw", "Vest", 2500),
+    "rig_trader": ("trader", "Vest", 2500),
+    "rig_hunter": ("hunter", "Vest", 2500),
+    "rig_militia": ("militia", "Vest", 2500),
+    "rig_survivalist": ("survivalist", "Vest", 2500),
+    "rig_scavenger": ("scavenger", "Vest", 2500),
+    "armor_leather": ("bandit", "Vest", 2500),
+    "bag_trader": ("trader", "Backpack", 3500),
+    "bag_militia": ("militia", "Backpack", 3500),
+    "bag_survivalist": ("survivalist", "Backpack", 3500),
+    "bag_scavenger": ("scavenger", "Backpack", 3500),
 }
 
-_chest_rig = bs.chest_rig
-_straps = bs.shoulder_straps
+_pack_straps = bs.pack_straps
 
 
 def author(item, loose):
     """The look's builder run at 1.8 m, keeping only this item's parts."""
     look, group, _budget = GEAR[item]
 
-    def rig(m, s, col, pouch, **kw):
-        kw["straps"] = True          # a rig worn without a pack still has to hang from the shoulders
-        _chest_rig(m, s, col, pouch, **kw)
-
-    def straps(m, g, *a, **kw):
-        if not (loose and g == "Backpack"):
-            _straps(m, g, *a, **kw)
-    bs.chest_rig, bs.shoulder_straps = rig, straps
+    bs.pack_straps = (lambda m, draw: None) if loose else _pack_straps
     title, fn, _height = bs.KINDS[look]
     m = bs.Model(title, HEIGHT, 1)
     fn(m)
     m.parts = [p for p in m.parts if p[0] == group]
-    bs.chest_rig, bs.shoulder_straps = _chest_rig, _straps
+    bs.pack_straps = _pack_straps
     if not m.parts:
         raise RuntimeError("%s: the %s look has no %s" % (item, look, group))
     return m
 
 
 def mesh_of(m, name):
-    """One mesh in metres, feet at 0, painted as the body was. Returns it with each vertex's bones."""
-    mats = bs.make_materials()
-    verts, faces, fmat, fcol, bones = [], [], [], [], []
-    for _g, mat, pv, pf, pw, colour in m.parts:
-        bm = bmesh.new()
-        bv = [bm.verts.new(v) for v in pv]
-        for f in pf:
-            bm.faces.new([bv[i] for i in f])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        bm.normal_update()
-        bm.verts.index_update()
-        off = len(verts)
-        verts += [bs.warp(v.co) * HEIGHT for v in bm.verts]
-        bones += [set(w) for w in pw]
-        for f in bm.faces:
-            faces.append([off + v.index for v in f.verts])
-            fmat.append(bs.MATERIALS.index(mat))
-            fcol.append(bs.shade(m, colour, f.calc_center_median(), f.normal.copy()))
-        bm.free()
-    me = bpy.data.meshes.new(name)
-    me.from_pydata(verts, [], faces)
-    for mat in mats:
-        me.materials.append(mat)
-    attr = me.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
-    uv = me.uv_layers.new(name="UVMap")
-    for poly in me.polygons:
-        poly.use_smooth = False
-        poly.material_index = fmat[poly.index]
-        n = poly.normal
-        axis = max(range(3), key=lambda i: abs(n[i]))
-        for li in poly.loop_indices:
-            attr.data[li].color_srgb = (*fcol[poly.index], 1.0)
-            co = me.vertices[me.loops[li].vertex_index].co
-            uv.data[li].uv = (co.y, co.z) if axis == 0 else (co.x, co.z) if axis == 1 else (co.x, co.y)
-    me.color_attributes.active_color = attr
-    return me, bones
+    """One mesh in metres, feet at 0, painted and textured as the body is. Returns it with each vertex's bones."""
+    me, weights = bs.assemble(m, name, m.parts, bs.make_materials(), lambda co, w: bs.warp(co) * HEIGHT)
+    return me, [set(w) for w in weights]
 
 
 def arrange_loose(item, me, bones):
