@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/zone_eidolon.gd" id="1_qlopi"]
+[ext_resource type="PackedScene" path="res://scenes/maps/eidolon/districts/ground.tscn" id="2_k2gus"]
+[ext_resource type="PackedScene" path="res://scenes/maps/eidolon/districts/barriers.tscn" id="3_wdc8b"]
+[ext_resource type="PackedScene" path="res://scenes/maps/eidolon/districts/buildings.tscn" id="4_eg5jn"]
+[ext_resource type="PackedScene" path="res://scenes/maps/eidolon/districts/dressing.tscn" id="5_1oduw"]
+[ext_resource type="PackedScene" path="res://scenes/maps/eidolon/districts/encounters.tscn" id="6_uod7f"]
+
+[node name="Eidolon" type="Node3D" unique_id=1213198378]
+script = ExtResource("1_qlopi")
+dev_spawn = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 30, 0.1, 250)
+
+[node name="Ground" type="Node3D" parent="." unique_id=436408073 instance=ExtResource("2_k2gus")]
+
+[node name="Barriers" type="Node3D" parent="." unique_id=721526150 instance=ExtResource("3_wdc8b")]
+
+[node name="Buildings" type="Node3D" parent="." unique_id=204999717 instance=ExtResource("4_eg5jn")]
+
+[node name="Dressing" type="Node3D" parent="." unique_id=3254874 instance=ExtResource("5_1oduw")]
+
+[node name="Encounters" type="Node3D" parent="." unique_id=154569317 instance=ExtResource("6_uod7f")]

@@ -43,7 +43,7 @@ const REQUIRED := {
 	"workshop": [["workbench", "scavenger_workbench"], ["tool_chest", "tool_trolley", "tool_box"]],
 }
 ## [zone id, rooms the audit must at least find].
-const ZONES := [["perimeter", 300], ["everglades", 60], ["terminal", 15]]
+const ZONES := [["perimeter", 300], ["everglades", 60], ["terminal", 15], ["eidolon", 8]]
 ## Chairs tuck under tables and drawers into cubicles; curtains, fixtures and things set on a surface overlap by design.
 const MAY_OVERLAP := ["cubicle", "chair", "dining_chair", "privacy_curtain", "light_ceiling", "light_ceiling_off", "light_emergency"]
 ## A container this close to walkable floor can be searched.
@@ -89,7 +89,8 @@ func _audit(b: MapBuilding, r: MapRoom, pieces: Array, problems: Dictionary) -> 
 	var own := []
 	for p in pieces:
 		var xf: Transform3D = inv * p[1]
-		if absf(xf.origin.y) < 3.9 and xf.origin.y > -0.1 and rect.grow(0.05).has_point(Vector2(xf.origin.x, xf.origin.z)):
+		# Height is judged relative to the room's own floor, so underground rooms audit too.
+		if xf.origin.y < 3.9 and xf.origin.y > -0.5 and rect.grow(0.05).has_point(Vector2(xf.origin.x, xf.origin.z)):
 			kinds.append(p[0])
 			if r.is_ancestor_of(p[2]) and xf.origin.y < 0.05 and not p[0] in MAY_OVERLAP and not Props.entry(p[0]).cols.is_empty() and not (p[2] is MapFurniture and not p[2].solid):
 				own.append([p[0], _footprint(p[0], xf)])

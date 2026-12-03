@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scenes/maps/eidolon/meshes/eidolon_ground.res" id="1_mt8qf"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="2_2c7l4"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/eidolon/meshes/eidolon_pond_rim.res" id="3_wtllb"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/eidolon/meshes/eidolon_roads.res" id="4_3gnsx"]
+[ext_resource type="Script" path="res://scripts/world/map/map_water.gd" id="5_w4p58"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_4up4e"]
+data = PackedVector3Array(-80, 0, 79, -80, 0, -80, 600, 0, -80, 600, 0, -80, 600, 0, 79, -80, 0, 79, -80, 0, 105, -80, 0, 79, 329, 0, 79, 329, 0, 79, 329, 0, 105, -80, 0, 105, 357, 0, 105, 357, 0, 79, 600, 0, 79, 600, 0, 79, 600, 0, 105, 357, 0, 105, -80, 0, 271, -80, 0, 105, 600, 0, 105, 600, 0, 105, 600, 0, 271, -80, 0, 271, -80, 0, 331, -80, 0, 271, 53, 0, 271, 53, 0, 271, 53, 0, 331, -80, 0, 331, 61, 0, 331, 61, 0, 271, 600, 0, 271, 600, 0, 271, 600, 0, 331, 61, 0, 331, -80, 0, 550, -80, 0, 331, 600, 0, 331, 600, 0, 331, 600, 0, 550, -80, 0, 550)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_gu1pg"]
+points = PackedVector3Array(-2, -1.4, 338, -2, -0.05, 338, 222, -1.4, 338, 222, -0.05, 338, 222, -1.4, 472, 222, -0.05, 472, -2, -1.4, 472, -2, -0.05, 472)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_i7mwy"]
+points = PackedVector3Array(453, -1.4, -2, 453, -0.05, -2, 522, -1.4, -2, 522, -0.05, -2, 522, -1.4, 62, 522, -0.05, 62, 453, -1.4, 62, 453, -0.05, 62)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ke2ci"]
+points = PackedVector3Array(-2, -1.4, 93, -2, -0.05, 93, 16, -1.4, 93, 16, -0.05, 93, 16, -1.4, 134, 16, -0.05, 134, -2, -1.4, 134, -2, -0.05, 134)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_w1p71"]
+data = PackedVector3Array(368.3204, 0.012, 96.1068, 333.3204, 0.012, 201.1068, 326.6796, 0.012, 198.89319, 368.3204, 0.012, 96.1068, 326.6796, 0.012, 198.89319, 361.6796, 0.012, 93.893196, 333.21698, 0.012, 201.3787, 321.21698, 0.012, 229.3787, 314.783, 0.012, 226.62129, 333.21698, 0.012, 201.3787, 314.783, 0.012, 226.62129, 326.783, 0.012, 198.62129, 321.47858, 0.012, 228.38649, 313.4786, 0.012, 300.3865, 306.5214, 0.012, 299.6135, 321.47858, 0.012, 228.38649, 306.5214, 0.012, 299.6135, 314.5214, 0.012, 227.6135, 311.51828, 0.012, 303.1535, 284.51828, 0.012, 316.1535, 281.4817, 0.012, 309.8465, 311.51828, 0.012, 303.1535, 281.4817, 0.012, 309.8465, 308.4817, 0.012, 296.8465, 286.4903, 0.012, 312.7395, 291.4903, 0.012, 379.7395, 284.5097, 0.012, 380.2605, 286.4903, 0.012, 312.7395, 284.5097, 0.012, 380.2605, 279.5097, 0.012, 313.2605, 290.8, 0.012, 377.9, 320.8, 0.012, 417.9, 315.19998, 0.012, 422.09998, 290.8, 0.012, 377.9, 315.19998, 0.012, 422.09998, 285.19998, 0.012, 382.09998, 319.9414, 0.012, 417.0878, 361.94138, 0.012, 445.0878, 358.0586, 0.012, 450.9122, 319.9414, 0.012, 417.0878, 358.0586, 0.012, 450.9122, 316.0586, 0.012, 422.9122, 361.2999, 0.012, 444.75027, 396.2999, 0.012, 458.75027, 393.7001, 0.012, 465.2497, 361.2999, 0.012, 444.75027, 393.7001, 0.012, 465.2497, 358.7001, 0.012, 451.2497, 108.7567, 0.012, 242.2717, 58.7567, 0.012, 223.2717, 61.243298, 0.012, 216.7283, 108.7567, 0.012, 242.2717, 61.243298, 0.012, 216.7283, 111.24329, 0.012, 235.72829, 57.0878, 0.012, 221.9415, 17.0878, 0.012, 161.9415, 22.912199, 0.012, 158.0586, 57.0878, 0.012, 221.9415, 22.912199, 0.012, 158.0586, 62.912197, 0.012, 218.0586, 16.634699, 0.012, 160.9615, 4.6347, 0.012, 118.961494, 11.3653, 0.012, 117.0385, 16.634699, 0.012, 160.9615, 11.3653, 0.012, 117.0385, 23.3653, 0.012, 159.0385, 283.88748, 0.012, 316.3856, 180.8875, 0.012, 343.3856, 179.1125, 0.012, 336.61438, 283.88748, 0.012, 316.3856, 179.1125, 0.012, 336.61438, 282.1125, 0.012, 309.61438, 179.7164, 0.012, 343.4885, 56.7164, 0.012, 333.4885, 57.2836, 0.012, 326.5115, 179.7164, 0.012, 343.4885, 57.2836, 0.012, 326.5115, 180.2836, 0.012, 336.5115)
+
+[node name="Ground" type="Node3D" unique_id=436408073]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=317945325]
+cast_shadow = 0
+mesh = ExtResource("1_mt8qf")
+script = ExtResource("2_2c7l4")
+
+[node name="GroundBody" type="StaticBody3D" parent="." unique_id=2049566662 groups=["terrain_ground"]]
+collision_mask = 0
+metadata/surface = "grass"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Faces" type="CollisionShape3D" parent="GroundBody" unique_id=128085483]
+shape = SubResource("ConcavePolygonShape3D_4up4e")
+
+[node name="PondRimBody" type="StaticBody3D" parent="." unique_id=1148284194]
+collision_mask = 0
+metadata/surface = "dirt"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Rim" type="CollisionShape3D" parent="PondRimBody" unique_id=384162968]
+shape = SubResource("ConvexPolygonShape3D_gu1pg")
+
+[node name="Rim2" type="CollisionShape3D" parent="PondRimBody" unique_id=890877935]
+shape = SubResource("ConvexPolygonShape3D_i7mwy")
+
+[node name="Rim3" type="CollisionShape3D" parent="PondRimBody" unique_id=652170235]
+shape = SubResource("ConvexPolygonShape3D_ke2ci")
+
+[node name="PondRim" type="MeshInstance3D" parent="." unique_id=180855283]
+cast_shadow = 0
+mesh = ExtResource("3_wtllb")
+script = ExtResource("2_2c7l4")
+
+[node name="Roads" type="MeshInstance3D" parent="." unique_id=2000312981]
+cast_shadow = 0
+mesh = ExtResource("4_3gnsx")
+script = ExtResource("2_2c7l4")
+
+[node name="RoadBody" type="StaticBody3D" parent="." unique_id=126440896 groups=["terrain_ground"]]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Faces" type="CollisionShape3D" parent="RoadBody" unique_id=687402617]
+shape = SubResource("ConcavePolygonShape3D_w1p71")
+
+[node name="Pond1" type="Node3D" parent="." unique_id=1102433119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, -0.35, 405)
+script = ExtResource("5_w4p58")
+size = Vector2(220, 130)
+depth = 0.65
+
+[node name="Pond2" type="Node3D" parent="." unique_id=1854234447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 487.5, -0.35, 30)
+script = ExtResource("5_w4p58")
+size = Vector2(65, 60)
+depth = 0.65
+
+[node name="Pond3" type="Node3D" parent="." unique_id=1094962570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.35, 113.5)
+script = ExtResource("5_w4p58")
+size = Vector2(14, 37)
+depth = 0.65

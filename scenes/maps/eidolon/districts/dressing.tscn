@@ -1,0 +1,643 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="1_qsfyv"]
+[ext_resource type="Script" path="res://scripts/world/map/map_container.gd" id="2_nn7mj"]
+[ext_resource type="Script" path="res://scripts/world/map/map_loose.gd" id="3_tlx4e"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mark.gd" id="4_3s3yp"]
+[ext_resource type="Script" path="res://scripts/world/map/map_spawn.gd" id="5_xlinq"]
+[ext_resource type="Script" path="res://scripts/world/map/map_record.gd" id="6_kptpo"]
+[ext_resource type="Script" path="res://scripts/world/map/map_path.gd" id="7_fbi1k"]
+[ext_resource type="Script" path="res://scripts/world/map/map_region.gd" id="8_hwdmr"]
+[ext_resource type="Script" path="res://scripts/world/map/map_poi.gd" id="9_2v53i"]
+
+[node name="Dressing" type="Node3D" unique_id=3254874]
+
+[node name="Props" type="Node3D" parent="." unique_id=1862118752]
+
+[node name="CarRust1" type="Node3D" parent="Props" unique_id=270818705]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 200, 0, 250)
+script = ExtResource("1_qsfyv")
+kind = "car_rust"
+
+[node name="CarRust2" type="Node3D" parent="Props" unique_id=1104081633]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, 214, 0, 254)
+script = ExtResource("1_qsfyv")
+kind = "car_rust"
+
+[node name="Bus4" type="Node3D" parent="Props" unique_id=1739622570]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, 232, 0, 248)
+script = ExtResource("1_qsfyv")
+kind = "bus"
+
+[node name="Jersey5" type="Node3D" parent="Props" unique_id=2118171022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 0, 244)
+script = ExtResource("1_qsfyv")
+kind = "jersey"
+
+[node name="Jersey6" type="Node3D" parent="Props" unique_id=2015370762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 0, 244)
+script = ExtResource("1_qsfyv")
+kind = "jersey"
+
+[node name="TrafficCone7" type="Node3D" parent="Props" unique_id=1381535224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184, 0, 241)
+script = ExtResource("1_qsfyv")
+kind = "traffic_cone"
+
+[node name="Dumpster8" type="Node3D" parent="Props" unique_id=1547833331]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 96, 0, 230)
+script = ExtResource("1_qsfyv")
+kind = "dumpster"
+
+[node name="Boxes9" type="Node3D" parent="Props" unique_id=1511334312]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 100, 0, 234)
+script = ExtResource("1_qsfyv")
+kind = "boxes"
+
+[node name="Debris10" type="Node3D" parent="Props" unique_id=538939431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 242)
+script = ExtResource("1_qsfyv")
+kind = "debris"
+
+[node name="PalletStack13" type="Node3D" parent="Props" unique_id=1802773828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 332, 0, 80)
+script = ExtResource("1_qsfyv")
+kind = "pallet_stack"
+
+[node name="Barrel14" type="Node3D" parent="Props" unique_id=845600020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344, 0, 104)
+script = ExtResource("1_qsfyv")
+kind = "barrel"
+
+[node name="Barrel15" type="Node3D" parent="Props" unique_id=859613257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 347, 0, 104)
+script = ExtResource("1_qsfyv")
+kind = "barrel"
+
+[node name="Forklift16" type="Node3D" parent="Props" unique_id=825605541]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 320, 0, 320)
+script = ExtResource("1_qsfyv")
+kind = "forklift"
+
+[node name="PalletStack17" type="Node3D" parent="Props" unique_id=34607025]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 312, 0, 316)
+script = ExtResource("1_qsfyv")
+kind = "pallet_stack"
+
+[node name="CableSpool18" type="Node3D" parent="Props" unique_id=1057789172]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 328, 0, 330)
+script = ExtResource("1_qsfyv")
+kind = "cable_spool"
+
+[node name="Barrel20" type="Node3D" parent="Props" unique_id=1291778272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 316, 0, 150)
+script = ExtResource("1_qsfyv")
+kind = "barrel"
+
+[node name="Debris21" type="Node3D" parent="Props" unique_id=1852015725]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 350, 0, 320)
+script = ExtResource("1_qsfyv")
+kind = "debris"
+
+[node name="Sandbags22" type="Node3D" parent="Props" unique_id=1349735294]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 300, 0, 372)
+script = ExtResource("1_qsfyv")
+kind = "sandbags"
+
+[node name="Sandbags23" type="Node3D" parent="Props" unique_id=705064993]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 300, 0, 380)
+script = ExtResource("1_qsfyv")
+kind = "sandbags"
+
+[node name="Searchlight24" type="Node3D" parent="Props" unique_id=407951335]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, 290, 0, 366)
+script = ExtResource("1_qsfyv")
+kind = "searchlight"
+
+[node name="WatchPost25" type="Node3D" parent="Props" unique_id=1759136855]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 382, 0, 390)
+script = ExtResource("1_qsfyv")
+kind = "watch_post"
+
+[node name="Jersey26" type="Node3D" parent="Props" unique_id=146366304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 420)
+script = ExtResource("1_qsfyv")
+kind = "jersey"
+
+[node name="Jersey27" type="Node3D" parent="Props" unique_id=1765163148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258, 0, 420)
+script = ExtResource("1_qsfyv")
+kind = "jersey"
+
+[node name="CarRust28" type="Node3D" parent="Props" unique_id=1246958350]
+transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, 322, 0, 176)
+script = ExtResource("1_qsfyv")
+kind = "car_rust"
+
+[node name="CarBurnt29" type="Node3D" parent="Props" unique_id=1632153512]
+transform = Transform3D(-0.08715577, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715577, 306, 0, 296)
+script = ExtResource("1_qsfyv")
+kind = "car_burnt"
+
+[node name="CarRust30" type="Node3D" parent="Props" unique_id=1943411720]
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, 290, 0, 348)
+script = ExtResource("1_qsfyv")
+kind = "car_rust"
+
+[node name="TarpShelter32" type="Node3D" parent="Props" unique_id=1983015633]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 150, 0, 330)
+script = ExtResource("1_qsfyv")
+kind = "tarp_shelter"
+
+[node name="Campfire33" type="Node3D" parent="Props" unique_id=1850618066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154, 0, 334)
+script = ExtResource("1_qsfyv")
+kind = "campfire"
+solid = false
+
+[node name="ScavengerTent34" type="Node3D" parent="Props" unique_id=650754339]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 140, 0, 340)
+script = ExtResource("1_qsfyv")
+kind = "scavenger_tent"
+
+[node name="TrashBags35" type="Node3D" parent="Props" unique_id=2048931022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 336)
+script = ExtResource("1_qsfyv")
+kind = "trash_bags"
+
+[node name="Vegetation" type="Node3D" parent="Props" unique_id=1142989913]
+
+[node name="Green1" type="Node3D" parent="Props/Vegetation" unique_id=2077637154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 260)
+script = ExtResource("1_qsfyv")
+kind = "bush_cluster"
+solid = false
+
+[node name="Green2" type="Node3D" parent="Props/Vegetation" unique_id=1006277124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 262)
+script = ExtResource("1_qsfyv")
+kind = "bush_cluster"
+solid = false
+
+[node name="Green3" type="Node3D" parent="Props/Vegetation" unique_id=338474739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 268)
+script = ExtResource("1_qsfyv")
+kind = "bush_cluster"
+solid = false
+
+[node name="Green4" type="Node3D" parent="Props/Vegetation" unique_id=308852601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 300)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green5" type="Node3D" parent="Props/Vegetation" unique_id=1392980265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 0, 306)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green6" type="Node3D" parent="Props/Vegetation" unique_id=1450926792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 300)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green7" type="Node3D" parent="Props/Vegetation" unique_id=878363701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 0, 360)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green8" type="Node3D" parent="Props/Vegetation" unique_id=827236865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 0, 360)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green9" type="Node3D" parent="Props/Vegetation" unique_id=1286902326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 250)
+script = ExtResource("1_qsfyv")
+kind = "bush_cluster"
+solid = false
+
+[node name="Green10" type="Node3D" parent="Props/Vegetation" unique_id=606226801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310, 0, 340)
+script = ExtResource("1_qsfyv")
+kind = "bush_cluster"
+solid = false
+
+[node name="Green11" type="Node3D" parent="Props/Vegetation" unique_id=652473411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420, 0, 200)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green12" type="Node3D" parent="Props/Vegetation" unique_id=1400264712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440, 0, 220)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green13" type="Node3D" parent="Props/Vegetation" unique_id=49479046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440, 0, 160)
+script = ExtResource("1_qsfyv")
+kind = "bush_cluster"
+solid = false
+
+[node name="Green14" type="Node3D" parent="Props/Vegetation" unique_id=1315594577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 200)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Green15" type="Node3D" parent="Props/Vegetation" unique_id=1121397006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 180)
+script = ExtResource("1_qsfyv")
+kind = "bush_cluster"
+solid = false
+
+[node name="Green16" type="Node3D" parent="Props/Vegetation" unique_id=603629728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 380)
+script = ExtResource("1_qsfyv")
+kind = "tall_grass"
+solid = false
+
+[node name="Loot" type="Node3D" parent="." unique_id=1768273386]
+
+[node name="Hatchback3" type="Node3D" parent="Loot" unique_id=202380031]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 186, 0, 246)
+script = ExtResource("2_nn7mj")
+kind = "hatchback"
+label = "Staff Car"
+table = "vehicle"
+
+[node name="MilitaryTruck11" type="Node3D" parent="Loot" unique_id=1477988424]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 340, 0, 66)
+script = ExtResource("2_nn7mj")
+kind = "military_truck"
+label = "Supply Truck"
+table = "military_crate"
+
+[node name="PickupTruck12" type="Node3D" parent="Loot" unique_id=1940957874]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 380, 0, 108)
+script = ExtResource("2_nn7mj")
+kind = "pickup_truck"
+label = "Pickup Truck"
+table = "vehicle"
+
+[node name="MetalCrate19" type="Node3D" parent="Loot" unique_id=336482622]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 330, 0, 190)
+script = ExtResource("2_nn7mj")
+kind = "metal_crate"
+label = "Yard Crate"
+
+[node name="FuelTanker31" type="Node3D" parent="Loot" unique_id=1436967652]
+transform = Transform3D(0.087155804, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155804, 278, 0, 310)
+script = ExtResource("2_nn7mj")
+kind = "fuel_tanker"
+label = "Fuel Tanker"
+table = "vehicle"
+
+[node name="Loose" type="Node3D" parent="Loot" unique_id=1410987995]
+
+[node name="Loose1" type="Node3D" parent="Loot/Loose" unique_id=1500602856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0.08, 374)
+script = ExtResource("3_tlx4e")
+item = "loose_ammo"
+chance = 0.5
+
+[node name="Loose2" type="Node3D" parent="Loot/Loose" unique_id=989251495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0.08, 322)
+script = ExtResource("3_tlx4e")
+item = "loose_tech"
+chance = 0.4
+
+[node name="Loose3" type="Node3D" parent="Loot/Loose" unique_id=1403024811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186, 0.08, 246)
+script = ExtResource("3_tlx4e")
+item = "loose_med"
+chance = 0.4
+
+[node name="Loose4" type="Node3D" parent="Loot/Loose" unique_id=1143436026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214, 0.08, 256)
+script = ExtResource("3_tlx4e")
+item = "loose_valuable"
+chance = 0.3
+
+[node name="Loose5" type="Node3D" parent="Loot/Loose" unique_id=888791907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154, 0.08, 336)
+script = ExtResource("3_tlx4e")
+item = "loose_ammo"
+chance = 0.5
+
+[node name="Loose6" type="Node3D" parent="Loot/Loose" unique_id=878588668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142, 0.08, 342)
+script = ExtResource("3_tlx4e")
+item = "loose_med"
+chance = 0.4
+
+[node name="Loose7" type="Node3D" parent="Loot/Loose" unique_id=1228956363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 334, 0.08, 82)
+script = ExtResource("3_tlx4e")
+item = "loose_tech"
+chance = 0.45
+
+[node name="Loose8" type="Node3D" parent="Loot/Loose" unique_id=372352998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292, 0.08, 350)
+script = ExtResource("3_tlx4e")
+item = "loose_ammo"
+chance = 0.45
+
+[node name="Loose9" type="Node3D" parent="Loot/Loose" unique_id=326384722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0.08, 232)
+script = ExtResource("3_tlx4e")
+item = "loose_valuable"
+chance = 0.3
+
+[node name="Loose10" type="Node3D" parent="Loot/Loose" unique_id=221577853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352, 0.08, 318)
+script = ExtResource("3_tlx4e")
+item = "loose_tech"
+chance = 0.4
+
+[node name="Marks" type="Node3D" parent="." unique_id=1506914180]
+
+[node name="Mark1" type="Node3D" parent="Marks" unique_id=923197585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 250)
+script = ExtResource("4_3s3yp")
+kind = "oil"
+size = 1.8
+seed_state = 641615738
+
+[node name="Mark2" type="Node3D" parent="Marks" unique_id=807495123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214, 0, 254)
+script = ExtResource("4_3s3yp")
+kind = "scorch"
+size = 2.2
+seed_state = 494098138
+
+[node name="Mark3" type="Node3D" parent="Marks" unique_id=734576141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 0, 244)
+script = ExtResource("4_3s3yp")
+direction = 90.0
+seed_state = 3627928350
+
+[node name="Mark4" type="Node3D" parent="Marks" unique_id=1464215375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322, 0, 176)
+script = ExtResource("4_3s3yp")
+kind = "oil"
+size = 1.6
+seed_state = 3670234259
+
+[node name="Mark5" type="Node3D" parent="Marks" unique_id=1180718312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306, 0, 296)
+script = ExtResource("4_3s3yp")
+kind = "scorch"
+size = 2.4
+seed_state = 1364138424
+
+[node name="Mark6" type="Node3D" parent="Marks" unique_id=539317826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 372)
+script = ExtResource("4_3s3yp")
+size = 0.9
+seed_state = 530665929
+
+[node name="Mark7" type="Node3D" parent="Marks" unique_id=130490867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 380)
+script = ExtResource("4_3s3yp")
+kind = "drag"
+size = 1.2
+direction = 90.0
+seed_state = 2026880827
+
+[node name="Mark8" type="Node3D" parent="Marks" unique_id=1244040855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 242)
+script = ExtResource("4_3s3yp")
+kind = "puddle"
+size = 2.2
+seed_state = 2824596033
+
+[node name="Mark9" type="Node3D" parent="Marks" unique_id=37134899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 300)
+script = ExtResource("4_3s3yp")
+kind = "crack"
+size = 1.6
+direction = 0.0
+seed_state = 428927950
+
+[node name="Mark10" type="Node3D" parent="Marks" unique_id=1252556470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 340)
+script = ExtResource("4_3s3yp")
+size = 0.9
+seed_state = 1981614368
+
+[node name="Mark11" type="Node3D" parent="Marks" unique_id=2114633638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0, 320)
+script = ExtResource("4_3s3yp")
+kind = "stain"
+size = 1.5
+seed_state = 1655327337
+
+[node name="Mark12" type="Node3D" parent="Marks" unique_id=1630294691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 336, 0, 100)
+script = ExtResource("4_3s3yp")
+kind = "oil"
+size = 1.4
+seed_state = 2687580908
+
+[node name="Spawns" type="Node3D" parent="." unique_id=2125923953]
+
+[node name="Spawn1" type="Node3D" parent="Spawns" unique_id=2138804165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0.05, 270)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("runner")
+area = "courtyards"
+patrol = PackedVector3Array(20, 0, 10)
+chance = 0.7
+
+[node name="Spawn2" type="Node3D" parent="Spawns" unique_id=1980027540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 0.05, 275)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("runner")
+area = "courtyards"
+patrol = PackedVector3Array(20, 0, 10)
+chance = 0.6
+
+[node name="Spawn3" type="Node3D" parent="Spawns" unique_id=1105205523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0.05, 280)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("stalker")
+area = "courtyards"
+chance = 0.5
+
+[node name="Spawn4" type="Node3D" parent="Spawns" unique_id=643448824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 0.05, 340)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("runner")
+area = "field"
+patrol = PackedVector3Array(20, 0, 10, -20, 0, 10)
+chance = 0.5
+
+[node name="Spawn5" type="Node3D" parent="Spawns" unique_id=1625365307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 0.05, 330)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("stalker")
+area = "field"
+chance = 0.4
+
+[node name="Spawn6" type="Node3D" parent="Spawns" unique_id=1976341174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330, 0.05, 150)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("runner")
+area = "road"
+patrol = PackedVector3Array(-4, 0, 50)
+chance = 0.5
+
+[node name="Spawn7" type="Node3D" parent="Spawns" unique_id=80121183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292, 0.05, 350)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("runner")
+area = "road"
+patrol = PackedVector3Array(-4, 0, 30)
+chance = 0.5
+
+[node name="Spawn8" type="Node3D" parent="Spawns" unique_id=797303360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.05, 220)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("stalker")
+area = "west"
+chance = 0.4
+
+[node name="Spawn9" type="Node3D" parent="Spawns" unique_id=1355471082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 316, 0.05, 366)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("scavenger")
+area = "ramp_bay"
+patrol = PackedVector3Array(4, 0, 14)
+chance = 0.7
+
+[node name="Spawn10" type="Node3D" parent="Spawns" unique_id=2073124844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 348, 0.05, 322)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("scavenger")
+area = "rd_yard"
+patrol = PackedVector3Array(-8, 0, -10)
+chance = 0.6
+
+[node name="Spawn11" type="Node3D" parent="Spawns" unique_id=2063745658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 368, 0.05, 200)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("scavenger")
+area = "rd_yard"
+chance = 0.5
+
+[node name="Spawn12" type="Node3D" parent="Spawns" unique_id=539862556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 380, 0.05, 60)
+script = ExtResource("5_xlinq")
+kinds = PackedStringArray("runner")
+area = "garage"
+patrol = PackedVector3Array(20, 0, 0)
+chance = 0.5
+
+[node name="Records" type="Node3D" parent="." unique_id=425000506]
+
+[node name="Record1" type="Node3D" parent="Records" unique_id=1707959406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 130)
+script = ExtResource("6_kptpo")
+record_id = "eidolon_evac"
+model = "board"
+
+[node name="Record2" type="Node3D" parent="Records" unique_id=1826713636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 400)
+script = ExtResource("6_kptpo")
+record_id = "eidolon_lockdown"
+model = "terminal"
+
+[node name="MapData" type="Node3D" parent="." unique_id=1018847637]
+
+[node name="Road1" type="Node3D" parent="MapData" unique_id=1649770941]
+script = ExtResource("7_fbi1k")
+points = PackedVector2Array(365, 95, 330, 200, 318, 228, 310, 300, 283, 313, 288, 380, 318, 420)
+width = 8.0
+color = Color(0.42, 0.42, 0.4, 1)
+
+[node name="Road2" type="Node3D" parent="MapData" unique_id=1733765680]
+script = ExtResource("7_fbi1k")
+points = PackedVector2Array(318, 420, 360, 448, 395, 462)
+width = 8.0
+color = Color(0.42, 0.42, 0.4, 1)
+
+[node name="Road3" type="Node3D" parent="MapData" unique_id=1467746822]
+script = ExtResource("7_fbi1k")
+points = PackedVector2Array(110, 239, 60, 220, 20, 160, 8, 118)
+width = 8.0
+color = Color(0.42, 0.42, 0.4, 1)
+
+[node name="Road4" type="Node3D" parent="MapData" unique_id=354358368]
+script = ExtResource("7_fbi1k")
+points = PackedVector2Array(283, 313, 180, 340, 57, 330)
+width = 8.0
+color = Color(0.42, 0.42, 0.4, 1)
+
+[node name="EidolonHQ" type="Node3D" parent="MapData" unique_id=1544019469]
+script = ExtResource("8_hwdmr")
+title = "Eidolon HQ"
+size = Vector2(169, 168)
+color = Color(0.4, 0.42, 0.45, 1)
+
+[node name="EidolonHQPoi" type="Node3D" parent="MapData" unique_id=477884114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 194.5, 0, 155)
+script = ExtResource("9_2v53i")
+title = "Eidolon HQ"
+
+[node name="ParkingGarage" type="Node3D" parent="MapData" unique_id=406442932]
+script = ExtResource("8_hwdmr")
+title = "Parking Garage"
+size = Vector2(120, 59)
+color = Color(0.4, 0.42, 0.45, 1)
+
+[node name="ParkingGaragePoi" type="Node3D" parent="MapData" unique_id=1621931846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 410, 0, 65.5)
+script = ExtResource("9_2v53i")
+title = "Parking Garage"
+
+[node name="R&DPrototype" type="Node3D" parent="MapData" unique_id=1967045280]
+script = ExtResource("8_hwdmr")
+title = "R&D Prototype"
+size = Vector2(132, 131)
+color = Color(0.4, 0.42, 0.45, 1)
+
+[node name="R&DPrototypePoi" type="Node3D" parent="MapData" unique_id=576213565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404, 0, 239.5)
+script = ExtResource("9_2v53i")
+title = "R&D Prototype"
+
+[node name="SecurityOperations" type="Node3D" parent="MapData" unique_id=571523782]
+script = ExtResource("8_hwdmr")
+title = "Security Operations"
+size = Vector2(90, 78)
+color = Color(0.4, 0.42, 0.45, 1)
+
+[node name="SecurityOperationsPoi" type="Node3D" parent="MapData" unique_id=931457017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 341, 0, 419)
+script = ExtResource("9_2v53i")
+title = "Security Operations"
+
+[node name="Pond1" type="Node3D" parent="MapData" unique_id=96111631]
+script = ExtResource("8_hwdmr")
+title = "Water"
+size = Vector2(220, 130)
+color = Color(0.16, 0.24, 0.26, 1)
+
+[node name="Pond2" type="Node3D" parent="MapData" unique_id=1624909180]
+script = ExtResource("8_hwdmr")
+title = "Water"
+size = Vector2(65, 60)
+color = Color(0.16, 0.24, 0.26, 1)
+
+[node name="Pond3" type="Node3D" parent="MapData" unique_id=949874764]
+script = ExtResource("8_hwdmr")
+title = "Water"
+size = Vector2(14, 37)
+color = Color(0.16, 0.24, 0.26, 1)

@@ -53,6 +53,7 @@ SOURCES = {
 	"swishes": ("Swishes Sound Pack", "artisticdude", "CC0", OGA + "swishes-sound-pack"),
 	"heartbeat": ("Heartbeat sounds", "bart", "CC0", OGA + "heartbeat-sounds"),
 	"grunts": ("grunts of male death and pain", "thebardofblasphemy", "CC0", OGA + "grunts-male-death-and-pain"),
+	"npc_voice": ("Aggressive NPC sounds \"Hey\", \"I will kill you\"", "mujtaba-io", "CC0", OGA + "aggressive-npc-sounds-hey-i-will-kill-you"),
 	"zipper": ("Zipper", "AntumDeluge", "CC0", OGA + "zipper"),
 	"static": ("Frequency Static Sound Effects", "bretbernhoft", "CC0", OGA + "frequency-static-sound-effects"),
 	"beep": ("Beep Tone Sound SFX", "qubodup", "CC0", OGA + "beep-tone-sound-sfx"),
@@ -79,6 +80,7 @@ BASE = {
 	"combat150": "oga/150-combat-sound-effects/150gameeffectsounds_x/01_combat_melee",
 	"swishes": "oga/swishes-sound-pack/swishes_x/swishes",
 	"heartbeat": "oga/heartbeat-sounds", "grunts": "oga/grunts-male-death-and-pain",
+	"npc_voice": "oga/aggressive-npc-sounds-hey-i-will-kill-you",
 	"zipper": "oga/zipper", "static": "oga/frequency-static-sound-effects",
 	"beep": "oga/beep-tone-sound-sfx", "wind_loop": "oga/wind-whoosh-loop",
 	"buzz": "oga/electric-buzz", "dungeon": "oga/loopable-dungeon-ambience",
@@ -154,6 +156,7 @@ RECIPES = {
 		"impact_punch_heavy_001_48kHz_16bit_0.54s_fb104b0a_s02.wav",
 		"impact_punch_heavy_002_48kHz_16bit_0.46s_565485a1_s02.wav"]] + [("k_scifi", "lowFrequency_explosion_001.ogg", {})]),
 	"infected_death": ("infected", 0.0, False, many("creature2", "die_%02d.ogg", range(1, 5)) + many("zombies", "zombie-%d.wav", [16, 17])),
+	"scav_rush_bark": ("scavengers", -2.0, False, [("npc_voice", "hey_aggressive_mujtaba.wav", {"peak": -3.0})]),
 	"swipe": ("infected", -2.0, False, many("swishes", "swish-%d.wav", range(1, 7))),
 	# ---- world
 	"door_open": ("world", -2.0, False, [("k_rpg", "doorOpen_1.ogg", {}), ("k_rpg", "doorOpen_2.ogg", {}), ("k_rpg", "creak1.ogg", {}), ("k_rpg", "creak2.ogg", {})]),

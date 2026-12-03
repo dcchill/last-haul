@@ -1,0 +1,1732 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="1_hcw07"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/eidolon/meshes/eidolon_tree_border.res" id="2_w0nrv"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="3_mdkiq"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_5033n"]
+points = PackedVector3Array(0, -0.05, 0, 0, 9, 0, 520, -0.05, 0, 520, 9, 0, 520, -0.05, -5, 520, 9, -5, 0, -0.05, -5, 0, 9, -5)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_07o1h"]
+points = PackedVector3Array(520, -0.05, 0, 520, 9, 0, 520, -0.05, 470, 520, 9, 470, 525, -0.05, 470, 525, 9, 470, 525, -0.05, 0, 525, 9, 0)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_yuoey"]
+points = PackedVector3Array(520, -0.05, 470, 520, 9, 470, 0, -0.05, 470, 0, 9, 470, 0, -0.05, 475, 0, 9, 475, 520, -0.05, 475, 520, 9, 475)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_pktwl"]
+points = PackedVector3Array(0, -0.05, 470, 0, 9, 470, 0, -0.05, 0, 0, 9, 0, -5, -0.05, 0, -5, 9, 0, -5, -0.05, 470, -5, 9, 470)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d71xu"]
+size = Vector3(522, 29, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vc10u"]
+size = Vector3(522, 29, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uw2kr"]
+size = Vector3(1, 29, 470)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jm70s"]
+size = Vector3(1, 29, 470)
+
+[node name="Barriers" type="Node3D" unique_id=721526150]
+
+[node name="TreeBody" type="StaticBody3D" parent="." unique_id=991941102]
+collision_mask = 0
+metadata/surface = "wood"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="TreeBand1" type="CollisionShape3D" parent="TreeBody" unique_id=86685992]
+shape = SubResource("ConvexPolygonShape3D_5033n")
+
+[node name="TreeBand2" type="CollisionShape3D" parent="TreeBody" unique_id=1407345736]
+shape = SubResource("ConvexPolygonShape3D_07o1h")
+
+[node name="TreeBand3" type="CollisionShape3D" parent="TreeBody" unique_id=874264741]
+shape = SubResource("ConvexPolygonShape3D_yuoey")
+
+[node name="TreeBand4" type="CollisionShape3D" parent="TreeBody" unique_id=1634727913]
+shape = SubResource("ConvexPolygonShape3D_pktwl")
+
+[node name="TreeScatter" type="Node3D" parent="." unique_id=1599299518]
+
+[node name="Tree1" type="Node3D" parent="TreeScatter" unique_id=574861496]
+transform = Transform3D(-0.8578682, 0, 0.5138698, 0, 1, 0, -0.5138698, 0, -0.8578682, 513.3652, 0, 67.57875)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree2" type="Node3D" parent="TreeScatter" unique_id=5772598]
+transform = Transform3D(0.97209275, 0, -0.23459686, 0, 1, 0, 0.23459686, 0, 0.97209275, 1.422043, 0, 147.28123)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree3" type="Node3D" parent="TreeScatter" unique_id=209557941]
+transform = Transform3D(0.91659826, 0, -0.39980957, 0, 1, 0, 0.39980957, 0, 0.91659826, 469.9011, 0, 4.56701)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree4" type="Node3D" parent="TreeScatter" unique_id=1568511165]
+transform = Transform3D(0.5431753, 0, 0.83961934, 0, 1, 0, -0.83961934, 0, 0.5431753, 17.959757, 0, 450.74457)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree5" type="Node3D" parent="TreeScatter" unique_id=2012928251]
+transform = Transform3D(0.5761999, 0, 0.8173088, 0, 1, 0, -0.8173088, 0, 0.5761999, 17.800028, 0, 244.64615)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree6" type="Node3D" parent="TreeScatter" unique_id=524631642]
+transform = Transform3D(-0.88362104, 0, 0.46820274, 0, 1, 0, -0.46820274, 0, -0.88362104, 459.70038, 0, 448.01575)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree7" type="Node3D" parent="TreeScatter" unique_id=1055594575]
+transform = Transform3D(0.7400561, 0, -0.6725452, 0, 1, 0, 0.6725452, 0, 0.7400561, 505.1346, 0, 221.95743)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree8" type="Node3D" parent="TreeScatter" unique_id=1353337670]
+transform = Transform3D(0.9807315, 0, -0.19536054, 0, 1, 0, 0.19536054, 0, 0.9807315, 196.01718, 0, 21.677193)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree9" type="Node3D" parent="TreeScatter" unique_id=1494199068]
+transform = Transform3D(0.53837866, 0, -0.84270304, 0, 1, 0, 0.84270304, 0, 0.53837866, 13.705157, 0, 43.571636)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree10" type="Node3D" parent="TreeScatter" unique_id=172386745]
+transform = Transform3D(0.11867433, 0, -0.9929332, 0, 1, 0, 0.9929332, 0, 0.11867433, 512.1538, 0, 417.12958)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree11" type="Node3D" parent="TreeScatter" unique_id=1662002540]
+transform = Transform3D(-0.40197077, 0, -0.9156525, 0, 1, 0, 0.9156525, 0, -0.40197077, 504.38623, 0, 466.6821)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree12" type="Node3D" parent="TreeScatter" unique_id=917697059]
+transform = Transform3D(-0.65384424, 0, -0.75662917, 0, 1, 0, 0.75662917, 0, -0.65384424, 10.110727, 0, 419.29718)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree13" type="Node3D" parent="TreeScatter" unique_id=1655808998]
+transform = Transform3D(0.8130502, 0, -0.58219355, 0, 1, 0, 0.58219355, 0, 0.8130502, 33.741207, 0, 21.324436)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree14" type="Node3D" parent="TreeScatter" unique_id=126175695]
+transform = Transform3D(-0.6498966, 0, 0.76002264, 0, 1, 0, -0.76002264, 0, -0.6498966, 17.920885, 0, 367.8772)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree15" type="Node3D" parent="TreeScatter" unique_id=153255218]
+transform = Transform3D(-0.344234, 0, -0.9388839, 0, 1, 0, 0.9388839, 0, -0.344234, 15.472652, 0, 375.81308)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree16" type="Node3D" parent="TreeScatter" unique_id=2063689420]
+transform = Transform3D(-0.9720534, 0, -0.23475981, 0, 1, 0, 0.23475981, 0, -0.9720534, 253.48103, 0, 9.659168)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree17" type="Node3D" parent="TreeScatter" unique_id=689674192]
+transform = Transform3D(0.42873982, 0, 0.903428, 0, 1, 0, -0.903428, 0, 0.42873982, 95.57087, 0, 9.38102)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree18" type="Node3D" parent="TreeScatter" unique_id=1256311184]
+transform = Transform3D(0.9266214, 0, -0.37599578, 0, 1, 0, 0.37599578, 0, 0.9266214, 510.0035, 0, 19.448168)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree19" type="Node3D" parent="TreeScatter" unique_id=1801174667]
+transform = Transform3D(0.04248438, 0, -0.9990971, 0, 1, 0, 0.9990971, 0, 0.04248438, 503.93033, 0, 10.951289)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree20" type="Node3D" parent="TreeScatter" unique_id=1299705915]
+transform = Transform3D(0.5113534, 0, -0.8593705, 0, 1, 0, 0.8593705, 0, 0.5113534, 227.68555, 0, 450.04614)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree21" type="Node3D" parent="TreeScatter" unique_id=433517048]
+transform = Transform3D(0.9062206, 0, -0.42280513, 0, 1, 0, 0.42280513, 0, 0.9062206, 476.8779, 0, 467.49338)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree22" type="Node3D" parent="TreeScatter" unique_id=1557050818]
+transform = Transform3D(0.22311087, 0, 0.9747931, 0, 1, 0, -0.9747931, 0, 0.22311087, 2.7128782, 0, 18.467472)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree23" type="Node3D" parent="TreeScatter" unique_id=1194812952]
+transform = Transform3D(-0.9325143, 0, 0.36113307, 0, 1, 0, -0.36113307, 0, -0.9325143, 11.747708, 0, 10.49411)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree24" type="Node3D" parent="TreeScatter" unique_id=1610277116]
+transform = Transform3D(0.32308283, 0, -0.94637066, 0, 1, 0, 0.94637066, 0, 0.32308283, 0.9563259, 0, 139.07236)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree25" type="Node3D" parent="TreeScatter" unique_id=152129163]
+transform = Transform3D(0.62226236, 0, -0.7828088, 0, 1, 0, 0.7828088, 0, 0.62226236, 10.418639, 0, 307.53137)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree26" type="Node3D" parent="TreeScatter" unique_id=380826702]
+transform = Transform3D(-0.49834073, 0, 0.86698127, 0, 1, 0, -0.86698127, 0, -0.49834073, 177.41644, 0, 466.48395)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree27" type="Node3D" parent="TreeScatter" unique_id=939328582]
+transform = Transform3D(0.78740776, 0, -0.6164325, 0, 1, 0, 0.6164325, 0, 0.78740776, 49.60344, 0, 449.2808)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree28" type="Node3D" parent="TreeScatter" unique_id=1080176959]
+transform = Transform3D(-0.99155706, 0, 0.12967129, 0, 1, 0, -0.12967129, 0, -0.99155706, 458.38373, 0, 18.652699)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree29" type="Node3D" parent="TreeScatter" unique_id=72876867]
+transform = Transform3D(-0.9887737, 0, 0.14942093, 0, 1, 0, -0.14942093, 0, -0.9887737, 16.165638, 0, 415.97882)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree30" type="Node3D" parent="TreeScatter" unique_id=1548241146]
+transform = Transform3D(-0.8879634, 0, 0.45991415, 0, 1, 0, -0.45991415, 0, -0.8879634, 501.13913, 0, 132.01947)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree31" type="Node3D" parent="TreeScatter" unique_id=2130188641]
+transform = Transform3D(-0.56330395, 0, -0.8262497, 0, 1, 0, 0.8262497, 0, -0.56330395, 82.471855, 0, 3.3829)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree32" type="Node3D" parent="TreeScatter" unique_id=1182021930]
+transform = Transform3D(-0.98278606, 0, -0.18474728, 0, 1, 0, 0.18474728, 0, -0.98278606, 6.7004914, 0, 10.141259)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree33" type="Node3D" parent="TreeScatter" unique_id=1195833853]
+transform = Transform3D(-0.9580799, 0, 0.2865013, 0, 1, 0, -0.2865013, 0, -0.9580799, 517.90857, 0, 22.187956)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree34" type="Node3D" parent="TreeScatter" unique_id=1311546612]
+transform = Transform3D(0.27882043, 0, -0.96034324, 0, 1, 0, 0.96034324, 0, 0.27882043, 347.06808, 0, 460.1059)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree35" type="Node3D" parent="TreeScatter" unique_id=362843147]
+transform = Transform3D(0.09057568, 0, 0.9958896, 0, 1, 0, -0.9958896, 0, 0.09057568, 305.68533, 0, 12.602165)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree36" type="Node3D" parent="TreeScatter" unique_id=1297177999]
+transform = Transform3D(0.8048782, 0, -0.5934401, 0, 1, 0, 0.5934401, 0, 0.8048782, 255.57974, 0, 4.030106)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree37" type="Node3D" parent="TreeScatter" unique_id=2122953851]
+transform = Transform3D(-0.92618495, 0, 0.3770695, 0, 1, 0, -0.3770695, 0, -0.92618495, 71.66871, 0, 9.98118)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree38" type="Node3D" parent="TreeScatter" unique_id=1825537623]
+transform = Transform3D(-0.3871686, 0, -0.92200893, 0, 1, 0, 0.92200893, 0, -0.3871686, 4.640599, 0, 60.315727)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree39" type="Node3D" parent="TreeScatter" unique_id=1377309222]
+transform = Transform3D(-0.30776834, 0, -0.9514613, 0, 1, 0, 0.9514613, 0, -0.30776834, 500.2856, 0, 304.99347)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree40" type="Node3D" parent="TreeScatter" unique_id=84761353]
+transform = Transform3D(-0.40100524, 0, 0.91607577, 0, 1, 0, -0.91607577, 0, -0.40100524, 6.420148, 0, 443.92303)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree41" type="Node3D" parent="TreeScatter" unique_id=1962735047]
+transform = Transform3D(-0.8416312, 0, -0.5400527, 0, 1, 0, 0.5400527, 0, -0.8416312, 256.2147, 0, 462.87415)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree42" type="Node3D" parent="TreeScatter" unique_id=1389954709]
+transform = Transform3D(0.9728028, 0, -0.23163475, 0, 1, 0, 0.23163475, 0, 0.9728028, 258.13806, 0, 469.52286)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree43" type="Node3D" parent="TreeScatter" unique_id=1392471556]
+transform = Transform3D(-0.5963229, 0, 0.8027447, 0, 1, 0, -0.8027447, 0, -0.5963229, 35.64365, 0, 461.28058)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree44" type="Node3D" parent="TreeScatter" unique_id=1389815340]
+transform = Transform3D(-0.39648235, 0, 0.91804236, 0, 1, 0, -0.91804236, 0, -0.39648235, 270.8645, 0, 457.42603)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree45" type="Node3D" parent="TreeScatter" unique_id=582068775]
+transform = Transform3D(0.99388075, 0, 0.110458404, 0, 1, 0, -0.110458404, 0, 0.99388075, 14.315674, 0, 27.095058)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree46" type="Node3D" parent="TreeScatter" unique_id=2082137393]
+transform = Transform3D(0.16689608, 0, -0.9859745, 0, 1, 0, 0.9859745, 0, 0.16689608, 66.44554, 0, 453.67642)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree47" type="Node3D" parent="TreeScatter" unique_id=296941885]
+transform = Transform3D(-0.54872006, 0, -0.83600616, 0, 1, 0, 0.83600616, 0, -0.54872006, 19.892235, 0, 39.962124)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree48" type="Node3D" parent="TreeScatter" unique_id=1458976686]
+transform = Transform3D(-0.8704688, 0, 0.4922236, 0, 1, 0, -0.4922236, 0, -0.8704688, 5.4756427, 0, 331.68695)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree49" type="Node3D" parent="TreeScatter" unique_id=1269795484]
+transform = Transform3D(-0.5219444, 0, 0.8529795, 0, 1, 0, -0.8529795, 0, -0.5219444, 516.1192, 0, 27.808249)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree50" type="Node3D" parent="TreeScatter" unique_id=167039838]
+transform = Transform3D(0.6423844, 0, 0.76638263, 0, 1, 0, -0.76638263, 0, 0.6423844, 486.06198, 0, 460.9252)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree51" type="Node3D" parent="TreeScatter" unique_id=497727539]
+transform = Transform3D(-0.38597146, 0, 0.92251074, 0, 1, 0, -0.92251074, 0, -0.38597146, 14.938402, 0, 274.32535)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree52" type="Node3D" parent="TreeScatter" unique_id=839243563]
+transform = Transform3D(-0.50500184, 0, -0.86311823, 0, 1, 0, 0.86311823, 0, -0.50500184, 497.972, 0, 453.64398)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree53" type="Node3D" parent="TreeScatter" unique_id=740997150]
+transform = Transform3D(-0.3544222, 0, -0.9350855, 0, 1, 0, 0.9350855, 0, -0.3544222, 233.22672, 0, 456.30087)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree54" type="Node3D" parent="TreeScatter" unique_id=817119841]
+transform = Transform3D(0.62076306, 0, 0.7839982, 0, 1, 0, -0.7839982, 0, 0.62076306, 331.6977, 0, 453.4363)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree55" type="Node3D" parent="TreeScatter" unique_id=1718489092]
+transform = Transform3D(0.9788721, 0, -0.20447345, 0, 1, 0, 0.20447345, 0, 0.9788721, 326.58615, 0, 452.37012)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree56" type="Node3D" parent="TreeScatter" unique_id=2065852946]
+transform = Transform3D(-0.89801705, 0, -0.4399606, 0, 1, 0, 0.4399606, 0, -0.89801705, 471.31744, 0, 2.273942)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree57" type="Node3D" parent="TreeScatter" unique_id=1156433226]
+transform = Transform3D(-0.3387575, 0, 0.94087374, 0, 1, 0, -0.94087374, 0, -0.3387575, 515.6191, 0, 369.79596)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree58" type="Node3D" parent="TreeScatter" unique_id=391017699]
+transform = Transform3D(-0.9909003, 0, -0.13459818, 0, 1, 0, 0.13459818, 0, -0.9909003, 410.4922, 0, 17.404898)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree59" type="Node3D" parent="TreeScatter" unique_id=960279771]
+transform = Transform3D(0.9413171, 0, -0.33752358, 0, 1, 0, 0.33752358, 0, 0.9413171, 19.877363, 0, 387.80344)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree60" type="Node3D" parent="TreeScatter" unique_id=317184952]
+transform = Transform3D(-0.9800041, 0, -0.19897743, 0, 1, 0, 0.19897743, 0, -0.9800041, 314.98303, 0, 461.66156)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree61" type="Node3D" parent="TreeScatter" unique_id=1085091350]
+transform = Transform3D(0.98651576, 0, 0.16366643, 0, 1, 0, -0.16366643, 0, 0.98651576, 236.30098, 0, 2.8983967)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree62" type="Node3D" parent="TreeScatter" unique_id=161178058]
+transform = Transform3D(0.36031505, 0, -0.9328307, 0, 1, 0, 0.9328307, 0, 0.36031505, 464.46548, 0, 451.3869)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree63" type="Node3D" parent="TreeScatter" unique_id=34106510]
+transform = Transform3D(0.32931992, 0, -0.9442184, 0, 1, 0, 0.9442184, 0, 0.32931992, 502.31464, 0, 51.68206)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree64" type="Node3D" parent="TreeScatter" unique_id=988292203]
+transform = Transform3D(0.99981207, 0, 0.019386804, 0, 1, 0, -0.019386804, 0, 0.99981207, 426.39017, 0, 460.88043)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree65" type="Node3D" parent="TreeScatter" unique_id=1184325692]
+transform = Transform3D(-0.37265313, 0, -0.9279707, 0, 1, 0, 0.9279707, 0, -0.37265313, 18.21293, 0, 364.87283)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree66" type="Node3D" parent="TreeScatter" unique_id=1475837420]
+transform = Transform3D(0.3554226, 0, -0.93470573, 0, 1, 0, 0.93470573, 0, 0.3554226, 18.201513, 0, 2.2899287)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree67" type="Node3D" parent="TreeScatter" unique_id=430099457]
+transform = Transform3D(-0.9839384, 0, -0.17850849, 0, 1, 0, 0.17850849, 0, -0.9839384, 248.07077, 0, 450.91013)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree68" type="Node3D" parent="TreeScatter" unique_id=1345040675]
+transform = Transform3D(-0.8431417, 0, 0.5376915, 0, 1, 0, -0.5376915, 0, -0.8431417, 417.55582, 0, 2.6132414)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree69" type="Node3D" parent="TreeScatter" unique_id=922827813]
+transform = Transform3D(0.4343792, 0, -0.9007301, 0, 1, 0, 0.9007301, 0, 0.4343792, 326.72717, 0, 18.885935)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree70" type="Node3D" parent="TreeScatter" unique_id=232088725]
+transform = Transform3D(-0.4739121, 0, -0.88057214, 0, 1, 0, 0.88057214, 0, -0.4739121, 19.91113, 0, 422.60974)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree71" type="Node3D" parent="TreeScatter" unique_id=971833906]
+transform = Transform3D(0.66217047, 0, -0.74935323, 0, 1, 0, 0.74935323, 0, 0.66217047, 171.27759, 0, 462.67377)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree72" type="Node3D" parent="TreeScatter" unique_id=1461216565]
+transform = Transform3D(0.8998608, 0, 0.43617716, 0, 1, 0, -0.43617716, 0, 0.8998608, 326.96967, 0, 15.884323)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree73" type="Node3D" parent="TreeScatter" unique_id=398419335]
+transform = Transform3D(-0.3868441, 0, -0.9221451, 0, 1, 0, 0.9221451, 0, -0.3868441, 489.56638, 0, 451.23465)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree74" type="Node3D" parent="TreeScatter" unique_id=332575222]
+transform = Transform3D(-0.7371638, 0, 0.67571414, 0, 1, 0, -0.67571414, 0, -0.7371638, 18.958473, 0, 20.822914)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree75" type="Node3D" parent="TreeScatter" unique_id=1680136136]
+transform = Transform3D(0.96818817, 0, -0.25022334, 0, 1, 0, 0.25022334, 0, 0.96818817, 172.94376, 0, 12.356383)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree76" type="Node3D" parent="TreeScatter" unique_id=742201967]
+transform = Transform3D(-0.355676, 0, 0.93460935, 0, 1, 0, -0.93460935, 0, -0.355676, 98.70988, 0, 1.0537945)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree77" type="Node3D" parent="TreeScatter" unique_id=768250785]
+transform = Transform3D(0.15144174, 0, -0.9884662, 0, 1, 0, 0.9884662, 0, 0.15144174, 34.842888, 0, 448.50266)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree78" type="Node3D" parent="TreeScatter" unique_id=751711134]
+transform = Transform3D(0.7225798, 0, 0.6912875, 0, 1, 0, -0.6912875, 0, 0.7225798, 327.79556, 0, 5.352734)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree79" type="Node3D" parent="TreeScatter" unique_id=1966116733]
+transform = Transform3D(0.40008885, 0, 0.91647637, 0, 1, 0, -0.91647637, 0, 0.40008885, 388.73984, 0, 16.606812)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree80" type="Node3D" parent="TreeScatter" unique_id=1272768315]
+transform = Transform3D(-0.90710574, 0, 0.42090276, 0, 1, 0, -0.42090276, 0, -0.90710574, 183.54063, 0, 458.23096)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree81" type="Node3D" parent="TreeScatter" unique_id=2063896021]
+transform = Transform3D(-0.62295187, 0, 0.7822602, 0, 1, 0, -0.7822602, 0, -0.62295187, 517.2572, 0, 460.88696)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree82" type="Node3D" parent="TreeScatter" unique_id=1390481670]
+transform = Transform3D(0.88753164, 0, -0.46074674, 0, 1, 0, 0.46074674, 0, 0.88753164, 518.37146, 0, 269.36865)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree83" type="Node3D" parent="TreeScatter" unique_id=1849876982]
+transform = Transform3D(-0.6330163, 0, 0.7741385, 0, 1, 0, -0.7741385, 0, -0.6330163, 492.28604, 0, 18.542559)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree84" type="Node3D" parent="TreeScatter" unique_id=2014766611]
+transform = Transform3D(0.32113907, 0, 0.94703203, 0, 1, 0, -0.94703203, 0, 0.32113907, 20.57503, 0, 250.13701)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree85" type="Node3D" parent="TreeScatter" unique_id=788467926]
+transform = Transform3D(-0.7643712, 0, 0.6447764, 0, 1, 0, -0.6447764, 0, -0.7643712, 14.045857, 0, 93.475)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree86" type="Node3D" parent="TreeScatter" unique_id=1688046083]
+transform = Transform3D(-0.96535766, 0, 0.26093033, 0, 1, 0, -0.26093033, 0, -0.96535766, 500.34103, 0, 39.665928)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree87" type="Node3D" parent="TreeScatter" unique_id=215163901]
+transform = Transform3D(0.42479113, 0, 0.9052914, 0, 1, 0, -0.9052914, 0, 0.42479113, 202.8774, 0, 466.33035)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree88" type="Node3D" parent="TreeScatter" unique_id=1784184927]
+transform = Transform3D(0.044223618, 0, 0.99902165, 0, 1, 0, -0.99902165, 0, 0.044223618, 507.0556, 0, 21.17049)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree89" type="Node3D" parent="TreeScatter" unique_id=544589106]
+transform = Transform3D(0.008885278, 0, -0.99996054, 0, 1, 0, 0.99996054, 0, 0.008885278, 517.88226, 0, 22.7119)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree90" type="Node3D" parent="TreeScatter" unique_id=739876959]
+transform = Transform3D(-0.85825473, 0, 0.51322395, 0, 1, 0, -0.51322395, 0, -0.85825473, 0.0896232, 0, 219.99251)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree91" type="Node3D" parent="TreeScatter" unique_id=957367034]
+transform = Transform3D(-0.8836492, 0, 0.46814966, 0, 1, 0, -0.46814966, 0, -0.8836492, 432.82617, 0, 17.994974)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree92" type="Node3D" parent="TreeScatter" unique_id=434537366]
+transform = Transform3D(-0.8782097, 0, 0.47827575, 0, 1, 0, -0.47827575, 0, -0.8782097, 492.93152, 0, 462.2986)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree93" type="Node3D" parent="TreeScatter" unique_id=333208052]
+transform = Transform3D(0.41312405, 0, -0.91067475, 0, 1, 0, 0.91067475, 0, 0.41312405, 10.402809, 0, 263.43353)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree94" type="Node3D" parent="TreeScatter" unique_id=378490406]
+transform = Transform3D(-0.91402954, 0, 0.4056477, 0, 1, 0, -0.4056477, 0, -0.91402954, 504.75064, 0, 192.02887)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree95" type="Node3D" parent="TreeScatter" unique_id=489832038]
+transform = Transform3D(-0.97282606, 0, -0.23153712, 0, 1, 0, 0.23153712, 0, -0.97282606, 289.45932, 0, 464.50363)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree96" type="Node3D" parent="TreeScatter" unique_id=910462412]
+transform = Transform3D(0.24632011, 0, 0.9691885, 0, 1, 0, -0.9691885, 0, 0.24632011, 499.3519, 0, 146.48608)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree97" type="Node3D" parent="TreeScatter" unique_id=1944332865]
+transform = Transform3D(0.14967923, 0, 0.9887346, 0, 1, 0, -0.9887346, 0, 0.14967923, 478.26978, 0, 16.999178)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree98" type="Node3D" parent="TreeScatter" unique_id=1822165073]
+transform = Transform3D(-0.9715862, 0, 0.23668577, 0, 1, 0, -0.23668577, 0, -0.9715862, 288.83658, 0, 19.25216)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree99" type="Node3D" parent="TreeScatter" unique_id=620321158]
+transform = Transform3D(0.99055725, 0, -0.13709985, 0, 1, 0, 0.13709985, 0, 0.99055725, 386.99744, 0, 5.981152)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree100" type="Node3D" parent="TreeScatter" unique_id=2147041142]
+transform = Transform3D(0.94834805, 0, -0.31723177, 0, 1, 0, 0.31723177, 0, 0.94834805, 513.94336, 0, 198.27425)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree101" type="Node3D" parent="TreeScatter" unique_id=1475166833]
+transform = Transform3D(-0.7267678, 0, 0.6868833, 0, 1, 0, -0.6868833, 0, -0.7267678, 463.82977, 0, 463.9239)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree102" type="Node3D" parent="TreeScatter" unique_id=1242334410]
+transform = Transform3D(0.8128851, 0, 0.5824241, 0, 1, 0, -0.5824241, 0, 0.8128851, 324.09668, 0, 4.3474927)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree103" type="Node3D" parent="TreeScatter" unique_id=545296521]
+transform = Transform3D(-0.12652598, 0, 0.99196327, 0, 1, 0, -0.99196327, 0, -0.12652598, 131.15375, 0, 467.93723)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree104" type="Node3D" parent="TreeScatter" unique_id=1425893899]
+transform = Transform3D(0.30229542, 0, -0.9532143, 0, 1, 0, 0.9532143, 0, 0.30229542, 508.07486, 0, 249.80077)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree105" type="Node3D" parent="TreeScatter" unique_id=1048711360]
+transform = Transform3D(-0.24399108, 0, 0.96977746, 0, 1, 0, -0.96977746, 0, -0.24399108, 205.98866, 0, 18.634937)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree106" type="Node3D" parent="TreeScatter" unique_id=1454999901]
+transform = Transform3D(0.30218044, 0, -0.95325077, 0, 1, 0, 0.95325077, 0, 0.30218044, 2.0712087, 0, 449.6329)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree107" type="Node3D" parent="TreeScatter" unique_id=726670007]
+transform = Transform3D(0.72352755, 0, -0.6902955, 0, 1, 0, 0.6902955, 0, 0.72352755, 20.08973, 0, 422.01215)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree108" type="Node3D" parent="TreeScatter" unique_id=409767018]
+transform = Transform3D(-0.9225784, 0, -0.38580975, 0, 1, 0, 0.38580975, 0, -0.9225784, 13.720893, 0, 452.025)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree109" type="Node3D" parent="TreeScatter" unique_id=1066453974]
+transform = Transform3D(-0.8250834, 0, 0.565011, 0, 1, 0, -0.565011, 0, -0.8250834, 20.428879, 0, 246.817)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree110" type="Node3D" parent="TreeScatter" unique_id=455485671]
+transform = Transform3D(0.8984199, 0, -0.4391374, 0, 1, 0, 0.4391374, 0, 0.8984199, 430.40485, 0, 468.537)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree111" type="Node3D" parent="TreeScatter" unique_id=1428265376]
+transform = Transform3D(0.98899317, 0, 0.14796102, 0, 1, 0, -0.14796102, 0, 0.98899317, 283.37704, 0, 13.611895)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree112" type="Node3D" parent="TreeScatter" unique_id=1465248508]
+transform = Transform3D(0.5607076, 0, -0.8280139, 0, 1, 0, 0.8280139, 0, 0.5607076, 293.14383, 0, 452.6883)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree113" type="Node3D" parent="TreeScatter" unique_id=735801227]
+transform = Transform3D(-0.9967064, 0, 0.0810942, 0, 1, 0, -0.0810942, 0, -0.9967064, 517.80524, 0, 300.89127)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree114" type="Node3D" parent="TreeScatter" unique_id=1500923766]
+transform = Transform3D(-0.9200951, 0, 0.39169505, 0, 1, 0, -0.39169505, 0, -0.9200951, 501.13986, 0, 67.49177)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree115" type="Node3D" parent="TreeScatter" unique_id=97322530]
+transform = Transform3D(0.7298447, 0, -0.683613, 0, 1, 0, 0.683613, 0, 0.7298447, 490.18784, 0, 16.253704)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree116" type="Node3D" parent="TreeScatter" unique_id=1665347891]
+transform = Transform3D(0.01667275, 0, 0.999861, 0, 1, 0, -0.999861, 0, 0.01667275, 5.727665, 0, 42.40899)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree117" type="Node3D" parent="TreeScatter" unique_id=612805430]
+transform = Transform3D(-0.65105057, 0, -0.7590344, 0, 1, 0, 0.7590344, 0, -0.65105057, 503.4207, 0, 250.24467)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree118" type="Node3D" parent="TreeScatter" unique_id=599286182]
+transform = Transform3D(-0.9072167, 0, -0.42066348, 0, 1, 0, 0.42066348, 0, -0.9072167, 242.8034, 0, 4.669047)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree119" type="Node3D" parent="TreeScatter" unique_id=458074199]
+transform = Transform3D(0.7551981, 0, 0.65549666, 0, 1, 0, -0.65549666, 0, 0.7551981, 511.8034, 0, 260.5832)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree120" type="Node3D" parent="TreeScatter" unique_id=888187566]
+transform = Transform3D(-0.73510695, 0, 0.67795116, 0, 1, 0, -0.67795116, 0, -0.73510695, 371.26767, 0, 13.921542)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree121" type="Node3D" parent="TreeScatter" unique_id=367476319]
+transform = Transform3D(0.4922521, 0, -0.8704527, 0, 1, 0, 0.8704527, 0, 0.4922521, 5.9358187, 0, 438.70816)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree122" type="Node3D" parent="TreeScatter" unique_id=1685824475]
+transform = Transform3D(0.8293434, 0, 0.55873924, 0, 1, 0, -0.55873924, 0, 0.8293434, 72.10461, 0, 459.4151)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree123" type="Node3D" parent="TreeScatter" unique_id=1146241376]
+transform = Transform3D(0.9666597, 0, -0.2560644, 0, 1, 0, 0.2560644, 0, 0.9666597, 155.12424, 0, 465.29794)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree124" type="Node3D" parent="TreeScatter" unique_id=2053313286]
+transform = Transform3D(0.40198994, 0, 0.91564405, 0, 1, 0, -0.91564405, 0, 0.40198994, 21.78882, 0, 7.237264)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree125" type="Node3D" parent="TreeScatter" unique_id=1438037580]
+transform = Transform3D(-0.79491746, 0, 0.6067175, 0, 1, 0, -0.6067175, 0, -0.79491746, 134.85252, 0, 460.78662)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree126" type="Node3D" parent="TreeScatter" unique_id=2009181233]
+transform = Transform3D(0.9060618, 0, 0.42314532, 0, 1, 0, -0.42314532, 0, 0.9060618, 17.738726, 0, 469.8281)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree127" type="Node3D" parent="TreeScatter" unique_id=2035300037]
+transform = Transform3D(0.99073416, 0, 0.13581531, 0, 1, 0, -0.13581531, 0, 0.99073416, 2.414614, 0, 2.0369158)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree128" type="Node3D" parent="TreeScatter" unique_id=1038034787]
+transform = Transform3D(0.18873002, 0, 0.982029, 0, 1, 0, -0.982029, 0, 0.18873002, 19.910484, 0, 352.89734)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree129" type="Node3D" parent="TreeScatter" unique_id=946691766]
+transform = Transform3D(-0.57237536, 0, 0.81999177, 0, 1, 0, -0.81999177, 0, -0.57237536, 8.644708, 0, 381.11377)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree130" type="Node3D" parent="TreeScatter" unique_id=254123423]
+transform = Transform3D(0.9944904, 0, -0.10482788, 0, 1, 0, 0.10482788, 0, 0.9944904, 7.5301576, 0, 369.54547)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree131" type="Node3D" parent="TreeScatter" unique_id=2655449]
+transform = Transform3D(0.92779833, 0, -0.37308216, 0, 1, 0, 0.37308216, 0, 0.92779833, 3.4824252, 0, 458.56757)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree132" type="Node3D" parent="TreeScatter" unique_id=1321138722]
+transform = Transform3D(-0.96574223, 0, 0.25950328, 0, 1, 0, -0.25950328, 0, -0.96574223, 15.855073, 0, 2.1432378)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree133" type="Node3D" parent="TreeScatter" unique_id=483685543]
+transform = Transform3D(-0.6333695, 0, -0.7738495, 0, 1, 0, 0.7738495, 0, -0.6333695, 414.3266, 0, 6.7730913)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree134" type="Node3D" parent="TreeScatter" unique_id=1309264527]
+transform = Transform3D(0.027574338, 0, 0.9996198, 0, 1, 0, -0.9996198, 0, 0.027574338, 365.96494, 0, 465.3071)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree135" type="Node3D" parent="TreeScatter" unique_id=1451722930]
+transform = Transform3D(0.9409097, 0, -0.3386576, 0, 1, 0, 0.3386576, 0, 0.9409097, 55.24119, 0, 15.5776415)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree136" type="Node3D" parent="TreeScatter" unique_id=1450635861]
+transform = Transform3D(-0.6914615, 0, -0.7224133, 0, 1, 0, 0.7224133, 0, -0.6914615, 514.214, 0, 296.53278)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree137" type="Node3D" parent="TreeScatter" unique_id=1337497271]
+transform = Transform3D(-0.7366358, 0, -0.6762896, 0, 1, 0, 0.6762896, 0, -0.7366358, 16.154074, 0, 360.22217)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree138" type="Node3D" parent="TreeScatter" unique_id=720135017]
+transform = Transform3D(0.9997045, 0, -0.024309449, 0, 1, 0, 0.024309449, 0, 0.9997045, 399.3371, 0, 15.677731)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree139" type="Node3D" parent="TreeScatter" unique_id=2092935719]
+transform = Transform3D(-0.4701501, 0, 0.8825865, 0, 1, 0, -0.8825865, 0, -0.4701501, 294.38885, 0, 12.112948)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree140" type="Node3D" parent="TreeScatter" unique_id=761265025]
+transform = Transform3D(-0.74803966, 0, -0.663654, 0, 1, 0, 0.663654, 0, -0.74803966, 18.90606, 0, 457.6788)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree141" type="Node3D" parent="TreeScatter" unique_id=289413712]
+transform = Transform3D(0.1589686, 0, 0.98728365, 0, 1, 0, -0.98728365, 0, 0.1589686, 460.25967, 0, 10.5344925)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree142" type="Node3D" parent="TreeScatter" unique_id=1106642618]
+transform = Transform3D(-0.90286726, 0, 0.42991945, 0, 1, 0, -0.42991945, 0, -0.90286726, 10.536191, 0, 299.51822)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree143" type="Node3D" parent="TreeScatter" unique_id=1446982433]
+transform = Transform3D(0.55028844, 0, 0.83497465, 0, 1, 0, -0.83497465, 0, 0.55028844, 421.14337, 0, 2.8099473)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree144" type="Node3D" parent="TreeScatter" unique_id=1078663726]
+transform = Transform3D(-0.9901113, 0, -0.1402841, 0, 1, 0, 0.1402841, 0, -0.9901113, 139.206, 0, 461.77966)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree145" type="Node3D" parent="TreeScatter" unique_id=1812361952]
+transform = Transform3D(-0.65185237, 0, 0.7583459, 0, 1, 0, -0.7583459, 0, -0.65185237, 25.675156, 0, 464.59134)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree146" type="Node3D" parent="TreeScatter" unique_id=175182677]
+transform = Transform3D(0.16544785, 0, -0.9862185, 0, 1, 0, 0.9862185, 0, 0.16544785, 6.3741283, 0, 400.32993)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree147" type="Node3D" parent="TreeScatter" unique_id=1218371355]
+transform = Transform3D(0.93797725, 0, -0.34669673, 0, 1, 0, 0.34669673, 0, 0.93797725, 501.4368, 0, 10.182673)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree148" type="Node3D" parent="TreeScatter" unique_id=1477186562]
+transform = Transform3D(0.0193755, 0, 0.9998123, 0, 1, 0, -0.9998123, 0, 0.0193755, 504.1187, 0, 420.8032)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree149" type="Node3D" parent="TreeScatter" unique_id=1173303678]
+transform = Transform3D(-0.97693753, 0, -0.21352538, 0, 1, 0, 0.21352538, 0, -0.97693753, 10.762148, 0, 405.95435)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree150" type="Node3D" parent="TreeScatter" unique_id=1762058244]
+transform = Transform3D(-0.9897762, 0, -0.1426292, 0, 1, 0, 0.1426292, 0, -0.9897762, 2.2941008, 0, 77.2684)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree151" type="Node3D" parent="TreeScatter" unique_id=1329383995]
+transform = Transform3D(0.73742044, 0, -0.67543405, 0, 1, 0, 0.67543405, 0, 0.73742044, 411.13318, 0, 21.398045)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree152" type="Node3D" parent="TreeScatter" unique_id=1123247773]
+transform = Transform3D(-0.42216018, 0, 0.90652126, 0, 1, 0, -0.90652126, 0, -0.42216018, 2.5654862, 0, 394.63705)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree153" type="Node3D" parent="TreeScatter" unique_id=595296928]
+transform = Transform3D(0.82458115, 0, -0.5657437, 0, 1, 0, 0.5657437, 0, 0.82458115, 47.362267, 0, 18.859297)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree154" type="Node3D" parent="TreeScatter" unique_id=661393039]
+transform = Transform3D(0.46443057, 0, 0.8856095, 0, 1, 0, -0.8856095, 0, 0.46443057, 10.693091, 0, 241.42213)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree155" type="Node3D" parent="TreeScatter" unique_id=965302544]
+transform = Transform3D(0.8874957, 0, 0.46081597, 0, 1, 0, -0.46081597, 0, 0.8874957, 508.48456, 0, 7.409789)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree156" type="Node3D" parent="TreeScatter" unique_id=575719464]
+transform = Transform3D(-0.6550806, 0, 0.75555897, 0, 1, 0, -0.75555897, 0, -0.6550806, 507.81378, 0, 237.42365)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree157" type="Node3D" parent="TreeScatter" unique_id=2135777563]
+transform = Transform3D(-0.32416388, 0, 0.94600093, 0, 1, 0, -0.94600093, 0, -0.32416388, 267.2028, 0, 9.352465)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree158" type="Node3D" parent="TreeScatter" unique_id=1655964003]
+transform = Transform3D(0.49070486, 0, 0.87132585, 0, 1, 0, -0.87132585, 0, 0.49070486, 11.965168, 0, 246.55347)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree159" type="Node3D" parent="TreeScatter" unique_id=1602641792]
+transform = Transform3D(-0.05674964, 0, 0.99838847, 0, 1, 0, -0.99838847, 0, -0.05674964, 18.650892, 0, 7.531751)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree160" type="Node3D" parent="TreeScatter" unique_id=1475644728]
+transform = Transform3D(0.20172033, 0, -0.97944313, 0, 1, 0, 0.97944313, 0, 0.20172033, 30.01301, 0, 455.18182)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree161" type="Node3D" parent="TreeScatter" unique_id=233108591]
+transform = Transform3D(0.09583668, 0, -0.9953971, 0, 1, 0, 0.9953971, 0, 0.09583668, 11.460301, 0, 292.53052)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree162" type="Node3D" parent="TreeScatter" unique_id=1920512796]
+transform = Transform3D(-0.97848666, 0, -0.20631006, 0, 1, 0, 0.20631006, 0, -0.97848666, 95.571594, 0, 455.6128)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree163" type="Node3D" parent="TreeScatter" unique_id=999224836]
+transform = Transform3D(0.49902117, 0, 0.8665898, 0, 1, 0, -0.8665898, 0, 0.49902117, 4.6933722, 0, 49.50484)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree164" type="Node3D" parent="TreeScatter" unique_id=1052703266]
+transform = Transform3D(0.9470456, 0, -0.3210991, 0, 1, 0, 0.3210991, 0, 0.9470456, 16.519522, 0, 304.62222)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree165" type="Node3D" parent="TreeScatter" unique_id=1248480490]
+transform = Transform3D(0.53459764, 0, 0.8451067, 0, 1, 0, -0.8451067, 0, 0.53459764, 17.355473, 0, 84.80458)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree166" type="Node3D" parent="TreeScatter" unique_id=1891515211]
+transform = Transform3D(0.17649269, 0, -0.9843019, 0, 1, 0, 0.9843019, 0, 0.17649269, 49.942326, 0, 464.17615)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree167" type="Node3D" parent="TreeScatter" unique_id=316180992]
+transform = Transform3D(-0.033554498, 0, 0.9994369, 0, 1, 0, -0.9994369, 0, -0.033554498, 498.29324, 0, 341.17203)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree168" type="Node3D" parent="TreeScatter" unique_id=174762754]
+transform = Transform3D(-0.5440443, 0, -0.8390565, 0, 1, 0, 0.8390565, 0, -0.5440443, 245.53906, 0, 18.257252)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree169" type="Node3D" parent="TreeScatter" unique_id=1555631607]
+transform = Transform3D(0.08256611, 0, -0.9965856, 0, 1, 0, 0.9965856, 0, 0.08256611, 514.3159, 0, 361.15326)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree170" type="Node3D" parent="TreeScatter" unique_id=575233475]
+transform = Transform3D(0.87733173, 0, -0.4798844, 0, 1, 0, 0.4798844, 0, 0.87733173, 155.78276, 0, 13.415634)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree171" type="Node3D" parent="TreeScatter" unique_id=60222465]
+transform = Transform3D(0.78266585, 0, 0.6224421, 0, 1, 0, -0.6224421, 0, 0.78266585, 506.6786, 0, 389.40155)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree172" type="Node3D" parent="TreeScatter" unique_id=1908836987]
+transform = Transform3D(0.47168082, 0, 0.88176936, 0, 1, 0, -0.88176936, 0, 0.47168082, 367.77438, 0, 467.0789)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree173" type="Node3D" parent="TreeScatter" unique_id=473517691]
+transform = Transform3D(0.64404637, 0, 0.76498646, 0, 1, 0, -0.76498646, 0, 0.64404637, 434.73267, 0, 456.93182)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree174" type="Node3D" parent="TreeScatter" unique_id=1720017214]
+transform = Transform3D(0.74005735, 0, -0.67254376, 0, 1, 0, 0.67254376, 0, 0.74005735, 240.54306, 0, 449.57333)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree175" type="Node3D" parent="TreeScatter" unique_id=1153023451]
+transform = Transform3D(-0.7932063, 0, 0.60895306, 0, 1, 0, -0.60895306, 0, -0.7932063, 511.86594, 0, 407.3126)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree176" type="Node3D" parent="TreeScatter" unique_id=418042198]
+transform = Transform3D(-0.492509, 0, -0.8703073, 0, 1, 0, 0.8703073, 0, -0.492509, 113.196785, 0, 20.050817)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree177" type="Node3D" parent="TreeScatter" unique_id=1380646707]
+transform = Transform3D(-0.91072875, 0, 0.41300496, 0, 1, 0, -0.41300496, 0, -0.91072875, 515.0201, 0, 384.62585)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree178" type="Node3D" parent="TreeScatter" unique_id=1248395575]
+transform = Transform3D(-0.6499979, 0, 0.759936, 0, 1, 0, -0.759936, 0, -0.6499979, 200.92534, 0, 466.37802)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree179" type="Node3D" parent="TreeScatter" unique_id=484306798]
+transform = Transform3D(-0.9944301, 0, 0.10539771, 0, 1, 0, -0.10539771, 0, -0.9944301, 13.690178, 0, 35.7948)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree180" type="Node3D" parent="TreeScatter" unique_id=985806299]
+transform = Transform3D(-0.9483384, 0, 0.31726056, 0, 1, 0, -0.31726056, 0, -0.9483384, 517.89874, 0, 49.653217)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree181" type="Node3D" parent="TreeScatter" unique_id=28072707]
+transform = Transform3D(0.55114925, 0, 0.8344067, 0, 1, 0, -0.8344067, 0, 0.55114925, 330.45813, 0, 1.5929923)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree182" type="Node3D" parent="TreeScatter" unique_id=948114027]
+transform = Transform3D(-0.4947707, 0, -0.86902356, 0, 1, 0, 0.86902356, 0, -0.4947707, 153.1321, 0, 10.516282)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree183" type="Node3D" parent="TreeScatter" unique_id=529985740]
+transform = Transform3D(0.29389626, 0, 0.9558373, 0, 1, 0, -0.9558373, 0, 0.29389626, 476.98053, 0, 465.52115)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree184" type="Node3D" parent="TreeScatter" unique_id=1142887942]
+transform = Transform3D(-0.8349445, 0, -0.5503342, 0, 1, 0, 0.5503342, 0, -0.8349445, 508.23273, 0, 383.25687)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree185" type="Node3D" parent="TreeScatter" unique_id=486188175]
+transform = Transform3D(-0.8000818, 0, 0.59989095, 0, 1, 0, -0.59989095, 0, -0.8000818, 505.65576, 0, 180.41222)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree186" type="Node3D" parent="TreeScatter" unique_id=1660386207]
+transform = Transform3D(-0.9573646, 0, 0.2888824, 0, 1, 0, -0.2888824, 0, -0.9573646, 46.1408, 0, 449.50772)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree187" type="Node3D" parent="TreeScatter" unique_id=894602704]
+transform = Transform3D(-0.9999275, 0, -0.012038982, 0, 1, 0, 0.012038982, 0, -0.9999275, 109.54589, 0, 9.517264)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree188" type="Node3D" parent="TreeScatter" unique_id=356565426]
+transform = Transform3D(0.7083597, 0, 0.7058517, 0, 1, 0, -0.7058517, 0, 0.7083597, 477.60403, 0, 463.11438)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree189" type="Node3D" parent="TreeScatter" unique_id=1094917879]
+transform = Transform3D(0.4576335, 0, -0.8891409, 0, 1, 0, 0.8891409, 0, 0.4576335, 1.3514242, 0, 108.15869)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree190" type="Node3D" parent="TreeScatter" unique_id=88931382]
+transform = Transform3D(-0.70245314, 0, -0.71173, 0, 1, 0, 0.71173, 0, -0.70245314, 99.17807, 0, 4.796397)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree191" type="Node3D" parent="TreeScatter" unique_id=1161030654]
+transform = Transform3D(0.99542946, 0, -0.09549997, 0, 1, 0, 0.09549997, 0, 0.99542946, 507.15677, 0, 248.1267)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree192" type="Node3D" parent="TreeScatter" unique_id=1705184783]
+transform = Transform3D(-0.05471737, 0, -0.9985019, 0, 1, 0, 0.9985019, 0, -0.05471737, 517.34985, 0, 11.675259)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree193" type="Node3D" parent="TreeScatter" unique_id=730483533]
+transform = Transform3D(-0.33072156, 0, -0.9437284, 0, 1, 0, 0.9437284, 0, -0.33072156, 80.43217, 0, 462.54297)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree194" type="Node3D" parent="TreeScatter" unique_id=109307264]
+transform = Transform3D(-0.8014932, 0, -0.5980038, 0, 1, 0, 0.5980038, 0, -0.8014932, 89.454765, 0, 457.89166)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree195" type="Node3D" parent="TreeScatter" unique_id=19698972]
+transform = Transform3D(-0.020576738, 0, 0.9997883, 0, 1, 0, -0.9997883, 0, -0.020576738, 3.1219301, 0, 284.02167)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree196" type="Node3D" parent="TreeScatter" unique_id=1403492803]
+transform = Transform3D(0.9350357, 0, -0.35455358, 0, 1, 0, 0.35455358, 0, 0.9350357, 316.10034, 0, 454.04895)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree197" type="Node3D" parent="TreeScatter" unique_id=895748387]
+transform = Transform3D(-0.9795891, 0, 0.20101029, 0, 1, 0, -0.20101029, 0, -0.9795891, 15.360503, 0, 334.19287)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree198" type="Node3D" parent="TreeScatter" unique_id=943889993]
+transform = Transform3D(0.5671698, 0, 0.8236009, 0, 1, 0, -0.8236009, 0, 0.5671698, 517.5939, 0, 18.81614)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree199" type="Node3D" parent="TreeScatter" unique_id=866530274]
+transform = Transform3D(0.9965517, 0, 0.08297407, 0, 1, 0, -0.08297407, 0, 0.9965517, 506.7397, 0, 15.970623)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree200" type="Node3D" parent="TreeScatter" unique_id=158386655]
+transform = Transform3D(-0.43457803, 0, -0.90063417, 0, 1, 0, 0.90063417, 0, -0.43457803, 501.2931, 0, 313.17694)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree201" type="Node3D" parent="TreeScatter" unique_id=1711714510]
+transform = Transform3D(0.9978345, 0, -0.06577443, 0, 1, 0, 0.06577443, 0, 0.9978345, 518.3774, 0, 311.23703)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree202" type="Node3D" parent="TreeScatter" unique_id=1709727329]
+transform = Transform3D(0.14439328, 0, 0.9895204, 0, 1, 0, -0.9895204, 0, 0.14439328, 17.004227, 0, 175.99136)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree203" type="Node3D" parent="TreeScatter" unique_id=395609006]
+transform = Transform3D(-0.9785845, 0, -0.20584533, 0, 1, 0, 0.20584533, 0, -0.9785845, 173.49358, 0, 1.0817457)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree204" type="Node3D" parent="TreeScatter" unique_id=2131009638]
+transform = Transform3D(-0.73464584, 0, -0.6784508, 0, 1, 0, 0.6784508, 0, -0.73464584, 5.8020554, 0, 181.77553)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree205" type="Node3D" parent="TreeScatter" unique_id=2140338041]
+transform = Transform3D(0.4531331, 0, -0.8914429, 0, 1, 0, 0.8914429, 0, 0.4531331, 519.60126, 0, 469.50067)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree206" type="Node3D" parent="TreeScatter" unique_id=1305248702]
+transform = Transform3D(0.9893069, 0, -0.14584862, 0, 1, 0, 0.14584862, 0, 0.9893069, 501.2671, 0, 243.08601)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree207" type="Node3D" parent="TreeScatter" unique_id=150930624]
+transform = Transform3D(0.9711794, 0, -0.23834969, 0, 1, 0, 0.23834969, 0, 0.9711794, 24.047245, 0, 8.8205595)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree208" type="Node3D" parent="TreeScatter" unique_id=1142481341]
+transform = Transform3D(-0.9604755, 0, 0.27836442, 0, 1, 0, -0.27836442, 0, -0.9604755, 0.2769395, 0, 218.34767)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree209" type="Node3D" parent="TreeScatter" unique_id=1763501769]
+transform = Transform3D(0.18888302, 0, 0.9819996, 0, 1, 0, -0.9819996, 0, 0.18888302, 510.14758, 0, 53.527573)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree210" type="Node3D" parent="TreeScatter" unique_id=741341383]
+transform = Transform3D(0.015868487, 0, -0.9998741, 0, 1, 0, 0.9998741, 0, 0.015868487, 194.51079, 0, 4.6528864)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree211" type="Node3D" parent="TreeScatter" unique_id=1189113869]
+transform = Transform3D(-0.37498122, 0, -0.9270324, 0, 1, 0, 0.9270324, 0, -0.37498122, 2.0553637, 0, 420.40698)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree212" type="Node3D" parent="TreeScatter" unique_id=1575787852]
+transform = Transform3D(-0.9664202, 0, 0.2569671, 0, 1, 0, -0.2569671, 0, -0.9664202, 476.57413, 0, 469.786)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree213" type="Node3D" parent="TreeScatter" unique_id=745944262]
+transform = Transform3D(-0.9229489, 0, 0.3849225, 0, 1, 0, -0.3849225, 0, -0.9229489, 505.24167, 0, 279.777)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree214" type="Node3D" parent="TreeScatter" unique_id=919347005]
+transform = Transform3D(-0.84875727, 0, -0.5287827, 0, 1, 0, 0.5287827, 0, -0.84875727, 498.37067, 0, 238.06215)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree215" type="Node3D" parent="TreeScatter" unique_id=135843382]
+transform = Transform3D(-0.34195688, 0, -0.9397156, 0, 1, 0, 0.9397156, 0, -0.34195688, 265.43372, 0, 461.2949)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree216" type="Node3D" parent="TreeScatter" unique_id=104428809]
+transform = Transform3D(0.17050612, 0, 0.9853566, 0, 1, 0, -0.9853566, 0, 0.17050612, 13.414829, 0, 10.019642)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree217" type="Node3D" parent="TreeScatter" unique_id=1547768858]
+transform = Transform3D(0.72602046, 0, -0.6876731, 0, 1, 0, 0.6876731, 0, 0.72602046, 510.1705, 0, 332.28574)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree218" type="Node3D" parent="TreeScatter" unique_id=1521602655]
+transform = Transform3D(0.5836412, 0, -0.81201166, 0, 1, 0, 0.81201166, 0, 0.5836412, 39.110626, 0, 452.07855)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree219" type="Node3D" parent="TreeScatter" unique_id=87368369]
+transform = Transform3D(-0.35896778, 0, -0.93334997, 0, 1, 0, 0.93334997, 0, -0.35896778, 510.3465, 0, 191.32178)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree220" type="Node3D" parent="TreeScatter" unique_id=1291672501]
+transform = Transform3D(0.52942723, 0, 0.84835535, 0, 1, 0, -0.84835535, 0, 0.52942723, 415.84335, 0, 456.35587)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree221" type="Node3D" parent="TreeScatter" unique_id=20391528]
+transform = Transform3D(0.9864021, 0, -0.16434996, 0, 1, 0, 0.16434996, 0, 0.9864021, 102.146645, 0, 14.840079)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree222" type="Node3D" parent="TreeScatter" unique_id=1888209657]
+transform = Transform3D(-0.55919915, 0, 0.8290334, 0, 1, 0, -0.8290334, 0, -0.55919915, 1.5293522, 0, 184.66415)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree223" type="Node3D" parent="TreeScatter" unique_id=245893216]
+transform = Transform3D(0.9544173, 0, 0.29847553, 0, 1, 0, -0.29847553, 0, 0.9544173, 3.6936824, 0, 458.23715)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree224" type="Node3D" parent="TreeScatter" unique_id=1552587910]
+transform = Transform3D(-0.7775991, 0, 0.6287604, 0, 1, 0, -0.6287604, 0, -0.7775991, 41.044697, 0, 14.587349)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree225" type="Node3D" parent="TreeScatter" unique_id=1133965736]
+transform = Transform3D(0.7511397, 0, 0.66014326, 0, 1, 0, -0.66014326, 0, 0.7511397, 145.51508, 0, 1.1033894)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree226" type="Node3D" parent="TreeScatter" unique_id=964935365]
+transform = Transform3D(0.95415455, 0, -0.29931435, 0, 1, 0, 0.29931435, 0, 0.95415455, 53.93729, 0, 454.61108)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree227" type="Node3D" parent="TreeScatter" unique_id=663112576]
+transform = Transform3D(0.9075828, 0, -0.41987318, 0, 1, 0, 0.41987318, 0, 0.9075828, 56.977783, 0, 11.148471)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree228" type="Node3D" parent="TreeScatter" unique_id=434771985]
+transform = Transform3D(0.2015658, 0, 0.97947496, 0, 1, 0, -0.97947496, 0, 0.2015658, 4.9438157, 0, 205.56781)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree229" type="Node3D" parent="TreeScatter" unique_id=1399131769]
+transform = Transform3D(-0.8315772, 0, 0.5554092, 0, 1, 0, -0.5554092, 0, -0.8315772, 52.39027, 0, 20.584702)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree230" type="Node3D" parent="TreeScatter" unique_id=1542959722]
+transform = Transform3D(0.9788581, 0, 0.20454042, 0, 1, 0, -0.20454042, 0, 0.9788581, 43.85673, 0, 453.5028)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree231" type="Node3D" parent="TreeScatter" unique_id=127648605]
+transform = Transform3D(-0.98903805, 0, 0.14766088, 0, 1, 0, -0.14766088, 0, -0.98903805, 514.6477, 0, 124.3881)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree232" type="Node3D" parent="TreeScatter" unique_id=1089678922]
+transform = Transform3D(0.28750807, 0, 0.9577782, 0, 1, 0, -0.9577782, 0, 0.28750807, 494.80014, 0, 5.1059995)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree233" type="Node3D" parent="TreeScatter" unique_id=1632314496]
+transform = Transform3D(-0.034949325, 0, -0.9993891, 0, 1, 0, 0.9993891, 0, -0.034949325, 55.168602, 0, 10.19228)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree234" type="Node3D" parent="TreeScatter" unique_id=719774180]
+transform = Transform3D(0.9953008, 0, -0.0968313, 0, 1, 0, 0.0968313, 0, 0.9953008, 2.8218105, 0, 373.34457)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree235" type="Node3D" parent="TreeScatter" unique_id=126021076]
+transform = Transform3D(-0.52047706, 0, -0.8538757, 0, 1, 0, 0.8538757, 0, -0.52047706, 435.6423, 0, 11.5196)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree236" type="Node3D" parent="TreeScatter" unique_id=1876302297]
+transform = Transform3D(-0.42758095, 0, 0.9039771, 0, 1, 0, -0.9039771, 0, -0.42758095, 464.97833, 0, 463.33817)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree237" type="Node3D" parent="TreeScatter" unique_id=1009924689]
+transform = Transform3D(0.6063152, 0, -0.7952244, 0, 1, 0, 0.7952244, 0, 0.6063152, 20.514616, 0, 331.60583)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree238" type="Node3D" parent="TreeScatter" unique_id=1644955667]
+transform = Transform3D(0.17576861, 0, 0.9844315, 0, 1, 0, -0.9844315, 0, 0.17576861, 129.58066, 0, 462.53198)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree239" type="Node3D" parent="TreeScatter" unique_id=363274211]
+transform = Transform3D(0.24788074, 0, -0.96879053, 0, 1, 0, 0.96879053, 0, 0.24788074, 212.71996, 0, 449.13266)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree240" type="Node3D" parent="TreeScatter" unique_id=1145228244]
+transform = Transform3D(-0.35518944, 0, -0.9347943, 0, 1, 0, 0.9347943, 0, -0.35518944, 318.38968, 0, 12.135147)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree241" type="Node3D" parent="TreeScatter" unique_id=509110243]
+transform = Transform3D(0.8038245, 0, -0.5948665, 0, 1, 0, 0.5948665, 0, 0.8038245, 7.1565, 0, 212.07516)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree242" type="Node3D" parent="TreeScatter" unique_id=1524710603]
+transform = Transform3D(-0.31249246, 0, -0.94992024, 0, 1, 0, 0.94992024, 0, -0.31249246, 3.3313158, 0, 5.8747253)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree243" type="Node3D" parent="TreeScatter" unique_id=192809430]
+transform = Transform3D(0.2211443, 0, -0.9752411, 0, 1, 0, 0.9752411, 0, 0.2211443, 130.70341, 0, 15.188842)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree244" type="Node3D" parent="TreeScatter" unique_id=1551576689]
+transform = Transform3D(0.71633923, 0, -0.6977522, 0, 1, 0, 0.6977522, 0, 0.71633923, 498.11804, 0, 296.4957)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree245" type="Node3D" parent="TreeScatter" unique_id=1064799004]
+transform = Transform3D(0.12038905, 0, -0.9927268, 0, 1, 0, 0.9927268, 0, 0.12038905, 5.144257, 0, 242.33672)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree246" type="Node3D" parent="TreeScatter" unique_id=1967753626]
+transform = Transform3D(0.3776275, 0, 0.9259576, 0, 1, 0, -0.9259576, 0, 0.3776275, 187.02359, 0, 468.70013)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree247" type="Node3D" parent="TreeScatter" unique_id=1970548818]
+transform = Transform3D(0.9426625, 0, 0.33374757, 0, 1, 0, -0.33374757, 0, 0.9426625, 16.383175, 0, 234.72736)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree248" type="Node3D" parent="TreeScatter" unique_id=879506278]
+transform = Transform3D(-0.9992694, 0, -0.038218573, 0, 1, 0, 0.038218573, 0, -0.9992694, 439.55872, 0, 469.45496)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree249" type="Node3D" parent="TreeScatter" unique_id=1908235438]
+transform = Transform3D(0.48286623, 0, -0.87569416, 0, 1, 0, 0.87569416, 0, 0.48286623, 479.51294, 0, 21.329727)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree250" type="Node3D" parent="TreeScatter" unique_id=756049884]
+transform = Transform3D(-0.3593342, 0, 0.93320894, 0, 1, 0, -0.93320894, 0, -0.3593342, 0.6695925, 0, 221.37137)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree251" type="Node3D" parent="TreeScatter" unique_id=1765276703]
+transform = Transform3D(0.98039985, 0, -0.19701807, 0, 1, 0, 0.19701807, 0, 0.98039985, 228.3241, 0, 455.26166)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree252" type="Node3D" parent="TreeScatter" unique_id=81176648]
+transform = Transform3D(-0.6191556, 0, -0.78526837, 0, 1, 0, 0.78526837, 0, -0.6191556, 315.87125, 0, 16.62167)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree253" type="Node3D" parent="TreeScatter" unique_id=649953632]
+transform = Transform3D(0.48559707, 0, 0.87418276, 0, 1, 0, -0.87418276, 0, 0.48559707, 511.41895, 0, 467.36716)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree254" type="Node3D" parent="TreeScatter" unique_id=1491778408]
+transform = Transform3D(-0.7456956, 0, 0.6662868, 0, 1, 0, -0.6662868, 0, -0.7456956, 173.6947, 0, 461.62943)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree255" type="Node3D" parent="TreeScatter" unique_id=761512439]
+transform = Transform3D(0.94838434, 0, 0.31712317, 0, 1, 0, -0.31712317, 0, 0.94838434, 505.634, 0, 21.958546)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree256" type="Node3D" parent="TreeScatter" unique_id=79676597]
+transform = Transform3D(-0.10931505, 0, 0.9940072, 0, 1, 0, -0.9940072, 0, -0.10931505, 17.709637, 0, 347.51602)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree257" type="Node3D" parent="TreeScatter" unique_id=465911858]
+transform = Transform3D(-0.7213386, 0, -0.69258255, 0, 1, 0, 0.69258255, 0, -0.7213386, 3.0162177, 0, 240.24596)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree258" type="Node3D" parent="TreeScatter" unique_id=972387641]
+transform = Transform3D(-0.9739812, 0, -0.2266289, 0, 1, 0, 0.2266289, 0, -0.9739812, 485.88474, 0, 458.43726)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree259" type="Node3D" parent="TreeScatter" unique_id=867558299]
+transform = Transform3D(0.93953043, 0, 0.3424655, 0, 1, 0, -0.3424655, 0, 0.93953043, 232.78339, 0, 448.22916)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree260" type="Node3D" parent="TreeScatter" unique_id=400329796]
+transform = Transform3D(-0.9925753, 0, -0.12163186, 0, 1, 0, 0.12163186, 0, -0.9925753, 501.0611, 0, 399.0473)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree261" type="Node3D" parent="TreeScatter" unique_id=2084865697]
+transform = Transform3D(-0.7844754, 0, -0.62016, 0, 1, 0, 0.62016, 0, -0.7844754, 2.9874687, 0, 203.06088)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree262" type="Node3D" parent="TreeScatter" unique_id=1665975336]
+transform = Transform3D(0.71870184, 0, 0.6953184, 0, 1, 0, -0.6953184, 0, 0.71870184, 203.42647, 0, 19.678387)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree263" type="Node3D" parent="TreeScatter" unique_id=2057238853]
+transform = Transform3D(0.5684346, 0, -0.82272846, 0, 1, 0, 0.82272846, 0, 0.5684346, 5.217253, 0, 71.92638)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree264" type="Node3D" parent="TreeScatter" unique_id=1256252060]
+transform = Transform3D(-0.5931592, 0, 0.8050852, 0, 1, 0, -0.8050852, 0, -0.5931592, 55.60057, 0, 465.9094)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree265" type="Node3D" parent="TreeScatter" unique_id=1260356777]
+transform = Transform3D(0.2479912, 0, 0.9687623, 0, 1, 0, -0.9687623, 0, 0.2479912, 459.65848, 0, 14.036559)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree266" type="Node3D" parent="TreeScatter" unique_id=1956094990]
+transform = Transform3D(0.88861805, 0, -0.45864803, 0, 1, 0, 0.45864803, 0, 0.88861805, 32.746243, 0, 463.98795)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree267" type="Node3D" parent="TreeScatter" unique_id=1822823002]
+transform = Transform3D(-0.7829133, 0, -0.6221308, 0, 1, 0, 0.6221308, 0, -0.7829133, 511.29074, 0, 464.71918)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree268" type="Node3D" parent="TreeScatter" unique_id=1595527705]
+transform = Transform3D(-0.9901661, 0, 0.13989654, 0, 1, 0, -0.13989654, 0, -0.9901661, 208.61491, 0, 452.65613)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree269" type="Node3D" parent="TreeScatter" unique_id=1557883946]
+transform = Transform3D(0.12711565, 0, -0.9918879, 0, 1, 0, 0.9918879, 0, 0.12711565, 39.79485, 0, 10.590378)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree270" type="Node3D" parent="TreeScatter" unique_id=155643064]
+transform = Transform3D(-0.6601406, 0, -0.7511421, 0, 1, 0, 0.7511421, 0, -0.6601406, 514.57776, 0, 188.57953)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree271" type="Node3D" parent="TreeScatter" unique_id=1913618739]
+transform = Transform3D(0.64816993, 0, -0.7614957, 0, 1, 0, 0.7614957, 0, 0.64816993, 16.86606, 0, 345.33246)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree272" type="Node3D" parent="TreeScatter" unique_id=689235093]
+transform = Transform3D(-0.9761989, 0, -0.21687724, 0, 1, 0, 0.21687724, 0, -0.9761989, 0.8419461, 0, 343.6111)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree273" type="Node3D" parent="TreeScatter" unique_id=12817045]
+transform = Transform3D(-0.65588826, 0, -0.754858, 0, 1, 0, 0.754858, 0, -0.65588826, 503.39124, 0, 429.68396)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree274" type="Node3D" parent="TreeScatter" unique_id=519347073]
+transform = Transform3D(-0.78327155, 0, -0.6216797, 0, 1, 0, 0.6216797, 0, -0.78327155, 451.31683, 0, 464.1382)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree275" type="Node3D" parent="TreeScatter" unique_id=1954272379]
+transform = Transform3D(-0.902946, 0, -0.42975408, 0, 1, 0, 0.42975408, 0, -0.902946, 504.28925, 0, 168.02007)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree276" type="Node3D" parent="TreeScatter" unique_id=822658123]
+transform = Transform3D(-0.055860978, 0, -0.99843854, 0, 1, 0, 0.99843854, 0, -0.055860978, 513.55804, 0, 368.90826)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree277" type="Node3D" parent="TreeScatter" unique_id=641304012]
+transform = Transform3D(-0.5977147, 0, 0.8017089, 0, 1, 0, -0.8017089, 0, -0.5977147, 285.6993, 0, 458.779)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree278" type="Node3D" parent="TreeScatter" unique_id=1370406615]
+transform = Transform3D(0.19578785, 0, 0.98064625, 0, 1, 0, -0.98064625, 0, 0.19578785, 9.489426, 0, 390.47318)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree279" type="Node3D" parent="TreeScatter" unique_id=489972950]
+transform = Transform3D(0.99692416, 0, -0.078371964, 0, 1, 0, 0.078371964, 0, 0.99692416, 12.438089, 0, 49.395935)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree280" type="Node3D" parent="TreeScatter" unique_id=798687210]
+transform = Transform3D(-0.78677016, 0, 0.6172461, 0, 1, 0, -0.6172461, 0, -0.78677016, 298.77484, 0, 12.648024)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree281" type="Node3D" parent="TreeScatter" unique_id=1096345325]
+transform = Transform3D(-0.8666408, 0, -0.49893254, 0, 1, 0, 0.49893254, 0, -0.8666408, 507.33725, 0, 421.37207)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree282" type="Node3D" parent="TreeScatter" unique_id=1548843392]
+transform = Transform3D(-0.34155807, 0, -0.9398607, 0, 1, 0, 0.9398607, 0, -0.34155807, 94.52362, 0, 457.1803)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree283" type="Node3D" parent="TreeScatter" unique_id=62810218]
+transform = Transform3D(-0.8023103, 0, -0.5969072, 0, 1, 0, 0.5969072, 0, -0.8023103, 514.5364, 0, 468.4622)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree284" type="Node3D" parent="TreeScatter" unique_id=278478357]
+transform = Transform3D(-0.49555203, 0, -0.86857826, 0, 1, 0, 0.86857826, 0, -0.49555203, 513.4663, 0, 306.8733)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree285" type="Node3D" parent="TreeScatter" unique_id=237499361]
+transform = Transform3D(-0.9813708, 0, 0.1921232, 0, 1, 0, -0.1921232, 0, -0.9813708, 8.146925, 0, 75.53179)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree286" type="Node3D" parent="TreeScatter" unique_id=1766167569]
+transform = Transform3D(-0.20041758, 0, -0.9797106, 0, 1, 0, 0.9797106, 0, -0.20041758, 19.092949, 0, 311.77353)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree287" type="Node3D" parent="TreeScatter" unique_id=1466763069]
+transform = Transform3D(0.8142813, 0, 0.58047044, 0, 1, 0, -0.58047044, 0, 0.8142813, 14.676406, 0, 37.71095)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree288" type="Node3D" parent="TreeScatter" unique_id=1946016387]
+transform = Transform3D(0.8408862, 0, -0.541212, 0, 1, 0, 0.541212, 0, 0.8408862, 505.0292, 0, 17.037745)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree289" type="Node3D" parent="TreeScatter" unique_id=1304856412]
+transform = Transform3D(-0.24292904, 0, -0.9700441, 0, 1, 0, 0.9700441, 0, -0.24292904, 297.31686, 0, 5.219102)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree290" type="Node3D" parent="TreeScatter" unique_id=1786349913]
+transform = Transform3D(0.9023377, 0, -0.4310298, 0, 1, 0, 0.4310298, 0, 0.9023377, 3.6023278, 0, 195.35918)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree291" type="Node3D" parent="TreeScatter" unique_id=1171500827]
+transform = Transform3D(-0.17581047, 0, 0.98442405, 0, 1, 0, -0.98442405, 0, -0.17581047, 216.14853, 0, 468.76654)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree292" type="Node3D" parent="TreeScatter" unique_id=1401168343]
+transform = Transform3D(0.83896923, 0, 0.54417884, 0, 1, 0, -0.54417884, 0, 0.83896923, 19.24218, 0, 86.02425)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree293" type="Node3D" parent="TreeScatter" unique_id=1549207278]
+transform = Transform3D(-0.5134188, 0, -0.85813814, 0, 1, 0, 0.85813814, 0, -0.5134188, 507.60522, 0, 7.757379)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree294" type="Node3D" parent="TreeScatter" unique_id=1454897605]
+transform = Transform3D(-0.8049633, 0, 0.59332466, 0, 1, 0, -0.59332466, 0, -0.8049633, 252.11774, 0, 5.088763)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree295" type="Node3D" parent="TreeScatter" unique_id=1363511188]
+transform = Transform3D(-0.9336049, 0, 0.35830426, 0, 1, 0, -0.35830426, 0, -0.9336049, 215.11064, 0, 20.67086)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree296" type="Node3D" parent="TreeScatter" unique_id=1159622592]
+transform = Transform3D(0.39966768, 0, -0.91666013, 0, 1, 0, 0.91666013, 0, 0.39966768, 502.19577, 0, 455.81873)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree297" type="Node3D" parent="TreeScatter" unique_id=116197895]
+transform = Transform3D(-0.95706856, 0, 0.28986168, 0, 1, 0, -0.28986168, 0, -0.95706856, 1.2323024, 0, 365.42273)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree298" type="Node3D" parent="TreeScatter" unique_id=1957913950]
+transform = Transform3D(0.9980879, 0, -0.06181047, 0, 1, 0, 0.06181047, 0, 0.9980879, 309.23157, 0, 21.549557)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree299" type="Node3D" parent="TreeScatter" unique_id=1460115869]
+transform = Transform3D(0.81268585, 0, -0.5827021, 0, 1, 0, 0.5827021, 0, 0.81268585, 519.7095, 0, 363.6905)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree300" type="Node3D" parent="TreeScatter" unique_id=1814760068]
+transform = Transform3D(0.996645, 0, -0.08184596, 0, 1, 0, 0.08184596, 0, 0.996645, 14.635353, 0, 425.66895)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree301" type="Node3D" parent="TreeScatter" unique_id=111574590]
+transform = Transform3D(0.77210313, 0, -0.6354972, 0, 1, 0, 0.6354972, 0, 0.77210313, 11.060452, 0, 93.018486)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree302" type="Node3D" parent="TreeScatter" unique_id=1506386495]
+transform = Transform3D(0.40169662, 0, 0.9157728, 0, 1, 0, -0.9157728, 0, 0.40169662, 504.1937, 0, 457.26663)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree303" type="Node3D" parent="TreeScatter" unique_id=331761755]
+transform = Transform3D(-0.23669301, 0, -0.9715845, 0, 1, 0, 0.9715845, 0, -0.23669301, 518.24457, 0, 387.45532)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree304" type="Node3D" parent="TreeScatter" unique_id=1263774478]
+transform = Transform3D(0.9894348, 0, 0.14497864, 0, 1, 0, -0.14497864, 0, 0.9894348, 500.6979, 0, 322.23706)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree305" type="Node3D" parent="TreeScatter" unique_id=2124624997]
+transform = Transform3D(0.99950033, 0, -0.031607434, 0, 1, 0, 0.031607434, 0, 0.99950033, 241.66348, 0, 14.755276)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree306" type="Node3D" parent="TreeScatter" unique_id=681798996]
+transform = Transform3D(-0.8121549, 0, 0.5834419, 0, 1, 0, -0.5834419, 0, -0.8121549, 518.79315, 0, 222.74545)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree307" type="Node3D" parent="TreeScatter" unique_id=2132489885]
+transform = Transform3D(-0.66718256, 0, 0.7448942, 0, 1, 0, -0.7448942, 0, -0.66718256, 61.8887, 0, 459.3764)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree308" type="Node3D" parent="TreeScatter" unique_id=1815834057]
+transform = Transform3D(0.7155892, 0, -0.6985214, 0, 1, 0, 0.6985214, 0, 0.7155892, 2.4429357, 0, 382.93155)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree309" type="Node3D" parent="TreeScatter" unique_id=532487408]
+transform = Transform3D(0.15379499, 0, 0.9881028, 0, 1, 0, -0.9881028, 0, 0.15379499, 317.2395, 0, 469.18707)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree310" type="Node3D" parent="TreeScatter" unique_id=1393912500]
+transform = Transform3D(0.39469817, 0, -0.91881084, 0, 1, 0, 0.91881084, 0, 0.39469817, 394.80612, 0, 15.015867)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree311" type="Node3D" parent="TreeScatter" unique_id=2097713093]
+transform = Transform3D(0.8098082, 0, 0.5866947, 0, 1, 0, -0.5866947, 0, 0.8098082, 518.57434, 0, 343.6347)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree312" type="Node3D" parent="TreeScatter" unique_id=1452186353]
+transform = Transform3D(-0.96483326, 0, -0.26286262, 0, 1, 0, 0.26286262, 0, -0.96483326, 501.27246, 0, 269.1188)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree313" type="Node3D" parent="TreeScatter" unique_id=1359115721]
+transform = Transform3D(0.87956035, 0, -0.47578734, 0, 1, 0, 0.47578734, 0, 0.87956035, 134.45341, 0, 458.83472)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree314" type="Node3D" parent="TreeScatter" unique_id=999255644]
+transform = Transform3D(-0.39543536, 0, -0.9184938, 0, 1, 0, 0.9184938, 0, -0.39543536, 1.8162088, 0, 448.94504)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree315" type="Node3D" parent="TreeScatter" unique_id=761914970]
+transform = Transform3D(-0.5676365, 0, 0.8232793, 0, 1, 0, -0.8232793, 0, -0.5676365, 498.67627, 0, 151.229)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree316" type="Node3D" parent="TreeScatter" unique_id=750631250]
+transform = Transform3D(-0.96198225, 0, 0.27311197, 0, 1, 0, -0.27311197, 0, -0.96198225, 19.925861, 0, 284.795)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree317" type="Node3D" parent="TreeScatter" unique_id=300322325]
+transform = Transform3D(-0.8032923, 0, 0.595585, 0, 1, 0, -0.595585, 0, -0.8032923, 189.05989, 0, 15.265638)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree318" type="Node3D" parent="TreeScatter" unique_id=1350905279]
+transform = Transform3D(-0.7592101, 0, 0.6508456, 0, 1, 0, -0.6508456, 0, -0.7592101, 291.33652, 0, 16.88229)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree319" type="Node3D" parent="TreeScatter" unique_id=186312623]
+transform = Transform3D(-0.0918562, 0, 0.9957723, 0, 1, 0, -0.9957723, 0, -0.0918562, 232.37085, 0, 9.013443)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree320" type="Node3D" parent="TreeScatter" unique_id=1728356837]
+transform = Transform3D(0.9580729, 0, -0.2865245, 0, 1, 0, 0.2865245, 0, 0.9580729, 417.0791, 0, 2.584061)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree321" type="Node3D" parent="TreeScatter" unique_id=818494423]
+transform = Transform3D(0.9969119, 0, 0.07852845, 0, 1, 0, -0.07852845, 0, 0.9969119, 5.3105683, 0, 35.833424)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree322" type="Node3D" parent="TreeScatter" unique_id=579346473]
+transform = Transform3D(0.07759091, 0, 0.99698526, 0, 1, 0, -0.99698526, 0, 0.07759091, 3.870831, 0, 77.144936)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree323" type="Node3D" parent="TreeScatter" unique_id=445482394]
+transform = Transform3D(-0.2065871, 0, -0.9784282, 0, 1, 0, 0.9784282, 0, -0.2065871, 371.51068, 0, 6.4658546)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree324" type="Node3D" parent="TreeScatter" unique_id=88474750]
+transform = Transform3D(-0.41950688, 0, 0.90775216, 0, 1, 0, -0.90775216, 0, -0.41950688, 502.27414, 0, 307.07486)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree325" type="Node3D" parent="TreeScatter" unique_id=1434190074]
+transform = Transform3D(-0.33168665, 0, -0.9433896, 0, 1, 0, 0.9433896, 0, -0.33168665, 490.50177, 0, 9.090548)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree326" type="Node3D" parent="TreeScatter" unique_id=1733733361]
+transform = Transform3D(0.20875743, 0, 0.97796744, 0, 1, 0, -0.97796744, 0, 0.20875743, 368.03806, 0, 19.257185)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree327" type="Node3D" parent="TreeScatter" unique_id=621830655]
+transform = Transform3D(0.99430823, 0, -0.106541514, 0, 1, 0, 0.106541514, 0, 0.99430823, 9.044342, 0, 403.34158)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree328" type="Node3D" parent="TreeScatter" unique_id=1491887169]
+transform = Transform3D(0.9834045, 0, -0.18142644, 0, 1, 0, 0.18142644, 0, 0.9834045, 502.50198, 0, 452.8042)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree329" type="Node3D" parent="TreeScatter" unique_id=533691569]
+transform = Transform3D(0.8943495, 0, -0.4473689, 0, 1, 0, 0.4473689, 0, 0.8943495, 73.54659, 0, 454.3838)
+script = ExtResource("1_hcw07")
+kind = "tree_fir"
+
+[node name="Tree330" type="Node3D" parent="TreeScatter" unique_id=2012723942]
+transform = Transform3D(0.9489096, 0, -0.31554815, 0, 1, 0, 0.31554815, 0, 0.9489096, 198.66473, 0, 461.70728)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="Tree331" type="Node3D" parent="TreeScatter" unique_id=1876478816]
+transform = Transform3D(0.6110889, 0, -0.791562, 0, 1, 0, 0.791562, 0, 0.6110889, 180.93301, 0, 456.74997)
+script = ExtResource("1_hcw07")
+kind = "tree_spruce"
+
+[node name="TreeBorder" type="MeshInstance3D" parent="." unique_id=580419114]
+mesh = ExtResource("2_w0nrv")
+script = ExtResource("3_mdkiq")
+
+[node name="Bounds" type="StaticBody3D" parent="." unique_id=1710971465]
+collision_mask = 0
+metadata/surface = "concrete"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="North" type="CollisionShape3D" parent="Bounds" unique_id=471204837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 5.5, -0.5)
+shape = SubResource("BoxShape3D_d71xu")
+
+[node name="South" type="CollisionShape3D" parent="Bounds" unique_id=2051557102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 5.5, 470.5)
+shape = SubResource("BoxShape3D_vc10u")
+
+[node name="West" type="CollisionShape3D" parent="Bounds" unique_id=44620034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 5.5, 235)
+shape = SubResource("BoxShape3D_uw2kr")
+
+[node name="East" type="CollisionShape3D" parent="Bounds" unique_id=902489509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 520.5, 5.5, 235)
+shape = SubResource("BoxShape3D_jm70s")

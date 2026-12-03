@@ -130,7 +130,8 @@ Each scav gets a temperament from its seed, using a separate RNG so weapon, look
 | Search | Check the last known position and nearby hiding places, then give up and resume patrol | Contact lost |
 
 - `scav_brain.gd` scores tactics and commits to one for 3-6 s unless something urgent happens, to prevent dithering.
-- Squad limits: at most one rusher at a time (two for the Collector's crews); with two or more alive,
+- Encounter limit: at most one rusher across all squads engaging the same target; the rusher warns
+  the player and waits 1.5 seconds before moving. With two or more alive,
   someone holds while another moves. Rank no longer decides whether a scav uses cover.
 - A squadmate's death pushes the others toward caution.
 - Reaction and decision delays are randomised so groups don't move in unison.
@@ -168,7 +169,8 @@ New tests in `test_scav_ai.gd`:
 - Breaking line of sight does not send a scav to the player's new position.
 - Squad knowledge expires; hearing never gives an exact target.
 - A chosen cover spot blocks the threat's view; crouching lowers eye and hitboxes and standing restores them.
-- Brain unit tests: low health favours retreat or hide, a busy player favours rush, only one rusher per squad.
+- Brain unit tests: low health favours retreat or hide, a busy player favours rush, and only one
+  rusher can engage a target across squads.
 
 Manual: fight a squad with F3 labels on and confirm a mix of holding, flanking, hiding and rushing.
 Check crouch poses with the `scav:` and `collector` views in `tests/screenshot.gd`.

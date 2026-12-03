@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_insertion.gd" id="1_bcds4"]
+[ext_resource type="Script" path="res://scripts/world/map/map_extraction.gd" id="2_jwqgt"]
+[ext_resource type="Script" path="res://scripts/world/map/map_switchgear.gd" id="3_qv2we"]
+
+[node name="Encounters" type="Node3D" unique_id=154569317]
+
+[node name="Insertions" type="Node3D" parent="." unique_id=974467419]
+
+[node name="Treeline" type="Node3D" parent="Insertions" unique_id=1973882951]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 30, 0.1, 250)
+script = ExtResource("1_bcds4")
+id = "treeline"
+
+[node name="NorthGate" type="Node3D" parent="Insertions" unique_id=164846271]
+transform = Transform3D(-0.9271839, 0, 0.3746065, 0, 1, 0, -0.3746065, 0, -0.9271839, 430, 0.1, 28)
+script = ExtResource("1_bcds4")
+id = "north_gate"
+
+[node name="SouthRoad" type="Node3D" parent="Insertions" unique_id=1754161215]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 255, 0.1, 452)
+script = ExtResource("1_bcds4")
+id = "south_road"
+
+[node name="Extracts" type="Node3D" parent="." unique_id=464847707]
+
+[node name="QuietPocket" type="Node3D" parent="Extracts" unique_id=559217622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 110)
+script = ExtResource("2_jwqgt")
+id = "quiet_pocket"
+title = "Quiet Pocket"
+
+[node name="RdEast" type="Node3D" parent="Extracts" unique_id=862230442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 508, 0, 250)
+script = ExtResource("2_jwqgt")
+id = "rd_east"
+title = "East of R&D"
+
+[node name="RoadEnd" type="Node3D" parent="Extracts" unique_id=1503289628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395, 0, 462)
+script = ExtResource("2_jwqgt")
+id = "road_end"
+title = "Road End"
+
+[node name="SubLift" type="Node3D" parent="Extracts" unique_id=759538686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210, -6.9, 195)
+script = ExtResource("2_jwqgt")
+id = "sub_lift"
+title = "Substructure Lift"
+radius = 5.0
+countdown = 12.0
+noise_radius = 55.0
+needs_power = true
+
+[node name="SubSwitchgear" type="Node3D" parent="Extracts" unique_id=320660129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, -6.9, 78)
+script = ExtResource("3_qv2we")

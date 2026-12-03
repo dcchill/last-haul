@@ -473,7 +473,6 @@ func _snap(over: Dictionary) -> Dictionary:
 		"ally_moving": false,
 		"ally_holding": false,
 		"rushers": 0,
-		"max_rushers": 1,
 		"squadmate_died": false,
 		"is_boss": false,
 		"recently_hit": false,
@@ -518,28 +517,85 @@ func test_brain_busy_player_favours_rush() -> void:
 			other += 1
 	t.check(rush > other, "a busy player favours rush (%d rush, %d other)" % [rush, other])
 
-func test_brain_limits_rushers_per_squad() -> void:
+func test_brain_limits_rushers_per_encounter() -> void:
 	var blocked := 0
 	for seed in 300:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed
 		var brain := ScavBrain.new()
-		var snap := _snap({"target_busy": true, "distance": 7.0, "rushers": 1, "max_rushers": 1, "temperament": seed % 3})
+		var snap := _snap({"target_busy": true, "distance": 7.0, "rushers": 1, "temperament": seed % 3})
 		var d: Dictionary = brain.think(snap, rng, 0.1)
 		if int(d.get("tactic")) != ScavBrain.Tactic.RUSH:
 			blocked += 1
-	t.check(blocked == 300, "no second rusher when the squad is at its limit (%d/300 blocked)" % blocked)
-	# The Collector's crews may field two.
-	var allowed := 0
-	for seed in 300:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed
-		var brain := ScavBrain.new()
-		var snap := _snap({"target_busy": true, "distance": 7.0, "rushers": 1, "max_rushers": 2, "temperament": seed % 3})
-		var d: Dictionary = brain.think(snap, rng, 0.1)
-		if int(d.get("tactic")) == ScavBrain.Tactic.RUSH:
-			allowed += 1
-	t.check(allowed > 0, "a second rusher is allowed for the boss crews (%d/300)" % allowed)
+	t.check(blocked == 300, "no second rusher for any squad in the encounter (%d/300 blocked)" % blocked)
+
+func test_committed_rush_yields_when_another_scav_claims_the_slot() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var brain := ScavBrain.new()
+	brain._committed = ScavBrain.Tactic.RUSH
+	brain._commit_t = 5.0
+	var snap := _snap({"rushers": 1, "distance": 15.0})
+	var d: Dictionary = brain.think(snap, rng, 0.1)
+	t.check(int(d.get("tactic")) != ScavBrain.Tactic.RUSH, "an existing commitment yields to the encounter rusher")
+
+func test_encounter_rushers_span_squads_and_include_collector() -> void:
+	var r: Raid = await _raid(63)
+	var a := r.spawn_scavenger({"pos": _f(r, 0, 0.1, 0), "squad_id": "first"})
+	var b := r.spawn_scavenger({"pos": _f(r, 3, 0.1, 0), "squad_id": "second"})
+	var boss := r.spawn_collector({"pos": _f(r, 6, 0.1, 0), "squad_id": "boss"})
+	for scav in [a, b, boss]:
+		scav.target = r.player
+		scav.state = Scavenger.S.COMBAT
+	a._tactic = ScavBrain.Tactic.RUSH
+	b._tactic = ScavBrain.Tactic.RUSH
+	var snap := boss._snapshot(false)
+	t.eq(int(snap.get("rushers", 0)), 2, "counts rushers across squads, including the Collector")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 64
+	var brain := ScavBrain.new()
+	var decision: Dictionary = brain.think(_snap({"is_boss": true, "rushers": int(snap.get("rushers", 0))}), rng, 0.1)
+	t.check(int(decision.get("tactic")) != ScavBrain.Tactic.RUSH, "the Collector obeys the encounter cap")
+	await _done(r)
+
+func test_rush_barks_once_and_holds_for_warning() -> void:
+	var r: Raid = await _raid(64)
+	var s := r.spawn_scavenger({"pos": _f(r, 0, 0.1, 0)})
+	_place_player(r, _f(r, 0, 0.1, -16), 0)
+	r.player.set_physics_process(false)
+	s._set_target(r.player)
+	s._tactic = ScavBrain.Tactic.HOLD
+	s.brain._committed = ScavBrain.Tactic.RUSH
+	s.brain._commit_t = 5.0
+	s._think_t = 0.0
+	var before := r.find_children("*", "AudioStreamPlayer3D", true, false).size()
+	var start := s.global_position
+	s._combat(0.016)
+	var after_first := r.find_children("*", "AudioStreamPlayer3D", true, false).size()
+	t.eq(after_first, before + 1, "a new rush plays one spatial warning bark")
+	t.check(s._rush_windup_t > 1.4, "rush movement waits for the warning")
+	s._combat(0.2)
+	t.eq(r.find_children("*", "AudioStreamPlayer3D", true, false).size(), after_first, "a committed rush does not bark again")
+	t.eq(s.global_position, start, "the scav stays still through the warning delay")
+	await _done(r)
+
+func test_under_fire_rush_switches_back_to_cover() -> void:
+	var r: Raid = await _raid(65)
+	var s := r.spawn_scavenger({"pos": _f(r, 0, 0.1, 0)})
+	_place_player(r, _f(r, 0, 0.1, -16), 0)
+	s.set_physics_process(false)
+	r.player.set_physics_process(false)
+	s._set_target(r.player)
+	await t.get_tree().physics_frame
+	s._under_fire_t = Scavenger.UNDER_FIRE_S
+	s.brain._committed = ScavBrain.Tactic.RUSH
+	s.brain._commit_t = 5.0
+	s._think_t = 0.0
+	s._combat(0.016)
+	t.eq(s._tactic, ScavBrain.Tactic.HOLD, "under fire cancels the rush")
+	t.check(s._cover_search != null or s._cover != Scavenger.Cover.NONE, "and starts looking for cover")
+	t.eq(s._rush_windup_t, 0.0, "a canceled rush releases its warning windup")
+	await _done(r)
 
 func test_brain_boss_holds_and_never_hides() -> void:
 	var hold := 0

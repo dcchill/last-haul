@@ -69,7 +69,7 @@ const SQUAD_MEMORY_S := 12.0
 const SQUAD_SHARE_DELAY_S := 0.6
 
 ## The maps a raid can deploy to.
-const ZONE_IDS := ["perimeter", "everglades", "terminal"]
+const ZONE_IDS := ["perimeter", "everglades", "terminal", "eidolon"]
 
 ## Rolls raid conditions for a given raid number. Geography never changes.
 static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perimeter") -> Dictionary:
@@ -176,6 +176,8 @@ static func zone_scene_path(zone_id: String) -> String:
 			return ZoneTerminal.SCENE
 		"everglades":
 			return ZoneEverglades.SCENE
+		"eidolon":
+			return ZoneEidolon.SCENE
 	return ZonePerimeter.SCENE
 
 ## Per-map text and ids for the hub and the loading screen.
@@ -185,10 +187,12 @@ static func zone_title(zone_id: String) -> String:
 			return ZoneTerminal.TITLE
 		"everglades":
 			return ZoneEverglades.TITLE
+		"eidolon":
+			return ZoneEidolon.TITLE
 	return ZonePerimeter.TITLE
 
 static func zone_short_name(zone_id: String) -> String:
-	return {"terminal": "Terminal", "everglades": "Everglades"}.get(zone_id, "Perimeter")
+	return {"terminal": "Terminal", "everglades": "Everglades", "eidolon": "Eidolon"}.get(zone_id, "Perimeter")
 
 static func zone_brief(zone_id: String) -> String:
 	match zone_id:
@@ -196,6 +200,8 @@ static func zone_brief(zone_id: String) -> String:
 			return ZoneTerminal.BRIEF
 		"everglades":
 			return ZoneEverglades.BRIEF
+		"eidolon":
+			return ZoneEidolon.BRIEF
 	return ZonePerimeter.BRIEF
 
 static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
@@ -204,6 +210,8 @@ static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
 			return ZoneTerminal.exit_lines(c)
 		"everglades":
 			return ZoneEverglades.exit_lines(c)
+		"eidolon":
+			return ZoneEidolon.exit_lines(c)
 	return ZonePerimeter.exit_lines(c)
 
 static func zone_insertion_ids(zone_id: String) -> Array:
@@ -212,6 +220,8 @@ static func zone_insertion_ids(zone_id: String) -> Array:
 			return ZoneTerminal.INSERTION_IDS
 		"everglades":
 			return ZoneEverglades.INSERTION_IDS
+		"eidolon":
+			return ZoneEidolon.INSERTION_IDS
 	return ZonePerimeter.INSERTION_IDS
 
 static func make_zone(zone_id := "perimeter") -> Zone:
@@ -535,12 +545,6 @@ func squadmate_died_recently(id: String, since_s: float) -> bool:
 			return true
 	return false
 
-## The Collector's crews may field two rushers; an ordinary squad only one.
-func max_rushers(id: String) -> int:
-	if id != "" and id in CollectorBoss.CREW_SQUADS:
-		return 2
-	return 1
-
 ## Living members of a squad, excluding `exclude`, and what they are doing: how many are
 ## moving, holding, or rushing. Used to keep one rusher and to spread roles.
 func squad_counts(id: String, exclude: Scavenger = null) -> Dictionary:
@@ -559,6 +563,20 @@ func squad_counts(id: String, exclude: Scavenger = null) -> Dictionary:
 		elif m._tactic == ScavBrain.Tactic.HOLD:
 			holding += 1
 	return {"alive": alive, "moving": moving, "holding": holding, "rushers": rushers}
+
+## Living scavs engaging the same actor, regardless of squad.
+func _encounter_rushers(actor: Node3D, exclude: Scavenger = null) -> int:
+	var rushers := 0
+	for member in scavengers:
+		if (
+			is_instance_valid(member)
+			and member != exclude
+			and member.state != Scavenger.S.DEAD
+			and member.target == actor
+			and member._tactic == ScavBrain.Tactic.RUSH
+		):
+			rushers += 1
+	return rushers
 
 ## Whether a living Collector in `id`'s crew is in combat, so his crew is being directed to
 ## flank. The Collector's own squad counts too, but he never flanks himself.

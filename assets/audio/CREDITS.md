@@ -37,6 +37,7 @@ CC-BY. Clips were trimmed, downmixed and level-matched by
 - **Gun reload sounds** by SpringySpringo: https://opengameart.org/content/gun-reload-sounds
 - **The Free Firearm Sound Library (Prepared)** by Still North Media / freefirearmsfx team: https://opengameart.org/content/the-free-firearm-sound-library
 - **grunts of male death and pain** by thebardofblasphemy: https://opengameart.org/content/grunts-male-death-and-pain
+- **Aggressive NPC sounds "Hey", "I will kill you"** by mujtaba-io: https://opengameart.org/content/aggressive-npc-sounds-hey-i-will-kill-you
 - **Electric Buzz** by themightyglider: https://opengameart.org/content/electric-buzz
 - **150 Combat Sound Effects** by untamedpixels: https://opengameart.org/content/150-combat-sound-effects
 - **Handgun Reload Sound Effect** by zer0_sol: https://opengameart.org/content/handgun-reload-sound-effect
@@ -232,6 +233,7 @@ CC-BY. Clips were trimmed, downmixed and level-matched by
 | infected/infected_death_4.ogg | 80 CC0 creature SFX #2 | die_04.ogg | CC0 |
 | infected/infected_death_5.wav | Zombies Sound Pack | zombie-16.wav | CC0 |
 | infected/infected_death_6.wav | Zombies Sound Pack | zombie-17.wav | CC0 |
+| scavengers/scav_rush_bark_1.wav | Aggressive NPC sounds "Hey", "I will kill you" | hey_aggressive_mujtaba.wav | CC0 |
 | infected/swipe_1.wav | Swishes Sound Pack | swish-1.wav | CC0 |
 | infected/swipe_2.wav | Swishes Sound Pack | swish-2.wav | CC0 |
 | infected/swipe_3.wav | Swishes Sound Pack | swish-3.wav | CC0 |

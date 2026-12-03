@@ -30,6 +30,7 @@ const COVER_GIVE_UP_S := 4.0
 ## Peeks before a scav relocates.
 const COVER_PEEKS_MIN := 3
 const COVER_PEEKS_MAX := 4
+const RUSH_WARNING_S := 1.5
 ## The body once it is down, and what searching it takes and holds.
 const BODY_LENGTH := 1.8
 const BODY_LIFT := 0.14
@@ -154,6 +155,7 @@ var _tactic := ScavBrain.Tactic.HOLD
 var _tactic_name := "HOLD"
 var _tactic_reason := "idle"
 var _think_t := 0.0
+var _rush_windup_t := 0.0
 ## Raid time this scav last gave up a search; older squad calls are ignored.
 var _gave_up_at := -1.0
 ## Flank goal, hide search and spot, and the search state.
@@ -390,6 +392,9 @@ func _perceive(dt := 0.2) -> void:
 		_last_seen_t = 999.0
 		awareness = 0.0
 		_aware_actor = null
+		_tactic = ScavBrain.Tactic.HOLD
+		_tactic_name = ScavBrain.TACTIC_NAMES[_tactic]
+		_rush_windup_t = 0.0
 	var visible: Node3D = null
 	var target_seen := false
 	var best := vision
@@ -453,6 +458,9 @@ func _perceive(dt := 0.2) -> void:
 			_burst_left = 0
 			awareness = 0.0
 			_aware_actor = null
+			_tactic = ScavBrain.Tactic.HOLD
+			_tactic_name = ScavBrain.TACTIC_NAMES[_tactic]
+			_rush_windup_t = 0.0
 			_end_cover()
 	elif visible == null:
 		awareness = maxf(0.0, awareness - dt * 0.5)
@@ -532,6 +540,9 @@ func _set_target(actor: Node3D) -> void:
 		return
 	if target != actor:
 		target = actor
+		_tactic = ScavBrain.Tactic.HOLD
+		_tactic_name = ScavBrain.TACTIC_NAMES[_tactic]
+		_rush_windup_t = 0.0
 		_aim_t = _rng.randf_range(aim_delay.x, aim_delay.y)
 		_burst_left = 0
 		_spot_t = 0.0
@@ -548,6 +559,9 @@ func _set_target(actor: Node3D) -> void:
 func _combat(dt: float) -> void:
 	if not raid_ref.is_valid_combatant(target):
 		target = null
+		_tactic = ScavBrain.Tactic.HOLD
+		_tactic_name = ScavBrain.TACTIC_NAMES[_tactic]
+		_rush_windup_t = 0.0
 		_end_cover()
 		return
 	suppressing = false
@@ -566,6 +580,16 @@ func _combat(dt: float) -> void:
 	_tactic = int(decision.get("tactic", ScavBrain.Tactic.HOLD))
 	_tactic_name = ScavBrain.TACTIC_NAMES[_tactic]
 	_tactic_reason = String(decision.get("reason", ""))
+	if _tactic == ScavBrain.Tactic.RUSH and (hp < max_hp * 0.75 or _under_fire_t > 0.0):
+		_tactic = ScavBrain.Tactic.HOLD
+		_tactic_name = ScavBrain.TACTIC_NAMES[_tactic]
+		_tactic_reason = "seeking cover under fire" if _under_fire_t > 0.0 else "seeking cover while wounded"
+	if _tactic == ScavBrain.Tactic.RUSH and previous != ScavBrain.Tactic.RUSH:
+		Sfx.play_at("scav_rush_bark", eye_pos(), -2.0, 45.0)
+		_rush_windup_t = RUSH_WARNING_S
+		_tactic_reason = "calling out before a push"
+	elif _tactic != ScavBrain.Tactic.RUSH:
+		_rush_windup_t = 0.0
 	if previous == ScavBrain.Tactic.HIDE and _tactic != previous:
 		set_crouched(false)
 	if _tactic != ScavBrain.Tactic.SEARCH:
@@ -671,6 +695,11 @@ func _combat_flank(dt: float, sees: bool) -> void:
 
 ## Rush: close on the believed position and fire at short range when seeing.
 func _combat_rush(dt: float, sees: bool) -> void:
+	if _rush_windup_t > 0.0:
+		_rush_windup_t = maxf(0.0, _rush_windup_t - dt)
+		velocity.x = move_toward(velocity.x, 0.0, dt * 10.0)
+		velocity.z = move_toward(velocity.z, 0.0, dt * 10.0)
+		return
 	var goal := knowledge.position
 	if sees and target != null and is_instance_valid(target):
 		goal = target.global_position
@@ -796,8 +825,7 @@ func _snapshot(sees: bool) -> Dictionary:
 		"allies_alive": int(counts.get("alive", 0)),
 		"ally_moving": int(counts.get("moving", 0)) > 0,
 		"ally_holding": int(counts.get("holding", 0)) > 0,
-		"rushers": int(counts.get("rushers", 0)),
-		"max_rushers": _max_rushers(),
+		"rushers": raid_ref._encounter_rushers(target, self) if raid_ref != null else 0,
 		"squadmate_died": _squadmate_died(),
 		"is_boss": kind == "collector",
 		"recently_hit": _recently_hit_t > 0.0,
@@ -810,12 +838,6 @@ func _squad_counts() -> Dictionary:
 	if raid_ref == null or squad_id == "":
 		return {"alive": 0, "moving": 0, "holding": 0, "rushers": 0}
 	return raid_ref.squad_counts(squad_id, self)
-
-## The Collector's crews may field two rushers; an ordinary squad only one.
-func _max_rushers() -> int:
-	if kind == "collector":
-		return 2
-	return raid_ref.max_rushers(squad_id) if raid_ref != null else 1
 
 func _squadmate_died() -> bool:
 	return raid_ref != null and raid_ref.squadmate_died_recently(squad_id, ScavBrain.MOURN_S)

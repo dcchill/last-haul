@@ -63,6 +63,7 @@ func _is_urgent(s: Dictionary) -> bool:
 		"lost": not bool(s.get("sees_target", true)),
 		"found": _committed == Tactic.SEARCH and bool(s.get("sees_target", true)),
 		"hit": bool(s.get("hit_exposed", false)),
+		"rush_blocked": _committed == Tactic.RUSH and int(s.get("rushers", 0)) > 0,
 	}
 	var urgent := false
 	for cause: String in now:
@@ -136,8 +137,8 @@ func _choose(s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 			scores[Tactic.SUPPRESS] -= 0.5
 		else:
 			scores[Tactic.RETREAT] += 4.0
-	# Squad rusher limit: at most one (two for the Collector's crews).
-	if int(s.get("rushers", 0)) >= int(s.get("max_rushers", 1)):
+	# Encounter-wide rusher limit, regardless of squad.
+	if int(s.get("rushers", 0)) > 0:
 		scores[Tactic.RUSH] = -1000.0
 	# Contact lost: search the last known position, never the live one.
 	if not bool(s.get("sees_target", true)):

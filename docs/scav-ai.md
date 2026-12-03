@@ -62,9 +62,10 @@ Aggressive 25%. It leans the scoring but does not fix the tactic.
 | Search | Go to the last known position, check a couple of nearby spots, then give up and resume patrol. |
 
 The brain scores every tactic from the snapshot (health, ammo, distance, under fire, target
-busy or ducked, allies moving or holding, squadmate deaths, rusher limit, lost contact) plus
-small noise so groups do not move in unison. Squad limits keep at most one rusher (two for the
-Collector's crews), and a squadmate's death pushes the others toward caution for a while.
+busy or ducked, allies moving or holding, squadmate deaths, encounter rusher limit, lost contact)
+plus small noise so groups do not move in unison. Only one scav engaging a given target can rush
+at a time, across all squads; the rusher calls out and waits 1.5 seconds before moving. A squadmate's
+death pushes the others toward caution for a while.
 
 ## Accuracy
 

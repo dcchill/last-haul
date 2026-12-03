@@ -44,6 +44,16 @@ const RECORDS := {
 		"body": "0412  Avenue checkpoint requests backup. Denied, no units.\n0530  Two officers back from the pileup at the Boulevard. Larkin is bitten. Holding him in cell 2 for observation.\n0610  Larkin quiet.\n0655  Larkin not quiet. Cell doors holding.\n0800  MedTac buses leaving by the south barricade. They did not stop for us.\n0900  Armory issued. The roof is ours.\n\nIf anyone finds this: the north checkpoint on the Avenue was still manned yesterday.",
 		"unlock": "",
 	},
+	"eidolon_evac": {
+		"title": "EIDOLON FACILITIES NOTICE — Scheduled Evacuation Drill",
+		"body": "REMINDER: the quarterly substructure evacuation drill is CANCELLED until further notice. Access to levels below grade remains restricted to badge holders while the B3 incident is reviewed.\n\nUnanswered messages on the office terminals: 'Is it true the test floor is sealed?' 'Who signed the lockdown order?' 'The shuttles left. Why did the shuttles leave?'\n\nHuman error is the greatest weakness in any system. — E. Rourke, Facilities",
+		"unlock": "",
+	},
+	"eidolon_lockdown": {
+		"title": "Lockdown Review — Security Operations, Day 3",
+		"body": "Automated defences engaged personnel at 04:12, 04:19 and 04:31. Ramp gallery turrets responded correctly to badged-retreat protocol. They responded correctly to everything.\n\nOfficer Reyes tried the manual override eleven times. The system graded each attempt as a breach. The last entry on the review terminal is a single line, typed slowly:\n\n'it is still watching the ramp. do not use the ramp.'",
+		"unlock": "",
+	},
 }
 
 var record_id := ""
