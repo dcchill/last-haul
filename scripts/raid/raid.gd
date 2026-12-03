@@ -37,6 +37,8 @@ var elapsed := 0.0
 var infected: Array = []
 var scavengers: Array[Scavenger] = []
 var _squad_targets: Dictionary = {}
+## Times a squadmate died, per squad id, so the others can be pushed toward caution.
+var _squad_deaths: Dictionary = {}
 var pending_discoveries: Array = []
 var stats := {"kills": {}, "damage_dealt": 0.0, "shots": 0, "hits": 0, "items_found": 0, "value_found": 0, "power_restored": false, "containers_searched": 0}
 var infection_start: Dictionary = {}
@@ -62,6 +64,9 @@ const NAV_SYNC_TIMEOUT_MS := 60000
 ## Infected farther than this from the player sleep while calm.
 const AI_SLEEP_DIST := 120.0
 const AI_WAKE_DIST := 100.0
+## How long a shared squad target lasts, and how long before squadmates may read it.
+const SQUAD_MEMORY_S := 12.0
+const SQUAD_SHARE_DELAY_S := 0.6
 
 ## The maps a raid can deploy to.
 const ZONE_IDS := ["perimeter", "everglades", "terminal"]
@@ -459,13 +464,43 @@ func _faction(actor: Object) -> String:
 		return "scavenger"
 	return ""
 
-func share_squad_target(id: String, actor: Node3D) -> void:
-	if id != "" and is_valid_combatant(actor):
-		_squad_targets[id] = actor
+## Records a squad's target as a stored position, not a live actor. The entry expires
+## SQUAD_MEMORY_S after the sighting that fed it, and squadmates can read it only after
+## SQUAD_SHARE_DELAY_S, so a call does not reach them the same instant.
+func share_squad_target(id: String, actor: Node3D, pos = null) -> void:
+	if id == "" or not is_valid_combatant(actor):
+		return
+	var p: Vector3
+	if pos == null:
+		p = (actor as Node3D).global_position
+	else:
+		p = pos
+	var shared_at := elapsed
+	var prev: Dictionary = _squad_targets.get(id, {})
+	if not prev.is_empty() and prev.get("actor") == actor:
+		shared_at = float(prev.get("shared_at", elapsed))
+	_squad_targets[id] = {"actor": actor, "pos": p, "time": elapsed, "shared_at": shared_at}
+
+## The readable squad entry, or an empty dictionary when it is missing, freed, expired
+## or still within the share delay.
+func squad_target_entry(id: String) -> Dictionary:
+	var entry: Dictionary = _squad_targets.get(id, {})
+	if entry.is_empty():
+		return {}
+	var actor = entry.get("actor")
+	if not is_instance_valid(actor) or not is_valid_combatant(actor):
+		_squad_targets.erase(id)
+		return {}
+	if elapsed - float(entry.get("time", 0.0)) > SQUAD_MEMORY_S:
+		_squad_targets.erase(id)
+		return {}
+	if elapsed - float(entry.get("shared_at", 0.0)) < SQUAD_SHARE_DELAY_S:
+		return {}
+	return entry
 
 func squad_target(id: String) -> Node3D:
-	var actor: Node3D = _squad_targets.get(id)
-	return actor if is_valid_combatant(actor) else null
+	var entry := squad_target_entry(id)
+	return entry.get("actor") if not entry.is_empty() else null
 
 func squad_rank(actor: Scavenger) -> int:
 	var rank := 0
@@ -477,16 +512,63 @@ func squad_rank(actor: Scavenger) -> int:
 		rank += 1
 	return rank
 
-func squad_cover_taken(id: String, pos: Vector3, actor: Scavenger) -> bool:
-	if id == "":
-		return false
+## Whether any other living scav has already claimed a cover spot near `pos`, squad or not.
+func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 	for member in scavengers:
-		if is_instance_valid(member) and member != actor and member.squad_id == id and member.state != Scavenger.S.DEAD and member._cover_goal.distance_to(pos) < 2.5:
+		if is_instance_valid(member) and member != actor and member.state != Scavenger.S.DEAD and member._cover_goal.distance_to(pos) < 2.5:
 			return true
 	return false
 
 func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
 	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
+	if e.squad_id != "":
+		var times: Array = _squad_deaths.get(e.squad_id, [])
+		times.append(elapsed)
+		_squad_deaths[e.squad_id] = times
+
+## Whether a member of `id` died within the last `since_s` seconds.
+func squadmate_died_recently(id: String, since_s: float) -> bool:
+	if id == "":
+		return false
+	for t in _squad_deaths.get(id, []):
+		if elapsed - float(t) <= since_s:
+			return true
+	return false
+
+## The Collector's crews may field two rushers; an ordinary squad only one.
+func max_rushers(id: String) -> int:
+	if id != "" and id in CollectorBoss.CREW_SQUADS:
+		return 2
+	return 1
+
+## Living members of a squad, excluding `exclude`, and what they are doing: how many are
+## moving, holding, or rushing. Used to keep one rusher and to spread roles.
+func squad_counts(id: String, exclude: Scavenger = null) -> Dictionary:
+	var alive := 0
+	var moving := 0
+	var holding := 0
+	var rushers := 0
+	for m in scavengers:
+		if not is_instance_valid(m) or m == exclude or m.state == Scavenger.S.DEAD or m.squad_id != id:
+			continue
+		alive += 1
+		if m._tactic == ScavBrain.Tactic.RUSH:
+			rushers += 1
+		if Vector2(m.velocity.x, m.velocity.z).length() > 0.3:
+			moving += 1
+		elif m._tactic == ScavBrain.Tactic.HOLD:
+			holding += 1
+	return {"alive": alive, "moving": moving, "holding": holding, "rushers": rushers}
+
+## Whether a living Collector in `id`'s crew is in combat, so his crew is being directed to
+## flank. The Collector's own squad counts too, but he never flanks himself.
+func boss_directing(id: String) -> bool:
+	if id == "" or not id in CollectorBoss.CREW_SQUADS:
+		return false
+	for m in scavengers:
+		if is_instance_valid(m) and m is CollectorBoss and m.squad_id == id and m.state != Scavenger.S.DEAD and m.target != null:
+			return true
+	return false
 
 func _process(dt: float) -> void:
 	if not started or finished:

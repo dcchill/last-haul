@@ -9,7 +9,7 @@ One `CollectorBoss` ([scripts/ai/collector_boss.gd](../../../scripts/ai/collecto
 | | Scav | Collector |
 |---|---|---|
 | Health | 100 | 500 |
-| Aim cone (spread_hip x) | 1.5 | 0.45 |
+| Hit chance (base / clamp) | 25% / 5-40% | 50% / 15-65% |
 | Aim delay | 0.45 to 1.1 s | 0.2 to 0.45 s |
 | Burst | 3 rounds, 0.75 to 1.35 s pause | 5 rounds, 0.3 to 0.65 s |
 | Vision / field of view | 42 m / 65 deg | 60 m / 100 deg |
@@ -18,8 +18,11 @@ One `CollectorBoss` ([scripts/ai/collector_boss.gd](../../../scripts/ai/collecto
 | Loses a target after | 8 s | 14 s |
 | Cover | when hurt or in a squad | from the first shot |
 | Height | 1.75 m body | 1.95 m body (capsule, hit zones and eye scale) |
+| Leash | none | 22 m around his spawn |
 
 **Radio.** The first time he targets someone (and again after 25 s of a long fight) he shares that target with every crew squad: `terminal_collector`, `terminal_barracks`, `terminal_shop`. Each member picks it up on its next perception tick and runs to its own cover point (the existing squad rank spreads them round the target), which is the flank. A squad that is not his crew does not hear it.
+
+**Behaviour.** His decisions come from the shared scav brain (`scripts/ai/scav_brain.gd`), keyed on the `is_boss` snapshot field: he mostly **holds** and **suppresses**, effectively never **hides**, and only **retreats** when badly hurt or out of ammunition and not far. He **rushes** a busy player (reloading, healing, looting, carrying something bulky). While he holds or suppresses, his crew squads are biased toward **flanking** (`boss_directing` in the snapshot, set by `Raid.boss_directing`). He stays inside his compound: `limit_goal` clamps every movement goal (cover, flank, rush, search, retreat) to `LEASH_R` (22 m) of his spawn, which he remembers as `_anchor`. See [docs/scav-ai.md](../../scav-ai.md) for the whole system.
 
 **Loot** (body, 6x5, 5 s to search): the Galil with its modern parts and the 1-4x scope fitted, 6 magazines of 5.56, **The Collector's Pack** always, **the armory key** always, **Collector's ID** 33%, **Encrypted Radio** 50%. The key is guaranteed because the armory cannot be opened any other way. The radio is a sellable item only; nothing in the game reads it yet.
 
@@ -67,4 +70,4 @@ blender -b --factory-startup -P tools/props/blender/collectors_pack.py -- --prev
 
 ## Tests
 
-`tests/test_collector.gd`: Galil stats and part rules, every Galil build assembles, the scope fits and zooms 1-4x, a locked door needs its key and is never forced, the armory's two locked doors, boss-only items are not for sale or in any table, the pack is 2x1 holding 12, the model loads with its rig and four meshes, boss stats and hit zones, the Galil never reaches an ordinary scav, damage and drops, the 33% ID, the radio call, tighter aim, and one Collector in the Terminal's lair.
+`tests/test_collector.gd`: Galil stats and part rules, every Galil build assembles, the scope fits and zooms 1-4x, a locked door needs its key and is never forced, the armory's two locked doors, boss-only items are not for sale or in any table, the pack is 2x1 holding 12, the model loads with its rig and four meshes, boss stats and hit zones, the Galil never reaches an ordinary scav, damage and drops, the 33% ID, the radio call, tighter aim, and one Collector in the Terminal's lair. `tests/test_scav_ai.gd` covers the boss brain (never hides when healthy, mostly holds and suppresses, rushes a busy target) and that he never leaves his leash.

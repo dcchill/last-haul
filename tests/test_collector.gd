@@ -159,7 +159,7 @@ func test_boss_stats_and_gear() -> void:
 	var scav := r.spawn_scavenger(_at(r, 8, 4))
 	t.eq(boss.kind, "collector", "he is his own kind")
 	t.check(boss.hp >= 5.0 * scav.hp, "he has much more health (%.0f against %.0f)" % [boss.hp, scav.hp])
-	t.check(boss.aim_spread_mult < scav.aim_spread_mult * 0.5, "he aims better")
+	t.check(boss.base_hit_chance > scav.base_hit_chance * 1.5, "he aims better")
 	t.check(boss.aim_delay.y < scav.aim_delay.y, "and settles his aim faster")
 	t.check(boss.vision > scav.vision, "he sees further")
 	t.check(boss.seeks_cover and not scav.seeks_cover, "he takes cover from the first shot")
@@ -259,8 +259,9 @@ func test_boss_calls_his_crew() -> void:
 	var stranger := r.spawn_scavenger({"pos": _at(r, -6, -4).pos, "squad_id": "somebody_else"})
 	t.check(guard.target == null, "the crew are unaware at first")
 	boss._set_target(r.player)
-	guard._perceive()
-	stranger._perceive()
+	# The radio call reaches the barracks only after a short delay.
+	for i in 60:
+		await t.get_tree().physics_frame
 	t.eq(guard.target, r.player, "his radio call gives the barracks his target")
 	t.check(stranger.target == null, "a squad that is not his crew does not hear it")
 	await _done(r)
@@ -269,9 +270,10 @@ func test_boss_shoots_straighter_than_a_scav() -> void:
 	var r: Raid = await _raid(36)
 	var boss := r.spawn_collector(_at(r, 0, 0))
 	var scav := r.spawn_scavenger(_at(r, 3, 0))
-	var width := func(e: Scavenger) -> float:
-		return deg_to_rad(float(e.weapon_def.get("spread_hip", 2.5)) * e.aim_spread_mult)
-	t.check(width.call(boss) < width.call(scav) * 0.5, "his shots land in under half the cone")
+	var ctx := {"distance": 15.0}
+	var boss_ch := ScavAim.chance(boss.base_hit_chance, boss.hit_chance_floor, boss.hit_chance_ceil, ctx)
+	var scav_ch := ScavAim.chance(scav.base_hit_chance, scav.hit_chance_floor, scav.hit_chance_ceil, ctx)
+	t.check(boss_ch > scav_ch * 1.5, "his shots land more often (%.0f%% against %.0f%%)" % [boss_ch * 100.0, scav_ch * 100.0])
 	await _done(r)
 
 # ------------------------------------------------------------------ the map

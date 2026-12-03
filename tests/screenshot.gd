@@ -79,7 +79,7 @@ func _build_view() -> void:
 			r.add_child(w)
 	elif view.begins_with("collector"):
 		# The Collector in his fit-out. "collector" is front three-quarter, "collector_back" shows the pack,
-		# "collector_gun" is his Galil beside the pack item,
+		# "collector_gun" is his Galil beside the pack item, "collector_crouch" is him crouched,
 		# "collector_mask" and "collector_pack" are close-ups.
 		var gun := ItemStack.create(CollectorBoss.GALIL)
 		for slot in CollectorBoss.FIT_OUT:
@@ -115,6 +115,8 @@ func _build_view() -> void:
 			var weapon := WeaponModels.build_stack(gun)
 			holder.add_child(weapon)
 			boss.hold(weapon)
+			if look == "collector_crouch":
+				boss.set_crouch(1.0)
 	elif view.begins_with("scav:"):
 		_view_scav(view.substr(5).split(":"))
 	elif view.begins_with("weaponref:"):
@@ -177,9 +179,9 @@ func _build_view() -> void:
 	else:
 		push_error("unknown view " + view)
 
-## One scav look: "scav:<kind>[:front|back|side|head|far][:bare][:nohat][:<gear id>...]". Wears all of its
+## One scav look: "scav:<kind>[:front|back|side|head|far][:bare][:nohat][:crouch][:<gear id>...]". Wears all of its
 ## look's gear (or only the pieces named) and holds a rifle unless "bare", which shows the body on its own
-## with its arms down. "nohat" hides the headgear, as a helmet does.
+## with its arms down. "nohat" hides the headgear, as a helmet does. "crouch" lowers the body.
 func _view_scav(spec: PackedStringArray) -> void:
 	var angle := spec[1] if spec.size() > 1 else "front"
 	var shots := {
@@ -202,6 +204,8 @@ func _view_scav(spec: PackedStringArray) -> void:
 		(scav.find_child("Headgear", true, false) as MeshInstance3D).visible = false
 	if spec.has("bare"):
 		scav.relax()
+		if spec.has("crouch"):
+			scav.set_crouch(1.0)
 		return
 	var gear: Array = ScavGear.LOOKS.get(spec[0], [])
 	var named := gear.filter(func(id: String) -> bool: return spec.has(id))
@@ -210,6 +214,8 @@ func _view_scav(spec: PackedStringArray) -> void:
 	var weapon := WeaponModels.build_stack(ItemStack.create("rifle_ak47"))
 	holder.add_child(weapon)
 	scav.hold(weapon)
+	if spec.has("crouch"):
+		scav.set_crouch(1.0)
 
 ## Contact sheet: each prop scaled to the same size, three-quarter view, left to right, top to bottom.
 func _view_propsheet(kinds: PackedStringArray) -> void:

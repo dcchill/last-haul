@@ -37,7 +37,9 @@ func test_scavengers_share_targets_and_leave_a_searchable_body() -> void:
 	t.eq(wing.weapon_stack.ammo_type, lead.weapon_stack.ammo_type, "matching ammo follows the weapon definition")
 	t.check(r.are_hostile(lead, r.player), "scavengers are hostile to the player")
 	lead._set_target(r.player)
-	wing._perceive()
+	# A squad call reaches its mates only after a short delay.
+	for i in 60:
+		await t.get_tree().physics_frame
 	t.eq(wing.target, r.player, "squad mate shares the target")
 	t.eq(r.squad_rank(lead), 0, "first squad member holds the firing position")
 	t.eq(r.squad_rank(wing), 1, "second squad member takes the flanking role")

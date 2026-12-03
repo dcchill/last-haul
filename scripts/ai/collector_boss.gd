@@ -25,6 +25,9 @@ const RADIO_CHANCE := 0.5
 ## Squads that answer his radio, and how far it reaches.
 const CREW_SQUADS := ["terminal_collector", "terminal_barracks", "terminal_shop"]
 const CALL_COOLDOWN_S := 25.0
+## He never strays far from where he started: every goal is clamped to this radius of his
+## spawn, so he holds his compound rather than chasing a target across the map.
+const LEASH_R := 22.0
 
 var _called_at := -999.0
 
@@ -38,7 +41,10 @@ func _init() -> void:
 	move_speed = SPEED * 1.15
 	body_scale = HEIGHT_M / HEIGHT
 	sense_interval = 0.1
-	aim_spread_mult = 0.45
+	base_hit_chance = 0.50
+	hit_chance_floor = 0.15
+	hit_chance_ceil = 0.65
+	head_share = 0.15
 	aim_delay = Vector2(0.2, 0.45)
 	burst_rounds = 5
 	burst_pause = Vector2(0.3, 0.65)
@@ -48,6 +54,16 @@ func _init() -> void:
 	corpse_label = "The Collector's Body"
 	corpse_grid_size = Vector2i(6, 5)
 	corpse_search_s = 5.0
+	leash_radius = LEASH_R
+
+## Keeps him inside his compound: pulls a goal back to the leash radius around his spawn.
+func limit_goal(goal: Vector3) -> Vector3:
+	if leash_radius <= 0.0 or _anchor == Vector3.INF:
+		return goal
+	var flat := Vector3(goal.x - _anchor.x, 0.0, goal.z - _anchor.z)
+	if flat.length() <= leash_radius:
+		return goal
+	return Vector3(_anchor.x, goal.y, _anchor.z) + flat.normalized() * leash_radius
 
 ## The weapon is always his Galil, whatever the raid handed out.
 func setup(raid: Raid, spawn: Dictionary, _weapon_id: String, seed: int) -> void:

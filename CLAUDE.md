@@ -69,6 +69,6 @@ The framework is custom. `tests/run_tests.gd` holds an **explicit list of suite 
 ## Documentation
 
 - Creative authority: `docs/design/00_MASTER_GAME_DESIGN_BIBLE.md` and its supporting documents; they supersede older notes in `docs/` and at the root. For look technique, `docs/art-direction.md` wins over the art bible.
-- Per system: `docs/{map_editing,props,thermal,helix,progression,art-direction}.md` and `docs/DPM/` (player movement and body, `scripts/dpm/`).
+- Per system: `docs/{map_editing,props,thermal,helix,progression,art-direction,scav-ai}.md` and `docs/DPM/` (player movement and body, `scripts/dpm/`).
 - Partly stale: `docs/world-generation.md` describes a removed pipeline (don't follow it), and `docs/architecture.md` and `docs/networking.md` describe classes and `request_*` contracts (`RaidAuthority`, `InventoryTransactions`, voxel destruction) that aren't in the code, and link docs that don't exist. Code wins.
 - Use the `last-haul-maps` skill for any change to a map's layout or look, with `environment-naturalization` for terrain and outdoor composition.

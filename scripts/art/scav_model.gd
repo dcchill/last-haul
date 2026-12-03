@@ -13,6 +13,9 @@ const SHORT_GUN := 0.16
 ## Where the trigger hand holds a long gun and a pistol, for a 1.8 m body.
 const LONG_HOLD := Vector3(0.13, 1.20, -0.15)
 const SHORT_HOLD := Vector3(0.05, 1.28, -0.36)
+## How far the hips drop at full crouch, and the head height that drop is scaled against.
+const CROUCH_DROP := 0.45
+const CROUCH_HEAD := 1.55
 
 var kind: String
 var skeleton: Skeleton3D
@@ -21,6 +24,12 @@ var _to_body := Transform3D()
 var _to_skel := Transform3D()
 ## Side ("L" or "R") to [wrist target, hand direction, elbow pole].
 var _arms := {}
+var _crouch := 0.0
+## The held weapon (a sibling in body space) and its standing transform.
+var _weapon: Node3D
+var _weapon_stand := Transform3D()
+## [node, standing position] for the helmet and worn gear, which ride the body down.
+var _worn: Array = []
 
 static func kind_for(seed_value: int) -> String:
 	return KINDS[posmod(seed_value, KINDS.size())]
@@ -69,17 +78,28 @@ func hold(weapon: Node3D) -> void:
 	aim = aim * Basis(Vector3.RIGHT, deg_to_rad(-8.0 if short else -20.0))
 	var hold_at := (SHORT_HOLD if short else LONG_HOLD) * (_rest_pos("Head").y / 1.55)
 	weapon.transform = Transform3D(aim, hold_at - aim * grip_r)
+	_weapon = weapon
+	_weapon_stand = weapon.transform
 	# On a pistol the support hand cups the trigger hand from below and behind, so it cannot poke past the gun.
 	var support := weapon.transform * grip_l + (aim * Vector3(-0.028, -0.038, 0.025) if short else Vector3.ZERO)
 	_reach("R", hold_at, aim * Vector3(-0.35, -0.2, -0.9), Vector3(0.7, -0.8, 0.4))
 	_reach("L", support, aim * (Vector3(0.35, 0.35, -0.85) if short else Vector3(0.65, 0.2, -0.7)),
 		Vector3(-0.8, -0.8, 0.1))
 	_pose()
+	_place_worn(_crouch_drop())
+
+## Lowers the body into a crouch (0 standing, 1 fully crouched), keeping the feet planted.
+func set_crouch(amount: float) -> void:
+	_crouch = clampf(amount, 0.0, 1.0)
+	_pose()
+	_place_worn(_crouch_drop())
 
 ## Lets the arms fall to the sides, for a body on the ground.
 func relax() -> void:
+	_crouch = 0.0
 	_relax_targets()
 	_pose()
+	_place_worn(0.0)
 
 ## Puts a helmet on the head in place of whatever hat or hood the look wears.
 func wear(helmet: Node3D) -> void:
@@ -90,12 +110,16 @@ func wear(helmet: Node3D) -> void:
 	helmet.position = _rest_pos("Head")
 	# The helmets were authored on a head bone 1.549 m high.
 	helmet.scale = Vector3.ONE * (_rest_pos("Head").y / 1.549)
+	_worn.append([helmet, helmet.position])
+	_place_worn(_crouch_drop())
 
 ## Puts a piece of scav gear on the chest in body space (forward is -Z).
 func wear_gear(gear: Node3D) -> void:
 	add_child(gear)
 	gear.position = _rest_pos("Chest")
 	gear.scale = Vector3.ONE * (_rest_pos("Chest").y / ScavGear.AUTHORED_CHEST)
+	_worn.append([gear, gear.position])
+	_place_worn(_crouch_drop())
 
 ## Where the palm of "L" or "R" is in body space, as posed.
 func palm_position(side: String) -> Vector3:
@@ -115,16 +139,56 @@ func _reach(side: String, palm: Vector3, hand_dir: Vector3, pole: Vector3) -> vo
 	_arms[side] = [palm - dir * (_forearm(side) * PALM), dir, pole]
 
 func _pose() -> void:
+	var down := Vector3(0, -_crouch_drop(), 0)
+	# Drop the hips; the spine, head and arms follow, the legs are re-solved to stay planted.
+	var hips := skeleton.find_bone("Hips")
+	var hips_rest := skeleton.get_bone_global_rest(hips)
+	skeleton.set_bone_global_pose(hips, Transform3D(hips_rest.basis, hips_rest.origin + _to_skel.basis * down))
+	_pose_legs(down)
 	for side: String in _arms:
 		var target: Array = _arms[side]
-		var shoulder := _rest_pos("UpperArm." + side)
-		var upper := _rest_pos("LowerArm." + side).distance_to(shoulder)
+		var shoulder := _rest_pos("UpperArm." + side) + down
+		var upper := _rest_pos("LowerArm." + side).distance_to(_rest_pos("UpperArm." + side))
 		var fore := _forearm(side)
-		var wrist := DPMIK.reach_point(shoulder, target[0], upper, fore)
+		var wrist := DPMIK.reach_point(shoulder, target[0] + down, upper, fore)
 		var elbow := DPMIK.solve(shoulder, wrist, upper, fore, target[2])
 		_aim_bone("UpperArm." + side, "LowerArm." + side, shoulder, elbow - shoulder)
 		_aim_bone("LowerArm." + side, "Hand." + side, elbow, wrist - elbow)
 		_aim_bone("Hand." + side, "", wrist, target[1])
+
+## Keeps the feet at their rest positions while the hips move down, knees bending forward.
+func _pose_legs(down: Vector3) -> void:
+	for side in ["L", "R"]:
+		var upper_bone := skeleton.find_bone("UpperLeg." + side)
+		var lower_bone := skeleton.find_bone("LowerLeg." + side)
+		var foot := skeleton.find_bone("Foot." + side)
+		var foot_rest := skeleton.get_bone_global_rest(foot)
+		if down == Vector3.ZERO:
+			skeleton.set_bone_global_pose(upper_bone, skeleton.get_bone_global_rest(upper_bone))
+			skeleton.set_bone_global_pose(lower_bone, skeleton.get_bone_global_rest(lower_bone))
+			skeleton.set_bone_global_pose(foot, foot_rest)
+			continue
+		var hip := _rest_pos("UpperLeg." + side) + down
+		var knee_rest := _rest_pos("LowerLeg." + side)
+		var ankle := _rest_pos("Foot." + side)
+		var upper := knee_rest.distance_to(_rest_pos("UpperLeg." + side))
+		var lower := ankle.distance_to(knee_rest)
+		var knee := DPMIK.solve(hip, ankle, upper, lower, Vector3(0, 0, -1))
+		_aim_bone("UpperLeg." + side, "LowerLeg." + side, hip, knee - hip)
+		_aim_bone("LowerLeg." + side, "Foot." + side, knee, ankle - knee)
+		skeleton.set_bone_global_pose(foot, foot_rest)
+
+## How far the body has dropped for the current crouch, in body-space metres.
+func _crouch_drop() -> float:
+	return CROUCH_DROP * _crouch * (_rest_pos("Head").y / CROUCH_HEAD)
+
+## Lowers the held weapon, helmet and gear by `drop`, or restores them at 0.
+func _place_worn(drop: float) -> void:
+	var down := Vector3(0, -drop, 0)
+	for entry in _worn:
+		(entry[0] as Node3D).position = entry[1] + down
+	if _weapon != null:
+		_weapon.transform = Transform3D(_weapon_stand.basis, _weapon_stand.origin + down)
 
 ## Swings a bone from its rest direction (towards `child`, or its own Y) onto `want`.
 func _aim_bone(bone: String, child: String, at: Vector3, want: Vector3) -> void:
