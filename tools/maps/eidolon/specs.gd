@@ -9,6 +9,7 @@ extends RefCounted
 ## bench in the R&D prototype hall.
 
 const L := preload("res://tools/maps/eidolon/layout.gd")
+const CoreHall := preload("res://tools/maps/eidolon/core_hall.gd")
 
 ## Where the keys lie (world x/z); dressing.gd adds the height.
 const BOARD_TABLE := Vector2(139.5, 76.0)
@@ -114,6 +115,15 @@ static func _cols(x0: float, z0: float, dx: float, dz: float, nx: int, nz: int) 
 
 static func _room(r: Array, recipe: String, opts := {}) -> Array:
 	return [r[0], r[1], r[2], r[3], recipe, opts]
+
+## The two rack rows of every cold aisle in the core, facing into it.
+static func _pods() -> Array:
+	var out := []
+	for p: Array in CoreHall.PODS:
+		for side: float in [-1.0, 1.0]:
+			for i in CoreHall.POD_RACKS:
+				out.append(["server_rack", "A", Vector2(float(p[0]) + i * 0.66, float(p[1]) + side * CoreHall.POD_HALF), 0.0 if side < 0.0 else 180.0])
+	return out
 
 # ------------------------------------------------------------------ corporate HQ
 # Ground floor is what visitors and staff used: reception, the atrium and gallery,
@@ -628,28 +638,34 @@ static func _sub() -> Dictionary:
 			_a("jersey", 154, 283, 90), _a("jersey", 178, 291.5, 90), _a("car_rust", 160, 291, 100), _a("military_truck", 178, 282, 4), _a("sandbags", 196, 291, 90), _a("sandbags", 196, 283, 90),
 			_a("ammo_pallet", 205, 293), _a("searchlight", 204, 283, -90), _a("metal_crate", 150, 293, 20), _a("traffic_cone", 197, 285), _a("traffic_cone", 197.5, 289),
 			_s("crate_mil", 207, 280.5, 0, "Checkpoint Crate", "military_crate")])}),
-		# --- the live heart (datacenter.jpg, servers.jpg, data_library.jpg)
-		"core_w": _room([123, 117.6, 172, 196.8], "core", {"p": [Vector2(134, 150), Vector2(148, 150), Vector2(162, 150), Vector2(134, 169), Vector2(148, 169), Vector2(162, 169)], "w": [[127.0, 156.5, 132.0, 156.5, "blast"], [139.0, 164.0, 145.0, 164.0, "screen"], [153.0, 156.0, 160.0, 156.0, "screen"]], "h": 6.2, "light": "core", "grid": 13.0, "lit": 0.9, "gain": 1.9, "floor": "metal_grey", "mess": ["cables"], "f": _join([
-			_racks(129, 123, 12, 4, 5.0), _racks(141.5, 123, 12, 4, 5.0), _racks(155, 123, 12, 4, 5.0),
-			_racks(129, 175, 12, 4, 5.0), _racks(141.5, 175, 12, 4, 5.0), _racks(155, 175, 12, 4, 5.0),
-			_grid("server_rack", Vector2(143, 143.5), Vector2(1, 0.66), 1, 8, 90.0), _grid("server_rack", Vector2(157, 167), Vector2(1, 0.66), 1, 9, 90.0), _grid("server_rack", Vector2(129, 165), Vector2(1, 0.66), 1, 7, 90.0), _a("battery_bank", 168, 146), _a("battery_bank", 168, 147.5), _a("computer_workstation", 151, 163), _a("computer_workstation", 151, 146, 180), _a("cable_spool", 137, 145, 40), _a("tool_trolley", 158, 163, 10), _a("electrical_box", 124, 140, 90),
-			_s("server_rack", 168, 193, 180, "Core Rack", "server_rack"), _s("electronics_case", 125, 193, 0, "Core Electronics", "electronics_case")]),
+		# --- the live heart (datacenter.jpg, servers.jpg, data_library.jpg). One hall, four
+		# places: glazed cold aisles and the gutted trunks in the west, the compute column
+		# and its operations ring in the middle, an operator's camp north of it, and the
+		# tape library in the east. The baked parts are in core_hall.gd.
+		"core_w": _room([123, 117.6, 172, 196.8], "core", {"p": [Vector2(137, 146), Vector2(152, 151), Vector2(167, 146), Vector2(137, 172), Vector2(155, 174.5), Vector2(167, 171)], "w": [[127.0, 156.0, 132.0, 156.0, "blast"], [139.0, 169.5, 145.0, 169.5, "screen"], [155.0, 155.5, 160.0, 155.5, "blast"], [161.5, 171.5, 161.5, 175.5, "low"]], "h": 6.2, "light": "core", "grid": 13.0, "lit": 0.7, "gain": 1.9, "floor": "concrete_dark", "mess": ["cables"], "f": _join([
+			_pods(),
+			_grid("server_rack", Vector2(143, 143.5), Vector2(1, 0.66), 1, 8, 90.0), _grid("server_rack", Vector2(157.5, 163.5), Vector2(1, 0.66), 1, 9, 90.0), _grid("server_rack", Vector2(130, 164.5), Vector2(1, 0.66), 1, 7, 90.0),
+			_a("battery_bank", 169, 152), _a("battery_bank", 169, 153.5), _a("computer_workstation", 150, 172, 15), _a("cable_spool", 134, 146, 40), _a("cable_spool", 148.5, 154, 100), _a("tool_trolley", 156, 160, 10), _a("tool_trolley", 142, 153.5, 75), _a("workbench", 164, 175, 0), _a("portable_generator", 126, 171, 35), _a("electrical_box", 124, 140, 90), _a("debris", 148, 146, 20),
+			_s("server_rack", 168.5, 193, 180, "Core Rack", "server_rack"), _s("electronics_case", 125, 193, 0, "Core Electronics", "electronics_case")]),
 			"spawns": [[["stalker"], 0.7, false, Vector2(150, 150), "eidolon_core"]]}),
-		"core_mid": _room([172, 117.6, 234, 196.8], "core", {"p": [Vector2(182, 143), Vector2(224, 143), Vector2(182, 166), Vector2(224, 166)], "w": [[192.0, 141.0, 198.0, 141.0, "screen"], [208.0, 141.0, 214.0, 141.0, "screen"], [192.0, 159.5, 198.5, 159.5, "blast"], [207.5, 159.5, 214.0, 159.5, "blast"], [188.0, 146.0, 188.0, 154.0, "screen"], [218.0, 146.0, 218.0, 154.0, "screen"], [194.0, 181.0, 200.0, 181.0, "low"], [208.0, 185.0, 214.0, 185.0, "low"]], "h": 6.2, "light": "core", "grid": 15.0, "lit": 0.8, "gain": 1.9, "floor": "metal_grey", "mess": ["cables"], "f": _join([
-			_racks(176, 123, 12, 3, 5.0), _racks(190, 123, 10, 3, 5.0), _racks(209, 123, 10, 3, 5.0), _racks(221, 123, 12, 3, 5.0),
-			_racks(175, 175, 12, 3, 5.0), _racks(222, 175, 12, 3, 5.0),
-			# the operations dais
-			_a("control_console", 196.5, 143.5, 180), _a("control_console", 199.5, 143.5, 180), _a("control_console", 206.5, 143.5, 180), _a("control_console", 209.5, 143.5, 180), _a("surveillance_station", 203, 141.5),
-			_a("control_console", 190.5, 150, 90), _a("control_console", 215.5, 150, -90), _a("computer_workstation", 196, 155.5), _a("computer_workstation", 210, 155.5), _a("chair", 197, 146, 30), _a("chair", 209, 146, -40),
-			_grid("server_rack", Vector2(178, 151), Vector2(1, 0.66), 1, 9, 90.0), _grid("server_rack", Vector2(229, 146), Vector2(1, 0.66), 1, 9, 90.0), _grid("server_rack", Vector2(187, 166), Vector2(1, 0.66), 1, 7, 90.0), _grid("server_rack", Vector2(220, 170), Vector2(1, 0.66), 1, 7, 90.0), _a("jersey", 189, 190, 70), _a("jersey", 219, 191, -70), _a("battery_bank", 231.5, 160, -90), _a("battery_bank", 174.5, 160, 90),
-			_s("research_case", 215, 138.5, 0, "Core Archive", "research_case")]),
-			"spawns": [[["scavenger"], 0.4, false, Vector2(188, 182), "eidolon_core"]]}),
-		"core_e": _room([234, 117.6, 272.1, 196.8], "core", {"p": [Vector2(240, 150), Vector2(254, 150), Vector2(240, 169), Vector2(254, 169)], "w": [[243.0, 156.0, 251.0, 156.0, "screen"], [257.0, 165.0, 264.0, 165.0, "screen"], [263.0, 148.0, 263.0, 155.0, "blast"]], "h": 6.2, "light": "core", "grid": 13.0, "lit": 0.9, "gain": 1.9, "floor": "metal_grey", "mess": ["cables", "papers"], "f": _join([
-			_racks(237.5, 123, 12, 4, 5.0), _racks(252, 123, 12, 4, 5.0),
-			_racks(237.5, 175, 12, 4, 5.0), _racks(252, 175, 12, 4, 5.0),
-			_grid("server_rack", Vector2(247, 143.5), Vector2(1, 0.66), 1, 8, 90.0), _grid("server_rack", Vector2(261, 168), Vector2(1, 0.66), 1, 8, 90.0), _a("computer_workstation", 247, 160, 180), _a("computer_workstation", 258, 148), _a("control_console", 236, 149, 90), _a("cable_spool", 259, 170, 20), _a("tool_trolley", 245, 166, 60), _a("battery_bank", 271, 141, -90),
-			_s("server_rack", 268, 193, 180, "Core Rack", "server_rack"), _s("research_case", 268, 120, 0, "Training Set Archive", "research_case")]),
-			"spawns": [[["stalker"], 0.5, true, Vector2(252, 160)]]}),
+		"core_mid": _room([172, 117.6, 234, 196.8], "core", {"p": [Vector2(186, 148), Vector2(220, 147), Vector2(186, 170.5), Vector2(220, 172)], "w": [[196.0, 153.5, 200.5, 153.5, "screen"], [205.5, 153.5, 210.0, 153.5, "screen"], [193.5, 155.5, 193.5, 159.5, "screen"], [193.5, 166.5, 193.5, 170.5, "screen"], [212.5, 155.5, 212.5, 159.5, "screen"], [212.5, 166.0, 212.5, 170.0, "screen"], [195.0, 173.5, 200.5, 173.5, "blast"], [206.0, 175.0, 211.0, 175.0, "blast"], [194.0, 187.0, 199.0, 187.0, "low"], [208.5, 183.5, 214.0, 183.5, "low"], [196.0, 135.0, 200.5, 135.0, "screen"], [208.5, 122.0, 208.5, 130.0, "screen"], [180.0, 154.5, 180.0, 159.0, "blast"], [226.0, 166.5, 226.0, 171.0, "blast"]], "h": 6.2, "light": "core", "grid": 15.0, "lit": 0.6, "gain": 1.9, "floor": "concrete_dark", "mess": ["cables"], "f": _join([
+			# north: rows stepping back from the column like an auditorium
+			_racks(176, 123, 12), _racks(187, 123, 12), _racks(176, 129, 12), _racks(187, 129, 8), _racks(176, 135, 12), _racks(187, 135, 4), _racks(176, 141, 7),
+			_racks(212, 123, 10), _racks(221, 123, 12), _racks(216, 129.5, 6), _racks(222, 129.5, 10), _racks(222, 136, 11), _racks(226, 142, 5),
+			_racks(175, 175, 12), _racks(175, 180, 9), _racks(175, 185, 12), _racks(175, 190.5, 6), _racks(222, 175, 12), _racks(224, 180, 9), _racks(226, 185, 6),
+			# the operations ring, facing the column
+			_a("control_console", 198, 155.8, 180), _a("control_console", 208, 155.8, 180), _a("surveillance_station", 205.6, 156, 180), _a("control_console", 196, 159.2, -90), _a("control_console", 196, 166.8, -90), _a("computer_workstation", 210, 159.2, 90), _a("computer_workstation", 210, 166.8, 90),
+			_a("chair", 198.6, 154.8, 30), _a("chair", 195, 167.6, -70), _a("chair", 207.5, 170.5, 140),
+			_s("research_case", 203, 159.1, 180, "Core Archive", "research_case"),
+			# the operator who stayed
+			_a("mattress", 206.5, 123.5, 0), _a("bedroll", 199, 123, 80), _desk(204.8, 129, 90), _a("water_cooler", 207.8, 128.6), _a("makeshift_stove", 199.6, 128.4), _a("boxes", 197.5, 121, 25), _a("trash_bags", 207, 132, 60), _a("whiteboard", 200.5, 118.1, 0),
+			# approaches
+			_a("jersey", 189, 192, 70), _a("jersey", 219, 191, -70), _a("sandbags", 202, 180, 12), _a("tool_trolley", 217, 180.5, 40), _a("battery_bank", 231.8, 158, -90), _a("battery_bank", 174.2, 167.5, 90), _a("metal_crate", 190, 150.5, 35), _a("metal_crate", 216.5, 142.5, 65)]),
+			"spawns": [[["scavenger"], 0.4, false, Vector2(188, 182.5), "eidolon_core"]]}),
+		"core_e": _room([234, 117.6, 272.1, 196.8], "core", {"p": [Vector2(236.5, 146), Vector2(236.5, 180)], "w": [[240.0, 159.5, 240.0, 164.0, "blast"], [251.5, 157.5, 251.5, 162.0, "blast"], [262.0, 163.8, 262.0, 168.0, "blast"], [243.5, 166.0, 247.0, 166.0, "screen"]], "h": 6.2, "light": "core", "grid": 13.0, "lit": 0.4, "gain": 1.9, "floor": "concrete_dark", "mess": ["papers"], "f": _join([
+			_a("computer_workstation", 236, 156, 90), _a("control_console", 236, 170, 90), _a("computer_workstation", 256, 189, 180), _a("cable_spool", 267.5, 169, 20), _a("tool_trolley", 244, 135, 60), _a("boxes", 250.2, 131, 25), _a("boxes", 262, 148, 110), _a("metal_crate", 256.4, 177, 15), _a("debris", 250, 151.5, 40), _a("battery_bank", 270.8, 141, -90),
+			_s("server_rack", 269, 193, 180, "Core Rack", "server_rack"), _s("research_case", 268, 120, 0, "Training Set Archive", "research_case")]),
+			"spawns": [[["stalker"], 0.5, true, Vector2(250, 162)]]}),
 		# --- the north service run and east ring: flickering
 		"ne1": _room([182, 78.6, 234, 94.5], "service", {"w": [[196.0, 78.8, 196.0, 85.0, "low"], [212.0, 88.0, 212.0, 94.3, "low"], [225.0, 78.8, 225.0, 85.0, "low"]], "h": 4.4, "light": "service", "grid": 13.0, "lit": 0.6, "f": _join([_a("pipe_section", 189, 80), _a("electrical_box", 214, 79), _a("cable_spool", 229, 92), _a("water_pump", 202, 93, 180), _a("metal_crate", 218, 81, 20), _a("barrel", 232, 80), _a("shelf_metal", 186, 93.5, 180)])}),
 		"ne2": _room([234, 78.6, 286.8, 94.5], "service", {"w": [[244.0, 88.0, 244.0, 94.3, "low"], [261.0, 78.8, 261.0, 85.0, "low"], [275.0, 88.0, 275.0, 94.3, "low"]], "h": 4.4, "light": "service", "grid": 13.0, "lit": 0.5, "mess": ["cables"], "f": _join([_a("jersey", 253, 84, 20), _s("tool_chest", 270, 93, 180, "Run Locker", "tool_kit"), _a("boxes", 284, 80), _a("pipe_section", 240, 80), _a("compressor_unit", 250, 93, 180), _a("pallet_stack", 266, 80.5, 30), _a("battery_bank", 281, 93.5, 180)]),

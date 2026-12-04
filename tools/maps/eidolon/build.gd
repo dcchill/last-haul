@@ -3,7 +3,7 @@ extends Node
 ##   godot --headless --path . res://tools/maps/eidolon/build.tscn
 ## It OVERWRITES scenes/maps/eidolon, so change the generator and rebuild rather than
 ## hand-editing those scenes. layout.gd holds positions, specs.gd the floor plans,
-## landscape.gd the land, structures.gd the one-off geometry, dressing.gd the rest.
+## landscape.gd the land, structures.gd and core_hall.gd the one-off geometry, dressing.gd the rest.
 ## Brief: docs/development/eidolon/brief.md.
 
 const L := preload("res://tools/maps/eidolon/layout.gd")
@@ -11,6 +11,7 @@ const Specs := preload("res://tools/maps/eidolon/specs.gd")
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const Shells := preload("res://tools/maps/eidolon/shells.gd")
 const Land := preload("res://tools/maps/eidolon/landscape.gd")
+const CoreHall := preload("res://tools/maps/eidolon/core_hall.gd")
 const Structures := preload("res://tools/maps/eidolon/structures.gd")
 const Dressing := preload("res://tools/maps/eidolon/dressing.gd")
 const ROOT := "res://scenes/maps/eidolon/"
@@ -58,7 +59,7 @@ func _district(id: String, fill: Callable) -> void:
 
 func _buildings(parent: Node3D) -> void:
 	var specs := Specs.buildings()
-	var fixtures := {"hq": [Structures.hq_sign], "sub": [Structures.sub_stair]}
+	var fixtures := {"hq": [Structures.hq_sign], "sub": [Structures.sub_stair, CoreHall.build]}
 	for key: String in specs:
 		var b: RefCounted = Shells.new()
 		b.out_root = ROOT
