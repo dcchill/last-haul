@@ -1,6 +1,6 @@
 class_name Scavenger
 extends CharacterBody3D
-## Armed human hostile. Wears one of the eight ScavModel looks, in a static weapon-holding pose.
+## Armed human hostile. Wears one of the eight procedurally animated ScavModel looks.
 ## A scav may also be wearing rolled, lootable gear - a rig, body armour or a backpack -
 ## which comes off onto its body when it dies.
 
@@ -86,6 +86,7 @@ var _shot_t := 0.0
 var _burst_left := 0
 var _burst_pause := 0.0
 var _reload_t := 0.0
+var _reload_duration := 0.0
 var _last_seen_t := 999.0
 var _last_known := Vector3.ZERO
 ## What this scav believes, and how sure it is of the target it can see (0..1).
@@ -380,6 +381,7 @@ func _physics_process(dt: float) -> void:
 		velocity.y = -0.5
 	move_and_slide()
 	rotation.y = _facing
+	_update_model_animation(dt)
 	if raid_ref and raid_ref.debug_ai != _debug_label.visible:
 		_debug_label.visible = raid_ref.debug_ai
 	if _debug_label.visible:
@@ -1176,6 +1178,8 @@ func _squad_rank() -> int:
 func _fire(_aim: Vector3) -> void:
 	if weapon_stack == null or weapon_stack.rounds <= 0:
 		return
+	if _model != null:
+		_model.recoil()
 	weapon_stack.rounds -= 1
 	var ammo := ItemDB.ammo(weapon_stack.ammo_type)
 	var from := eye_pos()
@@ -1270,6 +1274,18 @@ func _start_reload() -> void:
 	_reason = "reloading"
 	_burst_left = 0
 	_reload_t = float(weapon_def.get("reload_empty", weapon_def.get("reload", 2.0)))
+	_reload_duration = maxf(_reload_t, 0.01)
+
+func _update_model_animation(dt: float) -> void:
+	if _model == null:
+		return
+	var aim_direction := Vector3.ZERO
+	if suppressing:
+		aim_direction = to_local(knowledge.position + Vector3.UP * 1.4)
+	elif target != null and is_instance_valid(target) and _sees_actor(target):
+		aim_direction = to_local(raid_ref.actor_eye_pos(target))
+	var reload_progress := 1.0 - _reload_t / _reload_duration if _reload_t > 0.0 else -1.0
+	_model.animate(dt, Vector2(velocity.x, velocity.z).length(), aim_direction, reload_progress)
 
 func _finish_reload() -> void:
 	var needed := int(weapon_def.get("mag", 1)) - weapon_stack.rounds
