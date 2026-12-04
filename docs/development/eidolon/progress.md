@@ -1,6 +1,36 @@
 # EIDOLON — Progress
 
-## Current milestone: M3 greybox BUILT and TESTED (screenshots + review pending)
+## Current milestone: interiors laid out, awaiting playtest (2026-12-03)
+
+Every room in HQ (3 floors), R&D, Security Operations and the substructure was
+re-laid in `tools/maps/eidolon/specs.gd`: oversized halls split into rooms with a
+job, and cover built into the shells (`w:` low walls, counters, glazed screens and
+blast barriers; `p:` columns; see the `shells.gd` header). Footprints, stairs,
+keys, extracts and the three AI core entrances are unchanged.
+
+State: build has 0 placement warnings; map QA (all checks) 0 findings; look check
+on `scenes/maps/eidolon` 0 errors (104 warnings, as before); compile check 0
+failures; `layouts` and `eidolon_traverse` pass. `raid` and `map_scene` each have
+one failure about perimeter scavenger spawn counts (13, expected 10).
+
+Open: playtest cover and pacing; underground lighting is unchanged and the depot
+and south hall are very dark; draw calls not measured against the blockout.
+
+---
+
+## Previous milestone: rebuilt blockout (2026-12-03)
+
+The M3 greybox described below was rejected and its generator rewritten. See
+[brief.md](brief.md). Blockout state: builds with one placement warning (security
+monitor floor locker), map QA `nav,approaches` reports no findings, the strict
+traversal test passes 51/51. Not yet done: district dressing, full QA loop, renders
+review, full test suite.
+
+---
+
+## Previous attempt (history)
+
+## Milestone then: M3 greybox
 
 ## Completed
 - Read goal.md, EIDOLON_LORE.MD (revised production-goal version; original lore

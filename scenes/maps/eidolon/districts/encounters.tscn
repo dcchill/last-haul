@@ -4,55 +4,59 @@
 [ext_resource type="Script" path="res://scripts/world/map/map_extraction.gd" id="2_jwqgt"]
 [ext_resource type="Script" path="res://scripts/world/map/map_switchgear.gd" id="3_qv2we"]
 
-[node name="Encounters" type="Node3D" unique_id=154569317]
+[node name="Encounters" type="Node3D" unique_id=864450961]
 
-[node name="Insertions" type="Node3D" parent="." unique_id=974467419]
+[node name="Insertions" type="Node3D" parent="." unique_id=1629750661]
 
-[node name="Treeline" type="Node3D" parent="Insertions" unique_id=1973882951]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 30, 0.1, 250)
+[node name="Treeline" type="Node3D" parent="Insertions" unique_id=804473435]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 26, 0.1, 122)
 script = ExtResource("1_bcds4")
 id = "treeline"
 
-[node name="NorthGate" type="Node3D" parent="Insertions" unique_id=164846271]
-transform = Transform3D(-0.9271839, 0, 0.3746065, 0, 1, 0, -0.3746065, 0, -0.9271839, 430, 0.1, 28)
+[node name="NorthGate" type="Node3D" parent="Insertions" unique_id=892347471]
+transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, 346, 0.1, 90)
 script = ExtResource("1_bcds4")
 id = "north_gate"
 
-[node name="SouthRoad" type="Node3D" parent="Insertions" unique_id=1754161215]
-transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 255, 0.1, 452)
+[node name="SouthRoad" type="Node3D" parent="Insertions" unique_id=182533982]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 168, 0.1, 336)
 script = ExtResource("1_bcds4")
 id = "south_road"
 
-[node name="Extracts" type="Node3D" parent="." unique_id=464847707]
+[node name="Extracts" type="Node3D" parent="." unique_id=1662191176]
 
-[node name="QuietPocket" type="Node3D" parent="Extracts" unique_id=559217622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 110)
+[node name="QuietPocket" type="Node3D" parent="Extracts" unique_id=582651685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 56)
 script = ExtResource("2_jwqgt")
 id = "quiet_pocket"
 title = "Quiet Pocket"
+radius = 5.5
+noise_radius = 30.0
 
-[node name="RdEast" type="Node3D" parent="Extracts" unique_id=862230442]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 508, 0, 250)
+[node name="RdEast" type="Node3D" parent="Extracts" unique_id=727002341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352, 0, 174)
 script = ExtResource("2_jwqgt")
 id = "rd_east"
 title = "East of R&D"
+noise_radius = 45.0
 
-[node name="RoadEnd" type="Node3D" parent="Extracts" unique_id=1503289628]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395, 0, 462)
+[node name="RoadEnd" type="Node3D" parent="Extracts" unique_id=940359350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 279, 0, 354)
 script = ExtResource("2_jwqgt")
 id = "road_end"
 title = "Road End"
+radius = 5.5
 
-[node name="SubLift" type="Node3D" parent="Extracts" unique_id=759538686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210, -6.9, 195)
+[node name="SubLift" type="Node3D" parent="Extracts" unique_id=713471435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 222, -7.94, 203.5)
 script = ExtResource("2_jwqgt")
 id = "sub_lift"
 title = "Substructure Lift"
-radius = 5.0
+radius = 3.5
 countdown = 12.0
 noise_radius = 55.0
 needs_power = true
 
-[node name="SubSwitchgear" type="Node3D" parent="Extracts" unique_id=320660129]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, -6.9, 78)
+[node name="SubSwitchgear" type="Node3D" parent="Extracts" unique_id=1078056624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, -7.94, 99.5)
 script = ExtResource("3_qv2we")

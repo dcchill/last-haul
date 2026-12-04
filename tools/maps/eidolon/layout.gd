@@ -1,99 +1,116 @@
 extends RefCounted
-## All positions and sizes of the Eidolon campus. Edit here, then rebuild:
+## Positions of the Eidolon campus. Edit here (and in specs.gd / underground.gd),
+## then rebuild:
 ##   godot --headless --path . res://tools/maps/eidolon/build.tscn
-## Authority: docs/development/eidolon/headquarters_layout.md, converted from the
-## two plan images. Metres, x = east, +z = south, ground y = 0. Rectangles are
-## [x1, z1, x2, z2] in world axes.
+## Authority: headquarters_plan.png and headquarters_underground_plan.png. Both are
+## 1200 px drawings of the same ground, so one scale serves both: world = px * 0.3.
+## Metres, x = east, +z = south, surface ground y = 0. Brief:
+## docs/development/eidolon/brief.md.
 
-## Play bounds. ZoneEidolon.BOUNDS must match: 520 x 470 m.
-const BOUNDS := [0.0, 0.0, 520.0, 470.0]
+const S := 0.3
+
+static func px(x: float, y: float) -> Vector2:
+	return Vector2(x, y) * S
+
+static func line(points: Array) -> Array:
+	var out: Array = []
+	for i in range(0, points.size(), 2):
+		out.append(px(points[i], points[i + 1]))
+	return out
+
+## Play bounds. ZoneEidolon.BOUNDS must match.
+const BOUNDS := Rect2(0, 0, 360, 360)
 ## Scenery ground runs this far past the play bounds.
-const APRON := 80.0
+const APRON := 130.0
 
-# ------------------------------------------------------------------ heights
-const SUB_FLOOR := -7.0
-## Water surfaces sit below ground; the bed is BED_M.
-const POND_DEPTH := 1.0
-const POND_BED := -1.0
-const POND_SURFACE := -0.35
+## The one underground level.
+const SUB := -8.0
 
-# ------------------------------------------------------------------ POIs (surface)
-const HQ := [110.0, 71.0, 279.0, 239.0]
-const GARAGE := [350.0, 36.0, 470.0, 95.0]
-const RD := [338.0, 174.0, 470.0, 305.0]
-const SECURITY_OPS := [296.0, 380.0, 386.0, 458.0]
-## Where the garage stair shaft descends (garage SW corner, over the stair entry room).
-const STAIR_SHAFT := Vector2(353.0, 86.0)
-## The road ramp: descends from the surface apron at RAMP_TOP to the depot's south
-## door (deviation from the plan's ramp-bay position, documented in
-## headquarters_layout.md — the bay keeps the road and the road-end extract).
-## The foot aligns with the depot's south door (x = 57).
-const RAMP_TOP := Vector2(57.0, 330.0)
-const RAMP_FOOT := Vector2(57.0, 272.0)
-const RAMP_WIDTH := 6.0
-## The open stair pit east of the garage, over the substructure shaft tunnel.
-const GARAGE_PIT := Rect2(330, 80, 26, 24)
+# ------------------------------------------------------------------ openings in the ground
+## The vehicle ramp trench inside the security compound: floor -8 at the west end,
+## ground level at the east end.
+const TRENCH := Rect2(209.7, 280.95, 46.0, 12.0)
+## The stair house on the plan's gold marker; the shaft below it is open to it.
+const STAIR_HOUSE := Rect2(290.7, 98.4, 21.3, 12.3)
 
-## Skybridge: roof-to-roof walkway between HQ and R&D, over the road.
-const BRIDGE_Y := 6.6
-const BRIDGE := [279.0, 220.0, 338.0, 236.0]
-## Roof stair towers (custom, outside the shell): [name, pos].
-const TOWERS := [["hq_tower", Vector2(273.0, 232.0)], ["rd_tower", Vector2(344.0, 298.0)]]
+## The ground inside this rect is the river terrain, which draws and collides itself.
+const TERRAIN := Rect2(-130, 174, 262, 316)
+const WATER_LEVEL := -0.35
+const WATER_DEPTH := 1.35
+## The river and wetland, from the plan's blue shape (px).
+static func water() -> Array:
+	return line([-420, 560, -60, 540, 0, 590, 14, 680, 44, 738, 100, 766, 180, 788, 258, 822,
+		292, 862, 308, 900, 372, 936, 408, 974, 424, 1040, 424, 1200, 410, 1420, -80, 1560, -420, 1500])
+
+## Dense forest barriers (px), the plan's dark green. Each runs past the play bounds.
+static func forests() -> Array:
+	return [
+		line([-420, -420, 1620, -420, 1620, 330, 1210, 330, 1150, 250, 1136, 125, 1115, 66, 900, 44, 760, 40,
+			722, 108, 640, 130, 540, 134, 430, 150, 340, 128, 298, 60, 150, 68, 0, 70, -420, 80]),
+		line([-420, 250, 0, 272, 40, 320, 72, 385, 86, 450, 80, 520, 100, 600, 118, 660, 205, 692, 300, 730,
+			382, 800, 450, 852, 500, 900, 524, 985, 525, 1200, 525, 1620, 424, 1620, 424, 1040, 408, 974,
+			372, 936, 308, 900, 292, 862, 258, 822, 180, 788, 100, 766, 44, 738, 14, 680, 0, 590, -420, 560]),
+		line([1048, 1620, 1050, 960, 1044, 862, 1062, 778, 1100, 726, 1150, 714, 1210, 730, 1620, 720, 1620, 1620]),
+	]
+
+# ------------------------------------------------------------------ surface footprints
+const HQ_COURT := Rect2(117, 88, 45, 46)
+const RD_COURT := Rect2(261, 152, 39, 39)
+const GARAGE := Rect2(233, 27, 99, 41)
+const BRIDGE := Rect2(199.15, 160.5, 34.7, 6.0)
+const BRIDGE_Y := 4.5
+## The security compound's fence.
+const COMPOUND := Rect2(199, 266, 66, 82)
 
 # ------------------------------------------------------------------ roads
-## Centre lines, west to east / north to south, drawn at ROAD_WIDTH.
-const ROADS := [
-	# garage south, past the skybridge junction, dog-leg west, south to the ramp bay
-	[Vector2(365, 95), Vector2(330, 200), Vector2(318, 228), Vector2(310, 300), Vector2(283, 313), Vector2(288, 380), Vector2(318, 420)],
-	# spur: ramp bay south to the road-end extract
-	[Vector2(318, 420), Vector2(360, 448), Vector2(395, 462)],
-	# west service track to the quiet-pocket extract and the depot ramp
-	[Vector2(110, 239), Vector2(60, 220), Vector2(20, 160), Vector2(8, 118)],
-	# depot ramp spur: from the main road's south dog-leg west to the ramp head
-	[Vector2(283, 313), Vector2(180, 340), Vector2(57, 330)],
-]
-const ROAD_WIDTH := 7.0
-const ROAD_M := 0.012
+const ROAD_W := 9.0
+## [name, width, points in px, continues beyond the bounds]
+static func roads() -> Array:
+	return [
+		["Spine", 9.0, line([826, 276, 826, 330, 816, 352, 790, 366, 748, 368, 724, 374, 713, 392, 713, 732,
+			720, 754, 742, 767, 790, 768, 900, 768, 922, 776, 930, 796, 930, 1200, 930, 1420, 960, 1620])],
+		["BaySpur", 8.0, line([930, 1107, 858, 1107])],
+		["StairSpur", 5.0, line([1004, 280, 1004, 332])],
+	]
 
-# ------------------------------------------------------------------ water
-## Pond basins: [x1, z1, x2, z2]. The south-west pond stops short of z 330 so the
-## depot ramp stands on land.
-const PONDS := [
-	[0.0, 340.0, 220.0, 470.0],
-	[455.0, 0.0, 520.0, 60.0],
-	[0.0, 95.0, 14.0, 132.0],
-]
-
-# ------------------------------------------------------------------ tree barrier
-## The dense ring runs this far inside the bounds.
-const TREE_BAND := 16.0
-const TREE_HEIGHT := 9.0
-const TREE_THICK := 5.0
-
-# ------------------------------------------------------------------ substructure
-## ONE level at SUB_FLOOR. The sub building sits at the world origin: its spec
-## room coordinates ARE world coordinates (x 30..348, z 55..265).
-## The underground lift extract, by the AI core's south hall.
-const SUB_LIFT := Vector3(210.0, -6.9, 195.0)
-## Switchgear position in the cooling room.
-const SUB_SWITCHGEAR := Vector3(120.0, -6.9, 78.0)
+## Paved areas: [rect in metres, material].
+static func paving() -> Array:
+	return [
+		# the garage apron
+		[Rect2(233, 68.4, 97, 19.5), "asphalt"],
+		# the security compound's yard and ramp apron
+		[Rect2(240, 268.5, 22.6, 72), "concrete"],
+		[Rect2(206, 295, 34, 4.4), "concrete"],
+		# HQ south forecourt and west service lane
+		[Rect2(112, 172, 74, 15), "sidewalk"],
+		[Rect2(70, 60, 7.5, 112), "asphalt"],
+		[Rect2(77.5, 172, 34.5, 7), "asphalt"],
+		[Rect2(186, 176, 23, 7), "asphalt"],
+		# R&D loading yard
+		[Rect2(262, 219.5, 70, 6.5), "concrete"],
+		[Rect2(329, 130, 17, 96), "concrete"],
+		[Rect2(219, 219.5, 43, 5.0), "sidewalk"],
+	]
 
 # ------------------------------------------------------------------ insertions & extracts
-## [id, pos, yaw]. 0 faces north, -90 east, 180 south.
+## [id, x, z, yaw]. 0 faces north, -90 east, 180 south.
 const INSERTIONS := [
-	["treeline", Vector2(30, 250), -90.0],
-	["north_gate", Vector2(430, 28), 158.0],
-	["south_road", Vector2(255, 452), 12.0],
+	["treeline", 26.0, 122.0, -90.0],
+	["north_gate", 346.0, 90.0, 100.0],
+	["south_road", 168.0, 336.0, 20.0],
 ]
 ## [id, title, pos, radius, countdown, noise, needs_power]
 const EXTRACTS := [
-	["quiet_pocket", "Quiet Pocket", Vector3(8, 0, 110), 6.0, 10.0, 40.0, false],
-	["rd_east", "East of R&D", Vector3(508, 0, 250), 6.0, 10.0, 40.0, false],
-	["road_end", "Road End", Vector3(395, 0, 462), 6.0, 10.0, 40.0, false],
-	["sub_lift", "Substructure Lift", SUB_LIFT, 5.0, 12.0, 55.0, true],
+	["quiet_pocket", "Quiet Pocket", Vector3(7, 0, 56), 5.5, 10.0, 30.0, false],
+	["rd_east", "East of R&D", Vector3(352, 0, 174), 6.0, 10.0, 45.0, false],
+	["road_end", "Road End", Vector3(279, 0, 354), 5.5, 10.0, 40.0, false],
+	["sub_lift", "Substructure Lift", Vector3(222.0, -7.94, 203.5), 3.5, 12.0, 55.0, true],
 ]
+## The switchgear in the cooling room.
+const SWITCHGEAR := Vector3(176.0, -7.94, 99.5)
 
 # ------------------------------------------------------------------ raid map
 const MAP_WATER := Color(0.16, 0.24, 0.26)
 const MAP_TREES := Color(0.13, 0.2, 0.12)
 const MAP_ROAD := Color(0.42, 0.42, 0.4)
+const MAP_PAVING := Color(0.3, 0.31, 0.31)

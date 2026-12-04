@@ -33,9 +33,16 @@ const MOODS := {
 	# Shipping Terminal: cold sea mist over the port, a damper green under the pines.
 	"harbor": {"fog": Color(0.53, 0.575, 0.58), "dens": 1.05, "amb": 1.12, "tint": Color(0.98, 1.0, 1.015), "sat": 0.72, "lift": 0.006, "haze": 0.006},
 	"pines": {"fog": Color(0.48, 0.55, 0.52), "dens": 1.3, "amb": 1.08, "tint": Color(0.93, 1.01, 0.98), "sat": 0.68, "lift": 0.004, "haze": 0.007},
+	# Eidolon substructure: drowned and unpowered, failing circuits, and the live core.
+	"sub_dark": {"fog": Color(0.045, 0.055, 0.052), "dens": 0.75, "amb": 0.2, "tint": Color(0.92, 0.99, 0.95), "sat": 0.58, "lift": 0.0, "haze": 0.022},
+	"sub_flicker": {"fog": Color(0.12, 0.13, 0.12), "dens": 0.5, "amb": 0.3, "tint": Color(0.97, 1.0, 0.94), "sat": 0.62, "lift": 0.0, "haze": 0.016},
+	"core": {"fog": Color(0.07, 0.15, 0.15), "dens": 0.45, "amb": 0.38, "tint": Color(0.86, 1.02, 1.04), "sat": 0.72, "lift": 0.0, "haze": 0.016},
 }
 const CLINICAL := ["ward", "icu", "nurse", "er", "radiology", "pharmacy", "restroom", "bath"]
 const CONTAMINATED := ["biolab", "isolation", "cold", "lab"]
+const SUB_DARK := ["flooded", "nest", "crawlway"]
+const SUB_FLICKER := ["service", "cooling"]
+const CORE := ["core"]
 ## Width of the blend band around a district, metres.
 const EDGE := 35.0
 const ROOM_CHECK := 0.2
@@ -82,6 +89,12 @@ func _cache_rooms() -> void:
 			mood = "contaminated"
 		elif room.recipe in CLINICAL:
 			mood = "clinical"
+		elif room.recipe in SUB_DARK:
+			mood = "sub_dark"
+		elif room.recipe in SUB_FLICKER:
+			mood = "sub_flicker"
+		elif room.recipe in CORE:
+			mood = "core"
 		_rooms.append([(room.xform as Transform3D).affine_inverse(), room.rect, 0.0, mood])
 
 ## Sparse dust motes hanging in still indoor air, caught by the flashlight and practicals.
