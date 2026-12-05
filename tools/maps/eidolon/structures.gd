@@ -96,7 +96,7 @@ static func sub_stair(b: RefCounted) -> void:
 	# the drop beside the head of the stair
 	rail(s, Vector3(west - 0.08, F, r.position.y + 0.2), Vector3(west - 0.08, F, 104.75))
 	lamp(b.root, "StairLow", Vector3(297.0, L.SUB + 3.4, 101.5), Color(1.0, 0.3, 0.18), 0.8, 10.0, "light_emergency", true)
-	lamp(b.root, "StairMid", Vector3(309.5, -0.7, 104.6), Color(0.88, 0.94, 0.8), 0.7, 10.0, "", true)
+	lamp(b.root, "StairMid", Vector3(309.5, -0.7, 104.6), Color(0.908, 0.938, 0.808), 0.7, 10.0, "", true)
 
 # ------------------------------------------------------------------ the company mark
 

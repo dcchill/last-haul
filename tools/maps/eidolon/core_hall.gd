@@ -31,7 +31,7 @@ const STACKS := [
 ]
 const STACK_H := 4.8
 
-const CYAN := Color(0.6, 1.0, 0.88)
+const CYAN := Color(0.6, 1.0, 0.8)
 const PALE := Color(0.75, 0.95, 0.85)
 const RED := Color(1.0, 0.3, 0.18)
 const WARM := Color(1.0, 0.85, 0.65)
@@ -308,7 +308,7 @@ static func _lights(root: Node3D) -> void:
 		Structures.lamp(root, "StackLight%d" % n, Vector3(p.x, y + 5.9, p.y), PALE, 0.9, 11.0, "light_ceiling", n % 3 == 0)
 	Structures.lamp(root, "GutLight", Vector3(148.0, y + 5.9, 160.0), PALE, 0.9, 11.0, "light_ceiling", true)
 	Structures.lamp(root, "OpsLight", Vector3(196.5, y + 5.9, 153.0), PALE, 0.7, 10.0, "light_ceiling", false)
-	Structures.lamp(root, "RobotLamp", Vector3(254.8, y + 3.4, 145.4), Color(1.0, 0.62, 0.15), 0.6, 6.0, "", true)
+	Structures.lamp(root, "RobotLamp", Vector3(254.8, y + 3.4, 145.4), Color(1.0, 0.7, 0.4), 0.6, 6.0, "", true)
 	Structures.lamp(root, "WestBeacon", Vector3(124.2, y + 4.0, 162.75), RED, 0.8, 10.0, "", false)
 	Structures.lamp(root, "EastBeacon", Vector3(270.9, y + 4.0, 162.75), RED, 0.8, 10.0, "", true)
 	Structures.lamp(root, "SouthLamp", Vector3(203.0, y + 5.0, 189.0), CYAN, 0.7, 11.0, "", false)

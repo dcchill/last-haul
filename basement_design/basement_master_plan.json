@@ -1,0 +1,44 @@
+{
+  "project": "Eidolon HQ Basement (Substructure) Redesign",
+  "level": "one underground level at y = -8",
+  "map": "res://scenes/maps/eidolon/eidolon.tscn",
+  "design_authority": "Qwen (Lead Architect)",
+  "implementation": "Qwen direct via map-room-forge roomtool.py (Flint ran Batch A partially)",
+  "surface_connections": {
+    "stair_house": "NE of parking garage, world ~x290-312/z98-111 -> sub_stair",
+    "vehicle_ramp": "inside Security Operations compound, world ~x209-256/z281-293 -> sub_ramp"
+  },
+  "power_flow": "cooling-room switchgear (world ~176,-7.94,99.5) -> sub_cooling_e -> restores substructure lift extract (222,-7.94,203.5)",
+  "key_flow": "boardroom key (surface) -> sub_cache; duty-officer key -> sub_security; R&D bench key -> sub_proto",
+  "power_zones": {
+    "west": "dark + flooded (cooling, depot, west lanes) - infected nest",
+    "east_ring": "flickering (service runs, stair entry, security approach) - drones, partial power",
+    "centre": "LIVE AI core (cold cyan, electrified floor, best electronics, hostile security)"
+  },
+  "rooms": [
+    {"id":"sub_stair","archetype":"utility","size":[22,13],"doors":[{"to":"sub_service","wall":"S","at":301}],"seed":3,"name":"Stair Entry Vestibule"},
+    {"id":"sub_service","archetype":"corridor","size":[22,16],"doors":[{"to":"sub_stair","wall":"N","at":301},{"to":"sub_junction","wall":"W","at":119}],"seed":4,"name":"North Service Run"},
+    {"id":"sub_junction","archetype":"utility","size":[16,16],"doors":[{"to":"sub_service","wall":"E","at":162},{"to":"sub_core_c","wall":"W","at":162},{"to":"sub_cooling_e","wall":"S","at":262}],"seed":5,"name":"East Junction"},
+    {"id":"sub_cooling_w","archetype":"utility","size":[22,24],"doors":[{"to":"sub_cooling_e","wall":"E","at":71},{"to":"sub_west_corr","wall":"S","at":65}],"seed":6,"name":"Cooling Plant West"},
+    {"id":"sub_cooling_e","archetype":"utility","size":[22,24],"doors":[{"to":"sub_cooling_w","wall":"W","at":71},{"to":"sub_junction","wall":"N","at":87}],"seed":7,"name":"Cooling Plant East / Switchgear"},
+    {"id":"sub_core_a","archetype":"boss_arena","size":[20,20],"doors":[{"to":"sub_core_b","wall":"E","at":10},{"to":"sub_cross","wall":"W","at":10}],"seed":8,"name":"AI Core Compute West"},
+    {"id":"sub_core_b","archetype":"boss_arena","size":[20,20],"doors":[{"to":"sub_core_a","wall":"W","at":10},{"to":"sub_core_c","wall":"E","at":10},{"to":"sub_core_d","wall":"S","at":10}],"seed":9,"name":"AI Core Operations Ring"},
+    {"id":"sub_core_c","archetype":"boss_arena","size":[18,20],"doors":[{"to":"sub_core_b","wall":"W","at":10},{"to":"sub_junction","wall":"N","at":172}],"seed":10,"name":"AI Core Tape Library"},
+    {"id":"sub_core_d","archetype":"boss_arena","size":[18,20],"doors":[{"to":"sub_core_b","wall":"N","at":10},{"to":"sub_ante","wall":"E","at":149}],"seed":11,"elevation":true,"name":"AI Core Compute Column"},
+    {"id":"sub_ante","archetype":"office","size":[18,18],"doors":[{"to":"sub_core_d","wall":"W","at":149},{"to":"sub_proto","wall":"S","at":170}],"seed":12,"name":"Prototype Ante-room"},
+    {"id":"sub_proto","archetype":"workshop","size":[22,22],"doors":[{"to":"sub_ante","wall":"N","at":170},{"to":"sub_lane_e","wall":"S","at":172,"keyed":"key_eidolon_proto"}],"seed":13,"name":"Prototype Lab"},
+    {"id":"sub_security_hall","archetype":"security","size":[22,22],"doors":[{"to":"sub_core_b","wall":"N","at":194},{"to":"sub_security","wall":"W","at":167,"keyed":"key_eidolon_security"},{"to":"sub_cache","wall":"E","at":167,"keyed":"key_eidolon_cache"},{"to":"sub_lane_w","wall":"S","at":167}],"seed":14,"name":"Security Hall"},
+    {"id":"sub_security","archetype":"security","size":[18,22],"doors":[{"to":"sub_security_hall","wall":"E","at":167,"keyed":"key_eidolon_security"},{"to":"sub_lane_w","wall":"S","at":174}],"seed":15,"name":"Security Room"},
+    {"id":"sub_cache","archetype":"storage","size":[18,22],"doors":[{"to":"sub_security_hall","wall":"W","at":167,"keyed":"key_eidolon_cache"},{"to":"sub_lane_e","wall":"S","at":214}],"seed":16,"name":"Security Cache"},
+    {"id":"sub_west_corr","archetype":"corridor","size":[18,30],"doors":[{"to":"sub_cooling_w","wall":"N","at":65},{"to":"sub_cross","wall":"S","at":65}],"seed":17,"name":"West Corridor"},
+    {"id":"sub_cross","archetype":"corridor","size":[22,20],"doors":[{"to":"sub_west_corr","wall":"N","at":65},{"to":"sub_nook","wall":"W","at":10},{"to":"sub_depot_w","wall":"S","at":65}],"seed":18,"name":"West Crossroads"},
+    {"id":"sub_nook","archetype":"storage","size":[20,20],"doors":[{"to":"sub_cross","wall":"E","at":10}],"seed":19,"name":"Dead-drop Nook"},
+    {"id":"sub_depot_w","archetype":"loading_bay","size":[22,24],"doors":[{"to":"sub_cross","wall":"N","at":65},{"to":"sub_depot_e","wall":"E","at":211}],"seed":20,"name":"Flooded Depot West"},
+    {"id":"sub_depot_e","archetype":"loading_bay","size":[22,24],"doors":[{"to":"sub_depot_w","wall":"W","at":211},{"to":"sub_ramp","wall":"S","at":65},{"to":"sub_lane_w","wall":"E","at":211}],"seed":21,"name":"Flooded Depot East"},
+    {"id":"sub_ramp","archetype":"corridor","size":[20,24],"doors":[{"to":"sub_depot_e","wall":"N","at":242},{"to":"sub_lane_e","wall":"E","at":291}],"seed":22,"name":"Vehicle Ramp Entry"},
+    {"id":"sub_lane_w","archetype":"corridor","size":[24,14],"doors":[{"to":"sub_depot_e","wall":"W","at":211},{"to":"sub_security_hall","wall":"N","at":167},{"to":"sub_lane_e","wall":"E","at":245}],"seed":23,"name":"Bottom Lane West"},
+    {"id":"sub_lane_e","archetype":"corridor","size":[24,14],"doors":[{"to":"sub_lane_w","wall":"W","at":245},{"to":"sub_security_hall","wall":"N","at":194},{"to":"sub_proto","wall":"N","at":172,"keyed":"key_eidolon_proto"},{"to":"sub_ramp","wall":"S","at":283}],"seed":24,"name":"Bottom Lane East"}
+  ],
+  "validation_summary": "22 rooms, 0 errors, 33 warnings (LONG_SIGHTLINE on transit lanes by design; TOO_SIMILAR on same-archetype rooms accepted per policy; DEAD_ZONE 78% on sub_cross). sub_core_d has platforms=1 (catwalk elevation). exit_code=0.",
+  "godot_pending": ["export_rooms.gd on eidolon.tscn","apply_rooms.gd with props.json","re-export & validate","walk every room (player+enemy nav)","rebake navmesh at y=-8","LH_ZONE=eidolon screenshots"]
+}

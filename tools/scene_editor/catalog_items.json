@@ -1,0 +1,3002 @@
+[
+  {
+    "id": "concrete_road_barrier",
+    "name": "Concrete road barrier",
+    "category": "streets",
+    "kind": "jersey",
+    "type": "prop",
+    "size": [
+      2.0,
+      0.9,
+      0.6
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "traffic_cone",
+    "name": "Traffic cone",
+    "category": "streets",
+    "kind": "traffic_cone",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "metal_road_barricade",
+    "name": "Metal road barricade",
+    "category": "streets",
+    "kind": "road_barrier",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "highway_guardrail",
+    "name": "Highway guardrail",
+    "category": "streets",
+    "kind": "highway_guardrail",
+    "type": "prop",
+    "size": [
+      3.0,
+      1.8,
+      0.2
+    ],
+    "color": "#777788",
+    "icon": "\u26d3\ufe0f",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "streetlight_pole",
+    "name": "Streetlight pole",
+    "category": "streets",
+    "kind": "streetlight",
+    "type": "prop",
+    "size": [
+      0.4,
+      6.0,
+      0.8
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udca1",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "traffic_light",
+    "name": "Traffic light",
+    "category": "streets",
+    "kind": "traffic_light",
+    "type": "prop",
+    "size": [
+      0.4,
+      6.0,
+      0.8
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udca1",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "road_sign",
+    "name": "Road sign",
+    "category": "streets",
+    "kind": "stop_sign",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "bus_stop_shelter",
+    "name": "Bus stop shelter",
+    "category": "streets",
+    "kind": "bus_shelter",
+    "type": "prop",
+    "size": [
+      3.5,
+      2.6,
+      2.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83c\udfe0",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "newspaper_dispenser",
+    "name": "Newspaper dispenser",
+    "category": "streets",
+    "kind": "newspaper_dispenser",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.1,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "parking_meter",
+    "name": "Parking meter",
+    "category": "streets",
+    "kind": "parking_meter",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "wooden_pallet",
+    "name": "Wooden pallet",
+    "category": "streets",
+    "kind": "pallet",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "destructible"
+  },
+  {
+    "id": "garbage_pile",
+    "name": "Garbage pile",
+    "category": "streets",
+    "kind": "garbage_pile",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.8,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "trash_bag_cluster",
+    "name": "Trash bag cluster",
+    "category": "streets",
+    "kind": "trash_bags",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "rubble_pile",
+    "name": "Rubble pile",
+    "category": "streets",
+    "kind": "debris",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "concrete_roadblock",
+    "name": "Concrete roadblock",
+    "category": "streets",
+    "kind": "concrete_roadblock",
+    "type": "prop",
+    "size": [
+      2.0,
+      0.9,
+      0.6
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "construction_fencing",
+    "name": "Construction fencing",
+    "category": "streets",
+    "kind": "construction_fencing",
+    "type": "prop",
+    "size": [
+      1.0,
+      2.0,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "manhole_cover",
+    "name": "Manhole cover",
+    "category": "streets",
+    "kind": "manhole",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "traversable"
+  },
+  {
+    "id": "drainage_grate",
+    "name": "Drainage grate",
+    "category": "streets",
+    "kind": "drainage_grate",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.12,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "traversable"
+  },
+  {
+    "id": "shopping_cart",
+    "name": "Abandoned shopping cart",
+    "category": "streets",
+    "kind": "shopping_cart",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.05,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "scrap_metal_heap",
+    "name": "Scrap metal heap",
+    "category": "streets",
+    "kind": "scrap_metal_heap",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "metal_exterior_door",
+    "name": "Metal exterior door",
+    "category": "exteriors",
+    "kind": "metal_exterior_door",
+    "type": "prop",
+    "size": [
+      1.2,
+      2.2,
+      0.2
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udeaa",
+    "gameplay": "interactive"
+  },
+  {
+    "id": "wooden_exterior_door",
+    "name": "Wooden exterior door",
+    "category": "exteriors",
+    "kind": "wooden_exterior_door",
+    "type": "prop",
+    "size": [
+      1.2,
+      2.2,
+      0.2
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udeaa",
+    "gameplay": "interactive"
+  },
+  {
+    "id": "rollup_garage_door",
+    "name": "Roll-up garage door",
+    "category": "exteriors",
+    "kind": "rollup_garage_door",
+    "type": "prop",
+    "size": [
+      1.2,
+      2.2,
+      0.2
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udeaa",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "storefront_shutter",
+    "name": "Storefront shutter",
+    "category": "exteriors",
+    "kind": "storefront_shutter",
+    "type": "prop",
+    "size": [
+      1.2,
+      2.2,
+      0.2
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udeaa",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "window_frame",
+    "name": "Window frame",
+    "category": "exteriors",
+    "kind": "window_frame",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "exterior_air_conditioner",
+    "name": "Exterior air-conditioner",
+    "category": "exteriors",
+    "kind": "exterior_air_conditioner",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.8,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "rooftop_ventilation_unit",
+    "name": "Rooftop ventilation unit",
+    "category": "exteriors",
+    "kind": "hvac",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "rain_gutter",
+    "name": "Rain gutter",
+    "category": "exteriors",
+    "kind": "rain_gutter",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.15,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "drainpipe",
+    "name": "Drainpipe",
+    "category": "exteriors",
+    "kind": "drainpipe",
+    "type": "prop",
+    "size": [
+      1.0,
+      3.0,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "fire_escape_ladder",
+    "name": "Fire escape ladder",
+    "category": "exteriors",
+    "kind": "fire_escape_ladder",
+    "type": "prop",
+    "size": [
+      1.2,
+      3.5,
+      2.5
+    ],
+    "color": "#777788",
+    "icon": "\ud83e\ude9c",
+    "gameplay": "traversable"
+  },
+  {
+    "id": "exterior_staircase",
+    "name": "Exterior staircase",
+    "category": "exteriors",
+    "kind": "exterior_staircase",
+    "type": "prop",
+    "size": [
+      1.2,
+      3.0,
+      2.5
+    ],
+    "color": "#777788",
+    "icon": "\ud83e\ude9c",
+    "gameplay": "traversable"
+  },
+  {
+    "id": "building_awning",
+    "name": "Building awning",
+    "category": "exteriors",
+    "kind": "building_awning",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.3,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "shop_sign",
+    "name": "Shop sign",
+    "category": "exteriors",
+    "kind": "shop_sign",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "security_camera",
+    "name": "Security camera",
+    "category": "exteriors",
+    "kind": "security_camera",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.3,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "electrical_box",
+    "name": "Wall-mounted electrical box",
+    "category": "exteriors",
+    "kind": "electrical_box",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.8,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "chain_link_fence",
+    "name": "Chain-link fence segment",
+    "category": "exteriors",
+    "kind": "fence",
+    "type": "prop",
+    "size": [
+      3.0,
+      1.8,
+      0.2
+    ],
+    "color": "#777788",
+    "icon": "\u26d3\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "fence_gate",
+    "name": "Fence gate",
+    "category": "exteriors",
+    "kind": "fence_gate",
+    "type": "prop",
+    "size": [
+      3.0,
+      2.1,
+      0.2
+    ],
+    "color": "#777788",
+    "icon": "\u26d3\ufe0f",
+    "gameplay": "interactive"
+  },
+  {
+    "id": "satellite_dish",
+    "name": "Rooftop satellite dish",
+    "category": "exteriors",
+    "kind": "satellite_dish",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "window_barricade",
+    "name": "Reinforced window barricade",
+    "category": "exteriors",
+    "kind": "window_barricade",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83d\udea7",
+    "gameplay": "destructible"
+  },
+  {
+    "id": "entrance_canopy",
+    "name": "Building entrance canopy",
+    "category": "exteriors",
+    "kind": "entrance_canopy",
+    "type": "prop",
+    "size": [
+      3.5,
+      2.6,
+      2.0
+    ],
+    "color": "#777788",
+    "icon": "\ud83c\udfe0",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "office_desk",
+    "name": "Office desk",
+    "category": "interiors",
+    "kind": "desk",
+    "type": "prop",
+    "size": [
+      1.6,
+      0.75,
+      0.9
+    ],
+    "color": "#778899",
+    "icon": "\ud83e\ude91",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "office_chair",
+    "name": "Office chair",
+    "category": "interiors",
+    "kind": "chair",
+    "type": "prop",
+    "size": [
+      0.6,
+      0.9,
+      0.6
+    ],
+    "color": "#778899",
+    "icon": "\ud83e\ude91",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "filing_cabinet",
+    "name": "Filing cabinet",
+    "category": "interiors",
+    "kind": "filing_cabinet",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "bookshelf",
+    "name": "Bookshelf",
+    "category": "interiors",
+    "kind": "bookshelf",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "metal_shelving",
+    "name": "Metal shelving unit",
+    "category": "interiors",
+    "kind": "shelf_metal",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "wooden_table",
+    "name": "Wooden table",
+    "category": "interiors",
+    "kind": "dining_table",
+    "type": "prop",
+    "size": [
+      1.6,
+      0.75,
+      0.9
+    ],
+    "color": "#778899",
+    "icon": "\ud83e\ude91",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "dining_chair",
+    "name": "Dining chair",
+    "category": "interiors",
+    "kind": "dining_chair",
+    "type": "prop",
+    "size": [
+      0.6,
+      0.9,
+      0.6
+    ],
+    "color": "#778899",
+    "icon": "\ud83e\ude91",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "sofa",
+    "name": "Sofa",
+    "category": "interiors",
+    "kind": "sofa",
+    "type": "prop",
+    "size": [
+      2.2,
+      0.85,
+      0.9
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "bed_frame",
+    "name": "Bed frame",
+    "category": "interiors",
+    "kind": "bed_single",
+    "type": "prop",
+    "size": [
+      1.6,
+      0.9,
+      2.1
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecf\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "mattress",
+    "name": "Mattress",
+    "category": "interiors",
+    "kind": "mattress",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "wardrobe",
+    "name": "Wardrobe",
+    "category": "interiors",
+    "kind": "wardrobe",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "kitchen_cabinet",
+    "name": "Kitchen cabinet",
+    "category": "interiors",
+    "kind": "kitchen_counter",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "refrigerator",
+    "name": "Refrigerator",
+    "category": "interiors",
+    "kind": "fridge",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "stove_oven",
+    "name": "Stove / oven",
+    "category": "interiors",
+    "kind": "stove",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "bathroom_sink",
+    "name": "Bathroom sink",
+    "category": "interiors",
+    "kind": "bathroom_sink",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.9,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "toilet",
+    "name": "Toilet",
+    "category": "interiors",
+    "kind": "toilet",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "television",
+    "name": "Television",
+    "category": "interiors",
+    "kind": "television",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.92,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "computer_workstation",
+    "name": "Computer workstation",
+    "category": "interiors",
+    "kind": "computer_workstation",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.55,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "wall_clock",
+    "name": "Wall clock",
+    "category": "interiors",
+    "kind": "wall_clock",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.35,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "interior_divider",
+    "name": "Interior divider",
+    "category": "interiors",
+    "kind": "cubicle",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#778899",
+    "icon": "\ud83d\udecb\ufe0f",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "industrial_workbench",
+    "name": "Industrial workbench",
+    "category": "industrial",
+    "kind": "workbench",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "tool_trolley",
+    "name": "Tool trolley",
+    "category": "industrial",
+    "kind": "tool_trolley",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.95,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "welding_station",
+    "name": "Welding station",
+    "category": "industrial",
+    "kind": "welding_station",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "industrial_lathe",
+    "name": "Industrial lathe",
+    "category": "industrial",
+    "kind": "industrial_lathe",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.4,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "drill_press",
+    "name": "Drill press",
+    "category": "industrial",
+    "kind": "drill_press",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.7,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "hydraulic_press",
+    "name": "Hydraulic press",
+    "category": "industrial",
+    "kind": "hydraulic_press",
+    "type": "prop",
+    "size": [
+      1.0,
+      2.0,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "conveyor_section",
+    "name": "Conveyor section",
+    "category": "industrial",
+    "kind": "conveyor_section",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "industrial_generator",
+    "name": "Industrial generator",
+    "category": "industrial",
+    "kind": "generator",
+    "type": "prop",
+    "size": [
+      1.8,
+      1.6,
+      1.2
+    ],
+    "color": "#886644",
+    "icon": "\u26a1",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "compressor_unit",
+    "name": "Compressor unit",
+    "category": "industrial",
+    "kind": "compressor_unit",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.1,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "industrial_water_tank",
+    "name": "Industrial water tank",
+    "category": "industrial",
+    "kind": "water_tank",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "chemical_tank",
+    "name": "Chemical storage tank",
+    "category": "industrial",
+    "kind": "chemical_tank",
+    "type": "prop",
+    "size": [
+      1.0,
+      2.4,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hazard"
+  },
+  {
+    "id": "pipe_section",
+    "name": "Industrial pipe section",
+    "category": "industrial",
+    "kind": "pipe_section",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "valve_assembly",
+    "name": "Valve assembly",
+    "category": "industrial",
+    "kind": "valve_assembly",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.9,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "control_console",
+    "name": "Factory control console",
+    "category": "industrial",
+    "kind": "control_console",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.4,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "interactive"
+  },
+  {
+    "id": "industrial_fan",
+    "name": "Industrial fan",
+    "category": "industrial",
+    "kind": "industrial_fan",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "crane_hook",
+    "name": "Factory crane hook",
+    "category": "industrial",
+    "kind": "crane_hook",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "chain_assembly",
+    "name": "Suspended chain assembly",
+    "category": "industrial",
+    "kind": "chain_assembly",
+    "type": "prop",
+    "size": [
+      1.0,
+      2.0,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "forklift_pallet",
+    "name": "Forklift loading pallet",
+    "category": "industrial",
+    "kind": "pallet_stack",
+    "type": "prop",
+    "size": [
+      1.2,
+      0.4,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\ud83e\udeb5",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "steel_storage_rack",
+    "name": "Steel storage rack",
+    "category": "industrial",
+    "kind": "rack_pallet",
+    "type": "prop",
+    "size": [
+      2.0,
+      2.2,
+      0.8
+    ],
+    "color": "#886644",
+    "icon": "\ud83d\uddc4\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "pressure_vessel",
+    "name": "Pressure vessel",
+    "category": "industrial",
+    "kind": "pressure_vessel",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.8,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "electrical_transformer",
+    "name": "Electrical transformer",
+    "category": "utilities",
+    "kind": "transformer",
+    "type": "prop",
+    "size": [
+      1.8,
+      1.6,
+      1.2
+    ],
+    "color": "#886644",
+    "icon": "\u26a1",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "power_distribution_cabinet",
+    "name": "Power distribution cabinet",
+    "category": "utilities",
+    "kind": "switchgear_cab",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "interactive"
+  },
+  {
+    "id": "junction_panel",
+    "name": "Electrical junction panel",
+    "category": "utilities",
+    "kind": "junction_panel",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "portable_generator",
+    "name": "Portable power generator",
+    "category": "utilities",
+    "kind": "portable_generator",
+    "type": "prop",
+    "size": [
+      1.8,
+      1.6,
+      1.2
+    ],
+    "color": "#886644",
+    "icon": "\u26a1",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "cable_spool",
+    "name": "Cable spool",
+    "category": "utilities",
+    "kind": "cable_spool",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.1,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "cable_bundle",
+    "name": "Cable bundle",
+    "category": "utilities",
+    "kind": "cable_bundle",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.25,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "street_utility_pole",
+    "name": "Street utility pole",
+    "category": "utilities",
+    "kind": "utility_pole",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "water_pump",
+    "name": "Water pump",
+    "category": "utilities",
+    "kind": "water_pump",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.7,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "water_filtration",
+    "name": "Water filtration machine",
+    "category": "utilities",
+    "kind": "water_filtration",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.8,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "fuel_drum",
+    "name": "Fuel drum",
+    "category": "utilities",
+    "kind": "barrel",
+    "type": "prop",
+    "size": [
+      0.7,
+      0.95,
+      0.7
+    ],
+    "color": "#886644",
+    "icon": "\ud83d\udee2\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "plastic_chemical_barrel",
+    "name": "Plastic chemical barrel",
+    "category": "utilities",
+    "kind": "plastic_chemical_barrel",
+    "type": "prop",
+    "size": [
+      0.7,
+      0.95,
+      0.7
+    ],
+    "color": "#886644",
+    "icon": "\ud83d\udee2\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "propane_cylinder",
+    "name": "Propane cylinder",
+    "category": "utilities",
+    "kind": "propane_cylinder",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.8,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "ventilation_duct",
+    "name": "Ventilation duct",
+    "category": "utilities",
+    "kind": "ventilation_duct",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.6,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "battery_bank",
+    "name": "Backup battery bank",
+    "category": "utilities",
+    "kind": "battery_bank",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "radio_cabinet",
+    "name": "Radio communications cabinet",
+    "category": "utilities",
+    "kind": "radio_cabinet",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.9,
+      1.0
+    ],
+    "color": "#886644",
+    "icon": "\u2699\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "hospital_bed",
+    "name": "Hospital bed",
+    "category": "medical",
+    "kind": "hospital_bed",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      2.2
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udecf\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "medical_stretcher",
+    "name": "Medical stretcher",
+    "category": "medical",
+    "kind": "gurney",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      2.2
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udecf\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "iv_stand",
+    "name": "IV stand",
+    "category": "medical",
+    "kind": "iv_stand",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "medical_cart",
+    "name": "Medical equipment cart",
+    "category": "medical",
+    "kind": "medical_cart",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "patient_monitor",
+    "name": "Patient monitor",
+    "category": "medical",
+    "kind": "patient_monitor",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.4,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "oxygen_rack",
+    "name": "Oxygen cylinder rack",
+    "category": "medical",
+    "kind": "oxygen_rack",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "surgical_table",
+    "name": "Surgical table",
+    "category": "medical",
+    "kind": "surgical_table",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      2.2
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udecf\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "instrument_tray",
+    "name": "Medical instrument tray",
+    "category": "medical",
+    "kind": "instrument_tray",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "pharma_fridge",
+    "name": "Pharmaceutical refrigerator",
+    "category": "medical",
+    "kind": "pharma_fridge",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.8,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "laboratory_workstation",
+    "name": "Laboratory workstation",
+    "category": "medical",
+    "kind": "lab_bench",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "sample_rack",
+    "name": "Sample storage rack",
+    "category": "medical",
+    "kind": "sample_rack",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.3,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "quarantine_curtain",
+    "name": "Quarantine curtain divider",
+    "category": "medical",
+    "kind": "privacy_curtain",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "biohazard_bin",
+    "name": "Biohazard waste bin",
+    "category": "medical",
+    "kind": "biohazard_bin",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.9,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "decon_shower",
+    "name": "Decontamination shower",
+    "category": "medical",
+    "kind": "decon_shower",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "diagnostic_terminal",
+    "name": "Medtac diagnostic terminal",
+    "category": "medical",
+    "kind": "terminal",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#cc4444",
+    "icon": "\ud83d\udc89",
+    "gameplay": "interactive"
+  },
+  {
+    "id": "sandbag_barricade",
+    "name": "Sandbag barricade",
+    "category": "military",
+    "kind": "sandbags",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.0,
+      0.8
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "concrete_defensive_barrier",
+    "name": "Concrete defensive barrier",
+    "category": "military",
+    "kind": "twall",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "checkpoint_booth",
+    "name": "Military checkpoint booth",
+    "category": "military",
+    "kind": "booth",
+    "type": "prop",
+    "size": [
+      2.4,
+      2.6,
+      2.4
+    ],
+    "color": "#445533",
+    "icon": "\ud83c\udfe0",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "guard_desk",
+    "name": "Security guard desk",
+    "category": "military",
+    "kind": "guard_desk",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.15,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "metal_detector",
+    "name": "Metal detector gate",
+    "category": "military",
+    "kind": "metal_detector",
+    "type": "prop",
+    "size": [
+      1.0,
+      2.1,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "weapon_rack",
+    "name": "Weapon storage rack",
+    "category": "military",
+    "kind": "weapon_rack",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.4,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "ammo_pallet",
+    "name": "Ammunition stacking pallet",
+    "category": "military",
+    "kind": "ammo_pallet",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.1,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "field_radio",
+    "name": "Military field radio",
+    "category": "military",
+    "kind": "field_radio",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.3,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "portable_floodlight",
+    "name": "Portable floodlight",
+    "category": "military",
+    "kind": "floodlight",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "searchlight",
+    "name": "Watchtower searchlight",
+    "category": "military",
+    "kind": "searchlight",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udd26",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "razor_wire",
+    "name": "Razor wire barricade",
+    "category": "military",
+    "kind": "razor_wire",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hazard"
+  },
+  {
+    "id": "ballistic_shield",
+    "name": "Portable ballistic shield",
+    "category": "military",
+    "kind": "ballistic_shield",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "military_locker",
+    "name": "Military equipment locker",
+    "category": "military",
+    "kind": "military_locker",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.9,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "surveillance_station",
+    "name": "Surveillance station",
+    "category": "military",
+    "kind": "surveillance_station",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "alarm_beacon",
+    "name": "Emergency alarm beacon",
+    "category": "military",
+    "kind": "alarm_beacon",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.35,
+      1.0
+    ],
+    "color": "#445533",
+    "icon": "\ud83d\udee1\ufe0f",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "sleeping_cot",
+    "name": "Improvised sleeping cot",
+    "category": "camps",
+    "kind": "cot",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "scavenger_tent",
+    "name": "Scavenger tent",
+    "category": "camps",
+    "kind": "scavenger_tent",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "tarp_shelter",
+    "name": "Tarp shelter",
+    "category": "camps",
+    "kind": "tarp_shelter",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "soft_cover"
+  },
+  {
+    "id": "scrap_barricade",
+    "name": "Scrap metal barricade",
+    "category": "camps",
+    "kind": "barricade",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "destructible"
+  },
+  {
+    "id": "makeshift_stove",
+    "name": "Makeshift cooking stove",
+    "category": "camps",
+    "kind": "makeshift_stove",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.65,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "campfire_ring",
+    "name": "Campfire ring",
+    "category": "camps",
+    "kind": "campfire",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "scavenger_workbench",
+    "name": "Scavenger workbench",
+    "category": "camps",
+    "kind": "scavenger_workbench",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.3,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "rainwater_collector",
+    "name": "Rainwater collector",
+    "category": "camps",
+    "kind": "rainwater_collector",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.8,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "drying_rack",
+    "name": "Improvised drying rack",
+    "category": "camps",
+    "kind": "drying_rack",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.5,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "bedroll",
+    "name": "Bedroll",
+    "category": "camps",
+    "kind": "bedroll",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.3,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "watch_post",
+    "name": "Makeshift watch post",
+    "category": "camps",
+    "kind": "watch_post",
+    "type": "prop",
+    "size": [
+      1.0,
+      3.2,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "traversable"
+  },
+  {
+    "id": "scrap_storage",
+    "name": "Scrap storage pile",
+    "category": "camps",
+    "kind": "scrap_storage",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "notice_board",
+    "name": "Survivor notice board",
+    "category": "camps",
+    "kind": "notice_board",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.9,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "improvised_heater",
+    "name": "Improvised heater",
+    "category": "camps",
+    "kind": "improvised_heater",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.1,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "supply_stash",
+    "name": "Camouflaged supply stash",
+    "category": "camps",
+    "kind": "supply_stash",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.6,
+      1.0
+    ],
+    "color": "#888888",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "dead_tree",
+    "name": "Dead tree",
+    "category": "nature",
+    "kind": "tree_dead",
+    "type": "prop",
+    "size": [
+      1.6,
+      6.0,
+      1.6
+    ],
+    "color": "#337744",
+    "icon": "\ud83c\udf32",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "overgrown_tree",
+    "name": "Overgrown tree",
+    "category": "nature",
+    "kind": "tree_fir",
+    "type": "prop",
+    "size": [
+      1.6,
+      6.0,
+      1.6
+    ],
+    "color": "#337744",
+    "icon": "\ud83c\udf32",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "bush_cluster",
+    "name": "Bush cluster",
+    "category": "nature",
+    "kind": "bush",
+    "type": "prop",
+    "size": [
+      1.6,
+      1.2,
+      1.6
+    ],
+    "color": "#337744",
+    "icon": "\ud83c\udf3f",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "tall_grass",
+    "name": "Tall grass patch",
+    "category": "nature",
+    "kind": "grass_tuft",
+    "type": "prop",
+    "size": [
+      1.6,
+      1.2,
+      1.6
+    ],
+    "color": "#337744",
+    "icon": "\ud83c\udf3f",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "climbing_vines",
+    "name": "Climbing vines",
+    "category": "nature",
+    "kind": "climbing_vines",
+    "type": "prop",
+    "size": [
+      1.0,
+      2.2,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "root_growth",
+    "name": "Root growth",
+    "category": "nature",
+    "kind": "root_growth",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.5,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "mushroom_cluster",
+    "name": "Mushroom cluster",
+    "category": "nature",
+    "kind": "mushroom_cluster",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.15,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "rock_formation",
+    "name": "Rock formation",
+    "category": "nature",
+    "kind": "rock",
+    "type": "prop",
+    "size": [
+      2.4,
+      1.6,
+      2.4
+    ],
+    "color": "#666666",
+    "icon": "\ud83e\udea8",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "fallen_trunk",
+    "name": "Fallen tree trunk",
+    "category": "nature",
+    "kind": "fallen_trunk",
+    "type": "prop",
+    "size": [
+      0.8,
+      0.8,
+      4.5
+    ],
+    "color": "#5c4832",
+    "icon": "\ud83e\udeb5",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "stump",
+    "name": "Stump",
+    "category": "nature",
+    "kind": "stump",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.6,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83e\udeb5",
+    "gameplay": "partial_cover"
+  },
+  {
+    "id": "mud_mound",
+    "name": "Muddy ground mound",
+    "category": "nature",
+    "kind": "mud_mound",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.35,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "puddle_overlay",
+    "name": "Puddle overlay",
+    "category": "nature",
+    "kind": "puddle_overlay",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "contaminated_vegetation",
+    "name": "Contaminated vegetation",
+    "category": "nature",
+    "kind": "contaminated_vegetation",
+    "type": "prop",
+    "size": [
+      1.6,
+      0.9,
+      1.6
+    ],
+    "color": "#337744",
+    "icon": "\ud83c\udf3f",
+    "gameplay": "hazard"
+  },
+  {
+    "id": "leaf_litter",
+    "name": "Leaf and litter pile",
+    "category": "nature",
+    "kind": "leaf_litter",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.25,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83d\udce6",
+    "gameplay": "decorative"
+  },
+  {
+    "id": "pavement_slab",
+    "name": "Broken pavement slab",
+    "category": "nature",
+    "kind": "pavement_slab",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.3,
+      1.0
+    ],
+    "color": "#337744",
+    "icon": "\ud83d\udce6",
+    "gameplay": "traversable"
+  },
+  {
+    "id": "sedan",
+    "name": "Civilian sedan",
+    "category": "vehicles",
+    "kind": "car",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.5,
+      4.6
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude97",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "hatchback",
+    "name": "Compact hatchback",
+    "category": "vehicles",
+    "kind": "hatchback",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.5,
+      4.6
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude97",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "pickup_truck",
+    "name": "Pickup truck",
+    "category": "vehicles",
+    "kind": "pickup_truck",
+    "type": "prop",
+    "size": [
+      2.4,
+      2.8,
+      6.5
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude9b",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "delivery_van",
+    "name": "Delivery van",
+    "category": "vehicles",
+    "kind": "delivery_van",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.5,
+      4.6
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude97",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "cargo_box_truck",
+    "name": "Cargo box truck",
+    "category": "vehicles",
+    "kind": "truck_box",
+    "type": "prop",
+    "size": [
+      2.4,
+      2.8,
+      6.5
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude9b",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "ambulance",
+    "name": "Ambulance",
+    "category": "vehicles",
+    "kind": "ambulance",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.6,
+      4.8
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude93",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "police_cruiser",
+    "name": "Police cruiser",
+    "category": "vehicles",
+    "kind": "police_car",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.6,
+      4.8
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude93",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "military_truck",
+    "name": "Military transport truck",
+    "category": "vehicles",
+    "kind": "military_truck",
+    "type": "prop",
+    "size": [
+      2.4,
+      2.8,
+      6.5
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude9b",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "city_bus",
+    "name": "City bus",
+    "category": "vehicles",
+    "kind": "bus",
+    "type": "prop",
+    "size": [
+      2.8,
+      3.2,
+      11.0
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude8c",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "motorcycle",
+    "name": "Motorcycle",
+    "category": "vehicles",
+    "kind": "motorcycle",
+    "type": "prop",
+    "size": [
+      0.8,
+      1.1,
+      1.8
+    ],
+    "color": "#556677",
+    "icon": "\ud83c\udfcd\ufe0f",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "bicycle",
+    "name": "Bicycle",
+    "category": "vehicles",
+    "kind": "bicycle",
+    "type": "prop",
+    "size": [
+      0.8,
+      1.1,
+      1.8
+    ],
+    "color": "#556677",
+    "icon": "\ud83c\udfcd\ufe0f",
+    "gameplay": "obstacle"
+  },
+  {
+    "id": "forklift",
+    "name": "Forklift vehicle",
+    "category": "vehicles",
+    "kind": "forklift",
+    "type": "prop",
+    "size": [
+      1.4,
+      2.2,
+      2.6
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude9c",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "fuel_tanker",
+    "name": "Fuel tanker trailer",
+    "category": "vehicles",
+    "kind": "fuel_tanker",
+    "type": "prop",
+    "size": [
+      2.4,
+      2.8,
+      6.5
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude9b",
+    "gameplay": "hazard"
+  },
+  {
+    "id": "vehicle_chassis",
+    "name": "Vehicle chassis",
+    "category": "vehicles",
+    "kind": "vehicle_chassis",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.5,
+      4.6
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude97",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "utility_trailer",
+    "name": "Utility trailer",
+    "category": "vehicles",
+    "kind": "utility_trailer",
+    "type": "prop",
+    "size": [
+      2.0,
+      1.5,
+      4.6
+    ],
+    "color": "#556677",
+    "icon": "\ud83d\ude97",
+    "gameplay": "hard_cover"
+  },
+  {
+    "id": "wooden_crate",
+    "name": "Wooden supply crate",
+    "category": "containers",
+    "kind": "crate",
+    "type": "prop",
+    "size": [
+      1.2,
+      1.0,
+      1.2
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "metal_crate",
+    "name": "Industrial metal crate",
+    "category": "containers",
+    "kind": "metal_crate",
+    "type": "prop",
+    "size": [
+      1.2,
+      1.0,
+      1.2
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "ammo_box",
+    "name": "Military ammunition box",
+    "category": "containers",
+    "kind": "ammo_box",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.22,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "military_chest",
+    "name": "Military supply chest",
+    "category": "containers",
+    "kind": "crate_mil",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "medical_case",
+    "name": "Medical supply case",
+    "category": "containers",
+    "kind": "medical_case",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.3,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "first_aid_cabinet",
+    "name": "First aid wall cabinet",
+    "category": "containers",
+    "kind": "first_aid_cabinet",
+    "type": "prop",
+    "size": [
+      1.8,
+      1.2,
+      1.1
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\uddd1\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "pharma_case",
+    "name": "Pharmaceutical storage case",
+    "category": "containers",
+    "kind": "pharma_case",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.45,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "tool_box",
+    "name": "Tool box",
+    "category": "containers",
+    "kind": "tool_box",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.25,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "tool_chest",
+    "name": "Mechanic's tool chest",
+    "category": "containers",
+    "kind": "tool_chest",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.3,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "duffel_bag",
+    "name": "Duffel bag",
+    "category": "containers",
+    "kind": "duffel_bag",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.35,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "backpack",
+    "name": "Backpack",
+    "category": "containers",
+    "kind": "backpack",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.55,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "suitcase",
+    "name": "Suitcase",
+    "category": "containers",
+    "kind": "suitcase",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.7,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "lockable_locker",
+    "name": "Lockable metal locker",
+    "category": "containers",
+    "kind": "locker",
+    "type": "prop",
+    "size": [
+      0.8,
+      1.9,
+      0.6
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\uddc4\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "wall_safe",
+    "name": "Wall-mounted safe",
+    "category": "containers",
+    "kind": "wall_safe",
+    "type": "prop",
+    "size": [
+      0.8,
+      1.0,
+      0.8
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udd12",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "floor_safe",
+    "name": "Floor safe",
+    "category": "containers",
+    "kind": "gun_safe",
+    "type": "prop",
+    "size": [
+      0.8,
+      1.0,
+      0.8
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udd12",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "cash_register",
+    "name": "Cash register",
+    "category": "containers",
+    "kind": "cash_register",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.4,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "cash_drawer",
+    "name": "Cash drawer",
+    "category": "containers",
+    "kind": "cash_drawer",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.12,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "electronics_case",
+    "name": "Electronics storage case",
+    "category": "containers",
+    "kind": "electronics_case",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.25,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "computer_tower",
+    "name": "Computer tower",
+    "category": "containers",
+    "kind": "computer_tower",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.45,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "server_rack",
+    "name": "Server rack storage",
+    "category": "containers",
+    "kind": "server_rack",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "food_box",
+    "name": "Food supply box",
+    "category": "containers",
+    "kind": "food_box",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.35,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "food_cooler",
+    "name": "Refrigerated food cooler",
+    "category": "containers",
+    "kind": "food_cooler",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.45,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "pantry_cabinet",
+    "name": "Kitchen pantry cabinet",
+    "category": "containers",
+    "kind": "pantry_cabinet",
+    "type": "prop",
+    "size": [
+      1.8,
+      1.2,
+      1.1
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\uddd1\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "garbage_bin",
+    "name": "Garbage bin",
+    "category": "containers",
+    "kind": "trash_can",
+    "type": "prop",
+    "size": [
+      1.8,
+      1.2,
+      1.1
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\uddd1\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "dumpster",
+    "name": "Dumpster",
+    "category": "containers",
+    "kind": "dumpster",
+    "type": "prop",
+    "size": [
+      1.8,
+      1.2,
+      1.1
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\uddd1\ufe0f",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "buried_cache",
+    "name": "Buried scavenger cache",
+    "category": "containers",
+    "kind": "buried_cache",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.35,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "wall_compartment",
+    "name": "Hidden wall compartment",
+    "category": "containers",
+    "kind": "wall_compartment",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.1,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "weapon_case",
+    "name": "Weapon storage case",
+    "category": "containers",
+    "kind": "weapon_case",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.16,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "research_case",
+    "name": "Medtac secure research case",
+    "category": "containers",
+    "kind": "research_case",
+    "type": "prop",
+    "size": [
+      1.0,
+      0.35,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  },
+  {
+    "id": "high_security_container",
+    "name": "High-security supply container",
+    "category": "containers",
+    "kind": "high_security_container",
+    "type": "prop",
+    "size": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "color": "#aa8844",
+    "icon": "\ud83d\udce6",
+    "gameplay": "searchable"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Last Haul Floor Plan",
+  "type": "object",
+  "required": ["map_name", "coordinate_system", "rooms", "connections"],
+  "properties": {
+    "map_name": {"type": "string"},
+    "source_reference": {"type": ["string", "null"]},
+    "coordinate_system": {
+      "type": "object",
+      "required": ["units", "origin"],
+      "properties": {
+        "units": {"type": "string", "enum": ["meters", "godot_units", "pixels", "unknown"]},
+        "origin": {"type": "string"},
+        "scale_basis": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "purpose"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "purpose": {"type": "string"},
+          "bounds": {"type": ["object", "null"]},
+          "constraints": {"type": "array", "items": {"type": "string"}},
+          "uncertainties": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "type"],
+        "properties": {
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "type": {"type": "string"},
+          "notes": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "global_constraints": {"type": "array", "items": {"type": "string"}},
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

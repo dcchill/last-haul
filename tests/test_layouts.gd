@@ -44,6 +44,11 @@ const REQUIRED := {
 	"core": [["server_rack"]],
 	"cooling": [["generator", "compressor_unit", "water_pump", "transformer"]],
 	"nest": [["pallet_stack", "pallet", "barrel"]],
+	"flooded": [["barrel"], ["pallet_stack", "pallet"]],
+	"crawlway": [],
+	"service": [["electrical_box", "switchgear_cab", "compressor_unit", "water_pump", "portable_generator"], ["pipe_section"]],
+	"stairwell": [],
+	"airlock": [],
 }
 ## [zone id, rooms the audit must at least find].
 const ZONES := [["perimeter", 300], ["everglades", 60], ["terminal", 15], ["eidolon", 8]]

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Godot 3D Scene Level Designer & Object Placer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #181a1f;
+      color: #e0e0e0;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 48px;
+      background: #21252b;
+      border-bottom: 1px solid #2f343e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 10;
+    }
+    .header-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      background: #4b5263;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      color: #98c379;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    button {
+      background: #2c313a;
+      color: #abb2bf;
+      border: 1px solid #3e4451;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    button:hover {
+      background: #3e4451;
+      color: #fff;
+    }
+    button.active {
+      background: #61afef;
+      color: #1e2227;
+      font-weight: 600;
+      border-color: #61afef;
+    }
+    button.primary {
+      background: #98c379;
+      color: #1e2227;
+      font-weight: 600;
+      border-color: #98c379;
+    }
+    button.primary:hover {
+      background: #a9d489;
+    }
+    button.danger:hover {
+      background: #e06c75;
+      color: #fff;
+      border-color: #e06c75;
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    #main-container {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+    /* LEFT SIDEBAR - PALETTE */
+    #left-panel {
+      width: 330px;
+      background: #21252b;
+      border-right: 1px solid #2f343e;
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid #2f343e;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5c6370;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .search-box {
+      padding: 8px 12px;
+      border-bottom: 1px solid #2f343e;
+    }
+    .search-box input {
+      width: 100%;
+      background: #181a1f;
+      border: 1px solid #3e4451;
+      padding: 6px 10px;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+    }
+    .category-tabs {
+      display: flex;
+      background: #1e2227;
+      overflow-x: auto;
+      border-bottom: 1px solid #2f343e;
+      scrollbar-width: none;
+    }
+    .category-tab {
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7f848e;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .category-tab:hover {
+      color: #abb2bf;
+    }
+    .category-tab.active {
+      color: #61afef;
+      border-bottom: 2px solid #61afef;
+      background: #21252b;
+    }
+    .item-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .item-card {
+      background: #282c34;
+      border: 1px solid #353b45;
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .item-card:hover {
+      background: #2f343e;
+      border-color: #61afef;
+      transform: translateY(-1px);
+    }
+    .item-card.selected {
+      border-color: #61afef;
+      background: #2b3a4a;
+    }
+    .item-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: #1e2227;
+      border: 1px solid #3e4451;
+    }
+    .item-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: #abb2bf;
+      line-height: 1.2;
+      max-height: 2.4em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-tag {
+      font-size: 9px;
+      color: #5c6370;
+      text-transform: uppercase;
+    }
+    /* 3D VIEWPORT */
+    #viewport-container {
+      flex: 1;
+      position: relative;
+      background: #14161b;
+    }
+    #viewport {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .viewport-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .viewport-overlay button {
+      pointer-events: auto;
+      background: rgba(33, 37, 43, 0.85);
+      backdrop-filter: blur(4px);
+    }
+    .viewport-help {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(20, 22, 27, 0.85);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #abb2bf;
+      pointer-events: none;
+      line-height: 1.5;
+      border: 1px solid #2f343e;
+    }
+    /* RIGHT SIDEBAR - INSPECTOR / OUTLINER */
+    #right-panel {
+      width: 320px;
+      background: #21252b;
+      border-left: 1px solid #2f343e;
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+    .outliner-container {
+      height: 200px;
+      border-bottom: 1px solid #2f343e;
+      display: flex;
+      flex-direction: column;
+    }
+    .outliner-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .outliner-item {
+      padding: 5px 8px;
+      font-size: 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #abb2bf;
+      margin-bottom: 2px;
+    }
+    .outliner-item:hover {
+      background: #282c34;
+      color: #fff;
+    }
+    .outliner-item.selected {
+      background: #2c3847;
+      color: #61afef;
+      font-weight: 500;
+    }
+    .inspector-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prop-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .prop-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #5c6370;
+      text-transform: uppercase;
+    }
+    .prop-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .prop-row input[type="text"],
+    .prop-row input[type="number"],
+    .prop-row select {
+      flex: 1;
+      background: #181a1f;
+      border: 1px solid #3e4451;
+      color: #fff;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      outline: none;
+    }
+    .coord-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e06c75;
+      width: 14px;
+      text-align: center;
+    }
+    .coord-tag.y { color: #98c379; }
+    .coord-tag.z { color: #61afef; }
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal {
+      background: #21252b;
+      border: 1px solid #3e4451;
+      border-radius: 8px;
+      width: 620px;
+      max-width: 90vw;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.5);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #2f343e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-body textarea {
+      width: 100%;
+      height: 240px;
+      background: #181a1f;
+      border: 1px solid #3e4451;
+      border-radius: 4px;
+      color: #98c379;
+      font-family: monospace;
+      padding: 10px;
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+      user-select: text;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #2f343e;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+  <!-- Three.js + OrbitControls + TransformControls from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header>
+    <div class="header-title">
+      <span>🌐 Godot 3D Scene Designer</span>
+      <span class="badge">Godot 4.x Compatible</span>
+    </div>
+    <div class="header-actions">
+      <!-- Undo / Redo -->
+      <button id="btn-undo" title="Undo (Ctrl+Z)" disabled>↩️ Undo</button>
+      <button id="btn-redo" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" disabled>↪️ Redo</button>
+      <div style="width: 1px; height: 20px; background: #3e4451; margin: 0 4px;"></div>
+      <!-- Snapping & Gizmos -->
+      <button id="btn-snap" class="active" title="Toggle Grid Snapping">🧲 Snap (1m)</button>
+      <button id="btn-mode-translate" class="active" title="Move Tool (W)">Move</button>
+      <button id="btn-mode-rotate" title="Rotate Tool (E)">Rotate</button>
+      <button id="btn-mode-scale" title="Scale Tool (R)">Scale</button>
+      <div style="width: 1px; height: 20px; background: #3e4451; margin: 0 4px;"></div>
+      <!-- Clear, Open, Save, Export -->
+      <button id="btn-clear" class="danger" title="Clear Scene">🗑️ Clear</button>
+      <button id="btn-open-map" title="Open Map (.tscn / .json)">📂 Open Map</button>
+      <button id="btn-save-json" title="Save Scene JSON">💾 Save JSON</button>
+      <button id="btn-export-tscn" class="primary" title="Export Godot .tscn file">🚀 Export Godot .tscn</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE CONTAINER -->
+  <div id="main-container">
+
+    <!-- LEFT SIDEBAR: PALETTE -->
+    <div id="left-panel">
+      <div class="panel-header">
+        <span>Asset & Wall Library</span>
+        <span id="palette-count" style="color: #61afef;">0 items</span>
+      </div>
+      <div class="search-box">
+        <input type="text" id="palette-search" placeholder="Search props, walls, enemies, doors...">
+      </div>
+      <div class="category-tabs" id="category-tabs">
+        <div class="category-tab active" data-cat="all">All</div>
+        <div class="category-tab" data-cat="walls">🧱 Walls & Rooms</div>
+        <div class="category-tab" data-cat="characters">👤 Characters</div>
+        <div class="category-tab" data-cat="triggers">⚡ Triggers & Doors</div>
+        <div class="category-tab" data-cat="nature">🌲 Nature & Rocks</div>
+        <div class="category-tab" data-cat="vehicles">🚗 Vehicles</div>
+        <div class="category-tab" data-cat="buildings">🏭 Buildings</div>
+        <div class="category-tab" data-cat="streets">🚧 Streets</div>
+        <div class="category-tab" data-cat="containers">📦 Containers</div>
+        <div class="category-tab" data-cat="industrial">⚙️ Industrial</div>
+        <div class="category-tab" data-cat="military">🛡️ Military</div>
+        <div class="category-tab" data-cat="medical">💉 Medical</div>
+        <div class="category-tab" data-cat="interiors">🛋️ Interiors</div>
+      </div>
+      <div class="item-list" id="palette-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- 3D VIEWPORT -->
+    <div id="viewport-container">
+      <div class="viewport-overlay">
+        <button id="btn-focus" title="Focus Camera on Selection (F)">🎯 Focus</button>
+        <button id="btn-duplicate" title="Duplicate Selection (Shift+D)">📋 Duplicate</button>
+        <button id="btn-delete" class="danger" title="Delete Selection (Del)">🗑️ Delete</button>
+      </div>
+      <div class="viewport-help">
+        • <b>L-Click</b>: Select object / Place chosen item<br>
+        • <b>R-Click + Drag</b>: Orbit camera | <b>M-Click + Drag</b>: Pan<br>
+        • <b>Scroll</b>: Zoom | <b>W / E / R</b>: Gizmo mode | <b>Ctrl+Z / Ctrl+Y</b>: Undo / Redo | <b>Del</b>: Delete
+      </div>
+      <canvas id="viewport"></canvas>
+    </div>
+
+    <!-- RIGHT SIDEBAR: OUTLINER & INSPECTOR -->
+    <div id="right-panel">
+      <!-- Outliner -->
+      <div class="outliner-container">
+        <div class="panel-header">
+          <span>Scene Hierarchy</span>
+          <span id="scene-count" style="color: #abb2bf;">0 objects</span>
+        </div>
+        <div class="outliner-list" id="outliner-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Inspector -->
+      <div class="panel-header">
+        <span>Properties</span>
+      </div>
+      <div class="inspector-container" id="inspector-container">
+        <div id="inspector-empty" style="color: #5c6370; font-size: 12px; text-align: center; margin-top: 30px;">
+          No object selected.<br>Click an object in the 3D viewport or library to place one.
+        </div>
+        <div id="inspector-form" style="display: none; flex-direction: column; gap: 12px;">
+          <div class="prop-group">
+            <span class="prop-label">Name</span>
+            <div class="prop-row">
+              <input type="text" id="ins-name">
+            </div>
+          </div>
+          <div class="prop-group">
+            <span class="prop-label">Kind / Asset ID</span>
+            <div class="prop-row">
+              <input type="text" id="ins-kind" readonly style="opacity: 0.7;">
+            </div>
+          </div>
+          <div class="prop-group">
+            <span class="prop-label">Category</span>
+            <div class="prop-row">
+              <input type="text" id="ins-type" readonly style="opacity: 0.7;">
+            </div>
+          </div>
+          <div class="prop-group">
+            <span class="prop-label">Position (X, Y, Z meters)</span>
+            <div class="prop-row">
+              <span class="coord-tag">X</span><input type="number" step="0.5" id="ins-pos-x">
+              <span class="coord-tag y">Y</span><input type="number" step="0.5" id="ins-pos-y">
+              <span class="coord-tag z">Z</span><input type="number" step="0.5" id="ins-pos-z">
+            </div>
+          </div>
+          <div class="prop-group">
+            <span class="prop-label">Rotation (Yaw degrees)</span>
+            <div class="prop-row">
+              <input type="number" step="5" id="ins-rot-y">
+            </div>
+          </div>
+          <div class="prop-group">
+            <span class="prop-label">Scale (X, Y, Z)</span>
+            <div class="prop-row">
+              <span class="coord-tag">X</span><input type="number" step="0.1" id="ins-scale-x">
+              <span class="coord-tag y">Y</span><input type="number" step="0.1" id="ins-scale-y">
+              <span class="coord-tag z">Z</span><input type="number" step="0.1" id="ins-scale-z">
+            </div>
+          </div>
+          <!-- Wall Material & Dimensions Customizer -->
+          <div id="ins-wall-props" style="display: none; flex-direction: column; gap: 10px; border-top: 1px solid #2f343e; padding-top: 10px;">
+            <div class="prop-group">
+              <span class="prop-label">Architectural Material</span>
+              <div class="prop-row">
+                <select id="ins-wall-material">
+                  <!-- Dynamically populated from materials.json -->
+                </select>
+              </div>
+            </div>
+          </div>
+          <!-- Contextual Trigger / Character / Door properties -->
+          <div id="ins-extra-props" style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #2f343e; padding-top: 10px;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EXPORT / IMPORT MODAL -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="modal-title">Export Godot Scene (.tscn)</span>
+        <button id="modal-close" style="padding: 2px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-desc" style="font-size: 12px; color: #abb2bf;">Copy this content or download it directly to your Godot project folder:</p>
+        <textarea id="modal-textarea" readonly></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="modal-copy">📋 Copy to Clipboard</button>
+        <button id="modal-download" class="primary">⬇️ Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUT FOR OPENING MAPS -->
+  <input type="file" id="file-input-map" accept=".tscn,.json" style="display: none;">
+
+  <!-- APP SCRIPT -->
+  <script src="editor_app.js"></script>
+</body>
+</html>

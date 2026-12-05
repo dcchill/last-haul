@@ -7,16 +7,16 @@
 [ext_resource type="PackedScene" path="res://scenes/maps/eidolon/districts/dressing.tscn" id="5_1oduw"]
 [ext_resource type="PackedScene" path="res://scenes/maps/eidolon/districts/encounters.tscn" id="6_uod7f"]
 
-[node name="Eidolon" type="Node3D" unique_id=1167232963]
+[node name="Eidolon" type="Node3D" unique_id=1468946630]
 script = ExtResource("1_qlopi")
 dev_spawn = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 26, 0.1, 122)
 
-[node name="Ground" type="Node3D" parent="." unique_id=1900444584 instance=ExtResource("2_k2gus")]
+[node name="Ground" type="Node3D" parent="." unique_id=893738726 instance=ExtResource("2_k2gus")]
 
-[node name="Barriers" type="Node3D" parent="." unique_id=448223643 instance=ExtResource("3_wdc8b")]
+[node name="Barriers" type="Node3D" parent="." unique_id=1214196455 instance=ExtResource("3_wdc8b")]
 
-[node name="Buildings" type="Node3D" parent="." unique_id=209457022 instance=ExtResource("4_eg5jn")]
+[node name="Buildings" type="Node3D" parent="." unique_id=61086477 instance=ExtResource("4_eg5jn")]
 
-[node name="Dressing" type="Node3D" parent="." unique_id=1465636159 instance=ExtResource("5_1oduw")]
+[node name="Dressing" type="Node3D" parent="." unique_id=545845511 instance=ExtResource("5_1oduw")]
 
-[node name="Encounters" type="Node3D" parent="." unique_id=864450961 instance=ExtResource("6_uod7f")]
+[node name="Encounters" type="Node3D" parent="." unique_id=286423655 instance=ExtResource("6_uod7f")]

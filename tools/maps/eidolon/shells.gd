@@ -29,9 +29,9 @@ const OWN_LIGHTS := {
 	"red": [Color(1.0, 0.3, 0.18), 0.8, "light_emergency", 1.0],
 	"off": [Color.BLACK, 0.0, "light_ceiling_off", 1.0],
 	# the flickering east ring
-	"service": [Color(0.88, 0.94, 0.8), 0.7, "light_ceiling", 0.7],
+	"service": [Color(0.868, 0.95, 0.868), 0.7, "light_ceiling", 0.7],
 	# the live core: cold clinical light
-	"core": [Color(0.6, 1.0, 0.88), 0.75, "light_ceiling", 0.8],
+	"core": [Color(0.6, 1.0, 0.8), 0.75, "light_ceiling", 0.8],
 	"dim": [Color(0.75, 0.95, 0.85), 0.6, "light_ceiling", 0.4],
 }
 
