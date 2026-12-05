@@ -2,6 +2,8 @@
 
 Last Haul's environment props: 200 base props, each with 1 to 4 variants. Every prop is modelled in code with `MeshKit` and spawned by id or key.
 
+Furniture, enclosures, wall fixtures, containment equipment, screens, grounds pieces and machines assembled from shared parts are a separate set: [modular_props.md](modular_props.md).
+
 ## Using a prop
 
 ```gdscript

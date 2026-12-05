@@ -203,7 +203,7 @@ func container(parent: Node3D, kind: String, pos: Vector3, rot: float, label: St
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var lc := LootContainer.new()
 	lc.setup(label, table, rng, rare_loot_mult)
-	if PropModels.opens(kind.get_slice("#", 0)):
+	if PropModels.opens(kind.get_slice("#", 0)) or ModularProps.opens(kind):
 		lc.prop_mesh = p.get_child(0) as MeshInstance3D
 		lc.looted_kind = PropRegistry._looted_kind(kind)
 	p.add_child(lc)

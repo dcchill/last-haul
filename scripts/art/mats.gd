@@ -24,6 +24,7 @@ const ACCENTS := ["warning_yellow", "warning_stripe", "medical_red", "paint_red"
 ## Photo detail per material: [texture, repeats per metre, detail mix]. Keys not
 ## listed fall back to `_default_tex`.
 const TEX := {
+	"palette": ["metal_worn", 0.8, 0.35],
 	"concrete": ["concrete", 0.25, 1.0], "concrete_panel": ["concrete", 0.3, 1.0],
 	"concrete_white": ["concrete", 0.3, 0.9], "sidewalk": ["concrete", 0.3, 1.0],
 	"concrete_dark": ["concrete_stained", 0.25, 1.0], "char": ["concrete_stained", 0.4, 1.0],
@@ -78,6 +79,8 @@ const DEFS := {
 	"gravel": [Color(0.42, 0.41, 0.38), 1.0, 0.0, "world"],
 	"sand": [Color(0.52, 0.45, 0.32), 1.0, 0.0, "world"],
 	"grass": [Color(0.30, 0.33, 0.23), 1.0, 0.0, "world"],
+	# Shared surface of the modular props' small parts, tinted per vertex (ModKit.fold)
+	"palette": [Color(0.80, 0.80, 0.80), 0.68, 0.05, "obj"],
 	"water": [Color(0.10, 0.14, 0.12, 0.86), 0.12, 0.0, "water"],
 	"grass_dry": [Color(0.42, 0.40, 0.25), 1.0, 0.0, "world"],
 	"roof_felt": [Color(0.22, 0.22, 0.22), 0.95, 0.0, "world"],

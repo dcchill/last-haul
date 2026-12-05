@@ -49,7 +49,10 @@ static func entry(kind: String) -> Dictionary:
 		# "base#op,op" is a variant of a base prop; see PropVariants.
 		var base := kind.get_slice("#", 0)
 		var ops := kind.get_slice("#", 1).split(",") if kind.contains("#") else PackedStringArray()
-		if PropModels.has(base):
+		if ModularProps.has(base):
+			# Families handle their own condition and open ops.
+			ops = ModularProps.draw(base, ops, mk, cols, info)
+		elif PropModels.has(base):
 			# The model replaces the drawn mesh; collision and surface info still come from here.
 			_draw(base, MeshKit.new(), cols, info)
 			PropModels.draw(base, "open" in ops, mk)
