@@ -11,7 +11,8 @@ from pathlib import Path
 
 LIBRARY = ["Metal046B", "Metal032", "Metal009", "Concrete034", "PaintedPlaster017", "Tiles107",
            "Plastic010", "Rubber004", "Fabric030", "Rust009", "PaintedMetal004", "PaintedMetal006",
-           "SurfaceImperfections003"]
+           "SurfaceImperfections003",
+           "Planks023A", "Asphalt025C", "Ground079S", "Gravel023"]
 
 
 def main():

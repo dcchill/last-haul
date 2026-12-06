@@ -6,11 +6,15 @@ extends RefCounted
 var t
 
 ## GEOMETRY_STANDARDS.md section 1: triangles at most, material slots at most.
-const BUDGETS := {"architecture": [2000, 3], "small": [1500, 2], "medium": [5000, 3], "large": [15000, 5]}
+const BUDGETS := {"architecture": [1000, 3], "small": [600, 2], "medium": [2000, 3], "large": [5000, 5]}
+## Phase 2 assets over a version 3 ceiling, held where they were built until the Phase 3
+## rework (the same list as tools/kit/blender/kitlib.py).
+const OVER_BUDGET := {"office_desk": 6898, "electrical_panel": 4800, "storage_container": 4500, "medical_cart": 2500,
+	"industrial_wall_lamp": 1500, "microscope": 1499, "kit_inst_ceiling_grid_240": 1004}
 
 func test_every_material_key_builds() -> void:
-	t.eq(PbrLib.families().size(), 10, "ten core families")
-	t.eq(PbrLib.variants().size(), 6, "six variants")
+	t.eq(PbrLib.families().size(), 15, "ten core families, wood, three grounds and biological")
+	t.eq(PbrLib.variants().size(), 7, "six variants and contaminated")
 	for family: String in PbrLib.families():
 		var def: Dictionary = PbrLib.data().families[family]
 		t.check(def.colours.has(def.colour), "%s default colour listed" % family)
@@ -59,7 +63,9 @@ func test_every_model_matches_its_entry() -> void:
 				if not e.get("own_maps", false):
 					t.check(KitLib.material_for(key, KitLib.projection_of(name), {}) != null, "%s material %s resolves" % [name, key])
 		var budget: Array = BUDGETS[e.cls]
-		t.check(tris <= budget[0], "%s %d triangles within %s budget" % [name, tris, e.cls])
+		t.check(tris <= maxi(budget[0], OVER_BUDGET.get(name, 0)), "%s %d triangles within %s budget" % [name, tris, e.cls])
+		if OVER_BUDGET.has(name):
+			t.check(tris > budget[0], "%s now fits its budget: take it off OVER_BUDGET" % name)
 		t.check(slots.size() <= budget[1], "%s %d materials within %s budget" % [name, slots.size(), e.cls])
 		var low := KitLib._v3(e.min)
 		var high := KitLib._v3(e.max)
@@ -68,6 +74,58 @@ func test_every_model_matches_its_entry() -> void:
 		sets[e.group] = int(sets.get(e.group, 0)) + 1
 	t.check(sets.get("arch", 0) >= 80, "architecture modules present (%d)" % sets.get("arch", 0))
 	t.eq(sets.get("prop", 0), 10, "ten representative props")
+
+## The Phase 2 rematerial prototypes change surfaces only.
+func test_rematerial_keeps_silhouette_and_rig() -> void:
+	for kind: String in RealismSamples.KINDS:
+		var swap := RealismSamples.adapted(kind)
+		t.check(not swap.is_empty(), "%s adapts" % kind)
+		for source: Mesh in swap:
+			var made: Mesh = swap[source]
+			t.eq(RealismAdapt.triangles(made), RealismAdapt.triangles(source), "%s triangle count" % kind)
+			t.check(_corner_sum(made).distance_to(_corner_sum(source)) < 0.01, "%s corners unmoved" % kind)
+			t.eq(made.get_surface_count(), 1, "%s mesh is one material" % kind)
+			var skinned: bool = source.surface_get_arrays(0)[Mesh.ARRAY_BONES] != null
+			for i in made.get_surface_count():
+				var a := made.surface_get_arrays(i)
+				t.check(a[Mesh.ARRAY_TEX_UV] != null and a[Mesh.ARRAY_TANGENT] != null, "%s surface %d has UVs and tangents" % [kind, i])
+				var m := made.surface_get_material(i) as ORMMaterial3D
+				t.check(m != null and m.albedo_texture != null and m.normal_texture != null and m.orm_texture != null, "%s surface %d has its authored maps" % [kind, i])
+				var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+				t.check(Array(uv).all(func(p): return p.x >= 0.0 and p.x <= 1.0 and p.y >= 0.0 and p.y <= 1.0), "%s surface %d stays on its atlas" % [kind, i])
+				if skinned:
+					var count := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+					t.check(a[Mesh.ARRAY_BONES] != null and a[Mesh.ARRAY_WEIGHTS].size() / count >= 4, "%s surface %d keeps its weights" % [kind, i])
+		var pair := RealismSamples.pair(kind)
+		if kind != "prop":
+			# Parts, bones and markers are the game builder's; only meshes are exchanged.
+			t.eq(_node_names(pair[1]), _node_names(pair[0]), "%s keeps its nodes and markers" % kind)
+		for node: Node in pair:
+			node.free()
+
+## Paths of every node, without the numbers Godot gives unnamed ones.
+func _node_names(root: Node) -> Array:
+	var unnamed := RegEx.create_from_string("@[0-9]+")
+	var out: Array = root.find_children("*", "", true, false).map(func(n): return unnamed.sub(String(root.get_path_to(n)), "@", true))
+	out.sort()
+	return out
+
+## Sum of every triangle corner, indexed or not: unchanged by regrouping or unindexing.
+## Summed in doubles, since regrouping changes the order.
+func _corner_sum(mesh: Mesh) -> Vector3:
+	var x := 0.0
+	var y := 0.0
+	var z := 0.0
+	for i in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(i)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var index = a[Mesh.ARRAY_INDEX]
+		var corners: Array = range(v.size()) if index == null or index.is_empty() else Array(index)
+		for k: int in corners:
+			x += v[k].x
+			y += v[k].y
+			z += v[k].z
+	return Vector3(x, y, z)
 
 func test_runs_are_exactly_their_grid_length() -> void:
 	for name: String in KitLib.index():

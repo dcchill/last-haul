@@ -143,7 +143,8 @@ def adapt(name, spec, download):
         f.write("%s\nSource: https://polyhaven.com/a/%s\nAuthors: %s\n"
                 "License: CC0 1.0 (https://polyhaven.com/license)\nBuilt %s by tools/kit/blender/adapt.py: %s.\n"
                 % (info["name"], asset, authors, date.today().isoformat(), "; ".join(changes)))
-    lo_t, hi_t, slots = kitlib.CLASSES[spec["cls"]]
+    slots = kitlib.CLASSES[spec["cls"]][2]
+    hi_t = kitlib.ceiling(name, spec["cls"])
     ok = entry["tris"] <= hi_t and len(entry["materials"]) <= slots
     print("ADAPT %-22s %s tris=%d size=%s %s" % (name, "ok" if ok else "OVER BUDGET", entry["tris"], r(size), "; ".join(changes)))
     return entry, ok, "%s - %s by %s, CC0 1.0" % (asset, info["name"], authors)

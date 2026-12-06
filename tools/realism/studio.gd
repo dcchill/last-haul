@@ -79,13 +79,18 @@ static func light(root: Node3D, condition: String, camera: Camera3D) -> void:
 		"flashlight":
 			camera.add_child(flashlight())
 
+## The player's own flashlight (scripts/player/player.gd), so exposure is judged against what
+## the game will actually shine.
 static func flashlight() -> SpotLight3D:
 	var s := SpotLight3D.new()
-	s.position = Vector3(0.18, -0.15, 0.0)
-	s.spot_range = 22.0
-	s.spot_angle = 32.0
-	s.light_energy = 6.0
-	s.light_color = Color(1.0, 0.97, 0.9)
+	s.position = Vector3(0.12, -0.08, 0.0)
+	s.spot_range = 26.0
+	s.spot_angle = 30.0
+	s.spot_angle_attenuation = 1.6
+	s.spot_attenuation = Player.FLASHLIGHT_FALLOFF
+	s.light_energy = Player.FLASHLIGHT_ENERGY
+	s.light_volumetric_fog_energy = 1.5
+	s.light_color = Color(1.0, 0.9, 0.72)
 	s.shadow_enabled = true
 	return s
 

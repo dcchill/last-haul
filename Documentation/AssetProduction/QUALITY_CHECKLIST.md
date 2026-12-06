@@ -17,7 +17,8 @@ Run before marking an asset or area `Integrated`. Every item is pass, fail or no
 - [ ] Origin, facing and wall-back follow the convention
 - [ ] No floating or interpenetrating parts; construction makes sense
 - [ ] No coplanar faces in different materials (2 mm)
-- [ ] Hard edges bevelled or weighted; curves don't facet at 1.5 m
+- [ ] Silhouette is clear; chamfers or sharp edges chosen deliberately; facets read as intentional at 1.5 m
+- [ ] Detail that doesn't affect silhouette, shadow or gameplay is in materials, not triangles
 
 ## C. Geometry and materials
 
@@ -28,6 +29,7 @@ Run before marking an asset or area `Integrated`. Every item is pass, fail or no
 - [ ] Texture sizes and texel density within the standard
 - [ ] Albedo in range with no baked light; metallic is 0 or 1; normals are OpenGL
 - [ ] Wear has a physical cause and varies roughness
+- [ ] Detail stays calm at 5 m: no noise, crawl or sparkle
 
 ## D. Gameplay
 
@@ -59,6 +61,14 @@ Capture each and compare with neighbours:
 - [ ] Repeats batched; no duplicate materials
 - [ ] `check_compile.gd` and the relevant test suites run, results recorded
 - [ ] `Zone.GEOMETRY_VERSION` bumped if geometry changed
+
+## G. Scorecard
+
+Score 0 (fails), 1 (needs work) or 2 (meets it), as defined in [art bible section 16](../ArtDirection/LAST_HAUL_ART_BIBLE.md#16-consistency-and-evaluation). Any 0 blocks.
+
+| Low-poly identity | Silhouette | Material quality | Surface detail | Lighting compatibility | Scale | Cohesion | Performance |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
 
 ## Review record
 

@@ -144,11 +144,11 @@ func _ready() -> void:
 	flashlight.name = "Flashlight"
 	# Slightly warm, with a visible falloff: it reveals form and texture, not everything.
 	flashlight.light_color = Color(1.0, 0.9, 0.72)
-	flashlight.light_energy = 3.0
+	flashlight.light_energy = FLASHLIGHT_ENERGY
 	flashlight.spot_range = 26.0
 	flashlight.spot_angle = 30.0
 	flashlight.spot_angle_attenuation = 1.6
-	flashlight.spot_attenuation = 1.5
+	flashlight.spot_attenuation = FLASHLIGHT_FALLOFF
 	flashlight.light_volumetric_fog_energy = 1.5
 	flashlight.shadow_enabled = true
 	flashlight.position = Vector3(0.12, -0.08, 0.0)
@@ -157,6 +157,10 @@ func _ready() -> void:
 
 var flashlight: SpotLight3D
 
+## Energy and distance falloff of the hand lamp. The falloff is gentle enough to show a
+## threat at 10 m (art direction Phase 2, V5). A weapon light shares the falloff.
+const FLASHLIGHT_ENERGY := 3.2
+const FLASHLIGHT_FALLOFF := 0.95
 const FLASHLIGHT_REST := Transform3D(Basis.IDENTITY, Vector3(0.12, -0.08, 0.0))
 
 ## A weapon light takes the beam over: brighter, narrower, and pointed where the weapon is.
@@ -167,7 +171,7 @@ func aim_flashlight(lamp: Node3D) -> void:
 		flashlight.global_transform = lamp.global_transform.orthonormalized()
 	else:
 		flashlight.transform = FLASHLIGHT_REST
-	flashlight.light_energy = 5.5 if lamp != null else 3.0
+	flashlight.light_energy = 5.5 if lamp != null else FLASHLIGHT_ENERGY
 	flashlight.spot_range = 38.0 if lamp != null else 26.0
 	flashlight.spot_angle = 21.0 if lamp != null else 30.0
 

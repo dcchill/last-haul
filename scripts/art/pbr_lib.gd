@@ -14,7 +14,7 @@ const SHADER := preload("res://shaders/pbr.gdshader")
 const GLASS_SHADER := preload("res://shaders/pbr_glass.gdshader")
 const MAPS := "res://assets/materials/%s/%s_%s.jpg"
 const WEAR := "res://assets/materials/shared/wear_mask.jpg"
-const WEAR_PARAMS := ["desaturate", "value_mul", "roughness_add", "dust", "grime", "foot", "streaks", "fade", "chips", "rust", "rust_stain"]
+const WEAR_PARAMS := ["desaturate", "value_mul", "roughness_add", "dust", "grime", "foot", "streaks", "fade", "chips", "rust", "rust_stain", "contam"]
 
 static var _data: Dictionary = {}
 static var _cache: Dictionary = {}
@@ -103,6 +103,9 @@ static func _build(spec: Dictionary, projection: Mapping) -> ShaderMaterial:
 		m.set_shader_parameter("substrate", Color(String(sub.colour)))
 		m.set_shader_parameter("substrate_roughness", float(sub.roughness))
 		m.set_shader_parameter("substrate_metallic", float(sub.metallic))
+		var extra: Dictionary = def.get("params", {})
+		for p: String in extra:
+			m.set_shader_parameter(p, float(extra[p]))
 	m.set_shader_parameter("tint", colour)
 	var wear := wear_of(spec.family, spec.variant)
 	for p: String in wear:

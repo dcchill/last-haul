@@ -1,6 +1,6 @@
 # Performance and technical standards
 
-Part of the [art bible](LAST_HAUL_ART_BIBLE.md).
+Part of the [art bible](LAST_HAUL_ART_BIBLE.md). The game must scale across gaming hardware; don't tune only for the development PC. Low-poly savings are spent on materials and light.
 
 ## 1. Target hardware (UNDECIDED, proposed tiers)
 
@@ -71,6 +71,33 @@ A feature (SDFGI by default, SSR, lightmaps, subsurface scattering, MSAA, higher
 2. Frame time and video memory for both.
 3. A visible improvement at gameplay distance.
 4. A preset or setting that turns it off.
+
+### Scalability (PROPOSED)
+
+| Setting | Low | High | Ultra |
+|---|---|---|---|
+| Render scale | 0.67–0.77 with FSR | 1.0 | 1.0 |
+| Texture memory per zone | 700 MB | 1.0 GB | 1.0 GB or more |
+| Shadowed practicals besides flashlight | 2 | 4 | 4 |
+| Reflection atlas | 16 probes at 128 | 16 at 256 | measured |
+| SSAO | low | on | high |
+| Volumetric fog | off | on | on |
+| SSR, SDFGI | off | SSR optional | optional |
+| LOD and visibility ranges | shorter | standard | longer |
+
+Presets never remove gameplay information: cover, threats and routes look the same on all of them.
+
+### Cost rules
+
+| Area | Rule |
+|---|---|
+| Polygons | Per [geometry budgets](GEOMETRY_STANDARDS.md#1-budgets) and the frame primitive limit |
+| Lights | Cost rises with overlap; keep ranges tight and fade distances set |
+| Shadows | Each shadowed light redraws geometry. Spot before omni. Small clutter casts none |
+| Transparency | Alpha scissor for foliage, grates and chain-link. Blended glass and particles in few layers; watch overdraw |
+| GPU | Watch shading, shadows, volumetrics, overdraw and resolution; check with render scale lowered to tell GPU from CPU limits |
+| CPU | Watch draw calls, node count, particles and build time. Art changes don't add per-frame scripts |
+| Texture memory | Shared families, sizes from the material standards, VRAM compression everywhere in 3D |
 
 ## 6. Measuring
 

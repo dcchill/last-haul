@@ -1,5 +1,7 @@
 # Phase 2 completion report
 
+> Written under version 2 of the art direction. Its phase numbers, budgets and decision list are superseded by the [transition plan](ART_DIRECTION_MIGRATION_PLAN.md); its results and measurements stand.
+
 Material library and modular asset prototypes for Enhanced Stylized Realism. Completed 2026-12-05 on branch `art/enhanced-realism`. No existing map, asset, material key or setting was replaced.
 
 ![Laboratory test room](Phase2/lab.jpg)
@@ -85,7 +87,7 @@ Geometry budgets for architecture, small, medium and large assets held without c
 
 ## Open decisions
 
-The four blocking decisions in the [migration plan](ART_DIRECTION_MIGRATION_PLAN.md#open-decisions) are still unanswered. Phase 2 worked on these assumptions, all reversible:
+The four blocking decisions in the [migration plan](ART_DIRECTION_MIGRATION_PLAN.md#open-decisions) (now D5–D8) are still unanswered. Phase 2 worked on these assumptions, all reversible:
 
 | Decision | Assumption used |
 |---|---|

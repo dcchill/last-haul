@@ -1,6 +1,6 @@
 # Art direction: implementation notes
 
-> **How the current build works.** The target look is now [Enhanced Stylized Realism](../Documentation/README.md). These notes stay accurate until the code is migrated.
+> **How the current build works.** The target look is now [Stylized Low-Poly Realism](../Documentation/README.md). These notes stay accurate until the code is migrated.
 
 The creative authority is [design/01_ART_DIRECTION_BIBLE.md](design/01_ART_DIRECTION_BIBLE.md): grimy PS2-era survival horror, built from restrained geometry, texture-led detail and atmosphere. This page explains how the game implements that look, and where to change it.
 

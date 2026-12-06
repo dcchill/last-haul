@@ -2,7 +2,7 @@
 
 The required path for every new or replacement asset. Standards: [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md). Gate: [quality checklist](QUALITY_CHECKLIST.md). Record: [catalog](ASSET_ACQUISITION_CATALOG.xlsx).
 
-**Rule: search before you make. No licence record, no download.**
+**Rule: search before you make. No licence record, no download.** A freely downloadable asset doesn't permit commercial use unless its licence says so. Don't take an inconsistent asset to save modeling time.
 
 ## The twelve steps
 
@@ -13,7 +13,7 @@ The required path for every new or replacement asset. Standards: [art bible](../
 | 3 | Search free libraries | Sources below, in order | Candidates added as `Discovered` |
 | 4 | Verify the licence | On the asset's own page, today. Record licence, creator, URL, attribution text, check date | Passes the table below, or `Rejected` with reason |
 | 5 | Evaluate | Score the criteria below | `Approved`, `Adaptation Required` or `Rejected` |
-| 6 | Adapt | Download to staging, clean, rescale, repivot, retopologize or decimate, rebake, repack maps | Source changes listed in the catalog |
+| 6 | Adapt | Download to staging, clean, rescale, repivot, simplify to the low-poly style (retopologize or decimate), rebake, repack maps, map to our families | Source changes listed in the catalog |
 | 7 | Create only if needed | Original work in the project's scripted Blender pipeline | The research-gap row says why nothing fitted |
 | 8 | Apply material standards | Map to `Mats` families; unique maps only where allowed | Within slot and texture budgets |
 | 9 | Validate geometry and scale | Dimensions against real ones and a 1.8 m reference; budgets; checks | Checklist sections A–C pass |
@@ -28,10 +28,10 @@ The required path for every new or replacement asset. Standards: [art bible](../
 | [Poly Haven](https://polyhaven.com/license) | All assets CC0 | PBR materials, HDRIs, realistic props | 8K sources and high triangle counts on scans; downscale and decimate |
 | [ambientCG](https://docs.ambientcg.com/license/) | All assets CC0 | Materials, decals, surface imperfections | Many are procedural; check at 1 m |
 | [Sketchfab](https://sketchfab.com) | **Per model.** Accept CC0 and CC BY | Specific props, gear, vehicles | Stolen or franchise rips under free licences; verify the uploader made it. Store moved to Fab |
-| [Kenney](https://kenney.nl/support) | Asset pages CC0 | Audio, UI, greybox | 3D packs are flat-colour low-poly: wrong style |
+| [Kenney](https://kenney.nl/support) | Asset pages CC0 | Audio, UI, greybox, simple base shapes | 3D packs are flat-colour and toy-proportioned: need rematerial and reshaping |
 | [OpenGameArt](https://opengameart.org/content/faq) | **Per submission** | Audio, some textures | Mixed quality; GPL and SA entries |
 | [BlenderKit](https://www.blenderkit.com/docs/licenses/) | Royalty Free or CC0 per asset. Royalty Free forbids reselling the model | Materials, furniture | See the public repository rule |
-| [Quaternius](https://quaternius.com) | CC0 on packs checked | Animation library, placeholder rigs | Low-poly models don't fit |
+| [Quaternius](https://quaternius.com) | CC0 on packs checked | Animation library, rigs, simple base shapes | Cartoon proportions and flat colour: judge each model |
 | [MPFB / MakeHuman](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) | Bundled assets CC0; no claim on output | Human base meshes and rigs | Community add-on packs carry their own licences |
 | [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) | **Not verified**: the licence page refused automated reading | Animations | Reported ban on redistributing raw files. Read the terms yourself before use |
 
@@ -61,7 +61,7 @@ Score 0 (fails), 1 (needs work), 2 (good). Any 0 on licence, style or scale-fix 
 
 | Criterion | Question |
 |---|---|
-| Visual quality | Does it meet the art bible at gameplay distance? |
+| Style fit | Do silhouette and density suit Stylized Low-Poly Realism at gameplay distance? |
 | Geometry and topology | Clean, in or near budget, deforms if it must? |
 | Scale and proportions | Real dimensions, or fixable by uniform scale? |
 | Materials | PBR set, separable, mappable to our families? |
@@ -71,6 +71,19 @@ Score 0 (fails), 1 (needs work), 2 (good). Any 0 on licence, style or scale-fix 
 | Modification effort | Under half the effort of making it? |
 
 ## Catalog use
+
+Required record, and where it lives in the workbook:
+
+| Record | Column |
+|---|---|
+| Asset name | `Asset name` |
+| Source URL | `Original URL` (and `Source`) |
+| Creator | `Creator` |
+| Licence | `License`, `Licence checked` |
+| Attribution requirements | `Attribution requirements` |
+| Date acquired | `Download date` |
+| Intended use | `Intended use`, `Replacement target` |
+| Modification status | `Modification requirements` (planned and made), `Integration status`; changes also in the asset's `LICENSE.txt` |
 
 - One row per asset. IDs: `PH-` Poly Haven, `ACG-` ambientCG, `SF-` Sketchfab, `KN-`, `OGA-`, `BK-`, `OTH-`.
 - **Evaluation status:** `Discovered` → `Under Review` → `Approved` or `Adaptation Required` → `Integrated`; `Rejected` at any point. Keep rejected rows so nobody researches them twice.
@@ -150,17 +163,19 @@ python tools/assets/check_catalog.py
 | Export and import | GLB, then `--import`. No per-asset editor steps |
 | Validation | Blender build fails on floating parts, coplanar faces and budgets; `test_kit.gd` checks the imported result |
 
-## Production skill updates (requirements only; Phase 4 does the work)
+## Production skill updates (requirements only; Phase 5 does the work)
 
-Until then, these skills still teach the old look. **Their look rules are superseded by this folder; their technique, validation and level-design rules still apply.**
+Skills are not updated until the art bible is final and the pilot is accepted. Until then, **their look rules are superseded by this folder for new art; their technique, validation and level-design rules still apply.**
 
 | Skill | Must change |
 |---|---|
 | `last-haul-maps` (and `check_look.py`) | PBR families, kit placement, lighting identities, reflection probes; replace old look checks with density, value-range and budget checks |
-| `last-haul-level-generation` | Room proportions, kit-aware dimensions, service routes and ceiling space |
+| `last-haul-level-generation` | Kit-aware dimensions, service routes and ceiling space |
 | `map-room-forge` | Kit modules as cover and detail; new clearance rules |
 | `environment-naturalization` | PBR ground blending, vegetation standards |
-| `last-haul-humans` | Replace the textured-PSX style with section 11 of the art bible; new budgets, PBR maps |
-| User-level `lowpoly-props-godot`, `lowpoly-gun-godot`, `lowpoly-humans-godot`, `lowpoly-organics-godot` (outside this repository) | Don't use for new Last Haul assets. Replace with a realism hard-prop skill that keeps their validation, naming and export steps |
+| `last-haul-humans` | Keep chunky style, budgets, rig contract and signature-feature rule; replace painted-light and matte-only texturing with PBR |
+| User-level `lowpoly-props-godot`, `lowpoly-gun-godot`, `lowpoly-humans-godot`, `lowpoly-organics-godot` (outside this repository) | Adapt or wrap for Last Haul: keep low-poly modeling, validation, naming and export steps; add UVs, PBR families and version 3 budgets |
 
-Every updated production skill must: run steps 1–5 before modelling; read only the catalog rows and document sections it needs; reuse recorded research; and record what it adds.
+Every updated production skill must: run steps 1–5 before modelling; read only the catalog rows and document sections it needs; reuse recorded research; record what it adds; and keep modular and procedural construction as the default.
+
+AI-assisted modeling output passes the same steps: simplify to the style, map to families, record model licence and input origin, run the checklist.

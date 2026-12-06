@@ -1,6 +1,6 @@
 # Architecture kit
 
-How facilities get built from reusable parts. Part of the [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md). **PROPOSED**; Phase 2 built the first modules, described in [section 9](#9-the-prototype-kit-phase-2).
+How facilities get built from reusable parts. Part of the [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md). **PROPOSED**; Phase 2 built the first modules, described in [section 9](#9-the-prototype-kit-phase-2). Modules follow Stylized Low-Poly Realism: simple chunky forms, selective chamfers, deliberate facets on pipes and ducts, detail from materials and decals. The built modules haven't been reviewed against version 3.
 
 ## 1. Approach: dress the shells, don't replace them
 

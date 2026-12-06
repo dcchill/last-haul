@@ -27,7 +27,7 @@ godot --path . --position -4000,-4000 res://tests/screenshot.tscn -- <view> <out
 # Re-bake inventory icons after changing an item or its model (omit the id for all), then --import
 godot --path . --position -4000,-4000 res://tools/icons/bake_item_icons.tscn -- <item_id>
 
-# Enhanced Stylized Realism kit and props: rebuild (data/kit.json), then --import; review renders
+# PBR kit and prototype props: rebuild (data/kit.json), then --import; review renders
 blender -b --factory-startup -P tools/kit/blender/build.py
 godot --path . --position -4000,-4000 res://tools/realism/review.tscn -- <view> <out.png>
 
@@ -75,7 +75,7 @@ The framework is custom. `tests/run_tests.gd` holds an **explicit list of suite 
 ## Documentation
 
 - Creative authority: `docs/design/00_MASTER_GAME_DESIGN_BIBLE.md` and its supporting documents; they supersede older notes in `docs/` and at the root.
-- Art direction is migrating to Enhanced Stylized Realism: `Documentation/` (start at its README) is the authority for new art, replacing `docs/design/01_ART_DIRECTION_BIBLE.md`. `docs/art-direction.md` and the map and model skills still describe the current build's look; use them to maintain unmigrated areas. Search free assets and record licences before modelling (`Documentation/AssetProduction/ASSET_PIPELINE.md`; check with `python tools/assets/check_catalog.py`).
+- Art direction is migrating to Stylized Low-Poly Realism (low-poly geometry, PBR materials, realistic light): `Documentation/` (start at its README) is the authority for new art, replacing `docs/design/01_ART_DIRECTION_BIBLE.md`. `docs/art-direction.md` and the map and model skills still describe the current build's look; use them to maintain unmigrated areas. Search free assets and record licences before modelling (`Documentation/AssetProduction/ASSET_PIPELINE.md`; check with `python tools/assets/check_catalog.py`).
 - Per system: `docs/{map_editing,props,thermal,helix,progression,art-direction,scav-ai}.md` and `docs/DPM/` (player movement and body, `scripts/dpm/`).
 - Partly stale: `docs/world-generation.md` describes a removed pipeline (don't follow it), and `docs/architecture.md` and `docs/networking.md` describe classes and `request_*` contracts (`RaidAuthority`, `InventoryTransactions`, voxel destruction) that aren't in the code, and link docs that don't exist. Code wins.
 - Use the `last-haul-maps` skill for any change to a map's layout or look, with `environment-naturalization` for terrain and outdoor composition.

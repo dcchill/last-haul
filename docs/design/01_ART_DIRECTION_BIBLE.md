@@ -1,6 +1,6 @@
 # Art Direction Bible
 
-> **Superseded.** The project is moving to Enhanced Stylized Realism. New work follows [Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md). This page describes the look of areas that haven't been migrated yet; use it only to maintain them.
+> **Superseded.** The project is moving to Stylized Low-Poly Realism. New work follows [Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md). This page describes the look of areas that haven't been migrated yet; use it only to maintain them.
 
 **Status:** The art direction is **REVISED** to a PS2-era, grunge survival-horror low-poly style (see Style rule). The palette and material language are updated to match. Per-asset budgets, render resolution, post-processing values and production tools remain **PROPOSED** pending target hardware and asset review.
 

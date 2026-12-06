@@ -1,6 +1,6 @@
 # Material standards
 
-Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** unless marked. Phase 2 built the library for the first ten families; what testing changed is listed in [section 11](#11-changes-from-phase-2-testing).
+Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** unless marked. Materials give Stylized Low-Poly Realism its physical believability: they add surface richness to simple geometry without turning it into noise. Phase 2 built the library; what testing changed is listed in sections [11](#11-changes-from-phase-2-testing) and [12](#12-changes-from-the-version-3-revalidation).
 
 ## 1. What exists now
 
@@ -17,11 +17,11 @@ So the biggest gain for the least rework is adding normal and ORM maps to the tr
 |---|---|---|
 | Tiling architecture and ground | 512 px/m (floor of 256) | 1K covering about 2 m |
 | Large flat surfaces seen far away (roofs, asphalt) | 256 px/m | 1K covering about 4 m |
-| Medium and large props | 512 px/m | Families, or 1K unique |
+| Medium and large props | 512 px/m | Families; 512 unique, 1K for large |
 | Small props and clutter | 512 px/m | Shared 2K atlas; 512 unique |
 | Hero assets | 1,024 px/m | 2K |
-| Characters and infected | about 1,024 px/m on head and hands | 2K body, 1K gear |
-| First-person weapon and arms | 2,048 px/m where the camera is close | 2K |
+| Characters and infected | about 512–1,024 px/m, highest on head and hands | 1K body, 512–1K gear; 2K for bosses |
+| First-person weapon and arms | 1,024–2,048 px/m where the camera is close | 1K–2K |
 
 - **No 4K textures in the game.** Download higher sources if useful, but import at these sizes.
 - Linear filtering with mipmaps. **DECIDED, existing rule:** nearest filtering is for the UI canvas only.
@@ -51,12 +51,13 @@ Approximate GPU memory with mipmaps: 1K set of three maps about 3–4 MB, 2K set
 | Albedo | sRGB 30–240. Fresh snow and charcoal are the only things near the ends. Most surfaces sit at 60–180 |
 | Metallic | 0 or 1. In-between only through a mask at paint, rust or dirt edges. Rust, paint and dirt are non-metal |
 | Roughness | Never a single flat value on a surface larger than 0.5 m |
-| Normal | Subtle. If the surface looks embossed under the flashlight, halve it |
+| Normal | Subtle; it supports the low-poly form and never fakes a different one. If the surface looks embossed under the flashlight, halve it |
 | AO | Cavities only. No directional shading |
+| Detail frequency | Broad variation first, mid-size wear second, fine grain barely. No crawl or sparkle at 5 m |
 
 ## 5. Core families
 
-Twelve families cover most of the world. The first ten are Phase 2's list.
+These cover most of the world. All are built; ground is three families (`asphalt`, `soil`, `gravel`) and contamination is a variant.
 
 | Family | Albedo (sRGB, mid) | Roughness | Metallic | Existing `Mats` keys it replaces | Candidate source |
 |---|---|---|---|---|---|
@@ -72,8 +73,11 @@ Twelve families cover most of the world. The first ten are Phase 2's list.
 | Glass | tinted, alpha | 0.02–0.25 | 0 | `glass*` | Shader parameters plus grime mask |
 | Wood | 70–160 | 0.40–0.80 | 0 | `wood*`, `plywood` | Planks023A, WoodFloor041 |
 | Ground (asphalt, soil, gravel) | 50–130 | 0.80–0.98 | 0 | `asphalt`, `dirt`, `gravel`, `grass*`, `sand` | Asphalt025C, Ground037/079S/080, Gravel023 |
+| Rusted metal (surface that is mostly rust) | 60–130 | 0.80–0.95 | 0 | `rust*` where present | Rust009 |
+| Biological | tinted, 60–170 | 0.25–0.75, varied | 0 | organic tissue keys | Unique maps; research |
+| Dirt, grime and contamination (layer) | 40–110 | 0.85–1.0 dry, 0.10–0.30 wet | 0 | shader grime, decals | SurfaceImperfections003, Leaking006/012A/017B |
 
-Other existing keys (organic tissue, foliage, water, emissives, decals) keep their own shaders until their asset group migrates.
+Other existing keys (foliage, water, emissives, decals) keep their own shaders until their asset group migrates. The `biological` family covers new organic tissue.
 
 ## 6. Variants
 
@@ -87,6 +91,7 @@ A variant is **parameters and masks over one texture set**, never a new full set
 | Damaged | Edge and chip mask reveals a second layer (primer, bare metal, substrate) |
 | Weathered | Streaks on vertical faces, sun fade on top and south faces |
 | Rusted | Rust layer blended by mask: orange-brown albedo, roughness 0.8+, metallic 0, its own normal |
+| Contaminated | Dry dark growth inside a wet, darkened rim, heaviest at the floor line |
 
 - Key form, settled in Phase 2: `pbr_<family>[_<colour>][@variant]`, for example `pbr_metal_painted_olive@rusted`. Leaving out the colour gives the family default; `@clean` is the same as no suffix. The `pbr_` prefix keeps new keys apart from existing ones such as `concrete`, `rubber` and `tile_white`.
 - Per-instance variety comes from vertex colour or instance uniforms, not duplicate materials. MultiMesh instances can't each have their own material.
@@ -110,7 +115,7 @@ Leave 8 px padding between strips. Unused height is reserved for later strips; d
 
 ## 8. Unique textures
 
-Allowed for: characters, infected, first-person weapons, hero assets, signage, and imported assets whose quality depends on their own maps. Even then, downscale to the table in section 2 and repack to ORM.
+Allowed for: characters, infected, first-person weapons, hero assets, signage, and imported assets whose quality depends on their own maps. Even then, downscale to the table in section 2 and repack to ORM. Calm scan-derived detail until it sits beside the shared families. Existing tintable scav texture sets stay tintable.
 
 ## 9. Files and provenance
 
@@ -132,7 +137,7 @@ Every third-party map gets a catalog row and a line in the folder's `CREDITS.md`
 | Download and build | [fetch_ambientcg.py](../../tools/textures/fetch_ambientcg.py), then `prep_textures.gd -- <download_dir> --pbr` |
 | Test scenes | `tools/realism/review.tscn`, views `materials[:sun|overcast|interior|flashlight]` and `colours` |
 
-Families: `metal_painted`, `steel`, `stainless`, `concrete`, `drywall`, `tile`, `plastic`, `rubber`, `fabric`, `glass`. Each takes the six variants. Wood and ground are not built.
+Families: `metal_painted`, `steel`, `stainless`, `concrete`, `drywall`, `tile`, `plastic`, `rubber`, `fabric`, `glass`, `wood`, `asphalt`, `soil`, `gravel`, `biological`. Each takes the seven variants.
 
 Projection is chosen by the caller, one shader for all three: world triplanar (architecture), object triplanar (meshes without UVs) and mesh UVs where one unit is one metre (Blender assets, props, door leaves).
 
@@ -150,3 +155,15 @@ Per surface, the only instance uniform is `floor_y`, the floor height used for t
 | Normal maps as downloaded | Depth scaled per family, 0.22 (painted metal) to 1.0 (tile) | Full strength looked embossed under the flashlight, as section 4 warns |
 | Trim sheets and atlases | **Not built** | Trim modules use library materials, which was enough for the prototypes. Build the sheets when a pilot area shows repetition or draw-call cost that they would fix |
 | `mip_bias` to be tested at 0 | `surface.gdshader` untouched; the new shader applies no bias | Not compared side by side |
+
+## 12. Changes from the version 3 revalidation
+
+| Change | Why |
+|---|---|
+| Families `wood`, `asphalt`, `soil`, `gravel`, `biological` | Missing core families. `biological` has a wetness parameter |
+| Variant `contaminated` | The contamination layer, and a home for the modular `contaminated` condition |
+| `dirty` grime 0.8 → 0.52; streaks weaker and wider | Walls read as camouflage on low-poly forms |
+| Wood and biological chip less; biological and gravel calmer | Chips read as spattered paint |
+| Authored sets for `plastic`, `fabric`, `biological`, `stainless` ([author_maps.py](../../tools/textures/author_maps.py)) | The downloaded ones read alike, or like mossy paint. Default colours changed to blue, tan and flesh; plain steel darker |
+| Thresholded and gloss masks read coarser, with edges widened by pixel footprint | Mould, wet tissue and glass scratches speckled and crawled at 5 m |
+| Existing characters, held weapons and props are rematerialed with their own maps on a new atlas ([remat.py](../../tools/realism/blender/remat.py)) | Library surfaces alone added little to flat-coloured models. Geometry, weights and rigs are untouched |

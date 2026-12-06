@@ -1,5 +1,5 @@
 extends Node
-## Renders Enhanced Stylized Realism review views to PNG and prints render measurements.
+## Renders Stylized Low-Poly Realism review views to PNG and prints render measurements.
 ##   godot --path . --position -4000,-4000 res://tools/realism/review.tscn -- <view> <out.png>
 ## Views:
 ##   materials[:condition[:0|1]]  family x variant board (sun overcast interior flashlight); 0/1 = half
@@ -7,6 +7,16 @@ extends Node
 ##   rooms:<name|all>[:h334|h424][:cutaway|flashlight|loose|noprobe]  the kit test rooms
 ##   props[:condition]       the representative props, with a 1.8 m figure
 ##   modules                 every architecture module, laid out in rows
+##   forms:<condition>:<page>  V1: families x variants on wall, faceted barrel and chamfered box
+##   lineup:<condition>        V1: the once-confusable families, close up
+##   shimmer:<condition>       V1: crawl and sparkle on every family 5 m away, as numbers
+##   detail:<metres>           V2: detail frequency at a distance; also writes <out>_half.png
+##   facets[:condition[:row]]  V3: pipe, barrel and wheel, flat, smooth and doubled; a row
+##                             (0-2) is viewed from 1.5 m
+##   remat:<kind>[:condition]  V4: prop, weapon, human or infected, today and rematerialed
+##   motion:<human|infected>   V4: three poses, today (left) and rematerialed (right)
+##   lights:<yard|office>:<state>[:low|high]  V5: day dusk fog practicals flashlight
+##   post:<today|proposed|off>[:yard|office]  the screen treatment prototype
 ##   perf                    measures scenes at 1920x1080 and writes a CSV to <out>
 
 var view := "materials"
@@ -32,12 +42,27 @@ func _ready() -> void:
 		await _perf(out)
 		get_tree().quit()
 		return
-	_build(view.split(":"))
+	var parts := view.split(":")
+	if parts[0] == "lights" and parts.size() > 3:
+		_probe_preset(parts[3])
+	if parts[0] == "shimmer":
+		await _shimmer(parts[1] if parts.size() > 1 else "sun")
+		get_tree().quit()
+		return
+	_build(parts)
 	for i in 20:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(out)
+	var image := get_viewport().get_texture().get_image()
+	image.save_png(out)
 	print("saved ", out)
+	if parts[0] == "detail":
+		var half := image.duplicate() as Image
+		half.resize(image.get_width() / 2, image.get_height() / 2, Image.INTERPOLATE_BILINEAR)
+		half.save_png(out.get_basename() + "_half.png")
+	_read_card(image)
+	if parts[0] == "lights":
+		await _read_threat(parts[1], parts[2], image)
 	measure(view)
 	get_tree().quit()
 
@@ -48,11 +73,12 @@ func _build(parts: PackedStringArray) -> void:
 			var board := RealismStudio.material_board()
 			stage.add_child(board)
 			# A third argument picks the upper (0) or lower (1) half for a closer look.
+			var tall := PbrLib.families().size() * 1.15
 			if parts.size() > 2:
-				var y := 8.65 if parts[2] == "0" else 2.9
-				look(Vector3(2.3, y + 0.5, 9.2), Vector3(2.3, y, 0), 38)
+				var y := tall * (0.75 if parts[2] == "0" else 0.25)
+				look(Vector3(2.9, y + 0.5, 13.6), Vector3(2.9, y, 0), 38)
 			else:
-				look(Vector3(2.5, 5.9, 17.2), Vector3(2.5, 5.8, 0), 40)
+				look(Vector3(2.9, tall / 2.0 + 0.1, tall * 1.5), Vector3(2.9, tall / 2.0, 0), 40)
 			RealismStudio.light(stage, condition, cam)
 		"colours":
 			stage.add_child(RealismStudio.colour_board())
@@ -64,6 +90,40 @@ func _build(parts: PackedStringArray) -> void:
 			_props(parts)
 		"modules":
 			_modules()
+		"forms":
+			stage.add_child(RealismValidation.forms(int(parts[2]) if parts.size() > 2 else 0))
+			look(Vector3(4.0, 4.3, 12.6), Vector3(4.0, 3.55, 0), 38)
+			RealismStudio.light(stage, parts[1] if parts.size() > 1 else "sun", cam)
+		"lineup":
+			stage.add_child(RealismValidation.lineup())
+			look(Vector3(2.5, 1.45, 4.3), Vector3(2.5, 0.95, 0), 46)
+			RealismStudio.light(stage, parts[1] if parts.size() > 1 else "sun", cam)
+		"detail":
+			var d := float(parts[1]) if parts.size() > 1 else 5.0
+			stage.add_child(RealismValidation.detail())
+			look(Vector3(0.35 * d, 1.62, 0.4 + 0.94 * d), Vector3(0, 0.85, 0.3), 60)
+			RealismStudio.light(stage, "overcast", cam)
+		"facets":
+			stage.add_child(RealismValidation.facets())
+			if parts.size() > 2:
+				var x := (int(parts[2]) - 1) * 1.45 - 0.1
+				look(Vector3(x, 1.4, 1.5), Vector3(x, 0.55, 0), 60)
+			else:
+				look(Vector3(0, 1.45, 2.9), Vector3(0, 0.6, 0), 62)
+			RealismStudio.light(stage, parts[1] if parts.size() > 1 else "overcast", cam)
+		"remat":
+			var pose := RealismValidation.rematerial(stage, parts[1])
+			look(pose[0], pose[1], pose[2])
+			RealismStudio.light(stage, parts[2] if parts.size() > 2 else "sun", cam)
+		"motion":
+			var moved := RealismValidation.motion(stage, parts[1])
+			look(moved[0], moved[1], moved[2])
+			RealismStudio.light(stage, parts[2] if parts.size() > 2 else "sun", cam)
+		"lights":
+			_lights(parts[1], parts[2])
+		"post":
+			_lights(parts[2] if parts.size() > 2 else "office", "day")
+			RealismValidation.apply_post(parts[1])
 		_:
 			push_error("unknown view " + view)
 
@@ -82,6 +142,150 @@ func measure(label: String) -> void:
 		rs.get_rendering_info(rs.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0,
 		rs.get_rendering_info(rs.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0,
 		Engine.get_frames_per_second()])
+
+## Crawl and sparkle: each panel is drawn from two views half a pixel apart, natively and
+## with four samples a pixel. Detail that moves with the view changes both alike; what
+## changes natively but not in the supersampled pair is crawl or sparkle. "moved" is the
+## share of a panel's pixels that change by more than SHIMMER_STEP natively, "crawl" the
+## share that do so and also differ from the supersampled change by that much.
+const SHIMMER_STEP := 10.0 / 255.0
+const SHIMMER_LIMIT := 0.01
+
+func _shimmer(condition: String) -> void:
+	var made: Array = RealismValidation.panels()
+	stage.add_child(made[0])
+	look(Vector3(0, 0.45, 5.0), Vector3(0, 0.45, 0), 46)
+	RealismStudio.light(stage, condition, cam)
+	var first := await _grab()
+	var pixel := 2.0 * 5.0 * tan(deg_to_rad(cam.fov) / 2.0) / first.get_height()
+	cam.position.x += pixel * 0.5
+	var second := await _grab()
+	cam.position.x -= pixel * 0.5
+	get_viewport().scaling_3d_scale = 2.0
+	var fine_first := await _grab()
+	cam.position.x += pixel * 0.5
+	var fine_second := await _grab()
+	cam.position.x -= pixel * 0.5
+	get_viewport().scaling_3d_scale = 1.0
+	first.save_png(out)
+	var worst := 0.0
+	var failed: Array = []
+	for panel: Array in made[1]:
+		var centre: Vector3 = panel[2]
+		var scale := Vector2(first.get_size()) / get_viewport().get_visible_rect().size
+		var a := cam.unproject_position(centre + Vector3(-0.24, 0.2, 0)) * scale
+		var b := cam.unproject_position(centre + Vector3(0.24, -0.2, 0)) * scale
+		var crawl := 0
+		var moved := 0
+		var n := 0
+		for y in range(int(a.y), int(b.y)):
+			for x in range(int(a.x), int(b.x)):
+				var l := first.get_pixel(x, y).get_luminance()
+				var change := second.get_pixel(x, y).get_luminance() - l
+				var ideal := fine_second.get_pixel(x, y).get_luminance() - fine_first.get_pixel(x, y).get_luminance()
+				moved += int(absf(change) > SHIMMER_STEP)
+				crawl += int(absf(change) > SHIMMER_STEP and absf(change - ideal) > SHIMMER_STEP)
+				n += 1
+		var f := float(crawl) / n
+		worst = maxf(worst, f)
+		if f > SHIMMER_LIMIT:
+			failed.append("%s@%s" % [panel[0], panel[1]])
+		print("SHIMMER %s %s@%s crawl=%.4f moved=%.4f pixels=%d" % [condition, panel[0], panel[1], f, float(moved) / n, n])
+	print("SHIMMER %s worst_crawl=%.4f limit=%.4f over=%s" % [condition, worst, SHIMMER_LIMIT, failed])
+
+func _grab() -> Image:
+	for i in 20:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	return get_viewport().get_texture().get_image()
+
+## The V5 scenes under one lighting state.
+func _lights(scene: String, state: String) -> void:
+	var indoor := scene == "office"
+	for n in RealismValidation.environment(state, indoor):
+		stage.add_child(n)
+	var dark := state == "practicals" or state == "flashlight"
+	var lamps := state != "flashlight" and (indoor or dark or state == "dusk")
+	if indoor:
+		var room := KitRooms.build("office", "", true)
+		stage.add_child(room)
+		_probe(room, KitRooms.LAYOUT.office[0])
+		var panel: Array = RealismValidation.OFFICE_PANELS[state]
+		for light: OmniLight3D in room.find_children("*", "OmniLight3D", true, false):
+			light.light_energy = panel[0]
+			light.omni_range = panel[1]
+		RealismValidation.set_power(room, lamps)
+		# The room is too small for 10 m: the threat stands at its far side, about 5 m off.
+		stage.add_child(RealismValidation.threat(Vector3(1.25, 0, 2.5)))
+		stage.add_child(RealismValidation.grey_card(Vector3(3.25, 1.2, 4.6)))
+		look(Vector3(3.9, 1.62, 6.7), Vector3(1.9, 0.9, 1.6), 75)
+	else:
+		var pose := RealismValidation.yard(stage, lamps)
+		look(pose[0], pose[1], pose[2])
+	var card := stage.find_child("GreyCard", true, false) as Node3D
+	# Lit states tip the card half toward the sky, where practicals and daylight come from;
+	# the flashlight is at the camera.
+	var facing := (cam.position - card.position).normalized()
+	if state != "flashlight":
+		facing = (facing + Vector3.UP).normalized()
+	card.look_at_from_position(card.position, card.position + facing, Vector3.UP, true)
+	if state == "flashlight":
+		cam.add_child(RealismStudio.flashlight())
+
+## Reflection atlas settings are read when a world is made, so the window gets a new one.
+func _probe_preset(name: String) -> void:
+	var preset: Dictionary = RealismValidation.PROBE_PRESETS[name]
+	ProjectSettings.set_setting("rendering/reflections/reflection_atlas/reflection_size", preset.size)
+	ProjectSettings.set_setting("rendering/reflections/reflection_atlas/reflection_count", preset.count)
+	get_window().world_3d = World3D.new()
+
+## Whether the threat shows: the frame with and without it, over the pixels its silhouette
+## covers (found by painting it flat magenta). Also the share of the frame that is black.
+func _read_threat(scene: String, state: String, with_it: Image) -> void:
+	var threat := stage.find_child("Threat", true, false) as Node3D
+	var meshes := threat.find_children("*", "MeshInstance3D", true, false)
+	threat.visible = false
+	var without := await _grab()
+	threat.visible = true
+	var flat := StandardMaterial3D.new()
+	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flat.albedo_color = Color(1, 0, 1)
+	for mi: MeshInstance3D in meshes:
+		mi.material_override = flat
+	var painted := await _grab()
+	var covered := 0
+	var shown := 0
+	var total := 0.0
+	var black := 0
+	for y in with_it.get_height():
+		for x in with_it.get_width():
+			var a := with_it.get_pixel(x, y).get_luminance()
+			black += int(a < RealismValidation.CRUSH_LEVEL)
+			var p := painted.get_pixel(x, y)
+			if p.r > 0.25 and p.b > 0.25 and p.g < p.r * 0.7 and p.g < p.b * 0.7:
+				var d := absf(a - without.get_pixel(x, y).get_luminance())
+				covered += 1
+				total += d
+				shown += int(d > RealismValidation.THREAT_STEP)
+	var share := float(shown) / maxi(covered, 1)
+	var mean := total / maxi(covered, 1)
+	var crushed := float(black) / (with_it.get_width() * with_it.get_height())
+	var ok := covered > 0 and share >= RealismValidation.THREAT_SHARE and mean >= RealismValidation.THREAT_MEAN
+	print("THREAT %s:%s distance=%.1f pixels=%d shown=%.2f mean=%.1f detectable=%s" % [scene, state,
+		cam.position.distance_to(threat.global_position + Vector3(0, 1, 0)), covered, share, mean * 255.0, ok])
+	print("CRUSH %s:%s black=%.2f ok=%s" % [scene, state, crushed, state == "flashlight" or crushed <= RealismValidation.CRUSH_LIMIT])
+
+## The rendered value of the grey card, as sRGB 0..255.
+func _read_card(image: Image) -> void:
+	var card := stage.find_child("GreyCard", true, false) as Node3D
+	if card == null:
+		return
+	var at := cam.unproject_position(card.global_position) * (Vector2(image.get_size()) / get_viewport().get_visible_rect().size)
+	var sum := 0.0
+	for dx in range(-3, 4):
+		for dy in range(-3, 4):
+			sum += image.get_pixel(clampi(int(at.x) + dx, 0, image.get_width() - 1), clampi(int(at.y) + dy, 0, image.get_height() - 1)).get_luminance()
+	print("CARD %s value=%d (albedo %d)" % [view, int(sum / 49.0 * 255.0), RealismValidation.CARD])
 
 ## Eye-height and cutaway views of the kit rooms. "loose" places every module as its own
 ## node, to measure what merging saves.

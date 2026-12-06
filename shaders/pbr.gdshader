@@ -44,6 +44,10 @@ uniform float rust_stain : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D rust_albedo : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rust_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rust_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+// Mould and bio-residue: grows from the floor line and seeps, with a wet rim.
+uniform float contam : hint_range(0.0, 1.0) = 0.0;
+// Living tissue: wet in folds, drier on what is exposed.
+uniform float wet : hint_range(0.0, 1.0) = 0.0;
 
 // Height of the floor the surface stands on, for the dirt line at its foot.
 instance uniform float floor_y = 0.0;
@@ -81,6 +85,10 @@ vec2 uv_z(vec3 p) { return vec2(p.x, -p.y); }
 // A macro, not a function: Godot won't pass samplers with different hints to one.
 #define SAMPLE3(t, p, b, uv, s) (projection == 2 ? texture(t, (uv) * (s)).rgb : 	texture(t, uv_x(p) * (s)).rgb * (b).x + texture(t, uv_y(p) * (s)).rgb * (b).y + texture(t, uv_z(p) * (s)).rgb * (b).z)
 
+// SAMPLE3 read `bias` mip levels coarser, for masks that are thresholded or drive gloss:
+// thresholding texel-sized noise speckles and crawls.
+#define SOFT3(t, p, b, uv, s, bias) (projection == 2 ? texture(t, (uv) * (s), bias).rgb : 	texture(t, uv_x(p) * (s), bias).rgb * (b).x + texture(t, uv_y(p) * (s), bias).rgb * (b).y + texture(t, uv_z(p) * (s), bias).rgb * (b).z)
+
 vec3 tangent_normal(vec2 rg) {
 	vec2 xy = rg * 2.0 - 1.0;
 	return vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0)));
@@ -108,17 +116,23 @@ void fragment() {
 	vec3 gn = normalize(w_n);
 	float vert = 1.0 - smoothstep(0.35, 0.8, abs(gn.y));
 	float up = smoothstep(0.7, 0.95, gn.y);
-	bool worn = max(max(max(dust, grime), max(streaks, fade)), max(max(chips, rust), max(rust_stain, foot))) > 0.0;
+	bool worn = max(max(max(dust, grime), max(streaks, fade)), max(max(chips, rust), max(rust_stain, max(foot, contam)))) > 0.0;
 	float rust_k = 0.0;
 
 	col = mix(col, vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), desaturate) * value_mul;
+
+	if (wet > 0.0) {
+		float fold = 1.0 - smoothstep(0.3, 0.7, SOFT3(wear_tex, tp_pos + vec3(2.1, 0.4, 3.3), b, UV + vec2(0.19, 0.53), 1.9, 1.5).b);
+		rough = mix(rough, mix(0.72, 0.34, fold), wet);
+		col *= mix(1.0, mix(1.08, 0.78, fold), wet);
+	}
 
 	if (worn) {
 		// Fine and broad lookups of the wear mask. B is the grime blotch (white = clean).
 		vec3 fine = SAMPLE3(wear_tex, tp_pos, b, UV, 0.9);
 		vec3 broad = SAMPLE3(wear_tex, tp_pos + vec3(3.7, 1.9, 5.3), b, UV + vec2(0.37, 0.71), 0.23);
 		vec3 side = normalize(vec3(-gn.z, 0.0, gn.x) + vec3(1e-4));
-		vec2 run = vec2(dot(w_pos, side) * 0.9, w_pos.y * 0.09);
+		vec2 run = vec2(dot(w_pos, side) * 0.55, w_pos.y * 0.09);
 		float run_mask = texture(wear_tex, run).b;
 
 		// Fade: sunlight bleaches tops and south faces.
@@ -135,14 +149,16 @@ void fragment() {
 
 		// Water streaks on upright faces.
 		float streak = (1.0 - smoothstep(0.2, 0.62, run_mask)) * vert * streaks;
-		col *= mix(vec3(1.0), vec3(0.55, 0.5, 0.43), streak * 0.8);
+		col *= mix(vec3(1.0), vec3(0.55, 0.5, 0.43), streak * 0.65);
 		rough = mix(rough, 0.82, streak * 0.5);
 
 		// Chips and scratches reveal what is under the finish.
 		// Where wear happens at all (broad), then its shape: fine scratches and larger knocks.
 		vec3 scuff = SAMPLE3(wear_tex, tp_pos + vec3(1.3, 4.1, 2.2), b, UV + vec2(0.61, 0.17), 1.7);
 		float zone = 1.0 - smoothstep(chips * 0.6 - 0.15, chips * 0.6 + 0.1, broad.b);
-		float chip = max(smoothstep(0.12, 0.5, scuff.r), smoothstep(0.45, 0.8, fine.r)) * zone * step(0.001, chips);
+		// Edges widen with the pixel footprint, so patches fade at a distance instead of crawling.
+		float cw = fwidth(scuff.r) + fwidth(fine.r);
+		float chip = max(smoothstep(0.12 - cw, 0.5 + cw, scuff.r), smoothstep(0.45 - cw, 0.8 + cw, fine.r)) * zone * step(0.001, chips);
 		col = mix(col, substrate.rgb * (0.8 + 0.4 * base.r), chip);
 		rough = mix(rough, substrate_roughness, chip);
 		metal = mix(metal, substrate_metallic, chip);
@@ -165,6 +181,24 @@ void fragment() {
 			rough = mix(rough, ro.g, rust_k);
 			metal *= 1.0 - rust_k;
 			ao = mix(ao, ro.r, rust_k);
+		}
+
+		// Contamination: a dry, dark crust inside a wet, darkened rim.
+		if (contam > 0.0) {
+			vec3 growth = SOFT3(wear_tex, tp_pos + vec3(5.1, 2.3, 0.7), b, UV + vec2(0.13, 0.29), 0.45, 2.0);
+			vec3 grain = SOFT3(wear_tex, tp_pos, b, UV, 0.9, 3.0);
+			float low = (1.0 - smoothstep(0.0, 1.3, w_pos.y - floor_y)) * vert;
+			float field = (1.0 - growth.b) * 0.55 + (1.0 - grain.b) * 0.15 + low * 0.5;
+			float lim = 1.0 - contam * 0.42;
+			float fw = fwidth(field);
+			float core = smoothstep(lim - 0.07 - fw, lim + 0.2 + fw, field);
+			float rim = smoothstep(lim - 0.2 - fw, lim + fw, field) * (1.0 - core);
+			col *= mix(vec3(1.0), vec3(0.55, 0.6, 0.42), rim);
+			rough = mix(rough, 0.34, rim * 0.85);
+			col = mix(col, vec3(0.036, 0.05, 0.02) * (0.7 + 1.1 * grain.r), core * 0.88);
+			rough = mix(rough, 0.93, core);
+			metal *= 1.0 - max(core, rim * 0.5);
+			flatten = max(flatten, rim * 0.6);
 		}
 
 		// Dust settles on whatever faces up.

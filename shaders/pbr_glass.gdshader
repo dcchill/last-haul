@@ -30,7 +30,10 @@ void fragment() {
 	vec3 broad = texture(wear_tex, uv * 0.31 + vec2(0.37, 0.71)).rgb;
 	float dirt = (1.0 - smoothstep(0.2, 0.85, broad.b * 0.6 + fine.b * 0.4)) * grime;
 	float run = (1.0 - smoothstep(0.2, 0.6, texture(wear_tex, uv * vec2(0.9, 0.09)).b)) * streaks;
-	float scratch = smoothstep(0.12, 0.6, texture(wear_tex, uv * 1.7).r) * (1.0 - smoothstep(0.2, 0.55, broad.b)) * chips * 0.6;
+	// Read coarser and widened by the pixel footprint, so scratches fade instead of crawling.
+	float mark = texture(wear_tex, uv * 1.7, 1.0).r;
+	float soft = fwidth(mark);
+	float scratch = smoothstep(0.12 - soft, 0.6 + soft, mark) * (1.0 - smoothstep(0.2, 0.55, broad.b)) * chips * 0.6;
 	float stain = (1.0 - smoothstep(0.1, 0.45, texture(wear_tex, uv * vec2(1.5, 0.07) + vec2(0.43, 0.2)).b)) * rust_stain;
 	float film = clamp(dirt * 0.75 + run * 0.5 + dust * 0.35 * (1.0 - broad.b * 0.5), 0.0, 1.0);
 	vec3 col = mix(tint.rgb, vec3(0.17, 0.15, 0.11), film);

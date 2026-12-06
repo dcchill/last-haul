@@ -31,7 +31,7 @@ The loop links equipment weight and condition, medical supplies, infection choic
 
 ## Creative and technical direction
 
-- **3D art (DECIDED):** One Enhanced Stylized Realism direction for every 3D asset: environments, architecture, characters, infected, weapons, props, loot, vehicles, equipment, vegetation and destructibles. It replaces the earlier stylized low-poly direction; existing content migrates in phases. The legacy voxel direction is not an alternate style. See the [art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
+- **3D art (DECIDED):** One Stylized Low-Poly Realism direction (low-poly geometry, PBR materials, realistic lighting) for every 3D asset: environments, architecture, characters, infected, weapons, props, loot, vehicles, equipment, vegetation and destructibles. It replaces the earlier PS2-era presentation while keeping low-poly modeling; existing content migrates in phases. The legacy voxel direction is not an alternate style. See the [art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
 - **Combat and scavenging:** Tactical, legible, physical and consequential. The player should understand the plausible cost of firing, carrying, searching and staying.
 - **Infection:** A persistent biological condition with viable suppression and adaptation approaches, not an arbitrary real-time death clock. See [03 Infection](03_INFECTION_AND_ADAPTATION.md).
 - **Worlds:** Hand-authored, coherent geography with functional buildings and established routes. Raid conditions can vary without rebuilding the underlying map.
@@ -44,7 +44,7 @@ Settlement preparation determines the tools and medical options available in a z
 
 ## Non-negotiable principles
 
-- Keep the Enhanced Stylized Realism direction consistent across all 3D categories.
+- Keep the Stylized Low-Poly Realism direction consistent across all 3D categories.
 - Keep infection as a choice-rich condition; suppression and adaptation must both be viable.
 - Make combat consequential, readable and avoidable where appropriate.
 - Make loot, locations and discoveries have a comprehensible purpose.

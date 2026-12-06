@@ -1,6 +1,6 @@
 # Lighting standards
 
-Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** and are tuned in Phase 2's test scene and the Phase 3 pilot.
+Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** and are tuned in the Phase 2 test scenes and the Phase 4 pilot ([plan](../ART_DIRECTION_MIGRATION_PLAN.md)). Under Stylized Low-Poly Realism, realistic light is what makes simple forms feel solid.
 
 ## 1. Constraints from the architecture
 
@@ -20,7 +20,10 @@ Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** and are
 | Global illumination | SDFGI stays **optional** (off in Low to High, on in Ultra). A scene must look correct without it |
 | Baked lightmaps | **Not in the migration.** They need UV2 on baked shells, a bake per lighting condition, and don't fit run-time assembly. Revisit only for fixed interiors if probes and SSAO fail the pilot |
 | Reflections | Reflection probes indoors (section 5). SSR optional, as now |
-| Volumetric fog | Keep the thin haze for beams. Player can turn it off |
+| Volumetric fog | Keep the thin haze for beams and shafts, localized. Player can turn it off |
+| Distance fog | Zone-coloured, from `ZoneGrade`; separates depth planes. Never hides a needed route |
+| Directional light | Soft overcast by day, low and warmer at dusk, dim and cool at night. Facets must show distinct lit and shaded sides |
+| Contact grounding | SSAO, material AO and vertex AO together. No black halos, no floating props |
 | Tonemap | AgX. Keep |
 
 ## 3. Light budgets
@@ -66,7 +69,8 @@ PBR metal and wet floors look wrong indoors without them, since they reflect the
 - Place them with `MapRoom` data so they are generated, not hand-placed.
 - Skip rooms with no metal, gloss or wet surfaces under about 20 m².
 - Give them visibility distance limits; keep roughly 8 or fewer contributing in a view.
-- Capture at raid start costs load time. **Measure it** in Phase 2, including power-on changes.
+- Capture at raid start costs load time. **Measure it** in a real zone, including power-on changes.
+- Set reflection atlas size and count per graphics preset ([performance](PERFORMANCE_STANDARDS.md#8-phase-2-measurements)).
 
 ## 6. Exposure and readability
 
@@ -90,8 +94,25 @@ PBR metal and wet floors look wrong indoors without them, since they reflect the
 | Per-zone grade | tint, saturation, lift | keep |
 | Contrast curve and black crush | on | retune; crush less |
 
-**These changes are not applied in Phase 1.** Flipping them before materials exist would make the current assets look worse. They land with the first migrated area, as one reviewed change, including saved user settings that already hold the old values.
+**These changes are not applied yet.** Flipping them before materials exist would make the current assets look worse. They land with the Phase 4 pilot, as one reviewed change, including saved user settings that already hold the old values.
 
 Anti-aliasing is **UNDECIDED**. The old direction turned it off. Candidates: FSR 2, TAA, SMAA, MSAA 2×. Compare foliage, chain-link, thin wires and flashlight stability, and measure cost.
 
 Every effect keeps a player setting, especially grain and flicker.
+
+## 8. Revalidation findings
+
+Test scenes: `tools/realism/review.tscn -- lights:<yard|office>:<state>` and `post:<today|proposed|off>` ([report](../PHASE2_REVALIDATION.md#v5-lighting)). Values below are **PROPOSED**, in [validation.gd](../../tools/realism/validation.gd), except the flashlight, which is **DECIDED** and in the game.
+
+| Subject | Value |
+|---|---|
+| Exposure check | Mid-grey card (albedo 118) reads 100–140 where light falls |
+| Detection check | A threat shows over 40% of its silhouette by 8/255 or more, averaging 10/255 |
+| Office ceiling panel, energy / range | Day 1.6 / 6, dusk 2.0 / 5, fog 1.55 / 6, practicals only 2.8 / 3.8 |
+| Indoor ambient energy | Day 0.72, dusk 0.36, fog 0.64, practicals only 0.12, power cut 0.03 |
+| Outdoor dusk ambient | 2.3 times the zone sky value |
+| Outdoor route lamp | Energy 6, range 11, along routes and behind likely sightlines |
+| Flashlight energy / falloff | 3.2 / 0.95, in `player.gd` (replaced 3.0 / 1.5, which hid a threat at 10 m with the screen treatment off) |
+| Probe presets | Low 16 at 128, High 16 at 256; not yet in the `Graphics` presets |
+
+A power cut must darken a fixture's emissive surface as well as its lamp.

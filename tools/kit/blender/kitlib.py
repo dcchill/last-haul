@@ -22,13 +22,23 @@ sys.dont_write_bytecode = True
 
 import propkit  # noqa: E402
 
-# GEOMETRY_STANDARDS.md section 1: (triangles min, max, material slots).
+# GEOMETRY_STANDARDS.md section 1: (triangles min, max, material slots). Ceilings only.
 CLASSES = {
-    "architecture": (4, 2000, 3),
-    "small": (100, 1500, 2),
-    "medium": (300, 5000, 3),
-    "large": (1000, 15000, 5),
+    "architecture": (4, 1000, 3),
+    "small": (4, 600, 2),
+    "medium": (4, 2000, 3),
+    "large": (4, 5000, 5),
 }
+# Phase 2 assets over a version 3 ceiling, held at what they were built with until the
+# Phase 3 rework. tests/test_kit.gd holds the same list; remove an entry once it fits.
+OVER_BUDGET = {
+    "office_desk": 6898, "electrical_panel": 4800, "storage_container": 4500, "medical_cart": 2500,
+    "industrial_wall_lamp": 1500, "microscope": 1499, "kit_inst_ceiling_grid_240": 1004,
+}
+
+
+def ceiling(name, cls):
+    return max(CLASSES[cls][1], OVER_BUDGET.get(name, 0))
 SHARP = math.radians(35.0)
 
 
@@ -164,7 +174,8 @@ class Asset(propkit.Model):
         return found[:4]
 
     def check(self, bounds):
-        lo_t, hi_t, slots = CLASSES[self.cls]
+        lo_t, _, slots = CLASSES[self.cls]
+        hi_t = ceiling(self.name, self.cls)
         out = self.problems(dict(min=list(bounds[0]), max=list(bounds[1]), mats=[]), (lo_t, hi_t), False)
         if len(self.materials()) > slots:
             out.append("%d materials, %s allows %d: %s" % (len(self.materials()), self.cls, slots, self.materials()))

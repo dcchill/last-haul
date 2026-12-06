@@ -1,116 +1,242 @@
-# Art direction migration plan
+# Last Haul — Art Direction Transition Plan
 
-From the PS2 survival-horror look to Enhanced Stylized Realism. Standards: [art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
+**Version 3.0.** The project-wide art rework roadmap toward **Stylized Low-Poly Realism**: from the current PS2 survival-horror build to low-poly geometry with PBR materials and realistic light. Standards: [art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
 
 ## Rules
 
 1. Nothing is deleted or overwritten until its replacement is validated in game.
-2. Gameplay, data keys, item ids, saves, floor plans and collision are preserved.
-3. Migrate by area or asset group, never by scattering new assets into old areas.
-4. The game stays playable and tests stay green after every batch.
-5. Search and licence checks come before modelling ([pipeline](AssetProduction/ASSET_PIPELINE.md)).
+2. Gameplay, data keys, item ids, saves, lore, floor plans and collision are preserved.
+3. Rework before replace. An existing low-poly model with a good silhouette is kept and rematerialed.
+4. Migrate by area or asset group, never by scattering new assets into old areas.
+5. The game stays playable, and no batch adds test failures.
+6. Search and licence checks come before modeling ([pipeline](AssetProduction/ASSET_PIPELINE.md)).
+
+## Starting point
+
+| Item | State |
+|---|---|
+| Build | PS2 survival-horror look: colour-only textures, PSX effects, half-resolution render |
+| Existing models | Already low-poly (median 781 triangles for props, about 3k for infected). No embedded normal maps; most lack complete UVs |
+| Prototypes | A PBR library (15 families, 7 variants), 98 kit modules and ten props exist beside the game ([report](PHASE2_REPORT.md), [revalidation](PHASE2_REVALIDATION.md)). No map uses them |
+| Version 3 validation | V1–V5 pass ([revalidation](PHASE2_REVALIDATION.md)). V6–V10 not run |
+
+## Roadmap
+
+| Phase | Scope | State | Exit gate |
+|---|---|---|---|
+| 1. Visual foundation | Art bible, material and lighting standards, quality tiers, references, approved reference collection | Documents revised; approvals open | Owner accepts the bible and approves the first reference assets |
+| 2. Material and rendering prototypes | PBR libraries, materials on low-poly models, lighting configurations, interior and exterior tests | **Complete** (2026-12-05) | Tests V1–V5 pass and decisions D1–D4 are made |
+| 3. Modular asset prototypes | Representative architecture and props, material consistency, assembly, workflow efficiency | Largely built; needs revalidation | Tests V6–V8 pass; effort per asset recorded |
+| 4. Environment visual pilot | Eidolon Headquarters | Not started | Test V9 and V10 pass; owner accepts before and after |
+| 5. Production pipeline integration | Skills, scripts, checks, procedural placement | Not started | Representative tasks succeed with the updated workflows |
+| 6. Project-wide rework | Prioritized batches | Not started | Final consistency and performance review |
+
+### Phase 1 — Visual foundation
+
+| Work | Status |
+|---|---|
+| Revise the art bible | Done (version 3.0) |
+| Material standards | Revised ([material standards](ArtDirection/MATERIAL_STANDARDS.md)) |
+| Lighting standards | Revised ([lighting standards](ArtDirection/LIGHTING_STANDARDS.md)) |
+| Asset quality tiers | Defined ([bible section 5](ArtDirection/LAST_HAUL_ART_BIBLE.md#5-quality-tiers)) |
+| Visual reference standards | Defined ([sections 2–3](ArtDirection/LAST_HAUL_ART_BIBLE.md#2-where-we-are-now)) |
+| Approved reference collection | Slots listed ([section 4](ArtDirection/LAST_HAUL_ART_BIBLE.md#4-approved-reference-collection)); **nothing approved** |
+
+### Phase 2 — Material and rendering prototypes
+
+Reuse the built library; don't start over. Results: [revalidation report](PHASE2_REVALIDATION.md). Target look: the [laboratory render](Phase2/lab.jpg) at version 3 budgets ([art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md#owners-direction-the-laboratory-render)).
+
+| Work | Status |
+|---|---|
+| 1. Align audit budgets with version 3 and rewrite the audit CSV | Done, with `tools/kit` and `test_kit` |
+| 2. Review the material board on low-poly models; tune normal depth and detail scale | Done; passes V1 |
+| 3. Add wood, ground, biological and contamination | Done; biological is an authored tissue set |
+| 4. Rematerial one prop, weapon, human and infected | Done with authored maps in test scenes; passes V4 |
+| 5. Lighting configurations and probe presets | Done in test scenes; passes V5 with proposed values |
+| 6. Prototype the new post-processing values | Done in test scenes |
+
+### Phase 3 — Modular asset prototypes
+
+1. Check the 98 kit modules against version 3: facets, chamfers, chunkiness of trim and frames.
+2. Rework or replace the Phase 2 props that exceed version 3 budgets (office desk 6,898, electrical panel 4,800, storage container 4,500, shelving 4,348, medical cart 2,500, workstation 2,196 against 2,000 for medium; industrial lamp 1,500 and microscope 1,499 against 600 if classed small).
+3. Test original, existing and adapted third-party props side by side.
+4. Close kit gaps the pilot needs; write the placer that dresses existing shells from room data; connect door leaves to `Door`.
+5. Record time per module and per prop, to confirm the workflow stays efficient.
+
+### Phase 4 — Environment visual pilot: Eidolon Headquarters
+
+Pilot area: one laboratory, one corridor, one office and one utility space, adjacent enough to walk through.
+
+- Floor plans, gameplay layout, cover, loot and navigation are preserved. Any layout change needs owner approval.
+- Upgrade materials and lighting; add architectural detail (frames, trim, ceilings, services) and prop density with a purpose.
+- Improve storytelling per [bible section 11](ArtDirection/LAST_HAUL_ART_BIBLE.md#11-environment-art). Eidolon's modular props are built but unplaced ([prop audit](../docs/development/eidolon/prop_audit.md)); place them during the pilot, rematerialed.
+- Change the generator, not the generated scenes.
+- The rendering switch (PSX effects off, render scale, grade) lands here as one reviewed change, including saved settings.
+- Validate in Godot: before and after captures, performance on a target-tier machine, map QA, test suites, `Zone.GEOMETRY_VERSION` bumped.
+
+### Phase 5 — Production pipeline integration
+
+Starts only after the pilot is accepted. Requirements per skill are in the [pipeline](AssetProduction/ASSET_PIPELINE.md#production-skill-updates-requirements-only-phase-5-does-the-work).
+
+| Area | Work |
+|---|---|
+| Modular asset creation | Shared components, variant generation, version 3 budgets in build checks |
+| Procedural placement | Room-type rules, wall and floor placement, clearance constraints, deterministic seeds |
+| Blender to Godot | One scripted export, import and validation path |
+| AI-assisted modeling | Simplification step, licence and input-origin records, same checklist |
+| Material creation and reuse | Family and variant workflow; no per-asset duplicates |
+| Consistency checks | Update `check_look.py`, budget tests and map QA to the new look, together with the assets they cover |
+| Effort | Cheap deterministic steps in scripts; models read only the documents and catalog rows they need |
+
+### Phase 6 — Project-wide rework
+
+Priority score per item: **visual impact + reuse + gameplay importance**, each 1–3. Higher first; cheaper first on ties. Scores below are proposed from inspection and use no play data.
+
+| Order | Group | Impact | Reuse | Gameplay | Total | Main work |
+|---|---|---|---|---|---|---|
+| 1 | Lighting, atmosphere and rendering settings | 3 | 3 | 3 | 9 | Presets, probes, grade, room identities; lands per area |
+| 2 | Architecture and shared materials | 3 | 3 | 2 | 8 | Kit dressing, families on shells, facades, ground |
+| 3 | Loot containers and interactables | 2 | 3 | 3 | 8 | Readable forms, looted states, rematerial |
+| 4 | Weapons, arms and equipment | 3 | 2 | 3 | 8 | Rematerial, UVs, selective geometry |
+| 5 | Environmental props | 2 | 3 | 2 | 7 | Rematerial by use count; fix slot counts |
+| 6 | Infected | 3 | 1 | 3 | 7 | Preserve silhouettes; textures, UVs, deformation |
+| 7 | Human characters and bosses | 2 | 2 | 2 | 6 | Rematerial; keep rig and gear split |
+| 8 | Vegetation, vehicles, distant scenery | 2 | 2 | 1 | 5 | Bark and foliage materials, far meshes |
+
+Infected and human prototypes happen early (Phase 2, item 4), even though their full rework comes late.
+
+**Zone order (proposed):** Eidolon (pilot), then hub, Outbreak Perimeter, Shipping Terminal, Everglades. Shared assets migrate with the first zone that uses them; a zone is switched only when whole.
+
+Track each item and area in the audit CSV or a tracker with: status, class, required changes, sourcing, licence, integration, validation.
 
 ## Classification
 
 | Class | Test | Action |
 |---|---|---|
 | **Reusable** | Passes the [quality checklist](AssetProduction/QUALITY_CHECKLIST.md) as is | Keep |
-| **Upgradeable** | Scale, silhouette and gameplay setup are right; fixable with bevels, UVs, materials or added detail for less than half the cost of new | Adapt in place, same key |
-| **Replaceable** | A licensed candidate meets the standard for less than upgrading | Integrate behind the same key; keep the old file until validated |
-| **New Production Required** | No acceptable existing or free asset | Original production |
+| **Upgradeable** | Silhouette, scale and gameplay setup are right; fixable with UVs, materials, slot merging or modest geometry for less than half the cost of new | Adapt in place, same key |
+| **Replaceable** | The silhouette or construction fails, and a licensed candidate meets the standard for less | Integrate behind the same key; keep the old file until validated |
+| **New Production Required** | Can't be upgraded and no acceptable free asset exists | Original production |
 
-Procedure for each asset:
+Procedure for each asset: run `python tools/assets/audit_models.py`; view it in engine beside the reference collection; check the catalog and search; write the decision in the `reviewed_class` column of the [audit CSV](AssetProduction/EXISTING_ASSET_AUDIT.csv), which the script keeps.
 
-1. Run `python tools/assets/audit_models.py`.
-2. View it in engine beside the art bible.
-3. Check the catalog and search for candidates.
-4. Write the decision in the `reviewed_class` column of the [audit CSV](AssetProduction/EXISTING_ASSET_AUDIT.csv). The script keeps that column.
+## Provisional assessment under version 3
 
-## Provisional assessment
-
-The CSV's `provisional_class` is **sorted by rule from folder and measurements. No model has been individually reviewed.**
+By group, from measurements and the captures. **No model has been individually reviewed**. The CSV's `provisional_class` and flags now follow version 3.
 
 | Group | Provisional class | Basis |
 |---|---|---|
 | Gameplay code, data, collision, navigation, floor plans | Reusable | Not art |
 | Audio | Reusable | Recorded, licensed, direction-neutral |
-| `assets/props` (262) | Upgradeable | Real dimensions and `Mats` keys; 213 lack complete UVs, none has normal maps, 143 exceed slot budgets |
-| Modular props (109, code-built) | Upgradeable | Condition system maps onto material variants |
-| Code-built props (`props*.gd`) | Upgradeable or Replaceable | Not covered by the GLB audit; review by use count |
+| `assets/props` (262) | Upgradeable | Density suits the style; need UVs, PBR families, fewer slots |
+| Modular props (109, code-built) | Upgradeable | Conditions map onto material variants |
+| Code-built props (`props*.gd`) | Upgradeable or Replaceable | Review by use count |
 | Textures (`assets/textures`) | Upgradeable | Same CC0 sets exist with full PBR maps |
 | Trees (12) | Upgradeable | Silhouettes work; materials don't |
 | Scripted weapons: AR-15, Galil, AK-47, UMP | Upgradeable | Part system, markers and rebuild scripts exist |
-| Pistol, Model 700, shotgun | Replaceable | Low-poly remakes; replacement candidates are incomplete |
-| Retired weapons (`m1911`, `m4`, `rifle`, `coachgun`) | Replaceable, no work | Unused |
-| Scavs and survivor parts (20) | New Production Required | Under budget, not PBR |
-| Infected (3) | New Production Required | Faceted palette models; their cmodel source pipeline is no longer on this machine |
-| HD AK-47 | Under licence review | See below |
+| Pistol, Model 700, shotgun | Upgradeable, replace if silhouette fails | Single-piece remakes; review first |
+| Retired weapons (`m1911`, `m4`, `rifle`, `coachgun`) | No work | Unused |
+| Scavs and survivor parts (20) | Upgradeable | Chunky silhouettes and gear split fit; need PBR and UVs |
+| Infected (3) | Upgradeable if UVs and weights allow, otherwise new production to the same design | Silhouettes are preserved either way; original source pipeline is gone |
+| HD AK-47 (40k triangles) | Not in this direction | Four times the budget, and under licence review |
 | Maps (4) | Upgradeable | Layouts stay; kit, materials, lighting and dressing change |
-| UI kit | **UNDECIDED** | A PSX horror skin; changing it is outside this goal |
+| UI kit | **UNDECIDED** | PSX horror skin |
 
-## Phases
+## Free asset acquisition
 
-| Phase | Scope | Exit gate |
+Search, verify the licence (commercial use, and redistribution if committed), judge fit with the style, adapt, and create originals only when nothing suits. Never assume a free download permits commercial use. Rules, licence table and catalog fields: [asset pipeline](AssetProduction/ASSET_PIPELINE.md). Existing catalog candidates were scored for version 2; re-check their fit before download.
+
+## Visual validation tests
+
+Proposed for Phases 2–4. Capture with the screenshot harness or `tools/realism/review.tscn`; post-processing off unless stated. Save captures and numbers beside the phase report.
+
+| ID | Test | Setup | Pass when |
+|---|---|---|---|
+| V1 | Material board on low-poly forms | Every family and variant on a faceted barrel, chamfered box and flat wall; sun, overcast, interior, flashlight | Each material is identifiable without its colour name; no crawl or sparkle at 5 m; values in range |
+| V2 | Detail frequency | One wall and one prop at 1 m, 5 m and 15 m, also downscaled to half size | Silhouette and large wear still read; fine detail fades to calm |
+| V3 | Facet acceptance | Barrel, pipe and wheel at the segment guide, then doubled | Owner picks the lowest version that looks intentional at 1.5 m |
+| V4 | Rematerialed legacy asset | One existing prop, weapon, human and infected, before and after, same view | Silhouette unchanged; clearly better surface response; rig, markers and tests intact |
+| V5 | Lighting configurations | One interior and one exterior in day, dusk, fog, practicals only, flashlight only | Mid-grey card reads as mid-grey when lit; routes and doors readable; a threat at 10 m detectable |
+| V6 | Mixed-source lineup | Original, existing and adapted third-party props together, plus a 1.75 m reference | Blind viewers can't pick out the third-party ones by density or noise; all score no 0 in the checklist |
+| V7 | Modular assembly | Four kit rooms at both heights, one rotated 30°, plus a 20 m corridor | No seams or coplanar faces; navmesh through every door; repeat not countable |
+| V8 | Silhouette read | Infected, scavs, loot containers and weapons as black shapes in fog at 15 and 40 m | Correct identification by someone who didn't make them |
+| V9 | Pilot comparison | Fixed Eidolon views before and after, including dusk and flashlight | Owner accepts; rooms answer the four storytelling questions |
+| V10 | Performance | Pilot views on a minimum-tier and recommended-tier machine, per preset, with probes and shadows | Within [frame budgets](ArtDirection/PERFORMANCE_STANDARDS.md#2-frame-budgets); load time within limit |
+
+## Open decisions
+
+D1–D4 were **decided** on 2026-12-05 as proposed below, with D2 as real proportions and D3 adding authored maps for characters and held items ([record](PHASE2_REVALIDATION.md#decisions-d1d4)):
+
+| ID | Decision | Proposed answer |
 |---|---|---|
-| 1. Foundation (this) | Standards, kit and pipeline documents, catalog, audit tools | Owner accepts the direction and answers the blocking decisions |
-| 2. Materials and prototypes (built) | Surface shader PBR path, material families, kit priority 1, ten props, Blender to Godot automation, performance measurements | Four test rooms and ten props pass the checklist |
-| 3. Eidolon pilot | One laboratory, corridor, office and utility space; lighting and post-processing switch | Before and after captures, within budget, tests and map QA unchanged |
-| 4. Workflow integration | Update production skills and scripts from pilot lessons | Representative tasks pass using the updated skills |
-| 5. Full migration | Remaining areas and asset groups in batches | Project-wide consistency review |
+| D1 | How faceted? Flat-shaded facets on round forms, or smoothed normals with polygonal outlines? | Smooth shells and pipes with sharp edges at about 48°, flat on boxes and cloth folds; confirm with V3 |
+| D2 | How exaggerated? Part thickness up to 1.5 times; how stylized are human proportions? | Keep current character proportions; confirm with V4 |
+| D3 | Texture character: photo-sourced sets as downloaded, or simplified/hand-adjusted to calm detail? | Photo-sourced, reduced detail; confirm with V1 and V2 |
+| D4 | Do version 3 triangle budgets hold, including adapted scans? | Hold as ceilings; note exceptions per asset |
 
-Briefs for phases 2–5 are in `art transition goals/` at the repository root.
+Needed before Phase 4:
 
-## Next production phase: Phase 3
+| ID | Decision |
+|---|---|
+| D5 | Target hardware: accept the [proposed tiers](ArtDirection/PERFORMANCE_STANDARDS.md#1-target-hardware-undecided-proposed-tiers)? Which minimum-tier machine is measured? |
+| D6 | Repository visibility and non-redistributable assets: stay public with redistributable files only, go private, or add a separate store? |
+| D7 | AI-generated assets: allowed in shipped content, and under which model licences? |
+| D8 | Agree that PSX effects, half-resolution rendering and heavy grain are removed with the pilot? |
 
-Phase 2 is built; see the [report](PHASE2_REPORT.md) for results and for what its exit gate still lacks (dusk and fog captures, a comparison inside a zone, target hardware).
+Needed later:
 
-Settle the open decisions below, then run the Eidolon pilot. Its modular props are built but not yet placed in its rooms ([prop audit](../docs/development/eidolon/prop_audit.md)); do that as part of the pilot rather than separately in the old style.
+| ID | Decision |
+|---|---|
+| D9 | Anti-aliasing method |
+| D10 | UI restyle: keep the PSX horror kit or replace it |
+| D11 | Budget for paid assets |
+| D12 | Whether first-person arms and animations move to a new rig |
+| D13 | Optional "retro" look as a player setting, or drop it (proposal: drop) |
+| D14 | Target look reference: should the untracked industrial-interior screenshot in `docs/design/inspo/` be an official mood reference? Its source and licence aren't recorded |
+| D15 | The version 2 phase briefs in `art transition goals/`: rewrite for this roadmap, or retire |
+
+## Relationship to the phase briefs
+
+The briefs in `art transition goals/` predate version 3 and number phases differently. Where they disagree, this plan and the art bible win.
+
+| Brief | This plan |
+|---|---|
+| `phase2.md` (materials and prototypes) | Phases 2 and 3 |
+| `phase3.md` (Eidolon pilot) | Phase 4 |
+| `phase4.md` (workflow integration) | Phase 5 |
+| `phase5.md` (full migration) | Phase 6 |
+
+"Enhanced stylized realism", "realistic proportions" and "improved geometry" in the briefs are to be read as the version 3 standards.
 
 ## Risks
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| Better materials on box geometry still look flat | Pilot disappoints | Kit trim and bevels ship with materials, not after |
+| Realistic materials on very simple boxes still look flat | Pilot disappoints | Trim, frames, chamfers and lighting ship with materials |
+| Photo textures fight low-poly shapes | Reads as cheap realism | V1–V3 and V6 before volume work |
 | Mixed styles during migration | Looks worse than either | Whole areas only |
-| Draw calls rise with kit pieces and PBR props | Frame budget broken | Slot limits, per-room batching, measure each batch |
-| Free assets vary in style and weight | Inconsistent world | Consistency rules; adaptation step is mandatory |
-| Characters and infected are all new work | Largest cost, unscheduled | Prove one human base and one infected early in Phase 5, or sooner |
-| Generators overwrite hand edits | Lost work | Change generators; read each map's brief first |
+| Draw calls rise with kit pieces and PBR props | Frame budget broken | Slot limits, per-room merging, measure each batch |
+| Free assets vary in density and style | Inconsistent world | Mandatory adaptation step; reject poor fits |
+| Existing models lack UVs | Rematerial costs more than expected | Triplanar families first; unwrap by priority |
+| Generators overwrite hand edits | Lost work | Change generators; read each map's brief |
 | Old look enforced by tests and `check_look.py` | False failures | Update checks with the assets they cover |
-| Repository size grows with 2K sources | Slow clones (`.git` is already about 430 MB) | Commit final textures only; consider Git LFS before Phase 3 |
+| Test failures that predate the transition | Regressions hide | Compare against a recorded baseline ([report](PHASE2_REPORT.md#testing)) |
+| Repository size grows with textures | Slow clones | Commit final textures only; consider Git LFS before Phase 4 |
 
 ## Licensing and provenance findings
 
-Found during inspection. Nothing was removed.
+Recorded in Phase 1 of version 2. Nothing was removed.
 
 | Item | Finding | Needed |
 |---|---|---|
 | `assets/weapons_hd/ak47` | Generated with Hunyuan3D 2.1, whose licence excludes the EU, UK and South Korea. Whether that covers outputs isn't established. The export preset includes all resources, so it ships even with the setting off | Read the licence; keep, exclude from export, or remove |
 | `addons/psx` | No licence file here or in the local download | Find the source licence, or remove with the PSX effects |
-| `assets/infected`, `assets/survivor` | AI pipeline (Qwen image edit, TRELLIS.2) from reference sheets whose origin isn't recorded | Record model licences and sheet origin; both groups are due for replacement |
-| `docs/design/inspo/`, `Design References/Tarkov/**/images` | Third-party screenshots with no licence record, in a repository that appears public | Owner decides whether to keep them in the repository |
-| `docs/last_haul_lore_bible` | Notes a name collision between MedTac and another company in the lore | Resolve before signage is designed |
-
-## Open decisions
-
-Blocking Phase 3 (Phase 2 proceeded on [stated assumptions](PHASE2_REPORT.md#open-decisions)):
-
-1. **Target hardware.** Accept the [proposed tiers](ArtDirection/PERFORMANCE_STANDARDS.md#1-target-hardware-undecided-proposed-tiers)?
-2. **Repository visibility and non-redistributable assets.** Stay public and use only redistributable assets, or go private or add a separate asset store?
-3. **AI-generated assets.** Allowed in shipped content, and under which model licences?
-4. **Rendering switch.** Agree that PSX effects, half-resolution rendering and heavy grain are removed with the first migrated area?
-
-Needed later:
-
-5. Anti-aliasing method (measured in Phase 2).
-6. UI restyle: keep the PSX horror kit or replace it.
-7. Budget for paid assets, if free sources can't cover characters and infected.
-8. Whether first-person arms and animations move to a new rig with the characters.
-9. Player-selectable "retro" look: keep as an option, or drop (current proposal: drop).
+| `assets/infected`, `assets/survivor` | AI pipeline from reference sheets whose origin isn't recorded | Record model licences and sheet origin before reusing them |
+| `docs/design/inspo/`, `Design References/Tarkov/**/images` | Third-party screenshots with no licence record, in a repository that appears public | Owner decides whether to keep them |
+| `docs/last_haul_lore_bible` | Notes a name collision between MedTac and another company | Resolve before signage is designed |
 
 ## Assumptions
 
-- Cooperative multiplayer is a design goal; no netcode exists, so art work only has to avoid putting gameplay state in presentation.
-- "Free-to-use first" applies to new and replacement assets; existing original assets are upgraded when that is cheaper.
-- The brief's MedTac "accidental release" matches the lore bible: an engineered, transmissible HELIX agent, followed by concealment.
+- Cooperative multiplayer is a design goal; no netcode exists, so art work only keeps gameplay state out of presentation.
 - Godot stays at 4.7.2, Forward+, Jolt.
+- "Free-to-use first" applies to new and replacement assets; existing original assets are upgraded when that is cheaper.

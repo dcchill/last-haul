@@ -74,7 +74,12 @@ const PBR_SETS := {
 	"rubber": {"id": "Rubber004", "size": 512, "keep": 0.0, "contrast": 0.6, "rough": 0.86, "spread": 0.6, "metal": 0},
 	"fabric": {"id": "Fabric030", "size": 512, "keep": 0.0, "contrast": 1.0, "rough": 0.92, "spread": 0.5, "metal": 0},
 	"rust": {"id": "Rust009", "size": 1024, "keep": 1.0, "contrast": 1.0, "rough": 0.86, "spread": 0.5, "metal": 0, "raw": true},
+	"wood": {"id": "Planks023A", "size": 1024, "keep": 0.0, "contrast": 0.8, "rough": 0.62, "spread": 0.8, "metal": 0},
+	"asphalt": {"id": "Asphalt025C", "size": 1024, "keep": 0.1, "contrast": 0.7, "rough": 0.9, "spread": 0.5, "metal": 0},
+	"soil": {"id": "Ground079S", "size": 1024, "keep": 0.15, "contrast": 0.7, "rough": 0.93, "spread": 0.4, "metal": 0},
+	"gravel": {"id": "Gravel023", "size": 1024, "keep": 0.2, "contrast": 0.7, "rough": 0.88, "spread": 0.5, "metal": 0},
 }
+## --only a,b rebuilds just those families and leaves the shared wear mask alone.
 ## Wear mask: R paint chips and scratches, G rust patches, B grime blotches (low = dirty).
 const WEAR_MASK := [["PaintedMetal004", "Metalness"], ["PaintedMetal006", "Roughness"], ["SurfaceImperfections003", "Color"]]
 
@@ -175,7 +180,13 @@ func _normalise(img: Image, keep: float, mask: bool) -> void:
 			img.set_pixel(x, y, Color(clampf(g.r, 0, 1), clampf(g.g, 0, 1), clampf(g.b, 0, 1)))
 
 func _pbr(src: String) -> void:
+	var args := OS.get_cmdline_user_args()
+	var only := PackedStringArray()
+	if "--only" in args:
+		only = args[args.find("--only") + 1].split(",")
 	for family in PBR_SETS:
+		if not only.is_empty() and not family in only:
+			continue
 		var d: Dictionary = PBR_SETS[family]
 		var dir := "res://assets/materials/%s" % family
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
@@ -193,6 +204,8 @@ func _pbr(src: String) -> void:
 		_save(normal, "%s/%s_normal.jpg" % [dir, family], true)
 		_save(_orm(ao, rough, d.rough, d.spread, d.metal), "%s/%s_orm.jpg" % [dir, family], false)
 		print(family, " <- ", d.id, " ", size, "px")
+	if not only.is_empty():
+		return
 	var channels: Array = []
 	for c in WEAR_MASK:
 		var img := _source(src, c[0], c[1], 1024)

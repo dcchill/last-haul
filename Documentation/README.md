@@ -1,6 +1,6 @@
 # Art direction and asset production
 
-Standards for Last Haul's move to **Enhanced Stylized Realism**. Phase 1 wrote the standards; Phase 2 added a material library, an architecture kit and ten props beside the existing assets. No map, existing asset or setting has changed.
+Standards for Last Haul's move to **Stylized Low-Poly Realism** (version 3): low-poly geometry with PBR materials, realistic lighting and atmosphere. The material library, architecture kit and ten props built in Phase 2 sit beside the existing assets; the [revalidation](PHASE2_REVALIDATION.md) judges them against version 3. The target look is the [laboratory render](Phase2/lab.jpg) at version 3 budgets. No map, existing asset or setting has changed.
 
 ## Documents
 
@@ -16,12 +16,14 @@ Standards for Last Haul's move to **Enhanced Stylized Realism**. Phase 1 wrote t
 | [Quality checklist](AssetProduction/QUALITY_CHECKLIST.md) | Gate before anything is integrated |
 | [Acquisition catalog](AssetProduction/ASSET_ACQUISITION_CATALOG.xlsx) | Every third-party candidate and integration, with licence |
 | [Existing asset audit](AssetProduction/EXISTING_ASSET_AUDIT.csv) | Measured list of current models with a provisional migration class |
-| [Migration plan](ART_DIRECTION_MIGRATION_PLAN.md) | Classification rules, phases, open decisions, next step |
+| [Transition plan](ART_DIRECTION_MIGRATION_PLAN.md) | Roadmap, priorities, classification, validation tests, open decisions |
+| [Version 3 change summary](ART_REVISION_V3_SUMMARY.md) | What was kept, changed and removed |
 | [Phase 2 report](PHASE2_REPORT.md) | What was built, test and performance results, limitations |
+| [Phase 2 revalidation](PHASE2_REVALIDATION.md) | Phase 2 judged against version 3: tests V1–V5, what passes, what is left |
 
 ## Authority
 
-- For **art direction and asset standards**, this folder replaces [docs/design/01_ART_DIRECTION_BIBLE.md](../docs/design/01_ART_DIRECTION_BIBLE.md) and the "low-poly" art statements in the master design bible.
+- For **art direction and asset standards**, this folder replaces [docs/design/01_ART_DIRECTION_BIBLE.md](../docs/design/01_ART_DIRECTION_BIBLE.md). The art bible is authoritative over the other documents here and over the older phase briefs.
 - For **gameplay, world, infection, economy and audio**, [docs/design](../docs/design/00_MASTER_GAME_DESIGN_BIBLE.md) is unchanged and still authoritative.
 - [docs/art-direction.md](../docs/art-direction.md), [docs/props.md](../docs/props.md), [docs/modular_props.md](../docs/modular_props.md) and [docs/map_editing.md](../docs/map_editing.md) describe **how the current build works**. They stay accurate until the code changes.
 - Until a map or asset group is migrated, maintain it in its current style. Don't mix the two looks inside one area.
@@ -30,8 +32,8 @@ Standards for Last Haul's move to **Enhanced Stylized Realism**. Phase 1 wrote t
 
 | Label | Meaning |
 |---|---|
-| **DECIDED** | Follows directly from the Phase 1 goal or from existing code that stays |
-| **PROPOSED** | A starting value. Phase 2 tests it and may change it, with the reason written down |
+| **DECIDED** | Follows directly from the project owner's direction or from existing code that stays |
+| **PROPOSED** | A starting value. Validation tests it and may change it, with the reason written down |
 | **UNDECIDED** | Needs the project owner. Listed in the [migration plan](ART_DIRECTION_MIGRATION_PLAN.md#open-decisions) |
 
 Numbers in these documents are **PROPOSED** unless marked otherwise.
