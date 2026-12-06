@@ -225,7 +225,9 @@ static func get_mat(key: String) -> Material:
 	if _cache.has(key):
 		return _cache[key]
 	var m: Material
-	if EMISSIVE.has(key):
+	if PbrLib.is_key(key):
+		m = PbrLib.get_mat(key)
+	elif EMISSIVE.has(key):
 		var e: Array = EMISSIVE[key]
 		var em := ShaderMaterial.new()
 		em.shader = FLAT_SHADER
@@ -281,7 +283,8 @@ static func still(key: String) -> Material:
 	var cache_key := "__still_" + key
 	if not _cache.has(cache_key):
 		var m := get_mat(key)
-		if m is ShaderMaterial:
+		# The PBR library never wobbles, so it needs no second copy.
+		if m is ShaderMaterial and not PbrLib.is_key(key):
 			m = m.duplicate()
 			(m as ShaderMaterial).set_shader_parameter("snap", false)
 		_cache[cache_key] = m

@@ -1,0 +1,73 @@
+"""
+Builds the architecture kit and the original representative props:
+
+    blender -b --factory-startup -P tools/kit/blender/build.py -- [--only name,name] [--check]
+
+WARNING: it clears the open scene. Output: assets/kit/<set>/<name>.glb, assets/realism_props/
+<name>.glb and their entries in data/kit.json (collision boxes, bounds, triangles, materials).
+Every asset is checked (class budget and material slots, floating parts, degenerate and
+coplanar faces, designed size); one that fails is not written, and the run exits with code 1.
+--check runs the checks without writing. Adapted third-party props are built by adapt.py.
+"""
+import os
+import sys
+
+import bpy
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+
+import arch  # noqa: E402
+import kitlib  # noqa: E402
+import props  # noqa: E402
+
+SETS = ("inst", "med", "ind", "res")
+
+
+def jobs():
+    for name, (fn, cls, anchor) in arch.MODULES.items():
+        group = name.split("_")[1]
+        assert group in SETS, name
+        yield name, fn, cls, anchor, None, "arch", os.path.join(kitlib.ROOT, "assets", "kit", group, name + ".glb")
+    for name, (fn, cls, anchor, bounds) in props.MODULES.items():
+        yield name, fn, cls, anchor, bounds, "prop", os.path.join(kitlib.ROOT, "assets", "realism_props", name + ".glb")
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
+    index = kitlib.load_index()
+    failed = 0
+    built = 0
+    for name, fn, cls, anchor, bounds, group, path in jobs():
+        if only and name not in only:
+            continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        a = kitlib.Asset(name, cls, group, anchor)
+        a.shade = 0.35 if group == "prop" else 0.0
+        fn(a)
+        issues = a.check(bounds or a.bounds())
+        if issues:
+            failed += 1
+            lo, hi = a.bounds()
+            print("CHECK %s FAIL  bounds %s .. %s" % (name, tuple(round(c, 3) for c in lo), tuple(round(c, 3) for c in hi)))
+            for i in issues[:6]:
+                print("CHECK    - " + i)
+            continue
+        built += 1
+        if "--check" not in argv:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            a.write(path)
+            entry = a.record(path)
+            moving = {p.name: p.open for p in a.parts if p.open}
+            if moving:
+                entry["moving"] = moving
+            index[name] = entry
+    if "--check" not in argv:
+        kitlib.save_index(index)
+    print("RESULT %d ok, %d failed" % (built, failed))
+    sys.exit(1 if failed else 0)
+
+
+main()

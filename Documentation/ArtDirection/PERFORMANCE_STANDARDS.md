@@ -84,3 +84,34 @@ Prints draw calls, primitives, fps and node count. **PROPOSED for Phase 2:** ext
 ## 7. Networking note
 
 No netcode exists. Art changes must keep presentation separate from simulation, as the thermal system does: no gameplay state in meshes, materials or particles, and deterministic dressing from the raid seed. See [docs/networking.md](../../docs/networking.md), which is partly stale.
+
+## 8. Phase 2 measurements
+
+`tools/realism/review.tscn -- perf <out.csv>`, 1920×1080, **RTX 4090**, screen treatment off. Single runs. Full table: [performance.csv](../Phase2/performance.csv). Rows share one process, so texture and video memory accumulate down the table.
+
+| Scene | Draw calls | Primitives | GPU ms | CPU render ms | Video MB |
+|---|---|---|---|---|---|
+| Empty | 0 | 0 | 0.27 | 0.17 | 367 |
+| Material board (60 panels) | 371 | 737,000 | 0.71 | 0.28 | 421 |
+| Ten props | 141 | 126,000 | 0.64 | 0.26 | 442 |
+| Laboratory, merged, no probe | 56 | 25,000 | 0.75 | 0.22 | 481 |
+| All test rooms, with probes | 314 | 234,000 | 0.95 | 0.30 | 1,005 |
+| 24 rooms, merged | 718 | 767,000 | 0.61 | 0.51 | 1,041 |
+| 24 rooms, loose pieces | 696 | 690,000 | 0.60 | 0.75 | 1,023 |
+
+| Room | Draw calls merged / loose | Objects merged / loose | Build ms merged / loose |
+|---|---|---|---|
+| Laboratory | 56 / 75 | 56 / 120 | 22 / 2 |
+| Corridor | 16 / 31 | 16 / 90 | 22 / 2 |
+| Office | 29 / 48 | 30 / 109 | 26 / 3 |
+| Plant room | 22 / 48 | 22 / 143 | 31 / 4 |
+
+**Findings**
+
+- **Merge per room.** In a single room it cuts draw calls by 25–54 % and objects by more. Over many rooms Godot's automatic instancing closes the draw call gap, but loose pieces still cost more CPU. Merging costs build time (about 0.6 s for 24 rooms against 0.06 s), which counts against zone load.
+- **Reflection atlas.** With Godot's default atlas (64 probes at 256) the all-rooms scene used 1,005 MB of video memory; with 16 probes at 256 it used 654 MB, and with 16 at 128, 584 MB. **PROPOSED:** set atlas size and count per graphics preset before adopting probes. The project setting is unchanged.
+- **Texture memory.** Material library about 27 MB, adapted props' own textures about 23 MB. Imported GLB textures must be VRAM compressed (`tools/kit/texture_imports.py`).
+- **Geometry** is not the constraint: modules average 200 triangles.
+- **Import:** about 6 s for the new asset folders in an empty project.
+
+Not measured: anything on the target tiers, a zone using the new assets, occlusion culling gain.

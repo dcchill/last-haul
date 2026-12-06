@@ -53,26 +53,18 @@ The CSV's `provisional_class` is **sorted by rule from folder and measurements. 
 | Phase | Scope | Exit gate |
 |---|---|---|
 | 1. Foundation (this) | Standards, kit and pipeline documents, catalog, audit tools | Owner accepts the direction and answers the blocking decisions |
-| 2. Materials and prototypes | Surface shader PBR path, material families, kit priority 1, ten props, Blender to Godot automation, performance measurements | Four test rooms and ten props pass the checklist |
+| 2. Materials and prototypes (built) | Surface shader PBR path, material families, kit priority 1, ten props, Blender to Godot automation, performance measurements | Four test rooms and ten props pass the checklist |
 | 3. Eidolon pilot | One laboratory, corridor, office and utility space; lighting and post-processing switch | Before and after captures, within budget, tests and map QA unchanged |
 | 4. Workflow integration | Update production skills and scripts from pilot lessons | Representative tasks pass using the updated skills |
 | 5. Full migration | Remaining areas and asset groups in batches | Project-wide consistency review |
 
 Briefs for phases 2–5 are in `art transition goals/` at the repository root.
 
-## Next production phase: Phase 2
+## Next production phase: Phase 3
 
-Do these in order. Each unblocks the next.
+Phase 2 is built; see the [report](PHASE2_REPORT.md) for results and for what its exit gate still lacks (dusk and fog captures, a comparison inside a zone, target hardware).
 
-1. **Settle blocking decisions** 1–4 below.
-2. **Material test scene** with a fixed camera list under the checklist's lighting conditions, and a harness extension that logs draw calls, primitives, frame time and texture memory.
-3. **PBR path** in `surface.gdshader` and `Mats` ([engine work](ArtDirection/MATERIAL_STANDARDS.md#10-engine-work-needed-phase-2-not-done)). Start with painted plaster, concrete, vinyl and painted metal, using the full maps of the ambientCG sets already integrated.
-4. Remaining families and the two trim sheets.
-5. **Kit priority 1** modules and the four test rooms.
-6. **Ten props**, searching the catalog first. The research gaps already show that the medical cabinet, medical cart, filing cabinet and most lab equipment need more searching.
-7. Performance report, standards corrections, catalog update.
-
-Eidolon is the Phase 3 pilot. Its modular props are built but not yet placed in its rooms ([prop audit](../docs/development/eidolon/prop_audit.md)); do that as part of the pilot rather than separately in the old style.
+Settle the open decisions below, then run the Eidolon pilot. Its modular props are built but not yet placed in its rooms ([prop audit](../docs/development/eidolon/prop_audit.md)); do that as part of the pilot rather than separately in the old style.
 
 ## Risks
 
@@ -101,7 +93,7 @@ Found during inspection. Nothing was removed.
 
 ## Open decisions
 
-Blocking Phase 2:
+Blocking Phase 3 (Phase 2 proceeded on [stated assumptions](PHASE2_REPORT.md#open-decisions)):
 
 1. **Target hardware.** Accept the [proposed tiers](ArtDirection/PERFORMANCE_STANDARDS.md#1-target-hardware-undecided-proposed-tiers)?
 2. **Repository visibility and non-redistributable assets.** Stay public and use only redistributable assets, or go private or add a separate asset store?

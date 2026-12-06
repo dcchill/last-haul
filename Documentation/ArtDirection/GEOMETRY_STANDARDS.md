@@ -1,6 +1,6 @@
 # Geometry standards
 
-Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Budgets are **PROPOSED** starting points. Phase 2 tests them on real assets.
+Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Budgets are **PROPOSED** starting points. Phase 2 tested the architecture, small, medium and large classes on 108 assets and kept them; the other classes are untested.
 
 ## 1. Budgets
 

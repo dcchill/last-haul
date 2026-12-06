@@ -99,7 +99,7 @@ Existing pipelines keep their folders (`assets/textures`, `assets/props`, `asset
 - Name materials after `Mats` keys so the game supplies textures, as `propkit.py` does.
 - Author in the game's frame; the exporter converts axes.
 - Export GLB: UVs, normals, tangents, no cameras or lights. `project.godot` disables direct `.blend` import; keep it that way.
-- Adapt third-party models with a script where the steps repeat (decimate, rename materials, repivot, LOD, export). [polyhaven_models.py](../../tools/polyhaven_models.py) already fetches and builds Poly Haven models through Blender; extend it. **PROPOSED:** make it write catalog fields and the credit line.
+- Adapt third-party models with a script where the steps repeat. For realism assets use [fetch_polyhaven.py](../../tools/kit/fetch_polyhaven.py) and [adapt.py](../../tools/kit/blender/adapt.py), which write licence and credit files. The older [polyhaven_models.py](../../tools/polyhaven_models.py) still serves the current props. Catalog rows are still edited by hand.
 
 ## Godot
 
@@ -112,6 +112,43 @@ Existing pipelines keep their folders (`assets/textures`, `assets/props`, `asset
 7. Re-bake item icons after changing an item model, then import.
 8. Bump `Zone.GEOMETRY_VERSION` after geometry changes.
 9. Run `check_compile.gd`, then the relevant test suites (`props`, `modular_props`, `map_scene`, `layouts`, `raid`).
+
+## Commands (built in Phase 2)
+
+`<godot>` is the 4.7.2 console executable, `<blender>` Blender 4.5. Download folders are outside the repository.
+
+```powershell
+# Material library: download, then build assets/materials and its import settings
+python -I tools/textures/fetch_ambientcg.py <download_dir>
+<godot> --headless --path . --script res://tools/textures/prep_textures.gd -- <download_dir> --pbr
+
+# Kit modules and original props: Blender sources to GLB plus data/kit.json
+<blender> -b --factory-startup -P tools/kit/blender/build.py -- [--only a,b] [--check]
+
+# Third-party props: fetch from Poly Haven, adapt, then fix texture imports
+python -I tools/kit/fetch_polyhaven.py <download_dir>
+<blender> -b --factory-startup --disable-autoexec -P tools/kit/blender/adapt.py -- <download_dir> [--only name]
+<godot> --headless --path . --import
+python tools/kit/texture_imports.py
+<godot> --headless --path . --import
+
+# Validate and look
+$env:LH_SUITES='kit'; <godot> --headless --path . res://tests/test_runner.tscn
+<godot> --path . --position -4000,-4000 res://tools/realism/review.tscn -- <view> <out.png>
+python tools/assets/check_catalog.py
+```
+
+`texture_imports.py` is needed because Godot extracts a GLB's textures with lossless, uncompressed import settings when run headless.
+
+| Stage | How it is handled |
+|---|---|
+| Modelling | Scripted in `arch.py` and `props.py` on top of `kitlib.py` |
+| Materials | Surfaces are named with `pbr_` keys; the GLB carries no textures. Adapted third-party props keep their own maps |
+| UVs and tangents | Written at one UV unit per metre; exported with every asset |
+| LOD | Godot's automatic mesh LOD on import. `review.tscn -- perf` prints each prop's level count |
+| Collision | Boxes written to `data/kit.json`, not into the GLB. `KitLib` builds the body |
+| Export and import | GLB, then `--import`. No per-asset editor steps |
+| Validation | Blender build fails on floating parts, coplanar faces and budgets; `test_kit.gd` checks the imported result |
 
 ## Production skill updates (requirements only; Phase 4 does the work)
 

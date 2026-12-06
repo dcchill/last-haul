@@ -1,6 +1,6 @@
 # Architecture kit
 
-How facilities get built from reusable parts. Part of the [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md). **PROPOSED**; Phase 2 builds the first modules.
+How facilities get built from reusable parts. Part of the [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md). **PROPOSED**; Phase 2 built the first modules, described in [section 9](#9-the-prototype-kit-phase-2).
 
 ## 1. Approach: dress the shells, don't replace them
 
@@ -50,7 +50,9 @@ Existing rooms use arbitrary dimensions. A **span filler** covers any length: as
 
 | Module type | Origin | Axes |
 |---|---|---|
-| Wall, trim, pipe, duct, tray runs | Start of run, floor level, on the wall centreline | Runs along +X; thickness centred on Z |
+| Wall runs | Start of run, floor level, on the wall centreline | Runs along +X; thickness centred on Z |
+| Trim runs | Start of run, floor level, on the wall **face** | Runs along +X; back at z = 0, so one trim fits 0.12 and 0.3 walls |
+| Pipe, duct and tray runs | Start of run, on the service **centreline** | Runs along +X; placed at its mounting height |
 | Face-mounted fixtures and panels | Back face, bottom edge | Back at z = 0, front +Z (existing prop rule) |
 | Door and window modules | Centre of the opening, floor level | Wall runs along X |
 | Floor and ceiling tiles | Minimum corner | +X, +Z |
@@ -148,3 +150,39 @@ Skirting, chair rail, crash rail, cornice or ceiling edge, kick plate. All from 
 - Import third-party modular sets only when their dimensions fit or can be cut to fit.
 - Merge a room's static kit pieces per material, or batch by room, so draw calls stay in budget.
 - **Acceptance:** build four test rooms (laboratory, corridor with corner and junction, office with windows, plant room) at both storey heights, one at 30° to the axes. Check seams, coplanar faces, navmesh through every door, and the frame budget.
+
+## 9. The prototype kit (Phase 2)
+
+98 modules, built by [arch.py](../../tools/kit/blender/arch.py) into `assets/kit/` and listed in [kit.json](../../data/kit.json). 12 to 1,004 triangles each, 200 on average, at most 3 material slots.
+
+| Group | Built |
+|---|---|
+| Walls | Plain 1.2, 2.4 and 1 m stretch filler; wainscot; tiled lower; panelled; industrial cladding; inside and outside corners; T junction; end cap |
+| Openings | Single (1.55 clear) and double (2.4 clear) doorways; 2.4 windows intact, cracked, broken, boarded; glazed partition; solid, glazed, security and airlock door leaves |
+| Floors | Tile, vinyl and concrete slabs; 0.6 tile; grating; raised access; drain; threshold |
+| Ceilings | 0.6 grid, broken grid, exposed slab with beam, bulkhead |
+| Columns | Concrete, steel I section, beam run, bracket |
+| Trim | Rubber skirting, chair rail, crash rail, cornice, kick plate, corner guard |
+| Services | Pipe straight, elbow, tee, valve, hanger, sleeve; duct straight, elbow, diffuser; grille; conduit; cable tray; junction box; switch; socket |
+| Lights | 0.6 panel, batten, caged lamp, emergency fitting, each with its light |
+
+**Not yet built from priority 1:** expansion joint, hanging ceiling tile, column base plate and capital, window sill and mullion variants, pipe flange, duct transition and hood, electrical panel as a kit part (a prop covers it), high bay lamp, exit sign (existing `mod_sign_exit`), decals.
+
+**How it differs from the plan above**
+
+- Wall modules end in `_h334` or `_h424` for the two clear heights.
+- Floor slabs have their top at y = 0 and are 0.06 thick, hanging below it.
+- Painted skirting (grey) is used on walls that carry their own, so mixed bays line up.
+- Door leaves are visual models. They are **not** connected to the gameplay `Door` node.
+- The placer that dresses existing shells from room data is not written. The test rooms are laid out directly in [kit_rooms.gd](../../tools/realism/kit_rooms.gd).
+
+**Using it**
+
+```gdscript
+add_child(KitLib.instance("kit_med_wall_tiled_240_h334", {"variant": "dirty"}))
+add_child(KitLib.merge([[name, transform, options], ...], floor_y))  # a room's static pieces
+```
+
+`merge` bakes a room into one mesh with one surface per material and one body per surface type. Use it for static kit pieces; use `instance` for anything that moves or needs its own visibility. See [performance](../ArtDirection/PERFORMANCE_STANDARDS.md#8-phase-2-measurements).
+
+**Acceptance (section 8):** the four rooms are built at both heights, the plant room at 30 degrees. `tests/test_kit.gd` checks closed walls, walkable navmesh through every doorway and no visible coplanar faces. Frame measurements are in the performance standards. Not checked: a map QA run, since no map uses the kit.

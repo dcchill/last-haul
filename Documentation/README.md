@@ -1,6 +1,6 @@
 # Art direction and asset production
 
-Standards for Last Haul's move to **Enhanced Stylized Realism**. Phase 1 (this folder) is documentation and tooling only: no asset, shader, setting or map has changed.
+Standards for Last Haul's move to **Enhanced Stylized Realism**. Phase 1 wrote the standards; Phase 2 added a material library, an architecture kit and ten props beside the existing assets. No map, existing asset or setting has changed.
 
 ## Documents
 
@@ -17,6 +17,7 @@ Standards for Last Haul's move to **Enhanced Stylized Realism**. Phase 1 (this f
 | [Acquisition catalog](AssetProduction/ASSET_ACQUISITION_CATALOG.xlsx) | Every third-party candidate and integration, with licence |
 | [Existing asset audit](AssetProduction/EXISTING_ASSET_AUDIT.csv) | Measured list of current models with a provisional migration class |
 | [Migration plan](ART_DIRECTION_MIGRATION_PLAN.md) | Classification rules, phases, open decisions, next step |
+| [Phase 2 report](PHASE2_REPORT.md) | What was built, test and performance results, limitations |
 
 ## Authority
 

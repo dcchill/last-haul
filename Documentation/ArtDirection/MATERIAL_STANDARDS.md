@@ -1,6 +1,6 @@
 # Material standards
 
-Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** unless marked.
+Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** unless marked. Phase 2 built the library for the first ten families; what testing changed is listed in [section 11](#11-changes-from-phase-2-testing).
 
 ## 1. What exists now
 
@@ -32,7 +32,7 @@ Standard set per family:
 
 | File | Content | Colour space | Import |
 |---|---|---|---|
-| `<name>_albedo` | Base colour, no baked light | sRGB | VRAM compressed, high quality |
+| `<name>_albedo` | Base colour, no baked light. Shared families store detail around mid-grey, tinted by the shader | sRGB (tiling families: read as data) | VRAM compressed, high quality |
 | `<name>_normal` | Tangent normal, **OpenGL (+Y)** | Linear | Normal map (Godot compresses RG) |
 | `<name>_orm` | R ambient occlusion, G roughness, B metallic | Linear | VRAM compressed |
 | `<name>_mask` (optional) | R wear, G grime, B tint area | Linear | VRAM compressed |
@@ -88,7 +88,7 @@ A variant is **parameters and masks over one texture set**, never a new full set
 | Weathered | Streaks on vertical faces, sun fade on top and south faces |
 | Rusted | Rust layer blended by mask: orange-brown albedo, roughness 0.8+, metallic 0, its own normal |
 
-- Key form: `<family>_<colour>[@variant]`, for example `metal_painted_olive@rusted`. **PROPOSED:** exact syntax is settled in Phase 2.
+- Key form, settled in Phase 2: `pbr_<family>[_<colour>][@variant]`, for example `pbr_metal_painted_olive@rusted`. Leaving out the colour gives the family default; `@clean` is the same as no suffix. The `pbr_` prefix keeps new keys apart from existing ones such as `concrete`, `rubber` and `tile_white`.
 - Per-instance variety comes from vertex colour or instance uniforms, not duplicate materials. MultiMesh instances can't each have their own material.
 - Modular prop conditions (`worn`, `damaged`, `abandoned`, `contaminated`) map onto these variants.
 - Existing `Mats.still` (no vertex wobble) becomes the only behaviour once PSX effects are removed.
@@ -121,12 +121,32 @@ assets/third_party/<source>/<asset_id>/                     # imported assets, w
 
 Every third-party map gets a catalog row and a line in the folder's `CREDITS.md`. Extend [prep_textures.gd](../../tools/textures/prep_textures.gd) to build full sets instead of writing a second tool.
 
-## 10. Engine work needed (Phase 2, not done)
+## 10. The library as built (Phase 2)
 
-1. Triplanar normal and ORM sampling in `surface.gdshader`, keeping tint and variant masks.
-2. A UV-based PBR variant of the same shader for trim sheets, atlases and imported assets.
-3. `Mats` entries that name a family and map set; keys without one keep today's behaviour.
-4. Texture import presets and a `prep_textures.gd` extension.
-5. A material test scene: one panel per family and variant under the lighting test conditions.
+| Piece | Where |
+|---|---|
+| Definitions: families, colours, variant parameters, per-family wear response | [pbr_materials.json](../../data/pbr_materials.json) |
+| Material builder and key parser | [pbr_lib.gd](../../scripts/art/pbr_lib.gd); `Mats.get_mat` forwards `pbr_` keys to it |
+| Shaders | [pbr.gdshader](../../shaders/pbr.gdshader), [pbr_glass.gdshader](../../shaders/pbr_glass.gdshader) |
+| Textures and credits | [assets/materials](../../assets/materials/CREDITS.md) |
+| Download and build | [fetch_ambientcg.py](../../tools/textures/fetch_ambientcg.py), then `prep_textures.gd -- <download_dir> --pbr` |
+| Test scenes | `tools/realism/review.tscn`, views `materials[:sun|overcast|interior|flashlight]` and `colours` |
 
-`grime`, `streaks` and `foot` in the current shader remain useful; retune them once roughness maps exist. The `mip_bias` of −0.6 should be tested at 0.
+Families: `metal_painted`, `steel`, `stainless`, `concrete`, `drywall`, `tile`, `plastic`, `rubber`, `fabric`, `glass`. Each takes the six variants. Wood and ground are not built.
+
+Projection is chosen by the caller, one shader for all three: world triplanar (architecture), object triplanar (meshes without UVs) and mesh UVs where one unit is one metre (Blender assets, props, door leaves).
+
+Per surface, the only instance uniform is `floor_y`, the floor height used for the dirt line.
+
+## 11. Changes from Phase 2 testing
+
+| Standard said | Built | Why |
+|---|---|---|
+| Add PBR sampling to `surface.gdshader` | Separate `pbr.gdshader` | Existing materials and maps keep exactly their current look |
+| Keys `<family>_<colour>` | `pbr_` prefix | Collisions with existing `Mats` keys |
+| PNG texture sources | JPEG at quality 93, VRAM compressed on import | Library is about 5 MB in the repository and 27 MB in video memory |
+| Albedo imported as sRGB | Normalised albedo is read as data, then multiplied by twice the tint | Reading it as sRGB made every surface far too dark |
+| One wear mask per set (`_mask`) | One shared mask for all families: chips, rust patches, grime | Variants stay parameters; one texture instead of ten |
+| Normal maps as downloaded | Depth scaled per family, 0.22 (painted metal) to 1.0 (tile) | Full strength looked embossed under the flashlight, as section 4 warns |
+| Trim sheets and atlases | **Not built** | Trim modules use library materials, which was enough for the prototypes. Build the sheets when a pilot area shows repetition or draw-call cost that they would fix |
+| `mip_bias` to be tested at 0 | `surface.gdshader` untouched; the new shader applies no bias | Not compared side by side |
