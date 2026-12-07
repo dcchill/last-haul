@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_8tv6c"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_xmimt"]
+
+[resource]
+script = ExtResource("1_8tv6c")
+id = "wall_corner_concrete"
+display_name = "Corner wall"
+description = "Two mitred wall arms meeting at `angle` degrees (interior). Any angle 60-175 is allowed: 90 for a square corner, other values for angled rooms."
+category = "corner"
+generator = "corner"
+params = {
+"angle": 90.0,
+"arm": 0.6,
+"colour": "",
+"finish": "",
+"height": 3.34,
+"materials": {},
+"thickness": 0.15,
+"variant": ""
+}
+ranges = {
+"angle": [60.0, 175.0],
+"arm": [0.3, 3.0],
+"height": [2.4, 6.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["grey", "dark", "light"],
+"detail": "pbr_metal_painted_grey",
+"finish_pool": ["clean", "painted", "aggregate", "water_damaged", "cracked", "repaired"],
+"finish_set": "concrete",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_metal_painted_grey",
+"surface": "pbr_concrete_grey",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "concrete", "corner")
+group = "structural"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "procedural"

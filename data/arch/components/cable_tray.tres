@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_uykq3"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_wkoa7"]
+
+[resource]
+script = ExtResource("1_uykq3")
+id = "cable_tray"
+display_name = "Cable tray"
+description = "A U-section steel cable tray with rungs and three cables, hung from the ceiling line against a wall."
+category = "cable"
+generator = "extrude"
+params = {
+"colour": "",
+"count": 1.0,
+"h": 0.07,
+"length": 2.4,
+"materials": {},
+"mount": "top",
+"profile": "tray",
+"variant": "",
+"w": 0.3
+}
+ranges = {
+"count": [1.0, 1.0],
+"h": [0.04, 0.2],
+"length": [0.3, 12.0],
+"w": [0.1, 0.8]
+}
+materials = {
+"colours": [],
+"detail": "pbr_rubber_black",
+"surface": "pbr_steel_galvanised",
+"trim": "pbr_steel_dark",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("infrastructure", "cable")
+group = "infrastructure"
+kits = PackedStringArray("industrial", "medtac", "shared")
+source = "procedural"

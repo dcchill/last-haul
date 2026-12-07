@@ -1,0 +1,222 @@
+{
+ "components": [
+  {
+   "id": "support_pier_slim",
+   "name": "Slim structural pier",
+   "category": "support",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "Example of a drop-in component (data/arch/authored/): the structural pier with slimmer defaults and a taller range, written as data only. Delete this file to remove it.",
+   "params": {
+    "size": 0.4,
+    "height": 4.2,
+    "thickness": 0.15,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       "height*0.5",
+       0
+      ],
+      "s": [
+       "size",
+       "height",
+       "size"
+      ],
+      "solid": true,
+      "bottom": false
+     },
+     {
+      "slot": "trim",
+      "c": [
+       0,
+       0.15,
+       0
+      ],
+      "s": [
+       "size+0.1",
+       0.3,
+       "size+0.1"
+      ],
+      "bottom": false
+     },
+     {
+      "slot": "trim",
+      "c": [
+       0,
+       "height-0.1",
+       0
+      ],
+      "s": [
+       "size+0.1",
+       0.2,
+       "size+0.1"
+      ],
+      "bottom": false
+     }
+    ],
+    "sockets": [
+     {
+      "id": "px",
+      "kind": "wall_end",
+      "pos": [
+       "size*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       1,
+       0,
+       0
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "nx",
+      "kind": "wall_end",
+      "pos": [
+       "-size*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       -1,
+       0,
+       0
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "pz",
+      "kind": "wall_end",
+      "pos": [
+       0,
+       0,
+       "size*0.5"
+      ],
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "nz",
+      "kind": "wall_end",
+      "pos": [
+       0,
+       0,
+       "-size*0.5"
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "top",
+      "kind": "support_top",
+      "pos": [
+       0,
+       "height",
+       0
+      ],
+      "normal": [
+       0,
+       1,
+       0
+      ],
+      "width": "size",
+      "height": 0.0
+     }
+    ],
+    "size_box": [
+     0.4,
+     4.2,
+     0.4
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "size": [
+     0.3,
+     1.5
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_concrete_dark",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "support"
+   ],
+   "source": "authored"
+  }
+ ]
+}

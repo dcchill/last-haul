@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_w014k"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_r2fpm"]
+
+[resource]
+script = ExtResource("1_w014k")
+id = "stair_standard"
+display_name = "Standard staircase"
+description = "A straight flight of rubber-faced treads with open risers on steel stringers. `rise` is divided into whole steps of 12-22 cm. Offices, labs, stairwells."
+category = "stair"
+generator = "stair"
+params = {
+"colour": "",
+"materials": {},
+"rise": 3.0,
+"style": "standard",
+"tread": 0.28,
+"variant": "",
+"width": 1.2
+}
+ranges = {
+"rise": [0.5, 8.0],
+"tread": [0.2, 0.4],
+"width": [0.7, 3.0]
+}
+materials = {
+"colours": [],
+"surface": "pbr_metal_painted_grey",
+"tread": "pbr_rubber_black",
+"trim": "pbr_steel_dark",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("stair", "standard")
+group = "stair"
+kits = PackedStringArray("shared", "corporate", "medtac")
+source = "procedural"

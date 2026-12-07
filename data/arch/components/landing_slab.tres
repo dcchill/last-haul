@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_qjjwg"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_dixso"]
+
+[resource]
+script = ExtResource("1_qjjwg")
+id = "landing_slab"
+display_name = "Landing"
+description = "A 1.5 m square steel landing, top at `elevation`. Its edges are floor_edge sockets (stairs and floors join them at the same level) and rail_seat sockets (railings stand on them)."
+category = "landing"
+generator = "floor"
+params = {
+"colour": "",
+"elevation": 3.0,
+"finish": "",
+"inset": 0.0,
+"materials": {},
+"outline": [],
+"pattern": "plate",
+"pitch": 0.0,
+"rise": 0.0,
+"size": [1.5, 1.5],
+"thickness": 0.12,
+"variant": ""
+}
+ranges = {
+"elevation": [-1.0, 12.0],
+"inset": [0.0, 0.5],
+"pitch": [0.0, 2.0],
+"rise": [-2.0, 2.0],
+"thickness": [0.03, 1.5]
+}
+materials = {
+"colours": [],
+"detail": "pbr_steel_galvanised",
+"finish_pool": ["clean", "aged", "rusted"],
+"finish_set": "metal",
+"floor": "pbr_steel_dark",
+"surface": "pbr_steel_dark",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("stair", "landing", "floor")
+group = "stair"
+kits = PackedStringArray("shared", "medtac", "industrial", "corporate")
+source = "procedural"

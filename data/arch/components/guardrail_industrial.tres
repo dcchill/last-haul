@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_cm76l"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_seai0"]
+
+[resource]
+script = ExtResource("1_cm76l")
+id = "guardrail_industrial"
+display_name = "Industrial guardrail"
+description = "A heavy guardrail with steel posts, two rails and a yellow toe board: catwalks, platforms and stair voids."
+category = "railing"
+generator = "railing"
+params = {
+"colour": "",
+"height": 1.1,
+"length": 2.4,
+"materials": {},
+"rise": 0.0,
+"spacing": 1.2,
+"style": "guard",
+"variant": ""
+}
+ranges = {
+"height": [0.9, 1.3],
+"length": [0.3, 8.0],
+"rise": [-4.0, 4.0],
+"spacing": [0.6, 2.4]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": [],
+"trim": "pbr_metal_painted_yellow",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("railing", "industrial")
+group = "stair"
+kits = PackedStringArray("industrial")
+source = "procedural"

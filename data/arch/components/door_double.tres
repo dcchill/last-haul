@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_xl7qn"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_cffms"]
+
+[resource]
+script = ExtResource("1_xl7qn")
+id = "door_double"
+display_name = "Double door"
+description = "A wall with a framed 1.8 m double door, both leaves standing ajar. Corridors, halls, lobbies."
+category = "wall"
+generator = "wall"
+params = {
+"colour": "",
+"damage": 0.0,
+"finish": "",
+"height": 3.34,
+"height_end": 0.0,
+"joint_spacing": 0.0,
+"length": 4.8,
+"materials": {},
+"openings": [{
+"ajar": 65.0,
+"frame_style": "light",
+"height": 2.2,
+"kind": "door",
+"leaf_style": "double",
+"width": 1.8,
+"x": "c"
+}],
+"pitch": 0.0,
+"style": "plain",
+"thickness": 0.15,
+"thickness_end": 0.0,
+"top_profile": [],
+"variant": "",
+"variation_seed": 0.0
+}
+ranges = {
+"height": [2.4, 6.0],
+"joint_spacing": [0.0, 3.0],
+"length": [2.0, 12.0],
+"pitch": [0.0, 4.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["white", "cream", "grey"],
+"detail": "pbr_stainless_brushed",
+"finish_pool": ["clean", "aged", "stained", "damaged"],
+"finish_set": "drywall",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_wood_oak",
+"surface": "pbr_drywall_white",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("opening", "door", "double")
+group = "opening"
+kits = PackedStringArray("corporate", "medtac", "shared")
+source = "procedural"

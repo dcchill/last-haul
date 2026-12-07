@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_30kid"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_fqipb"]
+
+[resource]
+script = ExtResource("1_30kid")
+id = "trim_corner"
+display_name = "Corner guard"
+description = "A vertical protective strip with a raised centre rib, `height` tall, mounted on a wall face at any height and position: corridor corner guards, door-edge protection."
+category = "trim"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": [0.0, "height*0.5", 0.006],
+"s": [0.1, "height", 0.012],
+"slot": "trim"
+}, {
+"c": [0.0, "height*0.5", 0.018],
+"s": [0.03, "height", 0.012],
+"slot": "detail"
+}],
+"colour": "",
+"height": 1.2,
+"materials": {},
+"size_box": [0.1, 1.2, 0.03],
+"sockets": [{
+"height": "height",
+"id": "mount",
+"kind": "trim_mid",
+"normal": [0.0, 0.0, -1.0],
+"pos": [0.0, 0.0, 0.0],
+"width": 0.1
+}],
+"variant": ""
+}
+ranges = {
+"height": [0.2, 3.0]
+}
+materials = {
+"colours": [],
+"detail": "pbr_rubber_black",
+"trim": "pbr_stainless_brushed",
+"variants": ["clean", "aged"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("trim", "protection")
+group = "detail"
+kits = PackedStringArray("medtac", "corporate", "industrial")
+source = "procedural"

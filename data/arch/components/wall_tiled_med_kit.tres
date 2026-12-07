@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_gpewy"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_hstcp"]
+
+[sub_resource type="Resource" id="Resource_a8n1a"]
+script = ExtResource("2_hstcp")
+id = "start"
+kind = "wall_end"
+normal = Vector3(-1, 0, 0)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ykcj4"]
+script = ExtResource("2_hstcp")
+id = "end"
+kind = "wall_end"
+position = Vector3(2.4, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d0vpo"]
+script = ExtResource("2_hstcp")
+id = "base_a"
+kind = "wall_base"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0dqqa"]
+script = ExtResource("2_hstcp")
+id = "base_b"
+kind = "wall_base"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mwi4d"]
+script = ExtResource("2_hstcp")
+id = "top_a"
+kind = "wall_top"
+position = Vector3(1.2, 3.34, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c0vxu"]
+script = ExtResource("2_hstcp")
+id = "top_b"
+kind = "wall_top"
+position = Vector3(1.2, 3.34, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_gpewy")
+id = "wall_tiled_med_kit"
+display_name = "Tiled clinical wall"
+description = "A 2.4 m clinical wall with white tile to head height and a painted upper band (0.148 m)."
+category = "wall"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_med_wall_tiled_240_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+sockets = Array[ExtResource("2_hstcp")]([SubResource("Resource_a8n1a"), SubResource("Resource_ykcj4"), SubResource("Resource_d0vpo"), SubResource("Resource_0dqqa"), SubResource("Resource_mwi4d"), SubResource("Resource_c0vxu")])
+boxes = [[Vector3(1.2, 1.67, 0), Vector3(2.4, 3.34, 0.12)]]
+size = Vector3(2.4, 3.34, 0.148)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "clinical", "handcrafted")
+group = "wall"
+kits = PackedStringArray("medtac")
+source = "kit:kit_med_wall_tiled_240_h334"

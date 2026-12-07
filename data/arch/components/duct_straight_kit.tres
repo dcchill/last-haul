@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_opjuc"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_1tt07"]
+
+[sub_resource type="Resource" id="Resource_7hbon"]
+script = ExtResource("2_1tt07")
+id = "mount"
+kind = "hang_top"
+position = Vector3(1.2, 0.166, -0.216)
+normal = Vector3(0, 0, -1)
+width = 2.4
+height = 0.332
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_opjuc")
+id = "duct_straight_kit"
+display_name = "Ventilation duct (handcrafted)"
+description = "A 2.4 m round-cornered duct with flanges, hung from the ceiling line against a wall."
+category = "duct"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_ind_duct_straight_240"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+sockets = Array[ExtResource("2_1tt07")]([SubResource("Resource_7hbon")])
+boxes = [[Vector3(1.2, 0, 0), Vector3(2.4, 0.3, 0.4)]]
+size = Vector3(2.4, 0.332, 0.432)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("infrastructure", "duct", "handcrafted")
+group = "infrastructure"
+kits = PackedStringArray("industrial", "medtac")
+source = "kit:kit_ind_duct_straight_240"

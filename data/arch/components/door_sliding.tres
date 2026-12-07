@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_vdq83"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_cyhdx"]
+
+[resource]
+script = ExtResource("1_vdq83")
+id = "door_sliding"
+display_name = "Sliding door"
+description = "A 1.6 m door whose leaf runs on a track across the wall face, `open` (0..1) of the way. Clean rooms, wards, retail."
+category = "wall"
+generator = "wall"
+params = {
+"colour": "",
+"damage": 0.0,
+"finish": "",
+"height": 3.34,
+"height_end": 0.0,
+"joint_spacing": 0.0,
+"length": 4.0,
+"materials": {},
+"openings": [{
+"frame_style": "light",
+"height": 2.2,
+"kind": "door",
+"leaf_style": "sliding",
+"open": 0.55,
+"width": 1.6,
+"x": "c"
+}],
+"pitch": 0.0,
+"style": "plain",
+"thickness": 0.15,
+"thickness_end": 0.0,
+"top_profile": [],
+"variant": "",
+"variation_seed": 0.0
+}
+ranges = {
+"height": [2.4, 6.0],
+"joint_spacing": [0.0, 3.0],
+"length": [1.8, 12.0],
+"pitch": [0.0, 4.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["white", "cream", "grey"],
+"detail": "pbr_stainless_brushed",
+"finish_pool": ["clean", "aged", "stained", "damaged"],
+"finish_set": "drywall",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_stainless_brushed",
+"surface": "pbr_drywall_white",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("opening", "door", "sliding")
+group = "opening"
+kits = PackedStringArray("medtac", "corporate")
+source = "procedural"

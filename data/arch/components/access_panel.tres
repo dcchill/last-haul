@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_2pv77"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_irl33"]
+
+[resource]
+script = ExtResource("1_2pv77")
+id = "access_panel"
+display_name = "Service access panel"
+description = "A flush-framed service hatch with a latch, `width` by `height`, on a wall face at any height."
+category = "panel"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": ["width*0.5", "height*0.5", 0.008],
+"s": ["width+0.06", "height+0.06", 0.016],
+"slot": "trim"
+}, {
+"c": ["width*0.5", "height*0.5", 0.019],
+"s": ["width", "height", 0.006],
+"slot": "surface"
+}, {
+"c": ["width*0.82", "height*0.5", 0.028],
+"s": [0.05, 0.05, 0.012],
+"slot": "detail"
+}],
+"colour": "",
+"height": 0.5,
+"materials": {},
+"size_box": [0.56, 0.56, 0.03],
+"sockets": [{
+"height": "height+0.06",
+"id": "mount",
+"kind": "trim_mid",
+"normal": [0.0, 0.0, -1.0],
+"pos": ["width*0.5", 0.0, 0.0],
+"width": "width+0.06"
+}],
+"variant": "",
+"width": 0.5
+}
+ranges = {
+"height": [0.2, 1.2],
+"width": [0.2, 1.2]
+}
+materials = {
+"colours": ["white", "grey"],
+"detail": "pbr_stainless_brushed",
+"surface": "pbr_metal_painted_white",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("infrastructure", "access", "panel")
+group = "infrastructure"
+kits = PackedStringArray("medtac", "industrial", "corporate", "shared")
+source = "procedural"

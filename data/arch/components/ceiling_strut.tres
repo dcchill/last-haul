@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_n6sg2"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_50rgs"]
+
+[resource]
+script = ExtResource("1_n6sg2")
+id = "ceiling_strut"
+display_name = "Ceiling support strut"
+description = "A pair of hanger rods with a cross-channel, hanging `drop` metres from the ceiling: carries ducts, trays and suspended ceilings. Placed freely under a slab at y = 0."
+category = "support"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": [0.0, -0.01, 0.0],
+"s": ["width+0.1", 0.02, 0.1],
+"slot": "surface"
+}, {
+"c": ["width*0.5", "-drop*0.5", 0.0],
+"s": [0.012, "drop", 0.012],
+"slot": "surface"
+}, {
+"c": ["-width*0.5", "-drop*0.5", 0.0],
+"s": [0.012, "drop", 0.012],
+"slot": "surface"
+}, {
+"c": [0.0, "-drop", 0.0],
+"s": ["width+0.1", 0.04, 0.06],
+"slot": "surface"
+}],
+"colour": "",
+"drop": 0.5,
+"materials": {},
+"size_box": [0.7, 0.5, 0.1],
+"variant": "",
+"width": 0.6
+}
+ranges = {
+"drop": [0.1, 2.0],
+"width": [0.2, 3.0]
+}
+materials = {
+"colours": [],
+"surface": "pbr_steel_galvanised",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "ceiling", "support")
+group = "structural"
+kits = PackedStringArray("shared", "industrial", "medtac")
+source = "procedural"

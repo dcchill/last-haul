@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_xxhgr"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_u61k1"]
+
+[resource]
+script = ExtResource("1_xxhgr")
+id = "structural_cover"
+display_name = "Structural cover"
+description = "A boxed casing with a shadow gap, `length` long: hides a beam or duct run. Placed freely over a member; it has no collision."
+category = "detail"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": ["length*0.5", "depth*0.5", 0.0],
+"s": ["length", "depth", "width"],
+"slot": "surface"
+}, {
+"c": ["length*0.5", 0.01, 0.0],
+"s": ["length", 0.02, "width+0.03"],
+"slot": "trim"
+}],
+"colour": "",
+"depth": 0.5,
+"length": 2.4,
+"materials": {},
+"size_box": [2.4, 0.5, 0.4],
+"variant": "",
+"width": 0.4
+}
+ranges = {
+"depth": [0.1, 1.0],
+"length": [0.4, 8.0],
+"width": [0.1, 1.0]
+}
+materials = {
+"colours": ["white", "cream"],
+"surface": "pbr_drywall_white",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("detail", "cover")
+group = "detail"
+kits = PackedStringArray("corporate", "medtac")
+source = "procedural"

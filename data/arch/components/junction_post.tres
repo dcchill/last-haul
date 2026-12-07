@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_8dvlb"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_su0me"]
+
+[resource]
+script = ExtResource("1_8dvlb")
+id = "junction_post"
+display_name = "Junction post"
+description = "A square post with a wall socket on each face: crosses and tees at any thickness. Accepts walls up to its own height."
+category = "junction"
+generator = "junction"
+params = {
+"colour": "",
+"finish": "",
+"height": 3.34,
+"materials": {},
+"size": 0.3,
+"thickness": 0.15,
+"variant": ""
+}
+ranges = {
+"height": [2.4, 6.0],
+"size": [0.15, 1.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["grey", "dark", "light"],
+"detail": "pbr_metal_painted_grey",
+"finish_pool": ["clean", "painted", "aggregate", "water_damaged", "cracked", "repaired"],
+"finish_set": "concrete",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_metal_painted_grey",
+"surface": "pbr_concrete_grey",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "junction")
+group = "structural"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "procedural"

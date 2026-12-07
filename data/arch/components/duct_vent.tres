@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_puc4a"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_8ceat"]
+
+[resource]
+script = ExtResource("1_puc4a")
+id = "duct_vent"
+display_name = "Ventilation duct"
+description = "A rectangular sheet-steel duct with flanges every 1.2 m, hung from the ceiling line against a wall face (`hang_top`). Resizable length, width and height."
+category = "duct"
+generator = "extrude"
+params = {
+"colour": "",
+"count": 1.0,
+"h": 0.35,
+"length": 2.4,
+"materials": {},
+"mount": "top",
+"profile": "duct",
+"variant": "",
+"w": 0.5
+}
+ranges = {
+"count": [1.0, 1.0],
+"h": [0.1, 1.2],
+"length": [0.3, 12.0],
+"w": [0.15, 1.5]
+}
+materials = {
+"colours": [],
+"detail": "pbr_steel_dark",
+"surface": "pbr_steel_galvanised",
+"trim": "pbr_steel_dark",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("infrastructure", "duct")
+group = "infrastructure"
+kits = PackedStringArray("industrial", "medtac", "corporate", "shared")
+source = "procedural"

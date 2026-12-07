@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_js7st"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_y71k3"]
+
+[resource]
+script = ExtResource("1_js7st")
+id = "stair_metal"
+display_name = "Metal staircase"
+description = "A closed-riser steel flight on channel stringers: service stairs and mezzanines."
+category = "stair"
+generator = "stair"
+params = {
+"colour": "",
+"materials": {},
+"rise": 3.0,
+"style": "metal",
+"tread": 0.28,
+"variant": "",
+"width": 1.2
+}
+ranges = {
+"rise": [0.5, 8.0],
+"tread": [0.2, 0.4],
+"width": [0.7, 3.0]
+}
+materials = {
+"colours": [],
+"surface": "pbr_steel_dark",
+"trim": "pbr_steel_galvanised",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("stair", "metal", "steel")
+group = "stair"
+kits = PackedStringArray("industrial", "medtac")
+source = "procedural"

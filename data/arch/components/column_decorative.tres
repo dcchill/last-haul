@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_c7ytg"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_j21nd"]
+
+[resource]
+script = ExtResource("1_c7ytg")
+id = "column_decorative"
+display_name = "Decorative column"
+description = "A round 12-sided column with plinth and capital: lobbies, atria, reception halls. Takes walls and beams like any column."
+category = "column"
+generator = "column"
+params = {
+"base": true,
+"capital": true,
+"colour": "",
+"finish": "",
+"height": 3.34,
+"materials": {},
+"shape": "round",
+"sides": 12.0,
+"size": 0.5,
+"thickness": 0.15,
+"variant": ""
+}
+ranges = {
+"height": [2.4, 8.0],
+"size": [0.3, 1.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"colours": ["light", "grey"],
+"finish_pool": ["clean", "painted", "aggregate"],
+"finish_set": "concrete",
+"surface": "pbr_concrete_light",
+"trim": "pbr_metal_painted_beige",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "decorative", "column")
+group = "detail"
+kits = PackedStringArray("corporate", "medtac")
+source = "procedural"

@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_7kbaf"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_amxel"]
+
+[sub_resource type="Resource" id="Resource_vk2oy"]
+script = ExtResource("2_amxel")
+id = "px"
+kind = "wall_end"
+position = Vector3(0.25, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_gax6g"]
+script = ExtResource("2_amxel")
+id = "nx"
+kind = "wall_end"
+position = Vector3(-0.25, 0, 0)
+normal = Vector3(-1, 0, 0)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_f35vg"]
+script = ExtResource("2_amxel")
+id = "pz"
+kind = "wall_end"
+position = Vector3(0, 0, 0.25)
+normal = Vector3(0, 0, 1)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_orm8x"]
+script = ExtResource("2_amxel")
+id = "nz"
+kind = "wall_end"
+position = Vector3(0, 0, -0.25)
+normal = Vector3(0, 0, -1)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_2eev7"]
+script = ExtResource("2_amxel")
+id = "top"
+kind = "support_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 1, 0)
+width = 0.5
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_7kbaf")
+id = "column_concrete_kit"
+display_name = "Structural column"
+description = "A 0.5 m square concrete column, 3.34 m high. Four wall faces take walls up to its height; the top carries beams."
+category = "column"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_ind_column_concrete_040_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+materials = {
+"surface": "pbr_concrete_grey"
+}
+sockets = Array[ExtResource("2_amxel")]([SubResource("Resource_vk2oy"), SubResource("Resource_gax6g"), SubResource("Resource_f35vg"), SubResource("Resource_orm8x"), SubResource("Resource_2eev7")])
+boxes = [[Vector3(0, 1.67, 0), Vector3(0.4, 3.34, 0.4)]]
+size = Vector3(0.5, 3.34, 0.5)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "column", "handcrafted")
+group = "structural"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "kit:kit_ind_column_concrete_040_h334"

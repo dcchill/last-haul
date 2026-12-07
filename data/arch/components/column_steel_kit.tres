@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_h0qds"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_ji6bv"]
+
+[sub_resource type="Resource" id="Resource_2gm2n"]
+script = ExtResource("2_ji6bv")
+id = "px"
+kind = "wall_end"
+position = Vector3(0.18, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_ptjq8"]
+script = ExtResource("2_ji6bv")
+id = "nx"
+kind = "wall_end"
+position = Vector3(-0.18, 0, 0)
+normal = Vector3(-1, 0, 0)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_nso3b"]
+script = ExtResource("2_ji6bv")
+id = "pz"
+kind = "wall_end"
+position = Vector3(0, 0, 0.18)
+normal = Vector3(0, 0, 1)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_ooj4u"]
+script = ExtResource("2_ji6bv")
+id = "nz"
+kind = "wall_end"
+position = Vector3(0, 0, -0.18)
+normal = Vector3(0, 0, -1)
+width = 0.15
+height = 3.34
+tags = PackedStringArray("accept_lower")
+
+[sub_resource type="Resource" id="Resource_vw1lp"]
+script = ExtResource("2_ji6bv")
+id = "top"
+kind = "support_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 1, 0)
+width = 0.36
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_h0qds")
+id = "column_steel_kit"
+display_name = "Steel column (handcrafted)"
+description = "A yellow-banded steel column, 0.36 m, 3.34 m high, with four wall faces and a beam seat."
+category = "column"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_ind_column_steel_025_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+sockets = Array[ExtResource("2_ji6bv")]([SubResource("Resource_2gm2n"), SubResource("Resource_ptjq8"), SubResource("Resource_nso3b"), SubResource("Resource_ooj4u"), SubResource("Resource_vw1lp")])
+boxes = [[Vector3(0, 1.67, 0), Vector3(0.26, 3.34, 0.26)]]
+size = Vector3(0.36, 3.34, 0.36)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "column", "steel", "handcrafted")
+group = "structural"
+kits = PackedStringArray("industrial", "shared")
+source = "kit:kit_ind_column_steel_025_h334"

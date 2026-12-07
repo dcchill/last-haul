@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_t6syy"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_i7rli"]
+
+[resource]
+script = ExtResource("1_t6syy")
+id = "pipe_support"
+display_name = "Pipe support"
+description = "A wall bracket carrying a pipe clamp, `reach` from the wall: supports service pipes on a wall face at any height."
+category = "pipe"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": [0.0, 0.03, 0.006],
+"s": [0.08, 0.14, 0.012],
+"slot": "surface"
+}, {
+"c": [0.0, 0.065, "reach*0.5"],
+"s": [0.03, 0.02, "reach"],
+"slot": "surface"
+}, {
+"c": [0.0, "0.065+0.01", "reach"],
+"h": 0.04,
+"r": 0.05,
+"shape": "cyl",
+"sides": 8.0,
+"slot": "detail"
+}],
+"colour": "",
+"materials": {},
+"reach": 0.12,
+"size_box": [0.1, 0.15, 0.2],
+"sockets": [{
+"height": 0.14,
+"id": "mount",
+"kind": "trim_mid",
+"normal": [0.0, 0.0, -1.0],
+"pos": [0.0, 0.0, 0.0],
+"width": 0.08
+}],
+"variant": ""
+}
+ranges = {
+"reach": [0.06, 0.4]
+}
+materials = {
+"colours": [],
+"detail": "pbr_steel_galvanised",
+"surface": "pbr_steel_dark",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("infrastructure", "pipe")
+group = "infrastructure"
+kits = PackedStringArray("industrial", "medtac", "shared")
+source = "procedural"

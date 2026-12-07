@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_bu1vl"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_b4hxn"]
+
+[sub_resource type="Resource" id="Resource_w7kom"]
+script = ExtResource("2_b4hxn")
+id = "start"
+kind = "wall_end"
+position = Vector3(-1.8, 0, 0)
+normal = Vector3(-1, 0, 0)
+width = 0.154
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nflhh"]
+script = ExtResource("2_b4hxn")
+id = "end"
+kind = "wall_end"
+position = Vector3(1.8, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.154
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_414di"]
+script = ExtResource("2_b4hxn")
+id = "base_a"
+kind = "wall_base"
+normal = Vector3(0, 0, 1)
+width = 3.6
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8qfhf"]
+script = ExtResource("2_b4hxn")
+id = "base_b"
+kind = "wall_base"
+normal = Vector3(0, 0, -1)
+width = 3.6
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oiedw"]
+script = ExtResource("2_b4hxn")
+id = "top_a"
+kind = "wall_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 0, 1)
+width = 3.6
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rjacy"]
+script = ExtResource("2_b4hxn")
+id = "top_b"
+kind = "wall_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 0, -1)
+width = 3.6
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_bu1vl")
+id = "door_double_kit"
+display_name = "Double-door assembly"
+description = "A 3.6 m wall panel with a framed double-door opening (2.4 x 2.12 m)."
+category = "door"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_inst_doorway_double_360_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+materials = {
+"colours": ["grey", "dark", "light"],
+"surface": "pbr_concrete_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+sockets = Array[ExtResource("2_b4hxn")]([SubResource("Resource_w7kom"), SubResource("Resource_nflhh"), SubResource("Resource_414di"), SubResource("Resource_8qfhf"), SubResource("Resource_oiedw"), SubResource("Resource_rjacy")])
+boxes = [[Vector3(-1.5, 1.67, 0), Vector3(0.6, 3.34, 0.12)], [Vector3(1.5, 1.67, 0), Vector3(0.6, 3.34, 0.12)], [Vector3(0, 2.73, 0), Vector3(2.4, 1.22, 0.12)]]
+size = Vector3(3.6, 3.34, 0.154)
+only_categories = PackedStringArray()
+tags = PackedStringArray("opening", "door", "handcrafted")
+group = "opening"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "kit:kit_inst_doorway_double_360_h334"

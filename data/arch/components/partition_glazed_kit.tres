@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_r2lff"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_gqnbk"]
+
+[sub_resource type="Resource" id="Resource_f4i7l"]
+script = ExtResource("2_gqnbk")
+id = "start"
+kind = "wall_end"
+position = Vector3(-1.2, 0, 0)
+normal = Vector3(-1, 0, 0)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_libjn"]
+script = ExtResource("2_gqnbk")
+id = "end"
+kind = "wall_end"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mo4a1"]
+script = ExtResource("2_gqnbk")
+id = "base_a"
+kind = "wall_base"
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jeifi"]
+script = ExtResource("2_gqnbk")
+id = "base_b"
+kind = "wall_base"
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_54c6h"]
+script = ExtResource("2_gqnbk")
+id = "top_a"
+kind = "wall_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jc82s"]
+script = ExtResource("2_gqnbk")
+id = "top_b"
+kind = "wall_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_r2lff")
+id = "partition_glazed_kit"
+display_name = "Glazed partition (handcrafted)"
+description = "A 2.4 m partition with a framed glass band over a solid base (0.148 m)."
+category = "partition"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_inst_partition_glazed_240_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+sockets = Array[ExtResource("2_gqnbk")]([SubResource("Resource_f4i7l"), SubResource("Resource_libjn"), SubResource("Resource_mo4a1"), SubResource("Resource_jeifi"), SubResource("Resource_54c6h"), SubResource("Resource_jc82s")])
+boxes = [[Vector3(0, 0.475, 0), Vector3(2.4, 0.95, 0.12)], [Vector3(0, 2.87, 0), Vector3(2.4, 0.94, 0.12)], [Vector3(0, 1.65, 0), Vector3(2.4, 1.45, 0.02)]]
+size = Vector3(2.4, 3.34, 0.148)
+only_categories = PackedStringArray()
+tags = PackedStringArray("interior", "glass", "handcrafted")
+group = "wall"
+kits = PackedStringArray("medtac", "corporate")
+source = "kit:kit_inst_partition_glazed_240_h334"

@@ -1,0 +1,8368 @@
+{
+ "schema": 2,
+ "units": "metres",
+ "conventions": "Godot: x east, y up, -z north. Walls run along local +x with their centreline on z = 0, standing on y = 0. Floors have their top at y = elevation. Socket normals point away from the component.",
+ "tolerances": {
+  "wall_thickness": 0.06,
+  "wall_height": 0.02,
+  "socket_position": 0.012,
+  "intersection": 0.02,
+  "level": 0.02
+ },
+ "socket_kinds": {
+  "wall_end": {
+   "pair": [
+    "wall_end"
+   ],
+   "layer": "structural",
+   "match": "point",
+   "tol": 0.012,
+   "check": "wall_end",
+   "doc": "end of a wall run; meets another wall_end of equal thickness and height (a post or column accepts lower walls)"
+  },
+  "support_top": {
+   "pair": [
+    "support_seat"
+   ],
+   "layer": "structural",
+   "match": "point",
+   "tol": 0.06,
+   "check": "bearing",
+   "doc": "top of a column or pier"
+  },
+  "support_seat": {
+   "pair": [
+    "support_top"
+   ],
+   "layer": "structural",
+   "match": "point",
+   "tol": 0.06,
+   "check": "bearing",
+   "doc": "underside of a beam end"
+  },
+  "wall_base": {
+   "pair": [
+    "floor_edge"
+   ],
+   "layer": "architectural",
+   "match": "line",
+   "level": "equal",
+   "doc": "centreline of a wall's foot; meets a floor_edge at the same level"
+  },
+  "floor_edge": {
+   "pair": [
+    "wall_base",
+    "floor_edge"
+   ],
+   "layer": "architectural",
+   "match": "line",
+   "level": "equal",
+   "doc": "edge of a slab, stair end or landing; meets a wall_base or another floor_edge at the same level"
+  },
+  "wall_top": {
+   "pair": [
+    "ceiling_edge",
+    "ceiling_hang"
+   ],
+   "layer": "architectural",
+   "match": "line",
+   "level": "equal",
+   "doc": "centreline of a wall's head; meets a ceiling_edge"
+  },
+  "ceiling_edge": {
+   "pair": [
+    "wall_top",
+    "ceiling_edge",
+    "ceiling_hang"
+   ],
+   "layer": "architectural",
+   "match": "line",
+   "level": "equal",
+   "doc": "edge of a ceiling slab at the wall head"
+  },
+  "ceiling_hang": {
+   "pair": [
+    "wall_top",
+    "ceiling_edge",
+    "ceiling_hang"
+   ],
+   "layer": "architectural",
+   "match": "line",
+   "doc": "edge of a suspended or stepped ceiling that hangs below the wall head: no level check"
+  },
+  "face_base": {
+   "pair": [
+    "trim_base"
+   ],
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "host",
+   "doc": "floor line on a wall face"
+  },
+  "trim_base": {
+   "pair": [
+    "face_base"
+   ],
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "guest",
+   "doc": "back of a skirting"
+  },
+  "face_top": {
+   "pair": [
+    "trim_top",
+    "hang_top"
+   ],
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "host",
+   "doc": "ceiling line on a wall face"
+  },
+  "trim_top": {
+   "pair": [
+    "face_top"
+   ],
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "guest",
+   "doc": "back of a cornice, top edge at the ceiling line"
+  },
+  "hang_top": {
+   "pair": [
+    "face_top"
+   ],
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "guest",
+   "doc": "a duct, tray or unit hung from the ceiling line against a wall"
+  },
+  "face_mid": {
+   "pair": [
+    "trim_mid"
+   ],
+   "layer": "decorative",
+   "match": "face",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "host",
+   "doc": "a wall face, anywhere along it and at any height (snap option `up` sets the height of the piece's base)"
+  },
+  "trim_mid": {
+   "pair": [
+    "face_mid"
+   ],
+   "layer": "decorative",
+   "match": "face",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "guest",
+   "doc": "back-bottom centre of a panel, sill, unit or run mounted on a wall face"
+  },
+  "rail_seat": {
+   "pair": [
+    "rail_base"
+   ],
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "host",
+   "doc": "an edge of a slab, landing or stair on which a railing stands (normal points where the railing goes)"
+  },
+  "rail_base": {
+   "pair": [
+    "rail_seat"
+   ],
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.06,
+   "check": "trim",
+   "role": "guest",
+   "doc": "foot of a railing"
+  },
+  "rail_end": {
+   "pair": [
+    "rail_end"
+   ],
+   "layer": "decorative",
+   "match": "point",
+   "tol": 0.02,
+   "doc": "end of a railing run: runs chain end to end"
+  }
+ },
+ "finishes": {
+  "concrete": {
+   "clean": {
+    "variant": "clean"
+   },
+   "painted": {
+    "family": "drywall",
+    "colour": "cream",
+    "variant": "aged"
+   },
+   "aggregate": {
+    "colour": "light",
+    "variant": "weathered"
+   },
+   "water_damaged": {
+    "colour": "dark",
+    "variant": "dirty",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 3,
+      "mat": "pbr_concrete_dark@dirty"
+     },
+     {
+      "kind": "streak",
+      "count": 3,
+      "mat": "pbr_concrete_dark@weathered"
+     }
+    ]
+   },
+   "cracked": {
+    "variant": "aged",
+    "overlays": [
+     {
+      "kind": "crack",
+      "count": 3,
+      "mat": "pbr_steel_dark"
+     }
+    ]
+   },
+   "repaired": {
+    "variant": "aged",
+    "overlays": [
+     {
+      "kind": "patch",
+      "count": 2,
+      "mat": "pbr_concrete_light"
+     }
+    ]
+   },
+   "contaminated": {
+    "variant": "contaminated",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 3,
+      "mat": "pbr_concrete_dark@contaminated"
+     },
+     {
+      "kind": "streak",
+      "count": 2,
+      "mat": "pbr_concrete_dark@contaminated"
+     }
+    ]
+   }
+  },
+  "metal": {
+   "clean": {
+    "variant": "clean"
+   },
+   "aged": {
+    "variant": "aged"
+   },
+   "rusted": {
+    "variant": "rusted",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 2,
+      "mat": "pbr_steel_dark@rusted"
+     },
+     {
+      "kind": "streak",
+      "count": 2,
+      "mat": "pbr_steel_dark@rusted"
+     }
+    ]
+   },
+   "painted": {
+    "family": "metal_painted",
+    "colour": "grey",
+    "variant": "aged"
+   },
+   "contaminated": {
+    "variant": "contaminated",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 3,
+      "mat": "pbr_steel_dark@contaminated"
+     }
+    ]
+   }
+  },
+  "drywall": {
+   "clean": {
+    "variant": "clean"
+   },
+   "aged": {
+    "variant": "aged"
+   },
+   "stained": {
+    "variant": "dirty",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 3,
+      "mat": "pbr_drywall_grey@dirty"
+     },
+     {
+      "kind": "streak",
+      "count": 2,
+      "mat": "pbr_drywall_grey@dirty"
+     }
+    ]
+   },
+   "damaged": {
+    "variant": "damaged",
+    "overlays": [
+     {
+      "kind": "crack",
+      "count": 2,
+      "mat": "pbr_drywall_grey@damaged"
+     },
+     {
+      "kind": "patch",
+      "count": 1,
+      "mat": "pbr_drywall_cream"
+     }
+    ]
+   },
+   "contaminated": {
+    "variant": "contaminated",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 3,
+      "mat": "pbr_drywall_green@contaminated"
+     }
+    ]
+   }
+  },
+  "floor": {
+   "clean": {
+    "variant": "clean"
+   },
+   "worn": {
+    "variant": "aged"
+   },
+   "stained": {
+    "variant": "dirty",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 3,
+      "mat": "pbr_concrete_dark@dirty"
+     }
+    ]
+   },
+   "cracked": {
+    "variant": "aged",
+    "overlays": [
+     {
+      "kind": "crack",
+      "count": 4,
+      "mat": "pbr_steel_dark"
+     }
+    ]
+   },
+   "contaminated": {
+    "variant": "contaminated",
+    "overlays": [
+     {
+      "kind": "stain",
+      "count": 4,
+      "mat": "pbr_concrete_dark@contaminated"
+     }
+    ]
+   }
+  }
+ },
+ "kits": {
+  "shared": {
+   "name": "Shared structural kit",
+   "description": "The foundation of every style: columns, beams, standard floors and ceilings, structural walls, junctions, stairs and railings."
+  },
+  "medtac": {
+   "name": "MedTac research kit",
+   "description": "Clean industrial laboratory architecture: reinforced lab walls, glass observation, containment doors, suspended ceilings, raised floors, clinical detailing."
+  },
+  "corporate": {
+   "name": "Corporate kit",
+   "description": "Offices and reception: partitions, conference glazing, decorative columns, wall panelling, suspended ceilings, glass walls."
+  },
+  "industrial": {
+   "name": "Industrial kit",
+   "description": "Factories and maintenance: metal wall systems, reinforced structure, loading doors, exposed ceilings, catwalk stairs and service runs."
+  }
+ },
+ "generators": {
+  "wall": "",
+  "corner": "",
+  "junction": "",
+  "floor": "",
+  "ceiling": "",
+  "beam": "",
+  "trim": "",
+  "kit": "",
+  "tee": "res://scripts/arch/gen/arch_gen_tee.gd",
+  "column": "res://scripts/arch/gen/arch_gen_column.gd",
+  "boxes": "res://scripts/arch/gen/arch_gen_boxes.gd",
+  "extrude": "res://scripts/arch/gen/arch_gen_extrude.gd",
+  "stair": "res://scripts/arch/gen/arch_gen_stair.gd",
+  "railing": "res://scripts/arch/gen/arch_gen_railing.gd"
+ },
+ "components": [
+  {
+   "id": "wall_corner_concrete",
+   "name": "Corner wall",
+   "category": "corner",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "corner",
+   "description": "Two mitred wall arms meeting at `angle` degrees (interior). Any angle 60-175 is allowed: 90 for a square corner, other values for angled rooms.",
+   "params": {
+    "angle": 90.0,
+    "arm": 0.6,
+    "height": 3.34,
+    "thickness": 0.15,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "angle": [
+     60.0,
+     175.0
+    ],
+    "arm": [
+     0.3,
+     3.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "corner"
+   ],
+   "socket_template": "corner",
+   "source": "procedural"
+  },
+  {
+   "id": "junction_post",
+   "name": "Junction post",
+   "category": "junction",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "junction",
+   "description": "A square post with a wall socket on each face: crosses and tees at any thickness. Accepts walls up to its own height.",
+   "params": {
+    "size": 0.3,
+    "height": 3.34,
+    "thickness": 0.15,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "size": [
+     0.15,
+     1.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "junction"
+   ],
+   "socket_template": "junction",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_tee_concrete",
+   "name": "Wall tee",
+   "category": "tee",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "tee",
+   "description": "A through wall of two arms with a branch stub leaving its face at right angles: a partition meets a wall without a post. Sockets a and b along the wall, c on the branch.",
+   "params": {
+    "arm": 0.6,
+    "thickness": 0.15,
+    "height": 3.34,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "arm": [
+     0.3,
+     3.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "height": [
+     2.4,
+     6.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "junction",
+    "tee"
+   ],
+   "socket_template": "tee",
+   "source": "procedural"
+  },
+  {
+   "id": "column_concrete",
+   "name": "Concrete column",
+   "category": "column",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "column",
+   "description": "A square concrete column of any size and height, optional plinth and capital. Four wall faces take walls up to its height; the top carries beams.",
+   "params": {
+    "shape": "square",
+    "size": 0.5,
+    "height": 3.34,
+    "thickness": 0.15,
+    "sides": 12,
+    "base": false,
+    "capital": false,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "size": [
+     0.2,
+     1.2
+    ],
+    "height": [
+     2.4,
+     8.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "column"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "column_steel",
+   "name": "Steel H-column",
+   "category": "column",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "column",
+   "description": "A steel H-section column with base and cap plates. Takes walls up to its height on four faces; the top carries beams.",
+   "params": {
+    "shape": "h",
+    "size": 0.3,
+    "height": 3.34,
+    "thickness": 0.15,
+    "sides": 12,
+    "base": false,
+    "capital": false,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "size": [
+     0.15,
+     0.8
+    ],
+    "height": [
+     2.4,
+     8.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_dark",
+    "trim": "pbr_steel_galvanised",
+    "detail": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": [],
+    "finish_set": "metal",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "rusted",
+     "painted"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "steel",
+    "column"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "beam_structural",
+   "name": "Structural beam",
+   "category": "beam",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "beam",
+   "description": "A steel I-beam, `length` along x, resting with its underside at y = 0 on columns through its two seat sockets.",
+   "params": {
+    "length": 4.0,
+    "width": 0.3,
+    "depth": 0.4,
+    "section": "i",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.5,
+     12.0
+    ],
+    "width": [
+     0.1,
+     0.6
+    ],
+    "depth": [
+     0.1,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "steel"
+   ],
+   "socket_template": "beam",
+   "source": "procedural"
+  },
+  {
+   "id": "beam_reinforced",
+   "name": "Reinforced concrete beam",
+   "category": "beam",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "beam",
+   "description": "A deep reinforced concrete beam with steel bearing plates and stiffener ribs: the heavy member of containment, plant and loading structures.",
+   "params": {
+    "length": 4.0,
+    "width": 0.4,
+    "depth": 0.6,
+    "section": "reinforced",
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.5,
+     12.0
+    ],
+    "width": [
+     0.2,
+     0.8
+    ],
+    "depth": [
+     0.3,
+     1.2
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_steel_dark",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_concrete_dark",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "reinforced"
+   ],
+   "socket_template": "beam",
+   "source": "procedural"
+  },
+  {
+   "id": "support_pier",
+   "name": "Structural pier",
+   "category": "support",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A squat concrete pier with a plinth and cap: a heavy support taking walls on four faces and a beam on top. Resizable (`size`, `height`).",
+   "params": {
+    "size": 0.6,
+    "height": 3.34,
+    "thickness": 0.15,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       "height*0.5",
+       0
+      ],
+      "s": [
+       "size",
+       "height",
+       "size"
+      ],
+      "solid": true,
+      "bottom": false
+     },
+     {
+      "slot": "trim",
+      "c": [
+       0,
+       0.15,
+       0
+      ],
+      "s": [
+       "size+0.1",
+       0.3,
+       "size+0.1"
+      ],
+      "bottom": false
+     },
+     {
+      "slot": "trim",
+      "c": [
+       0,
+       "height-0.1",
+       0
+      ],
+      "s": [
+       "size+0.1",
+       0.2,
+       "size+0.1"
+      ],
+      "bottom": false
+     }
+    ],
+    "sockets": [
+     {
+      "id": "px",
+      "kind": "wall_end",
+      "pos": [
+       "size*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       1,
+       0,
+       0
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "nx",
+      "kind": "wall_end",
+      "pos": [
+       "-size*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       -1,
+       0,
+       0
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "pz",
+      "kind": "wall_end",
+      "pos": [
+       0,
+       0,
+       "size*0.5"
+      ],
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "nz",
+      "kind": "wall_end",
+      "pos": [
+       0,
+       0,
+       "-size*0.5"
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": "thickness",
+      "height": "height",
+      "tags": [
+       "accept_lower"
+      ]
+     },
+     {
+      "id": "top",
+      "kind": "support_top",
+      "pos": [
+       0,
+       "height",
+       0
+      ],
+      "normal": [
+       0,
+       1,
+       0
+      ],
+      "width": "size",
+      "height": 0.0
+     }
+    ],
+    "size_box": [
+     0.6,
+     3.34,
+     0.6
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "size": [
+     0.3,
+     1.5
+    ],
+    "height": [
+     2.4,
+     8.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_concrete_dark",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "support"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "support_bracket",
+   "name": "Support bracket",
+   "category": "support",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A steel wall bracket: back plate, arm and brace. Mounts on a wall face at any height (`up`) to carry pipes, shelves or trays.",
+   "params": {
+    "arm": 0.3,
+    "height": 0.3,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       "height*0.5",
+       0.006
+      ],
+      "s": [
+       0.08,
+       "height",
+       0.012
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       "height-0.02",
+       "arm*0.5"
+      ],
+      "s": [
+       0.05,
+       0.04,
+       "arm"
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       "height*0.4",
+       "arm*0.35"
+      ],
+      "s": [
+       0.03,
+       0.03,
+       "arm*0.8"
+      ],
+      "yaw": 0
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "trim_mid",
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": 0.08,
+      "height": "height"
+     }
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "arm": [
+     0.1,
+     1.0
+    ],
+    "height": [
+     0.1,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "structural",
+    "steel",
+    "bracket"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "ceiling_strut",
+   "name": "Ceiling support strut",
+   "category": "support",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A pair of hanger rods with a cross-channel, hanging `drop` metres from the ceiling: carries ducts, trays and suspended ceilings. Placed freely under a slab at y = 0.",
+   "params": {
+    "width": 0.6,
+    "drop": 0.5,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       -0.01,
+       0
+      ],
+      "s": [
+       "width+0.1",
+       0.02,
+       0.1
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       "width*0.5",
+       "-drop*0.5",
+       0
+      ],
+      "s": [
+       0.012,
+       "drop",
+       0.012
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       "-width*0.5",
+       "-drop*0.5",
+       0
+      ],
+      "s": [
+       0.012,
+       "drop",
+       0.012
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       "-drop",
+       0
+      ],
+      "s": [
+       "width+0.1",
+       0.04,
+       0.06
+      ]
+     }
+    ],
+    "size_box": [
+     0.7,
+     0.5,
+     0.1
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "width": [
+     0.2,
+     3.0
+    ],
+    "drop": [
+     0.1,
+     2.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_galvanised",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "ceiling",
+    "support"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "floor_foundation",
+   "name": "Concrete foundation",
+   "category": "foundation",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "floor",
+   "description": "A thick footing slab, top at y = 0, 0.6 m deep: the base under a hall, plant or heavy wall line. Rectangle or any polygon.",
+   "params": {
+    "size": [
+     6.0,
+     6.0
+    ],
+    "outline": [],
+    "thickness": 0.6,
+    "elevation": 0.0,
+    "rise": 0.0,
+    "inset": 0.0,
+    "pattern": "none",
+    "pitch": 0.0,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "thickness": [
+     0.2,
+     1.5
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ]
+   },
+   "materials": {
+    "floor": "pbr_concrete_dark",
+    "surface": "pbr_concrete_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "dark",
+     "grey"
+    ],
+    "finish_set": "floor",
+    "finish_pool": [
+     "clean",
+     "worn",
+     "stained",
+     "cracked"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "floor",
+    "concrete",
+    "foundation"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_concrete_straight",
+   "name": "Straight concrete wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A 2.4 m concrete wall panel, fixed length, standard 3.34 m height. Control joints optional.",
+   "params": {
+    "length": 2.4,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     2.4,
+     2.4
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_concrete_variable",
+   "name": "Variable-length concrete wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A concrete wall of any length 0.3-12 m and any height 2.4-6 m, with optional openings, control joints and surface finish.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "variable"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_concrete_taper",
+   "name": "Tapered concrete wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A wall whose top rises or falls linearly from `height` to `height_end` (0 = no taper): the transition between two ceiling heights.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 4.24,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "transition"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_step_transition",
+   "name": "Stepped wall transition",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A wall that steps from one height to another at `top_profile` (a repeated x is a step): a split-level or two-ceiling-height transition with a square shoulder.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [
+     [
+      0.0,
+      3.34
+     ],
+     [
+      2.0,
+      3.34
+     ],
+     [
+      2.0,
+      4.24
+     ],
+     [
+      4.0,
+      4.24
+     ]
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "transition",
+    "split-level"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_door_opening",
+   "name": "Wall with door opening",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A procedural wall with a door opening (no leaf). Opening position, width and height are parameters.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 1.2,
+      "height": 2.2
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.4,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "opening",
+    "door"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_window_opening",
+   "name": "Wall with window opening",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "corporate"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A procedural wall with a glazed window opening; the glass is a separate material slot.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "window",
+      "x": "c",
+      "width": 1.6,
+      "height": 1.2,
+      "sill": 0.95
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.8,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "opening",
+    "window"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_door_leaf_hybrid",
+   "name": "Wall with door opening and handcrafted leaf",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared"
+   ],
+   "creation": "hybrid",
+   "generator": "wall",
+   "description": "Hybrid: a procedural wall whose door opening is sized for the handcrafted solid door leaf, which is instanced into it.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 1.55,
+      "height": 2.12,
+      "leaf": "kit_inst_doorleaf_solid_155",
+      "frame": false
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.75,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "opening",
+    "door",
+    "hybrid"
+   ],
+   "socket_template": "wall",
+   "source": "kit:"
+  },
+  {
+   "id": "partition_interior",
+   "name": "Interior partition",
+   "category": "partition",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A thin drywall partition, 0.1 m, 2.7 m high by default; it meets structural walls within the thickness tolerance.",
+   "params": {
+    "length": 3.0,
+    "height": 2.7,
+    "height_end": 0.0,
+    "thickness": 0.1,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.2,
+     4.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.08,
+     0.15
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "interior",
+    "light"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_reinforced",
+   "name": "Reinforced concrete wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A 0.3 m reinforced wall with pilasters and a plinth: load-bearing walls of plants, vaults and loading halls. Pilaster pitch is `pitch`.",
+   "params": {
+    "length": 4.8,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.3,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "pilastered",
+    "pitch": 2.4,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_concrete_dark",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "reinforced"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_industrial_metal",
+   "name": "Industrial metal wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "Corrugated steel cladding on a light frame, 0.15 m: sheds, loading bays, maintenance halls. Rib pitch is `pitch`.",
+   "params": {
+    "length": 4.8,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "ribbed",
+    "pitch": 0.3,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_galvanised",
+    "trim": "pbr_steel_dark",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_steel_dark",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": [],
+    "finish_set": "metal",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "rusted",
+     "painted"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "industrial",
+    "metal"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_lab_panel",
+   "name": "Laboratory wall panel",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A clean prefabricated laboratory wall with panel reveals every `pitch` metres and a kick band: the MedTac standard wall.",
+   "params": {
+    "length": 4.8,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "panelled",
+    "pitch": 1.2,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "interior",
+    "laboratory"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "partition_glass",
+   "name": "Glass partition",
+   "category": "partition",
+   "group": "wall",
+   "kits": [
+    "medtac",
+    "corporate"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A glazed partition on a solid base band: one long window of `mullions` equal panes. Observation corridors, conference rooms, reception.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.12,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "window",
+      "x": "c",
+      "width": 3.6,
+      "height": 2.1,
+      "sill": 0.9,
+      "mullions": 2
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     3.8,
+     12.0
+    ],
+    "height": [
+     3.2,
+     6.0
+    ],
+    "thickness": [
+     0.08,
+     0.2
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "interior",
+    "glass",
+    "partition"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_curtain_glass",
+   "name": "Glass curtain wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A large glazed facade panel: almost the full height in glass with a mullion grid and a low solid kerb. Exterior walls of offices and lobbies.",
+   "params": {
+    "length": 3.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "window",
+      "x": "c",
+      "width": 2.6,
+      "height": 2.9,
+      "sill": 0.2,
+      "mullions": 3
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     2.8,
+     12.0
+    ],
+    "height": [
+     3.3,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_steel_dark",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "exterior",
+    "glass",
+    "facade"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_security",
+   "name": "Reinforced security wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "medtac",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A 0.4 m dark concrete wall with riveted steel plate seams: vaults, armouries and containment cells.",
+   "params": {
+    "length": 4.8,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.4,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "plated",
+    "pitch": 1.2,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_dark",
+    "trim": "pbr_steel_dark",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_steel_dark",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "dark",
+     "grey"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "security"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_concrete_damaged",
+   "name": "Damaged concrete wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A wall with a seeded broken top edge (`damage` 0..1, `variation_seed`) and a water-damaged finish. The ends stay full height so it still joins its neighbours.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.6,
+    "variation_seed": 1,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "height_end": [
+     0.0,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ],
+    "damage": [
+     0.0,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "concrete",
+    "damaged"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_thickness_transition",
+   "name": "Wall thickness transition",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "medtac",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A short wall that grows from `thickness` to `thickness_end` along its length (a trapezoid in plan, centreline straight): joins a thin partition to a thick structural wall without a step.",
+   "params": {
+    "length": 0.8,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [],
+    "thickness_end": 0.3,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     0.4,
+     4.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "thickness_end": [
+     0.0,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "transition",
+    "thickness"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "wall_recess",
+   "name": "Wall with niche",
+   "category": "wall",
+   "group": "detail",
+   "kits": [
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A 0.3 m wall with a recessed niche (`depth`, either face): equipment alcoves, display recesses, fire-equipment bays.",
+   "params": {
+    "length": 3.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.3,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "recess",
+      "x": "c",
+      "width": 1.0,
+      "height": 1.4,
+      "sill": 0.8,
+      "depth": 0.15,
+      "side": 1
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.2,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.19,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "detail",
+    "recess"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "door_interior",
+   "name": "Interior door",
+   "category": "wall",
+   "group": "opening",
+   "kits": [
+    "corporate",
+    "medtac",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A wall with a framed 1.0 m door and a swing leaf standing ajar (`ajar` degrees). Offices, labs, stores.",
+   "params": {
+    "length": 3.6,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 1.0,
+      "height": 2.1,
+      "leaf_style": "swing",
+      "ajar": 75.0,
+      "frame_style": "light"
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.2,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_wood_oak",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "opening",
+    "door",
+    "interior"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "door_double",
+   "name": "Double door",
+   "category": "wall",
+   "group": "opening",
+   "kits": [
+    "corporate",
+    "medtac",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A wall with a framed 1.8 m double door, both leaves standing ajar. Corridors, halls, lobbies.",
+   "params": {
+    "length": 4.8,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 1.8,
+      "height": 2.2,
+      "leaf_style": "double",
+      "ajar": 65.0,
+      "frame_style": "light"
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     2.0,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_wood_oak",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "opening",
+    "door",
+    "double"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "door_industrial",
+   "name": "Industrial roller door",
+   "category": "wall",
+   "group": "opening",
+   "kits": [
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A 3 m wide 3 m high steel roller shutter, raised `open` (0..1) into its housing above the opening. Loading bays and workshops.",
+   "params": {
+    "length": 5.4,
+    "height": 4.24,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 3.0,
+      "height": 3.0,
+      "leaf_style": "roller",
+      "open": 0.6,
+      "frame_style": "light"
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     3.2,
+     12.0
+    ],
+    "height": [
+     3.2,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_galvanised",
+    "trim": "pbr_steel_dark",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_steel_dark",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": [],
+    "finish_set": "metal",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "rusted",
+     "painted"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "opening",
+    "door",
+    "industrial",
+    "loading"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "door_sliding",
+   "name": "Sliding door",
+   "category": "wall",
+   "group": "opening",
+   "kits": [
+    "medtac",
+    "corporate"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A 1.6 m door whose leaf runs on a track across the wall face, `open` (0..1) of the way. Clean rooms, wards, retail.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 1.6,
+      "height": 2.2,
+      "leaf_style": "sliding",
+      "open": 0.55,
+      "frame_style": "light"
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.8,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_stainless_brushed",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "opening",
+    "door",
+    "sliding"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "door_security",
+   "name": "Reinforced security door",
+   "category": "wall",
+   "group": "opening",
+   "kits": [
+    "medtac",
+    "industrial"
+   ],
+   "creation": "hybrid",
+   "generator": "wall",
+   "description": "Hybrid: a heavy yellow steel frame around the handcrafted security leaf, in a 0.15 m wall.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 1.55,
+      "height": 2.12,
+      "leaf": "kit_inst_doorleaf_security_155",
+      "frame_style": "heavy"
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.75,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_metal_painted_grey",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "opening",
+    "door",
+    "security",
+    "hybrid"
+   ],
+   "socket_template": "wall",
+   "source": "kit:"
+  },
+  {
+   "id": "door_containment",
+   "name": "Containment door",
+   "category": "wall",
+   "group": "opening",
+   "kits": [
+    "medtac"
+   ],
+   "creation": "hybrid",
+   "generator": "wall",
+   "description": "Hybrid: the handcrafted airlock leaf in a heavy hazard-yellow frame. The door of a sealed lab, a cell or an airlock.",
+   "params": {
+    "length": 4.0,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "door",
+      "x": "c",
+      "width": 1.55,
+      "height": 2.12,
+      "leaf": "kit_inst_doorleaf_airlock_155",
+      "frame_style": "heavy"
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     1.75,
+     12.0
+    ],
+    "height": [
+     2.4,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_metal_painted_yellow",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "opening",
+    "door",
+    "containment",
+    "hybrid"
+   ],
+   "socket_template": "wall",
+   "source": "kit:"
+  },
+  {
+   "id": "window_observation",
+   "name": "Observation window",
+   "category": "wall",
+   "group": "opening",
+   "kits": [
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "wall",
+   "description": "A 3 m glazed observation window with two mullions in a laboratory wall, sill at 0.9 m: looking into a lab or a containment cell.",
+   "params": {
+    "length": 4.8,
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "joint_spacing": 0.0,
+    "openings": [
+     {
+      "kind": "window",
+      "x": "c",
+      "width": 3.0,
+      "height": 1.4,
+      "sill": 0.9,
+      "mullions": 2,
+      "frame_style": "heavy"
+     }
+    ],
+    "thickness_end": 0.0,
+    "style": "plain",
+    "pitch": 0.0,
+    "damage": 0.0,
+    "variation_seed": 0,
+    "top_profile": [],
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "length": [
+     3.2,
+     12.0
+    ],
+    "height": [
+     2.5,
+     6.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ],
+    "joint_spacing": [
+     0.0,
+     3.0
+    ],
+    "pitch": [
+     0.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "glass": "pbr_glass_clear",
+    "detail": "pbr_stainless_brushed",
+    "accent": "pbr_stainless_brushed",
+    "leaf": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream",
+     "grey"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "opening",
+    "window",
+    "observation"
+   ],
+   "socket_template": "wall",
+   "source": "procedural"
+  },
+  {
+   "id": "floor_concrete",
+   "name": "Concrete floor section",
+   "category": "floor",
+   "group": "floor_ceiling",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "floor",
+   "description": "A 0.2 m concrete slab with its top at `elevation` (0). A rectangle (`size` = [x, z], centred) or any simple polygon (`outline` = [[x, z], ...]); `rise` makes a ramp, `inset` keeps it off the walls. One floor_edge socket and one rail_seat per edge.",
+   "params": {
+    "size": [
+     4.0,
+     4.0
+    ],
+    "outline": [],
+    "thickness": 0.2,
+    "elevation": 0.0,
+    "rise": 0.0,
+    "inset": 0.0,
+    "pattern": "none",
+    "pitch": 0.0,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "thickness": [
+     0.03,
+     1.5
+    ],
+    "elevation": [
+     -1.0,
+     12.0
+    ],
+    "rise": [
+     -2.0,
+     2.0
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ],
+    "pitch": [
+     0.0,
+     2.0
+    ]
+   },
+   "materials": {
+    "floor": "pbr_concrete_dark",
+    "surface": "pbr_concrete_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "dark",
+     "grey"
+    ],
+    "finish_set": "floor",
+    "finish_pool": [
+     "clean",
+     "worn",
+     "stained",
+     "cracked"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "floor",
+    "concrete"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "floor_industrial",
+   "name": "Industrial plate floor",
+   "category": "floor",
+   "group": "floor_ceiling",
+   "kits": [
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "floor",
+   "description": "A steel floor of ribbed plate (`pattern` plate, or grating): factory floors, catwalks and gantries.",
+   "params": {
+    "size": [
+     4.0,
+     4.0
+    ],
+    "outline": [],
+    "thickness": 0.1,
+    "elevation": 0.0,
+    "rise": 0.0,
+    "inset": 0.0,
+    "pattern": "plate",
+    "pitch": 0.0,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "thickness": [
+     0.03,
+     1.5
+    ],
+    "elevation": [
+     -1.0,
+     12.0
+    ],
+    "rise": [
+     -2.0,
+     2.0
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ],
+    "pitch": [
+     0.0,
+     2.0
+    ]
+   },
+   "materials": {
+    "floor": "pbr_steel_dark",
+    "surface": "pbr_steel_dark",
+    "detail": "pbr_steel_galvanised",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": [],
+    "finish_set": "metal",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "rusted"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "floor",
+    "steel",
+    "industrial"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "floor_raised",
+   "name": "Raised access floor",
+   "category": "floor",
+   "group": "floor_ceiling",
+   "kits": [
+    "medtac",
+    "corporate"
+   ],
+   "creation": "procedural",
+   "generator": "floor",
+   "description": "Tile panels on pedestals, top 0.3 m above the slab and 7.5 cm clear of every wall: server rooms, labs and offices with floor services.",
+   "params": {
+    "size": [
+     4.0,
+     4.0
+    ],
+    "outline": [],
+    "thickness": 0.06,
+    "elevation": 0.3,
+    "rise": 0.0,
+    "inset": 0.075,
+    "pattern": "tiles",
+    "pitch": 0.6,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "thickness": [
+     0.03,
+     1.5
+    ],
+    "elevation": [
+     -1.0,
+     12.0
+    ],
+    "rise": [
+     -2.0,
+     2.0
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ],
+    "pitch": [
+     0.0,
+     2.0
+    ]
+   },
+   "materials": {
+    "floor": "pbr_plastic_grey",
+    "surface": "pbr_plastic_grey",
+    "detail": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "grey",
+     "white"
+    ],
+    "finish_set": "floor",
+    "finish_pool": [
+     "clean",
+     "worn",
+     "stained",
+     "cracked"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "floor",
+    "raised"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "floor_ramp_transition",
+   "name": "Floor ramp transition",
+   "category": "floor",
+   "group": "floor_ceiling",
+   "kits": [
+    "shared",
+    "medtac",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "floor",
+   "description": "A short ramp slab that rises `rise` metres along x: the transition between two floor elevations (a threshold, a loading dock, a raised lab).",
+   "params": {
+    "size": [
+     2.0,
+     1.6
+    ],
+    "outline": [],
+    "thickness": 0.12,
+    "elevation": 0.0,
+    "rise": 0.3,
+    "inset": 0.0,
+    "pattern": "none",
+    "pitch": 0.0,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "thickness": [
+     0.03,
+     1.5
+    ],
+    "elevation": [
+     -1.0,
+     12.0
+    ],
+    "rise": [
+     -2.0,
+     2.0
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ],
+    "pitch": [
+     0.0,
+     2.0
+    ]
+   },
+   "materials": {
+    "floor": "pbr_concrete_dark",
+    "surface": "pbr_concrete_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "dark",
+     "grey"
+    ],
+    "finish_set": "floor",
+    "finish_pool": [
+     "clean",
+     "worn",
+     "stained",
+     "cracked"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "floor",
+    "transition",
+    "ramp"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "ceiling_concrete",
+   "name": "Ceiling section",
+   "category": "ceiling",
+   "group": "floor_ceiling",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac",
+    "corporate"
+   ],
+   "creation": "procedural",
+   "generator": "ceiling",
+   "description": "A concrete ceiling slab with its underside at `height`. `height_end` (0 = same as height) slopes it along x for ramped ceilings. One ceiling_edge socket per edge.",
+   "params": {
+    "size": [
+     4.0,
+     4.0
+    ],
+    "outline": [],
+    "height": 3.34,
+    "height_end": 0.0,
+    "thickness": 0.15,
+    "inset": 0.0,
+    "style": "slab",
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "height": [
+     2.0,
+     8.0
+    ],
+    "height_end": [
+     0.0,
+     8.0
+    ],
+    "thickness": [
+     0.03,
+     0.6
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_light",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "light",
+     "grey"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "water_damaged",
+     "cracked",
+     "repaired"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "ceiling",
+    "concrete"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "ceiling_suspended",
+   "name": "Suspended ceiling",
+   "category": "ceiling",
+   "group": "floor_ceiling",
+   "kits": [
+    "medtac",
+    "corporate"
+   ],
+   "creation": "procedural",
+   "generator": "ceiling",
+   "description": "A tile-grid ceiling hung below the wall head at `height` (2.7 m), 7.5 cm clear of the walls, on a 0.6 m grid. Its edges are ceiling_hang sockets: they meet a wall head without a level check.",
+   "params": {
+    "size": [
+     4.0,
+     4.0
+    ],
+    "outline": [],
+    "height": 2.7,
+    "height_end": 0.0,
+    "thickness": 0.04,
+    "inset": 0.075,
+    "style": "suspended",
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "height": [
+     2.0,
+     8.0
+    ],
+    "height_end": [
+     0.0,
+     8.0
+    ],
+    "thickness": [
+     0.03,
+     0.6
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "detail": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "cream"
+    ],
+    "finish_set": "drywall",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "stained",
+     "damaged"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "ceiling",
+    "suspended"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "ceiling_industrial",
+   "name": "Industrial ceiling",
+   "category": "ceiling",
+   "group": "floor_ceiling",
+   "kits": [
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "ceiling",
+   "description": "A steel deck ceiling with a purlin every 1.5 m and rib lines: the exposed ceiling of halls and workshops.",
+   "params": {
+    "size": [
+     4.0,
+     4.0
+    ],
+    "outline": [],
+    "height": 4.24,
+    "height_end": 0.0,
+    "thickness": 0.1,
+    "inset": 0.0,
+    "style": "industrial",
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "height": [
+     2.0,
+     8.0
+    ],
+    "height_end": [
+     0.0,
+     8.0
+    ],
+    "thickness": [
+     0.03,
+     0.6
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_galvanised",
+    "trim": "pbr_steel_dark",
+    "detail": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": [],
+    "finish_set": "metal",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "rusted"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "ceiling",
+    "industrial",
+    "steel"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "ceiling_access_panel",
+   "name": "Ceiling access panel",
+   "category": "panel",
+   "group": "floor_ceiling",
+   "kits": [
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A 0.6 m hinged access hatch with frame and latch, set in the underside of a ceiling slab (place it at the slab's underside).",
+   "params": {
+    "width": 0.6,
+    "depth": 0.6,
+    "boxes": [
+     {
+      "slot": "trim",
+      "c": [
+       0,
+       -0.01,
+       0
+      ],
+      "s": [
+       "width+0.08",
+       0.02,
+       "depth+0.08"
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       -0.025,
+       0
+      ],
+      "s": [
+       "width",
+       0.01,
+       "depth"
+      ]
+     },
+     {
+      "slot": "detail",
+      "c": [
+       "width*0.3",
+       -0.036,
+       0
+      ],
+      "s": [
+       0.06,
+       0.012,
+       0.03
+      ]
+     }
+    ],
+    "size_box": [
+     0.7,
+     0.04,
+     0.7
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "width": [
+     0.3,
+     1.2
+    ],
+    "depth": [
+     0.3,
+     1.2
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_white",
+    "detail": "pbr_stainless_brushed",
+    "variants": [
+     "clean",
+     "aged"
+    ],
+    "colours": [
+     "white"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "ceiling",
+    "access",
+    "detail"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "stair_standard",
+   "name": "Standard staircase",
+   "category": "stair",
+   "group": "stair",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "stair",
+   "description": "A straight flight of rubber-faced treads with open risers on steel stringers. `rise` is divided into whole steps of 12-22 cm. Offices, labs, stairwells.",
+   "params": {
+    "rise": 3.0,
+    "tread": 0.28,
+    "width": 1.2,
+    "style": "standard",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "rise": [
+     0.5,
+     8.0
+    ],
+    "tread": [
+     0.2,
+     0.4
+    ],
+    "width": [
+     0.7,
+     3.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_metal_painted_grey",
+    "tread": "pbr_rubber_black",
+    "trim": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "stair",
+    "standard"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "stair_concrete",
+   "name": "Concrete staircase",
+   "category": "stair",
+   "group": "stair",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "stair",
+   "description": "A solid cast flight with a 0.25 m soffit: fire stairs and main stairwells.",
+   "params": {
+    "rise": 3.0,
+    "tread": 0.28,
+    "width": 1.2,
+    "style": "concrete",
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "rise": [
+     0.5,
+     8.0
+    ],
+    "tread": [
+     0.2,
+     0.4
+    ],
+    "width": [
+     0.7,
+     3.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty",
+     "weathered"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "aggregate",
+     "cracked"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "stair",
+    "concrete"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "stair_industrial",
+   "name": "Industrial staircase",
+   "category": "stair",
+   "group": "stair",
+   "kits": [
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "stair",
+   "description": "Open grating treads between deep yellow channel stringers: plant rooms, catwalks, gantries.",
+   "params": {
+    "rise": 3.0,
+    "tread": 0.28,
+    "width": 1.2,
+    "style": "industrial",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "rise": [
+     0.5,
+     8.0
+    ],
+    "tread": [
+     0.2,
+     0.4
+    ],
+    "width": [
+     0.7,
+     3.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_dark",
+    "trim": "pbr_steel_galvanised",
+    "detail": "pbr_steel_dark",
+    "accent": "pbr_metal_painted_yellow",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "stair",
+    "industrial",
+    "steel"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "stair_metal",
+   "name": "Metal staircase",
+   "category": "stair",
+   "group": "stair",
+   "kits": [
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "stair",
+   "description": "A closed-riser steel flight on channel stringers: service stairs and mezzanines.",
+   "params": {
+    "rise": 3.0,
+    "tread": 0.28,
+    "width": 1.2,
+    "style": "metal",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "rise": [
+     0.5,
+     8.0
+    ],
+    "tread": [
+     0.2,
+     0.4
+    ],
+    "width": [
+     0.7,
+     3.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_dark",
+    "trim": "pbr_steel_galvanised",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "stair",
+    "metal",
+    "steel"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "landing_slab",
+   "name": "Landing",
+   "category": "landing",
+   "group": "stair",
+   "kits": [
+    "shared",
+    "medtac",
+    "industrial",
+    "corporate"
+   ],
+   "creation": "procedural",
+   "generator": "floor",
+   "description": "A 1.5 m square steel landing, top at `elevation`. Its edges are floor_edge sockets (stairs and floors join them at the same level) and rail_seat sockets (railings stand on them).",
+   "params": {
+    "size": [
+     1.5,
+     1.5
+    ],
+    "outline": [],
+    "thickness": 0.12,
+    "elevation": 3.0,
+    "rise": 0.0,
+    "inset": 0.0,
+    "pattern": "plate",
+    "pitch": 0.0,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "thickness": [
+     0.03,
+     1.5
+    ],
+    "elevation": [
+     -1.0,
+     12.0
+    ],
+    "rise": [
+     -2.0,
+     2.0
+    ],
+    "inset": [
+     0.0,
+     0.5
+    ],
+    "pitch": [
+     0.0,
+     2.0
+    ]
+   },
+   "materials": {
+    "floor": "pbr_steel_dark",
+    "surface": "pbr_steel_dark",
+    "detail": "pbr_steel_galvanised",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": [],
+    "finish_set": "metal",
+    "finish_pool": [
+     "clean",
+     "aged",
+     "rusted"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "stair",
+    "landing",
+    "floor"
+   ],
+   "socket_template": "slab",
+   "source": "procedural"
+  },
+  {
+   "id": "railing_standard",
+   "name": "Railing",
+   "category": "railing",
+   "group": "stair",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "railing",
+   "description": "A post-and-rail railing 1.05 m high with a top and two intermediate rails. Seats on a slab, landing or stair edge (`rail_base` to `rail_seat`), chains end to end, or climbs with a stair (`rise`).",
+   "params": {
+    "length": 2.4,
+    "height": 1.05,
+    "spacing": 1.2,
+    "rise": 0.0,
+    "style": "standard",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     8.0
+    ],
+    "height": [
+     0.9,
+     1.3
+    ],
+    "spacing": [
+     0.6,
+     2.4
+    ],
+    "rise": [
+     -4.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "trim": "pbr_stainless_brushed",
+    "variants": [
+     "clean",
+     "aged"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "railing"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "guardrail_industrial",
+   "name": "Industrial guardrail",
+   "category": "railing",
+   "group": "stair",
+   "kits": [
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "railing",
+   "description": "A heavy guardrail with steel posts, two rails and a yellow toe board: catwalks, platforms and stair voids.",
+   "params": {
+    "length": 2.4,
+    "height": 1.1,
+    "spacing": 1.2,
+    "rise": 0.0,
+    "style": "guard",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     8.0
+    ],
+    "height": [
+     0.9,
+     1.3
+    ],
+    "spacing": [
+     0.6,
+     2.4
+    ],
+    "rise": [
+     -4.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "trim": "pbr_metal_painted_yellow",
+    "accent": "pbr_metal_painted_yellow",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "railing",
+    "industrial"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "railing_glass",
+   "name": "Glass balustrade",
+   "category": "railing",
+   "group": "stair",
+   "kits": [
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "railing",
+   "description": "A frameless glass panel balustrade with a steel cap rail and posts: atria, mezzanines, reception stairs.",
+   "params": {
+    "length": 2.4,
+    "height": 1.05,
+    "spacing": 1.2,
+    "rise": 0.0,
+    "style": "glass",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     8.0
+    ],
+    "height": [
+     0.9,
+     1.3
+    ],
+    "spacing": [
+     0.6,
+     2.4
+    ],
+    "rise": [
+     -4.0,
+     4.0
+    ]
+   },
+   "materials": {
+    "trim": "pbr_stainless_brushed",
+    "glass": "pbr_glass_clear",
+    "variants": [
+     "clean",
+     "aged"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "railing",
+    "glass"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "trim_skirting",
+   "name": "Wall skirting",
+   "category": "trim",
+   "group": "detail",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "trim",
+   "description": "A 0.12 m skirting board that mounts on a wall face at floor level. Decorative: no collision.",
+   "params": {
+    "length": 2.4,
+    "height": 0.12,
+    "depth": 0.03,
+    "mount": "base",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.2,
+     12.0
+    ],
+    "height": [
+     0.04,
+     0.4
+    ],
+    "depth": [
+     0.01,
+     0.1
+    ]
+   },
+   "materials": {
+    "trim": "pbr_metal_painted_grey"
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "trim"
+   ],
+   "socket_template": "trim",
+   "source": "procedural"
+  },
+  {
+   "id": "trim_cornice",
+   "name": "Ceiling cornice",
+   "category": "trim",
+   "group": "detail",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "trim",
+   "description": "A chamfered cornice that mounts where a wall face meets the ceiling: the ceiling trim. Decorative: no collision.",
+   "params": {
+    "length": 2.4,
+    "height": 0.15,
+    "depth": 0.15,
+    "mount": "top",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.2,
+     12.0
+    ],
+    "height": [
+     0.04,
+     0.4
+    ],
+    "depth": [
+     0.01,
+     0.4
+    ]
+   },
+   "materials": {
+    "trim": "pbr_metal_painted_grey"
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "trim",
+    "ceiling"
+   ],
+   "socket_template": "trim",
+   "source": "procedural"
+  },
+  {
+   "id": "trim_corner",
+   "name": "Corner guard",
+   "category": "trim",
+   "group": "detail",
+   "kits": [
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A vertical protective strip with a raised centre rib, `height` tall, mounted on a wall face at any height and position: corridor corner guards, door-edge protection.",
+   "params": {
+    "height": 1.2,
+    "boxes": [
+     {
+      "slot": "trim",
+      "c": [
+       0,
+       "height*0.5",
+       0.006
+      ],
+      "s": [
+       0.1,
+       "height",
+       0.012
+      ]
+     },
+     {
+      "slot": "detail",
+      "c": [
+       0,
+       "height*0.5",
+       0.018
+      ],
+      "s": [
+       0.03,
+       "height",
+       0.012
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "trim_mid",
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": 0.1,
+      "height": "height"
+     }
+    ],
+    "size_box": [
+     0.1,
+     1.2,
+     0.03
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "height": [
+     0.2,
+     3.0
+    ]
+   },
+   "materials": {
+    "trim": "pbr_stainless_brushed",
+    "detail": "pbr_rubber_black",
+    "variants": [
+     "clean",
+     "aged"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "trim",
+    "protection"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "window_sill",
+   "name": "Window sill",
+   "category": "trim",
+   "group": "detail",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A projecting sill slab with end returns, `length` long: mounts under a window opening at the sill height (`up`).",
+   "params": {
+    "length": 1.8,
+    "boxes": [
+     {
+      "slot": "trim",
+      "c": [
+       "length*0.5",
+       0.015,
+       0.09
+      ],
+      "s": [
+       "length",
+       0.03,
+       0.18
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       0.015,
+       -0.03,
+       0.015
+      ],
+      "s": [
+       0.03,
+       0.06,
+       0.03
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       "length-0.015",
+       -0.03,
+       0.015
+      ],
+      "s": [
+       0.03,
+       0.06,
+       0.03
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "trim_mid",
+      "pos": [
+       "length*0.5",
+       -0.06,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": "length",
+      "height": 0.09
+     }
+    ],
+    "size_box": [
+     1.8,
+     0.09,
+     0.18
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.4,
+     4.0
+    ]
+   },
+   "materials": {
+    "trim": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "trim",
+    "window"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "wall_panel",
+   "name": "Wall panel",
+   "category": "detail",
+   "group": "detail",
+   "kits": [
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A framed raised panel, `width` by `height`, with an inset field: wainscot, reception cladding and display panels. Mounts on a wall face at any height.",
+   "params": {
+    "width": 1.2,
+    "height": 1.0,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       "width*0.5",
+       "height*0.5",
+       0.01
+      ],
+      "s": [
+       "width",
+       "height",
+       0.02
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       "width*0.5",
+       0.03,
+       0.026
+      ],
+      "s": [
+       "width",
+       0.06,
+       0.012
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       "width*0.5",
+       "height-0.03",
+       0.026
+      ],
+      "s": [
+       "width",
+       0.06,
+       0.012
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       0.03,
+       "height*0.5",
+       0.026
+      ],
+      "s": [
+       0.06,
+       "height-0.12",
+       0.012
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       "width-0.03",
+       "height*0.5",
+       0.026
+      ],
+      "s": [
+       0.06,
+       "height-0.12",
+       0.012
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "trim_mid",
+      "pos": [
+       "width*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": "width",
+      "height": "height"
+     }
+    ],
+    "size_box": [
+     1.2,
+     1.0,
+     0.04
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "width": [
+     0.3,
+     4.0
+    ],
+    "height": [
+     0.3,
+     3.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_wood_oak",
+    "trim": "pbr_wood_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "oak",
+     "dark",
+     "pine"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "detail",
+    "panel"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "column_decorative",
+   "name": "Decorative column",
+   "category": "column",
+   "group": "detail",
+   "kits": [
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "column",
+   "description": "A round 12-sided column with plinth and capital: lobbies, atria, reception halls. Takes walls and beams like any column.",
+   "params": {
+    "shape": "round",
+    "size": 0.5,
+    "height": 3.34,
+    "thickness": 0.15,
+    "sides": 12,
+    "base": true,
+    "capital": true,
+    "colour": "",
+    "variant": "",
+    "materials": {},
+    "finish": ""
+   },
+   "ranges": {
+    "size": [
+     0.3,
+     1.0
+    ],
+    "height": [
+     2.4,
+     8.0
+    ],
+    "thickness": [
+     0.1,
+     0.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_concrete_light",
+    "trim": "pbr_metal_painted_beige",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "light",
+     "grey"
+    ],
+    "finish_set": "concrete",
+    "finish_pool": [
+     "clean",
+     "painted",
+     "aggregate"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "decorative",
+    "column"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "structural_cover",
+   "name": "Structural cover",
+   "category": "detail",
+   "group": "detail",
+   "kits": [
+    "corporate",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A boxed casing with a shadow gap, `length` long: hides a beam or duct run. Placed freely over a member; it has no collision.",
+   "params": {
+    "length": 2.4,
+    "width": 0.4,
+    "depth": 0.5,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       "length*0.5",
+       "depth*0.5",
+       0
+      ],
+      "s": [
+       "length",
+       "depth",
+       "width"
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       "length*0.5",
+       0.01,
+       0
+      ],
+      "s": [
+       "length",
+       0.02,
+       "width+0.03"
+      ]
+     }
+    ],
+    "size_box": [
+     2.4,
+     0.5,
+     0.4
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.4,
+     8.0
+    ],
+    "width": [
+     0.1,
+     1.0
+    ],
+    "depth": [
+     0.1,
+     1.0
+    ]
+   },
+   "materials": {
+    "surface": "pbr_drywall_white",
+    "trim": "pbr_metal_painted_grey",
+    "variants": [
+     "clean",
+     "aged"
+    ],
+    "colours": [
+     "white",
+     "cream"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "detail",
+    "cover"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "duct_vent",
+   "name": "Ventilation duct",
+   "category": "duct",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac",
+    "corporate",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "extrude",
+   "description": "A rectangular sheet-steel duct with flanges every 1.2 m, hung from the ceiling line against a wall face (`hang_top`). Resizable length, width and height.",
+   "params": {
+    "profile": "duct",
+    "length": 2.4,
+    "w": 0.5,
+    "h": 0.35,
+    "count": 1,
+    "mount": "top",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "w": [
+     0.15,
+     1.5
+    ],
+    "h": [
+     0.1,
+     1.2
+    ],
+    "count": [
+     1,
+     1
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_galvanised",
+    "detail": "pbr_steel_dark",
+    "trim": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "infrastructure",
+    "duct"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "cable_tray",
+   "name": "Cable tray",
+   "category": "cable",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "extrude",
+   "description": "A U-section steel cable tray with rungs and three cables, hung from the ceiling line against a wall.",
+   "params": {
+    "profile": "tray",
+    "length": 2.4,
+    "w": 0.3,
+    "h": 0.07,
+    "count": 1,
+    "mount": "top",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "w": [
+     0.1,
+     0.8
+    ],
+    "h": [
+     0.04,
+     0.2
+    ],
+    "count": [
+     1,
+     1
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_galvanised",
+    "detail": "pbr_rubber_black",
+    "trim": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "infrastructure",
+    "cable"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "conduit_run",
+   "name": "Electrical conduit",
+   "category": "cable",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac",
+    "corporate",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "extrude",
+   "description": "A bundle of `count` parallel conduits with clamps every 0.6 m, mounted on a wall face at any height (`up`).",
+   "params": {
+    "profile": "conduit",
+    "length": 2.4,
+    "w": 0.0,
+    "h": 0.03,
+    "count": 3,
+    "mount": "mid",
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.3,
+     12.0
+    ],
+    "w": [
+     0.0,
+     0.0
+    ],
+    "h": [
+     0.015,
+     0.1
+    ],
+    "count": [
+     1,
+     8
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_galvanised",
+    "detail": "pbr_steel_dark",
+    "trim": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "infrastructure",
+    "electrical"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "hvac_housing",
+   "name": "HVAC housing",
+   "category": "hvac",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A 1.6 m air-handling unit with louvred panels, a grille and an inlet stub, hung from the ceiling line against a wall.",
+   "params": {
+    "length": 1.6,
+    "depth": 0.9,
+    "height": 0.7,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       "length*0.5",
+       "-height*0.5",
+       "depth*0.5"
+      ],
+      "s": [
+       "length",
+       "height",
+       "depth"
+      ]
+     },
+     {
+      "slot": "detail",
+      "c": [
+       "length*0.2+0.0",
+       "-height*0.5",
+       "depth+0.01"
+      ],
+      "s": [
+       0.35,
+       "height*0.7",
+       0.02
+      ],
+      "repeat": {
+       "axis": 0,
+       "count": 3,
+       "step": 0.3
+      }
+     },
+     {
+      "slot": "trim",
+      "c": [
+       "length*0.5",
+       "-height-0.03",
+       "depth*0.5"
+      ],
+      "s": [
+       "length+0.06",
+       0.06,
+       "depth+0.06"
+      ],
+      "bottom": false
+     },
+     {
+      "slot": "trim",
+      "c": [
+       0.25,
+       "-height*0.5",
+       -0.0
+      ],
+      "s": [
+       0.4,
+       0.3,
+       0.02
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "hang_top",
+      "pos": [
+       "length*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": "length",
+      "height": "height"
+     }
+    ],
+    "size_box": [
+     1.6,
+     0.7,
+     0.9
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "length": [
+     0.8,
+     4.0
+    ],
+    "depth": [
+     0.4,
+     1.5
+    ],
+    "height": [
+     0.4,
+     1.2
+    ]
+   },
+   "materials": {
+    "surface": "pbr_metal_painted_grey",
+    "detail": "pbr_steel_dark",
+    "trim": "pbr_steel_galvanised",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "infrastructure",
+    "hvac"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "utility_panel",
+   "name": "Utility panel",
+   "category": "panel",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac",
+    "corporate",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A wall-mounted electrical or utility cabinet with a door and conduit stubs, `width` by `height`, at any height (`up`).",
+   "params": {
+    "width": 0.6,
+    "height": 0.8,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       "width*0.5",
+       "height*0.5",
+       0.075
+      ],
+      "s": [
+       "width",
+       "height",
+       0.15
+      ]
+     },
+     {
+      "slot": "trim",
+      "c": [
+       "width*0.5",
+       "height*0.5",
+       0.153
+      ],
+      "s": [
+       "width-0.06",
+       "height-0.06",
+       0.012
+      ]
+     },
+     {
+      "slot": "detail",
+      "c": [
+       "width-0.08",
+       "height*0.5",
+       0.162
+      ],
+      "s": [
+       0.03,
+       0.12,
+       0.012
+      ]
+     },
+     {
+      "slot": "detail",
+      "c": [
+       "width*0.5",
+       "height+0.05",
+       0.05
+      ],
+      "s": [
+       0.03,
+       0.1,
+       0.03
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "trim_mid",
+      "pos": [
+       "width*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": "width",
+      "height": "height"
+     }
+    ],
+    "size_box": [
+     0.6,
+     0.9,
+     0.17
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "width": [
+     0.3,
+     1.5
+    ],
+    "height": [
+     0.4,
+     1.5
+    ]
+   },
+   "materials": {
+    "surface": "pbr_metal_painted_grey",
+    "trim": "pbr_metal_painted_grey",
+    "detail": "pbr_steel_dark",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": [
+     "grey",
+     "olive"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "infrastructure",
+    "electrical",
+    "panel"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "pipe_support",
+   "name": "Pipe support",
+   "category": "pipe",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A wall bracket carrying a pipe clamp, `reach` from the wall: supports service pipes on a wall face at any height.",
+   "params": {
+    "reach": 0.12,
+    "boxes": [
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       0.03,
+       0.006
+      ],
+      "s": [
+       0.08,
+       0.14,
+       0.012
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       0,
+       0.065,
+       "reach*0.5"
+      ],
+      "s": [
+       0.03,
+       0.02,
+       "reach"
+      ]
+     },
+     {
+      "slot": "detail",
+      "shape": "cyl",
+      "c": [
+       0,
+       "0.065+0.01",
+       "reach"
+      ],
+      "r": 0.05,
+      "h": 0.04,
+      "sides": 8
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "trim_mid",
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": 0.08,
+      "height": 0.14
+     }
+    ],
+    "size_box": [
+     0.1,
+     0.15,
+     0.2
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "reach": [
+     0.06,
+     0.4
+    ]
+   },
+   "materials": {
+    "surface": "pbr_steel_dark",
+    "detail": "pbr_steel_galvanised",
+    "variants": [
+     "clean",
+     "aged",
+     "rusted"
+    ],
+    "colours": []
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "infrastructure",
+    "pipe"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "access_panel",
+   "name": "Service access panel",
+   "category": "panel",
+   "group": "infrastructure",
+   "kits": [
+    "medtac",
+    "industrial",
+    "corporate",
+    "shared"
+   ],
+   "creation": "procedural",
+   "generator": "boxes",
+   "description": "A flush-framed service hatch with a latch, `width` by `height`, on a wall face at any height.",
+   "params": {
+    "width": 0.5,
+    "height": 0.5,
+    "boxes": [
+     {
+      "slot": "trim",
+      "c": [
+       "width*0.5",
+       "height*0.5",
+       0.008
+      ],
+      "s": [
+       "width+0.06",
+       "height+0.06",
+       0.016
+      ]
+     },
+     {
+      "slot": "surface",
+      "c": [
+       "width*0.5",
+       "height*0.5",
+       0.019
+      ],
+      "s": [
+       "width",
+       "height",
+       0.006
+      ]
+     },
+     {
+      "slot": "detail",
+      "c": [
+       "width*0.82",
+       "height*0.5",
+       0.028
+      ],
+      "s": [
+       0.05,
+       0.05,
+       0.012
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "id": "mount",
+      "kind": "trim_mid",
+      "pos": [
+       "width*0.5",
+       0,
+       0
+      ],
+      "normal": [
+       0,
+       0,
+       -1
+      ],
+      "width": "width+0.06",
+      "height": "height+0.06"
+     }
+    ],
+    "size_box": [
+     0.56,
+     0.56,
+     0.03
+    ],
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {
+    "width": [
+     0.2,
+     1.2
+    ],
+    "height": [
+     0.2,
+     1.2
+    ]
+   },
+   "materials": {
+    "surface": "pbr_metal_painted_white",
+    "trim": "pbr_metal_painted_grey",
+    "detail": "pbr_stainless_brushed",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "white",
+     "grey"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "only_categories": [
+    "wall",
+    "partition"
+   ],
+   "tags": [
+    "infrastructure",
+    "access",
+    "panel"
+   ],
+   "source": "procedural"
+  },
+  {
+   "id": "wall_concrete_kit",
+   "name": "Handcrafted concrete wall section",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_wall_plain_240_h334",
+   "description": "The kit's plain 2.4 m wall panel, 3.34 m high (0.148 m thick), re-materialled from drywall to concrete.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "start",
+     "kind": "wall_end",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.148,
+     "height": 3.34
+    },
+    {
+     "id": "end",
+     "kind": "wall_end",
+     "pos": [
+      2.4,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.148,
+     "height": 3.34
+    },
+    {
+     "id": "base_a",
+     "kind": "wall_base",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "base_b",
+     "kind": "wall_base",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_a",
+     "kind": "wall_top",
+     "pos": [
+      1.2,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_b",
+     "kind": "wall_top",
+     "pos": [
+      1.2,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_inst_wall_plain_240_h334"
+  },
+  {
+   "id": "wall_corner_kit",
+   "name": "Handcrafted corner wall",
+   "category": "corner",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_corner_inside_060_h334",
+   "description": "The kit's square corner: two 0.6 m arms meeting at 90 degrees, vertex at the origin.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": false
+   },
+   "tags": [
+    "structural",
+    "corner",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "a",
+     "kind": "wall_end",
+     "pos": [
+      -0.6,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.148,
+     "height": 3.34
+    },
+    {
+     "id": "b",
+     "kind": "wall_end",
+     "pos": [
+      0,
+      0,
+      0.6
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 0.148,
+     "height": 3.34
+    }
+   ],
+   "source": "kit:kit_inst_corner_inside_060_h334"
+  },
+  {
+   "id": "door_single_kit",
+   "name": "Single door assembly",
+   "category": "door",
+   "group": "opening",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_doorway_single_240_h334",
+   "description": "A 2.4 m wall panel with a framed single-door opening (1.55 x 2.12 m). Does not rotate off the 90 degree grid.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": false
+   },
+   "tags": [
+    "opening",
+    "door",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "start",
+     "kind": "wall_end",
+     "pos": [
+      -1.2,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.154,
+     "height": 3.34
+    },
+    {
+     "id": "end",
+     "kind": "wall_end",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.154,
+     "height": 3.34
+    },
+    {
+     "id": "base_a",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "base_b",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_a",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_b",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_inst_doorway_single_240_h334"
+  },
+  {
+   "id": "door_double_kit",
+   "name": "Double-door assembly",
+   "category": "door",
+   "group": "opening",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_doorway_double_360_h334",
+   "description": "A 3.6 m wall panel with a framed double-door opening (2.4 x 2.12 m).",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": false
+   },
+   "tags": [
+    "opening",
+    "door",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "start",
+     "kind": "wall_end",
+     "pos": [
+      -1.8,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.154,
+     "height": 3.34
+    },
+    {
+     "id": "end",
+     "kind": "wall_end",
+     "pos": [
+      1.8,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.154,
+     "height": 3.34
+    },
+    {
+     "id": "base_a",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 3.6,
+     "height": 0.0
+    },
+    {
+     "id": "base_b",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 3.6,
+     "height": 0.0
+    },
+    {
+     "id": "top_a",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 3.6,
+     "height": 0.0
+    },
+    {
+     "id": "top_b",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 3.6,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_inst_doorway_double_360_h334"
+  },
+  {
+   "id": "window_kit",
+   "name": "Window assembly",
+   "category": "window",
+   "group": "opening",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_window_intact_240_h334",
+   "description": "A 2.4 m wall panel with a glazed 1.2 m window, sill 0.95 m. It is 0.2 m thick: within the thickness tolerance of 0.15 m walls.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {
+    "surface": "pbr_concrete_grey",
+    "variants": [
+     "clean",
+     "aged",
+     "dirty"
+    ],
+    "colours": [
+     "grey",
+     "dark",
+     "light"
+    ]
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": false
+   },
+   "tags": [
+    "opening",
+    "window",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "start",
+     "kind": "wall_end",
+     "pos": [
+      -1.2,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.2,
+     "height": 3.34
+    },
+    {
+     "id": "end",
+     "kind": "wall_end",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.2,
+     "height": 3.34
+    },
+    {
+     "id": "base_a",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "base_b",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_a",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_b",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_inst_window_intact_240_h334"
+  },
+  {
+   "id": "column_concrete_kit",
+   "name": "Structural column",
+   "category": "column",
+   "group": "structural",
+   "kits": [
+    "shared",
+    "medtac",
+    "corporate",
+    "industrial"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_ind_column_concrete_040_h334",
+   "description": "A 0.5 m square concrete column, 3.34 m high. Four wall faces take walls up to its height; the top carries beams.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {
+    "surface": "pbr_concrete_grey"
+   },
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "column",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "px",
+     "kind": "wall_end",
+     "pos": [
+      0.25,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "nx",
+     "kind": "wall_end",
+     "pos": [
+      -0.25,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "pz",
+     "kind": "wall_end",
+     "pos": [
+      0,
+      0,
+      0.25
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "nz",
+     "kind": "wall_end",
+     "pos": [
+      0,
+      0,
+      -0.25
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "top",
+     "kind": "support_top",
+     "pos": [
+      0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ],
+     "width": 0.5,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_ind_column_concrete_040_h334"
+  },
+  {
+   "id": "column_steel_kit",
+   "name": "Steel column (handcrafted)",
+   "category": "column",
+   "group": "structural",
+   "kits": [
+    "industrial",
+    "shared"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_ind_column_steel_025_h334",
+   "description": "A yellow-banded steel column, 0.36 m, 3.34 m high, with four wall faces and a beam seat.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "column",
+    "steel",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "px",
+     "kind": "wall_end",
+     "pos": [
+      0.18,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "nx",
+     "kind": "wall_end",
+     "pos": [
+      -0.18,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "pz",
+     "kind": "wall_end",
+     "pos": [
+      0,
+      0,
+      0.18
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "nz",
+     "kind": "wall_end",
+     "pos": [
+      0,
+      0,
+      -0.18
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 0.15,
+     "height": 3.34,
+     "tags": [
+      "accept_lower"
+     ]
+    },
+    {
+     "id": "top",
+     "kind": "support_top",
+     "pos": [
+      0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ],
+     "width": 0.36,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_ind_column_steel_025_h334"
+  },
+  {
+   "id": "wall_tiled_med_kit",
+   "name": "Tiled clinical wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "medtac"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_med_wall_tiled_240_h334",
+   "description": "A 2.4 m clinical wall with white tile to head height and a painted upper band (0.148 m).",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "clinical",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "start",
+     "kind": "wall_end",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.148,
+     "height": 3.34
+    },
+    {
+     "id": "end",
+     "kind": "wall_end",
+     "pos": [
+      2.4,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.148,
+     "height": 3.34
+    },
+    {
+     "id": "base_a",
+     "kind": "wall_base",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "base_b",
+     "kind": "wall_base",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_a",
+     "kind": "wall_top",
+     "pos": [
+      1.2,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_b",
+     "kind": "wall_top",
+     "pos": [
+      1.2,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_med_wall_tiled_240_h334"
+  },
+  {
+   "id": "partition_glazed_kit",
+   "name": "Glazed partition (handcrafted)",
+   "category": "partition",
+   "group": "wall",
+   "kits": [
+    "medtac",
+    "corporate"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_partition_glazed_240_h334",
+   "description": "A 2.4 m partition with a framed glass band over a solid base (0.148 m).",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": false
+   },
+   "tags": [
+    "interior",
+    "glass",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "start",
+     "kind": "wall_end",
+     "pos": [
+      -1.2,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.148,
+     "height": 3.34
+    },
+    {
+     "id": "end",
+     "kind": "wall_end",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.148,
+     "height": 3.34
+    },
+    {
+     "id": "base_a",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "base_b",
+     "kind": "wall_base",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_a",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_b",
+     "kind": "wall_top",
+     "pos": [
+      0.0,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_inst_partition_glazed_240_h334"
+  },
+  {
+   "id": "wall_cladding_kit",
+   "name": "Industrial cladding wall",
+   "category": "wall",
+   "group": "wall",
+   "kits": [
+    "industrial"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_ind_wall_cladding_240_h334",
+   "description": "A 2.4 m heavy clad wall, 0.3 m thick, two-tone concrete: joins the 0.3 m reinforced walls.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "structural",
+    "industrial",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "start",
+     "kind": "wall_end",
+     "pos": [
+      0.0,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ],
+     "width": 0.3,
+     "height": 3.34
+    },
+    {
+     "id": "end",
+     "kind": "wall_end",
+     "pos": [
+      2.4,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.3,
+     "height": 3.34
+    },
+    {
+     "id": "base_a",
+     "kind": "wall_base",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "base_b",
+     "kind": "wall_base",
+     "pos": [
+      1.2,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_a",
+     "kind": "wall_top",
+     "pos": [
+      1.2,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    },
+    {
+     "id": "top_b",
+     "kind": "wall_top",
+     "pos": [
+      1.2,
+      3.34,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.0
+    }
+   ],
+   "source": "kit:kit_ind_wall_cladding_240_h334"
+  },
+  {
+   "id": "ceiling_grid_kit",
+   "name": "Ceiling grid tile",
+   "category": "ceiling",
+   "group": "floor_ceiling",
+   "kits": [
+    "medtac",
+    "corporate"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_ceiling_grid_240",
+   "description": "A 2.4 m square ceiling-grid module with tiles, 3 cm thick, origin at its corner. Placed under a slab or between walls with place_at.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "ceiling",
+    "suspended",
+    "handcrafted"
+   ],
+   "sockets": [],
+   "source": "kit:kit_inst_ceiling_grid_240"
+  },
+  {
+   "id": "duct_straight_kit",
+   "name": "Ventilation duct (handcrafted)",
+   "category": "duct",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_ind_duct_straight_240",
+   "description": "A 2.4 m round-cornered duct with flanges, hung from the ceiling line against a wall.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "infrastructure",
+    "duct",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "mount",
+     "kind": "hang_top",
+     "pos": [
+      1.2,
+      0.166,
+      -0.216
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.332
+    }
+   ],
+   "source": "kit:kit_ind_duct_straight_240"
+  },
+  {
+   "id": "cabletray_kit",
+   "name": "Cable tray (handcrafted)",
+   "category": "cable",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_cabletray_240",
+   "description": "A 2.4 m cable tray with cables, mounted on a wall face at any height.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "infrastructure",
+    "cable",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "mount",
+     "kind": "trim_mid",
+     "pos": [
+      1.2,
+      0.0,
+      -0.154
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.06
+    }
+   ],
+   "source": "kit:kit_inst_cabletray_240"
+  },
+  {
+   "id": "pipe_straight_kit",
+   "name": "Service pipe (handcrafted)",
+   "category": "pipe",
+   "group": "infrastructure",
+   "kits": [
+    "industrial",
+    "medtac"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_ind_pipe_straight_240",
+   "description": "A 2.4 m, 0.14 m service pipe, mounted on a wall face at any height.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "infrastructure",
+    "pipe",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "mount",
+     "kind": "trim_mid",
+     "pos": [
+      1.2,
+      -0.0695,
+      -0.0695
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.139
+    }
+   ],
+   "source": "kit:kit_ind_pipe_straight_240"
+  },
+  {
+   "id": "trim_crashrail_kit",
+   "name": "Crash rail",
+   "category": "trim",
+   "group": "detail",
+   "kits": [
+    "medtac"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_med_trim_crashrail_240",
+   "description": "A 2.4 m corridor crash rail at 0.855 m: mounts on a wall face with `up` = 0.855.",
+   "params": {
+    "colour": "",
+    "variant": "",
+    "materials": {}
+   },
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "trim",
+    "clinical",
+    "handcrafted"
+   ],
+   "sockets": [
+    {
+     "id": "mount",
+     "kind": "trim_mid",
+     "pos": [
+      1.2,
+      0.855,
+      0.0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "width": 2.4,
+     "height": 0.09
+    }
+   ],
+   "source": "kit:kit_med_trim_crashrail_240"
+  },
+  {
+   "id": "light_panel_kit",
+   "name": "Ceiling light panel",
+   "category": "light",
+   "group": "detail",
+   "kits": [
+    "medtac",
+    "corporate",
+    "industrial",
+    "shared"
+   ],
+   "creation": "handcrafted",
+   "generator": "kit",
+   "kit": "kit_inst_light_panel_060",
+   "description": "A 0.6 m recessed light panel with its lamp. Decorative: placed freely on a ceiling, no sockets.",
+   "params": {},
+   "ranges": {},
+   "materials": {},
+   "rotation": {
+    "snap_deg": 90,
+    "free": true
+   },
+   "tags": [
+    "light",
+    "handcrafted"
+   ],
+   "sockets": [],
+   "source": "kit:kit_inst_light_panel_060"
+  }
+ ],
+ "assemblies": [
+  {
+   "id": "frame_bay",
+   "name": "Reinforced structural frame bay",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac"
+   ],
+   "description": "Two columns carrying a reinforced beam: the repeating bay of a hall or plant. `span` is the column spacing.",
+   "params": {
+    "span": 6.0,
+    "height": 3.34
+   },
+   "parts": [
+    {
+     "key": "col_a",
+     "comp": "column_concrete",
+     "params": {
+      "height": "=height"
+     },
+     "at": {
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "key": "beam",
+     "comp": "beam_reinforced",
+     "params": {
+      "length": "=span"
+     },
+     "snap": {
+      "to": "col_a",
+      "socket": "seat_start",
+      "to_socket": "top",
+      "opts": {}
+     }
+    },
+    {
+     "key": "col_b",
+     "comp": "column_concrete",
+     "params": {
+      "height": "=height"
+     },
+     "snap": {
+      "to": "beam",
+      "socket": "top",
+      "to_socket": "seat_end",
+      "opts": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "stairwell",
+   "name": "Stairwell assembly",
+   "kits": [
+    "shared",
+    "industrial",
+    "medtac",
+    "corporate"
+   ],
+   "description": "A landing, a concrete flight, an upper landing at `rise` and railings on the flight and the upper landing. Heading +x from the lower landing.",
+   "params": {
+    "rise": 3.0,
+    "width": 1.2
+   },
+   "parts": [
+    {
+     "key": "lo",
+     "comp": "landing_slab",
+     "params": {
+      "elevation": 0.0,
+      "pattern": "none"
+     },
+     "at": {
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "key": "flight",
+     "comp": "stair_concrete",
+     "params": {
+      "rise": "=rise",
+      "width": "=width"
+     },
+     "snap": {
+      "to": "lo",
+      "socket": "bottom",
+      "to_socket": "edge_1",
+      "opts": {}
+     }
+    },
+    {
+     "key": "hi",
+     "comp": "landing_slab",
+     "params": {
+      "elevation": "=rise",
+      "pattern": "none"
+     },
+     "snap": {
+      "to": "flight",
+      "socket": "edge_3",
+      "to_socket": "top",
+      "opts": {}
+     }
+    },
+    {
+     "key": "rail_n",
+     "comp": "railing_standard",
+     "params": {
+      "length": 1.5
+     },
+     "snap": {
+      "to": "hi",
+      "socket": "rail_base",
+      "to_socket": "rail_0",
+      "opts": {}
+     }
+    },
+    {
+     "key": "rail_e",
+     "comp": "railing_standard",
+     "params": {
+      "length": 1.5
+     },
+     "snap": {
+      "to": "hi",
+      "socket": "rail_base",
+      "to_socket": "rail_1",
+      "opts": {}
+     }
+    },
+    {
+     "key": "rail_s",
+     "comp": "railing_standard",
+     "params": {
+      "length": 1.5
+     },
+     "snap": {
+      "to": "hi",
+      "socket": "rail_base",
+      "to_socket": "rail_2",
+      "opts": {}
+     }
+    },
+    {
+     "key": "rail_fl",
+     "comp": "railing_standard",
+     "params": {
+      "length": "=0.28*round(rise/0.18)",
+      "rise": "=rise"
+     },
+     "at": {
+      "pos": [
+       0.75,
+       0,
+       "=width*0.5"
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "key": "rail_fr",
+     "comp": "railing_standard",
+     "params": {
+      "length": "=0.28*round(rise/0.18)",
+      "rise": "=rise"
+     },
+     "at": {
+      "pos": [
+       0.75,
+       0,
+       "=-width*0.5+0.06"
+      ],
+      "yaw": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "glass_corner",
+   "name": "Glazed corner bay",
+   "kits": [
+    "medtac",
+    "corporate"
+   ],
+   "description": "Two glass partitions meeting at a square corner: reception counters, meeting rooms, observation galleries.",
+   "params": {
+    "length_a": 4.4,
+    "length_b": 4.4
+   },
+   "parts": [
+    {
+     "key": "a",
+     "comp": "partition_glass",
+     "params": {
+      "length": "=length_a"
+     },
+     "at": {
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "key": "c",
+     "comp": "wall_corner_concrete",
+     "params": {
+      "angle": 90.0,
+      "arm": 0.4,
+      "thickness": 0.12
+     },
+     "snap": {
+      "to": "a",
+      "socket": "a",
+      "to_socket": "end",
+      "opts": {}
+     }
+    },
+    {
+     "key": "b",
+     "comp": "partition_glass",
+     "params": {
+      "length": "=length_b"
+     },
+     "snap": {
+      "to": "c",
+      "socket": "start",
+      "to_socket": "b",
+      "opts": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "window_assembly",
+   "name": "Window and frame assembly",
+   "kits": [
+    "shared",
+    "corporate",
+    "medtac"
+   ],
+   "description": "A wall with a framed window opening, a projecting sill under it, skirting and cornice along its inside face.",
+   "params": {
+    "length": 4.0
+   },
+   "parts": [
+    {
+     "key": "wall",
+     "comp": "wall_window_opening",
+     "params": {
+      "length": "=length"
+     },
+     "at": {
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "key": "sill",
+     "comp": "window_sill",
+     "params": {
+      "length": 1.9
+     },
+     "snap": {
+      "to": "wall",
+      "socket": "mount",
+      "to_socket": "face_mid_a",
+      "opts": {
+       "up": 0.86
+      }
+     }
+    },
+    {
+     "key": "skirt",
+     "comp": "trim_skirting",
+     "params": {
+      "length": "=length"
+     },
+     "snap": {
+      "to": "wall",
+      "socket": "mount",
+      "to_socket": "face_base_a",
+      "opts": {}
+     }
+    },
+    {
+     "key": "cornice",
+     "comp": "trim_cornice",
+     "params": {
+      "length": "=length"
+     },
+     "snap": {
+      "to": "wall",
+      "socket": "mount",
+      "to_socket": "face_top_a",
+      "opts": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "containment_airlock",
+   "name": "Containment airlock",
+   "kits": [
+    "medtac"
+   ],
+   "description": "A closed rectangular cell, 3.0 by 2.4 m on its centrelines, with a containment door in each long wall: two walls, four corners and two side walls snapped into a ring.",
+   "params": {},
+   "parts": [
+    {
+     "key": "a",
+     "comp": "door_containment",
+     "params": {
+      "length": 1.8
+     },
+     "at": {
+      "pos": [
+       0.6,
+       0,
+       0
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "key": "c1",
+     "comp": "wall_corner_concrete",
+     "params": {
+      "angle": 90.0,
+      "arm": 0.6
+     },
+     "snap": {
+      "to": "a",
+      "socket": "a",
+      "to_socket": "end",
+      "opts": {}
+     }
+    },
+    {
+     "key": "s1",
+     "comp": "wall_concrete_variable",
+     "params": {
+      "length": 1.2
+     },
+     "snap": {
+      "to": "c1",
+      "socket": "start",
+      "to_socket": "b",
+      "opts": {}
+     }
+    },
+    {
+     "key": "c2",
+     "comp": "wall_corner_concrete",
+     "params": {
+      "angle": 90.0,
+      "arm": 0.6
+     },
+     "snap": {
+      "to": "s1",
+      "socket": "a",
+      "to_socket": "end",
+      "opts": {}
+     }
+    },
+    {
+     "key": "b",
+     "comp": "door_containment",
+     "params": {
+      "length": 1.8
+     },
+     "snap": {
+      "to": "c2",
+      "socket": "start",
+      "to_socket": "b",
+      "opts": {}
+     }
+    },
+    {
+     "key": "c3",
+     "comp": "wall_corner_concrete",
+     "params": {
+      "angle": 90.0,
+      "arm": 0.6
+     },
+     "snap": {
+      "to": "b",
+      "socket": "a",
+      "to_socket": "end",
+      "opts": {}
+     }
+    },
+    {
+     "key": "s2",
+     "comp": "wall_concrete_variable",
+     "params": {
+      "length": 1.2
+     },
+     "snap": {
+      "to": "c3",
+      "socket": "start",
+      "to_socket": "b",
+      "opts": {}
+     }
+    },
+    {
+     "key": "c4",
+     "comp": "wall_corner_concrete",
+     "params": {
+      "angle": 90.0,
+      "arm": 0.6
+     },
+     "snap": {
+      "to": "s2",
+      "socket": "a",
+      "to_socket": "end",
+      "opts": {}
+     }
+    }
+   ],
+   "connect": [
+    [
+     "c4",
+     "b",
+     "a",
+     "start"
+    ]
+   ]
+  }
+ ]
+}

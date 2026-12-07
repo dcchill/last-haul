@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_3iph0"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_dwamw"]
+
+[resource]
+script = ExtResource("1_3iph0")
+id = "ceiling_access_panel"
+display_name = "Ceiling access panel"
+description = "A 0.6 m hinged access hatch with frame and latch, set in the underside of a ceiling slab (place it at the slab's underside)."
+category = "panel"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": [0.0, -0.01, 0.0],
+"s": ["width+0.08", 0.02, "depth+0.08"],
+"slot": "trim"
+}, {
+"c": [0.0, -0.025, 0.0],
+"s": ["width", 0.01, "depth"],
+"slot": "surface"
+}, {
+"c": ["width*0.3", -0.036, 0.0],
+"s": [0.06, 0.012, 0.03],
+"slot": "detail"
+}],
+"colour": "",
+"depth": 0.6,
+"materials": {},
+"size_box": [0.7, 0.04, 0.7],
+"variant": "",
+"width": 0.6
+}
+ranges = {
+"depth": [0.3, 1.2],
+"width": [0.3, 1.2]
+}
+materials = {
+"colours": ["white"],
+"detail": "pbr_stainless_brushed",
+"surface": "pbr_drywall_white",
+"trim": "pbr_metal_painted_white",
+"variants": ["clean", "aged"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("ceiling", "access", "detail")
+group = "floor_ceiling"
+kits = PackedStringArray("medtac", "corporate", "industrial")
+source = "procedural"

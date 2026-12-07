@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_bs88h"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_bxbwo"]
+
+[resource]
+script = ExtResource("1_bs88h")
+id = "partition_glass"
+display_name = "Glass partition"
+description = "A glazed partition on a solid base band: one long window of `mullions` equal panes. Observation corridors, conference rooms, reception."
+category = "partition"
+generator = "wall"
+params = {
+"colour": "",
+"damage": 0.0,
+"finish": "",
+"height": 3.34,
+"height_end": 0.0,
+"joint_spacing": 0.0,
+"length": 4.0,
+"materials": {},
+"openings": [{
+"height": 2.1,
+"kind": "window",
+"mullions": 2.0,
+"sill": 0.9,
+"width": 3.6,
+"x": "c"
+}],
+"pitch": 0.0,
+"style": "plain",
+"thickness": 0.12,
+"thickness_end": 0.0,
+"top_profile": [],
+"variant": "",
+"variation_seed": 0.0
+}
+ranges = {
+"height": [3.2, 6.0],
+"joint_spacing": [0.0, 3.0],
+"length": [3.8, 12.0],
+"pitch": [0.0, 4.0],
+"thickness": [0.08, 0.2]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["white", "cream", "grey"],
+"detail": "pbr_stainless_brushed",
+"finish_pool": ["clean", "aged", "stained", "damaged"],
+"finish_set": "drywall",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_metal_painted_grey",
+"surface": "pbr_drywall_white",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("interior", "glass", "partition")
+group = "wall"
+kits = PackedStringArray("medtac", "corporate")
+source = "procedural"

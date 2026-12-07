@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_yjss7"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_26m0w"]
+
+[resource]
+script = ExtResource("1_yjss7")
+id = "trim_skirting"
+display_name = "Wall skirting"
+description = "A 0.12 m skirting board that mounts on a wall face at floor level. Decorative: no collision."
+category = "trim"
+generator = "trim"
+params = {
+"colour": "",
+"depth": 0.03,
+"height": 0.12,
+"length": 2.4,
+"materials": {},
+"mount": "base",
+"variant": ""
+}
+ranges = {
+"depth": [0.01, 0.1],
+"height": [0.04, 0.4],
+"length": [0.2, 12.0]
+}
+materials = {
+"trim": "pbr_metal_painted_grey"
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("trim")
+group = "detail"
+kits = PackedStringArray("shared", "corporate", "medtac")
+source = "procedural"

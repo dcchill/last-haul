@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_qrg4b"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_lttab"]
+
+[resource]
+script = ExtResource("1_qrg4b")
+id = "stair_concrete"
+display_name = "Concrete staircase"
+description = "A solid cast flight with a 0.25 m soffit: fire stairs and main stairwells."
+category = "stair"
+generator = "stair"
+params = {
+"colour": "",
+"finish": "",
+"materials": {},
+"rise": 3.0,
+"style": "concrete",
+"tread": 0.28,
+"variant": "",
+"width": 1.2
+}
+ranges = {
+"rise": [0.5, 8.0],
+"tread": [0.2, 0.4],
+"width": [0.7, 3.0]
+}
+materials = {
+"colours": ["grey", "dark", "light"],
+"finish_pool": ["clean", "aggregate", "cracked"],
+"finish_set": "concrete",
+"surface": "pbr_concrete_grey",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("stair", "concrete")
+group = "stair"
+kits = PackedStringArray("shared", "corporate", "medtac", "industrial")
+source = "procedural"

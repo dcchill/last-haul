@@ -1,0 +1,24 @@
+{
+ "_comment": "A new socket kind and a finish row. pair: the kind it joins; layer: structural|architectural|decorative; match: point|line|mount|face.",
+ "socket_kinds": {
+  "my_kind": {
+   "pair": "my_kind_mate",
+   "layer": "decorative",
+   "match": "mount",
+   "tol": 0.02,
+   "check": "",
+   "level": "free",
+   "role": "describe"
+  }
+ },
+ "finishes": {
+  "concrete": {
+   "my_finish": {
+    "family": "concrete",
+    "colour": "grey",
+    "variant": "clean",
+    "overlays": []
+   }
+  }
+ }
+}

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_ssffy"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_0a1jm"]
+
+[resource]
+script = ExtResource("1_ssffy")
+id = "floor_ramp_transition"
+display_name = "Floor ramp transition"
+description = "A short ramp slab that rises `rise` metres along x: the transition between two floor elevations (a threshold, a loading dock, a raised lab)."
+category = "floor"
+generator = "floor"
+params = {
+"colour": "",
+"elevation": 0.0,
+"finish": "",
+"inset": 0.0,
+"materials": {},
+"outline": [],
+"pattern": "none",
+"pitch": 0.0,
+"rise": 0.3,
+"size": [2.0, 1.6],
+"thickness": 0.12,
+"variant": ""
+}
+ranges = {
+"elevation": [-1.0, 12.0],
+"inset": [0.0, 0.5],
+"pitch": [0.0, 2.0],
+"rise": [-2.0, 2.0],
+"thickness": [0.03, 1.5]
+}
+materials = {
+"colours": ["dark", "grey"],
+"finish_pool": ["clean", "worn", "stained", "cracked"],
+"finish_set": "floor",
+"floor": "pbr_concrete_dark",
+"surface": "pbr_concrete_dark",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("floor", "transition", "ramp")
+group = "floor_ceiling"
+kits = PackedStringArray("shared", "medtac", "industrial")
+source = "procedural"

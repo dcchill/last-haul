@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_qhxo3"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_ssl4w"]
+
+[resource]
+script = ExtResource("1_qhxo3")
+id = "wall_tee_concrete"
+display_name = "Wall tee"
+description = "A through wall of two arms with a branch stub leaving its face at right angles: a partition meets a wall without a post. Sockets a and b along the wall, c on the branch."
+category = "tee"
+generator = "tee"
+params = {
+"arm": 0.6,
+"colour": "",
+"finish": "",
+"height": 3.34,
+"materials": {},
+"thickness": 0.15,
+"variant": ""
+}
+ranges = {
+"arm": [0.3, 3.0],
+"height": [2.4, 6.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["grey", "dark", "light"],
+"detail": "pbr_metal_painted_grey",
+"finish_pool": ["clean", "painted", "aggregate", "water_damaged", "cracked", "repaired"],
+"finish_set": "concrete",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_metal_painted_grey",
+"surface": "pbr_concrete_grey",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "junction", "tee")
+group = "structural"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "procedural"

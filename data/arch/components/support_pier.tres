@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_smvce"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_ky0ih"]
+
+[resource]
+script = ExtResource("1_smvce")
+id = "support_pier"
+display_name = "Structural pier"
+description = "A squat concrete pier with a plinth and cap: a heavy support taking walls on four faces and a beam on top. Resizable (`size`, `height`)."
+category = "support"
+generator = "boxes"
+params = {
+"boxes": [{
+"bottom": false,
+"c": [0.0, "height*0.5", 0.0],
+"s": ["size", "height", "size"],
+"slot": "surface",
+"solid": true
+}, {
+"bottom": false,
+"c": [0.0, 0.15, 0.0],
+"s": ["size+0.1", 0.3, "size+0.1"],
+"slot": "trim"
+}, {
+"bottom": false,
+"c": [0.0, "height-0.1", 0.0],
+"s": ["size+0.1", 0.2, "size+0.1"],
+"slot": "trim"
+}],
+"colour": "",
+"finish": "",
+"height": 3.34,
+"materials": {},
+"size": 0.6,
+"size_box": [0.6, 3.34, 0.6],
+"sockets": [{
+"height": "height",
+"id": "px",
+"kind": "wall_end",
+"normal": [1.0, 0.0, 0.0],
+"pos": ["size*0.5", 0.0, 0.0],
+"tags": ["accept_lower"],
+"width": "thickness"
+}, {
+"height": "height",
+"id": "nx",
+"kind": "wall_end",
+"normal": [-1.0, 0.0, 0.0],
+"pos": ["-size*0.5", 0.0, 0.0],
+"tags": ["accept_lower"],
+"width": "thickness"
+}, {
+"height": "height",
+"id": "pz",
+"kind": "wall_end",
+"normal": [0.0, 0.0, 1.0],
+"pos": [0.0, 0.0, "size*0.5"],
+"tags": ["accept_lower"],
+"width": "thickness"
+}, {
+"height": "height",
+"id": "nz",
+"kind": "wall_end",
+"normal": [0.0, 0.0, -1.0],
+"pos": [0.0, 0.0, "-size*0.5"],
+"tags": ["accept_lower"],
+"width": "thickness"
+}, {
+"height": 0.0,
+"id": "top",
+"kind": "support_top",
+"normal": [0.0, 1.0, 0.0],
+"pos": [0.0, "height", 0.0],
+"width": "size"
+}],
+"thickness": 0.15,
+"variant": ""
+}
+ranges = {
+"height": [2.4, 8.0],
+"size": [0.3, 1.5],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["grey", "dark", "light"],
+"detail": "pbr_metal_painted_grey",
+"finish_pool": ["clean", "painted", "aggregate", "water_damaged", "cracked", "repaired"],
+"finish_set": "concrete",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_metal_painted_grey",
+"surface": "pbr_concrete_grey",
+"trim": "pbr_concrete_dark",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "concrete", "support")
+group = "structural"
+kits = PackedStringArray("shared", "industrial")
+source = "procedural"
