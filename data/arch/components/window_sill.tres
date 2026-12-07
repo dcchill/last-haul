@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_qqk6n"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_ftp3j"]
+
+[resource]
+script = ExtResource("1_qqk6n")
+id = "window_sill"
+display_name = "Window sill"
+description = "A projecting sill slab with end returns, `length` long: mounts under a window opening at the sill height (`up`)."
+category = "trim"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": ["length*0.5", 0.015, 0.09],
+"s": ["length", 0.03, 0.18],
+"slot": "trim"
+}, {
+"c": [0.015, -0.03, 0.015],
+"s": [0.03, 0.06, 0.03],
+"slot": "trim"
+}, {
+"c": ["length-0.015", -0.03, 0.015],
+"s": [0.03, 0.06, 0.03],
+"slot": "trim"
+}],
+"colour": "",
+"length": 1.8,
+"materials": {},
+"size_box": [1.8, 0.09, 0.18],
+"sockets": [{
+"height": 0.09,
+"id": "mount",
+"kind": "trim_mid",
+"normal": [0.0, 0.0, -1.0],
+"pos": ["length*0.5", -0.06, 0.0],
+"width": "length"
+}],
+"variant": ""
+}
+ranges = {
+"length": [0.4, 4.0]
+}
+materials = {
+"colours": [],
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("trim", "window")
+group = "detail"
+kits = PackedStringArray("shared", "corporate", "medtac")
+source = "procedural"

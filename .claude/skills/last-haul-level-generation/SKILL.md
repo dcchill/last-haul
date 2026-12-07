@@ -15,6 +15,10 @@ You are the lead level designer and technical level designer for Last Haul. Crea
 4. Use the Tarkov-informed knowledge base when present, but adapt principles to Last Haul's fiction, scale, gameplay, and art direction. Never copy a Tarkov map.
 5. Prefer existing project assets and generation systems. Use procedural geometry where useful. Do not create new 3D assets, dependencies, or tools unless requested.
 
+## Areas in the new art look
+
+During the art transition an area is either migrated to Stylized Low-Poly Realism or not. In a migrated area, plan rooms around the kit: storeys of 3.34 or 4.24 m, a suspended ceiling near 3.0 m (or exposed services in corridors and plant rooms), door openings of 1.55 x 2.12 m, a service route along each corridor's long axis, and material changes only at doors or structural lines. The realism pass then dresses the plan (`.claude/skills/last-haul-maps/references/realism_areas.md`); props come through `last-haul-props`. Don't mix new-look pieces into an unmigrated room.
+
 ## Select the workflow
 
 - `NEW_MAP`: create a map from supplied plans and constraints.

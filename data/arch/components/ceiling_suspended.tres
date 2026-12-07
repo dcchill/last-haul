@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_libjt"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_h7qdy"]
+
+[resource]
+script = ExtResource("1_libjt")
+id = "ceiling_suspended"
+display_name = "Suspended ceiling"
+description = "A tile-grid ceiling hung below the wall head at `height` (2.7 m), 7.5 cm clear of the walls, on a 0.6 m grid. Its edges are ceiling_hang sockets: they meet a wall head without a level check."
+category = "ceiling"
+generator = "ceiling"
+params = {
+"colour": "",
+"finish": "",
+"height": 2.7,
+"height_end": 0.0,
+"inset": 0.075,
+"materials": {},
+"outline": [],
+"size": [4.0, 4.0],
+"style": "suspended",
+"thickness": 0.04,
+"variant": ""
+}
+ranges = {
+"height": [2.0, 8.0],
+"height_end": [0.0, 8.0],
+"inset": [0.0, 0.5],
+"thickness": [0.03, 0.6]
+}
+materials = {
+"colours": ["white", "cream"],
+"detail": "pbr_metal_painted_grey",
+"finish_pool": ["clean", "aged", "stained", "damaged"],
+"finish_set": "drywall",
+"surface": "pbr_drywall_white",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("ceiling", "suspended")
+group = "floor_ceiling"
+kits = PackedStringArray("medtac", "corporate")
+source = "procedural"

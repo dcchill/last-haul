@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_avww5"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_i15dq"]
+
+[sub_resource type="Resource" id="Resource_1yq21"]
+script = ExtResource("2_i15dq")
+id = "start"
+kind = "wall_end"
+position = Vector3(-1.2, 0, 0)
+normal = Vector3(-1, 0, 0)
+width = 0.2
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bd0uw"]
+script = ExtResource("2_i15dq")
+id = "end"
+kind = "wall_end"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.2
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_slnut"]
+script = ExtResource("2_i15dq")
+id = "base_a"
+kind = "wall_base"
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d4rh0"]
+script = ExtResource("2_i15dq")
+id = "base_b"
+kind = "wall_base"
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jjs6d"]
+script = ExtResource("2_i15dq")
+id = "top_a"
+kind = "wall_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_003hv"]
+script = ExtResource("2_i15dq")
+id = "top_b"
+kind = "wall_top"
+position = Vector3(0, 3.34, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_avww5")
+id = "window_kit"
+display_name = "Window assembly"
+description = "A 2.4 m wall panel with a glazed 1.2 m window, sill 0.95 m. It is 0.2 m thick: within the thickness tolerance of 0.15 m walls."
+category = "window"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_inst_window_intact_240_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+materials = {
+"colours": ["grey", "dark", "light"],
+"surface": "pbr_concrete_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+sockets = Array[ExtResource("2_i15dq")]([SubResource("Resource_1yq21"), SubResource("Resource_bd0uw"), SubResource("Resource_slnut"), SubResource("Resource_d4rh0"), SubResource("Resource_jjs6d"), SubResource("Resource_003hv")])
+boxes = [[Vector3(-0.9, 1.67, 0), Vector3(0.6, 3.34, 0.12)], [Vector3(0.9, 1.67, 0), Vector3(0.6, 3.34, 0.12)], [Vector3(0, 0.475, 0), Vector3(1.2, 0.95, 0.12)], [Vector3(0, 2.845, 0), Vector3(1.2, 0.99, 0.12)], [Vector3(0, 1.65, 0), Vector3(1.1, 1.3, 0.02)]]
+size = Vector3(2.4, 3.34, 0.2)
+only_categories = PackedStringArray()
+tags = PackedStringArray("opening", "window", "handcrafted")
+group = "opening"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "kit:kit_inst_window_intact_240_h334"

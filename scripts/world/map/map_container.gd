@@ -18,8 +18,14 @@ extends MapPiece
 func _preview() -> Node3D:
 	return prop_preview(kind)
 
+## A wear level ("abandoned") rematerials the prop onto the PBR library; empty keeps its look.
+@export var remat := ""
+
 func emit(zone: Zone) -> void:
-	zone.container_at(host(zone), kind, host_xform(zone), label, table)
+	var lc := zone.container_at(host(zone), kind, host_xform(zone), label, table)
+	if remat != "" and lc != null:
+		lc.remat = remat
+		PbrRemat.apply(lc.get_parent(), remat)
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var out := kind_problem(kind)

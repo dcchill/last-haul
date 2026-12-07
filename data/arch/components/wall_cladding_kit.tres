@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_y5urq"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_ccdip"]
+
+[sub_resource type="Resource" id="Resource_sn3ov"]
+script = ExtResource("2_ccdip")
+id = "start"
+kind = "wall_end"
+normal = Vector3(-1, 0, 0)
+width = 0.3
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_repd7"]
+script = ExtResource("2_ccdip")
+id = "end"
+kind = "wall_end"
+position = Vector3(2.4, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.3
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c3pdn"]
+script = ExtResource("2_ccdip")
+id = "base_a"
+kind = "wall_base"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6x1vy"]
+script = ExtResource("2_ccdip")
+id = "base_b"
+kind = "wall_base"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4ky57"]
+script = ExtResource("2_ccdip")
+id = "top_a"
+kind = "wall_top"
+position = Vector3(1.2, 3.34, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gvssl"]
+script = ExtResource("2_ccdip")
+id = "top_b"
+kind = "wall_top"
+position = Vector3(1.2, 3.34, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_y5urq")
+id = "wall_cladding_kit"
+display_name = "Industrial cladding wall"
+description = "A 2.4 m heavy clad wall, 0.3 m thick, two-tone concrete: joins the 0.3 m reinforced walls."
+category = "wall"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_ind_wall_cladding_240_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+sockets = Array[ExtResource("2_ccdip")]([SubResource("Resource_sn3ov"), SubResource("Resource_repd7"), SubResource("Resource_c3pdn"), SubResource("Resource_6x1vy"), SubResource("Resource_4ky57"), SubResource("Resource_gvssl")])
+boxes = [[Vector3(1.2, 1.67, 0), Vector3(2.4, 3.34, 0.3)]]
+size = Vector3(2.4, 3.34, 0.335)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "industrial", "handcrafted")
+group = "wall"
+kits = PackedStringArray("industrial")
+source = "kit:kit_ind_wall_cladding_240_h334"

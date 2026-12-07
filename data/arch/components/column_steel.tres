@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_jali6"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_dcggr"]
+
+[resource]
+script = ExtResource("1_jali6")
+id = "column_steel"
+display_name = "Steel H-column"
+description = "A steel H-section column with base and cap plates. Takes walls up to its height on four faces; the top carries beams."
+category = "column"
+generator = "column"
+params = {
+"base": false,
+"capital": false,
+"colour": "",
+"finish": "",
+"height": 3.34,
+"materials": {},
+"shape": "h",
+"sides": 12.0,
+"size": 0.3,
+"thickness": 0.15,
+"variant": ""
+}
+ranges = {
+"height": [2.4, 8.0],
+"size": [0.15, 0.8],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"colours": [],
+"detail": "pbr_steel_dark",
+"finish_pool": ["clean", "aged", "rusted", "painted"],
+"finish_set": "metal",
+"surface": "pbr_steel_dark",
+"trim": "pbr_steel_galvanised",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "steel", "column")
+group = "structural"
+kits = PackedStringArray("shared", "industrial")
+source = "procedural"

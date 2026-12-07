@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_o2ftn"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_3l0wp"]
+
+[sub_resource type="Resource" id="Resource_y3c47"]
+script = ExtResource("2_3l0wp")
+id = "a"
+kind = "wall_end"
+position = Vector3(-0.6, 0, 0)
+normal = Vector3(-1, 0, 0)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f1fqm"]
+script = ExtResource("2_3l0wp")
+id = "b"
+kind = "wall_end"
+position = Vector3(0, 0, 0.6)
+normal = Vector3(0, 0, 1)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_o2ftn")
+id = "wall_corner_kit"
+display_name = "Handcrafted corner wall"
+description = "The kit's square corner: two 0.6 m arms meeting at 90 degrees, vertex at the origin."
+category = "corner"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_inst_corner_inside_060_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+materials = {
+"colours": ["grey", "dark", "light"],
+"surface": "pbr_concrete_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+sockets = Array[ExtResource("2_3l0wp")]([SubResource("Resource_y3c47"), SubResource("Resource_f1fqm")])
+boxes = [[Vector3(-0.3, 1.67, 0), Vector3(0.6, 3.34, 0.12)], [Vector3(0, 1.67, 0.3), Vector3(0.12, 3.34, 0.6)]]
+size = Vector3(0.674, 3.34, 0.674)
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "corner", "handcrafted")
+group = "structural"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "kit:kit_inst_corner_inside_060_h334"

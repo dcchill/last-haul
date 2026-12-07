@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_yhjqd"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_pxu4y"]
+
+[resource]
+script = ExtResource("1_yhjqd")
+id = "wall_security"
+display_name = "Reinforced security wall"
+description = "A 0.4 m dark concrete wall with riveted steel plate seams: vaults, armouries and containment cells."
+category = "wall"
+generator = "wall"
+params = {
+"colour": "",
+"damage": 0.0,
+"finish": "",
+"height": 3.34,
+"height_end": 0.0,
+"joint_spacing": 0.0,
+"length": 4.8,
+"materials": {},
+"openings": [],
+"pitch": 1.2,
+"style": "plated",
+"thickness": 0.4,
+"thickness_end": 0.0,
+"top_profile": [],
+"variant": "",
+"variation_seed": 0.0
+}
+ranges = {
+"damage": [0.0, 1.0],
+"height": [2.4, 6.0],
+"height_end": [0.0, 6.0],
+"joint_spacing": [0.0, 3.0],
+"length": [0.3, 12.0],
+"pitch": [0.0, 4.0],
+"thickness": [0.1, 0.5],
+"thickness_end": [0.0, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["dark", "grey"],
+"detail": "pbr_steel_dark",
+"finish_pool": ["clean", "painted", "aggregate", "water_damaged", "cracked", "repaired"],
+"finish_set": "concrete",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_metal_painted_grey",
+"surface": "pbr_concrete_dark",
+"trim": "pbr_steel_dark",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "concrete", "security")
+group = "wall"
+kits = PackedStringArray("medtac", "industrial")
+source = "procedural"

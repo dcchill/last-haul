@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_supfi"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_uaen7"]
+
+[resource]
+script = ExtResource("1_supfi")
+id = "light_panel_kit"
+display_name = "Ceiling light panel"
+description = "A 0.6 m recessed light panel with its lamp. Decorative: placed freely on a ceiling, no sockets."
+category = "light"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_inst_light_panel_060"
+size = Vector3(0.574, 0.014, 0.574)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("light", "handcrafted")
+group = "detail"
+kits = PackedStringArray("medtac", "corporate", "industrial", "shared")
+source = "kit:kit_inst_light_panel_060"

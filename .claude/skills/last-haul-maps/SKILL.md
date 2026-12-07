@@ -7,6 +7,13 @@ description: Creates and checks Last Haul maps, and the props they need, in the 
 
 The goal is that a player cannot tell which parts of the map are new. The look is **grimy, desaturated, PS2-era survival horror**: familiar places that are wrong, abandoned mid-use. It comes from restrained geometry, weathered photo textures and atmosphere together. Most mistakes come from solving a look problem locally (a new material, a brighter light, more clutter) when a shared system already handles it.
 
+## Two looks during the art transition
+
+The game is moving area by area to **Stylized Low-Poly Realism** (`Documentation/`, start at its README; target wear "abandoned facility": clean real-scale shapes, heavy grime). Decide first which look the area has:
+
+- **Not migrated** (almost everything): this skill's look rules below apply unchanged. Don't drop PBR materials or kit pieces into these areas.
+- **Migrated** (so far the Eidolon R&D ground floor; any room whose spec has a `"kit"` option or holds a `map_kit` piece) or **being migrated**: read `references/realism_areas.md`. Layout, QA, cover and storytelling rules here still apply; its materials, lights fittings, decals and props come from the realism pass. New props for it: the `last-haul-props` skill.
+
 ## Sources, in order of authority
 
 1. `docs/design/01_ART_DIRECTION_BIBLE.md` - creative intent.
@@ -22,7 +29,8 @@ Numbers below are measured from the current map. If the code or scenes have move
 ## Which guide to read
 
 - **A whole new map or zone** (from a plan image or an idea): read `references/new_map.md` first.
-- **A prop that doesn't exist yet:** read `references/new_props.md`.
+- **A prop that doesn't exist yet:** read `references/new_props.md` for an unmigrated area; the `last-haul-props` skill for a migrated one (and always run `python tools/assets/find_asset.py <words>` first).
+- **Migrating an area to the new look, or changing a migrated one:** read `references/realism_areas.md`.
 - **Any change to a map:** follow the workflow below and finish with the QA loop.
 
 "Outbreak style" means the look of this game's Outbreak Perimeter map, as set out here.

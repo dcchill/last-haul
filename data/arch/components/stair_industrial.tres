@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_6q8vy"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_83ni4"]
+
+[resource]
+script = ExtResource("1_6q8vy")
+id = "stair_industrial"
+display_name = "Industrial staircase"
+description = "Open grating treads between deep yellow channel stringers: plant rooms, catwalks, gantries."
+category = "stair"
+generator = "stair"
+params = {
+"colour": "",
+"materials": {},
+"rise": 3.0,
+"style": "industrial",
+"tread": 0.28,
+"variant": "",
+"width": 1.2
+}
+ranges = {
+"rise": [0.5, 8.0],
+"tread": [0.2, 0.4],
+"width": [0.7, 3.0]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": [],
+"detail": "pbr_steel_dark",
+"surface": "pbr_steel_dark",
+"trim": "pbr_steel_galvanised",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("stair", "industrial", "steel")
+group = "stair"
+kits = PackedStringArray("industrial")
+source = "procedural"

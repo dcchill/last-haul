@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_a45lf"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_7b2qo"]
+
+[resource]
+script = ExtResource("1_a45lf")
+id = "support_bracket"
+display_name = "Support bracket"
+description = "A steel wall bracket: back plate, arm and brace. Mounts on a wall face at any height (`up`) to carry pipes, shelves or trays."
+category = "support"
+generator = "boxes"
+params = {
+"arm": 0.3,
+"boxes": [{
+"c": [0.0, "height*0.5", 0.006],
+"s": [0.08, "height", 0.012],
+"slot": "surface"
+}, {
+"c": [0.0, "height-0.02", "arm*0.5"],
+"s": [0.05, 0.04, "arm"],
+"slot": "surface"
+}, {
+"c": [0.0, "height*0.4", "arm*0.35"],
+"s": [0.03, 0.03, "arm*0.8"],
+"slot": "surface",
+"yaw": 0.0
+}],
+"colour": "",
+"height": 0.3,
+"materials": {},
+"sockets": [{
+"height": "height",
+"id": "mount",
+"kind": "trim_mid",
+"normal": [0.0, 0.0, -1.0],
+"pos": [0.0, 0.0, 0.0],
+"width": 0.08
+}],
+"variant": ""
+}
+ranges = {
+"arm": [0.1, 1.0],
+"height": [0.1, 1.0]
+}
+materials = {
+"colours": [],
+"surface": "pbr_steel_dark",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("structural", "steel", "bracket")
+group = "structural"
+kits = PackedStringArray("shared", "industrial", "medtac")
+source = "procedural"

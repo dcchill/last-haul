@@ -1,5 +1,8 @@
 extends Node
-## Era screen treatment (docs/design/01_ART_DIRECTION_BIBLE.md, Post-processing).
+## Screen treatment. Since art direction decision D8 the defaults are native resolution,
+## light grain, the zone grade, a gentle contrast curve and a light vignette
+## (Documentation/ArtDirection/LIGHTING_STANDARDS.md section 7); the PSX-era effects
+## below stay as player settings, off by default.
 ## The 3D view renders at a lower internal resolution and is upscaled smoothly and
 ## sharpened (a blocky nearest-style upscale is an opt-in setting); a full-screen
 ## pass adds the zone grade, a contrast curve, film grain, a light vignette, optional
@@ -56,18 +59,21 @@ func clear_grade() -> void:
 func apply() -> void:
 	var on := enabled()
 	var root := get_tree().root
-	var scale := clampf(float(Game.settings.get("render_scale", 0.5)), 0.25, 1.0) if on else 1.0
-	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	var scale := clampf(float(Game.settings.get("render_scale", 1.0)), 0.25, 1.0) if on else 1.0
+	var blocky := bool(Game.settings.get("blocky_upscale", false))
+	# Below native scale the 3D view is upscaled with FSR (the lower presets); the
+	# blocky retro upscale needs the plain bilinear image to snap.
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.999 and not blocky else Viewport.SCALING_3D_MODE_BILINEAR
 	root.scaling_3d_scale = scale
 	_rect.visible = on
 	_mat.set_shader_parameter("internal_res", Vector2(root.size) * scale)
-	_mat.set_shader_parameter("block", 1.0 if bool(Game.settings.get("blocky_upscale", false)) else 0.0)
-	_mat.set_shader_parameter("sharpen", float(Game.settings.get("sharpen", 0.6)))
-	_mat.set_shader_parameter("grain", float(Game.settings.get("grain", 0.65)))
-	_mat.set_shader_parameter("dither", float(Game.settings.get("dither", 0.8)))
+	_mat.set_shader_parameter("block", 1.0 if blocky else 0.0)
+	_mat.set_shader_parameter("sharpen", float(Game.settings.get("sharpen", 0.0)))
+	_mat.set_shader_parameter("grain", float(Game.settings.get("grain", 0.15)))
+	_mat.set_shader_parameter("dither", float(Game.settings.get("dither", 0.0)))
 	_mat.set_shader_parameter("scanlines", float(Game.settings.get("scanlines", 0.0)))
 	_mat.set_shader_parameter("vignette", 0.3)
-	_apply_psx(on and bool(Game.settings.get("psx", true)))
+	_apply_psx(on and bool(Game.settings.get("psx", false)))
 	_push_grade()
 
 ## Drives the psx_visuals addon's shader globals (read by shaders/psx.gdshaderinc).

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_r6ex8"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_uthd7"]
+
+[resource]
+script = ExtResource("1_r6ex8")
+id = "door_interior"
+display_name = "Interior door"
+description = "A wall with a framed 1.0 m door and a swing leaf standing ajar (`ajar` degrees). Offices, labs, stores."
+category = "wall"
+generator = "wall"
+params = {
+"colour": "",
+"damage": 0.0,
+"finish": "",
+"height": 3.34,
+"height_end": 0.0,
+"joint_spacing": 0.0,
+"length": 3.6,
+"materials": {},
+"openings": [{
+"ajar": 75.0,
+"frame_style": "light",
+"height": 2.1,
+"kind": "door",
+"leaf_style": "swing",
+"width": 1.0,
+"x": "c"
+}],
+"pitch": 0.0,
+"style": "plain",
+"thickness": 0.15,
+"thickness_end": 0.0,
+"top_profile": [],
+"variant": "",
+"variation_seed": 0.0
+}
+ranges = {
+"height": [2.4, 6.0],
+"joint_spacing": [0.0, 3.0],
+"length": [1.2, 12.0],
+"pitch": [0.0, 4.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["white", "cream", "grey"],
+"detail": "pbr_stainless_brushed",
+"finish_pool": ["clean", "aged", "stained", "damaged"],
+"finish_set": "drywall",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_wood_oak",
+"surface": "pbr_drywall_white",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("opening", "door", "interior")
+group = "opening"
+kits = PackedStringArray("corporate", "medtac", "shared")
+source = "procedural"

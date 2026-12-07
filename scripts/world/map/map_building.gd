@@ -22,9 +22,10 @@ func emit(zone: Zone) -> void:
 		zone.bld(map_title, zone.flat_rect(zone._rel_xform(self), footprint))
 
 ## Adds furniture to the interior mesh. `t` is in this building's space.
-func furnish(kind: String, t: Transform3D, solid: bool) -> void:
+## `remat` is a wear level: the prop is rematerialed onto the PBR library (PbrRemat).
+func furnish(kind: String, t: Transform3D, solid: bool, remat := "") -> void:
 	var e := Props.entry(kind)
-	_kit.add_mesh(e.mesh, t)
+	_kit.add_mesh(e.mesh, t, PbrRemat.table(remat) if remat != "" else {})
 	if not solid or e.cols.is_empty():
 		return
 	if not _bodies.has(kind):

@@ -22,6 +22,9 @@ LIGHT_COLORS = [
     (1, 0.75, 0.3), (1, 0.7, 0.4),  # amber
     (1, 0.3, 0.18), (1, 0.25, 0.15), (1, 0.3, 0.2), (1, 0.2, 0.12),  # emergency
     (0.6, 1, 0.8), (0.75, 0.95, 0.85),  # screen and clinical green
+    # lighting identities of kit-finished rooms (tools/maps/eidolon/realism.gd LIGHTING, EMERGENCY, CAGED)
+    (0.86, 0.97, 0.92), (1, 0.93, 0.82), (0.96, 0.95, 0.88), (1, 0.87, 0.68),  # lab, office, hall, utility
+    (1, 0.66, 0.3), (1, 0.8, 0.55),  # door emergency lamp, caged wall lamp
 ]
 LIGHT_MAX_ENERGY = 2.0
 # Recipes in use that have no entry in test_layouts.gd or zone_grade.gd.

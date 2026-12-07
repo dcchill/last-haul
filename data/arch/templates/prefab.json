@@ -1,0 +1,46 @@
+{
+ "_comment": "A prefab is a list of parts with an 'at' (first part) or a 'snap' (later ones). String params starting with '=' are expressions over the prefab params.",
+ "assemblies": [
+  {
+   "id": "my_prefab",
+   "name": "Two walls and a corner",
+   "kits": [
+    "shared"
+   ],
+   "description": "...",
+   "params": {
+    "length": 4.0
+   },
+   "parts": [
+    {
+     "key": "a",
+     "comp": "wall_concrete_variable",
+     "params": {
+      "length": "=length"
+     },
+     "at": {
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "key": "c",
+     "comp": "wall_corner_concrete",
+     "params": {
+      "angle": 90.0
+     },
+     "snap": {
+      "to": "a",
+      "socket": "start",
+      "to_socket": "end",
+      "opts": {}
+     }
+    }
+   ]
+  }
+ ]
+}

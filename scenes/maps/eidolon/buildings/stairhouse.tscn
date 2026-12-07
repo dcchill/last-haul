@@ -1,131 +1,609 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_ubvme"]
-[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_duxck"]
-[ext_resource type="Script" path="res://scripts/world/map/map_furniture.gd" id="3_5go4w"]
-[ext_resource type="Script" path="res://scripts/world/map/map_door.gd" id="4_tjmro"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/streaks.png" id="5_mdktn"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/drips.png" id="6_8vgsu"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/drips_b.png" id="7_g7nw1"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/leak_stain.png" id="8_qkxrx"]
-[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="9_3itg8"]
-[ext_resource type="ArrayMesh" path="res://scenes/maps/eidolon/meshes/eidolon_stairhouse_mesh.res" id="10_cn511"]
-[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="11_sut4j"]
-[ext_resource type="ArrayOccluder3D" path="res://scenes/maps/eidolon/meshes/stairhouse_occluder.res" id="12_n8vdw"]
-[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="13_mn15r"]
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_0coke"]
-size = Vector3(3.5, 0.26, 12.300003)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_624od"]
-size = Vector3(21.299988, 0.18, 12.300003)
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_duxck"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_5go4w"]
+[ext_resource type="Script" path="res://scripts/world/map/map_kit.gd" id="3_tjmro"]
+[ext_resource type="Script" path="res://scripts/world/map/map_door.gd" id="4_mdktn"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/grime_patch.png" id="5_8vgsu"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/leak_stain.png" id="6_g7nw1"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/drips.png" id="7_qkxrx"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/streaks.png" id="8_3itg8"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/drips_b.png" id="9_cn511"]
+[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="10_sut4j"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/eidolon/meshes/eidolon_stairhouse_mesh.res" id="11_n8vdw"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="12_mn15r"]
+[ext_resource type="ArrayOccluder3D" path="res://scenes/maps/eidolon/meshes/stairhouse_occluder.res" id="13_0coke"]
+[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="14_624od"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7072g"]
-size = Vector3(21.299988, 0.1, 12.300003)
+size = Vector3(3.5, 0.26, 12.300003)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_usxmx"]
-size = Vector3(21.599987, 3.49, 0.3)
+size = Vector3(21.299988, 0.18, 12.300003)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ygjmg"]
-size = Vector3(21.599987, 3.49, 0.3)
+size = Vector3(21.299988, 0.1, 12.300003)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogsj5"]
-size = Vector3(0.3, 3.47, 8.049998)
+size = Vector3(21.599987, 3.49, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_n6bsr"]
-size = Vector3(0.3, 1.33, 2)
+size = Vector3(21.599987, 3.49, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rjbis"]
-size = Vector3(0.3, 3.47, 1.9500046)
+size = Vector3(0.3, 3.47, 8.049998)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gitmf"]
-size = Vector3(0.3, 3.47, 12.000003)
+size = Vector3(0.3, 1.33, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sqelb"]
-size = Vector3(21.299988, 0.912, 0.34)
+size = Vector3(0.3, 3.47, 1.9500046)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lihyl"]
-size = Vector3(21.299988, 0.912, 0.34)
+size = Vector3(0.3, 3.47, 12.000003)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_47pyv"]
-size = Vector3(0.32, 0.9, 12.300003)
+size = Vector3(21.299988, 0.912, 0.34)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3mqoc"]
+size = Vector3(21.299988, 0.912, 0.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ug2rp"]
 size = Vector3(0.32, 0.9, 12.300003)
 
-[node name="Substructure Access" type="Node3D" unique_id=1428957834]
-script = ExtResource("1_ubvme")
+[sub_resource type="BoxShape3D" id="BoxShape3D_711wq"]
+size = Vector3(0.32, 0.9, 12.300003)
+
+[node name="Substructure Access" type="Node3D" unique_id=1742603871]
+script = ExtResource("1_duxck")
 map_title = "Substructure Access"
 footprint = Rect2(290.7, 98.4, 21.299988, 12.300003)
 
-[node name="Level0" type="Node3D" parent="." unique_id=405998365]
+[node name="Level0" type="Node3D" parent="." unique_id=1794030837]
 
-[node name="S0_5_1" type="Node3D" parent="Level0" unique_id=517828209]
-script = ExtResource("1_ubvme")
+[node name="S0_5_1" type="Node3D" parent="Level0" unique_id=1970744585]
+script = ExtResource("1_duxck")
 
-[node name="Rooms" type="Node3D" parent="Level0/S0_5_1" unique_id=2107781953]
+[node name="Rooms" type="Node3D" parent="Level0/S0_5_1" unique_id=1820883211]
 
-[node name="L0Head" type="Node3D" parent="Level0/S0_5_1/Rooms" unique_id=2135814860]
+[node name="L0Head" type="Node3D" parent="Level0/S0_5_1/Rooms" unique_id=1152605228]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 0.06, 104.55)
-script = ExtResource("2_duxck")
+script = ExtResource("2_5go4w")
 size = Vector2(21.299988, 12.300003)
 recipe = "hall"
 
-[node name="Fixture0" type="Node3D" parent="Level0/S0_5_1/Rooms/L0Head" unique_id=1720872225]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.324997, 3.279, 0)
-script = ExtResource("3_5go4w")
-kind = "light_emergency"
-solid = false
+[node name="Kit" type="Node3D" parent="Level0/S0_5_1/Rooms/L0Head" unique_id=1615128186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -301.35, -0.06, -104.55)
+script = ExtResource("3_tjmro")
+items = [["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 290.87802, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292.04156, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 293.20514, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 294.36868, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 295.53223, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296.6958, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 297.85934, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 299.02292, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 300.18646, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 302.51358, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.67712, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 304.84067, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306.00424, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 307.1678, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 308.33133, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 309.4949, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310.65845, 3.18, 98.788), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 290.87802, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292.04156, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 293.20514, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 294.36868, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 295.53223, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296.6958, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 297.85934, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 299.02292, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 300.18646, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 302.51358, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.67712, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 304.84067, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306.00424, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 307.1678, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 308.33133, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_straight_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 309.4949, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_ind_pipe_hanger_015", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310.65845, 2.9, 98.788), {
+"lights": false,
+"solid": false,
+"variant": "rusted",
+"wear": ""
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 290.87802, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 293.20514, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 295.53223, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 297.85934, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 300.18646, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 302.51358, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 304.84067, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 307.1678, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_cabletray_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 309.4949, 2.65, 110.32201), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_light_batten_120", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296.02502, 3.06, 104.55), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_ind_light_batten_120", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306.675, 3.06, 104.55), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 290.87802, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 293.2051, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 295.53223, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 297.85934, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 300.18646, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 302.51355, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 304.84067, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 307.1678, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 309.4949, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 290.87802, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 293.2051, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 295.53223, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 297.85934, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 300.18646, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 302.51355, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 304.84067, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 307.1678, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0.96962905, 0, 0, 0, 1, 0, 0, 0, 1, 309.4949, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 311.822, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 309.4949, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 307.1678, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 304.84067, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 302.51355, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 300.18646, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 297.85934, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 295.53223, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 293.2051, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 311.822, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 309.4949, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 307.1678, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 304.84067, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 302.51355, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 300.18646, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 297.85934, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 295.53223, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(-0.96962905, 0, 0, 0, 1, 0, 0, 0, -1, 293.2051, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 106.6), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 104.5945), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 102.589005), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 100.5835), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 106.6), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 104.5945), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 102.589005), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8356248, 0, 0, 290.87802, 0.06, 100.5835), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8008352, 0, 0, 290.87802, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, 1, 0, 1, 0, -0.8008352, 0, 0, 290.87802, 0.06, 110.522), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 100.966805), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 103.355606), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 105.7444), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_trim_skirting_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 108.1332), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 98.578), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 100.966805), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 103.355606), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 105.7444), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_med_trim_crashrail_240", Transform3D(0, 0, -1, 0, 1, 0, 0.99533355, 0, 0, 311.822, 0.06, 108.1332), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_switch_009", Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 290.87802, 1.21, 108.85), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["kit_inst_socket_009", Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 290.87802, 0.41, 108.97), {
+"lights": false,
+"solid": false,
+"wear": "abandoned"
+}], ["electrical_panel", Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 311.0755, 1.26, 110.522), {
+"lights": false,
+"wear": "abandoned"
+}], ["industrial_wall_lamp", Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 296.35724, 2.06, 110.522), {
+"lights": false,
+"wear": "abandoned"
+}], ["industrial_wall_lamp", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 307.13782, 2.06, 98.578), {
+"lights": false,
+"wear": "abandoned"
+}], ["steel_locker_damaged", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 291.148, 0.06, 110.01201), {
+"lights": false,
+"wear": "abandoned"
+}], ["steel_locker", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 291.148, 0.06, 105.40289), {
+"lights": false,
+"wear": "abandoned"
+}], ["medical_cart", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 291.15982, 0.06, 103.72575), {
+"lights": false,
+"wear": "abandoned"
+}], ["medical_cart", Transform3D(-0.99724543, 0, -0.07417212, 0, 1, 0, 0.07417212, 0, -0.99724543, 292.76047, 0.06, 104.35917), {
+"lights": false,
+"wear": "abandoned"
+}]]
+metadata/modules = 112
 
-[node name="Fixture1" type="Node3D" parent="Level0/S0_5_1/Rooms/L0Head" unique_id=931638862]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.324997, 3.279, 0)
-script = ExtResource("3_5go4w")
-kind = "light_emergency"
-solid = false
+[node name="Lights" type="Node3D" parent="Level0/S0_5_1" unique_id=649491480]
 
-[node name="Lights" type="Node3D" parent="Level0/S0_5_1" unique_id=1370573856]
-
-[node name="L0HeadLight0" type="OmniLight3D" parent="Level0/S0_5_1/Lights" unique_id=1157332687]
+[node name="L0HeadLight0" type="OmniLight3D" parent="Level0/S0_5_1/Lights" unique_id=147848962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296.02502, 2.95, 104.55)
 light_color = Color(1, 0.3, 0.18, 1)
-light_energy = 0.8
+light_energy = 0.805104
 light_indirect_energy = 8.0
 distance_fade_enabled = true
 distance_fade_begin = 55.0
 distance_fade_shadow = 25.0
 distance_fade_length = 15.0
-omni_range = 11.4
-omni_attenuation = 1.2
+omni_range = 10.26
+omni_attenuation = 1.4
 
-[node name="L0HeadLight1" type="OmniLight3D" parent="Level0/S0_5_1/Lights" unique_id=1585704539]
+[node name="L0HeadLight1" type="OmniLight3D" parent="Level0/S0_5_1/Lights" unique_id=489918787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306.675, 2.95, 104.55)
 light_color = Color(1, 0.3, 0.18, 1)
-light_energy = 0.8
+light_energy = 0.80532
 light_indirect_energy = 8.0
 distance_fade_enabled = true
 distance_fade_begin = 55.0
 distance_fade_shadow = 25.0
 distance_fade_length = 15.0
-omni_range = 11.4
-omni_attenuation = 1.2
+omni_range = 10.26
+omni_attenuation = 1.4
 
-[node name="Spawns" type="Node3D" parent="Level0/S0_5_1" unique_id=41405820]
+[node name="L0HeadPractical0" type="OmniLight3D" parent="Level0/S0_5_1/Lights" unique_id=581327578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296.35724, 2.1599998, 110.222)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.7
+light_indirect_energy = 4.0
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+omni_range = 4.5
+omni_attenuation = 1.6
 
-[node name="Doors" type="Node3D" parent="Level0" unique_id=258815628]
+[node name="L0HeadPractical1" type="OmniLight3D" parent="Level0/S0_5_1/Lights" unique_id=1894830825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 307.13782, 2.1599998, 98.878006)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.7
+light_indirect_energy = 4.0
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+omni_range = 4.5
+omni_attenuation = 1.6
 
-[node name="Door0" type="Node3D" parent="Level0/Doors" unique_id=1514211473]
+[node name="Spawns" type="Node3D" parent="Level0/S0_5_1" unique_id=1299632240]
+
+[node name="Doors" type="Node3D" parent="Level0" unique_id=1896839005]
+
+[node name="Door0" type="Node3D" parent="Level0/Doors" unique_id=1482394683]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 290.7, 0.06, 106.6)
-script = ExtResource("4_tjmro")
+script = ExtResource("4_mdktn")
 width = 2.0
 material = "metal"
+kit_leaf = "solid"
+wear = "abandoned"
 
-[node name="Decals" type="Node3D" parent="Level0" unique_id=121632691]
+[node name="Decals" type="Node3D" parent="Level0" unique_id=149582062]
 
-[node name="Streaks" type="Decal" parent="Level0/Decals" unique_id=1823536986]
-transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 305.3118, 2.1180978, 110.55)
-size = Vector3(2.2367468, 0.2, 2.5638044)
-texture_albedo = ExtResource("5_mdktn")
-modulate = Color(1, 1, 1, 0.84)
+[node name="L0HeadGrimePatch" type="Decal" parent="Level0/Decals" unique_id=1574730769]
+transform = Transform3D(0.46164465, 0, 0.88706493, 0, 1, 0, -0.88706493, 0, 0.46164465, 296.33752, 0.1, 99.2467)
+size = Vector3(2.2289894, 0.3, 2.2289894)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.74781805)
 normal_fade = 0.35
 upper_fade = 0.15
 lower_fade = 0.15
@@ -133,11 +611,11 @@ distance_fade_enabled = true
 distance_fade_begin = 32.0
 cull_mask = 1044479
 
-[node name="Drips" type="Decal" parent="Level0/Decals" unique_id=845693404]
-transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 305.12622, 2.5993013, 110.55)
-size = Vector3(1.343213, 0.2, 1.6013975)
-texture_albedo = ExtResource("6_8vgsu")
-modulate = Color(1, 1, 1, 0.84)
+[node name="L0HeadGrimePatch2" type="Decal" parent="Level0/Decals" unique_id=1810727901]
+transform = Transform3D(0.9856274, 0, 0.16893366, 0, 1, 0, -0.16893366, 0, 0.9856274, 305.531, 0.1, 99.2684)
+size = Vector3(2.3013237, 0.3, 2.3013237)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.78087515)
 normal_fade = 0.35
 upper_fade = 0.15
 lower_fade = 0.15
@@ -145,10 +623,154 @@ distance_fade_enabled = true
 distance_fade_begin = 32.0
 cull_mask = 1044479
 
-[node name="Streaks2" type="Decal" parent="Level0/Decals" unique_id=1417562051]
-transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 290.55002, 1.5119814, 109.55)
-size = Vector3(1.9000046, 0.2, 3.7760372)
-texture_albedo = ExtResource("5_mdktn")
+[node name="L0HeadLeakStain" type="Decal" parent="Level0/Decals" unique_id=21708243]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 299.8768, 2.4799802, 98.678)
+size = Vector3(0.92251146, 0.5, 1.9600396)
+texture_albedo = ExtResource("6_g7nw1")
+modulate = Color(1, 1, 1, 0.8615461)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch3" type="Decal" parent="Level0/Decals" unique_id=1492610822]
+transform = Transform3D(-0.94892734, 0, 0.3154946, 0, 1, 0, -0.3154946, 0, -0.94892734, 311.31262, 0.1, 103.855835)
+size = Vector3(1.6980335, 0.3, 1.6980335)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.7706785)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadLeakStain2" type="Decal" parent="Level0/Decals" unique_id=1856814008]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 311.72202, 2.2660942, 101.4322)
+size = Vector3(1.2164344, 0.5, 2.3878117)
+texture_albedo = ExtResource("6_g7nw1")
+modulate = Color(1, 1, 1, 0.89596117)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch4" type="Decal" parent="Level0/Decals" unique_id=1986328968]
+transform = Transform3D(0.9989152, 0, -0.04656663, 0, 1, 0, 0.04656663, 0, 0.9989152, 305.48416, 0.1, 109.88909)
+size = Vector3(2.1096954, 0.3, 2.1096954)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.7714449)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch5" type="Decal" parent="Level0/Decals" unique_id=778579283]
+transform = Transform3D(-0.9995097, 0, 0.031310838, 0, 1, 0, -0.031310838, 0, -0.9995097, 295.41864, 0.1, 109.759315)
+size = Vector3(2.5422971, 0.3, 2.5422971)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.821998)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadLeakStain3" type="Decal" parent="Level0/Decals" unique_id=1732192805]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 304.73013, 2.6397316, 110.422005)
+size = Vector3(1.6896234, 0.5, 1.6405365)
+texture_albedo = ExtResource("6_g7nw1")
+modulate = Color(1, 1, 1, 0.83935314)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch6" type="Decal" parent="Level0/Decals" unique_id=1725857802]
+transform = Transform3D(0.88277924, 0, -0.46978807, 0, 1, 0, 0.46978807, 0, 0.88277924, 291.4322, 0.1, 103.182274)
+size = Vector3(1.8472211, 0.3, 1.8472211)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.72174776)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadDrips" type="Decal" parent="Level0/Decals" unique_id=1340608249]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 290.97803, 2.3933527, 105.25791)
+size = Vector3(1.0345743, 0.5, 2.1332943)
+texture_albedo = ExtResource("7_qkxrx")
+modulate = Color(1, 1, 1, 0.7980527)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch7" type="Decal" parent="Level0/Decals" unique_id=679427617]
+transform = Transform3D(0.16228586, 0, -0.9867438, 0, 1, 0, 0.9867438, 0, 0.16228586, 291.31235, 0.1, 98.8257)
+size = Vector3(1.2947155, 0.3, 1.2947155)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch8" type="Decal" parent="Level0/Decals" unique_id=1044520904]
+transform = Transform3D(0.90504867, 0, 0.42530805, 0, 1, 0, -0.42530805, 0, 0.90504867, 311.3877, 0.1, 98.8257)
+size = Vector3(1.2798522, 0.3, 1.2798522)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch9" type="Decal" parent="Level0/Decals" unique_id=23937314]
+transform = Transform3D(0.41704273, 0, -0.9088869, 0, 1, 0, 0.9088869, 0, 0.41704273, 311.3877, 0.1, 110.27431)
+size = Vector3(1.0725979, 0.3, 1.0725979)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="L0HeadGrimePatch10" type="Decal" parent="Level0/Decals" unique_id=1991600663]
+transform = Transform3D(0.5966345, 0, -0.8025131, 0, 1, 0, 0.8025131, 0, 0.5966345, 291.31235, 0.1, 110.27431)
+size = Vector3(1.2889237, 0.3, 1.2889237)
+texture_albedo = ExtResource("5_8vgsu")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.35
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 32.0
+cull_mask = 1044479
+
+[node name="Streaks" type="Decal" parent="Level0/Decals" unique_id=1753117743]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 312.15, 1.9673274, 105.13624)
+size = Vector3(2.218558, 0.2, 2.8653452)
+texture_albedo = ExtResource("8_3itg8")
 modulate = Color(1, 1, 1, 0.82)
 normal_fade = 0.35
 upper_fade = 0.15
@@ -157,10 +779,10 @@ distance_fade_enabled = true
 distance_fade_begin = 32.0
 cull_mask = 1044479
 
-[node name="Drips2" type="Decal" parent="Level0/Decals" unique_id=104200425]
-transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 312.15, 1.7908211, 101.50002)
-size = Vector3(1.0664626, 0.2, 3.2183578)
-texture_albedo = ExtResource("6_8vgsu")
+[node name="Drips" type="Decal" parent="Level0/Decals" unique_id=1160420316]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 290.55002, 2.2012095, 109.55)
+size = Vector3(1.9000046, 0.2, 2.397581)
+texture_albedo = ExtResource("7_qkxrx")
 modulate = Color(1, 1, 1, 0.82)
 normal_fade = 0.35
 upper_fade = 0.15
@@ -169,10 +791,10 @@ distance_fade_enabled = true
 distance_fade_begin = 32.0
 cull_mask = 1044479
 
-[node name="DripsB" type="Decal" parent="Level0/Decals" unique_id=830098845]
-transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 290.55002, 1.7748345, 104.460495)
-size = Vector3(1.0108968, 0.2, 3.250331)
-texture_albedo = ExtResource("7_g7nw1")
+[node name="DripsB" type="Decal" parent="Level0/Decals" unique_id=862042958]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 310.22974, 2.0082407, 110.850006)
+size = Vector3(2.0004077, 0.2, 2.7835188)
+texture_albedo = ExtResource("9_cn511")
 modulate = Color(1, 1, 1, 0.82)
 normal_fade = 0.35
 upper_fade = 0.15
@@ -181,10 +803,10 @@ distance_fade_enabled = true
 distance_fade_begin = 32.0
 cull_mask = 1044479
 
-[node name="LeakStain" type="Decal" parent="Level0/Decals" unique_id=881599628]
-transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 298.13, 1.4353069, 98.25)
-size = Vector3(2.1942942, 0.2, 3.9293861)
-texture_albedo = ExtResource("8_qkxrx")
+[node name="LeakStain" type="Decal" parent="Level0/Decals" unique_id=1791315818]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 290.55002, 1.6125597, 100.59806)
+size = Vector3(1.9731193, 0.2, 3.5748806)
+texture_albedo = ExtResource("6_g7nw1")
 modulate = Color(1, 1, 1, 0.82)
 normal_fade = 0.35
 upper_fade = 0.15
@@ -193,10 +815,10 @@ distance_fade_enabled = true
 distance_fade_begin = 32.0
 cull_mask = 1044479
 
-[node name="Streaks3" type="Decal" parent="Level0/Decals" unique_id=2033169449]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 293.11642, 1.9853023, 110.850006)
-size = Vector3(1.8308239, 0.2, 2.8293953)
-texture_albedo = ExtResource("5_mdktn")
+[node name="Streaks2" type="Decal" parent="Level0/Decals" unique_id=452151757]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 308.56836, 1.8154068, 98.25)
+size = Vector3(1.680543, 0.2, 3.1691864)
+texture_albedo = ExtResource("8_3itg8")
 modulate = Color(1, 1, 1, 0.82)
 normal_fade = 0.35
 upper_fade = 0.15
@@ -205,93 +827,93 @@ distance_fade_enabled = true
 distance_fade_begin = 32.0
 cull_mask = 1044479
 
-[node name="RoofPlant" type="Node3D" parent="." unique_id=818887092]
+[node name="RoofPlant" type="Node3D" parent="." unique_id=612821345]
 
-[node name="Plant1" type="Node3D" parent="RoofPlant" unique_id=1307970365]
-transform = Transform3D(-0.99971277, 0, -0.023965774, 0, 1, 0, 0.023965774, 0, -0.99971277, 294.89432, 3.69, 104.67118)
-script = ExtResource("9_3itg8")
-kind = "exterior_air_conditioner"
+[node name="Plant1" type="Node3D" parent="RoofPlant" unique_id=596731726]
+transform = Transform3D(0.9976393, 0, -0.0686723, 0, 1, 0, 0.0686723, 0, 0.9976393, 299.2833, 3.69, 107.10074)
+script = ExtResource("10_sut4j")
+kind = "hvac"
 
-[node name="Body_floor" type="StaticBody3D" parent="." unique_id=21438372]
+[node name="Body_floor" type="StaticBody3D" parent="." unique_id=917774275]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Box0" type="CollisionShape3D" parent="Body_floor" unique_id=60846923]
+[node name="Box0" type="CollisionShape3D" parent="Body_floor" unique_id=1633156207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292.45, -0.07, 104.55)
-shape = SubResource("BoxShape3D_0coke")
+shape = SubResource("BoxShape3D_7072g")
 
-[node name="Box1" type="CollisionShape3D" parent="Body_floor" unique_id=835953204]
+[node name="Box1" type="CollisionShape3D" parent="Body_floor" unique_id=1946497770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 3.6, 104.55)
-shape = SubResource("BoxShape3D_624od")
+shape = SubResource("BoxShape3D_usxmx")
 
-[node name="Body_floor_wood" type="StaticBody3D" parent="." unique_id=327802819]
+[node name="Body_floor_wood" type="StaticBody3D" parent="." unique_id=1969359654]
 collision_mask = 0
 metadata/surface = "wood"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Box0" type="CollisionShape3D" parent="Body_floor_wood" unique_id=697369194]
+[node name="Box0" type="CollisionShape3D" parent="Body_floor_wood" unique_id=1366490143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 3.455, 104.55)
-shape = SubResource("BoxShape3D_7072g")
+shape = SubResource("BoxShape3D_ygjmg")
 
-[node name="Body_masonry" type="StaticBody3D" parent="." unique_id=1552935514]
+[node name="Body_masonry" type="StaticBody3D" parent="." unique_id=20674371]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.3
 
-[node name="Box0" type="CollisionShape3D" parent="Body_masonry" unique_id=710371462]
+[node name="Box0" type="CollisionShape3D" parent="Body_masonry" unique_id=553507297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 1.715, 98.4)
-shape = SubResource("BoxShape3D_usxmx")
-
-[node name="Box1" type="CollisionShape3D" parent="Body_masonry" unique_id=2029292515]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 1.715, 110.700005)
-shape = SubResource("BoxShape3D_ygjmg")
-
-[node name="Box2" type="CollisionShape3D" parent="Body_masonry" unique_id=493579193]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 1.715, 102.575)
 shape = SubResource("BoxShape3D_ogsj5")
 
-[node name="Box3" type="CollisionShape3D" parent="Body_masonry" unique_id=1391371493]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 2.785, 107.6)
+[node name="Box1" type="CollisionShape3D" parent="Body_masonry" unique_id=79081958]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 1.715, 110.700005)
 shape = SubResource("BoxShape3D_n6bsr")
 
-[node name="Box4" type="CollisionShape3D" parent="Body_masonry" unique_id=1950598451]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 1.715, 109.575005)
+[node name="Box2" type="CollisionShape3D" parent="Body_masonry" unique_id=1880541729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 1.715, 102.575)
 shape = SubResource("BoxShape3D_rjbis")
 
-[node name="Box5" type="CollisionShape3D" parent="Body_masonry" unique_id=883195618]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312, 1.715, 104.55)
+[node name="Box3" type="CollisionShape3D" parent="Body_masonry" unique_id=49509476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 2.785, 107.6)
 shape = SubResource("BoxShape3D_gitmf")
 
-[node name="Box6" type="CollisionShape3D" parent="Body_masonry" unique_id=757013357]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 3.926, 98.4)
+[node name="Box4" type="CollisionShape3D" parent="Body_masonry" unique_id=942718925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 1.715, 109.575005)
 shape = SubResource("BoxShape3D_sqelb")
 
-[node name="Box7" type="CollisionShape3D" parent="Body_masonry" unique_id=436547887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 3.926, 110.700005)
+[node name="Box5" type="CollisionShape3D" parent="Body_masonry" unique_id=1340768186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312, 1.715, 104.55)
 shape = SubResource("BoxShape3D_lihyl")
 
-[node name="Box8" type="CollisionShape3D" parent="Body_masonry" unique_id=1573735884]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 3.92, 104.55)
+[node name="Box6" type="CollisionShape3D" parent="Body_masonry" unique_id=1328651765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 3.926, 98.4)
 shape = SubResource("BoxShape3D_47pyv")
 
-[node name="Box9" type="CollisionShape3D" parent="Body_masonry" unique_id=1037025633]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312, 3.92, 104.55)
+[node name="Box7" type="CollisionShape3D" parent="Body_masonry" unique_id=1291502210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 3.926, 110.700005)
 shape = SubResource("BoxShape3D_3mqoc")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=83148077]
-mesh = ExtResource("10_cn511")
-script = ExtResource("11_sut4j")
+[node name="Box8" type="CollisionShape3D" parent="Body_masonry" unique_id=1991860845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 3.92, 104.55)
+shape = SubResource("BoxShape3D_ug2rp")
 
-[node name="Occluder" type="OccluderInstance3D" parent="." unique_id=1559297305]
-occluder = ExtResource("12_n8vdw")
+[node name="Box9" type="CollisionShape3D" parent="Body_masonry" unique_id=88886897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312, 3.92, 104.55)
+shape = SubResource("BoxShape3D_711wq")
 
-[node name="Landmarks" type="Node3D" parent="." unique_id=1761546731]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2144357125]
+mesh = ExtResource("11_n8vdw")
+script = ExtResource("12_mn15r")
 
-[node name="Centre" type="Node3D" parent="Landmarks" unique_id=961729884]
+[node name="Occluder" type="OccluderInstance3D" parent="." unique_id=1540029007]
+occluder = ExtResource("13_0coke")
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=1193076125]
+
+[node name="Centre" type="Node3D" parent="Landmarks" unique_id=566182657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.35, 0.06, 104.55)
-script = ExtResource("13_mn15r")
+script = ExtResource("14_624od")
 id = "lm_stairhouse"

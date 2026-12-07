@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_6gh0c"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_o4li2"]
+
+[resource]
+script = ExtResource("1_6gh0c")
+id = "hvac_housing"
+display_name = "HVAC housing"
+description = "A 1.6 m air-handling unit with louvred panels, a grille and an inlet stub, hung from the ceiling line against a wall."
+category = "hvac"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": ["length*0.5", "-height*0.5", "depth*0.5"],
+"s": ["length", "height", "depth"],
+"slot": "surface"
+}, {
+"c": ["length*0.2+0.0", "-height*0.5", "depth+0.01"],
+"repeat": {
+"axis": 0.0,
+"count": 3.0,
+"step": 0.3
+},
+"s": [0.35, "height*0.7", 0.02],
+"slot": "detail"
+}, {
+"bottom": false,
+"c": ["length*0.5", "-height-0.03", "depth*0.5"],
+"s": ["length+0.06", 0.06, "depth+0.06"],
+"slot": "trim"
+}, {
+"c": [0.25, "-height*0.5", 0.0],
+"s": [0.4, 0.3, 0.02],
+"slot": "trim"
+}],
+"colour": "",
+"depth": 0.9,
+"height": 0.7,
+"length": 1.6,
+"materials": {},
+"size_box": [1.6, 0.7, 0.9],
+"sockets": [{
+"height": "height",
+"id": "mount",
+"kind": "hang_top",
+"normal": [0.0, 0.0, -1.0],
+"pos": ["length*0.5", 0.0, 0.0],
+"width": "length"
+}],
+"variant": ""
+}
+ranges = {
+"depth": [0.4, 1.5],
+"height": [0.4, 1.2],
+"length": [0.8, 4.0]
+}
+materials = {
+"colours": [],
+"detail": "pbr_steel_dark",
+"surface": "pbr_metal_painted_grey",
+"trim": "pbr_steel_galvanised",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("infrastructure", "hvac")
+group = "infrastructure"
+kits = PackedStringArray("industrial", "medtac")
+source = "procedural"

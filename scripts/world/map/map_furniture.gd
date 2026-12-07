@@ -8,6 +8,8 @@ extends MapPiece
 		kind = v
 		refresh()
 @export var solid := true
+## A wear level ("abandoned") rematerials the prop onto the PBR library; empty keeps its look.
+@export var remat := ""
 
 func _preview() -> Node3D:
 	return prop_preview(kind)
@@ -15,7 +17,7 @@ func _preview() -> Node3D:
 func emit(zone: Zone) -> void:
 	var b := building()
 	if b != null:
-		b.furnish(kind, host_xform(zone), solid)
+		b.furnish(kind, host_xform(zone), solid, remat)
 	else:
 		zone.prop_at(kind, zone._rel_xform(self), solid)
 

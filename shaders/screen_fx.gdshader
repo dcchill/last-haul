@@ -6,16 +6,16 @@
 shader_type canvas_item;
 
 uniform sampler2D screen : hint_screen_texture, filter_linear;
-uniform float grain : hint_range(0.0, 1.0) = 0.65;
-uniform float dither : hint_range(0.0, 1.0) = 0.8;
+uniform float grain : hint_range(0.0, 1.0) = 0.15;
+uniform float dither : hint_range(0.0, 1.0) = 0.0;
 uniform float scanlines : hint_range(0.0, 1.0) = 0.0;
 uniform float vignette : hint_range(0.0, 1.0) = 0.3;
-uniform float sharpen : hint_range(0.0, 1.5) = 0.6;
+uniform float sharpen : hint_range(0.0, 1.5) = 0.0;
 // Internal 3D resolution in pixels; block > 0 snaps sampling to that grid (opt-in).
 uniform vec2 internal_res = vec2(640.0, 360.0);
 uniform float block : hint_range(0.0, 1.0) = 0.0;
-uniform float contrast : hint_range(0.0, 1.0) = 0.35;
-uniform float crush : hint_range(0.0, 0.2) = 0.015;
+uniform float contrast : hint_range(0.0, 1.0) = 0.2;
+uniform float crush : hint_range(0.0, 0.2) = 0.006;
 global uniform int psx_bit_depth;
 uniform vec3 grade_tint = vec3(1.0);
 uniform float grade_sat = 1.0;

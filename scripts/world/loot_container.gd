@@ -20,6 +20,8 @@ var hidden := false
 var discovered := false
 ## When set, the prop swaps to this model once it has been searched.
 var looted_kind := ""
+## Wear level its model was rematerialed at (PbrRemat), kept for the looted model.
+var remat := ""
 var prop_mesh: MeshInstance3D = null
 var _noise_t := 0.0
 
@@ -149,3 +151,5 @@ func mark_searched() -> void:
 	locked = false
 	if prop_mesh != null and looted_kind != "":
 		prop_mesh.mesh = Props.entry(looted_kind).mesh
+		if remat != "":
+			PbrRemat.apply(prop_mesh, remat)

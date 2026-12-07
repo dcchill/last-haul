@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_s8oxk"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_dwwsk"]
+
+[sub_resource type="Resource" id="Resource_q0ego"]
+script = ExtResource("2_dwwsk")
+id = "mount"
+kind = "trim_mid"
+position = Vector3(1.2, 0.855, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+height = 0.09
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_s8oxk")
+id = "trim_crashrail_kit"
+display_name = "Crash rail"
+description = "A 2.4 m corridor crash rail at 0.855 m: mounts on a wall face with `up` = 0.855."
+category = "trim"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_med_trim_crashrail_240"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+sockets = Array[ExtResource("2_dwwsk")]([SubResource("Resource_q0ego")])
+size = Vector3(2.4, 0.089999974, 0.082)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("trim", "clinical", "handcrafted")
+group = "detail"
+kits = PackedStringArray("medtac")
+source = "kit:kit_med_trim_crashrail_240"

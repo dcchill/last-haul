@@ -35,85 +35,85 @@ size = Vector3(46, 0.9, 0.32)
 [sub_resource type="BoxShape3D" id="BoxShape3D_ro84v"]
 size = Vector3(0.34, 3.86, 12)
 
-[node name="Buildings" type="Node3D" unique_id=61086477]
+[node name="Buildings" type="Node3D" unique_id=1319696005]
 
-[node name="Eidolon HQ" type="Node3D" parent="." unique_id=463172893 instance=ExtResource("1_1kkbe")]
+[node name="Eidolon HQ" type="Node3D" parent="." unique_id=1680632330 instance=ExtResource("1_1kkbe")]
 script = ExtResource("2_anfw6")
 map_title = "Eidolon HQ"
 footprint = Rect2(79, 51, 120, 120)
 
-[node name="Eidolon R&D" type="Node3D" parent="." unique_id=867198438 instance=ExtResource("3_6wcvt")]
+[node name="Eidolon R&D" type="Node3D" parent="." unique_id=1105540140 instance=ExtResource("3_6wcvt")]
 script = ExtResource("2_anfw6")
 map_title = "R&D Prototype Hall"
 footprint = Rect2(234, 125, 93, 93)
 
-[node name="Security Operations" type="Node3D" parent="." unique_id=1727638376 instance=ExtResource("4_7vbur")]
+[node name="Security Operations" type="Node3D" parent="." unique_id=1484372448 instance=ExtResource("4_7vbur")]
 script = ExtResource("2_anfw6")
 map_title = "Security Operations"
 footprint = Rect2(205, 300, 41, 40)
 
-[node name="Substructure Access" type="Node3D" parent="." unique_id=1428957834 instance=ExtResource("5_ghm2f")]
+[node name="Substructure Access" type="Node3D" parent="." unique_id=1742603871 instance=ExtResource("5_ghm2f")]
 script = ExtResource("2_anfw6")
 map_title = "Substructure Access"
 footprint = Rect2(290.7, 98.4, 21.299988, 12.300003)
 
-[node name="Eidolon Substructure" type="Node3D" parent="." unique_id=1339006828 instance=ExtResource("6_gpddx")]
+[node name="Eidolon Substructure" type="Node3D" parent="." unique_id=556475158 instance=ExtResource("6_gpddx")]
 script = ExtResource("2_anfw6")
 footprint = Rect2(32.4, 59.1, 279.6, 235.79999)
 
-[node name="Parking" type="Node3D" parent="." unique_id=1195276727 instance=ExtResource("7_3nfbf")]
+[node name="Parking" type="Node3D" parent="." unique_id=107469193 instance=ExtResource("7_3nfbf")]
 script = ExtResource("2_anfw6")
 map_title = "Parking Garage"
 footprint = Rect2(233, 27, 99, 41)
 
-[node name="Skybridge" type="Node3D" parent="." unique_id=540028894 instance=ExtResource("8_ku1hy")]
+[node name="Skybridge" type="Node3D" parent="." unique_id=1038282705 instance=ExtResource("8_ku1hy")]
 script = ExtResource("2_anfw6")
 footprint = Rect2(199.15, 160.5, 34.7, 6)
 
-[node name="Trench_floor" type="StaticBody3D" parent="." unique_id=636919006]
+[node name="Trench_floor" type="StaticBody3D" parent="." unique_id=1386581544]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.2
 
-[node name="Box0" type="CollisionShape3D" parent="Trench_floor" unique_id=265475595]
+[node name="Box0" type="CollisionShape3D" parent="Trench_floor" unique_id=307263892]
 transform = Transform3D(0.9854064, -0.17021824, 0, 0.17021824, 0.9854064, 0, 0, 0, 1, 232.73404, -4.164081, 286.95)
 shape = SubResource("BoxShape3D_11xum")
 
-[node name="Box1" type="CollisionShape3D" parent="Trench_floor" unique_id=364213982]
+[node name="Box1" type="CollisionShape3D" parent="Trench_floor" unique_id=125019673]
 transform = Transform3D(0.9854064, -0.17021824, 0, 0.17021824, 0.9854064, 0, 0, 0, 1, 232.71191, -3.8959787, 281.15002)
 shape = SubResource("BoxShape3D_rgq2q")
 
-[node name="Box2" type="CollisionShape3D" parent="Trench_floor" unique_id=1273946544]
+[node name="Box2" type="CollisionShape3D" parent="Trench_floor" unique_id=2055856087]
 transform = Transform3D(0.9854064, -0.17021824, 0, 0.17021824, 0.9854064, 0, 0, 0, 1, 232.71191, -3.8959787, 292.75)
 shape = SubResource("BoxShape3D_7avrk")
 
-[node name="Trench_masonry" type="StaticBody3D" parent="." unique_id=575691304]
+[node name="Trench_masonry" type="StaticBody3D" parent="." unique_id=1856613438]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 0.3
 
-[node name="Box0" type="CollisionShape3D" parent="Trench_masonry" unique_id=1179213923]
+[node name="Box0" type="CollisionShape3D" parent="Trench_masonry" unique_id=913729493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232.7, -4.2, 280.79)
 shape = SubResource("BoxShape3D_xo1hf")
 
-[node name="Box1" type="CollisionShape3D" parent="Trench_masonry" unique_id=1703796451]
+[node name="Box1" type="CollisionShape3D" parent="Trench_masonry" unique_id=2083508522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232.7, 0.45, 280.78403)
 shape = SubResource("BoxShape3D_fjsk4")
 
-[node name="Box2" type="CollisionShape3D" parent="Trench_masonry" unique_id=1474508672]
+[node name="Box2" type="CollisionShape3D" parent="Trench_masonry" unique_id=1610146233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232.7, -4.2, 293.11002)
 shape = SubResource("BoxShape3D_4owyv")
 
-[node name="Box3" type="CollisionShape3D" parent="Trench_masonry" unique_id=753961864]
+[node name="Box3" type="CollisionShape3D" parent="Trench_masonry" unique_id=307180499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232.7, 0.45, 293.116)
 shape = SubResource("BoxShape3D_j2gsa")
 
-[node name="Box4" type="CollisionShape3D" parent="Trench_masonry" unique_id=1978059478]
+[node name="Box4" type="CollisionShape3D" parent="Trench_masonry" unique_id=1040096264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 209.7, -1, 286.95)
 shape = SubResource("BoxShape3D_ro84v")
 
-[node name="Trench" type="MeshInstance3D" parent="." unique_id=88892827]
+[node name="Trench" type="MeshInstance3D" parent="." unique_id=1726226918]
 mesh = ExtResource("9_w07us")
 script = ExtResource("10_58dbs")

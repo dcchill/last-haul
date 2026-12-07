@@ -194,6 +194,9 @@ const DEFS := {
 const EMISSIVE := {
 	"light_panel": [Color(0.95, 0.96, 0.92), 2.2],
 	"light_warm": [Color(1.0, 0.82, 0.55), 2.0],
+	# fittings by lighting identity (tools/maps/eidolon/realism.gd): clinical green-white, office 4,000 K
+	"light_cool": [Color(0.86, 0.97, 0.92), 2.2],
+	"light_office": [Color(1.0, 0.93, 0.82), 2.2],
 	"light_red": [Color(1.0, 0.12, 0.08), 2.6],
 	"light_green": [Color(0.3, 1.0, 0.45), 2.0],
 	"light_amber": [Color(1.0, 0.62, 0.15), 2.4],
@@ -225,7 +228,9 @@ static func get_mat(key: String) -> Material:
 	if _cache.has(key):
 		return _cache[key]
 	var m: Material
-	if EMISSIVE.has(key):
+	if PbrLib.is_key(key):
+		m = PbrLib.get_mat(key)
+	elif EMISSIVE.has(key):
 		var e: Array = EMISSIVE[key]
 		var em := ShaderMaterial.new()
 		em.shader = FLAT_SHADER
@@ -281,7 +286,8 @@ static func still(key: String) -> Material:
 	var cache_key := "__still_" + key
 	if not _cache.has(cache_key):
 		var m := get_mat(key)
-		if m is ShaderMaterial:
+		# The PBR library never wobbles, so it needs no second copy.
+		if m is ShaderMaterial and not PbrLib.is_key(key):
 			m = m.duplicate()
 			(m as ShaderMaterial).set_shader_parameter("snap", false)
 		_cache[cache_key] = m

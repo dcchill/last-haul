@@ -1,0 +1,10 @@
+# Third-party assets
+
+Adapted models; each folder has a LICENSE.txt with the changes made.
+
+- industrial_microscope - Industrial Microscope by Lukas Walzer, CC0 1.0 (https://polyhaven.com/a/industrial_microscope)
+- industrial_pastic_container - Industrial Plastic Container by Galo Benivegna, CC0 1.0 (https://polyhaven.com/a/industrial_pastic_container)
+- industrial_wall_lamp - Industrial Wall Lamp by Kuutti Siitonen, CC0 1.0 (https://polyhaven.com/a/industrial_wall_lamp)
+- metal_office_desk - Metal Office Desk by Ulan Cabanilla, CC0 1.0 (https://polyhaven.com/a/metal_office_desk)
+- power_box_01 - Power Box 01 by Rico Cilliers, Yann Kervran, CC0 1.0 (https://polyhaven.com/a/power_box_01)
+- steel_frame_shelves_01 - Steel Frame Shelves 01 by James Ray Cock, CC0 1.0 (https://polyhaven.com/a/steel_frame_shelves_01)

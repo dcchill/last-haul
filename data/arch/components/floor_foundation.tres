@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_wn8ld"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_8o043"]
+
+[resource]
+script = ExtResource("1_wn8ld")
+id = "floor_foundation"
+display_name = "Concrete foundation"
+description = "A thick footing slab, top at y = 0, 0.6 m deep: the base under a hall, plant or heavy wall line. Rectangle or any polygon."
+category = "foundation"
+generator = "floor"
+params = {
+"colour": "",
+"elevation": 0.0,
+"finish": "",
+"inset": 0.0,
+"materials": {},
+"outline": [],
+"pattern": "none",
+"pitch": 0.0,
+"rise": 0.0,
+"size": [6.0, 6.0],
+"thickness": 0.6,
+"variant": ""
+}
+ranges = {
+"inset": [0.0, 0.5],
+"thickness": [0.2, 1.5]
+}
+materials = {
+"colours": ["dark", "grey"],
+"finish_pool": ["clean", "worn", "stained", "cracked"],
+"finish_set": "floor",
+"floor": "pbr_concrete_dark",
+"surface": "pbr_concrete_dark",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("floor", "concrete", "foundation")
+group = "structural"
+kits = PackedStringArray("shared", "industrial")
+source = "procedural"

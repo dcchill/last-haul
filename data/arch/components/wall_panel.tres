@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_fu7nw"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_sw5qx"]
+
+[resource]
+script = ExtResource("1_fu7nw")
+id = "wall_panel"
+display_name = "Wall panel"
+description = "A framed raised panel, `width` by `height`, with an inset field: wainscot, reception cladding and display panels. Mounts on a wall face at any height."
+category = "detail"
+generator = "boxes"
+params = {
+"boxes": [{
+"c": ["width*0.5", "height*0.5", 0.01],
+"s": ["width", "height", 0.02],
+"slot": "surface"
+}, {
+"c": ["width*0.5", 0.03, 0.026],
+"s": ["width", 0.06, 0.012],
+"slot": "trim"
+}, {
+"c": ["width*0.5", "height-0.03", 0.026],
+"s": ["width", 0.06, 0.012],
+"slot": "trim"
+}, {
+"c": [0.03, "height*0.5", 0.026],
+"s": [0.06, "height-0.12", 0.012],
+"slot": "trim"
+}, {
+"c": ["width-0.03", "height*0.5", 0.026],
+"s": [0.06, "height-0.12", 0.012],
+"slot": "trim"
+}],
+"colour": "",
+"height": 1.0,
+"materials": {},
+"size_box": [1.2, 1.0, 0.04],
+"sockets": [{
+"height": "height",
+"id": "mount",
+"kind": "trim_mid",
+"normal": [0.0, 0.0, -1.0],
+"pos": ["width*0.5", 0.0, 0.0],
+"width": "width"
+}],
+"variant": "",
+"width": 1.2
+}
+ranges = {
+"height": [0.3, 3.0],
+"width": [0.3, 4.0]
+}
+materials = {
+"colours": ["oak", "dark", "pine"],
+"surface": "pbr_wood_oak",
+"trim": "pbr_wood_dark",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray("wall", "partition")
+tags = PackedStringArray("detail", "panel")
+group = "detail"
+kits = PackedStringArray("corporate", "medtac")
+source = "procedural"

@@ -20,6 +20,7 @@ func build_outdoor(rng_: RandomNumberGenerator, conditions_: Dictionary, first_i
 	_environment()
 	emit_pieces(self)
 	drop_pieces(self)
+	_limit_probes()
 	choose_insertion(String(conditions.get("insertion", first_insertion)))
 	power_lamps = find_children("*", "Light3D", true, false).filter(func(l): return l.is_in_group("power_lamps"))
 	for l in power_lamps:
@@ -29,6 +30,24 @@ func build_outdoor(rng_: RandomNumberGenerator, conditions_: Dictionary, first_i
 		for l in power_lamps:
 			switchgear.add_lamp(l)
 	finish_build()
+
+## The reflection atlas holds 64 probes and a frame that needs more crashes the renderer;
+## max_distance only limits capture range, not atlas slots, so cap total active probes too.
+const PROBE_RANGE := 28.0
+const MAX_PROBES := 64
+
+func _limit_probes() -> void:
+	var probes := find_children("*", "ReflectionProbe", true, false)
+	for p: ReflectionProbe in probes:
+		p.max_distance = PROBE_RANGE
+	if probes.size() <= MAX_PROBES:
+		return
+	probes.sort_custom(func(a: ReflectionProbe, b: ReflectionProbe):
+		return a.size.x * a.size.z > b.size.x * b.size.z)
+	for i in range(MAX_PROBES, probes.size()):
+		var p: ReflectionProbe = probes[i]
+		p.get_parent().remove_child(p)
+		p.free()
 
 ## Lit streetlights run on a backup circuit: a sodium practical that makes warm pools
 ## against the cold fog (Art Direction Bible, practical lights).

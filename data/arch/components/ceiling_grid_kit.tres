@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_ro3ip"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_0n16c"]
+
+[resource]
+script = ExtResource("1_ro3ip")
+id = "ceiling_grid_kit"
+display_name = "Ceiling grid tile"
+description = "A 2.4 m square ceiling-grid module with tiles, 3 cm thick, origin at its corner. Placed under a slab or between walls with place_at."
+category = "ceiling"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_inst_ceiling_grid_240"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+boxes = [[Vector3(1.2, 0.02, 1.2), Vector3(2.4, 0.04, 2.4)]]
+size = Vector3(2.4, 0.03, 2.4)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("ceiling", "suspended", "handcrafted")
+group = "floor_ceiling"
+kits = PackedStringArray("medtac", "corporate")
+source = "kit:kit_inst_ceiling_grid_240"

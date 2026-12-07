@@ -23,6 +23,8 @@ extends "res://tools/maps/everglades/shells.gd"
 ##         near corner is (x, z) and which runs along dir; the second lane lies to
 ##         dir's right. Footprint 8.2 along dir by 4.2 across.
 
+const Realism := preload("res://tools/maps/eidolon/realism.gd")
+
 const OWN_LIGHTS := {
 	"fluor": [Color(0.908, 0.938, 0.808), 0.6, "light_ceiling", 1.0],
 	"warm": [Color(1.0, 0.85, 0.65), 0.5, "light_ceiling", 1.0],
@@ -48,6 +50,12 @@ var sections: Dictionary = {}
 var mess := MeshKit.new()
 ## Extra baked geometry added by the caller before the mesh is saved: Callable(shell).
 var fixtures: Array = []
+## Kit rooms (realism.gd): light fittings [Vector2, live] and dropped ceiling cells per room.
+var kit_fixtures: Dictionary = {}
+## Per kit room: where its emergency lamps and caged wall lamps shine from (realism.gd).
+var kit_emergency: Dictionary = {}
+var kit_caged: Dictionary = {}
+var kit_broken: Dictionary = {}
 
 func build(key: String, s: Dictionary) -> void:
 	name_ = key
@@ -101,6 +109,7 @@ func _load_level(i: int) -> void:
 	for id: String in level.rooms:
 		var r: Array = level.rooms[id]
 		rooms[id] = {"rect": Rect2(r[0], r[1], r[2] - r[0], r[3] - r[1]), "recipe": r[4], "opts": r[5], "h": float(r[5].get("h", level.h))}
+	Realism.assign(self)
 
 func _build_level(i: int) -> void:
 	_load_level(i)
@@ -110,6 +119,7 @@ func _build_level(i: int) -> void:
 	_find_edges()
 	_place_openings()
 	_walls()
+	Realism.linings(self)
 	_floors_and_ceilings()
 	_trim()
 	_bands(i)
@@ -309,6 +319,7 @@ func _floors_and_ceilings() -> void:
 			continue
 		var floor_mat: String = room.opts.get("floor", spec.floor)
 		var wood := floor_mat in ["wood_floor", "plywood", "wood", "carpet", "carpet_red"]
+		floor_mat = Realism.floor_key(self, id, floor_mat)
 		for p: Rect2 in minus(room.rect, _holes(level_i)):
 			var c := p.get_center()
 			shell.solid(floor_mat, Vector3(c.x, -0.07, c.y), Vector3(p.size.x, 0.26, p.size.y), "floor_wood" if wood else "floor")
@@ -318,7 +329,7 @@ func _floors_and_ceilings() -> void:
 		var cuts := _holes(level_i + 1)
 		for p: Rect2 in minus(room.rect, cuts):
 			var c := p.get_center()
-			shell.solid(bspec.get("ceiling", "plaster"), Vector3(c.x, h + 0.055, c.y), Vector3(p.size.x, 0.1, p.size.y), "floor_wood")
+			shell.solid(Realism.slab_key(self, id, bspec.get("ceiling", "plaster")), Vector3(c.x, h + 0.055, c.y), Vector3(p.size.x, 0.1, p.size.y), "floor_wood")
 
 ## Flat roofs wherever nothing stands on a room, with a parapet along open edges and a
 ## few pieces of rooftop plant.
@@ -501,7 +512,7 @@ func _rooms() -> void:
 			_column(id, p, placed)
 		for w: Array in room.opts.get("w", []):
 			_cover_wall(id, w, placed)
-		var n := Gen.piece(rooms_group, "map_room", "L%d%s" % [level_i, id.to_pascal_case()], Gen.at(centre), {"size": r.size, "recipe": room.recipe, "thermal_kind": "storage" if room.recipe in ["storage", "supply", "warehouse"] else ""})
+		var n := Gen.piece(rooms_group, "map_room", "L%d%s" % [level_i, id.to_pascal_case()], Gen.at(centre), {"size": r.size, "recipe": room.recipe, "mood": Realism.mood(self, id), "thermal_kind": "storage" if room.recipe in ["storage", "supply", "warehouse"] else ""})
 		var count := 0
 		for item: Array in room.opts.get("f", []):
 			var kind: String = item[0]
@@ -531,15 +542,19 @@ func _rooms() -> void:
 			var has_cols: bool = not (Props.entry(kind).cols as Array).is_empty()
 			if not free and has_cols:
 				placed.append(_footprint(box, spot[1], p))
+			var remat := Realism.room_wear(self, id) if Realism.is_kit(self, id) else ""
 			if searchable:
 				var meta: Array = item[item.size() - 1]
-				Gen.piece(n, "map_container", node_name, Gen.at(local, spot[1]), {"kind": kind, "label": meta[0], "table": meta[1]})
+				Gen.piece(n, "map_container", node_name, Gen.at(local, spot[1]), {"kind": kind, "label": meta[0], "table": meta[1], "remat": remat})
 			else:
-				Gen.piece(n, "map_furniture", node_name, Gen.at(local, spot[1]), {"kind": kind, "solid": kind != "privacy_curtain"})
+				Gen.piece(n, "map_furniture", node_name, Gen.at(local, spot[1]), {"kind": kind, "solid": kind != "privacy_curtain", "remat": remat})
 		var light: String = room.opts.get("light", "")
 		if light != "":
 			light_i += 1
 			_light(n, lights, id, light, light_i)
+		if Realism.is_kit(self, id):
+			Realism.dress(self, id, placed, n)
+			Realism.practicals(self, id, lights)
 		for s: Array in room.opts.get("spawns", []):
 			_spawn_at(spawns, id, s, placed)
 	holder = level_holder
@@ -562,9 +577,9 @@ func _column(id: String, p: Vector2, placed: Array) -> void:
 	if not _may_build(id, fp, "column"):
 		return
 	var h: float = rooms[id].h
-	shell.solid("concrete_panel", Vector3(p.x, level_y + h * 0.5 + 0.02, p.y), Vector3(0.6, h, 0.6), "masonry")
+	shell.solid(Realism.mat(self, id, "concrete_panel"), Vector3(p.x, level_y + h * 0.5 + 0.02, p.y), Vector3(0.6, h, 0.6), "masonry")
 	# a scuffed shoe round the foot, proud of the shaft
-	shell.box("concrete_dark", Vector3(p.x, level_y + 0.2, p.y), Vector3(0.72, 0.36, 0.72))
+	shell.box(Realism.mat(self, id, "concrete_dark"), Vector3(p.x, level_y + 0.2, p.y), Vector3(0.72, 0.36, 0.72))
 	placed.append(fp)
 
 func _cover_wall(id: String, w: Array, placed: Array) -> void:
@@ -588,26 +603,26 @@ func _cover_wall(id: String, w: Array, placed: Array) -> void:
 	var top := FLOOR + tall - (0.0 if along_x else 0.008)
 	match kind:
 		"low":
-			shell.solid("concrete_panel", at.call(mid, top * 0.5), size.call(length, top, thick), "masonry")
-			shell.box("concrete_dark", at.call(mid, top + 0.03), size.call(length + 0.04, 0.06, thick + 0.06))
+			shell.solid(Realism.mat(self, id, "concrete_panel"), at.call(mid, top * 0.5), size.call(length, top, thick), "masonry")
+			shell.box(Realism.mat(self, id, "concrete_dark"), at.call(mid, top + 0.03), size.call(length + 0.04, 0.06, thick + 0.06))
 		"counter":
-			shell.solid("wood_dark", at.call(mid, top * 0.5), size.call(length, top, thick), "plank")
-			shell.box("metal_galv", at.call(mid, top + 0.025), size.call(length + 0.06, 0.05, thick + 0.12))
+			shell.solid(Realism.mat(self, id, "wood_dark"), at.call(mid, top * 0.5), size.call(length, top, thick), "plank")
+			shell.box(Realism.mat(self, id, "metal_galv"), at.call(mid, top + 0.025), size.call(length + 0.06, 0.05, thick + 0.12))
 		"blast":
-			shell.solid("concrete", at.call(mid, top * 0.5), size.call(length, top, thick), "masonry")
-			shell.box("warning_stripe", at.call(mid, top - 0.14), size.call(length - 0.1, 0.16, thick + 0.016))
+			shell.solid(Realism.mat(self, id, "concrete"), at.call(mid, top * 0.5), size.call(length, top, thick), "masonry")
+			shell.box(Realism.mat(self, id, "warning_stripe"), at.call(mid, top - 0.14), size.call(length - 0.1, 0.16, thick + 0.016))
 		"screen":
-			shell.solid("metal_grey", at.call(mid, top * 0.5), size.call(length, top, thick), "partition")
+			shell.solid(Realism.mat(self, id, "metal_grey"), at.call(mid, top * 0.5), size.call(length, top, thick), "partition")
 			var panes := maxi(1, roundi(length / 1.3))
 			for i in panes + 1:
 				var u := clampf(lo + length * i / panes, lo + 0.03, hi - 0.03)
-				shell.box("metal_black", at.call(u, top + 0.5), size.call(0.06, 1.0, thick - 0.03))
-			shell.box("metal_black", at.call(mid, top + 1.03), size.call(length, 0.06, thick - 0.02))
+				shell.box(Realism.mat(self, id, "metal_black"), at.call(u, top + 0.5), size.call(0.06, 1.0, thick - 0.03))
+			shell.box(Realism.mat(self, id, "metal_black"), at.call(mid, top + 1.03), size.call(length, 0.06, thick - 0.02))
 			for i in panes:
 				if rng.randf() < 0.38:
 					continue   # smashed out
 				var u := lo + length * (i + 0.5) / panes
-				shell.solid("glass_dirty", at.call(u, top + 0.5), size.call(length / panes - 0.08, 0.99, 0.02), "sheet")
+				shell.solid(Realism.mat(self, id, "glass_dirty"), at.call(u, top + 0.5), size.call(length / panes - 0.08, 0.99, 0.02), "sheet")
 	placed.append(fp)
 
 ## spawn: [kinds, chance, rest, Vector2 world position, squad id]
@@ -648,7 +663,14 @@ func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int)
 		# every lit room keeps at least one working fitting
 		if kind != "off" and k == count / 2:
 			live = true
-		Gen.piece(room_node, "map_furniture", "Fixture%d" % k, Gen.at(Vector3(off.x, fy, off.y)), {"kind": def[2] if live else "light_ceiling_off", "solid": false})
+		var kit := Realism.is_kit(self, id)
+		if kit:
+			# a kit fitting (realism.gd), and the lamp hangs under the kit ceiling
+			if not kit_fixtures.has(id):
+				kit_fixtures[id] = []
+			kit_fixtures[id].append([at, live])
+		else:
+			Gen.piece(room_node, "map_furniture", "Fixture%d" % k, Gen.at(Vector3(off.x, fy, off.y)), {"kind": def[2] if live else "light_ceiling_off", "solid": false})
 		if not live:
 			continue
 		var l := OmniLight3D.new()
@@ -656,13 +678,20 @@ func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int)
 		l.light_energy = def[1] * float(room.opts.get("gain", 1.0))
 		l.omni_range = clampf(grid * 0.95, 6.0, 13.0)
 		l.omni_attenuation = 1.2
+		if kit:
+			# the finish's lighting identity: colour, strength, pool shape
+			var lp := Realism.lamp(self, id, String(room.opts.get("light", "")), def[0], l.light_energy, grid, k)
+			l.light_color = lp[0]
+			l.light_energy = lp[1]
+			l.omni_range = lp[2]
+			l.omni_attenuation = lp[3]
 		l.light_indirect_energy = 8.0
 		l.distance_fade_enabled = true
 		l.distance_fade_begin = 55.0
 		l.distance_fade_length = 15.0
 		l.distance_fade_shadow = 25.0
 		l.shadow_enabled = false
-		l.position = Vector3(at.x, h - 0.45, at.y)
+		l.position = Vector3(at.x, Realism.light_y(self, id) if kit else h - 0.45, at.y)
 		Gen.node(lights, l, "L%d%sLight%d" % [level_i, id.to_pascal_case(), k])
 		if kind == "service" or (i + k) % 3 == 0:
 			var f := Node.new()
@@ -687,6 +716,11 @@ func _doors_level() -> void:
 			props["key_id"] = o.key
 			props["open"] = false
 			props["material"] = "metal"
+		for side: String in [e.low, e.high]:
+			if Realism.is_kit(self, side):
+				props["kit_leaf"] = "security" if String(o.get("key", "")) != "" else rooms[side].opts.kit.get("leaf", Realism.finish(self, side).leaf)
+				props["wear"] = Realism.room_wear(self, side)
+				break
 		Gen.piece(group_, "map_door", "Door%d" % i, xf, props)
 		i += 1
 
@@ -694,9 +728,10 @@ func _doors_level() -> void:
 
 func _decals_level() -> void:
 	var group_ := Gen.group(holder, "Decals")
+	Realism.grime(self, group_)
 	for id: String in rooms:
 		var room: Dictionary = rooms[id]
-		if room.recipe == "void":
+		if room.recipe == "void" or Realism.is_kit(self, id):
 			continue
 		var clear := _clear_rect(id)
 		var marks: Array = room.opts.get("mess", [])
@@ -779,6 +814,8 @@ func _mess_level() -> void:
 	for id: String in rooms:
 		var room: Dictionary = rooms[id]
 		var marks: Array = room.opts.get("mess", [])
+		if Realism.is_kit(self, id):
+			Realism.debris(self, id)
 		if marks.is_empty():
 			continue
 		var clear := _clear_rect(id).grow(-0.4)
@@ -804,14 +841,15 @@ func _mess_level() -> void:
 					var p := at + Vector2(rng.randfn(0.0, 1.0), rng.randfn(0.0, 1.0))
 					p = p.clamp(clear.position, clear.end)
 					var hang := rng.randf_range(0.02, 0.7) if i % 3 == 0 else 0.03
-					mess.box("plaster" if i % 4 else "cardboard", Vector3(p.x, top - hang, p.y), Vector3(0.58, 0.03, 0.58), 0.0, Vector3(rng.randf_range(-55, 55) if hang > 0.1 else 0.0, rng.randf_range(0, 360), rng.randf_range(-35, 35) if hang > 0.1 else 0.0))
+					mess.box(Realism.mat(self, id, "plaster") if i % 4 else "cardboard", Vector3(p.x, top - hang, p.y), Vector3(0.58, 0.03, 0.58), 0.0, Vector3(rng.randf_range(-55, 55) if hang > 0.1 else 0.0, rng.randf_range(0, 360), rng.randf_range(-35, 35) if hang > 0.1 else 0.0))
 				for i in 5:
 					var p := (at + Vector2(rng.randfn(0.0, 0.8), rng.randfn(0.0, 0.8))).clamp(clear.position, clear.end)
-					mess.tube("metal_galv", Vector3(p.x, top, p.y), Vector3(p.x + rng.randf_range(-0.8, 0.8), top - rng.randf_range(0.5, 1.4), p.y + rng.randf_range(-0.8, 0.8)), 0.015, 0.015, 4)
+					mess.tube(Realism.mat(self, id, "metal_galv"), Vector3(p.x, top, p.y), Vector3(p.x + rng.randf_range(-0.8, 0.8), top - rng.randf_range(0.5, 1.4), p.y + rng.randf_range(-0.8, 0.8)), 0.015, 0.015, 4)
 				for i in 40:
 					var p := (at + Vector2(rng.randfn(0.0, 1.2), rng.randfn(0.0, 1.2))).clamp(clear.position, clear.end)
-					mess.box("plaster" if i % 3 else "concrete", Vector3(p.x, y + 0.03 + rng.randf() * 0.03, p.y), Vector3(rng.randf_range(0.08, 0.5), rng.randf_range(0.03, 0.09), rng.randf_range(0.08, 0.5)), 0.0, Vector3(rng.randf_range(-12, 12), rng.randf_range(0, 360), rng.randf_range(-12, 12)))
+					mess.box(Realism.mat(self, id, "plaster" if i % 3 else "concrete"), Vector3(p.x, y + 0.03 + rng.randf() * 0.03, p.y), Vector3(rng.randf_range(0.08, 0.5), rng.randf_range(0.03, 0.09), rng.randf_range(0.08, 0.5)), 0.0, Vector3(rng.randf_range(-12, 12), rng.randf_range(0, 360), rng.randf_range(-12, 12)))
 		if "cables" in marks:
+			var cable_mat := Realism.mat(self, id, "rubber")
 			for k in int(clear.get_area() / 22.0):
 				var p := _random_in(clear)
 				if not open.call(p):
@@ -821,7 +859,7 @@ func _mess_level() -> void:
 				for i in 6:
 					dir += rng.randf_range(-0.9, 0.9)
 					var q := Vector3(clampf(at.x + cos(dir) * 0.6, clear.position.x, clear.end.x), y + 0.025 + rng.randf() * 0.02, clampf(at.z + sin(dir) * 0.6, clear.position.y, clear.end.y))
-					mess.tube("rubber", at, q, 0.025, 0.025, 4, false)
+					mess.tube(cable_mat, at, q, 0.025, 0.025, 4, false)
 					at = q
 		if "overgrown" in marks:
 			for k in int(clear.get_area() / 14.0):
@@ -860,7 +898,8 @@ func _mess_level() -> void:
 				mess.quad("puddle", Vector3(a.x, y + 0.075, a.y), Vector3(b.x, y + 0.075, a.y), Vector3(b.x, y + 0.075, b.y), Vector3(a.x, y + 0.075, b.y), Vector3.UP)
 			for i in int(clear.get_area() / 12.0):
 				var p := _random_in(clear)
-				mess.box(["cardboard", "plastic_white", "wood_dark", "rust"][rng.randi() % 4], Vector3(p.x, y + 0.085, p.y), Vector3(rng.randf_range(0.08, 0.45), 0.025, rng.randf_range(0.08, 0.3)), 0.0, Vector3(0, rng.randf_range(0, 360), 0))
+				var debris_mat: String = Realism.mat(self, id, ["cardboard", "plastic_white", "wood_dark", "rust"][rng.randi() % 4])
+				mess.box(debris_mat, Vector3(p.x, y + 0.085, p.y), Vector3(rng.randf_range(0.08, 0.45), 0.025, rng.randf_range(0.08, 0.3)), 0.0, Vector3(0, rng.randf_range(0, 360), 0))
 
 func _moss(p: Vector2, y: float, radius: float) -> void:
 	var pts := []

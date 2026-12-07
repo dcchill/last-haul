@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_obr3b"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_5tq6j"]
+
+[sub_resource type="Resource" id="Resource_qrt50"]
+script = ExtResource("2_5tq6j")
+id = "start"
+kind = "wall_end"
+normal = Vector3(-1, 0, 0)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s53ea"]
+script = ExtResource("2_5tq6j")
+id = "end"
+kind = "wall_end"
+position = Vector3(2.4, 0, 0)
+normal = Vector3(1, 0, 0)
+width = 0.148
+height = 3.34
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o8knl"]
+script = ExtResource("2_5tq6j")
+id = "base_a"
+kind = "wall_base"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i11fi"]
+script = ExtResource("2_5tq6j")
+id = "base_b"
+kind = "wall_base"
+position = Vector3(1.2, 0, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gvrfs"]
+script = ExtResource("2_5tq6j")
+id = "top_a"
+kind = "wall_top"
+position = Vector3(1.2, 3.34, 0)
+normal = Vector3(0, 0, 1)
+width = 2.4
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_flvjw"]
+script = ExtResource("2_5tq6j")
+id = "top_b"
+kind = "wall_top"
+position = Vector3(1.2, 3.34, 0)
+normal = Vector3(0, 0, -1)
+width = 2.4
+tags = PackedStringArray()
+
+[resource]
+script = ExtResource("1_obr3b")
+id = "wall_concrete_kit"
+display_name = "Handcrafted concrete wall section"
+description = "The kit's plain 2.4 m wall panel, 3.34 m high (0.148 m thick), re-materialled from drywall to concrete."
+category = "wall"
+creation = "handcrafted"
+generator = "kit"
+kit = "kit_inst_wall_plain_240_h334"
+params = {
+"colour": "",
+"materials": {},
+"variant": ""
+}
+materials = {
+"colours": ["grey", "dark", "light"],
+"surface": "pbr_concrete_grey",
+"variants": ["clean", "aged", "dirty"]
+}
+sockets = Array[ExtResource("2_5tq6j")]([SubResource("Resource_qrt50"), SubResource("Resource_s53ea"), SubResource("Resource_o8knl"), SubResource("Resource_i11fi"), SubResource("Resource_gvrfs"), SubResource("Resource_flvjw")])
+boxes = [[Vector3(1.2, 1.67, 0), Vector3(2.4, 3.34, 0.12)]]
+size = Vector3(2.4, 3.34, 0.148)
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("structural", "handcrafted")
+group = "wall"
+kits = PackedStringArray("shared", "medtac", "corporate", "industrial")
+source = "kit:kit_inst_wall_plain_240_h334"

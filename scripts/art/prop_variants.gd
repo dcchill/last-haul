@@ -6,7 +6,7 @@ extends RefCounted
 
 const MAX_VERTS := 90000
 const GLASS := ["glass", "glass_dirty", "glass_blue"]
-const EMISSIVE_OFF := ["light_panel", "light_warm", "light_red", "light_green", "light_amber", "screen", "fire", "bio_glow"]
+const EMISSIVE_OFF := ["light_panel", "light_cool", "light_office", "light_warm", "light_red", "light_green", "light_amber", "screen", "fire", "bio_glow"]
 const METALS := ["metal_galv", "metal_olive", "metal_grey", "metal_blue", "metal_white", "metal_yellow", "metal_red", "metal_black", "police_blue", "steel", "steel_dark", "chrome"]
 const LOOSE := ["glass", "glass_dirty", "glass_blue", "chrome", "rubber", "screen", "screen_off", "light_red", "light_amber", "light_green", "light_warm", "light_panel"]
 const ALT_MATS := {"metal_blue": "metal_grey", "metal_red": "metal_olive", "metal_grey": "metal_blue", "metal_olive": "metal_grey", "plastic_blue": "plastic_grey", "plastic_white": "plastic_yellow", "wood": "wood_dark", "wood_dark": "wood", "fabric_olive": "fabric_tan", "fabric_tan": "fabric_grey", "canvas": "tarp"}

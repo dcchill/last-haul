@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_3nl10"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_bki7h"]
+
+[resource]
+script = ExtResource("1_3nl10")
+id = "ceiling_concrete"
+display_name = "Ceiling section"
+description = "A concrete ceiling slab with its underside at `height`. `height_end` (0 = same as height) slopes it along x for ramped ceilings. One ceiling_edge socket per edge."
+category = "ceiling"
+generator = "ceiling"
+params = {
+"colour": "",
+"finish": "",
+"height": 3.34,
+"height_end": 0.0,
+"inset": 0.0,
+"materials": {},
+"outline": [],
+"size": [4.0, 4.0],
+"style": "slab",
+"thickness": 0.15,
+"variant": ""
+}
+ranges = {
+"height": [2.0, 8.0],
+"height_end": [0.0, 8.0],
+"inset": [0.0, 0.5],
+"thickness": [0.03, 0.6]
+}
+materials = {
+"colours": ["light", "grey"],
+"finish_pool": ["clean", "water_damaged", "cracked", "repaired"],
+"finish_set": "concrete",
+"surface": "pbr_concrete_light",
+"variants": ["clean", "aged", "dirty"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("ceiling", "concrete")
+group = "floor_ceiling"
+kits = PackedStringArray("shared", "industrial", "medtac", "corporate")
+source = "procedural"

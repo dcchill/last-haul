@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_rnku0"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_gwy17"]
+
+[resource]
+script = ExtResource("1_rnku0")
+id = "ceiling_industrial"
+display_name = "Industrial ceiling"
+description = "A steel deck ceiling with a purlin every 1.5 m and rib lines: the exposed ceiling of halls and workshops."
+category = "ceiling"
+generator = "ceiling"
+params = {
+"colour": "",
+"finish": "",
+"height": 4.24,
+"height_end": 0.0,
+"inset": 0.0,
+"materials": {},
+"outline": [],
+"size": [4.0, 4.0],
+"style": "industrial",
+"thickness": 0.1,
+"variant": ""
+}
+ranges = {
+"height": [2.0, 8.0],
+"height_end": [0.0, 8.0],
+"inset": [0.0, 0.5],
+"thickness": [0.03, 0.6]
+}
+materials = {
+"colours": [],
+"detail": "pbr_steel_dark",
+"finish_pool": ["clean", "aged", "rusted"],
+"finish_set": "metal",
+"surface": "pbr_steel_galvanised",
+"trim": "pbr_steel_dark",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("ceiling", "industrial", "steel")
+group = "floor_ceiling"
+kits = PackedStringArray("industrial")
+source = "procedural"

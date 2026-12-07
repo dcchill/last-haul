@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_u66as"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_sctqm"]
+
+[resource]
+script = ExtResource("1_u66as")
+id = "floor_industrial"
+display_name = "Industrial plate floor"
+description = "A steel floor of ribbed plate (`pattern` plate, or grating): factory floors, catwalks and gantries."
+category = "floor"
+generator = "floor"
+params = {
+"colour": "",
+"elevation": 0.0,
+"finish": "",
+"inset": 0.0,
+"materials": {},
+"outline": [],
+"pattern": "plate",
+"pitch": 0.0,
+"rise": 0.0,
+"size": [4.0, 4.0],
+"thickness": 0.1,
+"variant": ""
+}
+ranges = {
+"elevation": [-1.0, 12.0],
+"inset": [0.0, 0.5],
+"pitch": [0.0, 2.0],
+"rise": [-2.0, 2.0],
+"thickness": [0.03, 1.5]
+}
+materials = {
+"colours": [],
+"detail": "pbr_steel_galvanised",
+"finish_pool": ["clean", "aged", "rusted"],
+"finish_set": "metal",
+"floor": "pbr_steel_dark",
+"surface": "pbr_steel_dark",
+"variants": ["clean", "aged", "rusted"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("floor", "steel", "industrial")
+group = "floor_ceiling"
+kits = PackedStringArray("industrial")
+source = "procedural"

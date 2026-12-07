@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ArchComponent" format=3]
+
+[ext_resource type="Script" path="res://scripts/arch/arch_component.gd" id="1_n0nrq"]
+[ext_resource type="Script" path="res://scripts/arch/arch_socket.gd" id="2_74wv2"]
+
+[resource]
+script = ExtResource("1_n0nrq")
+id = "door_security"
+display_name = "Reinforced security door"
+description = "Hybrid: a heavy yellow steel frame around the handcrafted security leaf, in a 0.15 m wall."
+category = "wall"
+creation = "hybrid"
+generator = "wall"
+params = {
+"colour": "",
+"damage": 0.0,
+"finish": "",
+"height": 3.34,
+"height_end": 0.0,
+"joint_spacing": 0.0,
+"length": 4.0,
+"materials": {},
+"openings": [{
+"frame_style": "heavy",
+"height": 2.12,
+"kind": "door",
+"leaf": "kit_inst_doorleaf_security_155",
+"width": 1.55,
+"x": "c"
+}],
+"pitch": 0.0,
+"style": "plain",
+"thickness": 0.15,
+"thickness_end": 0.0,
+"top_profile": [],
+"variant": "",
+"variation_seed": 0.0
+}
+ranges = {
+"height": [2.4, 6.0],
+"joint_spacing": [0.0, 3.0],
+"length": [1.75, 12.0],
+"pitch": [0.0, 4.0],
+"thickness": [0.1, 0.5]
+}
+materials = {
+"accent": "pbr_metal_painted_yellow",
+"colours": ["grey", "dark", "light"],
+"detail": "pbr_metal_painted_grey",
+"finish_pool": ["clean", "painted", "aggregate", "water_damaged", "cracked", "repaired"],
+"finish_set": "concrete",
+"glass": "pbr_glass_clear",
+"leaf": "pbr_metal_painted_grey",
+"surface": "pbr_concrete_grey",
+"trim": "pbr_metal_painted_grey",
+"variants": ["clean", "aged", "dirty", "weathered"]
+}
+free_rotation = true
+only_categories = PackedStringArray()
+tags = PackedStringArray("opening", "door", "security", "hybrid")
+group = "opening"
+kits = PackedStringArray("medtac", "industrial")
+source = "kit:"

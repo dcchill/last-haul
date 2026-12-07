@@ -257,7 +257,8 @@ func wedge(mat: String, center: Vector3, size: Vector3) -> void:
 	poly(mat, [p[0], p[3], p[5]], Vector3.LEFT)
 
 ## Appends a built mesh (surfaces named by material key) under `t` and the current transform.
-func add_mesh(mesh: ArrayMesh, t: Transform3D) -> void:
+## `rename` maps a surface's material key to another (PbrRemat.table()).
+func add_mesh(mesh: ArrayMesh, t: Transform3D, rename: Dictionary = {}) -> void:
 	var full := xform * t
 	var nb := full.basis.inverse().transposed()
 	for i in mesh.get_surface_count():
@@ -272,7 +273,8 @@ func add_mesh(mesh: ArrayMesh, t: Transform3D) -> void:
 			v[k] = full * sv[k]
 			n[k] = (nb * sn[k]).normalized()
 		var colors = arrays[Mesh.ARRAY_COLOR]
-		append(_surf(mesh.surface_get_name(i)), v, n, colors if colors is PackedColorArray else PackedColorArray())
+		var key := mesh.surface_get_name(i)
+		append(_surf(rename.get(key, key)), v, n, colors if colors is PackedColorArray else PackedColorArray())
 
 ## Appends a built, unindexed mesh unchanged (surfaces named by material key).
 func add_surfaces(mesh: ArrayMesh) -> void:

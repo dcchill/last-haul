@@ -10,6 +10,8 @@ extends MapPiece
 		refresh()
 ## What the room is ("bedroom", "ward", "biolab"...). Picks the indoor mood.
 @export var recipe := ""
+## ZoneGrade mood while inside, when it differs from the one the recipe gives ("" for that one).
+@export var mood := ""
 ## Whether the room is an air space of its own, and what kind.
 @export var thermal := true
 @export var thermal_kind := ""
@@ -24,6 +26,6 @@ func emit(zone: Zone) -> void:
 	var xf := zone._rel_xform(self)
 	var b := building()
 	var label := String(b.name) if b != null else ""
-	zone.interior_rooms.append({"xform": xf, "rect": rect(), "recipe": recipe, "building": label})
+	zone.interior_rooms.append({"xform": xf, "rect": rect(), "recipe": recipe, "mood": mood, "building": label})
 	if thermal:
 		zone.add_thermal_room(xf, rect(), thermal_kind, label, b != null and b.ruin)
