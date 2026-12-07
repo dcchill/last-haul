@@ -415,7 +415,7 @@ static func _hq() -> Dictionary:
 		],
 	}
 	return {
-		"title": "Eidolon HQ", "wall": "concrete_panel", "inner": "plaster", "floor": "carpet", "roof": "roof_felt", "pilasters": 7.0,
+		"title": "Eidolon HQ", "realism": "auto", "wall": "concrete_panel", "inner": "plaster", "floor": "carpet", "roof": "roof_felt", "pilasters": 7.0,
 		"levels": [ground, first, top],
 		"stairs": [
 			{"level": 0, "x": 188.0, "z": 53.0, "dir": Vector2(0, 1), "rise": 4.5},
@@ -430,6 +430,8 @@ static func _hq() -> Dictionary:
 # A test works: the machine shop feeds the double-height prototype hall, where
 # platforms ran in walled lanes watched from the observation booth; the chamber
 # behind it, then dispatch. Offices and wet labs run down the west and south.
+# The ground floor's wet lab, locker corridor, review room and loading dock are the art
+# transition pilot ("kit" rooms, see realism.gd): same plans, PBR finishes and kit dressing.
 
 static func _rd() -> Dictionary:
 	var win := [2.2, 1.0, 2.8, 4.2, 0.55]
@@ -455,7 +457,7 @@ static func _rd() -> Dictionary:
 				"p": [Vector2(247.5, 158), Vector2(247.5, 170.5)], "w": [[252.5, 160.5, 252.5, 167.0, "screen"]], "f": _join([
 				_s("reception_desk", 255.5, 157, 0, "Visitor Desk", "office_desk"), _a("metal_detector", 241, 161.5, 90), _a("guard_desk", 238, 156, 90), _desk(256.5, 174, 0, "Sign-in Desk"),
 				_seats(240.5, 171.5), _a("display_case", 258, 171, 90), _a("display_case", 250, 153.2), ["notice_board", "W", 0.95], ["plant_pot", "S", 0.95], _a("sandbags", 243.5, 167, 70)])}),
-			"review": _room([234, 176, 261, 191], "meeting", {"light": "dim", "floor": "lino", "mess": ["papers"], "w": [[247.5, 180.0, 247.5, 187.0, "screen"]], "f": _join([
+			"review": _room([234, 176, 261, 191], "meeting", {"kit": {"finish": "office"}, "light": "dim", "floor": "lino", "mess": ["papers"], "w": [[247.5, 180.0, 247.5, 187.0, "screen"]], "f": _join([
 				_meet(240.5, 183.5), _meet(253.5, 183.5, 90), _a("whiteboard", 234.3, 180, 90), ["bookshelf", "S", 0.97], _a("copier", 259.5, 177.5, -90)])}),
 			"obs": _room([300, 152, 310, 191], "office", {"light": "dim", "floor": "concrete", "mess": ["papers"], "w": [[300.2, 166.0, 304.5, 166.0, "screen"], [305.5, 180.0, 309.8, 180.0, "screen"]], "f": _join([
 				_desk(305, 157.5, 90, "Observer's Desk"), _desk(305, 162.5, 90), _a("surveillance_station", 309, 170, 90), _a("control_console", 309, 173, 90), _a("control_console", 309, 175.5, 90),
@@ -466,13 +468,13 @@ static func _rd() -> Dictionary:
 				_a("vehicle_chassis", 316.5, 184, 80), _a("chemical_tank", 325, 168), _a("chemical_tank", 325, 172.5), _a("plastic_chemical_barrel", 311, 189), _a("plastic_chemical_barrel", 311.8, 189.4),
 				_a("biohazard_bin", 325.5, 154), _a("patient_monitor", 320, 170.5, -90), _w("sample_rack", "E", 0.8, "Sample Rack", "research_case"), _a("debris", 321, 157, 60)],
 				"spawns": [[["stalker"], 0.6, true, Vector2(316, 159)]]}),
-			"stair_s": _room([234, 191, 250, 218], "hall", {"light": "fluor", "lit": 0.5, "floor": "concrete", "f": [
+			"stair_s": _room([234, 191, 250, 218], "hall", {"kit": {"finish": "hall"}, "light": "fluor", "lit": 0.5, "floor": "concrete", "f": [
 				_w("locker", "W", 0.9, "Lab Lockers", "locker"), ["locker", "W", 0.8], _a("bench", 236, 205, 90), _a("decon_shower", 247.5, 214.5), _a("trash_can", 235, 195)]}),
-			"labs": _room([250, 191, 279, 218], "lab", {"light": "fluor", "grid": 10.0, "lit": 0.4, "floor": "tile_white", "mess": ["papers", "mould"],
+			"labs": _room([250, 191, 279, 218], "lab", {"kit": {"finish": "lab"}, "light": "fluor", "grid": 10.0, "lit": 0.4, "floor": "tile_white", "mess": ["papers", "mould"],
 				"p": [Vector2(264.5, 204.5)], "w": [[254.0, 204.5, 261.0, 204.5, "screen"], [268.0, 204.5, 275.0, 204.5, "screen"]], "f": _join([
 				_grid("lab_bench", Vector2(255, 197), Vector2(3.8, 3.8), 3, 2), _a("lab_bench", 275, 198, 90), _grid("lab_bench", Vector2(255, 209), Vector2(3.8, 4.2), 3, 2),
 				_a("lab_bench", 269, 211, 90), _a("lab_bench", 274, 211, 90), _w("sample_rack", "E", 0.4, "Samples", "research_case"), _w("filing_cabinet", "W", 0.5, "Lab Notes", "filing_drawer"), ["pharma_fridge", "E", 0.65], ["biohazard_bin", "S", 0.95]])}),
-			"loading": _room([279, 191, 327, 218], "dock", {"light": "off", "floor": "concrete",
+			"loading": _room([279, 191, 327, 218], "dock", {"kit": {"finish": "utility"}, "light": "off", "floor": "concrete",
 				"p": [Vector2(293, 202), Vector2(303.5, 202), Vector2(316, 207)], "w": [[282.5, 207.0, 287.0, 207.0, "low"]], "f": _join([
 				_a("forklift", 287, 198.5, -40), _a("forklift", 321, 211.5, 150), _run("shelf_metal", 296, 193, 306, 193, 5), _run("shelf_metal", 311.5, 198, 318.5, 198, 4),
 				_a("shipping_container", 298, 208, 90), _a("shipping_container", 324, 202, 0), _grid("pallet_stack", Vector2(307, 209.5), Vector2(1.4, 1.2), 3, 2), _a("pallet_stack", 285, 212, 20), _a("pallet_stack", 316, 214, 55),
@@ -524,7 +526,7 @@ static func _rd() -> Dictionary:
 		],
 	}
 	return {
-		"title": "Eidolon R&D", "map_title": "R&D Prototype Hall", "wall": "metal_galv", "inner": "plaster", "floor": "lino", "roof": "roof_felt", "pilasters": 8.0,
+		"title": "Eidolon R&D", "map_title": "R&D Prototype Hall", "realism": "auto", "wall": "metal_galv", "inner": "plaster", "floor": "lino", "roof": "roof_felt", "pilasters": 8.0,
 		"levels": [ground, first],
 		"stairs": [
 			{"level": 0, "x": 243.0, "z": 193.0, "dir": Vector2(0, 1), "rise": 4.5},
@@ -571,7 +573,7 @@ static func _security() -> Dictionary:
 		"doors": [],
 	}
 	return {
-		"title": "Security Operations", "wall": "concrete_panel", "inner": "plaster", "floor": "concrete", "roof": "roof_felt", "pilasters": 5.0, "metal_doors": true,
+		"title": "Security Operations", "realism": "auto", "wall": "concrete_panel", "inner": "plaster", "floor": "concrete", "roof": "roof_felt", "pilasters": 5.0, "metal_doors": true,
 		"levels": [ground, first],
 		"stairs": [{"level": 0, "x": 230.0, "z": 302.0, "dir": Vector2(0, 1), "rise": 4.2}],
 	}
@@ -581,7 +583,7 @@ static func _security() -> Dictionary:
 static func _stair_house() -> Dictionary:
 	var r: Rect2 = L.STAIR_HOUSE
 	return {
-		"title": "Substructure Access", "wall": "concrete_panel", "inner": "", "floor": "concrete", "roof": "concrete", "metal_doors": true,
+		"title": "Substructure Access", "realism": "auto", "wall": "concrete_panel", "inner": "", "floor": "concrete", "roof": "concrete", "metal_doors": true,
 		"levels": [{
 			"y": 0.0, "h": 3.4, "win": [],
 			# the floor stops at the head of the stair; the rest of the house is its shaft
@@ -694,7 +696,7 @@ static func _sub() -> Dictionary:
 		# --- the south: wide AI-core approach, keyed rooms and the bottom lane
 		"ante": _room([272.1, 173.4, 294.3, 196.8], "office", {"w": [[272.4, 184.0, 278.0, 184.0, "screen"]], "h": 4.4, "light": "dim", "floor": "concrete", "mess": ["papers"], "f": _join([
 			_desk(277, 177.5, 0, "Test Observer's Desk"), _desk(286, 177.5, 0), _a("control_console", 285.5, 195.5, 0), _a("control_console", 275, 195.5, 0), _w("filing_cabinet", "N", 0.85, "Trial Logs", "filing_drawer"), _a("surveillance_station", 273.5, 190, 0), _a("server_rack", 293.4, 188, -90), _a("server_rack", 293.4, 188.8, -90), _a("locker", 289, 175.0, 180), _a("tool_trolley", 291.5, 183, 90)])}),
-		"proto": _room([228.6, 196.8, 294.3, 239.4], "lab", {"p": [Vector2(245, 207), Vector2(262, 205), Vector2(279, 207), Vector2(245, 229), Vector2(262, 231), Vector2(279, 229)], "w": [[252.0, 211.0, 259.5, 211.0, "screen"], [264.5, 211.0, 272.0, 211.0, "screen"], [252.0, 224.5, 258.0, 224.5, "blast"], [266.0, 224.5, 272.0, 224.5, "blast"], [252.0, 214.0, 252.0, 221.5, "screen"], [272.0, 214.0, 272.0, 221.5, "screen"], [235.0, 216.0, 242.0, 216.0, "blast"], [282.0, 220.0, 289.0, 220.0, "blast"]], "h": 6.0, "light": "dim", "grid": 14.0, "lit": 0.7, "floor": "concrete", "mess": ["overgrown", "mould", "cables"], "f": _join([
+		"proto": _room([228.6, 196.8, 294.3, 239.4], "lab", {"kit": {"finish": "utility"}, "p": [Vector2(245, 207), Vector2(262, 205), Vector2(279, 207), Vector2(245, 229), Vector2(262, 231), Vector2(279, 229)], "w": [[252.0, 211.0, 259.5, 211.0, "screen"], [264.5, 211.0, 272.0, 211.0, "screen"], [252.0, 224.5, 258.0, 224.5, "blast"], [266.0, 224.5, 272.0, 224.5, "blast"], [252.0, 214.0, 252.0, 221.5, "screen"], [272.0, 214.0, 272.0, 221.5, "screen"], [235.0, 216.0, 242.0, 216.0, "blast"], [282.0, 220.0, 289.0, 220.0, "blast"]], "h": 6.0, "light": "dim", "grid": 14.0, "lit": 0.7, "floor": "concrete", "mess": ["overgrown", "mould", "cables"], "f": _join([
 			_run("lab_bench", 240, 237.5, 274, 237.5, 5), _s("research_case", 230, 202, 90, "Prototype Archive", "research_case"), _s("research_case", 230, 208, 90, "Prototype Archive", "research_case"),
 			_s("electronics_case", 292.5, 232, -90, "Prototype Parts", "electronics_case"), _s("high_security_container", 291.5, 201, -90, "Prototype Vault", "high_security"), _a("surgical_table", 232, 224, 90), _a("surgical_table", 232, 229, 90),
 			# the broken containment pen and what was in it
@@ -713,7 +715,7 @@ static func _sub() -> Dictionary:
 			_w("locker", "W", 0.45, "Weapon Lockers", "locker"), _w("locker", "W", 0.62, "Weapon Lockers", "locker"), _w("gun_safe", "W", 0.82, "Security Safe", "gun_safe"), ["weapon_rack", "E", 0.45], ["weapon_rack", "E", 0.6], ["locker", "W", 0.95],
 			_s("crate_mil", 142, 214.5, 0, "Ammo Crate", "military_crate"), _s("crate_mil", 153, 217, 90, "Ammo Crate", "military_crate"), ["ammo_pallet", "E", 0.8], _w("weapon_case", "N", 0.8, "Sidearm Case", "weapon_crate"),
 			_a("control_console", 141, 198.6, 180), _a("surveillance_station", 145, 198.6, 180), _a("surveillance_station", 150, 198.6, 180), _a("guard_desk", 153.5, 224.5, -90), _a("ballistic_shield", 148.5, 213), _a("military_locker", 137.9, 225.5, 90), _a("workbench", 156.2, 202.5, -90)]}),
-		"security_stub": _room([146, 229.5, 150, 239.4], "airlock", {"h": 4.4, "light": "red"}),
+		"security_stub": _room([146, 229.5, 150, 239.4], "airlock", {"kit": {"finish": "utility", "dress": "none"}, "h": 4.4, "light": "red"}),
 		"cache": _room([158.8, 196.8, 180.9, 229.5], "storage", {"w": [[161.0, 209.0, 167.0, 209.0, "screen"], [172.5, 209.0, 178.5, 209.0, "screen"]], "h": 4.4, "light": "off", "floor": "concrete", "f": _join([
 			_s("high_security_container", 170, 199.5, 0, "Security Cache", "high_security"), _w("wall_safe", "N", 0.85, "Cache Safe", "safe_valuables"), _s("weapon_case", 163, 204.5, 20, "Cache Case", "weapon_crate"),
 			_w("supply_stash", "E", 0.6, "Buried Allotment", "survivor_stash"), _s("research_case", 178.5, 204, -90, "Sealed Research", "research_case"),
@@ -755,7 +757,7 @@ static func _sub() -> Dictionary:
 		["ante", "proto", {"at": 281.0}, "observe", 11.0], ["ante", "proto", {"at": 291.5}, "door"],
 	]
 	return {
-		"title": "Eidolon Substructure", "map_title": "", "wall": "concrete_panel", "inner": "", "floor": "concrete_dark", "roof": "concrete", "ceiling": "concrete_dark",
+		"title": "Eidolon Substructure", "map_title": "", "realism": "auto", "wall": "concrete_panel", "inner": "", "floor": "concrete_dark", "roof": "concrete", "ceiling": "concrete_dark",
 		"tall": true, "no_roof": true, "metal_doors": true, "facade_leaks": false,
 		"levels": [{"y": L.SUB, "h": 4.4, "win": [], "rooms": rooms, "doors": doors}],
 	}

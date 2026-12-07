@@ -19,6 +19,8 @@ Make a Last Haul map read as one piece of a larger world that existed before the
 
 Read `.claude/skills/last-haul-maps/SKILL.md` before editing any map. Its look rules and QA loop apply to this work. For a whole new map, also follow its `references/new_map.md`, with this skill shaping the geography. Where that file says maps are flat at y = 0, it is out of date: `MapRiverTerrain` supports relief (`references/terrain_geography.md`).
 
+**Art transition.** Areas are migrating to Stylized Low-Poly Realism (`Documentation/`, start at its README). Geography rules here don't change. In a migrated area, ground, rock and bark use the PBR library's ground and wood families (`pbr_<family>_<colour>`, `Documentation/ArtDirection/MATERIAL_STANDARDS.md`) instead of flat palette keys, ground blends between families at the transitions this skill already places (shore, path edge, disturbance), and vegetation follows the art bible's vegetation section. Unmigrated maps keep their current look.
+
 ## What this project really has
 
 Checked 2026-12-01 on Godot 4.7.2, Forward+, Jolt. Code and scenes win over these notes; if they differ, say so.

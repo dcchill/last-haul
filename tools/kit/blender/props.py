@@ -6,6 +6,8 @@ entry also states the size it was designed to, which the build checks.
 """
 from mathutils import Vector
 
+import components as C
+
 WHITE = "pbr_metal_painted_white"
 GREY = "pbr_metal_painted_grey"
 BLUE = "pbr_metal_painted_blue"
@@ -19,12 +21,28 @@ PL_WHITE = "pbr_plastic_white"
 PL_BLUE = "pbr_plastic_blue"
 PL_YELLOW = "pbr_plastic_yellow"
 
+PL_BLACK = "pbr_plastic_black"
+
 MODULES = {}
 
 
 def prop(name, cls, bounds, anchor="floor"):
     def deco(fn):
         MODULES[name] = (fn, cls, anchor, bounds)
+        return fn
+    return deco
+
+
+def family(name, cls, bounds, variants=("",), anchor="floor"):
+    """One generator, several related props: `fn(a, variant)` is registered as `name` for
+    the variant "" and as `name_<variant>` for each other. Variants change shape (damage,
+    a missing door, an open drawer); colour and wear stay runtime options in KitLib, so
+    they never need their own model. `bounds` is a tuple, or a dict per variant."""
+    def deco(fn):
+        for v in variants:
+            key = name if v == "" else "%s_%s" % (name, v)
+            b = bounds[v] if isinstance(bounds, dict) else bounds
+            MODULES[key] = ((lambda a, _v=v: fn(a, _v)), cls, anchor, b)
         return fn
     return deco
 
@@ -96,8 +114,8 @@ def medical_cart(a):
     """Resuscitation cart: drawers, top tray with a rail, push handle, braked castors."""
     for x in (-0.32, 0.32):
         for z in (-0.2, 0.2):
-            a.body.tube(RUBBER, (x - 0.022, 0.065, z), (x + 0.022, 0.065, z), 0.065, sides=18, ch=0.012)
-            a.body.tube(STAIN, (x - 0.032, 0.065, z), (x + 0.032, 0.065, z), 0.018, sides=12)
+            a.body.tube(RUBBER, (x - 0.022, 0.065, z), (x + 0.022, 0.065, z), 0.065, sides=10)
+            a.body.tube(STAIN, (x - 0.032, 0.065, z), (x + 0.032, 0.065, z), 0.018, sides=8)
             for s in (-1, 1):
                 a.solid(STAIN, (x + s * 0.029, 0.11, z), (0.008, 0.1, 0.036), 0.002)
             a.solid(STAIN, (x, 0.166, z), (0.07, 0.016, 0.06), 0.003)
@@ -114,11 +132,11 @@ def medical_cart(a):
     for x in (-0.373, 0.373):
         a.solid(STAIN, (x, 0.945, 0), (0.014, 0.044, 0.52), 0.003)
     a.solid(STAIN, (0, 0.945, -0.253), (0.735, 0.044, 0.014), 0.003)
-    a.body.path(STAIN, [(0.352, 0.84, -0.17), (0.44, 0.84, -0.17), (0.44, 0.84, 0.17), (0.352, 0.84, 0.17)], 0.015, sides=12)
-    a.body.tube(STAIN, (-0.34, 0.92, -0.23), (-0.34, 1.06, -0.23), 0.012, sides=12)
-    a.body.tube(STAIN, (-0.41, 1.06, -0.23), (-0.27, 1.06, -0.23), 0.012, sides=12)
+    a.body.path(STAIN, [(0.352, 0.84, -0.17), (0.44, 0.84, -0.17), (0.44, 0.84, 0.17), (0.352, 0.84, 0.17)], 0.015, sides=8)
+    a.body.tube(STAIN, (-0.34, 0.92, -0.23), (-0.34, 1.06, -0.23), 0.012, sides=8)
+    a.body.tube(STAIN, (-0.41, 1.06, -0.23), (-0.27, 1.06, -0.23), 0.012, sides=8)
     a.solid(RUBBER, (0.06, 0.936, 0.02), (0.42, 0.025, 0.3), 0.006)
-    a.body.tube(RUBBER, (-0.392, 0.19, 0.23), (-0.392, 0.19, -0.23), 0.016, sides=12)
+    a.body.tube(RUBBER, (-0.392, 0.19, 0.23), (-0.392, 0.19, -0.23), 0.016, sides=8)
     a.col((0, 0.5, 0), (0.78, 0.98, 0.54))
     a.surface, a.pen = "metal", 14.0
 
@@ -165,3 +183,84 @@ def workbench(a):
     a.col((0, 0.455, 0), (1.8, 0.91, 0.78))
     a.col((0, 1.4, -0.34), (1.76, 0.98, 0.06))
     a.surface, a.pen = "metal", 22.0
+
+
+# ------------------------------------------------------------ families from shared components
+# Built from components.py, so the locker and the hood's base share carcass, doors and
+# handles. Each has a damaged variant for abandoned areas: a door hanging off, glass gone.
+
+@family("steel_locker", "medium", ((-0.45, 0.0, -0.25), (0.45, 1.95, 0.29)), variants=("", "damaged"))
+def steel_locker(a, variant):
+    """Two-door staff locker: louvred doors, a hat shelf and a hanging rail inside."""
+    w, h, d = 0.9, 1.95, 0.5
+    C.carcass(a, GREY, w, h - 0.08, d, y0=0.08)
+    C.plinth(a.body, STEEL, w, d)
+    C.shelf(a.body, STEEL, w - 0.04, d - 0.04, 1.6)
+    a.body.box(STAIN, (0, 1.5, 0.0), (w - 0.04, 0.016, 0.016), 0.003)
+    a.body.box(GREY, (0, 0.98, 0.0), (0.016, h - 0.2, d - 0.03))
+    states = {"": ("shut", "shut"), "damaged": ("ajar", "hanging")}[variant]
+    for i, (side, hinge_x) in enumerate(((-1, -w / 2 + 0.004), (1, w / 2 - 0.004))):
+        part = C.door(a, "Door%s" % "LR"[i], GREY, hinge_x, side, w / 2 - 0.008, h - 0.1, 0.09, d / 2, pull=STAIN, state=states[i])
+        if part is None:
+            continue
+        cx = hinge_x - side * (w / 4)
+        drop = (-0.09 + 0.004) if states[i] == "hanging" else 0.0
+        pose = None if states[i] == "shut" else ((hinge_x, drop, d / 2), (0, -side * (38 if states[i] == "ajar" else 70), 0))
+        def louvres(part=part, cx=cx):
+            for k in range(5):
+                part.box(STEEL, (cx, 1.62 + k * 0.045, d / 2 + 0.024), (0.24, 0.016, 0.006), 0.002)
+                part.box(STEEL, (cx, 0.22 + k * 0.045, d / 2 + 0.024), (0.24, 0.016, 0.006), 0.002)
+        if pose is None:
+            louvres()
+        else:
+            with part.at(pose[0], pose[1]):
+                with part.at((-pose[0][0], 0, -pose[0][2])):
+                    louvres()
+    a.surface, a.pen = "metal", 16.0
+
+
+@family("lab_fume_hood", "large", ((-0.76, 0.0, -0.425), (0.76, 2.65, 0.475)), variants=("", "damaged"))
+def lab_fume_hood(a, variant):
+    """Bench-mounted fume cupboard: base cabinet, epoxy worktop, glazed rising sash, extract
+    hood with its duct stub. The sash slides up (moving part)."""
+    w, d = 1.5, 0.85
+    damaged = variant == "damaged"
+    # base cabinet from the shared parts
+    C.carcass(a, WHITE, w, 0.78, d - 0.1, y0=0.08)
+    C.plinth(a.body, STEEL, w, d - 0.1)
+    states = ("shut", "hanging") if damaged else ("shut", "shut")
+    for i, (side, hinge_x) in enumerate(((-1, -w / 2 + 0.004), (1, w / 2 - 0.004))):
+        C.door(a, "Base%s" % "LR"[i], WHITE, hinge_x, side, w / 2 - 0.008, 0.74, 0.1, (d - 0.1) / 2, pull=STAIN, state=states[i])
+    # worktop, lipped
+    a.body.box(PL_BLACK, (0, 0.875, 0.0), (w + 0.02, 0.03, d), 0.006)
+    a.body.box(PL_BLACK, (0, 0.9, -d / 2 + 0.04), (w - 0.14, 0.02, 0.02), 0.003)
+    # superstructure: side posts, back, top hood
+    for x in (-w / 2 + 0.035, w / 2 - 0.035):
+        a.body.box(WHITE, (x, 1.6, 0.0), (0.07, 1.41, d), 0.008)
+    a.body.box(WHITE, (0, 1.6, -d / 2 + 0.01), (w - 0.14, 1.41, 0.02))
+    for y in (1.12, 1.5, 1.9):
+        a.body.box(STEEL, (0, y, -d / 2 + 0.03), (w - 0.2, 0.018, 0.02), 0.002)
+    a.body.box(WHITE, (0, 2.4, 0.0), (w, 0.3, d), 0.012)
+    a.body.box(STAIN, (0, 2.27, d / 2 + 0.004), (w - 0.02, 0.05, 0.012), 0.003)
+    a.body.tube(STEEL, (0, 2.55, -0.1), (0, 2.65, -0.1), 0.15, sides=12)
+    # services on the right post
+    a.body.box(STAIN, (w / 2 - 0.035, 1.55, d / 2 + 0.01), (0.05, 0.3, 0.02), 0.003)
+    for k in range(3):
+        a.body.tube(PL_BLACK, (w / 2 - 0.035, 1.45 + k * 0.1, d / 2 + 0.02), (w / 2 - 0.035, 1.45 + k * 0.1, d / 2 + 0.05), 0.014, sides=8)
+    # sash: a frame with glass, sliding up into the hood
+    sash = a.part("Sash", (0, 1.0, d / 2 - 0.03)).slide((0, 0.55, 0))
+    lo, hi = 1.0, 1.85
+    for x in (-w / 2 + 0.09, w / 2 - 0.09):
+        sash.box(STAIN, (x, (lo + hi) / 2, d / 2 - 0.03), (0.04, hi - lo, 0.03), 0.004)
+    for y in (lo + 0.02, hi - 0.02):
+        sash.box(STAIN, (0, y, d / 2 - 0.03), (w - 0.22, 0.04, 0.03), 0.004)
+    sash.box(STAIN, (0, lo + 0.045, d / 2 - 0.012), (0.5, 0.02, 0.02), 0.003)
+    g0, g1 = -w / 2 + 0.11, w / 2 - 0.11
+    if not damaged:
+        sash.quad(GLASS, [(g0, lo + 0.04, d / 2 - 0.03), (g1, lo + 0.04, d / 2 - 0.03), (g1, hi - 0.04, d / 2 - 0.03), (g0, hi - 0.04, d / 2 - 0.03)], (0, 0, 1))
+    else:
+        # the pane is out; a jagged strip is left along the bottom rail
+        sash.quad(GLASS, [(g0, lo + 0.04, d / 2 - 0.03), (g1, lo + 0.04, d / 2 - 0.03), (g1 - 0.3, lo + 0.13, d / 2 - 0.03), (-0.1, lo + 0.07, d / 2 - 0.03), (g0 + 0.2, lo + 0.16, d / 2 - 0.03)], (0, 0, 1))
+    a.col((0, 0.45, -0.05), (w, 0.9, d - 0.1))
+    a.col((0, 1.65, -0.05), (w, 1.5, d))
+    a.surface, a.pen = "metal", 18.0

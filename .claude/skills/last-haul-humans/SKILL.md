@@ -25,6 +25,8 @@ Spend triangles on silhouette and on what is seen close: head, headgear, chest, 
 
 Every human has **one signature feature** readable at 15 m (bosses: 30 m).
 
+**Art transition.** The game is migrating to Stylized Low-Poly Realism (`Documentation/`). Humans migrate late (plan group 7). Until then this section is the look; when a human is reworked for the new look, keep the proportions (decision D2), budgets, rig contract and signature-feature rule here, and replace painted light and matte-only texturing with authored PBR maps (decision D3, `Documentation/ArtDirection/MATERIAL_STANDARDS.md`). Gear props that aren't worn (crates, cases, bags on the floor) go through `last-haul-props`.
+
 ## Budgets (triangles)
 
 | What | Budget |

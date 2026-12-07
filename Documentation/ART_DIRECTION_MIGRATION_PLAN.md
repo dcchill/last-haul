@@ -27,9 +27,9 @@
 | 1. Visual foundation | Art bible, material and lighting standards, quality tiers, references, approved reference collection | Documents revised; approvals open | Owner accepts the bible and approves the first reference assets |
 | 2. Material and rendering prototypes | PBR libraries, materials on low-poly models, lighting configurations, interior and exterior tests | **Complete** (2026-12-05) | Tests V1–V5 pass and decisions D1–D4 are made |
 | 3. Modular asset prototypes | Representative architecture and props, material consistency, assembly, workflow efficiency | Largely built; needs revalidation | Tests V6–V8 pass; effort per asset recorded |
-| 4. Environment visual pilot | Eidolon Headquarters | Not started | Test V9 and V10 pass; owner accepts before and after |
-| 5. Production pipeline integration | Skills, scripts, checks, procedural placement | Not started | Representative tasks succeed with the updated workflows |
-| 6. Project-wide rework | Prioritized batches | Not started | Final consistency and performance review |
+| 4. Environment visual pilot | Eidolon Headquarters | **Complete** (2026-12-06, [report](PHASE4_REPORT.md)): V9 accepted, D5 and D8 decided; V10 on the minimum tier still to measure | Test V9 and V10 pass; owner accepts before and after |
+| 5. Production pipeline integration | Skills, scripts, checks, procedural placement | **Complete** (2026-12-06, [report](PHASE5_REPORT.md)) | Representative tasks succeed with the updated workflows |
+| 6. Project-wide rework | Prioritized batches | **In progress** (started 2026-12-06, [report](PHASE6_REPORT.md), [tracker](MIGRATION_TRACKER.csv)): batch 6.2 landed for the Eidolon interiors and batch 6.1 (lighting identities, probes) for the HQ and R&D; weapons, infected, humans, the other zones and vegetation are planned | Final consistency and performance review |
 
 ### Phase 1 — Visual foundation
 
@@ -57,15 +57,15 @@ Reuse the built library; don't start over. Results: [revalidation report](PHASE2
 
 ### Phase 3 — Modular asset prototypes
 
-1. Check the 98 kit modules against version 3: facets, chamfers, chunkiness of trim and frames.
-2. Rework or replace the Phase 2 props that exceed version 3 budgets (office desk 6,898, electrical panel 4,800, storage container 4,500, shelving 4,348, medical cart 2,500, workstation 2,196 against 2,000 for medium; industrial lamp 1,500 and microscope 1,499 against 600 if classed small).
-3. Test original, existing and adapted third-party props side by side.
-4. Close kit gaps the pilot needs; write the placer that dresses existing shells from room data; connect door leaves to `Door`.
-5. Record time per module and per prop, to confirm the workflow stays efficient.
+1. **Done.** Check the 98 kit modules against version 3: facets, chamfers, chunkiness of trim and frames.
+2. **Done; reviewed in the props lineup.** Rework or replace the Phase 2 props that exceeded version 3 budgets (office desk 6,898, electrical panel 4,800, storage container 4,500, shelving 4,348, medical cart 2,500, workstation 2,196 against 2,000 for medium; industrial lamp 1,500 and microscope 1,499 against 600 if classed small).
+3. **Done.** Test original, existing and adapted third-party props side by side.
+4. **Placer and door leaves done; gaps assessed, not built ([report](PHASE3_REPORT.md)).** Close kit gaps the pilot needs; write the placer that dresses existing shells from room data; connect door leaves to `Door`.
+5. **Done for machine time; authoring time not measured.** Record time per module and per prop, to confirm the workflow stays efficient.
 
 ### Phase 4 — Environment visual pilot: Eidolon Headquarters
 
-Pilot area: one laboratory, one corridor, one office and one utility space, adjacent enough to walk through.
+Pilot area: one laboratory, one corridor, one office and one utility space, adjacent enough to walk through. **Complete** on the R&D ground floor with the owner's grunge level, abandoned facility ([report](PHASE4_REPORT.md)). The owner accepted it (V9) and decided D5 and D8; the rendering switch is applied.
 
 - Floor plans, gameplay layout, cover, loot and navigation are preserved. Any layout change needs owner approval.
 - Upgrade materials and lighting; add architectural detail (frames, trim, ceilings, services) and prop density with a purpose.
@@ -76,7 +76,7 @@ Pilot area: one laboratory, one corridor, one office and one utility space, adja
 
 ### Phase 5 — Production pipeline integration
 
-Starts only after the pilot is accepted. Requirements per skill are in the [pipeline](AssetProduction/ASSET_PIPELINE.md#production-skill-updates-requirements-only-phase-5-does-the-work).
+Done alongside the pilot, at the owner's request. Skill states are in the [pipeline](AssetProduction/ASSET_PIPELINE.md#production-skills-updated-in-phase-5); results in the [Phase 5 report](PHASE5_REPORT.md).
 
 | Area | Work |
 |---|---|
@@ -107,7 +107,7 @@ Infected and human prototypes happen early (Phase 2, item 4), even though their 
 
 **Zone order (proposed):** Eidolon (pilot), then hub, Outbreak Perimeter, Shipping Terminal, Everglades. Shared assets migrate with the first zone that uses them; a zone is switched only when whole.
 
-Track each item and area in the audit CSV or a tracker with: status, class, required changes, sourcing, licence, integration, validation.
+Track each item and area in the [migration tracker](MIGRATION_TRACKER.csv) (`python tools/assets/migration_tracker.py`; area status is read from the built scenes) with: status, class, required changes, sourcing, licence, integration, validation.
 
 ## Classification
 
@@ -178,10 +178,10 @@ Needed before Phase 4:
 
 | ID | Decision |
 |---|---|
-| D5 | Target hardware: accept the [proposed tiers](ArtDirection/PERFORMANCE_STANDARDS.md#1-target-hardware-undecided-proposed-tiers)? Which minimum-tier machine is measured? |
+| D5 | **Decided 2026-12-06:** minimum is a GTX 1660 build; High to Ultra on an RTX 4080/4090 ([performance standards](ArtDirection/PERFORMANCE_STANDARDS.md#1-target-hardware-decided-d5-2026-12-06)) |
 | D6 | Repository visibility and non-redistributable assets: stay public with redistributable files only, go private, or add a separate store? |
 | D7 | AI-generated assets: allowed in shipped content, and under which model licences? |
-| D8 | Agree that PSX effects, half-resolution rendering and heavy grain are removed with the pilot? |
+| D8 | **Decided 2026-12-06:** turned off by default with the pilot; settings kept for now (D13), saved settings migrated ([lighting standards](ArtDirection/LIGHTING_STANDARDS.md#7-post-processing-under-the-new-direction)) |
 
 Needed later:
 

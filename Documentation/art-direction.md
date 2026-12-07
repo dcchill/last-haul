@@ -121,7 +121,7 @@ Dusk darkens every mood toward near-black fog. The grade node also emits indoor 
 
 ## Screen treatment
 
-`ScreenFx` (autoload, [scripts/core/screen_fx.gd](../scripts/core/screen_fx.gd)) renders the 3D view at `render_scale` (default 0.5) with bilinear upscaling. [shaders/screen_fx.gdshader](../shaders/screen_fx.gdshader) then applies, in order:
+`ScreenFx` (autoload, [scripts/core/screen_fx.gd](../scripts/core/screen_fx.gd)) renders the 3D view at `render_scale` (default 1.0; the Low and Medium presets use 0.67 and 0.77, upscaled with FSR). Since art direction decision D8 (2026-12-06) the PSX-era effects are off by default and stay available as settings; a saved settings file from before that is migrated (`Game.migrate_settings`). [shaders/screen_fx.gdshader](../shaders/screen_fx.gdshader) then applies, in order:
 
 1. optional blocky upscale
 2. unsharp-mask sharpen
@@ -130,7 +130,7 @@ Dusk darkens every mood toward near-black fog. The grade node also emits indoor 
 5. film grain on the internal pixel grid, heavier in the dark
 6. vignette
 7. optional scanlines
-8. 24-level ordered dither
+8. optional ordered dither
 
 MSAA is off by design.
 
@@ -139,12 +139,13 @@ MSAA is off by design.
 | Setting | Default |
 |---|---|
 | `post_fx` | on (F8 toggles) |
-| `render_scale` | 0.5 |
+| `render_scale` | 1.0 |
 | `blocky_upscale` | off (opt-in) |
-| `sharpen` | 0.6 |
-| `grain` | 0.65 |
-| `dither` | 0.8 |
+| `sharpen` | 0 |
+| `grain` | 0.15 |
+| `dither` | 0 |
 | `scanlines` | 0 |
+| `psx` (vertex wobble, texture warp, chunky texels) | off |
 | `flicker` | 1.0 (0 = steady lights) |
 | `haze` | on |
 

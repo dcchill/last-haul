@@ -63,6 +63,30 @@ func setup(w: float, h: float, mat := "wood", open := false, swing := 1.0) -> vo
 		is_open = true
 		panel.rotation.y = deg_to_rad(95.0 * _swing)
 
+## Dresses the door with an architecture-kit leaf (style "solid", "glazed", "security" or
+## "airlock") in place of the code-built panel mesh. Collision, hinge and swing are unchanged:
+## the kit leaf has its origin on the hinge and spans +X like this node, and is stretched to
+## the door's width and height.
+func apply_kit_leaf(style := "solid", options: Dictionary = {}) -> bool:
+	var leaf := "kit_inst_doorleaf_%s_155" % style
+	if panel == null or not KitLib.has(leaf):
+		return false
+	for c in panel.get_children():
+		if c is MeshInstance3D:
+			c.queue_free()
+	var node := KitLib.instance(leaf, {"solid": false, "variant": options.get("variant", "dirty"), "wear": options.get("wear", "")})
+	var size := KitLib.size_of(leaf)
+	node.scale = Vector3((width - 0.02) / size.x, (height - 0.02) / size.y, 1.0)
+	node.position = Vector3(0.01, 0.01, 0.0)
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		mi.visibility_range_end = VIS_RANGE
+		mi.visibility_range_end_margin = 5.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.name = "KitLeaf"
+	panel.add_child(node)
+	return true
+
 func get_prompt(p) -> String:
 	if locked:
 		return "Unlock door (%s)" % ItemDB.display_name(key_id) if _has_key(p) else "Locked"

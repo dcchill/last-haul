@@ -82,19 +82,19 @@ PBR metal and wet floors look wrong indoors without them, since they reflect the
 
 ## 7. Post-processing under the new direction
 
-| Setting (`Game.settings`) | Today | Proposed |
+| Setting (`Game.settings`) | Before D8 | Now (DECIDED, D8, 2026-12-06) |
 |---|---|---|
-| `render_scale` | 0.5 | 1.0 on High, 0.67–0.77 with FSR on lower presets |
-| `psx`, `psx_wobble`, `psx_affine`, `psx_texels` | on | off, later removed |
-| `dither` | 0.8 at 5-bit depth | removed, or a debanding-only dither |
+| `render_scale` | 0.5 | 1.0 on High and Ultra, 0.77 Medium, 0.67 Low, upscaled with FSR |
+| `psx`, `psx_wobble`, `psx_affine`, `psx_texels` | on | off (settings kept; removal is D13) |
+| `dither` | 0.8 at 5-bit depth | 0 |
 | `grain` | 0.65 | 0.15, adjustable to 0 |
-| `sharpen` | 0.6 | 0–0.3, only below native scale |
+| `sharpen` | 0.6 | 0 (available below native scale) |
 | `blocky_upscale`, `scanlines` | off | removed |
 | Vignette | light | keep light |
 | Per-zone grade | tint, saturation, lift | keep |
-| Contrast curve and black crush | on | retune; crush less |
+| Contrast curve and black crush | 0.35 / 0.015 | 0.2 / 0.006 |
 
-**These changes are not applied yet.** Flipping them before materials exist would make the current assets look worse. They land with the Phase 4 pilot, as one reviewed change, including saved user settings that already hold the old values.
+**Applied** with the Phase 4 pilot as one change (`Game.settings`, `Graphics.PRESETS`, `shaders/screen_fx.gdshader`). Settings files saved before it are migrated: the screen values above return to the new defaults, every other choice stays (`Game.migrate_settings`, settings version 2).
 
 Anti-aliasing is **UNDECIDED**. The old direction turned it off. Candidates: FSR 2, TAA, SMAA, MSAA 2×. Compare foliage, chain-link, thin wires and flashlight stability, and measure cost.
 
@@ -116,3 +116,7 @@ Test scenes: `tools/realism/review.tscn -- lights:<yard|office>:<state>` and `po
 | Probe presets | Low 16 at 128, High 16 at 256; not yet in the `Graphics` presets |
 
 A power cut must darken a fixture's emissive surface as well as its lamp.
+
+## 9. Applied: Eidolon HQ and R&D (Phase 6, batch 6.1)
+
+Section 4's identities are applied to the kit-finished rooms through `tools/maps/eidolon/realism.gd` (`LIGHTING`): lab 5,000 K slightly green and even, office 4,000 K and uneven, hall 4,000 K with amber door lamps, utility 3,400 K with hard pools and lit caged wall lamps. Probes are one per room above a per-finish floor area. Values are **PROPOSED** until V5 is re-run per room and V10 is measured on the minimum tier. [Report](../PHASE6_REPORT.md#batch-61-lighting-identities-hq-and-rd).

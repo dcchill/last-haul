@@ -24,7 +24,7 @@ LOD0 triangles, as imported into Godot. Ceilings, not targets; there are no mini
 
 - Over budget needs a note in the catalog or audit.
 - Slot counts come first. A 1,500-triangle cabinet with 12 surfaces costs more than a 3,000-triangle one with 2.
-- `tools/assets/audit_models.py`, `tools/kit` and `test_kit` check these ceilings. Six Phase 2 props and one ceiling module are over, listed as `OVER_BUDGET` until the Phase 3 rework.
+- `tools/assets/audit_models.py`, `tools/kit` and `test_kit` check these ceilings. The Phase 3 rework brought all Phase 2 props and the ceiling module under them; `OVER_BUDGET` is empty.
 
 ## 2. Scene budgets
 

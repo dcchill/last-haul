@@ -13,12 +13,13 @@ const DEFAULTS := {
 	"vsync": true, "fps_limit": 0, "aa": 0,
 	"sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true,
 }
-## "haze" is in here too, but its default lives with the other Game.settings.
+## "haze" and "render_scale" are in here too, but their defaults live with the other
+## Game.settings. Lower presets render below native scale and upscale with FSR.
 const PRESETS := {
-	"Low": {"aa": 0, "sdfgi": 0, "ssao": 0, "ssil": 0, "ssr": 0, "shadows": 0, "bloom": true, "haze": false},
-	"Medium": {"aa": 0, "sdfgi": 0, "ssao": 1, "ssil": 0, "ssr": 0, "shadows": 1, "bloom": true, "haze": true},
-	"High": {"aa": 0, "sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true, "haze": true},
-	"Ultra": {"aa": 3, "sdfgi": 2, "ssao": 3, "ssil": 2, "ssr": 2, "shadows": 3, "bloom": true, "haze": true},
+	"Low": {"aa": 0, "sdfgi": 0, "ssao": 0, "ssil": 0, "ssr": 0, "shadows": 0, "bloom": true, "haze": false, "render_scale": 0.67},
+	"Medium": {"aa": 0, "sdfgi": 0, "ssao": 1, "ssil": 0, "ssr": 0, "shadows": 1, "bloom": true, "haze": true, "render_scale": 0.77},
+	"High": {"aa": 0, "sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true, "haze": true, "render_scale": 1.0},
+	"Ultra": {"aa": 3, "sdfgi": 2, "ssao": 3, "ssil": 2, "ssr": 2, "shadows": 3, "bloom": true, "haze": true, "render_scale": 1.0},
 }
 
 ## Per shadow level: sun atlas, lamp atlas, sun range in metres, filter.

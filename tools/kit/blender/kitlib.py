@@ -31,10 +31,7 @@ CLASSES = {
 }
 # Phase 2 assets over a version 3 ceiling, held at what they were built with until the
 # Phase 3 rework. tests/test_kit.gd holds the same list; remove an entry once it fits.
-OVER_BUDGET = {
-    "office_desk": 6898, "electrical_panel": 4800, "storage_container": 4500, "medical_cart": 2500,
-    "industrial_wall_lamp": 1500, "microscope": 1499, "kit_inst_ceiling_grid_240": 1004,
-}
+OVER_BUDGET = {}
 
 
 def ceiling(name, cls):
@@ -175,7 +172,7 @@ class Asset(propkit.Model):
 
     def check(self, bounds):
         lo_t, _, slots = CLASSES[self.cls]
-        hi_t = ceiling(self.name, self.cls)
+        hi_t = ceiling(self.kind, self.cls)
         out = self.problems(dict(min=list(bounds[0]), max=list(bounds[1]), mats=[]), (lo_t, hi_t), False)
         if len(self.materials()) > slots:
             out.append("%d materials, %s allows %d: %s" % (len(self.materials()), self.cls, slots, self.materials()))

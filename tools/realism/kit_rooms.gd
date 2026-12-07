@@ -19,7 +19,13 @@ const LAYOUT := {
 
 ## Builds one room. merged = false places every module as its own node, for comparison.
 ## The result has meta "doors" (points either side of each doorway), "inside" and "spec".
-static func build(room: String, height := "", merged := true) -> Node3D:
+##
+## dressed = true drops the hand-placed props and has KitDresser dress the first floor
+## rectangle instead, from the room data (kind, doorway points).
+##
+## Every module takes the `wear` level (KitLib's option) and, at "abandoned", the room gets
+## KitGrunge's decals; "" keeps each module's own wear, as in the Phase 2 renders.
+static func build(room: String, height := "", merged := true, dressed := false, wear := "abandoned") -> Node3D:
 	if height == "":
 		height = LAYOUT[room][0]
 	var spec: Dictionary = _spec(room, height)
@@ -31,10 +37,35 @@ static func build(room: String, height := "", merged := true) -> Node3D:
 	_ceiling(spec, height, kit)
 	for e in spec.get("extra", []):
 		_put(kit, e, height)
-	for e in spec.props:
-		_put(props, e, height)
+	if dressed:
+		var kinds := {"lab": "lab", "corridor": "hall", "office": "office", "plant": "utility"}
+		var flat: Array[Vector2] = []
+		for d: Array in doors:
+			flat.append_array([d[0], d[1]])
+		var res := KitDresser.dress({"rect": spec.floor_rects[0], "kind": kinds[room], "seed": room, "doors": flat})
+		for item in res.items:
+			props.append(item)
+	else:
+		for e in spec.props:
+			_put(props, e, height)
+	if wear != "":
+		for list: Array in [kit, props]:
+			for item: Array in list:
+				var options: Dictionary = (item[2] as Dictionary).duplicate()
+				options["wear"] = wear
+				item[2] = options
 	var root := Node3D.new()
 	root.name = room
+	if wear == "abandoned":
+		var mids: Array = []
+		for d: Array in doors:
+			mids.append(Vector2((d[0].x + d[1].x) * 0.5, (d[0].z + d[1].z) * 0.5))
+		var grime := Node3D.new()
+		grime.name = "Grime"
+		for r: Rect2 in spec.floor_rects:
+			for decal in KitGrunge.dress({"rect": r, "h": spec.get("ceiling_y", HEIGHTS[height]), "doors": mids, "seed": room}):
+				grime.add_child(decal, true)
+		root.add_child(grime)
 	if merged:
 		root.add_child(KitLib.merge(kit))
 	else:

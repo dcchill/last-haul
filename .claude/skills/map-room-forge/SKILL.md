@@ -31,6 +31,11 @@ looter-shooter in Godot 4.
     before using it. It is off unless the user asks (`--elevation`, or
     `"elevation": true` on a room).
 
+In a room migrated to the new art look (`.claude/skills/last-haul-maps/references/realism_areas.md`),
+the same standard holds: built cover stays the gameplay cover, kit props from KitDresser are
+dressing that must not block doors (1.3 m clear) or aisles (0.6 m), and "signs of use" come
+from the room's finish, its damaged variants and the abandoned story rules, not from new decals.
+
 Numbers behind these are in `references/metrics.md`. Archetypes and how
 to design a new one are in `references/archetypes.md`. Naturalizing is
 in `references/naturalizing.md`.

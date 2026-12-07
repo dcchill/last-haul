@@ -8,6 +8,8 @@ extends RefCounted
 ##
 ## `options` for instance(), merge() and material_for():
 ##   variant: wear variant for every library material that doesn't fix one ("dirty")
+##   wear:    wear variant that also replaces light wear a module fixes (clean, aged,
+##            dirty), for a whole area at one level of neglect ("abandoned")
 ##   swap:    {key: key} colour or family changes, applied before the variant
 ##   solid:   false leaves out collision (dressing an existing shell)
 ##   lights:  false leaves out the fixture's lamp
@@ -42,6 +44,7 @@ static func size_of(name: String) -> Vector3:
 static func material_for(key: String, projection: int, options: Dictionary) -> Material:
 	var resolved: String = options.get("swap", {}).get(key, key)
 	if PbrLib.is_key(resolved):
+		resolved = worn(resolved, options.get("wear", ""))
 		var variant: String = options.get("variant", "")
 		if variant != "" and variant != "clean" and not "@" in resolved:
 			resolved += "@" + variant
@@ -49,6 +52,19 @@ static func material_for(key: String, projection: int, options: Dictionary) -> M
 	if Mats.EMISSIVE.has(resolved):
 		return Mats.still(resolved)
 	return null
+
+## Variants a `wear` option may replace: light wear baked into a module. Specific states
+## (damaged, rusted, contaminated...) are a choice of the modeller and are kept.
+const LIGHT_WEAR := ["clean", "aged", "dirty"]
+
+## `key` with its light wear raised to `wear` ("" leaves it alone).
+static func worn(key: String, wear: String) -> String:
+	if wear == "" or not PbrLib.is_key(key):
+		return key
+	var halves := key.split("@")
+	if halves.size() > 1 and not halves[1] in LIGHT_WEAR:
+		return key
+	return halves[0] if wear == "clean" else halves[0] + "@" + wear
 
 static func projection_of(name: String) -> int:
 	var e := entry(name)

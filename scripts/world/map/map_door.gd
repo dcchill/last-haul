@@ -21,6 +21,10 @@ extends MapPiece
 		refresh()
 ## The id of the item that unlocks it. Empty for an ordinary door. A locked door starts shut.
 @export var key_id := ""
+## A kit leaf style (solid, glazed, security, airlock) in place of the code-built panel,
+## at the `wear` level (KitLib); empty keeps the old panel.
+@export var kit_leaf := ""
+@export var wear := ""
 
 func _preview() -> Node3D:
 	var mk := MeshKit.new()
@@ -37,3 +41,5 @@ func emit(zone: Zone) -> void:
 	d.setup(width, height, material, open and key_id == "")
 	if key_id != "":
 		d.lock_with(key_id)
+	if kit_leaf != "":
+		d.apply_kit_leaf(kit_leaf, {"wear": wear})

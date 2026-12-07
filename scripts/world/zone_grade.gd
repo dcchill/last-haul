@@ -95,6 +95,8 @@ func _cache_rooms() -> void:
 			mood = "sub_flicker"
 		elif room.recipe in CORE:
 			mood = "core"
+		if String(room.get("mood", "")) != "" and MOODS.has(room.mood):
+			mood = room.mood
 		_rooms.append([(room.xform as Transform3D).affine_inverse(), room.rect, 0.0, mood])
 
 ## Sparse dust motes hanging in still indoor air, caught by the flashlight and practicals.

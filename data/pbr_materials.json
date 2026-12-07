@@ -116,6 +116,7 @@
 		"damaged": {"chips": 0.8, "grime": 0.25, "dust": 0.15, "roughness_add": 0.05},
 		"weathered": {"fade": 0.55, "streaks": 0.65, "grime": 0.35, "dust": 0.2, "roughness_add": 0.12, "chips": 0.35},
 		"rusted": {"rust": 0.55, "rust_stain": 0.8, "grime": 0.25, "chips": 0.3, "roughness_add": 0.05},
-		"contaminated": {"contam": 0.55, "grime": 0.3, "streaks": 0.2, "dust": 0.1}
+		"contaminated": {"contam": 0.55, "grime": 0.3, "streaks": 0.2, "dust": 0.1},
+		"abandoned": {"desaturate": 0.16, "value_mul": 0.86, "roughness_add": 0.08, "dust": 0.45, "grime": 0.45, "foot": 0.9, "streaks": 0.2, "chips": 0.4, "rust_stain": 0.12}
 	}
 }

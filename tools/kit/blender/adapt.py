@@ -43,16 +43,16 @@ def _shelf_boxes():
 # name: source asset, budget class, triangle target, scale, anchor, surface, penetration, and
 # collision boxes (centre, size, game axes) where one box around the model would be wrong
 PROPS = {
-    "office_desk": dict(id="metal_office_desk", cls="large", tris=7000, surface="metal", pen=18.0,
+    "office_desk": dict(id="metal_office_desk", cls="large", tris=4900, surface="metal", pen=18.0,
                         boxes=_desk_boxes()),
     "metal_shelving": dict(id="steel_frame_shelves_01", cls="large", tris=4400, scale=0.1, surface="metal", pen=8.0,
                            boxes=_shelf_boxes()),
-    "electrical_panel": dict(id="power_box_01", cls="medium", tris=4800, anchor="wall", surface="metal", pen=20.0,
+    "electrical_panel": dict(id="power_box_01", cls="medium", tris=1900, anchor="wall", surface="metal", pen=20.0,
                              close=dict(part="power_box_01_door", deg=112.0)),
-    "industrial_wall_lamp": dict(id="industrial_wall_lamp", cls="small", tris=1500, anchor="wall", surface="metal", pen=6.0,
+    "industrial_wall_lamp": dict(id="industrial_wall_lamp", cls="small", tris=580, anchor="wall", surface="metal", pen=6.0,
                                  light=dict(colour="ffd9a8", energy=1.4, range=6.0)),
-    "storage_container": dict(id="industrial_pastic_container", cls="medium", tris=4500, surface="metal", pen=6.0),
-    "microscope": dict(id="industrial_microscope", cls="small", tris=1500, surface="metal", pen=6.0),
+    "storage_container": dict(id="industrial_pastic_container", cls="medium", tris=1900, surface="metal", pen=6.0),
+    "microscope": dict(id="industrial_microscope", cls="small", tris=580, surface="metal", pen=6.0),
 }
 
 

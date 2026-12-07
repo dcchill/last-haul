@@ -2,15 +2,15 @@
 
 Part of the [art bible](LAST_HAUL_ART_BIBLE.md). The game must scale across gaming hardware; don't tune only for the development PC. Low-poly savings are spent on materials and light.
 
-## 1. Target hardware (UNDECIDED, proposed tiers)
+## 1. Target hardware (DECIDED, D5, 2026-12-06)
 
-The master design bible leaves target hardware open. Work to these until the owner decides.
+The owner set the minimum at a GTX 1660 build, and High to Ultra at an RTX 4080 or 4090. The recommended tier between them stays as proposed.
 
 | Tier | Class of GPU | Target | Preset |
 |---|---|---|---|
-| Minimum | GTX 1660 / RX 5600, 6 GB; 6-core CPU; 16 GB RAM | 1080p, 60 fps with upscaling | Low |
+| Minimum (DECIDED) | GTX 1660 / RX 5600, 6 GB; 6-core CPU; 16 GB RAM | 1080p, 60 fps with upscaling | Low |
 | Recommended | RTX 3060 / RX 6700, 8–12 GB | 1080p–1440p, 60 fps | High |
-| High | RTX 4070 and above | 1440p+, high refresh | Ultra |
+| High to Ultra (DECIDED) | RTX 4080 / 4090 | 1440p+, high refresh | High, Ultra |
 
 ## 2. Frame budgets
 

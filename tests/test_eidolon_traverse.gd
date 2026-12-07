@@ -66,6 +66,71 @@ func _arrives(map: RID, from: Vector3, to: Vector3, within: float) -> bool:
 	var end := path[path.size() - 1]
 	return Vector2(end.x - to.x, end.z - to.z).length() <= within and absf(end.y - to.y) < 1.3
 
+## The art transition (realism.gd): R&D, HQ and Security are finished by recipe ("realism": "auto"),
+## and so is the substructure (contaminated, core and crawl finishes). R&D has 9 kit rooms on the ground floor, 7 above.
+func test_pilot_rooms_are_kit_finished() -> void:
+	var rd := (load("res://scenes/maps/eidolon/buildings/rd.tscn") as PackedScene).instantiate()
+	var kits := rd.find_children("*", "MapKit", true, false)
+	t.eq(kits.size(), 16, "sixteen kit rooms")
+	for k: MapKit in kits:
+		var names := k.items.map(func(i): return i[0])
+		var open_top: bool = String(k.get_parent().name) == "L0Proto"    # nothing to hang a ceiling from
+		t.check(k.items.size() >= 20, "%s has kit modules (%d)" % [k.get_parent().name, k.items.size()])
+		t.check(open_top or names.any(func(n): return String(n).begins_with("kit_inst_ceiling") or String(n).begins_with("kit_ind_pipe")), "%s has a ceiling or services" % k.get_parent().name)
+		t.check(names.any(func(n): return not String(n).begins_with("kit_")), "%s has kit props" % k.get_parent().name)
+		t.check(k.items.all(func(i): return (i[2] as Dictionary).get("wear", "") == "abandoned" or (i[2] as Dictionary).get("variant", "") == "rusted"), "%s is worn as one area" % k.get_parent().name)
+		var furniture := k.get_parent().find_children("*", "MapFurniture", false, false) + k.get_parent().find_children("*", "MapContainer", false, false)
+		t.check(furniture.all(func(f): return f.remat == "abandoned" or f.name.begins_with("Fixture")), "%s furniture rematerialed" % k.get_parent().name)
+	var leaves := rd.find_children("*", "MapDoor", true, false).filter(func(d): return d.kit_leaf != "")
+	t.check(leaves.size() >= 4, "pilot doors take kit leaves (%d)" % leaves.size())
+	var void_room := rd.find_children("*", "MapRoom", true, false).filter(func(r): return String(r.name) == "L1Proto")
+	t.check(void_room.is_empty() or void_room[0].find_children("*", "MapKit", false, false).is_empty(), "the void above the prototype hall is not dressed")
+	rd.free()
+	for key in ["hq", "security", "stairhouse", "sub"]:
+		var b := (load("res://scenes/maps/eidolon/buildings/%s.tscn" % key) as PackedScene).instantiate()
+		t.check(not b.find_children("*", "MapKit", true, false).is_empty(), "%s is kit finished" % key)
+		var doors := b.find_children("*", "MapDoor", true, false).filter(func(d): return d.kit_leaf != "")
+		t.check(not doors.is_empty() or key == "stairhouse", "%s doors take kit leaves" % key)
+		b.free()
+
+func test_kit_rooms_have_a_lighting_identity() -> void:
+	# LIGHTING_STANDARDS.md section 4: a finish decides its lamps' colour and pool, its glow and its grade.
+	var rd := (load("res://scenes/maps/eidolon/buildings/rd.tscn") as PackedScene).instantiate()
+	var lamps := rd.find_children("*Light*", "OmniLight3D", true, false).filter(func(l): return not String(l.name).contains("Practical"))
+	t.check(lamps.size() > 10, "R&D has ceiling lamps (%d)" % lamps.size())
+	var labs := lamps.filter(func(l): return String(l.name).begins_with("L1Labs") or String(l.name).begins_with("L0Labs"))
+	for l: OmniLight3D in labs:
+		t.check(l.light_color.g > l.light_color.r and l.light_color.b >= l.light_color.r - 0.05, "%s is cool and slightly green (%s)" % [l.name, l.light_color])
+	var warm := lamps.filter(func(l): return String(l.name).contains("Shop") or String(l.name).contains("Workshop"))
+	for l: OmniLight3D in warm:
+		t.check(l.light_color.r >= l.light_color.b + 0.15, "%s is warm, a work space (%s)" % [l.name, l.light_color])
+	var probes := rd.find_children("*", "ReflectionProbe", true, false)
+	t.check(not probes.is_empty(), "big rooms have reflection probes (%d)" % probes.size())
+	for pr: ReflectionProbe in probes:
+		t.check(pr.interior and pr.box_projection and pr.update_mode == ReflectionProbe.UPDATE_ONCE, "%s is a box-fitted interior probe, captured once" % pr.name)
+		t.check(pr.size.x * pr.size.z >= 29.0, "%s only for rooms worth one" % pr.name)
+	# the practicals fade and cast no shadows
+	for o: OmniLight3D in rd.find_children("*Practical*", "OmniLight3D", true, false):
+		t.check(o.distance_fade_enabled and not o.shadow_enabled and o.omni_range <= 5.0, "%s is a small faded lamp" % o.name)
+	# a room of the clean finish is graded by it, not by its recipe's contamination mood
+	var moods := rd.find_children("*", "MapRoom", true, false).filter(func(r): return r.mood != "")
+	t.check(not moods.is_empty() and moods.all(func(r): return r.mood == "clinical"), "kit labs grade clinical (%d rooms)" % moods.size())
+	rd.free()
+
+func test_room_mood_override_reaches_the_grade() -> void:
+	var zone := Zone.new()
+	var room := MapRoom.new()
+	room.recipe = "lab"
+	room.mood = "clinical"
+	var plain := MapRoom.new()
+	plain.recipe = "lab"
+	room.emit(zone)
+	plain.emit(zone)
+	t.eq(zone.interior_rooms[0].mood, "clinical", "the room's own mood is carried")
+	t.eq(zone.interior_rooms[1].mood, "", "no override keeps the recipe's mood")
+	for r in [room, plain, zone]:
+		r.free()
+
 func test_every_place_is_reachable() -> void:
 	Profile.save_path = "user://test_eidolon.save"
 	Profile.new_profile()

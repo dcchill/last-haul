@@ -9,6 +9,7 @@ Every asset is checked (class budget and material slots, floating parts, degener
 coplanar faces, designed size); one that fails is not written, and the run exits with code 1.
 --check runs the checks without writing. Adapted third-party props are built by adapt.py.
 """
+import time
 import os
 import sys
 
@@ -40,9 +41,11 @@ def main():
     index = kitlib.load_index()
     failed = 0
     built = 0
+    timings = []
     for name, fn, cls, anchor, bounds, group, path in jobs():
         if only and name not in only:
             continue
+        started = time.perf_counter()
         bpy.ops.wm.read_factory_settings(use_empty=True)
         a = kitlib.Asset(name, cls, group, anchor)
         a.shade = 0.35 if group == "prop" else 0.0
@@ -64,8 +67,14 @@ def main():
             if moving:
                 entry["moving"] = moving
             index[name] = entry
+        seconds = time.perf_counter() - started
+        timings.append((name, group, cls, seconds))
     if "--check" not in argv:
         kitlib.save_index(index)
+    if timings and "--time" in argv:
+        # build seconds per asset, for Documentation/AssetProduction/PHASE3_TIMING.md
+        for name, group, cls, seconds in timings:
+            print("TIME %s,%s,%s,%.2f" % (name, group, cls, seconds))
     print("RESULT %d ok, %d failed" % (built, failed))
     sys.exit(1 if failed else 0)
 

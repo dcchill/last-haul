@@ -9,12 +9,11 @@ var t
 const BUDGETS := {"architecture": [1000, 3], "small": [600, 2], "medium": [2000, 3], "large": [5000, 5]}
 ## Phase 2 assets over a version 3 ceiling, held where they were built until the Phase 3
 ## rework (the same list as tools/kit/blender/kitlib.py).
-const OVER_BUDGET := {"office_desk": 6898, "electrical_panel": 4800, "storage_container": 4500, "medical_cart": 2500,
-	"industrial_wall_lamp": 1500, "microscope": 1499, "kit_inst_ceiling_grid_240": 1004}
+const OVER_BUDGET := {}
 
 func test_every_material_key_builds() -> void:
 	t.eq(PbrLib.families().size(), 15, "ten core families, wood, three grounds and biological")
-	t.eq(PbrLib.variants().size(), 7, "six variants and contaminated")
+	t.eq(PbrLib.variants().size(), 8, "six variants, contaminated and abandoned")
 	for family: String in PbrLib.families():
 		var def: Dictionary = PbrLib.data().families[family]
 		t.check(def.colours.has(def.colour), "%s default colour listed" % family)
@@ -73,7 +72,7 @@ func test_every_model_matches_its_entry() -> void:
 		t.check(not e.boxes.is_empty() or name.contains("trim") or name.contains("_light") or box.get_longest_axis_size() < 2.5, "%s has collision" % name)
 		sets[e.group] = int(sets.get(e.group, 0)) + 1
 	t.check(sets.get("arch", 0) >= 80, "architecture modules present (%d)" % sets.get("arch", 0))
-	t.eq(sets.get("prop", 0), 10, "ten representative props")
+	t.eq(sets.get("prop", 0), 14, "ten representative props plus the locker and fume hood families")
 
 ## The Phase 2 rematerial prototypes change surfaces only.
 func test_rematerial_keeps_silhouette_and_rig() -> void:
@@ -151,6 +150,56 @@ func test_options_swap_and_vary_materials() -> void:
 	var shape: CollisionShape3D = stretched.find_children("*", "CollisionShape3D", true, false)[0]
 	t.check(absf((shape.shape as BoxShape3D).size.x - 0.7) < 0.001, "stretched filler collision stretches")
 	stretched.free()
+
+func test_wear_raises_light_wear_and_keeps_chosen_states() -> void:
+	t.eq(KitLib.worn("pbr_tile_white", "abandoned"), "pbr_tile_white@abandoned", "plain key takes the wear")
+	t.eq(KitLib.worn("pbr_metal_painted_red@aged", "abandoned"), "pbr_metal_painted_red@abandoned", "light wear is raised")
+	t.eq(KitLib.worn("pbr_steel_dark@rusted", "abandoned"), "pbr_steel_dark@rusted", "a chosen state is kept")
+	t.eq(KitLib.worn("pbr_tile_white@dirty", "clean"), "pbr_tile_white", "clean strips light wear")
+	t.eq(KitLib.worn("light_panel", "abandoned"), "light_panel", "non-library keys untouched")
+	var n := KitLib.instance("medical_cart", {"wear": "abandoned", "solid": false})
+	var keys := []
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i)
+			if m != null:
+				keys.append(m.resource_name)
+	t.check("pbr_metal_painted_red@abandoned" in keys, "a prop's fixed light wear follows the area: %s" % [keys])
+	n.free()
+
+func test_remat_maps_legacy_keys_onto_the_library() -> void:
+	for legacy: String in PbrRemat.keys():
+		var key := PbrRemat.key(legacy, "abandoned")
+		t.check(not PbrLib.parse(key).is_empty(), "%s maps to a library key (%s)" % [legacy, key])
+	t.eq(PbrRemat.key("screen", "abandoned"), "screen", "detail keys keep their own material")
+	t.eq(PbrRemat.key("steel_dark", ""), "pbr_steel_dark", "no wear, no variant")
+	var mk := MeshKit.new()
+	mk.add_mesh(Props.entry("filing_cabinet").mesh, Transform3D.IDENTITY, PbrRemat.table("abandoned"))
+	var mesh := mk.build()
+	var names := []
+	for i in mesh.get_surface_count():
+		names.append(mesh.surface_get_name(i))
+	t.check("pbr_metal_painted_olive@abandoned" in names and not "metal_olive" in names, "furniture is rebuilt on library keys: %s" % [names])
+
+func test_grime_is_deterministic_and_stays_in_the_room() -> void:
+	var room := {"rect": Rect2(10, 20, 9.6, 7.2), "y": 0.06, "h": 3.0, "doors": [Vector2(14.8, 20)], "seed": "lab"}
+	var a := KitGrunge.dress(room)
+	var b := KitGrunge.dress(room)
+	t.check(a.size() >= 6, "a room gets grime (%d decals)" % a.size())
+	t.eq(a.size(), b.size(), "same room, same decals")
+	var same := true
+	for i in mini(a.size(), b.size()):
+		same = same and a[i].transform.is_equal_approx(b[i].transform)
+	t.check(same, "same room, same placement")
+	var reach := (room.rect as Rect2).grow(0.6)
+	for d: Decal in a:
+		t.check(reach.has_point(Vector2(d.position.x, d.position.z)), "%s inside the room" % d.name)
+		var wall := absf(d.transform.basis.y.y) < 0.5
+		if wall:
+			t.check(Vector2(d.position.x, d.position.z).distance_to(Vector2(14.8, 20.1)) > 1.0, "no wall stain over the doorway")
+	t.eq(KitGrunge.dress(room.merged({"level": 0.0}, true)).size(), 0, "level 0 adds nothing")
+	for d in a + b:
+		d.free()
 
 func test_rooms_are_solid_walkable_and_do_not_fight() -> void:
 	for room: String in KitRooms.ROOMS:
@@ -300,3 +349,26 @@ static func _seen(room: Node3D, a: Array, b: Array, n: Vector3) -> bool:
 		if room.get_world_3d().direct_space_state.intersect_point(query, 1).is_empty():
 			return true
 	return false
+
+## Decision D8: the PSX-era screen treatment is off by default, and a settings file saved
+## before it loses those values while the player's other choices stay.
+func test_screen_treatment_defaults_follow_d8() -> void:
+	var blank: Node = load("res://scripts/core/game.gd").new()
+	var fresh: Dictionary = blank.settings.duplicate()
+	blank.free()
+	t.eq(fresh.render_scale, 1.0, "native render scale by default")
+	t.eq(fresh.psx, false, "PSX effects off by default")
+	t.eq(fresh.dither, 0.0, "no colour dither by default")
+	t.check(fresh.grain <= 0.15, "light grain by default")
+	t.eq(Graphics.PRESETS.High.render_scale, 1.0, "High renders at native scale")
+	t.check(Graphics.PRESETS.Low.render_scale < 1.0, "Low upscales")
+	var cfg := ConfigFile.new()
+	for k: String in ["render_scale", "psx", "grain", "dither", "sharpen"]:
+		cfg.set_value("settings", k, {"render_scale": 0.5, "psx": true, "grain": 0.65, "dither": 0.8, "sharpen": 0.6}[k])
+	cfg.set_value("settings", "fov", 95.0)
+	cfg.set_value("settings", "post_fx", false)
+	t.check(Game.migrate_settings(cfg), "an old file is migrated")
+	t.check(not cfg.has_section_key("settings", "psx") and not cfg.has_section_key("settings", "render_scale"), "old screen values dropped")
+	t.eq(cfg.get_value("settings", "fov"), 95.0, "other choices kept")
+	t.eq(cfg.get_value("settings", "post_fx"), false, "the treatment switch is a choice and stays")
+	t.check(not Game.migrate_settings(cfg), "a current file is left alone")

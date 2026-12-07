@@ -194,6 +194,9 @@ const DEFS := {
 const EMISSIVE := {
 	"light_panel": [Color(0.95, 0.96, 0.92), 2.2],
 	"light_warm": [Color(1.0, 0.82, 0.55), 2.0],
+	# fittings by lighting identity (tools/maps/eidolon/realism.gd): clinical green-white, office 4,000 K
+	"light_cool": [Color(0.86, 0.97, 0.92), 2.2],
+	"light_office": [Color(1.0, 0.93, 0.82), 2.2],
 	"light_red": [Color(1.0, 0.12, 0.08), 2.6],
 	"light_green": [Color(0.3, 1.0, 0.45), 2.0],
 	"light_amber": [Color(1.0, 0.62, 0.15), 2.4],

@@ -15,14 +15,16 @@ var settings := {
 	"head_bob": true,
 	"fullscreen": false,
 	# Screen treatment (see ScreenFx). post_fx is the master switch, also on F8.
+	# Defaults follow the art direction (decision D8, Documentation/ArtDirection/
+	# LIGHTING_STANDARDS.md section 7): native resolution, light grain, no PSX effects.
 	"post_fx": true,
-	"render_scale": 0.5,
+	"render_scale": 1.0,
 	"blocky_upscale": false,
-	"sharpen": 0.6,
-	"grain": 0.65,
-	"dither": 0.8,
+	"sharpen": 0.0,
+	"grain": 0.15,
+	"dither": 0.0,
 	# PSX effects (addons/psx, shaders/psx.gdshaderinc); psx is their master switch.
-	"psx": true,
+	"psx": false,
 	"psx_wobble": 0.5,
 	"psx_affine": 0.6,
 	"psx_texels": true,
@@ -32,6 +34,13 @@ var settings := {
 	# Experimental Hunyuan3D weapons (assets/weapons_hd); applies to weapons built after the change.
 	"hd_weapons": false,
 }
+
+## Version of the saved settings. Raise it with a step in migrate_settings when a
+## default changes that saved files must not keep.
+const SETTINGS_VERSION := 2
+## Version 2 (art direction D8): saved files from before it hold the PSX-era screen
+## treatment as values, not choices, so these return to their new defaults.
+const D8_RESET := ["render_scale", "sharpen", "grain", "dither", "psx", "blocky_upscale", "scanlines"]
 
 var main: Node = null
 ## Set while a raid scene is live.
@@ -90,14 +99,30 @@ func _setup_input() -> void:
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
+		var migrated := migrate_settings(cfg)
 		for k in settings:
 			settings[k] = cfg.get_value("settings", k, settings[k])
+		if migrated:
+			save_settings()
 	apply_settings()
+
+## Brings a loaded settings file up to SETTINGS_VERSION in place; true if it changed.
+func migrate_settings(cfg: ConfigFile) -> bool:
+	var from := int(cfg.get_value("meta", "version", 1))
+	if from >= SETTINGS_VERSION:
+		return false
+	if from < 2:
+		for k: String in D8_RESET:
+			if cfg.has_section_key("settings", k):
+				cfg.erase_section_key("settings", k)
+	cfg.set_value("meta", "version", SETTINGS_VERSION)
+	return true
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	for k in settings:
 		cfg.set_value("settings", k, settings[k])
+	cfg.set_value("meta", "version", SETTINGS_VERSION)
 	cfg.save(SETTINGS_PATH)
 
 func apply_settings() -> void:

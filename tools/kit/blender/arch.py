@@ -268,8 +268,8 @@ def leaf(a, style, width=1.53):
             a.solid(STAIN, (width / 2 + 0.005, 0.17, s * (t / 2 + 0.001)), (width - 0.08, 0.26, 0.003))
     for s in (-1, 1):
         z = s * (t / 2 + 0.035)
-        a.body.tube(STAIN, (width - 0.2, 1.0, z), (width - 0.06, 1.0, z), 0.011, sides=12)
-        a.body.tube(STAIN, (width - 0.07, 1.0, s * t / 2), (width - 0.07, 1.0, z), 0.014, sides=12)
+        a.body.tube(STAIN, (width - 0.2, 1.0, z), (width - 0.06, 1.0, z), 0.011, sides=8)
+        a.body.tube(STAIN, (width - 0.07, 1.0, s * t / 2), (width - 0.07, 1.0, z), 0.014, sides=8)
         if style == "security":
             a.solid(STAIN, (width - 0.13, 1.24, s * (t / 2 + 0.012)), (0.09, 0.14, 0.026), 0.004)
     a.col((width / 2, h / 2, 0), (width, h, t))
@@ -337,22 +337,33 @@ def threshold(a):
 # ------------------------------------------------------------------ ceilings (origin: minimum corner at ceiling height)
 
 def grid_ceiling(a, state):
-    gone = {"full": [], "gaps": [(1, 1), (2, 1), (3, 3)]}[state]
+    if state == "full":
+        # Phase 6: the whole cell is seen from below only, so one tile slab and ten continuous
+        # rails (the x rails 2 mm thinner, so no two faces share a plane) read the same as 16
+        # tiles and 25 rail pieces at about a quarter of the triangles; a cell holds 1,000+ per
+        # building and was the largest single cost of a migrated room.
+        for i in range(5):
+            z = min(max(i * 0.6, 0.0125), 2.3875)
+            a.solid(PAINT, (1.2, 0.015, z), (2.4, 0.03, 0.025))
+            x = min(max(i * 0.6, 0.0125), 2.3875)
+            a.solid(PAINT, (x, 0.015, 1.2), (0.025, 0.026, 2.4))
+        a.solid(W, (1.2, 0.014, 1.2), (2.396, 0.014, 2.396))
+        a.col((1.2, 0.02, 1.2), (2.4, 0.04, 2.4))
+        a.surface, a.pen = "concrete", 2.0
+        return
+    gone = [(1, 1), (2, 1), (3, 3)]
+    # continuous rails (the x rails 2 mm thinner), then the tiles that are still in
     for i in range(5):
         z = min(max(i * 0.6, 0.0125), 2.3875)
         a.solid(PAINT, (1.2, 0.015, z), (2.4, 0.03, 0.025))
-    for i in range(5):
         x = min(max(i * 0.6, 0.0125), 2.3875)
-        for j in range(4):
-            z0 = 0.025 if j == 0 else j * 0.6 + 0.0125
-            z1 = 2.375 if j == 3 else (j + 1) * 0.6 - 0.0125
-            a.solid(PAINT, (x, 0.015, (z0 + z1) / 2), (0.025, 0.03, z1 - z0))
+        a.solid(PAINT, (x, 0.015, 1.2), (0.025, 0.026, 2.4))
     for i in range(4):
         for j in range(4):
             if (i, j) in gone:
                 continue
-            mat = "pbr_drywall_white@dirty" if state == "gaps" and (i + j) % 3 == 0 else W
-            a.solid(mat, (0.3 + i * 0.6, 0.014, 0.3 + j * 0.6), (0.581, 0.014, 0.581), 0.003)
+            mat = "pbr_drywall_white@dirty" if (i + j) % 3 == 0 else W
+            a.solid(mat, (0.3 + i * 0.6, 0.014, 0.3 + j * 0.6), (0.581, 0.014, 0.581))
     if state == "gaps":
         # one tile hangs by an edge
         a.solid(W, (1.5, -0.2, 0.93), (0.57, 0.012, 0.57), 0.003, rot=(48, 0, 0))
@@ -419,7 +430,7 @@ def beam(a):
 def bracket(a):
     a.solid(STEEL, (0, 0.15, 0.006), (0.08, 0.3, 0.012), 0.003)
     a.solid(STEEL, (0, 0.29, 0.15), (0.06, 0.02, 0.3), 0.003)
-    a.body.tube(STEEL, (0, 0.03, 0.012), (0, 0.28, 0.26), 0.012, sides=12)
+    a.body.tube(STEEL, (0, 0.03, 0.012), (0, 0.28, 0.26), 0.012, sides=8)
 
 
 # ------------------------------------------------------------------ trim (face-mounted, run along +x)
@@ -443,7 +454,7 @@ def trim_crash(a):
     for x in (0.15, 1.2, 2.25):
         a.solid(STAIN, (x, 0.9, 0.027), (0.04, 0.05, 0.054), 0.004)
     rail(a, STAIN, 0.855, 0.09, 0.016, ch=0.003)
-    a.body.tube(RUBBER, (0, 0.9, 0.058), (2.4, 0.9, 0.058), 0.026, sides=16)
+    a.body.tube(RUBBER, (0, 0.9, 0.058), (2.4, 0.9, 0.058), 0.026, sides=8)
 
 
 @module("kit_inst_trim_cornice_240", anchor="wall")
@@ -470,12 +481,12 @@ def trim_guard(a):
 def flange(a, x, r, along=(1, 0, 0)):
     d = Vector(along) * 0.014
     p = Vector((x, 0, 0)) if not isinstance(x, Vector) else x
-    a.body.tube(STEEL, p - d, p + d, r + 0.022, sides=16, ch=0.004)
+    a.body.tube(STEEL, p - d, p + d, r + 0.022, sides=12, ch=0.004)
 
 
 @module("kit_ind_pipe_straight_240", anchor="wall")
 def pipe_straight(a):
-    a.body.tube(PIPE, (0, 0, 0), (2.4, 0, 0), 0.05, sides=16, caps="")
+    a.body.tube(PIPE, (0, 0, 0), (2.4, 0, 0), 0.05, sides=12, caps="")
     for x in (0.014, 1.2, 2.386):
         flange(a, x, 0.05)
     a.col((1.2, 0, 0), (2.4, 0.1, 0.1))
@@ -490,15 +501,15 @@ def pipe_elbow(a):
         pts.append(Vector((0.12 + 0.18 * math.sin(t), 0, 0.18 - 0.18 * math.cos(t))))
     pts.append(Vector((0.3, 0, 0.3)))
     for i in range(len(pts) - 1):
-        a.body.tube(PIPE, pts[i], pts[i + 1], 0.05, sides=16, caps="")
+        a.body.tube(PIPE, pts[i], pts[i + 1], 0.05, sides=12, caps="")
     flange(a, 0.014, 0.05)
     flange(a, Vector((0.3, 0, 0.286)), 0.05, (0, 0, 1))
 
 
 @module("kit_ind_pipe_tee_030", anchor="wall")
 def pipe_tee(a):
-    a.body.tube(PIPE, (0, 0, 0), (0.3, 0, 0), 0.05, sides=16, caps="")
-    a.body.tube(PIPE, (0.15, 0, 0.02), (0.15, 0, 0.2), 0.05, sides=16, caps="")
+    a.body.tube(PIPE, (0, 0, 0), (0.3, 0, 0), 0.05, sides=12, caps="")
+    a.body.tube(PIPE, (0.15, 0, 0.02), (0.15, 0, 0.2), 0.05, sides=12, caps="")
     flange(a, 0.014, 0.05)
     flange(a, 0.286, 0.05)
     flange(a, Vector((0.15, 0, 0.186)), 0.05, (0, 0, 1))
@@ -506,11 +517,11 @@ def pipe_tee(a):
 
 @module("kit_ind_pipe_valve_030", anchor="wall")
 def pipe_valve(a):
-    a.body.tube(PIPE, (0, 0, 0), (0.3, 0, 0), 0.05, sides=16, caps="")
+    a.body.tube(PIPE, (0, 0, 0), (0.3, 0, 0), 0.05, sides=12, caps="")
     for x in (0.014, 0.286):
         flange(a, x, 0.05)
-    a.body.tube(STEEL, (0.08, 0, 0), (0.22, 0, 0), 0.072, sides=16, ch=0.012)
-    a.body.tube(STEEL, (0.15, 0.05, 0), (0.15, 0.17, 0), 0.016, sides=12)
+    a.body.tube(STEEL, (0.08, 0, 0), (0.22, 0, 0), 0.072, sides=12, ch=0.012)
+    a.body.tube(STEEL, (0.15, 0.05, 0), (0.15, 0.17, 0), 0.016, sides=8)
     ring = [Vector((0.15 + 0.07 * math.cos(i * math.tau / 12), 0.17, 0.07 * math.sin(i * math.tau / 12))) for i in range(13)]
     for i in range(12):
         a.body.tube(HAZARD, ring[i], ring[i + 1], 0.008, sides=6, caps="")
@@ -531,8 +542,8 @@ def hanger(a):
 @module("kit_ind_pipe_sleeve_000", anchor="wall")
 def sleeve(a):
     """Where a run passes through a wall: collar facing +x."""
-    a.body.tube(STEEL, (0, 0, 0), (0.025, 0, 0), 0.095, sides=16, ch=0.005)
-    a.body.tube(PIPE, (0.02, 0, 0), (0.08, 0, 0), 0.05, sides=16, caps="b")
+    a.body.tube(STEEL, (0, 0, 0), (0.025, 0, 0), 0.095, sides=12, ch=0.005)
+    a.body.tube(PIPE, (0.02, 0, 0), (0.08, 0, 0), 0.05, sides=12, caps="b")
 
 
 def duct_flange(a, x):
@@ -584,7 +595,7 @@ def grille(a):
 def conduit(a):
     """Face-mounted: two conduits clipped to the wall."""
     for y in (0.0, 0.07):
-        a.body.tube(GALV, (0, y, 0.03), (2.4, y, 0.03), 0.016, sides=12, caps="ab")
+        a.body.tube(GALV, (0, y, 0.03), (2.4, y, 0.03), 0.016, sides=8, caps="ab")
     for x in (0.2, 0.8, 1.4, 2.0):
         a.solid(STEEL, (x, 0.035, 0.008), (0.03, 0.13, 0.016), 0.002)
 
@@ -618,7 +629,7 @@ def switch(a):
 def socket(a):
     a.solid("pbr_plastic_white", (0, 0.045, 0.006), (0.14, 0.09, 0.012), 0.003)
     for x in (-0.032, 0.032):
-        a.body.tube("pbr_plastic_black", (x, 0.045, 0.01), (x, 0.045, 0.014), 0.022, sides=16, caps="b")
+        a.body.tube("pbr_plastic_black", (x, 0.045, 0.01), (x, 0.045, 0.014), 0.022, sides=8, caps="b")
 
 
 # ------------------------------------------------------------------ light fixtures
@@ -636,7 +647,7 @@ def light_panel(a):
 def light_batten(a):
     a.solid(PAINT, (0, -0.035, 0), (1.22, 0.07, 0.16), 0.012)
     for z in (-0.04, 0.04):
-        a.body.tube("light_panel", (-0.57, -0.085, z), (0.57, -0.085, z), 0.017, sides=12)
+        a.body.tube("light_panel", (-0.57, -0.085, z), (0.57, -0.085, z), 0.017, sides=8)
     for x in (-0.585, 0.585):
         a.solid(PAINT, (x, -0.087, 0), (0.035, 0.04, 0.13), 0.004)
     a.lamp((0, -0.22, 0), "e6f0ff", 1.8, 7.0)
@@ -644,7 +655,7 @@ def light_batten(a):
 
 @module("kit_ind_light_caged_025", anchor="wall")
 def light_caged(a):
-    a.body.tube(STEEL, (0, 0.12, 0), (0, 0.12, 0.035), 0.085, sides=16, ch=0.006)
+    a.body.tube(STEEL, (0, 0.12, 0), (0, 0.12, 0.035), 0.085, sides=12, ch=0.006)
     a.body.tube("light_warm", (0, 0.12, 0.03), (0, 0.12, 0.12), 0.045, 0.03, sides=12, caps="b")
     for i in range(4):
         t = math.radians(45 + i * 90)
@@ -657,5 +668,5 @@ def light_caged(a):
 def light_emergency(a):
     a.solid("pbr_plastic_white", (0, 0.06, 0.035), (0.3, 0.12, 0.07), 0.016)
     for x in (-0.08, 0.08):
-        a.body.tube("light_amber", (x, 0.065, 0.064), (x, 0.065, 0.082), 0.03, 0.024, sides=16, caps="b")
+        a.body.tube("light_amber", (x, 0.065, 0.064), (x, 0.065, 0.082), 0.03, 0.024, sides=8, caps="b")
     a.lamp((0, 0.06, 0.14), "ffb050", 0.5, 3.5)

@@ -4,8 +4,10 @@ extends Node
 ## Views:
 ##   materials[:condition[:0|1]]  family x variant board (sun overcast interior flashlight); 0/1 = half
 ##   colours                 every colour of every family
-##   rooms:<name|all>[:h334|h424][:cutaway|flashlight|loose|noprobe]  the kit test rooms
+##   rooms:<name|all>[:h334|h424][:cutaway|flashlight|loose|noprobe|clean]  the kit test rooms
+##                           ("clean" drops the abandoned wear and grime: the Phase 2 look)
 ##   props[:condition]       the representative props, with a 1.8 m figure
+##   families[:condition]    prop families (components.py) beside their damaged variants
 ##   modules                 every architecture module, laid out in rows
 ##   forms:<condition>:<page>  V1: families x variants on wall, faceted barrel and chamfered box
 ##   lineup:<condition>        V1: the once-confusable families, close up
@@ -88,6 +90,10 @@ func _build(parts: PackedStringArray) -> void:
 			_rooms(parts)
 		"props":
 			_props(parts)
+		"families":
+			_props(parts, [["steel_locker", "steel_locker_damaged", "lab_fume_hood", "lab_fume_hood_damaged"]])
+		"compare":
+			_compare(parts)
 		"modules":
 			_modules()
 		"forms":
@@ -304,7 +310,7 @@ func _rooms(parts: PackedStringArray) -> void:
 	var names: Array = KitRooms.ROOMS if which == "all" else [which]
 	var room: Node3D
 	for name: String in names:
-		room = KitRooms.build(name, height, not "loose" in flags)
+		room = KitRooms.build(name, height, not "loose" in flags, "dressed" in flags, "" if "clean" in flags else "abandoned")
 		var layout: Array = KitRooms.LAYOUT[name]
 		if which == "all":
 			room.position = layout[1]
@@ -397,9 +403,44 @@ func _probe(room: Node3D, height: String) -> void:
 	probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
 	room.add_child(probe)
 
-func _props(parts: PackedStringArray) -> void:
+## Phase 3 item 3: the game's current prop (front row) against the kit's version of the same
+## prop (back row; original in the kit for most, adapted third-party for desk, shelving).
+func _compare(parts: PackedStringArray) -> void:
+	var names := ["office_desk", "filing_cabinet", "metal_shelving", "industrial_workbench", "medical_cart", "electrical_panel", "storage_container"]
+	var x := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for name: String in names:
+		var w := KitLib.size_of(name).x
+		x += w / 2.0
+		var e := KitLib.entry(name)
+		var lift := 1.1 if e.anchor == "wall" else 0.0
+		var kit := KitLib.instance(name, {"lights": false})
+		kit.position = Vector3(x, lift, 0.0)
+		stage.add_child(kit)
+		if PropRegistry.def(name).is_empty():
+			var now := Props.place(stage, "crate", Vector3(x, lift, 2.6))
+			now.name = "missing_" + name
+		else:
+			var now := PropRegistry.spawn(stage, name, Vector3(x, lift, 2.6), 0.0, 0, rng)
+			if now != null and e.anchor == "wall":
+				now.position.y = lift
+		x += w / 2.0 + 0.5
+	var floor_mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(60, 30)
+	floor_mesh.mesh = plane
+	floor_mesh.material_override = PbrLib.get_mat("pbr_concrete_dark")
+	floor_mesh.position = Vector3(x / 2.0, -0.01, 1.3)
+	stage.add_child(floor_mesh)
+	look(Vector3(x / 2.0, 4.2, 11.5), Vector3(x / 2.0, 0.7, 1.3), 58)
+	RealismStudio.light(stage, parts[1] if parts.size() > 1 else "overcast", cam)
+
+func _props(parts: PackedStringArray, rows: Array = []) -> void:
 	var condition := parts[1] if parts.size() > 1 else "overcast"
-	var rows := [["medical_cabinet", "filing_cabinet", "metal_shelving", "industrial_workbench"],
+	var lineup := rows.is_empty()
+	if lineup:
+		rows = [["medical_cabinet", "filing_cabinet", "metal_shelving", "industrial_workbench"],
 		["office_desk", "medical_cart", "storage_container", "microscope", "electrical_panel", "industrial_wall_lamp"]]
 	for r in rows.size():
 		var x := 0.0
@@ -427,7 +468,7 @@ func _props(parts: PackedStringArray) -> void:
 	capsule.radius = 0.2
 	figure.mesh = capsule
 	figure.material_override = PbrLib.get_mat("pbr_plastic_blue")
-	figure.position = Vector3(-0.6, 0.875, 2.4)
+	figure.position = Vector3(-0.6, 0.875, 2.4 if lineup else 0.0)
 	stage.add_child(figure)
 	var floor_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -436,7 +477,10 @@ func _props(parts: PackedStringArray) -> void:
 	floor_mesh.material_override = PbrLib.get_mat("pbr_concrete_grey@aged")
 	floor_mesh.position = Vector3(3, 0, 1)
 	stage.add_child(floor_mesh)
-	look(Vector3(3.2, 3.3, 8.0), Vector3(2.8, 0.7, 0.8), 45)
+	if lineup:
+		look(Vector3(3.2, 3.3, 8.0), Vector3(2.8, 0.7, 0.8), 45)
+	else:
+		look(Vector3(5.6, 2.3, 5.4), Vector3(2.9, 0.9, 0.0), 55)
 	RealismStudio.light(stage, condition, cam)
 
 func _modules() -> void:
