@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/production_prop.gd" id="1"]
+
+[node name="Copier" type="Node3D"]
+script = ExtResource("1")
+catalog_id = "OFF-01"
+category = "Office and corporate equipment"
+asset_key = "copier"
+kit_asset = false
+variations = PackedStringArray("copier")
+surface_swaps = {"screen_off": "pbr_plastic_black", "plastic_grey": "pbr_plastic_black"}

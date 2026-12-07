@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/production_prop.gd" id="1"]
+
+[node name="Suitcase" type="Node3D"]
+script = ExtResource("1")
+catalog_id = "ENV-01"
+category = "Environmental storytelling"
+asset_key = "suitcase"
+kit_asset = false
+variations = PackedStringArray("suitcase", "suitcase#alt", "suitcase#break,dent")
+loot_table = "quick_bag"
+loot_label = "Suitcase"
+surface_swaps = {"plastic_blue": "pbr_plastic_blue", "polymer": "pbr_rubber_black", "rubber": "pbr_rubber_black", "steel_dark": "pbr_steel_dark", "paper": "pbr_steel_dark", "steel": "pbr_steel_dark"}

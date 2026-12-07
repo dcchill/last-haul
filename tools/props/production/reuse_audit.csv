@@ -1,0 +1,141 @@
+id,route,sources,remaining_work
+ARC-01,compose,arch:ceiling_strut|arch:beam_structural|kit:kit_ind_beam_steel_240,Assemble an exposed bay with repeated sections and existing ceiling attachment rules.
+ARC-02,reuse,arch:ceiling_suspended|arch:ceiling_grid_kit|kit:kit_inst_ceiling_grid_240,Use the grid and panel geometry at established tile dimensions.
+ARC-03,reuse,arch:access_panel,Check the flush service panel against the target wall finishes.
+ARC-04,adapt,arch:structural_cover|arch:column_concrete|arch:column_steel,Fit a vertical nonblocking casing around the existing column profiles.
+ARC-05,reuse,arch:trim_crashrail_kit|kit:kit_med_trim_crashrail_240,Use the wall crash rail and preserve its mounting offsets.
+ARC-06,adapt,kit:kit_med_floor_drain_060|prop:drainage_grate,Extend the short drain and use a continuous channel grate with end caps.
+ARC-07,new,,Flat expansion joint trim with a seam profile and no traversable lip.
+ARC-08,reuse,arch:wall_panel|arch:wall_lab_panel,Prefer the attached panel for decoration and the lab panel when it forms the wall itself.
+ARC-09,reuse,arch:light_panel_kit|kit:kit_inst_light_panel_060,Retain the fixture recess and its optional lamp.
+ARC-10,reuse,arch:trim_corner|kit:kit_med_trim_cornerguard_120,Use existing wall-mounted corner guard profiles.
+ARC-11,adapt,arch:window_observation|arch:window_kit,Shorten the observation opening and add a service counter and sliding insert.
+ARC-12,reuse,prop:storefront_shutter|arch:door_industrial,Check the existing shutter and doorway geometry plus its open-state regression before approval.
+ARC-13,adapt,arch:ceiling_access_panel|prop:manhole,Reuse the hinged frame concept and author floor-rated collision at the opening.
+ARC-14,adapt,prop:cable_bundle|prop:mod_tray_ladder|arch:ceiling_strut,Change to a ceiling attachment and keep cable widths within the support spacing.
+IND-02,reuse,prop:pressure_vessel,Use existing vessel geometry and confirm the soft and hard impact materials.
+IND-04,reuse,prop:transformer,Use the industrial shell and terminals as the base.
+IND-05,reuse,arch:hvac_housing|prop:hvac|prop:mod_encl_cooling,Match indoor and roof variants to the available mounting and footprint.
+IND-06,adapt,prop:hydraulic_press|prop:water_pump,Use the tank and motor silhouette references for a standalone power unit.
+IND-07,reuse,prop:compressor_unit,Review existing compressor configurations before adding variants.
+IND-08,reuse,prop:generator|prop:portable_generator,Keep the fixed generator as the base and select size variants by site.
+IND-09,compose,kit:kit_ind_pipe_straight_240|kit:kit_ind_pipe_tee_030|kit:kit_ind_pipe_valve_030,Join real pipe endpoints and reuse valves on branch runs.
+IND-10,reuse,prop:mod_tray_ladder|prop:mod_tray_wire|prop:mod_tray_trunking|arch:cable_tray,Use the existing ladder and basket systems and check the ceiling mount.
+IND-11,reuse,prop:mod_encl_control|prop:control_console,Use existing process control cabinets and retain the panel spacing.
+IND-12,reuse,prop:water_filtration|prop:mod_mch_coolant,Assess the filtration machine for the base and keep coolant equipment as the material reference.
+IND-13,reuse,kit:kit_ind_pipe_valve_030|prop:valve_assembly,Use the wall kit valve and present larger valve geometry as appropriate.
+IND-14,new,arch:hvac_housing|prop:industrial_fan,Design an outdoor tower silhouette and use the existing louvres and fan as detail references.
+IND-15,compose,prop:fuel_tank|prop:valve_assembly|prop:mod_tray_ladder,Assemble the tank and hose equipment while leaving an access aisle.
+ENV-02,reuse,prop:backpack,Pose the existing backpack on its side and validate contact and collision.
+ENV-03,adapt,prop:guard_desk,Extract the existing sign-in sheet concept into separate lightweight pages with no loot behavior.
+ENV-04,compose,item:drink_water|prop:duffel_bag|prop:wall_clock,Use personal-scale objects and add tabletop photographs or stationery where needed.
+ENV-05,new,,Small tabletop frame with a damaged insert and a readable silhouette.
+ENV-06,compose,prop:cot|prop:bedroll|prop:duffel_bag,Compose a sleeping footprint on level ground and preserve traversal beside it.
+ENV-07,adapt,prop:guard_desk,Share the clean page geometry with ENV-03 and change the stack silhouette and finish.
+ENV-08,compose,prop:mod_cab_emergency|prop:supply_stash|prop:medical_case,Build a marked cache using existing container behavior where the placement is searchable.
+ENV-09,compose,prop:gurney_tipped|prop:mod_mch_flatbed|prop:duffel_bag,Reuse a gurney or cart base and keep the scattered objects in plausible reach.
+ENV-10,compose,prop:mod_desk_workstation|prop:computer_workstation|prop:chair,Choose a stable tipped pose and check the changed blocking footprint.
+ENV-11,reuse,prop:barricade|prop:sandbags|prop:window_barricade,Use the existing scrap barricade and preserve doorway clearances in each placement.
+ENV-12,adapt,prop:mod_cab_hazmat|item:rig_scavenger|item:helmet_ballistic,Use existing apparel references and make a separate collapsed cloth silhouette.
+ENV-13,new,prop:notice_board,Use the notice board only as a paper and attachment reference.
+ENV-14,compose,prop:medical_case|prop:instrument_tray|item:med_bandage,Arrange the loose cases and dressings without adding automatic item pickups.
+ENV-15,compose,prop:diner_booth|item:food_ration|item:drink_water,Use the existing diner place setting as the starting arrangement.
+CLT-01,adapt,item:drink_water|prop:plastic_chemical_barrel,Reuse small container forms and create believable cleaning-package silhouettes.
+CLT-02,compose,item:elec_board|item:ind_wire|prop:mod_encl_junction,Use circuit and wire meshes as inert dressing and add small connectors if needed.
+CLT-04,adapt,prop:diner_booth,Separate the existing cup and add a handled mug on shared tabletop materials.
+CLT-05,adapt,prop:food_box|item:food_ration,Use smaller open cartons and folds while preserving the new empty silhouette.
+CLT-06,new,prop:cable_spool,Use the existing reel only as a circular construction reference at a different scale.
+CLT-07,adapt,prop:mod_cab_evidence|prop:tool_box,Extract small bins and cups at tabletop scale.
+CLT-08,adapt,prop:guard_desk,Make its embedded clipboard a standalone decorative piece.
+CLT-09,compose,item:maint_battery|prop:battery_bank,Use small cells and author any larger battery housings as dressing.
+CLT-10,adapt,item:maint_lube_general|prop:scavenger_workbench,Use the oil container shapes with signs of use on the grips and caps.
+CLT-11,reuse,prop:cable_spool|item:ind_wire,Use the prop reel or handheld wire spool for the intended size.
+CLT-12,adapt,item:elec_board|prop:electronics_case,Use existing electronics materials and build the exterior device silhouettes.
+CLT-13,compose,prop:mod_mch_washer|prop:trash_can,Reuse service equipment and pair with small cleaning containers from CLT-01.
+CLT-14,adapt,prop:mod_cab_hazmat|item:med_bandage,Use existing soft materials and author disposable protective shapes separately.
+CLT-15,adapt,item:drink_water|prop:trash_bags,Use the bottle profile and separate lightweight discarded container meshes.
+DST-01,reuse,prop:pavement_slab|prop:debris,Use broken pavement geometry and existing rubble for the variants.
+DST-02,adapt,prop:pavement_slab|arch:beam_reinforced,Separate or add exposed rod geometry at a fracture edge.
+DST-03,compose,kit:kit_inst_ceiling_broken_240|arch:ceiling_strut|arch:light_panel_kit,Compose a local hanging and fallen grid using the existing broken tile.
+DST-04,adapt,prop:ventilation_duct|arch:duct_vent|kit:kit_ind_duct_elbow_060,Use a deformed duct segment and retain intact connection profiles at its ends.
+DST-05,compose,kit:kit_ind_pipe_elbow_030|kit:kit_ind_pipe_straight_240|kit:kit_ind_pipe_valve_030,Reuse pipe sections and author a broken end that meets the existing pipe dimensions.
+DST-06,adapt,kit:kit_inst_window_broken_240_h334|arch:partition_glass,Extract the broken pane shape and author small nonblocking floor scatter.
+DST-07,adapt,kit:metal_shelving|prop:mod_rack_light,Derive the collapsed shape while updating the boxes to match the visible frame.
+DST-08,adapt,prop:cable_bundle|arch:conduit_run,Reuse cable gauges and add loose hanging ends.
+DST-09,compose,prop:desk|prop:chair|prop:sofa,Use existing furniture with burnt finishes and validate contact in the cluster.
+DST-10,reuse,arch:wall_concrete_damaged|arch:wall_panel,Reuse the seeded concrete damage and adapt the applied panel if its outline needs damage.
+DST-11,adapt,prop:light_ceiling_off|kit:kit_inst_light_panel_060,Use the off fixture as the electrical state and create a loose trim or missing panel.
+DST-12,compose,prop:debris|prop:pavement_slab|prop:scrap_storage,Use existing concrete and debris pieces in short controlled scatter sets.
+DST-13,adapt,arch:guardrail_industrial|prop:highway_guardrail,Derive bent segments with corrected collision and recognizable attachment ends.
+DST-14,adapt,arch:stair_industrial|arch:landing_slab,Make local damage states and verify that visible gaps and traversal agree.
+DST-15,new,kit:kit_inst_ceiling_broken_240,Use the ceiling opening as the placement reference for a new insulation silhouette.
+MED-01,adapt,prop:mod_chm_fumehood|kit:lab_fume_hood,Reuse the cabinet vocabulary and revise the silhouette and enclosure details for the intended prop.
+MED-03,adapt,prop:mod_cab_specimen|prop:mod_chm_analyzer_fridge|prop:pharma_fridge,Use the specimen cooler family as a base for a freezer enclosure.
+MED-04,reuse,prop:mod_mch_cooler|prop:research_case,Use the transport cooler silhouette and the existing loot interface when needed.
+MED-05,adapt,prop:decon_shower|prop:mod_mch_flatbed,Reuse the shower shape and give the portable setup an appropriate footprint and stowed state.
+MED-06,compose,prop:patient_monitor|prop:mod_cart_medical,Pair the existing monitor and equipment trolley with matching footprints.
+MED-07,compose,prop:mod_cart_medical|prop:instrument_tray,Use an existing trolley and group the tray on its top surface.
+MED-08,reuse,prop:mod_chm_isolation|arch:door_containment,Use the existing chamber and match any architectural doorway to its surrounding kit.
+MED-09,reuse,prop:mod_cab_chemical|kit:medical_cabinet,Reuse the dedicated chemical cabinet and confirm door and container behavior.
+MED-10,reuse,prop:biohazard_bin|prop:mod_chm_waste,Use the existing bin for container variants and the processor for contextual reference.
+MED-11,reuse,prop:oxygen_rack,Retain the existing rack and protective cage silhouette.
+MED-12,adapt,prop:mod_chm_incubator|prop:mod_chm_environment,Use the existing incubator family and its environmental variants as visual references.
+MED-13,reuse,prop:sample_rack|prop:mod_rack_wire,Use the existing sample rack and separate the sample containers only where variation needs them.
+MED-14,reuse,prop:mod_wall_eyewash,Keep the eyewash mounting height and wall footprint.
+MED-15,adapt,prop:privacy_curtain|arch:partition_glass,Use the curtain divider and create a mobile enclosed frame only if the current stand does not fit.
+LOG-01,new,arch:floor_industrial|prop:control_console,Use the industrial floor and display vocabulary for a new low weighing platform.
+LOG-02,adapt,prop:shipping_container,Separate the existing lock-bar and latch geometry into reusable shipping hardware.
+LOG-04,compose,prop:chain_assembly|prop:pallet|prop:shipping_container,Use the existing cargo pieces and author straps only where a chain layout cannot fit.
+LOG-05,adapt,prop:mod_rack_heavy|prop:metal_crate,Use the joint and mesh vocabulary to add a collapsible cage state.
+LOG-06,adapt,prop:shipping_container|prop:mod_encl_cooling,Keep the existing footprint and add a distinct end-mounted refrigeration unit.
+LOG-07,compose,kit:industrial_workbench|prop:conveyor_section|prop:boxes,Pair existing work surfaces and leave clear approach and working space.
+LOG-08,adapt,prop:food_box|prop:mod_cab_evidence,Derive a stackable polymer tote and use the existing plastic material families.
+LOG-09,adapt,prop:mod_encl_access|kit:electrical_panel,Reuse the wall control form and make the loading dock buttons readable at game scale.
+LOG-10,compose,kit:industrial_workbench|prop:metal_crate|prop:guard_desk,Reuse a work surface and add inspection cues such as a clipboard.
+LOG-11,adapt,prop:cable_spool,Keep the flange construction and adjust the dimensions and pallet mounting for heavy cargo.
+LOG-12,adapt,arch:stair_metal|prop:mod_mch_platform,Use the existing stair dimensions and industrial platform rails with a mobile base.
+LOG-13,compose,prop:pallet_stack|prop:crate|prop:shipping_container,Build stable damaged stacks and verify that collision follows the reachable parts.
+LOG-14,adapt,arch:floor_ramp_transition|arch:floor_industrial,Reuse ramp geometry and add a portable frame and contact points.
+LOG-15,adapt,prop:shipping_container|prop:mod_vent_return,Match the retrofit vent to the existing container wall and openings.
+OFF-02,reuse,prop:cubicle|prop:mod_desk_workstation,Use the established workstation and divider modules.
+OFF-03,compose,prop:mod_cart_workstation|prop:mod_dsp_presentation,Use a mobile cart and attach an AV-specific screen and cable route.
+OFF-04,reuse,prop:mod_cab_locker|kit:steel_locker|kit:steel_locker_damaged,Use the employee locker bank and existing state-specific geometry.
+OFF-05,reuse,prop:water_cooler,Use the existing standing dispenser and check bottle and dispensing surfaces.
+OFF-06,new,prop:copier|prop:trash_can,Use office plastic and bin forms as references for a dedicated shredder silhouette.
+OFF-07,reuse,prop:guard_desk|prop:reception_desk,Use the existing security counter or reception variants and retain their clearances.
+OFF-08,adapt,kit:filing_cabinet|prop:mod_cab_filing,Add casters and use the shorter stack rather than scaling every dimension.
+OFF-09,adapt,prop:display_case|prop:mod_cmp_monument,Share the corporate finish and build a light standalone pedestal.
+OFF-10,reuse,prop:mod_dsp_kiosk|prop:mod_dsp_directory_stand,Use the directory and visitor kiosk variants with their existing screen materials.
+OFF-11,reuse,prop:mod_encl_network|prop:mod_encl_server|prop:server_rack,Use the network rack and existing rack interaction only where called for.
+OFF-12,compose,prop:kitchen_counter|prop:fridge|prop:mod_mch_microwave,Assemble existing appliances and cabinets along a shared worktop line.
+OFF-13,adapt,prop:guard_desk,Separate the desk telephone and make the handset removable only if a variant needs it.
+OFF-14,compose,prop:mod_cab_evidence|prop:desk|prop:boxes,Use a drawer or pigeonhole unit around an existing packing surface.
+OFF-15,adapt,prop:whiteboard|prop:mod_cart_workstation,Put the board face on a wheeled frame and retain readable front height.
+SUR-02,adapt,prop:mod_cab_supply|prop:locker,Use an existing cabinet body with salvaged panels chosen from existing materials.
+SUR-03,compose,prop:makeshift_stove|prop:campfire|prop:pallet,Use the makeshift stove as the anchor and reuse pallet timber for nearby dressing.
+SUR-04,adapt,prop:scavenger_workbench|prop:ammo_box,Reuse the bench and closed storage as inert set dressing.
+SUR-05,compose,prop:mod_table_exam|prop:medical_case|prop:privacy_curtain,Reuse clinic furniture in a compact salvage arrangement.
+SUR-06,adapt,prop:scavenger_workbench|prop:tool_box,Reuse the bench with closed containers and inert generic tools for the dressing.
+SUR-07,compose,prop:water_filtration|prop:rainwater_collector,Use existing tanks and filters as scenery with readable water-side connections.
+SUR-08,compose,prop:bed_single|prop:mattress|prop:bedroll,Combine the existing bed frame and mattress shapes with optional bedding.
+SUR-09,adapt,prop:weapon_rack|prop:mod_cab_weapons,Use the existing storage silhouette and author a rough timber finish for the empty rack.
+SUR-10,compose,prop:tv_stand|prop:television|prop:computer_tower,Reuse a TV and shelf arrangement with a short cable treatment.
+SUR-11,compose,prop:mod_rack_wire|prop:water_pump|prop:plastic_chemical_barrel,Reuse rack and reservoir geometry and add shallow growing trays.
+SUR-12,reuse,prop:drying_rack,Use the existing improvised rack and adjust hanging dressing per site.
+SUR-13,reuse,prop:fridge,Use the existing appliance silhouette and vary the used finishes.
+SUR-14,adapt,prop:bookshelf|prop:mod_rack_light,Reuse shelving dimensions and assemble distinct salvaged plank supports.
+SUR-15,compose,prop:field_radio|prop:radio_cabinet|prop:desk,Build a compact station with existing electronics and bench props.
+OUT-01,adapt,prop:skiff|prop:outboard_motor,Reuse the hull proportions as a starting point and make the fiberglass body visually distinct.
+OUT-02,reuse,prop:outboard_motor,Reuse the existing detachable motor and check transom placement.
+OUT-03,reuse,prop:fishing_net_rack|prop:crab_trap,Use the fishing rack as the base and add the trap as optional dressing.
+OUT-05,adapt,prop:fire_escape_ladder,Reuse the rung and rail proportions and add dock-side standoffs.
+OUT-06,compose,prop:pallet|prop:plastic_chemical_barrel|arch:landing_slab,Reuse deck framing references and author buoyant modular supports at water level.
+OUT-07,adapt,kit:electrical_panel|prop:mod_encl_junction,Use the enclosure family and standardize the outdoor weatherproof casing.
+OUT-08,adapt,prop:rainwater_collector|prop:plastic_chemical_barrel,Reuse the barrel form and derive a compact collector with cap and spigot details.
+OUT-09,reuse,prop:utility_trailer,Keep the existing drawbar and load footprint.
+OUT-10,compose,prop:buoy|prop:utility_pole|kit:electrical_panel,Use existing enclosure and marker parts and check flood-height readability.
+OUT-11,adapt,prop:manhole|prop:drainage_grate,Use the cast-cover profile with a distinct service lid and flush placement.
+OUT-12,compose,prop:scavenger_tent|prop:bedroll|prop:campfire,Use existing camp props with clear entrances and room for player movement.
+OUT-13,adapt,prop:watch_post,Reuse the access and platform proportions and add an abandoned wildlife-observation dressing pass.
+OUT-14,adapt,prop:fuel_tank|prop:outboard_motor,Use fuel-container and boat references for a compact marine canister silhouette.
+OUT-15,adapt,prop:fishing_net_rack|prop:cable_spool,Extract the folded fishing gear shapes and retain tabletop or deck scale.

@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/production_prop.gd" id="1"]
+
+[node name="LaboratoryCentrifuge" type="Node3D"]
+script = ExtResource("1")
+catalog_id = "MED-02"
+category = "Medical and biological research"
+asset_key = "laboratory_centrifuge"
+kit_asset = true
+variations = PackedStringArray("laboratory_centrifuge")

@@ -1,0 +1,48 @@
+{
+  "art_direction": "Stylized Low-Poly Realism v3",
+  "authority": [
+    "Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md",
+    "Documentation/ArtDirection/GEOMETRY_STANDARDS.md",
+    "Documentation/ArtDirection/MATERIAL_STANDARDS.md",
+    "Documentation/ArtDirection/LIGHTING_STANDARDS.md"
+  ],
+  "approved_look": "Documentation/Phase2/lab.jpg",
+  "reference_approval": "The owner selected the laboratory look. Individual comparison assets are repository exemplars; the art bible's asset approval table is still open.",
+  "units": "metres",
+  "axis": {"up": "+Y", "prop_front": "+Z"},
+  "pivots": {"floor": "footprint centre at y=0", "wall": "bottom centre, back at z=0", "table": "contact plane at y=0"},
+  "proportion_tolerance": 0.1,
+  "bevel_segments": 1,
+  "shell_sharp_angle_degrees": 35,
+  "shell_sharp_angle_source": "Current kitlib export, also specified by the project prop workflow",
+  "round_segments": {"pipes": 8, "barrels_and_wheels": 12},
+  "budget": {
+    "clutter": {"triangles": 200, "slots": 1},
+    "small": {"triangles": 600, "slots": 2},
+    "medium": {"triangles": 2000, "slots": 3},
+    "large": {"triangles": 5000, "slots": 5},
+    "architecture": {"triangles": 1000, "slots": 3}
+  },
+  "materials": {
+    "library": "data/pbr_materials.json",
+    "legacy_remap": "data/pbr_remat.json",
+    "texels_per_metre": 512,
+    "unique_texture_limit_px": {"small": 512, "medium": 512, "large": 1024},
+    "maps": ["unlit albedo", "OpenGL tangent normal", "ORM"],
+    "filter": "linear with mipmaps",
+    "wear": "Apply per placement. Rough dust in recesses and lower edges, worn paint or smoother touch points where use explains them.",
+    "palette": "Muted blue-grey and olive machinery, neutral steel, off-white institutional surfaces, restrained warm hazard accents."
+  },
+  "render": {"renderer": "Forward+", "tonemap": "AgX", "scale_reference_m": 1.75, "lights": ["neutral", "interior", "overcast", "flashlight"]},
+  "geometry": "Grounded real proportions, readable simplified silhouettes, sharp single-segment bevels where light catches, smooth curved shells, authored box collision.",
+  "concept": {
+    "presentation": "One original isolated game prop, front three-quarter view, neutral background, entire silhouette with margin, soft light.",
+    "exclude": "Contact sheets, baked shadows or highlights, surrounding objects, high-gloss showroom finishes, PSX effects, brands, text and arbitrary damage."
+  },
+  "ai_geometry": "Repository AI_USAGE.md keeps generated meshes as reference or blockout pending D7. Use the existing Blender kit for manufactured final shapes.",
+  "acceptance": {
+    "minimum_score": 85,
+    "max_regeneration_attempts": 3,
+    "weights": {"art_style": 30, "geometry": 20, "materials": 15, "scale": 10, "technical": 10, "optimization": 10, "gameplay": 5}
+  }
+}

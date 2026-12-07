@@ -4,6 +4,8 @@ Original representative props, for the requirements where no suitable free asset
 adapt.py. Origin on the floor, front towards +z. Registered in MODULES as arch.py does; each
 entry also states the size it was designed to, which the build checks.
 """
+import math
+
 from mathutils import Vector
 
 import components as C
@@ -107,6 +109,115 @@ def filing_cabinet(a):
     a.body.tube(STAIN, (0.17, 1.27, 0.31), (0.17, 1.27, 0.32), 0.012, sides=14, caps="b")
     a.col((0, 0.66, 0.012), (0.47, 1.32, 0.62))
     a.surface, a.pen = "metal", 18.0
+
+
+@prop("laboratory_centrifuge", "small", ((-0.18, 0, -0.204), (0.18, 0.267, 0.209)))
+def laboratory_centrifuge(a):
+    """Benchtop enclosure based on the existing lab bench's centrifuge."""
+    a.solid(PL_BLACK, (0, 0.015, 0), (0.326, 0.03, 0.362), 0.008)
+    a.solid(PL_WHITE, (0, 0.114, 0), (0.36, 0.181, 0.408), 0.035)
+    a.solid(PL_BLACK, (0, 0.12, 0.19), (0.224, 0.066, 0.043), 0.009)
+    a.solid(PL_WHITE, (0.054, 0.12, 0.21), (0.041, 0.027, 0.008), 0.004)
+    a.solid(PL_BLACK, (0, 0.211, -0.115), (0.09, 0.045, 0.12), 0.006)
+    lid = a.part("Lid", (0, 0.222, -0.148)).swing((1, 0, 0), -95)
+    lid.tube(PL_BLACK, (0, 0.198, -0.02), (0, 0.228, -0.02), 0.151, sides=12, ch=0.004)
+    lid.tube(PL_WHITE, (0, 0.226, -0.02), (0, 0.258, -0.02), 0.145, sides=12, ch=0.012)
+    lid.tube(PL_BLACK, (0, 0.255, -0.02), (0, 0.267, -0.02), 0.058, sides=12, ch=0.004)
+    a.col((0, 0.128, 0), (0.35, 0.256, 0.398))
+    a.surface, a.pen = "plastic", 8.0
+
+
+@prop("portable_water_pump", "medium", ((-0.29, 0, -0.215), (0.29, 0.48, 0.215)))
+def portable_water_pump(a):
+    """A compact outdoor transfer pump with a carry cage and a readable intake."""
+    olive = "pbr_metal_painted_olive"
+    for z in (-0.192, 0.192):
+        a.solid(olive, (0, 0.046, z), (0.574, 0.05, 0.037), 0.006)
+        for s in (-1, 1):
+            a.solid(STEEL, (s * 0.225, 0.015, z), (0.084, 0.03, 0.048), 0.004)
+        _pump_frame_side(a.body, olive, z)
+    for x in (-0.215, 0.215):
+        a.solid(olive, (x, 0.067, 0), (0.05, 0.032, 0.38), 0.005)
+        a.body.tube(olive, (x, 0.445, -0.192), (x, 0.445, 0.192), 0.017, sides=8)
+    a.solid(STEEL, (-0.111, 0.103, -0.045), (0.245, 0.054, 0.286), 0.011)
+    a.solid(STEEL, (-0.11, 0.19, -0.046), (0.236, 0.15, 0.238), 0.016)
+    a.solid(olive, (-0.115, 0.316, -0.055), (0.248, 0.128, 0.245), 0.022)
+    a.body.tube(STEEL, (-0.17, 0.373, -0.081), (-0.17, 0.407, -0.081), 0.035, sides=10, ch=0.004)
+    a.body.tube(STEEL, (-0.112, 0.186, 0.068), (-0.112, 0.186, 0.116), 0.084, sides=12, ch=0.008)
+    for y in (0.148, 0.167, 0.186, 0.205, 0.224):
+        a.solid(STEEL, (-0.112, y, 0.115), (0.104, 0.006, 0.012))
+    a.solid(BLUE, (0.13, 0.116, -0.021), (0.167, 0.083, 0.247), 0.013)
+    a.body.tube(BLUE, (0.13, 0.214, -0.116), (0.13, 0.214, 0.111), 0.106, sides=12, ch=0.012)
+    a.body.tube(BLUE, (0.15, 0.286, -0.043), (0.15, 0.357, -0.043), 0.047, sides=10)
+    _pump_coupling(a.body, (0.13, 0.214, 0.100), (0.13, 0.214, 0.184), 0.049)
+    _pump_coupling(a.body, (0.15, 0.346, -0.043), (0.15, 0.417, -0.043), 0.045)
+    for z in (-0.192, 0.192):
+        a.col((0, 0.041, z), (0.574, 0.082, 0.048))
+    a.col((0, 0.233, -0.03), (0.477, 0.302, 0.285))
+    a.info["attachments"] = {"inlet": [0.13, 0.214, 0.184], "outlet": [0.15, 0.417, -0.043]}
+
+
+def _pump_frame_side(part, material, z):
+    """One welded hoop with mitred joins and a single ring at each bend."""
+    points = [Vector((x, y, z)) for x, y in (
+        (-0.267, 0.052), (-0.267, 0.37), (-0.205, 0.451),
+        (0.205, 0.451), (0.267, 0.37), (0.267, 0.052)
+    )]
+    across = Vector((0, 0, 1))
+    normals = [across.cross((b - a).normalized()) for a, b in zip(points, points[1:])]
+    rings = []
+    for i, centre in enumerate(points):
+        before = normals[max(i - 1, 0)]
+        after = normals[min(i, len(normals) - 1)]
+        mitre = (before + after) / (1 + before.dot(after))
+        rings.append([centre + 0.021 * (mitre * math.cos(angle) + across * math.sin(angle))
+                      for angle in ((j + 0.5) * math.tau / 8 for j in range(8))])
+    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+        for j in range(8):
+            k = (j + 1) % 8
+            outward = a[j] + a[k] + b[j] + b[k] - 2 * (points[i] + points[i + 1])
+            part.quad(material, [a[j], a[k], b[k], b[j]], outward)
+
+
+def _pump_coupling(part, base, tip, radius):
+    """Short circular recess with a wall and annular metal lip."""
+    base, tip = Vector(base), Vector(tip)
+    normal = (tip - base).normalized()
+    right = Vector((1, 0, 0))
+    up = normal.cross(right)
+    directions = [right * math.cos(i * math.tau / 12) + up * math.sin(i * math.tau / 12)
+                  for i in range(12)]
+    throat = radius * 0.68
+    for i, u in enumerate(directions):
+        v = directions[(i + 1) % len(directions)]
+        part.quad(STEEL, [base + u * radius, base + v * radius, tip + v * radius, tip + u * radius], u + v)
+        part.quad(STEEL, [tip + u * radius, tip + v * radius, tip + v * throat, tip + u * throat], normal)
+        part.quad(STEEL, [tip + u * throat, tip + v * throat, base + v * throat, base + u * throat], -u - v)
+
+
+@prop("hand_tool_assortment", "small", ((-0.145, 0, -0.12), (0.176, 0.048, 0.134)), "table")
+def hand_tool_assortment(a):
+    """Grouped bench dressing. Each tool can be separated at its own origin."""
+    grip = "pbr_plastic_red"
+    tool_steel = "pbr_steel_plain"
+    hammer = a.part("Hammer", (-0.105, 0, 0.016))
+    with hammer.at((-0.105, 0, 0.016), (0, -12, 0)):
+        hammer.box(grip, (0, 0.014, 0.03), (0.031, 0.028, 0.178), 0.007)
+        hammer.box(tool_steel, (0, 0.016, -0.069), (0.021, 0.018, 0.083), 0.003)
+        hammer.box(tool_steel, (0, 0.024, -0.107), (0.09, 0.048, 0.031), 0.007)
+        hammer.tube(tool_steel, (-0.04, 0.024, -0.107), (-0.058, 0.024, -0.107), 0.021, sides=8)
+    wrench = a.part("OpenSpanner", (0.015, 0, 0))
+    with wrench.at((0.015, 0.01, 0), (90, -15, 0)):
+        wrench.extrude(tool_steel, [(-0.012, -0.116), (0.012, -0.116), (0.014, 0.063),
+                               (0.028, 0.09), (0.027, 0.125), (0.013, 0.125),
+                               (0.011, 0.094), (-0.011, 0.094), (-0.013, 0.125),
+                               (-0.027, 0.125), (-0.028, 0.09), (-0.014, 0.063)],
+                        0.02, ch=0.002)
+    driver = a.part("Screwdriver", (0.124, 0, 0.018))
+    with driver.at((0.124, 0, 0.018), (0, 23, 0)):
+        driver.tube(grip, (0, 0.017, 0.098), (0, 0.017, -0.009), 0.018, 0.014, sides=8, ch=0.004)
+        driver.tube(tool_steel, (0, 0.017, -0.006), (0, 0.009, -0.111), 0.005, sides=6)
+    a.info["attachments"] = {"placement": [0, 0, 0]}
 
 
 @prop("medical_cart", "medium", ((-0.43, 0.0, -0.28), (0.455, 1.075, 0.28)))

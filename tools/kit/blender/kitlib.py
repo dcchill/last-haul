@@ -187,16 +187,15 @@ class Asset(propkit.Model):
 
     def write(self, path):
         self.build([])
-        for ob in self.objects.values():
+        meshes = [ob for ob in self.objects.values() if ob.data is not None and ob.data.polygons]
+        for ob in meshes:
             me = ob.data
-            if me is None:
-                continue
             for poly in me.polygons:
                 poly.use_smooth = True
             me.set_sharp_from_angle(angle=SHARP)
             _weld(me)
         bpy.ops.object.select_all(action="DESELECT")
-        for o in [self.root, *self.objects.values()]:
+        for o in [self.root, *meshes]:
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
                                   export_texcoords=True, export_normals=True, export_tangents=True,

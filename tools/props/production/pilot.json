@@ -1,0 +1,77 @@
+{
+  "IND-03": {
+    "key": "switchgear_cab", "source": "prop", "registry_key": "power_distribution_cabinet",
+    "class": "large", "reference": "mod_encl_switchgear", "reference_source": "prop",
+    "variants": ["switchgear_cab", "switchgear_cab#open", "switchgear_cab#burn,dent"],
+    "usage": ["Eidolon service rooms", "Terminal utilities"], "purpose": "Electrical room landmark and solid obstacle."
+  },
+  "ARC-15": {
+    "key": "mod_vent_louvre", "source": "prop", "class": "architecture", "support": "wall",
+    "mount_height": 2.4, "reference": "mod_vent_return", "reference_source": "prop",
+    "variants": ["mod_vent_louvre", "mod_vent_return", "mod_vent_louvre#damaged", "mod_vent_louvre#abandoned"],
+    "usage": ["Eidolon corridors and plant rooms", "Terminal service walls"], "purpose": "Nonblocking wall fixture; mount by its bottom edge."
+  },
+  "IND-01": {
+    "key": "water_pump", "source": "prop", "registry_key": "water_pump",
+    "class": "medium", "reference": "mod_mch_coolant", "reference_source": "prop",
+    "variants": ["water_pump", "water_pump#large", "water_pump#break,dent"],
+    "surface_swaps": {"steel_dark": "pbr_steel_dark", "steel": "pbr_steel_dark", "rust": "pbr_steel_dark", "metal_grey": "pbr_metal_painted_blue", "metal_blue": "pbr_metal_painted_blue", "metal_yellow": "pbr_metal_painted_yellow", "paper": "pbr_metal_painted_yellow", "medical_red": "pbr_metal_painted_yellow"},
+    "usage": ["Eidolon substructure", "Terminal plant room"], "purpose": "Fixed industrial equipment with existing cover and collision."
+  },
+  "ENV-01": {
+    "key": "suitcase", "source": "prop", "registry_key": "suitcase",
+    "class": "medium", "reference": "mod_mch_cooler", "reference_source": "prop",
+    "variants": ["suitcase", "suitcase#alt", "suitcase#break,dent"],
+    "surface_swaps": {"plastic_blue": "pbr_plastic_blue", "polymer": "pbr_rubber_black", "rubber": "pbr_rubber_black", "steel_dark": "pbr_steel_dark", "paper": "pbr_steel_dark", "steel": "pbr_steel_dark"},
+    "loot": {"table": "quick_bag", "label": "Suitcase"},
+    "usage": ["Eidolon evacuation routes", "Terminal inspection area"], "purpose": "Evacuation dressing or searchable MapContainer using quick_bag."
+  },
+  "OFF-01": {
+    "key": "copier", "source": "prop", "class": "medium",
+    "reference": "mod_mch_badge", "reference_source": "prop",
+    "variants": ["copier"],
+    "surface_swaps": {"screen_off": "pbr_plastic_black", "plastic_grey": "pbr_plastic_black"},
+    "usage": ["Eidolon HQ print rooms", "Terminal administration"], "purpose": "Office equipment with the existing copier footprint."
+  },
+  "MED-02": {
+    "key": "laboratory_centrifuge", "source": "kit", "class": "small", "support": "table",
+    "existing": ["mod_bench_lab", "mod_bench_analysis"],
+    "reference": "mod_mch_cooler", "reference_source": "prop",
+    "variants": ["laboratory_centrifuge"],
+    "usage": ["Eidolon R&D labs"], "purpose": "Standalone benchtop set dressing based on the existing modular bench detail."
+  },
+  "LOG-03": {
+    "key": "mod_mch_palletjack", "source": "prop", "class": "medium",
+    "reference": "mod_mch_handtruck", "reference_source": "prop",
+    "variants": ["mod_mch_palletjack", "mod_mch_palletjack_loaded"],
+    "usage": ["Terminal shipping and inspection", "Eidolon loading bay"], "purpose": "Parked warehouse gear; retain existing fork and wheel collision."
+  },
+  "OUT-04": {
+    "key": "portable_water_pump", "source": "kit", "class": "medium", "lighting": "overcast",
+    "existing": ["water_pump", "generator"],
+    "reference": "water_pump", "reference_source": "prop",
+    "variants": ["portable_water_pump"],
+    "concept": {
+      "name": "lh_out_04_portable_water_pump", "category": "industrial_equipment",
+      "size_m": [0.58, 0.43, 0.48], "seed": 63004,
+      "reference": "tools/props/blender/renders/generator.png",
+      "brief": "Compact gasoline-powered portable water transfer pump with an olive tubular carry frame, a small square dark fuel tank, a blue cast pump volute with two open hose couplings, restrained used paint and worn steel",
+      "direction": "Keep a low profile, square tubular carry frame and grounded construction. A distinct blue cast volute, open threaded hose couplings, and neutral isolated background."
+    },
+    "usage": ["Everglades docks", "Survivor settlement utility yard"], "purpose": "Portable skid-frame pump with inlet and outlet attachment markers."
+  },
+  "SUR-01": {
+    "key": "scavenger_workbench", "source": "prop", "registry_key": "scavenger_workbench",
+    "class": "large", "reference": "industrial_workbench", "reference_source": "kit",
+    "variants": ["scavenger_workbench", "scavenger_workbench#alt", "scavenger_workbench#alt,dent"],
+    "surface_swaps": {"rust": "pbr_steel_dark", "steel_dark": "pbr_steel_dark", "brass": "pbr_steel_dark", "steel": "pbr_steel_dark", "polymer": "pbr_steel_dark", "metal_blue": "pbr_metal_painted_blue", "metal_red": "pbr_metal_painted_blue", "siding_green": "pbr_metal_painted_olive", "plaster_green": "pbr_metal_painted_olive", "wood_dark": "pbr_wood_dark", "wood": "pbr_wood_pine", "plywood": "pbr_wood_pine"},
+    "usage": ["Survivor settlement workshop", "Outdoor shelters"], "purpose": "Reused survivor crafting scenery with its existing blocking footprint."
+  },
+  "CLT-03": {
+    "key": "hand_tool_assortment", "source": "kit", "class": "small", "support": "table",
+    "existing": ["mod_bench_maint", "industrial_workbench"],
+    "reference": "tool_box", "reference_source": "prop",
+    "variants": ["hand_tool_assortment"],
+    "usage": ["Eidolon maintenance", "Terminal service rooms", "Survivor settlement workshop"], "purpose": "Nonblocking tabletop composition with separately reusable meshes."
+  }
+}

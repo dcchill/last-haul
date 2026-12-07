@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/production_prop.gd" id="1"]
+
+[node name="ScavengerWorkbench" type="Node3D"]
+script = ExtResource("1")
+catalog_id = "SUR-01"
+category = "Survivor and settlement equipment"
+asset_key = "scavenger_workbench"
+kit_asset = false
+variations = PackedStringArray("scavenger_workbench", "scavenger_workbench#alt", "scavenger_workbench#alt,dent")
+surface_swaps = {"rust": "pbr_steel_dark", "steel_dark": "pbr_steel_dark", "brass": "pbr_steel_dark", "steel": "pbr_steel_dark", "polymer": "pbr_steel_dark", "metal_blue": "pbr_metal_painted_blue", "metal_red": "pbr_metal_painted_blue", "siding_green": "pbr_metal_painted_olive", "plaster_green": "pbr_metal_painted_olive", "wood_dark": "pbr_wood_dark", "wood": "pbr_wood_pine", "plywood": "pbr_wood_pine"}

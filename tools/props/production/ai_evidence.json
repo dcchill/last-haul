@@ -1,0 +1,98 @@
+{
+  "OUT-04": {
+    "attempts": {},
+    "failures": [],
+    "usage": "reference and blockout only",
+    "concepts": [
+      {
+        "image": "Assets/References/lh_out_04_portable_water_pump/concepts_5800d8438e/01.png",
+        "seed": 63006,
+        "prompt": "Isolated 3D game prop render of one object on plain neutral gray, entire object shown with blank space around it, front three-quarter view, soft flat studio illumination, Compact gasoline-powered portable water transfer pump with an olive tubular carry frame, a small square dark fuel tank, a blue cast pump volute with two open hose couplings, restrained used paint and worn steel, A rugged open tubular carry cage surrounds the motor and cylindrical cast water pump. Visible front-facing hose inlet and vertical outlet, dark tank over the engine, slight oxidation on feet. Single three-quarter view with the entire low rectangular frame visible. Reference palette from Last Haul industrial workbench: dusty desaturated blue-grey, olive, charcoal and dull zinc., Original survival-game prop design, believable real-world proportions, economical low-poly construction, clean bevelled edges, smooth broad shapes, restrained physically based materials, matte painted steel and deliberate wear at edges and touch points, practical civilian construction, clear silhouette, Boxed service panels, painted steel, protected controls and a clear base",
+        "checkpoint": "sd_xl_base_1.0.safetensors",
+        "prompt_id": "20dff673-3277-49e7-bba0-9e232b867f42",
+        "conditioning": null
+      },
+      {
+        "image": "Assets/References/lh_out_04_portable_water_pump/concepts_5800d8438e/02.png",
+        "seed": 63007,
+        "prompt": "Isolated 3D game prop render of one object on plain neutral gray, entire object shown with blank space around it, front three-quarter view, soft flat studio illumination, Compact gasoline-powered portable water transfer pump with an olive tubular carry frame, a small square dark fuel tank, a blue cast pump volute with two open hose couplings, restrained used paint and worn steel, A rugged open tubular carry cage surrounds the motor and cylindrical cast water pump. Visible front-facing hose inlet and vertical outlet, dark tank over the engine, slight oxidation on feet. Single three-quarter view with the entire low rectangular frame visible. Reference palette from Last Haul industrial workbench: dusty desaturated blue-grey, olive, charcoal and dull zinc., Original survival-game prop design, believable real-world proportions, economical low-poly construction, clean bevelled edges, smooth broad shapes, restrained physically based materials, matte painted steel and deliberate wear at edges and touch points, practical civilian construction, clear silhouette, Boxed service panels, painted steel, protected controls and a clear base",
+        "checkpoint": "sd_xl_base_1.0.safetensors",
+        "prompt_id": "bb6bb363-b0aa-4149-9e5c-0b98729cbc46",
+        "conditioning": null
+      },
+      {
+        "image": "Assets/References/lh_out_04_portable_water_pump/concepts_ab19ed2185/01.png",
+        "seed": 63004,
+        "prompt": "Isolated 3D game prop render of one object on plain neutral gray, entire object shown with blank space around it, front three-quarter view, soft flat studio illumination, Compact gasoline-powered portable water transfer pump with an olive tubular carry frame, a small square dark fuel tank, a blue cast pump volute with two open hose couplings, restrained used paint and worn steel, Keep a low profile, square tubular carry frame and grounded construction. Replace generator with distinct blue cast volute and open threaded hose couplings. A single asset on plain background., Original survival-game prop design, believable real-world proportions, economical low-poly construction, clean bevelled edges, smooth broad shapes, restrained physically based materials, matte painted steel and deliberate wear at edges and touch points, practical civilian construction, clear silhouette, Boxed service panels, painted steel, protected controls and a clear base",
+        "checkpoint": "sd_xl_base_1.0.safetensors",
+        "prompt_id": "7ad7660a-db88-40c9-8f4f-e3bfe808d562",
+        "conditioning": "lh_out_04_portable_water_pump_6a5f39a991c9b934.png"
+      },
+      {
+        "image": "Assets/References/lh_out_04_portable_water_pump/concepts_ab19ed2185/02.png",
+        "seed": 63005,
+        "prompt": "Isolated 3D game prop render of one object on plain neutral gray, entire object shown with blank space around it, front three-quarter view, soft flat studio illumination, Compact gasoline-powered portable water transfer pump with an olive tubular carry frame, a small square dark fuel tank, a blue cast pump volute with two open hose couplings, restrained used paint and worn steel, Keep a low profile, square tubular carry frame and grounded construction. Replace generator with distinct blue cast volute and open threaded hose couplings. A single asset on plain background., Original survival-game prop design, believable real-world proportions, economical low-poly construction, clean bevelled edges, smooth broad shapes, restrained physically based materials, matte painted steel and deliberate wear at edges and touch points, practical civilian construction, clear silhouette, Boxed service panels, painted steel, protected controls and a clear base",
+        "checkpoint": "sd_xl_base_1.0.safetensors",
+        "prompt_id": "b5c56e44-6752-4b93-ba61-b4b3221e0f6b",
+        "conditioning": "lh_out_04_portable_water_pump_6a5f39a991c9b934.png"
+      }
+    ],
+    "generation_attempts": 1,
+    "stage": "blockout_failed_checks",
+    "selection": {
+      "sha256": "3e3df4dc010cc6a81fe63c237cd6388b6cd3ff51838b4ac3ec2b3edc129fa78f",
+      "reviewer": "Codex",
+      "note": "Exploratory reference for the pump casing and layout. Wheeled frame, gloss and covered inlet fail the production brief. Source for pipeline verification only.",
+      "file": "Assets/References/lh_out_04_portable_water_pump/Selections/3e3df4dc010cc6a81fe63c237cd6388b6cd3ff51838b4ac3ec2b3edc129fa78f.png"
+    },
+    "source": {
+      "file": "Assets/Generated/lh_out_04_portable_water_pump/trellis_e9aafb0a05/source.glb",
+      "sha256": "1cc0ecd7e5fbbec92ea95dd2de4dd45fe6fc28e7ebf4b0bf3cab9109007ead02",
+      "tool": "TRELLIS.2 through the installed native ComfyUI graph",
+      "graph": "Assets/Generated/lh_out_04_portable_water_pump/trellis_e9aafb0a05/graph.json",
+      "triangles_target": 2000,
+      "texture_px": 512
+    },
+    "blender": {
+      "report": "Assets/Processing/lh_out_04_portable_water_pump/candidate_793f60814f/report.json",
+      "source_file": "Assets/Processing/lh_out_04_portable_water_pump/candidate_793f60814f/lh_out_04_portable_water_pump.blend",
+      "triangles": 1998,
+      "texture_maps": [
+        {
+          "name": "Image_0",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "Image_1",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "Image_2",
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "errors": [
+        "Measured dimensions differ from the brief by more than 10%. Check orientation and proportions."
+      ],
+      "warnings": [
+        "Check silhouette, front direction (+Z in Godot), UV overlap, tangent shading, material finish and collision during review.",
+        "lh_out_04_portable_water_pump: review open or non-manifold geometry (0 boundary edges, 3 other non-manifold edges).",
+        "Collision is a proxy. Check that visible openings, cover and placement behave correctly."
+      ]
+    },
+    "godot": {
+      "report": "Assets/Processing/lh_out_04_portable_water_pump/candidate_793f60814f/godot_report.json",
+      "engine": "4.7.2-stable (official)",
+      "errors": []
+    }
+  }
+}

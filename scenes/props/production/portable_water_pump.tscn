@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/production_prop.gd" id="1"]
+
+[node name="PortableWaterPump" type="Node3D"]
+script = ExtResource("1")
+catalog_id = "OUT-04"
+category = "Rural and outdoor equipment"
+asset_key = "portable_water_pump"
+kit_asset = true
+variations = PackedStringArray("portable_water_pump")

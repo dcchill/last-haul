@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/production_prop.gd" id="1"]
+
+[node name="WaterPump" type="Node3D"]
+script = ExtResource("1")
+catalog_id = "IND-01"
+category = "Industrial infrastructure"
+asset_key = "water_pump"
+kit_asset = false
+variations = PackedStringArray("water_pump", "water_pump#large", "water_pump#break,dent")
+surface_swaps = {"steel_dark": "pbr_steel_dark", "steel": "pbr_steel_dark", "rust": "pbr_steel_dark", "metal_grey": "pbr_metal_painted_blue", "metal_blue": "pbr_metal_painted_blue", "metal_yellow": "pbr_metal_painted_yellow", "paper": "pbr_metal_painted_yellow", "medical_red": "pbr_metal_painted_yellow"}
