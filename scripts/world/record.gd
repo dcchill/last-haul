@@ -49,6 +49,51 @@ const RECORDS := {
 		"body": "REMINDER: the quarterly substructure evacuation drill is CANCELLED until further notice. Access to levels below grade remains restricted to badge holders while the B3 incident is reviewed.\n\nUnanswered messages on the office terminals: 'Is it true the test floor is sealed?' 'Who signed the lockdown order?' 'The shuttles left. Why did the shuttles leave?'\n\nHuman error is the greatest weakness in any system. — E. Rourke, Facilities",
 		"unlock": "",
 	},
+	"eden_brochure": {
+		"title": "Visitor Leaflet — Project Eden",
+		"body": "For generations, the wetlands have protected our communities and supported an extraordinary diversity of life. Project Eden is restoring what was lost, ensuring that future generations inherit a healthier Florida.\n\nSee the wetland model in the exhibition hall. Walk the boardwalk to the river. Meet the palms we raised from seed in the conservatory.\n\nGiving nature a second chance.",
+		"unlock": "",
+	},
+	"eden_field_journal": {
+		"title": "Field Journal — Botany Bench",
+		"body": "Another unusual observation today. A heron stood in the shallows below station 4 for the whole of my shift and did not feed once. It watched the boat.\n\nThe team has suspended routine wildlife surveys until we understand what we're seeing. Everyone keeps asking whether it's contamination. I wish I had an answer.\n\nI've started bagging the root samples twice.",
+		"unlock": "",
+	},
+	"eden_sample_log": {
+		"title": "Specimen Intake Log — Cold Store",
+		"body": "W-211  alligator, juvenile. Found dead. Tissue to cold store.\nW-212  wood stork. Neurological signs. Euthanised.\nW-215  as above. Three more in the same pool.\nW-219  alligator. Moving after necropsy was begun. Stopped.\nW-220 onward: not logged, cold store full.\n\nIn another hand: 'Same markers as the human cases on the news. It is not only people. Tell someone.'",
+		"unlock": "",
+	},
+	"eden_early_warning": {
+		"title": "Outgoing Message, Resent Four Times",
+		"body": "To: County Health Authority; state wildlife and water offices.\n\nWe are seeing the same infection in wildlife across at least six monitoring stations. The restored channels connect all of them to the river and to the fishing communities downstream.\n\nWe recommend closing the water to people now, not after confirmation.\n\nPlease acknowledge.\n\nNo acknowledgement is attached.",
+		"unlock": "",
+	},
+	"eden_station_zero": {
+		"title": "Operations Log — Station Zero Check-ins",
+		"body": "0600  Station Zero reports. Vargas and Okafor well.\n1800  Station Zero reports. Requests batteries.\n0600  Campus closing. Told them to come in.\n0610  Station Zero declines. 'Somebody has to keep watching this. We've seen something in the specimens that doesn't fit.'\n1800  Station Zero reports.\n0600  Station Zero reports.\n\nThe entries stop here. Nobody was left to write them down.",
+		"unlock": "",
+	},
+	"eden_director": {
+		"title": "Director's Draft, Unsent",
+		"body": "I have spent eleven years putting the water back where it belonged. We opened the old levees, reconnected the sloughs, and I stood at the ribbon and called it a success.\n\nIt was a success. That is the trouble. Whatever is in the water can now go everywhere the water goes.\n\nWe did not make this. I need that written down somewhere. But we carried it.",
+		"unlock": "",
+	},
+	"eden_ward_log": {
+		"title": "Observation Ward — Nurse's Notes",
+		"body": "Set up four beds for the field teams. Fevers, all of them. By midnight seven patients.\n\nDawes was bitten pulling a net. Wound is small. He is very polite about it.\n\n0300  Called for transport. Told it is coming.\n0500  Called again.\n0540  Moved the staff who can walk to the visitor center. I am not leaving the others alone with him.",
+		"unlock": "",
+	},
+	"eden_evac_list": {
+		"title": "Evacuation List — Visitor Center",
+		"body": "Bus 1 (1100): 38 names. All ticked.\nBus 2 (1500): 52 names. None ticked.\n\nPinned over it: 'Roadblock at the highway. Authorities say stay put.' Pinned over that, in marker: 'WALK TO THE CHECKPOINT. DO NOT WAIT.' Under both, a printed notice says transport is confirmed for the morning.",
+		"unlock": "",
+	},
+	"eden_family_note": {
+		"title": "Note in Crayon and Ballpoint",
+		"body": "They told us to leave everything and wait by the road. Mom won't go without the dog.\n\nIf you're reading this, we went to the checkpoint. Please find us.\n\nUnderneath, a drawing of a green building, a bus, and a very large bird.",
+		"unlock": "",
+	},
 	"eidolon_lockdown": {
 		"title": "Lockdown Review — Security Operations, Day 3",
 		"body": "Automated defences engaged personnel at 04:12, 04:19 and 04:31. Ramp gallery turrets responded correctly to badged-retreat protocol. They responded correctly to everything.\n\nOfficer Reyes tried the manual override eleven times. The system graded each attempt as a breach. The last entry on the review terminal is a single line, typed slowly:\n\n'it is still watching the ramp. do not use the ramp.'",

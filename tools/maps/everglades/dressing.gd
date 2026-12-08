@@ -38,7 +38,7 @@ const CARGO := {
 
 ## [id, x, y, look x, look y].
 const INSERTIONS := [
-	["sw_grove", 74, 1186, 500, 1000],
+	["sw_grove", 32, 1314, 283, 1198],
 	["highway_north", 92, 372, 300, 575],
 	["highway_south", 1124, 1424, 900, 1240],
 	["north_beach", 766, 234, 560, 300],
@@ -64,7 +64,7 @@ const LANDMARKS := [
 ## [name, x, y, width px, height px].
 const PLACES := [
 	["Gulf Cold Storage", 160, 800, 340, 330], ["North Camp", 520, 255, 520, 270], ["Heron Island", 630, 535, 240, 180],
-	["East Camp", 1150, 790, 560, 640], ["Ranger Station", 820, 985, 300, 250], ["South Palms", 520, 1320, 900, 300],
+	["East Camp", 1150, 790, 560, 640], ["Ranger Station", 820, 985, 300, 250], ["South Palms", 612, 1454, 900, 300],
 ]
 
 ## Outdoor props: [kind, x, y, yaw] and, if searchable, label and loot table.
@@ -109,6 +109,37 @@ const PROPS := [
 	# the three plan loot spots outdoors
 	["#weapon_case", 622, 517, 24, "Hidden Weapon Case", "weapon_crate"], ["#buried_cache", 1408, 675, 40, "Buried Cache", "high_security"],
 	["driftwood", 1396, 668, 35], ["driftwood", 1422, 688, -60], ["crab_trap", 1417, 665, 15],
+	# building aprons: cover on the approaches and the outdoor half of each story
+	# cold_store: loading line on the dock doors, a post outside the canteen
+	["pallet_stack", 314, 733, 0], ["pallet_stack", 315, 740, 10], ["crate", 313, 809, 25], ["jersey", 321, 783, 0],
+	["sandbags", 145, 687, 0], ["pallet_stack", 221, 689, 30], ["sandbags", 191, 955, 0], ["barrel", 206, 937, 0],
+	["barrel", 25, 940, 0], ["cable_spool", 1, 831, 90],
+	# gulf_lodge: cars nosed in by people who meant to leave by boat
+	["car_white", 1282, 999, -18], ["car_green", 1326, 1014, -32], ["utility_trailer", 1371, 1050, -12], ["suitcase", 1298, 989, 4],
+	["suitcase", 1300, 992, -41], ["sandbags", 1391, 1057, -26], ["dumpster", 1226, 912, -26], ["trash_bags", 1235, 916, -6],
+	# ranger_station: the triage queue, and those carried out
+	["sandbags", 780, 1012, -26], ["sandbags", 807, 1022, -26], ["cot", 828, 1045, 64], ["jersey", 760, 1004, 64],
+	["body_bag", 939, 1040, 64], ["body_bag", 937, 1047, 58], ["barrel", 826, 913, -26], ["pallet_stack", 884, 940, -6],
+	# boat_shed: hulls waiting on the hard
+	["skiff", 1067, 811, 19], ["pallet_stack", 1051, 778, -51], ["barrel", 1087, 835, -61], ["outboard_motor", 1089, 840, 99],
+	["crate", 1067, 747, -46], ["cable_spool", 1098, 728, 19], ["scrap_metal_heap", 1180, 857, -61],
+	# bunkhouse: wash line and boots outside
+	["drying_rack", 978, 641, -84], ["bench", 984, 684, -84], ["barrel", 1004, 619, -84], ["pallet_stack", 1039, 726, -44],
+	["boxes", 1055, 644, -74],
+	# family_cabin: the car half packed
+	["hatchback", 944, 462, -45], ["suitcase", 940, 473, -15], ["boxes", 932, 459, -75], ["crab_trap", 903, 549, -55],
+	["drying_rack", 887, 531, -45], ["barrel", 936, 553, -55],
+	# cook_shack: seating out front, bins behind
+	["lawn_chair", 562, 262, -12], ["lawn_chair", 590, 277, -62], ["propane_cylinder", 607, 324, -32], ["dumpster", 536, 332, -32],
+	["crate", 571, 353, -17],
+	# wreck_net_shed: a hull the storm threw up
+	["driftwood", 962, 544, -46], ["crab_trap", 999, 498, -76], ["barrel", 1036, 548, -76],
+	# wreck_smokehouse: what was dragged clear of the fire
+	["barrel", 873, 646, -28], ["pallet_stack", 916, 707, -13], ["scrap_metal_heap", 965, 681, -28],
+	# wreck_tip_shack: storm wrack
+	["driftwood", 351, 176, -75], ["crate", 350, 117, -15], ["buoy", 393, 181, -55],
+	# wreck_roadside_shack: the empty forecourt
+	["jersey", 125, 236, 39], ["barrel", 138, 264, -51], ["barrel", 139, 268, -51], ["barrel", 78, 249, -51],
 ]
 
 ## Abandoned traffic: [kind, distance along the highway m, offset m, extra yaw, label, table].
@@ -132,8 +163,22 @@ const SPAWNS := [
 	[1330, 880, ["runner"], 0.5, [], "east_camp"], [1390, 1075, ["brute"], 0.3, [], "east_camp"], [1130, 560, ["runner"], 0.45, [[1300, 690]], "beach"],
 	[1560, 830, ["stalker"], 0.35, [], "beach"], [720, 1020, ["runner"], 0.65, [[760, 1140]], "ranger"], [900, 1090, ["runner"], 0.5, [], "ranger"],
 	[640, 490, ["stalker"], 0.55, [[700, 560]], "island"], [560, 700, ["runner"], 0.45, [[640, 740]], "wedge"],
-	[300, 1180, ["runner"], 0.4, [[520, 1200]], "south_woods"], [760, 1330, ["stalker"], 0.35, [], "south_woods"],
+	[252, 1454, ["runner"], 0.4, [[372, 1450]], "south_woods"], [760, 1330, ["stalker"], 0.35, [], "south_woods"],
 	[1290, 1105, ["runner"], 0.45, [[1420, 1150]], "se_woods"],
+]
+
+## Scavengers: [node name, world x, world z, area, squad]. Always present, in pairs.
+const SCAVS := [
+	["ScavNorth1", -115.375, -113.5, "north_camp", "everglades_north_alpha"],
+	["ScavNorth2", -109.375, -108.5, "north_camp", "everglades_north_alpha"],
+	["ScavNorth3", -45.375, -104.25, "north_camp", "everglades_north_bravo"],
+	["ScavNorth4", -39.375, -98.25, "north_camp", "everglades_north_bravo"],
+	["ScavNorth5", -135.375, -151.5, "north_camp", "everglades_north_charlie"],
+	["ScavNorth6", -129.375, -146.5, "north_camp", "everglades_north_charlie"],
+	["ScavEast1", 27.125, -63.5, "east_camp", "everglades_east_alpha"],
+	["ScavEast2", 33.125, -58.5, "east_camp", "everglades_east_alpha"],
+	["ScavEast3", 62.125, 41.5, "east_camp", "everglades_east_bravo"],
+	["ScavEast4", 68.125, 46.5, "east_camp", "everglades_east_bravo"],
 ]
 
 ## Ground marks: [kind, x, y, size m, direction].
@@ -213,6 +258,8 @@ func build(world_: RefCounted) -> Node3D:
 				var d := _dry_spot(L.w(q[0], q[1])) - p
 				patrol.append(Vector3(d.x, 0, d.y))
 		Gen.piece(spawns, "map_spawn", "%sSpawn" % String(def[5]).to_pascal_case(), Gen.at(Vector3(p.x, 0.05, p.y)), {"kinds": PackedStringArray(def[2]), "chance": def[3], "patrol": patrol, "area": def[5]})
+	for def: Array in SCAVS:
+		Gen.piece(spawns, "map_spawn", def[0], Gen.at(Vector3(def[1], 0.05, def[2])), {"kinds": PackedStringArray(["scavenger"]), "area": def[3], "squad_id": def[4]})
 	var marks := Gen.group(holder, "Marks")
 	var seed_ := 40
 	for def: Array in MARKS:

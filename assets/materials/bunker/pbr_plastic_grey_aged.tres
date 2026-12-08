@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_1ffm4"]
+[ext_resource type="Texture2D" path="res://assets/materials/plastic_moulded/plastic_moulded_albedo.jpg" id="2_d27jk"]
+[ext_resource type="Texture2D" path="res://assets/materials/plastic_moulded/plastic_moulded_normal.jpg" id="3_x4yx3"]
+[ext_resource type="Texture2D" path="res://assets/materials/plastic_moulded/plastic_moulded_orm.jpg" id="4_u1y1s"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_ay26e"]
+
+[resource]
+resource_name = "pbr_plastic_grey@aged"
+render_priority = 0
+shader = ExtResource("1_1ffm4")
+shader_parameter/projection = 0
+shader_parameter/tint = Color(0.5568628, 0.5647059, 0.57254905, 1)
+shader_parameter/albedo_tex = ExtResource("2_d27jk")
+shader_parameter/normal_tex = ExtResource("3_x4yx3")
+shader_parameter/orm_tex = ExtResource("4_u1y1s")
+shader_parameter/repeats = 1.4
+shader_parameter/normal_depth = 0.6
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.55
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_ay26e")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.7254902, 0.7176471, 0.6901961, 1)
+shader_parameter/substrate_roughness = 0.7
+shader_parameter/substrate_metallic = 0.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

@@ -48,7 +48,8 @@ func test_three_raid_loop() -> void:
 	var shard := ItemStack.create("val_shard")
 	shard.found_in_raid = true
 	Profile.loadout.add_auto(shard)
-	var north: ExtractionPoint = r.zone.extractions.filter(func(e): return e.extract_id == "north")[0]
+	t.eq(r.conditions.zone, "everglades", "normal hub deployment uses the flagship map")
+	var north: ExtractionPoint = r.zone.extractions.filter(func(e): return e.extract_id.begins_with("highway_"))[0]
 	r.player.global_position = north.zone_pos() + Vector3(0, 0.2, 0)
 	north.interact(r.player)
 	var start := Time.get_ticks_msec()

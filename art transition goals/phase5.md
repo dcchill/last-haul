@@ -1,5 +1,8 @@
 # Goal: Last Haul — Phase 5: Full Project Visual Migration
 
+> Priority update 2026-12-07: unfinished project-wide migration is **Deferred**. Apply proven art standards first to the bounded Everglades benchmark; retain this brief and completed evidence. See [current policy/roadmap](../Documentation/EVERGLADES_ROADMAP.md).
+
+
 ## Objective
 
 Gradually migrate the existing Last Haul project to the enhanced stylized realism art direction.

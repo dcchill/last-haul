@@ -1,5 +1,8 @@
 # Goal: Last Haul — Phase 4: Production Pipeline and AI Workflow Integration
 
+> Priority update 2026-12-07: unfinished project-wide migration is **Deferred**. Apply proven art standards first to the bounded Everglades benchmark; retain this brief and completed evidence. See [current policy/roadmap](../Documentation/EVERGLADES_ROADMAP.md).
+
+
 ## Objective
 
 Update the existing Last Haul asset production, environment creation, and map-generation workflows to support enhanced stylized realism.

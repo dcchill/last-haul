@@ -25,6 +25,7 @@ uniform float roughness_add : hint_range(-0.5, 0.5) = 0.0;
 uniform float metallic_v : hint_range(0.0, 1.0) = 0.0;
 uniform float specular_v : hint_range(0.0, 1.0) = 0.5;
 uniform float ao_light : hint_range(0.0, 1.0) = 0.4;
+uniform float upright : hint_range(0.0, 1.0) = 0.0; // 1 stands the image's grain upright on walls
 
 group_uniforms wear;
 uniform sampler2D wear_tex : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -78,9 +79,9 @@ vec3 weights(vec3 n) {
 }
 
 // Image up is world up on walls.
-vec2 uv_x(vec3 p) { return vec2(p.z, -p.y); }
+vec2 uv_x(vec3 p) { return upright > 0.5 ? vec2(-p.y, p.z) : vec2(p.z, -p.y); }
 vec2 uv_y(vec3 p) { return p.xz; }
-vec2 uv_z(vec3 p) { return vec2(p.x, -p.y); }
+vec2 uv_z(vec3 p) { return upright > 0.5 ? vec2(-p.y, p.x) : vec2(p.x, -p.y); }
 
 // A macro, not a function: Godot won't pass samplers with different hints to one.
 #define SAMPLE3(t, p, b, uv, s) (projection == 2 ? texture(t, (uv) * (s)).rgb : 	texture(t, uv_x(p) * (s)).rgb * (b).x + texture(t, uv_y(p) * (s)).rgb * (b).y + texture(t, uv_z(p) * (s)).rgb * (b).z)
@@ -100,7 +101,9 @@ vec3 tri_bump(sampler2D t, vec3 p, vec3 b, float s) {
 	vec3 x = tangent_normal(texture(t, uv_x(p) * s).rg);
 	vec3 y = tangent_normal(texture(t, uv_y(p) * s).rg);
 	vec3 z = tangent_normal(texture(t, uv_z(p) * s).rg);
-	return vec3(0.0, x.y, x.x) * b.x + vec3(y.x, 0.0, -y.y) * b.y + vec3(z.x, z.y, 0.0) * b.z;
+	vec3 on_x = upright > 0.5 ? vec3(0.0, -x.x, -x.y) : vec3(0.0, x.y, x.x);
+	vec3 on_z = upright > 0.5 ? vec3(-z.y, -z.x, 0.0) : vec3(z.x, z.y, 0.0);
+	return on_x * b.x + vec3(y.x, 0.0, -y.y) * b.y + on_z * b.z;
 }
 
 void fragment() {

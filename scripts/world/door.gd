@@ -120,7 +120,7 @@ func toggle(from_pos: Vector3, forced: bool, quiet := 1.0) -> void:
 	if is_open:
 		# Swing away from whoever opens it.
 		var local := to_local(from_pos)
-		var dir := -1.0 if local.z > 0.0 else 1.0
+		var dir := 1.0 if local.z > 0.0 else -1.0
 		target = deg_to_rad(95.0 * dir)
 	if _tween:
 		_tween.kill()

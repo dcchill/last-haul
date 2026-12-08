@@ -1,5 +1,8 @@
 # MedTac Labs
 
+> **Deferred 2026-12-07.** Perimeter is frozen. This design remains reference material; Everglades is the only active extraction map. See [current policy/roadmap](Documentation/MAP_DEVELOPMENT_STATUS.md).
+
+
 This is the preserved Labs regression fixture. Normal deployment now selects
 [Medtac Quarantine District](docs/world-generation.md). Labs-specific tests select
 this map explicitly; its original layout, 20-minute timer and gameplay rules remain.

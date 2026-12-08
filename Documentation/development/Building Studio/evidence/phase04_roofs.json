@@ -1,0 +1,197 @@
+{
+	"anchors": [],
+	"ceilings": [],
+	"circulation": [],
+	"conditions": [],
+	"coordinates": "x_east_y_up_negative_z_north",
+	"foundations": [],
+	"furniture": [],
+	"id": "building_1796665403_618",
+	"levels": [
+		{
+			"elevation": 0.0,
+			"height": 2.8,
+			"id": "ground",
+			"name": "Ground"
+		}
+	],
+	"locks": [],
+	"material_profiles": [],
+	"metadata": {
+		"purpose": "Document test only; no building, gameplay or material approval"
+	},
+	"name": "Phase 04 roof families: gable, hip, flat / shed, gambrel, butterfly",
+	"openings": [],
+	"roofs": [
+		{
+			"id": "roof_0",
+			"kind": "gable",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 25
+			},
+			"polygon": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					8.0,
+					0.0
+				],
+				[
+					8.0,
+					6.0
+				],
+				[
+					0.0,
+					6.0
+				]
+			]
+		},
+		{
+			"id": "roof_1",
+			"kind": "hip",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 25
+			},
+			"polygon": [
+				[
+					12.0,
+					0.0
+				],
+				[
+					20.0,
+					0.0
+				],
+				[
+					20.0,
+					6.0
+				],
+				[
+					12.0,
+					6.0
+				]
+			]
+		},
+		{
+			"id": "roof_2",
+			"kind": "flat",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 25
+			},
+			"polygon": [
+				[
+					24.0,
+					0.0
+				],
+				[
+					32.0,
+					0.0
+				],
+				[
+					32.0,
+					6.0
+				],
+				[
+					24.0,
+					6.0
+				]
+			]
+		},
+		{
+			"id": "roof_3",
+			"kind": "shed",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 25
+			},
+			"polygon": [
+				[
+					0.0,
+					12.0
+				],
+				[
+					8.0,
+					12.0
+				],
+				[
+					8.0,
+					18.0
+				],
+				[
+					0.0,
+					18.0
+				]
+			]
+		},
+		{
+			"id": "roof_4",
+			"kind": "gambrel",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 25
+			},
+			"polygon": [
+				[
+					12.0,
+					12.0
+				],
+				[
+					20.0,
+					12.0
+				],
+				[
+					20.0,
+					18.0
+				],
+				[
+					12.0,
+					18.0
+				]
+			]
+		},
+		{
+			"id": "roof_5",
+			"kind": "butterfly",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 25
+			},
+			"polygon": [
+				[
+					24.0,
+					12.0
+				],
+				[
+					32.0,
+					12.0
+				],
+				[
+					32.0,
+					18.0
+				],
+				[
+					24.0,
+					18.0
+				]
+			]
+		}
+	],
+	"rooms": [],
+	"schema_version": 2.0,
+	"seed": 12345.0,
+	"slabs": [],
+	"structures": [],
+	"units": "meters",
+	"vertices": [],
+	"walls": []
+}

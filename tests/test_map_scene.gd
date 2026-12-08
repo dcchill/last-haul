@@ -41,7 +41,8 @@ func _check_still(z: Zone, at_least: int) -> void:
 			var mat := mi.mesh.surface_get_material(i) as ShaderMaterial
 			if mat != null:
 				n += 1
-				t.check(mat.get_shader_parameter("snap") == false, "%s surface %d is still" % [z.get_path_to(mi), i])
+				# The PBR library has no vertex snap at all.
+				t.check(mat.shader == PbrLib.SHADER or mat.shader == PbrLib.GLASS_SHADER or mat.get_shader_parameter("snap") == false, "%s surface %d is still" % [z.get_path_to(mi), i])
 	t.check(n > at_least, "architecture surfaces found (%d)" % n)
 	z.free()
 

@@ -1,0 +1,122 @@
+Last Haul consolidation: executed validation excerpts, 2026-12-07
+Godot 4.7.2 stable console executable in project root.
+Suites: --headless --path . res://tests/test_runner.tscn with LH_SUITES as below.
+These are excerpts; see EVERGLADES_AUDIT.md for limitations.
+Initial broad run preceded corrected test restoration; final loop run supersedes that test error.
+
+=== compile ===
+--headless --path . --script res://tests/check_compile.gd
+compiled 276 scripts, 0 failures
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for 
+    + CategoryInfo          : NotSpecified: (WARNING: 18 Obj...` for details).:String) [], RemoteException
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+
+=== open ===
+--headless --path . --editor --quit
+[  83% ] loading_editor_layout | Editor layout ready.
+
+=== start ===
+--headless --path . --quit-after 5
+No selected diagnostic messages; command completion recorded in audit.
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: 22 ObjectDB instances were leaked at exit (run with `--verbose` for 
+    + CategoryInfo          : NotSpecified: (WARNING: 22 Obj...` for details).:String) [], RemoteException
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+
+=== availability ===
+LH_SUITES=map_availability
+20 checks, 0 failures
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: 32 ObjectDB instances were leaked at exit (run with `--verbose` for 
+    + CategoryInfo          : NotSpecified: (WARNING: 32 Obj...` for details).:String) [], RemoteException
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+
+=== loop-final ===
+LH_SUITES=loop,map_availability
+40 checks, 0 failures
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: Property border_size is ceiled to cell_size voxel units and loses 
+    + CategoryInfo          : NotSpecified: (WARNING: Proper...oses precision.:String) [], RemoteException
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+WARNING: 64 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+
+=== coastal-final ===
+LH_SUITES=everglades,terminal
+1086 checks, 0 failures
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: Property border_size is ceiled to cell_size voxel units and loses 
+    + CategoryInfo          : NotSpecified: (WARNING: Proper...oses precision.:String) [], RemoteException
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+
+=== tests ===
+Initial broad run: LH_SUITES=map_availability,everglades,loop,raid,water,map_scene,terminal,inventory,profile
+FAIL [test_raid.test_raid_builds_and_navigates] ten scavengers spawned from authored perimeter positions (got 13, 
+expected 10)
+FAIL [test_map_scene.test_every_piece_is_configured] OutbreakPerimeter has authored scavenger spawns (got 13, expected 
+10)
+SCRIPT ERROR: Invalid assignment of property or key 'main' with value of type 'previously freed' on a base object of 
+SCRIPT ERROR: Invalid call. Nonexistent function 'hostile_targets_for' in base 'previously freed'.
+11309 checks, 2 failures
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: ItemStack: dropping unknown item id 'does_not_exist' from save
+    + CategoryInfo          : NotSpecified: (WARNING: ItemSt...xist' from save:String) [], RemoteException
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. 
+
+=== qa ===
+Real-raid map QA: --zone everglades; checks nav,approaches,geometry,repetition
+QA stats { "nav_polygons": 25854, "launch_s": 8.064, "buildings": 12, "rooms": 63, "pieces": 804, "doors": 87, &"combat_spaces": 51 }
+QA new by check { "error floating": 1 }
+QA new errors 1, new warnings 0, baseline 0, waived 0, renders 0 -> C:\Users\dsmar\AppData\Local\Temp\last-haul-everglades-qa/report.md
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: Property border_size is ceiled to cell_size voxel units and loses 
+    + CategoryInfo          : NotSpecified: (WARNING: Proper...oses precision.:String) [], RemoteException
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+WARNING: 32 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+
+=== approach ===
+LH_ZONE=everglades; screenshot raid:-75,0.05,-98,-20,0,FpX
+PERF fps=43.0 infected=22 draw_calls=650 prims=807456 nodes=10009 containers=120 spawns=55 extracts=["highway_north_exit", "highway_south_exit"]
+saved res://Documentation/everglades_baseline/marina_approach.png
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: Property border_size is ceiled to cell_size voxel units and loses 
+    + CategoryInfo          : NotSpecified: (WARNING: Proper...oses precision.:String) [], RemoteException
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+ERROR: 1 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+
+=== front ===
+LH_ZONE=everglades; screenshot raid:-28,0.05,-103,50,0,FpX
+PERF fps=29.0 infected=22 draw_calls=1475 prims=1066527 nodes=10034 containers=120 spawns=55 extracts=["highway_north_exit", "highway_south_exit"]
+saved res://Documentation/everglades_baseline/marina_front.png
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: Property border_size is ceiled to cell_size voxel units and loses 
+    + CategoryInfo          : NotSpecified: (WARNING: Proper...oses precision.:String) [], RemoteException
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+ERROR: 1 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+
+=== store ===
+LH_ZONE=everglades; screenshot raid:-57.5,0.05,-118.6,0,0,FpfX
+PERF fps=28.0 infected=22 draw_calls=525 prims=599738 nodes=10008 containers=120 spawns=55 extracts=["highway_north_exit", "highway_south_exit"]
+saved res://Documentation/everglades_baseline/marina_store.png
+Warning/error examples:
+.\Godot_v4.7.2-stable_win64_console.exe : WARNING: Property border_size is ceiled to cell_size voxel units and loses 
+    + CategoryInfo          : NotSpecified: (WARNING: Proper...oses precision.:String) [], RemoteException
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+ERROR: 1 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+

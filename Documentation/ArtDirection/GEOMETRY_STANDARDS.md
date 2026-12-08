@@ -1,3 +1,5 @@
+> Supersession (2026-12-07): [Cinematic Low-Poly Biopunk v4](LAST_HAUL_ART_BIBLE.md) overrides conflicting numbers, texture filtering, proportions and visual guidance below. This text records the legacy production system; frozen maps retain it. New adoption is opt-in through the Eden benchmark.
+
 # Geometry standards
 
 Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Budgets are **PROPOSED** ceilings for Stylized Low-Poly Realism (version 3). They are lower than the version 2 budgets that Phase 2 built against, and are not yet validated.

@@ -1,0 +1,38 @@
+{
+	"checks": [
+		"nav",
+		"approaches",
+		"geometry",
+		"repetition"
+	],
+	"counts": {
+		"error": 1,
+		"known": 0,
+		"waived": 0,
+		"warn": 0
+	},
+	"findings": [
+		{
+			"check": "floating",
+			"key": "floating|Dressing/Mooring/Airboat|floating airboat",
+			"message": "airboat has no support: 1.88 m above the nearest surface",
+			"pos": [
+				136.24,
+				-0.5,
+				130.82
+			],
+			"severity": "error",
+			"where": "Dressing/Mooring/Airboat"
+		}
+	],
+	"shots": [],
+	"stats": {
+		"buildings": 12,
+		"combat_spaces": 51,
+		"doors": 87,
+		"launch_s": 8.064,
+		"nav_polygons": 25854,
+		"pieces": 804,
+		"rooms": 63
+	}
+}

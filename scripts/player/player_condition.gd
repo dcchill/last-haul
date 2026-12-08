@@ -33,6 +33,8 @@ var _underwater_loop: AudioStreamPlayer = null
 var _heal_pool := 0.0
 var _heal_rate := 0.0
 var drowsy := 0.0
+## Standing in contaminated air.
+var contaminated := false
 
 ## Item use in progress
 var using_stack: ItemStack = null
@@ -130,6 +132,7 @@ func _process(dt: float) -> void:
 	drowsy = maxf(0.0, drowsy - dt)
 	_reaction = maxf(0.0, _reaction - dt)
 	_update_breath(dt)
+	_update_contamination(dt)
 	_update_item_use(dt)
 	_update_cough(dt)
 	_update_overload(dt)
@@ -443,6 +446,33 @@ func _set_underwater_audio(on: bool) -> void:
 		_underwater_loop.play()
 	elif _underwater_loop != null:
 		_underwater_loop.stop()
+
+# ------------------------------------------------------------------ contamination
+
+## Share of contaminated air that worn gear keeps out (items.json "contamination_protection").
+func contamination_protection() -> float:
+	var best := 0.0
+	if player.loadout:
+		for s in player.loadout.slots.values():
+			if s != null:
+				best = maxf(best, float(s.def().get("contamination_protection", 0.0)))
+	return clampf(best, 0.0, 1.0)
+
+func _update_contamination(dt: float) -> void:
+	var rate := 0.0
+	if not god_mode and player.is_inside_tree():
+		rate = Contamination.rate_at(player.get_tree(), player.global_position + Vector3.UP)
+	var was := contaminated
+	contaminated = rate > 0.0
+	if contaminated != was:
+		if not contaminated:
+			notice.emit("Clean air", "info")
+		elif contamination_protection() > 0.0:
+			notice.emit("Spores in the air. Your suit keeps most of them out", "warn")
+		else:
+			notice.emit("Spores in the air. Don't linger", "danger")
+	if contaminated:
+		Infection.expose(inf(), rate * (1.0 - contamination_protection()) * dt)
 
 # ------------------------------------------------------------------ symptoms
 

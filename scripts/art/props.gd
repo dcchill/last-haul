@@ -49,6 +49,17 @@ static func entry(kind: String) -> Dictionary:
 		# "base#op,op" is a variant of a base prop; see PropVariants.
 		var base := kind.get_slice("#", 0)
 		var ops := kind.get_slice("#", 1).split(",") if kind.contains("#") else PackedStringArray()
+		if TexturedModels.shows(base, ops):
+			_draw(base, MeshKit.new(), cols, info)
+			var mesh := TexturedModels.mesh(base)
+			if not ops.is_empty():
+				var s := TexturedModels.scale_of(ops)
+				mesh = TexturedModels.scaled(mesh, s)
+				for c in cols:
+					c[0] = (c[0] as Vector3) * s
+					c[1] = (c[1] as Vector3) * s
+			_cache[kind] = {"mesh": mesh, "cols": cols, "info": info, "textured": true}
+			return _cache[kind]
 		if ModularProps.has(base):
 			# Families handle their own condition and open ops.
 			ops = ModularProps.draw(base, ops, mk, cols, info)

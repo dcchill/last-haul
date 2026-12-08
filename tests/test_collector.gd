@@ -231,6 +231,18 @@ func test_id_is_a_one_in_three_drop() -> void:
 	t.check(radios >= 25 and radios <= 65, "about half drop the encrypted radio (%d of %d)" % [radios, runs])
 	await _done(r)
 
+func test_door_opens_away_from_either_approach() -> void:
+	for side in [-1.0,1.0]:
+		var door := Door.new()
+		t.add_child(door)
+		door.setup(1.15,2.04)
+		door.toggle(Vector3(0.6,0,side),false)
+		await t.get_tree().create_timer(0.5).timeout
+		var leaf_center := door.panel.transform * Vector3(door.width*0.5,0,0)
+		t.check(leaf_center.z*side<0,"Door swings away from approach side "+str(side))
+		door.queue_free()
+		await t.get_tree().process_frame
+
 func test_a_locked_door_needs_its_key() -> void:
 	var r: Raid = await _raid(37)
 	var door := Door.new()

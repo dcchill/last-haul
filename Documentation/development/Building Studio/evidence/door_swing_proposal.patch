@@ -1,0 +1,5 @@
+--- a/scripts/world/door.gd
++++ b/scripts/world/door.gd
+@@
+-		var dir := -1.0 if local.z > 0.0 else 1.0
++		var dir := 1.0 if local.z > 0.0 else -1.0

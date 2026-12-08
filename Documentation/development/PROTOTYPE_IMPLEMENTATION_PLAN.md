@@ -1,5 +1,8 @@
 # Prototype Implementation Plan — First Playable (Goal 002)
 
+> Historical prototype plan. Perimeter-specific expansion is **Frozen** as of 2026-12-07. Shared core gameplay remains active only as required by the Everglades vertical slice. See [current policy/roadmap](../EVERGLADES_ROADMAP.md).
+
+
 **Status:** Working plan for the first playable prototype. Design authority remains `docs/design/`. Values below are prototype tuning and are **PROPOSED** unless the design bible already decides them.
 
 ## 1. Audit summary

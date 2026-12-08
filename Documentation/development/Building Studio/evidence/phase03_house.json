@@ -1,0 +1,636 @@
+{
+	"anchors": [],
+	"ceilings": [
+		{
+			"holes": [],
+			"id": "ceiling_1",
+			"level_id": "ground",
+			"polygon": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					6.0,
+					0.0
+				],
+				[
+					6.0,
+					4.0
+				],
+				[
+					0.0,
+					4.0
+				]
+			],
+			"room_id": "room_1",
+			"thickness": 0.1
+		},
+		{
+			"holes": [],
+			"id": "ceiling_2",
+			"level_id": "ground",
+			"polygon": [
+				[
+					6.0,
+					0.0
+				],
+				[
+					10.0,
+					0.0
+				],
+				[
+					10.0,
+					4.0
+				],
+				[
+					6.0,
+					4.0
+				]
+			],
+			"room_id": "room_2",
+			"thickness": 0.1
+		},
+		{
+			"holes": [],
+			"id": "ceiling_3",
+			"level_id": "ground",
+			"polygon": [
+				[
+					0.0,
+					4.0
+				],
+				[
+					6.0,
+					4.0
+				],
+				[
+					6.0,
+					7.0
+				],
+				[
+					0.0,
+					7.0
+				]
+			],
+			"room_id": "room_3",
+			"thickness": 0.1
+		},
+		{
+			"holes": [],
+			"id": "ceiling_4",
+			"level_id": "ground",
+			"polygon": [
+				[
+					6.0,
+					4.0
+				],
+				[
+					10.0,
+					4.0
+				],
+				[
+					10.0,
+					7.0
+				],
+				[
+					6.0,
+					7.0
+				]
+			],
+			"room_id": "room_4",
+			"thickness": 0.1
+		}
+	],
+	"circulation": [],
+	"conditions": [],
+	"coordinates": "x_east_y_up_negative_z_north",
+	"foundations": [
+		{
+			"id": "foundation_1",
+			"kind": "slab",
+			"level_id": "ground",
+			"parameters": {
+				"depth": 0.3
+			},
+			"polygon": [
+				[
+					10.149999618530273,
+					7.150000095367432
+				],
+				[
+					-0.15000000596046448,
+					7.150000095367432
+				],
+				[
+					-0.15000000596046448,
+					-0.15000000596046448
+				],
+				[
+					10.149999618530273,
+					-0.15000000596046448
+				]
+			]
+		}
+	],
+	"furniture": [],
+	"id": "florida_bungalow_phase03",
+	"levels": [
+		{
+			"elevation": 0.0,
+			"height": 2.8,
+			"id": "ground",
+			"name": "Ground"
+		}
+	],
+	"locks": [],
+	"material_profiles": [],
+	"metadata": {
+		"purpose": "Document test only; no building, gameplay or material approval"
+	},
+	"name": "Florida bungalow - visual review candidate",
+	"openings": [
+		{
+			"height": 2.04,
+			"id": "opening_1",
+			"kind": "door",
+			"offset": 2.3,
+			"sill": 0,
+			"wall_id": "wall_1",
+			"width": 1.4
+		},
+		{
+			"height": 2.04,
+			"id": "opening_2",
+			"kind": "door",
+			"offset": 1.3,
+			"sill": 0,
+			"wall_id": "wall_2",
+			"width": 1.4
+		},
+		{
+			"height": 2.04,
+			"id": "opening_3",
+			"kind": "door",
+			"offset": 3.3,
+			"sill": 0,
+			"wall_id": "wall_3",
+			"width": 1.4
+		},
+		{
+			"height": 2.04,
+			"id": "opening_4",
+			"kind": "door",
+			"offset": 1.3,
+			"sill": 0,
+			"wall_id": "wall_7",
+			"width": 1.4
+		},
+		{
+			"height": 2.04,
+			"id": "opening_5",
+			"kind": "door",
+			"offset": 1.3,
+			"sill": 0,
+			"wall_id": "wall_6",
+			"width": 1.4
+		},
+		{
+			"height": 1.2,
+			"id": "opening_6",
+			"kind": "window",
+			"offset": 1.25,
+			"sill": 0.95,
+			"wall_id": "wall_4",
+			"width": 1.5
+		},
+		{
+			"height": 1.2,
+			"id": "opening_7",
+			"kind": "window",
+			"offset": 1.25,
+			"sill": 0.95,
+			"wall_id": "wall_5",
+			"width": 1.5
+		},
+		{
+			"height": 1.2,
+			"id": "opening_8",
+			"kind": "window",
+			"offset": 2.25,
+			"sill": 0.95,
+			"wall_id": "wall_10",
+			"width": 1.5
+		},
+		{
+			"height": 1.2,
+			"id": "opening_9",
+			"kind": "window",
+			"offset": 0.75,
+			"sill": 0.95,
+			"wall_id": "wall_12",
+			"width": 1.5
+		}
+	],
+	"roofs": [
+		{
+			"id": "roof_1",
+			"kind": "gable",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 18
+			},
+			"polygon": [
+				[
+					10.0,
+					7.0
+				],
+				[
+					0.0,
+					7.0
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					10.0,
+					0.0
+				]
+			]
+		}
+	],
+	"rooms": [
+		{
+			"boundary": [
+				{
+					"reversed": false,
+					"wall_id": "wall_1"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_2"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_3"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_4"
+				}
+			],
+			"id": "room_1",
+			"level_id": "ground",
+			"purpose": "living"
+		},
+		{
+			"boundary": [
+				{
+					"reversed": false,
+					"wall_id": "wall_5"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_6"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_7"
+				},
+				{
+					"reversed": true,
+					"wall_id": "wall_2"
+				}
+			],
+			"id": "room_2",
+			"level_id": "ground",
+			"purpose": "kitchen"
+		},
+		{
+			"boundary": [
+				{
+					"reversed": true,
+					"wall_id": "wall_3"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_9"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_10"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_11"
+				}
+			],
+			"id": "room_3",
+			"level_id": "ground",
+			"purpose": "bedroom"
+		},
+		{
+			"boundary": [
+				{
+					"reversed": true,
+					"wall_id": "wall_7"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_12"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_13"
+				},
+				{
+					"reversed": true,
+					"wall_id": "wall_9"
+				}
+			],
+			"id": "room_4",
+			"level_id": "ground",
+			"purpose": "bathroom_utility"
+		}
+	],
+	"schema_version": 2.0,
+	"seed": 12345.0,
+	"slabs": [
+		{
+			"holes": [],
+			"id": "floor_1",
+			"level_id": "ground",
+			"polygon": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					6.0,
+					0.0
+				],
+				[
+					6.0,
+					4.0
+				],
+				[
+					0.0,
+					4.0
+				]
+			],
+			"room_id": "room_1",
+			"thickness": 0.15
+		},
+		{
+			"holes": [],
+			"id": "floor_2",
+			"level_id": "ground",
+			"polygon": [
+				[
+					6.0,
+					0.0
+				],
+				[
+					10.0,
+					0.0
+				],
+				[
+					10.0,
+					4.0
+				],
+				[
+					6.0,
+					4.0
+				]
+			],
+			"room_id": "room_2",
+			"thickness": 0.15
+		},
+		{
+			"holes": [],
+			"id": "floor_3",
+			"level_id": "ground",
+			"polygon": [
+				[
+					0.0,
+					4.0
+				],
+				[
+					6.0,
+					4.0
+				],
+				[
+					6.0,
+					7.0
+				],
+				[
+					0.0,
+					7.0
+				]
+			],
+			"room_id": "room_3",
+			"thickness": 0.15
+		},
+		{
+			"holes": [],
+			"id": "floor_4",
+			"level_id": "ground",
+			"polygon": [
+				[
+					6.0,
+					4.0
+				],
+				[
+					10.0,
+					4.0
+				],
+				[
+					10.0,
+					7.0
+				],
+				[
+					6.0,
+					7.0
+				]
+			],
+			"room_id": "room_4",
+			"thickness": 0.15
+		}
+	],
+	"structures": [],
+	"units": "meters",
+	"vertices": [
+		{
+			"id": "vertex_1",
+			"level_id": "ground",
+			"point": [
+				0.0,
+				0.0
+			]
+		},
+		{
+			"id": "vertex_2",
+			"level_id": "ground",
+			"point": [
+				6.0,
+				0.0
+			]
+		},
+		{
+			"id": "vertex_3",
+			"level_id": "ground",
+			"point": [
+				6.0,
+				4.0
+			]
+		},
+		{
+			"id": "vertex_4",
+			"level_id": "ground",
+			"point": [
+				0.0,
+				4.0
+			]
+		},
+		{
+			"id": "vertex_5",
+			"level_id": "ground",
+			"point": [
+				10.0,
+				0.0
+			]
+		},
+		{
+			"id": "vertex_6",
+			"level_id": "ground",
+			"point": [
+				10.0,
+				4.0
+			]
+		},
+		{
+			"id": "vertex_7",
+			"level_id": "ground",
+			"point": [
+				6.0,
+				7.0
+			]
+		},
+		{
+			"id": "vertex_8",
+			"level_id": "ground",
+			"point": [
+				0.0,
+				7.0
+			]
+		},
+		{
+			"id": "vertex_9",
+			"level_id": "ground",
+			"point": [
+				10.0,
+				7.0
+			]
+		}
+	],
+	"walls": [
+		{
+			"a": "vertex_1",
+			"b": "vertex_2",
+			"height": 2.8,
+			"id": "wall_1",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_2",
+			"b": "vertex_3",
+			"height": 2.8,
+			"id": "wall_2",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_3",
+			"b": "vertex_4",
+			"height": 2.8,
+			"id": "wall_3",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_4",
+			"b": "vertex_1",
+			"height": 2.8,
+			"id": "wall_4",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_2",
+			"b": "vertex_5",
+			"height": 2.8,
+			"id": "wall_5",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_5",
+			"b": "vertex_6",
+			"height": 2.8,
+			"id": "wall_6",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_6",
+			"b": "vertex_3",
+			"height": 2.8,
+			"id": "wall_7",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_3",
+			"b": "vertex_7",
+			"height": 2.8,
+			"id": "wall_9",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_7",
+			"b": "vertex_8",
+			"height": 2.8,
+			"id": "wall_10",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_8",
+			"b": "vertex_4",
+			"height": 2.8,
+			"id": "wall_11",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_6",
+			"b": "vertex_9",
+			"height": 2.8,
+			"id": "wall_12",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_9",
+			"b": "vertex_7",
+			"height": 2.8,
+			"id": "wall_13",
+			"level_id": "ground",
+			"thickness": 0.3
+		}
+	]
+}

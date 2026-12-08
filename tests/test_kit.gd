@@ -12,7 +12,7 @@ const BUDGETS := {"architecture": [1000, 3], "small": [600, 2], "medium": [2000,
 const OVER_BUDGET := {}
 
 func test_every_material_key_builds() -> void:
-	t.eq(PbrLib.families().size(), 15, "ten core families, wood, three grounds and biological")
+	t.eq(PbrLib.families().size(), 17, "ten core families, wood, planks, three grounds, biological and brick")
 	t.eq(PbrLib.variants().size(), 8, "six variants, contaminated and abandoned")
 	for family: String in PbrLib.families():
 		var def: Dictionary = PbrLib.data().families[family]

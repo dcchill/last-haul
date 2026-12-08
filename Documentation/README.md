@@ -1,4 +1,9 @@
+> Current art authority: [Cinematic Low-Poly Biopunk v4](ArtDirection/LAST_HAUL_ART_BIBLE.md), implemented only in the opt-in Project Eden benchmark pending visual approval. Legacy version 3 descriptions and reports below are historical; other maps remain frozen. [Foundation progress](ArtDirection/FOUNDATION_PROGRESS.md).
+
 # Art direction and asset production
+
+> Current production: **Everglades First**. All new environment work initially serves Everglades; unfinished project-wide or Eidolon-specific expansion is deferred. Existing reports below remain historical evidence. See [current policy/roadmap](EVERGLADES_FIRST.md).
+
 
 Standards for Last Haul's move to **Stylized Low-Poly Realism** (version 3): low-poly geometry with PBR materials, realistic lighting and atmosphere. The material library, architecture kit and ten props built in Phase 2 sit beside the existing assets; the [revalidation](PHASE2_REVALIDATION.md) judges them against version 3. The target look is the [laboratory render](Phase2/lab.jpg) at version 3 budgets. The Eidolon interiors (R&D, HQ, Security, stair head) are migrated (Phases 4 and 6); the other maps, the substructure and the weapon, character and infected assets are not yet.
 

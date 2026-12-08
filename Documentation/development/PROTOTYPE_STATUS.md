@@ -1,5 +1,8 @@
 # Prototype Status — Goal 002 (First Playable)
 
+> Historical prototype status and test counts. Production now follows **Everglades First**; Perimeter is frozen. Current consolidation validation is in EVERGLADES_AUDIT.md, not the historical counts below. See [current policy/roadmap](../EVERGLADES_FIRST.md).
+
+
 **Date:** 2026-11-22 · **Engine:** Godot 4.7.2 (Forward+, Jolt) · **Build state:** playable end to end; not yet hand-playtested by a person.
 
 This records what exists, how it was verified, and what is still temporary or unproven. "Tested" means exercised by the automated suite or an observed render, not that the code merely exists.

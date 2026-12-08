@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_6gxij"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal_painted/metal_painted_albedo.jpg" id="2_lb2id"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal_painted/metal_painted_normal.jpg" id="3_bdmn7"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal_painted/metal_painted_orm.jpg" id="4_v1kcg"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_f3tf1"]
+
+[resource]
+resource_name = "pbr_metal_painted_green@aged"
+render_priority = 0
+shader = ExtResource("1_6gxij")
+shader_parameter/projection = 0
+shader_parameter/tint = Color(0.37254903, 0.46666667, 0.41960785, 1)
+shader_parameter/albedo_tex = ExtResource("2_lb2id")
+shader_parameter/normal_tex = ExtResource("3_bdmn7")
+shader_parameter/orm_tex = ExtResource("4_v1kcg")
+shader_parameter/repeats = 0.7
+shader_parameter/normal_depth = 0.22
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.5
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_f3tf1")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.56078434, 0.54509807, 0.5176471, 1)
+shader_parameter/substrate_roughness = 0.45
+shader_parameter/substrate_metallic = 1.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

@@ -274,15 +274,15 @@ size = Vector3(1, 10, 377)
 [sub_resource type="BoxShape3D" id="BoxShape3D_kbf8w"]
 size = Vector3(1, 10, 377)
 
-[node name="Terrain" type="Node3D" unique_id=1171892499]
+[node name="Terrain" type="Node3D" unique_id=1602730645]
 
-[node name="Rivers" type="Node3D" parent="." unique_id=1895503574]
+[node name="Rivers" type="Node3D" parent="." unique_id=830101647]
 script = ExtResource("1_4yncx")
 size = Vector2(520, 470)
 cell = 1.25
 shore_material = "dirt"
 
-[node name="Sea" type="Path3D" parent="Rivers" unique_id=805758760]
+[node name="Sea" type="Path3D" parent="Rivers" unique_id=929122198]
 curve = SubResource("Curve3D_m3mum")
 script = ExtResource("2_bsojh")
 width = 10.0
@@ -290,274 +290,274 @@ depth = 2.7
 bank = 13.0
 filled = true
 
-[node name="WestFord1" type="Path3D" parent="Rivers" unique_id=1913082737]
+[node name="WestFord1" type="Path3D" parent="Rivers" unique_id=1975407479]
 curve = SubResource("Curve3D_nlcxy")
 script = ExtResource("2_bsojh")
 width = 18.97826086956522
 depth = 0.55
 bank = 0.8
 
-[node name="West0" type="Path3D" parent="Rivers" unique_id=1777531314]
+[node name="West0" type="Path3D" parent="Rivers" unique_id=55761998]
 curve = SubResource("Curve3D_bbqpn")
 script = ExtResource("2_bsojh")
 depth = 2.4
 bank = 3.2
 
-[node name="West1" type="Path3D" parent="Rivers" unique_id=594741978]
+[node name="West1" type="Path3D" parent="Rivers" unique_id=875763141]
 curve = SubResource("Curve3D_ncry0")
 script = ExtResource("2_bsojh")
 width = 19.5
 depth = 2.4
 bank = 3.2
 
-[node name="West2" type="Path3D" parent="Rivers" unique_id=1736770158]
+[node name="West2" type="Path3D" parent="Rivers" unique_id=1358008885]
 curve = SubResource("Curve3D_x3wde")
 script = ExtResource("2_bsojh")
 width = 21.0
 depth = 2.4
 bank = 3.2
 
-[node name="West3" type="Path3D" parent="Rivers" unique_id=148021571]
+[node name="West3" type="Path3D" parent="Rivers" unique_id=881608983]
 curve = SubResource("Curve3D_m8m5k")
 script = ExtResource("2_bsojh")
 width = 22.5
 depth = 2.4
 bank = 3.2
 
-[node name="West4" type="Path3D" parent="Rivers" unique_id=107714560]
+[node name="West4" type="Path3D" parent="Rivers" unique_id=1715272656]
 curve = SubResource("Curve3D_exs6d")
 script = ExtResource("2_bsojh")
 width = 21.0
 depth = 2.4
 bank = 3.2
 
-[node name="West5" type="Path3D" parent="Rivers" unique_id=1733016775]
+[node name="West5" type="Path3D" parent="Rivers" unique_id=538823739]
 curve = SubResource("Curve3D_8gmn5")
 script = ExtResource("2_bsojh")
 width = 19.5
 depth = 2.4
 bank = 3.2
 
-[node name="West6" type="Path3D" parent="Rivers" unique_id=1686954535]
+[node name="West6" type="Path3D" parent="Rivers" unique_id=260812542]
 curve = SubResource("Curve3D_n522j")
 script = ExtResource("2_bsojh")
 depth = 2.4
 bank = 3.2
 
-[node name="West7" type="Path3D" parent="Rivers" unique_id=1338696700]
+[node name="West7" type="Path3D" parent="Rivers" unique_id=1172234615]
 curve = SubResource("Curve3D_rw3fe")
 script = ExtResource("2_bsojh")
 width = 19.5
 depth = 2.4
 bank = 3.2
 
-[node name="IslandNorthFord1" type="Path3D" parent="Rivers" unique_id=874390006]
+[node name="IslandNorthFord1" type="Path3D" parent="Rivers" unique_id=1533977822]
 curve = SubResource("Curve3D_vvmig")
 script = ExtResource("2_bsojh")
 width = 10.5
 depth = 0.55
 bank = 0.8
 
-[node name="IslandNorth0" type="Path3D" parent="Rivers" unique_id=207688994]
+[node name="IslandNorth0" type="Path3D" parent="Rivers" unique_id=1748265936]
 curve = SubResource("Curve3D_6r3wb")
 script = ExtResource("2_bsojh")
 width = 10.5
 depth = 2.4
 bank = 3.2
 
-[node name="IslandNorth1" type="Path3D" parent="Rivers" unique_id=1914388832]
+[node name="IslandNorth1" type="Path3D" parent="Rivers" unique_id=1916022649]
 curve = SubResource("Curve3D_quukw")
 script = ExtResource("2_bsojh")
 width = 10.5
 depth = 2.4
 bank = 3.2
 
-[node name="IslandNorth2" type="Path3D" parent="Rivers" unique_id=395395176]
+[node name="IslandNorth2" type="Path3D" parent="Rivers" unique_id=393555091]
 curve = SubResource("Curve3D_ha5vb")
 script = ExtResource("2_bsojh")
 width = 12.0
 depth = 2.4
 bank = 3.2
 
-[node name="IslandEastFord1" type="Path3D" parent="Rivers" unique_id=1747138527]
+[node name="IslandEastFord1" type="Path3D" parent="Rivers" unique_id=453584132]
 curve = SubResource("Curve3D_bxhxp")
 script = ExtResource("2_bsojh")
 width = 12.0
 depth = 0.55
 bank = 0.8
 
-[node name="IslandEast0" type="Path3D" parent="Rivers" unique_id=576153405]
+[node name="IslandEast0" type="Path3D" parent="Rivers" unique_id=1733620787]
 curve = SubResource("Curve3D_ng8rg")
 script = ExtResource("2_bsojh")
 width = 12.0
 depth = 2.4
 bank = 3.2
 
-[node name="IslandEast1" type="Path3D" parent="Rivers" unique_id=170272205]
+[node name="IslandEast1" type="Path3D" parent="Rivers" unique_id=1277030809]
 curve = SubResource("Curve3D_fvrr7")
 script = ExtResource("2_bsojh")
 width = 12.0
 depth = 2.4
 bank = 3.2
 
-[node name="IslandEast2" type="Path3D" parent="Rivers" unique_id=141993644]
+[node name="IslandEast2" type="Path3D" parent="Rivers" unique_id=952547669]
 curve = SubResource("Curve3D_utfls")
 script = ExtResource("2_bsojh")
 width = 13.5
 depth = 2.4
 bank = 3.2
 
-[node name="EastFord1" type="Path3D" parent="Rivers" unique_id=1171923198]
+[node name="EastFord1" type="Path3D" parent="Rivers" unique_id=1723609569]
 curve = SubResource("Curve3D_44j5t")
 script = ExtResource("2_bsojh")
 width = 33.05882352941177
 depth = 0.55
 bank = 0.8
 
-[node name="East0" type="Path3D" parent="Rivers" unique_id=1824348988]
+[node name="East0" type="Path3D" parent="Rivers" unique_id=1208750730]
 curve = SubResource("Curve3D_4ammt")
 script = ExtResource("2_bsojh")
 width = 19.5
 depth = 2.4
 bank = 3.2
 
-[node name="East1" type="Path3D" parent="Rivers" unique_id=1113463631]
+[node name="East1" type="Path3D" parent="Rivers" unique_id=254386069]
 curve = SubResource("Curve3D_wtgs3")
 script = ExtResource("2_bsojh")
 width = 21.0
 depth = 2.4
 bank = 3.2
 
-[node name="East2" type="Path3D" parent="Rivers" unique_id=882952591]
+[node name="East2" type="Path3D" parent="Rivers" unique_id=71861384]
 curve = SubResource("Curve3D_f6s02")
 script = ExtResource("2_bsojh")
 width = 22.5
 depth = 2.4
 bank = 3.2
 
-[node name="East3" type="Path3D" parent="Rivers" unique_id=581327913]
+[node name="East3" type="Path3D" parent="Rivers" unique_id=416961599]
 curve = SubResource("Curve3D_nx6kj")
 script = ExtResource("2_bsojh")
 width = 21.0
 depth = 2.4
 bank = 3.2
 
-[node name="East4" type="Path3D" parent="Rivers" unique_id=1037772192]
+[node name="East4" type="Path3D" parent="Rivers" unique_id=1870007674]
 curve = SubResource("Curve3D_cxvo5")
 script = ExtResource("2_bsojh")
 width = 19.5
 depth = 2.4
 bank = 3.2
 
-[node name="East5" type="Path3D" parent="Rivers" unique_id=1823240293]
+[node name="East5" type="Path3D" parent="Rivers" unique_id=1308370007]
 curve = SubResource("Curve3D_45tmb")
 script = ExtResource("2_bsojh")
 width = 21.0
 depth = 2.4
 bank = 3.2
 
-[node name="East6" type="Path3D" parent="Rivers" unique_id=1740565945]
+[node name="East6" type="Path3D" parent="Rivers" unique_id=228155956]
 curve = SubResource("Curve3D_bdpip")
 script = ExtResource("2_bsojh")
 width = 22.5
 depth = 2.4
 bank = 3.2
 
-[node name="East7" type="Path3D" parent="Rivers" unique_id=518106583]
+[node name="East7" type="Path3D" parent="Rivers" unique_id=883277465]
 curve = SubResource("Curve3D_t58xd")
 script = ExtResource("2_bsojh")
 width = 24.0
 depth = 2.4
 bank = 3.2
 
-[node name="East8" type="Path3D" parent="Rivers" unique_id=576514884]
+[node name="East8" type="Path3D" parent="Rivers" unique_id=1841544695]
 curve = SubResource("Curve3D_8gkvk")
 script = ExtResource("2_bsojh")
 width = 25.5
 depth = 2.4
 bank = 3.2
 
-[node name="East9" type="Path3D" parent="Rivers" unique_id=1151198520]
+[node name="East9" type="Path3D" parent="Rivers" unique_id=593564788]
 curve = SubResource("Curve3D_10hjc")
 script = ExtResource("2_bsojh")
 width = 27.0
 depth = 2.4
 bank = 3.2
 
-[node name="East10" type="Path3D" parent="Rivers" unique_id=943380998]
+[node name="East10" type="Path3D" parent="Rivers" unique_id=402854557]
 curve = SubResource("Curve3D_o1keh")
 script = ExtResource("2_bsojh")
 width = 28.5
 depth = 2.4
 bank = 3.2
 
-[node name="East11" type="Path3D" parent="Rivers" unique_id=1380220749]
+[node name="East11" type="Path3D" parent="Rivers" unique_id=1125550329]
 curve = SubResource("Curve3D_ti5dc")
 script = ExtResource("2_bsojh")
 width = 30.0
 depth = 2.4
 bank = 3.2
 
-[node name="East12" type="Path3D" parent="Rivers" unique_id=1146837396]
+[node name="East12" type="Path3D" parent="Rivers" unique_id=52659180]
 curve = SubResource("Curve3D_orv41")
 script = ExtResource("2_bsojh")
 width = 34.5
 depth = 2.4
 bank = 3.2
 
-[node name="East13" type="Path3D" parent="Rivers" unique_id=1335926533]
+[node name="East13" type="Path3D" parent="Rivers" unique_id=1811074357]
 curve = SubResource("Curve3D_lmnn1")
 script = ExtResource("2_bsojh")
 width = 33.0
 depth = 2.4
 bank = 3.2
 
-[node name="South0" type="Path3D" parent="Rivers" unique_id=1254970692]
+[node name="South0" type="Path3D" parent="Rivers" unique_id=571722226]
 curve = SubResource("Curve3D_j1t82")
 script = ExtResource("2_bsojh")
 width = 19.5
 depth = 2.4
 bank = 3.2
 
-[node name="South1" type="Path3D" parent="Rivers" unique_id=984404772]
+[node name="South1" type="Path3D" parent="Rivers" unique_id=843930242]
 curve = SubResource("Curve3D_wa65b")
 script = ExtResource("2_bsojh")
 width = 21.0
 depth = 2.4
 bank = 3.2
 
-[node name="South2" type="Path3D" parent="Rivers" unique_id=1648772076]
+[node name="South2" type="Path3D" parent="Rivers" unique_id=1889506275]
 curve = SubResource("Curve3D_5w1ev")
 script = ExtResource("2_bsojh")
 width = 19.5
 depth = 2.4
 bank = 3.2
 
-[node name="South3" type="Path3D" parent="Rivers" unique_id=710909612]
+[node name="South3" type="Path3D" parent="Rivers" unique_id=1678594207]
 curve = SubResource("Curve3D_wn5xd")
 script = ExtResource("2_bsojh")
 width = 21.0
 depth = 2.4
 bank = 3.2
 
-[node name="Bounds" type="StaticBody3D" parent="." unique_id=2045027374]
+[node name="Bounds" type="StaticBody3D" parent="." unique_id=2133674035]
 collision_mask = 0
 metadata/surface = "concrete"
 metadata/pen_resist = 9999.0
 metadata/thickness = 1.0
 
-[node name="Edge" type="CollisionShape3D" parent="Bounds" unique_id=1948142685]
+[node name="Edge" type="CollisionShape3D" parent="Bounds" unique_id=296242342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -188)
 shape = SubResource("BoxShape3D_vh3pn")
 
-[node name="Edge2" type="CollisionShape3D" parent="Bounds" unique_id=450941738]
+[node name="Edge2" type="CollisionShape3D" parent="Bounds" unique_id=1419016473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 188)
 shape = SubResource("BoxShape3D_de78t")
 
-[node name="Edge3" type="CollisionShape3D" parent="Bounds" unique_id=1797255453]
+[node name="Edge3" type="CollisionShape3D" parent="Bounds" unique_id=1322934901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -213.4, 1.5, 0)
 shape = SubResource("BoxShape3D_pv16b")
 
-[node name="Edge4" type="CollisionShape3D" parent="Bounds" unique_id=1962735205]
+[node name="Edge4" type="CollisionShape3D" parent="Bounds" unique_id=875344645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 213.4, 1.5, 0)
 shape = SubResource("BoxShape3D_kbf8w")

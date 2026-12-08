@@ -8,8 +8,9 @@ extends RefCounted
 ## Faceted low-poly skinned models from the cmodel pipeline (see assets/infected/README.md),
 ## rigged in T-pose.
 ## "splay": fold the arms to hang at this angle from vertical; omitted keeps the modelled angle.
+## "roughness": the model has its own texture (tools/meshy/adapt.py) and is not matted.
 const SKINNED := {
-	"runner": {"path": "res://assets/infected/runner/runner.glb", "splay": 8.0},
+	"runner": {"path": "res://assets/infected/runner/runner.glb", "splay": 8.0, "roughness": 0.55},
 	"brute": {"path": "res://assets/infected/brute/brute.glb", "splay": 14.0},
 	"stalker": {"path": "res://assets/infected/stalker/stalker.glb", "splay": 7.0},
 }
@@ -58,7 +59,11 @@ static func _skinned(ctx: Dictionary, cfg: Dictionary) -> bool:
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.extra_cull_margin = 1.0  # limbs leave the rest-pose AABB when crouching/lunging
 		ctx.meshes.append(mi)
-		_matte(mi)
+		if cfg.has("roughness"):
+			for s in mi.mesh.get_surface_count():
+				TexturedModels.dress(mi.mesh.surface_get_material(s) as StandardMaterial3D, cfg.roughness)
+		else:
+			_matte(mi)
 	return true
 
 ## Adapts the imported cmodel models to the Art Direction Bible in engine (glTF materials

@@ -158,6 +158,8 @@ func goto_hub(tab := "") -> void:
 
 ## Deploys into the zone with the current Profile loadout.
 func deploy(conditions: Dictionary) -> void:
+	if not Raid.is_zone_active(String(conditions.get("zone", ""))):
+		return
 	if main:
 		main.show_screen("raid", {"conditions": conditions})
 

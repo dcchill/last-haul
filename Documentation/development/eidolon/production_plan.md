@@ -1,5 +1,8 @@
 # EIDOLON — Production Plan (Milestone 1 output)
 
+> **Frozen 2026-12-07.** All unfinished Eidolon-specific milestones below are deferred. Preserve surface, substructure, assets, lore and boss concepts; internal tests and shared compatibility fixes remain allowed. See [current policy/roadmap](../../MAP_DEVELOPMENT_STATUS.md).
+
+
 ## Approach
 Build Eidolon as a 4th zone reusing the existing Zone/ZoneOutdoor + MapPiece +
 terminal-style generator pipeline. Surface = corporate campus (overcast, like other

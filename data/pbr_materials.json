@@ -1,6 +1,13 @@
 {
 	"_comment": "PBR material library, read by scripts/art/pbr_lib.gd. Keys are pbr_<family>[_<colour>][@<variant>]. Colours are sRGB albedo. 'response' scales a variant's wear per family.",
 	"families": {
+		"brick": {
+			"maps": "brick", "repeats": 0.69, "normal_depth": 0.4, "specular": 0.25, "metallic": 0.0,
+			"colour": "red",
+			"colours": {"red": "956951", "dark": "705848", "damp": "63594c", "painted": "aaa28c", "repair": "9d7c62"},
+			"substrate": {"colour": "9a917e", "roughness": 0.95, "metallic": 0.0},
+			"response": {"rust": 0.0, "rust_stain": 0.7, "chips": 0.35}
+		},
 		"metal_painted": {
 			"maps": "metal_painted", "repeats": 0.7, "normal_depth": 0.22, "specular": 0.5, "metallic": 0.0,
 			"colour": "olive",
@@ -70,6 +77,14 @@
 			"colours": {"clear": "98aaa8", "green": "6f9a82", "smoked": "3f4749", "frosted": "bac3c2"},
 			"alpha": {"clear": 0.14, "green": 0.24, "smoked": 0.5, "frosted": 0.62},
 			"colour_roughness": {"frosted": 0.55},
+			"response": {"rust": 0.0, "rust_stain": 0.5, "chips": 1.0}
+		},
+		"planks": {
+			"maps": "wood", "repeats": 0.55, "normal_depth": 0.6, "specular": 0.3, "metallic": 0.0,
+			"colour": "grey",
+			"colours": {"grey": "8c857a", "bare": "94795a", "dark": "55463a", "white": "b6b2a2", "blue": "6c808d", "green": "6e7d63", "yellow": "a89463", "red": "7c4a3c"},
+			"params": {"upright": 1.0},
+			"substrate": {"colour": "7f7364", "roughness": 0.9, "metallic": 0.0},
 			"response": {"rust": 0.0, "rust_stain": 0.5, "chips": 1.0}
 		},
 		"wood": {

@@ -5,6 +5,8 @@ extends RefCounted
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const L := preload("res://tools/maps/everglades/layout.gd")
 const D := preload("res://tools/maps/everglades/dressing.gd")
+## Project Eden is built by its own generator; this one only keeps its ground clear.
+const Eden := preload("res://tools/maps/eden/plan.gd")
 
 const TERRAIN_SIZE := Vector2(520, 470)
 const CELL := 1.25
@@ -52,6 +54,8 @@ func build() -> void:
 		var inst: Node = (load(path) as PackedScene).instantiate()
 		zone.add_child(inst)
 	zone.add_child(buildings)
+	if ResourceLoader.exists(Gen.ROOT + "eden/campus.tscn"):
+		zone.add_child((load(Gen.ROOT + "eden/campus.tscn") as PackedScene).instantiate())
 	Gen.save_scene(zone, Gen.ROOT + "everglades.tscn")
 	# The terrain went with its district.
 	zone.free()
@@ -812,6 +816,8 @@ func _buildings() -> Node3D:
 var _scatter: Dictionary = {}   # kind -> [points, yaws, scales]
 
 func _add(kind: String, p: Vector3, scale_lo := 0.85, scale_hi := 1.15) -> void:
+	if Eden.keeps_clear(Vector2(p.x, p.z), kind):
+		return
 	if not _scatter.has(kind):
 		_scatter[kind] = [PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array()]
 	var s: Array = _scatter[kind]

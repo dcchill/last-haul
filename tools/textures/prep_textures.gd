@@ -64,6 +64,7 @@ const DECALS := {
 ## roughness and how much of the source variation survives. Tinted families store albedo
 ## normalised to mid-grey, as the detail maps above do; "raw" keeps the source colour.
 const PBR_SETS := {
+	"brick": {"id": "Bricks071", "size": 1024, "keep": 0.15, "contrast": 0.85, "rough": 0.86, "spread": 0.65, "metal": 0},
 	"metal_painted": {"id": "Metal046B", "size": 1024, "keep": 0.0, "contrast": 0.3, "rough": 0.52, "spread": 0.6, "metal": 0},
 	"steel": {"id": "Metal032", "size": 1024, "keep": 0.1, "contrast": 0.8, "rough": 0.44, "spread": 1.0, "metal": 1},
 	"stainless": {"id": "Metal009", "size": 1024, "keep": 0.0, "contrast": 0.4, "rough": 0.3, "spread": 0.7, "metal": 1},

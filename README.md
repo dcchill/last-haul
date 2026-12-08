@@ -1,5 +1,8 @@
 # Last Haul
 
+> Current production: **Everglades First**. Blackwater Everglades is the sole active extraction map. Perimeter, Terminal and Eidolon are frozen and preserved for internal testing. The prototype description below is historical. See [current policy/roadmap](Documentation/EVERGLADES_FIRST.md).
+
+
 Tactical survival-action extraction game about an infected scavenger working abandoned quarantine zones. Built in Godot 4.7.2.
 
 ## Current state

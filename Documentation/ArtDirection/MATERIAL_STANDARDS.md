@@ -1,3 +1,5 @@
+> Supersession (2026-12-07): [Cinematic Low-Poly Biopunk v4](LAST_HAUL_ART_BIBLE.md) overrides conflicting numbers, texture filtering, proportions and visual guidance below. This text records the legacy production system; frozen maps retain it. New adoption is opt-in through the Eden benchmark.
+
 # Material standards
 
 Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** unless marked. Materials give Stylized Low-Poly Realism its physical believability: they add surface richness to simple geometry without turning it into noise. Phase 2 built the library; what testing changed is listed in sections [11](#11-changes-from-phase-2-testing) and [12](#12-changes-from-the-version-3-revalidation).

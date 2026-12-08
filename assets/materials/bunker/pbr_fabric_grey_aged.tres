@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_ihp03"]
+[ext_resource type="Texture2D" path="res://assets/materials/fabric_canvas/fabric_canvas_albedo.jpg" id="2_v20ut"]
+[ext_resource type="Texture2D" path="res://assets/materials/fabric_canvas/fabric_canvas_normal.jpg" id="3_ewde1"]
+[ext_resource type="Texture2D" path="res://assets/materials/fabric_canvas/fabric_canvas_orm.jpg" id="4_8frr6"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_s8l3d"]
+
+[resource]
+resource_name = "pbr_fabric_grey@aged"
+render_priority = 0
+shader = ExtResource("1_ihp03")
+shader_parameter/projection = 0
+shader_parameter/tint = Color(0.47843137, 0.48235294, 0.4745098, 1)
+shader_parameter/albedo_tex = ExtResource("2_v20ut")
+shader_parameter/normal_tex = ExtResource("3_ewde1")
+shader_parameter/orm_tex = ExtResource("4_8frr6")
+shader_parameter/repeats = 2.2
+shader_parameter/normal_depth = 1.0
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.12
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_s8l3d")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.54901963, 0.50980395, 0.44705883, 1)
+shader_parameter/substrate_roughness = 1.0
+shader_parameter/substrate_metallic = 0.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

@@ -4,6 +4,7 @@ extends RefCounted
 
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const Specs := preload("res://tools/maps/everglades/specs.gd")
+const Timber := preload("res://tools/maps/everglades/timber.gd")
 
 const EXT_T := 0.3
 const INT_T := 0.12
@@ -39,11 +40,15 @@ var rng := RandomNumberGenerator.new()
 var occ_verts := PackedVector3Array()
 var occ_index := PackedInt32Array()
 var warnings: Array = []
+## Floor taken by the spec's free-standing walls.
+var cover: Array = []
 
-## Returns problems found while placing things.
-static func build_all() -> Array:
+## Returns problems found while placing things. `only` limits which are rebuilt.
+static func build_all(only := PackedStringArray()) -> Array:
 	var out: Array = []
 	for key: String in Specs.BUILDINGS:
+		if not only.is_empty() and not key in only:
+			continue
 		var b: RefCounted = (load("res://tools/maps/everglades/shells.gd") as GDScript).new()
 		b.build(key, Specs.BUILDINGS[key])
 		out.append_array(b.warnings)
@@ -72,7 +77,11 @@ func build(key: String, s: Dictionary) -> void:
 	_roofs()
 	_trim()
 	_porches()
-	shell.finish(root, out_root + "meshes/%s_mesh.res" % name_)
+	cover = _free_walls()
+	var looked := Timber.look(spec) != ""
+	if looked:
+		Timber.details(self)
+	shell.finish(root, out_root + "meshes/%s_mesh.res" % name_, "Mesh", true, Timber.rename(spec) if looked else {})
 	_occluder()
 	_rooms()
 	_doors()
@@ -182,10 +191,22 @@ func _add_opening(e: Dictionary, lo: float, hi: float, kind: String, a: String, 
 		return
 	openings.append({"edge": e, "lo": lo, "hi": hi, "kind": kind, "a": a, "b": b, "key": key})
 
+## A partition goes up to the higher of its two ceilings, so a tall room never looks
+## over it into the empty space above a low one.
 func _wall_height(e: Dictionary) -> float:
 	if _exterior(e):
 		return spec.h
-	return minf(rooms[e.low].h, rooms[e.high].h)
+	return maxf(rooms[e.low].h, rooms[e.high].h)
+
+## Whether the same wall line carries on past the point, at least as thick. It then
+## butts against the next stretch instead of being cut back or run on for a corner,
+## which would leave a slot in it.
+func _continues(e: Dictionary, u: float) -> bool:
+	for o in edges:
+		if o != e and o.axis == e.axis and absf(o.at - e.at) < 0.001 and (absf(o.lo - u) < 0.001 or absf(o.hi - u) < 0.001):
+			if _exterior(o) or not _exterior(e):
+				return true
+	return false
 
 ## A box along edge `e`, spanning [u0, u1] along it and [y0, y1] up, `off` metres across.
 func _edge_box(e: Dictionary, u0: float, u1: float, y0: float, y1: float, thick: float, off := 0.0) -> Array:
@@ -209,7 +230,7 @@ func _walls() -> void:
 		var ext := _exterior(e)
 		var thick := EXT_T if ext else INT_T
 		var mat: String = spec.wall if ext else (inner if inner != "" else spec.wall)
-		var wooden: bool = spec.wall.begins_with("siding") or spec.wall in ["plywood", "wood_dark"]
+		var wooden: bool = Timber.is_timber(spec) or spec.wall.begins_with("siding") or spec.wall in ["plywood", "wood_dark"]
 		var preset := ("plank" if wooden else ("sheet" if spec.wall == "metal_galv" else "masonry")) if ext else ("plank" if wooden else "partition")
 		# North-south walls sit 1 cm lower, so crossing tops never share a plane.
 		var top: float = _wall_height(e) + (0.06 if e.axis == "x" else 0.05)
@@ -219,7 +240,7 @@ func _walls() -> void:
 		for end in 2:
 			var u: float = e.lo if end == 0 else e.hi
 			var sign_ := -1.0 if end == 0 else 1.0
-			if not _crossed(e, u):
+			if not _crossed(e, u) or _continues(e, u):
 				continue
 			var half := EXT_T * 0.5 if ext else INT_T * 0.5
 			var grow := half if e.axis == "x" else -half
@@ -243,6 +264,8 @@ func _segment(e: Dictionary, u0: float, u1: float, y0: float, y1: float, thick: 
 	shell.solid(mat, b[0], b[1], preset)
 	if ext and y1 - y0 > 2.0 and u1 - u0 > 1.5:
 		_occlude(b[0], b[1])
+	if ext and Timber.look(spec) != "":
+		Timber.wall_detail(self, e, u0, u1, y0, y1, thick)
 	_lining(e, u0, u1, y0, y1, thick, ext)
 
 ## A thin inner skin on exterior walls, so rooms don't show the outside cladding.
@@ -251,8 +274,8 @@ func _lining(e: Dictionary, u0: float, u1: float, y0: float, y1: float, thick: f
 	if not ext or inner == "" or inner == spec.wall:
 		return
 	var inward := 1.0 if e.low == "" else -1.0
-	var lo := maxf(u0, e.lo + 0.17)
-	var hi := minf(u1, e.hi - 0.17)
+	var lo := u0 if _continues(e, e.lo) else maxf(u0, e.lo + 0.17)
+	var hi := u1 if _continues(e, e.hi) else minf(u1, e.hi - 0.17)
 	if hi - lo < 0.05:
 		return
 	var b := _edge_box(e, lo, hi, maxf(y0, 0.0) + 0.012, minf(y1, spec.h) - 0.012, 0.012, inward * (thick * 0.5 + 0.0061))
@@ -268,6 +291,12 @@ func _opening_trim(e: Dictionary, o: Dictionary, y0: float, y1: float, thick: fl
 	elif kind == "arch":
 		head = minf(2.5, y1 - 0.2)
 	if kind == "gap":
+		# Smashed through only as high as the lower ceiling.
+		if not ext:
+			var low := minf(rooms[e.low].h, rooms[e.high].h)
+			if y1 - low > 0.1:
+				_segment(e, o.lo, o.hi, low, y1, thick, mat, preset, ext)
+				y1 = low
 		# Splintered stubs along the bottom and a ragged piece hanging from the top.
 		for i in 3:
 			var u := lerpf(o.lo + 0.1, o.hi - 0.1, rng.randf())
@@ -287,6 +316,8 @@ func _opening_trim(e: Dictionary, o: Dictionary, y0: float, y1: float, thick: fl
 		for part in [[o.lo, o.hi, SILL, SILL + 0.06], [o.lo, o.hi, head - 0.06, head], [o.lo, o.lo + 0.06, SILL + 0.06, head - 0.06], [o.hi - 0.06, o.hi, SILL + 0.06, head - 0.06]]:
 			var f := _edge_box(e, part[0], part[1], part[2], part[3], thick + 0.04)
 			shell.box(frame, f[0], f[1])
+		if ext and Timber.look(spec) != "":
+			Timber.window(self, e, o.lo, o.hi, thick, SILL, head)
 		var roll := rng.randf()
 		if roll < (0.55 if spec.get("ruin", false) else 0.28):
 			for i in 3:
@@ -326,6 +357,9 @@ func _floors_and_ceilings() -> void:
 
 ## Gable roofs over each roof rectangle, ridge along its longer side. Ruins lose panels.
 func _roofs() -> void:
+	if Timber.look(spec) != "":
+		Timber.roofs(self)
+		return
 	var ruin: bool = spec.get("ruin", false)
 	for rr: Array in spec.roofs:
 		var r := Rect2(rr[0], rr[1], rr[2] - rr[0], rr[3] - rr[1])
@@ -355,12 +389,10 @@ func _roofs() -> void:
 					mat = "rust"
 				shell.solid(mat, mid, Vector3(w + 0.02, 0.06, slope), "sheet", Vector3(side * angle, 0, 0))
 		shell.box("rust" if spec.roof != "rust" else "metal_galv", Vector3(0, eave + rise + 0.03, 0), Vector3(length, 0.07, 0.28))
+		_eave_walls(length, span, rise, half, eave)
 		for end: float in [-1.0, 1.0]:
-			var x: float = end * (length * 0.5 - 0.35)
-			var tri := [Vector3(x, spec.h + 0.07, -span * 0.5), Vector3(x, spec.h + 0.07, span * 0.5), Vector3(x, eave + rise - 0.1, 0)]
 			if not ruin or rng.randf() < 0.5:
-				shell.mk.poly(spec.wall, tri, Vector3(end, 0, 0))
-				shell.mk.poly(spec.wall, tri, Vector3(-end, 0, 0))
+				_gable(end, length, span, rise, half, eave)
 		if ruin:
 			for i in int(length / 1.6):
 				var x := -length * 0.5 + 0.8 + i * 1.6
@@ -368,12 +400,32 @@ func _roofs() -> void:
 					shell.box("wood_dark", Vector3(x, eave + rise * 0.5 - 0.07, side * half * 0.5), Vector3(0.1, 0.1, slope - 0.1), Vector3(side * angle, 0, 0))
 		shell.pop()
 
+## Height of a gable roof's underside `z` metres from its ridge, just inside the sheet.
+static func _under(z: float, rise: float, half: float, eave: float) -> float:
+	return eave + rise * (1.0 - absf(z) / half) - 0.012
+
+## Wall from the head of the long walls up into the roof, in the roof's own frame.
+func _eave_walls(length: float, span: float, rise: float, half: float, eave: float) -> void:
+	var top := _under(span * 0.5 + EXT_T * 0.5, rise, half, eave)
+	var bottom: float = spec.h + 0.045
+	for side: float in [-1.0, 1.0]:
+		shell.box(spec.wall, Vector3(0, (bottom + top) * 0.5, side * span * 0.5), Vector3(length - 0.7 + EXT_T - 0.004, top - bottom, EXT_T))
+
+## The gable over one end wall, flush with its outside face and meeting the roof.
+func _gable(end: float, length: float, span: float, rise: float, half: float, eave: float) -> void:
+	var z := span * 0.5 + EXT_T * 0.5
+	var bottom: float = spec.h + 0.045
+	var knee := _under(z, rise, half, eave)
+	for face: Array in [[EXT_T * 0.5, end], [-0.005, -end]]:
+		var x: float = end * (length * 0.5 - 0.35 + float(face[0]))
+		shell.mk.poly(spec.wall, [Vector3(x, bottom, -z), Vector3(x, bottom, z), Vector3(x, knee, z), Vector3(x, _under(0.0, rise, half, eave), 0), Vector3(x, knee, -z)], Vector3(face[1], 0, 0))
+
 # ------------------------------------------------------------------ outside detail
 
 ## A dark skirting along the foot of the walls, corner boards on timber buildings and
 ## piers down the walls of big ones. Proud of the wall, so nothing shares a plane.
 func _trim() -> void:
-	var timber: bool = spec.wall.begins_with("siding") or spec.wall == "plywood"
+	var timber: bool = Timber.is_timber(spec) or spec.wall.begins_with("siding") or spec.wall == "plywood"
 	var piers: float = spec.get("pilasters", 0.0)
 	for e: Dictionary in edges:
 		if not _exterior(e):
@@ -392,6 +444,8 @@ func _trim() -> void:
 				continue
 			var b := _edge_box(e, run[0], run[1], -0.04, 0.3, 0.05, out_sign * (EXT_T * 0.5 + 0.03))
 			shell.box("wood_dark" if timber else "concrete_dark", b[0], b[1])
+			if Timber.is_timber(spec):
+				Timber.piles(self, e, run[0], run[1], EXT_T)
 		if piers > 0.0:
 			var n := int((e.hi - e.lo) / piers)
 			for i in n + 1:
@@ -402,11 +456,12 @@ func _trim() -> void:
 				shell.box("concrete_dark", pier[0], pier[1])
 		elif timber:
 			for end in 2:
-				if not _crossed(e, e.lo if end == 0 else e.hi):
+				var corner: float = e.lo if end == 0 else e.hi
+				if not _crossed(e, corner) or _continues(e, corner):
 					continue
 				var u: float = e.lo + 0.02 if end == 0 else e.hi - 0.02
 				var board := _edge_box(e, u - 0.09, u + 0.09, 0.31, spec.h + 0.075, 0.035, out_sign * (EXT_T * 0.5 + 0.02))
-				shell.box("wood_dark" if spec.wall == "siding_grey" else "siding_grey", board[0], board[1])
+				shell.box("wood_dark" if Timber.is_timber(spec) or spec.wall == "siding_grey" else "siding_grey", board[0], board[1])
 
 ## Plank porches under tin awnings, with posts kept clear of the doors.
 func _porches() -> void:
@@ -468,6 +523,29 @@ func _occluder() -> void:
 	var oi := OccluderInstance3D.new()
 	oi.occluder = occ
 	Gen.node(root, oi, "Occluder")
+
+# ------------------------------------------------------------------ cover walls
+
+## Free-standing stretches from the spec's "walls": counters, half partitions, broken
+## masonry, fallen beams. [x0, z0, x1, z1, from, to, material], heights above the floor,
+## with an optional rotation in degrees. Returns the floor they take, which furniture and
+## spawns keep off.
+func _free_walls() -> Array:
+	var taken: Array = []
+	for w: Array in spec.get("walls", []):
+		var rect := Rect2(w[0], w[1], w[2] - w[0], w[3] - w[1])
+		var y0: float = float(w[4]) + FLOOR - (0.01 if is_zero_approx(w[4]) else 0.0)
+		var y1: float = float(w[5]) + FLOOR
+		var mat: String = w[6]
+		var c := rect.get_center()
+		var rot: Vector3 = w[7] if w.size() > 7 else Vector3.ZERO
+		var preset := "plank" if mat.contains("wood") or mat.contains("ply") or mat.begins_with("siding") else ("sheet" if mat.contains("metal") or mat.contains("steel") or mat == "rust" else "masonry")
+		shell.solid(mat, Vector3(c.x, (y0 + y1) * 0.5, c.y), Vector3(rect.size.x, y1 - y0, rect.size.y), preset, rot)
+		if float(w[4]) < 1.5:
+			taken.append(rect)
+			if _keep_clear(false).any(func(r): return (r as Rect2).intersects(rect.grow(-0.02))):
+				warnings.append("%s: wall at %s stands in a doorway" % [name_, rect.position])
+	return taken
 
 # ------------------------------------------------------------------ rooms and furniture
 
@@ -561,7 +639,7 @@ func _rooms() -> void:
 	var holder := Gen.group(root, "Rooms")
 	var lights := Gen.group(root, "Lights")
 	var spawns := Gen.group(root, "Spawns")
-	var placed: Array = []
+	var placed: Array = cover.duplicate()
 	var light_i := 0
 	for id: String in rooms:
 		var room: Dictionary = rooms[id]
@@ -601,9 +679,9 @@ func _rooms() -> void:
 				placed.append(_footprint(box, spot[1], p))
 			if searchable:
 				var meta: Array = item[item.size() - 1]
-				Gen.piece(n, "map_container", node_name, Gen.at(local, spot[1]), {"kind": kind, "label": meta[0], "table": meta[1]})
+				Gen.piece(n, "map_container", node_name, Gen.at(local, spot[1]), {"kind": kind, "label": meta[0], "table": meta[1], "remat": _wear()})
 			else:
-				Gen.piece(n, "map_furniture", node_name, Gen.at(local, spot[1]), {"kind": kind, "solid": kind != "privacy_curtain"})
+				Gen.piece(n, "map_furniture", node_name, Gen.at(local, spot[1]), {"kind": kind, "solid": kind != "privacy_curtain", "remat": _wear()})
 		var light: String = room.opts.get("light", "")
 		if light != "":
 			light_i += 1
@@ -611,12 +689,9 @@ func _rooms() -> void:
 		if room.opts.has("spawn"):
 			_spawn(spawns, id, room, placed)
 
-func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int) -> void:
-	var room: Dictionary = rooms[id]
+## Where a room's ceiling lamps hang, from its centre.
+func _light_offsets(room: Dictionary) -> Array:
 	var r: Rect2 = room.rect
-	var c := r.get_center()
-	var def: Array = LIGHTS[kind]
-	var h: float = room.h
 	var count := 1 if r.size.x * r.size.y < 260.0 else (2 if r.size.x * r.size.y < 700.0 else 4)
 	# A hall too big for four lamps can ask for a grid of them, about this far apart.
 	var grid: float = room.opts.get("light_grid", 0.0)
@@ -626,6 +701,7 @@ func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int)
 		cols = maxi(1, roundi(r.size.x / grid))
 		rows = maxi(1, roundi(r.size.y / grid))
 		count = cols * rows
+	var out := []
 	for k in count:
 		var off := Vector2.ZERO
 		if grid > 0.0:
@@ -634,6 +710,20 @@ func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int)
 			off = Vector2(0, (k - 0.5) * r.size.y * 0.5) if r.size.y > r.size.x else Vector2((k - 0.5) * r.size.x * 0.5, 0)
 		elif count == 4:
 			off = Vector2((k % 2 - 0.5) * r.size.x * 0.5, (k / 2 - 0.5) * r.size.y * 0.5)
+		out.append(off)
+	return out
+
+func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int) -> void:
+	var room: Dictionary = rooms[id]
+	var r: Rect2 = room.rect
+	var c := r.get_center()
+	var def: Array = LIGHTS[kind]
+	var h: float = room.h
+	var grid: float = room.opts.get("light_grid", 0.0)
+	var offsets := _light_offsets(room)
+	var count := offsets.size()
+	for k in count:
+		var off: Vector2 = offsets[k]
 		var fixture_box: AABB = Props.entry(def[2]).mesh.get_aabb()
 		var fy := h - FLOOR - fixture_box.end.y - 0.001
 		Gen.piece(room_node, "map_furniture", "Fixture%d" % k, Gen.at(Vector3(off.x, fy, off.y)), {"kind": def[2], "solid": false})
@@ -657,6 +747,10 @@ func _light(room_node: Node3D, lights: Node3D, id: String, kind: String, i: int)
 			var f := Node.new()
 			f.set_script(load("res://scripts/world/flicker.gd"))
 			Gen.node(l, f, "Flicker")
+
+## The PBR wear level of this building's furniture and doors; empty keeps the old look.
+func _wear() -> String:
+	return "abandoned" if Timber.look(spec) != "" else ""
 
 ## An infected spawn on clear floor in the room.
 func _spawn(holder: Node3D, id: String, room: Dictionary, placed: Array) -> void:
@@ -690,6 +784,7 @@ func _doors() -> void:
 		if String(o.get("key", "")) != "":
 			props["key_id"] = o.key
 			props["open"] = false
+		props["remat"] = _wear()
 		Gen.piece(holder, "map_door", "Door%d" % i, xf, props)
 		i += 1
 
@@ -772,6 +867,9 @@ func _sign() -> void:
 		s.modulate = Color(0.16, 0.13, 0.1)
 		s.outline_size = 0
 		s.plate = "siding_yellow"
+		if Timber.is_timber(spec):
+			s.modulate = Color(0.74, 0.68, 0.52)
+			s.plate = "pbr_planks_dark@weathered"
 		var width := clampf(spec.sign.length() * 0.14, 2.0, 6.0)
 		s.plate_size = Vector2(width, 0.42)
 		s.pixel_size = minf(0.0045, width / (spec.sign.length() * 36.0))

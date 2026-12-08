@@ -173,7 +173,10 @@ func test_model_colors_survive() -> void:
 	for kind in PropModels.index():
 		var ops := ["dent", "bend", "tilt", "crush", "topple", "break", "rust", "burn", "strip", "shatter", "dark", "blood", "grow", "stack", "load", "small", "large", "alt", "open"]
 		for op in [""] + ops:
-			var mesh: ArrayMesh = Props.entry(kind if op == "" else "%s#%s" % [kind, op]).mesh
+			var e := Props.entry(kind if op == "" else "%s#%s" % [kind, op])
+			if e.has("textured"):
+				continue  # shaded by its texture; see test_textured_models
+			var mesh: ArrayMesh = e.mesh
 			var shaded := false
 			for i in mesh.get_surface_count():
 				var a := mesh.surface_get_arrays(i)
@@ -183,6 +186,8 @@ func test_model_colors_survive() -> void:
 					for k in c:
 						shaded = shaded or k.r < 0.95
 			t.check(shaded, "%s#%s keeps its shading" % [kind, op])
+		if Props.entry(kind).has("textured"):
+			continue  # never merged
 		var mk := MeshKit.new()
 		mk.box("concrete", Vector3.ZERO, Vector3.ONE)
 		mk.add_mesh(Props.entry(kind).mesh, Transform3D.IDENTITY)
@@ -190,6 +195,34 @@ func test_model_colors_survive() -> void:
 		for key in mk._surfaces:
 			var s: Dictionary = mk._surfaces[key]
 			t.check(s.c.is_empty() or s.c.size() == s.v.size(), "%s merged with plain geometry" % kind)
+
+## Textured models keep their UVs and limits, and buildings draw them instead of merging them.
+func test_textured_models() -> void:
+	for kind in TexturedModels.index():
+		var spec: Dictionary = TexturedModels.index()[kind]
+		var e := Props.entry(kind)
+		t.check(e.has("textured"), "%s uses its textured model" % kind)
+		var mesh: ArrayMesh = e.mesh
+		t.eq(mesh.get_surface_count(), 1, "%s is one surface" % kind)
+		var a := mesh.surface_get_arrays(0)
+		t.check(a[Mesh.ARRAY_TEX_UV] != null, "%s keeps its UVs" % kind)
+		var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
+		t.check(tris <= int(spec.max_tris), "%s has %d tris, limit %d" % [kind, tris, spec.max_tris])
+		var m := mesh.surface_get_material(0) as StandardMaterial3D
+		t.check(m != null and m.albedo_texture != null, "%s has a texture" % kind)
+		if m != null and m.albedo_texture != null:
+			t.check(m.albedo_texture.get_width() <= int(spec.texture), "%s texture is at most %d px" % [kind, spec.texture])
+		var building := MapBuilding.new()
+		building.furnish(kind, Transform3D.IDENTITY, false)
+		building.furnish(kind, Transform3D(Basis.IDENTITY, Vector3(3, 0, 0)), false)
+		building.finish()
+		var batch := building.get_node_or_null("Textured_" + kind) as MultiMeshInstance3D
+		t.check(batch != null and batch.multimesh.instance_count == 2, "%s is instanced indoors" % kind)
+		building.free()
+		var large := Props.entry(kind + "#large")
+		t.check(large.has("textured") and large.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV] != null, "%s stays textured when resized" % kind)
+		t.check(large.mesh.get_aabb().size.x > mesh.get_aabb().size.x, "%s#large is larger" % kind)
+		t.check(not Props.entry(kind + "#rust").has("textured"), "%s damage variants keep the drawn geometry" % kind)
 
 ## Doors, lids and drawers move; nothing is cut away.
 func test_moving_parts_open() -> void:

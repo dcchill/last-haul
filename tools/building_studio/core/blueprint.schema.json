@@ -1,0 +1,1028 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:last-haul:building-studio:blueprint:2",
+  "title": "Last Haul Building Studio blueprint v2",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [
+        2
+      ]
+    },
+    "units": {
+      "type": "string",
+      "enum": [
+        "meters"
+      ]
+    },
+    "coordinates": {
+      "type": "string",
+      "enum": [
+        "x_east_y_up_negative_z_north"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/level"
+      },
+      "minItems": 1
+    },
+    "vertices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vertex"
+      },
+      "minItems": 0
+    },
+    "walls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/wall"
+      },
+      "minItems": 0
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/room"
+      },
+      "minItems": 0
+    },
+    "openings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/opening"
+      },
+      "minItems": 0
+    },
+    "slabs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plate"
+      },
+      "minItems": 0
+    },
+    "ceilings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plate"
+      },
+      "minItems": 0
+    },
+    "foundations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/foundation"
+      },
+      "minItems": 0
+    },
+    "circulation": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/circulation"
+      },
+      "minItems": 0
+    },
+    "roofs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/roof"
+      },
+      "minItems": 0
+    },
+    "structures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/structure"
+      },
+      "minItems": 0
+    },
+    "material_profiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/profile"
+      },
+      "minItems": 0
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/condition"
+      },
+      "minItems": 0
+    },
+    "furniture": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/furniture"
+      },
+      "minItems": 0
+    },
+    "locks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lock"
+      },
+      "minItems": 0
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/anchor"
+      },
+      "minItems": 0
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "units",
+    "coordinates",
+    "id",
+    "name",
+    "seed",
+    "levels",
+    "vertices",
+    "walls",
+    "rooms",
+    "openings",
+    "slabs",
+    "ceilings",
+    "foundations",
+    "circulation",
+    "roofs",
+    "structures",
+    "material_profiles",
+    "conditions",
+    "furniture",
+    "locks",
+    "anchors",
+    "metadata"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "level": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "elevation": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "elevation",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "vertex": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "point": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "point"
+      ],
+      "additionalProperties": false
+    },
+    "wall": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "a": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "vertices"
+        },
+        "b": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "vertices"
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "material_profiles"
+        },
+        "materials": {
+          "type": "object",
+          "properties": {
+            "interior": {
+              "type": "string",
+              "minLength": 1
+            },
+            "exterior": {
+              "type": "string",
+              "minLength": 1
+            },
+            "edge": {
+              "type": "string",
+              "minLength": 1
+            },
+            "trim": {
+              "type": "string",
+              "minLength": 1
+            },
+            "floor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ceiling": {
+              "type": "string",
+              "minLength": 1
+            },
+            "roof": {
+              "type": "string",
+              "minLength": 1
+            },
+            "structure": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "a",
+        "b",
+        "height",
+        "thickness"
+      ],
+      "additionalProperties": false
+    },
+    "room": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "wall_id": {
+                "type": "string",
+                "minLength": 1,
+                "x-reference": "walls"
+              },
+              "reversed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "wall_id",
+              "reversed"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "material_profiles"
+        },
+        "intentionally_inaccessible": {
+          "type": "boolean"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "purpose",
+        "boundary"
+      ],
+      "additionalProperties": false
+    },
+    "opening": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "wall_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "walls"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "door",
+            "window",
+            "custom"
+          ]
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sill": {
+          "type": "number",
+          "minimum": 0
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "wall_id",
+        "kind",
+        "offset",
+        "width",
+        "height",
+        "sill"
+      ],
+      "additionalProperties": false
+    },
+    "plate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3
+          },
+          "minItems": 0
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "material_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overrides": {
+          "type": "object"
+        },
+        "room_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "rooms"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "polygon",
+        "holes",
+        "thickness"
+      ],
+      "additionalProperties": false
+    },
+    "foundation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "slab",
+            "raised_slab",
+            "pier",
+            "stilt",
+            "basement"
+          ]
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "kind",
+        "polygon",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "circulation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "from_level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "to_level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "straight_stair",
+            "l_stair",
+            "u_stair",
+            "ladder",
+            "landing",
+            "elevator_shaft"
+          ]
+        },
+        "slab_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-reference": "slabs"
+          },
+          "minItems": 0
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "rotation_degrees": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "position",
+            "rotation_degrees"
+          ],
+          "additionalProperties": false
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "from_level_id",
+        "to_level_id",
+        "kind",
+        "slab_ids",
+        "transform",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "roof": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "gable",
+            "hip",
+            "flat",
+            "shed",
+            "gambrel",
+            "butterfly"
+          ]
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "kind",
+        "polygon",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "structure": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "rotation_degrees": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "position",
+            "rotation_degrees"
+          ],
+          "additionalProperties": false
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "kind",
+        "transform",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "roles": {
+          "type": "object",
+          "properties": {
+            "interior": {
+              "type": "string",
+              "minLength": 1
+            },
+            "exterior": {
+              "type": "string",
+              "minLength": 1
+            },
+            "edge": {
+              "type": "string",
+              "minLength": 1
+            },
+            "trim": {
+              "type": "string",
+              "minLength": 1
+            },
+            "floor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ceiling": {
+              "type": "string",
+              "minLength": 1
+            },
+            "roof": {
+              "type": "string",
+              "minLength": 1
+            },
+            "structure": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "roles",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "element_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "*"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "maintained",
+            "worn",
+            "abandoned",
+            "structurally_damaged"
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "element_id",
+        "state",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "furniture": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "room_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "rooms"
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "rotation_degrees": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "position",
+            "rotation_degrees"
+          ],
+          "additionalProperties": false
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "asset_id",
+        "transform",
+        "locked",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "lock": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "element_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "*"
+        },
+        "aspects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "element_id",
+        "aspects"
+      ],
+      "additionalProperties": false
+    },
+    "anchor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "minLength": 1
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "levels"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "rotation_degrees": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "position",
+            "rotation_degrees"
+          ],
+          "additionalProperties": false
+        },
+        "element_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-reference": "*"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "kind",
+        "transform",
+        "parameters"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_u3k63"]
+[ext_resource type="Texture2D" path="res://assets/materials/stainless_brushed/stainless_brushed_albedo.jpg" id="2_iocdk"]
+[ext_resource type="Texture2D" path="res://assets/materials/stainless_brushed/stainless_brushed_normal.jpg" id="3_plgkt"]
+[ext_resource type="Texture2D" path="res://assets/materials/stainless_brushed/stainless_brushed_orm.jpg" id="4_cfofu"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_7fisq"]
+
+[resource]
+resource_name = "pbr_stainless_brushed@aged"
+render_priority = 0
+shader = ExtResource("1_u3k63")
+shader_parameter/projection = 2
+shader_parameter/tint = Color(0.7372549, 0.7411765, 0.7372549, 1)
+shader_parameter/albedo_tex = ExtResource("2_iocdk")
+shader_parameter/normal_tex = ExtResource("3_plgkt")
+shader_parameter/orm_tex = ExtResource("4_cfofu")
+shader_parameter/repeats = 1.0
+shader_parameter/normal_depth = 0.6
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 1.0
+shader_parameter/specular_v = 0.5
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_7fisq")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.8235294, 0.827451, 0.8235294, 1)
+shader_parameter/substrate_roughness = 0.2
+shader_parameter/substrate_metallic = 1.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

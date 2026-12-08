@@ -1,5 +1,8 @@
 # Last Haul — Art Direction Transition Plan
 
+> Priority update 2026-12-07: **Everglades First** supersedes the remaining production order. Preserve completed phases and decisions; the next environment pilot is the Everglades marina. Further frozen-map migration and broad asset batches are deferred. See [current policy/roadmap](EVERGLADES_ROADMAP.md).
+
+
 **Version 3.0.** The project-wide art rework roadmap toward **Stylized Low-Poly Realism**: from the current PS2 survival-horror build to low-poly geometry with PBR materials and realistic light. Standards: [art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
 
 ## Rules

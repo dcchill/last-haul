@@ -1,4 +1,10 @@
+> Supersession (2026-12-07): [Cinematic Low-Poly Biopunk v4](LAST_HAUL_ART_BIBLE.md) overrides conflicting numbers, texture filtering, proportions and visual guidance below. This text records the legacy production system; frozen maps retain it. New adoption is opt-in through the Eden benchmark.
+
 # Lighting standards
+
+## Eden distance fog (v4, applied 2026-12-07)
+
+The opt-in `tools/art_direction/eden_profile.gd` uses sage-grey (`#A3B6A0`) depth fog: begin 6 m, end 90 m, curve 2.0, density 1.0, sky affect 1.0. The quadratic fade keeps close interactions and threats readable, builds mist through the middle distance and fully obscures distant scenery for mystery. Keep the same distance fog on Low, High and Ultra; localized volumetric haze remains optional. This overrides the legacy distance-fog guidance below for the Eden benchmark only.
 
 Part of the [art bible](LAST_HAUL_ART_BIBLE.md). Values are **PROPOSED** and are tuned in the Phase 2 test scenes and the Phase 4 pilot ([plan](../ART_DIRECTION_MIGRATION_PLAN.md)). Under Stylized Low-Poly Realism, realistic light is what makes simple forms feel solid.
 

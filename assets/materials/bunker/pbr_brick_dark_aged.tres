@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_l23dg"]
+[ext_resource type="Texture2D" path="res://assets/materials/brick/brick_albedo.jpg" id="2_kp3cw"]
+[ext_resource type="Texture2D" path="res://assets/materials/brick/brick_normal.jpg" id="3_ufk4b"]
+[ext_resource type="Texture2D" path="res://assets/materials/brick/brick_orm.jpg" id="4_86jib"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_21f0e"]
+
+[resource]
+resource_name = "pbr_brick_dark@aged"
+render_priority = 0
+shader = ExtResource("1_l23dg")
+shader_parameter/projection = 0
+shader_parameter/tint = Color(0.4392157, 0.34509805, 0.28235295, 1)
+shader_parameter/albedo_tex = ExtResource("2_kp3cw")
+shader_parameter/normal_tex = ExtResource("3_ufk4b")
+shader_parameter/orm_tex = ExtResource("4_86jib")
+shader_parameter/repeats = 0.69
+shader_parameter/normal_depth = 0.4
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.25
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_21f0e")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.6039216, 0.5686275, 0.49411765, 1)
+shader_parameter/substrate_roughness = 0.95
+shader_parameter/substrate_metallic = 0.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

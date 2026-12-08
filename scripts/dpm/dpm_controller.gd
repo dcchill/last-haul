@@ -27,6 +27,7 @@ var _route_land := Vector3.ZERO
 var _route_top := 0.0
 var _route_exit := Vector3.ZERO
 var _stuck := 0
+var _ladder_route: Array[Vector3] = []
 ## Distance left to carry the body level onto a stair tread.
 var _step_carry := 0.0
 
@@ -484,6 +485,9 @@ func _tell(text: String) -> void:
 ## Moves along the validated route with real collision. Blocked geometry ends the
 ## action and returns the body to free movement. It never teleports.
 func _step_route(dt: float) -> void:
+	if not _ladder_route.is_empty():
+		_step_ladder(dt)
+		return
 	var s := state
 	var pos := body.global_position
 	var motion := Vector3.ZERO
@@ -509,6 +513,7 @@ func _step_route(dt: float) -> void:
 		_end_route(false)
 
 func _end_route(completed: bool) -> void:
+	_ladder_route.clear()
 	var s := state
 	s.action = Action.NONE
 	s.grounded = false
@@ -517,6 +522,41 @@ func _end_route(completed: bool) -> void:
 	body.velocity = _route_exit if completed else Vector3.ZERO
 	if completed:
 		body.character.award("traverse", {"source": body.tracker.cell()})
+
+## Building ladders use the existing climbing action, collision, weapon and pose rules.
+func begin_ladder(points: Array[Vector3]) -> bool:
+	if points.is_empty() or points.size()>8 or state.action!=Action.NONE or state.stance!=Stance.STAND or body.dead:
+		return false
+	var at := body.global_transform
+	for point in points:
+		if not point.is_finite() or at.origin.distance_to(point)>20 or body.test_move(at,point-at.origin): return false
+		at.origin=point
+	var cost := cfg.traverse_stamina*body.character.mod("traverse_stamina_mult")
+	if body.stamina<cost: return false
+	body._spend_stamina(cost)
+	_ladder_route=points.duplicate()
+	_route_exit=Vector3.ZERO
+	_stuck=0
+	_step_carry=0
+	state.action=Action.MANTLE
+	state.sprinting=false
+	return true
+
+func _step_ladder(dt: float) -> void:
+	var to := _ladder_route[0]-body.global_position
+	if to.length()<0.01:
+		_ladder_route.pop_front()
+		if _ladder_route.is_empty(): _end_route(true)
+		return
+	var motion := to.normalized()*minf(to.length(),cfg.rise_speed*mods.handling*dt)
+	var before := body.global_position
+	body.move_and_collide(motion)
+	var moved := body.global_position-before
+	body.velocity=moved/dt
+	_stuck=_stuck+1 if moved.length()<motion.length()*0.3 else 0
+	if _stuck>=cfg.traverse_stuck_ticks or body.dead:
+		_tell("Climb blocked")
+		_end_route(false)
 
 # ------------------------------------------------------------------ landing
 

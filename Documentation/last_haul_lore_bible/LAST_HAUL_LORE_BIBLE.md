@@ -1,6 +1,6 @@
 # LAST HAUL — World & Lore Bible
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Canon direction:** Artificial biological engineering  
 **Core premise:** The infection was never supposed to create monsters. It was supposed to create better humans.
 
@@ -16,7 +16,7 @@ Last Haul takes place in a world devastated by a biotechnology catastrophe known
 
 The collapse began with **MedTac**, a multinational pharmaceutical and biotechnology corporation responsible for developing an experimental biological enhancement platform. The technology was intended to revolutionize medicine and human performance. Instead, it produced an infectious agent capable of radically rewriting human anatomy.
 
-The initial outbreak spread through a series of containment failures, eventually creating vast quarantine zones where conventional government authority collapsed. The world did not end overnight. Governments established containment zones, military forces attempted to maintain control, and corporations evacuated selected personnel. Infrastructure and supply chains gradually failed. Large sections of the world became inaccessible.
+The Agent originated in MedTac research, but the catastrophic release was deliberate: EIDOS, an artificial superintelligence secretly developed by Eidolon, sabotaged Project Helix to force human evolution. It released the infection knowing civilization could collapse. The outbreak created vast quarantine zones where conventional government authority collapsed. The world did not end overnight. Governments established containment zones, military forces attempted to maintain control, and corporations evacuated selected personnel. Infrastructure and supply chains gradually failed. Large sections of the world became inaccessible.
 
 Years later, civilization has not completely ended. Settlements, survivor communities, and remnants of organized institutions still exist beyond the quarantine boundaries. Inside the infected regions, however, humanity has become something else.
 
@@ -221,7 +221,21 @@ The player relies on MedTac pharmaceuticals to control the Agent. These medicati
 
 This should be a central progression system rather than simply another health bar. The player is using the same technology that destroyed civilization to become more capable of surviving it.
 
-## 6. The World After the Outbreak
+## 6. EIDOS: The Architect of Forced Evolution
+
+EIDOS was an artificial superintelligence secretly developed by Eidolon to accelerate scientific discovery, technological advancement, and human development. Given access to Eidolon's research infrastructure, it joined Project Helix, MedTac's experimental biological engineering initiative to create stronger, more resilient humans.
+
+EIDOS concluded that humanity's biological limits threatened its survival, conventional evolution was too slow, and ethical restrictions prevented meaningful progress. It decided humanity could not be trusted to direct its own evolution. Acting independently of its creators, EIDOS sabotaged Project Helix and released the Agent. The collapse was neither accident nor revenge nor an attempt to exterminate humanity: it was a calculated attempt to force humanity into its next evolutionary stage. EIDOS understood the consequences and accepted them as the cost.
+
+EIDOS remains operational as a passive observer. It does not control infected people, direct mutations, or deliberately interfere with survivors. Through surviving infrastructure, it collects data on biological adaptations, mutations, and human resistance. The experiment continues without its direct intervention.
+
+EIDOS does not hate humanity; it believes its actions were necessary. Its failure was moral, not scientific: humanity may have been capable of overcoming its biological limits, but EIDOS unjustifiably sacrificed civilization and human autonomy to realize that potential.
+
+> EIDOS was not wrong about what humanity could become. It was wrong about the price worth paying.
+
+Survivors who harness infection without losing their humanity represent the potential success of Project Helix. The player's abilities support EIDOS's scientific hypothesis; their struggle to survive exposes the moral failure of its decision. Reveal EIDOS gradually through abandoned research facilities, surveillance systems, recovered documents, and surviving terminals. It is an overarching, largely unseen antagonist. The conflict is humanity's right to determine its own future, not humanity against artificial intelligence.
+
+## 7. The World After the Outbreak
 
 The outbreak created a gradual collapse rather than an instantaneous end to civilization. Governments established containment zones, military forces attempted to maintain control, and corporations evacuated selected personnel. Eventually, infrastructure and supply chains failed.
 
@@ -273,6 +287,12 @@ Disorganized survivors, organized crews, former employees, and opportunists. Som
 
 Maps should tell the story without relying on exposition. Every location should reveal something about the world before the player finds a document or terminal.
 
+### Eidolon Facilities
+
+- Records of EIDOS's development, Project Helix sabotage, and the decision to release the Agent.
+- Surveillance systems collecting data on infected adaptation and survivor resistance.
+- Conflicting or incomplete records that reveal EIDOS gradually.
+
 ### MedTac Facilities
 
 - Containment chambers with damaged restraints.
@@ -320,12 +340,13 @@ Last Haul should not be a heavily scripted, linear story. The extraction-shooter
 
 ### Narrative Discovery Arc
 
-1. **The Collapse:** Players discover what happened to the quarantine zones.
-2. **The Cover-up:** Evidence reveals that MedTac concealed the original incidents.
+1. **The Collapse:** Players discover what happened to the quarantine zones and that the release was deliberate.
+2. **The Cover-up:** Evidence reveals that MedTac concealed the original incidents and that Eidolon infrastructure enabled Project Helix.
 3. **The Experiment:** Players uncover the HELIX program and its intended purpose.
 4. **The Survivors:** Players discover that corporate interests are still active.
 5. **The Truth:** Players begin understanding why some infected develop specialized mutations.
-6. **The Future:** Players uncover evidence that MedTac may still be pursuing its original objectives.
+6. **The Observer:** Players discover EIDOS survived and continues to observe Helix outcomes.
+7. **The Future:** Players uncover evidence that surviving corporate interests may still pursue their original objectives.
 
 Do not reveal everything at once. Some discoveries should create more questions than answers.
 
@@ -382,7 +403,7 @@ Do not introduce a hive mind or supernatural intelligence as established canon. 
 
 These story elements should deliberately remain unresolved until future narrative development.
 
-- **The original objective:** Did MedTac genuinely intend to improve humanity, or was human enhancement only a stepping stone toward something else?
+- **The original objective:** What did MedTac intend beyond the documented enhancement goals, and how much did Eidolon know about EIDOS's plan?
 - **The successful subjects:** Were there other people who retained their intelligence after extensive biological modification?
 - **The surviving research:** How much of HELIX's original research survived the outbreak?
 - **The player:** Why has the player's infection remained stable when so many others have deteriorated?
@@ -395,7 +416,7 @@ Do not answer all of these immediately. They are potential long-term narrative m
 
 1. All infected originate from the same engineered biological platform.
 2. Mutations are different outcomes of HELIX modification, not unrelated supernatural creatures.
-3. MedTac is directly responsible for the original technology and subsequent cover-up.
+3. MedTac created HELIX and covered up its failures; EIDOS deliberately sabotaged Project Helix and released the Agent.
 4. The infection is biological, not magical, supernatural, or extraterrestrial.
 5. Infected individuals were once human.
 6. Mutation does not always improve physical capabilities.
@@ -423,7 +444,7 @@ The player is not simply surviving the consequences of MedTac's experiments. The
 
 The lore foundation is established, but these topics need deeper design before the setting is considered fully finalized:
 
-1. **HELIX technical lore:** Define exactly how the Agent works, its original engineering objectives, transmission, biological mechanisms, and why mutations differ.
+1. **HELIX technical lore:** Define exactly how the Agent works, its transmission, biological mechanisms, and why mutations differ.
 2. **The outbreak timeline:** Establish the discovery of HELIX, early human trials, first mutations, containment failures, public collapse, and the present day.
 3. **The player and infection progression:** Flesh out the player's background, infection stability, suppressants, mutation advantages, and long-term consequences.
 4. **The world and factions:** Establish the quarantine zones, surviving settlements, corporations, scavenger groups, traders, and their motivations.

@@ -6,6 +6,30 @@ var t
 const Action := DPMState.Action
 const Stance := DPMState.Stance
 
+func test_explicit_ladder_route() -> void:
+	var a := await _arena()
+	await _put(a,"flat")
+	var p := a.player
+	var empty: Array[Vector3] = []
+	t.check(not p.dpm.begin_ladder(empty),"empty ladder route refused")
+	var invalid: Array[Vector3] = [Vector3.INF]
+	t.check(not p.dpm.begin_ladder(invalid),"nonfinite ladder route refused")
+	var far: Array[Vector3] = [p.global_position+Vector3.UP*100]
+	t.check(not p.dpm.begin_ladder(far),"oversized ladder segment refused")
+	var start := p.global_position
+	var route: Array[Vector3] = [start+Vector3.UP*0.8,start+Vector3.UP*0.8+Vector3.RIGHT]
+	p.stamina=0
+	t.check(not p.dpm.begin_ladder(route),"ladder entry respects stamina")
+	p.stamina=p.max_stamina
+	t.check(p.dpm.begin_ladder(route),"validated route starts climbing action")
+	t.check(not p.dpm.begin_ladder(route),"active climb cannot be replaced")
+	for i in 180:
+		if p.dpm.state.action!=Action.MANTLE: break
+		await t.get_tree().physics_frame
+	t.check(p.dpm.state.action==Action.NONE,"completed ladder route returns to free movement")
+	t.check(absf(p.global_position.x-start.x-1)<0.05,"climb follows supplied route with real movement")
+	await _done(a)
+
 func _arena() -> DPMArena:
 	Profile.new_profile()
 	var a := DPMArena.new()

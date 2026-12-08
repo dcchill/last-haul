@@ -7,7 +7,7 @@ extends Node3D
 ## Coordinates: x = east, -z = north, meters. Ground at y = 0.
 
 ## Bump when geometry changes so cached navigation is rebuilt.
-const GEOMETRY_VERSION := 14
+const GEOMETRY_VERSION := 22
 ## Draw range for containers inside buildings.
 const INDOOR_RANGE := 60.0
 ## Render layer (bit) infected meshes are moved to so story decals leave them alone.
@@ -229,6 +229,17 @@ func catalog_prop(parent: Node3D, id_or_key, pos: Vector3, rot := 0.0, variant :
 	mi.visibility_range_end_margin = 6.0 if mi.visibility_range_end > 0.0 else 0.0
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	return p
+
+## Searching something that is already drawn: an interaction box and its loot, no model.
+func search_at(parent: Node3D, xf: Transform3D, size: Vector3, label: String, table: String, locked := false) -> LootContainer:
+	var lc := LootContainer.new()
+	lc.setup(label, table, rng, rare_loot_mult)
+	lc.locked = locked
+	parent.add_child(lc)
+	lc.transform = xf.orthonormalized()
+	Interactables.add_trigger_box(lc, size, Vector3(0, size.y * 0.5, 0))
+	containers.append(lc)
+	return lc
 
 ## container() and catalog_prop() for any transform, including tilted and scaled ones.
 func container_at(parent: Node3D, kind: String, xf: Transform3D, label: String, table: String) -> LootContainer:

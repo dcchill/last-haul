@@ -200,7 +200,7 @@ func _view_scav(spec: PackedStringArray) -> void:
 	rig.add_child(holder)
 	var scav := ScavModel.create(spec[0])
 	holder.add_child(scav)
-	if spec.has("nohat"):
+	if spec.has("nohat") and scav.find_child("Headgear", true, false) != null:
 		(scav.find_child("Headgear", true, false) as MeshInstance3D).visible = false
 	if spec.has("bare"):
 		scav.relax()
@@ -477,6 +477,7 @@ func _view_infected_hitboxes() -> void:
 
 ## raid:x,y,z,yaw,pitch[,flags]  flags: f=flashlight, i=inventory, m=map, e=spawn infected nearby, d=debug,
 ##   F=freeze the player (aerial shots), p=print PERF, D=dusk, O=fog weather, X=screen treatment off, K=blocky upscale
+##   n=clean review shot: no infected or scavengers, no HUD
 ## LH_ZONE picks the map for raid and plan views; the perimeter by default.
 static func _zone_id() -> String:
 	var id := OS.get_environment("LH_ZONE")
@@ -629,6 +630,12 @@ func _view_raid(spec: String) -> void:
 				c.visible = false
 	if "f" in flags:
 		r.player.flashlight.visible = true
+	if "n" in flags:
+		for e in r.infected + r.scavengers:
+			e.queue_free()
+		r.infected.clear()
+		r.scavengers.clear()
+		r.hud.visible = false
 	if r.zone.get("grade") != null:
 		r.zone.grade.snap()
 	if "e" in flags:

@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+   at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+   GDScript backtrace (most recent call first):
+       [0] _navigation_checks (res://tools/building_studio/integration/last_haul/review.gd:184)
+       [1] _checks (res://tools/building_studio/integration/last_haul/review.gd:173)
+       [2] walk_to (res://tools/building_studio/integration/last_haul/review.gd:119)
+       [3] ticks (res://tools/building_studio/integration/last_haul/review.gd:99)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+   at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+   GDScript backtrace (most recent call first):
+       [0] _navigation_checks (res://tools/building_studio/integration/last_haul/review.gd:184)
+       [1] _checks (res://tools/building_studio/integration/last_haul/review.gd:173)
+       [2] walk_to (res://tools/building_studio/integration/last_haul/review.gd:119)
+       [3] ticks (res://tools/building_studio/integration/last_haul/review.gd:99)
+NAVIGATION_DIAGNOSTIC {"polygons":55,"source_faces":11988}
+NAV_PATH_DIAGNOSTIC (3.0, 0.0, 2.0) points=7 last=(3.0, 0.2, 2.0) source=(3.0, 0.2, -2.0) target=(3.0, 0.2, 2.0)
+NAV_PATH_DIAGNOSTIC (8.0, 0.0, 2.0) points=10 last=(8.0, 0.2, 2.0) source=(3.0, 0.2, -2.0) target=(8.0, 0.2, 2.0)
+NAV_PATH_DIAGNOSTIC (3.0, 0.0, 5.5) points=11 last=(3.0, 0.2, 5.5) source=(3.0, 0.2, -2.0) target=(3.0, 0.2, 5.5)
+NAV_PATH_DIAGNOSTIC (8.0, 0.0, 5.5) points=14 last=(8.0, 0.2, 5.5) source=(3.0, 0.2, -2.0) target=(8.0, 0.2, 5.5)
+BUILDING_GAME_RESULT {"checks":35,"failures":[],"ok":true,"package":"C:/Users/dsmar/Documents/last-haul/tools/building_studio/builds/florida_bungalow_phase03_9507558","player_height":1.75,"player_radius":0.32,"scope":"Real Player/DPM, door interaction, opening collision and navigation in isolated exported house; no raid AI or production placement acceptance"}

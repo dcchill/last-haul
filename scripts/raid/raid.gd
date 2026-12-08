@@ -68,8 +68,22 @@ const AI_WAKE_DIST := 100.0
 const SQUAD_MEMORY_S := 12.0
 const SQUAD_SHARE_DELAY_S := 0.6
 
-## The maps a raid can deploy to.
-const ZONE_IDS := ["perimeter", "everglades", "terminal", "eidolon"]
+## All preserved maps. Only Active maps are offered for player deployment.
+enum MapState { ACTIVE, FROZEN, EXPERIMENTAL }
+const PRIMARY_ZONE := "everglades"
+const ZONE_STATES := {
+	"perimeter": MapState.FROZEN,
+	"everglades": MapState.ACTIVE,
+	"terminal": MapState.FROZEN,
+	"eidolon": MapState.FROZEN,
+}
+static var ZONE_IDS: Array = ZONE_STATES.keys()
+
+static func is_zone_active(zone_id: String) -> bool:
+	return ZONE_STATES.get(zone_id, -1) == MapState.ACTIVE
+
+static func active_zone_ids() -> Array:
+	return ZONE_IDS.filter(is_zone_active)
 
 ## Rolls raid conditions for a given raid number. Geography never changes.
 static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perimeter") -> Dictionary:

@@ -25,6 +25,8 @@ extends MapPiece
 ## at the `wear` level (KitLib); empty keeps the old panel.
 @export var kit_leaf := ""
 @export var wear := ""
+## A wear level rematerials the code-built panel onto the PBR library; empty keeps its look.
+@export var remat := ""
 
 func _preview() -> Node3D:
 	var mk := MeshKit.new()
@@ -43,3 +45,5 @@ func emit(zone: Zone) -> void:
 		d.lock_with(key_id)
 	if kit_leaf != "":
 		d.apply_kit_leaf(kit_leaf, {"wear": wear})
+	elif remat != "":
+		PbrRemat.apply(d, remat)

@@ -1,0 +1,148 @@
+{
+  "direction": "Cinematic Low-Poly Biopunk",
+  "visual_approval": "pending",
+  "assets": [
+    {
+      "path": "assets/weapons/ak47/ak47.glb",
+      "checks": [
+        {
+          "status": "pass",
+          "reason": "2928 triangles; target 6000, soft maximum 10000"
+        },
+        {
+          "status": "pass",
+          "reason": "mesh UV attributes"
+        },
+        {
+          "status": "pass",
+          "reason": "mesh normal attributes (orientation still needs visual review)"
+        },
+        {
+          "status": "pass",
+          "reason": "bounds match specified dimensions within 10% / 2 cm"
+        },
+        {
+          "status": "warn",
+          "reason": "31 surfaces; inspect actual in-engine draw calls"
+        },
+        {
+          "status": "pass",
+          "reason": "declared generator exists"
+        },
+        {
+          "status": "warn",
+          "reason": "Texture resolution, UV distortion/density, alpha coverage, collision, LOD and rig deformation require Godot/Blender review"
+        },
+        {
+          "status": "warn",
+          "reason": "Visual approval pending; an audit cannot approve silhouette, wear, anatomy or material response"
+        }
+      ],
+      "exception": "Existing weapon materials remain unchanged pending approval; 31 mesh surfaces require draw-call review",
+      "measured": {
+        "triangles": 2928,
+        "surfaces": 31,
+        "uv": true,
+        "dimensions_m": [
+          0.06,
+          0.31,
+          0.88
+        ]
+      },
+      "status": "warn"
+    },
+    {
+      "path": "assets/scavs/scavenger.glb",
+      "checks": [
+        {
+          "status": "warn",
+          "reason": "5548 triangles; target 5000, soft maximum 8000"
+        },
+        {
+          "status": "pass",
+          "reason": "mesh UV attributes"
+        },
+        {
+          "status": "pass",
+          "reason": "mesh normal attributes (orientation still needs visual review)"
+        },
+        {
+          "status": "pass",
+          "reason": "bounds match specified dimensions within 10% / 2 cm"
+        },
+        {
+          "status": "warn",
+          "reason": "8 surfaces; inspect actual in-engine draw calls"
+        },
+        {
+          "status": "pass",
+          "reason": "declared generator exists"
+        },
+        {
+          "status": "warn",
+          "reason": "Texture resolution, UV distortion/density, alpha coverage, collision, LOD and rig deformation require Godot/Blender review"
+        },
+        {
+          "status": "warn",
+          "reason": "Visual approval pending; an audit cannot approve silhouette, wear, anatomy or material response"
+        }
+      ],
+      "exception": "5548 triangles exceed the 5000 target but fit the 8000 soft maximum; no destructive decimation",
+      "measured": {
+        "triangles": 5548,
+        "surfaces": 8,
+        "uv": true,
+        "dimensions_m": [
+          1.34,
+          1.8,
+          0.37
+        ]
+      },
+      "status": "warn"
+    }
+  ],
+  "buildings": [
+    {
+      "path": "scenes/maps/everglades/eden/headquarters.tscn",
+      "status": "warn",
+      "checks": [
+        {
+          "status": "pass",
+          "reason": "approved footprint metadata matches source scene"
+        },
+        {
+          "status": "warn",
+          "reason": "Footprint metadata does not prove route, floorplan, collision or structural plausibility; run Godot traversal/QA and inspect renders"
+        }
+      ]
+    },
+    {
+      "path": "scenes/maps/everglades/eden/visitor_center.tscn",
+      "status": "warn",
+      "checks": [
+        {
+          "status": "pass",
+          "reason": "approved footprint metadata matches source scene"
+        },
+        {
+          "status": "warn",
+          "reason": "Footprint metadata does not prove route, floorplan, collision or structural plausibility; run Godot traversal/QA and inspect renders"
+        }
+      ]
+    },
+    {
+      "path": "scenes/maps/everglades/eden/conservatory.tscn",
+      "status": "warn",
+      "checks": [
+        {
+          "status": "pass",
+          "reason": "approved footprint metadata matches source scene"
+        },
+        {
+          "status": "warn",
+          "reason": "Footprint metadata does not prove route, floorplan, collision or structural plausibility; run Godot traversal/QA and inspect renders"
+        }
+      ]
+    }
+  ]
+}

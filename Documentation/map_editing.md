@@ -30,6 +30,9 @@ To reach a building from the main scene, click the film-strip icon beside its no
 | `MapProp`, `MapScatter` | Decorative prop, or a patch of many |
 | `MapFurniture` | Unsearchable furniture, inside a building |
 | `MapContainer`, `MapCatalogContainer`, `MapLoose` | Loot: searchable furniture, catalog props, loose items |
+| `MapFitting` | One movable prop in a building: its mesh, collision and anything resting on it are children. Meshes are merged at raid start |
+| `MapSearch` | Makes something already drawn searchable: an interaction box and a loot table, no model |
+| `MapContamination` | A box of contaminated air that raises HELIX infection while you stand in it |
 | `MapRecord` | Readable note, board or terminal |
 | `MapDoor`, `MapSign`, `MapFence`, `MapMark` | Doors, signs, chainlink, ground stains |
 | `MapWater` | Swimmable water: the node is the surface, `depth` reaches down; rotate around Y only |

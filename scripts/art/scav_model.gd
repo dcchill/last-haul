@@ -1,9 +1,12 @@
 class_name ScavModel
 extends Node3D
-## A skinned scav from assets/scavs (tools/scavs/build_scavs.py), one per concept on the scav
-## character sheet. Poses are procedural and all pose math is in body space (forward is -Z).
+## A skinned scav from assets/scavs. Poses are procedural and all pose math is in body space
+## (forward is -Z).
 
 const PATH := "res://assets/scavs/%s.glb"
+## Temporary test: every look in KINDS draws this one model (tools/scavs/rig_new_scav.py). The look
+## names stay, because helmet and gear rolls are keyed by them.
+const TEST_MODEL := "new_scav_1"
 const KINDS: Array[String] = ["outlaw", "trader", "hunter", "militia", "bandit", "survivalist", "scavenger", "drunk"]
 ## Wrist to the middle of the palm, as a fraction of the forearm.
 const PALM := 0.2
@@ -47,7 +50,8 @@ static func kind_for(seed_value: int) -> String:
 
 ## Builds a model, or returns null when the asset is missing or has no skeleton.
 static func create(wanted: String) -> ScavModel:
-	var path := PATH % wanted
+	var tested := KINDS.has(wanted)
+	var path := PATH % (TEST_MODEL if tested else wanted)
 	if not ResourceLoader.exists(path):
 		return null
 	var scene := load(path) as PackedScene
@@ -69,7 +73,9 @@ static func create(wanted: String) -> ScavModel:
 	m._to_skel = m._to_body.affine_inverse()
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.extra_cull_margin = 1.0
-		InfectedModels._matte(mi, "survivor")
+		# The test model brings its own PBR maps, which the matte pass would strip.
+		if not tested:
+			InfectedModels._matte(mi, "survivor")
 	m._relax_targets()
 	return m
 

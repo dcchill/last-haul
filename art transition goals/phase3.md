@@ -1,5 +1,8 @@
 # Goal: Last Haul — Phase 3: Eidolon Headquarters Visual Pilot
 
+> Priority update 2026-12-07: unfinished project-wide migration is **Deferred**. Apply proven art standards first to the bounded Everglades benchmark; retain this brief and completed evidence. See [current policy/roadmap](../Documentation/EVERGLADES_ROADMAP.md).
+
+
 ## Objective
 
 Apply the new enhanced stylized realism art direction to Eidolon Headquarters.

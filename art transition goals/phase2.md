@@ -1,5 +1,8 @@
 # Goal: Last Haul — Phase 2: Material Library and Modular Asset Prototypes
 
+> Priority update 2026-12-07: unfinished project-wide migration is **Deferred**. Apply proven art standards first to the bounded Everglades benchmark; retain this brief and completed evidence. See [current policy/roadmap](../Documentation/EVERGLADES_ROADMAP.md).
+
+
 ## Objective
 
 Implement the foundational visual production systems established in Phase 1.

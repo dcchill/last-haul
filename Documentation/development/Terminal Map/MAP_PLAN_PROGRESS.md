@@ -1,5 +1,8 @@
 # Shipping Terminal: progress
 
+> **Frozen 2026-12-07.** The checklist below is preserved history/deferred work; normal deployment excludes Terminal. See [current policy/roadmap](../../MAP_DEVELOPMENT_STATUS.md).
+
+
 Plan: [MAP_PLAN.md](MAP_PLAN.md)
 
 ## Stage status

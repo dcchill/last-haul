@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_tgyc2"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete/concrete_albedo.jpg" id="2_p811h"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete/concrete_normal.jpg" id="3_h5ytr"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete/concrete_orm.jpg" id="4_exlel"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_y2x4k"]
+
+[resource]
+resource_name = "pbr_concrete_grey@aged"
+render_priority = 0
+shader = ExtResource("1_tgyc2")
+shader_parameter/projection = 0
+shader_parameter/tint = Color(0.54901963, 0.5411765, 0.52156866, 1)
+shader_parameter/albedo_tex = ExtResource("2_p811h")
+shader_parameter/normal_tex = ExtResource("3_h5ytr")
+shader_parameter/orm_tex = ExtResource("4_exlel")
+shader_parameter/repeats = 0.45
+shader_parameter/normal_depth = 0.55
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.35
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_y2x4k")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.43529412, 0.40392157, 0.35686275, 1)
+shader_parameter/substrate_roughness = 0.95
+shader_parameter/substrate_metallic = 0.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

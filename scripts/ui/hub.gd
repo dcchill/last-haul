@@ -35,7 +35,7 @@ const SERVICES := [
 ]
 
 ## The map chosen on the Operations tab; kept while the game runs.
-static var picked_zone := "perimeter"
+static var picked_zone := Raid.PRIMARY_ZONE
 
 func _ready() -> void:
 	theme = UITheme.theme()
@@ -43,6 +43,8 @@ func _ready() -> void:
 	var bg := UITheme.backdrop()
 	add_child(bg)
 	Profile.free_rest()
+	if not Raid.is_zone_active(picked_zone):
+		picked_zone = Raid.PRIMARY_ZONE
 	conditions = Raid.roll_conditions(Profile.raid_counter + 1, Profile.discoveries, picked_zone)
 	var bar := HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -630,12 +632,12 @@ func _build_ops() -> void:
 	var ops := UITheme.window(ops_box, "Operations: next deployment")
 	var picker := HBoxContainer.new()
 	ops.add_child(picker)
-	for id in Raid.ZONE_IDS:
+	for id in Raid.active_zone_ids():
 		var title: String = Raid.zone_title(id)
 		var pick := UITheme.button(("[x] " if id == picked_zone else "[  ] ") + title, _pick_zone.bind(id), 320)
 		pick.disabled = id == picked_zone
 		picker.add_child(pick)
-	var zone_id := String(c.get("zone", "perimeter"))
+	var zone_id := String(c.get("zone", Raid.PRIMARY_ZONE))
 	ops.add_child(UITheme.wrapped(Raid.zone_brief(zone_id), UITheme.TEXT, 1100))
 	var pop_txt: String = {"low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
 	var lines := [
@@ -715,11 +717,15 @@ func _build_ops() -> void:
 	ops_box.add_child(dep)
 
 func _pick_zone(id: String) -> void:
+	if not Raid.is_zone_active(id):
+		return
 	picked_zone = id
 	conditions = Raid.roll_conditions(Profile.raid_counter + 1, Profile.discoveries, id)
 	_build_ops()
 
 func _deploy() -> void:
 	var c := conditions
+	if not Raid.is_zone_active(String(c.get("zone", ""))):
+		return
 	c.raid_no = Profile.begin_raid()
 	Game.deploy(c)

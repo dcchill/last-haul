@@ -1,5 +1,8 @@
 # Shipping Terminal map plan
 
+> **Frozen 2026-12-07.** Preserve this map, Collector, lore and remaining plans. No Terminal-specific production; shared compatibility fixes and internal testing remain allowed. See [current policy/roadmap](../../MAP_DEVELOPMENT_STATUS.md).
+
+
 ## Rules for Claude
 - Build only the stage asked for, then stop.
 - Use simple placeholder boxes unless a stage says otherwise.

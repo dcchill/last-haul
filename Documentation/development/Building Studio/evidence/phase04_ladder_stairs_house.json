@@ -1,0 +1,384 @@
+{
+	"anchors": [],
+	"ceilings": [
+		{
+			"holes": [],
+			"id": "ceiling_1",
+			"level_id": "ground",
+			"polygon": [
+				[
+					-2.0,
+					-3.0
+				],
+				[
+					10.0,
+					-3.0
+				],
+				[
+					10.0,
+					7.0
+				],
+				[
+					-2.0,
+					7.0
+				]
+			],
+			"room_id": "room_1",
+			"thickness": 0.1
+		},
+		{
+			"holes": [],
+			"id": "ceiling_2",
+			"level_id": "level_1",
+			"polygon": [
+				[
+					-2.0,
+					-3.0
+				],
+				[
+					10.0,
+					-3.0
+				],
+				[
+					10.0,
+					7.0
+				],
+				[
+					-2.0,
+					7.0
+				]
+			],
+			"room_id": "room_2",
+			"thickness": 0.1
+		}
+	],
+	"circulation": [
+		{
+			"from_level_id": "level_1",
+			"id": "stair_1",
+			"kind": "ladder",
+			"parameters": {
+				"riser": 0.18,
+				"tread": 0.3,
+				"width": 1.4
+			},
+			"slab_ids": [
+				"floor_1"
+			],
+			"to_level_id": "ground",
+			"transform": {
+				"position": [
+					0.0,
+					-2.8,
+					0.0
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		}
+	],
+	"conditions": [],
+	"coordinates": "x_east_y_up_negative_z_north",
+	"foundations": [],
+	"furniture": [],
+	"id": "phase04_basement_stairs",
+	"levels": [
+		{
+			"elevation": 0.0,
+			"height": 2.8,
+			"id": "ground",
+			"name": "Ground"
+		},
+		{
+			"elevation": -2.8,
+			"height": 2.65,
+			"id": "level_1",
+			"name": "Basement"
+		}
+	],
+	"locks": [],
+	"material_profiles": [],
+	"metadata": {
+		"purpose": "Document test only; no building, gameplay or material approval"
+	},
+	"name": "Phase 04 basement circulation review",
+	"openings": [
+		{
+			"height": 2.04,
+			"id": "opening_1",
+			"kind": "door",
+			"offset": 1.0,
+			"sill": 0,
+			"wall_id": "wall_1",
+			"width": 1.4
+		}
+	],
+	"roofs": [
+		{
+			"id": "roof_1",
+			"kind": "gable",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0.35,
+				"pitch": 18
+			},
+			"polygon": [
+				[
+					-2.0,
+					-3.0
+				],
+				[
+					10.0,
+					-3.0
+				],
+				[
+					10.0,
+					7.0
+				],
+				[
+					-2.0,
+					7.0
+				]
+			]
+		}
+	],
+	"rooms": [
+		{
+			"boundary": [
+				{
+					"reversed": false,
+					"wall_id": "wall_1"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_2"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_3"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_4"
+				}
+			],
+			"id": "room_1",
+			"level_id": "ground",
+			"purpose": "unassigned"
+		},
+		{
+			"boundary": [
+				{
+					"reversed": false,
+					"wall_id": "wall_5"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_6"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_7"
+				},
+				{
+					"reversed": false,
+					"wall_id": "wall_8"
+				}
+			],
+			"id": "room_2",
+			"level_id": "level_1",
+			"purpose": "unassigned"
+		}
+	],
+	"schema_version": 2.0,
+	"seed": 12345.0,
+	"slabs": [
+		{
+			"holes": [],
+			"id": "floor_1",
+			"level_id": "ground",
+			"polygon": [
+				[
+					-2.0,
+					-3.0
+				],
+				[
+					10.0,
+					-3.0
+				],
+				[
+					10.0,
+					7.0
+				],
+				[
+					-2.0,
+					7.0
+				]
+			],
+			"room_id": "room_1",
+			"thickness": 0.15
+		},
+		{
+			"holes": [],
+			"id": "floor_2",
+			"level_id": "level_1",
+			"polygon": [
+				[
+					-2.0,
+					-3.0
+				],
+				[
+					10.0,
+					-3.0
+				],
+				[
+					10.0,
+					7.0
+				],
+				[
+					-2.0,
+					7.0
+				]
+			],
+			"room_id": "room_2",
+			"thickness": 0.15
+		}
+	],
+	"structures": [],
+	"units": "meters",
+	"vertices": [
+		{
+			"id": "vertex_1",
+			"level_id": "ground",
+			"point": [
+				-2.0,
+				-3.0
+			]
+		},
+		{
+			"id": "vertex_2",
+			"level_id": "ground",
+			"point": [
+				10.0,
+				-3.0
+			]
+		},
+		{
+			"id": "vertex_3",
+			"level_id": "ground",
+			"point": [
+				10.0,
+				7.0
+			]
+		},
+		{
+			"id": "vertex_4",
+			"level_id": "ground",
+			"point": [
+				-2.0,
+				7.0
+			]
+		},
+		{
+			"id": "vertex_5",
+			"level_id": "level_1",
+			"point": [
+				-2.0,
+				-3.0
+			]
+		},
+		{
+			"id": "vertex_6",
+			"level_id": "level_1",
+			"point": [
+				10.0,
+				-3.0
+			]
+		},
+		{
+			"id": "vertex_7",
+			"level_id": "level_1",
+			"point": [
+				10.0,
+				7.0
+			]
+		},
+		{
+			"id": "vertex_8",
+			"level_id": "level_1",
+			"point": [
+				-2.0,
+				7.0
+			]
+		}
+	],
+	"walls": [
+		{
+			"a": "vertex_1",
+			"b": "vertex_2",
+			"height": 2.8,
+			"id": "wall_1",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_2",
+			"b": "vertex_3",
+			"height": 2.8,
+			"id": "wall_2",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_3",
+			"b": "vertex_4",
+			"height": 2.8,
+			"id": "wall_3",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_4",
+			"b": "vertex_1",
+			"height": 2.8,
+			"id": "wall_4",
+			"level_id": "ground",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_5",
+			"b": "vertex_6",
+			"height": 2.65,
+			"id": "wall_5",
+			"level_id": "level_1",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_6",
+			"b": "vertex_7",
+			"height": 2.65,
+			"id": "wall_6",
+			"level_id": "level_1",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_7",
+			"b": "vertex_8",
+			"height": 2.65,
+			"id": "wall_7",
+			"level_id": "level_1",
+			"thickness": 0.3
+		},
+		{
+			"a": "vertex_8",
+			"b": "vertex_5",
+			"height": 2.65,
+			"id": "wall_8",
+			"level_id": "level_1",
+			"thickness": 0.3
+		}
+	]
+}

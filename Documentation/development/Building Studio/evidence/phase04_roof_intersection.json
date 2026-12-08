@@ -1,0 +1,89 @@
+{
+	"anchors": [],
+	"ceilings": [],
+	"circulation": [],
+	"conditions": [],
+	"coordinates": "x_east_y_up_negative_z_north",
+	"foundations": [],
+	"furniture": [],
+	"id": "building_1796665520_834",
+	"levels": [
+		{
+			"elevation": 0.0,
+			"height": 2.8,
+			"id": "ground",
+			"name": "Ground"
+		}
+	],
+	"locks": [],
+	"material_profiles": [],
+	"metadata": {
+		"purpose": "Document test only; no building, gameplay or material approval"
+	},
+	"name": "Phase 04 roof families: gable, hip, flat / shed, gambrel, butterfly",
+	"openings": [],
+	"roofs": [
+		{
+			"id": "cross_a",
+			"kind": "gable",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0,
+				"pitch": 25
+			},
+			"polygon": [
+				[
+					0,
+					0
+				],
+				[
+					8,
+					0
+				],
+				[
+					8,
+					6
+				],
+				[
+					0,
+					6
+				]
+			]
+		},
+		{
+			"id": "cross_b",
+			"kind": "gable",
+			"level_id": "ground",
+			"parameters": {
+				"overhang": 0,
+				"pitch": 35
+			},
+			"polygon": [
+				[
+					2,
+					-1
+				],
+				[
+					2,
+					7
+				],
+				[
+					6,
+					7
+				],
+				[
+					6,
+					-1
+				]
+			]
+		}
+	],
+	"rooms": [],
+	"schema_version": 2.0,
+	"seed": 12345.0,
+	"slabs": [],
+	"structures": [],
+	"units": "meters",
+	"vertices": [],
+	"walls": []
+}

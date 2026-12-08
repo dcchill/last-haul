@@ -1,0 +1,305 @@
+{
+	"anchors": [],
+	"ceilings": [],
+	"circulation": [],
+	"conditions": [],
+	"coordinates": "x_east_y_up_negative_z_north",
+	"foundations": [
+		{
+			"id": "pier_foundation",
+			"kind": "pier",
+			"level_id": "ground",
+			"parameters": {
+				"depth": 0.3,
+				"spacing": 2.5,
+				"support_height": 2,
+				"support_width": 0.3
+			},
+			"polygon": [
+				[
+					0,
+					0
+				],
+				[
+					8,
+					0
+				],
+				[
+					8,
+					6
+				],
+				[
+					0,
+					6
+				]
+			]
+		}
+	],
+	"furniture": [],
+	"id": "phase04_structure_review",
+	"levels": [
+		{
+			"elevation": 2.4,
+			"height": 2.8,
+			"id": "ground",
+			"name": "Ground"
+		}
+	],
+	"locks": [],
+	"material_profiles": [],
+	"metadata": {
+		"purpose": "Document test only; no building, gameplay or material approval"
+	},
+	"name": "Phase 04 raised porch, railing and truss review",
+	"openings": [],
+	"roofs": [],
+	"rooms": [],
+	"schema_version": 2.0,
+	"seed": 12345.0,
+	"slabs": [],
+	"structures": [
+		{
+			"id": "structure_1",
+			"kind": "deck",
+			"level_id": "ground",
+			"parameters": {
+				"height": 0.15000000596046448,
+				"length": 8.0,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 6.0
+			},
+			"transform": {
+				"position": [
+					0.0,
+					2.4000000953674316,
+					3.0
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_2",
+			"kind": "column",
+			"level_id": "ground",
+			"parameters": {
+				"height": 2.799999952316284,
+				"length": 0.30000001192092896,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.30000001192092896
+			},
+			"transform": {
+				"position": [
+					0.20000000298023224,
+					2.4000000953674316,
+					0.20000000298023224
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_3",
+			"kind": "column",
+			"level_id": "ground",
+			"parameters": {
+				"height": 2.799999952316284,
+				"length": 0.30000001192092896,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.30000001192092896
+			},
+			"transform": {
+				"position": [
+					7.800000190734863,
+					2.4000000953674316,
+					0.20000000298023224
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_4",
+			"kind": "column",
+			"level_id": "ground",
+			"parameters": {
+				"height": 2.799999952316284,
+				"length": 0.30000001192092896,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.30000001192092896
+			},
+			"transform": {
+				"position": [
+					0.20000000298023224,
+					2.4000000953674316,
+					5.800000190734863
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_5",
+			"kind": "column",
+			"level_id": "ground",
+			"parameters": {
+				"height": 2.799999952316284,
+				"length": 0.30000001192092896,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.30000001192092896
+			},
+			"transform": {
+				"position": [
+					7.800000190734863,
+					2.4000000953674316,
+					5.800000190734863
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_6",
+			"kind": "railing",
+			"level_id": "ground",
+			"parameters": {
+				"height": 1.100000023841858,
+				"length": 7.599999904632568,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.10000000149011612
+			},
+			"transform": {
+				"position": [
+					0.20000000298023224,
+					2.4000000953674316,
+					0.20000000298023224
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_7",
+			"kind": "railing",
+			"level_id": "ground",
+			"parameters": {
+				"height": 1.100000023841858,
+				"length": 7.599999904632568,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.10000000149011612
+			},
+			"transform": {
+				"position": [
+					0.20000000298023224,
+					2.4000000953674316,
+					5.800000190734863
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_8",
+			"kind": "truss",
+			"level_id": "ground",
+			"parameters": {
+				"height": 1.100000023841858,
+				"length": 6.0,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.10000000149011612
+			},
+			"transform": {
+				"position": [
+					4.0,
+					5.199999809265137,
+					6.0
+				],
+				"rotation_degrees": [
+					0,
+					90.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_9",
+			"kind": "beam",
+			"level_id": "ground",
+			"parameters": {
+				"height": 0.20000000298023224,
+				"length": 8.0,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.4000000059604645
+			},
+			"transform": {
+				"position": [
+					0.0,
+					5.0,
+					0.0
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		},
+		{
+			"id": "structure_10",
+			"kind": "beam",
+			"level_id": "ground",
+			"parameters": {
+				"height": 0.20000000298023224,
+				"length": 8.0,
+				"member": 0.08,
+				"spacing": 0.18,
+				"width": 0.4000000059604645
+			},
+			"transform": {
+				"position": [
+					0.0,
+					5.0,
+					6.0
+				],
+				"rotation_degrees": [
+					0,
+					0.0,
+					0
+				]
+			}
+		}
+	],
+	"units": "meters",
+	"vertices": [],
+	"walls": []
+}

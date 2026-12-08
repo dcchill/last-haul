@@ -1,5 +1,8 @@
 # EIDOLON HEADQUARTERS BASEMENT — ENRICHMENT PLAN (Phase Two)
 
+> **Deferred 2026-12-07.** Eidolon is frozen. Preserve this basement plan; do not resume map-specific enrichment during Everglades First. See [current policy/roadmap](Documentation/MAP_DEVELOPMENT_STATUS.md).
+
+
 **Source:** BASELINE_RECORD.md (34 rooms, 74 doors, 1089 existing objects)
 **Constraint:** Floor plan preserved — no geometry changes, no room moves, no dimension changes.
 **Archetype mapping for MRF validation:** cooling→utility, flooded→corridor, nest→storage, crawlway→corridor, core→utility, service→corridor, office→office, armory→security, lab→medbay

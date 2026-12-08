@@ -46,7 +46,8 @@ func test_conditions() -> void:
 		t.check(c.insertion in ZoneTerminal.INSERTION_IDS, "raid %d insertion is on this map" % n)
 		t.check(not c.drain and not c.airboat, "raid %d has no storm drain or airboat" % n)
 	t.eq(seen.size(), ZoneTerminal.INSERTION_IDS.size(), "every insertion rolls")
-	t.check("terminal" in Raid.ZONE_IDS, "the hub offers the terminal")
+	t.check("terminal" in Raid.ZONE_IDS, "the terminal remains registered for internal testing")
+	t.check(not "terminal" in Raid.active_zone_ids(), "the hub excludes the frozen terminal")
 	t.eq(Raid.zone_title("terminal"), ZoneTerminal.TITLE, "the terminal has its own title")
 
 func test_routes_and_spawns() -> void:

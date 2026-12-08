@@ -1,3 +1,5 @@
+> Superseded visual direction (2026-12-07): [Cinematic Low-Poly Biopunk v4](ArtDirection/LAST_HAUL_ART_BIBLE.md) is authoritative for new art. The implementation described below remains the legacy/frozen-map baseline; adopt changes only through opt-in Eden resources pending visual approval.
+
 # Art direction: implementation notes
 
 > **How the current build works.** The target look is now [Stylized Low-Poly Realism](../Documentation/README.md). These notes stay accurate until the code is migrated.

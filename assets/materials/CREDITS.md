@@ -14,6 +14,7 @@ colour), `_normal` (OpenGL) and `_orm` (occlusion, roughness retargeted per fami
 
 | Folder | ambientCG asset |
 |---|---|
+| `brick` | [Bricks071](https://ambientcg.com/view?id=Bricks071), Lennart Demes, CC0 1.0; 1K JPG maps downloaded and licence rechecked 2026-12-07. Normalised albedo, OpenGL normal, packed AO/roughness/metallic. Source tile approximately 1.45 m; 0.69 repeats/metre. Used by the isolated bunker. |
 | `metal_painted` | [Metal046B](https://ambientcg.com/view?id=Metal046B) |
 | `steel` | [Metal032](https://ambientcg.com/view?id=Metal032) |
 | `stainless` | [Metal009](https://ambientcg.com/view?id=Metal009) |

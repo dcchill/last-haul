@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "units": "meters",
+  "coordinates": "x_east_y_up_negative_z_north",
+  "id": "foundation_example",
+  "name": "Phase 01 graph fixture",
+  "seed": 12345,
+  "levels": [
+    {
+      "id": "ground",
+      "name": "Ground",
+      "elevation": 0,
+      "height": 2.8
+    }
+  ],
+  "vertices": [
+    {
+      "id": "v0",
+      "level_id": "ground",
+      "point": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v1",
+      "level_id": "ground",
+      "point": [
+        6,
+        0
+      ]
+    },
+    {
+      "id": "v2",
+      "level_id": "ground",
+      "point": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "v3",
+      "level_id": "ground",
+      "point": [
+        0,
+        4
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "w0",
+      "level_id": "ground",
+      "a": "v0",
+      "b": "v1",
+      "height": 2.8,
+      "thickness": 0.3
+    },
+    {
+      "id": "w1",
+      "level_id": "ground",
+      "a": "v1",
+      "b": "v2",
+      "height": 2.8,
+      "thickness": 0.3
+    },
+    {
+      "id": "w2",
+      "level_id": "ground",
+      "a": "v2",
+      "b": "v3",
+      "height": 2.8,
+      "thickness": 0.3
+    },
+    {
+      "id": "w3",
+      "level_id": "ground",
+      "a": "v3",
+      "b": "v0",
+      "height": 2.8,
+      "thickness": 0.3
+    }
+  ],
+  "rooms": [
+    {
+      "id": "living",
+      "level_id": "ground",
+      "purpose": "living",
+      "boundary": [
+        {
+          "wall_id": "w0",
+          "reversed": false
+        },
+        {
+          "wall_id": "w1",
+          "reversed": false
+        },
+        {
+          "wall_id": "w2",
+          "reversed": false
+        },
+        {
+          "wall_id": "w3",
+          "reversed": false
+        }
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "entry",
+      "wall_id": "w0",
+      "kind": "door",
+      "offset": 2,
+      "width": 1.15,
+      "height": 2.04,
+      "sill": 0
+    }
+  ],
+  "slabs": [
+    {
+      "id": "ground_slab",
+      "level_id": "ground",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "holes": [],
+      "thickness": 0.15
+    }
+  ],
+  "ceilings": [],
+  "foundations": [],
+  "circulation": [],
+  "roofs": [],
+  "structures": [],
+  "material_profiles": [],
+  "conditions": [],
+  "furniture": [],
+  "locks": [],
+  "anchors": [],
+  "metadata": {
+    "purpose": "Document test only; no building, gameplay or material approval"
+  }
+}

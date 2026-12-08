@@ -1,3 +1,5 @@
+> Supersession (2026-12-07): [Cinematic Low-Poly Biopunk v4](LAST_HAUL_ART_BIBLE.md) overrides conflicting numbers, texture filtering, proportions and visual guidance below. This text records the legacy production system; frozen maps retain it. New adoption is opt-in through the Eden benchmark.
+
 # Performance and technical standards
 
 Part of the [art bible](LAST_HAUL_ART_BIBLE.md). The game must scale across gaming hardware; don't tune only for the development PC. Low-poly savings are spent on materials and light.

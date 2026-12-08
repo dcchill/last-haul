@@ -101,9 +101,11 @@ func test_arriving_by_road_seals_that_end() -> void:
 ## wades each ford.
 func test_swim_climb_and_wade() -> void:
 	var r: Raid = await _raid()
-	for e in r.infected:
+	# Nothing may shoot or bite the swimmer: this is about the water.
+	for e in r.infected + r.scavengers:
 		e.queue_free()
 	r.infected.clear()
+	r.scavengers.clear()
 	var p := r.player
 	p.intent_override = DPMIntent.new()
 	var a: Vector3 = r.zone.landmarks.footbridge_east_a

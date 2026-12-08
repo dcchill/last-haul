@@ -1,5 +1,8 @@
 # EIDOLON — Progress
 
+> **Frozen 2026-12-07.** Progress below is retained history; further Eidolon production is deferred in favour of Everglades. See [current policy/roadmap](../../MAP_DEVELOPMENT_STATUS.md).
+
+
 ## Current milestone: interiors laid out, awaiting playtest (2026-12-03)
 
 Every room in HQ (3 floors), R&D, Security Operations and the substructure was

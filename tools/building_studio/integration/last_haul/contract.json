@@ -1,0 +1,36 @@
+{
+  "contract_version": 1,
+  "godot_version": "4.7.2",
+  "mode": "read_only",
+  "catalogs": {
+    "architecture": "res://data/arch/catalog.json",
+    "kit": "res://data/kit.json",
+    "props": "res://data/props.json",
+    "materials": "res://data/pbr_materials.json"
+  },
+  "required_resources": [
+    "res://scripts/art/mats.gd",
+    "res://scripts/art/pbr_lib.gd",
+    "res://scripts/art/kit_lib.gd",
+    "res://scripts/art/pbr_remat.gd",
+    "res://shaders/pbr.gdshader",
+    "res://shaders/pbr_glass.gdshader",
+    "res://shaders/psx.gdshaderinc",
+    "res://assets/materials/shared/wear_mask.jpg",
+    "res://scripts/world/map/map_mesh.gd",
+    "res://scripts/world/map/map_building.gd",
+    "res://scripts/world/map/map_door.gd",
+    "res://scripts/world/door.gd",
+    "res://data/pbr_remat.json",
+    "res://data/loot_tables.json",
+    "res://scripts/dpm/dpm_config.gd",
+    "res://data/dpm/default_config.tres"
+  ],
+  "coordinates": "x_east_y_up_negative_z_north",
+  "units": "meters",
+  "material_authority": "Mats.get_mat / Mats.still / PbrLib.parse",
+  "material_scale": "PbrLib repeats per meter; physical repeat = 1 / repeats",
+  "channels": ["albedo", "normal", "orm"],
+  "export_runtime": "Native Godot nodes and target game components; no Studio scripts",
+  "approval": "Developer approval is external to this read-only contract"
+}

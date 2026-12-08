@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr_glass.gdshader" id="1_0qg3a"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="2_lug7r"]
+
+[resource]
+resource_name = "pbr_glass_clear@aged"
+render_priority = 0
+shader = ExtResource("1_0qg3a")
+shader_parameter/tint = Color(0.59607846, 0.6666667, 0.65882355, 0.14)
+shader_parameter/roughness_v = 0.04
+shader_parameter/wear_tex = ExtResource("2_lug7r")
+shader_parameter/grime = 0.18
+shader_parameter/dust = 0.3
+shader_parameter/streaks = null
+shader_parameter/chips = null
+shader_parameter/rust_stain = null

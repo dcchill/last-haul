@@ -18,12 +18,8 @@ func _preview() -> Node3D:
 		return null
 	return KitLib.merge(items)
 
-func emit(zone: Zone) -> void:
-	if items.is_empty():
-		return
-	var node := KitLib.merge(items, floor_y)
-	node.name = String(name)
-	var range_end: float = MapBuilding.INTERIOR_RANGE if building() != null else 0.0
+## Draw range and shadows of a merged kit node; a range of 0 is outdoors.
+static func settle(node: Node3D, range_end: float) -> void:
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		mi.visibility_range_end = range_end
 		mi.visibility_range_end_margin = 10.0 if range_end > 0.0 else 0.0
@@ -32,6 +28,13 @@ func emit(zone: Zone) -> void:
 		# merged furniture (MapBuilding.finish).
 		if range_end > 0.0:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func emit(zone: Zone) -> void:
+	if items.is_empty():
+		return
+	var node := KitLib.merge(items, floor_y)
+	node.name = String(name)
+	settle(node, MapBuilding.INTERIOR_RANGE if building() != null else 0.0)
 	var h := host(zone)
 	h.add_child(node)
 	node.transform = host_xform(zone)

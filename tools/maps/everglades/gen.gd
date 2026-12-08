@@ -89,7 +89,8 @@ class Shell:
 		mk.box(mat, centre, size, chamfer, rot)
 
 	## Adds a StaticBody3D per surface preset and the mesh node under `parent`.
-	func finish(parent: Node, mesh_path: String, mesh_name := "Mesh", casts := true) -> void:
+	## `rename` swaps material keys on the baked surfaces, for a building in a new look.
+	func finish(parent: Node, mesh_path: String, mesh_name := "Mesh", casts := true, rename := {}) -> void:
 		var presets := boxes.keys()
 		presets.sort()
 		for preset: String in presets:
@@ -116,6 +117,9 @@ class Shell:
 		var mesh := mk.build()
 		for k in mesh.get_surface_count():
 			mesh.surface_set_material(k, null)
+			var key := mesh.surface_get_name(k)
+			if rename.has(key):
+				mesh.surface_set_name(k, rename[key])
 		assert(ResourceSaver.save(mesh, mesh_path) == OK)
 		mesh.take_over_path(mesh_path)
 		var mi := MeshInstance3D.new()

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "direction": "Cinematic Low-Poly Biopunk",
+  "budgets": {
+    "small_loot": [200, 400], "common_prop": [600, 1200], "furniture": [1000, 2000],
+    "machinery": [2000, 4000], "architecture": [400, 1000], "small_vegetation": [200, 400],
+    "large_vegetation": [800, 1500], "tree": [1200, 2500], "weapon_world": [2000, 3000],
+    "weapon_fp": [6000, 10000], "human": [5000, 8000], "infected": [6000, 10000], "boss": [10000, 15000]
+  },
+  "buildings": [
+    {"path": "scenes/maps/everglades/eden/headquarters.tscn", "layout_source": "tools/maps/eden/plan.gd", "purpose": "Environmental restoration research and administration", "family": "monumental_brutalism", "era": "near_future", "palette": ["warm concrete", "botanical green", "bronze"], "condition": 2, "contamination": 0, "footprint_m": [-32, -15, 71, 32.75]},
+    {"path": "scenes/maps/everglades/eden/visitor_center.tscn", "layout_source": "tools/maps/eden/plan.gd", "purpose": "Public restoration education and tourism", "family": "near_future_corporate", "era": "near_future", "palette": ["warm concrete", "timber", "botanical green"], "condition": 2, "contamination": 0, "footprint_m": [-13.6, -13, 27.2, 31]},
+    {"path": "scenes/maps/everglades/eden/conservatory.tscn", "layout_source": "tools/maps/eden/plan.gd", "purpose": "Former public botanical garden with paths and ecological displays", "family": "industrial_retrofuturism", "era": "retrofitted_historic", "palette": ["rust", "botanical green", "warm brick"], "condition": 3, "contamination": 0.4, "footprint_m": [-15, -15, 30, 30]}
+  ],
+  "assets": [
+    {
+      "path": "assets/weapons/ak47/ak47.glb", "purpose": "Existing held weapon in the Eden scale review",
+      "category": "weapon_fp", "dimensions_m": [0.06, 0.31, 0.88], "material_family": "metal, plastic, wood",
+      "condition": 2, "contamination": 0, "texels_per_m": 128, "texture_max_px": 1024,
+      "uv": "authored", "collision": "Existing weapon pickup and ballistic systems; visual specimen has none",
+      "lod": "Inspect Godot imported LODs at gameplay distance before production adoption",
+      "source": "existing", "generator": "tools/weapons/ak47", "visual_review": "pending",
+      "exception": "Existing weapon materials remain unchanged pending approval; 31 mesh surfaces require draw-call review"
+    },
+    {
+      "path": "assets/scavs/new_scav_1.glb", "purpose": "Existing posed human with AK-47 in Eden atrium",
+      "category": "human", "dimensions_m": [1.34, 1.8, 0.37], "material_family": "fabric, plastic, metal",
+      "condition": 2, "contamination": 0, "texels_per_m": 128, "texture_max_px": 1024,
+      "uv": "authored", "collision": "Existing scav controller capsule and hitboxes; visual specimen has none",
+      "lod": "Preserve skeleton and attachments; inspect imported LOD silhouettes",
+      "source": "existing", "generator": "tools/scavs", "visual_review": "pending",
+      "exception": "5548 triangles exceed the 5000 target but fit the 8000 soft maximum; no destructive decimation"
+    }
+  ]
+}

@@ -113,7 +113,8 @@ static func check(d: Dictionary, index: int) -> Array:
 		return issues
 	for i in mesh.get_surface_count():
 		var m := mesh.surface_get_name(i)
-		if not Mats.DEFS.has(m) and not Mats.EMISSIVE.has(m):
+		# A textured model brings its own material; its surfaces are not Mats keys.
+		if not e.has("textured") and not Mats.DEFS.has(m) and not Mats.EMISSIVE.has(m):
 			issues.append("unknown material %s" % m)
 	var box := mesh.get_aabb()
 	if box.size.x > 40.0 or box.size.y > 40.0 or box.size.z > 40.0:
