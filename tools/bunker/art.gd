@@ -17,7 +17,6 @@ func apply(bunker: Node3D, benchmark := false) -> void:
 	_surface(root.get_node("Shops"), brick)
 	_surface(root.get_node("ReservedRooms"), PbrLib.get_mat("pbr_brick_dark@aged"))
 	_surface(root.get_node("PersonalQuarters"), PbrLib.get_mat("pbr_brick_painted@aged"))
-	_surface(root.get_node("PersonalQuarters/PlayerRoomLevel1/Mattress"), PbrLib.get_mat("pbr_fabric_tan@aged"))
 	_surface(root.get_node("Stairs"), dark_steel)
 	_surface(root.get_node("Balcony"), dark_steel)
 	# Worn grey decks under dark rails: black plate swallowed the lamps.
@@ -398,11 +397,14 @@ func _save_materials() -> void:
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		mesh.mesh = mesh.mesh.duplicate()
 		for i in mesh.mesh.get_surface_count():
-			var mat: Material = mesh.get_surface_override_material(i)
+			var mat: Material = mesh.material_override
+			if mat == null:
+				mat = mesh.get_surface_override_material(i)
 			if mat == null:
 				mat = mesh.mesh.surface_get_material(i)
 			mesh.mesh.surface_set_material(i, mat)
 			mesh.set_surface_override_material(i, null)
+			mesh.material_override = null
 			if mat != null and (mat.resource_path.is_empty() or "::" in mat.resource_path) and not saved.has(mat):
 				var title := mat.resource_name.replace("@", "_")
 				if title.is_empty():

@@ -72,7 +72,7 @@ func test_every_model_matches_its_entry() -> void:
 		t.check(not e.boxes.is_empty() or name.contains("trim") or name.contains("_light") or box.get_longest_axis_size() < 2.5, "%s has collision" % name)
 		sets[e.group] = int(sets.get(e.group, 0)) + 1
 	t.check(sets.get("arch", 0) >= 80, "architecture modules present (%d)" % sets.get("arch", 0))
-	t.eq(sets.get("prop", 0), 199, "existing kit props and 84 new environmental dressing props")
+	t.eq(sets.get("prop", 0), 204, "kit props including the five grass tuft variants")
 
 ## The Phase 2 rematerial prototypes change surfaces only.
 func test_rematerial_keeps_silhouette_and_rig() -> void:

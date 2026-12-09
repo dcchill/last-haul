@@ -10,7 +10,7 @@ const MAX_RANK := 2
 ## What "Specialist" can be chosen for, and the calibers each family covers.
 const FAMILIES := {
 	"pistol": {"name": "Handguns", "weapons": ["pistol_p9"]},
-	"smg": {"name": "Submachine guns", "weapons": ["smg_hornet"]},
+	"smg": {"name": "Submachine guns", "weapons": ["smg_hornet", "smg_vektor_m45"]},
 	"shotgun": {"name": "Shotguns", "weapons": ["shotgun_farmhand"]},
 	"rifle": {"name": "Rifles", "weapons": ["rifle_ak47", "rifle_rem700", "rifle_m4_carbine", "rifle_m16_service", "rifle_parallax"]},
 }

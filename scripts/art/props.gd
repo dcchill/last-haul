@@ -71,8 +71,16 @@ static func entry(kind: String) -> Dictionary:
 			_draw(base, mk, cols, info)
 		if not ops.is_empty():
 			PropVariants.apply(ops, kind, mk, cols, info)
-		_cache[kind] = {"mesh": mk.build(), "cols": cols, "info": info}
-		if TreeModels.is_tree(kind.get_slice("#", 0)):
+		var mesh := mk.build()
+		_cache[kind] = {"mesh": mesh, "cols": cols, "info": info}
+		if base in ["grass_tuft", "bush", "sawgrass_clump", "cattail_reeds", "palmetto", "grass_raft"]:
+			var height := mesh.get_aabb().end.y
+			for i in mesh.get_surface_count():
+				var key := mesh.surface_get_name(i)
+				if base == "grass_raft" and not key.begins_with("sawgrass"):
+					continue
+				mesh.surface_set_material(i, Mats.ground_plant(mesh.surface_get_material(i), height))
+		if TreeModels.is_tree(base):
 			_cache[kind].merge(TreeModels.finish(kind, _cache[kind].mesh), true)
 	return _cache[kind]
 

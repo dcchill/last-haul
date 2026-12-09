@@ -79,6 +79,10 @@ occlusion_culling/use_occlusion_culling=true
 
 [shader_globals]
 
+lh_foliage_player={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 lh_sky_horizon={
 "type": "color",
 "value": Color(0.55, 0.58, 0.55, 1)

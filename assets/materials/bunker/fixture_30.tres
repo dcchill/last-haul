@@ -5,10 +5,10 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_njmqc")
-shader_parameter/albedo = Color(0.2708625, 0.24086249, 0.1883625, 1)
-shader_parameter/roughness_v = 1.0
-shader_parameter/metallic_v = 0.0
-shader_parameter/specular_v = 0.3
-shader_parameter/emission = null
-shader_parameter/emission_energy = null
+shader_parameter/albedo = Color(0.35, 0.75, 0.65, 1)
+shader_parameter/roughness_v = 0.4
+shader_parameter/metallic_v = null
+shader_parameter/specular_v = 0.5
+shader_parameter/emission = Color(0.35, 0.75, 0.65, 1)
+shader_parameter/emission_energy = 1.4
 shader_parameter/snap = null

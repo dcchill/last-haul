@@ -12,6 +12,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/psx.gdshaderinc"
+#include "res://shaders/plant_motion.gdshaderinc"
 
 uniform vec4 tint : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 uniform sampler2D detail : hint_default_white, filter_linear_mipmap, repeat_enable;
@@ -42,6 +43,9 @@ void vertex() {
 	w_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tp_pos = world_space ? w_pos : VERTEX;
 	tp_n = world_space ? w_n : NORMAL;
+	if (plant_height > 0.0) {
+		VERTEX = bend_ground_plant(VERTEX, MODEL_MATRIX, TIME);
+	}
 	if (snap && !IN_SHADOW_PASS) {
 		VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(8.0, 25.0), 0.0);
 	}

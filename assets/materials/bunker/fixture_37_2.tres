@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/flat.gdshader" id="1_8xha2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8xha2")
+shader_parameter/albedo = Color(1, 0.62, 0.15, 1)
+shader_parameter/roughness_v = 0.4
+shader_parameter/metallic_v = null
+shader_parameter/specular_v = 0.5
+shader_parameter/emission = Color(1, 0.62, 0.15, 1)
+shader_parameter/emission_energy = 2.4
+shader_parameter/snap = null

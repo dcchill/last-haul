@@ -7,6 +7,7 @@ Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppre
 | `pistol` | P9 Service Pistol | Pistol_3 | qt_pistol3 | 0.19 m | iron |
 | `m1911` | M1911 Pistol | Pistol_1 | qt_pistol1 | 0.21 m | iron |
 | `smg` | K-45 Hornet (a UMP-45) | none: original, built by script (below) | n/a | 0.69 m | iron |
+| `vektor_m45` | Vektor M45 | none: original, built by script (below) | n/a | 0.69 m | iron |
 | `m4` | M4A1 Carbine | AssaultRifle2_1 | qt_carbine1 | 0.84 m | iron |
 | `ak47` | AK-47 | none: original, built by script (below) | n/a | 0.88 m | iron |
 | `rem700` | Model 700 Hunting Rifle | SniperRifle_1, scope stripped | qt_sniper1 | 1.10 m | iron |
@@ -14,7 +15,7 @@ Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppre
 | `shotgun` | Mason 12 Farmhand | Shotgun_1 | qt_shotgun1 | 1.00 m | bead |
 | `coachgun` | Double-Barrel Shotgun | Shotgun_SawedOff | qt_sawedoff | 0.72 m | bead |
 
-Only `pistol`, `smg`, `ak47`, `rem700`, `shotgun` and the modular `ar15` are in the game. `m1911`, `m4`, `rifle` and `coachgun` belong to retired weapons and are kept on disk unused.
+`m1911`, `m4`, `rifle` and `coachgun` belong to retired weapons and are kept on disk unused.
 
 Each folder has:
 - `<model>.glb` with `Body`, `Mag` and `Action` objects. Action is an empty anchor when the charging handle isn't a separate piece. Guns loaded one round at a time (`round` in the JSON) get a procedural shell or cartridge for `Mag`.
@@ -50,6 +51,16 @@ blender -b --factory-startup -P tools/weapons/ump45/build_ump45.py -- --game ass
 ```
 
 Don't run `cmodel_weapons.py parts smg`: it overwrites this model with the old one. Its charging handle only moves on reloads, so the K-45 has no `cycle_action`.
+
+## The Vektor M45
+
+The [editable source](../../tools/weapons/vektor_m45/vektor_m45.blend) contains the original exterior and review studio. Rebuild the GLB and its model metadata from the repo root.
+
+```
+blender -b --factory-startup -P tools/weapons/vektor_m45/build_vektor_m45.py -- --game
+```
+
+The export has separate Body, Mag, Action and Trigger nodes and embeds 512 px albedo, normal and metallic-roughness maps. Use `-- ads` in place of `-- --game` to render the iron-sight view.
 
 ## The M4 and M16 (`ar15`)
 

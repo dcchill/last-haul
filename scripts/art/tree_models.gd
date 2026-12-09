@@ -112,6 +112,7 @@ static func _merge(src: ArrayMesh) -> ArrayMesh:
 		for k in c.size():
 			# The surface shader that draws near bark has no 1.5 factor (see foliage.gdshader).
 			c[k] = (c[k] * ratio / 1.5).clamp()
+			c[k].a = 0.0 # Keep the bark still in the merged foliage surface.
 		out[Mesh.ARRAY_VERTEX].append_array(a[Mesh.ARRAY_VERTEX])
 		out[Mesh.ARRAY_NORMAL].append_array(a[Mesh.ARRAY_NORMAL])
 		out[Mesh.ARRAY_COLOR].append_array(c)
@@ -121,7 +122,8 @@ static func _merge(src: ArrayMesh) -> ArrayMesh:
 
 static func _add(mesh: ArrayMesh, arrays: Array, key: String) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(mesh.get_surface_count() - 1, Mats.get_mat(key))
+	var material := Mats.tree_foliage(key) if key.begins_with("needles_") else Mats.get_mat(key)
+	mesh.surface_set_material(mesh.get_surface_count() - 1, material)
 	mesh.surface_set_name(mesh.get_surface_count() - 1, key)
 
 ## Same contract as Props._draw, so catalog variants (topple, break, ...) work on trees.

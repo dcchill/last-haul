@@ -252,9 +252,7 @@ func _rooms() -> void:
 		var z := 24.0 + (level - 1) * 5.0
 		var node := _room(personal, "PlayerRoomLevel%d" % level, "QUARTERS / LEVEL %d" % level, Rect2(0, z, 8, 5), 1, "quarters", true)
 		_marker("ConstructionZoneLevel%d" % level, Vector3(4, 4, z + 2.5), {"footprint": Rect2(0.3, z + 0.15, 7.55, 4.7), "floor": 1})
-		if level == 1:
-			_box(node, "Mattress", Vector3(1.15, 4.16, z + 2.5), Vector3(1.0, 0.32, 2.0), quarters)
-		else:
+		if level > 1:
 			_marker("ExpansionBoundaryLevel%d" % level, Vector3(4, 4, z), {"opening_width": 1.8, "floor": 1})
 	_dividers(personal, "QuartersNorthWall", 0, [24], 4)
 	_dividers(personal, "FutureExpansionWalls", 0, [29, 34, 39], 4, true)

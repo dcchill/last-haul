@@ -1,14 +1,23 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/flat.gdshader" id="1_g7nyy"]
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_jkqym"]
+[ext_resource type="Texture2D" path="res://assets/textures/roof.png" id="2_jp37k"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime.png" id="3_ffhp1"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_g7nyy")
-shader_parameter/albedo = Color(1, 0.82, 0.55, 1)
-shader_parameter/roughness_v = 0.4
-shader_parameter/metallic_v = null
-shader_parameter/specular_v = 0.5
-shader_parameter/emission = Color(1, 0.82, 0.55, 1)
-shader_parameter/emission_energy = 2.0
-shader_parameter/snap = false
+shader = ExtResource("1_jkqym")
+shader_parameter/tint = Color(0.2280315, 0.2205315, 0.2205315, 1)
+shader_parameter/detail = ExtResource("2_jp37k")
+shader_parameter/detail_scale = 0.7
+shader_parameter/detail_mix = 1.0
+shader_parameter/world_space = true
+shader_parameter/grime_tex = ExtResource("3_ffhp1")
+shader_parameter/grime = 0.6
+shader_parameter/streaks = 0.7
+shader_parameter/foot = 0.7
+shader_parameter/roughness_v = 0.95
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.2
+shader_parameter/mip_bias = null
+shader_parameter/snap = null

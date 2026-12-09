@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "buildables": {
+    "office_desk": {
+      "name": "Office Desk", "category": "living",
+      "desc": "A steel desk with room for a lamp or computer.",
+      "model": {"prop": "office_desk"},
+      "method": "raw", "duration": 35,
+      "cost": {"mat_scrap_metal": 4, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {"grey": {"name": "Grey steel", "overrides": {}}, "olive": {"name": "Olive paint", "overrides": {"metal_grey": "metal_olive"}, "cost": {"mat_paint": 1}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.4, 0.7], "height": 0.77, "wall_snap": 0.3,
+        "supports": [{"type": "tabletop", "size": [0.7, 0.64], "center": [0.33, 0], "top": 0.76}]},
+      "capabilities": []
+    },
+    "office_chair": {
+      "name": "Office Chair", "category": "living",
+      "desc": "A swivel chair with a padded back and a steel pedestal.",
+      "model": {"prop": "office_chair"},
+      "method": "raw", "duration": 20,
+      "cost": {"mat_scrap_metal": 2, "mat_fabric": 2, "mat_hardware": 2},
+      "recipe": {"basic": true},
+      "variants": {"grey": {"name": "Grey cloth", "overrides": {}}, "olive": {"name": "Olive cloth", "overrides": {"fabric_grey": "fabric_olive"}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.52, 0.56], "center": [0.02, -0.01], "height": 1.01},
+      "capabilities": []
+    },
+    "dining_chair": {
+      "name": "Dining Chair", "category": "living",
+      "desc": "A simple wooden chair with a slatted back.",
+      "model": {"prop": "dining_chair"},
+      "method": "raw", "duration": 15,
+      "cost": {"mat_lumber": 2, "mat_hardware": 1},
+      "recipe": {"basic": true},
+      "variants": {"plain": {"name": "Plain timber", "overrides": {}}, "dark": {"name": "Dark timber", "overrides": {"wood": "wood_dark"}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.43, 0.47], "center": [0, -0.01], "height": 0.94},
+      "capabilities": []
+    },
+    "sofa": {
+      "name": "Sofa", "category": "living",
+      "desc": "A broad upholstered sofa with padded arms.",
+      "model": {"prop": "sofa"},
+      "method": "raw", "duration": 45,
+      "cost": {"mat_fabric": 6, "mat_lumber": 4, "mat_hardware": 2},
+      "recipe": {"basic": true},
+      "variants": {"grey": {"name": "Grey cloth", "overrides": {}}, "green": {"name": "Faded green", "overrides": {"fabric_grey": "fabric_green"}}, "tan": {"name": "Tan cloth", "overrides": {"fabric_grey": "fabric_tan"}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [2.0, 0.91], "height": 0.9, "wall_snap": 0.3},
+      "capabilities": []
+    },
+    "single_bed": {
+      "name": "Single Bed", "category": "living",
+      "desc": "A timber bed frame with a mattress and blanket.",
+      "model": {"prop": "bed_frame"},
+      "method": "raw", "duration": 35,
+      "cost": {"mat_lumber": 5, "mat_fabric": 4, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {"green": {"name": "Green blanket", "overrides": {}}, "blue": {"name": "Blue blanket", "overrides": {"fabric_green": "fabric_blue"}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.04, 2.08], "center": [0, -0.02], "height": 1.2, "wall_snap": 0.3},
+      "capabilities": []
+    },
+    "filing_cabinet": {
+      "name": "Filing Cabinet", "category": "storage",
+      "desc": "Four steel drawers for documents and small parts.",
+      "model": {"prop": "filing_cabinet"},
+      "method": "raw", "duration": 25,
+      "cost": {"mat_scrap_metal": 3, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {"olive": {"name": "Olive steel", "overrides": {}}, "grey": {"name": "Grey steel", "overrides": {"metal_olive": "metal_grey"}, "cost": {"mat_paint": 1}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.47, 0.64], "center": [0, 0.01], "height": 1.32, "wall_snap": 0.3, "clearance": {"depth": 0.55}},
+      "capabilities": [{"type": "storage", "w": 4, "h": 5, "title": "Filing cabinet"}]
+    },
+    "bookshelf": {
+      "name": "Bookshelf", "category": "storage",
+      "desc": "A narrow wooden bookcase with room for supplies.",
+      "model": {"prop": "bookshelf"},
+      "method": "raw", "duration": 30,
+      "cost": {"mat_lumber": 4, "mat_hardware": 2},
+      "recipe": {"basic": true},
+      "variants": {"dark": {"name": "Dark timber", "overrides": {}}, "light": {"name": "Light timber", "overrides": {"wood_dark": "wood"}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.0, 0.34], "height": 1.9, "wall_snap": 0.3},
+      "capabilities": [{"type": "storage", "w": 6, "h": 4, "title": "Bookshelf"}]
+    },
+    "metal_shelving": {
+      "name": "Metal Shelving", "category": "storage",
+      "desc": "A wide galvanized rack for boxes and workshop supplies.",
+      "model": {"prop": "metal_shelving"},
+      "method": "raw", "duration": 45,
+      "cost": {"mat_scrap_metal": 7, "mat_hardware": 4},
+      "recipe": {"basic": true},
+      "variants": {"galvanized": {"name": "Galvanized steel", "overrides": {}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.98, 0.62], "height": 2.0, "wall_snap": 0.3},
+      "capabilities": [{"type": "storage", "w": 8, "h": 6, "title": "Metal shelving"}]
+    },
+    "wardrobe": {
+      "name": "Wardrobe", "category": "storage",
+      "desc": "A tall wooden wardrobe for spare clothing and gear.",
+      "model": {"prop": "wardrobe"},
+      "method": "raw", "duration": 45,
+      "cost": {"mat_lumber": 7, "mat_hardware": 4},
+      "recipe": {"basic": true},
+      "variants": {"dark": {"name": "Dark timber", "overrides": {}}, "light": {"name": "Light timber", "overrides": {"wood_dark": "wood"}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.22, 0.63], "height": 2.0, "wall_snap": 0.3, "clearance": {"depth": 0.65}},
+      "capabilities": [{"type": "storage", "w": 7, "h": 6, "title": "Wardrobe"}]
+    },
+    "tool_trolley": {
+      "name": "Tool Trolley", "category": "workshop",
+      "desc": "A rolling steel tool chest with shallow drawers.",
+      "model": {"prop": "tool_trolley"},
+      "method": "raw", "duration": 30,
+      "cost": {"mat_scrap_metal": 4, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {"red": {"name": "Red enamel", "overrides": {}}, "blue": {"name": "Blue enamel", "overrides": {"metal_red": "metal_blue"}, "cost": {"mat_paint": 1}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.84, 0.51], "center": [-0.04, 0], "height": 0.94, "wall_snap": 0.3, "clearance": {"depth": 0.5}},
+      "capabilities": [{"type": "storage", "w": 5, "h": 5, "title": "Tool trolley"}]
+    },
+    "kitchen_cabinet": {
+      "name": "Kitchen Cabinet Set", "category": "utility",
+      "desc": "A counter and overhead cupboards with room for pantry supplies.",
+      "model": {"prop": "kitchen_cabinet"},
+      "method": "raw", "duration": 50,
+      "cost": {"mat_lumber": 7, "mat_scrap_metal": 2, "mat_hardware": 4},
+      "recipe": {"basic": true},
+      "variants": {"dark": {"name": "Dark timber", "overrides": {}}, "light": {"name": "Light timber", "overrides": {"wood_dark": "wood"}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [2.44, 0.68], "height": 2.1, "wall_snap": 0.3, "clearance": {"depth": 0.55}},
+      "capabilities": [{"type": "storage", "w": 7, "h": 5, "title": "Kitchen cabinets"}]
+    },
+    "refrigerator": {
+      "name": "Refrigerator", "category": "utility",
+      "desc": "An unplugged enamel refrigerator repurposed as a pantry.",
+      "model": {"prop": "refrigerator"},
+      "method": "raw", "duration": 40,
+      "cost": {"mat_scrap_metal": 5, "mat_panel": 2, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {"white": {"name": "White enamel", "overrides": {}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.75, 0.74], "center": [0, 0.02], "height": 1.8, "wall_snap": 0.3, "clearance": {"depth": 0.65}},
+      "capabilities": [{"type": "storage", "w": 5, "h": 6, "title": "Refrigerator"}]
+    },
+    "stove_oven": {
+      "name": "Stove and Oven", "category": "utility",
+      "desc": "A salvaged range with cold burners and a glass oven door.",
+      "model": {"prop": "stove_oven"},
+      "method": "raw", "duration": 35,
+      "cost": {"mat_scrap_metal": 5, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {"white": {"name": "White enamel", "overrides": {}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.76, 0.67], "center": [0, 0.01], "height": 0.94, "wall_snap": 0.3},
+      "capabilities": []
+    },
+    "television": {
+      "name": "Tube Television", "category": "electronics",
+      "desc": "An old tube television with rabbit-ear antennas and a dark screen.",
+      "model": {"prop": "television"},
+      "method": "components", "duration": 35,
+      "cost": {"elec_board": 1, "ind_wire": 1, "mat_scrap_metal": 2},
+      "recipe": {"basic": true},
+      "variants": {"grey": {"name": "Grey casing", "overrides": {}}},
+      "placement": {"category": "decorative", "surface": "support", "mounts": ["tabletop"], "footprint": [0.68, 0.55], "center": [0, 0.01], "height": 0.93, "grid": 0.05},
+      "capabilities": []
+    },
+    "wall_clock": {
+      "name": "Wall Clock", "category": "decor",
+      "desc": "A round clock with a paper dial under glass.",
+      "model": {"prop": "wall_clock"},
+      "method": "raw", "duration": 10,
+      "cost": {"mat_scrap_metal": 1, "mat_hardware": 1},
+      "recipe": {"basic": true},
+      "variants": {"black": {"name": "Black rim", "overrides": {}}},
+      "placement": {"category": "surface_mounted", "surface": "wall", "footprint": [0.35, 0.06], "center": [0, 0.03], "height": 0.36, "elevation": [0.8, 3.4], "default_elevation": 1.7, "rot_step": 90, "grid": 0.1},
+      "capabilities": []
+    }
+  }
+}

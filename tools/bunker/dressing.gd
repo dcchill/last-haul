@@ -15,6 +15,7 @@ const SHEET := "pbr_drywall_cream@aged"
 
 var group: Node3D # the dressing group being filled
 var at_y := 0.0
+var hall_solid := false
 
 func dress(bunker: Node3D) -> void:
 	root = bunker
@@ -33,9 +34,7 @@ func dress(bunker: Node3D) -> void:
 	_under_stairs()
 	_close()
 	_shops()
-	_open("PlayerRoomDressing", 4) # one node, so a construction system can replace it
-	_player_room()
-	_close()
+	# The player room is left empty on purpose: a blank slate for bunker construction.
 	_lanterns()
 	_save_materials()
 
@@ -45,21 +44,50 @@ func _open(title: String, y: float, parent: Node3D = null) -> void:
 	group = _group(parent if parent != null else root, title)
 	group.set_meta("floor", 1 if y > 3.0 else 0)
 	at_y = y
+	hall_solid = true # separate props: every one collides
 
 ## A kit prop (data/kit.json), `lift` above the area's floor.
 func _k(key: String, x: float, z: float, yaw := 0.0, lift := 0.0, solid := true) -> void:
-	var node := KitLib.instance(key, {"solid": solid, "lights": false, "wear": "aged"})
+	var node := KitLib.instance(key, {"solid": solid or hall_solid, "lights": false, "wear": "aged"})
 	node.position = Vector3(x, at_y + lift, z)
 	node.rotation_degrees.y = yaw
 	group.add_child(node)
+	_ensure_body(node)
 
 ## A code-built prop (Props / data/props.json), rematerialed onto the PBR library.
 func _p(kind: String, x: float, z: float, yaw := 0.0, lift := 0.0, solid := true) -> Node3D:
 	var def: Dictionary = PropRegistry.def(kind)
 	var built := PropRegistry.variant_kind(def, 0) if not def.is_empty() else kind
-	var node := Props.place(group, built, Vector3(x, at_y + lift, z), yaw, solid)
+	var node := Props.place(group, built, Vector3(x, at_y + lift, z), yaw, solid or hall_solid)
 	PbrRemat.apply(node, "aged")
+	_ensure_body(node)
 	return node
+
+## In the hall every prop owns a collider; one with none gets a box around its mesh.
+func _ensure_body(node: Node3D) -> void:
+	if not hall_solid or not node.find_children("*", "StaticBody3D", true, false).is_empty():
+		return
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		var part := (mi.transform * mi.get_aabb()) if mi.get_parent() == node else mi.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	if first:
+		return
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.set_meta("surface", "metal")
+	body.set_meta("pen_resist", 25.0)
+	body.set_meta("thickness", 0.1)
+	var shape := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = box.size
+	shape.shape = bs
+	shape.position = box.get_center()
+	body.add_child(shape)
+	node.add_child(body)
 
 func _mat(key: String) -> Material:
 	return PbrLib.get_mat(key) if PbrLib.is_key(key) else Mats.still(key)
@@ -88,6 +116,16 @@ func _pipe(a: Vector3, b: Vector3, radius: float, key := "pbr_steel_dark@aged") 
 
 ## Merges the group into one mesh per material and one body per surface type.
 func _close() -> void:
+	# Props stay separate nodes so they can be moved or removed in the scene editor.
+	for mesh: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
+		mesh.set_instance_shader_parameter("floor_y", at_y)
+		# Only the hall's spots cast shadows; elsewhere the extra passes buy nothing.
+		if group.name != "HallDressing":
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if group.name == "Clutter": # shop stock is not read from across the bunker
+			mesh.visibility_range_end = 30.0
+			mesh.visibility_range_end_margin = 4.0
+	return
 	var tools := {}
 	var bodies := {}
 	_gather(group, Transform3D.IDENTITY, tools, bodies)
@@ -166,6 +204,19 @@ func _mess_table(x: float, z: float, yaw: float) -> void:
 
 ## A market stall: four posts, a sagging cloth roof and a plank counter of goods.
 func _stall(x: float, z: float, yaw: float) -> void:
+	# Built inside its own node, pivoting at the stall centre, so it moves as one.
+	var parent := group
+	var holder := Node3D.new()
+	holder.name = "Stall_%d" % int(x)
+	parent.add_child(holder)
+	group = holder
+	_stall_parts(x, z, yaw)
+	group = parent
+	holder.position = Vector3(x, 0, z)
+	for child in holder.get_children():
+		child.position -= Vector3(x, 0, z)
+
+func _stall_parts(x: float, z: float, yaw: float) -> void:
 	var cloth := "pbr_fabric_olive@dirty" if yaw == 0.0 else "pbr_fabric_tan@dirty"
 	var side := -1.0 if yaw == 0.0 else 1.0
 	for dx: float in [-1.2, 1.2]:
@@ -179,6 +230,9 @@ func _stall(x: float, z: float, yaw: float) -> void:
 	_p("crate_mil", x + side * 0.65, z - 0.2, 90)
 	_p("duffel_bag", x + side * 0.65, z - 0.2, 70, 0.55, false)
 	var collider := StaticBody3D.new()
+	collider.name = "Posts"
+	collider.collision_layer = 1
+	collider.collision_mask = 0
 	collider.set_meta("surface", "wood")
 	for dx: float in [-1.2, 1.2]:
 		for dz: float in [-0.8, 0.8]:
@@ -710,8 +764,6 @@ func _player_room() -> void:
 func _lanterns() -> void:
 	var parent: Node3D = root.get_node("Lighting")
 	var spots := [
-		["Lantern_Nightstand", Vector3(0.55, 4.5, 24.95)],
-		["Lantern_Filing", Vector3(5.35, 5.32, 24.5)],
 		["Lantern_MessWest", Vector3(13.25, 0.7, 22.9)],
 		["Lantern_Planning", Vector3(36.3, 0.7, 17.6)],
 	]

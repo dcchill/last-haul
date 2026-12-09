@@ -758,14 +758,18 @@ func reload_total() -> float:
 
 func _aim_sway_offset() -> Vector2:
 	var m := player.condition.sway_mult()
-	var amp := 0.03 * m * (0.6 if ads_t > 0.8 else 1.0) * float(wdef.get("sway", 1.0)) * float(_eframe.sway)
+	var amp := 0.0075 * m * (0.6 if ads_t > 0.8 else 1.0) * float(wdef.get("sway", 1.0)) * float(_eframe.sway)
 	if player.exhausted:
-		amp += 0.1 * player.character.mod("exhausted_sway_mult")
+		amp += 0.00625 * player.character.mod("exhausted_sway_mult")
 	if player.condition.holding_breath:
 		amp *= 0.15
-	# More magnification, steadier aim.
-	amp /= lerpf(1.0, maxf(1.0, _scope_zoom), scope_overlay())
+	amp *= _scope_steadiness()
 	return Vector2(sin(_sway_t * 1.3) * amp, sin(_sway_t * 2.1 + 0.7) * amp * 0.7)
+
+## How much of the sway survives at the current scope view: 1 with no scope, and 1 / zoom
+## once the scope picture is up, so magnified aim settles as steadily as the zoom demands.
+func _scope_steadiness() -> float:
+	return 1.0 / lerpf(1.0, maxf(1.0, _scope_zoom), scope_overlay())
 
 func _rotated(dir: Vector3, yaw_deg: float, pitch_deg: float) -> Vector3:
 	var right := dir.cross(Vector3.UP).normalized()
@@ -798,7 +802,7 @@ func _recover_recoil(dt: float) -> void:
 func add_sway(rel: Vector2) -> void:
 	if stack == null:
 		return
-	var k := 0.0045 * (1.0 - 0.65 * _ease(ads_t)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.6)
+	var k := 0.0045 * (1.0 - 0.65 * _ease(ads_t)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.6) * _scope_steadiness()
 	_spr_rot_v += Vector3(rel.y * k, rel.x * k, rel.x * k * 0.7)
 	_spr_pos_v.x -= rel.x * k * 0.04
 	_spr_pos_v.y += rel.y * k * 0.03

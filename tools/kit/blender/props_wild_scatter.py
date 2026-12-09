@@ -60,7 +60,7 @@ def blade(p, mat, a, b, width, bend=0.012, side=None, serrated=False):
         )
 
 
-def grasses(p, rng, bases, height, length, count, dry=False):
+def grasses(p, rng, bases, height, length, count, dry=False, *, tip_drop=0.0, lean=0.0):
     for x, z in bases:
         for i in range(count):
             t = rng.uniform(0, tau)
@@ -68,17 +68,18 @@ def grasses(p, rng, bases, height, length, count, dry=False):
             reach = rng.uniform(0.42, 1) * length
             dx, dz = cos(t), sin(t)
             a = Vector((x + rng.uniform(-0.028, 0.028), 0, z + rng.uniform(-0.028, 0.028)))
-            mid = a + Vector((dx * reach * 0.34, h * 0.68, dz * reach * 0.34))
-            b = a + Vector((dx * reach, h, dz * reach))
+            mid = a + Vector((dx * reach * 0.34 + lean * 0.34, h * 0.68, dz * reach * 0.34))
+            b = a + Vector((dx * reach + lean, h * (1.0 - tip_drop), dz * reach))
             w = rng.uniform(0.0035, 0.013)
             side = Vector((-dz, 0, dx)) * w
             mat = (STRAW if i % 3 else DRY) if dry else (OLIVE if i % 3 else LEAF)
-            sheet(
-                p,
-                mat,
-                [a - side * 0.31, a + side * 0.31, mid + side * 0.58, mid - side * 0.58, b],
-                [(0, 1, 2), (0, 2, 3), (3, 2, 4)],
-            )
+            points = [a - side * 0.31, a + side * 0.31, mid + side * 0.58, mid - side * 0.58, b]
+            triangles = [(0, 1, 2), (0, 2, 3), (3, 2, 4)]
+            if tip_drop:
+                crown = a + Vector(((dx * reach + lean) * 0.66, h * 0.75, dz * reach * 0.66))
+                points.extend([crown + side * 0.35, crown - side * 0.35])
+                triangles[2:] = [(3, 2, 5), (3, 5, 6), (6, 5, 4)]
+            sheet(p, mat, points, triangles)
 
 
 @scatter((0.54, 0.26, 0.39), "medium")
@@ -89,6 +90,31 @@ def dry_grass_tufts(p, rng):
 @scatter((0.67, 0.098, 0.51), "medium")
 def flattened_grass_patch(p, rng):
     grasses(p, rng, [(-0.16, -0.08), (0.10, 0.11), (0.17, -0.105), (-0.14, 0.09)], 0.098, 0.21, 10)
+
+
+@scatter((0.22, 0.14, 0.22))
+def grass_tuft_compact(p, rng):
+    grasses(p, rng, [(-0.026, -0.018), (0.026, 0.018)], 0.14, 0.095, 12)
+
+
+@scatter((0.16, 0.33, 0.16))
+def grass_tuft_upright(p, rng):
+    grasses(p, rng, [(0, 0)], 0.34, 0.075, 17)
+
+
+@scatter((0.43, 0.20, 0.50))
+def grass_tuft_arching(p, rng):
+    grasses(p, rng, [(-0.026, 0.012), (0.026, -0.012)], 0.28, 0.24, 10, tip_drop=0.46)
+
+
+@scatter((0.36, 0.23, 0.23))
+def grass_tuft_windswept(p, rng):
+    grasses(p, rng, [(-0.038, -0.038), (0.034, 0.036)], 0.24, 0.10, 11, lean=0.17)
+
+
+@scatter((0.23, 0.27, 0.15))
+def grass_tuft_sparse_dry(p, rng):
+    grasses(p, rng, [(-0.036, -0.012), (0.044, 0.026)], 0.27, 0.14, 6, dry=True)
 
 
 def stems(p, rng, bases, height, width, serrated=False, flower=None):

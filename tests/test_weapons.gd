@@ -7,7 +7,7 @@ var t
 
 ## model -> expected length in metres
 const MODELS := {"rifle": 1.1, "smg": 0.69, "shotgun": 1.0, "pistol": 0.19, "m1911": 0.21, "m4": 0.84,
-		"ak47": 0.88, "rem700": 1.1, "coachgun": 0.72}
+		"ak47": 0.88, "rem700": 1.1, "coachgun": 0.72, "vektor_m45": 0.69}
 ## Loaded one round at a time: "Mag" is a hidden procedural round, not a cut magazine.
 const SINGLE_ROUND := ["shotgun", "rem700", "coachgun"]
 
@@ -147,6 +147,25 @@ func test_ump45_standalone_viewmodel() -> void:
 	t.check(not vm.fire(), "no firing during a reload")
 	cam.free()
 
+func test_vektor_m45_loadout() -> void:
+	var stack := ItemStack.create("smg_vektor_m45")
+	var stats := WeaponParts.effective(stack)
+	t.eq(int(stats.rpm), 680, "M45 fire rate")
+	var damage := float(ItemDB.ammo(stack.ammo_type).damage) * WeaponParts.damage_scale(stats)
+	t.check(is_equal_approx(damage, 42.0), "M45 hits for 42 base damage with standard .45")
+	t.check(ItemIcons.small(stack.id) != null and ItemIcons.large(stack.id) != null, "M45 has inventory icons")
+	var w := WeaponModels.build_stack(stack)
+	for part in ["Body", "Mag", "Action", "Trigger"]:
+		t.check(not w.get_node(part).find_children("*", "MeshInstance3D", true, false).is_empty(),
+			"M45 imports %s mesh for its viewmodel" % part)
+	var body := w.get_node("Body") as Node3D
+	var sight: Vector3 = w.get_node("Sight").position
+	var eye := sight + Vector3.BACK * 0.22
+	var front := Vector3(0, sight.y, -0.285)
+	t.check(not _view_ray_hits(body, eye, front), "M45 view clears the front post at screen centre")
+	t.check(_view_ray_hits(body, eye, front + Vector3.DOWN * 0.002), "M45 front post is just below screen centre")
+	w.free()
+
 func _aabb(root: Node3D) -> AABB:
 	var out := AABB()
 	var first := true
@@ -163,7 +182,7 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
+const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet", "smg_vektor_m45"]
 ## Built from swappable parts, so they have no fixed stats to record.
 const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_parallax"]
 

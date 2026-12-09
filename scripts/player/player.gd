@@ -264,6 +264,14 @@ func speed_mult() -> float:
 		m *= 0.8
 	return m * condition.speed_mult() * helix.mod("speed_mult")
 
+func _process(_dt: float) -> void:
+	var feet := get_global_transform_interpolated().origin
+	var active := not dead and not noclip
+	RenderingServer.global_shader_parameter_set(&"lh_foliage_player", Vector4(feet.x, feet.y, feet.z, float(active)))
+
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set(&"lh_foliage_player", Vector4.ZERO)
+
 func _physics_process(dt: float) -> void:
 	if dead:
 		velocity.x = move_toward(velocity.x, 0, DECEL * dt)

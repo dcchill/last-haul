@@ -57,6 +57,7 @@ script = ExtResource("29_f30vb")
 [sub_resource type="Resource" id="Resource_725lr"]
 script = ExtResource("30_kxnow")
 falloff_distance = 15.01
+falloff_curve = 5.0
 boundary_noise_scale = 0.15
 
 [sub_resource type="Resource" id="Resource_tpass"]
@@ -93,6 +94,7 @@ script = ExtResource("29_f30vb")
 [sub_resource type="Resource" id="Resource_uajxm"]
 script = ExtResource("30_kxnow")
 falloff_distance = 15.01
+falloff_curve = 5.0
 boundary_noise_scale = 0.15
 
 [sub_resource type="Resource" id="Resource_qqeph"]
@@ -129,7 +131,10 @@ script = ExtResource("29_f30vb")
 [sub_resource type="Resource" id="Resource_vuy4t"]
 script = ExtResource("30_kxnow")
 falloff_distance = 15.01
+falloff_curve = 3.0
+boundary_irregularity = 1.0
 boundary_noise_scale = 0.15
+noise_seed = 1555
 
 [sub_resource type="Resource" id="Resource_c136d"]
 script = ExtResource("31_p112y")
@@ -138,6 +143,44 @@ frequency = 0.7
 [sub_resource type="Resource" id="Resource_3h3oc"]
 script = ExtResource("24_irwwv")
 stack = Array[ExtResource("25_f30vb")]([SubResource("Resource_5topt"), SubResource("Resource_e5d15"), SubResource("Resource_xvwoy"), SubResource("Resource_joayn"), SubResource("Resource_vuy4t"), SubResource("Resource_c136d")])
+
+[sub_resource type="Resource" id="Resource_xldco"]
+script = ExtResource("31_24cx1")
+radius = 37.511894
+
+[sub_resource type="Resource" id="Resource_druop"]
+script = ExtResource("26_kxnow")
+spacing = Vector3(0.4, 1, 0.4)
+restrict_height = true
+
+[sub_resource type="Resource" id="Resource_263ja"]
+script = ExtResource("27_p112y")
+rotation = Vector3(20, 360, 20)
+scale = Vector3(4, 2, 4)
+reference_frame = 2
+
+[sub_resource type="Resource" id="Resource_rtwht"]
+script = ExtResource("28_rpaly")
+ray_offset = 10.0
+remove_points_on_miss = false
+
+[sub_resource type="Resource" id="Resource_kslha"]
+script = ExtResource("29_f30vb")
+
+[sub_resource type="Resource" id="Resource_p3ncj"]
+script = ExtResource("30_kxnow")
+falloff_distance = 25.01
+falloff_curve = 3.0
+boundary_irregularity = 0.5
+boundary_noise_scale = 0.15
+
+[sub_resource type="Resource" id="Resource_u25l6"]
+script = ExtResource("31_p112y")
+frequency = 0.7
+
+[sub_resource type="Resource" id="Resource_7g6wu"]
+script = ExtResource("24_irwwv")
+stack = Array[ExtResource("25_f30vb")]([SubResource("Resource_druop"), SubResource("Resource_263ja"), SubResource("Resource_rtwht"), SubResource("Resource_kslha"), SubResource("Resource_p3ncj"), SubResource("Resource_u25l6")])
 
 [sub_resource type="Resource" id="Resource_kx28o"]
 script = ExtResource("31_24cx1")
@@ -227,7 +270,7 @@ metadata/_custom_type_script = "uid://cs10q8124qmu8"
 [node name="ScatterItem" type="Node3D" parent="ProtonScatter" unique_id=138424740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.837368, 0, 0)
 script = ExtResource("29_725lr")
-path = "uid://ds10374cg6juk"
+path = "uid://df4r0oimcsnpp"
 
 [node name="ScatterShape" type="Node3D" parent="ProtonScatter" unique_id=1230933858]
 transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 39.667454, -3.8146973e-06, -5.97148)
@@ -245,17 +288,35 @@ metadata/_custom_type_script = "uid://cs10q8124qmu8"
 [node name="ScatterItem" type="Node3D" parent="ProtonScatter2" unique_id=749489258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.278015, 0, 0)
 script = ExtResource("29_725lr")
-path = "uid://ds10374cg6juk"
+path = "uid://df4r0oimcsnpp"
 
 [node name="ScatterShape" type="Node3D" parent="ProtonScatter2" unique_id=730036247]
 transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, -98.602005, -3.8146973e-06, -49.189163)
 script = ExtResource("30_tpass")
 shape = SubResource("Resource_lqyfh")
 
+[node name="ProtonScatter4" type="Node3D" parent="." unique_id=773773806]
+transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 112.998, 1.9073486e-06, 43.56726)
+script = ExtResource("23_wkmeq")
+modifier_stack = SubResource("Resource_3h3oc")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(15, 15, 15)
+metadata/_custom_type_script = "uid://cs10q8124qmu8"
+
+[node name="ScatterItem" type="Node3D" parent="ProtonScatter4" unique_id=1491691787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.837368, 0, 0)
+script = ExtResource("29_725lr")
+path = "uid://df4r0oimcsnpp"
+
+[node name="ScatterShape" type="Node3D" parent="ProtonScatter4" unique_id=1587272102]
+transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, -42.002014, -3.8146973e-06, -16.068937)
+script = ExtResource("30_tpass")
+shape = SubResource("Resource_xldco")
+
 [node name="ProtonScatter3" type="Node3D" parent="." unique_id=1324933602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.28047, 0, -24.199472)
 script = ExtResource("23_wkmeq")
-modifier_stack = SubResource("Resource_3h3oc")
+modifier_stack = SubResource("Resource_7g6wu")
 Performance/use_chunks = true
 Performance/chunk_dimensions = Vector3(15, 15, 15)
 metadata/_custom_type_script = "uid://cs10q8124qmu8"
@@ -263,7 +324,7 @@ metadata/_custom_type_script = "uid://cs10q8124qmu8"
 [node name="ScatterItem" type="Node3D" parent="ProtonScatter3" unique_id=1709887332]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.443102, 0, 24.199472)
 script = ExtResource("29_725lr")
-path = "uid://ds10374cg6juk"
+path = "uid://df4r0oimcsnpp"
 
 [node name="ScatterShape" type="Node3D" parent="ProtonScatter3" unique_id=2130596287]
 transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 133.27847, 1.9073486e-06, 67.76673)

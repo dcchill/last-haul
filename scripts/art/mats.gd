@@ -280,6 +280,21 @@ static func get_mat(key: String) -> Material:
 	_cache[key] = m
 	return m
 
+## Tree crowns opt in because potted foliage shares the same palette.
+static func tree_foliage(key: String) -> Material:
+	var cache_key := "__tree_foliage_" + key
+	if not _cache.has(cache_key):
+		var animated := get_mat(key).duplicate() as ShaderMaterial
+		animated.set_shader_parameter("tree_wind", true)
+		_cache[cache_key] = animated
+	return _cache[cache_key]
+
+## Opt in per plant mesh, since ground and bark can share these materials.
+static func ground_plant(material: ShaderMaterial, height: float) -> ShaderMaterial:
+	var animated := material.duplicate() as ShaderMaterial
+	animated.set_shader_parameter("plant_height", height)
+	return animated
+
 ## The variant of a key for architecture: no PSX vertex wobble. Snapping moves vertices
 ## by centimetres, which cracks walls and makes thin layers (frames, paving) fight.
 static func still(key: String) -> Material:
