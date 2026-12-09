@@ -33,6 +33,8 @@ var settings := {
 	"haze": true,
 	# Experimental Hunyuan3D weapons (assets/weapons_hd); applies to weapons built after the change.
 	"hd_weapons": false,
+	# Bunker build mode: draw the construction grid (snapping is a separate toggle).
+	"build_grid_visible": true,
 }
 
 ## Version of the saved settings. Raise it with a step in migrate_settings when a
@@ -60,6 +62,10 @@ const ACTIONS := {
 	"post_fx": [KEY_F8],
 	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J],
 	"hold_breath": [KEY_ALT],
+	# Bunker build mode (BuildMode). B was taken by dive, so building uses U and keys that do nothing in the safe bunker.
+	"build_toggle": [KEY_U], "build_catalog": [KEY_TAB], "build_grid": [KEY_Y], "build_surface_snap": [KEY_K],
+	"build_relocate": [KEY_R], "build_manage": [KEY_E], "build_dismantle": [KEY_DELETE], "build_reset": [KEY_BACKSPACE],
+	"build_grid_show": [KEY_G], "build_grid_size": [KEY_BRACKETRIGHT],
 }
 const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT,
 	"scope_zoom_in": MOUSE_BUTTON_WHEEL_UP, "scope_zoom_out": MOUSE_BUTTON_WHEEL_DOWN}

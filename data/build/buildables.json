@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "categories": [
+    {"id": "living", "name": "Living quarters"},
+    {"id": "storage", "name": "Storage"},
+    {"id": "workshop", "name": "Workshop"},
+    {"id": "medical", "name": "Medical"},
+    {"id": "electronics", "name": "Electronics"},
+    {"id": "lighting", "name": "Lighting"},
+    {"id": "decor", "name": "Decorations"},
+    {"id": "utility", "name": "Utility"}
+  ],
+  "buildables": {
+    "mattress_bed": {
+      "name": "Mattress", "category": "living",
+      "desc": "A stuffed canvas mattress on a pallet base. Somewhere to sleep that is not the floor.",
+      "model": {"prop": "mattress"},
+      "method": "raw", "duration": 15,
+      "cost": {"mat_fabric": 3, "mat_lumber": 1, "mat_hardware": 1},
+      "recipe": {"basic": true},
+      "variants": {
+        "olive": {"name": "Olive canvas", "overrides": {}},
+        "grey": {"name": "Grey ticking", "overrides": {"mattress": "fabric_grey"}},
+        "blue": {"name": "Faded blue", "overrides": {"mattress": "fabric_blue"}, "cost": {"mat_paint": 1}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.9, 1.9], "height": 0.2, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3},
+      "capabilities": []
+    },
+    "wooden_crate": {
+      "name": "Wooden Crate", "category": "storage",
+      "desc": "Nailed planks with a lid. Holds what you bring home and keeps it where you left it.",
+      "model": {"prop": "wooden_crate", "kind": "crate"},
+      "method": "raw", "duration": 15,
+      "cost": {"mat_lumber": 3, "mat_hardware": 2},
+      "recipe": {"basic": true},
+      "variants": {
+        "pine": {"name": "Raw pine", "overrides": {}},
+        "dark": {"name": "Stained dark", "overrides": {"wood": "wood_dark"}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.2, 1.0], "height": 1.2, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3, "clearance": {"depth": 0.5}},
+      "capabilities": [{"type": "storage", "w": 6, "h": 4, "title": "Wooden crate"}]
+    },
+    "metal_cabinet": {
+      "name": "Metal Cabinet", "category": "storage",
+      "desc": "A three-door steel cabinet. Larger and drier than a crate.",
+      "model": {"prop": "lockable_locker", "kind": "locker"},
+      "method": "raw", "duration": 45,
+      "cost": {"mat_scrap_metal": 6, "mat_hardware": 4},
+      "recipe": {"basic": true},
+      "variants": {
+        "grey": {"name": "Grey steel", "overrides": {"metal_blue": "metal_grey"}},
+        "green": {"name": "Olive green", "overrides": {"metal_blue": "metal_olive"}, "cost": {"mat_paint": 1}},
+        "blue": {"name": "Faded blue", "overrides": {}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.27, 0.5], "height": 1.84, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3, "clearance": {"depth": 0.7}},
+      "capabilities": [{"type": "storage", "w": 8, "h": 6, "title": "Metal cabinet"}]
+    },
+    "wooden_table": {
+      "name": "Wooden Table", "category": "living",
+      "desc": "A sturdy table. Things can be set on top of it, and move with it.",
+      "model": {"custom": "work_table"},
+      "method": "raw", "duration": 30,
+      "cost": {"mat_lumber": 5, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {
+        "worn": {"name": "Worn wood", "overrides": {}},
+        "dark": {"name": "Dark wood", "overrides": {"wood": "wood_dark"}},
+        "light": {"name": "Light wood", "overrides": {"wood_dark": "plywood", "wood": "plywood"}},
+        "painted": {"name": "Painted metal", "overrides": {"wood": "metal_grey", "wood_dark": "metal_grey"}, "cost": {"mat_paint": 1}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.6, 0.9], "height": 0.76, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3,
+        "supports": [{"type": "tabletop", "size": [1.5, 0.8], "center": [0, 0], "top": 0.76}]},
+      "capabilities": []
+    },
+    "desk_lamp": {
+      "name": "Desk Lamp", "category": "lighting",
+      "desc": "A clamp-arm lamp with a warm bulb. Switch it on or off at the lamp.",
+      "model": {"custom": "desk_lamp"},
+      "method": "raw", "duration": 5,
+      "cost": {"mat_scrap_metal": 1, "mat_hardware": 2},
+      "recipe": {"basic": true},
+      "variants": {
+        "olive": {"name": "Olive enamel", "overrides": {}},
+        "black": {"name": "Black enamel", "overrides": {"metal_olive": "metal_black"}}
+      },
+      "placement": {"category": "decorative", "surface": "support", "mounts": ["tabletop", "shelf"], "footprint": [0.22, 0.22], "height": 0.42, "rot_step": 15, "grid": 0.05},
+      "capabilities": [{"type": "light", "color": "#ffd28a", "energy": 1.6, "range": 6.0, "offset": [0, 0.36, 0.04]}]
+    },
+    "wall_shelf": {
+      "name": "Wall Shelf", "category": "storage",
+      "desc": "A plank on steel brackets, bolted to the wall. Holds lamps and small things.",
+      "model": {"custom": "wall_shelf"},
+      "method": "raw", "duration": 30,
+      "cost": {"mat_lumber": 3, "mat_hardware": 3},
+      "recipe": {"basic": true},
+      "variants": {
+        "pine": {"name": "Raw pine", "overrides": {}},
+        "dark": {"name": "Stained dark", "overrides": {"wood": "wood_dark"}}
+      },
+      "placement": {"category": "decorative", "surface": "wall", "footprint": [1.2, 0.26], "center": [0, 0.13], "height": 0.12, "solid": true, "elevation": [0.6, 3.0], "default_elevation": 1.3, "rot_step": 90, "grid": 0.25,
+        "supports": [{"type": "shelf", "size": [1.1, 0.24], "center": [0, 0.13], "top": 0.06}]},
+      "capabilities": []
+    },
+    "wall_poster": {
+      "name": "Wall Poster", "category": "decor",
+      "desc": "Paper pasted flat to the wall. Cheap, and it makes a bare room yours.",
+      "model": {"custom": "wall_poster"},
+      "method": "raw", "duration": 5,
+      "cost": {"mat_fabric": 1},
+      "recipe": {"basic": true},
+      "variants": {
+        "plain": {"name": "Plain sheet", "overrides": {}},
+        "red": {"name": "Red print", "overrides": {"paper": "fabric_red"}},
+        "blue": {"name": "Blue print", "overrides": {"paper": "fabric_blue"}}
+      },
+      "placement": {"category": "surface_mounted", "surface": "wall", "footprint": [0.6, 0.02], "center": [0, 0.01], "height": 0.85, "elevation": [0.4, 3.4], "default_elevation": 1.5, "rot_step": 90, "grid": 0.1},
+      "capabilities": []
+    },
+    "rug": {
+      "name": "Rug", "category": "decor",
+      "desc": "A woven floor mat. Furniture may sit on it.",
+      "model": {"custom": "rug"},
+      "method": "raw", "duration": 5,
+      "cost": {"mat_fabric": 2},
+      "recipe": {"basic": true},
+      "variants": {
+        "olive": {"name": "Olive weave", "overrides": {}},
+        "red": {"name": "Faded red", "overrides": {"fabric_olive": "fabric_red"}},
+        "grey": {"name": "Grey felt", "overrides": {"fabric_olive": "fabric_grey"}}
+      },
+      "placement": {"category": "floor_covering", "surface": "floor", "footprint": [2.0, 1.4], "height": 0.015, "rot_step": 15, "grid": 0.25},
+      "capabilities": []
+    },
+    "workbench": {
+      "name": "Workbench", "category": "workshop",
+      "desc": "A heavy bench with a vise. The start of a proper workshop.",
+      "model": {"prop": "industrial_workbench", "kind": "workbench"},
+      "method": "raw", "duration": 60,
+      "cost": {"mat_lumber": 6, "mat_scrap_metal": 4, "mat_hardware": 6},
+      "recipe": {"basic": true},
+      "variants": {
+        "worn": {"name": "Worn timber", "overrides": {}},
+        "dark": {"name": "Dark timber", "overrides": {"wood": "wood_dark"}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [2.0, 0.7], "height": 0.94, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3, "clearance": {"depth": 0.8},
+        "supports": [{"type": "tabletop", "size": [1.8, 0.6], "center": [0, 0], "top": 0.94}]},
+      "capabilities": [{"type": "crafting", "tier": 1, "title": "Workbench"}],
+      "upgrades": [
+        {"id": "workbench_improved", "target": "workbench_improved", "name": "Improve the bench", "duration": 60,
+          "cost": {"mat_scrap_metal": 6, "mat_hardware": 6, "ind_gears": 1}}
+      ]
+    },
+    "workbench_improved": {
+      "name": "Improved Workbench", "category": "workshop",
+      "desc": "A reinforced bench with a tool rack and a heavier top. Reached by improving a workbench.",
+      "model": {"prop": "scavenger_workbench", "kind": "scavenger_workbench"},
+      "method": "upgrade_only", "duration": 60,
+      "cost": {"mat_scrap_metal": 6, "mat_hardware": 6, "ind_gears": 1},
+      "recipe": {"basic": true},
+      "variants": {
+        "worn": {"name": "Worn timber", "overrides": {}},
+        "dark": {"name": "Dark timber", "overrides": {"wood": "wood_dark"}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [2.04, 0.9], "height": 1.61, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3, "clearance": {"depth": 0.8},
+        "supports": [{"type": "tabletop", "size": [1.8, 0.7], "center": [0, 0], "top": 0.94}]},
+      "capabilities": [{"type": "crafting", "tier": 2, "title": "Improved workbench"}],
+      "storage_note": "none"
+    },
+    "personal_computer": {
+      "name": "Personal Computer", "category": "electronics",
+      "desc": "A salvaged monitor, board and drive wired into one working machine. Sits on a table or bench.",
+      "model": {"custom": "personal_computer"},
+      "method": "components", "duration": 120,
+      "cost": {"elec_board": 1, "elec_drive": 1, "ind_wire": 1, "mat_scrap_metal": 2},
+      "recipe": {"basic": true},
+      "variants": {
+        "tan": {"name": "Beige casing", "overrides": {}},
+        "grey": {"name": "Grey casing", "overrides": {"polymer_tan": "plastic_grey"}}
+      },
+      "placement": {"category": "decorative", "surface": "support", "mounts": ["tabletop"], "footprint": [0.5, 0.45], "height": 0.45, "rot_step": 15, "grid": 0.05},
+      "capabilities": [{"type": "computer", "title": "Personal computer"}]
+    },
+    "ceiling_light": {
+      "name": "Ceiling Light", "category": "lighting",
+      "desc": "A caged lamp bolted to the ceiling. Lights the whole room, and it switches on and off.",
+      "model": {"custom": "ceiling_light"},
+      "method": "raw", "duration": 15,
+      "cost": {"mat_scrap_metal": 1, "ind_fuse": 1},
+      "recipe": {"basic": true},
+      "variants": {
+        "warm": {"name": "Warm bulb", "overrides": {}},
+        "cool": {"name": "Cool white", "overrides": {"light_warm": "light_cool"}, "light_color": "#d6f2ea"}
+      },
+      "placement": {"category": "decorative", "surface": "ceiling", "footprint": [0.4, 0.4], "height": 0.2, "rot_step": 15, "grid": 0.25},
+      "capabilities": [{"type": "light", "color": "#ffd9a0", "energy": 2.4, "range": 9.0, "offset": [0, -0.25, 0]}]
+    },
+    "radio_set": {
+      "name": "Field Radio Set", "category": "electronics",
+      "desc": "A long-range transceiver on a tuned antenna lead. Needs a recovered blueprint to build.",
+      "model": {"prop": "field_radio", "kind": "field_radio"},
+      "method": "blueprint", "duration": 120,
+      "cost": {"elec_radio": 1, "mat_lumber": 2, "ind_cell": 1, "mat_hardware": 4},
+      "recipe": {"basic": false, "blueprint": "bp_radio_set"},
+      "variants": {"olive": {"name": "Olive drab", "overrides": {}}},
+      "placement": {"category": "decorative", "surface": "support", "mounts": ["tabletop", "shelf"], "footprint": [0.48, 0.3], "height": 0.3, "rot_step": 15, "grid": 0.05},
+      "capabilities": [{"type": "radio", "title": "Field radio set"}]
+    },
+    "diagnostic_station": {
+      "name": "Diagnostic Station", "category": "medical",
+      "desc": "A recovered diagnostic terminal restored to working order. Needs the damaged unit and replacement parts.",
+      "model": {"prop": "diagnostic_terminal", "kind": "terminal"},
+      "method": "restoration", "duration": 120,
+      "cost": {"eq_damaged_terminal": 1, "elec_board": 1, "ind_wire": 1},
+      "recipe": {"basic": true},
+      "variants": {"grey": {"name": "Grey casing", "overrides": {}}},
+      "placement": {"category": "decorative", "surface": "support", "mounts": ["tabletop"], "footprint": [0.52, 0.42], "center": [0, 0.12], "height": 0.49, "rot_step": 15, "grid": 0.05},
+      "capabilities": [{"type": "medical", "title": "Diagnostic station"}],
+      "requires": {"extracts": 1}
+    },
+    "steel_locker": {
+      "name": "Steel Locker", "category": "storage",
+      "desc": "A military surplus locker, bought from the settlement's quartermaster. Comes assembled.",
+      "model": {"prop": "military_locker", "kind": "military_locker"},
+      "method": "purchase_only", "duration": 0,
+      "cost": {},
+      "recipe": {"basic": true},
+      "variants": {
+        "olive": {"name": "Olive drab", "overrides": {}},
+        "grey": {"name": "Grey steel", "overrides": {"metal_olive": "metal_grey"}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [0.65, 0.62], "height": 1.9, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3, "clearance": {"depth": 0.7}},
+      "capabilities": [{"type": "storage", "w": 5, "h": 8, "title": "Steel locker"}],
+      "trader": {"shop": "Materials", "price": 2400}
+    }
+  }
+}

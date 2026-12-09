@@ -504,6 +504,44 @@
       "name": "Gear Assembly", "short": "GEAR", "category": "industrial", "w": 2, "h": 2, "weight": 2.8, "value": 320, "rarity": "common",
       "desc": "Machined transmission parts from warehouse handling equipment."
     },
+    "mat_lumber": {
+      "name": "Salvaged Lumber", "short": "WOOD", "category": "material", "w": 2, "h": 1, "weight": 2.0, "value": 40, "rarity": "common", "stack": 10,
+      "desc": "Planks and beams pulled from collapsed buildings. Good for furniture and frames."
+    },
+    "mat_scrap_metal": {
+      "name": "Scrap Metal", "short": "SCRAP", "category": "material", "w": 1, "h": 1, "weight": 2.5, "value": 45, "rarity": "common", "stack": 10,
+      "desc": "Cut sheet and tube. Cabinets, brackets and machine frames start here."
+    },
+    "mat_hardware": {
+      "name": "Fasteners & Hardware", "short": "BOLTS", "category": "material", "w": 1, "h": 1, "weight": 0.3, "value": 12, "rarity": "common", "stack": 20,
+      "desc": "Screws, bolts, hinges and brackets in a rattling tin."
+    },
+    "mat_fabric": {
+      "name": "Salvaged Fabric", "short": "CLOTH", "category": "material", "w": 1, "h": 1, "weight": 0.4, "value": 25, "rarity": "common", "stack": 10,
+      "desc": "Canvas, wool and tarp, cut to usable lengths."
+    },
+    "mat_paint": {
+      "name": "Paint Tin", "short": "PAINT", "category": "material", "w": 1, "h": 1, "weight": 1.0, "value": 60, "rarity": "uncommon", "stack": 5,
+      "desc": "Half a tin of industrial enamel. Enough to change how a room feels."
+    },
+    "mat_cement": {
+      "name": "Cement Mix", "short": "CEMENT", "category": "material", "w": 2, "h": 1, "weight": 5.0, "value": 50, "rarity": "common", "stack": 5,
+      "desc": "A dry bag of cement and sand. Seals floors and sets tile."
+    },
+    "mat_panel": {
+      "name": "Wall Panels", "short": "PANEL", "category": "material", "w": 2, "h": 1, "weight": 3.0, "value": 80, "rarity": "uncommon", "stack": 10,
+      "desc": "Prefabricated steel and composite panels from a stripped facility."
+    },
+    "eq_damaged_terminal": {
+      "name": "Damaged Diagnostic Terminal", "short": "DMG TERM", "category": "material", "w": 2, "h": 2, "weight": 6.0, "value": 300, "rarity": "rare",
+      "desc": "A cracked MedTac terminal. The frame and screen can be restored in a bunker workshop with replacement parts.",
+      "tags": ["restorable"]
+    },
+    "bp_radio_set": {
+      "name": "Blueprint: Field Radio Set", "short": "BP RADIO", "category": "blueprint", "w": 1, "h": 1, "weight": 0.1, "value": 600, "rarity": "rare",
+      "desc": "Water-stained plans for a long-range radio set. Study it at the bunker to learn the build.",
+      "blueprint": {"recipe": "radio_set"}
+    },
     "ind_fuse": {
       "name": "Relay Fuse", "short": "FUSE", "category": "industrial", "w": 1, "h": 1, "weight": 0.2, "value": 150, "rarity": "uncommon",
       "desc": "High-current relay fuse. Fits the campus switchgear. Restoring power could light the helipad beacon.",

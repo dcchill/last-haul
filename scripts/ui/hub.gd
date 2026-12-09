@@ -224,6 +224,28 @@ func _build_trader() -> void:
 			b.disabled = Profile.currency < price
 			h.add_child(b)
 			buy.add_child(h)
+	for shop: String in ([active_shop] if active_shop != "" else Trading.SHOPS.keys()):
+		var pieces := Trading.furniture(shop)
+		if pieces.is_empty():
+			continue
+		var fbox := UITheme.window(buy_col, "%s: furniture (delivered packed)" % Trading.SHOPS[shop], Vector2(610, 0))
+		for fid: String in pieces:
+			var fdef := BuildDefs.buildable(fid)
+			var fh := HBoxContainer.new()
+			var fl := UITheme.label(String(fdef.name), 14)
+			fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			fl.tooltip_text = String(fdef.get("desc", ""))
+			fl.mouse_filter = Control.MOUSE_FILTER_PASS
+			fh.add_child(fl)
+			var fcost := Trading.furniture_price(fid)
+			var fp := UITheme.label(UITheme.money(fcost), 14, UITheme.DIM)
+			fp.custom_minimum_size.x = 136
+			fp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			fh.add_child(fp)
+			var fb := UITheme.button("Buy", _buy_furniture.bind(shop, fid), 70)
+			fb.disabled = Profile.currency < fcost
+			fh.add_child(fb)
+			fbox.add_child(fh)
 	var sell := UITheme.window(cols, "Sell from stash (60% of value)", Vector2(500, 0))
 	(sell.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	(sell.get_parent() as Control).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -252,6 +274,12 @@ func _buy(id: String) -> void:
 				break
 	var why := Trading.buy(shop, id)
 	_say(why if why != "" else "Bought %s" % ItemDB.display_name(id), "warn" if why != "" else "good")
+	Sfx.ui("ui_error" if why != "" else "ui_buy")
+	refresh()
+
+func _buy_furniture(shop: String, id: String) -> void:
+	var why := Trading.buy_furniture(shop, id)
+	_say(why if why != "" else "Bought %s. Place it from build mode (U, then Tab)." % String(BuildDefs.buildable(id).name), "warn" if why != "" else "good")
 	Sfx.ui("ui_error" if why != "" else "ui_buy")
 	refresh()
 

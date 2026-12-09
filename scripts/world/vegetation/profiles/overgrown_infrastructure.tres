@@ -1,0 +1,10 @@
+﻿[gd_resource type="Resource" script_class="VegetationProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/vegetation/vegetation_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+candidates_per_square_metre = 0.7
+noise_frequency = 0.09
+minimum_density = 0.03
+maximum_density = 0.9

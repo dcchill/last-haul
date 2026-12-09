@@ -10,6 +10,7 @@ const CATEGORY_LABEL := {
 	"armor": "Armor", "rig": "Chest Rig", "backpack": "Backpack", "electronics": "Electronics",
 	"industrial": "Industrial", "biological": "Biological", "valuable": "Valuable",
 	"clothing": "Clothing", "food": "Food & Water", "maintenance": "Weapon Maintenance", "case": "Thermal Case", "book": "Training Volume", "part": "Weapon Part", "helmet": "Helmet",
+	"material": "Construction Material", "blueprint": "Blueprint",
 }
 const CATEGORY_COLOR := {
 	"weapon": Color(0.36, 0.38, 0.34), "ammo": Color(0.55, 0.45, 0.22), "medical": Color(0.62, 0.62, 0.58),
@@ -17,6 +18,7 @@ const CATEGORY_COLOR := {
 	"backpack": Color(0.40, 0.36, 0.26), "electronics": Color(0.24, 0.34, 0.42), "industrial": Color(0.52, 0.34, 0.20),
 	"biological": Color(0.50, 0.18, 0.20), "valuable": Color(0.58, 0.50, 0.24),
 	"clothing": Color(0.34, 0.36, 0.46), "food": Color(0.46, 0.44, 0.24), "maintenance": Color(0.42, 0.40, 0.36), "case": Color(0.28, 0.42, 0.50), "book": Color(0.44, 0.36, 0.28), "part": Color(0.36, 0.38, 0.40), "helmet": Color(0.36, 0.40, 0.30),
+	"material": Color(0.46, 0.38, 0.28), "blueprint": Color(0.28, 0.40, 0.52),
 }
 const RARITY_COLOR := {
 	"common": Color(0.62, 0.62, 0.58), "uncommon": Color(0.48, 0.66, 0.40),

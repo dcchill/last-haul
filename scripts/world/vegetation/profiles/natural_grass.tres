@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="VegetationProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/vegetation/vegetation_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+candidates_per_square_metre = 0.8
+noise_frequency = 0.06
+noise_octaves = 3
+minimum_density = 0.08
+maximum_density = 0.85
+boundary_distance = 5.0
+item_kinds = PackedStringArray("grass_tuft")
+item_weights = PackedFloat32Array(1)
+render_distance = 60.0

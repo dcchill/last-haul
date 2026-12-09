@@ -82,6 +82,28 @@ static func buy(shop: String, id: String) -> String:
 	Profile.save()
 	return ""
 
+## Packed furniture a shop sells. Buying one grants a placeable entitlement for the bunker,
+## not the recipe and not the materials. Definitions live in data/build/buildables.json.
+static func furniture(shop: String) -> Array:
+	var out := []
+	for id in BuildDefs.buildable_ids():
+		if String(BuildDefs.buildable(id).get("trader", {}).get("shop", "")) == shop:
+			out.append(id)
+	return out
+
+static func furniture_price(id: String) -> int:
+	return int(BuildDefs.buildable(id).get("trader", {}).get("price", -1))
+
+static func buy_furniture(shop: String, id: String) -> String:
+	if not id in furniture(shop):
+		return "This shop does not sell that"
+	var cost := furniture_price(id)
+	if cost < 0 or not Profile.can_afford(cost):
+		return "Not enough scrip"
+	Profile.spend(cost)
+	var r := BuildService.new(Profile).grant_owned(id)
+	return "" if r.ok else String(r.reason)
+
 static func sell(stack: ItemStack) -> int:
 	if stack == null or not Profile.stash.contains(stack):
 		return 0

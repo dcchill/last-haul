@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "finishes": {
+    "bare_concrete": {"name": "Bare concrete", "categories": ["wall", "floor", "ceiling"], "material": "", "default": true, "duration": 0, "cost_per_m2": {}},
+    "exposed_brick": {"name": "Exposed brick", "categories": ["wall"], "material": "brick", "duration": 30, "cost_per_m2": {"mat_cement": 0.1, "mat_hardware": 0.2}},
+    "painted_brick": {"name": "Painted brick", "categories": ["wall"], "material": "brick_pale", "duration": 30, "cost_per_m2": {"mat_paint": 0.1}},
+    "painted_concrete": {"name": "Painted concrete", "categories": ["wall", "ceiling"], "material": "plaster_green", "duration": 20, "cost_per_m2": {"mat_paint": 0.1},
+      "variants": {"green": {"name": "Institutional green", "material": "plaster_green"}, "grey": {"name": "Pale grey", "material": "plaster"}}},
+    "industrial_paneling": {"name": "Industrial paneling", "categories": ["wall"], "material": "metal_galv", "duration": 45, "cost_per_m2": {"mat_panel": 0.15, "mat_hardware": 0.3}},
+    "sealed_concrete": {"name": "Sealed concrete", "categories": ["floor"], "material": "concrete_panel", "duration": 20, "cost_per_m2": {"mat_cement": 0.1}},
+    "industrial_tile": {"name": "Industrial tile", "categories": ["floor", "wall"], "material": "tile", "duration": 45, "cost_per_m2": {"mat_cement": 0.1, "mat_panel": 0.1}},
+    "rubber_flooring": {"name": "Rubber flooring", "categories": ["floor"], "material": "rubber", "duration": 30, "cost_per_m2": {"mat_fabric": 0.2}},
+    "wood_flooring": {"name": "Plank flooring", "categories": ["floor"], "material": "wood_floor", "duration": 45, "cost_per_m2": {"mat_lumber": 0.2, "mat_hardware": 0.2}},
+    "ceiling_panels": {"name": "Ceiling panels", "categories": ["ceiling"], "material": "metal_white", "duration": 30, "cost_per_m2": {"mat_panel": 0.1, "mat_hardware": 0.1}}
+  }
+}

@@ -14,6 +14,13 @@ var active_service := ""
 var shopkeepers: Array[ScavModel] = []
 var targets: Dictionary = {}
 var save_error := ""
+var build_service: BuildService
+var build_world: BuildWorld
+var build_mode: BuildMode
+var build_ui: BuildUI
+var build_hud: BuildHud
+var build_thumbs: BuildThumbs
+var _labels_hidden := false
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -71,7 +78,9 @@ func _ready() -> void:
 	buttons.add_child(UITheme.label("BUNKER", 24, UITheme.ACCENT))
 	buttons.add_child(UITheme.button("Resume", close_service, 360))
 	buttons.add_child(UITheme.button("Save & Return to Main Menu", _return_to_menu, 360))
+	buttons.add_child(UITheme.button("Bunker storage", open_build_storage, 360))
 	pause_menu.hide()
+	_setup_build(layer)
 	layer.move_child(hint, -1)
 	if initial_tab != "":
 		open_service("Medical" if initial_tab == "medical" else initial_tab)
@@ -81,6 +90,48 @@ func _ready() -> void:
 		open_service("quarters")
 	else:
 		_set_ui(false)
+
+## Builds the construction system: service, world pieces, build mode and its windows.
+func _setup_build(layer: CanvasLayer) -> void:
+	build_service = BuildService.new(Profile)
+	build_world = BuildWorld.new()
+	build_world.name = "BuildWorld"
+	add_child(build_world)
+	build_world.setup(build_service, bunker, player)
+	build_mode = BuildMode.new()
+	build_mode.name = "BuildMode"
+	add_child(build_mode)
+	build_mode.setup(player, build_world, build_service)
+	build_thumbs = BuildThumbs.new()
+	build_thumbs.name = "BuildThumbs"
+	add_child(build_thumbs)
+	build_hud = BuildHud.new()
+	build_hud.name = "BuildHud"
+	layer.add_child(build_hud)
+	build_hud.setup(build_mode, build_service, build_thumbs)
+	build_ui = BuildUI.new()
+	layer.add_child(build_ui)
+	build_ui.setup(build_service, build_mode, build_world, build_thumbs)
+	build_ui.said.connect(func(text: String): build_hud.toast(text, "info"))
+	build_world.message.connect(func(text: String):
+		build_hud.toast(text, "good" if text.begins_with("Finished") or text.begins_with("Upgrade finished") or text.begins_with("Finish applied") else "info")
+		if text.begins_with("Finished") or text.begins_with("Upgrade finished") or text.begins_with("Finish applied"):
+			build_mode.cue.emit("finish"))
+	build_mode.catalog_requested.connect(build_ui.open_catalog)
+	build_mode.manage_requested.connect(build_ui.open_manage)
+	build_world.open_storage_requested.connect(build_ui.open_container)
+	build_world.panel_requested.connect(build_ui.open_text)
+	build_ui.opened.connect(func():
+		build_mode.ui_open = true
+		_set_ui(true))
+	build_ui.closed.connect(func():
+		build_mode.ui_open = false
+		if not services.visible and not pause_menu.visible:
+			_set_ui(false))
+
+func open_build_storage() -> void:
+	pause_menu.hide()
+	build_ui.open_storage()
 
 func _target(id: String, title: String, position_in_bunker: Vector3) -> Area3D:
 	var target := Interaction.new()
@@ -96,7 +147,14 @@ func _process(dt: float) -> void:
 	for model in shopkeepers:
 		model.animate(dt, 0.0, Vector3.ZERO)
 	reticle.visible = not player.ui_open
-	hint.visible = not player.ui_open or save_error != ""
+	if build_hud != null:
+		build_hud.visible = build_mode.active and not player.ui_open
+	var building: bool = build_mode != null and build_mode.active and not player.ui_open
+	hint.visible = (not player.ui_open and not building) or save_error != ""
+	if building != _labels_hidden:
+		_labels_hidden = building
+		for t in targets.values():
+			(t as Node3D).visible = not building
 	hint.text = "BUNKER  |  %s  |  %s  |  Tab/I: inventory  |  Esc: menu" % [UITheme.money(Profile.currency), player.focus_prompt if player.focus_prompt != "" else "WASD: walk"]
 	if save_error != "":
 		hint.text = save_error
@@ -110,6 +168,16 @@ func _input(event: InputEvent) -> void:
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit or focus is TextEdit:
 		return
+	if build_ui != null:
+		if build_ui.is_open():
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				build_ui.close()
+			return
+		build_mode.ui_open = player.ui_open
+		if build_mode.handle_input(event):
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("inventory"):
 		get_viewport().set_input_as_handled()
 		if services.visible and active_service == "inventory":
@@ -158,4 +226,3 @@ func _return_to_menu() -> void:
 		Game.goto_menu()
 	else:
 		save_error = "Could not save. Resume and try again."
-

@@ -197,6 +197,37 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 			mk.box("plastic_white", Vector3(0, 0.04, 0), Vector3(0.24, 0.08, 0.18), 0.02)
 			mk.box("screen", Vector3(0, 0.081, -0.02), Vector3(0.14, 0.002, 0.09))
 			mk.box("medical_red", Vector3(0.09, 0.081, 0.06), Vector3(0.02, 0.004, 0.02))
+		"mat_lumber":
+			mk.box("wood", Vector3(0, 0.02, 0), Vector3(0.34, 0.04, 0.09), 0.004)
+			mk.box("wood", Vector3(0.01, 0.06, 0.01), Vector3(0.32, 0.04, 0.09), 0.004)
+			mk.box("wood", Vector3(-0.01, 0.1, -0.005), Vector3(0.34, 0.04, 0.09), 0.004)
+		"mat_scrap_metal":
+			mk.box("steel", Vector3(0, 0.01, 0), Vector3(0.26, 0.02, 0.18), 0.002)
+			mk.box("rust", Vector3(0.02, 0.03, 0.01), Vector3(0.22, 0.02, 0.15), 0.002)
+			mk.box("steel_dark", Vector3(-0.01, 0.05, -0.01), Vector3(0.18, 0.02, 0.12), 0.002)
+		"mat_hardware":
+			mk.box("cardboard", Vector3(0, 0.03, 0), Vector3(0.16, 0.06, 0.1), 0.005)
+			mk.cyl("steel", Vector3(-0.03, 0.065, 0), 0.012, 0.01, 6)
+			mk.cyl("brass", Vector3(0.03, 0.065, 0.01), 0.012, 0.01, 6)
+		"mat_fabric":
+			mk.cyl("fabric_tan", Vector3(0, 0.06, 0), 0.06, 0.28, 12, Vector3.RIGHT)
+		"mat_paint":
+			mk.cyl("metal_grey", Vector3(0, 0.07, 0), 0.075, 0.14, 12)
+			mk.cyl("steel", Vector3(0, 0.145, 0), 0.078, 0.01, 12)
+			mk.cyl("medical_red", Vector3(0, 0.07, 0), 0.077, 0.04, 12)
+		"mat_cement":
+			mk.box("fabric_tan", Vector3(0, 0.05, 0), Vector3(0.3, 0.1, 0.2), 0.03)
+			mk.box("rubber", Vector3(0, 0.085, 0), Vector3(0.2, 0.004, 0.1))
+		"mat_panel":
+			mk.box("metal_grey", Vector3(0, 0.01, 0), Vector3(0.34, 0.02, 0.24), 0.002)
+			mk.box("steel", Vector3(0.01, 0.03, 0.01), Vector3(0.3, 0.02, 0.2), 0.002)
+		"eq_damaged_terminal":
+			mk.box("plastic_white", Vector3(0, 0.09, 0), Vector3(0.24, 0.18, 0.2), 0.02)
+			mk.box("screen", Vector3(0, 0.1, 0.101), Vector3(0.17, 0.1, 0.004))
+			mk.box("rust", Vector3(0.09, 0.03, 0.101), Vector3(0.05, 0.05, 0.004))
+		"bp_radio_set":
+			mk.box("plastic_blue", Vector3(0, 0.004, 0), Vector3(0.12, 0.008, 0.16), 0.002)
+			mk.box("plastic_white", Vector3(0, 0.009, 0), Vector3(0.09, 0.002, 0.12))
 		"ind_wire":
 			mk.cyl("wood", Vector3(0, 0.1, 0), 0.12, 0.02, 10, Vector3.FORWARD)
 			mk.push_at(Vector3(0, 0, 0.12))

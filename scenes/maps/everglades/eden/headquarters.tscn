@@ -1,41 +1,40 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bdhruiwvlmyyq"]
 
-[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_73siu"]
-[ext_resource type="Script" path="res://scripts/world/map/map_door.gd" id="2_5m4j7"]
-[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="3_k3odi"]
-[ext_resource type="Script" path="res://scripts/world/map/map_fitting.gd" id="4_1xdsk"]
-[ext_resource type="Script" path="res://scripts/world/map/map_furniture.gd" id="4_wqbqj"]
-[ext_resource type="Script" path="res://scripts/world/map/map_sign.gd" id="5_7f6af"]
-[ext_resource type="Script" path="res://scripts/world/map/map_record.gd" id="6_6vx6g"]
+[ext_resource type="Script" uid="uid://16jdgda3oupt" path="res://scripts/world/map/map_building.gd" id="1_73siu"]
+[ext_resource type="Script" uid="uid://clb8rd048y8cj" path="res://scripts/world/map/map_door.gd" id="2_5m4j7"]
+[ext_resource type="Script" uid="uid://cp10wpqs7x2fu" path="res://scripts/world/map/map_prop.gd" id="3_k3odi"]
+[ext_resource type="Script" uid="uid://cnxyqkjn21xcw" path="res://scripts/world/map/map_fitting.gd" id="4_1xdsk"]
+[ext_resource type="Script" uid="uid://dmqpo2flau020" path="res://scripts/world/map/map_furniture.gd" id="4_wqbqj"]
+[ext_resource type="Script" uid="uid://cipqv4iyb4emp" path="res://scripts/world/map/map_sign.gd" id="5_7f6af"]
+[ext_resource type="Script" uid="uid://gylwvxdamrl7" path="res://scripts/world/map/map_record.gd" id="6_6vx6g"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_reception_1100_6_1000_1.res" id="6_tusyi"]
-[ext_resource type="Script" path="res://scripts/world/map/map_search.gd" id="7_d8hcx"]
-[ext_resource type="Script" path="res://scripts/world/map/map_spawn.gd" id="8_udf8v"]
-[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_reception_940_6_900_1.res" id="9_7ixm0"]
-[ext_resource type="Script" path="res://scripts/world/map/map_contamination.gd" id="9_e1unn"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/leak_stain.png" id="10_043ee"]
+[ext_resource type="Script" uid="uid://bc7m2udygpwan" path="res://scripts/world/map/map_search.gd" id="7_d8hcx"]
+[ext_resource type="Script" uid="uid://c8co3r2hftneq" path="res://scripts/world/map/map_spawn.gd" id="8_udf8v"]
+[ext_resource type="Script" uid="uid://bcgbtq0fdyj3g" path="res://scripts/world/map/map_contamination.gd" id="9_e1unn"]
+[ext_resource type="Texture2D" uid="uid://c6kmxa0ufyl0y" path="res://assets/textures/decals/leak_stain.png" id="10_043ee"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_seat_1700_6_800_1.res" id="10_43mkq"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/drips.png" id="11_mddk5"]
+[ext_resource type="Texture2D" uid="uid://b6mnmumjth4qg" path="res://assets/textures/decals/drips.png" id="11_mddk5"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_seat_900_6_m320_1.res" id="11_tjexh"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_potbench_m2900_6_m1000_1.res" id="12_82xia"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/drips_b.png" id="12_mf887"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/blood_smear.png" id="13_1yqrd"]
+[ext_resource type="Texture2D" uid="uid://dq3ja4oso5jih" path="res://assets/textures/decals/drips_b.png" id="12_mf887"]
+[ext_resource type="Texture2D" uid="uid://dqxewyfxt81v8" path="res://assets/textures/decals/blood_smear.png" id="13_1yqrd"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_potbench_m2500_6_m1000_1.res" id="14_kf1qi"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/blood_pool.png" id="14_l1k7p"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/grime_patch.png" id="15_vgdo1"]
+[ext_resource type="Texture2D" uid="uid://kxb0k6bmnexx" path="res://assets/textures/decals/blood_pool.png" id="14_l1k7p"]
+[ext_resource type="Texture2D" uid="uid://c4bck7mjcxn65" path="res://assets/textures/decals/grime_patch.png" id="15_vgdo1"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_cabinets_m3130_6_m500_1.res" id="16_q3t0r"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/streaks.png" id="16_wxt7v"]
+[ext_resource type="Texture2D" uid="uid://dgttw646lmqms" path="res://assets/textures/decals/streaks.png" id="16_wxt7v"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_potbench_m2600_6_m1440_1.res" id="17_glbkb"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_steelbench_m1800_6_m1440_1.res" id="18_2ixme"]
-[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="18_2jud7"]
+[ext_resource type="Script" uid="uid://bc10yld0ssy4j" path="res://scripts/world/map/map_mesh.gd" id="18_2jud7"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_steelbench_m1750_6_m1100_1.res" id="19_f1qa4"]
-[ext_resource type="Script" path="res://scripts/world/map/map_kit.gd" id="19_is7qj"]
+[ext_resource type="Script" uid="uid://bmacq0i3cyi5q" path="res://scripts/world/map/map_kit.gd" id="19_is7qj"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_jarshelf_m2030_6_m420_1.res" id="20_1sihk"]
-[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="21_pvbr7"]
+[ext_resource type="Script" uid="uid://bfmm70kraoqs8" path="res://scripts/world/map/map_room.gd" id="21_pvbr7"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_fridges_m1740_6_m380_1.res" id="21_wry31"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_labbench_m1200_6_m1000_1.res" id="22_0wax2"]
-[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="22_oaerk"]
+[ext_resource type="Script" uid="uid://cnkl3ujn0ktjv" path="res://scripts/world/map/map_landmark.gd" id="22_oaerk"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_labbench_m840_6_m1000_1.res" id="23_2hwv6"]
-[ext_resource type="Script" path="res://scripts/world/flicker.gd" id="23_c1siy"]
+[ext_resource type="Script" uid="uid://cigj78xeuyggr" path="res://scripts/world/flicker.gd" id="23_c1siy"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/hq_ground.res" id="24_4b5wg"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_fridges_m1440_6_m540_1.res" id="24_4yp73"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/hq_upper.res" id="25_1kmy3"]
@@ -176,9 +175,6 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7ixm0"]
 size = Vector3(4, 1.1, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_43mkq"]
-size = Vector3(1.6, 1.1, 0.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tjexh"]
 size = Vector3(2.6, 0.5, 0.7)
@@ -3552,7 +3548,7 @@ kit_leaf = "security"
 [node name="Door23" type="Node3D" parent="DoorsGround" unique_id=1497426337]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 39, 0.06, 3.875)
 script = ExtResource("2_5m4j7")
-width = 1.5500000000000003
+width = 1.5500000000000005
 height = 2.12
 material = "metal"
 open = true
@@ -3620,7 +3616,7 @@ kit_leaf = "glazed"
 [node name="Door8" type="Node3D" parent="DoorsUpper" unique_id=1482667280]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 4.24, -4.025)
 script = ExtResource("2_5m4j7")
-width = 1.5500000000000003
+width = 1.5500000000000005
 height = 2.12
 open = true
 kit_leaf = "glazed"
@@ -3651,7 +3647,7 @@ kit_leaf = "glazed"
 [node name="Door12" type="Node3D" parent="DoorsUpper" unique_id=451989005]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2, 4.24, 3.975)
 script = ExtResource("2_5m4j7")
-width = 1.5500000000000003
+width = 1.5500000000000005
 height = 2.12
 open = true
 kit_leaf = "glazed"
@@ -3667,7 +3663,7 @@ kit_leaf = "glazed"
 [node name="Door14" type="Node3D" parent="DoorsUpper" unique_id=80093260]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22, 4.24, -4.775)
 script = ExtResource("2_5m4j7")
-width = 1.5500000000000003
+width = 1.5500000000000005
 height = 2.12
 open = true
 kit_leaf = "glazed"
@@ -4241,7 +4237,7 @@ metadata/gen_id = "Planting|grass_tuft|2100,444,1730#1"
 [node name="Furnishings" type="Node3D" parent="." unique_id=1235249353]
 
 [node name="Reception" type="Node3D" parent="Furnishings" unique_id=889846343]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.06, 10)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.9753447, 0.029727038, 6.377581)
 script = ExtResource("4_1xdsk")
 metadata/_edit_group_ = true
 metadata/gen_id = "reception_1100_6_1000#1"
@@ -4266,39 +4262,6 @@ shape = SubResource("BoxShape3D_7ixm0")
 [node name="Mesh" type="MeshInstance3D" parent="Furnishings/Reception" unique_id=226934181]
 cast_shadow = 0
 mesh = ExtResource("6_tusyi")
-script = ExtResource("18_2jud7")
-
-[node name="Sign45" type="Label3D" parent="Furnishings/Reception" unique_id=513245878]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.52000046)
-visibility_range_end = 40.0
-pixel_size = 0.0032
-modulate = Color(0.86, 0.9, 0.84, 1)
-text = "RECEPTION"
-font_size = 64
-outline_size = 0
-script = ExtResource("5_7f6af")
-plate = "pbr_plastic_white@dirty"
-metadata/gen_id = "Signs|RECEPTION|1100,84,1052#1"
-
-[node name="Reception2" type="Node3D" parent="Furnishings" unique_id=2059824914]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.4, 0.06, 9)
-script = ExtResource("4_1xdsk")
-metadata/_edit_group_ = true
-metadata/gen_id = "reception_940_6_900#1"
-
-[node name="Body_plank" type="StaticBody3D" parent="Furnishings/Reception2" unique_id=247717573]
-collision_mask = 0
-metadata/surface = "wood"
-metadata/pen_resist = 16.0
-metadata/thickness = 0.14
-
-[node name="Box0" type="CollisionShape3D" parent="Furnishings/Reception2/Body_plank" unique_id=490899481]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
-shape = SubResource("BoxShape3D_43mkq")
-
-[node name="Mesh" type="MeshInstance3D" parent="Furnishings/Reception2" unique_id=97522410]
-cast_shadow = 0
-mesh = ExtResource("9_7ixm0")
 script = ExtResource("18_2jud7")
 
 [node name="Seat" type="Node3D" parent="Furnishings" unique_id=834863921]
@@ -7122,22 +7085,6 @@ cast_shadow = 0
 mesh = ExtResource("104_iqaxg")
 script = ExtResource("18_2jud7")
 
-[node name="Sign5" type="Label3D" parent="Furnishings/Whiteboard" unique_id=374846718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03700018)
-visibility_range_end = 25.0
-pixel_size = 0.0022
-modulate = Color(0.1, 0.16, 0.2, 1)
-text = "SURVEYS SUSPENDED
-DO NOT HANDLE WILDLIFE
-DOUBLE BAG EVERYTHING"
-font_size = 64
-outline_size = 0
-script = ExtResource("5_7f6af")
-plate = "pbr_plastic_white@dirty"
-metadata/gen_id = "Signs|SURVEYS SUSPENDED
-DO NOT HANDLE WILDLIFE
-DOUBLE BAG EVERYTHING|-487,166,-798#1"
-
 [node name="Chart" type="Node3D" parent="Furnishings" unique_id=1808268360]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8, 1.66, -1.595)
 script = ExtResource("4_1xdsk")
@@ -7845,20 +7792,8 @@ script = ExtResource("5_7f6af")
 plate = "pbr_plastic_white@dirty"
 metadata/gen_id = "Signs|PROJECT EDEN|610,341,600#1"
 
-[node name="Sign2" type="Label3D" parent="Signs" unique_id=1546134015]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.101, 2.94, 6)
-visibility_range_end = 60.0
-pixel_size = 0.0034
-modulate = Color(0.1, 0.17, 0.13, 1)
-text = "GIVING NATURE A SECOND CHANCE"
-font_size = 64
-outline_size = 0
-script = ExtResource("5_7f6af")
-plate = "pbr_plastic_white@dirty"
-metadata/gen_id = "Signs|GIVING NATURE A SECOND CHANCE|610,294,600#1"
-
 [node name="Sign3" type="Label3D" parent="Signs" unique_id=234999300]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.132, 1.81, 3.6)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.132, 1.8, 3.6)
 visibility_range_end = 35.0
 pixel_size = 0.0017
 modulate = Color(0.1, 0.16, 0.13, 1)
@@ -7875,7 +7810,7 @@ EAST WING AND OBSERVATION WARD  >
 OPERATIONS CENTER  UPSTAIRS|613,181,360#1"
 
 [node name="Sign4" type="Label3D" parent="Signs" unique_id=142141348]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.132, 1.66, 9.4)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.132, 1.8, 9.4)
 visibility_range_end = 35.0
 pixel_size = 0.0011
 modulate = Color(0.1, 0.16, 0.13, 1)
@@ -7919,23 +7854,6 @@ plate = "pbr_plastic_white@dirty"
 plate_size = Vector2(1.2, 0.25664)
 metadata/gen_id = "Signs|DECONTAMINATE BOOTS
 AND WADERS BEFORE ENTRY|350,171,163#1"
-
-[node name="Sign9" type="Label3D" parent="Signs" unique_id=814740262]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -16.56, 1.66, -7.132)
-visibility_range_end = 35.0
-pixel_size = 0.0012
-modulate = Color(0.1, 0.16, 0.13, 1)
-text = "COLD STORE
-POWER FAILED  SPECIMENS THAWED
-MASK BEFORE ENTRY"
-font_size = 64
-outline_size = 0
-script = ExtResource("5_7f6af")
-plate = "pbr_plastic_white@dirty"
-plate_size = Vector2(1.1, 0.34496)
-metadata/gen_id = "Signs|COLD STORE
-POWER FAILED  SPECIMENS THAWED
-MASK BEFORE ENTRY|-1656,166,-713#1"
 
 [node name="Sign10" type="Label3D" parent="Signs" unique_id=800591298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.96, 1.188, 6.107)
@@ -8389,7 +8307,7 @@ territory = 12.0
 chance = 0.5
 
 [node name="Spawn3" type="Node3D" parent="Spawns" unique_id=2049240311]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.06, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.06, 3.8454084)
 script = ExtResource("8_udf8v")
 kinds = PackedStringArray("runner")
 area = "eden"

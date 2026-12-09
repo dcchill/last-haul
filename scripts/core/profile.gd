@@ -5,7 +5,7 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 const DEFAULT_PATH := "user://last_haul_profile.json"
 const STASH_W := 10
 const STASH_H := 18
@@ -34,6 +34,8 @@ var helix_loadout: Array = []
 var discoveries: Array = []
 var flags: Dictionary = {}
 var stats: Dictionary = {}
+## Bunker furniture, containers, recipes, rooms and finishes. See BuildState; saved under "bunker".
+var bunker := BuildState.new()
 var raid_counter := 0
 var raid_in_progress := false
 ## Set on load when the previous session ended mid-raid.
@@ -70,6 +72,7 @@ func new_profile() -> void:
 	helix_loadout = HelixProgression.empty_loadout()
 	discoveries = []
 	flags = {}
+	bunker.reset()
 	stats = {"raids": 0, "extracts": 0, "deaths": 0, "kills": {}, "value_extracted": 0, "best_haul": 0}
 	raid_counter = 0
 	raid_in_progress = false
@@ -270,6 +273,7 @@ func to_dict() -> Dictionary:
 		"stats": stats.duplicate(true),
 		"raid_counter": raid_counter,
 		"raid_in_progress": raid_in_progress,
+		"bunker": bunker.to_dict(),
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -322,6 +326,9 @@ func from_dict(d: Dictionary) -> void:
 	stats = d.get("stats", stats)
 	raid_counter = int(d.get("raid_counter", 0))
 	raid_in_progress = bool(d.get("raid_in_progress", false))
+	# v6 added the bunker. Older saves simply start with an empty one.
+	if d.get("bunker") is Dictionary:
+		bunker.from_dict(d["bunker"])
 	recovered_mia = false
 	# v5 added identity. Older survivors are given one, before an unfinished raid saves.
 	if version < 5:

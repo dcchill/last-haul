@@ -14,6 +14,7 @@ const USAGE := {
 	"give": "give <item_id> [count] - to inventory first, then stash in the bunker",
 	"items": "items [filter] - list item ids",
 	"heal": "heal - full health, no bleeding or injuries",
+	"bunker": "bunker [materials|recipes|furniture|room|complete|inspect|storage|validate|reset] - construction tools",
 	"clear": "clear - empty the console",
 }
 
@@ -164,6 +165,7 @@ func run(line: String) -> String:
 		"give": return _give(args)
 		"items": return _items(args)
 		"heal": return _heal()
+		"bunker": return BuildDev.run(args)
 		"clear":
 			_log.clear()
 			return ""

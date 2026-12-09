@@ -1004,7 +1004,7 @@ func _animate(dt: float) -> void:
 	var e := _ease(ads_t)
 	var hip := 1.0 - e
 	var sight := model.get_node_or_null("Sight") as Marker3D
-	var eye_d: float = {"scope": 0.07, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
+	var eye_d: float = {"scope": 0.05, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
 	var ads_pos := Vector3(0, 0, -eye_d) - (sight.position if sight else Vector3.ZERO)
 	var pos := HIP_POS.lerp(ads_pos, e)
 	var rot := Vector3.ZERO

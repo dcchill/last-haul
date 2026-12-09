@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "note": "Rooms are generated from these parameters by BuildDefs.rooms(). Bounds are the bunker's ConstructionZone markers; walls are the real wall faces probed in the greybox.",
+  "wall_x": [0.15, 7.85],
+  "door_x": 7.85,
+  "marker_x": [0.3, 7.85],
+  "rooms": {
+    "quarters_1": {"name": "Quarters, Level 1", "z": [24.15, 28.85], "floor_y": 4.0, "ceiling_y": 8.0, "entry_door": [25.8, 27.2], "opening_south": [3.1, 4.9], "unlocked": true, "marker": "ConstructionZoneLevel1"},
+    "quarters_2": {"name": "Quarters, Level 2", "z": [29.15, 33.85], "floor_y": 4.0, "ceiling_y": 8.0, "opening_north": [3.1, 4.9], "opening_south": [3.1, 4.9], "unlocked": false, "requires": {"room": "quarters_1", "cost": 6000}, "marker": "ConstructionZoneLevel2", "seal": "PlayerRoomLevel2/ExpansionSeal"},
+    "quarters_3": {"name": "Quarters, Level 3", "z": [34.15, 38.85], "floor_y": 4.0, "ceiling_y": 8.0, "opening_north": [3.1, 4.9], "opening_south": [3.1, 4.9], "unlocked": false, "requires": {"room": "quarters_2", "cost": 9000}, "marker": "ConstructionZoneLevel3", "seal": "PlayerRoomLevel3/ExpansionSeal"},
+    "quarters_4": {"name": "Quarters, Level 4", "z": [39.15, 43.85], "floor_y": 4.0, "ceiling_y": 8.0, "opening_north": [3.1, 4.9], "unlocked": false, "requires": {"room": "quarters_3", "cost": 12000}, "marker": "ConstructionZoneLevel4", "seal": "PlayerRoomLevel4/ExpansionSeal"}
+  }
+}

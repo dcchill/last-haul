@@ -135,7 +135,7 @@ func test_old_save_in_a_raid_still_resolves_as_mia() -> void:
 	t.check(Profile.recovered_mia and Profile.loadout.is_empty(), "missing in action, gear lost")
 	var who := JSON.stringify(Profile.character.to_dict())
 	var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Profile.save_path))
-	t.check(int(disk.version) == 5 and not disk.raid_in_progress and disk.has("character"), "the resolved raid and the new survivor are on disk")
+	t.check(int(disk.version) == Profile.SAVE_VERSION and not disk.raid_in_progress and disk.has("character"), "the resolved raid and the new survivor are on disk")
 	t.check(not FileAccess.file_exists(Profile.save_path + ".tmp"), "with no half-written file left behind")
 	t.check(Profile.character.recorded(), "survivor assigned before the MIA save")
 	Profile.new_profile()
