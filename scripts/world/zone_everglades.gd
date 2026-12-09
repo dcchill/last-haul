@@ -2,15 +2,16 @@ class_name ZoneEverglades
 extends ZoneOutdoor
 ## Map 02: Blackwater Everglades. A Gulf-coast fishing camp that became an unofficial
 ## way out: a cold-store depot, two shack clusters across tidal rivers, a mangrove
-## island and wrecked boats. The geography is the scene at SCENE, generated once by
-## tools/maps/everglades and hand-editable. Raids vary the insertion, loot, infected
+## island and wrecked boats, with cypress swamp, mangrove shores and two lakes to the west and
+## south. The geography is the scene at SCENE, generated once by tools/maps/everglades (the
+## wilds by tools/maps/everglades_wilds) and hand-editable. Raids vary the insertion, loot, infected
 ## and whether the airboat is there.
-## Coordinates: x = east, -z = north, meters. Land at y = 0. 425 x 375 m.
+## Coordinates: x = east, -z = north, meters. Land at y = 0. 625 x 625 m.
 ## Layout and brief: docs/development/River Map/brief.md.
 
 const SCENE := "res://scenes/maps/everglades/everglades.tscn"
-const BOUNDS := Rect2(-212.9, -187.5, 425.8, 375.0)
-const INSERTION_IDS := ["sw_grove", "highway_north", "highway_south", "north_beach", "se_grove"]
+const BOUNDS := Rect2(-412.1, -187.5, 625.0, 625.0)
+const INSERTION_IDS := ["sw_grove", "highway_north", "highway_south", "north_beach", "se_grove", "lake_camp"]
 ## Insertion names. Positions are MapInsertion nodes in the scene.
 const INSERTIONS := [
 	{"id": "sw_grove", "name": "Southwest Palm Grove"},
@@ -18,6 +19,7 @@ const INSERTIONS := [
 	{"id": "highway_south", "name": "Highway, South End"},
 	{"id": "north_beach", "name": "North Beach"},
 	{"id": "se_grove", "name": "Southeast Palm Grove"},
+	{"id": "lake_camp", "name": "Southern Lakes"},
 ]
 ## Water surface, as the terrain scene sets it.
 const WATER_LEVEL := -0.3
@@ -37,6 +39,9 @@ const DISTRICTS := [
 	{"rect": Rect2(10, -105, 175, 120), "mood": "coast"},
 	{"rect": Rect2(-213, 70, 380, 117), "mood": "swamp"},
 	{"rect": Rect2(-110, -90, 120, 100), "mood": "swamp"},
+	# The wilds: cypress swamp to the west, mangrove and lakes to the south.
+	{"rect": Rect2(-412, -187, 199, 625), "mood": "swamp"},
+	{"rect": Rect2(-213, 187, 426, 251), "mood": "swamp"},
 ]
 
 static func insertion_title(id: String) -> String:

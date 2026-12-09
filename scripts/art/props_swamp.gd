@@ -56,6 +56,10 @@ static func draw(kind: String, mk: MeshKit, cols: Array, info: Dictionary) -> bo
 			_palmetto(mk)
 			_plant(info)
 			info.shadow = true
+		"cypress_knees":
+			_cypress_knees(mk)
+			_plant(info)
+			info.shadow = true
 		"driftwood":
 			_driftwood(mk, cols)
 			_s(info, "wood", 15.0)
@@ -157,6 +161,19 @@ static func _blades(mk: MeshKit, count: int, spread: float, h0: float, h1: float
 		var mat := "sawgrass" if i % 5 else "sawgrass_dry"
 		mk.poly(mat, [base - side, base + side, mid + side * 0.6, mid - side * 0.6], lean)
 		mk.poly(mat, [mid - side * 0.6, mid + side * 0.6, tip], lean)
+
+## The knobbed roots a bald cypress pushes up through wet ground around it.
+static func _cypress_knees(mk: MeshKit) -> void:
+	var r := _rng(121)
+	for i in 11:
+		var a := r.randf_range(0.0, TAU)
+		var d := sqrt(r.randf()) * 1.1
+		var foot := Vector3(cos(a) * d, -0.3, sin(a) * d)
+		var h := r.randf_range(0.2, 0.75) * (1.0 - d * 0.3)
+		var head := Vector3(foot.x + r.randf_range(-0.07, 0.07), h, foot.z + r.randf_range(-0.07, 0.07))
+		var thick := r.randf_range(0.06, 0.13)
+		mk.tube("bark_cypress", foot, head, thick, thick * 0.35, 6)
+		mk.sphere("bark_cypress", head, Vector3(thick * 0.42, thick * 0.35, thick * 0.42), 0)
 
 static func _cattails(mk: MeshKit) -> void:
 	_blades(mk, 20, 0.45, 0.8, 1.4, 91)

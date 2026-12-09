@@ -62,12 +62,15 @@ func _ready() -> void:
 	_check(right, "Blocky upscale", "blocky_upscale")
 	_slider(right, "Sharpen", "sharpen", 0.0, 1.5)
 	_slider(right, "Film grain", "grain", 0.0, 1.0)
-	_slider(right, "Colour dither", "dither", 0.0, 1.0)
+	_slider(right, "Retro colour dither", "dither", 0.0, 1.0)
 	_slider(right, "Scanlines", "scanlines", 0.0, 1.0)
 	_check(right, "PSX effects", "psx")
 	_slider(right, "Vertex wobble", "psx_wobble", 0.0, 1.0)
 	_slider(right, "Texture warp", "psx_affine", 0.0, 1.0)
 	_check(right, "Chunky textures", "psx_texels")
+	_header(right, "DITHERED IMPRESSIONISM (PREVIEW)")
+	_slider(right, "Kuwahara strength", "dkrp_kuwahara_strength", 0.0, 1.0, "dkrp_kuwahara")
+	_slider(right, "Dither strength", "dkrp_dither_strength", 0.0, 1.0, "dkrp_dither")
 
 	v.add_child(UITheme.menu_item("Back", func(): closed.emit()))
 	Game.settings_changed.connect(sync)
@@ -126,7 +129,7 @@ func _check(parent: Control, text: String, key: String) -> void:
 	_row(parent, text, c)
 	_syncs.append(func(): c.set_pressed_no_signal(bool(Graphics.setting(key))))
 
-func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -> void:
+func _slider(parent: Control, text: String, key: String, lo: float, hi: float, toggle_key := "") -> void:
 	var h := HBoxContainer.new()
 	var s := HSlider.new()
 	s.min_value = lo
@@ -137,6 +140,12 @@ func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var val := UITheme.label("", UITheme.BODY, UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	val.custom_minimum_size.x = 56
+	if not toggle_key.is_empty():
+		var toggle := CheckBox.new()
+		toggle.tooltip_text = "Enable " + text.trim_suffix(" strength")
+		toggle.toggled.connect(func(on): Game.set_setting(toggle_key, on))
+		h.add_child(toggle)
+		_syncs.append(func(): toggle.set_pressed_no_signal(bool(Graphics.setting(toggle_key))))
 	h.add_child(s)
 	h.add_child(val)
 	s.value_changed.connect(func(x): Game.set_setting(key, x))

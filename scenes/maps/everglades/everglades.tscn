@@ -34,6 +34,15 @@
 [ext_resource type="Script" uid="uid://hwqbsoxk3etl" path="res://addons/proton_scatter/src/scatter_shape.gd" id="30_tpass"]
 [ext_resource type="Script" uid="uid://br11mqbq1dvwk" path="res://addons/proton_scatter/src/shapes/sphere_shape.gd" id="31_24cx1"]
 [ext_resource type="Script" uid="uid://na1j6837a5l8" path="res://addons/proton_scatter/src/modifiers/lh_organic_density_noise.gd" id="31_p112y"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/roads.tscn" id="wilds_roads"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/crossings.tscn" id="wilds_crossings"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/life.tscn" id="wilds_life"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/northwest_pond.tscn" id="wilds_northwest_pond"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/west_cypress.tscn" id="wilds_west_cypress"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/southwest_swamp.tscn" id="wilds_southwest_swamp"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/south_lakes.tscn" id="wilds_south_lakes"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/southeast_hammock.tscn" id="wilds_southeast_hammock"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/wilds/backdrop.tscn" id="wilds_backdrop"]
 
 [sub_resource type="Resource" id="Resource_f30vb"]
 script = ExtResource("26_kxnow")
@@ -330,3 +339,23 @@ path = "uid://df4r0oimcsnpp"
 transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 133.27847, 1.9073486e-06, 67.76673)
 script = ExtResource("30_tpass")
 shape = SubResource("Resource_kx28o")
+
+[node name="Wilds" type="Node3D" parent="."]
+
+[node name="Roads" parent="Wilds" instance=ExtResource("wilds_roads")]
+
+[node name="Crossings" parent="Wilds" instance=ExtResource("wilds_crossings")]
+
+[node name="Life" parent="Wilds" instance=ExtResource("wilds_life")]
+
+[node name="NorthwestPond" parent="Wilds" instance=ExtResource("wilds_northwest_pond")]
+
+[node name="WestCypress" parent="Wilds" instance=ExtResource("wilds_west_cypress")]
+
+[node name="SouthwestSwamp" parent="Wilds" instance=ExtResource("wilds_southwest_swamp")]
+
+[node name="SouthLakes" parent="Wilds" instance=ExtResource("wilds_south_lakes")]
+
+[node name="SoutheastHammock" parent="Wilds" instance=ExtResource("wilds_southeast_hammock")]
+
+[node name="Backdrop" parent="Wilds" instance=ExtResource("wilds_backdrop")]

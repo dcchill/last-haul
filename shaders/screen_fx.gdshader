@@ -32,6 +32,8 @@ float bayer4(vec2 p) {
 	return (m[idx] + 0.5) / 16.0;
 }
 
+#include "res://rendering/dkrp/shaders/dithering.gdshaderinc"
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	// Nearest-style blocks: sample the centre of each internal pixel.
@@ -75,6 +77,9 @@ void fragment() {
 		float t = mix(0.5, bayer4(FRAGCOORD.xy), dither);
 		vec3 q = floor(c * levels + t) / levels;
 		c = mix(c, q, clamp(dither * 2.0, 0.0, 1.0));
+	}
+	if (dkrp_enabled) {
+		c = dkrp_display(clamp(c, 0.0, 1.0), SCREEN_UV, FRAGCOORD.xy);
 	}
 	COLOR = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

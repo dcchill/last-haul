@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="1_75lm7"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/meshes/wilds_fords.res" id="2_6t5hg"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="3_uwunu"]
+
+[node name="WildCrossings" type="Node3D" unique_id=1242092861]
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=107881707]
+
+[node name="FordWildSouthA" type="Node3D" parent="Landmarks" unique_id=1456176402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -258.84705, 0.05, 60.388145)
+script = ExtResource("1_75lm7")
+id = "ford_wild_south_a"
+
+[node name="FordWildSouthB" type="Node3D" parent="Landmarks" unique_id=1531714539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265.15295, 0.05, 85.611855)
+script = ExtResource("1_75lm7")
+id = "ford_wild_south_b"
+
+[node name="FordWildFarA" type="Node3D" parent="Landmarks" unique_id=1670367095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -386.4489, 0.05, -26.755234)
+script = ExtResource("1_75lm7")
+id = "ford_wild_far_a"
+
+[node name="FordWildFarB" type="Node3D" parent="Landmarks" unique_id=222447308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -397.5511, 0.05, -3.2447672)
+script = ExtResource("1_75lm7")
+id = "ford_wild_far_b"
+
+[node name="FordWildRiverNorthA" type="Node3D" parent="Landmarks" unique_id=1406456941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -356.9948, 0.05, 139.6054)
+script = ExtResource("1_75lm7")
+id = "ford_wild_river_north_a"
+
+[node name="FordWildRiverNorthB" type="Node3D" parent="Landmarks" unique_id=1453140672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -327.0052, 0.05, 140.3946)
+script = ExtResource("1_75lm7")
+id = "ford_wild_river_north_b"
+
+[node name="FordWildRiverSouthA" type="Node3D" parent="Landmarks" unique_id=1362596764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -292.97366, 0.05, 307.45313)
+script = ExtResource("1_75lm7")
+id = "ford_wild_river_south_a"
+
+[node name="FordWildRiverSouthB" type="Node3D" parent="Landmarks" unique_id=6741087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265.02634, 0.05, 296.54688)
+script = ExtResource("1_75lm7")
+id = "ford_wild_river_south_b"
+
+[node name="FordWildBranchA" type="Node3D" parent="Landmarks" unique_id=472589273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -194.40984, 0.05, 329.18033)
+script = ExtResource("1_75lm7")
+id = "ford_wild_branch_a"
+
+[node name="FordWildBranchB" type="Node3D" parent="Landmarks" unique_id=1108608699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -205.59016, 0.05, 306.81967)
+script = ExtResource("1_75lm7")
+id = "ford_wild_branch_b"
+
+[node name="FordWildLakesA" type="Node3D" parent="Landmarks" unique_id=33771646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.72464, 0.05, 241.43477)
+script = ExtResource("1_75lm7")
+id = "ford_wild_lakes_a"
+
+[node name="FordWildLakesB" type="Node3D" parent="Landmarks" unique_id=2111522774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.27536, 0.05, 216.56523)
+script = ExtResource("1_75lm7")
+id = "ford_wild_lakes_b"
+
+[node name="FordWildPondA" type="Node3D" parent="Landmarks" unique_id=275412385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -365.7439, 0.05, -32.248596)
+script = ExtResource("1_75lm7")
+id = "ford_wild_pond_a"
+
+[node name="FordWildPondB" type="Node3D" parent="Landmarks" unique_id=1831117128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -346.2561, 0.05, -27.751406)
+script = ExtResource("1_75lm7")
+id = "ford_wild_pond_b"
+
+[node name="FordMarkers" type="Node3D" parent="." unique_id=1521959314]
+
+[node name="Mesh" type="MeshInstance3D" parent="FordMarkers" unique_id=411459925]
+mesh = ExtResource("2_6t5hg")
+script = ExtResource("3_uwunu")

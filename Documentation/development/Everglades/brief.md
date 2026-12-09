@@ -89,3 +89,15 @@ Doors on this map are 1.55 m, not the usual 1.15 m. Its buildings stand at angle
 The garden and waterside dressing props are a separate scene, `field_props.tscn`, written by `res://tools/maps/everglades/field_props.tscn`, which measures each spot on the built map. Run it again after buildings or terrain move. The map generator rewrites `everglades.tscn`, so afterwards add the `FieldProps` instance back.
 
 QA waivers: `qa_waivers.json`.
+
+## The wilds (western and southern extension, 2026-12-09)
+
+Plan: `wilds plan.png` (greyscale is the first map). The map is now 625 x 625 m, `Rect2(-412.1, -187.5, 625, 625)`; `x = px * 0.25 - 412.1`, `z = py * 0.25 - 187.5` on the 2500 px plan. It is wilderness only: cypress swamp to the west, mangrove shores and two lakes to the south, palm hammocks on dry ground, a pond with an island, seven marked fords and a few abandoned camps. Both highway roadblocks stand at the new ends of the road, and `lake_camp` is a sixth insertion.
+
+**Editing by hand.** Every plant and camp prop is its own node in `scenes/maps/everglades/wilds/`. Open one of those scenes to move, add or delete props: the ground, rivers and road appear underneath as a preview (`MapBackdrop`), which is never saved. `life.tscn` holds camps, loot, infected, the insertion and raid-map labels; `backdrop.tscn` the trees beyond the walls.
+
+`tools/maps/everglades_wilds` built it (`plan.gd` holds every position):
+
+    <godot> --headless --path . res://tools/maps/everglades_wilds/build.tscn
+
+A rerun keeps existing vegetation scenes unless given `-- --force`. It always rewrites `roads.tscn`, `crossings.tscn`, `life.tscn` and the `Wild*`/`Pond*` terrain channels, so hand edits to those are lost; edit `plan.gd` instead, or stop running it. Do not rerun `tools/maps/everglades`: it would overwrite the grown terrain, markers and map scene.

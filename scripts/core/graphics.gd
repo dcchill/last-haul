@@ -12,6 +12,8 @@ const SUN_GROUP := &"graphics_sun"
 const DEFAULTS := {
 	"vsync": true, "fps_limit": 0, "aa": 0,
 	"sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true,
+	"dkrp_kuwahara": true, "dkrp_kuwahara_strength": 1.0,
+	"dkrp_dither": true, "dkrp_dither_strength": 1.0,
 }
 ## "haze" and "render_scale" are in here too, but their defaults live with the other
 ## Game.settings. Lower presets render below native scale and upscale with FSR.

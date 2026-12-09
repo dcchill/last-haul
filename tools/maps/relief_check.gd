@@ -11,7 +11,7 @@ func _ready() -> void:
 		opt[args[i].trim_prefix("--")] = args[i + 1]
 	var glades: bool = opt.zone == "everglades"
 	var path := "res://scenes/maps/everglades/everglades.tscn" if glades else "res://scenes/maps/outbreak_perimeter/outbreak_perimeter.tscn"
-	var bounds := Rect2(-212.9, -187.5, 425.8, 375.0) if glades else Rect2(-350, -210, 700, 420)
+	var bounds := Rect2(-412.1, -187.5, 625.0, 625.0) if glades else Rect2(-350, -210, 700, 420)
 	var Relief: GDScript = load("res://tools/maps/relief.gd")
 	var map: Node = (load(path) as PackedScene).instantiate()
 	var relief: RefCounted = Relief.new()

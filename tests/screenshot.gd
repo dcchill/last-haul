@@ -77,6 +77,15 @@ func _build_view() -> void:
 			var row := i if i < 5 else i - 5
 			w.position = Vector3(-0.45 + col * 1.15, 0.62 - row * 0.3, 0)
 			r.add_child(w)
+	elif view == "wetland":
+		var r := _studio(Vector3(2.0, 7.0, 38.0), Vector3(2.0, 6.0, 0), 46)
+		var kinds := ["tree_cypress_a", "tree_cypress_b", "tree_cypress_c", "tree_cypress_dead", "cypress_knees", "tree_mangrove_a", "tree_mangrove_b", "tree_mangrove_c", "tree_palm_a"]
+		var xs := [-19.0, -12.0, -4.5, 3.0, 7.5, 11.5, 16.0, 20.5, 25.5]
+		for i in kinds.size():
+			var tree := MeshInstance3D.new()
+			tree.mesh = Props.entry(kinds[i]).mesh
+			tree.position = Vector3(xs[i], 0, 0)
+			r.add_child(tree)
 	elif view.begins_with("collector"):
 		# The Collector in his fit-out. "collector" is front three-quarter, "collector_back" shows the pack,
 		# "collector_gun" is his Galil beside the pack item, "collector_crouch" is him crouched,

@@ -5,7 +5,8 @@ extends RefCounted
 
 var t
 
-const CROSSINGS := ["footbridge_west", "footbridge_east", "highway_bridge", "ford_island_north", "ford_island_south", "ford_island_east", "ford_east"]
+const CROSSINGS := ["footbridge_west", "footbridge_east", "highway_bridge", "ford_island_north", "ford_island_south", "ford_island_east", "ford_east",
+	"ford_wild_south", "ford_wild_far", "ford_wild_river_north", "ford_wild_river_south", "ford_wild_branch", "ford_wild_lakes", "ford_wild_pond"]
 
 func _raid(insertion := "sw_grove") -> Raid:
 	Profile.new_profile()

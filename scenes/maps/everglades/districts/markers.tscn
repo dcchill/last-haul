@@ -17,12 +17,12 @@ script = ExtResource("1_v0ciw")
 id = "sw_grove"
 
 [node name="HighwayNorth" type="Node3D" parent="Insertions" unique_id=181097083]
-transform = Transform3D(-0.69845283, 0, -0.7156561, 0, 1, 0, 0.7156561, 0, -0.69845283, -189.875, 0, -94.5)
+transform = Transform3D(-0.52779174, 0, -0.8493738, 0, 1, 0, 0.8493738, 0, -0.52779174, -317.9067, 0, -169.94786)
 script = ExtResource("1_v0ciw")
 id = "highway_north"
 
 [node name="HighwaySouth" type="Node3D" parent="Insertions" unique_id=1331667551]
-transform = Transform3D(0.6347394, 0, 0.77272624, 0, 1, 0, -0.77272624, 0, 0.6347394, 68.125, 0, 168.5)
+transform = Transform3D(0.89342487, 0, 0.44921252, 0, 1, 0, -0.44921252, 0, 0.89342487, 122.63232, 0, 401.70654)
 script = ExtResource("1_v0ciw")
 id = "highway_south"
 
@@ -39,21 +39,21 @@ id = "se_grove"
 [node name="Extractions" type="Node3D" parent="." unique_id=1160603142]
 
 [node name="HighwayNorthExit" type="Node3D" parent="Extractions" unique_id=1475782250]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.375, 0, -108)
+transform = Transform3D(0.9764972, 0, 0.21553019, 0, 1, 0, -0.21553019, 0, 0.9764972, -334.9756, 0, -180.00539)
 script = ExtResource("2_smupw")
 id = "highway_north_exit"
 title = "North Highway Roadblock"
-zone_offset = Vector3(7, 0, 5.5)
+zone_offset = Vector3(8.020896, 0, 3.8620229)
 countdown = 12.0
 noise_radius = 45.0
 condition = "exit_north"
 
 [node name="HighwaySouthExit" type="Node3D" parent="Extractions" unique_id=211758539]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.625, 0, 181)
+transform = Transform3D(0.9142103, 0, -0.40524, 0, 1, 0, 0.40524, 0, 0.9142103, 130.82286, 0, 419.01013)
 script = ExtResource("2_smupw")
 id = "highway_south_exit"
 title = "South Highway Roadblock"
-zone_offset = Vector3(-5, 0, -6)
+zone_offset = Vector3(-2.1396117, 0, -7.511462)
 countdown = 12.0
 noise_radius = 45.0
 condition = "exit_south"

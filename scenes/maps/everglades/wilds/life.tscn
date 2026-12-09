@@ -1,0 +1,376 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_backdrop.gd" id="1_utfhr"]
+[ext_resource type="Script" path="res://scripts/world/map/map_prop.gd" id="2_i8j2j"]
+[ext_resource type="Script" path="res://scripts/world/map/map_container.gd" id="3_nj1ok"]
+[ext_resource type="Script" path="res://scripts/world/map/map_spawn.gd" id="4_oajh1"]
+[ext_resource type="Script" path="res://scripts/world/map/map_insertion.gd" id="5_0rt2k"]
+[ext_resource type="Script" path="res://scripts/world/map/map_poi.gd" id="6_2qmgf"]
+[ext_resource type="Script" path="res://scripts/world/map/map_region.gd" id="7_64q1g"]
+[ext_resource type="Script" path="res://scripts/world/map/map_path.gd" id="8_fdx8s"]
+
+[node name="WildLife" type="Node3D" unique_id=297536619]
+script = ExtResource("1_utfhr")
+scenes = PackedStringArray("res://scenes/maps/everglades/districts/terrain.tscn", "res://scenes/maps/everglades/districts/ground.tscn", "res://scenes/maps/everglades/wilds/roads.tscn", "res://scenes/maps/everglades/wilds/crossings.tscn")
+
+[node name="Camps" type="Node3D" parent="." unique_id=1762550612]
+
+[node name="LakeFishCamp" type="Node3D" parent="Camps" unique_id=1309992398]
+
+[node name="ScavengerTent0" type="Node3D" parent="Camps/LakeFishCamp" unique_id=294026763]
+transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, -162, 0, 329)
+script = ExtResource("2_i8j2j")
+kind = "scavenger_tent"
+
+[node name="Campfire1" type="Node3D" parent="Camps/LakeFishCamp" unique_id=1870378937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 0, 331)
+script = ExtResource("2_i8j2j")
+kind = "campfire"
+
+[node name="DryingRack2" type="Node3D" parent="Camps/LakeFishCamp" unique_id=970944627]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -154.5, 0, 328)
+script = ExtResource("2_i8j2j")
+kind = "drying_rack"
+
+[node name="Skiff3" type="Node3D" parent="Camps/LakeFishCamp" unique_id=204223295]
+transform = Transform3D(0.66913056, 0, -0.74314487, 0, 1, 0, 0.74314487, 0, 0.66913056, -152, 0, 336)
+script = ExtResource("2_i8j2j")
+kind = "skiff"
+
+[node name="CrabTrap4" type="Node3D" parent="Camps/LakeFishCamp" unique_id=692455095]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -155, 0, 334)
+script = ExtResource("2_i8j2j")
+kind = "crab_trap"
+
+[node name="CrabTrap5" type="Node3D" parent="Camps/LakeFishCamp" unique_id=577701736]
+transform = Transform3D(0.6293204, 0, 0.777146, 0, 1, 0, -0.777146, 0, 0.6293204, -154.5, 0, 334.4)
+script = ExtResource("2_i8j2j")
+kind = "crab_trap"
+
+[node name="LawnChair6" type="Node3D" parent="Camps/LakeFishCamp" unique_id=1851133115]
+transform = Transform3D(-0.81915206, 0, -0.5735764, 0, 1, 0, 0.5735764, 0, -0.81915206, -156.6, 0, 332.2)
+script = ExtResource("2_i8j2j")
+kind = "lawn_chair"
+
+[node name="FoodCooler7" type="Node3D" parent="Camps/LakeFishCamp" unique_id=1098194170]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -159.8, 0, 333.2)
+script = ExtResource("3_nj1ok")
+kind = "food_cooler"
+label = "Fish Cooler"
+table = "food_supply"
+
+[node name="DuffelBag8" type="Node3D" parent="Camps/LakeFishCamp" unique_id=184812357]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -161.2, 0, 331.8)
+script = ExtResource("3_nj1ok")
+kind = "duffel_bag"
+label = "Duffel Bag"
+table = "survivor_stash"
+
+[node name="HuntingCamp" type="Node3D" parent="Camps" unique_id=208326555]
+
+[node name="ScavengerTent9" type="Node3D" parent="Camps/HuntingCamp" unique_id=500284596]
+transform = Transform3D(-0.34202012, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, -0.34202012, -388.5, 0, 233)
+script = ExtResource("2_i8j2j")
+kind = "scavenger_tent"
+
+[node name="Campfire10" type="Node3D" parent="Camps/HuntingCamp" unique_id=737861626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -385, 0, 232)
+script = ExtResource("2_i8j2j")
+kind = "campfire"
+
+[node name="Barrel11" type="Node3D" parent="Camps/HuntingCamp" unique_id=242628483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -383, 0, 230)
+script = ExtResource("2_i8j2j")
+kind = "barrel"
+
+[node name="Crate12" type="Node3D" parent="Camps/HuntingCamp" unique_id=184432235]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -384, 0, 234.5)
+script = ExtResource("3_nj1ok")
+label = "Hunting Crate"
+
+[node name="CrateMil13" type="Node3D" parent="Camps/HuntingCamp" unique_id=2108374905]
+transform = Transform3D(0.4694716, 0, 0.88294756, 0, 1, 0, -0.88294756, 0, 0.4694716, -389.6, 0, 229.6)
+script = ExtResource("3_nj1ok")
+kind = "crate_mil"
+label = "Ammunition Case"
+table = "loose_ammo"
+
+[node name="StrandedSkiff" type="Node3D" parent="Camps" unique_id=1818464523]
+
+[node name="Skiff14" type="Node3D" parent="Camps/StrandedSkiff" unique_id=1656144346]
+transform = Transform3D(-0.61566144, 0, 0.7880108, 0, 1, 0, -0.7880108, 0, -0.61566144, 12, 0, 377)
+script = ExtResource("2_i8j2j")
+kind = "skiff"
+
+[node name="Buoy15" type="Node3D" parent="Camps/StrandedSkiff" unique_id=1135165444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 0, 378)
+script = ExtResource("2_i8j2j")
+kind = "buoy"
+
+[node name="FoodCooler16" type="Node3D" parent="Camps/StrandedSkiff" unique_id=381085441]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 10.1, 0, 378.4)
+script = ExtResource("3_nj1ok")
+kind = "food_cooler"
+label = "Cooler"
+table = "food_supply"
+
+[node name="BackwaterCamp" type="Node3D" parent="Camps" unique_id=1548212202]
+
+[node name="FishingNetRack17" type="Node3D" parent="Camps/BackwaterCamp" unique_id=1489065049]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -92, 0, 412)
+script = ExtResource("2_i8j2j")
+kind = "fishing_net_rack"
+
+[node name="Campfire18" type="Node3D" parent="Camps/BackwaterCamp" unique_id=536819242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, 415.5)
+script = ExtResource("2_i8j2j")
+kind = "campfire"
+
+[node name="PalletStack19" type="Node3D" parent="Camps/BackwaterCamp" unique_id=2075945841]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -95, 0, 415)
+script = ExtResource("2_i8j2j")
+kind = "pallet_stack"
+
+[node name="MetalCrate20" type="Node3D" parent="Camps/BackwaterCamp" unique_id=1795363580]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -93, 0, 416.5)
+script = ExtResource("3_nj1ok")
+kind = "metal_crate"
+label = "Tackle Locker"
+table = "tool_kit"
+
+[node name="NorthWreck" type="Node3D" parent="Camps" unique_id=1627860525]
+
+[node name="CarRust21" type="Node3D" parent="Camps/NorthWreck" unique_id=1727814074]
+transform = Transform3D(0.4694716, 0, 0.88294756, 0, 1, 0, -0.88294756, 0, 0.4694716, -300.8849, 0, -156.18944)
+script = ExtResource("3_nj1ok")
+kind = "car_rust"
+label = "Abandoned Car"
+table = "vehicle"
+
+[node name="Suitcase22" type="Node3D" parent="Camps/NorthWreck" unique_id=2049347715]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -298.68488, 0, -154.58943)
+script = ExtResource("2_i8j2j")
+kind = "suitcase"
+
+[node name="SouthWreck" type="Node3D" parent="Camps" unique_id=1279717852]
+
+[node name="PickupTruck23" type="Node3D" parent="Camps/SouthWreck" unique_id=151190272]
+transform = Transform3D(0.17364822, 0, -0.9848077, 0, 1, 0, 0.9848077, 0, 0.17364822, 110.63523, 0, 261.30707)
+script = ExtResource("3_nj1ok")
+kind = "pickup_truck"
+label = "Pickup Truck"
+table = "vehicle"
+
+[node name="UtilityTrailer24" type="Node3D" parent="Camps/SouthWreck" unique_id=1301571903]
+transform = Transform3D(0.20791166, 0, -0.9781476, 0, 1, 0, 0.9781476, 0, 0.20791166, 111.83523, 0, 255.80707)
+script = ExtResource("2_i8j2j")
+kind = "utility_trailer"
+
+[node name="TrashBags25" type="Node3D" parent="Camps/SouthWreck" unique_id=816413180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.03523, 0, 263.30707)
+script = ExtResource("2_i8j2j")
+kind = "trash_bags"
+
+[node name="PondCache" type="Node3D" parent="Camps" unique_id=2037648898]
+
+[node name="DuffelBag26" type="Node3D" parent="Camps/PondCache" unique_id=2065552547]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -333, 0, -106)
+script = ExtResource("3_nj1ok")
+kind = "duffel_bag"
+label = "Stashed Bag"
+table = "hidden_cache"
+
+[node name="LawnChair27" type="Node3D" parent="Camps/PondCache" unique_id=285089832]
+transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, -331.4, 0, -105.2)
+script = ExtResource("2_i8j2j")
+kind = "lawn_chair"
+
+[node name="Spawns" type="Node3D" parent="." unique_id=2103271829]
+
+[node name="Spawn0" type="Node3D" parent="Spawns" unique_id=2123695450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268, 0, -122)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner")
+area = "Heron Pond"
+patrol = PackedVector3Array(0, 0, 0, 10, 0, 8)
+chance = 0.7
+
+[node name="Spawn1" type="Node3D" parent="Spawns" unique_id=1139173106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -338, 0, -40)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner", "stalker")
+area = "Heron Pond"
+chance = 0.6
+
+[node name="Spawn2" type="Node3D" parent="Spawns" unique_id=1341743132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -300, 0, 12)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("stalker")
+area = "Cypress Strand"
+patrol = PackedVector3Array(0, 0, 0, -12, 0, 6, -4, 0, 16)
+chance = 0.7
+
+[node name="Spawn3" type="Node3D" parent="Spawns" unique_id=186274942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -252, 0, 128)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner")
+area = "Cypress Strand"
+patrol = PackedVector3Array(0, 0, 0, 8, 0, 20)
+chance = 0.8
+
+[node name="Spawn4" type="Node3D" parent="Spawns" unique_id=1720046881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -283, 0, 190)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("brute")
+area = "Cypress Strand"
+chance = 0.5
+
+[node name="Spawn5" type="Node3D" parent="Spawns" unique_id=1554726769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -382, 0, 215)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner")
+area = "Hunting Camp"
+patrol = PackedVector3Array(0, 0, 0, 6, 0, 22)
+chance = 0.8
+
+[node name="Spawn6" type="Node3D" parent="Spawns" unique_id=17737627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -372, 0, 330)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("stalker")
+area = "Hunting Camp"
+chance = 0.6
+
+[node name="Spawn7" type="Node3D" parent="Spawns" unique_id=1663717407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -230, 0, 250)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner")
+area = "Mangrove Reach"
+patrol = PackedVector3Array(0, 0, 0, 18, 0, -6)
+chance = 0.7
+
+[node name="Spawn8" type="Node3D" parent="Spawns" unique_id=2068825925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, 345)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner", "stalker")
+area = "Twin Lakes"
+patrol = PackedVector3Array(0, 0, 0, 14, 0, -12)
+chance = 0.8
+
+[node name="Spawn9" type="Node3D" parent="Spawns" unique_id=1000319191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -145, 0, 300)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner")
+area = "Twin Lakes"
+chance = 0.6
+
+[node name="Spawn10" type="Node3D" parent="Spawns" unique_id=1821348866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, 392)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("stalker")
+area = "Twin Lakes"
+patrol = PackedVector3Array(0, 0, 0, 28, 0, 6)
+chance = 0.7
+
+[node name="Spawn11" type="Node3D" parent="Spawns" unique_id=266769165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0, 300)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner")
+area = "Coast Highway South"
+patrol = PackedVector3Array(0, 0, 0, 6.6306305, 0, 41.464905)
+chance = 0.7
+
+[node name="Spawn12" type="Node3D" parent="Spawns" unique_id=2049496411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 405)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("brute")
+area = "South Hammock"
+chance = 0.5
+
+[node name="Spawn13" type="Node3D" parent="Spawns" unique_id=2072883625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 330)
+script = ExtResource("4_oajh1")
+kinds = PackedStringArray("runner")
+area = "South Hammock"
+patrol = PackedVector3Array(0, 0, 0, -6, 0, 30)
+chance = 0.7
+
+[node name="Insertions" type="Node3D" parent="." unique_id=1073877442]
+
+[node name="LakeCamp" type="Node3D" parent="Insertions" unique_id=1385402959]
+transform = Transform3D(0.9989673, 0, 0.045435462, 0, 1, 0, -0.045435462, 0, 0.9989673, -146.9772, 0, 406.46075)
+script = ExtResource("5_0rt2k")
+id = "lake_camp"
+
+[node name="RaidMap" type="Node3D" parent="." unique_id=1716270501]
+
+[node name="HeronPond" type="Node3D" parent="RaidMap" unique_id=252974914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -333, 0, -90)
+script = ExtResource("6_2qmgf")
+title = "Heron Pond"
+
+[node name="HeronPondArea" type="Node3D" parent="RaidMap" unique_id=1186148799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -333, 0, -90)
+script = ExtResource("7_64q1g")
+title = "Heron Pond"
+size = Vector2(130, 110)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="CypressStrand" type="Node3D" parent="RaidMap" unique_id=745436900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -345, 0, 130)
+script = ExtResource("6_2qmgf")
+title = "Cypress Strand"
+
+[node name="CypressStrandArea" type="Node3D" parent="RaidMap" unique_id=2032218742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -345, 0, 130)
+script = ExtResource("7_64q1g")
+title = "Cypress Strand"
+size = Vector2(130, 190)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="MangroveReach" type="Node3D" parent="RaidMap" unique_id=911819741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 290)
+script = ExtResource("6_2qmgf")
+title = "Mangrove Reach"
+
+[node name="MangroveReachArea" type="Node3D" parent="RaidMap" unique_id=1925900107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 290)
+script = ExtResource("7_64q1g")
+title = "Mangrove Reach"
+size = Vector2(180, 90)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="TwinLakes" type="Node3D" parent="RaidMap" unique_id=1562176910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 0, 345)
+script = ExtResource("6_2qmgf")
+title = "Twin Lakes"
+
+[node name="TwinLakesArea" type="Node3D" parent="RaidMap" unique_id=1816036388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 0, 345)
+script = ExtResource("7_64q1g")
+title = "Twin Lakes"
+size = Vector2(270, 130)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="SouthHammock" type="Node3D" parent="RaidMap" unique_id=571342305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 345)
+script = ExtResource("6_2qmgf")
+title = "South Hammock"
+
+[node name="SouthHammockArea" type="Node3D" parent="RaidMap" unique_id=921080851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 345)
+script = ExtResource("7_64q1g")
+title = "South Hammock"
+size = Vector2(180, 160)
+color = Color(0.5, 0.62, 0.45, 1)
+
+[node name="HighwayNorthWest" type="Node3D" parent="RaidMap" unique_id=1238270723]
+script = ExtResource("8_fdx8s")
+points = PackedVector2Array(-260.4, -140, -292, -160, -322, -174, -354, -188, -386, -204, -445, -234)
+width = 11.0
+color = Color(0.32, 0.31, 0.29, 0.95)
+
+[node name="HighwaySouthEast" type="Node3D" parent="RaidMap" unique_id=1302722220]
+script = ExtResource("8_fdx8s")
+points = PackedVector2Array(102.6, 217.5, 115, 248, 124, 285, 127, 330, 126, 380, 131, 420, 135, 440, 141, 487)
+width = 11.0
+color = Color(0.32, 0.31, 0.29, 0.95)
