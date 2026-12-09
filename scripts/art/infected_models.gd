@@ -11,8 +11,8 @@ extends RefCounted
 ## "roughness": the model has its own texture (tools/meshy/adapt.py) and is not matted.
 const SKINNED := {
 	"runner": {"path": "res://assets/infected/runner/runner.glb", "splay": 8.0, "roughness": 0.55},
-	"brute": {"path": "res://assets/infected/brute/brute.glb", "splay": 14.0},
-	"stalker": {"path": "res://assets/infected/stalker/stalker.glb", "splay": 7.0},
+	"brute": {"path": "res://assets/infected/brute/brute.glb", "splay": 14.0, "roughness": 0.6},
+	"stalker": {"path": "res://assets/infected/stalker/stalker.glb", "splay": 7.0, "roughness": 0.5},
 }
 
 static var _roughened := {}

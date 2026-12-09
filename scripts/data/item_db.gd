@@ -21,6 +21,7 @@ const CATEGORY_COLOR := {
 const RARITY_COLOR := {
 	"common": Color(0.62, 0.62, 0.58), "uncommon": Color(0.48, 0.66, 0.40),
 	"rare": Color(0.40, 0.58, 0.80), "epic": Color(0.84, 0.62, 0.26),
+	"legendary": Color(0.78, 0.36, 0.26),
 }
 
 var items: Dictionary = {}

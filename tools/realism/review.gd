@@ -9,6 +9,10 @@ extends Node
 ##   props[:condition]       the representative props, with a 1.8 m figure
 ##   families[:condition]    prop families (components.py) beside their damaged variants
 ##   modules                 every architecture module, laid out in rows
+##   sheet:<a,b,..>[:condition[:back]]  up to 12 props, each framed on its own, labelled with
+##                           its size, in abandoned wear; "back" looks from the other side
+##   lineup_at:<a,b,..>:<metres>[:condition]  props in a row seen from a distance at eye
+##                           height beside a 1.75 m figure: small ones on a bench, wall ones hung
 ##   forms:<condition>:<page>  V1: families x variants on wall, faceted barrel and chamfered box
 ##   lineup:<condition>        V1: the once-confusable families, close up
 ##   shimmer:<condition>       V1: crawl and sparkle on every family 5 m away, as numbers
@@ -49,6 +53,10 @@ func _ready() -> void:
 		_probe_preset(parts[3])
 	if parts[0] == "shimmer":
 		await _shimmer(parts[1] if parts.size() > 1 else "sun")
+		get_tree().quit()
+		return
+	if parts[0] == "sheet":
+		await _sheet(parts)
 		get_tree().quit()
 		return
 	_build(parts)
@@ -96,6 +104,8 @@ func _build(parts: PackedStringArray) -> void:
 			_compare(parts)
 		"modules":
 			_modules()
+		"lineup_at":
+			_lineup_at(parts)
 		"forms":
 			stage.add_child(RealismValidation.forms(int(parts[2]) if parts.size() > 2 else 0))
 			look(Vector3(4.0, 4.3, 12.6), Vector3(4.0, 3.55, 0), 38)
@@ -598,3 +608,91 @@ func _report_lods() -> void:
 			for i in mesh.get_surface_count():
 				levels = maxi(levels, (RenderingServer.mesh_get_surface(mesh.get_rid(), i).get("lods", []) as Array).size())
 		print("LOD %s tris=%d materials=%d lod_levels=%d" % [name, KitLib.entry(name).tris, KitLib.entry(name).materials.size(), levels])
+
+## One tile per prop, each rendered close from a three-quarter view and set in a grid.
+func _sheet(parts: PackedStringArray) -> void:
+	var names := parts[1].split(",")
+	var condition := parts[2] if parts.size() > 2 else "overcast"
+	var side := -1.0 if parts.size() > 3 and parts[3] == "back" else 1.0
+	var columns := 4
+	var tile := 500
+	var sheet := Image.create(columns * tile, ceili(names.size() / float(columns)) * tile, false, Image.FORMAT_RGB8)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", 40)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 10)
+	layer.add_child(label)
+	RealismStudio.light(stage, condition, cam)
+	for i in names.size():
+		var name: String = names[i]
+		var e := KitLib.entry(name)
+		var holder := Node3D.new()
+		stage.add_child(holder)
+		holder.add_child(KitLib.instance(name, {"wear": "abandoned", "solid": false}))
+		for mi: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
+			mi.visibility_range_end = 0.0
+		var low := KitLib._v3(e.min)
+		var size := KitLib.size_of(name)
+		var centre := low + size / 2.0
+		holder.add_child(_slab(Vector3(centre.x, -0.026, centre.z), Vector3(8, 0.05, 8), "pbr_concrete_grey"))
+		if e.anchor == "wall":
+			holder.add_child(_slab(Vector3(0, 1.0, -0.026), Vector3(4, 3, 0.05), "pbr_drywall_cream"))
+		var from := Vector3(0.55 * side, 0.5, 0.75 * (side if e.anchor != "wall" else 1.0)).normalized()
+		var away := size.length() / 2.0 / sin(deg_to_rad(15.0))
+		look(centre + from * away, centre, 30)
+		label.text = "%s
+%.2f x %.2f x %.2f m" % [name, size.x, size.y, size.z]
+		var view_size := get_viewport().get_visible_rect().size
+		label.position = Vector2((view_size.x - view_size.y) / 2.0 + 14, 8)
+		var image := await _grab()
+		image.convert(Image.FORMAT_RGB8)
+		var square := image.get_height()
+		var cut := image.get_region(Rect2i((image.get_width() - square) / 2, 0, square, square))
+		cut.resize(tile, tile, Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(cut, Rect2i(0, 0, tile, tile), Vector2i(i % columns, i / columns) * tile)
+		holder.free()
+	sheet.save_png(out)
+	print("saved ", out)
+
+func _slab(at: Vector3, size: Vector3, key: String) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mi.mesh = box
+	mi.material_override = PbrLib.get_mat(key)
+	mi.position = at
+	return mi
+
+func _lineup_at(parts: PackedStringArray) -> void:
+	var names := parts[1].split(",")
+	var distance := float(parts[2]) if parts.size() > 2 else 5.0
+	var condition := parts[3] if parts.size() > 3 else "overcast"
+	var x := 0.6
+	for name: String in names:
+		var e := KitLib.entry(name)
+		var size := KitLib.size_of(name)
+		var width := maxf(size.x, 0.2)
+		var n := KitLib.instance(name, {"wear": "abandoned", "solid": false})
+		var lift := 0.0
+		if e.anchor == "wall":
+			lift = 1.1
+			stage.add_child(_slab(Vector3(x + width / 2.0, 1.1, -0.03), Vector3(width + 0.2, 1.0, 0.04), "pbr_drywall_cream"))
+		elif size.y < 0.46 and maxf(size.x, size.z) < 0.5:
+			lift = 0.85
+			stage.add_child(_slab(Vector3(x + width / 2.0, 0.425, 0), Vector3(width + 0.14, 0.85, 0.5), "pbr_metal_painted_grey"))
+		n.position = Vector3(x - float(e.min[0]) - (size.x - width) / 2.0, lift, 0)
+		stage.add_child(n)
+		x += width + 0.3
+	var figure := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.height = 1.75
+	capsule.radius = 0.2
+	figure.mesh = capsule
+	figure.material_override = PbrLib.get_mat("pbr_plastic_blue")
+	figure.position = Vector3(0, 0.875, 0)
+	stage.add_child(figure)
+	stage.add_child(_slab(Vector3(x / 2.0, -0.03, 0), Vector3(60, 0.05, 40), "pbr_concrete_grey@aged"))
+	look(Vector3(x / 2.0, 1.62, distance), Vector3(x / 2.0, 0.75, 0), 60)
+	RealismStudio.light(stage, condition, cam)

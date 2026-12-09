@@ -162,9 +162,25 @@ static func sight_kind(s: ItemStack) -> String:
 	var optic := _find(s, "optic")
 	if optic != null:
 		return String(part_of(optic).get("sight", "dot"))
+	if not integrated_optic(s).is_empty():
+		return String(integrated_optic(s).get("sight", "scope"))
 	return "iron" if irons(s) else "none"
 
+## An optic built into the weapon itself (the M-77's thermal scope): never a part, so it can't be
+## removed, and with no optic slot nothing can be mounted over it. Empty for every other weapon.
+static func integrated_optic(s: ItemStack) -> Dictionary:
+	return s.def().get("weapon", {}).get("optic", {}) if s != null else {}
+
+## Fixed magnification steps of an integrated optic, low to high. Empty means a smooth range.
+static func zoom_steps(s: ItemStack) -> Array:
+	var steps: Array = integrated_optic(s).get("zoom_steps", [])
+	var out := steps.map(func(x): return float(x))
+	out.sort()
+	return out
+
 static func zoom_range(s: ItemStack) -> Vector2:
+	if not zoom_steps(s).is_empty():
+		return Vector2(zoom_steps(s).front(), zoom_steps(s).back())
 	if not moddable(s):
 		return Vector2.ONE
 	var optic := _find(s, "optic")
@@ -192,8 +208,19 @@ static func effective(s: ItemStack) -> Dictionary:
 		var mods: Dictionary = part_of(s.parts[slot]).get("mods", {}) if s.parts.has(slot) else base.get("missing", {}).get(slot, {})
 		for k in mods:
 			w[k] = float(w.get(k, 1.0)) * float(mods[k])
-	w["suppressed"] = s.parts.has("muzzle") and bool(part_of(s.parts.muzzle).get("suppressed", false))
+	# An integrated suppressor stays on whatever is fitted; there is no muzzle slot for a second one.
+	w["suppressed"] = bool(base.get("suppressed", false)) or (s.parts.has("muzzle") and bool(part_of(s.parts.muzzle).get("suppressed", false)))
 	return w
+
+## Projectile damage multiplier for a weapon whose definition states its own base damage ("damage",
+## meaning with its caliber's default round). Ammunition, armor and hit zones keep working on top:
+## every round of that caliber is scaled by the same factor.
+static func damage_scale(w: Dictionary) -> float:
+	if not w.has("damage"):
+		return 1.0
+	var ids := ItemDB.ammo_ids_for_caliber(String(w.get("caliber", "")))
+	var ref := float(ItemDB.ammo(ids[0]).get("damage", 0.0)) if not ids.is_empty() else 0.0
+	return float(w.damage) / ref if ref > 0.0 else 1.0
 
 ## Identifies a build, so models are only rebuilt when it changes.
 static func signature(s: ItemStack) -> String:

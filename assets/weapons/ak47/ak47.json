@@ -7,24 +7,12 @@
   "origin": [
     -0.064,
     -0.087,
-    0.0
+    0
   ],
+  "matte": false,
   "parts": {
     "Body": [
-      "Receiver",
-      "DustCover",
-      "Stock",
-      "PistolGrip",
-      "TriggerGuard",
-      "LowerHandguard",
-      "UpperHandguard",
-      "Barrel",
-      "FrontSight",
-      "RearSight",
-      "Muzzle",
-      "SelectorLever",
-      "SlingLoopFront",
-      "SlingLoopRear"
+      "Body"
     ],
     "Mag": [
       "Magazine"
@@ -39,12 +27,12 @@
   "markers": {
     "Muzzle": [
       0.534,
-      0.0,
-      0.0
+      0,
+      0
     ],
     "Sight": [
-      0.118,
-      0.054,
+      0.13618218018914882,
+      0.054315579890492786,
       0.0
     ],
     "GripR": [
@@ -59,9 +47,25 @@
     ]
   },
   "mounts": {
-    "optic": [0.01, 0.036, 0],
-    "muzzle": [0.534, 0, 0],
-    "under": [0.25, -0.042, 0],
-    "side": [0.27, 0, -0.022]
+    "optic": [
+      0.01,
+      0.044,
+      0
+    ],
+    "muzzle": [
+      0.534,
+      0,
+      0
+    ],
+    "under": [
+      0.25,
+      -0.024,
+      0
+    ],
+    "side": [
+      0.27,
+      0,
+      -0.019
+    ]
   }
 }

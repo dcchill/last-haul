@@ -25,9 +25,9 @@ func test_dev_console() -> void:
 	t.check(c.run("nonsense").begins_with("Unknown"), "unknown commands are reported")
 	t.check(c.run("give").begins_with("give"), "give without an id shows usage")
 	t.check(c.run("give no_such_item").begins_with("No item"), "give rejects unknown ids")
-	var before := Profile.stash.count_of("med_bandage")
+	var before := Profile.owned_count("med_bandage")
 	c.run("give med_bandage 3")
-	t.eq(Profile.stash.count_of("med_bandage"), before + 3, "give fills the stash outside a raid")
+	t.eq(Profile.owned_count("med_bandage"), before + 3, "give fills inventory outside a raid")
 
 	c.set_open(true)
 	t.check(t.get_tree().paused, "opening pauses the game")

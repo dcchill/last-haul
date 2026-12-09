@@ -32,7 +32,7 @@ func _ready() -> void:
 	body.baseline_c = float(ThermalBody.cfg().get("baseline_c", 37.0))
 	body.core_c = body.baseline_c
 	_prev_core = body.core_c
-	if Game.raid != null and Game.raid.thermal != null:
+	if not player.safe_mode and Game.raid != null and Game.raid.thermal != null:
 		world = Game.raid.thermal
 		world.ticked.connect(_on_tick)
 		if DisplayServer.get_name() != "headless":
@@ -70,7 +70,7 @@ func _gather() -> void:
 			_layers.append(s)
 
 func _on_tick(dt: float) -> void:
-	if player == null or player.dead:
+	if player == null or player.dead or player.safe_mode:
 		return
 	simulate(dt)
 
@@ -89,6 +89,8 @@ func _apply_physiology() -> void:
 	body.heat_tolerance_c = Infection.mod(inf, "heat_tolerance_c") + h.call("heat_tolerance_c") + player.character.mod("heat_tolerance_c")
 
 func simulate(dt: float) -> void:
+	if player != null and player.safe_mode:
+		return
 	world.sample(player.global_position + Vector3.UP, env)
 	_gather()
 	_apply_physiology()

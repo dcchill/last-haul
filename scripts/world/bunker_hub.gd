@@ -1,0 +1,161 @@
+extends Node3D
+## Production safe hub. The standalone walkthrough still owns its disposable save.
+
+const BUNKER := preload("res://scenes/maps/bunker/bunker_greybox.tscn")
+const Interaction := preload("res://scripts/world/bunker_interaction.gd")
+var initial_tab := ""
+var bunker: Node3D
+var player: Player
+var services: Control
+var pause_menu: Control
+var hint: Label
+var reticle: ColorRect
+var active_service := ""
+var shopkeepers: Array[ScavModel] = []
+var targets: Dictionary = {}
+var save_error := ""
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+func _ready() -> void:
+	bunker = BUNKER.instantiate()
+	add_child(bunker)
+	player = Player.new()
+	player.safe_mode = true
+	player.interaction_range = 4.0
+	player.setup(Profile.loadout, Profile.character)
+	player.position = bunker.get_node("Markers/ArrivalAfterExtraction").position + Vector3(0, 0.05, 0)
+	player.rotation.y = PI * 0.5
+	add_child(player)
+	for shop: String in Trading.SHOPS:
+		var staff: Marker3D = bunker.get_node("Markers/" + shop + "_Shopkeeper")
+		var customer: Marker3D = bunker.get_node("Markers/" + shop + "_Interaction")
+		var target := _target(shop, Trading.SHOPS[shop], staff.position)
+		var model := ScavModel.create("trader")
+		if model != null:
+			target.add_child(model)
+			model.look_at(customer.global_position)
+			model.relax()
+			shopkeepers.append(model)
+	_target("quarters", "Quarters: stash and survivor", bunker.get_node("Markers/StartingPlayerRoom").position)
+	_target("operations", "Plan expedition", bunker.get_node("Markers/ExpeditionSelectionInteraction").position)
+	_target("surface", "Surface exit: plan expedition", bunker.get_node("Markers/SurfaceExitInteraction").position)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	hint = UITheme.label("", 17)
+	hint.position = Vector2(20, 16)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(hint)
+	reticle = ColorRect.new()
+	reticle.color = UITheme.TEXT
+	reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reticle.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	reticle.offset_left = -2
+	reticle.offset_top = -2
+	reticle.offset_right = 2
+	reticle.offset_bottom = 2
+	layer.add_child(reticle)
+	var notices := Profile.flags.has("retired_refund") or Profile.flags.has("assigned_identity")
+	services = load("res://scripts/ui/hub.gd").new()
+	services.embedded = true
+	layer.add_child(services)
+	services.closed.connect(close_service)
+	services.hide()
+	pause_menu = UITheme.backdrop()
+	layer.add_child(pause_menu)
+	var buttons := VBoxContainer.new()
+	buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	buttons.position = Vector2(-180, -60)
+	pause_menu.add_child(buttons)
+	buttons.add_child(UITheme.label("BUNKER", 24, UITheme.ACCENT))
+	buttons.add_child(UITheme.button("Resume", close_service, 360))
+	buttons.add_child(UITheme.button("Save & Return to Main Menu", _return_to_menu, 360))
+	pause_menu.hide()
+	layer.move_child(hint, -1)
+	if initial_tab != "":
+		open_service("Medical" if initial_tab == "medical" else initial_tab)
+		if initial_tab == "medical":
+			services.tabs.current_tab = 2
+	elif notices:
+		open_service("quarters")
+	else:
+		_set_ui(false)
+
+func _target(id: String, title: String, position_in_bunker: Vector3) -> Area3D:
+	var target := Interaction.new()
+	target.name = id
+	target.title = title
+	target.position = position_in_bunker
+	target.activate = open_service.bind("operations" if id == "surface" else id)
+	add_child(target)
+	targets[id] = target
+	return target
+
+func _process(dt: float) -> void:
+	for model in shopkeepers:
+		model.animate(dt, 0.0, Vector3.ZERO)
+	reticle.visible = not player.ui_open
+	hint.visible = not player.ui_open or save_error != ""
+	hint.text = "BUNKER  |  %s  |  %s  |  Tab/I: inventory  |  Esc: menu" % [UITheme.money(Profile.currency), player.focus_prompt if player.focus_prompt != "" else "WASD: walk"]
+	if save_error != "":
+		hint.text = save_error
+	if player.position.y < -10.0:
+		player.position = bunker.get_node("Markers/ArrivalAfterExtraction").position + Vector3(0, 0.1, 0)
+		player.velocity = Vector3.ZERO
+
+func _input(event: InputEvent) -> void:
+	if event.is_echo() or get_tree().paused:
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		return
+	if event.is_action_pressed("inventory"):
+		get_viewport().set_input_as_handled()
+		if services.visible and active_service == "inventory":
+			close_service()
+		else:
+			open_service("inventory")
+	elif event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		if player.ui_open:
+			close_service()
+		else:
+			pause_menu.show()
+			_set_ui(true)
+
+func _set_ui(open: bool) -> void:
+	reticle.visible = not open
+	player.ui_open = open
+	player.input_enabled = not open
+	if open:
+		player.velocity = Vector3.ZERO
+	Game.set_mouse_captured(not open and DisplayServer.get_name() != "headless")
+
+func open_service(service: String) -> void:
+	if services.visible and not services.prepare_to_close():
+		return
+	active_service = service
+	pause_menu.hide()
+	services.open_service(service)
+	services.show()
+	_set_ui(true)
+
+func refresh() -> void:
+	services.refresh()
+
+func close_service() -> void:
+	if services.visible and not services.prepare_to_close():
+		return
+	active_service = ""
+	save_error = ""
+	services.hide()
+	pause_menu.hide()
+	_set_ui(false)
+
+func _return_to_menu() -> void:
+	if services.prepare_to_close():
+		Game.goto_menu()
+	else:
+		save_error = "Could not save. Resume and try again."
+

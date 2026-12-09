@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/flat.gdshader" id="1_dognu"]
+
+[resource]
+resource_name = "mat_fire"
+render_priority = 0
+shader = ExtResource("1_dognu")
+shader_parameter/albedo = Color(1, 0.5, 0.15, 1)
+shader_parameter/roughness_v = 0.4
+shader_parameter/metallic_v = null
+shader_parameter/specular_v = 0.5
+shader_parameter/emission = Color(1, 0.5, 0.15, 1)
+shader_parameter/emission_energy = 3.0
+shader_parameter/snap = false

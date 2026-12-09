@@ -1,0 +1,340 @@
+extends RefCounted
+var t
+
+func _open(tab := "") -> Node3D:
+	Profile.new_profile()
+	var hub = load("res://scripts/world/bunker_hub.gd").new()
+	hub.initial_tab = tab
+	t.add_child(hub)
+	await t.get_tree().physics_frame
+	await t.get_tree().physics_frame
+	return hub
+
+func test_services_and_safe_player() -> void:
+	var hub = await _open()
+	t.check(hub.player.safe_mode, "production bunker opts into safe mode")
+	t.eq(hub.shopkeepers.size(), 8, "eight existing unarmed character models")
+	t.eq(hub.targets.size(), 11, "shops, quarters and two expedition interactions")
+	t.check(not hub.services.visible and not hub.player.ui_open, "arrive walking")
+	for shop in Trading.SHOPS:
+		var side := 1.0 if hub.targets[shop].position.x < 16.0 else -1.0
+		var customer: Marker3D = hub.bunker.get_node("Markers/" + shop + "_Interaction")
+		hub.player.position = customer.position + Vector3(0, 0.05, 0)
+		hub.player.velocity = Vector3.ZERO
+		hub.player._yaw = PI * 0.5 * side
+		hub.player._pitch = 0.0
+		for i in 3:
+			await t.get_tree().physics_frame
+		t.eq(hub.player.focus, hub.targets[shop], shop + " prompt reachable in real furnished scene")
+		t.eq(hub.targets[shop].position, hub.bunker.get_node("Markers/" + shop + "_Shopkeeper").position, "target is on NPC")
+		var use := InputEventKey.new()
+		use.physical_keycode = KEY_F
+		use.keycode = KEY_F
+		use.pressed = true
+		await t.get_tree().process_frame
+		Input.parse_input_event(use)
+		Input.flush_buffered_events()
+		for i in 3:
+			await t.get_tree().physics_frame
+		var release := use.duplicate() as InputEventKey
+		release.pressed = false
+		Input.parse_input_event(release)
+		Input.flush_buffered_events()
+		await t.get_tree().process_frame
+		t.eq(hub.services.active_shop, shop, "correct specialist opened")
+		t.check(hub.player.ui_open and not hub.player.input_enabled, "panel stops controls")
+		t.eq(Input.mouse_mode, Input.MOUSE_MODE_VISIBLE, "panel releases mouse")
+		for i in hub.services.tabs.get_tab_count():
+			t.eq(not hub.services.tabs.is_tab_hidden(i), i == 1 or (shop == "Medical" and i == 2), "shop exposes only its services")
+		hub.close_service()
+		var wall := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.2, 2, 1)
+		shape.shape = box
+		wall.position = customer.position.lerp(hub.targets[shop].position, 0.5) + Vector3(0, 1.5, 0)
+		wall.add_child(shape)
+		hub.add_child(wall)
+		for i in 2:
+			await t.get_tree().physics_frame
+		t.check(hub.player.focus == null, shop + " wall blocks NPC interaction")
+		wall.queue_free()
+		for i in 2:
+			await t.get_tree().physics_frame
+	hub.open_service("quarters")
+	t.check(not hub.services.tabs.is_tab_hidden(0) and not hub.services.tabs.is_tab_hidden(4), "quarters has stash and progression")
+	t.check(not hub.services.inv_panel.allow_selling, "quarters cannot bypass shop trade interactions")
+	hub.close_service()
+	hub.targets.surface.interact(hub.player)
+	t.eq(hub.services.tabs.current_tab, 3, "surface exit opens Operations")
+	t.eq(hub.services.conditions.zone, "everglades", "active map retained")
+	hub.close_service()
+	var pause := InputEventAction.new()
+	pause.action = "pause"
+	pause.pressed = true
+	hub._input(pause)
+	t.check(hub.pause_menu.visible and hub.player.ui_open, "Escape opens menu")
+	hub._input(pause)
+	t.check(not hub.pause_menu.visible and not hub.player.ui_open, "Escape resumes")
+	hub.open_service("quarters")
+	hub._input(pause)
+	t.check(not hub.services.visible and not hub.player.ui_open, "Escape closes service")
+	var health := Profile.health
+	var infection := JSON.stringify(Profile.infection)
+	var energy := Profile.energy
+	var hydration := Profile.hydration
+	var skills := JSON.stringify(Profile.character.skills)
+	var ammo := Profile.loadout.count_item("ammo_45")
+	hub.player.condition._process(60.0)
+	hub.player.thermal._on_tick(60.0)
+	hub.player.tracker.update(60.0)
+	hub.player.helix._process(60.0)
+	t.check(hub.player.helix.request(0) != "", "abilities blocked")
+	t.check(not hub.player.melee.request(), "melee blocked")
+	Input.action_press("fire")
+	Input.action_press("reload")
+	hub.player.weapons._process(1.0)
+	Input.action_release("fire")
+	Input.action_release("reload")
+	t.eq(Profile.health, health, "health frozen")
+	t.eq(JSON.stringify(Profile.infection), infection, "infection frozen")
+	t.eq(Profile.energy, energy, "hunger frozen")
+	t.eq(Profile.hydration, hydration, "thirst frozen")
+	t.eq(JSON.stringify(Profile.character.skills), skills, "no raid XP")
+	t.eq(Profile.loadout.count_item("ammo_45"), ammo, "no ammo consumption")
+	t.check(hub.player.weapons.stack == null, "weapon remains holstered")
+	var ordinary := Player.new()
+	t.eq(ordinary.interaction_range, Player.INTERACT_RANGE, "raid reach unchanged")
+	t.check(not ordinary.safe_mode, "raids default to ordinary player behavior")
+	ordinary.free()
+	hub.queue_free()
+	await t.get_tree().process_frame
+
+func test_main_menu_continue_and_initial_services() -> void:
+	Profile.new_profile()
+	Profile.save()
+	var main = load("res://scripts/core/main.gd").new()
+	t.add_child(main)
+	var buttons: Array[Node] = main.current.find_children("*", "Button", true, false)
+	t.check(buttons.any(func(b): return b.text == "Continue to Bunker"), "menu labels bunker entry")
+	main.current._continue()
+	t.check(main.current.get_script().resource_path.ends_with("bunker_hub.gd"), "Continue loads production bunker")
+	for tab in ["operations", "medical", "survivor"]:
+		Game.goto_hub(tab)
+		var hub = main.current
+		t.check(hub.player.ui_open, "initial service opens")
+		t.eq(hub.services.tabs.current_tab, {"operations": 3, "medical": 2, "survivor": 4}[tab], "initial service routed")
+		await t.get_tree().process_frame
+	main.queue_free()
+	await t.get_tree().process_frame
+	Game.main = null
+
+func test_new_game_and_unfinished_raid_recovery() -> void:
+	Profile.delete_save()
+	Profile.new_profile()
+	var main = load("res://scripts/core/main.gd").new()
+	t.add_child(main)
+	main.current._new_game()
+	t.check(main.current.get_script().resource_path.ends_with("character_creator.gd"), "New Game opens creator")
+	main.current.begin_game()
+	t.check(main.current.get_script().resource_path.ends_with("bunker_hub.gd"), "completed creator enters bunker")
+	t.eq(main.current.services.tabs.current_tab, 3, "new survivor gets Operations")
+	await t.get_tree().process_frame
+	Profile.begin_raid()
+	Game.goto_menu()
+	await t.get_tree().process_frame
+	main.current._continue()
+	t.check(main.current.get_script().resource_path.ends_with("results.gd"), "unfinished raid still shows results")
+	t.eq(main.current.result.outcome, "mia", "unfinished raid resolves MIA")
+	await t.get_tree().process_frame
+	Game.goto_hub("medical")
+	t.check(main.current.get_script().resource_path.ends_with("bunker_hub.gd"), "results return goes to bunker")
+	t.eq(main.current.services.tabs.current_tab, 2, "casualty gets medical care")
+	main.queue_free()
+	await t.get_tree().process_frame
+	Game.main = null
+
+func _key(hub: Node, code: Key, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = true
+	event.echo = echo
+	hub._input(event)
+
+func test_inventory_keys_and_service_switching() -> void:
+	var hub = await _open()
+	_key(hub, KEY_TAB)
+	t.eq(hub.active_service, "inventory", "Tab opens carried inventory")
+	t.check(hub.player.ui_open and not hub.player.input_enabled, "inventory blocks movement")
+	t.eq(hub.services.inv_panel.other_grid, Profile.stash, "inventory exposes bunker stash")
+	t.check(not hub.services.inv_panel.allow_selling, "no inventory sales")
+	for i in hub.services.tabs.get_tab_count():
+		t.eq(not hub.services.tabs.is_tab_hidden(i), i == 0, "only inventory tab visible")
+	t.eq(Input.mouse_mode, Input.MOUSE_MODE_VISIBLE, "inventory releases cursor")
+	t.check(not hub.reticle.visible, "inventory hides reticle")
+	_key(hub, KEY_TAB, true)
+	t.check(hub.services.visible, "key repeat ignored")
+	_key(hub, KEY_I)
+	t.check(not hub.services.visible and not hub.player.ui_open, "I closes inventory")
+	_key(hub, KEY_I)
+	t.check(hub.services.visible, "I opens inventory")
+	_key(hub, KEY_ESCAPE)
+	t.check(not hub.services.visible and not hub.pause_menu.visible, "Escape closes only active panel")
+	hub.open_service("Medical")
+	_key(hub, KEY_TAB)
+	t.eq(hub.active_service, "inventory", "Tab switches shop to inventory")
+	t.eq(hub.services.inv_panel.other_grid, Profile.stash, "inventory switch exposes bunker stash")
+	hub.open_service("quarters")
+	t.eq(hub.services.inv_panel.other_grid, Profile.stash, "quarters restores stash access")
+	hub.open_service("inventory")
+	var close_buttons: Array = hub.services.find_children("*", "Button", true, false).filter(func(b): return b.text == "Close")
+	close_buttons[0].pressed.emit()
+	t.check(not hub.player.ui_open, "Close button restores controls")
+	_key(hub, KEY_ESCAPE)
+	t.check(hub.pause_menu.visible, "Escape opens pause menu while walking")
+	_key(hub, KEY_TAB)
+	t.check(hub.services.visible and not hub.pause_menu.visible, "inventory replaces pause menu")
+	hub.close_service()
+	t.check(hub.reticle.visible and hub.player.input_enabled, "walking controls restored")
+	hub.queue_free()
+	await t.get_tree().process_frame
+
+func test_inventory_drag_use_and_reload_persistence() -> void:
+	var hub = await _open()
+	hub.open_service("inventory")
+	var panel: InventoryPanel = hub.services.inv_panel
+	var stack: ItemStack = Profile.loadout.carried_grids()[1].stacks()[0]
+	var grid: InvGrid = Profile.loadout.carried_grids()[1]
+	var view: GridView = panel._views.filter(func(v): return v is GridView and v.grid == grid)[0]
+	var before := JSON.stringify(Profile.loadout.to_dict())
+	Profile.save()
+	var saved_before := FileAccess.get_file_as_string(Profile.save_path)
+	panel.begin_drag_grid(grid.find_entry(stack), view, Vector2.ZERO, false)
+	hub.services._deferred_save()
+	t.eq(FileAccess.get_file_as_string(Profile.save_path), saved_before, "autosave cannot persist a detached drag item")
+	_key(hub, KEY_TAB)
+	t.check(not panel.dragging() and grid.contains(stack), "closing restores pending drag")
+	hub.open_service("inventory")
+	panel.begin_drag_grid(grid.find_entry(stack), view, Vector2.ZERO, true)
+	hub.open_service("Medical")
+	t.check(not panel.dragging() and grid.contains(stack), "switch restores split drag")
+	hub.open_service("inventory")
+	panel._menu_stack = Profile.loadout.find_stack(func(s): return s.id == "treat_suppressant")
+	if panel._menu_stack == null:
+		var dose := ItemStack.create("treat_suppressant")
+		Profile.loadout.add_auto(dose)
+		panel._menu_stack = dose
+	var suppression: float = Profile.infection.suppression
+	panel._on_menu(InventoryPanel.M_USE)
+	t.check(Profile.infection.suppression > suppression, "carried treatment uses existing hub handler")
+	before = JSON.stringify(Profile.loadout.to_dict())
+	hub.close_service()
+	Profile.load_save()
+	t.eq(JSON.stringify(Profile.loadout.to_dict()), before, "carried inventory changes persist")
+	hub.queue_free()
+	await t.get_tree().process_frame
+
+func test_carried_inventory_full_storage_safety() -> void:
+	Profile.new_profile()
+	var loadout := Loadout.new()
+	loadout.pockets = InvGrid.new(1, 1)
+	var ammo := ItemStack.create("ammo_45")
+	ammo.count = ammo.max_stack() - 1
+	loadout.pockets.add_auto(ammo)
+	var gun := ItemStack.create("smg_hornet")
+	gun.ammo_type = "ammo_45"
+	gun.rounds = 25
+	loadout.equip("primary", gun)
+	var panel := InventoryPanel.new()
+	t.add_child(panel)
+	panel.setup(loadout, "hub")
+	panel.allow_selling = false
+	var notices := []
+	panel.notice.connect(func(text): notices.append(text))
+	panel._menu_stack = gun
+	panel._on_menu(InventoryPanel.M_UNLOAD)
+	t.eq(gun.rounds, 24, "unload keeps remainder loaded when storage fills")
+	t.eq(ammo.count, ammo.max_stack(), "only available ammunition space used")
+	t.check(not notices.is_empty(), "full storage explains refusal")
+	var armor := ItemStack.create("armor_soft")
+	loadout.equip("armor", armor)
+	panel.rebuild()
+	panel._menu_stack = armor
+	panel._menu_view = panel._views.filter(func(v): return v is SlotView and v.slot == "armor")[0]
+	panel._on_menu(InventoryPanel.M_UNEQUIP)
+	t.eq(loadout.slots.armor, armor, "failed unequip keeps equipment worn")
+	var rifle := ItemStack.create("rifle_m4_carbine")
+	loadout.unequip("primary")
+	loadout.equip("primary", rifle)
+	var signature := WeaponParts.signature(rifle)
+	panel.open_modify(rifle)
+	var mod := panel.mod_panel
+	mod._apply(WeaponParts.remove.bind(rifle, "barrel", mod.grids()))
+	t.eq(WeaponParts.signature(rifle), signature, "full carried inventory refuses weapon-part removal")
+	t.check(mod._msg.text.contains("No room"), "part removal explains refusal")
+	t.check(panel.finish_editing(), "editing closes cleanly")
+	t.check(not is_instance_valid(panel.mod_panel), "closing clears modification window")
+	panel.queue_free()
+	await t.get_tree().process_frame
+
+func test_failed_equipment_swap_and_drag_cancellation() -> void:
+	Profile.new_profile()
+	var loadout := Loadout.new()
+	loadout.pockets = InvGrid.new(3, 3)
+	var original := ItemStack.create("bag_frame")
+	loadout.equip("backpack", original)
+	var replacement := ItemStack.create("bag_sling")
+	loadout.pockets.add_auto(replacement)
+	# The old bag cannot fit in the pockets or its smaller replacement.
+	var panel := InventoryPanel.new()
+	t.add_child(panel)
+	panel.setup(loadout, "hub")
+	for i in 3:
+		await t.get_tree().process_frame
+	var source: GridView = panel._views.filter(func(v): return v is GridView and v.grid == loadout.pockets)[0]
+	var slot: SlotView = panel._views.filter(func(v): return v is SlotView and v.slot == "backpack")[0]
+	var entry := loadout.pockets.find_entry(replacement)
+	t.check(not entry.is_empty(), "replacement bag fits source pockets")
+	if not entry.is_empty():
+		panel.begin_drag_grid(entry, source, Vector2.ZERO, false)
+		panel._drop(slot.get_global_rect().get_center())
+		t.eq(loadout.slots.backpack, original, "failed swap restores original equipment")
+		t.check(loadout.pockets.contains(replacement), "replacement returned to source")
+		t.check(not panel.dragging(), "failed swap leaves no detached item")
+	panel.queue_free()
+	await t.get_tree().process_frame
+
+func test_console_typing_does_not_trigger_bunker_hotkeys() -> void:
+	var main = load("res://scripts/core/main.gd").new()
+	t.add_child(main)
+	Profile.new_profile()
+	Game.goto_hub()
+	var hub = main.current
+	var consoles: Array = main.find_children("*", "CanvasLayer", true, false).filter(func(node): return node is DevConsole)
+	var console: DevConsole = consoles[0]
+	console.set_open(true)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_I
+	key.keycode = KEY_I
+	key.unicode = 105
+	key.pressed = true
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+	await t.get_tree().process_frame
+	t.eq(console._entry.text, "i", "I types in console")
+	t.check(not hub.services.visible, "console I does not open inventory")
+	t.check(t.get_tree().paused, "console keeps bunker paused")
+	console.set_open(false)
+	await t.get_tree().process_frame
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	_key(hub, KEY_I)
+	t.check(hub.services.visible and hub.active_service == "inventory", "I still opens inventory after console closes")
+	hub.close_service()
+	console.run("give ammo_45 30")
+	t.check(Profile.loadout.count_item("ammo_45") >= 80, "console grants fill carried inventory")
+	main.queue_free()
+	await t.get_tree().process_frame
+	Game.main = null

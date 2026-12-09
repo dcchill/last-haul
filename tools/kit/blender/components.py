@@ -10,6 +10,9 @@ shut, ajar, hanging off its lower hinge or gone; `drawer(..., state=)` shut, pul
 Material wear (dirty, abandoned, rusted...) stays a runtime option (KitLib), so a variant
 here only changes shape.
 """
+import math
+
+from mathutils import Vector
 
 
 def handle(p, mat, c, length=0.13, vertical=True):
@@ -109,3 +112,70 @@ def drawer(a, name, mat, inner_mat, pull, w, h, y0, z, depth, state="shut", trav
     part.box(inner_mat, (0, y0 + h * 0.4, z - depth / 2 + out), (w - 0.04, h * 0.7, depth - 0.02), 0.003)
     handle(part, pull, (0, y0 + h * 0.62, z + 0.022 + out), length=min(0.2, w * 0.4), vertical=False)
     return part
+
+
+# ------------------------------------------------------------ shared primitives
+
+def lathe(p, mat, c, profile, sides=12, axis="y", mats=None):
+    """A profile [(radius, height), ...] turned about an axis through `c`. Trace it
+    anticlockwise in (radius right, height up): out along the bottom, up the outside, in
+    over the rim, down the inside. mats(i) picks the material of segment i."""
+    def pt(r, h, k):
+        t = (k + 0.5) * math.tau / sides
+        a, b = r * math.cos(t), r * math.sin(t)
+        q = {"x": (h, a, b), "y": (a, h, b), "z": (a, b, h)}[axis]
+        return (c[0] + q[0], c[1] + q[1], c[2] + q[2])
+    faces = []
+    for i in range(len(profile) - 1):
+        (r0, h0), (r1, h1) = profile[i], profile[i + 1]
+        if r0 == 0 and r1 == 0:
+            continue
+        m = mats(i) if mats else mat
+        for k in range(sides):
+            pts = [pt(r0, h0, k)]
+            if r0 > 0:
+                pts.append(pt(r0, h0, k + 1))
+            if r1 > 0:
+                pts.append(pt(r1, h1, k + 1))
+            pts.append(pt(r1, h1, k))
+            t = (k + 1) * math.tau / sides
+            nr, nh = h1 - h0, r0 - r1
+            a, b = nr * math.cos(t), nr * math.sin(t)
+            hint = {"x": (nh, a, b), "y": (a, nh, b), "z": (a, b, nh)}[axis]
+            faces.append((p._toward([Vector(q) for q in pts], Vector(hint)), m, 0.0))
+    p._emit(faces)
+
+
+def strut(p, mat, a, b, w, t, side=(1, 0, 0)):
+    """A rectangular bar from a to b: `w` across towards `side`, `t` the other way."""
+    a, b = Vector(a), Vector(b)
+    ax = (b - a).normalized()
+    u = Vector(side) - ax * ax.dot(Vector(side))
+    if u.length < 1e-4:
+        u = ax.orthogonal()
+    u = u.normalized() * (w / 2)
+    v = ax.cross(u).normalized() * (t / 2)
+    ra = [a + u + v, a - u + v, a - u - v, a + u - v]
+    rb = [q + (b - a) for q in ra]
+    faces = [(p._toward(ra, -ax), mat, 0.0), (p._toward(rb, ax), mat, 0.0)]
+    for i in range(4):
+        j = (i + 1) % 4
+        quad = [ra[i], ra[j], rb[j], rb[i]]
+        faces.append((p._toward(quad, (ra[i] + ra[j]) / 2 - a), mat, 0.0))
+    p._emit(faces)
+
+
+def prism(p, mat, outline, y0, y1, ch=0.0):
+    """A solid from a plan outline [(x, z), ...] between heights y0 and y1."""
+    with p.at((0, (y0 + y1) / 2, 0), (90, 0, 0)):
+        p.extrude(mat, outline, y1 - y0, ch=ch)
+
+
+def caster(p, wheel, fork, x, z, r=0.05, sides=10):
+    """A fixed caster: wheel (axle along x), two fork cheeks and a top plate at 2r + 0.02."""
+    width = r * 0.7
+    p.tube(wheel, (x - width / 2, r, z), (x + width / 2, r, z), r, sides=sides)
+    for s in (-1, 1):
+        p.box(fork, (x + s * (width / 2 + 0.004), r * 1.6, z), (0.006, r * 1.4, r * 0.7))
+    p.box(fork, (x, r * 2.3 + 0.004, z), (width + 0.02, 0.012, r * 1.1))
+    return r * 2.3 + 0.01

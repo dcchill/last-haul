@@ -109,14 +109,9 @@ static func heat_spread(s: ItemStack) -> float:
 		return 0.0
 	return _heat_level(s, p) * float(cfg().heat_spread_max)
 
-## Whether an electronic sight has power at this temperature. Cold batteries sag,
-## and a depleted one quits sooner. `was_on` gives the recovery some hysteresis.
-static func optic_on(s: ItemStack, was_on: bool) -> bool:
-	if s.battery <= 0.01:
-		return false
-	var c := cfg()
-	var limit := float(c.optic_cold_c) + (1.0 - s.battery) * float(c.optic_battery_span_c)
-	return s.temp_c > (limit if was_on else limit + float(c.optic_recover_c))
+## Electronic sights need no battery: they always work.
+static func optic_on(_s: ItemStack, _was_on: bool) -> bool:
+	return true
 
 ## Advances weapon temperature and moisture. Held weapons take a little warmth from
 ## the hands; stowed ones take more from the body and are sheltered from the air.
@@ -134,12 +129,11 @@ static func step_weapon(s: ItemStack, env: ThermalSample, dt: float, in_hand: bo
 		s.moisture = minf(1.0, s.moisture + (env.rain + env.snow * 0.5) * float(c.weapon_water_rate) * dt)
 	var warmth := clampf((air + 15.0) / 35.0, 0.05, 2.0)
 	s.moisture = maxf(0.0, s.moisture - float(c.weapon_dry_rate) * warmth * (1.0 - env.humidity * 0.9) * dt)
-	if optic_powered:
-		s.battery = maxf(0.0, s.battery - float(c.battery_per_s) * dt)
 
 ## How much is wrong with a weapon, for judging whether servicing achieved anything.
 static func neglect(s: ItemStack) -> float:
-	return s.fouling + (1.0 - s.lube_level) * 0.7 + s.moisture * 0.6 + (0.4 if s.jam != "" else 0.0) + (1.0 - s.battery) * 0.4
+	var optic := (1.0 - s.optic) * 0.8 if ThermalOptic.fitted(s) else 0.0
+	return s.fouling + (1.0 - s.lube_level) * 0.7 + s.moisture * 0.6 + (0.4 if s.jam != "" else 0.0) + (1.0 - s.battery) * 0.4 + optic
 
 ## Everything at once, for someone who can read a weapon exactly.
 static func readout(s: ItemStack, ammo_mult := 1.0) -> String:
@@ -167,6 +161,11 @@ static func apply_maintenance(kind: String, s: ItemStack, item: ItemStack = null
 		"warm":
 			s.temp_c = maxf(s.temp_c, minf(s.temp_c + float(c.warm_add_c), float(c.warm_cap_c)))
 			return "%s warmed" % title
+		"optic_repair":
+			if not ThermalOptic.fitted(s):
+				return "%s has no optic module to service" % title
+			ThermalOptic.repair(s)
+			return "%s optic serviced: %d%%" % [title, roundi(s.optic * 100.0)]
 		"battery":
 			# A spare carried cold delivers less until it warms up in the sight.
 			s.battery = ItemThermal.battery_capacity(item.temp_c) * item.potency if item != null else 1.0

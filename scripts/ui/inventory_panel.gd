@@ -4,8 +4,10 @@ extends Control
 ## (container, stash or ground). Owns drag state and all move rules.
 
 signal item_used(stack)
+signal notice(text: String)
 
 var loadout: Loadout
+var allow_selling := true
 var mode := "raid"           # "raid" | "hub"
 var other_grid: InvGrid = null
 var other_title := ""
@@ -207,6 +209,8 @@ func rebuild() -> void:
 				entry.grid.changed.connect(_refresh_soon)
 	# Other side
 	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), GridView.CELL * other_w + 36, false)
+	if other_grid == null and mode == "hub":
+		(_right.get_parent().get_parent().get_parent() as Control).hide()
 	if other_grid != null and mode == "raid":
 		var take := UITheme.button("Take all", _take_all)
 		take.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -351,10 +355,27 @@ func _draw_preview(c: Control) -> void:
 
 # ------------------------------------------------------------------ dragging
 
+## Restore the detached item before a panel switch or save.
+func finish_editing() -> bool:
+	if dragging():
+		if not _restore_to_source(drag.stack):
+			notice.emit("No room to return this item. Place it before closing.")
+			return false
+		drag = {}
+		loadout.changed.emit()
+		_redraw_all()
+	if is_instance_valid(_menu):
+		_menu.hide()
+	if is_instance_valid(mod_panel):
+		mod_panel.close()
+	return true
+
 func dragging() -> bool:
 	return not drag.is_empty()
 
 func begin_drag_grid(e: Dictionary, view: GridView, grab: Vector2, split: bool) -> void:
+	if dragging():
+		return
 	var s: ItemStack = e.stack
 	if split and s.count > 1:
 		var part := s.split(int(s.count / 2))
@@ -367,6 +388,8 @@ func begin_drag_grid(e: Dictionary, view: GridView, grab: Vector2, split: bool) 
 	_redraw_all()
 
 func begin_drag_slot(view: SlotView, grab: Vector2) -> void:
+	if dragging():
+		return
 	var s := loadout.get_slot(view.slot)
 	if s == null:
 		return
@@ -420,10 +443,12 @@ func _drop(gpos: Vector2) -> void:
 			elif old != s:
 				loadout.unequip(sv.slot)
 				if loadout.equip(sv.slot, s):
-					done = true
-					if not _restore_to_source(old):
-						if not loadout.add_auto(old) and not (other_grid and other_grid.add_auto(old)):
-							_ground(old)
+					done = _restore_to_source(old)
+					if not done:
+						loadout.unequip(sv.slot)
+				if not done:
+					loadout.equip(sv.slot, old)
+					notice.emit("No room for the replaced equipment")
 		else:
 			var reason := loadout.refusal(sv.slot, s)
 			if reason != "" and mode == "raid" and Game.raid:
@@ -432,8 +457,9 @@ func _drop(gpos: Vector2) -> void:
 		_ground(s)
 		done = true
 	if not done:
-		if s.count > 0:
-			_restore_to_source(s)
+		if s.count > 0 and not _restore_to_source(s):
+			notice.emit("No room to return this item. Place it before closing.")
+			return
 		Sfx.ui("ui_error", -14.0)
 	else:
 		Sfx.ui("ui_place", -10.0)
@@ -460,16 +486,17 @@ func _restore_to_source(s: ItemStack) -> bool:
 		return true
 	if other_grid and other_grid.add_auto(s):
 		return true
-	_ground(s)
-	return true
+	return _ground(s)
 
-func _ground(s: ItemStack) -> void:
+func _ground(s: ItemStack) -> bool:
 	if mode == "raid" and Game.raid and player:
 		var pos := player.global_position + player.global_transform.basis * Vector3(randf_range(-0.3, 0.3), 0.3, -0.8)
 		Game.raid.spawn_loose_item(s, pos)
 		Stimuli.emit(player.global_position, 4.0 * player.character.mod("handling_noise_mult"), "interaction", player)
-	elif other_grid:
-		other_grid.add_auto(s)
+		return true
+	if other_grid and other_grid.can_fit(s):
+		return other_grid.add_auto(s)
+	return false
 
 func _redraw_all() -> void:
 	for v in _views:
@@ -499,6 +526,8 @@ func _side_of(view: Control) -> String:
 	return "carried"
 
 func quick_move(s: ItemStack, view: Control) -> void:
+	if dragging():
+		return
 	var side := _side_of(view)
 	var ok := false
 	if side == "other":
@@ -567,6 +596,8 @@ func _auto_shown(g: InvGrid) -> bool:
 	return false
 
 func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
+	if dragging():
+		return
 	_menu_stack = s
 	_menu_view = view
 	_menu.clear()
@@ -588,7 +619,7 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 		_menu.add_item("Modify", M_MODIFY)
 	if mode == "raid":
 		_menu.add_item("Drop on ground", M_DROP)
-	else:
+	elif allow_selling:
 		_menu.add_item("Sell for %s" % UITheme.money(int(s.total_value() * 0.6)), M_SELL)
 	_menu.position = Vector2i(gpos)
 	_menu.reset_size()
@@ -641,13 +672,16 @@ func _on_menu(id: int) -> void:
 				stored = other_grid.add_auto(s)
 			if not stored:
 				loadout.equip(slot_name, s)
+				notice.emit("No room to unequip")
 				if Game.raid:
 					Game.raid.notify("No room to unequip", "warn")
 		M_UNLOAD:
 			var back := ItemStack.create(s.ammo_type, s.rounds)
 			s.rounds = 0
 			if not loadout.add_auto(back) and not (other_grid and other_grid.add_auto(back)):
-				_ground(back)
+				if not _ground(back):
+					s.rounds = back.count
+					notice.emit("No room for the remaining ammunition; it stays loaded")
 		M_MODIFY:
 			open_modify(s)
 			return
@@ -655,9 +689,10 @@ func _on_menu(id: int) -> void:
 			_detach(s)
 			_ground(s)
 		M_SELL:
-			_detach(s)
-			Profile.earn(int(s.total_value() * 0.6))
-			Sfx.ui("ui_buy")
+			if allow_selling and _detach(s):
+				Profile.earn(int(s.total_value() * 0.6))
+				Profile.save()
+				Sfx.ui("ui_buy")
 		M_OPEN:
 			if s in _opened:
 				_opened.erase(s)
@@ -683,13 +718,14 @@ func open_modify(s: ItemStack) -> void:
 	mod_panel.closed.connect(func(): mod_panel = null)
 	mod_panel.setup(s, loadout, other_grid, player)
 
-func _detach(s: ItemStack) -> void:
+func _detach(s: ItemStack) -> bool:
 	if loadout.remove_stack(s):
-		return
+		return true
 	if other_grid and other_grid.remove(s):
-		return
+		return true
 	for g in _inner_grids:
 		if g.remove(s):
-			return
+			return true
 	if _menu_view is GridView and (_menu_view as GridView).grid.remove(s):
-		return
+		return true
+	return false

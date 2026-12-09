@@ -1,38 +1,30 @@
 # Infected models
 
-Faceted low-poly skinned models for the Runner, Brute and Stalker, generated from the infected
-reference sheet with the cmodel pipeline (`C:\Users\daria\Desktop\cmodel`, default `--style faceted`):
+Textured low-poly skinned models for the Runner, Brute and Stalker, generated with Meshy on
+2026-12-08. Task ids, prompts and licence terms are in each folder's `LICENSE.txt`.
 
-1. Qwen-Image-Edit re-poses each front view from the sheet into a T-pose concept and redraws it
-   as a low-poly character. The prompt extras below keep each monster's identity through the
-   redraw.
-2. TRELLIS.2 turns the concept into a textured mesh.
-3. Blender blocks it out, collapses it to ~3k flat-shaded triangles, colours each face from a
-   24-colour palette texture and auto-rigs it (Mixamo-style names, hand bones only).
-
-| Kind | Concept seed | Triangles | Height |
-|---|---|---|---|
-| runner | 21 | ~3.1k | 1.8 m |
-| brute | 21 | ~3.1k | 2.4 m |
-| stalker | 21 | ~3.0k | 1.8 m |
-
-To reproduce a model, run from the cmodel folder. `<crop>` is the kind's front view cut from the
-sheet, and the `--prompt-extra` text is the identity list in `output/lp3_<kind>_s21` (for
-example, the runner's is "Keep this infected zombie's identity: lean gaunt body, bald pinkish head
-with a wide open screaming mouth and teeth, ...").
+1. `text_to_image`: a T-pose front view.
+2. `image_to_3d`: `meshy-t2.5` with `pose_mode: t-pose` and a `meshy-n1` texture.
+3. `rig_model`: `skeleton_template: mixamo`.
+4. `tools/meshy/adapt.py` strips animations and the bone prefix, scales to height, downsizes the
+   texture and enforces the triangle limit:
 
 ```
-python pipeline\cmodel.py run <crop>.png --name lp3_<kind>_s21 --pose-only --seed 21 --prompt-extra "<identity>"
-python pipeline\cmodel.py run <posed>.png --name lp3_<kind> --posed <posed>.png --seed 21 --height <m>
-blender\blender.exe -b --factory-startup -P pipeline\blender_process.py -- --input output\lp3_<kind>\lp3_<kind>_trellis.glb --outdir output\lp3_<kind>_f3200 --name lp3_<kind>_f3200 --faces 3200 --height <m>
+blender -b --factory-startup --disable-autoexec -P tools/meshy/adapt.py -- <kind> <rigged.glb>
+godot --headless --path . --import
 ```
 
-Copy `output/lp3_<kind>_f3200/lp3_<kind>_f3200_rigged.glb` to `<kind>/<kind>.glb`.
-- Godot's importer extracts the `<kind>_lp3_*_palette.png` texture.
-- Its `.import` disables mipmaps and 3D compression, so the 16 px colour swatches stay exact.
-- `InfectedModels` samples the palette with nearest filtering.
+| Kind | Triangles | Limit | Texture | Height |
+|---|---|---|---|---|
+| runner | 5001 | 6000 | 512 px | 1.8 m |
+| stalker | 5561 | 6000 | 512 px | 1.8 m |
+| brute | 7131 | 8000 | 512 px | 2.4 m |
 
-The default 2k triangles lost the runner's open mouth, so the game uses 3.2k.
+A `roughness` in `InfectedModels.SKINNED` keeps the model's own texture (nearest filtering with
+mipmaps) in place of the matte treatment. The textures carry colour only.
+
+The brute's weak point is the rear of the growth on its back (`Brute._build_hitboxes`); move
+the hitboxes if the model's growth moves.
 
 `InfectedModels.build()` loads these GLBs and falls back to the procedural part rigs if they are
 missing. `InfectedSkin` creates the usual joint proxies at the bone positions. It folds the T-pose

@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_2vabe"]
+[ext_resource type="Texture2D" path="res://assets/materials/rubber/rubber_albedo.jpg" id="2_c60ah"]
+[ext_resource type="Texture2D" path="res://assets/materials/rubber/rubber_normal.jpg" id="3_rw14p"]
+[ext_resource type="Texture2D" path="res://assets/materials/rubber/rubber_orm.jpg" id="4_w1t40"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_21lj6"]
+
+[resource]
+resource_name = "pbr_rubber_black@aged"
+render_priority = 0
+shader = ExtResource("1_2vabe")
+shader_parameter/projection = 0
+shader_parameter/tint = Color(0.2, 0.2, 0.20784314, 1)
+shader_parameter/albedo_tex = ExtResource("2_c60ah")
+shader_parameter/normal_tex = ExtResource("3_rw14p")
+shader_parameter/orm_tex = ExtResource("4_w1t40")
+shader_parameter/repeats = 2.0
+shader_parameter/normal_depth = 0.7
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.25
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_21lj6")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.33333334, 0.32156864, 0.3019608, 1)
+shader_parameter/substrate_roughness = 0.95
+shader_parameter/substrate_metallic = 0.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

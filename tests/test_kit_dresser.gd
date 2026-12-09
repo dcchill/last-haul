@@ -39,8 +39,10 @@ func test_every_room_kind_gets_props() -> void:
 
 func test_props_respect_gameplay_rules() -> void:
 	for kind in ROOMS:
-		for s in 12:
-			var room := _room(kind, s)
+		for s in 24:
+			var room := _room(kind, s % 12)
+			if s >= 12:
+				room.options = {"wear": "abandoned"}
 			var rect: Rect2 = room.rect
 			var res := KitDresser.dress(room)
 			var floor_rects: Array = []

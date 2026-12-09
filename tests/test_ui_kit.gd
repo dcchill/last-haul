@@ -82,7 +82,7 @@ func test_screens_release_the_player() -> void:
 	await t.get_tree().process_frame
 	main.show_screen("hub", {"tab": "operations"})
 	await t.get_tree().process_frame
-	main.current._deploy()
+	main.current.services._deploy()
 	var start := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - start < 60000 and not (main.current is Raid and main.current.started):
 		await t.get_tree().process_frame

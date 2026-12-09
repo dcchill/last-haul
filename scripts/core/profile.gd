@@ -206,6 +206,18 @@ func earn(n: int) -> void:
 	currency += n
 	changed.emit()
 
+## Bunker grants fill carried storage first; preflight keeps rejected purchases atomic.
+func store_item(stack: ItemStack) -> bool:
+	var trial := ItemStack.from_dict(stack.to_dict())
+	var carried := Loadout.from_dict(loadout.to_dict())
+	carried.pockets = InvGrid.from_dict(loadout.pockets.to_dict())
+	var storage := InvGrid.from_dict(stash.to_dict())
+	if not carried.add_auto(trial) and not storage.add_auto(trial):
+		return false
+	if not loadout.add_auto(stack):
+		return stash.add_auto(stack)
+	return true
+
 ## Counts an item across stash and loadout.
 func owned_count(item_id: String) -> int:
 	return stash.count_of(item_id) + loadout.count_item(item_id)

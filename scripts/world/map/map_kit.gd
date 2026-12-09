@@ -12,6 +12,9 @@ extends MapPiece
 		refresh()
 ## World height of the floor these modules stand on, for the dirt line of worn materials.
 @export var floor_y := 0.0
+## Draw distance of a piece that is not inside a MapBuilding; 0 draws at any distance.
+## Its shadows stay on.
+@export var draw_range := 0.0
 
 func _preview() -> Node3D:
 	if items.is_empty():
@@ -35,6 +38,11 @@ func emit(zone: Zone) -> void:
 	var node := KitLib.merge(items, floor_y)
 	node.name = String(name)
 	settle(node, MapBuilding.INTERIOR_RANGE if building() != null else 0.0)
+	if building() == null and draw_range > 0.0:
+		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			mi.visibility_range_end = draw_range
+			mi.visibility_range_end_margin = 10.0
+			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	var h := host(zone)
 	h.add_child(node)
 	node.transform = host_xform(zone)

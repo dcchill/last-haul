@@ -51,6 +51,9 @@ var _local_intent := DPMIntent.new()
 var _dpm_debug: DPMDebug = null
 var body: DPMBody
 var view: DPMView
+## Set before entering the tree: safe hubs keep movement without raid simulation.
+var safe_mode := false
+var interaction_range := INTERACT_RANGE
 var input_enabled := true
 var ui_open := false
 var dead := false
@@ -134,9 +137,14 @@ func _ready() -> void:
 	dpm = DPMController.new(self)
 	dpm.state.body_yaw = _yaw
 	weapons.equip_initial()
+	if safe_mode:
+		condition.god_mode = true
 	body = DPMBody.new()
 	body.player = self
 	add_child(body)
+	# Other players' optics see this body; this player's own optic skips it.
+	var sig := ThermalSignature.attach(self, "player", body, func(): return thermal.body.core_c)
+	sig.holder = self
 	view = DPMView.new()
 	view.player = self
 	add_child(view)
@@ -194,7 +202,7 @@ func setup(l: Loadout, c: CharacterProgression = null) -> void:
 # ------------------------------------------------------------------ input
 
 func _unhandled_input(event: InputEvent) -> void:
-	if dead or not input_enabled:
+	if dead or not input_enabled or ui_open:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens: float = Game.settings.mouse_sensitivity * weapons.sensitivity_mult()
@@ -271,7 +279,7 @@ func _physics_process(dt: float) -> void:
 	var can_act := input_enabled and not ui_open
 	move_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_act else Vector2.ZERO
 	max_stamina = 100.0 * condition.max_stamina_mult()
-	if can_act:
+	if can_act and not safe_mode:
 		for i in helix.slot_count():
 			if Input.is_action_just_pressed("helix_%d" % (i + 1)):
 				helix.request(i)
@@ -481,14 +489,14 @@ func _update_interaction(dt: float, can_act: bool) -> void:
 	focus = null
 	focus_prompt = ""
 	spotted_text = ""
-	var reach := INTERACT_RANGE + maxf(character.mod("spot_range_add"), character.mod("record_range_add"))
+	var reach := interaction_range + maxf(character.mod("spot_range_add"), character.mod("record_range_add"))
 	var q := PhysicsRayQueryParameters3D.create(eye_pos(), eye_pos() + look_dir() * reach, 1 | (1 << 4) | (1 << 6))
 	q.collide_with_areas = true
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if not hit.is_empty():
 		var it := _resolve_interactable(hit.collider)
-		var far := eye_pos().distance_to(hit.position) - INTERACT_RANGE
+		var far := eye_pos().distance_to(hit.position) - interaction_range
 		if it != null and far > 0.0:
 			var limit := character.mod("record_range_add") if it is RecordNote else character.mod("spot_range_add")
 			if far <= limit and it.has_method("spotted"):

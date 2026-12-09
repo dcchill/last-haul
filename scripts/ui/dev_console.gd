@@ -11,7 +11,7 @@ const USAGE := {
 	"godmode": "godmode [on|off] - take no damage (raid only)",
 	"noclip": "noclip [on|off] - fly through walls; jump rises, crouch sinks (raid only)",
 	"walkspeed": "walkspeed [m/s|reset] - set walk speed; other speeds scale with it (raid only)",
-	"give": "give <item_id> [count] - to your inventory in a raid, else to the stash",
+	"give": "give <item_id> [count] - to inventory first, then stash in the bunker",
 	"items": "items [filter] - list item ids",
 	"heal": "heal - full health, no bleeding or injuries",
 	"clear": "clear - empty the console",
@@ -249,9 +249,7 @@ func _give(args: PackedStringArray) -> String:
 				# add_auto may have merged part of the stack before running out of room.
 				dropped += s.count
 				Game.raid.spawn_loose_item(s, p.global_position)
-		elif not Profile.stash.add_auto(s):
-			# Whatever did not merge into an existing stack is lost with s.
-			given += n - s.count
+		elif not Profile.store_item(s):
 			break
 		given += n
 	var name_x := "%s x%d" % [ItemDB.display_name(id), given]
@@ -260,7 +258,7 @@ func _give(args: PackedStringArray) -> String:
 	if given > 0:
 		Profile.save()
 		_refresh_screen()
-	return "Added %s to the stash%s" % [name_x, "" if given == count else " (stash full)"]
+	return "Added %s to inventory (overflow to stash)%s" % [name_x, "" if given == count else " (inventory and stash full)"]
 
 ## Rebuilds the settlement so it shows what the stash now holds.
 func _refresh_screen() -> void:

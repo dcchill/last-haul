@@ -252,7 +252,6 @@ func test_ragdoll_death() -> void:
 	var dir := -runner.facing_dir()  # shot from the front
 	var res: Dictionary = runner.apply_hit(DamageInfo.ballistic(68, 38, head.global_position, dir, r.player), head)
 	t.check(res.killed, "headshot kills the runner")
-	print("DEBUG ragdoll=", runner.ragdoll, " sim=", runner.ragdoll != null and runner.ragdoll.is_simulating_physics())
 	t.check(runner.ragdoll != null and runner.ragdoll.is_simulating_physics(), "dead runner becomes a ragdoll")
 	for i in 150:
 		await t.get_tree().physics_frame

@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/flat.gdshader" id="1_jl5er"]
+
+[resource]
+resource_name = "mat_paint_white"
+render_priority = 0
+shader = ExtResource("1_jl5er")
+shader_parameter/albedo = Color(0.799278, 0.799278, 0.769278, 1)
+shader_parameter/roughness_v = 0.8
+shader_parameter/metallic_v = 0.0
+shader_parameter/specular_v = 0.3
+shader_parameter/emission = null
+shader_parameter/emission_energy = null
+shader_parameter/snap = false

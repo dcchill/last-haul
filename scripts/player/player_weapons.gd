@@ -107,6 +107,11 @@ var _shots_since_reload := 0
 var _shells_in := 0
 ## Malfunction decisions use their own stream so they replay from the raid seed.
 var _rel_rng := RandomNumberGenerator.new()
+## The M-77's integrated thermal optic (inactive for every other weapon).
+var thermal: ThermalScope
+## E-Frame stabilization multipliers for the weapon in hand (EFrame). All 1.0 without a module.
+var _eframe: Dictionary = EFrame.NONE
+const INSPECT_TIME := 2.4
 
 func _ready() -> void:
 	viewmodel = Node3D.new()
@@ -128,12 +133,19 @@ func _ready() -> void:
 	_scope_camera.current = true
 	_scope_viewport.add_child(_scope_camera)
 	_scope_texture = _scope_viewport.get_texture()
+	# Thermal signature proxies are for a thermal scope's camera only, never the player's view.
+	player.camera.cull_mask &= ~ThermalSignature.PROXY_LAYER
+	thermal = ThermalScope.new()
+	thermal.name = "ThermalScope"
+	thermal.weapons = self
+	add_child(thermal)
+	thermal.notice.connect(func(text: String, kind: String): notice.emit(text, kind))
 	player.loadout.changed.connect(_on_loadout_changed)
 	_rel_rng.seed = hash("reliability-%d" % int(Game.raid.conditions.get("seed", 1))) if Game.raid else 1
 
 func equip_initial() -> void:
 	var first := "primary" if player.loadout.slots["primary"] != null else ("secondary" if player.loadout.slots["secondary"] != null else "")
-	_set_weapon(first)
+	_set_weapon("" if player.safe_mode else first)
 	state = "drawing"
 	state_t = 0.0
 
@@ -229,6 +241,7 @@ func compatible_carried_ammo() -> Array:
 # ------------------------------------------------------------------ equip
 
 func _on_loadout_changed() -> void:
+	_eframe = EFrame.for_loadout(player.loadout, wdef)
 	# Weapon removed or swapped via inventory; bulky item picked up or dropped.
 	if player.carrying_bulky():
 		if carry_model == null:
@@ -271,7 +284,10 @@ func _set_weapon(s: String) -> void:
 	slot = s
 	stack = player.loadout.slots.get(s) if s != "" else null
 	wdef = WeaponParts.effective(stack) if stack else {}
+	_eframe = EFrame.for_loadout(player.loadout, wdef)
 	_signature = WeaponParts.signature(stack)
+	thermal.on_weapon(stack)
+	_scope_viewport.size = Vector2i.ONE * scope_resolution()
 	player.aim_flashlight(null)
 	ads_t = 0.0
 	var zoom := WeaponParts.zoom_range(stack)
@@ -368,19 +384,25 @@ func _build_scope_display() -> void:
 	if lens == null:
 		return
 	_scope_radius = (0.021 if _scope_zoom >= 6.0 else 0.018) * 0.76 / 0.94
+	if optic.has_meta("lens_radius"):
+		_scope_radius = float(optic.get_meta("lens_radius")) / 0.94
 	_scope_display = MeshInstance3D.new()
 	_scope_display.name = "ScopeDisplay"
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * _scope_radius * 2.0
 	_scope_display.mesh = quad
 	_scope_display.position = lens.position + Vector3(0.0, 0.0, 0.0005)
-	var shader := Shader.new()
-	shader.code = SCOPE_LENS_SHADER
-	var material := ShaderMaterial.new()
-	material.shader = shader
-	material.set_shader_parameter("scope_tex", _scope_texture)
-	# After the weapon's grime passes, which otherwise paint the inside of the tube over the lens.
-	material.render_priority = Material.RENDER_PRIORITY_MAX
+	var material: ShaderMaterial
+	if ThermalOptic.fitted(stack):
+		material = thermal.lens_material(_scope_texture)
+	else:
+		var shader := Shader.new()
+		shader.code = SCOPE_LENS_SHADER
+		material = ShaderMaterial.new()
+		material.shader = shader
+		material.set_shader_parameter("scope_tex", _scope_texture)
+		# After the weapon's grime passes, which otherwise paint the inside of the tube over the lens.
+		material.render_priority = Material.RENDER_PRIORITY_MAX
 	_scope_display.material_override = material
 	_scope_display.layers = 2
 	optic.add_child(_scope_display)
@@ -434,14 +456,14 @@ func interrupt_for_sprint() -> void:
 func _process(dt: float) -> void:
 	if player.dead:
 		return
-	var can_act := player.input_enabled and not player.ui_open
+	var can_act := player.input_enabled and not player.ui_open and not player.safe_mode
 	state_t += dt
 	_fire_cd = maxf(0.0, _fire_cd - dt)
 	_bloom = maxf(0.0, _bloom - dt * 2.5)
 	_scope_zoom = lerpf(_scope_zoom, _scope_zoom_target, 1.0 - exp(-8.0 * dt))
 	if absf(_scope_zoom - _scope_zoom_target) < 0.01:
 		_scope_zoom = _scope_zoom_target
-	_update_scope_camera()
+	_update_scope_camera(dt)
 	_handle_states(dt)
 	if can_act:
 		_handle_input(dt)
@@ -473,6 +495,8 @@ func _handle_states(dt: float) -> void:
 			if state_t >= float(wdef.get("cycle", 0.7)):
 				_needs_pump = false
 				state = "idle"
+		"inspecting":
+			_process_inspect()
 
 func _handle_input(dt: float) -> void:
 	if Input.is_action_just_pressed("weapon_primary"):
@@ -491,7 +515,7 @@ func _handle_input(dt: float) -> void:
 		_drop_carry()
 	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or player.traversing()
 	var aim := Input.is_action_pressed("aim") and not blocked and state in ["idle", "pumping", "reloading"] and not (state == "reloading" and not _shell_loading)
-	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult"))
+	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult") * float(_eframe.ads_time))
 	ads_t = move_toward(ads_t, 1.0 if aim else 0.0, dt * ads_speed)
 	if blocked:
 		return
@@ -502,8 +526,27 @@ func _handle_input(dt: float) -> void:
 	if _scoped() and aim:
 		var zoom := WeaponParts.zoom_range(stack)
 		var step := int(Input.is_action_just_pressed("scope_zoom_in")) - int(Input.is_action_just_pressed("scope_zoom_out"))
-		if step != 0 and zoom.x < zoom.y:
+		var steps := WeaponParts.zoom_steps(stack)
+		if step != 0 and thermal.forced_zoom() > 0.0:
+			notice.emit("Backup glass is fixed at %d×" % int(thermal.forced_zoom()), "info")
+		elif step != 0 and not steps.is_empty():
+			# Fixed digital magnifications: 2×, 4×, 8×.
+			var i := clampi(steps.find(_scope_zoom_target) + step, 0, steps.size() - 1)
+			if float(steps[i]) != _scope_zoom_target:
+				_scope_zoom_target = float(steps[i])
+				Sfx.play("relay_click", -18.0, 0.02)
+		elif step != 0 and zoom.x < zoom.y:
 			_scope_zoom_target = clampf(_scope_zoom_target + step, zoom.x, zoom.y)
+	if ThermalOptic.fitted(stack):
+		if Input.is_action_just_pressed("optic_mode"):
+			if aim:
+				thermal.cycle_mode()
+			else:
+				notice.emit("Raise the scope to change its mode [N]", "info")
+		if Input.is_action_just_pressed("optic_power"):
+			thermal.toggle_power()
+	if Input.is_action_just_pressed("inspect_weapon") and state == "idle" and not aim:
+		_start_inspect()
 	var trigger := Input.is_action_pressed("fire")
 	if not trigger:
 		_semi_ready = true
@@ -520,6 +563,8 @@ func _drop_carry() -> void:
 # ------------------------------------------------------------------ fire
 
 func _try_fire() -> void:
+	if state == "inspecting":
+		state = "idle"
 	if state == "reloading" and _shell_loading and stack.rounds > 0:
 		_cancel_reload()  # firing interrupts a per-shell reload
 		state = "idle"
@@ -588,6 +633,12 @@ func _start_clear() -> void:
 
 func _fire() -> void:
 	var a := ammo_def()
+	if wdef.has("damage"):
+		# The weapon's own base damage, scaled onto whatever round is loaded.
+		a = a.duplicate()
+		a["damage"] = float(a.get("damage", 0.0)) * WeaponParts.damage_scale(wdef)
+	if ThermalOptic.fitted(stack):
+		ThermalOptic.on_shot(stack)
 	stack.rounds -= 1
 	shots_fired += 1
 	_shots_since_reload += 1
@@ -597,7 +648,7 @@ func _fire() -> void:
 	var aiming := ads_t > 0.8
 	var base_spread := float(wdef.spread_ads if aiming else wdef.spread_hip) + Reliability.heat_spread(stack)
 	var hv := Vector2(player.velocity.x, player.velocity.z).length()
-	base_spread += float(wdef.spread_move) * clampf(hv / Player.SPRINT, 0.0, 1.0)
+	base_spread += float(wdef.spread_move) * float(_eframe.recovery) * clampf(hv / Player.SPRINT, 0.0, 1.0)
 	base_spread += _bloom
 	if aiming and not can_aim():
 		base_spread += WeaponParts.NO_SIGHT_SPREAD
@@ -618,7 +669,8 @@ func _fire() -> void:
 	var rv := float(wdef.recoil_v) * (0.8 if aiming else 1.0) * randf_range(0.9, 1.1) * (1.15 if player.crouching == false else 0.85)
 	if WeaponParts.bipod_braced(stack, player.crouching, player.is_on_floor(), Vector2(player.velocity.x, player.velocity.z).length()):
 		rv *= 0.55
-	var rh := float(wdef.recoil_h) * randf_range(-1.0, 1.0)
+	rv *= float(_eframe.recoil)
+	var rh := float(wdef.recoil_h) * float(_eframe.recoil) * randf_range(-1.0, 1.0)
 	player.add_recoil(rv, rh)
 	_recoil_accum += rv * 0.72
 	# Viewmodel recoil: a rearward shove into the shoulder, muzzle climb and a
@@ -630,9 +682,9 @@ func _fire() -> void:
 	var quiet := bool(wdef.get("suppressed", false))
 	_flash_t = 0.0 if quiet else 0.05
 	var sound := String(wdef.get("sound", wdef.model))
-	var shot := Sfx.play("shot_" + sound, (-3.0 if sound == "smg" else 0.0) - (13.0 if quiet else 0.0), 0.05)
+	var shot := Sfx.play("shot_" + sound, (-3.0 if sound == "smg" else 0.0) + (float(wdef.get("suppressed_db", -13.0)) if quiet else 0.0), 0.05)
 	if quiet and shot != null:
-		shot.pitch_scale *= 0.82
+		shot.pitch_scale *= float(wdef.get("suppressed_pitch", 0.82))
 	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
 	player.condition.on_own_shot(float(wdef.noise))
 	if bool(wdef.get("slide", wdef.model == "pistol")):
@@ -679,7 +731,10 @@ func _pump() -> void:
 		act.set_meta("base_z", base_z)
 		var tw := create_tween()
 		tw.tween_property(act, "position:z", base_z + 0.09, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_callback(func(): _impulse(Vector3(0, -0.12, 0.35), Vector3(-0.3, 0, 0.25)))
+		tw.tween_callback(func():
+			_impulse(Vector3(0, -0.12, 0.35), Vector3(-0.3, 0, 0.25))
+			if bool(wdef.get("casings", false)):
+				_eject_casing())
 		tw.tween_property(act, "position:z", base_z, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func(): _impulse(Vector3(0, 0.05, -0.4), Vector3(0.35, 0, -0.15)))
 
@@ -703,9 +758,13 @@ func reload_total() -> float:
 
 func _aim_sway_offset() -> Vector2:
 	var m := player.condition.sway_mult()
-	var amp := 0.12 * m * (0.6 if ads_t > 0.8 else 1.0)
+	var amp := 0.03 * m * (0.6 if ads_t > 0.8 else 1.0) * float(wdef.get("sway", 1.0)) * float(_eframe.sway)
 	if player.exhausted:
-		amp += 0.35 * player.character.mod("exhausted_sway_mult")
+		amp += 0.1 * player.character.mod("exhausted_sway_mult")
+	if player.condition.holding_breath:
+		amp *= 0.15
+	# More magnification, steadier aim.
+	amp /= lerpf(1.0, maxf(1.0, _scope_zoom), scope_overlay())
 	return Vector2(sin(_sway_t * 1.3) * amp, sin(_sway_t * 2.1 + 0.7) * amp * 0.7)
 
 func _rotated(dir: Vector3, yaw_deg: float, pitch_deg: float) -> Vector3:
@@ -756,6 +815,8 @@ func _impulse(pos_v: Vector3, rot_v: Vector3) -> void:
 # ------------------------------------------------------------------ reload
 
 func start_reload() -> void:
+	if state == "inspecting":
+		state = "idle"
 	if stack == null or state != "idle":
 		return
 	_burst_left = 0
@@ -999,7 +1060,9 @@ func _animate(dt: float) -> void:
 	rot.x += 0.55 * _wall_pull
 	# Physical inertia from the movement simulation.
 	var dyn := player.dpm.weapon
-	dyn.update(dt, player.dpm.state, player.dpm.cfg, float(stack.def().get("weight", 3.0)), e, LimbInjuries.shoulder_droop(Profile.injuries))
+	# E-Frame support settles movement-induced instability faster (stiffness goes with 1/sqrt(weight)).
+	var carried_kg := float(stack.def().get("weight", 3.0)) * pow(float(_eframe.recovery), 2.0)
+	dyn.update(dt, player.dpm.state, player.dpm.cfg, carried_kg, e, LimbInjuries.shoulder_droop(Profile.injuries))
 	pos += dyn.offset_pos()
 	rot += dyn.offset_rot()
 
@@ -1010,17 +1073,22 @@ func _animate(dt: float) -> void:
 	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null)
 	_update_laser()
 
-func _update_scope_camera() -> void:
+func _update_scope_camera(dt := 0.0) -> void:
 	var live := is_instance_valid(_scope_display)
 	var open := scope_overlay() if live and _scoped() else 0.0
 	if live:
 		_scope_display.visible = open > 0.0
 	_scope_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if open > 0.0 else SubViewport.UPDATE_DISABLED
 	if open <= 0.0:
+		thermal.update(0.0, dt, _scope_camera, _scope_env)
 		return
 	_scope_camera.cull_mask = player.camera.cull_mask
 	_scope_camera.set_cull_mask_value(2, false)
 	_sync_scope_environment()
+	thermal.update(open, dt, _scope_camera, _scope_env)
+	if thermal.forced_zoom() > 0.0:
+		_scope_zoom = thermal.forced_zoom()
+		_scope_zoom_target = _scope_zoom
 	# Look from the eye through the middle of the lens. At 1x the lens then shows exactly
 	# what it covers on screen, and each step of zoom magnifies that.
 	var eye := player.camera.global_position
@@ -1108,6 +1176,13 @@ func _state_pose() -> Array:
 			var rack := _bump(f, 0.22, 0.5) + _bump(f, 0.55, 0.82) * 0.6
 			p.z += 0.025 * rack
 			r.x -= 0.05 * rack
+		"inspecting":
+			# Roll the right side up to the eye, then tip the muzzle to look along the optic.
+			var f := clampf(state_t / INSPECT_TIME, 0, 1)
+			var lift := _ramp(f, 0.0, 0.2) * (1.0 - _ramp(f, 0.82, 1.0))
+			var tip := _bump(f, 0.45, 0.85)
+			r += Vector3(0.25, 0.55, -0.75) * lift + Vector3(0.2, -0.35, 0.3) * tip
+			p += Vector3(-0.08, 0.04, 0.06) * lift
 		"pumping":
 			var cyc := float(wdef.get("cycle", 0.7))
 			var k := _bump(state_t, 0.0, cyc)
@@ -1217,3 +1292,69 @@ func _animate_parts(dt: float) -> void:
 			hand_target = (mag.position + Vector3(0, -0.04, 0.02)) if mag.visible else Vector3(0.0, -0.14, 0.0)
 	if _arm_l:
 		_arm_l.position = _arm_l.position.lerp(hand_target, clampf(dt * 16.0, 0.0, 1.0))
+
+# ------------------------------------------------------------------ M-77 additions
+
+## Side of the scope picture's SubViewport. The thermal optic's is configurable (thermal.json
+## "thermal_optic.scope_resolution", overridden by the "scope_resolution" setting); others stay 512.
+func scope_resolution() -> int:
+	if not ThermalOptic.fitted(stack):
+		return 512
+	return clampi(int(Game.settings.get("scope_resolution", ThermalOptic.cfg().get("scope_resolution", 512))), 128, 1024)
+
+## The survivor took damage. A thermal optic in hand is jarred by it; falls jar it harder.
+func on_holder_hurt(amount: float, cause: String) -> void:
+	if stack != null and ThermalOptic.fitted(stack) and amount > 0.0:
+		ThermalOptic.on_holder_hurt(stack, amount, cause == "fall")
+
+func _start_inspect() -> void:
+	state = "inspecting"
+	state_t = 0.0
+	_reload_events = [{"t": 0.55, "ev": "look"}, {"t": 1.2, "ev": "check"}, {"t": 1.9, "ev": "report"}]
+
+func _process_inspect() -> void:
+	while not _reload_events.is_empty() and state_t >= _reload_events[0].t:
+		var ev: Dictionary = _reload_events.pop_front()
+		match ev.ev:
+			"look":
+				Sfx.play("bolt", -16.0, 0.03)
+				_impulse(Vector3(0, 0.05, 0.1), Vector3(0.1, 0.2, 0.1))
+			"check":
+				if ThermalOptic.fitted(stack):
+					Sfx.play("relay_click", -14.0, 0.02)
+			"report":
+				notice.emit(inspect_text(), "info")
+	if state_t >= INSPECT_TIME:
+		_reload_events.clear()
+		state = "idle"
+
+## What a look over the weapon tells: rounds, mechanical state and, on the M-77, the optic.
+func inspect_text() -> String:
+	if stack == null:
+		return ""
+	var parts := ["%d in the magazine" % stack.rounds]
+	var rel := Reliability.status(stack)
+	parts.append(rel.capitalize() if rel != "" else "Action clean")
+	if ThermalOptic.fitted(stack):
+		parts.append("optic %d%%" % roundi(stack.optic * 100.0))
+	return ", ".join(parts)
+
+## A spent case flicked out of the port when the bolt comes back. Viewmodel-only, short-lived.
+func _eject_casing() -> void:
+	var act := model.get_node_or_null("Action") as Node3D if model != null else null
+	if act == null:
+		return
+	var mk := MeshKit.new()
+	mk.tube("brass", Vector3(0, 0, -0.028), Vector3(0, 0, 0.028), 0.006, 0.006, 6)
+	var casing := mk.build_instance(false)
+	casing.layers = 2
+	casing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	viewmodel.add_child(casing)
+	var start := viewmodel.to_local(act.global_position)
+	casing.position = start
+	var side := Vector3(0.22, 0.12, 0.05)
+	var tw := casing.create_tween().set_parallel(true)
+	tw.tween_property(casing, "position", start + side, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(casing, "rotation", Vector3(randf_range(3.0, 6.0), randf_range(-2.0, 2.0), randf_range(2.0, 5.0)), 0.5)
+	tw.chain().tween_property(casing, "position", start + side + Vector3(0.05, -0.45, 0.05), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(casing.queue_free)

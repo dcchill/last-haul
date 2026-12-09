@@ -316,7 +316,11 @@ func _draw_hud() -> void:
 	if scope > 0.0 and not p.dead:
 		var zoom := WeaponParts.zoom_range(w.stack)
 		var zoom_text := "%d×" % w.scope_magnification() + ("  ·  wheel" if zoom.x < zoom.y else "")
-		_txt(Vector2(0, c.y + 78), zoom_text, 13, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		var zoom_col := UITheme.DIM
+		if w.thermal.stack != null:
+			zoom_text = w.thermal.status_text(w.scope_magnification())
+			zoom_col = UITheme.WARN if w.thermal.status_warn() else UITheme.DIM
+		_txt(Vector2(0, c.y + 78), zoom_text, 13, zoom_col, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	# Infection: advanced-stage peripheral pulse; critical adds a heartbeat-synced throb
 	var stage := Infection.stage_index(inf)
 	var critical := Infection.is_critical(inf)
@@ -481,7 +485,7 @@ func _draw_hud() -> void:
 		var ammo_s: String = ItemDB.get_def(w.stack.ammo_type).get("short", "")
 		if w.pending_ammo != "":
 			ammo_s += " → " + String(ItemDB.get_def(w.pending_ammo).get("short", ""))
-		var st2: String = {"reloading": "Reloading", "pumping": "Pumping", "drawing": "Readying", "holstering": "Switching", "clearing": "Clearing"}.get(w.state, String(w.wdef.mode).capitalize())
+		var st2: String = {"reloading": "Reloading", "pumping": "Pumping", "inspecting": "Inspecting", "drawing": "Readying", "holstering": "Switching", "clearing": "Clearing"}.get(w.state, String(w.wdef.mode).capitalize())
 		var rel := Reliability.status(w.stack) if w.state != "clearing" else ""
 		if w.has_electronic_optic() and not w.optic_powered:
 			rel = "Optic off" if rel == "" else rel

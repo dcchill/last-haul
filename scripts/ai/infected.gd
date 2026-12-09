@@ -81,6 +81,10 @@ var raid_ref: Node = null
 
 ## Body temperature and its effect on speed and senses.
 var heat := InfectedThermal.new()
+## What a thermal optic sees of this body, alive and as a cooling corpse.
+var thermal_signature: ThermalSignature
+## Air at this body when its temperature last stepped.
+var _air_c := 20.0
 var _refuge_active := false
 var _refuge_pos := Vector3.ZERO
 var _refuge_t := 0.0
@@ -114,6 +118,7 @@ func _ready() -> void:
 		# Off the default layer so story and bullet-hole decals never paint onto them.
 		mi.layers = Zone.CHARACTER_LAYER
 	_build_hitboxes()
+	thermal_signature = ThermalSignature.attach(self, kind, rig, func(): return heat.temp_c)
 	debug_label = Label3D.new()
 	debug_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	debug_label.no_depth_test = true
@@ -572,7 +577,8 @@ func _end_flee() -> void:
 func thermal_update(world: ThermalWorld, s: ThermalSample, dt: float) -> void:
 	world.sample(global_position + Vector3.UP, s)
 	var effort := clampf(_move_speed / maxf(run_speed, 0.1), 0.0, 1.0) if not sleeping else 0.0
-	heat.step(dt, s.effective_c(), effort)
+	_air_c = s.effective_c()
+	heat.step(dt, _air_c, effort)
 	_refuge_cd -= dt
 	if sleeping or _refuge_active or _refuge_cd > 0.0 or target != null:
 		return
@@ -744,6 +750,8 @@ func die(info: DamageInfo) -> void:
 	collision_layer = 0
 	collision_mask = 1
 	set_echo(0.0)
+	if thermal_signature != null:
+		thermal_signature.mark_dead(ThermalSignature.now(), _air_c)
 	if raid_ref:
 		raid_ref.on_infected_killed(self, info)
 	if not _start_ragdoll(info):

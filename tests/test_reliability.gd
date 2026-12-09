@@ -114,19 +114,12 @@ func test_maintenance() -> void:
 	Reliability.apply_maintenance("warm", s)
 	t.check(s.temp_c > 5.0, "warming pouch thaws")
 
-func test_optic_and_battery() -> void:
+func test_optic_needs_no_battery() -> void:
 	var s := ItemStack.create("rifle_ak47")
-	s.temp_c = 10.0
-	t.check(Reliability.optic_on(s, true), "works when warm")
-	s.temp_c = -30.0
-	t.check(not Reliability.optic_on(s, true), "dies in deep cold")
-	s.temp_c = -21.0
-	t.check(not Reliability.optic_on(s, false), "needs real warmth to recover")
-	s.temp_c = -10.0
-	s.battery = 0.2
-	t.check(not Reliability.optic_on(s, true), "a weak battery quits sooner")
-	Reliability.apply_maintenance("battery", s)
-	t.check(Reliability.optic_on(s, true), "a fresh one fixes it")
+	for temp in [10.0, -30.0, -21.0]:
+		s.temp_c = temp
+		s.battery = 0.0
+		t.check(Reliability.optic_on(s, true) and Reliability.optic_on(s, false), "sights work at %d C with no battery" % int(temp))
 
 func test_state_persists() -> void:
 	var s := _gun("rifle_ak47", -7.5, 0.42, "cold", 0.63, 0.3)

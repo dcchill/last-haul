@@ -1,0 +1,795 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map/map_kit.gd" id="1_nqcis"]
+
+[node name="FieldProps" type="Node3D" unique_id=1677708354]
+
+[node name="AirboatLanding" type="Node3D" parent="." unique_id=700433212]
+script = ExtResource("1_nqcis")
+items = [["dock_cleat", Transform3D(-0.57077116, 0, -0.8211092, 0, 1, 0, 0.8211092, 0, -0.57077116, 132.6515, 0.03999996, 128.56993), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(-0.57077116, 0, -0.8211092, 0, 1, 0, 0.8211092, 0, -0.57077116, 135.86066, 0.03999996, 127.87781), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(-0.57077116, 0, -0.8211092, 0, 1, 0, 0.8211092, 0, -0.57077116, 135.13167, 0.03999996, 125.422485), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(0.57077116, 0, 0.8211092, 0, 1, 0, -0.8211092, 0, 0.57077116, 135.47704, -0.95, 129.55974), {
+&"solid": false,
+"wear": "abandoned"
+}], ["staff_gauge", Transform3D(-0.57077116, 0, -0.8211092, 0, 1, 0, 0.8211092, 0, -0.57077116, 131.64476, -1.4, 128.8444), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.03999996
+draw_range = 90.0
+
+[node name="Bait & Tackle Marina Store - Gear" type="Node3D" parent="." unique_id=1753092176]
+script = ExtResource("1_nqcis")
+items = [["fishing_rod_holder", Transform3D(0.84459174, 0, -0.5354109, 0, 1, 0, 0.5354109, 0, 0.84459174, -70.439255, 0.31, -142.0896), {
+&"solid": false,
+"wear": "abandoned"
+}], ["landing_net", Transform3D(-0.5354109, 0, -0.84459174, 0, 1, 0, 0.84459174, 0, -0.5354109, -63.912045, 0.51, -133.67519), {
+&"solid": false,
+"wear": "abandoned"
+}], ["life_ring", Transform3D(-0.84459174, 0, 0.5354109, 0, 1, 0, -0.5354109, 0, -0.84459174, -73.59408, 0.96, -131.4491), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(0.73195744, 0, -0.6813504, 0, 1, 0, 0.6813504, 0, 0.73195744, -64.33774, 0.059999943, -134.23044), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender", Transform3D(0.052764177, 0, 0.998607, 0, 1, 0, -0.998607, 0, 0.052764177, -68.30416, 0.059999943, -136.51875), {
+&"solid": false,
+"wear": "abandoned"
+}], ["tackle_box", Transform3D(-0.86638135, 0, 0.49938297, 0, 1, 0, -0.49938297, 0, -0.86638135, -74.66376, 1.2086315, -133.79591), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dock_cleat", Transform3D(0.5379888, 0, 0.842952, 0, 1, 0, -0.842952, 0, 0.5379888, -68.93698, 0.95999986, -128.66713), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.060000002
+draw_range = 45.0
+
+[node name="Bait & Tackle Marina Store - Stock" type="Node3D" parent="." unique_id=493442493]
+script = ExtResource("1_nqcis")
+items = [["boat_paddle", Transform3D(0.63620204, 0, 0.77152246, 0, 1, 0, -0.77152246, 0, 0.63620204, -45.29479, 0.059999943, -125.018364), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(-0.06297119, 0, 0.99801534, 0, 1, 0, -0.99801534, 0, -0.06297119, -47.371593, 0.059999943, -121.6796), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(-0.39007536, 0, -0.9207829, 0, 1, 0, 0.9207829, 0, -0.39007536, -45.881325, 0.059999943, -121.50236), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Bait & Tackle Marina Store - Store" type="Node3D" parent="." unique_id=1748686558]
+script = ExtResource("1_nqcis")
+items = [["tackle_box", Transform3D(-0.51468796, 0, -0.8573776, 0, 1, 0, 0.8573776, 0, -0.51468796, -58.735783, 0.8, -122.01926), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(0.7694352, 0, -0.63872486, 0, 1, 0, 0.63872486, 0, 0.7694352, -51.72531, 0.9599998, -120.65323), {
+&"solid": false,
+"wear": "abandoned"
+}], ["fishing_rod_holder", Transform3D(-0.5354109, 0, -0.84459174, 0, 1, 0, 0.84459174, 0, -0.5354109, -48.948864, 0.30999994, -122.726166), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(-0.5354109, 0, -0.84459174, 0, 1, 0, 0.84459174, 0, -0.5354109, -46.72493, 0.85999995, -126.234344), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.06
+draw_range = 45.0
+
+[node name="Bait & Tackle Marina Store - Workshop" type="Node3D" parent="." unique_id=1262201264]
+script = ExtResource("1_nqcis")
+items = [["fuel_line", Transform3D(-0.92880476, 0, -0.37056947, 0, 1, 0, 0.37056947, 0, -0.92880476, -43.218258, 0.059999943, -110.47255), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_launch_roller", Transform3D(0.9954001, 0, 0.095805645, 0, 1, 0, -0.095805645, 0, 0.9954001, -43.862503, 0.059999943, -116.71568), {
+"wear": "abandoned"
+}], ["boat_fender", Transform3D(-0.19515626, 0, 0.98077214, 0, 1, 0, -0.98077214, 0, -0.19515626, -48.829285, 0.059999943, -118.061104), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Boarded Roadside Shack - Shack" type="Node3D" parent="." unique_id=1648640263]
+script = ExtResource("1_nqcis")
+items = [["fertilizer_sacks_split", Transform3D(0.9664587, 0, 0.25682208, 0, 1, 0, -0.25682208, 0, 0.9664587, -183.20772, 0.059999943, -118.90581), {
+"wear": "abandoned"
+}], ["watering_can", Transform3D(-0.8789111, 0, 0.47698563, 0, 1, 0, -0.47698563, 0, -0.8789111, -184.21138, 0.059999943, -120.98044), {
+&"solid": false,
+"wear": "abandoned"
+}], ["pruning_debris", Transform3D(-0.9061809, 0, -0.42289028, 0, 1, 0, 0.42289028, 0, -0.9061809, -189.7428, 0.059999943, -124.22781), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Boat Repair Shed - Parts" type="Node3D" parent="." unique_id=1589646660]
+script = ExtResource("1_nqcis")
+items = [["boat_fender", Transform3D(0.99430436, 0, 0.106577694, 0, 1, 0, -0.106577694, 0, 0.99430436, 74.641495, 0.059999824, 17.115505), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(0.9790227, 0, -0.20375131, 0, 1, 0, 0.20375131, 0, 0.9790227, 81.61267, 0.059999824, 22.545055), {
+&"solid": false,
+"wear": "abandoned"
+}], ["sample_bucket", Transform3D(0.88240755, 0, -0.47048584, 0, 1, 0, 0.47048584, 0, 0.88240755, 75.91035, 0.059999824, 20.630709), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999824
+draw_range = 45.0
+
+[node name="Boat Repair Shed - Workshop" type="Node3D" parent="." unique_id=401049596]
+script = ExtResource("1_nqcis")
+items = [["boat_launch_roller", Transform3D(-0.9237512, 0, 0.3829932, 0, 1, 0, -0.3829932, 0, -0.9237512, 65.035355, 0.059999824, 6.016731), {
+"wear": "abandoned"
+}], ["fuel_line", Transform3D(-0.872294, 0, 0.4889818, 0, 1, 0, -0.4889818, 0, -0.872294, 55.639816, 0.059999824, 3.3717709), {
+&"solid": false,
+"wear": "abandoned"
+}], ["fuel_line", Transform3D(0.017976282, 0, -0.9998384, 0, 1, 0, 0.9998384, 0, 0.017976282, 70.692825, 0.059999824, 10.390346), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(-0.5241604, 0, 0.8516196, 0, 1, 0, -0.8516196, 0, -0.5241604, 67.0848, 0.059999824, -1.1667557), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender", Transform3D(-0.98494476, 0, 0.17286941, 0, 1, 0, -0.17286941, 0, -0.98494476, 63.164185, 0.059999824, 20.59108), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_paddle", Transform3D(0.5528052, 0, 0.83331054, 0, 1, 0, -0.83331054, 0, 0.5528052, 72.4405, 0.059999824, 14.327383), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(0.87157553, 0, 0.49026126, 0, 1, 0, -0.49026126, 0, 0.87157553, 61.130013, 0.85999995, -1.1588807), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(0.87157553, 0, 0.49026126, 0, 1, 0, -0.49026126, 0, 0.87157553, 64.52916, 0.85999995, -3.0709014), {
+&"solid": false,
+"wear": "abandoned"
+}], ["life_ring", Transform3D(-0.87157553, 0, -0.49026126, 0, 1, 0, 0.49026126, 0, -0.87157553, 71.584274, 0.9599999, 16.786413), {
+&"solid": false,
+"wear": "abandoned"
+}], ["garden_hose_reel", Transform3D(0.9997557, 0, -0.022104671, 0, 1, 0, 0.022104671, 0, 0.9997557, 54.813034, 0.059999824, 3.1268668), {
+"wear": "abandoned"
+}]]
+floor_y = 0.059999824
+draw_range = 45.0
+
+[node name="BoatShedDock" type="Node3D" parent="." unique_id=1074618183]
+script = ExtResource("1_nqcis")
+items = [["dock_cleat", Transform3D(-0.7507135, 0, -0.66062784, 0, 1, 0, 0.66062784, 0, -0.7507135, 36.11618, 0.04000002, 49.58582), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dock_cleat", Transform3D(-0.7507135, 0, -0.66062784, 0, 1, 0, 0.66062784, 0, -0.7507135, 34.505898, 0.04000002, 51.00287), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(-0.7507135, 0, -0.66062784, 0, 1, 0, 0.66062784, 0, -0.7507135, 36.923046, 0.04000002, 51.486626), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(-0.7507136, 0, -0.6606279, 0, 1, 0, 0.6606279, 0, -0.7507136, 35.683914, -0.95, 49.58657), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(-0.7507136, 0, -0.6606279, 0, 1, 0, 0.6606279, 0, -0.7507136, 34.464005, -0.95, 50.66009), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dock_ladder", Transform3D(0.6606279, 0, -0.7507136, 0, 1, 0, 0.7507136, 0, 0.6606279, 34.5101, -1.51, 52.49108), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.04000002
+draw_range = 90.0
+
+[node name="Collapsed Pier Shack - Front" type="Node3D" parent="." unique_id=1500012968]
+script = ExtResource("1_nqcis")
+items = [["mooring_rope_coil", Transform3D(-0.8821844, 0, 0.4709041, 0, 1, 0, -0.4709041, 0, -0.8821844, -123.68118, 0.059999824, -153.2947), {
+&"solid": false,
+"wear": "abandoned"
+}], ["tackle_box", Transform3D(0.5838499, 0, -0.81186163, 0, 1, 0, 0.81186163, 0, 0.5838499, -124.1643, 0.059999824, -154.98357), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender", Transform3D(-0.9577138, 0, -0.2877226, 0, 1, 0, 0.2877226, 0, -0.9577138, -122.509544, 0.059999824, -154.00403), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999824
+draw_range = 45.0
+
+[node name="Cook Shack - Pantry" type="Node3D" parent="." unique_id=1148188692]
+script = ExtResource("1_nqcis")
+items = [["sample_bucket", Transform3D(0.20357317, 0, -0.97905976, 0, 1, 0, 0.97905976, 0, 0.20357317, -69.473045, 0.059999943, -103.01423), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Crew Bunkhouse - Drying" type="Node3D" parent="." unique_id=769580629]
+script = ExtResource("1_nqcis")
+items = [["dry_bag", Transform3D(0.9974413, 0, -0.071490586, 0, 1, 0, 0.071490586, 0, 0.9974413, 42.829197, 0.059999943, -8.864453), {
+&"solid": false,
+"wear": "abandoned"
+}], ["life_ring", Transform3D(0.09842097, 0, -0.9951449, 0, 1, 0, 0.9951449, 0, 0.09842097, 45.10165, 0.96, -12.216256), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(0.9949018, 0, 0.10084873, 0, 1, 0, -0.10084873, 0, 0.9949018, 43.327744, 0.059999943, -9.476288), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Eden Conservatory - Entry" type="Node3D" parent="." unique_id=23101301]
+script = ExtResource("1_nqcis")
+items = [["label_stake", Transform3D(0.4473443, 0, -0.8943618, 0, 1, 0, 0.8943618, 0, 0.4473443, -187.9954, 0.049999952, 154.67758), {
+&"solid": false,
+"wear": "abandoned"
+}], ["garden_trellis", Transform3D(0.03512329, 0, -0.999383, 0, 1, 0, 0.999383, 0, 0.03512329, -187.09677, 0.049999952, 154.30464), {
+"wear": "abandoned"
+}]]
+floor_y = 0.049999952
+draw_range = 45.0
+
+[node name="Eden Conservatory - Ferns" type="Node3D" parent="." unique_id=655284279]
+script = ExtResource("1_nqcis")
+items = [["seedling_tray", Transform3D(-0.99951583, 0, 0.031114714, 0, 1, 0, -0.031114714, 0, -0.99951583, -177.07753, 0.6099999, 163.30168), {
+&"solid": false,
+"wear": "abandoned"
+}], ["garden_shears", Transform3D(0.042735744, 0, 0.99908644, 0, 1, 0, -0.99908644, 0, 0.042735744, -177.57312, 0.6099999, 165.25662), {
+&"solid": false,
+"wear": "abandoned"
+}], ["watering_can", Transform3D(-0.993929, 0, -0.11002308, 0, 1, 0, 0.11002308, 0, -0.993929, -177.61569, 0.6099999, 170.27505), {
+&"solid": false,
+"wear": "abandoned"
+}], ["trowel_set", Transform3D(-0.13581496, 0, 0.9907342, 0, 1, 0, -0.9907342, 0, -0.13581496, -174.9759, 0.9499999, 167.84598), {
+&"solid": false,
+"wear": "abandoned"
+}], ["label_stake", Transform3D(0.18471463, 0, -0.9827922, 0, 1, 0, 0.9827922, 0, 0.18471463, -175.72226, 0.049999952, 167.7614), {
+&"solid": false,
+"wear": "abandoned"
+}], ["nursery_pot_stack", Transform3D(0.9394731, 0, 0.34262273, 0, 1, 0, -0.34262273, 0, 0.9394731, -175.58644, 0.049999952, 164.13593), {
+&"solid": false,
+"wear": "abandoned"
+}], ["sprinkler_head", Transform3D(-0.82034665, 0, 0.5718665, 0, 1, 0, -0.5718665, 0, -0.82034665, -176.6337, 0.049999952, 168.63535), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.05
+draw_range = 45.0
+
+[node name="Eden Conservatory - Palms" type="Node3D" parent="." unique_id=1611069019]
+script = ExtResource("1_nqcis")
+items = [["tree_stakes", Transform3D(0.8455274, 0, -0.53393203, 0, 1, 0, 0.53393203, 0, 0.8455274, -188.40189, 0.45000005, 166.5364), {
+"wear": "abandoned"
+}], ["tree_stakes", Transform3D(-0.9712792, 0, -0.23794264, 0, 1, 0, 0.23794264, 0, -0.9712792, -182.33649, 0.049999952, 160.8696), {
+"wear": "abandoned"
+}], ["label_stake", Transform3D(0.9939313, 0, 0.11000287, 0, 1, 0, -0.11000287, 0, 0.9939313, -193.6803, 0.049999952, 170.0942), {
+&"solid": false,
+"wear": "abandoned"
+}], ["label_stake", Transform3D(0.5448806, 0, -0.8385136, 0, 1, 0, 0.8385136, 0, 0.5448806, -192.93175, 0.049999952, 171.51283), {
+&"solid": false,
+"wear": "abandoned"
+}], ["label_stake", Transform3D(-0.22075595, 0, -0.9753291, 0, 1, 0, 0.9753291, 0, -0.22075595, -188.79694, 0.049999952, 173.19376), {
+&"solid": false,
+"wear": "abandoned"
+}], ["pruning_debris", Transform3D(0.9569174, 0, 0.29036018, 0, 1, 0, -0.29036018, 0, 0.9569174, -186.37425, 0.049999952, 174.74538), {
+&"solid": false,
+"wear": "abandoned"
+}], ["sprinkler_head", Transform3D(0.8403485, 0, -0.54204655, 0, 1, 0, 0.54204655, 0, 0.8403485, -188.18802, 0.049999952, 172.2299), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.45000005
+draw_range = 45.0
+
+[node name="Eden Conservatory - Propagation" type="Node3D" parent="." unique_id=1906175516]
+script = ExtResource("1_nqcis")
+items = [["potting_bench", Transform3D(-0.3736998, 0, -0.9275497, 0, 1, 0, 0.9275497, 0, -0.3736998, -191.27692, 0.049999952, 177.38951), {
+"wear": "abandoned"
+}], ["nursery_pot_stack", Transform3D(-0.7313897, 0, -0.68195975, 0, 1, 0, 0.68195975, 0, -0.7313897, -187.71375, 0.049999952, 178.04971), {
+&"solid": false,
+"wear": "abandoned"
+}], ["grow_light", Transform3D(0.6292073, 0, 0.7772375, 0, 1, 0, -0.7772375, 0, 0.6292073, -187.50505, 0.049999952, 179.27081), {
+"wear": "abandoned"
+}], ["watering_can", Transform3D(-0.59867346, 0, 0.8009932, 0, 1, 0, -0.8009932, 0, -0.59867346, -193.26898, 0.049999952, 181.40312), {
+&"solid": false,
+"wear": "abandoned"
+}], ["seedling_tray", Transform3D(0.044677652, 0, -0.99900144, 0, 1, 0, 0.99900144, 0, 0.044677652, -192.19623, 0.9, 179.42407), {
+&"solid": false,
+"wear": "abandoned"
+}], ["seedling_tray", Transform3D(-0.9952532, 0, 0.09731925, 0, 1, 0, -0.09731925, 0, -0.9952532, -189.10054, 0.9, 178.92386), {
+&"solid": false,
+"wear": "abandoned"
+}], ["trowel_set", Transform3D(0.10699573, 0, 0.9942595, 0, 1, 0, -0.9942595, 0, 0.10699573, -188.76881, 0.9, 181.21835), {
+&"solid": false,
+"wear": "abandoned"
+}], ["garden_shears", Transform3D(-0.042361856, 0, 0.99910235, 0, 1, 0, -0.99910235, 0, -0.042361856, -189.34547, 0.9, 179.51897), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.049999952
+draw_range = 45.0
+
+[node name="Eden Conservatory - Store" type="Node3D" parent="." unique_id=1746987944]
+script = ExtResource("1_nqcis")
+items = [["shade_cloth_roll", Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -183.80801, 1.8, 180.8), {
+&"solid": false,
+"wear": "abandoned"
+}], ["fertilizer_sacks", Transform3D(-0.6059234, 0, -0.795523, 0, 1, 0, 0.795523, 0, -0.6059234, -182.32986, 0.049999952, 181.12271), {
+"wear": "abandoned"
+}], ["potting_bench", Transform3D(0.8968919, 0, 0.4422498, 0, 1, 0, -0.4422498, 0, 0.8968919, -176.40436, 0.049999952, 179.29759), {
+"wear": "abandoned"
+}], ["garden_hose_reel", Transform3D(-0.64983976, 0, -0.7600712, 0, 1, 0, 0.7600712, 0, -0.64983976, -180.62038, 0.049999952, 177.39845), {
+"wear": "abandoned"
+}], ["compost_sifter", Transform3D(0.26424617, 0, -0.96445525, 0, 1, 0, 0.96445525, 0, 0.26424617, -182.67334, 0.049999952, 177.5114), {
+"wear": "abandoned"
+}], ["wheelbarrow", Transform3D(0.79838437, 0, -0.6021482, 0, 1, 0, 0.6021482, 0, 0.79838437, -178.81801, 0.049999952, 180.95265), {
+"wear": "abandoned"
+}], ["fertilizer_sacks_split", Transform3D(0.9093769, 0, -0.4159731, 0, 1, 0, 0.4159731, 0, 0.9093769, -175.58513, 0.049999952, 181.4851), {
+"wear": "abandoned"
+}]]
+floor_y = 0.050000012
+draw_range = 45.0
+
+[node name="Eden Conservatory - Waters" type="Node3D" parent="." unique_id=2002487033]
+script = ExtResource("1_nqcis")
+items = [["sample_bucket", Transform3D(0.70328295, 0, -0.71091, 0, 1, 0, 0.71091, 0, 0.70328295, -202.91525, 0.049999952, 165.61453), {
+&"solid": false,
+"wear": "abandoned"
+}], ["staff_gauge", Transform3D(0.85326314, 0, -0.52148056, 0, 1, 0, 0.52148056, 0, 0.85326314, -201.99757, 0.049999952, 166.05023), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.049999952
+draw_range = 45.0
+
+[node name="Eden Headquarters - HqBotany" type="Node3D" parent="." unique_id=1411692278]
+script = ExtResource("1_nqcis")
+items = [["specimen_press", Transform3D(-0.10685839, 0, -0.99427426, 0, 1, 0, 0.99427426, 0, -0.10685839, -171.78995, 1.0099999, 100.5436), {
+&"solid": false,
+"wear": "abandoned"
+}], ["specimen_press", Transform3D(-0.9999968, 0, -0.0025478257, 0, 1, 0, 0.0025478257, 0, -0.9999968, -168.14578, 1.0099999, 96.57957), {
+&"solid": false,
+"wear": "abandoned"
+}], ["seedling_tray", Transform3D(-0.058500715, 0, -0.9982874, 0, 1, 0, 0.9982874, 0, -0.058500715, -171.95227, 1.0099999, 99.13251), {
+&"solid": false,
+"wear": "abandoned"
+}], ["grow_light", Transform3D(0.9963116, 0, -0.08580925, 0, 1, 0, 0.08580925, 0, 0.9963116, -171.85416, 1.0099999, 103.2012), {
+&"lights": false,
+&"swap": {
+"light_cool": "pbr_plastic_white",
+"light_warm": "pbr_plastic_white"
+},
+"wear": "abandoned"
+}], ["trowel_set", Transform3D(0.9937138, 0, 0.111950144, 0, 1, 0, -0.111950144, 0, 0.9937138, -171.40634, 1.0099999, 102.740036), {
+&"solid": false,
+"wear": "abandoned"
+}], ["nursery_pot_stack", Transform3D(0.7221291, 0, -0.6917583, 0, 1, 0, 0.6917583, 0, 0.7221291, -173.18488, 0.059999943, 104.43491), {
+&"solid": false,
+"wear": "abandoned"
+}], ["fertilizer_sacks", Transform3D(-0.83309287, 0, -0.5531332, 0, 1, 0, 0.5531332, 0, -0.83309287, -171.80832, 0.059999943, 105.33288), {
+"wear": "abandoned"
+}]]
+floor_y = 0.06
+draw_range = 45.0
+
+[node name="Eden Headquarters - HqEquipment" type="Node3D" parent="." unique_id=1468490665]
+script = ExtResource("1_nqcis")
+items = [["landing_net", Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -146.842, 0.51, 122.874), {
+&"solid": false,
+"wear": "abandoned"
+}], ["water_sampling_pole", Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -146.842, 0.11, 112.8089), {
+&"solid": false,
+"wear": "abandoned"
+}], ["field_weather_station", Transform3D(-0.6609964, 0, -0.7503891, 0, 1, 0, 0.7503891, 0, -0.6609964, -148.63782, 0.059999943, 114.844666), {
+"wear": "abandoned"
+}], ["insect_light_trap", Transform3D(-0.9617859, 0, -0.27380264, 0, 1, 0, 0.27380264, 0, -0.9617859, -150.37822, 0.059999943, 118.46113), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_paddle", Transform3D(-0.876399, 0, 0.4815858, 0, 1, 0, -0.4815858, 0, -0.876399, -151.88383, 0.059999943, 125.28086), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.060000002
+draw_range = 45.0
+
+[node name="Eden Headquarters - HqPrep" type="Node3D" parent="." unique_id=1665631850]
+script = ExtResource("1_nqcis")
+items = [["specimen_press", Transform3D(0.10110877, 0, 0.9948754, 0, 1, 0, -0.9948754, 0, 0.10110877, -161.00955, 1.0099999, 100.03412), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.06
+draw_range = 45.0
+
+[node name="Eden Headquarters - HqWater" type="Node3D" parent="." unique_id=529984048]
+script = ExtResource("1_nqcis")
+items = [["secchi_disk", Transform3D(-0.017882336, 0, -0.9998401, 0, 1, 0, 0.9998401, 0, -0.017882336, -148.25629, 1.36, 97.00901), {
+&"solid": false,
+"wear": "abandoned"
+}], ["sample_bucket", Transform3D(-0.0043789446, 0, 0.9999904, 0, 1, 0, -0.9999904, 0, -0.0043789446, -154.39128, 1.0099999, 103.109535), {
+&"solid": false,
+"wear": "abandoned"
+}], ["water_sampling_pole", Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -147.842, 0.11, 101.1089), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(0.09488023, 0, -0.9954887, 0, 1, 0, 0.9954887, 0, 0.09488023, -152.86098, 0.059999943, 101.26335), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.06
+draw_range = 45.0
+
+[node name="Eden Headquarters - HqWorkshop" type="Node3D" parent="." unique_id=1320548356]
+script = ExtResource("1_nqcis")
+items = [["garden_hose_reel", Transform3D(0.06101876, 0, 0.99813664, 0, 1, 0, -0.99813664, 0, 0.06101876, -167.67752, 0.059999943, 121.11722), {
+"wear": "abandoned"
+}], ["drip_manifold", Transform3D(0.9801775, 0, 0.19812126, 0, 1, 0, -0.19812126, 0, 0.9801775, -165.89706, 0.059999943, 117.49133), {
+&"solid": false,
+"wear": "abandoned"
+}], ["wheelbarrow", Transform3D(0.5835274, 0, 0.8120935, 0, 1, 0, -0.8120935, 0, 0.5835274, -165.3516, 0.059999943, 119.3363), {
+"wear": "abandoned"
+}], ["shade_cloth_roll", Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -163.842, 1.81, 122.7), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Eden Visitor Center - VcExhibit" type="Node3D" parent="." unique_id=807388293]
+script = ExtResource("1_nqcis")
+items = [["garden_trellis", Transform3D(0.7112027, 0, 0.702987, 0, 1, 0, -0.702987, 0, 0.7112027, -86.921104, 0.059999943, 130.23024), {
+"wear": "abandoned"
+}], ["life_ring", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.8575, 0.96, 111.212006), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Eden Visitor Center - VcGift" type="Node3D" parent="." unique_id=581952231]
+script = ExtResource("1_nqcis")
+items = [["seed_packet_display", Transform3D(-0.98826784, 0, 0.15273085, 0, 1, 0, -0.15273085, 0, -0.98826784, -89.41529, 0.059999943, 137.1136), {
+"wear": "abandoned"
+}], ["seed_packet_display", Transform3D(0.33705246, 0, 0.9414859, 0, 1, 0, -0.9414859, 0, 0.33705246, -87.981575, 0.059999943, 137.23166), {
+"wear": "abandoned"
+}], ["seedling_tray", Transform3D(0.051621385, 0, -0.9986667, 0, 1, 0, 0.9986667, 0, 0.051621385, -85.67927, 1.11, 140.77899), {
+&"solid": false,
+"wear": "abandoned"
+}], ["watering_can", Transform3D(-0.05900386, 0, -0.99825776, 0, 1, 0, 0.99825776, 0, -0.05900386, -85.02588, 1.11, 140.82011), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Eden Visitor Center - VcStorage" type="Node3D" parent="." unique_id=1269330912]
+script = ExtResource("1_nqcis")
+items = [["specimen_press", Transform3D(0.993828, 0, -0.11093198, 0, 1, 0, 0.11093198, 0, 0.993828, -72.37995, 1.26, 112.82217), {
+&"solid": false,
+"wear": "abandoned"
+}], ["seed_packet_display", Transform3D(-0.43721002, 0, -0.89935946, 0, 1, 0, 0.89935946, 0, -0.43721002, -67.02367, 0.059999943, 113.69875), {
+"wear": "abandoned"
+}], ["nursery_pot_stack", Transform3D(-0.20814541, 0, 0.9780979, 0, 1, 0, -0.9780979, 0, -0.20814541, -70.62636, 0.059999943, 116.18736), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.06
+draw_range = 45.0
+
+[node name="Family Cabin - Mudroom" type="Node3D" parent="." unique_id=883456505]
+script = ExtResource("1_nqcis")
+items = [["fishing_rod_holder", Transform3D(-0.8203982, 0, -0.5717926, 0, 1, 0, 0.5717926, 0, -0.8203982, 19.609056, 0.30999994, -50.186543), {
+&"solid": false,
+"wear": "abandoned"
+}], ["tackle_box", Transform3D(-0.8699476, 0, -0.4931441, 0, 1, 0, 0.4931441, 0, -0.8699476, 18.203775, 0.059999824, -50.516018), {
+&"solid": false,
+"wear": "abandoned"
+}], ["watering_can", Transform3D(0.8607141, 0, -0.50908864, 0, 1, 0, 0.50908864, 0, 0.8607141, 15.837036, 0.059999824, -52.818367), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="MarinaPier" type="Node3D" parent="." unique_id=1078942992]
+script = ExtResource("1_nqcis")
+items = [["dock_cleat", Transform3D(0.6222441, 0, 0.78282326, 0, 1, 0, -0.78282326, 0, 0.6222441, -32.18731, 0.03999996, -148.62941), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dock_cleat", Transform3D(0.6222441, 0, 0.78282326, 0, 1, 0, -0.78282326, 0, 0.6222441, -27.987162, 0.03999996, -153.91347), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dock_cleat", Transform3D(0.6222441, 0, 0.78282326, 0, 1, 0, -0.78282326, 0, 0.6222441, -29.615435, 0.03999996, -155.20775), {
+&"solid": false,
+"wear": "abandoned"
+}], ["mooring_rope_coil", Transform3D(-0.026522432, 0, 0.9996482, 0, 1, 0, -0.9996482, 0, -0.026522432, -31.041077, 0.03999996, -152.89188), {
+&"solid": false,
+"wear": "abandoned"
+}], ["tackle_box", Transform3D(0.39843214, 0, 0.9171978, 0, 1, 0, -0.9171978, 0, 0.39843214, -32.78045, 0.03999996, -151.01701), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(0.6222441, 0, 0.78282326, 0, 1, 0, -0.78282326, 0, 0.6222441, -33.27333, 0.03999996, -147.5765), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dock_ladder", Transform3D(-0.78282326, 0, 0.6222441, 0, 1, 0, -0.6222441, 0, -0.78282326, -27.743483, -1.51, -155.8914), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(0.6222441, 0, 0.78282326, 0, 1, 0, -0.78282326, 0, 0.6222441, -30.11313, -0.95, -150.81299), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(-0.6222441, 0, -0.78282326, 0, 1, 0, 0.78282326, 0, -0.6222441, -30.569576, -0.95, -154.43324), {
+&"solid": false,
+"wear": "abandoned"
+}], ["staff_gauge", Transform3D(0.6222441, 0, 0.78282326, 0, 1, 0, -0.78282326, 0, 0.6222441, -28.909689, -1.4, -151.77255), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.03999996
+draw_range = 90.0
+
+[node name="NorthCampDock" type="Node3D" parent="." unique_id=62827157]
+script = ExtResource("1_nqcis")
+items = [["dock_cleat", Transform3D(0.09950376, 0, -0.9950372, 0, 1, 0, 0.9950372, 0, 0.09950376, -56.041653, 0.03999996, -77.8144), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_paddle", Transform3D(0.18584831, 0, -0.98257846, 0, 1, 0, 0.98257846, 0, 0.18584831, -57.832718, 0.03999996, -78.841286), {
+&"solid": false,
+"wear": "abandoned"
+}], ["tackle_box", Transform3D(-0.24681985, 0, -0.9690614, 0, 1, 0, 0.9690614, 0, -0.24681985, -57.753117, 0.03999996, -78.04526), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender_hung", Transform3D(0.09950376, 0, -0.9950372, 0, 1, 0, 0.9950372, 0, 0.09950376, -58.21581, -0.95, -77.79798), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.03999996
+draw_range = 90.0
+
+[node name="Outdoor -1_-4" type="Node3D" parent="." unique_id=833496853]
+script = ExtResource("1_nqcis")
+items = [["boat_fender", Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -41.45277, -0.12163321, -149.14877), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = -0.10963321
+draw_range = 90.0
+
+[node name="Outdoor -1_1" type="Node3D" parent="." unique_id=386330137]
+script = ExtResource("1_nqcis")
+items = [["field_weather_station", Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -22, -0.0120002385, 40), {
+"wear": "abandoned"
+}], ["insect_light_trap", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, -0.0120002385, 42.5), {
+&"lights": false,
+&"solid": false,
+&"swap": {
+"light_cool": "pbr_plastic_white",
+"light_warm": "pbr_plastic_white"
+},
+"wear": "abandoned"
+}], ["sample_bucket", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, -0.0120002385, 42), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+draw_range = 90.0
+
+[node name="Outdoor -2_-2" type="Node3D" parent="." unique_id=2051362123]
+script = ExtResource("1_nqcis")
+items = [["mooring_rope_coil", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -0.012, -51), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.5, -0.012, -49), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_paddle", Transform3D(0.57357645, 0, 0.81915206, 0, 1, 0, -0.81915206, 0, 0.57357645, -58, -0.012, -49), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+draw_range = 90.0
+
+[node name="Outdoor -2_-4" type="Node3D" parent="." unique_id=430326896]
+script = ExtResource("1_nqcis")
+items = [["mooring_rope_coil", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.32361, 0.043450203, -153.7649), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.0554502
+draw_range = 90.0
+
+[node name="Outdoor -3_2" type="Node3D" parent="." unique_id=906796407]
+script = ExtResource("1_nqcis")
+items = [["tree_stakes", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -99.5, -0.012, 90), {
+"wear": "abandoned"
+}], ["tree_stakes", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -99.5, -0.0120002385, 106), {
+"wear": "abandoned"
+}], ["sprinkler_head", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -99, -0.0120002385, 98), {
+&"solid": false,
+"wear": "abandoned"
+}], ["label_stake", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -96.5, -0.012, 93), {
+&"solid": false,
+"wear": "abandoned"
+}], ["label_stake", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -96.5, -0.0120002385, 112), {
+&"solid": false,
+"wear": "abandoned"
+}], ["drip_manifold", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -99, -0.0120002385, 115), {
+&"solid": false,
+"wear": "abandoned"
+}], ["wheelbarrow", Transform3D(-0.9848077, 0, -0.17364822, 0, 1, 0, 0.17364822, 0, -0.9848077, -97.82361, -0.0120002385, 118.235115), {
+"wear": "abandoned"
+}]]
+draw_range = 90.0
+
+[node name="Outdoor -3_3" type="Node3D" parent="." unique_id=4189676]
+script = ExtResource("1_nqcis")
+items = [["pruning_debris", Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -98, -0.0120002385, 121), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+draw_range = 90.0
+
+[node name="Outdoor -5_3" type="Node3D" parent="." unique_id=1910442024]
+script = ExtResource("1_nqcis")
+items = [["wheelbarrow", Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -180, -0.0120002385, 146), {
+"wear": "abandoned"
+}], ["compost_sifter", Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -176, -0.0120002385, 148.5), {
+"wear": "abandoned"
+}], ["fertilizer_sacks", Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -174.5, -0.0120002385, 146.5), {
+"wear": "abandoned"
+}], ["fertilizer_sacks_split", Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -173.5, -0.0120002385, 150), {
+"wear": "abandoned"
+}], ["garden_hose_reel", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183.5, -0.0120002385, 150), {
+"wear": "abandoned"
+}], ["pruning_debris", Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -178, -0.0120002385, 142.5), {
+&"solid": false,
+"wear": "abandoned"
+}], ["nursery_pot_stack", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.5, -0.0120002385, 148), {
+&"solid": false,
+"wear": "abandoned"
+}], ["watering_can", Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, -182, -0.0120002385, 147.5), {
+&"solid": false,
+"wear": "abandoned"
+}], ["garden_trellis", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -187.5, -0.0120002385, 145), {
+"wear": "abandoned"
+}], ["garden_trellis", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, -0.0120002385, 145), {
+"wear": "abandoned"
+}], ["tree_stakes", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184, -0.0120002385, 141), {
+"wear": "abandoned"
+}], ["tree_stakes", Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -178, -0.0120002385, 140), {
+"wear": "abandoned"
+}], ["sprinkler_head", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -182, -0.0120002385, 143), {
+&"solid": false,
+"wear": "abandoned"
+}], ["label_stake", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -186, -0.0120002385, 143.5), {
+&"solid": false,
+"wear": "abandoned"
+}], ["label_stake", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -181, -0.0120002385, 141.5), {
+&"solid": false,
+"wear": "abandoned"
+}], ["drip_manifold", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -188.5, -0.0120002385, 143), {
+&"solid": false,
+"wear": "abandoned"
+}], ["garden_hose_reel", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -171.5, 0.047999945, 125), {
+"wear": "abandoned"
+}], ["compost_sifter", Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -177.6, -0.012, 120), {
+"wear": "abandoned"
+}]]
+draw_range = 90.0
+
+[node name="Outdoor 0_1" type="Node3D" parent="." unique_id=998843771]
+script = ExtResource("1_nqcis")
+items = [["boat_launch_roller", Transform3D(0.76604444, 0, -0.6427876, 0, 1, 0, 0.6427876, 0, 0.76604444, 37, -0.012, 43), {
+"wear": "abandoned"
+}], ["boat_fender", Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 38.5, -0.012, 41), {
+&"solid": false,
+"wear": "abandoned"
+}], ["fuel_line", Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, 36, -0.012, 40), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+draw_range = 90.0
+
+[node name="Outdoor 3_-1" type="Node3D" parent="." unique_id=1600737140]
+script = ExtResource("1_nqcis")
+items = [["field_weather_station", Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138.75279, -0.061634693, -24.239155), {
+"wear": "abandoned"
+}]]
+floor_y = -0.049634695
+draw_range = 90.0
+
+[node name="Outdoor 3_3" type="Node3D" parent="." unique_id=64086352]
+script = ExtResource("1_nqcis")
+items = [["boat_fender", Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 150, -0.012, 127), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_paddle", Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, 149, -0.012, 130), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+draw_range = 90.0
+
+[node name="RangerDock" type="Node3D" parent="." unique_id=2092470884]
+script = ExtResource("1_nqcis")
+items = [["dock_cleat", Transform3D(-0.19611618, 0, 0.9805807, 0, 1, 0, -0.9805807, 0, -0.19611618, -21.18887, 0.03999996, 25.035532), {
+&"solid": false,
+"wear": "abandoned"
+}], ["sample_bucket", Transform3D(-0.19611618, 0, 0.9805807, 0, 1, 0, -0.9805807, 0, -0.19611618, -22.718575, 0.03999996, 25.953356), {
+&"solid": false,
+"wear": "abandoned"
+}], ["secchi_disk", Transform3D(-0.9885201, 0, 0.15108953, 0, 1, 0, -0.15108953, 0, -0.9885201, -22.483234, 0.03999996, 26.824112), {
+&"solid": false,
+"wear": "abandoned"
+}], ["staff_gauge", Transform3D(0.19611618, 0, -0.9805807, 0, 1, 0, 0.9805807, 0, 0.19611618, -23.70896, -1.4, 25.23361), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dock_ladder", Transform3D(-0.9805807, 0, -0.19611618, 0, 1, 0, 0.19611618, 0, -0.9805807, -22.345953, -1.51, 24.145166), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.03999996
+draw_range = 90.0
+
+[node name="Wildlife Ranger Station - Armory" type="Node3D" parent="." unique_id=1166436375]
+script = ExtResource("1_nqcis")
+items = [["boat_paddle", Transform3D(-0.72093755, 0, 0.693, 0, 1, 0, -0.693, 0, -0.72093755, -17.500132, 0.059999943, 47.97711), {
+&"solid": false,
+"wear": "abandoned"
+}], ["landing_net", Transform3D(0.9007687, 0, -0.43429917, 0, 1, 0, 0.43429917, 0, 0.9007687, -13.475471, 0.51, 40.154778), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(0.8486681, 0, -0.5289257, 0, 1, 0, 0.5289257, 0, 0.8486681, -11.615414, 0.059999943, 42.264496), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999943
+draw_range = 45.0
+
+[node name="Wildlife Ranger Station - Briefing" type="Node3D" parent="." unique_id=1454020219]
+script = ExtResource("1_nqcis")
+items = [["secchi_disk", Transform3D(0.53582495, 0, 0.8443291, 0, 1, 0, -0.8443291, 0, 0.53582495, -4.0672474, 0.82, 48.793682), {
+&"solid": false,
+"wear": "abandoned"
+}], ["specimen_press", Transform3D(0.9425461, 0, -0.3340761, 0, 1, 0, 0.3340761, 0, 0.9425461, -6.4245634, 0.82, 48.016525), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.06
+draw_range = 45.0
+
+[node name="Wildlife Ranger Station - Front" type="Node3D" parent="." unique_id=1040792885]
+script = ExtResource("1_nqcis")
+items = [["water_sampling_pole", Transform3D(0.9007687, 0, -0.43429917, 0, 1, 0, 0.43429917, 0, 0.9007687, -11.066166, 0.11, 53.428284), {
+&"solid": false,
+"wear": "abandoned"
+}], ["dry_bag", Transform3D(0.57075125, 0, -0.821123, 0, 1, 0, 0.821123, 0, 0.57075125, -12.183355, 0.059999943, 55.736202), {
+&"solid": false,
+"wear": "abandoned"
+}], ["life_ring", Transform3D(-0.9007687, 0, 0.43429917, 0, 1, 0, -0.43429917, 0, -0.9007687, -17.004808, 0.96, 60.296696), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.060000002
+draw_range = 45.0
+
+[node name="Wrecked Net Shed - Nets" type="Node3D" parent="." unique_id=1884060965]
+script = ExtResource("1_nqcis")
+items = [["mooring_rope_coil", Transform3D(0.9619762, 0, -0.27313343, 0, 1, 0, 0.27313343, 0, 0.9619762, 40.26258, 0.059999824, -51.980064), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_fender", Transform3D(0.62852925, 0, -0.77778596, 0, 1, 0, 0.77778596, 0, 0.62852925, 40.240185, 0.059999824, -54.45442), {
+&"solid": false,
+"wear": "abandoned"
+}], ["boat_paddle", Transform3D(-0.09959091, 0, 0.9950285, 0, 1, 0, -0.9950285, 0, -0.09959091, 38.269093, 0.059999824, -57.987663), {
+&"solid": false,
+"wear": "abandoned"
+}], ["tackle_box", Transform3D(0.46990415, 0, 0.88271743, 0, 1, 0, -0.88271743, 0, 0.46990415, 42.73363, 0.059999824, -52.533398), {
+&"solid": false,
+"wear": "abandoned"
+}]]
+floor_y = 0.059999824
+draw_range = 45.0

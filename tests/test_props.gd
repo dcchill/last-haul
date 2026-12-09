@@ -152,6 +152,10 @@ func test_models_match_baseline() -> void:
 		var hi := _v3(b.max)
 		for i in 3:
 			var tol := maxf(0.03, 0.03 * (hi[i] - lo[i])) + 0.002
+			if e.has("textured") and i != 1:
+				# A real shape may be narrower than the box drawn for it, never wider.
+				t.check(box.position[i] >= lo[i] - tol and box.end[i] <= hi[i] + tol, "%s stays inside its bounds on axis %d" % [kind, i])
+				continue
 			t.check(absf(box.position[i] - lo[i]) <= tol and absf(box.end[i] - hi[i]) <= tol, "%s keeps its bounds on axis %d" % [kind, i])
 		t.eq(e.cols.size(), b.cols.size(), "%s keeps its collision boxes" % kind)
 		for i in mini(e.cols.size(), b.cols.size()):

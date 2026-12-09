@@ -1,0 +1,73 @@
+{
+ "real": "Eidolon M-77 Parallax, built by tools/weapons/parallax/build_parallax.py",
+ "forward": "-z",
+ "origin": [
+  -0.059,
+  -0.092,
+  0.0
+ ],
+ "nodes": [
+  "Receiver",
+  "StockLower",
+  "ButtPad",
+  "CheekPad",
+  "TopRail",
+  "ElectronicsHousing",
+  "Handguard",
+  "RailUnder",
+  "RailSide",
+  "Suppressor",
+  "SuppressorCollar",
+  "MuzzleCap",
+  "Bore",
+  "BoltSlot",
+  "PistolGrip",
+  "TriggerGuard",
+  "Trigger",
+  "Selector",
+  "Magazine",
+  "ChargingHandle"
+ ],
+ "markers": {
+  "GripR": [
+   -0.055,
+   -0.08,
+   0
+  ],
+  "GripL": [
+   0.10656,
+   -0.05,
+   0
+  ],
+  "Muzzle": [
+   0.60656,
+   0,
+   0
+  ],
+  "Sight": [
+   -0.11805,
+   0.10246,
+   0
+  ]
+ },
+ "mounts": {
+  "optic": [
+   0.03279,
+   0.05328,
+   0.0
+  ],
+  "under": [
+   0.11475,
+   -0.07149,
+   0.0
+  ],
+  "side": [
+   0.11885,
+   -0.0357,
+   -0.035
+  ]
+ },
+ "integrated": {
+  "scope_thermal": "optic"
+ }
+}

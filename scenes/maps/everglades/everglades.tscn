@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/ranger_station.tscn" id="19_725lr"]
 [ext_resource type="PackedScene" path="res://scenes/maps/everglades/buildings/cold_store.tscn" id="20_tpass"]
 [ext_resource type="PackedScene" path="res://scenes/maps/everglades/eden/campus.tscn" id="21_eden"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/field_props.tscn" id="22_field"]
 
 [node name="Everglades" type="Node3D" unique_id=769017076]
 script = ExtResource("1_206y3")
@@ -124,3 +125,5 @@ map_title = "Gulf Cold Storage"
 footprint = Rect2(-36, -29.25, 72, 58.5)
 
 [node name="Eden" parent="." instance=ExtResource("21_eden")]
+
+[node name="FieldProps" parent="." instance=ExtResource("22_field")]

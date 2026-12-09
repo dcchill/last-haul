@@ -7,6 +7,8 @@ func _initialize() -> void:
 	var bunker: Node3D = builder.build()
 	if not "--greybox" in OS.get_cmdline_user_args():
 		load("res://tools/bunker/art.gd").new().apply(bunker, "--benchmark" in OS.get_cmdline_user_args())
+		if not "--benchmark" in OS.get_cmdline_user_args():
+			load("res://tools/bunker/masonry.gd").new().dress(bunker)
 	if not builder.errors.is_empty():
 		for error in builder.errors:
 			printerr(error)

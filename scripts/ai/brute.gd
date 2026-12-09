@@ -38,7 +38,9 @@ func _build_hitboxes() -> void:
 	chest.armor = 30.0
 	chest.armor_pass = 0.2
 	chest.armor_front_only = true
-	_add_hitbox("weakpoint", 2.5, "chest", _box(Vector3(0.36, 0.34, 0.16)), Vector3(0, 0.2, -0.32))
+	# The growth: its bulk takes ordinary damage, its rear face is the weak point
+	_add_hitbox("torso", 1.0, "chest", _box(Vector3(0.84, 0.5, 0.28)), Vector3(0, 0.45, -0.26))
+	_add_hitbox("weakpoint", 2.5, "chest", _box(Vector3(0.36, 0.34, 0.16)), Vector3(0, 0.42, -0.46))
 	_add_hitbox("torso", 1.0, "spine", _box(Vector3(0.6, 0.62, 0.48)), Vector3(0, 0.08, 0))
 	for s in ["l", "r"]:
 		var arm := _add_hitbox("limb", 0.6, "shoulder_" + s, _box(Vector3(0.38, 1.2, 0.38)), Vector3(0, -0.6, 0))

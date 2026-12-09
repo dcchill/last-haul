@@ -32,6 +32,9 @@ var lube := "general"
 var lube_level := 0.7
 var jam := ""
 var battery := 1.0
+## Weapons with an integrated thermal optic: the optic's own condition, 1 = pristine. Separate from
+## the mechanical state above, so a broken optic never stops the rifle firing. See ThermalOptic.
+var optic := 1.0
 ## Weapons with swappable parts: slot -> ItemStack. See WeaponParts.
 var parts: Dictionary = {}
 
@@ -170,6 +173,8 @@ func to_dict() -> Dictionary:
 		d["lube"] = lube
 		d["lube_lv"] = snappedf(lube_level, 0.001)
 		d["bat"] = snappedf(battery, 0.001)
+		if ThermalOptic.fitted(self):
+			d["optic"] = snappedf(optic, 0.001)
 		if jam != "":
 			d["jam"] = jam
 		if WeaponParts.moddable(self):
@@ -202,6 +207,7 @@ static func from_dict(d: Dictionary) -> ItemStack:
 	s.lube = String(d.get("lube", s.lube))
 	s.lube_level = clampf(float(d.get("lube_lv", s.lube_level)), 0.0, 1.0)
 	s.battery = clampf(float(d.get("bat", s.battery)), 0.0, 1.0)
+	s.optic = clampf(float(d.get("optic", s.optic)), 0.0, 1.0)
 	s.jam = String(d.get("jam", ""))
 	# A saved build is exact: an empty slot stays empty.
 	if WeaponParts.moddable(s) and d.get("parts") is Dictionary:

@@ -27,6 +27,10 @@ var god_mode := false
 var damage_taken := 0.0
 ## 0..100. Drains with the head under water; at 0 the survivor is drowning.
 var oxygen := 100.0
+## True while the player holds breath on land to steady their aim.
+var holding_breath := false
+## Ran out of air holding breath; must release the key before holding again.
+var breath_spent := false
 var underwater := false
 var _bubble_t := 0.0
 var _underwater_loop: AudioStreamPlayer = null
@@ -114,7 +118,7 @@ func sway_mult() -> float:
 	return m
 
 func _process(dt: float) -> void:
-	if player == null or player.dead:
+	if player == null or player.dead or player.safe_mode:
 		return
 	Infection.tick(inf(), dt)
 	if Profile.health > max_health():
@@ -221,6 +225,8 @@ func _hurt_raw(n: float, cause: String) -> void:
 		return
 	Profile.health = maxf(0.0, Profile.health - n)
 	damage_taken += n
+	if player.weapons != null:
+		player.weapons.on_holder_hurt(n, cause)
 	if Profile.health <= 0.0:
 		kill(cause)
 
@@ -421,8 +427,22 @@ func _update_breath(dt: float) -> void:
 		if not underwater and oxygen < 60.0:
 			Sfx.play("breath_heavy", -6.0, 0.05)
 	if not underwater:
-		oxygen = minf(100.0, oxygen + OXYGEN_RECOVER * dt)
+		# Holding breath on land costs the same oxygen as swimming, but never drowns.
+		if holding_breath and oxygen <= 0.0:
+			breath_spent = true
+		if not Input.is_action_pressed("hold_breath"):
+			breath_spent = false
+		holding_breath = Input.is_action_pressed("hold_breath") and not breath_spent and oxygen > 0.0 and not player.noclip
+		if holding_breath:
+			oxygen = maxf(0.0, oxygen - oxygen_drain() * dt)
+			if oxygen <= 0.0:
+				holding_breath = false
+				breath_spent = true
+				Sfx.play("breath_heavy", -6.0, 0.05)
+		else:
+			oxygen = minf(100.0, oxygen + OXYGEN_RECOVER * dt)
 		return
+	holding_breath = false
 	var before := oxygen
 	oxygen = maxf(0.0, oxygen - oxygen_drain() * dt)
 	if before >= OXYGEN_LOW and oxygen < OXYGEN_LOW:

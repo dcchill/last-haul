@@ -157,6 +157,9 @@ func _update_sound() -> void:
 
 ## A wall unit with a status lamp, or nothing for machines that use an existing prop.
 func build_visual(wall_unit: bool) -> void:
+	var sig := ThermalSignature.attach(self, "machine", self)
+	sig.machine_type = type_id
+	sig.running = func(): return running
 	if wall_unit:
 		var mk := MeshKit.new()
 		mk.box("steel", Vector3.ZERO, Vector3(0.9, 0.5, 0.2))

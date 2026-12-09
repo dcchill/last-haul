@@ -4,7 +4,7 @@
 		"brick": {
 			"maps": "brick", "repeats": 0.69, "normal_depth": 0.4, "specular": 0.25, "metallic": 0.0,
 			"colour": "red",
-			"colours": {"red": "956951", "dark": "705848", "damp": "63594c", "painted": "aaa28c", "repair": "9d7c62"},
+			"colours": {"red": "956951", "dark": "705848", "damp": "63594c", "painted": "aaa28c", "paint_olive": "737a55", "paint_blue": "5d7180", "paint_white": "bcc6b6", "paint_ochre": "b08c4e", "paint_teal": "55786f", "paint_grey": "85857f", "repair": "9d7c62"},
 			"substrate": {"colour": "9a917e", "roughness": 0.95, "metallic": 0.0},
 			"response": {"rust": 0.0, "rust_stain": 0.7, "chips": 0.35}
 		},
@@ -74,9 +74,9 @@
 		"glass": {
 			"shader": "glass", "roughness": 0.04,
 			"colour": "clear",
-			"colours": {"clear": "98aaa8", "green": "6f9a82", "smoked": "3f4749", "frosted": "bac3c2"},
-			"alpha": {"clear": 0.14, "green": 0.24, "smoked": 0.5, "frosted": 0.62},
-			"colour_roughness": {"frosted": 0.55},
+			"colours": {"clear": "98aaa8", "green": "6f9a82", "smoked": "3f4749", "frosted": "bac3c2", "puddle": "485152"},
+			"alpha": {"clear": 0.14, "green": 0.24, "smoked": 0.5, "frosted": 0.62, "puddle": 0.52},
+			"colour_roughness": {"frosted": 0.55, "puddle": 0.24},
 			"response": {"rust": 0.0, "rust_stain": 0.5, "chips": 1.0}
 		},
 		"planks": {
@@ -90,7 +90,7 @@
 		"wood": {
 			"maps": "wood", "repeats": 0.7, "normal_depth": 0.45, "specular": 0.35, "metallic": 0.0,
 			"colour": "oak",
-			"colours": {"oak": "866649", "pine": "a98a60", "dark": "5c4534", "grey": "8a847a"},
+			"colours": {"oak": "866649", "pine": "a98a60", "dark": "5c4534", "grey": "8a847a", "char": "302b25"},
 			"substrate": {"colour": "a68c69", "roughness": 0.85, "metallic": 0.0},
 			"response": {"rust": 0.0, "rust_stain": 0.6, "chips": 0.35}
 		},
@@ -114,6 +114,18 @@
 			"colours": {"grey": "86827a", "brown": "7c705f"},
 			"substrate": {"colour": "9a9489", "roughness": 0.95, "metallic": 0.0},
 			"response": {"rust": 0.0, "rust_stain": 0.3, "chips": 0.0, "foot": 0.0, "fade": 0.5, "streaks": 0.0}
+		},
+		"paper": {
+			"maps": "drywall", "repeats": 3.0, "normal_depth": 0.05, "specular": 0.16, "metallic": 0.0,
+			"colour": "offwhite", "colours": {"offwhite": "c7c1aa", "kraft": "a08256", "ink": "424747"},
+			"substrate": {"colour": "a6987e", "roughness": 0.94, "metallic": 0.0},
+			"response": {"rust": 0.0, "rust_stain": 0.35, "chips": 0.05}
+		},
+		"foliage": {
+			"maps": "drywall", "repeats": 2.0, "normal_depth": 0.07, "specular": 0.18, "metallic": 0.0,
+			"colour": "green", "colours": {"green": "556449", "olive": "444e35", "straw": "a2986b", "dry": "836448", "bloom": "88727c", "cream": "beb494"},
+			"substrate": {"colour": "71694c", "roughness": 0.9, "metallic": 0.0},
+			"response": {"rust": 0.0, "rust_stain": 0.0, "chips": 0.0, "fade": 0.23, "foot": 0.0, "streaks": 0.0}
 		},
 		"biological": {
 			"maps": "tissue", "repeats": 1.6, "normal_depth": 0.9, "specular": 0.5, "metallic": 0.0,

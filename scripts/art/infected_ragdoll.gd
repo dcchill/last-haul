@@ -142,7 +142,11 @@ static func _fit(skel: Skeleton3D, spec: Array, side: String, verts: PackedVecto
 	var a := rest.origin
 	var group := []
 	for g in spec[6]:
-		group.append(String(g).replace("*", side))
+		# The chest is one body that takes both shoulders.
+		if side == "" and String(g).begins_with("*"):
+			group.append_array([String(g).replace("*", "Left"), String(g).replace("*", "Right")])
+		else:
+			group.append(String(g).replace("*", side))
 	var pts := PackedVector3Array()
 	for i in verts.size():
 		var o := owner[i]

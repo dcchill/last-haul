@@ -86,4 +86,6 @@ Running it again **overwrites every scene in `scenes/maps/everglades`**. Either 
 
 Doors on this map are 1.55 m, not the usual 1.15 m. Its buildings stand at angles to the navmesh grid, which closes a narrower doorway.
 
+The garden and waterside dressing props are a separate scene, `field_props.tscn`, written by `res://tools/maps/everglades/field_props.tscn`, which measures each spot on the built map. Run it again after buildings or terrain move. The map generator rewrites `everglades.tscn`, so afterwards add the `FieldProps` instance back.
+
 QA waivers: `qa_waivers.json`.

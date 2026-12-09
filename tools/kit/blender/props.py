@@ -185,6 +185,32 @@ def workbench(a):
     a.surface, a.pen = "metal", 22.0
 
 
+def dressing(name, cls, size, anchor="floor", surface="metal", pen=6.0, variants=("",)):
+    """A prop whose size is simply (w, h, d), or (min, max): sets its surface and, when the
+    generator adds none, one collision box round it. Wall props have their back at z = 0.
+    With variants, `fn(a, variant)` and `size` may be a dict per variant, as in family()."""
+    def bounds_of(s):
+        if len(s) == 2:
+            return s
+        w, h, d = s
+        z0 = 0.0 if anchor == "wall" else -d / 2
+        return ((-w / 2, 0.0, z0), (w / 2, h, z0 + d))
+
+    def deco(fn):
+        for v in variants:
+            key = name if v == "" else "%s_%s" % (name, v)
+
+            def build(a, _v=v):
+                a.surface, a.pen = surface, pen
+                fn(a, _v) if len(variants) > 1 else fn(a)
+                if not a.boxes:
+                    lo, hi = a.bounds()
+                    a.col((lo + hi) / 2, hi - lo)
+            MODULES[key] = (build, cls, anchor, bounds_of(size[v] if isinstance(size, dict) else size))
+        return fn
+    return deco
+
+
 # ------------------------------------------------------------ families from shared components
 # Built from components.py, so the locker and the hood's base share carcass, doors and
 # handles. Each has a damaged variant for abandoned areas: a door hanging off, glass gone.

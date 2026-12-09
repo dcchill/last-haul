@@ -22,6 +22,16 @@ sys.dont_write_bytecode = True
 import arch  # noqa: E402
 import kitlib  # noqa: E402
 import props  # noqa: E402
+import props_debris  # noqa: E402,F401
+import props_everyday_scatter  # noqa: E402,F401
+import props_packaging_scatter  # noqa: E402,F401
+import props_utility_scatter  # noqa: E402,F401
+import props_wild_scatter  # noqa: E402,F401
+import props_garden  # noqa: E402,F401  (these five register into props.MODULES)
+import props_home  # noqa: E402,F401
+import props_lab  # noqa: E402,F401
+import props_shop  # noqa: E402,F401
+import props_water  # noqa: E402,F401
 
 SETS = ("inst", "med", "ind", "res")
 

@@ -116,7 +116,7 @@ func _ready() -> void:
 		right.add_child(UITheme.label("Restored campus power to the helipad", 14, UITheme.GOOD))
 	right.add_child(UITheme.label("Career: %d raids · %d extracts · %d deaths" % [int(Profile.stats.get("raids", 0)), int(Profile.stats.get("extracts", 0)), int(Profile.stats.get("deaths", 0))], 13, UITheme.DIM))
 	# Outside the scroll, so it is always in reach.
-	var b := UITheme.button("Return to the settlement", func(): Game.goto_hub("operations" if outcome == "extracted" else "medical"), 320)
+	var b := UITheme.button("Return to the bunker", func(): Game.goto_hub("operations" if outcome == "extracted" else "medical"), 320)
 	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	b.offset_left = 24
 	b.offset_right = 344

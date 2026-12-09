@@ -58,6 +58,8 @@ const ACTIONS := {
 	"helix_1": [KEY_Q], "helix_2": [KEY_E], "helix_3": [KEY_X], "melee": [KEY_V],
 	"prone": [KEY_Z], "dive": [KEY_B], "dpm_debug": [KEY_F4], "view_toggle": [KEY_H],
 	"post_fx": [KEY_F8],
+	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J],
+	"hold_breath": [KEY_ALT],
 }
 const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT,
 	"scope_zoom_in": MOUSE_BUTTON_WHEEL_UP, "scope_zoom_out": MOUSE_BUTTON_WHEEL_DOWN}

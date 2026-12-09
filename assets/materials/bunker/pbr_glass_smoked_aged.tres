@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr_glass.gdshader" id="1_vu40b"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="2_uhl70"]
+
+[resource]
+resource_name = "pbr_glass_smoked@aged"
+render_priority = 0
+shader = ExtResource("1_vu40b")
+shader_parameter/tint = Color(0.24705882, 0.2784314, 0.28627452, 0.5)
+shader_parameter/roughness_v = 0.04
+shader_parameter/wear_tex = ExtResource("2_uhl70")
+shader_parameter/grime = 0.18
+shader_parameter/dust = 0.3
+shader_parameter/streaks = null
+shader_parameter/chips = null
+shader_parameter/rust_stain = null

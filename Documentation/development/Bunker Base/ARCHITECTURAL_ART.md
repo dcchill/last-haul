@@ -85,18 +85,19 @@ tests. No unlock behavior is implemented.
 
 | Area | Implementation |
 |---|---|
-| Trading hall | Five suspended warm 3.2-energy spots, 12 m range, 65° cones; two cast shadows |
-| Storefronts | Warm caged threshold practical plus a ceiling batten in each shop |
-| Medical | More neutral-white threshold and treatment lights |
-| Balcony | Lower-energy warm wall lamps; light spill from the hall |
+| Trading hall | Five suspended warm 3.5-energy spots (two cast shadows), each with a low uplight into the vault |
+| Hall piers | Eight caged lamps under the balconies |
+| Storefronts | Warm caged threshold lamp beside each door plus a ceiling batten in each shop |
+| Medical | More neutral-white lights, with a second one at the north end |
+| Balcony | Warm wall lamps, plus four on the piers beside the stairwell and facing gap; grey decks |
 | Quarters | Warm functional batten; reduced lighting behind expansion seals |
 | Stairs | Two caged lamps illuminate both flights and return landing |
-| Surface access | Two neutral utility battens with short ranges |
+| Surface access | Two warm-neutral utility battens with short ranges |
 
 Every light has an existing visible fixture and distance fade (35 m + 10 m).
 Two shadowed **spots**, rather than shadowed omnis, shape the hall; service batches
 do not cast additional shadows. Two interior, box-projected reflection probes
-update once. AgX, neutral/cool ambient at 0.4 and moderate SSAO provide grounding.
+update once. AgX, warm ambient at 0.45 and moderate SSAO provide grounding.
 No sky, sun, fog, SDFGI or lightmap bake is required. Keeping illumination dynamic
 allows future player furniture and lighting without baking movable content.
 
@@ -105,6 +106,34 @@ raid/ZoneGrade assembly. It does not change other maps. The general map checker
 expects raid map pieces, so this is an intentional exception to its zone-owned
 environment rule. A geometry-cache version bump is unnecessary: the standalone
 bunker has no raid navigation cache or NPC navigation mesh.
+
+## Dressing (2026-12-08)
+
+`tools/bunker/dressing.gd` runs after the art pass and adds the props and clutter:
+army stores, stalls, pipework, notices, shop stock and the furnished starting
+quarters. It supersedes the "mattress only" and "following phase" notes in this
+file. Edit it, not the scene.
+
+- Walking lines come from `walk_route.gd`; `test_bunker.gd` walks them.
+- The quarters follow `player_room.png` at its full-build tier and live in one node,
+  `PlayerRoomDressing`, so a construction system can replace them.
+- Do not use the flat `paper` material for sheets with print on them: its shader
+  draws over anything just in front.
+- `review.tscn -- <out> --at name,x,y,z,tx,ty,tz;...` renders any view.
+
+## Arches and wall detail (2026-12-08)
+
+`tools/bunker/masonry.gd` runs after the dressing pass: pier arcades on both
+storeys, barrel vaults and ribs over the hall, shops, corridor and quarters,
+arched openings, blind arches, pilasters, wall fittings and seep stains. It adds
+no collision. It replaces the shopfront jambs and lintels described above.
+
+- Each shop's lower walls are painted its own colour (`SHOP_PAINT`; colours are in
+  the brick family of `data/pbr_materials.json`).
+- The opening lists in it must follow the walls; a pilaster placed over an
+  opening floats.
+- A custom `SurfaceTool` mesh needs `index()` before it is merged with box
+  meshes, or the merge silently drops it.
 
 ## Reproduction
 

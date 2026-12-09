@@ -32,7 +32,7 @@ func show_screen(screen: String, args := {}) -> void:
 		"creator":
 			current = load("res://scripts/ui/character_creator.gd").new()
 		"hub":
-			current = load("res://scripts/ui/hub.gd").new()
+			current = load("res://scripts/world/bunker_hub.gd").new()
 			current.initial_tab = args.get("tab", "")
 		"results":
 			current = load("res://scripts/ui/results.gd").new()

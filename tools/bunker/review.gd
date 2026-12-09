@@ -42,6 +42,14 @@ func _ready() -> void:
 			player.reset_physics_interpolation()
 			await _first_person("Front_" + String(shop.name), Vector3(8 if west else 24, 1.8, c.y))
 		result["stationary_views"] = true
+	elif "--at" in args:
+		# --at name,x,y,z,tx,ty,tz[;...]: stationary views from any position.
+		for spec in args[args.find("--at") + 1].split(";", false):
+			var v := spec.split(",")
+			player.position = Vector3(float(v[1]), float(v[2]), float(v[3]))
+			player.reset_physics_interpolation()
+			await _first_person(v[0], Vector3(float(v[4]), float(v[5]), float(v[6])))
+		result["stationary_views"] = true
 	elif "--views" in args:
 		for view in [["Materials_Hall", Vector3(16, 0, 2), Vector3(16, 2.2, 40)], ["HallEntrance", Vector3(16, 0, 20), Vector3(16, 2.2, 4)], ["UpperBalcony", Vector3(9.3, 4, 21.7), Vector3(16, 1.5, 27)], ["StartingRoom", Vector3(4, 4, 26.5), Vector3(1.1, 4.5, 26.5)], ["SurfaceReturn", Vector3(37, 0, 20), Vector3(40, 1.8, 20)]]:
 			player.position = view[1]
@@ -80,7 +88,7 @@ func _ready() -> void:
 		result.simulated_seconds = float(route.physics_ticks) / Engine.physics_ticks_per_second
 		result.controller = player.get_script().resource_path
 		result.physics_engine = ProjectSettings.get_setting("physics/3d/physics_engine")
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not "--at" in args:
 		await _top_views()
 	result.capture_failures = capture_failures
 	result.performance = performance

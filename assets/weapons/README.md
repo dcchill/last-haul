@@ -25,18 +25,19 @@ Each folder has:
 
 ## The AK-47
 
-The AK-47 is built by [tools/weapons/ak47/build_ak47.py](../../tools/weapons/ak47/build_ak47.py) in Blender 4.x or 5.x, in three solid-colour materials with no texture. From the repo root:
+The AK-47 uses the editable [Blender source](../../tools/weapons/ak47/ak47.blend) with packed hardwood, Bakelite and blued steel textures. Export it from the repo root:
 
 ```
-blender -b --factory-startup -P tools/weapons/ak47/build_ak47.py -- --game assets/weapons/ak47
+blender -b -P tools/weapons/ak47/build_ak47.py -- --game assets/weapons/ak47
 ```
 
-This checks the mesh, renders review images, saves the `.blend` and `AK47.glb` beside the script, and writes `ak47.glb` and `ak47.json` here. Don't run `cmodel_weapons.py parts ak47`: it overwrites this model with the old one.
+The exporter checks the triangle budget, combines static components by material, and writes `AK47.glb` beside the script and `ak47.glb` and `ak47.json` here. The Blender source contains the editable objects and review lighting.
 
-Every component is its own node, so its JSON has three extra fields that `WeaponModels` reads:
+The export keeps the animated components in separate nodes. Its JSON supplies these fields to `WeaponModels`:
 - `parts`: the GLB nodes that make up `Body`, `Mag`, `Action` and `Trigger`
 - `forward`: `"-z"`, because the GLB already points down -Z
 - `origin`: the GLB's pivot (the pistol grip) in the side frame
+- `matte`: disables the palette conversion for this textured asset
 
 In `data/items.json`, `cycle_action` makes a gun's charging handle move with every shot.
 
@@ -94,6 +95,16 @@ blender -b --factory-startup -P tools/weapons/galil/build_galil.py -- --game ass
 ```
 
 The plain rifle has the wood handguard and folding stock. The modern handguard (it opens an under rail) and modern stock are boss drops: no loot table or vendor has them, and `rifle_galil` is `boss_only`, so no ordinary scav is handed one. See [docs/development/Collector Boss](../../docs/development/Collector%20Boss/COLLECTOR_BOSS.md).
+
+## The M-77 Parallax (`parallax`)
+
+The Overseer's bullpup bolt-action rifle, built by [tools/weapons/parallax/build_parallax.py](../../tools/weapons/parallax/build_parallax.py), which reuses the AR-15 kit (and borrows its bipod, laser and light). Two parts: `receiver` (with the integrated suppressor) and `scope_thermal`. 1.00 m long, 1,852 triangles:
+
+```
+blender -b --factory-startup -P tools/weapons/parallax/build_parallax.py -- --game assets/weapons/parallax
+```
+
+The receiver JSON's `integrated` (`{"scope_thermal": "optic"}`) makes `WeaponModels.build_stack` fit the scope at the optic mount on every build, so no optic slot is open. The thermal optic, signatures and the rest are described in [Documentation/development/Overseer Boss/M77_PARALLAX.md](../../Documentation/development/Overseer%20Boss/M77_PARALLAX.md).
 
 ## Attachments on single-piece guns
 

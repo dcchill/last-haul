@@ -42,7 +42,8 @@ static func build(room: String, height := "", merged := true, dressed := false, 
 		var flat: Array[Vector2] = []
 		for d: Array in doors:
 			flat.append_array([d[0], d[1]])
-		var res := KitDresser.dress({"rect": spec.floor_rects[0], "kind": kinds[room], "seed": room, "doors": flat})
+		var res := KitDresser.dress({"rect": spec.floor_rects[0], "kind": kinds[room], "seed": room,
+			"doors": flat, "options": {"wear": wear}})
 		for item in res.items:
 			props.append(item)
 	else:

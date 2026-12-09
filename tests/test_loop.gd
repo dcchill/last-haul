@@ -33,7 +33,7 @@ func test_three_raid_loop() -> void:
 	# --- Raid 1: loot and extract
 	main.show_screen("hub", {"tab": "operations"})
 	await t.get_tree().process_frame
-	main.current._deploy()
+	main.current.services._deploy()
 	var r: Raid = await _wait_raid(main)
 	t.check(r.hud != null and r.inventory_ui != null, "raid has HUD and inventory")
 	var c: LootContainer = r.zone.containers[0]
@@ -63,7 +63,7 @@ func test_three_raid_loop() -> void:
 	# --- Hub: move loot to stash, sell, buy, treat
 	main.show_screen("hub")
 	await t.get_tree().process_frame
-	var hub = main.current
+	var hub = main.current.services
 	var s := Profile.loadout.find_stack(func(x): return x.id == "val_shard")
 	Profile.loadout.remove_stack(s)
 	Profile.stash.add_auto(s)
@@ -71,10 +71,10 @@ func test_three_raid_loop() -> void:
 	hub._sell_salvage()
 	t.check(Profile.currency > cur, "salvage sold for scrip")
 	cur = Profile.currency
-	hub._buy("treat_suppressant", 1, ItemDB.buy_price("treat_suppressant"))
-	t.check(Profile.currency < cur and Profile.stash.count_of("treat_suppressant") >= 1, "bought a suppressant")
+	hub._buy("treat_suppressant")
+	t.check(Profile.currency < cur and Profile.owned_count("treat_suppressant") >= 1, "bought a suppressant")
 	var sup0: float = Profile.infection.suppression
-	hub._use_in_hub(Profile.stash.stacks().filter(func(x): return x.id == "treat_suppressant")[0])
+	hub._use_in_hub(Profile.loadout.find_stack(func(x): return x.id == "treat_suppressant"))
 	t.check(Profile.infection.suppression > sup0, "treatment applied in the settlement")
 	# --- Raid 2: die
 	hub._deploy()
@@ -96,7 +96,7 @@ func test_three_raid_loop() -> void:
 	# --- Raid 3: re-equip from the issue kit path, then abandon (MIA)
 	main.show_screen("hub", {"tab": "operations"})
 	await t.get_tree().process_frame
-	hub = main.current
+	hub = main.current.services
 	if Profile.stash.stacks().filter(func(x): return x.def().has("weapon")).size() > 0:
 		var w: ItemStack = Profile.stash.stacks().filter(func(x): return x.def().has("weapon"))[0]
 		Profile.stash.remove(w)

@@ -28,6 +28,8 @@ The UI is built on PSX Horror UI Free by heyheythere (CC BY 4.0), credited in [a
 
 ## Controls
 
+Continue to Bunker loads your saved survivor into the walkable hub; New Game enters after character creation. Press F while looking at a shopkeeper to buy items or sell from your stash. Purchases and console grants fill carried inventory first, with overflow sent to the stash. Tab/I opens carried inventory and the stash anywhere in the bunker. Upstairs quarters opens stash/loadout and Survivor progression, Medical offers treatment and biolab services, and the entrance expedition points open Operations. Escape closes services or opens the bunker menu. Combat and condition deterioration are disabled inside the bunker.
+
 WASD move · Shift sprint · C/Ctrl crouch · Space jump · LMB fire · RMB aim · R reload · T cycle ammo type · 1/2/3 primary/sidearm/holster · F interact (hold to search, lift, signal) · Tab inventory · M map · L flashlight · 4 bandage · 5 trauma kit · 6 infection treatment · G set down carried salvage · Q/E HELIX adaptation slots · V melee strike · Esc pause · F3 AI debug · F8 screen treatment on/off.
 
 Inventory: drag to move, R rotates while dragging, Shift+drag splits, Ctrl+click moves to the other side, right-click for options.

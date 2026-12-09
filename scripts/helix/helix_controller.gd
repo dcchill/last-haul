@@ -146,6 +146,8 @@ static func key_label(slot: int) -> String:
 ## Activates the slot's adaptation at the highest tier the infection level and the
 ## slot's tier cap allow. Pressing again while active ends it early. Returns "" on success.
 func request(slot: int) -> String:
+	if player != null and player.safe_mode:
+		return "Abilities are disabled in the bunker"
 	if slot >= 0 and slot < slots.size() and slots[slot].active_t > 0.0:
 		var s0: Dictionary = slots[slot]
 		if s0.duration - s0.active_t >= HelixDB.num("min_active_before_cancel", 0.5):
@@ -245,7 +247,7 @@ func refresh_passive() -> void:
 
 func _process(dt: float) -> void:
 	refresh_passive()
-	if player == null or player.dead:
+	if player == null or player.dead or player.safe_mode:
 		return
 	var upkeep := mod("infection_per_min")
 	if upkeep > 0.0:

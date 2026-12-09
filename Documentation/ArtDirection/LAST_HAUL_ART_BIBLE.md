@@ -11,6 +11,7 @@ Implement a unified technical and artistic foundation in the existing Godot 4 re
 - Work in the existing last-haul repository. Read AGENTS.md, project.godot, existing art/lore documents, development references, material resources, shaders, asset pipelines and map scenes before editing.
 - The selected art direction below supersedes conflicting visual guidance, not established gameplay or lore. Consolidate into LAST_HAUL_ART_BIBLE.md using the existing documentation structure; archive or mark superseded guidance without deleting unrelated content.
 - Everglades and Project Eden are the only active map scope. Locate Everglades Addition.png and existing Eden references. Preserve approved building footprints, floorplans, gameplay routes, collisions, navigation, extraction and loot functionality. Other maps remain frozen; do not silently alter their appearance through shared resources. Use opt-in profiles or isolated variants until migration is approved.
+- Owner exception, 2026-12-08: the three infected (runner, stalker, brute) and five props (barrel, store shelf, outboard motor, checkout counter, vending machine) are replaced with generated textured models on **all maps**, frozen ones included. Contamination growths were left out. This does not approve any other change to a frozen map.
 - Reuse existing assets first. No wholesale replacement, engine migration, paid services, external downloads without approval, destructive Git operations, or unrelated refactors. Preserve user changes.
 
 ## Authoritative visual direction

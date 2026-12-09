@@ -28,7 +28,7 @@ func _ready() -> void:
 	spacer.custom_minimum_size.y = 30
 	v.add_child(spacer)
 	if Profile.has_save():
-		v.add_child(UITheme.menu_item("Continue", _continue, 280))
+		v.add_child(UITheme.menu_item("Continue to Bunker", _continue, 280))
 	_new_btn = UITheme.menu_item("New Game", _new_game, 280)
 	v.add_child(_new_btn)
 	v.add_child(UITheme.menu_item("Settings", func(): _toggle(_settings), 280))

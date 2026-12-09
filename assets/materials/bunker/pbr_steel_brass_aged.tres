@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pbr.gdshader" id="1_n74n2"]
+[ext_resource type="Texture2D" path="res://assets/materials/steel/steel_albedo.jpg" id="2_qv0uy"]
+[ext_resource type="Texture2D" path="res://assets/materials/steel/steel_normal.jpg" id="3_iytq5"]
+[ext_resource type="Texture2D" path="res://assets/materials/steel/steel_orm.jpg" id="4_esn82"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/wear_mask.jpg" id="5_e3yrl"]
+
+[resource]
+resource_name = "pbr_steel_brass@aged"
+render_priority = 0
+shader = ExtResource("1_n74n2")
+shader_parameter/projection = 0
+shader_parameter/tint = Color(0.6901961, 0.5921569, 0.3882353, 1)
+shader_parameter/albedo_tex = ExtResource("2_qv0uy")
+shader_parameter/normal_tex = ExtResource("3_iytq5")
+shader_parameter/orm_tex = ExtResource("4_esn82")
+shader_parameter/repeats = 0.8
+shader_parameter/normal_depth = 0.6
+shader_parameter/roughness_add = 0.08
+shader_parameter/metallic_v = 1.0
+shader_parameter/specular_v = 0.5
+shader_parameter/ao_light = null
+shader_parameter/upright = null
+shader_parameter/wear_tex = ExtResource("5_e3yrl")
+shader_parameter/desaturate = 0.18
+shader_parameter/value_mul = 0.94
+shader_parameter/dust = 0.3
+shader_parameter/grime = 0.18
+shader_parameter/foot = null
+shader_parameter/streaks = null
+shader_parameter/fade = null
+shader_parameter/chips = null
+shader_parameter/substrate = Color(0.76862746, 0.76862746, 0.75686276, 1)
+shader_parameter/substrate_roughness = 0.3
+shader_parameter/substrate_metallic = 1.0
+shader_parameter/rust = null
+shader_parameter/rust_stain = null
+shader_parameter/contam = null
+shader_parameter/wet = null

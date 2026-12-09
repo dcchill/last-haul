@@ -59,7 +59,7 @@ func _exit_tree() -> void:
 	Sfx.hearing = 1.0
 
 func _physics_process(dt: float) -> void:
-	if player.dead:
+	if player.dead or player.safe_mode:
 		return
 	_t -= dt
 	for c in cues:
@@ -73,6 +73,8 @@ func _physics_process(dt: float) -> void:
 
 ## One tracking step. Separate from the frame so tests can drive it.
 func update(dt: float) -> void:
+	if player.safe_mode:
+		return
 	_update_conditions()
 	_update_ground()
 	_update_exposure()

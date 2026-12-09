@@ -8,3 +8,14 @@ Adapted models; each folder has a LICENSE.txt with the changes made.
 - metal_office_desk - Metal Office Desk by Ulan Cabanilla, CC0 1.0 (https://polyhaven.com/a/metal_office_desk)
 - power_box_01 - Power Box 01 by Rico Cilliers, Yann Kervran, CC0 1.0 (https://polyhaven.com/a/power_box_01)
 - steel_frame_shelves_01 - Steel Frame Shelves 01 by James Ray Cock, CC0 1.0 (https://polyhaven.com/a/steel_frame_shelves_01)
+
+Generated with Meshy (paid plan, 2026-12-08); not CC licensed, see each LICENSE.txt:
+
+- meshy/barrel - Barrel
+- meshy/store_shelf - Store shelf
+- meshy/outboard_motor - Outboard motor
+- meshy/checkout - Checkout counter
+- meshy/vending - Vending machine
+- ../infected/runner - Infected runner
+- ../infected/stalker - Infected stalker
+- ../infected/brute - Infected brute

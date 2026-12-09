@@ -578,7 +578,7 @@ func _view_raid(spec: String) -> void:
 	Profile.new_profile()
 	# Weapon flags: R rifle, Q AK-47, G shotgun in the primary slot; P draws the pistol; A aims down sights.
 	var wflags: String = a[5] if a.size() > 5 else ""
-	for pair in [["R", "rifle_rem700", "ammo_762"], ["Q", "rifle_ak47", "ammo_762x39"], ["G", "shotgun_farmhand", "ammo_12buck"], ["M", "rifle_m4_carbine", "ammo_556_nato"], ["B", "rifle_m16_service", "ammo_556_nato"]]:
+	for pair in [["R", "rifle_rem700", "ammo_762"], ["Q", "rifle_ak47", "ammo_762x39"], ["G", "shotgun_farmhand", "ammo_12buck"], ["M", "rifle_m4_carbine", "ammo_556_nato"], ["B", "rifle_m16_service", "ammo_556_nato"], ["L", "rifle_parallax", "ammo_762"]]:
 		if pair[0] in wflags:
 			var w := ItemStack.create(pair[1])
 			w.ammo_type = pair[2]
@@ -665,6 +665,18 @@ func _view_raid(spec: String) -> void:
 		r.player.weapons.request_slot("secondary")
 	if "A" in flags:
 		Input.action_press("aim")
+	# LH_OPTIC picks the M-77's optic mode (digital, white_hot, black_hot, gradient, off) and
+	# LH_OPTIC_ZOOM its magnification; LH_OPTIC_COND sets the optic's condition.
+	if OS.get_environment("LH_OPTIC") != "":
+		var ts: ThermalScope = r.player.weapons.thermal
+		if OS.get_environment("LH_OPTIC") == "off":
+			ts.switched_on = false
+		else:
+			ts.selected = OS.get_environment("LH_OPTIC")
+	if OS.get_environment("LH_OPTIC_ZOOM") != "":
+		r.player.weapons._scope_zoom_target = float(OS.get_environment("LH_OPTIC_ZOOM"))
+	if OS.get_environment("LH_OPTIC_COND") != "" and r.player.weapons.stack != null:
+		r.player.weapons.stack.optic = float(OS.get_environment("LH_OPTIC_COND"))
 	if "s" in flags or "h" in flags:
 		Profile.adaptations = ["hyperawareness", "overdrive"]
 		r.player.helix.setup([{"family": "overdrive", "cap": 3}, {"family": "hyperawareness", "cap": 3}])
@@ -833,10 +845,26 @@ func _view_ui(which: String) -> void:
 			c.add_xp("fieldcraft", 1400.0)
 			c.choose_perk("fieldcraft", 2, "lightfoot")
 			main.show_screen("hub", {"tab": "survivor"})
-		"hub_stash": main.show_screen("hub")
+		"hub_stash":
+			main.show_screen("hub")
+			main.current.open_service("quarters")
 		"hub_trader":
 			main.show_screen("hub")
-			main.current.tabs.current_tab = 1
+			main.current.open_service("ArmsDealer")
+		"bunker": main.show_screen("hub")
+		"bunker_shop":
+			main.show_screen("hub")
+			var hub = main.current
+			hub.player.position = hub.bunker.get_node("Markers/ArmsDealer_Interaction").position + Vector3(0, 0.05, 0)
+			hub.player._yaw = PI * 0.5
+			hub.player._pitch = 0.0
+		"bunker_inventory":
+			main.show_screen("hub")
+			var key := InputEventKey.new()
+			key.physical_keycode = KEY_TAB
+			key.pressed = true
+			Input.parse_input_event(key)
+			Input.flush_buffered_events()
 		"hub_medical": main.show_screen("hub", {"tab": "medical"})
 		"hub_ops": main.show_screen("hub", {"tab": "operations"})
 		"results":

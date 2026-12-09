@@ -2,6 +2,10 @@ extends Control
 ## Settlement hub: stash & loadout, trading post, medical station & biolab,
 ## operations (intel + deployment). Every change saves the profile.
 
+signal closed
+
+var embedded := false
+var active_shop := ""
 var initial_tab := ""
 var tabs: TabContainer
 var top: Label
@@ -14,19 +18,7 @@ var conditions: Dictionary = {}
 var _sell_list: VBoxContainer
 var _msg: Label
 
-const VENDORS := {
-	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
-		"part_barrel_145", "part_barrel_145_no_sight", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_handguard_ris", "part_handguard_slim", "part_stock_m4", "part_stock_m16",
-		"part_carry_handle", "part_flip_sights", "part_red_dot", "part_scope_6x", "part_scope_1_4x", "part_holo_sight", "part_laser_sight", "part_bipod", "part_grip_angled", "part_grip_vertical", "part_hand_stop", "part_weapon_light", "part_suppressor",
-		"armor_soft", "armor_plate", "helmet_steel", "helmet_ballistic", "rig_chest", "bag_sling", "bag_hiker", "bag_frame", "ind_fuse",
-		"maint_lube_general", "maint_lube_cold", "maint_clean", "maint_desiccant", "maint_warmer", "maint_battery"],
-	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_catalyst", "treat_serum"],
-	"Marta — Outfitter": ["cloth_vent_shirt", "cloth_thermal", "cloth_fleece", "cloth_rainshell", "cloth_parka", "cloth_hazmat", "cloth_beanie", "cloth_sunhat", "cloth_gloves",
-		"food_ration", "food_canned", "drink_water", "drink_electrolyte", "drink_thermos",
-		"case_improvised", "case_med", "case_weapon", "case_cooler",
-		"book_survival_1", "book_fieldcraft_1", "book_scavenging_1", "book_maintenance_1", "book_medicine_1"],
-}
-const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "ammo_762x39_ap": 30, "ammo_762x39_sp": 30, "ammo_556_nato": 30, "ammo_556_nato_ap": 30, "ammo_556_nato_sp": 30, "med_bandage": 2}
+const VENDORS = Trading.VENDORS
 const SERVICES := [
 	{"id": "clinic_course", "name": "Clinical suppression course", "cost": 900, "effect": {"suppression": 50, "activity": -15},
 		"desc": "Supervised suppressant infusion. Strong suppression for your next deployment, and infection activity goes down."},
@@ -52,15 +44,17 @@ func _ready() -> void:
 	bar.offset_right = -14
 	bar.offset_top = 8
 	add_child(bar)
-	bar.add_child(UITheme.label("Halden Settlement", 20, UITheme.ACCENT))
+	bar.add_child(UITheme.label("Bunker Services", 20, UITheme.ACCENT))
 	top = UITheme.label("", 14)
 	top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.clip_text = true
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	bar.add_child(top)
-	bar.add_child(UITheme.button("Save & Quit", func():
-		Profile.save()
-		Game.goto_menu()))
+	bar.add_child(UITheme.button("Close" if embedded else "Save & Quit", func():
+		if embedded:
+			closed.emit()
+		elif prepare_to_close():
+			Game.goto_menu()))
 	tabs = TabContainer.new()
 	tabs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tabs.offset_top = 48
@@ -77,10 +71,12 @@ func _ready() -> void:
 	stash_tab.name = "Stash & Loadout"
 	tabs.add_child(stash_tab)
 	inv_panel = InventoryPanel.new()
+	inv_panel.allow_selling = not embedded
 	stash_tab.add_child(inv_panel)
 	inv_panel.setup(Profile.loadout, "hub")
 	inv_panel.set_other(Profile.stash, "Stash")
 	inv_panel.item_used.connect(_use_in_hub)
+	inv_panel.notice.connect(_say)
 	Profile.stash.changed.connect(_on_change)
 	Profile.loadout.changed.connect(_on_change)
 	# Trader
@@ -156,7 +152,8 @@ func _on_change() -> void:
 
 func _deferred_save() -> void:
 	_save_queued = false
-	Profile.save()
+	if not inv_panel.dragging():
+		Profile.save()
 
 func _refresh_top() -> void:
 	if top == null:
@@ -201,25 +198,16 @@ func _build_trader() -> void:
 	var buy_col := VBoxContainer.new()
 	buy_col.add_theme_constant_override("separation", 10)
 	cols.add_child(buy_col)
-	for vendor in VENDORS:
+	var vendors := {Trading.SHOPS[active_shop]: Trading.stock(active_shop)} if active_shop != "" else VENDORS
+	for vendor in vendors:
 		var buy := UITheme.window(buy_col, vendor, Vector2(610, 0))
-		for id in VENDORS[vendor]:
-			if id == "treat_serum" and not Profile.has_discovery("ex7_notes"):
-				var locked := UITheme.label("EX-7 Experimental Serum: Varga won't make it without the formula (find the pharmacy memo at MedTac Central)", 12, UITheme.DIM)
-				locked.custom_minimum_size.x = 600
-				locked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				buy.add_child(locked)
+		for id in vendors[vendor]:
+			var why := Trading.locked(id)
+			if why != "":
+				buy.add_child(UITheme.wrapped(why, UITheme.DIM, 560))
 				continue
-			if id == "treat_catalyst" and Profile.adaptations.is_empty():
-				var locked2 := UITheme.label("HX-2 Catalyst: Varga only doses people who already carry an established adaptation", 12, UITheme.DIM)
-				locked2.custom_minimum_size.x = 600
-				locked2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				buy.add_child(locked2)
-				continue
-			var qty: int = BUY_QTY.get(id, 1)
-			var price := ItemDB.buy_price(id) * qty
-			if id == "ind_fuse":
-				price = int(price * 1.6)
+			var qty := Trading.quantity(id)
+			var price := Trading.price(id)
 			var h := HBoxContainer.new()
 			var name_l := UITheme.label("%s%s" % [ItemDB.display_name(id), (" ×%d" % qty) if qty > 1 else ""], 14)
 			h.add_child(ItemIcons.rect(id))
@@ -232,7 +220,7 @@ func _build_trader() -> void:
 			p_l.custom_minimum_size.x = 136
 			p_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			h.add_child(p_l)
-			var b := UITheme.button("Buy", _buy.bind(id, qty, price), 70)
+			var b := UITheme.button("Buy", _buy.bind(id), 70)
 			b.disabled = Profile.currency < price
 			h.add_child(b)
 			buy.add_child(h)
@@ -255,56 +243,55 @@ func _build_trader() -> void:
 		h2.add_child(UITheme.button("Sell", _sell.bind(s), 60))
 		_sell_list.add_child(h2)
 
-func _buy(id: String, qty: int, price: int) -> void:
-	var s := ItemStack.create(id, qty)
-	if s.def().has("weapon"):
-		var ammo := ItemDB.ammo_ids_for_caliber(s.def().weapon.caliber)
-		s.ammo_type = ammo[0]
-	if not Profile.stash.can_fit(s):
-		_say("No room in the stash for %s" % ItemDB.display_name(id))
-		Sfx.ui("ui_error")
-		return
-	if not Profile.spend(price):
-		_say("Not enough scrip")
-		Sfx.ui("ui_error")
-		return
-	Profile.stash.add_auto(s)
-	Sfx.ui("ui_buy")
-	_say("Bought %s" % ItemDB.display_name(id), "good")
-	Profile.save()
-	_rebuild_tabs()
-	inv_panel.rebuild()
+func _buy(id: String) -> void:
+	var shop := active_shop
+	if shop == "":
+		for candidate in Trading.SHOPS:
+			if id in Trading.stock(candidate):
+				shop = candidate
+				break
+	var why := Trading.buy(shop, id)
+	_say(why if why != "" else "Bought %s" % ItemDB.display_name(id), "warn" if why != "" else "good")
+	Sfx.ui("ui_error" if why != "" else "ui_buy")
+	refresh()
 
 func _sell(s: ItemStack) -> void:
 	if not Profile.stash.contains(s):
 		return
-	Profile.stash.remove(s)
-	var v := int(s.total_value() * 0.6)
-	Profile.earn(v)
+	var value := Trading.sell(s)
+	_say("Sold %s for %s" % [ItemDB.display_name(s.id), UITheme.money(value)], "good")
 	Sfx.ui("ui_buy")
-	_say("Sold %s for %s" % [ItemDB.display_name(s.id), UITheme.money(v)], "good")
-	Profile.save()
-	_rebuild_tabs()
-	inv_panel.rebuild()
+	refresh()
 
 func _sell_salvage() -> void:
-	var total := 0
-	for s in Profile.stash.stacks():
-		var cat: String = s.def().category
-		if cat in ["electronics", "industrial", "valuable"] or (cat == "biological" and not ItemDB.has_tag(s.id, "specimen")):
-			if s.id == "ind_fuse":
-				continue
-			Profile.stash.remove(s)
-			total += int(s.total_value() * 0.6)
-	if total > 0:
-		Profile.earn(total)
-		Sfx.ui("ui_buy")
-		_say("Sold salvage for %s" % UITheme.money(total), "good")
-	else:
-		_say("No salvage to sell", "info")
-	Profile.save()
-	_rebuild_tabs()
-	inv_panel.rebuild()
+	var total := Trading.sell_salvage()
+	_say("Sold salvage for %s" % UITheme.money(total) if total > 0 else "No salvage to sell", "good" if total > 0 else "info")
+	refresh()
+
+func prepare_to_close() -> bool:
+	if not inv_panel.finish_editing():
+		return false
+	if not Profile.save():
+		_say("Could not save. Please try again.")
+		return false
+	return true
+
+## Only expose services belonging to the room that opened the panel.
+func open_service(service: String) -> void:
+	inv_panel.set_other(Profile.stash, "Stash")
+	tabs.set_tab_title(0, "Inventory" if service == "inventory" else "Stash & Loadout")
+	active_shop = service if Trading.SHOPS.has(service) else ""
+	var allowed := [0, 4]
+	if active_shop != "":
+		allowed = [1, 2] if service == "Medical" else [1]
+	elif service == "operations":
+		allowed = [3]
+	elif service == "inventory":
+		allowed = [0]
+	for i in tabs.get_tab_count():
+		tabs.set_tab_hidden(i, not i in allowed)
+	tabs.current_tab = 4 if service == "survivor" else allowed[0]
+	refresh()
 
 # ------------------------------------------------------------------ medical & biolab
 

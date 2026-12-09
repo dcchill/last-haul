@@ -70,6 +70,8 @@ var patrol_i := 0
 var target: Node3D
 var state := S.IDLE
 var hp := 100.0
+## What a thermal optic sees of this scavenger.
+var thermal_signature: ThermalSignature
 var weapon_stack: ItemStack
 var weapon_def: Dictionary = {}
 var reserve_rounds := 0
@@ -224,6 +226,7 @@ func _ready() -> void:
 		add_child(weapon)
 		_model.hold(weapon)
 		_held_weapon = weapon
+		thermal_signature = ThermalSignature.attach(self, "human", _model)
 		if helmet_stack != null:
 			_helmet_model = ItemModels.worn_helmet(helmet_stack.id)
 			_model.wear(_helmet_model)
@@ -1422,6 +1425,8 @@ func _sees_actor(actor: Node3D) -> bool:
 func die(info: DamageInfo) -> void:
 	if state == S.DEAD:
 		return
+	if thermal_signature != null:
+		thermal_signature.mark_dead(ThermalSignature.now(), _thermal_air_c())
 	state = S.DEAD
 	hp = 0.0
 	velocity = Vector3.ZERO
@@ -1523,3 +1528,11 @@ func _stow(stack: ItemStack) -> void:
 	if not corpse.grid.add_auto(stack):
 		raid_ref.spawn_loose_item(stack, corpse.global_position + Vector3.UP * 0.3)
 
+
+## Air around this scavenger, for its corpse to cool toward.
+func _thermal_air_c() -> float:
+	if Game.raid != null and Game.raid.get("thermal") != null:
+		var s := ThermalSample.new()
+		(Game.raid.thermal as ThermalWorld).sample(global_position + Vector3.UP, s)
+		return s.effective_c()
+	return 20.0

@@ -51,6 +51,12 @@ static func build_stack(s: ItemStack) -> Node3D:
 	root.name = "Weapon_" + set_name
 	var use := [[base, "receiver", Vector3.ZERO, set_name]]
 	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
+	# Modules built into the receiver (the M-77's thermal scope): always fitted, at their mount.
+	var integrated: Dictionary = base.get("integrated", {})
+	for model in integrated:
+		var meta := _module(set_name, String(model))
+		if not meta.is_empty():
+			use.append([meta, String(model), _side_to_weapon(mounts[integrated[model]]) if mounts.has(integrated[model]) else Vector3.ZERO, set_name])
 	for slot in WeaponParts.ORDER:
 		if not s.parts.has(slot):
 			continue
@@ -91,6 +97,8 @@ static func build_stack(s: ItemStack) -> Node3D:
 			holders["Optic"] = Node3D.new()
 			holders["Optic"].name = "Optic"
 			holders["Optic"].position = at
+			if u[0].has("lens_radius"):
+				holders["Optic"].set_meta("lens_radius", float(u[0].lens_radius))
 			root.add_child(holders["Optic"])
 		for node_name in u[0].nodes:
 			var src := scene.find_child(node_name, true, false) as MeshInstance3D
@@ -128,7 +136,7 @@ static func build_stack(s: ItemStack) -> Node3D:
 ## keeps its own platform's model.
 static func _build_with_add_ons(s: ItemStack, set_name: String) -> Node3D:
 	var root := build(set_name)
-	var mounts: Dictionary = _module(set_name, set_name).get("mounts", {})
+	var mounts: Dictionary = root.get_meta("mounts", _module(set_name, set_name).get("mounts", {}))
 	for slot in WeaponParts.ORDER:
 		if not s.parts.has(slot) or not mounts.has(slot):
 			continue
@@ -196,6 +204,9 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 	var meta = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
 	if ps == null or typeof(meta) != TYPE_DICTIONARY:
 		return false
+	var use_palette_materials := matte and bool(meta.get("matte", true))
+	if meta.has("mounts"):
+		root.set_meta("mounts", meta.mounts)
 	var scene := ps.instantiate()
 	# glTF from Blender arrives as x forward, y up, z = the weapon's right: the side frame.
 	# "forward": "-z" marks a model that already points down -Z (tools/weapons/ak47).
@@ -230,7 +241,7 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 					m.mesh = (mi as MeshInstance3D).mesh
 					var local := _relative_xf(mi, src) if mi != src else Transform3D.IDENTITY
 					m.transform = Transform3D(to_weapon * xf.basis, to_weapon * (xf.origin - anchor)) * local
-					if matte:
+					if use_palette_materials:
 						_matte(m)
 					holder.add_child(m)
 	scene.free()

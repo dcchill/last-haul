@@ -20,6 +20,9 @@ func apply(bunker: Node3D, benchmark := false) -> void:
 	_surface(root.get_node("PersonalQuarters/PlayerRoomLevel1/Mattress"), PbrLib.get_mat("pbr_fabric_tan@aged"))
 	_surface(root.get_node("Stairs"), dark_steel)
 	_surface(root.get_node("Balcony"), dark_steel)
+	# Worn grey decks under dark rails: black plate swallowed the lamps.
+	for walk in ["WestWalk", "EastWalk", "NorthCrossing", "SouthCrossing"]:
+		_surface(root.get_node("Balcony/" + walk), PbrLib.get_mat("pbr_metal_painted_grey@aged"))
 	_surface(root.get_node("TradingHall"), dark_steel)
 	_surface(root.get_node("TradingHall/Columns"), concrete)
 	# Keep the tested footprint geometry as planning markers, not finished furniture.
@@ -119,12 +122,10 @@ func _shopfront(shop: Node3D) -> void:
 	var parent := _group(shop, "ArchitecturalFront")
 	var finishes := {"Materials": "grey", "ArmsDealer": "olive", "Gunsmith": "blue", "Medical": "white", "FoodWest": "green", "FoodEast": "beige", "ApparelArmor": "grey", "RandomGoods": "red"}
 	var trim := PbrLib.get_mat("pbr_metal_painted_%s@aged" % finishes[String(shop.name)])
-	for end in [-1, 1]:
-		_detail(parent, "Jamb", Vector3(face, 1.22, z + end * 1.27), Vector3(0.18, 2.44, 0.14), trim)
-	_detail(parent, "Lintel", Vector3(face, 2.47, z), Vector3(0.22, 0.18, 2.68), trim)
-	_detail(parent, "Signboard", Vector3(face, 2.96, z), Vector3(0.10, 0.64, minf(4.6, rect.size.y - 0.6)), trim)
+	_detail(parent, "Signboard", Vector3(face, 3.03, z), Vector3(0.10, 0.50, minf(4.6, rect.size.y - 0.6)), trim)
 	var label: Label3D = shop.find_children("*", "Label3D", true, false)[0]
 	label.position.x = face + (0.065 if west else -0.065)
+	label.position.y = 3.03
 	label.font_size = 25
 	label.pixel_size = 0.007
 	label.outline_size = 1
@@ -132,7 +133,6 @@ func _shopfront(shop: Node3D) -> void:
 	label.shaded = true
 	label.modulate = Color(0.88, 0.83, 0.69)
 	if shop.name in ["ArmsDealer", "Gunsmith"]:
-		_detail(parent, "RollerHousing", Vector3(face, 2.67, z), Vector3(0.38, 0.22, 2.78), dark_steel)
 		for side in [-1, 1]:
 			for bar in 4:
 				_detail(parent, "SecurityBar", Vector3(face, 0.5 + bar * 0.4, z + side * 1.65), Vector3(0.06, 0.035, 0.5), zinc)
@@ -143,9 +143,6 @@ func _shopfront(shop: Node3D) -> void:
 		_detail(parent, "Canopy", Vector3(face + (0.2 if west else -0.2), 3.34, z), Vector3(0.65, 0.08, 3.1), trim)
 	elif shop.name == "ApparelArmor":
 		_detail(parent, "WideHeader", Vector3(face, 3.37, z), Vector3(0.16, 0.10, 4.1), zinc)
-	elif shop.name == "RandomGoods":
-		for side in [-1, 1]:
-				_detail(parent, "RepairedFrame", Vector3(face, 1.4, z + side * 1.39), Vector3(0.1, 2.8, 0.12), PbrLib.get_mat("pbr_planks_bare@aged"))
 	_kit(parent, "kit_ind_duct_grille_060", Vector3(face, 3.43, z + 0.75), 90 if west else -90)
 
 func _doors() -> void:
@@ -258,8 +255,8 @@ func _lights() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.035, 0.04, 0.045)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.69, 0.75, 0.8)
-	env.ambient_light_energy = 0.4
+	env.ambient_light_color = Color(0.88, 0.77, 0.66)
+	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.ssao_enabled = true
 	env.ssao_radius = 0.65
@@ -267,28 +264,32 @@ func _lights() -> void:
 	world.environment = env
 	parent.add_child(world)
 	for z in [5, 14, 23, 32, 40]:
-		_practical(parent, "Hall_%d" % z, Vector3(16, 6.7, z), Color(1, 0.87, 0.68), 3.2, 12, false, 0, z in [14, 32])
+		_practical(parent, "Hall_%d" % z, Vector3(16, 6.7, z), Color(1, 0.79, 0.54), 3.5, 12, false, 0, z in [14, 32])
 		_detail(parent, "PendantRod", Vector3(16, 7.42, z), Vector3(0.03, 1.44, 0.03), dark_steel)
 	for x in [8.2, 23.8]:
 		for z in [3, 11, 27, 35, 42]:
-			_practical(parent, "Balcony_%d_%d" % [x, z], Vector3(x, 6.3, z), Color(1, 0.85, 0.65), 0.8, 5, true, 90 if x < 16 else -90)
+			_practical(parent, "Balcony_%d_%d" % [x, z], Vector3(x, 6.3, z), Color(1, 0.77, 0.52), 2.0, 7.5, true, 90 if x < 16 else -90)
 	for shop in root.get_node("Shops").get_children():
 		if shop.get_meta("kind", "") != "shop":
 			continue
 		var rect: Rect2 = shop.get_meta("footprint")
 		var c := rect.get_center()
 		var medical := shop.name == "Medical"
-		var colour := Color(0.96, 0.95, 0.88) if medical else Color(1, 0.87, 0.68)
-		_practical(parent, String(shop.name) + "_Threshold", Vector3(8.3 if c.x < 16 else 23.7, 2.62, c.y), colour, 1.3, 5, true, 90 if c.x < 16 else -90)
-		_practical(parent, String(shop.name) + "_Interior", Vector3(c.x, 3.68, c.y), colour, 1.4, 6)
+		var recess := 0.4 if shop.name in ["ArmsDealer", "Gunsmith", "Medical"] else 0.0
+		var face_x := 8.16 - recess if c.x < 16 else 23.84 + recess
+		var colour := Color(1, 0.9, 0.74) if medical else Color(1, 0.81, 0.59)
+		_practical(parent, String(shop.name) + "_Threshold", Vector3(face_x, 2.2, c.y + (1.7 if rect.size.y > 4.5 else 1.6)), colour, 1.3, 5, true, 90 if c.x < 16 else -90)
+		# Medical's four vaults (masonry.gd) each take a lamp at the crown.
+		_practical(parent, String(shop.name) + "_Interior", Vector3(c.x, 3.66, 31.54 if medical else c.y), colour, 1.5, 7)
 		if medical:
+			_practical(parent, "Medical_North", Vector3(c.x, 3.66, 26.6), colour, 1.2, 6)
 			_practical(parent, "Treatment", Vector3(28, 3.68, 41), colour, 1.3, 5)
 	for level in range(1, 5):
-		_practical(parent, "Quarters_%d" % level, Vector3(4, 7.75, 26.5 + (level - 1) * 5), Color(1, 0.85, 0.65), 1.1 if level == 1 else 0.3, 5)
+		_practical(parent, "Quarters_%d" % level, Vector3(4, 7.75, 26.5 + (level - 1) * 5), Color(1, 0.78, 0.52), 1.1 if level == 1 else 0.3, 5)
 	for x in [34, 38]:
-		_practical(parent, "Access_%d" % x, Vector3(x, 3.7, 20), Color(0.96, 0.95, 0.88), 1.5, 4.6)
+		_practical(parent, "Access_%d" % x, Vector3(x, 3.7, 20), Color(1, 0.84, 0.62), 1.6, 5)
 	for y in [3.2, 6.6]:
-		_practical(parent, "Stairs_%d" % y, Vector3(0.97, y, 20), Color(1, 0.85, 0.65), 1.6, 6, true, 90)
+		_practical(parent, "Stairs_%d" % y, Vector3(0.97, y, 20), Color(1, 0.79, 0.54), 1.6, 6, true, 90)
 	for z in [10, 33]:
 		var probe := ReflectionProbe.new()
 		probe.name = "HallReflection_%d" % z
@@ -319,7 +320,18 @@ func _signs() -> void:
 	var parent := _group(root, "PermanentWayfinding")
 	_label(parent, "SECTOR 04 / CIVILIAN REFUGE", Vector3(16, 6.5, 0.18), 180)
 	_label(parent, "KEEP ACCESS CLEAR", Vector3(32.5, 2.6, 17.18))
-	_label(parent, "MAINTENANCE HOLD", Vector3(8.24, 1.8, 6), 90)
+	# A plate fixed to the taped-off door, above the tape.
+	var door: MeshInstance3D = root.get_node("ReservedRooms/TapedOff/SealedDoor")
+	var out := 1.0 if door.position.x < 16 else -1.0
+	var face := door.position.x + out * (door.mesh as BoxMesh).size.x * 0.5
+	_detail(parent, "HoldPlate", Vector3(face + out * 0.01, 1.8, door.position.z), Vector3(0.02, 0.22, 1.2), dark_steel)
+	_label(parent, "MAINTENANCE HOLD", Vector3(face + out * 0.025, 1.8, door.position.z), 90 * out)
+	var hold: Label3D = parent.get_child(-1)
+	hold.font_size = 22
+	hold.pixel_size = 0.005
+	hold.outline_size = 1
+	hold.shaded = true
+	hold.modulate = Color(0.83, 0.80, 0.69)
 
 func _batch(parent: Node3D) -> void:
 	var tools := {}
@@ -346,9 +358,17 @@ func _collect(node: Node3D, xf: Transform3D, tools: Dictionary) -> void:
 				mat = node.mesh.surface_get_material(i)
 			if not tools.has(mat):
 				tools[mat] = SurfaceTool.new()
-			(tools[mat] as SurfaceTool).append_from(node.mesh, i, xf)
+			_append(tools[mat], node.mesh, i, xf)
 	for child in node.get_children():
 		_collect(child, xf * child.transform, tools)
+
+## Appends a surface to a merge, indexed first: SurfaceTool never draws the vertices of an
+## unindexed surface that is appended to an indexed one.
+func _append(tool: SurfaceTool, mesh: Mesh, surface: int, xf: Transform3D) -> void:
+	var source := SurfaceTool.new()
+	source.create_from(mesh, surface)
+	source.index()
+	tool.append_from(source.commit(), 0, xf)
 
 func _wear() -> void:
 	var parent := _group(root, "MaintenanceHistory")
@@ -388,6 +408,11 @@ func _save_materials() -> void:
 				if title.is_empty():
 					title = "fixture_%d" % saved.size()
 				var path := LIBRARY + title + ".tres"
+				# Kit props and world-mapped shell can share a name but not a projection.
+				var copy := 2
+				while ResourceLoader.has_cached(path):
+					path = LIBRARY + "%s_%d.tres" % [title, copy]
+					copy += 1
 				assert(ResourceSaver.save(mat, path) == OK, "Cannot save " + path)
 				mat.take_over_path(path)
 				saved[mat] = path

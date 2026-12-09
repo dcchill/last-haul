@@ -1,22 +1,22 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_yembt"]
-[ext_resource type="Texture2D" path="res://assets/textures/fabric.png" id="2_xj5in"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_stained.png" id="2_xj5in"]
 [ext_resource type="Texture2D" path="res://assets/textures/grime.png" id="3_ajqrq"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_yembt")
-shader_parameter/tint = Color(0.302132, 0.317132, 0.24213201, 1)
+shader_parameter/tint = Color(0.2333495, 0.1733495, 0.1358495, 1)
 shader_parameter/detail = ExtResource("2_xj5in")
-shader_parameter/detail_scale = 2.0
-shader_parameter/detail_mix = 0.8
+shader_parameter/detail_scale = 1.5
+shader_parameter/detail_mix = 0.5
 shader_parameter/world_space = false
 shader_parameter/grime_tex = ExtResource("3_ajqrq")
 shader_parameter/grime = 0.35
 shader_parameter/streaks = 0.25
 shader_parameter/foot = 0.3
-shader_parameter/roughness_v = 1.0
+shader_parameter/roughness_v = 0.7
 shader_parameter/metallic_v = 0.0
 shader_parameter/specular_v = 0.2
 shader_parameter/mip_bias = null

@@ -37,10 +37,11 @@ const RULES := {
 ## Extra rules for an abandoned area (options.wear == "abandoned"): what an evacuation
 ## leaves behind. Placed after RULES, so they only take space that is left.
 const STORY := {
-	"lab": [["medical_cart", 0, 1, "loose"], ["storage_container", 1, 2, "loose"]],
-	"office": [["storage_container", 0, 2, "loose"]],
-	"hall": [["storage_container", 0, 1, "loose"], ["medical_cart", 0, 1, "loose"]],
-	"utility": [["storage_container", 1, 2, "loose"]],
+	"lab": [["medical_cart", 0, 1, "loose"], ["storage_container", 1, 2, "loose"], ["discarded_disposable_glove", 0, 1, "wall"]],
+	"office": [["storage_container", 0, 2, "loose"], ["papers_caught_against_obstacles", 0, 1, "wall"]],
+	"hall": [["storage_container", 0, 1, "loose"], ["medical_cart", 0, 1, "loose"], ["fallen_ceiling_panels", 0, 1, "wall"]],
+	"utility": [["storage_container", 1, 2, "loose"], ["coiled_extension_cord", 0, 1, "loose"],
+		["broken_drywall_chunks", 0, 1, "wall"]],
 }
 ## In an abandoned area, the share of props that have a damaged variant which take it.
 const DAMAGED_SHARE := 0.45

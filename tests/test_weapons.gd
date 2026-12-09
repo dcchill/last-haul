@@ -47,19 +47,45 @@ func test_ak47_parts() -> void:
 		var mesh: Mesh = mi.mesh
 		for s in mesh.get_surface_count():
 			tris += mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX].size() / 3
-			mats[mesh.surface_get_material(s).resource_name] = true
+			var material := mesh.surface_get_material(s) as StandardMaterial3D
+			if material != null and material.albedo_texture != null:
+				mats[material.resource_name.to_lower()] = material
 	t.check(tris >= 1500 and tris <= 3000, "ak47 tri budget (%d)" % tris)
-	t.eq(mats.size(), 3, "ak47 uses Wood, Metal and MetalWorn")
+	for name in ["bakelite", "hardwood", "blued steel"]:
+		t.check(mats.keys().any(func(material_name: String) -> bool: return material_name.contains(name)),
+			"ak47 keeps its textured %s material" % name)
 	var muzzle: Vector3 = w.get_node("Muzzle").position
 	var sight: Vector3 = w.get_node("Sight").position
 	var box := _aabb(w)
 	t.check(absf(muzzle.z - box.position.z) < 0.002, "ak47 muzzle marker is at the muzzle tip")
 	t.check(absf(sight.x) < 0.0005 and absf(muzzle.x) < 0.0005, "ak47 sights and bore are centred")
-	var knob: AABB = w.get_node("Action").get_child(0).mesh.get_aabb()
-	t.check(knob.end.x > 0.03 and knob.position.x > 0.0, "ak47 charging handle is on the right")
-	var mag: AABB = w.get_node("Mag").get_child(0).mesh.get_aabb()
+	var action := w.get_node("Action") as Node3D
+	var knob := action.transform * _aabb(action)
+	t.check(knob.end.x > 0.02 and knob.position.x > 0.0, "ak47 charging handle is on the right")
+	var magazine := w.get_node("Mag") as Node3D
+	var mag := magazine.transform * _aabb(magazine)
 	t.check(mag.end.y < 0.02 and mag.position.y < -0.15, "ak47 magazine hangs from its seat")
+	var body := w.get_node("Body") as Node3D
+	var eye := sight + Vector3.BACK * 0.22
+	var above_post := Vector3(0, sight.y, -0.508)
+	t.check(not _view_ray_hits(body, eye, above_post), "ak47 view clears the front post at screen centre")
+	for side in [-1.0, 1.0]:
+		var next_to_post := above_post + Vector3(side * 0.006, -0.0025, 0)
+		t.check(not _view_ray_hits(body, eye, next_to_post), "ak47 view is open beside the front post")
+	t.check(_view_ray_hits(body, eye, above_post + Vector3.DOWN * 0.0022),
+		"ak47 front post is visible just under screen centre")
 	w.free()
+
+func _view_ray_hits(body: Node3D, eye: Vector3, point: Vector3) -> bool:
+	for instance: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		var transform := (body.transform * instance.transform).affine_inverse()
+		var start := transform * eye
+		var direction := (transform * point - start).normalized()
+		var faces := instance.mesh.get_faces()
+		for index in range(0, faces.size(), 3):
+			if Geometry3D.ray_intersects_triangle(start, direction, faces[index], faces[index + 1], faces[index + 2]) != null:
+				return true
+	return false
 
 func test_ak47_standalone_viewmodel() -> void:
 	var cam := Camera3D.new()
@@ -137,9 +163,9 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
+const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet"]
 ## Built from swappable parts, so they have no fixed stats to record.
-const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine"]
+const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_parallax"]
 
 func test_roster() -> void:
 	var ids: Array = ItemDB.items.keys().filter(func(id): return ItemDB.items[id].has("weapon"))

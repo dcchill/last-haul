@@ -1,4 +1,4 @@
-> Art authority (2026-12-07): [Cinematic Low-Poly Biopunk v4](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) supersedes conflicting visual rules below for the opt-in Eden benchmark. Production resources and all maps outside Everglades remain frozen; large-scale conversion requires owner visual approval.
+> Art authority (2026-12-07): [Cinematic Low-Poly Biopunk v4](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) supersedes conflicting visual rules below for the opt-in Eden benchmark. Production resources and all maps outside Everglades remain frozen; large-scale conversion requires owner visual approval. Exception approved by the owner (2026-12-08): the generated infected and five textured props (`data/textured_models.json`, `tools/meshy/adapt.py`) replace the old models on all maps. Textured props have UVs, so they are drawn as instances and never merged through `MeshKit`.
 
 # CLAUDE.md
 
