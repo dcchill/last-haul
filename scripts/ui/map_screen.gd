@@ -91,6 +91,9 @@ func _draw_canvas() -> void:
 		var a: Vector2 = at.call(r.position)
 		return Rect2(a, (at.call(r.end) as Vector2) - a)
 	_canvas.draw_style_box(UITheme.stylebox("MonitorPanel"), frame)
+	# Open country has no rooms to draw, so it shows a relief image instead.
+	if zone.map_data.has("backdrop"):
+		_canvas.draw_texture_rect(zone.map_data.backdrop, inner, false)
 	# Districts and roads stay behind the rooms, quieter than the grid.
 	var here := Vector2(p.global_position.x, p.global_position.z)
 	var area_name := ""

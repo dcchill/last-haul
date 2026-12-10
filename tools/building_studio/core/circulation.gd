@@ -1,5 +1,5 @@
 extends RefCounted
-## Stair plans share one source for treads, landings, slab cuts and navigation anchors.
+## Circulation plans share one source for geometry, plate cuts and navigation anchors.
 const Model := preload("editor_model.gd")
 var model := Model.new()
 var errors: Array = []
@@ -15,7 +15,10 @@ func build(document: Dictionary) -> Dictionary:
 	if not errors.is_empty(): return {"ok":false,"errors":errors}
 	model.reset(document)
 	for element: Dictionary in document.circulation:
-		_stair(element)
+		if element.kind == "elevator_shaft":
+			_shaft(element)
+		else:
+			_stair(element)
 	return {"ok":errors.is_empty(),"errors":errors,"cells":cells,"cuts":cuts,"links":links}
 
 func fail(id: String, text: String) -> void:
@@ -32,6 +35,38 @@ func _rectangle(e: Dictionary, start: Vector2, direction: Vector2, length: float
 func _cell(e: Dictionary, polygon: PackedVector2Array, low: float, high: float) -> void:
 	var source := {"id":e.id,"level_id":e.from_level_id,"material_id":"pbr_concrete_grey"}
 	cells.append({"element":source,"p":polygon,"y0":low,"y1":high,"role":"structure"})
+
+func _shaft(e: Dictionary) -> void:
+	var lower: float = model.item(e.from_level_id).elevation
+	var upper: float = model.item(e.to_level_id).elevation
+	if upper <= lower or not is_equal_approx(e.transform.position[1], lower):
+		fail(e.id, "Shaft needs ascending levels and a base at the lower level elevation.")
+		return
+	if e.transform.rotation_degrees[0] != 0 or e.transform.rotation_degrees[2] != 0 or not e.get("overrides", {}).is_empty():
+		fail(e.id, "Shaft needs yaw-only rotation and generated geometry.")
+		return
+	if not e.slab_ids.is_empty():
+		fail(e.id, "Leave shaft slab IDs empty. The shaft cuts every plate it crosses.")
+		return
+	for key in ["width", "depth"]:
+		var size: Variant = e.parameters.get(key, 2.0)
+		if not (size is int or size is float) or not is_finite(float(size)) or size < 0.1:
+			fail(e.id, "Shaft %s must be a finite number of at least 0.1 m." % key)
+			return
+	var width: float = e.parameters.get("width", 2.0)
+	var depth: float = e.parameters.get("depth", 2.0)
+	var footprint := _rectangle(e, Vector2(-width / 2, 0), Vector2.RIGHT, width, depth)
+	if Geometry2D.triangulate_polygon(footprint).is_empty():
+		fail(e.id, "Shaft footprint is degenerate.")
+		return
+	for plate: Dictionary in model.document.slabs:
+		if plate.level_id != e.to_level_id: continue
+		var outline := PackedVector2Array()
+		for p: Array in plate.polygon: outline.append(Vector2(p[0], p[1]))
+		if not Geometry2D.intersect_polygons(footprint, outline).is_empty():
+			cuts.append({"element":e, "p":footprint, "shaft_span":[lower, upper]})
+			return
+	fail(e.id, "Shaft footprint must cross a destination floor slab.")
 
 func _stair(e: Dictionary) -> void:
 	if e.kind=="ladder":

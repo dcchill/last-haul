@@ -63,6 +63,14 @@ func test_thresholds_are_configurable() -> void:
 	HelixDB.override({})
 	t.eq(HelixDB.tier_for_level(15.0), 0, "defaults restored")
 
+func test_cooldowns_halve_per_tier() -> void:
+	HelixDB.override({})
+	for fid in ALL:
+		var raw: Array = HelixDB.family(fid).tiers
+		for i in raw.size():
+			t.eq(float(HelixDB.tier_def(fid, i + 1).cooldown), float(raw[i].cooldown) / pow(2.0, i),
+				"%s tier %d cooldown" % [fid, i + 1])
+
 func test_effects_combine() -> void:
 	var fx := [{"speed_mult": 1.2, "carry_bonus": 10, "hear_range": 16}, {"speed_mult": 0.9, "carry_bonus": 5, "hear_range": 26}]
 	t.check(is_equal_approx(HelixEffects.combine(fx, "speed_mult"), 1.08), "multipliers multiply")
@@ -367,7 +375,6 @@ func test_recovery_tiers() -> void:
 	_advance(hx, 12.5)
 	t.check(Profile.health >= 65.0, "Emergency Regeneration heals a serious wound (%.1f)" % Profile.health)
 	t.check(hx.mod("max_stamina_mult") < 0.8, "metabolic crash afterwards")
-	t.check(float(HelixDB.tier_def("recovery", 3).cooldown) >= 120.0, "the big heal has a long cooldown; trauma kits stay relevant")
 	await _done(r)
 
 func test_hyperawareness_tiers() -> void:
@@ -458,3 +465,28 @@ func test_critical_symptoms() -> void:
 func _done(r: Raid) -> void:
 	r.queue_free()
 	await t.get_tree().process_frame
+
+func test_evolution_screen_reflects_the_profile() -> void:
+	var Node_ = load("res://scripts/ui/helix/helix_node.gd")
+	Profile.new_profile()
+	Profile.adaptations = ["overdrive"]
+	Profile.helix_loadout = [{"family": "overdrive", "cap": 2}, {"family": "", "cap": 3}]
+	Profile.infection.severity = 80.0
+	Profile.infection.suppression = 0.0
+	t.eq(Node_.state_of("overdrive", 1, Profile), Node_.State.EXPRESSED, "lower stage is expressed")
+	t.eq(Node_.state_of("overdrive", 2, Profile), Node_.State.ACTIVE, "capped stage is the active one")
+	t.eq(Node_.state_of("overdrive", 3, Profile), Node_.State.EXPRESSED, "above the cap is only expressed")
+	t.eq(Node_.state_of("recovery", 1, Profile), Node_.State.DORMANT, "unestablished and blocked is dormant")
+	Profile.infection.suppression = 100.0
+	t.eq(Node_.state_of("overdrive", 2, Profile), Node_.State.EXPRESSED, "suppression holds it back")
+	Profile.infection.suppression = 0.0
+	Profile.infection.severity = 30.0
+	t.eq(Node_.state_of("overdrive", 2, Profile), Node_.State.DORMANT, "threshold unmet is dormant")
+	var screen: Control = load("res://scripts/ui/helix/helix_screen.gd").new()
+	t.add_child(screen)
+	t.eq(screen.nodes.size(), HelixDB.family_ids().size() * HelixDB.max_tier(), "one node per stage")
+	var before := JSON.stringify([Profile.infection, Profile.adaptations, Profile.helix_loadout])
+	for n in screen.nodes:
+		screen.select(n.fid, n.tier)
+	t.eq(JSON.stringify([Profile.infection, Profile.adaptations, Profile.helix_loadout]), before, "browsing changes nothing")
+	screen.queue_free()

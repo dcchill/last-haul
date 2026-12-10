@@ -595,14 +595,21 @@ func _view_raid(spec: String) -> void:
 			Profile.loadout.unequip("primary")
 			Profile.loadout.equip("primary", w)
 	# LH_PARTS fits a comma-separated list of part ids to the primary weapon.
+	# "-slot" takes a factory part off (-rear removes the M4's carry handle).
 	for id in OS.get_environment("LH_PARTS").split(",", false):
 		var primary: ItemStack = Profile.loadout.slots.primary
+		if id.begins_with("-"):
+			primary.parts.erase(id.substr(1))
+			continue
 		primary.parts[ItemDB.get_def(id).part.slot] = ItemStack.create(id)
 	var main: Node = load("res://scripts/core/main.gd").new()
 	add_child(main)
 	var cond := Raid.roll_conditions(1, [], _zone_id())
 	cond.weather = "fog" if "O" in wflags else "clear"
 	cond.time = "dusk" if "D" in wflags else "day"
+	# LH_HOUR picks the time of day (0-24), for the sun and moon.
+	var hour := float(OS.get_environment("LH_HOUR")) if OS.get_environment("LH_HOUR") != "" else (17.75 if "D" in wflags else 11.0)
+	cond.climate.start_hour = hour
 	# X: review with the screen treatment off (not saved to the user's settings).
 	Game.settings.post_fx = not "X" in wflags
 	Game.settings.blocky_upscale = "K" in wflags
@@ -619,7 +626,7 @@ func _view_raid(spec: String) -> void:
 			cond.climate = {"id": wx[1], "name": def.name, "base_c": (float(def.base_c[0]) + float(def.base_c[1])) * 0.5,
 				"swing_c": 0.0, "trend_c_h": 0.0, "wind": float(def.wind[1]), "humidity": float(def.humidity[1]), "precip": String(def.get("precip", "")),
 				"precip_rate": float(def.get("precip_rate", 0.0)), "front_start": -400.0, "front_len": 100000.0 if String(def.get("precip", "")) != "" else 0.0,
-				"start_hour": 12.0, "interior_offset": float(def.get("interior_offset", 0.0)), "ground_offset": 0.0}
+				"start_hour": hour, "interior_offset": float(def.get("interior_offset", 0.0)), "ground_offset": 0.0}
 	main.show_screen("raid", {"conditions": cond})
 	var r: Raid = main.current
 	while not r.started:
@@ -875,6 +882,17 @@ func _view_ui(which: String) -> void:
 			Input.parse_input_event(key)
 			Input.flush_buffered_events()
 		"hub_medical": main.show_screen("hub", {"tab": "medical"})
+		"hub_helix", "hub_helix_critical":
+			if which == "hub_helix_critical":
+				Profile.infection.severity = 93.0
+				Profile.adaptations = ["overdrive", "cold_adaptation"]
+				Profile.helix_loadout = [{"family": "overdrive", "cap": 3}, {"family": "cold_adaptation", "cap": 2}]
+			main.show_screen("hub", {"tab": "medical"})
+			var screen: Control = main.current.services.open_helix()
+			if which == "hub_helix_critical":
+				screen.select("cold_adaptation", 3)
+			else:
+				screen.select("recovery", 3)
 		"hub_ops": main.show_screen("hub", {"tab": "operations"})
 		"results":
 			main.show_screen("results", {"result": {"outcome": "extracted", "extract_name": "North Checkpoint", "duration": 742.0,
@@ -930,5 +948,12 @@ func _view_modify() -> void:
 	inv.set_other(g, "Stash")
 	inv.open_modify(s)
 	inv.mod_panel._select("handguard")
+	# LH_HOVER=part_id shows the comparison that pointing at that part gives.
+	var hover := OS.get_environment("LH_HOVER")
+	if hover != "":
+		var wanted := ItemStack.create(hover)
+		g.add_auto(wanted)
+		inv.mod_panel._select(String(WeaponParts.part_of(wanted).slot))
+		inv.mod_panel._preview(String(WeaponParts.part_of(wanted).slot), wanted)
 	for i in 10:
 		await get_tree().process_frame

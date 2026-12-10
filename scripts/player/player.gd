@@ -164,6 +164,12 @@ func _ready() -> void:
 	camera.add_child(flashlight)
 
 var flashlight: SpotLight3D
+## How much further infected and scavs notice someone with the current beam on.
+const HAND_LAMP_DETECT := 1.5
+var _light_detect := HAND_LAMP_DETECT
+
+func light_detect_mult() -> float:
+	return _light_detect if flashlight_on() else 1.0
 
 ## Energy and distance falloff of the hand lamp. The falloff is gentle enough to show a
 ## threat at 10 m (art direction Phase 2, V5). A weapon light shares the falloff.
@@ -172,16 +178,19 @@ const FLASHLIGHT_FALLOFF := 0.95
 const FLASHLIGHT_REST := Transform3D(Basis.IDENTITY, Vector3(0.12, -0.08, 0.0))
 
 ## A weapon light takes the beam over: brighter, narrower, and pointed where the weapon is.
-func aim_flashlight(lamp: Node3D) -> void:
+func aim_flashlight(lamp: Node3D, profile := {}) -> void:
 	if flashlight == null:
 		return
 	if lamp != null and lamp.is_inside_tree():
 		flashlight.global_transform = lamp.global_transform.orthonormalized()
 	else:
 		flashlight.transform = FLASHLIGHT_REST
-	flashlight.light_energy = 5.5 if lamp != null else FLASHLIGHT_ENERGY
-	flashlight.spot_range = 38.0 if lamp != null else 26.0
-	flashlight.spot_angle = 21.0 if lamp != null else 30.0
+	var mounted: Dictionary = profile if lamp != null else {}
+	flashlight.light_energy = float(mounted.get("energy", FLASHLIGHT_ENERGY))
+	flashlight.spot_range = float(mounted.get("range", 26.0))
+	flashlight.spot_angle = float(mounted.get("angle", 30.0))
+	flashlight.light_color = Color(String(mounted.get("color", "ffe6b8")))
+	_light_detect = float(mounted.get("detect", HAND_LAMP_DETECT))
 
 func flashlight_on() -> bool:
 	return flashlight != null and flashlight.visible
@@ -329,6 +338,9 @@ func _physics_process(dt: float) -> void:
 	elif sprinting and hv.length() > 0.5:
 		var drain := 13.0 * (1.0 + lf) * bulky_mult(1.5) * helix.mod("sprint_drain_mult") * thermal.sprint_drain_mult() * LimbInjuries.drain_mult(condition.felt_injuries()) * character.mod("sprint_drain_mult")
 		_spend_stamina(drain * dt)
+	elif weapons.aim_drain() > 0.0:
+		# Holding a weapon on target tires the arms; nothing comes back until it is lowered.
+		_spend_stamina(weapons.aim_drain() * dt)
 	else:
 		if _stamina_delay > 0.0:
 			_stamina_delay -= dt

@@ -82,5 +82,22 @@ func _run() -> void:
 	var tiny: Dictionary = store.load_file("res://library/blueprints/foundation_example.json").document
 	tiny.openings[0].width = 0.01
 	check(not geometry.build(tiny).ok,"Opening smaller than frame is refused safely")
+	var plates: Dictionary = store.load_file("res://library/blueprints/foundation_example.json").document
+	plates.levels.append({"id":"upper_test","name":"Upper","elevation":2.85,"height":2.8})
+	plates.ceilings = [{"id":"test_ceiling","level_id":"ground","polygon":[[0,0],[6,0],[6,4],[0,4]],"holes":[],"thickness":0.1}]
+	plates.slabs = [{"id":"test_floor","level_id":"upper_test","polygon":[[0,0],[6,0],[6,4],[0,4]],"holes":[],"thickness":0.15}]
+	var conflicting := geometry.build(plates)
+	check(not conflicting.ok,"Overlapping upper floor and lower ceiling rejected")
+	if conflicting.ok: conflicting.node.free()
+	plates.levels[-1].elevation = 3.05
+	var separated := geometry.build(plates)
+	check(separated.ok,"Separated floor and ceiling accepted: "+JSON.stringify(separated.errors))
+	if separated.ok: separated.node.free()
+	plates.levels[-1].elevation = 2.85
+	plates.slabs[0].polygon = [[1,1],[2,1],[2,2],[1,2]]
+	plates.ceilings[0].holes = [[[0.5,0.5],[2.5,0.5],[2.5,2.5],[0.5,2.5]]]
+	var through_hole := geometry.build(plates)
+	check(through_hole.ok,"A floor inside a ceiling opening is not a plate conflict: "+JSON.stringify(through_hole.errors))
+	if through_hole.ok: through_hole.node.free()
 	print("GEOMETRY_RESULT ",JSON.stringify({"checks":checks,"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

@@ -11,7 +11,7 @@ extends Node
 signal notice(text: String, kind: String)
 
 const LENS_SHADER := preload("res://assets/shaders/thermal/thermal_lens.gdshader")
-const MODE_INDEX := {"": 0, "digital": 1, "white_hot": 2, "black_hot": 3, "gradient": 4}
+const MODE_INDEX := {"": 0, "digital": 1, "white_hot": 2, "black_hot": 3, "gradient": 4, "night": 5}
 
 var weapons: PlayerWeapons
 var stack: ItemStack
@@ -50,7 +50,7 @@ func on_weapon(s: ItemStack) -> void:
 	_set_imaging(false)
 	if stack != null:
 		_selected_by_uid[stack.uid] = selected
-	stack = s if ThermalOptic.fitted(s) else null
+	stack = s if ThermalOptic.electronic(s) else null
 	material = null
 	if stack == null:
 		return
@@ -84,7 +84,10 @@ func cycle_mode() -> void:
 	var before := selected
 	selected = ThermalOptic.next_mode(stack, shown, powered)
 	if selected == before and shown == before:
-		notice.emit("Thermal sensor dead: digital only. Service the optic", "warn")
+		if stack.optic <= 0.0:
+			notice.emit("Thermal sensor dead: digital only. Service the optic", "warn")
+		else:
+			notice.emit("This sight has a single mode", "info")
 		return
 	Sfx.play("relay_click", -12.0, 0.02)
 	# The processor resyncs to the new mode.
@@ -157,7 +160,7 @@ func update(open: float, dt: float, cam: Camera3D, normal_env: Environment) -> v
 		cam.environment = _thermal_env()
 		_update_t -= dt
 		if _update_t <= 0.0:
-			_update_t = 1.0 / maxf(1.0, float(cfg().get("update_hz", 10.0)))
+			_update_t = 1.0 / maxf(1.0, float(cfg().get("update_hz", 10.0)) * float(_enhance().get("update_hz", 1.0)))
 			refresh_signatures(cam)
 	elif normal_env != null:
 		cam.environment = normal_env
@@ -211,6 +214,10 @@ func _impair(dt: float, thermal: bool) -> void:
 		_fail = _rng.randf_range(0.25, 0.9)
 		Sfx.play("radio_static", -24.0, 0.05)
 
+## What a fitted sensor module improves, if anything.
+func _enhance() -> Dictionary:
+	return WeaponParts.electronic_optic(stack).get("enhance", {}) if stack != null else {}
+
 func _push(dt: float) -> void:
 	if material == null:
 		return
@@ -222,8 +229,13 @@ func _push(dt: float) -> void:
 	material.set_shader_parameter("floor_c", ThermalOptic.floor_c(ambient_c))
 	material.set_shader_parameter("span_c", ThermalOptic.span_c(ambient_c))
 	material.set_shader_parameter("bloom", bloom if thermal else 0.0)
-	material.set_shader_parameter("noise", float(imp.noise) * 0.4 + (0.22 if _burst > 0.0 else 0.0))
-	material.set_shader_parameter("blur", float(imp.blur) if thermal else 0.0)
+	var clean := float(_enhance().get("impairment", 1.0))
+	# A prototype sensor adds its own grain and warm clutter.
+	var clutter := float(WeaponParts.electronic_optic(stack).get("noise", 0.0))
+	material.set_shader_parameter("noise", (float(imp.noise) * 0.4 + (0.22 if _burst > 0.0 else 0.0)) * clean + clutter * 0.5)
+	material.set_shader_parameter("clutter", clutter if thermal else 0.0)
+	material.set_shader_parameter("blur", float(imp.blur) * clean if thermal else 0.0)
+	material.set_shader_parameter("mode_marks", 1.0 if ThermalOptic.fitted(stack) else 0.0)
 	material.set_shader_parameter("dropout", 1.0 if _fail > 0.0 else 0.0)
 	material.set_shader_parameter("startup", _startup if powered else 1.0)
 	material.set_shader_parameter("battery", stack.battery)

@@ -14,6 +14,7 @@ const USAGE := {
 	"give": "give <item_id> [count] - to inventory first, then stash in the bunker",
 	"items": "items [filter] - list item ids",
 	"heal": "heal - full health, no bleeding or injuries",
+	"helix_unlock": "helix_unlock - establish every HELIX adaptation",
 	"bunker": "bunker [materials|recipes|furniture|room|complete|inspect|storage|validate|reset] - construction tools",
 	"clear": "clear - empty the console",
 }
@@ -165,6 +166,7 @@ func run(line: String) -> String:
 		"give": return _give(args)
 		"items": return _items(args)
 		"heal": return _heal()
+		"helix_unlock": return _helix_unlock()
 		"bunker": return BuildDev.run(args)
 		"clear":
 			_log.clear()
@@ -293,3 +295,19 @@ func _heal() -> String:
 		p.stamina = p.max_stamina
 		p.exhausted = false
 	return "Healed."
+
+func _helix_unlock() -> String:
+	var unlocked := 0
+	for fid in HelixDB.family_ids():
+		if fid not in Profile.adaptations:
+			Profile.adaptations.append(fid)
+			unlocked += 1
+	for i in Profile.helix_loadout.size():
+		if Profile.helix_loadout[i].family == "":
+			for fid in HelixDB.family_ids():
+				if HelixProgression.slot_of(fid, Profile.helix_loadout) < 0:
+					Profile.helix_loadout[i].family = fid
+					break
+	Profile.save()
+	Profile.changed.emit()
+	return "Unlocked %d HELIX adaptations." % unlocked

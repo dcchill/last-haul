@@ -17,8 +17,10 @@ var survivor_box: VBoxContainer
 var conditions: Dictionary = {}
 var _sell_list: VBoxContainer
 var _msg: Label
+var helix_screen: Control
 
 const VENDORS = Trading.VENDORS
+const HelixScreen = preload("res://scripts/ui/helix/helix_screen.gd")
 const SERVICES := [
 	{"id": "clinic_course", "name": "Clinical suppression course", "cost": 900, "effect": {"suppression": 50, "activity": -15},
 		"desc": "Supervised suppressant infusion. Strong suppression for your next deployment, and infection activity goes down."},
@@ -306,6 +308,9 @@ func prepare_to_close() -> bool:
 
 ## Only expose services belonging to the room that opened the panel.
 func open_service(service: String) -> void:
+	if is_instance_valid(helix_screen):
+		helix_screen.queue_free()
+		helix_screen = null
 	inv_panel.set_other(Profile.stash, "Stash")
 	tabs.set_tab_title(0, "Inventory" if service == "inventory" else "Stash & Loadout")
 	active_shop = service if Trading.SHOPS.has(service) else ""
@@ -406,17 +411,12 @@ func _build_medical() -> void:
 
 # ------------------------------------------------------------------ biolab
 
-## HELIX adaptation research, the pre-raid adaptation loadout, and a full readout of
-## every tier: what it does, what it costs, and what it leaves you with afterwards.
+## HELIX adaptation research and the pre-raid loadout live on their own screen
+## (HelixScreen); this window summarises the loadout and opens it.
 func _build_biolab(right: VBoxContainer) -> void:
 	var inf: Dictionary = Profile.infection
 	var lab := UITheme.window(right, "Biolab: HELIX adaptation", Vector2(590, 0))
-	var intro := UITheme.label("Establishing an adaptation is permanent. Driving it in the field is your choice: each activation raises your HELIX level, and stronger tiers need a higher level. Equip up to %d adaptations before you deploy. Each one fires at the highest tier your infection allows, up to the cap you set." % HelixDB.slots(), 13, UITheme.DIM)
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro.custom_minimum_size.x = 550
-	lab.add_child(intro)
-	# Loadout summary
-	var lv := UITheme.window(right, "Loadout", Vector2(590, 0))
+	lab.add_child(UITheme.wrapped("Establishing an adaptation is permanent. Equip up to %d before you deploy." % HelixDB.slots(), UITheme.DIM, 550))
 	var tier_now := Infection.tier(inf)
 	var lvl_txt := "HELIX %d%%: " % int(Infection.level(inf))
 	if tier_now <= 0:
@@ -427,39 +427,38 @@ func _build_biolab(right: VBoxContainer) -> void:
 		lvl_txt += "Tier %s available. Critical at %d%%." % [HelixController._roman(tier_now), int(HelixDB.critical_min())]
 	if Infection.adaptation_dampened(inf):
 		lvl_txt += " Suppressed (%d%%): adaptations dormant." % int(inf.suppression)
-	lv.add_child(UITheme.wrapped(lvl_txt, UITheme.BIO if tier_now > 0 and not Infection.adaptation_dampened(inf) else UITheme.DIM, 550))
+	lab.add_child(UITheme.wrapped(lvl_txt, UITheme.BIO if tier_now > 0 and not Infection.adaptation_dampened(inf) else UITheme.DIM, 550))
 	for i in Profile.helix_loadout.size():
 		var e: Dictionary = Profile.helix_loadout[i]
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		lv.add_child(h)
-		var key := HelixController.key_label(i)
-		var name_txt := "[%s]  %s" % [key, HelixDB.family_name(e.family) if e.family != "" else "— empty —"]
-		var nl := UITheme.label(name_txt, 14, HelixDB.family_color(e.family) if e.family != "" else UITheme.DIM)
-		nl.custom_minimum_size.x = 220
-		h.add_child(nl)
-		if e.family != "":
-			var cap := OptionButton.new()
-			for tt in HelixDB.max_tier():
-				cap.add_item("Max %s" % HelixController._roman(tt + 1), tt + 1)
-			cap.select(clampi(int(e.cap), 1, HelixDB.max_tier()) - 1)
-			cap.tooltip_text = "Limits how hard this slot drives HELIX. A lower cap keeps the infection cost down at high levels."
-			var slot_i := i
-			cap.item_selected.connect(func(idx):
-				Profile.set_adaptation_cap(slot_i, idx + 1)
-				Profile.save()
-				_rebuild_tabs())
-			h.add_child(cap)
-			h.add_child(UITheme.button("Unequip", func():
-				Profile.equip_adaptation(slot_i, "")
-				Profile.save()
-				_rebuild_tabs(), 90))
+		var line := "[%s]  %s" % [HelixController.key_label(i), "%s · max %s" % [HelixDB.family_name(e.family), HelixController._roman(int(e.cap))] if e.family != "" else "— empty —"]
+		lab.add_child(UITheme.label(line, 14, HelixDB.family_color(e.family) if e.family != "" else UITheme.DIM))
+	lab.add_child(UITheme.button("Open Adaptive Evolution", open_helix, 330))
 	if Profile.character.flag("helix_insight"):
 		_build_helix_readout(right)
 	_build_specimens(right)
-	# Families
-	for fid in HelixDB.family_ids():
-		_build_family_panel(right, fid)
+
+## Shows the full-screen mutation tree over the hub.
+func open_helix() -> Control:
+	if is_instance_valid(helix_screen):
+		return helix_screen
+	helix_screen = HelixScreen.new()
+	helix_screen.establish = _establish
+	helix_screen.changed.connect(_rebuild_tabs)
+	helix_screen.closed.connect(_rebuild_tabs)
+	add_child(helix_screen)
+	return helix_screen
+
+func _establish(fid: String) -> String:
+	var why := Profile.establish_adaptation(fid)
+	if why == "":
+		Sfx.ui("ui_buy")
+		_say("Adaptation established: %s" % HelixDB.family_name(fid), "good")
+		Profile.character.award("establish", {"source": fid})
+	else:
+		_say(why)
+	_rebuild_tabs()
+	inv_panel.rebuild()
+	return why
 
 ## For someone who can read the numbers. Information only.
 func _build_helix_readout(right: VBoxContainer) -> void:
@@ -501,84 +500,6 @@ func analyze(s: ItemStack) -> void:
 	Profile.save()
 	_rebuild_tabs()
 	inv_panel.rebuild()
-
-func _build_family_panel(right: VBoxContainer, fid: String) -> void:
-	var inf: Dictionary = Profile.infection
-	var f: Dictionary = HelixDB.family(fid)
-	var col := HelixDB.family_color(fid)
-	var owned := Profile.has_adaptation(fid)
-	var v := UITheme.window(right, "%s · %s" % [f.name, f.branch], Vector2(590, 0))
-	var slot := HelixProgression.slot_of(fid, Profile.helix_loadout)
-	var tag := ""
-	if owned:
-		tag = "Established" + (" · equipped [%s]" % HelixController.key_label(slot) if slot >= 0 else "")
-	if owned:
-		v.add_child(UITheme.label(tag, 15, col))
-	var blurb := UITheme.label(String(f.get("blurb", "")), 12, UITheme.DIM)
-	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	blurb.custom_minimum_size.x = 545
-	v.add_child(blurb)
-	var tier_now := Infection.tier(inf)
-	for t in HelixDB.tier_count(fid):
-		var d := HelixDB.tier_def(fid, t + 1)
-		var reachable := tier_now >= t + 1
-		var head_text := "%s  %s   %d%%+ HELIX · cost +%d%% · %d s · cooldown %d s" % [HelixController._roman(t + 1), d.name, int(HelixDB.tier_min(t + 1)), int(d.cost), int(d.duration), int(d.cooldown)]
-		if HelixDB.is_passive(fid):
-			head_text = "%s  %s   %d%%+ HELIX · passive while equipped" % [HelixController._roman(t + 1), d.name, int(HelixDB.tier_min(t + 1))]
-		var head := UITheme.wrapped(head_text, UITheme.TEXT if reachable else UITheme.DIM, 545)
-		v.add_child(head)
-		var lines := []
-		lines.append(["   " + String(d.get("desc", "")), UITheme.DIM])
-		var fx := HelixEffects.describe(d.effects, float(d.duration))
-		for l in fx:
-			if l.get("neutral", false):
-				lines.append(["   · %s" % l.text, UITheme.DIM])
-			else:
-				lines.append(["   %s %s" % ["+" if l.good else "−", l.text], UITheme.GOOD if l.good else UITheme.WARN])
-		var af: Dictionary = d.get("after", {})
-		if not af.is_empty():
-			lines.append(["   Afterwards, %s for %d s: %s" % [String(af.label).to_lower(), int(af.duration), HelixEffects.summary(af.get("effects", {}))], UITheme.WARN])
-		if float(d.get("activity", 0)) >= 3.0:
-			lines.append(["   − Infection activity +%d" % int(round(float(d.activity))), UITheme.WARN])
-		for l2 in lines:
-			var lab := UITheme.label(l2[0], 12, l2[1])
-			lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			lab.custom_minimum_size.x = 545
-			v.add_child(lab)
-	if owned:
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		v.add_child(h)
-		for i in Profile.helix_loadout.size():
-			var slot_i := i
-			var b := UITheme.button("In slot [%s]" % HelixController.key_label(i) if slot == i else "Equip to [%s]" % HelixController.key_label(i), func():
-				var why := Profile.equip_adaptation(slot_i, fid)
-				if why != "":
-					_say(why)
-				Profile.save()
-				_rebuild_tabs(), 150)
-			b.disabled = slot == i
-			h.add_child(b)
-		return
-	for r in HelixProgression.requirements(fid, Profile):
-		v.add_child(UITheme.wrapped(("✓ " if r.met else "✗ ") + r.text, UITheme.GOOD if r.met else UITheme.DANGER, 545))
-	var u: Dictionary = f.get("unlock", {})
-	if float(u.get("severity", 0)) > 0.0:
-		v.add_child(UITheme.label("The procedure raises HELIX by %d%%." % int(u.severity), 12, UITheme.WARN))
-	var blocker := HelixProgression.unlock_blocker(fid, Profile)
-	var eb := UITheme.button("Establish %s" % f.name, func():
-		var why := Profile.establish_adaptation(fid)
-		if why == "":
-			Sfx.ui("ui_buy")
-			_say("Adaptation established: %s" % f.name, "good")
-			Profile.character.award("establish", {"source": fid})
-		else:
-			_say(why)
-		_rebuild_tabs()
-		inv_panel.rebuild())
-	eb.disabled = blocker != ""
-	eb.tooltip_text = blocker
-	v.add_child(eb)
 
 func _service(svc: Dictionary) -> void:
 	if not Profile.spend(int(svc.cost)):
@@ -654,7 +575,7 @@ func _build_ops() -> void:
 		picker.add_child(pick)
 	var zone_id := String(c.get("zone", Raid.PRIMARY_ZONE))
 	ops.add_child(UITheme.wrapped(Raid.zone_brief(zone_id), UITheme.TEXT, 1100))
-	var pop_txt: String = {"low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
+	var pop_txt: String = {"none": "None.", "low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
 	var lines := [
 		"Raid %d · %s · %s" % [int(c.raid_no), "Dusk" if c.time == "dusk" else "Daylight", String(c.get("climate", {}).get("name", "Clear")) + (" with fog" if c.weather == "fog" else "")],
 		"Infected population: " + pop_txt,

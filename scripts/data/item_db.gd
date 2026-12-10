@@ -4,6 +4,8 @@ extends Node
 
 const ITEMS_PATH := "res://data/items.json"
 const LOOT_PATH := "res://data/loot_tables.json"
+## Every weapon attachment and how its modifiers stack (generated, see tools/weapons/attachments).
+const ATTACHMENTS_PATH := "res://data/attachments.json"
 
 const CATEGORY_LABEL := {
 	"weapon": "Weapon", "ammo": "Ammunition", "medical": "Medical", "treatment": "Infection Treatment",
@@ -23,11 +25,13 @@ const CATEGORY_COLOR := {
 const RARITY_COLOR := {
 	"common": Color(0.62, 0.62, 0.58), "uncommon": Color(0.48, 0.66, 0.40),
 	"rare": Color(0.40, 0.58, 0.80), "epic": Color(0.84, 0.62, 0.26),
-	"legendary": Color(0.78, 0.36, 0.26),
+	"legendary": Color(0.78, 0.36, 0.26), "experimental": Color(0.56, 0.84, 0.78),
 }
 
 var items: Dictionary = {}
 var loot_tables: Dictionary = {}
+## "stats", "conditional_limits" and "floor" from attachments.json. See WeaponStats.
+var stat_config: Dictionary = {}
 
 func _ready() -> void:
 	load_data()
@@ -35,6 +39,8 @@ func _ready() -> void:
 func load_data() -> void:
 	items = _read_json(ITEMS_PATH).get("items", {})
 	loot_tables = _read_json(LOOT_PATH).get("tables", {})
+	stat_config = _read_json(ATTACHMENTS_PATH)
+	items.merge(stat_config.get("items", {}))
 	items.merge(SkillDB.book_items())
 	var volumes := SkillDB.book_loot()
 	for table in volumes:

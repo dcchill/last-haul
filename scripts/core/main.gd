@@ -71,7 +71,8 @@ func _show_loading(cond: Dictionary) -> void:
 	var zone_title: String = Raid.zone_title(String(cond.get("zone", "perimeter")))
 	v.add_child(UITheme.label("DEPLOYING: " + zone_title.to_upper(), 26, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UITheme.label("Raid %d · population %s · %s · %s" % [int(cond.get("raid_no", 0)), cond.get("population", "?"), cond.get("time", "day"), String(cond.get("climate", {}).get("name", cond.get("weather", "clear")))], 15, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER))
-	v.add_child(UITheme.label("Infected hunt by sound. Gunfire, doors, machinery and sprinting all carry.", 14, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	if cond.get("population") != "none":
+		v.add_child(UITheme.label("Infected hunt by sound. Gunfire, doors, machinery and sprinting all carry.", 14, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	var bar := ProgressBar.new()
 	bar.name = "Bar"
 	bar.max_value = 1.0

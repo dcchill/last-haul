@@ -1,0 +1,541 @@
+extends RefCounted
+## The attachment catalog: its numbers, how they stack, what fits where, conditional effects,
+## wear, saving and migration.
+
+var t
+
+const GUNS := ["rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
+	"rifle_rem700", "rifle_parallax", "shotgun_farmhand", "pistol_p9"]
+
+## The brief's balance catalog, typed here independently of the generator.
+const BRIEF := {
+	"ak_side_mount": {"erg": -3}, "ak_railed_cover": {"erg": -1}, "ak_handguard_wood": {},
+	"ak_handguard_polymer": {"erg": 4, "stb": -2}, "ak_handguard_short": {"erg": 6, "hr": -2},
+	"ak_handguard_long": {"vr": -4, "hr": -5, "erg": -4}, "ak_stock_wood": {}, "ak_stock_polymer": {"erg": 4, "vr": 2},
+	"ak_stock_skeleton": {"erg": 8, "vr": 5, "sw": 3}, "ak_stock_tactical": {"vr": -5, "hr": -3, "erg": 2},
+	"ak_stock_precision": {"vr": -8, "sw": -12, "erg": -8}, "ak_grip_ergo": {"erg": 6, "sw": -3},
+	"reflex_open": {"erg": 2}, "red_dot_micro": {"erg": 3}, "prism_3x": {"erg": -4}, "combat_4x": {"erg": -6},
+	"scope_1_8x": {"erg": -9, "sd": 4}, "scope_8_16x": {"erg": -14, "sd": 8}, "scope_nv": {"erg": -10, "sd": 5},
+	"scope_thermal_exp": {"erg": -12, "sd": 6},
+	"flash_hider": {"flash": -40}, "compensator": {"vr": -6, "hr": -4, "ns": 8},
+	"muzzle_brake": {"vr": -12, "hr": -6, "ns": 15, "erg": -4}, "supp_compact": {"ns": -40, "erg": -3, "heat": 10},
+	"supp_precision": {"ns": -45, "sw": -3, "erg": -8, "heat": 12}, "supp_oilcan": {"ns": -25, "erg": -10, "heat": 20},
+	"supp_military": {"ns": -50, "erg": -4, "heat": 8},
+	"grip_stubby": {"vr": -4, "erg": 3}, "grip_skeleton": {"hr": -4, "erg": 5}, "grip_folding": {"vr": -3, "hr": -3, "erg": 2},
+	"light_improvised": {"erg": -3}, "light_high": {"erg": -4}, "laser_light": {"erg": -4}, "ir_module": {"erg": -2},
+	"rail_covers": {"erg": 1, "heat_penalty": -5},
+	"handguard_light": {"erg": 7, "hr": 2}, "stock_skeleton": {"erg": 8, "vr": 4},
+	"stock_padded": {"vr": -6, "sw": -4, "erg": -2}, "stock_precision": {"vr": -8, "sw": -12, "erg": -7},
+	"ar_grip_ergo": {"erg": 5, "sw": -2}, "ar_grip_rubber": {"erg": 3, "hr": -3},
+	"vektor_stock_compact": {"erg": 6, "vr": 4}, "vektor_stock_skeleton": {"erg": 9, "sw": 5},
+	"vektor_stock_reinforced": {"vr": -7, "hr": -5, "erg": -4}, "vektor_handguard_compact": {"erg": 5, "stb": -3},
+	"vektor_handguard_long": {"vr": -4, "hr": -4, "erg": -3},
+	"smg_stock_skeleton": {"erg": 7, "vr": 4}, "smg_stock_tactical": {"vr": -5, "hr": -4, "erg": 1},
+	"smg_handguard_short": {"erg": 5, "hr": -2}, "smg_handguard_long": {"vr": -4, "hr": -5, "erg": -4},
+	"galil_handguard_polymer": {"erg": 5, "stb": -2}, "galil_handguard_long": {"vr": -5, "hr": -6, "erg": -5},
+	"galil_stock_precision": {"vr": -9, "sw": -10, "erg": -8}, "galil_grip_ergo": {"erg": 5, "hr": -2},
+	"bolt_stock_wood": {}, "bolt_stock_polymer": {"erg": 5, "sd": -4, "sw": 3},
+	"bolt_chassis_precision": {"sw": -18, "stb": 10, "erg": -10}, "bolt_chassis_skeleton": {"erg": 10, "sd": -12, "sw": 5},
+	"cheek_rest": {"sw": -6, "stb": 3},
+	"px_thermal": {"erg": -4}, "px_stabilizer": {}, "px_stock": {"erg": 8, "sd": -10},
+	"red_dot": {"erg": 1}, "holo_sight": {"erg": -1}, "scope_6x": {"erg": -9, "sd": 4}, "scope_1_4x": {"erg": -5},
+	"flip_sights": {}, "carry_handle": {"erg": -2},
+	"laser_sight": {}, "weapon_light": {"erg": -2}, "bipod": {"erg": -5}, "grip_angled": {"hr": -5, "erg": 4},
+	"grip_vertical": {"vr": -7, "hr": -2}, "galil_grip_vertical": {"vr": -6, "hr": -3}, "hand_stop": {"erg": 5, "hr": -2},
+	"suppressor": {"ns": -40, "erg": -6, "heat": 12},
+	"barrel_145": {}, "barrel_145_no_sight": {}, "barrel_20": {"erg": -8, "range": 12, "sw": -4}, "galil_barrel_long": {},
+	"handguard_m4": {}, "handguard_m16": {}, "handguard_ris": {"vr": -3, "hr": -3, "erg": -4},
+	"handguard_slim": {"erg": 4, "hr": -3}, "galil_handguard_classic": {}, "galil_handguard_modern": {"hr": -4, "erg": 2},
+	"stock_m4": {}, "stock_m16": {}, "galil_stock_folding": {}, "galil_stock_modern": {"vr": -5, "hr": -3, "erg": 3},
+}
+
+func _parts() -> Array:
+	return ItemDB.items.keys().filter(func(id): return ItemDB.get_def(id).has("part"))
+
+func _part(id: String) -> ItemStack:
+	return ItemStack.create("part_" + id)
+
+func _fit(s: ItemStack, id: String, g: InvGrid) -> String:
+	var p := _part(id)
+	g.add_auto(p)
+	var why := WeaponParts.fit(s, p, [g])
+	if why != "":
+		g.remove(p)
+	return why
+
+func _gun(id: String, extra := []) -> ItemStack:
+	var s := ItemStack.create(id)
+	var g := InvGrid.new(20, 20)
+	for part in extra:
+		t.eq(_fit(s, part, g), "", "%s takes %s" % [id, part])
+	return s
+
+func test_catalog_matches_the_brief() -> void:
+	t.eq(_parts().size(), 90, "ninety attachments")
+	t.eq(BRIEF.size(), 90, "and the brief's table covers each")
+	for key in BRIEF:
+		var id: String = "part_" + key
+		if not ItemDB.has(id):
+			t.check(false, "%s exists" % id)
+			continue
+		var mods: Dictionary = ItemDB.get_def(id).part.mods
+		var same: bool = mods.size() == BRIEF[key].size()
+		for stat in BRIEF[key]:
+			same = same and is_equal_approx(float(mods.get(stat, 0.0)), float(BRIEF[key][stat]))
+		t.check(same, "%s modifiers are the brief's (got %s)" % [id, str(mods)])
+
+func test_definitions_are_sound() -> void:
+	var manifest: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/weapons/attachments/manifest.json"))
+	var used := {}
+	var rarities := {}
+	for id in _parts():
+		var d: Dictionary = ItemDB.get_def(id)
+		var p: Dictionary = d.part
+		rarities[d.rarity] = true
+		t.check(p.slot in WeaponParts.ORDER, "%s has a real slot" % id)
+		t.check(ItemDB.RARITY_COLOR.has(d.rarity), "%s has a known rarity" % id)
+		t.check(float(d.weight) > 0.0 and int(d.value) > 0 and String(d.desc) != "", "%s is a complete item" % id)
+		for stat in p.mods:
+			t.check(stat in WeaponStats.ids(), "%s modifies a known stat (%s)" % [id, stat])
+		for list in p.get("needs", {}).values():
+			for other in list:
+				t.check(ItemDB.has(other), "%s needs a real part" % id)
+		var m := WeaponModels.build_part(String(p.get("set", p.platform)), String(p.model))
+		t.check(m.get_child_count() > 0, "%s has a model" % id)
+		m.free()
+		t.check(ResourceLoader.exists("res://assets/ui/items/%s.png" % d.get("icon", id)), "%s has an inventory icon" % id)
+		if p.has("library"):
+			used[p.library] = true
+	for row in manifest:
+		t.check(used.has(row.id), "library model %s is an item" % row.id)
+	t.eq(used.size(), 62, "every new model is used once")
+
+func test_stacking_and_limits() -> void:
+	var three := {}
+	for i in 3:
+		WeaponStats._multiply(three, {"vr": -10})
+	t.check(is_equal_approx(float(three.vr), 0.729), "three -10%% make -27.1%%")
+	var wild := {"vr": 0.2, "erg": 2.0, "sw": 0.1, "ns": 0.0, "hfs": 0.5, "sd": 0.2, "stb": 3.0, "hr": 0.1, "heat": 4.0}
+	WeaponStats._limit(wild, func(stat): return WeaponStats.config().stats[stat].get("limit", 0.0))
+	for pair in [["vr", 0.65], ["erg", 1.3], ["sw", 0.6], ["ns", 0.4], ["hfs", 0.75], ["sd", 0.75], ["stb", 1.3], ["hr", 0.65], ["heat", 4.0]]:
+		t.check(is_equal_approx(float(wild[pair[0]]), pair[1]), "%s limit (%s)" % pair)
+	var a := _gun("rifle_ak47", ["ak_handguard_short", "ak_stock_precision", "ak_grip_ergo", "grip_vertical"])
+	var m := WeaponStats.passive(a.parts)
+	t.check(is_equal_approx(float(m.sw), 0.88 * 0.97), "sway multiplies")
+	t.check(is_equal_approx(float(m.erg), 1.06 * 0.92 * 1.06), "ergonomics multiplies")
+
+func test_order_and_restoration() -> void:
+	var one := _gun("rifle_ak47", ["ak_handguard_short", "ak_side_mount", "prism_3x", "ak_grip_ergo", "grip_stubby", "compensator"])
+	var two := _gun("rifle_ak47", ["compensator", "ak_grip_ergo", "ak_side_mount", "ak_handguard_short", "grip_stubby", "prism_3x"])
+	var w1 := WeaponParts.effective(one)
+	var w2 := WeaponParts.effective(two)
+	t.check(w1 == w2, "installation order does not matter")
+	for id in GUNS:
+		var s := ItemStack.create(id)
+		var factory := WeaponParts.effective(s).duplicate()
+		var base: Dictionary = ItemDB.weapon(id).duplicate(true)
+		var g := InvGrid.new(30, 30)
+		# Put something in each open slot, then take everything optional off again.
+		for pass_i in 2:
+			for key in BRIEF:
+				var part := _part(key)
+				if WeaponParts.part_of(part).slot in WeaponParts.slots(s) and not s.parts.has(WeaponParts.part_of(part).slot):
+					g.add_auto(part)
+					if WeaponParts.fit(s, part, [g]) != "":
+						g.remove(part)
+		for round_i in 3:
+			for slot in WeaponParts.ORDER:
+				if s.parts.has(slot) and not WeaponParts.factory(id).has(slot):
+					WeaponParts.remove(s, slot, [g])
+		for slot in WeaponParts.factory(id):
+			var want: String = WeaponParts.factory(id)[slot]
+			if not s.parts.has(slot) or s.parts[slot].id != want:
+				var original := ItemStack.create(want)
+				g.add_auto(original)
+				WeaponParts.fit(s, original, [g])
+		t.check(WeaponParts.effective(s) == factory, "%s returns to its factory numbers" % id)
+		t.check(ItemDB.weapon(id) == base, "%s definition is untouched" % id)
+
+func test_ak_gating_and_cascade() -> void:
+	var s := ItemStack.create("rifle_ak47")
+	var g := InvGrid.new(20, 20)
+	t.check(_fit(s, "red_dot", g) != "", "no optic without a mount")
+	t.check(_fit(s, "grip_vertical", g) != "", "no grip on a wooden handguard")
+	t.eq(_fit(s, "ak_side_mount", g), "", "the side mount goes on")
+	t.eq(_fit(s, "red_dot", g), "", "and carries a sight")
+	t.eq(_fit(s, "ak_handguard_long", g), "", "tactical handguard swaps in")
+	t.check(g.stacks().any(func(p): return p.id == "part_ak_handguard_wood"), "the wood goes to the bag")
+	t.eq(_fit(s, "grip_vertical", g), "", "grip goes on the rail")
+	t.eq(_fit(s, "rail_covers", g), "", "covers go on the rail")
+	t.eq(_fit(s, "ak_handguard_short", g), "", "another railed handguard keeps what is on it")
+	t.check(s.parts.has("under") and s.parts.has("cover"), "grip and covers stayed")
+	t.eq(WeaponParts.remove(s, "handguard", [g]), "", "handguard comes off")
+	t.check(not s.parts.has("under") and not s.parts.has("cover"), "nothing is left floating")
+	t.eq(WeaponParts.remove(s, "mount", [g]), "", "mount comes off")
+	t.check(not s.parts.has("optic"), "with its sight")
+
+func test_a_full_bag_changes_nothing() -> void:
+	var s := _gun("rifle_ak47", ["ak_handguard_short", "grip_vertical"])
+	var tiny := InvGrid.new(2, 1)
+	var before := WeaponParts.signature(s)
+	t.check(WeaponParts.remove(s, "handguard", [tiny]) != "", "no room for handguard and grip")
+	t.eq(WeaponParts.signature(s), before, "the weapon is unchanged")
+	t.check(tiny.is_empty(), "and nothing was half moved")
+
+func test_nothing_is_duplicated() -> void:
+	var s := ItemStack.create("rifle_ak47")
+	var g := InvGrid.new(20, 20)
+	for id in ["ak_handguard_short", "grip_vertical", "ak_side_mount", "micro_x"]:
+		if ItemDB.has("part_" + id):
+			g.add_auto(_part(id))
+	var count := func(): return g.stacks().size() + s.parts.size()
+	var total: int = count.call()
+	for i in 3:
+		for p in g.stacks().duplicate():
+			if g.contains(p):
+				WeaponParts.fit(s, p, [g])
+		t.eq(count.call(), total, "fitting only moves parts")
+		for slot in ["handguard", "mount"]:
+			WeaponParts.remove(s, slot, [g])
+		t.eq(count.call(), total, "removing only moves parts")
+
+func test_conditional_effects() -> void:
+	var laser := _gun("rifle_ak47", ["ak_handguard_short", "laser_sight"])
+	var off := WeaponParts.effective(laser)
+	t.check(is_equal_approx(float(off.spread_hip), 3.0), "laser off gives nothing")
+	t.check(is_equal_approx(float(WeaponParts.effective(laser, {"laser": true}).spread_hip), 3.0 * 0.88), "laser on")
+	var ir := _gun("rifle_ak47", ["ak_handguard_short", "ir_module"])
+	t.check(is_equal_approx(float(WeaponParts.effective(ir, {"laser": true}).spread_hip), 3.0), "IR needs its own condition")
+	t.check(is_equal_approx(float(WeaponParts.effective(ir, {"ir": true}).spread_hip), 3.0 * 0.88), "IR in the dark")
+	var pod := _gun("rifle_ak47", ["ak_handguard_short", "bipod"])
+	var folded := WeaponParts.effective(pod)
+	var down := WeaponParts.effective(pod, {"bipod": true})
+	t.check(is_equal_approx(float(down.get("sway", 1.0)), 0.4), "deployed sway passes the passive limit")
+	t.check(is_equal_approx(float(down.recoil_v), float(folded.recoil_v) * 0.75), "deployed recoil")
+	t.check(not folded.has("sway") or is_equal_approx(float(folded.sway), 1.0), "no deployed bonus while up")
+	var px := _gun("rifle_parallax", ["px_stabilizer"])
+	var still := WeaponParts.effective(px, {"stabilizer": true})
+	t.check(is_equal_approx(float(still.sway), 0.8 * 0.75), "stabiliser sway")
+	t.check(is_equal_approx(float(still.recoil_recover), 8.0 * 1.15), "stabiliser stability")
+	t.check(is_equal_approx(float(WeaponParts.effective(px).sway), 0.8), "stabiliser off")
+
+func test_suppressor_wear() -> void:
+	var s := _gun("rifle_m4_carbine", ["supp_oilcan"])
+	var can: ItemStack = s.parts.muzzle
+	t.eq(int(can.durability), 120, "starts whole")
+	var fresh := WeaponParts.effective(s)
+	var sig := WeaponParts.signature(s)
+	can.durability = 0.0
+	var spent := WeaponParts.effective(s)
+	t.check(fresh.suppressed and not spent.suppressed, "stops suppressing")
+	t.check(is_equal_approx(float(spent.noise), 105.0), "as loud as without it")
+	t.check(is_equal_approx(float(spent.heat), 1.2) and float(spent.handling) < 1.1, "still heats and weighs on handling")
+	t.check(WeaponParts.signature(s) != sig, "the build is seen to change")
+	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	t.eq(back.parts.muzzle.durability, 0.0, "wear survives saving")
+
+func test_save_round_trip() -> void:
+	var s := _gun("rifle_ak47", ["ak_handguard_long", "ak_railed_cover", "scope_1_8x", "ak_stock_precision", "ak_grip_ergo",
+		"supp_military", "grip_folding", "laser_light", "rail_covers"])
+	s.parts.handguard.finish = "tan"
+	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	t.eq(WeaponParts.signature(back), WeaponParts.signature(s), "nested build survives")
+	t.eq(back.parts.handguard.finish, "tan", "finish survives")
+	t.check(WeaponParts.effective(back) == WeaponParts.effective(s), "same numbers")
+	var plain: String = s.parts.handguard.finish
+	s.parts.handguard.finish = ""
+	var uncoated := WeaponParts.effective(s)
+	s.parts.handguard.finish = plain
+	t.check(uncoated == WeaponParts.effective(s), "a finish changes no numbers")
+
+func test_old_saves_keep_their_guns() -> void:
+	var ak := {"id": "rifle_ak47", "count": 1, "fir": true, "parts": {"optic": {"id": "part_red_dot", "count": 1},
+		"under": {"id": "part_grip_vertical", "count": 1}}}
+	var rem := {"id": "rifle_rem700", "count": 1, "parts": {}}
+	var bag := {"id": "rifle_ak47", "count": 1, "parts": {}}
+	var save := {"stash": {"w": 10, "h": 18, "entries": [{"item": ak, "x": 0, "y": 0}]},
+		"loadout": {"primary": rem}, "bunker": {"containers": [{"entries": [{"item": bag}]}]}}
+	SaveMigration.fit_new_furniture(save)
+	var once := JSON.stringify(save)
+	SaveMigration.fit_new_furniture(save)
+	t.eq(JSON.stringify(save), once, "migrating twice changes nothing")
+	var got := ItemStack.from_dict(ak)
+	t.eq(got.parts.size(), 5, "optic and grip kept, furniture and mount added")
+	t.eq(got.parts.handguard.id, "part_ak_handguard_short", "a rail for the grip")
+	t.eq(got.parts.mount.id, "part_ak_railed_cover", "a rail for the sight")
+	t.check(got.parts.mount.found_in_raid, "granted parts follow the gun")
+	for slot in got.parts:
+		var trial := ItemStack.create("rifle_ak47")
+		trial.parts = got.parts.duplicate()
+		t.eq(WeaponParts.refusal(trial, got.parts[slot]), "", "migrated %s is a legal fit" % slot)
+	t.eq(ItemStack.from_dict(rem).parts.stock.id, "part_bolt_stock_wood", "Model 700 gets its stock")
+	t.eq(ItemStack.from_dict(bag).parts.handguard.id, "part_ak_handguard_wood", "bunker containers are covered")
+
+## Every part on every gun that takes it, checked to sit against the weapon and not float off it.
+func test_every_part_sits_on_its_gun() -> void:
+	var fitted := {}
+	for gun in GUNS:
+		for id in _parts():
+			var s := _with(gun, id)
+			if s == null:
+				continue
+			fitted[id] = true
+			var part: ItemStack = s.parts[WeaponParts.part_of(_part(id.substr(5))).slot]
+			var full := WeaponModels.build_stack(s)
+			var without := s.parts.duplicate()
+			without.erase(WeaponParts.part_of(part).slot)
+			var bare_stack := ItemStack.create(gun)
+			bare_stack.parts = without
+			var bare := WeaponModels.build_stack(bare_stack)
+			var gap := _gap(_boxes(full), _boxes(bare))
+			t.check(gap < 0.03, "%s on %s touches the weapon (gap %.3f m)" % [id, gun, gap])
+			for marker in ["Muzzle", "Sight", "GripR", "GripL"]:
+				t.check(full.get_node_or_null(marker) != null, "%s on %s keeps %s" % [id, gun, marker])
+			full.free()
+			bare.free()
+	for id in _parts():
+		t.check(fitted.has(id), "%s fits at least one gun" % id)
+
+## A factory gun with `id` on it, fitting whatever it needs first, or null if it never goes on.
+func _with(gun: String, id: String) -> ItemStack:
+	var helpers := [[], ["ak_side_mount"], ["ak_handguard_short"], ["handguard_ris"], ["handguard_slim"],
+		["galil_handguard_long"], ["smg_handguard_short"], ["vektor_handguard_compact"], ["bolt_stock_wood"],
+		["-handguard", "barrel_20"], ["-handguard", "barrel_145"], ["-rear"], ["-barrel"]]
+	for help in helpers:
+		var s := ItemStack.create(gun)
+		var g := InvGrid.new(30, 30)
+		for step: String in help:
+			if step.begins_with("-"):
+				WeaponParts.remove(s, step.substr(1), [g])
+			else:
+				_fit(s, step, g)
+		var part := ItemStack.create(id)
+		g.add_auto(part)
+		if WeaponParts.fit(s, part, [g]) == "":
+			return s
+	return null
+
+func _boxes(root: Node3D) -> Array:
+	var out := []
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var xf := mi.transform
+		var at := mi.get_parent()
+		while at != root:
+			xf = (at as Node3D).transform * xf
+			at = at.get_parent()
+		out.append(xf * mi.mesh.get_aabb())
+	return out
+
+## The distance from the meshes only the full build has to the rest of the weapon.
+func _gap(full: Array, bare: Array) -> float:
+	var added := full.filter(func(b): return not bare.any(func(o): return o.is_equal_approx(b)))
+	if added.is_empty():
+		return 0.0
+	var best := 1e9
+	for a: AABB in added:
+		for b: AABB in bare:
+			var d := Vector3.ZERO
+			for k in 3:
+				d[k] = maxf(0.0, maxf(b.position[k] - a.end[k], a.position[k] - b.end[k]))
+			best = minf(best, d.length())
+	return best
+
+# ------------------------------------------------------------------ in a raid
+
+## A loaded gun in the primary slot of a fresh profile, drawn and ready in a deployed raid.
+func _deploy(gun: ItemStack, time := "day") -> Raid:
+	Profile.new_profile()
+	gun.rounds = int(gun.def().weapon.mag)
+	Profile.loadout.unequip("primary")
+	Profile.loadout.equip("primary", gun)
+	Profile.loadout.add_auto(ItemStack.create(String(ItemDB.ammo_ids_for_caliber(String(gun.def().weapon.caliber))[0]), 30))
+	var r := Raid.new()
+	r.headless_test = true
+	var cond := Raid.roll_conditions(1, [])
+	cond.time = time
+	r.setup(cond)
+	t.add_child(r)
+	var start := Time.get_ticks_msec()
+	while not r.started and Time.get_ticks_msec() - start < 60000:
+		await t.get_tree().process_frame
+	for e in r.infected + r.scavengers:
+		e.queue_free()
+	r.infected.clear()
+	r.scavengers.clear()
+	await _idle(r)
+	return r
+
+func _idle(r: Raid) -> void:
+	var start := Time.get_ticks_msec()
+	while r.player.weapons.state != "idle" and Time.get_ticks_msec() - start < 8000:
+		await t.get_tree().process_frame
+
+func _wait(seconds: float) -> void:
+	await t.get_tree().create_timer(seconds).timeout
+
+func _shoot(r: Raid) -> void:
+	var pw: PlayerWeapons = r.player.weapons
+	pw.stack.jam = ""
+	pw._rel_rng.seed = 1
+	pw._semi_ready = true
+	pw._fire_cd = 0.0
+	Stimuli.recent.clear()
+	pw._fire()
+
+func _heard() -> float:
+	var shots: Array = Stimuli.recent.filter(func(e): return e.kind == "gunshot")
+	return float(shots[0].radius) if not shots.is_empty() else -1.0
+
+func test_firing_wears_the_oil_can_and_carries_the_noise() -> void:
+	var gun := _gun("rifle_m4_carbine", ["supp_oilcan"])
+	gun.parts.muzzle.durability = 2.0
+	var r: Raid = await _deploy(gun)
+	var pw: PlayerWeapons = r.player.weapons
+	_shoot(r)
+	t.check(is_equal_approx(_heard(), 105.0 * 0.75), "heard at the suppressed distance (%.1f)" % _heard())
+	t.eq(int(pw.stack.parts.muzzle.durability), 1, "a shot wears the can")
+	_shoot(r)
+	t.eq(int(pw.stack.parts.muzzle.durability), 0, "and the last one finishes it")
+	t.check(not pw.wdef.suppressed, "the weapon in hand updates")
+	_shoot(r)
+	t.check(is_equal_approx(_heard(), 105.0), "now heard like a bare muzzle (%.1f)" % _heard())
+	t.eq(int(pw.stack.parts.muzzle.durability), 0, "a spent can stays spent")
+	r.queue_free()
+	await t.get_tree().process_frame
+
+func test_aiming_costs_stamina() -> void:
+	var r: Raid = await _deploy(_gun("rifle_rem700"))
+	var pw: PlayerWeapons = r.player.weapons
+	t.eq(pw.aim_drain(), 0.0, "nothing from the hip")
+	var full: float = r.player.stamina
+	Input.action_press("aim")
+	await _wait(2.0)
+	var aimed: float = r.player.stamina
+	t.check(pw.aim_drain() > 0.0 and aimed < full - 1.0, "holding aim tires (%.1f to %.1f)" % [full, aimed])
+	Input.action_release("aim")
+	await _wait(2.0)
+	t.check(r.player.stamina > aimed, "and it comes back once lowered")
+	r.queue_free()
+	await t.get_tree().process_frame
+
+func test_laser_bipod_and_light_in_play() -> void:
+	var r: Raid = await _deploy(_gun("rifle_ak47", ["ak_handguard_short", "laser_sight", "bipod"]))
+	var pw: PlayerWeapons = r.player.weapons
+	var hip := 3.0
+	t.check(is_equal_approx(float(pw.wdef.spread_hip), hip * 0.88), "the laser is on when drawn")
+	Input.action_press("weapon_device")
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	Input.action_release("weapon_device")
+	t.check(is_equal_approx(float(pw.wdef.spread_hip), hip), "P switches it off")
+	var standing := float(pw.wdef.recoil_v)
+	r.player.crouching = true
+	t.check(WeaponParts.bipod_braced(pw.stack, true, true, 0.0), "crouched and still braces")
+	t.check(float(WeaponParts.effective(pw.stack, {"bipod": true}).recoil_v) < standing * 0.76, "and settles the recoil")
+	r.queue_free()
+	await t.get_tree().process_frame
+
+	r = await _deploy(_gun("rifle_ak47", ["ak_handguard_short", "light_high"]), "dusk")
+	r.player.flashlight.visible = true
+	await _wait(0.2)
+	var want := float(ItemDB.get_def("part_light_high").part.device.light.detect)
+	t.check(is_equal_approx(r.player.light_detect_mult(), want), "the mounted light sets how far you are seen")
+	r.player.weapons.request_slot("")
+	await _wait(1.0)
+	t.check(is_equal_approx(r.player.light_detect_mult(), Player.HAND_LAMP_DETECT), "holstered, it is the hand lamp again")
+	r.player.flashlight.visible = false
+	t.eq(r.player.light_detect_mult(), 1.0, "and nothing when off")
+	r.queue_free()
+	await t.get_tree().process_frame
+
+func test_reload_switch_and_third_person_keep_the_build() -> void:
+	var gun := _gun("rifle_ak47", ["ak_handguard_long", "ak_stock_precision", "ak_side_mount", "prism_3x", "grip_folding", "supp_military"])
+	var r: Raid = await _deploy(gun)
+	var pw: PlayerWeapons = r.player.weapons
+	var built := WeaponParts.signature(pw.stack)
+	pw.stack.rounds = 0
+	pw.start_reload()
+	t.eq(pw.state, "reloading", "reloads")
+	await _wait(pw.reload_total() + 0.3)
+	t.eq(pw.stack.rounds, 30, "a full magazine")
+	pw.request_slot("")
+	await _wait(0.8)
+	t.eq(pw.stack, null, "holstered")
+	pw.request_slot("primary")
+	await _idle(r)
+	t.eq(WeaponParts.signature(pw.stack), built, "drawn again as built")
+	# Headless bodies build no meshes, so the third-person weapon is asked for directly.
+	r.player.body._update_weapon({})
+	for node in ["Part_handguard", "Part_stock", "Part_mount", "Optic", "Part_under", "Part_muzzle"]:
+		t.check(pw.model.get_node_or_null(node) != null, "first person shows %s" % node)
+		t.check(r.player.body._weapon != null and r.player.body._weapon.get_node_or_null(node) != null, "third person shows %s" % node)
+	r.queue_free()
+	await t.get_tree().process_frame
+
+func test_installing_in_a_raid_can_be_interrupted() -> void:
+	var r: Raid = await _deploy(_gun("rifle_ak47"))
+	var pw: PlayerWeapons = r.player.weapons
+	var mount := _part("ak_side_mount")
+	Profile.loadout.add_auto(mount)
+	var panel := WeaponModPanel.new()
+	panel.setup(pw.stack, r.player.loadout, null, r.player)
+	t.add_child(panel)
+	var bags := panel.grids()
+	var install := func(): return WeaponParts.fit(pw.stack, mount, bags)
+	panel._act(install, 0.3)
+	panel._process(0.1)
+	t.check(not pw.stack.parts.has("mount"), "nothing moves before the time is up")
+	pw.start_reload()
+	pw.stack.rounds = 5
+	pw.start_reload()
+	panel._process(0.5)
+	t.check(not pw.stack.parts.has("mount"), "reloading mid-swap spoils it")
+	t.check(r.player.loadout.holds(mount), "and the part is still in the bag")
+	await _wait(pw.reload_total() + 0.3)
+	await _idle(r)
+	panel._act(install, 0.3)
+	panel.close()
+	await t.get_tree().process_frame
+	t.check(not pw.stack.parts.has("mount") and r.player.loadout.holds(mount), "closing mid-swap changes nothing")
+	panel = WeaponModPanel.new()
+	panel.setup(pw.stack, r.player.loadout, null, r.player)
+	t.add_child(panel)
+	panel._act(install, 0.3)
+	panel._process(0.5)
+	t.check(pw.stack.parts.get("mount") == mount, "left alone it goes on")
+	t.check(not bags.any(func(g): return g.contains(mount)), "and is not also in the bag")
+	panel.queue_free()
+	r.queue_free()
+	await t.get_tree().process_frame
+
+func test_a_version_6_save_loads_with_its_guns_whole() -> void:
+	Profile.new_profile()
+	var d: Dictionary = JSON.parse_string(JSON.stringify(Profile.to_dict()))
+	d.version = 6
+	d.stash = {"w": Profile.STASH_W, "h": Profile.STASH_H, "entries": [{"x": 0, "y": 0, "rot": false,
+		"item": {"id": "rifle_ak47", "count": 1, "parts": {"under": {"id": "part_grip_vertical", "count": 1}}}}]}
+	var f := FileAccess.open(Profile.save_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	t.check(Profile.load_save(), "loaded")
+	var rifle: ItemStack = Profile.stash.stacks().filter(func(s): return s.id == "rifle_ak47")[0]
+	t.eq(rifle.parts.under.id, "part_grip_vertical", "the grip survives")
+	t.eq(rifle.parts.handguard.id, "part_ak_handguard_short", "on a handguard that takes it")
+	t.eq(rifle.parts.stock.id, "part_ak_stock_wood", "with its stock")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.save_path + ".v6.bak"))
+	Profile.new_profile()
+
+const Balance := preload("res://tools/weapons/attachments/balance.gd")
+
+## The configurations in BALANCE.md stay legal, and no one of them is the answer on its platform.
+func test_balance_builds_fit_and_trade_off() -> void:
+	for gun in Balance.BUILDS:
+		var gains := {}
+		for kind in Balance.KINDS:
+			var s: ItemStack = Balance.make(gun, String(Balance.BUILDS[gun].get(kind, "")))
+			t.check(s != null, "%s %s build can be fitted" % [gun, kind])
+			if s != null:
+				gains[kind] = Balance.gains(s, {"laser": true, "stabilizer": true})
+		for a in gains:
+			var all: bool = gains.keys().all(func(b): return b == a or Balance.dominates(gains[a], gains[b]))
+			t.check(not all, "%s: the %s build does not beat every other" % [gun, a])

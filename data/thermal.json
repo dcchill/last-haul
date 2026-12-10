@@ -109,7 +109,8 @@
       "digital":   {"label": "DIGITAL", "short": "DIG", "drain": 0.0005, "thermal": false},
       "white_hot": {"label": "WHITE HOT", "short": "WHT", "drain": 0.0020, "thermal": true},
       "black_hot": {"label": "BLACK HOT", "short": "BLK", "drain": 0.0020, "thermal": true},
-      "gradient":  {"label": "GRADIENT", "short": "GRD", "drain": 0.0030, "thermal": true}
+      "gradient":  {"label": "GRADIENT", "short": "GRD", "drain": 0.0030, "thermal": true},
+      "night":     {"label": "NIGHT VISION", "short": "NV", "drain": 0.0008, "thermal": false}
     },
     "mode_order": ["digital", "white_hot", "black_hot", "gradient"],
     "startup_s": 0.45,

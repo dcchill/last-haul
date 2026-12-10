@@ -8,6 +8,10 @@ extends Zone
 var power_lamps: Array = []
 ## District colour and atmosphere controller (see ZoneGrade).
 var grade: ZoneGrade
+var _env: Environment
+var _sky: ShaderMaterial
+var _sun: DirectionalLight3D
+var _street_lamps: Array[OmniLight3D] = []
 
 ## ZoneGrade districts: {rect: Rect2 on the ground plane, mood: ZoneGrade.MOODS key}.
 func districts() -> Array:
@@ -55,7 +59,8 @@ func prop_at(kind: String, xf: Transform3D, solid := true) -> void:
 	if kind == "streetlight_lit":
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.62, 0.3)
-		l.light_energy = 1.1 if conditions.get("time", "day") != "dusk" else 1.8
+		l.light_energy = _street_energy(DayCycle.lateness(DayCycle.start_hour(conditions)))
+		_street_lamps.append(l)
 		l.omni_range = 13.0
 		l.omni_attenuation = 1.4
 		l.shadow_enabled = false
@@ -69,11 +74,16 @@ func prop_at(kind: String, xf: Transform3D, solid := true) -> void:
 # ================================================================== environment
 
 const SKY_SHADER := preload("res://shaders/sky_overcast.gdshader")
+static func _street_energy(late: float) -> float:
+	return lerpf(1.1, 1.8, late)
+
 ## Fog colour before ZoneGrade shifts it by district; also the horizon in the ambient map.
 const MOOD_FOG_DAY := Color(0.55, 0.58, 0.55)
 const MOOD_FOG_DUSK := Color(0.23, 0.21, 0.2)
+const MOOD_FOG_NIGHT := Color(0.11, 0.135, 0.19)
 
-## Sky and sky-lighting by time of day. Keys that match sky_overcast.gdshader
+## Sky and sky-lighting by time of day; DayCycle blends between them. At night the
+## "sun" entries are the moon's. Keys that match sky_overcast.gdshader
 ## uniforms are passed to it; the rest set the sun, ambient and fog.
 const SKY_LOOKS := {
 	"day": {
@@ -90,12 +100,45 @@ const SKY_LOOKS := {
 		"sun_disc_color": Color(1.0, 0.5, 0.24), "sun_disc_strength": 0.8, "sun_disc_radius": 1.7,
 		"sun_color": Color(0.85, 0.58, 0.42), "sun_energy": 0.5, "shadow_blur": 2.0, "ambient_gain": 0.55, "ambient": 0.24, "sun_scatter": 0.15,
 	},
+	"night": {
+		"cloud_color": Color(0.10, 0.12, 0.17), "belly_color": Color(0.06, 0.075, 0.11), "gap_color": Color(0.16, 0.20, 0.28),
+		"ground_color": Color(0.04, 0.045, 0.055), "veil_start": 0.03, "veil_end": 0.26, "cloud_strength": 1.0,
+		"glow_color": Color(0.42, 0.52, 0.72), "glow_strength": 0.16, "band_color": Color.BLACK, "band_strength": 0.0,
+		"sun_disc_color": Color(0.72, 0.80, 0.95), "sun_disc_strength": 0.7, "sun_disc_radius": 1.2,
+		"sun_color": Color(0.58, 0.70, 0.96), "sun_energy": 0.7, "shadow_blur": 2.0, "ambient_gain": 2.4, "ambient": 0.55, "sun_scatter": 0.04,
+	},
 }
 
-## The SKY_LOOKS entry for a raid, adjusted for fog or falling rain and snow.
-static func sky_look(conditions_: Dictionary) -> Dictionary:
-	var late: bool = conditions_.get("time", "day") == "dusk"
-	var look: Dictionary = SKY_LOOKS["dusk" if late else "day"].duplicate()
+static func _mix_looks(a: Dictionary, b: Dictionary, w: float) -> Dictionary:
+	var out := {}
+	for key in a:
+		out[key] = lerp(a[key], b[key], w)
+	return out
+
+## The sky at an hour, before weather.
+static func _look_at(hour: float) -> Dictionary:
+	var look := _mix_looks(SKY_LOOKS.day, SKY_LOOKS.dusk, DayCycle.lateness(hour))
+	var el := DayCycle.sun_elevation(hour)
+	var dark := _mix_looks(look, SKY_LOOKS.night, DayCycle.darkness(hour))
+	if el > 0.0:
+		# The sun keeps its own disc and colour all the way down; the sky darkens round it.
+		for key in ["sun_disc_color", "sun_disc_strength", "sun_disc_radius", "sun_color"]:
+			dark[key] = look[key]
+		dark.sun_energy = look.sun_energy * smoothstep(0.0, 8.0, el)
+	else:
+		for key in ["sun_disc_color", "sun_disc_strength", "sun_disc_radius", "sun_color"]:
+			dark[key] = SKY_LOOKS.night[key]
+		dark.sun_energy = SKY_LOOKS.night.sun_energy * smoothstep(0.0, 10.0, -el)
+	# The band sits under the sun, so it has to be gone before the moon takes over.
+	dark.band_strength *= smoothstep(0.0, 5.0, el)
+	# A light with no energy is dropped from the sky, which would put the disc overhead.
+	dark.sun_energy = maxf(dark.sun_energy, 0.005)
+	return dark
+
+## A raid's sky at `hour` (its starting hour by default), adjusted for fog or falling
+## rain and snow.
+static func sky_look(conditions_: Dictionary, hour := -1.0) -> Dictionary:
+	var look := _look_at(hour if hour >= 0.0 else DayCycle.start_hour(conditions_))
 	if String(conditions_.get("weather", "clear")) == "fog":
 		# The cloud washes out high into the fog.
 		look.veil_start = 0.12
@@ -168,15 +211,15 @@ func _environment() -> void:
 	# and the screen grade per district and indoors.
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
-	var late: bool = conditions.get("time", "day") == "dusk"
-	var look := sky_look(conditions)
-	var fog_col: Color = MOOD_FOG_DUSK if late else MOOD_FOG_DAY
+	var hour := DayCycle.start_hour(conditions)
+	var look := sky_look(conditions, hour)
+	var fog_col := _fog_colour(hour)
 	var sky := Sky.new()
-	sky.sky_material = _sky_material(look, fog_col)
+	_sky = _sky_material(look, fog_col)
+	sky.sky_material = _sky
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = look.ambient
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.05
 	env.ssao_enabled = true
@@ -194,8 +237,6 @@ func _environment() -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = fog_col
 	env.fog_density = 0.008 if conditions.get("weather", "clear") != "fog" else 0.028
-	if late:
-		env.fog_density *= 1.2
 	# Falling rain and snow cut visibility on top of any fog.
 	var weather_now: Dictionary = conditions.get("climate", {})
 	if String(weather_now.get("precip", "")) != "":
@@ -203,7 +244,6 @@ func _environment() -> void:
 		env.fog_density = maxf(env.fog_density, (0.03 if weather_now.precip == "snow" else 0.02) * heavy)
 	# The sky shader fogs its own horizon; engine sky fog would paint over the clouds.
 	env.fog_sky_affect = 0.0
-	env.fog_sun_scatter = look.sun_scatter
 	# Thin volumetric haze so light beams read; ZoneGrade sets its density
 	# (thicker indoors). Player setting "haze" turns it off.
 	env.volumetric_fog_enabled = bool(Game.settings.get("haze", true))
@@ -221,21 +261,52 @@ func _environment() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-38, -128, 0) if not late else Vector3(-10, -100, 0)
-	sun.light_color = look.sun_color
-	sun.light_energy = look.sun_energy
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 140.0
 	sun.directional_shadow_split_1 = 0.08
 	sun.directional_shadow_split_2 = 0.22
 	sun.directional_shadow_split_3 = 0.5
-	sun.shadow_blur = look.shadow_blur
 	add_child(sun)
+	_env = env
+	_sun = sun
 	Graphics.register(we, sun)
 	grade = ZoneGrade.new()
 	grade.name = "ZoneGrade"
 	grade.sky_drift = 0.6 + float(conditions.get("climate", {}).get("wind", 0.0)) * 0.12
-	grade.setup(self, env, late)
+	grade.setup(self, env)
 	add_child(grade)
+	light_for_hour(hour)
+	var cycle := DayCycle.new()
+	cycle.name = "DayCycle"
+	cycle.zone = self
+	add_child(cycle)
 	add_child(Sfx.make_loop("wind_loop", -14.0))
 	add_child(Sfx.make_loop("drone_loop", -24.0))
+
+func _fog_colour(hour: float) -> Color:
+	return MOOD_FOG_DAY.lerp(MOOD_FOG_DUSK, DayCycle.lateness(hour)).lerp(MOOD_FOG_NIGHT, DayCycle.darkness(hour))
+
+## Per-map changes to the shared sky, e.g. a brighter sun. `late` is DayCycle.lateness().
+func adjust_look(_look: Dictionary, _late: float) -> void:
+	pass
+
+## Below 1 the sun and moon arc lower on this map, for longer shadows.
+func sun_height() -> float:
+	return 1.0
+
+## Puts the sun or moon, the sky, fog and lamps where they belong at `hour`.
+func light_for_hour(hour: float) -> void:
+	var late := DayCycle.lateness(hour)
+	var look := sky_look(conditions, hour)
+	adjust_look(look, late)
+	for u in SKY_SHADER.get_shader_uniform_list():
+		if look.has(u.name):
+			_sky.set_shader_parameter(u.name, look[u.name])
+	_sky.set_shader_parameter("ambient_horizon", _fog_colour(hour))
+	_sun.basis = Basis.looking_at(-DayCycle.light_direction(hour, sun_height()))
+	_sun.light_color = look.sun_color
+	_sun.light_energy = look.sun_energy
+	_sun.shadow_blur = look.shadow_blur
+	for l in _street_lamps:
+		l.light_energy = _street_energy(late)
+	grade.set_time(late, DayCycle.darkness(hour), look.ambient, look.sun_scatter)

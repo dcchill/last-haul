@@ -16,7 +16,7 @@ func _run() -> void:
 	for group in Blueprint.COLLECTIONS:
 		if group!="levels": doc[group]=[]
 	var geometry := Geometry.new()
-	for kind in ["column","beam","support","downspout","pipe","conduit","trim","baseboard","sill","fascia","soffit","gutter","parapet","deck","porch","balcony","awning","railing","truss","vent"]:
+	for kind in ["column","beam","support","downspout","pipe","conduit","trim","baseboard","sill","fascia","soffit","gutter","parapet","deck","porch","balcony","awning","landing","railing","truss","vent"]:
 		doc.structures=[{"id":"member","level_id":"ground","kind":kind,"transform":{"position":[2,3,4],"rotation_degrees":[10,25,15]},
 			"parameters":{"width":0.3,"height":1.1,"length":3,"member":0.08,"spacing":0.18}}]
 		var source := JSON.stringify(doc)

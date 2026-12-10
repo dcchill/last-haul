@@ -76,6 +76,7 @@ const ZONE_STATES := {
 	"everglades": MapState.ACTIVE,
 	"terminal": MapState.FROZEN,
 	"eidolon": MapState.FROZEN,
+	"woodlands": MapState.ACTIVE,
 }
 static var ZONE_IDS: Array = ZONE_STATES.keys()
 
@@ -97,7 +98,7 @@ static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perime
 	var cond := {
 		"zone": zone_id,
 		"seed": r.randi(),
-		"population": pop,
+		"population": "none" if zone_id == "woodlands" else pop,
 		"insertion": insertion,
 		"drain": drain and zone_id == "perimeter",
 		"drain_known": "survivor_diary" in discoveries,
@@ -156,6 +157,10 @@ func _ready() -> void:
 		dbg.world = thermal
 		dbg.raid = self
 		add_child(dbg)
+	if zone is ZoneWoodlands:
+		# The terrain-only map has no agents to route.
+		await _insert()
+		return
 	await _stage(LOAD_NAV, "Mapping routes")
 	if not is_inside_tree():
 		return
@@ -192,6 +197,8 @@ static func zone_scene_path(zone_id: String) -> String:
 			return ZoneEverglades.SCENE
 		"eidolon":
 			return ZoneEidolon.SCENE
+		"woodlands":
+			return ZoneWoodlands.SCENE
 	return ZonePerimeter.SCENE
 
 ## Per-map text and ids for the hub and the loading screen.
@@ -203,10 +210,12 @@ static func zone_title(zone_id: String) -> String:
 			return ZoneEverglades.TITLE
 		"eidolon":
 			return ZoneEidolon.TITLE
+		"woodlands":
+			return ZoneWoodlands.TITLE
 	return ZonePerimeter.TITLE
 
 static func zone_short_name(zone_id: String) -> String:
-	return {"terminal": "Terminal", "everglades": "Everglades", "eidolon": "Eidolon"}.get(zone_id, "Perimeter")
+	return {"terminal": "Terminal", "everglades": "Everglades", "eidolon": "Eidolon", "woodlands": ZoneWoodlands.TITLE}.get(zone_id, "Perimeter")
 
 static func zone_brief(zone_id: String) -> String:
 	match zone_id:
@@ -216,6 +225,8 @@ static func zone_brief(zone_id: String) -> String:
 			return ZoneEverglades.BRIEF
 		"eidolon":
 			return ZoneEidolon.BRIEF
+		"woodlands":
+			return ZoneWoodlands.BRIEF
 	return ZonePerimeter.BRIEF
 
 static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
@@ -226,6 +237,8 @@ static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
 			return ZoneEverglades.exit_lines(c)
 		"eidolon":
 			return ZoneEidolon.exit_lines(c)
+		"woodlands":
+			return []
 	return ZonePerimeter.exit_lines(c)
 
 static func zone_insertion_ids(zone_id: String) -> Array:
@@ -236,6 +249,8 @@ static func zone_insertion_ids(zone_id: String) -> Array:
 			return ZoneEverglades.INSERTION_IDS
 		"eidolon":
 			return ZoneEidolon.INSERTION_IDS
+		"woodlands":
+			return ZoneWoodlands.INSERTION_IDS
 	return ZonePerimeter.INSERTION_IDS
 
 static func make_zone(zone_id := "perimeter") -> Zone:
@@ -349,6 +364,9 @@ func _on_nav_ready() -> void:
 			push_warning("Navigation did not sync at the spawn in time; paths may fail.")
 			break
 	nav_ms = Time.get_ticks_msec() - _nav_t0
+	await _insert()
+
+func _insert() -> void:
 	await _stage(LOAD_SPAWN, "Inserting")
 	if not is_inside_tree():
 		return

@@ -402,6 +402,17 @@ func test_editor_ui_draw_save_recovery() -> bool:
 	app.plan._gui_input(mouse_event(app.plan.screen(Vector2.ZERO),true))
 	app.plan._gui_input(mouse_event(app.plan.screen(Vector2(4,4)),false))
 	check(app.document.rooms.size() == 1 and app.document.walls.size() == 4, "GUI drag draws authoritative room")
+	check(app.model.add_plate(app.document.rooms[0].id,false), "Create floor for manual opening")
+	var floor_id: String = app.document.slabs[0].id
+	app.model.select([floor_id])
+	app.plan.mode = "Plate opening"
+	app.plan._gui_input(mouse_event(app.plan.screen(Vector2(1,1)),true))
+	app.plan._gui_input(mouse_event(app.plan.screen(Vector2(2,2)),false))
+	check(app.document.slabs[0].holes.size()==1, "GUI drag authors a floor opening")
+	check(not app.model.add_plate_hole(floor_id,Vector2(3,3),Vector2(5,5)), "Opening outside floor rejected")
+	check(app.document.slabs[0].holes.size()==1, "Rejected opening leaves source unchanged")
+	check(app.model.remove_last_plate_hole(floor_id) and app.document.slabs[0].holes.is_empty(), "Remove manual opening")
+	check(app.model.undo() and app.document.slabs[0].holes.size()==1, "Opening removal is undoable")
 	app.plan.mode = "Select"
 	app.plan._gui_input(mouse_event(app.plan.screen(Vector2(2,2)),true))
 	app.plan._gui_input(mouse_event(app.plan.screen(Vector2(3,2)),false))

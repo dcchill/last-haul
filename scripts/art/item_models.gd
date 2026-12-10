@@ -88,7 +88,7 @@ static func worn_gear(id: String) -> Node3D:
 
 ## A weapon part lying on its side, centred over the spot.
 static func _loose_part(part: Dictionary) -> Node3D:
-	var m := WeaponModels.build_part(String(part.platform), String(part.model), part.get("hides", []))
+	var m := WeaponModels.build_part(String(part.get("set", part.platform)), String(part.model), part.get("hides", []))
 	var box := AABB()
 	var first := true
 	for mi in m.get_children():

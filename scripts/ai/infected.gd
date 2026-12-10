@@ -264,8 +264,7 @@ func _perceive(dt: float) -> void:
 				if candidate.velocity.length() < 0.3:
 					vr *= 0.8
 				vr *= candidate.character.mod("visibility_mult")
-				if candidate.flashlight_on():
-					vr *= 1.5
+				vr *= candidate.light_detect_mult()
 			if state == S.REST:
 				vr *= 0.35
 			if d >= minf(vr, best):

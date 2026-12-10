@@ -60,7 +60,7 @@ const ACTIONS := {
 	"helix_1": [KEY_Q], "helix_2": [KEY_E], "helix_3": [KEY_X], "melee": [KEY_V],
 	"prone": [KEY_Z], "dive": [KEY_B], "dpm_debug": [KEY_F4], "view_toggle": [KEY_H],
 	"post_fx": [KEY_F8],
-	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J],
+	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J], "weapon_device": [KEY_P],
 	"hold_breath": [KEY_ALT],
 	# Bunker build mode (BuildMode). B was taken by dive, so building uses U and keys that do nothing in the safe bunker.
 	"build_toggle": [KEY_U], "build_catalog": [KEY_TAB], "build_grid": [KEY_Y], "build_surface_snap": [KEY_K],

@@ -236,6 +236,11 @@ static func get_mat(key: String) -> Material:
 	var m: Material
 	if PbrLib.is_key(key):
 		m = PbrLib.get_mat(key)
+	elif key == "grass_rock":
+		var terrain := _surface("grass", DEFS.grass)
+		terrain.set_shader_parameter("slope_blend", true)
+		terrain.set_shader_parameter("rock_detail", texture("rock_face"))
+		m = terrain
 	elif EMISSIVE.has(key):
 		var e: Array = EMISSIVE[key]
 		var em := ShaderMaterial.new()

@@ -512,7 +512,7 @@ func _awareness_rate(distance: float) -> float:
 		# Traits and skills that make the player harder to see, as for the infected.
 		rate *= (_aware_actor as Player).character.mod("visibility_mult")
 	if _target_flashlight(_aware_actor):
-		rate *= 1.5
+		rate *= (_aware_actor as Player).light_detect_mult()
 	if _in_darkness():
 		rate *= 0.7
 	return rate

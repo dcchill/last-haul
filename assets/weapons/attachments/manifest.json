@@ -1,0 +1,3269 @@
+[
+  {
+    "id": "ak47/side_scope_mount",
+    "name": "AK Side Scope Mount",
+    "batch": "A",
+    "category": "mount",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/side_scope_mount.glb",
+    "triangles": 168,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Steel 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Steel"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/side_scope_mount/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      -0.09645694375311098
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/side_scope_mount/first.png",
+      "third": "tools/weapons/attachments/previews/A/side_scope_mount/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "side_scope_mount"
+  },
+  {
+    "id": "ak47/railed_dust_cover",
+    "name": "AK Railed Dust Cover",
+    "batch": "A",
+    "category": "mount",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/railed_dust_cover.glb",
+    "triangles": 228,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Steel 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Steel"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/railed_dust_cover/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.10101692384270781,
+      -0.20946839223494274
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/railed_dust_cover/first.png",
+      "third": "tools/weapons/attachments/previews/A/railed_dust_cover/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "railed_dust_cover"
+  },
+  {
+    "id": "ak47/wooden_handguard",
+    "name": "AK Wooden Handguard",
+    "batch": "A",
+    "category": "guard",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/wooden_handguard.glb",
+    "triangles": 208,
+    "textures": {
+      "wood.png": [
+        512,
+        512
+      ]
+    },
+    "materials": [
+      "Recessed charcoal steel",
+      "Reddish lacquered hardwood"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/wooden_handguard/views.jpg",
+    "production": "reused",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      -0.22961772025883523
+    ],
+    "reuse": "tools/weapons/ak47/ak47.blend / LowerHandguard, UpperHandguard, Upper handguard rear trim, Front furniture band",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/wooden_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/A/wooden_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "wooden_handguard"
+  },
+  {
+    "id": "ak47/polymer_handguard",
+    "name": "AK Polymer Handguard",
+    "batch": "A",
+    "category": "guard",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/polymer_handguard.glb",
+    "triangles": 200,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Olive 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Olive",
+      "Attachment | Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/polymer_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      -0.22961772025883523
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/polymer_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/A/polymer_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "polymer_handguard"
+  },
+  {
+    "id": "ak47/short_tactical_handguard",
+    "name": "AK Short Tactical Handguard",
+    "batch": "A",
+    "category": "guard",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/short_tactical_handguard.glb",
+    "triangles": 336,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/short_tactical_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      -0.22961772025883523
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/short_tactical_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/A/short_tactical_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "short_tactical_handguard"
+  },
+  {
+    "id": "ak47/extended_tactical_handguard",
+    "name": "AK Extended Tactical Handguard",
+    "batch": "A",
+    "category": "guard",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/extended_tactical_handguard.glb",
+    "triangles": 452,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/extended_tactical_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      -0.22961772025883523
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/extended_tactical_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/A/extended_tactical_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "extended_tactical_handguard"
+  },
+  {
+    "id": "ak47/wooden_stock",
+    "name": "AK Wooden Stock",
+    "batch": "A",
+    "category": "stock",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/wooden_stock.glb",
+    "triangles": 120,
+    "textures": {
+      "wood.png.001": [
+        512,
+        512
+      ]
+    },
+    "materials": [
+      "Recessed charcoal steel.001",
+      "Reddish lacquered hardwood.001"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/wooden_stock/views.jpg",
+    "production": "reused",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      0.035827775012444024
+    ],
+    "reuse": "tools/weapons/ak47/ak47.blend / Stock, Buttplate",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/wooden_stock/first.png",
+      "third": "tools/weapons/attachments/previews/A/wooden_stock/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "wooden_stock"
+  },
+  {
+    "id": "ak47/polymer_stock",
+    "name": "AK Polymer Stock",
+    "batch": "A",
+    "category": "stock",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/polymer_stock.glb",
+    "triangles": 156,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/polymer_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      0.035827775012444024
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/polymer_stock/first.png",
+      "third": "tools/weapons/attachments/previews/A/polymer_stock/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "polymer_stock"
+  },
+  {
+    "id": "ak47/skeleton_folding_stock",
+    "name": "AK Skeleton Folding Stock",
+    "batch": "A",
+    "category": "stock",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/skeleton_folding_stock.glb",
+    "triangles": 96,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Steel 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber",
+      "Attachment | Steel"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/skeleton_folding_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      0.035827775012444024
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/skeleton_folding_stock/first.png",
+      "third": "tools/weapons/attachments/previews/A/skeleton_folding_stock/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "skeleton_folding_stock"
+  },
+  {
+    "id": "ak47/adjustable_tactical_stock",
+    "name": "AK Adjustable Tactical Stock",
+    "batch": "A",
+    "category": "stock",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/adjustable_tactical_stock.glb",
+    "triangles": 160,
+    "textures": {
+      "Tan 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber",
+      "Attachment | Tan"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/adjustable_tactical_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      0.035827775012444024
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/adjustable_tactical_stock/first.png",
+      "third": "tools/weapons/attachments/previews/A/adjustable_tactical_stock/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "adjustable_tactical_stock"
+  },
+  {
+    "id": "ak47/precision_stock",
+    "name": "AK Precision Stock",
+    "batch": "A",
+    "category": "stock",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/precision_stock.glb",
+    "triangles": 192,
+    "textures": {
+      "Steel 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Olive 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Olive",
+      "Attachment | Polymer",
+      "Attachment | Rubber",
+      "Attachment | Steel"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/precision_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      0.035827775012444024
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/precision_stock/first.png",
+      "third": "tools/weapons/attachments/previews/A/precision_stock/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "precision_stock"
+  },
+  {
+    "id": "ak47/ergonomic_pistol_grip",
+    "name": "AK Ergonomic Pistol Grip",
+    "batch": "A",
+    "category": "grip",
+    "platforms": [
+      "AK-47"
+    ],
+    "source": "tools/weapons/attachments/source/ak47.blend",
+    "model": "assets/weapons/attachments/ak47/ergonomic_pistol_grip.glb",
+    "triangles": 168,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Tan 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber",
+      "Attachment | Tan"
+    ],
+    "preview": "tools/weapons/attachments/previews/A/ergonomic_pistol_grip/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.05458586361373817,
+      -0.007099054255848669
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/A/ergonomic_pistol_grip/first.png",
+      "third": "tools/weapons/attachments/previews/A/ergonomic_pistol_grip/third.png"
+    },
+    "review_host_platforms": [
+      "AK-47"
+    ],
+    "source_collection": "ergonomic_pistol_grip"
+  },
+  {
+    "id": "optics/open_reflex_sight",
+    "name": "Open Reflex Sight",
+    "batch": "B",
+    "category": "compact_optic",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/open_reflex_sight.glb",
+    "triangles": 184,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Optical coating",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/open_reflex_sight/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/open_reflex_sight/first.png",
+      "third": "tools/weapons/attachments/previews/B/open_reflex_sight/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "open_reflex_sight"
+  },
+  {
+    "id": "optics/micro_red_dot",
+    "name": "Micro Red Dot",
+    "batch": "B",
+    "category": "compact_optic",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/micro_red_dot.glb",
+    "triangles": 404,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Optical coating",
+      "Attachment | Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/micro_red_dot/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/micro_red_dot/first.png",
+      "third": "tools/weapons/attachments/previews/B/micro_red_dot/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "micro_red_dot"
+  },
+  {
+    "id": "optics/3x_prism_optic",
+    "name": "3× Prism Optic",
+    "batch": "B",
+    "category": "scope",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/3x_prism_optic.glb",
+    "triangles": 236,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Tan 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Optical coating",
+      "Attachment | Polymer",
+      "Attachment | Tan"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/3x_prism_optic/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/3x_prism_optic/first.png",
+      "third": "tools/weapons/attachments/previews/B/3x_prism_optic/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "3x_prism_optic"
+  },
+  {
+    "id": "optics/4x_fixed_combat_optic",
+    "name": "4× Fixed Combat Optic",
+    "batch": "B",
+    "category": "scope",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/4x_fixed_combat_optic.glb",
+    "triangles": 384,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Olive 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Olive",
+      "Attachment | Optical coating",
+      "Attachment | Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/4x_fixed_combat_optic/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/4x_fixed_combat_optic/first.png",
+      "third": "tools/weapons/attachments/previews/B/4x_fixed_combat_optic/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "4x_fixed_combat_optic"
+  },
+  {
+    "id": "optics/1_8x_variable_scope",
+    "name": "1–8× Variable Scope",
+    "batch": "B",
+    "category": "scope",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/1_8x_variable_scope.glb",
+    "triangles": 596,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Optical coating",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/1_8x_variable_scope/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/1_8x_variable_scope/first.png",
+      "third": "tools/weapons/attachments/previews/B/1_8x_variable_scope/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "1_8x_variable_scope"
+  },
+  {
+    "id": "optics/8_16x_precision_scope",
+    "name": "8–16× Precision Scope",
+    "batch": "B",
+    "category": "scope",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/8_16x_precision_scope.glb",
+    "triangles": 596,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Steel 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Optical coating",
+      "Attachment | Polymer",
+      "Attachment | Rubber",
+      "Attachment | Steel"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/8_16x_precision_scope/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/8_16x_precision_scope/first.png",
+      "third": "tools/weapons/attachments/previews/B/8_16x_precision_scope/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "8_16x_precision_scope"
+  },
+  {
+    "id": "optics/digital_night_vision_scope",
+    "name": "Digital Night Vision Scope",
+    "batch": "B",
+    "category": "experimental_optic",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/digital_night_vision_scope.glb",
+    "triangles": 460,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Olive 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Olive",
+      "Attachment | Optical coating",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/digital_night_vision_scope/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/digital_night_vision_scope/first.png",
+      "third": "tools/weapons/attachments/previews/B/digital_night_vision_scope/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "digital_night_vision_scope"
+  },
+  {
+    "id": "optics/experimental_thermal_scope",
+    "name": "Experimental Thermal Scope",
+    "batch": "B",
+    "category": "experimental_optic",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/optics.blend",
+    "model": "assets/weapons/attachments/optics/experimental_thermal_scope.glb",
+    "triangles": 412,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Composite 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Eidolon indicator",
+      "Attachment | Optical coating",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/B/experimental_thermal_scope/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.132,
+      -0.114
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/B/experimental_thermal_scope/first.png",
+      "third": "tools/weapons/attachments/previews/B/experimental_thermal_scope/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "experimental_thermal_scope"
+  },
+  {
+    "id": "muzzle/flash_hider",
+    "name": "Flash Hider",
+    "batch": "C",
+    "category": "muzzle",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/muzzle.blend",
+    "model": "assets/weapons/attachments/muzzle/flash_hider.glb",
+    "triangles": 188,
+    "textures": {},
+    "materials": [
+      "Metal",
+      "Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/C/flash_hider/views.jpg",
+    "production": "reused",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.555
+    ],
+    "reuse": "assets/weapons/ar15/barrel_145.glb / FlashHider; editable generator: tools/weapons/ar15/build_ar15.py",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/C/flash_hider/first.png",
+      "third": "tools/weapons/attachments/previews/C/flash_hider/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "flash_hider"
+  },
+  {
+    "id": "muzzle/standard_compensator",
+    "name": "Standard Compensator",
+    "batch": "C",
+    "category": "muzzle",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/muzzle.blend",
+    "model": "assets/weapons/attachments/muzzle/standard_compensator.glb",
+    "triangles": 168,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/C/standard_compensator/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.555
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/C/standard_compensator/first.png",
+      "third": "tools/weapons/attachments/previews/C/standard_compensator/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "standard_compensator"
+  },
+  {
+    "id": "muzzle/heavy_muzzle_brake",
+    "name": "Heavy Muzzle Brake",
+    "batch": "C",
+    "category": "muzzle",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/muzzle.blend",
+    "model": "assets/weapons/attachments/muzzle/heavy_muzzle_brake.glb",
+    "triangles": 136,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Steel 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Rubber",
+      "Attachment | Steel"
+    ],
+    "preview": "tools/weapons/attachments/previews/C/heavy_muzzle_brake/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.555
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/C/heavy_muzzle_brake/first.png",
+      "third": "tools/weapons/attachments/previews/C/heavy_muzzle_brake/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "heavy_muzzle_brake"
+  },
+  {
+    "id": "muzzle/compact_smg_suppressor",
+    "name": "Compact SMG Suppressor",
+    "batch": "C",
+    "category": "muzzle",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/muzzle.blend",
+    "model": "assets/weapons/attachments/muzzle/compact_smg_suppressor.glb",
+    "triangles": 168,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/C/compact_smg_suppressor/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.555
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/C/compact_smg_suppressor/first.png",
+      "third": "tools/weapons/attachments/previews/C/compact_smg_suppressor/third.png"
+    },
+    "review_host_platforms": [
+      "SMG"
+    ],
+    "source_collection": "compact_smg_suppressor"
+  },
+  {
+    "id": "muzzle/precision_suppressor",
+    "name": "Precision Suppressor",
+    "batch": "C",
+    "category": "muzzle",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/muzzle.blend",
+    "model": "assets/weapons/attachments/muzzle/precision_suppressor.glb",
+    "triangles": 188,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Worn 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber",
+      "Attachment | Worn"
+    ],
+    "preview": "tools/weapons/attachments/previews/C/precision_suppressor/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.555
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/C/precision_suppressor/first.png",
+      "third": "tools/weapons/attachments/previews/C/precision_suppressor/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "precision_suppressor"
+  },
+  {
+    "id": "muzzle/improvised_oil_can_suppressor",
+    "name": "Improvised Oil-Can Suppressor",
+    "batch": "C",
+    "category": "muzzle",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/muzzle.blend",
+    "model": "assets/weapons/attachments/muzzle/improvised_oil_can_suppressor.glb",
+    "triangles": 248,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Olive 128": [
+        128,
+        128
+      ],
+      "Steel 128": [
+        128,
+        128
+      ],
+      "Worn 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Olive",
+      "Attachment | Rubber",
+      "Attachment | Steel",
+      "Attachment | Worn"
+    ],
+    "preview": "tools/weapons/attachments/previews/C/improvised_oil_can_suppressor/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.555
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/C/improvised_oil_can_suppressor/first.png",
+      "third": "tools/weapons/attachments/previews/C/improvised_oil_can_suppressor/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "improvised_oil_can_suppressor"
+  },
+  {
+    "id": "muzzle/advanced_military_suppressor",
+    "name": "Advanced Military Suppressor",
+    "batch": "C",
+    "category": "muzzle",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/muzzle.blend",
+    "model": "assets/weapons/attachments/muzzle/advanced_military_suppressor.glb",
+    "triangles": 140,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Composite 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/C/advanced_military_suppressor/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.555
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/C/advanced_military_suppressor/first.png",
+      "third": "tools/weapons/attachments/previews/C/advanced_military_suppressor/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "advanced_military_suppressor"
+  },
+  {
+    "id": "rail/stubby_vertical_grip",
+    "name": "Stubby Vertical Grip",
+    "batch": "D",
+    "category": "foregrip",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/stubby_vertical_grip.glb",
+    "triangles": 216,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/stubby_vertical_grip/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.058,
+      -0.32
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/stubby_vertical_grip/first.png",
+      "third": "tools/weapons/attachments/previews/D/stubby_vertical_grip/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "stubby_vertical_grip"
+  },
+  {
+    "id": "rail/skeleton_foregrip",
+    "name": "Skeleton Foregrip",
+    "batch": "D",
+    "category": "foregrip",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/skeleton_foregrip.glb",
+    "triangles": 152,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Tan 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber",
+      "Attachment | Tan"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/skeleton_foregrip/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.058,
+      -0.32
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/skeleton_foregrip/first.png",
+      "third": "tools/weapons/attachments/previews/D/skeleton_foregrip/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "skeleton_foregrip"
+  },
+  {
+    "id": "rail/folding_foregrip",
+    "name": "Folding Foregrip",
+    "batch": "D",
+    "category": "foregrip",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/folding_foregrip.glb",
+    "triangles": 180,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/folding_foregrip/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.058,
+      -0.32
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/folding_foregrip/first.png",
+      "third": "tools/weapons/attachments/previews/D/folding_foregrip/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "folding_foregrip"
+  },
+  {
+    "id": "rail/improvised_flashlight",
+    "name": "Improvised Flashlight",
+    "batch": "D",
+    "category": "electronics",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/improvised_flashlight.glb",
+    "triangles": 280,
+    "textures": {
+      "Worn 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Olive 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Olive",
+      "Attachment | Optical coating",
+      "Attachment | Rubber",
+      "Attachment | Worn"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/improvised_flashlight/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0.037,
+      0.091,
+      -0.335
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/improvised_flashlight/first.png",
+      "third": "tools/weapons/attachments/previews/D/improvised_flashlight/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "improvised_flashlight"
+  },
+  {
+    "id": "rail/high_output_flashlight",
+    "name": "High-Output Flashlight",
+    "batch": "D",
+    "category": "electronics",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/high_output_flashlight.glb",
+    "triangles": 276,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Optical coating",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/high_output_flashlight/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0.037,
+      0.091,
+      -0.335
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/high_output_flashlight/first.png",
+      "third": "tools/weapons/attachments/previews/D/high_output_flashlight/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "high_output_flashlight"
+  },
+  {
+    "id": "rail/combined_laser_and_flashlight",
+    "name": "Combined Laser and Flashlight",
+    "batch": "D",
+    "category": "electronics",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/combined_laser_and_flashlight.glb",
+    "triangles": 192,
+    "textures": {
+      "Tan 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Optical coating",
+      "Attachment | Rubber",
+      "Attachment | Tan"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/combined_laser_and_flashlight/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0.037,
+      0.091,
+      -0.335
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/combined_laser_and_flashlight/first.png",
+      "third": "tools/weapons/attachments/previews/D/combined_laser_and_flashlight/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "combined_laser_and_flashlight"
+  },
+  {
+    "id": "rail/infrared_tactical_module",
+    "name": "Infrared Tactical Module",
+    "batch": "D",
+    "category": "electronics",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/infrared_tactical_module.glb",
+    "triangles": 180,
+    "textures": {
+      "Composite 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Eidolon indicator",
+      "Attachment | Optical coating",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/infrared_tactical_module/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0.037,
+      0.091,
+      -0.335
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/infrared_tactical_module/first.png",
+      "third": "tools/weapons/attachments/previews/D/infrared_tactical_module/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "infrared_tactical_module"
+  },
+  {
+    "id": "rail/rubber_rail_covers",
+    "name": "Rubber Rail Covers",
+    "batch": "D",
+    "category": "rail_cover",
+    "platforms": [
+      "Universal"
+    ],
+    "source": "tools/weapons/attachments/source/rail.blend",
+    "model": "assets/weapons/attachments/rail/rubber_rail_covers.glb",
+    "triangles": 144,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/D/rubber_rail_covers/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.127,
+      -0.324
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/D/rubber_rail_covers/first.png",
+      "third": "tools/weapons/attachments/previews/D/rubber_rail_covers/third.png"
+    },
+    "review_host_platforms": [
+      "M4"
+    ],
+    "source_collection": "rubber_rail_covers"
+  },
+  {
+    "id": "ar_platform/short_lightweight_handguard",
+    "name": "Short Lightweight Handguard",
+    "batch": "E",
+    "category": "guard",
+    "platforms": [
+      "M4",
+      "M16"
+    ],
+    "source": "tools/weapons/attachments/source/ar_platform.blend",
+    "model": "assets/weapons/attachments/ar_platform/short_lightweight_handguard.glb",
+    "triangles": 340,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/E/short_lightweight_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.217
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/E/short_lightweight_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/E/short_lightweight_handguard/third.png",
+      "first_m16": "tools/weapons/attachments/previews/E/short_lightweight_handguard/first_m16.png",
+      "third_m16": "tools/weapons/attachments/previews/E/short_lightweight_handguard/third_m16.png"
+    },
+    "review_host_platforms": [
+      "M4",
+      "M16"
+    ],
+    "source_collection": "short_lightweight_handguard"
+  },
+  {
+    "id": "ar_platform/skeleton_stock",
+    "name": "Skeleton Stock",
+    "batch": "E",
+    "category": "stock",
+    "platforms": [
+      "M4",
+      "M16"
+    ],
+    "source": "tools/weapons/attachments/source/ar_platform.blend",
+    "model": "assets/weapons/attachments/ar_platform/skeleton_stock.glb",
+    "triangles": 108,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/E/skeleton_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      0.022
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/E/skeleton_stock/first.png",
+      "third": "tools/weapons/attachments/previews/E/skeleton_stock/third.png",
+      "first_m16": "tools/weapons/attachments/previews/E/skeleton_stock/first_m16.png",
+      "third_m16": "tools/weapons/attachments/previews/E/skeleton_stock/third_m16.png"
+    },
+    "review_host_platforms": [
+      "M4",
+      "M16"
+    ],
+    "source_collection": "skeleton_stock"
+  },
+  {
+    "id": "ar_platform/padded_tactical_stock",
+    "name": "Padded Tactical Stock",
+    "batch": "E",
+    "category": "stock",
+    "platforms": [
+      "M4",
+      "M16"
+    ],
+    "source": "tools/weapons/attachments/source/ar_platform.blend",
+    "model": "assets/weapons/attachments/ar_platform/padded_tactical_stock.glb",
+    "triangles": 204,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/E/padded_tactical_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      0.022
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/E/padded_tactical_stock/first.png",
+      "third": "tools/weapons/attachments/previews/E/padded_tactical_stock/third.png",
+      "first_m16": "tools/weapons/attachments/previews/E/padded_tactical_stock/first_m16.png",
+      "third_m16": "tools/weapons/attachments/previews/E/padded_tactical_stock/third_m16.png"
+    },
+    "review_host_platforms": [
+      "M4",
+      "M16"
+    ],
+    "source_collection": "padded_tactical_stock"
+  },
+  {
+    "id": "ar_platform/adjustable_precision_stock",
+    "name": "Adjustable Precision Stock",
+    "batch": "E",
+    "category": "stock",
+    "platforms": [
+      "M4",
+      "M16"
+    ],
+    "source": "tools/weapons/attachments/source/ar_platform.blend",
+    "model": "assets/weapons/attachments/ar_platform/adjustable_precision_stock.glb",
+    "triangles": 192,
+    "textures": {
+      "Steel 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Tan 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber",
+      "Attachment | Steel",
+      "Attachment | Tan"
+    ],
+    "preview": "tools/weapons/attachments/previews/E/adjustable_precision_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      0.022
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/E/adjustable_precision_stock/first.png",
+      "third": "tools/weapons/attachments/previews/E/adjustable_precision_stock/third.png",
+      "first_m16": "tools/weapons/attachments/previews/E/adjustable_precision_stock/first_m16.png",
+      "third_m16": "tools/weapons/attachments/previews/E/adjustable_precision_stock/third_m16.png"
+    },
+    "review_host_platforms": [
+      "M4",
+      "M16"
+    ],
+    "source_collection": "adjustable_precision_stock"
+  },
+  {
+    "id": "ar_platform/ergonomic_pistol_grip",
+    "name": "Ergonomic Pistol Grip",
+    "batch": "E",
+    "category": "grip",
+    "platforms": [
+      "M4",
+      "M16"
+    ],
+    "source": "tools/weapons/attachments/source/ar_platform.blend",
+    "model": "assets/weapons/attachments/ar_platform/ergonomic_pistol_grip.glb",
+    "triangles": 168,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/E/ergonomic_pistol_grip/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.054,
+      0.006
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/E/ergonomic_pistol_grip/first.png",
+      "third": "tools/weapons/attachments/previews/E/ergonomic_pistol_grip/third.png",
+      "first_m16": "tools/weapons/attachments/previews/E/ergonomic_pistol_grip/first_m16.png",
+      "third_m16": "tools/weapons/attachments/previews/E/ergonomic_pistol_grip/third_m16.png"
+    },
+    "review_host_platforms": [
+      "M4",
+      "M16"
+    ],
+    "source_collection": "ergonomic_pistol_grip"
+  },
+  {
+    "id": "ar_platform/rubberized_pistol_grip",
+    "name": "Rubberized Pistol Grip",
+    "batch": "E",
+    "category": "grip",
+    "platforms": [
+      "M4",
+      "M16"
+    ],
+    "source": "tools/weapons/attachments/source/ar_platform.blend",
+    "model": "assets/weapons/attachments/ar_platform/rubberized_pistol_grip.glb",
+    "triangles": 96,
+    "textures": {
+      "Worn 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Polymer",
+      "Attachment | Rubber",
+      "Attachment | Worn"
+    ],
+    "preview": "tools/weapons/attachments/previews/E/rubberized_pistol_grip/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.054,
+      0.006
+    ],
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/E/rubberized_pistol_grip/first.png",
+      "third": "tools/weapons/attachments/previews/E/rubberized_pistol_grip/third.png",
+      "first_m16": "tools/weapons/attachments/previews/E/rubberized_pistol_grip/first_m16.png",
+      "third_m16": "tools/weapons/attachments/previews/E/rubberized_pistol_grip/third_m16.png"
+    },
+    "review_host_platforms": [
+      "M4",
+      "M16"
+    ],
+    "source_collection": "rubberized_pistol_grip"
+  },
+  {
+    "id": "vektor_m45/compact_stock",
+    "name": "Compact Stock",
+    "batch": "F",
+    "category": "stock",
+    "platforms": [
+      "Vektor M45"
+    ],
+    "source": "tools/weapons/attachments/source/vektor_m45.blend",
+    "model": "assets/weapons/attachments/vektor_m45/compact_stock.glb",
+    "triangles": 116,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/F/compact_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.116,
+      0.067
+    ],
+    "source_collection": "compact_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/F/compact_stock/first.png",
+      "third": "tools/weapons/attachments/previews/F/compact_stock/third.png"
+    },
+    "review_host_platforms": [
+      "Vektor M45"
+    ]
+  },
+  {
+    "id": "vektor_m45/skeleton_stock",
+    "name": "Skeleton Stock",
+    "batch": "F",
+    "category": "stock",
+    "platforms": [
+      "Vektor M45"
+    ],
+    "source": "tools/weapons/attachments/source/vektor_m45.blend",
+    "model": "assets/weapons/attachments/vektor_m45/skeleton_stock.glb",
+    "triangles": 380,
+    "textures": {
+      "Composite 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/F/skeleton_stock/views.jpg",
+    "production": "reused",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.116,
+      0.067
+    ],
+    "reuse": "tools/weapons/vektor_m45/vektor_m45.blend / Stock hinge, One-piece skeletal stock, Rubber shoulder pad",
+    "source_collection": "skeleton_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/F/skeleton_stock/first.png",
+      "third": "tools/weapons/attachments/previews/F/skeleton_stock/third.png"
+    },
+    "review_host_platforms": [
+      "Vektor M45"
+    ]
+  },
+  {
+    "id": "vektor_m45/reinforced_tactical_stock",
+    "name": "Reinforced Tactical Stock",
+    "batch": "F",
+    "category": "stock",
+    "platforms": [
+      "Vektor M45"
+    ],
+    "source": "tools/weapons/attachments/source/vektor_m45.blend",
+    "model": "assets/weapons/attachments/vektor_m45/reinforced_tactical_stock.glb",
+    "triangles": 192,
+    "textures": {
+      "Olive 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Composite 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Olive",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/F/reinforced_tactical_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.116,
+      0.067
+    ],
+    "source_collection": "reinforced_tactical_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/F/reinforced_tactical_stock/first.png",
+      "third": "tools/weapons/attachments/previews/F/reinforced_tactical_stock/third.png"
+    },
+    "review_host_platforms": [
+      "Vektor M45"
+    ]
+  },
+  {
+    "id": "vektor_m45/compact_handguard",
+    "name": "Compact Handguard",
+    "batch": "F",
+    "category": "guard",
+    "platforms": [
+      "Vektor M45"
+    ],
+    "source": "tools/weapons/attachments/source/vektor_m45.blend",
+    "model": "assets/weapons/attachments/vektor_m45/compact_handguard.glb",
+    "triangles": 172,
+    "textures": {
+      "Olive 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Olive",
+      "Attachment | Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/F/compact_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.119,
+      -0.255
+    ],
+    "source_collection": "compact_handguard",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/F/compact_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/F/compact_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "Vektor M45"
+    ]
+  },
+  {
+    "id": "vektor_m45/extended_handguard",
+    "name": "Extended Handguard",
+    "batch": "F",
+    "category": "guard",
+    "platforms": [
+      "Vektor M45"
+    ],
+    "source": "tools/weapons/attachments/source/vektor_m45.blend",
+    "model": "assets/weapons/attachments/vektor_m45/extended_handguard.glb",
+    "triangles": 220,
+    "textures": {
+      "Composite 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Composite",
+      "Attachment | Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/F/extended_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.119,
+      -0.255
+    ],
+    "source_collection": "extended_handguard",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/F/extended_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/F/extended_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "Vektor M45"
+    ]
+  },
+  {
+    "id": "smg/skeleton_folding_stock",
+    "name": "Skeleton Folding Stock",
+    "batch": "G",
+    "category": "stock",
+    "platforms": [
+      "SMG"
+    ],
+    "source": "tools/weapons/attachments/source/smg.blend",
+    "model": "assets/weapons/attachments/smg/skeleton_folding_stock.glb",
+    "triangles": 372,
+    "textures": {},
+    "materials": [
+      "Metal",
+      "MetalWorn",
+      "Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/G/skeleton_folding_stock/views.jpg",
+    "production": "reused",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.109,
+      0.044
+    ],
+    "reuse": "assets/weapons/smg/smg.glb / Stock, SlingLoopRear; editable generator: tools/weapons/ump45/build_ump45.py",
+    "source_collection": "skeleton_folding_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/G/skeleton_folding_stock/first.png",
+      "third": "tools/weapons/attachments/previews/G/skeleton_folding_stock/third.png"
+    },
+    "review_host_platforms": [
+      "SMG"
+    ]
+  },
+  {
+    "id": "smg/adjustable_tactical_stock",
+    "name": "Adjustable Tactical Stock",
+    "batch": "G",
+    "category": "stock",
+    "platforms": [
+      "SMG"
+    ],
+    "source": "tools/weapons/attachments/source/smg.blend",
+    "model": "assets/weapons/attachments/smg/adjustable_tactical_stock.glb",
+    "triangles": 160,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/G/adjustable_tactical_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.109,
+      0.044
+    ],
+    "source_collection": "adjustable_tactical_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/G/adjustable_tactical_stock/first.png",
+      "third": "tools/weapons/attachments/previews/G/adjustable_tactical_stock/third.png"
+    },
+    "review_host_platforms": [
+      "SMG"
+    ]
+  },
+  {
+    "id": "smg/short_tactical_handguard",
+    "name": "Short Tactical Handguard",
+    "batch": "G",
+    "category": "guard",
+    "platforms": [
+      "SMG"
+    ],
+    "source": "tools/weapons/attachments/source/smg.blend",
+    "model": "assets/weapons/attachments/smg/short_tactical_handguard.glb",
+    "triangles": 240,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/G/short_tactical_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      -0.257
+    ],
+    "source_collection": "short_tactical_handguard",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/G/short_tactical_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/G/short_tactical_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "SMG"
+    ]
+  },
+  {
+    "id": "smg/extended_tactical_handguard",
+    "name": "Extended Tactical Handguard",
+    "batch": "G",
+    "category": "guard",
+    "platforms": [
+      "SMG"
+    ],
+    "source": "tools/weapons/attachments/source/smg.blend",
+    "model": "assets/weapons/attachments/smg/extended_tactical_handguard.glb",
+    "triangles": 288,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/G/extended_tactical_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.087,
+      -0.257
+    ],
+    "source_collection": "extended_tactical_handguard",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/G/extended_tactical_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/G/extended_tactical_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "SMG"
+    ]
+  },
+  {
+    "id": "galil/polymer_handguard",
+    "name": "Polymer Handguard",
+    "batch": "H",
+    "category": "guard",
+    "platforms": [
+      "Galil"
+    ],
+    "source": "tools/weapons/attachments/source/galil.blend",
+    "model": "assets/weapons/attachments/galil/polymer_handguard.glb",
+    "triangles": 244,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/H/polymer_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.245
+    ],
+    "source_collection": "polymer_handguard",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/H/polymer_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/H/polymer_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "Galil"
+    ]
+  },
+  {
+    "id": "galil/extended_tactical_handguard",
+    "name": "Extended Tactical Handguard",
+    "batch": "H",
+    "category": "guard",
+    "platforms": [
+      "Galil"
+    ],
+    "source": "tools/weapons/attachments/source/galil.blend",
+    "model": "assets/weapons/attachments/galil/extended_tactical_handguard.glb",
+    "triangles": 464,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/H/extended_tactical_handguard/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.092,
+      -0.245
+    ],
+    "source_collection": "extended_tactical_handguard",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/H/extended_tactical_handguard/first.png",
+      "third": "tools/weapons/attachments/previews/H/extended_tactical_handguard/third.png"
+    },
+    "review_host_platforms": [
+      "Galil"
+    ]
+  },
+  {
+    "id": "galil/precision_stock",
+    "name": "Precision Stock",
+    "batch": "H",
+    "category": "stock",
+    "platforms": [
+      "Galil"
+    ],
+    "source": "tools/weapons/attachments/source/galil.blend",
+    "model": "assets/weapons/attachments/galil/precision_stock.glb",
+    "triangles": 192,
+    "textures": {
+      "Steel 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Composite 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Polymer",
+      "Attachment | Rubber",
+      "Attachment | Steel"
+    ],
+    "preview": "tools/weapons/attachments/previews/H/precision_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0.003,
+      0.097,
+      0.035
+    ],
+    "source_collection": "precision_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/H/precision_stock/first.png",
+      "third": "tools/weapons/attachments/previews/H/precision_stock/third.png"
+    },
+    "review_host_platforms": [
+      "Galil"
+    ]
+  },
+  {
+    "id": "galil/ergonomic_pistol_grip",
+    "name": "Ergonomic Pistol Grip",
+    "batch": "H",
+    "category": "grip",
+    "platforms": [
+      "Galil"
+    ],
+    "source": "tools/weapons/attachments/source/galil.blend",
+    "model": "assets/weapons/attachments/galil/ergonomic_pistol_grip.glb",
+    "triangles": 168,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Olive 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Olive",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/H/ergonomic_pistol_grip/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.054,
+      0.006
+    ],
+    "source_collection": "ergonomic_pistol_grip",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/H/ergonomic_pistol_grip/first.png",
+      "third": "tools/weapons/attachments/previews/H/ergonomic_pistol_grip/third.png"
+    },
+    "review_host_platforms": [
+      "Galil"
+    ]
+  },
+  {
+    "id": "bolt_action/wooden_hunting_stock",
+    "name": "Wooden Hunting Stock",
+    "batch": "I",
+    "category": "stock",
+    "platforms": [
+      "Model 700"
+    ],
+    "source": "tools/weapons/attachments/source/bolt_action.blend",
+    "model": "assets/weapons/attachments/bolt_action/wooden_hunting_stock.glb",
+    "triangles": 244,
+    "textures": {
+      "Weathered hardwood 256": [
+        256,
+        256
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Rubber",
+      "Attachment | Weathered hardwood"
+    ],
+    "preview": "tools/weapons/attachments/previews/I/wooden_hunting_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.073,
+      -0.04
+    ],
+    "source_collection": "wooden_hunting_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/I/wooden_hunting_stock/first.png",
+      "third": "tools/weapons/attachments/previews/I/wooden_hunting_stock/third.png"
+    },
+    "review_host_platforms": [
+      "Model 700"
+    ]
+  },
+  {
+    "id": "bolt_action/polymer_hunting_stock",
+    "name": "Polymer Hunting Stock",
+    "batch": "I",
+    "category": "stock",
+    "platforms": [
+      "Model 700"
+    ],
+    "source": "tools/weapons/attachments/source/bolt_action.blend",
+    "model": "assets/weapons/attachments/bolt_action/polymer_hunting_stock.glb",
+    "triangles": 232,
+    "textures": {
+      "Olive 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Olive",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/I/polymer_hunting_stock/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.073,
+      -0.04
+    ],
+    "source_collection": "polymer_hunting_stock",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/I/polymer_hunting_stock/first.png",
+      "third": "tools/weapons/attachments/previews/I/polymer_hunting_stock/third.png"
+    },
+    "review_host_platforms": [
+      "Model 700"
+    ]
+  },
+  {
+    "id": "bolt_action/tactical_precision_chassis",
+    "name": "Tactical Precision Chassis",
+    "batch": "I",
+    "category": "chassis",
+    "platforms": [
+      "Model 700"
+    ],
+    "source": "tools/weapons/attachments/source/bolt_action.blend",
+    "model": "assets/weapons/attachments/bolt_action/tactical_precision_chassis.glb",
+    "triangles": 456,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Tan 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Polymer",
+      "Attachment | Rubber",
+      "Attachment | Tan"
+    ],
+    "preview": "tools/weapons/attachments/previews/I/tactical_precision_chassis/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.073,
+      -0.04
+    ],
+    "source_collection": "tactical_precision_chassis",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/I/tactical_precision_chassis/first.png",
+      "third": "tools/weapons/attachments/previews/I/tactical_precision_chassis/third.png"
+    },
+    "review_host_platforms": [
+      "Model 700"
+    ]
+  },
+  {
+    "id": "bolt_action/lightweight_skeleton_chassis",
+    "name": "Lightweight Skeleton Chassis",
+    "batch": "I",
+    "category": "chassis",
+    "platforms": [
+      "Model 700"
+    ],
+    "source": "tools/weapons/attachments/source/bolt_action.blend",
+    "model": "assets/weapons/attachments/bolt_action/lightweight_skeleton_chassis.glb",
+    "triangles": 500,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Composite 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/I/lightweight_skeleton_chassis/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.073,
+      -0.04
+    ],
+    "source_collection": "lightweight_skeleton_chassis",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/I/lightweight_skeleton_chassis/first.png",
+      "third": "tools/weapons/attachments/previews/I/lightweight_skeleton_chassis/third.png"
+    },
+    "review_host_platforms": [
+      "Model 700"
+    ]
+  },
+  {
+    "id": "bolt_action/adjustable_cheek_rest",
+    "name": "Adjustable Cheek Rest",
+    "batch": "I",
+    "category": "stock",
+    "platforms": [
+      "Model 700"
+    ],
+    "source": "tools/weapons/attachments/source/bolt_action.blend",
+    "model": "assets/weapons/attachments/bolt_action/adjustable_cheek_rest.glb",
+    "triangles": 104,
+    "textures": {
+      "Rubber 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/I/adjustable_cheek_rest/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.046,
+      0.212
+    ],
+    "source_collection": "adjustable_cheek_rest",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/I/adjustable_cheek_rest/first.png",
+      "third": "tools/weapons/attachments/previews/I/adjustable_cheek_rest/third.png"
+    },
+    "review_host_platforms": [
+      "Model 700"
+    ]
+  },
+  {
+    "id": "parallax/enhanced_thermal_module",
+    "name": "Enhanced Thermal Module",
+    "batch": "J",
+    "category": "experimental_optic",
+    "platforms": [
+      "Parallax"
+    ],
+    "source": "tools/weapons/attachments/source/parallax.blend",
+    "model": "assets/weapons/attachments/parallax/enhanced_thermal_module.glb",
+    "triangles": 340,
+    "textures": {
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Composite 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Eidolon indicator",
+      "Attachment | Optical coating",
+      "Attachment | Polymer"
+    ],
+    "preview": "tools/weapons/attachments/previews/J/enhanced_thermal_module/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.14528,
+      -0.09179
+    ],
+    "source_collection": "enhanced_thermal_module",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/J/enhanced_thermal_module/first.png",
+      "third": "tools/weapons/attachments/previews/J/enhanced_thermal_module/third.png"
+    },
+    "review_host_platforms": [
+      "Parallax"
+    ]
+  },
+  {
+    "id": "parallax/electronic_stabilization_module",
+    "name": "Electronic Stabilization Module",
+    "batch": "J",
+    "category": "electronics",
+    "platforms": [
+      "Parallax"
+    ],
+    "source": "tools/weapons/attachments/source/parallax.blend",
+    "model": "assets/weapons/attachments/parallax/electronic_stabilization_module.glb",
+    "triangles": 140,
+    "textures": {
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Composite 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Eidolon indicator"
+    ],
+    "preview": "tools/weapons/attachments/previews/J/electronic_stabilization_module/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.086,
+      -0.095
+    ],
+    "source_collection": "electronic_stabilization_module",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/J/electronic_stabilization_module/first.png",
+      "third": "tools/weapons/attachments/previews/J/electronic_stabilization_module/third.png"
+    },
+    "review_host_platforms": [
+      "Parallax"
+    ]
+  },
+  {
+    "id": "parallax/composite_stock_assembly",
+    "name": "Composite Stock Assembly",
+    "batch": "J",
+    "category": "stock",
+    "platforms": [
+      "Parallax"
+    ],
+    "source": "tools/weapons/attachments/source/parallax.blend",
+    "model": "assets/weapons/attachments/parallax/composite_stock_assembly.glb",
+    "triangles": 236,
+    "textures": {
+      "Composite 128": [
+        128,
+        128
+      ],
+      "Polymer 128": [
+        128,
+        128
+      ],
+      "Anodized 128": [
+        128,
+        128
+      ],
+      "Rubber 128": [
+        128,
+        128
+      ]
+    },
+    "materials": [
+      "Attachment | Anodized",
+      "Attachment | Composite",
+      "Attachment | Polymer",
+      "Attachment | Rubber"
+    ],
+    "preview": "tools/weapons/attachments/previews/J/composite_stock_assembly/views.jpg",
+    "production": "reviewed",
+    "validation": {
+      "mesh": "passed",
+      "godot_import": "passed",
+      "isolated_views": "reviewed",
+      "host_views": "reviewed"
+    },
+    "issues": [],
+    "godot_visual_origin": [
+      0,
+      0.093,
+      0.055
+    ],
+    "source_collection": "composite_stock_assembly",
+    "host_previews": {
+      "first": "tools/weapons/attachments/previews/J/composite_stock_assembly/first.png",
+      "third": "tools/weapons/attachments/previews/J/composite_stock_assembly/third.png"
+    },
+    "review_host_platforms": [
+      "Parallax"
+    ]
+  }
+]

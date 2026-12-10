@@ -15,8 +15,10 @@ var rounds: int = 0
 var ammo_type: String = ""
 ## Multi-use medical items.
 var uses: int = 0
-## Armor durability.
+## Armor durability, and shots left in a wearing attachment (an improvised suppressor).
 var durability: float = 0.0
+## Attachments: a cosmetic finish key, "" for the factory one. Never affects stats.
+var finish := ""
 ## Backpacks/rigs carry their own grid with them.
 var contents: InvGrid = null
 ## Clothing: how soaked this garment is, 0..1. Persists until it dries.
@@ -49,6 +51,8 @@ static func create(item_id: String, n: int = 1) -> ItemStack:
 		s.uses = int(d["medical"].get("uses", 1))
 	if d.has("armor"):
 		s.durability = float(d["armor"].get("durability", 0))
+	if d.get("part", {}).has("durability"):
+		s.durability = float(d["part"]["durability"])
 	if d.has("container"):
 		s.contents = InvGrid.new(int(d["container"]["w"]), int(d["container"]["h"]))
 		s.contents.no_containers = bool(d["container"].get("thermal_case", false))
@@ -155,8 +159,10 @@ func to_dict() -> Dictionary:
 		d["ammo"] = ammo_type
 	if def().has("medical"):
 		d["uses"] = uses
-	if def().has("armor"):
+	if def().has("armor") or def().get("part", {}).has("durability"):
 		d["dur"] = snappedf(durability, 0.01)
+	if finish != "":
+		d["finish"] = finish
 	if contents != null:
 		d["contents"] = contents.to_dict()
 	if moisture > 0.005:
@@ -197,6 +203,7 @@ static func from_dict(d: Dictionary) -> ItemStack:
 		s.uses = int(d["uses"])
 	if d.has("dur"):
 		s.durability = float(d["dur"])
+	s.finish = String(d.get("finish", ""))
 	if d.has("contents") and s.contents != null:
 		s.contents = InvGrid.from_dict(d["contents"])
 		s.contents.no_containers = s.is_thermal_case()

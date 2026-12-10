@@ -1,0 +1,35 @@
+{
+  "id": "ranger_house",
+  "name": "Two storey ranger house with root cellar",
+  "materials": {"exterior": "pbr_brick_red", "interior": "pbr_drywall_cream", "floor": "pbr_planks_dark"},
+  "levels": [
+    {"name": "Ground", "elevation": 0, "height": 3.0,
+      "rooms": [
+        {"purpose": "hall", "rect": [0, -1, 10, 4]},
+        {"purpose": "kitchen", "rect": [0, 4, 5, 9], "floor_material": "pbr_tile_cream"}
+      ],
+      "doors": [{"at": [8, 4]}, {"at": [2.5, 4]}, {"at": [5, 6]}],
+      "windows": [{"at": [2.5, -1]}, {"at": [7.5, -1]}, {"at": [0, 6]}, {"at": [2.5, 9]}]
+    },
+    {"name": "Upstairs", "elevation": 3.25, "height": 2.8,
+      "rooms": [
+        {"purpose": "landing", "rect": [0, -1, 7, 4]},
+        {"purpose": "bedroom", "rect": [7, -1, 10, 4]}
+      ],
+      "doors": [{"at": [7, 3]}],
+      "windows": [{"at": [8.5, -1]}, {"at": [8.5, 4]}, {"at": [3, 4]}]
+    },
+    {"name": "Cellar", "elevation": -2.75, "height": 2.5,
+      "rooms": [{"purpose": "cellar", "rect": [0, 4, 5, 9]}]
+    }
+  ],
+  "circulation": [
+    {"kind": "u_stair", "from": 0, "to": 1, "at": [2.2, 0.0], "yaw": 0},
+    {"kind": "ladder", "from": 2, "to": 0, "at": [1.5, 6.4], "yaw": 0, "width": 1.4}
+  ],
+  "roofs": [
+    {"level": 1, "kind": "hip", "rect": [0, -1, 10, 4], "pitch": 22},
+    {"level": 0, "kind": "shed", "rect": [0, 4.2, 5, 9], "pitch": 10, "overhang": 0.2}
+  ],
+  "foundations": [{"level": 0}, {"level": 2, "kind": "basement"}]
+}

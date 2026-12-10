@@ -15,6 +15,12 @@ static func cfg() -> Dictionary:
 static func fitted(s: ItemStack) -> bool:
 	return s != null and bool(WeaponParts.integrated_optic(s).get("thermal", false))
 
+## Whether the scope in use is electronic at all: the built-in one, or a fitted night-vision or
+## thermal sight. `fitted` above is only the built-in optic, which alone wears and needs servicing.
+static func electronic(s: ItemStack) -> bool:
+	var optic := WeaponParts.electronic_optic(s)
+	return bool(optic.get("thermal", false)) or optic.has("modes")
+
 static func mode_order() -> Array:
 	return cfg().get("mode_order", ["digital"])
 
@@ -34,7 +40,8 @@ static func powered(_s: ItemStack, switched_on: bool, _was_on: bool) -> bool:
 static func available(s: ItemStack, is_powered: bool) -> Array:
 	if not is_powered:
 		return []
-	return mode_order().filter(func(m): return not is_thermal(m) or s.optic > 0.0)
+	var modes: Array = WeaponParts.electronic_optic(s).get("modes", mode_order())
+	return modes.filter(func(m): return not is_thermal(m) or s.optic > 0.0)
 
 ## What the optic actually shows for the mode the shooter selected.
 static func shown_mode(s: ItemStack, selected: String, is_powered: bool) -> String:

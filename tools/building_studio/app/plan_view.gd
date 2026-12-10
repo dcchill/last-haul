@@ -8,7 +8,7 @@ var start := Vector2.ZERO
 var cursor := Vector2.ZERO
 var dragging := false
 var moving := false
-var stair_cells: Array = []
+var circulation_shapes: Array = []
 signal message(text: String)
 
 func _ready() -> void:
@@ -32,6 +32,15 @@ func fit() -> void:
 	pan = (size - bounds.size * zoom) / 2 - bounds.position * zoom
 	queue_redraw()
 
+func refresh_circulation() -> void:
+	var circulation := preload("res://core/circulation.gd").new().build(model.document)
+	circulation_shapes = circulation.get("cells",[]) if circulation.ok else []
+	if not circulation.ok: return
+	var elevation: float = model.item(model.level_id).elevation
+	for cut: Dictionary in circulation.cuts:
+		if cut.has("shaft_span") and elevation >= cut.shaft_span[0] and elevation <= cut.shaft_span[1]:
+			circulation_shapes.append({"element":{"id":cut.element.id,"level_id":model.level_id},"p":cut.p,"shaft":true})
+
 func pick(p: Vector2) -> String:
 	for v: Dictionary in model.document.vertices:
 		if v.level_id == model.level_id and model.point(v.id).distance_to(p) * zoom < 8:
@@ -46,7 +55,7 @@ func pick(p: Vector2) -> String:
 	for wall: Dictionary in model.document.walls:
 		if wall.level_id == model.level_id and Geometry2D.get_closest_point_to_segment(p, model.point(wall.a), model.point(wall.b)).distance_to(p) * zoom < 7:
 			return wall.id
-	for cell: Dictionary in stair_cells:
+	for cell: Dictionary in circulation_shapes:
 		if cell.element.level_id==model.level_id and Geometry2D.is_point_in_polygon(p,cell.p): return cell.element.id
 	for room: Dictionary in model.document.rooms:
 		if room.level_id == model.level_id and Geometry2D.is_point_in_polygon(p, model.polygon(room)):
@@ -86,6 +95,8 @@ func _gui_input(event: InputEvent) -> void:
 					ok = model.add_room(start, cursor)
 				elif mode == "Wall":
 					ok = model.add_wall(start, cursor)
+				elif mode == "Plate opening":
+					ok = model.add_plate_hole(model.selection[0] if model.selection.size()==1 else "",start,cursor)
 				elif mode in ["Door","Window","Opening"]:
 					var found := false
 					for wall: Dictionary in model.document.walls:
@@ -136,15 +147,28 @@ func _draw() -> void:
 		if not Geometry2D.triangulate_polygon(poly).is_empty():
 			draw_colored_polygon(poly, Color("37586b") if room.id in model.selection else Color("243a47"))
 			draw_string(font, center / poly.size() - font.get_string_size(room.purpose, HORIZONTAL_ALIGNMENT_LEFT, -1, 14) / 2, room.purpose, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("a3b5bd"))
-	var stair_plan := preload("res://core/circulation.gd").new().build(model.document)
-	stair_cells = stair_plan.get("cells",[]) if stair_plan.ok else []
-	for cell: Dictionary in stair_cells:
+	for group in ["slabs","ceilings"]:
+		for plate: Dictionary in model.document[group]:
+			if plate.level_id != model.level_id or plate.id not in model.selection: continue
+			for hole: Array in plate.holes:
+				var line := PackedVector2Array()
+				for p: Array in hole: line.append(screen(Vector2(p[0],p[1])))
+				line.append(line[0])
+				draw_polyline(line,Color("efad66"),2.0)
+	for cell: Dictionary in circulation_shapes:
 		if cell.element.level_id!=model.level_id: continue
 		var outline: PackedVector2Array = cell.p.duplicate()
 		for i in outline.size(): outline[i]=screen(outline[i])
-		draw_colored_polygon(outline,Color("876b35") if cell.element.id in model.selection else Color("524c37"))
+		var selected: bool = cell.element.id in model.selection
+		var shaft: bool = cell.get("shaft",false)
+		draw_colored_polygon(outline,Color("224756") if shaft else (Color("876b35") if selected else Color("524c37")))
 		outline.append(outline[0])
-		draw_polyline(outline,Color("bba16a"),1.0)
+		var edge := Color("bba16a")
+		if shaft: edge = Color("f5bc63") if selected else Color("78d4bd")
+		draw_polyline(outline,edge,2.0 if shaft else 1.0)
+		if shaft:
+			draw_dashed_line(outline[0],outline[2],Color("78d4bd"))
+			draw_dashed_line(outline[1],outline[3],Color("78d4bd"))
 	for wall: Dictionary in model.document.walls:
 		if wall.level_id != model.level_id:
 			continue
@@ -164,7 +188,7 @@ func _draw() -> void:
 		if v.level_id == model.level_id:
 			draw_circle(screen(model.point(v.id)), 5, Color("f5bc63") if v.id in model.selection else Color("cbd7df"))
 	if dragging:
-		if mode == "Room":
+		if mode in ["Room","Plate opening"]:
 			draw_rect(Rect2(screen(start), (cursor-start)*zoom).abs(), Color("f5bc63"), false, 2)
 		else:
 			draw_line(screen(start), screen(cursor), Color("f5bc63"), 2)

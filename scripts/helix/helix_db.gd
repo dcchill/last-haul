@@ -108,7 +108,8 @@ static func tier_count(id: String) -> int:
 	return family(id).get("tiers", []).size()
 
 ## Tier definition with defaults filled in (cost from the tier table, activity from
-## activity_per_point). Returns {} for an unknown family or tier.
+## activity_per_point). The cooldown is the tier's own value scaled by
+## cooldown_tier_mult once per tier above I. Returns {} for an unknown family or tier.
 static func tier_def(id: String, tier: int) -> Dictionary:
 	var ts: Array = family(id).get("tiers", [])
 	if tier < 1 or tier > ts.size():
@@ -121,6 +122,8 @@ static func tier_def(id: String, tier: int) -> Dictionary:
 		d["activity"] = 0.0
 		d["duration"] = 0.0
 		d["cooldown"] = 0.0
+	elif d.has("cooldown"):
+		d["cooldown"] = float(d.cooldown) * pow(num("cooldown_tier_mult", 1.0), tier - 1)
 	if not d.has("cost"):
 		d["cost"] = tier_cost(tier)
 	if not d.has("activity"):
@@ -175,7 +178,7 @@ static func validate() -> Array:
 					errs.append("%s tier %d: missing '%s'" % [fid, i + 1, k])
 			if passive and (td.has("after") or td.has("duration")):
 				errs.append("%s tier %d: passive tiers can't have a duration or after-effect" % [fid, i + 1])
-			if not passive and (float(td.get("duration", 0)) <= 0.0 or float(td.get("cooldown", 0)) < float(td.get("duration", 0))):
+			if not passive and (float(td.get("duration", 0)) <= 0.0 or float(tier_def(fid, i + 1).get("cooldown", 0)) < float(td.get("duration", 0))):
 				errs.append("%s tier %d: needs duration > 0 and cooldown >= duration" % [fid, i + 1])
 			for k in td.get("effects", {}):
 				if not HelixEffects.is_known(k):

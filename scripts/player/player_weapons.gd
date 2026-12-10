@@ -112,6 +112,13 @@ var thermal: ThermalScope
 ## E-Frame stabilization multipliers for the weapon in hand (EFrame). All 1.0 without a module.
 var _eframe: Dictionary = EFrame.NONE
 const INSPECT_TIME := 2.4
+## Aim drift of an unsupported gun, in degrees, before any modifier.
+const SWAY_DEG := 0.05
+const EXHAUSTED_SWAY_DEG := 0.04
+## The switch on lasers and the stabiliser. On unless the player turns it off.
+var device_on := true
+## Which conditional attachment effects are applied to `wdef` right now.
+var _state := {}
 
 func _ready() -> void:
 	viewmodel = Node3D.new()
@@ -283,7 +290,8 @@ func _set_weapon(s: String) -> void:
 	_scope_display = null
 	slot = s
 	stack = player.loadout.slots.get(s) if s != "" else null
-	wdef = WeaponParts.effective(stack) if stack else {}
+	_state = _conditions()
+	wdef = WeaponParts.effective(stack, _state) if stack else {}
 	_eframe = EFrame.for_loadout(player.loadout, wdef)
 	_signature = WeaponParts.signature(stack)
 	thermal.on_weapon(stack)
@@ -393,7 +401,7 @@ func _build_scope_display() -> void:
 	_scope_display.mesh = quad
 	_scope_display.position = lens.position + Vector3(0.0, 0.0, 0.0005)
 	var material: ShaderMaterial
-	if ThermalOptic.fitted(stack):
+	if ThermalOptic.electronic(stack):
 		material = thermal.lens_material(_scope_texture)
 	else:
 		var shader := Shader.new()
@@ -463,7 +471,6 @@ func _process(dt: float) -> void:
 	_scope_zoom = lerpf(_scope_zoom, _scope_zoom_target, 1.0 - exp(-8.0 * dt))
 	if absf(_scope_zoom - _scope_zoom_target) < 0.01:
 		_scope_zoom = _scope_zoom_target
-	_update_scope_camera(dt)
 	_handle_states(dt)
 	if can_act:
 		_handle_input(dt)
@@ -475,6 +482,7 @@ func _process(dt: float) -> void:
 		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
 	_recover_recoil(dt)
 	_animate(dt)
+	_update_scope_camera(dt)
 
 func _handle_states(dt: float) -> void:
 	match state:
@@ -537,7 +545,9 @@ func _handle_input(dt: float) -> void:
 				Sfx.play("relay_click", -18.0, 0.02)
 		elif step != 0 and zoom.x < zoom.y:
 			_scope_zoom_target = clampf(_scope_zoom_target + step, zoom.x, zoom.y)
-	if ThermalOptic.fitted(stack):
+	if Input.is_action_just_pressed("weapon_device"):
+		_toggle_device()
+	if ThermalOptic.electronic(stack):
 		if Input.is_action_just_pressed("optic_mode"):
 			if aim:
 				thermal.cycle_mode()
@@ -639,14 +649,18 @@ func _fire() -> void:
 		a["damage"] = float(a.get("damage", 0.0)) * WeaponParts.damage_scale(wdef)
 	if ThermalOptic.fitted(stack):
 		ThermalOptic.on_shot(stack)
+	var reach := float(wdef.get("range", 1.0))
+	if not is_equal_approx(reach, 1.0) and a.has("falloff"):
+		a = a.duplicate()
+		a["falloff"] = [float(a.falloff[0]) * reach, float(a.falloff[1]) * reach, a.falloff[2]]
 	stack.rounds -= 1
 	shots_fired += 1
 	_shots_since_reload += 1
 	_burst_left = maxi(0, _burst_left - 1)
 	_fire_cd = 60.0 / float(wdef.rpm) * Reliability.cycle_mult(stack)
-	Reliability.on_shot(stack, player.character.mod("foul_mult"), player.character.mod("lube_wear_mult"))
+	Reliability.on_shot(stack, player.character.mod("foul_mult"), player.character.mod("lube_wear_mult"), float(wdef.get("heat", 1.0)))
 	var aiming := ads_t > 0.8
-	var base_spread := float(wdef.spread_ads if aiming else wdef.spread_hip) + Reliability.heat_spread(stack)
+	var base_spread := float(wdef.spread_ads if aiming else wdef.spread_hip) + Reliability.heat_spread(stack) * float(wdef.get("heat_penalty", 1.0))
 	var hv := Vector2(player.velocity.x, player.velocity.z).length()
 	base_spread += float(wdef.spread_move) * float(_eframe.recovery) * clampf(hv / Player.SPRINT, 0.0, 1.0)
 	base_spread += _bloom
@@ -654,8 +668,7 @@ func _fire() -> void:
 		base_spread += WeaponParts.NO_SIGHT_SPREAD
 	if not player.is_on_floor():
 		base_spread += 3.0
-	var sway := _aim_sway_offset()
-	var dir := _rotated(player.look_dir(), sway.x, sway.y)
+	var dir := _aim_direction()
 	var pellets := int(a.get("pellets", 1))
 	var muzzle_pos: Vector3 = flash.global_position if flash else player.eye_pos()
 	var shot_effects := _shot_effects()
@@ -667,8 +680,6 @@ func _fire() -> void:
 	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
 	# Recoil: a kick the player must control; most of it recovers.
 	var rv := float(wdef.recoil_v) * (0.8 if aiming else 1.0) * randf_range(0.9, 1.1) * (1.15 if player.crouching == false else 0.85)
-	if WeaponParts.bipod_braced(stack, player.crouching, player.is_on_floor(), Vector2(player.velocity.x, player.velocity.z).length()):
-		rv *= 0.55
 	rv *= float(_eframe.recoil)
 	var rh := float(wdef.recoil_h) * float(_eframe.recoil) * randf_range(-1.0, 1.0)
 	player.add_recoil(rv, rh)
@@ -698,6 +709,78 @@ func _fire() -> void:
 			if is_instance_valid(self) and _needs_pump and state == "idle" and stack and stack.rounds >= 0:
 				_pump())
 	fired.emit(stack.id)
+	_wear_muzzle()
+
+## A wearing muzzle device (the oil-can suppressor) loses a shot; spent, it stops working.
+func _wear_muzzle() -> void:
+	var muzzle: ItemStack = stack.parts.get("muzzle")
+	if muzzle == null or not WeaponParts.part_of(muzzle).has("durability") or muzzle.durability <= 0.0:
+		return
+	muzzle.durability = maxf(0.0, muzzle.durability - 1.0)
+	if muzzle.durability <= 0.0:
+		notice.emit("%s is shot out" % ItemDB.display_name(muzzle.id), "warn")
+		# Same model, new numbers: no need to redraw the weapon.
+		_signature = WeaponParts.signature(stack)
+		wdef = WeaponParts.effective(stack, _state)
+
+# ------------------------------------------------------------------ conditional attachments
+
+## The states the fitted parts care about, and whether each holds right now.
+func _conditions() -> Dictionary:
+	var out := {}
+	if stack == null:
+		return out
+	for state_name in WeaponStats.states_used(stack.parts):
+		match state_name:
+			"laser", "stabilizer":
+				out[state_name] = device_on
+			"ir":
+				out[state_name] = device_on and Game.raid != null and String(Game.raid.conditions.get("time", "day")) == "dusk"
+			"bipod":
+				out[state_name] = WeaponParts.bipod_braced(stack, player.crouching, player.is_on_floor(), Vector2(player.velocity.x, player.velocity.z).length())
+	return out
+
+func _refresh_conditions() -> void:
+	var now := _conditions()
+	if now != _state:
+		_state = now
+		wdef = WeaponParts.effective(stack, _state)
+
+## Whether any fitted part has a switch, and flips it.
+func _toggle_device() -> void:
+	var found := false
+	for p: ItemStack in stack.parts.values():
+		var device: Dictionary = WeaponParts.part_of(p).get("device", {})
+		found = found or device.has("laser") or device.has("stabilizer")
+	if not found:
+		return
+	device_on = not device_on
+	Sfx.play("relay_click", -12.0, 0.02)
+	notice.emit("Weapon devices %s" % ("on" if device_on else "off"), "info")
+
+## The device block of the part on the side rail.
+func _side_device() -> Dictionary:
+	var side: ItemStack = stack.parts.get("side") if stack != null else null
+	return WeaponParts.part_of(side).get("device", {}) if side != null else {}
+
+## Stamina per second that holding this weapon on target costs.
+func aim_drain() -> float:
+	return float(wdef.get("aim_drain", 0.0)) if stack != null and ads_t > 0.8 else 0.0
+
+## How much steadier than a bare gun this one settles while aimed.
+func _stability() -> float:
+	return lerpf(1.0, float(wdef.get("stability", 1.0)), _ease(ads_t))
+
+## What the movement simulation carries: a factory build weighs what it always did, and only parts
+## heavier or lighter than the factory ones change how it swings.
+func _inertia_kg() -> float:
+	var d := stack.def()
+	var kg := float(d.weapon.get("inertia_kg", d.get("weight", 3.0)))
+	for p: ItemStack in stack.parts.values():
+		kg += float(p.def().get("weight", 0.0))
+	for id in WeaponParts.factory(stack.id).values():
+		kg -= float(ItemDB.get_def(id).get("weight", 0.0))
+	return maxf(0.5, kg)
 
 func _shot_effects() -> Dictionary:
 	var c: CharacterProgression = player.character
@@ -758,9 +841,9 @@ func reload_total() -> float:
 
 func _aim_sway_offset() -> Vector2:
 	var m := player.condition.sway_mult()
-	var amp := 0.0075 * m * (0.6 if ads_t > 0.8 else 1.0) * float(wdef.get("sway", 1.0)) * float(_eframe.sway)
+	var amp := SWAY_DEG * m * (0.6 if ads_t > 0.8 else 1.0) * float(wdef.get("sway", 1.0)) * float(_eframe.sway)
 	if player.exhausted:
-		amp += 0.00625 * player.character.mod("exhausted_sway_mult")
+		amp += EXHAUSTED_SWAY_DEG * player.character.mod("exhausted_sway_mult")
 	if player.condition.holding_breath:
 		amp *= 0.15
 	amp *= _scope_steadiness()
@@ -770,6 +853,13 @@ func _aim_sway_offset() -> Vector2:
 ## once the scope picture is up, so magnified aim settles as steadily as the zoom demands.
 func _scope_steadiness() -> float:
 	return 1.0 / lerpf(1.0, maxf(1.0, _scope_zoom), scope_overlay())
+
+func _scope_motion_scale() -> float:
+	return lerpf(1.0, 0.1, _ease(scope_overlay()))
+
+func _aim_direction() -> Vector3:
+	var sway := _aim_sway_offset()
+	return _rotated(player.look_dir(), sway.x, sway.y)
 
 func _rotated(dir: Vector3, yaw_deg: float, pitch_deg: float) -> Vector3:
 	var right := dir.cross(Vector3.UP).normalized()
@@ -802,7 +892,8 @@ func _recover_recoil(dt: float) -> void:
 func add_sway(rel: Vector2) -> void:
 	if stack == null:
 		return
-	var k := 0.0045 * (1.0 - 0.65 * _ease(ads_t)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.6) * _scope_steadiness()
+	var k := 0.0045 * (1.0 - 0.65 * _ease(ads_t)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.6) * _scope_steadiness() / _stability()
+	k *= _scope_motion_scale()
 	_spr_rot_v += Vector3(rel.y * k, rel.x * k, rel.x * k * 0.7)
 	_spr_pos_v.x -= rel.x * k * 0.04
 	_spr_pos_v.y += rel.y * k * 0.03
@@ -996,26 +1087,26 @@ func _animate(dt: float) -> void:
 			var cb := sin(Time.get_ticks_msec() * 0.006) * 0.01 * clampf(player.velocity.length() / 3.0, 0, 1)
 			carry_model.position = Vector3(0, -0.42 + cb, -0.62)
 		return
+	_refresh_conditions()
 	if flash:
 		_flash_t -= dt
+		var bright := float(wdef.get("flash", 1.0))
 		flash.visible = _flash_t > 0.0
 		flash.rotation.z = randf() * TAU
-		flash_light.light_energy = 3.0 if _flash_t > 0.0 else 0.0
+		flash.scale = Vector3.ONE * bright
+		flash_light.light_energy = 3.0 * bright if _flash_t > 0.0 else 0.0
 	_update_wall_pull(dt)
 	_detect_body_events()
 
 	var t := Time.get_ticks_msec() / 1000.0
 	var e := _ease(ads_t)
 	var hip := 1.0 - e
+	var scope_motion := _scope_motion_scale()
 	var sight := model.get_node_or_null("Sight") as Marker3D
 	var eye_d: float = {"scope": 0.05, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
 	var ads_pos := Vector3(0, 0, -eye_d) - (sight.position if sight else Vector3.ZERO)
-	var pos := HIP_POS.lerp(ads_pos, e)
+	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
-	# Raising to the shoulder follows a slight arc (dip, cant, then settle).
-	var arc := sin(e * PI)
-	pos += Vector3(-0.01, -0.018, 0.015) * arc
-	rot.z += 0.07 * arc
 
 	# --- Locomotion
 	var lv := player.global_transform.basis.inverse() * player.velocity
@@ -1044,6 +1135,12 @@ func _animate(dt: float) -> void:
 	var br := 1.0 - e * 0.65
 	pos += Vector3(sin(t * 0.9) * 0.0015, sin(t * 1.7) * 0.0025, 0) * br
 	rot += Vector3(sin(t * 1.7 + 0.6) * 0.004, sin(t * 0.9 + 0.3) * 0.003, 0) * br
+	pos *= scope_motion
+	rot *= scope_motion
+	# Raising to the shoulder follows a slight arc (dip, cant, then settle).
+	var arc := sin(e * PI)
+	pos += HIP_POS.lerp(ads_pos, e) + Vector3(-0.01, -0.018, 0.015) * arc
+	rot.z += 0.07 * arc
 	# Aim drift (the actual shot direction) carried by the weapon.
 	var swayv := _aim_sway_offset()
 	rot.x += deg_to_rad(swayv.y)
@@ -1065,16 +1162,17 @@ func _animate(dt: float) -> void:
 	# Physical inertia from the movement simulation.
 	var dyn := player.dpm.weapon
 	# E-Frame support settles movement-induced instability faster (stiffness goes with 1/sqrt(weight)).
-	var carried_kg := float(stack.def().get("weight", 3.0)) * pow(float(_eframe.recovery), 2.0)
+	var carried_kg := _inertia_kg() * pow(float(_eframe.recovery), 2.0)
 	dyn.update(dt, player.dpm.state, player.dpm.cfg, carried_kg, e, LimbInjuries.shoulder_droop(Profile.injuries))
-	pos += dyn.offset_pos()
-	rot += dyn.offset_rot()
+	var inertia_scale := scope_motion / _stability()
+	pos += dyn.offset_pos() * inertia_scale
+	rot += dyn.offset_rot() * inertia_scale
 
 	_step_springs(pos, rot, dt)
 	model.position = _pose_pos + _spr_pos
 	model.rotation = _pose_rot + _spr_rot
 	_animate_parts(dt)
-	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null)
+	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null, _side_device().get("light", {}))
 	_update_laser()
 
 func _update_scope_camera(dt := 0.0) -> void:
@@ -1093,12 +1191,12 @@ func _update_scope_camera(dt := 0.0) -> void:
 	if thermal.forced_zoom() > 0.0:
 		_scope_zoom = thermal.forced_zoom()
 		_scope_zoom_target = _scope_zoom
-	# Look from the eye through the middle of the lens. At 1x the lens then shows exactly
-	# what it covers on screen, and each step of zoom magnifies that.
+	# As the lens comes up, settle its picture onto the same aim direction used for shots.
 	var eye := player.camera.global_position
 	var to_lens := _scope_display.global_position - eye
 	var dist := maxf(to_lens.length(), 0.01)
-	_scope_camera.look_at_from_position(eye, eye + to_lens, _scope_display.global_basis.y.normalized())
+	var aim_dir := to_lens.normalized().slerp(_aim_direction(), _ease(open))
+	_scope_camera.look_at_from_position(eye, eye + aim_dir, _scope_display.global_basis.y.normalized())
 	var zoom := lerpf(1.0, _scope_zoom, open)
 	_scope_camera.fov = rad_to_deg(2.0 * atan(_scope_radius / (dist * zoom)))
 
@@ -1119,7 +1217,7 @@ func _sync_scope_environment() -> void:
 		_scope_env.set(key, env.get(key))
 
 func _update_laser() -> void:
-	if model == null or stack == null or not stack.parts.has("side") or not bool(WeaponParts.part_of(stack.parts.side).get("laser", false)):
+	if model == null or not device_on or _side_device().get("laser", "") != "visible":
 		return
 	if ads_t >= 0.6 or player.ui_open or player.sprinting or player.carrying_bulky() or player.traversing():
 		return
@@ -1302,9 +1400,10 @@ func _animate_parts(dt: float) -> void:
 ## Side of the scope picture's SubViewport. The thermal optic's is configurable (thermal.json
 ## "thermal_optic.scope_resolution", overridden by the "scope_resolution" setting); others stay 512.
 func scope_resolution() -> int:
-	if not ThermalOptic.fitted(stack):
+	if not ThermalOptic.electronic(stack):
 		return 512
-	return clampi(int(Game.settings.get("scope_resolution", ThermalOptic.cfg().get("scope_resolution", 512))), 128, 1024)
+	var finer := float(WeaponParts.electronic_optic(stack).get("enhance", {}).get("resolution", 1.0))
+	return clampi(int(float(Game.settings.get("scope_resolution", ThermalOptic.cfg().get("scope_resolution", 512))) * finer), 128, 1024)
 
 ## The survivor took damage. A thermal optic in hand is jarred by it; falls jar it harder.
 func on_holder_hurt(amount: float, cause: String) -> void:

@@ -1,6 +1,6 @@
 # Texture credits
 
-Every surface texture in Last Haul comes from a photo-sourced material on
+The textures in the ambientCG table come from photo-sourced materials on
 [ambientCG](https://ambientcg.com), released under **CC0 1.0** (public domain). No
 attribution is required; it is recorded here for provenance.
 
@@ -31,6 +31,9 @@ wear.
 | `gravel.png` | [Gravel023](https://ambientcg.com/view?id=Gravel023) |
 | `sand.png` | [Ground080](https://ambientcg.com/view?id=Ground080) |
 | `grime.png` | [SurfaceImperfections003](https://ambientcg.com/view?id=SurfaceImperfections003) (grime mask: white is clean, black is grime) |
+
+`rock_face.png` uses the CC0 [Rock Face](https://polyhaven.com/a/rock_face) diffuse map by
+Greg Zaal and Dario Barresi, kept at 1024 px, desaturated, and normalised to mid-grey.
 
 ## Story decals (`decals/`)
 

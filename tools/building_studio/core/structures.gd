@@ -31,7 +31,7 @@ func build(elements: Array) -> Dictionary:
 				part(Vector3(0,height/2,0),Vector3(width,height,width),"cylinder" if element.kind in ["downspout","pipe","conduit"] else "box")
 			"beam","trim","baseboard","sill","fascia","soffit","gutter","parapet":
 				part(Vector3(length/2,height/2,0),Vector3(length,height,width))
-			"deck","porch","balcony","awning":
+			"deck","porch","balcony","awning","landing":
 				part(Vector3(length/2,-height/2,0),Vector3(length,height,width),"box","floor")
 			"railing":
 				var spacing: float = params.get("spacing",0.18)

@@ -41,9 +41,9 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 		return {"ok":false, "errors":errors}
 	if normalized != document:
 		issue(document.id, "Graph must be normalized by the editor before generation.")
-	var stairs := Circulation.new().build(document)
-	if not stairs.ok: errors.append_array(stairs.errors)
-	else: cells.append_array(stairs.cells)
+	var circulation := Circulation.new().build(document)
+	if not circulation.ok: errors.append_array(circulation.errors)
+	else: cells.append_array(circulation.cells)
 	var foundations := preload("foundations.gd").new().build(document)
 	if not foundations.ok: errors.append_array(foundations.errors)
 	else: cells.append_array(foundations.cells)
@@ -86,13 +86,18 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 				if not outside.is_empty(): issue(plate.id,"Manual holes must lie within their plate."); continue
 				for j in range(0,hi.size(),3):
 					masks.append(PackedVector2Array([h[hi[j]],h[hi[j+1]],h[hi[j+2]]]))
-			if stairs.ok:
-				for cut: Dictionary in stairs.cuts:
-					if (group=="slabs" and plate.id in cut.element.slab_ids) or (group=="ceilings" and plate.level_id==cut.element.from_level_id):
+			if circulation.ok:
+				for cut: Dictionary in circulation.cuts:
+					if cut.has("shaft_span"):
+						var span: Array = cut.shaft_span
+						if minf(top, span[1]) - maxf(top - thickness, span[0]) > EPS:
+							masks.append(cut.p)
+					elif (group=="slabs" and plate.id in cut.element.slab_ids) or (group=="ceilings" and plate.level_id==cut.element.from_level_id):
 						masks.append(cut.p)
 			for i in range(0, indices.size(), 3):
 				for part: PackedVector2Array in _subtract(PackedVector2Array([p[indices[i]],p[indices[i+1]],p[indices[i+2]]]),masks,plate.id):
 					_add_cell(plate,part,top-thickness,top,role)
+	_check_plate_conflicts()
 	var building := Node3D.new()
 	building.name = document.id
 	if foundations.ok:
@@ -151,7 +156,22 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 		collision.shape = shape
 		body.add_child(collision)
 		building.add_child(body)
-	return {"ok":true, "node":building, "errors":[], "cells":cells.size(), "circulation_links":stairs.links}
+	return {"ok":true, "node":building, "errors":[], "cells":cells.size(), "circulation_links":circulation.links}
+
+func _check_plate_conflicts() -> void:
+	var reported := {}
+	for floor_cell: Dictionary in cells:
+		if floor_cell.role != "floor": continue
+		for ceiling_cell: Dictionary in cells:
+			if ceiling_cell.role != "ceiling": continue
+			if minf(floor_cell.y1,ceiling_cell.y1)-maxf(floor_cell.y0,ceiling_cell.y0)<=EPS: continue
+			var pair: String = floor_cell.element.id + ":" + ceiling_cell.element.id
+			if reported.has(pair): continue
+			for overlap: PackedVector2Array in Geometry2D.intersect_polygons(floor_cell.p,ceiling_cell.p):
+				if absf(area(overlap))>EPS:
+					issue(floor_cell.element.id,"Floor overlaps ceiling " + ceiling_cell.element.id + "; adjust level heights or plate thicknesses.")
+					reported[pair] = true
+					break
 
 func _add_cell(e: Dictionary, p: PackedVector2Array, low: float, high: float, role: String) -> void:
 	if area(p) < 0: p.reverse()

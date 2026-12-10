@@ -8,7 +8,7 @@ extends Node
 ## Rooms by recipe: clinical rooms run cold green, contamination rooms red-black,
 ## and the rest yellow-brown.
 
-## Rect is (x, z) on the ground plane. Moods are for daylight; dusk darkens them.
+## Rect is (x, z) on the ground plane. Moods are for daylight; dusk and night darken them.
 const PERIMETER_DISTRICTS := [
 	{"rect": Rect2(-205, -146, 315, 156), "mood": "campus"},
 	{"rect": Rect2(-331, 47, 449, 149), "mood": "neighborhood"},
@@ -51,7 +51,9 @@ var zone: ZoneOutdoor
 var env: Environment
 var base_density := 0.01
 var base_ambient := 0.3
-var dusk := false
+## How far the day has gone toward dusk and then night, 0..1 each (see DayCycle).
+var late := 0.0
+var night := 0.0
 var base_scatter := 0.0
 ## Cloud drift speed, from the raid's wind.
 var sky_drift := 1.0
@@ -67,18 +69,31 @@ var _room_t := 0.0
 var _rooms: Array = []
 var _cached := false
 
-func setup(zone_: ZoneOutdoor, env_: Environment, dusk_: bool) -> void:
+## Dusk haze is a little thicker; kept apart from base_density, which maps scale.
+var _time_density := 1.0
+
+func setup(zone_: ZoneOutdoor, env_: Environment) -> void:
 	zone = zone_
 	env = env_
-	dusk = dusk_
 	base_density = env.fog_density
-	base_ambient = env.ambient_light_energy
-	base_scatter = env.fog_sun_scatter
 	_cur = _mood_values("outskirts")
 	_horizon = _cur.fog
 	_apply_sky()
 	# _process stops while paused, where the graphics page is; keep its preview true.
 	Game.settings_changed.connect(_apply)
+
+## The time of day, with the ambient level and fog glow that go with it.
+func set_time(late_: float, night_: float, ambient: float, scatter: float) -> void:
+	late = late_
+	night = night_
+	base_ambient = ambient
+	base_scatter = scatter
+	_time_density = lerpf(1.0, 1.2, late)
+	if _cur.is_empty():
+		_cur = _mood_values("outskirts")
+		_horizon = _cur.fog
+	_apply()
+	_apply_sky()
 
 ## Rooms are cached on first use: the zone adds this node before it builds them.
 func _cache_rooms() -> void:
@@ -185,7 +200,7 @@ func _apply_sky() -> void:
 
 func _apply() -> void:
 	env.fog_light_color = _cur.fog
-	env.fog_density = base_density * _cur.dens
+	env.fog_density = base_density * _time_density * _cur.dens
 	env.ambient_light_energy = base_ambient * _cur.amb
 	# No sun glowing in the fog indoors.
 	env.fog_sun_scatter = base_scatter * (1.0 - _indoors())
@@ -263,9 +278,8 @@ func _outdoor(p: Vector3) -> Dictionary:
 func _mood_values(name: String) -> Dictionary:
 	var m: Dictionary = MOODS[name]
 	var out := {"fog": m.fog, "dens": float(m.dens), "amb": float(m.amb), "tint": m.tint, "sat": float(m.sat), "lift": float(m.lift), "haze": float(m.haze)}
-	if dusk:
-		# Toward night: fog sinks to near-black and the grade warms and darkens.
-		out.fog = (m.fog as Color) * Color(0.42, 0.38, 0.37)
-		out.tint = (m.tint as Color) * Color(1.0, 0.92, 0.86)
-		out.lift = 0.0
+	# Toward dusk fog sinks and the grade warms; at night it goes near-black and cold.
+	out.fog = (m.fog as Color) * Color.WHITE.lerp(Color(0.42, 0.38, 0.37), late).lerp(Color(0.2, 0.25, 0.34), night)
+	out.tint = (m.tint as Color) * Color.WHITE.lerp(Color(1.0, 0.92, 0.86), late).lerp(Color(0.9, 0.95, 1.04), night)
+	out.lift = float(m.lift) * (1.0 - late)
 	return out

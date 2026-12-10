@@ -7,7 +7,7 @@ extends Node3D
 ## Coordinates: x = east, -z = north, meters. Ground at y = 0.
 
 ## Bump when geometry changes so cached navigation is rebuilt.
-const GEOMETRY_VERSION := 24
+const GEOMETRY_VERSION := 27
 ## Draw range for containers inside buildings.
 const INDOOR_RANGE := 60.0
 ## Render layer (bit) infected meshes are moved to so story decals leave them alone.

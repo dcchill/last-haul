@@ -86,7 +86,7 @@ func test_integrated_parts_cannot_be_replaced_or_doubled() -> void:
 	var s := _rifle()
 	for id in ["part_scope_6x", "part_red_dot", "part_scope_1_4x", "part_suppressor"]:
 		t.check(_fit(s, id) != "", "%s does not fit" % id)
-	t.check(WeaponParts.slots(s) == ["under", "side"], "only the under and side rails are open")
+	t.check(WeaponParts.slots(s) == ["stock", "under", "side", "module", "sensor"], "rails and the Eidolon sockets, no optic or muzzle")
 	t.check(bool(WeaponParts.effective(s).suppressed), "the suppressor is always there")
 
 func test_optional_attachments_fit_and_keep_the_suppressor() -> void:
@@ -101,6 +101,30 @@ func test_optional_attachments_fit_and_keep_the_suppressor() -> void:
 	m.free()
 
 # ------------------------------------------------------------------ optic logic
+
+func test_raised_scope_tracks_shot_aim_through_viewmodel_motion() -> void:
+	Profile.new_profile()
+	Profile.loadout.unequip("primary")
+	Profile.loadout.equip("primary", _rifle())
+	var player := Player.new()
+	player.setup(Profile.loadout, Profile.character)
+	t.add_child(player)
+	var w := player.weapons
+	w.ads_t = 1.0
+	w._sway_t = 0.7
+	var sight := w.model.get_node("Sight") as Marker3D
+	var raised_pos := Vector3(0.0, 0.0, -0.05) - sight.position
+	for zoom: float in [2.0, 8.0]:
+		w._scope_zoom = zoom
+		w.model.position = raised_pos
+		w._update_scope_camera()
+		var aim := -w._scope_camera.global_basis.z
+		t.check(aim.angle_to(w._aim_direction()) < 0.00001, "scope center follows shot aim at %dx" % zoom)
+		w.model.position.x += 0.01
+		w._update_scope_camera()
+		t.check(aim.angle_to(-w._scope_camera.global_basis.z) < 0.00001, "lens movement does not pan the raised scope at %dx" % zoom)
+	player.queue_free()
+	await t.get_tree().process_frame
 
 func test_modes_and_power() -> void:
 	var s := _rifle()

@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bmneohkqlt28x"]
+
+[ext_resource type="Script" uid="uid://b0i8n6f6n02bu" path="res://scripts/world/zone_woodlands.gd" id="1_zone"]
+[ext_resource type="Script" path="res://scripts/world/terrain/dem_terrain.gd" id="2_terrain"]
+[ext_resource type="Script" uid="uid://5q0dwwbx4aho" path="res://scripts/world/map/map_insertion.gd" id="3_insertion"]
+
+[node name="ZoneWoodlands" type="Node3D" unique_id=1772828436]
+script = ExtResource("1_zone")
+
+[node name="Terrain" type="Node3D" parent="." unique_id=718689100]
+script = ExtResource("2_terrain")
+
+[node name="NorthwestRidge" type="Marker3D" parent="." unique_id=1121617049]
+transform = Transform3D(-0.579540, 0, -0.814944, 0, 1, 0, 0.814944, 0, -0.579540, -2908, 426.2400, -2068)
+script = ExtResource("3_insertion")
+id = "woodlands_northwest"
+
+[node name="NortheastSlope" type="Marker3D" parent="." unique_id=1640423027]
+transform = Transform3D(-0.845102, 0, 0.534605, 0, 1, 0, -0.534605, 0, -0.845102, 1708, 704.0600, -2700)
+script = ExtResource("3_insertion")
+id = "woodlands_northeast"
+
+[node name="SoutheastValley" type="Marker3D" parent="." unique_id=1342177280]
+transform = Transform3D(0.684191, 0, 0.729303, 0, 1, 0, -0.729303, 0, 0.684191, 2328, 528.8800, 2184)
+script = ExtResource("3_insertion")
+id = "woodlands_southeast"
+
+[node name="SouthwestUplands" type="Marker3D" parent="." unique_id=88574333]
+transform = Transform3D(0.416091, 0, -0.909323, 0, 1, 0, 0.909323, 0, 0.416091, -3112, 393.8400, 1424)
+script = ExtResource("3_insertion")
+id = "woodlands_southwest"

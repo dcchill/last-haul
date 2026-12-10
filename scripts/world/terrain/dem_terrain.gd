@@ -1,0 +1,489 @@
+@tool
+class_name DemTerrain
+extends Node3D
+## Terrain from a survey height grid, too large to hold as meshes. The ground is a
+## quadtree of 32x32-cell tiles, finest around the camera and rebuilt off the main
+## thread; collision, trees and grass exist only close by. Built by
+## tools/maps/woodlands/build_dem.py. In the editor only the coarse tiles are shown.
+
+const DATA := "res://data/terrain/woodlands.json"
+const HEIGHTS := "res://data/terrain/woodlands_height.gz"
+const SHADER := preload("res://shaders/dem_terrain.gdshader")
+
+## Cells along a tile's edge, for ground meshes and collision alike.
+const CELLS := 32
+## Largest ground tile, in samples; halved down to CELLS.
+const ROOT := 512
+## A tile splits while the camera is within this many of its own widths.
+const SPLIT := 1.2
+## Collision tiles kept each side of the camera's.
+const SOLID_RING := 2
+
+const TREE_CELL := 8.0
+const TREE_TILE := 128.0
+const TREE_FULL := 130.0
+const TREE_RANGE := 450.0
+const GRASS_CELL := 1.3
+const GRASS_TILE := 16.0
+const GRASS_RANGE := 48.0
+## Nothing grows this close to a pinned position.
+const CLEARING := 7.0
+
+var _raw := PackedByteArray()
+var _nx := 0
+var _nz := 0
+var _cell := 4.0
+var _step := 0.02
+var _base := 300.0
+var _origin := Vector2.ZERO
+
+var _material: ShaderMaterial
+var _ground := {}  # Vector3i(i, j, size) -> MeshInstance3D
+var _ground_at := Vector2.INF
+var _task := -1
+var _wanted: Array[Vector3i] = []
+var _built := {}  # filled by the workers: key -> mesh arrays
+var _built_lock := Mutex.new()
+
+var _solid := {}  # Vector2i -> Node3D
+var _pins: Array[Vector3] = []
+var _trees := {}  # Vector2i -> Node3D
+var _grass := {}  # Vector2i -> Node3D
+var _tree_kinds: Array = []  # [full mesh, distant mesh]
+var _grass_mesh: Mesh
+
+func _ready() -> void:
+	load_data()
+	var mid := _origin + Vector2(_nx - 1, _nz - 1) * _cell * 0.5
+	if Engine.is_editor_hint():
+		_show_ground(Vector2(mid.x, mid.y), 0.0)
+		set_process(false)
+		set_physics_process(false)
+
+func _exit_tree() -> void:
+	_finish_task()
+
+## Reads the height grid. Safe to call again.
+func load_data() -> void:
+	if not _raw.is_empty():
+		return
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	_nx = int(meta.nx)
+	_nz = int(meta.nz)
+	_cell = float(meta.spacing)
+	_step = float(meta.step)
+	_base = float(meta.base_elevation)
+	_origin = Vector2(meta.x0, meta.z0)
+	_raw = FileAccess.get_file_as_bytes(HEIGHTS).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+	assert(_raw.size() == _nx * _nz * 2, "Woodlands height grid does not match its description")
+
+## The ground's extent on the x/z plane.
+func extent() -> Rect2:
+	load_data()
+	return Rect2(_origin, Vector2(_nx - 1, _nz - 1) * _cell)
+
+func _sample(i: int, j: int) -> float:
+	return _raw.decode_u16((clampi(j, 0, _nz - 1) * _nx + clampi(i, 0, _nx - 1)) * 2) * _step
+
+## Ground height, following the same triangles as the nearest meshes and collision.
+func height_at(x: float, z: float) -> float:
+	load_data()
+	var fx := clampf((x - _origin.x) / _cell, 0.0, _nx - 1.001)
+	var fz := clampf((z - _origin.y) / _cell, 0.0, _nz - 1.001)
+	var i := int(fx)
+	var j := int(fz)
+	var u := fx - i
+	var v := fz - j
+	if u + v <= 1.0:
+		var a := _sample(i, j)
+		return a + (_sample(i + 1, j) - a) * u + (_sample(i, j + 1) - a) * v
+	var d := _sample(i + 1, j + 1)
+	return d + (_sample(i, j + 1) - d) * (1.0 - u) + (_sample(i + 1, j) - d) * (1.0 - v)
+
+## Rise over run, measured across a few cells.
+func slope_at(x: float, z: float) -> float:
+	var r := _cell * 2.0
+	return Vector2(height_at(x + r, z) - height_at(x - r, z), height_at(x, z + r) - height_at(x, z - r)).length() / (r * 2.0)
+
+## 0 on open meadow (the flat low ground), 1 under forest.
+func forest_at(x: float, z: float) -> float:
+	return _forest(slope_at(x, z), height_at(x, z))
+
+func _forest(slope: float, y: float) -> float:
+	return maxf(smoothstep(0.07, 0.13, slope), smoothstep(600.0, 650.0, y + _base))
+
+## Builds everything around the first position before returning, and keeps solid
+## ground under all of them for the life of the node.
+func prime(positions: Array[Vector3]) -> void:
+	load_data()
+	_pins = positions
+	_add_walls()
+	var at := positions[0]
+	_show_ground(Vector2(at.x, at.z), SPLIT)
+	for p in positions:
+		_ensure_solid(p, 1, 100)
+	_ensure_solid(at, SOLID_RING, 100)
+	_stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1000)
+	_stream(_grass, at, GRASS_TILE, GRASS_RANGE, _make_grass, 1000)
+	_update_tree_detail(at)
+
+func _process(_dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	# Ridges stand many kilometres off.
+	cam.far = maxf(cam.far, 14000.0)
+	var at := cam.global_position
+	# The tiles underfoot at once; the outer ring one a frame.
+	_ensure_solid(at, 1, 100)
+	_ensure_solid(at, SOLID_RING, 1)
+	_stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1)
+	_stream(_grass, at, GRASS_TILE, GRASS_RANGE, _make_grass, 2)
+	_update_tree_detail(at)
+	_refresh_ground(Vector2(at.x, at.z))
+
+# ------------------------------------------------------------------ ground
+
+func _leaves(at: Vector2, split: float) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	var todo: Array[Vector3i] = []
+	for j in range(0, _nz - 1, ROOT):
+		for i in range(0, _nx - 1, ROOT):
+			todo.append(Vector3i(i, j, ROOT))
+	while not todo.is_empty():
+		var k: Vector3i = todo.pop_back()
+		var size := k.z * _cell
+		var r := Rect2(_origin + Vector2(k.x, k.y) * _cell, Vector2(size, size))
+		var near := at.clamp(r.position, r.end)
+		if k.z > CELLS and at.distance_to(near) < size * split:
+			var half := k.z / 2
+			for dj in 2:
+				for di in 2:
+					var c := Vector3i(k.x + di * half, k.y + dj * half, half)
+					if c.x < _nx - 1 and c.y < _nz - 1:
+						todo.append(c)
+		else:
+			out.append(k)
+	return out
+
+func _show_ground(at: Vector2, split: float) -> void:
+	_finish_task()
+	_ground_at = at
+	_wanted = _leaves(at, split)
+	_built = {}
+	var missing := _wanted.filter(func(k): return not _ground.has(k))
+	if not missing.is_empty():
+		WorkerThreadPool.wait_for_group_task_completion(
+			WorkerThreadPool.add_group_task(func(n: int): _build_tile(missing[n]), missing.size()))
+	_swap_ground()
+
+## Rebuilds off the main thread once the camera has moved, and swaps the whole set
+## at once, so there is never a hole while tiles change size.
+func _refresh_ground(at: Vector2) -> void:
+	if _task >= 0:
+		if WorkerThreadPool.is_task_completed(_task):
+			_finish_task()
+			_swap_ground()
+		return
+	if at.distance_to(_ground_at) < 24.0:
+		return
+	_ground_at = at
+	_wanted = _leaves(at, SPLIT)
+	_built = {}
+	var missing := _wanted.filter(func(k): return not _ground.has(k))
+	if not missing.is_empty():
+		_task = WorkerThreadPool.add_task(_build_missing.bind(missing))
+
+func _finish_task() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+func _build_missing(keys: Array) -> void:
+	for k: Vector3i in keys:
+		_build_tile(k)
+
+func _build_tile(k: Vector3i) -> void:
+	var arrays := _tile_arrays(k)
+	_built_lock.lock()
+	_built[k] = arrays
+	_built_lock.unlock()
+
+func _swap_ground() -> void:
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = SHADER
+		_material.set_shader_parameter("ground_tex", Mats.texture("ground"))
+		_material.set_shader_parameter("rock_tex", Mats.texture("rock_face"))
+	var next := {}
+	for k in _wanted:
+		if _ground.has(k):
+			next[k] = _ground[k]
+			_ground.erase(k)
+			continue
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _built[k])
+		mesh.surface_set_material(0, _material)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.position = Vector3(_origin.x + k.x * _cell, 0, _origin.y + k.y * _cell)
+		if k.z > CELLS * 2:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		next[k] = mi
+	for old: Node in _ground.values():
+		old.queue_free()
+	_ground = next
+	_built = {}
+
+## A tile's grid, plus a skirt hanging from its edges to hide the cracks between
+## neighbouring detail levels.
+func _tile_arrays(k: Vector3i) -> Array:
+	var stride := k.z / CELLS
+	var side := CELLS + 1
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var index := PackedInt32Array()
+	var span := stride * _cell * 2.0
+	for z in side:
+		for x in side:
+			var i := mini(k.x + x * stride, _nx - 1)
+			var j := mini(k.y + z * stride, _nz - 1)
+			verts.append(Vector3((i - k.x) * _cell, _sample(i, j), (j - k.y) * _cell))
+			norms.append(Vector3(_sample(i - stride, j) - _sample(i + stride, j), span,
+				_sample(i, j - stride) - _sample(i, j + stride)).normalized())
+			var slope := Vector2(_sample(i + 2, j) - _sample(i - 2, j), _sample(i, j + 2) - _sample(i, j - 2)).length() / (_cell * 4.0)
+			cols.append(Color(_forest(slope, _sample(i, j)), 0, 0))
+	for z in CELLS:
+		for x in CELLS:
+			var a := z * side + x
+			index.append_array([a, a + 1, a + side, a + 1, a + side + 1, a + side])
+	var drop := stride * _cell * 1.5
+	for edge in [[0, 1], [side - 1, side], [side * side - 1, -1], [side * (side - 1), -side]]:
+		var first := verts.size()
+		for n in side:
+			var from: int = edge[0] + edge[1] * n
+			verts.append(verts[from] - Vector3(0, drop, 0))
+			norms.append(norms[from])
+			cols.append(cols[from])
+		for n in CELLS:
+			var a: int = edge[0] + edge[1] * n
+			var b: int = a + edge[1]
+			index.append_array([a, first + n, b, b, first + n, first + n + 1])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = index
+	return arrays
+
+# ------------------------------------------------------------------ collision
+
+func _solid_key(p: Vector3) -> Vector2i:
+	var size := CELLS * _cell
+	return Vector2i(floori((p.x - _origin.x) / size), floori((p.z - _origin.y) / size))
+
+func _ensure_solid(at: Vector3, ring: int, budget: int) -> void:
+	var size := CELLS * _cell
+	var mid := _solid_key(at)
+	for dz in range(-ring, ring + 1):
+		for dx in range(-ring, ring + 1):
+			var k := mid + Vector2i(dx, dz)
+			if budget <= 0 or k.x < 0 or k.y < 0 or k.x * CELLS >= _nx - 1 or k.y * CELLS >= _nz - 1 or _solid.has(k):
+				continue
+			_solid[k] = _make_solid(k)
+			budget -= 1
+	if _solid.size() <= 49:
+		return
+	var keep := {}
+	for p in _pins + [at]:
+		var c := _solid_key(p)
+		for dz in range(-SOLID_RING, SOLID_RING + 1):
+			for dx in range(-SOLID_RING, SOLID_RING + 1):
+				keep[c + Vector2i(dx, dz)] = true
+	for k in _solid.keys():
+		if not keep.has(k):
+			_solid[k].queue_free()
+			_solid.erase(k)
+
+func _make_solid(k: Vector2i) -> Node3D:
+	var size := CELLS * _cell
+	var root := Node3D.new()
+	root.position = Vector3(_origin.x + k.x * size, 0, _origin.y + k.y * size)
+	var body := StaticBody3D.new()
+	body.set_meta("surface", "grass")
+	root.add_child(body)
+	# Height samples are one unit apart, so the shape is scaled evenly by the cell size.
+	var data := PackedFloat32Array()
+	data.resize((CELLS + 1) * (CELLS + 1))
+	for z in CELLS + 1:
+		for x in CELLS + 1:
+			data[z * (CELLS + 1) + x] = _sample(k.x * CELLS + x, k.y * CELLS + z) / _cell
+	var shape := HeightMapShape3D.new()
+	shape.map_width = CELLS + 1
+	shape.map_depth = CELLS + 1
+	shape.map_data = data
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.scale = Vector3.ONE * _cell
+	col.position = Vector3(size * 0.5, 0, size * 0.5)
+	body.add_child(col)
+	var trunks := StaticBody3D.new()
+	trunks.set_meta("surface", "wood")
+	root.add_child(trunks)
+	for tree in _trees_in(Rect2(root.position.x, root.position.z, size, size)):
+		var xf: Transform3D = tree[0]
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.22 * xf.basis.get_scale().x
+		cyl.height = 5.0
+		var trunk := CollisionShape3D.new()
+		trunk.shape = cyl
+		trunk.position = xf.origin - root.position + Vector3(0, 2.4, 0)
+		trunks.add_child(trunk)
+	add_child(root)
+	return root
+
+func _add_walls() -> void:
+	var r := extent()
+	var walls := StaticBody3D.new()
+	walls.name = "Boundary"
+	for side in [[r.position.x, r.get_center().y, 2.0, r.size.y], [r.end.x, r.get_center().y, 2.0, r.size.y],
+			[r.get_center().x, r.position.y, r.size.x, 2.0], [r.get_center().x, r.end.y, r.size.x, 2.0]]:
+		var box := BoxShape3D.new()
+		box.size = Vector3(side[2], 2000.0, side[3])
+		var col := CollisionShape3D.new()
+		col.shape = box
+		col.position = Vector3(side[0], 1000.0, side[1])
+		walls.add_child(col)
+	add_child(walls)
+
+# ------------------------------------------------------------------ vegetation
+
+## Keeps the tiles within `reach` of `at`, making at most `budget` new ones.
+func _stream(tiles: Dictionary, at: Vector3, size: float, reach: float, make: Callable, budget: int) -> void:
+	var here := Vector2(at.x, at.z)
+	var mid := Vector2i((here / size).floor())
+	var n := ceili(reach / size)
+	for dz in range(-n, n + 1):
+		for dx in range(-n, n + 1):
+			var k := mid + Vector2i(dx, dz)
+			if budget <= 0 or tiles.has(k) or here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) > reach:
+				continue
+			var node: Node3D = make.call(Rect2(Vector2(k) * size, Vector2(size, size)))
+			add_child(node)
+			tiles[k] = node
+			budget -= 1
+	for k in tiles.keys():
+		if here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) > reach + size:
+			tiles[k].queue_free()
+			tiles.erase(k)
+
+func _cleared(x: float, z: float) -> bool:
+	for p in _pins:
+		if Vector2(x - p.x, z - p.z).length_squared() < CLEARING * CLEARING:
+			return true
+	return false
+
+## Random placement that is the same on every visit: one chance per cell of a world grid.
+func _scatter(area: Rect2, cell: float, salt: int, each: Callable) -> void:
+	var rng := RandomNumberGenerator.new()
+	var inside := extent()
+	for j in range(floori(area.position.y / cell), floori(area.end.y / cell)):
+		for i in range(floori(area.position.x / cell), floori(area.end.x / cell)):
+			rng.seed = hash(Vector3i(i, j, salt))
+			var x := (i + rng.randf()) * cell
+			var z := (j + rng.randf()) * cell
+			if inside.has_point(Vector2(x, z)):
+				each.call(x, z, rng)
+
+## [transform, species] for each tree standing in `area`.
+func _trees_in(area: Rect2) -> Array:
+	var out: Array = []
+	_scatter(area, TREE_CELL, 7, func(x: float, z: float, rng: RandomNumberGenerator):
+		# A few lone trees in the meadows.
+		if rng.randf() > maxf(forest_at(x, z) * 0.9, 0.006) or slope_at(x, z) > 1.1 or _cleared(x, z):
+			return
+		var pick := rng.randf()
+		var species := 0 if pick < 0.55 else (1 if pick < 0.93 else 2)
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.1, 2.1))
+		out.append([Transform3D(basis, Vector3(x, height_at(x, z) - 0.1, z)), species]))
+	return out
+
+func _multi(mesh: Mesh, xforms: Array, offset: Vector3) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		var xf: Transform3D = xforms[i]
+		xf.origin -= offset
+		mm.set_instance_transform(i, xf)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	return mmi
+
+func _load_meshes() -> void:
+	if not _tree_kinds.is_empty():
+		return
+	for tree_name in ["fir_a", "fir_b", "fir_amber"]:
+		var scene: Node = load("res://assets/trees/%s.glb" % tree_name).instantiate()
+		var full: Mesh = null
+		var far: Mesh = null
+		for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			if mi.name.ends_with("_lod"):
+				far = mi.mesh
+			else:
+				full = mi.mesh
+		_tree_kinds.append([full, far if far else full])
+		scene.free()
+	var tuft: Node = load("res://assets/realism_props/grass_tuft_upright.glb").instantiate()
+	_grass_mesh = (tuft.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	tuft.free()
+
+func _make_trees(area: Rect2) -> Node3D:
+	_load_meshes()
+	var root := Node3D.new()
+	var centre := area.get_center()
+	root.position = Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
+	var by_species: Array = [[], [], []]
+	for tree in _trees_in(area):
+		by_species[tree[1]].append(tree[0])
+	for s in by_species.size():
+		if by_species[s].is_empty():
+			continue
+		var mmi := _multi(_tree_kinds[s][1], by_species[s], root.position)
+		mmi.set_meta("species", s)
+		root.add_child(mmi)
+	root.set_meta("full", false)
+	return root
+
+## Swaps whole tiles between the detailed and distant tree meshes.
+func _update_tree_detail(at: Vector3) -> void:
+	for tile: Node3D in _trees.values():
+		var full := Vector2(at.x - tile.position.x, at.z - tile.position.z).length() < TREE_FULL
+		if full == tile.get_meta("full"):
+			continue
+		tile.set_meta("full", full)
+		for mmi: MultiMeshInstance3D in tile.get_children():
+			mmi.multimesh.mesh = _tree_kinds[mmi.get_meta("species")][0 if full else 1]
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if full else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _make_grass(area: Rect2) -> Node3D:
+	_load_meshes()
+	var centre := area.get_center()
+	var offset := Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
+	var xforms: Array = []
+	_scatter(area, GRASS_CELL, 11, func(x: float, z: float, rng: RandomNumberGenerator):
+		# Thinner under the trees, none on rock faces.
+		if rng.randf() < forest_at(x, z) * 0.65 or slope_at(x, z) > 1.2:
+			return
+		var s := rng.randf_range(1.6, 3.2)
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.2), s))
+		xforms.append(Transform3D(basis, Vector3(x, height_at(x, z) - 0.02, z))))
+	var mmi := _multi(_grass_mesh, xforms, offset)
+	mmi.position = offset
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = GRASS_RANGE + GRASS_TILE
+	return mmi

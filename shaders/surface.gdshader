@@ -19,6 +19,12 @@ uniform sampler2D detail : hint_default_white, filter_linear_mipmap, repeat_enab
 uniform float detail_scale = 0.5;   // repeats per metre
 uniform float detail_mix : hint_range(0.0, 1.0) = 1.0;
 uniform bool world_space = true;    // false: object space (moving or instanced props)
+uniform bool slope_blend = false;
+uniform sampler2D rock_detail : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec4 rock_tint : source_color = vec4(0.43, 0.41, 0.38, 1.0);
+uniform float rock_detail_scale = 0.19;
+uniform float rock_start_degrees : hint_range(0.0, 89.0) = 34.0;
+uniform float rock_full_degrees : hint_range(1.0, 90.0) = 53.0;
 uniform sampler2D grime_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float grime : hint_range(0.0, 1.0) = 0.5;
 uniform float streaks : hint_range(0.0, 1.0) = 0.5;
@@ -60,13 +66,44 @@ vec3 texel(sampler2D t, vec2 uv) {
 	return textureGrad(t, q, dFdx(uv) * bias, dFdy(uv) * bias).rgb;
 }
 
-vec3 tri(sampler2D t, vec3 p, vec3 n, float s) {
+vec3 triplanar_weights(vec3 n) {
 	vec3 b = pow(abs(n), vec3(4.0));
-	b /= max(b.x + b.y + b.z, 1e-4);
+	return b / max(b.x + b.y + b.z, 1e-4);
+}
+
+vec3 tri(sampler2D t, vec3 p, vec3 n, float s) {
+	vec3 b = triplanar_weights(n);
 	// Image up = world up on walls, so brick courses and streaks run the right way.
 	vec3 x = texel(t, vec2(p.z, -p.y) * s);
 	vec3 y = texel(t, p.xz * s);
 	vec3 z = texel(t, vec2(p.x, -p.y) * s);
+	return x * b.x + y * b.y + z * b.z;
+}
+
+vec3 rock_patch(vec2 uv, vec2 dx, vec2 dy, float seed) {
+	float angle = seed * 2.39996;
+	float c = cos(angle);
+	float s = sin(angle);
+	float scale = mix(0.85, 1.35, fract(seed * 0.618034));
+	mat2 transform = mat2(vec2(c, s), vec2(-s, c)) * scale;
+	vec2 offset = fract(seed * vec2(0.754878, 0.569840));
+	return textureGrad(rock_detail, transform * uv + offset, transform * dx, transform * dy).rgb;
+}
+
+vec3 rock_texel(vec2 uv, float variation) {
+	// Derivatives exclude the patch index so rotation changes do not blur the mip.
+	vec2 dx = dFdx(uv) * 0.73;
+	vec2 dy = dFdy(uv) * 0.73;
+	float patch = floor(variation);
+	float blend = smoothstep(0.15, 0.85, fract(variation));
+	return mix(rock_patch(uv, dx, dy, patch), rock_patch(uv, dx, dy, patch + 1.0), blend);
+}
+
+vec3 rock_triplanar(vec3 p, vec3 n, float variation) {
+	vec3 b = triplanar_weights(n);
+	vec3 x = rock_texel(vec2(p.z, -p.y) * rock_detail_scale, variation);
+	vec3 y = rock_texel(p.xz * rock_detail_scale, variation + 19.0);
+	vec3 z = rock_texel(vec2(p.x, -p.y) * rock_detail_scale, variation + 37.0);
 	return x * b.x + y * b.y + z * b.z;
 }
 
@@ -82,6 +119,16 @@ void fragment() {
 
 	// Large blotches of dirt and damp: the grime mask at ~9 m scale.
 	float blot = tri(grime_tex, tp_pos, tp_n, 0.11).r;
+	if (slope_blend) {
+		float up = normalize(w_n).y;
+		float start = cos(radians(rock_start_degrees));
+		float full = cos(radians(max(rock_full_degrees, rock_start_degrees + 1.0)));
+		float rock = 1.0 - smoothstep(full, start, up);
+		vec3 stone = rock_triplanar(tp_pos, tp_n, blot * 8.0);
+		stone = rock_tint.rgb * max(vec3(0.0), 1.0 + (stone - 0.5) * 2.7);
+		col = mix(col, stone, rock);
+	}
+
 	float g = mix(1.0, 0.62 + 0.38 * blot, grime);
 
 	// Water streaks run down vertical faces; a stretched lookup of the same mask.

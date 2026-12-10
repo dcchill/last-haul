@@ -6,7 +6,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_test_disabled, fog_disabled;
 
 uniform sampler2D scope_tex : filter_linear;
-// 0 passive backup glass, 1 digital, 2 white hot, 3 black hot, 4 heat gradient
+// 0 passive backup glass, 1 digital, 2 white hot, 3 black hot, 4 heat gradient, 5 night vision
 uniform int mode = 1;
 uniform float ambient_c = 15.0;
 uniform float floor_c = 12.0;
@@ -16,6 +16,10 @@ uniform float bloom = 0.0;
 // Optic damage: grain, lost clarity, imaging dropout.
 uniform float noise = 0.0;
 uniform float blur = 0.0;
+// Thermal only: patches of the background that read warmer than they are.
+uniform float clutter = 0.0;
+// The mode marks belong to the M-77's four-mode optic.
+uniform float mode_marks = 1.0;
 uniform float dropout = 0.0;
 // 0 -> 1 while the display starts up.
 uniform float startup = 1.0;
@@ -82,6 +86,23 @@ void fragment() {
 			// Digital day channel: a little sensor gain, slightly flat colour, faint grain.
 			col = mix(v, vec3(l), 0.18) * 1.3 + vec3(grain) * (0.015 + noise * 0.4) * (l + 0.05);
 		}
+	} else if (mode == 5) {
+		// Night vision: amplified light in one tone. A bright source blooms and washes the frame.
+		float l = dot(texture(scope_tex, uv).rgb, vec3(0.2126, 0.7152, 0.0722));
+		float glare = 0.0;
+		for (int i = 0; i < 9; i++) {
+			vec2 at = vec2(0.5) + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * 0.18;
+			glare += smoothstep(0.25, 1.2, dot(texture(scope_tex, at).rgb, vec3(0.2126, 0.7152, 0.0722)));
+		}
+		glare /= 9.0;
+		float lit = 1.0 - exp(-l * 14.0);
+		float halo = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float a = float(i) * 0.785398;
+			halo += smoothstep(0.6, 2.0, dot(texture(scope_tex, uv + vec2(cos(a), sin(a)) * texel * 10.0).rgb, vec3(0.333)));
+		}
+		lit = clamp(lit + halo * 0.12 + glare * 0.8 + grain * (0.16 - lit * 0.08), 0.0, 1.0);
+		col = vec3(0.12, 1.0, 0.28) * lit * lit * 0.8 + vec3(0.9) * glare * 0.35;
 	} else {
 		float t = temp_at(uv);
 		if (blur > 0.0) {
@@ -98,6 +119,15 @@ void fragment() {
 				halo += step(FIRE_C, temp_at(uv + vec2(cos(a), sin(a)) * texel * 9.0));
 			}
 			lvl = max(lvl, halo / 8.0 * bloom);
+		}
+		if (clutter > 0.0) {
+			// Soft-edged blobs: value noise, so they read as warm ground and not as dead pixels.
+			vec2 p = uv * 14.0;
+			vec2 cell = floor(p);
+			vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+			float n = mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), f.x),
+					mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), f.x), f.y);
+			lvl = max(lvl, smoothstep(0.55, 0.85, n) * 0.4 * clutter * 8.0);
 		}
 		lvl = clamp(lvl + grain * (0.035 + noise), 0.0, 1.0);
 		if (mode == 2) col = vec3(lvl);
@@ -123,7 +153,7 @@ void fragment() {
 		ret = max(ret, step(abs(UV.y - 0.5 - k), w) * step(d.x, 0.012 - float(i) * 0.002));
 	}
 	col = mix(col, vec3(0.0), ret * 0.9);
-	if (mode > 0) {
+	if (mode > 0 && mode_marks > 0.5) {
 		// Mode marks along the top: the selected one is solid.
 		for (int i = 0; i < 4; i++) {
 			vec2 c = vec2(0.455 + float(i) * 0.03, 0.15);

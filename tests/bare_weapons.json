@@ -2,11 +2,38 @@
  "smg_vektor_m45": {
   "weight": 2.7,
   "weapon": {
-   "slot": "primary", "caliber": "45", "mode": "auto", "rpm": 680, "damage": 42, "mag": 25,
-   "reload": 2.0, "reload_empty": 2.6, "reload_style": "mag",
-   "recoil_v": 0.85, "recoil_h": 0.55, "recoil_recover": 6.0,
-   "spread_hip": 2.4, "spread_ads": 0.55, "spread_move": 1.2, "bloom": 0.12,
-   "ads_time": 0.18, "ads_fov": 58, "noise": 42, "handling": 1.25, "model": "vektor_m45", "sound": "smg"
+   "slot": "primary",
+   "caliber": "45",
+   "mode": "auto",
+   "rpm": 680,
+   "damage": 42,
+   "mag": 25,
+   "reload": 2.0,
+   "reload_empty": 2.6,
+   "reload_style": "mag",
+   "recoil_v": 0.85,
+   "recoil_h": 0.55,
+   "recoil_recover": 6.0,
+   "spread_hip": 2.4,
+   "spread_ads": 0.55,
+   "spread_move": 1.2,
+   "bloom": 0.12,
+   "ads_time": 0.18,
+   "ads_fov": 58,
+   "noise": 42,
+   "handling": 1.25,
+   "model": "vektor_m45",
+   "sound": "smg",
+   "platform": "vektor",
+   "slots": [
+    "handguard",
+    "stock",
+    "optic",
+    "muzzle",
+    "under",
+    "side"
+   ],
+   "aim_drain": 1.2
   }
  },
  "smg_hornet": {
@@ -32,17 +59,20 @@
    "noise": 42,
    "handling": 1.25,
    "model": "smg",
-   "platform": "ar15",
+   "platform": "smg",
    "slots": [
+    "handguard",
+    "stock",
     "optic",
     "muzzle",
     "under",
     "side"
-   ]
+   ],
+   "aim_drain": 1.2
   }
  },
  "rifle_ak47": {
-  "weight": 4.3,
+  "weight": 3.4,
   "weapon": {
    "slot": "primary",
    "caliber": "762x39",
@@ -66,11 +96,34 @@
    "model": "ak47",
    "platform": "ak47",
    "slots": [
-    "optic",
-    "muzzle",
-    "under",
-    "side"
+    "handguard",
+    "stock",
+    "mount",
+    "grip",
+    "muzzle"
    ],
+   "aim_drain": 2.2,
+   "inertia_kg": 4.3,
+   "missing": {
+    "handguard": {
+     "recoil_v": 1.2,
+     "recoil_h": 1.4,
+     "handling": 0.85,
+     "ads_time": 1.1
+    },
+    "stock": {
+     "recoil_v": 1.8,
+     "recoil_h": 1.8,
+     "spread_hip": 1.35,
+     "spread_ads": 2.0,
+     "ads_time": 1.3,
+     "handling": 0.9
+    }
+   },
+   "factory": {
+    "handguard": "part_ak_handguard_wood",
+    "stock": "part_ak_stock_wood"
+   },
    "sound": "ak",
    "cycle_action": true
   }
@@ -99,6 +152,7 @@
    "handling": 1.4,
    "model": "pistol",
    "platform": "pistol",
+   "aim_drain": 0.8,
    "slots": [
     "side"
    ]
@@ -129,6 +183,7 @@
    "handling": 0.95,
    "model": "shotgun",
    "platform": "shotgun",
+   "aim_drain": 2.0,
    "slots": [
     "optic",
     "side"
@@ -136,7 +191,7 @@
   }
  },
  "rifle_rem700": {
-  "weight": 3.9,
+  "weight": 3.0,
   "weapon": {
    "slot": "primary",
    "caliber": "762",
@@ -161,12 +216,28 @@
    "handling": 0.75,
    "model": "rem700",
    "sound": "rifle",
-   "platform": "ar15",
+   "platform": "bolt",
    "slots": [
+    "stock",
     "optic",
     "muzzle",
     "under"
-   ]
+   ],
+   "aim_drain": 3.0,
+   "inertia_kg": 3.9,
+   "missing": {
+    "stock": {
+     "recoil_v": 1.8,
+     "recoil_h": 1.8,
+     "spread_hip": 1.35,
+     "spread_ads": 2.0,
+     "ads_time": 1.3,
+     "handling": 0.9
+    }
+   },
+   "factory": {
+    "stock": "part_bolt_stock_wood"
+   }
   }
  }
 }

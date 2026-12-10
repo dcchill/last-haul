@@ -105,6 +105,9 @@ static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Col
 			ci.draw_rect(Rect2(c - Vector2(m * 0.5, m * 0.8), Vector2(m, m * 1.6)), col)
 			ci.draw_rect(Rect2(c - Vector2(m * 0.25, m), Vector2(m * 0.5, m * 0.25)), col)
 
+const PLATFORM_NAME := {"ak47": "AK-47", "ar15": "M4/M16", "galil": "Galil", "vektor": "Vektor M45", "smg": "K-45",
+	"bolt": "Model 700", "shotgun": "Farmhand", "pistol": "P9", "parallax": "M-77"}
+
 ## Multi-line description for the detail panel.
 static func describe(s: ItemStack) -> String:
 	var d := s.def()
@@ -126,12 +129,18 @@ static func describe(s: ItemStack) -> String:
 		if rs != "":
 			lines.append(rs)
 	if d.has("part"):
-		lines.append("%s · fits M4 and M16" % WeaponParts.LABEL[d.part.slot])
+		var guns: Array = []
+		for p in [d.part.platform] + d.part.get("also", []):
+			guns.append(PLATFORM_NAME.get(p, p))
+		lines.append("%s · fits %s" % [WeaponParts.LABEL[d.part.slot], ", ".join(guns)])
 		if not d.part.get("opens", []).is_empty():
 			lines.append("Opens: " + ", ".join(d.part.opens.map(func(o): return WeaponParts.LABEL[o])))
-		var fx := WeaponParts.describe_mods(d.part.mods)
+		var fx := WeaponStats.describe(d.part.get("mods", {}))
 		if fx != "":
 			lines.append(fx)
+		lines.append_array(WeaponStats.describe_conditions(d.part))
+		if d.part.has("durability"):
+			lines.append("Wear %d/%d shots%s" % [ceili(s.durability), int(d.part.durability), " · spent" if WeaponStats.depleted(s) else ""])
 	if d.has("ammo"):
 		var a: Dictionary = d.ammo
 		lines.append("Damage %d%s · Penetration %d · Effective to ~%d m" % [int(a.damage), (" ×%d pellets" % int(a.pellets)) if int(a.pellets) > 1 else "", int(a.pen), int(a.falloff[0])])

@@ -59,18 +59,19 @@ func districts() -> Array:
 ## open concrete and steel otherwise flatten into one dark mass.
 func _environment() -> void:
 	super._environment()
-	var late: bool = conditions.get("time", "day") == "dusk"
-	var sun := get_node("Sun") as DirectionalLight3D
-	sun.rotation_degrees = Vector3(-26, -154, 0) if not late else Vector3(-9, -112, 0)
-	sun.light_energy *= 1.45
-	sun.light_color = sun.light_color.lerp(Color(1.0, 0.86, 0.66), 0.35)
 	for child in get_children():
 		if child is WorldEnvironment:
 			var env: Environment = (child as WorldEnvironment).environment
 			env.tonemap_exposure = 1.18
 			env.adjustment_contrast = 1.1
-			env.ambient_light_energy *= AMBIENT_GAIN[int(late)]
-	grade.base_ambient *= AMBIENT_GAIN[int(late)]
+
+func sun_height() -> float:
+	return 0.68
+
+func adjust_look(look: Dictionary, late: float) -> void:
+	look.sun_energy *= 1.45
+	look.sun_color = (look.sun_color as Color).lerp(Color(1.0, 0.86, 0.66), 0.35 * smoothstep(0.1, 0.5, look.sun_energy))
+	look.ambient *= lerpf(AMBIENT_GAIN[0], AMBIENT_GAIN[1], late)
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	name = "ZoneTerminal"

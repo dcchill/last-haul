@@ -1,0 +1,34 @@
+{
+  "id": "bait_shop",
+  "name": "Roadside bait shop",
+  "materials": {"exterior": "pbr_planks_blue", "interior": "pbr_planks_bare", "floor": "pbr_planks_grey"},
+  "levels": [
+    {
+      "height": 3.0,
+      "rooms": [
+        {"purpose": "shop", "rect": [0, 0, 7, 6]},
+        {"purpose": "storeroom", "rect": [7, 0, 11, 3.5], "floor_material": "pbr_concrete_grey"},
+        {"purpose": "office", "rect": [7, 3.5, 11, 6]}
+      ],
+      "doors": [
+        {"at": [3.5, 6]},
+        {"at": [7, 1.75]},
+        {"at": [7, 4.75]},
+        {"at": [11, 1.75]}
+      ],
+      "windows": [
+        {"at": [1.3, 6], "width": 1.6},
+        {"at": [5.7, 6], "width": 1.6},
+        {"at": [0, 3]},
+        {"at": [9, 6], "width": 1.2}
+      ]
+    }
+  ],
+  "roofs": [{"kind": "gable", "pitch": 24, "overhang": 0.5}],
+  "structures": [
+    {"kind": "porch", "at": [0, 7.15], "y": 0.08, "length": 7, "width": 2.0, "height": 0.1},
+    {"kind": "column", "at": [0.15, 8.0], "width": 0.15, "height": 2.7},
+    {"kind": "column", "at": [6.85, 8.0], "width": 0.15, "height": 2.7},
+    {"kind": "awning", "at": [0, 7.1], "y": 2.8, "length": 7, "width": 2.1, "height": 0.08}
+  ]
+}

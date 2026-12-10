@@ -34,6 +34,39 @@ static func retire_items(d: Dictionary) -> Dictionary:
 			out["items"][n] = int(out["items"].get(n, 0)) + int(carried["items"][n])
 	return out
 
+## v7 made the AK's wooden furniture and the Model 700's stock into parts, and made the AK's
+## accessories need something to sit on. Walks the whole save (stash, loadout, containers, bunker)
+## and gives every saved gun what it had before, plus the rail part a fitted accessory now needs.
+## Nothing already fitted is moved or removed.
+static func fit_new_furniture(value: Variant) -> void:
+	if value is Array:
+		for v in value:
+			fit_new_furniture(v)
+		return
+	if not value is Dictionary:
+		return
+	for v in value.values():
+		fit_new_furniture(v)
+	var parts: Variant = value.get("parts")
+	if not parts is Dictionary:
+		return
+	var id := String(value.get("id", ""))
+	var give := {}
+	if id == "rifle_ak47":
+		give = {"handguard": "part_ak_handguard_wood", "stock": "part_ak_stock_wood"}
+		if parts.has("under") or parts.has("side"):
+			give.handguard = "part_ak_handguard_short"
+		if parts.has("optic"):
+			give["mount"] = "part_ak_railed_cover"
+	elif id == "rifle_rem700":
+		give = {"stock": "part_bolt_stock_wood"}
+	for slot in give:
+		if not parts.has(slot):
+			var part := {"id": give[slot], "count": 1}
+			if bool(value.get("fir", false)):
+				part["fir"] = true
+			parts[slot] = part
+
 ## v5 gave survivors a background and traits. Builds a valid one for an older save. The seed
 ## comes from the save itself, so loading it again before saving gives the same survivor. It
 ## leaves out traits that change starting HELIX or injuries, so nothing earned is altered.

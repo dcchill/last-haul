@@ -172,11 +172,17 @@ func set_level_properties(id: String, label: String, elevation: float, height: f
 	return commit(next)
 
 func add_stair(kind: String, destination: String, position: Vector2, yaw: float, slab_ids: Array) -> bool:
+	return _add_circulation(kind, destination, position, yaw, slab_ids, {"width":1.4,"tread":0.3,"riser":0.18}, "stair_")
+
+func add_shaft(destination: String, position: Vector2, yaw: float) -> bool:
+	return _add_circulation("elevator_shaft", destination, position, yaw, [], {"width":2.0,"depth":2.0}, "shaft_")
+
+func _add_circulation(kind: String, destination: String, position: Vector2, yaw: float, slab_ids: Array, parameters: Dictionary, prefix: String) -> bool:
 	var next := document.duplicate(true)
-	var id := uid(next,"stair_")
+	var id := uid(next,prefix)
 	next.circulation.append({"id":id,"kind":kind,"from_level_id":level_id,"to_level_id":destination,
 		"slab_ids":slab_ids.duplicate(),"transform":{"position":[position.x,item(level_id).elevation,position.y],"rotation_degrees":[0,yaw,0]},
-		"parameters":{"width":1.4,"tread":0.3,"riser":0.18}})
+		"parameters":parameters})
 	if not commit(next): return false
 	select([id])
 	return true
@@ -311,6 +317,31 @@ func add_plate(room_id: String, ceiling: bool) -> bool:
 	for p in polygon(room): points.append([p.x,p.y])
 	next[group].append({"id":uid(next,"ceiling_" if ceiling else "floor_"),"level_id":room.level_id,
 		"room_id":room_id,"polygon":points,"holes":[],"thickness":0.1 if ceiling else 0.15})
+	return commit(next)
+
+func add_plate_hole(id: String, a: Vector2, b: Vector2) -> bool:
+	var plate := item(id)
+	if not plate.has("holes") or plate.level_id != level_id:
+		return fail("Select a floor or ceiling on the current level.")
+	a = snap(a)
+	b = snap(b)
+	var rect := Rect2(a,b-a).abs()
+	if rect.size.x < EPS or rect.size.y < EPS: return fail("Draw a nonzero opening.")
+	var h := PackedVector2Array([rect.position,rect.position+Vector2(rect.size.x,0),rect.end,rect.position+Vector2(0,rect.size.y)])
+	var outline := PackedVector2Array()
+	for p: Array in plate.polygon: outline.append(Vector2(p[0],p[1]))
+	if not Geometry2D.clip_polygons(h,outline).is_empty(): return fail("Opening must lie within the selected plate.")
+	var next := document.duplicate(true)
+	var points: Array = []
+	for p: Vector2 in h: points.append([p.x,p.y])
+	item(id,next).holes.append(points)
+	return commit(next)
+
+func remove_last_plate_hole(id: String) -> bool:
+	var next := document.duplicate(true)
+	var plate := item(id,next)
+	if not plate.has("holes") or plate.holes.is_empty(): return fail("Selected plate has no manual openings.")
+	plate.holes.pop_back()
 	return commit(next)
 
 func add_envelope(kind: String) -> bool:

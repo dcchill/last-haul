@@ -4,12 +4,14 @@ extends RefCounted
 ## A part definition says which slot it goes in, what it opens, blocks and needs, and how it changes
 ## the weapon's stats. Weapons without `slots` are untouched by everything here.
 
-const LABEL := {"barrel": "Barrel", "handguard": "Handguard", "stock": "Stock", "rear": "Rear sight",
-	"optic": "Optic", "muzzle": "Muzzle", "under": "Under rail", "side": "Side rail"}
+const LABEL := {"barrel": "Barrel", "handguard": "Handguard", "stock": "Stock", "mount": "Scope mount",
+	"grip": "Pistol grip", "rear": "Rear sight", "optic": "Optic", "cheek": "Cheek rest", "muzzle": "Muzzle",
+	"under": "Under rail", "side": "Side rail", "cover": "Rail cover", "module": "Stabiliser", "sensor": "Sensor"}
 ## Slots in the order they are built, shown and have their effects applied.
-const ORDER := ["barrel", "handguard", "stock", "rear", "optic", "muzzle", "under", "side"]
+const ORDER := ["barrel", "handguard", "stock", "mount", "grip", "rear", "optic", "cheek", "muzzle", "under", "side", "cover",
+	"module", "sensor"]
 ## Need a bench: only swapped in the hub.
-const BENCH := ["barrel", "handguard", "stock"]
+const BENCH := ["barrel", "handguard", "stock", "mount", "grip", "module", "sensor"]
 const FIELD_TIME := 2.0
 const FIELD_NOISE := 5.0
 ## Extra aimed spread, in degrees, with nothing usable to aim through.
@@ -171,6 +173,21 @@ static func sight_kind(s: ItemStack) -> String:
 static func integrated_optic(s: ItemStack) -> Dictionary:
 	return s.def().get("weapon", {}).get("optic", {}) if s != null else {}
 
+## The electronics of whatever scope is in use: a fitted night-vision or thermal sight, or the optic
+## built into the weapon (improved by a sensor module). Empty for plain glass.
+static func electronic_optic(s: ItemStack) -> Dictionary:
+	if s == null:
+		return {}
+	var fitted := _find(s, "optic")
+	if fitted != null:
+		return part_of(fitted).get("device", {}).get("optic", {})
+	var out := integrated_optic(s)
+	var sensor := _find(s, "sensor")
+	if sensor != null and not out.is_empty():
+		out = out.duplicate()
+		out["enhance"] = part_of(sensor).get("device", {}).get("enhance", {})
+	return out
+
 ## Fixed magnification steps of an integrated optic, low to high. Empty means a smooth range.
 static func zoom_steps(s: ItemStack) -> Array:
 	var steps: Array = integrated_optic(s).get("zoom_steps", [])
@@ -198,19 +215,17 @@ static func bipod_braced(s: ItemStack, crouching: bool, grounded: bool, speed: f
 static func has_barrel(s: ItemStack) -> bool:
 	return not "barrel" in slots(s) or s.parts.has("barrel")
 
-## The weapon block with every fitted part, and every missing one, applied.
-static func effective(s: ItemStack) -> Dictionary:
+## The weapon block with every fitted part, and every missing one, applied (passive effects only;
+## pass `state` for conditional ones, see WeaponStats.conditional).
+static func effective(s: ItemStack, state := {}) -> Dictionary:
 	var base: Dictionary = s.def().get("weapon", {})
 	if not base.has("slots"):
 		return base
-	var w := base.duplicate()
-	for slot in ORDER:
-		var mods: Dictionary = part_of(s.parts[slot]).get("mods", {}) if s.parts.has(slot) else base.get("missing", {}).get(slot, {})
-		for k in mods:
-			w[k] = float(w.get(k, 1.0)) * float(mods[k])
-	# An integrated suppressor stays on whatever is fitted; there is no muzzle slot for a second one.
-	w["suppressed"] = bool(base.get("suppressed", false)) or (s.parts.has("muzzle") and bool(part_of(s.parts.muzzle).get("suppressed", false)))
-	return w
+	return WeaponStats.build(base, s.parts, state)
+
+## How long fitting or removing this part takes in the field.
+static func swap_time(part: ItemStack) -> float:
+	return float(part_of(part).get("time", FIELD_TIME))
 
 ## Projectile damage multiplier for a weapon whose definition states its own base damage ("damage",
 ## meaning with its caliber's default round). Ammunition, armor and hit zones keep working on top:
@@ -229,15 +244,6 @@ static func signature(s: ItemStack) -> String:
 	var out := String(s.def().get("weapon", {}).get("model", ""))
 	for slot in ORDER:
 		if s.parts.has(slot):
-			out += "|" + String(s.parts[slot].id)
+			var p: ItemStack = s.parts[slot]
+			out += "|" + p.id + ("!" if WeaponStats.depleted(p) else "") + ("@" + p.finish if p.finish != "" else "")
 	return out
-
-## "Recoil -8%, aim time +5%" for a part's effects.
-static func describe_mods(mods: Dictionary) -> String:
-	var names := {"recoil_v": "Recoil", "recoil_h": "Sideways recoil", "spread_ads": "Aimed spread", "spread_hip": "Hip spread",
-		"spread_move": "Moving spread", "ads_time": "Aim time", "handling": "Handling", "noise": "Noise", "ads_fov": "Aimed view"}
-	var out := []
-	for k in names:
-		if mods.has(k) and absf(float(mods[k]) - 1.0) > 0.004:
-			out.append("%s %+d%%" % [names[k], roundi((float(mods[k]) - 1.0) * 100.0)])
-	return ", ".join(out)

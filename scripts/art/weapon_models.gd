@@ -54,6 +54,9 @@ static func build_stack(s: ItemStack) -> Node3D:
 	# Modules built into the receiver (the M-77's thermal scope): always fitted, at their mount.
 	var integrated: Dictionary = base.get("integrated", {})
 	for model in integrated:
+		# A fitted sensor module is the scope, so the built-in one comes off.
+		if s.parts.has("sensor"):
+			break
 		var meta := _module(set_name, String(model))
 		if not meta.is_empty():
 			use.append([meta, String(model), _side_to_weapon(mounts[integrated[model]]) if mounts.has(integrated[model]) else Vector3.ZERO, set_name])
@@ -63,13 +66,13 @@ static func build_stack(s: ItemStack) -> Node3D:
 		var fitted := WeaponParts.part_of(s.parts[slot])
 		var part: String = fitted.model
 		# A part borrowed from another family (AR-15 optics on a Galil) keeps its own model.
-		var folder := set_name
+		var folder := String(fitted.get("set", set_name))
 		if _module(folder, part).is_empty():
 			folder = String(fitted.platform)
 		var meta := _module(folder, part)
 		if meta.is_empty():
 			continue
-		use.append([meta, part, _side_to_weapon(mounts[slot]) if mounts.has(slot) else Vector3.ZERO, folder])
+		use.append([meta, part, _seat(meta, mounts, slot), folder, s.parts[slot].finish])
 		mounts.merge(meta.mounts, true)
 		var extra: Dictionary = meta.get("companion", {})
 		if not extra.is_empty() and mounts.has(extra.mount):
@@ -90,29 +93,35 @@ static func build_stack(s: ItemStack) -> Node3D:
 	var moving := {"Magazine": "Mag", "ChargingHandle": "Action", "Trigger": "Trigger"}
 	var marks := {}
 	for u in use:
-		var ps := load(MODULE_DIR % [u[3], u[1]] + ".glb") as PackedScene
+		var ps := _scene(MODULE_DIR % [u[3], u[1]] + ".glb")
 		var scene := ps.instantiate()
 		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
-		if String(u[1]).begins_with("scope_") and not holders.has("Optic"):
+		var is_optic := String(u[1]).begins_with("scope_") or bool(u[0].get("optic", false))
+		if is_optic and not holders.has("Optic"):
 			holders["Optic"] = Node3D.new()
 			holders["Optic"].name = "Optic"
 			holders["Optic"].position = at
 			if u[0].has("lens_radius"):
 				holders["Optic"].set_meta("lens_radius", float(u[0].lens_radius))
 			root.add_child(holders["Optic"])
-		for node_name in u[0].nodes:
-			var src := scene.find_child(node_name, true, false) as MeshInstance3D
-			if src == null or node_name in hidden:
+		var whole: bool = u[0].nodes is String
+		var turn := _turn(u[0], u[2])
+		for src in _sources(scene, u[0].nodes):
+			var node_name := String(src.name)
+			if not whole and node_name in hidden:
 				continue
-			var xf := _relative_xf(src, scene)
-			var holder: Node3D = holders[moving.get(node_name, "Optic" if String(u[1]).begins_with("scope_") else "Body")]
-			if moving.has(node_name):
+			var xf := turn * _relative_xf(src, scene)
+			var holder: Node3D = holders["Optic" if is_optic else ("Body" if whole else moving.get(node_name, "Body"))]
+			if not whole and moving.has(node_name):
 				holder.position = at + xf.origin
 			var m := MeshInstance3D.new()
 			m.name = "Mesh"
 			m.mesh = src.mesh
 			m.transform = Transform3D(xf.basis, at + xf.origin - holder.position)
 			_matte(m)
+			_finish(m, String(u[4]) if u.size() > 4 else "")
+			_clear_glass(m, String(u[0].get("see_through", "")))
+			_open_tube(m, u[0].get("open_tube", []))
 			holder.add_child(m)
 		scene.free()
 		for k in u[0].markers:
@@ -132,21 +141,40 @@ static func build_stack(s: ItemStack) -> Node3D:
 	root.set_meta("real", String(base.real))
 	return root
 
-## A single-piece gun with attachments bolted to the "mounts" in its asset JSON. Each part
-## keeps its own platform's model.
+## A single-piece gun with attachments bolted to its mounts. Each part keeps its own model, hides
+## the furniture it replaces and may offer mounts to the parts after it (a handguard's rails).
 static func _build_with_add_ons(s: ItemStack, set_name: String) -> Node3D:
 	var root := build(set_name)
-	var mounts: Dictionary = root.get_meta("mounts", _module(set_name, set_name).get("mounts", {}))
+	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()
+	var groups: Dictionary = WeaponStats.host("%s/%s" % [set_name, set_name]).get("groups", {})
+	var hidden := {}
+	# Factory furniture is a part of its own: an empty slot shows nothing, not the host's mesh.
+	for slot in s.def().weapon.get("factory", {}):
+		hidden[slot] = true
 	for slot in WeaponParts.ORDER:
-		if not s.parts.has(slot) or not mounts.has(slot):
+		if not s.parts.has(slot):
 			continue
 		var part := WeaponParts.part_of(s.parts[slot])
-		var at := _side_to_weapon(mounts[slot])
-		var node := build_part(String(part.platform), String(part.model), part.get("hides", []))
+		var folder := String(part.get("set", part.platform))
+		var meta := _module(folder, String(part.model))
+		# A cheek rest or rail cover sits on top of furniture, it does not replace it.
+		if slot in ["handguard", "stock", "grip"]:
+			hidden[slot] = true
+		for group in meta.get("hides", []) + part.get("hides", []):
+			hidden[group] = true
+		if not meta.get("absolute", false) and not mounts.has(slot):
+			continue
+		if slot == "muzzle" and meta.get("seat", "") != "" and mounts.has(meta.seat):
+			hidden["muzzle"] = true
+		var at := _seat(meta, mounts, slot)
+		var node := build_part(folder, String(part.model), part.get("hides", []), s.parts[slot].finish)
 		node.name = "Optic" if slot == "optic" else "Part_" + String(slot)
-		node.position = at
+		node.transform = Transform3D(_turn(meta, at).basis, at + _side_to_weapon(meta.get("origin", [0, 0, 0])))
+		if meta.has("lens_radius"):
+			node.set_meta("lens_radius", float(meta.lens_radius))
 		root.add_child(node)
-		var marks: Dictionary = _module(String(part.platform), String(part.model)).get("markers", {})
+		mounts.merge(meta.get("mounts", {}), true)
+		var marks: Dictionary = meta.get("markers", {})
 		for k in marks:
 			# The scope's lens travels with the optic; everything else is the weapon's.
 			var parent: Node3D = node if k == "ScopeLens" else root
@@ -156,39 +184,195 @@ static func _build_with_add_ons(s: ItemStack, set_name: String) -> Node3D:
 				mk.name = k
 				parent.add_child(mk)
 			mk.position = _side_to_weapon(marks[k]) + (Vector3.ZERO if parent == node else at)
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		if hidden.has(mi.get_meta("group", "")) and groups.has(mi.get_meta("group", "")):
+			mi.get_parent().remove_child(mi)
+			mi.free()
 	# Without an optic the gun keeps its own sights (a bead stays a bead).
 	if s.parts.has("optic"):
 		root.set_meta("sight_kind", WeaponParts.sight_kind(s))
 	return root
+
+## Where a module goes: at its own place on the host, or on the mount for its slot. A muzzle device
+## screws on where the host's own one starts, if the host says where that is.
+static func _seat(meta: Dictionary, mounts: Dictionary, slot: String) -> Vector3:
+	if meta.get("absolute", false):
+		return Vector3.ZERO
+	var key := String(meta.get("seat", ""))
+	if key == "" or not mounts.has(key):
+		key = slot
+	return _side_to_weapon(mounts[key]) if mounts.has(key) else Vector3.ZERO
+
+## Side accessories are authored for a right-hand rail and turned over for a left-hand one.
+static func _turn(meta: Dictionary, at: Vector3) -> Transform3D:
+	if meta.get("mirror_side", false) and at.x < 0.0:
+		return Transform3D(Basis(Vector3.BACK, PI), Vector3.ZERO)
+	return Transform3D.IDENTITY
+
+## The meshes of a module: the named ones, or all of them for "*".
+static func _sources(scene: Node, nodes) -> Array:
+	if nodes is String:
+		return scene.find_children("*", "MeshInstance3D", true, false)
+	var out := []
+	for n in nodes:
+		var src := scene.find_child(n, true, false) as MeshInstance3D
+		if src != null:
+			out.append(src)
+	return out
+
+const FINISH_PATH := "res://assets/weapons/attachments/shared_materials/%s.tres"
+## Material names that take a finish; rubber, optics, steel and wood keep their own.
+const COATED := ["Polymer", "Anodized", "Olive", "Tan", "Worn", "Composite"]
+
+static func _finish(m: MeshInstance3D, finish: String) -> void:
+	if finish == "" or not ResourceLoader.exists(FINISH_PATH % finish):
+		return
+	var mat := load(FINISH_PATH % finish) as Material
+	for surface in m.mesh.get_surface_count():
+		var source := m.mesh.surface_get_material(surface)
+		if source != null and source.resource_name.begins_with("Attachment") and COATED.any(func(k): return source.resource_name.ends_with(k)):
+			m.set_surface_override_material(surface, mat)
+
+static var _scenes := {}
+
+## Weapon models are held once loaded. Released, they were read again on every draw, and each
+## fresh copy was aged texel by texel on the way in.
+static func _scene(path: String) -> PackedScene:
+	if not _scenes.has(path):
+		_scenes[path] = load(path) as PackedScene
+	return _scenes[path]
+
+## Dot and reflex sights are looked through: their glass becomes a faint tint.
+static func _clear_glass(m: MeshInstance3D, named: String) -> void:
+	if named == "":
+		return
+	for surface in m.mesh.get_surface_count():
+		var source := m.mesh.surface_get_material(surface)
+		if source != null and source.resource_name.contains(named):
+			m.set_surface_override_material(surface, _glass())
+
+static var _opened := {}
+
+## Removes a sight tube's end caps: faces across the barrel whose corners are all inside the bore.
+## `tube` is [axis height, bore radius] in the part's frame. The imported mesh is left as it is.
+static func _open_tube(m: MeshInstance3D, tube: Array) -> void:
+	if tube.size() < 2:
+		return
+	var source := m.mesh
+	if not _opened.has(source):
+		var axis := Vector2(0.0, float(tube[0]))
+		var bore := float(tube[1])
+		var xf := m.transform
+		var out := ArrayMesh.new()
+		for surface in source.get_surface_count():
+			var arrays := source.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vertices.size()))
+			var kept := PackedInt32Array()
+			for i in range(0, index.size(), 3):
+				var a := xf * vertices[index[i]]
+				var b := xf * vertices[index[i + 1]]
+				var c := xf * vertices[index[i + 2]]
+				var inside := [a, b, c].all(func(v: Vector3): return Vector2(v.x, v.y).distance_to(axis) <= bore)
+				if not (inside and absf((b - a).cross(c - a).normalized().z) > 0.9):
+					kept.append_array(index.slice(i, i + 3))
+			if kept.is_empty():
+				continue
+			arrays[Mesh.ARRAY_INDEX] = kept
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			var at := out.get_surface_count() - 1
+			out.surface_set_material(at, source.surface_get_material(surface))
+		_opened[source] = out
+	# Overrides are by surface, so they have to be carried to the copy by material.
+	var overrides := {}
+	for surface in source.get_surface_count():
+		if m.get_surface_override_material(surface) != null:
+			overrides[source.surface_get_material(surface)] = m.get_surface_override_material(surface)
+	m.mesh = _opened[source]
+	for surface in m.mesh.get_surface_count():
+		var material := m.mesh.surface_get_material(surface)
+		if overrides.has(material):
+			m.set_surface_override_material(surface, overrides[material])
+
+static var _glass_material: StandardMaterial3D
+
+static func _glass() -> StandardMaterial3D:
+	if _glass_material == null:
+		_glass_material = StandardMaterial3D.new()
+		_glass_material.resource_name = "SightGlass"
+		_glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_glass_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_glass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_glass_material.albedo_color = Color(0.3, 0.75, 0.7, 0.1)
+	return _glass_material
 
 static func _module(set_name: String, part: String) -> Dictionary:
 	var path := MODULE_DIR % [set_name, part]
 	if not _module_meta.has(path):
 		var ok := ResourceLoader.exists(path + ".glb") and FileAccess.file_exists(path + ".json")
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path + ".json")) if ok else null
-		_module_meta[path] = parsed if parsed is Dictionary else {}
+		var meta: Dictionary = parsed if parsed is Dictionary else {}
+		var extra: Dictionary = WeaponStats.host("%s/%s" % [set_name, part]).get("mounts", {})
+		if not meta.is_empty() and not extra.is_empty():
+			meta.mounts = (meta.get("mounts", {}) as Dictionary).merged(extra)
+		_module_meta[path] = meta
 	return _module_meta[path]
 
 ## One loose part, for its item model and icon.
-static func build_part(set_name: String, part: String, hides := []) -> Node3D:
+static func build_part(set_name: String, part: String, hides := [], finish := "") -> Node3D:
 	var root := Node3D.new()
 	var meta := _module(set_name, part)
 	if meta.is_empty():
 		return root
-	var scene := (load(MODULE_DIR % [set_name, part] + ".glb") as PackedScene).instantiate()
-	for node_name in meta.nodes:
-		if node_name in hides:
-			continue
-		var src := scene.find_child(node_name, true, false) as MeshInstance3D
-		if src == null:
+	var key := "%s/%s/%s/%s" % [set_name, part, ",".join(PackedStringArray(hides)), finish]
+	if _merged.has(key):
+		var whole := MeshInstance3D.new()
+		whole.name = "Mesh"
+		whole.mesh = _merged[key]
+		root.add_child(whole)
+		return root
+	var scene := _scene(MODULE_DIR % [set_name, part] + ".glb").instantiate()
+	for src in _sources(scene, meta.nodes):
+		if not meta.nodes is String and String(src.name) in hides:
 			continue
 		var m := MeshInstance3D.new()
 		m.mesh = src.mesh
 		m.transform = _relative_xf(src, scene)
 		_matte(m)
+		_finish(m, finish)
+		_clear_glass(m, String(meta.get("see_through", "")))
+		_open_tube(m, meta.get("open_tube", []))
 		root.add_child(m)
 	scene.free()
+	_merge(root, key)
 	return root
+
+static var _merged := {}
+
+## One mesh per loose part, a surface per material: the models are made of many small pieces,
+## and each would be a draw of its own.
+static func _merge(root: Node3D, key: String) -> void:
+	var tools := {}
+	for m: MeshInstance3D in root.get_children():
+		for surface in m.mesh.get_surface_count():
+			var material := m.get_surface_override_material(surface)
+			if material == null:
+				material = m.mesh.surface_get_material(surface)
+			if not tools.has(material):
+				tools[material] = SurfaceTool.new()
+			(tools[material] as SurfaceTool).append_from(m.mesh, surface, m.transform)
+	var mesh := ArrayMesh.new()
+	for material: Material in tools:
+		(tools[material] as SurfaceTool).commit(mesh)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, material)
+	_merged[key] = mesh
+	for child in root.get_children():
+		root.remove_child(child)
+		child.free()
+	var whole := MeshInstance3D.new()
+	whole.name = "Mesh"
+	whole.mesh = mesh
+	root.add_child(whole)
 
 ## Side frame (x forward, y up, z right) to the weapon frame (-z forward).
 static func _side_to_weapon(p: Array) -> Vector3:
@@ -200,13 +384,22 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 	var base := dir % [model, model]
 	if not ResourceLoader.exists(base + ".glb") or not FileAccess.file_exists(base + ".json"):
 		return false
-	var ps := load(base + ".glb") as PackedScene
+	# Hosts that take furniture attachments load a copy with that furniture as separate nodes.
+	var host: Dictionary = WeaponStats.host("%s/%s" % [model, model]) if dir == ASSET_DIR else {}
+	var glb := dir % [model, String(host.get("glb", model))]
+	if not ResourceLoader.exists(glb + ".glb"):
+		glb = base
+	var ps := _scene(glb + ".glb")
 	var meta = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
 	if ps == null or typeof(meta) != TYPE_DICTIONARY:
 		return false
 	var use_palette_materials := matte and bool(meta.get("matte", true))
-	if meta.has("mounts"):
-		root.set_meta("mounts", meta.mounts)
+	if meta.has("mounts") or host.has("mounts"):
+		root.set_meta("mounts", (meta.get("mounts", {}) as Dictionary).merged(host.get("mounts", {}), true))
+	var group_of := {}
+	for group in host.get("groups", {}):
+		for node_name in host.groups[group]:
+			group_of[node_name] = group
 	var scene := ps.instantiate()
 	# glTF from Blender arrives as x forward, y up, z = the weapon's right: the side frame.
 	# "forward": "-z" marks a model that already points down -Z (tools/weapons/ak47).
@@ -224,7 +417,7 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 		root.add_child(holder)
 		var anchor := Vector3.ZERO
 		var first := true
-		for node_name in parts.get(part, [part]):
+		for node_name in parts.get(part, [part]) + host.get("parts", {}).get(part, []):
 			var src := scene.find_child(node_name, true, false) as Node3D
 			if src == null:
 				continue
@@ -238,6 +431,8 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 				if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
 					var m := MeshInstance3D.new()
 					m.name = "Mesh"
+					if group_of.has(node_name):
+						m.set_meta("group", group_of[node_name])
 					m.mesh = (mi as MeshInstance3D).mesh
 					var local := _relative_xf(mi, src) if mi != src else Transform3D.IDENTITY
 					m.transform = Transform3D(to_weapon * xf.basis, to_weapon * (xf.origin - anchor)) * local

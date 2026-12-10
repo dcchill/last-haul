@@ -86,12 +86,12 @@ static func stoppage(kind: String) -> Dictionary:
 
 ## Records one fired round: barrel heat, fouling and lubricant wear.
 ## `foul` and `wear` scale fouling and lubricant loss by how the shooter looks after it.
-static func on_shot(s: ItemStack, foul := 1.0, wear := 1.0) -> void:
+static func on_shot(s: ItemStack, foul := 1.0, wear := 1.0, heat := 1.0) -> void:
 	var p := ThermalDB.weapon_profile(s.id)
 	if p.is_empty():
 		return
 	var c := cfg()
-	s.temp_c += float(p.shot_kj) / (float(p.mass_kg) * float(p.capacity_kj))
+	s.temp_c += heat * float(p.shot_kj) / (float(p.mass_kg) * float(p.capacity_kj))
 	s.fouling = minf(1.0, s.fouling + float(c.foul_per_shot) * foul)
 	s.lube_level = maxf(0.0, s.lube_level - float(c.lube_per_shot) * wear)
 

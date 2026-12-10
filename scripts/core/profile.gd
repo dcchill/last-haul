@@ -5,7 +5,7 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 const DEFAULT_PATH := "user://last_haul_profile.json"
 const STASH_W := 10
 const STASH_H := 18
@@ -283,6 +283,10 @@ func from_dict(d: Dictionary) -> void:
 	if version < 4:
 		d = d.duplicate(true)
 		retired = SaveMigration.retire_items(d)
+	# v7 made the AK's and Model 700's furniture separate parts.
+	if version < 7:
+		d = d.duplicate(true)
+		SaveMigration.fit_new_furniture(d)
 	currency = int(d.get("currency", currency)) + int(retired.get("refund", 0))
 	if d.has("stash"):
 		stash = InvGrid.from_dict(d["stash"])

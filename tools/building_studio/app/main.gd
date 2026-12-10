@@ -53,7 +53,7 @@ func _ready() -> void:
 	var tools := HFlowContainer.new()
 	column.add_child(tools)
 	var mode := OptionButton.new()
-	for text in ["Select", "Room", "Wall", "Door", "Window", "Opening"]:
+	for text in ["Select", "Room", "Wall", "Door", "Window", "Opening", "Plate opening"]:
 		mode.add_item(text)
 	mode.item_selected.connect(func(i): plan.mode = mode.get_item_text(i); plan.dragging = false; plan.queue_redraw())
 	tools.add_child(mode)
@@ -82,6 +82,7 @@ func _ready() -> void:
 	_button(tools,"Add level",_level_dialog)
 	_button(tools,"Level properties",func(): _level_dialog(true))
 	_button(tools,"Add stairs",_stair_dialog)
+	_button(tools,"Add shaft",func(): _stair_dialog(true))
 	_button(tools, "Fit views", _fit_views)
 	_button(tools, "Perspective / ortho", func():
 		preview.camera.projection = Camera3D.PROJECTION_ORTHOGONAL if preview.camera.projection == Camera3D.PROJECTION_PERSPECTIVE else Camera3D.PROJECTION_PERSPECTIVE)
@@ -203,6 +204,7 @@ func _new_document() -> void:
 	status.text = "New layout. Draw rooms or walls."
 
 func _refresh() -> void:
+	plan.refresh_circulation()
 	plan.queue_redraw()
 	preview.rebuild()
 	elements.clear()
@@ -210,7 +212,10 @@ func _refresh() -> void:
 	for group in ["rooms","walls","vertices","openings","slabs","ceilings","roofs","foundations","circulation","structures"]:
 		for element: Dictionary in document[group]:
 			var level: String = model.item(element.wall_id).level_id if element.has("wall_id") else element.get("level_id",element.get("from_level_id",""))
-			if level!=model.level_id: continue
+			if level!=model.level_id:
+				if element.get("kind")!="elevator_shaft": continue
+				var elevation: float = model.item(model.level_id).elevation
+				if elevation < model.item(level).elevation or elevation > model.item(element.to_level_id).elevation: continue
 			elements.add_item(element.id+" / "+group)
 			elements.set_item_metadata(elements.item_count-1,element.id)
 			if model.selection==[element.id]: elements.select(elements.item_count-1)
@@ -248,12 +253,20 @@ func _refresh() -> void:
 			for key in ["offset","width","height","sill"]: _number(key.capitalize()+" (m)",e[key],key,fields)
 		elif e.has("from_level_id"):
 			_label("%s: %s to %s" % [e.kind,e.from_level_id,e.to_level_id])
-			for key in (["width"] if e.kind=="ladder" else ["width","tread","riser"]): _number(key+" (m)",e.parameters[key],key,fields)
+			var dimensions := {"width":1.4,"tread":0.3,"riser":0.18}
+			match e.kind:
+				"ladder": dimensions = {"width":1.4}
+				"elevator_shaft": dimensions = {"width":2.0,"depth":2.0}
+			for key in dimensions:
+				var value: Variant = e.parameters.get(key,dimensions[key])
+				_number(key.capitalize()+" (m)",value if value is int or value is float else dimensions[key],key,fields)
 			_number("X (m)",e.transform.position[0],"x",fields)
 			_number("Z (m)",e.transform.position[2],"z",fields)
 			_number("Yaw (degrees)",e.transform.rotation_degrees[1],"yaw",fields)
 		elif e.has("holes"):
 			_number("Thickness (m)",e.thickness,"thickness",fields)
+			_label("Manual openings: %d. Select Plate opening and drag on the plan." % e.holes.size())
+			_button(inspector,"Remove last manual opening",func(): _result(model.remove_last_plate_hole(e.id)))
 		elif e.id in document.foundations.map(func(element): return element.id):
 			var kind := OptionButton.new()
 			for text in ["slab","raised_slab","pier","stilt","basement"]:
@@ -297,7 +310,8 @@ func _refresh() -> void:
 				if e.has("point"): values = {"point": [values.x, values.z]}
 				if e.has("from_level_id"):
 					var params: Dictionary = e.parameters.duplicate(true)
-					for key in (["width"] if e.kind=="ladder" else ["width","tread","riser"]): params[key]=values[key]
+					for key in values:
+						if key not in ["x","z","yaw"]: params[key]=values[key]
 					values = {"parameters":params,
 						"transform":{"position":[values.x,model.item(e.from_level_id).elevation,values.z],"rotation_degrees":[0,values.yaw,0]}}
 				if e.id in document.structures.map(func(element): return element.id):
@@ -364,30 +378,32 @@ func _level_dialog(edit := false) -> void:
 	add_child(dialog)
 	dialog.popup_centered(Vector2i(430,240))
 
-func _stair_dialog() -> void:
+func _stair_dialog(shaft := false) -> void:
 	var targets: Array = document.levels.filter(func(level): return level.elevation>model.item(model.level_id).elevation)
 	if targets.is_empty():
-		status.text = "Add a higher level with a floor slab first. Draw basement stairs from the basement level."
+		status.text = "Add a higher level with a floor slab first."
 		return
 	var dialog := ConfirmationDialog.new()
-	dialog.title = "Stairs from "+model.item(model.level_id).name
+	dialog.title = ("Shaft from " if shaft else "Stairs from ")+model.item(model.level_id).name
 	var box := VBoxContainer.new()
 	dialog.add_child(box)
 	var kind := OptionButton.new()
 	for text in ["straight_stair","l_stair","u_stair","ladder"]: kind.add_item(text)
 	box.add_child(kind)
+	kind.visible = not shaft
 	var destination := OptionButton.new()
 	for level: Dictionary in targets: destination.add_item(level.name+" / "+str(level.elevation)+" m")
 	box.add_child(destination)
-	var x := _dialog_number(box,"Base X (m)",0)
-	var z := _dialog_number(box,"Base Z (m)",0)
-	var yaw := _dialog_number(box,"Yaw; 0 ascends toward +X",0)
+	var x := _dialog_number(box,"Centre X (m)" if shaft else "Base X (m)",0)
+	var z := _dialog_number(box,"Centre Z (m)" if shaft else "Base Z (m)",0)
+	var yaw := _dialog_number(box,"Yaw (degrees)" if shaft else "Yaw; 0 ascends toward +X",0)
 	dialog.confirmed.connect(func():
 		var target: String = targets[destination.selected].id
 		var ids: Array = []
 		for slab: Dictionary in document.slabs:
 			if slab.level_id==target: ids.append(slab.id)
 		if ids.is_empty(): status.text = "Destination needs a floor slab; add a room floor there first."
+		elif shaft: _result(model.add_shaft(target,Vector2(x.value,z.value),yaw.value))
 		else: _result(model.add_stair(kind.get_item_text(kind.selected),target,Vector2(x.value,z.value),yaw.value,ids))
 		dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
@@ -400,7 +416,7 @@ func _structure_dialog() -> void:
 	var box := VBoxContainer.new()
 	dialog.add_child(box)
 	var kind := OptionButton.new()
-	for text in ["column","beam","truss","support","deck","porch","balcony","railing","awning","parapet","trim","baseboard","sill","fascia","soffit","gutter","downspout","vent","pipe","conduit"]: kind.add_item(text)
+	for text in ["column","beam","truss","support","deck","porch","balcony","landing","railing","awning","parapet","trim","baseboard","sill","fascia","soffit","gutter","downspout","vent","pipe","conduit"]: kind.add_item(text)
 	box.add_child(kind)
 	var x := _dialog_number(box,"Base X (m)",0)
 	var y := _dialog_number(box,"Base Y (absolute m)",model.item(model.level_id).elevation)

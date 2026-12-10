@@ -15,6 +15,7 @@ HELIX is independent of character progression ([progression.md](progression.md))
 | 90–100% | Critical | Tier III | max health 70, healing ×0.5, stamina recovery ×0.7, heartbeat and breathing, telegraphed aim spasms, spikes ×1.3, treatment ×0.6 |
 
 - **Activation** fires the equipped adaptation at the highest tier the level allows, up to the slot's tier cap. It costs +3/+7/+12% (plus 2% if another adaptation is already running) and raises infection activity. Press again after 0.5 s to end it early.
+- **Cooldown** is the tier's `cooldown` value, halved at Tier II and quartered at Tier III (`cooldown_tier_mult`). It follows the tier that fired, so a slot capped at Tier I keeps the full cooldown.
 - **Blocked when:** the level is below Tier I, suppression is at or above 50% (a suppressant also shuts down running adaptations), or the adaptation is still cooling down. The HUD and notices give the exact reason.
 - **After-effects** are specific to each family and listed in data. They stack with what is running and expire on their own.
 - **Suppression:** Virex lowers the level 6% and adds 40% suppression. The Stabilizer and clinic services lower it more. While critical, treatment works at 60%.
