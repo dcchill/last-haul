@@ -156,7 +156,7 @@ func _draw() -> void:
 				line.append(line[0])
 				draw_polyline(line,Color("efad66"),2.0)
 	for cell: Dictionary in circulation_shapes:
-		if cell.element.level_id!=model.level_id: continue
+		if cell.element.level_id!=model.level_id or cell.get("rail",false): continue
 		var outline: PackedVector2Array = cell.p.duplicate()
 		for i in outline.size(): outline[i]=screen(outline[i])
 		var selected: bool = cell.element.id in model.selection

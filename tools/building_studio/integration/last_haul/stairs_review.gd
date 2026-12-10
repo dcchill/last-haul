@@ -58,7 +58,7 @@ func _flight(kind: String, lower: float, upper: float) -> void:
 		"transform":{"position":[0,lower,0],"rotation_degrees":[0,0,0]},"parameters":{"width":1.4,"tread":0.3,"riser":0.18}}]
 	var geometry := Geometry.new()
 	var result := geometry.build(doc)
-	check(result.ok,kind+" generates for game controller")
+	check(result.ok,kind+" generates for game controller"+JSON.stringify(result.errors))
 	if not result.ok: return
 	building=result.node
 	add_child(building)

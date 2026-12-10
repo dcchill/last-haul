@@ -33,7 +33,7 @@ func _rectangle(e: Dictionary, start: Vector2, direction: Vector2, length: float
 	return PackedVector2Array([_point(e,start-n),_point(e,start+direction*length-n),_point(e,start+direction*length+n),_point(e,start+n)])
 
 func _cell(e: Dictionary, polygon: PackedVector2Array, low: float, high: float) -> void:
-	var source := {"id":e.id,"level_id":e.from_level_id,"material_id":"pbr_concrete_grey"}
+	var source := {"id":e.id,"level_id":e.from_level_id}
 	cells.append({"element":source,"p":polygon,"y0":low,"y1":high,"role":"structure"})
 
 func _shaft(e: Dictionary) -> void:
@@ -133,6 +133,7 @@ func _stair(e: Dictionary) -> void:
 	var end: Vector2 = last.start+last.direction*last.steps*tread
 	var top_landing := _rectangle(e,end,last.direction,width,width)
 	_cell(e,top_landing,to.elevation-0.15,to.elevation)
+	_rails(e,[top_landing])
 	var start_world := _point(e,Vector2(-0.5,0))
 	var end_world := _point(e,end+last.direction*width*0.5)
 	links.append({"id":e.id,"start":Vector3(start_world.x,from.elevation,start_world.y),"end":Vector3(end_world.x,to.elevation,end_world.y),"steps":count,"riser":rise/count,"width":width})
@@ -157,6 +158,79 @@ func _ladder(e: Dictionary) -> void:
 		var top: float = lower.elevation+rise*i/count-0.12
 		cells.append({"element":source,"p":_rectangle(e,Vector2(-float(width)/2,0),Vector2.RIGHT,width,0.06),"y0":top-0.04,"y1":top,"role":"structure"})
 	cuts.append({"element":e,"p":_rectangle(e,Vector2(-float(width)/2,0),Vector2.RIGHT,width,2.4)})
+	# The opening is centred on the ladder; the climber steps off over its near edge.
+	_rails(e,[_rectangle(e,Vector2(-float(width)/2,-1.4),Vector2.RIGHT,width,0.4)])
 	var start := _point(e,Vector2(0,0.6))
 	var end := _point(e,Vector2(0,-1.8))
 	links.append({"id":e.id,"start":Vector3(start.x,lower.elevation,start.y),"end":Vector3(end.x,upper.elevation,end.y),"width":width,"kind":"ladder"})
+
+## Guard rails on the destination floor around this element's opening. They stay off the exits and
+## wherever a wall already closes the edge. parameters.rails = false leaves them out.
+func _rails(e: Dictionary, exits: Array) -> void:
+	if not e.parameters.get("rails", true): return
+	var upper := model.item(e.to_level_id)
+	var source := {"id":e.id,"level_id":e.to_level_id}
+	var holes: Array = []
+	for cut: Dictionary in cuts:
+		if cut.element.id != e.id: continue
+		var p: PackedVector2Array = cut.p.duplicate()
+		var area := 0.0
+		for i in p.size(): area += p[i].cross(p[(i+1)%p.size()])
+		if area < 0: p.reverse()
+		holes.append(p)
+	var walls: Array = []
+	for wall: Dictionary in model.document.walls:
+		if wall.level_id != e.to_level_id: continue
+		var a := model.point(wall.a)
+		var b := model.point(wall.b)
+		var along := (b-a).normalized()
+		var n: Vector2 = along.orthogonal() * (wall.thickness/2.0 + 0.15)
+		walls.append(PackedVector2Array([a-along*0.15-n, b+along*0.15-n, b+along*0.15+n, a-along*0.15+n]))
+	var drawn := {}
+	for hole: PackedVector2Array in holes:
+		for i in hole.size():
+			var a := hole[i]
+			var b := hole[(i+1)%hole.size()]
+			var length := a.distance_to(b)
+			var along := (b-a)/length
+			var outward := Vector2(along.y,-along.x)
+			var marks: Array = [0.0,length]
+			for other: PackedVector2Array in holes + exits + walls:
+				for k in other.size():
+					var hit: Variant = Geometry2D.segment_intersects_segment(a,b,other[k],other[(k+1)%other.size()])
+					if hit != null: marks.append((hit-a).dot(along))
+					if Geometry2D.get_closest_point_to_segment(other[k],a,b).distance_to(other[k]) < 0.01:
+						marks.append((other[k]-a).dot(along))
+			marks.sort()
+			var from := -1.0
+			var to := -1.0
+			for k in marks.size()-1:
+				if marks[k+1]-marks[k] < 0.001: continue
+				var mid: Vector2 = a+along*(marks[k]+marks[k+1])*0.5
+				var inside := func(zone, p: Vector2): return Geometry2D.is_point_in_polygon(p,zone)
+				var open: bool = (holes + exits).any(inside.bind(mid+outward*0.01)) or walls.any(inside.bind(mid))
+				if open:
+					_rail(source,a,along,outward,from,to,upper.elevation,drawn)
+					from = -1.0
+					continue
+				if from < 0: from = marks[k]
+				to = marks[k+1]
+			_rail(source,a,along,outward,from,to,upper.elevation,drawn)
+
+func _rail(source: Dictionary, a: Vector2, along: Vector2, outward: Vector2, from: float, to: float, floor_y: float, drawn: Dictionary) -> void:
+	if from < 0 or to-from < 0.15: return
+	var start := a+along*from+outward*0.035
+	var end := a+along*to+outward*0.035
+	# Two flights side by side can share an edge.
+	var key := str(((start+end)*0.5).snapped(Vector2.ONE*0.05))
+	if drawn.has(key): return
+	drawn[key] = true
+	var n := outward*0.03
+	var bar := PackedVector2Array([start-n,end-n,end+n,start+n])
+	for band: Array in [[0.46,0.52],[0.94,1.0]]:
+		cells.append({"element":source,"p":bar,"y0":floor_y+band[0],"y1":floor_y+band[1],"role":"trim","rail":true})
+	var posts := maxi(1,ceili(start.distance_to(end)/1.2))
+	for i in posts+1:
+		var c := start.lerp(end,float(i)/posts)
+		var h := along*0.03
+		cells.append({"element":source,"p":PackedVector2Array([c-h-n,c+h-n,c+h+n,c-h+n]),"y0":floor_y,"y1":floor_y+1.0,"role":"trim","rail":true})

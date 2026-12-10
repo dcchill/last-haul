@@ -16,6 +16,9 @@ func issue(id: String, message: String) -> void:
 
 func key(element: Dictionary, role: String) -> String:
 	var profile := model.item(element.get("profile_id", ""))
+	# Roofs, stairs and structures carry no profile of their own: they take the building's first.
+	if not element.has("profile_id") and not model.document.material_profiles.is_empty():
+		profile = model.document.material_profiles[0]
 	var roles: Dictionary = profile.get("roles", ROLES)
 	return element.get("material_id", element.get("materials", {}).get(role, roles.get(role, ROLES[role])))
 
@@ -182,7 +185,7 @@ func _wall(w: Dictionary) -> void:
 	var b := model.point(w.b)
 	var length := a.distance_to(b)
 	var d := (b-a).normalized()
-	var n := Vector2(-d.y,d.x) * float(w.thickness) / 2
+	var footprint := _footprint(w)
 	var xs: Array = [0.0,length]
 	var ys: Array = [0.0,w.height]
 	var holes: Array = model.document.openings.filter(func(o): return o.wall_id == w.id)
@@ -206,9 +209,84 @@ func _wall(w: Dictionary) -> void:
 			for o: Dictionary in holes:
 				if Rect2(o.offset,o.sill,o.width,o.height).has_point(center): cut = true
 			if cut: continue
-			var start: Vector2 = a+d*xs[i]
-			var end: Vector2 = a+d*xs[i+1]
-			_add_cell(w, PackedVector2Array([start-n,end-n,end+n,start+n]), base+ys[j],base+ys[j+1],"interior")
+			# The end cells keep whatever the corner join added past the vertex.
+			var part := footprint
+			var across := Vector2(d.y,-d.x)
+			if i > 0: part = _halfplane(part, a+d*xs[i], a+d*xs[i]+across, true)
+			if i < xs.size()-2: part = _halfplane(part, a+d*xs[i+1], a+d*xs[i+1]+across, false)
+			part = _distinct(part)
+			if part.size() >= 3 and absf(area(part)) > EPS:
+				_add_cell(w, part, base+ys[j],base+ys[j+1],"interior")
+
+## A wall's convex plan outline, joined to its neighbours: corners are mitred, a branch stops at
+## the face of the wall it meets, and a wall running straight on (or ending free) stays square.
+func _footprint(w: Dictionary) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for vertex: String in [w.a, w.b]:
+		points.append_array(_wall_end(w, vertex))
+	var hull := Geometry2D.convex_hull(points)
+	hull.remove_at(hull.size()-1)
+	return _distinct(hull)
+
+func _direction(wall: Dictionary, vertex: String) -> Vector2:
+	return (model.point(wall.b if wall.a == vertex else wall.a) - model.point(vertex)).normalized()
+
+func _wall_end(w: Dictionary, vertex: String) -> PackedVector2Array:
+	var v := model.point(vertex)
+	var u := _direction(w, vertex)
+	var half: float = w.thickness / 2.0
+	var side := Vector2(-u.y,u.x)
+	var joined: Array = model.document.walls.filter(func(o): return o.a == vertex or o.b == vertex)
+	var square := PackedVector2Array([v+side*half, v-side*half])
+	if joined.size() < 2: return square
+	# The wall running straight through the junction, if any: the heaviest collinear pair.
+	var through: Array = []
+	var weight := 0.0
+	for i in joined.size():
+		for j in range(i+1, joined.size()):
+			if _direction(joined[i], vertex).dot(_direction(joined[j], vertex)) > -0.999: continue
+			var heavy: float = joined[i].thickness*joined[i].height + joined[j].thickness*joined[j].height
+			if heavy > weight + EPS:
+				weight = heavy
+				through = [joined[i], joined[j]]
+	if not through.is_empty():
+		if through[0].id == w.id or through[1].id == w.id: return square
+		var along := _direction(through[0], vertex)
+		var face := Vector2(-along.y,along.x)
+		if face.dot(u) < 0: face = -face
+		if face.dot(u) < 0.2: return square
+		var depth: float = maxf(through[0].thickness, through[1].thickness) / 2.0
+		var trimmed := PackedVector2Array()
+		for p: Vector2 in square:
+			trimmed.append(p + u*((depth - (p-v).dot(face)) / u.dot(face)))
+		return trimmed
+	var out := PackedVector2Array()
+	for turn: float in [1.0, -1.0]:
+		var nearest: Dictionary = {}
+		var smallest := TAU
+		for other: Dictionary in joined:
+			if other.id == w.id: continue
+			var angle := fposmod(u.angle_to(_direction(other, vertex)) * turn, TAU)
+			if angle < smallest:
+				smallest = angle
+				nearest = other
+		var corner: Vector2 = v + side*half*turn
+		if not nearest.is_empty():
+			var q := _direction(nearest, vertex)
+			var facing: Vector2 = v - Vector2(-q.y,q.x)*(nearest.thickness/2.0)*turn
+			var hit: Variant = Geometry2D.line_intersects_line(corner, u, facing, q)
+			# Very sharp corners would grow a long spike, so those stay square.
+			if hit != null and v.distance_to(hit) <= 3.0*maxf(w.thickness, nearest.thickness): corner = hit
+		out.append(corner)
+	if joined.size() > 2: out.append(v)
+	return out
+
+func _distinct(p: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q: Vector2 in p:
+		if out.is_empty() or out[-1].distance_to(q) > EPS: out.append(q)
+	if out.size() > 1 and out[0].distance_to(out[-1]) <= EPS: out.remove_at(out.size()-1)
+	return out
 
 func _frames(wall: Dictionary) -> void:
 	var a := model.point(wall.a)
@@ -386,7 +464,6 @@ func _roof(plans: Array, index: int, root: Node3D) -> void:
 			var b: Vector3 = pair[1]
 			_quad(name,key(roof,"trim"),a,b,b+Vector3.DOWN*0.12,a+Vector3.DOWN*0.12,(b-a).cross(Vector3.DOWN).normalized())
 		return
-	var bottom: float = level.elevation+level.height+0.1
 	var group: String = roof.level_id+"__"+roof.id
 	for pair: Array in edges.values():
 		var a: Vector3 = pair[0]
@@ -413,27 +490,82 @@ func _roof(plans: Array, index: int, root: Node3D) -> void:
 			if cuts[k+1]-cuts[k]<EPS: continue
 			var start := a.lerp(b,cuts[k])
 			var end := a.lerp(b,cuts[k+1])
-			var low_start := Vector3(start.x,bottom,start.z)
-			var low_end := Vector3(end.x,bottom,end.z)
 			var mid := pa.lerp(pb,(cuts[k]+cuts[k+1])*0.5)
+			var covered := false
 			for other: Dictionary in others:
-				if Geometry2D.is_point_in_polygon(mid,other.p):
-					var beyond := mid+Vector2(normal.x,normal.z)*EPS*10
-					if not Geometry2D.is_point_in_polygon(beyond,other.p):
-						var difference := _roof_height(other.facet,mid)-a.lerp(b,(cuts[k]+cuts[k+1])*0.5).y
-						if difference < -EPS or (absf(difference)<=EPS and other.index>index): continue
-					low_start.y=maxf(low_start.y,_roof_height(other.facet,Vector2(start.x,start.z)))
-					low_end.y=maxf(low_end.y,_roof_height(other.facet,Vector2(end.x,end.z)))
-			if low_start.y>=start.y-EPS and low_end.y>=end.y-EPS: continue
-			_quad(group,key(roof,"trim"),start,end,end+Vector3.DOWN*0.12,start+Vector3.DOWN*0.12,normal)
-			start.y-=0.12; end.y-=0.12
-			low_start.y=minf(low_start.y,start.y); low_end.y=minf(low_end.y,end.y)
-			_quad(group,key(roof,"exterior"),start,end,low_end,low_start,normal)
-			for triangle: Array in [[start,end,low_end],[start,low_end,low_start]]:
-				if (triangle[1]-triangle[0]).cross(triangle[2]-triangle[0]).length_squared()<EPS*EPS: continue
-				var hull := PackedVector3Array()
-				for point: Vector3 in triangle: hull.append(point); hull.append(point-normal*0.12)
-				_roof_collision(roof,hull,root)
+				if not Geometry2D.is_point_in_polygon(mid,other.p): continue
+				var difference := _roof_height(other.facet,mid)-start.lerp(end,0.5).y
+				var beyond := mid+Vector2(normal.x,normal.z)*EPS*10
+				if not Geometry2D.is_point_in_polygon(beyond,other.p) and (difference < -EPS or (absf(difference)<=EPS and other.index>index)): continue
+				if difference >= -EPS: covered = true
+			if not covered: _quad(group,key(roof,"trim"),start,end,end+Vector3.DOWN*0.12,start+Vector3.DOWN*0.12,normal)
+	_gables(roof,plans[index].facets,root)
+
+## Closes the space between the wall tops and the roof (gable ends, eave bands) in the plane of
+## the walls. Footprint edges with no wall under them, such as a porch roof's, stay open.
+func _gables(roof: Dictionary, facets: Array, root: Node3D) -> void:
+	var level := model.item(roof.level_id)
+	var low: float = level.elevation+level.height
+	var p := poly(roof.polygon)
+	if area(p) < 0: p.reverse()
+	var walls: Array = model.document.walls.filter(func(w): return w.level_id==roof.level_id)
+	var half := 0.0
+	for w: Dictionary in walls: half = maxf(half, w.thickness/2.0)
+	var group: String = roof.level_id+"__"+roof.id
+	var normals: Array = []
+	for i in p.size():
+		var edge := (p[(i+1)%p.size()]-p[i]).normalized()
+		normals.append(Vector2(edge.y,-edge.x))
+	for i in p.size():
+		var j := (i+1)%p.size()
+		var a := p[i]
+		var b := p[j]
+		var normal: Vector2 = normals[i]
+		var along := (b-a).normalized()
+		var length := a.distance_to(b)
+		var cuts: Array = [0.0,1.0]
+		var spans: Array = []
+		for w: Dictionary in walls:
+			var from := model.point(w.a)
+			var to := model.point(w.b)
+			if absf((from-a).dot(normal))>0.01 or absf((to-a).dot(normal))>0.01: continue
+			var x := clampf((from-a).dot(along)/length,0,1)
+			var y := clampf((to-a).dot(along)/length,0,1)
+			spans.append([minf(x,y),maxf(x,y)])
+			cuts.append_array([x,y])
+		for facet: PackedVector3Array in facets:
+			for k in facet.size():
+				var hit: Variant = Geometry2D.segment_intersects_segment(a,b,Vector2(facet[k].x,facet[k].z),Vector2(facet[(k+1)%facet.size()].x,facet[(k+1)%facet.size()].z))
+				if hit!=null: cuts.append(clampf((hit-a).dot(along)/length,0,1))
+		cuts.sort()
+		# Mitred ends, so neighbouring edges meet without overlapping.
+		var outer_a: Vector2 = a+(normals[i-1]+normal)*half
+		var outer_b: Vector2 = b+(normal+normals[j])*half
+		var inner_a: Vector2 = a-(normals[i-1]+normal)*half
+		var inner_b: Vector2 = b-(normal+normals[j])*half
+		for k in cuts.size()-1:
+			var s: float = cuts[k]
+			var e: float = cuts[k+1]
+			if e-s<0.001 or not spans.any(func(span): return span[0] < (s+e)*0.5 and span[1] > (s+e)*0.5): continue
+			var probe := a.lerp(b,(s+e)*0.5)-normal*0.002
+			var found := PackedVector3Array()
+			for facet: PackedVector3Array in facets:
+				var outline := PackedVector2Array()
+				for point in facet: outline.append(Vector2(point.x,point.z))
+				if Geometry2D.is_point_in_polygon(probe,outline): found = facet
+			if found.is_empty(): continue
+			var q: Array = [outer_a.lerp(outer_b,s),outer_a.lerp(outer_b,e),inner_a.lerp(inner_b,s),inner_a.lerp(inner_b,e)]
+			var hull := PackedVector3Array()
+			var tops: Array = []
+			for point: Vector2 in q:
+				tops.append(Vector3(point.x,maxf(low,_roof_height(found,point)-0.12),point.y))
+				hull.append(Vector3(point.x,low,point.y))
+			if not tops.any(func(t): return t.y>low+0.001): continue
+			hull.append_array(PackedVector3Array(tops))
+			var outward := Vector3(normal.x,0,normal.y)
+			_quad(group,key(roof,"exterior"),hull[0],hull[1],tops[1],tops[0],outward)
+			_quad(group,key(roof,"interior"),hull[2],hull[3],tops[3],tops[2],-outward)
+			_roof_collision(roof,hull,root)
 
 func _roof_height(facet: PackedVector3Array, p: Vector2) -> float:
 	var n := (facet[1]-facet[0]).cross(facet[2]-facet[0])

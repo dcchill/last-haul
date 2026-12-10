@@ -208,6 +208,18 @@ func _corners(points: Array) -> Array:
 	return out
 
 
+## A shed roof rises from its first edge toward the opposite one, so turn the outline to suit.
+func _facing(points: Array, side: String) -> Array:
+	var wanted: Variant = {"north": Vector2.UP, "south": Vector2.DOWN, "east": Vector2.RIGHT, "west": Vector2.LEFT}.get(side)
+	if wanted == null or points.size() != 4:
+		return points
+	for i in 4:
+		var turned := points.slice(i) + points.slice(0, i)
+		if (_vec(turned[3]) - _vec(turned[0])).normalized().dot(wanted) > 0.9:
+			return turned
+	return points
+
+
 func _envelope() -> String:
 	var ground := 0
 	var top := 0
@@ -226,12 +238,15 @@ func _envelope() -> String:
 			_use(index)
 			var family: String = entry.get("kind", "gable" if is_roof else ("basement" if index != ground else "slab"))
 			var parameters := entry.duplicate()
-			for key in ["level", "kind", "rect", "polygon"]:
+			for key in ["level", "kind", "rect", "polygon", "high_side"]:
 				parameters.erase(key)
 			if entry.has("rect") or entry.has("polygon"):
 				var next: Dictionary = model.document.duplicate(true)
+				var outline := _arrays(_points(entry))
+				if is_roof:
+					outline = _facing(outline, entry.get("high_side", ""))
 				var record := {"id": "%s_%d" % [kind.trim_suffix("s"), next[kind].size() + 1], "level_id": model.level_id,
-					"kind": family, "polygon": _arrays(_points(entry)), "parameters": parameters}
+					"kind": family, "polygon": outline, "parameters": parameters}
 				next[kind].append(record)
 				if not model.commit(next):
 					return model.error
@@ -243,7 +258,7 @@ func _envelope() -> String:
 				merged.merge(parameters, true)
 				var fields := {"kind": family, "parameters": merged}
 				if is_roof:
-					fields.polygon = _corners(record.polygon)
+					fields.polygon = _facing(_corners(record.polygon), entry.get("high_side", ""))
 				if not model.update(record.id, fields):
 					return model.error
 	return ""
@@ -255,7 +270,7 @@ func _circulation() -> String:
 		count += 1
 		var kind: String = c.get("kind", "u_stair")
 		var parameters := {}
-		for key in ["width", "tread", "riser", "depth"]:
+		for key in ["width", "tread", "riser", "depth", "rails"]:
 			if c.has(key): parameters[key] = c[key]
 		var slabs: Array = []
 		if kind != "elevator_shaft":
