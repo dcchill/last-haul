@@ -3,6 +3,7 @@ extends SceneTree
 const Geometry := preload("../../core/geometry.gd")
 const Blueprint := preload("../../core/blueprint.gd")
 const LayoutValidation := preload("../../core/layout_validation.gd")
+const Placement := preload("../../core/placement.gd")
 var errors: Array = []
 var material_keys: Array = []
 
@@ -41,6 +42,9 @@ func _run() -> void:
 		return
 	var building: Node3D = result.node
 	var model := geometry.model
+	var exterior := Placement.entrances(model)
+	var placement := Placement.describe(model, building, exterior)
+	Placement.add_markers(building, placement)
 	for circulation: Dictionary in source.document.circulation:
 		if circulation.kind!="ladder": continue
 		var ladder := Node3D.new()
@@ -74,11 +78,7 @@ func _run() -> void:
 		marker.position = Vector3(p.x,model.item(wall.level_id).elevation+opening.sill,p.y)
 		marker.set_meta("kind",opening.kind)
 		marker.set_meta("element_id",opening.id)
-		var owners := 0
-		for room: Dictionary in source.document.rooms:
-			for edge: Dictionary in room.boundary:
-				if edge.wall_id==opening.wall_id: owners += 1
-		marker.set_meta("entrance",opening.kind=="door" and owners==1)
+		marker.set_meta("entrance",opening.kind=="door" and exterior.any(func(e): return e.id == opening.id))
 		building.add_child(marker)
 	_own(building,building)
 	var packed := PackedScene.new()
@@ -93,22 +93,40 @@ func _run() -> void:
 		_finish(false,["Cannot create fresh staging directory; earlier partial output is retained."])
 		return
 	code = ResourceSaver.save(packed,stage.path_join("building.tscn"))
+	if code!=OK:
+		building.free()
+		_finish(false,["Cannot save building.tscn: "+error_string(code)+". Staging retained: "+stage],path)
+		return
 	var saved := store.save_file(stage.path_join("blueprint.json"),source.document)
-	var metadata := {"schema_version":1,"blueprint_schema_version":source.document.schema_version,"building_id":source.document.id,"seed":source.document.seed,"source_sha256":JSON.stringify(source.document,"",true,true).sha256_text(),"approval":"pending_developer_review","prototype":true,"runtime_dependency":"Last Haul game resources only","geometry_cells":result.cells,"levels":source.document.levels,"rooms":source.document.rooms,"construction_profiles":source.document.material_profiles}
+	if not saved.ok:
+		building.free()
+		_finish(false,saved.errors+["Staging retained: "+stage],path)
+		return
+	var metadata := {"schema_version":2,"blueprint_schema_version":source.document.schema_version,"building_id":source.document.id,
+		"name": source.document.name, "seed":source.document.seed,"source_sha256":JSON.stringify(source.document,"",true,true).sha256_text(),
+		"scene_sha256":FileAccess.get_sha256(stage.path_join("building.tscn")), "approval":"pending_developer_review",
+		"prototype":true,"runtime_dependency":"Last Haul game resources only","geometry_cells":result.cells,
+		"levels":source.document.levels,"rooms":source.document.rooms,"construction_profiles":source.document.material_profiles,
+		"placement": placement}
 	var file := FileAccess.open(stage.path_join("metadata.json"),FileAccess.WRITE)
 	if file!=null:
 		file.store_string(JSON.stringify(metadata,"\t"))
+		file.flush()
+		code = file.get_error()
 		file.close()
 	else: code = ERR_CANT_CREATE
-	file = FileAccess.open(stage.path_join("validation.json"),FileAccess.WRITE)
-	if file!=null:
-		file.store_string(JSON.stringify({"source_errors":diagnostics,"controller_radius":constraints.capsule_radius,"controller_height":constraints.stand_height,"gameplay":"requires_isolated_scene_test","approval":"pending_developer_review"},"\t"))
-		file.close()
-	else: code = ERR_CANT_CREATE
-	if code==OK and saved.ok: code = _material_pack(stage)
+	if code==OK:
+		file = FileAccess.open(stage.path_join("validation.json"),FileAccess.WRITE)
+		if file!=null:
+			file.store_string(JSON.stringify({"source_errors":diagnostics,"controller_radius":constraints.capsule_radius,"controller_height":constraints.stand_height,"gameplay":"requires_isolated_scene_test","approval":"pending_developer_review"},"\t"))
+			file.flush()
+			code = file.get_error()
+			file.close()
+		else: code = ERR_CANT_CREATE
+	if code==OK: code = _material_pack(stage)
 	if code==OK: code = DirAccess.rename_absolute(stage,path)
 	building.free()
-	_finish(code==OK and saved.ok,[] if code==OK and saved.ok else ["Staging retained: "+error_string(code)],path)
+	_finish(code==OK,[] if code==OK else [error_string(code)+". Staging retained: "+stage],path)
 
 func _material(key: String) -> Material:
 	if key not in material_keys: material_keys.append(key)

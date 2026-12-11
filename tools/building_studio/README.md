@@ -100,3 +100,32 @@ From the game root:
 ```
 
 The review scene uses a disposable profile and does not enter a raid or change maps/settings files. `--package=C:/absolute/package` selects another export; `--shots` captures only exterior/interior/cutaway images in a graphical run. `--test` uses the specific bungalow's acceptance waypoints; it is not a generic gameplay validator for arbitrary buildings. Default package discovery reads the GUI evidence in `Documentation/development/Building Studio/evidence/phase03_gui.json`. Keep that report with the generated package, or pass the package explicitly. Production exports, CLI catalog/placement, packaged Windows builds and performance budgets remain later gates.
+
+## Performance checks
+
+From the game root, pass absolute paths after `--`. Each result is a JSON line. The generation benchmark uses one warmup build and the median of three builds, excluding source loading and disk writes. The graphical benchmark uses the game's renderer with a fixed camera and a simple light. It compares zero, one and nine visible buildings at the same camera position, reporting median and p95 frame intervals plus renderer counters. Its empty view keeps one hidden instance loaded. Timings depend on the machine and describe an isolated scene.
+
+```powershell
+./Godot_v4.7.2-stable_win64_console.exe --headless --path tools/building_studio --script res://tests/benchmark_geometry.gd -- "C:/absolute/package/blueprint.json"
+./Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1280x720 --script res://tools/building_studio/integration/last_haul/benchmark_render.gd -- "C:/absolute/package"
+```
+
+## Site survey
+
+New exports include placement data in `metadata.json` schema v2. Coordinates are local metres with the authored ground datum at `y = 0`. The manifest records the rendered envelope, room and foundation polygons, every footing, basement excavation areas, exterior thresholds and authored anchors. Entrance `Marker3D` nodes under `PlacementAnchors` sit at their threshold centres and face out along local −Z. Doors still use their hinge transforms. Re-export older packages to obtain the manifest.
+
+From the game root, pass the absolute package path, the map scene and a proposed `x,y,z,yaw` transform. Yaw is in Godot degrees. The survey reads the authored map, reports transformed entrances, samples the terrain and checks the proposed envelope against authored building footprints. It also reports missing terrain, unsupported foundations and excavation that remains above the cellar floor. The `BUILDING_SITE` JSON result has a nonzero process exit status when issues are found.
+
+```powershell
+./Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tools/building_studio/integration/last_haul/survey_site.tscn -- "C:/absolute/package" res://scenes/maps/everglades/everglades.tscn "0,0,100,90"
+```
+
+The survey is read-only. Its samples cover footings, ground-level room interiors, foundation interiors and points one metre outward from grade entrances. The building collision check uses the envelope projected onto the ground. Separately, the survey checks ground-level room outlines against authored road and trail widths. Each entrance lists the nearest authored path centreline and its distance. That is a map distance. Walkability between the path and the entrance still needs a gameplay check.
+
+### In-context trial
+
+The trial loads a disposable copy of the Everglades zone through its normal build code. It uses the game player controller and the raid navigation template to check the outdoor approaches, the adjacent rooms, and the package's doors and vertical circulation. The `BUILDING_SITE_TRIAL` JSON report names passing approaches and unresolved routes. The trial uses a local navigation bake and skips raid AI, matchmaking, loot progression and map writes. Survey the intended location first. Omit `--headless` and add `--artifacts=C:/absolute/evidence-folder` to capture exterior views with the zone's own lighting.
+
+```powershell
+./Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tools/building_studio/integration/last_haul/site_trial.tscn -- "--package=C:/absolute/package" "--site=12,0.08,112,90"
+```

@@ -32,15 +32,54 @@ func _run() -> void:
 					check((b-a).cross(c-a).dot(n)<-0.000001,"Nondegenerate clockwise triangles")
 					triangles += 1
 		check(triangles>20,"Generates actual surfaces")
+		var distant := document.duplicate(true)
+		distant.vertices.append_array([
+			{"id":"remote_a","level_id":"ground","point":[20,0]},
+			{"id":"remote_b","level_id":"ground","point":[20,4]}])
+		distant.walls.append({"id":"remote_wall","level_id":"ground","a":"remote_a","b":"remote_b",
+			"height":1.6,"thickness":0.3})
+		var expanded := geometry.build(distant)
+		check(expanded.ok,"A distant wall with a different height generates")
+		if expanded.ok:
+			for instance: MeshInstance3D in result.node.find_children("*","MeshInstance3D",true,false):
+				var counterpart: MeshInstance3D = expanded.node.get_node_or_null(NodePath(instance.name))
+				var matches := counterpart != null and counterpart.mesh.get_surface_count() == instance.mesh.get_surface_count()
+				if matches:
+					for surface in instance.mesh.get_surface_count():
+						matches = matches and instance.mesh.surface_get_arrays(surface) == counterpart.mesh.surface_get_arrays(surface)
+				check(matches,"Distant geometry does not subdivide " + instance.name)
+			expanded.node.free()
 		result.node.free()
 	document.openings.append({"id":"overlap", "wall_id":"w0", "kind":"window", "offset":2.5, "width":1, "height":1,"sill":1})
 	check(not geometry.build(document).ok,"Overlapping openings rejected")
 	var outer := PackedVector2Array([Vector2(0,0),Vector2(4,0),Vector2(4,4),Vector2(0,4)])
 	var inner := PackedVector2Array([Vector2(1,1),Vector2(3,1),Vector2(3,3),Vector2(1,3)])
+	var diagonal := geometry._halfplane(outer, Vector2.ZERO, Vector2(4,4), true)
+	check(diagonal.size() == 3 and is_equal_approx(absf(geometry.area(diagonal)), 8.0),
+		"Half-plane clipping preserves boundary vertices without duplicates")
 	var remaining := geometry._subtract(outer,[inner],"test")
 	var exposed := 0.0
 	for p: PackedVector2Array in remaining: exposed += geometry.area(p)
 	check(is_equal_approx(exposed,12),"Enclosed subtraction preserves outside area without filled holes")
+	var plate_only: Dictionary = store.load_file("res://library/blueprints/foundation_example.json").document
+	for key in ["vertices", "walls", "rooms", "openings"]: plate_only[key].clear()
+	plate_only.slabs[0].polygon = [[0,0],[4,0],[4,4],[0,4]]
+	plate_only.slabs[0].holes = [[[1,1],[3,1],[3,3],[1,3]]]
+	var hole_result := geometry.build(plate_only)
+	check(hole_result.ok, "Isolated perforated plate generates")
+	if hole_result.ok:
+		var instance: MeshInstance3D = hole_result.node.get_node("ground__ground_slab")
+		var arrays: Array = instance.mesh.surface_get_arrays(0)
+		var floor_area := 0.0
+		for i in range(0, arrays[Mesh.ARRAY_VERTEX].size(), 3):
+			var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][i]
+			if normal.y < 0.99: continue
+			var a: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+			var b: Vector3 = arrays[Mesh.ARRAY_VERTEX][i + 1]
+			var c: Vector3 = arrays[Mesh.ARRAY_VERTEX][i + 2]
+			floor_area += (b - a).cross(c - a).length() / 2.0
+		check(is_equal_approx(floor_area, 12.0), "Perforated floor emits exactly one visible surface over its footprint")
+		hole_result.node.free()
 	var path := ProjectSettings.globalize_path("res://../../Documentation/development/Building Studio/evidence/phase03_house.json")
 	if FileAccess.file_exists(path):
 		var house: Dictionary = store.load_file(path).document

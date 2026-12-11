@@ -30,6 +30,10 @@ func _ready() -> void:
 		"died": sub = "Killed after %s.%s Everything you carried is lost." % [_time(result.get("duration", 0.0)), _cause()]
 		"mia": sub = "Contact lost. You made it back to the settlement eventually, without your gear."
 	v.add_child(UITheme.wrapped(sub, UITheme.TEXT, 900))
+	if result.has("vehicle_kept"):
+		v.add_child(UITheme.wrapped("Your vehicle came home with you and is in the garage.", UITheme.GOOD, 900))
+	if result.has("vehicle_lost"):
+		v.add_child(UITheme.wrapped("Vehicle lost: %s." % result.vehicle_lost, UITheme.DANGER, 900))
 	v.add_child(HSeparator.new())
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 12)

@@ -24,6 +24,8 @@ var _preview: Control
 var _state: Label
 var _health: Label
 var _summary: Label
+## Weight readout for a weight-limited other grid, such as a vehicle's cargo.
+var _limit: Label
 var _overlay: Control
 var _menu: PopupMenu
 var _menu_stack: ItemStack
@@ -211,6 +213,10 @@ func rebuild() -> void:
 	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), GridView.CELL * other_w + 36, false)
 	if other_grid == null and mode == "hub":
 		(_right.get_parent().get_parent().get_parent() as Control).hide()
+	_limit = null
+	if other_grid != null and other_grid.max_weight > 0.0:
+		_limit = UITheme.label("", 13, UITheme.DIM)
+		_right.add_child(_limit)
 	if other_grid != null and mode == "raid":
 		var take := UITheme.button("Take all", _take_all)
 		take.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -318,6 +324,8 @@ func _update_summary() -> void:
 	_state.add_theme_color_override("font_color", EcgMonitor.COLORS[st])
 	_health.text = "%d / %d" % [int(Profile.health), int(Profile.max_health())]
 	_summary.text = txt
+	if _limit != null and is_instance_valid(_limit) and other_grid != null:
+		_limit.text = "%.1f / %d kg" % [other_grid.total_weight(), roundi(other_grid.max_weight)]
 	_summary.add_theme_color_override("font_color", UITheme.DANGER if w > limit else (UITheme.WARN if w > comfort else UITheme.DIM))
 
 func set_hover(s: ItemStack) -> void:
@@ -427,7 +435,7 @@ func _drop(gpos: Vector2) -> void:
 		var gv: GridView = v
 		var local := gpos - gv.global_position
 		var target := gv.grid.entry_at(gv.cell_at(local))
-		if not target.is_empty() and target.stack.id == s.id and target.stack.max_stack() > 1 and target.stack != s:
+		if not target.is_empty() and target.stack.id == s.id and target.stack.max_stack() > 1 and target.stack != s and gv.grid.room_for(s.total_weight()):
 			target.stack.merge_from(s)
 			gv.grid.changed.emit()
 			done = s.count <= 0

@@ -136,7 +136,18 @@ func _stair(e: Dictionary) -> void:
 	_rails(e,[top_landing])
 	var start_world := _point(e,Vector2(-0.5,0))
 	var end_world := _point(e,end+last.direction*width*0.5)
-	links.append({"id":e.id,"start":Vector3(start_world.x,from.elevation,start_world.y),"end":Vector3(end_world.x,to.elevation,end_world.y),"steps":count,"riser":rise/count,"width":width})
+	var start_position := Vector3(start_world.x,from.elevation,start_world.y)
+	var end_position := Vector3(end_world.x,to.elevation,end_world.y)
+	var walk_points: Array[Vector3] = [start_position]
+	if e.kind in ["l_stair", "u_stair"]:
+		var landing_y: float = from.elevation + rise * float(first) / count
+		var corner := _point(e, Vector2(r1 + width / 2.0, 0))
+		walk_points.append(Vector3(corner.x, landing_y, corner.y))
+		if e.kind == "u_stair":
+			var turn := _point(e, Vector2(r1 + width / 2.0, width))
+			walk_points.append(Vector3(turn.x, landing_y, turn.y))
+	walk_points.append(end_position)
+	links.append({"id":e.id,"start":start_position,"end":end_position,"steps":count,"riser":rise/count,"width":width,"walk_points":walk_points})
 
 func _ladder(e: Dictionary) -> void:
 	var lower := model.item(e.from_level_id)

@@ -4,7 +4,8 @@ extends CanvasLayer
 var mode := "raid"
 var panel: InventoryPanel
 var bg: ColorRect
-var container: LootContainer = null
+## What the other grid belongs to; walking away from it closes the screen.
+var container: Node3D = null
 var is_open := false
 
 func _ready() -> void:
@@ -18,8 +19,11 @@ func _ready() -> void:
 	_set_open(false)
 
 func open_with_container(c: LootContainer) -> void:
-	container = c
-	panel.set_other(c.grid, c.label)
+	open_grid(c.grid, c.label, c)
+
+func open_grid(grid: InvGrid, title: String, anchor: Node3D) -> void:
+	container = anchor
+	panel.set_other(grid, title)
 	_set_open(true)
 	Sfx.ui("zip", -8.0)
 

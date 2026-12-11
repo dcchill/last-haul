@@ -1,6 +1,17 @@
 {
   "version": 1,
   "buildables": {
+    "garage_bay": {
+      "name": "Garage Dispatch Desk", "category": "utility",
+      "desc": "A steel desk with a vehicle log, a parts rack and a radio to the yard. Gives you another bay for a vehicle and a place to overhaul, refuel and modify them.",
+      "model": {"prop": "office_desk"},
+      "method": "raw", "duration": 60,
+      "cost": {"mat_scrap_metal": 8, "mat_hardware": 6},
+      "recipe": {"basic": true},
+      "variants": {"grey": {"name": "Grey steel", "overrides": {}}, "olive": {"name": "Olive paint", "overrides": {"metal_grey": "metal_olive"}, "cost": {"mat_paint": 1}}},
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.4, 0.7], "height": 0.77, "wall_snap": 0.3},
+      "capabilities": [{"type": "garage", "title": "Garage desk"}]
+    },
     "office_desk": {
       "name": "Office Desk", "category": "living",
       "desc": "A steel desk with room for a lamp or computer.",

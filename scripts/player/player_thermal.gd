@@ -92,6 +92,8 @@ func simulate(dt: float) -> void:
 	if player != null and player.safe_mode:
 		return
 	world.sample(player.global_position + Vector3.UP, env)
+	if player.vehicle != null:
+		player.vehicle.apply_cabin(env)
 	_gather()
 	_apply_physiology()
 	ThermalBody.combine(_worn, clothing)

@@ -1,0 +1,783 @@
+{
+	"version": 1,
+	"surfaces": {
+		"asphalt": {"grip": 1.0, "rolling": 0.015},
+		"wet_asphalt": {"grip": 0.72, "rolling": 0.017},
+		"concrete": {"grip": 1.0, "rolling": 0.015},
+		"wood": {"grip": 0.8, "rolling": 0.02},
+		"metal": {"grip": 0.75, "rolling": 0.015},
+		"wet_metal": {"grip": 0.45, "rolling": 0.015},
+		"gravel": {"grip": 0.72, "rolling": 0.035},
+		"dirt": {"grip": 0.68, "rolling": 0.045},
+		"grass": {"grip": 0.6, "rolling": 0.065, "offroad": true},
+		"rubble": {"grip": 0.65, "rolling": 0.08, "offroad": true},
+		"sand": {"grip": 0.55, "rolling": 0.14, "offroad": true},
+		"mud": {"grip": 0.4, "rolling": 0.18, "offroad": true},
+		"snow": {"grip": 0.3, "rolling": 0.08, "offroad": true},
+		"ice": {"grip": 0.12, "rolling": 0.012},
+		"water": {"grip": 0.35, "rolling": 0.2, "offroad": true}
+	},
+	"fallback_surface": "concrete",
+	"vehicles": {
+		"suv_utility": {
+			"name": "Utility SUV",
+			"description": "An older boxy four-door, built for site security and bad roads.",
+			"class": "utility",
+			"size": "medium",
+			"mass": 1900,
+			"center_of_mass": [0.0, 0.72, -0.05],
+			"cargo_center": [0.0, 0.95, 1.45],
+			"body": {"width": 1.74, "length": 4.33, "clearance": 0.25},
+			"engine": {
+				"torque_curve": [[800, 190], [2000, 265], [3500, 275], [4500, 245], [5500, 190]],
+				"idle_rpm": 800,
+				"stall_converter_rpm": 1900,
+				"redline_rpm": 5500,
+				"braking_nm": 38,
+				"start_seconds": 2.0
+			},
+			"transmission": {
+				"type": "automatic",
+				"gears": [3.5, 2.15, 1.45, 1.0, 0.75],
+				"reverse": 3.2,
+				"final_drive": 4.1,
+				"efficiency": 0.85,
+				"upshift_rpm": [2400, 4800],
+				"downshift_rpm": [1200, 2300],
+				"shift_seconds": 0.25
+			},
+			"drivetrain": "awd",
+			"max_speed_kmh": 100,
+			"offroad_speed_kmh": 45,
+			"reverse_speed_kmh": 25,
+			"drag_area": 1.3,
+			"steering": {"lock_deg": 34, "lateral_limit": 8.5, "rate": 2.4, "return_rate": 4.0},
+			"brakes": {"force": 17000, "front_bias": 0.6, "handbrake_force": 7000, "handbrake_grip": 0.55},
+			"suspension": {
+				"stiffness": 42000,
+				"damping_bump": 3600,
+				"damping_rebound": 5200,
+				"travel": 0.26,
+				"anti_roll": 11000,
+				"roll_influence": 0.7
+			},
+			"wheels": {"radius": 0.39, "width": 0.26, "track": 1.53, "wheelbase": 2.62, "grip": 1.0, "slide_grip": 0.85},
+			"wading_depth": 0.7,
+			"fuel": {
+				"type": "gasoline",
+				"capacity_l": 60,
+				"idle_lpm": 0.08,
+				"drive_lpm": 0.35,
+				"offroad_lpm": 0.55,
+				"heavy_lpm": 0.8
+			},
+			"cargo": {"grid": [12, 10], "max_kg": 250},
+			"seats": [
+				{"id": "driver", "name": "Driver", "eye": [-0.4, 1.52, 0.1], "exit": [-1.5, 0.0, 0.02], "door": "door_fl"},
+				{
+					"id": "front",
+					"name": "Front passenger",
+					"eye": [0.4, 1.52, 0.1],
+					"exit": [1.5, 0.0, 0.02],
+					"door": "door_fr"
+				},
+				{
+					"id": "rear_left",
+					"name": "Rear left",
+					"eye": [-0.42, 1.52, 0.98],
+					"exit": [-1.5, 0.0, 0.98],
+					"door": "door_rl"
+				},
+				{
+					"id": "rear_right",
+					"name": "Rear right",
+					"eye": [0.42, 1.52, 0.98],
+					"exit": [1.5, 0.0, 0.98],
+					"door": "door_rr"
+				}
+			],
+			"hull": [
+				{
+					"half_width": 0.87,
+					"profile": [
+						[-1.99, 0.55],
+						[-1.31, 0.25],
+						[1.31, 0.25],
+						[2.34, 0.55],
+						[2.34, 1.262],
+						[-0.64, 1.262],
+						[-1.8, 1.105],
+						[-1.99, 0.95]
+					]
+				},
+				{"half_width": 0.78, "profile": [[-0.64, 1.262], [2.185, 1.262], [1.93, 1.72], [-0.23, 1.7]]}
+			],
+			"interactions": [
+				{
+					"id": "door_fl",
+					"kind": "door",
+					"name": "driver's door",
+					"at": [-0.91, 1.0, -0.2],
+					"size": [0.1, 0.9, 1.0],
+					"seat": "driver"
+				},
+				{
+					"id": "door_fr",
+					"kind": "door",
+					"name": "passenger door",
+					"at": [0.91, 1.0, -0.2],
+					"size": [0.1, 0.9, 1.0],
+					"seat": "front"
+				},
+				{
+					"id": "door_rl",
+					"kind": "door",
+					"name": "rear left door",
+					"at": [-0.91, 1.0, 0.78],
+					"size": [0.1, 0.9, 0.82],
+					"seat": "rear_left"
+				},
+				{
+					"id": "door_rr",
+					"kind": "door",
+					"name": "rear right door",
+					"at": [0.91, 1.0, 0.78],
+					"size": [0.1, 0.9, 0.82],
+					"seat": "rear_right"
+				},
+				{
+					"id": "hood",
+					"kind": "panel",
+					"name": "hood",
+					"at": [0.0, 1.29, -1.25],
+					"size": [1.6, 0.14, 1.0],
+					"open_at": [0.0, 1.8, -1.85],
+					"open_size": [1.2, 0.3, 0.14]
+				},
+				{
+					"id": "tailgate",
+					"kind": "panel",
+					"name": "tailgate",
+					"at": [0.0, 1.15, 2.39],
+					"size": [1.3, 0.9, 0.1],
+					"open_at": [0.0, 1.95, 2.55],
+					"open_size": [1.3, 0.35, 0.35]
+				},
+				{"id": "fuel_flap", "kind": "fuel", "name": "fuel cap", "at": [-0.91, 1.0, 1.93], "size": [0.1, 0.24, 0.24]},
+				{
+					"id": "cargo",
+					"kind": "cargo",
+					"name": "cargo",
+					"at": [0.0, 1.05, 2.4],
+					"size": [1.2, 0.6, 0.1],
+					"behind": "tailgate"
+				}
+			],
+			"model": {
+				"scene": "res://assets/vehicles/suv/suv.glb",
+				"wheels": ["Wheel_FL", "Wheel_FR", "Wheel_BL", "Wheel_BR"],
+				"openings": {
+					"door_fl": {"node": "Door_FL", "axis": [0, 1, 0], "degrees": -68},
+					"door_fr": {"node": "Door_FR", "axis": [0, 1, 0], "degrees": 68},
+					"door_rl": {"node": "Door_RL", "axis": [0, 1, 0], "degrees": -68},
+					"door_rr": {"node": "Door_RR", "axis": [0, 1, 0], "degrees": 68},
+					"hood": {"node": "Hood", "axis": [1, 0, 0], "degrees": -55},
+					"tailgate": {"node": "Tailgate", "axis": [1, 0, 0], "degrees": 80},
+					"fuel_flap": {"node": "Fuel_Flap", "axis": [0, 1, 0], "degrees": -100}
+				},
+				"windows": {"door_fl": "Glass_FL", "door_fr": "Glass_FR", "door_rl": "Glass_RL", "door_rr": "Glass_RR"},
+				"steering": {"node": "Steering", "axis": [0, 0.423, -0.906], "ratio": 11},
+				"needles": {
+					"speed": {"node": "Needle_Speed", "max": 140},
+					"rpm": {"node": "Needle_Rpm", "max": 6000},
+					"fuel": {"node": "Needle_Fuel", "max": 1},
+					"temp": {"node": "Needle_Temp", "max": 1}
+				},
+				"warnings": {"engine": "Warn_Engine", "battery": "Warn_Battery", "fuel": "Warn_Fuel"},
+				"headlights": [[-0.6, 0.95, -1.92], [0.6, 0.95, -1.92]]
+			},
+			"electrical": {"capacity": 100, "min_start": 12, "crank_draw": 3.0, "headlight_draw": 0.08, "charge_rate": 0.25},
+			"cooling": {
+				"idle_rise": 60,
+				"load_rise": 20,
+				"offroad_rise": 8,
+				"cargo_rise": 10,
+				"airflow": 0.5,
+				"airflow_max": 12,
+				"tau": 40,
+				"overheat": 115,
+				"cutout": 130,
+				"restart_below": 118,
+				"damage_per_s": 0.004
+			},
+			"wear": {
+				"tire_per_km": 0.006,
+				"offroad_mult": 2.0,
+				"engine_per_hour": 0.03,
+				"transmission_per_km": 0.002,
+				"brakes_per_braking_km": 0.05,
+				"suspension_per_offroad_km": 0.01
+			},
+			"slots": [
+				{
+					"id": "engine",
+					"part": "engine",
+					"name": "engine",
+					"item": "veh_engine",
+					"point": [0, 1.33, -1.3],
+					"size": [0.6, 0.16, 0.45],
+					"behind": "hood"
+				},
+				{
+					"id": "battery",
+					"part": "battery",
+					"name": "battery",
+					"item": "veh_battery",
+					"point": [-0.6, 1.33, -1.02],
+					"size": [0.32, 0.16, 0.28],
+					"behind": "hood"
+				},
+				{
+					"id": "radiator",
+					"part": "radiator",
+					"name": "radiator",
+					"item": "veh_radiator",
+					"point": [0, 1.2, -1.86],
+					"size": [0.8, 0.16, 0.14],
+					"behind": "hood"
+				},
+				{
+					"id": "transmission",
+					"part": "transmission",
+					"name": "transmission",
+					"item": "veh_transmission",
+					"point": [-0.9, 0.38, 0.22],
+					"size": [0.14, 0.22, 0.6]
+				},
+				{
+					"id": "brakes",
+					"part": "brakes",
+					"name": "brakes",
+					"item": "veh_brakes",
+					"point": [0.9, 0.38, 0.5],
+					"size": [0.14, 0.22, 0.4]
+				},
+				{
+					"id": "chassis",
+					"part": "chassis",
+					"name": "chassis",
+					"item": "",
+					"point": [0.9, 0.38, -0.3],
+					"size": [0.14, 0.22, 0.6]
+				},
+				{
+					"id": "fuel_tank",
+					"part": "fuel_tank",
+					"name": "fuel tank",
+					"item": "veh_fuel_tank",
+					"point": [0.0, 0.52, 2.34],
+					"size": [0.9, 0.18, 0.14]
+				},
+				{
+					"id": "tire_fl",
+					"part": "tire",
+					"name": "front left tyre",
+					"item": "veh_tire",
+					"point": [-0.93, 0.42, -1.31],
+					"size": [0.14, 0.56, 0.6],
+					"wheel": 0
+				},
+				{
+					"id": "suspension_fl",
+					"part": "suspension",
+					"name": "front left suspension",
+					"item": "veh_suspension",
+					"point": [-0.91, 0.86, -1.31],
+					"size": [0.12, 0.22, 0.6],
+					"wheel": 0
+				},
+				{
+					"id": "tire_fr",
+					"part": "tire",
+					"name": "front right tyre",
+					"item": "veh_tire",
+					"point": [0.93, 0.42, -1.31],
+					"size": [0.14, 0.56, 0.6],
+					"wheel": 1
+				},
+				{
+					"id": "suspension_fr",
+					"part": "suspension",
+					"name": "front right suspension",
+					"item": "veh_suspension",
+					"point": [0.91, 0.86, -1.31],
+					"size": [0.12, 0.22, 0.6],
+					"wheel": 1
+				},
+				{
+					"id": "tire_rl",
+					"part": "tire",
+					"name": "rear left tyre",
+					"item": "veh_tire",
+					"point": [-0.93, 0.42, 1.31],
+					"size": [0.14, 0.56, 0.6],
+					"wheel": 2
+				},
+				{
+					"id": "suspension_rl",
+					"part": "suspension",
+					"name": "rear left suspension",
+					"item": "veh_suspension",
+					"point": [-0.91, 0.86, 1.31],
+					"size": [0.12, 0.22, 0.6],
+					"wheel": 2
+				},
+				{
+					"id": "tire_rr",
+					"part": "tire",
+					"name": "rear right tyre",
+					"item": "veh_tire",
+					"point": [0.93, 0.42, 1.31],
+					"size": [0.14, 0.56, 0.6],
+					"wheel": 3
+				},
+				{
+					"id": "suspension_rr",
+					"part": "suspension",
+					"name": "rear right suspension",
+					"item": "veh_suspension",
+					"point": [0.91, 0.86, 1.31],
+					"size": [0.12, 0.22, 0.6],
+					"wheel": 3
+				},
+				{
+					"id": "door_fl",
+					"part": "door",
+					"name": "driver's door",
+					"item": "veh_door",
+					"point": [-0.93, 0.4, -0.2],
+					"size": [0.1, 0.12, 0.5],
+					"door": "door_fl"
+				},
+				{
+					"id": "window_fl",
+					"part": "window",
+					"name": "driver's window",
+					"item": "veh_window",
+					"point": [-0.9, 1.6, -0.2],
+					"size": [0.12, 0.24, 0.9],
+					"door": "door_fl"
+				},
+				{
+					"id": "door_fr",
+					"part": "door",
+					"name": "passenger door",
+					"item": "veh_door",
+					"point": [0.93, 0.4, -0.2],
+					"size": [0.1, 0.12, 0.5],
+					"door": "door_fr"
+				},
+				{
+					"id": "window_fr",
+					"part": "window",
+					"name": "passenger window",
+					"item": "veh_window",
+					"point": [0.9, 1.6, -0.2],
+					"size": [0.12, 0.24, 0.9],
+					"door": "door_fr"
+				},
+				{
+					"id": "door_rl",
+					"part": "door",
+					"name": "rear left door",
+					"item": "veh_door",
+					"point": [-0.93, 0.4, 0.78],
+					"size": [0.1, 0.12, 0.5],
+					"door": "door_rl"
+				},
+				{
+					"id": "window_rl",
+					"part": "window",
+					"name": "rear left window",
+					"item": "veh_window",
+					"point": [-0.9, 1.6, 0.78],
+					"size": [0.12, 0.24, 0.74],
+					"door": "door_rl"
+				},
+				{
+					"id": "door_rr",
+					"part": "door",
+					"name": "rear right door",
+					"item": "veh_door",
+					"point": [0.93, 0.4, 0.78],
+					"size": [0.1, 0.12, 0.5],
+					"door": "door_rr"
+				},
+				{
+					"id": "window_rr",
+					"part": "window",
+					"name": "rear right window",
+					"item": "veh_window",
+					"point": [0.9, 1.6, 0.78],
+					"size": [0.12, 0.24, 0.74],
+					"door": "door_rr"
+				},
+				{
+					"id": "headlight_l",
+					"part": "headlight",
+					"name": "left headlight",
+					"item": "veh_headlight",
+					"point": [-0.6, 0.95, -2.03],
+					"size": [0.3, 0.22, 0.1],
+					"lamp": 0
+				},
+				{
+					"id": "headlight_r",
+					"part": "headlight",
+					"name": "right headlight",
+					"item": "veh_headlight",
+					"point": [0.6, 0.95, -2.03],
+					"size": [0.3, 0.22, 0.1],
+					"lamp": 1
+				}
+			],
+			"damage": {
+				"impact_threshold": 3.0,
+				"impact_per_mps": 0.05,
+				"hurt_threshold": 6.0,
+				"hurt_per_mps": 3.0,
+				"hit_per_damage": 0.004,
+				"zones": {
+					"front": {
+						"radiator": 1.0,
+						"headlight_l": 1.3,
+						"headlight_r": 1.3,
+						"engine": 0.45,
+						"chassis": 0.35,
+						"tire_fl": 0.2,
+						"tire_fr": 0.2,
+						"suspension_fl": 0.3,
+						"suspension_fr": 0.3
+					},
+					"rear": {
+						"fuel_tank": 0.6,
+						"chassis": 0.35,
+						"tire_rl": 0.2,
+						"tire_rr": 0.2,
+						"suspension_rl": 0.3,
+						"suspension_rr": 0.3
+					},
+					"left": {
+						"door_fl": 0.8,
+						"door_rl": 0.8,
+						"window_fl": 0.9,
+						"window_rl": 0.9,
+						"chassis": 0.3,
+						"suspension_fl": 0.2,
+						"suspension_rl": 0.2,
+						"tire_fl": 0.25,
+						"tire_rl": 0.25
+					},
+					"right": {
+						"door_fr": 0.8,
+						"door_rr": 0.8,
+						"window_fr": 0.9,
+						"window_rr": 0.9,
+						"chassis": 0.3,
+						"suspension_fr": 0.2,
+						"suspension_rr": 0.2,
+						"tire_fr": 0.25,
+						"tire_rr": 0.25
+					},
+					"bottom": {
+						"transmission": 0.35,
+						"fuel_tank": 0.3,
+						"chassis": 0.3,
+						"suspension_fl": 0.6,
+						"suspension_fr": 0.6,
+						"suspension_rl": 0.6,
+						"suspension_rr": 0.6
+					},
+					"top": {
+						"chassis": 0.5,
+						"window_fl": 0.9,
+						"window_fr": 0.9,
+						"window_rl": 0.9,
+						"window_rr": 0.9,
+						"door_fl": 0.3,
+						"door_fr": 0.3,
+						"door_rl": 0.3,
+						"door_rr": 0.3
+					}
+				},
+				"hit_boxes": [
+					{"at": [-0.8, 0.4, -1.31], "size": [0.4, 0.72, 0.8], "parts": {"tire_fl": 1.0, "suspension_fl": 0.25}},
+					{"at": [0.8, 0.4, -1.31], "size": [0.4, 0.72, 0.8], "parts": {"tire_fr": 1.0, "suspension_fr": 0.25}},
+					{"at": [-0.8, 0.4, 1.31], "size": [0.4, 0.72, 0.8], "parts": {"tire_rl": 1.0, "suspension_rl": 0.25}},
+					{"at": [0.8, 0.4, 1.31], "size": [0.4, 0.72, 0.8], "parts": {"tire_rr": 1.0, "suspension_rr": 0.25}},
+					{"at": [-0.6, 0.95, -1.99], "size": [0.34, 0.26, 0.2], "parts": {"headlight_l": 3.0}},
+					{"at": [0.6, 0.95, -1.99], "size": [0.34, 0.26, 0.2], "parts": {"headlight_r": 3.0}},
+					{"at": [0, 0.8, -1.8], "size": [1.8, 0.8, 0.5], "parts": {"radiator": 1.0, "engine": 0.25}},
+					{"at": [0, 0.95, -1.15], "size": [1.8, 0.7, 0.9], "parts": {"engine": 0.6, "battery": 0.4}},
+					{"at": [-0.8, 1.5, -0.2], "size": [0.3, 0.5, 0.98], "parts": {"window_fl": 3.0}},
+					{"at": [-0.82, 0.85, -0.2], "size": [0.3, 0.8, 0.98], "parts": {"door_fl": 0.6}},
+					{"at": [0.8, 1.5, -0.2], "size": [0.3, 0.5, 0.98], "parts": {"window_fr": 3.0}},
+					{"at": [0.82, 0.85, -0.2], "size": [0.3, 0.8, 0.98], "parts": {"door_fr": 0.6}},
+					{"at": [-0.8, 1.5, 0.78], "size": [0.3, 0.5, 0.98], "parts": {"window_rl": 3.0}},
+					{"at": [-0.82, 0.85, 0.78], "size": [0.3, 0.8, 0.98], "parts": {"door_rl": 0.6}},
+					{"at": [0.8, 1.5, 0.78], "size": [0.3, 0.5, 0.98], "parts": {"window_rr": 3.0}},
+					{"at": [0.82, 0.85, 0.78], "size": [0.3, 0.8, 0.98], "parts": {"door_rr": 0.6}},
+					{"at": [0, 0.65, 2.0], "size": [1.8, 0.7, 0.8], "parts": {"fuel_tank": 0.8}}
+				]
+			}
+		}
+	},
+	"parts": {
+		"engine": {
+			"name": "engine",
+			"curve": [0, 0.45, 0.7, 0.9, 1],
+			"replaceable": true,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 25,
+			"engine_off": true,
+			"repair": {
+				"s": 10,
+				"materials": {"mat_hardware": 2, "mat_scrap_metal": 1},
+				"field_from": 0.25,
+				"field_cap": 0.6,
+				"gain": 0.3,
+				"tool": "tool_vehicle"
+			}
+		},
+		"transmission": {
+			"name": "transmission",
+			"curve": [0, 0.5, 0.75, 0.9, 1],
+			"replaceable": true,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 22,
+			"engine_off": true,
+			"repair": {
+				"s": 10,
+				"materials": {"mat_hardware": 2, "ind_gears": 1},
+				"field_from": 2.0,
+				"field_cap": 0.0,
+				"gain": 0.4,
+				"tool": "tool_vehicle"
+			}
+		},
+		"battery": {
+			"name": "battery",
+			"curve": [0, 0.4, 0.65, 0.85, 1],
+			"replaceable": true,
+			"field_swap": true,
+			"swap_tool": "",
+			"swap_s": 6,
+			"engine_off": true,
+			"repair": {
+				"s": 8,
+				"materials": {"elec_board": 1},
+				"field_from": 2.0,
+				"field_cap": 0.0,
+				"gain": 0.4,
+				"tool": "tool_vehicle"
+			}
+		},
+		"radiator": {
+			"name": "radiator",
+			"curve": [0.3, 0.45, 0.65, 0.88, 1],
+			"replaceable": true,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 12,
+			"engine_off": true,
+			"repair": {
+				"s": 8,
+				"materials": {"mat_scrap_metal": 1},
+				"field_from": 0.0,
+				"field_cap": 0.7,
+				"gain": 0.4,
+				"tool": "tool_vehicle"
+			}
+		},
+		"fuel_tank": {
+			"name": "fuel tank",
+			"curve": [1, 1, 1, 1, 1],
+			"replaceable": true,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 16,
+			"engine_off": true,
+			"leak_lpm": [3.0, 1.0, 0.3, 0, 0],
+			"repair": {
+				"s": 8,
+				"materials": {"mat_scrap_metal": 1},
+				"field_from": 0.0,
+				"field_cap": 0.6,
+				"gain": 0.4,
+				"tool": "tool_vehicle"
+			}
+		},
+		"tire": {
+			"name": "tyre",
+			"curve": [0.35, 0.55, 0.75, 0.9, 1],
+			"replaceable": true,
+			"field_swap": true,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 8,
+			"engine_off": false,
+			"repair": {
+				"s": 6,
+				"materials": {"mat_fabric": 1},
+				"field_from": 0.0,
+				"field_cap": 0.7,
+				"gain": 0.4,
+				"tool": "tool_vehicle"
+			}
+		},
+		"suspension": {
+			"name": "suspension",
+			"curve": [0.35, 0.55, 0.75, 0.9, 1],
+			"replaceable": true,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 14,
+			"engine_off": false,
+			"repair": {
+				"s": 8,
+				"materials": {"mat_hardware": 1, "mat_scrap_metal": 1},
+				"field_from": 0.25,
+				"field_cap": 0.6,
+				"gain": 0.3,
+				"tool": "tool_vehicle"
+			}
+		},
+		"brakes": {
+			"name": "brakes",
+			"curve": [0.2, 0.45, 0.65, 0.85, 1],
+			"replaceable": true,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 12,
+			"engine_off": false,
+			"repair": {
+				"s": 7,
+				"materials": {"mat_hardware": 1},
+				"field_from": 0.01,
+				"field_cap": 0.6,
+				"gain": 0.35,
+				"tool": "tool_vehicle"
+			}
+		},
+		"door": {
+			"name": "door",
+			"curve": [0, 0.4, 0.65, 0.85, 1],
+			"replaceable": true,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 12,
+			"engine_off": false,
+			"repair": {
+				"s": 6,
+				"materials": {"mat_scrap_metal": 1},
+				"field_from": 0.0,
+				"field_cap": 0.6,
+				"gain": 0.4,
+				"tool": "tool_vehicle"
+			}
+		},
+		"window": {
+			"name": "window",
+			"curve": [0, 1, 1, 1, 1],
+			"replaceable": true,
+			"field_swap": true,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 5,
+			"engine_off": false,
+			"fragile": 0.3
+		},
+		"headlight": {
+			"name": "headlight",
+			"curve": [0, 0.5, 0.75, 0.9, 1],
+			"replaceable": true,
+			"field_swap": true,
+			"swap_tool": "",
+			"swap_s": 4,
+			"engine_off": false,
+			"fragile": 0.4
+		},
+		"chassis": {
+			"name": "chassis",
+			"curve": [0, 0.6, 0.75, 0.9, 1],
+			"replaceable": false,
+			"field_swap": false,
+			"swap_tool": "tool_vehicle",
+			"swap_s": 10,
+			"engine_off": false,
+			"repair": {
+				"s": 10,
+				"materials": {"mat_scrap_metal": 2, "mat_hardware": 1},
+				"field_from": 0.25,
+				"field_cap": 0.6,
+				"gain": 0.25,
+				"tool": "tool_vehicle"
+			}
+		}
+	},
+	"recovery": {
+		"tool": "tool_recovery",
+		"seconds": 8.0,
+		"noise": 30.0,
+		"max_kmh": 2.0
+	},
+	"world": {
+		"noise": {"idle": 14.0, "drive": 24.0, "flat_out": 58.0, "horn": 75.0, "crash": 45.0, "interval": 1.5},
+		"ram": {"min_kmh": 14.0, "damage_per_kmh": 4.0, "knock_per_kmh": 0.25, "reach": 1.5, "width": 1.0, "self_per_kmh": 0.0035, "slow": 0.93},
+		"claw": {"damage_mult": 0.6, "glass_leak": 0.45, "door_share": 0.5},
+		"rain_grip": 0.78,
+		"rain_min": 0.25,
+		"cabin": {"sealed_shelter": 0.85, "open_door_penalty": 0.3, "broken_window_penalty": 0.2, "warm_c": 3.0}
+	},
+	"spawns": {
+		"everglades": {
+			"count": [2, 4],
+			"fuel": [0.04, 0.35],
+			"condition": [0.3, 1.0],
+			"missing": {"battery": 0.22, "fuel_tank": 0.0, "headlight_l": 0.1, "headlight_r": 0.1},
+			"lock_chance": 0.55,
+			"wreck_chance": 0.25,
+			"sites": [
+				{"id": "hw4", "at": [-140.9, -41.7], "yaw": -138.7},
+				{"id": "hw6", "at": [-109.9, -3.2], "yaw": -154.0},
+				{"id": "hw8", "at": [-90.8, 42.8], "yaw": -143.7},
+				{"id": "hw10", "at": [-46.0, 84.5], "yaw": -133.4},
+				{"id": "hw12", "at": [-1.3, 127.3], "yaw": -122.5},
+				{"id": "hw14", "at": [56.1, 153.2], "yaw": -123.0},
+				{"id": "hw2", "at": [-186.2, -90.1], "yaw": -127.5}
+			]
+		}
+	},
+	"extraction": {"min_fuel_l": 0.5, "needs_engine": false, "types": ["vehicle", "any"]},
+	"garage": {
+		"bays": {"base": 1, "per_bay": 1, "max": 4},
+		"bay_item": "garage_bay",
+		"fuel_per_litre": {"fuel_gasoline": 1},
+		"fee_scrip": 150
+	},
+	"paints": {
+		"factory": {"name": "Factory grey", "color": [0.72, 0.72, 0.69]},
+		"olive": {"name": "Olive drab", "color": [0.22, 0.26, 0.16], "cost": {"mat_paint": 1}},
+		"sand": {"name": "Desert sand", "color": [0.55, 0.47, 0.3], "cost": {"mat_paint": 1}},
+		"rust": {"name": "Rust red", "color": [0.42, 0.17, 0.1], "cost": {"mat_paint": 1}},
+		"black": {"name": "Matte black", "color": [0.07, 0.07, 0.08], "cost": {"mat_paint": 1}}
+	},
+	"mods": {
+		"bull_bar": {"name": "Bull bar", "category": "front", "desc": "A steel cage over the grille. Front impacts and ramming hurt the car less.", "cost": {"mat_scrap_metal": 6, "mat_hardware": 3}, "mass": 45, "effects": {"front_damage_mult": 0.5, "ram_mult": 1.35, "ram_self_mult": 0.5}},
+		"armor_plates": {"name": "Door armor", "category": "body", "desc": "Plate bolted inside the doors and wings. Bullets and claws do less.", "cost": {"mat_scrap_metal": 14, "mat_hardware": 6}, "mass": 130, "effects": {"hit_mult": 0.55, "claw_mult": 0.6, "hurt_mult": 0.8}},
+		"window_mesh": {"name": "Window mesh", "category": "glass", "desc": "Wire over the windows. Nothing reaches in through broken glass.", "cost": {"mat_scrap_metal": 4, "mat_hardware": 2}, "mass": 18, "effects": {"glass_leak_mult": 0.0}},
+		"roof_rack": {"name": "Roof rack", "category": "roof", "desc": "A cargo frame. Carries more before the car labours.", "cost": {"mat_scrap_metal": 5, "mat_lumber": 2}, "mass": 22, "effects": {"cargo_kg_add": 60}},
+		"offroad_kit": {"name": "Off-road kit", "category": "chassis", "desc": "Lifted springs and knobbly tyres. Faster and surer on soft ground.", "cost": {"mat_scrap_metal": 8, "mat_hardware": 4}, "mass": 25, "effects": {"offroad_speed_mult": 1.25, "offroad_grip_mult": 1.18}},
+		"extra_tank": {"name": "Auxiliary tank", "category": "tank", "desc": "A second tank under the floor. More range, more to protect.", "cost": {"mat_scrap_metal": 6, "mat_hardware": 3}, "mass": 20, "effects": {"fuel_l_add": 20}}
+	}
+}

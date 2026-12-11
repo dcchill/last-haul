@@ -464,7 +464,7 @@ func interrupt_for_sprint() -> void:
 func _process(dt: float) -> void:
 	if player.dead:
 		return
-	var can_act := player.input_enabled and not player.ui_open and not player.safe_mode
+	var can_act := player.input_enabled and not player.ui_open and not player.safe_mode and (player.vehicle == null or player.vehicle.firing_blocker(player.seat_id) == "")
 	state_t += dt
 	_fire_cd = maxf(0.0, _fire_cd - dt)
 	_bloom = maxf(0.0, _bloom - dt * 2.5)

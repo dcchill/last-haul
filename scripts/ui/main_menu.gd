@@ -195,6 +195,7 @@ func _build_settings() -> void:
 	fx.toggled.connect(func(on): Game.set_setting("post_fx", on))
 	v.add_child(fx)
 	_slider(v, "Render scale", "render_scale", 0.25, 1.0)
+	_choice(v, "Upscaler", "upscaler", ScreenFx.UPSCALERS)
 	_check(v, "Blocky upscale", "blocky_upscale")
 	_slider(v, "Sharpen", "sharpen", 0.0, 1.5)
 	_slider(v, "Film grain", "grain", 0.0, 1.0)
@@ -216,6 +217,22 @@ func _check(parent: Control, text: String, key: String) -> void:
 	c.button_pressed = bool(Game.settings[key])
 	c.toggled.connect(func(on): Game.set_setting(key, on))
 	parent.add_child(c)
+
+## A dropdown of [label, value] choices stored under key in Game.settings.
+func _choice(parent: Control, text: String, key: String, choices: Array) -> void:
+	var h := HBoxContainer.new()
+	var l := UITheme.label(text, 13)
+	l.custom_minimum_size.x = 230
+	h.add_child(l)
+	var b := OptionButton.new()
+	for c in choices:
+		b.add_item(c[0])
+	for i in choices.size():
+		if choices[i][1] == int(Game.settings[key]):
+			b.select(i)
+	b.item_selected.connect(func(i): Game.set_setting(key, choices[i][1]))
+	h.add_child(b)
+	parent.add_child(h)
 
 func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -> void:
 	var h := HBoxContainer.new()

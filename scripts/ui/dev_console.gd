@@ -15,6 +15,8 @@ const USAGE := {
 	"items": "items [filter] - list item ids",
 	"heal": "heal - full health, no bleeding or injuries",
 	"helix_unlock": "helix_unlock - establish every HELIX adaptation",
+	"garage": "garage [list|select <n>|overhaul <n>|refuel <n> <litres>|mod <n> <id>|paint <n> <id>|store|scrap <n>] - the vehicles kept at home (hub or raid); store puts the one you are in away",
+	"vehicle": "vehicle [id|locked|exit|kit|status|fuel <litres>|damage <slot|all> <percent>] - spawn a vehicle ahead and get in (raid only); the rest act on the nearest one",
 	"bunker": "bunker [materials|recipes|furniture|room|complete|inspect|storage|validate|reset] - construction tools",
 	"clear": "clear - empty the console",
 }
@@ -167,11 +169,122 @@ func run(line: String) -> String:
 		"items": return _items(args)
 		"heal": return _heal()
 		"helix_unlock": return _helix_unlock()
+		"vehicle": return _vehicle(args)
+		"garage": return _garage(args)
 		"bunker": return BuildDev.run(args)
 		"clear":
 			_log.clear()
 			return ""
 	return "Unknown command '%s'. Type help." % cmd
+
+## The vehicles kept at home. Numbers are positions in `garage list`.
+func _garage(args: PackedStringArray) -> String:
+	var sub := args[0] if not args.is_empty() else "list"
+	var recs: Array = Profile.vehicles
+	if sub == "list":
+		return VehicleGarage.panel_text()
+	if sub == "store":
+		var p := _player()
+		if p == null or p.vehicle == null:
+			return "Sit in a vehicle in a raid to store it."
+		var uid := VehicleGarage.store(Profile, p.vehicle.type_id, p.vehicle.to_dict())
+		return "Stored." if uid != "" else "No free bay."
+	var n := args[1].to_int() - 1 if args.size() > 1 and args[1].is_valid_int() else -1
+	if n < 0 or n >= recs.size():
+		return "Which vehicle? See garage list."
+	var uid2: String = recs[n].uid
+	var r := {}
+	match sub:
+		"select":
+			return "Selected." if VehicleGarage.select(Profile, uid2) else "Cannot."
+		"scrap":
+			return "Scrapped." if VehicleGarage.scrap(Profile, uid2) else "Cannot."
+		"overhaul":
+			r = VehicleGarage.overhaul(Profile, uid2)
+		"refuel":
+			r = VehicleGarage.refuel(Profile, uid2, args[2].to_float() if args.size() > 2 else 60.0)
+		"mod":
+			if args.size() < 3:
+				return "Mods: %s" % ", ".join((VehicleDB.data().mods as Dictionary).keys())
+			r = VehicleGarage.fit_mod(Profile, uid2, args[2])
+		"paint":
+			if args.size() < 3:
+				return "Paints: %s" % ", ".join((VehicleDB.data().paints as Dictionary).keys())
+			r = VehicleGarage.set_paint(Profile, uid2, args[2])
+		_:
+			return USAGE.garage
+	if r.ok:
+		Profile.save()
+		return "Done."
+	return String(r.reason)
+
+## Spawns a vehicle a few metres ahead of the player and seats them in it.
+func _vehicle(args: PackedStringArray) -> String:
+	var p := _player()
+	if p == null:
+		return "Needs a live raid."
+	if not args.is_empty() and args[0] in ["kit", "status", "fuel", "damage"]:
+		return _vehicle_work(p, args)
+	if args.size() == 1 and args[0] == "exit":
+		return "Got out." if p.leave_vehicle(true) else "Not in a vehicle."
+	var locked := args.size() == 1 and args[0] == "locked"
+	var id: String = args[0] if not args.is_empty() and not locked else "suv_utility"
+	if not id in VehicleDB.ids():
+		return "No vehicle '%s'. Vehicles: %s" % [id, ", ".join(VehicleDB.ids())]
+	if p.vehicle != null:
+		return "Already in a vehicle. Get out first (F, or vehicle exit)."
+	var v := Vehicle.create(id)
+	if v == null:
+		return "Could not build '%s'." % id
+	var fwd := -p.global_basis.z
+	var at := p.global_position + fwd * 4.0
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 4.0, Vehicle.WORLD_MASK)
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
+	at.y = (hit.position.y if not hit.is_empty() else p.global_position.y) + 0.1
+	Game.raid.add_child(v)
+	v.global_transform = Transform3D(Basis(Vector3.UP, atan2(-fwd.x, -fwd.z)), at)
+	if locked:
+		v.access.lock_up("dev-%d" % v.get_instance_id())
+		return "Spawned a locked %s. Its key was not issued." % VehicleDB.get_def(id).name
+	p.board(v)
+	return "Spawned %s and got in." % VehicleDB.get_def(id).name
+
+## Tools and parts to work on a car with, and ways to put it in a state worth working on.
+func _vehicle_work(p: Player, args: PackedStringArray) -> String:
+	if args[0] == "kit":
+		var missed: Array[String] = []
+		for id: String in ["tool_vehicle", "tool_recovery", "veh_tire", "veh_battery", "fuel_gasoline", "mat_scrap_metal", "mat_hardware", "mat_fabric", "elec_board"]:
+			var s := ItemStack.create(id, 10)
+			if not p.loadout.add_auto(s):
+				Game.raid.spawn_loose_item(s, p.global_position - p.global_basis.z)
+				missed.append(id)
+		return "Vehicle supplies issued." + ("" if missed.is_empty() else " On the ground: %s" % ", ".join(missed))
+	var v: Vehicle = p.vehicle
+	if v == null:
+		for other: Vehicle in get_tree().get_nodes_in_group("vehicles"):
+			if v == null or other.global_position.distance_to(p.global_position) < v.global_position.distance_to(p.global_position):
+				v = other
+	if v == null:
+		return "No vehicle here."
+	var st := v.state
+	if args[0] == "status":
+		var lines := ["fuel %.1f L, temp %d C, %.2f km, battery %d%%" % [st.fuel_l, roundi(st.temp_c), st.odometer_km, roundi(st.battery_units())]]
+		for id: String in st.parts:
+			lines.append("%s %d%%" % [id, roundi(st.condition(id) * 100.0)] if st.installed(id) else "%s missing" % id)
+		return "\n".join(lines)
+	if args[0] == "fuel" and args.size() == 2 and args[1].is_valid_float():
+		st.fuel_l = clampf(args[1].to_float(), 0.0, st.fuel_capacity())
+		return "Fuel set to %.1f L." % st.fuel_l
+	if args[0] == "damage" and args.size() == 3 and args[2].is_valid_float():
+		var ids: Array = st.parts.keys() if args[1] == "all" else [args[1]]
+		if not st.parts.has(ids[0]):
+			return "No slot '%s'. Slots: %s" % [args[1], ", ".join(st.parts.keys())]
+		for id: String in ids:
+			if st.installed(id):
+				st.parts[id].condition = clampf(st.condition(id) - args[2].to_float() / 100.0, 0.0, 1.0)
+		v.refresh()
+		return "Damaged %s." % args[1]
+	return USAGE.vehicle
 
 ## The living player of the current raid, or null.
 func _player() -> Player:

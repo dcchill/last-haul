@@ -59,6 +59,7 @@ func _ready() -> void:
 	_header(right, "SCREEN TREATMENT")
 	_check(right, "Screen treatment (F8)", "post_fx")
 	_slider(right, "Render scale", "render_scale", 0.25, 1.0)
+	_options(right, "Upscaler", "upscaler", ScreenFx.UPSCALERS)
 	_check(right, "Blocky upscale", "blocky_upscale")
 	_slider(right, "Sharpen", "sharpen", 0.0, 1.5)
 	_slider(right, "Film grain", "grain", 0.0, 1.0)

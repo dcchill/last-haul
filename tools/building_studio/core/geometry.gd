@@ -8,6 +8,8 @@ const ROLES := {"interior":"pbr_drywall_cream", "exterior":"pbr_drywall_white", 
 	"roof":"pbr_metal_painted_grey", "structure":"pbr_concrete_grey"}
 var model := Model.new()
 var cells: Array = []
+var cell_bounds: Array[Rect2] = []
+var room_polygons := {}
 var buffers := {}
 var errors: Array = []
 
@@ -35,9 +37,14 @@ func area(p: PackedVector2Array) -> float:
 func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 	errors = model.store.validate(document)
 	cells.clear()
+	cell_bounds.clear()
+	room_polygons.clear()
 	buffers.clear()
 	if not errors.is_empty(): return {"ok":false, "errors":errors}
 	model.reset(document)
+	for room: Dictionary in document.rooms:
+		if not room_polygons.has(room.level_id): room_polygons[room.level_id] = []
+		room_polygons[room.level_id].append(model.polygon(room))
 	var normalized := document.duplicate(true)
 	if not model.normalize(normalized):
 		issue(document.id, model.error)
@@ -100,13 +107,19 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 			for i in range(0, indices.size(), 3):
 				for part: PackedVector2Array in _subtract(PackedVector2Array([p[indices[i]],p[indices[i+1]],p[indices[i+2]]]),masks,plate.id):
 					_add_cell(plate,part,top-thickness,top,role)
+	for c: Dictionary in cells:
+		var p: PackedVector2Array = c.p
+		var bounds := Rect2(p[0], Vector2.ZERO)
+		for point in p: bounds = bounds.expand(point)
+		cell_bounds.append(bounds)
 	_check_plate_conflicts()
 	var building := Node3D.new()
 	building.name = document.id
 	if foundations.ok:
-		for anchor: Dictionary in foundations.anchors:
+		for i in foundations.anchors.size():
+			var anchor: Dictionary = foundations.anchors[i]
 			var marker := Marker3D.new()
-			marker.name="TerrainSupport_"+anchor.element_id
+			marker.name = "TerrainSupport_%s_%d" % [anchor.element_id, i + 1]
 			marker.position=anchor.position
 			marker.set_meta("element_id",anchor.element_id)
 			marker.set_meta("terrain_support",true)
@@ -163,11 +176,14 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 
 func _check_plate_conflicts() -> void:
 	var reported := {}
-	for floor_cell: Dictionary in cells:
+	for i in cells.size():
+		var floor_cell: Dictionary = cells[i]
 		if floor_cell.role != "floor": continue
-		for ceiling_cell: Dictionary in cells:
+		for j in cells.size():
+			var ceiling_cell: Dictionary = cells[j]
 			if ceiling_cell.role != "ceiling": continue
 			if minf(floor_cell.y1,ceiling_cell.y1)-maxf(floor_cell.y0,ceiling_cell.y0)<=EPS: continue
+			if not cell_bounds[i].intersects(cell_bounds[j]): continue
 			var pair: String = floor_cell.element.id + ":" + ceiling_cell.element.id
 			if reported.has(pair): continue
 			for overlap: PackedVector2Array in Geometry2D.intersect_polygons(floor_cell.p,ceiling_cell.p):
@@ -343,34 +359,49 @@ func _halfplane(p: PackedVector2Array, a: Vector2, b: Vector2, inside: bool) -> 
 		var ds := (b-a).cross(start-a)*sign_value
 		var de := (b-a).cross(end-a)*sign_value
 		if ds>=0: result.append(start)
-		if (ds>=0)!=(de>=0): result.append(start.lerp(end,ds/(ds-de)))
+		# A vertex already on the boundary is emitted by its own iteration.
+		if (ds < 0.0 and de > 0.0) or (ds > 0.0 and de < 0.0):
+			result.append(start.lerp(end,ds/(ds-de)))
 	return result
 
 func _cell_faces(index: int) -> void:
 	var c: Dictionary = cells[index]
 	var p: PackedVector2Array = c.p
 	var name: String = c.element.level_id + "__" + c.element.id
+	# Keep the source cell order for ownership of coincident faces.
+	var neighbours: Array[int] = []
+	var bounds := cell_bounds[index].grow(EPS * 4)
+	for k in cells.size():
+		if k != index and bounds.intersects(cell_bounds[k], true):
+			neighbours.append(k)
+	var is_wall: bool = c.element.has("a")
+	var direction := (model.point(c.element.b) - model.point(c.element.a)).normalized() if is_wall else Vector2.ZERO
+	var rooms: Array = room_polygons.get(c.element.level_id, []) if is_wall else []
 	for top in [false,true]:
 		var y: float = c.y1 if top else c.y0
+		var outside_y := y + (EPS*4 if top else -EPS*4)
 		var masks: Array = []
-		for k in cells.size():
-			if k == index: continue
+		for k in neighbours:
 			var other: Dictionary = cells[k]
-			var outside_y := y + (EPS*4 if top else -EPS*4)
 			if (outside_y > other.y0 and outside_y < other.y1) or (k < index and absf((other.y1 if top else other.y0)-y)<EPS):
 				masks.append(other.p)
 		for part: PackedVector2Array in _subtract(p,masks,c.element.id):
 			var indices := Geometry2D.triangulate_polygon(part)
 			for i in range(0,indices.size(),3):
-				_tri(name,key(c.element,"edge" if c.element.has("a") else c.role), Vector3(part[indices[i]].x,y,part[indices[i]].y), Vector3(part[indices[i+1]].x,y,part[indices[i+1]].y), Vector3(part[indices[i+2]].x,y,part[indices[i+2]].y), Vector3.UP if top else Vector3.DOWN)
+				_tri(name,key(c.element,"edge" if is_wall else c.role), Vector3(part[indices[i]].x,y,part[indices[i]].y), Vector3(part[indices[i+1]].x,y,part[indices[i+1]].y), Vector3(part[indices[i+2]].x,y,part[indices[i+2]].y), Vector3.UP if top else Vector3.DOWN)
 	for i in p.size():
 		var a := p[i]
 		var b := p[(i+1)%p.size()]
 		var outward := Vector2((b-a).y,-(b-a).x).normalized()
+		var edge_bounds := Rect2(a, Vector2.ZERO).expand(b).grow(EPS * 4)
+		var adjacent: Array[int] = []
 		var xs: Array = [0.0,1.0]
 		var ys: Array = [c.y0,c.y1]
-		for other: Dictionary in cells:
-			if other.y1 < c.y0 or other.y0 > c.y1: continue
+		for k in neighbours:
+			var other: Dictionary = cells[k]
+			if other.y1 < c.y0 - EPS or other.y0 > c.y1 + EPS: continue
+			if not edge_bounds.intersects(cell_bounds[k], true): continue
+			adjacent.append(k)
 			ys.append_array([clampf(other.y0,c.y0,c.y1),clampf(other.y1,c.y0,c.y1)])
 			for j in other.p.size():
 				var hit: Variant = Geometry2D.segment_intersects_segment(a,b,other.p[j],other.p[(j+1)%other.p.size()])
@@ -387,20 +418,20 @@ func _cell_faces(index: int) -> void:
 				var mid := a.lerp(b,(xs[x]+xs[x+1])/2)
 				var height: float = (ys[y]+ys[y+1])/2
 				var hidden := false
-				for k in cells.size():
-					if k == index: continue
+				for k in adjacent:
 					if _contains(mid+outward*EPS*4,cells[k],height) or (k<index and _contains(mid-outward*EPS*4,cells[k],height)):
 						hidden = true
 						break
 				if hidden: continue
 				var role: String = c.role
-				if c.element.has("a"):
+				if is_wall:
 					role = "edge"
-					var direction := (model.point(c.element.b)-model.point(c.element.a)).normalized()
 					if absf(direction.dot(outward))<0.01:
 						role = "exterior"
-						for room: Dictionary in model.document.rooms:
-							if room.level_id == c.element.level_id and Geometry2D.is_point_in_polygon(mid+outward*0.01,model.polygon(room)): role = "interior"
+						for polygon: PackedVector2Array in rooms:
+							if Geometry2D.is_point_in_polygon(mid+outward*0.01, polygon):
+								role = "interior"
+								break
 				var start := a.lerp(b,xs[x])
 				var end := a.lerp(b,xs[x+1])
 				_quad(name,key(c.element,role),Vector3(start.x,ys[y],start.y),Vector3(end.x,ys[y],end.y),Vector3(end.x,ys[y+1],end.y),Vector3(start.x,ys[y+1],start.y),Vector3(outward.x,0,outward.y))

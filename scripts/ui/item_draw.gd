@@ -83,6 +83,9 @@ static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Col
 		"electronics":
 			ci.draw_rect(Rect2(c - Vector2(m, m * 0.6), Vector2(m * 2, m * 1.2)), col, false, 2.0)
 			ci.draw_rect(Rect2(c - Vector2(m * 0.3, m * 0.3), Vector2(m * 0.6, m * 0.6)), col)
+		"vehicle":
+			ci.draw_arc(c, m * 0.8, 0, TAU, 12, col, 3.0)
+			ci.draw_circle(c, m * 0.25, col)
 		"industrial":
 			ci.draw_arc(c, m * 0.8, 0, TAU, 8, col, 3.0)
 		"backpack", "rig":

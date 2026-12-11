@@ -19,6 +19,8 @@ var uses: int = 0
 var durability: float = 0.0
 ## Attachments: a cosmetic finish key, "" for the factory one. Never affects stats.
 var finish := ""
+## Which particular lock a key fits. Empty for everything else.
+var tag := ""
 ## Backpacks/rigs carry their own grid with them.
 var contents: InvGrid = null
 ## Clothing: how soaked this garment is, 0..1. Persists until it dries.
@@ -53,6 +55,11 @@ static func create(item_id: String, n: int = 1) -> ItemStack:
 		s.durability = float(d["armor"].get("durability", 0))
 	if d.get("part", {}).has("durability"):
 		s.durability = float(d["part"]["durability"])
+	# Vehicle parts keep a condition percentage here; fuel cans keep their litres.
+	if d.has("vehicle_part"):
+		s.durability = 100.0
+	if d.has("fuel"):
+		s.durability = float(d["fuel"]["litres"])
 	if d.has("container"):
 		s.contents = InvGrid.new(int(d["container"]["w"]), int(d["container"]["h"]))
 		s.contents.no_containers = bool(d["container"].get("thermal_case", false))
@@ -107,6 +114,10 @@ func total_value() -> int:
 	var v := int(def().get("value", 0)) * count
 	if def().has("medical") and int(def()["medical"].get("uses", 1)) > 1:
 		v = int(v * float(uses) / float(def()["medical"]["uses"]))
+	if def().has("vehicle_part"):
+		v = int(v * clampf(durability / 100.0, 0.1, 1.0))
+	if def().has("fuel"):
+		v = int(v * (0.2 + 0.8 * durability / float(def()["fuel"]["litres"])))
 	if potency < 0.999 and bool(ItemThermal.class_of(id).get("value_scale", false)):
 		v = int(v * potency)
 	if rounds > 0 and ammo_type != "":
@@ -159,17 +170,19 @@ func to_dict() -> Dictionary:
 		d["ammo"] = ammo_type
 	if def().has("medical"):
 		d["uses"] = uses
-	if def().has("armor") or def().get("part", {}).has("durability"):
+	if def().has("armor") or def().get("part", {}).has("durability") or def().has("vehicle_part") or def().has("fuel"):
 		d["dur"] = snappedf(durability, 0.01)
 	if finish != "":
 		d["finish"] = finish
+	if tag != "":
+		d["tag"] = tag
 	if contents != null:
 		d["contents"] = contents.to_dict()
 	if moisture > 0.005:
 		d["wet"] = snappedf(moisture, 0.01)
 	if potency < 0.999:
 		d["pot"] = snappedf(potency, 0.001)
-	if is_thermal_case():
+	if is_thermal_case() or def().get("vehicle_part", {}).get("part", "") == "battery":
 		d["bat"] = snappedf(battery, 0.001)
 	if not def().has("weapon") and (is_thermal_case() or not ItemThermal.class_of(id).is_empty()):
 		d["tc"] = snappedf(temp_c, 0.1)
@@ -204,6 +217,7 @@ static func from_dict(d: Dictionary) -> ItemStack:
 	if d.has("dur"):
 		s.durability = float(d["dur"])
 	s.finish = String(d.get("finish", ""))
+	s.tag = String(d.get("tag", ""))
 	if d.has("contents") and s.contents != null:
 		s.contents = InvGrid.from_dict(d["contents"])
 		s.contents.no_containers = s.is_thermal_case()

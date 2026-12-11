@@ -33,6 +33,9 @@ var nav_ms := 0
 var debug_ai := false
 var finished := false
 var started := false
+## Vehicles placed at the start, and the one leaving with the player once extraction completes.
+var spawned_vehicles: Array[Vehicle] = []
+var extracted_vehicle: Vehicle = null
 var elapsed := 0.0
 var infected: Array = []
 var scavengers: Array[Scavenger] = []
@@ -372,10 +375,22 @@ func _insert() -> void:
 		return
 	_spawn_player()
 	_spawn_infected()
+	_spawn_vehicles()
 	infection_start = Profile.infection.duplicate()
 	health_start = Profile.health
 	started = true
 	ready_to_play.emit()
+
+## Found vehicles stand on the maps that have sites for them, and the player's own waits by
+## the insertion. Test raids stay vehicle-free unless they ask.
+func _spawn_vehicles() -> void:
+	if headless_test and not conditions.get("vehicles", false):
+		return
+	var zone_id := String(conditions.get("zone", "perimeter"))
+	if not VehicleSpawner.supported(zone_id) and Profile.deployed_vehicle == "":
+		return
+	var no := int(conditions.get("raid_no", 1))
+	spawned_vehicles = VehicleSpawner.populate(self, zone_id, no)
 
 func _spawn_player() -> void:
 	player = Player.new()
@@ -720,6 +735,7 @@ func show_record(id: String) -> void:
 func extract(e: ExtractionPoint) -> void:
 	if finished:
 		return
+	extracted_vehicle = e.departing_vehicle(player) if player != null else null
 	_learn_from_extraction()
 	_finish("extracted", e.display_name)
 
@@ -733,6 +749,14 @@ func _on_player_died() -> void:
 func abandon() -> void:
 	_finish("mia", "")
 
+## The vehicle that left with the player, as a garage record. Empty when none did.
+func vehicle_result(outcome: String) -> Dictionary:
+	if outcome != "extracted" or not is_instance_valid(extracted_vehicle):
+		return {}
+	var v := extracted_vehicle
+	v.lights_on = false
+	return {"uid": String(v.get_meta("garage_uid", "")), "type": v.type_id, "data": v.to_dict()}
+
 func build_result(outcome: String, where: String) -> Dictionary:
 	var found_items := []
 	var value := 0
@@ -742,6 +766,7 @@ func build_result(outcome: String, where: String) -> Dictionary:
 			value += s.total_value()
 	return {
 		"outcome": outcome,
+		"vehicle": vehicle_result(outcome),
 		"extract_name": where,
 		"duration": elapsed,
 		"kills": stats.kills.duplicate(),

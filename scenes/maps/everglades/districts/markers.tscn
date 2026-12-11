@@ -47,6 +47,7 @@ zone_offset = Vector3(8.020896, 0, 3.8620229)
 countdown = 12.0
 noise_radius = 45.0
 condition = "exit_north"
+vehicle_ok = true
 
 [node name="HighwaySouthExit" type="Node3D" parent="Extractions" unique_id=211758539]
 transform = Transform3D(0.9142103, 0, -0.40524, 0, 1, 0, 0.40524, 0, 0.9142103, 130.82286, 0, 419.01013)
@@ -57,6 +58,7 @@ zone_offset = Vector3(-2.1396117, 0, -7.511462)
 countdown = 12.0
 noise_radius = 45.0
 condition = "exit_south"
+vehicle_ok = true
 
 [node name="AirboatLanding" type="Node3D" parent="Extractions" unique_id=1315587785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.625, 0, 123.25)

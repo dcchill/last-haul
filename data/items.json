@@ -551,6 +551,97 @@
       "desc": "A heavily modified pack, scavenged and refined by the Collector himself. It holds more than it seems: it takes two slots and carries twelve.",
       "container": {"w": 4, "h": 3}
     },
+    "veh_key": {
+      "name": "Vehicle Key", "short": "CAR KEY", "category": "valuable", "w": 1, "h": 1, "weight": 0.08, "value": 60, "rarity": "uncommon",
+      "desc": "A worn ignition key on a split ring. It fits one vehicle.",
+      "tags": ["key"]
+    },
+    "tool_lockpick": {
+      "name": "Lock Picks", "short": "PICKS", "category": "valuable", "w": 1, "h": 1, "weight": 0.2, "value": 450, "rarity": "rare",
+      "desc": "A roll of picks and tension tools. Opens a vehicle door without breaking anything.",
+      "tags": []
+    },
+    "tool_bypass": {
+      "name": "Ignition Bypass Kit", "short": "BYPASS", "category": "valuable", "w": 2, "h": 1, "weight": 0.6, "value": 700, "rarity": "rare",
+      "desc": "Leads, clips and a switch. Starts an engine without its key, if you know what you are doing. Used up once fitted.",
+      "tags": []
+    },
+    "veh_tire": {
+      "name": "Road Wheel", "short": "WHEEL", "category": "vehicle", "w": 2, "h": 2, "weight": 22, "value": 380, "rarity": "uncommon",
+      "desc": "A wheel and tyre for a medium vehicle. Can be changed at the roadside with a tool roll.",
+      "vehicle_part": {"part": "tire", "sizes": ["medium"]}
+    },
+    "veh_battery": {
+      "name": "Vehicle Battery", "short": "CAR BATT", "category": "vehicle", "w": 2, "h": 2, "weight": 16, "value": 320, "rarity": "uncommon",
+      "desc": "A 12 volt starter battery. It holds whatever charge it left its last car with.",
+      "vehicle_part": {"part": "battery", "sizes": ["small", "medium"]}
+    },
+    "veh_engine": {
+      "name": "Petrol Engine", "short": "ENGINE", "category": "vehicle", "w": 4, "h": 3, "weight": 95, "value": 2400, "rarity": "rare",
+      "desc": "A complete petrol engine. Two hands to carry and a garage to fit.",
+      "bulky": true,
+      "vehicle_part": {"part": "engine", "sizes": ["medium"], "fuel": "gasoline"}
+    },
+    "veh_transmission": {
+      "name": "Automatic Transmission", "short": "GEARBOX", "category": "vehicle", "w": 3, "h": 3, "weight": 60, "value": 1500, "rarity": "rare",
+      "desc": "A complete automatic gearbox. Garage work.",
+      "bulky": true,
+      "vehicle_part": {"part": "transmission", "sizes": ["medium"]}
+    },
+    "veh_radiator": {
+      "name": "Radiator", "short": "RADIATOR", "category": "vehicle", "w": 3, "h": 2, "weight": 7, "value": 300, "rarity": "uncommon",
+      "desc": "Engine cooling core and hoses. Garage work to fit, though a leak can be patched in the field.",
+      "vehicle_part": {"part": "radiator", "sizes": ["medium"]}
+    },
+    "veh_fuel_tank": {
+      "name": "Fuel Tank", "short": "TANK", "category": "vehicle", "w": 3, "h": 2, "weight": 14, "value": 340, "rarity": "uncommon",
+      "desc": "A steel fuel tank, drained. Garage work to fit.",
+      "vehicle_part": {"part": "fuel_tank", "sizes": ["medium"]}
+    },
+    "veh_suspension": {
+      "name": "Strut Assembly", "short": "STRUT", "category": "vehicle", "w": 1, "h": 3, "weight": 9, "value": 260, "rarity": "uncommon",
+      "desc": "Spring and damper for one corner. Garage work to fit.",
+      "vehicle_part": {"part": "suspension", "sizes": ["medium"]}
+    },
+    "veh_brakes": {
+      "name": "Brake Set", "short": "BRAKES", "category": "vehicle", "w": 2, "h": 2, "weight": 10, "value": 340, "rarity": "uncommon",
+      "desc": "Pads, discs and calipers. Garage work to fit.",
+      "vehicle_part": {"part": "brakes", "sizes": ["medium"]}
+    },
+    "veh_door": {
+      "name": "Utility Vehicle Door", "short": "DOOR", "category": "vehicle", "w": 3, "h": 3, "weight": 26, "value": 260, "rarity": "common",
+      "desc": "A bare door for a boxy four-door. Garage work to hang.",
+      "bulky": true,
+      "vehicle_part": {"part": "door", "sizes": ["medium"], "classes": ["utility"]}
+    },
+    "veh_window": {
+      "name": "Side Window", "short": "GLASS", "category": "vehicle", "w": 2, "h": 2, "weight": 4, "value": 140, "rarity": "common",
+      "desc": "A pane of side glass wrapped in a blanket.",
+      "vehicle_part": {"part": "window"}
+    },
+    "veh_headlight": {
+      "name": "Headlamp Unit", "short": "LAMP", "category": "vehicle", "w": 1, "h": 1, "weight": 1.2, "value": 120, "rarity": "common",
+      "desc": "A sealed headlamp unit with its bulb.",
+      "vehicle_part": {"part": "headlight"}
+    },
+    "fuel_gasoline": {
+      "name": "Jerrycan (Gasoline)", "short": "GAS CAN", "category": "vehicle", "w": 2, "h": 3, "weight": 4, "value": 220, "rarity": "uncommon",
+      "desc": "A red twenty litre can of petrol.",
+      "fuel": {"type": "gasoline", "litres": 20}
+    },
+    "fuel_diesel": {
+      "name": "Jerrycan (Diesel)", "short": "DSL CAN", "category": "vehicle", "w": 2, "h": 3, "weight": 4, "value": 200, "rarity": "uncommon",
+      "desc": "A green twenty litre can of diesel. Petrol engines will not take it.",
+      "fuel": {"type": "diesel", "litres": 20}
+    },
+    "tool_vehicle": {
+      "name": "Mechanic's Tool Roll", "short": "TOOLS", "category": "vehicle", "w": 3, "h": 1, "weight": 3.5, "value": 600, "rarity": "uncommon",
+      "desc": "Sockets, spanners and a bottle jack. Needed for wheel changes and roadside repairs. Not used up."
+    },
+    "tool_recovery": {
+      "name": "Recovery Winch", "short": "WINCH", "category": "vehicle", "w": 2, "h": 2, "weight": 9, "value": 750, "rarity": "rare",
+      "desc": "A hand winch, strap and ground anchor. Rights a rolled or hung-up vehicle. Not used up."
+    },
     "key_collector_armory": {
       "name": "Collector's Armory Key", "short": "ARM KEY", "category": "valuable", "w": 1, "h": 1, "weight": 0.05, "value": 3500, "rarity": "epic",
       "desc": "A heavy brass key on a loop of paracord. It opens the armory behind the Collector's office, and the armory's south door.",

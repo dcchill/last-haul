@@ -9,13 +9,15 @@ You write a short **spec** (JSON); `scripts/build.py` turns it into a building:
 
 1. **author** - the Studio's own editor core builds the blueprint (shared walls, junctions, floors, ceilings, roof, foundation) and rejects stairs that run into walls.
 2. **export** - the Studio's exporter writes `building.tscn` with game materials, collision and working doors.
-3. **check** - the real game bakes its navmesh and requires a path from outside to every room, then renders views.
+3. **check** - the real game bakes its navmesh and requires a route from outside to every playable room. The real player controller tests doors, stairs and ladders in both directions. A room reached through a ladder still needs a navmesh path from the landing.
 
 ```powershell
 python .claude/skills/last-haul-buildings/scripts/build.py tools/building_studio/library/specs/<id>.json
 ```
 
-Add `--no-renders` for quick headless iterations on layout. Godot is `$env:GODOT`, else the console executable in the repo root. A run takes one to three minutes.
+Add `--no-renders` for quick headless iterations on layout. Use `--output ranger_house_review` to select a new package name under `tools/building_studio/builds/`. The CLI returns nonzero on failure and emits a final `BUILDING_RESULT` JSON line. Existing packages are refused. Failed export and check artifacts stay in `builds/.staging/`. When the gameplay check completes, `validation.json` records its result, room routes and package-relative render paths. Passing packages await developer review. Godot is `$env:GODOT`, else the console executable in the repo root. A run takes one to three minutes.
+
+`metadata.json` includes placement data for the package. The [Building Studio site survey](../../../tools/building_studio/README.md#site-survey) checks a proposed transform against authored terrain and building footprints without editing the map.
 
 ## Workflow
 
@@ -53,7 +55,7 @@ Add `--no-renders` for quick headless iterations on layout. Godot is `$env:GODOT
 - **roofs**: `kind` gable, hip, flat, shed, gambrel or butterfly; `pitch` 18, `overhang` 0.35; `level` default the top one. Automatic fit needs a rectangular top storey; otherwise list several roofs, each with a `rect`.
 - **foundations**: `[{}]` (the default) is a slab under the lowest level. `kind` slab, raised_slab, pier, stilt, basement; `depth`, `support_height`, `spacing`; `level`, `rect`. A non-ground level defaults to basement.
 - **structures**: `{"kind": ..., "level": 0, "at": [x, z], "y": 0, "yaw": 0, "length": 3, "width": 0.3, "height": 2.8}`. Kinds: column, beam, truss, deck, porch, balcony, awning, landing, railing, parapet, trim, baseboard, sill, fascia, soffit, gutter, downspout, vent, pipe, conduit. Long members start at `at` and run `length` along the yaw direction, centred across `width`; columns are centred on `at`. Decks and porches hang **below** `y`, so give a ground porch `"y": 0.08` or it flickers against the ground.
-- **materials**: roles `exterior`, `interior`, `edge`, `trim`, `floor`, `ceiling`. Keys are `pbr_<family>_<colour>` from `data/pbr_materials.json`.
+- **materials**: roles `exterior`, `interior`, `edge`, `trim`, `floor`, `ceiling`, `roof`, `structure`. Keys are `pbr_<family>_<colour>` from `data/pbr_materials.json`.
 
 ## Fitting stairs and passages
 
@@ -68,7 +70,8 @@ For a 3.25 m rise (3.0 m storey), measured from `at` with yaw 0; rotate for othe
 | straight_stair | 0 to +7.1 | -0.7 to +0.7 | heading east |
 
 - Keep the footprint 0.15 m inside every wall, leave 0.5 m before the first step, and leave **at least 1.25 m of floor upstairs** from the stair top to the rest of the storey. A stairwell that fills the room's width strands the upper floor; the check reports it as unreachable.
-- A ladder cuts a hole `width` x 2.4 m running from `at` toward +z (yaw 0) and sets the climber down 1.8 m the other way, so it needs clear floor from z-2.1 to z+2.4. Infected cannot climb ladders; those rooms are listed as notes, not failures.
+- A ladder cuts a `width` x 2.4 m hole centred on `at` and sets the climber down at local z = -1.8 m (yaw 0). Keep the upper approach clear on that side and leave a walkable route beside the opening. Infected cannot climb ladders. The report marks rooms that only the player can reach.
+- For basements, keep ground foundations clear of stairs and ladders. The ranger house uses a ground foundation under its hall and a separate footing below the cellar.
 - Stairwells get no guard rail by itself. Add `railing` structures where a fall would look wrong, without closing the way off the stair.
 
 ## What the Studio cannot do yet
@@ -76,10 +79,10 @@ For a 3.25 m rise (3.0 m storey), measured from `at` with yaw 0; rotate for othe
 Say so plainly instead of faking it:
 
 - No furniture, loot, lights, damage or weathering (later Studio phases). Buildings come out clean and empty.
-- Roofs, gable ends, stairs and foundations use fixed materials; only walls, floors and ceilings are selectable.
+- Ladder metal and window glazing use fixed materials. Door leaves use the game's native building door finish.
 - No curved or sloped walls, no AI ladder use, no working elevator.
 - The ground check is flat at y = 0, so a house raised on stilts needs exterior access the check cannot verify.
-- The check is navmesh reachability and renders, not a played walkthrough.
+- The check covers navmesh reachability, local controller traversal and renders. The developer walkthrough still needs to assess how the building plays in context.
 
 The exported scene is a prototype under `builds/`. Placing it in a map is a separate step that needs the owner's authorisation (Everglades is the only active map): do not copy it into `scenes/maps/` on your own. To try it on foot:
 
@@ -94,3 +97,5 @@ That scene was written for the Studio's first bungalow: it spawns the player at 
 - `author failed` / `export failed`: the message names the element id (`door_2`, `u_stair_1`, `room_3`).
 - `Unreachable on the game navmesh`: look at that level's plan render for a narrow gap, a stairwell filling the room, or a missing door.
 - A Godot script error prints the log tail; the fault is in the scripts or the Studio core, not the spec. `scripts/author.gd` runs inside the Studio project, `scripts/check.gd` inside the game.
+
+Run `python .claude/skills/last-haul-buildings/scripts/test_build.py` to check CLI validation and package handling without launching Godot.

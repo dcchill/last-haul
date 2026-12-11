@@ -23,6 +23,7 @@ func test_dev_console() -> void:
 
 	t.check(c.run("godmode").begins_with("Needs"), "cheats need a raid")
 	t.check(c.run("nonsense").begins_with("Unknown"), "unknown commands are reported")
+	t.check(c.run("vehicle").begins_with("Needs"), "vehicles need a raid")
 	t.check(c.run("give").begins_with("give"), "give without an id shows usage")
 	t.check(c.run("give no_such_item").begins_with("No item"), "give rejects unknown ids")
 	t.check(c.run("helix_unlock").begins_with("Unlocked"), "HELIX unlock command succeeds")
@@ -77,6 +78,25 @@ func test_dev_console() -> void:
 	c.run("noclip off")
 	await _ticks(5)
 	t.check(not p.collider.disabled and p.global_position.y < high, "gravity returns after noclip")
+
+	t.check(c.run("vehicle nothing").begins_with("No vehicle"), "unknown vehicle ids are refused")
+	t.check(c.run("vehicle exit").begins_with("Not in"), "exit without a vehicle says so")
+	# The noclip check left the player in the air.
+	p.global_position.y = high - 20.0
+	await _ticks(60)
+	c.run("vehicle")
+	var car := p.vehicle
+	t.check(car != null and car.is_inside_tree(), "vehicle command spawns a vehicle")
+	t.check(p.collider.disabled and car.input != null, "the player is seated and the car takes input")
+	t.check(c.run("vehicle").begins_with("Already"), "a second spawn is refused while seated")
+	await _ticks(5)
+	t.check(p.global_position.distance_to(car.global_transform * car.seat_eye("driver") - Vector3.UP * Player.SEAT_EYE) < 0.05, "the body rides the driver's seat")
+	t.check(p.leave_vehicle(), "the driver gets out of a stopped car")
+	t.check(p.vehicle == null and car.input == null and not p.collider.disabled, "leaving frees the car and the body")
+	c.run("vehicle")
+	t.check(p.vehicle != null and p.vehicle != car, "a spawn after getting out seats the player in a new car")
+	c.run("vehicle exit")
+	t.check(p.vehicle == null, "vehicle exit gets out")
 
 	c.queue_free()
 	r.queue_free()

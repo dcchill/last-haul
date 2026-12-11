@@ -19,6 +19,9 @@ extends MapPiece
 @export_multiline var locked := ""
 ## Unlocked by restoring power at the switchgear.
 @export var needs_power := false
+## A vehicle can leave by this one: driven into the zone and stopped, it starts the call by
+## itself and goes out with its driver.
+@export var vehicle_ok := false
 ## Raid condition that must be true for this extract to exist ("drain"). Empty for always.
 @export var condition := ""
 
@@ -42,6 +45,7 @@ func emit(zone: Zone) -> void:
 	e.transform = xf
 	e.countdown = countdown
 	e.noise_radius = noise_radius
+	e.vehicle_ok = vehicle_ok
 	var at := xf * zone_offset
 	zone.map_data.extracts.back()["pos"] = Vector2(at.x, at.z)
 	if needs_power:

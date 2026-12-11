@@ -20,6 +20,8 @@ var settings := {
 	"post_fx": true,
 	"render_scale": 1.0,
 	"blocky_upscale": false,
+	# Upscaler for a 3D view below native scale, and the anti-aliased FSR 2.2 choice (see ScreenFx.UPSCALERS).
+	"upscaler": 0,
 	"sharpen": 0.0,
 	"grain": 0.15,
 	"dither": 0.0,
@@ -66,6 +68,10 @@ const ACTIONS := {
 	"build_toggle": [KEY_U], "build_catalog": [KEY_TAB], "build_grid": [KEY_Y], "build_surface_snap": [KEY_K],
 	"build_relocate": [KEY_R], "build_manage": [KEY_E], "build_dismantle": [KEY_DELETE], "build_reset": [KEY_BACKSPACE],
 	"build_grid_show": [KEY_G], "build_grid_size": [KEY_BRACKETRIGHT],
+	# Driving. Read only while at the wheel, so they share keys with movement.
+	"vehicle_throttle": [KEY_W], "vehicle_brake": [KEY_S], "vehicle_left": [KEY_A], "vehicle_right": [KEY_D],
+	"vehicle_handbrake": [KEY_SPACE], "vehicle_ignition": [KEY_K],
+	"vehicle_lights": [KEY_L], "vehicle_seat_next": [KEY_C], "vehicle_horn": [KEY_ENTER],
 }
 const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT,
 	"scope_zoom_in": MOUSE_BUTTON_WHEEL_UP, "scope_zoom_out": MOUSE_BUTTON_WHEEL_DOWN}

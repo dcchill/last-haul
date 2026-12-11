@@ -12,12 +12,18 @@ func get_prompt(actor: Node) -> String:
 	var upper := to_local(actor.global_position).y>climb_height/2
 	return "Climb down" if upper else "Climb ladder"
 
+func landing(upper: bool) -> Vector3:
+	return to_global(_local_landing(upper))
+
+func _local_landing(upper: bool) -> Vector3:
+	return Vector3(0, climb_height, -1.8) if upper else Vector3(0, 0, 0.6)
+
 func interact(actor: Node) -> void:
 	if not actor is Player or actor.global_position.distance_to(global_position)>climb_height+3: return
-	var lower := Vector3(0,0.05,0.6)
-	var high := Vector3(0,climb_height+0.05,0.6)
-	var exit := Vector3(0,climb_height+0.05,-1.8)
+	var lower := _local_landing(false) + Vector3.UP * 0.05
+	var high := lower + Vector3.UP * climb_height
+	var exit := _local_landing(true) + Vector3.UP * 0.05
 	var upper := to_local(actor.global_position).y>climb_height/2
 	var points: Array[Vector3] = []
-	for p: Vector3 in ([high,lower] if upper else [lower,high,exit]): points.append(to_global(p))
+	for p: Vector3 in ([high, lower] if upper else [lower, high, exit]): points.append(to_global(p))
 	actor.dpm.begin_ladder(points)

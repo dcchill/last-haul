@@ -21,6 +21,8 @@ var bounds := Rect2(-100, -100, 200, 200)
 ## Height of the navigation bake volume (covers roofs).
 var nav_height := 16.0
 var player_spawn := Transform3D.IDENTITY
+## Extra places a found vehicle may stand: [{"id", "at": [x, z], "yaw"}], from MapVehicleSpawn pieces.
+var vehicle_sites: Array = []
 var insertion_id := ""
 ## {id, name, pos: Vector3, yaw: float (degrees, 0 = facing north)}
 var insertions: Array = []

@@ -8,6 +8,10 @@ var width: int
 var height: int
 ## Stashes and world containers can hold bulky salvage. Carried bags cannot.
 var allow_bulky := false
+## Kilograms the grid may hold, 0 for no limit. A bag stowed in it counts against it.
+var max_weight := 0.0
+## The weight-limited grid this one sits inside, if any.
+var _holder: WeakRef = null
 ## Thermal cases hold items, never other containers.
 var no_containers := false
 ## Each entry: {"stack": ItemStack, "pos": Vector2i, "rot": bool}
@@ -55,8 +59,19 @@ func accepts(stack: ItemStack) -> bool:
 		return false
 	return true
 
+## Whether `extra` more kilograms fit under this grid's limit and every limit around it.
+func room_for(extra: float) -> bool:
+	if max_weight > 0.0 and total_weight() + extra > max_weight + 0.001:
+		return false
+	var outer: InvGrid = _holder.get_ref() if _holder != null else null
+	return outer == null or outer.room_for(extra)
+
+## Moving something already here adds no weight.
+func _too_heavy(stack: ItemStack) -> bool:
+	return find_entry(stack).is_empty() and not room_for(stack.total_weight())
+
 func can_place(stack: ItemStack, pos: Vector2i, rot: bool, ignore: ItemStack = null) -> bool:
-	if not accepts(stack):
+	if not accepts(stack) or _too_heavy(stack):
 		return false
 	var fp := stack.footprint(rot)
 	if pos.x < 0 or pos.y < 0 or pos.x + fp.x > width or pos.y + fp.y > height:
@@ -75,6 +90,8 @@ func place(stack: ItemStack, pos: Vector2i, rot: bool) -> bool:
 	var existing := find_entry(stack)
 	if not existing.is_empty():
 		entries.erase(existing)
+	if stack.contents != null:
+		stack.contents._holder = weakref(self) if max_weight > 0.0 or _holder != null else null
 	entries.append({"stack": stack, "pos": pos, "rot": rot})
 	changed.emit()
 	return true
@@ -84,6 +101,8 @@ func remove(stack: ItemStack) -> bool:
 	if e.is_empty():
 		return false
 	entries.erase(e)
+	if stack.contents != null:
+		stack.contents._holder = null
 	changed.emit()
 	return true
 
@@ -104,7 +123,7 @@ func find_space(stack: ItemStack) -> Dictionary:
 ## Merges into matching stacks first, then places the remainder.
 ## Returns true when the whole stack was stored. On partial success stack.count is the leftover.
 func add_auto(stack: ItemStack) -> bool:
-	if not accepts(stack):
+	if not accepts(stack) or _too_heavy(stack):
 		return false
 	if stack.max_stack() > 1:
 		for e in entries:
@@ -120,7 +139,7 @@ func add_auto(stack: ItemStack) -> bool:
 	return place(stack, spot.pos, spot.rot)
 
 func can_fit(stack: ItemStack) -> bool:
-	if not accepts(stack):
+	if not accepts(stack) or _too_heavy(stack):
 		return false
 	var room := 0
 	if stack.max_stack() > 1:

@@ -67,6 +67,18 @@ var hold_target: Node = null
 var hold_progress := 0.0
 var hold_time := 0.0
 
+## The vehicle this player sits in, or null on foot. Seated, the car takes the input and
+## _yaw and _pitch are measured from the car's nose.
+var vehicle: Vehicle = null
+var seat_id := ""
+var vehicle_view: VehicleView = null
+## Whether the chase camera was last chosen in a vehicle.
+var _vehicle_third_person := false
+## Eye height of the head node over the seated body's origin.
+const SEAT_EYE := 0.62
+## A seated driver looks a little down the hood, with the dashboard in view.
+const SEAT_PITCH := -0.12
+
 ## Dev console cheats.
 var noclip := false
 var dev_speed_scale := 1.0
@@ -283,10 +295,15 @@ func _exit_tree() -> void:
 
 func _physics_process(dt: float) -> void:
 	if dead:
+		if vehicle != null:
+			leave_vehicle(true)
 		velocity.x = move_toward(velocity.x, 0, DECEL * dt)
 		velocity.z = move_toward(velocity.z, 0, DECEL * dt)
 		velocity.y -= 9.8 * dt
 		move_and_slide()
+		return
+	if vehicle != null:
+		_drive_seated(dt)
 		return
 	rotation.y = _yaw
 	head.rotation.x = _pitch
@@ -391,6 +408,187 @@ func set_noclip(on: bool) -> void:
 	dpm.state.fall_speed = 0.0
 	dpm.state.swimming = false
 	sprinting = false
+
+## Puts the player in a seat of `v`. Only the driver's seat feeds the car; looking around
+## still works and the body rides the seat.
+func board(v: Vehicle, seat := "driver") -> void:
+	if vehicle != null or v == null or v.seat(seat).is_empty():
+		return
+	vehicle = v
+	seat_id = seat
+	v.occupant = self
+	v.input = VehicleInput.new() if seat == "driver" else null
+	v.set_cargo_mass(v.cargo.total_weight())
+	v.wake()
+	var door: String = v.seat(seat).door
+	v.swing(door)
+	# The key goes in with whoever carries it.
+	if v.access.has_key(loadout):
+		v.access.authorized = true
+	collider.disabled = true
+	velocity = Vector3.ZERO
+	_cancel_hold()
+	sprinting = false
+	crouching = false
+	dpm.state.stance = DPMState.Stance.STAND
+	dpm.state.action = DPMState.Action.NONE
+	dpm.state.grounded = false
+	dpm.state.sprinting = false
+	dpm.state.fall_speed = 0.0
+	dpm.state.swimming = false
+	if view.third_person:
+		view.set_third_person(false)
+	flashlight.visible = false
+	body.visible = false
+	if weapons.viewmodel != null:
+		weapons.viewmodel.visible = false
+	_yaw = 0.0
+	_pitch = SEAT_PITCH
+	vehicle_view = VehicleView.new()
+	vehicle_view.player = self
+	vehicle_view.third_person = _vehicle_third_person
+	add_child(vehicle_view)
+	_seat_pose()
+	reset_physics_interpolation()
+
+## Gets out through the seat's door, or whichever way is clear. Refused while the car is
+## moving or boxed in, unless `force` (death).
+func leave_vehicle(force := false) -> bool:
+	if vehicle == null:
+		return false
+	if not force and vehicle.speed_kmh() > Vehicle.EXIT_KMH:
+		return false
+	var out = vehicle.find_exit(seat_id, self)
+	if out == null:
+		if not force:
+			condition.notice.emit("Every way out is blocked", "info")
+			return false
+		out = vehicle.global_position + Vector3.UP * 0.2
+	var v := vehicle
+	v.input = null
+	v.occupant = null
+	v.swing(String(v.seat(seat_id).door))
+	_yaw = atan2(v.global_basis.z.x, v.global_basis.z.z) + _yaw
+	vehicle = null
+	seat_id = ""
+	_pitch = 0.0
+	_vehicle_third_person = vehicle_view.third_person
+	vehicle_view.queue_free()
+	vehicle_view = null
+	_cancel_hold()
+	collider.disabled = false
+	body.visible = true
+	camera.rotation = Vector3.ZERO
+	camera.make_current()
+	rotation = Vector3(0.0, _yaw, 0.0)
+	head.position.y = EYE_STAND
+	global_position = out
+	velocity = Vector3.ZERO
+	dpm.state.action = DPMState.Action.NONE
+	dpm.state.grounded = false
+	dpm.state.fall_speed = 0.0
+	reset_physics_interpolation()
+	return true
+
+## Moves to the next seat while the car is all but still.
+func change_seat() -> bool:
+	if vehicle == null or vehicle.speed_kmh() > Vehicle.EXIT_KMH:
+		return false
+	var ids := vehicle.seat_ids()
+	seat_id = ids[(ids.find(seat_id) + 1) % ids.size()]
+	vehicle.input = VehicleInput.new() if seat_id == "driver" else null
+	vehicle.wake()
+	_cancel_hold()
+	_yaw = 0.0
+	_pitch = SEAT_PITCH
+	_seat_pose()
+	reset_physics_interpolation()
+	return true
+
+## The body rides the seat, level, facing where the occupant looks.
+func _seat_pose() -> void:
+	var eye := vehicle.global_transform * vehicle.seat_eye(seat_id)
+	var heading := atan2(vehicle.global_basis.z.x, vehicle.global_basis.z.z)
+	global_transform = Transform3D(Basis(Vector3.UP, heading + _yaw), eye - Vector3.UP * SEAT_EYE)
+	head.position.y = SEAT_EYE
+	head.rotation = Vector3(_pitch, 0.0, 0.0)
+
+## Seated tick: read the driving keys, ride the seat, and handle the car's switches.
+func _drive_seated(dt: float) -> void:
+	var can_act := input_enabled and not ui_open
+	_yaw = clampf(_yaw, -VehicleView.LOOK_LIMIT, VehicleView.LOOK_LIMIT) if not vehicle_view.third_person else wrapf(_yaw, -PI, PI)
+	focus = null
+	spotted_text = ""
+	if weapons.viewmodel != null:
+		weapons.viewmodel.visible = false
+	if vehicle.input != null:
+		if can_act:
+			vehicle.input.read_local()
+		else:
+			vehicle.input.throttle = 0.0
+			vehicle.input.steer = 0.0
+			vehicle.input.handbrake = false
+	_seat_pose()
+	var still := vehicle.speed_kmh() <= Vehicle.EXIT_KMH
+	focus_prompt = "Get out" if still else "Get out unavailable: moving"
+	if not can_act:
+		_cancel_hold()
+		return
+	if Input.is_action_just_pressed("view_toggle"):
+		vehicle_view.toggle()
+	if Input.is_action_just_pressed("scope_zoom_in"):
+		vehicle_view.zoom(-0.8)
+	if Input.is_action_just_pressed("scope_zoom_out"):
+		vehicle_view.zoom(0.8)
+	if seat_id == "driver":
+		if Input.is_action_just_pressed("vehicle_lights"):
+			vehicle.lights_on = not vehicle.lights_on
+			Sfx.play("ui_click", -10.0)
+		if Input.is_action_just_pressed("vehicle_horn"):
+			vehicle.honk()
+		_ignition(dt)
+	if Input.is_action_just_pressed("vehicle_seat_next"):
+		change_seat()
+	elif Input.is_action_just_pressed("interact"):
+		leave_vehicle()
+
+## The key turns the engine over. Without it, holding the same key bypasses the ignition.
+func _ignition(dt: float) -> void:
+	var drive := vehicle.drive
+	if hold_target == vehicle:
+		focus_prompt = "Bypassing the ignition (hold K)"
+		if not Input.is_action_pressed("vehicle_ignition"):
+			_cancel_hold()
+			return
+		hold_progress += dt
+		if hold_progress >= hold_time:
+			finish_bypass()
+		return
+	if not Input.is_action_just_pressed("vehicle_ignition"):
+		return
+	if drive.engine_running or drive.cranking > 0.0:
+		drive.stop_engine()
+	elif vehicle.access.ignition_ready(loadout):
+		var trouble := vehicle.state.start_blocker()
+		if trouble != "":
+			condition.notice.emit(trouble, "info")
+		drive.start_engine()
+	else:
+		var why := vehicle.access.bypass_blocker(loadout, character)
+		if why != "":
+			condition.notice.emit(why, "info")
+			return
+		hold_target = vehicle
+		hold_progress = 0.0
+		hold_time = VehicleAccess.BYPASS_SECONDS * character.mod("service_time_mult")
+		Stimuli.emit(vehicle.global_position, 6.0, "interaction", self)
+
+func finish_bypass() -> void:
+	_cancel_hold()
+	if vehicle == null or loadout.take_item(VehicleAccess.BYPASS_TOOL, 1) < 1:
+		return
+	vehicle.access.authorized = true
+	vehicle.drive.start_engine()
 
 ## Free flight along the view in place of the movement solver. Makes no noise.
 func _noclip_move(dt: float) -> void:

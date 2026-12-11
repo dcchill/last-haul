@@ -11,6 +11,7 @@ const TYPES := {
 	"computer": "A computer terminal. Software is not implemented yet.",
 	"radio": "A transceiver. Radio traffic is not implemented yet.",
 	"medical": "A medical station. Treatment is not implemented yet.",
+	"garage": "A dispatch desk for the vehicles you keep: bays, overhauls, fuel, modifications and paint.",
 }
 const PLACEHOLDER := ["crafting", "computer", "radio", "medical"]
 
@@ -25,12 +26,16 @@ static func interactions(def: Dictionary, inst: Dictionary) -> Array:
 			"light":
 				var on := bool(inst.get("data", {}).get("light", false))
 				out.append({"type": "light", "label": "Switch %s" % ("off" if on else "on"), "action": "toggle_light"})
+			"garage":
+				out.append({"type": "garage", "label": "Use the garage desk", "action": "panel"})
 			_:
 				if String(c.type) in PLACEHOLDER:
 					out.append({"type": c.type, "label": "Use %s" % String(c.get("title", def.name)).to_lower(), "action": "panel"})
 	return out
 
 static func panel_text(def: Dictionary, cap_type: String) -> String:
+	if cap_type == "garage":
+		return VehicleGarage.panel_text()
 	var title := String(BuildDefs.capability(def, cap_type).get("title", def.name))
 	var tier := int(BuildDefs.capability(def, cap_type).get("tier", 0))
 	return "%s%s\n\n%s\n\nThis machine is installed and recognised, but its function is not part of the game yet." % [

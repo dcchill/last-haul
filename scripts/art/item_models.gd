@@ -184,6 +184,93 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 			mk.box("fabric_olive", Vector3(0, 0.02, 0.0), Vector3(0.074, 0.028, 0.049), 0.004)
 			mk.tube("rubber", Vector3(0.022, 0.18, 0), Vector3(0.022, 0.30, 0), 0.006, 0.004, 6)
 			mk.tube("brass", Vector3(-0.022, 0.18, 0), Vector3(-0.022, 0.21, 0), 0.007, 0.007, 6)
+		"veh_key":
+			mk.tube("steel_dark", Vector3(-0.06, 0.008, 0), Vector3(-0.03, 0.008, 0), 0.022, 0.022, 8)
+			mk.box("metal_galv", Vector3(0.025, 0.008, 0), Vector3(0.11, 0.008, 0.012), 0.002)
+			mk.box("metal_galv", Vector3(0.062, 0.008, 0.01), Vector3(0.014, 0.008, 0.012))
+			mk.tube("metal_galv", Vector3(-0.095, 0.008, 0), Vector3(-0.06, 0.008, 0), 0.006, 0.006, 6)
+		"tool_lockpick":
+			mk.box("fabric_olive", Vector3(0, 0.008, 0), Vector3(0.18, 0.016, 0.11), 0.004)
+			for k in 5:
+				mk.box("metal_galv", Vector3(-0.056 + k * 0.028, 0.022, -0.012), Vector3(0.006, 0.006, 0.12))
+				mk.box("rubber", Vector3(-0.056 + k * 0.028, 0.024, 0.038), Vector3(0.012, 0.01, 0.036), 0.002)
+		"tool_bypass":
+			mk.box("polymer", Vector3(0, 0.035, 0), Vector3(0.2, 0.07, 0.1), 0.01)
+			mk.box("medical_red", Vector3(-0.05, 0.074, 0), Vector3(0.025, 0.01, 0.025), 0.002)
+			mk.tube("rubber", Vector3(0.06, 0.07, -0.02), Vector3(0.13, 0.02, -0.04), 0.006, 0.006, 6)
+			mk.tube("rubber", Vector3(0.06, 0.07, 0.02), Vector3(0.13, 0.02, 0.04), 0.006, 0.006, 6)
+			mk.box("brass", Vector3(0.14, 0.016, -0.043), Vector3(0.025, 0.014, 0.014))
+			mk.box("brass", Vector3(0.14, 0.016, 0.043), Vector3(0.025, 0.014, 0.014))
+		"veh_tire":
+			mk.tube("rubber", Vector3(0, 0.0, 0), Vector3(0, 0.22, 0), 0.34, 0.34, 14)
+			mk.tube("metal_galv", Vector3(0, 0.22, 0), Vector3(0, 0.235, 0), 0.2, 0.18, 12)
+			mk.tube("steel_dark", Vector3(0, 0.235, 0), Vector3(0, 0.25, 0), 0.06, 0.05, 8)
+		"veh_battery":
+			mk.box("polymer", Vector3(0, 0.11, 0), Vector3(0.34, 0.22, 0.2), 0.012)
+			mk.box("medical_red", Vector3(-0.1, 0.235, 0), Vector3(0.05, 0.03, 0.05), 0.004)
+			mk.box("steel_dark", Vector3(0.1, 0.235, 0), Vector3(0.05, 0.03, 0.05), 0.004)
+			mk.box("warning_yellow", Vector3(0, 0.11, 0.101), Vector3(0.2, 0.08, 0.002))
+		"veh_engine":
+			mk.box("steel_dark", Vector3(0, 0.2, 0), Vector3(0.62, 0.34, 0.4), 0.03)
+			mk.box("metal_grey", Vector3(0, 0.42, 0), Vector3(0.52, 0.12, 0.24), 0.03)
+			for k in 4:
+				mk.tube("metal_galv", Vector3(-0.2 + k * 0.133, 0.3, 0.2), Vector3(-0.2 + k * 0.133, 0.18, 0.3), 0.032, 0.032, 6)
+			mk.tube("rubber", Vector3(0.31, 0.2, 0), Vector3(0.37, 0.2, 0), 0.12, 0.12, 10)
+		"veh_transmission":
+			mk.box("metal_grey", Vector3(0, 0.17, 0), Vector3(0.36, 0.3, 0.3), 0.06)
+			mk.tube("metal_grey", Vector3(0.18, 0.16, 0), Vector3(0.52, 0.13, 0), 0.12, 0.08, 10)
+			mk.tube("steel_dark", Vector3(0.52, 0.13, 0), Vector3(0.62, 0.13, 0), 0.03, 0.03, 8)
+		"veh_radiator":
+			mk.box("steel_dark", Vector3(0, 0.25, 0), Vector3(0.66, 0.46, 0.05), 0.006)
+			for k in 11:
+				mk.box("metal_galv", Vector3(-0.28 + k * 0.056, 0.25, 0.028), Vector3(0.008, 0.38, 0.004))
+			mk.tube("rubber", Vector3(-0.2, 0.48, 0), Vector3(-0.2, 0.56, 0.04), 0.03, 0.03, 8)
+		"veh_fuel_tank":
+			mk.box("steel_dark", Vector3(0, 0.12, 0), Vector3(0.74, 0.22, 0.4), 0.05)
+			mk.box("metal_galv", Vector3(-0.2, 0.12, 0), Vector3(0.05, 0.232, 0.41))
+			mk.box("metal_galv", Vector3(0.2, 0.12, 0), Vector3(0.05, 0.232, 0.41))
+			mk.tube("metal_grey", Vector3(0.28, 0.23, 0.1), Vector3(0.34, 0.34, 0.1), 0.03, 0.03, 8)
+		"veh_suspension":
+			mk.tube("steel_dark", Vector3(0, 0.0, 0), Vector3(0, 0.3, 0), 0.04, 0.04, 8)
+			mk.tube("metal_galv", Vector3(0, 0.3, 0), Vector3(0, 0.56, 0), 0.02, 0.02, 8)
+			for k in 6:
+				mk.tube("medical_red", Vector3(0, 0.22 + k * 0.05, 0), Vector3(0, 0.24 + k * 0.05, 0), 0.08, 0.08, 10)
+		"veh_brakes":
+			mk.tube("metal_galv", Vector3(0, 0.0, 0), Vector3(0, 0.035, 0), 0.19, 0.19, 14)
+			mk.tube("steel_dark", Vector3(0, 0.035, 0), Vector3(0, 0.07, 0), 0.08, 0.08, 10)
+			mk.box("medical_red", Vector3(0.15, 0.05, 0), Vector3(0.09, 0.08, 0.17), 0.015)
+		"veh_door":
+			mk.box("metal_olive", Vector3(0, 0.035, 0), Vector3(0.95, 0.07, 0.62), 0.015)
+			mk.box("metal_olive", Vector3(0, 0.035, -0.52), Vector3(0.82, 0.03, 0.04))
+			mk.box("metal_olive", Vector3(-0.4, 0.035, -0.42), Vector3(0.04, 0.03, 0.22))
+			mk.box("metal_olive", Vector3(0.4, 0.035, -0.42), Vector3(0.04, 0.03, 0.22))
+			mk.box("steel_dark", Vector3(0.3, 0.075, -0.18), Vector3(0.12, 0.012, 0.03))
+		"veh_window":
+			mk.box("fabric_tan", Vector3(0, 0.012, 0), Vector3(0.5, 0.024, 0.46), 0.006)
+			mk.box("glass", Vector3(0.05, 0.03, 0), Vector3(0.52, 0.008, 0.36))
+		"veh_headlight":
+			mk.tube("steel_dark", Vector3(0, 0.07, -0.05), Vector3(0, 0.07, 0.03), 0.045, 0.075, 12)
+			mk.tube("metal_galv", Vector3(0, 0.07, 0.03), Vector3(0, 0.07, 0.04), 0.082, 0.082, 12)
+			mk.tube("glass", Vector3(0, 0.07, 0.04), Vector3(0, 0.07, 0.05), 0.07, 0.06, 12)
+		"fuel_gasoline", "fuel_diesel":
+			var can: String = "medical_red" if id == "fuel_gasoline" else "metal_olive"
+			mk.box(can, Vector3(0, 0.2, 0), Vector3(0.32, 0.4, 0.16), 0.025)
+			mk.box(can, Vector3(-0.04, 0.43, 0), Vector3(0.18, 0.03, 0.04), 0.008)
+			mk.box(can, Vector3(-0.12, 0.41, 0), Vector3(0.025, 0.04, 0.04))
+			mk.box(can, Vector3(0.04, 0.41, 0), Vector3(0.025, 0.04, 0.04))
+			mk.tube("steel_dark", Vector3(0.11, 0.4, 0), Vector3(0.14, 0.45, 0), 0.025, 0.025, 8)
+			mk.box("steel_dark", Vector3(0, 0.2, 0.081), Vector3(0.2, 0.02, 0.003))
+		"tool_vehicle":
+			mk.box("fabric_olive", Vector3(0, 0.02, 0), Vector3(0.46, 0.04, 0.17), 0.012)
+			for k in 6:
+				mk.box("metal_galv", Vector3(-0.17 + k * 0.068, 0.048, -0.01), Vector3(0.02, 0.014, 0.14), 0.004)
+			mk.box("medical_red", Vector3(0.19, 0.06, 0.03), Vector3(0.06, 0.07, 0.07), 0.008)
+		"tool_recovery":
+			mk.tube("steel_dark", Vector3(-0.11, 0.09, 0), Vector3(0.11, 0.09, 0), 0.075, 0.075, 12)
+			mk.box("warning_yellow", Vector3(-0.13, 0.09, 0), Vector3(0.03, 0.18, 0.18), 0.008)
+			mk.box("warning_yellow", Vector3(0.13, 0.09, 0), Vector3(0.03, 0.18, 0.18), 0.008)
+			mk.tube("metal_galv", Vector3(0.145, 0.09, 0), Vector3(0.2, 0.18, 0), 0.012, 0.012, 6)
+			mk.box("fabric_tan", Vector3(0, 0.012, 0.15), Vector3(0.28, 0.024, 0.09), 0.008)
 		"key_collector_armory":
 			mk.tube("brass", Vector3(-0.07, 0.01, 0), Vector3(-0.055, 0.01, 0), 0.026, 0.026, 8)
 			mk.box("brass", Vector3(0.015, 0.01, 0), Vector3(0.14, 0.014, 0.012), 0.002)

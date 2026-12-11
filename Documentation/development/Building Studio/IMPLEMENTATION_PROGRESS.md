@@ -212,3 +212,47 @@ The **Add shaft** dialog creates one editable footprint with lower and upper lev
 - The standalone document/editor suite passed 685 checks and the architectural geometry suite passed 497. The shaft fixture exported successfully using the game's `res://tools/building_studio/integration/last_haul/export_building.gd` script. The generated `building.tscn` loaded headlessly in the game project with `--quit-after 3` and exited successfully. Both game runs emitted Unicode parsing and shutdown resource diagnostics.
 
 Phase 04 still requires partial/sloped/segmented wall workflows, attic/rooftop walkthrough and headroom validation, broader manual-geometry UX, and visual acceptance of the completed advanced architecture. Basement excavation and production-map placement remain separate integration work.
+
+### Spec generator export and reachability
+
+The JSON spec CLI validates its input before authoring, stages native exports under `tools/building_studio/builds/.staging/`, and publishes to a new package name after isolated checks pass. Existing packages are refused. `validation.json` records each room's route and points to the render files relative to the package. Both example packages await developer review. The CLI and its regression tests live under `.claude/skills/last-haul-buildings/scripts/`.
+
+- The bait shop passed for all three rooms. The ranger house passed for all five rooms, including the cellar via the native ladder in both directions with the game's player controller. The ranger fixture moves the ladder away from the kitchen wall and leaves the kitchen above the cellar free of the ground foundation that blocked the climb.
+- Both examples were exported and rendered using Godot 4.7.2. Their 16 exterior, plan and interior views were inspected, including the open shaft from above and below. The game controller also passed each of the eight doors and the ranger house's U-stair in both directions. The published ranger package passed a second headless check from its final location.
+- The standalone document/editor suite passed 685 checks, the geometry suite passed 434, the circulation suite passed 412, and the shared player movement suite passed 217. CLI regressions verify invalid level indices, retained failure reports and refusal to replace a package. Restoring the obstructing foundation failed in Godot and left a staged report identifying the blocked ladder and unreachable cellar.
+- The pre-existing `map_scene`, `layouts` and `raid` suites reported 53 failures over 9,241 checks. The map look checker reported two errors for the bunker environment node and the decal count. No map scenes were edited during these checks.
+- The spec workflow still needs developer playtesting and art approval, terrain integration and live-raid performance measurements. The generator produces unfurnished shells.
+
+### Mesh generation and isolated rendering performance
+
+Face generation now uses cell and edge bounds to limit occlusion and tessellation to nearby geometry. Floor and ceiling overlap checks skip disjoint footprints. The polygon clipper retains each vertex that lies on a cut line exactly once. A perforated floor regression verifies the emitted surface area, and adding a distant wall leaves nearby mesh arrays stable.
+
+| Geometry workload | Median build before | Median build after | Triangles before | Triangles after |
+|---|---:|---:|---:|---:|
+| Bait shop | 1.67 s | 0.39 s | 3,790 | 2,323 |
+| Ranger house | 13.58 s | 0.91 s | 24,100 | 5,858 |
+| Synthetic 20-room grid | 41.32 s | 1.80 s | 14,509 | 5,440 |
+
+The geometry runs used Godot 4.7.2 and an Intel i7-13700H. The synthetic grid repeats `foundation_example.json` in five columns at 9 by 7 m spacing and increments wall height by 0.037 m per copy. The standalone benchmark excludes process startup, blueprint loading and export. The representative packages kept their collision shape counts and matched convex hull point sets at 0.01 mm precision. The 16 before-and-after renders were compared, and both rebuilt packages passed all room, door, stair and ladder checks. Geometry, circulation and roof suites passed 413, 412 and 108 checks respectively.
+
+With nine visible building instances, the ranger house's median frame interval fell from 3.25 to 1.92 ms and submitted primitives from 433,802 to 105,446. The bait shop changed from 1.65 to 1.59 ms and from 68,222 to 41,816 primitives. These were fixed-camera Forward+ measurements on Iris Xe at 1280 × 720. Draw calls stayed at 200 for the bait shop and went from 394 to 390 for the ranger house. The render benchmark excludes live terrain, AI and raid effects, so live performance and budgets remain open. Both runnable benchmark commands are in the Building Studio README.
+
+### Placement metadata and site survey
+
+Native exports include placement data in metadata schema v2. It records the rendered envelope, room polygons and levels, outward-facing exterior entrances, authored anchors, foundation polygons and footings. The package includes a native scene hash. The isolated gameplay check verifies the exported markers and starts its navigation checks from the same exterior entrances. Foundation marker names are unique so every footing appears in the manifest.
+
+The read-only `survey_site.tscn` command loads the authored map, transforms the manifest to the proposed location and samples actual terrain. It reports building footprint overlap, unsupported foundations, entrance step differences and terrain that still needs excavation. The command and its limitations are documented in the Building Studio README.
+
+The rebuilt bait shop verified two exterior markers and four footings. The ranger house verified two exterior markers and eight footings. All eight rooms and eight doors passed the isolated checks, along with the ranger house stair and ladder. All 16 renders were reviewed. The standalone foundation and placement suite passed 120 checks, and the geometry suite passed 413.
+
+Read-only Everglades survey tests used the bait shop at `0,0,100,90` as a terrain and building-footprint control, `0,0,0,90` to expose a footing and slab over a terrain cut, `16.125,0,-59.75,0` to hit the Family Cabin footprint, and `0,1.5,100,90` to expose footings and entrance height. The ranger house at `0,0,100,90` reported that the root cellar still needs excavation. These coordinates are test inputs. Production placement still needs a site decision, full in-context checks and developer approval. The survey left the map files untouched.
+
+### In-context Everglades trial
+
+The trial uses the actual Everglades zone build in a disposable scene. It drives the player controller between terrain and exterior thresholds, exercises the exported doors and circulation, and checks a local bake using the raid navigation template and water exclusions. It captures exterior views with the zone's own lighting. This is a reproducible site trial without live raid AI, progression or map edits.
+
+The first bait shop placement at `0,0.08,100,90` passed traversal. The renders showed a dirt track under its footprint. The site survey now checks authored road and trail corridors against ground-level rooms and reports the nearest path centreline at each entrance. It rejected the original placement with `Track15` crossing two rooms and found no issues at `12,0.08,112,90`.
+
+The relocated bait shop passed both outdoor approaches, both individual approach-to-room navigation checks, all four doors and room reachability for all three rooms. Its two exterior captures show the track clear of the building and vegetation clipping through the porch. The eight-centimetre elevation avoids placing the slab's finished floor on the same plane as terrain. The standard isolated bait shop check also passed after the checker changes.
+
+The ranger house at `0,0.08,100,90` passed both surface approaches, its doors, its stair and four room routes. The unexcavated cellar failed the ladder and reachability checks as expected. It still needs prepared terrain before an in-context acceptance run. The bait shop still needs vegetation clearance, a finished path connection, dressing and approval before production placement.

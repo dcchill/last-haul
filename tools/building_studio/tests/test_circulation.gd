@@ -45,6 +45,16 @@ func _run() -> void:
 			check(plan.ok,"Plan "+kind+" at "+str(yaw))
 			if not plan.ok: continue
 			check(plan.links[0].riser<=0.18 and plan.links[0].steps==16,"Risers adjust to exact level rise")
+			var link: Dictionary = plan.links[0]
+			var route: Array[Vector3] = link.walk_points
+			var mids: Array[Vector3] = []
+			if kind != "straight_stair": mids.append(Vector3(3.1, 1.4, 0))
+			if kind == "u_stair": mids.append(Vector3(3.1, 1.4, 1.4))
+			check(route.front() == link.start and route.back() == link.end and route.size() == mids.size() + 2,
+				"Walk route uses the stair anchors and has one waypoint per landing turn")
+			for i in mids.size():
+				check(route[i + 1].is_equal_approx(mids[i].rotated(Vector3.UP, deg_to_rad(yaw))),
+					"Walk route follows the landing centre after stair rotation")
 			var built := geometry.build(doc)
 			check(built.ok,"Generate "+kind+": "+JSON.stringify(built.errors))
 			if built.ok:

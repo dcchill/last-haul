@@ -20,7 +20,7 @@ const CUE_S := 1.2
 const OCCLUDED := 0.45
 const FEED_S := 1.6
 ## Sounds loud enough for a trained ear to place wherever they are heard.
-const LOUD := ["gunshot", "scream", "roar", "door_bash", "machinery", "slam"]
+const LOUD := ["gunshot", "scream", "roar", "door_bash", "machinery", "slam", "engine", "horn"]
 const HUNTING := [Infected.S.CHASE, Infected.S.ATTACK, Infected.S.CHARGE, Infected.S.STALK]
 const CALM := [Infected.S.REST, Infected.S.IDLE, Infected.S.PATROL, Infected.S.RETURN]
 const GLARE_HATS := ["cloth_sunhat"]

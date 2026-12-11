@@ -5,7 +5,7 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 const DEFAULT_PATH := "user://last_haul_profile.json"
 const STASH_W := 10
 const STASH_H := 18
@@ -36,6 +36,11 @@ var flags: Dictionary = {}
 var stats: Dictionary = {}
 ## Bunker furniture, containers, recipes, rooms and finishes. See BuildState; saved under "bunker".
 var bunker := BuildState.new()
+## Vehicles kept at home: [{"uid", "type", "data"}]. See VehicleGarage. Saved from v8.
+var vehicles: Array = []
+## The vehicle chosen to deploy with, and the one actually out on the current raid.
+var selected_vehicle := ""
+var deployed_vehicle := ""
 var raid_counter := 0
 var raid_in_progress := false
 ## Set on load when the previous session ended mid-raid.
@@ -73,6 +78,9 @@ func new_profile() -> void:
 	discoveries = []
 	flags = {}
 	bunker.reset()
+	vehicles = []
+	selected_vehicle = ""
+	deployed_vehicle = ""
 	stats = {"raids": 0, "extracts": 0, "deaths": 0, "kills": {}, "value_extracted": 0, "best_haul": 0}
 	raid_counter = 0
 	raid_in_progress = false
@@ -126,6 +134,7 @@ func add_discovery(id: String) -> bool:
 func begin_raid() -> int:
 	raid_counter += 1
 	raid_in_progress = true
+	VehicleGarage.deploy(self)
 	stats.raids = int(stats.get("raids", 0)) + 1
 	character.begin_raid()
 	save()
@@ -148,6 +157,7 @@ func apply_raid_result(result: Dictionary) -> void:
 	_raid_save = {}
 	character.clear_conditions()
 	var outcome: String = result.get("outcome", "died")
+	VehicleGarage.settle(self, result)
 	var lost: Array = []
 	if outcome == "extracted":
 		stats.extracts = int(stats.get("extracts", 0)) + 1
@@ -274,6 +284,9 @@ func to_dict() -> Dictionary:
 		"raid_counter": raid_counter,
 		"raid_in_progress": raid_in_progress,
 		"bunker": bunker.to_dict(),
+		"vehicles": vehicles.duplicate(true),
+		"selected_vehicle": selected_vehicle,
+		"deployed_vehicle": deployed_vehicle,
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -333,6 +346,16 @@ func from_dict(d: Dictionary) -> void:
 	# v6 added the bunker. Older saves simply start with an empty one.
 	if d.get("bunker") is Dictionary:
 		bunker.from_dict(d["bunker"])
+	# v8 added owned vehicles. Older saves start with none.
+	vehicles = []
+	if d.get("vehicles") is Array:
+		for rec in d["vehicles"]:
+			if rec is Dictionary and rec.has("uid") and rec.has("type") and VehicleDB.get_def(String(rec.type)).size() > 0:
+				vehicles.append({"uid": String(rec.uid), "type": String(rec.type), "data": (rec.get("data", {}) as Dictionary).duplicate(true)})
+	selected_vehicle = String(d.get("selected_vehicle", ""))
+	if VehicleGarage.find(self, selected_vehicle) < 0:
+		selected_vehicle = ""
+	deployed_vehicle = String(d.get("deployed_vehicle", ""))
 	recovered_mia = false
 	# v5 added identity. Older survivors are given one, before an unfinished raid saves.
 	if version < 5:

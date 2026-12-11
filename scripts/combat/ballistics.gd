@@ -68,6 +68,8 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 	var excl := []
 	if is_instance_valid(p.shooter) and p.shooter is CollisionObject3D:
 		excl.append(p.shooter.get_rid())
+	if p.shooter is Player and (p.shooter as Player).vehicle != null:
+		excl.append((p.shooter as Player).vehicle.get_rid())
 	var guard := 0
 	while guard < 4:
 		guard += 1
@@ -91,6 +93,8 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		var surface: String = col.get_meta("surface", "concrete") if col else "concrete"
 		Effects.impact(self, hit.position, hit.normal, surface)
 		Stimuli.emit(hit.position, 11.0, "impact", p.shooter)
+		if col != null and col.has_method("apply_ballistic") and not p.no_damage:
+			col.apply_ballistic(DamageInfo.ballistic(p.dmg * _falloff_mult(p), p.pen, hit.position, dir, p.shooter, p.weapon))
 		var resist: float = col.get_meta("pen_resist", 9999.0) if col else 9999.0
 		if p.pen > resist:
 			var thick: float = col.get_meta("thickness", 0.15)

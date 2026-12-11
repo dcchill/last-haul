@@ -372,3 +372,21 @@ func test_screen_treatment_defaults_follow_d8() -> void:
 	t.eq(cfg.get_value("settings", "fov"), 95.0, "other choices kept")
 	t.eq(cfg.get_value("settings", "post_fx"), false, "the treatment switch is a choice and stays")
 	t.check(not Game.migrate_settings(cfg), "a current file is left alone")
+
+## The upscaler choice picks the engine's scaling mode. Auto is what the game did before.
+func test_upscaler_choice_maps_to_engine_mode() -> void:
+	var blank: Node = load("res://scripts/core/game.gd").new()
+	var fresh: Dictionary = blank.settings.duplicate()
+	blank.free()
+	t.eq(fresh.upscaler, 0, "Auto by default")
+	var fsr2 := Viewport.SCALING_3D_MODE_FSR2
+	var fsr1 := Viewport.SCALING_3D_MODE_FSR
+	var bilinear := Viewport.SCALING_3D_MODE_BILINEAR
+	t.eq(ScreenFx.scaling_mode(1, 0.67, false), fsr2, "FSR 2.2 below native scale")
+	t.eq(ScreenFx.scaling_mode(1, 1.0, false), fsr2, "FSR 2.2 at native scale (anti-aliasing)")
+	t.eq(ScreenFx.scaling_mode(2, 1.0, false), fsr1, "FSR 1.0 chosen")
+	t.eq(ScreenFx.scaling_mode(3, 0.5, false), bilinear, "bilinear chosen")
+	t.eq(ScreenFx.scaling_mode(0, 0.67, false), fsr1, "Auto uses FSR 1.0 below native scale")
+	t.eq(ScreenFx.scaling_mode(0, 1.0, false), bilinear, "Auto is bilinear at native scale")
+	t.eq(ScreenFx.scaling_mode(1, 0.67, true), bilinear, "blocky upscale keeps the plain image")
+	t.eq(ScreenFx.scaling_mode(2, 0.5, true), bilinear, "blocky upscale overrides FSR 1.0 too")

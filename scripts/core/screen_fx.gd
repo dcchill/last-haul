@@ -17,6 +17,11 @@ const NEUTRAL := {"tint": Color(1, 1, 1), "sat": 1.0, "lift": 0.0}
 ## Texels per repeat of a surface texture (the addon's default).
 const PSX_TEXELS := 128.0
 
+## Upscaler choices for the 3D view (Game.settings.upscaler, and the settings menus).
+## Auto keeps the original behaviour: FSR 1.0 below native scale, bilinear at native.
+## FSR 2.2 is temporal (it uses motion vectors and jitter), so it also works at native scale as anti-aliasing.
+const UPSCALERS := [["Auto", 0], ["FSR 2.2", 1], ["FSR 1.0", 2], ["Bilinear", 3]]
+
 var _layer: CanvasLayer
 var _rect: ColorRect
 var _mat: ShaderMaterial
@@ -56,14 +61,25 @@ func set_grade(tint: Color, sat: float, lift: float) -> void:
 func clear_grade() -> void:
 	set_grade(NEUTRAL.tint, NEUTRAL.sat, NEUTRAL.lift)
 
+## Engine scaling mode for an UPSCALERS choice at a render scale. The blocky retro upscale
+## needs the plain bilinear image to snap, so it overrides the choice.
+static func scaling_mode(choice: int, scale: float, blocky: bool) -> int:
+	if blocky:
+		return Viewport.SCALING_3D_MODE_BILINEAR
+	match choice:
+		1: return Viewport.SCALING_3D_MODE_FSR2
+		2: return Viewport.SCALING_3D_MODE_FSR
+		3: return Viewport.SCALING_3D_MODE_BILINEAR
+	return Viewport.SCALING_3D_MODE_FSR if scale < 0.999 else Viewport.SCALING_3D_MODE_BILINEAR
+
 func apply() -> void:
 	var on := enabled()
 	var root := get_tree().root
 	var scale := clampf(float(Game.settings.get("render_scale", 1.0)), 0.25, 1.0) if on else 1.0
 	var blocky := bool(Game.settings.get("blocky_upscale", false))
-	# Below native scale the 3D view is upscaled with FSR (the lower presets); the
-	# blocky retro upscale needs the plain bilinear image to snap.
-	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.999 and not blocky else Viewport.SCALING_3D_MODE_BILINEAR
+	# With the treatment off the 3D view is shown as rendered, so no upscaler (choice 3 = bilinear).
+	var choice := int(Game.settings.get("upscaler", 0)) if on else 3
+	root.scaling_3d_mode = scaling_mode(choice, scale, blocky)
 	root.scaling_3d_scale = scale
 	_rect.visible = on
 	_mat.set_shader_parameter("internal_res", Vector2(root.size) * scale)
