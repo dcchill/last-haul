@@ -8,6 +8,8 @@ extends Node3D
 
 const DATA := "res://data/terrain/woodlands.json"
 const HEIGHTS := "res://data/terrain/woodlands_height.gz"
+const FEATURES := "res://data/terrain/woodlands_features.json"
+const FEATURE_MASK := "res://assets/terrain/woodlands_features.png"
 const SHADER := preload("res://shaders/dem_terrain.gdshader")
 
 ## Cells along a tile's edge, for ground meshes and collision alike.
@@ -28,6 +30,10 @@ const GRASS_TILE := 16.0
 const GRASS_RANGE := 48.0
 ## Nothing grows this close to a pinned position.
 const CLEARING := 7.0
+## Stream water: metres over the carved bed, chunk size, and how far it is drawn.
+const WATER_DEPTH := 0.22
+const WATER_CHUNK := 1000.0
+const WATER_RANGE := 3500.0
 
 var _raw := PackedByteArray()
 var _nx := 0
@@ -36,6 +42,9 @@ var _cell := 4.0
 var _step := 0.02
 var _base := 300.0
 var _origin := Vector2.ZERO
+var _feat := PackedByteArray()  # RGB per grid vertex: road, stream
+var _feat_tex: Texture2D
+var _water_built := false
 
 var _material: ShaderMaterial
 var _ground := {}  # Vector3i(i, j, size) -> MeshInstance3D
@@ -57,6 +66,7 @@ func _ready() -> void:
 	var mid := _origin + Vector2(_nx - 1, _nz - 1) * _cell * 0.5
 	if Engine.is_editor_hint():
 		_show_ground(Vector2(mid.x, mid.y), 0.0)
+		_build_water()
 		set_process(false)
 		set_physics_process(false)
 
@@ -76,6 +86,13 @@ func load_data() -> void:
 	_origin = Vector2(meta.x0, meta.z0)
 	_raw = FileAccess.get_file_as_bytes(HEIGHTS).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
 	assert(_raw.size() == _nx * _nz * 2, "Woodlands height grid does not match its description")
+	_feat_tex = load(FEATURE_MASK)
+	var mask := _feat_tex.get_image()
+	if mask.is_compressed():
+		mask.decompress()
+	mask.convert(Image.FORMAT_RGB8)
+	_feat = mask.get_data().slice(0, _nx * _nz * 3)
+	assert(_feat.size() == _nx * _nz * 3, "Woodlands road mask does not match the height grid")
 
 ## The ground's extent on the x/z plane.
 func extent() -> Rect2:
@@ -100,6 +117,16 @@ func height_at(x: float, z: float) -> float:
 	var d := _sample(i + 1, j + 1)
 	return d + (_sample(i, j + 1) - d) * (1.0 - u) + (_sample(i + 1, j) - d) * (1.0 - v)
 
+## Road (x) and stream (y) cover at a point, 0 to 1; 0.5 is the edge.
+func feature_at(x: float, z: float) -> Vector2:
+	load_data()
+	var i := roundi((x - _origin.x) / _cell)
+	var j := roundi((z - _origin.y) / _cell)
+	if i < 0 or j < 0 or i >= _nx or j >= _nz:
+		return Vector2.ZERO
+	var at := (j * _nx + i) * 3
+	return Vector2(_feat[at], _feat[at + 1]) / 255.0
+
 ## Rise over run, measured across a few cells.
 func slope_at(x: float, z: float) -> float:
 	var r := _cell * 2.0
@@ -118,6 +145,7 @@ func prime(positions: Array[Vector3]) -> void:
 	load_data()
 	_pins = positions
 	_add_walls()
+	_build_water()
 	var at := positions[0]
 	_show_ground(Vector2(at.x, at.z), SPLIT)
 	for p in positions:
@@ -215,6 +243,9 @@ func _swap_ground() -> void:
 		_material.shader = SHADER
 		_material.set_shader_parameter("ground_tex", Mats.texture("ground"))
 		_material.set_shader_parameter("rock_tex", Mats.texture("rock_face"))
+		_material.set_shader_parameter("features", _feat_tex)
+		_material.set_shader_parameter("feature_origin", _origin - Vector2(_cell, _cell) * 0.5)
+		_material.set_shader_parameter("feature_size", Vector2(_nx, _nz) * _cell)
 	var next := {}
 	for k in _wanted:
 		if _ground.has(k):
@@ -359,6 +390,76 @@ func _add_walls() -> void:
 		walls.add_child(col)
 	add_child(walls)
 
+# ------------------------------------------------------------------ streams
+
+## Water over the carved stream beds: a flat ribbon along each stream, in chunks that
+## fade out with distance. No collision; the streams are wading depth.
+func _build_water() -> void:
+	if _water_built:
+		return
+	_water_built = true
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FEATURES))
+	var chunks := {}  # Vector2i -> [verts, normals, index]
+	for line: Dictionary in data.rivers:
+		var pts: Array = line.p
+		var half: float = line.w + 0.4
+		var run: Array[Vector3] = []
+		var widths: Array[Vector3] = []  # left offset x, z per point, with the point's y in the run
+		for n in pts.size():
+			var at := Vector2(pts[n][0], pts[n][1])
+			# A road crosses here: the stream passes under it.
+			if feature_at(at.x, at.y).x > 0.525:
+				_water_strip(chunks, run, half)
+				run = []
+				continue
+			run.append(Vector3(at.x, height_at(at.x, at.y) + WATER_DEPTH, at.y))
+		_water_strip(chunks, run, half)
+	var material := Mats.get_mat("water")
+	for key: Vector2i in chunks:
+		var c: Array = chunks[key]
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = c[0]
+		arrays[Mesh.ARRAY_NORMAL] = c[1]
+		arrays[Mesh.ARRAY_INDEX] = c[2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, material)
+		var mi := MeshInstance3D.new()
+		mi.name = "Stream_%d_%d" % [key.x, key.y]
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = WATER_RANGE
+		add_child(mi)
+
+## Adds one stream's run of points, as a strip `half` either side, to its chunk.
+func _water_strip(chunks: Dictionary, run: Array[Vector3], half: float) -> void:
+	if run.size() < 2:
+		return
+	var key := Vector2i(floori(run[run.size() / 2].x / WATER_CHUNK), floori(run[run.size() / 2].z / WATER_CHUNK))
+	if not chunks.has(key):
+		chunks[key] = [PackedVector3Array(), PackedVector3Array(), PackedInt32Array()]
+	var verts: PackedVector3Array = chunks[key][0]
+	var norms: PackedVector3Array = chunks[key][1]
+	var index: PackedInt32Array = chunks[key][2]
+	var first := verts.size()
+	for n in run.size():
+		var before := run[maxi(n - 1, 0)]
+		var after := run[mini(n + 1, run.size() - 1)]
+		var dir := Vector3(after.x - before.x, 0, after.z - before.z).normalized()
+		var side := Vector3(-dir.z, 0, dir.x) * half
+		# Edges drape over the banks rather than hanging in the air above them.
+		for sign in [1.0, -1.0]:
+			var e: Vector3 = run[n] + side * sign
+			e.y = minf(run[n].y, height_at(e.x, e.z) + 0.1)
+			verts.append(e)
+		norms.append(Vector3.UP)
+		norms.append(Vector3.UP)
+	for n in run.size() - 1:
+		var a := first + n * 2
+		index.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
+	chunks[key] = [verts, norms, index]
+
 # ------------------------------------------------------------------ vegetation
 
 ## Keeps the tiles within `reach` of `at`, making at most `budget` new ones.
@@ -379,6 +480,17 @@ func _stream(tiles: Dictionary, at: Vector3, size: float, reach: float, make: Ca
 		if here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) > reach + size:
 			tiles[k].queue_free()
 			tiles.erase(k)
+
+## On a road, or a stream and its banks, where nothing grows: within `margin` metres
+## of their edge. The mask holds signed distance over 32 m, 0.5 on the edge.
+func _on_feature(x: float, z: float, margin: float) -> bool:
+	var level := 0.5 - margin / 32.0
+	# The mask is sampled every 4 m, so look around the point too.
+	for d in [Vector2.ZERO, Vector2(2.5, 0), Vector2(-2.5, 0), Vector2(0, 2.5), Vector2(0, -2.5)]:
+		var f := feature_at(x + d.x, z + d.y)
+		if f.x > level or f.y > level:
+			return true
+	return false
 
 func _cleared(x: float, z: float) -> bool:
 	for p in _pins:
@@ -403,7 +515,7 @@ func _trees_in(area: Rect2) -> Array:
 	var out: Array = []
 	_scatter(area, TREE_CELL, 7, func(x: float, z: float, rng: RandomNumberGenerator):
 		# A few lone trees in the meadows.
-		if rng.randf() > maxf(forest_at(x, z) * 0.9, 0.006) or slope_at(x, z) > 1.1 or _cleared(x, z):
+		if rng.randf() > maxf(forest_at(x, z) * 0.9, 0.006) or slope_at(x, z) > 1.1 or _cleared(x, z) or _on_feature(x, z, 3.0):
 			return
 		var pick := rng.randf()
 		var species := 0 if pick < 0.55 else (1 if pick < 0.93 else 2)
@@ -477,7 +589,7 @@ func _make_grass(area: Rect2) -> Node3D:
 	var xforms: Array = []
 	_scatter(area, GRASS_CELL, 11, func(x: float, z: float, rng: RandomNumberGenerator):
 		# Thinner under the trees, none on rock faces.
-		if rng.randf() < forest_at(x, z) * 0.65 or slope_at(x, z) > 1.2:
+		if rng.randf() < forest_at(x, z) * 0.65 or slope_at(x, z) > 1.2 or _on_feature(x, z, 2.0):
 			return
 		var s := rng.randf_range(1.6, 3.2)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.2), s))

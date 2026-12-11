@@ -172,10 +172,10 @@ const PATH := "res://data/dpm/default_config.tres"
 
 @export_group("Weapon dynamics")
 @export var weapon_reference_kg := 3.0
-@export var weapon_accel_gain := 0.0016
-@export var weapon_max_offset := 0.035
-@export var weapon_turn_gain := 0.012
-@export var weapon_max_tilt := 0.09
+@export var weapon_accel_gain := 0.0022
+@export var weapon_max_offset := 0.05
+@export var weapon_turn_gain := 0.018
+@export var weapon_max_tilt := 0.14
 @export var weapon_pitch_gain := 0.003
 @export var weapon_roll_gain := 0.003
 @export var weapon_stiffness := 130.0

@@ -51,6 +51,14 @@ var _fire_cd := 0.0
 var _bloom := 0.0
 var _recoil_accum := 0.0
 var _sway_t := 0.0
+## Physical free-aim (DPMFreeAim): the weapon aims inside a region around the camera.
+var aim := DPMFreeAim.new()
+var low_ready := false
+var _ready_w := 0.0
+var _idle_t := 0.0
+var _prefs := {}
+var handling := {}
+var _free_active := false
 # Viewmodel animation. The "pose" is a critically damped follow of the target
 # pose (no overshoot, smooth starts/stops); the "spring" layer is underdamped
 # and receives impulses (recoil, mouse inertia, landings, reload jolts) so the
@@ -176,7 +184,74 @@ func _scoped() -> bool:
 func sensitivity_mult() -> float:
 	if stack == null:
 		return 1.0
-	return lerpf(1.0, target_fov() / Game.settings.fov, ads_t) / lerpf(1.0, _scope_zoom, scope_overlay())
+	return lerpf(1.0, target_fov() / Game.settings.fov, ads_t) / lerpf(1.0, _scope_zoom, scope_overlay()) * lerpf(1.0, float(Game.settings.get("aim_ads_sens", 1.0)), _ease(ads_t))
+
+# ------------------------------------------------------------------ free aim
+
+## One mouse movement in degrees (x right, y up). Returns what the camera should turn by:
+## all of it when free-aim is off, otherwise only what the weapon's region does not absorb.
+func free_input(delta: Vector2) -> Vector2:
+	if not _free_active:
+		return delta
+	return aim.feed(delta) * float(_prefs.get("camera", 1.0))
+
+func free_aim_available() -> bool:
+	return stack != null and model != null and not player.carrying_bulky() and player.vehicle == null and not player.view.third_person and not player.swimming()
+
+## The gameplay modifiers on handling. Instability itself already lives in condition.sway_mult()
+## (injury, cold, HELIX, character), so only recovery speed is derived from it, with caps.
+func _handling_mods() -> Dictionary:
+	var caps: Dictionary = DPMHandling.data().modifier_caps
+	var sway := clampf(player.condition.sway_mult(), 0.5, float(caps.sway_max))
+	var freq := 1.0 / sqrt(sway)
+	if player.exhausted:
+		freq *= 0.9
+	var load_over := clampf((player.carried_weight() - player.dpm.cfg.reference_load) / maxf(1.0, player.dpm.cfg.reference_load), 0.0, 1.0)
+	freq *= 1.0 - 0.1 * load_over
+	return {"freq_mult": freq, "free_mult": clampf(1.0 / sqrt(sway), 0.0, 1.0) if sway > 1.0 else 1.0}
+
+func _update_free_aim(dt: float) -> void:
+	_prefs = DPMHandling.prefs(Game.settings)
+	_free_active = free_aim_available()
+	if not _free_active:
+		if aim.intended != Vector2.ZERO or aim.actual != Vector2.ZERO:
+			aim.reset()
+		_ready_w = move_toward(_ready_w, 0.0, dt * 4.0)
+		return
+	var cfg: Dictionary = DPMHandling.data().free_aim
+	var ads := _ease(ads_t)
+	_idle_t += dt
+	var delay := float(_prefs.low_ready_delay)
+	var auto_low := delay > 0.0 and _idle_t > delay and ads_t < 0.05
+	_ready_w = move_toward(_ready_w, 1.0 if (low_ready or auto_low) else 0.0, dt * float(DPMHandling.data().low_ready.rate))
+	handling = DPMHandling.profile(wdef, _inertia_kg(), ads, _prefs, _handling_mods())
+	var lim: Vector2 = handling.limit
+	# Sprinting, using an item or a lowered weapon carry no free aim; the camera takes the weapon's offset.
+	var carried := player.sprinting or _lowered_for_item or busy_with_item() or state in ["holstering", "drawing"]
+	# Free aim is its own mode: normal aim keeps the weapon on the camera until the free_aim key is held.
+	var wants_free := String(Game.settings.get("aim_free_mode", "hold")) == "always" or (Input.is_action_pressed("free_aim") and player.input_enabled and not player.ui_open)
+	var free_w := (1.0 - _ease(_ready_w)) * (0.0 if carried or not wants_free else 1.0)
+	aim.target_limit = (lim * maxf(free_w, 0.0)).max(Vector2(0.01, 0.01))
+	aim.soft = float(cfg.soft_threshold)
+	aim.base_share = float(cfg.get("camera_base_share", 0.0))
+	aim.absorb_rate = float(cfg.ads_absorb_rate)
+	aim.freq = handling.freq
+	aim.damping = handling.damping
+	aim.drag = handling.drag
+	aim.max_dev = handling.max_dev
+	aim.autocenter = float(cfg.hip_autocenter)
+	var turn := aim.step(dt, _idle_t < 0.6) * float(_prefs.camera)
+	if turn != Vector2.ZERO:
+		player.turn_camera(turn)
+	# Roll follows the weapon's sideways swing, small and never from ADS.
+	player.free_aim_roll = deg_to_rad(aim.roll_deg(float(cfg.roll_gain), float(cfg.max_camera_roll_deg)) * float(_prefs.roll) * (1.0 - ads))
+
+## The weapon's real aim: the camera turned by the physical weapon's offset.
+func aim_basis() -> Basis:
+	var cb := player.camera.global_basis
+	if not _free_active:
+		return cb
+	return cb * Basis(Vector3.UP, -deg_to_rad(aim.actual.x)) * Basis(Vector3.RIGHT, deg_to_rad(aim.actual.y))
 
 func busy_with_item() -> bool:
 	return player.condition.using_item()
@@ -472,6 +547,7 @@ func _process(dt: float) -> void:
 	if absf(_scope_zoom - _scope_zoom_target) < 0.01:
 		_scope_zoom = _scope_zoom_target
 	_handle_states(dt)
+	_update_free_aim(dt)
 	if can_act:
 		_handle_input(dt)
 		# A burst finishes on its own once started, as long as nothing interrupts it.
@@ -521,6 +597,12 @@ func _handle_input(dt: float) -> void:
 		player.condition.quick_use(func(s): return s.def().has("treatment"), "No infection treatment carried")
 	if Input.is_action_just_pressed("drop_carry") and player.carrying_bulky():
 		_drop_carry()
+	if Input.is_action_just_pressed("low_ready") and stack != null:
+		low_ready = not low_ready
+		_idle_t = 0.0
+	if Input.is_action_pressed("fire") or Input.is_action_pressed("aim") or Input.is_action_just_pressed("reload"):
+		low_ready = false
+		_idle_t = 0.0
 	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or player.traversing()
 	var aim := Input.is_action_pressed("aim") and not blocked and state in ["idle", "pumping", "reloading"] and not (state == "reloading" and not _shell_loading)
 	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult") * float(_eframe.ads_time))
@@ -669,6 +751,7 @@ func _fire() -> void:
 	if not player.is_on_floor():
 		base_spread += 3.0
 	var dir := _aim_direction()
+	var origin := muzzle_origin()
 	var pellets := int(a.get("pellets", 1))
 	var muzzle_pos: Vector3 = flash.global_position if flash else player.eye_pos()
 	var shot_effects := _shot_effects()
@@ -676,14 +759,21 @@ func _fire() -> void:
 		var cone := base_spread * 0.5 + (float(a.get("spread", 1.0)) if pellets > 1 else 0.0)
 		var d := _random_in_cone(dir, cone)
 		if Game.raid and Game.raid.ballistics:
-			Game.raid.ballistics.fire(player.eye_pos(), d, a, stack.id, player, muzzle_pos, i == 0, shot_effects.headshot, shot_effects.no_damage)
+			Game.raid.ballistics.fire(origin, d, a, stack.id, player, muzzle_pos, i == 0, shot_effects.headshot, shot_effects.no_damage)
 	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
 	# Recoil: a kick the player must control; most of it recovers.
 	var rv := float(wdef.recoil_v) * (0.8 if aiming else 1.0) * randf_range(0.9, 1.1) * (1.15 if player.crouching == false else 0.85)
 	rv *= float(_eframe.recoil)
 	var rh := float(wdef.recoil_h) * float(_eframe.recoil) * randf_range(-1.0, 1.0)
-	player.add_recoil(rv, rh)
-	_recoil_accum += rv * 0.72
+	# Part of the kick goes to the physical weapon (a muzzle flip that settles back) and the rest to the
+	# camera, so one shot is never applied twice. Only the camera's share is later recovered.
+	var wshare := float(DPMHandling.data().free_aim.get("recoil_weapon_share", 0.35)) if _free_active else 0.0
+	if wshare > 0.0:
+		var w := TAU * aim.freq
+		aim.kick(Vector2(rh * wshare, rv * wshare) * w * 2.718)
+	player.add_recoil(rv * (1.0 - wshare), rh * (1.0 - wshare))
+	_recoil_accum += rv * (1.0 - wshare) * 0.72
+	_idle_t = 0.0
 	# Viewmodel recoil: a rearward shove into the shoulder, muzzle climb and a
 	# little random roll. Shouldered (ADS) shots stay tighter.
 	var s := clampf(rv / 3.0, 0.3, 2.0)
@@ -859,7 +949,22 @@ func _scope_motion_scale() -> float:
 
 func _aim_direction() -> Vector3:
 	var sway := _aim_sway_offset()
-	return _rotated(player.look_dir(), sway.x, sway.y)
+	return _rotated(-aim_basis().z, sway.x, sway.y)
+
+## Where a shot starts. The muzzle itself while the weapon is held out, easing to the eye as the
+## sights come up, and never behind geometry between the eye and the muzzle.
+func muzzle_origin() -> Vector3:
+	var eye := player.eye_pos()
+	if flash == null or not _free_active:
+		return eye
+	var muzzle := flash.global_position
+	var from := eye.lerp(muzzle, 1.0 - smoothstep(0.5, 0.9, ads_t))
+	var q := PhysicsRayQueryParameters3D.create(eye, from, 1)
+	q.exclude = [player.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty():
+		return (hit.position as Vector3) + (eye - hit.position).normalized() * 0.02
+	return from
 
 func _rotated(dir: Vector3, yaw_deg: float, pitch_deg: float) -> Vector3:
 	var right := dir.cross(Vector3.UP).normalized()
@@ -893,6 +998,8 @@ func add_sway(rel: Vector2) -> void:
 	if stack == null:
 		return
 	var k := 0.0045 * (1.0 - 0.65 * _ease(ads_t)) / clampf(float(wdef.get("handling", 1.0)), 0.6, 1.6) * _scope_steadiness() / _stability()
+	# Heavier guns take a bigger push from every flick and swing longer.
+	k *= _heft() * float(_prefs.get("inertia", 1.0)) if not _prefs.is_empty() else _heft()
 	k *= _scope_motion_scale()
 	_spr_rot_v += Vector3(rel.y * k, rel.x * k, rel.x * k * 0.7)
 	_spr_pos_v.x -= rel.x * k * 0.04
@@ -1159,18 +1266,33 @@ func _animate(dt: float) -> void:
 	rot += Vector3(-0.6, 0.2, 0.3) * lw
 	pos += Vector3(0, -0.06, 0.12) * _wall_pull
 	rot.x += 0.55 * _wall_pull
+	# Low ready: weapon lowered naturally, reached by the same spring so it can be interrupted at any point.
+	var lr := _ease(_ready_w)
+	if lr > 0.0:
+		var low: Dictionary = DPMHandling.data().low_ready
+		pos += Vector3(low.pos[0], low.pos[1], low.pos[2]) * lr
+		rot += Vector3(low.rot[0], low.rot[1], low.rot[2]) * lr
 	# Physical inertia from the movement simulation.
 	var dyn := player.dpm.weapon
 	# E-Frame support settles movement-induced instability faster (stiffness goes with 1/sqrt(weight)).
 	var carried_kg := _inertia_kg() * pow(float(_eframe.recovery), 2.0)
 	dyn.update(dt, player.dpm.state, player.dpm.cfg, carried_kg, e, LimbInjuries.shoulder_droop(Profile.injuries))
 	var inertia_scale := scope_motion / _stability()
-	pos += dyn.offset_pos() * inertia_scale
-	rot += dyn.offset_rot() * inertia_scale
+	var proc := float(Game.settings.get("aim_procedural", 1.0))
+	pos += dyn.offset_pos() * inertia_scale * proc
+	rot += dyn.offset_rot() * inertia_scale * proc
 
 	_step_springs(pos, rot, dt)
-	model.position = _pose_pos + _spr_pos
-	model.rotation = _pose_rot + _spr_rot
+	# The physical weapon's free-aim turn pivots about the shoulder, so the muzzle swings on an arc.
+	var mb := Basis.from_euler(_pose_rot + _spr_rot)
+	var mp := _pose_pos + _spr_pos
+	if _free_active:
+		var pv: Array = DPMHandling.data().free_aim.pivot
+		var pivot := Vector3(pv[0], pv[1], pv[2])
+		var fb := Basis(Vector3.UP, -deg_to_rad(aim.actual.x)) * Basis(Vector3.RIGHT, deg_to_rad(aim.actual.y))
+		model.transform = Transform3D(fb * mb, pivot + fb * (mp - pivot))
+	else:
+		model.transform = Transform3D(mb, mp)
 	_animate_parts(dt)
 	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null, _side_device().get("light", {}))
 	_update_laser()
@@ -1294,32 +1416,48 @@ func _state_pose() -> Array:
 
 ## Critically damped follow for the pose; underdamped impulse springs on top.
 ## Fixed substeps keep both stable at low frame rates.
+## Weight relative to the reference weapon, clamped; drives how slowly the impulse springs move.
+func _heft() -> float:
+	if stack == null:
+		return 1.0
+	return clampf(_inertia_kg() / float(DPMHandling.data().reference_kg), 0.6, 2.2)
+
 func _step_springs(target_pos: Vector3, target_rot: Vector3, dt: float) -> void:
 	var dtc := minf(dt, 0.064)
 	var steps := clampi(ceili(dtc / 0.004), 1, 16)
 	var h := dtc / steps
 	var w2 := POSE_W * POSE_W
 	var c := 2.0 * POSE_W
+	# Spring stiffness falls with weight (and the inertia setting); damping keeps a visible overshoot.
+	var mass := _heft() * clampf(float(_prefs.get("inertia", 1.0)), 0.5, 2.0)
+	var rot_k := SPR_ROT_K / pow(mass, 1.1)
+	var rot_c := 2.0 * 0.5 * sqrt(rot_k)
+	var pos_k := SPR_POS_K / pow(mass, 1.1)
+	var pos_c := 2.0 * 0.5 * sqrt(pos_k)
 	for i in steps:
 		_pose_pos_v += ((target_pos - _pose_pos) * w2 - _pose_pos_v * c) * h
 		_pose_pos += _pose_pos_v * h
 		_pose_rot_v += ((target_rot - _pose_rot) * w2 - _pose_rot_v * c) * h
 		_pose_rot += _pose_rot_v * h
-		_spr_pos_v += (-_spr_pos * SPR_POS_K - _spr_pos_v * SPR_POS_C) * h
+		_spr_pos_v += (-_spr_pos * pos_k - _spr_pos_v * pos_c) * h
 		_spr_pos += _spr_pos_v * h
-		_spr_rot_v += (-_spr_rot * SPR_ROT_K - _spr_rot_v * SPR_ROT_C) * h
+		_spr_rot_v += (-_spr_rot * rot_k - _spr_rot_v * rot_c) * h
 		_spr_rot += _spr_rot_v * h
 	_spr_pos = _spr_pos.clamp(Vector3(-0.06, -0.06, -0.04), Vector3(0.06, 0.06, 0.09))
 	_spr_rot = _spr_rot.clamp(Vector3(-0.35, -0.35, -0.4), Vector3(0.35, 0.35, 0.4))
 
 func _update_wall_pull(dt: float) -> void:
 	# Wall proximity pulls the weapon in so it doesn't clip through walls.
-	var q := PhysicsRayQueryParameters3D.create(player.eye_pos(), player.eye_pos() + player.look_dir() * 0.8, 1)
+	var ob: Dictionary = DPMHandling.data().obstruction
+	var reach := float(ob.default_length)
+	if flash != null:
+		reach = clampf(player.eye_pos().distance_to(flash.global_position) + float(ob.probe_extra), 0.5, 1.6)
+	var q := PhysicsRayQueryParameters3D.create(player.eye_pos(), player.eye_pos() + -aim_basis().z * reach, 1)
 	q.exclude = [player.get_rid()]
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
 	var pull_target := 0.0
 	if not hit.is_empty():
-		pull_target = 1.0 - player.eye_pos().distance_to(hit.position) / 0.8
+		pull_target = 1.0 - player.eye_pos().distance_to(hit.position) / reach
 	_wall_pull = move_toward(_wall_pull, pull_target, dt * 4.0)
 
 ## Jumps, landings and stance changes jolt the weapon.

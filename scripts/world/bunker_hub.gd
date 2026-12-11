@@ -21,6 +21,8 @@ var build_ui: BuildUI
 var build_hud: BuildHud
 var build_thumbs: BuildThumbs
 var _labels_hidden := false
+## The stored vehicles standing in the garage bays, rebuilt by show_garage().
+var garage_vehicles: Array[Vehicle] = []
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -48,6 +50,9 @@ func _ready() -> void:
 	_target("quarters", "Quarters: stash and survivor", bunker.get_node("Markers/StartingPlayerRoom").position)
 	_target("operations", "Plan expedition", bunker.get_node("Markers/ExpeditionSelectionInteraction").position)
 	_target("surface", "Surface exit: plan expedition", bunker.get_node("Markers/SurfaceExitInteraction").position)
+	var desk := _target("garage", "Garage: your vehicles", bunker.get_node("Markers/GarageDesk").position)
+	desk.activate = open_garage
+	show_garage()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hint = UITheme.label("", 17)
@@ -128,6 +133,27 @@ func _setup_build(layer: CanvasLayer) -> void:
 		build_mode.ui_open = false
 		if not services.visible and not pause_menu.visible:
 			_set_ui(false))
+
+## Stands each stored vehicle in a bay of the garage, replacing what stood there.
+func show_garage() -> void:
+	for v in garage_vehicles:
+		if is_instance_valid(v):
+			v.queue_free()
+	garage_vehicles.clear()
+	var bays := 0
+	while bunker.has_node("Markers/GarageBay%d" % (bays + 1)):
+		bays += 1
+	for i in mini(Profile.vehicles.size(), bays):
+		var v := VehicleGarage.display(Profile.vehicles[i])
+		if v == null:
+			continue
+		add_child(v)
+		v.global_transform = Transform3D(Basis.IDENTITY, bunker.get_node("Markers/GarageBay%d" % (i + 1)).global_position)
+		garage_vehicles.append(v)
+
+## The garage desk: what is stored and which one deploys.
+func open_garage() -> void:
+	build_ui.open_text("Garage", VehicleGarage.panel_text())
 
 func open_build_storage() -> void:
 	pause_menu.hide()

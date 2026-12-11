@@ -17,6 +17,11 @@ func apply(bunker: Node3D, benchmark := false) -> void:
 	_surface(root.get_node("Shops"), brick)
 	_surface(root.get_node("ReservedRooms"), PbrLib.get_mat("pbr_brick_dark@aged"))
 	_surface(root.get_node("PersonalQuarters"), PbrLib.get_mat("pbr_brick_painted@aged"))
+	_surface(root.get_node("Garage"), brick)
+	_surface(root.get_node("Garage/GarageFloor"), concrete)
+	_surface(root.get_node("Garage/GarageCeiling"), concrete)
+	_surface(root.get_node("Garage/RollerDoor"), zinc)
+	_surface(root.get_node("Garage/DispatchDesk"), dark_steel)
 	_surface(root.get_node("Stairs"), dark_steel)
 	_surface(root.get_node("Balcony"), dark_steel)
 	# Worn grey decks under dark rails: black plate swallowed the lamps.
@@ -285,6 +290,8 @@ func _lights() -> void:
 			_practical(parent, "Treatment", Vector3(28, 3.68, 41), colour, 1.3, 5)
 	for level in range(1, 5):
 		_practical(parent, "Quarters_%d" % level, Vector3(4, 7.75, 26.5 + (level - 1) * 5), Color(1, 0.78, 0.52), 1.1 if level == 1 else 0.3, 5)
+	for bay: Vector2 in GARAGE_BAYS:
+		_practical(parent, "Garage_%d_%d" % [bay.x, bay.y], Vector3(bay.x, 3.7, bay.y), Color(1, 0.84, 0.62), 2.2, 8)
 	for x in [34, 38]:
 		_practical(parent, "Access_%d" % x, Vector3(x, 3.7, 20), Color(1, 0.84, 0.62), 1.6, 5)
 	for y in [3.2, 6.6]:

@@ -38,6 +38,8 @@ var exhausted := false
 var crouching := false
 var sprinting := false
 var _pitch := 0.0
+## Small camera roll from the free-aim weapon swinging, set by PlayerWeapons.
+var free_aim_roll := 0.0
 var _yaw := 0.0
 var _stride := 0.0
 var _bob_t := 0.0
@@ -49,6 +51,7 @@ var dpm: DPMController
 var intent_override: DPMIntent = null
 var _local_intent := DPMIntent.new()
 var _dpm_debug: DPMDebug = null
+var _aim_debug: DPMAimDebug = null
 var body: DPMBody
 var view: DPMView
 ## Set before entering the tree: safe hubs keep movement without raid simulation.
@@ -227,9 +230,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens: float = Game.settings.mouse_sensitivity * weapons.sensitivity_mult()
-		_yaw -= event.relative.x * sens * 0.01
-		_pitch = clampf(_pitch - event.relative.y * sens * 0.01, deg_to_rad(-88), deg_to_rad(88))
+		# The weapon takes the mouse first; the camera turns by what its free-aim region hands on.
+		var cam := weapons.free_input(Vector2(event.relative.x, -event.relative.y) * rad_to_deg(sens * 0.01))
+		turn_camera(cam)
 		weapons.add_sway(event.relative)
+
+## Turns the camera by degrees (x right, y up).
+func turn_camera(deg: Vector2) -> void:
+	_yaw -= deg_to_rad(deg.x)
+	_pitch = clampf(_pitch + deg_to_rad(deg.y), deg_to_rad(-88), deg_to_rad(88))
 
 func add_recoil(pitch_deg: float, yaw_deg: float) -> void:
 	_pitch = clampf(_pitch + deg_to_rad(pitch_deg), deg_to_rad(-88), deg_to_rad(88))
@@ -345,6 +354,8 @@ func _physics_process(dt: float) -> void:
 	distance_moved += moved
 	if Input.is_action_just_pressed("dpm_debug"):
 		_toggle_dpm_debug()
+	if Input.is_action_just_pressed("aim_debug"):
+		_toggle_aim_debug()
 	if can_act and Input.is_action_just_pressed("view_toggle"):
 		view.toggle()
 
@@ -632,6 +643,18 @@ func _swim_stamina(dt: float, i: DPMIntent, lf: float) -> void:
 			_spend_stamina(rate * (1.0 + lf) * character.mod("sprint_drain_mult") * dt)
 	elif dpm.state.water_depth <= cfg.swim_float_depth + 0.2:
 		stamina = minf(max_stamina, stamina + cfg.swim_tread_regen * dt)
+
+## Developer-only free-aim overlay; does nothing in release builds.
+func _toggle_aim_debug() -> void:
+	if not DPMAimDebug.enabled():
+		return
+	if _aim_debug != null:
+		_aim_debug.queue_free()
+		_aim_debug = null
+		return
+	_aim_debug = DPMAimDebug.new()
+	_aim_debug.player = self
+	add_child(_aim_debug)
 
 func _toggle_dpm_debug() -> void:
 	if _dpm_debug != null:

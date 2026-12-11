@@ -141,3 +141,34 @@ func test_art_materials_practicals_and_expansion_seals() -> void:
 			t.check(shop.get_node("Furnishings").find_children("*", "CollisionShape3D", true, false).size() > 0, "furniture has solid collision")
 	scene.queue_free()
 	await t.get_tree().process_frame
+
+func test_garage_is_reached_through_the_south_archway() -> void:
+	var scene: Node3D = await _scene()
+	t.check(scene.has_node("Garage") and scene.has_node("Markers/Garage"), "garage exists")
+	# The archway is open and clear to a vehicle's height; the wall beside it is solid.
+	t.check(_ray(scene, Vector3(16, 1.0, 40), Vector3(16, 1.0, 50)).is_empty(), "centre of the archway is open")
+	t.check(_ray(scene, Vector3(16, 3.5, 40), Vector3(16, 3.5, 50)).is_empty(), "open to the crown")
+	t.check(not _ray(scene, Vector3(12, 1.0, 40), Vector3(12, 1.0, 50)).is_empty(), "the hall's south wall stays solid beside it")
+	var bays := 0
+	while scene.has_node("Markers/GarageBay%d" % (bays + 1)):
+		var bay: Marker3D = scene.get_node("Markers/GarageBay%d" % (bays + 1))
+		var size: Vector3 = bay.get_meta("size")
+		t.check(bay.position.x - size.x * 0.5 > 10.15 and bay.position.x + size.x * 0.5 < 21.85, "bay %d is inside the side walls" % (bays + 1))
+		t.check(bay.position.z - size.z * 0.5 > 44.15 and bay.position.z + size.z * 0.5 < 55.85, "bay %d is inside the garage" % (bays + 1))
+		bays += 1
+	t.eq(bays, int(VehicleDB.data().garage.bays.max), "one bay for every vehicle the garage can hold")
+	# A real player walks in through it and reaches the desk.
+	Profile.new_profile()
+	var player := Player.new()
+	player.setup(Profile.loadout, Profile.character)
+	player.position = Vector3(16, 0.05, 38)
+	t.add_child(player)
+	player.intent_override = DPMIntent.new()
+	for i in 12:
+		await t.get_tree().physics_frame
+	var route = load("res://tools/bunker/walk_route.gd").new()
+	for point in [["Garage entry", scene.get_node("Markers/GarageEntry").position], ["Garage desk", scene.get_node("Markers/GarageDesk").position]]:
+		t.check(await route.walk(player, point[1], point[0]), "%s reached with actual Player" % point[0])
+	player.queue_free()
+	scene.queue_free()
+	await t.get_tree().process_frame

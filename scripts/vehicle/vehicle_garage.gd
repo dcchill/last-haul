@@ -103,6 +103,23 @@ static func build(rec: Dictionary) -> Vehicle:
 	v.set_meta("garage_uid", String(rec.uid))
 	return v
 
+## A stored vehicle as scenery for the bunker's garage: frozen, with no doors, parts or physics to
+## use. Add it to the tree and set its transform. Null when the type cannot be built.
+static func display(rec: Dictionary) -> Vehicle:
+	var v := build(rec)
+	if v == null:
+		return null
+	for c in v.get_children():
+		if c is VehicleInteractPoint or c is VehiclePartPoint:
+			v.remove_child(c)
+			c.queue_free()
+	v._points.clear()
+	v.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	v.freeze = true
+	v.set_physics_process(false)
+	v.set_process(false)
+	return v
+
 ## Applies a finished raid to the vehicles. `result.vehicle` is {"uid", "type", "data"} for one
 ## that left with the player. Anything out that did not come home is gone.
 static func settle(p: Object, result: Dictionary) -> void:

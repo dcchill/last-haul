@@ -84,7 +84,7 @@ func _update_first_person(dt: float) -> void:
 	var limit := deg_to_rad(c.camera_max_roll)
 	_roll = lerpf(_roll, clampf(want, -limit, limit), 1.0 - exp(-c.camera_rate * dt))
 	_kick = lerpf(_kick, pitch_kick, 1.0 - exp(-c.camera_rate * 1.5 * dt))
-	player.head.rotation.z = _roll
+	player.head.rotation.z = _roll + player.free_aim_roll
 	player.head.rotation.x = clampf(player._pitch - _kick, deg_to_rad(-89), deg_to_rad(89))
 
 func _view_basis() -> Basis:

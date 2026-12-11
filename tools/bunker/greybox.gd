@@ -13,6 +13,16 @@ var reserved := _material(Color(0.43, 0.31, 0.30))
 var quarters := _material(Color(0.35, 0.46, 0.44))
 var accent := _material(Color(0.65, 0.56, 0.32))
 
+## The garage south of the hall: interior rectangle (wall centrelines), reached through an archway in the
+## hall's south wall. GARAGE_ARCH is (x of the arch, length of the wall that holds it); GARAGE_OPENING is
+## (clear width, clear height) of the opening. The arch ring (masonry.gd) springs at GARAGE_SPRING.
+const GARAGE := Rect2(10, 44, 12, 12)
+const GARAGE_ARCH := Vector2(16, 4.6)
+const GARAGE_OPENING := Vector2(4.2, 3.7)
+const GARAGE_SPRING := 3.0
+## Where stored vehicles stand: nose north, towards the archway. Two each side of a 4 m driving aisle.
+const GARAGE_BAYS := [Vector2(12, 47.2), Vector2(20, 47.2), Vector2(12, 52.6), Vector2(20, 52.6)]
+
 func build() -> Node3D:
 	root = _group(null, "BunkerGreybox")
 	root.set_meta("footprint", Rect2(0, 0, 32, 44))
@@ -24,6 +34,7 @@ func build() -> Node3D:
 	_stairs()
 	_balcony()
 	_hall()
+	_garage()
 	_lighting()
 	_marker("ArrivalAfterExtraction", Vector3(37, 0.05, 20))
 	_marker("SurfaceExitInteraction", Vector3(38.6, 0, 20))
@@ -148,7 +159,13 @@ func _shell() -> void:
 		for z in [8, 16, 24, 34, 44]:
 			points.append(Vector2(32, z))
 		for x in [24, 16, 8, 0]:
-			points.append(Vector2(x, 44))
+			# On the ground floor the hall's south wall opens into the garage: 16 is replaced by the two
+			# ends of a short wall that holds the archway.
+			if level == 0 and x == 16:
+				points.append(Vector2(GARAGE_ARCH.x + GARAGE_ARCH.y * 0.5, 44))
+				points.append(Vector2(GARAGE_ARCH.x - GARAGE_ARCH.y * 0.5, 44))
+			else:
+				points.append(Vector2(x, 44))
 		for z in [34, 24, 16, 8]:
 			points.append(Vector2(0, z))
 		for i in points.size():
@@ -157,6 +174,8 @@ func _shell() -> void:
 			var fill: Dictionary = {"comp": "wall_concrete_variable"}
 			if points[i] == Vector2(32, 16):
 				fill["openings"] = [{"kind": "door", "x": "c", "width": 6.0, "height": 3.75, "frame": false}]
+			elif level == 0 and points[i] == Vector2(GARAGE_ARCH.x + GARAGE_ARCH.y * 0.5, 44):
+				fill["openings"] = [{"kind": "door", "x": "c", "width": GARAGE_OPENING.x, "height": GARAGE_OPENING.y, "frame": false}]
 			layout.add_edge(str(i), str((i + 1) % points.size()), [fill])
 		var result := layout.build()
 		for error in result.errors:
@@ -353,6 +372,35 @@ func _hall() -> void:
 	_label(parent, "TRADING HALL", Vector3(16, 5.7, 0.2), 180)
 	_label(parent, "SURFACE / ARRIVAL", Vector3(23.8, 3.05, 20), -90)
 	_marker("TradingHall", Vector3(16, 0, 20), {"footprint": Rect2(8, 0, 16, 44), "kind": "hall", "floor": 0, "accessible": true})
+
+## The garage: three walls (the fourth is the hall's south wall), floor, ceiling, a roller door and
+## a dispatch desk, with markers for the bays, the desk and the way in.
+func _garage() -> void:
+	var parent := _group(root, "Garage")
+	parent.set_meta("floor", 0)
+	var asm := ArchAssembly.new()
+	var r := GARAGE
+	_wall(asm, Vector2(r.position.x, r.position.y), Vector2(r.position.x, r.end.y), 0, 3.75)
+	_wall(asm, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y), 0, 3.75)
+	_wall(asm, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y), 0, 3.75)
+	_built(parent, "Walls", asm, grey, 0)
+	var slab := Rect2(r.position.x - 0.15, r.position.y, r.size.x + 0.3, r.size.y + 0.15)
+	_slab(parent, "GarageFloor", slab, 0, 0)
+	_slab(parent, "GarageCeiling", slab, 4, 0)
+	var cx := r.get_center().x
+	_box(parent, "RollerDoor", Vector3(cx, 1.7, r.end.y - 0.2), Vector3(4.4, 3.4, 0.06), steel, false)
+	_box(parent, "DispatchDesk", Vector3(cx, 0.5, r.end.y - 0.7), Vector3(3.0, 1.0, 0.7), steel)
+	_label(parent, "GARAGE", Vector3(cx + 3.2, 2.6, r.position.y - 0.18), 180)
+	for i in GARAGE_BAYS.size():
+		var bay: Vector2 = GARAGE_BAYS[i]
+		_marker("GarageBay%d" % (i + 1), Vector3(bay.x, 0, bay.y), {"size": Vector3(1.9, 1.6, 4.5)})
+		# A painted outline, not a slab: two long and two short lines.
+		for edge: Vector2 in [Vector2(-1.2, 0), Vector2(1.2, 0), Vector2(0, -2.5), Vector2(0, 2.5)]:
+			var long := edge.x == 0.0
+			_box(parent, "BayLine%d" % (i + 1), Vector3(bay.x + edge.x, 0.008, bay.y + edge.y), Vector3(2.4 if long else 0.08, 0.016, 0.08 if long else 5.0), accent, false)
+	_marker("GarageDesk", Vector3(cx, 0, r.end.y - 2.0))
+	_marker("GarageEntry", Vector3(cx, 0, r.position.y + 1.5))
+	_marker("Garage", Vector3(cx, 0, r.get_center().y), {"footprint": r, "kind": "garage", "floor": 0, "accessible": true})
 
 func _lighting() -> void:
 	var parent := _group(root, "Lighting")

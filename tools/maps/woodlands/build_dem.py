@@ -3,9 +3,12 @@
 
     python tools/maps/woodlands/build_dem.py
 
+Run build_features.py first: its roads and streams are cut into the heights, baked
+into assets/terrain/woodlands_features.png and drawn on the map image.
+
 Reads assets/topo/*.tif (not in git: download "USGS one meter x24y394 / x24y395
 TN Eastern 2 16 B16" from the 3DEP National Map). Writes data/terrain/ and
-assets/terrain/woodlands_map.png. Needs numpy and Pillow.
+assets/terrain/woodlands_map.png. Needs numpy, scipy and Pillow.
 """
 import gzip
 import json
@@ -13,9 +16,13 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
+
+import rasterize
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = Path(__file__).resolve().parents[3]
+
 TIF = "assets/topo/USGS_one_meter_x24y{}_TN_Eastern_2_16_B16_Del2_2016.tif"
 
 # World origin in NAD83 / UTM 17N: Cades Cove. x = E - ORIGIN_E, z = ORIGIN_N - N.
@@ -73,7 +80,7 @@ def fill_gaps(h: np.ndarray) -> int:
     return missing
 
 
-def map_image(h: np.ndarray, surveyed: np.ndarray) -> Image.Image:
+def map_image(h: np.ndarray, surveyed: np.ndarray, road_sd: np.ndarray, river_sd: np.ndarray) -> Image.Image:
     k = 4  # 16 m per pixel
     a = h[::k, ::k]
     gz, gx = np.gradient(a, SPACING * k)
@@ -84,6 +91,10 @@ def map_image(h: np.ndarray, surveyed: np.ndarray) -> Image.Image:
     col = col * (1 - high) + np.array([0.46, 0.45, 0.40]) * high
     col = col * (0.35 + 0.75 * light)[..., None]
     col[~surveyed[::k, ::k]] *= 0.45
+    # Roads and streams: the nearest feature within each 16 m pixel.
+    for sd, colour, reach in ((river_sd, (0.25, 0.55, 0.85), 1.5), (road_sd, (0.86, 0.80, 0.62), 2.0)):
+        near = ndi.minimum_filter(sd, size=k)[::k, ::k] < reach
+        col[near] = colour
     return Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8))
 
 
@@ -91,6 +102,7 @@ def main() -> None:
     h = downsample(stitch())
     surveyed = ~np.isnan(h)
     filled = fill_gaps(h)
+    road_sd, river_sd = rasterize.carve(h, WEST - ORIGIN_E, ORIGIN_N - NORTH, SPACING)
     q = np.round((h - BASE) / STEP)
     assert q.min() >= 0 and q.max() <= 65535
     out = ROOT / "data/terrain"
@@ -103,7 +115,9 @@ def main() -> None:
     }
     (out / "woodlands.json").write_text(json.dumps(meta, indent=1) + "\n", newline="\n")
     (ROOT / "assets/terrain").mkdir(parents=True, exist_ok=True)
-    map_image(h, surveyed).save(ROOT / "assets/terrain/woodlands_map.png", optimize=True)
+    Image.fromarray(rasterize.mask_image(road_sd, river_sd, SPACING)).save(
+        ROOT / "assets/terrain/woodlands_features.png", optimize=True)
+    map_image(h, surveyed, road_sd, river_sd).save(ROOT / "assets/terrain/woodlands_map.png", optimize=True)
     print(meta, "filled %.1f%%" % (100 * filled / h.size),
           "y %.1f..%.1f" % (h.min() - BASE, h.max() - BASE))
 

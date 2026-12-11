@@ -7,11 +7,17 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_tkl14")
+shader_parameter/plant_height = null
 shader_parameter/tint = Color(0.49385098, 0.403851, 0.29885098, 1)
 shader_parameter/detail = ExtResource("2_21yhb")
 shader_parameter/detail_scale = 1.5
 shader_parameter/detail_mix = 0.35
 shader_parameter/world_space = false
+shader_parameter/slope_blend = null
+shader_parameter/rock_tint = null
+shader_parameter/rock_detail_scale = null
+shader_parameter/rock_start_degrees = null
+shader_parameter/rock_full_degrees = null
 shader_parameter/grime_tex = ExtResource("3_ka8n7")
 shader_parameter/grime = 0.35
 shader_parameter/streaks = 0.25

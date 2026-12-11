@@ -33,6 +33,9 @@ func dress(bunker: Node3D) -> void:
 	_open("StairDressing", 0)
 	_under_stairs()
 	_close()
+	_open("GarageDressing", 0)
+	_garage_props()
+	_close()
 	_shops()
 	# The player room is left empty on purpose: a blank slate for bunker construction.
 	_lanterns()
@@ -420,20 +423,37 @@ func _hall_walls() -> void:
 	_crates(10.2, 0.6, 0)
 	_p("military_locker", 19.4, 0.5, S)
 	_p("military_locker", 20.5, 0.5, S)
-	_k("metal_shelving", 12.6, 43.5, N)
-	_k("metal_shelving", 13.8, 43.5, N)
-	_k("storage_container", 12.4, 43.5, N + 6, 0.57, false)
-	_k("storage_container", 13.9, 43.5, N - 8, 1.09, false)
-	_p("compressor_unit", 17.8, 43.45, 0)
-	_p("pressure_vessel", 19.8, 43.2, 0) # the 6 m water tank would pierce the balcony
-	_banner(Vector3(16, 3.0, 43.84), Vector3.FORWARD, 1.8, 1.9)
+	# The middle of the south wall is the garage archway (x 13.9 to 18.1): stores stand either side of it.
+	_k("metal_shelving", 11.3, 43.5, N)
+	_k("metal_shelving", 12.5, 43.5, N)
+	_k("storage_container", 11.2, 43.5, N + 6, 0.57, false)
+	_k("storage_container", 12.6, 43.5, N - 8, 1.09, false)
+	_p("compressor_unit", 20.0, 43.45, 0)
+	_p("pressure_vessel", 22.2, 43.2, 0) # the 6 m water tank would pierce the balcony
+
+## Workbenches, tool storage and oil stains in the garage. The bays and the driving aisle stay clear.
+func _garage_props() -> void:
+	for x in [11.3, 20.7]:
+		_box(group, "Workbench", Vector3(x, 0.45, 55.35), Vector3(2.0, 0.9, 0.7), _mat("pbr_steel_dark@aged"))
+		_b("pbr_planks_dark@aged", x, 0.92, 55.35, Vector3(2.1, 0.05, 0.78))
+	_k("metal_shelving", 10.45, 50.0, E)
+	_p("fuel_drum", 21.4, 50.0, 0)
+	_p("fuel_drum", 21.45, 50.8, 40)
+	_k("tire_stack", 10.55, 54.0, 0)
+	for spot in [[12.0, 47.2, 2.4], [20.0, 47.2, 2.2], [12.0, 52.6, 2.6], [20.0, 52.6, 2.0], [16.0, 49.5, 2.8]]:
+		_stain("grime_patch", Vector3(spot[0], 0.0, spot[1]), spot[2], spot[0] * 17.0)
 
 ## Black mains, risers and valve wheels on the brick, as in the reference photograph.
 func _hall_pipework() -> void:
 	for end in [[0.24, 1.0], [43.76, -1.0]]:
 		var z: float = end[0]
 		for y in [2.05, 2.45]:
-			_pipe(Vector3(8.15, y, z), Vector3(23.85, y, z), 0.055)
+			if z > 40.0:
+				# The garage archway interrupts the south run.
+				_pipe(Vector3(8.15, y, z), Vector3(13.6, y, z), 0.055)
+				_pipe(Vector3(18.4, y, z), Vector3(23.85, y, z), 0.055)
+			else:
+				_pipe(Vector3(8.15, y, z), Vector3(23.85, y, z), 0.055)
 			for x in [9.5, 12.5, 19.5, 22.5]:
 				_b("pbr_steel_galvanised@aged", x, y, z - end[1] * 0.04, Vector3(0.06, 0.18, 0.09))
 		for x in [9.0, 22.9]:

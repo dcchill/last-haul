@@ -13,6 +13,17 @@ var settings := {
 	"sfx_volume": 1.0,
 	"ambience_volume": 0.8,
 	"head_bob": true,
+	# Physical free-aim (data/handling.json): preset is traditional | hybrid | immersive; the rest scale it.
+	"aim_preset": "hybrid",
+	"aim_free_intensity": 1.0,
+	"aim_camera": 1.0,
+	"aim_roll": 1.0,
+	"aim_inertia": 1.0,
+	"aim_procedural": 1.0,
+	"aim_ads_sens": 1.0,
+	"aim_centered": false,
+	# "hold": free aim only while the free_aim key (Alt) is held; "always": the weapon is free whenever raised.
+	"aim_free_mode": "hold",
 	"fullscreen": false,
 	# Screen treatment (see ScreenFx). post_fx is the master switch, also on F8.
 	# Defaults follow the art direction (decision D8, Documentation/ArtDirection/
@@ -61,9 +72,9 @@ const ACTIONS := {
 	"debug_ai": [KEY_F3], "pause": [KEY_ESCAPE], "rotate_item": [KEY_R], "flashlight": [KEY_L],
 	"helix_1": [KEY_Q], "helix_2": [KEY_E], "helix_3": [KEY_X], "melee": [KEY_V],
 	"prone": [KEY_Z], "dive": [KEY_B], "dpm_debug": [KEY_F4], "view_toggle": [KEY_H],
-	"post_fx": [KEY_F8],
+	"post_fx": [KEY_F8], "low_ready": [KEY_COMMA], "aim_debug": [KEY_F6],
 	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J], "weapon_device": [KEY_P],
-	"hold_breath": [KEY_ALT],
+	"hold_breath": [KEY_SHIFT], "free_aim": [KEY_ALT],
 	# Bunker build mode (BuildMode). B was taken by dive, so building uses U and keys that do nothing in the safe bunker.
 	"build_toggle": [KEY_U], "build_catalog": [KEY_TAB], "build_grid": [KEY_Y], "build_surface_snap": [KEY_K],
 	"build_relocate": [KEY_R], "build_manage": [KEY_E], "build_dismantle": [KEY_DELETE], "build_reset": [KEY_BACKSPACE],

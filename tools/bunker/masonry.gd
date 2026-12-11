@@ -294,7 +294,18 @@ func _hall_brickwork() -> void:
 	for end: Array in [[0.15, Vector3.BACK], [43.85, Vector3.FORWARD]]:
 		for x: float in [10.2, 21.8]:
 			_blind_arch(Vector3(x, 0, end[0]), end[1], 1.25, 2.75, 0.7)
-		_blind_arch(Vector3(16, 0, end[0]), end[1], 2.1, 3.2, 1.1)
+		# The south end's middle arch is a real one: it opens into the garage (see _garage_arch).
+		if end[0] < 40.0:
+			_blind_arch(Vector3(16, 0, end[0]), end[1], 2.1, 3.2, 1.1)
+	_garage_arch()
+
+## The archway from the hall into the garage, ringed and quoined like the shop doorways.
+func _garage_arch() -> void:
+	var half := GARAGE_OPENING.x * 0.5
+	var rise := GARAGE_OPENING.y - GARAGE_SPRING
+	_arch(Vector3(GARAGE_ARCH.x, GARAGE_SPRING, GARAGE.position.y), Vector3.RIGHT, half, rise, GARAGE_OPENING.y, 0.28, 0.3)
+	for side: float in [-1.0, 1.0]:
+		_quoins(Vector3(GARAGE_ARCH.x + side * (half + 0.14), 0, GARAGE.position.y), Vector3.RIGHT, GARAGE_SPRING, 0.38)
 
 ## A red extinguisher on a bracket.
 func _extinguisher(at: Vector3, n: Vector3) -> void:
@@ -367,10 +378,11 @@ func _hall_fittings() -> void:
 		for x: float in [8.7, 12.4, 19.6, 23.3]:
 			for turn: float in [45.0, -45.0]:
 				_b("pbr_steel_dark@rusted", x, 3.35 + (0.0 if turn > 0 else 0.004), end[0] + n.z * (0.02 if turn > 0 else 0.026), Vector3(0.36, 0.055, 0.02), Vector3(0, 0, turn))
-		_extinguisher(Vector3(14.9 if n.z > 0 else 15.3, 1.1, end[0]), n)
-		_wiring(Vector3(17.7, 1.6, end[0]), n, 0.45)
+		# Clear of the garage archway (x 13.9 to 18.1) on the south wall.
+		_extinguisher(Vector3(14.9 if n.z > 0 else 9.5, 1.1, end[0]), n)
+		_wiring(Vector3(17.7 if n.z > 0 else 10.2, 1.6, end[0]), n, 0.45)
 	_stencil("MUSTER POINT", Vector3(12.9, 1.55, 0.17), Vector3.BACK)
-	_stencil("NO NAKED FLAME", Vector3(16, 1.2, 43.83), Vector3.FORWARD)
+	_stencil("NO NAKED FLAME", Vector3(20.6, 1.2, 43.83), Vector3.FORWARD)
 
 func _upper_brickwork() -> void:
 	for west: bool in [true, false]:

@@ -14,7 +14,7 @@ func test_services_and_safe_player() -> void:
 	var hub = await _open()
 	t.check(hub.player.safe_mode, "production bunker opts into safe mode")
 	t.eq(hub.shopkeepers.size(), 8, "eight existing unarmed character models")
-	t.eq(hub.targets.size(), 11, "shops, quarters and two expedition interactions")
+	t.eq(hub.targets.size(), 12, "shops, quarters, two expedition interactions and the garage desk")
 	t.check(not hub.services.visible and not hub.player.ui_open, "arrive walking")
 	for shop in Trading.SHOPS:
 		var side := 1.0 if hub.targets[shop].position.x < 16.0 else -1.0
@@ -338,3 +338,18 @@ func test_console_typing_does_not_trigger_bunker_hotkeys() -> void:
 	main.queue_free()
 	await t.get_tree().process_frame
 	Game.main = null
+
+func test_stored_vehicles_stand_in_the_garage_bays() -> void:
+	var hub = await _open()
+	t.eq(hub.garage_vehicles.size(), 0, "no vehicles, empty bays")
+	var uid := VehicleGarage.store(Profile, "suv_utility", Vehicle.create("suv_utility").to_dict())
+	t.check(uid != "", "a vehicle is stored")
+	hub.show_garage()
+	await t.get_tree().physics_frame
+	t.eq(hub.garage_vehicles.size(), 1, "it stands in the garage")
+	var v: Vehicle = hub.garage_vehicles[0]
+	t.check(v.freeze and v.global_position.is_equal_approx(hub.bunker.get_node("Markers/GarageBay1").global_position), "frozen in the first bay")
+	t.check(v.find_children("*", "VehicleInteractPoint", true, false).is_empty(), "scenery has nothing to operate")
+	t.check(hub.targets.has("garage") and hub.targets.garage.position == hub.bunker.get_node("Markers/GarageDesk").position, "the desk is a target")
+	hub.queue_free()
+	await t.get_tree().process_frame

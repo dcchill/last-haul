@@ -430,9 +430,11 @@ func _update_breath(dt: float) -> void:
 		# Holding breath on land costs the same oxygen as swimming, but never drowns.
 		if holding_breath and oxygen <= 0.0:
 			breath_spent = true
-		if not Input.is_action_pressed("hold_breath"):
+		# Breath is held with Shift, and only while aiming (Shift sprints otherwise).
+		var steadying := Input.is_action_pressed("hold_breath") and player.weapons != null and player.weapons.is_aiming()
+		if not steadying:
 			breath_spent = false
-		holding_breath = Input.is_action_pressed("hold_breath") and not breath_spent and oxygen > 0.0 and not player.noclip
+		holding_breath = steadying and not breath_spent and oxygen > 0.0 and not player.noclip
 		if holding_breath:
 			oxygen = maxf(0.0, oxygen - oxygen_drain() * dt)
 			if oxygen <= 0.0:

@@ -12,7 +12,7 @@ var _posture_rot := Vector3.ZERO
 
 func update(dt: float, s: DPMState, c: DPMConfig, kg: float, aim: float, droop: float) -> void:
 	var h := minf(dt, 0.05)
-	var heft := clampf(kg / c.weapon_reference_kg, 0.5, 2.2)
+	var heft := clampf(kg / c.weapon_reference_kg, 0.5, 3.0)
 	var steady := 1.0 - c.weapon_aim_steady * aim
 	# Express acceleration in view space. The weapon trails it.
 	var a := s.acceleration.limit_length(c.balance_max_accel).rotated(Vector3.UP, -s.camera_yaw)
@@ -20,8 +20,8 @@ func update(dt: float, s: DPMState, c: DPMConfig, kg: float, aim: float, droop: 
 	want_pos = want_pos.clamp(-Vector3.ONE * c.weapon_max_offset, Vector3.ONE * c.weapon_max_offset)
 	var turn := clampf(s.angular_velocity * c.weapon_turn_gain * heft, -c.weapon_max_tilt, c.weapon_max_tilt)
 	var want_rot := Vector3(a.z * c.weapon_pitch_gain * heft, turn, -a.x * c.weapon_roll_gain * heft) * steady
-	var k := c.weapon_stiffness / sqrt(heft)
-	var d := c.weapon_damping
+	var k := c.weapon_stiffness / heft
+	var d := c.weapon_damping / sqrt(heft)
 	_pos_v += ((want_pos - pos) * k - _pos_v * d) * h
 	pos += _pos_v * h
 	_rot_v += ((want_rot - rot) * k - _rot_v * d) * h

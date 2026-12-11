@@ -7,11 +7,17 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_gnab3")
+shader_parameter/plant_height = null
 shader_parameter/tint = Color(0.62, 0.12, 0.12, 1)
 shader_parameter/detail = ExtResource("2_0vayx")
 shader_parameter/detail_scale = 0.8
 shader_parameter/detail_mix = 0.5
 shader_parameter/world_space = false
+shader_parameter/slope_blend = null
+shader_parameter/rock_tint = null
+shader_parameter/rock_detail_scale = null
+shader_parameter/rock_start_degrees = null
+shader_parameter/rock_full_degrees = null
 shader_parameter/grime_tex = ExtResource("3_sdtfy")
 shader_parameter/grime = 0.35
 shader_parameter/streaks = 0.25
