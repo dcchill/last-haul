@@ -3,8 +3,10 @@
 
     python tools/maps/woodlands/build_dem.py
 
-Run build_features.py first: its roads and streams are cut into the heights, baked
-into assets/terrain/woodlands_features.png and drawn on the map image.
+Run build_features.py first. Its traced roads are cleaned into a graded road network
+(road_network.py, written to data/terrain/woodlands_roads.json); the ground is flattened
+under it, the streams are cut into the heights, and both are baked into
+assets/terrain/woodlands_features.png and drawn on the map image.
 
 Reads assets/topo/*.tif (not in git: download "USGS one meter x24y394 / x24y395
 TN Eastern 2 16 B16" from the 3DEP National Map). Writes data/terrain/ and
@@ -19,6 +21,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 import rasterize
+import road_network
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = Path(__file__).resolve().parents[3]
@@ -102,7 +105,10 @@ def main() -> None:
     h = downsample(stitch())
     surveyed = ~np.isnan(h)
     filled = fill_gaps(h)
-    road_sd, river_sd = rasterize.carve(h, WEST - ORIGIN_E, ORIGIN_N - NORTH, SPACING)
+    x0, z0 = WEST - ORIGIN_E, ORIGIN_N - NORTH
+    net = road_network.build(rasterize.features()["roads"], h, x0, z0, SPACING)
+    road_sd, river_sd, main_sd = rasterize.carve(h, net, x0, z0, SPACING)
+    road_network.save(net, ROOT / "data/terrain/woodlands_roads.json", BASE)
     q = np.round((h - BASE) / STEP)
     assert q.min() >= 0 and q.max() <= 65535
     out = ROOT / "data/terrain"
@@ -115,7 +121,7 @@ def main() -> None:
     }
     (out / "woodlands.json").write_text(json.dumps(meta, indent=1) + "\n", newline="\n")
     (ROOT / "assets/terrain").mkdir(parents=True, exist_ok=True)
-    Image.fromarray(rasterize.mask_image(road_sd, river_sd, SPACING)).save(
+    Image.fromarray(rasterize.mask_image(road_sd, river_sd, main_sd, SPACING)).save(
         ROOT / "assets/terrain/woodlands_features.png", optimize=True)
     map_image(h, surveyed, road_sd, river_sd).save(ROOT / "assets/terrain/woodlands_map.png", optimize=True)
     print(meta, "filled %.1f%%" % (100 * filled / h.size),

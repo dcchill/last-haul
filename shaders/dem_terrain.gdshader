@@ -14,7 +14,7 @@ uniform sampler2D features : hint_default_black, filter_linear_mipmap, repeat_di
 uniform vec2 feature_origin = vec2(0.0);
 uniform vec2 feature_size = vec2(1.0);
 uniform float feature_range = 32.0; // metres spanned by 0..1: signed distance, 0.5 at the edge
-uniform vec4 asphalt : source_color = vec4(0.46, 0.42, 0.35, 1.0);
+uniform vec4 asphalt : source_color = vec4(0.15, 0.15, 0.16, 1.0);
 uniform vec4 gravel : source_color = vec4(0.38, 0.34, 0.27, 1.0);
 uniform vec4 stream_bed : source_color = vec4(0.20, 0.19, 0.17, 1.0);
 

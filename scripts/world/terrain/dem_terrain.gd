@@ -20,6 +20,8 @@ const ROOT := 512
 const SPLIT := 1.2
 ## Collision tiles kept each side of the camera's.
 const SOLID_RING := 2
+## The road's collision sits this far above the ground collision, to win overlaps.
+const ROAD_LIFT := 0.03
 
 const TREE_CELL := 8.0
 const TREE_TILE := 128.0
@@ -361,6 +363,7 @@ func _make_solid(k: Vector2i) -> Node3D:
 	col.scale = Vector3.ONE * _cell
 	col.position = Vector3(size * 0.5, 0, size * 0.5)
 	body.add_child(col)
+	_add_road_solid(root, k)
 	var trunks := StaticBody3D.new()
 	trunks.set_meta("surface", "wood")
 	root.add_child(trunks)
@@ -375,6 +378,43 @@ func _make_solid(k: Vector2i) -> Node3D:
 		trunks.add_child(trunk)
 	add_child(root)
 	return root
+
+## The heightmap carries one surface tag for the whole tile, so the road gets its own
+## thin mesh over the graded ground, tagged asphalt: any cell the road mask touches.
+func _add_road_solid(root: Node3D, k: Vector2i) -> void:
+	var faces := PackedVector3Array()
+	var lift := Vector3(0, ROAD_LIFT, 0)
+	for z in CELLS:
+		for x in CELLS:
+			var i := k.x * CELLS + x
+			var j := k.y * CELLS + z
+			if i + 1 >= _nx or j + 1 >= _nz:
+				continue
+			var on := false
+			for c in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				if _feat[((j + c.y) * _nx + i + c.x) * 3] >= 128:
+					on = true
+					break
+			if not on:
+				continue
+			var a := Vector3(x * _cell, _sample(i, j), z * _cell) + lift
+			var b := Vector3((x + 1) * _cell, _sample(i + 1, j), z * _cell) + lift
+			var c := Vector3(x * _cell, _sample(i, j + 1), (z + 1) * _cell) + lift
+			var d := Vector3((x + 1) * _cell, _sample(i + 1, j + 1), (z + 1) * _cell) + lift
+			faces.append_array([a, b, c, b, d, c])
+	if faces.is_empty():
+		return
+	var body := StaticBody3D.new()
+	body.name = "Road"
+	body.set_meta("surface", "asphalt")
+	body.add_to_group("terrain_ground")
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	body.add_child(col)
+	root.add_child(body)
 
 func _add_walls() -> void:
 	var r := extent()
