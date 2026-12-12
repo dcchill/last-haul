@@ -6,6 +6,8 @@ const EPS := 0.00001
 const ROLES := {"interior":"pbr_drywall_cream", "exterior":"pbr_drywall_white", "edge":"pbr_drywall_white",
 	"trim":"pbr_planks_white", "floor":"pbr_tile_cream", "ceiling":"pbr_drywall_white",
 	"roof":"pbr_metal_painted_grey", "structure":"pbr_concrete_grey"}
+const FINISHES := {"maintained":"clean","worn":"aged","abandoned":"abandoned"}
+var finishes := {}
 var model := Model.new()
 var cells: Array = []
 var cell_bounds: Array[Rect2] = []
@@ -22,7 +24,9 @@ func key(element: Dictionary, role: String) -> String:
 	if not element.has("profile_id") and not model.document.material_profiles.is_empty():
 		profile = model.document.material_profiles[0]
 	var roles: Dictionary = profile.get("roles", ROLES)
-	return element.get("material_id", element.get("materials", {}).get(role, roles.get(role, ROLES[role])))
+	var base: String = element.get("material_id", element.get("materials", {}).get(role, roles.get(role, ROLES[role])))
+	if finishes.has(element.id): return base.get_slice("@",0)+"@"+finishes[element.id]
+	return base
 
 func poly(value: Array) -> PackedVector2Array:
 	var result := PackedVector2Array()
@@ -57,8 +61,22 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 	var foundations := preload("foundations.gd").new().build(document)
 	if not foundations.ok: errors.append_array(foundations.errors)
 	else: cells.append_array(foundations.cells)
-	for group in ["conditions", "furniture"]:
-		if not document[group].is_empty(): issue(document.id, group + " generation requires its later roadmap phase.")
+	# Furniture is placed against finished architecture by the game catalog planner.
+	finishes.clear()
+	var missing := {}
+	for layer: Dictionary in document.conditions:
+		var id: String = layer.element_id
+		var target := model.item(id)
+		if finishes.has(id) or missing.has(id):
+			issue(id,"Only one condition per element is supported.")
+		elif not layer.parameters.is_empty() or not layer.get("overrides",{}).is_empty():
+			issue(id,"Unsupported custom condition parameters.")
+		elif layer.state=="structurally_damaged":
+			if target in document.structures or target in document.roofs: missing[id] = true
+			else: issue(id,"Structural removal requires a roof section or structural member.")
+		elif target in document.walls or target in document.slabs or target in document.ceilings or target in document.roofs or target in document.structures:
+			finishes[id] = FINISHES[layer.state]
+		else: issue(id,"This element does not support a surface condition.")
 	for wall: Dictionary in document.walls:
 		if wall.thickness<=EPS or wall.height<=EPS:
 			issue(wall.id,"Wall dimensions are below geometry tolerance.")
@@ -125,10 +143,11 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 			marker.set_meta("terrain_support",true)
 			marker.set_meta("excavation_required",anchor.excavation_required)
 			building.add_child(marker)
-	_structures(document.structures,building)
+	_structures(document.structures.filter(func(e): return not missing.has(e.id)),building)
 	for i in cells.size(): _cell_faces(i)
 	var roof_plans: Array = []
 	for roof: Dictionary in document.roofs:
+		if missing.has(roof.id): continue
 		var level := model.item(roof.level_id)
 		var planned := preload("roofs.gd").new().build(roof,level.elevation+level.height)
 		if not planned.ok: errors.append_array(planned.errors)
@@ -172,7 +191,8 @@ func build(document: Dictionary, material: Callable = Callable()) -> Dictionary:
 		collision.shape = shape
 		body.add_child(collision)
 		building.add_child(body)
-	return {"ok":true, "node":building, "errors":[], "cells":cells.size(), "circulation_links":circulation.links}
+	return {"ok":true, "node":building, "errors":[], "cells":cells.size(), "circulation_links":circulation.links,
+		"circulation_cuts":circulation.cuts}
 
 func _check_plate_conflicts() -> void:
 	var reported := {}
@@ -304,11 +324,31 @@ func _distinct(p: PackedVector2Array) -> PackedVector2Array:
 	if out.size() > 1 and out[0].distance_to(out[-1]) <= EPS: out.remove_at(out.size()-1)
 	return out
 
+# Decorative joinery shares the wall's mesh and material batches. Keep the
+# original collision envelope so the clear width of passages stays unchanged.
+func _moulding(wall: Dictionary, origin: Vector2, along: Vector2, mid: float, y: float,
+		width: float, height: float, depth: float, inset := 0.0) -> void:
+	if width < 0.005: return
+	var x := Vector3(along.x,0,along.y)
+	var z := x.cross(Vector3.UP)
+	var centre := Vector3(origin.x,y,origin.y) + x*mid + z*inset
+	var axes := [x*width/2, Vector3.UP*height/2, z*depth/2]
+	var group: String = wall.level_id+"__"+wall.id
+	for i in 3:
+		var u: Vector3 = axes[(i+1)%3]
+		var v: Vector3 = axes[(i+2)%3]
+		for side in [-1,1]:
+			var offset: Vector3 = axes[i]*side
+			var p := centre+offset
+			_quad(group,key(wall,"trim"),p-u-v,p+u-v,p+u+v,p-u+v,offset.normalized())
+
 func _frames(wall: Dictionary) -> void:
 	var a := model.point(wall.a)
 	var direction := (model.point(wall.b)-a).normalized()
 	var normal := Vector2(-direction.y,direction.x)
 	var base: float = model.item(wall.level_id).elevation
+	var runs := [Vector2(0.0,a.distance_to(model.point(wall.b)))]
+	var headroom: float = wall.height
 	for o: Dictionary in model.document.openings:
 		if o.wall_id!=wall.id: continue
 		if o.width<=0.05 or o.height<=0.05:
@@ -316,6 +356,24 @@ func _frames(wall: Dictionary) -> void:
 			continue
 		var e := {"id":o.id,"level_id":wall.level_id,"material_id":key(wall,"trim"),"thickness":wall.thickness+0.04}
 		var border := 0.025
+		var mid: float = o.offset+o.width/2
+		var top: float = o.sill+o.height
+		headroom = minf(headroom,wall.height-top)
+		if top+0.105 < wall.height:
+			_moulding(wall,a,direction,mid,base+top+0.061,o.width+0.16,0.076,wall.thickness+0.083)
+		if o.sill < 0.16:
+			var remaining := []
+			for run: Vector2 in runs:
+				if run.x < o.offset: remaining.append(Vector2(run.x,minf(run.y,o.offset-0.03)))
+				if run.y > o.offset+o.width: remaining.append(Vector2(maxf(run.x,o.offset+o.width+0.03),run.y))
+			runs = remaining
+		if o.kind=="window":
+			if o.sill >= 0.12:
+				_moulding(wall,a,direction,mid,base+o.sill-0.053,o.width+0.19,0.06,wall.thickness+0.18)
+			if o.width >= 1.1:
+				_moulding(wall,a,direction,mid,base+o.sill+o.height/2,0.038,o.height,0.067)
+			if o.height >= 1.0:
+				_moulding(wall,a,direction,mid,base+o.sill+o.height*0.68,o.width,0.032,0.054)
 		var rectangles: Array = [Rect2(o.offset-border,o.sill,border*2,o.height),Rect2(o.offset+o.width-border,o.sill,border*2,o.height),Rect2(o.offset-border,o.sill+o.height-border,o.width+border*2,border*2)]
 		if o.kind=="window": rectangles.append(Rect2(o.offset-border,o.sill-border,o.width+border*2,border*2))
 		for rect: Rect2 in rectangles:
@@ -329,6 +387,40 @@ func _frames(wall: Dictionary) -> void:
 			var n := normal*0.009
 			var glass := {"id":o.id,"level_id":wall.level_id,"material_id":"pbr_glass_clear","thickness":0.018}
 			_add_cell(glass,PackedVector2Array([start-n,end-n,end+n,start+n]),base+o.sill+border,base+o.sill+o.height-border,"trim")
+	var inside := []
+	for side in [-1,1]:
+		var sample: Vector2 = a.lerp(model.point(wall.b),0.5)+normal*side*0.01
+		for room: PackedVector2Array in room_polygons.get(wall.level_id,[]):
+			if not Geometry2D.is_point_in_polygon(sample,room): continue
+			inside.append(side)
+			for run: Vector2 in runs:
+				var face: float = side*(wall.thickness/2+0.011)
+				_moulding(wall,a,direction,(run.x+run.y)/2,base+0.058,run.y-run.x,0.112,0.026,face)
+				_moulding(wall,a,direction,(run.x+run.y)/2,base+0.123,run.y-run.x,0.018,0.032,face)
+			break
+	# Two stepped boards above the facade, facing away from the room.
+	if inside.size()==1 and headroom>0.30 and base>=0:
+		var length := a.distance_to(model.point(wall.b))
+		var outward: float = -inside[0]
+		var ends := [0.0,length]
+		for i in 2:
+			var vertex: String = wall.a if i==0 else wall.b
+			var side := -1.0 if i==0 else 1.0
+			var joined: Array = model.document.walls.filter(func(w): return w.a==vertex or w.b==vertex)
+			if joined.size()!=2: continue
+			var other: Dictionary = joined[1] if joined[0].id==wall.id else joined[0]
+			if _direction(other,vertex).dot(normal)*outward > -0.9999: continue
+			# At a square outside corner, wrap a vertical casing around the
+			# exposed wall ends. Stop the horizontal boards against its edge.
+			var edge: float = ends[i]+side*other.thickness/2
+			ends[i] = edge-side*0.105
+			var lip := 0.065 if wall.id < other.id else 0.0
+			_moulding(wall,a,direction,edge+side*(lip-0.105)/2,base+wall.height/2,
+				0.105+lip,wall.height,0.067,outward*(wall.thickness/2+0.0315))
+		var mid: float = (ends[0]+ends[1])/2
+		var span: float = ends[1]-ends[0]
+		_moulding(wall,a,direction,mid,base+wall.height-0.080,span,0.15,0.06,outward*(wall.thickness/2+0.028))
+		_moulding(wall,a,direction,mid,base+wall.height-0.173,span,0.036,0.034,outward*(wall.thickness/2+0.015))
 
 func _contains(p: Vector2, c: Dictionary, y: float) -> bool:
 	return y > c.y0-EPS and y < c.y1+EPS and Geometry2D.is_point_in_polygon(p,c.p)

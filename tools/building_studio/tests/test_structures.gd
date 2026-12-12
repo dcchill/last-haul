@@ -34,6 +34,15 @@ func _run() -> void:
 			for i in range(0,vertices.size(),3):
 				check((vertices[i+1]-vertices[i]).cross(vertices[i+2]-vertices[i]).length_squared()>0.0000000001,"Nondegenerate member triangle")
 		built.node.free()
+	doc.conditions = [{"id":"damage","element_id":"member","state":"structurally_damaged","parameters":{}}]
+	var damaged := geometry.build(doc)
+	check(damaged.ok and damaged.node.get_child_count()==0 and doc.structures.size()==1,"Removed member has no mesh or collision and retains source")
+	if damaged.ok: damaged.node.free()
+	doc.conditions[0].state = "worn"
+	var worn := geometry.build(doc)
+	check(worn.ok and geometry.key(doc.structures[0],"structure").ends_with("@aged"),"Worn finish restores geometry")
+	if worn.ok: worn.node.free()
+	doc.conditions.clear()
 	doc.structures[0].parameters.height="bad"
 	check(not geometry.build(doc).ok,"Malformed structural dimension refused safely")
 	doc.structures[0].parameters.height=1

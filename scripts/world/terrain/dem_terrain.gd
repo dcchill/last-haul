@@ -22,6 +22,8 @@ const SPLIT := 1.2
 const SOLID_RING := 2
 ## The road's collision sits this far above the ground collision, to win overlaps.
 const ROAD_LIFT := 0.03
+## The drawn road rides this far above its collision, clear of the ground mesh.
+const ROAD_DRAW := 0.02
 
 const TREE_CELL := 8.0
 const TREE_TILE := 128.0
@@ -47,6 +49,8 @@ var _origin := Vector2.ZERO
 var _feat := PackedByteArray()  # RGB per grid vertex: road, stream
 var _feat_tex: Texture2D
 var _water_built := false
+var _roads: RoadNetwork
+var _road_mats := {}
 
 var _material: ShaderMaterial
 var _ground := {}  # Vector3i(i, j, size) -> MeshInstance3D
@@ -379,42 +383,48 @@ func _make_solid(k: Vector2i) -> Node3D:
 	add_child(root)
 	return root
 
-## The heightmap carries one surface tag for the whole tile, so the road gets its own
-## thin mesh over the graded ground, tagged asphalt: any cell the road mask touches.
+## The heightmap carries one surface tag for the whole tile, so the roads get their own
+## thin meshes over the graded ground, built from the spline network: collision tagged
+## asphalt or gravel, plus the drawn surface.
 func _add_road_solid(root: Node3D, k: Vector2i) -> void:
-	var faces := PackedVector3Array()
-	var lift := Vector3(0, ROAD_LIFT, 0)
-	for z in CELLS:
-		for x in CELLS:
-			var i := k.x * CELLS + x
-			var j := k.y * CELLS + z
-			if i + 1 >= _nx or j + 1 >= _nz:
-				continue
-			var on := false
-			for c in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-				if _feat[((j + c.y) * _nx + i + c.x) * 3] >= 128:
-					on = true
-					break
-			if not on:
-				continue
-			var a := Vector3(x * _cell, _sample(i, j), z * _cell) + lift
-			var b := Vector3((x + 1) * _cell, _sample(i + 1, j), z * _cell) + lift
-			var c := Vector3(x * _cell, _sample(i, j + 1), (z + 1) * _cell) + lift
-			var d := Vector3((x + 1) * _cell, _sample(i + 1, j + 1), (z + 1) * _cell) + lift
-			faces.append_array([a, b, c, b, d, c])
-	if faces.is_empty():
-		return
-	var body := StaticBody3D.new()
-	body.name = "Road"
-	body.set_meta("surface", "asphalt")
-	body.add_to_group("terrain_ground")
-	var shape := ConcavePolygonShape3D.new()
-	shape.backface_collision = true
-	shape.set_faces(faces)
-	var col := CollisionShape3D.new()
-	col.shape = shape
-	body.add_child(col)
-	root.add_child(body)
+	if _roads == null:
+		_roads = RoadNetwork.load_default()
+	var size := CELLS * _cell
+	var at := Vector2(_origin.x + k.x * size, _origin.y + k.y * size)
+	var by_class := _roads.faces_in(Rect2(at, Vector2(size, size)), Vector3(at.x, 0, at.y), ROAD_LIFT)
+	for cls: String in by_class:
+		var faces: PackedVector3Array = by_class[cls]
+		var body := StaticBody3D.new()
+		body.name = "Road_" + cls
+		body.set_meta("surface", "asphalt" if cls == "main" else "gravel")
+		body.add_to_group("terrain_ground")
+		var shape := ConcavePolygonShape3D.new()
+		shape.backface_collision = true
+		shape.set_faces(faces)
+		var col := CollisionShape3D.new()
+		col.shape = shape
+		body.add_child(col)
+		root.add_child(body)
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = faces
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.position = Vector3(0, ROAD_DRAW, 0)
+		mi.material_override = _road_material(cls)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+
+func _road_material(cls: String) -> StandardMaterial3D:
+	if not _road_mats.has(cls):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.15, 0.15, 0.16) if cls == "main" else Color(0.38, 0.34, 0.27)
+		m.roughness = 0.95
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_road_mats[cls] = m
+	return _road_mats[cls]
 
 func _add_walls() -> void:
 	var r := extent()

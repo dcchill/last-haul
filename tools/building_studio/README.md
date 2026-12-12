@@ -129,3 +129,28 @@ The trial loads a disposable copy of the Everglades zone through its normal buil
 ```powershell
 ./Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tools/building_studio/integration/last_haul/site_trial.tscn -- "--package=C:/absolute/package" "--site=12,0.08,112,90"
 ```
+
+### Automatic furnishing and architectural detail
+
+Preview and export share the window dividers, projecting sills, headers, interior baseboards and exterior boards. These are visual details batched with each wall. Existing openings and collision widths are unchanged.
+
+Game export fits catalog props using each room's purpose, boundary and seed. Supported purposes include shop, storeroom, office, hall, landing, kitchen, living room, bedroom, bathroom, cellar, clinic and workshop. Unrecognized purposes and intentionally inaccessible rooms remain empty. Use `unassigned` to leave a room bare. Change the building seed for a repeatable variation.
+
+The planner checks mesh and collision bounds, door swings, windows, holes, structures, circulation and access space. It skips items that do not fit. Store shelves can occupy an island with 1.4 m aisles. Ceiling fixtures need a linked, unobstructed ceiling and emit no light. Inspect `Furnishings` in the exported scene or `furnishings` in the package metadata for local transforms. Run the normal gameplay check for final route validation.
+
+Run the placement regression test from the game root with `& $env:GODOT --headless --script res://tools/building_studio/integration/last_haul/test_furnishings.gd`.
+
+### Generate and test a prepared site
+
+Set `GODOT` to the 4.7.2 console executable if it is outside the repository. Run these from the game root. Omit `--no-renders` for isolated renders and two site views.
+
+```powershell
+py -B .claude/skills/last-haul-buildings/scripts/build.py tools/building_studio/library/specs/bait_shop.json --site=12,0.08,112,90 --connect door_4 --no-renders
+py -B .claude/skills/last-haul-buildings/scripts/build.py tools/building_studio/library/specs/ranger_house.json --site=32,0.08,104,180 --connect door_1 --no-renders
+```
+
+With `--site`, the generator runs the isolated checks, surveys the proposed Everglades transform, then prepares a disposable zone for the gameplay trial. A survey can proceed with outstanding basement excavation only when every sample has terrain. Other survey issues stop publication. Inspect `site_survey` and `site_trial` in `validation.json` for the original terrain and the prepared result. Failed builds stay in `builds/.staging/`. Passing builds remain pending developer review. The exported building stays in local coordinates and the map is unchanged.
+
+For an existing package add `--prepare-site` to the direct trial command above. Preparation removes authored vegetation scatter within one metre of the rotated building envelope and cuts basement outlines from the rendered ground and collision. Basement walls and floors must already exist in the package. Real wet channels retain their water. The height sampler used by the survey describes the original ground.
+
+Optional `--connect=door_4` on the direct trial implies preparation. The selected grade entrance must face a mapped path 1.5–30 metres away across clear, level ground. The trial clears the corridor, draws a 1.6 m dirt walk over the existing collision, walks the player from the path centreline to the threshold and back, and checks navigation from the path into the room. Other entrances retain their short approach checks. Inspect the captures for scenery conflicts outside the survey's coverage, including props and tents.

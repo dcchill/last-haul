@@ -1,0 +1,8 @@
+{
+  "id": "roadside_store",
+  "name": "Roadside Store",
+  "levels": [{"rooms": [{"purpose": "shop", "rect": [0, 0, 9, 7]}, {"purpose": "storage", "rect": [9, 0, 13, 7]}], "doors": [{"at": [4.5, 7]}, {"at": [9, 3.5]}, {"at": [13, 3.5]}], "windows": [{"at":[2,7],"width":2.8,"height":1.8,"sill":0.45},{"at":[7,7],"width":2.8,"height":1.8,"sill":0.45}]}],
+  "materials": {"exterior": "pbr_brick_paint_teal", "floor": "pbr_tile_grey"},
+  "roofs": [{"kind": "flat"}],
+  "structures": [{"at": [0, 7.9], "kind": "awning", "length": 9, "width": 1.8, "height": 0.12, "y": 2.7}]
+}

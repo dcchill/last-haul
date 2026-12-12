@@ -25,6 +25,15 @@ var pending: Callable
 var recovering := false
 var game_root := ""
 var last_export := ""
+const ReviewBuild := preload("res://app/review_build.gd")
+var build_job: ReviewBuild
+var diagnostics: Array = []
+var build_status: Label
+var build_button: Button
+var cancel_button: Button
+var folder_button: Button
+var walk_button: Button
+var review_folder := ""
 var elements: OptionButton
 var migrated_path := ""
 
@@ -41,7 +50,7 @@ func _ready() -> void:
 	heading.text = "LAST HAUL  /  BUILDING STUDIO   •   Architecture"
 	heading.add_theme_font_size_override("font_size", 22)
 	column.add_child(heading)
-	var actions := HBoxContainer.new()
+	var actions := HFlowContainer.new()
 	column.add_child(actions)
 	_button(actions, "New", func(): guard(_new_document))
 	_button(actions, "Open…", func(): guard(func(): open_dialog.popup_centered(Vector2i(800,500))))
@@ -102,8 +111,23 @@ func _ready() -> void:
 	_button(shell,"Add roof",func(): _result(model.add_envelope(roof_kind.get_item_text(roof_kind.selected))))
 	_button(shell,"Roof on/off",func(): preview.show_roof = not preview.show_roof; preview.rebuild())
 	_button(shell,"Ceiling on/off",func(): preview.show_ceiling = not preview.show_ceiling; preview.rebuild())
-	_button(shell,"Export prototype",export_prototype)
-	_button(shell,"Florida profile",apply_profile)
+	_button(actions,"Validate",_validate_layout)
+	build_button = _button(actions,"Build for review",export_prototype)
+	cancel_button = _button(actions,"Cancel build",func(): build_job.cancel())
+	cancel_button.visible = false
+	folder_button = _button(actions,"Open build folder",func(): OS.shell_open(review_folder))
+	folder_button.disabled = true
+	walk_button = _button(actions,"Walk last build",_walkthrough)
+	walk_button.disabled = true
+	build_status = Label.new()
+	build_status.visible = false
+	build_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	build_status.max_lines_visible = 3
+	column.add_child(build_status)
+	var profiles := OptionButton.new()
+	for title in PROFILES: profiles.add_item(title)
+	shell.add_child(profiles)
+	_button(shell,"Apply finishes",func(): apply_profile(profiles.get_item_text(profiles.selected)))
 	_button(shell,"Add structure",_structure_dialog)
 	var split := HSplitContainer.new()
 	split.size_flags_vertical = SIZE_EXPAND_FILL
@@ -156,6 +180,8 @@ func _ready() -> void:
 	model.changed.connect(_refresh)
 	model.selection_changed.connect(_refresh)
 	game_root = ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
+	if OS.has_environment("LAST_HAUL_ROOT"):
+		game_root = OS.get_environment("LAST_HAUL_ROOT")
 	load_document(EXAMPLE)
 	_fit_views.call_deferred()
 	var timer := Timer.new()
@@ -209,7 +235,7 @@ func _refresh() -> void:
 	preview.rebuild()
 	elements.clear()
 	elements.add_item("Select element...")
-	for group in ["rooms","walls","vertices","openings","slabs","ceilings","roofs","foundations","circulation","structures"]:
+	for group in ["rooms","walls","vertices","openings","slabs","ceilings","roofs","foundations","circulation","structures","furniture"]:
 		for element: Dictionary in document[group]:
 			var level: String = model.item(element.wall_id).level_id if element.has("wall_id") else element.get("level_id",element.get("from_level_id",""))
 			if level!=model.level_id:
@@ -229,8 +255,8 @@ func _refresh() -> void:
 	_label("INSPECTOR")
 	_label(document.name + (" • Unsaved" if model.dirty() else " • Saved"))
 	_label("%d rooms • %d walls\nArchitectural preview" % [document.rooms.size(), document.walls.size()])
-	_label("Game PBR connected" if not preview.materials.is_empty() else "Export prototype to connect game PBR.")
-	if not preview.geometry_errors.is_empty(): _label("Generation refused: "+JSON.stringify(preview.geometry_errors))
+	_label("Game PBR connected" if not preview.materials.is_empty() else "Build for review to connect game PBR.")
+	_show_diagnostics()
 	var name_field := LineEdit.new()
 	name_field.text = document.name
 	name_field.tooltip_text = "Building name; press Enter to apply"
@@ -243,6 +269,8 @@ func _refresh() -> void:
 	if model.selection.size() == 1:
 		var e: Dictionary = model.item(model.selection[0])
 		var fields := {}
+		if e in document.walls or e in document.slabs or e in document.ceilings or e in document.roofs or e in document.structures:
+			_condition_controls(e)
 		if e.has("point"):
 			_number("X (m)", e.point[0], "x", fields)
 			_number("Z (m)", e.point[1], "z", fields)
@@ -297,16 +325,28 @@ func _refresh() -> void:
 				var parsed: Variant = JSON.parse_string(manual.text)
 				if not parsed is Dictionary: status.text="Manual roof must be a JSON object."
 				else: _result(model.update(e.id,{"overrides":parsed})))
+		elif e.has("asset_id"):
+			_label(e.asset_id.capitalize()+" / floor centre")
+			_button(inspector,"Unlock prop" if e.locked else "Lock prop",func(): _result(model.update(e.id,{"locked":not e.locked})))
+			if not e.locked:
+				_number("X (m)",e.transform.position[0],"x",fields)
+				_number("Z (m)",e.transform.position[2],"z",fields)
+				_number("Yaw (degrees)",e.transform.rotation_degrees[1],"yaw",fields)
+				_button(inspector,"Duplicate prop",func(): _result(model.duplicate_selection()))
+				_button(inspector,"Remove prop",func(): _result(model.delete_selection()))
 		elif e.has("boundary"):
 			var purpose := LineEdit.new()
 			purpose.text = e.purpose
 			purpose.tooltip_text = "Room purpose; press Enter to apply"
 			purpose.text_submitted.connect(func(value): _result(model.update(e.id, {"purpose": value})))
 			inspector.add_child(purpose)
+			_furnishing_controls(e)
 		if not fields.is_empty():
 			_button(inspector, "Apply properties", func():
 				var values := {}
 				for key in fields: values[key] = fields[key].value
+				if e.has("asset_id"):
+					values = {"transform":{"position":[values.x,e.transform.position[1],values.z],"rotation_degrees":[0,values.yaw,0]}}
 				if e.has("point"): values = {"point": [values.x, values.z]}
 				if e.has("from_level_id"):
 					var params: Dictionary = e.parameters.duplicate(true)
@@ -432,35 +472,177 @@ func _structure_dialog() -> void:
 	add_child(dialog)
 	dialog.popup_centered(Vector2i(440,570))
 
-func apply_profile() -> void:
+const PROFILES := {
+	"Florida residential":{},
+	"Swamp cabin":{"exterior":"pbr_planks_blue","interior":"pbr_planks_bare","floor":"pbr_planks_grey","trim":"pbr_planks_dark"},
+	"Roadside store":{"exterior":"pbr_brick_paint_teal","interior":"pbr_drywall_white","floor":"pbr_tile_grey","trim":"pbr_metal_painted_white"},
+	"Industrial":{"exterior":"pbr_metal_painted_grey","interior":"pbr_concrete_light","floor":"pbr_concrete_grey","structure":"pbr_metal_painted_black"},
+	"Corporate":{"exterior":"pbr_concrete_light","interior":"pbr_drywall_grey","floor":"pbr_tile_white","trim":"pbr_metal_painted_black"},
+	"Underground utility":{"exterior":"pbr_concrete_dark","interior":"pbr_concrete_grey","floor":"pbr_concrete_dark","ceiling":"pbr_concrete_light","trim":"pbr_metal_painted_olive"}
+}
+
+func apply_profile(title := "Florida residential") -> void:
 	var next := document.duplicate(true)
-	var id := "florida_masonry_candidate"
+	var id := "florida_masonry_candidate" if title=="Florida residential" else title.to_lower().replace(" ","_")+"_candidate"
 	if model.item(id).is_empty():
-		next.material_profiles.append({"id":id,"name":"Florida masonry - pending visual review",
-			"roles":Geometry.ROLES.duplicate(),"parameters":{"construction":"concrete_masonry_plaster","roof_types":["gable","flat"],"approval":"pending_developer_review"}})
-	for wall: Dictionary in next.walls:
-		if wall.level_id==model.level_id: wall.profile_id = id
+		var roles := Geometry.ROLES.duplicate()
+		roles.merge(PROFILES[title],true)
+		next.material_profiles.append({"id":id,"name":title+" - pending visual review",
+			"roles":roles,"parameters":{"approval":"pending_developer_review"}})
+	elif model.item(id) not in document.material_profiles:
+		status.text = "Profile ID already used by another element."
+		return
+	# Explicit element overrides take precedence over the building palette.
+	var profile := model.item(id,next)
+	next.material_profiles.erase(profile)
+	next.material_profiles.push_front(profile)
+	for wall: Dictionary in next.walls: wall["profile_id"] = id
 	_result(model.commit(next))
 
-func export_prototype() -> Dictionary:
-	var source_path := "user://export_source_%d.json" % OS.get_process_id()
-	var source := store.save_file(source_path,document)
-	if not source.ok:
-		status.text = "Export refused: "+JSON.stringify(source.errors)
-		return source
-	var output := game_root.path_join("tools/building_studio/builds/%s_%d" % [document.id,Time.get_ticks_usec()])
-	var log: Array = []
-	var code := OS.execute(OS.get_executable_path(),PackedStringArray(["--headless","--path",game_root,"--quit-after","300",
-		"--script","res://tools/building_studio/integration/last_haul/export_building.gd","--",ProjectSettings.globalize_path(source_path),output]),log,true)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(source_path))
-	if code!=0 or not FileAccess.file_exists(output.path_join("building.tscn")):
-		status.text = "Export failed; source retained. "+"\n".join(log)
-		return {"ok":false,"errors":log}
-	last_export = output
-	var connected: bool = preview.mount_materials(output.path_join("preview_materials.pck"))
+func _condition_controls(element: Dictionary) -> void:
+	var menu := OptionButton.new()
+	menu.add_item("Original finish")
+	for state in Geometry.FINISHES: menu.add_item(state.capitalize())
+	if element in document.roofs or element in document.structures:
+		menu.add_item("Structural damage / remove")
+	var states := ["","maintained","worn","abandoned","structurally_damaged"]
+	for layer in document.conditions:
+		if layer.element_id == element.id:
+			if not layer.parameters.is_empty() or not layer.get("overrides",{}).is_empty():
+				_label("Custom condition retained. Editing unavailable.")
+				return
+			if states.find(layer.state)<menu.item_count: menu.select(states.find(layer.state))
+	menu.item_selected.connect(func(index):
+		var next := document.duplicate(true)
+		var id := model.uid(next,"condition_")
+		for layer in next.conditions:
+			if layer.element_id==element.id:
+				id = layer.id
+				next.conditions.erase(layer)
+				break
+		if index>0:
+			next.conditions.append({"id":id,"element_id":element.id,"state":states[index],"parameters":{}})
+		_result(model.commit(next)))
+	inspector.add_child(menu)
+
+func _furnishing_controls(room: Dictionary) -> void:
+	var settings: Dictionary = room.get("overrides",{}).duplicate(true)
+	var off: bool = settings.get("disable_auto_furniture",false) == true
+	_button(inspector,"Enable automatic props" if off else "Disable automatic props",func():
+		settings["disable_auto_furniture"] = not off
+		_result(model.update(room.id,{"overrides":settings})))
+	if not off:
+		_button(inspector,"Vary room furnishing",func():
+			var variation = settings.get("furnishing_variation",0)
+			settings["furnishing_variation"] = int(variation)+1 if variation is float or variation is int else 1
+			_result(model.update(room.id,{"overrides":settings})))
+	var choices := OptionButton.new()
+	for kind in preload("res://core/furnishing_recipes.gd").floor_props():
+		choices.add_item(kind.capitalize())
+		choices.set_item_metadata(choices.item_count-1,kind)
+	inspector.add_child(choices)
+	_button(inspector,"Place at room centre",func():
+		var points := model.polygon(room)
+		var center := Vector2.ZERO
+		for p in points: center += p
+		_result(model.add_prop(room,choices.get_selected_metadata(),model.snap(center/points.size()))))
+	_label("Select a prop to adjust its position. Build for review checks actual sizes and clearance.")
+
+func _show_diagnostics() -> void:
+	# Offline estimates mirror DPM and the current raid navigation grid.
+	# The game recomputes these from live configuration during export.
+	diagnostics = preload("res://core/layout_validation.gd").new().check(document,0.32,1.75,1.25)
+	for issue in preview.geometry_errors:
+		if issue not in diagnostics: diagnostics.append(issue)
+	for prop: Dictionary in document.furniture:
+		var room := model.item(prop.get("room_id",""))
+		var p: Array = prop.transform.position
+		if room.is_empty() or prop.level_id != room.level_id or not Geometry2D.is_point_in_polygon(Vector2(p[0],p[2]),model.polygon(room)):
+			diagnostics.append({"path":prop.id,"message":"Place this prop inside its assigned room."})
+	if document.rooms.is_empty():
+		diagnostics.append({"message":"Draw a room before building for review."})
+	_label("LAYOUT  /  %d issues" % diagnostics.size())
+	for issue in diagnostics:
+		var data: Dictionary = issue if issue is Dictionary else {"message":str(issue)}
+		var id := str(data.get("path",""))
+		if not model.item(id).is_empty():
+			_button(inspector,"Locate "+id,_locate.bind(id))
+		_label(str(data.get("message",data)))
+	if document.roofs.is_empty(): _label("Review: no roof is defined.")
+	if document.foundations.is_empty(): _label("Review: no foundation is defined.")
+
+func _locate(id: String) -> void:
+	var element := model.item(id)
+	if element.is_empty(): return
+	var wall := model.item(element.get("wall_id",""))
+	model.level_id = wall.get("level_id",element.get("level_id",element.get("from_level_id",model.level_id)))
+	model.select([id])
+	_fit_views()
+	var center := Vector2.ZERO
+	if not wall.is_empty():
+		center = model.point(wall.a)+model.point(wall.a).direction_to(model.point(wall.b))*(element.offset+element.width/2)
+	elif element.has("transform"):
+		center = Vector2(element.transform.position[0],element.transform.position[2])
+	else:
+		var ids := model.selected_vertices()
+		if ids.is_empty(): return
+		for vertex in ids: center += model.point(vertex)
+		center /= ids.size()
+	plan.pan = plan.size/2-center*plan.zoom
+	plan.queue_redraw()
+	preview.pivot = Vector3(center.x,preview.pivot.y,center.y)
+	preview._update_camera()
+
+func _validate_layout() -> void:
 	_refresh()
-	status.text = "Prototype exported (approval pending): "+output+("" if connected else " • PBR preview could not connect.")
-	return {"ok":true,"output":output,"materials_connected":connected}
+	status.text = "Layout clear. Build for review to test gameplay." if diagnostics.is_empty() else "%d issues in the inspector." % diagnostics.size()
+
+func _build_message(message: String) -> void:
+	build_status.visible = true
+	build_status.text = message
+	build_status.tooltip_text = message
+
+func _engine() -> String:
+	var engine := OS.get_environment("GODOT")
+	if engine.is_empty() and OS.has_feature("editor"): engine = OS.get_executable_path()
+	return engine
+
+func _walkthrough() -> void:
+	var pid := OS.create_process(_engine(),["--path",game_root,"res://.claude/skills/last-haul-buildings/scripts/check.tscn",
+		"--","--walkthrough","--package="+last_export])
+	if pid<=0: _build_message("Could not start walkthrough.")
+
+func export_prototype() -> Dictionary:
+	if build_job != null: return {"ok":false,"message":"Build already running."}
+	if document.rooms.is_empty():
+		_validate_layout()
+		return {"ok":false,"message":"No rooms."}
+	var snapshot := document.duplicate(true)
+	build_job = ReviewBuild.new()
+	add_child(build_job)
+	build_job.progress.connect(_build_message)
+	build_button.disabled = true
+	cancel_button.visible = true
+	var result := await build_job.run(snapshot,game_root,_engine(),DisplayServer.get_name()!="headless")
+	review_folder = result.output if result.ok else build_job.attempt
+	folder_button.disabled = not DirAccess.dir_exists_absolute(review_folder)
+	build_job.queue_free()
+	build_job = null
+	build_button.disabled = false
+	cancel_button.visible = false
+	if not result.ok:
+		_build_message(result.message+"  "+review_folder)
+		return result
+	last_export = result.output
+	walk_button.disabled = false
+	walk_button.tooltip_text = last_export
+	result.materials_connected = false
+	if snapshot == document:
+		result.materials_connected = preview.mount_materials(last_export.path_join("preview_materials.pck"))
+		_refresh()
+	_build_message("Isolated checks passed. Developer review pending. "+last_export+
+		(" (earlier snapshot)" if snapshot != document else "" if result.materials_connected else " (preview unavailable)"))
+	return result
 
 func _number(label: String, value: float, key: String, fields: Dictionary) -> void:
 	_label(label)
@@ -579,11 +761,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 
-func _button(parent: Control, text: String, action: Callable) -> void:
+func _button(parent: Control, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.pressed.connect(action)
 	parent.add_child(button)
+	return button
 
 func _dialog(mode: FileDialog.FileMode) -> FileDialog:
 	var dialog := FileDialog.new()

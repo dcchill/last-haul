@@ -12,19 +12,19 @@ func test_mask_matches_features() -> void:
 	var terrain := _terrain()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DemTerrain.FEATURES))
 	t.check(data.roads.size() > 100 and data.rivers.size() > 500, "roads and streams are loaded")
+	# The mask carries the cleaned spline roads, not every traced strand.
+	var net := RoadNetwork.load_default()
 	var on_road := 0
-	var on_water := 0
-	var samples := 0
-	for line: Dictionary in data.roads:
-		var p: Array = line.p[line.p.size() / 2]
-		samples += 1
-		if terrain.feature_at(p[0], p[1]).x > 0.5:
+	for r in net.roads:
+		var p: Vector3 = r.pts[r.pts.size() / 2]
+		if terrain.feature_at(p.x, p.z).x > 0.5:
 			on_road += 1
+	var on_water := 0
 	for line: Dictionary in data.rivers:
 		var p: Array = line.p[line.p.size() / 2]
 		if terrain.feature_at(p[0], p[1]).y > 0.3:
 			on_water += 1
-	t.check(on_road >= samples * 0.95, "the road mask covers the traced roads (%d of %d)" % [on_road, samples])
+	t.check(on_road >= net.roads.size() * 0.95, "the road mask covers the spline roads (%d of %d)" % [on_road, net.roads.size()])
 	t.check(on_water >= data.rivers.size() * 0.95, "the stream mask covers the traced streams (%d of %d)" % [on_water, data.rivers.size()])
 	t.eq(terrain.feature_at(-4400, -6900), Vector2.ZERO, "open ground carries no feature")
 	terrain.free()

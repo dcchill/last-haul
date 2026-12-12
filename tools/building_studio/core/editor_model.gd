@@ -115,6 +115,12 @@ func commit(next: Dictionary) -> bool:
 	var issues := store.validate(next)
 	if not issues.is_empty():
 		return fail(JSON.stringify(issues))
+	for prop: Dictionary in document.furniture:
+		if prop.locked:
+			var unlocked := prop.duplicate(true)
+			unlocked.locked = false
+			if item(prop.id,next) not in [prop,unlocked]:
+				return fail("Unlock "+prop.id+" before editing or deleting it.")
 	for lock: Dictionary in document.locks:
 		var original := item(lock.element_id)
 		if item(lock.element_id, next) != original:
@@ -251,7 +257,27 @@ func transform_selection(delta: Vector2, angle := 0.0) -> bool:
 		item(id, next).point = [p.x, p.y]
 	return commit(next)
 
+func add_prop(room: Dictionary, asset: String, at: Vector2) -> bool:
+	var next := document.duplicate(true)
+	var id := uid(next,"prop_")
+	next.furniture.append({"id":id,"asset_id":asset,"room_id":room.id,"level_id":room.level_id,
+		"locked":false,"parameters":{},"transform":{"position":[at.x,item(room.level_id).elevation,at.y],
+		"rotation_degrees":[0,0,0]}})
+	if not commit(next): return false
+	select([id])
+	return true
+
 func duplicate_selection() -> bool:
+	if selection.size()==1 and item(selection[0]).has("asset_id"):
+		var prop := item(selection[0]).duplicate(true)
+		var copy := document.duplicate(true)
+		prop.id = uid(copy,"prop_")
+		prop.locked = false
+		prop.transform.position[0] += 1
+		copy.furniture.append(prop)
+		if not commit(copy): return false
+		select([prop.id])
+		return true
 	var next := document.duplicate(true)
 	var vertices := {}
 	var walls := {}
@@ -376,7 +402,7 @@ func delete_selection() -> bool:
 	# References are validated at commit; deleting a used wall is refused, never cascaded silently.
 	for group in ["slabs","ceilings"]:
 		next[group] = next[group].filter(func(e): return e.get("room_id","") not in selection)
-	for group in ["rooms", "walls", "vertices", "openings", "slabs", "ceilings", "roofs", "foundations", "circulation", "structures"]:
+	for group in ["rooms", "walls", "vertices", "openings", "slabs", "ceilings", "roofs", "foundations", "circulation", "structures", "furniture"]:
 		next[group] = next[group].filter(func(e): return e.id not in selection)
 	return commit(next)
 

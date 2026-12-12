@@ -19,6 +19,8 @@ Add `--no-renders` for quick headless iterations on layout. Use `--output ranger
 
 `metadata.json` includes placement data for the package. The [Building Studio site survey](../../../tools/building_studio/README.md#site-survey) checks a proposed transform against authored terrain and building footprints without editing the map.
 
+For a specific Everglades trial, add `--site=12,0.08,112,90 --connect door_4` for the bait shop or `--site=32,0.08,104,180 --connect door_1` for the ranger house. This runs the survey and checks the building with vegetation clearance and foundation cuts in a disposable zone before publication. The optional `--connect` extends one approach to a facing trail. Review `site_survey` and `site_trial` in the package validation report and the two `site/` views. Production placement remains separate.
+
 ## Workflow
 
 1. **Understand the building.** What it is, rough size, storeys, what the player does inside. Fill gaps with sensible choices and say which you made; ask only if the answer would change the whole plan.
@@ -74,11 +76,15 @@ For a 3.25 m rise (3.0 m storey), measured from `at` with yaw 0; rotate for othe
 - For basements, keep ground foundations clear of stairs and ladders. The ranger house uses a ground foundation under its hall and a separate footing below the cellar.
 - Stairwells get no guard rail by itself. Add `railing` structures where a fall would look wrong, without closing the way off the stair.
 
+## Automatic furnishing
+
+Game export uses the room purpose and building seed to fit catalog props. Use shop, storeroom, office, hall, landing, kitchen, living room, bedroom, bathroom, cellar, clinic or workshop. Use `unassigned` for an empty room. The standalone preview shows architectural trim only. Review the exported plan, room views and `metadata.json` furnishings list. Tight rooms can omit items to preserve access.
+
 ## What the Studio cannot do yet
 
 Say so plainly instead of faking it:
 
-- No furniture, loot, lights, damage or weathering (later Studio phases). Buildings come out clean and empty.
+- No manual furniture editing, loot, working lights, damage or weathering. Ceiling fixtures are unpowered.
 - Ladder metal and window glazing use fixed materials. Door leaves use the game's native building door finish.
 - No curved or sloped walls, no AI ladder use, no working elevator.
 - The ground check is flat at y = 0, so a house raised on stilts needs exterior access the check cannot verify.

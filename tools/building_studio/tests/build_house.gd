@@ -49,7 +49,7 @@ func run() -> void:
 	app.model.select([])
 	var source := evidence.path_join("phase03_house.json")
 	if not app.save_document(source) or not app.load_document(source): failures.append("House save/reopen failed")
-	var export_result: Dictionary = app.export_prototype()
+	var export_result: Dictionary = await app.export_prototype()
 	if not export_result.ok: failures.append("Export failed: "+JSON.stringify(export_result))
 	elif not export_result.materials_connected: failures.append("Actual game PBR preview failed to connect")
 	app._fit_views()

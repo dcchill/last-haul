@@ -22,7 +22,7 @@ class BuildTests(unittest.TestCase):
             spec = root / "input.json"
             spec.write_text('{"id":"example","levels":[{}]}', encoding="utf-8")
             builds = root / "builds"
-            args = argparse.Namespace(spec=spec, output="example", no_renders=True)
+            args = argparse.Namespace(spec=spec, output="example", no_renders=True, site=None, connect=None)
             check = {"ok": False, "failures": ["unreachable room"]}
 
             def run(stage, marker, flags, **kwargs):
@@ -48,6 +48,26 @@ class BuildTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Package already exists"):
                     build.main()
                 self.assertEqual(published.read_bytes(), before)
+
+    def test_site_survey_blocks_conflicts_and_trial_preserves_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            package = Path(temp)
+            validation = package / "validation.json"
+            args = argparse.Namespace(site="0,0,0,90", connect="door_1", no_renders=False)
+            for issue in [{"code": "path_overlap"},
+                          {"code": "excavation_required", "samples_without_terrain": 1}]:
+                with patch.object(build, "run", return_value={"ok": False, "issues": [issue]}) as run:
+                    with self.assertRaisesRegex(ValueError, "Site survey failed"):
+                        build.check_site(args, package, [], {}, validation)
+                    self.assertEqual(run.call_count, 1)
+                    self.assertEqual(json.loads(validation.read_text())["site_survey"]["issues"], [issue])
+            survey = {"ok": False, "issues": [{"code": "excavation_required", "samples_without_terrain": 0}]}
+            trial = {"ok": False, "shots": [str(package / "site" / "front.png")]}
+            with patch.object(build, "run", side_effect=[survey, trial]) as run:
+                with self.assertRaisesRegex(ValueError, "Site trial failed"):
+                    build.check_site(args, package, [], {}, validation)
+                self.assertIn("--connect=door_1", run.call_args.args[2])
+                self.assertEqual(json.loads(validation.read_text())["site_trial"]["shots"], ["site/front.png"])
 
 
 if __name__ == "__main__":

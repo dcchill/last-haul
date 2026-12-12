@@ -1,0 +1,8 @@
+{
+  "id": "industrial_warehouse",
+  "name": "Industrial Warehouse",
+  "levels": [{"rooms": [{"purpose": "warehouse", "rect": [0, 0, 14, 12], "ceiling": false}], "doors": [{"at": [7, 0]}, {"at": [7, 12]}], "windows": [{"at": [0, 3]}, {"at": [0, 9]}, {"at": [14, 3]}, {"at": [14, 9]}], "height": 5}],
+  "materials": {"exterior": "pbr_metal_painted_grey", "interior": "pbr_concrete_light", "floor": "pbr_concrete_grey"},
+  "structures": [{"at": [0.3, 2], "kind": "truss", "length": 13.4, "height": 1.5, "y": 4.7, "member": 0.12}, {"at": [0.3, 6], "kind": "truss", "length": 13.4, "height": 1.5, "y": 4.7, "member": 0.12}, {"at": [0.3, 10], "kind": "truss", "length": 13.4, "height": 1.5, "y": 4.7, "member": 0.12}, {"at": [0.4, 6], "kind": "column", "height": 4.7, "width": 0.28}, {"at": [13.6, 6], "kind": "column", "height": 4.7, "width": 0.28}, {"at": [1, 1], "kind": "pipe", "length": 12, "width": 0.16, "y": 4}],
+  "roofs": [{"kind": "gable", "pitch": 20}]
+}

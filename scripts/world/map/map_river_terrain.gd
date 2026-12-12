@@ -61,6 +61,9 @@ var _nx := 0
 var _nz := 0
 var _step := Vector2.ONE
 var _queued := false
+## Runtime-only convex XZ openings in terrain coordinates. The building supplies
+## the retaining walls and floor. Never fill the dry land above them with water.
+var openings: Array[PackedVector2Array] = []
 
 func queue_refresh() -> void:
 	if _queued or not Engine.is_editor_hint() or not is_inside_tree():
@@ -247,7 +250,45 @@ func triangles() -> Dictionary:
 			for j in range(cj, j1):
 				for i in range(ci, i1):
 					_quad(out, i, j, i + 1, j + 1)
+	for opening in openings:
+		for key: String in out:
+			out[key] = cut_opening(out[key], opening)
 	return out
+
+## Split each triangle against successive edges, keeping the outside pieces.
+## This also handles an entire basement inside one large flat terrain triangle.
+static func cut_opening(vertices: PackedVector3Array, polygon: PackedVector2Array) -> PackedVector3Array:
+	var bounds := Rect2(polygon[0], Vector2.ZERO)
+	var planes: Array[Plane] = []
+	var sign_factor := -1.0 if Geometry2D.is_polygon_clockwise(polygon) else 1.0
+	for i in polygon.size():
+		var p := polygon[i]
+		bounds = bounds.expand(p)
+		var edge := (polygon[(i + 1) % polygon.size()] - p).normalized()
+		var normal := Vector3(edge.y, 0, -edge.x) * sign_factor
+		planes.append(Plane(normal, Vector3(p.x, 0, p.y)))
+	var result := PackedVector3Array()
+	var start := 0
+	for i in range(0, vertices.size(), 3):
+		var a := vertices[i]
+		var b := vertices[i + 1]
+		var c := vertices[i + 2]
+		var rect := Rect2(Vector2(a.x, a.z), Vector2.ZERO).expand(Vector2(b.x, b.z)).expand(Vector2(c.x, c.z))
+		if not rect.intersects(bounds): continue
+		result.append_array(vertices.slice(start, i))
+		start = i + 3
+		var inside := PackedVector3Array([a, b, c])
+		for plane in planes:
+			var outside := Geometry3D.clip_polygon(inside, -plane)
+			for j in range(2, outside.size()):
+				if (outside[j-1] - outside[0]).cross(outside[j] - outside[0]).length_squared() < 1e-12: continue
+				result.append(outside[0])
+				result.append(outside[j-1])
+				result.append(outside[j])
+			inside = Geometry3D.clip_polygon(inside, plane)
+			if inside.size() < 3: break
+	result.append_array(vertices.slice(start))
+	return result
 
 func _vertex(i: int, j: int) -> Vector3:
 	var p := _corner(i, j)
@@ -343,7 +384,7 @@ func build() -> Node3D:
 		water.name = "Water"
 		water.position.y = water_level
 		# Without dry cuts the whole rectangle is water, hidden wherever ground covers it.
-		if channels().any(func(c): return c.dry and not c.raised):
+		if not openings.is_empty() or channels().any(func(c): return c.dry and not c.raised):
 			water.set_cells(water_cells(), Vector2i(_nx, _nz))
 		root.add_child(water)
 	return root

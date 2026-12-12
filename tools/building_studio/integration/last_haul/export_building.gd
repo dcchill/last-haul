@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	var started := Time.get_ticks_msec()
 	var args := OS.get_cmdline_user_args()
 	if args.size()!=2:
 		_finish(false,["Expected absolute blueprint JSON and new output directory."])
@@ -45,6 +46,13 @@ func _run() -> void:
 	var exterior := Placement.entrances(model)
 	var placement := Placement.describe(model, building, exterior)
 	Placement.add_markers(building, placement)
+	# Prop materials also depend on game autoloads, available after startup.
+	var planner = load("res://tools/building_studio/integration/last_haul/furnishings.gd").new()
+	var furnishings: Array = planner.populate(geometry,result)
+	if not planner.errors.is_empty():
+		building.free()
+		_finish(false,planner.errors)
+		return
 	for circulation: Dictionary in source.document.circulation:
 		if circulation.kind!="ladder": continue
 		var ladder := Node3D.new()
@@ -102,12 +110,19 @@ func _run() -> void:
 		building.free()
 		_finish(false,saved.errors+["Staging retained: "+stage],path)
 		return
+	var metrics := {"build_ms":Time.get_ticks_msec()-started,"scene_bytes":FileAccess.get_file_as_bytes(stage.path_join("building.tscn")).size(),
+		"collision_shapes":building.find_children("*","CollisionShape3D",true,false).size(),"triangles":0,"surfaces":0}
+	for instance: MeshInstance3D in building.find_children("*","MeshInstance3D",true,false):
+		if not instance.mesh: continue
+		metrics.surfaces += instance.mesh.get_surface_count()
+		metrics.triangles += int(instance.mesh.get_faces().size()/3.0)
 	var metadata := {"schema_version":2,"blueprint_schema_version":source.document.schema_version,"building_id":source.document.id,
+		"metrics":metrics,"blueprint_sha256":FileAccess.get_sha256(stage.path_join("blueprint.json")),
 		"name": source.document.name, "seed":source.document.seed,"source_sha256":JSON.stringify(source.document,"",true,true).sha256_text(),
 		"scene_sha256":FileAccess.get_sha256(stage.path_join("building.tscn")), "approval":"pending_developer_review",
 		"prototype":true,"runtime_dependency":"Last Haul game resources only","geometry_cells":result.cells,
 		"levels":source.document.levels,"rooms":source.document.rooms,"construction_profiles":source.document.material_profiles,
-		"placement": placement}
+		"placement": placement, "furnishings": furnishings, "conditions":source.document.conditions}
 	var file := FileAccess.open(stage.path_join("metadata.json"),FileAccess.WRITE)
 	if file!=null:
 		file.store_string(JSON.stringify(metadata,"\t"))

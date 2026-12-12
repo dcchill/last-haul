@@ -42,6 +42,9 @@ func refresh_circulation() -> void:
 			circulation_shapes.append({"element":{"id":cut.element.id,"level_id":model.level_id},"p":cut.p,"shaft":true})
 
 func pick(p: Vector2) -> String:
+	for prop: Dictionary in model.document.furniture:
+		var at: Array = prop.transform.position
+		if prop.level_id==model.level_id and Vector2(at[0],at[2]).distance_to(p)*zoom<10: return prop.id
 	for v: Dictionary in model.document.vertices:
 		if v.level_id == model.level_id and model.point(v.id).distance_to(p) * zoom < 8:
 			return v.id
@@ -187,6 +190,14 @@ func _draw() -> void:
 	for v: Dictionary in model.document.vertices:
 		if v.level_id == model.level_id:
 			draw_circle(screen(model.point(v.id)), 5, Color("f5bc63") if v.id in model.selection else Color("cbd7df"))
+	for prop: Dictionary in model.document.furniture:
+		if prop.level_id!=model.level_id: continue
+		var at: Array = prop.transform.position
+		var mid := screen(Vector2(at[0],at[2]))
+		var color := Color("f5bc63") if prop.id in model.selection else Color("78d4bd")
+		draw_circle(mid,6,color)
+		draw_line(mid,mid+Vector2.DOWN.rotated(-deg_to_rad(prop.transform.rotation_degrees[1]))*16,color,2)
+		draw_string(font,mid+Vector2(9,14),prop.asset_id+(" [L]" if prop.locked else ""),HORIZONTAL_ALIGNMENT_LEFT,-1,12,color)
 	if dragging:
 		if mode in ["Room","Plate opening"]:
 			draw_rect(Rect2(screen(start), (cursor-start)*zoom).abs(), Color("f5bc63"), false, 2)

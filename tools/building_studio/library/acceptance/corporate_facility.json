@@ -1,0 +1,8 @@
+{
+  "id": "corporate_facility",
+  "name": "Corporate Facility",
+  "levels": [{"name": "Ground", "elevation": 0, "height": 3.0, "rooms": [{"purpose": "reception", "rect": [0, -1, 10, 4]}, {"purpose": "office", "rect": [0, 4, 5, 9], "floor_material": "pbr_tile_cream"}], "doors": [{"at": [8, 4]}, {"at": [2.5, 4]}, {"at": [5, 6]}], "windows": [{"at": [2.5, -1]}, {"at": [7.5, -1]}, {"at": [0, 6]}, {"at": [2.5, 9]}]}, {"name": "Upstairs", "elevation": 3.25, "height": 2.8, "rooms": [{"purpose": "hall", "rect": [0, -1, 7, 4]}, {"purpose": "office", "rect": [7, -1, 10, 4]}, {"purpose": "office", "rect": [0, 4, 5, 9]}], "doors": [{"at": [7, 3]}, {"at": [3, 4]}], "windows": [{"at": [8.5, -1]}, {"at": [8.5, 4]}, {"at": [2.5, 9]}]}],
+  "circulation": [{"kind": "u_stair", "from": 0, "to": 1, "at": [2.2, 0.0], "yaw": 0}],
+  "materials": {"exterior": "pbr_concrete_light", "floor": "pbr_tile_white", "interior": "pbr_drywall_grey"},
+  "roofs": [{"kind": "flat", "level": 1}]
+}

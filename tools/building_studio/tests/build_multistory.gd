@@ -37,7 +37,7 @@ func _run() -> void:
 	check(app.model.add_stair("ladder" if ladder else "straight_stair","ground",Vector2.ZERO,0,[app.document.slabs[0].id]),"GUI model links basement access")
 	var evidence := ProjectSettings.globalize_path("res://../../Documentation/development/Building Studio/evidence")
 	app.save_document(evidence.path_join(stem+"_stairs_house.json"))
-	var exported: Dictionary = app.export_prototype()
+	var exported: Dictionary = await app.export_prototype()
 	check(exported.ok,"Native export validates linked multilevel accessibility")
 	app.model.select([app.document.circulation[0].id])
 	app._fit_views()

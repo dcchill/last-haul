@@ -110,7 +110,7 @@ def godot():
 
 def run(stage, marker, args, timeout=600, allow_failed_check=False):
     command = [godot()]
-    if stage != "check":
+    if stage not in ("check", "site"):
         command += ["--quit-after", "12000"]
     try:
         process = subprocess.run([*command, *args], capture_output=True, text=True,
@@ -126,7 +126,8 @@ def run(stage, marker, args, timeout=600, allow_failed_check=False):
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{stage} returned an invalid {marker} result.") from exc
     # Godot can log a script error and still exit 0, so look for it too.
-    broken = [line for line in output.splitlines() if "SCRIPT ERROR" in line or "Parse Error" in line]
+    broken = [line for line in output.splitlines() if any(token in line for token in
+              ("ERROR:", "Parse Error", "Unicode parsing error", "instances were leaked"))]
     if not isinstance(result, dict) or broken:
         print(output[-6000:])
         raise ValueError(f"{stage} failed (exit {process.returncode}).")
@@ -139,20 +140,54 @@ def run(stage, marker, args, timeout=600, allow_failed_check=False):
     return result
 
 
+def check_site(args, pending, window, report, validation):
+    integration = "res://tools/building_studio/integration/last_haul/"
+    survey = run("survey", "BUILDING_SITE", ["--headless", "--path", str(ROOT),
+        integration + "survey_site.tscn", "--", pending.as_posix(),
+        "res://scenes/maps/everglades/everglades.tscn", args.site], allow_failed_check=True)
+    report["site_survey"] = survey
+    validation.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    issues = survey.get("issues", [])
+    if not survey["ok"] and not (issues and all(
+            issue.get("code") == "excavation_required" and issue.get("samples_without_terrain") == 0
+            for issue in issues)):
+        raise ValueError(f"Site survey failed. See {validation}.")
+    flags = [*window, "--path", str(ROOT), integration + "site_trial.tscn", "--",
+             f"--package={pending.as_posix()}", f"--site={args.site}", "--prepare-site"]
+    if args.connect:
+        flags.append(f"--connect={args.connect}")
+    if not args.no_renders:
+        flags.append(f"--artifacts={(pending / 'site').as_posix()}")
+    trial = run("site", "BUILDING_SITE_TRIAL", flags, allow_failed_check=True)
+    trial["shots"] = [Path(path).relative_to(pending).as_posix() for path in trial.get("shots", [])]
+    report["site_trial"] = trial
+    validation.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if not trial["ok"]:
+        raise ValueError(f"Site trial failed. See {validation}.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("spec", type=Path)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("spec", type=Path, nargs="?")
+    inputs.add_argument("--blueprint", type=Path, help="Build a saved Studio blueprint directly")
     parser.add_argument("--no-renders", action="store_true")
+    parser.add_argument("--site", metavar="X,Y,Z,YAW", help="survey and test a prepared Everglades site before publishing")
+    parser.add_argument("--connect", metavar="DOOR_ID", help="test a straight walk to the facing trail at --site")
     parser.add_argument("--output", metavar="NAME", help="new package name under Building Studio's builds directory")
     args = parser.parse_args()
-    spec = args.spec.resolve()
+    if args.connect and not args.site:
+        raise ValueError("--connect requires --site.")
+    spec = (args.spec or args.blueprint).resolve()
     document = json.loads(spec.read_text(encoding="utf-8-sig"))
     ident = document.get("id") if isinstance(document, dict) else None
     if not isinstance(ident, str) or not re.fullmatch(r"[a-z][a-z0-9_.-]*", ident):
         raise ValueError("Spec needs an 'id' starting with a lowercase letter and containing only lowercase letters, digits, _, . or -.")
-    validate_spec(document)
+    if args.spec:
+        validate_spec(document)
     name = args.output if args.output is not None else f"{ident}_{time.time_ns() // 1000}"
-    if not re.fullmatch(r"[a-z][a-z0-9_.-]*", name) or name.endswith(".") or Path(name).is_reserved():
+    reserved = os.path.isreserved(name) if hasattr(os.path, "isreserved") else Path(name).is_reserved()
+    if not re.fullmatch(r"[a-z][a-z0-9_.-]*", name) or name.endswith(".") or reserved:
         raise ValueError("Output must be a valid Windows package name starting with a lowercase letter.")
     output = BUILDS / name
     if os.path.lexists(output):
@@ -161,8 +196,11 @@ def main():
         blueprint = Path(temp) / "blueprint.json"
         spec_snapshot = Path(temp) / "spec.json"
         spec_snapshot.write_text(json.dumps(document, allow_nan=False), encoding="utf-8")
-        run("author", "BUILDING_AUTHOR", ["--headless", "--path", str(STUDIO), "--script",
-            (SCRIPTS / "author.gd").as_posix(), "--", spec_snapshot.as_posix(), blueprint.as_posix()])
+        if args.spec:
+            run("author", "BUILDING_AUTHOR", ["--headless", "--path", str(STUDIO), "--script",
+                (SCRIPTS / "author.gd").as_posix(), "--", spec_snapshot.as_posix(), blueprint.as_posix()])
+        else:
+            blueprint = spec_snapshot
         staging = BUILDS / ".staging"
         staging.mkdir(parents=True, exist_ok=True)
         attempt = Path(tempfile.mkdtemp(prefix=f"{name}_", dir=staging))
@@ -174,7 +212,7 @@ def main():
             window = ["--headless"] if args.no_renders else ["--position", "-4000,-4000"]
             checked = run("check", "BUILDING_CHECK", [*window, "--path", str(ROOT),
                 "res://.claude/skills/last-haul-buildings/scripts/check.tscn", "--",
-                f"--package={pending.as_posix()}"], allow_failed_check=True)
+                "--review", f"--package={pending.as_posix()}"], allow_failed_check=True)
             validation = pending / "validation.json"
             report = json.loads(validation.read_text(encoding="utf-8"))
             report["gameplay"] = "isolated_checks_passed" if checked["ok"] else "isolated_checks_failed"
@@ -182,6 +220,8 @@ def main():
             validation.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             if not checked["ok"]:
                 raise ValueError(f"Isolated checks failed. See {validation}.")
+            if args.site:
+                check_site(args, pending, window, report, validation)
             # On the supported Windows filesystem, rename fails if the destination exists.
             pending.rename(output)
         except (OSError, ValueError) as exc:

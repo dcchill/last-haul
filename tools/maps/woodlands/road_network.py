@@ -193,12 +193,21 @@ def _fit(p: np.ndarray) -> np.ndarray:
     return q
 
 
-def _limit_grade(y: np.ndarray, s: np.ndarray, grade: float, passes: int = 8) -> np.ndarray:
+def _limit_grade(y: np.ndarray, s: np.ndarray, grade: float, pin_a: bool = False,
+                 pin_b: bool = False, passes: int = 12) -> np.ndarray:
+    """Clamps the rise between samples. A pinned end (a junction height) never moves:
+    its neighbours give way instead, so the road cannot jump at the junction."""
     lim = grade * np.diff(s)
+    first = 1
+    last = len(y) - 2 if pin_b else len(y) - 1
     for _ in range(passes):
-        for n in range(1, len(y)):
+        for n in range(first, len(y)):
+            if pin_b and n == len(y) - 1:
+                continue
             y[n] = min(max(y[n], y[n - 1] - lim[n - 1]), y[n - 1] + lim[n - 1])
         for n in range(len(y) - 2, -1, -1):
+            if pin_a and n == 0:
+                continue
             y[n] = min(max(y[n], y[n + 1] - lim[n]), y[n + 1] + lim[n])
     return y
 
@@ -259,7 +268,7 @@ def _profiles(chains: list, kinds: list, node_count: int, ground) -> tuple:
             node_y[node] = own if np.isnan(near) else float(np.clip(own, near - room, near + room))
         if degree[a] > 1 and degree[b] > 1 and abs(node_y[b] - node_y[a]) > room:
             need = abs(node_y[b] - node_y[a]) / (0.85 * s[-1])
-            if kinds[i] == "gravel" and need > STEEPEST:
+            if need > STEEPEST:
                 keep[i] = False
             else:
                 grade[i] = need
@@ -270,11 +279,11 @@ def _profiles(chains: list, kinds: list, node_count: int, ground) -> tuple:
         ea = np.array([node_y[a] - y[0] if pin_a else 0.0])
         eb = np.array([node_y[b] - y[-1] if pin_b else 0.0])
         y = y + _ease(s, ea, eb, PIN)[:, 0]
-        y = _limit_grade(y, s, grade[i])
         if pin_a:
             y[0] = node_y[a]
         if pin_b:
             y[-1] = node_y[b]
+        y = _limit_grade(y, s, grade[i], pin_a, pin_b)
         out.append(y)
         if not pin_a:
             node_y[a] = y[0]

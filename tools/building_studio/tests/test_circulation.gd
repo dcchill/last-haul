@@ -181,7 +181,7 @@ func _test_shaft(source: Dictionary, basement: String, upper: String) -> void:
 		check(app.plan.pick(Vector2(3,3))==shaft.id,"Shaft is selectable on "+level)
 	app.model.select([shaft.id])
 	var args := OS.get_cmdline_user_args()
-	if not args.is_empty():
+	if not args.is_empty() and not args[0].begins_with("--") and DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png(args[0])==OK,"Capture shaft editor")
 		check(Blueprint.new().save_file(args[0].get_basename()+".json",current).ok,"Save shaft export fixture")

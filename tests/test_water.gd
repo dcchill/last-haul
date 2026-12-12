@@ -4,6 +4,43 @@ extends RefCounted
 
 var t
 
+func test_basement_openings() -> void:
+	var terrain := MapRiverTerrain.new()
+	terrain.size = Vector2(20, 20)
+	var diamond := PackedVector2Array([Vector2(-2, 1), Vector2(0, -2), Vector2(2, 1), Vector2(0, 4)])
+	terrain.openings.append(diamond)
+	for winding in 2:
+		var faces: PackedVector3Array = terrain.triangles()[terrain.ground_material]
+		var area := 0.0
+		for i in range(0, faces.size(), 3):
+			var normal := (faces[i+2] - faces[i]).cross(faces[i+1] - faces[i])
+			t.check(normal.y > 0, "cut triangles face up")
+			area += normal.y * 0.5
+		t.check(is_equal_approx(area, 388.0), "cut preserves surrounding terrain, winding %d (%.4f)" % [winding, area])
+		diamond.reverse()
+	var ground := terrain.build()
+	t.add_child(ground)
+	await t.get_tree().physics_frame
+	var space := ground.get_world_3d().direct_space_state
+	for x in [0.0, 2.1]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 1, 1), Vector3(x, -1, 1), 1))
+		t.eq(hit.is_empty(), x == 0, "basement collision at x=%.1f" % x)
+	ground.free()
+	terrain.free()
+
+func test_basement_stays_dry_beside_river() -> void:
+	var terrain := MapRiverTerrain.new()
+	terrain.size = Vector2(64, 64)
+	terrain.add_child(_channel([Vector2(0, -34), Vector2(0, 34)]))
+	terrain.openings.append(PackedVector2Array([Vector2(16, 0), Vector2(20, 0), Vector2(20, 4), Vector2(16, 4)]))
+	var ground := terrain.build()
+	t.add_child(ground)
+	await t.get_tree().physics_frame
+	t.eq(WaterBody.submersion(t.get_tree(), Vector3(18, -2, 2)), 0.0, "ground cut on dry land stays dry")
+	t.check(WaterBody.submersion(t.get_tree(), Vector3(0, -2, 2)) > 1.0, "nearby river still holds water")
+	ground.free()
+	terrain.free()
+
 ## A 64 x 64 m patch with a north-south river down the middle. `island` swaps it for a
 ## ring of channel around dry ground; `bridge` lays a deck across.
 class Bed:
@@ -13,7 +50,8 @@ class Bed:
 	var raid := Raid.new()
 
 	func free_all() -> void:
-		raid.free()
+		# Agents still reference the raid until the bed leaves the tree.
+		raid.queue_free()
 		queue_free()
 
 func _channel(points: Array, width := 14.0) -> RiverChannel:

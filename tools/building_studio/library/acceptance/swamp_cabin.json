@@ -1,0 +1,10 @@
+{
+  "id": "swamp_cabin",
+  "name": "Swamp Cabin",
+  "levels": [{"rooms": [{"purpose": "hall", "rect": [0, -1, 7, 4]}], "doors": [{"at": [1, 4]}], "windows": [{"at": [3, -1]}], "height": 3}, {"rooms": [{"purpose": "living", "rect": [0, -1, 7, 4]}, {"purpose": "bedroom", "rect": [7, -1, 12, 4]}], "doors": [{"at": [7, 3]}], "windows": [{"at": [9, -1]}, {"at": [10, 4]}, {"at": [3, 4]}], "height": 2.8, "elevation": 3.25}],
+  "circulation": [{"kind": "u_stair", "from": 0, "to": 1, "at": [2.2, 0.0], "yaw": 0}],
+  "materials": {"exterior": "pbr_planks_blue", "floor": "pbr_planks_grey"},
+  "foundations": [{"level": 0, "kind": "slab"}, {"level": 1, "kind": "stilt", "rect": [7.5, -1, 12, 4], "support_height": 3.25}],
+  "structures": [{"at": [0, 5], "kind": "porch", "length": 4, "width": 2, "height": 0.1, "y": 0.06}],
+  "roofs": [{"kind": "gable", "level": 1, "pitch": 26}]
+}

@@ -22,7 +22,7 @@ func _run() -> void:
 	for z in [0.0,6.0]: app.model.add_structure("beam",Vector3(0,5.0,z),Vector3(8,0.2,0.4),0)
 	var evidence := ProjectSettings.globalize_path("res://../../Documentation/development/Building Studio/evidence")
 	app.save_document(evidence.path_join("phase04_structure_review.json"))
-	var exported: Dictionary = app.export_prototype()
+	var exported: Dictionary = await app.export_prototype()
 	app.preview.pivot=Vector3(4,2.7,3)
 	app.preview.distance=16
 	app.preview.pitch=0.45

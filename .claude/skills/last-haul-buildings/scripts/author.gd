@@ -92,6 +92,10 @@ func _author() -> String:
 	if problem.is_empty(): problem = _envelope()
 	if problem.is_empty(): problem = _circulation()
 	if problem.is_empty(): problem = _structures()
+	if problem.is_empty() and spec.has("conditions"):
+		var next: Dictionary = model.document.duplicate(true)
+		next.conditions = spec.conditions
+		if not model.commit(next): problem = model.error
 	return problem
 
 

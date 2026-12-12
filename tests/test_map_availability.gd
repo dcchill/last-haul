@@ -104,6 +104,7 @@ func test_woodlands_deploys_onto_grass_terrain() -> void:
 			var hit := space.intersect_ray(ray)
 			t.check(not hit.is_empty(), "%s has terrain collision" % insertion.id)
 			if not hit.is_empty():
-				t.check(pos.distance_to(hit.position) < 0.02, "%s matches ground height" % insertion.id)
+				# 0.04: a road lifts its collision DemTerrain.ROAD_LIFT (3 cm) above the ground.
+				t.check(pos.distance_to(hit.position) < 0.04, "%s matches ground height" % insertion.id)
 				t.eq(hit.collider.get_meta("surface"), "grass", "%s has a grass surface" % insertion.id)
 	raid.free()

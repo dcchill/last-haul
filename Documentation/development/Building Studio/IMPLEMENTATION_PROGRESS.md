@@ -1,6 +1,6 @@
 # Building Studio implementation progress
 
-Authority: [master specification](../LAST_HAUL_BUILDING_STUDIO.md). Last updated 2026-12-07 (America/New_York).
+Authority: [master specification](../LAST_HAUL_BUILDING_STUDIO.md). Last updated 2026-12-12 (America/New_York).
 
 ## Current gate
 
@@ -256,3 +256,18 @@ The first bait shop placement at `0,0.08,100,90` passed traversal. The renders s
 The relocated bait shop passed both outdoor approaches, both individual approach-to-room navigation checks, all four doors and room reachability for all three rooms. Its two exterior captures show the track clear of the building and vegetation clipping through the porch. The eight-centimetre elevation avoids placing the slab's finished floor on the same plane as terrain. The standard isolated bait shop check also passed after the checker changes.
 
 The ranger house at `0,0.08,100,90` passed both surface approaches, its doors, its stair and four room routes. The unexcavated cellar failed the ladder and reachability checks as expected. It still needs prepared terrain before an in-context acceptance run. The bait shop still needs vegetation clearance, a finished path connection, dressing and approval before production placement.
+
+### Prepared Everglades site trials, 2026-12-12
+
+The [generator commands](../../../tools/building_studio/README.md#generate-and-test-a-prepared-site) now run the survey and gameplay trial before publishing a package. The survey records the authored terrain. The trial changes only the in-memory zone. The CLI retains both reports, including a survey that flags a fully sampled basement for excavation. A control survey rejected the bait shop at `0,0.08,100,90` because Track15 crossed rooms 1 and 3.
+
+| Building | Trial transform | Site result |
+|---|---|---|
+| Bait shop | `12,0.08,112,90` | Cleared ten plants and connected door 4 to Track15 across 9.58 m. Three room routes, four doors and both approaches passed. |
+| Ranger house | `32,0.08,104,180` | Cleared seven plants and connected door 1 to Track15 across 11.39 m. Cut foundation 2 from the terrain. Four navigation routes, the cellar ladder route, both approaches, four doors and the U-stair passed. |
+
+`site_trial.gd` clears authored vegetation scatter and tests the selected route from the mapped path centreline. `map_river_terrain.gd` clips the same triangles for rendering and collision and uses the wet-channel mask around dry excavations. The Studio tests passed 685 document/editor, 413 geometry, 412 circulation, 108 roof, 120 foundation and 1,139 structure checks with Godot 4.7.2. The game water suite passed 63 checks including both polygon windings, physics rays and dry ground next to a river. Its fixture now defers raid deletion until agents stop using it. The Python generator tests passed all three cases.
+
+The local review packages under `tools/building_studio/builds/` are `bait_shop_1797102849208095` and `ranger_house_1797102917391724`. The native scene hashes matched their manifests. All 20 package-relative captures under `renders/` and `site/` were checked. Rebuilding produces new package names. The direct game runs still logged Unicode parsing and shutdown resource warnings.
+
+The trial covers each building separately. Walks require level ground. The survey omits some scenery such as tents, so visual review remains necessary. Infected cannot use the cellar ladder. The buildings still need dressing and developer approval before production placement. No production map was edited.

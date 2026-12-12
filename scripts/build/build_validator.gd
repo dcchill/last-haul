@@ -116,7 +116,7 @@ static func evaluate(req: Dictionary, ctx: Dictionary) -> Dictionary:
 	if parent_id != "":
 		anc = [parent_id] + state.ancestors_of(parent_id)
 	for o in others:
-		if o.id in anc or o.parent == (self_id if self_id != "" else "\u0000"):
+		if o.id in anc or (self_id != "" and o.parent == self_id):
 			continue
 		var odef := BuildDefs.buildable(o.def)
 		if odef.is_empty():

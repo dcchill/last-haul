@@ -1,0 +1,8 @@
+{
+  "id": "damaged_facility",
+  "name": "Damaged Facility",
+  "levels": [{"rooms": [{"purpose": "workshop", "rect": [0, 0, 6, 7], "ceiling": false}, {"purpose": "office", "rect": [6, 0, 11, 7]}], "doors": [{"at": [3, 0]}, {"at": [6, 4]}, {"at": [11, 2]}], "windows": [{"at": [0, 4]}, {"at": [8, 7]}]}],
+  "materials": {"exterior": "pbr_metal_painted_grey", "interior": "pbr_concrete_light", "floor": "pbr_concrete_grey"},
+  "roofs": [{"kind": "flat", "rect": [0, 0, 6, 7], "overhang": 0}, {"kind": "flat", "rect": [6, 0, 11, 7], "overhang": 0}],
+  "conditions": [{"id": "breach", "element_id": "roof_1", "state": "structurally_damaged", "parameters": {}}, {"id": "wear", "element_id": "wall_1", "state": "abandoned", "parameters": {}}]
+}

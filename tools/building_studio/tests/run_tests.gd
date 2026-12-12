@@ -329,12 +329,13 @@ func test_editor_shared_graph_and_junctions() -> bool:
 
 func test_editor_openings_and_overrides() -> bool:
 	var m := editor()
+	var original_offset: float = m.document.openings[0].offset
 	check(m.add_wall(Vector2(4,0), Vector2(4,-2)), "Split after existing door")
-	check(m.document.openings[0].wall_id == "w0" and m.document.openings[0].offset == 2, "Opening stays on first segment")
+	check(m.document.openings[0].wall_id == "w0" and m.document.openings[0].offset == original_offset, "Opening stays on first segment")
 	m = editor()
 	check(m.add_wall(Vector2(1,0), Vector2(1,-2)), "Split before door")
 	var door: Dictionary = m.document.openings[0]
-	check(door.wall_id != "w0" and door.offset == 1, "Opening rebinds to new wall with local offset")
+	check(door.wall_id != "w0" and door.offset == original_offset-1, "Opening rebinds to new wall with local offset")
 	check(store.validate(m.document).is_empty(), "Remapped opening references valid")
 	m = editor()
 	var before := semantic(m.document)

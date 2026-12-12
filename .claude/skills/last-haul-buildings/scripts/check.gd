@@ -5,6 +5,10 @@ extends Node3D
 const Circulation := preload("res://tools/building_studio/core/circulation.gd")
 
 var package := ""
+var review := false
+var walkthrough := false
+var visitor: Player
+var prompt: Label
 var document: Dictionary
 var building: Node3D
 var vertices := {}
@@ -31,6 +35,10 @@ func _ready() -> void:
 	ScreenFx.apply()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--package="): package = arg.trim_prefix("--package=")
+		if arg == "--review": review = true
+		if arg == "--walkthrough":
+			review = true
+			walkthrough = true
 	if package.is_empty() or not FileAccess.file_exists(package.path_join("building.tscn")):
 		failures.append("Pass --package=<exported directory containing building.tscn>.")
 		_finish()
@@ -41,6 +49,19 @@ func _ready() -> void:
 		_finish()
 		return
 	document = source
+	if review:
+		var metadata = JSON.parse_string(FileAccess.get_file_as_string(package.path_join("metadata.json")))
+		if not metadata is Dictionary or metadata.get("schema_version") != 2 or metadata.get("building_id") != document.get("id"):
+			failures.append("Missing or incompatible review manifest.")
+		elif metadata.get("source_sha256") != JSON.stringify(document,"",true,true).sha256_text():
+			failures.append("Blueprint differs from the exported source.")
+		elif metadata.get("scene_sha256") != FileAccess.get_sha256(package.path_join("building.tscn")):
+			failures.append("Native scene differs from the exported scene.")
+		if not FileAccess.file_exists(package.path_join("preview_materials.pck")):
+			failures.append("Missing material preview pack.")
+		if not failures.is_empty():
+			_finish()
+			return
 	var scene := load(package.path_join("building.tscn")) as PackedScene
 	if scene == null:
 		failures.append("Package building.tscn could not be loaded.")
@@ -62,6 +83,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	await get_tree().physics_frame
+	if walkthrough:
+		await _walkthrough()
+		return
 	await _navigation()
 	await _stairs()
 	await _doors()
@@ -436,7 +460,39 @@ func _cross_door(door: Door, player: Player, from: Vector3, to: Vector3) -> Stri
 	return "" if crossed else "Player could not cross from %s to %s with the door open." % [from, to]
 
 
-func _renders() -> void:
+func _walkthrough() -> void:
+	var starts := _entrances()
+	if starts.is_empty(): failures.append("No accessible grade entrance.")
+	if not failures.is_empty():
+		_finish()
+		return
+	_lighting()
+	visitor = await _spawn_player(starts[0])
+	for marker in exterior_markers:
+		if marker.position.distance_to(starts[0]) < 1.1:
+			visitor.rotation.y = marker.rotation.y+PI
+			break
+	visitor.intent_override = null
+	visitor.input_enabled = true
+	prompt = Label.new()
+	add_child(prompt)
+	prompt.position = Vector2(22,22)
+	prompt.add_theme_constant_override("outline_size",5)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if DisplayServer.get_name()=="headless":
+		for i in 10: await get_tree().physics_frame
+		if not visitor.is_on_floor(): failures.append("Walkthrough spawn unsupported.")
+		_finish()
+
+func _process(_delta: float) -> void:
+	if prompt:
+		prompt.text = "BUILDING REVIEW    /    Esc to exit\n"+visitor.focus_prompt
+
+func _unhandled_input(event: InputEvent) -> void:
+	if walkthrough and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+		get_tree().quit()
+
+func _lighting() -> DirectionalLight3D:
 	var environment := WorldEnvironment.new()
 	environment.environment = Environment.new()
 	environment.environment.background_mode = Environment.BG_COLOR
@@ -450,6 +506,10 @@ func _renders() -> void:
 	sun.rotation_degrees = Vector3(-48, -30, 0)
 	sun.shadow_enabled = true
 	add_child(sun)
+	return sun
+
+func _renders() -> void:
+	var sun := _lighting()
 	var camera := Camera3D.new()
 	add_child(camera)
 	camera.current = true
@@ -539,6 +599,9 @@ func _line(root: Node3D, a: Vector2, b: Vector2, from: float, to: float, y: floa
 
 ## Hides everything above the level, plus its roof and ceilings.
 func _cutaway(level: Dictionary) -> void:
+	if building.has_node("Furnishings"):
+		for prop in building.get_node("Furnishings").get_children():
+			prop.visible = prop.get_meta("level_id") == level.id and not prop.has_meta("ceiling_mounted")
 	for child: Node in building.get_children():
 		if not child is MeshInstance3D: continue
 		var parts := child.name.split("__")

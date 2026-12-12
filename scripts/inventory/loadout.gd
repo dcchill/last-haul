@@ -18,7 +18,7 @@ func _init() -> void:
 	for s in SLOTS:
 		slots[s] = null
 	pockets = InvGrid.new(4, 1)
-	pockets.changed.connect(func(): changed.emit())
+	pockets.changed.connect(_on_child_changed)
 
 func get_slot(slot: String) -> ItemStack:
 	if slot == "hands":

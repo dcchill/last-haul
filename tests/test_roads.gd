@@ -1,0 +1,52 @@
+extends RefCounted
+## The baked Woodlands road splines (scripts/world/road/road_network.gd).
+
+var t
+
+func test_network_loads_and_is_connected() -> void:
+	var net := RoadNetwork.load_default()
+	t.check(net.roads.size() > 10, "roads loaded (%d)" % net.roads.size())
+	for r in net.roads:
+		t.check(r.pts.size() >= 2, "road %s has a line" % str(r.id))
+		t.check(r.a >= 0 and r.a < net.nodes.size() and r.b >= 0 and r.b < net.nodes.size(), "road %s ends on nodes" % str(r.id))
+		if r.pts.size() < 2:
+			return
+
+func test_grade_within_limit() -> void:
+	# Main roads keep their class limit; a gravel connector may be as steep as
+	# road_network.py's STEEPEST (0.20). Includes the end segments at junctions.
+	var net := RoadNetwork.load_default()
+	var limit := {"main": 0.08, "gravel": 0.21}
+	var worst := 0.0
+	for r in net.roads:
+		var pts: PackedVector3Array = r.pts
+		for i in pts.size() - 1:
+			var run := Vector2(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z).length()
+			if run > 0.5:
+				worst = maxf(worst, absf(pts[i + 1].y - pts[i].y) / run - limit[r.cls])
+	t.check(worst <= 0.0, "no segment is steeper than its class allows (excess %.3f)" % worst)
+
+func test_nearest_and_ribbon() -> void:
+	var net := RoadNetwork.load_default()
+	var p: Vector3 = net.roads[0].pts[net.roads[0].pts.size() / 2]
+	var n := net.nearest(p.x, p.z)
+	t.check(not n.is_empty() and n.on, "a point on the centreline is on the road")
+	t.check(absf(n.y - p.y) < 0.5, "profile height matches")
+	t.check(net.surface_at(p.x, p.z) != "", "surface is reported")
+	t.check(net.nearest(-4400, -6900, 4.0).is_empty(), "open ground has no road")
+	var m := net.ribbon(0)
+	t.check(m != null and m.get_surface_count() == 1, "ribbon builds one surface")
+
+func test_terrain_builds_road_collision() -> void:
+	var terrain := DemTerrain.new()
+	terrain.load_data()
+	var net := RoadNetwork.load_default()
+	var p: Vector3 = net.roads[0].pts[net.roads[0].pts.size() / 2]
+	var root: Node3D = terrain._make_solid(terrain._solid_key(p))
+	var found := false
+	for c in root.get_children():
+		if c is StaticBody3D and str(c.name).begins_with("Road_"):
+			found = true
+	t.check(found, "the tile under a road carries road collision")
+	root.free()
+	terrain.free()
