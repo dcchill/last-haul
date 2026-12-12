@@ -3,6 +3,7 @@ extends Node
 const VIEWS := {
 	"road": [-218.0,-2247.0,1.68,-202.0,-2242.0,375.3],
 	"verge": [-209.0,-2250.0,1.55,-202.0,-2238.0,375.55],
+	"breach": [-207.25,-2241.4,1.25,-205.4,-2239.6,374.88],
 	"office": [-203.85,-2237.15,1.62,-201.5,-2239.0,375.4],
 	"forest": [-2908.0,-2068.0,1.65,-2888.0,-2059.0,425.2],
 	"understory": [-2906.0,-2067.0,0.64,-2897.0,-2064.0,425.0],
@@ -72,7 +73,7 @@ func review() -> void:
 		cam.position = Vector3(v[0],terrain.height_at(v[0],v[1])+v[2],v[1])
 		cam.look_at(Vector3(v[3],v[5],v[4]))
 		raid.zone.grade.snap()
-		await settle(85 if key in ["road","forest","valley","ridge"] else 20)
+		await settle(190 if key in ["road","forest","valley","ridge"] else 20)
 		if key in ["road","forest"]:
 			await measure(key)
 		save(folder,key)

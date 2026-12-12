@@ -14,3 +14,9 @@ Working branch visual/woodlands-showcase from 5e2a4eee. Only the Woodlands scene
 The 10 × 16.2 km USGS DEM has a 4 m grid, threaded quadtree with skirts, heightmap colliders and a signed road and water mask. RoadNetwork supplies lifted tagged collision ribbons. Wading streams have no collision. A deterministic 8 m scatter grid drives both trunk colliders and two-level fir MultiMeshes. Grass tiles use one tuft. ZoneOutdoor supplies Forward+, AgX, sky, district grading, day cycle and weather. Graphics and ScreenFx own quality settings.
 
 Woodlands is active in Raid. It has four pinned insertions and no authored structures, props, containers, enemies, navigation bake or exits. Raid explicitly skips its navigation and rolls no population. Keep those semantics. Existing infrastructure for the showcase is the road.
+
+## Showcase decision
+
+Proceed. At the matching road camera the previous smooth dark strip is now a graded shoulder with broken paint, granular asphalt, cast branch shadows, a cable run and an identifiable checkpoint. The first revision reduced forward scatter, introduced wear, field dispatch sheets, hand props and fence detail. The office reads from both approaches and is less elaborate than the supplied interior references. The 4K stationary gate result is in gate.txt. The baseline runner initially allowed 85 warm-up frames at large jumps. With smaller tree tiles this was extended to 190 to finish streaming before sampling. The 150 measured frames are unchanged.
+
+Next work includes the insertion clearings, softening repeated vegetation shapes, profiling streaming, checking traversal and recording the final measurements. No gameplay additions are planned.

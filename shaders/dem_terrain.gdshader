@@ -1,77 +1,129 @@
-// Ground for survey-data terrain (DemTerrain). Vertex colour red is the forest cover:
-// leaf litter underfoot, a mottled canopy tone at distances where trees aren't drawn.
+// Woodlands. Ground tiles and road ribbons share world projection and the surveyed feature mask.
 shader_type spatial;
-render_mode diffuse_lambert, specular_schlick_ggx;
+render_mode cull_disabled, diffuse_burley;
 
-uniform sampler2D ground_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D rock_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec4 meadow : source_color = vec4(0.30, 0.33, 0.20, 1.0);
-uniform vec4 litter : source_color = vec4(0.26, 0.22, 0.15, 1.0);
-uniform vec4 canopy : source_color = vec4(0.12, 0.17, 0.11, 1.0);
-uniform vec4 rock : source_color = vec4(0.40, 0.38, 0.35, 1.0);
-// Roads (red) and streams (green), 0.5 at the edge; covers the whole grid.
-uniform sampler2D features : hint_default_black, filter_linear_mipmap, repeat_disable;
-uniform vec2 feature_origin = vec2(0.0);
-uniform vec2 feature_size = vec2(1.0);
-uniform float feature_range = 32.0; // metres spanned by 0..1: signed distance, 0.5 at the edge
-uniform vec4 asphalt : source_color = vec4(0.15, 0.15, 0.16, 1.0);
-uniform vec4 gravel : source_color = vec4(0.38, 0.34, 0.27, 1.0);
-uniform vec4 stream_bed : source_color = vec4(0.20, 0.19, 0.17, 1.0);
-
-varying vec3 w_pos;
-varying vec3 w_n;
+uniform sampler2D features : filter_linear_mipmap, repeat_disable;
+uniform sampler2D frost : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 feature_origin;
+uniform vec2 feature_size;
+uniform int ribbon = 0; // 1 paved, 2 gravel
+uniform float rain = 0.0;
+uniform sampler2D duff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D duff_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D duff_orm : filter_linear_mipmap, repeat_enable;
+uniform sampler2D sward : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sward_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sward_orm : filter_linear_mipmap, repeat_enable;
+uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D earth_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D earth_orm : filter_linear_mipmap, repeat_enable;
+uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_orm : filter_linear_mipmap, repeat_enable;
+uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D asphalt_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D asphalt_orm : filter_linear_mipmap, repeat_enable;
+varying vec3 world;
+varying vec3 up;
 
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 a = fract(p.xyx * vec3(.1031,.1030,.0973));
+	a += dot(a,a.yzx+33.33);
+	return fract((a.x+a.y)*a.z);
 }
 
 float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+	vec2 i = floor(p), f = fract(p);
+	f = f*f*(3.0-2.0*f);
+	return mix(mix(hash(i), hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.0),f.x),f.y);
 }
 
-void vertex() {
-	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	w_n = NORMAL;
+void vertex(){
+	world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
+	up = MODEL_NORMAL_MATRIX * NORMAL;
 }
 
-void fragment() {
-	vec3 n = normalize(w_n);
-	float dist = length(w_pos - CAMERA_POSITION_WORLD);
-	float detail = texture(ground_tex, w_pos.xz * 0.15).r * 2.0;
-	float patch = noise(w_pos.xz * 0.021) * 0.6 + noise(w_pos.xz * 0.097) * 0.4;
+void fragment(){
+	vec2 p = world.xz;
+	vec3 n = normalize(up);
+	float dist = length(world - CAMERA_POSITION_WORLD);
+	float macro = noise(p*.044)*.54+noise(p*.19)*.31+noise(p*.65)*.15;
+	float grain = noise(p*2.1);
+	vec2 mask = texture(features,(p-feature_origin)/feature_size).rg;
+	float edge = (.5-mask.r)*32.0 + (grain-.5)*.41;
+	float bank = (.5-mask.g)*32.0;
+	float wet = 1.0-smoothstep(-.4,3.4,bank + macro*1.4);
+	float rock = smoothstep(.08,.27,1.0-n.y+(macro-.5)*.21);
 	float forest = COLOR.r;
-
-	vec3 near_col = mix(meadow.rgb, litter.rgb, forest);
-	vec3 far_col = mix(meadow.rgb, canopy.rgb * (0.55 + patch * 0.9), forest);
-	vec3 col = mix(near_col * mix(1.0, detail, 0.85), far_col, smoothstep(250.0, 480.0, dist));
-	col *= 0.82 + noise(w_pos.xz * 0.006) * 0.36;
-
-	vec2 feat = texture(features, (w_pos.xz - feature_origin) / feature_size).rg;
-	float road_d = (0.5 - feat.r) * feature_range; // metres outside the edge
-	float water_d = (0.5 - feat.g) * feature_range;
-	float road = 1.0 - smoothstep(-0.2, 0.2, road_d);
-	float verge = 1.0 - smoothstep(0.0, 1.8, road_d);
-	float wet = 1.0 - smoothstep(0.0, 3.0, water_d);
-	float bed = 1.0 - smoothstep(-0.4, 0.4, water_d);
-
-	float cliff = smoothstep(0.62, 0.74, 1.0 - n.y + patch * 0.12) * (1.0 - max(road, bed));
-	vec3 side = pow(abs(n), vec3(4.0));
-	float stone = mix(texture(rock_tex, w_pos.zy * 0.12).r, texture(rock_tex, w_pos.xy * 0.12).r,
-		side.z / max(side.x + side.z, 0.001)) * 2.0;
-	col = mix(col, rock.rgb * mix(1.0, stone, 0.8), cliff);
-
-	// Worn verge, then the road itself; wet dark banks around a gravel bed.
-	float grain = 0.8 + 0.4 * noise(w_pos.xz * 1.7) * noise(w_pos.xz * 0.31 + 4.0) * 1.6;
-	col = mix(col, gravel.rgb * grain, verge * 0.75);
-	col = mix(col, asphalt.rgb * (0.85 + 0.3 * noise(w_pos.xz * 0.9)), road);
-	col = mix(col, col * 0.62, wet);
-	col = mix(col, stream_bed.rgb * grain, bed);
-
-	ALBEDO = col;
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.15;
+	float canopy = smoothstep(172.0,430.0,dist);
+	vec3 col = mix(vec3(.15,.147,.077),vec3(.037,.058,.031),forest) * (.51+macro);
+	vec2 tangent_n = vec2(0.0);
+	vec2 ar = vec2(1.0,.88);
+	if (dist < 430.0) {
+		vec2 q = p*.36;
+		vec2 side = q+vec2(0.17,0.24)*world.y*rock;
+		vec3 soil = texture(earth,side).rgb;
+		vec3 litter = texture(duff,q*.87).rgb;
+		vec3 meadow = texture(sward,q*.67).rgb;
+		float mulch = smoothstep(.35,.69,macro+.19*forest+soil.r*.86-.18);
+		float worn = max(1.0-smoothstep(.1,1.95,edge+macro*.76),wet);
+		float leaves = smoothstep(.37,.59,mulch+litter.g*.35);
+		vec3 base = mix(meadow*.68,litter*1.32,forest);
+		vec3 land = mix(soil*1.06,base,leaves*(1.0-worn));
+		vec2 nm = mix(texture(sward_n,q*.67).xy,texture(duff_n,q*.87).xy,forest);
+		vec2 orm = mix(texture(sward_orm,q*.67).rg,texture(duff_orm,q*.87).rg,forest);
+		nm = mix(texture(earth_n,side).xy,nm,leaves*(1.0-worn));
+		orm = mix(texture(earth_orm,side).rg,orm,leaves*(1.0-worn));
+		float shingle = max(rock,max(1.0-smoothstep(.04,1.29,edge+macro*.48),1.0-smoothstep(.1,1.7,bank)));
+		vec3 stone = texture(gravel,side*1.48).rgb * vec3(.65,.60,.50);
+		land = mix(land,stone,shingle);
+		nm = mix(nm,texture(gravel_n,side*1.48).xy,shingle);
+		orm = mix(orm,texture(gravel_orm,side*1.48).rg,shingle);
+		col = mix(land,col,canopy);
+		ar = mix(orm,ar,canopy);
+		tangent_n = (nm*2.0-1.0)*.76;
+	}
+	// Edge erosion uses across-ribbon coordinates. The mask continues beyond streamed solids.
+	float pave = 1.0-smoothstep(-.6,.04,edge);
+	if(ribbon>0){
+		float shoulder = abs(UV.x*2.0-1.0);
+		pave = 1.0-smoothstep(.88,1.01,shoulder+(grain-.5)*.12);
+		if (shoulder > .978+grain*.044) discard;
+	}
+	if(pave>.0){
+		vec2 q = p*.29;
+		vec3 color = texture(asphalt,q).rgb*vec3(.44,.44,.434);
+		vec2 norm = texture(asphalt_n,q).xy;
+		vec2 orm = texture(asphalt_orm,q).rg;
+		if(ribbon == 2){
+			color = texture(gravel,q*1.8).rgb * vec3(.85,.7,.5);
+			norm = texture(gravel_n,q*1.8).xy;
+			orm = texture(gravel_orm,q*1.8).rg;
+		}
+		float track = abs(abs(UV.x-.5)-.26);
+		float stripe = (1.0-smoothstep(.004,.009,abs(UV.x-.5)))*smoothstep(.34,.74,grain+macro*.19);
+		if(ribbon==1) {
+			float cracks = texture(frost,p*.119).r * smoothstep(.23,.54,macro);
+			float grit = texture(gravel,p*.51).r;
+			float worn = smoothstep(.30,.54,abs(UV.x-.5)+grit*.12);
+			float tar = smoothstep(.45,.61,grain*.21+macro*.7+grit*.18);
+			color *= (.57+.46*tar+grit*.35);
+			color = mix(color,vec3(.44,.32,.11),stripe*.62);
+			color = mix(color,texture(earth,p*.52).rgb*1.1,worn*(.22+grain*.74));
+			color *= (1.-cracks*.87);
+			orm.y *= 1.-tar*.31;
+		}
+		if(ribbon>0) color *= .77+.23*smoothstep(.02,.09,track);
+		col = mix(col,color,pave);
+		tangent_n = mix(tangent_n,(norm*2.0-1.0)*.68,pave);
+		ar = mix(ar,orm,pave);
+	}
+	float moisture = clamp(wet*.77+rain*.8+smoothstep(.59,.81,macro)*.39,0.0,1.0);
+	col *= (.70+macro*.57)*(.78+.4*noise(p*.009));
+	ALBEDO = col*(1.0-moisture*.45);
+	ROUGHNESS = mix(clamp(ar.y,.48,.99),.23,moisture);
+	AO = ar.x;
+	SPECULAR = .32;
+	vec3 bump = vec3(tangent_n.x,0.0,-tangent_n.y);
+	NORMAL = normalize(mat3(VIEW_MATRIX)*(n+(bump-n*dot(n,bump))*(1.0-smoothstep(25.,110.,dist))));
 }

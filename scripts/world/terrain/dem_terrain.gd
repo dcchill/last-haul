@@ -26,10 +26,10 @@ const ROAD_LIFT := 0.03
 const ROAD_DRAW := 0.02
 
 const TREE_CELL := 8.0
-const TREE_TILE := 128.0
+const TREE_TILE := 64.0
 const TREE_FULL := 130.0
 const TREE_RANGE := 450.0
-const GRASS_CELL := 1.3
+const GRASS_CELL := 0.54
 const GRASS_TILE := 16.0
 const GRASS_RANGE := 48.0
 ## Nothing grows this close to a pinned position.
@@ -65,7 +65,13 @@ var _pins: Array[Vector3] = []
 var _trees := {}  # Vector2i -> Node3D
 var _grass := {}  # Vector2i -> Node3D
 var _tree_kinds: Array = []  # [full mesh, distant mesh]
-var _grass_mesh: Mesh
+var _plants
+var rain := 0.0
+var _detail := 2
+var _reach := GRASS_RANGE
+var _noise := FastNoiseLite.new()
+const OFFICE := Vector3(-202.46,374.24,-2238.4)
+const YARD := Rect2(-206.5,-2242.0,8.0,7.0)
 
 func _ready() -> void:
 	load_data()
@@ -150,6 +156,11 @@ func _forest(slope: float, y: float) -> float:
 func prime(positions: Array[Vector3]) -> void:
 	load_data()
 	_pins = positions
+	_detail = Graphics.level("shadows",3)
+	_reach = [27.0,37.0,48.0,58.0][_detail]
+	_noise.seed = 407
+	_noise.frequency = 0.115
+	_noise.fractal_octaves = 3
 	_add_walls()
 	_build_water()
 	var at := positions[0]
@@ -158,7 +169,7 @@ func prime(positions: Array[Vector3]) -> void:
 		_ensure_solid(p, 1, 100)
 	_ensure_solid(at, SOLID_RING, 100)
 	_stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1000)
-	_stream(_grass, at, GRASS_TILE, GRASS_RANGE, _make_grass, 1000)
+	_stream(_grass, at, GRASS_TILE, _reach, _make_grass, 1000)
 	_update_tree_detail(at)
 
 func _process(_dt: float) -> void:
@@ -172,7 +183,7 @@ func _process(_dt: float) -> void:
 	_ensure_solid(at, 1, 100)
 	_ensure_solid(at, SOLID_RING, 1)
 	_stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1)
-	_stream(_grass, at, GRASS_TILE, GRASS_RANGE, _make_grass, 2)
+	_stream(_grass, at, GRASS_TILE, _reach, _make_grass, 2)
 	_update_tree_detail(at)
 	_refresh_ground(Vector2(at.x, at.z))
 
@@ -243,15 +254,26 @@ func _build_tile(k: Vector3i) -> void:
 	_built[k] = arrays
 	_built_lock.unlock()
 
-func _swap_ground() -> void:
+func _prepare_material() -> void:
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
-		_material.set_shader_parameter("ground_tex", Mats.texture("ground"))
-		_material.set_shader_parameter("rock_tex", Mats.texture("rock_face"))
+		_material.set_shader_parameter("rain",rain)
+		_material.set_shader_parameter("frost",load("res://assets/terrain/cove/frost.png"))
+		for family in ["sward","duff","earth","asphalt","gravel"]:
+			for suffix in ["","_n","_orm"]:
+				var key: String = family + suffix
+				var path := "res://assets/terrain/cove/" + key + ".jpg"
+				if family in ["asphalt","gravel"]:
+					var tail: String = {"":"albedo","_n":"normal","_orm":"orm"}[suffix]
+					path = "res://assets/materials/%s/%s_%s.jpg" % [family,family,tail]
+				_material.set_shader_parameter(key,load(path))
 		_material.set_shader_parameter("features", _feat_tex)
 		_material.set_shader_parameter("feature_origin", _origin - Vector2(_cell, _cell) * 0.5)
 		_material.set_shader_parameter("feature_size", Vector2(_nx, _nz) * _cell)
+
+func _swap_ground() -> void:
+	_prepare_material()
 	var next := {}
 	for k in _wanted:
 		if _ground.has(k):
@@ -408,6 +430,17 @@ func _add_road_solid(root: Node3D, k: Vector2i) -> void:
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = faces
+		var uv := PackedVector2Array()
+		var normals := PackedVector3Array()
+		for i in range(0,faces.size(),6):
+			var n := (faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).normalized()
+			if n.y < 0:
+				n = -n
+			for u in [0,0,1,1,0,1]:
+				uv.append(Vector2(u,0))
+				normals.append(n)
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_NORMAL] = normals
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		var mi := MeshInstance3D.new()
@@ -417,12 +450,11 @@ func _add_road_solid(root: Node3D, k: Vector2i) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 
-func _road_material(cls: String) -> StandardMaterial3D:
+func _road_material(cls: String) -> ShaderMaterial:
 	if not _road_mats.has(cls):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(0.15, 0.15, 0.16) if cls == "main" else Color(0.38, 0.34, 0.27)
-		m.roughness = 0.95
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_prepare_material()
+		var m: ShaderMaterial = _material.duplicate()
+		m.set_shader_parameter("ribbon",1 if cls == "main" else 2)
 		_road_mats[cls] = m
 	return _road_mats[cls]
 
@@ -464,7 +496,9 @@ func _build_water() -> void:
 				continue
 			run.append(Vector3(at.x, height_at(at.x, at.y) + WATER_DEPTH, at.y))
 		_water_strip(chunks, run, half)
-	var material := Mats.get_mat("water")
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/cove_water.gdshader")
+	material.set_shader_parameter("ripples",load("res://assets/terrain/cove/earth_n.jpg"))
 	for key: Vector2i in chunks:
 		var c: Array = chunks[key]
 		var arrays := []
@@ -565,10 +599,12 @@ func _trees_in(area: Rect2) -> Array:
 	var out: Array = []
 	_scatter(area, TREE_CELL, 7, func(x: float, z: float, rng: RandomNumberGenerator):
 		# A few lone trees in the meadows.
-		if rng.randf() > maxf(forest_at(x, z) * 0.9, 0.006) or slope_at(x, z) > 1.1 or _cleared(x, z) or _on_feature(x, z, 3.0):
+		var stand := _noise.get_noise_2d(x*0.26,z*0.26)
+		var cover := maxf(forest_at(x,z)*(0.91+stand*0.33),smoothstep(0.19,0.52,stand)*0.42)
+		if YARD.has_point(Vector2(x,z)) or rng.randf() > maxf(cover,0.006) or slope_at(x, z) > 1.1 or _cleared(x, z) or _on_feature(x, z, 3.0):
 			return
 		var pick := rng.randf()
-		var species := 0 if pick < 0.55 else (1 if pick < 0.93 else 2)
+		var species := 0 if pick < 0.45+stand*0.17 else (1 if pick < 0.78 else (2 if pick < 0.95 else 3))
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.1, 2.1))
 		out.append([Transform3D(basis, Vector3(x, height_at(x, z) - 0.1, z)), species]))
 	return out
@@ -589,27 +625,15 @@ func _multi(mesh: Mesh, xforms: Array, offset: Vector3) -> MultiMeshInstance3D:
 func _load_meshes() -> void:
 	if not _tree_kinds.is_empty():
 		return
-	for tree_name in ["fir_a", "fir_b", "fir_amber"]:
-		var scene: Node = load("res://assets/trees/%s.glb" % tree_name).instantiate()
-		var full: Mesh = null
-		var far: Mesh = null
-		for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-			if mi.name.ends_with("_lod"):
-				far = mi.mesh
-			else:
-				full = mi.mesh
-		_tree_kinds.append([full, far if far else full])
-		scene.free()
-	var tuft: Node = load("res://assets/realism_props/grass_tuft_upright.glb").instantiate()
-	_grass_mesh = (tuft.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-	tuft.free()
+	_plants = preload("res://scripts/world/terrain/cove_plants.gd").new(_reach)
+	_tree_kinds = _plants.trees
 
 func _make_trees(area: Rect2) -> Node3D:
 	_load_meshes()
 	var root := Node3D.new()
 	var centre := area.get_center()
 	root.position = Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
-	var by_species: Array = [[], [], []]
+	var by_species: Array = [[], [], [], []]
 	for tree in _trees_in(area):
 		by_species[tree[1]].append(tree[0])
 	for s in by_species.size():
@@ -617,6 +641,7 @@ func _make_trees(area: Rect2) -> Node3D:
 			continue
 		var mmi := _multi(_tree_kinds[s][1], by_species[s], root.position)
 		mmi.set_meta("species", s)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mmi)
 	root.set_meta("full", false)
 	return root
@@ -624,7 +649,7 @@ func _make_trees(area: Rect2) -> Node3D:
 ## Swaps whole tiles between the detailed and distant tree meshes.
 func _update_tree_detail(at: Vector3) -> void:
 	for tile: Node3D in _trees.values():
-		var full := Vector2(at.x - tile.position.x, at.z - tile.position.z).length() < TREE_FULL
+		var full := Vector2(at.x - tile.position.x, at.z - tile.position.z).length() < TREE_FULL * (0.65 + _detail*0.175)
 		if full == tile.get_meta("full"):
 			continue
 		tile.set_meta("full", full)
@@ -635,17 +660,60 @@ func _update_tree_detail(at: Vector3) -> void:
 func _make_grass(area: Rect2) -> Node3D:
 	_load_meshes()
 	var centre := area.get_center()
-	var offset := Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
-	var xforms: Array = []
+	var root := Node3D.new()
+	root.position = Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
+	var groups := [[],[],[],[],[],[],[]]
 	_scatter(area, GRASS_CELL, 11, func(x: float, z: float, rng: RandomNumberGenerator):
-		# Thinner under the trees, none on rock faces.
-		if rng.randf() < forest_at(x, z) * 0.65 or slope_at(x, z) > 1.2 or _on_feature(x, z, 2.0):
+		var point := Vector2(x,z)
+		var f := feature_at(x,z)
+		if f.x > 0.54 or f.y > 0.52 or YARD.has_point(point):
 			return
-		var s := rng.randf_range(1.6, 3.2)
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.2), s))
-		xforms.append(Transform3D(basis, Vector3(x, height_at(x, z) - 0.02, z))))
-	var mmi := _multi(_grass_mesh, xforms, offset)
-	mmi.position = offset
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visibility_range_end = GRASS_RANGE + GRASS_TILE
-	return mmi
+		var patch := _noise.get_noise_2d(x,z)
+		var pick := rng.randf()
+		if pick > (0.69+patch*0.58)*(0.52+_detail*0.24):
+			return
+		if f.x > 0.39:
+			var road := _roads.nearest(x,z)
+			if not road.is_empty() and road.dist < road.half+0.13:
+				return
+		var slope := slope_at(x,z)
+		var y := height_at(x,z)
+		var forest := _forest(slope,y)
+		var kind := 0
+		var size := rng.randf_range(0.57,1.36)
+		if pick < 0.021 or slope > 0.88:
+			kind = 5
+			size *= rng.randf_range(0.16,0.9)
+		elif pick < 0.032 and forest > 0.6 and slope < 0.34:
+			kind = 3 if pick < 0.026 else 4
+		elif pick < 0.058 and forest > 0.6 and patch > 0 and not _cleared(x,z):
+			kind = 6
+			size *= 0.24
+		elif pick < 0.12 and patch > 0.015 and forest > 0.35:
+			kind = 2
+		elif pick < 0.18 and (forest > 0.4 or f.y > 0.32) and patch > -0.18:
+			kind = 1
+		elif slope > 0.77 or pick > 0.66+patch*0.55-forest*0.24:
+			return
+		if kind in [2,3,4,6] and (f.x > 0.39 or _cleared(x,z)):
+			return
+		var basis := Basis(Vector3.UP,rng.randf()*TAU)
+		if kind == 4:
+			var axis := basis.x
+			axis.y = (height_at(x+axis.x,z+axis.z)-height_at(x-axis.x,z-axis.z))*0.5
+			basis = Basis(axis.normalized(),basis.z.cross(axis).normalized(),basis.z)
+		var height := size
+		if kind == 0:
+			height *= clampf(0.87+patch-forest*0.23,0.36,1.4)
+		basis = basis.scaled(Vector3(size,height,size))
+		groups[kind].append(Transform3D(basis,Vector3(x,y-0.025,z))))
+	for kind in groups.size():
+		if groups[kind].is_empty():
+			continue
+		var mesh: Mesh = _tree_kinds[2][0] if kind == 6 else _plants.ground[kind]
+		var mmi := _multi(mesh,groups[kind],root.position)
+		if kind < 2 or _detail < 2:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = _reach+GRASS_TILE
+		root.add_child(mmi)
+	return root
