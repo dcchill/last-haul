@@ -8,7 +8,7 @@ var cube := BoxMesh.new()
 var cylinder := CylinderMesh.new()
 var bulb := SphereMesh.new()
 
-func build(terrain: DemTerrain) -> void:
+func build(terrain: DemTerrain, marker := {}) -> void:
 	name = "Station07"
 	position = terrain.OFFICE
 	rng.seed = 31415
@@ -44,11 +44,14 @@ func build(terrain: DemTerrain) -> void:
 	var page := StandardMaterial3D.new()
 	page.albedo_texture = load("res://assets/terrain/cove/dispatch.jpg")
 	materials.dispatch = page
-	_shell()
-	_inside()
-	_roadside(terrain)
-	_breach()
-	_equipment(terrain)
+	if marker.is_empty():
+		_shell()
+		_inside()
+		_roadside(terrain)
+		_breach()
+		_equipment(terrain)
+	else:
+		_outpost(terrain,marker)
 	for key in batches:
 		var mi := MeshInstance3D.new()
 		mi.mesh = batches[key].commit()
@@ -163,6 +166,9 @@ func _shell() -> void:
 	_lamp(Vector3(0,2.48,-2.53),3.4,5.0)
 
 func _inside() -> void:
+	_box("frame",Vector3(-0.5,2.68,0.31),Vector3(0.26,0.09,1.19))
+	_box("light",Vector3(-0.5,2.62,0.31),Vector3(0.18,0.045,1.13))
+	_lamp(Vector3(-0.5,2.42,0.31),0.82,3.4)
 	_box("timber",Vector3(1.8,0.81,0),Vector3(0.98,0.09,2.97),true)
 	for z in [-1.23,1.23]:
 		_box("blue",Vector3(1.81,0.39,z),Vector3(0.77,0.78,0.49),true)
@@ -240,7 +246,7 @@ func _breach() -> void:
 	# Split sample drum. The growth follows the wall joint into the sill.
 	var drum := Vector3(-2.99,-0.32,-1.37)
 	_rod("amber",drum,drum+Vector3.UP*0.93,0.33)
-	_box("rubber",drum+Vector3.UP*0.48,Vector3(0.46,0.9,0.46),true)
+	_box("rubber",drum+Vector3.UP*0.47,Vector3(0.45,0.9,0.45),true)
 	for h in [0.06,0.33,0.64,0.91]:
 		_rod("rust",drum+Vector3.UP*h,drum+Vector3.UP*(h+0.035),0.35)
 	for i in 16:
@@ -300,3 +306,48 @@ func _equipment(terrain: DemTerrain) -> void:
 		col.position = p+Vector3(1.26,0.95,0)
 		panel.add_child(col)
 		add_child(panel)
+
+## A common survey network with a different job at each insertion. Leave the centreline clear.
+func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
+	name = "Survey_"+marker.id
+	rotation.y = deg_to_rad(marker.yaw)
+	position = marker.pos+transform.basis*Vector3(-3.4,0,-4.9)
+	position.y = terrain.height_at(position.x,position.z)
+	_box("timber",Vector3(0,0.85,0),Vector3(0.17,2.48,0.17),true)
+	_box("red",Vector3(0,1.89,0),Vector3(0.18,0.14,0.18))
+	_box("frame",Vector3(0,1.43,0.12),Vector3(0.5,0.64,0.07),true)
+	var notice := QuadMesh.new()
+	notice.size = Vector2(0.42,0.56)
+	_emit("dispatch",notice,Vector3(0,1.43,0.161),Vector3.ONE)
+	match marker.id:
+		"woodlands_northwest":
+			# Battery repeater and whip antenna.
+			_box("blue",Vector3(-0.49,0.74,0),Vector3(0.82,1.03,0.52),true)
+			_box("frame",Vector3(-0.49,1.29,0),Vector3(0.9,0.08,0.6))
+			for i in 6:
+				_box("rubber",Vector3(-0.57,0.68+0.06*i,0.269),Vector3(0.47,0.024,0.04))
+			_rod("frame",Vector3(-0.44,1.3,0),Vector3(-0.44,4.95,0),0.04)
+			for i in 4:
+				_rod("frame",Vector3(-1,3.8+i*0.28,0),Vector3(0.12,3.8+i*0.28,0),0.015)
+			_box("light",Vector3(-0.22,1.1,0.27),Vector3(0.055,0.038,0.028))
+		"woodlands_northeast":
+			# Ridge weather vane and anemometer.
+			_rod("frame",Vector3.UP*2.02,Vector3.UP*5.9,0.061)
+			_rod("amber",Vector3(-0.55,4.8,0),Vector3(0.69,4.8,0),0.034)
+			_box("red",Vector3(-0.48,4.8,0),Vector3(0.38,0.27,0.04))
+			for i in 3:
+				var pt := Vector3.UP*5.86+Vector3.RIGHT.rotated(Vector3.UP,i*TAU/3)*0.43
+				_rod("frame",Vector3.UP*5.86,pt,0.016)
+				_emit("bone",bulb,pt,Vector3(0.16,0.1,0.16))
+		"woodlands_southeast":
+			_box("blue",Vector3(-0.66,0.76,0),Vector3(1.21,0.1,0.66),true)
+			for x in [-1.16,-0.18]:
+				_box("frame",Vector3(x,0.28,0),Vector3(0.07,0.9,0.53),true)
+			_prop("specimen_bag_tray",Vector3(-0.39,0.81,0),0.42)
+			_prop("tackle_box",Vector3(-0.94,0.81,-0.06),-0.12)
+		"woodlands_southwest":
+			_rod("frame",Vector3.UP*1.97,Vector3.UP*2.48,0.037)
+			_box("amber",Vector3(0,2.5,0),Vector3(0.57,0.29,0.21))
+			_box("light",Vector3(0,2.5,0.11),Vector3(0.47,0.22,0.032))
+			_lamp(Vector3(0,2.41,0.37),2.0,5.0)
+			_prop("coiled_extension_cord",Vector3(0.25,0.035,0),0.72)

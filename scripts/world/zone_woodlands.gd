@@ -19,7 +19,9 @@ const INSERTION_TITLES := {
 	"woodlands_southwest": "Southwest Uplands",
 }
 
+const STATION := preload("res://scripts/world/terrain/cove_station.gd")
 var terrain: DemTerrain
+var _night := 0.0
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	display_name = TITLE
@@ -49,12 +51,22 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	if climate.get("precip","") == "rain":
 		terrain.rain = float(climate.get("precip_rate",0.0))
 	terrain.prime(spots)
-	var station := preload("res://scripts/world/terrain/cove_station.gd").new()
+	var station := STATION.new()
 	add_child(station)
 	station.build(terrain)
+	landmarks["station_07"] = terrain.OFFICE
+	bld("HELIX • Station 07",Rect2(terrain.OFFICE.x-2.4,terrain.OFFICE.z-2.0,4.8,4.0))
+	for insertion in insertions:
+		var post := STATION.new()
+		add_child(post)
+		post.build(terrain,insertion)
 
 func sun_height() -> float:
 	return 0.8
+
+func light_for_hour(hour: float) -> void:
+	_night = DayCycle.darkness(hour)
+	super.light_for_hour(hour)
 
 func adjust_look(look: Dictionary, late: float) -> void:
 	# Preserve the common weather attenuation and the night palette.
@@ -72,3 +84,10 @@ func adjust_look(look: Dictionary, late: float) -> void:
 		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.67,0.76,0.85),daylight)
 		look.belly_color = (look.belly_color as Color).lerp(Color(0.53,0.64,0.74),daylight)
 		look.gap_color = (look.gap_color as Color).lerp(Color(0.97,0.94,0.87),daylight)
+	# Keep a cool, diffuse sky above the trees after direct light falls below the ridges.
+	var dusk := late*(1.0-_night)
+	look.ambient_gain *= 1.0+1.65*dusk+0.58*_night
+	look.ambient *= 1.0+0.88*dusk
+	look.cloud_color = (look.cloud_color as Color).lerp(Color(0.43,0.49,0.59),dusk)
+	look.belly_color = (look.belly_color as Color).lerp(Color(0.30,0.34,0.42),dusk)
+	look.gap_color = (look.gap_color as Color).lerp(Color(0.58,0.52,0.48),dusk)

@@ -19,7 +19,7 @@ func _init(reach: float) -> void:
 	bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	for kind in 4:
 		trees.append([_tree(kind), _distant(kind)])
-	ground = [_tuft(reach), _fern(reach), _shrub(reach), _snag(false), _snag(true), _stone()]
+	ground = [_tuft(reach), _fern(reach), _shrub(reach), _snag(false), _snag(true), _stone(), _sapling(reach)]
 
 func _leaf(name: String, reach := 0.0) -> Material:
 	if not _materials.has(name):
@@ -81,27 +81,31 @@ func _tree(kind: int) -> Mesh:
 	var high := Vector3.UP*h+lean
 	_tube(trunk,Vector3.DOWN*0.4,Vector3.UP*0.55,0.34,0.22,11,0.66)
 	_tube(trunk,Vector3.UP*0.55,high,0.22,0.027,11)
-	var count := 23 if kind == 3 else 104
+	var count := 23 if kind == 3 else 94
 	for i in count:
 		var t := (i+rng.randf())/count
 		var level := lerpf(base,0.99,t)
 		var at := high*level
 		var dir := _radial(i*2.4+rng.randf_range(-0.4,0.4))
 		var side := dir.cross(Vector3.UP)
-		var length := rng.randf_range(1.55,2.65)*pow(1.09-t,0.62)
-		var delta := dir*length+Vector3.UP*length*(t*0.56+rng.randf_range(-0.36,0.02))
-		if i%4 == 0 or kind == 3:
+		var length := rng.randf_range(1.35,2.94)*pow(1.09-t,0.62)
+		var delta := dir*length+Vector3.UP*length*(t*0.42+rng.randf_range(-0.46,0.14))
+		if i%7 == 0 or kind == 3:
 			_tube(trunk,at,at+delta*0.71,0.046,0.011,4)
 		if kind == 3:
 			continue
-		var tone := rng.randf_range(0.51,0.88)*(0.69+t*0.46)
+		var tone := rng.randf_range(0.46,0.92)*(0.69+t*0.46)
 		var color := [Color(0.62,0.81,0.85),Color(0.88,0.93,0.71),Color(0.86,0.96,0.84)][kind] as Color
 		color *= tone
 		_card(bough,at,at+delta,(side+Vector3.UP*rng.randf_range(-0.32,0.32))*length*0.87,dir+Vector3.UP,color)
 		_card(bough,at,at+delta,(Vector3.UP+side*0.37)*length*0.49,dir+Vector3.UP*0.64,color)
-	for i in 19:
+		if i%3 == 0:
+			var lower := at+delta*0.52
+			var drop := (dir*0.55+side*0.18-Vector3.UP*0.42)*length
+			_card(bough,lower,lower+drop,side*length*0.58,dir+Vector3.UP*0.24,color*0.84)
+	for i in 10:
 		var at := high*rng.randf_range(0.1,base+0.1)
-		_tube(trunk,at,at+_radial(i*2.4)*rng.randf_range(0.22,0.8)+Vector3.DOWN*0.24,0.038,0.008,4)
+		_tube(trunk,at,at+_radial(i*2.4)*rng.randf_range(0.11,0.49)+Vector3.DOWN*0.24,0.038,0.008,4)
 	trunk.generate_tangents()
 	var mesh := trunk.commit()
 	if kind != 3:
@@ -129,12 +133,32 @@ func _tuft(reach: float) -> Mesh:
 		_card(st,at,at+dir*0.12+Vector3.UP*rng.randf_range(0.44,0.69),dir.cross(Vector3.UP)*0.92,Vector3.UP+dir*0.4,Color.WHITE)
 	return st.commit()
 
+func _sapling(reach: float) -> Mesh:
+	var st := _surface(_leaf("bough",reach))
+	for i in 36:
+		var t := i/36.0
+		var dir := _radial(i*2.4)
+		var at := Vector3.UP*(t*6.7-0.45)
+		var tip := at+dir*(2.65-1.85*t)+Vector3.UP*rng.randf_range(0.75,1.8)
+		_card(st,at,tip,dir.cross(Vector3.UP)*(2.1-1.29*t),Vector3.UP+dir,Color(0.65,0.79,0.68))
+	return st.commit()
+
 func _fern(reach: float) -> Mesh:
 	var st := _surface(_leaf("fern",reach))
-	for i in 15:
+	for i in 11:
 		var dir := _radial(i*2.4)
 		var tip := dir*rng.randf_range(0.31,0.78)+Vector3.UP*rng.randf_range(0.22,0.69)
-		_card(st,Vector3.DOWN*0.04,tip,dir.cross(Vector3.UP)*0.28,Vector3.UP+dir*0.55,Color(1.2,1.3,0.93))
+		var first := int(st.get_meta("count",0))
+		var width := dir.cross(Vector3.UP)*0.25
+		for j in 4:
+			var t := j/3.0
+			var at := tip*t+Vector3.UP*(t*(1.0-t)*0.96-0.05)
+			var n := (dir*(1.2-t)+Vector3.UP*t).normalized()
+			for side in 2:
+				_vertex(st,at+width*(side-0.5),n,Vector2(side,1.0-t),Color(1.2,1.3,0.93))
+			if j<3:
+				for index in [0,1,2,2,1,3]:
+					st.add_index(first+2*j+index)
 	return st.commit()
 
 func _shrub(reach: float) -> Mesh:
@@ -149,6 +173,8 @@ func _snag(logged: bool) -> Mesh:
 	var st := _surface(bark)
 	if logged:
 		_tube(st,Vector3(-1.1,0.09,0),Vector3(1.25,0.09,0.16),0.16,0.094,8)
+		_tube(st,Vector3(-1.1,0.09,0),Vector3(-1.11,0.09,0),0.16,0.001,8,1.4)
+		_tube(st,Vector3(1.25,0.09,0.16),Vector3(1.26,0.09,0.16),0.094,0.001,8,1.4)
 		_tube(st,Vector3(0.43,0.09,0.1),Vector3(0.88,0.32,0.29),0.068,0.012,5)
 	else:
 		_tube(st,Vector3.DOWN*0.2,Vector3.UP*0.47,0.37,0.21,9)

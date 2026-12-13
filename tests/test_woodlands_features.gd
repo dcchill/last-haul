@@ -54,3 +54,63 @@ func test_water_is_built() -> void:
 	var streams := terrain.get_children().filter(func(n): return n.name.begins_with("Stream_"))
 	t.check(streams.size() > 10, "stream water is built in chunks (%d)" % streams.size())
 	terrain.free()
+
+func test_cove_scatter_keeps_trunk_collision_in_sync() -> void:
+	var terrain := _terrain()
+	var p := DemTerrain.OFFICE
+	var area := Rect2(p.x-64,p.z-64,128,128)
+	var trees := terrain._trees_in(area)
+	t.check(not trees.is_empty(), "the surveyed roadside has a forest")
+	t.eq(trees, terrain._trees_in(area), "repeat sampling for solids and MultiMeshes is deterministic")
+	var in_yard := 0
+	for tree in trees:
+		var at: Vector3 = tree[0].origin
+		if DemTerrain.YARD.has_point(Vector2(at.x,at.z)):
+			in_yard += 1
+	t.eq(in_yard, 0, "standing trunks leave the survey office clear")
+	terrain.free()
+
+func test_station_footpath_and_survey_network() -> void:
+	Profile.new_profile()
+	var raid := Raid.new()
+	raid.headless_test = true
+	raid.setup(Raid.roll_conditions(1, [], "woodlands"))
+	t.add_child(raid)
+	while not raid.started:
+		await t.get_tree().process_frame
+	var zone: ZoneWoodlands = raid.zone
+	t.eq(zone.extractions.size(), 0, "the survey office is not an exit")
+	t.eq(zone.containers.size(), 0, "set dressing does not spawn loot")
+	t.eq(zone.enemy_spawns.size(), 0, "Woodlands remains unpopulated")
+	t.eq(raid.infected.size(), 0, "no enemies were created")
+	for ins in zone.insertions:
+		var marker := zone.get_node_or_null("Survey_"+ins.id)
+		t.check(marker != null, "survey marker for "+ins.id)
+		if marker:
+			t.check(marker.position.distance_to(ins.pos)>5.0, "clear player start at "+ins.id)
+	var p := raid.player
+	var door := DemTerrain.OFFICE+Vector3(-1.43,0.18,-4.9)
+	zone.terrain._ensure_solid(door,1,100)
+	p.global_position = door
+	p._yaw = PI
+	p.intent_override = DPMIntent.new()
+	for frame in 16:
+		await t.get_tree().physics_frame
+	t.check(p.is_on_floor(),"solid road at approach")
+	p.intent_override.move = Vector2(0,-1)
+	for frame in 180:
+		await t.get_tree().physics_frame
+		if p.position.z>DemTerrain.OFFICE.z:
+			break
+	p.intent_override.move = Vector2.ZERO
+	for frame in 18:
+		await t.get_tree().physics_frame
+	t.check(p.position.z>DemTerrain.OFFICE.z-1.5 and p.is_on_floor(),"player walks through open door")
+	t.check(absf(p.position.y-DemTerrain.OFFICE.y)<0.04,"floor collision follows the visible office")
+	zone.update_visited(p.position)
+	t.check(zone.current_building>=0,"office shown on the raid map")
+	p.intent_override.move = Vector2(0,-1)
+	for frame in 80:
+		await t.get_tree().physics_frame
+	t.check(p.position.z<DemTerrain.OFFICE.z+2.0,"back wall blocks player")
+	raid.free()

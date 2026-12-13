@@ -65,10 +65,10 @@ void fragment(){
 		vec3 soil = texture(earth,side).rgb;
 		vec3 litter = texture(duff,q*.87).rgb;
 		vec3 meadow = texture(sward,q*.67).rgb;
-		float mulch = smoothstep(.35,.69,macro+.19*forest+soil.r*.86-.18);
+		float mulch = smoothstep(.27,.62,macro+.18*forest+soil.r*.86-.09);
 		float worn = max(1.0-smoothstep(.1,1.95,edge+macro*.76),wet);
 		float leaves = smoothstep(.37,.59,mulch+litter.g*.35);
-		vec3 base = mix(meadow*.68,litter*1.32,forest);
+		vec3 base = mix(meadow*vec3(.64,.72,.51),litter*1.32,forest);
 		vec3 land = mix(soil*1.06,base,leaves*(1.0-worn));
 		vec2 nm = mix(texture(sward_n,q*.67).xy,texture(duff_n,q*.87).xy,forest);
 		vec2 orm = mix(texture(sward_orm,q*.67).rg,texture(duff_orm,q*.87).rg,forest);
@@ -123,7 +123,7 @@ void fragment(){
 	ALBEDO = col*(1.0-moisture*.45);
 	ROUGHNESS = mix(clamp(ar.y,.48,.99),.23,moisture);
 	AO = ar.x;
-	SPECULAR = .32;
+	SPECULAR = mix(.115,.34,max(pave,moisture));
 	vec3 bump = vec3(tangent_n.x,0.0,-tangent_n.y);
 	NORMAL = normalize(mat3(VIEW_MATRIX)*(n+(bump-n*dot(n,bump))*(1.0-smoothstep(25.,110.,dist))));
 }

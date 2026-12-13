@@ -7,11 +7,13 @@ uniform float threshold = 0.37;
 
 void vertex(){
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
+	float shade = sin(dot(MODEL_MATRIX[3].xz,vec2(.58,.4)));
+	COLOR.rgb *= vec3(1.+.16*shade,1.+.085*shade,1.-.015*shade);
 	float wave = sin(dot(p.xz,vec2(0.47,0.24)) + TIME*1.53) + 0.43*sin(TIME*2.53 + p.z);
 	VERTEX.x += wave*wind*(1.0-UV.y);
 	if(reach>0.0){
 		float d = distance(CAMERA_POSITION_WORLD,p);
-		VERTEX.y -= smoothstep(reach*0.66,reach,d)*max(VERTEX.y+0.12,0.0);
+		VERTEX.y -= smoothstep(reach*(0.49+.11*shade),reach,d)*max(VERTEX.y+0.12,0.0);
 	}
 }
 void fragment(){

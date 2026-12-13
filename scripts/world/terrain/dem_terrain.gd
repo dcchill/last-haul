@@ -68,6 +68,7 @@ var _tree_kinds: Array = []  # [full mesh, distant mesh]
 var _plants
 var rain := 0.0
 var _detail := 2
+var _streamed_at := Vector2.INF
 var _reach := GRASS_RANGE
 var _noise := FastNoiseLite.new()
 const OFFICE := Vector3(-202.46,374.24,-2238.4)
@@ -179,13 +180,27 @@ func _process(_dt: float) -> void:
 	# Ridges stand many kilometres off.
 	cam.far = maxf(cam.far, 14000.0)
 	var at := cam.global_position
-	# The tiles underfoot at once; the outer ring one a frame.
+	var here := Vector2(at.x,at.z)
+	_refresh_ground(here)
+	# Avoid scanning hundreds of tile keys when stationary. Drain any pending work first.
+	if here.distance_squared_to(_streamed_at) < 1.0:
+		return
+	_streamed_at = Vector2.INF
 	_ensure_solid(at, 1, 100)
 	_ensure_solid(at, SOLID_RING, 1)
-	_stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1)
-	_stream(_grass, at, GRASS_TILE, _reach, _make_grass, 2)
+	var trees_ready := _stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1)
+	var grass_ready := _stream(_grass, at, GRASS_TILE, _reach, _make_grass, 1)
 	_update_tree_detail(at)
-	_refresh_ground(Vector2(at.x, at.z))
+	if trees_ready and grass_ready and _solid_ready(at):
+		_streamed_at = here
+
+func _solid_ready(at: Vector3) -> bool:
+	var c := _solid_key(at)
+	for z in range(c.y-SOLID_RING,c.y+SOLID_RING+1):
+		for x in range(c.x-SOLID_RING,c.x+SOLID_RING+1):
+			if x>=0 and z>=0 and x*CELLS<_nx-1 and z*CELLS<_nz-1 and not _solid.has(Vector2i(x,z)):
+				return false
+	return true
 
 # ------------------------------------------------------------------ ground
 
@@ -547,7 +562,7 @@ func _water_strip(chunks: Dictionary, run: Array[Vector3], half: float) -> void:
 # ------------------------------------------------------------------ vegetation
 
 ## Keeps the tiles within `reach` of `at`, making at most `budget` new ones.
-func _stream(tiles: Dictionary, at: Vector3, size: float, reach: float, make: Callable, budget: int) -> void:
+func _stream(tiles: Dictionary, at: Vector3, size: float, reach: float, make: Callable, budget: int) -> bool:
 	var here := Vector2(at.x, at.z)
 	var mid := Vector2i((here / size).floor())
 	var n := ceili(reach / size)
@@ -564,6 +579,7 @@ func _stream(tiles: Dictionary, at: Vector3, size: float, reach: float, make: Ca
 		if here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) > reach + size:
 			tiles[k].queue_free()
 			tiles.erase(k)
+	return budget > 0
 
 ## On a road, or a stream and its banks, where nothing grows: within `margin` metres
 ## of their edge. The mask holds signed distance over 32 m, 0.5 on the edge.
@@ -649,7 +665,8 @@ func _make_trees(area: Rect2) -> Node3D:
 ## Swaps whole tiles between the detailed and distant tree meshes.
 func _update_tree_detail(at: Vector3) -> void:
 	for tile: Node3D in _trees.values():
-		var full := Vector2(at.x - tile.position.x, at.z - tile.position.z).length() < TREE_FULL * (0.65 + _detail*0.175)
+		var radius := TREE_FULL*(0.62+_detail*0.15)+(5.0 if tile.get_meta("full") else 0.0)
+		var full := Vector2(at.x - tile.position.x, at.z - tile.position.z).length() < radius
 		if full == tile.get_meta("full"):
 			continue
 		tile.set_meta("full", full)
@@ -669,6 +686,8 @@ func _make_grass(area: Rect2) -> Node3D:
 		if f.x > 0.54 or f.y > 0.52 or YARD.has_point(point):
 			return
 		var patch := _noise.get_noise_2d(x,z)
+		if f.y > 0.37:
+			patch += 0.11
 		var pick := rng.randf()
 		if pick > (0.69+patch*0.58)*(0.52+_detail*0.24):
 			return
@@ -681,9 +700,11 @@ func _make_grass(area: Rect2) -> Node3D:
 		var forest := _forest(slope,y)
 		var kind := 0
 		var size := rng.randf_range(0.57,1.36)
+		if slope > 0.88 and pick > 0.085:
+			return
 		if pick < 0.021 or slope > 0.88:
 			kind = 5
-			size *= rng.randf_range(0.16,0.9)
+			size *= rng.randf_range(0.16,0.9) * (0.52 if forest<0.3 and f.y<0.32 else 1.0)
 		elif pick < 0.032 and forest > 0.6 and slope < 0.34:
 			kind = 3 if pick < 0.026 else 4
 		elif pick < 0.058 and forest > 0.6 and patch > 0 and not _cleared(x,z):
@@ -710,9 +731,9 @@ func _make_grass(area: Rect2) -> Node3D:
 	for kind in groups.size():
 		if groups[kind].is_empty():
 			continue
-		var mesh: Mesh = _tree_kinds[2][0] if kind == 6 else _plants.ground[kind]
+		var mesh: Mesh = _plants.ground[kind]
 		var mmi := _multi(mesh,groups[kind],root.position)
-		if kind < 2 or _detail < 2:
+		if kind in [0,1,5] or _detail < 2:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.visibility_range_end = _reach+GRASS_TILE
 		root.add_child(mmi)

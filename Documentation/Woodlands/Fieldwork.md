@@ -19,4 +19,16 @@ Woodlands is active in Raid. It has four pinned insertions and no authored struc
 
 Proceed. At the matching road camera the previous smooth dark strip is now a graded shoulder with broken paint, granular asphalt, cast branch shadows, a cable run and an identifiable checkpoint. The first revision reduced forward scatter, introduced wear, field dispatch sheets, hand props and fence detail. The office reads from both approaches and is less elaborate than the supplied interior references. The 4K stationary gate result is in gate.txt. The baseline runner initially allowed 85 warm-up frames at large jumps. With smaller tree tiles this was extended to 190 to finish streaming before sampling. The 150 measured frames are unchanged.
 
-Next work includes the insertion clearings, softening repeated vegetation shapes, profiling streaming, checking traversal and recording the final measurements. No gameplay additions are planned.
+## Delivery state
+
+Completed and checked on visual/woodlands-showcase. The only new built site is the checkpoint, supported by field markers at the four insertions. The map-wide pass curved the fronds, varied branches and ground cover, reduced the cost of saplings, and corrected dusk visibility. The final control rerun used the same 190-frame warm-up as the revised map. See [the report](README.md) for results, constraints and reproduction.
+
+| Responsibility | Project location |
+| --- | --- |
+| Entry and lighting | scenes/maps/woodlands/woodlands.tscn and scripts/world/zone_woodlands.gd |
+| Height field, water, collisions and scatter | scripts/world/terrain/dem_terrain.gd |
+| Shared plant library and placed architecture | scripts/world/terrain/cove_plants.gd and cove_station.gd |
+| Materials | shaders/dem_terrain.gdshader, cove_foliage.gdshader, cove_water.gdshader and assets/terrain/cove |
+| Regeneration and QA | tools/maps/woodlands/canopy.py, review.tscn, review.gd and tests/test_woodlands_features.gd |
+
+No open implementation step in this mission. The next useful independent check is a release build on a midrange GPU during extended traversal.

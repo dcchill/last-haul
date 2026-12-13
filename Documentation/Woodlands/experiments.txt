@@ -1,0 +1,48 @@
+# premotion
+LOAD ms 1518
+OUTPUT (3840, 2160) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+MAX ms 3.483 over16.67 0
+BENCH road fps 314.0 mean 3.18 p95 3.24 p99 3.47 cpu 0.74 gpu 3.12 calls 1162 prim 2909244 video 796 tex 616
+MAX ms 13.456 over16.67 0
+BENCH moving fps 267.7 mean 3.74 p95 6.94 p99 10.10 cpu 0.61 gpu 2.94 calls 768 prim 2192102 video 797 tex 616
+# pregi
+LOAD ms 1493
+OUTPUT (3840, 2160) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+MAX ms 3.752 over16.67 0
+BENCH road fps 284.1 mean 3.52 p95 3.57 p99 3.61 cpu 0.85 gpu 3.46 calls 1162 prim 2909244 video 1142 tex 924
+# preunshadowed
+LOAD ms 1423
+OUTPUT (3840, 2160) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+MAX ms 2.767 over16.67 0
+BENCH road fps 385.6 mean 2.59 p95 2.64 p99 2.65 cpu 0.65 gpu 2.53 calls 829 prim 1813144 video 735 tex 555
+# move
+LOAD ms 1536
+OUTPUT (3840, 2160) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+MAX ms 3.63 over16.67 0
+BENCH road fps 322.4 mean 3.10 p95 3.16 p99 3.51 cpu 0.82 gpu 3.04 calls 1170 prim 2337304 video 798 tex 616
+MAX ms 11.679 over16.67 0
+BENCH moving fps 273.7 mean 3.65 p95 6.41 p99 8.41 cpu 0.59 gpu 2.88 calls 652 prim 1293114 video 798 tex 616
+# dusk
+LOAD ms 1511
+OUTPUT (1920, 1080) scale 1.0
+SPAWN (-3112.0, 393.8405, 1424.0) floor true enemies 0
+MAX ms 1.966 over16.67 0
+BENCH road fps 568.7 mean 1.76 p95 1.87 p99 1.93 cpu 0.84 gpu 1.53 calls 1425 prim 2824020 video 448 tex 333
+# night
+LOAD ms 1530
+OUTPUT (1920, 1080) scale 1.0
+SPAWN (1708.0, 704.0654, -2700.0) floor true enemies 0
+MAX ms 1.882 over16.67 0
+BENCH road fps 599.0 mean 1.67 p95 1.79 p99 1.87 cpu 0.79 gpu 1.44 calls 1175 prim 2351748 video 448 tex 333
+# east
+LOAD ms 2015
+OUTPUT (1920, 1080) scale 0.6700000166893
+SPAWN (2328.0, 528.3685, 2184.0) floor true enemies 0
+MAX ms 1.785 over16.67 0
+BENCH road fps 643.2 mean 1.55 p95 1.65 p99 1.74 cpu 0.75 gpu 0.60 calls 958 prim 1945606 video 331 tex 229
+MAX ms 1.504 over16.67 0
+BENCH forest fps 878.8 mean 1.14 p95 1.24 p99 1.33 cpu 0.46 gpu 0.57 calls 458 prim 970118 video 332 tex 229
