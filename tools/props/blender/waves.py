@@ -7,10 +7,10 @@ ORGANIC = """bush climbing_vines contaminated_vegetation fallen_trunk grass_tuft
 lilypad_cluster lilypad_patch grass_raft duckweed_mat sawgrass_clump cattail_reeds palmetto driftwood
 mushroom_cluster plant_pot puddle_overlay rock root_growth stump tree_dead tree_fir""".split()
 
-# Triangle range per class (lowpoly-props skill, plus "large" from the art bible).
+# Source mesh validation limits for the detailed models. Profile repeated instances in Godot.
 BUDGETS = {
-    "vehicle": (1500, 4000), "container": (200, 800), "furniture": (100, 600), "decoration": (50, 400),
-    "modular": (20, 400), "pickup": (30, 200), "large": (200, 3000),
+    "vehicle": (1500, 18000), "container": (200, 3600), "furniture": (100, 3200), "decoration": (50, 2000),
+    "modular": (20, 2000), "pickup": (30, 900), "large": (200, 10000),
 }
 
 WAVES = {

@@ -49,6 +49,39 @@ HALF = {"main": 3.3, "gravel": 2.4}
 ALONG = 8.0            # a short dead end this close to another road is a stray strand
 ALONG_LENGTH = 160.0
 
+# The north climb gains 94 m in a 1 km map trace. At 7% that put the lower
+# junction 32 m above the valley and ruled out its gravel link. Follow the
+# surveyed contours between the same junctions, from the ridge down to the cove.
+RIDGE = (-447, -1886)
+VALLEY = (-505, -1152)
+LANE = (-333, -1039)
+SWITCHBACKS = [
+    (-467, -1870), (-522, -1821), (-573, -1821), (-599, -1825),
+    (-623, -1790), (-645, -1804), (-666, -1795), (-666, -1772),
+    (-646, -1760), (-627, -1765), (-585, -1798), (-528, -1772),
+    (-499, -1785), (-477, -1758), (-496, -1731), (-550, -1758),
+    (-574, -1760), (-594, -1726), (-646, -1707), (-649, -1662),
+    (-624, -1633), (-574, -1635), (-543, -1685), (-522, -1703),
+    (-490, -1668), (-440, -1694), (-400, -1670), (-340, -1694),
+    (-283, -1674), (-266, -1650), (-287, -1626), (-315, -1614),
+    (-362, -1546), (-440, -1540), (-465, -1510), (-470, -1430),
+    (-467, -1360), (-456, -1300), (-415, -1225), (-390, -1194),
+    (-413, -1162), (-469, -1156),
+]
+
+
+def _joins(p, a, b):
+    """Match traced endpoints in either direction, independent of road IDs."""
+    ends = p[[0, -1]]
+    return any(np.all(np.linalg.norm(ends - pair, axis=1) < JOIN) for pair in ((a, b), (b, a)))
+
+
+def _alignment(p):
+    if not _joins(p, RIDGE, VALLEY):
+        return p
+    bends = SWITCHBACKS if np.linalg.norm(p[0] - RIDGE) < JOIN else SWITCHBACKS[::-1]
+    return _fit(np.vstack([p[0], bends, p[-1]]))
+
 
 def _disk(r: int) -> np.ndarray:
     y, x = np.mgrid[-r:r + 1, -r:r + 1]
@@ -243,7 +276,7 @@ def _classify(chains: list) -> list:
 STEEPEST = 0.20  # a gravel connector that would need more than this is not a road
 
 
-def _profiles(chains: list, kinds: list, node_count: int, ground) -> tuple:
+def _profiles(chains: list, kinds: list, node_count: int, ground, order: list) -> tuple:
     """Heights for every chain, meeting at shared node heights. `ground(p)` is the
     surveyed ground under points p (N x 2). The longest chains set the junction heights
     and shorter ones conform to them; a dead end is not pinned, so it climbs only as
@@ -257,7 +290,7 @@ def _profiles(chains: list, kinds: list, node_count: int, ground) -> tuple:
     node_y = np.full(node_count, np.nan)
     keep = [True] * len(chains)
     grade = [MAX_GRADE[k] for k in kinds]
-    for i in sorted(range(len(chains)), key=lambda i: -s_of[i][-1]):
+    for i in order:
         a, b, _ = chains[i]
         y, s = smooth_of[i], s_of[i]
         room = grade[i] * 0.85 * s[-1]
@@ -299,6 +332,8 @@ def build(raw: list, h: np.ndarray, x0: float, z0: float, cell: float) -> dict:
     chains = _tidy(nodes, chains)
     chains = [c for c in chains if _length(c[2]) >= MIN_CHAIN]
     chains = [[a, b, _fit(p)] for a, b, p in chains]
+    # Append the valley link so existing road IDs (including Station 07's) stay stable.
+    chains.sort(key=lambda c: _joins(c[2], VALLEY, LANE))
 
     def ground(p: np.ndarray) -> np.ndarray:
         # Across the road as well as along it, so cuts and fills balance.
@@ -318,9 +353,18 @@ def build(raw: list, h: np.ndarray, x0: float, z0: float, cell: float) -> dict:
         renumber = {old: new for new, old in enumerate(used)}
         chains = [[renumber[a], renumber[b], p] for a, b, p in chains]
         nodes = np.array([nodes[u] for u in used])
-        kinds = _classify(chains)
-        ys, node_y, keep = _profiles(chains, kinds, len(used), ground)
+        # The gravel link doesn't turn the adjoining valley lanes into main roads.
+        if _joins(chains[-1][2], VALLEY, LANE):
+            kinds = _classify(chains[:-1]) + ["gravel"]
+        else:
+            kinds = _classify(chains)
+        # Use traced lengths for junction priority. Extra switchbacks must not
+        # change which road sets the ridge height at the top of the climb.
+        order = sorted(range(len(chains)), key=lambda i: -_length(chains[i][2]))
+        aligned = [[a, b, _alignment(p)] for a, b, p in chains]
+        ys, node_y, keep = _profiles(aligned, kinds, len(used), ground, order)
         if all(keep):
+            chains = aligned
             break
         chains = [c for c, k in zip(chains, keep) if k]
     node_xz = nodes

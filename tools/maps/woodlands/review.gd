@@ -33,7 +33,7 @@ func review() -> void:
 		Game.settings.sdfgi = 1
 	if args.has("short_shadows"):
 		Game.settings.shadows = 0
-	Game.settings.merge({"post_fx":true,"psx":false,"blocky_upscale":false,"upscaler":0,"grain":0.0,"dither":0.0,"scanlines":0.0,"sharpen":0.0},true)
+	Game.settings.merge({"post_fx":not args.has("no_fx"),"psx":false,"blocky_upscale":false,"upscaler":0,"grain":0.0,"dither":0.0,"scanlines":0.0,"sharpen":0.0},true)
 	Graphics.apply(get_tree())
 	ScreenFx.apply()
 	Engine.max_fps = 0
@@ -73,7 +73,10 @@ func review() -> void:
 		save(folder,"deployment")
 	if args.has("live"):
 		await measure("deployment")
-		await traverse(raid,folder)
+		if args.has("settlement"):
+			await settlement_walk(raid,folder)
+		else:
+			await traverse(raid,folder)
 		get_tree().quit()
 		return
 	raid.player.set_physics_process(false)
@@ -83,13 +86,53 @@ func review() -> void:
 	cam.fov = 65.0
 	cam.current = true
 	var terrain: DemTerrain = raid.zone.terrain
-	for key in VIEWS:
-		var v: Array = VIEWS[key]
+	var views := VIEWS.duplicate()
+	if args.has("settlement"):
+		views = {
+			"street":[-2142,248,1.65,-2144,298,224.1],
+			"shop":[-2140,266,1.6,-2153,265,223.8],
+			"farm":[-357,-257,1.68,-322,-268,232.7],
+			"barn":[-338,-280,1.6,-318,-279,232],
+			"cabin":[-2693,640,1.64,-2696,628,224.7],
+			"store":[-2153,265,1.75,-2160,262,223.4],
+			"loft":[-322,-279,2,-314,-276,233],
+			"kitchen":[-334,-250,2,-327,-254,230.7],
+			"hearth":[-2696,630,1.78,-2699,625,224.3],
+			"hotel":[-2143,331,1.65,-2153,315,226],
+			"chapel":[-2144,305,1.63,-2127,316,226.9],
+			"ruin":[1755,806,1.62,1752,820,259.4],
+			"diner":[-2154,288,1.78,-2158,293,222.9],
+			"pharmacy":[-2133,284,1.8,-2127,286,223],
+			"stairs":[-333,-248,2.12,-329,-245,231.5],
+			"bedroom":[-328,-247,5.14,-328,-253,233.8],
+			"tractor":[-340,-267,1.67,-335,-271,230.5]}
+		if args.has("sample"):
+			views = {"street":views.street,"farm":views.farm,"store":views.store,"loft":views.loft}
+	if args.has("station"):
+		views = {"road": VIEWS.road, "verge": VIEWS.verge, "office": VIEWS.office,
+			"desk": [-202.05,-2238.9,1.56,-200.64,-2238.64,375.39],
+			"lockers": [-203.48,-2239.38,1.6,-201.99,-2236.86,375.31],
+			"door": [-203.89,-2241.62,1.5,-202.91,-2237.6,375.55],
+			"forest": VIEWS.forest}
+	if args.has("torch"):
+		var lamp := raid.player.flashlight.duplicate() as SpotLight3D
+		cam.add_child(lamp)
+		lamp.visible = true
+		for node in raid.zone.get_node("Station07").find_children("*","OmniLight3D",true,false):
+			node.visible = false
+		for node in raid.zone.get_node("Settlements").find_children("*","OmniLight3D",true,false):
+			node.visible = false
+		var finishes: Dictionary = raid.zone.get_node("Settlements").get_child(0).materials
+		finishes.bulb.emission_enabled = false
+	if args.has("fog"):
+		raid.zone.grade.base_density = 0.018
+	for key in views:
+		var v: Array = views[key]
 		cam.position = Vector3(v[0],terrain.height_at(v[0],v[1])+v[2],v[1])
 		cam.look_at(Vector3(v[3],v[5],v[4]))
 		raid.zone.grade.snap()
-		await settle(20 if key in ["verge","breach","office","understory"] else 190)
-		if key in ["road","forest"]:
+		await settle(20 if not args.has("station") and key in ["verge","breach","office","understory"] else 190)
+		if key in ["road","forest","street","farm","store"] or (key == "office" and args.has("station")):
 			await measure(key)
 		save(folder,key)
 		if key == "road" and args.has("motion"):
@@ -131,6 +174,31 @@ func measure(label: String, cam: Camera3D = null, terrain: DemTerrain = null) ->
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576,
 		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/1048576])
+
+func settlement_walk(raid: Raid, folder: String) -> void:
+	var player := raid.player
+	var terrain: DemTerrain = raid.zone.terrain
+	player.intent_override = DPMIntent.new()
+	for title in ["General Store","Hay Barn","Farmhouse","Meadow Cabin"]:
+		var lot := raid.zone.get_node("Settlements/"+title) as Node3D
+		var start := lot.to_global(Vector3(0,0,lot.get("d")+6.0))
+		start.y = terrain.height_at(start.x,start.z)+0.28
+		terrain._ensure_solid(start,1,100)
+		player.global_position = start
+		player.velocity = Vector3.ZERO
+		player._yaw = lot.rotation.y
+		await settle(220)
+		var key: String = title.to_snake_case()
+		save(folder,key+"_approach")
+		player.intent_override.move = Vector2(0,-1)
+		for i in 230:
+			await get_tree().physics_frame
+			if lot.to_local(player.position).z < lot.get("d")-1.7:
+				break
+		player.intent_override.move = Vector2.ZERO
+		await settle(80)
+		print("WALK ",key," position ",lot.to_local(player.position)," on floor ",player.is_on_floor())
+		save(folder,key+"_inside")
 
 func traverse(raid: Raid, folder: String) -> void:
 	var player := raid.player

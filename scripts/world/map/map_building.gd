@@ -34,7 +34,7 @@ func furnish(kind: String, t: Transform3D, solid: bool, remat := "") -> void:
 			_textured[kind] = []
 		_textured[kind].append(t)
 	else:
-		_kit.add_mesh(e.mesh, t, PbrRemat.table(remat) if remat != "" else {})
+		_kit.add_mesh(e.mesh, t, PbrRemat.prop_table(remat if remat != "" else PbrRemat.prop_wear(kind)))
 	if not solid or e.cols.is_empty():
 		return
 	if not _bodies.has(kind):

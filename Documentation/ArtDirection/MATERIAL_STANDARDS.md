@@ -1,6 +1,6 @@
 # Material standards
 
-The [art bible](LAST_HAUL_ART_BIBLE.md) uses physically believable surfaces at gameplay distance. Compare the [stream bank](../Woodlands/after/water.jpg), [leaf litter](../Woodlands/after/understory.jpg) and [interior](../Woodlands/after/office.jpg). Keep perceived detail coherent across assets.
+The [art bible](LAST_HAUL_ART_BIBLE.md) uses physically believable surfaces at gameplay distance. Compare the [stream bank](../Woodlands/after/water.jpg), [leaf litter](../Woodlands/after/understory.jpg) and [interior](../Woodlands/station07/after-office.jpg). Keep perceived detail coherent across assets.
 
 ## Authoring and import
 

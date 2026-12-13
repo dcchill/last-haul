@@ -16,7 +16,7 @@ def drawer(m, name, mat, inner, c, w, h, d, out, handle):
     p = m.part(name, (x, y, z)).slide((0, 0, out))
     p.box(mat, (x, y, z - 0.01), (w, h, 0.02), 0.006)
     p.shell(mat, inner, (x, y - h * 0.08, z - 0.02 - d / 2), (w - 0.04, h * 0.66, d), "+y", 0.012)
-    p.box(handle, (x, y + h * 0.1, z + 0.01), (min(w * 0.3, 0.16), 0.022, 0.02), skip="-z")
+    p.pull(handle, x, y + h * 0.1, z, min(w * 0.3, 0.16))
     return p
 
 
@@ -52,13 +52,18 @@ def chair(m):
         b.box("polymer", (0, 0.10, -0.035), (0.06, 0.34, 0.02))
     b.box("polymer", (0, 0.425, -0.08), (0.07, 0.025, 0.3))
     b.box("polymer", (0, 0.41, 0), (0.24, 0.035, 0.2))
-    b.tube("steel_dark", (0, 0.1, 0), (0, 0.41, 0), 0.026, sides=6, caps="")
-    b.tube("polymer", (0, 0.07, 0), (0, 0.25, 0), 0.042, 0.036, 6)
+    b.tube("steel_dark", (0, 0.1, 0), (0, 0.41, 0), 0.026, sides=14, caps="")
+    b.tube("polymer", (0, 0.07, 0), (0, 0.25, 0), 0.042, 0.036, 14)
+    b.tube("steel_dark", (0.06, 0.407, 0), (0.204, 0.375, 0.04), 0.005)
+    b.box("polymer", (0.205, 0.375, 0.04), (0.044, 0.016, 0.072), 0.006)
     for i in range(5):
         a = math.tau * i / 5
         c, s = math.cos(a), math.sin(a)
         b.tube("polymer", (c * 0.02, 0.1, s * 0.02), (c * 0.255, 0.075, s * 0.255), 0.026, 0.018, 4)
-        b.box("polymer", (c * 0.25, 0.052, s * 0.25), (0.05, 0.05, 0.05), rot=(0, -math.degrees(a), 0))
+        with b.at((c * 0.25, 0, s * 0.25), (0, -math.degrees(a), 0)):
+            b.box("polymer", (0, 0.052, 0), (0.03, 0.05, 0.028), 0.005)
+            for side in (-1, 1):
+                b.tube("polymer", (0.008, 0.029, side * 0.011), (0.008, 0.029, side * 0.026), 0.029, sides=12, ch=0.003)
 
 
 def couch(m, w, mat, seats):
@@ -70,6 +75,10 @@ def couch(m, w, mat, seats):
     for i in range(seats):
         x = -inner / 2 + sw * (i + 0.5)
         b.box(mat, (x, 0.345, 0.07), (sw - 0.012, 0.15, 0.68), 0.04)
+        # Sewn piping follows the clipped cushion corners.
+        half = sw * 0.5 - 0.006
+        seam = [(-half, 0.37), (-half + 0.04, 0.41), (half - 0.04, 0.41), (half, 0.37)]
+        b.path(mat, [(x + dx, 0.373, z) for dx, z in seam], 0.004)
         with b.at((x, 0.42, -0.2), (-12, 0, 0)):
             b.box(mat, (0, 0.18, -0.03), (sw - 0.02, 0.38, 0.17), 0.05)
     b.box(mat, (0, 0.55, -0.37), (w - 0.06, 0.70, 0.17), 0.05)
@@ -593,6 +602,11 @@ def server_rack(m):
         if i in (3, 5):
             p = m.part("Unit%d" % i, (0, c, 0.47)).slide((0, 0, 0.34 if i == 5 else 0.2))
         p.box("steel_dark", (0, c, 0.27), (0.5, h - 0.004, 0.4), skip="-z")
+        # Slotted intake and rack ears travel with each sliding unit.
+        for slot in range(10):
+            p.box("metal_black", (-0.199 + slot * 0.023, c, 0.471), (0.012, min(0.064, h * 0.56), 0.003), skip="-z")
+        for side in (-1, 1):
+            p.box("metal_black", (side * 0.236, c, 0.474), (0.018, h * 0.8, 0.01), skip="-z")
         for k in range(1 if h < 0.15 else 2):
             p.box("light_green" if (i + k) % 3 != 2 else "light_amber", (0.19 - k * 0.06, c, 0.473), (0.03, 0.02, 0.008), skip="-z")
         p.box("metal_black", (-0.1, c, 0.473), (0.22, h * 0.5, 0.008), skip="-z")
@@ -629,7 +643,8 @@ def terminal(m):
     b.box(g, (0, 0.33, -0.03), (0.3, 0.2, 0.06), 0.016, skip="+z")
     b.box(g, (0, 0.013, 0.25), (0.44, 0.026, 0.15), 0.008, skip="-y")
     for r in range(3):
-        b.box(g, (0, 0.028, 0.2 + r * 0.045), (0.4, 0.012, 0.034), skip="-y")
+        for column in range(12):
+            b.box(g, ((column - 5.5) * 0.033, 0.028, 0.2 + r * 0.045), (0.03, 0.012, 0.034), skip="-y")
 
 
 def vending(m):
@@ -710,12 +725,19 @@ def computer_workstation(m):
     b.box(c, (-0.1, 0.3, -0.03), (0.46, 0.38, 0.05), 0.014, skip="+z")
     screen(b, c, "screen_off", -0.1, 0.3, -0.005, 0.432, 0.352, (0.05, 0.035, 0.03, 0.035), 0.014)
     b.box("light_green", (0.07, 0.142, -0.003), (0.014, 0.01, 0.006), skip="-z")
-    # Keyboard: rows, not single keys
+    # Separate keycaps, a space bar and a three-column number pad
     with b.at((-0.1, 0.02, 0.2), (5, 0, 0)):
         b.box(c, (0, 0, 0), (0.46, 0.03, 0.17), 0.008)
         for r in range(4):
-            b.box("plastic_white", (-0.03, 0.02, -0.05 + r * 0.034), (0.34, 0.012, 0.027), skip="-y")
-            b.box("plastic_white", (0.185, 0.02, -0.05 + r * 0.034), (0.06, 0.012, 0.027), skip="-y")
+            z = -0.05 + r * 0.034
+            for k in range(13):
+                if r == 3 and 3 <= k <= 9:
+                    if k == 6:
+                        b.box("plastic_white", (-0.03, 0.02, z), (0.181, 0.012, 0.027), skip="-y")
+                    continue
+                b.box("plastic_white", (-0.186 + k * 0.026, 0.02, z), (0.023, 0.012, 0.027), skip="-y")
+            for k in range(3):
+                b.box("plastic_white", (0.162 + k * 0.023, 0.02, z), (0.02, 0.012, 0.027), skip="-y")
     b.box(c, (0.21, 0.016, 0.2), (0.065, 0.032, 0.11), 0.012, skip="-y")
     b.path("polymer", [(0.21, 0.015, 0.146), (0.2, 0.012, 0.06), (0.24, 0.012, -0.06)], 0.005, 4)
     # Tower

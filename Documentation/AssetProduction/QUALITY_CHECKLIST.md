@@ -17,6 +17,7 @@ Use for every new or revised asset or area. Compare with [the art bible](../ArtD
 - [ ] Origin, facing and wall-back follow the convention
 - [ ] No floating or interpenetrating parts; construction makes sense
 - [ ] No coplanar faces in different materials (2 mm)
+- [ ] For built assets and props, compare the approach and nearest playable view with the revised [Station 07 gallery](../Woodlands/station07/README.md). Check visible joins, hardware, material differences and localized wear.
 - [ ] Silhouette, thickness, shading and edge detail hold up at the nearest gameplay distance.
 - [ ] Geometry supports recognizable construction, articulation, shadows or gameplay. Fine surface detail uses suitable maps.
 

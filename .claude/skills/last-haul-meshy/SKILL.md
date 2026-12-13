@@ -3,7 +3,7 @@ name: last-haul-meshy
 description: Generates Last Haul 3D models with Meshy (meshy.ai) that match the approved Woodlands standard for grounded survival realism, then adapts and checks them in Blender and Godot. Use whenever a model is to be made, retextured, rigged or prompted with Meshy - props, furniture, machinery, infected, humans - including "write me a Meshy prompt" for use on the website, and when a generated model looks off-style.
 ---
 
-**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 # Last Haul Meshy generation
 

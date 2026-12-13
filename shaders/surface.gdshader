@@ -12,6 +12,9 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/psx.gdshaderinc"
+#ifdef LH_DISTANCE_FADE
+#include "res://shaders/distance_fade.gdshaderinc"
+#endif
 #include "res://shaders/plant_motion.gdshaderinc"
 
 uniform vec4 tint : source_color = vec4(0.5, 0.5, 0.5, 1.0);
@@ -45,6 +48,10 @@ varying vec3 w_pos;
 varying vec3 w_n;
 
 void vertex() {
+#ifdef LH_DISTANCE_FADE
+	fade_shown = fade_amount(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX[3].xyz, PROJECTION_MATRIX, IN_SHADOW_PASS);
+	VERTEX = fade_shape(VERTEX, fade_shown);
+#endif
 	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tp_pos = world_space ? w_pos : VERTEX;
@@ -56,6 +63,9 @@ void vertex() {
 		VERTEX = psx_snap(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, vec2(8.0, 25.0), 0.0);
 	}
 	tp_affine = vec4(tp_pos, 1.0) * -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
+#ifdef LH_DISTANCE_FADE
+	VERTEX = fade_collapse(VERTEX, fade_shown);
+#endif
 }
 
 // Samples on the PSX texel grid, with the gradients of the unsnapped position so mip
@@ -108,6 +118,11 @@ vec3 rock_triplanar(vec3 p, vec3 n, float variation) {
 }
 
 void fragment() {
+#ifdef LH_DISTANCE_FADE
+	if (fade_hides(FRAGCOORD.xy, fade_shown)) {
+		discard;
+	}
+#endif
 	// Affine warp on props only: walls and floors are single quads many metres long,
 	// where it would tear the texture apart.
 	vec3 pos = tp_pos;

@@ -80,3 +80,26 @@ The infected never enter deep water. A hunter whose prey is in water, or across 
 - AI tests use the open landmark `ai_field` and the door at `ai_door`; keep both usable.
 
 Run `tests/test_runner.tscn` with `LH_SUITES=map_scene,layouts,raid` after large edits. It checks ids, kinds, room contents and that every place can be walked to.
+
+## Distance fades
+
+Props, plants and trees must not pop. Each one comes and goes by its own distance from the
+player, whatever batch or tile it is drawn in.
+
+- `DistanceFade` (`scripts/art/distance_fade.gd`) makes fading copies of meshes and
+  materials. Props dissolve over the last 15% of their range; ground plants grow out of the
+  ground. Shared `Props` and `Mats` originals stay as they are.
+- `PropBatch` does this for every batched prop and tree, so pieces placed in map scenes need
+  nothing. A tree's distant mesh is complete before its full mesh starts to go.
+- A batch made anywhere else needs `DistanceFade.mesh()` for the mesh and
+  `DistanceFade.reach()` on the node. Setting `visibility_range_end` alone drops the whole
+  batch at once, measured from its middle.
+- A single object or a merged building uses the engine's fade: `DistanceFade.settle()`.
+- A new shader for batched props includes `shaders/distance_fade.gdshaderinc` inside
+  `#ifdef LH_DISTANCE_FADE`, as `shaders/surface.gdshader` does. Shaders without it are
+  drawn as they are and cut off at the node's range.
+- `DemTerrain` scatters its vegetation tiles on worker threads and builds them before
+  anything in them can show. Code called from `_plan_grass` or `_plan_trees` must only read.
+
+`tools/realism/fade_review.tscn` walks a camera through a real raid and reports how far the
+picture jumps between steps. Compare its worst steps before and after a change.

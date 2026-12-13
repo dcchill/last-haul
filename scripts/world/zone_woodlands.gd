@@ -50,6 +50,9 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	var climate: Dictionary = conditions_.get("climate",{})
 	if climate.get("precip","") == "rain":
 		terrain.rain = float(climate.get("precip_rate",0.0))
+	var settlements := preload("res://scripts/world/terrain/cove_settlements.gd").new()
+	add_child(settlements)
+	settlements.build(self)
 	terrain.prime(spots)
 	var station := STATION.new()
 	add_child(station)
@@ -80,7 +83,8 @@ func adjust_look(look: Dictionary, late: float) -> void:
 	look.sun_disc_strength *= 4.0
 	look.glow_strength *= 1.5
 	look.sun_scatter *= 0.53
-	if conditions.get("weather","clear") == "clear" and conditions.get("climate",{}).get("precip","") == "":
+	var clear: bool = conditions.get("weather","clear") == "clear" and conditions.get("climate",{}).get("precip","") == ""
+	if clear:
 		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.67,0.76,0.85),daylight)
 		look.belly_color = (look.belly_color as Color).lerp(Color(0.53,0.64,0.74),daylight)
 		look.gap_color = (look.gap_color as Color).lerp(Color(0.97,0.94,0.87),daylight)
@@ -91,3 +95,15 @@ func adjust_look(look: Dictionary, late: float) -> void:
 	look.cloud_color = (look.cloud_color as Color).lerp(Color(0.43,0.49,0.59),dusk)
 	look.belly_color = (look.belly_color as Color).lerp(Color(0.30,0.34,0.42),dusk)
 	look.gap_color = (look.gap_color as Color).lerp(Color(0.58,0.52,0.48),dusk)
+	if clear and dusk > 0.0:
+		# A low, warm key against blue skylight. Keep the shared horizon fade.
+		look.sun_energy = lerpf(look.sun_energy, minf(look.sun_energy * 6.0, 4.4), dusk)
+		look.sun_color = (look.sun_color as Color).lerp(Color(1.0,0.60,0.24),dusk)
+		look.sun_scatter *= 1.0 - 0.82 * dusk
+		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.32,0.52,0.82),dusk)
+		look.belly_color = (look.belly_color as Color).lerp(Color(0.24,0.31,0.48),dusk)
+		look.glow_color = (look.glow_color as Color).lerp(Color(1.0,0.55,0.21),dusk)
+		look.glow_strength += 1.9 * dusk
+		look.band_strength += 1.6 * dusk
+		look.sun_disc_color = (look.sun_disc_color as Color).lerp(Color(1.0,0.81,0.44),dusk)
+		look.sun_disc_strength *= 1.0 + 5.0 * dusk

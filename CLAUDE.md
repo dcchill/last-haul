@@ -1,5 +1,7 @@
 > **Visual authority** · [Grounded survival realism](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) applies to all future work. Start with the [approved Woodlands captures](Documentation/Woodlands/README.md). Previous Eden, low-poly and retro briefs are historical. Preserve unrelated content and gameplay.
 
+> Use the **revised [Station 07 captures](Documentation/Woodlands/station07/README.md)** as the detail standard for buildings, interiors, furniture, equipment and props. Open the closest revised view before modelling or writing a generator or asset prompt. Specify how the object is built, what gets handled, where wear collects and what the player sees up close. Adapt those details to the local setting. Check the result in Godot from the approach and the nearest playable view.
+
 # CLAUDE.md
 
 > **Production scope** · Everglades is the primary extraction map. Woodlands is deployable for exploration. Perimeter, Terminal and Eidolon remain frozen. Verify availability through Raid.ZONE_STATES and follow [production policy](Documentation/EVERGLADES_FIRST.md).

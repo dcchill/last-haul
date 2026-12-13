@@ -1,5 +1,7 @@
 # Last Haul · Woodlands
 
+See the [settlement gallery](settlement/README.md) for Main Street, Cove Farm and the backcountry buildings. The [Station 07 detailing pass](station07/README.md) covers the dispatch office, first-person walkthrough and performance results. The original showcase below remains available for comparison.
+
 Open the [interactive comparison](compare.html) locally to drag across twelve pairs of unedited Godot captures. The screenshots below also work in a Markdown viewer.
 
 | Original | Revised |

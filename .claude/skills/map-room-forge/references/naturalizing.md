@@ -20,7 +20,7 @@ Randomness alone reads as noise. Add cause:
 - **Rhythm breaks**: in a row of five lockers, leave one open, one fallen, one gap
 - **Restraint**: keep one clean surface so the mess reads
 
-Keep machinery and built-ins aligned with their supports. Match the [Woodlands interior](../../../../Documentation/Woodlands/after/office.jpg) for use, scale and clutter. Keep circulation clear and batch repeated details.
+Keep machinery and built-ins aligned with their supports. Match the [Woodlands interior](../../../../Documentation/Woodlands/station07/after-office.jpg) for use, scale and clutter. Keep circulation clear and batch repeated details.
 
 ## Check afterwards
 

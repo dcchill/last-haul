@@ -1,0 +1,41 @@
+﻿	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var err := doc.append_from_file(folder.path_join("study.glb"),state)
+	if err != OK:
+		print("FAILED ",err)
+		get_tree().quit(1)
+		return
+	var art := doc.generate_scene(state) as Node3D
+	var old := WeaponModels.build("ak47")
+	cam.near = 0.02
+	for obj in [old,art]:
+		cam.add_child(obj)
+		obj.visible = false
+		var box := AABB()
+		var first := true
+		if obj == art:
+			obj.rotation.y = PI/2
+		for m in obj.find_children("*","MeshInstance3D",true,false):
+			var bb: AABB = (cam.global_transform.affine_inverse()*m.global_transform)*m.get_aabb()
+			box = bb if first else box.merge(bb)
+			first = false
+		print("BOUNDS ",box)
+		obj.position = Vector3(.16,-.19,-.44)-box.get_center()
+	for key in ["forest","office","verge"]:
+		var v: Array = VIEWS[key]
+		cam.position = Vector3(v[0],terrain.height_at(v[0],v[1])+v[2],v[1])
+		cam.look_at(Vector3(v[3],v[5],v[4]))
+		raid.zone.grade.snap()
+		for obj in [old,art]:
+			var label: String = key+("_old" if obj==old else "_new")
+			obj.visible = true
+			if key=="verge":
+				obj.rotate_y(1.4)
+				obj.position = Vector3(0,-.07,-.66)+Basis(Vector3.UP,1.4)*(obj.position-Vector3(.16,-.19,-.44))
+			await settle(190)
+			await measure(label)
+			save(folder,label)
+			obj.visible = false
+	get_tree().quit()
+
+

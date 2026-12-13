@@ -26,6 +26,41 @@ func test_grade_within_limit() -> void:
 				worst = maxf(worst, absf(pts[i + 1].y - pts[i].y) / run - limit[r.cls])
 	t.check(worst <= 0.0, "no segment is steeper than its class allows (excess %.3f)" % worst)
 
+func test_north_climb_meets_valley_lane() -> void:
+	var net := RoadNetwork.load_default()
+	var terrain := DemTerrain.new()
+	terrain.load_data()
+	# The survey is 251 m here. An infeasible climb used to raise the junction
+	# to 283 m and disconnect the lane to the southeast.
+	var junction := -1
+	for i in net.nodes.size():
+		var node := net.nodes[i]
+		if Vector2(node.x, node.z).distance_to(Vector2(-505, -1152)) < 2.0:
+			junction = i
+			break
+	t.check(junction >= 0 and absf(net.nodes[junction].y - 251.0) < 3.0, "junction follows the valley floor")
+	var exits: Array[Vector2] = []
+	var highest_bank := 0.0
+	for r in net.roads:
+		if r.a != junction and r.b != junction:
+			continue
+		var pts: PackedVector3Array = r.pts
+		var end := pts[-1] if r.a == junction else pts[0]
+		exits.append(Vector2(end.x, end.z).round())
+		# Sample beyond the 16 m terrain blend. A hillside can fall away on
+		# one side, but a tall drop on both sides indicates an artificial ridge.
+		for i in range(1, pts.size() - 1):
+			var p := pts[i]
+			var along := pts[i + 1] - pts[i - 1]
+			var side := Vector3(-along.z, 0, along.x).normalized() * 24.0
+			var left := terrain.height_at(p.x - side.x, p.z - side.z)
+			var right := terrain.height_at(p.x + side.x, p.z + side.z)
+			highest_bank = maxf(highest_bank, p.y - maxf(left, right))
+	t.eq(exits.size(), 3, "both paved approaches and the valley lane meet")
+	t.check(Vector2(-333, -1039) in exits, "the climb connects to the southeast lane")
+	t.check(highest_bank < 6.0, "no raised causeway (highest bank %.1f m)" % highest_bank)
+	terrain.free()
+
 func test_nearest_and_ribbon() -> void:
 	var net := RoadNetwork.load_default()
 	var p: Vector3 = net.roads[0].pts[net.roads[0].pts.size() / 2]

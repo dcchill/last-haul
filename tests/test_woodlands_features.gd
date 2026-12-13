@@ -79,6 +79,17 @@ func test_station_footpath_and_survey_network() -> void:
 	while not raid.started:
 		await t.get_tree().process_frame
 	var zone: ZoneWoodlands = raid.zone
+	var office := zone.get_node("Station07/DispatchOffice")
+	for part in ["workstation", "chair", "lockers", "shell", "shade"]:
+		var mesh := office.get_node_or_null(part) as MeshInstance3D
+		t.check(mesh != null, "Station 07 imported "+part)
+		if not mesh:
+			continue
+		if part == "shade":
+			t.eq(mesh.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "shadow proxy hidden")
+		else:
+			for slot in mesh.mesh.get_surface_count():
+				t.check(mesh.get_surface_override_material(slot) != null, "station finish bound on "+part)
 	t.eq(zone.extractions.size(), 0, "the survey office is not an exit")
 	t.eq(zone.containers.size(), 0, "set dressing does not spawn loot")
 	t.eq(zone.enemy_spawns.size(), 0, "Woodlands remains unpopulated")
@@ -114,3 +125,60 @@ func test_station_footpath_and_survey_network() -> void:
 		await t.get_tree().physics_frame
 	t.check(p.position.z<DemTerrain.OFFICE.z+2.0,"back wall blocks player")
 	raid.free()
+
+func test_settlement_routes() -> void:
+	Profile.new_profile()
+	var raid := Raid.new()
+	raid.headless_test = true
+	raid.setup(Raid.roll_conditions(1, [], "woodlands"))
+	t.add_child(raid)
+	while not raid.started:
+		await t.get_tree().process_frame
+	var zone: ZoneWoodlands = raid.zone
+	var lots := zone.get_node("Settlements")
+	t.eq(lots.get_child_count(),26,"Woodlands settlement count")
+	var p := raid.player
+	p.intent_override = DPMIntent.new()
+	var accessible := 0
+	for lot in lots.get_children():
+		var clear := true
+		for i in range(-ceili(lot.w),ceili(lot.w)+1):
+			for j in range(-ceili(lot.d),ceili(lot.d)+1):
+				var pt: Vector3 = lot.to_global(Vector3(i,0,j))
+				var feature := zone.terrain.feature_at(pt.x,pt.z)
+				clear = clear and maxf(feature.x,feature.y)<0.5 and lot.land(i,j)<0
+		t.check(clear,"dry footprint above ground and off road at "+lot.title)
+		if not lot.ruin:
+			t.check(zone.terrain.plot_at(Vector2(lot.position.x,lot.position.z),true),"clear floor at "+lot.title)
+		if not lot.opened:
+			continue
+		accessible += 1
+		var approach: Vector3 = lot.to_global(Vector3(0,0,lot.d+4.6))
+		approach.y = zone.terrain.height_at(approach.x,approach.z)+0.25
+		zone.terrain._ensure_solid(approach,1,100)
+		p.global_position = approach
+		p.velocity = Vector3.ZERO
+		p._yaw = lot.rotation.y
+		await _walk(p,lot,lot.d-1.1,0.0)
+		zone.update_visited(p.position)
+		t.check(zone.current_building>=0 and zone.map_data.buildings[zone.current_building].name==lot.title,"visit "+lot.title)
+		if lot.home:
+			p.global_position = lot.to_global(Vector3(4.78,0.12,3.92))
+			p.velocity = Vector3.ZERO
+			await _walk(p,lot,-3.58,3.0)
+	t.eq(accessible,8,"open interiors")
+	raid.free()
+
+func _walk(p,lot,target: float,height: float) -> void:
+	for i in 18:
+		await t.get_tree().physics_frame
+	p.intent_override.move = Vector2(0,-1)
+	for i in 220:
+		await t.get_tree().physics_frame
+		if lot.to_local(p.position).z < target:
+			break
+	p.intent_override.move = Vector2.ZERO
+	for i in 20:
+		await t.get_tree().physics_frame
+	var local: Vector3 = lot.to_local(p.position)
+	t.check(p.is_on_floor() and local.z<target and absf(local.y-height)<0.05,"walk "+lot.title+" floor "+str(height)+" reached "+str(local))

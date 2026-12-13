@@ -3,7 +3,7 @@ name: last-haul-humans
 description: Creates and upgrades Last Haul human models (scavs, bosses, players) and their worn gear in grounded survival realism with natural anatomy, physical materials and recognizable silhouettes, verified in Godot. Use for any new or reworked human, scav, boss, mask, headgear, chest rig or backpack, for "update the scavs", and for prompts for these.
 ---
 
-**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 # Last Haul humans
 

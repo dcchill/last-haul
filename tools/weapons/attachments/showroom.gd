@@ -283,6 +283,8 @@ func _present(row: Dictionary, host: String, view: int) -> void:
 				var separation := (model_box.size.y + reference_box.size.y) * .32 + .045
 				model.position = Vector3.UP * separation - model_box.get_center()
 				original.position = Vector3.DOWN * separation - reference_box.get_center()
+	for instance: MeshInstance3D in stage.find_children("*", "MeshInstance3D", true, false):
+		WeaponModels.EquipmentSurface.apply(instance)
 	var bounds := _bounds(stage)
 	var span := maxf(0.025, bounds.size[bounds.size.max_axis_index()])
 	var target := bounds.get_center()
@@ -400,13 +402,27 @@ func _validate() -> void:
 func _capture(batch: String) -> void:
 	DisplayServer.window_set_size(Vector2i(512, 384))
 	for row: Dictionary in rows:
-		if row.batch != batch or row.model == null:
+		if (batch != "all" and row.batch != batch) or row.model == null:
 			continue
 		var host: String = "M4" if row.platforms[0] == "Universal" else row.platforms[0]
 		if row.id.ends_with("/compact_smg_suppressor"):
 			host = "SMG"
-		var path := "res://tools/weapons/attachments/previews/%s/%s/" % [batch, row.id.get_slice("/", 1)]
+		var path := "res://tools/weapons/attachments/previews/%s/%s/" % [row.batch, row.id.get_slice("/", 1)]
 		DirAccess.make_dir_recursive_absolute(path)
+		var sheet := Image.create(1024, 768, false, Image.FORMAT_RGB8)
+		for i in 4:
+			_light(i == 3)
+			_present(row, host, [0, 1, 5, 2][i])
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var shot := get_viewport().get_texture().get_image()
+			shot.convert(Image.FORMAT_RGB8)
+			shot.resize(512, 384, Image.INTERPOLATE_LANCZOS)
+			sheet.blit_rect(shot, Rect2i(0, 0, 512, 384), Vector2i(i % 2 * 512, i / 2 * 384))
+		if sheet.save_jpg(path + "views.jpg", 0.94) != OK:
+			push_error("Could not save preview for " + row.id)
+			get_tree().quit(1)
+			return
 		var weapons := [host, "M16"] if row.batch == "E" else [host]
 		for weapon: String in weapons:
 			var suffix := "_m16" if row.batch == "E" and weapon == "M16" else ""

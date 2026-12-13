@@ -3,7 +3,7 @@ extends RefCounted
 ## Batches decorative props into MultiMeshInstance3D nodes per kind and grid cell.
 ## Each prop keeps its own collision (merged into one StaticBody3D per kind and
 ## cell) so navigation, cover and ballistics match what is drawn. Small props
-## fade out at short range, large ones stay visible.
+## go at short range, each by its own distance (DistanceFade); large ones stay visible.
 
 var zone: Node3D
 var _groups: Dictionary = {}   # key -> {kind, xforms: Array[Transform3D], solid: Array[bool]}
@@ -59,21 +59,24 @@ func flush() -> void:
 		var g: Dictionary = _groups[key]
 		var e := Props.entry(g.kind)
 		var mesh: ArrayMesh = e.mesh
+		var box := mesh.get_aabb()
+		var vr := vis_range(box)
+		var gone := DistanceFade.band(vr)
+		if e.has("lod"):
+			gone = Vector2(TreeModels.LOD_RANGE - TreeModels.LOD_BLEND, TreeModels.LOD_RANGE)
+		if gone.y > 0.0:
+			mesh = DistanceFade.mesh(mesh, Vector2.ZERO, gone)
 		var mmi := _instances(mesh, g.xforms)
 		mmi.name = "Batch_" + key.replace("|", "_").replace("-", "m")
-		var vr := vis_range(mesh.get_aabb())
-		if vr > 0.0:
-			mmi.visibility_range_end = vr
-			mmi.visibility_range_end_margin = 8.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if gone.y > 0.0:
+			DistanceFade.reach(mmi, box, g.xforms, Vector2.ZERO, gone)
 		if e.has("lod"):
-			var far := _instances(e.lod, g.xforms)
+			# The distant tree is all there before the full one starts to go.
+			var come := Vector2(gone.x - TreeModels.LOD_BLEND, gone.x)
+			var far := _instances(DistanceFade.mesh(e.lod, come, Vector2.ZERO), g.xforms)
 			far.name = "Lod_" + mmi.name.substr(6)
-			far.visibility_range_begin = TreeModels.LOD_RANGE
-			far.visibility_range_begin_margin = 4.0
+			DistanceFade.reach(far, e.lod.get_aabb(), g.xforms, come, Vector2.ZERO)
 			far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = TreeModels.LOD_RANGE
-			mmi.visibility_range_end_margin = 4.0
 			zone.add_child(far)
 		if not e.info.shadow:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

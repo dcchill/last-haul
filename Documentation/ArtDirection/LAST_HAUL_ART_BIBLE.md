@@ -1,11 +1,11 @@
 # Last Haul art bible · Grounded survival realism
 
-**Version 5 · Approved 12 December 2026.** The [finished Woodlands map](../Woodlands/README.md) sets the project-wide visual standard for all future work. Open the [comparison viewer](../Woodlands/compare.html) and use the revised side. The images below are actual Godot frames.
+**Version 5 · Approved 12 December 2026.** The [finished Woodlands map](../Woodlands/README.md) sets the project-wide visual standard for all future work. Use the [Woodlands comparison](../Woodlands/compare.html) for terrain, vegetation and atmospheric depth. The revised [Station 07 gallery](../Woodlands/station07/README.md) supersedes the earlier office and checkpoint views for built assets. The images below are actual Godot frames.
 
 | First-person scale and forest depth | Infrastructure and interior light |
 |---|---|
-| ![Northwest Ridge](../Woodlands/after/deployment.jpg) | ![The checkpoint](../Woodlands/after/verge.jpg) |
-| ![Ferns at ground level](../Woodlands/after/understory.jpg) | ![The dispatch desk](../Woodlands/after/office.jpg) |
+| ![Northwest Ridge](../Woodlands/after/deployment.jpg) | ![The checkpoint](../Woodlands/station07/after-verge.jpg) |
+| ![Ferns at ground level](../Woodlands/after/understory.jpg) | ![Station 07 interior](../Woodlands/station07/after-office.jpg) |
 
 ## Authority and scope
 
@@ -32,6 +32,17 @@ Block out in metres. Design a functional footprint with foundations, support, dr
 Give everyday objects a recognizable purpose. Signal industrial, corporate and medical equipment through fabrication, finishes and labeling. Spend detail on player-facing silhouettes and handled surfaces. Check the first-person view, third-person view and inventory image where relevant. Preserve the model's existing gameplay interfaces.
 
 Track condition separately from contamination. Use preserved, dusty, weathered, reclaimed or structurally damaged variants. Give corrosion, stains, faded paint, plant growth, abandoned supplies and repairs a cause. Avoid repeated grime stamps. Keep a few maintained or sheltered surfaces so deterioration has contrast.
+
+### Station 07 detail standard
+
+Use these revised frames to judge new models, procedural assets, prompts and replacements. Carry the level of craftsmanship into each location. Choose objects, finishes and signs that belong to its occupants.
+
+* [Doorway](../Woodlands/station07/after-door.jpg) and [player view](../Woodlands/station07/after-entered.jpg) ? Check the silhouette and route first. Give frames depth, show how fixtures attach and connect utilities to plausible sources. Keep controls, sightlines and usable space clear.
+* [Desk](../Woodlands/station07/after-desk.jpg) ? Model details that change the outline, catch light or cast a visible shadow. Examples include drawer gaps, rolled edges, pivots, handles and cable connections. Use mapped surface detail for fine grain, stitching, print and scratches. A textured block alone is unfinished when the player can inspect its construction.
+* [Lockers](../Woodlands/station07/after-lockers.jpg) ? Distinguish painted metal, exposed steel, fabric, wood and plastic through texture scale, normals and roughness. Place chips at latches, scuffs near the floor and leaks below seams. Keep sheltered surfaces cleaner. Avoid repeating one grime mask across materials.
+* [Room](../Woodlands/station07/after-office.jpg) ? Arrange a few related objects around a task. Vary documents and labels by function. Allow room to work and walk. Keep HELIX markings and contamination specific to the story.
+
+Review the approach and the closest playable view in Godot under the location?s normal lighting and a contrasting condition. Keep fine detail stable in motion. Use measured frame cost to choose batching, shadow detail and LODs.
 
 ## Characters, infection and effects
 

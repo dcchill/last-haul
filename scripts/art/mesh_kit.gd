@@ -10,6 +10,8 @@ extends RefCounted
 var _surfaces: Dictionary = {}
 var _stack: Array[Transform3D] = []
 var xform := Transform3D.IDENTITY
+# Opt in only for drawn world props. Other builders keep their authored edges.
+var prop_detail := false
 
 func push(t: Transform3D) -> void:
 	_stack.append(xform)
@@ -84,6 +86,8 @@ func box(mat: String, center: Vector3, size: Vector3, chamfer := 0.0, rot_deg :=
 	if rotated:
 		push_at(center, rot_deg)
 		center = Vector3.ZERO
+	if prop_detail and chamfer == 0.0 and size[size.min_axis_index()] >= 0.012 and size[size.max_axis_index()] >= 0.085:
+		chamfer = minf(0.0025, size[size.min_axis_index()] * 0.09)
 	var h := size * 0.5
 	var c := minf(chamfer, minf(h.x, minf(h.y, h.z)) * 0.95)
 	if c <= 0.0001:
@@ -158,6 +162,8 @@ func _chamfer_box(mat: String, o: Vector3, h: Vector3, c: float) -> void:
 func tube(mat: String, a: Vector3, b: Vector3, r0: float, r1 := -1.0, sides := 8, caps := true, twist := 0.0) -> void:
 	if r1 < 0.0:
 		r1 = r0
+	if prop_detail and sides >= 8 and minf(r0, r1) >= 0.006:
+		sides = maxi(sides, 12 if maxf(r0, r1) < 0.045 else 20)
 	var axis := b - a
 	var length := axis.length()
 	if length < 0.0001:

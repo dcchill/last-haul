@@ -1,14 +1,27 @@
 extends RefCounted
 ## Mesh library shared across all vegetation tiles. Dimensions precede the DEM's tree scale.
+## Every material fades by each plant's own distance (DistanceFade).
 const ROOT := "res://assets/terrain/cove/"
 const LEAF := preload("res://shaders/cove_foliage.gdshader")
+## The distant tree appears over this many metres, then the full one goes over as many.
+const BLEND := 10.0
 var rng := RandomNumberGenerator.new()
 var bark := StandardMaterial3D.new()
 var trees := []
 var ground := []
 var _materials := {}
+# Where each group of plants comes and goes: [near, far] for DistanceFade.
+var _full_tree: Array
+var _far_tree: Array
+var _ground: Array
+var _solid_ground: Array
 
-func _init(reach: float) -> void:
+## Ground plants are gone at `reach`, full trees at `swap` and distant ones at `limit`.
+func _init(reach: float, swap: float, limit: float) -> void:
+	_full_tree = [Vector2.ZERO,Vector2(swap-BLEND,swap)]
+	_far_tree = [Vector2(swap-BLEND*2,swap-BLEND),Vector2(limit-50,limit)]
+	_ground = [Vector2.ZERO,Vector2(reach*0.5,reach)]
+	_solid_ground = [Vector2.ZERO,Vector2(reach*0.72,reach)]
 	rng.seed = 1167
 	bark.albedo_texture = load(ROOT+"pine.jpg")
 	bark.normal_enabled = true
@@ -19,18 +32,30 @@ func _init(reach: float) -> void:
 	bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	for kind in 4:
 		trees.append([_tree(kind), _distant(kind)])
-	ground = [_tuft(reach), _fern(reach), _shrub(reach), _snag(false), _snag(true), _stone(), _sapling(reach)]
+	ground = [_tuft(), _fern(), _shrub(), _snag(false), _snag(true), _stone(), _sapling()]
 
-func _leaf(name: String, reach := 0.0) -> Material:
-	if not _materials.has(name):
+func _bark(fade: Array) -> Material:
+	if not _materials.has(fade):
+		_materials[fade] = DistanceFade.build(bark,fade[0],fade[1])
+	return _materials[fade]
+
+func _leaf(name: String, fade: Array) -> Material:
+	var key := [name,fade]
+	var grows := fade == _ground
+	if not _materials.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = LEAF
 		m.set_shader_parameter("leaves",load(ROOT+name+".png"))
-		m.set_shader_parameter("reach",reach)
-		m.set_shader_parameter("wind",0.024 if reach else 0.012)
+		m.set_shader_parameter("fade_near",fade[0])
+		m.set_shader_parameter("fade_far",fade[1])
+		m.set_shader_parameter("fade_grow",float(grows))
+		m.set_shader_parameter("wind",0.024 if grows else 0.012)
 		m.set_shader_parameter("threshold",0.25 if name == "sedge" else 0.36)
-		_materials[name] = m
-	return _materials[name]
+		if fade == _far_tree:
+			m.set_shader_parameter("match_span",Vector2(fade[0].y,fade[0].y*2.2))
+			m.set_shader_parameter("match_tone",0.75)
+		_materials[key] = m
+	return _materials[key]
 
 func _surface(m: Material) -> SurfaceTool:
 	var st := SurfaceTool.new()
@@ -73,8 +98,8 @@ func _radial(angle: float) -> Vector3:
 	return Vector3(cos(angle),0,sin(angle))
 
 func _tree(kind: int) -> Mesh:
-	var trunk := _surface(bark)
-	var bough := _surface(_leaf("bough"))
+	var trunk := _surface(_bark(_full_tree))
+	var bough := _surface(_leaf("bough",_full_tree))
 	var h: float = [11.5,15.2,8.2,9.6][kind]
 	var base: float = [0.19,0.37,0.09,0.5][kind]
 	var lean := _radial(rng.randf()*TAU)*rng.randf_range(0.08,0.48)
@@ -115,26 +140,26 @@ func _tree(kind: int) -> Mesh:
 
 func _distant(kind: int) -> Mesh:
 	if kind == 3:
-		var stem := _surface(bark)
+		var stem := _surface(_bark(_far_tree))
 		_tube(stem,Vector3.DOWN*0.3,Vector3.UP*9.6,0.24,0.035,4)
 		stem.generate_tangents()
 		return stem.commit()
-	var st := _surface(_leaf("crown1" if kind == 1 else "crown0"))
+	var st := _surface(_leaf("crown1" if kind == 1 else "crown0",_far_tree))
 	var h: float = [11.8,15.5,8.5][kind]
 	for i in 3:
 		_card(st,Vector3.DOWN*0.2,Vector3.UP*h,_radial(i*PI/3)*5.2,Vector3.UP,Color(0.5,0.58,0.51))
 	return st.commit()
 
-func _tuft(reach: float) -> Mesh:
-	var st := _surface(_leaf("sedge",reach))
+func _tuft() -> Mesh:
+	var st := _surface(_leaf("sedge",_ground))
 	for i in 4:
 		var dir := _radial(i*2.4)
 		var at := dir*0.15+Vector3.DOWN*0.06
 		_card(st,at,at+dir*0.12+Vector3.UP*rng.randf_range(0.44,0.69),dir.cross(Vector3.UP)*0.92,Vector3.UP+dir*0.4,Color.WHITE)
 	return st.commit()
 
-func _sapling(reach: float) -> Mesh:
-	var st := _surface(_leaf("bough",reach))
+func _sapling() -> Mesh:
+	var st := _surface(_leaf("bough",_ground))
 	for i in 36:
 		var t := i/36.0
 		var dir := _radial(i*2.4)
@@ -143,8 +168,8 @@ func _sapling(reach: float) -> Mesh:
 		_card(st,at,tip,dir.cross(Vector3.UP)*(2.1-1.29*t),Vector3.UP+dir,Color(0.65,0.79,0.68))
 	return st.commit()
 
-func _fern(reach: float) -> Mesh:
-	var st := _surface(_leaf("fern",reach))
+func _fern() -> Mesh:
+	var st := _surface(_leaf("fern",_ground))
 	for i in 11:
 		var dir := _radial(i*2.4)
 		var tip := dir*rng.randf_range(0.31,0.78)+Vector3.UP*rng.randf_range(0.22,0.69)
@@ -161,8 +186,8 @@ func _fern(reach: float) -> Mesh:
 					st.add_index(first+2*j+index)
 	return st.commit()
 
-func _shrub(reach: float) -> Mesh:
-	var st := _surface(_leaf("bough",reach))
+func _shrub() -> Mesh:
+	var st := _surface(_leaf("bough",_ground))
 	for i in 31:
 		var dir := _radial(i*2.4)
 		var tip := dir*rng.randf_range(0.22,0.83)+Vector3.UP*rng.randf_range(0.42,1.32)
@@ -170,7 +195,7 @@ func _shrub(reach: float) -> Mesh:
 	return st.commit()
 
 func _snag(logged: bool) -> Mesh:
-	var st := _surface(bark)
+	var st := _surface(_bark(_solid_ground))
 	if logged:
 		_tube(st,Vector3(-1.1,0.09,0),Vector3(1.25,0.09,0.16),0.16,0.094,8)
 		_tube(st,Vector3(-1.1,0.09,0),Vector3(-1.11,0.09,0),0.16,0.001,8,1.4)
@@ -198,5 +223,5 @@ func _stone() -> Mesh:
 	mat.albedo_texture = load("res://assets/materials/gravel/gravel_albedo.jpg")
 	mat.albedo_color = Color(0.75,0.72,0.67)
 	mat.roughness = 0.96
-	mesh.surface_set_material(0,mat)
+	mesh.surface_set_material(0,DistanceFade.build(mat,_solid_ground[0],_solid_ground[1]))
 	return mesh

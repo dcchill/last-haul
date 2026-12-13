@@ -3,7 +3,7 @@ name: last-haul-props
 description: Batch-first production, adaptation, rematerialing and validation of Last Haul hard-surface props, furniture, fixtures and architecture modules in grounded survival realism. Use before modelling, for asset discovery, prop families, damage variants, material reworks, or prop prompts. Respects existing Blender and Godot kit constraints. Use last-haul-humans for human gear.
 ---
 
-**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 # Last Haul Props — Batch Production
 

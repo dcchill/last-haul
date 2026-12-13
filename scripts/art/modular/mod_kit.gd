@@ -130,13 +130,21 @@ func handle(style: String, c: Vector3, axis_y := true) -> void:
 	match style:
 		"bar":
 			var h := 0.14
+			# Dense drawer banks and instrument benches use pressed pulls.
+			if f("columns", 1) * f("drawers", 0) > 8 or s("frame", "") == "cupboard":
+				for sign_x in [-1.0, 1.0]:
+					box("steel", c + along * sign_x * 0.056 + Vector3.BACK * 0.009, Vector3(0.016, 0.016, 0.018))
+				box("steel", c + Vector3.BACK * 0.023, along * h + (Vector3.ONE - along) * 0.016)
+				return
 			for k in [-1.0, 1.0]:
-				box("steel", c + along * k * h * 0.4 + Vector3(0, 0, 0.009), Vector3(0.016, 0.016, 0.018))
-			box("steel", c + Vector3(0, 0, 0.023), along * h + (Vector3.ONE - along) * 0.016)
+				var mount: Vector3 = c + along * k * h * 0.4
+				mk.cyl("steel", mount + Vector3.BACK * 0.002, 0.013, 0.004, 10, Vector3.BACK)
+				mk.tube("steel", mount + Vector3.BACK * 0.004, mount + Vector3.BACK * 0.023, 0.007, 0.006, 8, false)
+			box("steel", c + Vector3(0, 0, 0.023), along * h + (Vector3.ONE - along) * 0.016, 0.004)
 		"knob":
-			mk.cyl("brass", c + Vector3(0, 0, 0.016), 0.017, 0.032, 8, Vector3.BACK)
+			mk.cyl("brass", c + Vector3(0, 0, 0.016), 0.017, 0.032, 16, Vector3.BACK)
 		"lever":
-			mk.cyl("steel_dark", c + Vector3(0, 0, 0.012), 0.028, 0.024, 8, Vector3.BACK)
+			mk.cyl("steel_dark", c + Vector3(0, 0, 0.012), 0.028, 0.024, 16, Vector3.BACK)
 			box("steel", c + Vector3(0, -0.045, 0.032), Vector3(0.022, 0.11, 0.014), 0.004)
 		"keypad":
 			box("polymer", c + Vector3(0, 0, 0.011), Vector3(0.075, 0.12, 0.022), 0.006)

@@ -27,11 +27,19 @@ const ROAD_DRAW := 0.02
 
 const TREE_CELL := 8.0
 const TREE_TILE := 64.0
+## Tile of full-detail trees, smaller so that few are drawn for nothing.
+const FULL_TILE := 48.0
 const TREE_FULL := 130.0
-const TREE_RANGE := 450.0
+const TREE_RANGE := 470.0
 const GRASS_CELL := 0.54
 const GRASS_TILE := 16.0
 const GRASS_RANGE := 48.0
+## Tiles are built this much before anything in them can show, by at most MAX_JOBS
+## workers per layer.
+const PREFETCH := 6.0
+const MAX_JOBS := 4
+## No plant or tree is scaled up by more than this.
+const MAX_SCALE := 2.1
 ## Nothing grows this close to a pinned position.
 const CLEARING := 7.0
 ## Stream water: metres over the carved bed, chunk size, and how far it is drawn.
@@ -62,8 +70,11 @@ var _built_lock := Mutex.new()
 
 var _solid := {}  # Vector2i -> Node3D
 var _pins: Array[Vector3] = []
-var _trees := {}  # Vector2i -> Node3D
-var _grass := {}  # Vector2i -> Node3D
+# Vegetation by layer: "tiles" holds Vector2i -> Node3D, "jobs" the tiles being scattered
+# on worker threads, Vector2i -> [task, result].
+var _trees := {"tiles": {}, "jobs": {}}
+var _full_trees := {"tiles": {}, "jobs": {}}
+var _grass := {"tiles": {}, "jobs": {}}
 var _tree_kinds: Array = []  # [full mesh, distant mesh]
 var _plants
 var rain := 0.0
@@ -73,6 +84,38 @@ var _reach := GRASS_RANGE
 var _noise := FastNoiseLite.new()
 const OFFICE := Vector3(-202.46,374.24,-2238.4)
 const YARD := Rect2(-206.5,-2242.0,8.0,7.0)
+
+# Index reservations by tile so distant vegetation never scans the whole map.
+var _plots := {}
+var _regrowth := {}
+
+func add_regrowth(point: Vector2, kind: int, scale_factor: float, angle: float) -> void:
+	var axes := Basis(Vector3.UP,angle).scaled(Vector3.ONE*scale_factor)
+	var base := Vector3(point.x,height_at(point.x,point.y)-0.04,point.y)
+	var tile := Vector2i((point/GRASS_TILE).floor())
+	if not _regrowth.has(tile):
+		_regrowth[tile] = []
+	_regrowth[tile].append([point,kind,Transform3D(axes,base)])
+
+func reserve_plot(rect: Rect2, trees_only := false) -> void:
+	var start := Vector2i((rect.position / 64).floor())
+	var end := Vector2i((rect.end / 64).floor())
+	for i in range(start.x,end.x+1):
+		for j in range(start.y,end.y+1):
+			var cell := Vector2i(i,j)
+			if not _plots.has(cell):
+				_plots[cell] = [[],[]]
+			_plots[cell][0].append(rect)
+			if not trees_only:
+				_plots[cell][1].append(rect)
+
+func plot_at(point: Vector2, grass := false) -> bool:
+	var cell := Vector2i((point / 64).floor())
+	if _plots.has(cell):
+		for rect: Rect2 in _plots[cell][int(grass)]:
+			if rect.has_point(point):
+				return true
+	return false
 
 func _ready() -> void:
 	load_data()
@@ -85,6 +128,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_finish_task()
+	for layer in [_trees, _full_trees, _grass]:
+		_finish_jobs(layer)
 
 ## Reads the height grid. Safe to call again.
 func load_data() -> void:
@@ -169,9 +214,7 @@ func prime(positions: Array[Vector3]) -> void:
 	for p in positions:
 		_ensure_solid(p, 1, 100)
 	_ensure_solid(at, SOLID_RING, 100)
-	_stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1000)
-	_stream(_grass, at, GRASS_TILE, _reach, _make_grass, 1000)
-	_update_tree_detail(at)
+	_stream_plants(at, true)
 
 func _process(_dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
@@ -188,10 +231,7 @@ func _process(_dt: float) -> void:
 	_streamed_at = Vector2.INF
 	_ensure_solid(at, 1, 100)
 	_ensure_solid(at, SOLID_RING, 1)
-	var trees_ready := _stream(_trees, at, TREE_TILE, TREE_RANGE, _make_trees, 1)
-	var grass_ready := _stream(_grass, at, GRASS_TILE, _reach, _make_grass, 1)
-	_update_tree_detail(at)
-	if trees_ready and grass_ready and _solid_ready(at):
+	if _stream_plants(at) and _solid_ready(at):
 		_streamed_at = here
 
 func _solid_ready(at: Vector3) -> bool:
@@ -561,25 +601,110 @@ func _water_strip(chunks: Dictionary, run: Array[Vector3], half: float) -> void:
 
 # ------------------------------------------------------------------ vegetation
 
-## Keeps the tiles within `reach` of `at`, making at most `budget` new ones.
-func _stream(tiles: Dictionary, at: Vector3, size: float, reach: float, make: Callable, budget: int) -> bool:
+## Where a tile has to be built: far enough out that nothing in it shows yet, whatever
+## corner it stands in, with time to spare for the workers.
+static func _load_reach(size: float, shown: float) -> float:
+	return shown + size * 0.7072 + PREFETCH
+
+## Keeps the tiles of `layer` around `at`. `plan` scatters a tile's instances on a worker
+## thread (see _planned); `dress` then sets up each
+## node on this one. Plants fade by their own distance, and all of a tile's are still
+## hidden when it is built or dropped, so tiles never show as such. With `wait` the
+## tiles are all there on return; otherwise returns whether they are.
+func _stream(layer: Dictionary, at: Vector3, size: float, shown: float, plan: Callable, dress: Callable, wait := false) -> bool:
+	_load_meshes()
+	var tiles: Dictionary = layer.tiles
+	var jobs: Dictionary = layer.jobs
 	var here := Vector2(at.x, at.z)
+	var reach := _load_reach(size, shown)
 	var mid := Vector2i((here / size).floor())
 	var n := ceili(reach / size)
+	var missing: Array[Vector2i] = []
 	for dz in range(-n, n + 1):
 		for dx in range(-n, n + 1):
 			var k := mid + Vector2i(dx, dz)
-			if budget <= 0 or tiles.has(k) or here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) > reach:
-				continue
-			var node: Node3D = make.call(Rect2(Vector2(k) * size, Vector2(size, size)))
-			add_child(node)
-			tiles[k] = node
-			budget -= 1
+			if not tiles.has(k) and not jobs.has(k) and here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) <= reach:
+				missing.append(k)
+	# Nearest first, which matters after a jump such as a respawn.
+	missing.sort_custom(func(a, b): return (a - mid).length_squared() < (b - mid).length_squared())
+	for k in missing:
+		if jobs.size() >= MAX_JOBS and not wait:
+			break
+		var out := []
+		var area := Rect2(Vector2(k) * size, Vector2(size, size))
+		jobs[k] = [WorkerThreadPool.add_task(func(): out.append(plan.call(area))), out]
+	var ready := missing.all(func(k): return jobs.has(k))
+	var budget := 2
+	for k: Vector2i in jobs.keys():
+		if not wait and (budget <= 0 or not WorkerThreadPool.is_task_completed(jobs[k][0])):
+			continue
+		WorkerThreadPool.wait_for_task_completion(jobs[k][0])
+		tiles[k] = _raise(Rect2(Vector2(k) * size, Vector2(size, size)), jobs[k][1][0], dress, shown)
+		jobs.erase(k)
+		budget -= 1
 	for k in tiles.keys():
-		if here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) > reach + size:
+		if here.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * size) > reach + size * 0.5:
 			tiles[k].queue_free()
 			tiles.erase(k)
-	return budget > 0
+	return ready and jobs.is_empty()
+
+func _finish_jobs(layer: Dictionary) -> void:
+	for job: Array in layer.jobs.values():
+		WorkerThreadPool.wait_for_task_completion(job[0])
+	layer.jobs.clear()
+
+## A tile's node from its planned groups. Until something in a group can show, the engine
+## skips it: its range is measured to the middle of the group, so it reaches `shown`
+## past the farthest plant.
+func _raise(area: Rect2, groups: Array, dress: Callable, shown: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = _middle(area)
+	for group: Array in groups:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.instance_count = group[1].size() / 12
+		mm.buffer = group[1]
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		dress.call(mmi, group[0])
+		var box := mm.mesh.get_aabb()
+		var size := maxf(box.position.length(), box.end.length()) * MAX_SCALE
+		mmi.visibility_range_end = shown + group[2] + size
+		root.add_child(mmi)
+	add_child(root)
+	return root
+
+func _middle(area: Rect2) -> Vector3:
+	var centre := area.get_center()
+	return Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
+
+## Transforms as a MultiMesh buffer holds them, relative to `offset`.
+static func _pack(xforms: Array, offset: Vector3) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(xforms.size() * 12)
+	var i := 0
+	for xf: Transform3D in xforms:
+		var b := xf.basis
+		var o := xf.origin - offset
+		for row in 3:
+			out[i] = b.x[row]
+			out[i + 1] = b.y[row]
+			out[i + 2] = b.z[row]
+			out[i + 3] = o[row]
+			i += 4
+	return out
+
+## [index, buffer, half the group's extent] for every group that has anything in it.
+func _planned(groups: Array, area: Rect2) -> Array:
+	var offset := _middle(area)
+	var out := []
+	for i in groups.size():
+		if not groups[i].is_empty():
+			var spots := AABB(groups[i][0].origin, Vector3.ZERO)
+			for xf: Transform3D in groups[i]:
+				spots = spots.expand(xf.origin)
+			out.append([i, _pack(groups[i], offset), spots.size.length() * 0.5])
+	return out
 
 ## On a road, or a stream and its banks, where nothing grows: within `margin` metres
 ## of their edge. The mask holds signed distance over 32 m, 0.5 on the edge.
@@ -622,68 +747,48 @@ func _trees_in(area: Rect2) -> Array:
 		var pick := rng.randf()
 		var species := 0 if pick < 0.45+stand*0.17 else (1 if pick < 0.78 else (2 if pick < 0.95 else 3))
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.1, 2.1))
-		out.append([Transform3D(basis, Vector3(x, height_at(x, z) - 0.1, z)), species]))
+		if not plot_at(Vector2(x,z)):
+			out.append([Transform3D(basis, Vector3(x, height_at(x, z) - 0.1, z)), species]))
 	return out
-
-func _multi(mesh: Mesh, xforms: Array, offset: Vector3) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = xforms.size()
-	for i in xforms.size():
-		var xf: Transform3D = xforms[i]
-		xf.origin -= offset
-		mm.set_instance_transform(i, xf)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	return mmi
 
 func _load_meshes() -> void:
 	if not _tree_kinds.is_empty():
 		return
-	_plants = preload("res://scripts/world/terrain/cove_plants.gd").new(_reach)
+	_plants = preload("res://scripts/world/terrain/cove_plants.gd").new(_reach, _tree_swap(), TREE_RANGE)
 	_tree_kinds = _plants.trees
 
-func _make_trees(area: Rect2) -> Node3D:
-	_load_meshes()
-	var root := Node3D.new()
-	var centre := area.get_center()
-	root.position = Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
+## Full trees are gone past this distance, leaving the distant ones.
+func _tree_swap() -> float:
+	return TREE_FULL * (0.62 + _detail * 0.15)
+
+func _plan_trees(area: Rect2) -> Array:
 	var by_species: Array = [[], [], [], []]
 	for tree in _trees_in(area):
 		by_species[tree[1]].append(tree[0])
-	for s in by_species.size():
-		if by_species[s].is_empty():
-			continue
-		var mmi := _multi(_tree_kinds[s][1], by_species[s], root.position)
-		mmi.set_meta("species", s)
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mmi)
-	root.set_meta("full", false)
-	return root
+	return _planned(by_species, area)
 
-## Swaps whole tiles between the detailed and distant tree meshes.
-func _update_tree_detail(at: Vector3) -> void:
-	for tile: Node3D in _trees.values():
-		var radius := TREE_FULL*(0.62+_detail*0.15)+(5.0 if tile.get_meta("full") else 0.0)
-		var full := Vector2(at.x - tile.position.x, at.z - tile.position.z).length() < radius
-		if full == tile.get_meta("full"):
-			continue
-		tile.set_meta("full", full)
-		for mmi: MultiMeshInstance3D in tile.get_children():
-			mmi.multimesh.mesh = _tree_kinds[mmi.get_meta("species")][0 if full else 1]
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if full else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _dress_far_tree(mmi: MultiMeshInstance3D, species: int) -> void:
+	mmi.multimesh.mesh = _tree_kinds[species][1]
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _make_grass(area: Rect2) -> Node3D:
-	_load_meshes()
-	var centre := area.get_center()
-	var root := Node3D.new()
-	root.position = Vector3(centre.x, height_at(centre.x, centre.y), centre.y)
+func _dress_full_tree(mmi: MultiMeshInstance3D, species: int) -> void:
+	mmi.multimesh.mesh = _tree_kinds[species][0]
+
+## Brings every kind of vegetation around `at` up to date; true once it all is.
+func _stream_plants(at: Vector3, wait := false) -> bool:
+	var ready := _stream(_grass, at, GRASS_TILE, _reach, _plan_grass, _dress_grass, wait)
+	ready = _stream(_full_trees, at, FULL_TILE, _tree_swap(), _plan_trees, _dress_full_tree, wait) and ready
+	return _stream(_trees, at, TREE_TILE, TREE_RANGE, _plan_trees, _dress_far_tree, wait) and ready
+
+func _plan_grass(area: Rect2) -> Array:
 	var groups := [[],[],[],[],[],[],[]]
+	for plant in _regrowth.get(Vector2i(area.position/GRASS_TILE),[]):
+		if not plot_at(plant[0],true):
+			groups[plant[1]].append(plant[2])
 	_scatter(area, GRASS_CELL, 11, func(x: float, z: float, rng: RandomNumberGenerator):
 		var point := Vector2(x,z)
 		var f := feature_at(x,z)
-		if f.x > 0.54 or f.y > 0.52 or YARD.has_point(point):
+		if f.x > 0.54 or f.y > 0.52 or YARD.has_point(point) or plot_at(point,true):
 			return
 		var patch := _noise.get_noise_2d(x,z)
 		if f.y > 0.37:
@@ -728,13 +833,9 @@ func _make_grass(area: Rect2) -> Node3D:
 			height *= clampf(0.87+patch-forest*0.23,0.36,1.4)
 		basis = basis.scaled(Vector3(size,height,size))
 		groups[kind].append(Transform3D(basis,Vector3(x,y-0.025,z))))
-	for kind in groups.size():
-		if groups[kind].is_empty():
-			continue
-		var mesh: Mesh = _plants.ground[kind]
-		var mmi := _multi(mesh,groups[kind],root.position)
-		if kind in [0,1,5] or _detail < 2:
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = _reach+GRASS_TILE
-		root.add_child(mmi)
-	return root
+	return _planned(groups, area)
+
+func _dress_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
+	mmi.multimesh.mesh = _plants.ground[kind]
+	if kind in [0,1,5] or _detail < 2:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

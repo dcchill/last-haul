@@ -1,6 +1,6 @@
 extends Node
 ## Development only: renders in-game weapon builds side-on, one per row, through WeaponModels.
-##   godot --path . --position -4000,-4000 res://tools/weapons/attachments/review_builds.tscn -- out.png "gun:part,part;gun:part" [yaw]
+##   godot --path . --position -4000,-4000 res://tools/weapons/attachments/review_builds.tscn -- out.png "gun:part,part;gun:part" [yaw] [fit] [clay]
 ## Part ids are given without the "part_" prefix. Fitting follows the normal rules, in order.
 
 const CELL := Vector2i(640, 300)
@@ -63,6 +63,21 @@ func _render(spec: String, yaw: float) -> Image:
 	vp.add_child(holder)
 	holder.add_child(model)
 	model.position.z = 0.14
+	if OS.get_cmdline_user_args().has("clay"):
+		var clay := StandardMaterial3D.new()
+		clay.albedo_color = Color(0.59, 0.56, 0.52)
+		clay.roughness = 0.55
+		for instance: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			instance.material_override = clay
+	if OS.get_cmdline_user_args().has("fit"):
+		var bounds := AABB()
+		for instance: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			if instance.is_visible_in_tree():
+				var box := instance.global_transform * instance.get_aabb()
+				bounds = bounds.merge(box) if bounds.has_volume() else box
+		if bounds.has_volume():
+			cam.position = bounds.get_center() + Vector3.BACK * 3.0
+			cam.size = maxf(bounds.size.x, bounds.size.y * CELL.x / CELL.y) * 1.22
 	var label := Label.new()
 	label.text = spec.replace(",", "  ")
 	label.add_theme_font_size_override("font_size", 12)

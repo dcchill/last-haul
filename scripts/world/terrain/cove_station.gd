@@ -41,21 +41,22 @@ func build(terrain: DemTerrain, marker := {}) -> void:
 	sign_mat.albedo_texture = load("res://assets/terrain/cove/order.jpg")
 	sign_mat.roughness = 0.79
 	materials.order = sign_mat
-	var page := StandardMaterial3D.new()
-	page.albedo_texture = load("res://assets/terrain/cove/dispatch.jpg")
-	materials.dispatch = page
 	if marker.is_empty():
+		_station_finishes()
 		_shell()
 		_inside()
 		_roadside(terrain)
 		_breach()
 		_equipment(terrain)
 	else:
+		var page := StandardMaterial3D.new()
+		page.albedo_texture = load("res://assets/terrain/cove/dispatch.jpg")
+		materials.dispatch = page
 		_outpost(terrain,marker)
 	for key in batches:
 		var mi := MeshInstance3D.new()
 		mi.mesh = batches[key].commit()
-		mi.visibility_range_end = 310.0 if key != "light" else 165.0
+		DistanceFade.settle(mi,310.0 if key != "light" else 165.0,30.0)
 		add_child(mi)
 
 func _finish(key: String, family: String, tint: String, metal := 0.0) -> void:
@@ -92,19 +93,20 @@ func _box(key: String, at: Vector3, size: Vector3, solid := false, turn := 0.0) 
 	var basis := Basis(Vector3.UP,turn)
 	_emit(key,cube,at,size,basis)
 	if solid:
-		var surface := "concrete" if key == "slab" else ("wood" if key == "timber" else "metal")
-		if not bodies.has(surface):
-			var body := StaticBody3D.new()
-			body.set_meta("surface",surface)
-			add_child(body)
-			bodies[surface] = body
-		var col := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
-		col.shape = shape
-		col.transform = Transform3D(basis,at)
-		bodies[surface].add_child(col)
+		_solid("concrete" if key == "slab" else ("wood" if key == "timber" else "metal"),at,size,basis)
 
+func _solid(surface: String, at: Vector3, size: Vector3, basis := Basis.IDENTITY) -> void:
+	if not bodies.has(surface):
+		var body := StaticBody3D.new()
+		body.set_meta("surface",surface)
+		add_child(body)
+		bodies[surface] = body
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	col.transform = Transform3D(basis,at)
+	bodies[surface].add_child(col)
 func _rod(key: String, a: Vector3, b: Vector3, radius: float) -> void:
 	var dir := b-a
 	_emit(key,cylinder,(a+b)*0.5,Vector3(radius,dir.length(),radius),Basis(Quaternion(Vector3.UP,dir.normalized())))
@@ -123,19 +125,19 @@ func _lamp(at: Vector3, energy: float, reach: float) -> void:
 
 func _shell() -> void:
 	_box("slab",Vector3(0,-0.41,0),Vector3(4.95,0.8,4.14),true)
-	_box("timber",Vector3(0,-0.025,0),Vector3(4.72,0.05,3.92))
+	_box("deck",Vector3(0,-0.025,0),Vector3(4.72,0.05,3.92))
 	_box("slab",Vector3(-1.43,-0.29,-2.35),Vector3(1.7,0.28,0.6),true)
 	# Clear 1.25 m doorway, open service hatch, broken side glazing.
-	_box("wall",Vector3(0,1.38,2),Vector3(4.8,2.76,0.15),true)
-	_box("wall",Vector3(2.4,1.38,0),Vector3(0.15,2.76,4),true)
-	_box("wall",Vector3(-2.24,1.38,-2),Vector3(0.36,2.76,0.15),true)
-	_box("wall",Vector3(-1.43,2.51,-2),Vector3(1.26,0.5,0.15),true)
-	_box("blue",Vector3(0.8,0.52,-2),Vector3(3.2,1.04,0.15),true)
-	_box("wall",Vector3(0.8,2.52,-2),Vector3(3.2,0.48,0.15),true)
-	_box("blue",Vector3(-2.4,0.52,0),Vector3(0.15,1.04,4),true)
-	_box("wall",Vector3(-2.4,2.52,0),Vector3(0.15,0.48,4),true)
+	_box("plaster",Vector3(0,1.38,2),Vector3(4.8,2.76,0.15),true)
+	_box("plaster",Vector3(2.4,1.38,0),Vector3(0.15,2.76,4),true)
+	_box("plaster",Vector3(-2.24,1.38,-2),Vector3(0.36,2.76,0.15),true)
+	_box("plaster",Vector3(-1.43,2.51,-2),Vector3(1.26,0.5,0.15),true)
+	_box("panel",Vector3(0.8,0.52,-2),Vector3(3.2,1.04,0.15),true)
+	_box("plaster",Vector3(0.8,2.52,-2),Vector3(3.2,0.48,0.15),true)
+	_box("panel",Vector3(-2.4,0.52,0),Vector3(0.15,1.04,4),true)
+	_box("plaster",Vector3(-2.4,2.52,0),Vector3(0.15,0.48,4),true)
 	for z in [-1.71,1.71]:
-		_box("wall",Vector3(-2.4,1.66,z),Vector3(0.15,1.24,0.58),true)
+		_box("plaster",Vector3(-2.4,1.66,z),Vector3(0.15,1.24,0.58),true)
 	for x in [-0.71,0.32,1.35,2.32]:
 		_box("frame",Vector3(x,1.66,-2),Vector3(0.085,1.28,0.17),true)
 	for z in [-1.42,-0.48,0.48,1.42]:
@@ -149,15 +151,15 @@ func _shell() -> void:
 		_box("frame",Vector3(x,0.11,0),Vector3(0.18,0.19,4.1))
 	# Sheet seams, flashings and roof ribs.
 	for i in 25:
-		_box("blue",Vector3(-2.49,0.51,-1.92+i*0.16),Vector3(0.04,0.95,0.036))
+		_box("panel",Vector3(-2.49,0.51,-1.92+i*0.16),Vector3(0.04,0.95,0.036))
 	for i in 20:
-		_box("blue",Vector3(-0.72+i*0.16,0.51,-2.09),Vector3(0.04,0.95,0.04))
-	_box("wall",Vector3(0,2.8,0),Vector3(5.1,0.16,4.28),true)
+		_box("panel",Vector3(-0.72+i*0.16,0.51,-2.09),Vector3(0.04,0.95,0.04))
+	_box("plaster",Vector3(0,2.8,0),Vector3(5.1,0.16,4.28),true)
 	_box("frame",Vector3(0,2.96,-0.23),Vector3(5.83,0.18,5.22),true)
 	_box("rust",Vector3(0,2.94,-2.85),Vector3(5.87,0.13,0.065))
 	for i in 21:
 		_box("frame",Vector3(i*0.28-2.8,3.07,-0.22),Vector3(0.036,0.065,5.15))
-	_box("blue",Vector3(-0.74,1.1,-1.43),Vector3(0.09,2.2,1.11),true)
+	_box("panel",Vector3(-0.74,1.1,-1.43),Vector3(0.09,2.2,1.11),true)
 	for y in [0.28,1.92]:
 		_box("frame",Vector3(-0.8,y,-1.43),Vector3(0.04,0.08,1.07))
 	_rod("frame",Vector3(-0.88,1,-1.03),Vector3(-0.64,1,-1.03),0.044)
@@ -169,38 +171,59 @@ func _inside() -> void:
 	_box("frame",Vector3(-0.5,2.68,0.31),Vector3(0.26,0.09,1.19))
 	_box("light",Vector3(-0.5,2.62,0.31),Vector3(0.18,0.045,1.13))
 	_lamp(Vector3(-0.5,2.42,0.31),0.82,3.4)
-	_box("timber",Vector3(1.8,0.81,0),Vector3(0.98,0.09,2.97),true)
-	for z in [-1.23,1.23]:
-		_box("blue",Vector3(1.81,0.39,z),Vector3(0.77,0.78,0.49),true)
-		for y in [0.18,0.41,0.64]:
-			_box("frame",Vector3(1.41,y,z),Vector3(0.06,0.045,0.27))
-	for i in 9:
-		_box("bone",Vector3(rng.randf_range(1.4,1.8),0.86+i*0.003,rng.randf_range(-0.64,0.67)),Vector3(0.28,0.003,0.205),false,i*0.36)
-	_box("rubber",Vector3(1.74,1.04,-1.01),Vector3(0.38,0.35,0.59))
-	_box("frame",Vector3(1.54,1.06,-1.01),Vector3(0.035,0.25,0.52))
-	_box("light",Vector3(1.514,1.1,-1.13),Vector3(0.01,0.068,0.17))
-	for i in 5:
-		_rod("rubber",Vector3(1.54,0.99,-1.16+i*0.078),Vector3(1.49,0.99,-1.16+i*0.078),0.024)
-	_rod("frame",Vector3(1.78,1.2,-0.86),Vector3(1.83,1.9,-0.89),0.009)
-	_rod("frame",Vector3(2,0.85,0.35),Vector3(2,1.45,0.35),0.021)
-	_rod("frame",Vector3(2,1.45,0.35),Vector3(1.6,1.52,0.35),0.021)
-	_rod("blue",Vector3(1.6,1.43,0.35),Vector3(1.6,1.57,0.35),0.135)
-	_rod("light",Vector3(1.6,1.41,0.35),Vector3(1.6,1.43,0.35),0.112)
 	_lamp(Vector3(1.6,1.32,0.35),1.65,2.6)
-	_box("timber",Vector3(2.31,1.76,0),Vector3(0.065,1.08,2.41))
-	var sheet := QuadMesh.new()
-	sheet.size = Vector2(0.224,0.305)
-	for i in [0,1,2,4,5,8]:
-		var p := Vector3(2.266,1.58+0.36*(i%2)+rng.randf_range(-0.05,0.05),-0.86+0.39*floori(i/2.0))
-		_emit("dispatch",sheet,p,Vector3.ONE,Basis(Vector3.LEFT,rng.randf_range(-0.2,0.2))*Basis(Vector3.UP,-PI/2))
-		_rod("red",p+Vector3(-0.01,0.13,0),p+Vector3(0.01,0.13,0),0.014)
-	for i in 3:
-		_emit("dispatch",sheet,Vector3(1.57+i*0.02,0.893+i*0.002,-0.42+i*0.22),Vector3.ONE,Basis(Vector3.UP,0.82+i*0.5)*Basis(Vector3.RIGHT,-PI/2))
+	_solid("wood",Vector3(1.8,0.81,0),Vector3(0.98,0.09,2.97))
+	for z in [-1.23,1.23]:
+		_solid("metal",Vector3(1.81,0.39,z),Vector3(0.77,0.78,0.49))
 	for x in [-0.25,0.35,0.95]:
-		_box("blue",Vector3(x,1,1.6),Vector3(0.58,2,0.53),true)
-		_box("frame",Vector3(x+0.17,1,1.32),Vector3(0.045,0.17,0.04))
-		for i in 5:
-			_box("rubber",Vector3(x,1.65+i*0.045,1.33),Vector3(0.31,0.018,0.025))
+		_solid("metal",Vector3(x,1,1.6),Vector3(0.58,2,0.53))
+
+	var office: Node3D = preload("res://assets/terrain/cove/station.glb").instantiate()
+	office.name = "DispatchOffice"
+	add_child(office)
+	for mi: MeshInstance3D in office.find_children("*","MeshInstance3D",true,false):
+		DistanceFade.settle(mi,125.0 if mi.name == &"shell" else 46.0,14.0 if mi.name == &"shell" else 8.0)
+		if mi.name == &"shade":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			continue
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for slot in mi.mesh.get_surface_count():
+			var key := mi.mesh.surface_get_material(slot).resource_name
+			mi.set_surface_override_material(slot,materials[key])
+
+	# Keep the breach stream at its original position after replacing the random sheets.
+	for i in 30:
+		rng.randf()
+
+func _station_finishes() -> void:
+	# Only this building gets clean interior finishes. Outposts retain the original set.
+	_finish("plaster","drywall","eee8d4")
+	_finish("panel","metal_painted","648480")
+	_finish("deck","wood","ac937d")
+	_finish("trim","metal_painted","999e92")
+	_finish("enamel","metal_painted","49625e")
+	_finish("sage","metal_painted","80a39b")
+	_finish("black","plastic_moulded","383d3e")
+	_finish("cloth","fabric_canvas","697464")
+	_finish("walnut","wood","ca9465")
+	_finish("edge","wood","8d5739")
+	_finish("cork","fabric","b77f51")
+	_finish("alloy","stainless_brushed","ecece0",0.78)
+	_finish("paper","drywall","fff4d7")
+	materials.steel = materials.frame
+	materials.led = materials.light
+	materials.plaster.albedo_color = Color(1.325,1.292,1.18)
+	materials.deck.uv1_scale = Vector3.ONE*0.92
+	for key in ["walnut","edge","cork","cloth"]:
+		materials[key].uv1_triplanar = false
+		materials[key].uv1_scale = Vector3(1.1,1.1,1)
+	var ink := StandardMaterial3D.new()
+	ink.albedo_texture = preload("res://assets/terrain/cove/station_print.png")
+	ink.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	ink.roughness = 0.83
+	materials.print = ink
+	materials.stain = ink.duplicate()
+	materials.stain.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 func _roadside(terrain: DemTerrain) -> void:
 	# Deliberate stagger leaves a continuous driveable lane.
@@ -265,16 +288,15 @@ func _prop(asset: String, p: Vector3, yaw: float) -> void:
 	item.rotation.y = yaw
 	add_child(item)
 	for mi: MeshInstance3D in item.find_children("*","MeshInstance3D",true,false):
-		mi.visibility_range_end = 46.0
+		DistanceFade.settle(mi,46.0,8.0)
 
 func _equipment(terrain: DemTerrain) -> void:
-	_prop("chipped_ceramic_mug",Vector3(1.67,0.86,0.89),-0.72)
-	_prop("specimen_bag_tray",Vector3(2.01,0.86,1.14),1.7)
+	_prop("chipped_ceramic_mug",Vector3(1.67,0.855,0.89),-0.72)
+	_prop("specimen_bag_tray",Vector3(2.01,0.855,1.14),1.7)
 	_prop("dry_bag",Vector3(0.86,0,0.85),1.15)
 	_prop("tackle_box",Vector3(1.72,0,-0.7),-1.43)
 	_prop("folded_camp_chair",Vector3(0.2,0,1.2),0.15)
 	_prop("coiled_extension_cord",Vector3(1.12,0,-0.65),0.24)
-	_prop("papers_caught_against_obstacles",Vector3(0.48,0.004,-1.46),0.24)
 	_prop("work_light_tripod",Vector3(2.93,-0.29,-2.1),2.7)
 	_prop("collapsed_plastic_bin",Vector3(-2.91,-0.32,-2.1),0.6)
 	# Utility conduit, junction box and interrupted mesh fencing.

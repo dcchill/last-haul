@@ -4,6 +4,37 @@ extends RefCounted
 
 var t
 
+func test_loose_art_merge_preserves_lod_indices() -> void:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP, Vector3.ONE])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0,1,2, 2,1,3])
+	var material := StandardMaterial3D.new()
+	var root := Node3D.new()
+	for i in 2:
+		var mesh := ArrayMesh.new()
+		var lods := {0.002: PackedInt32Array([0,1,3])} if i == 1 else {}
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
+		mesh.surface_set_material(0,material)
+		var instance := MeshInstance3D.new()
+		instance.mesh = mesh
+		instance.position.x = 3.0*i
+		root.add_child(instance)
+	WeaponModels._merge(root,"test_lod_merge")
+	var merged: ArrayMesh = root.get_child(0).mesh
+	t.eq(merged.get_surface_count(),1,"one draw surface per shared material")
+	t.eq(merged.surface_get_array_index_len(0),12,"full detail is intact")
+	var levels: Array = merged.get("_surfaces")[0].get("lods",[])
+	t.eq(levels.size(),2,"one reduced level")
+	if levels.size() == 2:
+		var bytes: PackedByteArray = levels[1]
+		var indices := []
+		for i in range(0,bytes.size(),2):
+			indices.append(bytes.decode_u16(i))
+		t.eq(indices, [0,1,2,2,1,3,4,5,7], "unreduced first surface and rebased second surface")
+	WeaponModels._merged.erase("test_lod_merge")
+	root.free()
+
 const GUNS := ["rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
 	"rifle_rem700", "rifle_parallax", "shotgun_farmhand", "pistol_p9"]
 

@@ -4,6 +4,8 @@ extends RefCounted
 ## Prop catalog. Each prop draws into a MeshKit and declares its collision boxes.
 ## Meshes are cached per kind; collision boxes carry surface/penetration metadata.
 
+const GROUND_PLANTS := ["grass_tuft", "bush", "sawgrass_clump", "cattail_reeds", "palmetto", "grass_raft"]
+
 static var _cache: Dictionary = {}
 ## Kinds that were requested but have no model. Read by PropRegistry.check.
 static var unknown: Dictionary = {}
@@ -68,12 +70,15 @@ static func entry(kind: String) -> Dictionary:
 			_draw(base, MeshKit.new(), cols, info)
 			PropModels.draw(base, "open" in ops, mk)
 		else:
+			mk.prop_detail = not TreeModels.is_tree(base) and base not in GROUND_PLANTS
 			_draw(base, mk, cols, info)
 		if not ops.is_empty():
 			PropVariants.apply(ops, kind, mk, cols, info)
 		var mesh := mk.build()
+		if not TreeModels.is_tree(base) and base not in GROUND_PLANTS:
+			PbrRemat.dress_prop(mesh, kind)
 		_cache[kind] = {"mesh": mesh, "cols": cols, "info": info}
-		if base in ["grass_tuft", "bush", "sawgrass_clump", "cattail_reeds", "palmetto", "grass_raft"]:
+		if base in GROUND_PLANTS:
 			var height := mesh.get_aabb().end.y
 			for i in mesh.get_surface_count():
 				var key := mesh.surface_get_name(i)

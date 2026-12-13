@@ -24,8 +24,10 @@ const PATCH := 34.0
 const PATCH_CHANCE := 0.24
 const AUTUMN_IN := 0.65
 const AUTUMN_OUT := 0.06
-## Trees switch to their LOD mesh when their batch cell is this far away.
+## A tree is only its LOD mesh past this distance. The two meshes change over in the last
+## 2 x LOD_BLEND metres before it.
 const LOD_RANGE := 90.0
+const LOD_BLEND := 6.0
 const LOD_CELL := 80.0
 ## Vertex colours are stored at 1/1.5; variants rebuilt without them get this mid shade.
 const FLAT_SHADE := Color(0.62, 0.62, 0.62)

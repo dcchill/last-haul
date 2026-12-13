@@ -218,7 +218,8 @@ def utility_pole(m):
 
 def traffic_cone(m):
     b = m.body
-    b.box("plastic_red", (0, 0.02, 0), (0.4, 0.04, 0.4), 0, skip="-y")
+    b.box("plastic_red", (0, 0.02, 0), (0.4, 0.04, 0.4), 0.008, skip="-y")
+    b.tube("plastic_red", (0, 0.038, 0), (0, 0.054, 0), 0.158, 0.151, 20, caps="b")
     b.tube("plastic_red", (0, 0.035, 0), (0, 0.33, 0), 0.15, 0.096, 8, caps="")
     b.tube("paint_white", (0, 0.33, 0), (0, 0.48, 0), 0.096, 0.067, 8, caps="")
     b.tube("plastic_red", (0, 0.48, 0), (0, 0.7, 0), 0.067, 0.028, 8, caps="b")
@@ -245,7 +246,7 @@ def stop_sign(m):
     oc = [(math.cos((i + 0.5) * math.tau / 8) * 0.375, 2.45 + math.sin((i + 0.5) * math.tau / 8) * 0.375) for i in range(8)]
     with b.at((0, 0, 0.028)):
         b.extrude("metal_red", oc, 0.02, "z", 0.006)
-    # White lettering bar and rim stand in as bare metal
+    # Reflective border and painted lettering.
     for i in range(8):
         j = (i + 1) % 8
         k = 0.93
@@ -253,11 +254,16 @@ def stop_sign(m):
         k = 0.87
         r = [(x * k, 2.45 + (y - 2.45) * k) for x, y in (oc[j], oc[i])]
         b.quad("metal_galv", [(x, y, 0.0415) for x, y in q + r], (0, 0, 1))
-    for i in range(4):
-        x = -0.17 + i * 0.113
-        flat(b, "metal_galv", x, 2.45, 0.0415, 0.07, 0.17)
-        if i != 1:
-            flat(b, "metal_red", x, 2.43 if i == 0 else 2.45, 0.044, 0.03, 0.08)
+    for i, letter in enumerate("STOP"):
+        x = (i - 1.5) * 0.137
+        for row in {"S": (-1, 0, 1), "T": (1,), "O": (-1, 1), "P": (0, 1)}[letter]:
+            flat(b, "metal_galv", x, 2.45 + row * 0.084, 0.0415, 0.11, 0.022)
+        for side, row in {"S": [(-1, 1), (1, -1)], "T": [(0, 1), (0, -1)],
+                          "O": [(-1, 1), (-1, -1), (1, 1), (1, -1)],
+                          "P": [(-1, 1), (-1, -1), (1, 1)]}[letter]:
+            gap = letter == "T" or (letter in "OP" and row == -1)
+            y = 2.45 + row * (0.0365 if gap else 0.042)
+            flat(b, "metal_galv", x + side * 0.044, y, 0.0415, 0.022, 0.073 if gap else 0.062)
     for y in (2.22, 2.68):
         b.box("metal_galv", (0, y, 0.041), (0.03, 0.03, 0.008), skip="-z")
 
