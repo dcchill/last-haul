@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Last Haul Art Bible: Stylized Low-Poly Realism
 
 **Version 3.0.** The authoritative reference for new art and art rework.

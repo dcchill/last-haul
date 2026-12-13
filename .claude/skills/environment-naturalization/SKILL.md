@@ -3,6 +3,8 @@ name: environment-naturalization
 description: Turns flat, artificial or disconnected Last Haul maps into believable, geographically coherent places - terrain relief, rivers and shorelines, roads and paths, POI siting, ecological vegetation, distant terrain and building silhouettes, composition and environmental storytelling. Use when creating a map or outdoor area, improving an existing or half-finished one, naturalizing terrain, adding background or distant scenery, fixing vegetation or procedural scatter, or improving world composition or outdoor atmosphere. Also use when the user says a map looks flat, empty, fake, like a slab or floating island, boxed in, repetitive, grid-like or randomly placed, that the world just ends, or that places feel unconnected - even if they never say "environment". Use it together with last-haul-maps, which owns art-direction rules, buildings, interiors, props and the QA tool.
 ---
 
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
+
 # Environment naturalization
 
 Make a Last Haul map read as one piece of a larger world that existed before the player arrived. Work as an open-world level designer, terrain and environment artist, procedural-environment designer and world builder at once: every hill, road, building and plant should have a reason a player could guess.
@@ -19,14 +21,14 @@ Make a Last Haul map read as one piece of a larger world that existed before the
 
 Read `.claude/skills/last-haul-maps/SKILL.md` before editing any map. Its look rules and QA loop apply to this work. For a whole new map, also follow its `references/new_map.md`, with this skill shaping the geography. Where that file says maps are flat at y = 0, it is out of date: `MapRiverTerrain` supports relief (`references/terrain_geography.md`).
 
-**Art transition.** Areas are migrating to Stylized Low-Poly Realism (`Documentation/`, start at its README). Geography rules here don't change. In a migrated area, ground, rock and bark use the PBR library's ground and wood families (`pbr_<family>_<colour>`, `Documentation/ArtDirection/MATERIAL_STANDARDS.md`) instead of flat palette keys, ground blends between families at the transitions this skill already places (shore, path edge, disturbance), and vegetation follows the art bible's vegetation section. Unmigrated maps keep their current look.
+**Visual direction.** Carry Woodlands quality across biomes. Tie sediment, leaf litter, rock, soil and wear to slope, water and traffic. Use irregular tree spacing, age groups, understory, debris and clearings. Validate silhouettes and shadows at tile changes.
 
 ## What this project really has
 
 Checked 2026-12-01 on Godot 4.7.2, Forward+, Jolt. Code and scenes win over these notes; if they differ, say so.
 
-- **Terrain** is the project's own `MapRiverTerrain` with `RiverChannel` splines: y = 0 except where features cut or raise it. No terrain plugin, heightmap or sculpting. No texture splatting: each terrain has three materials (ground, shore, bed) assigned per triangle.
-- **Vegetation** is `MapScatter` (authored point lists) and `MapProp`, batched into MultiMeshes by `PropBatch`.
+- **Terrain** varies by map. Woodlands uses `DemTerrain`, a surveyed height field, world-projected PBR blends, road ribbons and water. Older `MapRiverTerrain` areas use `RiverChannel` splines with ground, shore and bed materials. Inspect the actual target before applying a recipe.
+- **Vegetation** in Woodlands uses deterministic vegetation tiles with shared trunk positions for rendering and collision. Other areas use MapScatter and MapProp through PropBatch.
 - **Proton Scatter 4.0** is enabled, but no map, script or tool uses it. `zylann.voxel` is also unused. Don't adopt either as a side effect of environment work; see `references/godot_implementation.md`.
 - **Background world:** no backdrop system, impostors or horizon meshes. Trees are the only props with a distance LOD. Both maps give the terrain roughly 50 m beyond the play bounds and then stop, so from inside the edge the ground can read as a flat line against the sky.
 - **Atmosphere** (sky, fog, sun, grade) belongs to `ZoneOutdoor` and `ZoneGrade`, not to map scenes.
@@ -54,7 +56,7 @@ Five phases, in order. Match the depth to the request: "make this riverbank less
 ### Phase 1: Inspect
 
 1. Check `git status`. Uncommitted work may be in progress, possibly from another session. Don't revert, reformat or overwrite changes that aren't yours, and mention overlaps.
-2. Read the map's brief and docs (`docs/development/*/brief.md`, `docs/map_editing.md`), its zone class, district scenes and any generator. `tools/maps/everglades` **overwrites** `scenes/maps/everglades` when run, so find out whether the generator data or the scenes are the source of truth.
+2. Read the map's brief and docs (`Documentation/development/*/brief.md`, `Documentation/map_editing.md`), its zone class, district scenes and any generator. `tools/maps/everglades` **overwrites** `scenes/maps/everglades` when run, so find out whether the generator data or the scenes are the source of truth.
 3. See it. Make a top-down plan, then ground-level renders: from each insertion, at important POIs, along main routes, and looking outward from each of the four edges. Judge from player eye height. Aerial views hide what is wrong with the horizon and show things no player sees.
 4. Record the baseline in `references/qa_checklist.md`: QA findings, relief check, tests, draw calls.
 5. Audit against these, noting the place (coordinates) and evidence for each finding:
@@ -121,7 +123,7 @@ Use these headings:
 7. The boundary never looks like a boundary: no ring of trees, even wall or square of fog.
 8. Existing gameplay keeps working.
 9. Extend the existing systems before proposing replacements.
-10. Keep the look: grimy, desaturated PS2-era survival horror, as `docs/art-direction.md` implements it. The "hybrid" style means believable natural shapes and composition built from restrained, texture-led stylized assets under mixed lighting (soft overcast sky and a few motivated practicals). Where a general idea of "stylized" or "realistic" disagrees with the art docs, the docs win.
+10. Verify believable scale, lighting, atmospheric depth and environmental transitions in a moving Godot view. Keep the scene readable in shade and at dusk.
 11. Keep a visual hierarchy. Most of the map should be quiet so a few things can stand out.
 12. Optimize the background separately: it needs silhouette, not collision, shadows or close-up detail.
 

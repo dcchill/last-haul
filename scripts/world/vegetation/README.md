@@ -1,4 +1,6 @@
-﻿# Terrain-aware vegetation
+# Terrain-aware vegetation
+
+> Use Woodlands as the quality reference for habitat, silhouette, canopy depth and transitions. Its DEM streamer has its own implementation in scripts/world/terrain. See the [current art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
 
 The project owns the implementations in this directory. Three small scripts in
 `addons/proton_scatter/src/modifiers/lh_*.gd` make them visible in Proton Scatter

@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Phase 5 report: production pipeline integration
 
 Direction: Stylized Low-Poly Realism (version 3). Brief: `art transition goals/phase4.md` (this plan's Phase 5). Plan: [migration plan](ART_DIRECTION_MIGRATION_PLAN.md#phase-5--production-pipeline-integration). Branch `art/enhanced-realism`, 2026-12-06.

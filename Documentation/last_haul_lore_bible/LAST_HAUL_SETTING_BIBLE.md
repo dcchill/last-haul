@@ -14,7 +14,7 @@ Last Haul is a grounded near-future, post-collapse extraction shooter combining 
 - Humanity remains human: vulnerability and scarcity underpin survival.
 - The infection is the principal speculative biological phenomenon.
 - Advanced technology expands choices rather than replacing survival.
-- Preserve the established low-poly geometry with realistic materials and lighting. No voxel conversion or wholesale realism reboot.
+- Apply the [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) to future work. Preserve the setting and continuity.
 
 ## 2. Timeline and society
 
@@ -105,7 +105,7 @@ Allowed directions include abnormal muscular development, altered senses, unusua
 
 ## 9. Visual language
 
-Use low-poly silhouettes, grounded proportions, realistic materials and atmospheric lighting. Prefer painted metal, polymers, composites, concrete, physical controls, fasteners, service panels, visible joints and restrained functional emissives. Age and damage should match material and local history.
+Use readable silhouettes, grounded proportions, realistic materials and atmospheric lighting. Prefer painted metal, polymers, composites, concrete, physical controls, fasteners, service panels, visible joints and restrained functional emissives. Age and damage should match material and local history.
 
 Avoid neon cyberpunk saturation, decorative glowing circuits, RGB equipment, excessive hexagonal motifs, gratuitously angular armor, space-marine silhouettes, alien architecture, seamless sci-fi machinery, excessive chrome, generic wasteland spikes, uniform rust and purposeless clutter. Specialized energy weapons may use functional effects, but should remain visually coherent with the rest of the arsenal.
 
@@ -118,7 +118,7 @@ Before approving an asset, environment, mechanic or lore addition, verify:
 - [ ] Its physical appearance communicates function.
 - [ ] It has believable limitations.
 - [ ] Its sophistication matches its owner and location.
-- [ ] It preserves the low-poly/realistic-material art direction.
+- [ ] It matches the approved Woodlands standard for grounded survival realism.
 - [ ] It does not contradict established canon or an explicit exclusion.
 
 Agents must reject or redesign out-of-direction proposals. New speculative technologies require explicit creative approval; do not infer permission from an adjacent exception. Use the Everglades as the initial visual benchmark. Preserve and freeze other maps until the direction is validated. Prefer retrofits and selective additions over wholesale asset replacement. Do not introduce new gameplay systems solely because the setting permits them.

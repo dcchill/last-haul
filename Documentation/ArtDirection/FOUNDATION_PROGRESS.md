@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Art foundation progress
 
 Scope: Project Eden benchmark only; all other maps frozen. Existing dirty-worktree changes are preserved. The art contract, not legacy skill aesthetics, is authoritative.

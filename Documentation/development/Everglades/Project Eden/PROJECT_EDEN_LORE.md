@@ -109,7 +109,7 @@ Its final archive should provide the strongest evidence that the infection is ad
 
 ## 8. Visual identity and art direction
 
-Eden should remain recognizable as a grounded, near-future Florida conservation initiative. Use Last Haul's low-poly geometry with realistic materials and atmospheric lighting.
+Eden should remain recognizable as a grounded, near-future Florida conservation initiative. Apply [the current art bible](../../../ArtDirection/LAST_HAUL_ART_BIBLE.md) to proportions, materials and lighting while retaining local ecology and the program's civic identity.
 
 - Civilian architecture: weathered timber, concrete, corrugated metal, screened porches, docks and raised structures.
 - Research architecture: practical modular field buildings, utility sheds, observation platforms and modest laboratories.

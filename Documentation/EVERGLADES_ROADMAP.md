@@ -1,12 +1,14 @@
 # Everglades roadmap
 
+> This roadmap sets Everglades priorities. Woodlands sets the visual standard for new work across the project. See the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 Effective 2026-12-07. This ordering supersedes unfinished multi-map work in older
 plans. Their designs and completed reports remain historical/reference material.
 
 | Milestone | Scope and acceptance | Status |
 |---|---|---|
 | E0: Consolidation | Registry states; Everglades-only normal deployment; frozen maps retained; source/runtime audit; benchmark selection; actual test evidence | This delivery; see audit for validation limits |
-| E1: Marina benchmark | Polish only the bounded [gold-standard zone](GOLD_STANDARD_ZONE.md), retaining its footprint and routes. Capture approach, interior, dock and combat/loot loop under day, dusk and fog; compare materials/light with v3 reference | Next goal; production not started |
+| E1: Marina benchmark | Polish only the bounded [gold-standard zone](GOLD_STANDARD_ZONE.md), retaining its footprint and routes. Capture approach, interior, dock and combat/loot loop in daylight, dusk and fog. Compare materials and lighting with the [approved Woodlands captures](Woodlands/README.md) | Next goal; production not started |
 | E2: Extraction vertical slice | Walk insertion → marina → crossing → available extraction with meaningful loot decisions, infected and scav contact; verify extraction/death/MIA and hub persistence. Fix measured gameplay gaps, not speculative features | After E1 quality review |
 | E3: Performance and repeatability | Profile the same route on target hardware, including minimum-tier settings, nav load and repeated raids; meet performance standards or record and resolve the measured bottleneck | After route stabilizes; collect baseline in E1 |
 | E4: Scale inside Everglades | Extend the proven workflow to cold storage, camp/lodge, ranger station and wetland transitions in small reviewed slices; preserve geography | Gated on benchmark approval and E2/E3 evidence |
@@ -39,8 +41,7 @@ their code or art looks more complete.
 
 ## E1 completion evidence
 
-- Consistent low-poly geometry and believable materials across the whole zone;
-  readable wet/dry transitions, motivated light and clear silhouettes.
+- Match [Woodlands quality](ArtDirection/LAST_HAUL_ART_BIBLE.md) in scale, material response, wet and dry transitions, motivated light and readable silhouettes.
 - Doors and interior/exterior paths remain navigable; loot is accessible and
   cover produces choices without blocking traversal or hiding pickups.
 - A coherent failed-evacuation story visible on a player route; reuse does not

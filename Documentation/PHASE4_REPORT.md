@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Phase 4 report: Eidolon environment visual pilot
 
 Direction: Stylized Low-Poly Realism (version 3) with the owner's grunge level, **abandoned facility**. Plan: [migration plan](ART_DIRECTION_MIGRATION_PLAN.md#phase-4--environment-visual-pilot-eidolon-headquarters). Branch `art/enhanced-realism`, 2026-12-06.

@@ -31,7 +31,7 @@ The loop links equipment weight and condition, medical supplies, infection choic
 
 ## Creative and technical direction
 
-- **3D art (DECIDED):** One Stylized Low-Poly Realism direction (low-poly geometry, PBR materials, realistic lighting) for every 3D asset: environments, architecture, characters, infected, weapons, props, loot, vehicles, equipment, vegetation and destructibles. It replaces the earlier PS2-era presentation while keeping low-poly modeling; existing content migrates in phases. The legacy voxel direction is not an alternate style. See the [art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
+- **3D art** · Use [grounded survival realism](../ArtDirection/LAST_HAUL_ART_BIBLE.md) for every category, including environments, architecture, characters, infected, props, loot, equipment, vehicles and effects. Match the [approved Woodlands frames](../Woodlands/README.md) for scale, surface response, lighting, depth and gameplay clarity.
 - **Combat and scavenging:** Tactical, legible, physical and consequential. The player should understand the plausible cost of firing, carrying, searching and staying.
 - **Infection:** A persistent biological condition with viable suppression and adaptation approaches, not an arbitrary real-time death clock. See [03 Infection](03_INFECTION_AND_ADAPTATION.md).
 - **Worlds:** Hand-authored, coherent geography with functional buildings and established routes. Raid conditions can vary without rebuilding the underlying map.
@@ -44,7 +44,7 @@ Settlement preparation determines the tools and medical options available in a z
 
 ## Non-negotiable principles
 
-- Keep the Stylized Low-Poly Realism direction consistent across all 3D categories.
+- Keep all new visual work consistent with the approved Woodlands standard while retaining location and faction identities.
 - Keep infection as a choice-rich condition; suppression and adaptation must both be viable.
 - Make combat consequential, readable and avoidable where appropriate.
 - Make loot, locations and discoveries have a comprehensible purpose.
@@ -56,7 +56,7 @@ Settlement preparation determines the tools and medical options available in a z
 ## Repository-wide rules for future development
 
 - Consult this bible before major implementation and the relevant supporting document for the system being changed.
-- Maintain one unified art style; do not reintroduce voxel modeling as the primary visual direction.
+- Follow the current art bible for production and generated content. Check visual changes in Godot.
 - Adapt useful genre conventions to Last Haul rather than copying another game's systems.
 - Prefer interconnected mechanics and handcrafted, logically structured environments.
 - Avoid unnecessary complexity and scope expansion.

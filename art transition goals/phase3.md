@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Goal: Last Haul — Phase 3: Eidolon Headquarters Visual Pilot
 
 > Priority update 2026-12-07: unfinished project-wide migration is **Deferred**. Apply proven art standards first to the bounded Everglades benchmark; retain this brief and completed evidence. See [current policy/roadmap](../Documentation/EVERGLADES_ROADMAP.md).

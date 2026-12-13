@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Phase 6 report: project-wide visual migration
 
 Direction: Stylized Low-Poly Realism (version 3), grunge level abandoned facility. Brief: `art transition goals/phase5.md` (this plan's Phase 6). Plan: [migration plan](ART_DIRECTION_MIGRATION_PLAN.md#phase-6--project-wide-rework). Branch `art/enhanced-realism`, 2026-12-06. Tracker: [MIGRATION_TRACKER.csv](MIGRATION_TRACKER.csv).

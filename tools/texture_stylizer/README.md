@@ -1,5 +1,7 @@
 # Texture Stylizer
 
+> This optional tool preserves a legacy workflow. Keep native PBR detail and mipmapped world filtering for new production work unless an asset-specific use calls for this treatment. See the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 Standalone CLI for explicit texture-channel processing and read-only Godot inventory. Each trial preserves source bytes and publishes output in a fresh folder. It never installs textures into the game.
 
 ## Setup and use

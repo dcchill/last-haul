@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](../../ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Building Studio — Phase 01 repository audit
 
 Audit date: 2026-12-07. Authority: [master specification](../LAST_HAUL_BUILDING_STUDIO.md), read in full, sections 1–21. This is an inspection of the working tree, including the user's uncommitted changes; it is not an audit of HEAD alone.

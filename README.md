@@ -1,19 +1,23 @@
 # Last Haul
 
-> Current production: **Everglades First**. Blackwater Everglades is the sole active extraction map. Perimeter, Terminal and Eidolon are frozen and preserved for internal testing. The prototype description below is historical. See [current policy/roadmap](Documentation/EVERGLADES_FIRST.md).
+> **Art direction** · [Grounded survival realism](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) applies to all future visual implementations. See the [approved Woodlands captures](Documentation/Woodlands/README.md) and [before and after viewer](Documentation/Woodlands/compare.html).
+
+Blackwater Everglades is the primary extraction map. Woodlands is deployable for exploration and has no extraction zones. Perimeter, Terminal and Eidolon remain frozen for internal testing. See [production policy](Documentation/EVERGLADES_FIRST.md).
 
 
 Tactical survival-action extraction game about an infected scavenger working abandoned quarantine zones. Built in Godot 4.7.2.
 
-## Current state
+## Historical prototype
 
-The **first playable prototype** (Goal 002) is in place. You can launch, prepare in the settlement hub, deploy into Map 01, the MedTac Outbreak Perimeter (about 700 × 420 m), scavenge, fight or avoid three distinct infected archetypes, manage a persistent HELIX infection, research and drive four HELIX adaptation families (see [docs/helix.md](docs/helix.md)), extract (or die), and come back to sell, buy, treat and redeploy. Every survivor has an occupation, traits, use-based skills and perks (see [docs/progression.md](docs/progression.md)). Progress persists across sessions.
+The **first playable prototype** (Goal 002) is in place. You can launch, prepare in the settlement hub, deploy into Map 01, the MedTac Outbreak Perimeter (about 700 × 420 m), scavenge, fight or avoid three distinct infected archetypes, manage a persistent HELIX infection, research and drive four HELIX adaptation families (see [Documentation/helix.md](Documentation/helix.md)), extract (or die), and come back to sell, buy, treat and redeploy. Every survivor has an occupation, traits, use-based skills and perks (see [Documentation/progression.md](Documentation/progression.md)). Progress persists across sessions.
 
-- Status, test evidence and known limitations: [docs/development/PROTOTYPE_STATUS.md](docs/development/PROTOTYPE_STATUS.md)
-- Implementation plan and architecture: [docs/development/PROTOTYPE_IMPLEMENTATION_PLAN.md](docs/development/PROTOTYPE_IMPLEMENTATION_PLAN.md)
-- Creative authority: [docs/design/00_MASTER_GAME_DESIGN_BIBLE.md](docs/design/00_MASTER_GAME_DESIGN_BIBLE.md) and its supporting documents. They supersede the legacy notes elsewhere in `docs/` and at the repository root.
+- Status, test evidence and known limitations: [Documentation/development/PROTOTYPE_STATUS.md](Documentation/development/PROTOTYPE_STATUS.md)
+- Implementation plan and architecture: [Documentation/development/PROTOTYPE_IMPLEMENTATION_PLAN.md](Documentation/development/PROTOTYPE_IMPLEMENTATION_PLAN.md)
+- Gameplay and world design: [Documentation/design/00_MASTER_GAME_DESIGN_BIBLE.md](Documentation/design/00_MASTER_GAME_DESIGN_BIBLE.md) and its supporting documents. They supersede the legacy notes elsewhere in `Documentation/` and at the repository root.
 
-The art direction is moving to Stylized Low-Poly Realism ([Documentation/](Documentation/README.md)). The current build still follows the PS2-era survival-horror direction in [docs/design/01_ART_DIRECTION_BIBLE.md](docs/design/01_ART_DIRECTION_BIBLE.md): weathered photo-textured surfaces, dense zone-coloured fog, motivated practical lights, and an era screen treatment. How it is built is in [docs/art-direction.md](docs/art-direction.md). Surface textures are CC0 photo materials from ambientCG, listed in [assets/textures/CREDITS.md](assets/textures/CREDITS.md). Models are code-built or imported stand-ins, not final production assets.
+For visual changes follow the [production standards](Documentation/README.md) and [in-engine checklist](Documentation/AssetProduction/QUALITY_CHECKLIST.md). Preserve the setting of each map and the purpose of every asset.
+
+## Audio and interface
 
 Audio is recorded material from free CC0 and CC-BY packs (Kenney, OpenGameArt, The Free Firearm Sound Library), listed with authors and licenses in [assets/audio/CREDITS.md](assets/audio/CREDITS.md). To add or change a sound, download a CC0/CC-BY recording, add it to `RECIPES` in `tools/audio/build_sfx.py` and rerun the tool; don't synthesise audio.
 

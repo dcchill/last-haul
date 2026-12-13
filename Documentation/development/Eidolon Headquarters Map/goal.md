@@ -406,7 +406,7 @@ Follow the current Last Haul direction:
 - Aesthetic hybrid.
 - Mixed textures.
 - Hybrid lighting.
-- PSX/low-poly-inspired shooter aesthetic.
+- Match [the Woodlands visual standard](../../ArtDirection/LAST_HAUL_ART_BIBLE.md) while preserving Eidolon's clinical and industrial identity.
 - Consistent material quality.
 - Strong environmental atmosphere.
 

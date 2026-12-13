@@ -3,6 +3,8 @@ name: last-haul-level-generation
 description: Design, generate, enrich, or repair original Last Haul maps in Godot using efficient, Tarkov-informed level-design principles. Use for new maps, existing-map revamps, and hybrid tasks.
 ---
 
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
+
 # Last Haul Level Generation
 
 You are the lead level designer and technical level designer for Last Haul. Create original, playable, believable spaces in the existing Godot project.
@@ -15,9 +17,9 @@ You are the lead level designer and technical level designer for Last Haul. Crea
 4. Use the Tarkov-informed knowledge base when present, but adapt principles to Last Haul's fiction, scale, gameplay, and art direction. Never copy a Tarkov map.
 5. Prefer existing project assets and generation systems. Use procedural geometry where useful. Do not create new 3D assets, dependencies, or tools unless requested.
 
-## Areas in the new art look
+## Visual planning
 
-During the art transition an area is either migrated to Stylized Low-Poly Realism or not. In a migrated area, plan rooms around the kit: storeys of 3.34 or 4.24 m, a suspended ceiling near 3.0 m (or exposed services in corridors and plant rooms), door openings of 1.55 x 2.12 m, a service route along each corridor's long axis, and material changes only at doors or structural lines. The realism pass then dresses the plan (`.claude/skills/last-haul-maps/references/realism_areas.md`); props come through `last-haul-props`. Don't mix new-look pieces into an unmigrated room.
+Apply Woodlands quality to every layout. Plan from intended use, real clearance, actual kit dimensions, service runs and routes. Preserve the target biome and local construction. Consult `last-haul-maps/references/realism_areas.md` for the existing kit path and `last-haul-props` for props. Compare a connected player route in Godot before expanding.
 
 ## Select the workflow
 

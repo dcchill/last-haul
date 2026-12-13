@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Phase 2 revalidation under Stylized Low-Poly Realism
 
 The Phase 2 prototypes ([original report](PHASE2_REPORT.md)) judged against version 3 of the art direction, following the work list and tests in the [transition plan](ART_DIRECTION_MIGRATION_PLAN.md#phase-2--material-and-rendering-prototypes). 2026-12-05, branch `art/enhanced-realism`. Second round: V1, V4 and V5 failed the first time and were reworked. No map or existing asset changed. The one game change is the flashlight, adopted on closing the phase.

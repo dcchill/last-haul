@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Phase 3 report: modular asset prototypes
 
 Direction: Stylized Low-Poly Realism (version 3). Plan: [migration plan](ART_DIRECTION_MIGRATION_PLAN.md#phase-3--modular-asset-prototypes). Branch `art/enhanced-realism`.

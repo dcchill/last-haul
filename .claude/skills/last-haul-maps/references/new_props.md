@@ -2,7 +2,7 @@
 
 Hard-surface props are modelled in Blender by `tools/props/blender`. The remodel of the original props runs in waves, so check `waves.py` and `data/prop_models.json` for what is already built. A new map prop uses the same pipeline, so it matches the rest. Organic things (bushes, rocks, trees, the `ORGANIC` list in `waves.py`) stay as `MeshKit` or tree-model code; see `docs/props.md`.
 
-Don't take style rules from generic low-poly prop skills that call for flat solid colours. This project's props use `Mats` keys as material names so the game supplies weathered textures; the art bible rules out flat-shaded indie low-poly.
+For new props follow [the current art bible](../../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and the `last-haul-props` workflow. This guide covers the older Mats registry. Its exporter checks and material keys are specific to that path.
 
 ## The look
 

@@ -1,5 +1,7 @@
 # Survivor models
 
+> Match the Woodlands standard for believable anatomy, scale and material response. Preserve rig and equipment interfaces. See the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 Faceted low-poly player parts generated from `docs/design/survivor_sheet.png` with the cmodel pipeline (`C:\Users\daria\Desktop\cmodel`). Any head fits any outfit, which gives 30 combinations.
 
 | Folder | Parts | Triangles |

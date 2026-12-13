@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Art direction revision 3.0: change summary
 
 From "Enhanced Stylized Realism" (version 2) to **Stylized Low-Poly Realism** (version 3). Documentation only: no asset, map, code, setting or production skill changed.

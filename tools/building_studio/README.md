@@ -1,5 +1,7 @@
 # Last Haul Building Studio
 
+> Use the Woodlands checkpoint for structural scale, trim, thresholds, lighting, wear and gameplay review of new building exports. See the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 Standalone Windows application, using the repository's Godot 4.7.2. Authority: [master specification](../../Documentation/development/LAST_HAUL_BUILDING_STUDIO.md). Resume development from [implementation progress](../../Documentation/development/Building%20Studio/IMPLEMENTATION_PROGRESS.md); consult the [repository audit](../../Documentation/development/Building%20Studio/REPOSITORY_AUDIT.md) before integrating game code.
 
 Phase 03's geometry and material baseline is user approved. Phase 04 is in progress: independent levels, stairs, ladders, linked shaft openings, six roof families and intersecting sections, architectural members and five foundation kinds. Remaining advanced architecture and Phases 05-10 remain in scope; no production asset is self-approved.

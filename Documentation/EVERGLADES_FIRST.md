@@ -1,5 +1,7 @@
 # Everglades First
 
+> This policy covers extraction development. Woodlands is also deployable for exploration and sets the visual quality reference for future work. See the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 **Production policy, effective 2026-12-07.** Blackwater Everglades is Last Haul's
 only active extraction map and primary environment for development and testing.
 This policy supersedes the ordering of older multi-map production plans, while
@@ -24,11 +26,7 @@ allowed. See [map status and dependency audit](MAP_DEVELOPMENT_STATUS.md).
 
 ## Creative direction
 
-Follow [Art Bible v3](ArtDirection/LAST_HAUL_ART_BIBLE.md), including the approved
-laboratory reference's material/light standard: intentional economical geometry,
-believable proportions, recognizable silhouettes, physical material response,
-grounded atmospheric lighting and wear that follows use, water and exposure.
-Do not chase photorealistic mesh density or restore PSX effects.
+Follow the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md). Use [Woodlands](Woodlands/README.md) for the quality of surfaces, silhouettes, atmospheric depth, performance and gameplay visibility. Use local wetland ecology and climate for species, water, wear and light. The approved visual direction applies to all future maps and assets independently of production order.
 
 Everglades keeps its Gulf-coast fishing-camp geography: tidal channels, palms,
 marsh vegetation, wet/flooded infrastructure, rural and waterfront buildings,
@@ -38,10 +36,10 @@ the existing palm-only planting concept or map foundation in this milestone.
 Contamination and survival should read through arrangements and material wear,
 without a new art direction or an unrelated lore rewrite.
 
-The map is still an unmigrated environment. Preserve cohesion while preparing a
-bounded zone for the v3 treatment; do not scatter isolated showcase assets across
-an otherwise unchanged map. Reuse existing materials, props and kit pieces where
-they meet the need, and check licences before acquisition.
+Apply the Woodlands quality standard to one bounded marina zone first.
+Keep the shoreline ecology and waterfront architecture coherent across the
+whole route. Reuse suitable materials, props and kit pieces, and check
+licences before acquisition.
 
 ## Production rules
 

@@ -1,5 +1,7 @@
 # Prop library
 
+> Use Woodlands quality for new assets. The registry and generator constraints below describe their respective integration paths. See the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 Last Haul's environment props: 200 base props, each with 1 to 4 variants. Every prop is modelled in code with `MeshKit` and spawned by id or key.
 
 Furniture, enclosures, wall fixtures, containment equipment, screens, grounds pieces and machines assembled from shared parts are a separate set: [modular_props.md](modular_props.md).

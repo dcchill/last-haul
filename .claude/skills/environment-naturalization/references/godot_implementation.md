@@ -4,7 +4,7 @@ Checked 2026-12-01. Read the code you're about to rely on; it wins over this pag
 
 ## Project configuration
 
-Godot 4.7 features (4.7.2 binary), Forward+ (Compatibility on mobile), Jolt physics, occlusion culling on. Navigation cell 0.2 x 0.1 m. MSAA off by design, 3D rendered at 0.5 scale by default, then screen effects (`ScreenFx`). PSX shader globals exist; architecture and ground use still materials.
+Godot 4.7.2, Forward+ and Jolt. Consult [current performance guidance](../../../../Documentation/ArtDirection/PERFORMANCE_STANDARDS.md). Use the active quality settings, verify actual render scale and compare gameplay views. The older MapRiverTerrain examples below differ from Woodlands, which uses DemTerrain and localized materials.
 
 ## How a map is built
 

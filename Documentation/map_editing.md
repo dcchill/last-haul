@@ -70,7 +70,7 @@ The infected never enter deep water. A hunter whose prey is in water, or across 
 
 - Walls, floors, stairs, roofs and roads are fixed meshes. To change one, replace the mesh and its collision boxes.
 - Two faces in different materials must not share a plane, or they flicker. Keep them at least 2 mm apart. `tools/maps/repair_meshes.gd` finds and separates them.
-- Baked meshes and ground marks use still materials (`Mats.still`), because PSX vertex wobble cracks walls. Props keep the wobble.
+- Keep structural geometry and marks stable. Preserve `Mats.still` for older batches. New surfaces follow the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) with physically grounded shading and stable geometry.
 - `MapWater` has no collision and does not carve the ground. Water deeper than 1.35 m needs a bed that far below the surface, so lower the ground there. Water more than 0.35 m over the ground is cut from the navmesh.
 - A door node can be moved, but the hole in the wall stays.
 - Light fixtures are two nodes: the glowing fixture is a `MapFurniture` and its light is an `OmniLight3D`. Move both.

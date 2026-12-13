@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Eden art foundation: verification and handoff
 
 2026-12-07. **Foundation candidate implemented; acceptance and human visual approval remain open. No large-scale conversion is authorized.**

@@ -1,8 +1,6 @@
-# Gold-standard zone: Bait & Tackle Marina
+# Bait & Tackle Marina · Everglades pilot
 
-**Selected 2026-12-07; production has not started.** Use the existing marina store
-and workshop, immediate shoreline/dock, and Cook Shack approach as the first
-bounded visual/gameplay benchmark.
+This site was selected on 7 December 2026 as the local environment pilot. Use the [approved Woodlands standard](ArtDirection/LAST_HAUL_ART_BIBLE.md) for visual quality and the Everglades setting for ecology and architecture. Assess the store and workshop, immediate shoreline, dock and Cook Shack approach as a connected gameplay route.
 
 Working rectangle: **x = -95 to -20 m, z = -155 to -95 m** (75 × 60 m).
 North is -Z. This is a production boundary, not a replacement layout or new
