@@ -59,7 +59,7 @@ func _build_volumes(rooms: Array) -> void:
 		var profile := "ruin" if ruin else ThermalDB.room_profile_for(String(r.get("kind", "")))
 		add_volume(ThermalVolume.new(box, profile, "%s/%s" % [b, r.get("kind", "room")]))
 		if b != "" and not ruin:
-			shells[b] = (shells[b] as AABB).merge(box) if shells.has(b) else box
+			shells[b] = r.get("shell", (shells[b] as AABB).merge(box) if shells.has(b) else box)
 	# A shell per building covers corridors, stair cores and atria between rooms.
 	for b in shells:
 		add_volume(ThermalVolume.new(shells[b], "building", b))
@@ -83,7 +83,7 @@ func _cell_of(p: Vector3) -> Vector2i:
 ## Links doors so an open door leaks outside air into the rooms it serves.
 func link_doors(doors: Array) -> void:
 	for d in doors:
-		if not (d is Door):
+		if not (d is Door) or ("weather_seal" in d and not d.weather_seal):
 			continue
 		var linked: Array = []
 		var at: Vector3 = d.doorway_center()
@@ -162,6 +162,8 @@ func advance(dt: float) -> void:
 ## Conditions at a world point, written into `s`. Allocates nothing.
 func sample(p: Vector3, s: ThermalSample) -> void:
 	var air := state.ambient_c
+	if climate.has("lapse"):
+		air -= clampf(p.y,0,220)*float(climate.lapse)
 	var shelter := 0.0
 	var hum := state.humidity
 	var inner: ThermalVolume = null

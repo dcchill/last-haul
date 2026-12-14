@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="A03" type="Node3D"]
+script = ExtResource("1_block")
+map_title = ""
+footprint = Rect2(-15.0, -10.0, 30, 20)
+code = "A03"
+
+[node name="L1_01_Air_filters" type="Node3D" parent="."]
+position = Vector3(-12.0018, 0.000, -5.5750)
+script = ExtResource("2_room")
+size = Vector2(5.3364, 8.1900)
+recipe = "cooling"
+thermal_kind = "room"
+
+[node name="L1_02_Cistern" type="Node3D" parent="."]
+position = Vector3(-5.3268, 0.000, -5.5750)
+script = ExtResource("2_room")
+size = Vector2(7.6936, 8.1900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Stores" type="Node3D" parent="."]
+position = Vector3(4.0500, 0.000, -5.5750)
+script = ExtResource("2_room")
+size = Vector2(5.1400, 8.1900)
+recipe = "storage"
+thermal_kind = "room"
+
+[node name="L1_04_Medical" type="Node3D" parent="."]
+position = Vector3(10.7250, 0.000, -5.5750)
+script = ExtResource("2_room")
+size = Vector2(7.8900, 8.1900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_05_Bunks" type="Node3D" parent="."]
+position = Vector3(-10.5632, 0.000, 5.5750)
+script = ExtResource("2_room")
+size = Vector2(8.2135, 8.1900)
+recipe = "dorm"
+thermal_kind = "room"
+
+[node name="L1_06_Sanitation" type="Node3D" parent="."]
+position = Vector3(-3.8882, 0.000, 5.5750)
+script = ExtResource("2_room")
+size = Vector2(4.8165, 8.1900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_07_Muster" type="Node3D" parent="."]
+position = Vector3(5.4250, 0.000, 5.5750)
+script = ExtResource("2_room")
+size = Vector2(7.8900, 8.1900)
+recipe = "hall"
+thermal_kind = "room"
+
+[node name="L1_08_Relief_desk" type="Node3D" parent="."]
+position = Vector3(12.1000, 0.000, 5.5750)
+script = ExtResource("2_room")
+size = Vector2(5.1400, 8.1900)
+recipe = "office_cell"
+thermal_kind = "room"

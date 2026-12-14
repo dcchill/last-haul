@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://dq3ja4oso5jih" path="res://assets/textures/decals/drips_b.png" id="15_luy7o"]
 [ext_resource type="Texture2D" uid="uid://c6kmxa0ufyl0y" path="res://assets/textures/decals/leak_stain.png" id="16_tfw6e"]
 [ext_resource type="Script" uid="uid://cnkl3ujn0ktjv" path="res://scripts/world/map/map_landmark.gd" id="17_wll5e"]
+[ext_resource type="PackedScene" path="res://scenes/maps/everglades/exteriors/bait_marina.tscn" id="exterior"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jtdsc"]
 size = Vector3(11, 0.26, 11)
@@ -466,16 +467,6 @@ size = Vector3(2.945, 0.05, 6.400828)
 script = ExtResource("1_qxj0t")
 map_title = "Bait & Tackle Marina Store"
 footprint = Rect2(-27.5, -7.5, 44, 15)
-
-[node name="RoofSign" type="Label3D" parent="." unique_id=883735166]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 6, 3.4850001)
-visibility_range_end = 140.0
-pixel_size = 0.01464497
-modulate = Color(0.72, 0.66, 0.5, 1)
-text = "BAIT & TACKLE"
-font_size = 96
-outline_size = 0
-script = ExtResource("2_seel5")
 
 [node name="Lights" type="Node3D" parent="." unique_id=185626947]
 
@@ -1180,6 +1171,7 @@ transform = Transform3D(1, 0, 0, 0, 0.9451902, -0.32652026, 0, 0.32652026, 0.945
 shape = SubResource("BoxShape3D_7aywm")
 
 [node name="Mesh" type="MeshInstance3D" parent="." unique_id=226595906]
+cast_shadow = 0
 mesh = ExtResource("4_fqrio")
 script = ExtResource("5_es8ll")
 
@@ -2204,3 +2196,5 @@ plate_size = Vector2(3.36, 0.42)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.06, 0)
 script = ExtResource("17_wll5e")
 id = "lm_bait_marina"
+
+[node name="Exterior" parent="." instance=ExtResource("exterior")]

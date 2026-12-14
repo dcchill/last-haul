@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="F05" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "F05  Recreation center"
+footprint = Rect2(-15.0, -10.0, 30, 20)
+code = "F05"
+
+[node name="L1_01_Changing" type="Node3D" parent="."]
+position = Vector3(-10.7250, 0.000, -5.1500)
+script = ExtResource("2_room")
+size = Vector2(7.8900, 9.0400)
+recipe = "lockers"
+thermal_kind = "room"
+
+[node name="L1_02_Showers" type="Node3D" parent="."]
+position = Vector3(-4.0500, 0.000, -5.1500)
+script = ExtResource("2_room")
+size = Vector2(5.1400, 9.0400)
+recipe = "restroom"
+thermal_kind = "room"
+
+[node name="L1_03_Reading" type="Node3D" parent="."]
+position = Vector3(5.0321, 0.000, -5.1500)
+script = ExtResource("2_room")
+size = Vector2(7.1043, 9.0400)
+recipe = "den"
+thermal_kind = "room"
+
+[node name="L1_04_Books" type="Node3D" parent="."]
+position = Vector3(11.7071, 0.000, -5.1500)
+script = ExtResource("2_room")
+size = Vector2(5.9257, 9.0400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_05_Games" type="Node3D" parent="."]
+position = Vector3(-11.6492, 0.000, 6.0000)
+script = ExtResource("2_room")
+size = Vector2(6.0416, 7.3400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_06_Lounge" type="Node3D" parent="."]
+position = Vector3(-4.9742, 0.000, 6.0000)
+script = ExtResource("2_room")
+size = Vector2(6.9884, 7.3400)
+recipe = "den"
+thermal_kind = "room"
+
+[node name="L1_07_Gym" type="Node3D" parent="."]
+position = Vector3(8.0750, 0.000, 6.0000)
+script = ExtResource("2_room")
+size = Vector2(13.1900, 7.3400)
+recipe = "office_cell"
+thermal_kind = "room"

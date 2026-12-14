@@ -47,14 +47,15 @@ func test_every_background_and_trait_is_listed() -> void:
 		for id in c._buttons:
 			if TraitDB.has(id):
 				seen[id] = c._buttons[id].disabled
-	t.eq(seen.size(), 61, "every trait is on a page")
-	for id in seen:
-		t.eq(seen[id], TraitDB.is_pending(id), "%s is %s" % [id, "greyed out" if TraitDB.is_pending(id) else "available"])
+	for id in TraitDB.ids():
+		t.check(seen.has(id), "%s is on a page" % id)
+		if seen.has(id):
+			t.eq(seen[id], TraitDB.is_pending(id), "%s is %s" % [id, "greyed out" if TraitDB.is_pending(id) else "available"])
 	await _close(c)
 
 func test_choices_survive_moving_between_pages() -> void:
 	var c: Control = await _open()
-	c.choose("outfit", "winter")
+	c._turn(PI / 2.0)
 	c.choose_background("hunter")
 	c.toggle_trait("night_owl")
 	c.toggle_trait("old_injury")
@@ -64,7 +65,7 @@ func test_choices_survive_moving_between_pages() -> void:
 	for i in c.STEPS.size():
 		c.back() if c.step > 0 else null
 	t.eq(c.step, 0, "back walks to the first page")
-	t.eq(c.look.outfit, "winter", "appearance kept")
+	t.eq(c.look, SurvivorLook.default_look(), "appearance kept")
 	t.eq(c.background, "hunter", "background kept")
 	t.eq(c.traits, ["night_owl", "old_injury"], "traits kept")
 	t.eq(c.trait_params, {"old_injury": "torso"}, "injury region kept")
@@ -132,7 +133,7 @@ func test_confirming_writes_the_whole_survivor() -> void:
 	Profile.adaptations = ["overdrive"]
 	Profile.save()
 	var c: Control = await _open()
-	c.choose("head", "cap")
+	c._turn(0.0)
 	c.choose_background("medtac_employee")
 	c.toggle_trait("experimental_subject")
 	c.toggle_trait("old_injury")
@@ -142,7 +143,7 @@ func test_confirming_writes_the_whole_survivor() -> void:
 	Profile.new_profile()
 	Profile.load_save()
 	t.eq(JSON.stringify(Profile.character.to_dict()), want, "identity is in the new save")
-	t.eq(Profile.look.head, "cap", "with the look")
+	t.eq(Profile.look, SurvivorLook.default_look(), "with the look")
 	t.eq(Profile.character.background_id, "medtac_employee", "background")
 	t.eq(Profile.character.traits, ["experimental_subject", "old_injury"], "traits")
 	t.check(Profile.character.biography.contains("MedTac"), "biography")
@@ -167,12 +168,7 @@ func test_random_survivors() -> void:
 	var had: Array = c.traits.duplicate()
 	c.toggle_trait(had[0])
 	t.check(had[0] not in c.traits, "a random survivor can be changed")
-	var looked: Dictionary = c.look.duplicate()
-	var bg: String = c.background
-	for i in 20:
-		c.randomize_look()
-		t.eq(c.background, bg, "randomizing the look keeps the survivor") if c.background != bg else null
-	t.check(looked != null, "look randomized")
+	t.eq(c.look, SurvivorLook.default_look(), "random survivors use the active outfit")
 	await _close(c)
 
 func test_creator_fits_the_screen() -> void:

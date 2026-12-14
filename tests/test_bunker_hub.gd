@@ -159,50 +159,54 @@ func _key(hub: Node, code: Key, echo := false) -> void:
 	event.physical_keycode = code
 	event.pressed = true
 	event.echo = echo
-	hub._input(event)
+	if hub.player.tablet_active or code in [KEY_TAB, KEY_I]:
+		hub.inventory_ui._input(event)
+		hub.inventory_ui._process(0.7)
+		hub._process(0.01)
+	else:
+		hub._input(event)
 
 func test_inventory_keys_and_service_switching() -> void:
 	var hub = await _open()
 	_key(hub, KEY_TAB)
-	t.eq(hub.active_service, "inventory", "Tab opens carried inventory")
-	t.check(hub.player.ui_open and not hub.player.input_enabled, "inventory blocks movement")
-	t.eq(hub.services.inv_panel.other_grid, Profile.stash, "inventory exposes bunker stash")
-	t.check(not hub.services.inv_panel.allow_selling, "no inventory sales")
-	for i in hub.services.tabs.get_tab_count():
-		t.eq(not hub.services.tabs.is_tab_hidden(i), i == 0, "only inventory tab visible")
+	var os = hub.inventory_ui
+	t.check(os.is_open and os.shell.active == "Inventory", "Tab opens carried inventory")
+	t.check(hub.player.ui_open and hub.player.input_enabled, "tablet allows slow walking")
+	t.check(os.panel.other_grid == null and not os.panel.allow_selling,"no remote bunker stash or sales")
 	t.eq(Input.mouse_mode, Input.MOUSE_MODE_VISIBLE, "inventory releases cursor")
 	t.check(not hub.reticle.visible, "inventory hides reticle")
 	_key(hub, KEY_TAB, true)
-	t.check(hub.services.visible, "key repeat ignored")
+	t.check(os.is_open,"key repeat ignored")
 	_key(hub, KEY_I)
-	t.check(not hub.services.visible and not hub.player.ui_open, "I closes inventory")
+	t.check(not os.is_open and not hub.player.ui_open, "I closes inventory")
 	_key(hub, KEY_I)
-	t.check(hub.services.visible, "I opens inventory")
+	t.check(os.is_open, "I opens inventory")
 	_key(hub, KEY_ESCAPE)
-	t.check(not hub.services.visible and not hub.pause_menu.visible, "Escape closes only active panel")
+	t.check(not os.is_open and not hub.pause_menu.visible,"Escape closes only active panel")
 	hub.open_service("Medical")
 	_key(hub, KEY_TAB)
-	t.eq(hub.active_service, "inventory", "Tab switches shop to inventory")
-	t.eq(hub.services.inv_panel.other_grid, Profile.stash, "inventory switch exposes bunker stash")
+	t.check(os.is_open and not hub.services.visible,"Tab switches shop to tablet")
 	hub.open_service("quarters")
 	t.eq(hub.services.inv_panel.other_grid, Profile.stash, "quarters restores stash access")
 	hub.open_service("inventory")
-	var close_buttons: Array = hub.services.find_children("*", "Button", true, false).filter(func(b): return b.text == "Close")
-	close_buttons[0].pressed.emit()
-	t.check(not hub.player.ui_open, "Close button restores controls")
-	_key(hub, KEY_ESCAPE)
-	t.check(hub.pause_menu.visible, "Escape opens pause menu while walking")
-	_key(hub, KEY_TAB)
-	t.check(hub.services.visible and not hub.pause_menu.visible, "inventory replaces pause menu")
-	hub.close_service()
-	t.check(hub.reticle.visible and hub.player.input_enabled, "walking controls restored")
+	var buttons: Array = os.shell.find_children("*","Button",true,false).filter(func(b): return b.text=="Close")
+	buttons[0].pressed.emit()
+	os._process(0.5)
+	t.check(not hub.player.ui_open,"Close restores controls")
+	_key(hub,KEY_ESCAPE)
+	t.check(hub.pause_menu.visible,"Escape opens pause menu while walking")
+	_key(hub,KEY_TAB)
+	t.check(os.is_open and not hub.pause_menu.visible,"inventory replaces pause menu")
+	_key(hub,KEY_ESCAPE)
+	t.check(hub.reticle.visible and hub.player.input_enabled,"walking controls restored")
 	hub.queue_free()
 	await t.get_tree().process_frame
 
 func test_inventory_drag_use_and_reload_persistence() -> void:
 	var hub = await _open()
 	hub.open_service("inventory")
-	var panel: InventoryPanel = hub.services.inv_panel
+	var panel: InventoryPanel = hub.inventory_ui.panel
+	hub.inventory_ui._process(0.7)
 	var stack: ItemStack = Profile.loadout.carried_grids()[1].stacks()[0]
 	var grid: InvGrid = Profile.loadout.carried_grids()[1]
 	var view: GridView = panel._views.filter(func(v): return v is GridView and v.grid == grid)[0]
@@ -225,7 +229,8 @@ func test_inventory_drag_use_and_reload_persistence() -> void:
 		Profile.loadout.add_auto(dose)
 		panel._menu_stack = dose
 	var suppression: float = Profile.infection.suppression
-	panel._on_menu(InventoryPanel.M_USE)
+	hub.inventory_ui.use_item(panel._menu_stack)
+	hub.inventory_ui._process(0.5)
 	t.check(Profile.infection.suppression > suppression, "carried treatment uses existing hub handler")
 	before = JSON.stringify(Profile.loadout.to_dict())
 	hub.close_service()
@@ -331,7 +336,7 @@ func test_console_typing_does_not_trigger_bunker_hotkeys() -> void:
 	Input.parse_input_event(release)
 	Input.flush_buffered_events()
 	_key(hub, KEY_I)
-	t.check(hub.services.visible and hub.active_service == "inventory", "I still opens inventory after console closes")
+	t.check(hub.inventory_ui.is_open and hub.inventory_ui.shell.active == "Inventory", "I still opens inventory after console closes")
 	hub.close_service()
 	console.run("give ammo_45 30")
 	t.check(Profile.loadout.count_item("ammo_45") >= 80, "console grants fill carried inventory")

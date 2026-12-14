@@ -8,7 +8,7 @@ const TYPES := {
 	"storage": "A physical container with its own inventory.",
 	"light": "A lamp that can be switched on and off.",
 	"crafting": "A work surface. Crafting itself is not implemented yet.",
-	"computer": "A computer terminal. Software is not implemented yet.",
+	"computer": "Bunker LAN and FIELD OS archive synchronization.",
 	"radio": "A transceiver. Radio traffic is not implemented yet.",
 	"medical": "A medical station. Treatment is not implemented yet.",
 	"garage": "A dispatch desk for the vehicles you keep: bays, overhauls, fuel, modifications and paint.",

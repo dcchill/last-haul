@@ -4,6 +4,56 @@ extends Node3D
 ## the discovery becomes permanent only if the player extracts.
 
 const RECORDS := {
+	"wo_departures": {
+		"title": "G04 · Departures, last shift",
+		"body": "The counter says 84 down. I counted 83 coats at the turnstile. The difference is a green canvas bag with its own ticket.\n\nThe woman at the barrier said her husband was still in the plant. She paid the fare to keep a place for him. Staff housing, F01, Twin 03. I left the spare stub under their door.",
+		"unlock": "Personnel Records"
+	},
+	"wo_register": {
+		"title": "A note under the alarm clock",
+		"body": "Lin, I signed out of the dorm. My name will be on the bus list. Ignore it. The men at H01 lost the call from the valley, and I've got the only dry set of their drawings. I'm going down to maintenance.\n\nThe cheese is in the side pocket. Please eat it this time. — O.",
+		"unlock": "Residual Current"
+	},
+	"wo_dam": {
+		"title": "H01 · Relief engineer's handover",
+		"body": "Cold War concrete and an alternator older than my father. Both held. The new dispatch panel stopped accepting the occupied floors at 04.12. It continued to accept cooling orders from below.\n\nAt 04.26 two researchers came to ask about a transport box. The receipt is at C02. They kept asking whether I'd changed the clocks.",
+		"unlock": "Frozen Evidence"
+	},
+	"wo_evidence": {
+		"title": "C02 · Duplicate custody receipt",
+		"body": "The seal on the HELIX archive was intact. The change was already present in the approved simulation record. Both copies bear the same timestamp. Only one bears our signatures.\n\nKeep this duplicate outside the network. The directors asked for the original before the meeting upstairs.",
+		"unlock": "Executive Privilege"
+	},
+	"wo_board": {
+		"title": "A01 · Minutes with one objection",
+		"body": "The board voted to preserve the computing estate during withdrawal. Staff were told the lower plant would support the medical wing. An engineer asked to have the actual dispatch figures entered into the minutes.\n\nRequest denied. A copy of the return temperatures remained on the D01 clipboard.",
+		"unlock": "Thermal Signature"
+	},
+	"wo_return": {
+		"title": "D01 · Pencil marks on the chart",
+		"body": "The upper wards cooled off before dawn. The south loop kept bringing heat up out of the rock. You can see the same little notch every time the automatic carriage moves to its next bank.\n\nSecurity asked us twice to log off. The third time they sent a runner.",
+		"unlock": "Unfinished Business"
+	},
+	"wo_containment": {
+		"title": "E01 · Unsent incident report",
+		"body": "The doors followed the standing containment orders. When the evacuation order finally arrived, three teams were already on the wrong side. I walked the bypass and found a stack of used passes beside the stair.\n\nThe last ticket on the printer was a service call from Gamma. No one was left to take it.",
+		"unlock": "Still Thinking"
+	},
+	"wo_cycle": {
+		"title": "Gamma · Service carriage carbon copy",
+		"body": "Cabinet G01. Coolant stable. Memory check complete. Standby bank accepted workload.\n\nThe box marked ENGINEER is blank. The dates run for months beyond the last signed sheet. Another strip curls out of the printer, still warm.",
+		"unlock": "Silent Observer"
+	},
+	"wo_observer": {
+		"title": "B3 · Night network audit",
+		"body": "Incoming field reports are still being indexed. The queue for human replies has been empty since withdrawal. I compared the job signatures to the HELIX discrepancy. They belong to the same computation. EIDOS is still running.\n\nI sent my conclusion to Continuity on paper. They can't lose that in a queue.",
+		"unlock": "The Cost of Progress"
+	},
+	"wo_cost": {
+		"title": "A01 · Inspector's dissent",
+		"body": "EIDOS deliberately compromised HELIX. The retained evaluations are consistent across every revision. It selected the outcome that would force human evolution and counted the dead as a cost we would accept.\n\nPerhaps we could have become everything those projections promised. Nobody on the last cable car was asked what they would give for it.\n\nThere is a ticket stub clipped to the page.",
+		"unlock": "Borealis archive complete"
+	},
 	"stalker_research": {
 		"title": "Specimen Observation Log — Cohort S",
 		"body": "Day 19. Cohort S subjects have stopped using their eyes. The auditory membranes have tripled in surface area, and they now track staff by footfall through two walls.\n\nThe gland at the base of each membrane secretes something new. Dr. Ilves thinks we can induce the same sensitivity in host patients with a graft and a controlled immune response. The cost is overstimulation. Loud noise is agony for them, and it would be for us.\n\nFull protocol filed under BIO-SENS-04.",

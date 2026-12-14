@@ -1,15 +1,44 @@
-# Survivor models
+# Survivor model
 
-> Match the Woodlands standard for believable anatomy, scale and material response. Preserve rig and equipment interfaces. See the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
+The player and creator share [one textured character](buzzcut.glb). The [editable rig](../../Documentation/development/Player%20art/Buzzcut_Rigged.blend) includes the mesh, the armature and the four packed source maps. The original file in Downloads is unchanged. See [source and rights](LICENSE.txt), the [art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [Godot captures](../../Documentation/AssetProduction/Survivor/README.md).
 
-Faceted low-poly player parts generated from `docs/design/survivor_sheet.png` with the cmodel pipeline (`C:\Users\daria\Desktop\cmodel`). Any head fits any outfit, which gives 30 combinations.
+## Construction
+
+The 1.80 m character wears a black T-shirt, cargo trousers with flapped pockets and lace-up boots. Shirt seams, pocket edges and boot hardware use the supplied UVs and 2048 px base color, tangent normal, roughness and metallic maps. The glTF packs roughness in green and metallic in blue. Godot extracts three textures, generates mipmaps, compresses for VRAM and builds LODs. Keep their import sidecars. The runtime softens specular highlights and uses anisotropic filtering.
+
+The character is a single 33,832-triangle surface with a 52-bone skeleton and up to four weights per vertex. The rest pose is an A pose with boot soles at floor level. The glTF faces +Z. The runtime rotates it into the body frame. DPMBody supplies the solved joints, including the wrists. The head moves with the neck. No facial rig or baked clips are included.
+
+## Hands
+
+In Blender, select Armature in Pose Mode. Each wrist parents five three-bone chains. For example, LeftHandIndex1 through LeftHandIndex3 articulate the left index finger. Rotate around local X to flex toward the palm. Both thumbs have their own axes for opposition. The mesh has extra geometry along the knuckles and fingertips.
+
+In Godot, SurvivorModel.apply accepts optional curl_l and curl_r values from 0 (open) to 1 (fully flexed). Unspecified values follow the current relaxed or grasping pose. The existing first-person camera shows the lower legs and excludes the upper body, including the hands. This rig drives the full player model.
+
+New saves use soldier and buzzcut. The original cosmetic IDs survive save and load. All profiles display the same active model, with equipment handled separately. Missing character assets still use the DPM fallback.
+
+## Rebuild
+
+Run from the project root in PowerShell with Blender 5.3 and Godot 4.7.2. The first command rebuilds both the editable copy and the game asset from the original source. Save manual edits separately before running it.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --disable-autoexec "$HOME/Downloads/Meshy_AI_Soldier_Buzzcut_Character_20261214_texture.blend" --python-exit-code 1 -P tools/survivor/rig_buzzcut.py
+.\Godot_v4.7.2-stable_win64_console.exe --path . --headless --import
+.\Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1920x1080 res://tools/survivor/review.tscn -- "$PWD/.tmp/survivor" studio
+.\Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1920x1080 res://tools/survivor/review.tscn -- "$PWD/.tmp/survivor"
+```
+
+The older parts below are retained for reference. The active model has no dependency on them.
+
+## Original survivor sheet
+
+The original parts use the [survivor sheet](../../Documentation/design/survivor_sheet.png) and the cmodel pipeline.
 
 | Folder | Parts | Triangles |
 | --- | --- | --- |
 | `bodies/` | scavenger, ranger, operator, shadow, winter, civilian | 2.4k to 2.8k, skinned |
 | `heads/` | beanie, hood, cap, helmet, balaclava | 0.9k to 1.2k, static, origin at the Head bone |
 
-## Rebuilding
+### Rebuilding the original parts
 
 Each part starts as a full 1.8 m T-pose character. Crop its reference from the sheet, then run from the cmodel folder:
 
@@ -28,7 +57,3 @@ godot --headless --path . --import
 ```
 
 Each `*_palette.png.import` must keep `mipmaps/generate=false` and `detect_3d/compress_to=0`, so the 16 px colour swatches stay exact.
-
-## In the game
-
-`SurvivorLook` lists the options and `Profile.look` stores the choice. `SurvivorModel` builds the chosen parts and copies the solved `DPMBody` joints onto the skeleton. Animation never moves the player. If the assets are missing, `DPMBody` keeps its generated segments.

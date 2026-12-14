@@ -9,6 +9,8 @@ var active_shop := ""
 var initial_tab := ""
 var tabs: TabContainer
 var top: Label
+signal stash_requested
+var tablet_busy: Callable
 var inv_panel: InventoryPanel
 var trader_box: VBoxContainer
 var medical_box: VBoxContainer
@@ -74,6 +76,12 @@ func _ready() -> void:
 	tabs.add_child(stash_tab)
 	inv_panel = InventoryPanel.new()
 	inv_panel.allow_selling = not embedded
+	if embedded:
+		inv_panel.hide()
+		var holder := CenterContainer.new()
+		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		stash_tab.add_child(holder)
+		holder.add_child(UITheme.button("Open stash in FIELD OS", stash_requested.emit))
 	stash_tab.add_child(inv_panel)
 	inv_panel.setup(Profile.loadout, "hub")
 	inv_panel.set_other(Profile.stash, "Stash")
@@ -154,7 +162,7 @@ func _on_change() -> void:
 
 func _deferred_save() -> void:
 	_save_queued = false
-	if not inv_panel.dragging():
+	if not inv_panel.dragging() and not (tablet_busy.is_valid() and tablet_busy.call()):
 		Profile.save()
 
 func _refresh_top() -> void:
@@ -647,7 +655,7 @@ func _build_ops() -> void:
 			Profile.save()
 			_rebuild_tabs()
 			inv_panel.rebuild()))
-	var dep := UITheme.button("Deploy to the " + Raid.zone_short_name(zone_id), _deploy, 360)
+	var dep := UITheme.button(("Deploy to " if zone_id=="whiteout" else "Deploy to the ") + Raid.zone_short_name(zone_id), _deploy, 360)
 	dep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	dep.custom_minimum_size.y = 48
 	ops_box.add_child(dep)

@@ -19,3 +19,7 @@ Generated with Meshy (paid plan, 2026-12-08); not CC licensed, see each LICENSE.
 - ../infected/runner - Infected runner
 - ../infected/stalker - Infected stalker
 - ../infected/brute - Infected brute
+
+Project-supplied Meshy output received on 2026-12-14
+
+- [Buzzcut survivor](../survivor/LICENSE.txt) with the original four texture maps. Account plan and redistribution rights remain under review.

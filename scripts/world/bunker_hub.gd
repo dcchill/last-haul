@@ -3,6 +3,7 @@ extends Node3D
 
 const BUNKER := preload("res://scenes/maps/bunker/bunker_greybox.tscn")
 const Interaction := preload("res://scripts/world/bunker_interaction.gd")
+var inventory_ui
 var initial_tab := ""
 var bunker: Node3D
 var player: Player
@@ -86,6 +87,16 @@ func _ready() -> void:
 	buttons.add_child(UITheme.button("Bunker storage", open_build_storage, 360))
 	pause_menu.hide()
 	_setup_build(layer)
+	inventory_ui = preload("res://scripts/ui/inventory_screen.gd").new()
+	inventory_ui.mode = "hub"
+	add_child(inventory_ui)
+	services.tablet_busy = func(): return player.tablet_active
+	services.stash_requested.connect(func():
+		if inventory_ui._reachable(targets.quarters):
+			close_service()
+			inventory_ui.open_grid(Profile.stash, "Stash", targets.quarters)
+		else:
+			services._say("Access your stash at the quarters."))
 	layer.move_child(hint, -1)
 	if initial_tab != "":
 		open_service("Medical" if initial_tab == "medical" else initial_tab)
@@ -124,7 +135,12 @@ func _setup_build(layer: CanvasLayer) -> void:
 			build_mode.cue.emit("finish"))
 	build_mode.catalog_requested.connect(build_ui.open_catalog)
 	build_mode.manage_requested.connect(build_ui.open_manage)
-	build_world.open_storage_requested.connect(build_ui.open_container)
+	build_world.open_storage_requested.connect(func(id):
+		inventory_ui.open_grid(Profile.bunker.container_of(id), "Storage", build_world.pieces[id]))
+	build_world.computer_requested.connect(func(id):
+		if inventory_ui.open("Intelligence"):
+			inventory_ui.svc.pc_id = id
+			inventory_ui.svc.changed.emit())
 	build_world.panel_requested.connect(build_ui.open_text)
 	build_ui.opened.connect(func():
 		build_mode.ui_open = true
@@ -204,13 +220,7 @@ func _input(event: InputEvent) -> void:
 		if build_mode.handle_input(event):
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed("inventory"):
-		get_viewport().set_input_as_handled()
-		if services.visible and active_service == "inventory":
-			close_service()
-		else:
-			open_service("inventory")
-	elif event.is_action_pressed("pause"):
+	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		if player.ui_open:
 			close_service()
@@ -227,6 +237,13 @@ func _set_ui(open: bool) -> void:
 	Game.set_mouse_captured(not open and DisplayServer.get_name() != "headless")
 
 func open_service(service: String) -> void:
+	if inventory_ui and player.tablet_active:
+		inventory_ui.abort()
+	if service == "inventory":
+		if player.ui_open:
+			close_service()
+		inventory_ui.open("Inventory")
+		return
 	if services.visible and not services.prepare_to_close():
 		return
 	active_service = service
@@ -239,6 +256,9 @@ func refresh() -> void:
 	services.refresh()
 
 func close_service() -> void:
+	if player.tablet_active:
+		inventory_ui._set_open(false)
+		return
 	if services.visible and not services.prepare_to_close():
 		return
 	active_service = ""

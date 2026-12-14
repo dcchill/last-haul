@@ -24,6 +24,16 @@ func _ready() -> void:
 		elif n is MapBuilding:
 			var r: Rect2 = n.footprint.grow(1.2)
 			mark(zone._rel_xform(n),[r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)])
+			# Porches and yard objects reach past the rooms. They go in the equipment mask, which
+			# leaves every other plant on the map where it was.
+			if n.has_node("Exterior"):
+				for cs: CollisionShape3D in n.find_children("*","CollisionShape3D",true,false):
+					var box := cs.shape as BoxShape3D
+					var at := zone._rel_xform(cs)
+					var foot := at.origin.y-n_floor(zone,n)-absf((at.basis*Vector3(0,box.size.y*0.5,0)).y) if box else 1.0
+					if foot < 0.35:
+						var h := box.size*0.5+Vector3.ONE*0.2
+						mark(at,[Vector2(-h.x,-h.z),Vector2(h.x,-h.z),Vector2(h.x,h.z),Vector2(-h.x,h.z)],true)
 		elif n is MapMesh:
 			var path: String = n.mesh.resource_path.get_file()
 			if path in ["everglades_ground_roads.res","everglades_ground_yard.res","wilds_roads.res","grounds_paving.res","airboat_landing_mesh.res","marina_pier_mesh.res"] or "bridge" in path or "_dock_" in path:
@@ -91,6 +101,9 @@ func _ready() -> void:
 	var err := ResourceSaver.save(data,"res://scenes/maps/everglades/meshes/cover.res",ResourceSaver.FLAG_COMPRESS)
 	zone.free()
 	get_tree().quit(err)
+
+func n_floor(zone: ZoneEverglades, building: Node3D) -> float:
+	return zone._rel_xform(building).origin.y
 
 func mark(xf: Transform3D, polygon: Array, gear := false) -> void:
 	var mask := equipment if gear else clear

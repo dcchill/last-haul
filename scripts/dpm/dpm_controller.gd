@@ -14,6 +14,9 @@ var balance := DPMBalance.new()
 var weapon := DPMWeapon.new()
 var env: DPMEnv
 var surfaces: DPMSurfaceLibrary
+## Optional zone contact. X is speed, Y is grip, Z is exertion.
+var ground_query: Callable
+var contact := Vector3.ONE
 
 var _coyote := 0.0
 var _jump_buffer := 0.0
@@ -77,6 +80,8 @@ func _step_free(dt: float, i: DPMIntent) -> void:
 			s.slope_deg = rad_to_deg(acos(clampf(s.ground_normal.y, -1.0, 1.0)))
 		_coyote = cfg.coyote_time
 		if s.tick % cfg.surface_sample_ticks == 0:
+			if ground_query.is_valid():
+				contact = ground_query.call(body.global_position)
 			s.surface = surfaces.lookup("water" if s.water_depth > 0.12 else env.surface_id(body.global_position))
 	else:
 		_coyote = maxf(0.0, _coyote - dt)
@@ -177,24 +182,24 @@ func _ground(hv: Vector3, wish: Vector3, i: DPMIntent, dt: float) -> Vector3:
 	var surf := state.surface
 	# A raised dev speed needs matching acceleration and braking to stay controllable.
 	var boost := maxf(1.0, body.dev_speed_scale)
-	var brake := cfg.decel * surf.friction * mods.handling * boost
+	var brake := cfg.decel * surf.friction * mods.handling * boost * contact.y
 	var amount := wish.length()
 	if amount < 0.01:
 		return hv.move_toward(Vector3.ZERO, brake * dt)
 	var dir := wish / amount
-	var target := _target_speed(i) * amount
+	var target := _target_speed(i) * amount * contact.x
 	var along := hv.dot(dir)
 	var side := hv - dir * along
 	var rate := brake
 	if along < target:
 		var nearness := clampf(along / maxf(cfg.sprint_speed, 0.1), 0.0, 1.0)
-		rate = cfg.accel * surf.traction * mods.handling * boost * (1.0 - cfg.accel_falloff * nearness * nearness)
+		rate = cfg.accel * contact.y * surf.traction * mods.handling * boost * (1.0 - cfg.accel_falloff * nearness * nearness)
 		if along < 0.0:
 			rate = maxf(rate, brake)
 	along = move_toward(along, target, rate * dt)
 	var sprint_k := clampf(hv.length() / cfg.sprint_speed, 0.0, 1.2)
 	var steady := lerpf(cfg.balance_grip_min, 1.0, state.balance)
-	var grip := cfg.turn_grip * surf.friction * mods.handling * steady / (1.0 + cfg.sprint_turn_resist * sprint_k * sprint_k)
+	var grip := cfg.turn_grip * contact.y * surf.friction * mods.handling * steady / (1.0 + cfg.sprint_turn_resist * sprint_k * sprint_k)
 	return dir * along + side.move_toward(Vector3.ZERO, grip * dt)
 
 ## Air control can redirect momentum but cannot add speed past the larger of the

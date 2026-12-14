@@ -1,0 +1,332 @@
+extends RefCounted
+var t
+const Service := preload("res://scripts/field_os/service.gd")
+const Station := preload("res://scripts/field_os/station.gd")
+
+func test_migration_and_loss() -> void:
+	Profile.new_profile()
+	var legacy := Profile.to_dict()
+	legacy.erase("tablet")
+	legacy.version = 8
+	Profile.from_dict(legacy)
+	t.check(Profile.tablet.owned and Profile.tablet.version == 1,"legacy owner")
+	var d := Profile.tablet
+	d.prefs.last = "HELIX"
+	d.maps.test = {"notes":[{"points":[[14.5,0.5]]}]}
+	d.software.append("Plan reader")
+	d.modules.storage = ItemStack.create("fot_storage1").to_dict()
+	for id in ["local","temporary","persistent","archive"]:
+		d.files[id] = {"type":"document" if id in ["archive","local"] else "credential","state":"archive" if id == "archive" else "local","mb":4,"persistent":id=="persistent"}
+	Profile.apply_raid_result({"outcome":"extracted"})
+	t.eq(d.files.local.state,"recovered","extraction does not auto-sync")
+	Profile.begin_raid()
+	Profile.checkpoint_character()
+	Profile.load_save()
+	t.check(Profile.recovered_mia,"MIA recovery")
+	t.check(not Profile.tablet.files.has("local") and not Profile.tablet.files.has("temporary"),"local and temporary cleared")
+	t.check(Profile.tablet.files.has("archive") and Profile.tablet.files.has("persistent"),"archive and permanent credential retained")
+	t.eq(Profile.tablet.prefs.last,"HELIX","resume")
+	t.eq(Profile.tablet.modules.storage.id,"fot_storage1","installed module retained")
+	t.check("Plan reader" in Profile.tablet.software and Profile.tablet.maps.has("test"),"software and maps survive")
+
+func test_tasks_and_commands() -> void:
+	Profile.new_profile()
+	var p := Player.new()
+	p.safe_mode = true
+	p.setup(Profile.loadout,Profile.character)
+	t.add_child(p)
+	p.set_physics_process(false)
+	var svc := Service.new()
+	svc.setup(p,null,null)
+	var n := Station.new()
+	n.station_id = "A"
+	n.sector = "A-1"
+	n.powered = true
+	t.add_child(n)
+	var count := [0]
+	n.register("switch",func(): return "ready",{"level":2}, func(_p):
+		count[0]+=1
+		return "")
+	n.catalog["file"] = {"type":"document","title":"fixture","mb":64,"seconds":2,"requires":{"level":2}}
+	svc.scan()
+	t.check(svc.request("file")!="","sector authorization required")
+	svc.data.files["wrong"] = {"type":"credential","level":4,"station":"A","sector":"A-2","mb":1}
+	t.check(not svc.valid_device(n,"switch"),"independent sector")
+	n.authorize_terminal(p,2)
+	t.eq(svc.request("file"),"","authorized download")
+	t.check(svc.request("file")!="","no duplicate")
+	t.check(not svc.accept("file",n.catalog.file),"local pickup cannot duplicate a pending transfer")
+	svc.tick(0.8)
+	svc.command("switch")
+	n.powered = false
+	svc.tick(5)
+	t.eq(count[0],0,"connection lost before dispatch")
+	t.check(svc.jobs.file.paused and not svc.data.files.has("file"),"offline pause")
+	n.powered = true
+	svc.tick(1.3)
+	t.check(svc.data.files.has("file") and svc.jobs.is_empty(),"resume and complete")
+	svc.command("switch")
+	n.authorized.clear()
+	svc.tick(1)
+	t.eq(count[0],0,"revocation cancels pending command")
+	n.authorize_terminal(p,2)
+	svc.command("switch")
+	svc.tick(1)
+	t.eq(count[0],1,"single execution")
+	n.catalog.big = {"type":"dataset","mb":3000,"title":"too large"}
+	t.check(svc.request("big")!="","full disk")
+	var s := ItemStack.create("fot_storage1")
+	p.loadout.add_auto(s)
+	t.eq(svc.fit("storage",s),"","installed from inventory")
+	t.check(not p.loadout.holds(s),"no module duplication")
+	t.eq(svc.request("big"),"","upgrade capacity")
+	t.check(svc.fit("storage")!="","reserved bytes block downgrade")
+	svc.jobs.clear()
+	t.eq(svc.fit("storage"),"","uninstall")
+	t.eq(p.loadout.count_item("fot_storage1"),1,"returns one module")
+	t.check(svc.accept("floor",{"type":"floorplan","title":"fixture","zone":"future","sector":"upper","mb":3}),"acquire a plan for a different deployment")
+	t.check(svc.data.maps.has("future") and svc.data.maps.future.plans.has("floor"),"keep remote floorplan on first visit")
+	svc.data.licenses.append("Plan reader")
+	t.eq(svc.install("Plan reader"),"","install start")
+	svc.tick(4)
+	t.check("Plan reader" in svc.data.software,"timed installation")
+	p.queue_free()
+	n.queue_free()
+	await t.get_tree().process_frame
+
+class FieldRaid extends Raid:
+	func _ready() -> void:
+		Game.raid = self
+		zone = Zone.new()
+		add_child(zone)
+		zone.map_data.pois.append({"pos":Vector2(1,1),"name":"Nearby"})
+		zone.map_data.pois.append({"pos":Vector2(60,1),"name":"Hidden"})
+		thermal = ThermalWorld.new()
+		add_child(thermal)
+		thermal.setup(conditions,[],true)
+		_spawn_player()
+		player.set_physics_process(false)
+
+func _project(screen, pixel: Vector2) -> Vector2:
+	var uv := pixel / Vector2(screen.RES)
+	var at: Vector2 = (uv - Vector2.ONE*0.5) * screen.GLASS
+	return screen.cam.unproject_position(screen.panel.to_global(Vector3(at.x,-at.y,0))) / Vector2(screen.view.size) * screen.size
+
+func _mouse(tablet,pos: Vector2,pressed: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.position = pos
+	e.pressed = pressed
+	tablet._input(e)
+
+func test_live_screen() -> void:
+	Profile.new_profile()
+	var r := FieldRaid.new()
+	r.setup(Raid.roll_conditions(Profile.begin_raid(),[],"everglades"))
+	t.add_child(r)
+	var tablet = r.inventory_ui
+	var svc = tablet.svc
+	var p := r.player
+	p.view.set_third_person(true)
+	t.check(tablet.open("Home"),"available")
+	tablet._process(0.7)
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	t.check(p.tablet_active and not p.view.third_person,"camera locked to first person")
+	t.eq(Input.mouse_mode, Input.MOUSE_MODE_VISIBLE, "cursor visible for tablet interaction")
+	var screen = tablet.device
+	var tile: Button = tablet.shell.page.get_child(1).get_child(0)
+	var pos := _project(screen,tile.get_global_rect().get_center())
+	t.check(screen.point(pos).distance_to(tile.get_global_rect().get_center()) < 0.5,"projection round trip")
+	_mouse(tablet,pos,true)
+	_mouse(tablet,pos,false)
+	await t.get_tree().process_frame
+	t.eq(tablet.shell.active,"Inventory","physical click launches application")
+	var box := LootContainer.new()
+	box.grid = InvGrid.new(4,4)
+	box.searched = true
+	var item := ItemStack.create("med_bandage")
+	box.grid.add_auto(item)
+	r.add_child(box)
+	box.position = Vector3(8,0,0)
+	tablet.open_with_container(box)
+	t.check(tablet.panel.other_grid == null,"reject remote inventory")
+	box.position = Vector3(1,0,0)
+	tablet.open_with_container(box)
+	var views: Array = tablet.panel._views.filter(func(v): return v is GridView and v.grid==box.grid)
+	t.eq(views.size(),1,"side by side")
+	if not views.is_empty():
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		var origin: Vector2 = views[0].global_position + Vector2.ONE * GridView.CELL * 0.5
+		var dest := origin + Vector2.RIGHT * GridView.CELL
+		_mouse(tablet,_project(screen,origin),true)
+		t.check(tablet.panel.dragging(),"projected press picks up container item")
+		_mouse(tablet,_project(screen,dest),false)
+		t.check(not tablet.panel.dragging() and box.grid.find_entry(item).get("pos") == Vector2i(1,0),"projected release moves item one cell")
+		if box.grid.contains(item):
+			tablet.panel.begin_drag_grid(box.grid.find_entry(item),views[0],Vector2.ZERO,false)
+		box.position = Vector3(8,0,0)
+		tablet._process(0.1)
+		t.check(box.grid.contains(item) and not p.loadout.holds(item),"range loss restores detached item")
+		t.check(tablet.is_open and tablet.panel.other_grid == null,"retains own grid")
+	tablet.shell.activate("Navigation")
+	await t.get_tree().process_frame
+	t.check(svc.chart.pois.has("Nearby") and not svc.chart.pois.has("Hidden"),"no undiscovered POI")
+	r.zone.map_data.buildings.append({"name":"Visited","rect":Rect2(-4,-4,8,8)})
+	r.zone.current_building = 0
+	svc.scan()
+	t.check(svc.chart.pois.has("Visited"),"entered building discovered")
+	var here: Vector2 = svc.fixes.you.pos
+	svc.jammed = true
+	p.position += Vector3.RIGHT*10
+	svc.tick(1)
+	t.eq(svc.fixes.you.pos,here,"stale fix not moved")
+	var map: MapScreen = tablet.map_screen
+	map.tool = "Route"
+	for x in [0,20,40]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = true
+		e.position = map.size/2 + Vector2(x,0)
+		map._gui_input(e)
+	t.eq(svc.chart.notes.size(),1,"route created")
+	if not svc.chart.notes.is_empty():
+		t.eq(svc.chart.notes[0].points.size(),3,"multiple route vertices")
+	var station := Station.new()
+	station.station_id = "Authorized"
+	station.sector = "Local"
+	station.powered = true
+	station.coverage_m = 20
+	r.add_child(station)
+	var cam := Camera3D.new()
+	station.add_child(cam)
+	station.register("Front", func(): return "Connected", {}, Callable(),cam)
+	svc.scan()
+	tablet.shell.activate("Network")
+	tablet.shell.page.mem.camera = "Front"
+	tablet.shell.activate("Network")
+	var feed = tablet.shell.page.feed
+	t.check(is_instance_valid(feed),"authorized single feed")
+	station.powered = false
+	tablet.shell.page._process(0.05)
+	if is_instance_valid(feed):
+		t.eq(feed.render_target_update_mode, SubViewport.UPDATE_DISABLED, "disable feed immediately on power loss")
+	svc.scan()
+	t.check(svc.readings.has("Front") and not svc.valid_device(station,"Front"),"stale readings and blocked access")
+	for app in Profile.tablet.prefs.apps:
+		tablet.shell.activate(app)
+		await t.get_tree().process_frame
+	tablet._set_open(false)
+	tablet._process(0.5)
+	t.check(not p.tablet_active and not p.ui_open and p.view.third_person,"camera and control restore")
+	t.eq(screen.screen.render_target_update_mode,SubViewport.UPDATE_DISABLED,"closed display")
+	station.powered = true
+	station.catalog.offscreen = {"type":"dataset","title":"fixture","mb":4,"seconds":0.3}
+	svc.scan()
+	t.eq(svc.request("offscreen"),"","start background transfer")
+	tablet._process(0.5)
+	t.check(svc.data.files.has("offscreen") and not tablet.is_open,"transfer completes while viewport sleeps")
+	for i in 5:
+		tablet.open("Inventory")
+		tablet._process(0.7)
+		tablet._set_open(false)
+		tablet._process(0.45)
+		await t.get_tree().process_frame
+	t.eq(tablet.device,screen,"reuse render targets")
+	tablet.open("Medical")
+	p.condition.bleeding = true
+	var supplies := ItemStack.create("med_bandage")
+	p.loadout.add_auto(supplies)
+	var carried := p.loadout.find_stack(func(s): return s.id=="med_bandage")
+	if carried:
+		tablet.use_item(carried)
+		tablet._process(0.5)
+		t.check(not p.ui_open and p.condition.using_item(),"selection closes and starts physical use")
+		p.condition.interrupt_for_swim()
+		t.check(not p.condition.using_item(),"interruptible")
+	var car := Vehicle.create("suv_utility")
+	r.add_child(car)
+	r.spawned_vehicles.append(car)
+	svc.jammed = false
+	svc.tick(1)
+	t.check(not svc.fixes.has("car"),"random vehicles remain hidden")
+	car.set_meta("garage_uid","only-owned")
+	Profile.deployed_vehicle = "only-owned"
+	svc.tick(1)
+	t.check(svc.fixes.has("car") and svc.vehicle_live,"track deployed garage vehicle")
+	svc.radio_blocked = true
+	var last: Vector2 = svc.fixes.car.pos
+	car.position.x += 4
+	svc.tick(1)
+	t.check(not svc.vehicle_live and svc.fixes.car.pos == last,"loss of communications preserves timestamped vehicle fix")
+	p.board(car,"driver")
+	car.linear_velocity = Vector3(3,0,0)
+	t.check(not tablet.open("Home"),"driver cannot open in motion")
+	car.linear_velocity = Vector3.ZERO
+	t.check(tablet.open("Home"),"stopped driver")
+	tablet._process(0.7)
+	car.linear_velocity = Vector3(3,0,0)
+	tablet._process(0.1)
+	t.check(not tablet.is_open,"rolling closes driver tablet")
+	p.leave_vehicle(true)
+	p.board(car,"front")
+	t.check(tablet.open("Home"),"passenger can open in motion")
+	tablet.abort()
+	p.leave_vehicle(true)
+	tablet.open("HELIX")
+	p.on_death()
+	t.check(not p.tablet_active and not tablet.is_open,"death overrides screen")
+	r.queue_free()
+	await t.get_tree().process_frame
+
+class ArchiveFixture extends RefCounted:
+	var build_world := {"pieces":{}}
+
+class ExchangeFixture extends RefCounted:
+	var calls := 0
+	func exchange(_id: String, _file: Dictionary) -> String:
+		calls += 1
+		return ""
+
+func test_pc_and_archive() -> void:
+	Profile.new_profile()
+	var p := Player.new()
+	p.safe_mode = true
+	p.setup(Profile.loadout,Profile.character)
+	t.add_child(p)
+	p.set_physics_process(false)
+	var hub := ArchiveFixture.new()
+	var desk := Node3D.new()
+	t.add_child(desk)
+	hub.build_world.pieces.pc = desk
+	var svc := Service.new()
+	svc.setup(p,null,hub)
+	var record := {"type":"dataset","title":"Research","trade":{"trader":"Fixture","original":false},"mb":90}
+	t.check(svc.accept("case",record),"local file")
+	svc.pc_id = "pc"
+	Profile.bunker.instances.pc = {"def":"personal_computer","phase":"under_construction"}
+	svc.sync()
+	t.check(not svc.online() and svc.data.files.case.state == "recovered","unfinished PC unavailable")
+	Profile.bunker.instances.pc.phase = "completed"
+	desk.position.x = 20
+	svc.sync()
+	t.eq(svc.data.files.case.state,"recovered","no remote synchronization")
+	desk.position.x = 1
+	svc.scan()
+	t.check(svc.online() and svc.computer(),"completed PC supplies LAN")
+	svc.sync()
+	t.eq(svc.data.files.case.state,"archive","manual sync")
+	var exchange := ExchangeFixture.new()
+	svc.providers.trader = exchange
+	t.eq(svc.trade("case"),"","authorized exchange")
+	svc.sync()
+	t.check(svc.trade("case") != "" and exchange.calls == 1,"copy sale cannot be repeated")
+	svc.narrative("observer","fixture","case","Alternate")
+	t.eq(svc.data.files.case.title,"Research","narrative leaves original intact")
+	svc.narrative("observer","fixture")
+	t.eq(svc.data.mail.size(),1,"one-shot narrative")
+	p.queue_free()
+	desk.queue_free()
+	Profile.new_profile()
+	await t.get_tree().process_frame

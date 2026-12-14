@@ -1,4 +1,28 @@
 extends Node3D
+
+## Capture the game interface before art replacement. Never export geometry in this mode.
+func _interfaces(model: Node3D, weapon: Dictionary) -> Dictionary:
+	var bounds := AABB()
+	var transforms := {}
+	var to_local_space := model.global_transform.affine_inverse()
+	for child: Node3D in model.find_children("*", "Node3D", true, false):
+		if child is MeshInstance3D:
+			if child.mesh != null and child.is_visible_in_tree():
+				var box: AABB = (to_local_space * child.global_transform) * child.get_aabb()
+				bounds = bounds.merge(box) if bounds.has_surface() else box
+		else:
+			# Retain hidden animation parents and markers even in the default pose.
+			transforms[str(model.get_path_to(child))] = var_to_str(child.transform)
+	if not bounds.has_surface() or transforms.is_empty():
+		return {}
+	return {
+		"bounds_min": [bounds.position.x, bounds.position.y, bounds.position.z],
+		"bounds_max": [bounds.end.x, bounds.end.y, bounds.end.z],
+		"nodes": JSON.stringify(transforms).sha256_text(),
+		"mounts": JSON.stringify(model.get_meta("mounts", {})).sha256_text(),
+		"gameplay": JSON.stringify(weapon, "", true, true).sha256_text(),
+	}
+
 ## Export the actual default assemblies for Blender, preserving authored materials.
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -11,11 +35,16 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	var loose := args.has("--parts")
+	var interfaces := args.has("--interfaces")
+	if interfaces and (loose or args.has("--measure") or args.has("--hd")):
+		push_error("--interfaces needs the default assembly")
+		get_tree().quit(1)
+		return
 	WeaponModels.hd = args.has("--hd")
 	var catalog := "attachments" if loose else "items"
 	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % catalog)).items
 	var selected := args.slice(1)
-	for flag in ["--parts","--measure","--hd"]:
+	for flag in ["--parts","--measure","--hd","--interfaces"]:
 		var offset := selected.find(flag)
 		if offset >= 0:
 			selected.remove_at(offset)
@@ -39,6 +68,14 @@ func _ready() -> void:
 		else:
 			model = ItemModels.build(id) if loose else WeaponModels.build_stack(ItemStack.create(id))
 		add_child(model)
+		if interfaces:
+			results[id] = _interfaces(model, items[id].weapon)
+			model.free()
+			if results[id].is_empty():
+				push_error("Missing game interface for " + id)
+				get_tree().quit(1)
+				return
+			continue
 		# Blender 4.3 cannot import KHR_node_visibility. Omit hidden poses.
 		for child in model.find_children("*", "Node3D", true, false):
 			if is_instance_valid(child) and not child.visible:
@@ -87,7 +124,8 @@ func _ready() -> void:
 			get_tree().quit(1)
 			return
 		model.free()
-	var report := FileAccess.open(output.path_join("parts.json" if loose else "assemblies.json"), FileAccess.WRITE)
+	var filename := "parts.json" if loose else "assemblies.json"
+	var report := FileAccess.open(output.path_join("interfaces.json" if interfaces else filename), FileAccess.WRITE)
 	if report == null:
 		get_tree().quit(1)
 		return

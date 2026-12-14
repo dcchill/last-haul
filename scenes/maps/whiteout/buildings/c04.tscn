@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="C04" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "C04  Decontamination annex"
+footprint = Rect2(-10.0, -7.5, 20, 15)
+code = "C04"
+
+[node name="L1_01_Dirty_change" type="Node3D" parent="."]
+position = Vector3(-5.5750, 0.000, -4.3250)
+script = ExtResource("2_room")
+size = Vector2(8.1900, 5.6900)
+recipe = "lockers"
+thermal_kind = "room"
+
+[node name="L1_02_Showers" type="Node3D" parent="."]
+position = Vector3(5.5750, 0.000, -4.3250)
+script = ExtResource("2_room")
+size = Vector2(8.1900, 5.6900)
+recipe = "restroom"
+thermal_kind = "room"
+
+[node name="L1_03_Disposal" type="Node3D" parent="."]
+position = Vector3(-5.5750, 0.000, 4.3250)
+script = ExtResource("2_room")
+size = Vector2(8.1900, 5.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_04_Clean_change" type="Node3D" parent="."]
+position = Vector3(5.5750, 0.000, 4.3250)
+script = ExtResource("2_room")
+size = Vector2(8.1900, 5.6900)
+recipe = "lockers"
+thermal_kind = "room"

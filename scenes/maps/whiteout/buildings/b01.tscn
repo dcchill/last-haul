@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="B01" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "B01  Communications center"
+footprint = Rect2(-17.5, -12.5, 35, 25)
+code = "B01"
+
+[node name="L1_01_Riser_service" type="Node3D" parent="."]
+position = Vector3(-15.2300, 0.000, -9.1850)
+script = ExtResource("2_room")
+size = Vector2(3.8400, 5.9700)
+recipe = "plant"
+thermal_kind = "room"
+
+[node name="L1_02_Cable_shop" type="Node3D" parent="."]
+position = Vector3(-9.6983, 0.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(6.8633, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Spares" type="Node3D" parent="."]
+position = Vector3(-3.7933, 0.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(4.6267, 10.6900)
+recipe = "supply"
+thermal_kind = "room"
+
+[node name="L1_04_Network_interchange" type="Node3D" parent="."]
+position = Vector3(5.2345, 0.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(7.5090, 10.6900)
+recipe = "lockers"
+thermal_kind = "room"
+
+[node name="L1_05_Backup" type="Node3D" parent="."]
+position = Vector3(13.1595, 0.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(8.0210, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_06_Metrology" type="Node3D" parent="."]
+position = Vector3(-14.1528, 0.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(6.0344, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_07_Calibration" type="Node3D" parent="."]
+position = Vector3(-7.9583, 0.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(6.0344, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_08_WC" type="Node3D" parent="."]
+position = Vector3(-3.1306, 0.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(3.3011, 10.6900)
+recipe = "restroom"
+thermal_kind = "room"
+
+[node name="L1_09_Service_workshop" type="Node3D" parent="."]
+position = Vector3(6.8284, 0.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(10.6968, 10.6900)
+recipe = "garage"
+thermal_kind = "room"
+
+[node name="L1_10_Test_rack" type="Node3D" parent="."]
+position = Vector3(14.7534, 0.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(4.8332, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L2_01_Riser_service" type="Node3D" parent="."]
+position = Vector3(-15.2300, 4.000, -9.1850)
+script = ExtResource("2_room")
+size = Vector2(3.8400, 5.9700)
+recipe = "plant"
+thermal_kind = "room"
+
+[node name="L2_02_Recording_archive" type="Node3D" parent="."]
+position = Vector3(-10.8167, 4.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(4.6267, 10.6900)
+recipe = "records"
+thermal_kind = "room"
+
+[node name="L2_03_Shift_logs" type="Node3D" parent="."]
+position = Vector3(-4.9117, 4.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(6.8633, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L2_04_Monitoring" type="Node3D" parent="."]
+position = Vector3(6.2583, 4.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(9.5567, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L2_05_Analyst" type="Node3D" parent="."]
+position = Vector3(14.1833, 4.000, -6.8250)
+script = ExtResource("2_room")
+size = Vector2(5.9733, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L2_06_Radio_watch" type="Node3D" parent="."]
+position = Vector3(-13.6972, 4.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(6.9456, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L2_07_Briefing" type="Node3D" parent="."]
+position = Vector3(-7.3319, 4.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(5.4650, 10.6900)
+recipe = "meeting"
+thermal_kind = "room"
+
+[node name="L2_08_WC" type="Node3D" parent="."]
+position = Vector3(-2.9597, 4.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(2.9594, 10.6900)
+recipe = "restroom"
+thermal_kind = "room"
+
+[node name="L2_09_Satellite_control" type="Node3D" parent="."]
+position = Vector3(7.4528, 4.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(11.9456, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L2_10_Shift_lead" type="Node3D" parent="."]
+position = Vector3(15.3778, 4.000, 6.8250)
+script = ExtResource("2_room")
+size = Vector2(3.5844, 10.6900)
+recipe = "office_cell"
+thermal_kind = "room"

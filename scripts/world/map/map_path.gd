@@ -33,4 +33,4 @@ func emit(zone: Zone) -> void:
 	for p in points:
 		var q := xf * Vector3(p.x, 0, p.y)
 		out.append(Vector2(q.x, q.z))
-	zone.map_data.shapes.append({"points": out, "width": width, "color": color, "filled": false})
+	zone.map_data.shapes.append({"points": out, "width": width, "color": color, "filled": false, "road": true})

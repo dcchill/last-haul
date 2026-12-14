@@ -1,5 +1,7 @@
 # Last Haul equipment art review
 
+The [collection review](Atelier/Collection/README.md) records the approved AK-47 update and the eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.
+
 ## Quality standard
 
 Use the [owner-supplied Parallax with Field 07 textures](Meshy/README.md) as the visual minimum. Its geometry is fixed by the texture-only request. Compare each new asset under the same lighting and at the same player distance. Judge silhouettes in clay, distinct surface responses in daylight and shadow, sharpness at the player camera, localized wear, plausible finish boundaries and uninterrupted animation. Preserve individual palettes. The [project skill](../../../.agents/skills/last-haul-realistic-weapons/SKILL.md) describes the capture sequence and [comparison tool](../../../tools/weapons/compare_benchmark.py).

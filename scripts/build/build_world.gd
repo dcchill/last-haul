@@ -6,6 +6,7 @@ extends Node3D
 ## timer drives the scheduler and the ghost labels; nothing here runs per frame.
 
 signal message(text: String)
+signal computer_requested(iid: String)
 signal open_storage_requested(iid: String)
 signal panel_requested(title: String, text: String)
 
@@ -310,5 +311,8 @@ func activate(iid: String, action: Dictionary) -> void:
 			var on := service.toggle_light(iid)
 			say("Light on." if on else "Light off.")
 		"panel":
+			if action.type == "computer":
+				computer_requested.emit(iid)
+				return
 			var def := BuildDefs.buildable(String(service.st().instances[iid].def))
 			panel_requested.emit(String(def.name), BuildCaps.panel_text(def, String(action.type)))

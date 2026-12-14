@@ -72,7 +72,7 @@ func _action(node: Node, action: String) -> void:
 	var e := InputEventAction.new()
 	e.action = action
 	e.pressed = true
-	node._unhandled_input(e)
+	node._input(e)
 
 ## Map and inventory hand the controls over and give them back, by every key.
 func test_screens_release_the_player() -> void:
@@ -84,24 +84,27 @@ func test_screens_release_the_player() -> void:
 	await t.get_tree().process_frame
 	main.current.services._deploy()
 	var start := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - start < 60000 and not (main.current is Raid and main.current.started):
+	while Time.get_ticks_msec() - start < maxi(60000, OS.get_environment("LH_RAID_LOAD_TIMEOUT_MS").to_int()) and not (main.current is Raid and main.current.started):
 		await t.get_tree().process_frame
 	var r: Raid = main.current
 	for e in r.infected:
 		e.queue_free()
 	r.infected.clear()
+	var tablet = r.inventory_ui
 	for close in ["map", "pause", "inventory"]:
-		_action(r.hud, "map")
-		t.check(r.hud.map_open and r.hud.map_screen.visible and r.player.ui_open, "M opens the map")
+		_action(tablet, "map")
+		tablet._process(0.7)
+		t.check(r.hud.map_open and r.hud.map_screen.visible and r.player.ui_open, "M opens map on tablet")
 		if close == "inventory":
-			_action(r.inventory_ui, "inventory")
-			t.check(r.inventory_ui.is_open and not r.hud.map_open and r.player.ui_open, "Tab swaps the map for the inventory")
-			_action(r.hud, "map")
-			t.check(not r.hud.map_open, "the map stays shut behind the inventory")
-			_action(r.inventory_ui, "pause")
+			_action(tablet, "inventory")
+			t.check(tablet.is_open and not r.hud.map_open and r.player.ui_open, "Tab switches applications")
+			_action(tablet, "map")
+			t.check(r.hud.map_open and not tablet.panel.visible, "M hides inventory")
+			_action(tablet, "pause")
 		else:
-			_action(r.hud, close)
-		t.check(not r.hud.map_open and not r.hud.map_screen.visible and not r.inventory_ui.is_open and not r.player.ui_open, "%s closes and frees the player" % close)
+			_action(tablet, close)
+		tablet._process(0.5)
+		t.check(not r.hud.map_open and not r.hud.map_screen.visible and not tablet.is_open and not r.player.ui_open, "%s returns control" % close)
 		t.check(not t.get_tree().paused, "closing with %s does not pause" % close)
 	main.queue_free()
 	await t.get_tree().process_frame

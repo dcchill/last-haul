@@ -1,0 +1,621 @@
+class_name PlayerBody
+extends Node3D
+## The player's visible body. It plays ordinary animation clips for whatever DPM says the player is
+## doing, then turns the chest and head to the aim and puts the hands on the weapon.
+## It only reads the movement state and never moves the player.
+
+## A foot of the walk, run or crawl clip touched down.
+signal stepped
+
+## Parts hidden from the first-person camera but still visible in third person.
+const UPPER_LAYER := 1 << 10
+## The first-person copy of the shins and boots. The chase camera excludes it.
+const FP_ONLY_LAYER := 1 << 11
+const ANKLE := 0.11
+const A = preload("res://scripts/player/player_animator.gd")
+## Where worn gear sits in torso space (origin at the pelvis, +Y up), and the spine
+## length its models were authored against.
+const TORSO_GEAR_Y := 0.5
+const TORSO_GEAR_SPINE := 0.522
+## How quickly the drawn facing follows the physics facing, which only changes once per tick.
+const FACING_RATE := 35.0
+## The legs turn toward sideways travel by up to this much while the chest keeps facing the aim.
+const HIP_TURN := 0.95
+const MOVE_SPEED := 0.15
+## Ledges up to this high are stepped onto. Higher ones are hauled up with both hands.
+const STEP_UP_MAX := 1.35
+## Metres the body rises in one cycle of the ladder clip.
+const LADDER_CYCLE := 0.6
+## Brief drops, as between stair treads, still count as walking.
+const AIR_GRACE := 0.14
+## Clips whose time follows the player's progress, so they start where they are told.
+const PLACED := ["act_vault", "act_climb", "act_step_up", "ladder", "act_land"]
+
+var player: Player
+var anim: PlayerAnimator
+## The pose in body space, readable by tests and tools. `turns` and `points` hold every bone
+## in PlayerAnimator.BONES order: its rotation from rest and its position.
+var joints: Dictionary = {}
+var has_meshes := false
+var skin: SurvivorModel
+var _vest_built_in := false
+
+var upper_arm := 0.27
+var forearm := 0.25
+var spine := 0.63
+
+var _initialized := false
+var _yaw := 0.0
+var _base_yaw := 0.0
+var _facing_off := 0.0
+var _hip_yaw := 0.0
+var _backpedal := false
+## Eases the body over stair treads.
+var _rise := 0.0
+var _last_y := 0.0
+var _air := 0.0
+var _jumped := false
+var _clip := ""
+var _clip_t := 0.0
+var _clip_from := Vector3.ZERO
+var _action_length := 0.0
+var _crouch := 0.0
+var _prone := 0.0
+var _blade := 0.0
+var _carry := 0.0
+var _hold_w := Vector2.ZERO
+var _anchor := Vector3.ZERO
+var _turns: Array[Basis] = []
+var _points: PackedVector3Array = []
+var _rest_frame := {}
+var _rest_hand: Array[Basis] = []
+var _parts: Dictionary = {}
+var _pack: Node3D
+var _armor: Node3D
+var _helmet: Node3D
+var _helmet_id := ""
+## Worn gear models by slot: slot -> {id, node}.
+var _gear: Dictionary = {}
+var _weapon: Node3D
+var _weapon_id := ""
+var _grip_r := Vector3.ZERO
+## The support hand's grip measured from the firing hand's, with the muzzle along -Z.
+var _hold := Vector3(0, 0.02, -0.3)
+var _weapon_frame := Basis.IDENTITY
+
+func _ready() -> void:
+	name = "Body"
+	top_level = true
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	anim = PlayerAnimator.new()
+	add_child(anim)
+	_measure_rig()
+	if DisplayServer.get_name() != "headless":
+		_build_meshes()
+	else:
+		set_process(false)
+
+func _measure_rig() -> void:
+	var r := anim.rest
+	upper_arm = r[A.ARM_R].distance_to(r[A.FORE_R])
+	forearm = r[A.FORE_R].distance_to(r[A.HAND_R])
+	spine = r[A.NECK].y - anim.hip_mid.y
+	_turns.resize(A.BONES.size())
+	_points.resize(A.BONES.size())
+	for i in 2:
+		var arm := A.ARM_L + i * 4
+		for b: int in [arm, arm + 1]:
+			var along := (r[b + 1] - r[b]).normalized()
+			_rest_frame[b] = _frame(along, along.cross(Vector3.FORWARD)).inverse()
+		# The resting hand: Y along the palm to the knuckles, X from the little finger to the thumb.
+		var k := anim.knuckles(i)
+		_rest_hand.append(_frame(k[0], k[1]).inverse())
+
+static func _frame(dir: Vector3, hinge: Vector3) -> Basis:
+	var y := dir.normalized()
+	var x := hinge - y * hinge.dot(y)
+	if x.length_squared() < 0.000001:
+		x = y.cross(Vector3.BACK)
+	x = x.normalized()
+	return Basis(x, y, x.cross(y))
+
+func _process(dt: float) -> void:
+	if player == null or player.dead:
+		return
+	update_pose(dt, player.get_global_transform_interpolated().origin)
+
+## Poses the body for this frame around the given feet position.
+func update_pose(dt: float, origin: Vector3) -> void:
+	var s := player.dpm.state
+	if not _initialized:
+		_initialized = true
+		_base_yaw = s.body_yaw
+		_last_y = origin.y
+	_air = 0.0 if s.grounded else _air + dt
+	_update_facing(s, origin, dt)
+	_update_rise(s, origin, dt)
+	global_transform = Transform3D(Basis(Vector3.UP, _yaw), origin + Vector3.UP * _rise)
+	_choose_pose(s, origin, dt)
+	var before := anim.phase
+	anim.sample(dt)
+	if anim.velocity != Vector2.ZERO and (anim.phase < before or (before < 0.5 and anim.phase >= 0.5 and _prone < 0.5)):
+		stepped.emit()
+	_solve(s, dt)
+	if has_meshes:
+		_draw()
+
+## The step cycle, 0 to 1. The left foot lands at 0 and the right at 0.5.
+func phase() -> float:
+	return anim.phase
+
+static func _follow(v: float, target: float, rate: float, dt: float) -> float:
+	return lerpf(v, target, 1.0 - exp(-rate * dt))
+
+# ------------------------------------------------------------------ choosing the clip
+
+func _walking(s: DPMState) -> bool:
+	return s.grounded or (_air < AIR_GRACE and s.velocity.y < 0.5 and not s.swimming and s.action == DPMState.Action.NONE)
+
+func _update_facing(s: DPMState, origin: Vector3, dt: float) -> void:
+	var toward := s.body_yaw
+	match s.action:
+		DPMState.Action.VAULT, DPMState.Action.MANTLE:
+			var to := player.dpm.env.ledge_land - origin
+			if not _on_ladder() and Vector2(to.x, to.z).length() > 0.1:
+				toward = atan2(-to.x, -to.z)
+		DPMState.Action.DIVE, DPMState.Action.SLIDE:
+			# The body lies along its travel while the view stays free.
+			if s.horizontal_speed() > 1.0:
+				toward = atan2(-s.velocity.x, -s.velocity.z)
+	_facing_off = _follow(_facing_off, clampf(wrapf(toward - s.body_yaw, -PI, PI), -1.4, 1.4), 11.0, dt)
+	_base_yaw = wrapf(_base_yaw + wrapf(s.body_yaw - _base_yaw, -PI, PI) * (1.0 - exp(-FACING_RATE * dt)), -PI, PI)
+	_yaw = wrapf(_base_yaw + _facing_off, -PI, PI)
+	# Backward travel turns the legs the opposite way, so they backpedal.
+	var want := 0.0
+	if _walking(s) and s.action != DPMState.Action.SLIDE and s.stance != DPMState.Stance.PRONE and s.horizontal_speed() > 0.3:
+		var v := s.velocity.rotated(Vector3.UP, -_yaw)
+		var angle := atan2(-v.x, -v.z)
+		# Two thresholds, so travel near sideways does not flip between them.
+		if absf(angle) > deg_to_rad(112.0):
+			_backpedal = true
+		elif absf(angle) < deg_to_rad(98.0):
+			_backpedal = false
+		want = clampf(wrapf(angle + PI, -PI, PI) if _backpedal else angle, -HIP_TURN, HIP_TURN)
+	_hip_yaw = _follow(_hip_yaw, want, 9.0, dt)
+
+func _update_rise(s: DPMState, origin: Vector3, dt: float) -> void:
+	var hop := origin.y - _last_y
+	_last_y = origin.y
+	if _walking(s) and s.action == DPMState.Action.NONE and absf(hop) < 0.6:
+		var n := s.ground_normal
+		var slope := -(n.x * s.velocity.x + n.z * s.velocity.z) / n.y * dt if n.y > 0.5 else 0.0
+		_rise = clampf(_rise - (hop - clampf(slope, minf(hop, 0.0), maxf(hop, 0.0))), -0.3, 0.3)
+	_rise = _follow(_rise, 0.0, 14.0, dt)
+
+func _on_ladder() -> bool:
+	return not player.dpm._ladder_route.is_empty()
+
+## Progress over a ledge: rising to its height is the first half, crossing onto it the second.
+func _route_progress(origin: Vector3) -> float:
+	var env := player.dpm.env
+	if origin.y < env.ledge_top - 0.02:
+		return 0.5 * clampf(inverse_lerp(_clip_from.y, env.ledge_top, origin.y), 0.0, 1.0)
+	var land := Vector2(env.ledge_land.x, env.ledge_land.z)
+	var gap := land.distance_to(Vector2(_clip_from.x, _clip_from.z))
+	return 1.0 - 0.5 * clampf(land.distance_to(Vector2(origin.x, origin.z)) / maxf(gap, 0.01), 0.0, 1.0)
+
+func _choose_pose(s: DPMState, origin: Vector3, dt: float) -> void:
+	var cfg := player.dpm.cfg
+	var speed := s.horizontal_speed()
+	_clip_t += dt
+	var clip := ""
+	var weight := 1.0
+	var fade := 0.22
+	var at := -1.0
+	var stagger := -1.0
+	var recovering := s.action == DPMState.Action.RECOVER or s.action == DPMState.Action.STAGGER
+	_action_length = maxf(_action_length, s.action_t) if recovering else 0.0
+	var done := 1.0 - clampf(s.action_t / maxf(_action_length, 0.01), 0.0, 1.0)
+	if s.swimming:
+		clip = "swim" if speed > 0.5 else "swim_idle"
+		fade = 0.4
+		at = fmod(_clip_t, anim.length(clip))
+	elif s.action == DPMState.Action.SLIDE:
+		if s.stance == DPMState.Stance.PRONE:
+			clip = "belly"
+		elif _clip != "slide" and (_clip != "act_slide" or _clip_t < anim.length("act_slide")):
+			clip = "act_slide"
+			fade = 0.12
+		else:
+			clip = "slide"
+			fade = 0.08
+			at = fmod(_clip_t, anim.length(clip))
+	elif s.action == DPMState.Action.DIVE:
+		clip = "act_dive"
+		fade = 0.15
+	elif s.action == DPMState.Action.VAULT or s.action == DPMState.Action.MANTLE:
+		fade = 0.15
+		if _on_ladder():
+			clip = "ladder"
+		elif _clip in PLACED and _clip != "ladder" and _clip != "act_land":
+			clip = _clip
+		elif s.action == DPMState.Action.VAULT:
+			clip = "act_vault"
+		else:
+			clip = "act_step_up" if player.dpm.env.ledge_top - origin.y <= STEP_UP_MAX else "act_climb"
+	elif not _walking(s):
+		if _clip != "act_jump" and _clip != "fall":
+			_jumped = s.velocity.y > 0.5
+		if _jumped and _clip != "fall" and (_clip != "act_jump" or _clip_t < anim.length("act_jump")):
+			clip = "act_jump"
+			fade = 0.1
+		else:
+			clip = "fall"
+			at = fmod(_clip_t, anim.length(clip))
+	elif s.action == DPMState.Action.RECOVER:
+		clip = "act_land"
+		fade = 0.1
+		at = lerpf(0.06, 1.0, done)
+		weight = 1.0 - 0.75 * smoothstep(0.4, 1.4, speed)
+	elif s.action == DPMState.Action.STAGGER:
+		stagger = done
+	if clip != _clip:
+		anim.ease_from_here(fade)
+		_clip = clip
+		_clip_t = 0.0
+		_clip_from = origin
+		if not clip in PLACED:
+			at = minf(at, 0.0)
+	if clip == "ladder":
+		at = fposmod((origin.y - _clip_from.y) / LADDER_CYCLE, 1.0)
+	elif clip in ["act_vault", "act_climb", "act_step_up"]:
+		at = _route_progress(origin)
+	anim.action = clip
+	anim.action_time = at if at >= 0.0 else minf(_clip_t, anim.length(clip))
+	anim.action_weight = weight
+	anim.stagger = stagger
+	_crouch = _follow(_crouch, clampf(inverse_lerp(cfg.stand_height, cfg.crouch_height, s.height), 0.0, 1.0), 14.0, dt)
+	_prone = _follow(_prone, clampf(inverse_lerp(cfg.crouch_height, cfg.prone_height, s.height), 0.0, 1.0), 12.0, dt)
+	anim.crouch = _crouch
+	anim.prone = _prone
+	var moving := _walking(s) and speed > MOVE_SPEED and (clip == "" or clip == "act_land")
+	anim.moving = _follow(anim.moving, 1.0 if moving else 0.0, 10.0, dt)
+	var v := s.velocity.rotated(Vector3.UP, -_yaw - _hip_yaw)
+	anim.velocity = Vector2(v.x, -v.z) if moving else Vector2.ZERO
+	anim.limp = Vector2(LimbInjuries.sev(Profile.injuries, "leg_l"), LimbInjuries.sev(Profile.injuries, "leg_r"))
+	anim.breath = lerpf(2.4, 1.0, clampf(player.stamina / maxf(player.max_stamina, 1.0) * 1.4, 0.0, 1.0))
+
+# ------------------------------------------------------------------ aim and weapon
+
+func _armed() -> bool:
+	return player.weapons != null and player.weapons.stack != null and not player.carrying_bulky()
+
+## Both hands are on the ledge, the rungs or the water, so the weapon rides on the back.
+func _slung() -> bool:
+	return _clip in ["act_climb", "ladder", "swim", "swim_idle"]
+
+static func _pitch_b(a: float) -> Basis:
+	return Basis(Vector3.RIGHT, a)
+
+func _solve(s: DPMState, dt: float) -> void:
+	var twist := clampf(wrapf(s.camera_yaw - _yaw, -PI, PI), -1.3, 1.3)
+	var upright := 1.0 - _prone
+	if _clip != "" and _clip != "act_land":
+		upright = 1.0 if _clip in ["slide", "act_slide", "fall", "act_jump"] else 0.0
+	var aims := _armed() and not _slung()
+	# A long gun is shouldered with the support side leading.
+	_blade = _follow(_blade, -0.2 if aims and _hold.length() > 0.12 and not s.sprinting else 0.0, 8.0, dt)
+	var hips := Basis(Vector3.UP, _hip_yaw)
+	for b: int in [A.HIPS, A.THIGH_L, A.SHIN_L, A.FOOT_L, A.TOE_L, A.THIGH_R, A.SHIN_R, A.FOOT_R, A.TOE_R]:
+		_turns[b] = hips * Basis(anim.turn[b])
+	_turn_spine(s, twist, upright, aims)
+	var mid := hips * Vector3(anim.hip.x, 0.0, anim.hip.z)
+	mid.y = anim.hip.y
+	_points[A.HIPS] = mid + _turns[A.HIPS] * (anim.rest[A.HIPS] - anim.hip_mid)
+	_chain(range(1, A.BONES.size()))
+	_solve_arms(s, dt, twist)
+	_write_joints()
+
+## Adds the aim and the lean to the clip's spine, a share at each bone.
+func _turn_spine(s: DPMState, twist: float, upright: float, aims: bool) -> void:
+	var chest_yaw := (twist * 0.6 + _blade) * maxf(upright, 0.35)
+	var pitch := clampf(s.camera_pitch, -1.2, 1.2)
+	var aim_pitch := pitch * 0.22 * upright if aims else 0.0
+	var lean := s.lean * upright
+	var share := {A.SPINE: 0.35, A.SPINE1: 0.7, A.SPINE2: 1.0}
+	for b: int in share:
+		var k: float = share[b]
+		var fix := Basis(Vector3.UP, lerpf(_hip_yaw, chest_yaw, k)) * _pitch_b(aim_pitch * k - lean.y * k) \
+			* Basis(Vector3.BACK, -lean.x * k)
+		_turns[b] = fix * Basis(anim.turn[b])
+	var chest_fix := _turns[A.SPINE2] * Basis(anim.turn[A.SPINE2]).inverse()
+	for b: int in [A.CLAV_L, A.ARM_L, A.FORE_L, A.HAND_L, A.CLAV_R, A.ARM_R, A.FORE_R, A.HAND_R]:
+		_turns[b] = chest_fix * Basis(anim.turn[b])
+	# The head looks where the camera looks. The clip only adds a little life to it.
+	var look := clampf(pitch, lerpf(-0.2, -1.0, upright), 0.85)
+	var alive := Basis(Quaternion.IDENTITY.slerp(anim.turn[A.HEAD], 0.5))
+	var cheek := -0.1 * _ads() if aims and _hold.length() > 0.12 else 0.0
+	_turns[A.HEAD] = Basis(Vector3.UP, twist) * _pitch_b(look) * Basis(Vector3.BACK, cheek) * alive
+	_turns[A.NECK] = _turns[A.SPINE2].slerp(_turns[A.HEAD], 0.45)
+
+## Places each bone's joint from its parent.
+func _chain(bones: Array) -> void:
+	for b: int in bones:
+		var p: int = A.PARENT[b]
+		_points[b] = _points[p] + _turns[p] * (anim.rest[b] - anim.rest[p])
+
+func _ads() -> float:
+	var k := player.weapons.ads_t if player.weapons != null else 0.0
+	return k * k * (3.0 - 2.0 * k)
+
+func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
+	var chest := _turns[A.SPINE2]
+	var inj: Dictionary = Profile.injuries
+	var facing := Basis(Vector3.UP, twist)
+	var goals: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+	var hands: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY]
+	var poles: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+	var weight := Vector2.ZERO
+	joints.curl_l = 0.22
+	joints.curl_r = 0.22
+	joints.erase("grip")
+	if _armed():
+		_hold_weapon(s, dt, facing, chest, goals, hands, poles)
+		if not _slung():
+			weight = Vector2.ONE
+			joints.curl_l = 0.62
+			joints.curl_r = 0.86
+			# The clip has the support hand out for these.
+			if _clip in ["act_dive", "act_vault", "act_step_up"]:
+				weight.x = 0.0
+	elif player.carrying_bulky():
+		weight = Vector2.ONE
+		for i in 2:
+			var side := -1.0 if i == 0 else 1.0
+			goals[i] = _points[A.SPINE2] + facing * Vector3(side * 0.2, -0.3, -0.36)
+			hands[i] = _hand(i, facing, Vector3(-side * 0.35, 0.1, -1), Vector3(side, 0.35, 0))
+			poles[i] = facing * Vector3(side * 0.5, -1, 0.4)
+		joints.curl_l = 0.4
+		joints.curl_r = 0.4
+	# Hands settle onto a grip instead of snapping to it.
+	_hold_w = _hold_w.move_toward(weight, dt * 7.0)
+	# A crippled arm hangs instead of supporting the weapon.
+	if LimbInjuries.sev(inj, "arm_l") >= LimbInjuries.CRIPPLED:
+		var sh := _points[A.ARM_L]
+		goals[0] = sh + chest * Vector3(-0.05, -(upper_arm + forearm) * 0.97, 0.02)
+		hands[0] = chest
+		poles[0] = chest * Vector3(-0.4, 0, 1)
+		_hold_w.x = 1.0
+		joints.curl_l = 0.3
+	for i in 2:
+		_solve_arm(i, _hold_w[i], goals[i], hands[i], poles[i])
+
+## Carries the weapon: shouldered along the aim, lowered across the body at a sprint, or slung.
+## Fills in where each hand has to be.
+func _hold_weapon(s: DPMState, dt: float, facing: Basis, chest: Basis, goals: Array[Vector3], hands: Array[Basis],
+		poles: Array[Vector3]) -> void:
+	var w := player.weapons
+	var aim := Basis(Vector3.UP, wrapf(s.camera_yaw - _yaw, -PI, PI)) * _pitch_b(clampf(s.camera_pitch, -1.2, 1.2))
+	var long := _hold.length() > 0.12
+	var ads := _ads()
+	var droop := LimbInjuries.shoulder_droop(Profile.injuries)
+	# The weapon rides on the chest but does not copy every jolt of it.
+	var pocket := _points[A.SPINE2] + chest * Vector3(0.15, 0.06, -0.1)
+	_anchor = pocket if _anchor == Vector3.ZERO else _anchor.lerp(pocket, 1.0 - exp(-16.0 * dt))
+	_anchor = pocket + (_anchor - pocket).limit_length(0.06)
+	var grip := _anchor + aim * (Vector3(-0.03, -0.09, -0.25).lerp(Vector3(-0.07, 0.0, -0.25), ads) if long \
+		else Vector3(-0.12, -0.04, -0.36).lerp(Vector3(-0.14, 0.06, -0.4), ads))
+	grip.y -= droop * 0.07
+	var hold := aim
+	_carry = _follow(_carry, 1.0 if s.sprinting else 0.0, 9.0, dt)
+	var level := Basis(Vector3.UP, _turns[A.SPINE2].get_euler().y)
+	var down := maxf(_smooth(w._lower_w), _smooth(w._ready_w) * 0.7)
+	if down > 0.0:
+		hold = hold.slerp(facing * Basis.from_euler(Vector3(-0.75, 0.35, 0.1)), down)
+		grip = grip.lerp(_anchor + facing * Vector3(-0.04, -0.18, -0.22), down)
+	if _carry > 0.001:
+		hold = hold.slerp(level * Basis.from_euler(Vector3(-0.5, 0.85, 0.2)), _carry)
+		grip = grip.lerp(_anchor + level * Vector3(0.0, -0.2, -0.17), _carry)
+	if _slung():
+		# Across the back, muzzle down, clear of a pack if one is worn.
+		var out := 0.36 if player.loadout != null and player.loadout.slots.get("backpack") != null else 0.17
+		hold = chest * _frame(Vector3(0.5, 0.86, 0.0), Vector3.BACK) * Basis(Vector3.RIGHT, PI * 0.5)
+		grip = _points[A.SPINE2] + chest * Vector3(0.06, -0.05, out)
+	joints.grip = grip
+	joints.aim_basis = hold
+	# Firing hand: web of the thumb high behind the grip, fingers wrapping to the left.
+	hands[1] = _hand(1, hold, Vector3(-0.2, -0.12, -1), Vector3(0, 1, -0.22))
+	goals[1] = grip + hold * Vector3(0.022, 0.018, 0.078)
+	poles[1] = facing * Vector3(0.55, -1.0, 0.35)
+	if long:
+		# Support hand under the handguard, palm up. Short arms hold it nearer.
+		hands[0] = _hand(0, hold, Vector3(0.6, 0.18, -0.8), Vector3(-0.8, 0.1, -0.6))
+		var sh := _points[A.ARM_L]
+		var under := hold * Vector3(-0.045, -0.045, 0.06)
+		var at := _hold
+		for n in 10:
+			goals[0] = grip + hold * at + under
+			if at.z > -0.1 or sh.distance_to(goals[0]) < (upper_arm + forearm) * 0.985:
+				break
+			at.z += 0.03
+		joints.support = at
+	else:
+		hands[0] = _hand(0, hold, Vector3(0.32, -0.2, -1), Vector3(0, 1, -0.3))
+		goals[0] = grip + hold * Vector3(-0.045, -0.005, 0.07)
+		joints.support = Vector3.ZERO
+	poles[0] = facing * Vector3(-0.45, -1.0, 0.1)
+	if _prone > 0.5 and _clip == "":
+		poles[0] = facing * Vector3(-1.0, -0.4, 0.1)
+		poles[1] = facing * Vector3(1.0, -0.4, 0.2)
+
+static func _smooth(k: float) -> float:
+	return k * k * (3.0 - 2.0 * k)
+
+## A hand's turn from rest, given where its palm and its thumb side should point in `b`.
+func _hand(i: int, b: Basis, palm: Vector3, thumb: Vector3) -> Basis:
+	return b * _frame(palm, thumb) * _rest_hand[i]
+
+## Poses one arm from the clip, pulled toward a held grip by `k`.
+func _solve_arm(i: int, k: float, goal: Vector3, hand: Basis, pole: Vector3) -> void:
+	var up := A.ARM_L + i * 4
+	_chain([up + 1, up + 2])
+	if k <= 0.001:
+		return
+	k = _smooth(k)
+	var sh := _points[up]
+	var clip_pole := (_points[up + 1] - (sh + _points[up + 2]) * 0.5).normalized()
+	var wrist := DPMIK.reach_point(sh, _points[up + 2].lerp(goal, k), upper_arm, forearm)
+	var elbow := DPMIK.solve(sh, wrist, upper_arm, forearm, clip_pole.lerp(pole.normalized(), k))
+	var hinge := (elbow - sh).normalized().cross((wrist - elbow).normalized()) + _turns[A.SPINE2].x * 0.02
+	var fore_dir := (wrist - elbow).normalized()
+	var upper: Basis = _frame(elbow - sh, hinge) * _rest_frame[up]
+	var fore: Basis = _frame(fore_dir, hinge) * _rest_frame[up + 1]
+	var turned := _turns[up + 2].slerp(hand, k)
+	# The forearm takes half of the hand's roll, as the two bones in it do, so the wrist is not wrung.
+	var rel := (turned * fore.inverse()).get_rotation_quaternion()
+	var roll := 2.0 * atan2(Vector3(rel.x, rel.y, rel.z).dot(fore_dir), rel.w)
+	fore = Basis(fore_dir, clampf(wrapf(roll, -PI, PI), -2.2, 2.2) * 0.5 * k) * fore
+	_points[up + 1] = elbow
+	_points[up + 2] = wrist
+	_turns[up] = _turns[up].slerp(upper, k)
+	_turns[up + 1] = _turns[up + 1].slerp(fore, k)
+	_turns[up + 2] = turned
+
+func _write_joints() -> void:
+	var chest := _turns[A.SPINE2]
+	joints.turns = _turns
+	joints.points = _points
+	joints.pelvis = (_points[A.THIGH_L] + _points[A.THIGH_R]) * 0.5
+	joints.pelvis_basis = _turns[A.HIPS]
+	joints.torso = chest
+	# Worn gear is modelled from the hips up, but hangs from the chest.
+	joints.gear = _points[A.SPINE2] - chest * (anim.rest[A.SPINE2] - anim.hip_mid)
+	joints.neck = _points[A.NECK]
+	joints.head_basis = _turns[A.HEAD]
+	joints.head = _points[A.HEAD] - _turns[A.HEAD] * Vector3(0, 0, anim.rest[A.HEAD].z)
+	for i in 2:
+		var side := "l" if i == 0 else "r"
+		joints["wrist_" + side] = _points[A.HAND_L + i * 4]
+		joints["hip_" + side] = _points[A.THIGH_L + i * 4]
+		joints["ankle_" + side] = _points[A.FOOT_L + i * 4]
+
+# ------------------------------------------------------------------ drawing
+
+## Builds the survivor and the two nodes that worn gear hangs from.
+func _build_meshes() -> void:
+	has_meshes = true
+	for id in ["torso", "head"]:
+		var node := Node3D.new()
+		node.name = id.capitalize()
+		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		add_child(node)
+		_parts[id] = node
+	_pack = Node3D.new()
+	var pk := MeshKit.new()
+	pk.box("tarp_olive", Vector3(0, 0.47, 0.2), Vector3(0.32, 0.46, 0.2), 0.04)
+	pk.box("fabric_olive", Vector3(0, 0.34, 0.31), Vector3(0.24, 0.16, 0.05), 0.015)
+	_pack.add_child(pk.build_instance())
+	_set_layer(_pack)
+	_parts.torso.add_child(_pack)
+	_armor = Node3D.new()
+	var ar := MeshKit.new()
+	ar.box("polymer", Vector3(0, 0.46, -0.14), Vector3(0.29, 0.34, 0.07), 0.02)
+	ar.box("polymer", Vector3(0, 0.46, 0.14), Vector3(0.29, 0.34, 0.06), 0.02)
+	_armor.add_child(ar.build_instance())
+	_set_layer(_armor)
+	_parts.torso.add_child(_armor)
+	skin = SurvivorModel.create(Profile.look)
+	if skin == null:
+		push_warning("PlayerBody: the survivor model is missing, so only gear is drawn")
+		return
+	add_child(skin)
+	skin.set_view_layers(UPPER_LAYER)
+	_vest_built_in = bool(SurvivorLook.entry(SurvivorLook.OUTFITS, skin.look.outfit).get("vest", false))
+
+func _set_layer(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		mi.layers = UPPER_LAYER
+
+func _draw() -> void:
+	var j := joints
+	_parts.torso.transform = Transform3D(j.torso, j.gear)
+	_parts.head.transform = Transform3D(j.head_basis, j.head)
+	if skin != null:
+		skin.apply(j)
+	var lo := player.loadout
+	var back: ItemStack = lo.slots.get("backpack") if lo != null else null
+	var body_armor: ItemStack = lo.slots.get("armor") if lo != null else null
+	_pack.visible = back != null and not ItemModels.has_worn_gear(back.id)
+	_armor.visible = body_armor != null and not _vest_built_in and not ItemModels.has_worn_gear(body_armor.id)
+	_update_helmet(lo)
+	_update_gear(lo)
+	_update_weapon(j)
+
+## Shows the real worn model for the armor, rig and backpack slots, or nothing for a
+## slot whose item has no gear model (a plain rig, say).
+func _update_gear(lo: Loadout) -> void:
+	for slot in ["armor", "rig", "backpack"]:
+		var worn: ItemStack = lo.slots.get(slot) if lo != null else null
+		var id: String = worn.id if worn != null else ""
+		var entry: Dictionary = _gear.get(slot, {})
+		if String(entry.get("id", "")) == id:
+			continue
+		var old: Node3D = entry.get("node")
+		if old != null:
+			old.queue_free()
+		var node: Node3D = null
+		if ItemModels.has_worn_gear(id):
+			node = ItemModels.worn_gear(id)
+			node.position = Vector3(0, spine * TORSO_GEAR_Y, 0)
+			node.scale = Vector3.ONE * clampf(spine / TORSO_GEAR_SPINE, 0.9, 1.15)
+			_parts.torso.add_child(node)
+			_set_layer(node)
+		_gear[slot] = {"id": id, "node": node}
+
+func _update_helmet(lo: Loadout) -> void:
+	var worn: ItemStack = lo.slots.get("helmet") if lo != null else null
+	var id: String = worn.id if worn != null else ""
+	if id == _helmet_id:
+		return
+	_helmet_id = id
+	if _helmet != null:
+		_helmet.queue_free()
+		_helmet = null
+	if id != "":
+		_helmet = ItemModels.worn_helmet(id)
+		_parts.head.add_child(_helmet)
+		_set_layer(_helmet)
+
+func _update_weapon(j: Dictionary) -> void:
+	var w := player.weapons
+	var id: String = WeaponParts.signature(w.stack) if w != null and w.stack != null and not player.carrying_bulky() else ""
+	if id != _weapon_id:
+		_weapon_id = id
+		if _weapon != null:
+			_weapon.queue_free()
+			_weapon = null
+		if id != "":
+			_weapon = WeaponModels.build_stack(w.stack)
+			add_child(_weapon)
+			_set_layer(_weapon)
+			_measure_weapon()
+	if _weapon == null or not j.has("grip"):
+		if _weapon != null:
+			_weapon.visible = false
+		return
+	_weapon.visible = true
+	var b: Basis = j.aim_basis * _weapon_frame
+	_weapon.transform = Transform3D(b, (j.grip as Vector3) - b * _grip_r)
+
+## Reads where the hands go and which way the barrel points. The muzzle sits above the grip, so
+## the barrel is the main axis between them rather than the line joining them.
+func _measure_weapon() -> void:
+	var gr := _weapon.get_node_or_null("GripR") as Node3D
+	var gl := _weapon.get_node_or_null("GripL") as Node3D
+	var mz := _weapon.get_node_or_null("Muzzle") as Node3D
+	_grip_r = gr.position if gr != null else Vector3.ZERO
+	var ahead := (mz.position if mz != null else _grip_r + Vector3.FORWARD) - _grip_r
+	var axis := Vector3.ZERO
+	axis[ahead.abs().max_axis_index()] = signf(ahead[ahead.abs().max_axis_index()])
+	_weapon_frame = Basis.looking_at(axis, Vector3.UP if absf(axis.y) < 0.9 else Vector3.BACK).inverse()
+	_hold = _weapon_frame * (gl.position - _grip_r) if gl != null else Vector3(0, 0.02, -0.3)

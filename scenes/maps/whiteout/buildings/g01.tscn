@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="G01" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "G01  Main warehouse"
+footprint = Rect2(-30.0, -17.5, 60, 35)
+code = "G01"
+
+[node name="L1_01_Bonded_store" type="Node3D" parent="."]
+position = Vector3(-23.8750, 0.000, -13.5352)
+script = ExtResource("2_room")
+size = Vector2(11.5900, 7.2696)
+recipe = "storage"
+thermal_kind = "room"
+
+[node name="L1_02_Returns" type="Node3D" parent="."]
+position = Vector3(-23.8750, 0.000, -7.1102)
+script = ExtResource("2_room")
+size = Vector2(11.5900, 5.2604)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Inventory" type="Node3D" parent="."]
+position = Vector3(23.8750, 0.000, -13.7607)
+script = ExtResource("2_room")
+size = Vector2(11.5900, 6.8186)
+recipe = "storage"
+thermal_kind = "room"
+
+[node name="L1_04_Dispatch" type="Node3D" parent="."]
+position = Vector3(23.8750, 0.000, -7.3357)
+script = ExtResource("2_room")
+size = Vector2(11.5900, 5.7114)
+recipe = "supply"
+thermal_kind = "room"
+
+[node name="L1_05_Loading" type="Node3D" parent="."]
+position = Vector3(-23.8750, 0.000, 8.4250)
+script = ExtResource("2_room")
+size = Vector2(11.5900, 17.4900)
+recipe = "storage"
+thermal_kind = "room"
+
+[node name="L1_06_Receiving" type="Node3D" parent="."]
+position = Vector3(23.8750, 0.000, 8.4250)
+script = ExtResource("2_room")
+size = Vector2(11.5900, 17.4900)
+recipe = "storage"
+thermal_kind = "room"

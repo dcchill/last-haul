@@ -546,7 +546,11 @@ func interrupt_for_sprint() -> void:
 func _process(dt: float) -> void:
 	if player.dead:
 		return
-	var can_act := player.input_enabled and not player.ui_open and not player.safe_mode and (player.vehicle == null or player.vehicle.firing_blocker(player.seat_id) == "")
+	if player.ui_open:
+		player.release_mouse_actions = true
+	elif not Input.is_action_pressed("fire") and not Input.is_action_pressed("aim"):
+		player.release_mouse_actions = false
+	var can_act := not player.release_mouse_actions and player.input_enabled and not player.ui_open and not player.safe_mode and (player.vehicle == null or player.vehicle.firing_blocker(player.seat_id) == "")
 	state_t += dt
 	_fire_cd = maxf(0.0, _fire_cd - dt)
 	_bloom = maxf(0.0, _bloom - dt * 2.5)
@@ -596,12 +600,6 @@ func _handle_input(dt: float) -> void:
 		request_slot("secondary")
 	elif Input.is_action_just_pressed("holster"):
 		request_slot("")
-	if Input.is_action_just_pressed("use_bandage"):
-		player.condition.quick_use(func(s): return s.def().get("medical", {}).get("stop_bleed", false) and float(s.def().medical.get("heal", 0)) == 0.0, "No bandages carried")
-	elif Input.is_action_just_pressed("use_medkit"):
-		player.condition.quick_use(func(s): return float(s.def().get("medical", {}).get("heal", 0)) > 0.0, "No trauma kit carried")
-	elif Input.is_action_just_pressed("use_treatment"):
-		player.condition.quick_use(func(s): return s.def().has("treatment"), "No infection treatment carried")
 	if Input.is_action_just_pressed("drop_carry") and player.carrying_bulky():
 		_drop_carry()
 	if Input.is_action_just_pressed("low_ready") and stack != null:

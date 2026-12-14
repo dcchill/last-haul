@@ -25,13 +25,13 @@ func _ready() -> void:
 	_sphere.radius = c.chase_clearance
 	_sweep.shape = _sphere
 	# The first-person eye sits inside the head, so upper-body parts are not drawn to it.
-	player.camera.cull_mask &= ~DPMBody.UPPER_LAYER
+	player.camera.cull_mask &= ~PlayerBody.UPPER_LAYER
 	chase = Camera3D.new()
 	chase.name = "ChaseCamera"
 	chase.top_level = true
 	chase.near = 0.05
 	chase.far = player.camera.far
-	chase.cull_mask &= ~DPMBody.FP_ONLY_LAYER
+	chase.cull_mask &= ~PlayerBody.FP_ONLY_LAYER
 	chase.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(chase)
 

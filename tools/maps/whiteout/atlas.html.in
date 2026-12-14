@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis · Topographic survey</title>
+<style>
+*{box-sizing:border-box}body{background:#101c25;color:#dce5e9;font:16px/1.5 system-ui;margin:0}
+main{max-width:1400px;margin:auto;padding:3vw;display:grid;gap:32px;grid-template-columns:minmax(0,1fr) 330px}
+canvas{width:100%;border:1px solid #4b6476;cursor:crosshair}small{letter-spacing:.14em;color:#aec6d5}
+h1{font-size:38px;font-weight:500;margin:.25em 0}h2{font-size:20px;color:#ffc18b}
+button,select{border:1px solid #486474;background:#1b3340;color:inherit;padding:10px;margin:0 3px 6px 0;font-size:14px}
+select{max-width:100%}button[aria-pressed=true]{background:#f2954b;color:#17222a;border-color:#f2954b}
+hr{border:none;border-top:1px solid #38505d;margin:20px 0}#mouse{font:15px monospace;min-height:22px}
+@media(max-width:840px){main{display:block}aside{margin-top:16px}}
+</style>
+<main><section><canvas id="map" width="1202" height="1202" aria-label="Borealis site plan"></canvas><div id="mouse"></div></section>
+<aside><small>EIDOLON &nbsp; / &nbsp; CIVIL SURVEY</small><h1>Whiteout</h1>
+Borealis Complex · 1.44 km²<br>UTM 13N · 429720 E · 4414240 N<hr>
+<div id="modes"></div><p id="key"></p>
+<label><input type="checkbox" checked id="layers"> Show construction and roads</label><br>
+<label><input type="checkbox" id="pins"> Show deployment candidates</label><hr>
+<select id="pick" aria-label="Building"></select><section id="building"></section><hr>
+<small>PLANNING DATA</small><p>North is up. The square spans 1,200 m. Each grid interval represents 100 m. Select a footprint to see its programme. The blue fill marks impounded ice.</p>
+<p>USGS 1 m DEM · 2020 DRCOG<br>Survey elevations relative to 2,840 m, scaled vertically by 0.92. Display samples rounded to metres.</p></aside></main>
+<script>
+const plan=$PLAN, sites=Object.values(plan.sites), id=s=>document.getElementById(s)
+const ctx=id('map').getContext('2d'), source=new Image(), w=601
+let mode=0, samples, selected='D01'
+const keys=[
+ 'Higher slopes are lighter. The white contours follow 10 m intervals on the original scaled survey.',
+ 'Green under 8°, slate 8–15°, ochre 15–25°, russet 25–42°, red above 42°. This is a siting guide before grading.',
+ 'Blue indicates excavation and orange indicates fill. Stronger colours mark larger changes.']
+for(const [i,t] of ['Relief','Slope','Earthworks'].entries()){
+ const b=document.createElement('button')
+ b.textContent=t;b.onclick=()=>{mode=i;draw()};id('modes').append(b)
+}
+for(const s of sites)id('pick').add(new Option(s.code+' · '+s.name,s.code))
+function dims(s){return 'EW'.includes(s.front)?[s.depth,s.width]:[s.width,s.depth]}
+function draw(){
+ if(!samples)return
+ const temp=document.createElement('canvas')
+ temp.width=temp.height=w
+ const t=temp.getContext('2d'), out=t.createImageData(w,w)
+ for(let i=0;i<w*w;i++){
+  const j=i*4, h=samples[j], s=samples[j+1]/2, d=(samples[j+2]-128)/4
+  const shade=samples[j+3]/214
+  let rgb=[38+h*.66,68+h*.60,82+h*.58]
+  if(mode===0&&i>w&&(Math.floor((h-2)/10)!==Math.floor((samples[j-4]-2)/10)||Math.floor((h-2)/10)!==Math.floor((samples[j-4*w]-2)/10)))rgb=rgb.map(c=>c+36)
+  if(mode===1)rgb=s<8?[74,149,126]:s<15?[66,99,125]:s<25?[169,138,77]:s<42?[144,75,54]:[217,61,48]
+  if(mode===2)rgb=[41,58,70].map((c,k)=>c+(d>0?[185,75,5]:[0,95,160])[k]*Math.min(1,Math.abs(d)/9))
+  if(s>100)rgb=[58,164,201]
+  out.data.set([...rgb.map(c=>c*shade),255],j)
+ }
+ t.putImageData(out,0,0);ctx.drawImage(temp,0,0,1202,1202)
+ ctx.save();ctx.translate(601,601)
+ ctx.strokeStyle='#deedf52b'
+ for(let n=-500;n<=500;n+=100){ctx.beginPath();ctx.moveTo(n,-600);ctx.lineTo(n,600);ctx.moveTo(-600,n);ctx.lineTo(600,n);ctx.stroke()}
+ ctx.lineJoin='round'
+ if(id('layers').checked){
+  for(const line of Object.values(plan.roads)){
+   ctx.beginPath();for(const [x,z] of line)ctx.lineTo(x,z)
+   ctx.lineWidth=11;ctx.strokeStyle='#1c2a35';ctx.stroke()
+   ctx.lineWidth=5;ctx.strokeStyle='#e9dcc2';ctx.stroke()
+  }
+  for(const a of sites){
+   let [u,v]=dims(a)
+   ctx.fillStyle=selected===a.code?'#ff913e':'#162939'
+   ctx.strokeStyle='#ffb26b';ctx.lineWidth=2;ctx.fillRect(a.x-u/2,a.z-v/2,u,v);ctx.strokeRect(a.x-u/2,a.z-v/2,u,v)
+   ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.strokeStyle='#101e2c';ctx.lineWidth=4;ctx.fillStyle='white'
+   ctx.strokeText(a.code,a.x,a.z+5);ctx.fillText(a.code,a.x,a.z+5)
+  }
+ }
+ if(id('pins').checked)for(const [group,color] of [[plan.insertions,'#f5f7e6'],[plan.exits,'#4bf5a5']]){
+  for(const [x,z] of Object.values(group)){
+   ctx.beginPath();ctx.arc(x,z,group===plan.exits?10:6,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#182332';ctx.stroke();ctx.fillStyle=color;ctx.fill()
+  }
+ }
+ ctx.restore()
+ id('key').textContent=keys[mode]+(id('pins').checked?' White dots mark approaches and green dots mark possible exits.':'')
+ Array.from(id('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
+ const s=plan.sites[selected];id('pick').value=selected
+ id('building').innerHTML='<h2>'+s.name+'</h2>'+s.x+' E / '+s.z+' S · +'+s.y+' m<br>'+s.width+' × '+s.depth+' m · Faces '+s.front
+ s.programme.forEach((floor,i)=>{const p=document.createElement('p');p.textContent='+'+(s.y+i*s.pitch).toFixed(1)+' m · '+floor;id('building').append(p)})
+}
+function point(e){const b=e.target.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top].map(v=>Math.round(v/b.width*1200-600))}
+id('map').onmousemove=e=>{const [x,z]=point(e);id('mouse').textContent='X '+x+'   Z '+z+'   /   '+(x+429720)+' E    '+(4414240-z)+' N'}
+id('map').onclick=e=>{const [x,z]=point(e);for(const s of sites){const [u,v]=dims(s);if(Math.abs(x-s.x)<u/2+5&&Math.abs(z-s.z)<v/2+5){selected=s.code;draw();break}}}
+id('pick').onchange=e=>{selected=e.target.value;draw()}
+id('layers').onchange=id('pins').onchange=draw
+source.onload=()=>{ctx.drawImage(source,0,0);samples=ctx.getImageData(0,0,w,w).data;draw()}
+source.src='data:image/png;base64,$RASTER'
+</script></html>

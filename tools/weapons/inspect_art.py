@@ -56,7 +56,7 @@ def render(path, dest):
         bpy.ops.render.render(write_still=True)
 
     for name, axis in [('left', (-1,0,0)), ('right', (1,0,0)), ('top', (0,0,1)),
-                       ('rear', (0,-1,0)), ('quarter', (-1,-.65,.38))]:
+                       ('front', (0,1,0)), ('rear', (0,-1,0)), ('quarter', (-1,-.65,.38))]:
         shot(name, axis)
     shot('first_person', (-.23,-.82,.21), True)
     shot('textured', (.64,-.87,.32), True)

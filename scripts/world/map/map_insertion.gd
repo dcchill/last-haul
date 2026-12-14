@@ -33,4 +33,6 @@ static func title_of(of_id: String) -> String:
 		return ZoneEidolon.INSERTIONS.filter(func(i): return i.id == of_id)[0].name
 	if of_id in ZoneWoodlands.INSERTION_TITLES:
 		return ZoneWoodlands.INSERTION_TITLES[of_id]
+	if of_id in preload("res://scripts/world/whiteout/manifest.gd").insertion_ids():
+		return of_id.capitalize()
 	return ZonePerimeter.insertion_title(of_id)

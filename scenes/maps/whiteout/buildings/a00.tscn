@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="A00" type="Node3D"]
+script = ExtResource("1_block")
+map_title = ""
+footprint = Rect2(-32.5, -20.0, 65, 40)
+code = "A00"
+
+[node name="L1_01_Riser_service" type="Node3D" parent="."]
+position = Vector3(-30.2300, 0.000, -17.9350)
+script = ExtResource("2_room")
+size = Vector2(3.8400, 3.4700)
+recipe = "plant"
+thermal_kind = "room"
+
+[node name="L1_02_Mechanical_room" type="Node3D" parent="."]
+position = Vector3(-18.8397, 0.000, -15.5750)
+script = ExtResource("2_room")
+size = Vector2(18.5805, 8.1900)
+recipe = "plant"
+thermal_kind = "room"
+
+[node name="L1_03_Controls" type="Node3D" parent="."]
+position = Vector3(-5.4347, 0.000, -15.5750)
+script = ExtResource("2_room")
+size = Vector2(7.9095, 8.1900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_04_Emergency_stores" type="Node3D" parent="."]
+position = Vector3(11.5266, 0.000, -15.5750)
+script = ExtResource("2_room")
+size = Vector2(20.0931, 8.1900)
+recipe = "storage"
+thermal_kind = "room"
+
+[node name="L1_05_Dry_kit" type="Node3D" parent="."]
+position = Vector3(26.9516, 0.000, -15.5750)
+script = ExtResource("2_room")
+size = Vector2(10.4369, 8.1900)
+recipe = "lockers"
+thermal_kind = "room"
+
+[node name="L1_06_Classified_archive" type="Node3D" parent="."]
+position = Vector3(-22.5875, 0.000, -4.3000)
+script = ExtResource("2_room")
+size = Vector2(13.9650, 8.4400)
+recipe = "records"
+thermal_kind = "room"
+
+[node name="L1_07_Check_out" type="Node3D" parent="."]
+position = Vector3(-8.4625, 0.000, -4.3000)
+script = ExtResource("2_room")
+size = Vector2(13.9650, 8.4400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_08_Utility_feed" type="Node3D" parent="."]
+position = Vector3(6.9620, 0.000, -4.3000)
+script = ExtResource("2_room")
+size = Vector2(10.9641, 8.4400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_09_Service" type="Node3D" parent="."]
+position = Vector3(21.0870, 0.000, -4.3000)
+script = ExtResource("2_room")
+size = Vector2(16.9659, 8.4400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_10_Guard" type="Node3D" parent="."]
+position = Vector3(-22.5875, 0.000, 4.3000)
+script = ExtResource("2_room")
+size = Vector2(13.9650, 8.4400)
+recipe = "security"
+thermal_kind = "room"
+
+[node name="L1_11_Muster" type="Node3D" parent="."]
+position = Vector3(-8.4625, 0.000, 4.3000)
+script = ExtResource("2_room")
+size = Vector2(13.9650, 8.4400)
+recipe = "hall"
+thermal_kind = "room"
+
+[node name="L1_12_Aid" type="Node3D" parent="."]
+position = Vector3(10.3917, 0.000, 4.3000)
+script = ExtResource("2_room")
+size = Vector2(17.8233, 8.4400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_13_Shower" type="Node3D" parent="."]
+position = Vector3(24.5167, 0.000, 4.3000)
+script = ExtResource("2_room")
+size = Vector2(10.1067, 8.4400)
+recipe = "restroom"
+thermal_kind = "room"
+
+[node name="L1_14_Bunker_reception" type="Node3D" parent="."]
+position = Vector3(-24.5375, 0.000, 15.5750)
+script = ExtResource("2_room")
+size = Vector2(15.2650, 8.1900)
+recipe = "dorm"
+thermal_kind = "room"
+
+[node name="L1_15_Visitors" type="Node3D" parent="."]
+position = Vector3(-9.1125, 0.000, 15.5750)
+script = ExtResource("2_room")
+size = Vector2(15.2650, 8.1900)
+recipe = "lobby"
+thermal_kind = "room"
+
+[node name="L1_16_Riser_service" type="Node3D" parent="."]
+position = Vector3(30.2300, 0.000, 17.9350)
+script = ExtResource("2_room")
+size = Vector2(3.8400, 3.4700)
+recipe = "plant"
+thermal_kind = "room"
+
+[node name="L1_17_Shelter" type="Node3D" parent="."]
+position = Vector3(8.1025, 0.000, 15.5750)
+script = ExtResource("2_room")
+size = Vector2(13.2450, 8.1900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_18_Communications" type="Node3D" parent="."]
+position = Vector3(21.5075, 0.000, 15.5750)
+script = ExtResource("2_room")
+size = Vector2(13.2450, 8.1900)
+recipe = "office_cell"
+thermal_kind = "room"

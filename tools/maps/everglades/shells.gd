@@ -5,6 +5,7 @@ extends RefCounted
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const Specs := preload("res://tools/maps/everglades/specs.gd")
 const Timber := preload("res://tools/maps/everglades/timber.gd")
+const Exteriors := preload("res://tools/maps/everglades/exterior_specs.gd")
 
 const EXT_T := 0.3
 const INT_T := 0.12
@@ -42,6 +43,8 @@ var occ_index := PackedInt32Array()
 var warnings: Array = []
 ## Floor taken by the spec's free-standing walls.
 var cover: Array = []
+## Draws the outside when the spec has an "exterior" (exterior.gd); null otherwise.
+var kit: RefCounted
 
 ## Returns problems found while placing things. `only` limits which are rebuilt.
 static func build_all(only := PackedStringArray()) -> Array:
@@ -50,11 +53,38 @@ static func build_all(only := PackedStringArray()) -> Array:
 		if not only.is_empty() and not key in only:
 			continue
 		var b: RefCounted = (load("res://tools/maps/everglades/shells.gd") as GDScript).new()
-		b.build(key, Specs.BUILDINGS[key])
+		var s: Dictionary = Specs.BUILDINGS[key]
+		if Exteriors.EXTERIORS.has(key):
+			s = s.duplicate(true)
+			s["exterior"] = Exteriors.EXTERIORS[key]
+		b.build(key, s)
 		out.append_array(b.warnings)
 	return out
 
 func build(key: String, s: Dictionary) -> void:
+	outline(key, s)
+	shell.finish(root, out_root + "meshes/%s_mesh.res" % name_, "Mesh", true, rename())
+	_occluder()
+	_rooms()
+	_doors()
+	_decals()
+	_sign()
+	var foot: Rect2 = root.footprint
+	var lm := Gen.group(root, "Landmarks")
+	Gen.piece(lm, "map_landmark", "Centre", Gen.at(Vector3(foot.get_center().x, FLOOR, foot.get_center().y)), {"id": "lm_" + name_})
+	if kit != null:
+		var path := out_root + "exteriors/%s.tscn" % name_
+		DirAccess.make_dir_recursive_absolute(out_root + "exteriors/meshes")
+		kit.save(path, out_root + "exteriors/meshes/")
+		Gen.node(root, (load(path) as PackedScene).instantiate(), "Exterior")
+	Gen.save_scene(root, out_root + "buildings/%s.tscn" % name_)
+	root.free()
+
+func rename() -> Dictionary:
+	return Timber.rename(spec) if Timber.look(spec) != "" else {}
+
+## Works out the plan and draws the shell with its collision. Nothing is saved.
+func outline(key: String, s: Dictionary) -> void:
 	name_ = key
 	spec = s
 	rng.seed = hash(key)
@@ -70,6 +100,8 @@ func build(key: String, s: Dictionary) -> void:
 	for r in rooms.values():
 		foot = foot.merge(r.rect)
 	root.footprint = foot
+	if spec.has("exterior"):
+		kit = (load("res://tools/maps/everglades/exterior.gd") as GDScript).new(self)
 	_find_edges()
 	_place_openings()
 	_walls()
@@ -78,19 +110,11 @@ func build(key: String, s: Dictionary) -> void:
 	_trim()
 	_porches()
 	cover = _free_walls()
-	var looked := Timber.look(spec) != ""
-	if looked:
+	if kit != null:
+		Timber._joists(self)
+		kit.dress()
+	elif Timber.look(spec) != "":
 		Timber.details(self)
-	shell.finish(root, out_root + "meshes/%s_mesh.res" % name_, "Mesh", true, Timber.rename(spec) if looked else {})
-	_occluder()
-	_rooms()
-	_doors()
-	_decals()
-	_sign()
-	var lm := Gen.group(root, "Landmarks")
-	Gen.piece(lm, "map_landmark", "Centre", Gen.at(Vector3(foot.get_center().x, FLOOR, foot.get_center().y)), {"id": "lm_" + name_})
-	Gen.save_scene(root, out_root + "buildings/%s.tscn" % name_)
-	root.free()
 
 # ------------------------------------------------------------------ walls
 
@@ -261,10 +285,10 @@ func _segment(e: Dictionary, u0: float, u1: float, y0: float, y1: float, thick: 
 	if u1 - u0 < 0.02 or y1 - y0 < 0.02:
 		return
 	var b := _edge_box(e, u0, u1, y0, y1, thick)
-	shell.solid(mat, b[0], b[1], preset)
+	shell.solid(kit.core if kit != null and ext else mat, b[0], b[1], preset)
 	if ext and y1 - y0 > 2.0 and u1 - u0 > 1.5:
 		_occlude(b[0], b[1])
-	if ext and Timber.look(spec) != "":
+	if ext and kit == null and Timber.look(spec) != "":
 		Timber.wall_detail(self, e, u0, u1, y0, y1, thick)
 	_lining(e, u0, u1, y0, y1, thick, ext)
 
@@ -312,6 +336,9 @@ func _opening_trim(e: Dictionary, o: Dictionary, y0: float, y1: float, thick: fl
 	if kind == "window":
 		_segment(e, o.lo, o.hi, y0, SILL, thick, mat, preset, ext)
 		_segment(e, o.lo, o.hi, head, y1, thick, mat, preset, ext)
+		if kit != null and ext:
+			_kit_window(e, o)
+			return
 		var frame := "wood_dark"
 		for part in [[o.lo, o.hi, SILL, SILL + 0.06], [o.lo, o.hi, head - 0.06, head], [o.lo, o.lo + 0.06, SILL + 0.06, head - 0.06], [o.hi - 0.06, o.hi, SILL + 0.06, head - 0.06]]:
 			var f := _edge_box(e, part[0], part[1], part[2], part[3], thick + 0.04)
@@ -331,6 +358,9 @@ func _opening_trim(e: Dictionary, o: Dictionary, y0: float, y1: float, thick: fl
 		return
 	if y1 - head > 0.05:
 		_segment(e, o.lo, o.hi, head, y1, thick, mat, preset, ext)
+	if kit != null and ext:
+		kit.door(e, o)
+		return
 	var trim := "metal_olive" if kind == "dock" else "wood_dark"
 	for part in [[o.lo, o.lo + 0.05], [o.hi - 0.05, o.hi]]:
 		if kind != "door":
@@ -339,6 +369,18 @@ func _opening_trim(e: Dictionary, o: Dictionary, y0: float, y1: float, thick: fl
 	if kind == "dock":
 		var roll_box := _edge_box(e, o.lo - 0.1, o.hi + 0.1, head - 0.02, head + 0.3, thick + 0.16)
 		shell.box("metal_olive", roll_box[0], roll_box[1])
+
+## The same rolls as the plain window, so each opening stays as blocked as it was.
+func _kit_window(e: Dictionary, o: Dictionary) -> void:
+	var roll := rng.randf()
+	var state := "open"
+	if roll < (0.55 if spec.get("ruin", false) else 0.28):
+		state = "boarded"
+		for i in 3:
+			rng.randf()
+	elif roll < 0.8:
+		state = "glazed"
+	kit.window(e, o, state)
 
 # ------------------------------------------------------------------ floors and roofs
 
@@ -357,6 +399,9 @@ func _floors_and_ceilings() -> void:
 
 ## Gable roofs over each roof rectangle, ridge along its longer side. Ruins lose panels.
 func _roofs() -> void:
+	if kit != null:
+		kit.roofs()
+		return
 	if Timber.look(spec) != "":
 		Timber.roofs(self)
 		return
@@ -425,6 +470,8 @@ func _gable(end: float, length: float, span: float, rise: float, half: float, ea
 ## A dark skirting along the foot of the walls, corner boards on timber buildings and
 ## piers down the walls of big ones. Proud of the wall, so nothing shares a plane.
 func _trim() -> void:
+	if kit != null:
+		return
 	var timber: bool = Timber.is_timber(spec) or spec.wall.begins_with("siding") or spec.wall == "plywood"
 	var piers: float = spec.get("pilasters", 0.0)
 	for e: Dictionary in edges:
@@ -465,6 +512,9 @@ func _trim() -> void:
 
 ## Plank porches under tin awnings, with posts kept clear of the doors.
 func _porches() -> void:
+	if kit != null:
+		kit.porches()
+		return
 	for def: Array in spec.get("porches", []):
 		var along_x: bool = def[0] in ["N", "S"]
 		var out := -1.0 if def[0] in ["N", "W"] else 1.0

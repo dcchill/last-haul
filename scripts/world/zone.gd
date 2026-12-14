@@ -7,11 +7,11 @@ extends Node3D
 ## Coordinates: x = east, -z = north, meters. Ground at y = 0.
 
 ## Bump when geometry changes so cached navigation is rebuilt.
-const GEOMETRY_VERSION := 29
+const GEOMETRY_VERSION := 30
 ## Draw range for containers inside buildings.
 const INDOOR_RANGE := 60.0
 ## Render layer (bit) infected meshes are moved to so story decals leave them alone.
-const CHARACTER_LAYER := 1 << 12  # 10 and 11 belong to DPMBody (first-person body layers)
+const CHARACTER_LAYER := 1 << 12  # 10 and 11 belong to PlayerBody (first-person body layers)
 
 var rng: RandomNumberGenerator
 var conditions: Dictionary
@@ -313,6 +313,14 @@ func record_at(parent: Node3D, xf: Transform3D, id: String, model := "paper") ->
 	var size := Vector3(0.6, 0.5, 0.5) if model != "board" else Vector3(1.3, 0.9, 0.2)
 	Interactables.add_trigger_box(rn, size, Vector3(0, 0.2 if model == "terminal" else 0.0, 0))
 	if model == "terminal":
+		var port := preload("res://scripts/field_os/station.gd").new()
+		port.station_id = "Terminal/" + id
+		port.sector = id
+		port.wired = true
+		port.powered = true
+		port.catalog["survey/" + str(conditions.get("zone","perimeter"))] = {"type":"map", "title":display_name + " survey", "mb":64, "seconds":6}
+		port.catalog["software/plans"] = {"type":"software", "app":"Plan reader", "title":"Plan reader", "mb":9, "seconds":3}
+		rn.add_child(port)
 		var l := OmniLight3D.new()
 		l.light_color = Color(0.4, 0.85, 0.75)
 		l.light_energy = 0.4

@@ -144,32 +144,6 @@ const PATH := "res://data/dpm/default_config.tres"
 ## Severity healed per second, per point of HELIX regeneration.
 @export var injury_regen := 0.012
 
-@export_group("Body presentation")
-@export var body_posture_rate := 11.0
-@export var body_plant_rate := 12.0
-@export var stride_base := 0.42
-@export var stride_per_speed := 0.12
-## Steps lengthen faster as speed rises, which keeps cadence human at a run.
-@export var stride_per_speed_sq := 0.018
-@export var stride_max := 1.7
-## Metres the body travels over a planted foot when walking and when running.
-@export var stance_walk := 0.74
-@export var stance_run := 0.74
-## The same when stepping straight sideways.
-@export var stance_side := 0.42
-@export var foot_lift := 0.09
-@export var foot_reset_distance := 0.2
-@export var foot_max_stretch := 1.0
-## How far past its normal contact a planted foot may trail before it steps early.
-@export var foot_overdue_slack := 0.08
-## Planted toes turn with the hips beyond this angle (radians).
-@export var foot_yaw_limit := 0.7
-## Farthest the hips turn from the body toward the direction of travel (radians).
-@export var hip_turn_max := 0.95
-@export var hip_turn_rate := 9.0
-## Most the hips sink to keep a planted foot in reach.
-@export var pelvis_drop_max := 0.16
-
 @export_group("Weapon dynamics")
 @export var weapon_reference_kg := 3.0
 @export var weapon_accel_gain := 0.0022

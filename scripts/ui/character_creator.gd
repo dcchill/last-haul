@@ -16,7 +16,7 @@ const STEPS := [
 const PANEL_W := 700.0
 const INNER_W := 630.0
 
-var look: Dictionary = SurvivorLook.default_look()
+var look := SurvivorLook.default_look()
 var background := "office_worker"
 var traits: Array = []
 var trait_params: Dictionary = {}
@@ -24,7 +24,6 @@ var step := 0
 
 var _stage: Node3D
 var _model: SurvivorModel
-var _shown_look: Dictionary = {}
 var _yaw := 0.0
 var _dragging := false
 var _spin := true
@@ -111,6 +110,9 @@ func _build_preview() -> void:
 	# Starts facing the camera (the body's forward is -Z, the camera sits on +Z).
 	_yaw = PI
 	root.add_child(_stage)
+	_model = SurvivorModel.create(look)
+	if _model != null:
+		_stage.add_child(_model)
 	var cam := Camera3D.new()
 	cam.fov = 30.0
 	root.add_child(cam)
@@ -159,7 +161,6 @@ func _build_panel() -> void:
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)
 	_back = _expand(row, UITheme.button("Back", back, 0))
-	_expand(row, UITheme.button("Random look", randomize_look, 0))
 	_expand(row, UITheme.button("Random survivor", randomize_survivor, 0))
 	_next = _expand(row, UITheme.button("Next", next, 0))
 
@@ -190,15 +191,6 @@ func back() -> void:
 		Game.main.show_screen("menu")
 
 # ------------------------------------------------------------------ choices
-
-func choose(key: String, id: String) -> void:
-	look[key] = id
-	look = SurvivorLook.sanitize(look)
-	_refresh()
-
-func randomize_look() -> void:
-	look = {"outfit": SurvivorLook.OUTFITS.pick_random().id, "head": SurvivorLook.HEADS.pick_random().id}
-	_refresh()
 
 func choose_background(id: String) -> void:
 	if BackgroundDB.has(id):
@@ -233,7 +225,7 @@ func randomize_survivor(rng: RandomNumberGenerator = null) -> void:
 	background = b.background
 	traits = b.traits
 	trait_params = b.params
-	look = {"outfit": SurvivorLook.OUTFITS[rng.randi() % SurvivorLook.OUTFITS.size()].id, "head": SurvivorLook.HEADS[rng.randi() % SurvivorLook.HEADS.size()].id}
+	look = SurvivorLook.default_look()
 	_rebuild()
 
 ## Everything stopping this survivor from being confirmed.
@@ -307,15 +299,17 @@ func _option(grid: GridContainer, id: String, text: String, cb: Callable, hover 
 	return b
 
 func _page_look() -> void:
-	_page.add_child(UITheme.label("Looks only. It does not change what you can do.", 14, UITheme.DIM))
-	_heading("Outfit")
-	var g := _grid()
-	for o in SurvivorLook.OUTFITS:
-		_option(g, "outfit:" + o.id, o.name, choose.bind("outfit", o.id))
-	_heading("Head")
-	g = _grid()
-	for o in SurvivorLook.HEADS:
-		_option(g, "head:" + o.id, o.name, choose.bind("head", o.id))
+	_heading("Inspect survivor")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_page.add_child(row)
+	_expand(row, UITheme.button("Front", _turn.bind(PI), 0))
+	_expand(row, UITheme.button("Side", _turn.bind(PI / 2.0), 0))
+	_expand(row, UITheme.button("Back view", _turn.bind(0.0), 0))
+
+func _turn(angle: float) -> void:
+	_spin = false
+	_yaw = angle
 
 func _page_background() -> void:
 	_page.add_child(UITheme.wrapped("What you did before. It gives you a start and some things you recognize. It never limits what you can become.", UITheme.DIM, INNER_W))
@@ -361,7 +355,7 @@ func _refresh(problem := "") -> void:
 		(_tabs[i] as Button).set_pressed_no_signal(i == step)
 	for id: String in _buttons:
 		var b: Button = _buttons[id]
-		var on: bool = id in traits or id == "bg:" + background or id == "outfit:" + look.outfit or id == "head:" + look.head
+		var on: bool = id in traits or id == "bg:" + background
 		b.set_pressed_no_signal(on)
 		if TraitDB.has(id):
 			var open: bool = on or TraitManager.blocker(traits, id, background) == ""
@@ -377,14 +371,6 @@ func _refresh(problem := "") -> void:
 	_back.text = "Back" if step > 0 else "Menu"
 	_next.text = "Begin" if step == STEPS.size() - 1 else "Next"
 	_refresh_detail()
-	if look != _shown_look:
-		_shown_look = look.duplicate()
-		if _model != null:
-			_model.queue_free()
-			_model = null
-		_model = SurvivorModel.create(look)
-		if _model != null:
-			_stage.add_child(_model)
 
 ## The box under the list: what the option under the mouse, or just chosen, means.
 func _refresh_detail() -> void:

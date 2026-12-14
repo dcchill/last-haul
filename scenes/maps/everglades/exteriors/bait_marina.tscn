@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_e_165.res" id="1_a55l5"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="2_4vnhl"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_gear.res" id="3_vttck"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_n_65.res" id="4_vp6rd"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_n_75.res" id="5_cvo3k"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_porch_n_2.res" id="6_v1suf"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_porch_s_16.res" id="7_i841n"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_s_45.res" id="8_5v073"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_s_75.res" id="9_71piq"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_w_165.res" id="10_wtfj8"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_w_275.res" id="11_b6lnr"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_shadow.res" id="12_4vnhl"]
+[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/exteriors/meshes/bait_marina_yard.res" id="12_di4up"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4vnhl"]
+size = Vector3(0.165, 0.98, 0.165)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vttck"]
+size = Vector3(0.165, 0.98, 0.165)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vp6rd"]
+size = Vector3(1.72, 0.84, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cvo3k"]
+size = Vector3(1.86, 1.84, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v1suf"]
+size = Vector3(2.02, 0.96, 0.96)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i841n"]
+size = Vector3(1.35, 0.54, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5v073"]
+size = Vector3(0.26, 0.9, 0.5)
+
+[node name="Exterior" type="Node3D" unique_id=888404802]
+
+[node name="E165" type="MeshInstance3D" parent="." unique_id=1642905948]
+cast_shadow = 0
+visibility_range_end = 33.430935
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("1_a55l5")
+script = ExtResource("2_4vnhl")
+
+[node name="Gear" type="MeshInstance3D" parent="." unique_id=198621311]
+cast_shadow = 0
+visibility_range_end = 33.158005
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("3_vttck")
+script = ExtResource("2_4vnhl")
+
+[node name="N65" type="MeshInstance3D" parent="." unique_id=986929714]
+cast_shadow = 0
+visibility_range_end = 31.315264
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("4_vp6rd")
+script = ExtResource("2_4vnhl")
+
+[node name="N75" type="MeshInstance3D" parent="." unique_id=307514911]
+cast_shadow = 0
+visibility_range_end = 42.56257
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("5_cvo3k")
+script = ExtResource("2_4vnhl")
+
+[node name="PorchN2" type="MeshInstance3D" parent="." unique_id=1625200736]
+cast_shadow = 0
+visibility_range_end = 33.190014
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("6_v1suf")
+script = ExtResource("2_4vnhl")
+
+[node name="PorchS16" type="MeshInstance3D" parent="." unique_id=1702148542]
+cast_shadow = 0
+visibility_range_end = 35.19001
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("7_i841n")
+script = ExtResource("2_4vnhl")
+
+[node name="S45" type="MeshInstance3D" parent="." unique_id=1701855484]
+cast_shadow = 0
+visibility_range_end = 31.441227
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("8_5v073")
+script = ExtResource("2_4vnhl")
+
+[node name="S75" type="MeshInstance3D" parent="." unique_id=1302442746]
+cast_shadow = 0
+visibility_range_end = 42.557617
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("9_71piq")
+script = ExtResource("2_4vnhl")
+
+[node name="W165" type="MeshInstance3D" parent="." unique_id=1511861596]
+cast_shadow = 0
+visibility_range_end = 33.406048
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("10_wtfj8")
+script = ExtResource("2_4vnhl")
+
+[node name="W275" type="MeshInstance3D" parent="." unique_id=2034865280]
+cast_shadow = 0
+visibility_range_end = 31.346682
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("11_b6lnr")
+script = ExtResource("2_4vnhl")
+
+[node name="Shadow" type="MeshInstance3D" parent="." unique_id=835363534]
+cast_shadow = 3
+mesh = ExtResource("12_4vnhl")
+script = ExtResource("2_4vnhl")
+
+[node name="Yard_metal" type="StaticBody3D" parent="." unique_id=2113675767]
+collision_mask = 0
+metadata/surface = "metal"
+metadata/pen_resist = 9999.0
+metadata/thickness = 0.2
+
+[node name="Box0" type="CollisionShape3D" parent="Yard_metal" unique_id=854703662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.62, 0.49, 8.85)
+shape = SubResource("BoxShape3D_4vnhl")
+
+[node name="Box1" type="CollisionShape3D" parent="Yard_metal" unique_id=951196966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.78, 0.49, 8.85)
+shape = SubResource("BoxShape3D_vttck")
+
+[node name="Yard_plank" type="StaticBody3D" parent="." unique_id=601886720]
+collision_mask = 0
+metadata/surface = "wood"
+metadata/pen_resist = 16.0
+metadata/thickness = 0.14
+
+[node name="Box0" type="CollisionShape3D" parent="Yard_plank" unique_id=1770258872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.42, 8.120001)
+shape = SubResource("BoxShape3D_vp6rd")
+
+[node name="Yard_sheet" type="StaticBody3D" parent="." unique_id=1385556888]
+collision_mask = 0
+metadata/surface = "metal"
+metadata/pen_resist = 20.0
+metadata/thickness = 0.1
+
+[node name="Box0" type="CollisionShape3D" parent="Yard_sheet" unique_id=447644375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0.96000004, 8.13)
+shape = SubResource("BoxShape3D_cvo3k")
+
+[node name="Box1" type="CollisionShape3D" parent="Yard_sheet" unique_id=154774971]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17.75, 1.02, -5.5)
+shape = SubResource("BoxShape3D_v1suf")
+
+[node name="Box2" type="CollisionShape3D" parent="Yard_sheet" unique_id=1196792528]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17.75, 0.27, -5.5)
+shape = SubResource("BoxShape3D_i841n")
+
+[node name="Box3" type="CollisionShape3D" parent="Yard_sheet" unique_id=1448935248]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17.9, 0.75, -6.66)
+shape = SubResource("BoxShape3D_5v073")
+
+[node name="Yard" type="MeshInstance3D" parent="." unique_id=1969206076]
+mesh = ExtResource("12_di4up")
+script = ExtResource("2_4vnhl")

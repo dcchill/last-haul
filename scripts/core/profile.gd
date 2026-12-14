@@ -5,7 +5,9 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9
+const FieldStore := preload("res://scripts/field_os/store.gd")
+var tablet := FieldStore.restore()
 const DEFAULT_PATH := "user://last_haul_profile.json"
 const STASH_W := 10
 const STASH_H := 18
@@ -61,6 +63,7 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 func new_profile() -> void:
+	tablet = FieldStore.restore()
 	currency = 1800
 	stash = InvGrid.new(STASH_W, STASH_H)
 	stash.allow_bulky = true
@@ -147,6 +150,7 @@ func checkpoint_character() -> bool:
 	if not raid_in_progress or _raid_save.is_empty():
 		return false
 	_raid_save["character"] = character.to_dict()
+	_raid_save["tablet"] = tablet.duplicate(true)
 	return _write(_raid_save)
 
 ## Applies a finished raid. `result.outcome` is "extracted", "died" or "mia".
@@ -157,6 +161,7 @@ func apply_raid_result(result: Dictionary) -> void:
 	_raid_save = {}
 	character.clear_conditions()
 	var outcome: String = result.get("outcome", "died")
+	FieldStore.settle(tablet, outcome == "extracted")
 	VehicleGarage.settle(self, result)
 	var lost: Array = []
 	if outcome == "extracted":
@@ -266,6 +271,7 @@ func equipped_adaptations() -> Array:
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
+		"tablet": tablet.duplicate(true),
 		"currency": currency,
 		"stash": stash.to_dict(),
 		"loadout": loadout.to_dict(),
@@ -291,6 +297,7 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	new_profile()
+	tablet = FieldStore.restore(d.get("tablet"))
 	var version := int(d.get("version", 1))
 	var retired := {}
 	if version < 4:

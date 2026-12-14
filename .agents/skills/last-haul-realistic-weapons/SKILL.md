@@ -5,6 +5,9 @@ description: Produce and review nonfunctional Last Haul equipment art, game-only
 
 # Last Haul equipment art
 
+For hard-surface game art, follow the [native Blender workflow](../../../Documentation/AssetProduction/ASSET_PIPELINE.md#native-hard-surfaces) with scenario-blender-expert and scenario-blender-hard-surface. Preserve the project references and importer contracts below. Use local Blender for modeling and inspection. Keep generative services opt-in. Review the single candidate before batch work.
+
+
 Read AGENTS.md, Documentation/README.md, the current art bible, the geometry, materials and performance standards and the asset production checklist. Open the closest revised Station 07 capture and a Woodlands player view. Read Documentation/AssetProduction/Equipment/README.md before expanding the batch. Keep the benchmark gate in force until the recorded evidence supports acceptance.
 
 ## Establish a baseline
@@ -46,13 +49,13 @@ For geometry reductions, keep the original and revised Godot sweeps in separate 
 
 Add low to the raid review options for the project Low preset. Check the RENDER scale in the capture log. Add roundtrip to serialize the selected preview to JSON and rebuild it before capture. Check RESTORED in the log. This exercises the item serializer in memory and leaves user saves untouched.
 
-For a matched comparison, run raid_review twice with folders RAID/rifle_parallax and RAID/ITEM_ID and their corresponding IDs. Render both into STUDIO from the same Blender environment. Run python tools/weapons/compare_benchmark.py STUDIO RAID PAIRS ITEM_ID. View the 21 paired frames at native resolution. Review both game and studio images after every correction. Reject unreadable shapes in shade, blocky transitions, repetitive surface noise, stretched markings, mismatched wear or visible gaps. Record differences from the reference and remaining defects before accepting any candidate.
+For a matched comparison, run raid_review twice with folders RAID/rifle_parallax and RAID/ITEM_ID and their corresponding IDs. Render both into STUDIO from the same Blender environment. Run python tools/weapons/compare_benchmark.py STUDIO RAID PAIRS ITEM_ID. View the 22 paired frames at native resolution. Review both game and studio images after every correction. Reject unreadable shapes in shade, blocky transitions, repetitive surface noise, stretched markings, mismatched wear or visible gaps. Record differences from the reference and remaining defects before accepting any candidate.
 
 The measure switch records vertex array fingerprints without exporting. The parts switch selects loose catalog entries. Check imported tangents and native packed occlusion maps as well as shader overrides. Inspect the nearest and farthest complete silhouettes in the distance sweep. Confirm that material merging keeps valid lower detail levels for the loose representations.
 
 The alternate and reverse options sample cosmetic builds in opposite catalog orders. Confirm the CAPTURE arguments and PREVIEW changed slot count in each log. Compare the actual images to verify a distinct result. Keep separate output folders per preset. In PowerShell, pass literal options or splat an array of strings. Splatting a single string can split an option into individual characters.
 
-Append item IDs after OUTPUT to select assemblies. The fitted preset is specific to the Parallax. Inspect both profiles, top, rear, quarter, perspective, clay, textured and wire views. Blender shows authored surfaces without the runtime shader. Use the player camera for judging scale, readability, motion and finish. Inspect daylight, rain, Station 07 approach, interior, night, flashlight, idle, movement, ADS, reload, chase and side profile. Verify that the intended item and pose actually appeared. Check dropped and inventory models separately.
+Append item IDs after OUTPUT to select assemblies. The fitted preset is specific to the Parallax. Inspect both profiles, top, front, rear, quarter, perspective, clay, textured and wire views. Blender shows authored surfaces without the runtime shader. Use the player camera for judging scale, readability, motion and finish. Inspect daylight, rain, Station 07 approach, interior, night, flashlight, idle, movement, ADS, reload, chase and side profile. Verify that the intended item and pose actually appeared. Check dropped and inventory models separately.
 
 Compare matched warmed runs on the same hardware. Record assembly triangles, surfaces with LODs, frame time distribution, calls and memory. Distinguish source primitives from draw calls. Run tests/test_runner.tscn headlessly with LH_SUITES set to weapons,weapon_parts,attachments,parallax,inventory,thermal. Read engine diagnostics even after passing assertions. Fix defects, rerender and inspect again. Record captures, decisions, failures, unverified conditions and the next check in the progress document. Hold batch work if the benchmark is still open.
 

@@ -7,6 +7,9 @@ description: Batch-first production, adaptation, rematerialing and validation of
 
 # Last Haul Props — Batch Production
 
+For hard-surface game art, follow the [native Blender workflow](../../../Documentation/AssetProduction/ASSET_PIPELINE.md#native-hard-surfaces) with scenario-blender-expert and scenario-blender-hard-surface. Preserve the project references and importer contracts below. Use local Blender for modeling and inspection. Keep generative services opt-in. Review the single candidate before batch work.
+
+
 ## 1. Mission and authority
 
 Produce recognizable objects at real scale. Match realistic fabrication, surface response and wear to the approved Woodlands frames. Batch repeatable work and inspect the results at gameplay distance.

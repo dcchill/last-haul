@@ -9,11 +9,12 @@ class ScreenRecorder extends Node:
 		calls.append([screen, params])
 
 func test_registry_and_preserved_scenes() -> void:
-	t.eq(Raid.active_zone_ids(), ["everglades", "woodlands"], "only Everglades and Woodlands are active")
+	t.eq(Raid.active_zone_ids(), ["everglades", "woodlands", "whiteout"], "deployment order preserves the existing pair")
 	t.check(not Raid.is_zone_active("unknown"), "unknown ids cannot deploy")
-	t.eq(Raid.ZONE_IDS.size(), 5, "all five maps remain registered")
+	t.eq(Raid.ZONE_IDS.size(), 6, "all five legacy maps and Whiteout remain registered")
 	for id: String in Raid.ZONE_IDS:
-		t.eq(Raid.ZONE_STATES[id], Raid.MapState.ACTIVE if id in ["everglades", "woodlands"] else Raid.MapState.FROZEN, "%s has its intended state" % id)
+		var expected := Raid.MapState.ACTIVE if id in ["everglades", "woodlands", "whiteout"] else Raid.MapState.FROZEN
+		t.eq(Raid.ZONE_STATES[id], expected, "%s has its intended state" % id)
 		var zone := Raid.make_zone(id)
 		t.check(zone != null and zone.scene_file_path == Raid.zone_scene_path(id), "%s remains instantiable for tools" % id)
 		zone.free()
@@ -42,9 +43,15 @@ func test_hub_recovers_stale_selection_and_rejects_frozen_deployment() -> void:
 	t.eq(hub.picked_zone, "everglades", "stale frozen selection returns to Everglades")
 	t.eq(hub.conditions.zone, "everglades", "hub rolls Everglades conditions")
 	var picker: Node = hub.ops_box.get_child(0).get_child(0).get_child(1)
-	t.eq(picker.get_child_count(), 2, "normal map picker includes both active zones")
+	t.eq(picker.get_child_count(), 3, "normal map picker includes all active zones")
 	t.check("Everglades" in picker.get_child(0).text, "the visible entry is Everglades")
 	t.check("Woodlands" in picker.get_child(1).text, "Woodlands is visible in the Operations menu")
+	t.check("Whiteout" in picker.get_child(2).text, "Whiteout is visible in the Operations menu")
+	picker.get_child(2).pressed.emit()
+	t.eq(hub.conditions.zone, "whiteout", "Whiteout has its own operations briefing")
+	t.eq(hub.conditions.deadline, 3000, "Whiteout has a 50 minute limit")
+	t.eq(hub.ops_box.get_child(-1).text, "Deploy to Whiteout", "Whiteout deployment action")
+	picker = hub.ops_box.get_child(0).get_child(0).get_child(1)
 	picker.get_child(1).pressed.emit()
 	t.eq(hub.conditions.zone, "woodlands", "choosing Woodlands prepares its deployment")
 	var deploy: Button = hub.ops_box.get_child(hub.ops_box.get_child_count() - 1)

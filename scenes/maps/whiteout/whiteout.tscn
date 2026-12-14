@@ -1,0 +1,306 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/zone_whiteout.gd" id="1_whiteout"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/a01.tscn" id="b_A01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/a02.tscn" id="b_A02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b01.tscn" id="b_B01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b03.tscn" id="b_B03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b04.tscn" id="b_B04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/c01.tscn" id="b_C01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/c02.tscn" id="b_C02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/c03.tscn" id="b_C03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/c04.tscn" id="b_C04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/d01.tscn" id="b_D01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/d03.tscn" id="b_D03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/d04.tscn" id="b_D04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/e01.tscn" id="b_E01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/e02.tscn" id="b_E02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/e03.tscn" id="b_E03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/e04.tscn" id="b_E04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/e05.tscn" id="b_E05"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/f01.tscn" id="b_F01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/f02.tscn" id="b_F02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/f03.tscn" id="b_F03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/f04.tscn" id="b_F04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/f05.tscn" id="b_F05"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/f06.tscn" id="b_F06"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/f07.tscn" id="b_F07"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/g01.tscn" id="b_G01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/g02.tscn" id="b_G02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/g03.tscn" id="b_G03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/g04.tscn" id="b_G04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/g05.tscn" id="b_G05"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/h01.tscn" id="b_H01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/h02.tscn" id="b_H02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/h05.tscn" id="b_H05"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-01.tscn" id="b_B1-01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-02.tscn" id="b_B1-02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-03.tscn" id="b_B1-03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-04.tscn" id="b_B1-04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-05.tscn" id="b_B1-05"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-06.tscn" id="b_B1-06"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-07.tscn" id="b_B1-07"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b1-08.tscn" id="b_B1-08"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-01.tscn" id="b_B2-01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-02.tscn" id="b_B2-02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-03.tscn" id="b_B2-03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-04.tscn" id="b_B2-04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-05.tscn" id="b_B2-05"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-06.tscn" id="b_B2-06"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-07.tscn" id="b_B2-07"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-08.tscn" id="b_B2-08"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-09.tscn" id="b_B2-09"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b2-10.tscn" id="b_B2-10"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b3-01.tscn" id="b_B3-01"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b3-02.tscn" id="b_B3-02"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b3-03.tscn" id="b_B3-03"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b3-04.tscn" id="b_B3-04"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b3-05.tscn" id="b_B3-05"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b3-06.tscn" id="b_B3-06"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/b3-07.tscn" id="b_B3-07"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/a00.tscn" id="b_A00"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/c00.tscn" id="b_C00"]
+[ext_resource type="PackedScene" path="res://scenes/maps/whiteout/buildings/a03.tscn" id="b_A03"]
+
+[node name="Whiteout" type="Node3D"]
+script = ExtResource("1_whiteout")
+
+[node name="A01" parent="." instance=ExtResource("b_A01")]
+position = Vector3(-242, 194.120, -318)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="A02" parent="." instance=ExtResource("b_A02")]
+position = Vector3(-288, 198.120, -264)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="B01" parent="." instance=ExtResource("b_B01")]
+position = Vector3(-384, 207.120, -68)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="B03" parent="." instance=ExtResource("b_B03")]
+position = Vector3(-298, 210.120, -84)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="B04" parent="." instance=ExtResource("b_B04")]
+position = Vector3(-412, 208.120, -22)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="C01" parent="." instance=ExtResource("b_C01")]
+position = Vector3(-71, 153.120, -182)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="C02" parent="." instance=ExtResource("b_C02")]
+position = Vector3(-68, 151.120, -267)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="C03" parent="." instance=ExtResource("b_C03")]
+position = Vector3(2, 135.120, -311)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="C04" parent="." instance=ExtResource("b_C04")]
+position = Vector3(-55, 147.120, -325)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="D01" parent="." instance=ExtResource("b_D01")]
+position = Vector3(0, 88.120, 184)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="D03" parent="." instance=ExtResource("b_D03")]
+position = Vector3(-45, 102.120, 112)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="D04" parent="." instance=ExtResource("b_D04")]
+position = Vector3(-42, 96.120, 222)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="E01" parent="." instance=ExtResource("b_E01")]
+position = Vector3(7, 105.120, -16)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="E02" parent="." instance=ExtResource("b_E02")]
+position = Vector3(-5, 107.120, 46)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="E03" parent="." instance=ExtResource("b_E03")]
+position = Vector3(236, 16.120, 484)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="E04" parent="." instance=ExtResource("b_E04")]
+position = Vector3(-97, 146.120, -91)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="E05" parent="." instance=ExtResource("b_E05")]
+position = Vector3(-308, 202.120, -184)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="F01" parent="." instance=ExtResource("b_F01")]
+position = Vector3(269, 13.120, 97)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="F02" parent="." instance=ExtResource("b_F02")]
+position = Vector3(339, 10.120, 132)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="F03" parent="." instance=ExtResource("b_F03")]
+position = Vector3(271, 11.120, 160)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="F04" parent="." instance=ExtResource("b_F04")]
+position = Vector3(335, 9.620, 87)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="F05" parent="." instance=ExtResource("b_F05")]
+position = Vector3(264, 13.120, 32)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="F06" parent="." instance=ExtResource("b_F06")]
+position = Vector3(338, 10.120, 183)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="F07" parent="." instance=ExtResource("b_F07")]
+position = Vector3(210, 19.120, 80)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="G01" parent="." instance=ExtResource("b_G01")]
+position = Vector3(259, 13.120, 326)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="G02" parent="." instance=ExtResource("b_G02")]
+position = Vector3(259, 15.120, 392)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="G03" parent="." instance=ExtResource("b_G03")]
+position = Vector3(254, 12.120, 254)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="G04" parent="." instance=ExtResource("b_G04")]
+position = Vector3(-7, 98.120, 321)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="G05" parent="." instance=ExtResource("b_G05")]
+position = Vector3(323, 14.120, 267)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="H01" parent="." instance=ExtResource("b_H01")]
+position = Vector3(418, 5.120, -248)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="H02" parent="." instance=ExtResource("b_H02")]
+position = Vector3(393, 9.120, -331)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="H05" parent="." instance=ExtResource("b_H05")]
+position = Vector3(381, 16.120, -420)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="B1-01" parent="." instance=ExtResource("b_B1-01")]
+position = Vector3(0, 72.120, 46)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B1-02" parent="." instance=ExtResource("b_B1-02")]
+position = Vector3(-39, 72.120, 46)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B1-03" parent="." instance=ExtResource("b_B1-03")]
+position = Vector3(0, 72.120, 92)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B1-04" parent="." instance=ExtResource("b_B1-04")]
+position = Vector3(-39, 72.120, 92)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B1-05" parent="." instance=ExtResource("b_B1-05")]
+position = Vector3(0, 72.120, 138)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B1-06" parent="." instance=ExtResource("b_B1-06")]
+position = Vector3(-39, 72.120, 138)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B1-07" parent="." instance=ExtResource("b_B1-07")]
+position = Vector3(0, 72.120, 184)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B1-08" parent="." instance=ExtResource("b_B1-08")]
+position = Vector3(-39, 72.120, 184)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-01" parent="." instance=ExtResource("b_B2-01")]
+position = Vector3(0, 64.120, 46)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-02" parent="." instance=ExtResource("b_B2-02")]
+position = Vector3(-39, 64.120, 46)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-03" parent="." instance=ExtResource("b_B2-03")]
+position = Vector3(0, 64.120, 92)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-04" parent="." instance=ExtResource("b_B2-04")]
+position = Vector3(-39, 64.120, 92)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-05" parent="." instance=ExtResource("b_B2-05")]
+position = Vector3(0, 64.120, 138)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-06" parent="." instance=ExtResource("b_B2-06")]
+position = Vector3(-39, 64.120, 138)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-07" parent="." instance=ExtResource("b_B2-07")]
+position = Vector3(0, 64.120, 184)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-08" parent="." instance=ExtResource("b_B2-08")]
+position = Vector3(-39, 64.120, 184)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-09" parent="." instance=ExtResource("b_B2-09")]
+position = Vector3(-78, 64.120, 92)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B2-10" parent="." instance=ExtResource("b_B2-10")]
+position = Vector3(-78, 64.120, 138)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B3-01" parent="." instance=ExtResource("b_B3-01")]
+position = Vector3(0, 56.120, 46)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B3-02" parent="." instance=ExtResource("b_B3-02")]
+position = Vector3(-39, 56.120, 46)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B3-03" parent="." instance=ExtResource("b_B3-03")]
+position = Vector3(0, 56.120, 92)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B3-04" parent="." instance=ExtResource("b_B3-04")]
+position = Vector3(-39, 56.120, 92)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B3-05" parent="." instance=ExtResource("b_B3-05")]
+position = Vector3(0, 56.120, 138)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B3-06" parent="." instance=ExtResource("b_B3-06")]
+position = Vector3(-39, 56.120, 138)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="B3-07" parent="." instance=ExtResource("b_B3-07")]
+position = Vector3(0, 56.120, 184)
+rotation = Vector3(0, 0.000000000, 0)
+
+[node name="A00" parent="." instance=ExtResource("b_A00")]
+position = Vector3(-242, 187.120, -318)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="C00" parent="." instance=ExtResource("b_C00")]
+position = Vector3(-68, 143.120, -267)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="A03" parent="." instance=ExtResource("b_A03")]
+position = Vector3(-272, 187.120, -318)
+rotation = Vector3(0, 1.570796327, 0)

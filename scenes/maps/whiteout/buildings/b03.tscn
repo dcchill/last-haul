@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="B03" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "B03  Weather observatory"
+footprint = Rect2(-7.5, -6.0, 15, 12)
+code = "B03"
+
+[node name="L1_01_Calibration" type="Node3D" parent="."]
+position = Vector3(-4.3250, 0.000, -0.0000)
+script = ExtResource("2_room")
+size = Vector2(5.6900, 11.3400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_02_Weather_watch" type="Node3D" parent="."]
+position = Vector3(4.3250, 0.000, -1.9150)
+script = ExtResource("2_room")
+size = Vector2(5.6900, 7.5100)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Charts" type="Node3D" parent="."]
+position = Vector3(4.3250, 0.000, 3.8350)
+script = ExtResource("2_room")
+size = Vector2(5.6900, 3.6700)
+recipe = "office_cell"
+thermal_kind = "room"

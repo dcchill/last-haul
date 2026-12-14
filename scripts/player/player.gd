@@ -52,13 +52,16 @@ var intent_override: DPMIntent = null
 var _local_intent := DPMIntent.new()
 var _dpm_debug: DPMDebug = null
 var _aim_debug: DPMAimDebug = null
-var body: DPMBody
+var body: PlayerBody
 var view: DPMView
 ## Set before entering the tree: safe hubs keep movement without raid simulation.
 var safe_mode := false
 var interaction_range := INTERACT_RANGE
 var input_enabled := true
 var ui_open := false
+var tablet_active := false
+var tablet_typing := false
+var release_mouse_actions := false
 var dead := false
 
 ## Interaction state
@@ -154,8 +157,9 @@ func _ready() -> void:
 	weapons.equip_initial()
 	if safe_mode:
 		condition.god_mode = true
-	body = DPMBody.new()
+	body = PlayerBody.new()
 	body.player = self
+	body.stepped.connect(_step_sound)
 	add_child(body)
 	# Other players' optics see this body; this player's own optic skips it.
 	var sig := ThermalSignature.attach(self, "player", body, func(): return thermal.body.core_c)
@@ -333,6 +337,8 @@ func _physics_process(dt: float) -> void:
 	var intent := intent_override if intent_override != null else _local_intent
 	if intent_override == null:
 		intent.read_local(can_act)
+		if tablet_active and input_enabled and not tablet_typing:
+			intent.move = Input.get_vector("move_left", "move_right", "move_forward", "move_back") * 0.36
 	intent.yaw = _yaw
 	intent.pitch = _pitch
 	intent.aiming = weapons.is_aiming()
@@ -352,9 +358,9 @@ func _physics_process(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
 	distance_moved += moved
-	if Input.is_action_just_pressed("dpm_debug"):
+	if can_act and Input.is_action_just_pressed("dpm_debug"):
 		_toggle_dpm_debug()
-	if Input.is_action_just_pressed("aim_debug"):
+	if can_act and Input.is_action_just_pressed("aim_debug"):
 		_toggle_aim_debug()
 	if can_act and Input.is_action_just_pressed("view_toggle"):
 		view.toggle()
@@ -365,10 +371,12 @@ func _physics_process(dt: float) -> void:
 		_swim_stamina(dt, intent, lf)
 	elif sprinting and hv.length() > 0.5:
 		var drain := 13.0 * (1.0 + lf) * bulky_mult(1.5) * helix.mod("sprint_drain_mult") * thermal.sprint_drain_mult() * LimbInjuries.drain_mult(condition.felt_injuries()) * character.mod("sprint_drain_mult")
-		_spend_stamina(drain * dt)
+		_spend_stamina(drain * dpm.contact.z * dt)
 	elif weapons.aim_drain() > 0.0:
 		# Holding a weapon on target tires the arms; nothing comes back until it is lowered.
 		_spend_stamina(weapons.aim_drain() * dt)
+	elif dpm.contact.z > 1.4 and hv.length() > .5 and dpm.state.grounded:
+		_spend_stamina(1.7 * (dpm.contact.z-1.0) * dt)
 	else:
 		if _stamina_delay > 0.0:
 			_stamina_delay -= dt
@@ -387,10 +395,11 @@ func _physics_process(dt: float) -> void:
 	if dpm.state.grounded and speed > 0.3 and dpm.state.action == DPMState.Action.NONE:
 		var stride := 2.0 if sprinting else (1.05 if crouching else 1.55)
 		_stride += moved
-		_bob_t += moved / stride * PI
+		# The view dips as the visible feet land.
+		_bob_t = body.phase() * TAU - 0.9 if body.is_processing() else _bob_t + moved / stride * PI
 		if _stride >= stride:
 			_stride = 0.0
-			_footstep(speed)
+			_step_noise()
 	var bob := 0.0
 	if Game.settings.head_bob and is_on_floor() and not weapons.is_aiming():
 		bob = sin(_bob_t * 2.0) * clampf(speed / SPRINT, 0.0, 1.0) * (0.03 if sprinting else 0.016)
@@ -665,22 +674,33 @@ func _toggle_dpm_debug() -> void:
 	_dpm_debug.player = self
 	add_child(_dpm_debug)
 
-func _footstep(speed: float) -> void:
-	var surf := dpm.state.surface
+## The sound of a visible foot landing.
+func _step_sound() -> void:
+	if not dpm.state.grounded or dpm.state.action != DPMState.Action.NONE:
+		return
 	var vol := -14.0
-	var radius := 9.0
 	if sprinting:
 		vol = -7.0
-		radius = 20.0
 	elif dpm.state.stance == DPMState.Stance.PRONE:
 		vol = -26.0
-		radius = 1.5
 	elif crouching:
 		vol = -22.0
+	var cue := "step_" + str(dpm.state.surface.sound)
+	if dpm.ground_query.is_valid() and dpm.contact != Vector3.ONE:
+		cue = "wo_step_wet" if dpm.contact.y < .4 else "wo_step_dry"
+	Sfx.play(cue, vol, 0.12)
+
+## What the infected hear, spaced by distance walked.
+func _step_noise() -> void:
+	var radius := 9.0
+	if sprinting:
+		radius = 20.0
+	elif dpm.state.stance == DPMState.Stance.PRONE:
+		radius = 1.5
+	elif crouching:
 		radius = 3.0
-	radius *= surf.noise * (1.0 + 0.4 * clampf(load_factor(), 0.0, 1.5))
+	radius *= dpm.state.surface.noise * (1.0 + 0.4 * clampf(load_factor(), 0.0, 1.5))
 	radius *= bulky_mult(1.2) * character.mod("noise_mult")
-	Sfx.play("step_" + surf.sound, vol, 0.12)
 	Stimuli.emit(global_position, radius, "footstep", self)
 
 # ------------------------------------------------------------------ eyes

@@ -19,6 +19,12 @@ static func build(c: Dictionary) -> Dictionary:
 	var precip := String(c.get("precip", ""))
 	var wind := float(c.get("wind", 0.0))
 	var hum := float(c.get("humidity", 0.5))
+	if c.get("id","") == "borealis":
+		var risk := "high" if float(c.storm_risk)>.6 else "moderate"
+		return {"headline":c.name,"low_c":-42,"high_c":-12,"freezing":true,"hot":false,"wet":true,
+			"precip":"snow","wind":wind,"lines":["Valley around −15°C. Exposed ridges near −30°C.",
+				"Strong winds, heavy snowfall possible. Whiteout risk is "+risk+".",
+				"Watch for gusts before visibility drops. Find shelter and carry heat packs."]}
 	var lines: Array = []
 	lines.append("Temperature: around %d to %d°C." % [low, high])
 	lines.append("Wind: %s. Humidity: %s." % [_wind_word(wind), _humidity_word(hum)])

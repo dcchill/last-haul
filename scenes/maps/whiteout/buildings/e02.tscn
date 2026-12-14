@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="E02" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "E02  Response garage"
+footprint = Rect2(-15.0, -10.0, 30, 20)
+code = "E02"
+
+[node name="L1_01_Inspection" type="Node3D" parent="."]
+position = Vector3(-8.3750, 0.000, 0.0000)
+script = ExtResource("2_room")
+size = Vector2(12.5900, 19.3400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_02_Lockers" type="Node3D" parent="."]
+position = Vector3(8.3750, 0.000, -7.3778)
+script = ExtResource("2_room")
+size = Vector2(12.5900, 4.5844)
+recipe = "lockers"
+thermal_kind = "room"
+
+[node name="L1_03_Tool_store" type="Node3D" parent="."]
+position = Vector3(8.3750, 0.000, -2.6333)
+script = ExtResource("2_room")
+size = Vector2(12.5900, 4.5844)
+recipe = "storage"
+thermal_kind = "room"
+
+[node name="L1_04_Response_bays" type="Node3D" parent="."]
+position = Vector3(8.3750, 0.000, 4.7444)
+script = ExtResource("2_room")
+size = Vector2(12.5900, 9.8511)
+recipe = "office_cell"
+thermal_kind = "room"

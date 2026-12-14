@@ -1,0 +1,57 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+PRESET Medium scale 0.77 ["C:/Users/dsmar/AppData/Local/Temp/whiteout-audit/perf13", "medium", "short", "series"]
+FIT 857 rooms, 8669 articles, 319 active searches, empty 0 []
+FIT groups 483 supported equipment sets 700
+LOAD ms 13297 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+MODE day
+BENCH valley mean 17.80 p95 22.68 p99 24.30 max 24.64 cpu 3.41 gpu 17.03 calls 1504 prim 1796049 video 1203 tex 958
+SHOT valley (312.0, 15.68, 256.0)
+SHOT approach (37.0, 86.86, 205.0)
+BENCH near mean 21.98 p95 22.38 p99 22.61 max 22.61 cpu 2.90 gpu 21.49 calls 1310 prim 1891723 video 1207 tex 960
+SHOT near (22.0, 89.62, 184.0)
+BENCH ice mean 15.86 p95 16.32 p99 16.38 max 16.54 cpu 2.98 gpu 15.39 calls 1179 prim 1713314 video 1206 tex 960
+SHOT ice (457.0, 8.65, -118.0)
+MODE inside
+SD4 (0.0, 96.05, 184.0) station (0.0, 7.93, 0.0)
+BENCH B1 mean 18.66 p95 19.04 p99 19.27 max 19.63 cpu 1.72 gpu 18.10 calls 463 prim 1232506 video 1211 tex 960
+SHOT B1 (0.0, 73.76, 184.0)
+BENCH B2 mean 22.03 p95 22.47 p99 22.83 max 23.07 cpu 1.78 gpu 21.52 calls 538 prim 1832427 video 1215 tex 960
+SHOT B2 (0.0, 65.76, 184.0)
+BENCH gamma mean 16.07 p95 16.43 p99 16.58 max 16.84 cpu 1.51 gpu 15.52 calls 260 prim 1066202 video 1236 tex 960
+SHOT gamma (-49.0, 57.76, 124.0)
+BENCH thermal mean 20.17 p95 20.51 p99 20.79 max 20.98 cpu 3.23 gpu 19.66 calls 1318 prim 1738489 video 1212 tex 960
+SHOT thermal (1.0, 89.8, 184.0)
+SHOT desk (7.06, 89.76, 209.0)
+SHOT sd4 (-2.39, 95.53, 185.39)
+MODE dusk
+SHOT valley (312.0, 15.68, 256.0)
+SHOT approach (37.0, 86.86, 205.0)
+SHOT near (22.0, 89.62, 184.0)
+SHOT ice (457.0, 8.65, -118.0)
+MODE night
+BENCH valley mean 17.40 p95 17.84 p99 18.05 max 18.05 cpu 3.36 gpu 16.81 calls 1633 prim 2373657 video 1211 tex 960
+SHOT valley (312.0, 15.68, 256.0)
+SHOT approach (37.0, 86.86, 205.0)
+BENCH near mean 22.55 p95 23.07 p99 23.23 max 23.24 cpu 2.92 gpu 22.00 calls 1317 prim 1904495 video 1212 tex 960
+SHOT near (22.0, 89.62, 184.0)
+BENCH ice mean 16.50 p95 16.97 p99 17.13 max 17.18 cpu 3.08 gpu 15.96 calls 1244 prim 2078570 video 1211 tex 960
+SHOT ice (457.0, 8.65, -118.0)
+MODE heavy
+BENCH valley mean 17.23 p95 17.67 p99 17.86 max 17.96 cpu 3.32 gpu 16.64 calls 1508 prim 1807649 video 1211 tex 960
+SHOT valley (312.0, 15.68, 256.0)
+SHOT approach (37.0, 86.86, 205.0)
+BENCH near mean 22.97 p95 23.52 p99 28.97 max 29.63 cpu 2.99 gpu 22.37 calls 1311 prim 1903323 video 1212 tex 960
+SHOT near (22.0, 89.62, 184.0)
+BENCH ice mean 16.49 p95 16.91 p99 17.11 max 17.14 cpu 3.01 gpu 15.95 calls 1180 prim 1724914 video 1211 tex 960
+SHOT ice (457.0, 8.65, -118.0)
+MODE storm
+BENCH valley mean 17.84 p95 18.57 p99 25.56 max 25.57 cpu 3.32 gpu 17.29 calls 1508 prim 1807649 video 1211 tex 960
+SHOT valley (312.0, 15.68, 256.0)
+SHOT approach (37.0, 86.86, 205.0)
+BENCH near mean 23.50 p95 24.19 p99 24.72 max 30.92 cpu 2.95 gpu 22.82 calls 1311 prim 1903323 video 1212 tex 960
+SHOT near (22.0, 89.62, 184.0)
+BENCH ice mean 16.41 p95 16.75 p99 17.09 max 17.23 cpu 3.04 gpu 15.75 calls 1180 prim 1724914 video 1211 tex 960
+SHOT ice (457.0, 8.65, -118.0)

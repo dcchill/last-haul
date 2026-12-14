@@ -111,6 +111,8 @@ static func bounds(id: String) -> Vector3:
 	return Vector3(0.05 + 0.06 * w, 0.04 + 0.03 * maxf(w, h), 0.05 + 0.06 * h)
 
 static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
+	if d.has("field_module"):
+		id = "elec_board"
 	match id:
 		"ammo_762", "ammo_45", "ammo_9mm", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp":
 			var band: String = {"ammo_762": "metal_olive", "ammo_45": "medical_red", "ammo_9mm": "plastic_blue", "ammo_556_nato": "metal_olive", "ammo_556_nato_ap": "metal_olive", "ammo_556_nato_sp": "metal_olive"}[id]

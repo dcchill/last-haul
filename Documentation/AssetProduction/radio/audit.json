@@ -1,0 +1,1373 @@
+{
+  "profile": "game",
+  "eps": 5.1e-05,
+  "tol": 0.001015,
+  "gap": 0.005076,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "socket: 2 n-gons",
+    "hex: 2 n-gons",
+    "socket.001: 2 n-gons",
+    "hex.001: 2 n-gons",
+    "rivet: 2 n-gons",
+    "back_screw: 2 n-gons",
+    "back_screw.001: 2 n-gons",
+    "socket.002: 2 n-gons",
+    "hex.002: 2 n-gons",
+    "socket.003: 2 n-gons",
+    "hex.003: 2 n-gons",
+    "rivet.001: 2 n-gons",
+    "back_screw.002: 2 n-gons",
+    "back_screw.003: 2 n-gons",
+    "collar: 2 n-gons",
+    "dial: 2 n-gons",
+    "cap: 2 n-gons",
+    "collar.001: 2 n-gons",
+    "dial.001: 2 n-gons",
+    "cap.001: 2 n-gons",
+    "collar.002: 2 n-gons",
+    "dial.002: 2 n-gons",
+    "cap.002: 2 n-gons",
+    "collar.003: 2 n-gons",
+    "dial.003: 2 n-gons",
+    "cap.003: 2 n-gons"
+  ],
+  "per_object": {
+    "chassis": {
+      "tris": 588,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "seal": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "fascia": {
+      "tris": 300,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "rear_plate": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "foot": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "foot.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "boss": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "socket": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "socket: 2 n-gons"
+      ]
+    },
+    "hex": {
+      "tris": 68,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "hex: 2 n-gons"
+      ]
+    },
+    "boss.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "socket.001": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "socket.001: 2 n-gons"
+      ]
+    },
+    "hex.001": {
+      "tris": 68,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "hex.001: 2 n-gons"
+      ]
+    },
+    "guard": {
+      "tris": 300,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "shoulder": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "strap": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "rivet": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "rivet: 2 n-gons"
+      ]
+    },
+    "vent": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.002": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.003": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.004": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.005": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.006": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.007": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.008": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.009": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "back_screw": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "back_screw: 2 n-gons"
+      ]
+    },
+    "back_screw.001": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "back_screw.001: 2 n-gons"
+      ]
+    },
+    "foot.002": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "foot.003": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "boss.002": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "socket.002": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "socket.002: 2 n-gons"
+      ]
+    },
+    "hex.002": {
+      "tris": 68,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "hex.002: 2 n-gons"
+      ]
+    },
+    "boss.003": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "socket.003": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "socket.003: 2 n-gons"
+      ]
+    },
+    "hex.003": {
+      "tris": 68,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "hex.003: 2 n-gons"
+      ]
+    },
+    "guard.001": {
+      "tris": 300,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "shoulder.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "strap.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "rivet.001": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "rivet.001: 2 n-gons"
+      ]
+    },
+    "vent.010": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.011": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.012": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.013": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.014": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.015": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.016": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.017": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.018": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "vent.019": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "back_screw.002": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "back_screw.002: 2 n-gons"
+      ]
+    },
+    "back_screw.003": {
+      "tris": 188,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "back_screw.003: 2 n-gons"
+      ]
+    },
+    "bridge": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "grip": {
+      "tris": 428,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "band": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "band.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.002": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.003": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.004": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.005": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.006": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.007": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.008": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.009": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.010": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.011": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.012": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.013": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.014": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.015": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.016": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.017": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.018": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.019": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "heatsink.020": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "bezel": {
+      "tris": 300,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "display": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "baffle": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.002": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.003": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.004": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.005": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.006": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.007": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.008": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.009": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.010": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.011": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.012": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "louver.013": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "collar": {
+      "tris": 572,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "collar: 2 n-gons"
+      ]
+    },
+    "dial": {
+      "tris": 764,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "dial: 2 n-gons"
+      ]
+    },
+    "cap": {
+      "tris": 476,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "cap: 2 n-gons"
+      ]
+    },
+    "index": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.001": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.002": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.003": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.004": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.005": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.006": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.007": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.008": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.009": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.010": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.011": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.012": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.013": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.014": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.015": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "collar.001": {
+      "tris": 572,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "collar.001: 2 n-gons"
+      ]
+    },
+    "dial.001": {
+      "tris": 764,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "dial.001: 2 n-gons"
+      ]
+    },
+    "cap.001": {
+      "tris": 476,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "cap.001: 2 n-gons"
+      ]
+    },
+    "index.001": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.016": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.017": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.018": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.019": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.020": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.021": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.022": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.023": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.024": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.025": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.026": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.027": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.028": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.029": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.030": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.031": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "collar.002": {
+      "tris": 572,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "collar.002: 2 n-gons"
+      ]
+    },
+    "dial.002": {
+      "tris": 764,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "dial.002: 2 n-gons"
+      ]
+    },
+    "cap.002": {
+      "tris": 476,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "cap.002: 2 n-gons"
+      ]
+    },
+    "index.002": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.032": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.033": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.034": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.035": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.036": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.037": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.038": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.039": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.040": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.041": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.042": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.043": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.044": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.045": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.046": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.047": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "collar.003": {
+      "tris": 572,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "collar.003: 2 n-gons"
+      ]
+    },
+    "dial.003": {
+      "tris": 764,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "dial.003: 2 n-gons"
+      ]
+    },
+    "cap.003": {
+      "tris": 476,
+      "parts": 1,
+      "errors": [],
+      "warnings": [
+        "cap.003: 2 n-gons"
+      ]
+    },
+    "index.003": {
+      "tris": 108,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.048": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.049": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.050": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.051": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.052": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.053": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.054": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.055": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.056": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.057": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.058": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.059": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.060": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.061": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.062": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.063": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.064": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.065": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.066": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.067": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.068": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.069": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.070": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    },
+    "flute.071": {
+      "tris": 44,
+      "parts": 1,
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "skipped": [],
+  "shading": {
+    "chassis": [],
+    "fascia": [],
+    "dial": [],
+    "guard": []
+  },
+  "triangles": {
+    "chassis": 588,
+    "seal": 108,
+    "fascia": 300,
+    "rear_plate": 108,
+    "foot": 108,
+    "foot.001": 108,
+    "boss": 108,
+    "socket": 188,
+    "hex": 68,
+    "boss.001": 108,
+    "socket.001": 188,
+    "hex.001": 68,
+    "guard": 300,
+    "shoulder": 108,
+    "strap": 108,
+    "rivet": 188,
+    "vent": 108,
+    "vent.001": 108,
+    "vent.002": 108,
+    "vent.003": 108,
+    "vent.004": 108,
+    "vent.005": 108,
+    "vent.006": 108,
+    "vent.007": 108,
+    "vent.008": 108,
+    "vent.009": 108,
+    "back_screw": 188,
+    "back_screw.001": 188,
+    "foot.002": 108,
+    "foot.003": 108,
+    "boss.002": 108,
+    "socket.002": 188,
+    "hex.002": 68,
+    "boss.003": 108,
+    "socket.003": 188,
+    "hex.003": 68,
+    "guard.001": 300,
+    "shoulder.001": 108,
+    "strap.001": 108,
+    "rivet.001": 188,
+    "vent.010": 108,
+    "vent.011": 108,
+    "vent.012": 108,
+    "vent.013": 108,
+    "vent.014": 108,
+    "vent.015": 108,
+    "vent.016": 108,
+    "vent.017": 108,
+    "vent.018": 108,
+    "vent.019": 108,
+    "back_screw.002": 188,
+    "back_screw.003": 188,
+    "bridge": 108,
+    "grip": 428,
+    "band": 108,
+    "band.001": 108,
+    "heatsink": 108,
+    "heatsink.001": 108,
+    "heatsink.002": 108,
+    "heatsink.003": 108,
+    "heatsink.004": 108,
+    "heatsink.005": 108,
+    "heatsink.006": 108,
+    "heatsink.007": 108,
+    "heatsink.008": 108,
+    "heatsink.009": 108,
+    "heatsink.010": 108,
+    "heatsink.011": 108,
+    "heatsink.012": 108,
+    "heatsink.013": 108,
+    "heatsink.014": 108,
+    "heatsink.015": 108,
+    "heatsink.016": 108,
+    "heatsink.017": 108,
+    "heatsink.018": 108,
+    "heatsink.019": 108,
+    "heatsink.020": 108,
+    "bezel": 300,
+    "display": 108,
+    "baffle": 108,
+    "louver": 108,
+    "louver.001": 108,
+    "louver.002": 108,
+    "louver.003": 108,
+    "louver.004": 108,
+    "louver.005": 108,
+    "louver.006": 108,
+    "louver.007": 108,
+    "louver.008": 108,
+    "louver.009": 108,
+    "louver.010": 108,
+    "louver.011": 108,
+    "louver.012": 108,
+    "louver.013": 108,
+    "collar": 572,
+    "dial": 764,
+    "cap": 476,
+    "index": 108,
+    "flute": 44,
+    "flute.001": 44,
+    "flute.002": 44,
+    "flute.003": 44,
+    "flute.004": 44,
+    "flute.005": 44,
+    "flute.006": 44,
+    "flute.007": 44,
+    "flute.008": 44,
+    "flute.009": 44,
+    "flute.010": 44,
+    "flute.011": 44,
+    "flute.012": 44,
+    "flute.013": 44,
+    "flute.014": 44,
+    "flute.015": 44,
+    "collar.001": 572,
+    "dial.001": 764,
+    "cap.001": 476,
+    "index.001": 108,
+    "flute.016": 44,
+    "flute.017": 44,
+    "flute.018": 44,
+    "flute.019": 44,
+    "flute.020": 44,
+    "flute.021": 44,
+    "flute.022": 44,
+    "flute.023": 44,
+    "flute.024": 44,
+    "flute.025": 44,
+    "flute.026": 44,
+    "flute.027": 44,
+    "flute.028": 44,
+    "flute.029": 44,
+    "flute.030": 44,
+    "flute.031": 44,
+    "collar.002": 572,
+    "dial.002": 764,
+    "cap.002": 476,
+    "index.002": 108,
+    "flute.032": 44,
+    "flute.033": 44,
+    "flute.034": 44,
+    "flute.035": 44,
+    "flute.036": 44,
+    "flute.037": 44,
+    "flute.038": 44,
+    "flute.039": 44,
+    "flute.040": 44,
+    "flute.041": 44,
+    "flute.042": 44,
+    "flute.043": 44,
+    "flute.044": 44,
+    "flute.045": 44,
+    "flute.046": 44,
+    "flute.047": 44,
+    "collar.003": 572,
+    "dial.003": 764,
+    "cap.003": 476,
+    "index.003": 108,
+    "flute.048": 44,
+    "flute.049": 44,
+    "flute.050": 44,
+    "flute.051": 44,
+    "flute.052": 44,
+    "flute.053": 44,
+    "flute.054": 44,
+    "flute.055": 44,
+    "flute.056": 44,
+    "flute.057": 44,
+    "flute.058": 44,
+    "flute.059": 44,
+    "flute.060": 44,
+    "flute.061": 44,
+    "flute.062": 44,
+    "flute.063": 44,
+    "flute.064": 44,
+    "flute.065": 44,
+    "flute.066": 44,
+    "flute.067": 44,
+    "flute.068": 44,
+    "flute.069": 44,
+    "flute.070": 44,
+    "flute.071": 44
+  }
+}

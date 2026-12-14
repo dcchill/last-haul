@@ -12,6 +12,8 @@ var mode := "raid"           # "raid" | "hub"
 var other_grid: InvGrid = null
 var other_title := ""
 var player: Player = null
+var field_os := false
+var valid_target: Callable
 var hover_stack: ItemStack = null
 var drag := {}
 
@@ -20,6 +22,7 @@ var _mid: VBoxContainer
 var _right: VBoxContainer
 var _detail: Label
 var _detail_name: Label
+var _model_view
 var _preview: Control
 var _state: Label
 var _health: Label
@@ -250,7 +253,11 @@ func rebuild() -> void:
 	(ex.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview = Control.new()
 	_preview.custom_minimum_size = Vector2(0, 212)
-	_preview.draw.connect(_draw_preview.bind(_preview))
+	if field_os:
+		_model_view = preload("res://scripts/field_os/preview.gd").new()
+		_preview.add_child(_model_view)
+	else:
+		_preview.draw.connect(_draw_preview.bind(_preview))
 	ex.add_child(_preview)
 	_detail_name = UITheme.wrapped("", UITheme.ACCENT)
 	ex.add_child(_detail_name)
@@ -350,6 +357,10 @@ func _show_detail() -> void:
 	_detail_name.text = ItemDB.display_name(_last_shown.id)
 	_detail.text = ItemDraw.describe(_last_shown).replace(" · ", "\u00a0· ")
 	_detail.add_theme_color_override("font_color", UITheme.TEXT)
+	if field_os:
+		_detail_name.add_theme_color_override("font_color", Color("efbd75"))
+		_model_view.inspect(_last_shown)
+		_detail.add_theme_font_size_override("font_size", 18)
 	_preview.queue_redraw()
 
 func _draw_preview(c: Control) -> void:
@@ -569,6 +580,8 @@ func quick_move(s: ItemStack, view: Control) -> void:
 	_redraw_all()
 
 func _take_all() -> void:
+	if valid_target.is_valid() and not valid_target.call():
+		return
 	if other_grid == null:
 		return
 	var left := 0
@@ -634,12 +647,18 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu.popup()
 
 func _on_menu(id: int) -> void:
+	if valid_target.is_valid() and not valid_target.call():
+		return
 	var s := _menu_stack
-	if s == null:
+	if s == null or (field_os and (not is_instance_valid(_menu_view) or _menu_view not in _views)):
+		return
+	if _menu_view is GridView and not _menu_view.grid.contains(s):
+		return
+	if _menu_view is SlotView and loadout.get_slot(_menu_view.slot) != s:
 		return
 	match id:
 		M_USE:
-			if mode == "raid" and player:
+			if not field_os and mode == "raid" and player:
 				player.condition.start_use(s)
 			else:
 				item_used.emit(s)

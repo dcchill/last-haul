@@ -66,8 +66,6 @@ func _draw_world(s: DPMState, ledge: bool, env: DPMEnv) -> void:
 	_line(com + Vector3(-0.08, 0, 0), com + Vector3(0.08, 0, 0), Color.MAGENTA)
 	_line(com + Vector3(0, -0.08, 0), com + Vector3(0, 0.08, 0), Color.MAGENTA)
 	_line(com + Vector3(0, 0, -0.08), com + Vector3(0, 0, 0.08), Color.MAGENTA)
-	for f in player.body.feet:
-		_line(f.plant, f.plant + f.normal * 0.2, Color.CYAN)
 	_draw_capsule(s)
 	if ledge:
 		var up := Vector3(o.x, env.ledge_top, o.z)

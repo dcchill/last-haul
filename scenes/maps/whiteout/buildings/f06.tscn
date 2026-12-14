@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="F06" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "F06  Laundry and utilities"
+footprint = Rect2(-9.0, -6.0, 18, 12)
+code = "F06"
+
+[node name="L1_01_Soiled_intake" type="Node3D" parent="."]
+position = Vector3(-5.0750, 0.000, -2.8750)
+script = ExtResource("2_room")
+size = Vector2(7.1900, 5.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_02_Sorting" type="Node3D" parent="."]
+position = Vector3(-5.0750, 0.000, 2.8750)
+script = ExtResource("2_room")
+size = Vector2(7.1900, 5.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Laundry" type="Node3D" parent="."]
+position = Vector3(5.0750, 0.000, -2.4179)
+script = ExtResource("2_room")
+size = Vector2(7.1900, 6.5043)
+recipe = "laundry"
+thermal_kind = "room"
+
+[node name="L1_04_Clean_issue" type="Node3D" parent="."]
+position = Vector3(5.0750, 0.000, 3.3321)
+script = ExtResource("2_room")
+size = Vector2(7.1900, 4.6757)
+recipe = "office_cell"
+thermal_kind = "room"

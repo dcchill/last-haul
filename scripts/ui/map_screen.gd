@@ -1,22 +1,30 @@
 class_name MapScreen
 extends Control
-## The raid map (M): buildings appear as dotted outlines until you go inside, exits you
-## know of are marked, names show on hover. Never shows infected or loot.
-
-const LEGEND_W := 272.0
-## Anything thinner than this is a wall or fence line, not a building.
+## World X,Z in metres. Drawing and picking share the same transform.
 const WALL_M := 2.0
-const MIN_ROOM := 14.0
-
+const INK := Color("ecdfb9")
+const AMBER := Color("ffbf63")
 var raid: Raid
-var _notes: VBoxContainer
-var _notes_panel: Control
-var _canvas: Control
+var svc
+var zoom := 1.0
+var pan := Vector2.ZERO
+var tool := "Pan"
+var icon := "+"
+var caption := ""
+var floor_id := ""
+var roads := true
+var notes := true
+var satellite := false
+var _stroke := {}
+var _aerial: Texture2D
+var _terrain: Texture2D
+var _plan: Texture2D
+var _shapes := []
+var _sites := []
+var _bounds := Rect2()
+var _timer := 0.0
+var hover := ""
 
-func _init() -> void:
-	visible = false
-
-## Known exits only: undiscovered ones stay off the map.
 static func exit_known(id: String, conditions: Dictionary) -> bool:
 	return not ((id == "breach" and not conditions.get("breach_known", false)) or (id == "drain" and not conditions.get("drain_known", false)))
 
@@ -24,148 +32,199 @@ static func is_wall(rect: Rect2) -> bool:
 	return minf(rect.size.x, rect.size.y) < WALL_M
 
 func _ready() -> void:
-	theme = UITheme.theme()
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(UITheme.backdrop())
-	_canvas = Control.new()
-	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_canvas.draw.connect(_draw_canvas)
-	add_child(_canvas)
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	col.offset_left = -LEGEND_W - 12
-	col.offset_right = -12
-	col.offset_top = 84
-	col.offset_bottom = -48
-	col.add_theme_constant_override("separation", 8)
-	add_child(col)
-	var legend := UITheme.window(col, "Legend", Vector2(LEGEND_W, 0))
-	for row in [["you", "You"], ["door", "Exit"], ["door_locked", "Exit, no power"], ["MapRoomCurrent", "Here"], ["MapRoom", "Visited"], ["MapRoomUnknown", "Unseen"]]:
-		var h := HBoxContainer.new()
-		legend.add_child(h)
-		var c := Control.new()
-		c.custom_minimum_size = Vector2(24, 20)
-		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var kind: String = row[0]
-		c.draw.connect(func():
-			if kind.begins_with("MapRoom"):
-				c.draw_style_box(UITheme.stylebox(kind), Rect2(2, 0, 20, 20))
-			else:
-				var tex := UITheme.mark(kind)
-				c.draw_texture(tex, UITheme.snap((Vector2(24, 20) - tex.get_size()) * 0.5)))
-		h.add_child(c)
-		h.add_child(UITheme.label(row[1]))
-	_notes = UITheme.window(col, "Notes", Vector2(LEGEND_W, 0))
-	_notes_panel = _notes.get_parent()
+	hide()
+	clip_contents = true
+	visibility_changed.connect(func(): set_process(is_visible_in_tree()))
+	set_process(false)
 
 func open() -> void:
-	visible = true
-	raid.zone.update_visited(raid.player.global_position)
-	for c in _notes.get_children().slice(1):
-		c.queue_free()
-	var any := false
-	for id in raid.zone.discovery_notes:
-		if Profile.has_discovery(id):
-			any = true
-			_notes.add_child(UITheme.wrapped(raid.zone.discovery_notes[id], UITheme.DIM, LEGEND_W - 40))
-	_notes_panel.visible = any
-
-func _process(_dt: float) -> void:
-	if visible:
-		_canvas.queue_redraw()
-
-func _draw_canvas() -> void:
-	var zone := raid.zone
-	var p := raid.player
-	if p == null:
+	if raid == null:
 		return
-	var b: Rect2 = zone.bounds
-	var room := Rect2(12, 84, size.x - LEGEND_W - 32, size.y - 84 - 48)
-	var k := minf((room.size.x - 24) / b.size.x, (room.size.y - 24) / b.size.y)
-	var inner := Rect2(Vector2.ZERO, UITheme.snap(b.size * k))
-	var frame := Rect2(UITheme.snap(room.position + (room.size - inner.size - Vector2(24, 24)) * 0.5), inner.size + Vector2(24, 24))
-	inner.position = frame.position + Vector2(12, 12)
-	var at := func(v: Vector2) -> Vector2: return UITheme.snap(inner.position + (v - b.position) * k)
-	var to_rect := func(r: Rect2) -> Rect2:
-		var a: Vector2 = at.call(r.position)
-		return Rect2(a, (at.call(r.end) as Vector2) - a)
-	_canvas.draw_style_box(UITheme.stylebox("MonitorPanel"), frame)
-	# Open country has no rooms to draw, so it shows a relief image instead.
-	if zone.map_data.has("backdrop"):
-		_canvas.draw_texture_rect(zone.map_data.backdrop, inner, false)
-	# Districts and roads stay behind the rooms, quieter than the grid.
-	var here := Vector2(p.global_position.x, p.global_position.z)
-	var area_name := ""
-	for ar in zone.map_data.areas:
-		var col: Color = ar.color
-		_canvas.draw_rect(to_rect.call(ar.rect), Color(col.r, col.g, col.b, 0.07))
-		if (ar.rect as Rect2).has_point(here):
-			area_name = ar.name
-	for sh in zone.map_data.shapes:
-		var pts := PackedVector2Array()
-		for sp: Vector2 in sh.points:
-			pts.append(at.call(sp.clamp(b.position, b.end)))
-		if sh.filled:
-			if pts.size() > 2 and not Geometry2D.triangulate_polygon(pts).is_empty():
-				_canvas.draw_colored_polygon(pts, sh.color)
-		elif pts.size() > 1:
-			var thick := maxf(2.0, float(sh.width) * k)
-			_canvas.draw_polyline(pts, sh.color, thick)
-			# Round the joints, so wide curves don't break into slats.
-			for joint in pts:
-				if inner.grow(-thick * 0.5).has_point(joint):
-					_canvas.draw_circle(joint, thick * 0.5, sh.color)
-	for r in zone.map_data.roads:
-		_canvas.draw_rect(to_rect.call((r as Rect2).intersection(b)), Color(0.25, 0.23, 0.2, 0.75))
-	var mouse := _canvas.get_local_mouse_position()
-	var hover := ""
-	for i in zone.map_data.buildings.size():
-		var rect: Rect2 = zone.map_data.buildings[i].rect
-		var sr: Rect2 = to_rect.call(rect)
-		if is_wall(rect):
-			sr.size = Vector2(maxf(sr.size.x, 4), maxf(sr.size.y, 4))
-			_canvas.draw_rect(sr, UITheme.LINE)
-			continue
-		sr.size = Vector2(maxf(sr.size.x, MIN_ROOM), maxf(sr.size.y, MIN_ROOM))
-		_canvas.draw_style_box(UITheme.stylebox(zone.map_state(i)), sr)
-		if sr.has_point(mouse):
-			hover = zone.map_data.buildings[i].name
-			_canvas.draw_rect(sr.grow(-1), UITheme.TEXT, false, 2.0)
-	if hover == "":
-		var best := 18.0
-		for poi in zone.map_data.pois:
-			var d: float = (at.call(poi.pos) as Vector2).distance_to(mouse)
-			if d < best:
-				best = d
-				hover = poi.name
-	for e in zone.extractions:
-		if not exit_known(e.extract_id, raid.conditions):
-			continue
-		var pos: Vector2 = at.call(Vector2(e.zone_pos().x, e.zone_pos().z))
-		var locked: bool = e.state == "locked"
-		var col := UITheme.DANGER if locked else UITheme.GOOD
-		_canvas.draw_texture_rect(UITheme.mark("door_locked" if locked else "door"), Rect2(pos - Vector2(8, 8), Vector2(16, 16)), false)
-		# An exit inside a building is named on hover, so its label never hides the room.
-		var indoors := false
-		for bd in zone.map_data.buildings:
-			if not is_wall(bd.rect) and (to_rect.call(bd.rect) as Rect2).has_point(pos):
-				indoors = true
-		if not indoors:
-			var tw := UITheme.text_width(e.display_name)
-			var tx := clampf(pos.x - tw * 0.5, inner.position.x, inner.end.x - tw)
-			var ty := pos.y + 28.0 if pos.y + 34.0 < inner.end.y else pos.y - 14.0
-			_canvas.draw_rect(Rect2(UITheme.snap(Vector2(tx - 4, ty - 16)), Vector2(tw + 8, 22)), Color(0.03, 0.03, 0.03, 0.75))
-			UITheme.draw_text(_canvas, Vector2(tx, ty), e.display_name, col)
-		if pos.distance_to(mouse) < 14.0:
-			hover = e.display_name + (" (no power)" if locked else "")
-	# You, turned in eighths so the mark stays readable.
-	var tex := UITheme.mark("you")
-	_canvas.draw_set_transform(at.call(here), snappedf(-p.rotation.y, PI / 4.0))
-	_canvas.draw_texture_rect(tex, Rect2(-tex.get_size() * 0.75, tex.get_size() * 1.5), false)
-	_canvas.draw_set_transform(Vector2.ZERO)
-	UITheme.draw_text(_canvas, Vector2(16, 42), zone.display_name, UITheme.ACCENT, UITheme.HEADLINE)
-	UITheme.draw_text(_canvas, Vector2(16, 70), area_name if area_name != "" else "Outskirts", UITheme.TEXT)
-	UITheme.draw_text(_canvas, Vector2(0, 70), "N ↑", UITheme.DIM, UITheme.BODY, HORIZONTAL_ALIGNMENT_RIGHT, frame.end.x)
-	UITheme.draw_text(_canvas, Vector2(16, size.y - 18), hover if hover != "" else "Point at a building for its name", UITheme.TEXT if hover != "" else UITheme.DIM)
-	UITheme.draw_text(_canvas, Vector2(0, size.y - 18), "[M] Close", UITheme.DIM, UITheme.BODY, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16)
+	if _bounds.size == Vector2.ZERO:
+		_bounds = raid.zone.bounds
+		_terrain = raid.zone.map_data.get("backdrop")
+		var prefix := "res://data/field_maps/" + str(svc.zone_id)
+		if ResourceLoader.exists(prefix+"_aerial.res"):
+			_aerial = load(prefix+"_aerial.res")
+		if ResourceLoader.exists(prefix+"_relief.res"):
+			_terrain = load(prefix+"_relief.res")
+		_sites = raid.zone.map_data.extracts + raid.zone.map_data.get("conditional_sites",[])
+		for shape in raid.zone.map_data.shapes:
+			var pts := PackedVector2Array(shape.points)
+			if pts.size() < 2:
+				continue
+			var fill: bool = shape.filled and not Geometry2D.triangulate_polygon(pts).is_empty()
+			_shapes.append({"pts":pts, "fill":fill, "road":shape.get("road", false), "color":shape.color, "width":shape.width})
+	show()
+	queue_redraw()
+
+func floor_select(id: String) -> void:
+	if id != "" and not svc.chart.plans.has(id):
+		return
+	_stroke = {}
+	floor_id = id
+	_plan = null
+	_bounds = raid.zone.bounds
+	if id != "":
+		var plan: Dictionary = svc.chart.plans[id]
+		if plan.has("path") and ResourceLoader.exists(plan.path):
+			_plan = load(plan.path)
+		if plan.has("bounds"):
+			var b: Array = plan.bounds
+			_bounds = Rect2(b[0], b[1], b[2], b[3])
+	pan = Vector2.ZERO
+	zoom = 1
+	queue_redraw()
+
+func transform_map() -> Transform2D:
+	var scale_m := minf((size.x - 48) / _bounds.size.x, (size.y - 48) / _bounds.size.y) * zoom
+	var yaw := 0.0
+	if svc.data.prefs.heading and svc.fixes.has("you") and svc.positioning(floor_id):
+		yaw = -svc.fixes.you.heading
+	var xf := Transform2D(yaw, Vector2.ZERO).scaled(Vector2.ONE * scale_m)
+	xf.origin = size * 0.5 + pan - xf.basis_xform(_bounds.get_center())
+	return xf
+
+func _process(dt: float) -> void:
+	_timer -= dt
+	if _timer <= 0:
+		_timer = 0.16
+		queue_redraw()
+
+func _gui_input(e: InputEvent) -> void:
+	if not e is InputEventMouse:
+		return
+	var at: Vector2 = transform_map().affine_inverse() * e.position
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var amount := 1.17 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.17
+			zoom = clampf(zoom * pow(amount, e.factor if e.factor > 0 else 1.0), 0.65, 48.0)
+			pan += e.position - transform_map() * at
+		elif e.button_index == MOUSE_BUTTON_RIGHT:
+			_stroke = {}
+		elif e.button_index == MOUSE_BUTTON_LEFT and tool != "Pan" and _bounds.has_point(at):
+			if _stroke.is_empty() or tool != "Route" or _stroke.kind != tool:
+				if svc.chart.notes.size() >= 256:
+					svc.notify("Annotation limit reached")
+					return
+				_stroke = {"kind":tool, "label":caption.left(32), "icon":icon, "points":[], "floor":floor_id}
+				svc.chart.notes.append(_stroke)
+			_append(at)
+	elif e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if tool == "Pan":
+			pan += e.relative
+		elif tool == "Draw" and not _stroke.is_empty() and _bounds.has_point(at):
+			_append(at)
+	queue_redraw()
+
+func _append(at: Vector2) -> void:
+	if _stroke.points.size() < 512:
+		_stroke.points.append([at.x, at.y])
+
+func undo() -> void:
+	_stroke = {}
+	for i in range(svc.chart.notes.size()-1, -1, -1):
+		if svc.chart.notes[i].floor == floor_id:
+			svc.chart.notes.remove_at(i)
+			break
+	queue_redraw()
+
+func _text(pos: Vector2, value: String, color := INK) -> void:
+	draw_string_outline(ThemeDB.fallback_font, pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color("111b19"))
+	draw_string(ThemeDB.fallback_font, pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, color)
+
+func exit_status(id: String) -> String:
+	var info: Dictionary = svc.observed.get(id, {})
+	if info.is_empty():
+		return "Unconfirmed"
+	return info.status.capitalize() + ("  /  Stale " + info.time if raid.elapsed - info.at > 2 else "")
+
+func _draw() -> void:
+	if not raid or not svc or not _bounds.has_area():
+		return
+	var xf := transform_map()
+	var k := xf.x.length()
+	draw_rect(Rect2(Vector2.ZERO, size), Color("101919"))
+	draw_set_transform_matrix(xf)
+	draw_rect(_bounds, Color("38463a") if satellite else Color("344541"))
+	if floor_id == "":
+		if satellite and _aerial:
+			draw_texture_rect(_aerial, _bounds, false)
+		elif _terrain:
+			draw_texture_rect(_terrain, _bounds, false,Color("c7d1bd"))
+		for area in raid.zone.map_data.areas:
+			draw_rect(area.rect, Color(area.color, 0.14))
+		for sh in _shapes:
+			if not roads and sh.road:
+				continue
+			if sh.fill:
+				draw_colored_polygon(sh.pts, sh.color)
+			else:
+				draw_polyline(sh.pts, sh.color, maxf(2/k, sh.width))
+		if roads:
+			for rect in raid.zone.map_data.roads:
+				draw_rect(rect, Color("a09c82"))
+			for b in raid.zone.map_data.buildings:
+				if not is_wall(b.rect) or svc.chart.detail:
+					draw_rect(b.rect, Color("c3c0a5"))
+					draw_rect(b.rect, Color("222e2b"), false, 1.0/k)
+		# Some river and highway segments continue beyond the playable extent.
+		var border := maxf(size.length()/k + pan.length()/k, _bounds.size.length()) * 2
+		for side in [-1,1]:
+			var x := _bounds.position.x - border if side < 0 else _bounds.end.x
+			var y := _bounds.position.y - border if side < 0 else _bounds.end.y
+			draw_rect(Rect2(x,_bounds.position.y,border,_bounds.size.y), Color("101919"))
+			draw_rect(Rect2(_bounds.position.x-border,y,_bounds.size.x+2*border,border),Color("101919"))
+		draw_rect(_bounds,Color("607469"),false,1/k)
+	elif _plan:
+		draw_texture_rect(_plan, _bounds, false)
+	elif svc.zone_id=="whiteout":
+		raid.zone.survey.draw_floor(self,svc.chart.plans[floor_id],k)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	hover = ""
+	if floor_id != "" and svc.zone_id=="whiteout":
+		raid.zone.survey.draw_names(self,svc.chart.plans[floor_id],xf)
+	if floor_id == "":
+		if roads and zoom >= 2.0:
+			for building in raid.zone.map_data.buildings:
+				if svc.chart.pois.has(building.name) and not is_wall(building.rect):
+					var point: Vector2 = xf * building.rect.get_center()
+					if point.distance_to(get_local_mouse_position()) < 48:
+						hover = building.name
+		for poi in raid.zone.map_data.pois:
+			if svc.chart.pois.has(poi.name):
+				_text(xf * poi.pos, poi.name)
+		for exit in _sites:
+			if svc.zone_id=="whiteout" and exit.id in ["cable_car","service_tunnel"] and not svc.observed.has(exit.id):
+				continue
+			var pos: Vector2 = xf * exit.pos
+			draw_rect(Rect2(pos - Vector2(6,6), Vector2(12,12)), AMBER, false, 3.0)
+			var status := exit_status(exit.id)
+			_text(pos + Vector2(10, 5), exit.name, AMBER)
+			if pos.distance_to(get_local_mouse_position()) < 40:
+				hover = exit.name + "    " + status
+		if svc.fixes.has("car"):
+			var live: bool = svc.vehicle_live and svc.positioning() and svc.gain() > 0
+			_text(xf * svc.fixes.car.pos, "Vehicle" if live else "Vehicle  /  stale  " + svc.fixes.car.time)
+	if notes:
+		for note in svc.chart.notes:
+			if note.floor != floor_id:
+				continue
+			var pts := PackedVector2Array()
+			for pair in note.points:
+				pts.append(xf * Vector2(pair[0],pair[1]))
+			if pts.size() > 1:
+				draw_polyline(pts, AMBER, 2.5, true)
+			if pts.size() > 0:
+				_text(pts[0], note.icon + " " + note.label, AMBER)
+	if svc.fixes.has("you") and (floor_id == "" or svc.fixes.you.sector == svc.chart.plans[floor_id].sector):
+		var fix: Dictionary = svc.fixes.you
+		var arrow := Transform2D(fix.heading + xf.get_rotation(), xf * fix.pos)
+		draw_colored_polygon(arrow * PackedVector2Array([Vector2(0,-14), Vector2(10,11), Vector2(0,6), Vector2(-10,11)]), Color("76f3cf") if svc.positioning(floor_id) else Color.GRAY)
+	var metres := pow(10, floor(log(140/k)/log(10)))
+	draw_line(Vector2(20, size.y-17), Vector2(20+metres*k, size.y-17), INK, 3)
+	_text(Vector2(20,size.y-26), "%s m" % metres)
+	_text(Vector2(18, 30), hover)
+	var north := Vector2(size.x-40,45)
+	draw_line(north, north - xf.y.normalized()*25, INK, 3)
+	_text(north + Vector2(-6,21), "N")

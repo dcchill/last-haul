@@ -1,0 +1,35 @@
+{
+  "primary": "haynes.jpg",
+  "rotation": 42.58,
+  "crop_cutoff": 164,
+  "cutoff": 240,
+  "width": 1600,
+  "references": {
+    "haynes.jpg": {
+      "sha256": "4f42fd99271d8ab3ee1e1185f02a28d9cb90e6402bdea65fb94b84eff15873a5",
+      "view": "left",
+      "use": "Primary outer contour, finish divisions, left relief and loop. Same image as supplied AK47_2.jpg."
+    },
+    "AK47.jpg": {
+      "sha256": "8801716fdb8c60a8b14bbacbb6bacdeb3fa219f5ca9f5a3b0e2ce247c428e009",
+      "view": "left",
+      "use": "Secondary outline and gaps only. Lower resolution and different wood."
+    },
+    "mikkeli.jpg": {
+      "sha256": "a3dd618144d02567e449f6011a1aa4cade4aaba6d267f9748164481364558831",
+      "view": "right",
+      "use": "Location and value of right-only surface relief. Exclude display accessories, center text and different finish. Oblique, unsuitable for pixel scoring."
+    },
+    "AK47_3.jpg": {
+      "sha256": "33ae9b0e450cd2729b8182be54100702f2b8773d717df2aef4bbd16948317e61",
+      "view": "right",
+      "use": "Independent qualitative check on right-only surface breaks. Exclude webbing and variant details. Private reference only."
+    },
+    "hamina.jpg": {
+      "sha256": "dc7182e5aa6944ef0ee59d76a996320c4b13c520a75af8b6c9cc254d7bc5da22",
+      "view": "excluded",
+      "use": "Group display, ambiguous coverage."
+    }
+  },
+  "limits": "The two sides are not a matched photographic set. Ends, top and exact depth lack direct evidence. Bound depth to the game envelope, leave unsupported ornament off, keep fidelity pending."
+}

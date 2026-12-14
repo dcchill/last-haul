@@ -66,6 +66,8 @@ class Shell:
 	var mk := MeshKit.new()
 	## preset -> [[Transform3D, size]]
 	var boxes: Dictionary = {}
+	## Builders with surfaces of their own, added to the mesh as it is saved (Boards).
+	var skins: Array = []
 
 	func push(t: Transform3D) -> void:
 		mk.push(t)
@@ -114,14 +116,7 @@ class Shell:
 				i += 1
 		if mk.is_empty():
 			return
-		var mesh := mk.build()
-		for k in mesh.get_surface_count():
-			mesh.surface_set_material(k, null)
-			var key := mesh.surface_get_name(k)
-			if rename.has(key):
-				mesh.surface_set_name(k, rename[key])
-		assert(ResourceSaver.save(mesh, mesh_path) == OK)
-		mesh.take_over_path(mesh_path)
+		var mesh := bake(mesh_path, rename)
 		var mi := MeshInstance3D.new()
 		mi.set_script(load(MAP + "map_mesh.gd"))
 		mi.mesh = mesh
@@ -129,3 +124,17 @@ class Shell:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi, true)
 		mi.name = mesh_name
+
+	## Saves the mesh alone, its surfaces named by material key.
+	func bake(mesh_path: String, rename := {}) -> ArrayMesh:
+		var mesh := mk.build()
+		for k in mesh.get_surface_count():
+			mesh.surface_set_material(k, null)
+			var key := mesh.surface_get_name(k)
+			if rename.has(key):
+				mesh.surface_set_name(k, rename[key])
+		for s: RefCounted in skins:
+			s.add_to(mesh)
+		assert(ResourceSaver.save(mesh, mesh_path) == OK)
+		mesh.take_over_path(mesh_path)
+		return mesh

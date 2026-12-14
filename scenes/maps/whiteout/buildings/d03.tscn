@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="D03" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "D03  Coolant distribution"
+footprint = Rect2(-15.0, -10.0, 30, 20)
+code = "D03"
+
+[node name="L1_01_Pressure" type="Node3D" parent="."]
+position = Vector3(-10.8417, 0.000, -5.2000)
+script = ExtResource("2_room")
+size = Vector2(7.6567, 8.9400)
+recipe = "plant"
+thermal_kind = "room"
+
+[node name="L1_02_Spare_seals" type="Node3D" parent="."]
+position = Vector3(-4.3417, 0.000, -5.2000)
+script = ExtResource("2_room")
+size = Vector2(5.0233, 8.9400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Return_headers" type="Node3D" parent="."]
+position = Vector3(8.2500, 0.000, -5.2000)
+script = ExtResource("2_room")
+size = Vector2(12.8400, 8.9400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_04_Distribution" type="Node3D" parent="."]
+position = Vector3(-8.2500, 0.000, 6.3000)
+script = ExtResource("2_room")
+size = Vector2(12.8400, 6.7400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_05_Test_room" type="Node3D" parent="."]
+position = Vector3(6.1850, 0.000, 6.3000)
+script = ExtResource("2_room")
+size = Vector2(8.7100, 6.7400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_06_WC" type="Node3D" parent="."]
+position = Vector3(12.6850, 0.000, 6.3000)
+script = ExtResource("2_room")
+size = Vector2(3.9700, 6.7400)
+recipe = "restroom"
+thermal_kind = "room"

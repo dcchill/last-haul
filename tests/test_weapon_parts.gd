@@ -186,6 +186,29 @@ func test_save_round_trip() -> void:
 	old.erase("parts")
 	t.eq(ItemStack.from_dict(old).parts.keys(), ["handguard", "stock"], "a save without a parts list keeps the factory furniture")
 
+func _checkpoint_meshes(root: Node) -> int:
+	var count := 0
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var mat := mi.get_active_material(0) as StandardMaterial3D
+		if mat and mat.albedo_texture and mat.albedo_texture.resource_path.ends_with("/checkpoint_albedo.png"):
+			count += 1
+	return count
+
+func test_checkpoint_art() -> void:
+	var item := ItemStack.create("rifle_m4_carbine")
+	var factory := WeaponModels.build_stack(item)
+	for group in ["Mag", "Action", "Trigger"]:
+		t.eq(_checkpoint_meshes(factory.get_node(group)), 1, "M4 animates the imported " + group)
+	var initial := _checkpoint_meshes(factory)
+	factory.free()
+	item.parts.erase("stock")
+	var stripped := WeaponModels.build_stack(item)
+	t.check(_checkpoint_meshes(stripped) < initial, "M4 stock art detaches")
+	stripped.free()
+	var other := WeaponModels.build_stack(ItemStack.create("rifle_m16_service"))
+	t.eq(_checkpoint_meshes(other), 0, "M16 keeps its own art")
+	other.free()
+
 func test_models() -> void:
 	for id in GUNS:
 		var w := WeaponModels.build_stack(ItemStack.create(id))

@@ -7,6 +7,9 @@ description: Generates Last Haul 3D models with Meshy (meshy.ai) that match the 
 
 # Last Haul Meshy generation
 
+For hard-surface game art, follow the [native Blender workflow](../../../Documentation/AssetProduction/ASSET_PIPELINE.md#native-hard-surfaces) with scenario-blender-expert and scenario-blender-hard-surface. Preserve the project references and importer contracts below. Use local Blender for modeling and inspection. Keep generative services opt-in. Review the single candidate before batch work.
+
+
 Use the asset and licensing scope below. The current art bible governs all new prompts and acceptance.
 
 ## Before spending credits

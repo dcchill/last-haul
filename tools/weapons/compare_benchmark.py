@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 REFERENCE = "rifle_parallax"
-STUDIO = ("left", "right", "top", "rear", "quarter", "first_person",
+STUDIO = ("left", "right", "top", "front", "rear", "quarter", "first_person",
           "clay", "textured", "wireframe")
 RAID = ("day", "approach", "entered", "night", "torch", "walking",
         "ads", "reload", "third", "profile", "inventory", "pickup")

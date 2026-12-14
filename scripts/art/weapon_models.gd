@@ -22,7 +22,8 @@ const EquipmentSurface := preload("res://scripts/art/equipment_surface.gd")
 static func build(model: String, procedural := false, allow_hd := true) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Weapon_" + model
-	if not procedural and allow_hd and hd and _from_asset(root, model, HD_DIR):
+	# The new AK exterior includes the swappable groups absent from its legacy HD scene.
+	if not procedural and allow_hd and hd and model != "ak47" and _from_asset(root, model, HD_DIR):
 		root.set_meta("hd", true)
 		return root
 	if not procedural and _from_asset(root, model):
@@ -36,6 +37,7 @@ static func build(model: String, procedural := false, allow_hd := true) -> Node3
 	return root
 
 const MODULE_DIR := "res://assets/weapons/%s/%s"
+const CHECKPOINT_ART := "res://assets/weapons/ar15/checkpoint.glb"
 static var _module_meta: Dictionary = {}
 
 ## The weapon as this stack is built: its receiver plus a module for each fitted part.
@@ -92,9 +94,13 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		root.add_child(holders[part])
 	var moving := {"Magazine": "Mag", "ChargingHandle": "Action", "Trigger": "Trigger"}
 	var marks := {}
+	# The M4 shares slot metadata and animation pivots with the M16.
+	# Its replacement meshes come from a single scene, even with both factory parts fitted.
+	var checkpoint := _scene(CHECKPOINT_ART).instantiate() if s.id == "rifle_m4_carbine" else null
 	for u in use:
-		var ps := _scene(MODULE_DIR % [u[3], u[1]] + ".glb")
-		var scene := ps.instantiate()
+		var scene := checkpoint
+		if not checkpoint or u[3] != "ar15" or u[1] not in ["receiver", "stock_m4", "handguard_m4"]:
+			scene = _scene(MODULE_DIR % [u[3], u[1]] + ".glb").instantiate()
 		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
 		var is_optic := String(u[1]).begins_with("scope_") or bool(u[0].get("optic", false))
 		if is_optic and not holders.has("Optic"):
@@ -123,7 +129,8 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 			_open_tube(m, u[0].get("open_tube", []))
 			EquipmentSurface.apply(m)
 			holder.add_child(m)
-		scene.free()
+		if scene != checkpoint:
+			scene.free()
 		for k in u[0].markers:
 			if k == "ScopeLens" and holders.has("Optic"):
 				var lens := Marker3D.new()
@@ -132,6 +139,8 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 				holders["Optic"].add_child(lens)
 			else:
 				marks[k] = _side_to_weapon(u[0].markers[k]) + u[2]
+	if checkpoint:
+		checkpoint.free()
 	for k in marks:
 		var mk := Marker3D.new()
 		mk.name = k

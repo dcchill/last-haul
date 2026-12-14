@@ -335,3 +335,32 @@ CC-BY. Clips were trimmed, downmixed and level-matched by
 | water/drown_bubbles_2.ogg | 40 CC0 water / splash / slime SFX | bubble_02.ogg | CC0 |
 | water/drown_bubbles_3.ogg | 40 CC0 water / splash / slime SFX | bubble_03.ogg | CC0 |
 | water/underwater_loop_1.ogg | 40 CC0 water / splash / slime SFX | loop_bubbles_02.ogg | CC0 |
+
+## Whiteout recordings
+
+- [Time Voice Pack](https://opengameart.org/content/time-voice-pack) by RiddlesYouThis, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Excerpts rearranged into station announcements, equalised and given a short echo.
+- [4 dry snow steps](https://opengameart.org/content/4-dry-snow-steps) and [9 wet snow steps](https://opengameart.org/content/9-wet-snow-steps) by Iwan “qubodup” Gabovitch, CC0.
+- [Glass Break](https://opengameart.org/content/glass-break) by Till Behrend, submitted by TinyWorlds, CC0.
+
+The Whiteout build converts these recordings to mono, trims silence, normalizes levels and resamples to 22.05 kHz.
+
+| Clip | Original recording | Licence |
+|---|---|---|
+| whiteout/wo_step_wet_1.wav | snow_step_wet-01.flac | CC0 |
+| whiteout/wo_step_wet_2.wav | snow_step_wet-02.flac | CC0 |
+| whiteout/wo_step_wet_3.wav | snow_step_wet-03.flac | CC0 |
+| whiteout/wo_step_wet_4.wav | snow_step_wet-04.flac | CC0 |
+| whiteout/wo_step_dry_1.wav | snow_step_dry-01.flac | CC0 |
+| whiteout/wo_step_dry_2.wav | snow_step_dry-02.flac | CC0 |
+| whiteout/wo_step_dry_3.wav | snow_step_dry-03.flac | CC0 |
+| whiteout/wo_step_dry_4.wav | snow_step_dry-04.flac | CC0 |
+| whiteout/wo_glass_1.wav | glass_breaking.wav | CC0 |
+| whiteout/wo_pa_evacuate_1.wav | announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_lockdown_1.wav | announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_urgent_1.wav | announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_40_1.wav | secondsandminutes.ogg + granularity.ogg + announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_30_1.wav | secondsandminutes.ogg + granularity.ogg + announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_20_1.wav | secondsandminutes.ogg + granularity.ogg + announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_10_1.wav | secondsandminutes.ogg + granularity.ogg + announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_5_1.wav | secondsandminutes.ogg + granularity.ogg + announcements.ogg | CC BY 3.0 |
+| whiteout/wo_pa_last_1.wav | secondsandminutes.ogg + granularity.ogg + announcements.ogg | CC BY 3.0 |

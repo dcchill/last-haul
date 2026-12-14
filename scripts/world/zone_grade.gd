@@ -18,6 +18,7 @@ const PERIMETER_DISTRICTS := [
 ## fog: fog colour; dens: fog density multiplier; amb: ambient multiplier;
 ## tint/sat/lift: the ScreenFx grade; haze: volumetric fog density (light beams).
 const MOODS := {
+	"borealis": {"fog": Color(0.48, 0.59, 0.75), "dens": 1.0, "amb": 1.0, "tint": Color(0.90, 0.96, 1.05), "sat": 0.94, "lift": 0.0, "haze": 0.0016},
 	"outskirts": {"fog": Color(0.55, 0.58, 0.55), "dens": 1.0, "amb": 1.0, "tint": Color(0.97, 1.0, 0.96), "sat": 0.70, "lift": 0.0, "haze": 0.003},
 	"campus": {"fog": Color(0.54, 0.59, 0.57), "dens": 1.05, "amb": 1.0, "tint": Color(0.93, 1.0, 0.97), "sat": 0.62, "lift": 0.0, "haze": 0.003},
 	"neighborhood": {"fog": Color(0.57, 0.58, 0.54), "dens": 1.0, "amb": 1.0, "tint": Color(0.98, 1.0, 0.94), "sat": 0.68, "lift": 0.0, "haze": 0.003},
@@ -280,6 +281,8 @@ func _mood_values(name: String) -> Dictionary:
 	var out := {"fog": m.fog, "dens": float(m.dens), "amb": float(m.amb), "tint": m.tint, "sat": float(m.sat), "lift": float(m.lift), "haze": float(m.haze)}
 	# Toward dusk fog sinks and the grade warms; at night it goes near-black and cold.
 	out.fog = (m.fog as Color) * Color.WHITE.lerp(Color(0.42, 0.38, 0.37), late).lerp(Color(0.2, 0.25, 0.34), night)
+	if name=="borealis":
+		out.fog = (m.fog as Color).lerp(Color(.32,.40,.52),late).lerp(Color(.14,.20,.28),night)
 	out.tint = (m.tint as Color) * Color.WHITE.lerp(Color(1.0, 0.92, 0.86), late).lerp(Color(0.9, 0.95, 1.04), night)
 	out.lift = float(m.lift) * (1.0 - late)
 	return out

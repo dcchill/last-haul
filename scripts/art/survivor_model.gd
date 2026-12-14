@@ -1,22 +1,24 @@
 class_name SurvivorModel
 extends Node3D
-## The player's skinned body: one outfit plus one head from assets/survivor.
-## It never decides a pose. `apply` copies solved DPMBody joints onto the skeleton, so hands
-## and feet land exactly where IK put them. All pose math is in body space (forward is -Z).
-
-const BODY_PATH := "res://assets/survivor/bodies/%s.glb"
-const HEAD_PATH := "res://assets/survivor/heads/%s.glb"
+## Single textured survivor. DPM joints are in body space with -Z forward.
+const BODY_PATH := "res://assets/survivor/buzzcut.glb"
+# Local X flexion at each finger joint in radians. The thumb opposes the fingers.
+const FLEX := {
+	"Thumb": [0.43, 0.52, 0.6],
+	"Index": [1.28, 1.35, 0.75],
+	"Middle": [1.32, 1.4, 0.85],
+	"Ring": [1.35, 1.45, 0.9],
+	"Pinky": [1.38, 1.45, 0.95],
+}
 ## Bones that stay visible in first person, as the old shins and boots did.
 const LOWER_BONES := ["Leg", "Foot", "ToeBase", "Toe_End"]
 
 var skeleton: Skeleton3D
 var body_mesh: MeshInstance3D
 var lower_mesh: MeshInstance3D
-var head_node: Node3D
 var look: Dictionary
 
-var _model: Node3D
-var _scale := 1.0
+var _fingers := {}
 var _to_body := Transform3D()
 var _to_skel := Transform3D()
 var _r := Basis()
@@ -26,6 +28,8 @@ var _rest_local: Array[Transform3D] = []
 var _rest_basis: Array[Basis] = []
 var _global: Array[Transform3D] = []
 var _bone := {}
+## Skeleton bone -> index in PlayerAnimator.BONES.
+var _solved := {}
 var _rest_frame := {}
 var _spine_t := {}
 var _hips_offset := Vector3.ZERO
@@ -38,21 +42,17 @@ var _thigh_len := 0.36
 var _shin_len := 0.28
 var _sides := {}
 
-## Builds a model, or returns null when the look's assets are missing or badly rigged.
-static func create(wanted: Variant) -> SurvivorModel:
-	var clean := SurvivorLook.sanitize(wanted)
-	var body_path := BODY_PATH % clean.outfit
-	var head_path := HEAD_PATH % clean.head
-	if not ResourceLoader.exists(body_path) or not ResourceLoader.exists(head_path):
+## All saved appearances use the same mesh without rewriting older profiles.
+static func create(_wanted: Variant) -> SurvivorModel:
+	if not ResourceLoader.exists(BODY_PATH):
 		return null
-	var body_scene := load(body_path) as PackedScene
-	var head_scene := load(head_path) as PackedScene
-	if body_scene == null or head_scene == null:
+	var body_scene := load(BODY_PATH) as PackedScene
+	if body_scene == null:
 		return null
 	var m := SurvivorModel.new()
 	m.name = "Survivor"
-	m.look = clean
-	if not m._assemble(body_scene.instantiate(), head_scene.instantiate()):
+	m.look = SurvivorLook.default_look()
+	if not m._assemble(body_scene.instantiate()):
 		m.free()
 		return null
 	return m
@@ -61,39 +61,36 @@ static func create(wanted: Variant) -> SurvivorModel:
 func _ready() -> void:
 	apply(stand_joints())
 
-func _assemble(model: Node3D, head: Node3D) -> bool:
-	_model = model
+func _assemble(model: Node3D) -> bool:
 	add_child(model)
 	var skels := model.find_children("*", "Skeleton3D", true, false)
 	if skels.is_empty():
-		head.free()
 		return false
 	skeleton = skels[0]
 	for req in InfectedSkin.REQUIRED:
 		if skeleton.find_bone(req) < 0:
 			push_warning("SurvivorModel: %s has no bone %s" % [look.outfit, req])
-			head.free()
 			return false
 	# glTF models face +Z and the body faces -Z. The models are authored at 1.8 m.
 	var skel_in_model := InfectedSkin._relative(skeleton, model)
-	model.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * _scale), Vector3.ZERO)
+	model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	_to_body = model.transform * skel_in_model
 	_to_skel = _to_body.affine_inverse()
 	_r = _to_body.basis.orthonormalized()
 	_r_inv = _r.inverse()
-	head_node = head
-	add_child(head)
-	head.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * _scale), Vector3.ZERO)
 	_read_rest()
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mi.extra_cull_margin = 2.0
 		mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-		InfectedModels._matte(mi, "survivor")
 		if mi.skin != null or mi.get_parent() is Skeleton3D:
 			body_mesh = mi
 	if body_mesh == null:
 		return false
-	_build_lower()
+	# Keep the authored roughness variation, with softer skin highlights in daylight.
+	var material := body_mesh.mesh.surface_get_material(0) as StandardMaterial3D
+	if material:
+		material.metallic_specular = 0.26
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	apply(stand_joints())
 	return true
 
@@ -119,10 +116,15 @@ func _read_rest() -> void:
 	for s in _sides:
 		for n in ["Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot"]:
 			_bone[n + "_" + s] = skeleton.find_bone(String(_sides[s]) + n)
-		# Elbows bend toward -Z and knees toward +Z, which fixes each limb's hinge at rest.
-		var arm_hinge := Vector3.DOWN if s == "l" else Vector3.UP
-		_rest_frame["Arm_" + s] = _frame(_limb_dir("Arm", "ForeArm", s), arm_hinge)
-		_rest_frame["ForeArm_" + s] = _frame(_limb_dir("ForeArm", "Hand", s), arm_hinge)
+		for digit in FLEX:
+			for segment in 3:
+				var b := skeleton.find_bone(_sides[s] + "Hand" + digit + str(segment + 1))
+				_fingers[b] = ["curl_" + s, FLEX[digit][segment]]
+		# The source has sloping arms in an A pose.
+		var arm := _limb_dir("Arm", "ForeArm", s)
+		var fore := _limb_dir("ForeArm", "Hand", s)
+		_rest_frame["Arm_" + s] = _frame(arm, arm.cross(Vector3.FORWARD))
+		_rest_frame["ForeArm_" + s] = _frame(fore, fore.cross(Vector3.FORWARD))
 		_rest_frame["UpLeg_" + s] = _frame(_limb_dir("UpLeg", "Leg", s), Vector3.LEFT)
 		_rest_frame["Leg_" + s] = _frame(_limb_dir("Leg", "Foot", s), Vector3.LEFT)
 	var hips := _rest_pos("Hips")
@@ -233,18 +235,20 @@ func _build_lower() -> void:
 
 ## Everything above the shins goes on `upper_layer`, which the first-person camera excludes.
 func set_view_layers(upper_layer: int) -> void:
+	# The creator only needs the complete mesh. Defer the vertex scan until gameplay.
+	if lower_mesh == null:
+		_build_lower()
 	body_mesh.layers = upper_layer
-	for mi: MeshInstance3D in head_node.find_children("*", "MeshInstance3D", true, false):
-		mi.layers = upper_layer
-	if head_node is MeshInstance3D:
-		(head_node as MeshInstance3D).layers = upper_layer
 	if lower_mesh != null:
 		# Only the first-person camera draws this copy, so third person never shows it twice.
-		lower_mesh.layers = DPMBody.FP_ONLY_LAYER
+		lower_mesh.layers = PlayerBody.FP_ONLY_LAYER
 		lower_mesh.visible = true
 
 ## Poses the skeleton from solved joints in body space.
 func apply(j: Dictionary) -> void:
+	if j.has("turns"):
+		_apply_bones(j)
+		return
 	var torso: Basis = j.torso
 	var head_b: Basis = j.head_basis
 	var hips_b: Basis = j.get("pelvis_basis", Basis.IDENTITY.slerp(torso, 0.5))
@@ -273,7 +277,6 @@ func apply(j: Dictionary) -> void:
 		want[_bone["ForeArm_" + s]] = [fore, el]
 		want[_bone["Hand_" + s]] = [fore, wr]
 		var hp: Vector3 = j["hip_" + s]
-		# Each outfit's knee sits at a different height, so the leg is solved at its own lengths.
 		var knee_pole: Vector3 = (j["knee_" + s] as Vector3) - (j["hip_" + s] as Vector3)
 		var an: Vector3 = DPMIK.reach_point(hp, j["ankle_" + s], _thigh_len, _shin_len)
 		var kn: Vector3 = DPMIK.solve(hp, an, _thigh_len, _shin_len, knee_pole)
@@ -281,6 +284,8 @@ func apply(j: Dictionary) -> void:
 		want[_bone["UpLeg_" + s]] = [_frame(kn - hp, leg_hinge) * (_rest_frame["UpLeg_" + s] as Basis).inverse(), hp]
 		want[_bone["Leg_" + s]] = [_frame(an - kn, leg_hinge) * (_rest_frame["Leg_" + s] as Basis).inverse(), kn]
 		want[_bone["Foot_" + s]] = [j.get("foot_basis_" + s, Basis.IDENTITY), an]
+	# Independent curls are optional, from an open hand (0) to closed (1).
+	var curl := 0.66 if j.has("grip") else 0.14
 	for b in _order:
 		var parent := skeleton.get_bone_parent(b)
 		var pg: Transform3D = _global[parent] if parent >= 0 else Transform3D()
@@ -290,13 +295,41 @@ func apply(j: Dictionary) -> void:
 			g = Transform3D(_r_inv * delta * _r * _rest_basis[b], _to_skel * (want[b][1] as Vector3))
 		else:
 			g = pg * _rest_local[b]
+			if _fingers.has(b):
+				var finger: Array = _fingers[b]
+				var angle := clampf(j.get(finger[0], curl), 0.0, 1.0) * float(finger[1])
+				g.basis *= Basis(Vector3.RIGHT, angle)
 		_global[b] = g
 		var local := pg.affine_inverse() * g
 		skeleton.set_bone_pose_position(b, local.origin)
 		skeleton.set_bone_pose_rotation(b, local.basis.orthonormalized().get_rotation_quaternion())
-	head_node.transform = Transform3D(head_b * Basis(Vector3.UP, PI).scaled(Vector3.ONE * _scale), head_pos)
 
-## This model's bone lengths, which DPMBody solves its pose with.
+## Writes a pose solved bone by bone, as PlayerBody supplies it. Only the fingers are added here.
+func _apply_bones(j: Dictionary) -> void:
+	if _solved.is_empty():
+		for b: String in PlayerAnimator.BONES:
+			_solved[skeleton.find_bone(b)] = _solved.size()
+	var turns: Array[Basis] = j.turns
+	var points: PackedVector3Array = j.points
+	for b in _order:
+		var parent := skeleton.get_bone_parent(b)
+		var pg: Transform3D = _global[parent] if parent >= 0 else Transform3D()
+		var g: Transform3D
+		if _solved.has(b):
+			var i: int = _solved[b]
+			g = Transform3D(_r_inv * turns[i] * _r * _rest_basis[b], _to_skel * points[i])
+			var local := pg.affine_inverse() * g
+			skeleton.set_bone_pose_position(b, local.origin)
+			skeleton.set_bone_pose_rotation(b, local.basis.orthonormalized().get_rotation_quaternion())
+		else:
+			g = pg * _rest_local[b]
+			if _fingers.has(b):
+				var finger: Array = _fingers[b]
+				g.basis *= Basis(Vector3.RIGHT, clampf(j.get(finger[0], 0.2), 0.0, 1.0) * float(finger[1]))
+				skeleton.set_bone_pose_rotation(b, (pg.basis.inverse() * g.basis).orthonormalized().get_rotation_quaternion())
+		_global[b] = g
+
+## This model's bone lengths, which PlayerBody solves its pose with.
 func proportions() -> Dictionary:
 	var hip_l := _rest_pos(String(_sides.l) + "UpLeg")
 	var hip_r := _rest_pos(String(_sides.r) + "UpLeg")
@@ -313,7 +346,7 @@ func stand_joints() -> Dictionary:
 	var hip_r := _rest_pos(String(_sides.r) + "UpLeg")
 	var mid := (hip_l + hip_r) * 0.5
 	# Slightly soft knees, so the figure stands instead of locking out.
-	var pelvis := Vector3(0.0, DPMBody.ANKLE + (_thigh_len + _shin_len) * 0.985, mid.z)
+	var pelvis := Vector3(0.0, PlayerBody.ANKLE + (_thigh_len + _shin_len) * 0.985, mid.z)
 	var hips := pelvis + _hips_offset
 	var neck := hips + _neck_offset
 	var chest := hips.lerp(neck, _spine_t.Spine2)
@@ -322,14 +355,13 @@ func stand_joints() -> Dictionary:
 	for s in ["l", "r"]:
 		var side := -1.0 if s == "l" else 1.0
 		var hip := pelvis + Vector3(side * absf(hip_r.x - hip_l.x) * 0.5, 0.0, 0.0)
-		var ankle := Vector3(side * (absf(hip.x) + 0.015), DPMBody.ANKLE, pelvis.z)
+		var ankle := Vector3(side * (absf(hip.x) + 0.015), PlayerBody.ANKLE, pelvis.z)
 		j["hip_" + s] = hip
 		j["knee_" + s] = hip.lerp(ankle, 0.5) + Vector3(0, 0, -0.05)
 		j["ankle_" + s] = ankle
 		var sh: Vector3 = chest + (_shoulder_offset[s] as Vector3)
 		var reach := (_upper_len + _fore_len) * 0.97
 		j["shoulder_" + s] = sh
-		# The modelled shoulders sit behind the chest gear, so the hands hang slightly forward.
 		j["elbow_" + s] = sh + Vector3(side * 0.03, -_upper_len, 0.02)
 		j["wrist_" + s] = sh + Vector3(side * 0.07, -reach, -0.13)
 	return j

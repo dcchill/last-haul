@@ -75,12 +75,14 @@ const SQUAD_SHARE_DELAY_S := 0.6
 ## All preserved maps. Only Active maps are offered for player deployment.
 enum MapState { ACTIVE, FROZEN, EXPERIMENTAL }
 const PRIMARY_ZONE := "everglades"
+const WHITEOUT := preload("res://scripts/world/whiteout/manifest.gd")
 const ZONE_STATES := {
 	"perimeter": MapState.FROZEN,
 	"everglades": MapState.ACTIVE,
 	"terminal": MapState.FROZEN,
 	"eidolon": MapState.FROZEN,
 	"woodlands": MapState.ACTIVE,
+	"whiteout": MapState.ACTIVE,
 }
 static var ZONE_IDS: Array = ZONE_STATES.keys()
 
@@ -111,7 +113,10 @@ static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perime
 		"weather": "fog" if r.randf() < 0.25 else "clear",
 		"raid_no": raid_no,
 	}
-	cond["climate"] = Climate.roll(raid_no, cond.time, ZoneEverglades.BANNED_CLIMATES if glades else [])
+	if zone_id == "whiteout":
+		WHITEOUT.prepare(cond)
+	else:
+		cond["climate"] = Climate.roll(raid_no, cond.time, ZoneEverglades.BANNED_CLIMATES if glades else [])
 	return cond
 
 func setup(cond: Dictionary) -> void:
@@ -148,6 +153,8 @@ func _ready() -> void:
 	thermal = ThermalWorld.new()
 	add_child(thermal)
 	thermal.setup(conditions, zone.thermal_rooms, headless_test)
+	if zone_id == "whiteout":
+		zone.condition_rooms(thermal)
 	thermal.link_doors(get_tree().get_nodes_in_group("doors"))
 	for w: WaterBody in get_tree().get_nodes_in_group(WaterBody.GROUP):
 		thermal.bodies.append(w)
@@ -195,6 +202,8 @@ func _load_zone_scene(zone_id: String) -> void:
 
 static func zone_scene_path(zone_id: String) -> String:
 	match zone_id:
+		"whiteout":
+			return WHITEOUT.SCENE
 		"terminal":
 			return ZoneTerminal.SCENE
 		"everglades":
@@ -208,6 +217,8 @@ static func zone_scene_path(zone_id: String) -> String:
 ## Per-map text and ids for the hub and the loading screen.
 static func zone_title(zone_id: String) -> String:
 	match zone_id:
+		"whiteout":
+			return WHITEOUT.TITLE
 		"terminal":
 			return ZoneTerminal.TITLE
 		"everglades":
@@ -219,10 +230,12 @@ static func zone_title(zone_id: String) -> String:
 	return ZonePerimeter.TITLE
 
 static func zone_short_name(zone_id: String) -> String:
-	return {"terminal": "Terminal", "everglades": "Everglades", "eidolon": "Eidolon", "woodlands": ZoneWoodlands.TITLE}.get(zone_id, "Perimeter")
+	return {"terminal": "Terminal", "everglades": "Everglades", "eidolon": "Eidolon", "woodlands": ZoneWoodlands.TITLE, "whiteout": WHITEOUT.TITLE}.get(zone_id, "Perimeter")
 
 static func zone_brief(zone_id: String) -> String:
 	match zone_id:
+		"whiteout":
+			return WHITEOUT.BRIEF
 		"terminal":
 			return ZoneTerminal.BRIEF
 		"everglades":
@@ -235,6 +248,8 @@ static func zone_brief(zone_id: String) -> String:
 
 static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
 	match zone_id:
+		"whiteout":
+			return WHITEOUT.exit_lines(c)
 		"terminal":
 			return ZoneTerminal.exit_lines(c)
 		"everglades":
@@ -247,6 +262,8 @@ static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
 
 static func zone_insertion_ids(zone_id: String) -> Array:
 	match zone_id:
+		"whiteout":
+			return WHITEOUT.insertion_ids()
 		"terminal":
 			return ZoneTerminal.INSERTION_IDS
 		"everglades":
@@ -314,8 +331,22 @@ func _bake_navigation() -> void:
 			var nm := _nav_template()
 			# The border is carved inward from the filter box, so grow the box by it:
 			# the baked polygons then end exactly on the tile edge.
-			nm.border_size = NAV_BORDER
-			nm.filter_baking_aabb = AABB(Vector3(ox + ix * tw - NAV_BORDER, full.position.y, oz + iz * td - NAV_BORDER), Vector3(tw + NAV_BORDER * 2.0, full.size.y, td + NAV_BORDER * 2.0))
+			var border := NAV_BORDER
+			if conditions.get("zone") == "whiteout":
+				# Monotone subdivision of the forest creates long slivers between
+				# trunks. Bound the regions before fitting edges on the slopes.
+				nm.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_WATERSHED
+				nm.agent_max_climb = 0.3
+				nm.agent_radius = 0.4
+				nm.edge_max_error = 1.3
+				# Preserve short stacked landings above the buried levels.
+				if zone.has_shaft(Rect2(ox+ix*tw,oz+iz*td,tw,td)):
+					nm.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_MONOTONE
+					nm.region_min_size = 0.0
+					nm.edge_max_error = 1.0
+				border = 1.2
+			nm.border_size = border
+			nm.filter_baking_aabb = AABB(Vector3(ox + ix * tw - border, full.position.y, oz + iz * td - border), Vector3(tw + border * 2.0, full.size.y, td + border * 2.0))
 			NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func():
 				_on_tile_baked.call_deferred(nm, key))
 
@@ -334,6 +365,10 @@ func _on_tile_baked(nm: NavigationMesh, key: String) -> void:
 
 func _add_nav_region(nm: NavigationMesh) -> void:
 	var reg := NavigationRegion3D.new()
+	# Borealis tiles share exact borders. A proximity search across every
+	# unpaired cliff and tree edge stalls synchronization on the survey.
+	if conditions.get("zone") == "whiteout":
+		reg.use_edge_connections = false
 	reg.navigation_mesh = nm
 	add_child(reg)
 	nav_regions.append(reg)
@@ -363,7 +398,9 @@ func _on_nav_ready() -> void:
 		var waited := (Time.get_ticks_msec() - sync_t0) / 1000.0
 		load_progress.emit(lerpf(LOAD_SYNC, LOAD_SPAWN, 1.0 - exp(-waited / 4.0)), "Linking routes")
 		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 2.0:
-			break
+			# On Borealis a map iteration can still be missing distant tiles.
+			if conditions.get("zone") != "whiteout" or zone.routes_ready(map, nav_regions):
+				break
 		if Time.get_ticks_msec() - sync_t0 > NAV_SYNC_TIMEOUT_MS:
 			push_warning("Navigation did not sync at the spawn in time; paths may fail.")
 			break
@@ -387,6 +424,8 @@ func _insert() -> void:
 ## Found vehicles stand on the maps that have sites for them, and the player's own waits by
 ## the insertion. Test raids stay vehicle-free unless they ask.
 func _spawn_vehicles() -> void:
+	if conditions.get("zone") == "whiteout":
+		return
 	if headless_test and not conditions.get("vehicles", false):
 		return
 	var zone_id := String(conditions.get("zone", "perimeter"))
@@ -400,6 +439,8 @@ func _spawn_player() -> void:
 	player.setup(Profile.loadout, Profile.character)
 	add_child(player)
 	player.global_transform = zone.player_spawn
+	if conditions.get("zone")=="whiteout":
+		player.dpm.ground_query = zone.snow.contact
 	player.died.connect(_on_player_died)
 	player.weapons.fired.connect(func(_w): stats.shots += 1)
 	player.weapons.hit_confirmed.connect(func(_k): stats.hits += 1)
@@ -422,11 +463,15 @@ func _spawn_infected() -> void:
 			continue
 		var k: String = kinds[rng.randi() % kinds.size()]
 		if k == "scavenger":
-			spawn_scavenger(sp)
+			var human := spawn_scavenger(sp)
+			if human and sp.has("coat"):
+				zone.population.uniform(human,sp.coat)
 		elif k == "collector":
 			spawn_collector(sp)
 		else:
-			spawn_infected(k, sp.pos, sp.patrol, sp.rest, sp.territory)
+			var actor := spawn_infected(k, sp.pos, sp.patrol, sp.rest, sp.territory)
+			if actor and sp.get("hibernant",false):
+				zone.population.adapt(actor)
 
 func spawn_infected(k: String, pos: Vector3, patrol: Array = [], rest := false, territory := 0.0) -> Infected:
 	var e: Infected
@@ -521,7 +566,7 @@ func _faction(actor: Object) -> String:
 	if actor is Infected:
 		return "infected"
 	if actor is Scavenger:
-		return "scavenger"
+		return actor.get_meta("faction","scavenger")
 	return ""
 
 ## Records a squad's target as a stored position, not a live actor. The entry expires
@@ -581,6 +626,7 @@ func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 
 func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
 	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
+	Profile.tablet.guide["Infected / " + e.kind.capitalize()] = "Encounter confirmed in " + zone.display_name
 	if e.squad_id != "":
 		var times: Array = _squad_deaths.get(e.squad_id, [])
 		times.append(elapsed)
@@ -642,7 +688,10 @@ func _process(dt: float) -> void:
 	if not started or finished:
 		return
 	elapsed += dt
-	if Input.is_action_just_pressed("debug_ai"):
+	if conditions.get("zone")=="whiteout" and zone.deadline_reached(self,dt):
+		abandon()
+		return
+	if not player.ui_open and Input.is_action_just_pressed("debug_ai"):
 		debug_ai = not debug_ai
 	_update_ai_lod(dt)
 
@@ -730,6 +779,12 @@ func show_record(id: String) -> void:
 	if is_new:
 		pending_discoveries.append(id)
 		Sfx.ui("ui_buy", -8.0)
+	if inventory_ui and inventory_ui.svc.observe_record(id):
+		if inventory_ui.open("Intelligence"):
+			inventory_ui.shell.memory.Intelligence.file = "record/" + id
+			inventory_ui.shell.memory.Intelligence.filter = "All"
+			inventory_ui.shell.refresh()
+			return
 	if hud:
 		hud.show_record(r.get("title", ""), r.get("body", ""), r.get("unlock", "") if is_new else "")
 
@@ -797,6 +852,8 @@ func build_result(outcome: String, where: String) -> Dictionary:
 	}
 
 func _finish(outcome: String, where: String) -> void:
+	if inventory_ui:
+		inventory_ui.abort()
 	finished = true
 	var result := build_result(outcome, where)
 	for d in result.discoveries:

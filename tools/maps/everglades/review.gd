@@ -36,6 +36,59 @@ const VIEWS := {
 	"desk": [14.6,-4.6,16,-4,0.88],
 }
 
+## Building fronts and backs, in each building's own space: [node, from x, from z, to x, to z, to y(, from y)].
+## Pass "exteriors", and "only=a,b" to take the ones whose names start that way.
+const EXTERIORS := {
+	"marina_approach": ["Northwest/Bait & Tackle Marina Store",-24,23,-5,5,2.6],
+	"marina_front": ["Northwest/Bait & Tackle Marina Store",-3,15,-4,5,1.8],
+	"marina_near": ["Northwest/Bait & Tackle Marina Store",-8.2,9.6,-10.6,7.5,1.5],
+	"marina_eave": ["Northwest/Bait & Tackle Marina Store",3.2,11.5,-1,7.5,3.1],
+	"marina_dock": ["Northwest/Bait & Tackle Marina Store",12,16,9,7,2.0],
+	"marina_east": ["Northwest/Bait & Tackle Marina Store",29,10,16,0,2.4],
+	"marina_back": ["Northwest/Bait & Tackle Marina Store",19,-20,4,-7,2.4],
+	"marina_west": ["Northwest/Bait & Tackle Marina Store",-37,-13,-24,-3,2.2],
+	"detail_marina_chest": ["Northwest/Bait & Tackle Marina Store",-7.0,10.4,-7.6,8.1,1.65],
+	"detail_marina_tank": ["Northwest/Bait & Tackle Marina Store",20.6,-3.4,17.8,-5.6,1.65],
+	"detail_marina_table": ["Northwest/Bait & Tackle Marina Store",7.4,10.3,6.7,8.0,1.65],
+	"detail_marina_roller": ["Northwest/Bait & Tackle Marina Store",13.6,9.9,12.4,7.6,1.65],
+	"detail_marina_meter": ["Northwest/Bait & Tackle Marina Store",0.2,-9.6,1.5,-7.5,1.65],
+	"detail_marina_sign": ["Northwest/Bait & Tackle Marina Store",-18.4,7.2,-17.5,4.6,1.65],
+	"detail_marina_floats": ["Northwest/Bait & Tackle Marina Store",-30.4,2.2,-27.6,2.9,1.65],
+	"detail_marina_hood": ["Northwest/Bait & Tackle Marina Store",19.0,5.0,16.6,3.7,1.65],
+	"cook_approach": ["Northwest/Cook Shack",-14,-17,0,-5,2.2],
+	"cook_near": ["Northwest/Cook Shack",-3.6,-10.4,-5.4,-5.5,1.7],
+	"cook_back": ["Northwest/Cook Shack",14,14,3,4,2.2],
+	"cabin_approach": ["East/Family Cabin",-15,-17,0,-5,2.2],
+	"cabin_near": ["East/Family Cabin",-2.6,-10.4,-5,-5.7,1.6],
+	"cabin_back": ["East/Family Cabin",15,14,3,4,2.2],
+	"bunkhouse_approach": ["East/Crew Bunkhouse",17,17,1,5,2.2],
+	"bunkhouse_near": ["East/Crew Bunkhouse",5.5,10,3,5.5,1.6],
+	"bunkhouse_back": ["East/Crew Bunkhouse",-17,-14,-3,-4,2.2],
+	"lodge_approach": ["East/Gulf Lodge Motel",10,32,-8,9,3.2],
+	"lodge_near": ["East/Gulf Lodge Motel",-12,15,-15.5,9,1.8],
+	"lodge_wing": ["East/Gulf Lodge Motel",-44,15,-31,1,2.2],
+	"lodge_back": ["East/Gulf Lodge Motel",24,-24,6,-9,2.4],
+	"ranger_approach": ["South/Wildlife Ranger Station",-20,28,0,9,2.6],
+	"ranger_near": ["South/Wildlife Ranger Station",-1,15.5,-0.6,10,1.8],
+	"ranger_east": ["South/Wildlife Ranger Station",41,20,27,8,2.2],
+	"ranger_back": ["South/Wildlife Ranger Station",-22,-22,-6,-9,2.4],
+	"shed_approach": ["East/Boat Repair Shed",21,25,0,7,3.2],
+	"shed_near": ["East/Boat Repair Shed",-6,15,-9.5,9,2.1],
+	"shed_back": ["East/Boat Repair Shed",-26,-18,-12,-6,2.8],
+	"cold_approach": ["Warehouse/Gulf Cold Storage",66,-36,34,-8,4.0],
+	"cold_near": ["Warehouse/Gulf Cold Storage",45,-13,36,-18,2.4],
+	"cold_north": ["Warehouse/Gulf Cold Storage",-30,-54,-8,-29,3.6],
+	"cold_south": ["Warehouse/Gulf Cold Storage",34,48,12,24,3.6],
+	"net_approach": ["East/Wrecked Net Shed",10,16,-1,3,1.8],
+	"net_near": ["East/Wrecked Net Shed",-1.5,9,-3.4,5,1.6],
+	"smoke_approach": ["East/Burnt Smokehouse",8,16,-3,3,1.8],
+	"smoke_near": ["East/Burnt Smokehouse",-4.6,9,-6,4.5,1.6],
+	"tip_approach": ["Northwest/Collapsed Pier Shack",-10,15,-1,3,1.8],
+	"tip_near": ["Northwest/Collapsed Pier Shack",-1.6,8.6,-3.4,4.5,1.6],
+	"roadside_approach": ["Northwest/Boarded Roadside Shack",-10,-13,0,-3,1.8],
+	"roadside_near": ["Northwest/Boarded Roadside Shack",2.6,-8.6,1,-4,1.6],
+}
+
 func _ready() -> void:
 	call_deferred("run")
 
@@ -101,15 +154,24 @@ func run() -> void:
 	print("MODELS ",models.size()," kinds, ",total," placements ",models)
 	var rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid,true)
-	var views := MARINE if args.has("marine") else VIEWS
-	for key in views:
+	var views := EXTERIORS if args.has("exteriors") else (MARINE if args.has("marine") else VIEWS)
+	var only := PackedStringArray()
+	for arg in args:
+		if arg.begins_with("only="):
+			only = arg.trim_prefix("only=").split(",")
+	for key: String in views:
+		if not only.is_empty() and not Array(only).any(func(o: String) -> bool: return key.begins_with(o)):
+			continue
 		if args.has("sample") and key not in ["pier","fan","skiff","pot","fronds","reeds","trunk"]:
 			continue
 		if args.has("quick") and key not in ["grove","bridge","marina","desk"]:
 			continue
 		var v: Array = views[key]
 		var xf := marina.global_transform if key in ["marina","notices","store","office","desk","workshop"] else Transform3D.IDENTITY
-		cam.position = xf * Vector3(v[0],1.65,v[1])
+		if v[0] is String:
+			xf = (raid.zone.get_node("Buildings/"+v[0]) as Node3D).global_transform
+			v = v.slice(1)
+		cam.position = xf * Vector3(v[0],v[5] if v.size() > 5 else 1.65,v[1])
 		cam.look_at(xf * Vector3(v[2],v[4],v[3]))
 		raid.zone.grade.snap()
 		for i in 70:

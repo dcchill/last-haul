@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="A02" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "A02  Visitor reception"
+footprint = Rect2(-12.5, -9.0, 25, 18)
+code = "A02"
+
+[node name="L1_01_Baggage" type="Node3D" parent="."]
+position = Vector3(-9.0583, 0.000, -5.7000)
+script = ExtResource("2_room")
+size = Vector2(6.2233, 5.9400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_02_Escort_office" type="Node3D" parent="."]
+position = Vector3(-3.6333, 0.000, -5.7000)
+script = ExtResource("2_room")
+size = Vector2(4.3067, 5.9400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Screeners" type="Node3D" parent="."]
+position = Vector3(3.6333, 0.000, -5.7000)
+script = ExtResource("2_room")
+size = Vector2(4.3067, 5.9400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_04_Permits" type="Node3D" parent="."]
+position = Vector3(9.0583, 0.000, -5.7000)
+script = ExtResource("2_room")
+size = Vector2(6.2233, 5.9400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_05_Shuttle_desk" type="Node3D" parent="."]
+position = Vector3(-6.8250, 0.000, 4.4500)
+script = ExtResource("2_room")
+size = Vector2(10.6900, 8.4400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_06_Visitor_waiting" type="Node3D" parent="."]
+position = Vector3(6.8250, 0.000, 4.4500)
+script = ExtResource("2_room")
+size = Vector2(10.6900, 8.4400)
+recipe = "lobby"
+thermal_kind = "room"

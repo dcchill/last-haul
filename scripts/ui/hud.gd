@@ -20,18 +20,18 @@ var record_body: Label
 var record_unlock: Label
 var pause_panel: PanelContainer
 var graphics_panel: GraphicsPanel
-var map_screen: MapScreen
-var map_open := false:
+var map_screen: MapScreen:
+	get:
+		return raid.inventory_ui.map_screen if raid.inventory_ui else null
+var map_open: bool:
+	get:
+		return raid.inventory_ui != null and raid.inventory_ui.is_open and raid.inventory_ui.shell.active == "Navigation"
 	set(on):
-		if on == map_open or map_screen == null:
-			return
-		map_open = on
-		if on:
-			map_screen.open()
-		else:
-			map_screen.visible = false
-		raid.player.ui_open = on
-		Game.set_mouse_captured(not on)
+		if raid.inventory_ui:
+			if on:
+				raid.inventory_ui.open("Navigation")
+			elif map_open:
+				raid.inventory_ui._set_open(false)
 var confirm_abandon := false
 var _abandon_btn: Button
 var _death_t := 0.0
@@ -55,9 +55,6 @@ func _ready() -> void:
 	draw.draw.connect(_draw_hud)
 	add_child(draw)
 	_build_underwater()
-	map_screen = MapScreen.new()
-	map_screen.raid = raid
-	add_child(map_screen)
 	_build_record_panel()
 	_build_pause()
 	var p := raid.player
@@ -86,7 +83,11 @@ func _ready() -> void:
 		dmg_dir = dir)
 	var ins: String = raid.zone.insertion_name(raid.zone.insertion_id)
 	notify("Deployed: %s%s. Population: %s%s" % [raid.zone.display_name, (" — " + ins) if ins != "" else "", raid.conditions.get("population", "?"), (", fog" if raid.conditions.get("weather") == "fog" else "") + (", " + String(raid.conditions.climate.name).to_lower() if raid.conditions.has("climate") else "")], "info")
-	notify("[Tab] inventory · [M] map · [L] flashlight · [F] interact · [V] strike", "info")
+	var shortcuts := []
+	for action in ["tablet","inventory","map"]:
+		var entry := preload("res://scripts/field_os/store.gd")
+		shortcuts.append(OS.get_keycode_string(int(Profile.tablet.prefs.keys.get(action, entry.BINDINGS[action]))))
+	notify("[%s] FIELD OS · [%s] inventory · [%s] map · [L] flashlight · [F] interact · [V] strike" % shortcuts, "info")
 	if not Profile.equipped_adaptations().is_empty():
 		var keys := []
 		for i in p.helix.slot_count():
@@ -99,8 +100,10 @@ func notify(text: String, kind := "info") -> void:
 	if notes.size() > 6:
 		notes.pop_back()
 	notes[0]["lines"] = _wrap(text, 620.0)
-	if kind == "danger":
+	if kind == "danger" and Profile.tablet.prefs.critical and not raid.player.tablet_active:
 		Sfx.ui("ui_error", -12.0)
+	if raid.inventory_ui and (raid.player.tablet_active or kind == "danger"):
+		raid.inventory_ui.svc.notify(text, kind == "danger")
 
 func show_record(title: String, body: String, unlock: String) -> void:
 	record_title.text = title
@@ -201,8 +204,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif record_panel.visible and event.is_action_pressed("interact"):
 		record_panel.visible = false
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("map") and not get_tree().paused and not raid.player.dead and (map_open or not raid.player.ui_open):
-		map_open = not map_open
 
 func _process(dt: float) -> void:
 	for n in notes:
@@ -535,6 +536,8 @@ func _draw_thermal(pos: Vector2, p: Player, status: Array) -> void:
 	elif th.trend < -0.04:
 		arrow = " ↓"
 	var label := "%.1f°C%s" % [th.body.core_c, arrow]
+	if raid.conditions.get("zone")=="whiteout" and p.loadout.count_item("wo_probe")==0:
+		label = ("Warming" if th.trend>.04 else ("Cooling" if th.trend< -.04 else "Steady"))+arrow
 	if level > 0:
 		_txt(pos + Vector2(206, 46), UITheme.fit(String(c.name), 130), 13, col, HORIZONTAL_ALIGNMENT_RIGHT, 130)
 	_txt(pos + Vector2(206, 24), label, 13, col, HORIZONTAL_ALIGNMENT_RIGHT, 130)

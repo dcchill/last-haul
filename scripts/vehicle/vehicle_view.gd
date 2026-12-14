@@ -12,7 +12,7 @@ var player: Player
 var camera := Camera3D.new()
 var third_person := false
 var distance := 6.0
-var _label := Label.new()
+var _label: Label
 var _layer := CanvasLayer.new()
 var _sway := Vector3.ZERO
 var _last_velocity := Vector3.ZERO
@@ -27,7 +27,7 @@ func _ready() -> void:
 	camera.far = player.camera.far
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# The first-person body is hidden while seated; keep its layers out of this view too.
-	camera.cull_mask &= ~(DPMBody.UPPER_LAYER | DPMBody.FP_ONLY_LAYER)
+	camera.cull_mask &= ~(PlayerBody.UPPER_LAYER | PlayerBody.FP_ONLY_LAYER)
 	add_child(camera)
 	camera.make_current()
 	_sphere.radius = 0.25
@@ -61,6 +61,7 @@ func _process(dt: float) -> void:
 	if player.vehicle == null:
 		return
 	_place(dt)
+	_layer.visible = not player.tablet_active
 	_hud()
 
 func _place(dt: float) -> void:

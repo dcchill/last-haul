@@ -38,9 +38,11 @@ func _preview() -> Node3D:
 	return root
 
 func emit(zone: Zone) -> void:
-	if condition != "" and not zone.conditions.get(condition, false):
-		return
 	var xf := zone._rel_xform(self).orthonormalized()
+	if condition != "" and not zone.conditions.get(condition, false):
+		var site := xf * zone_offset
+		zone.map_data.get_or_add("conditional_sites", []).append({"id":id,"name":title,"pos":Vector2(site.x,site.z)})
+		return
 	var e := zone.extraction(id, title, xf.origin, zone_offset, locked, radius)
 	e.transform = xf
 	e.countdown = countdown

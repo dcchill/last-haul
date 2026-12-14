@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="B3-07" type="Node3D"]
+script = ExtResource("1_block")
+map_title = ""
+footprint = Rect2(-19.5, -23.0, 39, 46)
+code = "B3-07"
+
+[node name="L1_01_Liquid_return" type="Node3D" parent="."]
+position = Vector3(-14.9375, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(8.4650, 16.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_02_Sensors" type="Node3D" parent="."]
+position = Vector3(-6.3125, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(8.4650, 16.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Thermal_control" type="Node3D" parent="."]
+position = Vector3(-15.3899, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(7.5602, 12.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_04_Operations" type="Node3D" parent="."]
+position = Vector3(-6.7649, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(9.3698, 12.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_05_Supply" type="Node3D" parent="."]
+position = Vector3(6.3125, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(8.4650, 16.5900)
+recipe = "supply"
+thermal_kind = "room"
+
+[node name="L1_06_Balancing" type="Node3D" parent="."]
+position = Vector3(14.9375, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(8.4650, 16.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_07_Observation" type="Node3D" parent="."]
+position = Vector3(5.5852, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(7.0104, 12.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_08_Maintenance" type="Node3D" parent="."]
+position = Vector3(14.2102, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(9.9196, 12.5900)
+recipe = "supply"
+thermal_kind = "room"

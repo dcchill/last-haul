@@ -114,6 +114,15 @@ Existing pipelines keep their folders (`assets/textures`, `assets/props`, `asset
 - Export GLB: UVs, normals, tangents, no cameras or lights. `project.godot` disables direct `.blend` import; keep it that way.
 - Adapt third-party models with a script where the steps repeat. For realism assets use [fetch_polyhaven.py](../../tools/kit/fetch_polyhaven.py) and [adapt.py](../../tools/kit/blender/adapt.py), which write licence and credit files. The older [polyhaven_models.py](../../tools/polyhaven_models.py) still serves the current props. Catalog rows are still edited by hand.
 
+### Native hard surfaces
+
+Start with the [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and the closest [Station 07 view](../Woodlands/station07/README.md). Read the local scenario-blender-expert and scenario-blender-hard-surface skills, including their reliability, procedure and critique notes. Use the sibling scripts directories in Blender Python. Keep paid services and mesh generation out of this workflow unless separately authorized.
+
+1. Record the original game view, pivots, keys, intentional differences between sides and materials. Model the visible construction at metre scale. Place wear at contact points and protect sheltered surfaces.
+2. Use editable Blender geometry. On planar forms use bx_hardsurface.hard_surface_stack with cuts before edge bevels and weighted normals last. Inspect shading_audit and verdict. Check connected assemblies with bx_audit.deliverable. Preserve masks, custom normals and the packed editable source outside the import tree.
+3. Evaluate a copy, triangulate after all pinned modifiers, and check GLB tangents. On Blender 5.3 use bx_review.review directly on evaluated geometry for opposite profiles, quarter and top views in silhouette, matcap and wire. The tested specialist review wrapper misses the expert helper's sixth culling argument. Use bx_hardsurface.closeup separately for glossy detail.
+4. Inspect the actual images and repeat after fixes. Compare Godot approach and close views under contrasting light, check LODs, material assignments and frame cost, and document open issues against the [checklist](QUALITY_CHECKLIST.md). Hold bulk revisions for owner approval.
+
 ## Godot
 
 1. Place files, then `godot --headless --path . --import`.

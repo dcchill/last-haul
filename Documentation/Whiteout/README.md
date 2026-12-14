@@ -1,0 +1,44 @@
+# Whiteout · Borealis Complex
+
+[Original production brief](Specification.md) · [Integration audit](Audit.md) · [Art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) · [Station 07](../Woodlands/station07/README.md) · [Acceptance checklist](../AssetProduction/QUALITY_CHECKLIST.md)
+
+[Interactive terrain atlas](Atlas.html) · [Site selection and performance](Terrain.md) · [Schedule and floor programmes](Schedule.md) · [Floor register](Floors.html) · [Structure and access](Access.md) · [Asset manifest](Assets.md)
+
+[Test journal and reproduction steps](Production.md) · [Connected route](Slice.md) · [FIELD OS view](validation/tablet.jpg)
+
+![D01 working entrance and upper service gallery](validation/approach.jpg)
+
+## Direction
+
+Snowmelt runs off the exposed relay crest through the plant to an impounded eastern valley. The old hydro access road climbed from the freight yards long before Eidolon put its offices above it. An insulated supply and return pair crosses the slope to the old thermal building, then disappears into the rock. The evacuation queue left luggage in the staff quarters, the labs lost containment and the transfer orders stopped. Below both, a warm return line and meticulously serviced racks show that EIDOS kept running.
+
+The player should recognize the summit dishes above the fog, find the exchange by its paired orange mains and return to the lower valley by road or inside the mountain. The security drone and mountain complex sheets supplied with the brief establish scale cues, surface treatment and mood. The written schedule controls IDs. Keep A01 executive, D01 thermal, G04 cable terminal and H01 hydro. The [existing Eidolon prototype](../../scenes/maps/eidolon/eidolon.tscn) stays separate.
+
+A single-player, very high difficulty, 50-minute deployment advances five hours. No drivable vehicles, boss, grid controls, destructible ice or structures, direct EIDOS voice, avatar or shutdown. Glass and damageable encounter entities are the exceptions specified in the brief. Keep the heat pack as the only personal heat source. Progression and records must preserve the motive and consequences of the deliberate HELIX sabotage. Treat facility announcements as archived staff recordings.
+
+## Production ledger
+
+Update the evidence together with each implementation. The full acceptance tests are in sections 30–34 of the [specification](Specification.md). A built feature remains open until its checks pass.
+
+| Stage | State | Evidence and remaining work |
+|---|---|---|
+| 01 Audit and planning | Recorded | Audit, scope, initial test failures and control measurements recorded. Regressions remain a release gate |
+| 02 Survey and grading | In progress | Four tiles, exact crop, slopes, six alignments, ice and visual-only scenery built. All 60 insertion-to-exit routes passed after vegetation. DPM walked the approach. Edge warnings and perimeter review open |
+| 03 Surface greybox | Built and route tested | 32 enclosed buildings and four open plants above grade. Two repetition warnings. [Floor register](Floors.html) |
+| 04 Underground greybox | Built and route tested | 28 buried stations and annexes including A03. [Deck measurements and alternate stair walk](Access.md) |
+| 05 Connected slice | Extended after review | [Shift change at Borealis](Slice.md). The revised walk reaches E02 in 616 m. [Physical tablet capture](validation/tablet.jpg). Performance remains open |
+| 06 Raid | Integrated and tested | [All five departures](validation/egress1.txt) with cancellation, restricted entry checks and release between raids. [Settlement and death loss](validation/chronicle.txt) |
+| 07 Survival | Integrated | [Weather, recovery and deadline](validation/clock2.txt). [Snow, ice, heat loss](validation/chronicle.txt). Track expiry and storm performance need separate checks |
+| 08 Facility | Integrated | Four profiles, [32 incident sectors](validation/chronicle.txt), local terminals and [four lift trips](slice/lift2.txt). Additional state combinations need playtesting |
+| 09 Population | Integrated | [Two human factions, dormant variants and B2 density](validation/crew1.txt). Review behaviour during sustained play |
+| 10 Architectural production | Review | [857 rooms fitted](validation/furniture3.txt). [Boardroom](validation/boardroom.jpg), [research lab](validation/research_lab.jpg), [ward](validation/ward_1.jpg) and [freight bay](validation/loading.jpg). Further material and prop variation needed |
+| 11 FIELD OS and economy | Integrated | Physical screen, wired station, surveyed plans, credentials and retained discoveries tested. Ten successive normal playthroughs unverified |
+| 12 Art, sound and narrative | Review | Local surface treatments, signs, room schedules, announcements and [record gate](validation/chronicle.txt). Evaluate live mix, time variants and human readability |
+| 13 Validation | In progress | [Test journal](Production.md) records scope, machine measurements and open risks |
+
+## Working order
+
+1. Use the supplied elevation data unmodified as the survey datum. Grade only selected cuts, embankments, reservoir, pads and transport alignments. Measure how much terrain changed.
+2. Fix the authored transport network and individual floor schedules. Generate repeatable structure from those decisions. Validate door and stair clearance, alternate routes and connection heights before spending the final asset budget.
+3. Prove the connected slice with the real player, thermal simulation, loot and raid outcome. Use a specific practical task at each stop. At D01 the shift ends at a leaking return manifold. B1 has a stalled maintenance transfer. B3 has just completed the same transfer automatically.
+4. Extend validated construction and systems through the remaining sectors. Track mean, p95, p99, worst frame, load time, graphics memory, calls and primitives on fixed views. Use release targets in §29 separately from observations on the local GPU. Keep unrelated active zones and defaults stable.

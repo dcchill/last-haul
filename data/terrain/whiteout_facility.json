@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "stable":     {"weight": 28, "heating": 0.95, "lights": 0.95, "lift": true,  "cable": 0.76, "surveillance": 0.96, "disabled": []},
+    "partial":    {"weight": 36, "heating": 0.70, "lights": 0.74, "lift": true,  "cable": 0.35, "surveillance": 0.65, "disabled": ["F", "G"]},
+    "emergency":  {"weight": 22, "heating": 0.44, "lights": 0.43, "lift": false, "cable": 0.00, "surveillance": 0.48, "disabled": ["A", "C", "F", "G"]},
+    "disruption": {"weight": 14, "heating": 0.16, "lights": 0.25, "lift": false, "cable": 0.00, "surveillance": 0.24, "disabled": ["A", "B", "C", "E", "F", "G", "H"]}
+  },
+  "duration": 3000,
+  "heat": {"shelter": 18, "unheated": -7, "plant": 12, "return": 38, "B1": 4, "B2": 9, "B3": 24},
+  "floors": {"B1": "Infrastructure", "B2": "Restricted research", "B3": "Computing"},
+  "weather": ["Clear", "Overcast", "Light snow", "Heavy snow", "Whiteout"]
+}

@@ -329,12 +329,19 @@ def process_wav(src, ops):
 # ------------------------------------------------------------------ build
 
 def main():
+	import whiteout
+	if len(sys.argv) == 3 and sys.argv[1] == "--whiteout":
+		whiteout.build(sys.argv[2], OUT_AUDIO, OUT_MANIFEST)
+		return
 	if len(sys.argv) != 2:
 		print(__doc__)
 		sys.exit(1)
 	src_root = sys.argv[1]
+	extra_credits, extra_cues = whiteout.read_existing(OUT_AUDIO, OUT_MANIFEST) if os.path.isfile(OUT_MANIFEST) and os.path.isfile(os.path.join(OUT_AUDIO, "CREDITS.md")) else ("", {})
 	if os.path.isdir(OUT_AUDIO):
 		for d in os.listdir(OUT_AUDIO):
+			if d == "whiteout":
+				continue
 			p = os.path.join(OUT_AUDIO, d)
 			if os.path.isdir(p):
 				shutil.rmtree(p)
@@ -356,10 +363,14 @@ def main():
 			files.append(res)
 			credits.append((cat + "/" + name, pack, rel))
 		manifest[cue] = {"files": files, "gain_db": gain, "loop": loop}
+	manifest.update(extra_cues)
 	with open(OUT_MANIFEST, "w", newline="\n") as f:
 		json.dump(manifest, f, indent="\t")
 		f.write("\n")
 	write_credits(credits)
+	if extra_credits:
+		with open(os.path.join(OUT_AUDIO, "CREDITS.md"), "a", newline="\n", encoding="utf-8") as f:
+			f.write(extra_credits)
 	print("built %d cues, %d clips" % (len(manifest), len(credits)))
 
 def write_credits(rows):

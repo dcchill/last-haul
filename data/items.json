@@ -399,6 +399,11 @@
       "consumable": {"energy": 15, "hydration": 25, "heat_kj": 32, "use_time": 3.0}
     },
 
+    "fot_storage1": {"name": "FOT Storage Mk 1", "short": "STO1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Expands local storage by 4 GB.", "field_module": {"slot": "storage", "tier": 1, "mb": 4096}},
+    "fot_storage2": {"name": "FOT Storage Mk 2", "short": "STO2", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 920, "rarity": "rare", "icon": "elec_board", "desc": "Adds 16 GB. Fit at the bunker.", "field_module": {"slot": "storage", "tier": 2, "mb": 16384, "major": true}},
+    "fot_positioning1": {"name": "FOT Positioning Mk 1", "short": "POS1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Receives compatible local positioning beacons.", "field_module": {"slot": "positioning", "tier": 1}},
+    "fot_communications1": {"name": "FOT Communications Mk 1", "short": "COM1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Extends wireless coverage by 35 percent.", "field_module": {"slot": "communications", "tier": 1, "gain": 1.35}},
+    "fot_interface1": {"name": "FOT Interface Mk 1", "short": "INT1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Connects to compatible sector equipment. Separate authorization required.", "field_module": {"slot": "interface", "tier": 1}},
     "elec_board": {
       "name": "Circuit Board", "short": "PCB", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 220, "rarity": "common",
       "desc": "Salvaged control board. The settlement uses them to repair equipment."

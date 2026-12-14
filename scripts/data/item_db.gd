@@ -39,6 +39,9 @@ func _ready() -> void:
 func load_data() -> void:
 	items = _read_json(ITEMS_PATH).get("items", {})
 	loot_tables = _read_json(LOOT_PATH).get("tables", {})
+	var borealis := _read_json("res://data/whiteout_items.json")
+	items.merge(borealis.get("items",{}))
+	loot_tables.merge(borealis.get("tables",{}))
 	stat_config = _read_json(ATTACHMENTS_PATH)
 	items.merge(stat_config.get("items", {}))
 	items.merge(SkillDB.book_items())

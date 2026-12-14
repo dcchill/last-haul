@@ -5,7 +5,7 @@ var t
 
 func _wait_raid(main: Node) -> Raid:
 	var start := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - start < 60000:
+	while Time.get_ticks_msec() - start < maxi(60000, OS.get_environment("LH_RAID_LOAD_TIMEOUT_MS").to_int()):
 		await t.get_tree().process_frame
 		if main.current is Raid and main.current.started:
 			break
@@ -41,6 +41,7 @@ func test_three_raid_loop() -> void:
 		if not cc.grid.is_empty():
 			c = cc
 			break
+	r.player.global_position = c.global_position + Vector3(0,0,1)
 	c.interact(r.player)
 	t.check(r.inventory_ui.is_open, "searching opens the transfer UI")
 	r.inventory_ui.panel._take_all()

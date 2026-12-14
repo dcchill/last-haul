@@ -1,0 +1,45 @@
+{
+  "items": {
+    "wo_probe": {
+      "name": "Cold-room thermometer", "short": "THERM", "category": "valuable", "w": 1, "h": 1, "weight": 0.12, "value": 520, "rarity": "uncommon",
+      "desc": "Dual probe with a contact strip and an ambient sensor. Reports local temperatures to FIELD OS in Borealis.", "tags": ["electronics"]
+    },
+    "wo_employee": {
+      "name": "Borealis staff badge", "short": "STAFF", "category": "valuable", "w": 1, "h": 1, "weight": 0.03, "value": 380, "rarity": "uncommon",
+      "desc": "A resident's badge for staff rooms and stores. The apartment number has been rubbed off.", "tags": ["key"], "borealis": ["employee"]
+    },
+    "wo_pass": {
+      "name": "One-entry contractor slip", "short": "SLIP", "category": "valuable", "w": 1, "h": 1, "weight": 0.02, "value": 450, "rarity": "uncommon",
+      "desc": "Admits one contractor to a technical area. The reader retains the slip.", "tags": ["key"], "borealis": ["technical"], "single_entry": true
+    },
+    "wo_technical": {
+      "name": "Plant technician card", "short": "PLANT", "category": "valuable", "w": 1, "h": 1, "weight": 0.04, "value": 1350, "rarity": "rare",
+      "desc": "Shift engineer access to the exchange, maintenance and computing plant. Accepted at the D01 desk.", "tags": ["key"], "borealis": ["employee","technical"],
+      "field_access": {"sector":"D01","station":"Borealis/D01","level":1}
+    },
+    "wo_security": {
+      "name": "Borealis duty card", "short": "DUTY", "category": "valuable", "w": 1, "h": 1, "weight": 0.04, "value": 1850, "rarity": "rare",
+      "desc": "Duty officer access to the local security offices and equipment stores.", "tags":["key"], "borealis": ["employee","security"]
+    },
+    "wo_research": {
+      "name": "Research division pass", "short": "R&D", "category": "valuable", "w": 1, "h": 1, "weight": 0.04, "value": 2400, "rarity": "epic",
+      "desc": "The cold store audit stamp is two years out of date. Grants entry to restricted labs and research archives.", "tags":["key"], "borealis": ["employee","research"]
+    },
+    "wo_executive": {
+      "name": "Director's proximity fob", "short": "A01 FOB", "category": "valuable", "w": 1, "h": 1, "weight": 0.06, "value": 3300, "rarity": "epic",
+      "desc": "An unnumbered brass fob. Holds executive, staff and research permissions.", "tags":["key"], "borealis": ["employee","research","executive"]
+    },
+    "wo_memory": {
+      "name": "EIDOS memory cassette", "short": "EIDOS", "category": "electronics", "w": 2, "h": 1, "weight": 0.54, "value": 4450, "rarity": "epic",
+      "desc": "Sealed replacement module from the running reserve. The last inventory check happened after the evacuation."
+    },
+    "wo_ledger": {
+      "name": "Classified transfer ledger", "short": "LEDGER", "category": "valuable", "w": 2, "h": 2, "weight": 0.37, "value": 5100, "rarity": "epic",
+      "desc": "Signed movement orders. Several patient entries have the same time and different destinations."
+    }
+  },
+  "tables": {
+    "wo_compute": {"rolls":[2,3],"grid":[5,4],"search":3.25,"entries":[["wo_memory",6,1,1],["elec_drive",9,1,1],["elec_board",14,1,2],["fot_storage2",1,1,1]]},
+    "wo_restricted": {"rolls":[2,3],"grid":[5,4],"search":3.8,"entries":[["wo_ledger",5,1,1],["elec_drive",12,1,2],["val_shard",3,1,1],["elec_scanner",4,1,1]]}
+  }
+}

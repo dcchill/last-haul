@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="B2-07" type="Node3D"]
+script = ExtResource("1_block")
+map_title = ""
+footprint = Rect2(-19.5, -23.0, 39, 46)
+code = "B2-07"
+
+[node name="L1_01_Observation_3" type="Node3D" parent="."]
+position = Vector3(-14.0696, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(10.2007, 16.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_02_Watch" type="Node3D" parent="."]
+position = Vector3(-5.4446, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(6.7293, 16.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Treatment_3" type="Node3D" parent="."]
+position = Vector3(-14.5889, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(9.1621, 12.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_04_Office" type="Node3D" parent="."]
+position = Vector3(-5.9639, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(7.7679, 12.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_05_Recovery" type="Node3D" parent="."]
+position = Vector3(6.7464, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(9.3329, 16.5900)
+recipe = "ward"
+thermal_kind = "room"
+
+[node name="L1_06_Nurse" type="Node3D" parent="."]
+position = Vector3(15.3714, 0.000, -14.3750)
+script = ExtResource("2_room")
+size = Vector2(7.5971, 16.5900)
+recipe = "nurse"
+thermal_kind = "room"
+
+[node name="L1_07_Treatment_4" type="Node3D" parent="."]
+position = Vector3(7.4903, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(10.8206, 12.5900)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_08_Reports" type="Node3D" parent="."]
+position = Vector3(16.1153, 0.000, 16.3750)
+script = ExtResource("2_room")
+size = Vector2(6.1094, 12.5900)
+recipe = "office_cell"
+thermal_kind = "room"

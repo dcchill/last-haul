@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/whiteout/block.gd" id="1_block"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="2_room"]
+
+[node name="G05" type="Node3D"]
+script = ExtResource("1_block")
+map_title = "G05  Waste processing"
+footprint = Rect2(-10.0, -7.5, 20, 15)
+code = "G05"
+
+[node name="L1_01_Sorting" type="Node3D" parent="."]
+position = Vector3(-5.7500, 0.000, -4.5000)
+script = ExtResource("2_room")
+size = Vector2(7.8400, 5.3400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_02_Compactor" type="Node3D" parent="."]
+position = Vector3(5.7500, 0.000, -4.5000)
+script = ExtResource("2_room")
+size = Vector2(7.8400, 5.3400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_03_Waste" type="Node3D" parent="."]
+position = Vector3(-7.3150, 0.000, 4.5000)
+script = ExtResource("2_room")
+size = Vector2(4.7100, 5.3400)
+recipe = "office_cell"
+thermal_kind = "room"
+
+[node name="L1_04_WC" type="Node3D" parent="."]
+position = Vector3(-3.3150, 0.000, 4.5000)
+script = ExtResource("2_room")
+size = Vector2(2.9700, 5.3400)
+recipe = "restroom"
+thermal_kind = "room"
+
+[node name="L1_05_Transfer" type="Node3D" parent="."]
+position = Vector3(5.7500, 0.000, 4.5000)
+script = ExtResource("2_room")
+size = Vector2(7.8400, 5.3400)
+recipe = "office_cell"
+thermal_kind = "room"

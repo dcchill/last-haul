@@ -173,13 +173,39 @@ func review() -> void:
 		return
 	await measure(args[1])
 	if raid.inventory_ui != null:
-		raid.inventory_ui._set_open(true)
+		if not raid.inventory_ui.open("Inventory"):
+			push_error("Inventory failed to open for review")
+			get_tree().quit(1)
+			return
 		raid.inventory_ui.panel.rebuild()
-		await settle(12)
+		# A fixed frame count can miss the equipped item on faster presets.
+		var deadline := Time.get_ticks_msec() + 5000
+		while raid.inventory_ui.fraction < 1.0 and Time.get_ticks_msec() < deadline:
+			await get_tree().process_frame
+		if not raid.inventory_ui.is_open or raid.inventory_ui.fraction < 1.0:
+			push_error("Inventory capture did not reach the open pose")
+			get_tree().quit(1)
+			return
+		await settle(2)
+		print("CAMERA inventory verified")
 		save(folder,"inventory")
 		raid.inventory_ui._set_open(false)
+		# The closing animation restores the camera saved when inventory opened.
+		# Let it finish before selecting a different camera for these two frames.
+		deadline = Time.get_ticks_msec() + 5000
+		while raid.player.tablet_active and Time.get_ticks_msec() < deadline:
+			await get_tree().process_frame
+		if raid.player.tablet_active:
+			push_error("Inventory did not release the review camera")
+			get_tree().quit(1)
+			return
 	raid.player.view.set_third_person(true)
 	await settle(45)
+	if get_viewport().get_camera_3d() != raid.player.view.chase or raid.player.weapons.viewmodel.is_visible_in_tree():
+		push_error("Chase capture still shows the first-person model")
+		get_tree().quit(1)
+		return
+	print("CAMERA chase verified")
 	save(folder,"third")
 	var side := Camera3D.new()
 	add_child(side)
@@ -190,6 +216,11 @@ func review() -> void:
 	side.fov = 42
 	side.make_current()
 	await settle(25)
+	if get_viewport().get_camera_3d() != side or raid.player.weapons.viewmodel.is_visible_in_tree():
+		push_error("Profile capture still shows the first-person model")
+		get_tree().quit(1)
+		return
+	print("CAMERA profile verified")
 	save(folder,"profile")
 	side.queue_free()
 	raid.player.view.set_third_person(false)
