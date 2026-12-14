@@ -6,11 +6,12 @@ description: Use when the user wants to modify, naturalize, validate or
 name: map-room-forge
 ---
 
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
+
 # Map Room Forge
 
 Turn grey, interchangeable rooms into places with a reason to exist,
-somewhere to hide, and signs of use. Built for a low-poly PSX
-looter-shooter in Godot 4.
+somewhere to hide, and signs of use. Match the approved Woodlands office for fabrication, scale, motivated practical lights and restrained storytelling.
 
 ## The standard every room meets
 
@@ -31,10 +32,10 @@ looter-shooter in Godot 4.
     before using it. It is off unless the user asks (`--elevation`, or
     `"elevation": true` on a room).
 
-In a room migrated to the new art look (`.claude/skills/last-haul-maps/references/realism_areas.md`),
-the same standard holds: built cover stays the gameplay cover, kit props from KitDresser are
-dressing that must not block doors (1.3 m clear) or aisles (0.6 m), and "signs of use" come
-from the room's finish, its damaged variants and the abandoned story rules, not from new decals.
+For rooms using the [existing kit generator](../last-haul-maps/references/realism_areas.md),
+keep built cover as gameplay cover. KitDresser props must leave doors (1.3 m)
+and aisles (0.6 m) clear. Tell the room's story through finishes, damage
+variants and placement within the generator's existing decal budget.
 
 Numbers behind these are in `references/metrics.md`. Archetypes and how
 to design a new one are in `references/archetypes.md`. Naturalizing is
@@ -267,7 +268,7 @@ godot --headless --path <project> -s <skill>/scripts/apply_rooms.gd -- res://map
 
 `props.json` maps prop names to the user's scenes. Unmapped props become
 coloured grey boxes with collision, so the layout is playable before art
-exists. For missing models, use the `lowpoly-props-godot` skill with the
+exists. For missing models, use the `last-haul-props` skill with the
 sizes in `scripts/archetypes.py`. The mapped scene should have its
 origin at bottom centre and match that footprint; re-export and validate
 afterwards to confirm.

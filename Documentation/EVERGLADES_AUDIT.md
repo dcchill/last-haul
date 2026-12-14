@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Everglades audit
 
 Audit date: **2026-12-07**. Consolidation only; no terrain, layout, asset or

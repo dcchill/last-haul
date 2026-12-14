@@ -1,6 +1,6 @@
 # Asset pipeline
 
-The required path for every new or replacement asset. Standards: [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md). Gate: [quality checklist](QUALITY_CHECKLIST.md). Record: [catalog](ASSET_ACQUISITION_CATALOG.xlsx).
+Apply the [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) to every new or replacement asset. Select comparable [Woodlands views](../Woodlands/README.md) and use the [quality checklist](QUALITY_CHECKLIST.md) before integration.
 
 **Rule: search before you make. No licence record, no download.** A freely downloadable asset doesn't permit commercial use unless its licence says so. Don't take an inconsistent asset to save modeling time.
 
@@ -9,13 +9,13 @@ The required path for every new or replacement asset. Standards: [art bible](../
 | # | Step | Do | Done when |
 |---|---|---|---|
 | 1 | Identify the requirement | Name, class, dimensions, where it's used, gameplay role (cover, container, decoration), what it replaces | A catalog row or research-gap row exists |
-| 2 | Search the project | `python tools/assets/find_asset.py <words>` searches the kit, `data/props.json`, `data/modular_props.json`, the [audit](EXISTING_ASSET_AUDIT.csv) and the catalog (earlier research, rejected rows, research gaps). Open [docs/props.md](../../docs/props.md) or [modular_props.md](../../docs/modular_props.md) only for a row it finds | Reuse, upgrade, or "nothing suitable" |
+| 2 | Search the project | Use `python tools/assets/find_asset.py <words>`, the [registry](../props.md), [modular guide](../modular_props.md), [audit](EXISTING_ASSET_AUDIT.csv) and catalog. Check the closest deployed assets. | Reuse, upgrade or document the gap |
 | 3 | Search free libraries | Sources below, in order | Candidates added as `Discovered` |
 | 4 | Verify the licence | On the asset's own page, today. Record licence, creator, URL, attribution text, check date | Passes the table below, or `Rejected` with reason |
 | 5 | Evaluate | Score the criteria below | `Approved`, `Adaptation Required` or `Rejected` |
-| 6 | Adapt | Download to staging, clean, rescale, repivot, simplify to the low-poly style (retopologize or decimate), rebake, repack maps, map to our families | Source changes listed in the catalog |
-| 7 | Create only if needed | Original work in the project's scripted Blender pipeline | The research-gap row says why nothing fitted |
-| 8 | Apply material standards | Map to `Mats` families; unique maps only where allowed | Within slot and texture budgets |
+| 6 | Adapt | Stage, clean, scale, repivot and preserve the silhouette. Retopologize, rebake and pack maps where the measured use warrants it. | Changes listed in the catalog |
+| 7 | Create where needed | Use suitable authored, scripted Blender or procedural Godot geometry. Preserve reproducible sources. | Record the reason and source |
+| 8 | Apply material standards | Use shared physical families, compatible authored PBR maps or purpose-built shaders. | Detail and memory fit the intended view |
 | 9 | Validate geometry and scale | Dimensions against real ones and a 1.8 m reference; budgets; checks | Checklist sections A–C pass |
 | 10 | Integrate into Godot | Place files, import, register, collide, credit | Spawns by key; tests pass |
 | 11 | Validate performance and look | In a zone, under the lighting test conditions, with measurements | Checklist sections D–F pass |
@@ -61,13 +61,13 @@ Score 0 (fails), 1 (needs work), 2 (good). Any 0 on licence, style or scale-fix 
 
 | Criterion | Question |
 |---|---|
-| Style fit | Do silhouette and density suit Stylized Low-Poly Realism at gameplay distance? |
-| Geometry and topology | Clean, in or near budget, deforms if it must? |
+| Style fit | Does the asset match Woodlands in believable scale, material response, construction and atmosphere? |
+| Geometry and topology | Does the silhouette hold at play distance, including animation and LOD changes? |
 | Scale and proportions | Real dimensions, or fixable by uniform scale? |
 | Materials | PBR set, separable, mappable to our families? |
-| Texture resolution | Enough at target texel density? |
+| Texture resolution | Does detail match adjacent surfaces at the closest view without shimmer in motion? |
 | Godot compatibility | glTF or convertible; no unsupported shader tricks? |
-| Performance | Slots, triangles, transparency within budget? |
+| Performance | Do instances, draw calls, shadows, texture memory and overdraw fit the measured scene? |
 | Modification effort | Under half the effort of making it? |
 
 ## Catalog use
@@ -108,8 +108,8 @@ Existing pipelines keep their folders (`assets/textures`, `assets/props`, `asset
 ## Blender
 
 - Blender 4.5.17 is what the prop revamp uses. Run headless with `--factory-startup`; the build scripts clear the open scene.
-- Work in metres; apply transforms; set the pivot per [geometry standards](../ArtDirection/GEOMETRY_STANDARDS.md#5-scale-frame-and-naming-decided-existing-conventions).
-- Name materials after `Mats` keys so the game supplies textures, as `propkit.py` does.
+- Work in metres, apply transforms and set the pivot per [geometry standards](../ArtDirection/GEOMETRY_STANDARDS.md#construction).
+- Match the receiving importer. Preserve named material slots for key-based assets and authored maps for UV-textured models.
 - Author in the game's frame; the exporter converts axes.
 - Export GLB: UVs, normals, tangents, no cameras or lights. `project.godot` disables direct `.blend` import; keep it that way.
 - Adapt third-party models with a script where the steps repeat. For realism assets use [fetch_polyhaven.py](../../tools/kit/fetch_polyhaven.py) and [adapt.py](../../tools/kit/blender/adapt.py), which write licence and credit files. The older [polyhaven_models.py](../../tools/polyhaven_models.py) still serves the current props. Catalog rows are still edited by hand.
@@ -118,12 +118,12 @@ Existing pipelines keep their folders (`assets/textures`, `assets/props`, `asset
 
 1. Place files, then `godot --headless --path . --import`.
 2. Textures: VRAM compressed, mipmaps on, normal maps flagged. Don't reuse the palette-swatch import settings.
-3. GLB: mesh LOD generation on; no embedded lights or cameras; extract and remap materials to `Mats`.
+3. For GLB assets verify mesh LOD, UVs, tangents, normals, materials and scale. Exclude unused lights and cameras. Remap only where the consuming path requires it.
 4. Register by key in the existing data (`data/prop_models.json` is written by the Blender build; `data/props.json` by `build_registry.py`; never hand-edit generated files).
 5. Collision boxes, surface type, penetration values; keep the old footprint when replacing.
 6. Keys, item ids and container loot tables don't change when art changes.
 7. Re-bake item icons after changing an item model, then import.
-8. Bump `Zone.GEOMETRY_VERSION` after geometry changes.
+8. Invalidate affected navigation caches when changing baked collision or walkable geometry. Follow the target zone's versioning contract.
 9. Run `check_compile.gd`, then the relevant test suites (`props`, `modular_props`, `map_scene`, `layouts`, `raid`).
 
 ## Commands (built in Phase 2)
@@ -171,20 +171,8 @@ python tools/assets/check_catalog.py
 | Export and import | GLB, then `--import`. No per-asset editor steps |
 | Validation | Blender build fails on floating parts, coplanar faces and budgets; `test_kit.gd` checks the imported result |
 
-## Production skills (updated in Phase 5)
+## Production workflows
 
-The skills now carry the new look; this folder stays the authority for its numbers.
+Start every brief and generated prompt with the [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and relevant [approved frames](../Woodlands/README.md). Use the repository skills for maps, level design, terrain, buildings, rooms, props, people and generated assets. The underlying tools may have older class limits, slot restrictions or specialized importers. Check these interfaces before export. Their defaults do not set the visual direction.
 
-| Skill | State |
-|---|---|
-| `last-haul-props` (new, in the repository) | Hard props, furniture, fixtures and kit modules: find_asset first, reuse, rematerial, adapt or original; components and families; checks; KitLib, MapKit and KitDresser. Replaces the user-level `lowpoly-props-godot` for this project |
-| `last-haul-maps` | Two looks during the transition; `references/realism_areas.md` says how a migrated room is built, its standards, budgets and validation. `check_look.py` still encodes the old look (noted there) |
-| `last-haul-level-generation` | Kit-aware storey heights, ceiling void, openings and service routes for migrated areas |
-| `map-room-forge` | Built cover stays cover; kit dressing keeps door and aisle clearance; story from finish and variants, not decals |
-| `environment-naturalization` | PBR ground families and blends in migrated areas |
-| `last-haul-humans` | Unchanged until humans migrate; what to keep and what to replace is noted |
-| User-level `lowpoly-gun-godot`, `lowpoly-humans-godot`, `lowpoly-organics-godot` (outside this repository) | Not changed; weapons, humans and organics migrate later (plan groups 4, 6-8) |
-
-Every production skill runs steps 1-5 before modelling (`find_asset.py` first), reads only the rows and sections it needs ([AI usage](AI_USAGE.md)), records what it adds, and keeps modular and procedural construction as the default.
-
-AI-assisted modeling output passes the same steps: simplify to the style, map to families, record model licence and input origin, run the checklist.
+For a repeatable processing example see [the Woodlands texture script](../../tools/maps/woodlands/canopy.py) and [license register](../../assets/terrain/cove/CREDITS.md). For generated assets also record model, input origin, rights and adaptation. See [AI usage](AI_USAGE.md).

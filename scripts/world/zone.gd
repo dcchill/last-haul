@@ -7,7 +7,7 @@ extends Node3D
 ## Coordinates: x = east, -z = north, meters. Ground at y = 0.
 
 ## Bump when geometry changes so cached navigation is rebuilt.
-const GEOMETRY_VERSION := 28
+const GEOMETRY_VERSION := 29
 ## Draw range for containers inside buildings.
 const INDOOR_RANGE := 60.0
 ## Render layer (bit) infected meshes are moved to so story decals leave them alone.
@@ -288,8 +288,7 @@ func loose(parent: Node3D, pos: Vector3, what: String, chance := 1.0) -> void:
 	li.setup(s)
 	for m in li.find_children("*", "GeometryInstance3D", true, false):
 		var g := m as GeometryInstance3D
-		g.visibility_range_end = 45.0
-		g.visibility_range_end_margin = 4.0
+		DistanceFade.settle(g, 45.0, 5.0)
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func record_at(parent: Node3D, xf: Transform3D, id: String, model := "paper") -> void:

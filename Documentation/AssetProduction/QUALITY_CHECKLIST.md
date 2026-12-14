@@ -1,6 +1,6 @@
 # Quality checklist
 
-Run before marking an asset or area `Integrated`. Every item is pass, fail or not applicable. A fail blocks unless a note says why it's accepted.
+Use for every new or revised asset or area. Compare with [the art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and the closest [approved Woodlands views](../Woodlands/README.md). Record pass, fail or inapplicable with evidence. Identify unresolved checks before integration.
 
 ## A. Source and licence
 
@@ -17,17 +17,18 @@ Run before marking an asset or area `Integrated`. Every item is pass, fail or no
 - [ ] Origin, facing and wall-back follow the convention
 - [ ] No floating or interpenetrating parts; construction makes sense
 - [ ] No coplanar faces in different materials (2 mm)
-- [ ] Silhouette is clear; chamfers or sharp edges chosen deliberately; facets read as intentional at 1.5 m
-- [ ] Detail that doesn't affect silhouette, shadow or gameplay is in materials, not triangles
+- [ ] For built assets and props, compare the approach and nearest playable view with the revised [Station 07 gallery](../Woodlands/station07/README.md). Check visible joins, hardware, material differences and localized wear.
+- [ ] Silhouette, thickness, shading and edge detail hold up at the nearest gameplay distance.
+- [ ] Geometry supports recognizable construction, articulation, shadows or gameplay. Fine surface detail uses suitable maps.
 
 ## C. Geometry and materials
 
-- [ ] Triangles and material slots within the class budget
-- [ ] UVs present; tangents if normal-mapped
+- [ ] Geometry, material slots, overdraw and LOD choices reflect frequency and screen coverage. Verify applicable tool constraints.
+- [ ] Verify UV density and tangents or equivalent shader projection and normal handling.
 - [ ] LOD or visibility range set
 - [ ] Materials use shared families where possible
-- [ ] Texture sizes and texel density within the standard
-- [ ] Albedo in range with no baked light; metallic is 0 or 1; normals are OpenGL
+- [ ] Texture resolution, filtering, mipmaps and compression preserve detail and foliage coverage in motion.
+- [ ] Albedo excludes directional light. Check roughness, conductor and dielectric response, OpenGL normals and packed channels.
 - [ ] Wear has a physical cause and varies roughness
 - [ ] Detail stays calm at 5 m: no noise, crawl or sparkle
 
@@ -42,7 +43,7 @@ Run before marking an asset or area `Integrated`. Every item is pass, fail or no
 
 ## E. Look, in engine
 
-Capture each and compare with neighbours:
+Capture matched Godot views before and after. Compare the revised frame with Woodlands and its local neighbors. Include applicable conditions below.
 
 - [ ] Neutral studio light
 - [ ] Overcast day outdoors, or practicals indoors
@@ -52,21 +53,24 @@ Capture each and compare with neighbours:
 - [ ] Post-processing off (`X`)
 - [ ] Readable silhouette at engagement distance
 - [ ] Consistent density, value, palette and wear with its surroundings
-- [ ] Rooms: function, occupant and event are legible
+- [ ] Construction, routes, occupants and the event that interrupted the place are legible.
+- [ ] Vegetation follows habitat, clearings and disturbance. Inspect ground transitions, road edges, banks, distant silhouettes and tile boundaries.
+- [ ] Contamination has a source and stays localized. Check priority gameplay cues and HUD contrast.
+- [ ] A player can read the scene without forced retro effects, exaggerated color grading or artificial darkness.
 
 ## F. Performance and tests
 
 - [ ] Draw calls and primitives measured before and after in a fixed view
-- [ ] Within the [frame budgets](../ArtDirection/PERFORMANCE_STANDARDS.md#2-frame-budgets)
+- [ ] Compare CPU and GPU cost, p95/p99, worst frames, graphics memory and load time against the [performance targets](../ArtDirection/PERFORMANCE_STANDARDS.md#targets) in equivalent conditions.
 - [ ] Repeats batched; no duplicate materials
 - [ ] `check_compile.gd` and the relevant test suites run, results recorded
-- [ ] `Zone.GEOMETRY_VERSION` bumped if geometry changed
+- [ ] Navigation caches refreshed where affected by geometry changes.
 
 ## G. Scorecard
 
-Score 0 (fails), 1 (needs work) or 2 (meets it), as defined in [art bible section 16](../ArtDirection/LAST_HAUL_ART_BIBLE.md#16-consistency-and-evaluation). Any 0 blocks.
+Score 0 for a failure, 1 for a documented issue and 2 for a pass. Any 0 blocks acceptance. Record exceptions and outstanding work.
 
-| Low-poly identity | Silhouette | Material quality | Surface detail | Lighting compatibility | Scale | Cohesion | Performance |
+| Grounded realism | Silhouette | Material quality | Surface detail | Lighting compatibility | Scale | Cohesion | Performance |
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 

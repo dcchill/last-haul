@@ -29,6 +29,7 @@ var machines: ThermalMachines
 var hud: Node
 var inventory_ui: Node
 var nav_regions: Array = []
+var routes := preload("res://scripts/raid/raid_routes.gd").new()
 var nav_ms := 0
 var debug_ai := false
 var finished := false
@@ -366,6 +367,8 @@ func _on_nav_ready() -> void:
 		if Time.get_ticks_msec() - sync_t0 > NAV_SYNC_TIMEOUT_MS:
 			push_warning("Navigation did not sync at the spawn in time; paths may fail.")
 			break
+	if zone is ZoneEverglades:
+		routes.index_tiles(map, nav_regions)
 	nav_ms = Time.get_ticks_msec() - _nav_t0
 	await _insert()
 
@@ -472,7 +475,7 @@ func spawn_collector(spawn: Dictionary) -> Scavenger:
 func _on_navmesh(spawn: Dictionary) -> Dictionary:
 	var resolved := spawn.duplicate()
 	var spawn_pos: Vector3 = resolved.get("pos", Vector3.ZERO)
-	var nav_pos := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, spawn_pos)
+	var nav_pos := routes.closest(get_world_3d().navigation_map, spawn_pos)
 	if spawn_pos.distance_to(nav_pos) < 4.0:
 		resolved["pos"] = nav_pos
 	return resolved

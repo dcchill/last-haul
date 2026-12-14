@@ -1,5 +1,7 @@
 # Weapon models
 
+> This document describes existing assets and implementation choices. For new visual work use the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and the approved Woodlands reference.
+
 Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppressors, bipods, lights or foregrips. The modular M4 and M16 (`ar15/`, below) are the exception: they take parts. Except for those, the AK-47 and the UMP-45 (`smg`), each one is a cmodel remake (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) of a gun from Quaternius' *Ultimate Gun Pack*, which is CC0 1.0 (public domain, no attribution required). The pack is at https://quaternius.itch.io/50-lowpoly-guns and https://opengameart.org/content/low-poly-guns-pack. Attachments are stripped from the source in 3D before the remake (`--accessories`), and the remake is matched back to the bare source. The in-game names stay fictional.
 
 | `model` | Game weapon | CC0 source | cmodel output | Length | Sights |
@@ -105,7 +107,7 @@ The Collector's rifle, built like the AR-15 by [tools/weapons/galil/build_galil.
 blender -b --factory-startup -P tools/weapons/galil/build_galil.py -- --game assets/weapons/galil
 ```
 
-The plain rifle has the wood handguard and folding stock. The modern handguard (it opens an under rail) and modern stock are boss drops: no loot table or vendor has them, and `rifle_galil` is `boss_only`, so no ordinary scav is handed one. See [docs/development/Collector Boss](../../docs/development/Collector%20Boss/COLLECTOR_BOSS.md).
+The plain rifle has the wood handguard and folding stock. The modern handguard (it opens an under rail) and modern stock are boss drops: no loot table or vendor has them, and `rifle_galil` is `boss_only`, so no ordinary scav is handed one. See [docs/development/Collector Boss](../../Documentation/development/Collector%20Boss/COLLECTOR_BOSS.md).
 
 ## The M-77 Parallax (`parallax`)
 

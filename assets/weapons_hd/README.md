@@ -1,5 +1,7 @@
 # HD weapon models (experimental)
 
+> This document describes existing assets and implementation choices. For new visual work use the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and the approved Woodlands reference.
+
 High-detail remakes of the bare CC0 guns in `assets/weapons/`, made with the hymodel pipeline (Hunyuan3D 2.1 for
 shape and PBR paint, Qwen-Image-Edit-2511 for the concept). The low-poly set stays the default. Turn the HD set
 on with **Settings → HD weapon models (experimental)** (`hd_weapons` in `user://settings.cfg`). Weapons that have

@@ -197,7 +197,7 @@ func test_models() -> void:
 		for mi in w.find_children("*", "MeshInstance3D", true, false):
 			for i in mi.mesh.get_surface_count():
 				tris += mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX].size() / 3
-		t.check(tris >= 1500 and tris <= 3000, "%s tri budget (%d)" % [id, tris])
+		t.check(tris >= 25000 and tris <= 60000, "%s tri budget (%d)" % [id, tris])
 		w.free()
 	var m4 := WeaponModels.build_stack(ItemStack.create("rifle_m4_carbine"))
 	var box := _aabb(m4)

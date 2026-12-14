@@ -1,13 +1,6 @@
-# Realism areas (art transition)
+# Existing kit and realism pass
 
-The game is migrating, area by area, from the PS2 look this skill was written for to
-**Stylized Low-Poly Realism** (`Documentation/`, start at its README). An area is either
-wholly migrated or not: never scatter new-look pieces into an old room. The first migrated
-area was the Eidolon R&D ground floor (wet lab, locker corridor, review room, loading dock),
-built by the Eidolon generator's realism pass, `tools/maps/eidolon/realism.gd`. In Phase 6 the
-whole of R&D, HQ, Security Operations and the stair head followed. The substructure (flooded,
-nest and core rooms) stays legacy until it has a contaminated finish; the other three zones are
-legacy. Status of everything: `Documentation/MIGRATION_TRACKER.csv`.
+Use [the current art bible](../../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [Woodlands captures](../../../../Documentation/Woodlands/README.md) for visual decisions. These instructions document the older Eidolon kit generator. Follow the target map's actual data and import requirements. The settings below are specific to that kit.
 
 ## Migrating a whole building: `"realism": "auto"`
 
@@ -65,7 +58,7 @@ Numbers from `Documentation/ArtDirection/GEOMETRY_STANDARDS.md` and the kit; che
 - **Furniture.** Deep props only against walls in rooms wide enough; floor props keep a 0.6 m
   aisle and 1.3 m from doorways (KitDresser). Gameplay cover stays the built cover (`w:`, `p:`).
 - **Storytelling.** Each room answers: what was it for, who used it, what happened, what is
-  left (art bible section 11). The abandoned story rules (carts and crates pushed about,
+  left. The abandoned story rules (carts and crates pushed about,
   damaged variants, dropped ceiling tiles, leaks) carry "what happened"; the room's own
   furniture carries "what was it for".
 - **Clearance.** Map QA must stay clean: kit props add collision, and KitDresser keeps doors

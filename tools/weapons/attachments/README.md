@@ -1,10 +1,10 @@
-﻿# Attachment production
+# Attachment production
 
 The 62 requested entries are tracked in [the manifest](../../../assets/weapons/attachments/manifest.json). The manifest is read by the development showroom and production tools.
 
 ## Visual references and existing assets
 
-The [v4 art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) governs style. For the catalog, the supplied brief and existing Last Haul assets are the reference set. Silhouette variations are original art interpretations. Use the default low-poly hosts.
+The [current art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) governs style. For the catalog, the supplied brief and existing Last Haul assets are the reference set. Silhouette variations are original art interpretations. Use the default low-poly hosts.
 
 | Host | Production reference | Visual notes |
 |---|---|---|
@@ -47,4 +47,3 @@ On Windows, `review_batch.ps1` runs clay or final review for one batch. After vi
 ./tools/weapons/attachments/review_batch.ps1 -Batch A -Stage export -Blender 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
 python tools/weapons/attachments/record_review.py A .tmp/attachment-validate-A.log
 ```
-

@@ -20,7 +20,7 @@ Randomness alone reads as noise. Add cause:
 - **Rhythm breaks**: in a row of five lockers, leave one open, one fallen, one gap
 - **Restraint**: keep one clean surface so the mess reads
 
-Keep machinery, built-ins and anything bolted down square. In a PSX style, large silhouettes matter more than tiny clutter, and every extra node costs draw calls.
+Keep machinery and built-ins aligned with their supports. Match the [Woodlands interior](../../../../Documentation/Woodlands/station07/after-office.jpg) for use, scale and clutter. Keep circulation clear and batch repeated details.
 
 ## Check afterwards
 

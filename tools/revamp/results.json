@@ -1,0 +1,7104 @@
+{
+ "ammo_box": {
+  "desc": "Belted-ammunition can, lid sprung open over brass.",
+  "dev_pct": [
+   -0.44,
+   -1.02,
+   -0.43
+  ],
+  "envelope": [
+   [
+    -0.178249999880791,
+    -0.0977500006556511,
+    0.0
+   ],
+   [
+    0.181125000119209,
+    0.0977500006556511,
+    0.242608457803726
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.1815,
+   0.0967,
+   0.2416
+  ],
+  "micro": "hard",
+  "min": [
+   -0.1763,
+   -0.0967,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "ammo_box",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.1765,
+     0.0938,
+     0.2171
+    ],
+    "min": [
+     -0.1763,
+     -0.0938,
+     0.0
+    ],
+    "tris": 2962
+   },
+   "Lid": {
+    "max": [
+     0.1815,
+     0.0967,
+     0.2416
+    ],
+    "min": [
+     -0.1725,
+     -0.0967,
+     0.1294
+    ],
+    "tris": 766
+   }
+  },
+  "replaces": "prop:ammo_box",
+  "spill_mm": [
+   0.4,
+   -1.0,
+   0.0
+  ],
+  "texels_per_m": 968,
+  "texture": 1024,
+  "tris": 3728,
+  "uv_fill": 0.754
+ },
+ "ammo_pallet": {
+  "desc": "Palletised ammunition cans, forty-five to a load, strapped; two opened on top.",
+  "dev_pct": [
+   0.12,
+   0.0,
+   -0.78
+  ],
+  "envelope": [
+   [
+    -0.600000023841858,
+    -0.5,
+    0.0
+   ],
+   [
+    0.600000023841858,
+    0.5,
+    0.990000009536743
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.6006,
+   0.5,
+   0.9816
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6008,
+   -0.5,
+   -0.0007
+  ],
+  "moving": [
+   "Lid02",
+   "Lid21"
+  ],
+  "name": "ammo_pallet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6006,
+     0.5,
+     0.9813
+    ],
+    "min": [
+     -0.6008,
+     -0.5,
+     -0.0007
+    ],
+    "tris": 34849
+   },
+   "Lid02": {
+    "max": [
+     -0.1963,
+     0.0931,
+     0.9816
+    ],
+    "min": [
+     -0.5553,
+     -0.093,
+     0.8565
+    ],
+    "tris": 766
+   },
+   "Lid21": {
+    "max": [
+     0.5636,
+     -0.0958,
+     0.9816
+    ],
+    "min": [
+     0.2034,
+     -0.2859,
+     0.8565
+    ],
+    "tris": 766
+   }
+  },
+  "replaces": "prop:ammo_pallet",
+  "spill_mm": [
+   0.8,
+   0.0,
+   0.7
+  ],
+  "texels_per_m": 355,
+  "texture": 2048,
+  "tris": 36381,
+  "uv_fill": 0.679
+ },
+ "backpack": {
+  "desc": "Field rucksack: lidded main sack, three pockets, strapped bedroll, padded harness.",
+  "dev_pct": [
+   -0.33,
+   -0.8,
+   -0.19
+  ],
+  "envelope": [
+   [
+    -0.223000004887581,
+    -0.140499964356422,
+    -0.0192403886467218
+   ],
+   [
+    0.223000004887581,
+    0.194106683135033,
+    0.589417219161987
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2215,
+   0.1954,
+   0.5851
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.223,
+   -0.1365,
+   -0.0224
+  ],
+  "moving": [
+   "Flap"
+  ],
+  "name": "backpack",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2215,
+     0.1954,
+     0.5408
+    ],
+    "min": [
+     -0.223,
+     -0.1365,
+     -0.0224
+    ],
+    "tris": 12450
+   },
+   "Flap": {
+    "max": [
+     0.1837,
+     0.1288,
+     0.5851
+    ],
+    "min": [
+     -0.1828,
+     -0.1245,
+     0.3892
+    ],
+    "tris": 1873
+   }
+  },
+  "replaces": "prop:backpack",
+  "spill_mm": [
+   0.0,
+   1.3,
+   3.2
+  ],
+  "texels_per_m": 725,
+  "texture": 1024,
+  "tris": 14323,
+  "uv_fill": 0.696
+ },
+ "barrel": {
+  "desc": "200-litre steel drum: rolled chimes, two hoops, bungs, hazard diamond, rust bitten in at the seams.",
+  "dev_pct": [
+   0.08,
+   0.08,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.289777755737305,
+    -0.289777755737305,
+    0.0
+   ],
+   [
+    0.289777755737305,
+    0.289777755737305,
+    0.899999976158142
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.29,
+   0.29,
+   0.9
+  ],
+  "micro": "hard",
+  "min": [
+   -0.29,
+   -0.29,
+   0.0
+  ],
+  "moving": [],
+  "name": "barrel",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.29,
+     0.29,
+     0.9
+    ],
+    "min": [
+     -0.29,
+     -0.29,
+     0.0
+    ],
+    "tris": 2692
+   }
+  },
+  "replaces": "prop:barrel",
+  "spill_mm": [
+   0.2,
+   0.2,
+   0.0
+  ],
+  "texels_per_m": 604,
+  "texture": 1024,
+  "tris": 2692,
+  "uv_fill": 0.667
+ },
+ "bathroom_cabinet": {
+  "desc": "Vanity unit: inset bowl in a moulded top, mixer, mirror with a lost corner, pipes and bottles behind the doors.",
+  "dev_pct": [
+   0.0,
+   0.95,
+   -0.0
+  ],
+  "envelope": [
+   [
+    -0.469999998807907,
+    -0.280000001192093,
+    0.0
+   ],
+   [
+    0.469999998807907,
+    0.260000020265579,
+    1.83000004291534
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.47,
+   0.26,
+   1.83
+  ],
+  "micro": "hard",
+  "min": [
+   -0.47,
+   -0.2851,
+   0.0
+  ],
+  "moving": [
+   "DoorL",
+   "DoorR"
+  ],
+  "name": "bathroom_cabinet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.47,
+     0.26,
+     1.83
+    ],
+    "min": [
+     -0.47,
+     -0.28,
+     0.0
+    ],
+    "tris": 5158
+   },
+   "DoorL": {
+    "max": [
+     -0.0015,
+     -0.2295,
+     0.832
+    ],
+    "min": [
+     -0.455,
+     -0.2851,
+     0.104
+    ],
+    "tris": 1446
+   },
+   "DoorR": {
+    "max": [
+     0.455,
+     -0.2295,
+     0.832
+    ],
+    "min": [
+     0.0015,
+     -0.2851,
+     0.104
+    ],
+    "tris": 1333
+   }
+  },
+  "replaces": "prop:bathroom_cabinet",
+  "spill_mm": [
+   0.0,
+   5.1,
+   0.0
+  ],
+  "texels_per_m": 568,
+  "texture": 2048,
+  "tris": 7937,
+  "uv_fill": 0.669
+ },
+ "bathroom_sink": {
+  "desc": "Pedestal basin: swept bowl and column, pillar taps, lime scale and a rust run from the cold side.",
+  "dev_pct": [
+   -0.0,
+   0.26,
+   -0.16
+  ],
+  "envelope": [
+   [
+    -0.28999999165535,
+    -0.224999994039536,
+    0.0
+   ],
+   [
+    0.28999999165535,
+    0.270759969949722,
+    0.981766998767853
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.29,
+   0.2721,
+   0.9802
+  ],
+  "micro": "hard",
+  "min": [
+   -0.29,
+   -0.225,
+   0.0
+  ],
+  "moving": [],
+  "name": "bathroom_sink",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.29,
+     0.2721,
+     0.9802
+    ],
+    "min": [
+     -0.29,
+     -0.225,
+     0.0
+    ],
+    "tris": 4728
+   }
+  },
+  "replaces": "prop:bathroom_sink",
+  "spill_mm": [
+   -0.0,
+   1.3,
+   0.0
+  ],
+  "texels_per_m": 840,
+  "texture": 1024,
+  "tris": 4728,
+  "uv_fill": 0.855
+ },
+ "bathtub": {
+  "desc": "Enamelled steel bath in a tiled surround: rolled rim, sloped back, brown tide line, mixer and hand shower.",
+  "dev_pct": [
+   0.0,
+   -0.0,
+   -0.84
+  ],
+  "envelope": [
+   [
+    -0.400000005960464,
+    -0.850000023841858,
+    0.0
+   ],
+   [
+    0.400000005960464,
+    0.850000023841858,
+    0.75
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.4,
+   0.85,
+   0.7457
+  ],
+  "micro": "hard",
+  "min": [
+   -0.4,
+   -0.85,
+   0.002
+  ],
+  "moving": [],
+  "name": "bathtub",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.4,
+     0.85,
+     0.7457
+    ],
+    "min": [
+     -0.4,
+     -0.85,
+     0.002
+    ],
+    "tris": 8589
+   }
+  },
+  "replaces": "prop:bathtub",
+  "spill_mm": [
+   0.0,
+   -0.0,
+   -2.0
+  ],
+  "texels_per_m": 601,
+  "texture": 2048,
+  "tris": 8589,
+  "uv_fill": 0.782
+ },
+ "bed_double": {
+  "desc": "Double bed left in a hurry: ticking mattress, two flattened pillows, banded blanket.",
+  "dev_pct": [
+   -0.12,
+   -0.76,
+   -0.0
+  ],
+  "envelope": [
+   [
+    -0.819999992847443,
+    -1.03888440132141,
+    0.0
+   ],
+   [
+    0.819999992847443,
+    1.04999995231628,
+    1.20000004768372
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.819,
+   1.049,
+   1.2
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.819,
+   -1.024,
+   0.0
+  ],
+  "moving": [],
+  "name": "bed_double",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.819,
+     1.049,
+     1.2
+    ],
+    "min": [
+     -0.819,
+     -1.024,
+     0.0
+    ],
+    "tris": 9168
+   }
+  },
+  "replaces": "prop:bed_double",
+  "spill_mm": [
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "texels_per_m": 430,
+  "texture": 2048,
+  "tris": 9168,
+  "uv_fill": 0.597
+ },
+ "bed_single": {
+  "desc": "Single bed with a green service blanket.",
+  "dev_pct": [
+   -0.19,
+   -0.1,
+   -0.0
+  ],
+  "envelope": [
+   [
+    -0.519999980926514,
+    -1.02499985694885,
+    0.0
+   ],
+   [
+    0.519999980926514,
+    1.04999995231628,
+    1.20000004768372
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.519,
+   1.049,
+   1.2
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.519,
+   -1.024,
+   0.0
+  ],
+  "moving": [],
+  "name": "bed_single",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.519,
+     1.049,
+     1.2
+    ],
+    "min": [
+     -0.519,
+     -1.024,
+     0.0
+    ],
+    "tris": 7399
+   }
+  },
+  "replaces": "prop:bed_single",
+  "spill_mm": [
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "texels_per_m": 496,
+  "texture": 2048,
+  "tris": 7399,
+  "uv_fill": 0.559
+ },
+ "bedroll": {
+  "desc": "Canvas bedroll with a blanket strapped on top: buckled leather, frayed ends.",
+  "dev_pct": [
+   -0.1,
+   -3.58,
+   -1.83
+  ],
+  "envelope": [
+   [
+    -0.417999982833862,
+    -0.157999977469444,
+    -0.000684425234794617
+   ],
+   [
+    0.417999982833862,
+    0.150684431195259,
+    0.375656843185425
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.4176,
+   0.1358,
+   0.3697
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.4176,
+   -0.1619,
+   0.0003
+  ],
+  "moving": [],
+  "name": "bedroll",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.4176,
+     0.1358,
+     0.3697
+    ],
+    "min": [
+     -0.4176,
+     -0.1619,
+     0.0003
+    ],
+    "tris": 6512
+   }
+  },
+  "replaces": "prop:bedroll",
+  "spill_mm": [
+   -0.4,
+   3.9,
+   -1.0
+  ],
+  "texels_per_m": 800,
+  "texture": 1024,
+  "tris": 6512,
+  "uv_fill": 0.689
+ },
+ "biohazard_bin": {
+  "desc": "Wheeled clinical-waste bin: moulded body, pedal linkage, red liner and trefoil.",
+  "dev_pct": [
+   0.0,
+   -2.12,
+   -0.22
+  ],
+  "envelope": [
+   [
+    -0.270000010728836,
+    -0.340130388736725,
+    0.0
+   ],
+   [
+    0.270000010728836,
+    0.313856422901154,
+    0.925999999046326
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.27,
+   0.301,
+   0.924
+  ],
+  "micro": "hard",
+  "min": [
+   -0.27,
+   -0.3391,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "biohazard_bin",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.258,
+     0.2985,
+     0.8729
+    ],
+    "min": [
+     -0.258,
+     -0.3391,
+     0.0
+    ],
+    "tris": 6342
+   },
+   "Lid": {
+    "max": [
+     0.27,
+     0.301,
+     0.924
+    ],
+    "min": [
+     -0.27,
+     -0.333,
+     0.82
+    ],
+    "tris": 704
+   }
+  },
+  "replaces": "prop:biohazard_bin",
+  "spill_mm": [
+   0.0,
+   -1.0,
+   0.0
+  ],
+  "texels_per_m": 430,
+  "texture": 1024,
+  "tris": 7046,
+  "uv_fill": 0.809
+ },
+ "body_bag": {
+  "desc": "Occupied remains pouch: coated fabric settled over the body, long zip, carry loops, toe tag.",
+  "dev_pct": [
+   -1.51,
+   -0.22,
+   0.27
+  ],
+  "envelope": [
+   [
+    -0.300000011920929,
+    -0.925000011920929,
+    0.00999999791383743
+   ],
+   [
+    0.300000011920929,
+    0.925000011920929,
+    0.260584592819214
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2966,
+   0.923,
+   0.2479
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2943,
+   -0.923,
+   -0.0034
+  ],
+  "moving": [],
+  "name": "body_bag",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2966,
+     0.923,
+     0.2479
+    ],
+    "min": [
+     -0.2943,
+     -0.923,
+     -0.0034
+    ],
+    "tris": 9942
+   }
+  },
+  "replaces": "prop:body_bag",
+  "spill_mm": [
+   -3.4,
+   -2.0,
+   13.4
+  ],
+  "texels_per_m": 494,
+  "texture": 1024,
+  "tris": 9942,
+  "uv_fill": 0.335
+ },
+ "bookshelf": {
+  "desc": "Open bookcase, five bays of slumped hardbacks, files and gaps where things were taken.",
+  "dev_pct": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.5,
+    -0.170000001788139,
+    0.0
+   ],
+   [
+    0.5,
+    0.170000001788139,
+    1.89999997615814
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.5,
+   0.17,
+   1.9
+  ],
+  "micro": "hard",
+  "min": [
+   -0.5,
+   -0.17,
+   0.0
+  ],
+  "moving": [],
+  "name": "bookshelf",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.5,
+     0.17,
+     1.9
+    ],
+    "min": [
+     -0.5,
+     -0.17,
+     0.0
+    ],
+    "tris": 8136
+   }
+  },
+  "replaces": "prop:bookshelf",
+  "spill_mm": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "texels_per_m": 353,
+  "texture": 2048,
+  "tris": 8136,
+  "uv_fill": 0.699
+ },
+ "boxes": {
+  "desc": "A removal pile: taped shippers, one burst and one open with its packing showing.",
+  "dev_pct": [
+   -0.79,
+   -3.51,
+   -0.54
+  ],
+  "envelope": [
+   [
+    -0.300000011920929,
+    -0.352732539176941,
+    0.0
+   ],
+   [
+    0.852732598781586,
+    0.25,
+    0.860000014305115
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.8495,
+   0.2493,
+   0.8517
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2941,
+   -0.3323,
+   -0.0036
+  ],
+  "moving": [],
+  "name": "boxes",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.8495,
+     0.2493,
+     0.8517
+    ],
+    "min": [
+     -0.2941,
+     -0.3323,
+     -0.0036
+    ],
+    "tris": 2587
+   }
+  },
+  "replaces": "prop:boxes",
+  "spill_mm": [
+   -3.2,
+   -0.7,
+   3.6
+  ],
+  "texels_per_m": 383,
+  "texture": 1024,
+  "tris": 2587,
+  "uv_fill": 0.666
+ },
+ "cable_bundle": {
+  "desc": "Salvaged extension leads: two thrown coils, an air line and a stripped plug.",
+  "dev_pct": [
+   -3.12,
+   -1.34,
+   -4.23
+  ],
+  "envelope": [
+   [
+    -0.490810871124268,
+    -0.287589490413666,
+    -0.00499999523162842
+   ],
+   [
+    0.543794751167297,
+    0.3171506524086,
+    0.204999998211861
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.5193,
+   0.3103,
+   0.1955
+  ],
+  "micro": "hard",
+  "min": [
+   -0.4831,
+   -0.2864,
+   -0.0056
+  ],
+  "moving": [],
+  "name": "cable_bundle",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.5193,
+     0.3103,
+     0.1955
+    ],
+    "min": [
+     -0.4831,
+     -0.2864,
+     -0.0056
+    ],
+    "tris": 8522
+   }
+  },
+  "replaces": "prop:cable_bundle",
+  "spill_mm": [
+   -7.8,
+   -1.2,
+   0.6
+  ],
+  "texels_per_m": 610,
+  "texture": 1024,
+  "tris": 8522,
+  "uv_fill": 0.528
+ },
+ "cable_spool": {
+  "desc": "Timber cable reel: boarded cheeks on tie rods, wound armoured cable, loose tail across the floor.",
+  "dev_pct": [
+   -0.85,
+   2.13,
+   0.16
+  ],
+  "envelope": [
+   [
+    -0.539431869983673,
+    -0.443474382162094,
+    0.00399999879300594
+   ],
+   [
+    1.15499997138977,
+    0.334000021219254,
+    1.0894318819046
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.1436,
+   0.3625,
+   1.083
+  ],
+  "micro": "hard",
+  "min": [
+   -0.5365,
+   -0.4316,
+   -0.0041
+  ],
+  "moving": [],
+  "name": "cable_spool",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.1436,
+     0.3625,
+     1.083
+    ],
+    "min": [
+     -0.5365,
+     -0.4316,
+     -0.0041
+    ],
+    "tris": 11516
+   }
+  },
+  "replaces": "prop:cable_spool",
+  "spill_mm": [
+   -2.9,
+   28.5,
+   8.1
+  ],
+  "texels_per_m": 523,
+  "texture": 2048,
+  "tris": 11516,
+  "uv_fill": 0.588
+ },
+ "chair": {
+  "desc": "Task chair: cracked arm pads, flattened foam, one lever, dust in the base.",
+  "dev_pct": [
+   -3.25,
+   -2.32,
+   3.19
+  ],
+  "envelope": [
+   [
+    -0.235341534018517,
+    -0.271231710910797,
+    0.0258775297552347
+   ],
+   [
+    0.282017469406128,
+    0.27093106508255,
+    1.02895867824554
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2643,
+   0.2789,
+   1.0355
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.2363,
+   -0.2507,
+   0.0004
+  ],
+  "moving": [],
+  "name": "chair",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2643,
+     0.2789,
+     1.0355
+    ],
+    "min": [
+     -0.2363,
+     -0.2507,
+     0.0004
+    ],
+    "tris": 7754
+   }
+  },
+  "replaces": "prop:chair",
+  "spill_mm": [
+   0.9,
+   8.0,
+   25.5
+  ],
+  "texels_per_m": 705,
+  "texture": 1024,
+  "tris": 7754,
+  "uv_fill": 0.677
+ },
+ "coffee_table": {
+  "desc": "Low oak table: bread-board ends, magazine shelf, ring stains, scattered papers.",
+  "dev_pct": [
+   -0.27,
+   -0.5,
+   0.24
+  ],
+  "envelope": [
+   [
+    -0.550000011920929,
+    -0.300000011920929,
+    0.0
+   ],
+   [
+    0.550000011920929,
+    0.300000011920929,
+    0.435000002384186
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.5485,
+   0.2985,
+   0.435
+  ],
+  "micro": "hard",
+  "min": [
+   -0.5485,
+   -0.2985,
+   -0.001
+  ],
+  "moving": [],
+  "name": "coffee_table",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.5485,
+     0.2985,
+     0.435
+    ],
+    "min": [
+     -0.5485,
+     -0.2985,
+     -0.001
+    ],
+    "tris": 1386
+   }
+  },
+  "replaces": "prop:coffee_table",
+  "spill_mm": [
+   -1.5,
+   -1.5,
+   1.0
+  ],
+  "texels_per_m": 471,
+  "texture": 1024,
+  "tris": 1386,
+  "uv_fill": 0.515
+ },
+ "computer_tower": {
+  "desc": "Upright case with its side panel hinged off: board, drive cage, ribbon leads and dust.",
+  "dev_pct": [
+   -1.82,
+   0.04,
+   -0.44
+  ],
+  "envelope": [
+   [
+    -0.0949999988079071,
+    -0.240000009536743,
+    0.0
+   ],
+   [
+    0.0970000028610229,
+    0.219999998807907,
+    0.453999996185303
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.0955,
+   0.2207,
+   0.452
+  ],
+  "micro": "hard",
+  "min": [
+   -0.093,
+   -0.2395,
+   0.0
+  ],
+  "moving": [
+   "Panel"
+  ],
+  "name": "computer_tower",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.093,
+     0.2207,
+     0.452
+    ],
+    "min": [
+     -0.093,
+     -0.2395,
+     0.0
+    ],
+    "tris": 3169
+   },
+   "Panel": {
+    "max": [
+     0.0955,
+     0.219,
+     0.45
+    ],
+    "min": [
+     0.0904,
+     -0.206,
+     0.01
+    ],
+    "tris": 52
+   }
+  },
+  "replaces": "prop:computer_tower",
+  "spill_mm": [
+   -1.5,
+   0.7,
+   0.0
+  ],
+  "texels_per_m": 590,
+  "texture": 1024,
+  "tris": 3221,
+  "uv_fill": 0.691
+ },
+ "computer_workstation": {
+  "desc": "Desk computer.",
+  "dev_pct": [
+   -0.69,
+   -1.12,
+   -0.41
+  ],
+  "envelope": [
+   [
+    -0.330000013113022,
+    -0.285460978746414,
+    0.0
+   ],
+   [
+    0.465000003576279,
+    0.340000003576279,
+    0.490000009536743
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.4645,
+   0.335,
+   0.484
+  ],
+  "micro": "hard",
+  "min": [
+   -0.325,
+   -0.2834,
+   -0.004
+  ],
+  "moving": [],
+  "name": "computer_workstation",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.4645,
+     0.335,
+     0.484
+    ],
+    "min": [
+     -0.325,
+     -0.2834,
+     -0.004
+    ],
+    "tris": 6374
+   }
+  },
+  "replaces": "prop:computer_workstation",
+  "spill_mm": [
+   -0.5,
+   -2.0,
+   4.0
+  ],
+  "texels_per_m": 542,
+  "texture": 1024,
+  "tris": 6374,
+  "uv_fill": 0.646
+ },
+ "conference_table": {
+  "desc": "Four-metre boardroom table in split veneer, with the chairs as the meeting left them.",
+  "dev_pct": [
+   0.0,
+   -1.28,
+   0.39
+  ],
+  "envelope": [
+   [
+    -2.0,
+    -1.23000001907349,
+    0.0
+   ],
+   [
+    2.0,
+    1.23000001907349,
+    1.02999997138977
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   2.0,
+   1.2094,
+   1.034
+  ],
+  "micro": "hard",
+  "min": [
+   -2.0,
+   -1.219,
+   0.0
+  ],
+  "moving": [],
+  "name": "conference_table",
+  "nodes": {
+   "Body": {
+    "max": [
+     2.0,
+     1.2094,
+     1.034
+    ],
+    "min": [
+     -2.0,
+     -1.219,
+     0.0
+    ],
+    "tris": 25034
+   }
+  },
+  "replaces": "prop:conference_table",
+  "spill_mm": [
+   0.0,
+   -11.0,
+   4.0
+  ],
+  "texels_per_m": 294,
+  "texture": 2048,
+  "tris": 25034,
+  "uv_fill": 0.66
+ },
+ "copier": {
+  "desc": "Floor-standing copier: paper decks, side tray with a dropped job, feeder lid ajar, dead touch panel.",
+  "dev_pct": [
+   -0.55,
+   -1.57,
+   -2.47
+  ],
+  "envelope": [
+   [
+    -0.610000014305115,
+    -0.349999994039536,
+    0.0
+   ],
+   [
+    0.5,
+    0.349999994039536,
+    1.09999990463257
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.495,
+   0.34,
+   1.073
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6089,
+   -0.349,
+   0.0002
+  ],
+  "moving": [],
+  "name": "copier",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.495,
+     0.34,
+     1.073
+    ],
+    "min": [
+     -0.6089,
+     -0.349,
+     0.0002
+    ],
+    "tris": 8609
+   }
+  },
+  "replaces": "prop:copier",
+  "spill_mm": [
+   -1.1,
+   -1.0,
+   -0.2
+  ],
+  "texels_per_m": 568,
+  "texture": 2048,
+  "tris": 8609,
+  "uv_fill": 0.607
+ },
+ "cot": {
+  "desc": "Folding field cot: timber rails, crossed legs, laced canvas, folded blanket and thin pillow.",
+  "dev_pct": [
+   0.2,
+   -0.53,
+   -2.22
+  ],
+  "envelope": [
+   [
+    -0.349999994039536,
+    -0.949999988079071,
+    -0.00894838199019432
+   ],
+   [
+    0.35000005364418,
+    0.949999988079071,
+    0.519999980926514
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.3507,
+   0.945,
+   0.5132
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.3507,
+   -0.945,
+   -0.004
+  ],
+  "moving": [],
+  "name": "cot",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3507,
+     0.945,
+     0.5132
+    ],
+    "min": [
+     -0.3507,
+     -0.945,
+     -0.004
+    ],
+    "tris": 6868
+   }
+  },
+  "replaces": "prop:cot",
+  "spill_mm": [
+   0.7,
+   -5.0,
+   -4.9
+  ],
+  "texels_per_m": 401,
+  "texture": 1024,
+  "tris": 6868,
+  "uv_fill": 0.479
+ },
+ "crate": {
+  "desc": "Export crate: boarded panels nailed to outside battens, skids, stencils, wood-wool packing inside.",
+  "dev_pct": [
+   -0.82,
+   -1.02,
+   -0.38
+  ],
+  "envelope": [
+   [
+    -0.610000014305115,
+    -0.514999985694885,
+    0.0
+   ],
+   [
+    0.610000014305115,
+    0.514999985694885,
+    1.20000004768372
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.605,
+   0.5147,
+   1.1955
+  ],
+  "micro": "hard",
+  "min": [
+   -0.605,
+   -0.5048,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "crate",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.5984,
+     0.5147,
+     1.144
+    ],
+    "min": [
+     -0.5985,
+     -0.5048,
+     0.0
+    ],
+    "tris": 5086
+   },
+   "Lid": {
+    "max": [
+     0.605,
+     0.5014,
+     1.1955
+    ],
+    "min": [
+     -0.605,
+     -0.5012,
+     1.1358
+    ],
+    "tris": 1988
+   }
+  },
+  "replaces": "prop:crate",
+  "spill_mm": [
+   -5.0,
+   -0.3,
+   0.0
+  ],
+  "texels_per_m": 384,
+  "texture": 2048,
+  "tris": 7074,
+  "uv_fill": 0.638
+ },
+ "crate_mil": {
+  "desc": "Olive munitions box: painted boards in steel corner straps, rope beckets, two hasps.",
+  "dev_pct": [
+   -0.31,
+   -1.5,
+   -0.08
+  ],
+  "envelope": [
+   [
+    -0.569999992847443,
+    -0.294999986886978,
+    0.0
+   ],
+   [
+    0.569999992847443,
+    0.28999999165535,
+    0.549999952316284
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.5684,
+   0.2909,
+   0.5496
+  ],
+  "micro": "hard",
+  "min": [
+   -0.5681,
+   -0.2853,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "crate_mil",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.5684,
+     0.2909,
+     0.4576
+    ],
+    "min": [
+     -0.5681,
+     -0.2853,
+     0.0
+    ],
+    "tris": 7795
+   },
+   "Lid": {
+    "max": [
+     0.545,
+     0.2755,
+     0.5496
+    ],
+    "min": [
+     -0.545,
+     -0.2833,
+     0.442
+    ],
+    "tris": 2171
+   }
+  },
+  "replaces": "prop:crate_mil",
+  "spill_mm": [
+   -1.6,
+   0.9,
+   0.0
+  ],
+  "texels_per_m": 661,
+  "texture": 2048,
+  "tris": 9966,
+  "uv_fill": 0.689
+ },
+ "cubicle": {
+  "desc": "Corner workstation: cloth screens, laminate top on a bracket, dead monitor, pinned notes.",
+  "dev_pct": [
+   -0.52,
+   -2.16,
+   0.0
+  ],
+  "envelope": [
+   [
+    -1.21499991416931,
+    -1.21000003814697,
+    0.0
+   ],
+   [
+    1.21000003814697,
+    1.21499991416931,
+    1.43999993801117
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.205,
+   1.2075,
+   1.44
+  ],
+  "micro": "cloth",
+  "min": [
+   -1.2075,
+   -1.165,
+   0.0
+  ],
+  "moving": [],
+  "name": "cubicle",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.205,
+     1.2075,
+     1.44
+    ],
+    "min": [
+     -1.2075,
+     -1.165,
+     0.0
+    ],
+    "tris": 10459
+   }
+  },
+  "replaces": "prop:cubicle",
+  "spill_mm": [
+   -5.0,
+   -7.5,
+   0.0
+  ],
+  "texels_per_m": 370,
+  "texture": 2048,
+  "tris": 10459,
+  "uv_fill": 0.67
+ },
+ "desk": {
+  "desc": "Single-pedestal steel desk with a worn linoleum top, modesty panel and leftover paperwork.",
+  "dev_pct": [
+   -0.07,
+   -0.14,
+   -0.52
+  ],
+  "envelope": [
+   [
+    -0.699999988079071,
+    -0.349999994039536,
+    0.0
+   ],
+   [
+    0.699999988079071,
+    0.349999994039536,
+    0.769999980926514
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.6995,
+   0.3495,
+   0.766
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6995,
+   -0.3495,
+   0.0
+  ],
+  "moving": [
+   "Drawer1",
+   "Drawer2",
+   "Drawer3"
+  ],
+  "name": "desk",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6995,
+     0.3495,
+     0.766
+    ],
+    "min": [
+     -0.6995,
+     -0.3495,
+     0.0
+    ],
+    "tris": 1047
+   },
+   "Drawer1": {
+    "max": [
+     0.674,
+     0.2271,
+     0.718
+    ],
+    "min": [
+     0.301,
+     -0.3457,
+     0.56
+    ],
+    "tris": 1119
+   },
+   "Drawer2": {
+    "max": [
+     0.674,
+     0.2275,
+     0.55
+    ],
+    "min": [
+     0.301,
+     -0.3457,
+     0.392
+    ],
+    "tris": 997
+   },
+   "Drawer3": {
+    "max": [
+     0.674,
+     0.2271,
+     0.382
+    ],
+    "min": [
+     0.301,
+     -0.3457,
+     0.08
+    ],
+    "tris": 1024
+   }
+  },
+  "replaces": "prop:desk",
+  "spill_mm": [
+   -0.5,
+   -0.5,
+   0.0
+  ],
+  "texels_per_m": 531,
+  "texture": 2048,
+  "tris": 4187,
+  "uv_fill": 0.642
+ },
+ "dining_chair": {
+  "desc": "Beech ladder-back, seat dished by use, varnish worn through at the rails.",
+  "dev_pct": [
+   -0.2,
+   0.15,
+   0.49
+  ],
+  "envelope": [
+   [
+    -0.21599605679512,
+    -0.220000013709068,
+    -0.00060576549731195
+   ],
+   [
+    0.21599605679512,
+    0.24558337032795,
+    0.935000002384186
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2156,
+   0.2466,
+   0.9377
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2156,
+   -0.2197,
+   -0.0025
+  ],
+  "moving": [],
+  "name": "dining_chair",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2156,
+     0.2466,
+     0.9377
+    ],
+    "min": [
+     -0.2156,
+     -0.2197,
+     -0.0025
+    ],
+    "tris": 2310
+   }
+  },
+  "replaces": "prop:dining_chair",
+  "spill_mm": [
+   -0.4,
+   1.0,
+   2.7
+  ],
+  "texels_per_m": 467,
+  "texture": 512,
+  "tris": 2310,
+  "uv_fill": 0.686
+ },
+ "dining_table": {
+  "desc": "Family table with the last meal on it and four chairs, one pushed back.",
+  "dev_pct": [
+   -0.62,
+   0.09,
+   -0.24
+  ],
+  "envelope": [
+   [
+    -0.800000011920929,
+    -0.830000042915344,
+    0.0
+   ],
+   [
+    0.800000011920929,
+    0.830000042915344,
+    1.02499997615814
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.795,
+   0.8278,
+   1.02
+  ],
+  "micro": "hard",
+  "min": [
+   -0.795,
+   -0.8338,
+   -0.0026
+  ],
+  "moving": [],
+  "name": "dining_table",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.795,
+     0.8278,
+     1.02
+    ],
+    "min": [
+     -0.795,
+     -0.8338,
+     -0.0026
+    ],
+    "tris": 6742
+   }
+  },
+  "replaces": "prop:dining_table",
+  "spill_mm": [
+   -5.0,
+   3.8,
+   2.6
+  ],
+  "texels_per_m": 585,
+  "texture": 2048,
+  "tris": 6742,
+  "uv_fill": 0.681
+ },
+ "dresser": {
+  "desc": "Six-drawer dressing chest with a tilting mirror gone cloudy at the edges.",
+  "dev_pct": [
+   -0.0,
+   -0.38,
+   0.06
+  ],
+  "envelope": [
+   [
+    -0.600000023841858,
+    -0.269999980926514,
+    0.0
+   ],
+   [
+    0.600000023841858,
+    0.25,
+    1.73000001907349
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.6,
+   0.25,
+   1.7295
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6,
+   -0.268,
+   -0.0015
+  ],
+  "moving": [
+   "Drawer1",
+   "Drawer2",
+   "Drawer3",
+   "Drawer4",
+   "Drawer5",
+   "Drawer6"
+  ],
+  "name": "dresser",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6,
+     0.25,
+     1.7295
+    ],
+    "min": [
+     -0.6,
+     -0.268,
+     -0.0015
+    ],
+    "tris": 2745
+   },
+   "Drawer1": {
+    "max": [
+     -0.012,
+     0.1895,
+     0.842
+    ],
+    "min": [
+     -0.556,
+     -0.2453,
+     0.632
+    ],
+    "tris": 1413
+   },
+   "Drawer2": {
+    "max": [
+     0.556,
+     0.1895,
+     0.842
+    ],
+    "min": [
+     0.012,
+     -0.2453,
+     0.632
+    ],
+    "tris": 2048
+   },
+   "Drawer3": {
+    "max": [
+     -0.012,
+     0.1895,
+     0.618
+    ],
+    "min": [
+     -0.556,
+     -0.2453,
+     0.366
+    ],
+    "tris": 1874
+   },
+   "Drawer4": {
+    "max": [
+     0.556,
+     0.1895,
+     0.618
+    ],
+    "min": [
+     0.012,
+     -0.2453,
+     0.366
+    ],
+    "tris": 1275
+   },
+   "Drawer5": {
+    "max": [
+     -0.012,
+     0.1891,
+     0.352
+    ],
+    "min": [
+     -0.556,
+     -0.2453,
+     0.096
+    ],
+    "tris": 1260
+   },
+   "Drawer6": {
+    "max": [
+     0.556,
+     0.1895,
+     0.352
+    ],
+    "min": [
+     0.012,
+     -0.2453,
+     0.096
+    ],
+    "tris": 1411
+   }
+  },
+  "replaces": "prop:dresser",
+  "spill_mm": [
+   -0.0,
+   0.0,
+   1.5
+  ],
+  "texels_per_m": 492,
+  "texture": 2048,
+  "tris": 12026,
+  "uv_fill": 0.691
+ },
+ "duffel_bag": {
+  "desc": "Canvas kit bag, zip run back on a jumble of clothing: webbing handles, end pockets, shoulder strap.",
+  "dev_pct": [
+   0.45,
+   -1.88,
+   -3.68
+  ],
+  "envelope": [
+   [
+    -0.519999980926514,
+    -0.3890520632267,
+    0.00351471919566393
+   ],
+   [
+    0.519999980926514,
+    0.198323875665665,
+    0.375799983739853
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.5217,
+   0.2173,
+   0.3531
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.5229,
+   -0.3591,
+   -0.0054
+  ],
+  "moving": [
+   "Flap"
+  ],
+  "name": "duffel_bag",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.5217,
+     0.2173,
+     0.3531
+    ],
+    "min": [
+     -0.5229,
+     -0.3591,
+     -0.0054
+    ],
+    "tris": 13914
+   },
+   "Flap": {
+    "max": [
+     0.46,
+     0.1099,
+     0.3272
+    ],
+    "min": [
+     -0.46,
+     -0.1164,
+     0.2606
+    ],
+    "tris": 2080
+   }
+  },
+  "replaces": "prop:duffel_bag",
+  "spill_mm": [
+   2.9,
+   19.0,
+   9.0
+  ],
+  "texels_per_m": 582,
+  "texture": 1024,
+  "tris": 15994,
+  "uv_fill": 0.955
+ },
+ "dumpster": {
+  "desc": "Front-load skip: ribbed steel hopper, fork pockets, two rotomoulded lids, castors, overflowing sacks.",
+  "dev_pct": [
+   -0.42,
+   -2.46,
+   -0.82
+  ],
+  "envelope": [
+   [
+    -0.959999978542328,
+    -0.550000011920929,
+    0.00608964264392853
+   ],
+   [
+    0.959999978542328,
+    0.568778336048126,
+    1.36602330207825
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.956,
+   0.562,
+   1.3493
+  ],
+  "micro": "hard",
+  "min": [
+   -0.956,
+   -0.5293,
+   0.0004
+  ],
+  "moving": [
+   "LidL",
+   "LidR"
+  ],
+  "name": "dumpster",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.956,
+     0.5515,
+     1.3249
+    ],
+    "min": [
+     -0.956,
+     -0.5272,
+     0.0004
+    ],
+    "tris": 7655
+   },
+   "LidL": {
+    "max": [
+     -0.006,
+     0.562,
+     1.3493
+    ],
+    "min": [
+     -0.892,
+     -0.5293,
+     1.15
+    ],
+    "tris": 1236
+   },
+   "LidR": {
+    "max": [
+     0.892,
+     0.562,
+     1.3493
+    ],
+    "min": [
+     0.006,
+     -0.5293,
+     1.15
+    ],
+    "tris": 1180
+   }
+  },
+  "replaces": "prop:dumpster",
+  "spill_mm": [
+   -4.0,
+   -6.8,
+   5.6
+  ],
+  "texels_per_m": 301,
+  "texture": 2048,
+  "tris": 10071,
+  "uv_fill": 0.642
+ },
+ "electrical_box": {
+  "desc": "Surface-mounted distribution board: breakers, busbars, glanded conduits, scorched way.",
+  "dev_pct": [
+   0.25,
+   0.09,
+   0.04
+  ],
+  "envelope": [
+   [
+    -0.330000013113022,
+    -0.280121564865112,
+    0.0
+   ],
+   [
+    0.330000013113022,
+    0.000121563673019409,
+    0.826647400856018
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.3308,
+   0.0,
+   0.827
+  ],
+  "micro": "hard",
+  "min": [
+   -0.3309,
+   -0.2805,
+   0.0
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "electrical_box",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3308,
+     0.0,
+     0.827
+    ],
+    "min": [
+     -0.3309,
+     -0.2721,
+     0.0
+    ],
+    "tris": 4105
+   },
+   "Door": {
+    "max": [
+     0.308,
+     -0.2436,
+     0.757
+    ],
+    "min": [
+     -0.308,
+     -0.2805,
+     0.063
+    ],
+    "tris": 880
+   }
+  },
+  "replaces": "prop:electrical_box",
+  "spill_mm": [
+   0.9,
+   0.4,
+   0.4
+  ],
+  "texels_per_m": 470,
+  "texture": 1024,
+  "tris": 4985,
+  "uv_fill": 0.692
+ },
+ "electronics_case": {
+  "desc": "Yellow field-instrument case: handheld analyser, probes and leads in cut foam.",
+  "dev_pct": [
+   -0.19,
+   -0.33,
+   -1.01
+  ],
+  "envelope": [
+   [
+    -0.264999985694885,
+    -0.230392307043076,
+    -0.00299999862909317
+   ],
+   [
+    0.264999985694885,
+    0.194999992847443,
+    0.225000023841858
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2645,
+   0.1945,
+   0.2257
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2645,
+   -0.2295,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "electronics_case",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2645,
+     0.1945,
+     0.1365
+    ],
+    "min": [
+     -0.2645,
+     -0.2265,
+     0.0
+    ],
+    "tris": 4151
+   },
+   "Lid": {
+    "max": [
+     0.2645,
+     0.19,
+     0.2257
+    ],
+    "min": [
+     -0.2645,
+     -0.2295,
+     0.092
+    ],
+    "tris": 1504
+   }
+  },
+  "replaces": "prop:electronics_case",
+  "spill_mm": [
+   -0.5,
+   -0.5,
+   0.7
+  ],
+  "texels_per_m": 552,
+  "texture": 1024,
+  "tris": 5655,
+  "uv_fill": 0.589
+ },
+ "filing_cabinet": {
+  "desc": "Four-drawer office file with bow pulls, card frames, thumb latches and abandoned folders.",
+  "dev_pct": [
+   -0.0,
+   -0.35,
+   -0.0
+  ],
+  "envelope": [
+   [
+    -0.234999999403954,
+    -0.329999983310699,
+    0.0
+   ],
+   [
+    0.234999999403954,
+    0.310000002384186,
+    1.32000005245209
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.235,
+   0.31,
+   1.32
+  ],
+  "micro": "hard",
+  "min": [
+   -0.235,
+   -0.3277,
+   0.0
+  ],
+  "moving": [
+   "Drawer1",
+   "Drawer2",
+   "Drawer3",
+   "Drawer4"
+  ],
+  "name": "filing_cabinet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.235,
+     0.31,
+     1.32
+    ],
+    "min": [
+     -0.235,
+     -0.302,
+     0.0
+    ],
+    "tris": 386
+   },
+   "Drawer1": {
+    "max": [
+     0.228,
+     0.2521,
+     1.296
+    ],
+    "min": [
+     -0.228,
+     -0.3277,
+     0.992
+    ],
+    "tris": 1737
+   },
+   "Drawer2": {
+    "max": [
+     0.228,
+     0.2521,
+     0.9855
+    ],
+    "min": [
+     -0.228,
+     -0.3277,
+     0.6815
+    ],
+    "tris": 2018
+   },
+   "Drawer3": {
+    "max": [
+     0.228,
+     0.2521,
+     0.675
+    ],
+    "min": [
+     -0.228,
+     -0.3277,
+     0.371
+    ],
+    "tris": 1669
+   },
+   "Drawer4": {
+    "max": [
+     0.228,
+     0.2521,
+     0.3645
+    ],
+    "min": [
+     -0.228,
+     -0.3277,
+     0.0605
+    ],
+    "tris": 1946
+   }
+  },
+  "replaces": "prop:filing_cabinet",
+  "spill_mm": [
+   -0.0,
+   -0.0,
+   0.0
+  ],
+  "texels_per_m": 439,
+  "texture": 2048,
+  "tris": 7756,
+  "uv_fill": 0.742
+ },
+ "first_aid_cabinet": {
+  "desc": "White enamelled first-aid cabinet, half stocked.",
+  "dev_pct": [
+   0.43,
+   -0.28,
+   -0.36
+  ],
+  "envelope": [
+   [
+    -0.232999995350838,
+    -0.177499994635582,
+    -0.000999987125396729
+   ],
+   [
+    0.230999991297722,
+    -0.0,
+    0.560999989509583
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.231,
+   0.0,
+   0.56
+  ],
+  "micro": "hard",
+  "min": [
+   -0.235,
+   -0.177,
+   0.0
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "first_aid_cabinet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.231,
+     0.0,
+     0.56
+    ],
+    "min": [
+     -0.235,
+     -0.172,
+     0.0
+    ],
+    "tris": 3280
+   },
+   "Door": {
+    "max": [
+     0.229,
+     -0.1492,
+     0.557
+    ],
+    "min": [
+     -0.23,
+     -0.177,
+     0.003
+    ],
+    "tris": 774
+   }
+  },
+  "replaces": "prop:first_aid_cabinet",
+  "spill_mm": [
+   2.0,
+   0.0,
+   -1.0
+  ],
+  "texels_per_m": 580,
+  "texture": 1024,
+  "tris": 4054,
+  "uv_fill": 0.721
+ },
+ "food_box": {
+  "desc": "Emergency ration carton, flaps up: tins, foil pouches and a water pack.",
+  "dev_pct": [
+   -1.02,
+   -0.79,
+   -0.4
+  ],
+  "envelope": [
+   [
+    -0.273500025272369,
+    -0.194499999284744,
+    0.0
+   ],
+   [
+    0.273500025272369,
+    0.189999997615814,
+    0.349500000476837
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.2705,
+   0.1913,
+   0.3481
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2709,
+   -0.1902,
+   -0.0
+  ],
+  "moving": [
+   "FlapA",
+   "FlapB"
+  ],
+  "name": "food_box",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2705,
+     0.1913,
+     0.3405
+    ],
+    "min": [
+     -0.2709,
+     -0.1902,
+     -0.0
+    ],
+    "tris": 6372
+   },
+   "FlapA": {
+    "max": [
+     0.2664,
+     0.1877,
+     0.3475
+    ],
+    "min": [
+     -0.2672,
+     0.0014,
+     0.3374
+    ],
+    "tris": 536
+   },
+   "FlapB": {
+    "max": [
+     0.2668,
+     -0.0006,
+     0.3481
+    ],
+    "min": [
+     -0.2674,
+     -0.1888,
+     0.3367
+    ],
+    "tris": 536
+   }
+  },
+  "replaces": "prop:food_box",
+  "spill_mm": [
+   -2.6,
+   1.3,
+   0.0
+  ],
+  "texels_per_m": 498,
+  "texture": 1024,
+  "tris": 7444,
+  "uv_fill": 0.6
+ },
+ "food_cooler": {
+  "desc": "Blow-moulded picnic cooler: swing handles, drain plug, scummed melt-water and tins inside.",
+  "dev_pct": [
+   0.04,
+   0.12,
+   -0.36
+  ],
+  "envelope": [
+   [
+    -0.395708203315735,
+    -0.222999975085258,
+    0.0
+   ],
+   [
+    0.398000001907349,
+    0.209999993443489,
+    0.416000008583069
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.397,
+   0.2125,
+   0.4145
+  ],
+  "micro": "hard",
+  "min": [
+   -0.397,
+   -0.221,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "food_cooler",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.397,
+     0.2125,
+     0.356
+    ],
+    "min": [
+     -0.397,
+     -0.2035,
+     0.0
+    ],
+    "tris": 3497
+   },
+   "Lid": {
+    "max": [
+     0.353,
+     0.2075,
+     0.4145
+    ],
+    "min": [
+     -0.353,
+     -0.221,
+     0.349
+    ],
+    "tris": 656
+   }
+  },
+  "replaces": "prop:food_cooler",
+  "spill_mm": [
+   1.3,
+   2.5,
+   0.0
+  ],
+  "texels_per_m": 514,
+  "texture": 1024,
+  "tris": 4153,
+  "uv_fill": 0.71
+ },
+ "fridge": {
+  "desc": "Rounded two-door refrigerator with notes still held by magnets; racks, crisper and spoiled food inside.",
+  "dev_pct": [
+   0.0,
+   -0.55,
+   -0.06
+  ],
+  "envelope": [
+   [
+    -0.375,
+    -0.385000020265579,
+    0.0
+   ],
+   [
+    0.375,
+    0.349999994039536,
+    1.79999995231628
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.375,
+   0.346,
+   1.799
+  ],
+  "micro": "hard",
+  "min": [
+   -0.375,
+   -0.3849,
+   0.0
+  ],
+  "moving": [
+   "DoorFreezer",
+   "DoorMain"
+  ],
+  "name": "fridge",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.375,
+     0.346,
+     1.799
+    ],
+    "min": [
+     -0.375,
+     -0.315,
+     0.0
+    ],
+    "tris": 4731
+   },
+   "DoorFreezer": {
+    "max": [
+     0.375,
+     -0.184,
+     1.797
+    ],
+    "min": [
+     -0.375,
+     -0.3849,
+     1.3
+    ],
+    "tris": 1320
+   },
+   "DoorMain": {
+    "max": [
+     0.375,
+     -0.184,
+     1.288
+    ],
+    "min": [
+     -0.375,
+     -0.3849,
+     0.048
+    ],
+    "tris": 2076
+   }
+  },
+  "replaces": "prop:fridge",
+  "spill_mm": [
+   0.0,
+   -0.1,
+   0.0
+  ],
+  "texels_per_m": 402,
+  "texture": 2048,
+  "tris": 8127,
+  "uv_fill": 0.702
+ },
+ "garbage_pile": {
+  "desc": "Fly-tipped heap: sacks, sodden cartons, a split pallet, broken shelving and bottles.",
+  "dev_pct": [
+   0.99,
+   0.6,
+   4.73
+  ],
+  "envelope": [
+   [
+    -0.980000019073486,
+    -0.884040594100952,
+    -0.0800000131130219
+   ],
+   [
+    0.980000019073486,
+    0.779999971389771,
+    0.929080843925476
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   1.0368,
+   0.7066,
+   1.0246
+  ],
+  "micro": "hard",
+  "min": [
+   -0.9426,
+   -0.9674,
+   -0.0322
+  ],
+  "moving": [],
+  "name": "garbage_pile",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.0368,
+     0.7066,
+     1.0246
+    ],
+    "min": [
+     -0.9426,
+     -0.9674,
+     -0.0322
+    ],
+    "tris": 12958
+   }
+  },
+  "replaces": "prop:garbage_pile",
+  "spill_mm": [
+   56.8,
+   83.3,
+   95.6
+  ],
+  "texels_per_m": 595,
+  "texture": 2048,
+  "tris": 12958,
+  "uv_fill": 0.712
+ },
+ "generator": {
+  "dev_pct": [
+   -0.43,
+   -0.15,
+   -0.56
+  ],
+  "envelope": [
+   [
+    -1.15,
+    -0.55,
+    0.0
+   ],
+   [
+    1.15,
+    0.55,
+    1.7
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   1.145,
+   0.5485,
+   1.6889
+  ],
+  "min": [
+   -1.145,
+   -0.5499,
+   -0.0016
+  ],
+  "name": "generator",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.145,
+     0.5485,
+     1.6889
+    ],
+    "min": [
+     -1.145,
+     -0.5499,
+     -0.0016
+    ],
+    "tris": 26321
+   }
+  },
+  "replaces": "prop:generator",
+  "spill_mm": [
+   -5.0,
+   -0.1,
+   1.6
+  ],
+  "texels_per_m": 290,
+  "texture": 2048,
+  "tris": 26321,
+  "uv_fill": 0.515
+ },
+ "guard_desk": {
+  "desc": "Checkpoint counter: plate-faced front, writing shelf, return pedestal, radio and log sheets.",
+  "dev_pct": [
+   -0.0,
+   -0.16,
+   -0.26
+  ],
+  "envelope": [
+   [
+    -1.03999996185303,
+    -0.469999969005585,
+    0.0
+   ],
+   [
+    1.03999996185303,
+    0.810000002384186,
+    1.16999995708466
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.04,
+   0.81,
+   1.167
+  ],
+  "micro": "hard",
+  "min": [
+   -1.04,
+   -0.468,
+   0.0
+  ],
+  "moving": [
+   "Drawer1",
+   "Drawer2",
+   "Drawer3"
+  ],
+  "name": "guard_desk",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.04,
+     0.81,
+     1.167
+    ],
+    "min": [
+     -1.04,
+     -0.468,
+     0.0
+    ],
+    "tris": 9116
+   },
+   "Drawer1": {
+    "max": [
+     -0.387,
+     0.81,
+     0.732
+    ],
+    "min": [
+     -0.973,
+     0.2825,
+     0.565
+    ],
+    "tris": 1015
+   },
+   "Drawer2": {
+    "max": [
+     -0.387,
+     0.81,
+     0.555
+    ],
+    "min": [
+     -0.973,
+     0.2825,
+     0.39
+    ],
+    "tris": 649
+   },
+   "Drawer3": {
+    "max": [
+     -0.387,
+     0.81,
+     0.38
+    ],
+    "min": [
+     -0.973,
+     0.2829,
+     0.08
+    ],
+    "tris": 620
+   }
+  },
+  "replaces": "prop:guard_desk",
+  "spill_mm": [
+   -0.0,
+   0.0,
+   0.0
+  ],
+  "texels_per_m": 375,
+  "texture": 2048,
+  "tris": 11400,
+  "uv_fill": 0.629
+ },
+ "gun_safe": {
+  "desc": "Heavy long-gun safe: thick plate door, spoked handle, combination dial, felt-lined rack.",
+  "dev_pct": [
+   -0.0,
+   -0.3,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.349999994039536,
+    -0.345656871795654,
+    0.0
+   ],
+   [
+    0.349999994039536,
+    0.300000011920929,
+    1.5
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.35,
+   0.3,
+   1.5
+  ],
+  "micro": "hard",
+  "min": [
+   -0.35,
+   -0.3437,
+   0.0
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "gun_safe",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.35,
+     0.3,
+     1.5
+    ],
+    "min": [
+     -0.35,
+     -0.276,
+     0.0
+    ],
+    "tris": 1532
+   },
+   "Door": {
+    "max": [
+     0.312,
+     -0.2,
+     1.451
+    ],
+    "min": [
+     -0.326,
+     -0.3437,
+     0.069
+    ],
+    "tris": 2682
+   }
+  },
+  "replaces": "prop:gun_safe",
+  "spill_mm": [
+   -0.0,
+   -0.0,
+   0.0
+  ],
+  "texels_per_m": 545,
+  "texture": 2048,
+  "tris": 4214,
+  "uv_fill": 0.816
+ },
+ "gurney": {
+  "desc": "Emergency stretcher: folding X undercarriage, vinyl pad, buckled straps, head end raised.",
+  "dev_pct": [
+   -0.71,
+   -0.21,
+   7.52
+  ],
+  "envelope": [
+   [
+    -0.310000002384186,
+    -0.949999988079071,
+    0.0799999982118607
+   ],
+   [
+    0.310000002384186,
+    0.949999988079071,
+    0.875
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.3078,
+   0.948,
+   0.8554
+  ],
+  "micro": "hard",
+  "min": [
+   -0.3078,
+   -0.948,
+   0.0006
+  ],
+  "moving": [],
+  "name": "gurney",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3078,
+     0.948,
+     0.8554
+    ],
+    "min": [
+     -0.3078,
+     -0.948,
+     0.0006
+    ],
+    "tris": 13815
+   }
+  },
+  "replaces": "prop:gurney",
+  "spill_mm": [
+   -2.2,
+   -2.0,
+   79.4
+  ],
+  "texels_per_m": 690,
+  "texture": 2048,
+  "tris": 13815,
+  "uv_fill": 0.616
+ },
+ "gurney_tipped": {
+  "desc": "The same stretcher on its side, undercarriage folded, mattress sliding out.",
+  "dev_pct": [
+   -1.34,
+   -3.81,
+   1.33
+  ],
+  "envelope": [
+   [
+    -0.237188637256622,
+    -1.00756692886353,
+    0.00210487842559814
+   ],
+   [
+    0.0767146646976471,
+    0.949999988079071,
+    0.620346784591675
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.073,
+   0.9415,
+   0.629
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2367,
+   -0.9415,
+   0.0025
+  ],
+  "moving": [],
+  "name": "gurney_tipped",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.073,
+     0.9415,
+     0.629
+    ],
+    "min": [
+     -0.2367,
+     -0.9415,
+     0.0025
+    ],
+    "tris": 11631
+   }
+  },
+  "replaces": "prop:gurney_tipped",
+  "spill_mm": [
+   -0.5,
+   -8.5,
+   8.6
+  ],
+  "texels_per_m": 360,
+  "texture": 1024,
+  "tris": 11631,
+  "uv_fill": 0.614
+ },
+ "high_security_container": {
+  "desc": "HELIX transfer vault: armoured composite shell on skids, sealed door, dead access panel.",
+  "dev_pct": [
+   -0.82,
+   -2.79,
+   -0.14
+  ],
+  "envelope": [
+   [
+    -0.790000021457672,
+    -0.770000040531158,
+    0.0
+   ],
+   [
+    0.790000021457672,
+    0.589999973773956,
+    1.35783922672272
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.78,
+   0.585,
+   1.356
+  ],
+  "micro": "hard",
+  "min": [
+   -0.787,
+   -0.737,
+   0.0
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "high_security_container",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.78,
+     0.585,
+     1.356
+    ],
+    "min": [
+     -0.78,
+     -0.581,
+     0.0
+    ],
+    "tris": 6624
+   },
+   "Door": {
+    "max": [
+     0.738,
+     -0.547,
+     1.268
+    ],
+    "min": [
+     -0.787,
+     -0.737,
+     0.132
+    ],
+    "tris": 4783
+   }
+  },
+  "replaces": "prop:high_security_container",
+  "spill_mm": [
+   -3.0,
+   -5.0,
+   0.0
+  ],
+  "texels_per_m": 295,
+  "texture": 2048,
+  "tris": 11407,
+  "uv_fill": 0.602
+ },
+ "hospital_bed": {
+  "desc": "Ward bed with raised back section: enamel ends, drop rails, hydraulic lift, stained linen.",
+  "dev_pct": [
+   0.7,
+   3.07,
+   0.33
+  ],
+  "envelope": [
+   [
+    -0.474999994039536,
+    -1.0,
+    0.00380602478981018
+   ],
+   [
+    0.492990404367447,
+    1.01999998092651,
+    1.15000009536743
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.4948,
+   1.05,
+   1.1505
+  ],
+  "micro": "hard",
+  "min": [
+   -0.48,
+   -1.032,
+   0.0005
+  ],
+  "moving": [],
+  "name": "hospital_bed",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.4948,
+     1.05,
+     1.1505
+    ],
+    "min": [
+     -0.48,
+     -1.032,
+     0.0005
+    ],
+    "tris": 13683
+   }
+  },
+  "replaces": "prop:hospital_bed",
+  "spill_mm": [
+   5.0,
+   32.0,
+   3.3
+  ],
+  "texels_per_m": 472,
+  "texture": 2048,
+  "tris": 13683,
+  "uv_fill": 0.561
+ },
+ "instrument_tray": {
+  "desc": "Mayo stand: offset column, rimmed steel tray, cloth and laid-out instruments.",
+  "dev_pct": [
+   -0.32,
+   -3.74,
+   -0.33
+  ],
+  "envelope": [
+   [
+    -0.316000014543533,
+    -0.3580422103405,
+    0.0
+   ],
+   [
+    0.316000014543533,
+    0.309564143419266,
+    1.02499997615814
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.315,
+   0.311,
+   1.0218
+  ],
+  "micro": "hard",
+  "min": [
+   -0.315,
+   -0.3316,
+   0.0002
+  ],
+  "moving": [],
+  "name": "instrument_tray",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.315,
+     0.311,
+     1.0218
+    ],
+    "min": [
+     -0.315,
+     -0.3316,
+     0.0002
+    ],
+    "tris": 11047
+   }
+  },
+  "replaces": "prop:instrument_tray",
+  "spill_mm": [
+   -1.0,
+   1.4,
+   -0.2
+  ],
+  "texels_per_m": 661,
+  "texture": 1024,
+  "tris": 11047,
+  "uv_fill": 0.444
+ },
+ "iv_stand": {
+  "desc": "Drip stand on a five-star base: telescoping pole, four hooks, saline bag and line, clamp pump.",
+  "dev_pct": [
+   -9.83,
+   -8.88,
+   0.72
+  ],
+  "envelope": [
+   [
+    -0.30056443810463,
+    -0.30056443810463,
+    0.0215335115790367
+   ],
+   [
+    0.30056443810463,
+    0.30056443810463,
+    1.89999997615814
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.2766,
+   0.2963,
+   1.8922
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2655,
+   -0.2514,
+   0.0002
+  ],
+  "moving": [],
+  "name": "iv_stand",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2766,
+     0.2963,
+     1.8922
+    ],
+    "min": [
+     -0.2655,
+     -0.2514,
+     0.0002
+    ],
+    "tris": 11642
+   }
+  },
+  "replaces": "prop:iv_stand",
+  "spill_mm": [
+   -24.0,
+   -4.2,
+   21.3
+  ],
+  "texels_per_m": 1114,
+  "texture": 1024,
+  "tris": 11642,
+  "uv_fill": 0.669
+ },
+ "kitchen_counter": {
+  "desc": "Fitted kitchen run: four base doors hanging at odd angles, pressed sink, tiled splash, wall cupboards.",
+  "dev_pct": [
+   -0.36,
+   -0.29,
+   0.0
+  ],
+  "envelope": [
+   [
+    -1.22000002861023,
+    -0.340000003576279,
+    0.00999999046325684
+   ],
+   [
+    1.22000002861023,
+    0.320000022649765,
+    2.09999990463257
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   1.2162,
+   0.318,
+   2.1
+  ],
+  "micro": "hard",
+  "min": [
+   -1.215,
+   -0.3401,
+   0.01
+  ],
+  "moving": [
+   "Door1",
+   "Door2",
+   "Door3",
+   "Door4"
+  ],
+  "name": "kitchen_counter",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.2162,
+     0.318,
+     2.1
+    ],
+    "min": [
+     -1.215,
+     -0.332,
+     0.01
+    ],
+    "tris": 11926
+   },
+   "Door1": {
+    "max": [
+     -0.602,
+     -0.2845,
+     0.865
+    ],
+    "min": [
+     -1.1985,
+     -0.3401,
+     0.127
+    ],
+    "tris": 1378
+   },
+   "Door2": {
+    "max": [
+     -0.0015,
+     -0.2845,
+     0.865
+    ],
+    "min": [
+     -0.596,
+     -0.3401,
+     0.127
+    ],
+    "tris": 963
+   },
+   "Door3": {
+    "max": [
+     0.598,
+     -0.2845,
+     0.865
+    ],
+    "min": [
+     0.0015,
+     -0.3401,
+     0.127
+    ],
+    "tris": 1378
+   },
+   "Door4": {
+    "max": [
+     1.2005,
+     -0.2845,
+     0.865
+    ],
+    "min": [
+     0.604,
+     -0.3401,
+     0.127
+    ],
+    "tris": 1301
+   }
+  },
+  "replaces": "prop:kitchen_counter",
+  "spill_mm": [
+   -3.8,
+   0.1,
+   0.0
+  ],
+  "texels_per_m": 289,
+  "texture": 2048,
+  "tris": 16946,
+  "uv_fill": 0.584
+ },
+ "locker": {
+  "desc": "Three-bay staff locker: folded doors, pressed louvres, number plates and one bay left open.",
+  "dev_pct": [
+   -0.05,
+   -0.19,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.639999985694885,
+    -0.264999985694885,
+    0.0
+   ],
+   [
+    0.639999985694885,
+    0.25,
+    1.8400000333786
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.6394,
+   0.25,
+   1.84
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6399,
+   -0.264,
+   0.0
+  ],
+  "moving": [
+   "Door1",
+   "Door2",
+   "Door3"
+  ],
+  "name": "locker",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6394,
+     0.25,
+     1.84
+    ],
+    "min": [
+     -0.6399,
+     -0.2625,
+     0.0
+    ],
+    "tris": 5804
+   },
+   "Door1": {
+    "max": [
+     -0.2189,
+     -0.2374,
+     1.832
+    ],
+    "min": [
+     -0.6344,
+     -0.264,
+     0.078
+    ],
+    "tris": 1576
+   },
+   "Door2": {
+    "max": [
+     0.2077,
+     -0.2374,
+     1.832
+    ],
+    "min": [
+     -0.2077,
+     -0.264,
+     0.078
+    ],
+    "tris": 1566
+   },
+   "Door3": {
+    "max": [
+     0.6344,
+     -0.2374,
+     1.832
+    ],
+    "min": [
+     0.2189,
+     -0.264,
+     0.078
+    ],
+    "tris": 1624
+   }
+  },
+  "replaces": "prop:locker",
+  "spill_mm": [
+   -0.1,
+   0.0,
+   0.0
+  ],
+  "texels_per_m": 349,
+  "texture": 2048,
+  "tris": 10570,
+  "uv_fill": 0.736
+ },
+ "mattress": {
+  "desc": "Bare single mattress on the floor, stained through and burst at one corner.",
+  "dev_pct": [
+   0.39,
+   0.07,
+   -0.1
+  ],
+  "envelope": [
+   [
+    -0.449999988079071,
+    -0.949999988079071,
+    0.0
+   ],
+   [
+    0.449999988079071,
+    0.949999988079071,
+    0.203000009059906
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.4516,
+   0.9498,
+   0.202
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.4518,
+   -0.9515,
+   -0.0008
+  ],
+  "moving": [],
+  "name": "mattress",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.4516,
+     0.9498,
+     0.202
+    ],
+    "min": [
+     -0.4518,
+     -0.9515,
+     -0.0008
+    ],
+    "tris": 2898
+   }
+  },
+  "replaces": "prop:mattress",
+  "spill_mm": [
+   1.8,
+   1.5,
+   0.8
+  ],
+  "texels_per_m": 263,
+  "texture": 1024,
+  "tris": 2898,
+  "uv_fill": 0.202
+ },
+ "med_cabinet": {
+  "desc": "Two-metre dispensary cabinet: glazed upper doors, steel base, picked-over drug stock.",
+  "dev_pct": [
+   0.0,
+   0.51,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.449999988079071,
+    -0.230999976396561,
+    0.0
+   ],
+   [
+    0.449999988079071,
+    0.224999994039536,
+    2.0
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.45,
+   0.225,
+   2.0
+  ],
+  "micro": "hard",
+  "min": [
+   -0.45,
+   -0.2333,
+   0.0
+  ],
+  "moving": [
+   "DoorLowL",
+   "DoorLowR",
+   "DoorTopL",
+   "DoorTopR"
+  ],
+  "name": "med_cabinet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.45,
+     0.225,
+     2.0
+    ],
+    "min": [
+     -0.45,
+     -0.2216,
+     0.0
+    ],
+    "tris": 9605
+   },
+   "DoorLowL": {
+    "max": [
+     -0.0015,
+     -0.1976,
+     0.886
+    ],
+    "min": [
+     -0.444,
+     -0.2333,
+     0.083
+    ],
+    "tris": 728
+   },
+   "DoorLowR": {
+    "max": [
+     0.444,
+     -0.1976,
+     0.886
+    ],
+    "min": [
+     0.0015,
+     -0.2333,
+     0.083
+    ],
+    "tris": 830
+   },
+   "DoorTopL": {
+    "max": [
+     -0.0015,
+     -0.1985,
+     1.99
+    ],
+    "min": [
+     -0.444,
+     -0.2333,
+     0.914
+    ],
+    "tris": 1254
+   },
+   "DoorTopR": {
+    "max": [
+     0.444,
+     -0.1985,
+     1.99
+    ],
+    "min": [
+     0.0015,
+     -0.2333,
+     0.914
+    ],
+    "tris": 1424
+   }
+  },
+  "replaces": "prop:med_cabinet",
+  "spill_mm": [
+   0.0,
+   2.3,
+   0.0
+  ],
+  "texels_per_m": 415,
+  "texture": 2048,
+  "tris": 13841,
+  "uv_fill": 0.68
+ },
+ "medical_cart": {
+  "desc": "Crash cart: five coloured drawers, push handle, moulded top with rim, sharps bin, oxygen bottle.",
+  "dev_pct": [
+   -0.26,
+   -4.54,
+   -0.21
+  ],
+  "envelope": [
+   [
+    -0.389999985694885,
+    -0.280000001192093,
+    0.0
+   ],
+   [
+    0.389999985694885,
+    0.352124363183975,
+    1.1139999628067
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.3895,
+   0.3472,
+   1.112
+  ],
+  "micro": "hard",
+  "min": [
+   -0.3885,
+   -0.2562,
+   0.0004
+  ],
+  "moving": [
+   "Drawer0",
+   "Drawer1",
+   "Drawer2",
+   "Drawer3",
+   "Drawer4"
+  ],
+  "name": "medical_cart",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3895,
+     0.3472,
+     1.112
+    ],
+    "min": [
+     -0.3885,
+     -0.255,
+     0.0004
+    ],
+    "tris": 10170
+   },
+   "Drawer0": {
+    "max": [
+     0.312,
+     0.1666,
+     0.915
+    ],
+    "min": [
+     -0.312,
+     -0.2562,
+     0.79
+    ],
+    "tris": 2228
+   },
+   "Drawer1": {
+    "max": [
+     0.312,
+     0.1666,
+     0.785
+    ],
+    "min": [
+     -0.312,
+     -0.2562,
+     0.66
+    ],
+    "tris": 2292
+   },
+   "Drawer2": {
+    "max": [
+     0.312,
+     0.1666,
+     0.655
+    ],
+    "min": [
+     -0.312,
+     -0.2562,
+     0.5
+    ],
+    "tris": 1194
+   },
+   "Drawer3": {
+    "max": [
+     0.312,
+     0.1666,
+     0.495
+    ],
+    "min": [
+     -0.312,
+     -0.2562,
+     0.335
+    ],
+    "tris": 2604
+   },
+   "Drawer4": {
+    "max": [
+     0.312,
+     0.1666,
+     0.33
+    ],
+    "min": [
+     -0.312,
+     -0.2562,
+     0.155
+    ],
+    "tris": 1199
+   }
+  },
+  "replaces": "prop:medical_cart",
+  "spill_mm": [
+   -0.5,
+   -5.0,
+   -0.4
+  ],
+  "texels_per_m": 282,
+  "texture": 1024,
+  "tris": 19687,
+  "uv_fill": 0.653
+ },
+ "medical_case": {
+  "desc": "Emergency drug case: white rotomould, red latches and band, foam bed half stripped of vials.",
+  "dev_pct": [
+   -0.18,
+   -0.34,
+   -0.93
+  ],
+  "envelope": [
+   [
+    -0.284999996423721,
+    -0.22039233148098,
+    -0.00250000506639481
+   ],
+   [
+    0.284999996423721,
+    0.185000017285347,
+    0.245000004768372
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.2845,
+   0.1845,
+   0.2452
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2845,
+   -0.2195,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "medical_case",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2845,
+     0.1845,
+     0.1515
+    ],
+    "min": [
+     -0.2845,
+     -0.2165,
+     0.0
+    ],
+    "tris": 5510
+   },
+   "Lid": {
+    "max": [
+     0.2845,
+     0.18,
+     0.2452
+    ],
+    "min": [
+     -0.2845,
+     -0.2195,
+     0.107
+    ],
+    "tris": 1432
+   }
+  },
+  "replaces": "prop:medical_case",
+  "spill_mm": [
+   -0.5,
+   -0.5,
+   0.2
+  ],
+  "texels_per_m": 532,
+  "texture": 1024,
+  "tris": 6942,
+  "uv_fill": 0.619
+ },
+ "metal_crate": {
+  "desc": "Steel site chest: swaged panels, forklift skids, recessed lock pockets, gas-strut lid.",
+  "dev_pct": [
+   -0.27,
+   -0.1,
+   -0.68
+  ],
+  "envelope": [
+   [
+    -0.69370824098587,
+    -0.498999953269959,
+    0.0
+   ],
+   [
+    0.696000039577484,
+    0.475000023841858,
+    0.879999995231628
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.693,
+   0.481,
+   0.874
+  ],
+  "micro": "hard",
+  "min": [
+   -0.693,
+   -0.492,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "metal_crate",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.682,
+     0.4765,
+     0.775
+    ],
+    "min": [
+     -0.682,
+     -0.492,
+     0.0
+    ],
+    "tris": 11975
+   },
+   "Lid": {
+    "max": [
+     0.693,
+     0.481,
+     0.874
+    ],
+    "min": [
+     -0.693,
+     -0.481,
+     0.756
+    ],
+    "tris": 1244
+   }
+  },
+  "replaces": "prop:metal_crate",
+  "spill_mm": [
+   -0.7,
+   6.0,
+   -0.0
+  ],
+  "texels_per_m": 357,
+  "texture": 2048,
+  "tris": 13219,
+  "uv_fill": 0.486
+ },
+ "military_locker": {
+  "desc": "Field wall locker in heavy sheet, welded corners, hasp and stencilled number.",
+  "dev_pct": [
+   0.45,
+   0.42,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.330000013113022,
+    -0.341999977827072,
+    0.0
+   ],
+   [
+    0.330000013113022,
+    0.294999986886978,
+    1.92999994754791
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.3315,
+   0.295,
+   1.93
+  ],
+  "micro": "hard",
+  "min": [
+   -0.3315,
+   -0.3447,
+   0.0
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "military_locker",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3315,
+     0.295,
+     1.93
+    ],
+    "min": [
+     -0.3315,
+     -0.3178,
+     0.0
+    ],
+    "tris": 4016
+   },
+   "Door": {
+    "max": [
+     0.305,
+     -0.285,
+     1.86
+    ],
+    "min": [
+     -0.296,
+     -0.3447,
+     0.098
+    ],
+    "tris": 2596
+   }
+  },
+  "replaces": "prop:military_locker",
+  "spill_mm": [
+   1.5,
+   2.7,
+   0.0
+  ],
+  "texels_per_m": 456,
+  "texture": 2048,
+  "tris": 6612,
+  "uv_fill": 0.633
+ },
+ "nightstand": {
+  "desc": "Two-drawer bedside chest on turned feet, ring-marked top.",
+  "dev_pct": [
+   0.0,
+   -0.43,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.25,
+    -0.230000004172325,
+    0.0
+   ],
+   [
+    0.25,
+    0.230000004172325,
+    0.564999997615814
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.25,
+   0.23,
+   0.565
+  ],
+  "micro": "hard",
+  "min": [
+   -0.25,
+   -0.228,
+   0.0
+  ],
+  "moving": [
+   "Drawer1",
+   "Drawer2"
+  ],
+  "name": "nightstand",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.25,
+     0.23,
+     0.565
+    ],
+    "min": [
+     -0.25,
+     -0.228,
+     0.0
+    ],
+    "tris": 1044
+   },
+   "Drawer1": {
+    "max": [
+     0.2125,
+     0.1756,
+     0.516
+    ],
+    "min": [
+     -0.2125,
+     -0.2188,
+     0.338
+    ],
+    "tris": 928
+   },
+   "Drawer2": {
+    "max": [
+     0.2125,
+     0.176,
+     0.314
+    ],
+    "min": [
+     -0.2125,
+     -0.2188,
+     0.107
+    ],
+    "tris": 1442
+   }
+  },
+  "replaces": "prop:nightstand",
+  "spill_mm": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "texels_per_m": 482,
+  "texture": 1024,
+  "tris": 3414,
+  "uv_fill": 0.682
+ },
+ "notice_board": {
+  "desc": "Roofed roadside board on timber posts, layered with missing-person sheets.",
+  "dev_pct": [
+   0.0,
+   -3.05,
+   -0.34
+  ],
+  "envelope": [
+   [
+    -0.990000009536743,
+    -0.410233557224274,
+    -0.0127560300752521
+   ],
+   [
+    0.990000009536743,
+    0.410233557224274,
+    2.02500009536743
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.99,
+   0.3974,
+   2.0178
+  ],
+  "micro": "hard",
+  "min": [
+   -0.99,
+   -0.398,
+   -0.013
+  ],
+  "moving": [],
+  "name": "notice_board",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.99,
+     0.3974,
+     2.0178
+    ],
+    "min": [
+     -0.99,
+     -0.398,
+     -0.013
+    ],
+    "tris": 6196
+   }
+  },
+  "replaces": "prop:notice_board",
+  "spill_mm": [
+   0.0,
+   -12.3,
+   0.2
+  ],
+  "texels_per_m": 557,
+  "texture": 2048,
+  "tris": 6196,
+  "uv_fill": 0.774
+ },
+ "nurse_station": {
+  "desc": "L-shaped ward desk: laminate front with bumper rail, raised transaction top, working side with files.",
+  "dev_pct": [
+   0.0,
+   0.06,
+   -0.04
+  ],
+  "envelope": [
+   [
+    -1.64999997615814,
+    -0.359999895095825,
+    0.0
+   ],
+   [
+    1.64999997615814,
+    1.79999995231628,
+    1.14499998092651
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.65,
+   1.8,
+   1.1445
+  ],
+  "micro": "hard",
+  "min": [
+   -1.65,
+   -0.3613,
+   0.0
+  ],
+  "moving": [],
+  "name": "nurse_station",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.65,
+     1.8,
+     1.1445
+    ],
+    "min": [
+     -1.65,
+     -0.3613,
+     0.0
+    ],
+    "tris": 13357
+   }
+  },
+  "replaces": "prop:nurse_station",
+  "spill_mm": [
+   0.0,
+   1.3,
+   0.0
+  ],
+  "texels_per_m": 271,
+  "texture": 2048,
+  "tris": 13357,
+  "uv_fill": 0.678
+ },
+ "oxygen_rack": {
+  "desc": "Cylinder store: five tall oxygen bottles chained in a steel rack, regulators, one empty bay.",
+  "dev_pct": [
+   -0.83,
+   -5.94,
+   -4.26
+  ],
+  "envelope": [
+   [
+    -0.605000019073486,
+    -0.180000007152557,
+    0.0
+   ],
+   [
+    0.605000019073486,
+    0.180000007152557,
+    1.41000008583069
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.6,
+   0.172,
+   1.35
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6,
+   -0.1666,
+   0.0
+  ],
+  "moving": [],
+  "name": "oxygen_rack",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6,
+     0.172,
+     1.35
+    ],
+    "min": [
+     -0.6,
+     -0.1666,
+     0.0
+    ],
+    "tris": 11822
+   }
+  },
+  "replaces": "prop:oxygen_rack",
+  "spill_mm": [
+   -5.0,
+   -8.0,
+   0.0
+  ],
+  "texels_per_m": 755,
+  "texture": 2048,
+  "tris": 11822,
+  "uv_fill": 0.679
+ },
+ "pallet": {
+  "desc": "Four-way freight pallet: split deck boards, proud nails, oil-dark corners.",
+  "dev_pct": [
+   0.11,
+   0.0,
+   0.46
+  ],
+  "envelope": [
+   [
+    -0.600000023841858,
+    -0.5,
+    0.0
+   ],
+   [
+    0.600000023841858,
+    0.5,
+    0.132499992847443
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.6008,
+   0.5,
+   0.1323
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6005,
+   -0.5,
+   -0.0008
+  ],
+  "moving": [],
+  "name": "pallet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6008,
+     0.5,
+     0.1323
+    ],
+    "min": [
+     -0.6005,
+     -0.5,
+     -0.0008
+    ],
+    "tris": 2566
+   }
+  },
+  "replaces": "prop:pallet",
+  "spill_mm": [
+   0.8,
+   0.0,
+   0.8
+  ],
+  "texels_per_m": 507,
+  "texture": 1024,
+  "tris": 2566,
+  "uv_fill": 0.592
+ },
+ "pallet_stack": {
+  "desc": "Five pallets dumped in an untidy stack.",
+  "dev_pct": [
+   -0.53,
+   -0.74,
+   -0.29
+  ],
+  "envelope": [
+   [
+    -0.615396082401276,
+    -0.518583595752716,
+    0.0
+   ],
+   [
+    0.615396082401276,
+    0.518583595752716,
+    0.712499976158142
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.6124,
+   0.5153,
+   0.7098
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6119,
+   -0.5142,
+   -0.0006
+  ],
+  "moving": [],
+  "name": "pallet_stack",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6124,
+     0.5153,
+     0.7098
+    ],
+    "min": [
+     -0.6119,
+     -0.5142,
+     -0.0006
+    ],
+    "tris": 4478
+   }
+  },
+  "replaces": "prop:pallet_stack",
+  "spill_mm": [
+   -3.0,
+   -3.3,
+   0.6
+  ],
+  "texels_per_m": 444,
+  "texture": 2048,
+  "tris": 4478,
+  "uv_fill": 0.565
+ },
+ "pantry_cabinet": {
+  "desc": "Tall larder cupboard, four panelled doors thrown wide over shelves of tins, jars and spilled flour.",
+  "dev_pct": [
+   -0.0,
+   -0.38,
+   -0.0
+  ],
+  "envelope": [
+   [
+    -0.479999989271164,
+    -0.285610407590866,
+    0.0
+   ],
+   [
+    0.479999989271164,
+    0.270000010728836,
+    2.06000018119812
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.48,
+   0.27,
+   2.06
+  ],
+  "micro": "hard",
+  "min": [
+   -0.48,
+   -0.2835,
+   0.0
+  ],
+  "moving": [
+   "LowL",
+   "LowR",
+   "TopL",
+   "TopR"
+  ],
+  "name": "pantry_cabinet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.48,
+     0.27,
+     2.06
+    ],
+    "min": [
+     -0.48,
+     -0.266,
+     0.0
+    ],
+    "tris": 7300
+   },
+   "LowL": {
+    "max": [
+     -0.0015,
+     -0.2205,
+     0.866
+    ],
+    "min": [
+     -0.475,
+     -0.2835,
+     0.094
+    ],
+    "tris": 1322
+   },
+   "LowR": {
+    "max": [
+     0.475,
+     -0.2205,
+     0.866
+    ],
+    "min": [
+     0.0015,
+     -0.2835,
+     0.094
+    ],
+    "tris": 1326
+   },
+   "TopL": {
+    "max": [
+     -0.0015,
+     -0.2205,
+     2.012
+    ],
+    "min": [
+     -0.475,
+     -0.2835,
+     0.872
+    ],
+    "tris": 1322
+   },
+   "TopR": {
+    "max": [
+     0.475,
+     -0.2205,
+     2.012
+    ],
+    "min": [
+     0.0015,
+     -0.2835,
+     0.872
+    ],
+    "tris": 1332
+   }
+  },
+  "replaces": "prop:pantry_cabinet",
+  "spill_mm": [
+   -0.0,
+   0.0,
+   0.0
+  ],
+  "texels_per_m": 368,
+  "texture": 2048,
+  "tris": 12602,
+  "uv_fill": 0.601
+ },
+ "pharma_case": {
+  "desc": "Powered cold-chain carrier: insulated lid, side vents, status panel, dosing ampoules in racks.",
+  "dev_pct": [
+   -0.1,
+   -0.32,
+   -0.2
+  ],
+  "envelope": [
+   [
+    -0.339708209037781,
+    -0.242000013589859,
+    0.0
+   ],
+   [
+    0.342000007629395,
+    0.224999994039536,
+    0.409000009298325
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.3405,
+   0.224,
+   0.4082
+  ],
+  "micro": "hard",
+  "min": [
+   -0.3405,
+   -0.2415,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "pharma_case",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3405,
+     0.224,
+     0.2985
+    ],
+    "min": [
+     -0.3405,
+     -0.2375,
+     0.0
+    ],
+    "tris": 9916
+   },
+   "Lid": {
+    "max": [
+     0.331,
+     0.2195,
+     0.4082
+    ],
+    "min": [
+     -0.331,
+     -0.2415,
+     0.254
+    ],
+    "tris": 1404
+   }
+  },
+  "replaces": "prop:pharma_case",
+  "spill_mm": [
+   0.8,
+   -0.5,
+   0.0
+  ],
+  "texels_per_m": 417,
+  "texture": 1024,
+  "tris": 11320,
+  "uv_fill": 0.687
+ },
+ "pharma_fridge": {
+  "desc": "Glass-door vaccine refrigerator: digital head, five wire shelves of stock, foot grille.",
+  "dev_pct": [
+   -1.47,
+   -0.69,
+   -0.52
+  ],
+  "envelope": [
+   [
+    -0.340000003576279,
+    -0.381000012159348,
+    0.0
+   ],
+   [
+    0.340000003576279,
+    0.340000003576279,
+    1.9099999666214
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.335,
+   0.335,
+   1.9
+  ],
+  "micro": "hard",
+  "min": [
+   -0.335,
+   -0.381,
+   0.0
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "pharma_fridge",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.335,
+     0.335,
+     1.9
+    ],
+    "min": [
+     -0.335,
+     -0.315,
+     0.0
+    ],
+    "tris": 7828
+   },
+   "Door": {
+    "max": [
+     0.335,
+     -0.304,
+     1.7
+    ],
+    "min": [
+     -0.335,
+     -0.381,
+     0.21
+    ],
+    "tris": 1498
+   }
+  },
+  "replaces": "prop:pharma_fridge",
+  "spill_mm": [
+   -5.0,
+   -0.0,
+   0.0
+  ],
+  "texels_per_m": 191,
+  "texture": 1024,
+  "tris": 9326,
+  "uv_fill": 0.564
+ },
+ "pipe_section": {
+  "desc": "Flanged line pipe on two timber-faced cradles: mill stencil, end flange, sludge inside.",
+  "dev_pct": [
+   0.27,
+   -0.27,
+   -0.09
+  ],
+  "envelope": [
+   [
+    -1.53375005722046,
+    -0.289777755737305,
+    0.0
+   ],
+   [
+    1.53375005722046,
+    0.289777755737305,
+    0.909777760505676
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.538,
+   0.289,
+   0.909
+  ],
+  "micro": "hard",
+  "min": [
+   -1.538,
+   -0.289,
+   0.0
+  ],
+  "moving": [],
+  "name": "pipe_section",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.538,
+     0.289,
+     0.909
+    ],
+    "min": [
+     -1.538,
+     -0.289,
+     0.0
+    ],
+    "tris": 6254
+   }
+  },
+  "replaces": "prop:pipe_section",
+  "spill_mm": [
+   4.2,
+   -0.8,
+   0.0
+  ],
+  "texels_per_m": 548,
+  "texture": 2048,
+  "tris": 6254,
+  "uv_fill": 0.852
+ },
+ "plastic_chemical_barrel": {
+  "desc": "Blue HDPE open-top drum: steel clamp ring with over-centre lever, moulded grips, dried overflow.",
+  "dev_pct": [
+   -1.82,
+   -0.21,
+   -0.1
+  ],
+  "envelope": [
+   [
+    -0.305999994277954,
+    -0.298327922821045,
+    0.0
+   ],
+   [
+    0.305999994277954,
+    0.298327922821045,
+    0.958999991416931
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.3029,
+   0.2977,
+   0.958
+  ],
+  "micro": "hard",
+  "min": [
+   -0.298,
+   -0.2977,
+   0.0
+  ],
+  "moving": [],
+  "name": "plastic_chemical_barrel",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3029,
+     0.2977,
+     0.958
+    ],
+    "min": [
+     -0.298,
+     -0.2977,
+     0.0
+    ],
+    "tris": 3714
+   }
+  },
+  "replaces": "prop:plastic_chemical_barrel",
+  "spill_mm": [
+   -3.1,
+   -0.6,
+   0.0
+  ],
+  "texels_per_m": 621,
+  "texture": 1024,
+  "tris": 3714,
+  "uv_fill": 0.79
+ },
+ "privacy_curtain": {
+  "desc": "Ceiling-track cubicle curtain in two leaves: mesh header, hooks on runners, stained hem.",
+  "dev_pct": [
+   -0.67,
+   -14.46,
+   0.57
+  ],
+  "envelope": [
+   [
+    -1.11000001430511,
+    -0.0600000023841858,
+    0.399999976158142
+   ],
+   [
+    1.11499989032745,
+    0.0149999996647239,
+    2.31426572799683
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.105,
+   0.0104,
+   2.313
+  ],
+  "micro": "cloth",
+  "min": [
+   -1.105,
+   -0.0537,
+   0.3878
+  ],
+  "moving": [
+   "CurtainB"
+  ],
+  "name": "privacy_curtain",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.105,
+     0.0062,
+     2.313
+    ],
+    "min": [
+     -1.105,
+     -0.0537,
+     0.3878
+    ],
+    "tris": 6898
+   },
+   "CurtainB": {
+    "max": [
+     1.1008,
+     0.0104,
+     2.2595
+    ],
+    "min": [
+     0.0048,
+     -0.051,
+     0.3886
+    ],
+    "tris": 6868
+   }
+  },
+  "replaces": "prop:privacy_curtain",
+  "spill_mm": [
+   -5.0,
+   -4.6,
+   12.2
+  ],
+  "texels_per_m": 739,
+  "texture": 2048,
+  "tris": 13766,
+  "uv_fill": 0.764
+ },
+ "propane_cylinder": {
+  "desc": "Forklift-size gas bottle: foot ring, girth weld, guard collar with hand slots, brass valve.",
+  "dev_pct": [
+   -0.61,
+   1.95,
+   -0.71
+  ],
+  "envelope": [
+   [
+    -0.164000004529953,
+    -0.159888178110123,
+    0.0
+   ],
+   [
+    0.164000004529953,
+    0.159888178110123,
+    0.736000001430511
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.163,
+   0.163,
+   0.7308
+  ],
+  "micro": "hard",
+  "min": [
+   -0.163,
+   -0.163,
+   0.0
+  ],
+  "moving": [],
+  "name": "propane_cylinder",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.163,
+     0.163,
+     0.7308
+    ],
+    "min": [
+     -0.163,
+     -0.163,
+     0.0
+    ],
+    "tris": 3853
+   }
+  },
+  "replaces": "prop:propane_cylinder",
+  "spill_mm": [
+   -1.0,
+   3.1,
+   0.0
+  ],
+  "texels_per_m": 1037,
+  "texture": 1024,
+  "tris": 3853,
+  "uv_fill": 0.849
+ },
+ "rack_pallet": {
+  "desc": "Three-level pallet racking: slotted posts, braced frames, box beams on hooks, mixed loads.",
+  "dev_pct": [
+   -0.0,
+   0.0,
+   -0.76
+  ],
+  "envelope": [
+   [
+    -1.45000004768372,
+    -0.550000011920929,
+    0.0
+   ],
+   [
+    1.45000004768372,
+    0.550000011920929,
+    4.5
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.45,
+   0.55,
+   4.465
+  ],
+  "micro": "hard",
+  "min": [
+   -1.45,
+   -0.55,
+   -0.0007
+  ],
+  "moving": [],
+  "name": "rack_pallet",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.45,
+     0.55,
+     4.465
+    ],
+    "min": [
+     -1.45,
+     -0.55,
+     -0.0007
+    ],
+    "tris": 16263
+   }
+  },
+  "replaces": "prop:rack_pallet",
+  "spill_mm": [
+   -0.0,
+   0.0,
+   0.7
+  ],
+  "texels_per_m": 172,
+  "texture": 2048,
+  "tris": 16263,
+  "uv_fill": 0.703
+ },
+ "reception_desk": {
+  "desc": "Curved-front lobby counter: veneer panels over a recessed kick, steel reveal, stone-look ledge.",
+  "dev_pct": [
+   -0.0,
+   -0.24,
+   -0.17
+  ],
+  "envelope": [
+   [
+    -1.85000002384186,
+    -0.375,
+    0.0
+   ],
+   [
+    1.85000002384186,
+    0.850000023841858,
+    1.14499998092651
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.85,
+   0.85,
+   1.143
+  ],
+  "micro": "hard",
+  "min": [
+   -1.85,
+   -0.372,
+   0.0
+  ],
+  "moving": [],
+  "name": "reception_desk",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.85,
+     0.85,
+     1.143
+    ],
+    "min": [
+     -1.85,
+     -0.372,
+     0.0
+    ],
+    "tris": 13946
+   }
+  },
+  "replaces": "prop:reception_desk",
+  "spill_mm": [
+   -0.0,
+   -0.0,
+   0.0
+  ],
+  "texels_per_m": 322,
+  "texture": 2048,
+  "tris": 13946,
+  "uv_fill": 0.684
+ },
+ "research_case": {
+  "desc": "HELIX specimen carrier: temperature readout on the rim, capped tubes nested in foam, one missing.",
+  "dev_pct": [
+   -0.17,
+   -0.3,
+   -2.2
+  ],
+  "envelope": [
+   [
+    -0.296999990940094,
+    -0.250392258167267,
+    -0.00599999725818634
+   ],
+   [
+    0.296999990940094,
+    0.216999992728233,
+    0.30349999666214
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.2965,
+   0.2165,
+   0.3027
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2965,
+   -0.2495,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "research_case",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2965,
+     0.2165,
+     0.206
+    ],
+    "min": [
+     -0.2965,
+     -0.2465,
+     0.0
+    ],
+    "tris": 5441
+   },
+   "Lid": {
+    "max": [
+     0.2965,
+     0.212,
+     0.3027
+    ],
+    "min": [
+     -0.2965,
+     -0.2495,
+     0.155
+    ],
+    "tris": 1530
+   }
+  },
+  "replaces": "prop:research_case",
+  "spill_mm": [
+   -0.5,
+   -0.5,
+   -0.8
+  ],
+  "texels_per_m": 483,
+  "texture": 1024,
+  "tris": 6971,
+  "uv_fill": 0.649
+ },
+ "sample_rack": {
+  "desc": "HELIX culture rack: two tiers of capped tubes over a lit strip, bar-coded carriers, one spilled cap.",
+  "dev_pct": [
+   -0.18,
+   -0.85,
+   -0.23
+  ],
+  "envelope": [
+   [
+    -0.189999997615814,
+    -0.0720000043511391,
+    0.0
+   ],
+   [
+    0.189999997615814,
+    0.0700000002980232,
+    0.219999998807907
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.1896,
+   0.07,
+   0.2195
+  ],
+  "micro": "hard",
+  "min": [
+   -0.1896,
+   -0.0708,
+   0.0
+  ],
+  "moving": [],
+  "name": "sample_rack",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.1896,
+     0.07,
+     0.2195
+    ],
+    "min": [
+     -0.1896,
+     -0.0708,
+     0.0
+    ],
+    "tris": 8534
+   }
+  },
+  "replaces": "prop:sample_rack",
+  "spill_mm": [
+   -0.3,
+   0.0,
+   0.0
+  ],
+  "texels_per_m": 1128,
+  "texture": 1024,
+  "tris": 8534,
+  "uv_fill": 0.515
+ },
+ "server_rack": {
+  "desc": "Nineteen-inch rack: drive sleds, blanked bays, patch leads, two units half drawn.",
+  "dev_pct": [
+   -0.0,
+   -0.97,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.310000002384186,
+    -0.509000062942505,
+    0.0
+   ],
+   [
+    0.310000002384186,
+    0.5,
+    2.0
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.31,
+   0.5005,
+   2.0
+  ],
+  "micro": "hard",
+  "min": [
+   -0.31,
+   -0.4987,
+   0.0
+  ],
+  "moving": [
+   "Unit3",
+   "Unit5"
+  ],
+  "name": "server_rack",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.31,
+     0.5005,
+     2.0
+    ],
+    "min": [
+     -0.31,
+     -0.4987,
+     0.0
+    ],
+    "tris": 23511
+   },
+   "Unit3": {
+    "max": [
+     0.2415,
+     0.237,
+     0.645
+    ],
+    "min": [
+     -0.2415,
+     -0.4735,
+     0.465
+    ],
+    "tris": 1666
+   },
+   "Unit5": {
+    "max": [
+     0.2415,
+     0.237,
+     0.918
+    ],
+    "min": [
+     -0.2415,
+     -0.4735,
+     0.738
+    ],
+    "tris": 1718
+   }
+  },
+  "replaces": "prop:server_rack",
+  "spill_mm": [
+   -0.0,
+   0.5,
+   0.0
+  ],
+  "texels_per_m": 455,
+  "texture": 2048,
+  "tris": 26895,
+  "uv_fill": 0.712
+ },
+ "shelf_metal": {
+  "desc": "Bolted slotted-angle racking with galvanised decks, corner gussets and a few goods left.",
+  "dev_pct": [
+   -0.1,
+   -0.0,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.970000028610229,
+    -0.300000011920929,
+    0.0
+   ],
+   [
+    0.970000028610229,
+    0.300000011920929,
+    2.0
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.969,
+   0.3,
+   2.0
+  ],
+  "micro": "hard",
+  "min": [
+   -0.969,
+   -0.3,
+   0.0
+  ],
+  "moving": [],
+  "name": "shelf_metal",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.969,
+     0.3,
+     2.0
+    ],
+    "min": [
+     -0.969,
+     -0.3,
+     0.0
+    ],
+    "tris": 14848
+   }
+  },
+  "replaces": "prop:shelf_metal",
+  "spill_mm": [
+   -1.0,
+   -0.0,
+   0.0
+  ],
+  "texels_per_m": 421,
+  "texture": 2048,
+  "tris": 14848,
+  "uv_fill": 0.604
+ },
+ "shipping_container": {
+  "desc": "Twenty-foot ISO box: trapezoidal side sheets, corner castings, locking bars and cams, faded livery.",
+  "dev_pct": [
+   -0.01,
+   -0.0,
+   -0.31
+  ],
+  "envelope": [
+   [
+    -1.22,
+    -3.03,
+    0.0
+   ],
+   [
+    1.22,
+    3.03,
+    2.6
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.2199,
+   3.0299,
+   2.5919
+  ],
+  "micro": "hard",
+  "min": [
+   -1.2199,
+   -3.03,
+   0.0
+  ],
+  "moving": [],
+  "name": "shipping_container",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.2199,
+     3.0299,
+     2.5919
+    ],
+    "min": [
+     -1.2199,
+     -3.03,
+     0.0
+    ],
+    "tris": 9843
+   }
+  },
+  "replaces": "prop:shipping_container",
+  "spill_mm": [
+   -0.1,
+   -0.0,
+   0.0
+  ],
+  "texels_per_m": 200,
+  "texture": 2048,
+  "tris": 9843,
+  "uv_fill": 0.689
+ },
+ "sofa": {
+  "desc": "Three-seat track-arm sofa: sagging centre cushion, piped seams, one cushion turned to its lining.",
+  "dev_pct": [
+   -0.38,
+   0.19,
+   -0.29
+  ],
+  "envelope": [
+   [
+    -1.0,
+    -0.450000017881393,
+    0.0
+   ],
+   [
+    1.0,
+    0.46000000834465,
+    0.910000026226044
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.9962,
+   0.46,
+   0.9038
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.9963,
+   -0.4517,
+   -0.0036
+  ],
+  "moving": [],
+  "name": "sofa",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.9962,
+     0.46,
+     0.9038
+    ],
+    "min": [
+     -0.9963,
+     -0.4517,
+     -0.0036
+    ],
+    "tris": 15178
+   }
+  },
+  "replaces": "prop:sofa",
+  "spill_mm": [
+   -3.7,
+   1.7,
+   3.6
+  ],
+  "texels_per_m": 573,
+  "texture": 2048,
+  "tris": 15178,
+  "uv_fill": 0.554
+ },
+ "sofa_red": {
+  "desc": "Three-seat track-arm sofa: sagging centre cushion, piped seams, one cushion turned to its lining.",
+  "dev_pct": [
+   -0.38,
+   1.84,
+   -0.29
+  ],
+  "envelope": [
+   [
+    -1.0,
+    -0.450000017881393,
+    0.0
+   ],
+   [
+    1.0,
+    0.46000000834465,
+    0.910000026226044
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.9962,
+   0.475,
+   0.9038
+  ],
+  "micro": "cloth",
+  "min": [
+   -0.9963,
+   -0.4517,
+   -0.0036
+  ],
+  "moving": [],
+  "name": "sofa_red",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.9962,
+     0.475,
+     0.9038
+    ],
+    "min": [
+     -0.9963,
+     -0.4517,
+     -0.0036
+    ],
+    "tris": 14236
+   }
+  },
+  "replaces": "prop:sofa_red",
+  "spill_mm": [
+   -3.7,
+   15.0,
+   3.6
+  ],
+  "texels_per_m": 591,
+  "texture": 2048,
+  "tris": 14236,
+  "uv_fill": 0.583
+ },
+ "stove": {
+  "desc": "Enamelled four-burner gas cooker: cast pan stands, five taps, drop-down oven door with a clouded window.",
+  "dev_pct": [
+   0.0,
+   0.99,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.375,
+    -0.331000030040741,
+    0.0
+   ],
+   [
+    0.375,
+    0.324999988079071,
+    0.939999997615814
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.375,
+   0.324,
+   0.94
+  ],
+  "micro": "hard",
+  "min": [
+   -0.375,
+   -0.3385,
+   0.0
+  ],
+  "moving": [
+   "OvenDoor"
+  ],
+  "name": "stove",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.375,
+     0.324,
+     0.94
+    ],
+    "min": [
+     -0.375,
+     -0.3309,
+     0.0
+    ],
+    "tris": 8408
+   },
+   "OvenDoor": {
+    "max": [
+     0.372,
+     -0.276,
+     0.758
+    ],
+    "min": [
+     -0.372,
+     -0.3385,
+     0.25
+    ],
+    "tris": 1486
+   }
+  },
+  "replaces": "prop:stove",
+  "spill_mm": [
+   0.0,
+   7.5,
+   0.0
+  ],
+  "texels_per_m": 631,
+  "texture": 2048,
+  "tris": 9894,
+  "uv_fill": 0.592
+ },
+ "suitcase": {
+  "desc": "Cabin case on castors, handle up, clothes spilling from the front shell.",
+  "dev_pct": [
+   0.16,
+   -0.21,
+   -0.39
+  ],
+  "envelope": [
+   [
+    -0.23199999332428,
+    -0.14300000667572,
+    0.00213137455284595
+   ],
+   [
+    0.23199999332428,
+    0.138999998569489,
+    0.967000007629395
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.234,
+   0.1412,
+   0.964
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2307,
+   -0.1402,
+   0.0029
+  ],
+  "moving": [
+   "Front"
+  ],
+  "name": "suitcase",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.234,
+     0.1412,
+     0.964
+    ],
+    "min": [
+     -0.2307,
+     0.0065,
+     0.0029
+    ],
+    "tris": 6182
+   },
+   "Front": {
+    "max": [
+     0.2307,
+     0.0105,
+     0.6447
+    ],
+    "min": [
+     -0.2307,
+     -0.1402,
+     0.0029
+    ],
+    "tris": 2336
+   }
+  },
+  "replaces": "prop:suitcase",
+  "spill_mm": [
+   2.0,
+   2.2,
+   -0.7
+  ],
+  "texels_per_m": 526,
+  "texture": 1024,
+  "tris": 8518,
+  "uv_fill": 0.645
+ },
+ "surgical_table": {
+  "desc": "Operating table: stepped column on a cast base, four-section vinyl top, arm board, side rails.",
+  "dev_pct": [
+   -0.0,
+   -0.1,
+   -0.71
+  ],
+  "envelope": [
+   [
+    -0.310000002384186,
+    -0.900000035762787,
+    0.0
+   ],
+   [
+    0.310000002384186,
+    0.999222457408905,
+    0.905813694000244
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.31,
+   1.0022,
+   0.8994
+  ],
+  "micro": "hard",
+  "min": [
+   -0.31,
+   -0.895,
+   0.0
+  ],
+  "moving": [],
+  "name": "surgical_table",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.31,
+     1.0022,
+     0.8994
+    ],
+    "min": [
+     -0.31,
+     -0.895,
+     0.0
+    ],
+    "tris": 7966
+   }
+  },
+  "replaces": "prop:surgical_table",
+  "spill_mm": [
+   -0.0,
+   3.0,
+   0.0
+  ],
+  "texels_per_m": 709,
+  "texture": 2048,
+  "tris": 7966,
+  "uv_fill": 0.697
+ },
+ "television": {
+  "desc": "Wood-cased tube set: bulged dead screen, channel dials, speaker cloth, bent rabbit ears.",
+  "dev_pct": [
+   -0.0,
+   -0.09,
+   -0.05
+  ],
+  "envelope": [
+   [
+    -0.340000003576279,
+    -0.284999966621399,
+    0.0
+   ],
+   [
+    0.340000003576279,
+    0.259999990463257,
+    0.921157240867615
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.34,
+   0.259,
+   0.9207
+  ],
+  "micro": "hard",
+  "min": [
+   -0.34,
+   -0.2855,
+   0.0
+  ],
+  "moving": [],
+  "name": "television",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.34,
+     0.259,
+     0.9207
+    ],
+    "min": [
+     -0.34,
+     -0.2855,
+     0.0
+    ],
+    "tris": 3462
+   }
+  },
+  "replaces": "prop:television",
+  "spill_mm": [
+   -0.0,
+   0.5,
+   0.0
+  ],
+  "texels_per_m": 534,
+  "texture": 1024,
+  "tris": 3462,
+  "uv_fill": 0.599
+ },
+ "terminal": {
+  "desc": "Desk computer.",
+  "dev_pct": [
+   -0.77,
+   -0.99,
+   -0.41
+  ],
+  "envelope": [
+   [
+    -0.259999990463257,
+    -0.324999988079071,
+    0.00499999988824129
+   ],
+   [
+    0.259999990463257,
+    0.0900000035762787,
+    0.490000009536743
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.258,
+   0.0889,
+   0.488
+  ],
+  "micro": "hard",
+  "min": [
+   -0.258,
+   -0.322,
+   0.005
+  ],
+  "moving": [],
+  "name": "terminal",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.258,
+     0.0889,
+     0.488
+    ],
+    "min": [
+     -0.258,
+     -0.322,
+     0.005
+    ],
+    "tris": 6069
+   }
+  },
+  "replaces": "prop:terminal",
+  "spill_mm": [
+   -2.0,
+   -1.1,
+   0.0
+  ],
+  "texels_per_m": 586,
+  "texture": 1024,
+  "tris": 6069,
+  "uv_fill": 0.507
+ },
+ "toilet": {
+  "desc": "Close-coupled pan and cistern: lid up, stained bowl, lever flush, isolating valve at the wall.",
+  "dev_pct": [
+   -0.28,
+   0.48,
+   -0.19
+  ],
+  "envelope": [
+   [
+    -0.209999993443489,
+    -0.319999992847443,
+    0.0
+   ],
+   [
+    0.209999993443489,
+    0.310000002384186,
+    0.800000011920929
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2114,
+   0.313,
+   0.7985
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2074,
+   -0.32,
+   0.0
+  ],
+  "moving": [],
+  "name": "toilet",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2114,
+     0.313,
+     0.7985
+    ],
+    "min": [
+     -0.2074,
+     -0.32,
+     0.0
+    ],
+    "tris": 5148
+   }
+  },
+  "replaces": "prop:toilet",
+  "spill_mm": [
+   1.4,
+   3.0,
+   0.0
+  ],
+  "texels_per_m": 586,
+  "texture": 1024,
+  "tris": 5148,
+  "uv_fill": 0.661
+ },
+ "tool_box": {
+  "desc": "Hip-roof steel toolbox, lift-out tray and a working kit underneath.",
+  "dev_pct": [
+   -0.32,
+   -0.37,
+   -0.1
+  ],
+  "envelope": [
+   [
+    -0.252499997615814,
+    -0.125,
+    0.0
+   ],
+   [
+    0.252499997615814,
+    0.119999997317791,
+    0.300000011920929
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2517,
+   0.121,
+   0.2997
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2517,
+   -0.1231,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "tool_box",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2475,
+     0.121,
+     0.1708
+    ],
+    "min": [
+     -0.2475,
+     -0.1231,
+     0.0
+    ],
+    "tris": 2839
+   },
+   "Lid": {
+    "max": [
+     0.2517,
+     0.114,
+     0.2997
+    ],
+    "min": [
+     -0.2517,
+     -0.1217,
+     0.156
+    ],
+    "tris": 1110
+   }
+  },
+  "replaces": "prop:tool_box",
+  "spill_mm": [
+   -0.8,
+   1.0,
+   0.0
+  ],
+  "texels_per_m": 793,
+  "texture": 1024,
+  "tris": 3949,
+  "uv_fill": 0.841
+ },
+ "trash_bags": {
+  "desc": "Heap of knotted refuse sacks, one torn.",
+  "dev_pct": [
+   -1.48,
+   3.44,
+   -3.33
+  ],
+  "envelope": [
+   [
+    -0.588182210922241,
+    -0.521169185638428,
+    -0.0200000107288361
+   ],
+   [
+    0.705195307731628,
+    0.340000003576279,
+    0.580000042915344
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.7254,
+   0.362,
+   0.58
+  ],
+  "micro": "hard",
+  "min": [
+   -0.5489,
+   -0.5288,
+   0.0
+  ],
+  "moving": [],
+  "name": "trash_bags",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.7254,
+     0.362,
+     0.58
+    ],
+    "min": [
+     -0.5489,
+     -0.5288,
+     0.0
+    ],
+    "tris": 4606
+   }
+  },
+  "replaces": "prop:trash_bags",
+  "spill_mm": [
+   20.2,
+   22.0,
+   0.0
+  ],
+  "texels_per_m": 489,
+  "texture": 1024,
+  "tris": 4606,
+  "uv_fill": 0.6
+ },
+ "trash_can": {
+  "desc": "Galvanised dustbin: pressed flutes, drop handles, dished lid over a split liner.",
+  "dev_pct": [
+   -0.03,
+   -0.46,
+   -0.17
+  ],
+  "envelope": [
+   [
+    -0.300000011920929,
+    -0.285316973924637,
+    0.0
+   ],
+   [
+    0.300000011920929,
+    0.285316973924637,
+    0.954999983310699
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.2999,
+   0.284,
+   0.9534
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2999,
+   -0.284,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "trash_can",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2999,
+     0.266,
+     0.868
+    ],
+    "min": [
+     -0.2999,
+     -0.266,
+     0.0
+    ],
+    "tris": 4486
+   },
+   "Lid": {
+    "max": [
+     0.284,
+     0.284,
+     0.9534
+    ],
+    "min": [
+     -0.284,
+     -0.284,
+     0.84
+    ],
+    "tris": 1556
+   }
+  },
+  "replaces": "prop:trash_can",
+  "spill_mm": [
+   -0.1,
+   -1.3,
+   0.0
+  ],
+  "texels_per_m": 626,
+  "texture": 1024,
+  "tris": 6042,
+  "uv_fill": 0.996
+ },
+ "tv_stand": {
+  "desc": "Low media unit with a flat television, cracked corner to corner.",
+  "dev_pct": [
+   0.0,
+   0.11,
+   -0.18
+  ],
+  "envelope": [
+   [
+    -0.699999988079071,
+    -0.224999994039536,
+    0.0
+   ],
+   [
+    0.699999988079071,
+    0.224999994039536,
+    1.12999999523163
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.7,
+   0.225,
+   1.128
+  ],
+  "micro": "hard",
+  "min": [
+   -0.7,
+   -0.2255,
+   0.0
+  ],
+  "moving": [],
+  "name": "tv_stand",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.7,
+     0.225,
+     1.128
+    ],
+    "min": [
+     -0.7,
+     -0.2255,
+     0.0
+    ],
+    "tris": 2454
+   }
+  },
+  "replaces": "prop:tv_stand",
+  "spill_mm": [
+   0.0,
+   0.5,
+   0.0
+  ],
+  "texels_per_m": 625,
+  "texture": 2048,
+  "tris": 2454,
+  "uv_fill": 0.703
+ },
+ "vending": {
+  "desc": "Glass-front snack machine, raided through the flap, coils half empty.",
+  "dev_pct": [
+   0.44,
+   -0.56,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.449999988079071,
+    -0.380999982357025,
+    0.0
+   ],
+   [
+    0.449999988079071,
+    0.375,
+    1.89999997615814
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.45,
+   0.375,
+   1.9
+  ],
+  "micro": "hard",
+  "min": [
+   -0.454,
+   -0.3768,
+   0.0
+  ],
+  "moving": [],
+  "name": "vending",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.45,
+     0.375,
+     1.9
+    ],
+    "min": [
+     -0.454,
+     -0.3768,
+     0.0
+    ],
+    "tris": 18680
+   }
+  },
+  "replaces": "prop:vending",
+  "spill_mm": [
+   4.0,
+   0.0,
+   0.0
+  ],
+  "texels_per_m": 379,
+  "texture": 2048,
+  "tris": 18680,
+  "uv_fill": 0.538
+ },
+ "wall_clock": {
+  "desc": "Institution clock stopped at 4:17, domed lens, crazed face.",
+  "dev_pct": [
+   0.12,
+   0.0,
+   0.12
+  ],
+  "envelope": [
+   [
+    -0.177783906459808,
+    -0.0659999996423721,
+    0.00221610069274902
+   ],
+   [
+    0.177783906459808,
+    -0.0,
+    0.357783913612366
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.178,
+   0.0,
+   0.358
+  ],
+  "micro": "hard",
+  "min": [
+   -0.178,
+   -0.066,
+   0.002
+  ],
+  "moving": [],
+  "name": "wall_clock",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.178,
+     0.0,
+     0.358
+    ],
+    "min": [
+     -0.178,
+     -0.066,
+     0.002
+    ],
+    "tris": 998
+   }
+  },
+  "replaces": "prop:wall_clock",
+  "spill_mm": [
+   0.2,
+   0.0,
+   0.2
+  ],
+  "texels_per_m": 697,
+  "texture": 512,
+  "tris": 998,
+  "uv_fill": 0.618
+ },
+ "wall_compartment": {
+  "desc": "A hidden strongbox behind a broken plaster panel: laths, torn edge and dust.",
+  "dev_pct": [
+   0.0,
+   -4.8,
+   -0.57
+  ],
+  "envelope": [
+   [
+    -0.449999988079071,
+    -0.293818235397339,
+    -0.0137314200401306
+   ],
+   [
+    0.449999988079071,
+    -0.0,
+    1.09999990463257
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.45,
+   0.0,
+   1.095
+  ],
+  "micro": "hard",
+  "min": [
+   -0.45,
+   -0.2797,
+   -0.0124
+  ],
+  "moving": [
+   "BoxDoor"
+  ],
+  "name": "wall_compartment",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.45,
+     0.0,
+     1.095
+    ],
+    "min": [
+     -0.45,
+     -0.2742,
+     -0.0124
+    ],
+    "tris": 3123
+   },
+   "BoxDoor": {
+    "max": [
+     0.272,
+     -0.222,
+     0.797
+    ],
+    "min": [
+     -0.252,
+     -0.2797,
+     0.238
+    ],
+    "tris": 994
+   }
+  },
+  "replaces": "prop:wall_compartment",
+  "spill_mm": [
+   0.0,
+   0.0,
+   -1.4
+  ],
+  "texels_per_m": 358,
+  "texture": 1024,
+  "tris": 4117,
+  "uv_fill": 0.633
+ },
+ "wall_safe": {
+  "desc": "Small office safe on a wall bracket, keypad dead, door plate chewed around the lock.",
+  "dev_pct": [
+   -0.0,
+   0.4,
+   -0.0
+  ],
+  "envelope": [
+   [
+    -0.259999990463257,
+    -0.25,
+    -0.0300000011920929
+   ],
+   [
+    0.259999990463257,
+    -0.0,
+    0.529999971389771
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.26,
+   0.0,
+   0.53
+  ],
+  "micro": "hard",
+  "min": [
+   -0.26,
+   -0.251,
+   -0.03
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "wall_safe",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.26,
+     0.0,
+     0.53
+    ],
+    "min": [
+     -0.26,
+     -0.198,
+     -0.03
+    ],
+    "tris": 795
+   },
+   "Door": {
+    "max": [
+     0.246,
+     -0.162,
+     0.5065
+    ],
+    "min": [
+     -0.253,
+     -0.251,
+     -0.0065
+    ],
+    "tris": 3200
+   }
+  },
+  "replaces": "prop:wall_safe",
+  "spill_mm": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "texels_per_m": 600,
+  "texture": 1024,
+  "tris": 3995,
+  "uv_fill": 0.687
+ },
+ "wardrobe": {
+  "desc": "Two-door wardrobe: framed panels, hanging rail, three abandoned garments and a shoe shelf.",
+  "dev_pct": [
+   -0.0,
+   -0.71,
+   0.0
+  ],
+  "envelope": [
+   [
+    -0.610000014305115,
+    -0.319999992847443,
+    0.0
+   ],
+   [
+    0.610000014305115,
+    0.310000002384186,
+    2.0
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.61,
+   0.31,
+   2.0
+  ],
+  "micro": "hard",
+  "min": [
+   -0.61,
+   -0.3155,
+   0.0
+  ],
+  "moving": [
+   "DoorL",
+   "DoorR"
+  ],
+  "name": "wardrobe",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.61,
+     0.31,
+     2.0
+    ],
+    "min": [
+     -0.61,
+     -0.305,
+     0.0
+    ],
+    "tris": 5533
+   },
+   "DoorL": {
+    "max": [
+     -0.0015,
+     -0.2655,
+     1.948
+    ],
+    "min": [
+     -0.604,
+     -0.3155,
+     0.092
+    ],
+    "tris": 1138
+   },
+   "DoorR": {
+    "max": [
+     0.604,
+     -0.2655,
+     1.948
+    ],
+    "min": [
+     0.0015,
+     -0.3155,
+     0.092
+    ],
+    "tris": 1174
+   }
+  },
+  "replaces": "prop:wardrobe",
+  "spill_mm": [
+   -0.0,
+   -0.0,
+   0.0
+  ],
+  "texels_per_m": 352,
+  "texture": 2048,
+  "tris": 7845,
+  "uv_fill": 0.687
+ },
+ "washer": {
+  "desc": "Front-loading washing machine, porthole sprung and the last load left to rot.",
+  "dev_pct": [
+   -0.0,
+   -0.41,
+   -0.0
+  ],
+  "envelope": [
+   [
+    -0.300000011920929,
+    -0.310000002384186,
+    0.0
+   ],
+   [
+    0.300000011920929,
+    0.300000011920929,
+    0.860000014305115
+   ]
+  ],
+  "group": "props",
+  "materials": 2,
+  "max": [
+   0.3,
+   0.306,
+   0.86
+  ],
+  "micro": "hard",
+  "min": [
+   -0.3,
+   -0.3015,
+   0.0
+  ],
+  "moving": [
+   "Door"
+  ],
+  "name": "washer",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.3,
+     0.306,
+     0.86
+    ],
+    "min": [
+     -0.3,
+     -0.3015,
+     0.0
+    ],
+    "tris": 3912
+   },
+   "Door": {
+    "max": [
+     0.211,
+     -0.172,
+     0.611
+    ],
+    "min": [
+     -0.211,
+     -0.2915,
+     0.189
+    ],
+    "tris": 918
+   }
+  },
+  "replaces": "prop:washer",
+  "spill_mm": [
+   -0.0,
+   6.0,
+   0.0
+  ],
+  "texels_per_m": 399,
+  "texture": 1024,
+  "tris": 4830,
+  "uv_fill": 0.6
+ },
+ "water_cooler": {
+  "desc": "Bottled-water stand: blue ribbed bottle a third full, two taps over a drip tray, paper cups.",
+  "dev_pct": [
+   -2.35,
+   -0.97,
+   -0.1
+  ],
+  "envelope": [
+   [
+    -0.170000001788139,
+    -0.190000012516975,
+    0.0
+   ],
+   [
+    0.170000001788139,
+    0.170000001788139,
+    1.4300000667572
+   ]
+  ],
+  "group": "props",
+  "materials": 3,
+  "max": [
+   0.166,
+   0.1695,
+   1.4285
+  ],
+  "micro": "hard",
+  "min": [
+   -0.166,
+   -0.187,
+   0.0
+  ],
+  "moving": [],
+  "name": "water_cooler",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.166,
+     0.1695,
+     1.4285
+    ],
+    "min": [
+     -0.166,
+     -0.187,
+     0.0
+    ],
+    "tris": 4949
+   }
+  },
+  "replaces": "prop:water_cooler",
+  "spill_mm": [
+   -4.0,
+   -0.5,
+   0.0
+  ],
+  "texels_per_m": 540,
+  "texture": 1024,
+  "tris": 4949,
+  "uv_fill": 0.728
+ },
+ "weapon_case": {
+  "desc": "Long-arm case: rifle-shaped void in the foam, two magazines and a cleaning rod left behind.",
+  "dev_pct": [
+   -0.08,
+   -0.31,
+   -2.41
+  ],
+  "envelope": [
+   [
+    -0.635999977588654,
+    -0.240392297506332,
+    -0.00299999862909317
+   ],
+   [
+    0.6460000872612,
+    0.206000000238419,
+    0.155000001192093
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.6455,
+   0.2055,
+   0.1542
+  ],
+  "micro": "hard",
+  "min": [
+   -0.6355,
+   -0.2395,
+   0.0
+  ],
+  "moving": [
+   "Lid"
+  ],
+  "name": "weapon_case",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.6455,
+     0.2055,
+     0.0945
+    ],
+    "min": [
+     -0.6355,
+     -0.2365,
+     0.0
+    ],
+    "tris": 3584
+   },
+   "Lid": {
+    "max": [
+     0.6455,
+     0.201,
+     0.1542
+    ],
+    "min": [
+     -0.6355,
+     -0.2395,
+     0.05
+    ],
+    "tris": 2012
+   }
+  },
+  "replaces": "prop:weapon_case",
+  "spill_mm": [
+   -0.5,
+   -0.5,
+   -0.8
+  ],
+  "texels_per_m": 342,
+  "texture": 1024,
+  "tris": 5596,
+  "uv_fill": 0.428
+ },
+ "wheelchair": {
+  "desc": "Folding wheelchair: spoked rear wheels with hand rims, sling seat, flip-up footplates.",
+  "dev_pct": [
+   -1.29,
+   8.8,
+   -0.22
+  ],
+  "envelope": [
+   [
+    -0.294999986886978,
+    -0.373910367488861,
+    0.00608964264392853
+   ],
+   [
+    0.294999986886978,
+    0.339777767658234,
+    1.02999997138977
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   0.2912,
+   0.406,
+   1.0276
+  ],
+  "micro": "hard",
+  "min": [
+   -0.2912,
+   -0.3705,
+   0.006
+  ],
+  "moving": [],
+  "name": "wheelchair",
+  "nodes": {
+   "Body": {
+    "max": [
+     0.2912,
+     0.406,
+     1.0276
+    ],
+    "min": [
+     -0.2912,
+     -0.3705,
+     0.006
+    ],
+    "tris": 17598
+   }
+  },
+  "replaces": "prop:wheelchair",
+  "spill_mm": [
+   -3.8,
+   66.2,
+   0.1
+  ],
+  "texels_per_m": 602,
+  "texture": 1024,
+  "tris": 17598,
+  "uv_fill": 0.754
+ },
+ "whiteboard": {
+  "desc": "Two-metre board with ghosted plans, a pen tray and the last count nobody wiped.",
+  "dev_pct": [
+   0.05,
+   -1.56,
+   -0.12
+  ],
+  "envelope": [
+   [
+    -1.0,
+    -0.109999999403954,
+    0.899999976158142
+   ],
+   [
+    1.0,
+    0.0149999996647239,
+    2.09999990463257
+   ]
+  ],
+  "group": "props",
+  "materials": 1,
+  "max": [
+   1.0005,
+   0.018,
+   2.1005
+  ],
+  "micro": "hard",
+  "min": [
+   -1.0005,
+   -0.105,
+   0.902
+  ],
+  "moving": [],
+  "name": "whiteboard",
+  "nodes": {
+   "Body": {
+    "max": [
+     1.0005,
+     0.018,
+     2.1005
+    ],
+    "min": [
+     -1.0005,
+     -0.105,
+     0.902
+    ],
+    "tris": 1454
+   }
+  },
+  "replaces": "prop:whiteboard",
+  "spill_mm": [
+   0.5,
+   3.0,
+   0.5
+  ],
+  "texels_per_m": 519,
+  "texture": 1024,
+  "tris": 1454,
+  "uv_fill": 0.774
+ }
+}

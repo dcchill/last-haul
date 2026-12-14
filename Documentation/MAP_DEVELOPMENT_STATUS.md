@@ -1,5 +1,7 @@
 # Map development status
 
+> Woodlands is now also deployable for exploration. Check Raid.ZONE_STATES for current availability. The consolidation audit below predates that addition. See the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 Effective 2026-12-07. See [Everglades First](EVERGLADES_FIRST.md) for production policy.
 
 ## Repository audit before consolidation

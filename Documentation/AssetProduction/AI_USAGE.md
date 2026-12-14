@@ -1,5 +1,7 @@
 # AI usage in art production
 
+Brief all tools and assistants against the [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and relevant [Woodlands images](../Woodlands/README.md). For buildings, furniture and props, open the nearest revised [Station 07 view](../Woodlands/station07/README.md). Give the generator a concrete description of visible joins, hardware, contact wear and evidence of use, especially when it cannot access repository images. Include physical scale, function, surfaces, wear causes, lighting conditions and the intended camera distance. Use an in-engine review for acceptance.
+
 How to spend model time on art work without losing quality. It applies to every skill
 that makes or places assets (`last-haul-props`, `last-haul-maps`, `last-haul-level-generation`,
 `map-room-forge`, `last-haul-humans`, `environment-naturalization`).
@@ -39,10 +41,8 @@ same way twice, it belongs in a script or a data table.
 - Choosing the room's purpose and story beats (bible section 11).
 - Judging renders at reach, room distance and 15 m.
 - Deciding reuse, adapt or original when a catalog row is close but not right.
-- Owner-facing decisions (D5-D15 in the migration plan): prepare the evidence, don't decide them.
+- Document decisions requiring the owner with the supporting evidence.
 
 ## AI-generated geometry
 
-D7 (whether AI-generated assets may ship, and under which model licences) is open. Until it is
-decided, AI-generated meshes are references or blockouts only. Record the tool, model and input
-origin in the catalog row; they pass the same checklist and budgets as any other asset.
+The existing exception covers the three generated infected models and five textured props recorded in the repository. Preserve its scope. Additional generated meshes need the applicable authorization and license review before shipping. Record the tool, model, input origin and rights. Apply the same quality and performance checks as for authored assets.

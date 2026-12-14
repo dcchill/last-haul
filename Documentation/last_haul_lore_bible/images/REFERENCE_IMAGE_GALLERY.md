@@ -45,7 +45,7 @@ Source page: https://www.artofit.org/image-gallery/4574037100254874/artstation-e
 
 ## Infected / creature design references
 
-These are artist-created or marketplace reference pages. Use them to study low-poly construction, readable silhouettes, proportions, and creature presentation. They are not direct designs for Last Haul and should not be copied.
+These are artist-created or marketplace reference pages. Study silhouettes, proportions and creature presentation. Use the [approved art bible](../../ArtDirection/LAST_HAUL_ART_BIBLE.md) for final surface and geometry quality. They are not direct designs for Last Haul and should not be copied.
 
 - **Brute zombie concept sheet:** https://rwazejewski.wixsite.com/3dartist/mobile-games — concept art credited on the page to Ross Burt. Study the broad, heavy silhouette only; Last Haul's Brute should use its own anatomy and more restrained industrial-horror palette.
 - **Low-poly zombie creature design:** https://artnoush.artstation.com/projects/Z5Eg0X — artist portfolio page; use as a general low-poly creature construction reference.

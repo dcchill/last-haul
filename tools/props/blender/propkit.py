@@ -43,6 +43,7 @@ class Part:
     def __init__(self, model, name, pivot):
         self.model, self.name, self.pivot = model, name, Vector(pivot)
         self.faces = []        # (points, material, wear) in prop space
+        self.round_faces = []  # ranges of connected side walls, excluding caps
         self.prims = []        # (min, max) of every primitive, for the floating check
         self.open = None
         self._stack = [Matrix.Identity(4)]
@@ -99,6 +100,11 @@ class Part:
 
     def box(self, mat, c, size, ch=0.0, rot=(0, 0, 0), skip=""):
         """Box with 1-segment chamfers. skip: faces to leave out, e.g. "-y" or "-y -z"."""
+        # Break exposed edges on stock, panels and cases. Preserve thin decals,
+        # glazing and open-backed joins where a bevel would expose a seam.
+        if self.model.detail and not ch and not skip and min(size) >= 0.012 and max(size) >= 0.085 and not mat.startswith(("glass", "light", "screen")):
+            soft = mat.startswith(("fabric", "leather", "rubber"))
+            ch = min(min(size) * (0.22 if soft else 0.09), 0.018 if soft else 0.0025)
         with self.at(c, rot):
             self._emit(self._box(mat, Vector(size) / 2, ch, skip.split()))
 
@@ -183,6 +189,10 @@ class Part:
         """Tapered prism from a to b. ch: chamfer at both ends. caps: which ends to close."""
         a, b = Vector(a), Vector(b)
         r1 = r0 if r1 is None else r1
+        # Keep deliberate hex fittings. Increase segments by visible radius.
+        radius = max(r0, r1)
+        if self.model.detail and sides >= 8 and min(r0, r1) >= 0.006:
+            sides = max(sides, 12 if radius < 0.045 else 20 if radius < 0.16 else 32)
         ax = (b - a).normalized()
         u = ax.cross(Vector((0, 1, 0)) if abs(ax.y) < 0.9 else Vector((1, 0, 0))).normalized()
         v = ax.cross(u)
@@ -205,6 +215,9 @@ class Part:
                 if ch > 0 and k != 1:
                     out += ax * (out.length * (-1 if k == 0 else 1))
                 faces.append((self._toward([p[i], p[j], q[j], q[i]], out), mat, wear))
+        if sides >= 8:
+            start = len(self.faces) + (sides if ch > 0 else 0)
+            self.round_faces.append((start, sides))
         if "a" in caps and r0 > 0:
             faces.append((self._toward(rings[0][0], -ax), cap_mat or mat, 0.0))
         if "b" in caps and r1 > 0:
@@ -215,9 +228,19 @@ class Part:
         for i in range(len(pts) - 1):
             self.tube(mat, pts[i], pts[i + 1], r, sides=sides, caps=("a" if i == 0 else "") + ("b" if i == len(pts) - 2 else ""))
 
+    def pull(self, mat, x, y, z, width):
+        """Two flanged posts and a radiused grip on the drawer front."""
+        for sign in (-1, 1):
+            px = x + sign * width * 0.40
+            self.tube(mat, (px, y, z), (px, y, z + 0.004), 0.013, 0.011, 10, caps="b")
+            self.tube(mat, (px, y, z + 0.004), (px, y, z + 0.026), 0.006, caps="")
+        self.box(mat, (x, y, z + 0.026), (width, 0.014, 0.013), 0.004)
+
     def wheel(self, c, r, w, side, sides=10, rim="steel", spokes=5, nut="steel_dark"):
         """Tyre with a dished rim, axle along x. side: +1 or -1, where the rim faces."""
         c = Vector(c)
+        if self.model.detail:
+            sides = max(sides, 28 if r >= 0.2 else 16)
         o = Vector((side, 0, 0))
 
         def ring(x, rad, off=0.5):
@@ -226,10 +249,18 @@ class Part:
         prof = [(-w / 2, r * 0.62, "rubber", 0), (-w / 2, r * 0.86, "rubber", 0), (-w * 0.32, r, "rubber", 0.4),
                 (w * 0.32, r, "rubber", 0), (w / 2, r * 0.86, "rubber", 0.4), (w / 2, r * 0.64, "rubber", 0),
                 (w * 0.28, r * 0.56, rim, 1.0)]
+        if self.model.detail and r >= 0.2:
+            # Two circumferential grooves between the shoulders.
+            tread = []
+            for offset in (-0.14, 0.14):
+                for dx, depth in ((-0.038, 0), (-0.024, 0.022), (0.024, 0.022), (0.038, 0)):
+                    tread.append((w * (offset + dx), r * (1 - depth), "rubber", 0))
+            prof[3:3] = tread
         faces = []
         rings = [ring(x, rad) for x, rad, _, _ in prof]
         for k in range(len(prof) - 1):
             p, q = rings[k], rings[k + 1]
+            self.round_faces.append((len(self.faces) + len(faces), sides))
             dx, dr = prof[k + 1][0] - prof[k][0], prof[k + 1][1] - prof[k][1]
             for i in range(sides):
                 j = (i + 1) % sides
@@ -325,6 +356,7 @@ class Part:
 class Model:
     def __init__(self, kind):
         self.kind = kind
+        self.detail = True
         self.parts = []
         self.empties = []
         self.anchors = "floor"      # "floor", "wall" or "ceiling": what the prop hangs on
@@ -474,6 +506,23 @@ class Model:
                     col.data[li].color = (s, s, s, 1)
                     co = me.vertices[me.loops[li].vertex_index].co
                     uv.data[li].uv = [co[i] for i in range(3) if i != ax]
+            if p.round_faces and not hasattr(self, "group"):
+                # The exporter keeps split vertices for UV and wear seams.
+                # Smooth each turned band across those splits, never across
+                # a cap, shoulder, tread groove or neighbouring primitive.
+                normals = [(0, 0, 0)] * len(verts)
+                for first, count in p.round_faces:
+                    shared = {}
+                    for j in range(first, first + count):
+                        poly = me.polygons[j]
+                        poly.use_smooth = True
+                        for vi in faces[j]:
+                            shared.setdefault(tuple(verts[vi]), []).append((vi, poly.normal.copy()))
+                    for corners in shared.values():
+                        normal = sum((n for _, n in corners), Vector((0, 0, 0))).normalized()
+                        for vi, _ in corners:
+                            normals[vi] = normal
+                me.normals_split_custom_set_from_vertices(normals)
             ob = bpy.data.objects.new(p.name, me)
             bpy.context.collection.objects.link(ob)
             ob.parent = root

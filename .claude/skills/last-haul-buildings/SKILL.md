@@ -3,6 +3,8 @@ name: last-haul-buildings
 description: Generates Last Haul buildings with the Building Studio (tools/building_studio) - turns a described building into rooms, doors, windows, storeys, stairs, roofs, porches and basements, exports a native Godot scene, checks in the real game that every room is reachable, and renders it for review. Use whenever the user wants a building, house, shack, cabin, shop, office, warehouse, garage, clinic or other enterable structure made, generated, drafted or revised, mentions Building Studio or a blueprint or floor plan to turn into 3D, or asks to change a building generated this way - even if they never name the Studio. Not for placing buildings in a map or editing existing map geometry (last-haul-maps).
 ---
 
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
+
 # Last Haul buildings
 
 You write a short **spec** (JSON); `scripts/build.py` turns it into a building:

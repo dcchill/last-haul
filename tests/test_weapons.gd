@@ -11,6 +11,132 @@ const MODELS := {"rifle": 1.1, "smg": 0.69, "shotgun": 1.0, "pistol": 0.19, "m19
 ## Loaded one round at a time: "Mag" is a hidden procedural round, not a cut magazine.
 const SINGLE_ROUND := ["shotgun", "rem700", "coachgun"]
 
+func test_equipment_surfaces() -> void:
+	for id in ItemDB.items:
+		var d: Dictionary = ItemDB.items[id]
+		var model: Node3D
+		if d.has("weapon"):
+			model = WeaponModels.build_stack(ItemStack.create(id))
+		elif d.has("part"):
+			model = WeaponModels.build_part(d.part.get("set", d.part.platform), d.part.model)
+		else:
+			continue
+		t.check(_has_finish(model), "%s has prepared equipment surfaces" % id)
+		model.free()
+	var previous := WeaponModels.hd
+	WeaponModels.hd = true
+	var hd := WeaponModels.build("ak47")
+	WeaponModels.hd = previous
+	t.check(hd.get_meta("hd", false), "experimental HD source remains accessible")
+	hd.free()
+
+func _has_finish(model: Node3D) -> bool:
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var active := mi.get_active_material(i)
+			# EquipmentSurface preserves native glTF finishes with baked occlusion.
+			var native := active as StandardMaterial3D
+			if _has_packed_finish(native, mi.mesh, i):
+				return true
+			var mat := active as ShaderMaterial
+			if mat and mat.shader == WeaponModels.EquipmentSurface.SURFACE:
+				var arrays := mi.mesh.surface_get_arrays(i)
+				return arrays[Mesh.ARRAY_TEX_UV2] != null and arrays[Mesh.ARRAY_INDEX] != null
+	return false
+
+func _has_packed_finish(mat: StandardMaterial3D, mesh: Mesh, surface: int) -> bool:
+	if not mat or not mat.ao_enabled or not mat.ao_texture:
+		return false
+	var attributes := mesh.surface_get_arrays(surface)
+	return attributes[Mesh.ARRAY_TEX_UV] != null and attributes[Mesh.ARRAY_TANGENT] != null \
+		and attributes[Mesh.ARRAY_INDEX] != null and mat.albedo_texture != null \
+		and mat.normal_enabled and mat.normal_texture != null \
+		and mat.roughness_texture == mat.ao_texture and mat.metallic_texture == mat.ao_texture
+
+func test_native_art_sets_have_complete_materials() -> void:
+	var budgets := {"pistol_p9": Vector2i(8000, 15000), "shotgun_farmhand": Vector2i(12000, 25000),
+		"rifle_rem700": Vector2i(18000, 35000), "rifle_galil": Vector2i(15000, 30000),
+		"rifle_ak47": Vector2i(15000, 30000), "rifle_m4_carbine": Vector2i(15000, 30000),
+		"rifle_m16_service": Vector2i(15000, 30000)}
+	for id in ["rifle_parallax", "rifle_m16_service", "rifle_m4_carbine", "smg_hornet", "smg_vektor_m45",
+			"pistol_p9", "shotgun_farmhand", "rifle_rem700", "rifle_galil", "rifle_ak47"]:
+		var model := WeaponModels.build_stack(ItemStack.create(id))
+		var count := 0
+		var triangles := 0
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			# These two assemblies use a separate procedural visual during the reload pose.
+			if id in ["shotgun_farmhand", "rifle_rem700"]:
+				var pose := model.get_node("Mag") as Node3D
+				if pose.is_ancestor_of(mi):
+					t.check(not pose.visible, "%s procedural pose starts hidden" % id)
+					continue
+			for i in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(i) as StandardMaterial3D
+				t.check(_has_packed_finish(mat, mi.mesh, i), "%s %s surface %d has packed PBR" % [id, mi.name, i])
+				triangles += mi.mesh.surface_get_array_index_len(i) / 3
+				count += 1
+		t.check(count > 0, "%s has textured surfaces" % id)
+		if budgets.has(id):
+			var limits: Vector2i = budgets[id]
+			t.check(triangles >= limits.x and triangles <= limits.y, "%s art budget (%d)" % [id, triangles])
+		model.free()
+
+func test_hd_world_and_camera_models() -> void:
+	var previous := WeaponModels.hd
+	WeaponModels.hd = true
+	var item := ItemStack.create("rifle_ak47")
+	var world := WeaponModels.build_stack(item)
+	var camera := WeaponModels.build_stack(item, false)
+	WeaponModels.hd = previous
+	t.check(world.get_meta("hd", false), "HD preview remains available in the world")
+	t.check(not camera.get_meta("hd", false), "camera can use the reviewed mesh independently")
+	world.free()
+	camera.free()
+
+func test_packed_accessory_materials() -> void:
+	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/attachments.json")).items
+	for id in items:
+		if not items[id].has("part"):
+			continue
+		var model := ItemModels.build(id)
+		var surfaces := 0
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(i) as StandardMaterial3D
+				if mat and mat.resource_name == "SightGlass":
+					t.check(mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and mat.albedo_color.a < 1.0,
+							"%s keeps transparent glass" % id)
+					continue
+				if mat and (mat.resource_name.contains("Optical coating") or mat.resource_name.contains("Eidolon indicator")):
+					t.check(not mat.normal_enabled, "%s keeps its smooth display finish" % id)
+					continue
+				t.check(_has_packed_finish(mat, mi.mesh, i), "%s surface %d has packed PBR" % [id, i])
+				surfaces += 1
+		t.check(surfaces > 0, "%s has textured surfaces" % id)
+		model.free()
+
+func test_catalog_finish_maps() -> void:
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/attachments.json")).items
+	for finish in ["black", "olive", "tan", "worn"]:
+		var paint := load(WeaponModels.FINISH_PATH % finish) as StandardMaterial3D
+		var painted := 0
+		for id in catalog:
+			if not catalog[id].has("part"):
+				continue
+			var part: Dictionary = catalog[id].part
+			var model := WeaponModels.build_part(String(part.get("set", part.platform)), String(part.model), part.get("hides", []), finish)
+			for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+				for i in mi.mesh.get_surface_count():
+					var mat := mi.get_active_material(i) as StandardMaterial3D
+					if mat and (mat.resource_name == "SightGlass" or mat.resource_name.contains("Optical coating") or mat.resource_name.contains("Eidolon indicator")):
+						continue
+					t.check(_has_packed_finish(mat, mi.mesh, i), "%s keeps packed textures in %s" % [id, finish])
+					if mat and mat.albedo_texture == paint.albedo_texture:
+						painted += 1
+			model.free()
+		t.check(painted > 0, "%s is visible on customizable surfaces" % finish)
+		t.check(not paint.normal_enabled and not paint.ao_enabled, "shared finish remains independent of the atlas")
+
 func test_weapon_assets_load() -> void:
 	for m in MODELS:
 		var w := WeaponModels.build(m)
@@ -50,7 +176,7 @@ func test_ak47_parts() -> void:
 			var material := mesh.surface_get_material(s) as StandardMaterial3D
 			if material != null and material.albedo_texture != null:
 				mats[material.resource_name.to_lower()] = material
-	t.check(tris >= 1500 and tris <= 3000, "ak47 tri budget (%d)" % tris)
+	t.check(tris >= 25000 and tris <= 30000, "ak47 tri budget (%d)" % tris)
 	for name in ["bakelite", "hardwood", "blued steel"]:
 		t.check(mats.keys().any(func(material_name: String) -> bool: return material_name.contains(name)),
 			"ak47 keeps its textured %s material" % name)
@@ -114,9 +240,12 @@ func test_ump45_parts() -> void:
 		var mesh: Mesh = mi.mesh
 		for s in mesh.get_surface_count():
 			tris += mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX].size() / 3
-			mats[mesh.surface_get_material(s).resource_name] = true
-	t.check(tris >= 1500 and tris <= 3000, "ump45 tri budget (%d)" % tris)
-	t.eq(mats.size(), 3, "ump45 uses Polymer, Metal and MetalWorn")
+			var finish := mesh.surface_get_material(s) as StandardMaterial3D
+			mats[finish] = true
+			t.check(finish != null and finish.albedo_texture != null and finish.albedo_texture.get_width() == 2048,
+				"Hornet surface uses the 2K atlas")
+	t.check(tris >= 12000 and tris <= 20000, "Hornet SMG art budget (%d)" % tris)
+	t.eq(mats.size(), 1, "Hornet surfaces share a single packed finish")
 	var muzzle: Vector3 = w.get_node("Muzzle").position
 	var sight: Vector3 = w.get_node("Sight").position
 	var box := _aabb(w)
@@ -146,6 +275,29 @@ func test_ump45_standalone_viewmodel() -> void:
 	vm.reload()
 	t.check(not vm.fire(), "no firing during a reload")
 	cam.free()
+
+func test_vektor_shared_atlas() -> void:
+	var textures := []
+	var counts := []
+	for suffix in ["", "_split"]:
+		var source := load("res://assets/weapons/vektor_m45/vektor_m45%s.glb" % suffix) as PackedScene
+		var model := source.instantiate()
+		var triangles := 0
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i in mi.mesh.get_surface_count():
+				triangles += mi.mesh.surface_get_array_index_len(i) / 3
+				var mat := mi.get_active_material(i) as StandardMaterial3D
+				var complete := _has_packed_finish(mat, mi.mesh, i)
+				t.check(complete, "Vektor %s has a complete atlas" % mi.name)
+				if complete:
+					var maps := [mat.albedo_texture, mat.normal_texture, mat.ao_texture]
+					if textures.is_empty():
+						textures = maps
+					t.check(maps == textures, "Both Vektor layouts share the same texture resources")
+		t.check(triangles >= 12000 and triangles <= 20000, "Vektor SMG art budget (%d)" % triangles)
+		counts.append(triangles)
+		model.free()
+	t.eq(counts[0], counts[1], "Vektor split preserves the full triangle count")
 
 func test_vektor_m45_loadout() -> void:
 	var stack := ItemStack.create("smg_vektor_m45")

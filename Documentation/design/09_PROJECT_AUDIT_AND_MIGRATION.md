@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Project Audit and Migration
 
 **Audit basis:** Repository structure, `project.godot`, README and existing architecture, art-direction, world-generation and networking documentation were inspected. This is a source and documentation audit; no runtime playtest or automated test suite was run for this documentation milestone.

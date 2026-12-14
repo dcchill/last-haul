@@ -3,6 +3,38 @@ extends RefCounted
 
 var t
 
+func test_prop_materials() -> void:
+	for key: String in PbrRemat.prop_table().values():
+		t.check(not PbrLib.parse(key).is_empty(), "registered prop finish " + key)
+	for kind in ["desk#break,dent", "mod_cab_supply#worn,open", "crate#rust"]:
+		var mesh: ArrayMesh = Props.entry(kind).mesh
+		var bindings := PbrRemat.prop_table(PbrRemat.prop_wear(kind))
+		var count := 0
+		for i in mesh.get_surface_count():
+			var key := mesh.surface_get_name(i)
+			if bindings.has(key):
+				count += 1
+				t.eq(mesh.surface_get_material(i), PbrLib.get_mat(bindings[key], PbrLib.Mapping.OBJECT), kind + " " + key)
+		t.check(count > 0, kind + " uses object-space finishes")
+	var room := MapBuilding.new()
+	room.furnish("desk#dent", Transform3D.IDENTITY, false)
+	room.furnish("desk", Transform3D.IDENTITY, false)
+	room.finish()
+	var batch := room.get_node("Textured_desk") as MultiMeshInstance3D
+	t.eq(batch.multimesh.mesh, Props.entry("desk").mesh, "baked desktop keeps its own materials")
+	var interior := (room.get_node("Interior") as MeshInstance3D).mesh as ArrayMesh
+	t.check(interior.surface_find_by_name("pbr_wood_oak") >= 0, "merged desktop retains wood")
+	room.free()
+	var m := StandardMaterial3D.new()
+	var tex := GradientTexture1D.new()
+	m.roughness_texture = tex
+	m.metallic_texture = tex
+	m.normal_texture = tex
+	m.roughness = 0.32
+	TexturedModels.dress_prop(m, 0.8)
+	t.check(m.roughness_texture == tex and m.metallic_texture == tex and m.normal_texture == tex, "authored maps survive")
+	t.check(is_equal_approx(m.roughness, 0.32), "authored roughness scale survives")
+
 func test_ids_and_metadata() -> void:
 	var defs := PropRegistry.all()
 	t.eq(defs.size(), 200, "registry holds 200 props")
@@ -47,6 +79,10 @@ func test_variants_change_geometry() -> void:
 				continue
 			var same_box := m.get_aabb().is_equal_approx(base.get_aabb())
 			var same_verts := _verts(m) == _verts(base)
+			if same_box and same_verts and d.variants[i].ops == ["open"]:
+				# An opening can remain entirely inside its fixed frame.
+				t.check(_slides_match(d.kind, base, m), "%s moves inside its frame" % d.key)
+				continue
 			t.check(not (same_box and same_verts), "%s [%s] matches its base" % [d.key, d.variants[i].name])
 
 func _verts(m: ArrayMesh) -> int:
@@ -202,20 +238,27 @@ func test_model_colors_survive() -> void:
 
 ## Textured models keep their UVs and limits, and buildings draw them instead of merging them.
 func test_textured_models() -> void:
-	for kind in TexturedModels.index():
-		var spec: Dictionary = TexturedModels.index()[kind]
+	var kinds := TexturedModels.index().duplicate()
+	kinds.merge(Props.Revamp.index(), true)
+	for kind in kinds:
+		var spec: Dictionary = kinds[kind]
 		var e := Props.entry(kind)
 		t.check(e.has("textured"), "%s uses its textured model" % kind)
 		var mesh: ArrayMesh = e.mesh
-		t.eq(mesh.get_surface_count(), 1, "%s is one surface" % kind)
-		var a := mesh.surface_get_arrays(0)
-		t.check(a[Mesh.ARRAY_TEX_UV] != null, "%s keeps its UVs" % kind)
-		var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
-		t.check(tris <= int(spec.max_tris), "%s has %d tris, limit %d" % [kind, tris, spec.max_tris])
-		var m := mesh.surface_get_material(0) as StandardMaterial3D
-		t.check(m != null and m.albedo_texture != null, "%s has a texture" % kind)
-		if m != null and m.albedo_texture != null:
-			t.check(m.albedo_texture.get_width() <= int(spec.texture), "%s texture is at most %d px" % [kind, spec.texture])
+		if Props.Revamp.index().has(kind):
+			_check_revamp(kind, mesh)
+			if PropModels.opens(kind):
+				_check_revamp(kind + "#open", Props.entry(kind + "#open").mesh)
+		else:
+			t.eq(mesh.get_surface_count(), 1, "%s is one surface" % kind)
+			var a := mesh.surface_get_arrays(0)
+			t.check(a[Mesh.ARRAY_TEX_UV] != null, "%s keeps its UVs" % kind)
+			var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
+			t.check(tris <= int(spec.max_tris), "%s has %d tris, limit %d" % [kind, tris, spec.max_tris])
+			var m := mesh.surface_get_material(0) as StandardMaterial3D
+			t.check(m != null and m.albedo_texture != null, "%s has a texture" % kind)
+			if m != null and m.albedo_texture != null:
+				t.check(m.albedo_texture.get_width() <= int(spec.texture), "%s texture is at most %d px" % [kind, spec.texture])
 		var building := MapBuilding.new()
 		building.furnish(kind, Transform3D.IDENTITY, false)
 		building.furnish(kind, Transform3D(Basis.IDENTITY, Vector3(3, 0, 0)), false)
@@ -228,6 +271,52 @@ func test_textured_models() -> void:
 		t.check(large.mesh.get_aabb().size.x > mesh.get_aabb().size.x, "%s#large is larger" % kind)
 		t.check(not Props.entry(kind + "#rust").has("textured"), "%s damage variants keep the drawn geometry" % kind)
 
+func _check_revamp(kind: String, mesh: ArrayMesh) -> void:
+	var baked := false
+	for i in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as ShaderMaterial
+		if mat == null:
+			continue # Glass and other untextured parts.
+		baked = true
+		var arrays := mesh.surface_get_arrays(i)
+		for slot in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_TANGENT]:
+			t.check(arrays[slot] != null, "%s keeps vertex channel %d" % [kind, slot])
+		for param in ["albedo_map", "normal_map", "orm_map", "micro_albedo", "micro_normal"]:
+			t.check(mat.get_shader_parameter(param) is Texture2D, "%s binds %s" % [kind, param])
+	t.check(baked, "%s uses its baked material" % kind)
+
+# A shutter or sash can slide without changing the overall box. Check every
+# vertex against the declared translations and require each panel to move.
+func _slides_match(kind: String, shut: ArrayMesh, opened: ArrayMesh) -> bool:
+	if not PropModels.opens(kind) or shut.get_surface_count() != opened.get_surface_count():
+		return false
+	var slides: Array[Vector3] = []
+	for part: Dictionary in PropModels.index()[kind].moving.values():
+		if not is_zero_approx(float(part.deg)):
+			return false
+		slides.append(Vector3(part.slide[0], part.slide[1], part.slide[2]))
+	var moved := {}
+	var fixed := false
+	for i in shut.get_surface_count():
+		var a: PackedVector3Array = shut.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		var b: PackedVector3Array = opened.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		if a.size() != b.size() or shut.surface_get_name(i) != opened.surface_get_name(i):
+			return false
+		for j in a.size():
+			var delta := b[j] - a[j]
+			if delta.is_zero_approx():
+				fixed = true
+				continue
+			var found := false
+			for slide in slides:
+				if delta.distance_to(slide) < 0.0001:
+					moved[slide] = true
+					found = true
+					break
+			if not found:
+				return false
+	return fixed and moved.size() == slides.size()
+
 ## Doors, lids and drawers move; nothing is cut away.
 func test_moving_parts_open() -> void:
 	for kind in PropModels.index():
@@ -236,7 +325,8 @@ func test_moving_parts_open() -> void:
 		var shut: ArrayMesh = Props.entry(kind).mesh
 		var open: ArrayMesh = Props.entry(kind + "#open").mesh
 		t.eq(_verts(open), _verts(shut), "%s keeps every face when opened" % kind)
-		t.check(not open.get_aabb().is_equal_approx(shut.get_aabb()), "%s opens outwards" % kind)
+		var extends_out := not open.get_aabb().is_equal_approx(shut.get_aabb())
+		t.check(extends_out or _slides_match(kind, shut, open), "%s opens outwards or slides within its frame" % kind)
 		t.check(open.get_aabb().end.y >= shut.get_aabb().end.y - 0.15, "%s keeps its top" % kind)
 
 ## Furniture that maps place through Zone.container swings open when it is searched.

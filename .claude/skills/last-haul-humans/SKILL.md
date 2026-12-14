@@ -1,44 +1,21 @@
 ---
 name: last-haul-humans
-description: Creates and upgrades Last Haul human models (scavs, bosses, players) and their worn gear in the detailed textured PSX style set by the Collector - higher poly counts, painted textures, reference-matched silhouettes, verified in Godot. Use for any new or reworked human, scav, boss, mask, headgear, chest rig or backpack, for "update the scavs", and for prompts for these. Supersedes lowpoly-humans-godot; use instead of lowpoly-organics-godot for humans.
+description: Creates and upgrades Last Haul human models (scavs, bosses, players) and their worn gear in grounded survival realism with natural anatomy, physical materials and recognizable silhouettes, verified in Godot. Use for any new or reworked human, scav, boss, mask, headgear, chest rig or backpack, for "update the scavs", and for prompts for these.
 ---
+
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 # Last Haul humans
 
-The benchmark is the Collector: [build_collector.py](../../../tools/scavs/build_collector.py), [collector_gear.py](../../../tools/scavs/collector_gear.py), [collector_textures.py](../../../tools/scavs/collector_textures.py), renders in `tools/scavs/renders_collector/`. Read them before writing anything, and reuse their helpers instead of rewriting them.
+The Collector is an existing rig and exporter example: [build_collector.py](../../../tools/scavs/build_collector.py), [collector_gear.py](../../../tools/scavs/collector_gear.py), [collector_textures.py](../../../tools/scavs/collector_textures.py), renders in `tools/scavs/renders_collector/`. Read them before writing anything, and reuse their helpers instead of rewriting them.
 
 If the user asks for a **prompt**, fill the template at the end and output it in one code block. If they ask for the **model**, change the builders in this repo, build, verify in Godot and iterate. Don't add features beyond the request; when a role is named without gear, pick it and say what you picked.
 
-## The style
+## Character style and budgets
 
-Still PSX-rooted: chunky proportions, readable silhouette, matte surfaces, grimy and desaturated. What changed:
+Use believable anatomy, facial planes, weight, cloth thickness and posture. Check deformation under movement, seated poses and contact with clothing. Give each role one distinctive silhouette feature readable at 15 m, or 30 m for bosses. Preserve faction and infection cues. Verify skin, hair, fabric, leather and metal under the same sun, canopy shade and practical lights as the Woodlands references.
 
-| | Old | Now |
-|---|---|---|
-| Surface | vertex colour only | vertex colour, plus painted textures where detail reads |
-| Gear | a few chamfered boxes | built from its real parts: flaps, buckles, webbing, stitched hems, bottles, tubing |
-| Shading | flat everywhere | flat for cloth folds and hard boxes; smooth with sharp edges (48 deg) for shells, tubes, bags, rolls |
-| Logos, camo, scratches, stitching | extra geometry or nothing | texture |
-| Likeness | generic | measured off reference photos when there are any |
-
-Spend triangles on silhouette and on what is seen close: head, headgear, chest, pack. Legs and arms stay simple. Anything flat (emblem, stitch, weave, patch art) is paint, not geometry.
-
-Every human has **one signature feature** readable at 15 m (bosses: 30 m).
-
-**Art transition.** The game is migrating to Stylized Low-Poly Realism (`Documentation/`). Humans migrate late (plan group 7). Until then this section is the look; when a human is reworked for the new look, keep the proportions (decision D2), budgets, rig contract and signature-feature rule here, and replace painted light and matte-only texturing with authored PBR maps (decision D3, `Documentation/ArtDirection/MATERIAL_STANDARDS.md`). Gear props that aren't worn (crates, cases, bags on the floor) go through `last-haul-props`.
-
-## Budgets (triangles)
-
-| What | Budget |
-|---|---|
-| Scav body + headgear | 3,500-6,000 |
-| Scav chest rig or vest (wearable item) | 1,200-2,500 |
-| Scav backpack (wearable item) | 1,500-3,500 |
-| Player, all meshes | 6,000-10,000 |
-| Boss, all meshes | 12,000-19,000 |
-| Unique boss item, loose | up to 9,000 |
-
-Ceilings, not targets. A dozen or more scavs can be alive on one map. Keep each mesh to 6 materials or fewer, since each is a draw call.
+Spend geometry on profile, articulation and player-facing detail. Use physical maps for stitching, weave and wear. Preserve skeleton and gear interfaces. Choose geometry, slots and texture sizes from projected size, animation cost, concurrent characters and measured performance. Keep exporter-specific checks intact. Loose props use `last-haul-props`.
 
 ## Fixed for every human
 
@@ -49,15 +26,15 @@ Ceilings, not targets. A dozen or more scavs can be alive on one map. Keep each 
 - Weights assigned per part; hard gear 100% to one bone. No animations, no collision mesh.
 - Seeded and repeatable: the same seed gives the same file.
 
-## Textures
+## Existing scav texture pipeline
 
 - Painted by a script (Pillow + numpy) into a folder under `tools/scavs/` with a `.gdignore`. Never sample reference photos or copy their brand marks.
 - Material names start with `Tex_`. `InfectedModels._matte` keeps those unweathered with mipmaps, so paint the age in.
 - Register them with `bs.MATERIALS`, `bs.TEXTURES` and, for tiling ones, `bs.TILES` (metres per repeat).
 - **Scavs share one set**, painted by [scav_textures.py](../../../tools/scavs/scav_textures.py), and it must stay **tintable**: near-neutral and light (average sRGB about 205-230), so the vertex colour supplies each look's hue. It has `Tex_Cloth`, `Tex_Webbing`, `Tex_Leather`, `Tex_Camo` and a `Tex_Decal` atlas (regions in `scav_detail.DECALS`). A camouflage body swaps cloth or webbing for camo (`detail.remat`) to stay within six materials. The Collector's textures are already coloured, so don't reuse them for tinting.
-- 512 px at most, 256 px for most. Godot extracts a copy of each texture beside every GLB that uses it.
+- Choose resolution using the nearest camera and repetition. Account for per-GLB texture copies and check memory in engine.
 - Tiling textures must wrap (filter noise in frequency space, as `collector_textures.noise` does).
-- Bake local shading (eye rims, under flaps, grooves) into per-vertex `vcol` or the paint.
+- Use local occlusion sparingly. Keep directional lighting out of color textures.
 
 ## Builder tools
 
@@ -94,7 +71,7 @@ Keep each look's identity and colours:
 | scavenger | beanie, bottle and lamp oil on the belt | rig_scavenger, bag_scavenger |
 | drunk | beard, red shirt, bottle through the belt | none |
 
-Concepts: `docs/development/Scav art/scav_sheet.png`. Compare each result with the sheet, not only with the old model.
+Concepts: `Documentation/development/Scav art/scav_sheet.png`. Compare each result with the sheet, not only with the old model.
 
 For each look:
 
@@ -132,21 +109,21 @@ Look at every render and fix what you see before reporting:
 - eyes, straps and logos still read in the dim in-game shot
 - logo or emblem lands on a flat, visible face, not over a curve
 - hiding `Headgear`, or wearing a helmet or other gear, leaves no holes
-- bone, marker and mesh names unchanged; triangle counts printed per mesh and within budget
+- bone, marker and mesh names unchanged, geometry and slots measured against the expected population
 
 Update `CREDITS.md` for any outside asset, and the matching doc when a pipeline changes. Report triangle counts before and after, and what you could not verify.
 
 ## Prompt template
 
 ```
-Upgrade (or create) the Last Haul human <NAME> (<ROLE>), <HEIGHT> m, in the detailed textured PSX style.
-Follow .claude/skills/last-haul-humans/SKILL.md; the Collector is the quality benchmark.
+Create or revise the Last Haul human <NAME> (<ROLE>), <HEIGHT> m, to the approved Woodlands standard.
+Follow .claude/skills/last-haul-humans/SKILL.md and Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md.
 References: <image paths, or "none">
 Signature feature: <one, readable at distance>
 Silhouette: <3-5 features>
 Gear, as its real parts: <list>
-Colours and materials: <list>; textures: <what is painted>
-Budgets: <from the table>
+Surfaces and wear: <material response, exposure, contact and condition>
+Cost: <closest camera, concurrent count, LODs and technical constraints>
 Keep: skeleton, markers, mesh names, this look's identity.
 Deliver: builder changes, textures, GLBs, icons, in-game before and after shots, test results.
 ```

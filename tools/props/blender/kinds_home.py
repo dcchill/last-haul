@@ -16,7 +16,7 @@ def drawer(m, name, mat, inner, c, w, h, d, out, handle):
     p = m.part(name, (x, y, z)).slide((0, 0, out))
     p.box(mat, (x, y, z - 0.01), (w, h, 0.02), 0.006)
     p.shell(mat, inner, (x, y - h * 0.08, z - 0.02 - d / 2), (w - 0.04, h * 0.66, d), "+y", 0.012)
-    p.box(handle, (x, y + h * 0.1, z + 0.01), (min(w * 0.3, 0.16), 0.022, 0.02), skip="-z")
+    p.pull(handle, x, y + h * 0.1, z, min(w * 0.3, 0.16))
     return p
 
 
@@ -52,13 +52,18 @@ def chair(m):
         b.box("polymer", (0, 0.10, -0.035), (0.06, 0.34, 0.02))
     b.box("polymer", (0, 0.425, -0.08), (0.07, 0.025, 0.3))
     b.box("polymer", (0, 0.41, 0), (0.24, 0.035, 0.2))
-    b.tube("steel_dark", (0, 0.1, 0), (0, 0.41, 0), 0.026, sides=6, caps="")
-    b.tube("polymer", (0, 0.07, 0), (0, 0.25, 0), 0.042, 0.036, 6)
+    b.tube("steel_dark", (0, 0.1, 0), (0, 0.41, 0), 0.026, sides=14, caps="")
+    b.tube("polymer", (0, 0.07, 0), (0, 0.25, 0), 0.042, 0.036, 14)
+    b.tube("steel_dark", (0.06, 0.407, 0), (0.204, 0.375, 0.04), 0.005)
+    b.box("polymer", (0.205, 0.375, 0.04), (0.044, 0.016, 0.072), 0.006)
     for i in range(5):
         a = math.tau * i / 5
         c, s = math.cos(a), math.sin(a)
         b.tube("polymer", (c * 0.02, 0.1, s * 0.02), (c * 0.255, 0.075, s * 0.255), 0.026, 0.018, 4)
-        b.box("polymer", (c * 0.25, 0.052, s * 0.25), (0.05, 0.05, 0.05), rot=(0, -math.degrees(a), 0))
+        with b.at((c * 0.25, 0, s * 0.25), (0, -math.degrees(a), 0)):
+            b.box("polymer", (0, 0.052, 0), (0.03, 0.05, 0.028), 0.005)
+            for side in (-1, 1):
+                b.tube("polymer", (0.008, 0.029, side * 0.011), (0.008, 0.029, side * 0.026), 0.029, sides=12, ch=0.003)
 
 
 def couch(m, w, mat, seats):
@@ -70,6 +75,10 @@ def couch(m, w, mat, seats):
     for i in range(seats):
         x = -inner / 2 + sw * (i + 0.5)
         b.box(mat, (x, 0.345, 0.07), (sw - 0.012, 0.15, 0.68), 0.04)
+        # Sewn piping follows the clipped cushion corners.
+        half = sw * 0.5 - 0.006
+        seam = [(-half, 0.37), (-half + 0.04, 0.41), (half - 0.04, 0.41), (half, 0.37)]
+        b.path(mat, [(x + dx, 0.373, z) for dx, z in seam], 0.004)
         with b.at((x, 0.42, -0.2), (-12, 0, 0)):
             b.box(mat, (0, 0.18, -0.03), (sw - 0.02, 0.38, 0.17), 0.05)
     b.box(mat, (0, 0.55, -0.37), (w - 0.06, 0.70, 0.17), 0.05)
@@ -383,18 +392,94 @@ def stove(m):
         d.box("steel", (x, 0.685, 0.318), (0.02, 0.022, 0.02), skip="+z")
 
 
+def molded_basin(b, profile, steps=7):
+    """Trace the outside up, over the rolled lip and down to the drain floor.
+
+    Each station gives height, half width, back and front Z, corner radius.
+    Independent end positions allow a steep tap end and a reclining back.
+    """
+    rings = []
+    for y, width, back, front, radius in profile:
+        assert 0 < radius < min(width, (front - back) / 2)
+        ring = []
+        for corner, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            x = sx * (width - radius)
+            z = front - radius if sz > 0 else back + radius
+            for i in range(steps + 1):
+                angle = (corner + i / steps) * math.pi / 2
+                ring.append((x + radius * math.cos(angle), y, z + radius * math.sin(angle)))
+        rings.append(ring)
+    faces = []
+    top = max(row[0] for row in profile)
+    for lower, upper in zip(rings, rings[1:]):
+        wear = 0.55 if max(lower[0][1], upper[0][1]) == top else 0.0
+        for i in range(len(lower)):
+            faces.append(([lower[i-1], upper[i-1], upper[i], lower[i]], "plastic_white", wear))
+    b.round_faces.append((len(b.faces), len(faces)))
+    faces.append((rings[0], "plastic_white", 0.0))
+    faces.append((rings[-1][::-1], "plastic_white", 0.0))
+    b._emit(faces)
+
+
+def basin_fittings(b, deck, z, reach, rise, spacing, floor, drain_z):
+    """Bent chrome spout, mounting collars, twin lever taps and inset plug."""
+    metal = "chrome"
+    radius = reach / 2
+    shoulder = deck + rise - radius
+    b.tube(metal, (0, deck, z), (0, deck + .013, z), .029, .022, caps="b")
+    # Sweep one continuous tube around the bend so adjacent segments share normals.
+    def section(y, depth, angle):
+        return [(.014 * math.cos(t), y + .014 * math.sin(t) * math.sin(angle),
+                 depth - .014 * math.sin(t) * math.cos(angle))
+                for t in (math.tau * i / 12 for i in range(12))]
+
+    rings = [section(deck + .012, z, 0)]
+    for i in range(15):
+        angle = math.pi * i / 14
+        rings.append(section(shoulder + radius * math.sin(angle),
+                             z + radius * (1 - math.cos(angle)), angle))
+    faces = []
+    for a, c in zip(rings, rings[1:]):
+        for i in range(len(a)):
+            faces.append(([a[i-1], a[i], c[i], c[i-1]], metal, .25))
+    b.round_faces.append((len(b.faces), len(faces)))
+    b._emit(faces)
+    end = z + reach
+    b.tube(metal, (0, shoulder, end), (0, shoulder - .018, end), .016, caps="ab")
+    for side in (-1, 1):
+        x = side * spacing
+        b.tube(metal, (x, deck, z), (x, deck + .012, z), .029, .023, caps="b")
+        b.tube(metal, (x, deck + .012, z), (x, deck + .056, z), .017, .013, caps="b")
+        b.tube(metal, (x, deck + .046, z), (x + side * .054, deck + .054, z), .009, .007, caps="b")
+    b.tube(metal, (0, floor, drain_z), (0, floor + .003, drain_z), .035, .031, 20, caps="b")
+    b.tube(metal, (0, floor + .003, drain_z), (0, floor + .006, drain_z), .022, sides=16, caps="b")
+
+
 def bathtub(m):
     b = m.body
-    b.shell("plastic_white", "tile", (0, 0.29, 0), (0.8, 0.54, 1.7), "+y", (0.09, 0.07), 0.05, 0.4)
-    b.box("plastic_white", (0, 0.02, 0), (0.72, 0.06, 1.62), skip="+y")
-    for s in (-1, 1):
-        b.box("plastic_white", (s * 0.36, 0.548, 0), (0.09, 0.03, 1.7), 0.012)
-        b.box("plastic_white", (0, 0.548, s * 0.812), (0.64, 0.03, 0.076), 0.012)
-    b.path("chrome", [(0, 0.55, -0.81), (0, 0.72, -0.81), (0, 0.735, -0.7), (0, 0.69, -0.67)], 0.018, 6)
-    for s in (-1, 1):
-        b.tube("chrome", (s * 0.12, 0.55, -0.81), (s * 0.12, 0.6, -0.81), 0.028, 0.02, 6)
-        b.box("chrome", (s * 0.12, 0.61, -0.81), (0.08, 0.018, 0.018))
-    b.tube("chrome", (0, 0.16, -0.5), (0, 0.172, -0.5), 0.03, sides=6)
+    molded_basin(b, [
+        (.000, .326, -.775, .775, .155),
+        (.038, .326, -.775, .775, .155),
+        (.045, .349, -.798, .798, .168),
+        (.063, .360, -.809, .809, .174),
+        (.120, .365, -.814, .814, .177),
+        (.506, .383, -.833, .833, .186),
+        (.519, .385, -.835, .835, .188),
+        (.527, .396, -.846, .846, .199),
+        (.538, .400, -.850, .850, .203),
+        (.552, .395, -.845, .845, .198),
+        (.560, .382, -.832, .832, .185),
+        (.560, .351, -.733, .801, .218),
+        (.554, .339, -.721, .789, .215),
+        (.539, .332, -.714, .782, .214),
+        (.500, .327, -.709, .765, .212),
+        (.223, .295, -.675, .596, .192),
+        (.166, .278, -.655, .545, .186),
+        (.131, .250, -.625, .495, .178),
+        (.115, .213, -.588, .452, .151),
+        (.112, .180, -.555, .414, .130),
+    ], steps=9)
+    basin_fittings(b, .560, -.783, .192, .175, .116, .112, -.488)
 
 
 def ring_y(mat, b, y0, y1, outer0, outer1, inward=False):
@@ -439,19 +524,27 @@ def toilet(m):
 
 
 def bathroom_sink(m):
-    b, w = m.body, "tile_white"
-    b.tube(w, (0, 0, -0.04), (0, 0.08, -0.04), 0.15, 0.11, 8, caps="b")
-    b.tube(w, (0, 0.08, -0.04), (0, 0.66, -0.05), 0.09, 0.115, 8, caps="")
-    b.tube(w, (0, 0.62, -0.04), (0, 0.78, -0.02), 0.12, 0.25, 8, caps="a")
-    b.shell(w, "plaster", (0, 0.81, -0.025), (0.58, 0.1, 0.49), "+y", (0.08, 0.075), 0.02, 0.085)
-    b.box(w, (0, 0.865, -0.235), (0.56, 0.03, 0.06), 0.01)
-    b.tube("steel_dark", (0, 0.774, 0), (0, 0.782, 0), 0.026, sides=6)
-    b.path("chrome", [(0, 0.86, -0.22), (0, 0.955, -0.22), (0, 0.97, -0.13), (0, 0.93, -0.1)], 0.016, 5)
-    for s in (-1, 1):
-        b.tube("chrome", (s * 0.13, 0.86, -0.22), (s * 0.13, 0.91, -0.22), 0.024, 0.02, 6)
-        b.box("chrome", (s * 0.13, 0.917, -0.22), (0.075, 0.016, 0.018))
-    b.quad("stain", [(0.01, 0.779, 0.02), (0.05, 0.779, 0.02), (0.06, 0.779, 0.13), (0.02, 0.779, 0.12)], (0, 1, 0))
-    b.tube("steel", (0, 0.6, -0.12), (0, 0.48, -0.25), 0.02, sides=5)
+    b, w = m.body, "plastic_white"
+    b.tube(w, (0, 0, -.04), (0, .08, -.04), .15, .11, 28, .009, caps="b")
+    b.tube(w, (0, .08, -.04), (0, .66, -.05), .09, .115, 28, caps="")
+    b.tube(w, (0, .62, -.05), (0, .685, -.035), .116, .145, 28, caps="a")
+    molded_basin(b, [
+        (.675, .153, -.196, .122, .143),
+        (.690, .190, -.220, .161, .160),
+        (.727, .237, -.247, .194, .180),
+        (.790, .278, -.265, .215, .188),
+        (.842, .290, -.270, .220, .185),
+        (.860, .286, -.266, .216, .181),
+        (.868, .274, -.254, .204, .169),
+        (.868, .232, -.162, .181, .167),
+        (.857, .222, -.152, .171, .157),
+        (.803, .201, -.133, .152, .137),
+        (.758, .158, -.101, .120, .106),
+        (.741, .110, -.074, .093, .080),
+        (.739, .080, -.060, .070, .061),
+    ])
+    basin_fittings(b, .868, -.205, .121, .100, .107, .739, 0)
+    b.tube("steel", (0, .6, -.12), (0, .48, -.25), .02, sides=12)
 
 
 def bathroom_cabinet(m):
@@ -460,14 +553,25 @@ def bathroom_cabinet(m):
     b.shell("plastic_white", "plastic_grey", (0, 0.45, -0.015), (0.9, 0.76, 0.46), "+z", 0.025, 0.008)
     b.box("plastic_grey", (0, 0.42, -0.04), (0.84, 0.02, 0.36))
     b.box("tile", (0, 0.85, 0.01), (0.94, 0.04, 0.54), 0.01)
-    b.shell("plastic_white", "plastic_white", (0, 0.875, 0.04), (0.46, 0.05, 0.36), "+y", 0.05, 0.02, 0.02)
-    b.path("chrome", [(0, 0.87, -0.18), (0, 1.02, -0.18), (0, 1.06, -0.1), (0, 1.02, -0.05)], 0.014, 5)
+    molded_basin(b, [
+        (.870, .149, -.068, .148, .105),
+        (.882, .181, -.096, .176, .132),
+        (.912, .217, -.127, .207, .163),
+        (.945, .230, -.140, .220, .177),
+        (.952, .225, -.135, .215, .172),
+        (.952, .214, -.124, .204, .161),
+        (.946, .209, -.119, .199, .156),
+        (.920, .191, -.101, .181, .138),
+        (.898, .151, -.070, .150, .107),
+        (.891, .090, -.030, .110, .068),
+    ])
+    basin_fittings(b, .870, -.175, .116, .140, .092, .891, .04)
     for s in (-1, 1):
-        b.tube("chrome", (s * 0.09, 0.87, -0.18), (s * 0.09, 0.92, -0.18), 0.02, 0.016, 5)
         d = door(m, "DoorL" if s < 0 else "DoorR", "plastic_white", (s * 0.217, 0.45, 0.237), 0.42, 0.7, 0.02, s, 85 if s < 0 else 30)
         d.box("plastic_grey", (s * 0.217, 0.45, 0.239), (0.3, 0.56, 0.008), skip="-z")
         d.box("chrome", (s * 0.04, 0.62, 0.247), (0.02, 0.1, 0.02), skip="-z")
     # Mirror cabinet above
+    b.box("tile", (0, .951, -.248), (.60, .162, .018), skip="-y")
     b.box("plastic_white", (0, 1.45, -0.235), (0.76, 0.76, 0.05), 0.01, skip="+z")
     screen(b, "plastic_white", "glass_dirty", 0, 1.45, -0.21, 0.74, 0.74, 0.035, 0.006)
     b.box("plastic_white", (0, 1.04, -0.2), (0.6, 0.016, 0.1))
@@ -593,6 +697,11 @@ def server_rack(m):
         if i in (3, 5):
             p = m.part("Unit%d" % i, (0, c, 0.47)).slide((0, 0, 0.34 if i == 5 else 0.2))
         p.box("steel_dark", (0, c, 0.27), (0.5, h - 0.004, 0.4), skip="-z")
+        # Slotted intake and rack ears travel with each sliding unit.
+        for slot in range(10):
+            p.box("metal_black", (-0.199 + slot * 0.023, c, 0.471), (0.012, min(0.064, h * 0.56), 0.003), skip="-z")
+        for side in (-1, 1):
+            p.box("metal_black", (side * 0.236, c, 0.474), (0.018, h * 0.8, 0.01), skip="-z")
         for k in range(1 if h < 0.15 else 2):
             p.box("light_green" if (i + k) % 3 != 2 else "light_amber", (0.19 - k * 0.06, c, 0.473), (0.03, 0.02, 0.008), skip="-z")
         p.box("metal_black", (-0.1, c, 0.473), (0.22, h * 0.5, 0.008), skip="-z")
@@ -629,7 +738,8 @@ def terminal(m):
     b.box(g, (0, 0.33, -0.03), (0.3, 0.2, 0.06), 0.016, skip="+z")
     b.box(g, (0, 0.013, 0.25), (0.44, 0.026, 0.15), 0.008, skip="-y")
     for r in range(3):
-        b.box(g, (0, 0.028, 0.2 + r * 0.045), (0.4, 0.012, 0.034), skip="-y")
+        for column in range(12):
+            b.box(g, ((column - 5.5) * 0.033, 0.028, 0.2 + r * 0.045), (0.03, 0.012, 0.034), skip="-y")
 
 
 def vending(m):
@@ -710,12 +820,19 @@ def computer_workstation(m):
     b.box(c, (-0.1, 0.3, -0.03), (0.46, 0.38, 0.05), 0.014, skip="+z")
     screen(b, c, "screen_off", -0.1, 0.3, -0.005, 0.432, 0.352, (0.05, 0.035, 0.03, 0.035), 0.014)
     b.box("light_green", (0.07, 0.142, -0.003), (0.014, 0.01, 0.006), skip="-z")
-    # Keyboard: rows, not single keys
+    # Separate keycaps, a space bar and a three-column number pad
     with b.at((-0.1, 0.02, 0.2), (5, 0, 0)):
         b.box(c, (0, 0, 0), (0.46, 0.03, 0.17), 0.008)
         for r in range(4):
-            b.box("plastic_white", (-0.03, 0.02, -0.05 + r * 0.034), (0.34, 0.012, 0.027), skip="-y")
-            b.box("plastic_white", (0.185, 0.02, -0.05 + r * 0.034), (0.06, 0.012, 0.027), skip="-y")
+            z = -0.05 + r * 0.034
+            for k in range(13):
+                if r == 3 and 3 <= k <= 9:
+                    if k == 6:
+                        b.box("plastic_white", (-0.03, 0.02, z), (0.181, 0.012, 0.027), skip="-y")
+                    continue
+                b.box("plastic_white", (-0.186 + k * 0.026, 0.02, z), (0.023, 0.012, 0.027), skip="-y")
+            for k in range(3):
+                b.box("plastic_white", (0.162 + k * 0.023, 0.02, z), (0.02, 0.012, 0.027), skip="-y")
     b.box(c, (0.21, 0.016, 0.2), (0.065, 0.032, 0.11), 0.012, skip="-y")
     b.path("polymer", [(0.21, 0.015, 0.146), (0.2, 0.012, 0.06), (0.24, 0.012, -0.06)], 0.005, 4)
     # Tower

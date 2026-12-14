@@ -126,13 +126,15 @@ def save(path, a):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     kinds = builders()
-    names = list(kinds)
+    # Unregistered experiments can diverge from the live catalog (bounds,
+    # moving parts and collision). Only promote them through explicit --only.
+    index = json.load(open(INDEX, encoding="utf8")) if os.path.exists(INDEX) else {}
+    names = [name for name in kinds if name in index] if index else list(kinds)
     if "--wave" in argv:
         names = [n for n in names if waves.wave_of(n) == int(argv[argv.index("--wave") + 1])]
     if "--only" in argv:
         names = argv[argv.index("--only") + 1].split(",")
     baseline = json.load(open(os.path.join(HERE, "..", "baseline.json"), encoding="utf8"))
-    index = json.load(open(INDEX, encoding="utf8")) if os.path.exists(INDEX) else {}
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(RENDERS, exist_ok=True)
     ok, rows = True, []

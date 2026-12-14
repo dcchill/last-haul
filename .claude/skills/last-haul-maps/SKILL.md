@@ -1,39 +1,31 @@
 ---
 name: last-haul-maps
-description: Creates and checks Last Haul maps, and the props they need, in the Outbreak Perimeter art style (grimy PS2-era survival horror), then verifies them in Godot and iterates until they pass. Use whenever the user wants a new map or zone (including from a plan image), a new map prop or model, map QA, screenshots of a level, or a check for navmesh, AI pathing, floating objects, clipping, z-fighting, repetitive layouts or one-way-in fights. Also use whenever creating or changing anything that affects how a map looks or is laid out - a new zone, district, building, floor plan, room or interior; placing or dressing props, furniture, loot rooms, lights, decals, blood, signs or foliage; adding a material or texture for architecture; or tuning fog, sky, colour grade or practical lights. Also use it to review or critique a map area, and when the user says something looks off, too clean, too bright, too empty, cluttered, flat or "not like the rest of the game", even if they never mention art direction.
+description: Creates and checks Last Haul maps, and the props they need, using the approved Woodlands standard for grounded survival realism, then verifies them in Godot and iterates until they pass. Use whenever the user wants a new map or zone (including from a plan image), a new map prop or model, map QA, screenshots of a level, or a check for navmesh, AI pathing, floating objects, clipping, z-fighting, repetitive layouts or one-way-in fights. Also use whenever creating or changing anything that affects how a map looks or is laid out - a new zone, district, building, floor plan, room or interior; placing or dressing props, furniture, loot rooms, lights, decals, blood, signs or foliage; adding a material or texture for architecture; or tuning fog, sky, colour grade or practical lights. Also use it to review or critique a map area, and when the user says something looks off, too clean, too bright, too empty, cluttered, flat or "not like the rest of the game", even if they never mention art direction.
 ---
+
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 # Last Haul map authoring
 
-The goal is that a player cannot tell which parts of the map are new. The look is **grimy, desaturated, PS2-era survival horror**: familiar places that are wrong, abandoned mid-use. It comes from restrained geometry, weathered photo textures and atmosphere together. Most mistakes come from solving a look problem locally (a new material, a brighter light, more clutter) when a shared system already handles it.
+Use the approved Woodlands quality standard for every new or revised area. Start with a clear story, real scale, plausible material response, motivated lighting, layered terrain, atmospheric depth and localized evidence of abandonment. Keep the local climate, ecology and architecture. Preserve unrelated maps and the gameplay footprint.
 
-## Two looks during the art transition
+## Sources
 
-The game is moving area by area to **Stylized Low-Poly Realism** (`Documentation/`, start at its README; target wear "abandoned facility": clean real-scale shapes, heavy grime). Decide first which look the area has:
+1. `Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md` and the revised views in `Documentation/Woodlands/compare.html`.
+2. `Documentation/README.md` for technical standards and `Documentation/AssetProduction/QUALITY_CHECKLIST.md` for acceptance.
+3. `Documentation/map_editing.md`, `Documentation/props.md` and the actual target scenes and generators for integration.
+4. `Documentation/design/05_WORLD_AND_ZONE_DESIGN.md` for layout and zone design.
 
-- **Not migrated** (almost everything): this skill's look rules below apply unchanged. Don't drop PBR materials or kit pieces into these areas.
-- **Migrated** (so far the Eidolon R&D ground floor; any room whose spec has a `"kit"` option or holds a `map_kit` piece) or **being migrated**: read `references/realism_areas.md`. Layout, QA, cover and storytelling rules here still apply; its materials, lights fittings, decals and props come from the realism pass. New props for it: the `last-haul-props` skill.
-
-## Sources, in order of authority
-
-1. `docs/design/01_ART_DIRECTION_BIBLE.md` - creative intent.
-2. `docs/art-direction.md` - how the game implements that intent. Where the two differ on technique, follow this one. For example, the bible asks for vertex-colour grime, but the surface shader already computes grime, so don't paint it.
-3. The existing scenes in `scenes/maps/outbreak_perimeter/` - established practice. Open the closest existing building or district and match it before inventing anything.
-4. `docs/map_editing.md` (map node types and edit limits) and `docs/props.md` (prop library). Read these before editing scenes or adding props.
-5. `docs/design/05_WORLD_AND_ZONE_DESIGN.md` - layout and zone standards.
-
-`docs/world-generation.md` describes an older campus build pipeline whose tools are no longer in the repo. Don't follow it. The images in `docs/design/inspo/` are weapon references with a bright flat-shaded look, not map references.
-
-Numbers below are measured from the current map. If the code or scenes have moved on, they win; say so.
+Legacy Perimeter and Eidolon examples below explain existing implementation paths. Verify the current code and the target map before using their rules or measurements.
 
 ## Which guide to read
 
 - **A whole new map or zone** (from a plan image or an idea): read `references/new_map.md` first.
-- **A prop that doesn't exist yet:** read `references/new_props.md` for an unmigrated area; the `last-haul-props` skill for a migrated one (and always run `python tools/assets/find_asset.py <words>` first).
-- **Migrating an area to the new look, or changing a migrated one:** read `references/realism_areas.md`.
+- **New props** follow `last-haul-props`. Read `references/new_props.md` when using the existing prop registry.
+- **Kit-based room work** uses `references/realism_areas.md` for integration details.
 - **Any change to a map:** follow the workflow below and finish with the QA loop.
 
-"Outbreak style" means the look of this game's Outbreak Perimeter map, as set out here.
+For the quality comparison capture the same view before and after. Include real player scale, representative weather, movement and performance. Document limitations.
 
 ## Workflow
 
@@ -45,20 +37,20 @@ Numbers below are measured from the current map. If the code or scenes have move
 
 ## What the shared systems own
 
-Map scenes hold geography and set dressing. The look is controlled centrally, which is what keeps it consistent.
+Use each zone's existing environment and streaming interfaces. Keep local settings scoped. For Woodlands study `ZoneWoodlands.adjust_look`, `DemTerrain`, `cove_plants.gd` and `cove_station.gd`.
 
 | Concern | Owner | In a map scene |
 |---|---|---|
-| Fog, sky, sun, tonemap, SSAO, bloom | `ZonePerimeter._environment()` | No `WorldEnvironment` or `DirectionalLight3D` |
+| Fog, sky, sun, tonemap, SSAO, bloom | `ZoneOutdoor` and map-specific hooks | Preserve day cycle, weather and quality settings |
 | District and indoor mood | `scripts/world/zone_grade.gd` | Set the room's `recipe` and the mood follows |
-| Surfaces and grime | `scripts/art/mats.gd`, `shaders/surface.gdshader` | No embedded or override materials |
+| Materials | `Mats`, the PBR library, UV-authored models and local shaders | Match the receiving renderer and preserve required data |
 | Grain, dither, vignette, render scale | `ScreenFx` | Nothing per map |
 
-If an area reads wrong, first work out which layer is responsible. A district that is too warm is a `MOODS` edit, not a ring of tinted lights. Changes to these files affect the whole game, so tell the user before making one.
+Diagnose the responsible layer first. Prefer local variants and check shared changes against other consumers.
 
 ## Palette and materials
 
-Use existing keys from `Mats.DEFS`. Typical choices:
+For a Mats-based asset choose an existing physical family where possible. Examples include
 
 - **Houses:** `siding_*`, `brick`, `shingle*`, `wood_floor`, `carpet*`, `plaster`
 - **Clinical:** `tile`, `tile_white`, `lino`, `plaster_green`, `concrete_white`
@@ -67,7 +59,7 @@ Use existing keys from `Mats.DEFS`. Typical choices:
 
 Saturated colour is reserved for function: warnings, medical and emergency signals, discoveries (`Mats.ACCENTS`). A decorative bright surface steals the signal from those.
 
-Add a material only when no key fits the physical surface. It needs a `DEFS` row (muted tint, simple roughness; `world` for architecture, `obj` for props) and a `TEX` row. Textures are weathered CC0 photos added through `tools/textures/prep_textures.gd` (steps in `docs/art-direction.md`), with linear filtering and mipmaps, never nearest.
+For new materials use `Documentation/ArtDirection/MATERIAL_STANDARDS.md`. Follow the receiving registry's contract. Retain UVs and authored PBR channels where supported. The older `Mats` path uses DEFS and TEX rows and the albedo preparation tool.
 
 ## Layout
 

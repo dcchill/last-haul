@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Haul • Woodlands field survey</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151917;color:#eceadf;font:16px/1.45 system-ui,sans-serif}
+main{width:min(94vw,1480px);margin:3vh auto}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(1.4rem,3vw,2.5rem);font-weight:550;letter-spacing:-.04em;margin:.2em 0}small,footer{color:#bbbfae;font-size:.86rem}
+small{font:600 .8rem monospace;letter-spacing:.16em;color:#dcba80}
+select,button{background:#292f2b;color:inherit;font:inherit;border:1px solid #555954;padding:.5rem .9rem;border-radius:4px}button,select{cursor:pointer}
+figure{--split:38%;margin:1rem 0;aspect-ratio:16/9;position:relative;overflow:hidden;background:#10120f}
+img{display:block;width:100%;height:100%;position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#fad598}
+#bar:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);color:#131714;background:#fad598;border-radius:50%;padding:.4rem .65rem}
+input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:ew-resize}
+figure:focus-within{outline:2px solid #fad598}a{color:#edd19f}p{max-width:75ch}
+nav{justify-content:flex-start}footer{margin:1rem 0}
+</style>
+<main>
+<small>LAST HAUL &nbsp; / &nbsp; WOODLANDS</small>
+<header><h1>Field survey</h1><select id="view" aria-label="Camera position"></select></header>
+<figure id="frame">
+<img id="new" alt="Revised Woodlands">
+<img id="old" alt="Original Woodlands">
+<div id="bar"></div>
+<input type="range" min="0" max="100" value="38" aria-label="Percentage of original view" id="split">
+</figure>
+<nav><button data-pos="100">Before</button><button data-pos="50">Split</button><button data-pos="0">After</button>
+<span>Drag across the scene or use the arrow keys.</span></nav>
+<footer><span>Godot 4.7.2 &nbsp; / &nbsp; Forward+ &nbsp; / &nbsp; High &nbsp; / &nbsp; 09:30</span>
+<a id="left">Original capture</a><a id="right">Revised capture</a><a href="README.md">Field report</a></footer>
+</main>
+<script>
+const el = id => document.getElementById(id)
+const views = {road:'01  •  Road 31',verge:'02  •  Station 07',office:'03  •  Dispatch desk',breach:'04  •  Sample drum',forest:'05  •  Northwest Ridge',understory:'06  •  Ground cover',valley:'07  •  Open meadow',water:'08  •  Stream bank',ridge:'09  •  Northeast Slope',distance:'10  •  Valley overlook',deployment:'11  •  Insertion',live:'12  •  Live HUD at 4K'}
+for (const [id,label] of Object.entries(views)) el('view').add(new Option(label,id))
+function show(){
+  const key=el('view').value
+  el('old').src=el('left').href='before/'+key+'.jpg'
+  el('new').src=el('right').href='after/'+key+'.jpg'
+}
+function slide(){el('frame').style.setProperty('--split',el('split').value+'%')}
+el('view').onchange=show
+el('split').oninput=slide
+for (const button of document.querySelectorAll('button')) button.onclick=()=>{el('split').value=button.dataset.pos;slide()}
+show()
+</script>
+</html>

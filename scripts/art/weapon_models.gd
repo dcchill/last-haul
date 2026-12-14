@@ -17,12 +17,12 @@ const HD_DIR := "res://assets/weapons_hd/%s/%s"
 
 ## Set from Game.settings.hd_weapons; weapons without an HD asset keep the low-poly one.
 static var hd := false
-static var _matted: Dictionary = {}
+const EquipmentSurface := preload("res://scripts/art/equipment_surface.gd")
 
-static func build(model: String, procedural := false) -> Node3D:
+static func build(model: String, procedural := false, allow_hd := true) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Weapon_" + model
-	if not procedural and hd and _from_asset(root, model, HD_DIR, false):
+	if not procedural and allow_hd and hd and _from_asset(root, model, HD_DIR):
 		root.set_meta("hd", true)
 		return root
 	if not procedural and _from_asset(root, model):
@@ -39,14 +39,14 @@ const MODULE_DIR := "res://assets/weapons/%s/%s"
 static var _module_meta: Dictionary = {}
 
 ## The weapon as this stack is built: its receiver plus a module for each fitted part.
-static func build_stack(s: ItemStack) -> Node3D:
+static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	var w: Dictionary = s.def().get("weapon", {})
 	if not w.has("slots"):
-		return build(String(w.get("model", "")))
+		return build(String(w.get("model", "")), false, allow_hd)
 	var set_name := String(w.model)
 	var base := _module(set_name, "receiver")
 	if base.is_empty():
-		return _build_with_add_ons(s, set_name)
+		return _build_with_add_ons(s, set_name, allow_hd)
 	var root := Node3D.new()
 	root.name = "Weapon_" + set_name
 	var use := [[base, "receiver", Vector3.ZERO, set_name]]
@@ -118,10 +118,10 @@ static func build_stack(s: ItemStack) -> Node3D:
 			m.name = "Mesh"
 			m.mesh = src.mesh
 			m.transform = Transform3D(xf.basis, at + xf.origin - holder.position)
-			_matte(m)
 			_finish(m, String(u[4]) if u.size() > 4 else "")
 			_clear_glass(m, String(u[0].get("see_through", "")))
 			_open_tube(m, u[0].get("open_tube", []))
+			EquipmentSurface.apply(m)
 			holder.add_child(m)
 		scene.free()
 		for k in u[0].markers:
@@ -143,8 +143,8 @@ static func build_stack(s: ItemStack) -> Node3D:
 
 ## A single-piece gun with attachments bolted to its mounts. Each part keeps its own model, hides
 ## the furniture it replaces and may offer mounts to the parts after it (a handguard's rails).
-static func _build_with_add_ons(s: ItemStack, set_name: String) -> Node3D:
-	var root := build(set_name)
+static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) -> Node3D:
+	var root := build(set_name, false, allow_hd)
 	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()
 	var groups: Dictionary = WeaponStats.host("%s/%s" % [set_name, set_name]).get("groups", {})
 	var hidden := {}
@@ -224,14 +224,34 @@ const FINISH_PATH := "res://assets/weapons/attachments/shared_materials/%s.tres"
 ## Material names that take a finish; rubber, optics, steel and wood keep their own.
 const COATED := ["Polymer", "Anodized", "Olive", "Tan", "Worn", "Composite"]
 
+## A finish recolors an atlas. Keep the normal and packed response maps so
+## custom colors retain the same surface relief as the original game art.
+static var _painted_materials := {}
+
+static func _painted(source: StandardMaterial3D, paint: StandardMaterial3D) -> StandardMaterial3D:
+	if not source.normal_enabled or not source.normal_texture or not source.ao_enabled or not source.ao_texture \
+			or source.roughness_texture != source.ao_texture or source.metallic_texture != source.ao_texture:
+		return paint
+	var key := [paint, source.normal_texture, source.ao_texture, source.cull_mode, source.normal_scale]
+	if not _painted_materials.has(key):
+		var coated := source.duplicate() as StandardMaterial3D
+		coated.resource_name = paint.resource_name
+		coated.albedo_texture = paint.albedo_texture
+		coated.albedo_color = paint.albedo_color
+		coated.metallic = paint.metallic
+		# The matte black swatch (0.70) uses the full packed roughness range.
+		coated.roughness = minf(1.0, paint.roughness / 0.70)
+		_painted_materials[key] = coated
+	return _painted_materials[key]
+
 static func _finish(m: MeshInstance3D, finish: String) -> void:
 	if finish == "" or not ResourceLoader.exists(FINISH_PATH % finish):
 		return
-	var mat := load(FINISH_PATH % finish) as Material
+	var mat := load(FINISH_PATH % finish) as StandardMaterial3D
 	for surface in m.mesh.get_surface_count():
 		var source := m.mesh.surface_get_material(surface)
-		if source != null and source.resource_name.begins_with("Attachment") and COATED.any(func(k): return source.resource_name.ends_with(k)):
-			m.set_surface_override_material(surface, mat)
+		if source is StandardMaterial3D and source.resource_name.begins_with("Attachment") and COATED.any(func(k): return source.resource_name.ends_with(k)):
+			m.set_surface_override_material(surface, _painted(source, mat))
 
 static var _scenes := {}
 
@@ -329,6 +349,7 @@ static func build_part(set_name: String, part: String, hides := [], finish := ""
 		var whole := MeshInstance3D.new()
 		whole.name = "Mesh"
 		whole.mesh = _merged[key]
+		EquipmentSurface.apply(whole)
 		root.add_child(whole)
 		return root
 	var scene := _scene(MODULE_DIR % [set_name, part] + ".glb").instantiate()
@@ -338,7 +359,6 @@ static func build_part(set_name: String, part: String, hides := [], finish := ""
 		var m := MeshInstance3D.new()
 		m.mesh = src.mesh
 		m.transform = _relative_xf(src, scene)
-		_matte(m)
 		_finish(m, finish)
 		_clear_glass(m, String(meta.get("see_through", "")))
 		_open_tube(m, meta.get("open_tube", []))
@@ -353,17 +373,25 @@ static var _merged := {}
 ## and each would be a draw of its own.
 static func _merge(root: Node3D, key: String) -> void:
 	var tools := {}
+	var sources := {}
 	for m: MeshInstance3D in root.get_children():
+		var surfaces: Array = m.mesh.get("_surfaces") if m.mesh is ArrayMesh else []
+		var scale := m.transform.basis.get_scale().abs()
 		for surface in m.mesh.get_surface_count():
 			var material := m.get_surface_override_material(surface)
 			if material == null:
 				material = m.mesh.surface_get_material(surface)
 			if not tools.has(material):
 				tools[material] = SurfaceTool.new()
+				sources[material] = []
+			var info: Dictionary = surfaces[surface] if surface < surfaces.size() else {}
+			sources[material].append({"info":info, "scale":scale[scale.max_axis_index()]})
 			(tools[material] as SurfaceTool).append_from(m.mesh, surface, m.transform)
 	var mesh := ArrayMesh.new()
 	for material: Material in tools:
-		(tools[material] as SurfaceTool).commit(mesh)
+		var arrays := (tools[material] as SurfaceTool).commit_to_arrays()
+		var lods := _merged_lods(sources[material], arrays)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, material)
 	_merged[key] = mesh
 	for child in root.get_children():
@@ -372,7 +400,62 @@ static func _merge(root: Node3D, key: String) -> void:
 	var whole := MeshInstance3D.new()
 	whole.name = "Mesh"
 	whole.mesh = mesh
+	EquipmentSurface.apply(whole)
 	root.add_child(whole)
+
+## SurfaceTool appends the original vertices in source order, but drops LOD indices.
+## Rebase those indices once per cached material. Keep the original full-detail
+## range for small pieces without LODs, including surfaces changed at runtime.
+static func _merged_lods(sources: Array, arrays: Array) -> Dictionary:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if arrays[Mesh.ARRAY_INDEX] == null:
+		return {}
+	var base: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var vertex_count := 0
+	var index_count := 0
+	for source in sources:
+		var info: Dictionary = source.info
+		var count := int(info.get("index_count", 0))
+		if count == 0:
+			return {}
+		source.offset = vertex_count
+		source.cursor = 0
+		source.indices = base.slice(index_count, index_count + count)
+		vertex_count += int(info.vertex_count)
+		index_count += count
+	if vertices.size() != vertex_count or base.size() != index_count:
+		return {}
+	var result := {}
+	var previous := index_count
+	# Sample a shared error scale so independent source meshes can simplify
+	# together without creating a new buffer at every individual breakpoint.
+	for error in [0.0005, 0.001, 0.002, 0.004, 0.008, 0.016, 0.032, 0.064]:
+		var total := 0
+		for part in sources:
+			var levels: Array = part.info.get("lods", [])
+			var cursor: int = part.cursor
+			while cursor + 1 < levels.size() and levels[cursor] * part.scale <= error:
+				cursor += 2
+			if cursor != part.cursor:
+				part.cursor = cursor
+				var bytes: PackedByteArray = levels[cursor-1]
+				var stride := 2 if int(part.info.vertex_count) <= 65536 else 4
+				var indices := PackedInt32Array()
+				indices.resize(bytes.size() / stride)
+				for i in range(0, bytes.size(), stride):
+					var index := bytes.decode_u16(i) if stride == 2 else bytes.decode_u32(i)
+					if index >= part.info.vertex_count:
+						return {}
+					indices[i / stride] = part.offset + index
+				part.indices = indices
+			total += part.indices.size()
+		if total < previous * 0.9:
+			var combined := PackedInt32Array()
+			for part in sources:
+				combined.append_array(part.indices)
+			result[error] = combined
+			previous = total
+	return result
 
 ## Side frame (x forward, y up, z right) to the weapon frame (-z forward).
 static func _side_to_weapon(p: Array) -> Vector3:
@@ -380,7 +463,7 @@ static func _side_to_weapon(p: Array) -> Vector3:
 
 ## Loads the cmodel weapon: Body / Mag / Action meshes keep their own nodes so the
 ## reload, pump and slide animations work unchanged. Returns false if the asset is missing.
-static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := true) -> bool:
+static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR) -> bool:
 	var base := dir % [model, model]
 	if not ResourceLoader.exists(base + ".glb") or not FileAccess.file_exists(base + ".json"):
 		return false
@@ -393,7 +476,7 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 	var meta = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
 	if ps == null or typeof(meta) != TYPE_DICTIONARY:
 		return false
-	var use_palette_materials := matte and bool(meta.get("matte", true))
+
 	if meta.has("mounts") or host.has("mounts"):
 		root.set_meta("mounts", (meta.get("mounts", {}) as Dictionary).merged(host.get("mounts", {}), true))
 	var group_of := {}
@@ -436,8 +519,8 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, matte := 
 					m.mesh = (mi as MeshInstance3D).mesh
 					var local := _relative_xf(mi, src) if mi != src else Transform3D.IDENTITY
 					m.transform = Transform3D(to_weapon * xf.basis, to_weapon * (xf.origin - anchor)) * local
-					if use_palette_materials:
-						_matte(m)
+
+					EquipmentSurface.apply(m)
 					holder.add_child(m)
 	scene.free()
 	for k in meta.get("markers", {}):
@@ -463,26 +546,6 @@ static func _relative_xf(n: Node, ancestor: Node) -> Transform3D:
 		cur = cur.get_parent()
 	return xf
 
-## Palette-coloured faceted models: swatches sampled at their centres (linear, no mipmaps),
-## the palette aged toward the restrained palette, grime from Mats.grime_pass, low specular.
-static func _matte(mi: MeshInstance3D) -> void:
-	for s in mi.mesh.get_surface_count():
-		var m := mi.mesh.surface_get_material(s) as StandardMaterial3D
-		if m == null or _matted.has(m):
-			continue
-		_matted[m] = true
-		m.next_pass = Mats.grime_pass("weapon")
-		if m.albedo_texture != null:
-			m.albedo_texture = Mats.weathered_palette(m.albedo_texture, 0.3)
-			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-		m.normal_enabled = false
-		m.roughness_texture = null
-		m.metallic_texture = null
-		m.roughness = 0.72
-		m.metallic = 0.0
-		m.metallic_specular = 0.3
-		mi.mesh.surface_set_material(s, Mats.psx_model(m))
-
 static func _side(mk: MeshKit) -> void:
 	# x forward -> -Z
 	mk.push_at(Vector3.ZERO, Vector3(0, 90, 0))
@@ -492,6 +555,7 @@ static func _part(root: Node3D, part_name: String, mk: MeshKit, pos := Vector3.Z
 	holder.name = part_name
 	holder.position = pos
 	var mi := mk.build_instance()
+	EquipmentSurface.apply(mi, true)
 	mi.name = "Mesh"
 	holder.add_child(mi)
 	root.add_child(holder)

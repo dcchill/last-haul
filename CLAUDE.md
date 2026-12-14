@@ -1,8 +1,12 @@
-> Art authority (2026-12-07): [Cinematic Low-Poly Biopunk v4](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) supersedes conflicting visual rules below for the opt-in Eden benchmark. Production resources and all maps outside Everglades remain frozen; large-scale conversion requires owner visual approval. Exception approved by the owner (2026-12-08): the generated infected and five textured props (`data/textured_models.json`, `tools/meshy/adapt.py`) replace the old models on all maps. Textured props have UVs, so they are drawn as instances and never merged through `MeshKit`.
+> **Visual authority** · [Grounded survival realism](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) applies to all future work. Start with the [approved Woodlands captures](Documentation/Woodlands/README.md). Previous Eden, low-poly and retro briefs are historical. Preserve unrelated content and gameplay.
+
+> Use the **revised [Station 07 captures](Documentation/Woodlands/station07/README.md)** as the detail standard for buildings, interiors, furniture, equipment and props. Open the closest revised view before modelling or writing a generator or asset prompt. Specify how the object is built, what gets handled, where wear collects and what the player sees up close. Adapt those details to the local setting. Check the result in Godot from the approach and the nearest playable view.
+
+> **Model the actual shape.** Use boxes for blockouts and genuinely rectangular parts. For curved forms, build continuous surfaces with the taper, thickness and changing contours of the real object. See the bathtub and sinks in [kinds_home.py](tools/props/blender/kinds_home.py) for worked examples. Check the silhouette and openings without textures. If the object still reads as stacked boxes, revise the geometry before adding finishes or generating variants.
 
 # CLAUDE.md
 
-> Production priority: **Everglades First**. Everglades is the sole active extraction map; Perimeter, Terminal and Eidolon are frozen. Preserve their content and fix only shared compatibility issues. Validate availability through Raid.ZONE_STATES; normal hub/deployment uses active ids. Older multi-map priorities below are deferred. See [current policy/roadmap](Documentation/EVERGLADES_FIRST.md).
+> **Production scope** · Everglades is the primary extraction map. Woodlands is deployable for exploration. Perimeter, Terminal and Eidolon remain frozen. Verify availability through Raid.ZONE_STATES and follow [production policy](Documentation/EVERGLADES_FIRST.md).
 
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
@@ -56,11 +60,11 @@ The framework is custom. `tests/run_tests.gd` holds an **explicit list of suite 
 
 **Raid.** `scripts/raid/raid.gd` is one disposable deployment: it builds the zone, bakes tiled navmesh (cached per zone for the session), spawns player and infected, and returns a result that the profile applies. Nothing in the stash may alias a raid inventory or editable definition. Raid conditions are rolled from the raid number; conditions, loot and encounters vary, but **geography never does**.
 
-**Simulation and co-op.** No netcode exists. Thermal simulation (`scripts/thermal/`) holds no presentation and takes randomness as input, so a future host could own it. `docs/networking.md` is the co-op plan.
+**Simulation and co-op.** No netcode exists. Thermal simulation (`scripts/thermal/`) holds no presentation and takes randomness as input, so a future host could own it. `Documentation/networking.md` is the co-op plan.
 
 **Data-driven content.** Item behaviour, loot, props, HELIX, thermal, sounds and progression are defined in `data/`. Gameplay code reads definitions through the DB classes and does not hardcode behaviour by item id. `data/props.json` is generated; don't hand-edit it. Item ids `rifle_m4`, `rifle_m16` and `ammo_556` must stay unused, because old saves refund them.
 
-**Maps.** `Zone` → `ZoneOutdoor` (sky, fog, sun, `ZoneGrade` district moods) → `ZonePerimeter`, `ZoneEverglades`, `ZoneTerminal`. Geography is Godot scenes under `scenes/maps/` made of `MapPiece` nodes (`scripts/world/map/`): `@tool` previews in the editor, and at raid start the zone calls `emit()` on each and removes it, so gameplay must not keep references to map pieces. Bump `Zone.GEOMETRY_VERSION` after any geometry change. Zone dispatch is a set of `match` statements in `raid.gd`. See `docs/map_editing.md`.
+**Maps.** `Zone` → `ZoneOutdoor` (sky, fog, sun, `ZoneGrade` district moods) → `ZonePerimeter`, `ZoneEverglades`, `ZoneTerminal`. Geography is Godot scenes under `scenes/maps/` made of `MapPiece` nodes (`scripts/world/map/`): `@tool` previews in the editor, and at raid start the zone calls `emit()` on each and removes it, so gameplay must not keep references to map pieces. Bump `Zone.GEOMETRY_VERSION` after any geometry change. Zone dispatch is a set of `match` statements in `raid.gd`. See `Documentation/map_editing.md`.
 
 **Generated maps.** `scenes/maps/shipping_terminal/` is generated by `tools/maps/terminal` (`layout.gd`, `specs.gd`, `dressing.gd`) and rebuilding overwrites it: change the generator, not the scenes. Verify with `res://tools/maps/terminal/check.tscn` (`-- --quick` skips the real-time checks). The terminal tools reuse `tools/maps/everglades/gen.gd` and `shells.gd`, so edits there affect both. The Everglades generator also overwrites its scenes; read `Documentation/development/Everglades/brief.md` before running it. The perimeter map is edited as scenes.
 
@@ -70,7 +74,7 @@ The framework is custom. `tests/run_tests.gd` holds an **explicit list of suite 
 
 **Realism assets.** `pbr_<family>_<colour>[@variant]` keys (`data/pbr_materials.json`, `PbrLib`, via `Mats.get_mat`) and kit modules and props (`data/kit.json`, `KitLib`) are new and not yet used by any map. `data/kit.json` is generated by `tools/kit`; third-party props are rebuilt as described in `Documentation/AssetProduction/ASSET_PIPELINE.md`.
 
-**Models.** Props are built in code with `MeshKit` (`scripts/art/`), with `Mats.get_mat(key)` the only material source. Characters and weapons are GLBs built by scripts in `tools/` and adapted in engine. Read `assets/weapons/README.md` before rebuilding any weapon: some pipelines overwrite hand-built models. Sounds are recorded CC0/CC-BY material added through `RECIPES` in `tools/audio/build_sfx.py`; don't synthesise audio. New assets need their credit in the matching `CREDITS.md`.
+**Models.** Trace the prop key through [props.gd](scripts/art/props.gd) before editing. Props can use textured imports, modular parts, Blender GLBs or procedural `MeshKit` geometry. For the `PropModels` branch, edit the [Blender generator](tools/props/blender/build_props.py) or its kind definitions. The procedural drawing in that branch supplies collision and surface information. Characters and weapons are GLBs built by scripts in `tools/` and adapted in engine. Read `assets/weapons/README.md` before rebuilding any weapon: some pipelines overwrite hand-built models. Sounds are recorded CC0/CC-BY material added through `RECIPES` in `tools/audio/build_sfx.py`; don't synthesise audio. New assets need their credit in the matching `CREDITS.md`.
 
 ## Conventions that bite
 
@@ -83,8 +87,8 @@ The framework is custom. `tests/run_tests.gd` holds an **explicit list of suite 
 
 ## Documentation
 
-- Creative authority: `docs/design/00_MASTER_GAME_DESIGN_BIBLE.md` and its supporting documents; they supersede older notes in `docs/` and at the root.
-- Art direction is migrating to Stylized Low-Poly Realism (low-poly geometry, PBR materials, realistic light): `Documentation/` (start at its README) is the authority for new art, replacing `docs/design/01_ART_DIRECTION_BIBLE.md`. `docs/art-direction.md` and the map and model skills still describe the current build's look; use them to maintain unmigrated areas. Search free assets and record licences before modelling (`Documentation/AssetProduction/ASSET_PIPELINE.md`; check with `python tools/assets/check_catalog.py`).
-- Per system: `docs/{map_editing,props,thermal,helix,progression,art-direction,scav-ai}.md` and `docs/DPM/` (player movement and body, `scripts/dpm/`).
-- Partly stale: `docs/world-generation.md` describes a removed pipeline (don't follow it), and `docs/architecture.md` and `docs/networking.md` describe classes and `request_*` contracts (`RaidAuthority`, `InventoryTransactions`, voxel destruction) that aren't in the code, and link docs that don't exist. Code wins.
+- The [master design bible](Documentation/design/00_MASTER_GAME_DESIGN_BIBLE.md) and supporting documents govern gameplay and lore.
+- Use [production standards](Documentation/README.md) and the [QA checklist](Documentation/AssetProduction/QUALITY_CHECKLIST.md) for models, generators, assets, prompts and scenes. Compare in Godot at player distance. Check existing and licensed assets before modeling and record provenance. Run `python tools/assets/check_catalog.py` for catalog changes.
+- Per system: `Documentation/{map_editing,props,thermal,helix,progression,art-direction,scav-ai}.md` and `Documentation/DPM/` (player movement and body, `scripts/dpm/`).
+- Partly stale: `Documentation/world-generation.md` describes a removed pipeline (don't follow it), and `Documentation/architecture.md` and `Documentation/networking.md` describe classes and `request_*` contracts (`RaidAuthority`, `InventoryTransactions`, voxel destruction) that aren't in the code, and link docs that don't exist. Code wins.
 - Use the `last-haul-maps` skill for any change to a map's layout or look, with `environment-naturalization` for terrain and outdoor composition.

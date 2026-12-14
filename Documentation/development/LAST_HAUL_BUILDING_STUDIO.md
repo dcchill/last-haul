@@ -4,7 +4,7 @@
 ## 1. Mission
 Build a standalone Windows desktop application for authoring, generating, furnishing, validating and exporting game-ready architecture for Last Haul (Godot 4). The developer controls architecture and visual approval; procedural systems handle construction; Codex places approved buildings into maps. Normal operation must not require AI or internet services.
 
-This is a permanent production tool, not a one-off map generator. Preserve Last Haul's low-poly geometry with realistic materials and lighting, grounded architecture and restrained near-future styling. Prioritize the Everglades as the first production test map, but do not hardcode the tool to it.
+This is a permanent production tool, not a one-off map generator. Apply [the Woodlands art standard](../ArtDirection/LAST_HAUL_ART_BIBLE.md) to construction, real dimensions, materials, lighting, wear and restrained near-future styling. Prioritize the Everglades as the first production test map, but do not hardcode the tool to it.
 
 ## 2. Finalized requirements
 - Standalone desktop application, not a Godot editor plugin or in-game editor.

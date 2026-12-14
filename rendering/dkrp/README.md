@@ -1,5 +1,7 @@
 # Dithered Impressionism prototype
 
+> This document describes existing assets and implementation choices. For new visual work use the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and the approved Woodlands reference.
+
 This renderer is opt-in through the shader lab and playable Project Eden art benchmark. The main game and other maps require a separate integration after visual approval.
 
 ## Run the previews

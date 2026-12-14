@@ -1,3 +1,5 @@
+> Historical reference only. Use the [current art bible](LAST_HAUL_ART_BIBLE.md) for new work. The original decisions and measurements below describe their own milestone.
+
 # Project Eden visual review
 
 **Approval pending.** This is the isolated foundation candidate, not a production migration. Existing geometry and specimen placement are matched between the captures. Review warmth/color, material response, readable shadows, texel scale, public-garden identity and believable deterioration. The contamination model is an unresolved root-shaped stand-in; approve or reject it separately from the material/lighting direction. [Tests, performance, limitations and changed files](FOUNDATION_REPORT.md).

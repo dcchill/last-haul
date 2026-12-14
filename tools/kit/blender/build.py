@@ -61,6 +61,16 @@ def main():
         a.shade = 0.35 if group == "prop" else 0.0
         fn(a)
         issues = a.check(bounds or a.bounds())
+        if issues and a.detail:
+            # Keep the compact construction for dense scatter and close-fitting
+            # assemblies when rounding would exceed the slot/triangle budget or
+            # introduce a seam. Both forms must pass the same validation.
+            a = kitlib.Asset(name, cls, group, anchor)
+            a.detail = False
+            a.shade = 0.35
+            fn(a)
+            issues = a.check(bounds or a.bounds())
+            print("COMPACT", name)
         if issues:
             failed += 1
             lo, hi = a.bounds()
@@ -73,6 +83,13 @@ def main():
             os.makedirs(os.path.dirname(path), exist_ok=True)
             a.write(path)
             entry = a.record(path)
+            if a.detail and a.boxes:
+                # Some scatter builders derive collision from visual bounds.
+                # Use the original stock dimensions for physics in every build.
+                stock = kitlib.Asset(name, cls, group, anchor)
+                stock.detail = False
+                fn(stock)
+                entry["boxes"] = stock.record(path)["boxes"]
             moving = {p.name: p.open for p in a.parts if p.open}
             if moving:
                 entry["moving"] = moving

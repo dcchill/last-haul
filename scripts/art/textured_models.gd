@@ -33,7 +33,8 @@ static func shows(kind: String, ops: PackedStringArray) -> bool:
 static func scale_of(ops: PackedStringArray) -> Vector3:
 	var s := Vector3.ONE
 	for op in ops:
-		s *= SCALES[op] as Vector3
+		if op != "open":
+			s *= SCALES[op] as Vector3
 	return s
 
 ## A resized copy with the same UVs and material.
@@ -58,8 +59,17 @@ static func mesh(kind: String) -> ArrayMesh:
 	var out: ArrayMesh = (found[0] as MeshInstance3D).mesh as ArrayMesh
 	root.free()
 	for i in out.get_surface_count():
-		dress(out.surface_get_material(i) as StandardMaterial3D, float(spec.roughness))
+		var material := out.surface_get_material(i) as BaseMaterial3D
+		if material != null:
+			dress_prop(material, float(spec.roughness))
 	return out
+
+## Retain authored normal, metal and roughness maps. Older colour-only
+## exports use the catalog roughness.
+static func dress_prop(m: BaseMaterial3D, roughness: float) -> void:
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if m is StandardMaterial3D and m.roughness_texture == null:
+		m.roughness = roughness
 
 ## Visible texels, and a flat roughness: the textures carry colour only.
 static func dress(m: StandardMaterial3D, roughness: float) -> void:

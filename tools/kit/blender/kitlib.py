@@ -67,6 +67,7 @@ def normal2(d):
 class Asset(propkit.Model):
     def __init__(self, name, cls, group, anchors="floor"):
         super().__init__(name)
+        self.detail = group == "prop"
         self.cls, self.group, self.anchors = cls, group, anchors
         self.boxes = []            # collision: (centre, size)
         self.surface, self.pen = "metal", 25.0

@@ -78,8 +78,15 @@ func test_model_builds_with_its_integrated_scope() -> void:
 	for mi in m.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = (mi as MeshInstance3D).mesh
 		for i in mesh.get_surface_count():
-			tris += (mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-	t.check(tris > 1000 and tris < 4500, "under 4500 triangles (%d)" % tris)
+			var arrays := mesh.surface_get_arrays(i)
+			tris += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			var mat := mesh.surface_get_material(i) as BaseMaterial3D
+			t.check(arrays[Mesh.ARRAY_TEX_UV] != null and arrays[Mesh.ARRAY_TANGENT] != null,
+				"%s surface %d has UVs and tangents" % [mi.name, i])
+			t.check(mat != null and mat.albedo_texture != null and mat.normal_enabled and mat.normal_texture != null,
+				"%s surface %d has color and normal maps" % [mi.name, i])
+	# The supplied Meshy artwork is a texture-only revision.
+	t.eq(tris, 5528, "supplied Parallax triangle count")
 	m.free()
 
 func test_integrated_parts_cannot_be_replaced_or_doubled() -> void:

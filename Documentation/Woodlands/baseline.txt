@@ -1,0 +1,94 @@
+# ref1920
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 1380
+OUTPUT (1920, 1080) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1920, 1080) 0
+MAX ms 1.479 over16.67 0
+BENCH road fps 809.6 mean 1.24 p95 1.27 p99 1.46 cpu 0.34 gpu 1.20 calls 360 prim 706756 video 355 tex 246
+SHOT road (1920, 1080) 0
+SHOT verge (1920, 1080) 0
+SHOT breach (1920, 1080) 0
+SHOT office (1920, 1080) 0
+MAX ms 1.329 over16.67 0
+BENCH forest fps 788.5 mean 1.27 p95 1.29 p99 1.33 cpu 0.35 gpu 1.23 calls 325 prim 630470 video 354 tex 246
+SHOT forest (1920, 1080) 0
+SHOT understory (1920, 1080) 0
+SHOT valley (1920, 1080) 0
+SHOT ridge (1920, 1080) 0
+SHOT water (1920, 1080) 0
+SHOT distance (1920, 1080) 0
+# ref2560
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 1246
+OUTPUT (2560, 1440) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (2560, 1440) 0
+MAX ms 1.744 over16.67 0
+BENCH road fps 680.6 mean 1.47 p95 1.52 p99 1.74 cpu 0.35 gpu 1.43 calls 360 prim 706756 video 446 tex 320
+SHOT road (2560, 1440) 0
+SHOT verge (2560, 1440) 0
+SHOT breach (2560, 1440) 0
+SHOT office (2560, 1440) 0
+MAX ms 1.808 over16.67 0
+BENCH forest fps 647.2 mean 1.55 p95 1.59 p99 1.80 cpu 0.33 gpu 1.51 calls 325 prim 630470 video 445 tex 320
+SHOT forest (2560, 1440) 0
+SHOT understory (2560, 1440) 0
+SHOT valley (2560, 1440) 0
+SHOT ridge (2560, 1440) 0
+SHOT water (2560, 1440) 0
+SHOT distance (2560, 1440) 0
+# ref3840
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 1272
+OUTPUT (3840, 2160) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (3840, 2160) 0
+MAX ms 2.52 over16.67 0
+BENCH road fps 465.7 mean 2.15 p95 2.19 p99 2.47 cpu 0.35 gpu 2.09 calls 360 prim 706756 video 705 tex 529
+SHOT road (3840, 2160) 0
+SHOT verge (3840, 2160) 0
+SHOT breach (3840, 2160) 0
+SHOT office (3840, 2160) 0
+MAX ms 2.586 over16.67 0
+BENCH forest fps 436.9 mean 2.29 p95 2.34 p99 2.56 cpu 0.34 gpu 2.23 calls 325 prim 630470 video 704 tex 529
+SHOT forest (3840, 2160) 0
+SHOT understory (3840, 2160) 0
+SHOT valley (3840, 2160) 0
+SHOT ridge (3840, 2160) 0
+SHOT water (3840, 2160) 0
+SHOT distance (3840, 2160) 0
+# ref3840live
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 1510
+OUTPUT (3840, 2160) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (3840, 2160) 0
+MAX ms 3.679 over16.67 0
+BENCH deployment fps 454.2 mean 2.20 p95 2.24 p99 2.26 cpu 0.38 gpu 2.13 calls 435 prim 588622 video 706 tex 530
+APPROACH (-203.89, 374.101, -2243.3) on floor true
+SHOT approach (3840, 2160) 0
+WALK (-203.8908, 373.9779, -2238.138) inside true on floor true
+SHOT entered (3840, 2160) 0
+RAID spawn definitions 0 containers 0 extractions 0
+# ref3840motion
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 1253
+OUTPUT (3840, 2160) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (3840, 2160) 0
+MAX ms 2.39 over16.67 0
+BENCH road fps 465.7 mean 2.15 p95 2.21 p99 2.39 cpu 0.35 gpu 2.09 calls 360 prim 706756 video 705 tex 529
+SHOT road (3840, 2160) 0
+MAX ms 9.005 over16.67 0
+BENCH moving fps 426.1 mean 2.35 p95 3.96 p99 7.57 cpu 0.36 gpu 2.03 calls 343 prim 650322 video 705 tex 529

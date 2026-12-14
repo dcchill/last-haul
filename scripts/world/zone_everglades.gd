@@ -61,6 +61,14 @@ static func exit_lines(c: Dictionary) -> Array:
 func districts() -> Array:
 	return DISTRICTS
 
+var shore := preload("res://scripts/world/terrain/blackwater_shore.gd").new()
+
+func prop_at(kind: String, xf: Transform3D, solid := true) -> void:
+	if kind in shore.RANGE and Props.entry(kind).cols.is_empty():
+		shore.scatter(kind,xf)
+	else:
+		super.prop_at(kind,xf,solid)
+
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	name = "ZoneEverglades"
 	display_name = TITLE
@@ -76,7 +84,60 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		if boat != null:
 			boat.free()
 	_map_rivers()
+	preload("res://scripts/world/terrain/blackwater_rooms.gd").new().dress(self)
 	build_outdoor(rng_, conditions_, INSERTION_IDS[0])
+	shore.dress(self)
+	_env.tonemap_exposure = 1.31
+	_env.adjustment_saturation = 1.05
+	_env.adjustment_contrast = 1.025
+	_env.glow_intensity = 0.2
+	_env.glow_bloom = 0.014
+	_env.volumetric_fog_length = 78.0
+	_env.volumetric_fog_ambient_inject = 0.23
+	_env.volumetric_fog_anisotropy = 0.42
+	_env.ssao_radius = 0.83
+	_env.ssao_intensity = 1.45
+	_sun.directional_shadow_blend_splits = true
+	_sun.light_volumetric_fog_energy = 0.62
+	if _clear():
+		grade.base_density *= 0.46
+	var detail := preload("res://scripts/world/terrain/blackwater.gd").new()
+	detail.name = "Blackwater"
+	add_child(detail)
+	detail.build(self)
+
+func _clear() -> bool:
+	return conditions.get("weather","clear") == "clear" and conditions.get("climate",{}).get("precip","") == ""
+
+var _twilight := 0.0
+
+func light_for_hour(hour: float) -> void:
+	_twilight = DayCycle.lateness(hour)*(1.0-DayCycle.darkness(hour))
+	super.light_for_hour(hour)
+
+func adjust_look(look: Dictionary, late: float) -> void:
+	var day := 1.0-late
+	look.sun_energy *= 1.2+day*2.9
+	look.sun_color = (look.sun_color as Color).lerp(Color(1.0,0.91,0.75),0.66*day)
+	look.ambient *= 1.25+day*1.42
+	look.ambient_gain *= 1.19
+	look.sun_disc_radius = 0.56
+	look.sun_disc_strength *= 3.2
+	look.sun_scatter *= 0.44
+	# The west bank loses direct light well before the moon takes over.
+	look.ambient_gain *= 1.0+1.5*_twilight
+	look.ambient *= 1.0+0.87*_twilight
+	look.cloud_color = (look.cloud_color as Color).lerp(Color(0.38,0.49,0.65),_twilight)
+	look.belly_color = (look.belly_color as Color).lerp(Color(0.24,0.31,0.43),_twilight)
+	look.gap_color = (look.gap_color as Color).lerp(Color(0.62,0.55,0.49),_twilight)
+	if _clear():
+		look.sun_energy *= 1.0+3.6*_twilight
+		look.glow_strength += 1.32*_twilight
+		look.band_strength += 1.1*_twilight
+		look.shadow_blur *= 0.62
+		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.63,0.76,0.86),day)
+		look.belly_color = (look.belly_color as Color).lerp(Color(0.49,0.63,0.74),day)
+		look.gap_color = (look.gap_color as Color).lerp(Color(0.98,0.95,0.86),day)
 
 ## Draws the river channels on the raid map, before the terrain piece is dropped.
 func _map_rivers() -> void:

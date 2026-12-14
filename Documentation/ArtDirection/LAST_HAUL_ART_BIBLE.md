@@ -1,78 +1,65 @@
-# Last Haul Art Bible: Cinematic Low-Poly Biopunk
+# Last Haul art bible · Grounded survival realism
 
-Version 4 foundation, 2026-12-07. Authoritative for new art. Visual approval is pending.
+**Version 5 · Approved 12 December 2026.** The [finished Woodlands map](../Woodlands/README.md) sets the project-wide visual standard for all future work. Use the [Woodlands comparison](../Woodlands/compare.html) for terrain, vegetation and atmospheric depth. The revised [Station 07 gallery](../Woodlands/station07/README.md) supersedes the earlier office and checkpoint views for built assets. The images below are actual Godot frames.
 
-This consolidates [the implementation contract](../../LAST_HAUL_ART_DIRECTION_GOAL.md). It supersedes conflicting visual guidance in the [version 3 archive](LAST_HAUL_ART_BIBLE_V3_ARCHIVE.md), the phase reports, older art bibles and skills. Gameplay and Eden lore retain their authority. Existing maps outside Everglades are frozen, including their appearance through shared resources.
+| First-person scale and forest depth | Infrastructure and interior light |
+|---|---|
+| ![Northwest Ridge](../Woodlands/after/deployment.jpg) | ![The checkpoint](../Woodlands/station07/after-verge.jpg) |
+| ![Ferns at ground level](../Woodlands/after/understory.jpg) | ![Station 07 interior](../Woodlands/station07/after-office.jpg) |
 
-## Mission
-Implement a unified technical and artistic foundation in the existing Godot 4 repository, verified through a playable Project Eden visual benchmark in the Everglades. Do not merely write a plan. Audit, implement, test, capture evidence, and revise within the boundaries below. Low-poly geometry is permanent; prioritize visual fidelity within that constraint.
+## Authority and scope
 
-## Scope and authority
-- Work in the existing last-haul repository. Read AGENTS.md, project.godot, existing art/lore documents, development references, material resources, shaders, asset pipelines and map scenes before editing.
-- The selected art direction below supersedes conflicting visual guidance, not established gameplay or lore. Consolidate into LAST_HAUL_ART_BIBLE.md using the existing documentation structure; archive or mark superseded guidance without deleting unrelated content.
-- Everglades and Project Eden are the only active map scope. Locate Everglades Addition.png and existing Eden references. Preserve approved building footprints, floorplans, gameplay routes, collisions, navigation, extraction and loot functionality. Other maps remain frozen; do not silently alter their appearance through shared resources. Use opt-in profiles or isolated variants until migration is approved.
-- Owner exception, 2026-12-08: the three infected (runner, stalker, brute) and five props (barrel, store shelf, outboard motor, checkout counter, vending machine) are replaced with generated textured models on **all maps**, frozen ones included. Contamination growths were left out. This does not approve any other change to a frozen map.
-- Reuse existing assets first. No wholesale replacement, engine migration, paid services, external downloads without approval, destructive Git operations, or unrelated refactors. Preserve user changes.
+Apply this standard to new and revised maps, rooms, props, pickups, vehicles, characters, infected, equipment, first-person models, effects, UI imagery, generators, asset prompts and reviews. It supersedes the visual rules of previous bibles, phase goals, skill examples and benchmark profiles. Earlier polygon ceilings, mandatory facets, enlarged texels, nearest filtering, fixed fog walls and retro camera effects have no project-wide authority.
 
-## Authoritative visual direction
-**Cinematic Low-Poly Biopunk:** a believable near-future civilization consumed by biological catastrophe, rendered with clean simplified geometry, visible texels, believable PBR response, rich colors and modern cinematic lighting. Oppressive, melancholic, beautiful and mysterious. No voxel or cartoon proportions, photorealistic high-poly asset drift, permanent vertex wobble, generic neon cyberpunk, magical nanotechnology or antigravity.
+The [design bible](../design/00_MASTER_GAME_DESIGN_BIBLE.md) governs gameplay. Established lore, map scope, asset licenses, rig and import contracts still apply. The style decision does not authorize a bulk conversion, changed progression, new mechanics or unrelated changes to shared resources. Keep legacy content working while improving the area in scope. Treat old validator thresholds as tool-specific constraints and document conflicts.
 
-### Geometry
-Realistic dimensions and anatomy; recognizable silhouettes; selective faceting, smooth shading and bevels. Model silhouette-critical details, texture small details. Remove hidden geometry and unnecessary subdivisions. Starting triangle budgets per asset (target / soft maximum):
+## What the player should see
 
-| Category | Target | Soft max |
-|---|---:|---:|
-| Small loot | 50–200 | 400 |
-| Common props | 100–600 | 1200 |
-| Furniture | 200–1000 | 2000 |
-| Machinery | 500–2000 | 4000 |
-| Architectural modules | 12–400 | 1000 |
-| Small vegetation | 20–200 | 400 |
-| Large vegetation | 200–800 | 1500 |
-| Trees | 300–1200 | 2500 |
-| Third-person weapons | 500–2000 | 3000 |
-| First-person weapons | 2000–6000 | 10000 |
-| Humans | 2000–5000 | 8000 |
-| Infected | 3000–6000 | 10000 |
-| Bosses | 5000–10000 | 15000 |
+A real place interrupted by a biological catastrophe. The player can tell what a building did, what failed and where to go next. Daylight reaches the ground through a broken canopy. Weathering gathers along seams, drains and contact points. A warm desk lamp and a few transfer orders give the abandoned station a recent history. A split sample drum provides the first clear evidence of HELIX.
 
-These are provisional production budgets, not engine limits. Document justified exceptions; do not decimate blindly or destroy rigging, silhouettes or attachment points.
+Road to Vostok remains an external quality reference for composition, materials, scale and performance. Last Haul owns the world, landmarks and visual storytelling. Use the [research notes](../Woodlands/Fieldwork.md) to distinguish documented techniques from visual interpretation. Build original locations with licensed or project-owned assets.
 
-### Pixelated PBR
-Low-resolution albedo with visible texels, simplified physically believable roughness/metallic response, subtle normal maps, no baked directional lighting. Exaggerated readable rust, cracks and stains rather than noisy microdetail. Starting environmental density 128 texels/meter; validate against first-person viewing distance. Typical texture sizes: loot 64–128, props 128–256, furniture/machinery 256–512, tileable architecture 256–512, foliage atlases 256–512, characters and first-person weapons 512–1024. Use nearest-style filtering with mipmaps for distance stability; test shimmer, aliasing and normal-map response. Avoid blanket downsampling or global import overrides. Use correct color spaces and preserve alpha coverage.
+## Environment and vegetation
 
-### Color and lighting
-Atmosphere: thin nearby fog that grows into super-dense distant mist. Preserve nearby threats, doors and route readability; let distant silhouettes disappear to create mystery. Eden's opt-in profile uses sage-grey (`#A3B6A0`) depth fog from 6 to 90 m, a quadratic curve and full opacity at the far limit, with matching sky fog. Keep distance fog across all quality tiers; localized volumetric haze remains optional.
+* Preserve terrain shape, drainage, sightlines and important routes. Blend soil, litter, grass, mud, gravel, rock, pavement and bank sediment using the local slope, elevation, moisture, use and disturbance. Combine broad variation with close detail. Ground roads in worn shoulders and drainage. Let wetness darken and smooth the appropriate surfaces.
+* Place vegetation in communities. Use the local species, age range, canopy, soil, shade, water and disturbance to shape density. Mix mature growth, saplings, deadwood, understory and clearings. Protect paths, approaches, spawns and interaction volumes. Keep distant silhouettes legible across detail changes.
+* Carry the same quality into other biomes. Everglades keeps tidal marsh, palms and working waterfronts. Eden retains its public restoration and botanical identity. Eidolon uses cool clinical spaces. Terminal uses freight infrastructure and safety paint. The bunker uses close brick, warm lamps and steel. Choose materials and lighting that explain each location.
 
-Rich environmental colors and strong contrast, not uniform desaturation. Natural directional lighting with cinematic composition, deep readable shadows, believable fixtures, selective saturated emergency lighting, localized fog and controlled reflections. Proposed palette: forest #294B38, foliage #72934B, concrete #B7B1A0, steel #384C59, rust #A4512C, shadow #242B30; amber #E5B447, emergency #C7453C, corporate #4BB9C4, biological #B4CF58, medical #E8DFBE. Treat these as references, not mandatory recolors.
+## Architecture and objects
 
-Map identities (document all; implement Eden/Everglades only): Everglades lush greens, warm sunlight, reflective water; Eden warm concrete, botanical greens, bronze; Eidolon cold grey, sterile cyan; Terminal rust orange, industrial blue, safety yellow; bunker brick, warm amber, dark steel.
+Block out in metres. Design a functional footprint with foundations, support, drainage, door swings, window depth, roof edges, utilities and maintenance access. Use convincing construction, thickness, joins and restrained bevels. Furnish from occupation and movement. Preserve negative space around routes, openings and interactables.
 
-### Architecture and deterioration
-Three design families: monumental brutalism (heavy concrete, recessed windows, exposed supports); industrial retro-futurism (physical controls, cables, utilitarian machinery); sleek near-future corporate architecture (integrated technology, glass, clean signage). Require coherent family, era, purpose, material palette and condition for generated buildings. Preserve structural plausibility and functional layouts.
+Give everyday objects a recognizable purpose. Signal industrial, corporate and medical equipment through fabrication, finishes and labeling. Spend detail on player-facing silhouettes and handled surfaces. Check the first-person view, third-person view and inventory image where relevant. Preserve the model's existing gameplay interfaces.
 
-Condition levels: 0 preserved; 1 abandoned/dust; 2 weathered/rust/cracks; 3 reclaimed by vegetation; 4 ruined/structural damage. Contamination is independent. Eden HQ predominantly 2, visitor center 2–3, greenhouse 3–4 (proposed). Greenhouse must retain its former public botanical garden identity, walkable paths and displays; do not turn all buildings into ruins. HQ should feel weathered but largely intact.
+Track condition separately from contamination. Use preserved, dusty, weathered, reclaimed or structurally damaged variants. Give corrosion, stains, faded paint, plant growth, abandoned supplies and repairs a cause. Avoid repeated grime stamps. Keep a few maintained or sheltered surfaces so deterioration has contrast.
 
-### Vegetation and infection
-Faceted trunks and angular foliage clusters combined with pixelated foliage cards; appropriate wetland species, restrained wind, alpha overlap control, spatially grouped instancing and distance simplification. Infection is engineered biology, not supernatural: early discoloration and veins; advanced distorted anatomy; branching tendrils, abnormal botanical growth, translucent membranes and grotesque body horror. Use simplified geometry and selective translucency; avoid costly blanket transparency and generic zombie-only design.
+### Station 07 detail standard
 
-### Characters and technology
-Realistic anatomy and silhouettes, simplified faces, recognizable clothing and faction equipment. Conventional weapons retain realistic proportions and attachment functionality. Progression: improvised salvaged low tier; conventional mid tier; advanced manufactured high tier; sleek experimental military-exclusive technology (including laser/plasma where supported by lore). Do not add weapons or gameplay systems as part of this goal.
+Use these revised frames to judge new models, procedural assets, prompts and replacements. Carry the level of craftsmanship into each location. Choose objects, finishes and signs that belong to its occupants.
 
-### Post-processing
-Clean modern gameplay rendering with subtle film grain, custom cinematic grading, controlled bloom, ambient occlusion and minimal chromatic aberration. CRT/VHS effects primarily on security cameras, terminals, recordings and damaged displays; optional menu treatment and selective infection distortion. No permanent heavy filters, loss of target readability or forced low internal resolution. This contextual separation is a proposed implementation choice; expose optional effects rather than hard-coding them.
+* [Doorway](../Woodlands/station07/after-door.jpg) and [player view](../Woodlands/station07/after-entered.jpg) ? Check the silhouette and route first. Give frames depth, show how fixtures attach and connect utilities to plausible sources. Keep controls, sightlines and usable space clear.
+* [Desk](../Woodlands/station07/after-desk.jpg) ? Model details that change the outline, catch light or cast a visible shadow. Examples include drawer gaps, rolled edges, pivots, handles and cable connections. Use mapped surface detail for fine grain, stitching, print and scratches. A textured block alone is unfinished when the player can inspect its construction.
+* [Lockers](../Woodlands/station07/after-lockers.jpg) ? Distinguish painted metal, exposed steel, fabric, wood and plastic through texture scale, normals and roughness. Place chips at latches, scuffs near the floor and leaks below seams. Keep sheltered surfaces cleaner. Avoid repeating one grime mask across materials.
+* [Room](../Woodlands/station07/after-office.jpg) ? Arrange a few related objects around a task. Vary documents and labels by function. Allow room to work and walk. Keep HELIX markings and contamination specific to the story.
 
+Review the approach and the closest playable view in Godot under the location?s normal lighting and a contrasting condition. Keep fine detail stable in motion. Use measured frame cost to choose batching, shadow detail and LODs.
 
-## Implementation and adoption
+## Characters, infection and effects
 
-Visual references are the existing Project Eden HQ, brutalism and greenhouse images under `Documentation/development/Everglades/Project Eden/`; placement remains defined by `Everglades Addition.png` and `tools/maps/eden/plan.gd`. Eden was a legitimate restoration initiative, not the origin of the infection: [Eden lore](../development/Everglades/Project%20Eden/PROJECT_EDEN_LORE.md) remains canon. Its public botanical-garden identity must survive the contamination treatment.
+Use believable anatomy, posture, fabric thickness, load-bearing straps, wear patterns and movement. Read role and faction through silhouette, equipment and material differences at gameplay distance. Check skin, cloth, hair and hard surfaces together under sun, shade and indoor light.
 
-The opt-in library and profile live in `tools/art_direction/`; production map scenes, source materials, source shaders and texture imports remain unchanged. Run `benchmark.tscn` for the playable approved campus geometry, and `material_test.tscn` for family swatches under daylight and interior light. The benchmark reuses the existing player, doors, containers, furnishings, character rig and AK-47. No game-wide rollout is approved.
+HELIX is engineered biology. Establish where it entered, what it feeds on and how far it has spread. Limit veins, branching tissue, swollen membranes and altered vegetation to plausible hosts and contact paths. Preserve infected archetype silhouettes and gameplay cues. Use the [sample drum](../Woodlands/after/breach.jpg) as an example of restraint. Reserve emissive highlights, emergency colors and distortion for a specific physical or gameplay reason.
 
-Environmental preview maps are 256 pixels with generated mipmaps and nearest mipmap sampling, at 0.5 repeats/m (128 texels/m). Normal mipmaps are renormalized; source sampler hints and color/data conventions are retained. Glass keeps the existing glass shader. Bark and moss reuse wood and soil families; mud alters soil roughness. A membrane is a selective thin translucent surface using the existing glass shader, not blanket transparent tissue. Emissive displays use a standard material. These are benchmark candidates, not approved production assets.
+## Lighting and presentation
 
-Conditions 0?4 select clean, aged, weathered, abandoned and damaged respectively; contamination is an independent input. A condition level is an authoring intent, not proof that a mesh has structural damage. Geometry changes require an explicitly authored variant and navigation review.
+Use natural key light, diffuse fill, grounded contact shadows, readable dark values, graduated haze and restrained grading. Check [dusk](../Woodlands/after/dusk.jpg), [night](../Woodlands/after/night.jpg) and [rain](../Woodlands/after/rain-low.jpg). Keep exits, faces, threats and usable objects readable. Tie interior light to actual fixtures. Avoid plastic highlights, uniform desaturation, excessive bloom, sharpening, screen noise and forced pixelation.
 
-The profile uses native resolution, AgX, warm sunlight, readable cool ambient light and distance fog that stays thin nearby and becomes dense far away. Low disables SSAO, volumetrics and bloom; High enables them; Ultra additionally enables SSR. Distance fog stays enabled on every tier. GI stays off until measured. The benchmark reuses the existing screen shader for subtle grain and contrast; G toggles that local pass. CRT/VHS belongs on contextual displays, not the gameplay camera. No new weapons or mechanics are introduced.
+The HUD must stay legible over bright sky and dark vegetation. Keep existing control meanings, readability and accessibility. Use worn graphics on physical signs and contextual displays where appropriate. Optional retro modes remain user choices.
 
-See [pipeline and verification](FOUNDATION_WORKFLOW.md), [progress](FOUNDATION_PROGRESS.md) and [results](FOUNDATION_REPORT.md) for actual evidence and open acceptance gates. Written intent does not imply visual approval or measured hardware compliance.
+## Acceptance
+
+Start with the closest Woodlands capture and an in-game baseline for the actual change. Review matched Godot views, movement, light transitions, gameplay and measured cost. Record source and license information, material choices, settings, evidence and remaining limitations. A successful import alone is insufficient.
+
+* [Geometry and collision](GEOMETRY_STANDARDS.md) · [Materials](MATERIAL_STANDARDS.md) · [Lighting](LIGHTING_STANDARDS.md) · [Performance](PERFORMANCE_STANDARDS.md)
+* [Asset pipeline](../AssetProduction/ASSET_PIPELINE.md) · [Quality checklist](../AssetProduction/QUALITY_CHECKLIST.md) · [Adoption](../ART_DIRECTION_MIGRATION_PLAN.md)
+* Historical [v4](LAST_HAUL_ART_BIBLE_V4_ARCHIVE.md) and [v3](LAST_HAUL_ART_BIBLE_V3_ARCHIVE.md) decisions are retained for maintenance.

@@ -8,6 +8,8 @@ extends RefCounted
 ## candidate points per physics tick, and a static budget caps how many searches and
 ## candidates run across every scav in one physics frame.
 
+const Routes := preload("res://scripts/raid/raid_routes.gd")
+
 enum Kind { NONE, LOW, TALL }
 
 ## Rings of candidate points around the scav, in metres.
@@ -37,12 +39,13 @@ static var _searches := 0
 static var _candidates := 0
 
 ## Builds a search around `origin`, or returns null when this frame's search budget is spent.
-static func start(world: World3D, origin: Vector3, threat_eye: Vector3, body_scale: float, exclude: Array, taken: Callable, rng: RandomNumberGenerator) -> CoverSearch:
+static func start(world: World3D, origin: Vector3, threat_eye: Vector3, body_scale: float, exclude: Array, taken: Callable, rng: RandomNumberGenerator, routes: Routes = Routes.new()) -> CoverSearch:
 	if not can_start_search():
 		return null
 	spend_search()
 	var search := CoverSearch.new()
 	search.world = world
+	search.routes = routes
 	search.origin = origin
 	search.threat_eye = threat_eye
 	search.body_scale = body_scale
@@ -81,13 +84,13 @@ static func blocked(world: World3D, from: Vector3, to: Vector3, exclude: Array) 
 
 ## Classifies one point: LOW when crouched is hidden but standing is clear, TALL when every
 ## height is blocked and a side step gives a firing line. Returns {} for no cover.
-static func evaluate(world: World3D, threat_eye: Vector3, p: Vector3, body_scale: float, exclude: Array, rng: RandomNumberGenerator) -> Dictionary:
+static func evaluate(world: World3D, threat_eye: Vector3, p: Vector3, body_scale: float, exclude: Array, rng: RandomNumberGenerator, routes: Routes = Routes.new()) -> Dictionary:
 	var s := body_scale
 	var b0 := blocked(world, threat_eye, p + Vector3.UP * (RAY_HEIGHTS[0] * s), exclude)
 	var b1 := blocked(world, threat_eye, p + Vector3.UP * (RAY_HEIGHTS[1] * s), exclude)
 	var b2 := blocked(world, threat_eye, p + Vector3.UP * (RAY_HEIGHTS[2] * s), exclude)
 	if b0 and b1 and b2:
-		var peek := side_step(world, threat_eye, p, s, exclude, rng)
+		var peek := side_step(world, threat_eye, p, s, exclude, rng, routes)
 		if peek == Vector3.INF:
 			return {}
 		return {"kind": Kind.TALL, "peek": peek}
@@ -96,7 +99,7 @@ static func evaluate(world: World3D, threat_eye: Vector3, p: Vector3, body_scale
 	return {}
 
 ## A point about 0.8-1.2 m to one side of `p`, on the navmesh, with a clear firing line.
-static func side_step(world: World3D, threat_eye: Vector3, p: Vector3, s: float, exclude: Array, rng: RandomNumberGenerator) -> Vector3:
+static func side_step(world: World3D, threat_eye: Vector3, p: Vector3, s: float, exclude: Array, rng: RandomNumberGenerator, routes: Routes = Routes.new()) -> Vector3:
 	var flat := p - threat_eye
 	flat.y = 0.0
 	if flat.length() < 0.01:
@@ -111,7 +114,7 @@ static func side_step(world: World3D, threat_eye: Vector3, p: Vector3, s: float,
 	var map := world.navigation_map
 	for dir in [first, second]:
 		var raw: Vector3 = p + dir * dist
-		var q := NavigationServer3D.map_get_closest_point(map, raw)
+		var q := routes.closest(map, raw)
 		if q.distance_to(raw) > SNAP_MAX:
 			continue
 		if blocked(world, q + Vector3.UP * (1.5 * s), threat_eye, exclude):
@@ -184,6 +187,7 @@ static func _ring_points(origin: Vector3, rng: RandomNumberGenerator) -> Array:
 ## sets done when finished. best holds the winning spot, its kind and (for tall) the peek.
 class CoverSearch extends RefCounted:
 	var world: World3D
+	var routes: Routes
 	var origin := Vector3.ZERO
 	var threat_eye := Vector3.ZERO
 	var body_scale := 1.0
@@ -210,16 +214,16 @@ class CoverSearch extends RefCounted:
 
 	func _evaluate(raw: Vector3) -> void:
 		var map := world.navigation_map
-		var p := NavigationServer3D.map_get_closest_point(map, raw)
+		var p := routes.closest(map, raw)
 		if p.distance_to(raw) > CoverFinder.SNAP_MAX:
 			return
-		var from := NavigationServer3D.map_get_closest_point(map, origin)
-		var path := NavigationServer3D.map_get_path(map, from, p, true)
+		var from := routes.closest(map, origin)
+		var path := routes.path_on_mesh(map, from, p)
 		if path.is_empty() or path[path.size() - 1].distance_to(p) > CoverFinder.REACH_END:
 			return
 		if taken.is_valid() and bool(taken.call(p)):
 			return
-		var res := CoverFinder.evaluate(world, threat_eye, p, body_scale, exclude, rng)
+		var res := CoverFinder.evaluate(world, threat_eye, p, body_scale, exclude, rng, routes)
 		if res.is_empty():
 			return
 		var kind: int = res.get("kind", CoverFinder.Kind.NONE)

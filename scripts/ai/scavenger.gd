@@ -899,17 +899,17 @@ func _pick_flank_goal() -> Vector3:
 		to_me = Vector3.FORWARD
 	var base := to_me.normalized()
 	var map := get_world_3d().navigation_map
-	var from := NavigationServer3D.map_get_closest_point(map, global_position)
+	var from := raid_ref.routes.closest(map, global_position)
 	var best := Vector3.INF
 	var best_score := -INF
 	for deg in [70.0, 90.0, 110.0]:
 		for sign in [-1.0, 1.0]:
 			var dir := base.rotated(Vector3.UP, deg_to_rad(deg) * sign)
 			var raw := threat + dir * 12.0
-			var p := NavigationServer3D.map_get_closest_point(map, raw)
+			var p := raid_ref.routes.closest(map, raw)
 			if p.distance_to(raw) > 2.0:
 				continue
-			var path := NavigationServer3D.map_get_path(map, from, p, true)
+			var path := raid_ref.routes.path_on_mesh(map, from, p)
 			if path.is_empty() or path[path.size() - 1].distance_to(p) > 1.0:
 				continue
 			var score := -absf(deg - 90.0) - from.distance_to(p) * 0.05
@@ -925,7 +925,7 @@ func _nearby_search_point() -> Vector3:
 	for _i in 4:
 		var ang := _rng.randf_range(0.0, TAU)
 		var raw := base + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(3.0, 6.0)
-		var p := NavigationServer3D.map_get_closest_point(map, raw)
+		var p := raid_ref.routes.closest(map, raw)
 		if p.distance_to(raw) < 2.0:
 			return p
 	return base
@@ -953,7 +953,7 @@ func _fire_burst(dt: float, aim: Vector3) -> void:
 ## Starts an incremental hide search, kept separate from the cover loop's own search.
 func _begin_hide_search() -> void:
 	var threat_eye := knowledge.position + Vector3.UP * 1.5 * body_scale
-	_hide_search = CoverFinder.start(get_world_3d(), global_position, threat_eye, body_scale, [get_rid()], _cover_reserved, _rng)
+	_hide_search = CoverFinder.start(get_world_3d(), global_position, threat_eye, body_scale, [get_rid()], _cover_reserved, _rng, raid_ref.routes)
 
 ## Advances the hide search and takes its spot when it finishes.
 func _poll_hide_search() -> void:
@@ -972,7 +972,7 @@ func _poll_hide_search() -> void:
 ## Starts an incremental cover search around this scav, aimed at the threat's last known eye.
 func _begin_cover_search() -> void:
 	var threat_eye := knowledge.position + Vector3.UP * 1.5 * body_scale
-	_cover_search = CoverFinder.start(get_world_3d(), global_position, threat_eye, body_scale, [get_rid()], _cover_reserved, _rng)
+	_cover_search = CoverFinder.start(get_world_3d(), global_position, threat_eye, body_scale, [get_rid()], _cover_reserved, _rng, raid_ref.routes)
 
 ## Advances the running search; on completion it takes the best spot or schedules a retry.
 func _poll_cover_search() -> void:
@@ -1163,7 +1163,7 @@ func _retreat_from_threat(dt: float) -> void:
 	var goal := Vector3.ZERO
 	var found := false
 	for dist in [6.0, 10.0, 14.0]:
-		var point := NavigationServer3D.map_get_closest_point(map, global_position + away * dist)
+		var point := raid_ref.routes.closest(map, global_position + away * dist)
 		if point.distance_to(global_position) < 2.0:
 			continue
 		if line_of_sight(point + Vector3.UP * 1.55 * body_scale, threat):
@@ -1172,7 +1172,7 @@ func _retreat_from_threat(dt: float) -> void:
 		found = true
 		break
 	if not found:
-		goal = NavigationServer3D.map_get_closest_point(map, global_position + away * 10.0)
+		goal = raid_ref.routes.closest(map, global_position + away * 10.0)
 	_move_to(goal, dt, move_speed * 1.1)
 
 func _squad_rank() -> int:
@@ -1320,7 +1320,7 @@ func _move_to(goal: Vector3, dt: float, speed: float) -> bool:
 	_repath_t -= dt
 	if _path_goal.distance_to(goal) > 1.0 or _repath_t <= 0.0 or _path_i >= _path.size():
 		var map := get_world_3d().navigation_map
-		_path = NavigationServer3D.map_get_path(map, NavigationServer3D.map_get_closest_point(map, global_position), NavigationServer3D.map_get_closest_point(map, goal), true)
+		_path = raid_ref.routes.path(map, global_position, goal)
 		_path_i = 1 if _path.size() > 1 else 0
 		_path_goal = goal
 		_repath_t = 0.6

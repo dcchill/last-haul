@@ -1,13 +1,15 @@
 ---
 name: last-haul-props
-description: Batch-first production, adaptation, rematerialing and validation of Last Haul hard-surface props, furniture, fixtures and architecture modules in Stylized Low-Poly Realism. Use before modelling, for asset discovery, prop families, damage variants, material reworks, or prop prompts. Preserves version 3 budgets and the Blender/Godot kit pipeline. Supersedes lowpoly-props-godot; use last-haul-humans for human gear.
+description: Batch-first production, adaptation, rematerialing and validation of Last Haul hard-surface props, furniture, fixtures and architecture modules in grounded survival realism. Use before modelling, for asset discovery, prop families, damage variants, material reworks, or prop prompts. Respects existing Blender and Godot kit constraints. Use last-haul-humans for human gear.
 ---
+
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 # Last Haul Props — Batch Production
 
 ## 1. Mission and authority
 
-Produce recognizable, functional objects at real-world scale with intentional low-poly geometry, simplified low-resolution PBR materials and modern physically believable lighting. Optimize repeated work, not visual quality. Never substitute generic boxes for distinctive objects or accept a technically valid but visually poor asset.
+Produce recognizable objects at real scale. Match realistic fabrication, surface response and wear to the approved Woodlands frames. Batch repeatable work and inspect the results at gameplay distance.
 
 Read only relevant sections, once per batch or when changed:
 
@@ -17,30 +19,33 @@ Read only relevant sections, once per batch or when changed:
 | Materials and texel density | `Documentation/ArtDirection/MATERIAL_STANDARDS.md` |
 | Search, licences, catalog | `Documentation/AssetProduction/ASSET_PIPELINE.md` |
 | Acceptance | `Documentation/AssetProduction/QUALITY_CHECKLIST.md` |
-| Architecture grid and assembly | `Documentation/ModularSystems/ARCHITECTURE_KIT.md` |
+| Architecture grid and assembly | Inspect the target kit, its generators and `tools/building_studio/README.md` |
 
 Inspect current art bible and representative approved assets if available. Current executable code governs technical interfaces; report conflicts with documentation or current visual direction rather than silently changing standards. Do not invent paths, APIs, material keys or command flags. Discover the Blender executable once per session.
 
 ## 2. Non-negotiable visual direction
 
-- Modern grounded low-poly realism, not photorealism, cartoon low-poly, voxel art or indiscriminate PSX distortion.
+- Match the grounded survival realism of the approved Woodlands map.
 - Real proportions and plausible manufacturing: panel thickness, supports, seams, hinges, handles and fasteners where functionally necessary. Preserve characteristic silhouettes and negative space.
-- Clean low-poly shells with controlled faceting; smooth shading split at 35 degrees where supported. One-segment chamfers only on important light-catching edges. Curves: 8 sides for small round parts, 12 for larger parts, 14 only where roundness at reach requires it.
-- Simplified realistic PBR: broad color and roughness variation, restrained normal detail, intentionally low-resolution textures. Avoid photographic scratches, noisy grime, excessive microdetail, random greebles and glossy plastic-looking metal.
+- Choose curvature, bevels, shading and edge splits from silhouette and reflections under gameplay light. Keep functional openings clear.
+- Use boxes for blockouts and rectangular construction. For molded shells, sweep a series of cross-sections through the changing contours, around the lip and into the cavity. For bent tubing, follow the bend with a continuous surface. Keep real joints distinct.
+- Use physically plausible PBR materials, scale-appropriate detail and weathering that follows exposure, contact and use.
 - Rich but grounded environmental colors and strong contrast; use modern natural or cinematic lighting, not baked lighting or exaggerated outlines.
 - Industrial, brutalist and grounded near-future design language. Ordinary scavenged objects remain familiar; advanced corporate equipment may look sleek and experimental when appropriate. Do not add futuristic ornament to ordinary furniture.
 - Wear belongs to the area, not the model. Use shared material states and runtime wear. Physical damage changes geometry only when appropriate. Do not make every object equally rusty or broken.
 - Preserve readable detail at 1.5 m, coherent forms at 5 m and recognizable silhouettes at 15 m. Compare with approved in-game assets, not only isolated Blender renders.
 
+### Check the shape before texturing
+
+Trace the key through [props.gd](../../../scripts/art/props.gd). When it selects `PropModels`, the visible mesh comes from a Blender GLB. The procedural drawing still supplies collision and surface information. Preserve those interfaces when revising the generator.
+
+Study `bathtub`, `bathroom_sink` and `bathroom_cabinet` in [kinds_home.py](../../../tools/props/blender/kinds_home.py). Compare how `molded_basin` changes the slope and corner radius for each fixture and how `basin_fittings` forms the curved spout. Adapt the method to the object. The vanity pairs a rectangular cabinet with a curved bowl.
+
+Inspect the untextured model from the approach and the closest playable angle. If a rounded body still reads as beveled blocks or a hollow part relies on a painted recess, revise the geometry before generating variants. Verify the finished asset in Godot at both distances.
+
 ### Texture policy
 
-Use existing compliant shared material families first. The following are target settings for a supported shared texture simplification pipeline, not Blender or Godot API arguments:
-
-```json
-{"detail_reduction":0.65,"color_simplification":0.33,"normal_strength":0.6,"roughness_simplification":0.5,"default_resolution":256}
-```
-
-Suggested source texture sizes: small unique details 64–128 px; standard props 128–256; furniture 256; large machinery and hero assets 256–512; tiling architecture 256–512. Maintain world-space texel density; shared tiling textures are not resized per object. Do not create unique textures or modify the global material library merely to finish a batch. If no simplification pipeline exists, use compliant library materials and report the gap. Do not claim these settings were applied unless verified.
+Use compatible shared families first. Retain unique UVs and maps for identity or close interaction where supported. Choose resolution and filtering from the intended view and memory cost. Verify normals, packed data, mipmaps, repeated surfaces and alpha coverage. Apply deliberate simplification only where justified by tests.
 
 ## 3. Batch orchestration and usage budget
 
@@ -86,16 +91,9 @@ Decision order:
 
 Never repeat web research for a recorded concept unless the record explicitly needs refreshing or licence verification for acquisition. For unrecorded concepts, search free libraries in pipeline order, verify licence on the asset's own page, score and record Discovered, Rejected (reason), or Approved. Batch catalog edits and run `python tools/assets/check_catalog.py`. If dimensions are uncertain, record the reference or explicit estimate. For complex assets use reliable front/side/three-quarter references where available; never invent hidden functional details as confirmed facts.
 
-## 5. Technical standards (version 3)
+## 5. Technical standards
 
-| Class | Triangle ceiling | Material slots |
-|---|---:|---:|
-| Architecture | 1000 | 3 |
-| Small | 600 | 2 |
-| Medium | 2000 | 3 |
-| Large | 5000 | 5 |
-
-These are ceilings, not targets; confirm against `kitlib.CLASSES`. No oversized pickups or exaggerated proportions. Use `pbr_<family>_<colour>` surface names verified against the library. GLBs carry no textures. UVs are one unit per metre, written by the build. Avoid coplanar faces of different materials (2 mm separation), floating parts and invalid geometry. Moving parts are separate with correct hinge/slide pivots. Origin on floor at footprint centre, front +z, unless existing kit contract specifies otherwise. Preserve collision footprint and public keys when reworking existing assets. Collision should be simple but preserve meaningful openings and cover.
+Record triangles, slots, texture allocation, viewing distance and repeated instance cost. Follow the selected exporter's checks, including `kitlib.CLASSES` when using that kit. The kit uses named `pbr_<family>_<colour>` surfaces and one UV unit per metre. UV-textured models use a compatible instancing path. Preserve names, collision, front direction, pivots and moving parts. Keep the usual floor-center origin and +Z front unless the source contract differs. Check coplanar overlap, gaps, containment and traversal.
 
 ## 6. Original generators and construction recipes
 
@@ -147,9 +145,9 @@ Use consistent camera, exposure, scale reference and lighting. Keep sheets small
 
 Every asset must pass:
 - Recognizable silhouette even without textures; realistic dimensions and functional construction.
-- Deliberate low-poly shape, controlled facets and selective chamfers; no generic box substitution.
+- Real construction, clean silhouettes and convincing curvature under light.
 - Material family, color, texture frequency, normal and roughness consistent with approved neighbors.
-- No photographic microdetail, excessive smoothing, random greebles or inappropriate sci-fi styling.
+- Surface detail is stable in motion. Technology and finish fit the era and use.
 - Correct scale, attachment, moving-part pivots, damage states and collision.
 - Readability at 1.5, 5 and 15 m; appropriate area wear and no obvious lighting/material artifacts.
 
@@ -172,10 +170,10 @@ Produce <ASSET LIST> as a <MODE> batch for Last Haul using last-haul-props.
 Use current repository standards and existing kitlib/components APIs.
 For each asset: name, class, W/D/H metres, reference, 3–5 silhouette features,
 functional parts, material keys, moving parts, collision and shape variants.
-Style: grounded modern low-poly realism; real proportions, controlled facets,
-selective chamfers, simplified low-resolution shared PBR, no baked wear,
-no photographic microdetail. Match approved in-game assets.
-Respect version 3 ceilings. Search cache first; reuse > rematerial > adapt > original.
+Style: Woodlands grounded survival realism, real proportions and construction,
+scale-appropriate physical materials and localized wear.
+Use the current art bible and closest approved gameplay reference.
+Profile repeated cost and verify the chosen exporter. Search existing assets first.
 Group by construction family; prototype uncertain recipes; persist manifest.
 Batch checks, exports, Godot import/tests and labeled visual reviews.
 Repair only failures; report blockers after two unsuccessful repairs.

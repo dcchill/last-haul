@@ -12,6 +12,9 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://shaders/psx.gdshaderinc"
+#ifdef LH_DISTANCE_FADE
+#include "res://shaders/distance_fade.gdshaderinc"
+#endif
 
 group_uniforms surface;
 uniform int projection = 0;
@@ -60,6 +63,10 @@ varying vec3 w_n;
 varying mat3 tp_to_world;
 
 void vertex() {
+#ifdef LH_DISTANCE_FADE
+	fade_shown = fade_amount(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX[3].xyz, PROJECTION_MATRIX, IN_SHADOW_PASS);
+	VERTEX = fade_shape(VERTEX, fade_shown);
+#endif
 	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	if (projection == 1) {
@@ -71,6 +78,9 @@ void vertex() {
 		tp_n = w_n;
 		tp_to_world = mat3(1.0);
 	}
+#ifdef LH_DISTANCE_FADE
+	VERTEX = fade_collapse(VERTEX, fade_shown);
+#endif
 }
 
 vec3 weights(vec3 n) {
@@ -107,6 +117,11 @@ vec3 tri_bump(sampler2D t, vec3 p, vec3 b, float s) {
 }
 
 void fragment() {
+#ifdef LH_DISTANCE_FADE
+	if (fade_hides(FRAGCOORD.xy, fade_shown)) {
+		discard;
+	}
+#endif
 	vec3 b = weights(tp_n);
 	vec3 base = SAMPLE3(albedo_tex, tp_pos, b, UV, repeats);
 	vec3 orm = SAMPLE3(orm_tex, tp_pos, b, UV, repeats);

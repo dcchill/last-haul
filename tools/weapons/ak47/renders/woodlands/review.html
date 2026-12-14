@@ -1,0 +1,31 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul · AK-47 art review</title>
+<style>
+body{background:#131613;color:#ecebe4;margin:5vw auto;width:92%;max-width:1480px;font:16px/1.6 system-ui}
+h1,h2{font-weight:500;letter-spacing:-.035em;margin:0 0 12px}h1{font-size:clamp(32px,5vw,72px)}h2{margin-top:3rem}
+small,figcaption{font:13px monospace;letter-spacing:.12em;color:#d6b68a;text-transform:uppercase}
+a{color:#dfc39e}img{width:100%;display:block}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}figcaption{margin:12px 0}
+@media(max-width:700px){section{grid-template-columns:1fr}}
+</style>
+<small>Last Haul &nbsp; / &nbsp; Woodlands &nbsp; / &nbsp; Art review 01</small>
+<h1>AK-47 &nbsp;·&nbsp; Field wear</h1>
+<a href="portrait.png"><img alt="Three-quarter studio view" src="portrait.png"></a>
+<p>Original static model in Blender Cycles. Select any image for full resolution. <a href="Woodlands.blend">Blender source</a> · <a href="study.glb">Preview GLB</a></p>
+<h2>Studio profiles</h2>
+<section><a href="left.png"><img alt="Profile A" src="left.png"></a><a href="right.png"><img alt="Profile B" src="right.png"></a></section>
+<h2>Surface detail</h2><a href="detail.png"><img alt="Wood and steel under studio lights" src="detail.png"></a>
+<h2>Woodlands in Godot</h2>
+<p>Fixed camera studies at 1920 × 1080. Both models use the same light and framing. Hands and animation are excluded.</p>
+<div id="pairs"></div>
+<script>
+for(const [key,name] of Object.entries({forest:"Northwest Ridge",office:"Station 07",verge:"Roadside profile"})){
+ const row=document.createElement("section")
+ for(const [version,title] of [["old","Current"],["new","Preview"]]){
+ const file=key+"_"+version+".jpg"
+ row.insertAdjacentHTML("beforeend",'<figure><figcaption>'+name+' / '+title+'</figcaption><a href="'+file+'"><img alt="'+name+' '+title+'" src="'+file+'"></a></figure>')
+ }
+ document.querySelector("#pairs").append(row)
+}
+</script>
+<p><a href="godot.log">Frame measurements</a> · <a href="README.md">Review notes and photo credits</a></p></html>

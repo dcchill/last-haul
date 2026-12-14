@@ -75,14 +75,15 @@ keyed MapDoor (`key_id`), Switchgear/PowerCircuit for the east ring +
 prototype door + sub-lift extract, thermal floods for the depot.
 
 ## MOOD / ART DIRECTION
-- Surface: ZoneOutdoor overcast dusk per art-direction docs; wetland ring like
-  eidolon_hq_realistic.png; practicals only where power remains (garage,
-  HQ lobby, R&D bays, ramp bay).
-- Underground: new ZoneGrade moods — `sub_dark` (west/depot: near-black, heavy
-  haze), `sub_flicker` (east: amber/cyan flicker via existing flicker lamp
-  kinds), `sub_live` (AI core: cold cyan, machine hum). Implemented as MOODS
-  entries + district rects keyed to the underground plan zones; interior room
-  detection already works at negative Y.
+Apply the [current art bible](../../ArtDirection/LAST_HAUL_ART_BIBLE.md) to Eidolon's clinical spaces and wetland perimeter. Match [Woodlands at dusk](../../Woodlands/after/dusk.jpg) for depth and readability.
+
+- Use ZoneOutdoor overcast dusk on the surface and the wetland ring in
+  `eidolon_hq_realistic.png`. Only power lamps in the garage, HQ lobby, R&D bays and ramp bay.
+- Below ground, use ZoneGrade moods with district rectangles keyed to the underground plan.
+  Give the west depot (`sub_dark`) deep shadows and graduated haze. In the east (`sub_flicker`),
+  tie intermittent amber and cyan to failing fixtures. Keep the AI core (`sub_live`) cool
+  with machine hum. Check exits and threat silhouettes in the darkest view. Existing interior
+  detection works at negative Y.
 - Storytelling beats (from lore hooks): deleted MedTac boardroom deck,
   evacuation notices in HQ offices, lockdown-recording terminals in the ramp
   bay, destroyed platforms + escaped-prototype glass in R&D, dead drones at the

@@ -10,7 +10,7 @@ const BRIEF := "A mountain cove and the Smoky Mountain ridges around it, ten kil
 const BOUNDS := Rect2(-4500, -7000, 10000, 16200)
 const MAP_IMAGE := "res://assets/terrain/woodlands_map.png"
 ## The shared outdoor fog is tuned for streets; thinned so the ridges can be seen.
-const FOG_SCALE := 0.03
+const FOG_SCALE := 0.107
 const INSERTION_IDS := ["woodlands_northwest", "woodlands_northeast", "woodlands_southeast", "woodlands_southwest"]
 const INSERTION_TITLES := {
 	"woodlands_northwest": "Northwest Ridge",
@@ -19,7 +19,9 @@ const INSERTION_TITLES := {
 	"woodlands_southwest": "Southwest Uplands",
 }
 
+const STATION := preload("res://scripts/world/terrain/cove_station.gd")
 var terrain: DemTerrain
+var _night := 0.0
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	display_name = TITLE
@@ -33,4 +35,75 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	for ins in insertions:
 		if ins.id != insertion_id:
 			spots.append(ins.pos)
+	_env.tonemap_exposure = 1.36
+	_env.adjustment_saturation = 1.02
+	_env.adjustment_contrast = 1.025
+	_env.glow_intensity = 0.2
+	_env.glow_bloom = 0.015
+	_env.volumetric_fog_length = 98.0
+	_env.volumetric_fog_ambient_inject = 0.28
+	_env.volumetric_fog_anisotropy = 0.43
+	_env.ssao_radius = 0.84
+	_env.ssao_intensity = 1.45
+	_sun.directional_shadow_blend_splits = true
+	_sun.light_volumetric_fog_energy = 0.66
+	var climate: Dictionary = conditions_.get("climate",{})
+	if climate.get("precip","") == "rain":
+		terrain.rain = float(climate.get("precip_rate",0.0))
+	var settlements := preload("res://scripts/world/terrain/cove_settlements.gd").new()
+	add_child(settlements)
+	settlements.build(self)
 	terrain.prime(spots)
+	var station := STATION.new()
+	add_child(station)
+	station.build(terrain)
+	landmarks["station_07"] = terrain.OFFICE
+	bld("HELIX • Station 07",Rect2(terrain.OFFICE.x-2.4,terrain.OFFICE.z-2.0,4.8,4.0))
+	for insertion in insertions:
+		var post := STATION.new()
+		add_child(post)
+		post.build(terrain,insertion)
+
+func sun_height() -> float:
+	return 0.8
+
+func light_for_hour(hour: float) -> void:
+	_night = DayCycle.darkness(hour)
+	super.light_for_hour(hour)
+
+func adjust_look(look: Dictionary, late: float) -> void:
+	# Preserve the common weather attenuation and the night palette.
+	var daylight := 1.0-late
+	look.sun_energy *= 1.45+daylight*2.75
+	look.ambient *= 1.54+daylight*1.12
+	look.ambient_gain *= 1.15
+	look.sun_color = (look.sun_color as Color).lerp(Color(1.0,0.90,0.74),daylight*0.68)
+	look.shadow_blur *= 0.64
+	look.sun_disc_radius = 0.54
+	look.sun_disc_strength *= 4.0
+	look.glow_strength *= 1.5
+	look.sun_scatter *= 0.53
+	var clear: bool = conditions.get("weather","clear") == "clear" and conditions.get("climate",{}).get("precip","") == ""
+	if clear:
+		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.67,0.76,0.85),daylight)
+		look.belly_color = (look.belly_color as Color).lerp(Color(0.53,0.64,0.74),daylight)
+		look.gap_color = (look.gap_color as Color).lerp(Color(0.97,0.94,0.87),daylight)
+	# Keep a cool, diffuse sky above the trees after direct light falls below the ridges.
+	var dusk := late*(1.0-_night)
+	look.ambient_gain *= 1.0+1.65*dusk+0.58*_night
+	look.ambient *= 1.0+0.88*dusk
+	look.cloud_color = (look.cloud_color as Color).lerp(Color(0.43,0.49,0.59),dusk)
+	look.belly_color = (look.belly_color as Color).lerp(Color(0.30,0.34,0.42),dusk)
+	look.gap_color = (look.gap_color as Color).lerp(Color(0.58,0.52,0.48),dusk)
+	if clear and dusk > 0.0:
+		# A low, warm key against blue skylight. Keep the shared horizon fade.
+		look.sun_energy = lerpf(look.sun_energy, minf(look.sun_energy * 6.0, 4.4), dusk)
+		look.sun_color = (look.sun_color as Color).lerp(Color(1.0,0.60,0.24),dusk)
+		look.sun_scatter *= 1.0 - 0.82 * dusk
+		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.32,0.52,0.82),dusk)
+		look.belly_color = (look.belly_color as Color).lerp(Color(0.24,0.31,0.48),dusk)
+		look.glow_color = (look.glow_color as Color).lerp(Color(1.0,0.55,0.21),dusk)
+		look.glow_strength += 1.9 * dusk
+		look.band_strength += 1.6 * dusk
+		look.sun_disc_color = (look.sun_disc_color as Color).lerp(Color(1.0,0.81,0.44),dusk)
+		look.sun_disc_strength *= 1.0 + 5.0 * dusk

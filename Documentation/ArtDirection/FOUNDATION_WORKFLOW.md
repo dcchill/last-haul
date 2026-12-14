@@ -1,6 +1,6 @@
 # Eden foundation: authoring and verification
 
-The [v4 art bible](LAST_HAUL_ART_BIBLE.md) and [implementation contract](../../LAST_HAUL_ART_DIRECTION_GOAL.md) govern this workflow. Other maps are frozen. A separate development entry point is deliberate: no source scene, import override, material definition, shared shader, generator geometry or global render default is migrated by this work.
+This workflow reproduces the historical [Eden v4 benchmark](LAST_HAUL_ART_BIBLE_V4_ARCHIVE.md) and [its contract](../../LAST_HAUL_ART_DIRECTION_GOAL_V4_ARCHIVE.md). Use the [current art bible](LAST_HAUL_ART_BIBLE.md) and [Woodlands captures](../Woodlands/README.md) for new work. The commands and limits below are specific to the old benchmark.
 
 ## Review the implementation
 

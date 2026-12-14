@@ -59,6 +59,8 @@ var _echo := 0.0
 var _vocal_t := 0.0
 var _last_vocal := -10.0
 
+const Routes := preload("res://scripts/raid/raid_routes.gd")
+var routes: Routes
 var _path: PackedVector3Array = PackedVector3Array()
 var _path_i := 0
 var _path_goal := Vector3.INF
@@ -111,6 +113,9 @@ func _ready() -> void:
 	add_child(cs)
 	rig = InfectedModels.build(kind)
 	add_child(rig)
+	routes = raid_ref.routes if raid_ref is Raid else Routes.new()
+	if raid_ref is Raid and raid_ref.zone is ZoneEverglades:
+		_sleep_driver = rig.get_node_or_null("SkinDriver") as InfectedSkin
 	joints = rig.get_meta("j")
 	meshes = rig.get_meta("meshes")
 	for mi in meshes:
@@ -184,6 +189,7 @@ func _add_hitbox(zone: String, mult: float, joint: String, shape: Shape3D, offse
 
 ## Raid-level simulation LOD: a sleeping infected skips physics and animation.
 var sleeping := false
+var _sleep_driver: InfectedSkin
 
 func can_sleep() -> bool:
 	return state in [S.REST, S.IDLE, S.PATROL, S.RETURN] and is_physics_processing()
@@ -192,11 +198,17 @@ func sleep_ai() -> void:
 	sleeping = true
 	velocity = Vector3.ZERO
 	set_physics_process(false)
+	# The child driver processes independently. The proxy pose stays fixed
+	# while asleep, so there is nothing to transfer to the skeleton.
+	if _sleep_driver:
+		_sleep_driver.set_process(false)
 
 func wake_ai() -> void:
 	if sleeping:
 		sleeping = false
 		set_physics_process(true)
+		if _sleep_driver:
+			_sleep_driver.set_process(true)
 
 func set_state(s: int, why: String) -> void:
 	if state == S.DEAD:
@@ -422,9 +434,7 @@ func move_to(goal: Vector3, base_speed: float, dt: float, arrive := 0.8) -> bool
 
 func _repath(goal: Vector3) -> void:
 	var map := get_world_3d().navigation_map
-	var from := NavigationServer3D.map_get_closest_point(map, global_position)
-	var to := NavigationServer3D.map_get_closest_point(map, goal)
-	_path = NavigationServer3D.map_get_path(map, from, to, true)
+	_path = routes.path(map, global_position, goal)
 	_path_i = 1 if _path.size() > 1 else 0
 	_path_goal = goal
 	_repath_t = 0.6
@@ -458,7 +468,7 @@ func _open_door(door: Door) -> void:
 func random_nav_point_near(center: Vector3, r: float) -> Vector3:
 	var map := get_world_3d().navigation_map
 	var p := center + Vector3(randf_range(-r, r), 0, randf_range(-r, r))
-	return NavigationServer3D.map_get_closest_point(map, p)
+	return routes.closest(map, p)
 
 # ------------------------------------------------------------------ water
 
@@ -469,7 +479,7 @@ func _stay_out_of_water() -> void:
 	if tree.get_first_node_in_group(WaterBody.GROUP) == null:
 		return
 	if WaterBody.submersion(tree, global_position) > WaterBody.WADE_LIMIT:
-		var shore := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, global_position)
+		var shore := routes.closest(get_world_3d().navigation_map, global_position)
 		var out := Vector3(shore.x - global_position.x, 0.0, shore.z - global_position.z)
 		if out.length() > 0.1:
 			out = out.normalized() * walk_speed
@@ -495,9 +505,7 @@ func cut_off_by_water(p: Player) -> bool:
 	if p.swimming() or WaterBody.submersion(tree, feet) > WaterBody.WADE_LIMIT:
 		return true
 	var map := get_world_3d().navigation_map
-	var from := NavigationServer3D.map_get_closest_point(map, global_position)
-	var to := NavigationServer3D.map_get_closest_point(map, feet)
-	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	var path := routes.path(map, global_position, feet)
 	var end := path[path.size() - 1] if not path.is_empty() else global_position
 	if Vector2(end.x - feet.x, end.z - feet.z).length() <= attack_range and absf(end.y - feet.y) < 1.6:
 		return false
@@ -548,12 +556,12 @@ func _pick_flee_goal(threat: Vector3) -> Vector3:
 	var map := get_world_3d().navigation_map
 	var away := Vector3(global_position.x - threat.x, 0.0, global_position.z - threat.z)
 	away = away.normalized() if away.length() > 0.1 else -facing_dir()
-	var from := NavigationServer3D.map_get_closest_point(map, global_position)
+	var from := routes.closest(map, global_position)
 	var best := global_position
 	var best_score := -INF
 	for turn: float in [0.0, -0.6, 0.6, -1.3, 1.3, -2.0, 2.0]:
-		var to := NavigationServer3D.map_get_closest_point(map, global_position + away.rotated(Vector3.UP, turn) * 15.0)
-		var path := NavigationServer3D.map_get_path(map, from, to, true)
+		var to := routes.closest(map, global_position + away.rotated(Vector3.UP, turn) * 15.0)
+		var path := routes.path_on_mesh(map, from, to)
 		if path.is_empty():
 			continue
 		var end := path[path.size() - 1]
@@ -608,11 +616,11 @@ func accepts_refuge(_pos: Vector3) -> bool:
 ## The navigable point near `goal`, or Vector3.INF if it can't actually be walked to.
 func _reachable_point(goal: Vector3, reach: float) -> Vector3:
 	var map := get_world_3d().navigation_map
-	var to := NavigationServer3D.map_get_closest_point(map, goal)
+	var to := routes.closest(map, goal)
 	if to.distance_to(goal) > reach:
 		return Vector3.INF
-	var from := NavigationServer3D.map_get_closest_point(map, global_position)
-	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	var from := routes.closest(map, global_position)
+	var path := routes.path_on_mesh(map, from, to)
 	if path.is_empty() or path[path.size() - 1].distance_to(to) > 1.0:
 		return Vector3.INF
 	return to

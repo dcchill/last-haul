@@ -27,6 +27,7 @@ void fragment() {
 var player: Player
 var viewmodel: Node3D
 var model: Node3D
+var _camera_fade: Array[MeshInstance3D] = []
 var arms: Node3D
 var carry_model: Node3D
 var flash: Node3D
@@ -384,7 +385,13 @@ func _set_weapon(s: String) -> void:
 	optic_powered = true
 	if stack == null:
 		return
-	model = WeaponModels.build_stack(stack)
+	# The experimental HD mesh clips through the first-person camera.
+	model = WeaponModels.build_stack(stack, stack.id != "rifle_ak47")
+	_camera_fade.clear()
+	# This overlay crosses the first-person camera during the alternate zoom pose.
+	if stack.id == "rifle_ak47" and model.has_node("Part_mount") and not model.has_node("Optic"):
+		for mesh in model.get_node("Part_mount").find_children("*", "MeshInstance3D", true, false):
+			_camera_fade.append(mesh)
 	viewmodel.add_child(model)
 	_build_arms()
 	_build_flash()
@@ -1207,6 +1214,9 @@ func _animate(dt: float) -> void:
 
 	var t := Time.get_ticks_msec() / 1000.0
 	var e := _ease(ads_t)
+	for mesh in _camera_fade:
+		mesh.transparency = smoothstep(0.65, 0.93, e)
+		mesh.visible = e < 0.93
 	var hip := 1.0 - e
 	var scope_motion := _scope_motion_scale()
 	var sight := model.get_node_or_null("Sight") as Marker3D
@@ -1320,7 +1330,7 @@ func _update_scope_camera(dt := 0.0) -> void:
 	var aim_dir := to_lens.normalized().slerp(_aim_direction(), _ease(open))
 	_scope_camera.look_at_from_position(eye, eye + aim_dir, _scope_display.global_basis.y.normalized())
 	var zoom := lerpf(1.0, _scope_zoom, open)
-	_scope_camera.fov = rad_to_deg(2.0 * atan(_scope_radius / (dist * zoom)))
+	_scope_camera.fov = clampf(rad_to_deg(2.0 * atan(_scope_radius / (dist * zoom))), 1.0, 179.0)
 
 func _sync_scope_environment() -> void:
 	var world := player.camera.get_world_3d()

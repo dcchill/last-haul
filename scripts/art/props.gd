@@ -4,6 +4,9 @@ extends RefCounted
 ## Prop catalog. Each prop draws into a MeshKit and declares its collision boxes.
 ## Meshes are cached per kind; collision boxes carry surface/penetration metadata.
 
+const GROUND_PLANTS := ["grass_tuft", "bush", "sawgrass_clump", "cattail_reeds", "palmetto", "grass_raft"]
+const Revamp := preload("res://scripts/art/revamp_props.gd")
+
 static var _cache: Dictionary = {}
 ## Kinds that were requested but have no model. Read by PropRegistry.check.
 static var unknown: Dictionary = {}
@@ -49,11 +52,12 @@ static func entry(kind: String) -> Dictionary:
 		# "base#op,op" is a variant of a base prop; see PropVariants.
 		var base := kind.get_slice("#", 0)
 		var ops := kind.get_slice("#", 1).split(",") if kind.contains("#") else PackedStringArray()
-		if TexturedModels.shows(base, ops):
+		var revamped := Revamp.shows(base, ops)
+		if revamped or TexturedModels.shows(base, ops):
 			_draw(base, MeshKit.new(), cols, info)
-			var mesh := TexturedModels.mesh(base)
-			if not ops.is_empty():
-				var s := TexturedModels.scale_of(ops)
+			var mesh := Revamp.mesh(base, "open" in ops) if revamped else TexturedModels.mesh(base)
+			var s := TexturedModels.scale_of(ops)
+			if s != Vector3.ONE:
 				mesh = TexturedModels.scaled(mesh, s)
 				for c in cols:
 					c[0] = (c[0] as Vector3) * s
@@ -68,12 +72,15 @@ static func entry(kind: String) -> Dictionary:
 			_draw(base, MeshKit.new(), cols, info)
 			PropModels.draw(base, "open" in ops, mk)
 		else:
+			mk.prop_detail = not TreeModels.is_tree(base) and base not in GROUND_PLANTS
 			_draw(base, mk, cols, info)
 		if not ops.is_empty():
 			PropVariants.apply(ops, kind, mk, cols, info)
 		var mesh := mk.build()
+		if not TreeModels.is_tree(base) and base not in GROUND_PLANTS:
+			PbrRemat.dress_prop(mesh, kind)
 		_cache[kind] = {"mesh": mesh, "cols": cols, "info": info}
-		if base in ["grass_tuft", "bush", "sawgrass_clump", "cattail_reeds", "palmetto", "grass_raft"]:
+		if base in GROUND_PLANTS:
 			var height := mesh.get_aabb().end.y
 			for i in mesh.get_surface_count():
 				var key := mesh.surface_get_name(i)

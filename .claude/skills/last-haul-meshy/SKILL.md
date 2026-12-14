@@ -1,11 +1,13 @@
 ---
 name: last-haul-meshy
-description: Generates Last Haul 3D models with Meshy (meshy.ai) that match the Cinematic Low-Poly Biopunk art style, then adapts and checks them in Blender and Godot. Use whenever a model is to be made, retextured, rigged or prompted with Meshy - props, furniture, machinery, infected, humans - including "write me a Meshy prompt" for use on the website, and when a generated model looks off-style.
+description: Generates Last Haul 3D models with Meshy (meshy.ai) that match the approved Woodlands standard for grounded survival realism, then adapts and checks them in Blender and Godot. Use whenever a model is to be made, retextured, rigged or prompted with Meshy - props, furniture, machinery, infected, humans - including "write me a Meshy prompt" for use on the website, and when a generated model looks off-style.
 ---
+
+**Visual standard** · Follow [the Last Haul art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [approved Woodlands captures](../../../Documentation/Woodlands/README.md) for every new or revised implementation. For built assets and props, match the construction, material response and signs of use in the revised [Station 07 views](../../../Documentation/Woodlands/station07/README.md). Verify grounded survival realism at gameplay distance with the [quality checklist](../../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 # Last Haul Meshy generation
 
-Authority: `Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md` (v4). Read its "Authoritative visual direction" section if the subject is not covered below.
+Use the asset and licensing scope below. The current art bible governs all new prompts and acceptance.
 
 ## Before spending credits
 
@@ -24,7 +26,7 @@ Always picture first, then model. The picture sets the style, and it is cheap to
 | 2. `image_to_3d` | `meshy-t2`, texture `meshy-n1` | `meshy-t2.5`, texture `meshy-n1`, `pose_mode: t-pose` |
 | 3. `rig_model` | - | `check_rigging`, then `skeleton_template: mixamo` |
 
-Set `target_polycount` under the limit. Never generate high-poly and remesh down. Do not use PBR texturing: the game takes a colour texture and one roughness value.
+Choose target_polycount for projected size, deformation and instance count. Check the chosen adapter. Where it only consumes color and a roughness scalar, document the limitation and use a compatible material path for assets that require richer PBR response.
 
 Show the user the reference picture and get a yes before step 2.
 
@@ -35,13 +37,13 @@ Use these on the website too (Text to Image, then Image to 3D with the same mode
 **Prop**
 
 ```
-Single game prop, three-quarter view: <condition> <object>, <3-6 silhouette parts>, <width, height, depth in metres>, <1-2 base colours> <material> with <wear>, no readable text, no logos. Realistic proportions. Low-poly game model with clean simplified faceted forms and a pixelated painted texture. Flat even lighting, no cast shadows, plain light grey background, whole object visible, centered.
+Single game prop, three-quarter view. <condition> <object>, <silhouette and construction>, <dimensions in metres>, <surface materials>, <wear with a cause>. Real proportions, plausible joins and thickness, grounded survival realism. No logos, baked shadows or generated text. Even neutral lighting, light gray background, entire object centered.
 ```
 
 **Infected or human**
 
 ```
-Full-body front view of <character> in a strict T-pose, arms straight out horizontally, legs slightly apart, hands open. <build>, <clothing>, <skin>, <the 2-3 features that identify it>. Grounded biological horror, not supernatural. Low-poly game model with clean simplified faceted forms and a pixelated painted texture. Flat even studio lighting, no cast shadows, plain light grey background, whole body visible, centered.
+Full-body front view of <character> in a strict T-pose, arms straight out, legs slightly apart, hands open. <build>, <clothes>, <identifying features>. Believable anatomy, fabric thickness, material separation and grounded biological horror. Even neutral studio lighting, no cast shadows, plain light gray background, whole body centered.
 ```
 
 For humans who are not infected, drop the horror sentence and name faction clothing and equipment.
@@ -49,34 +51,25 @@ For humans who are not infected, drop the horror sentence and name faction cloth
 ## Style rules for filling them in
 
 - World: a believable near-future civilisation consumed by biological catastrophe. Oppressive, melancholic, beautiful.
-- Ordinary things stay ordinary. No neon cyberpunk, magic, antigravity, voxel or cartoon proportions, or high-poly photorealism.
-- Wear is broad and readable (rust patches, stains, cracks, faded paint), not fine noise. Not everything is equally ruined.
-- Rich colour, not all grey-brown. References: forest #294B38, foliage #72934B, concrete #B7B1A0, steel #384C59, rust #A4512C, amber #E5B447, emergency red #C7453C, corporate cyan #4BB9C4, biological #B4CF58, medical cream #E8DFBE.
+- Use ordinary construction and realistic proportions. Preserve the industrial setting and avoid fantasy styling.
+- Keep weathering specific to contact, exposure and material. Check fine detail for noise at play distance.
+- Derive colors from actual materials and the location. Reserve accents for recognizable functions.
 - Map accents: Everglades greens and warm sun; Eden warm concrete, botanical greens, bronze; Eidolon cold grey and sterile cyan; Terminal rust orange, industrial blue, safety yellow; bunker brick, amber, dark steel.
 - Infection is engineered biology: veins, swelling, keratin plates, translucent sacs, membranes. Say what it is *not* when Meshy drifts ("not rock, not stone, not an orc or golem").
-- Keep thin parts chunky. Wires, mesh grilles and thin rods break up at these budgets.
+- Preserve thin features at real scale. Check their stability across LODs and viewing distance.
 
-Proven prompts are in `assets/infected/*/LICENSE.txt` and `assets/third_party/meshy/*/LICENSE.txt`. Start from the closest one.
+Prior license records document historical inputs. Use the current templates for new generations.
 
-## Budgets
+## Cost and integration
 
-| Category | Triangles target / max | Texture px |
-|---|---|---|
-| Small loot | 50-200 / 400 | 64-128 |
-| Common props | 100-600 / 1200 | 128-256 |
-| Furniture | 200-1000 / 2000 | 256-512 |
-| Machinery | 500-2000 / 4000 | 256-512 |
-| Humans | 2000-5000 / 8000 | 512-1024 |
-| Infected | 3000-6000 / 10000 | 512-1024 |
-
-A limit set per kind in `tools/meshy/adapt.py` overrides this table.
+Select detail from the current geometry and material standards, the asset's closest view, expected repetition and measured performance. Check `tools/meshy/adapt.py` for adapter limits specific to each kind. Never carry a historical prompt's polygon or texture limit over to unrelated assets.
 
 ## Judging the result
 
 Reject and reroll, rather than repair, if any of these fail:
 
 - The silhouette does not read as the object at a distance.
-- Proportions look toy-like, or the surface is smooth and glossy or noisy and photographic.
+- Proportions look toy-like, roughness is implausible or detail shimmers at gameplay distance.
 - Light or shadow is painted into the texture.
 - There is garbled text, a logo, melted parts, holes or floating pieces.
 - A character has arms or legs fused to the body.

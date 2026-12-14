@@ -12,7 +12,7 @@ Build a focused internal prototype that tests the core decisions: preparation, o
 
 ## 2. Art and environment foundation
 
-Establish reviewed standards and repeatable production for modular architecture, materials, props, characters and infected in detailed low-poly style. Build one coherent playable slice with logical interiors, routes, landmarks, collision and navigation. **Depends on:** target constraints and approved art pipeline. Art and level blockout can iterate with the prototype.
+Establish reviewed standards and repeatable production for modular architecture, materials, props, characters and infected using [the approved Woodlands standard](../ArtDirection/LAST_HAUL_ART_BIBLE.md). Build one coherent playable slice with logical interiors, routes, landmarks, collision and navigation. **Depends on:** target constraints and approved art pipeline. Art and level blockout can iterate with the prototype.
 
 ## 3. Core raid systems
 

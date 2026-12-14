@@ -1,5 +1,7 @@
 # Modular props
 
+> Use Woodlands quality for new assets. Preserve modular interfaces and verify realistic scale and surface response. See the [current art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 109 props built from nine families of shared parts, each in five conditions, shut or open. Made for Eidolon Headquarters; usable on any map. They sit beside the 200-prop catalog ([props.md](props.md)) and do not replace it.
 
 ## Using one

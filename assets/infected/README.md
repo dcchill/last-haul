@@ -1,5 +1,7 @@
 # Infected models
 
+> Preserve the existing rig and authoring contracts. Match the approved style in material response, anatomy and localized biological detail. See the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
+
 Textured low-poly skinned models for the Runner, Brute and Stalker, generated with Meshy on
 2026-12-08. Task ids, prompts and licence terms are in each folder's `LICENSE.txt`.
 

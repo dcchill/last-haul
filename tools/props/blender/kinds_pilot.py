@@ -7,13 +7,21 @@ def drawer(m, name, mat, x, y, z, w, h, d, out, handle="steel"):
     p = m.part(name, (x, y, z)).slide((0, 0, out))
     p.box(mat, (x, y, z - 0.01), (w, h, 0.02), 0.006)
     p.shell(mat, "steel_dark", (x, y - h * 0.08, z - 0.02 - d / 2), (w - 0.03, h * 0.7, d), "+y", 0.012)
-    p.box(handle, (x, y + h * 0.18, z + 0.01), (min(w * 0.34, 0.14), 0.025, 0.02))
+    p.pull(handle, x, y + h * 0.18, z, min(w * 0.34, 0.14))
     return p
 
 
 def desk(m):
     b = m.body
-    b.box("metal_grey", (0, 0.738, 0), (1.4, 0.044, 0.7), 0.012)
+    b.box("wood", (0, 0.741, 0), (1.4, 0.038, 0.7), 0.004)
+    b.box("steel_dark", (0, 0.719, 0), (1.38, 0.006, 0.68))
+    b.box("wood_dark", (0, 0.732, 0.35), (1.39, 0.006, 0.002))
+    # Clipboard spring, ruled work slip and pencil.
+    with b.at((-0.2, 0.769, 0.05), (0, 12, 0)):
+        b.box("steel", (0, 0.002, -0.134), (0.076, 0.004, 0.025), 0.001)
+        for row in range(9):
+            b.box("steel_dark", (-0.012, 0.00045, -0.082 + row * 0.019), (0.14, 0.0006, 0.0015))
+        b.tube("wood", (0.084, 0.004, -0.057), (0.084, 0.004, 0.109), 0.004, sides=6)
     # Drawer pedestal and the panel leg
     b.shell("metal_grey", "steel_dark", (0.48, 0.378, -0.015), (0.4, 0.676, 0.63), "+z", 0.02, 0.008)
     b.box("steel_dark", (0.48, 0.02, -0.03), (0.36, 0.04, 0.56), skip="+y -y")
@@ -39,6 +47,11 @@ def locker(m):
         b.box("steel_dark", (x, 1.56, -0.03), (0.375, 0.02, 0.42))
         d = m.part("Door%d" % (i + 1), (x - 0.19, 0.95, 0.224)).swing((0, 1, 0), deg)
         d.box("metal_blue", (x, 0.95, 0.236), (0.385, 1.71, 0.024), 0.007)
+        for y in (0.36, 0.94, 1.52):
+            d.tube("steel", (x - 0.19, y, 0.247), (x - 0.19, y + 0.083, 0.247), 0.008)
+        for sy in (-1, 1):
+            d.box("steel", (x, 1.45 + sy * 0.018, 0.254), (0.104, 0.005, 0.007))
+            d.tube("steel", (x + 0.135, 1 + sy * 0.062, 0.254), (x + 0.135, 1 + sy * 0.062, 0.257), 0.005)
         # Louvres, top and bottom, as slanted lips
         for y in (1.66, 1.615, 1.57, 0.30, 0.255):
             d.quad("steel_dark", [(x - 0.11, y, 0.2515), (x + 0.11, y, 0.2515), (x + 0.11, y + 0.022, 0.2515), (x - 0.11, y + 0.022, 0.2515)], (0, 0, 1))
@@ -51,6 +64,12 @@ def locker(m):
 def crate(m):
     b = m.body
     b.shell("wood", "wood_dark", (0, 0.58, 0), (1.14, 1.06, 0.94), "+y", 0.035)
+    for sign in (-1, 1):
+        for i in range(-3, 4):
+            b.box("wood_dark", (i * 0.145, 0.58, sign * 0.47), (0.003, 1.03, 0.002))
+        for y in (0.12, 1.03):
+            for x in (-0.47, 0.47):
+                b.tube("steel", (x, y, sign * 0.51), (x, y, sign * 0.514), 0.009)
     # Skids, corner posts, and rails standing proud of the boards
     for x in (-0.42, 0.42):
         b.box("wood_dark", (x, 0.03, 0), (0.12, 0.06, 0.98), skip="+y")
@@ -163,7 +182,7 @@ def shelf_metal(m):
 
 def barrel(m):
     b = m.body
-    n = 10
+    n = 32
     b.tube("metal_red", (0, 0.03, 0), (0, 0.87, 0), 0.278, sides=n, caps="")
     for y in (0.0, 0.86):
         b.tube("rust", (0, y, 0), (0, y + 0.04, 0), 0.296, sides=n, ch=0.012, caps="ab" if y == 0 else "a")
@@ -173,7 +192,7 @@ def barrel(m):
     # Recessed lid with two bungs
     lid, rim = [], []
     for i in range(n):
-        t = i * math.tau / n      # in phase with tube(), whose ring starts on -z
+        t = (i + 0.5) * math.tau / n
         rim.append((math.cos(t) * 0.284, 0.9, math.sin(t) * 0.284))
         lid.append((math.cos(t) * 0.262, 0.872, math.sin(t) * 0.262))
     for i in range(n):
