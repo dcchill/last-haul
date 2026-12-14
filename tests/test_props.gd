@@ -6,7 +6,7 @@ var t
 func test_prop_materials() -> void:
 	for key: String in PbrRemat.prop_table().values():
 		t.check(not PbrLib.parse(key).is_empty(), "registered prop finish " + key)
-	for kind in ["desk", "desk#open", "desk#break,dent", "mod_cab_supply#worn,open", "crate"]:
+	for kind in ["desk#break,dent", "mod_cab_supply#worn,open", "crate#rust"]:
 		var mesh: ArrayMesh = Props.entry(kind).mesh
 		var bindings := PbrRemat.prop_table(PbrRemat.prop_wear(kind))
 		var count := 0
@@ -17,8 +17,11 @@ func test_prop_materials() -> void:
 				t.eq(mesh.surface_get_material(i), PbrLib.get_mat(bindings[key], PbrLib.Mapping.OBJECT), kind + " " + key)
 		t.check(count > 0, kind + " uses object-space finishes")
 	var room := MapBuilding.new()
+	room.furnish("desk#dent", Transform3D.IDENTITY, false)
 	room.furnish("desk", Transform3D.IDENTITY, false)
 	room.finish()
+	var batch := room.get_node("Textured_desk") as MultiMeshInstance3D
+	t.eq(batch.multimesh.mesh, Props.entry("desk").mesh, "baked desktop keeps its own materials")
 	var interior := (room.get_node("Interior") as MeshInstance3D).mesh as ArrayMesh
 	t.check(interior.surface_find_by_name("pbr_wood_oak") >= 0, "merged desktop retains wood")
 	room.free()
@@ -235,20 +238,27 @@ func test_model_colors_survive() -> void:
 
 ## Textured models keep their UVs and limits, and buildings draw them instead of merging them.
 func test_textured_models() -> void:
-	for kind in TexturedModels.index():
-		var spec: Dictionary = TexturedModels.index()[kind]
+	var kinds := TexturedModels.index().duplicate()
+	kinds.merge(Props.Revamp.index(), true)
+	for kind in kinds:
+		var spec: Dictionary = kinds[kind]
 		var e := Props.entry(kind)
 		t.check(e.has("textured"), "%s uses its textured model" % kind)
 		var mesh: ArrayMesh = e.mesh
-		t.eq(mesh.get_surface_count(), 1, "%s is one surface" % kind)
-		var a := mesh.surface_get_arrays(0)
-		t.check(a[Mesh.ARRAY_TEX_UV] != null, "%s keeps its UVs" % kind)
-		var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
-		t.check(tris <= int(spec.max_tris), "%s has %d tris, limit %d" % [kind, tris, spec.max_tris])
-		var m := mesh.surface_get_material(0) as StandardMaterial3D
-		t.check(m != null and m.albedo_texture != null, "%s has a texture" % kind)
-		if m != null and m.albedo_texture != null:
-			t.check(m.albedo_texture.get_width() <= int(spec.texture), "%s texture is at most %d px" % [kind, spec.texture])
+		if Props.Revamp.index().has(kind):
+			_check_revamp(kind, mesh)
+			if PropModels.opens(kind):
+				_check_revamp(kind + "#open", Props.entry(kind + "#open").mesh)
+		else:
+			t.eq(mesh.get_surface_count(), 1, "%s is one surface" % kind)
+			var a := mesh.surface_get_arrays(0)
+			t.check(a[Mesh.ARRAY_TEX_UV] != null, "%s keeps its UVs" % kind)
+			var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
+			t.check(tris <= int(spec.max_tris), "%s has %d tris, limit %d" % [kind, tris, spec.max_tris])
+			var m := mesh.surface_get_material(0) as StandardMaterial3D
+			t.check(m != null and m.albedo_texture != null, "%s has a texture" % kind)
+			if m != null and m.albedo_texture != null:
+				t.check(m.albedo_texture.get_width() <= int(spec.texture), "%s texture is at most %d px" % [kind, spec.texture])
 		var building := MapBuilding.new()
 		building.furnish(kind, Transform3D.IDENTITY, false)
 		building.furnish(kind, Transform3D(Basis.IDENTITY, Vector3(3, 0, 0)), false)
@@ -260,6 +270,20 @@ func test_textured_models() -> void:
 		t.check(large.has("textured") and large.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV] != null, "%s stays textured when resized" % kind)
 		t.check(large.mesh.get_aabb().size.x > mesh.get_aabb().size.x, "%s#large is larger" % kind)
 		t.check(not Props.entry(kind + "#rust").has("textured"), "%s damage variants keep the drawn geometry" % kind)
+
+func _check_revamp(kind: String, mesh: ArrayMesh) -> void:
+	var baked := false
+	for i in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as ShaderMaterial
+		if mat == null:
+			continue # Glass and other untextured parts.
+		baked = true
+		var arrays := mesh.surface_get_arrays(i)
+		for slot in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_TANGENT]:
+			t.check(arrays[slot] != null, "%s keeps vertex channel %d" % [kind, slot])
+		for param in ["albedo_map", "normal_map", "orm_map", "micro_albedo", "micro_normal"]:
+			t.check(mat.get_shader_parameter(param) is Texture2D, "%s binds %s" % [kind, param])
+	t.check(baked, "%s uses its baked material" % kind)
 
 # A shutter or sash can slide without changing the overall box. Check every
 # vertex against the declared translations and require each panel to move.

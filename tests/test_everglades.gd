@@ -50,10 +50,49 @@ func test_conditions_suit_the_coast() -> void:
 	t.eq(seen.size(), ZoneEverglades.INSERTION_IDS.size(), "every insertion rolls")
 	t.eq(Raid.roll_conditions(1, []).zone, "perimeter", "the perimeter stays the default")
 
+func test_shore_batches() -> void:
+	var shore := preload("res://scripts/world/terrain/blackwater_shore.gd").new()
+	for kind in shore.KINDS:
+		var mesh := shore.model(kind)
+		t.check(mesh.get_surface_count() > 0 and mesh.get_aabb().has_volume(), kind+" has a shore model")
+		t.check(mesh == shore.model(kind),kind+" shares its shore mesh")
+	var host := Node3D.new()
+	var sample := ZoneEverglades.new()
+	var expected := []
+	for pos in [Vector3(-54,0,2),Vector3(-12,0,1),Vector3(-5,0,3)]:
+		var xf := Transform3D(Basis(Vector3.UP,0.45).scaled(Vector3.ONE*1.12),pos)
+		sample.prop_at("palmetto",xf,false)
+		expected.append(xf)
+	for group in sample.shore.cells.values():
+		for xf in group.transforms:
+			t.check(xf in expected,"cell preserves palm transform")
+			expected.erase(xf)
+	sample.shore.dress(host)
+	sample.free()
+	var cells := host.find_children("*","MultiMeshInstance3D",true,false)
+	t.eq(cells.size(),2,"palmettos split into 32 m cells")
+	for cell in cells:
+		var mm: MultiMesh = cell.multimesh
+		t.eq(mm.mesh.get_aabb(),shore.model("palmetto").get_aabb(),"cell uses replacement fronds")
+	t.check(expected.is_empty(),"every palm survives re-batching")
+	host.free()
+
 func test_crossings_and_exits() -> void:
 	var r: Raid = await _raid()
 	var map := r.get_world_3d().navigation_map
 	t.eq(r.zone.display_name, ZoneEverglades.TITLE, "the Everglades loaded")
+	var cover := r.zone.get_node_or_null("Blackwater")
+	t.check(cover != null and cover.get_child_count() > 0, "wetland ground cover loaded")
+	if cover:
+		t.check(cover.find_children("*","CollisionObject3D",true,false).is_empty(), "ground cover is visual only")
+	var marina := r.zone.get_node("Buildings/Northwest/Bait & Tackle Marina Store")
+	var motors := marina.get_node_or_null("Textured_outboard_motor") as MultiMeshInstance3D
+	var shore := preload("res://scripts/world/terrain/blackwater_shore.gd").new()
+	t.check(motors != null and motors.multimesh.mesh == shore.model("outboard_motor"),"marina uses rebuilt outboards")
+	var chairs := marina.get_node_or_null("Textured_chair") as MultiMeshInstance3D
+	t.check(chairs != null and chairs.multimesh.mesh == Props.entry("chair").mesh, "marina instances the baked chair")
+	var desk := marina.get_node_or_null("desk") as Node3D
+	t.check(desk != null and (desk.get_child(0) as MeshInstance3D).mesh == Props.entry("desk").mesh, "marina uses the searchable desk")
 	t.eq(r.scavengers.size(), 10, "ten scavengers spawned from authored Everglades positions")
 	for scav in r.scavengers:
 		var nav_pos := NavigationServer3D.map_get_closest_point(map, scav.global_position)

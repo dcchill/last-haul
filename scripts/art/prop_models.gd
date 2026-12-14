@@ -53,11 +53,13 @@ static func _bake(kind: String, open: bool) -> Array:
 			t = (n as Node3D).transform * t
 			n = n.get_parent()
 		if open and moving.has(String(mi.name)):
-			var m: Dictionary = moving[String(mi.name)]
-			t = t * Transform3D(Basis(_v3(m.axis), deg_to_rad(float(m.deg))), _v3(m.slide))
+			t = t * opening(moving[String(mi.name)])
 		out.append([_convert(mi.mesh), t])
 	root.free()
 	return out
+
+static func opening(m: Dictionary) -> Transform3D:
+	return Transform3D(Basis(_v3(m.axis), deg_to_rad(float(m.deg))), _v3(m.slide))
 
 static func _v3(a: Array) -> Vector3:
 	return Vector3(float(a[0]), float(a[1]), float(a[2]))

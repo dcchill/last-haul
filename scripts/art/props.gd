@@ -5,6 +5,7 @@ extends RefCounted
 ## Meshes are cached per kind; collision boxes carry surface/penetration metadata.
 
 const GROUND_PLANTS := ["grass_tuft", "bush", "sawgrass_clump", "cattail_reeds", "palmetto", "grass_raft"]
+const Revamp := preload("res://scripts/art/revamp_props.gd")
 
 static var _cache: Dictionary = {}
 ## Kinds that were requested but have no model. Read by PropRegistry.check.
@@ -51,11 +52,12 @@ static func entry(kind: String) -> Dictionary:
 		# "base#op,op" is a variant of a base prop; see PropVariants.
 		var base := kind.get_slice("#", 0)
 		var ops := kind.get_slice("#", 1).split(",") if kind.contains("#") else PackedStringArray()
-		if TexturedModels.shows(base, ops):
+		var revamped := Revamp.shows(base, ops)
+		if revamped or TexturedModels.shows(base, ops):
 			_draw(base, MeshKit.new(), cols, info)
-			var mesh := TexturedModels.mesh(base)
-			if not ops.is_empty():
-				var s := TexturedModels.scale_of(ops)
+			var mesh := Revamp.mesh(base, "open" in ops) if revamped else TexturedModels.mesh(base)
+			var s := TexturedModels.scale_of(ops)
+			if s != Vector3.ONE:
 				mesh = TexturedModels.scaled(mesh, s)
 				for c in cols:
 					c[0] = (c[0] as Vector3) * s

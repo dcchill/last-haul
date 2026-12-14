@@ -28,11 +28,20 @@ Inspect current art bible and representative approved assets if available. Curre
 - Match the grounded survival realism of the approved Woodlands map.
 - Real proportions and plausible manufacturing: panel thickness, supports, seams, hinges, handles and fasteners where functionally necessary. Preserve characteristic silhouettes and negative space.
 - Choose curvature, bevels, shading and edge splits from silhouette and reflections under gameplay light. Keep functional openings clear.
+- Use boxes for blockouts and rectangular construction. For molded shells, sweep a series of cross-sections through the changing contours, around the lip and into the cavity. For bent tubing, follow the bend with a continuous surface. Keep real joints distinct.
 - Use physically plausible PBR materials, scale-appropriate detail and weathering that follows exposure, contact and use.
 - Rich but grounded environmental colors and strong contrast; use modern natural or cinematic lighting, not baked lighting or exaggerated outlines.
 - Industrial, brutalist and grounded near-future design language. Ordinary scavenged objects remain familiar; advanced corporate equipment may look sleek and experimental when appropriate. Do not add futuristic ornament to ordinary furniture.
 - Wear belongs to the area, not the model. Use shared material states and runtime wear. Physical damage changes geometry only when appropriate. Do not make every object equally rusty or broken.
 - Preserve readable detail at 1.5 m, coherent forms at 5 m and recognizable silhouettes at 15 m. Compare with approved in-game assets, not only isolated Blender renders.
+
+### Check the shape before texturing
+
+Trace the key through [props.gd](../../../scripts/art/props.gd). When it selects `PropModels`, the visible mesh comes from a Blender GLB. The procedural drawing still supplies collision and surface information. Preserve those interfaces when revising the generator.
+
+Study `bathtub`, `bathroom_sink` and `bathroom_cabinet` in [kinds_home.py](../../../tools/props/blender/kinds_home.py). Compare how `molded_basin` changes the slope and corner radius for each fixture and how `basin_fittings` forms the curved spout. Adapt the method to the object. The vanity pairs a rectangular cabinet with a curved bowl.
+
+Inspect the untextured model from the approach and the closest playable angle. If a rounded body still reads as beveled blocks or a hollow part relies on a painted recess, revise the geometry before generating variants. Verify the finished asset in Godot at both distances.
 
 ### Texture policy
 

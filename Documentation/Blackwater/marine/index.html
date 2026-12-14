@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwater · Waterfront review</title>
+<style>
+body{background:#121c1b;color:#eee9d9;font:16px system-ui;margin:3vw auto;width:min(94vw,1500px)}
+header,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0 auto 0 0}a{color:#a8d6c2}
+select,button{font:inherit;background:#22302e;color:inherit;border:1px solid #59776e;border-radius:5px;padding:6px}
+figure{position:relative;margin:1em 0;aspect-ratio:16/9;background:#17201e}
+img{width:100%;position:absolute;inset:0}
+#old{clip-path:inset(0 50% 0 0)}
+#edge{position:absolute;top:0;bottom:0;width:2px;background:white;left:50%;pointer-events:none}
+input{flex:1;accent-color:#c5cb99}
+footer{margin-top:16px;font-size:.9rem;color:#b9c3bd}
+</style>
+<header><h1>Blackwater &nbsp; / &nbsp; Waterfront review</h1>
+<select id="view" aria-label="Camera"></select><a id="full">Full size</a><a id="late">Dusk</a></header>
+<figure><img id="current" alt="Revised"><img id="old" alt="Earlier"><div id="edge"></div></figure>
+<nav id="controls"><button id="before">Earlier</button><input id="split" aria-label="Amount of earlier image" type="range" value="50"><button id="after">Revised</button></nav>
+<footer>Godot 4.7.2 · Forward+ · 1920 × 1080 · 1.65 m eye height <a href="frames.csv">Frame data</a></footer>
+<script>
+const titles = {fan:"Airboat cage",skiff:"Skiff",rack:"Net rack",pot:"Crab pots",floats:"Buoys",motor:"Outboard",approach:"Landing approach",shore:"Beach approach",bank:"Bank",fronds:"Palmetto",pads:"Water lilies",roots:"Cypress knees",reeds:"Cattails",log:"Driftwood",pier:"Pier",beach:"Beached skiff",workshop:"Marina workshop",trunk:"Palm bark",weed:"Duckweed",raft:"Floating sedge"};
+const $ = id => document.getElementById(id);
+for (const [key,title] of Object.entries(titles)) $("view").add(new Option(title,key));
+function show(){
+  const key=$("view").value;
+  const compare=["pier","beach","workshop","trunk","weed","raft"].indexOf(key)<0;
+  $("late").hidden=!["pier","fan","skiff","pot","fronds","reeds","trunk"].includes(key);
+  $("late").href="dusk/"+key+".jpg";
+  $("full").href=$("current").src="after/"+key+".jpg";
+  $("old").hidden=$("edge").hidden=!compare;
+  $("controls").style.display=compare?"flex":"none";
+  if(compare) $("old").src="before/"+key+".jpg";
+}
+function reveal(value){
+  $("split").value=value;
+  $("old").style.clipPath="inset(0 "+(100-value)+"% 0 0)";
+  $("edge").style.left=value+"%";
+}
+$("before").onclick=()=>reveal(100);
+$("after").onclick=()=>reveal(0);
+$("split").oninput=e=>reveal(e.target.value);
+$("view").onchange=show;
+show();
+</script>
+</html>

@@ -33,7 +33,8 @@ static func shows(kind: String, ops: PackedStringArray) -> bool:
 static func scale_of(ops: PackedStringArray) -> Vector3:
 	var s := Vector3.ONE
 	for op in ops:
-		s *= SCALES[op] as Vector3
+		if op != "open":
+			s *= SCALES[op] as Vector3
 	return s
 
 ## A resized copy with the same UVs and material.
