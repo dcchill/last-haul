@@ -143,6 +143,10 @@ func refresh() -> void:
 
 func _rebuild() -> void:
 	_pending = false
+	# A change of network or transfer state must not interrupt a field copy
+	# being read or replayed. The Reference tab still needs a normal rebuild.
+	if page and page.live.has("reader") and page.mem.get("records", false):
+		return
 	if host.is_open and active not in ["Inventory","Navigation"]:
 		activate(active)
 

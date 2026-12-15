@@ -20,6 +20,8 @@ global uniform int psx_bit_depth;
 uniform vec3 grade_tint = vec3(1.0);
 uniform float grade_sat = 1.0;
 uniform float grade_lift = 0.0;
+// Player brightness calibration, a gamma: above 1 lifts the shadows, black stays black.
+uniform float brightness : hint_range(0.5, 2.0) = 1.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -54,6 +56,7 @@ void fragment() {
 	// S-curve around mid-grey, eased out in the deep shadows so dark rooms stay
 	// navigable, then a light crush of the black point.
 	c = clamp(c, 0.0, 1.0);
+	c = pow(c, vec3(1.0 / brightness));
 	vec3 sc = c * c * (3.0 - 2.0 * c);
 	c = mix(c, sc, contrast * smoothstep(vec3(0.06), vec3(0.3), c));
 	c = max(c - crush, 0.0) / (1.0 - crush);

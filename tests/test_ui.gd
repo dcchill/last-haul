@@ -3,6 +3,79 @@ extends RefCounted
 
 var t
 
+func test_world_interactions() -> void:
+	Profile.new_profile()
+	var p := Player.new()
+	p.setup(Profile.loadout, Profile.character)
+	t.add_child(p)
+	p.set_physics_process(false)
+	var popup = p.get_node("WorldPrompt")
+	var c := LootContainer.new()
+	c.grid = InvGrid.new(4, 4)
+	c.locked = true
+	t.add_child(c)
+	c.position = p.eye_pos() + p.look_dir() * 1.6
+	Interactables.add_trigger_box(c, Vector3.ONE * 0.6)
+	await t.get_tree().physics_frame
+	await t.get_tree().physics_frame
+	p._update_interaction(0, true)
+	popup._process(0.1)
+	t.check(p.world_prompt and popup.visible and popup.target == c, "locked container uses world prompt")
+	var anchor := p.focus_anchor
+	var start: Vector3 = popup.global_position
+	c.position.x += 0.1
+	await t.get_tree().physics_frame
+	p._update_interaction(0, true)
+	popup._process(0.1)
+	t.eq(anchor, p.focus_anchor, "small aim changes retain local anchor")
+	t.check(is_equal_approx(popup.global_position.x - start.x, 0.1), "prompt follows moving target")
+	# Start a hold explicitly, independent of the runner's input frame.
+	p.hold_target = c
+	p.hold_time = c.get_interact_time(p)
+	Input.action_press("interact")
+	p._update_interaction(0.25, true)
+	popup._process(0.1)
+	t.check(popup.progress > 0 and popup.progress == p.hold_fraction(), "progress uses player hold")
+	Input.action_release("interact")
+	p._update_interaction(0.1, true)
+	popup._process(0.1)
+	t.eq(popup.progress, 0.0, "release cancels progress")
+	c.searched = true
+	p._update_interaction(0, true)
+	popup._process(0.1)
+	t.check(popup.caption.contains("(empty)"), "same target refreshes after search")
+	p.view.chase.global_transform = p.camera.global_transform.translated_local(Vector3(0.2, 0, 2))
+	p.view.set_third_person(true)
+	popup._process(0.1)
+	t.check(p.view.chase.current and popup.visible, "chase camera retains the world prompt")
+	p.view.set_third_person(false)
+	t.get_tree().paused = true
+	popup._process(0.1)
+	t.get_tree().paused = false
+	t.check(not popup.visible, "pause hides prompt")
+	popup._process(0.1)
+	p.ui_open = true
+	popup._process(0.1)
+	t.check(not popup.visible, "tablet hides prompt")
+	p.ui_open = false
+	var note := RecordNote.new()
+	t.add_child(note)
+	note.position = c.position
+	Interactables.add_trigger_box(note, Vector3.ONE * 0.6)
+	c.queue_free()
+	await t.get_tree().physics_frame
+	await t.get_tree().physics_frame
+	p._update_interaction(0, true)
+	popup._process(0.1)
+	t.check(p.world_prompt and popup.visible and popup.target == note, "record replaces freed target")
+	p.camera.rotate_y(PI)
+	p._update_interaction(0, true)
+	popup._process(0.1)
+	t.check(not p.world_prompt and not popup.visible, "looking away clears popup")
+	note.queue_free()
+	p.queue_free()
+	await t.get_tree().process_frame
+
 func _panel(l: Loadout, other: InvGrid) -> InventoryPanel:
 	var p := InventoryPanel.new()
 	t.add_child(p)

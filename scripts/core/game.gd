@@ -31,6 +31,12 @@ var settings := {
 	# "hold": free aim only while the free_aim key (Alt) is held; "always": the weapon is free whenever raised.
 	"aim_free_mode": "hold",
 	"fullscreen": false,
+	# Exclusive fullscreen takes the display (lower latency, can be faster); off is borderless.
+	"fullscreen_exclusive": false,
+	# Brightness calibration: a gamma on the screen treatment (ScreenFx); 1 is as authored.
+	"brightness": 1.0,
+	# Frame rate and frame time in the top corner.
+	"show_fps": false,
 	# Screen treatment (see ScreenFx). post_fx is the master switch, also on F8.
 	# Defaults follow the art direction (decision D8, Documentation/ArtDirection/
 	# LIGHTING_STANDARDS.md section 7): native resolution, light grain, no PSX effects.
@@ -39,6 +45,8 @@ var settings := {
 	"blocky_upscale": false,
 	# Upscaler for a 3D view below native scale, and the anti-aliased FSR 2.2 choice (see ScreenFx.UPSCALERS).
 	"upscaler": 0,
+	# DLSS mode while the upscaler is DLSS (ScreenFx.DLSS_MODES; 2 = Quality).
+	"dlss_quality": 2,
 	"sharpen": 0.0,
 	"grain": 0.15,
 	"dither": 0.0,
@@ -54,6 +62,17 @@ var settings := {
 	"hd_weapons": false,
 	# Bunker build mode: draw the construction grid (snapping is a separate toggle).
 	"build_grid_visible": true,
+	# Aircraft. The mouse flies the cyclic unless free-look is held; off, it only looks and the
+	# keys or a gamepad fly. Stability is the default assist on boarding.
+	"aircraft_mouse_cyclic": true,
+	"aircraft_mouse_sens": 1.0,
+	"aircraft_invert_pitch": false,
+	"aircraft_stability_default": true,
+	"aircraft_hud_scale": 1.0,
+	"aircraft_hud_contrast": false,
+	# Remapped controls: action -> "key:<physical keycode>", "mouse:<button>" or "joy:<button>".
+	# Only the action's events of that kind are replaced.
+	"bindings": {},
 }
 
 ## Version of the saved settings. Raise it with a step in migrate_settings when a
@@ -82,7 +101,7 @@ const ACTIONS := {
 	"post_fx": [KEY_F8], "low_ready": [KEY_COMMA], "aim_debug": [KEY_F6],
 	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J], "weapon_device": [KEY_P],
 	"hold_breath": [KEY_SHIFT], "free_aim": [KEY_ALT],
-	"survey_glasses": [KEY_PERIOD],
+	"survey_glasses": [KEY_PERIOD], "helmet_thermal": [KEY_Y],
 	# Bunker build mode (BuildMode). B was taken by dive, so building uses U and keys that do nothing in the safe bunker.
 	"build_toggle": [KEY_U], "build_catalog": [KEY_TAB], "build_grid": [KEY_Y], "build_surface_snap": [KEY_K],
 	"build_relocate": [KEY_R], "build_manage": [KEY_E], "build_dismantle": [KEY_DELETE], "build_reset": [KEY_BACKSPACE],
@@ -91,15 +110,52 @@ const ACTIONS := {
 	"vehicle_throttle": [KEY_W], "vehicle_brake": [KEY_S], "vehicle_left": [KEY_A], "vehicle_right": [KEY_D],
 	"vehicle_handbrake": [KEY_SPACE], "vehicle_ignition": [KEY_K],
 	"vehicle_lights": [KEY_L], "vehicle_seat_next": [KEY_C], "vehicle_horn": [KEY_ENTER],
+	# Flying. Read only in an aircraft seat. W and S are the collective, A and D the pedals, the
+	# mouse or the arrow keys (and Q, E) the cyclic.
+	"aircraft_climb": [KEY_W], "aircraft_descend": [KEY_S], "aircraft_yaw_left": [KEY_A], "aircraft_yaw_right": [KEY_D],
+	"aircraft_pitch_down": [KEY_UP], "aircraft_pitch_up": [KEY_DOWN],
+	"aircraft_roll_left": [KEY_LEFT, KEY_Q], "aircraft_roll_right": [KEY_RIGHT, KEY_E],
+	"aircraft_engine": [KEY_K], "aircraft_stability": [KEY_Z], "aircraft_hover": [KEY_B],
+	"aircraft_searchlight": [KEY_L], "aircraft_free_look": [KEY_ALT], "aircraft_seat_next": [KEY_C],
 }
 const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT,
-	"scope_zoom_in": MOUSE_BUTTON_WHEEL_UP, "scope_zoom_out": MOUSE_BUTTON_WHEEL_DOWN}
+	"scope_zoom_in": MOUSE_BUTTON_WHEEL_UP, "scope_zoom_out": MOUSE_BUTTON_WHEEL_DOWN,
+	"aircraft_fire_gun": MOUSE_BUTTON_LEFT, "aircraft_fire_rocket": MOUSE_BUTTON_RIGHT}
 ## Gamepad bindings. HELIX adaptations sit on the shoulders so they can be fired
-## without letting go of the sticks. (Stick movement/look is not implemented yet.)
+## without letting go of the sticks. (Stick movement/look on foot is not implemented yet.)
 const JOY_ACTIONS := {
 	"helix_1": JOY_BUTTON_LEFT_SHOULDER, "helix_2": JOY_BUTTON_RIGHT_SHOULDER, "helix_3": JOY_BUTTON_Y,
 	"melee": JOY_BUTTON_RIGHT_STICK,
+	"interact": JOY_BUTTON_X, "view_toggle": JOY_BUTTON_DPAD_DOWN,
+	"aircraft_engine": JOY_BUTTON_BACK, "aircraft_stability": JOY_BUTTON_LEFT_STICK,
+	"aircraft_hover": JOY_BUTTON_A, "aircraft_searchlight": JOY_BUTTON_DPAD_UP,
+	"aircraft_free_look": JOY_BUTTON_B, "aircraft_seat_next": JOY_BUTTON_DPAD_RIGHT,
 }
+## Gamepad sticks and triggers: action -> [axis, direction]. Flying only: the left stick is
+## collective and pedals, the right stick the cyclic, the triggers the weapons.
+const JOY_AXES := {
+	"aircraft_climb": [JOY_AXIS_LEFT_Y, -1.0], "aircraft_descend": [JOY_AXIS_LEFT_Y, 1.0],
+	"aircraft_yaw_left": [JOY_AXIS_LEFT_X, -1.0], "aircraft_yaw_right": [JOY_AXIS_LEFT_X, 1.0],
+	"aircraft_pitch_down": [JOY_AXIS_RIGHT_Y, -1.0], "aircraft_pitch_up": [JOY_AXIS_RIGHT_Y, 1.0],
+	"aircraft_roll_left": [JOY_AXIS_RIGHT_X, -1.0], "aircraft_roll_right": [JOY_AXIS_RIGHT_X, 1.0],
+	"aircraft_fire_gun": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "aircraft_fire_rocket": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+}
+## Actions the controls page lists for remapping, grouped, with their names.
+const REMAPPABLE := [
+	["Flying", [["aircraft_climb", "Collective up"], ["aircraft_descend", "Collective down"],
+		["aircraft_yaw_left", "Pedal left"], ["aircraft_yaw_right", "Pedal right"],
+		["aircraft_pitch_down", "Nose down"], ["aircraft_pitch_up", "Nose up"],
+		["aircraft_roll_left", "Roll left"], ["aircraft_roll_right", "Roll right"],
+		["aircraft_fire_gun", "Fire guns"], ["aircraft_fire_rocket", "Fire rockets"],
+		["aircraft_engine", "Engine start and stop"], ["aircraft_stability", "Stability assist"],
+		["aircraft_hover", "Hover hold"], ["aircraft_searchlight", "Searchlight"],
+		["aircraft_free_look", "Free-look (hold)"], ["aircraft_seat_next", "Change seat"]]],
+	["Driving", [["vehicle_throttle", "Throttle"], ["vehicle_brake", "Brake"], ["vehicle_left", "Steer left"],
+		["vehicle_right", "Steer right"], ["vehicle_handbrake", "Handbrake"], ["vehicle_ignition", "Ignition"],
+		["vehicle_lights", "Lights"], ["vehicle_horn", "Horn"], ["vehicle_seat_next", "Change seat"]]],
+	["Shared", [["interact", "Interact, get in and out"], ["view_toggle", "Camera view"]]],
+]
+const JOY_DEADZONE := 0.18
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -107,6 +163,10 @@ func _ready() -> void:
 	get_tree().node_added.connect(Graphics.on_node_added)
 	settings.merge(Graphics.DEFAULTS)
 	load_settings()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		Graphics.apply_focus(what == NOTIFICATION_APPLICATION_FOCUS_IN)
 
 func _setup_input() -> void:
 	for a in ACTIONS:
@@ -128,6 +188,132 @@ func _setup_input() -> void:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = JOY_ACTIONS[a]
 		InputMap.action_add_event(a, jb)
+	for a in JOY_AXES:
+		if not InputMap.has_action(a):
+			InputMap.add_action(a)
+		InputMap.action_set_deadzone(a, JOY_DEADZONE)
+		var jm := InputEventJoypadMotion.new()
+		jm.axis = JOY_AXES[a][0]
+		jm.axis_value = JOY_AXES[a][1]
+		InputMap.action_add_event(a, jm)
+
+# ------------------------------------------------------------------ remapping
+
+## The event a binding string stands for ("key:87", "mouse:1", "joy:0"), or null.
+static func binding_event(b: String) -> InputEvent:
+	var parts := b.split(":")
+	if parts.size() != 2 or not parts[1].is_valid_int():
+		return null
+	match parts[0]:
+		"key":
+			var k := InputEventKey.new()
+			k.physical_keycode = int(parts[1]) as Key
+			return k
+		"mouse":
+			var m := InputEventMouseButton.new()
+			m.button_index = int(parts[1]) as MouseButton
+			return m
+		"joy":
+			var j := InputEventJoypadButton.new()
+			j.button_index = int(parts[1]) as JoyButton
+			return j
+	return null
+
+## The binding string for an input event, or "" for one that cannot be bound.
+static func binding_of(ev: InputEvent) -> String:
+	if ev is InputEventKey:
+		var k := (ev as InputEventKey).physical_keycode
+		if k == KEY_NONE:
+			k = (ev as InputEventKey).keycode
+		return "key:%d" % k if k != KEY_NONE else ""
+	if ev is InputEventMouseButton:
+		return "mouse:%d" % (ev as InputEventMouseButton).button_index
+	if ev is InputEventJoypadButton:
+		return "joy:%d" % (ev as InputEventJoypadButton).button_index
+	return ""
+
+static func _same_kind(a: InputEvent, b: InputEvent) -> bool:
+	return (a is InputEventKey and b is InputEventKey) or (a is InputEventMouseButton and b is InputEventMouseButton) \
+		or (a is InputEventJoypadButton and b is InputEventJoypadButton)
+
+## Binds `action` to `binding` in place of its events of the same kind, and saves it.
+func rebind(action: String, binding: String) -> bool:
+	var ev := binding_event(binding)
+	if ev == null or not InputMap.has_action(action):
+		return false
+	var over: Dictionary = (settings.bindings as Dictionary).duplicate()
+	var list: Array = over.get(action, [])
+	list = list.filter(func(s): return not _same_kind(binding_event(String(s)), ev))
+	list.append(binding)
+	over[action] = list
+	set_setting("bindings", over)
+	return true
+
+## Back to the bindings in code, for one action or ("" ) all of them.
+func reset_bindings(action := "") -> void:
+	var over: Dictionary = (settings.bindings as Dictionary).duplicate()
+	if action == "":
+		over.clear()
+	else:
+		over.erase(action)
+	set_setting("bindings", over)
+
+## Rebuilds the input map's button events from the code defaults plus saved overrides.
+func _apply_bindings() -> void:
+	var over: Dictionary = settings.get("bindings", {})
+	for a in _bound_actions():
+		for ev in InputMap.action_get_events(a):
+			if ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventJoypadButton:
+				InputMap.action_erase_event(a, ev)
+		var events: Array = _default_events(a)
+		for s in over.get(a, []):
+			var ev := binding_event(String(s))
+			if ev == null:
+				continue
+			events = events.filter(func(d): return not _same_kind(d, ev))
+		for s in over.get(a, []):
+			var ev := binding_event(String(s))
+			if ev != null:
+				events.append(ev)
+		for ev in events:
+			InputMap.action_add_event(a, ev)
+
+func _bound_actions() -> Array:
+	var all := {}
+	for d in [ACTIONS, MOUSE_ACTIONS, JOY_ACTIONS]:
+		for a in d:
+			all[a] = true
+	return all.keys()
+
+func _default_events(a: String) -> Array[InputEvent]:
+	var out: Array[InputEvent] = []
+	for k in ACTIONS.get(a, []):
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k
+		out.append(ev)
+	if MOUSE_ACTIONS.has(a):
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_ACTIONS[a]
+		out.append(mb)
+	if JOY_ACTIONS.has(a):
+		var jb := InputEventJoypadButton.new()
+		jb.button_index = JOY_ACTIONS[a]
+		out.append(jb)
+	return out
+
+## What a player would press for `action`, for prompts and the controls page.
+func binding_label(action: String) -> String:
+	var names: Array[String] = []
+	if not InputMap.has_action(action):
+		return "?"
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			var k := (ev as InputEventKey).physical_keycode
+			names.append(OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(k) if DisplayServer.get_name() != "headless" else k))
+		elif ev is InputEventMouseButton:
+			names.append({MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB", MOUSE_BUTTON_MIDDLE: "MMB",
+				MOUSE_BUTTON_WHEEL_UP: "Wheel up", MOUSE_BUTTON_WHEEL_DOWN: "Wheel down"}.get((ev as InputEventMouseButton).button_index, "Mouse %d" % (ev as InputEventMouseButton).button_index))
+	return " / ".join(names) if not names.is_empty() else "Unbound"
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -159,12 +345,14 @@ func save_settings() -> void:
 	cfg.save(SETTINGS_PATH)
 
 func apply_settings() -> void:
+	_apply_bindings()
 	WeaponModels.hd = bool(settings.hd_weapons)
 	Sfx.set_volume("Master", settings.master_volume)
 	Sfx.set_volume("SFX", settings.sfx_volume)
 	Sfx.set_volume("Ambience", settings.ambience_volume)
 	if DisplayServer.get_name() != "headless":
-		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+		var full := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if bool(settings.fullscreen_exclusive) else DisplayServer.WINDOW_MODE_FULLSCREEN
+		var want := full if settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
 			DisplayServer.window_set_mode(want)
 	Graphics.apply(get_tree())

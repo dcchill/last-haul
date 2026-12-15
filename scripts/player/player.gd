@@ -26,6 +26,7 @@ var condition: PlayerCondition
 var helix: HelixController
 var melee: PlayerMelee
 var thermal: PlayerThermal
+var visor := preload("res://scripts/player/thermal_visor.gd").new()
 var loadout: Loadout
 ## This survivor's own traits, skills and perks. Other systems ask it for modifiers.
 var character: CharacterProgression = Profile.character
@@ -74,6 +75,8 @@ var dead := false
 ## Interaction state
 var focus: Node = null
 var focus_prompt := ""
+var world_prompt := false
+var focus_anchor := Vector3.ZERO
 ## Something too far off to use, but made out by good eyes.
 var spotted_text := ""
 var hold_target: Node = null
@@ -93,6 +96,15 @@ var _vehicle_third_person := false
 const SEAT_EYE := 0.62
 ## A seated driver looks a little down the hood, with the dashboard in view.
 const SEAT_PITCH := -0.12
+## The aircraft this player sits in, or null. Like `vehicle`, but flown: the pilot's seat feeds
+## the aircraft's controls, and `_yaw` and `_pitch` are a free-look offset from the nose.
+var aircraft: Aircraft = null
+var aircraft_view: AircraftView = null
+## Held free-look: the mouse turns the view, not the cyclic.
+var free_look := false
+var _aircraft_third_person := false
+## The pilot looks over the instrument panel at the horizon.
+const AIR_SEAT_PITCH := -0.07
 
 ## Dev console cheats.
 var noclip := false
@@ -109,6 +121,7 @@ func _init() -> void:
 	floor_snap_length = 0.35
 
 func _ready() -> void:
+	add_child(preload("res://scripts/ui/world_prompt.gd").new())
 	add_to_group("player")
 	capsule = CapsuleShape3D.new()
 	capsule.radius = 0.32
@@ -241,6 +254,16 @@ func setup(l: Loadout, c: CharacterProgression = null) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if dead or not input_enabled or ui_open:
 		return
+	if event.is_action_pressed("helmet_thermal") and not tablet_active:
+		visor.toggle(self)
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and aircraft != null:
+		# At the controls the mouse is the cyclic unless free-look is held.
+		if aircraft.pilot_input != null and aircraft.pilot() == self and not free_look:
+			aircraft.pilot_input.add_mouse(event.relative)
+		else:
+			var look_sens: float = Game.settings.mouse_sensitivity
+			turn_camera(Vector2(event.relative.x, -event.relative.y) * rad_to_deg(look_sens * 0.01))
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens: float = Game.settings.mouse_sensitivity * weapons.sensitivity_mult()
 		# The weapon takes the mouse first; the camera turns by what its free-aim region hands on.
@@ -313,10 +336,17 @@ func _process(_dt: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"lh_foliage_player", Vector4(feet.x, feet.y, feet.z, float(active)))
 
 func _exit_tree() -> void:
+	visor.shutdown(camera)
 	RenderingServer.global_shader_parameter_set(&"lh_foliage_player", Vector4.ZERO)
 
 func _physics_process(dt: float) -> void:
 	if dead:
+		if aircraft != null:
+			# The body stays strapped in; the controls go slack.
+			if aircraft.pilot() == self:
+				aircraft.pilot_input = null
+			_air_seat_pose()
+			return
 		if vehicle != null:
 			leave_vehicle(true)
 		velocity.x = move_toward(velocity.x, 0, DECEL * dt)
@@ -326,6 +356,9 @@ func _physics_process(dt: float) -> void:
 		return
 	if vehicle != null:
 		_drive_seated(dt)
+		return
+	if aircraft != null:
+		_fly_seated(dt)
 		return
 	rotation.y = _yaw
 	head.rotation.x = _pitch
@@ -546,6 +579,7 @@ func _seat_pose() -> void:
 func _drive_seated(dt: float) -> void:
 	var can_act := input_enabled and not ui_open
 	_yaw = clampf(_yaw, -VehicleView.LOOK_LIMIT, VehicleView.LOOK_LIMIT) if not vehicle_view.third_person else wrapf(_yaw, -PI, PI)
+	world_prompt = false
 	focus = null
 	spotted_text = ""
 	if weapons.viewmodel != null:
@@ -618,6 +652,223 @@ func finish_bypass() -> void:
 		return
 	vehicle.access.authorized = true
 	vehicle.drive.start_engine()
+
+# ------------------------------------------------------------------ aircraft seat
+
+## Climbs into seat `seat` of `a`. The seat with controls makes this player the pilot. The
+## camera blends from where the player stood into the seat.
+func board_aircraft(a: Aircraft, seat := "pilot") -> bool:
+	if aircraft != null or vehicle != null or a == null or a.wrecked:
+		return false
+	var standing := camera.global_transform
+	if not a.sit(self, seat):
+		return false
+	aircraft = a
+	seat_id = seat
+	if a.pilot() == self and a.pilot_input != null:
+		a.pilot_input.stability = bool(Game.settings.get("aircraft_stability_default", true))
+	_settle_in_seat()
+	_pitch = AIR_SEAT_PITCH
+	free_look = false
+	aircraft_view = AircraftView.new()
+	aircraft_view.player = self
+	aircraft_view.third_person = _aircraft_third_person
+	add_child(aircraft_view)
+	aircraft_view.begin_from(standing)
+	_air_seat_pose()
+	reset_physics_interpolation()
+	if a.pilot() == self and not bool(Profile.flags.get("aircraft_briefed", false)):
+		Profile.flags["aircraft_briefed"] = true
+		condition.notice.emit(AircraftHud.BRIEFING, "info")
+	return true
+
+## Gets out beside the seat's door, or anywhere clear. Refused in the air or while moving,
+## unless `force` (thrown clear of a crash).
+func leave_aircraft(force := false) -> bool:
+	if aircraft == null:
+		return false
+	var a := aircraft
+	if not force:
+		var why := a.exit_blocker()
+		if why != "":
+			condition.notice.emit("Can't get out: %s" % why.to_lower(), "info")
+			return false
+	var out = a.find_exit(seat_id, self)
+	if out == null:
+		if not force:
+			condition.notice.emit("Every way out is blocked", "info")
+			return false
+		# Thrown clear: beside the airframe, on whatever is underneath.
+		var side := a.global_basis.x.slide(Vector3.UP).normalized()
+		out = a.global_position + (side if side.length() > 0.1 else Vector3.RIGHT) * 2.4 + Vector3.UP * 0.6
+	a.stand(self)
+	_yaw = atan2(a.global_basis.z.x, a.global_basis.z.z) + _yaw
+	aircraft = null
+	seat_id = ""
+	free_look = false
+	_pitch = 0.0
+	_aircraft_third_person = aircraft_view.third_person
+	aircraft_view.queue_free()
+	aircraft_view = null
+	_stand_from_seat(out)
+	return true
+
+## Moves to the next free seat, only while the aircraft could be left.
+func change_aircraft_seat() -> bool:
+	if aircraft == null:
+		return false
+	var why := aircraft.exit_blocker()
+	if why != "":
+		condition.notice.emit("Can't change seats: %s" % why.to_lower(), "info")
+		return false
+	var ids := aircraft.seat_ids()
+	var next := ""
+	for i in range(1, ids.size()):
+		var id: String = ids[(ids.find(seat_id) + i) % ids.size()]
+		if not aircraft.occupants.has(id):
+			next = id
+			break
+	if next == "":
+		return false
+	aircraft.stand(self)
+	aircraft.sit(self, next)
+	seat_id = next
+	if aircraft.pilot() == self and aircraft.pilot_input != null:
+		aircraft.pilot_input.stability = bool(Game.settings.get("aircraft_stability_default", true))
+	_cancel_hold()
+	_yaw = 0.0
+	_pitch = AIR_SEAT_PITCH
+	_air_seat_pose()
+	reset_physics_interpolation()
+	return true
+
+## The vehicle or aircraft this player sits in, or null on foot.
+func shell() -> RigidBody3D:
+	return vehicle if vehicle != null else aircraft
+
+## Whether this player sits in a vehicle or an aircraft.
+func seated() -> bool:
+	return vehicle != null or aircraft != null
+
+## The seat camera in use, or null on foot.
+func seat_view() -> Node:
+	if vehicle_view != null:
+		return vehicle_view
+	return aircraft_view
+
+## Seated in an aircraft, the pilot flies it whenever free-look is off.
+func piloting() -> bool:
+	return aircraft != null and aircraft.pilot() == self and aircraft.pilot_input != null
+
+func _settle_in_seat() -> void:
+	collider.disabled = true
+	velocity = Vector3.ZERO
+	_cancel_hold()
+	sprinting = false
+	crouching = false
+	dpm.state.stance = DPMState.Stance.STAND
+	dpm.state.action = DPMState.Action.NONE
+	dpm.state.grounded = false
+	dpm.state.sprinting = false
+	dpm.state.fall_speed = 0.0
+	dpm.state.swimming = false
+	if view.third_person:
+		view.set_third_person(false)
+	flashlight.visible = false
+	body.visible = false
+	if weapons.viewmodel != null:
+		weapons.viewmodel.visible = false
+	_yaw = 0.0
+
+func _stand_from_seat(out: Vector3) -> void:
+	_cancel_hold()
+	collider.disabled = false
+	body.visible = true
+	camera.rotation = Vector3.ZERO
+	camera.make_current()
+	rotation = Vector3(0.0, _yaw, 0.0)
+	head.position.y = EYE_STAND
+	global_position = out
+	velocity = Vector3.ZERO
+	dpm.state.action = DPMState.Action.NONE
+	dpm.state.grounded = false
+	dpm.state.fall_speed = 0.0
+	reset_physics_interpolation()
+
+## The body rides the aircraft seat upright, facing where the occupant looks.
+func _air_seat_pose() -> void:
+	var xf := aircraft.global_transform
+	var eye := xf * aircraft.seat_eye(seat_id)
+	var heading := atan2(xf.basis.z.x, xf.basis.z.z)
+	global_transform = Transform3D(Basis(Vector3.UP, heading + _yaw), eye - Vector3.UP * SEAT_EYE)
+	head.position.y = SEAT_EYE
+	head.rotation = Vector3(_pitch, 0.0, 0.0)
+
+## Seated tick in an aircraft: flight controls for the pilot, free-look for everyone, the
+## switches, and getting out.
+func _fly_seated(dt: float) -> void:
+	var a := aircraft
+	var can_act := input_enabled and not ui_open
+	var flying := piloting()
+	# Passengers always look around; a pilot looks while holding free-look, or always when the
+	# mouse is set not to fly.
+	free_look = can_act and (not flying or Input.is_action_pressed("aircraft_free_look") or not bool(Game.settings.get("aircraft_mouse_cyclic", true)))
+	if aircraft_view.third_person:
+		_yaw = wrapf(_yaw, -PI, PI)
+	else:
+		_yaw = clampf(_yaw, -AircraftView.LOOK_LIMIT, AircraftView.LOOK_LIMIT)
+	_pitch = clampf(_pitch, -1.25, 1.0)
+	world_prompt = false
+	focus = null
+	spotted_text = ""
+	if weapons.viewmodel != null:
+		weapons.viewmodel.visible = false
+	if flying:
+		if can_act:
+			a.pilot_input.read_local(free_look, float(Game.settings.get("aircraft_mouse_sens", 1.0)), bool(Game.settings.get("aircraft_invert_pitch", false)))
+		else:
+			a.pilot_input.clear()
+	# A gamepad's right stick looks around instead of flying while free-look is held.
+	if can_act and Input.is_action_pressed("aircraft_free_look") and not Input.get_connected_joypads().is_empty():
+		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+		if stick.length() > Game.JOY_DEADZONE:
+			turn_camera(Vector2(stick.x, -stick.y) * 150.0 * dt)
+			if flying:
+				a.pilot_input.cyclic = Vector2.ZERO
+	_air_seat_pose()
+	var why := a.exit_blocker()
+	focus_prompt = "Get out" if why == "" else "Get out unavailable: %s" % why.to_lower()
+	if not can_act:
+		_cancel_hold()
+		return
+	if Input.is_action_just_pressed("view_toggle"):
+		aircraft_view.toggle()
+	if Input.is_action_just_pressed("scope_zoom_in"):
+		aircraft_view.zoom(-0.8)
+	if Input.is_action_just_pressed("scope_zoom_out"):
+		aircraft_view.zoom(0.8)
+	if flying:
+		if Input.is_action_just_pressed("aircraft_engine"):
+			if a.engine_running():
+				a.stop_engine()
+			else:
+				var no := a.start_engine()
+				if no != "":
+					condition.notice.emit(no, "info")
+		if Input.is_action_just_pressed("aircraft_stability"):
+			a.pilot_input.stability = not a.pilot_input.stability
+			a.flight.sync_targets()
+			condition.notice.emit("Stability assist %s" % ("on" if a.pilot_input.stability else "off"), "info")
+		if Input.is_action_just_pressed("aircraft_hover"):
+			a.pilot_input.hover = not a.pilot_input.hover
+			condition.notice.emit("Hover hold %s" % ("on" if a.pilot_input.hover else "off"), "info")
+		if Input.is_action_just_pressed("aircraft_searchlight"):
+			a.toggle_searchlight()
+			Sfx.play("ui_click", -10.0)
+	if Input.is_action_just_pressed("aircraft_seat_next"):
+		change_aircraft_seat()
+	elif Input.is_action_just_pressed("interact"):
+		leave_aircraft()
 
 ## Free flight along the view in place of the movement solver. Makes no noise.
 func _noclip_move(dt: float) -> void:
@@ -756,6 +1007,8 @@ func _resolve_interactable(c: Object) -> Node:
 	return null
 
 func _update_interaction(dt: float, can_act: bool) -> void:
+	var previous := focus if world_prompt else null
+	world_prompt = false
 	focus = null
 	focus_prompt = ""
 	spotted_text = ""
@@ -776,6 +1029,12 @@ func _update_interaction(dt: float, can_act: bool) -> void:
 			if p != "":
 				focus = it
 				focus_prompt = p
+				world_prompt = it is LootContainer or it is LooseItem or it is RecordNote \
+					or (it is VehicleInteractPoint and it.kind == "cargo" and not it.vehicle.is_tipped()) \
+					or (it is BuildPiece and p.begins_with("[F] Inspect ")) \
+					or (it is Infected and p.begins_with("Search "))
+				if world_prompt and (previous != it or it.to_global(focus_anchor).distance_to(hit.position) > 0.55):
+					focus_anchor = it.to_local(hit.position)
 	if not can_act:
 		_cancel_hold()
 		return
@@ -838,6 +1097,7 @@ func on_death() -> void:
 	if dead:
 		return
 	dead = true
+	visor.shutdown(camera)
 	weapons.set_process(false)
 	view.set_third_person(false)
 	var tw := create_tween()

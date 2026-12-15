@@ -17,17 +17,23 @@ var listener := 0
 var events := []
 var recent := []
 var checks := 0
+var _obstruction := PhysicsRayQueryParameters3D.new()
 
 func _init(host: Node) -> void:
 	owner = host
 	raid = host.raid
 	p = host.pop
 	cfg = host.cfg
+	_obstruction.collision_mask = 65
 
 func clear(a: Vector3, b: Vector3, ignore: CollisionObject3D = null) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(a,b,65)
+	var query := _obstruction
 	if ignore:
+		query = PhysicsRayQueryParameters3D.create(a,b,65)
 		query.exclude = [ignore.get_rid()]
+	else:
+		query.from = a
+		query.to = b
 	rays += 1
 	return raid.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -108,7 +114,7 @@ func see(g: Pop.Horde) -> void:
 		var d := diff.length()
 		if d>reach or (d>3 and diff.normalized().dot(fwd)<.28 and g.confidence<.4):
 			continue
-		var car: Vehicle = actor.vehicle if actor is Player else null
+		var car: RigidBody3D = actor.shell() if actor is Player else null
 		var score: float = 1.0-d/reach*.42
 		if score>best and clear(p.pos[i]+Vector3.UP*1.45,raid.actor_eye_pos(actor),car):
 			best = score
@@ -125,9 +131,11 @@ func see(g: Pop.Horde) -> void:
 func _contact(i: int, actor: Node3D) -> bool:
 	if not raid.is_valid_combatant(actor) or not (actor is Player or actor is Scavenger):
 		return false
-	var car: Vehicle = actor.vehicle if actor is Player else null
+	var car: RigidBody3D = actor.shell() if actor is Player else null
 	var point := actor.global_position
-	if car:
+	if car is Aircraft:
+		point = (car as Aircraft).reach_point(p.pos[i])
+	elif car:
 		var local := car.to_local(p.pos[i])
 		var half := Vector3(car.def.body.width*.5,0,car.def.body.length*.5)
 		point = car.to_global(local.clamp(-half,half))
@@ -141,7 +149,7 @@ func fight(i: int, body: Body) -> void:
 	if p.stun[i]>p.now:
 		return
 	if grips.has(i):
-		if grips[i]<=p.now or raid.player.vehicle or not _contact(i,raid.player):
+		if grips[i]<=p.now or raid.player.seated() or not _contact(i,raid.player):
 			grips.erase(i)
 		else:
 			p.vel[i] = Vector3.ZERO
@@ -163,8 +171,8 @@ func fight(i: int, body: Body) -> void:
 			var move: Dictionary = attack.move
 			var dir: Vector3 = (victim.global_position-p.pos[i]).normalized()
 			var info := DamageInfo.melee(move.damage*p.power[i],victim.global_position+Vector3.UP,dir,body,move.bleed,move.exposure)
-			if victim is Player and victim.vehicle:
-				victim.vehicle.take_melee(info,body)
+			if victim is Player and victim.seated():
+				victim.shell().take_melee(info,body)
 				owner.sound("impact_metal",p.pos[i],-3,23)
 			else:
 				victim.apply_damage(info)
@@ -181,7 +189,7 @@ func fight(i: int, body: Body) -> void:
 		var d := diff.length()
 		if d>5 or not _contact(i,actor):
 			continue
-		if actor is Player and not actor.vehicle and d<1.28:
+		if actor is Player and not actor.seated() and d<1.28:
 			diff.y = 0
 			pressure += diff.normalized()*(1.28-d)
 		if d<distance:

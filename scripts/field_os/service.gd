@@ -44,7 +44,7 @@ func setup(p: Player, r: Raid, bunker) -> void:
 	raid = r
 	hub = bunker
 	data = Profile.tablet
-	data.guide["Survival / Field records"] = "Bring files home and use a completed personal computer to synchronize them. Local copies are at risk until archived."
+	data.guide["Survival / Field records"] = "Field Guide keeps copies of the notes and transmissions you find. Open Records to read them again.\n\nFiles in Intelligence are at risk until you bring them home and synchronize them at a completed personal computer."
 	data.guide["World systems / Positioning"] = "Underground positioning requires a local beacon and a compatible module. A grey marker retains the last valid reading."
 	Store.bind_keys(data.prefs)
 	zone_id = str(r.conditions.get("zone", "perimeter")) if r else "bunker"
@@ -308,7 +308,7 @@ func _update_position() -> void:
 	var pos := player.global_position
 	var here := Vector2(pos.x, pos.z)
 	if positioning():
-		var yaw := player.vehicle_view.camera.global_rotation.y if player.vehicle_view else player.global_rotation.y
+		var yaw: float = player.seat_view().camera.global_rotation.y if player.seat_view() else player.global_rotation.y
 		fixes.you = {"pos": here, "heading": -yaw, "time": stamp(), "sector": station.sector if station else ""}
 	vehicle_live = false
 	if positioning() and gain() > 0 and Profile.deployed_vehicle != "":

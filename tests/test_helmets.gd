@@ -144,7 +144,64 @@ func test_loose_helmet_drops_the_strap_but_the_worn_one_keeps_it() -> void:
 	t.check(worn.find_child("Strap", true, false) != null, "a worn helmet keeps its strap")
 	worn.free()
 
+func test_haha_shell_and_chin_harness() -> void:
+	var loose := ItemModels.build("helmet_haha")
+	var worn := ItemModels.worn_helmet("helmet_haha")
+	t.check(loose.find_child("Strap", true, false) == null, "the dropped shell rests on its rim")
+	t.check(worn.find_child("Strap", true, false) != null, "the fitted helmet includes its harness")
+	loose.free()
+	worn.free()
+
 # ------------------------------------------------------------------ in a raid
+
+func test_haha_visor_follows_the_equipped_helmet() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	await t.get_tree().physics_frame
+	var p := arena.player
+	var cam := p.camera
+	var mask := cam.cull_mask
+	var env := cam.environment
+	var key := InputEventAction.new()
+	key.action = "helmet_thermal"
+	key.pressed = true
+	var helmet := ItemStack.create("helmet_haha")
+	p.loadout.unequip("head")
+	p.loadout.unequip("helmet")
+	p._unhandled_input(key)
+	t.check(p.visor.helmet == null, "a bare head cannot activate the visor")
+	t.check(p.loadout.equip("helmet", helmet), "HAHA fits the helmet slot")
+	var hit := DamageInfo.ballistic(20.0, 14.0, Vector3.ZERO, Vector3.FORWARD, null)
+	hit.zone = "head"
+	t.check(is_equal_approx(Helmet.absorb(helmet, hit, 20.0), 8.0), "HAHA provides class two head protection")
+	t.eq(helmet.durability, 100.0, "head impacts wear the shell")
+	p.ui_open = true
+	p._unhandled_input(key)
+	t.check(p.visor.helmet == null, "inventory input cannot toggle the visor")
+	p.ui_open = false
+	p._unhandled_input(key)
+	p.visor.update(p, 0.1)
+	t.check(p.visor.imaging() and ThermalSignature.imaging(), "visor works independently of a scope")
+	t.check(cam.cull_mask & ThermalSignature.PROXY_LAYER != 0, "camera sees thermal signatures")
+	t.check(cam.cull_mask & Zone.CHARACTER_LAYER == 0, "camera hides the replaced meshes")
+	p._unhandled_input(key)
+	p.visor.update(p, 0.1)
+	t.check(not ThermalSignature.imaging() and cam.environment == env and cam.cull_mask == mask, "off restores the camera")
+	p._unhandled_input(key)
+	p.visor.update(p, 0.1)
+	p.loadout.unequip("helmet")
+	p.visor.update(p, 0.1)
+	t.check(not p.visor.imaging() and p.visor.helmet == null, "removal switches off the visor")
+	p.loadout.equip("helmet", helmet)
+	p._unhandled_input(key)
+	p.visor.update(p, 0.1)
+	helmet.durability = 0.0
+	p.visor.update(p, 0.1)
+	p._unhandled_input(key)
+	t.check(p.visor.helmet == null and not ThermalSignature.imaging(), "a broken helmet cannot keep or regain imaging")
+	arena.queue_free()
+	await t.get_tree().process_frame
 
 func test_helmet_protects_the_player_and_stays_on_a_scav() -> void:
 	var r: Raid = await _raid(41)

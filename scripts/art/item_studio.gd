@@ -27,10 +27,16 @@ static func light(vp: SubViewport) -> void:
 		vp.add_child(lamp)
 
 static func pose(stack: ItemStack, bounds: Vector3) -> Vector3:
+	if stack.id == "cloth_redline_gloves":
+		return Vector3(-.56, -.29, 0)
+	if stack.id == "rig_redline_heavy":
+		return Vector3(.48, -.68, 0)
 	if stack.def().has("weapon") or stack.def().has("part"):
 		return Vector3(.13,-.09,0)
 	if stack.id in ["ind_fuse","maint_battery","treat_catalyst","treat_suppressant"]:
 		return Vector3(.14,-.16,.12)
+	if stack.id == "helmet_haha":
+		return Vector3(.21, .65, 0)
 	if stack.id == "case_weapon":
 		return Vector3(.23,-.25,0)
 	if stack.id in ItemModels.WORN_GEAR and stack.def().category!="backpack":

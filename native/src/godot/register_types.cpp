@@ -1,4 +1,5 @@
-// Registers the scav AI classes with Godot.
+// Registers the raid AI classes with Godot.
+#include "drifter_grid.h"
 #include "scav_sim.h"
 
 #include <gdextension_interface.h>
@@ -13,6 +14,7 @@ static void initialize_scav_module(ModuleInitializationLevel p_level) {
 		return;
 	}
 	GDREGISTER_CLASS(ScavSim);
+	GDREGISTER_CLASS(DrifterGrid);
 }
 
 static void uninitialize_scav_module(ModuleInitializationLevel p_level) {

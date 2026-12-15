@@ -2,678 +2,2822 @@
   "version": 1,
   "items": {
     "smg_hornet": {
-      "name": "K-45 Hornet", "short": "K-45", "category": "weapon", "w": 3, "h": 2, "weight": 2.7, "value": 1400, "rarity": "uncommon",
+      "name": "K-45 Hornet",
+      "short": "K-45",
+      "category": "weapon",
+      "w": 3,
+      "h": 2,
+      "weight": 2.7,
+      "value": 1400,
+      "rarity": "uncommon",
       "desc": "Compact automatic submachine gun firing subsonic .45. Controllable bursts and a fast reload suit room clearing, and it is quieter than most. The low-penetration rounds bounce off armored tissue.",
       "weapon": {
-        "slot": "primary", "caliber": "45", "mode": "auto", "rpm": 720, "mag": 25,
-        "reload": 2.0, "reload_empty": 2.6, "reload_style": "mag",
-        "recoil_v": 0.85, "recoil_h": 0.55, "recoil_recover": 6.0,
-        "spread_hip": 2.4, "spread_ads": 0.55, "spread_move": 1.2, "bloom": 0.12,
-        "ads_time": 0.18, "ads_fov": 58, "noise": 42, "handling": 1.25, "model": "smg", "platform": "smg", "slots": ["handguard", "stock", "optic", "muzzle", "under", "side"], "aim_drain": 1.2
+        "slot": "primary",
+        "caliber": "45",
+        "mode": "auto",
+        "rpm": 720,
+        "mag": 25,
+        "reload": 2.0,
+        "reload_empty": 2.6,
+        "reload_style": "mag",
+        "recoil_v": 0.85,
+        "recoil_h": 0.55,
+        "recoil_recover": 6.0,
+        "spread_hip": 2.4,
+        "spread_ads": 0.55,
+        "spread_move": 1.2,
+        "bloom": 0.12,
+        "ads_time": 0.18,
+        "ads_fov": 58,
+        "noise": 42,
+        "handling": 1.25,
+        "model": "smg",
+        "platform": "smg",
+        "slots": [
+          "handguard",
+          "stock",
+          "optic",
+          "muzzle",
+          "under",
+          "side"
+        ],
+        "aim_drain": 1.2
       }
     },
     "smg_vektor_m45": {
-      "name": "Vektor M45", "short": "M45", "category": "weapon", "w": 3, "h": 2, "weight": 2.7, "value": 2200, "rarity": "rare",
+      "name": "Vektor M45",
+      "short": "M45",
+      "category": "weapon",
+      "w": 3,
+      "h": 2,
+      "weight": 2.7,
+      "value": 2200,
+      "rarity": "rare",
       "desc": "A factory-built .45 submachine gun with a molded grey-green receiver, straight magazine and hooded iron sights. It hits hard at close range.",
       "weapon": {
-        "slot": "primary", "caliber": "45", "mode": "auto", "rpm": 680, "damage": 42, "mag": 25,
-        "reload": 2.0, "reload_empty": 2.6, "reload_style": "mag",
-        "recoil_v": 0.85, "recoil_h": 0.55, "recoil_recover": 6.0,
-        "spread_hip": 2.4, "spread_ads": 0.55, "spread_move": 1.2, "bloom": 0.12,
-        "ads_time": 0.18, "ads_fov": 58, "noise": 42, "handling": 1.25, "model": "vektor_m45", "sound": "smg", "platform": "vektor", "slots": ["handguard", "stock", "optic", "muzzle", "under", "side"], "aim_drain": 1.2
+        "slot": "primary",
+        "caliber": "45",
+        "mode": "auto",
+        "rpm": 680,
+        "damage": 42,
+        "mag": 25,
+        "reload": 2.0,
+        "reload_empty": 2.6,
+        "reload_style": "mag",
+        "recoil_v": 0.85,
+        "recoil_h": 0.55,
+        "recoil_recover": 6.0,
+        "spread_hip": 2.4,
+        "spread_ads": 0.55,
+        "spread_move": 1.2,
+        "bloom": 0.12,
+        "ads_time": 0.18,
+        "ads_fov": 58,
+        "noise": 42,
+        "handling": 1.25,
+        "model": "vektor_m45",
+        "sound": "smg",
+        "platform": "vektor",
+        "slots": [
+          "handguard",
+          "stock",
+          "optic",
+          "muzzle",
+          "under",
+          "side"
+        ],
+        "aim_drain": 1.2
       }
     },
     "shotgun_farmhand": {
-      "name": "Mason 12 Farmhand", "short": "M12", "category": "weapon", "w": 5, "h": 1, "weight": 3.6, "value": 1100, "rarity": "uncommon",
+      "name": "Mason 12 Farmhand",
+      "short": "M12",
+      "category": "weapon",
+      "w": 5,
+      "h": 1,
+      "weight": 3.6,
+      "value": 1100,
+      "rarity": "uncommon",
       "desc": "Pump-action 12 gauge with a five-shell tube. You pump between shots and load shells one at a time, and firing interrupts a reload. Buckshot is devastating up close. Slugs reach further and punch through armor.",
       "weapon": {
-        "slot": "primary", "caliber": "12g", "mode": "pump", "rpm": 70, "mag": 5, "cycle": 0.72,
-        "reload": 0.52, "reload_start": 0.35, "reload_style": "shell",
-        "recoil_v": 6.0, "recoil_h": 1.2, "recoil_recover": 7.0,
-        "spread_hip": 1.6, "spread_ads": 0.4, "spread_move": 1.0, "bloom": 0.0,
-        "ads_time": 0.26, "ads_fov": 62, "noise": 90, "handling": 0.95, "model": "shotgun", "platform": "shotgun", "aim_drain": 2.0, "slots": ["optic", "side"]
+        "slot": "primary",
+        "caliber": "12g",
+        "mode": "pump",
+        "rpm": 70,
+        "mag": 5,
+        "cycle": 0.72,
+        "reload": 0.52,
+        "reload_start": 0.35,
+        "reload_style": "shell",
+        "recoil_v": 6.0,
+        "recoil_h": 1.2,
+        "recoil_recover": 7.0,
+        "spread_hip": 1.6,
+        "spread_ads": 0.4,
+        "spread_move": 1.0,
+        "bloom": 0.0,
+        "ads_time": 0.26,
+        "ads_fov": 62,
+        "noise": 90,
+        "handling": 0.95,
+        "model": "shotgun",
+        "platform": "shotgun",
+        "aim_drain": 2.0,
+        "slots": [
+          "optic",
+          "side"
+        ]
       }
     },
     "pistol_p9": {
-      "name": "P9 Service Pistol", "short": "P9", "category": "weapon", "w": 2, "h": 1, "weight": 0.9, "value": 300, "rarity": "common",
+      "name": "P9 Service Pistol",
+      "short": "P9",
+      "category": "weapon",
+      "w": 2,
+      "h": 1,
+      "weight": 0.9,
+      "value": 300,
+      "rarity": "common",
       "desc": "Settlement-issue 9mm sidearm. Reliable and light, but underpowered. It's a last resort, not a plan.",
       "weapon": {
-        "slot": "secondary", "caliber": "9mm", "mode": "semi", "rpm": 400, "mag": 12,
-        "reload": 1.5, "reload_empty": 1.9, "reload_style": "mag",
-        "recoil_v": 1.6, "recoil_h": 0.6, "recoil_recover": 10.0,
-        "spread_hip": 1.8, "spread_ads": 0.45, "spread_move": 1.0, "bloom": 0.0,
-        "ads_time": 0.15, "ads_fov": 64, "noise": 60, "handling": 1.4, "model": "pistol", "platform": "pistol", "aim_drain": 0.8, "slots": ["side"]
+        "slot": "secondary",
+        "caliber": "9mm",
+        "mode": "semi",
+        "rpm": 400,
+        "mag": 12,
+        "reload": 1.5,
+        "reload_empty": 1.9,
+        "reload_style": "mag",
+        "recoil_v": 1.6,
+        "recoil_h": 0.6,
+        "recoil_recover": 10.0,
+        "spread_hip": 1.8,
+        "spread_ads": 0.45,
+        "spread_move": 1.0,
+        "bloom": 0.0,
+        "ads_time": 0.15,
+        "ads_fov": 64,
+        "noise": 60,
+        "handling": 1.4,
+        "model": "pistol",
+        "platform": "pistol",
+        "aim_drain": 0.8,
+        "slots": [
+          "side"
+        ]
       }
     },
-
     "rifle_ak47": {
-      "name": "AK-47", "short": "AK", "category": "weapon", "w": 4, "h": 2, "weight": 3.4, "value": 2620, "rarity": "rare",
+      "name": "AK-47",
+      "short": "AK",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 3.4,
+      "value": 2620,
+      "rarity": "rare",
       "desc": "Wood-furnished 7.62x39 automatic rifle traded in through the survivor camps. It hits hard and keeps working when it is filthy. It also climbs hard on full auto, and its iron sights are crude.",
       "weapon": {
-        "slot": "primary", "caliber": "762x39", "mode": "auto", "rpm": 600, "mag": 30,
-        "reload": 2.5, "reload_empty": 3.2, "reload_style": "mag",
-        "recoil_v": 1.9, "recoil_h": 0.9, "recoil_recover": 6.5,
-        "spread_hip": 3.0, "spread_ads": 0.5, "spread_move": 1.8, "bloom": 0.12,
-        "ads_time": 0.25, "ads_fov": 58, "noise": 112, "handling": 0.95, "model": "ak47", "platform": "ak47", "slots": ["handguard", "stock", "mount", "grip", "muzzle"], "aim_drain": 2.2, "inertia_kg": 4.3, "missing": {"handguard": {"recoil_v": 1.2, "recoil_h": 1.4, "handling": 0.85, "ads_time": 1.1}, "stock": {"recoil_v": 1.8, "recoil_h": 1.8, "spread_hip": 1.35, "spread_ads": 2.0, "ads_time": 1.3, "handling": 0.9}}, "factory": {"handguard": "part_ak_handguard_wood", "stock": "part_ak_stock_wood"}, "sound": "ak", "cycle_action": true
+        "slot": "primary",
+        "caliber": "762x39",
+        "mode": "auto",
+        "rpm": 600,
+        "mag": 30,
+        "reload": 2.5,
+        "reload_empty": 3.2,
+        "reload_style": "mag",
+        "recoil_v": 1.9,
+        "recoil_h": 0.9,
+        "recoil_recover": 6.5,
+        "spread_hip": 3.0,
+        "spread_ads": 0.5,
+        "spread_move": 1.8,
+        "bloom": 0.12,
+        "ads_time": 0.25,
+        "ads_fov": 58,
+        "noise": 112,
+        "handling": 0.95,
+        "model": "ak47",
+        "platform": "ak47",
+        "slots": [
+          "handguard",
+          "stock",
+          "mount",
+          "grip",
+          "muzzle"
+        ],
+        "aim_drain": 2.2,
+        "inertia_kg": 4.3,
+        "missing": {
+          "handguard": {
+            "recoil_v": 1.2,
+            "recoil_h": 1.4,
+            "handling": 0.85,
+            "ads_time": 1.1
+          },
+          "stock": {
+            "recoil_v": 1.8,
+            "recoil_h": 1.8,
+            "spread_hip": 1.35,
+            "spread_ads": 2.0,
+            "ads_time": 1.3,
+            "handling": 0.9
+          }
+        },
+        "factory": {
+          "handguard": "part_ak_handguard_wood",
+          "stock": "part_ak_stock_wood"
+        },
+        "sound": "ak",
+        "cycle_action": true
       }
     },
     "rifle_rem700": {
-      "name": "Model 700 Hunting Rifle", "short": "M700", "category": "weapon", "w": 5, "h": 2, "weight": 3.0, "value": 1950, "rarity": "uncommon",
+      "name": "Model 700 Hunting Rifle",
+      "short": "M700",
+      "category": "weapon",
+      "w": 5,
+      "h": 2,
+      "weight": 3.0,
+      "value": 1950,
+      "rarity": "uncommon",
       "desc": "Bolt-action deer rifle with the scope long gone, aimed over a front blade. Chambered in 7.62. You work the bolt after every shot and load it one round at a time. It is the most precise rifle in the zone, and every shot is very loud.",
       "weapon": {
-        "slot": "primary", "caliber": "762", "mode": "pump", "rpm": 60, "mag": 4, "cycle": 0.95, "cycle_sfx": "bolt",
-        "reload": 0.6, "reload_start": 0.4, "reload_style": "shell",
-        "recoil_v": 4.2, "recoil_h": 0.8, "recoil_recover": 8.0,
-        "spread_hip": 3.6, "spread_ads": 0.02, "spread_move": 2.8, "bloom": 0.0,
-        "ads_time": 0.38, "ads_fov": 40, "noise": 115, "handling": 0.75, "model": "rem700", "sound": "rifle", "platform": "bolt", "slots": ["stock", "optic", "muzzle", "under"], "aim_drain": 3.0, "inertia_kg": 3.9, "missing": {"stock": {"recoil_v": 1.8, "recoil_h": 1.8, "spread_hip": 1.35, "spread_ads": 2.0, "ads_time": 1.3, "handling": 0.9}}, "factory": {"stock": "part_bolt_stock_wood"}
+        "slot": "primary",
+        "caliber": "762",
+        "mode": "pump",
+        "rpm": 60,
+        "mag": 4,
+        "cycle": 0.95,
+        "cycle_sfx": "bolt",
+        "reload": 0.6,
+        "reload_start": 0.4,
+        "reload_style": "shell",
+        "recoil_v": 4.2,
+        "recoil_h": 0.8,
+        "recoil_recover": 8.0,
+        "spread_hip": 3.6,
+        "spread_ads": 0.02,
+        "spread_move": 2.8,
+        "bloom": 0.0,
+        "ads_time": 0.38,
+        "ads_fov": 40,
+        "noise": 115,
+        "handling": 0.75,
+        "model": "rem700",
+        "sound": "rifle",
+        "platform": "bolt",
+        "slots": [
+          "stock",
+          "optic",
+          "muzzle",
+          "under"
+        ],
+        "aim_drain": 3.0,
+        "inertia_kg": 3.9,
+        "missing": {
+          "stock": {
+            "recoil_v": 1.8,
+            "recoil_h": 1.8,
+            "spread_hip": 1.35,
+            "spread_ads": 2.0,
+            "ads_time": 1.3,
+            "handling": 0.9
+          }
+        },
+        "factory": {
+          "stock": "part_bolt_stock_wood"
+        }
       }
     },
-
     "rifle_m4_carbine": {
-      "name": "M4 Carbine", "short": "M4", "category": "weapon", "w": 4, "h": 2, "weight": 1.6, "value": 2300, "rarity": "rare", "desc": "Automatic 5.56 carbine from the checkpoint garrison. Light, quick to aim and easy to control. Its barrel, handguard, stock and sights all come off, and they swap with the M16.",
-      "weapon": {"slot": "primary", "caliber": "556", "mode": "auto", "rpm": 800, "mag": 30, "reload": 2.3, "reload_empty": 2.9, "reload_style": "mag", "recoil_v": 1.25, "recoil_h": 0.5, "recoil_recover": 7.0, "spread_hip": 2.6, "spread_ads": 0.3, "spread_move": 1.6, "bloom": 0.08, "ads_time": 0.22, "ads_fov": 55, "noise": 105, "handling": 1.1, "model": "ar15", "sound": "carbine", "platform": "ar15", "slots": ["barrel", "handguard", "stock", "grip", "rear", "optic"], "aim_drain": 1.8, "missing": {"barrel": {"spread_hip": 2.0}, "handguard": {"recoil_v": 1.2, "recoil_h": 1.4, "handling": 0.85, "ads_time": 1.1}, "stock": {"recoil_v": 1.8, "recoil_h": 1.8, "spread_hip": 1.35, "spread_ads": 2.0, "ads_time": 1.3, "handling": 0.9}}, "factory": {"barrel": "part_barrel_145", "handguard": "part_handguard_m4", "stock": "part_stock_m4", "rear": "part_carry_handle"}}
+      "name": "M4 Carbine",
+      "short": "M4",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 1.6,
+      "value": 2300,
+      "rarity": "rare",
+      "desc": "Automatic 5.56 carbine from the checkpoint garrison. Light, quick to aim and easy to control. Its barrel, handguard, stock and sights all come off, and they swap with the M16.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "auto",
+        "rpm": 800,
+        "mag": 30,
+        "reload": 2.3,
+        "reload_empty": 2.9,
+        "reload_style": "mag",
+        "recoil_v": 1.25,
+        "recoil_h": 0.5,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.3,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.22,
+        "ads_fov": 55,
+        "noise": 105,
+        "handling": 1.1,
+        "model": "ar15",
+        "sound": "carbine",
+        "platform": "ar15",
+        "slots": [
+          "barrel",
+          "handguard",
+          "stock",
+          "grip",
+          "rear",
+          "optic"
+        ],
+        "aim_drain": 1.8,
+        "missing": {
+          "barrel": {
+            "spread_hip": 2.0
+          },
+          "handguard": {
+            "recoil_v": 1.2,
+            "recoil_h": 1.4,
+            "handling": 0.85,
+            "ads_time": 1.1
+          },
+          "stock": {
+            "recoil_v": 1.8,
+            "recoil_h": 1.8,
+            "spread_hip": 1.35,
+            "spread_ads": 2.0,
+            "ads_time": 1.3,
+            "handling": 0.9
+          }
+        },
+        "factory": {
+          "barrel": "part_barrel_145",
+          "handguard": "part_handguard_m4",
+          "stock": "part_stock_m4",
+          "rear": "part_carry_handle"
+        }
+      }
+    },
+    "rifle_mcx": {
+      "name": "MCX Rattler LT",
+      "short": "MCX",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 2.8,
+      "value": 3200,
+      "rarity": "rare",
+      "desc": "A compact carbine from the Station 07 stores. A faded HELIX stamp and a single ochre stripe show through the grime.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "auto",
+        "rpm": 800,
+        "mag": 30,
+        "reload": 2.3,
+        "reload_empty": 2.9,
+        "reload_style": "mag",
+        "recoil_v": 1.25,
+        "recoil_h": 0.5,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.3,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.22,
+        "ads_fov": 55,
+        "noise": 105,
+        "handling": 1.1,
+        "aim_drain": 1.8,
+        "model": "mcx",
+        "sound": "carbine",
+        "platform": "ar15",
+        "slots": [
+          "optic",
+          "muzzle",
+          "under",
+          "side",
+          "cover"
+        ]
+      }
     },
     "rifle_m16_service": {
-      "name": "M16 Rifle", "short": "M16", "category": "weapon", "w": 5, "h": 2, "weight": 1.6, "value": 2000, "rarity": "rare", "desc": "Full-length 5.56 service rifle. The receiver fires three-round bursts and nothing else. Accurate at range and slower to bring up than the carbine. Every part swaps with the M4.",
-      "weapon": {"slot": "primary", "caliber": "556", "mode": "burst", "rpm": 800, "mag": 30, "reload": 2.5, "reload_empty": 3.1, "reload_style": "mag", "recoil_v": 1.25, "recoil_h": 0.5, "recoil_recover": 7.0, "spread_hip": 2.6, "spread_ads": 0.3, "spread_move": 1.6, "bloom": 0.08, "ads_time": 0.22, "ads_fov": 55, "noise": 105, "handling": 1.1, "model": "ar15", "sound": "carbine", "platform": "ar15", "slots": ["barrel", "handguard", "stock", "grip", "rear", "optic"], "aim_drain": 2.0, "missing": {"barrel": {"spread_hip": 2.0}, "handguard": {"recoil_v": 1.2, "recoil_h": 1.4, "handling": 0.85, "ads_time": 1.1}, "stock": {"recoil_v": 1.8, "recoil_h": 1.8, "spread_hip": 1.35, "spread_ads": 2.0, "ads_time": 1.3, "handling": 0.9}}, "burst": 3, "factory": {"barrel": "part_barrel_20", "handguard": "part_handguard_m16", "stock": "part_stock_m16", "rear": "part_carry_handle"}}
+      "name": "M16 Rifle",
+      "short": "M16",
+      "category": "weapon",
+      "w": 5,
+      "h": 2,
+      "weight": 1.6,
+      "value": 2000,
+      "rarity": "rare",
+      "desc": "Full-length 5.56 service rifle. The receiver fires three-round bursts and nothing else. Accurate at range and slower to bring up than the carbine. Every part swaps with the M4.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "burst",
+        "rpm": 800,
+        "mag": 30,
+        "reload": 2.5,
+        "reload_empty": 3.1,
+        "reload_style": "mag",
+        "recoil_v": 1.25,
+        "recoil_h": 0.5,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.3,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.22,
+        "ads_fov": 55,
+        "noise": 105,
+        "handling": 1.1,
+        "model": "ar15",
+        "sound": "carbine",
+        "platform": "ar15",
+        "slots": [
+          "barrel",
+          "handguard",
+          "stock",
+          "grip",
+          "rear",
+          "optic"
+        ],
+        "aim_drain": 2.0,
+        "missing": {
+          "barrel": {
+            "spread_hip": 2.0
+          },
+          "handguard": {
+            "recoil_v": 1.2,
+            "recoil_h": 1.4,
+            "handling": 0.85,
+            "ads_time": 1.1
+          },
+          "stock": {
+            "recoil_v": 1.8,
+            "recoil_h": 1.8,
+            "spread_hip": 1.35,
+            "spread_ads": 2.0,
+            "ads_time": 1.3,
+            "handling": 0.9
+          }
+        },
+        "burst": 3,
+        "factory": {
+          "barrel": "part_barrel_20",
+          "handguard": "part_handguard_m16",
+          "stock": "part_stock_m16",
+          "rear": "part_carry_handle"
+        }
+      }
     },
     "ammo_556_nato": {
-      "name": "5.56 NATO", "short": "5.56", "category": "ammo", "w": 1, "h": 1, "weight": 0.012, "value": 9, "rarity": "uncommon", "stack": 60,
+      "name": "5.56 NATO",
+      "short": "5.56",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.012,
+      "value": 9,
+      "rarity": "uncommon",
+      "stack": 60,
       "desc": "Military intermediate rounds from the checkpoint stores. Fast and flat-shooting, they cut through light armor and plaster.",
-      "ammo": {"caliber": "556", "default": true, "damage": 44, "pen": 30, "pellets": 1, "spread": 1.0, "velocity": 900, "falloff": [60, 220, 0.7]}
+      "ammo": {
+        "caliber": "556",
+        "default": true,
+        "damage": 44,
+        "pen": 30,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 900,
+        "falloff": [
+          60,
+          220,
+          0.7
+        ]
+      }
     },
     "ammo_556_nato_ap": {
-      "name": "5.56 NATO AP", "short": "5.56 AP", "category": "ammo", "w": 1, "h": 1, "weight": 0.012, "value": 18, "rarity": "rare", "stack": 60, "icon": "ammo_556_nato",
+      "name": "5.56 NATO AP",
+      "short": "5.56 AP",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.012,
+      "value": 18,
+      "rarity": "rare",
+      "stack": 60,
+      "icon": "ammo_556_nato",
       "desc": "Armor-piercing 5.56 rounds. They punch through armor more reliably at the cost of tissue damage.",
-      "ammo": {"caliber": "556", "damage": 40, "pen": 38, "pellets": 1, "spread": 1.0, "velocity": 900, "falloff": [60, 220, 0.7]}
+      "ammo": {
+        "caliber": "556",
+        "damage": 40,
+        "pen": 38,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 900,
+        "falloff": [
+          60,
+          220,
+          0.7
+        ]
+      }
     },
     "ammo_556_nato_sp": {
-      "name": "5.56 NATO Soft Point", "short": "5.56 SP", "category": "ammo", "w": 1, "h": 1, "weight": 0.012, "value": 12, "rarity": "uncommon", "stack": 60, "icon": "ammo_556_nato",
+      "name": "5.56 NATO Soft Point",
+      "short": "5.56 SP",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.012,
+      "value": 12,
+      "rarity": "uncommon",
+      "stack": 60,
+      "icon": "ammo_556_nato",
       "desc": "Expanding 5.56 rounds that hit unarmored targets harder but penetrate armor less effectively.",
-      "ammo": {"caliber": "556", "damage": 52, "pen": 20, "pellets": 1, "spread": 1.0, "velocity": 900, "falloff": [60, 220, 0.7]}
+      "ammo": {
+        "caliber": "556",
+        "damage": 52,
+        "pen": 20,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 900,
+        "falloff": [
+          60,
+          220,
+          0.7
+        ]
+      }
     },
     "ammo_762": {
-      "name": "7.62 Rifle FMJ", "short": "7.62", "category": "ammo", "w": 1, "h": 1, "weight": 0.025, "value": 18, "rarity": "uncommon", "stack": 40,
+      "name": "7.62 Rifle FMJ",
+      "short": "7.62",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.025,
+      "value": 18,
+      "rarity": "uncommon",
+      "stack": 40,
       "desc": "Full-metal-jacket rifle rounds. They penetrate armored infected tissue and thin walls.",
-      "ammo": {"caliber": "762", "damage": 68, "pen": 38, "pellets": 1, "spread": 1.0, "velocity": 800, "falloff": [80, 250, 0.75]}
+      "ammo": {
+        "caliber": "762",
+        "damage": 68,
+        "pen": 38,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 800,
+        "falloff": [
+          80,
+          250,
+          0.75
+        ]
+      }
     },
     "ammo_45": {
-      "name": ".45 ACP", "short": ".45", "category": "ammo", "w": 1, "h": 1, "weight": 0.015, "value": 6, "rarity": "common", "stack": 60,
+      "name": ".45 ACP",
+      "short": ".45",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.015,
+      "value": 6,
+      "rarity": "common",
+      "stack": 60,
       "desc": "Heavy, slow subsonic pistol rounds. They hit hard at short range and penetrate poorly.",
-      "ammo": {"caliber": "45", "damage": 26, "pen": 12, "pellets": 1, "spread": 1.0, "velocity": 270, "falloff": [18, 60, 0.55]}
+      "ammo": {
+        "caliber": "45",
+        "damage": 26,
+        "pen": 12,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 270,
+        "falloff": [
+          18,
+          60,
+          0.55
+        ]
+      }
     },
     "ammo_9mm": {
-      "name": "9mm Ball", "short": "9mm", "category": "ammo", "w": 1, "h": 1, "weight": 0.012, "value": 4, "rarity": "common", "stack": 60,
+      "name": "9mm Ball",
+      "short": "9mm",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.012,
+      "value": 4,
+      "rarity": "common",
+      "stack": 60,
       "desc": "Common pistol ammunition. Cheap and everywhere.",
-      "ammo": {"caliber": "9mm", "damage": 30, "pen": 14, "pellets": 1, "spread": 1.0, "velocity": 360, "falloff": [20, 60, 0.55]}
+      "ammo": {
+        "caliber": "9mm",
+        "damage": 30,
+        "pen": 14,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 360,
+        "falloff": [
+          20,
+          60,
+          0.55
+        ]
+      }
     },
     "ammo_12buck": {
-      "name": "12ga Buckshot", "short": "BUCK", "category": "ammo", "w": 1, "h": 1, "weight": 0.04, "value": 8, "rarity": "common", "stack": 20,
+      "name": "12ga Buckshot",
+      "short": "BUCK",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.04,
+      "value": 8,
+      "rarity": "common",
+      "stack": 20,
       "desc": "Eight-pellet shells. Lethal inside a room, useless across a street.",
-      "ammo": {"caliber": "12g", "damage": 17, "pen": 5, "pellets": 8, "spread": 4.2, "velocity": 400, "falloff": [8, 28, 0.12]}
+      "ammo": {
+        "caliber": "12g",
+        "damage": 17,
+        "pen": 5,
+        "pellets": 8,
+        "spread": 4.2,
+        "velocity": 400,
+        "falloff": [
+          8,
+          28,
+          0.12
+        ]
+      }
     },
     "ammo_12slug": {
-      "name": "12ga Slug", "short": "SLUG", "category": "ammo", "w": 1, "h": 1, "weight": 0.045, "value": 14, "rarity": "uncommon", "stack": 20,
+      "name": "12ga Slug",
+      "short": "SLUG",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.045,
+      "value": 14,
+      "rarity": "uncommon",
+      "stack": 20,
       "desc": "A single heavy lead slug. Accurate to mid range and able to crack dermal plating.",
-      "ammo": {"caliber": "12g", "damage": 92, "pen": 32, "pellets": 1, "spread": 0.35, "velocity": 450, "falloff": [30, 90, 0.6]}
+      "ammo": {
+        "caliber": "12g",
+        "damage": 92,
+        "pen": 32,
+        "pellets": 1,
+        "spread": 0.35,
+        "velocity": 450,
+        "falloff": [
+          30,
+          90,
+          0.6
+        ]
+      }
     },
-
     "ammo_762x39": {
-      "name": "7.62x39", "short": "7.62S", "category": "ammo", "w": 1, "h": 1, "weight": 0.016, "value": 10, "rarity": "uncommon", "stack": 60,
+      "name": "7.62x39",
+      "short": "7.62S",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.016,
+      "value": 10,
+      "rarity": "uncommon",
+      "stack": 60,
       "desc": "Steel-cased intermediate rounds for the AK. Heavy and slow, and they still punch through plating at close range.",
-      "ammo": {"caliber": "762x39", "default": true, "damage": 52, "pen": 28, "pellets": 1, "spread": 1.0, "velocity": 700, "falloff": [50, 180, 0.65]}
+      "ammo": {
+        "caliber": "762x39",
+        "default": true,
+        "damage": 52,
+        "pen": 28,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 700,
+        "falloff": [
+          50,
+          180,
+          0.65
+        ]
+      }
     },
     "ammo_762x39_ap": {
-      "name": "7.62x39 AP", "short": "7.62 AP", "category": "ammo", "w": 1, "h": 1, "weight": 0.016, "value": 20, "rarity": "rare", "stack": 60, "icon": "ammo_762x39",
+      "name": "7.62x39 AP",
+      "short": "7.62 AP",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.016,
+      "value": 20,
+      "rarity": "rare",
+      "stack": 60,
+      "icon": "ammo_762x39",
       "desc": "Armor-piercing 7.62x39 rounds. They penetrate plating better at the cost of tissue damage.",
-      "ammo": {"caliber": "762x39", "damage": 48, "pen": 36, "pellets": 1, "spread": 1.0, "velocity": 700, "falloff": [50, 180, 0.65]}
+      "ammo": {
+        "caliber": "762x39",
+        "damage": 48,
+        "pen": 36,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 700,
+        "falloff": [
+          50,
+          180,
+          0.65
+        ]
+      }
     },
     "ammo_762x39_sp": {
-      "name": "7.62x39 Soft Point", "short": "7.62 SP", "category": "ammo", "w": 1, "h": 1, "weight": 0.016, "value": 14, "rarity": "uncommon", "stack": 60, "icon": "ammo_762x39",
+      "name": "7.62x39 Soft Point",
+      "short": "7.62 SP",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.016,
+      "value": 14,
+      "rarity": "uncommon",
+      "stack": 60,
+      "icon": "ammo_762x39",
       "desc": "Expanding 7.62x39 rounds that hit unarmored targets harder but penetrate armor less effectively.",
-      "ammo": {"caliber": "762x39", "damage": 60, "pen": 18, "pellets": 1, "spread": 1.0, "velocity": 700, "falloff": [50, 180, 0.65]}
+      "ammo": {
+        "caliber": "762x39",
+        "damage": 60,
+        "pen": 18,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 700,
+        "falloff": [
+          50,
+          180,
+          0.65
+        ]
+      }
     },
-
     "med_bandage": {
-      "name": "Pressure Bandage", "short": "BNDG", "category": "medical", "w": 1, "h": 1, "weight": 0.1, "value": 60, "rarity": "common", "stack": 4,
+      "name": "Pressure Bandage",
+      "short": "BNDG",
+      "category": "medical",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 60,
+      "rarity": "common",
+      "stack": 4,
       "desc": "Stops bleeding and eases limb injuries a little. Takes a few seconds to apply, and you can't shoot while you apply it.",
-      "medical": {"heal": 0, "stop_bleed": true, "limb_treat": 0.15, "use_time": 2.6, "uses": 1}
+      "medical": {
+        "heal": 0,
+        "stop_bleed": true,
+        "limb_treat": 0.15,
+        "use_time": 2.6,
+        "uses": 1
+      }
     },
     "med_kit": {
-      "name": "Field Trauma Kit", "short": "IFAK", "category": "medical", "w": 2, "h": 1, "weight": 0.6, "value": 420, "rarity": "uncommon",
+      "name": "Field Trauma Kit",
+      "short": "IFAK",
+      "category": "medical",
+      "w": 2,
+      "h": 1,
+      "weight": 0.6,
+      "value": 420,
+      "rarity": "uncommon",
       "desc": "Stops bleeding, treats limb injuries and restores 45 health over several seconds. Three uses.",
-      "medical": {"heal": 45, "heal_time": 7.0, "stop_bleed": true, "limb_treat": 0.5, "use_time": 4.5, "uses": 3}
+      "medical": {
+        "heal": 45,
+        "heal_time": 7.0,
+        "stop_bleed": true,
+        "limb_treat": 0.5,
+        "use_time": 4.5,
+        "uses": 3
+      }
     },
-
     "treat_suppressant": {
-      "name": "Virex Suppressant", "short": "VRX", "category": "treatment", "w": 1, "h": 1, "weight": 0.05, "value": 350, "rarity": "common", "stack": 3,
+      "name": "Virex Suppressant",
+      "short": "VRX",
+      "category": "treatment",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 350,
+      "rarity": "common",
+      "stack": 3,
       "desc": "Basic HELIX suppressant. Knocks the infection level down 6%, adds 40% suppression and slows infection activity. Stack it to 50% suppression and adaptations go dormant until it wears off. Usable in the field.",
-      "treatment": {"suppression": 40, "activity": -8, "severity": -6, "potential": 0, "use_time": 2.0, "side": "HELIX -6%. Adaptations go dormant while suppression is at 50% or more."}
+      "treatment": {
+        "suppression": 40,
+        "activity": -8,
+        "severity": -6,
+        "potential": 0,
+        "use_time": 2.0,
+        "side": "HELIX -6%. Adaptations go dormant while suppression is at 50% or more."
+      }
     },
     "treat_stabilizer": {
-      "name": "MedTac Stabilizer", "short": "STAB", "category": "treatment", "w": 1, "h": 2, "weight": 0.25, "value": 1250, "rarity": "rare",
+      "name": "MedTac Stabilizer",
+      "short": "STAB",
+      "category": "treatment",
+      "w": 1,
+      "h": 2,
+      "weight": 0.25,
+      "value": 1250,
+      "rarity": "rare",
       "desc": "Clinical-grade stabilizer. Reverses 20 severity and adds strong suppression. It also restores some health. Side effect: drowsiness lowers stamina recovery for a few minutes.",
-      "treatment": {"suppression": 65, "activity": -20, "severity": -20, "potential": -10, "heal": 25, "use_time": 4.0, "drowsy": 180, "side": "Stamina recovery -35% for 3 minutes."}
+      "treatment": {
+        "suppression": 65,
+        "activity": -20,
+        "severity": -20,
+        "potential": -10,
+        "heal": 25,
+        "use_time": 4.0,
+        "drowsy": 180,
+        "side": "Stamina recovery -35% for 3 minutes."
+      }
     },
     "treat_catalyst": {
-      "name": "HX-2 Catalyst", "short": "HX-2", "category": "treatment", "w": 1, "h": 1, "weight": 0.05, "value": 650, "rarity": "uncommon", "stack": 2,
+      "name": "HX-2 Catalyst",
+      "short": "HX-2",
+      "category": "treatment",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 650,
+      "rarity": "uncommon",
+      "stack": 2,
       "desc": "MedTac trial agonist that wakes HELIX up instead of holding it back. It raises the infection level 12% and strips some suppression, so you can reach an adaptation tier on purpose. It brings every symptom of that stage with it.",
-      "treatment": {"suppression": -25, "activity": 6, "severity": 12, "potential": 4, "use_time": 2.0, "side": "HELIX +12%. Raises activity and strips suppression."}
+      "treatment": {
+        "suppression": -25,
+        "activity": 6,
+        "severity": 12,
+        "potential": 4,
+        "use_time": 2.0,
+        "side": "HELIX +12%. Raises activity and strips suppression."
+      }
     },
     "treat_serum": {
-      "name": "EX-7 Experimental Serum", "short": "EX-7", "category": "treatment", "w": 1, "h": 1, "weight": 0.05, "value": 900, "rarity": "rare",
+      "name": "EX-7 Experimental Serum",
+      "short": "EX-7",
+      "category": "treatment",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 900,
+      "rarity": "rare",
       "desc": "Unlicensed MedTac biologic. It channels the infection into adaptation instead of fighting it. Severity falls, adaptation potential rises sharply, and infection activity goes up. Known risk: about one in four doses causes a short acute reaction.",
-      "treatment": {"suppression": -30, "activity": 14, "severity": -25, "potential": 45, "use_time": 2.5, "reaction_chance": 0.25, "side": "Raises activity. 25% chance of a short acute reaction."}
+      "treatment": {
+        "suppression": -30,
+        "activity": 14,
+        "severity": -25,
+        "potential": 45,
+        "use_time": 2.5,
+        "reaction_chance": 0.25,
+        "side": "Raises activity. 25% chance of a short acute reaction."
+      }
     },
-
     "armor_soft": {
-      "name": "Soft Body Armor", "short": "SOFT", "category": "armor", "w": 3, "h": 3, "weight": 3.2, "value": 900, "rarity": "uncommon",
+      "name": "Soft Body Armor",
+      "short": "SOFT",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 3.2,
+      "value": 900,
+      "rarity": "uncommon",
       "desc": "Kevlar panels. Absorbs a share of claw and bite trauma to the torso until it is shredded.",
-      "armor": {"class": 1, "reduction": 0.3, "durability": 60},
-      "clothing": {"insulation": 0.15, "ventilation": 0.7, "water_resistance": 0.2, "retention": 0.6, "coverage": 0.5}
+      "armor": {
+        "class": 1,
+        "reduction": 0.3,
+        "durability": 60
+      },
+      "clothing": {
+        "insulation": 0.15,
+        "ventilation": 0.7,
+        "water_resistance": 0.2,
+        "retention": 0.6,
+        "coverage": 0.5
+      }
     },
     "armor_plate": {
-      "name": "Plate Carrier", "short": "PLATE", "category": "armor", "w": 3, "h": 3, "weight": 7.5, "value": 2800, "rarity": "rare",
+      "name": "Plate Carrier",
+      "short": "PLATE",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 7.5,
+      "value": 2800,
+      "rarity": "rare",
       "desc": "Steel plates in a carrier. Heavy protection that slows you down.",
-      "armor": {"class": 2, "reduction": 0.5, "durability": 120},
-      "clothing": {"insulation": 0.1, "ventilation": 0.55, "water_resistance": 0.3, "retention": 0.4, "coverage": 0.45}
+      "armor": {
+        "class": 2,
+        "reduction": 0.5,
+        "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.45
+      }
     },
     "helmet_steel": {
-      "name": "Steel Army Helmet", "short": "STEEL", "category": "helmet", "w": 2, "h": 2, "weight": 1.6, "value": 600, "rarity": "uncommon",
+      "name": "Steel Army Helmet",
+      "short": "STEEL",
+      "category": "helmet",
+      "w": 2,
+      "h": 2,
+      "weight": 1.6,
+      "value": 600,
+      "rarity": "uncommon",
       "desc": "Old surplus steel pot. It stops pistol rounds partly, but rifle rounds punch straight through.",
-      "armor": {"class": 1, "reduction": 0.5, "pen_rating": 18, "pierced_reduction": 0.25, "durability": 80},
-      "clothing": {"insulation": 0.05, "ventilation": 0.8, "water_resistance": 0.5, "retention": 0.1, "coverage": 0.3}
+      "armor": {
+        "class": 1,
+        "reduction": 0.5,
+        "pen_rating": 18,
+        "pierced_reduction": 0.25,
+        "durability": 80
+      },
+      "clothing": {
+        "insulation": 0.05,
+        "ventilation": 0.8,
+        "water_resistance": 0.5,
+        "retention": 0.1,
+        "coverage": 0.3
+      }
     },
     "helmet_ballistic": {
-      "name": "Ballistic Combat Helmet", "short": "KEVLAR", "category": "helmet", "w": 2, "h": 2, "weight": 1.3, "value": 2600, "rarity": "rare",
+      "name": "Ballistic Combat Helmet",
+      "short": "KEVLAR",
+      "category": "helmet",
+      "w": 2,
+      "h": 2,
+      "weight": 1.3,
+      "value": 2600,
+      "rarity": "rare",
       "desc": "Modern aramid shell. It turns most rounds short of hot rifle loads.",
-      "armor": {"class": 2, "reduction": 0.65, "pen_rating": 32, "pierced_reduction": 0.35, "durability": 120},
-      "clothing": {"insulation": 0.1, "ventilation": 0.65, "water_resistance": 0.4, "retention": 0.2, "coverage": 0.3}
+      "armor": {
+        "class": 2,
+        "reduction": 0.65,
+        "pen_rating": 32,
+        "pierced_reduction": 0.35,
+        "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.65,
+        "water_resistance": 0.4,
+        "retention": 0.2,
+        "coverage": 0.3
+      }
+    },
+    "helmet_haha": {
+      "name": "HAHA (Helmet Attached HUD Augment)",
+      "short": "HAHA",
+      "category": "helmet",
+      "w": 2,
+      "h": 2,
+      "weight": 1.9,
+      "value": 6400,
+      "rarity": "epic",
+      "desc": "Reinforced shell with a folding thermal visor. Press [Y] in first person to toggle full-screen white-hot vision. The display shuts down if the helmet breaks.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.6,
+        "pen_rating": 28,
+        "pierced_reduction": 0.3,
+        "durability": 110
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.4,
+        "retention": 0.2,
+        "coverage": 0.35
+      }
     },
     "rig_chest": {
-      "name": "Chest Rig", "short": "RIG", "category": "rig", "w": 3, "h": 2, "weight": 0.9, "value": 600, "rarity": "common",
+      "name": "Chest Rig",
+      "short": "RIG",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 0.9,
+      "value": 600,
+      "rarity": "common",
       "desc": "Pouches for ammunition and medical supplies. Fast to reach.",
-      "container": {"w": 4, "h": 2}
+      "container": {
+        "w": 4,
+        "h": 2
+      }
     },
     "bag_sling": {
-      "name": "Sling Bag", "short": "SLING", "category": "backpack", "w": 3, "h": 3, "weight": 0.6, "value": 300, "rarity": "common",
+      "name": "Sling Bag",
+      "short": "SLING",
+      "category": "backpack",
+      "w": 3,
+      "h": 3,
+      "weight": 0.6,
+      "value": 300,
+      "rarity": "common",
       "desc": "Small shoulder bag. Not much room, but it hardly weighs anything.",
-      "container": {"w": 4, "h": 3}
+      "container": {
+        "w": 4,
+        "h": 3
+      }
     },
     "bag_hiker": {
-      "name": "Hiking Pack", "short": "PACK", "category": "backpack", "w": 4, "h": 4, "weight": 1.4, "value": 950, "rarity": "uncommon",
+      "name": "Hiking Pack",
+      "short": "PACK",
+      "category": "backpack",
+      "w": 4,
+      "h": 4,
+      "weight": 1.4,
+      "value": 950,
+      "rarity": "uncommon",
       "desc": "Civilian hiking pack. Plenty of room for a good haul.",
-      "container": {"w": 5, "h": 5}
+      "container": {
+        "w": 5,
+        "h": 5
+      }
     },
     "bag_frame": {
-      "name": "Hauler Frame Pack", "short": "FRAME", "category": "backpack", "w": 4, "h": 5, "weight": 2.6, "value": 1900, "rarity": "rare",
+      "name": "Hauler Frame Pack",
+      "short": "FRAME",
+      "category": "backpack",
+      "w": 4,
+      "h": 5,
+      "weight": 2.6,
+      "value": 1900,
+      "rarity": "rare",
       "desc": "External-frame cargo pack built for long salvage runs. It is huge, and so is the temptation to overfill it.",
-      "container": {"w": 6, "h": 7}
+      "container": {
+        "w": 6,
+        "h": 7
+      }
     },
     "rig_outlaw": {
-      "name": "Road Rig", "short": "ROAD", "category": "rig", "w": 3, "h": 2, "weight": 0.9, "value": 550, "rarity": "common",
+      "name": "Road Rig",
+      "short": "ROAD",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 0.9,
+      "value": 550,
+      "rarity": "common",
       "desc": "A patched-up chest rig off a dead drifter, still holding a few full pouches.",
-      "container": {"w": 4, "h": 2}
+      "container": {
+        "w": 4,
+        "h": 2
+      }
     },
     "rig_trader": {
-      "name": "Trader's Rig", "short": "TRADE", "category": "rig", "w": 3, "h": 2, "weight": 1.1, "value": 850, "rarity": "uncommon",
+      "name": "Trader's Rig",
+      "short": "TRADE",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 1.1,
+      "value": 850,
+      "rarity": "uncommon",
       "desc": "A trader's rig with more pockets than anyone could fill on the road.",
-      "container": {"w": 5, "h": 2}
+      "container": {
+        "w": 5,
+        "h": 2
+      }
     },
     "rig_hunter": {
-      "name": "Hunter's Rig", "short": "HUNT", "category": "rig", "w": 3, "h": 2, "weight": 0.8, "value": 600, "rarity": "common",
+      "name": "Hunter's Rig",
+      "short": "HUNT",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 0.8,
+      "value": 600,
+      "rarity": "common",
       "desc": "A quiet hunter's rig, worn soft and sized for long stalks in the brush.",
-      "container": {"w": 4, "h": 2}
+      "container": {
+        "w": 4,
+        "h": 2
+      }
     },
     "rig_militia": {
-      "name": "Militia Rig", "short": "MILIT", "category": "rig", "w": 3, "h": 2, "weight": 1.3, "value": 1100, "rarity": "uncommon",
+      "name": "Militia Rig",
+      "short": "MILIT",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 1.3,
+      "value": 1100,
+      "rarity": "uncommon",
       "desc": "A militia chest rig built to carry a squad's worth of magazines.",
-      "container": {"w": 6, "h": 2}
+      "container": {
+        "w": 6,
+        "h": 2
+      }
     },
     "rig_survivalist": {
-      "name": "Survivalist Rig", "short": "SURV", "category": "rig", "w": 3, "h": 2, "weight": 0.7, "value": 450, "rarity": "common",
+      "name": "Survivalist Rig",
+      "short": "SURV",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 0.7,
+      "value": 450,
+      "rarity": "common",
       "desc": "A stripped-down survivalist rig that carries only what keeps you alive.",
-      "container": {"w": 3, "h": 2}
+      "container": {
+        "w": 3,
+        "h": 2
+      }
     },
     "rig_scavenger": {
-      "name": "Salvager's Rig", "short": "SALV", "category": "rig", "w": 3, "h": 2, "weight": 0.8, "value": 550, "rarity": "common",
+      "name": "Salvager's Rig",
+      "short": "SALV",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 0.8,
+      "value": 550,
+      "rarity": "common",
       "desc": "A salvager's rig with loops for wire, cells and the odd bit of scrap.",
-      "container": {"w": 4, "h": 2}
+      "container": {
+        "w": 4,
+        "h": 2
+      }
     },
     "armor_leather": {
-      "name": "Leather Vest", "short": "HIDE", "category": "armor", "w": 3, "h": 3, "weight": 2.0, "value": 420, "rarity": "common",
+      "name": "Leather Vest",
+      "short": "HIDE",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 2.0,
+      "value": 420,
+      "rarity": "common",
       "desc": "A stiff leather vest that turns a claw and takes the chill off.",
-      "armor": {"class": 1, "reduction": 0.2, "durability": 40},
-      "clothing": {"insulation": 0.2, "ventilation": 0.65, "water_resistance": 0.3, "retention": 0.4, "coverage": 0.4}
+      "armor": {
+        "class": 1,
+        "reduction": 0.2,
+        "durability": 40
+      },
+      "clothing": {
+        "insulation": 0.2,
+        "ventilation": 0.65,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.4
+      }
     },
     "bag_trader": {
-      "name": "Trader's Bedroll Pack", "short": "TRPAK", "category": "backpack", "w": 4, "h": 4, "weight": 1.8, "value": 1500, "rarity": "rare",
+      "name": "Trader's Bedroll Pack",
+      "short": "TRPAK",
+      "category": "backpack",
+      "w": 4,
+      "h": 4,
+      "weight": 1.8,
+      "value": 1500,
+      "rarity": "rare",
       "desc": "A trader's pack with a bedroll lashed on top and room for a long haul.",
-      "container": {"w": 5, "h": 6}
+      "container": {
+        "w": 5,
+        "h": 6
+      }
     },
     "bag_militia": {
-      "name": "Militia Field Pack", "short": "FIELD", "category": "backpack", "w": 3, "h": 3, "weight": 0.9, "value": 650, "rarity": "uncommon",
+      "name": "Militia Field Pack",
+      "short": "FIELD",
+      "category": "backpack",
+      "w": 3,
+      "h": 3,
+      "weight": 0.9,
+      "value": 650,
+      "rarity": "uncommon",
       "desc": "A compact militia field pack, light enough to run in.",
-      "container": {"w": 4, "h": 4}
+      "container": {
+        "w": 4,
+        "h": 4
+      }
     },
     "bag_survivalist": {
-      "name": "Survivalist Pack", "short": "BUSH", "category": "backpack", "w": 4, "h": 4, "weight": 1.9, "value": 1300, "rarity": "uncommon",
+      "name": "Survivalist Pack",
+      "short": "BUSH",
+      "category": "backpack",
+      "w": 4,
+      "h": 4,
+      "weight": 1.9,
+      "value": 1300,
+      "rarity": "uncommon",
       "desc": "A survivalist's pack lashed with pouches for weeks in the bush.",
-      "container": {"w": 5, "h": 5}
+      "container": {
+        "w": 5,
+        "h": 5
+      }
     },
     "bag_scavenger": {
-      "name": "Salvager's Pack", "short": "SPACK", "category": "backpack", "w": 4, "h": 4, "weight": 1.3, "value": 900, "rarity": "uncommon",
+      "name": "Salvager's Pack",
+      "short": "SPACK",
+      "category": "backpack",
+      "w": 4,
+      "h": 4,
+      "weight": 1.3,
+      "value": 900,
+      "rarity": "uncommon",
       "desc": "A salvager's pack, scuffed and patched from a hundred runs.",
-      "container": {"w": 5, "h": 5}
+      "container": {
+        "w": 5,
+        "h": 5
+      }
     },
-
     "case_improvised": {
-      "name": "Foil-Lined Lunchbox", "short": "FOIL", "category": "case", "w": 2, "h": 2, "weight": 0.3, "value": 160, "rarity": "common",
+      "name": "Foil-Lined Lunchbox",
+      "short": "FOIL",
+      "category": "case",
+      "w": 2,
+      "h": 2,
+      "weight": 0.3,
+      "value": 160,
+      "rarity": "common",
       "desc": "An improvised insulated box. Cheap, and it buys sensitive items a little time.",
-      "container": {"w": 2, "h": 2, "thermal_case": true, "insulation": 2.5}
+      "container": {
+        "w": 2,
+        "h": 2,
+        "thermal_case": true,
+        "insulation": 2.5
+      }
     },
     "case_med": {
-      "name": "Insulated Medical Case", "short": "MEDBOX", "category": "case", "w": 2, "h": 2, "weight": 0.9, "value": 780, "rarity": "uncommon",
+      "name": "Insulated Medical Case",
+      "short": "MEDBOX",
+      "category": "case",
+      "w": 2,
+      "h": 2,
+      "weight": 0.9,
+      "value": 780,
+      "rarity": "uncommon",
       "desc": "Vacuum-panel transport case for medication. Greatly slows temperature changes, but it can't hold them off forever.",
-      "container": {"w": 3, "h": 2, "thermal_case": true, "insulation": 12.0}
+      "container": {
+        "w": 3,
+        "h": 2,
+        "thermal_case": true,
+        "insulation": 12.0
+      }
     },
     "case_weapon": {
-      "name": "Protective Weapon Case", "short": "WCASE", "category": "case", "w": 6, "h": 2, "weight": 3.2, "value": 1100, "rarity": "uncommon",
+      "name": "Protective Weapon Case",
+      "short": "WCASE",
+      "category": "case",
+      "w": 6,
+      "h": 2,
+      "weight": 3.2,
+      "value": 1100,
+      "rarity": "uncommon",
       "desc": "Sealed, foam-lined hard case. Keeps a spare weapon dry and thermally stable.",
-      "container": {"w": 5, "h": 2, "thermal_case": true, "insulation": 8.0}
+      "container": {
+        "w": 5,
+        "h": 2,
+        "thermal_case": true,
+        "insulation": 8.0
+      }
     },
     "case_cooler": {
-      "name": "Powered Cold Box", "short": "COOLER", "category": "case", "w": 3, "h": 2, "weight": 3.4, "value": 2200, "rarity": "rare",
+      "name": "Powered Cold Box",
+      "short": "COOLER",
+      "category": "case",
+      "w": 3,
+      "h": 2,
+      "weight": 3.4,
+      "value": 2200,
+      "rarity": "rare",
       "desc": "Battery-driven medical refrigerator. Holds its contents at 4°C while charged, then becomes an ordinary insulated box. Recharges at the settlement.",
-      "container": {"w": 3, "h": 2, "thermal_case": true, "insulation": 8.0, "setpoint_c": 4.0}
+      "container": {
+        "w": 3,
+        "h": 2,
+        "thermal_case": true,
+        "insulation": 8.0,
+        "setpoint_c": 4.0
+      }
     },
     "maint_lube_general": {
-      "name": "Gun Oil", "short": "OIL", "category": "maintenance", "w": 1, "h": 1, "weight": 0.1, "value": 120, "rarity": "common", "stack": 3,
+      "name": "Gun Oil",
+      "short": "OIL",
+      "category": "maintenance",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 120,
+      "rarity": "common",
+      "stack": 3,
       "desc": "All-purpose lubricant for your equipped weapon. Fine in ordinary weather, but it thickens badly in deep cold.",
-      "maintenance": {"kind": "lube_general", "use_time": 3.0}
+      "maintenance": {
+        "kind": "lube_general",
+        "use_time": 3.0
+      }
     },
     "maint_lube_cold": {
-      "name": "Arctic Weapon Lube", "short": "ARCTC", "category": "maintenance", "w": 1, "h": 1, "weight": 0.1, "value": 340, "rarity": "uncommon", "stack": 3,
+      "name": "Arctic Weapon Lube",
+      "short": "ARCTC",
+      "category": "maintenance",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 340,
+      "rarity": "uncommon",
+      "stack": 3,
       "desc": "Thin synthetic lubricant that stays fluid far below freezing. Burns off sooner in a very hot barrel.",
-      "maintenance": {"kind": "lube_cold", "use_time": 3.0}
+      "maintenance": {
+        "kind": "lube_cold",
+        "use_time": 3.0
+      }
     },
     "maint_clean": {
-      "name": "Cleaning Kit", "short": "CLEAN", "category": "maintenance", "w": 2, "h": 1, "weight": 0.3, "value": 280, "rarity": "common", "stack": 2,
+      "name": "Cleaning Kit",
+      "short": "CLEAN",
+      "category": "maintenance",
+      "w": 2,
+      "h": 1,
+      "weight": 0.3,
+      "value": 280,
+      "rarity": "common",
+      "stack": 2,
       "desc": "Rods, patches and solvent. Removes fouling, clears a stoppage and dries the action, but strips some lubricant, so oil it afterwards.",
-      "maintenance": {"kind": "clean", "use_time": 8.0}
+      "maintenance": {
+        "kind": "clean",
+        "use_time": 8.0
+      }
     },
     "maint_desiccant": {
-      "name": "Desiccant Pack", "short": "DRY", "category": "maintenance", "w": 1, "h": 1, "weight": 0.05, "value": 90, "rarity": "common", "stack": 4,
+      "name": "Desiccant Pack",
+      "short": "DRY",
+      "category": "maintenance",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 90,
+      "rarity": "common",
+      "stack": 4,
       "desc": "Pulls moisture out of your weapon's action, so it can't freeze solid.",
-      "maintenance": {"kind": "desiccant", "use_time": 2.5}
+      "maintenance": {
+        "kind": "desiccant",
+        "use_time": 2.5
+      }
     },
     "maint_warmer": {
-      "name": "Weapon Warming Pouch", "short": "WARM", "category": "maintenance", "w": 1, "h": 1, "weight": 0.1, "value": 150, "rarity": "common", "stack": 3,
+      "name": "Weapon Warming Pouch",
+      "short": "WARM",
+      "category": "maintenance",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 150,
+      "rarity": "common",
+      "stack": 3,
       "desc": "Chemical heat pouch. Wrap it around a frozen action to bring it back up to working temperature.",
-      "maintenance": {"kind": "warm", "use_time": 4.0}
+      "maintenance": {
+        "kind": "warm",
+        "use_time": 4.0
+      }
     },
     "maint_battery": {
-      "name": "Optic Battery", "short": "BATT", "category": "maintenance", "w": 1, "h": 1, "weight": 0.03, "value": 110, "rarity": "common", "stack": 4,
+      "name": "Optic Battery",
+      "short": "BATT",
+      "category": "maintenance",
+      "w": 1,
+      "h": 1,
+      "weight": 0.03,
+      "value": 110,
+      "rarity": "common",
+      "stack": 4,
       "desc": "Fresh cell for an electronic sight. Cold batteries sag, so keep a spare somewhere warm.",
-      "maintenance": {"kind": "battery", "use_time": 2.0}
+      "maintenance": {
+        "kind": "battery",
+        "use_time": 2.0
+      }
     },
     "cloth_issue_shirt": {
-      "name": "Settlement Work Shirt", "short": "SHIRT", "category": "clothing", "w": 2, "h": 2, "weight": 0.3, "value": 0, "rarity": "common",
+      "name": "Settlement Work Shirt",
+      "short": "SHIRT",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.3,
+      "value": 0,
+      "rarity": "common",
       "desc": "Patched cotton issued free at the settlement. Breathes well, holds water and does little against real cold.",
-      "clothing": {"slot": "base", "insulation": 0.25, "ventilation": 0.92, "water_resistance": 0.05, "retention": 0.9, "coverage": 1.0}
+      "clothing": {
+        "slot": "base",
+        "insulation": 0.25,
+        "ventilation": 0.92,
+        "water_resistance": 0.05,
+        "retention": 0.9,
+        "coverage": 1.0
+      }
     },
     "cloth_issue_jacket": {
-      "name": "Settlement Work Jacket", "short": "JCKT", "category": "clothing", "w": 2, "h": 2, "weight": 0.9, "value": 0, "rarity": "common",
+      "name": "Settlement Work Jacket",
+      "short": "JCKT",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.9,
+      "value": 0,
+      "rarity": "common",
       "desc": "Worn canvas issued free at the settlement. Takes the edge off a cool day.",
-      "clothing": {"slot": "outer", "insulation": 0.45, "ventilation": 0.7, "water_resistance": 0.25, "retention": 0.7, "coverage": 0.9, "wind_block": 0.35}
+      "clothing": {
+        "slot": "outer",
+        "insulation": 0.45,
+        "ventilation": 0.7,
+        "water_resistance": 0.25,
+        "retention": 0.7,
+        "coverage": 0.9,
+        "wind_block": 0.35
+      }
     },
     "cloth_thermal": {
-      "name": "Merino Base Layer", "short": "BASE", "category": "clothing", "w": 2, "h": 2, "weight": 0.35, "value": 420, "rarity": "uncommon",
+      "name": "Merino Base Layer",
+      "short": "BASE",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.35,
+      "value": 420,
+      "rarity": "uncommon",
       "desc": "Wool thermal underlayer. Warm for its weight, and it keeps some warmth and dries quickly when wet.",
-      "clothing": {"slot": "base", "insulation": 0.7, "ventilation": 0.65, "water_resistance": 0.15, "retention": 0.3, "coverage": 1.0}
+      "clothing": {
+        "slot": "base",
+        "insulation": 0.7,
+        "ventilation": 0.65,
+        "water_resistance": 0.15,
+        "retention": 0.3,
+        "coverage": 1.0
+      }
     },
     "cloth_vent_shirt": {
-      "name": "Mesh Field Shirt", "short": "MESH", "category": "clothing", "w": 2, "h": 2, "weight": 0.2, "value": 260, "rarity": "common",
+      "name": "Mesh Field Shirt",
+      "short": "MESH",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.2,
+      "value": 260,
+      "rarity": "common",
       "desc": "Open-weave hot-weather shirt. Sheds heat superbly and gives almost nothing back in the cold.",
-      "clothing": {"slot": "base", "insulation": 0.1, "ventilation": 1.0, "water_resistance": 0.0, "retention": 0.2, "coverage": 0.9}
+      "clothing": {
+        "slot": "base",
+        "insulation": 0.1,
+        "ventilation": 1.0,
+        "water_resistance": 0.0,
+        "retention": 0.2,
+        "coverage": 0.9
+      }
     },
     "cloth_parka": {
-      "name": "Arctic Parka", "short": "PARKA", "category": "clothing", "w": 3, "h": 3, "weight": 2.4, "value": 1450, "rarity": "rare",
+      "name": "Arctic Parka",
+      "short": "PARKA",
+      "category": "clothing",
+      "w": 3,
+      "h": 3,
+      "weight": 2.4,
+      "value": 1450,
+      "rarity": "rare",
       "desc": "Heavy down parka. Holds off serious cold and wind, but it traps heat, so hard running will cook you.",
-      "clothing": {"slot": "outer", "insulation": 2.0, "ventilation": 0.25, "water_resistance": 0.55, "retention": 0.85, "coverage": 1.0, "wind_block": 0.9}
+      "clothing": {
+        "slot": "outer",
+        "insulation": 2.0,
+        "ventilation": 0.25,
+        "water_resistance": 0.55,
+        "retention": 0.85,
+        "coverage": 1.0,
+        "wind_block": 0.9
+      }
     },
     "cloth_fleece": {
-      "name": "Fleece Jacket", "short": "FLEECE", "category": "clothing", "w": 2, "h": 2, "weight": 0.7, "value": 520, "rarity": "uncommon",
+      "name": "Fleece Jacket",
+      "short": "FLEECE",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.7,
+      "value": 520,
+      "rarity": "uncommon",
       "desc": "Light midweight warmth that breathes well. Wind and rain go straight through it.",
-      "clothing": {"slot": "outer", "insulation": 0.95, "ventilation": 0.6, "water_resistance": 0.1, "retention": 0.35, "coverage": 0.95, "wind_block": 0.15}
+      "clothing": {
+        "slot": "outer",
+        "insulation": 0.95,
+        "ventilation": 0.6,
+        "water_resistance": 0.1,
+        "retention": 0.35,
+        "coverage": 0.95,
+        "wind_block": 0.15
+      }
     },
     "cloth_rainshell": {
-      "name": "Storm Shell", "short": "SHELL", "category": "clothing", "w": 2, "h": 2, "weight": 0.5, "value": 680, "rarity": "uncommon",
+      "name": "Storm Shell",
+      "short": "SHELL",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.5,
+      "value": 680,
+      "rarity": "uncommon",
       "desc": "Waterproof, windproof hard shell. Almost no insulation of its own, and it holds sweat in when you work hard.",
-      "clothing": {"slot": "outer", "insulation": 0.2, "ventilation": 0.35, "water_resistance": 0.93, "retention": 0.3, "coverage": 1.0, "wind_block": 0.95}
+      "clothing": {
+        "slot": "outer",
+        "insulation": 0.2,
+        "ventilation": 0.35,
+        "water_resistance": 0.93,
+        "retention": 0.3,
+        "coverage": 1.0,
+        "wind_block": 0.95
+      }
     },
     "cloth_hazmat": {
-      "name": "MedTac CBRN Suit", "short": "CBRN", "category": "clothing", "w": 3, "h": 3, "weight": 2.1, "value": 1800, "rarity": "rare",
+      "name": "MedTac CBRN Suit",
+      "short": "CBRN",
+      "category": "clothing",
+      "w": 3,
+      "h": 3,
+      "weight": 2.1,
+      "value": 1800,
+      "rarity": "rare",
       "desc": "Sealed chemical protection suit. Shuts out water, wind and most contaminated air, and just as completely shuts in your body heat. Dangerous to work hard in.",
       "contamination_protection": 0.85,
-      "clothing": {"slot": "outer", "insulation": 0.55, "ventilation": 0.04, "water_resistance": 0.99, "retention": 0.2, "coverage": 1.0, "wind_block": 1.0}
+      "clothing": {
+        "slot": "outer",
+        "insulation": 0.55,
+        "ventilation": 0.04,
+        "water_resistance": 0.99,
+        "retention": 0.2,
+        "coverage": 1.0,
+        "wind_block": 1.0
+      }
     },
     "cloth_beanie": {
-      "name": "Wool Beanie", "short": "BEANIE", "category": "clothing", "w": 1, "h": 1, "weight": 0.1, "value": 140, "rarity": "common",
+      "name": "Wool Beanie",
+      "short": "BEANIE",
+      "category": "clothing",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 140,
+      "rarity": "common",
       "desc": "Simple knit hat. Cheap warmth where you lose it fastest.",
-      "clothing": {"slot": "head", "insulation": 0.3, "ventilation": 0.85, "water_resistance": 0.1, "retention": 0.6, "coverage": 0.6}
+      "clothing": {
+        "slot": "head",
+        "insulation": 0.3,
+        "ventilation": 0.85,
+        "water_resistance": 0.1,
+        "retention": 0.6,
+        "coverage": 0.6
+      }
     },
     "cloth_sunhat": {
-      "name": "Boonie Hat", "short": "BOONIE", "category": "clothing", "w": 1, "h": 1, "weight": 0.1, "value": 120, "rarity": "common",
+      "name": "Boonie Hat",
+      "short": "BOONIE",
+      "category": "clothing",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 120,
+      "rarity": "common",
       "desc": "Wide-brimmed vented hat. Keeps rain off your neck without holding in heat.",
-      "clothing": {"slot": "head", "insulation": 0.05, "ventilation": 1.0, "water_resistance": 0.5, "retention": 0.3, "coverage": 0.5}
+      "clothing": {
+        "slot": "head",
+        "insulation": 0.05,
+        "ventilation": 1.0,
+        "water_resistance": 0.5,
+        "retention": 0.3,
+        "coverage": 0.5
+      }
+    },
+    "cloth_redline_cap": {
+      "name": "Redline Patrol Cap",
+      "short": "RL CAP",
+      "category": "clothing",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 140,
+      "rarity": "uncommon",
+      "desc": "Washed black twill with the double slash stitched across the crown.",
+      "clothing": {
+        "slot": "head",
+        "insulation": 0.15,
+        "ventilation": 0.85,
+        "water_resistance": 0.1,
+        "retention": 0.6,
+        "coverage": 0.6
+      }
+    },
+    "cloth_redline_wrap": {
+      "name": "Redline Face Wrap",
+      "short": "RL WRAP",
+      "category": "clothing",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 140,
+      "rarity": "uncommon",
+      "desc": "A stretch-knit field wrap, faded where it folds over the bridge of the nose.",
+      "clothing": {
+        "slot": "head",
+        "insulation": 0.15,
+        "ventilation": 0.85,
+        "water_resistance": 0.1,
+        "retention": 0.6,
+        "coverage": 0.6
+      }
+    },
+    "cloth_redline_gloves": {
+      "name": "Redline Field Gloves",
+      "short": "RL GRIP",
+      "category": "clothing",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 260,
+      "rarity": "uncommon",
+      "desc": "Close fitting gloves with dark palms polished smooth from long shifts.",
+      "clothing": {
+        "slot": "gloves",
+        "insulation": 0.15,
+        "ventilation": 0.8,
+        "water_resistance": 0.4,
+        "retention": 0.5,
+        "coverage": 0.45
+      }
+    },
+    "armor_redline_field": {
+      "name": "Redline Plate Carrier",
+      "short": "RL PLATE",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 7.5,
+      "value": 2800,
+      "rarity": "rare",
+      "desc": "Sand-colored webbing wraps a pair of rigid plates. Redline recovery markings cross the chest.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.5,
+        "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.45
+      }
+    },
+    "armor_redline_heavy": {
+      "name": "Redline Heavy Armor",
+      "short": "RL HEAVY",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 8.6,
+      "value": 2800,
+      "rarity": "rare",
+      "desc": "Overlapping graphite plates on a flexible backing. Red paint survives in the recessed seams.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.5,
+        "durability": 140
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.45
+      }
+    },
+    "rig_redline_field": {
+      "name": "Redline Field Rig",
+      "short": "RL FIELD",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 1.3,
+      "value": 1100,
+      "rarity": "uncommon",
+      "desc": "Tan canvas pouches on a detachable front panel. The webbing has faded at the edges.",
+      "container": {
+        "w": 6,
+        "h": 2
+      }
+    },
+    "rig_redline_recon": {
+      "name": "Redline Recon Rig",
+      "short": "RL LIGHT",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 0.9,
+      "value": 600,
+      "rarity": "common",
+      "desc": "Low-profile camouflage webbing and a shallow row of utility pockets.",
+      "container": {
+        "w": 4,
+        "h": 2
+      }
+    },
+    "rig_redline_heavy": {
+      "name": "Redline Utility Rig",
+      "short": "RL BELT",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 1.3,
+      "value": 1100,
+      "rarity": "uncommon",
+      "desc": "A reinforced belt with flanking pouches and a broad metal clasp.",
+      "container": {
+        "w": 6,
+        "h": 2
+      }
+    },
+    "bag_redline": {
+      "name": "Redline Patrol Pack",
+      "short": "RL PACK",
+      "category": "backpack",
+      "w": 3,
+      "h": 3,
+      "weight": 0.9,
+      "value": 650,
+      "rarity": "uncommon",
+      "desc": "A slim sand-colored pack. Dust has worked deep into the rows of webbing.",
+      "container": {
+        "w": 4,
+        "h": 4
+      }
+    },
+    "helmet_redline": {
+      "name": "Redline Enclosed Helmet",
+      "short": "RL HELM",
+      "category": "helmet",
+      "w": 2,
+      "h": 2,
+      "weight": 1.7,
+      "value": 2600,
+      "rarity": "rare",
+      "desc": "A worn black shell with a fitted face guard and an amber visor. Two red slashes mark the brow.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.65,
+        "pen_rating": 32,
+        "pierced_reduction": 0.35,
+        "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.65,
+        "water_resistance": 0.4,
+        "retention": 0.2,
+        "coverage": 0.3
+      }
     },
     "cloth_gloves": {
-      "name": "Insulated Gloves", "short": "GLOVE", "category": "clothing", "w": 1, "h": 1, "weight": 0.15, "value": 260, "rarity": "common",
+      "name": "Insulated Gloves",
+      "short": "GLOVE",
+      "category": "clothing",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 260,
+      "rarity": "common",
       "desc": "Lined shooting gloves. Keep your hands working in the cold.",
-      "clothing": {"slot": "gloves", "insulation": 0.3, "ventilation": 0.8, "water_resistance": 0.4, "retention": 0.5, "coverage": 0.45}
+      "clothing": {
+        "slot": "gloves",
+        "insulation": 0.3,
+        "ventilation": 0.8,
+        "water_resistance": 0.4,
+        "retention": 0.5,
+        "coverage": 0.45
+      }
     },
     "food_ration": {
-      "name": "Field Ration", "short": "RATN", "category": "food", "w": 1, "h": 1, "weight": 0.4, "value": 110, "rarity": "common", "stack": 3,
+      "name": "Field Ration",
+      "short": "RATN",
+      "category": "food",
+      "w": 1,
+      "h": 1,
+      "weight": 0.4,
+      "value": 110,
+      "rarity": "common",
+      "stack": 3,
       "desc": "Dense, joyless calories. Restores 40 energy.",
-      "consumable": {"energy": 40, "hydration": -3, "use_time": 3.5}
+      "consumable": {
+        "energy": 40,
+        "hydration": -3,
+        "use_time": 3.5
+      }
     },
     "food_canned": {
-      "name": "Canned Stew", "short": "STEW", "category": "food", "w": 1, "h": 1, "weight": 0.5, "value": 90, "rarity": "common", "stack": 2,
+      "name": "Canned Stew",
+      "short": "STEW",
+      "category": "food",
+      "w": 1,
+      "h": 1,
+      "weight": 0.5,
+      "value": 90,
+      "rarity": "common",
+      "stack": 2,
       "desc": "Salty and heavy, but it counts as a meal. Restores 30 energy and a little water.",
-      "consumable": {"energy": 30, "hydration": 8, "use_time": 4.0}
+      "consumable": {
+        "energy": 30,
+        "hydration": 8,
+        "use_time": 4.0
+      }
     },
     "drink_water": {
-      "name": "Water Bottle", "short": "H2O", "category": "food", "w": 1, "h": 2, "weight": 0.6, "value": 70, "rarity": "common", "stack": 2,
+      "name": "Water Bottle",
+      "short": "H2O",
+      "category": "food",
+      "w": 1,
+      "h": 2,
+      "weight": 0.6,
+      "value": 70,
+      "rarity": "common",
+      "stack": 2,
       "desc": "Clean water. Restores 40 hydration.",
-      "consumable": {"hydration": 40, "use_time": 2.2}
+      "consumable": {
+        "hydration": 40,
+        "use_time": 2.2
+      }
     },
     "drink_electrolyte": {
-      "name": "Electrolyte Mix", "short": "LYTE", "category": "food", "w": 1, "h": 1, "weight": 0.35, "value": 190, "rarity": "uncommon", "stack": 2,
+      "name": "Electrolyte Mix",
+      "short": "LYTE",
+      "category": "food",
+      "w": 1,
+      "h": 1,
+      "weight": 0.35,
+      "value": 190,
+      "rarity": "uncommon",
+      "stack": 2,
       "desc": "Restores 55 hydration and a little energy, and takes some heat out of you.",
-      "consumable": {"hydration": 55, "energy": 6, "heat_kj": -12, "use_time": 2.2}
+      "consumable": {
+        "hydration": 55,
+        "energy": 6,
+        "heat_kj": -12,
+        "use_time": 2.2
+      }
     },
     "drink_thermos": {
-      "name": "Hot Broth Thermos", "short": "BROTH", "category": "food", "w": 1, "h": 2, "weight": 0.8, "value": 240, "rarity": "uncommon",
+      "name": "Hot Broth Thermos",
+      "short": "BROTH",
+      "category": "food",
+      "w": 1,
+      "h": 2,
+      "weight": 0.8,
+      "value": 240,
+      "rarity": "uncommon",
       "desc": "A hot meal in a flask. Restores energy and water and warms you from the core.",
-      "consumable": {"energy": 15, "hydration": 25, "heat_kj": 32, "use_time": 3.0}
+      "consumable": {
+        "energy": 15,
+        "hydration": 25,
+        "heat_kj": 32,
+        "use_time": 3.0
+      }
     },
-
-    "fot_storage1": {"name": "FOT Storage Mk 1", "short": "STO1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Expands local storage by 4 GB.", "field_module": {"slot": "storage", "tier": 1, "mb": 4096}},
-    "fot_storage2": {"name": "FOT Storage Mk 2", "short": "STO2", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 920, "rarity": "rare", "icon": "elec_board", "desc": "Adds 16 GB. Fit at the bunker.", "field_module": {"slot": "storage", "tier": 2, "mb": 16384, "major": true}},
-    "fot_positioning1": {"name": "FOT Positioning Mk 1", "short": "POS1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Receives compatible local positioning beacons.", "field_module": {"slot": "positioning", "tier": 1}},
-    "fot_communications1": {"name": "FOT Communications Mk 1", "short": "COM1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Extends wireless coverage by 35 percent.", "field_module": {"slot": "communications", "tier": 1, "gain": 1.35}},
-    "fot_interface1": {"name": "FOT Interface Mk 1", "short": "INT1", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 460, "rarity": "rare", "icon": "elec_board", "desc": "Connects to compatible sector equipment. Separate authorization required.", "field_module": {"slot": "interface", "tier": 1}},
+    "fot_storage1": {
+      "name": "FOT Storage Mk 1",
+      "short": "STO1",
+      "category": "electronics",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 460,
+      "rarity": "rare",
+      "icon": "elec_board",
+      "desc": "Expands local storage by 4 GB.",
+      "field_module": {
+        "slot": "storage",
+        "tier": 1,
+        "mb": 4096
+      }
+    },
+    "fot_storage2": {
+      "name": "FOT Storage Mk 2",
+      "short": "STO2",
+      "category": "electronics",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 920,
+      "rarity": "rare",
+      "icon": "elec_board",
+      "desc": "Adds 16 GB. Fit at the bunker.",
+      "field_module": {
+        "slot": "storage",
+        "tier": 2,
+        "mb": 16384,
+        "major": true
+      }
+    },
+    "fot_positioning1": {
+      "name": "FOT Positioning Mk 1",
+      "short": "POS1",
+      "category": "electronics",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 460,
+      "rarity": "rare",
+      "icon": "elec_board",
+      "desc": "Receives compatible local positioning beacons.",
+      "field_module": {
+        "slot": "positioning",
+        "tier": 1
+      }
+    },
+    "fot_communications1": {
+      "name": "FOT Communications Mk 1",
+      "short": "COM1",
+      "category": "electronics",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 460,
+      "rarity": "rare",
+      "icon": "elec_board",
+      "desc": "Extends wireless coverage by 35 percent.",
+      "field_module": {
+        "slot": "communications",
+        "tier": 1,
+        "gain": 1.35
+      }
+    },
+    "fot_interface1": {
+      "name": "FOT Interface Mk 1",
+      "short": "INT1",
+      "category": "electronics",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 460,
+      "rarity": "rare",
+      "icon": "elec_board",
+      "desc": "Connects to compatible sector equipment. Separate authorization required.",
+      "field_module": {
+        "slot": "interface",
+        "tier": 1
+      }
+    },
     "elec_board": {
-      "name": "Circuit Board", "short": "PCB", "category": "electronics", "w": 1, "h": 1, "weight": 0.15, "value": 220, "rarity": "common",
+      "name": "Circuit Board",
+      "short": "PCB",
+      "category": "electronics",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 220,
+      "rarity": "common",
       "desc": "Salvaged control board. The settlement uses them to repair equipment."
     },
     "elec_drive": {
-      "name": "Encrypted Hard Drive", "short": "HDD", "category": "electronics", "w": 1, "h": 1, "weight": 0.3, "value": 420, "rarity": "uncommon",
+      "name": "Encrypted Hard Drive",
+      "short": "HDD",
+      "category": "electronics",
+      "w": 1,
+      "h": 1,
+      "weight": 0.3,
+      "value": 420,
+      "rarity": "uncommon",
       "desc": "Corporate storage drive. Brokers pay for whatever might be on it."
     },
     "elec_radio": {
-      "name": "Field Transceiver", "short": "RADIO", "category": "electronics", "w": 1, "h": 2, "weight": 0.8, "value": 480, "rarity": "uncommon",
+      "name": "Field Transceiver",
+      "short": "RADIO",
+      "category": "electronics",
+      "w": 1,
+      "h": 2,
+      "weight": 0.8,
+      "value": 480,
+      "rarity": "uncommon",
       "desc": "Working handheld radio. Communications gear is always in demand."
     },
     "elec_scanner": {
-      "name": "Diagnostic Scanner", "short": "SCAN", "category": "electronics", "w": 2, "h": 2, "weight": 1.6, "value": 1350, "rarity": "rare",
+      "name": "Diagnostic Scanner",
+      "short": "SCAN",
+      "category": "electronics",
+      "w": 2,
+      "h": 2,
+      "weight": 1.6,
+      "value": 1350,
+      "rarity": "rare",
       "desc": "Portable MedTac diagnostic unit. The settlement clinic would trade a lot for one."
     },
     "ind_wire": {
-      "name": "Copper Wire Spool", "short": "WIRE", "category": "industrial", "w": 2, "h": 2, "weight": 3.5, "value": 280, "rarity": "common",
+      "name": "Copper Wire Spool",
+      "short": "WIRE",
+      "category": "industrial",
+      "w": 2,
+      "h": 2,
+      "weight": 3.5,
+      "value": 280,
+      "rarity": "common",
       "desc": "Heavy spool of stripped copper. Worth the weight only if you have the room."
     },
     "ind_cell": {
-      "name": "Power Cell", "short": "CELL", "category": "industrial", "w": 1, "h": 2, "weight": 1.2, "value": 360, "rarity": "uncommon",
+      "name": "Power Cell",
+      "short": "CELL",
+      "category": "industrial",
+      "w": 1,
+      "h": 2,
+      "weight": 1.2,
+      "value": 360,
+      "rarity": "uncommon",
       "desc": "Rechargeable industrial battery."
     },
     "ind_gears": {
-      "name": "Gear Assembly", "short": "GEAR", "category": "industrial", "w": 2, "h": 2, "weight": 2.8, "value": 320, "rarity": "common",
+      "name": "Gear Assembly",
+      "short": "GEAR",
+      "category": "industrial",
+      "w": 2,
+      "h": 2,
+      "weight": 2.8,
+      "value": 320,
+      "rarity": "common",
       "desc": "Machined transmission parts from warehouse handling equipment."
     },
     "mat_lumber": {
-      "name": "Salvaged Lumber", "short": "WOOD", "category": "material", "w": 2, "h": 1, "weight": 2.0, "value": 40, "rarity": "common", "stack": 10,
+      "name": "Salvaged Lumber",
+      "short": "WOOD",
+      "category": "material",
+      "w": 2,
+      "h": 1,
+      "weight": 2.0,
+      "value": 40,
+      "rarity": "common",
+      "stack": 10,
       "desc": "Planks and beams pulled from collapsed buildings. Good for furniture and frames."
     },
     "mat_scrap_metal": {
-      "name": "Scrap Metal", "short": "SCRAP", "category": "material", "w": 1, "h": 1, "weight": 2.5, "value": 45, "rarity": "common", "stack": 10,
+      "name": "Scrap Metal",
+      "short": "SCRAP",
+      "category": "material",
+      "w": 1,
+      "h": 1,
+      "weight": 2.5,
+      "value": 45,
+      "rarity": "common",
+      "stack": 10,
       "desc": "Cut sheet and tube. Cabinets, brackets and machine frames start here."
     },
     "mat_hardware": {
-      "name": "Fasteners & Hardware", "short": "BOLTS", "category": "material", "w": 1, "h": 1, "weight": 0.3, "value": 12, "rarity": "common", "stack": 20,
+      "name": "Fasteners & Hardware",
+      "short": "BOLTS",
+      "category": "material",
+      "w": 1,
+      "h": 1,
+      "weight": 0.3,
+      "value": 12,
+      "rarity": "common",
+      "stack": 20,
       "desc": "Screws, bolts, hinges and brackets in a rattling tin."
     },
     "mat_fabric": {
-      "name": "Salvaged Fabric", "short": "CLOTH", "category": "material", "w": 1, "h": 1, "weight": 0.4, "value": 25, "rarity": "common", "stack": 10,
+      "name": "Salvaged Fabric",
+      "short": "CLOTH",
+      "category": "material",
+      "w": 1,
+      "h": 1,
+      "weight": 0.4,
+      "value": 25,
+      "rarity": "common",
+      "stack": 10,
       "desc": "Canvas, wool and tarp, cut to usable lengths."
     },
     "mat_paint": {
-      "name": "Paint Tin", "short": "PAINT", "category": "material", "w": 1, "h": 1, "weight": 1.0, "value": 60, "rarity": "uncommon", "stack": 5,
+      "name": "Paint Tin",
+      "short": "PAINT",
+      "category": "material",
+      "w": 1,
+      "h": 1,
+      "weight": 1.0,
+      "value": 60,
+      "rarity": "uncommon",
+      "stack": 5,
       "desc": "Half a tin of industrial enamel. Enough to change how a room feels."
     },
     "mat_cement": {
-      "name": "Cement Mix", "short": "CEMENT", "category": "material", "w": 2, "h": 1, "weight": 5.0, "value": 50, "rarity": "common", "stack": 5,
+      "name": "Cement Mix",
+      "short": "CEMENT",
+      "category": "material",
+      "w": 2,
+      "h": 1,
+      "weight": 5.0,
+      "value": 50,
+      "rarity": "common",
+      "stack": 5,
       "desc": "A dry bag of cement and sand. Seals floors and sets tile."
     },
     "mat_panel": {
-      "name": "Wall Panels", "short": "PANEL", "category": "material", "w": 2, "h": 1, "weight": 3.0, "value": 80, "rarity": "uncommon", "stack": 10,
+      "name": "Wall Panels",
+      "short": "PANEL",
+      "category": "material",
+      "w": 2,
+      "h": 1,
+      "weight": 3.0,
+      "value": 80,
+      "rarity": "uncommon",
+      "stack": 10,
       "desc": "Prefabricated steel and composite panels from a stripped facility."
     },
     "eq_damaged_terminal": {
-      "name": "Damaged Diagnostic Terminal", "short": "DMG TERM", "category": "material", "w": 2, "h": 2, "weight": 6.0, "value": 300, "rarity": "rare",
+      "name": "Damaged Diagnostic Terminal",
+      "short": "DMG TERM",
+      "category": "material",
+      "w": 2,
+      "h": 2,
+      "weight": 6.0,
+      "value": 300,
+      "rarity": "rare",
       "desc": "A cracked MedTac terminal. The frame and screen can be restored in a bunker workshop with replacement parts.",
-      "tags": ["restorable"]
+      "tags": [
+        "restorable"
+      ]
     },
     "bp_radio_set": {
-      "name": "Blueprint: Field Radio Set", "short": "BP RADIO", "category": "blueprint", "w": 1, "h": 1, "weight": 0.1, "value": 600, "rarity": "rare",
+      "name": "Blueprint: Field Radio Set",
+      "short": "BP RADIO",
+      "category": "blueprint",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 600,
+      "rarity": "rare",
       "desc": "Water-stained plans for a long-range radio set. Study it at the bunker to learn the build.",
-      "blueprint": {"recipe": "radio_set"}
+      "blueprint": {
+        "recipe": "radio_set"
+      }
     },
     "ind_fuse": {
-      "name": "Relay Fuse", "short": "FUSE", "category": "industrial", "w": 1, "h": 1, "weight": 0.2, "value": 150, "rarity": "uncommon",
+      "name": "Relay Fuse",
+      "short": "FUSE",
+      "category": "industrial",
+      "w": 1,
+      "h": 1,
+      "weight": 0.2,
+      "value": 150,
+      "rarity": "uncommon",
       "desc": "High-current relay fuse. Fits the campus switchgear. Restoring power could light the helipad beacon.",
-      "tags": ["fuse"]
+      "tags": [
+        "fuse"
+      ]
     },
     "bio_gland": {
-      "name": "Stalker Auditory Gland", "short": "GLAND", "category": "biological", "w": 1, "h": 1, "weight": 0.3, "value": 800, "rarity": "rare",
+      "name": "Stalker Auditory Gland",
+      "short": "GLAND",
+      "category": "biological",
+      "w": 1,
+      "h": 1,
+      "weight": 0.3,
+      "value": 800,
+      "rarity": "rare",
       "desc": "Sensory organ harvested from a Stalker. The biolab needs one to develop sensory adaptation.",
-      "tags": ["specimen"]
+      "tags": [
+        "specimen"
+      ]
     },
     "bio_adrenal": {
-      "name": "Drifter Adrenal Sac", "short": "ADRNL", "category": "biological", "w": 1, "h": 1, "weight": 0.25, "value": 450, "rarity": "uncommon",
+      "name": "Drifter Adrenal Sac",
+      "short": "ADRNL",
+      "category": "biological",
+      "w": 1,
+      "h": 1,
+      "weight": 0.25,
+      "value": 450,
+      "rarity": "uncommon",
       "desc": "Swollen hormone sac from a Drifter. Research contacts buy them.",
-      "tags": ["specimen"]
+      "tags": [
+        "specimen"
+      ]
     },
     "bio_plate": {
-      "name": "Brute Dermal Plate", "short": "PLATE", "category": "biological", "w": 2, "h": 2, "weight": 4.0, "value": 1600, "rarity": "rare",
+      "name": "Brute Dermal Plate",
+      "short": "PLATE",
+      "category": "biological",
+      "w": 2,
+      "h": 2,
+      "weight": 4.0,
+      "value": 1600,
+      "rarity": "rare",
       "desc": "A slab of keratinized armor cut from a Brute. Heavy and valuable.",
-      "tags": ["specimen"]
+      "tags": [
+        "specimen"
+      ]
     },
     "bio_samples": {
-      "name": "Sealed Tissue Samples", "short": "TISSUE", "category": "biological", "w": 1, "h": 2, "weight": 0.5, "value": 900, "rarity": "uncommon",
+      "name": "Sealed Tissue Samples",
+      "short": "TISSUE",
+      "category": "biological",
+      "w": 1,
+      "h": 2,
+      "weight": 0.5,
+      "value": 900,
+      "rarity": "uncommon",
       "desc": "Refrigerated clinic samples, still sealed. Research contacts pay well for them."
     },
     "val_watch": {
-      "name": "Engraved Watch", "short": "WATCH", "category": "valuable", "w": 1, "h": 1, "weight": 0.1, "value": 700, "rarity": "uncommon",
+      "name": "Engraved Watch",
+      "short": "WATCH",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 700,
+      "rarity": "uncommon",
       "desc": "Someone's heirloom, left behind in the evacuation."
     },
     "val_shard": {
-      "name": "MedTac Data Shard", "short": "SHARD", "category": "valuable", "w": 1, "h": 1, "weight": 0.05, "value": 1700, "rarity": "rare",
+      "name": "MedTac Data Shard",
+      "short": "SHARD",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 1700,
+      "rarity": "rare",
       "desc": "Encrypted research archive on a MedTac key shard. Very valuable to the right buyer."
     },
     "val_centrifuge": {
-      "name": "Sample Centrifuge", "short": "CENTRF", "category": "valuable", "w": 3, "h": 3, "weight": 14.0, "value": 4400, "rarity": "epic", "bulky": true,
+      "name": "Sample Centrifuge",
+      "short": "CENTRF",
+      "category": "valuable",
+      "w": 3,
+      "h": 3,
+      "weight": 14.0,
+      "value": 4400,
+      "rarity": "epic",
+      "bulky": true,
       "desc": "Benchtop laboratory centrifuge. Too bulky for a pack, so you carry it in your hands with your weapon holstered. It is worth more than most of a raid.",
-      "tags": ["bulky"]
+      "tags": [
+        "bulky"
+      ]
     },
     "val_antibiotics": {
-      "name": "Sealed Antibiotics Crate", "short": "ABX", "category": "valuable", "w": 3, "h": 3, "weight": 16.0, "value": 3800, "rarity": "epic", "bulky": true,
+      "name": "Sealed Antibiotics Crate",
+      "short": "ABX",
+      "category": "valuable",
+      "w": 3,
+      "h": 3,
+      "weight": 16.0,
+      "value": 3800,
+      "rarity": "epic",
+      "bulky": true,
       "desc": "An intact cold-chain crate of antibiotics. You carry it in your hands, and the settlement desperately needs it.",
-      "tags": ["bulky"]
+      "tags": [
+        "bulky"
+      ]
     },
     "rifle_parallax": {
-      "name": "M-77 Parallax", "short": "M-77", "category": "weapon", "w": 5, "h": 2, "weight": 5.8, "value": 9800, "rarity": "legendary", "boss_only": true,
+      "name": "M-77 Parallax",
+      "short": "M-77",
+      "category": "weapon",
+      "w": 5,
+      "h": 2,
+      "weight": 5.8,
+      "value": 9800,
+      "rarity": "legendary",
+      "boss_only": true,
       "desc": "Eidolon Systems experimental bullpup sniper rifle, built alongside the E-Frame program for the Overseer's security detail. Bolt action in 7.62, five-round magazine. The suppressor and the digital thermal scope are part of the rifle and cannot come off. The scope needs no battery: digital, white-hot, black-hot and heat-gradient views [N], power [O]. Switched off, it leaves only its dim backup glass at 2×.",
       "weapon": {
-        "slot": "primary", "caliber": "762", "mode": "pump", "rpm": 48, "mag": 5, "cycle": 1.07, "cycle_sfx": "bolt",
-        "reload": 3.0, "reload_empty": 3.6, "reload_style": "mag",
+        "slot": "primary",
+        "caliber": "762",
+        "mode": "pump",
+        "rpm": 48,
+        "mag": 5,
+        "cycle": 1.07,
+        "cycle_sfx": "bolt",
+        "reload": 3.0,
+        "reload_empty": 3.6,
+        "reload_style": "mag",
         "damage": 115,
-        "recoil_v": 3.57, "recoil_h": 0.68, "recoil_recover": 8.0, "sway": 0.8,
-        "spread_hip": 3.6, "spread_ads": 0.02, "spread_move": 2.43, "bloom": 0.0,
-        "ads_time": 0.45, "ads_fov": 40, "noise": 46, "handling": 0.86,
-        "suppressed": true, "suppressed_db": -11.0, "suppressed_pitch": 0.74,
-        "optic": {"sight": "scope", "zoom_steps": [2, 4, 8], "thermal": true, "fallback_zoom": 2},
-        "eframe": true, "casings": true,
-        "model": "parallax", "sound": "rifle", "platform": "parallax", "slots": ["stock", "under", "side", "module", "sensor"], "aim_drain": 3.5
+        "recoil_v": 3.57,
+        "recoil_h": 0.68,
+        "recoil_recover": 8.0,
+        "sway": 0.8,
+        "spread_hip": 3.6,
+        "spread_ads": 0.02,
+        "spread_move": 2.43,
+        "bloom": 0.0,
+        "ads_time": 0.45,
+        "ads_fov": 40,
+        "noise": 46,
+        "handling": 0.86,
+        "suppressed": true,
+        "suppressed_db": -11.0,
+        "suppressed_pitch": 0.74,
+        "optic": {
+          "sight": "scope",
+          "zoom_steps": [
+            2,
+            4,
+            8
+          ],
+          "thermal": true,
+          "fallback_zoom": 2
+        },
+        "eframe": true,
+        "casings": true,
+        "model": "parallax",
+        "sound": "rifle",
+        "platform": "parallax",
+        "slots": [
+          "stock",
+          "under",
+          "side",
+          "module",
+          "sensor"
+        ],
+        "aim_drain": 3.5
       }
     },
     "maint_optic_service": {
-      "name": "Eidolon Optic Service Module", "short": "OPT SVC", "category": "maintenance", "w": 1, "h": 1, "weight": 0.2, "value": 1450, "rarity": "epic",
+      "name": "Eidolon Optic Service Module",
+      "short": "OPT SVC",
+      "category": "maintenance",
+      "w": 1,
+      "h": 1,
+      "weight": 0.2,
+      "value": 1450,
+      "rarity": "epic",
       "desc": "Sealed Eidolon replacement board and sensor shroud for an integrated thermal optic. Restores much of a damaged optic's clarity. Nothing else in the zone can fix one.",
-      "maintenance": {"kind": "optic_repair", "use_time": 10.0}
+      "maintenance": {
+        "kind": "optic_repair",
+        "use_time": 10.0
+      }
     },
     "rifle_galil": {
-      "name": "Galil", "short": "GALIL", "category": "weapon", "w": 5, "h": 2, "weight": 2.7, "value": 5200, "rarity": "epic", "boss_only": true,
+      "name": "Galil",
+      "short": "GALIL",
+      "category": "weapon",
+      "w": 5,
+      "h": 2,
+      "weight": 2.7,
+      "value": 5200,
+      "rarity": "epic",
+      "boss_only": true,
       "desc": "The Collector's rifle: a long-barrelled 5.56 Galil that he has kept running through everything the Terminal has thrown at him. Heavy, steady and accurate. The wood and folding stock it was built with come off; his own fit-out is a polymer handguard with an under rail and an adjustable stock.",
       "weapon": {
-        "slot": "primary", "caliber": "556", "mode": "auto", "rpm": 650, "mag": 30,
-        "reload": 2.6, "reload_empty": 3.2, "reload_style": "mag",
-        "recoil_v": 1.12, "recoil_h": 0.45, "recoil_recover": 7.0,
-        "spread_hip": 2.4, "spread_ads": 0.26, "spread_move": 1.5, "bloom": 0.07,
-        "ads_time": 0.26, "ads_fov": 55, "noise": 108, "handling": 0.95, "model": "galil", "sound": "carbine", "platform": "galil",
-        "slots": ["barrel", "handguard", "stock", "grip", "optic"], "aim_drain": 2.1,
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "auto",
+        "rpm": 650,
+        "mag": 30,
+        "reload": 2.6,
+        "reload_empty": 3.2,
+        "reload_style": "mag",
+        "recoil_v": 1.12,
+        "recoil_h": 0.45,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.4,
+        "spread_ads": 0.26,
+        "spread_move": 1.5,
+        "bloom": 0.07,
+        "ads_time": 0.26,
+        "ads_fov": 55,
+        "noise": 108,
+        "handling": 0.95,
+        "model": "galil",
+        "sound": "carbine",
+        "platform": "galil",
+        "slots": [
+          "barrel",
+          "handguard",
+          "stock",
+          "grip",
+          "optic"
+        ],
+        "aim_drain": 2.1,
         "missing": {
-          "barrel": {"spread_hip": 2.0},
-          "handguard": {"recoil_v": 1.2, "recoil_h": 1.4, "handling": 0.85, "ads_time": 1.1},
-          "stock": {"recoil_v": 1.7, "recoil_h": 1.7, "spread_hip": 1.35, "spread_ads": 1.9, "ads_time": 1.3, "handling": 0.9}
+          "barrel": {
+            "spread_hip": 2.0
+          },
+          "handguard": {
+            "recoil_v": 1.2,
+            "recoil_h": 1.4,
+            "handling": 0.85,
+            "ads_time": 1.1
+          },
+          "stock": {
+            "recoil_v": 1.7,
+            "recoil_h": 1.7,
+            "spread_hip": 1.35,
+            "spread_ads": 1.9,
+            "ads_time": 1.3,
+            "handling": 0.9
+          }
         },
-        "factory": {"barrel": "part_galil_barrel_long", "handguard": "part_galil_handguard_classic", "stock": "part_galil_stock_folding"}
+        "factory": {
+          "barrel": "part_galil_barrel_long",
+          "handguard": "part_galil_handguard_classic",
+          "stock": "part_galil_stock_folding"
+        }
       }
     },
     "bag_collector": {
-      "name": "The Collector's Pack", "short": "COLLECTOR", "category": "backpack", "w": 2, "h": 1, "weight": 2.2, "value": 6500, "rarity": "epic",
+      "name": "The Collector's Pack",
+      "short": "COLLECTOR",
+      "category": "backpack",
+      "w": 2,
+      "h": 1,
+      "weight": 2.2,
+      "value": 6500,
+      "rarity": "epic",
       "desc": "A heavily modified pack, scavenged and refined by the Collector himself. It holds more than it seems: it takes two slots and carries twelve.",
-      "container": {"w": 4, "h": 3}
+      "container": {
+        "w": 4,
+        "h": 3
+      }
     },
     "veh_key": {
-      "name": "Vehicle Key", "short": "CAR KEY", "category": "valuable", "w": 1, "h": 1, "weight": 0.08, "value": 60, "rarity": "uncommon",
+      "name": "Vehicle Key",
+      "short": "CAR KEY",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.08,
+      "value": 60,
+      "rarity": "uncommon",
       "desc": "A worn ignition key on a split ring. It fits one vehicle.",
-      "tags": ["key"]
+      "tags": [
+        "key"
+      ]
     },
     "tool_lockpick": {
-      "name": "Lock Picks", "short": "PICKS", "category": "valuable", "w": 1, "h": 1, "weight": 0.2, "value": 450, "rarity": "rare",
+      "name": "Lock Picks",
+      "short": "PICKS",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.2,
+      "value": 450,
+      "rarity": "rare",
       "desc": "A roll of picks and tension tools. Opens a vehicle door without breaking anything.",
       "tags": []
     },
     "tool_bypass": {
-      "name": "Ignition Bypass Kit", "short": "BYPASS", "category": "valuable", "w": 2, "h": 1, "weight": 0.6, "value": 700, "rarity": "rare",
+      "name": "Ignition Bypass Kit",
+      "short": "BYPASS",
+      "category": "valuable",
+      "w": 2,
+      "h": 1,
+      "weight": 0.6,
+      "value": 700,
+      "rarity": "rare",
       "desc": "Leads, clips and a switch. Starts an engine without its key, if you know what you are doing. Used up once fitted.",
       "tags": []
     },
     "veh_tire": {
-      "name": "Road Wheel", "short": "WHEEL", "category": "vehicle", "w": 2, "h": 2, "weight": 22, "value": 380, "rarity": "uncommon",
+      "name": "Road Wheel",
+      "short": "WHEEL",
+      "category": "vehicle",
+      "w": 2,
+      "h": 2,
+      "weight": 22,
+      "value": 380,
+      "rarity": "uncommon",
       "desc": "A wheel and tyre for a medium vehicle. Can be changed at the roadside with a tool roll.",
-      "vehicle_part": {"part": "tire", "sizes": ["medium"]}
+      "vehicle_part": {
+        "part": "tire",
+        "sizes": [
+          "medium"
+        ]
+      }
     },
     "veh_battery": {
-      "name": "Vehicle Battery", "short": "CAR BATT", "category": "vehicle", "w": 2, "h": 2, "weight": 16, "value": 320, "rarity": "uncommon",
+      "name": "Vehicle Battery",
+      "short": "CAR BATT",
+      "category": "vehicle",
+      "w": 2,
+      "h": 2,
+      "weight": 16,
+      "value": 320,
+      "rarity": "uncommon",
       "desc": "A 12 volt starter battery. It holds whatever charge it left its last car with.",
-      "vehicle_part": {"part": "battery", "sizes": ["small", "medium"]}
+      "vehicle_part": {
+        "part": "battery",
+        "sizes": [
+          "small",
+          "medium"
+        ]
+      }
     },
     "veh_engine": {
-      "name": "Petrol Engine", "short": "ENGINE", "category": "vehicle", "w": 4, "h": 3, "weight": 95, "value": 2400, "rarity": "rare",
+      "name": "Petrol Engine",
+      "short": "ENGINE",
+      "category": "vehicle",
+      "w": 4,
+      "h": 3,
+      "weight": 95,
+      "value": 2400,
+      "rarity": "rare",
       "desc": "A complete petrol engine. Two hands to carry and a garage to fit.",
       "bulky": true,
-      "vehicle_part": {"part": "engine", "sizes": ["medium"], "fuel": "gasoline"}
+      "vehicle_part": {
+        "part": "engine",
+        "sizes": [
+          "medium"
+        ],
+        "fuel": "gasoline"
+      }
     },
     "veh_transmission": {
-      "name": "Automatic Transmission", "short": "GEARBOX", "category": "vehicle", "w": 3, "h": 3, "weight": 60, "value": 1500, "rarity": "rare",
+      "name": "Automatic Transmission",
+      "short": "GEARBOX",
+      "category": "vehicle",
+      "w": 3,
+      "h": 3,
+      "weight": 60,
+      "value": 1500,
+      "rarity": "rare",
       "desc": "A complete automatic gearbox. Garage work.",
       "bulky": true,
-      "vehicle_part": {"part": "transmission", "sizes": ["medium"]}
+      "vehicle_part": {
+        "part": "transmission",
+        "sizes": [
+          "medium"
+        ]
+      }
     },
     "veh_radiator": {
-      "name": "Radiator", "short": "RADIATOR", "category": "vehicle", "w": 3, "h": 2, "weight": 7, "value": 300, "rarity": "uncommon",
+      "name": "Radiator",
+      "short": "RADIATOR",
+      "category": "vehicle",
+      "w": 3,
+      "h": 2,
+      "weight": 7,
+      "value": 300,
+      "rarity": "uncommon",
       "desc": "Engine cooling core and hoses. Garage work to fit, though a leak can be patched in the field.",
-      "vehicle_part": {"part": "radiator", "sizes": ["medium"]}
+      "vehicle_part": {
+        "part": "radiator",
+        "sizes": [
+          "medium"
+        ]
+      }
     },
     "veh_fuel_tank": {
-      "name": "Fuel Tank", "short": "TANK", "category": "vehicle", "w": 3, "h": 2, "weight": 14, "value": 340, "rarity": "uncommon",
+      "name": "Fuel Tank",
+      "short": "TANK",
+      "category": "vehicle",
+      "w": 3,
+      "h": 2,
+      "weight": 14,
+      "value": 340,
+      "rarity": "uncommon",
       "desc": "A steel fuel tank, drained. Garage work to fit.",
-      "vehicle_part": {"part": "fuel_tank", "sizes": ["medium"]}
+      "vehicle_part": {
+        "part": "fuel_tank",
+        "sizes": [
+          "medium"
+        ]
+      }
     },
     "veh_suspension": {
-      "name": "Strut Assembly", "short": "STRUT", "category": "vehicle", "w": 1, "h": 3, "weight": 9, "value": 260, "rarity": "uncommon",
+      "name": "Strut Assembly",
+      "short": "STRUT",
+      "category": "vehicle",
+      "w": 1,
+      "h": 3,
+      "weight": 9,
+      "value": 260,
+      "rarity": "uncommon",
       "desc": "Spring and damper for one corner. Garage work to fit.",
-      "vehicle_part": {"part": "suspension", "sizes": ["medium"]}
+      "vehicle_part": {
+        "part": "suspension",
+        "sizes": [
+          "medium"
+        ]
+      }
     },
     "veh_brakes": {
-      "name": "Brake Set", "short": "BRAKES", "category": "vehicle", "w": 2, "h": 2, "weight": 10, "value": 340, "rarity": "uncommon",
+      "name": "Brake Set",
+      "short": "BRAKES",
+      "category": "vehicle",
+      "w": 2,
+      "h": 2,
+      "weight": 10,
+      "value": 340,
+      "rarity": "uncommon",
       "desc": "Pads, discs and calipers. Garage work to fit.",
-      "vehicle_part": {"part": "brakes", "sizes": ["medium"]}
+      "vehicle_part": {
+        "part": "brakes",
+        "sizes": [
+          "medium"
+        ]
+      }
     },
     "veh_door": {
-      "name": "Utility Vehicle Door", "short": "DOOR", "category": "vehicle", "w": 3, "h": 3, "weight": 26, "value": 260, "rarity": "common",
+      "name": "Utility Vehicle Door",
+      "short": "DOOR",
+      "category": "vehicle",
+      "w": 3,
+      "h": 3,
+      "weight": 26,
+      "value": 260,
+      "rarity": "common",
       "desc": "A bare door for a boxy four-door. Garage work to hang.",
       "bulky": true,
-      "vehicle_part": {"part": "door", "sizes": ["medium"], "classes": ["utility"]}
+      "vehicle_part": {
+        "part": "door",
+        "sizes": [
+          "medium"
+        ],
+        "classes": [
+          "utility"
+        ]
+      }
     },
     "veh_window": {
-      "name": "Side Window", "short": "GLASS", "category": "vehicle", "w": 2, "h": 2, "weight": 4, "value": 140, "rarity": "common",
+      "name": "Side Window",
+      "short": "GLASS",
+      "category": "vehicle",
+      "w": 2,
+      "h": 2,
+      "weight": 4,
+      "value": 140,
+      "rarity": "common",
       "desc": "A pane of side glass wrapped in a blanket.",
-      "vehicle_part": {"part": "window"}
+      "vehicle_part": {
+        "part": "window"
+      }
     },
     "veh_headlight": {
-      "name": "Headlamp Unit", "short": "LAMP", "category": "vehicle", "w": 1, "h": 1, "weight": 1.2, "value": 120, "rarity": "common",
+      "name": "Headlamp Unit",
+      "short": "LAMP",
+      "category": "vehicle",
+      "w": 1,
+      "h": 1,
+      "weight": 1.2,
+      "value": 120,
+      "rarity": "common",
       "desc": "A sealed headlamp unit with its bulb.",
-      "vehicle_part": {"part": "headlight"}
+      "vehicle_part": {
+        "part": "headlight"
+      }
     },
     "fuel_gasoline": {
-      "name": "Jerrycan (Gasoline)", "short": "GAS CAN", "category": "vehicle", "w": 2, "h": 3, "weight": 4, "value": 220, "rarity": "uncommon",
+      "name": "Jerrycan (Gasoline)",
+      "short": "GAS CAN",
+      "category": "vehicle",
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 220,
+      "rarity": "uncommon",
       "desc": "A red twenty litre can of petrol.",
-      "fuel": {"type": "gasoline", "litres": 20}
+      "fuel": {
+        "type": "gasoline",
+        "litres": 20
+      }
     },
     "fuel_diesel": {
-      "name": "Jerrycan (Diesel)", "short": "DSL CAN", "category": "vehicle", "w": 2, "h": 3, "weight": 4, "value": 200, "rarity": "uncommon",
+      "name": "Jerrycan (Diesel)",
+      "short": "DSL CAN",
+      "category": "vehicle",
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 200,
+      "rarity": "uncommon",
       "desc": "A green twenty litre can of diesel. Petrol engines will not take it.",
-      "fuel": {"type": "diesel", "litres": 20}
+      "fuel": {
+        "type": "diesel",
+        "litres": 20
+      }
     },
     "tool_vehicle": {
-      "name": "Mechanic's Tool Roll", "short": "TOOLS", "category": "vehicle", "w": 3, "h": 1, "weight": 3.5, "value": 600, "rarity": "uncommon",
+      "name": "Mechanic's Tool Roll",
+      "short": "TOOLS",
+      "category": "vehicle",
+      "w": 3,
+      "h": 1,
+      "weight": 3.5,
+      "value": 600,
+      "rarity": "uncommon",
       "desc": "Sockets, spanners and a bottle jack. Needed for wheel changes and roadside repairs. Not used up."
     },
     "tool_recovery": {
-      "name": "Recovery Winch", "short": "WINCH", "category": "vehicle", "w": 2, "h": 2, "weight": 9, "value": 750, "rarity": "rare",
+      "name": "Recovery Winch",
+      "short": "WINCH",
+      "category": "vehicle",
+      "w": 2,
+      "h": 2,
+      "weight": 9,
+      "value": 750,
+      "rarity": "rare",
       "desc": "A hand winch, strap and ground anchor. Rights a rolled or hung-up vehicle. Not used up."
     },
     "key_collector_armory": {
-      "name": "Collector's Armory Key", "short": "ARM KEY", "category": "valuable", "w": 1, "h": 1, "weight": 0.05, "value": 3500, "rarity": "epic",
+      "name": "Collector's Armory Key",
+      "short": "ARM KEY",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 3500,
+      "rarity": "epic",
       "desc": "A heavy brass key on a loop of paracord. It opens the armory behind the Collector's office, and the armory's south door.",
-      "tags": ["key"]
+      "tags": [
+        "key"
+      ]
     },
     "key_eidolon_cache": {
-      "name": "Boardroom Key", "short": "BRD KEY", "category": "valuable", "w": 1, "h": 1, "weight": 0.05, "value": 2800, "rarity": "epic",
+      "name": "Boardroom Key",
+      "short": "BRD KEY",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 2800,
+      "rarity": "epic",
       "desc": "An executive access fob taken from the Eidolon HQ boardroom. Its label reads SUBSTRUCTURE - SECURITY CACHE.",
-      "tags": ["key"]
+      "tags": [
+        "key"
+      ]
     },
     "key_eidolon_security": {
-      "name": "Security Room Key", "short": "SEC KEY", "category": "valuable", "w": 1, "h": 1, "weight": 0.05, "value": 2200, "rarity": "rare",
+      "name": "Security Room Key",
+      "short": "SEC KEY",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 2200,
+      "rarity": "rare",
       "desc": "A keycard from the Security Operations ramp bay. It opens the substructure security room off the bottom lane.",
-      "tags": ["key"]
+      "tags": [
+        "key"
+      ]
     },
     "key_eidolon_proto": {
-      "name": "Prototype Room Key", "short": "PRO KEY", "category": "valuable", "w": 1, "h": 1, "weight": 0.05, "value": 2600, "rarity": "rare",
+      "name": "Prototype Room Key",
+      "short": "PRO KEY",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 2600,
+      "rarity": "rare",
       "desc": "A research-wing keycard from the R&D prototype hall. It opens the locked testing room off the substructure stair run.",
-      "tags": ["key"]
+      "tags": [
+        "key"
+      ]
     },
     "elec_radio_encrypted": {
-      "name": "Encrypted Radio", "short": "ENC RADIO", "category": "electronics", "w": 1, "h": 2, "weight": 0.9, "value": 2600, "rarity": "epic",
+      "name": "Encrypted Radio",
+      "short": "ENC RADIO",
+      "category": "electronics",
+      "w": 1,
+      "h": 2,
+      "weight": 0.9,
+      "value": 2600,
+      "rarity": "epic",
       "desc": "The Collector's command set, scrambled so nobody else can listen in. Whoever can read it pays well for it."
     },
     "val_collector_id": {
-      "name": "Collector's ID", "short": "ID", "category": "valuable", "w": 1, "h": 1, "weight": 0.05, "value": 4800, "rarity": "epic",
+      "name": "Collector's ID",
+      "short": "ID",
+      "category": "valuable",
+      "w": 1,
+      "h": 1,
+      "weight": 0.05,
+      "value": 4800,
+      "rarity": "epic",
       "desc": "A pair of tags cut from the Collector's own neck. Everything has a price, and this one is high."
+    },
+    "rocket_hr70": {
+      "name": "HR-70 Unguided Rocket",
+      "short": "HR-70",
+      "category": "vehicle",
+      "w": 4,
+      "h": 1,
+      "weight": 6.2,
+      "value": 380,
+      "rarity": "rare",
+      "desc": "A 70 mm folding-fin rocket with a blast-fragmentation warhead. Loads into an aircraft rocket pod on the ground. No guidance: it goes where the airframe points.",
+      "aircraft_store": {
+        "weapon": "rocket_pod"
+      }
+    },
+    "kit_airframe": {
+      "name": "Airframe Repair Kit",
+      "short": "AIR KIT",
+      "category": "vehicle",
+      "w": 2,
+      "h": 2,
+      "weight": 5.5,
+      "value": 900,
+      "rarity": "rare",
+      "desc": "Sheet patches, blind rivets, sealant and safety wire for skin and frame damage. One use mends part of an aircraft's damage in the field; the rest needs a hangar.",
+      "aircraft_repair": {
+        "heal": 180,
+        "max": 0.75,
+        "seconds": 12
+      }
     }
   }
 }

@@ -157,7 +157,7 @@ func update(open: float, dt: float, cam: Camera3D, normal_env: Environment) -> v
 	_set_imaging(thermal)
 	if thermal:
 		cam.cull_mask = (cam.cull_mask | ThermalSignature.PROXY_LAYER) & ~Zone.CHARACTER_LAYER
-		cam.environment = _thermal_env()
+		cam.environment = thermal_environment()
 		_update_t -= dt
 		if _update_t <= 0.0:
 			_update_t = 1.0 / maxf(1.0, float(cfg().get("update_hz", 10.0)) * float(_enhance().get("update_hz", 1.0)))
@@ -246,7 +246,7 @@ func _push(dt: float) -> void:
 
 ## A plain view for imaging: no sky, fog or screen-space effects, so the background stays far below
 ## the signature range and the proxies are the only thing that reads as heat.
-func _thermal_env() -> Environment:
+func thermal_environment() -> Environment:
 	if _env == null:
 		_env = Environment.new()
 		_env.background_mode = Environment.BG_COLOR

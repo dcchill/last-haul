@@ -24,14 +24,25 @@ var pack: InvGrid
 var version := 0
 
 ## A scav's starting kit from its seed: the same seed always gives the same look and items.
-static func roll(seed_value: int, weapon_id: String) -> ScavInventory:
+static func outfit(seed_value: int, redline: bool) -> ScavInventory:
 	var inv := ScavInventory.new()
-	inv.look = ScavModel.kind_for(seed_value)
-	var helmet_id := Helmet.roll(seed_value, inv.look)
-	if not helmet_id.is_empty():
-		inv.helmet = ItemStack.create(helmet_id)
-	for id in ScavGear.roll(seed_value, inv.look):
-		inv.gear.append(ScavGear.make(seed_value, id))
+	inv.look = Redline.look_for(seed_value) if redline else ScavModel.kind_for(seed_value)
+	if redline:
+		for id: String in Redline.OUTFITS[inv.look]:
+			if ItemDB.category(id) == "helmet":
+				inv.helmet = ItemStack.create(id)
+			else:
+				inv.gear.append(ScavGear.make(seed_value, id))
+	else:
+		var helmet_id := Helmet.roll(seed_value, inv.look)
+		if not helmet_id.is_empty():
+			inv.helmet = ItemStack.create(helmet_id)
+		for id in ScavGear.roll(seed_value, inv.look):
+			inv.gear.append(ScavGear.make(seed_value, id))
+	return inv
+
+static func roll(seed_value: int, weapon_id: String, redline := false) -> ScavInventory:
+	var inv := outfit(seed_value, redline)
 	inv._size_pack()
 	if weapon_id != "":
 		inv.weapon = ItemStack.create(weapon_id)
@@ -324,7 +335,7 @@ func take_from(source: InvGrid, scores: PackedFloat32Array, candidates: Array, m
 				source.remove(s)
 				spares.append(s)
 				took = true
-		elif k == Kind.HELMET and helmet == null:
+		elif k == Kind.HELMET and helmet == null and not Redline.OUTFITS.has(look):
 			source.remove(s)
 			helmet = s
 			took = true

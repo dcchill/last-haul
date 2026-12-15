@@ -79,10 +79,27 @@ static func create(wanted: String) -> ScavModel:
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.extra_cull_margin = 1.0
 		# The test model brings its own PBR maps, which the matte pass would strip.
-		if not tested and wanted != "overseer":
+		if Redline.OUTFITS.has(wanted):
+			if mi.name.begins_with("Item_"):
+				mi.free()
+				continue
+			if mi.name.begins_with("Under_"):
+				mi.hide()
+		elif not tested and wanted != "overseer":
 			InfectedModels._matte(mi, "survivor")
 	m._relax_targets()
 	return m
+
+## Each Redline piece is skinned to the same rig. Swap to the closed layer
+## beneath it when the corresponding stack leaves the corpse.
+func outfit_piece(id: String) -> Node3D:
+	if not Redline.OUTFITS.has(kind):
+		return null
+	var piece := find_child(id, true, false) as Node3D
+	var under := find_child("Under_" + id, true, false) as Node3D
+	if piece and under:
+		piece.visibility_changed.connect(func(): under.visible = not piece.visible)
+	return piece
 
 ## Bone poses set before entering the tree are not drawn, so they are applied here too.
 func _ready() -> void:

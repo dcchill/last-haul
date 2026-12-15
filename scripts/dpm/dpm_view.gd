@@ -31,7 +31,7 @@ func _ready() -> void:
 	chase.top_level = true
 	chase.near = 0.05
 	chase.far = player.camera.far
-	chase.cull_mask &= ~PlayerBody.FP_ONLY_LAYER
+	chase.cull_mask &= ~(PlayerBody.FP_ONLY_LAYER | ThermalSignature.PROXY_LAYER)
 	chase.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(chase)
 

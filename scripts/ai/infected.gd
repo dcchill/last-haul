@@ -670,8 +670,8 @@ func melee(damage: float, reach: float, bleed: float, exposure: float, knockback
 	var info := DamageInfo.melee(damage, strike, to_p.normalized(), self, bleed, exposure)
 	info.zone = "torso"
 	# Whoever is in a car is behind its shell: the blow lands on the car first.
-	if p is Player and (p as Player).vehicle != null:
-		(p as Player).vehicle.take_melee(info, self)
+	if p is Player and (p as Player).seated():
+		(p as Player).shell().take_melee(info, self)
 		Sfx.play_at("impact_metal", p.global_position + Vector3.UP, -2.0, 25.0)
 		return true
 	if p.has_method("apply_damage"):

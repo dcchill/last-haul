@@ -1,0 +1,99 @@
+extends RefCounted
+
+const Evidence := preload("res://scripts/lore/evidence.gd")
+const Sites := preload("res://scripts/lore/sites.gd")
+const Fieldwork := preload("res://scripts/lore/fieldwork.gd")
+const FieldTest := preload("res://tests/test_field_os.gd")
+var t
+
+func test_sites_and_imports() -> void:
+	var registry := Evidence.catalogue()
+	for id: String in registry:
+		var row: Dictionary = registry[id]
+		t.check(row.site in Sites.PLACEMENTS.get(row.zone, {}), id+" has a physical placement")
+		t.check(not RecordNote.RECORDS.has(id), id+" is independent of mission progress")
+		if row.kind == "radio":
+			t.check(Evidence.voiced(id), id+" has imported audio")
+			var take := load(Evidence.AUDIO % id) as AudioStreamOggVorbis
+			t.check(take != null and not take.loop and take.get_length() > 1, id+" non-looping take")
+	for map: String in Sites.PLACEMENTS:
+		var world := Zone.new()
+		if map == "woodlands":
+			for spec in Sites.PLACEMENTS[map].values():
+				world.landmarks[spec[2]] = Vector3.ZERO
+		Fieldwork.dress(world, map)
+		var collection := world.get_node("FieldRecords")
+		t.eq(collection.get_child_count(), Sites.PLACEMENTS[map].size(), map+" sites")
+		for station in collection.get_children():
+			var art := station.get_child(0)
+			t.check(art.has_node("PrintedEvidence"), station.site+" built artwork")
+			var display := art.get_node("PrintedEvidence") as MeshInstance3D
+			var papers := PackedStringArray()
+			for row in station.records:
+				if row.kind == "document":
+					papers.append(row.id)
+			t.eq(display.mesh.get_meta("documents"), papers, station.site+" matches physical print")
+			t.check(display.material_override.get_shader_parameter("artwork") != null, station.site+" imported stock")
+			t.check(not station.radio_ids.is_empty() and not papers.is_empty(), station.site+" recording and paper")
+		world.free()
+
+func test_spatial_and_manual_playback() -> void:
+	Profile.new_profile()
+	Profile.loadout = Loadout.new()
+	var pockets := Profile.loadout.pockets
+	for x in pockets.width:
+		t.check(pockets.place(ItemStack.create("med_bandage"), Vector2i(x, 0), false), "fill pockets")
+	t.check(pockets.find_space(ItemStack.create("med_bandage")).is_empty(), "no free cells")
+	var raid := FieldTest.FieldRaid.new()
+	raid.setup(Raid.roll_conditions(Profile.begin_raid(), [], "everglades"))
+	t.add_child(raid)
+	Fieldwork.dress(raid.zone, "everglades")
+	Fieldwork.connect_player(raid, raid.zone)
+	var device := Evidence.receiver()
+	var station := raid.zone.get_node("FieldRecords/Evidence_visitor")
+	var id: String = station.radio_ids[0]
+	var before: Dictionary = Profile.loadout.to_dict()
+	var subtitles: bool = Game.settings.radio_subtitles
+	var volume: float = Game.settings.radio_volume
+	Game.settings.radio_subtitles = true
+	raid.player.position = station.position + Vector3.BACK * 3
+	await t.get_tree().physics_frame
+	device._physics_process(.5)
+	t.eq(Evidence.current(), id, "walk into range for public recording")
+	t.eq(device.strip.caption, Evidence.record(id).body, "spatial transcript")
+	t.check(device.spatial.playing and not device.archive.playing, "one physical receiver")
+	t.check(Evidence.discovered().is_empty(), "overhearing a transmission grants no copy")
+	raid.player.position += Vector3.BACK * 20
+	device._physics_process(.5)
+	t.eq(Evidence.current(), "", "out of range stops the recording")
+	raid.player.position = station.position + Vector3.BACK * 2
+	device._physics_process(30)
+	t.eq(Evidence.current(), "", "no unsolicited repeat on returning")
+	station.interact(raid.player)
+	station.interact(raid.player)
+	t.eq(Evidence.discovered().size(), station.records.size(), "rapid inspection is idempotent")
+	t.eq(Profile.loadout.to_dict(), before, "field copies take no inventory cells")
+	t.check(raid.pending_discoveries.is_empty(), "no extraction or objective changes")
+	Evidence.play(id)
+	t.check(device.archive.playing and not device.spatial.playing, "manual replay")
+	Game.settings.radio_volume = .25
+	Game.settings_changed.emit()
+	t.check(is_equal_approx(device.archive.volume_db, linear_to_db(.25) - 4.0), "radio volume follows settings")
+	raid.receiver().active = {"id": "priority"}
+	device._physics_process(.01)
+	t.eq(Evidence.current(), "", "existing mission audio preempts field audio")
+	raid.radio.active.clear()
+	Evidence.play(id)
+	device._combat()
+	t.eq(Evidence.current(), "", "combat takes priority")
+	Game.settings.radio_volume = volume
+	Game.settings.radio_subtitles = subtitles
+	Game.settings_changed.emit()
+	Evidence.play(id)
+	raid.headless_test = true
+	raid.abandon()
+	t.eq(Evidence.current(), "", "abandonment stops even a manually replayed transmission")
+	Profile.apply_raid_result(raid.get_meta("result"))
+	t.check(id in Evidence.discovered(), "field copies survive abandonment")
+	raid.free()
+	t.eq(Evidence.receiver(), null, "receiver released on map exit")

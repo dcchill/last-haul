@@ -89,3 +89,25 @@ At 1,000 visible the number of manager obstruction rays fell from 100,000 to 6,8
 The 1080p frame target was already missed by the baseline. Full raids and the dedicated field encounter show that crowd cost is workload dependent. Inspect path counts, simulated queue latency in seconds, rays, per-tier steering counts, pool growth, changes, voices, ragdolls, startup and texture bytes in the JSON lines. Counters on the manager span its lifetime except where the sweep resets them. The sweep isolates distance rendering. The field fixture covers close contact. Neither covers sustained driving through 1,000 close attackers, a mass doorway jam or prolonged offscreen combat.
 
 Prioritize spreading grid rebuilds and connectivity probes across ticks, reducing far transform and query cost, measuring the skin and collision costs separately, and testing predictive warmup through abrupt camera changes. Reprofile on a quiet host before selecting any native kernel. There is no new binary dependency.
+
+## Incremental grid and native steering
+
+Two headless comparisons on the i7-13700H alternated the previous and updated populations within each tick, swapping execution order each tick. Each used the [logic fixture](../../tools/drifters/logic.gd) placement, seed 89, 1,000 IDs, 60 warm and 300 timed ticks. The comparison used the director's 12-tick group and 36-tick contact schedules for each revision, including the old rebuild after unions. The regular logic fixture retains its historical 15-tick stress cadence. The update used the debug Windows extension. Values are elapsed milliseconds per tick for population logic alone. All twelve populations conserved their IDs.
+
+| Active at 20 Hz | Previous mean | Updated mean | Previous p95 | Updated p95 |
+|---|---|---|---|---|
+| 50 | 1.47 / 0.65 | 0.81 / 0.32 | 4.72 / 2.15 | 2.09 / 1.07 |
+| 500 | 5.66 / 1.84 | 2.56 / 0.70 | 9.71 / 3.25 | 5.51 / 1.37 |
+| 1,000 | 19.47 / 3.46 | 7.91 / 1.17 | 40.13 / 5.38 | 18.73 / 1.97 |
+
+Other Godot processes were running and machine load varied substantially. Read each column in run order. The paired differences include scheduling changes and C++ together. This test excludes the director's world queries, animation, physics and rendering. The [field fixture](../../tools/drifters/field.gd) separately checked that a standard body advances four aligned steps per sweep at 60 Hz and a stationary body skips movement queries.
+
+The [rendered sweep](measurements/native_grid.jsonl) used the 720p Iris Xe setup above. All 30 trials used the native grid, preserved the population and matched the requested visible count. The new sweeps counter accumulates across trials for each population size. Rays and steers reset after warmup. These tests exercise simplified bodies and abstract records. They do not measure the standard body's four-step interpolation.
+
+| Visible of 1,000 | Manager mean | Manager p95 | GPU mean | Frame mean | Frame p95 |
+|---|---|---|---|---|---|
+| 50 | 2.16 / 2.33 | 3.33 / 3.30 | 19.78 / 20.56 | 20.37 / 22.45 | 25.91 / 30.93 |
+| 500 | 4.91 / 4.96 | 6.61 / 7.53 | 23.58 / 22.53 | 24.71 / 25.49 | 29.84 / 29.57 |
+| 1,000 | 7.65 / 8.07 | 11.59 / 11.52 | 26.78 / 26.52 | 29.53 / 29.63 | 34.01 / 34.76 |
+
+At 1,000 visible the manager remains well above 1.67 ms. GPU time alone exceeds 16.67 ms. The historical sweep ran under different load, so these samples do not establish a whole-frame speedup.

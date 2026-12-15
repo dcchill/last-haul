@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Single input owner for raid and bunker. Existing loot and vehicle callers use open_grid.
 const Store := preload("res://scripts/field_os/store.gd")
+const Evidence := preload("res://scripts/lore/evidence.gd")
 const KEYS := {"inventory": "Inventory", "map": "Navigation", "field_medical": "Medical", "field_operations": "Operations"}
 var svc := preload("res://scripts/field_os/service.gd").new()
 var mode := "raid"
@@ -67,6 +68,9 @@ func can_open() -> bool:
 		return false
 	if hub and hub.build_mode and hub.build_mode.active:
 		return false
+	# The pilot keeps both hands on the controls until the aircraft sits still on the ground.
+	if player.aircraft != null and player.piloting():
+		return player.aircraft.grounded() and player.aircraft.speed_mps() < 0.3
 	return player.vehicle == null or player.seat_id != "driver" or player.vehicle.speed_kmh() < 0.1
 
 func open(app := "") -> bool:
@@ -77,7 +81,7 @@ func open(app := "") -> bool:
 		_show_default()
 	if not is_open:
 		_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-		_seat_view = player.vehicle_view
+		_seat_view = player.seat_view()
 		_third = _seat_view.third_person if _seat_view else player.view.third_person
 		if _seat_view:
 			_seat_view.third_person = false
@@ -95,6 +99,16 @@ func open(app := "") -> bool:
 			raid.hud.hide()
 	shell.activate(app if app != "" else svc.data.prefs.last)
 	return true
+
+## A world inspection uses the same physical reader, camera and exit path as a revisit.
+func open_evidence(id: String) -> bool:
+	if player.ui_open or not can_open() or id not in Evidence.discovered():
+		return false
+	_init_screen()
+	var guide: Dictionary = shell.memory.get_or_add("Field Guide", {})
+	guide.records = true
+	guide.record = id
+	return open("Field Guide")
 
 func open_with_container(c: LootContainer) -> void:
 	open_grid(c.grid, c.label, c)
@@ -162,7 +176,7 @@ func _restore() -> void:
 		device.sleep()
 	if is_instance_valid(_seat_view):
 		_seat_view.third_person = _third
-	elif not player.dead and not player.vehicle:
+	elif not player.dead and not player.seated():
 		player.view.set_third_person(_third)
 	player.tablet_active = false
 	player.tablet_typing = false
@@ -301,7 +315,7 @@ func _process(dt: float) -> void:
 	svc.tick(dt)
 	if not player.tablet_active:
 		return
-	if not can_open() or player.vehicle_view != _seat_view:
+	if not can_open() or player.seat_view() != _seat_view:
 		abort()
 		return
 	if not _target_valid():

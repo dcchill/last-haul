@@ -44,6 +44,26 @@ const DISTRICTS := [
 	{"rect": Rect2(-213, 187, 426, 251), "mood": "swamp"},
 ]
 
+## The first published map may still lack the western river tiles. Probe a
+## polygon inside each nonempty tile before the raid caches this iteration.
+func routes_ready(map: RID, regions: Array) -> bool:
+	for region: NavigationRegion3D in regions:
+		var mesh := region.navigation_mesh
+		var count := mesh.get_polygon_count()
+		if count == 0:
+			continue
+		if NavigationServer3D.region_get_iteration_id(region.get_rid()) == 0:
+			return false
+		var vertices := mesh.get_vertices()
+		var face := mesh.get_polygon(count >> 1)
+		var center := Vector3.ZERO
+		for index in face:
+			center += vertices[index]
+		var point := region.to_global(center / face.size())
+		if NavigationServer3D.map_get_closest_point(map, point).distance_to(point) > 1.0:
+			return false
+	return true
+
 static func insertion_title(id: String) -> String:
 	for ins in INSERTIONS:
 		if ins.id == id:

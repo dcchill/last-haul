@@ -91,6 +91,7 @@ const SQUAD_SHARE_DELAY_S := 0.6
 enum MapState { ACTIVE, FROZEN, EXPERIMENTAL }
 const PRIMARY_ZONE := "everglades"
 const WHITEOUT := preload("res://scripts/world/whiteout/manifest.gd")
+const Fieldwork := preload("res://scripts/lore/fieldwork.gd")
 const ZONE_STATES := {
 	"perimeter": MapState.FROZEN,
 	"everglades": MapState.ACTIVE,
@@ -162,6 +163,7 @@ func _ready() -> void:
 	add_child(zone)
 	zone.rare_loot_mult = Profile.character.mod("rare_loot_mult")
 	zone.build(rng, conditions)
+	Fieldwork.dress(zone, zone_id)
 	await _stage(LOAD_CLIMATE, "Reading the weather")
 	if not is_inside_tree():
 		return
@@ -403,6 +405,7 @@ func _on_nav_ready() -> void:
 	var map := get_world_3d().navigation_map
 	var it0 := NavigationServer3D.map_get_iteration_id(map)
 	var probe := zone.player_spawn.origin
+	var checked_coast := -1
 	# A sync of the full map takes several seconds, so limit by time, not by frames.
 	var sync_t0 := Time.get_ticks_msec()
 	while true:
@@ -412,9 +415,16 @@ func _on_nav_ready() -> void:
 		# The sync reports no progress, so approach the next stage without reaching it.
 		var waited := (Time.get_ticks_msec() - sync_t0) / 1000.0
 		load_progress.emit(lerpf(LOAD_SYNC, LOAD_SPAWN, 1.0 - exp(-waited / 4.0)), "Linking routes")
-		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 2.0:
-			# On Borealis a map iteration can still be missing distant tiles.
-			if conditions.get("zone") != "whiteout" or zone.routes_ready(map, nav_regions):
+		var iteration := NavigationServer3D.map_get_iteration_id(map)
+		if iteration > it0 + 1 and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 2.0:
+			# A valid spawn can precede the last batch of distant tiles.
+			# Only probe the coast once per published navigation snapshot.
+			if zone is ZoneEverglades:
+				if checked_coast != iteration:
+					checked_coast = iteration
+					if zone.routes_ready(map, nav_regions):
+						break
+			elif conditions.get("zone") != "whiteout" or zone.routes_ready(map, nav_regions):
 				break
 		if Time.get_ticks_msec() - sync_t0 > NAV_SYNC_TIMEOUT_MS:
 			push_warning("Navigation did not sync at the spawn in time; paths may fail.")
@@ -470,13 +480,14 @@ func _spawn_player() -> void:
 		inventory_ui = load("res://scripts/ui/inventory_screen.gd").new()
 		inventory_ui.mode = "raid"
 		add_child(inventory_ui)
+		Fieldwork.connect_player(self, zone)
 		Game.set_mouse_captured(true)
 
 func _spawn_infected() -> void:
 	var mult: float = POPULATION.get(conditions.get("population", "medium"), 1.0)
 	for sp in zone.enemy_spawns:
 		var kinds: Array = sp.kinds
-		var chance: float = clampf(float(sp.chance) * (1.0 if kinds == ["scavenger"] or kinds == ["collector"] else mult), 0.0, 1.0)
+		var chance: float = clampf(float(sp.chance) * (1.0 if kinds == ["scavenger"] or kinds == ["collector"] or kinds == [Redline.FACTION] else mult), 0.0, 1.0)
 		if rng.randf() > chance:
 			continue
 		var k: String = kinds[rng.randi() % kinds.size()]
@@ -485,7 +496,9 @@ func _spawn_infected() -> void:
 			# retain their old chance/identity with this seed.
 			rng.randf()
 			continue
-		if k == "scavenger":
+		if k == Redline.FACTION:
+			_spawn_redline(sp)
+		elif k == "scavenger":
 			if _scav_director():
 				scav_director.add_spawn(sp)
 			else:
@@ -498,6 +511,8 @@ func _spawn_infected() -> void:
 			var actor := spawn_infected(k, sp.pos, sp.patrol, sp.rest, sp.territory)
 			if actor and sp.get("hibernant",false):
 				zone.population.adapt(actor)
+	for sp in Redline.patrol(self):
+		_spawn_redline(sp)
 	if scav_director:
 		scav_director.prime()
 	if conditions.get("population","medium") != "none":
@@ -541,6 +556,14 @@ func spawn_infected(k: String, pos: Vector3, patrol: Array = [], rest := false, 
 	infected.append(e)
 	return e
 
+func _spawn_redline(spawn: Dictionary) -> void:
+	var sp := spawn.duplicate()
+	sp.faction = Redline.FACTION
+	if _scav_director():
+		scav_director.add_spawn(sp)
+	else:
+		spawn_legacy_scavenger(sp)
+
 ## An ordinary scav with a body, now. With the native simulation it is a record like any
 ## other, made physical at once; without it, a legacy Scavenger.
 func spawn_scavenger(spawn: Dictionary) -> Scavenger:
@@ -562,7 +585,8 @@ func spawn_legacy_scavenger(spawn: Dictionary) -> Scavenger:
 		return null
 	var e := Scavenger.new()
 	e.name = "Scavenger_%d" % scavengers.size()
-	e.setup(self, _on_navmesh(spawn), options[rng.randi_range(0, options.size() - 1)], rng.randi())
+	var rolls: RandomNumberGenerator = spawn.get("loadout_rng", rng)
+	e.setup(self, _on_navmesh(spawn), options[rolls.randi_range(0, options.size() - 1)], rolls.randi())
 	add_child(e)
 	scavengers.append(e)
 	return e
@@ -614,6 +638,8 @@ func is_valid_combatant(actor: Object) -> bool:
 		return actor.state != Infected.S.DEAD
 	if actor is Scavenger:
 		return actor.state != Scavenger.S.DEAD
+	if actor is Aircraft:
+		return not actor.wrecked and _faction(actor) != ""
 	return false
 
 func are_hostile(a: Object, b: Object) -> bool:
@@ -654,6 +680,9 @@ func _faction(actor: Object) -> String:
 		return "infected"
 	if actor is Scavenger:
 		return actor.get_meta("faction","scavenger")
+	if actor is Aircraft:
+		var a := actor as Aircraft
+		return "player" if a.pilot() is Player else a.faction
 	return ""
 
 ## Records a squad's target as a stored position, not a live actor. The entry expires
@@ -718,6 +747,8 @@ func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
 		drifters.encounters.emit_at(e.global_position,16,"corpse",e)
 	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
 	var entry := "Eidolon Security / Overseer" if e.kind == "overseer" else "Infected / " + e.kind.capitalize()
+	if e.kind == Redline.FACTION:
+		entry = "Redline / Redline Operative"
 	Profile.tablet.guide[entry] = "Encounter confirmed in " + zone.display_name
 	if e.squad_id != "":
 		var times: Array = _squad_deaths.get(e.squad_id, [])
@@ -944,6 +975,8 @@ func build_result(outcome: String, where: String) -> Dictionary:
 	}
 
 func _finish(outcome: String, where: String) -> void:
+	if has_node("FieldReceiver"):
+		get_node("FieldReceiver").stop()
 	if inventory_ui:
 		inventory_ui.abort()
 	finished = true

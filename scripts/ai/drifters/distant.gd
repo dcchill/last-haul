@@ -59,6 +59,7 @@ func bind(p: Pop, i: int) -> void:
 	destination = global_position
 	remaining = 0
 	_facing = p.heading[i]
+	visual.rotation.y = _facing
 	refresh(p,.01)
 	reset_physics_interpolation()
 
@@ -68,11 +69,15 @@ func refresh(p: Pop, dt: float) -> void:
 	if remaining>0:
 		p.pos[slot] = p.pos[slot].lerp(destination,minf(1.0,dt/remaining))
 		remaining -= dt
-	global_position = p.pos[slot]
-	velocity = p.vel[slot]
-	_move_speed = velocity.length()
-	_facing = lerp_angle(_facing,p.heading[slot],minf(1,dt*7))
-	visual.rotation.y = _facing
+	if global_position!=p.pos[slot]:
+		global_position = p.pos[slot]
+	if velocity!=p.vel[slot] or _last_speed<0:
+		velocity = p.vel[slot]
+		_move_speed = velocity.length()
+	var turn := angle_difference(_facing,p.heading[slot])
+	if absf(turn)>.0001:
+		_facing += turn*minf(1,dt*7)
+		visual.rotation.y = _facing
 	if absf(_move_speed-_last_speed)>.25:
 		_last_speed = _move_speed
 		visual.set_instance_shader_parameter("gait",Vector4(4.7+phase*.2,phase,minf(1.0,_move_speed),phase))

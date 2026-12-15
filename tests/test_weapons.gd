@@ -192,7 +192,15 @@ func test_ak47_parts() -> void:
 	for mi: MeshInstance3D in assembled.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			assembled_tris += mi.mesh.surface_get_array_index_len(i) / 3
-	t.eq(assembled_tris, tris, "factory AK has no missing or duplicated groups")
+	# Only the standalone export retains the supplied wooden fore-end.
+	var replacement := WeaponModels.build_part("attachments", "ak47/wooden_handguard")
+	var replacement_tris := 0
+	for mi: MeshInstance3D in replacement.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			replacement_tris += mi.mesh.surface_get_array_index_len(i) / 3
+	replacement.free()
+	t.check(assembled.has_node("Part_handguard") and replacement_tris > 0, "factory AK uses new wood")
+	t.eq(assembled_tris, tris - 1729 + replacement_tris, "factory AK replaces exactly one original handguard")
 	assembled.free()
 	for name in ["bakelite", "hardwood", "blued steel"]:
 		t.check(mats.keys().any(func(material_name: String) -> bool: return material_name.contains(name)),
@@ -353,9 +361,38 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet", "smg_vektor_m45"]
+const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet", "smg_vektor_m45"]
 ## Built from swappable parts, so they have no fixed stats to record.
-const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_parallax"]
+const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax"]
+
+func test_mcx_assembly() -> void:
+	var stack := ItemStack.create("rifle_mcx")
+	t.check(stack.parts.is_empty(), "MCX starts with no accessories")
+	var grid := InvGrid.new(8, 8)
+	for id in ["part_red_dot_micro", "part_supp_military"]:
+		var accessory := ItemStack.create(id)
+		grid.add_auto(accessory)
+		t.eq(WeaponParts.fit(stack, accessory, [grid]), "", "MCX accepts " + id)
+	var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(stack.to_dict())))
+	t.eq(restored.parts.optic.id, "part_red_dot_micro", "MCX saves an optional optic")
+	t.eq(restored.parts.muzzle.id, "part_supp_military", "MCX saves an optional suppressor")
+	var fitted := WeaponModels.build_stack(restored)
+	t.check(fitted.has_node("Optic/ScopeLens"), "MCX uses the catalog optic")
+	var fitted_meshes := fitted.get_node("Body").get_children().map(func(node): return node.mesh)
+	for slot in ["optic", "muzzle"]:
+		t.eq(WeaponParts.remove(restored, slot, [grid]), "", "MCX can remove " + slot)
+	var bare := WeaponModels.build_stack(restored)
+	t.check(not bare.has_node("Optic"), "no baked-in optic")
+	t.check(bare.get_node("Muzzle").position.z > fitted.get_node("Muzzle").position.z, "MCX restores the default marker")
+	t.eq(bare.get_node("Body").get_child_count(), 2, "MCX restores the bare exterior")
+	var shared := bare.get_node("Body").get_children().filter(func(node): return node.mesh in fitted_meshes)
+	t.eq(shared.size(), 1, "the removable accessory replaces only the original trim")
+	for group in ["Mag", "Action", "Trigger"]:
+		t.eq(bare.get_node(group).get_child_count(), 1, "MCX animates " + group)
+	for mi: MeshInstance3D in bare.find_children("*", "MeshInstance3D", true, false):
+		t.check(_has_packed_finish(mi.get_active_material(0), mi.mesh, 0), "MCX retains its packed finish")
+	bare.free()
+	fitted.free()
 
 func test_roster() -> void:
 	var ids: Array = ItemDB.items.keys().filter(func(id): return ItemDB.items[id].has("weapon"))

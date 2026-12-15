@@ -93,6 +93,8 @@ static func visual_bounds(model: Node3D) -> AABB:
 static func build_stack(s: ItemStack) -> Node3D:
 	var id := s.id
 	var d := ItemDB.get_def(id)
+	if id.contains("_redline"):
+		return _redline_item(id, false)
 	if id=="helmet_overseer":
 		var command := _command_shell()
 		command.position.y = -visual_bounds(command).position.y
@@ -159,9 +161,50 @@ static func _glb_model(path: String) -> Node3D:
 	root.add_child(model)
 	return root
 
+## The lined, detached copies share the original PBR atlas. Keep their rest
+## offsets so a player's carrier, rig and backpack still fit together.
+static var _redline_meshes := {}
+
+static func _redline_item(id: String, worn: bool) -> Node3D:
+	var root := Node3D.new()
+	if not _redline_meshes.has(id):
+		var scene := load(ScavModel.PATH % Redline.outfit_for(id)) as PackedScene
+		var outfit := scene.instantiate()
+		var piece := outfit.find_child("Item_" + id, true, false) as MeshInstance3D
+		_redline_meshes[id] = piece.mesh
+		outfit.free()
+	var model := MeshInstance3D.new()
+	model.mesh = _redline_meshes[id]
+	root.add_child(model)
+	if worn:
+		model.rotation.y = PI
+		model.position.y = -1.566 if id == "helmet_redline" else -ScavGear.AUTHORED_CHEST
+	else:
+		if id == "bag_redline":
+			model.rotation.y = PI
+		var box := visual_bounds(root)
+		model.position = Vector3(-box.get_center().x, -box.position.y, -box.get_center().z)
+	return root
+
 ## A helmet for a head bone, origin at the bone in body space (forward is -Z), strap kept.
 static func worn_helmet(id: String) -> Node3D:
+	if id == "helmet_redline":
+		return _redline_item(id, true)
 	var holder := Node3D.new()
+	if id == "helmet_haha":
+		var visor := _product(id)
+		visor.rotation.y = PI
+		# Fit the crown and keep the curved lens clear of the survivor's nose.
+		visor.scale = Vector3(0.78, 0.86, 0.81)
+		visor.position = Vector3(0, 0.028, -0.043)
+		var strap := _product("helmet_haha_strap")
+		strap.name = "Strap"
+		# Lengthen the harness about its attachment so it still cups the chin.
+		strap.scale = Vector3(1.02, 1.46, 1.0)
+		strap.position.y = -0.095 * strap.scale.y
+		visor.add_child(strap)
+		holder.add_child(visor)
+		return holder
 	if id=="helmet_overseer":
 		var command := _command_shell()
 		command.rotation.y = PI
@@ -201,10 +244,14 @@ static func _command_shell() -> Node3D:
 	return root
 
 static func has_worn_gear(id: String) -> bool:
+	if id.contains("_redline"):
+		return ItemDB.category(id) in ["armor", "rig", "backpack"]
 	return id in WORN_GEAR or id in ["bag_hiker","bag_sling","bag_frame","bag_collector","armor_soft","armor_plate"]
 
 ## A piece of scav gear for a chest bone, origin at the bone in body space (forward is -Z).
 static func worn_gear(id: String) -> Node3D:
+	if id.contains("_redline"):
+		return _redline_item(id, true)
 	var holder := Node3D.new()
 	if id not in WORN_GEAR:
 		var product := build(id)

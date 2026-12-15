@@ -12,7 +12,7 @@ const FAMILIES := {
 	"pistol": {"name": "Handguns", "weapons": ["pistol_p9"]},
 	"smg": {"name": "Submachine guns", "weapons": ["smg_hornet", "smg_vektor_m45"]},
 	"shotgun": {"name": "Shotguns", "weapons": ["shotgun_farmhand"]},
-	"rifle": {"name": "Rifles", "weapons": ["rifle_ak47", "rifle_rem700", "rifle_m4_carbine", "rifle_m16_service", "rifle_parallax"]},
+	"rifle": {"name": "Rifles", "weapons": ["rifle_ak47", "rifle_rem700", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "rifle_parallax"]},
 }
 
 static var _data: Dictionary = {}

@@ -9,21 +9,46 @@ const GRAVITY := 9.8
 const MAX_LIFE := 2.5
 const MASK := 1 | (1 << 3) | (1 << 6)
 
+## Tracer cross-section: the core and its glow sleeve, in metres at close range.
+const TRACER_CORE := 0.022
+const TRACER_GLOW := 0.075
+## Minimum on-screen width: cross-section grows with camera distance (m per m)
+## so a distant streak stays a few pixels wide instead of vanishing.
+const TRACER_MIN_ANGLE := 0.0035
+const TRACER_MAX_LEN := 9.0
+
 var _projectiles: Array = []
 var _tracer_mesh: Mesh
+var _tracer_glow: Mesh
 
 func _ready() -> void:
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.012, 0.012, 1.0)
+	bm.size = Vector3(TRACER_CORE, TRACER_CORE, 1.0)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1.0, 0.85, 0.55, 0.65)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(1.0, 0.93, 0.72, 1.0)
 	m.emission_enabled = true
-	m.emission = Color(1.0, 0.8, 0.4)
-	m.emission_energy_multiplier = 2.0
+	m.emission = Color(1.0, 0.82, 0.45)
+	m.emission_energy_multiplier = 6.0
+	m.disable_fog = true
 	bm.material = m
 	_tracer_mesh = bm
+	# Additive sleeve around the core: reads as a hot glowing streak even
+	# without scene glow, and against bright sky.
+	var gm := BoxMesh.new()
+	gm.size = Vector3(TRACER_GLOW, TRACER_GLOW, 1.0)
+	var g := StandardMaterial3D.new()
+	g.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	g.albedo_color = Color(1.0, 0.6, 0.22, 0.45)
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	g.cull_mode = BaseMaterial3D.CULL_DISABLED
+	g.emission_enabled = true
+	g.emission = Color(1.0, 0.55, 0.2)
+	g.emission_energy_multiplier = 3.0
+	g.disable_fog = true
+	gm.material = g
+	_tracer_glow = gm
 
 ## Spawns a projectile. `origin` is the aim point (eye); `visual_from` is the muzzle.
 func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, shooter: Node, visual_from: Vector3, tracer := true, headshot := false, no_damage := false) -> void:
@@ -41,6 +66,10 @@ func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, sh
 		# Hidden until the first simulation step places it; an unoriented box
 		# would otherwise render for a frame lying along world Z (sideways).
 		t.visible = false
+		var glow := MeshInstance3D.new()
+		glow.mesh = _tracer_glow
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		t.add_child(glow)
 		add_child(t)
 		t.global_transform = _tracer_xform(visual_from, visual_from + dir * 0.05)
 		p.tracer = t
@@ -70,6 +99,8 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		excl.append(p.shooter.get_rid())
 	if p.shooter is Player and (p.shooter as Player).vehicle != null:
 		excl.append((p.shooter as Player).vehicle.get_rid())
+	if p.shooter is Player and (p.shooter as Player).aircraft != null:
+		excl.append((p.shooter as Player).aircraft.get_rid())
 	var guard := 0
 	while guard < 4:
 		guard += 1
@@ -115,7 +146,7 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		p.vis_off = p.vis_off * maxf(0.0, 1.0 - dt * 12.0)
 		var head: Vector3 = to + p.vis_off
 		var vdir: Vector3 = p.vel.normalized()
-		var length := clampf(p.vel.length() * dt * 1.4, 0.5, 6.0)
+		var length := clampf(p.vel.length() * dt * 2.0, 0.8, TRACER_MAX_LEN)
 		var tail: Vector3 = head - vdir * length
 		# Never extend the streak back past the muzzle: early on it spans
 		# muzzle -> head, so it visibly leaves the barrel along the shot.
@@ -131,7 +162,13 @@ func _tracer_xform(tail: Vector3, head: Vector3) -> Transform3D:
 	var d := head - tail
 	var n := d.normalized()
 	var up := Vector3.UP if absf(n.y) < 0.99 else Vector3.RIGHT
-	var b := Basis.looking_at(n, up) * Basis.from_scale(Vector3(1, 1, d.length()))
+	# Widen with distance from the camera so far streaks keep a visible width.
+	var w := 1.0
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null:
+		var far := cam.global_position.distance_to((tail + head) * 0.5)
+		w = maxf(1.0, far * TRACER_MIN_ANGLE / TRACER_CORE)
+	var b := Basis.looking_at(n, up) * Basis.from_scale(Vector3(w, w, d.length()))
 	return Transform3D(b, (tail + head) * 0.5)
 
 func _falloff_mult(p: Dictionary) -> float:

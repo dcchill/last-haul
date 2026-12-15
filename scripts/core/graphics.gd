@@ -10,18 +10,23 @@ const SUN_GROUP := &"graphics_sun"
 
 ## The defaults match the game's authored look ("High").
 const DEFAULTS := {
-	"vsync": true, "fps_limit": 0, "aa": 0,
+	"vsync": true, "fps_limit": 0, "fps_background": 0, "aa": 0,
 	"sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true,
+	"lamp_shadows": 2, "vegetation": 2, "lod": 2, "aniso": 2, "haze_quality": 2,
 	"dkrp_kuwahara": true, "dkrp_kuwahara_strength": 1.0,
 	"dkrp_dither": true, "dkrp_dither_strength": 1.0,
 }
 ## "haze" and "render_scale" are in here too, but their defaults live with the other
 ## Game.settings. Lower presets render below native scale and upscale with FSR.
 const PRESETS := {
-	"Low": {"aa": 0, "sdfgi": 0, "ssao": 0, "ssil": 0, "ssr": 0, "shadows": 0, "bloom": true, "haze": false, "render_scale": 0.67},
-	"Medium": {"aa": 0, "sdfgi": 0, "ssao": 1, "ssil": 0, "ssr": 0, "shadows": 1, "bloom": true, "haze": true, "render_scale": 0.77},
-	"High": {"aa": 0, "sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true, "haze": true, "render_scale": 1.0},
-	"Ultra": {"aa": 3, "sdfgi": 2, "ssao": 3, "ssil": 2, "ssr": 2, "shadows": 3, "bloom": true, "haze": true, "render_scale": 1.0},
+	"Low": {"aa": 0, "sdfgi": 0, "ssao": 0, "ssil": 0, "ssr": 0, "shadows": 0, "bloom": true, "haze": false, "render_scale": 0.67,
+		"lamp_shadows": 0, "vegetation": 0, "lod": 0, "aniso": 1, "haze_quality": 0},
+	"Medium": {"aa": 0, "sdfgi": 0, "ssao": 1, "ssil": 0, "ssr": 0, "shadows": 1, "bloom": true, "haze": true, "render_scale": 0.77,
+		"lamp_shadows": 1, "vegetation": 1, "lod": 1, "aniso": 2, "haze_quality": 1},
+	"High": {"aa": 0, "sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true, "haze": true, "render_scale": 1.0,
+		"lamp_shadows": 2, "vegetation": 2, "lod": 2, "aniso": 2, "haze_quality": 2},
+	"Ultra": {"aa": 3, "sdfgi": 2, "ssao": 3, "ssil": 2, "ssr": 2, "shadows": 3, "bloom": true, "haze": true, "render_scale": 1.0,
+		"lamp_shadows": 3, "vegetation": 3, "lod": 3, "aniso": 4, "haze_quality": 3},
 }
 
 ## Per shadow level: sun atlas, lamp atlas, sun range in metres, filter.
@@ -31,6 +36,18 @@ const SHADOWS := [
 	[4096, 4096, 140.0, RenderingServer.SHADOW_QUALITY_SOFT_LOW],
 	[8192, 4096, 200.0, RenderingServer.SHADOW_QUALITY_SOFT_HIGH],
 ]
+## Per lamp_shadows level: how far from the camera a lamp's shadow starts to fade, in
+## metres. Past it plus LAMP_FADE the shadow map is not rendered at all, which is where
+## most of the cost of many shadowed lamps goes. The light itself stays.
+const LAMP_SHADOW_RANGE := [15.0, 30.0, 50.0, 90.0]
+const LAMP_FADE := 10.0
+## Lamps never fade out by distance themselves; only their shadows do.
+const LAMP_FAR := 4096.0
+const LAMP_GROUP := &"graphics_lamp"
+## Per lod level: Viewport.mesh_lod_threshold. Higher picks coarser LODs of imported meshes sooner.
+const LOD_THRESHOLD := [4.0, 2.0, 1.0, 0.5]
+## Per haze_quality level: volumetric fog froxel grid (width/height, depth) and temporal filter.
+const HAZE := [[48, 48, false], [64, 48, true], [64, 64, true], [128, 96, true]]
 ## Bounce light strength.
 const SDFGI_ENERGY := 1.0
 ## Extra bounce from lamps and the flashlight: the surfaces they light are so dark that
@@ -61,6 +78,10 @@ static func apply(tree: SceneTree) -> void:
 		apply_env((we as WorldEnvironment).environment)
 	for sun in tree.get_nodes_in_group(SUN_GROUP):
 		apply_sun(sun)
+	for lamp: Light3D in tree.get_nodes_in_group(LAMP_GROUP):
+		# A script that set its own fade after adding the lamp owns it now.
+		if lamp.distance_fade_begin == LAMP_FAR:
+			apply_lamp(lamp)
 	if DisplayServer.get_name() != "headless":
 		_apply_renderer(tree.root)
 
@@ -85,12 +106,33 @@ static func apply_env(env: Environment) -> void:
 
 static func apply_sun(sun: DirectionalLight3D) -> void:
 	sun.directional_shadow_max_distance = SHADOWS[level("shadows", 3)][2]
+	# Low renders two cascades instead of four: half the shadow passes over the scene.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if level("shadows", 3) == 0 \
+		else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+
+## Fades a lamp's shadow, not its light, by distance (see LAMP_SHADOW_RANGE).
+static func apply_lamp(lamp: Light3D) -> void:
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = LAMP_FAR
+	lamp.distance_fade_shadow = LAMP_SHADOW_RANGE[level("lamp_shadows", 3)]
+	lamp.distance_fade_length = LAMP_FADE
+
+## Called when the window gains or loses focus: an unfocused game may run slower.
+static func apply_focus(focused: bool) -> void:
+	var bg := maxi(0, int(setting("fps_background")))
+	var fg := maxi(0, int(setting("fps_limit")))
+	Engine.max_fps = fg if focused or bg == 0 else (bg if fg == 0 else mini(fg, bg))
 
 static func _apply_renderer(root: Window) -> void:
 	var vs := DisplayServer.VSYNC_ENABLED if bool(setting("vsync")) else DisplayServer.VSYNC_DISABLED
 	if DisplayServer.window_get_vsync_mode() != vs:
 		DisplayServer.window_set_vsync_mode(vs)
-	Engine.max_fps = maxi(0, int(setting("fps_limit")))
+	apply_focus(DisplayServer.window_is_focused())
+	root.mesh_lod_threshold = LOD_THRESHOLD[level("lod", 3)]
+	root.anisotropic_filtering_level = level("aniso", 4) as Viewport.AnisotropicFiltering
+	var haze: Array = HAZE[level("haze_quality", 3)]
+	RenderingServer.environment_set_volumetric_fog_volume_size(haze[0], haze[1])
+	RenderingServer.environment_set_volumetric_fog_filter_active(haze[2])
 	var aa := level("aa", 4)
 	root.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA,
 		Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_DISABLED][aa]
@@ -114,7 +156,12 @@ static func _apply_renderer(root: Window) -> void:
 ## Connected to SceneTree.node_added.
 static func on_node_added(n: Node) -> void:
 	if n is OmniLight3D or n is SpotLight3D:
-		(n as Light3D).light_indirect_energy = LAMP_BOUNCE
+		var lamp := n as Light3D
+		lamp.light_indirect_energy = LAMP_BOUNCE
+		# A lamp that fades by its own distance keeps its settings.
+		if not lamp.distance_fade_enabled or lamp.distance_fade_begin == LAMP_FAR:
+			lamp.add_to_group(LAMP_GROUP)
+			apply_lamp(lamp)
 		return
 	var g := n as GeometryInstance3D
 	if g == null or g.gi_mode != GeometryInstance3D.GI_MODE_STATIC:

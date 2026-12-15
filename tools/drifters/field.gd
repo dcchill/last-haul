@@ -105,6 +105,8 @@ func run() -> void:
 		if tier:
 			unit = m.proxies[i]
 			check(unit.hitboxes[3].collision_layer==0 and unit.hp==health,"injured hitbox restored")
+		if tier==Pop.Detail.STANDARD:
+			_check_sweep(6)
 	m.forced = 1
 	m._refresh_lod(true)
 	await frames(3)
@@ -290,6 +292,30 @@ func run() -> void:
 	Profile.delete_save()
 	print("FIELD failures ",failures)
 	get_tree().quit(1 if failures else 0)
+
+func _check_sweep(i: int) -> void:
+	var body = m.proxies[i]
+	var start := p.pos[i]
+	var previous := p.vel[i]
+	var sweeps: int = m.movement_sweeps
+	var dt := 1.0/60
+	var period: float = m.PERIODS[Pop.Detail.STANDARD]
+	p.vel[i] = Vector3.RIGHT*1.2
+	body.destination = m._sweep(i,period,p.groups[p.group[i]])
+	body.remaining = period
+	var aligned := true
+	for frame in 4:
+		body.walk(p,dt,false)
+		var expected := start.x+1.2*dt*(frame+1)
+		if absf(p.pos[i].x-expected)>.001 or body.global_position!=p.pos[i]:
+			aligned = false
+	check(aligned and body.remaining<.0001 and m.movement_sweeps==sweeps+1,"one standard sweep covers four aligned physics steps")
+	p.vel[i] = Vector3.ZERO
+	check(m._sweep(i,period,p.groups[p.group[i]])==p.pos[i] and m.movement_sweeps==sweeps+1,"stationary proxies skip movement queries")
+	p.pos[i] = start
+	p.vel[i] = previous
+	body.remaining = 0.0
+	body.global_position = start
 
 func _check_pursuit(front: int) -> void:
 	# The front Drifter dies while the shared path is waiting for a retry.

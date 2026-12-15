@@ -97,7 +97,7 @@ func begin(raid_: Raid) -> void:
 	sim.set_sight_mask(1 | (1 << 6))
 	var points: Array = []
 	for sp in raid.zone.enemy_spawns:
-		if (sp.kinds as Array).has("scavenger"):
+		if (sp.kinds as Array).has("scavenger") or sp.kinds.has(Redline.FACTION):
 			points.append(sp.pos)
 	graph = ScavRegions.build(sim, raid, config, points)
 	if not graph.issues.is_empty():
@@ -117,8 +117,9 @@ func add_spawn(sp: Dictionary) -> int:
 		push_error("No magazine-fed weapon with ammunition is available for scavengers")
 		return -1
 	# The same raid RNG draws as the legacy spawn, so a seed gives the same weapons.
-	var weapon_id := _weapons[raid.rng.randi_range(0, _weapons.size() - 1)]
-	var seed_value := raid.rng.randi()
+	var rolls: RandomNumberGenerator = sp.get("loadout_rng", raid.rng)
+	var weapon_id := _weapons[rolls.randi_range(0, _weapons.size() - 1)]
+	var seed_value := rolls.randi()
 	var pos: Vector3 = raid._on_navmesh(sp).get("pos", Vector3.ZERO)
 	var coat := String(sp.get("coat", ""))
 	var faction := "mercenary" if coat == "contract" else String(sp.get("faction", "scavenger"))
@@ -134,10 +135,10 @@ func add_spawn(sp: Dictionary) -> int:
 		"faction": faction,
 		"coat": coat,
 		"label": String(sp.get("area", "")),
-		"max_hp": Scavenger.NORMAL_HEALTH,
+		"max_hp": Scavenger.REDLINE_HEALTH if faction == Redline.FACTION else Scavenger.NORMAL_HEALTH,
 		"patrol": patrol,
 	}))
-	var inv := ScavInventory.roll(seed_value, weapon_id)
+	var inv := ScavInventory.roll(seed_value, weapon_id, faction == Redline.FACTION)
 	inventories[id] = inv
 	sim.set_supplies(id, inv.supplies())
 	return id

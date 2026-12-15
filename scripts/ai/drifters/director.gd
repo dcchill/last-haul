@@ -36,6 +36,10 @@ var next_voice := {}
 var next_step := {}
 var durations := PackedFloat32Array()
 var motion := PackedInt32Array()
+var movement_sweeps := 0
+var _ground_query := PhysicsRayQueryParameters3D.new()
+const PERIODS := [.85,.15,1.0/15,.033]
+const BUSY_PERIODS := [1.5,.25,.1,.05]
 var _decide := 0
 var _lod_counts := [0,0,0,0]
 var _max_change := 0
@@ -59,6 +63,7 @@ func begin(r: Raid) -> void:
 	pop = Pop.new(seed_value,Scavenger.NORMAL_HEALTH*.5)
 	habitat.populate(pop,Raid.POPULATION.get(r.conditions.get("population"),1.0),override_count)
 	encounters = Encounters.new(self)
+	_ground_query.collision_mask = 1
 	Stimuli.register(self)
 	for n in 6:
 		var actor := _create()
@@ -193,7 +198,7 @@ func spawn_debug_horde(count: int) -> int:
 func _refresh_lod(initial: bool) -> void:
 	var player := raid.player
 	var eye := player.global_position
-	var projected := eye + (player.vehicle.linear_velocity if player.vehicle else player.velocity)*1.3
+	var projected := eye + (player.shell().linear_velocity if player.seated() else player.velocity)*1.3
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		var forward := -cam.global_basis.z
@@ -292,13 +297,8 @@ func _physics_process(dt: float) -> void:
 	tick += 1
 	pop.now += dt
 	encounters.begin_frame()
+	pop.spatial_tick(tick,encounters.connected)
 	if tick%12==1:
-		pop.reindex()
-		if tick%36==1:
-			var unions := pop.merges
-			pop.contacts(encounters.connected)
-			if unions!=pop.merges:
-				pop.reindex()
 		encounters.checks += 1
 	if tick%30==3:
 		encounters.abstract_scavs()
@@ -308,26 +308,33 @@ func _physics_process(dt: float) -> void:
 	_decisions()
 	routes.tick(pop,habitat,1 if overloaded else int(cfg.paths))
 	_refresh_lod(false)
+	var periods := BUSY_PERIODS if overloaded else PERIODS
+	var pace: float = float(cfg.walk)*habitat.profile.pace
 	for i in pop.pos.size():
 		if not pop.group[i]:
 			continue
 		var tier := pop.lod[i]
+		if tier==0 and pop.steer_at[i]>pop.now:
+			continue
 		var g: Pop.Horde = pop.groups[pop.group[i]]
 		if pop.steer_at[i]<=pop.now:
 			motion[tier] += 1
-			var period: float = ([1.5,.25,.1,.05] if overloaded else [.85,.15,.067,.033])[tier]
+			var period: float = periods[tier]
+			if tier==1 or tier==2:
+				# A swept interval must cover a whole number of steps or
+				# interpolation ends early and reduces walking speed.
+				period = maxf(dt,roundf(period/dt)*dt)
 			pop.steer_at[i] = pop.now+period-.0001
 			var point := routes.waypoint(pop,habitat,g,i,encounters)
-			pop.steer(i,point,period,float(cfg.walk)*habitat.profile.pace,cfg.run)
+			pop.steer(i,point,period,pace,cfg.run)
 			if tier==0:
-				_move_light(i,period,g)
-			elif proxies[i] is Distant:
-				var far: Distant = proxies[i]
-				var start_pos := pop.pos[i]
-				_move_light(i,period,g,true)
-				far.destination = pop.pos[i]
-				far.remaining = period
-				pop.pos[i] = start_pos
+				pop.pos[i] = _sweep(i,period,g)
+			elif tier<3:
+				# Sweep once per steering interval. Keep the hit zones and
+				# visible body together at every intermediate physics step.
+				var proxy = proxies[i]
+				proxy.destination = _sweep(i,period,g)
+				proxy.remaining = period if proxy.destination!=pop.pos[i] else 0.0
 		if tier==0:
 			continue
 		if proxies[i] is Distant:
@@ -346,8 +353,6 @@ func _physics_process(dt: float) -> void:
 			if not pop.group[i]:
 				continue
 			_near_sound(body,i)
-		else:
-			_move_light(i,dt,g)
 		body.walk(pop,dt,tier==3)
 		body.pose(pop,dt)
 		if OS.is_debug_build() and raid.debug_ai:
@@ -388,10 +393,11 @@ func _water_tick(dt: float) -> void:
 			harm.zone = "head"
 			hurt(i,harm)
 
-func _move_light(i: int, dt: float, g: Pop.Horde, sweep := false) -> void:
-	if pop.vel[i].length_squared()<.001:
-		return
+func _sweep(i: int, dt: float, g: Pop.Horde) -> Vector3:
 	var old := pop.pos[i]
+	if pop.vel[i].length_squared()<.001:
+		return old
+	movement_sweeps += 1
 	var candidate := old+pop.vel[i]*dt
 	var lift := Vector3.UP*.78
 	if not encounters.clear(old+lift,candidate+lift+pop.vel[i].normalized()*.27):
@@ -400,23 +406,28 @@ func _move_light(i: int, dt: float, g: Pop.Horde, sweep := false) -> void:
 			g.route.clear()
 			g.generation += 1
 			g.retry = pop.now+.35
-		return
+		return old
 	if habitat.terrain:
 		candidate = habitat.snap(candidate)
-	elif sweep or not pop.lod[i] or (tick+i)%8==0:
-		var ground := raid.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*.54,candidate-Vector3.UP*.85,1))
+	else:
+		_ground_query.from = candidate+Vector3.UP*.54
+		_ground_query.to = candidate-Vector3.UP*.85
+		var ground := raid.get_world_3d().direct_space_state.intersect_ray(_ground_query)
 		if ground.is_empty() or ground.normal.y<.66:
 			pop.vel[i] = Vector3.ZERO
-			return
+			return old
 		candidate.y = ground.position.y
 	if candidate.is_finite() and absf(candidate.y-old.y)<maxf(.54,dt):
-		pop.pos[i] = candidate
+		return candidate
+	return old
 
 func interrupt(i: int, force: float) -> void:
 	encounters.cancel(i)
 	pop.combat[i] = pop.now+4
 	pop.stun[i] = pop.now+.38
 	pop.vel[i] = Vector3.ZERO
+	if proxies.has(i):
+		proxies[i].remaining = 0.0
 	if force>=cfg.fall:
 		pop.fallen[i] = pop.now+2.7
 		pop.stun[i] = pop.now+.9
@@ -563,7 +574,9 @@ func metrics() -> Dictionary:
 		"stale": routes.stale,
 		"voices": voices.filter(func(v):return v.playing).size(),
 		"ragdolls": ragdolls,
-		"grid": pop.cells.size(),
+		"grid": pop.grid_size,
+		"native_grid": pop.native_grid!=null,
+		"sweeps": movement_sweeps,
 		"rays": encounters.rays,
 		"tick": tick,
 		"mean_us": mean,

@@ -101,7 +101,12 @@ func test_crossings_and_exits() -> void:
 	t.check(chairs != null and chairs.multimesh.mesh == Props.entry("chair").mesh, "marina instances the baked chair")
 	var desk := marina.get_node_or_null("desk") as Node3D
 	t.check(desk != null and (desk.get_child(0) as MeshInstance3D).mesh == Props.entry("desk").mesh, "marina uses the searchable desk")
-	t.eq(r.scavengers.size(), 10, "ten scavengers spawned from authored Everglades positions")
+	# Distant groups can still be abstract when the player reaches the map.
+	t.eq(r.scav_director.sim.record_count() if r.scav_director else r.scavengers.size(), 10, "ten scavengers spawned from authored Everglades positions")
+	if r.scav_director:
+		for id in r.scav_director.inventories:
+			var pos: Vector3 = r.scav_director.sim.record_position(id)
+			t.check(pos.distance_to(NavigationServer3D.map_get_closest_point(map, pos)) < 0.5, "Everglades record %d starts on the navmesh" % id)
 	for scav in r.scavengers:
 		var nav_pos := NavigationServer3D.map_get_closest_point(map, scav.global_position)
 		t.check(scav.global_position.distance_to(nav_pos) < 0.5, "%s starts on the Everglades navmesh" % scav.name)

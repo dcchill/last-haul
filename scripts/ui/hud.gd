@@ -380,15 +380,17 @@ func _draw_hud() -> void:
 		for side in [-1,1]:
 			draw.draw_arc(c+Vector2(side*vs.y*.13,0),vs.y*.40,(-1.91 if side>0 else PI-1.91),(1.91 if side>0 else PI+1.91),90,UITheme.SHADOW,6,true)
 		_txt(Vector2(0,c.y+vs.y*.34),"B03   /   SURVEY     4×",14,UITheme.TEXT,HORIZONTAL_ALIGNMENT_CENTER,vs.x)
-	if not p.ui_open and not p.dead and w.stack != null and not p.carrying_bulky() and not p.swimming() and scope <= 0.0:
+	if not p.ui_open and not p.dead and w.stack != null and not p.carrying_bulky() and not p.swimming() and scope <= 0.0 and not p.seated():
 		if w.laser_visible():
 			draw.draw_circle(w.laser_screen_point(), 2.6, Color(1.0, 0.12, 0.08, 0.95))
 		if w.dot_sight():
 			draw.draw_circle(c + _aim_px(p), 2.2, Color(1.0, 0.15, 0.1, 0.95))
+	if p.aircraft != null:
+		AircraftHud.draw(draw, p, t)
 	if p.spotted_text != "" and p.focus_prompt == "" and not p.ui_open:
 		_txt(Vector2(0, c.y + 52), p.spotted_text, 14, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	# --- Interaction prompt and hold progress
-	if p.focus_prompt != "" and not p.ui_open:
+	if p.focus_prompt != "" and not p.ui_open and not p.world_prompt:
 		var hold := p.hold_fraction()
 		var key := "[F] " if not p.focus_prompt.contains("unavailable") and not p.focus_prompt.contains("Requires") else ""
 		var prompt := key+p.focus_prompt.trim_prefix("[F] ")

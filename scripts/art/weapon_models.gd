@@ -19,13 +19,13 @@ const HD_DIR := "res://assets/weapons_hd/%s/%s"
 static var hd := false
 const EquipmentSurface := preload("res://scripts/art/equipment_surface.gd")
 
-static func build(model: String, procedural := false, allow_hd := true) -> Node3D:
+static func build(model: String, procedural := false, allow_hd := true, scoped := false) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Weapon_" + model
 	if not procedural and allow_hd and hd and _from_asset(root, model, HD_DIR):
 		root.set_meta("hd", true)
 		return root
-	if not procedural and _from_asset(root, model):
+	if not procedural and _from_asset(root, model, ASSET_DIR, scoped):
 		return root
 	match model:
 		"rifle": _rifle(root)
@@ -70,6 +70,9 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	for slot in WeaponParts.ORDER:
 		if not s.parts.has(slot):
 			continue
+		# Keep the saved rear item, but omit its visual, companion and markers.
+		if slot == "rear" and s.parts.has("optic"):
+			continue
 		var fitted := WeaponParts.part_of(s.parts[slot])
 		var part: String = fitted.model
 		# A part borrowed from another family (AR-15 optics on a Galil) keeps its own model.
@@ -89,8 +92,8 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		hidden.append_array(u[0].get("hides", []))
 	for fitted in s.parts.values():
 		hidden.append_array(WeaponParts.part_of(fitted).get("hides", []))
-	# Fixed sights that a borrowed optic would have to look straight through.
-	if s.parts.has("optic") and String(WeaponParts.part_of(s.parts.optic).platform) != set_name:
+	if s.parts.has("optic"):
+		hidden.append_array(["FrontSight", "RearSight"])
 		hidden.append_array(base.get("optic_hides", []))
 	var holders := {}
 	for part in ["Body", "Mag", "Action", "Trigger"]:
@@ -117,7 +120,8 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		else:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + ".glb").instantiate()
 		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
-		var is_optic := String(u[1]).begins_with("scope_") or bool(u[0].get("optic", false))
+		var is_optic: bool = String(u[1]).begins_with("scope_") or bool(u[0].get("optic", false)) \
+				or (s.parts.has("optic") and u[1] == WeaponParts.part_of(s.parts.optic).model)
 		if is_optic and not holders.has("Optic"):
 			holders["Optic"] = Node3D.new()
 			holders["Optic"].name = "Optic"
@@ -186,11 +190,11 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 			func(k): return s.parts.has(k) and s.parts[k].id.begins_with("part_ak_zenit_")):
 		root = Node3D.new()
 		root.name = "Weapon_ak47"
-		if not _from_asset(root, set_name, "res://assets/weapons/attachments/%s/zenit_%s"):
+		if not _from_asset(root, set_name, "res://assets/weapons/attachments/%s/zenit_%s", s.parts.has("optic")):
 			root.free()
 			root = null
 	if root == null:
-		root = build(set_name, false, allow_hd)
+		root = build(set_name, false, allow_hd, s.parts.has("optic"))
 	if root.get_meta("hd", false) and set_name == "ak47":
 		return root
 	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()
@@ -233,7 +237,8 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 				parent.add_child(mk)
 			mk.position = _side_to_weapon(marks[k]) + (Vector3.ZERO if parent == node else at)
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		if hidden.has(mi.get_meta("group", "")) and groups.has(mi.get_meta("group", "")):
+		var group = mi.get_meta("group", "")
+		if (hidden.has(group) and groups.has(group)) or (s.parts.has("optic") and group == "iron_sight"):
 			mi.get_parent().remove_child(mi)
 			mi.free()
 	# Without an optic the gun keeps its own sights (a bead stays a bead).
@@ -532,13 +537,16 @@ static func _side_to_weapon(p: Array) -> Vector3:
 
 ## Loads the cmodel weapon: Body / Mag / Action meshes keep their own nodes so the
 ## reload, pump and slide animations work unchanged. Returns false if the asset is missing.
-static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR) -> bool:
+static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, scoped := false) -> bool:
 	var base := dir % [model, model]
 	if not ResourceLoader.exists(base + ".glb") or not FileAccess.file_exists(base + ".json"):
 		return false
 	# Hosts that take furniture attachments load a copy with that furniture as separate nodes.
 	var host: Dictionary = WeaponStats.host("%s/%s" % [model, model]) if dir == ASSET_DIR else {}
 	var glb := dir % [model, String(host.get("glb", model))]
+	# Merged hosts have a second index set with the iron sight shells omitted.
+	if scoped and ResourceLoader.exists(glb + "_scoped.glb"):
+		glb += "_scoped"
 	if not ResourceLoader.exists(glb + ".glb"):
 		glb = base
 	var ps := _scene(glb + ".glb")
@@ -585,6 +593,8 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR) -> bool:
 					m.name = "Mesh"
 					if group_of.has(node_name):
 						m.set_meta("group", group_of[node_name])
+					elif node_name in ["FrontSight", "RearSight"]:
+						m.set_meta("group", "iron_sight")
 					m.mesh = (mi as MeshInstance3D).mesh
 					var local := _relative_xf(mi, src) if mi != src else Transform3D.IDENTITY
 					m.transform = Transform3D(to_weapon * xf.basis, to_weapon * (xf.origin - anchor)) * local

@@ -383,6 +383,40 @@ func test_screen_treatment_defaults_follow_d8() -> void:
 	t.eq(cfg.get_value("settings", "post_fx"), false, "the treatment switch is a choice and stays")
 	t.check(not Game.migrate_settings(cfg), "a current file is left alone")
 
+## Every preset sets every quality key, High is the default look, and lamps shed their
+## shadows (not their light) by distance unless their own script fades them.
+func test_graphics_quality_settings() -> void:
+	var keys := ["lamp_shadows", "vegetation", "lod", "aniso", "haze_quality"]
+	for p: String in Graphics.PRESETS:
+		for k: String in keys:
+			t.check(Graphics.PRESETS[p].has(k), "%s sets %s" % [p, k])
+	for k: String in keys:
+		t.eq(Graphics.PRESETS.High[k], Graphics.DEFAULTS[k], "High is the default " + k)
+	t.eq(Graphics.LAMP_SHADOW_RANGE.size(), 4, "a lamp shadow range per level")
+	t.eq(Graphics.LOD_THRESHOLD.size(), 4, "an LOD threshold per level")
+	t.eq(Graphics.HAZE.size(), 4, "a haze grid per level")
+	var saved: Dictionary = Game.settings.duplicate()
+	Game.settings.lamp_shadows = 1
+	var lamp := OmniLight3D.new()
+	Graphics.on_node_added(lamp)
+	t.check(lamp.distance_fade_enabled and lamp.distance_fade_begin == Graphics.LAMP_FAR, "the lamp itself never fades")
+	t.eq(lamp.distance_fade_shadow, Graphics.LAMP_SHADOW_RANGE[1], "its shadow fades at the chosen range")
+	var own := SpotLight3D.new()
+	own.distance_fade_enabled = true
+	own.distance_fade_begin = 20.0
+	Graphics.on_node_added(own)
+	t.eq(own.distance_fade_begin, 20.0, "a lamp with its own fade keeps it")
+	var sun := DirectionalLight3D.new()
+	Game.settings.shadows = 0
+	Graphics.apply_sun(sun)
+	t.eq(sun.directional_shadow_mode, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "Low shadows use two cascades")
+	Game.settings.shadows = 2
+	Graphics.apply_sun(sun)
+	t.eq(sun.directional_shadow_mode, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "High shadows use four")
+	Game.settings = saved
+	for n: Node in [lamp, own, sun]:
+		n.free()
+
 ## The upscaler choice picks the engine's scaling mode. Auto is what the game did before.
 func test_upscaler_choice_maps_to_engine_mode() -> void:
 	var blank: Node = load("res://scripts/core/game.gd").new()
@@ -400,3 +434,20 @@ func test_upscaler_choice_maps_to_engine_mode() -> void:
 	t.eq(ScreenFx.scaling_mode(0, 1.0, false), bilinear, "Auto is bilinear at native scale")
 	t.eq(ScreenFx.scaling_mode(1, 0.67, true), bilinear, "blocky upscale keeps the plain image")
 	t.eq(ScreenFx.scaling_mode(2, 0.5, true), bilinear, "blocky upscale overrides FSR 1.0 too")
+
+## DLSS runs in Godot's FSR2 slot, so the DLSS choice sets FSR 2.2, which is also what shows
+## where DLSS cannot run. Only the DLSS choice switches the addon on.
+func test_dlss_choice_falls_back_to_fsr2() -> void:
+	var blank: Node = load("res://scripts/core/game.gd").new()
+	var fresh: Dictionary = blank.settings.duplicate()
+	blank.free()
+	var dlss := ScreenFx.UPSCALER_DLSS
+	t.check(ScreenFx.UPSCALERS.any(func(u): return u[1] == dlss), "DLSS is offered")
+	t.check(ScreenFx.DLSS_MODES.any(func(m): return m[1] == fresh.dlss_quality), "default DLSS mode is a listed mode")
+	t.eq(ScreenFx.scaling_mode(dlss, 0.67, false), Viewport.SCALING_3D_MODE_FSR2, "DLSS sits on the FSR2 path")
+	t.eq(ScreenFx.scaling_mode(dlss, 1.0, true), Viewport.SCALING_3D_MODE_BILINEAR, "blocky upscale overrides DLSS")
+	t.check(ScreenFx.wants_dlss(dlss, false), "DLSS chosen")
+	t.check(not ScreenFx.wants_dlss(dlss, true), "blocky upscale switches DLSS off")
+	for other in [0, 1, 2, 3]:
+		t.check(not ScreenFx.wants_dlss(other, false), "choice %d leaves DLSS off" % other)
+	t.check(ScreenFx.dlss_status().length() > 0, "a DLSS status line even without the addon")

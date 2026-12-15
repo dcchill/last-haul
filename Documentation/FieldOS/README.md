@@ -20,6 +20,10 @@ Settings controls the case, wallpaper, theme, brightness, sounds, orientation, l
 
 Search a container or interact with storage to see both inventories. Leaving reach cancels a drag and releases the target. In the bunker, Inventory shows the stash beside the carried gear from anywhere. Selling still needs a vendor. Furniture storage needs reach, and replaces the stash while it is open. Use the existing stations for construction, vendors and HELIX progression. A completed personal computer provides the bunker LAN. Interact with that PC and choose **Synchronize recovered files** in Intelligence. Extraction alone leaves the files vulnerable to a later death.
 
+### Field Guide records
+
+Press **F** at a field station to keep its notes and recordings. **Field Guide → Records** groups the copies by location and links them to other records you have found. The guide saves them immediately, even during a raid with a full pack. They survive a lost raid and take no Intelligence storage. Use the mouse or **← / →** to switch between Reference and Records, **↑ / ↓** to select a record, **Page Up / Page Down** to scroll, and **− / +** to adjust the saved text size. **Enter** replays or stops the selected recording. Stowing the tablet ends replay. See [a family notice](../Lore/captures/reader_note.jpg) and [an archived transmission](../Lore/captures/reader.jpg) on the bunker tablet.
+
 ## Runtime and authority
 
 - [InventoryScreen](../../scripts/ui/inventory_screen.gd) owns input, camera restoration, reach, the radial menu and the 0.64 s raise and 0.40 s stow. The old HUD map entry forwards to it. Physical item use starts after stowing. The bunker retains its existing immediate use behavior.

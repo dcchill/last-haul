@@ -207,6 +207,9 @@ func _build_settings() -> void:
 	v.add_child(fx)
 	_slider(v, "Render scale", "render_scale", 0.25, 1.0)
 	_choice(v, "Upscaler", "upscaler", ScreenFx.UPSCALERS)
+	_choice(v, "DLSS mode", "dlss_quality", ScreenFx.DLSS_MODES)
+	var dlss_note := "" if ScreenFx.dlss_supported() else " The DLSS choice uses FSR 2.2 here."
+	v.add_child(UITheme.wrapped("DLSS: " + ScreenFx.dlss_status() + "." + dlss_note, UITheme.DIM, 420))
 	_check(v, "Blocky upscale", "blocky_upscale")
 	_slider(v, "Sharpen", "sharpen", 0.0, 1.5)
 	_slider(v, "Film grain", "grain", 0.0, 1.0)
@@ -219,6 +222,19 @@ func _build_settings() -> void:
 	_slider(v, "Light flicker", "flicker", 0.0, 1.0)
 	_check(v, "Haze in light beams", "haze")
 	_check(v, "HD weapon models (experimental)", "hd_weapons")
+	# The full graphics page, shared with the pause menu, opens in place of this window.
+	var gfx := GraphicsPanel.new()
+	gfx.visible = false
+	add_child(gfx)
+	gfx.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	gfx.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	gfx.grow_vertical = Control.GROW_DIRECTION_BOTH
+	gfx.closed.connect(func():
+		gfx.visible = false
+		_settings.visible = true)
+	win.add_child(UITheme.button("Graphics quality", func():
+		_settings.visible = false
+		gfx.visible = true))
 	win.add_child(UITheme.button("Close", func(): _settings.visible = false))
 	_settings.visible = false
 

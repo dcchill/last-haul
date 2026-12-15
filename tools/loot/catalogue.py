@@ -47,6 +47,8 @@ def family(k,d):
         return 'WeaponModels.'+('build_stack' if cat=='weapon' else 'build_part')
     if k=='helmet_overseer':
         return 'ItemModels._command_shell'
+    if k=='helmet_haha':
+        return 'haha.build'
     import studio
     fn,_=studio.build(k,d)
     if not fn and d['model']:
@@ -192,6 +194,8 @@ def main():
         else:
             d['disposition']='rebuilt' if k in library else 'materially refined'
             d['edits']='Original geometry and substrate shader' if k in library else 'Existing fitted geometry, fabric and trim shader'
+            if k=='helmet_haha':
+                d['edits']='Supplied shell with a woodland cover, visor, sensors and separate worn harness'
             if k=='helmet_overseer':
                 d['edits']='Preserved command shell with seal stamp, indicator collar and fasteners'
             if k in library:
@@ -205,7 +209,7 @@ def main():
                 d['dependency']='PlayerBody torso origin, spine scale and upper layer'
             elif cat=='helmet':
                 d['equipped']='ItemModels.worn_helmet'
-                d['dependency']=original or 'Overseer head offset and seal'
+                d['dependency']='assets/loot/helmet_haha_strap.res' if k=='helmet_haha' else original or 'Overseer head offset and seal'
             elif cat=='clothing' or k=='rig_chest':
                 d['equipped']='Slot data only. No separate wearable in the original PlayerBody path.'
             if k.startswith('eframe_'):

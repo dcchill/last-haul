@@ -4,6 +4,8 @@ const Design := preload("res://scripts/ui/instruments.gd")
 const Art := preload("res://scripts/field_os/plates.gd")
 const Press := preload("res://scripts/ui/press.gd")
 const UI := preload("res://scripts/field_os/ui.gd")
+const Evidence := preload("res://scripts/lore/evidence.gd")
+const Reader := preload("res://scripts/field_os/evidence_reader.gd")
 var shell
 var host
 var svc
@@ -39,6 +41,7 @@ func activate() -> void:
 		"Settings": settings()
 		"Navigation": navigation()
 		"Medical": medical()
+		"Field Guide": field_guide()
 		"HELIX": helix()
 		"Inventory": pass
 		"Alerts":
@@ -464,7 +467,7 @@ func _graph(c: Control) -> void:
 		c.draw_circle(p,4,UI.GREEN)
 
 func extra() -> void:
-	split(0.76 if active in ["Messages","Intelligence","Network","Field Guide"] else 0.95)
+	split(0.76 if active in ["Messages","Intelligence","Network"] else 0.95)
 	if active in ["Intelligence","Network"]:
 		var dept := "SECURITY" if active=="Network" else "RESEARCH"
 		Design.brand(left,"EIDOLON","EIDOLON",Design.ICE,58)
@@ -487,7 +490,6 @@ func extra() -> void:
 		"Network": network()
 		"Messages": messages()
 		"Hardware": hardware()
-		"Field Guide": guide()
 		"Operations": operations()
 		"deCay":
 			left.get_parent().get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("30291b96"),UI.GOLD,26,20))
@@ -628,6 +630,31 @@ func _delete(id: String) -> void:
 
 func _sell(id: String) -> void:
 	report(svc.trade(id))
+
+func field_guide() -> void:
+	var tabs := UI.row(self)
+	var records := Evidence.discovered()
+	var reading: bool = mem.get("records", false)
+	UI.button(tabs, "← Reference", choose.bind("records", false), not reading)
+	UI.button(tabs, "Records  %02d →" % records.size(), choose.bind("records", true), reading)
+	if reading:
+		var reader := Reader.new()
+		add_child(reader)
+		reader.build(tabs, mem, records)
+		live.reader = reader
+	else:
+		split(0.76)
+		guide()
+
+func _input(event: InputEvent) -> void:
+	if active != "Field Guide" or not event is InputEventKey or not event.pressed:
+		return
+	var key: Key = event.keycode if event.keycode else event.physical_keycode
+	if key in [KEY_LEFT, KEY_RIGHT]:
+		if (key == KEY_RIGHT) != live.has("reader"):
+			choose("records", key == KEY_RIGHT)
+	elif live.has("reader"):
+		live.reader.key(key, event.echo)
 
 func guide() -> void:
 	var entries: Dictionary = data.guide
@@ -857,6 +884,8 @@ func _process(_dt: float) -> void:
 	f[2].fov = source.fov
 
 func refresh_data() -> void:
+	if live.has("reader"):
+		live.reader.update_status()
 	if live.has("cover"):
 		var key:=[Profile.health,Profile.max_health(),svc.capacity(),svc.used(),svc.jobs.size()]
 		if live.get("last_cover",[])!=key:

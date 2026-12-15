@@ -10,6 +10,10 @@ const OFF_TO_HIGH := [["Off", 0], ["Low", 1], ["Medium", 2], ["High", 3]]
 const SHADOW_LEVELS := [["Low", 0], ["Medium", 1], ["High", 2], ["Ultra", 3]]
 const AA_MODES := [["Off", 0], ["FXAA", 1], ["SMAA", 2], ["MSAA 2x", 3], ["MSAA 4x", 4]]
 const FPS_LIMITS := [["None", 0], ["30", 30], ["60", 60], ["90", 90], ["120", 120], ["144", 144], ["240", 240]]
+const FPS_BACKGROUND := [["Unlimited", 0], ["60", 60], ["30", 30], ["15", 15]]
+const LOW_TO_ULTRA := [["Low", 0], ["Medium", 1], ["High", 2], ["Ultra", 3]]
+const LAMP_RANGES := [["15 m", 0], ["30 m", 1], ["50 m", 2], ["90 m", 3]]
+const ANISO := [["Off", 0], ["2x", 1], ["4x", 2], ["8x", 3], ["16x", 4]]
 const ROW_H := 26
 
 var _preset: OptionButton
@@ -55,22 +59,33 @@ func _ready() -> void:
 	_options(left, "Ambient occlusion (SSAO)", "ssao", OFF_TO_HIGH)
 	_options(left, "Indirect light (SSIL)", "ssil", OFF_LOW_HIGH)
 	_options(left, "Reflections (SSR)", "ssr", OFF_LOW_HIGH)
-	_options(left, "Shadows", "shadows", SHADOW_LEVELS)
+	_options(left, "Shadows", "shadows", SHADOW_LEVELS, "Sun shadow resolution, reach and softness. Low draws two cascades instead of four.")
+	_options(left, "Lamp shadow distance", "lamp_shadows", LAMP_RANGES, "Lamps farther than this stop drawing shadows. The light stays.")
 	_options(left, "Anti-aliasing", "aa", AA_MODES)
+	_options(left, "Texture filtering", "aniso", ANISO, "Anisotropic filtering: sharper ground and walls at shallow angles.")
+	_options(left, "Model detail", "lod", LOW_TO_ULTRA, "How soon models switch to simpler versions with distance.")
+	_options(left, "Vegetation", "vegetation", LOW_TO_ULTRA, "Grass and plant density and reach. Applies from the next deployment.")
 	_check(left, "Bloom", "bloom")
 	_check(left, "Haze in light beams", "haze")
+	_options(left, "Haze quality", "haze_quality", LOW_TO_ULTRA, "Resolution of the volumetric haze.")
 	_header(left, "DISPLAY")
 	_check(left, "Fullscreen", "fullscreen")
+	_check(left, "Exclusive fullscreen", "fullscreen_exclusive", "Takes over the display when fullscreen: lower latency, may run faster.")
 	_check(left, "V-Sync", "vsync")
 	_options(left, "Frame rate limit", "fps_limit", FPS_LIMITS)
+	_options(left, "Frame rate in background", "fps_background", FPS_BACKGROUND, "Frame rate cap while the game window is not focused.")
+	_check(left, "Show frame rate", "show_fps")
 
 	_header(right, "VIEW")
 	_slider(right, "Field of view", "fov", 65.0, 100.0)
+	_slider(right, "Brightness", "brightness", 0.5, 1.5)
 	_slider(right, "Light flicker", "flicker", 0.0, 1.0)
 	_header(right, "SCREEN TREATMENT")
 	_check(right, "Screen treatment (F8)", "post_fx")
 	_slider(right, "Render scale", "render_scale", 0.25, 1.0)
 	_options(right, "Upscaler", "upscaler", ScreenFx.UPSCALERS)
+	_options(right, "DLSS mode", "dlss_quality", ScreenFx.DLSS_MODES, "Used when the upscaler is DLSS. Each mode sets its own render size, so render scale does not apply. DLAA renders at native size.")
+	_dlss_status(right)
 	_check(right, "Blocky upscale", "blocky_upscale")
 	_slider(right, "Sharpen", "sharpen", 0.0, 1.5)
 	_slider(right, "Film grain", "grain", 0.0, 1.0)
@@ -113,11 +128,31 @@ func _column(parent: Control) -> VBoxContainer:
 func _header(parent: Control, text: String) -> void:
 	parent.add_child(UITheme.label(text, UITheme.BODY, UITheme.ACCENT))
 
-func _row(parent: Control, text: String, control: Control) -> void:
+## What DLSS is doing, or why it cannot run (ScreenFx.dlss_status). That changes a few frames after
+## a setting does, so the line follows the addon's own signal as well as the settings.
+func _dlss_status(parent: Control) -> void:
+	var l := UITheme.wrapped("", UITheme.DIM, 520)
+	parent.add_child(l)
+	var refresh := func(_active = null, _status = null) -> void:
+		var fallback := "" if ScreenFx.dlss_supported() else " The DLSS choice uses FSR 2.2 here."
+		l.text = "DLSS: " + ScreenFx.dlss_status() + "." + fallback
+	_syncs.append(refresh)
+	var lu := ScreenFx.dlss_addon()
+	if lu != null and lu.has_signal("dlss_status_changed"):
+		lu.connect("dlss_status_changed", refresh)
+		tree_exiting.connect(func():
+			if lu.is_connected("dlss_status_changed", refresh):
+				lu.disconnect("dlss_status_changed", refresh))
+
+func _row(parent: Control, text: String, control: Control, tip := "") -> void:
 	var h := HBoxContainer.new()
 	h.custom_minimum_size.y = ROW_H
 	var l := UITheme.label(text)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not tip.is_empty():
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		control.tooltip_text = tip
 	h.add_child(l)
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	control.focus_mode = Control.FOCUS_NONE
@@ -126,21 +161,21 @@ func _row(parent: Control, text: String, control: Control) -> void:
 	h.add_child(control)
 	parent.add_child(h)
 
-func _options(parent: Control, text: String, key: String, choices: Array) -> void:
+func _options(parent: Control, text: String, key: String, choices: Array, tip := "") -> void:
 	var b := OptionButton.new()
 	for c in choices:
 		b.add_item(c[0])
 	b.item_selected.connect(func(i): Game.set_setting(key, choices[i][1]))
-	_row(parent, text, b)
+	_row(parent, text, b, tip)
 	_syncs.append(func():
 		for i in choices.size():
 			if choices[i][1] == int(Graphics.setting(key)):
 				b.select(i))
 
-func _check(parent: Control, text: String, key: String) -> void:
+func _check(parent: Control, text: String, key: String, tip := "") -> void:
 	var c := CheckBox.new()
 	c.toggled.connect(func(on): Game.set_setting(key, on))
-	_row(parent, text, c)
+	_row(parent, text, c, tip)
 	_syncs.append(func(): c.set_pressed_no_signal(bool(Graphics.setting(key))))
 
 func _slider(parent: Control, text: String, key: String, lo: float, hi: float, toggle_key := "") -> void:

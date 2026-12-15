@@ -240,7 +240,7 @@ func _forest(slope: float, y: float) -> float:
 func prime(positions: Array[Vector3]) -> void:
 	load_data()
 	_pins = positions
-	_detail = Graphics.level("shadows",3)
+	_detail = Graphics.level("vegetation",3)
 	_reach = [27.0,37.0,48.0,58.0][_detail]
 	_noise.seed = 407
 	_noise.frequency = 0.115

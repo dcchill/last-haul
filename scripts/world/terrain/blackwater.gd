@@ -71,7 +71,7 @@ func _water(body: WaterBody) -> void:
 			child.material_override = water
 
 func _cover() -> void:
-	var reach: float = [26.0,34.0,45.0,53.0][Graphics.level("shadows",3)]
+	var reach: float = [26.0,34.0,45.0,53.0][Graphics.level("vegetation",3)]
 	var plants := Plants.new(reach,90.0,230.0)
 	preload("res://scripts/world/terrain/blackwater_trees.gd").new().dress(get_parent(),plants)
 	var data := load("res://scenes/maps/everglades/meshes/cover.res")

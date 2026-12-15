@@ -3,6 +3,7 @@ extends Node3D
 
 const BUNKER := preload("res://scenes/maps/bunker/bunker_greybox.tscn")
 const Interaction := preload("res://scripts/world/bunker_interaction.gd")
+const Fieldwork := preload("res://scripts/lore/fieldwork.gd")
 var inventory_ui
 var initial_tab := ""
 var bunker: Node3D
@@ -90,6 +91,8 @@ func _ready() -> void:
 	inventory_ui = preload("res://scripts/ui/inventory_screen.gd").new()
 	inventory_ui.mode = "hub"
 	add_child(inventory_ui)
+	Fieldwork.dress(bunker, "bunker")
+	Fieldwork.connect_player(self, bunker)
 	services.tablet_busy = func(): return player.tablet_active
 	services.stash_requested.connect(func():
 		close_service()
@@ -198,7 +201,7 @@ func _process(dt: float) -> void:
 	var binding := preload("res://scripts/field_os/store.gd")
 	var key := OS.get_keycode_string(Profile.tablet.prefs.keys.get("inventory",binding.BINDINGS.inventory))
 	hint.text = "BUNKER   /   %s     [%s] Inventory    [Esc] Menu" % [UITheme.money(Profile.currency),key]
-	if player.focus_prompt!="":
+	if player.focus_prompt!="" and not player.world_prompt:
 		hint.text = "[F]   "+player.focus_prompt.trim_prefix("[F] ")
 	if save_error != "":
 		hint.text = save_error

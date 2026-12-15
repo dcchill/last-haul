@@ -12,6 +12,10 @@ func _ready() -> void:
 		view = args[0]
 	if args.size() > 1:
 		out = args[1]
+	if view == "redline":
+		await _redline_views()
+		get_tree().quit()
+		return
 	await _build_view()
 	for i in 12:
 		await get_tree().process_frame
@@ -20,6 +24,59 @@ func _ready() -> void:
 	img.save_png(out)
 	print("saved ", out)
 	get_tree().quit()
+
+func _redline_views() -> void:
+	var root := _studio(Vector3(0, 1.42, 3.1), Vector3(0, .95, 0), 38)
+	var cam := root.get_child(2) as Camera3D
+	var models: Array[ScavModel] = []
+	for look: String in Redline.LOOKS:
+		var holder := Node3D.new()
+		root.add_child(holder)
+		holder.position.x = (models.size() - 1) * 1.02
+		holder.rotation.y = PI + .23
+		var model := ScavModel.create(look)
+		holder.add_child(model)
+		models.append(model)
+		var held := WeaponModels.build_stack(ItemStack.create("rifle_ak47"))
+		holder.add_child(held)
+		model.hold(held)
+		for id: String in Redline.OUTFITS[look]:
+			model.outfit_piece(id)
+	for pose in ["stand", "approach", "near", "moving", "aim", "crouch", "looted", "patrol", "scavs"]:
+		if pose == "patrol":
+			models[1].get_parent().hide()
+			for model in models:
+				model._weapon.show()
+				model.hold(model._weapon)
+				for id: String in Redline.OUTFITS[model.kind]:
+					(model.find_child(id, true, false) as Node3D).show()
+		if pose == "scavs":
+			for model in models:
+				var scav := ScavModel.create("militia")
+				model.get_parent().add_child(scav)
+				model.hide()
+				scav.hold(model._weapon)
+				for id in ScavGear.LOOKS.militia:
+					scav.wear_gear(ItemModels.worn_gear(id))
+		var dist := 15.0 if pose == "approach" else (1.65 if pose == "near" else 3.1)
+		cam.look_at_from_position(Vector3(0, 1.48, dist), Vector3(0, 1.36 if pose == "near" else .95, 0))
+		cam.fov = 55 if pose == "near" else 38
+		for model in models:
+			match pose:
+				"moving": model.animate(.12, 2.5, Vector3.ZERO)
+				"aim": model.animate(.25, 0, Vector3.FORWARD)
+				"crouch": model.set_crouch(1.0)
+				"looted":
+					model.relax()
+					model._weapon.hide()
+					for id: String in Redline.OUTFITS[model.kind]:
+						(model.find_child(id, true, false) as Node3D).hide()
+		for i in 6:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(out + "_" + pose + ".jpg", .94)
+		print(pose, " calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			" primitives ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 
 func _studio(cam_pos: Vector3, look: Vector3, fov := 50.0) -> Node3D:
 	var root := Node3D.new()

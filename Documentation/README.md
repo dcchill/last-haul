@@ -15,6 +15,7 @@ The [Drifter production ledger](Drifters/README.md) tracks raid integration, ass
 | [Performance standards](ArtDirection/PERFORMANCE_STANDARDS.md) | Target hardware, frame budgets, culling, measured baseline |
 | [Woodlands implementation](Woodlands/Fieldwork.md) | Research, project files and captured evidence |
 | [FIELD OS](FieldOS/README.md) | Physical tablet controls, integration contracts, captures and validation |
+| [Quarantine War field records](Lore/README.md) | Discovery, radio, site captures, evidence and asset manifests, checks and limitations |
 | [Loot and inventory art](Loot/README.md) | Item catalogue, model and print sources, Godot contact sheets, performance and outstanding reviews |
 | [Interface art review](UI/README.md) | Production screens, concepts, 182 decisions and regression evidence |
 | [Blackwater Everglades](Blackwater/README.md) | Prop placements, wetland details, matched Godot captures and performance |

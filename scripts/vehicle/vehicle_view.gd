@@ -27,7 +27,7 @@ func _ready() -> void:
 	camera.far = player.camera.far
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# The first-person body is hidden while seated; keep its layers out of this view too.
-	camera.cull_mask &= ~(PlayerBody.UPPER_LAYER | PlayerBody.FP_ONLY_LAYER)
+	camera.cull_mask &= ~(PlayerBody.UPPER_LAYER | PlayerBody.FP_ONLY_LAYER | ThermalSignature.PROXY_LAYER)
 	add_child(camera)
 	camera.make_current()
 	_sphere.radius = 0.25

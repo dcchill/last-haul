@@ -7,7 +7,42 @@ func check(ok: bool, message: String) -> void:
 		printerr("FAIL ",message)
 		failures += 1
 
+func grid_checks() -> void:
+	var accelerated := Pop.new(89,50)
+	var fallback := Pop.new(89,50,false)
+	print("Native DrifterGrid: ",accelerated.native_grid!=null)
+	if "--require-native" in OS.get_cmdline_user_args():
+		check(accelerated.native_grid!=null,"native grid registered")
+	for p: Pop in [accelerated,fallback]:
+		for point in [Vector3(-2.51,0,0),Vector3(-2.5,0,0),Vector3.ZERO,Vector3.ZERO,Vector3(0,2,0)]:
+			p.add(p.new_group(),point,0)
+		p.finish()
+		check(p.grid_size==3,"negative cell boundary")
+		check(p._contact_pairs(0,5)==PackedInt32Array([0,1,2,3]),"overlap and separate floors")
+		p.pos[0] = Vector3(-.1,0,-.1)
+		p.pos[1] = Vector3(.3,0,.1)
+		p.kill(2,5)
+		p.sync_grid()
+		check(p.grid_size==2 and p._contact_pairs(0,5)==PackedInt32Array([0,1,0,3,1,3]),"crossing and tombstone")
+		p.sealed = false
+		p.add(p.new_group(),Vector3(9,0,0),0)
+		p.finish()
+		check(p.grid_size==3,"incremental growth")
+	for i in [0,1,3,4,5]:
+		var goal := Vector3(-10,0,3)
+		accelerated.steer(i,goal,.15,1.12,3.65)
+		fallback.steer(i,goal,.15,1.12,3.65)
+		check(accelerated.vel[i].is_equal_approx(fallback.vel[i]),"steering agreement "+str(i))
+	for p: Pop in [accelerated,fallback]:
+		for frame in range(1,37):
+			p.spatial_tick(frame,func(a,b):return a.x<=0 and b.x<=0)
+		check(p.groups.size()==4 and p.group[0]==p.group[3] and p.conserved(),"sliced connectivity respects obstacles")
+		for frame in range(37,73):
+			p.spatial_tick(frame,Callable())
+		check(p.groups.size()==3 and p.conserved(),"sliced connectivity retries")
+
 func _initialize() -> void:
+	grid_checks()
 	var p := Pop.new(89,50)
 	for i in 18:
 		p.add(p.new_group(),Vector3(i*1.4,0,0),0)
@@ -31,7 +66,7 @@ func _initialize() -> void:
 	for count in [100,250,500,1000]:
 		for active in {100:[10,50,100],250:[25,100,250],500:[50,150,300,500],1000:[50,150,300,500,1000]}[count]:
 			for repeat in 2:
-				p = Pop.new(89,50)
+				p = Pop.new(89,50,"--fallback" not in OS.get_cmdline_user_args())
 				for i in count:
 					if i%25==0:
 						g = p.new_group()

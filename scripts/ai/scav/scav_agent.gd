@@ -98,6 +98,8 @@ func setup_agent(owner: Node, raid: Raid, id: int, generation: int, inventory: S
 	coat = coat_name
 	squad_id = squad
 	kind = "scavenger"
+	if faction == Redline.FACTION:
+		_configure_redline()
 	_look = inv.look
 	helmet_stack = inv.helmet
 	gear_stacks.clear()

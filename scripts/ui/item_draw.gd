@@ -144,6 +144,8 @@ static func describe(s: ItemStack) -> String:
 		var guns: Array = []
 		for p in [d.part.platform] + d.part.get("also", []):
 			guns.append(PLATFORM_NAME.get(p, p))
+			if p == "ar15" and d.part.slot in ItemDB.weapon("rifle_mcx").slots:
+				guns.append("MCX")
 		lines.append("%s · fits %s" % [WeaponParts.LABEL[d.part.slot], ", ".join(guns)])
 		if not d.part.get("opens", []).is_empty():
 			lines.append("Opens: " + ", ".join(d.part.opens.map(func(o): return WeaponParts.LABEL[o])))

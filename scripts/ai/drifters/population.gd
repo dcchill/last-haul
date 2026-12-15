@@ -66,7 +66,10 @@ var heading := PackedFloat32Array()
 var armor := {}
 var impacts := {}
 var groups := {}
+var native_grid: RefCounted
+var grid_size := 0
 var cells := {}
+var _slot_cells: Array[Vector2i] = []
 var corpses := {}
 var dead := 0
 var now := 0.0
@@ -77,7 +80,9 @@ var sealed := false
 var merges := 0
 var splits := 0
 
-func _init(raid_seed: int, health: float) -> void:
+func _init(raid_seed: int, health: float, use_native := true) -> void:
+	if use_native and ClassDB.class_exists(&"DrifterGrid"):
+		native_grid = ClassDB.instantiate(&"DrifterGrid")
 	rng.seed = raid_seed
 	_base = (raid_seed & 0x7fffffff) << 32
 	_health = health
@@ -133,7 +138,9 @@ func kill(i: int, life: float) -> bool:
 		groups.erase(g.id)
 	else:
 		# Sight and hearing sample cluster members before the next grid tick.
-		_index_group(g,false)
+		_index_group(g)
+	if not native_grid and i<_slot_cells.size():
+		_remove_cell(i)
 	hp[i] = 0
 	vel[i] = Vector3.ZERO
 	group[i] = 0
@@ -158,22 +165,46 @@ func conserved() -> bool:
 static func cell(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x/CELL),floori(p.z/CELL))
 
-func reindex() -> void:
-	cells.clear()
-	for g: Horde in groups.values():
-		_index_group(g,true)
+func _remove_cell(i: int) -> void:
+	var key := _slot_cells[i]
+	var ids: Array = cells[key]
+	ids.erase(i)
+	if ids.is_empty():
+		cells.erase(key)
+	grid_size = cells.size()
 
-func _index_group(g: Horde, update_cells: bool) -> void:
+func sync_grid() -> void:
+	if native_grid:
+		grid_size = native_grid.sync(pos,group,CELL)
+		return
+	var previous := _slot_cells.size()
+	_slot_cells.resize(pos.size())
+	for i in pos.size():
+		if not group[i]:
+			continue
+		var key := cell(pos[i])
+		if i<previous:
+			if _slot_cells[i]==key:
+				continue
+			_remove_cell(i)
+		_slot_cells[i] = key
+		if not cells.has(key):
+			cells[key] = []
+		var ids: Array = cells[key]
+		ids.insert(ids.bsearch(i),i)
+	grid_size = cells.size()
+
+func reindex() -> void:
+	sync_grid()
+	for g: Horde in groups.values():
+		_index_group(g)
+
+func _index_group(g: Horde) -> void:
 	g.center = Vector3.ZERO
 	g.extent = 0.0
 	g.clusters.clear()
 	for i in g.members:
 		g.center += pos[i]
-		if update_cells:
-			var key := cell(pos[i])
-			if not cells.has(key):
-				cells[key] = []
-			cells[key].append(i)
 		var area := Vector3i((pos[i]/9.0).floor())
 		if not g.clusters.has(area):
 			g.clusters[area] = []
@@ -183,11 +214,22 @@ func _index_group(g: Horde, update_cells: bool) -> void:
 		g.extent = maxf(g.extent,g.center.distance_squared_to(pos[i]))
 	g.extent = sqrt(g.extent)
 
-func contacts(connected: Callable) -> void:
-	# Re-check membership after each union. A chain can merge in one pass.
-	for i in pos.size():
-		if groups.size()<2:
-			return
+## Keep the index current, but spread group summaries over 12 ticks and
+## connectivity over 36. Explicit reindex() still handles bulk relocation.
+func spatial_tick(tick: int, connected: Callable) -> void:
+	sync_grid()
+	for gid: int in groups:
+		if gid%12==tick%12:
+			_index_group(groups[gid])
+	if groups.size()>1:
+		var phase := (tick-1)%36
+		contacts(connected,floori(phase*pos.size()/36.0),floori((phase+1)*pos.size()/36.0))
+
+func _contact_pairs(begin: int, end: int) -> PackedInt32Array:
+	if native_grid:
+		return native_grid.contacts(pos,group,begin,end,CONTACT)
+	var pairs := PackedInt32Array()
+	for i in range(begin,end):
 		if not group[i]:
 			continue
 		var key := cell(pos[i])
@@ -199,9 +241,29 @@ func contacts(connected: Callable) -> void:
 						continue
 					if absf(pos[i].y-pos[j].y) > 1.1 or pos[i].distance_squared_to(pos[j]) > CONTACT*CONTACT:
 						continue
-					if connected.is_valid() and not connected.call(pos[i],pos[j]):
-						continue
-					_join(groups[mini(group[i],group[j])],groups[maxi(group[i],group[j])])
+					pairs.append(i)
+					pairs.append(j)
+	return pairs
+
+func contacts(connected: Callable, begin := 0, end := -1) -> void:
+	if groups.size()<2:
+		return
+	var pairs := _contact_pairs(begin,pos.size() if end<0 else end)
+	var changed := {}
+	for n in range(0,pairs.size(),2):
+		var i := pairs[n]
+		var j := pairs[n+1]
+		# Membership can change after each union in a chain.
+		if group[i]==group[j] or not group[i] or not group[j]:
+			continue
+		if connected.is_valid() and not connected.call(pos[i],pos[j]):
+			continue
+		var keep := mini(group[i],group[j])
+		_join(groups[keep],groups[maxi(group[i],group[j])])
+		changed[keep] = true
+	for gid in changed:
+		if groups.has(gid):
+			_index_group(groups[gid])
 
 func _join(a: Horde, b: Horde) -> void:
 	if b.confidence > a.confidence or (a.mode == Mode.DORMANT and b.mode != Mode.DORMANT):
@@ -241,13 +303,13 @@ func signal_at(g: Horde, point: Vector3, score: float, source: int = 0) -> Horde
 		if not leaving.is_empty() and not staying.is_empty() and leaving.size()+staying.size() == g.members.size():
 			g.members = staying
 			g.split_after = now+3
+			_index_group(g)
 			g = new_group()
 			g.split_after = now+3
 			g.members = leaving
 			for i in leaving:
 				group[i] = g.id
-				g.center += pos[i]
-			g.center /= leaving.size()
+			_index_group(g)
 			splits += 1
 	if score >= g.confidence or (source and g.target == source):
 		if g.confidence <= .05:
@@ -275,7 +337,7 @@ func decay(g: Horde) -> void:
 		g.mode = Mode.SEARCH
 		g.target = 0
 
-func separation(i: int) -> Vector3:
+func _separation(i: int) -> Vector3:
 	var key := cell(pos[i])
 	var away := Vector3.ZERO
 	for x in range(-1,2):
@@ -296,13 +358,25 @@ func separation(i: int) -> Vector3:
 	away.y = 0.0
 	return away.limit_length(1.5)
 
+func _direction(i: int, waypoint: Vector3, g: Horde) -> Vector3:
+	var cohesion := .7 if g.confidence==0 else .28
+	var sway := sin(now*.93+float(variant[i]%1000))*.23
+	if native_grid:
+		return native_grid.steering(i,pos,group,waypoint,g.center,cohesion,sway)
+	var diff := waypoint-pos[i]
+	diff.y = 0
+	var pull := g.center-pos[i]
+	pull.y = 0
+	var seek := diff.limit_length(1.0)
+	if pull.length_squared() > 36:
+		seek += pull.normalized() * cohesion
+	return seek.rotated(Vector3.UP,sway) + _separation(i)*1.3
+
 func steer(i: int, waypoint: Vector3, dt: float, walk: float, run: float) -> void:
 	var g: Horde = groups[group[i]]
 	if g.mode == Mode.DORMANT or now < g.reaction + float(variant[i]%800)*.001 or now < stun[i]:
 		vel[i] = Vector3.ZERO
 		return
-	var diff := waypoint-pos[i]
-	diff.y = 0
 	var close := g.confidence > .1 and pos[i].distance_squared_to(g.last_seen)<144
 	if now >= burst_ready[i]:
 		if close or rng.randf() < (.34 if g.confidence>0 else .035):
@@ -311,13 +385,7 @@ func steer(i: int, waypoint: Vector3, dt: float, walk: float, run: float) -> voi
 	var speed := (run if burst[i]>now else walk)*stride[i]
 	if injury[i] & 12 or fallen[i] > now:
 		speed = .34*stride[i]
-	var pull := g.center-pos[i]
-	pull.y = 0
-	var seek := diff.limit_length(1.0)
-	if pull.length_squared() > 36:
-		seek += pull.normalized() * (.7 if g.confidence == 0 else .28)
-	var sway := sin(now*.93+float(variant[i]%1000))*.23
-	var dir := seek.rotated(Vector3.UP,sway) + separation(i)*1.3
+	var dir := _direction(i,waypoint,g)
 	vel[i] = vel[i].move_toward(dir.limit_length(1)*speed,dt*6.0)
 	if vel[i].length_squared() > .01:
 		heading[i] = atan2(vel[i].x,vel[i].z)

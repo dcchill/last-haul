@@ -40,6 +40,7 @@ const CORPSE_GRID := Vector2i(8, 7)
 var kind := "scavenger"
 ## Tunables a boss overrides in its own _init (see CollectorBoss). The defaults are the ordinary scav.
 const NORMAL_HEALTH := 100.0
+const REDLINE_HEALTH := NORMAL_HEALTH * 2.0
 var max_hp := NORMAL_HEALTH
 var vision := VISION
 var view_deg := 65.0
@@ -180,6 +181,13 @@ func _init() -> void:
 	floor_max_angle = deg_to_rad(46)
 	floor_snap_length = 0.4
 
+func _configure_redline() -> void:
+	kind = Redline.FACTION
+	set_meta("faction", kind)
+	max_hp = REDLINE_HEALTH
+	corpse_label = "Redline Operative's Body"
+	corpse_grid_size = Vector2i(10, 10)
+
 func setup(raid: Raid, spawn: Dictionary, weapon_id: String, seed: int) -> void:
 	raid_ref = raid
 	squad_id = String(spawn.get("squad_id", ""))
@@ -188,13 +196,15 @@ func setup(raid: Raid, spawn: Dictionary, weapon_id: String, seed: int) -> void:
 	# Its own RNG, so the weapon, look and gear rolls below never shift with temperament.
 	_temperament = ScavBrain.temperament_for(seed)
 	# Taken from the seed itself, so choosing a look never shifts a weapon or aim roll.
-	_look = ScavModel.kind_for(seed)
-	if kind == "scavenger":
-		var helmet_id := Helmet.roll(seed, _look)
-		if not helmet_id.is_empty():
-			helmet_stack = ItemStack.create(helmet_id)
-		for id in ScavGear.roll(seed, _look):
-			gear_stacks.append(ScavGear.make(seed, id))
+	if spawn.get("faction", "") == Redline.FACTION:
+		_configure_redline()
+	if kind in ["scavenger", Redline.FACTION]:
+		var inv := ScavInventory.outfit(seed, kind == Redline.FACTION)
+		_look = inv.look
+		helmet_stack = inv.helmet
+		gear_stacks = inv.gear
+	else:
+		_look = ScavModel.kind_for(seed)
 	weapon_stack = ItemStack.create(weapon_id)
 	weapon_def = weapon_stack.def().get("weapon", {})
 	var ammo_ids := ItemDB.ammo_ids_for_caliber(String(weapon_def.get("caliber", "")))
@@ -229,11 +239,15 @@ func _ready() -> void:
 		_held_weapon = weapon
 		thermal_signature = ThermalSignature.attach(self, "human", _model)
 		if helmet_stack != null:
-			_helmet_model = ItemModels.worn_helmet(helmet_stack.id)
-			_model.wear(_helmet_model)
+			_helmet_model = _model.outfit_piece(helmet_stack.id)
+			if _helmet_model == null:
+				_helmet_model = ItemModels.worn_helmet(helmet_stack.id)
+				_model.wear(_helmet_model)
 		for stack in gear_stacks:
-			var gear_node := ItemModels.worn_gear(stack.id)
-			_model.wear_gear(gear_node)
+			var gear_node := _model.outfit_piece(stack.id)
+			if gear_node == null:
+				gear_node = ItemModels.worn_gear(stack.id)
+				_model.wear_gear(gear_node)
 			_gear_models[stack] = gear_node
 	else:
 		var marker := MeshInstance3D.new()
@@ -1481,9 +1495,12 @@ func _become_corpse() -> void:
 	_stow(weapon_stack)
 	if reserve_rounds > 0 and ItemDB.has(weapon_stack.ammo_type):
 		var stack_max := int(ItemDB.get_def(weapon_stack.ammo_type).get("stack", 60))
-		var ammo_stack := ItemStack.create(weapon_stack.ammo_type, mini(reserve_rounds, stack_max))
-		ammo_stack.found_in_raid = true
-		_stow(ammo_stack)
+		var left := reserve_rounds if kind == Redline.FACTION else mini(reserve_rounds, stack_max)
+		while left > 0:
+			var ammo_stack := ItemStack.create(weapon_stack.ammo_type, mini(left, stack_max))
+			left -= ammo_stack.count
+			ammo_stack.found_in_raid = true
+			_stow(ammo_stack)
 	_extra_loot()
 
 ## What a body holds besides its weapon and ammunition. Bosses add their own.

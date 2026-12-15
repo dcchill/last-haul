@@ -125,8 +125,9 @@ func _ready() -> void:
 	var kills: Dictionary = result.get("kills", {})
 	var kt := []
 	for k in kills:
-		kt.append("%s ×%d" % [String(k).capitalize(), int(kills[k])])
-	right.add_child(UITheme.label("Infected killed: %s" % (", ".join(kt) if not kt.is_empty() else "none"), 14))
+		var label := "Redline Operative" if k == Redline.FACTION else String(k).capitalize()
+		kt.append("%s ×%d" % [label, int(kills[k])])
+	right.add_child(UITheme.label("Kills: %s" % (", ".join(kt) if not kt.is_empty() else "none"), 14))
 	var shots := int(result.get("shots", 0))
 	var hits := int(result.get("hits", 0))
 	right.add_child(UITheme.label("Shots %d · hits %d%s" % [shots, hits, (" (%d%%)" % int(100.0 * hits / shots)) if shots > 0 else ""], 14))

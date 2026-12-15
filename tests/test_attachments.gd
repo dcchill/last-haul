@@ -35,7 +35,7 @@ func test_loose_art_merge_preserves_lod_indices() -> void:
 	WeaponModels._merged.erase("test_lod_merge")
 	root.free()
 
-const GUNS := ["rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
+const GUNS := ["rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
 	"rifle_rem700", "rifle_parallax", "shotgun_farmhand", "pistol_p9"]
 
 ## The brief's balance catalog, typed here independently of the generator.

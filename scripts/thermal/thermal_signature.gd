@@ -6,9 +6,8 @@ extends Node
 ## state) and shapes it with a profile from thermal.json "thermal_optic.profiles".
 ##
 ## Only while some thermal optic is imaging (set_imaging) does it build proxies: copies of the actor's
-## MeshInstance3Ds sharing their mesh, skin and skeleton, on PROXY_LAYER, which only a thermal scope
-## camera renders. They are real geometry in the world, so walls, terrain and doors hide them exactly as
-## they hide the actor, and nothing is ever seen through a wall. The main camera never draws the layer.
+## MeshInstance3Ds sharing their mesh, skin and skeleton, on PROXY_LAYER for scopes and visors.
+## Walls, terrain and doors hide them exactly as they hide the actor.
 
 const PROXY_LAYER := 1 << 19
 const PROXY_SHADER := preload("res://assets/shaders/thermal/thermal_proxy.gdshader")
@@ -17,7 +16,9 @@ const PROXY_SHADER := preload("res://assets/shaders/thermal/thermal_proxy.gdshad
 static var registry: Array = []
 ## Thermal optics currently imaging. Proxies exist only while this is above zero.
 static var _viewers := 0
-static var _material: ShaderMaterial
+# Share one material across the meshes of this signature. Dense maps can already
+# exhaust the renderer's instance uniform buffer before the visor comes up.
+var _material: ShaderMaterial
 
 var profile := "human"
 ## The node whose meshes are copied.
@@ -88,9 +89,8 @@ func mark_dead(now: float, ambient_c: float) -> void:
 		return
 	_dead_c = surface_c(ambient_c, now)
 	_dead_at = now
-	for p in _proxies:
-		if is_instance_valid(p):
-			p.set_instance_shader_parameter("irregular", 0.0)
+	if _material:
+		_material.set_shader_parameter("irregular", 0.0)
 
 func is_corpse() -> bool:
 	return _dead_at >= 0.0
@@ -132,21 +132,26 @@ func irregular() -> float:
 ## Pushes what the sensor sees into the proxies.
 func display(apparent: float, ambient_c: float) -> void:
 	apparent_c = apparent
-	for p in _proxies:
-		if is_instance_valid(p):
-			p.set_instance_shader_parameter("heat_c", apparent)
-			p.set_instance_shader_parameter("ambient_c", ambient_c)
+	if _material:
+		_material.set_shader_parameter("heat_c", apparent)
+		_material.set_shader_parameter("ambient_c", ambient_c)
 
 func proxy_count() -> int:
 	return _proxies.size()
 
 func _build_proxies() -> void:
 	_free_proxies()
+	# A proxy would put the local wearer's hidden head and helmet back over their eyes.
+	if holder is Player and holder.camera.current:
+		return
 	if root == null or not is_instance_valid(root) or not is_inside_tree():
 		return
-	if _material == null:
-		_material = ShaderMaterial.new()
-		_material.shader = PROXY_SHADER
+	_material = ShaderMaterial.new()
+	_material.shader = PROXY_SHADER
+	_material.set_shader_parameter("irregular", irregular())
+	_material.set_shader_parameter("seed", float(get_instance_id() % 977))
+	if not is_nan(apparent_c):
+		_material.set_shader_parameter("heat_c", apparent_c)
 	for src in root.find_children("*", "MeshInstance3D", true, false) + ([root] if root is MeshInstance3D else []):
 		var mi := src as MeshInstance3D
 		if mi.mesh == null or mi.has_meta("thermal_proxy"):
@@ -165,10 +170,6 @@ func _build_proxies() -> void:
 		var skeleton := mi.get_node_or_null(mi.skeleton) if not mi.skeleton.is_empty() else null
 		if skeleton is Skeleton3D:
 			proxy.skeleton = proxy.get_path_to(skeleton)
-		proxy.set_instance_shader_parameter("irregular", irregular())
-		proxy.set_instance_shader_parameter("seed", float(get_instance_id() % 977))
-		if not is_nan(apparent_c):
-			proxy.set_instance_shader_parameter("heat_c", apparent_c)
 		_proxies.append(proxy)
 	# A machine whose own model is small (a fire site's marker) radiates from a body of this size.
 	var size: Array = _machine_cfg().get("size", []) if profile == "machine" else []
@@ -185,8 +186,6 @@ func _build_proxies() -> void:
 		heat.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		heat.material_override = _material
 		root.add_child(heat)
-		if not is_nan(apparent_c):
-			heat.set_instance_shader_parameter("heat_c", apparent_c)
 		_proxies.append(heat)
 
 func _free_proxies() -> void:
@@ -194,3 +193,4 @@ func _free_proxies() -> void:
 		if is_instance_valid(p):
 			p.queue_free()
 	_proxies.clear()
+	_material = null

@@ -1,0 +1,20 @@
+{
+ "real": "MCX Dispatch, supplied kitbash adapted by tools/weapons/mcx/build.py",
+ "forward": "-z",
+ "origin": [0, 0, 0],
+ "nodes": ["Housing", "Magazine", "ChargingHandle", "Trigger", "FlashHider"],
+ "markers": {
+  "GripR": [-0.065, -0.098, 0],
+  "GripL": [0.2, -0.033, 0],
+  "Muzzle": [0.349, 0, 0],
+  "Sight": [-0.043, 0.06, 0]
+ },
+ "mounts": {
+  "optic": [0.068, 0.0438, 0],
+  "muzzle": [0.314, 0, 0],
+  "muzzle_base": [0.314, 0, 0],
+  "under": [0.209, -0.0315, 0],
+  "side": [0.235, 0, -0.0255],
+  "cover": [0.206, 0.0438, 0]
+ }
+}

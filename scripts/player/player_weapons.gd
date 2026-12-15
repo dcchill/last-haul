@@ -149,7 +149,7 @@ func _ready() -> void:
 	_scope_camera.current = true
 	_scope_viewport.add_child(_scope_camera)
 	_scope_texture = _scope_viewport.get_texture()
-	# Thermal signature proxies are for a thermal scope's camera only, never the player's view.
+	# Only an active visor or thermal scope should see the signature layer.
 	player.camera.cull_mask &= ~ThermalSignature.PROXY_LAYER
 	thermal = ThermalScope.new()
 	thermal.name = "ThermalScope"
@@ -197,7 +197,7 @@ func free_input(delta: Vector2) -> Vector2:
 	return aim.feed(delta) * float(_prefs.get("camera", 1.0))
 
 func free_aim_available() -> bool:
-	return stack != null and model != null and not player.carrying_bulky() and player.vehicle == null and not player.view.third_person and not player.swimming()
+	return stack != null and model != null and not player.carrying_bulky() and not player.seated() and not player.view.third_person and not player.swimming()
 
 ## The gameplay modifiers on handling. Instability itself already lives in condition.sway_mult()
 ## (injury, cold, HELIX, character), so only recovery speed is derived from it, with caps.
@@ -550,7 +550,7 @@ func _process(dt: float) -> void:
 		player.release_mouse_actions = true
 	elif not Input.is_action_pressed("fire") and not Input.is_action_pressed("aim"):
 		player.release_mouse_actions = false
-	var can_act := not player.release_mouse_actions and player.input_enabled and not player.ui_open and not player.safe_mode and (player.vehicle == null or player.vehicle.firing_blocker(player.seat_id) == "")
+	var can_act := not player.release_mouse_actions and player.input_enabled and not player.ui_open and not player.safe_mode and player.aircraft == null and (player.vehicle == null or player.vehicle.firing_blocker(player.seat_id) == "")
 	state_t += dt
 	_fire_cd = maxf(0.0, _fire_cd - dt)
 	_bloom = maxf(0.0, _bloom - dt * 2.5)
@@ -569,6 +569,8 @@ func _process(dt: float) -> void:
 		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
 	_recover_recoil(dt)
 	_animate(dt)
+	# Restore the normal camera before a raised scope copies its mask and environment.
+	player.visor.update(player, dt)
 	_update_scope_camera(dt)
 
 func _handle_states(dt: float) -> void:

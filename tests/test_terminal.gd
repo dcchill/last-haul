@@ -55,7 +55,12 @@ func test_routes_and_spawns() -> void:
 	var map := r.get_world_3d().navigation_map
 	t.eq(r.zone.display_name, ZoneTerminal.TITLE, "the terminal loaded")
 	t.eq(r.zone.insertions.size(), ZoneTerminal.INSERTION_IDS.size(), "every insertion is placed")
-	t.check(r.scavengers.size() >= 4, "scavengers spawned from the authored positions (%d)" % r.scavengers.size())
+	var total: int = r.scav_director.sim.record_count() if r.scav_director else r.scavengers.size()
+	t.check(total >= 4, "scavengers spawned from the authored positions (%d)" % total)
+	if r.scav_director:
+		for id in r.scav_director.inventories:
+			var pos: Vector3 = r.scav_director.sim.record_position(id)
+			t.check(pos.distance_to(NavigationServer3D.map_get_closest_point(map, pos)) < 0.6, "Terminal record %d starts on the navmesh" % id)
 	for scav in r.scavengers:
 		var nav_pos := NavigationServer3D.map_get_closest_point(map, scav.global_position)
 		t.check(scav.global_position.distance_to(nav_pos) < 0.6, "%s starts on the navmesh" % scav.name)

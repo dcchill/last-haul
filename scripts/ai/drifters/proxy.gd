@@ -18,6 +18,8 @@ var impact_at := .4
 var loot_id := ""
 var settled := false
 var settle_at := 0.0
+var destination := Vector3.ZERO
+var remaining := 0.0
 
 func _configure() -> void:
 	kind = "drifter"
@@ -80,6 +82,8 @@ func bind(p: Pop, i: int) -> void:
 	if p.impacts.has(i):
 		meshes[0].set_instance_shader_parameter("impact",p.impacts[i])
 	home = p.pos[i]
+	destination = home
+	remaining = 0.0
 	global_position = home
 	velocity = p.vel[i]
 	_facing = p.heading[i]
@@ -131,6 +135,7 @@ func walk(p: Pop, dt: float, physical: bool) -> void:
 	_facing = lerp_angle(_facing,p.heading[slot],minf(1,dt*8))
 	rig.rotation.y = _facing
 	if physical:
+		remaining = 0.0
 		_door_pause -= dt
 		if v.length_squared()>.02:
 			_handle_doors(dt)
@@ -154,7 +159,11 @@ func walk(p: Pop, dt: float, physical: bool) -> void:
 			harm.amount = (falling-raid_ref.player.dpm.cfg.injury_speed)*raid_ref.player.dpm.cfg.injury_per_speed
 			apply_melee(harm)
 	else:
-		global_position = p.pos[slot]
+		if remaining>0:
+			p.pos[slot] = p.pos[slot].lerp(destination,minf(1.0,dt/remaining))
+			remaining -= dt
+		if global_position!=p.pos[slot]:
+			global_position = p.pos[slot]
 		velocity = v
 
 func pose(p: Pop, dt: float, force := false) -> void:

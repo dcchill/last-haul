@@ -142,6 +142,24 @@ func test_missing_parts_matter() -> void:
 	t.check(not WeaponParts.has_barrel(s), "a stripped gun knows it has no barrel")
 	t.check(WeaponParts.has_barrel(ItemStack.create("rifle_ak47")), "other guns always have one")
 
+func test_optic_hides_and_restores_irons() -> void:
+	var s := _build("barrel_145", "handguard_ris", ["flip_sights"])
+	var rear: ItemStack = s.parts.rear
+	var before := WeaponModels.build_stack(s)
+	s.parts.optic = _part("scope_6x")
+	var with_scope := WeaponModels.build_stack(s)
+	t.eq(s.parts.rear, rear, "rendering leaves the rear item equipped")
+	t.check(with_scope.has_node("Optic/ScopeLens"), "the optic supplies the lens")
+	t.check(_meshes(with_scope.get_node("Body")) < _meshes(before.get_node("Body")),
+			"iron meshes disappear from the body")
+	s.parts.erase("optic")
+	var restored := WeaponModels.build_stack(s)
+	t.eq(_meshes(restored), _meshes(before), "iron meshes return after removing the optic")
+	t.eq(restored.get_node("Sight").position, before.get_node("Sight").position, "iron marker returns")
+	before.free()
+	with_scope.free()
+	restored.free()
+
 func test_sights() -> void:
 	var s := ItemStack.create("rifle_m4_carbine")
 	s.parts.erase("rear")
@@ -389,7 +407,11 @@ func test_add_ons_show_on_every_gun() -> void:
 			var bare := WeaponModels.build_stack(s)
 			s.parts[d.part.slot] = ItemStack.create(id)
 			var built := WeaponModels.build_stack(s)
-			t.check(_meshes(built) > _meshes(bare) - (1 if d.part.slot in ["muzzle", "optic"] else 0), "%s shows on the %s" % [id, gun])
+			if d.part.slot == "optic":
+				# A single optic can replace multiple visible iron meshes.
+				t.check(built.has_node("Optic") and _meshes(built.get_node("Optic")) > 0, "%s shows on the %s" % [id, gun])
+			else:
+				t.check(_meshes(built) > _meshes(bare) - (1 if d.part.slot == "muzzle" else 0), "%s shows on the %s" % [id, gun])
 			if d.part.get("sight", "") == "scope":
 				t.check(built.get_node_or_null("Optic/ScopeLens") != null, "%s has a lens on the %s" % [id, gun])
 			bare.free()

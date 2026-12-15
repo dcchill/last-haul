@@ -1,5 +1,8 @@
 # Third-party assets
 
+The Redline Operatives and their equipment use three [Meshy models supplied by the project owner](../scavs/redline_SOURCE.txt).
+Their generation plan and distribution rights remain under review.
+
 The Overseer uses the project owner's [supplied Meshy model](../scavs/overseer_SOURCE.txt).
 Its generation plan and distribution rights remain under review.
 
@@ -26,3 +29,7 @@ Generated with Meshy (paid plan, 2026-12-08); not CC licensed, see each LICENSE.
 Project-supplied Meshy output received on 2026-12-14
 
 - [Buzzcut survivor](../survivor/LICENSE.txt) with the original four texture maps. Account plan and redistribution rights remain under review.
+
+Project-supplied Meshy output received on 2026-12-15
+
+- [HAHA thermal helmet](../loot/CREDITS.md#haha-thermal-helmet) with an original woodland cover, visor and fittings. Account plan and redistribution rights remain under review.

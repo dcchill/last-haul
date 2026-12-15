@@ -210,7 +210,7 @@ def build(key,d):
     # These two fitted models use generated shells. Other imports own their UVs.
     if key in ('helmet_steel','helmet_ballistic'):
         return gear.helmet, (key,)
-    elif d.get('model') or key=='helmet_overseer' or d['category'] in ('weapon','part'):
+    elif d.get('model') or key in ('helmet_overseer','helmet_haha') or d['category'] in ('weapon','part'):
         return None, ()
     elif d['category']=='book':
         return publishing.book, (key,d,)

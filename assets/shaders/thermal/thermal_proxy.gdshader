@@ -1,4 +1,4 @@
-// Thermal stand-in for an actor's mesh (ThermalSignature). Only a thermal scope camera renders its
+// Thermal stand-in for an actor's mesh (ThermalSignature). Only a thermal camera renders its
 // layer. It writes the apparent temperature offset by HEAT_BASE, far above anything the lit world
 // produces, so the lens shader can tell heat from background in the same image. Being ordinary
 // geometry, it is hidden by walls exactly as the actor is.
@@ -7,10 +7,10 @@ render_mode unshaded, cull_back, shadows_disabled, fog_disabled;
 
 const float HEAT_BASE = 200.0;
 
-instance uniform float heat_c = 30.0;
-instance uniform float ambient_c = 15.0;
-instance uniform float irregular = 0.0;
-instance uniform float seed = 0.0;
+uniform float heat_c = 30.0;
+uniform float ambient_c = 15.0;
+uniform float irregular = 0.0;
+uniform float seed = 0.0;
 
 varying vec3 local_pos;
 
