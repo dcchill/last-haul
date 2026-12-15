@@ -36,6 +36,60 @@ func test_operations_and_rations_have_distinct_furniture() -> void:
 	t.eq(Program.purpose("A01","Operations director"),"executive","the director has an executive office")
 	t.eq(Program.purpose("B1-05","Rations"),"pantry","the provisioning store still holds food")
 
+func test_room_names_keep_their_department_and_stock() -> void:
+	for row in [["A01","Legal intake","records"],["A01","Deposition","conference"],
+			["H02","Intake","water"],["F04","Intake","triage"],["C02","Recovery","ward"],
+			["B1-04","Heat recovery","cooling"],["B3-05","Recovery","hardware"],
+			["B01","Network interchange","compute"],["F06","Clean issue","laundry"]]:
+		t.eq(Program.purpose(row[0],row[1]),row[2],row[0]+" "+row[1])
+	t.eq(Program.stock_role("A01","Legal intake"),"water","retain original tool cabinet stock")
+	t.eq(Program.stock_role("B1-04","Heat recovery"),"ward","retain original search pool")
+	t.eq(Program.stock_role("F03","Wash up"),"wash","retain original bathroom cabinet")
+
+func test_local_fixtures() -> void:
+	const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
+	for kind in Fixtures.KINDS:
+		var item := Fixtures.entry(kind)
+		var bounds: AABB = item.mesh.get_aabb()
+		t.check(item.mesh==Fixtures.entry(kind).mesh,kind+" reuses its mesh")
+		t.check(absf(bounds.position.y)<.004,kind+" rests on the floor")
+		t.check(not item.cols.is_empty(),kind+" has collision")
+		for box in item.cols:
+			var solid := AABB(box[0]-box[1]*.5,box[1])
+			t.check(solid.has_volume() and bounds.grow(.04).encloses(solid),kind+" collision fits mesh")
+			if kind in ["shower_bay","wc_screen"]:
+				t.check(not solid.intersects(AABB(Vector3(-.32,.02,-.32),Vector3(.64,1.78,.8))),kind+" open entry")
+
+func test_shift_props() -> void:
+	const Shift := preload("res://scripts/world/whiteout/shift_props.gd")
+	var ids := {}
+	var shapes := {}
+	for key in Shift.STATIONS:
+		var worktop: bool = Shift.STATIONS[key][2]=="workbench"
+		var clear := Rect2(-.99,-.21,1.98,.54) if worktop else Rect2(-.72,-.23,1.44,.47)
+		var occupied := {}
+		if worktop:
+			occupied.vice = Rect2(-.80,.09,.2,.20)
+			occupied.toolbox = Rect2(.30,-.09,.50,.22)
+		for article in Shift.LAYOUT[key]:
+			var prop := Shift.new()
+			var id: String = article[0]
+			t.check(not ids.has(id) and prop.has_method(id),"unique builder "+id)
+			ids[id] = true
+			prop.call(id)
+			var mesh := prop.m.build()
+			var geometry := hash(mesh.get_faces())
+			t.check(not shapes.has(geometry),id+" has its own geometry")
+			shapes[geometry] = true
+			var bounds := Shift.placement(article)*mesh.get_aabb()
+			var rect := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+			t.check(clear.encloses(rect),id+" clears edges and rails "+str(rect))
+			t.check(absf(bounds.position.y)<.002,id+" rests on support "+str(bounds.position.y))
+			for other in occupied:
+				t.check(not occupied[other].intersects(rect),id+" clears "+other)
+			occupied[id] = rect
+	t.eq(ids.size(),75,"Whiteout shift prop count")
+
 func test_schedule_and_contents() -> void:
 	var site: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Manifest.FILE))
 	var plans: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/terrain/whiteout_plans.json"))

@@ -1,5 +1,7 @@
 extends Node
 const Elevations := preload("res://tools/maps/whiteout/elevations.gd")
+const Shift := preload("res://scripts/world/whiteout/shift_props.gd")
+const Layouts := preload("res://tools/maps/whiteout/layouts.gd")
 ## Fixed survey views. Optional arguments after the output folder are low, fog,
 ## dusk, night, plain and live. With --headless, verify the physics surface.
 const VIEWS := {
@@ -63,7 +65,11 @@ func review() -> void:
 		ScreenFx.apply()
 		Engine.max_fps = 0
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	var cond := Raid.roll_conditions(13, [], "whiteout")
+	var roll := 13
+	for arg in args:
+		if arg.begins_with("roll="):
+			roll = arg.trim_prefix("roll=").to_int()
+	var cond := Raid.roll_conditions(roll, [], "whiteout")
 	if args.has("haul"):
 		cond.insertion = "freight_verge"
 	if args.has("weather"):
@@ -134,6 +140,8 @@ func review() -> void:
 			await ride(raid)
 		if args.has("shafts"):
 			failures += preload("res://tools/maps/whiteout/traverse.gd").new().shafts(raid)
+		if args.has("room_walk"):
+			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().rooms(raid)
 		if args.has("walk"):
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().walk(raid)
 		if args.has("hydro_stairs"):
@@ -165,8 +173,12 @@ func review() -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	verify_ground()
+	if headless and args.has("props"):
+		_prop_cameras()
 	if args.has("access"):
 		failures += preload("res://tools/maps/whiteout/access.gd").new().run(zone)
+	if args.has("layouts"):
+		failures += Layouts.new().audit(zone,args.has("live"))
 	if not headless and not args.has("tablet") and not args.has("dynamic"):
 		if args.has("series"):
 			var options := args.duplicate()
@@ -477,6 +489,9 @@ func photograph() -> void:
 		views["transfer"] = [4.28,65.76,181.22,4,65.24,179.32]
 	if args.has("rooms"):
 		views = _room_cameras()
+	if args.has("layouts"):
+		views = Layouts.views(zone)
+		check(views.size()==Layouts.SHOTS.size(),"Missing room layout view")
 	if args.has("cast"):
 		views = _cast_cameras()
 	if args.has("hydro_stairs"):
@@ -499,6 +514,8 @@ func photograph() -> void:
 			check(not zone.lift.request(1,null) and zone.lift.openness==0,"Disabled lift accepted a call")
 	if args.has("architecture"):
 		views = Elevations.compose(zone,args)
+	if args.has("props"):
+		views = _prop_cameras()
 	for key in views:
 		if args.has("short") and key not in ["valley","approach","near","ice","B1","gamma","sd4","desk","thermal","B2"]:
 			continue
@@ -506,9 +523,13 @@ func photograph() -> void:
 		if args.has("architecture"):
 			cam.fov = a[6] if a.size()>6 else 65.0
 		cam.position = Vector3(a[0],zone.terrain.height_at(a[0],a[1])+a[2],a[1])
-		if args.has("architecture") or args.has("inside") or args.has("rooms") or args.has("cast") or args.has("cab") or args.has("hydro_stairs"):
+		if args.has("layouts") or args.has("props") or args.has("architecture") or args.has("inside") or args.has("rooms") or args.has("cast") or args.has("cab") or args.has("hydro_stairs"):
 			cam.position = Vector3(a[0],a[1],a[2])
 		zone.stream_at(cam.position,true)
+		if args.has("props") and key in Shift.STATIONS:
+			var b = zone.survey.catalogue[Shift.STATIONS[key][0]]
+			var node := b.get_node_or_null("Fittings/Shift_"+key) as MeshInstance3D
+			check(node != null and node.is_visible_in_tree() and node.mesh != null,"Missing props at "+key)
 		if args.has("storm") or args.has("heavy"):
 			zone.grade.base_density = .038 if args.has("storm") else .015
 			zone.snow.precipitation = 1.0 if args.has("storm") else .72
@@ -517,13 +538,32 @@ func photograph() -> void:
 		zone.grade.snap()
 		for frame in (30 if args.has("quick") else 90):
 			await RenderingServer.frame_post_draw
-		if not args.has("quick") and (args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
+		var sample_prop: bool = args.has("props") and key in ["weather","departure","archive"]
+		if not args.has("quick") and (args.has("layouts") or sample_prop or args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
 			await measure(key,rid)
 		var img := get_viewport().get_texture().get_image()
 		check(img.save_jpg(folder.path_join(key+".jpg"),.94)==OK,"Capture failed")
 		print("SHOT ",key," ",cam.position)
 	cam.queue_free()
 	await get_tree().process_frame
+
+func _prop_cameras() -> Dictionary:
+	var views := {}
+	var count := 0
+	for b in zone.survey.catalogue.values():
+		var sites := Shift.supports(b,zone.fitout.interiors[b.code])
+		for key in sites:
+			count += Shift.LAYOUT[key].size()
+			var xf: Transform3D = b.global_transform * sites[key]
+			var seat: bool = Shift.STATIONS[key][2]=="bench"
+			var target := xf * (Vector3(0,.64,0) if seat else Vector3(-.34,1.09,0))
+			for near in [false,true]:
+				var eye := xf * Vector3(-.16 if seat else -.48,1.62,.78 if near else 2.35)
+				views[key+("" if near else "_approach")] = [eye.x,eye.y,eye.z,target.x,target.y,target.z]
+	check(views.size()==2*Shift.STATIONS.size(),"Unresolved shift props")
+	check(count==75,"Resolved %d of 75 shift props" % count)
+	print("SHIFT ",count," props, ",views.size()," views")
+	return views
 
 func tracks(cam: Camera3D) -> void:
 	var shoe := Node3D.new()

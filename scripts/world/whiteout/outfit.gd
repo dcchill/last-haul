@@ -227,7 +227,7 @@ func treatment(role: String, title: String, width: float,depth: float,height: fl
 				m.box(COOL if powered else tone,Vector3((x-.43)*s,y-.402,(depth-.4)*((i+.5)/ceili(depth/2.2)-.5)),Vector3(.148,.028,.76))
 		for j in ceili(depth/1.28):
 			m.box("metal_grey",Vector3(0,y-.054,(depth-.25)*((j+.5)/ceili(depth/1.28)-.5)),Vector3(width-.53,.12,.037))
-		if closed:
+		if closed and role!="wash":
 			_board(Vector3(0,1.94,-z+.181),true)
 	elif role in ["custody","watch","hardware","control","links","compute","records"] or title=="Shift desk":
 		var top := minf(y-.38,3.63)
@@ -303,10 +303,89 @@ func _picture(p: Vector3,width: float) -> void:
 		var offset := Vector3.BACK*.003*j
 		m.poly("metal_white" if j%2 else "metal_grey",[a+offset,b+offset,a.lerp(b,.46)+offset+Vector3.UP*(.32+.15*sin(j*3.81))],Vector3.BACK)
 
+func _post_rack() -> void:
+	# Letters lean against the back of shallow, labelled steel pockets.
+	m.box(DARK,Vector3(0,-.113,.003),Vector3(1.962,1.244,.066),.012)
+	m.box(SLATE,Vector3(0,.422,.053),Vector3(1.934,.146,.063),.01)
+	var label := Label3D.new()
+	label.text = "B O R E A L I S      /      "+code+"      /      I N T E R N A L    M A I L"
+	label.shaded = true
+	label.font_size = 52
+	label.pixel_size = .00115
+	label.outline_size = 0
+	label.transform = m.xform.translated_local(Vector3(0,.422,.087))
+	label.visibility_range_end = 10
+	host.add_child(label)
+	for j in 7:
+		m.box(ZINC,Vector3((j-3)*.317,-.195,.089),Vector3(.017,1.073,.141))
+	for row in 4:
+		var y := .089-.266*row
+		m.box(ZINC,Vector3(0,y,.089),Vector3(1.92,.018,.141))
+		for col in 6:
+			var x := (col-2.5)*.317
+			var i := row*6+col+(2 if code=="F02" else 0)
+			if i%5 in [0,2]:
+				m.push_at(Vector3(x,y+.107,.091),Vector3(-18,0,(i%3-1)*4))
+				m.box("cardboard" if i%3 else "paper",Vector3.ZERO,Vector3(.246,.191,.016),.003)
+				m.box("paper",Vector3(-.042,.047,.01),Vector3(.113,.049,.005))
+				m.box(SLATE,Vector3(.084,.058,.01),Vector3(.039,.04,.005))
+				m.pop()
+			var front := Vector3(x,y+.071,.152)
+			m.box(SLATE,front,Vector3(.303,.135,.024),.006)
+			m.box(ZINC,front+Vector3.BACK*.013,Vector3(.173,.067,.011),.005)
+			m.box("paper",front+Vector3.BACK*.021,Vector3(.152,.049,.007))
+			for j in 2:
+				m.box(DARK,front+Vector3(-.013,.009-.017*j,.026),Vector3(.093-.007*(i%4)-.021*j,.006,.004))
+			m.box(ZINC,front+Vector3(0,.063,.016),Vector3(.297,.009,.013))
+
+func _drying_rail() -> void:
+	# Clean boards hang by their grip slots, clear of the splash strip.
+	m.box(WHITE,Vector3(0,-.18,.007),Vector3(1.864,1.013,.063),.014)
+	m.box(SLATE,Vector3(0,-.658,.04),Vector3(1.834,.031,.013))
+	for s in [-1,1]:
+		m.box(ZINC,Vector3(s*.788,.223,.075),Vector3(.063,.138,.135),.008)
+	m.cyl(DARK,Vector3(0,.232,.126),.018,1.73,12,Vector3.RIGHT)
+	for i in 5:
+		var x := (i-2)*.347
+		m.cyl(ZINC,Vector3(x,.179,.126),.011,.141)
+		m.cyl(ZINC,Vector3(x,.114,.148),.011,.065,10,Vector3.BACK)
+		if i==3:
+			continue
+		var board: String = ["plastic_white",SLATE,WOOD,"",WHITE][i]
+		var h := .482+.045*(i%3)
+		m.box(board,Vector3(x,.084-h*.5,.151),Vector3(.298,h,.019),.013)
+		for s in [-1,1]:
+			m.box(board,Vector3(x+s*.104,.102,.151),Vector3(.09,.056,.019),.007)
+		m.box(board,Vector3(x,.139,.151),Vector3(.298,.028,.019),.009)
+		m.box(ZINC,Vector3(x,.025,.163),Vector3(.085,.028,.007))
+
 # Called only on continuous walls. Local origin is 1.64 m above the floor.
 func return_wall(role: String,title: String,side: int) -> void:
 	var left := side<0
-	if role in ["twin","bedroom","suite","lounge","refuge","executive","canteen"]:
+	if title in ["Mail","Parcel"] and code in ["F01","F02"] and left:
+		_post_rack()
+	elif title=="Wash up" and code=="F03" and not left:
+		_drying_rail()
+	elif title=="Showers" and code=="F01" and not left:
+		# Dry wall opposite the cubicles. The rolled towel ends hang at
+		# different heights on the rail. Leave the hooks above free.
+		for s in [-1,1]:
+			m.box(SLATE,Vector3(s*.722,-.251,.057),Vector3(.043,.182,.155),.008)
+		m.cyl(ZINC,Vector3(0,-.236,.122),.019,1.51,12,Vector3.RIGHT)
+		m.box(WOOD,Vector3(0,.127,.021),Vector3(1.62,.12,.05),.007)
+		for i in 5:
+			var p := Vector3((i-2)*.347,.114,.04)
+			m.tube(ZINC,p,p+Vector3(0,.038,.086),.014)
+			m.cyl(DARK,p+Vector3(0,.052,.086),.021,.043)
+		for i in 2:
+			var p := Vector3(-.386+i*.536,-.236,.122)
+			var cloth := "fabric_tan" if i else "fabric_blue"
+			m.cyl(cloth,p,.041,.439,12,Vector3.RIGHT)
+			for s in [-1,1]:
+				var drop: float = .563+.07*s+.09*i
+				m.box(cloth,p+Vector3(0,-drop*.5,s*.032),Vector3(.439,drop,.021),.009)
+				m.box("fabric_grey",p+Vector3(0,.056-drop,s*.032),Vector3(.44,.042,.026))
+	elif role in ["twin","bedroom","suite","lounge","refuge","executive","canteen"]:
 		if left:
 			_picture(Vector3.UP*.38,2.19 if role!="twin" else 1.37)
 		else:
@@ -315,8 +394,9 @@ func return_wall(role: String,title: String,side: int) -> void:
 				m.box(material,Vector3(.234*(j-4.5),.22,0),Vector3(.213,1.62,.056))
 			m.box(DARK,Vector3(0,.27,.062),Vector3(1.76,1.03,.076),.018)
 			var face := Vector3(0,.27,.107)
-			m.box("glass_dirty" if material==WOOD else "fabric_grey",face,Vector3(1.68,.951,.023))
-			if material!=WOOD:
+			var pinboard := material!=WOOD or role=="lounge"
+			m.box("fabric_grey" if pinboard else "glass_dirty",face,Vector3(1.68,.951,.023))
+			if pinboard:
 				# Pinboard, overnight bag tag and a pair of instant prints.
 				for j in 3:
 					m.push_at(face+Vector3(-.57+j*.469,.117-.23*(j%2),.018),Vector3(0,0,3.6-j*6))
@@ -361,6 +441,8 @@ func return_wall(role: String,title: String,side: int) -> void:
 				var p := Vector3((j-2.5)*.413,.178,.076)
 				m.cyl(ZINC,p,.107,.058,12,Vector3.BACK)
 				m.cyl("medical_red" if j%2 else SLATE,p+Vector3.BACK*.04,.082,.036,12,Vector3.BACK)
+	elif role=="conference" and left:
+		_board(Vector3.UP*.21,false)
 	elif role=="transit" or title=="Ticketing":
 		_board(Vector3.UP*.46,left)
 

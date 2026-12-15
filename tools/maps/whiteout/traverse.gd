@@ -8,6 +8,42 @@ var routes := 0
 var steps := 0
 var distance := 0.0
 
+func rooms(raid: Raid) -> int:
+	# Cross the actual threshold, walk down the aisle and turn back out.
+	player = raid.player
+	var initial := player.condition.god_mode
+	player.condition.god_mode = true
+	for spec in [["F01",0,"Twin 03",-2.28],["F03",0,"Serving",-2.3],["F04",1,"Ward 2",-2.38]]:
+		var b: Node3D = raid.zone.survey.catalogue[spec[0]]
+		var deck: Dictionary = b.decks[spec[1]]
+		for r in deck.rooms:
+			if r[0]!=spec[2]:
+				continue
+			var xf := preload("res://tools/maps/whiteout/layouts.gd").room_frame(b,deck,r)
+			var depth: float = r[4-int(r[5])]-r[2-int(r[5])]
+			var start := xf*Vector3(0,.08,depth*.5+.9)
+			player.global_position = start
+			player.velocity = Vector3.ZERO
+			player.dpm.state = DPMController.new(player,player.dpm.cfg).state
+			player.intent_override = DPMIntent.new()
+			for door in raid.zone.bulkheads:
+				if door.get_parent()==b and door.label==r[0] and absf(door.position.y-deck.y)<.5:
+					if not door.is_open or door.ajar:
+						door.interact(player)
+						for i in 55:
+							await player.get_tree().physics_frame
+					break
+			var targets: Array[Vector3] = [xf.origin,xf*Vector3(0,0,spec[3]),xf.origin,start]
+			routes += 1
+			if await _follow(targets,false):
+				push_error("Blocked aisle "+spec[2])
+				errors += 1
+	if routes!=3:
+		errors += 1
+	player.condition.god_mode = initial
+	print("ROOM WALK ",routes," round trips, ",distance," m, failures ",errors)
+	return errors
+
 func shafts(raid: Raid) -> int:
 	map = raid.get_world_3d().navigation_map
 	for sector in raid.zone.sectors:

@@ -2,6 +2,7 @@ extends RefCounted
 ## Fit a scheduled room from its rear wall towards the doorway. The door
 ## swing, stair cuts, through aisle and work surface clearances take priority.
 const Program := preload("res://scripts/world/whiteout/program.gd")
+const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
 const EXEMPLARS := ["D01","B1-07","B2-07","B3-06","B3-07"]
 const PASSES := {
 	"employee":["F01","F03","F05","G03","F06"],
@@ -28,7 +29,9 @@ var _room_xf := Transform3D.IDENTITY
 var _width := 0.0
 var _length := 0.0
 var _used := []
+var _approaches := []
 var _fixed := []
+var _windows := []
 var _rotation := 0.0
 var _rails := []
 var _access := ""
@@ -54,15 +57,18 @@ func populate(owner: Zone, manager) -> void:
 		for d in b.decks:
 			_floor = d
 			_fixed = []
+			_windows = []
 			for cut in d.cuts:
 				_fixed.append(Rect2(cut[0],cut[1],cut[2]-cut[0],cut[3]-cut[1]).grow(.97))
 			# Riser cupboards can open through the side of an adjoining
 			# office. Reserve every physical opening, including its far side.
 			for wall in d.walls:
 				for gap in wall[5]:
-					if gap[2]=="glass":
-						continue
 					var p := Vector2(gap[0],wall[1]) if wall[0]==0 else Vector2(wall[1],gap[0])
+					if gap[2]=="glass":
+						var reveal := Vector2(gap[1]*.5,1.1) if wall[0]==0 else Vector2(1.1,gap[1]*.5)
+						_windows.append(Rect2(p-reveal,reveal*2))
+						continue
 					var half := Vector2(gap[1]*.5+.12,1.88) if wall[0]==0 else Vector2(1.88,gap[1]*.5+.12)
 					_fixed.append(Rect2(p-half,half*2))
 			for riser in d.stairs:
@@ -94,10 +100,8 @@ func _room(r: Array) -> void:
 	_title = r[0]
 	_role = Program.purpose(_block.code,_title)
 	_access = Program.access(_block.code,_title)
-	var spec: Array = Program.ROOMS[_role]
-	# Operations used to match "rations". Keep the original provision box
-	# and loot pool in place while fitting the room for its actual purpose.
-	var search_spec: Array = Program.ROOMS["pantry"] if _title in ["Operations","Operations director"] else spec
+	var stock := Program.stock_role(_block.code,_title)
+	var search_spec: Array = Program.ROOMS["pantry"] if _title in ["Operations","Operations director"] else Program.ROOMS[stock]
 	var axis := int(r[5])
 	_width = r[axis+3]-r[axis+1]
 	_length = r[4-axis]-r[2-axis]
@@ -105,15 +109,17 @@ func _room(r: Array) -> void:
 	_rotation = PI*.5*r[6] if axis==1 else (PI if r[6]<0 else 0.0)
 	_room_xf = Transform3D(Basis(Vector3.UP,_rotation),_center)
 	_used = []
+	_approaches = []
 	_rails = [-_width*.5+.42,-_length*.5+1.62,-_length*.5+1.62]
 	var flip := posmod(hash(str(_block.code)+_title+str(_center)),2)==0
 	var count := 0
 	var manual: bool = _block.code in EXEMPLARS
 	var compute: bool = _block.code in ["B3-02","B3-04","B3-06"] and (_title.begins_with("Core") or _title.begins_with("Compute"))
-	if _needs_desk and _floor.y==0 and not compute and _role not in ["wash","riser","isolation","ward","cold","decon","thermal","water","waste","cooling"] and _width>4.0 and _length>4.6:
+	if _needs_desk and _floor.y==0 and not compute and stock not in ["wash","riser","isolation","ward","cold","decon","thermal","water","waste","cooling"] and _width>4.0 and _length>4.6:
 		var desk := _seat("desk",0,flip)
 		if desk!=Transform3D.IDENTITY:
 			operations.console_at(_block,desk)
+			_reserve_front(desk,"desk")
 			_needs_desk = false
 			count += 1
 	# Preserve the shift desk, hoists, access landings and transfer cases.
@@ -131,11 +137,22 @@ func _room(r: Array) -> void:
 	# Outside the repeatable circulation blocks, authored landings can
 	# interrupt a wall. Fit only where the walkable envelope permits.
 	var cabinet: String = search_spec[0]
-	var reach := _seat(cabinet,0,flip)
+	var reach := Transform3D.IDENTITY
+	if _role=="twin" or _title in ["Single 21","Gym"] or (_role=="conference" and (_width<7 or _width>=12)):
+		# Use the side return for tall lockers, clear of the window and
+		# any service entrance in the rear corner.
+		for side in [1,-1]:
+			var z := 1.04 if _role=="conference" else .36
+			reach = _station(cabinet,side*(_width*.5-.61),z,-side*PI*.5)
+			if reach!=Transform3D.IDENTITY:
+				break
+	if reach==Transform3D.IDENTITY:
+		reach = _seat(cabinet,0,flip)
 	if reach==Transform3D.IDENTITY and not compute:
 		cabinet = "duffel_bag" if _role in ["twin","refuge","bedroom"] else "tool_box"
 		reach = _seat(cabinet,0,not flip)
 	if reach!=Transform3D.IDENTITY:
+		_reserve_front(reach,cabinet)
 		var table: String = search_spec[1]
 		if _access=="technical" and _block.level=="B3":
 			table = "wo_compute"
@@ -151,35 +168,138 @@ func _room(r: Array) -> void:
 		else:
 			_free.append(socket)
 		count += 1
-	if compute:
-		count += 1
-	elif _title in ["Service descent","Restricted descent"]:
+	if compute or _title in ["Service descent","Restricted descent"]:
 		count += 1
 	else:
-		if not compute and _title!="Shift desk":
-			_workgroups(flip)
-		var target := mini(spec.size()-2,2+floori(_width*_length/10.5))
-		for idx in target:
-			var prop: String = spec[idx+2]
-			var track: int = [0,1,2,0,2,1,0,2][idx%8]
-			if prop in ["computer_workstation","sample_rack"]:
-				var bench := _seat("desk",track,flip)
-				if bench!=Transform3D.IDENTITY:
-					_on_top(bench,prop)
-					count += 1
-				continue
-			var xf := _seat(prop,track,flip)
-			if xf!=Transform3D.IDENTITY:
-				if prop=="desk" and _role in ["office","records","executive","hardware","reception"]:
-					_on_top(xf,"computer_workstation")
-				count += 1
+		var start := placed
+		_furnish(flip)
+		count += placed-start
 	if count>0:
 		rooms_fitted += 1
 	else:
 		empty.append(str(_block.code)+"/"+_title)
 
+func _reserve_front(xf: Transform3D, kind: String) -> void:
+	# The choice of searchable sockets varies by raid. Reserve the same
+	# standing space for every candidate so navigation stays deterministic.
+	var bounds: AABB = Props.entry(kind).mesh.get_aabb()
+	var p := bounds.get_center()
+	p.z = bounds.end.z+.47
+	var local := _room_xf.affine_inverse()*xf
+	var box := local*AABB(p-Vector3(.42,0,.47),Vector3(.84,1,.94))
+	_used.append(Rect2(box.position.x,box.position.z,box.size.x,box.size.z))
+	# Keep several possible turns from the central aisle to a rear cabinet.
+	# A clear patch at its handle alone can still be sealed off by islands.
+	if local.basis.z.z<.99 or _role in ["wash","riser"]:
+		return
+	var front := local*Vector3(bounds.get_center().x,0,bounds.end.z)
+	var x := clampf(front.x,-_width*.5+.91,_width*.5-.91)
+	var choices := []
+	var z := front.z+.76
+	while z<=.36:
+		var leg := Rect2(x-.71,front.z+.01,1.42,z-front.z+.7)
+		var cross := Rect2(minf(x,0)-.71,z-.71,absf(x)+1.42,1.42)
+		var middle := Rect2(-.71,z-.71,1.42,absf(z)+1.42)
+		choices.append([leg,cross,middle])
+		z += .32
+	if not choices.is_empty():
+		_approaches.append(choices)
+
+func _preserves_access(span: Rect2) -> bool:
+	var remaining := []
+	for choices in _approaches:
+		var clear := []
+		for path in choices:
+			if not (span.intersects(path[0]) or span.intersects(path[1]) or span.intersects(path[2])):
+				clear.append(path)
+		if clear.is_empty():
+			return false
+		remaining.append(clear)
+	_approaches = remaining
+	return true
+
+func _furnish(flip: bool) -> void:
+	match _role:
+		"wash":
+			_washroom()
+			return
+		"twin","bedroom","suite":
+			_sleeping(flip)
+			return
+		"conference","canteen":
+			_tables(flip)
+			return
+		"ward","clinic","theatre":
+			_care(flip)
+			return
+		"laundry":
+			_laundry(flip)
+			return
+		"lounge":
+			_lounge(flip)
+			return
+	if _title=="Gym":
+		for side in [-1,1]:
+			_station("weight_rack",side*_width*.245,-_length*.5+.79,0)
+			_station("gym_bench",side*_width*.245,-.38,side*PI*.5)
+		_seat("water_cooler",2,flip)
+		_seat("locker",1,flip)
+		return
+	if _role=="office" and _width<4.5 and _length>5.45:
+		# Run one desk across the end of a narrow office. A pair on the
+		# side walls would put both operators in the path to the files.
+		for s in [-1,1]:
+			var desk := _station("desk",s*(_width*.5-1.06),-_length*.5+.67,0)
+			if desk!=Transform3D.IDENTITY:
+				_on_top(desk,"computer_workstation")
+				_seat("bookshelf",1,flip)
+				_seat("trash_can",2,flip)
+				return
+	if _length<4 and _role in ["control","tool","custody"]:
+		# Short checkpoint wings are wider than they are deep. Use the
+		# unoccupied end instead of the usual run along the back wall.
+		for s in [-1,1]:
+			var kind := "workbench" if _role=="tool" else "desk"
+			var xf := _station(kind,s*(_width*.5-1.39),-_length*.5+.69,0)
+			if xf!=Transform3D.IDENTITY:
+				if kind=="desk":
+					_on_top(xf,"computer_workstation")
+				break
+	if _role=="control" and _width<4.5:
+		for s in [-1,1]:
+			var xf := _station("control_console",s*(_width*.5-1.1),-_length*.5+.76,0)
+			if xf!=Transform3D.IDENTITY:
+				_chair(xf,.91)
+				break
+	if _title!="Shift desk":
+		_workgroups(flip)
+	var spec: Array = Program.ROOMS[_role]
+	var target := mini(spec.size()-2,2+floori(_width*_length/10.5))
+	for idx in target:
+		var prop: String = spec[idx+2]
+		var track: int = [0,1,2,0,2,1,0,2][idx%8]
+		# A chair belongs at the working face of a desk or console.
+		if prop=="chair":
+			continue
+		if prop in ["computer_workstation","sample_rack"]:
+			var bench := _seat("desk",track,flip)
+			if bench!=Transform3D.IDENTITY:
+				_on_top(bench,prop)
+			continue
+		var xf := _seat(prop,track,flip)
+		if xf==Transform3D.IDENTITY:
+			if prop in ["nurse_station","reception_desk"]:
+				var compact := _seat("desk",0,flip)
+				if compact!=Transform3D.IDENTITY:
+					_on_top(compact,"computer_workstation")
+			continue
+		if prop=="desk":
+			_on_top(xf,"computer_workstation")
+		elif prop in ["control_console","surveillance_station"]:
+			_chair(xf,.91)
+
 func _seat(kind: String, track: int, mirror: bool) -> Transform3D:
-	var e := Props.entry(kind)
+	var e := Fixtures.entry(kind)
 	var aabb: AABB = e.mesh.get_aabb()
 	if aabb.size.y>_floor.h-.32:
 		return Transform3D.IDENTITY
@@ -215,13 +335,205 @@ func _on_top(xf: Transform3D, kind: String) -> void:
 		origin.x = .32
 		_place("research_case",xf*Transform3D(Basis.IDENTITY,Vector3(-.217,.766,.01)))
 	_place(kind,xf*Transform3D(Basis.IDENTITY,origin))
+	if kind=="computer_workstation":
+		_chair(xf,.81)
 	worktops += 1
 
+func _chair(xf: Transform3D, distance: float) -> void:
+	var local := _room_xf.affine_inverse()*xf
+	for offset in [-.095,.157,-.27]:
+		var p := local*Vector3(offset,0,distance)
+		if _station("chair",p.x,p.z,local.basis.get_euler().y+PI)!=Transform3D.IDENTITY:
+			return
+
 func _station(kind: String, x: float, z: float, angle: float) -> Transform3D:
-	var box: AABB = Props.entry(kind).mesh.get_aabb()
+	var box: AABB = Fixtures.entry(kind).mesh.get_aabb()
 	if box.size.y>_floor.h-.4:
 		return Transform3D.IDENTITY
 	return _locate(kind,box,Vector3(x,0,z),angle)
+
+func _washroom() -> void:
+	var rear := -_length*.5
+	var half := _width*.5
+	if _title=="Wash up":
+		# Keep the pass from the kitchen open. The original vanity is
+		# the separate hand basin, the steel bowls take the dirty dishes.
+		_station("wash_sink",-half+.56,rear+2.32,PI*.5)
+		_station("trash_can",half-.61,-.33,-PI*.5)
+		return
+	var showers := _title in ["Shower","Showers"]
+	var bath := _title.begins_with("Bath")
+	# Use the wall opposite the connecting door. The narrowest apartment
+	# bath has only 1.16 m beyond the reserved swing of that door.
+	for s in [-1,1]:
+		var x: float = (half-.65)*s
+		var angle: float = -s*PI*.5
+		var at := rear+2.53
+		if showers:
+			for j in clampi(floori((_length-4.4)/1.37),1,4):
+				_station("shower_bay",x,at+j*1.41,angle)
+			if _width<5:
+				break
+			continue
+		if _length<6.0:
+			at = -.09 if _width>4 else -.94
+		var screen := _station("wc_screen",x,at,angle)
+		if screen==Transform3D.IDENTITY:
+			continue
+		_place("toilet",screen.translated_local(Vector3(0,0,-.107)))
+		if bath:
+			_station("shower_bay",x,at+1.39,angle)
+		elif _length>8.1 and _title!="Private WC":
+			var next := _station("wc_screen",x,at+1.38,angle)
+			if next!=Transform3D.IDENTITY:
+				_place("toilet",next.translated_local(Vector3(0,0,-.107)))
+		break
+	if _width>4.35:
+		_seat("bathroom_sink",0,false)
+	if showers:
+		_seat("bench",2,false)
+	elif _width>4:
+		_seat("trash_can",2,false)
+
+func _sleeping(flip: bool) -> void:
+	var head := -_length*.5
+	var side := -1 if flip else 1
+	var double := _role=="suite"
+	var bed := "bed_double" if double else "bed_single"
+	var gap := 1.25 if double else .945
+	# The first two dorm floors have a riser door on the left in Twin 01
+	# and Twin 11. Offset both beds together to leave its landing open.
+	var pair := _role=="twin"
+	var shift := .99 if _title in ["Twin 01","Twin 11"] else 0.0
+	var first := gap+shift if pair else (.32 if _title=="Single 21" else 0.0)
+	if _station(bed,first,head+1.45,0)==Transform3D.IDENTITY:
+		_seat(bed,0,flip)
+	if pair:
+		_station(bed,shift-gap,head+1.45,0)
+		_station("nightstand",shift,head+.68,0)
+	else:
+		for s in [side,-side]:
+			if _station("nightstand",first+gap*s,head+.68,0)!=Transform3D.IDENTITY and not double:
+				break
+	if not pair or _width>=7.3:
+		_seat("wardrobe",1,flip)
+	if double:
+		_seat("sofa",2,flip)
+		_seat("armchair",1,flip)
+		_seat("dresser",2,flip)
+	elif _width>6.2:
+		var desk := _seat("desk",2,flip)
+		if desk!=Transform3D.IDENTITY:
+			_chair(desk,.81)
+	_seat("suitcase",1,not flip)
+
+func _laundry(flip: bool) -> void:
+	if _title=="Laundry":
+		for i in 3:
+			_seat("washer",0,flip)
+	if _title in ["Laundry","Drying","Soiled intake"]:
+		_seat("drying_rack",1,flip)
+	_seat("linen_cart",2,flip)
+	if _title!="Drying":
+		_seat("shelf_metal",1,flip)
+	if _title in ["Clean issue","Sorting","Soiled intake","Linen"]:
+		_seat("linen_cart",0,not flip)
+	if _title=="Sorting":
+		_seat("desk",1,flip)
+
+func _lounge(flip: bool) -> void:
+	var quiet := _title.begins_with("Reading") or _title.begins_with("Quiet")
+	var side := -1 if flip else 1
+	var x := minf(3.52,_width*.5-.81)
+	for s in [side,-side]:
+		var sofa := _station("sofa_red" if flip else "sofa",s*x,-.23,-s*PI*.5)
+		if sofa==Transform3D.IDENTITY:
+			continue
+		_station("coffee_table",s*(x-1.24),-.23,-s*PI*.5)
+		var opposite := "armchair" if quiet else "tv_stand"
+		# A joining door can interrupt the facing wall. Stay opposite
+		# the seats, even if it means omitting the television.
+		for z in [-.23,.82,-1.29,1.97]:
+			if _station(opposite,-s*x,z,s*PI*.5)!=Transform3D.IDENTITY:
+				break
+		break
+	_seat("bookshelf",0,not flip)
+	_seat("armchair",1,flip)
+	if _width>8:
+		_station("sofa",0,-_length*.5+.81,0)
+		_seat("water_cooler",2,flip)
+
+func _tables(flip: bool) -> void:
+	var side := -1 if flip else 1
+	# Both table meshes include their own chairs. Align the two cafeteria
+	# banks to the six pendants, keeping an unbroken lane between them.
+	if _title=="Serving":
+		for j in 2:
+			_station("meal_counter",-_width*.5+1.35,-.86+j*2.28,PI*.5)
+		_seat("water_cooler",0,flip)
+		_seat("fridge",2,flip)
+		_seat("trash_can",2,flip)
+		return
+	var meeting := _role=="conference"
+	var kind := "conference_table" if meeting else "dining_table"
+	var n := placed
+	for s in [side,-side]:
+		if _block.code=="F03":
+			for j in [-1,0,1]:
+				_station(kind,s*_width*.274,j*_length*.247,PI*.5)
+		elif meeting:
+			var x := maxf(2.72,minf(_width*.26,3.86))
+			_station(kind,s*x,minf(-.18,_length*.5-4.29),PI*.5)
+			if placed>n and _width<12:
+				break
+		else:
+			_station(kind,s*maxf(_width*.255,2.12),-.27,PI*.5)
+	if meeting and placed==n:
+		_station(kind,0,-2.38,0)
+	if placed==n:
+		_seat(kind,0,flip)
+	if meeting:
+		_seat("television",0,not flip)
+		_seat("bookshelf",1,flip)
+	else:
+		if _block.code in ["F03","B2-10"]:
+			_seat("vending",1,flip)
+		_seat("trash_can",2,flip)
+	_seat("water_cooler",0,flip)
+
+func _care(flip: bool) -> void:
+	var side := -1 if flip else 1
+	var surgery := _role=="theatre"
+	var bed := "surgical_table" if surgery else "hospital_bed"
+	var count := placed
+	if _width>=7.3:
+		for s in [side,-side]:
+			var x: float = s*(_width*.5-(2.29 if surgery else 1.54))
+			var z := -_length*.5+2.49
+			while z<_length*.5-2.13:
+				if _station(bed,x,z,-s*PI*.5)!=Transform3D.IDENTITY:
+					_station("iv_stand",x+s*.41,z+.96,0)
+					if _role!="ward":
+						_station("patient_monitor",x+s*.42,z-.99,-s*PI*.5)
+						break
+				z += 3.04
+			if surgery and placed>count:
+				break
+	if placed==count:
+		if _role=="ward":
+			# A narrow ward has space for a pair along the walls with a
+			# cross aisle behind the headboards to reach the medical case.
+			for s in [-1,1]:
+				_station(bed,s*(_width*.5-1.03),-.69,0)
+			_seat("patient_monitor",0,flip)
+		else:
+			_seat(bed,0,flip)
+			_seat("patient_monitor",1,flip)
+	_seat("medical_cart",2,flip)
+	_seat("oxygen_rack",0,flip)
+	_seat("wheelchair" if _role=="ward" else "med_cabinet",1,flip)
+	if surgery:
+		_seat("xray_unit",2,flip)
 
 func _workgroups(flip: bool) -> void:
 	if _width<5.1 or _length<5.6:
@@ -233,12 +545,7 @@ func _workgroups(flip: bool) -> void:
 	var x := clampf(_width*.228,1.73,3.86)
 	var rear := -_length*.5+2.32
 	var last := _length*.5-2.29
-	if _role in ["conference","canteen"] and _width>=8:
-		for s in [-1,1]:
-			var furniture := "conference_table" if _role=="conference" else "dining_table"
-			if _width>9.4 or s==side:
-				_station(furniture,s*maxf(x,2.78),-.14,PI*.5)
-	elif _role in ["office","records","executive","control","watch","hardware","links","reception","custody"]:
+	if _role in ["office","records","executive","control","watch","hardware","links","reception","custody"]:
 		if _width>=7:
 			for s in [side,-side]:
 				if s!=side and (_width<10.2 or _role in ["executive","custody"]):
@@ -248,11 +555,10 @@ func _workgroups(flip: bool) -> void:
 					var desk := _station("desk",x*s,row,PI*.5*s)
 					if desk!=Transform3D.IDENTITY:
 						_on_top(desk,"computer_workstation")
-						_station("chair",(x+.85)*s,row+.06,-s*PI*.5+.16*side)
 					if _role!="office":
 						break
 					row += 2.38
-	elif _role in ["lab","cold","dispensary","isolation","clinic","ward","decon"]:
+	elif _role in ["lab","cold","dispensary","isolation","decon"]:
 		if _width>=7.4:
 			for s in [side,-side]:
 				var place_x: float = x*s
@@ -261,7 +567,7 @@ func _workgroups(flip: bool) -> void:
 				if _role=="cold" or _role=="dispensary":
 					kind = "pharma_fridge" if s==side else "lab_bench"
 					interval = .874 if s==side else 2.73
-				elif _role in ["isolation","ward","clinic"]:
+				elif _role=="isolation":
 					kind = "hospital_bed"
 					interval = 2.97
 					place_x = maxf(x,2.36)*s
@@ -290,13 +596,12 @@ func _workgroups(flip: bool) -> void:
 				while z<last:
 					_station(kind,x*s,z,-s*PI*.5)
 					z+=pitch
-	elif _role in ["lounge","suite","refuge","transit","staff","triage"]:
+	elif _role in ["refuge","transit","staff","triage"]:
 		if _title=="Ticketing":
 			_station("desk",0,-1.86,0)
 		if _width>=7.3:
-			var kind := "bench" if _role!="lounge" else "sofa"
-			_station(kind,x*side,-.38,-side*PI*.5)
-			_station("coffee_table" if _role=="lounge" else "bench",-x*side,-.38,side*PI*.5)
+			_station("bench",x*side,-.38,-side*PI*.5)
+			_station("bench",-x*side,-.38,side*PI*.5)
 	if placed>count:
 		clusters += 1
 
@@ -307,18 +612,31 @@ func _locate(kind: String, bounds: AABB, center: Vector3, yaw: float) -> Transfo
 	var local := Transform3D(basis,center-basis*foot)
 	var box := local*bounds
 	var span := Rect2(box.position.x,box.position.z,box.size.x,box.size.z)
-	if not Rect2(-_width*.5,-_length*.5,_width,_length).grow(-.28).encloses(span):
+	var wall_mount := kind in ["shower_bay","wc_screen","wash_sink"]
+	if not Rect2(-_width*.5,-_length*.5,_width,_length).grow(-.14 if wall_mount else -.28).encloses(span):
 		return Transform3D.IDENTITY
-	if span.intersects(Rect2(-1.14,-.98,2.28,_length*.5+1.1)) or span.intersects(Rect2(-2,_length*.5-2.2,4,2.2)):
+	var aisle := Rect2(-1.14,-.98,2.28,_length*.5+1.1)
+	if wall_mount:
+		# Narrow bathrooms use an offset lane beside their stalls. Keep the
+		# room centre, all actual door swings and stair margins protected.
+		aisle = Rect2(-.35,-.35,.70,_length*.5+.35)
+	if span.intersects(aisle) or span.intersects(Rect2(-2,_length*.5-2.2,4,2.2)):
 		return Transform3D.IDENTITY
 	for rect: Rect2 in _used:
 		if rect.intersects(span):
 			return Transform3D.IDENTITY
 	var xf := _room_xf*local
 	var b := xf*bounds
+	var footprint := Rect2(b.position.x,b.position.z,b.size.x,b.size.z)
 	for rect: Rect2 in _fixed:
-		if rect.intersects(Rect2(b.position.x,b.position.z,b.size.x,b.size.z)):
+		if rect.intersects(footprint):
 			return Transform3D.IDENTITY
+	if kind in ["wardrobe","bookshelf","dresser","shelf_metal","fridge","pantry_cabinet","vending"]:
+		for window: Rect2 in _windows:
+			if window.intersects(footprint):
+				return Transform3D.IDENTITY
+	if not _approaches.is_empty() and not _preserves_access(span):
+		return Transform3D.IDENTITY
 	_used.append(span.grow(.14))
 	_place(kind,xf)
 	return xf
@@ -326,7 +644,7 @@ func _locate(kind: String, bounds: AABB, center: Vector3, yaw: float) -> Transfo
 func _place(kind: String, xf: Transform3D) -> void:
 	placed += 1
 	_geometry.get_or_add(kind,[]).append(xf)
-	var e := Props.entry(kind)
+	var e := Fixtures.entry(kind)
 	if e.cols.is_empty():
 		return
 	var mat: String = e.info.surface
@@ -363,7 +681,7 @@ func show_fittings(b: Node3D) -> void:
 	for kind in groups:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = Props.entry(kind).mesh
+		batch.mesh = Fixtures.entry(kind).mesh
 		var xforms: Array = groups[kind]
 		batch.instance_count = xforms.size()
 		for i in xforms.size():
@@ -371,5 +689,7 @@ func show_fittings(b: Node3D) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
 		node.name = kind
+		if kind in Fixtures.KINDS:
+			node.visibility_range_end = 36.0
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(node)

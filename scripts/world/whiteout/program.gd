@@ -72,7 +72,47 @@ static func _has(text: String, choices: Array) -> bool:
 			return true
 	return false
 
+# Resolve ambiguous names against their department before matching keywords.
+# For example, only the hydro/plant intakes belong on a water circuit.
+const DEPARTMENTS := {
+	"A00":{"Shower":"wash","Bunker reception":"reception"},
+	"A01":{"Legal intake":"records","Employee services":"reception","Staff break":"lounge","Copy room":"records","Debrief":"conference","Deposition":"conference"},
+	"B01":{"Network interchange":"compute","Metrology":"hardware"},
+	"C00":{"Intake":"triage"},
+	"C01":{"Returns":"store","Intake":"reception","SMT":"hardware"},
+	"C02":{"Lab manager":"office"},
+	"C03":{"Protective materials":"lab"},
+	"D01":{"Filter shop":"tool","South platform":"thermal"},
+	"E01":{"Controlled store":"store","Intake":"custody"},
+	"F02":{"Family 4":"lounge"},
+	"F04":{"Intake":"triage"},
+	"F06":{"Clean issue":"laundry","Sorting":"laundry"},
+	"G01":{"Returns":"freight"},
+	"B1-01":{"Truck manifest":"records"},
+	"B1-02":{"Assembly":"transit"},
+	"B1-04":{"Heat recovery":"cooling","Isolation":"cooling","Filtration":"cooling"},
+	"B1-06":{"Fitting":"tool"},
+	"B1-08":{"Water heaters":"thermal"},
+	"B2-01":{"Intake":"triage"},
+	"B2-02":{"Family":"lounge"},
+	"B2-04":{"Secure intake":"cold","Return":"cold"},
+	"B2-05":{"Mobile platforms":"truck"},
+	"B2-06":{"Intake":"records"},
+	"B2-08":{"Returns":"lab"},
+	"B2-09":{"Recovery":"hardware"},
+	"B2-10":{"Clean stores":"store"},
+	"B3-03":{"Fiber vault":"compute"},
+	"B3-05":{"Recovery":"hardware","Exchange":"compute"}
+}
+
 static func purpose(code: String, title: String) -> String:
+	if DEPARTMENTS.has(code) and DEPARTMENTS[code].has(title):
+		return DEPARTMENTS[code][title]
+	return stock_role(code,title)
+
+# Keep the original cabinet, loot pool and terminal selection independent
+# of changes to the room's visible programme.
+static func stock_role(code: String, title: String) -> String:
 	var t := title.to_lower()
 	if t=="riser service": return "riser"
 	if _has(t,["visitor waiting","seating","waiting","platform","luggage","baggage","ticketing","shuttle","muster"]): return "transit"

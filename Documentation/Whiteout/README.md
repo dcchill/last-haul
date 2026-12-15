@@ -10,6 +10,10 @@
 
 [Architecture and field review](Architecture.md) · [Interactive before and after gallery](Architecture.html) · [Rendered performance and route checks](Architecture.md#performance)
 
+[The last shift](ShiftProps.md) covers 75 room-specific props, their locations, Godot comparisons and measured cost.
+
+[Room layouts and fixtures](RoomLayouts.md) covers the 857-room audit, new furniture, player routes, search access and before-and-after captures.
+
 ![D01 working entrance, stepped exhaust cells and district mains on the approach from the cooling yard](validation/borealis/D01_ridge.jpg)
 
 ## Direction

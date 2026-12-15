@@ -2,6 +2,8 @@ extends RefCounted
 ## Department finishes are keyed to the use of each room. Keep the material
 ## count low and attach one near mesh to the same visibility group as the props.
 const Program := preload("res://scripts/world/whiteout/program.gd")
+const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
+const Shift := preload("res://scripts/world/whiteout/shift_props.gd")
 const WET := ["wash","laundry","kitchen","clinic","ward","theatre","dispensary","triage","lab","cold","isolation","decon"]
 const PLANT := ["thermal","power","cooling","water","waste","fabrication","freight","truck","tool","store"]
 const SOFT := ["bedroom","twin","suite","executive","conference","lounge","refuge","office","reception"]
@@ -15,6 +17,7 @@ const NOTICES := {
 var m := MeshKit.new()
 const Outfit := preload("res://scripts/world/whiteout/outfit.gd")
 var outfit: Outfit
+var details := MeshKit.new()
 var host: Node3D
 var sector: String
 var random := RandomNumberGenerator.new()
@@ -28,6 +31,7 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 	random.seed = hash(block.code)
 	outfit = Outfit.new(m,group,block)
 	outfit.workstations(items)
+	Shift.new().install(block,group,items,self)
 	for deck in block.decks:
 		for r in deck.rooms:
 			var role := Program.purpose(block.code,r[0])
@@ -37,10 +41,22 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 				continue
 			_room(deck,r,role)
 	for kind in items:
-		var bounds: AABB = Props.entry(kind).mesh.get_aabb()
-		for xf: Transform3D in items[kind]:
-			if kind not in ["computer_workstation","sample_rack","research_case"]:
+		var bounds: AABB = Fixtures.entry(kind).mesh.get_aabb()
+		for i in items[kind].size():
+			var xf: Transform3D = items[kind][i]
+			if kind not in ["computer_workstation","sample_rack","research_case","wc_screen","shower_bay"]:
 				_shadow(kind,bounds,xf)
+			if kind=="wash_sink":
+				var rack := KitLib.instance("dish_rack",{"solid":false})
+				rack.transform = xf.translated_local(Vector3(.686,.928,0))
+				group.add_child(rack)
+				_task_strip(xf,Vector3(0,1.47,-.265),1.91)
+			if kind=="meal_counter":
+				_task_strip(xf,Vector3(0,1.382,-.061),1.64)
+			if kind=="shower_bay":
+				_task_strip(xf,Vector3(0,2.163,-.379),.79)
+			if kind=="nightstand":
+				_bedside(xf,i)
 			if kind=="desk":
 				_dispatch(xf)
 			if kind=="dining_table":
@@ -53,10 +69,102 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 		var item := m.build_instance(false)
 		item.name = "Floor finish"
 		item.visibility_range_end = 46.0
-		Mats.make_still(item.mesh)
+		# Use the same unbiased paper as the close props, so the backing
+		# card never draws through the pictures and duty rosters.
+		Shift.finish_mesh(item.mesh)
 		group.add_child(item)
 	if shadows.size():
 		_occlusion()
+	if not details.is_empty():
+		var trim := details.build_instance(false)
+		trim.name = "PersonalEffects"
+		trim.visibility_range_end = 18
+		Shift.finish_mesh(trim.mesh)
+		group.add_child(trim)
+
+func _pool(p: Vector3, warm: bool, energy: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.position = p
+	lamp.light_color = Color("ffcd93") if warm else Color("d4e5ff")
+	lamp.light_energy = energy
+	lamp.omni_range = 1.47
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = 7
+	lamp.distance_fade_length = 4
+	host.add_child(lamp)
+
+func _task_strip(xf: Transform3D, p: Vector3, width: float) -> void:
+	m.push(xf)
+	m.box("steel_dark",p,Vector3(width,.066,.147),.009)
+	m.box("light_cool" if outfit.powered else "metal_grey",p-Vector3.UP*.033,Vector3(width-.075,.022,.113),.006)
+	if outfit.powered:
+		_pool(xf*(p+Vector3(0,-.145,.207)),false,.78)
+	m.pop()
+
+# A paperback under a departure slip, a wind-up alarm and a
+# rechargeable lamp. Keep other beds at different stages of packing.
+func _bedside(xf: Transform3D, index: int) -> void:
+	var top := xf.translated_local(Vector3.UP*.565)
+	var has_lamp := index%5==2
+	var packed := index%3==1 and not has_lamp
+	var lit := has_lamp and outfit.powered
+	var m := details
+	m.push(top)
+	m.push_at(Vector3(.104,0,.046),Vector3(0,-11,0))
+	m.box("leather",Vector3(0,.015,0),Vector3(.162,.03,.226),.005)
+	m.box("paper",Vector3(.003,.016,0),Vector3(.16,.021,.218),.003)
+	m.box("brass",Vector3(0,.031,-.055),Vector3(.114,.003,.024))
+	for i in 3:
+		m.box("fabric_tan",Vector3(0,.031,-.017+.012*i),Vector3(.114-.02*i,.003,.004))
+	if not packed:
+		m.push_at(Vector3(-.009,.031,.064),Vector3(0,16,0))
+		m.box("paper",Vector3.ZERO,Vector3(.172,.004,.078))
+		m.box("metal_blue",Vector3(0,.004,-.027),Vector3(.17,.003,.015))
+		for j in 6:
+			m.box("steel_dark",Vector3(.064,.004,-.013+j*.009),Vector3(.017,.004,.004))
+		if has_lamp:
+			var ticket := Label3D.new()
+			ticket.text = "G04    /    06.40"
+			ticket.font_size = 56
+			ticket.pixel_size = .00029
+			ticket.outline_size = 0
+			ticket.modulate = Color("192c37")
+			ticket.shaded = true
+			ticket.transform = m.xform*Transform3D(Basis(Vector3.RIGHT,-PI*.5),Vector3(-.013,.007,.01))
+			ticket.visibility_range_end = 3.8
+			host.add_child(ticket)
+		m.pop()
+	m.pop()
+	if not packed:
+		m.push_at(Vector3(-.123,0,.112),Vector3(0,12,0))
+		for s in [-1,1]:
+			m.box("rubber",Vector3(s*.053,.008,0),Vector3(.022,.016,.061),.004)
+		m.box("metal_blue",Vector3(0,.08,0),Vector3(.163,.136,.075),.014)
+		m.box("chrome",Vector3(0,.151,0),Vector3(.061,.013,.036),.004)
+		var dial := Vector3(0,.081,.041)
+		m.cyl("brass",dial,.065,.015,24,Vector3.BACK)
+		m.cyl("paper",dial+Vector3.BACK*.009,.059,.007,24,Vector3.BACK)
+		for i in 12:
+			var tick := Vector3.UP.rotated(Vector3.BACK,i*PI/6)
+			m.box("steel_dark",dial+tick*.05+Vector3.BACK*.014,Vector3(.004,.009,.003),0,Vector3(0,0,-30*i))
+		var pin := dial+Vector3.BACK*.017
+		m.tube("steel_dark",pin,pin+Vector3(.021,-.023,0),.003)
+		m.tube("steel_dark",pin,pin+Vector3(-.042,.015,0),.002)
+		m.cyl("medical_red",pin,.006,.009,10,Vector3.BACK)
+		m.pop()
+	if has_lamp:
+		var base := Vector3(-.103,0,-.098)
+		m.cyl("rubber",base+Vector3.UP*.008,.089,.016,20)
+		m.tube("metal_blue",base+Vector3.UP*.016,base+Vector3.UP*.052,.092,.072,20)
+		m.cyl("brass",base+Vector3.UP*.213,.011,.332,12)
+		m.cyl("chrome",base+Vector3(.041,.055,.032),.012,.015,12)
+		m.tube("fabric_tan",base+Vector3.UP*.308,base+Vector3.UP*.461,.132,.073,20)
+		m.cyl("brass",base+Vector3.UP*.46,.077,.01,20)
+		m.cyl("brass",base+Vector3.UP*.31,.134,.012,20)
+		m.cyl("light_warm" if lit else "plastic_white",base+Vector3.UP*.302,.123,.009,20)
+		if lit:
+			_pool(top*(base+Vector3(0,.237,.07)),true,.47)
+	m.pop()
 
 func _room(deck: Dictionary, r: Array, role: String) -> void:
 	var axis := int(r[5])
@@ -93,6 +201,9 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 	if depth>3.5:
 		for side: int in [-1,1]:
 			var point := Vector3((half-.148)*side,1.64,0)
+			if role=="twin" and side==1:
+				# Leave the pinboard visible from the beds past the lockers.
+				point.z = -1.68
 			if _backed(deck,xf*point,1-axis,1.38):
 				m.push_at(point,Vector3(0,-90*side,0))
 				outfit.return_wall(role,r[0],side)
