@@ -16,7 +16,7 @@ FIELD OS runs in the bunker and during deployments. Start with [the approach](ap
 
 Settings controls the case, wallpaper, theme, brightness, sounds, orientation, launcher order, up to five pins and physical key bindings. The world keeps running. Passengers can read in motion. Drivers must stop and the tablet closes if they start rolling.
 
-Search a container or interact with storage to see both inventories. Leaving reach cancels a drag and releases the target. In the bunker, opening Inventory alone gives no remote access to storage. Use the existing stations for construction, vendors and HELIX progression. A completed personal computer provides the bunker LAN. Interact with that PC and choose **Synchronize recovered files** in Intelligence. Extraction alone leaves the files vulnerable to a later death.
+Search a container or interact with storage to see both inventories. Leaving reach cancels a drag and releases the target. In the bunker, Inventory shows the stash beside the carried gear from anywhere. Selling still needs a vendor. Furniture storage needs reach, and replaces the stash while it is open. Use the existing stations for construction, vendors and HELIX progression. A completed personal computer provides the bunker LAN. Interact with that PC and choose **Synchronize recovered files** in Intelligence. Extraction alone leaves the files vulnerable to a later death.
 
 ## Runtime and authority
 

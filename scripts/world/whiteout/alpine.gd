@@ -129,7 +129,9 @@ func _tile(corner: Vector2, tile_id: int) -> void:
 				continue
 			var kind := _rng.randi_range(0,2) if _rng.randf() > .07 else 3
 			var size := _rng.randf_range(.5,1.28)*(1.0-exposure*.37)
-			if rim+.3*size >= 600.0:
+			# The surveyed yard mask stops at the powerhouse. Leave the
+			# three intake cheeks clear, without reseeding the rest of the tile.
+			if rim+.3*size >= 600.0 or Rect2(403,-223,30,34).has_point(point):
 				continue
 			pos.y -= .13
 			_append(groups,kind,Transform3D(basis.scaled(Vector3.ONE*size),pos))

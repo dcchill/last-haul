@@ -1,0 +1,240 @@
+## Before, 1080p High
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/cabBefore", "cab"]
+FIT 857 rooms, 8656 articles, 319 active searches, empty 0 []
+FIT groups 479 supported equipment sets 696
+LOAD ms 5255 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH landing mean 1.60 p95 2.13 p99 2.63 max 3.02 cpu 0.98 gpu 1.04 calls 1254 prim 2400173 video 1142 tex 867
+BENCH call mean 1.63 p95 2.02 p99 2.51 max 3.13 cpu 1.02 gpu 1.02 calls 1193 prim 2339741 video 1142 tex 867
+BENCH cabin mean 1.58 p95 1.75 p99 1.85 max 1.96 cpu 1.03 gpu 1.43 calls 1228 prim 2368883 video 1142 tex 867
+BENCH panel mean 1.52 p95 1.76 p99 1.83 max 1.84 cpu 0.99 gpu 1.31 calls 1147 prim 2360871 video 1142 tex 867
+
+## Revised, 1080p High
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/finalCab", "cab"]
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 6213 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH landing mean 2.47 p95 3.27 p99 3.35 max 3.38 cpu 1.02 gpu 2.27 calls 1248 prim 2406537 video 1154 tex 867
+BENCH call mean 1.63 p95 2.06 p99 2.19 max 2.50 cpu 1.02 gpu 1.08 calls 1188 prim 2346211 video 1154 tex 867
+BENCH cabin mean 1.63 p95 2.14 p99 2.34 max 2.39 cpu 1.00 gpu 1.04 calls 1234 prim 2375385 video 1154 tex 867
+BENCH panel mean 1.56 p95 2.05 p99 2.88 max 3.24 cpu 0.96 gpu 1.01 calls 1147 prim 2366357 video 1154 tex 867
+
+## Night, powered
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/finalNight", "cab", "night", "quick"]
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 6593 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+## Night, disabled
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/finalOffline", "cab", "outage", "night", "quick"]
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 5311 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+## H05 furnished landing
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/hydroFinal", "hydro_stairs"]
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 6182 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH stair mean 2.73 p95 5.36 p99 5.48 max 5.49 cpu 0.73 gpu 2.33 calls 485 prim 1669281 video 1155 tex 867
+BENCH return mean 1.49 p95 1.94 p99 2.33 max 2.36 cpu 0.93 gpu 1.15 calls 1004 prim 1790889 video 1155 tex 867
+
+## H05 at night
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/finalHydroNight", "hydro_stairs", "night", "quick"]
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 5620 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+## Before, native 4K High
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/beforeFixed", "short", "series"]
+FIT 857 rooms, 8656 articles, 319 active searches, empty 0 []
+FIT groups 479 supported equipment sets 696
+LOAD ms 5779 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+MODE day
+BENCH valley mean 1.99 p95 2.04 p99 2.11 max 2.12 cpu 1.09 gpu 1.92 calls 1540 prim 2071163 video 1469 tex 1148
+BENCH near mean 2.57 p95 2.62 p99 2.82 max 2.84 cpu 1.01 gpu 2.51 calls 1401 prim 2094351 video 1473 tex 1150
+BENCH ice mean 1.85 p95 1.89 p99 1.98 max 3.55 cpu 1.00 gpu 1.78 calls 1212 prim 1925282 video 1472 tex 1150
+MODE inside
+SD4 (0.0, 96.05, 184.0) station (0.0, 7.93, 0.0)
+BENCH B1 mean 1.85 p95 1.90 p99 2.12 max 2.16 cpu 0.53 gpu 1.78 calls 463 prim 1242938 video 1477 tex 1150
+BENCH B2 mean 2.07 p95 2.12 p99 2.13 max 2.16 cpu 0.54 gpu 2.00 calls 538 prim 1864009 video 1482 tex 1150
+BENCH gamma mean 1.78 p95 1.83 p99 2.02 max 2.06 cpu 0.36 gpu 1.71 calls 261 prim 1072722 video 1503 tex 1150
+BENCH thermal mean 2.40 p95 2.46 p99 2.48 max 2.49 cpu 1.07 gpu 2.33 calls 1365 prim 1990505 video 1478 tex 1150
+MODE dusk
+MODE night
+BENCH valley mean 2.07 p95 2.11 p99 2.39 max 2.54 cpu 1.12 gpu 2.00 calls 1688 prim 2753355 video 1477 tex 1150
+BENCH near mean 2.58 p95 2.63 p99 2.84 max 2.89 cpu 1.04 gpu 2.51 calls 1405 prim 2112671 video 1478 tex 1150
+BENCH ice mean 1.91 p95 2.08 p99 2.35 max 2.38 cpu 1.05 gpu 1.83 calls 1306 prim 2369550 video 1477 tex 1150
+MODE heavy
+BENCH valley mean 2.00 p95 2.06 p99 2.24 max 2.26 cpu 1.08 gpu 1.93 calls 1540 prim 2083203 video 1477 tex 1150
+BENCH near mean 2.59 p95 2.64 p99 2.84 max 3.04 cpu 1.08 gpu 2.52 calls 1403 prim 2106391 video 1478 tex 1150
+BENCH ice mean 1.85 p95 1.90 p99 2.10 max 2.11 cpu 1.15 gpu 1.78 calls 1214 prim 1937322 video 1477 tex 1150
+MODE storm
+BENCH valley mean 2.00 p95 2.04 p99 2.29 max 2.29 cpu 1.10 gpu 1.93 calls 1540 prim 2083203 video 1477 tex 1150
+BENCH near mean 2.58 p95 2.64 p99 2.81 max 3.10 cpu 1.04 gpu 2.52 calls 1403 prim 2106391 video 1478 tex 1150
+BENCH ice mean 1.84 p95 1.89 p99 1.91 max 2.05 cpu 0.99 gpu 1.78 calls 1214 prim 1937322 video 1477 tex 1150
+
+## Revised, native 4K High
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/completeFixed", "short", "series"]
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 5881 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+MODE day
+BENCH valley mean 2.02 p95 2.34 p99 2.64 max 2.65 cpu 1.12 gpu 1.94 calls 1520 prim 2070607 video 1506 tex 1150
+BENCH near mean 2.59 p95 2.64 p99 2.97 max 3.14 cpu 1.06 gpu 2.52 calls 1349 prim 2097597 video 1506 tex 1150
+BENCH ice mean 1.85 p95 1.90 p99 2.11 max 2.13 cpu 1.05 gpu 1.79 calls 1193 prim 1924726 video 1506 tex 1150
+MODE inside
+SD4 (0.0, 96.05, 184.0) station (0.0, 7.93, 0.0)
+BENCH B1 mean 1.83 p95 1.88 p99 1.89 max 1.91 cpu 0.49 gpu 1.77 calls 463 prim 1242938 video 1506 tex 1150
+BENCH B2 mean 2.05 p95 2.10 p99 2.13 max 2.14 cpu 0.55 gpu 1.98 calls 538 prim 1864009 video 1506 tex 1150
+BENCH gamma mean 1.82 p95 1.87 p99 1.94 max 1.97 cpu 0.38 gpu 1.76 calls 273 prim 1250130 video 1511 tex 1150
+BENCH thermal mean 2.41 p95 2.46 p99 2.67 max 2.91 cpu 1.08 gpu 2.34 calls 1343 prim 1989841 video 1507 tex 1150
+MODE dusk
+MODE night
+BENCH valley mean 2.06 p95 2.12 p99 2.13 max 2.16 cpu 1.18 gpu 2.00 calls 1665 prim 2752799 video 1507 tex 1150
+BENCH near mean 2.59 p95 2.64 p99 2.65 max 2.84 cpu 1.05 gpu 2.52 calls 1353 prim 2115917 video 1507 tex 1150
+BENCH ice mean 1.89 p95 1.95 p99 1.96 max 1.99 cpu 1.00 gpu 1.83 calls 1287 prim 2368994 video 1507 tex 1150
+MODE heavy
+BENCH valley mean 2.01 p95 2.07 p99 2.38 max 2.50 cpu 1.13 gpu 1.93 calls 1520 prim 2082647 video 1507 tex 1150
+BENCH near mean 2.59 p95 2.65 p99 2.67 max 2.69 cpu 1.01 gpu 2.52 calls 1351 prim 2109637 video 1507 tex 1150
+BENCH ice mean 1.85 p95 1.89 p99 1.91 max 1.92 cpu 0.98 gpu 1.78 calls 1195 prim 1936766 video 1507 tex 1150
+MODE storm
+BENCH valley mean 2.00 p95 2.06 p99 2.15 max 2.21 cpu 1.09 gpu 1.93 calls 1520 prim 2082647 video 1507 tex 1150
+BENCH near mean 2.60 p95 2.66 p99 2.83 max 3.17 cpu 1.04 gpu 2.53 calls 1351 prim 2109637 video 1507 tex 1150
+BENCH ice mean 1.85 p95 1.90 p99 1.95 max 1.99 cpu 0.98 gpu 1.78 calls 1195 prim 1936766 video 1507 tex 1150
+
+## Before, populated lift
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/rideBefore", "live", "weather", "populated", "dynamic"]
+ENTRY rock_shelter
+FIT 857 rooms, 8656 articles, 319 active searches, empty 0 []
+FIT groups 479 supported equipment sets 696
+NAV ms 2375 polygons 425666
+SYNCED 100 in 1872 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 546.9 surface false
+DESCENT frames 285 mean 80.9622245614035 p95 254.06 p99 438.742 worst 657.177 drift 0.00088882446289
+BENCH transfer mean 41.97 p95 178.40 p99 298.14 max 327.49 cpu 1.08 gpu 8.25 calls 676 prim 2200001 video 1592 tex 1253
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 31.63 p95 99.47 p99 140.35 max 203.28 cpu 0.82 gpu 7.81 calls 676 prim 2197221 video 1592 tex 1253
+DYNAMIC failures 0
+LOAD ms 51478 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+10x WARNING: Navigation region synchronization had 2 edge error(s).
+
+## Tile index only
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/indexed", "live", "weather", "populated", "dynamic"]
+ENTRY rock_shelter
+FIT 857 rooms, 8656 articles, 319 active searches, empty 0 []
+FIT groups 479 supported equipment sets 696
+NAV ms 1944 polygons 425666
+SYNCED 100 in 433 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 227.486 surface false
+DESCENT frames 2443 mean 7.12070528039295 p95 10.313 p99 20.503 worst 281.897 drift 0.00088882446289
+BENCH transfer mean 8.50 p95 13.61 p99 37.39 max 64.63 cpu 0.81 gpu 3.04 calls 673 prim 2184998 video 1592 tex 1253
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 7.88 p95 12.23 p99 28.95 max 29.32 cpu 0.78 gpu 2.83 calls 673 prim 2184998 video 1592 tex 1253
+DYNAMIC failures 0
+LOAD ms 32310 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+10x WARNING: Navigation region synchronization had 2 edge error(s).
+
+## Revised before shutter correction
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/ride14", "live", "weather", "populated", "dynamic"]
+ENTRY rock_shelter
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+RAID ready ms 9117
+NAV ms 2054 polygons 425655
+SYNCED 100 in 448 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 4.793 surface true
+DESCENT frames 1879 mean 9.16635178286323 p95 21.569 p99 29.591 worst 50.131 drift 0.00088882446289
+BENCH transfer mean 8.69 p95 13.66 p99 18.28 max 21.87 cpu 0.86 gpu 3.04 calls 673 prim 2187778 video 1630 tex 1253
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 8.18 p95 12.69 p99 13.92 max 24.93 cpu 0.84 gpu 2.99 calls 673 prim 2187778 video 1630 tex 1253
+DYNAMIC failures 0
+LOAD ms 34016 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+10x WARNING: Navigation region synchronization had 2 edge error(s).
+
+## Revised shutter, before coolant connections
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/finalRide", "live", "weather", "populated", "dynamic"]
+ENTRY rock_shelter
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+RAID ready ms 8229
+NAV ms 1955 polygons 425655
+SYNCED 100 in 430 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 2.692 surface true
+DESCENT frames 2545 mean 6.76725304518664 p95 9.953 p99 12.311 worst 15.38 drift 0.00088882446289
+BENCH transfer mean 7.19 p95 10.70 p99 18.41 max 23.38 cpu 0.70 gpu 2.83 calls 673 prim 2184998 video 1630 tex 1253
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 7.11 p95 10.77 p99 16.87 max 17.45 cpu 0.71 gpu 2.67 calls 673 prim 2184998 video 1630 tex 1253
+DYNAMIC failures 0
+LOAD ms 31914 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+10x WARNING: Navigation region synchronization had 2 edge error(s).
+
+## Revised with coolant connections
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["<output>/completeRide", "live", "weather", "populated", "dynamic"]
+ENTRY rock_shelter
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+RAID ready ms 8280
+NAV ms 1935 polygons 425655
+SYNCED 100 in 417 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 2.504 surface true
+DESCENT frames 2617 mean 6.58190294230035 p95 9.817 p99 11.969 worst 16.086 drift 0.00088882446289
+BENCH transfer mean 7.00 p95 10.45 p99 15.36 max 18.53 cpu 0.69 gpu 2.68 calls 673 prim 2187778 video 1630 tex 1253
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 6.77 p95 10.34 p99 13.59 max 15.21 cpu 0.67 gpu 2.53 calls 673 prim 2187778 video 1630 tex 1253
+DYNAMIC failures 0
+LOAD ms 31825 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+10x WARNING: Navigation region synchronization had 2 edge error(s).

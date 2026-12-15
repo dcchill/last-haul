@@ -172,7 +172,23 @@ func test_inventory_keys_and_service_switching() -> void:
 	var os = hub.inventory_ui
 	t.check(os.is_open and os.shell.active == "Inventory", "Tab opens carried inventory")
 	t.check(hub.player.ui_open and hub.player.input_enabled, "tablet allows slow walking")
-	t.check(os.panel.other_grid == null and not os.panel.allow_selling,"no remote bunker stash or sales")
+	t.check(os.panel.other_grid == Profile.stash and not os.panel.allow_selling, "tablet shows the bunker stash without remote sales")
+	t.check(os.panel.valid_target.call(), "stash works anywhere in the bunker")
+	var view: GridView = os.panel._views.filter(func(v): return v is GridView and v.grid == Profile.stash)[0]
+	t.check(view.is_visible_in_tree(), "stash grid is on screen")
+	var kit: ItemStack = Profile.stash.stacks()[0]
+	os.panel.quick_move(kit, view)
+	t.check(Profile.loadout.holds(kit) and not Profile.stash.contains(kit), "stash item moves to carried inventory")
+	var desk := Node3D.new()
+	hub.add_child(desk)
+	desk.global_position = hub.player.global_position
+	var drawer := InvGrid.new(4, 4)
+	os.open_grid(drawer, "Storage", desk)
+	t.eq(os.panel.other_grid, drawer, "furniture storage replaces the stash")
+	desk.global_position += Vector3(20, 0, 0)
+	os._process(0.01)
+	t.eq(os.panel.other_grid, Profile.stash, "leaving reach returns to the stash")
+	t.check(os.is_open, "tablet stays open when storage is released")
 	t.eq(Input.mouse_mode, Input.MOUSE_MODE_VISIBLE, "inventory releases cursor")
 	t.check(not hub.reticle.visible, "inventory hides reticle")
 	_key(hub, KEY_TAB, true)

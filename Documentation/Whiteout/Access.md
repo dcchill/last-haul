@@ -12,7 +12,7 @@ The measurement includes circulation space inside finished exterior walls. It su
 
 ## Surface connections
 
-The bridge between C01 and C02 joins the inner bypasses on the second floor. It rises 2 m over 27.5 m. An insulated orange pair runs above the road between D01 and the D02 cooling banks. The service footbridge occupies the other side of the plant entrance. Its return stairs land in the cooling yard. The dam road serves the H03 switchyard and H04 tank farm. H01 faces the headworks. B02 occupies the high exposed shoulder above B01. Its three dishes, framing and relay masts break the skyline. All four open compounds have physical bases.
+The bridge between C01 and C02 joins the inner bypasses on the second floor. It rises 2 m over 27.5 m. An insulated orange pair runs above the road between D01 and the D02 cooling banks. The [graded walk](Footways.md) leaves Plant Road south of the pipe supports and descends to the raised cooling yard. The dam road serves the H03 switchyard and H04 tank farm. H01 faces the headworks. B02 occupies the high exposed shoulder above B01. Its three dishes, framing and relay masts break the skyline. All four open compounds have physical bases.
 
 ## Executed checks
 
@@ -32,13 +32,13 @@ The second surface QA reached all 514 rooms after the bridge and circulation cha
 
 | Horizontal deck | Area m² | Underground share |
 |---|---:|---:|
-| Surface, after penetrations | 47,788.8 | |
+| Surface, after penetrations | 47,788.5 | |
 | B1 infrastructure | 16,590.8 | 34.7% |
 | B2 research | 19,234.5 | 40.3% |
 | B3 computing | 11,941.7 | 25.0% |
 | Total buried | 47,767.0 | 100% |
 
-The two areas differ by 21.8 m² using the same net measure. The [register](Floors.html) includes all 60 enclosed sections, 80 levels and 857 named rooms. Sector solids remain available to the pathfinder. Indoor visuals are assembled on approach and released separately beyond the next threshold. Keep state and temperature while out of sight. At a vertical arrival, preload the shaft enclosure and destination.
+The two areas differ by 21.5 m² using the same net measure. The [register](Floors.html) includes all 60 enclosed sections, 80 levels and 857 named rooms. Sector solids remain available to the pathfinder. The powered freight lift keeps its landing scenery ready during deployment. Other underground shells stream on approach. Visibility follows the camera independently of the car.
 
 The first automated walk entered B3, then aimed through a wall at the middle of a double-loaded wing. The revised route follows the gallery. Godot's DPM player walked 615.85 m in 11,891 ticks at 60 Hz, from (21.5, 88.15, 184) in the snow to D01, B1, B2, B3, both circulation branches at the Gamma station, the north stairs and daylight beyond E02. One test setup relocation at the start. Neutral climate, no lift, no furnishings or encounter pressure.
 
@@ -48,4 +48,8 @@ The first mesh missed stacked landings. The revised bake uses monotone partition
 & .\Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . res://tools/maps/whiteout/review.tscn -- "$env:TEMP/whiteout-cross" live shafts walk routes access
 ```
 
-The raw surface shell remains a construction study. Its slab edges, repeated cladding, door signs, blank internal walls, empty yards and incomplete lighting need a detailed pass after the connected slice. Outstanding traversal checks include running on stairs, window opening and breakage, elevators, roof access, sector transitions and AI use of the same routes.
+## Revision 14
+
+The furnished H05 plan placed the upper corridor 1.72 m away from the lower one. The slab covered the return flight. Seven capsule samples touched concrete and four routes ended one floor low. Both decks now use the same 0.88 m offset. A rail closes the exposed edge above the outbound flight. The [floor generator](../../tools/maps/whiteout/floors.py) updates the scene, game plan and floor register together. The [schedule test](../../tests/test_whiteout.gd) checks the head and turn of each return flight against the slab above.
+
+See the [lift and H05 review](Performance.md) for the new captures, player walks, tile queries and remaining engine warnings. Running on stairs, roof access and sustained AI traffic through the stairwells still need broader testing.

@@ -56,6 +56,33 @@ func navigate(raid: Raid) -> int:
 	print("ROUTES ",routes," local navigation paths, failures ",errors," ms ",Time.get_ticks_msec()-n)
 	return errors
 
+func footways(raid: Raid) -> int:
+	# Walk the authored lines directly, so a navigation detour cannot mask
+	# a blocked flight. Reposition only at the beginning of each round trip.
+	var terrain = raid.zone.terrain
+	map = raid.get_world_3d().navigation_map
+	player = raid.player
+	var initial := player.condition.god_mode
+	player.condition.god_mode = true
+	for label in terrain.plan.walks:
+		var line: Array[Vector3] = []
+		for p in terrain.plan.walks[label]:
+			line.append(terrain.ground(Vector2(p[0],p[1])))
+		_connected(line.front(),line.back(),label)
+		player.global_position = line.front()+Vector3.UP*.12
+		player.velocity = Vector3.ZERO
+		player.dpm.state = DPMController.new(player,player.dpm.cfg).state
+		player.intent_override = DPMIntent.new()
+		var targets := line.slice(1)
+		line.reverse()
+		targets.append_array(line.slice(1))
+		if await _follow(targets,true):
+			push_error("Blocked walk "+label)
+			errors += 1
+	player.condition.god_mode = initial
+	print("FOOTWAYS ",routes," round trips, ",distance," m, failures ",errors)
+	return errors
+
 func surface(raid: Raid) -> int:
 	map = raid.get_world_3d().navigation_map
 	for ins in raid.zone.insertions:
@@ -147,6 +174,33 @@ func perimeter(raid: Raid) -> int:
 	player.condition.god_mode = initial
 	print("PERIMETER ",attempts," sprint and jump attempts, maximum outward position ",edge," failures ",errors)
 	return errors
+
+func maintenance(raid: Raid) -> int:
+	var block := raid.zone.get_node("D01") as Node3D
+	player = raid.player
+	player.global_position = block.to_global(Vector3(33.63,.08,-9.27))
+	player.velocity = Vector3.ZERO
+	player.intent_override = DPMIntent.new()
+	var targets: Array[Vector3] = []
+	for p: Vector3 in [Vector3(33.63,0,-8.34),Vector3(33.63,3.5,-1.27),Vector3(35.63,3.5,-1.27),
+			Vector3(35.63,7,-9.22),Vector3(33.35,7,-9.22),Vector3(33.35,7,19.74),Vector3(-33,7,19.74)]:
+		targets.append(block.to_global(p))
+	print("D01 header walk")
+	return await _follow(targets,false)
+
+func hydro_stairs(raid: Raid) -> int:
+	var block := raid.zone.get_node("H05") as Node3D
+	player = raid.player
+	player.global_position = block.to_global(Vector3(0,.06,6.2))
+	player.velocity = Vector3.ZERO
+	player.intent_override = DPMIntent.new()
+	var targets: Array[Vector3] = []
+	for local: Vector3 in [Vector3(0,0,.83),Vector3(-8.73,0,.83),Vector3(-8.73,0,-.52),
+			Vector3(-8.73,2,-4.31),Vector3(-6.73,2,-4.31),Vector3(-6.73,4,-.52),
+			Vector3(-6.73,4,.83),Vector3(0,4,.83)]:
+		targets.append(block.to_global(local))
+	print("H05 control centre stair")
+	return await _follow(targets,false)
 
 func walk(raid: Raid) -> int:
 	player = raid.player

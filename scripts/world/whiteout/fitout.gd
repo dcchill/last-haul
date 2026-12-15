@@ -95,6 +95,9 @@ func _room(r: Array) -> void:
 	_role = Program.purpose(_block.code,_title)
 	_access = Program.access(_block.code,_title)
 	var spec: Array = Program.ROOMS[_role]
+	# Operations used to match "rations". Keep the original provision box
+	# and loot pool in place while fitting the room for its actual purpose.
+	var search_spec: Array = Program.ROOMS["pantry"] if _title in ["Operations","Operations director"] else spec
 	var axis := int(r[5])
 	_width = r[axis+3]-r[axis+1]
 	_length = r[4-axis]-r[2-axis]
@@ -127,13 +130,13 @@ func _room(r: Array) -> void:
 				_fixed.append(Rect2(3,-12,2.2,2))
 	# Outside the repeatable circulation blocks, authored landings can
 	# interrupt a wall. Fit only where the walkable envelope permits.
-	var cabinet: String = spec[0]
+	var cabinet: String = search_spec[0]
 	var reach := _seat(cabinet,0,flip)
 	if reach==Transform3D.IDENTITY and not compute:
 		cabinet = "duffel_bag" if _role in ["twin","refuge","bedroom"] else "tool_box"
 		reach = _seat(cabinet,0,not flip)
 	if reach!=Transform3D.IDENTITY:
-		var table: String = spec[1]
+		var table: String = search_spec[1]
 		if _access=="technical" and _block.level=="B3":
 			table = "wo_compute"
 		elif _access in ["executive","research"]:

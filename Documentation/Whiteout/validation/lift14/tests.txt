@@ -1,0 +1,90 @@
+## Compilation
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+compiled 421 scripts, 0 failures
+
+## LH_SUITES=whiteout,map_availability,woodlands_features,field_os,dpm
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+1806 checks, 0 failures
+
+## Initial H05 failures before stair alignment
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ENTRY rock_shelter
+FIT 857 rooms, 8656 articles, 319 active searches, empty 0 []
+FIT groups 479 supported equipment sets 696
+NAV ms 1948 polygons 425666
+SYNCED 100 in 21 ms, map iteration 4
+EMPTY 0
+SHAFTS 106 segments, failures 0
+ROUTES 886 local navigation paths, failures 4 ms 10963
+TILES 15 snaps and 4 actor routes, cumulative failures 4
+SURFACE 60 routes, failures 0
+LOAD ms 18923 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 4
+WALK 5797 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 7
+1x WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+10x WARNING: Navigation region synchronization had 2 edge error(s).
+1x ERROR: H05 Supervisor (372.3, 16.12, -420.0) to (385.745, 20.12, -423.555) path stops at (386.1477, 16.3, -422.9912)
+1x ERROR: H05 Operations (372.3, 16.12, -420.0) to (385.745, 20.12, -414.425) path stops at (385.76, 16.3, -414.44)
+1x ERROR: H05 Monitoring (372.3, 16.12, -420.0) to (377.095, 20.12, -425.575) path stops at (377.095, 16.3, -425.575)
+1x ERROR: H05 Dam telemetry (372.3, 16.12, -420.0) to (377.095, 20.12, -414.425) path stops at (377.095, 16.3, -414.425)
+1x ERROR: H05 return (-6.73, 2.666667, -2.52) blocked at (383.52, 18.78667, -426.73) by /root/WhiteoutReview/Raid/Whiteout/H05/Solid_concrete
+1x ERROR: H05 return (-6.73, 2.833333, -2.27) blocked at (383.27, 18.95333, -426.73) by /root/WhiteoutReview/Raid/Whiteout/H05/Solid_concrete
+1x ERROR: H05 return (-6.73, 3.0, -2.02) blocked at (383.02, 19.12, -426.73) by /root/WhiteoutReview/Raid/Whiteout/H05/Solid_concrete
+1x ERROR: H05 return (-6.73, 3.166667, -1.77) blocked at (382.77, 19.28667, -426.73) by /root/WhiteoutReview/Raid/Whiteout/H05/Solid_concrete
+1x ERROR: H05 return (-6.73, 3.333333, -1.52) blocked at (382.52, 19.45333, -426.73) by /root/WhiteoutReview/Raid/Whiteout/H05/Solid_concrete
+1x ERROR: H05 return (-6.73, 3.5, -1.27) blocked at (382.27, 19.62, -426.73) by /root/WhiteoutReview/Raid/Whiteout/H05/Solid_concrete
+1x ERROR: H05 return (-6.73, 3.666667, -1.02) blocked at (382.02, 19.78667, -426.73) by /root/WhiteoutReview/Raid/Whiteout/H05/Solid_concrete
+
+## Live lift, shafts, walk, hydro_stairs, routes, surface, access
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ENTRY rock_shelter
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+RAID ready ms 4386
+NAV ms 1943 polygons 425655
+SYNCED 100 in 20 ms, map iteration 4
+EMPTY 0
+RIDE 1 at (8.0, 72.12009, 188.0) maximum separation 0.03759765625
+RIDE 2 at (8.0, 64.12009, 188.0) maximum separation 0.03759765625
+RIDE 3 at (8.0, 56.12089, 188.0) maximum separation 0.03759765625
+RIDE 0 at (8.0, 88.12098, 188.0) maximum separation 0.03652191162109
+SHAFTS 106 segments, failures 0
+DPM 11890 ticks, 616.018136842176 m, 105 waypoints, exit (6.638921, 107.0009, 46.0009)
+H05 control centre stair
+DPM 679 ticks, 33.3941512424499 m, 8 waypoints, exit (380.1741, 20.12031, -420.1701)
+ROUTES 886 local navigation paths, failures 0 ms 11276
+TILES 15 snaps and 4 actor routes, cumulative failures 0
+SURFACE 60 routes, failures 0
+LOAD ms 31675 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+WALK 5797 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 0
+1x WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+10x WARNING: Navigation region synchronization had 2 edge error(s).
+
+## Populated freight extraction
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ENTRY freight_verge
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+RAID ready ms 4700
+NAV ms 1934 polygons 425655
+SYNCED 100 in 70 ms, map iteration 4
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP Inspection / filing cabinet (247.3789, 15.12, 400.4217)
+DPM 3617 ticks, 169.735613806872 m, 98 waypoints, exit (244.5036, 14.99927, 392.3626)
+DPM 4015 ticks, 192.26657235506 m, 18 waypoints, exit (256.9281, 15.12033, 404.0673)
+DPM 4057 ticks, 194.305394075112 m, 10 waypoints, exit (254.9078, 15.12033, 404.4713)
+DPM 4177 ticks, 201.091532348888 m, 6 waypoints, exit (248.6078, 15.12033, 401.9626)
+DPM 4189 ticks, 201.549474893371 m, 1 waypoints, exit (248.303, 15.12091, 401.6338)
+HAUL Inspection / filing cabinet elec_drive at (248.2916, 15.12099, 401.6261)
+DPM 4307 ticks, 207.901454048464 m, 4 waypoints, exit (254.0377, 15.12099, 404.3258)
+DPM 4351 ticks, 210.367056677351 m, 10 waypoints, exit (256.4965, 15.12099, 404.4803)
+DPM 7439 ticks, 360.342555197654 m, 77 waypoints, exit (211.0947, 18.44029, 513.5504)
+HAUL extracted via Lower Mountain Road in 141.200000000005 seconds, retained elec_drive x 1
+LOAD ms 24828 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+1x WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+10x WARNING: Navigation region synchronization had 2 edge error(s).

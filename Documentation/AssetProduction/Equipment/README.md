@@ -1,6 +1,6 @@
 # Last Haul equipment art review
 
-The [collection review](Atelier/Collection/README.md) records the approved AK-47 update and the eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.
+The [M4 and AK integration review](Checkpoint/README.md) covers the current game assets, captures and remaining checks. The [collection review](Atelier/Collection/README.md) records the previous AK-47 pilot and eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.
 
 ## Quality standard
 
@@ -21,15 +21,15 @@ The [forest shade follow-up](Shade/README.md) compares the updated Hornet and bo
 
 ## Inventory and status
 
-[Source inventory](inventory.csv) covers 108 standard GLBs including retired assets and one optional HD GLB. All 90 accessory IDs resolve. A blank catalog field can indicate an indirect reference or integrated visual. [Godot measurements](assemblies.json) cover visible default assemblies, excluding hidden poses. [Studio baseline](parts/left.jpg), [Woodlands baseline](parts/day.jpg) and [Station 07 baseline](parts/entered.jpg) show the starting point for the other nine assets alongside the supplied Parallax.
+[Source inventory](inventory.csv) covers 109 standard GLBs including retired assets, plus one optional HD GLB. All 90 accessory IDs resolve. A blank catalog field can indicate an indirect reference or integrated visual. [Godot measurements](assemblies.json) cover visible default assemblies, excluding hidden poses. [Studio baseline](parts/left.jpg), [Woodlands baseline](parts/day.jpg) and [Station 07 baseline](parts/entered.jpg) show the starting point for the other nine assets alongside the supplied Parallax.
 
 | Item | Full triangles | LOD surfaces / total | Review |
 | --- | ---: | ---: | --- |
 | pistol_p9 | 12,588 | 3 / 3 | [Umber finish and geometry pass](Settlement/README.md) |
-| rifle_ak47 | 28,200 | 18 / 18 | [Ember finish, geometry and twelve accessories](Ember/README.md) |
+| rifle_ak47 | 19,307 | 13 / 13 | [Supplied AK exterior](Checkpoint/README.md) |
 | rifle_galil | 28,936 | 28 / 28 | [Collector finish, geometry and ten accessories](Quarry/README.md) |
 | rifle_m16_service | 26,954 | 31 / 31 | [Service geometry and accessories](ServiceGeo/README.md) |
-| rifle_m4_carbine | 27,078 | 32 / 32 | [Service geometry and accessories](ServiceGeo/README.md) |
+| rifle_m4_carbine | 29,083 | 25 / 25 | [Checkpoint M4](Checkpoint/README.md) |
 | rifle_parallax | 5,528 | 5 / 9 | Owner-selected reference, geometry preserved |
 | rifle_rem700 | 28,138 | 4 / 4 | [Lodge finish and five accessories](Lodge/README.md) |
 | shotgun_farmhand | 23,128 | 2 / 2 | [Walnut finish and geometry pass](Settlement/README.md) |

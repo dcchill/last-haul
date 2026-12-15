@@ -1,27 +1,28 @@
 source,catalog_ids,triangles,primitives,attributes_on_all,lod_requested,materials,images
-assets/weapons/ak47/ak47.glb,rifle_ak47,25640,10,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Blued steel | Recessed charcoal steel | Rubbed blued steel | Reddish lacquered hardwood | Mottled brown Bakelite,ak47_albedo.png | ak47_orm.png | ak47_normal.png
-assets/weapons/ak47/ak47_split.glb,rifle_ak47,25640,23,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Blued steel | Recessed charcoal steel | Rubbed blued steel | Mottled brown Bakelite | Reddish lacquered hardwood,ak47_albedo.png | ak47_orm.png | ak47_normal.png
+assets/weapons/ak47/ak47.glb,rifle_ak47,19307,8,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel | Reddish lacquered hardwood | Recessed charcoal steel | Mottled brown Bakelite | Rubbed blued steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
+assets/weapons/ak47/ak47_split.glb,rifle_ak47,19307,13,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel | Mottled brown Bakelite | Reddish lacquered hardwood | Rubbed blued steel | Recessed charcoal steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
 assets/weapons/ar15/barrel_145.glb,part_barrel_145 part_barrel_145_no_sight,4402,7,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
 assets/weapons/ar15/barrel_20.glb,part_barrel_20,4498,7,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
 assets/weapons/ar15/bipod.glb,part_bipod,1764,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/carry_handle.glb,part_carry_handle,2442,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal | MetalWorn,trim_albedo.png | trim_orm.png | trim_normal.png
+assets/weapons/ar15/checkpoint.glb,rifle_m4_carbine part_handguard_m4 part_stock_m4,22239,14,NORMAL TANGENT TEXCOORD_0,True,AttachmentCheckpointAnodized | AttachmentCheckpointPolymer | Checkpoint trim,checkpoint_albedo.png | checkpoint_normal.png | checkpoint_orm.png
 assets/weapons/ar15/flip_front.glb,,948,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/flip_rear.glb,part_flip_sights,1056,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/grip_angled.glb,part_grip_angled,1934,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/grip_vertical.glb,part_grip_vertical,1826,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/hand_stop.glb,part_hand_stop,1934,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/handguard_m16.glb,part_handguard_m16,4736,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
-assets/weapons/ar15/handguard_m4.glb,part_handguard_m4,4138,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
+assets/weapons/ar15/handguard_m4.glb,,4138,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
 assets/weapons/ar15/handguard_ris.glb,part_handguard_ris,6264,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | Polymer,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/handguard_slim.glb,part_handguard_slim,4996,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/holo_sight.glb,part_holo_sight,2486,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/laser_sight.glb,part_laser_sight,1772,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
-assets/weapons/ar15/receiver.glb,rifle_m4_carbine rifle_m16_service,11098,13,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,service_albedo.png | service_orm.png | service_normal.png
+assets/weapons/ar15/receiver.glb,rifle_m16_service,11098,13,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,service_albedo.png | service_orm.png | service_normal.png
 assets/weapons/ar15/red_dot.glb,part_red_dot,2586,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/scope_1_4x.glb,part_scope_1_4x,5146,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/scope_6x.glb,part_scope_6x,5046,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/stock_m16.glb,part_stock_m16,4180,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
-assets/weapons/ar15/stock_m4.glb,part_stock_m4,4998,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
+assets/weapons/ar15/stock_m4.glb,,4998,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
 assets/weapons/ar15/suppressor.glb,part_suppressor,1934,2,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/ar15/weapon_light.glb,part_weapon_light,1926,2,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,auxiliary_albedo.png | auxiliary_orm.png | auxiliary_normal.png
 assets/weapons/attachments/ak47/adjustable_tactical_stock.glb,part_ak_stock_tactical,3942,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Tan | Attachment | Rubber | Attachment | Anodized,extra_albedo.png | extra_orm.png | extra_normal.png
@@ -34,8 +35,8 @@ assets/weapons/attachments/ak47/railed_dust_cover.glb,part_ak_railed_cover,1914,
 assets/weapons/attachments/ak47/short_tactical_handguard.glb,part_ak_handguard_short,3152,24,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Rubber | Attachment | Anodized,extra_albedo.png | extra_orm.png | extra_normal.png
 assets/weapons/attachments/ak47/side_scope_mount.glb,part_ak_side_mount,1516,11,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Anodized | Attachment | Steel,extra_albedo.png | extra_orm.png | extra_normal.png
 assets/weapons/attachments/ak47/skeleton_folding_stock.glb,part_ak_stock_skeleton,2780,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Anodized | Attachment | Rubber | Attachment | Steel,extra_albedo.png | extra_orm.png | extra_normal.png
-assets/weapons/attachments/ak47/wooden_handguard.glb,part_ak_handguard_wood,3064,6,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Recessed charcoal steel | Blued steel | Reddish lacquered hardwood,../../ak47/ak47_albedo.png | ../../ak47/ak47_orm.png | ../../ak47/ak47_normal.png
-assets/weapons/attachments/ak47/wooden_stock.glb,part_ak_stock_wood,2152,6,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Recessed charcoal steel | Blued steel | Rubbed blued steel | Reddish lacquered hardwood,../../ak47/ak47_albedo.png | ../../ak47/ak47_orm.png | ../../ak47/ak47_normal.png
+assets/weapons/attachments/ak47/wooden_handguard.glb,part_ak_handguard_wood,1729,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Rubbed blued steel | Reddish lacquered hardwood | Blued steel,../../ak47/ak47_albedo.png | ../../ak47/ak47_orm.png | ../../ak47/ak47_normal.png
+assets/weapons/attachments/ak47/wooden_stock.glb,part_ak_stock_wood,2091,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Recessed charcoal steel | Reddish lacquered hardwood | Blued steel,../../ak47/ak47_albedo.png | ../../ak47/ak47_orm.png | ../../ak47/ak47_normal.png
 assets/weapons/attachments/ar_platform/adjustable_precision_stock.glb,part_stock_precision,3952,6,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Steel | Attachment | Rubber | Attachment | Polymer | Attachment | Anodized | Attachment | Tan,ar_platform_albedo.png | ar_platform_orm.png | ar_platform_normal.png
 assets/weapons/attachments/ar_platform/ergonomic_pistol_grip.glb,part_ar_grip_ergo,1904,10,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Polymer | Attachment | Anodized | Attachment | Rubber,ar_platform_albedo.png | ar_platform_orm.png | ar_platform_normal.png
 assets/weapons/attachments/ar_platform/padded_tactical_stock.glb,part_stock_padded,4124,6,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Polymer | Attachment | Rubber | Attachment | Anodized,ar_platform_albedo.png | ar_platform_orm.png | ar_platform_normal.png

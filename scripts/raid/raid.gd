@@ -404,7 +404,7 @@ func _on_nav_ready() -> void:
 		if Time.get_ticks_msec() - sync_t0 > NAV_SYNC_TIMEOUT_MS:
 			push_warning("Navigation did not sync at the spawn in time; paths may fail.")
 			break
-	if zone is ZoneEverglades:
+	if zone is ZoneEverglades or conditions.get("zone") == "whiteout":
 		routes.index_tiles(map, nav_regions)
 	nav_ms = Time.get_ticks_msec() - _nav_t0
 	await _insert()

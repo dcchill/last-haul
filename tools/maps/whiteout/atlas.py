@@ -27,6 +27,10 @@ def main(cache):
     tmpl = Path(__file__).with_name("atlas.html.in").read_text(encoding="utf8")
     text = tmpl.replace("$PLAN",json.dumps(meta)).replace("$RASTER",base64.b64encode(buf.getvalue()).decode())
     (DOCS/"Atlas.html").write_text(text,encoding="utf8")
+    schedule()
+
+
+def schedule():
     rows = ["# Borealis · architectural schedule", "",
             "Generated from [the placement schedule](../../tools/maps/whiteout/plan.py). The [site atlas](Atlas.html) shows the terraces, service network and first proposed deployment points. Metres from centre, east and south positive. Front identifies the public or working face. Elevation is the finished apron. A03 lies underground. Programmes describe intended use and do not certify access.", "",
             "| Site | Centre x, z | Elevation | Front | Width × depth | Levels | Floor pitch |",

@@ -1,0 +1,235 @@
+Borealis • 2026-12-14 • elapsed milliseconds, memory in MiB
+Godot 4.7.2 stable, Vulkan Forward+, RTX 4090, VSync off, uncapped.
+Fixed camera survey, seed 13, clear 10.00, High 1.0 unless specified.
+90 settling frames and 150 measurements per view. Per-view render CPU and GPU are viewport means.
+Draw calls, submitted primitives and memory are end-of-view monitor readings.
+Live rides are High at 3840 x 2160, weather, AI and a working lift.
+Use RAID ready for deployment, not LOAD which includes the scripted journey.
+See Architecture.md for interpretation and warnings. Filtered runner output.
+
+[bench_before] Original 1920 x 1080 High
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 6367 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH A01_street mean 2.44 p95 4.56 p99 4.85 max 6.66 cpu 1.03 gpu 2.08 calls 1107 prim 4433086 video 1160 tex 867
+BENCH B01_quarter mean 2.02 p95 3.92 p99 4.04 max 4.08 cpu 0.86 gpu 1.48 calls 786 prim 1890670 video 1161 tex 867
+BENCH C02_street mean 2.40 p95 4.17 p99 4.34 max 4.49 cpu 1.08 gpu 1.77 calls 1181 prim 3710776 video 1162 tex 867
+BENCH D01_street mean 2.19 p95 3.91 p99 4.10 max 4.11 cpu 1.01 gpu 1.46 calls 1128 prim 1917182 video 1162 tex 867
+BENCH F01_street mean 2.27 p95 3.95 p99 4.20 max 6.87 cpu 1.10 gpu 1.59 calls 1284 prim 2855078 video 1163 tex 867
+BENCH G01_street mean 2.05 p95 4.05 p99 4.08 max 4.08 cpu 0.93 gpu 1.45 calls 1029 prim 2152781 video 1164 tex 867
+BENCH H01_quarter mean 1.66 p95 3.72 p99 3.85 max 3.90 cpu 0.69 gpu 1.14 calls 585 prim 1259354 video 1164 tex 867
+BENCH D01_nave mean 2.34 p95 3.94 p99 4.01 max 4.14 cpu 1.14 gpu 1.59 calls 1479 prim 1702212 video 1164 tex 867
+BENCH B3_aisle mean 1.25 p95 3.65 p99 3.85 max 3.92 cpu 0.43 gpu 1.00 calls 273 prim 1243730 video 1168 tex 867
+BENCH A01_room mean 2.56 p95 4.58 p99 4.67 max 4.69 cpu 1.09 gpu 2.29 calls 1263 prim 4036217 video 1164 tex 867
+
+[four_before] Original 3840 x 2160 High
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+LOAD ms 6813 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH A01_street mean 4.22 p95 5.86 p99 5.91 max 5.91 cpu 1.13 gpu 4.13 calls 1107 prim 4556757 video 1510 tex 1150
+BENCH B01_quarter mean 3.43 p95 5.35 p99 5.43 max 5.47 cpu 0.90 gpu 3.31 calls 786 prim 1995422 video 1511 tex 1150
+BENCH C02_street mean 3.79 p95 5.65 p99 5.79 max 8.29 cpu 1.10 gpu 3.65 calls 1181 prim 3843143 video 1512 tex 1150
+BENCH D01_street mean 3.24 p95 5.29 p99 8.04 max 8.22 cpu 1.06 gpu 3.11 calls 1128 prim 2004106 video 1512 tex 1150
+BENCH F01_street mean 3.57 p95 5.42 p99 5.59 max 5.61 cpu 1.25 gpu 3.44 calls 1284 prim 3041925 video 1513 tex 1150
+BENCH G01_street mean 3.11 p95 5.00 p99 5.18 max 5.25 cpu 0.95 gpu 3.01 calls 1029 prim 2233549 video 1513 tex 1150
+BENCH H01_quarter mean 3.12 p95 5.19 p99 5.26 max 7.42 cpu 0.75 gpu 3.06 calls 585 prim 1279546 video 1513 tex 1150
+BENCH D01_nave mean 3.53 p95 5.66 p99 6.06 max 7.86 cpu 1.21 gpu 3.46 calls 1479 prim 1767836 video 1513 tex 1150
+BENCH B3_aisle mean 2.91 p95 4.94 p99 5.37 max 5.38 cpu 0.46 gpu 2.80 calls 273 prim 1250130 video 1518 tex 1150
+BENCH A01_room mean 4.75 p95 6.30 p99 6.42 max 9.44 cpu 1.33 gpu 4.57 calls 1263 prim 4288617 video 1514 tex 1150
+
+[cost] Intermediate rack before culling
+BENCH B3_aisle mean 3.51 p95 5.44 p99 5.48 max 5.54 cpu 0.50 gpu 3.39 calls 291 prim 2042790 video 1582 tex 1153
+
+[hd21] Revision 21 1920 x 1080 High
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 7927 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH A01_street mean 3.33 p95 5.33 p99 5.57 max 5.71 cpu 1.26 gpu 3.01 calls 1195 prim 4684854 video 1229 tex 871
+BENCH B01_quarter mean 2.30 p95 4.04 p99 4.69 max 4.86 cpu 0.97 gpu 1.87 calls 808 prim 2011002 video 1231 tex 871
+BENCH C02_street mean 3.30 p95 5.32 p99 5.43 max 5.49 cpu 1.36 gpu 2.76 calls 1286 prim 3984262 video 1235 tex 872
+BENCH D01_street mean 3.26 p95 10.63 p99 15.32 max 15.38 cpu 1.24 gpu 2.51 calls 1187 prim 2409700 video 1235 tex 872
+BENCH F01_street mean 1.67 p95 1.80 p99 2.37 max 3.77 cpu 1.09 gpu 1.13 calls 1397 prim 3096538 video 1238 tex 872
+BENCH G01_street mean 1.49 p95 1.77 p99 3.60 max 3.76 cpu 0.92 gpu 1.00 calls 1141 prim 2349529 video 1238 tex 872
+BENCH H01_quarter mean 1.62 p95 3.42 p99 3.97 max 4.57 cpu 0.71 gpu 1.13 calls 654 prim 1357552 video 1238 tex 872
+BENCH D01_nave mean 2.34 p95 4.16 p99 4.45 max 4.48 cpu 1.19 gpu 1.78 calls 1598 prim 2342288 video 1238 tex 872
+BENCH B3_aisle mean 1.26 p95 2.79 p99 3.37 max 3.37 cpu 0.42 gpu 1.12 calls 286 prim 1078666 video 1247 tex 872
+BENCH A01_room mean 2.86 p95 5.00 p99 5.07 max 5.10 cpu 1.13 gpu 2.72 calls 1360 prim 4299495 video 1239 tex 872
+
+[qhd21] Revision 21 2560 x 1440 High
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6729 window (2560, 1440)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH A01_street mean 2.01 p95 2.52 p99 2.72 max 2.83 cpu 1.01 gpu 1.96 calls 1195 prim 4762045 video 1320 tex 945
+BENCH B01_quarter mean 1.53 p95 2.04 p99 2.43 max 2.49 cpu 0.84 gpu 1.39 calls 808 prim 2094240 video 1322 tex 945
+BENCH C02_street mean 2.08 p95 2.68 p99 3.22 max 3.58 cpu 1.18 gpu 1.83 calls 1286 prim 4082157 video 1326 tex 946
+BENCH D01_street mean 1.80 p95 2.42 p99 2.90 max 3.23 cpu 1.06 gpu 1.48 calls 1187 prim 2481708 video 1326 tex 946
+BENCH F01_street mean 1.73 p95 2.07 p99 2.26 max 2.32 cpu 1.11 gpu 1.51 calls 1397 prim 3192007 video 1329 tex 946
+BENCH G01_street mean 1.52 p95 1.78 p99 3.15 max 3.42 cpu 0.95 gpu 1.32 calls 1141 prim 2394961 video 1329 tex 946
+BENCH H01_quarter mean 1.49 p95 2.82 p99 3.50 max 3.72 cpu 0.74 gpu 1.37 calls 654 prim 1377744 video 1329 tex 946
+BENCH D01_nave mean 3.31 p95 4.92 p99 5.01 max 5.16 cpu 1.38 gpu 3.13 calls 1598 prim 2392768 video 1329 tex 946
+BENCH B3_aisle mean 2.17 p95 3.29 p99 3.74 max 3.74 cpu 0.42 gpu 2.03 calls 286 prim 1085066 video 1338 tex 946
+BENCH A01_room mean 3.04 p95 5.37 p99 5.57 max 7.24 cpu 1.15 gpu 2.97 calls 1360 prim 4420647 video 1330 tex 946
+
+[low21] Revision 21 1920 x 1080 Low scale 0.67, compile check overlapped
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6944 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH A01_street mean 2.38 p95 4.16 p99 4.42 max 4.43 cpu 1.08 gpu 1.77 calls 1083 prim 4458511 video 1150 tex 804
+BENCH B01_quarter mean 1.51 p95 2.94 p99 3.25 max 3.37 cpu 0.75 gpu 0.99 calls 692 prim 1773470 video 1151 tex 804
+BENCH C02_street mean 2.07 p95 3.92 p99 4.07 max 4.16 cpu 0.97 gpu 1.40 calls 1157 prim 3727627 video 1155 tex 805
+BENCH D01_street mean 1.67 p95 2.84 p99 2.95 max 3.07 cpu 0.89 gpu 1.03 calls 1056 prim 2195402 video 1155 tex 805
+BENCH F01_street mean 1.84 p95 2.74 p99 3.20 max 3.25 cpu 1.01 gpu 1.26 calls 1231 prim 2815098 video 1158 tex 805
+BENCH G01_street mean 1.60 p95 2.93 p99 3.12 max 3.14 cpu 0.85 gpu 0.99 calls 972 prim 1886195 video 1159 tex 805
+BENCH H01_quarter mean 1.38 p95 2.76 p99 2.91 max 3.01 cpu 0.67 gpu 0.82 calls 511 prim 989338 video 1159 tex 805
+BENCH D01_nave mean 2.01 p95 3.12 p99 3.27 max 3.27 cpu 1.13 gpu 1.27 calls 1428 prim 2072108 video 1159 tex 805
+BENCH B3_aisle mean 1.13 p95 2.74 p99 3.01 max 3.06 cpu 0.44 gpu 0.84 calls 286 prim 1078666 video 1168 tex 805
+BENCH A01_room mean 2.27 p95 4.25 p99 4.52 max 4.54 cpu 1.10 gpu 1.78 calls 1257 prim 4154431 video 1160 tex 805
+
+[uhd21] Revision 21 3840 x 2160 before final C03 assembly
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6710 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH A01_street mean 3.70 p95 6.26 p99 8.90 max 9.67 cpu 1.03 gpu 3.64 calls 1195 prim 4808525 video 1579 tex 1154
+BENCH B01_quarter mean 2.63 p95 5.57 p99 6.96 max 7.48 cpu 0.84 gpu 2.56 calls 808 prim 2115754 video 1580 tex 1154
+BENCH C02_street mean 4.40 p95 5.98 p99 6.01 max 6.01 cpu 1.18 gpu 4.24 calls 1286 prim 4116629 video 1585 tex 1155
+BENCH D01_street mean 4.04 p95 5.63 p99 5.67 max 34.25 cpu 1.26 gpu 3.75 calls 1187 prim 2496624 video 1585 tex 1155
+BENCH F01_street mean 4.07 p95 5.81 p99 5.83 max 5.84 cpu 1.14 gpu 3.97 calls 1397 prim 3283385 video 1587 tex 1155
+BENCH G01_street mean 3.52 p95 5.44 p99 5.46 max 5.52 cpu 0.93 gpu 3.43 calls 1141 prim 2430297 video 1588 tex 1155
+BENCH H01_quarter mean 3.48 p95 5.41 p99 5.44 max 5.46 cpu 0.71 gpu 3.37 calls 654 prim 1377744 video 1588 tex 1155
+BENCH D01_nave mean 4.47 p95 6.11 p99 6.15 max 6.16 cpu 1.27 gpu 4.41 calls 1598 prim 2407912 video 1588 tex 1155
+BENCH B3_aisle mean 3.23 p95 5.29 p99 5.32 max 5.35 cpu 0.41 gpu 3.11 calls 286 prim 1085066 video 1597 tex 1155
+BENCH A01_room mean 5.61 p95 6.76 p99 6.83 max 6.89 cpu 1.19 gpu 5.50 calls 1360 prim 4551895 video 1589 tex 1155
+
+[ultra21] Revision 21 3840 x 2160 final
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6823 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH A01_street mean 4.74 p95 6.21 p99 6.24 max 6.28 cpu 1.05 gpu 4.67 calls 1195 prim 4808525 video 1579 tex 1154
+BENCH B01_quarter mean 3.74 p95 5.61 p99 5.63 max 5.65 cpu 0.85 gpu 3.62 calls 808 prim 2115754 video 1581 tex 1154
+BENCH C02_street mean 4.38 p95 5.99 p99 6.12 max 6.15 cpu 1.15 gpu 4.25 calls 1290 prim 4122357 video 1585 tex 1155
+BENCH D01_street mean 3.84 p95 5.67 p99 5.73 max 5.79 cpu 1.01 gpu 3.75 calls 1187 prim 2496624 video 1585 tex 1155
+BENCH F01_street mean 4.06 p95 5.81 p99 5.86 max 5.97 cpu 1.19 gpu 3.96 calls 1397 prim 3283385 video 1588 tex 1155
+BENCH G01_street mean 3.51 p95 5.45 p99 5.48 max 5.50 cpu 0.94 gpu 3.39 calls 1141 prim 2430297 video 1589 tex 1155
+BENCH H01_quarter mean 3.45 p95 5.42 p99 5.45 max 5.46 cpu 0.73 gpu 3.39 calls 654 prim 1377744 video 1589 tex 1155
+BENCH D01_nave mean 4.48 p95 6.09 p99 6.11 max 6.14 cpu 1.35 gpu 4.31 calls 1599 prim 2409918 video 1589 tex 1155
+BENCH B3_aisle mean 3.23 p95 5.30 p99 5.36 max 5.38 cpu 0.43 gpu 3.07 calls 286 prim 1085066 video 1597 tex 1155
+BENCH A01_room mean 5.61 p95 6.79 p99 6.87 max 6.89 cpu 1.33 gpu 5.48 calls 1361 prim 4553901 video 1589 tex 1155
+
+[populated1] Ride 1 revision 20
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+RAID ready ms 9307
+NAV ms 2032 polygons 426642
+SYNCED 100 in 452 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 2.691 surface true
+DESCENT frames 2395 mean 7.19330020876828 p95 10.622 p99 13.096 worst 46.704 drift 0.00088882446289
+BENCH transfer mean 7.63 p95 10.99 p99 18.65 max 25.27 cpu 0.81 gpu 2.66 calls 707 prim 2255354 video 1693 tex 1257
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 7.55 p95 11.47 p99 15.09 max 23.33 cpu 0.83 gpu 2.64 calls 707 prim 2255354 video 1693 tex 1257
+DYNAMIC failures 0
+LOAD ms 33218 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[populated2] Ride 2 revision 20
+FIT 857 rooms, 8651 articles, 319 active searches, empty 0 []
+FIT groups 477 supported equipment sets 695
+RAID ready ms 9489
+NAV ms 2167 polygons 426642
+SYNCED 100 in 490 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 2.538 surface true
+DESCENT frames 2301 mean 7.48427987831379 p95 10.981 p99 13.361 worst 59.017 drift 0.00088882446289
+BENCH transfer mean 7.94 p95 11.62 p99 19.02 max 24.31 cpu 0.87 gpu 3.03 calls 704 prim 2244232 video 1693 tex 1257
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 7.57 p95 10.95 p99 14.76 max 18.47 cpu 0.84 gpu 2.82 calls 704 prim 2244232 video 1693 tex 1257
+DYNAMIC failures 0
+LOAD ms 33455 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[populated3] Ride 3 revision 21 before final C03 assembly
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+RAID ready ms 11178
+NAV ms 2203 polygons 426675
+SYNCED 100 in 454 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 3.006 surface true
+DESCENT frames 1725 mean 9.98426898550726 p95 14.844 p99 17.58 worst 20.917 drift 0.00088882446289
+PEAK second 6.267627 car height 77.4324951171875 missed 60 Hz 30 of 1725
+BENCH transfer mean 10.55 p95 16.39 p99 22.93 max 30.91 cpu 1.05 gpu 3.11 calls 704 prim 2260704 video 1694 tex 1257
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 9.90 p95 15.36 p99 19.08 max 23.98 cpu 1.02 gpu 3.16 calls 704 prim 2260704 video 1694 tex 1257
+DYNAMIC failures 0
+LOAD ms 36045 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[populated4] Ride 4 revision 21
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+RAID ready ms 9492
+NAV ms 2001 polygons 426675
+SYNCED 100 in 548 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 3.46 surface true
+DESCENT frames 2367 mean 7.27624123362906 p95 10.779 p99 12.85 worst 82.692 drift 0.00088882446289
+PEAK second 16.246148 car height 56.1234703063965 missed 60 Hz 4 of 2367
+BENCH transfer mean 7.88 p95 11.78 p99 18.42 max 23.96 cpu 0.84 gpu 3.09 calls 706 prim 2273486 video 1694 tex 1257
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 7.42 p95 11.45 p99 14.55 max 17.43 cpu 0.82 gpu 3.17 calls 706 prim 2270706 video 1694 tex 1257
+DYNAMIC failures 0
+LOAD ms 33477 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[populated5] Ride 5 revision 21
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+RAID ready ms 9300
+NAV ms 1958 polygons 426675
+SYNCED 100 in 438 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 2.635 surface true
+DESCENT frames 2422 mean 7.11515606936416 p95 10.425 p99 12.896 worst 56.324 drift 0.00088882446289
+PEAK second 3.017453 car height 84.8574981689453 missed 60 Hz 1 of 2422
+BENCH transfer mean 7.68 p95 11.76 p99 17.63 max 24.23 cpu 0.85 gpu 3.20 calls 704 prim 2263484 video 1694 tex 1257
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 7.50 p95 11.09 p99 14.14 max 21.66 cpu 0.84 gpu 2.98 calls 704 prim 2263484 video 1694 tex 1257
+DYNAMIC failures 0
+LOAD ms 33120 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[populated6] Ride 6 revision 21
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+RAID ready ms 9292
+NAV ms 1942 polygons 426675
+SYNCED 100 in 423 ms, map iteration 3
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+REQUEST ms 2.502 surface true
+DESCENT frames 2367 mean 7.2800781580059 p95 10.641 p99 14.095 worst 72.106 drift 0.00088882446289
+PEAK second 1.843079 car height 87.4587478637695 missed 60 Hz 17 of 2367
+BENCH transfer mean 8.36 p95 13.98 p99 27.85 max 34.88 cpu 0.88 gpu 3.26 calls 703 prim 2263484 video 1694 tex 1257
+ACTIVE 37 infected at the B2 junction, player (0.0, 64.12018, 184.0)
+BENCH populated mean 7.77 p95 11.52 p99 25.65 max 26.01 cpu 0.85 gpu 3.23 calls 704 prim 2263484 video 1694 tex 1257
+DYNAMIC failures 0
+LOAD ms 33246 window (3840, 2160)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0

@@ -51,13 +51,20 @@ static func corner_text(s: ItemStack) -> String:
 		return "%.0fkg" % s.total_weight()
 	return ""
 
-## Draws a preview at PX scale, centered. Shrinks only when the box is smaller than the art.
+## Draws a preview at PX scale, centered. In a box smaller than the art the clear margins go
+## first, and it shrinks only if what is left still does not fit.
 static func draw_icon(ci: CanvasItem, tex: Texture2D, r: Rect2, tint := Color.WHITE) -> void:
-	var sz := Vector2(tex.get_size()) * UITheme.PX
+	var src := Rect2(Vector2.ZERO, tex.get_size())
+	var sz := src.size * UITheme.PX
 	var room := r.size - Vector2(EDGE, EDGE)
 	if sz.x > room.x or sz.y > room.y:
-		sz = UITheme.snap(sz * minf(room.x / sz.x, room.y / sz.y))
-	ci.draw_texture_rect(tex, Rect2(UITheme.snap(r.position + (r.size - sz) * 0.5), sz), false, tint)
+		src = ItemIcons.used(tex)
+		sz = src.size * UITheme.PX
+		if not src.has_area():
+			return
+		if sz.x > room.x or sz.y > room.y:
+			sz = UITheme.snap(sz * minf(room.x / sz.x, room.y / sz.y))
+	ci.draw_texture_rect_region(tex, Rect2(UITheme.snap(r.position + (r.size - sz) * 0.5), sz), src, tint)
 
 static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Color) -> void:
 	var c := r.get_center() + Vector2(0, 4)

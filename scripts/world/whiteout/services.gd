@@ -15,6 +15,8 @@ func fit(builder: Structure, block: Node3D) -> void:
 	light_fraction = (float(profile.get("lights",1.0)) if available else .08) if block.level!="B3" else 1.0
 	if code == "D01":
 		_exchange()
+	elif code == "H05":
+		_hydro_stair(block.decks[0].stairs[0])
 	elif block.level!="":
 		_buried(block)
 	if k.visual:
@@ -24,6 +26,41 @@ func fit(builder: Structure, block: Node3D) -> void:
 				for j in int(shaft[4]):
 					var p := Vector3(shaft[0],float(shaft[3])/shaft[4]*(j+.5)+1.96,shaft[1]+shaft[2]*(shaft[5]+.9))
 					_lamp(p,3.45,true,.25)
+
+func _hydro_stair(stair: Array) -> void:
+	# The centre-line fixtures can't reach this dogleg. Give each landing
+	# a short pendant on the service conduit and a bolted direction plate.
+	var x := float(stair[0])
+	var z := float(stair[1])+1.4
+	var h := float(stair[3])
+	var lip := Vector3(x,h,stair[1]+.09)
+	k.guard(lip-Vector3.RIGHT*1.94,lip)
+	if not k.visual:
+		return
+	var m := k.detail
+	for y: float in [0,h]:
+		_lamp(Vector3(x,y+h-.72,z),5.6,true,.46,.84)
+		var junction := Vector3(x,y+h-.303,z)
+		m.box("steel_dark",junction,Vector3(.25,.085,.26),.008)
+		m.tube("metal_grey",junction,junction+Vector3.RIGHT*(-x),.026)
+		for i in 5:
+			m.box("steel_dark",junction+Vector3.RIGHT*(.68+i*1.56),Vector3(.049,.095,.104))
+	# Both carriers sit on the corridor side of the finished wall.
+	for upper in [false,true]:
+		var anchor := Vector3(x-.29,h+2.56,z+1.32) if upper else Vector3(x-1.99,1.84,z)
+		var yaw := PI if upper else PI*.5
+		var frame := Transform3D(Basis(Vector3.UP,yaw),anchor)
+		m.push(frame)
+		m.box("steel_dark",Vector3(0,0,.027),Vector3(1.97,.71,.058),.009)
+		m.box("metal_blue",Vector3(0,0,.062),Vector3(1.92,.666,.025),.006)
+		m.box("paint_orange",Vector3(-.565,0,.079),Vector3(.028,.58,.012))
+		for side: int in [-1,1]:
+			for edge: int in [-1,1]:
+				m.cyl("steel",Vector3(side*.911,edge*.28,.08),.019,.013,6,Vector3.BACK)
+		m.pop()
+		k.label_at("02" if upper else "↑",frame*Vector3(-.751,0,.087),yaw,.212,19)
+		k.label_at("H05    /    CONTROL\n←    OPERATIONS" if upper else "MONITORING\nDAM TELEMETRY",
+			frame*Vector3(.163,0,.087),yaw,.121,19)
 
 func _fixtures(block: Node3D, deck: Dictionary) -> void:
 	var roof: float = deck.y+deck.h-.26
@@ -119,6 +156,7 @@ func _buried(block: Node3D) -> void:
 	var light_y := minf(3.72,ceiling-.31)
 	if k.visual:
 		if station:
+			_transfer_spine(block.level,ceiling)
 			for x: float in [-15,-6,1,11,16]:
 				_lamp(Vector3(x,light_y,-1.6),7,not core and x<0,ceiling-light_y)
 			for z: float in [-18,-9,8,17]:
@@ -141,6 +179,7 @@ func _buried(block: Node3D) -> void:
 						_lamp(Vector3(x,light_y,z),6.8,not core and x==0,ceiling-light_y)
 		if str(block.code).contains("-"):
 			var m := k.interior
+			_runways(m,block.level,ceiling,station)
 			for i in 3:
 				var x := .61+i*.31
 				m.tube("paint_orange" if i==0 else "metal_galv",Vector3(x,ceiling-.34,-22.69),Vector3(x,ceiling-.34,22.69),.11 if i==0 else .074)
@@ -203,12 +242,80 @@ func _header(at: Vector3) -> void:
 	m.cyl("paint_orange",at+Vector3.UP*3.9,.32,1.75,14)
 	m.cyl("steel_dark",at+Vector3(0,2.2,-.95),.27,.42,12,Vector3.BACK)
 
+# All three compute halls use the same chassis. Keep the alternating status
+# lights in the room mesh so the rows retain their individual patterns.
+static var _chassis: ArrayMesh
+
+static func _rack_mesh() -> ArrayMesh:
+	if _chassis:
+		return _chassis
+	var m := MeshKit.new()
+	m.box("steel_dark",Vector3.UP*1.16,Vector3(1.2,2.32,.75),.016)
+	m.box("rubber",Vector3(-.604,1.16,0),Vector3(.036,2.2,.68))
+	for u: float in [-.31,.31]:
+		m.box("metal_galv",Vector3(.609,1.19,u),Vector3(.031,2.23,.024))
+	for h: float in [.31,1.09,2.01]:
+		m.box("metal_grey",Vector3(.615,h,0),Vector3(.045,.106,.64))
+	# The supply branches from the near header. The return bends over it
+	# and drops into the second header, clear of the cable tray at 2.43 m.
+	for supply in [true,false]:
+		var z := .086 if supply else -.086
+		var y := 1.09 if supply else .31
+		var top := 2.6 if supply else 2.84
+		var outlet := Vector3(.68,y,z)
+		var bend := Vector3(.68,top,z)
+		var branch := Vector3(.22 if supply else -.22,top,z)
+		var finish := "paint_orange" if supply else "rubber"
+		m.box("metal_grey",outlet-Vector3.RIGHT*.031,Vector3(.157,.134,.123),.008)
+		m.cyl("metal_galv",outlet+Vector3.UP*.086,.05,.066,8)
+		m.tube(finish,outlet+Vector3.UP*.11,bend-Vector3.UP*.056,.031)
+		m.tube(finish,bend-Vector3.UP*.056,bend-Vector3.RIGHT*.056,.031)
+		m.tube(finish,bend-Vector3.RIGHT*.056,branch,.031)
+		if not supply:
+			m.tube("rubber",branch,branch-Vector3.UP*.15,.031)
+		m.cyl("metal_galv",Vector3(.68,top-.136,z),.039,.053,8)
+		m.box("metal_grey",branch,Vector3(.109,.107,.103),.009)
+		if supply:
+			m.cyl("metal_galv",branch+Vector3.RIGHT*.112,.047,.087,8,Vector3.RIGHT)
+		else:
+			m.cyl("metal_galv",branch-Vector3.UP*.106,.047,.093,8)
+	m.box("steel_dark",Vector3(.668,2.01,0),Vector3(.102,.054,.316),.006)
+	for i in 12:
+		var p := Vector3(-.633,.26+.16*i,0)
+		m.box("metal_grey",p,Vector3(.033,.131,.635),.006)
+		m.box("steel_dark",p+Vector3(-.025,0,0),Vector3(.026,.084,.53))
+		for j in 3:
+			var face := p+Vector3(-.043,0,(j-1)*.148)
+			m.box("metal_blue",face,Vector3(.017,.063,.128))
+			m.box("metal_galv",face+Vector3(-.011,0,-.046),Vector3(.012,.048,.012))
+		if i%3==0:
+			# Return-side fan drawers on either side of the liquid pair.
+			for j in [-1,1]:
+				var back := Vector3(.606,p.y+.19,j*.232)
+				m.box("metal_grey",back,Vector3(.036,.384,.178))
+				for k0 in 8:
+					m.box("rubber",back+Vector3(.022,.144-k0*.042,0),Vector3(.016,.024,.143))
+	for j in 5:
+		var previous := Vector3(-.67,2.12,.14-.047*j)
+		for step in range(1,8):
+			var t := step*PI/7
+			var u := Vector3(-.669-.103*sin(t),1.971+.149*cos(t)-.038*j*sin(t),.14-.047*j-.039*sin(t))
+			m.tube("metal_blue" if j%2 else "paint_orange",previous,u,.009,-1,5,false)
+			previous = u
+	m.box("paint_orange",Vector3(-.614,2.22,0),Vector3(.03,.08,.64))
+	_chassis = m.build()
+	Mats.make_still(_chassis)
+	return _chassis
+
 func _racks(block: Node3D) -> void:
 	for r in block.decks[0].rooms:
 		if not (r[0].begins_with("Core") or r[0].begins_with("Compute")):
 			continue
+		var racks: Array[Transform3D] = []
 		# Leave the transverse fire aisle open beside the entry and a full
 		# service aisle on either side of the paired internal rows.
+		if k.visual:
+			_aisle(r)
 		for row in 4:
 			var side := -1 if row%2==0 else 1
 			var x: float = lerpf(r[1]+1.7,r[3]-1.7,[0.0,.325,.675,1.0][row])
@@ -220,25 +327,19 @@ func _racks(block: Node3D) -> void:
 			_lamp(Vector3(x-side*1.43,3.42,z),6.5,false,2.34)
 			for j in n:
 				var p := Vector3(x,0,z+(j-(n-1)*.5)*.78)
-				var m := k.interior
-				m.box("steel_dark",p+Vector3.UP*1.16,Vector3(1.2,2.32,.75),.016)
-				m.box("rubber",p+Vector3(-side*.604,1.16,0),Vector3(.036,2.2,.68))
-				for u: float in [-.31,.31]:
-					m.box("metal_galv",p+Vector3(side*.609,1.19,u),Vector3(.031,2.23,.024))
-				for h: float in [.31,1.09,2.01]:
-					m.box("metal_grey",p+Vector3(side*.615,h,0),Vector3(.045,.106,.64))
-				m.tube("paint_orange",p+Vector3(side*.643,2.6,.05),p+Vector3(side*.643,1.11,.05),.026)
-				m.tube("rubber",p+Vector3(side*.651,2.6,-.072),p+Vector3(side*.651,.31,-.072),.033)
+				racks.append(Transform3D(Basis(Vector3.UP,PI if side<0 else 0.0),p))
 				for i in 12:
-					var u := p+Vector3(-side*.633,.26+.16*i,0)
-					m.box("metal_grey",u,Vector3(.033,.131,.635),.006)
-					m.box("steel_dark",u+Vector3(-side*.025,0,0),Vector3(.026,.084,.53))
-					m.box("light_cool" if (i+j)%5 else "light_green",u+Vector3(-side*.043,0,.24),Vector3(.016,.024,.043))
-				m.box("paint_orange",p+Vector3(-side*.614,2.22,0),Vector3(.03,.08,.64))
+					var u := p+Vector3(-side*.676,.26+.16*i,side*.24)
+					var status := "light_cool" if (i+j)%5 else "light_green"
+					if (i+j*3+row)%7:
+						k.interior.box(status,u,Vector3(.016,.024,.043))
+					if i%3==0:
+						k.interior.box(status,p+Vector3(side*.633,.618+.16*i,.227),Vector3(.013,.023,.108))
 			for off in [-.22,.22]:
 				k.interior.tube("metal_galv",Vector3(x+off,2.6,r[2]+.1),Vector3(x+off,2.6,r[4]-.1),.11)
 			var end := float(r[6])*(n*.39+.04)
 			var m := k.interior
+			_bus(x,z,n*.78,side)
 			var face := Vector3(x,1.91,z+end)
 			m.box("metal_blue",face,Vector3(1.18,.49,.06),.012)
 			k.label_at("%s   /   %02d" % [r[0].get_slice(" ",1),row+1],face+Vector3.BACK*signf(end)*.043,0 if end>0 else PI,.16)
@@ -249,14 +350,115 @@ func _racks(block: Node3D) -> void:
 				m.box("metal_grey",Vector3(x,.014,z+j),Vector3(1.86,.027,.956))
 			for dx in [-.74,.74]:
 				m.box("paint_orange",Vector3(x+dx,.006,z),Vector3(.07,.012,n*.78+.42))
+		_rack_group(racks)
+
+# Allow each closed chamber to cull independently while sharing the chassis.
+func _rack_group(racks: Array[Transform3D]) -> void:
+	if racks.is_empty():
+		return
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = _rack_mesh()
+	batch.instance_count = racks.size()
+	for i in racks.size():
+		batch.set_instance_transform(i,racks[i])
+	var node := MultiMeshInstance3D.new()
+	node.name = "ComputeRacks"
+	node.multimesh = batch
+	node.visibility_range_end = 43.0
+	node.visibility_range_end_margin = 4.0
+	k.host.add_child(node,true)
+
+func _aisle(r: Array) -> void:
+	var m := k.interior
+	var end := float(r[2] if r[6]>0 else r[4])
+	var mid := Vector3((r[1]+r[3])*.5,0,(r[2]+r[4])*.5)
+	var width := float(r[3]-r[1])-.33
+	var length := float(r[4]-r[2])-.33
+	# Cable floors, the cross-room distribution pair and a fire-rated
+	# plant end wall, outside the staffed cross aisle.
+	for j in ceili(length/1.3):
+		var at := mid+Vector3(0,.006,((j+.5)/ceili(length/1.3)-.5)*length)
+		m.box("metal_grey",at,Vector3(width,.013,length/ceili(length/1.3)-.031))
+	for z in [mid.z-2,mid.z+2]:
+		for i in 2:
+			var p := Vector3(mid.x,4.62,z+i*.48)
+			m.tube("metal_blue" if i==0 else "metal_galv",p-Vector3.RIGHT*width*.5,p+Vector3.RIGHT*width*.5,.163,-1,16)
+			for j in 7:
+				var c := p+Vector3.RIGHT*(j-3)*width*.15
+				m.cyl("steel_dark",c,.19,.14,14,Vector3.RIGHT)
+				m.box("metal_grey",c+Vector3.UP*.61,Vector3(.071,1.04,.068))
+	m.push_at(Vector3(mid.x,0,end+r[6]*.22),Vector3(0,0 if r[6]>0 else 180,0))
+	m.box("steel_dark",Vector3(0,2.87,0),Vector3(width,5.64,.23))
+	for j in 15:
+		var x := (j-7)*width/15
+		m.box("metal_blue",Vector3(x,2.93,.139),Vector3(width/15-.041,5.54,.083))
+		if j%2==0:
+			m.box("light_cool",Vector3(x,3.46,.19),Vector3(.043,4.28,.031))
+	m.box("steel_dark",Vector3(0,3.45,.21),Vector3(5.94,2.17,.13),.04)
+	var title := "E I D O S     /     "+str(r[0]).get_slice(" ",1)
+	k.label_at(title,m.xform*Vector3(0,3.68,.29),m.xform.basis.get_euler().y,.57,42)
+	k.label_at("BOREALIS    •    LIQUID COOLING",m.xform*Vector3(0,3.04,.29),m.xform.basis.get_euler().y,.24,32)
+	_lamp(m.xform*Vector3(0,4.21,1.06),6.4,false,1.51,2.28)
+	m.pop()
+
+func _bus(x: float,z: float,length: float,side: int) -> void:
+	var m := k.interior
+	for lane in 2:
+		var h := 3.14+lane*.71
+		var p := Vector3(x,h,z)
+		for s in [-1,1]:
+			m.box("steel_dark",p+Vector3(s*.481,0,0),Vector3(.067,.163,length+.52))
+		for j in 4:
+			var a := p+Vector3(j*.196-.29,.051,-length*.5-.2)
+			var color: String = ["rubber","metal_blue","metal_galv","paint_orange"][(j+lane)%4]
+			m.tube(color,a,a+Vector3.BACK*(length+.43),.071,-1,8)
+		for j in ceili(length/.44):
+			m.box("metal_grey",p+Vector3(0,-.088,j*.44-length*.5),Vector3(1.09,.041,.093))
+		for s in [-1,1]:
+			var u := p+Vector3(side*.22,0,2.0*s+lane*.48)
+			m.tube("metal_galv",u,Vector3(u.x,4.62,u.z),.082)
+			m.box("steel_dark",u,Vector3(.33,.21,.49))
+			m.box("metal_grey",p+Vector3(side*.45,1,s*1.993),Vector3(.043,2.11,.067))
+	# Vertical patch lead drops to the network end of each row.
+	for i in 4:
+		var a := Vector3(x+side*.46,3.86,z-.49*length+i*.077)
+		var b := a+Vector3(.33*side,-.37,0)
+		var c := b-Vector3.UP*1.12
+		var color := "metal_blue" if i%2 else "paint_orange"
+		k.detail.tube(color,a,b,.022)
+		k.detail.tube(color,b,c,.022)
+		k.detail.tube(color,c,c+Vector3(-.24*side,-.29,0),.022)
+	m.box("light_cool",Vector3(x,2.243,z),Vector3(1.26,.041,length-.1))
 
 func _exchange() -> void:
+	var skids: Array[Transform3D] = []
 	for x: float in [-12.6,8.8,15.2]:
 		for z: float in [-7.4,7.4]:
-			_chiller(Vector3(x,0,z))
+			var p := Vector3(x,0,z)
+			_chiller(p)
+			if not k.visual:
+				continue
+			var xf := Transform3D(Basis(Vector3.UP,PI if z>0 else 0.0),p)
+			skids.append(xf)
+			_lamp(xf*Vector3(.46,3.98,4.49),5.94,true,7.59,1.39)
+			for s: int in [-1,1]:
+				var u := xf*Vector3(.54*s,4.65 if s>0 else 5.9,-5.91)
+				k.interior.tube("paint_orange",u,Vector3(u.x,u.y,14.76 if z>0 else -13.5),.278,-1,16)
 	if not k.visual:
 		return
+	preload("res://scripts/world/whiteout/exchanger.gd").new().install(k,skids)
 	var m := k.interior
+	for xf in skids:
+		m.push(xf)
+		for s in [-1,1]:
+			m.box("road_line",Vector3(s*2.03,.008,0),Vector3(.087,.013,8.41))
+			for j in 4:
+				m.box("road_line",Vector3(s*(1.71-j*.23),.011,4.16),Vector3(.115,.017,.39),0,Vector3(0,32,0))
+		m.box("steel_dark",Vector3(0,.01,4.64),Vector3(3.53,.022,.34))
+		for j in 47:
+			k.detail.box("metal_galv",m.xform*Vector3(j*.073-1.68,.026,4.64),Vector3(.021,.016,.331))
+		m.pop()
 	for x in [-18,-13,-6,-2,4,10,16]:
 		for y in [11.7,13.23]:
 			m.box("steel_dark",Vector3(x,y,0),Vector3(.21,.23,34.6))
@@ -292,31 +494,58 @@ func _exchange() -> void:
 func _chiller(p: Vector3) -> void:
 	k.box(k.interior,"concrete_dark",p+Vector3.UP*.19,Vector3(3.65,.38,7.9))
 	k.solid(p+Vector3.UP*2.38,Vector3(3.2,4.22,7.6),Vector3.ZERO,"metal")
-	if not k.visual:
+
+func _runways(m: MeshKit,level: String,ceiling: float,station: bool) -> void:
+	# Each spine carries different services. The cross aisle and lift
+	# landings remain flush with the walking floor.
+	if station:
 		return
+	for s in [-1,1]:
+		var a := Vector3(1.27*s,.005,-22.67)
+		m.box("metal_blue" if level=="B3" else "road_line",a+Vector3.BACK*22.67,Vector3(.069,.009,45.34))
+		for i in 11:
+			var pos := a+Vector3(0,.001,1.81+i*4.16)
+			m.box("metal_grey",pos,Vector3(.18,.011,.571))
+			for j in 4:
+				m.box("steel_dark",pos+Vector3(0,.008,(j-1.5)*.123),Vector3(.133,.009,.044))
+	var h := ceiling-.72
+	var left := Vector3(-1.09,h,0)
+	m.box("metal_white" if level=="B2" else "metal_grey",left,Vector3(.74,.59,45.46))
+	for z in range(-21,22,3):
+		var p := left+Vector3.BACK*z
+		m.box("steel_dark",p,Vector3(.798,.657,.107))
+		m.box("metal_galv",p+Vector3.UP*.428,Vector3(.061,.599,.072))
+		if level=="B2":
+			m.box("metal_blue",p+Vector3(0,-.309,1.33),Vector3(.45,.054,1.76))
+			m.box("light_cool" if available else "light_amber",p+Vector3(0,-.343,1.33),Vector3(.079,.026,1.43))
+		elif level=="B1":
+			m.cyl("metal_grey",Vector3(.61,ceiling-.34,z),.157,.173,10,Vector3.BACK)
+
+func _transfer_spine(level: String,roof: float) -> void:
+	# The north run has no openings between -6 and -22.75. Finish both
+	# jambs here and leave the stair, lift and crossing itself untouched.
 	var m := k.interior
-	for z: float in [-2.59,2.59]:
-		m.box("steel_dark",p+Vector3(0,.93,z),Vector3(2.8,1.12,.4))
-		m.box("paint_orange",p+Vector3(0,.5,z),Vector3(3.25,.2,.76))
-	var center := p+Vector3.UP*2.64
-	m.cyl("metal_galv",center,1.51,6.52,24,Vector3.BACK)
-	for j in range(-3,4):
-		m.cyl("steel_dark",center+Vector3(0,0,j*1.04),1.546,.081,24,Vector3.BACK)
-	for side: int in [-1,1]:
-		var end := center+Vector3.BACK*side*3.32
-		m.cyl("steel_dark",end,1.62,.25,24,Vector3.BACK)
-		m.cyl("metal_grey",end,1.375,.34,24,Vector3.BACK)
-		m.cyl("paint_orange",end,.68,.84,18,Vector3.BACK)
-		for i in 16:
-			var bolt := end+Vector3(cos(i*TAU/16),sin(i*TAU/16),0)*1.49
-			k.detail.cyl("metal_galv",bolt,.052,.33,6,Vector3.BACK)
-		var u := p+Vector3(.56*side,4.65,1.98*side)
-		m.cyl("paint_orange",u-Vector3.UP*.67,.28,1.59,12)
-		m.tube("paint_orange",u,Vector3(u.x,u.y,14.76 if p.z>0 else -13.5),.28,-1,12)
-		m.cyl("steel_dark",u-Vector3.UP*.32,.356,.13,12)
-	var toward := -signf(p.z)
-	var face := center+Vector3(1.31,-.74,toward*3.64)
-	m.box("metal_grey",face,Vector3(.8,1.13,.37),.032)
-	m.box("screen",face+Vector3(0,.16,toward*.194),Vector3(.6,.33,.024))
-	for i in 4:
-		m.cyl("light_green" if i==0 else "rubber",face+Vector3(i*.127-.19,-.21,toward*.194),.033,.054,8,Vector3.BACK)
+	var coat := "metal_blue" if level=="B3" else ("metal_white" if level=="B2" else "metal_grey")
+	var title := "EIDOS" if level=="B3" else ("RESEARCH" if level=="B2" else "SERVICES")
+	for s in [-1,1]:
+		var p := Vector3(1.83*s,1.94,-14.33)
+		m.box(coat,p,Vector3(.122,1.47,16.32))
+		m.box("steel_dark",p-Vector3.UP*.649,Vector3(.167,.111,16.33))
+		for i in 6:
+			var at := Vector3(p.x,0,-6.43-i*3.13)
+			m.box("steel_dark",at+Vector3.UP*roof*.5,Vector3(.163,roof,.211))
+			m.box("metal_grey",at+Vector3.UP*.43,Vector3(.206,.86,.268))
+			m.box("light_cool" if available else "light_amber",at+Vector3(-.086*s,2.23,0),Vector3(.049,.726,.088))
+			if s>0:
+				m.box("steel_dark",Vector3(0,roof-.19,at.z),Vector3(3.74,.29,.248))
+		for z in [-20,-13,-8]:
+			m.box("metal_galv",Vector3(s*1.67,.019,z),Vector3(.203,.036,2.6))
+	m.box("steel_dark",Vector3(0,3.17,-6.12),Vector3(3.96,.66,.268))
+	m.box("paint_orange",Vector3(-1.72,3.17,-5.972),Vector3(.23,.57,.057))
+	k.label_at(level+"    /    "+title,Vector3(.108,3.17,-5.971),0,.319,26)
+	if code.ends_with("-07"):
+		m.box(coat,Vector3(10.5,2.09,-5.84),Vector3(4.11,3.98,.16))
+		m.box("steel_dark",Vector3(10.5,2.54,-5.73),Vector3(3.76,2.16,.066))
+		m.box("paint_orange",Vector3(10.49,1.77,-5.679),Vector3(3.75,.128,.063))
+		k.label_at(level,Vector3(10.48,2.96,-5.68),0,.98,32)
+		k.label_at(title,Vector3(10.48,2.161,-5.68),0,.331,28)

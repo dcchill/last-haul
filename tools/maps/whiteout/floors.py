@@ -128,7 +128,7 @@ def floor(s, i, groups):
     # escape lane at full width and leave the stairs in the outermost bank.
     shift = {"A02":-1.25,"F03":-1.8,"F04":-.7,"F05":.85,"D03":1.1,"E01":1.5,
              "G01":-2.4,"G02":1.5,"G03":-.9,"G04":1.1,"H01":2,"H02":-1.75,
-             "H05":.88 if i==0 else -.84}.get(code,0)
+             "H05":.88}.get(code,0)
     deck = dict(y=i*h, h=h, walls=[], rooms=[], stairs=[], cuts=[], guard=[], perimeter=[])
     if len(groups) == 2:
         for side, wing in zip((-1, 1), groups):

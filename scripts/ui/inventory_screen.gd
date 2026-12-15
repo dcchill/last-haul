@@ -49,7 +49,7 @@ func _init_screen() -> void:
 	panel = InventoryPanel.new()
 	panel.field_os = true
 	svc.editing_inventory = panel.dragging
-	panel.valid_target = func(): return is_open and (panel.other_grid == null or _reachable(container))
+	panel.valid_target = func(): return is_open and _target_valid()
 	panel.allow_selling = false
 	panel.player = player if raid else null
 	panel.item_used.connect(use_item)
@@ -58,6 +58,7 @@ func _init_screen() -> void:
 	map_screen.raid = raid
 	shell.setup(self)
 	panel.setup(player.loadout, mode)
+	_show_default()
 
 func can_open() -> bool:
 	if player.dead or not player.input_enabled or player.condition.using_item() or player.traversing() or player.swimming():
@@ -72,6 +73,8 @@ func open(app := "") -> bool:
 	if not can_open() or (player.ui_open and not is_open):
 		return false
 	_init_screen()
+	if container == null:
+		_show_default()
 	if not is_open:
 		_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		_seat_view = player.vehicle_view
@@ -113,13 +116,26 @@ func _reachable(anchor: Node3D) -> bool:
 		ancestor = ancestor.get_parent()
 	return player.global_position.distance_to(anchor.global_position) <= maxf(3.2, player.interaction_range)
 
+## The bunker stash is always at hand there. A raid shows nothing but what you carry.
+func _default_grid() -> InvGrid:
+	return Profile.stash if hub else null
+
+func _show_default() -> void:
+	var grid := _default_grid()
+	if panel.other_grid != grid:
+		panel.set_other(grid, "Stash" if grid else "")
+
+## The other side is the default one, or a container still within reach.
+func _target_valid() -> bool:
+	return panel.other_grid == _default_grid() or _reachable(container)
+
 func release_target() -> void:
-	if panel and panel.other_grid != null:
+	container = null
+	if panel and panel.other_grid != _default_grid():
 		panel.finish_editing()
 		panel.set_hover(null)
 		panel._last_shown = null
-		panel.set_other(null, "")
-	container = null
+		_show_default()
 
 func _set_open(on: bool) -> void:
 	if on:
@@ -234,7 +250,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if not is_open:
 		return
-	if panel.other_grid and not _reachable(container):
+	if not _target_valid():
 		release_target()
 	if shell.bind_key(event):
 		return
@@ -285,7 +301,7 @@ func _process(dt: float) -> void:
 	if not can_open() or player.vehicle_view != _seat_view:
 		abort()
 		return
-	if panel.other_grid and not _reachable(container):
+	if not _target_valid():
 		release_target()
 		svc.notify("Out of reach")
 	var focus = device.screen.gui_get_focus_owner()

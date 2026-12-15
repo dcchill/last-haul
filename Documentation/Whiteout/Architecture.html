@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whiteout • Borealis survey</title>
+<style>
+:root{color-scheme:dark;--ice:#edf3f8;--blue:#a2b5c5;--orange:#ff974a;--edge:#324351;--night:#0e171f}
+*{box-sizing:border-box}
+body{margin:0;background:#09121b;color:var(--ice);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1460px;margin:auto;padding:22px clamp(16px,4vw,64px) 42px}
+h1{font-size:clamp(23px,3.3vw,42px);line-height:1.16;font-weight:540;margin:6px 0 14px}
+header,footer,.actions,.pick{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:19px}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover,button:hover{color:white;background:#223a4d}
+header b,.eyebrow,.id{color:var(--orange);font:600 13px/1.5 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+header b:before{content:"";display:inline-block;width:5px;height:14px;background:var(--orange);margin-right:10px;vertical-align:text-bottom}
+header span{color:var(--blue);margin-left:1em}
+button,select{font:inherit;color:inherit;border:1px solid var(--edge);background:var(--night);border-radius:3px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#111f2b}
+select{max-width:100%}
+.pick{margin-bottom:12px}
+.actions{justify-content:flex-start;gap:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:16px}
+aside{min-height:0;position:relative}
+nav{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin}
+nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:4px;font-size:14px;line-height:1.2}
+.thumb{flex:0 0 87px;aspect-ratio:16/9}
+.plate{background-size:400% 400%;background-repeat:no-repeat}
+figure{margin:0;position:relative;background:#13202a;aspect-ratio:16/9;overflow:hidden}
+figure .plate{position:absolute;inset:0}
+#bar{background:white;position:absolute;inset:0 auto 0 50%;width:2px;pointer-events:none;box-shadow:0 0 6px #0009}
+#bar:before{content:"↔";background:#0d1923;color:white;position:absolute;top:50%;transform:translate(-48%,-50%);font-size:18px;padding:3px 7px;border-radius:2px;border:1px solid white}
+#scrub{cursor:ew-resize;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+#scrub::-webkit-slider-thumb{appearance:none;width:1px}
+figure:focus-within{outline:3px solid var(--orange)}
+.pill{font-size:13px;letter-spacing:.02em;padding:4px 9px;background:#081722d9;color:var(--ice);position:absolute;top:10px;pointer-events:none}
+#old{left:10px}
+#now{right:10px}
+footer{border-top:1px solid var(--edge);padding-top:12px;margin-top:16px;color:var(--blue);font-size:14px}
+#hint{margin:7px 0 0;color:var(--blue);font-size:13px}
+#phases{padding:12px 0 6px}
+#phases button{font-size:14px;padding:6px 10px}
+#caption{font-size:18px;font-weight:550;margin:2px 0 8px}
+#viewCount{color:var(--blue);font-size:14px}
+@media(max-width:830px){.grid{display:flex;flex-direction:column}nav{position:static;flex-direction:row}nav button{flex:0 0 119px;flex-direction:column;align-items:start;padding:6px}nav .thumb{width:100%;flex-basis:auto}header span{display:none}button,select{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><b>Last Haul</b><span>WHITEOUT &nbsp; / &nbsp; BOREALIS COMPLEX</span></div>
+<div class="actions"><a href="Architecture.md">Survey and scores</a> &nbsp; <a href="Floors.html">Floor register</a></div>
+</header>
+<div class="pick"><select id="site" aria-label="Select site"></select>
+<div class="actions"><button id="prev" aria-label="Previous site">←</button><span id="viewCount"></span><button id="next" aria-label="Next site">→</button></div></div>
+<h1 id="title"></h1>
+<div class="grid">
+<section>
+<div id="caption"></div>
+<figure aria-label="Godot capture">
+<div class="plate" id="current"></div>
+<div class="plate" id="prior" hidden></div>
+<span class="pill" id="old" hidden></span><span class="pill" id="now"></span>
+<div id="bar" hidden></div>
+<input id="scrub" type="range" min="0" max="100" value="50" aria-label="Reveal earlier capture" hidden>
+</figure>
+<div id="phases" class="actions"></div>
+<div class="actions"><button id="compare">Compare</button><select id="source" aria-label="Earlier capture to compare"></select></div>
+<div id="hint" aria-live="polite"></div>
+</section>
+<aside><nav id="choices" aria-label="Viewpoints"></nav></aside>
+</div>
+<footer><span>Godot 4.7.2 &nbsp; / &nbsp; Forward+ &nbsp; / &nbsp; Seed 13 &nbsp; / &nbsp; <span id="total"></span></span><span>Scaled full frames · Some elevation cameras moved to clear obstructions.</span></footer>
+</main>
+<script src="validation/borealis/views.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+const stages={baseline:'Original',initial:'First build',pass1:'Revision 1',pass2:'Revision 2',campus1:'First build',campus2:'Revised massing',workplaces1:'Fit-out 1',workplaces2:'Fit-out 2',campus4:'Service bays',review20:'Detail review',day:'Day',dusk:'Dusk',storm:'Storm',night:'Night'}
+const labels={ridge:'Across the valley',quarter:'Elevated view',front:'Front elevation',left:'Left elevation',rear:'Rear elevation',right:'Right elevation',street:'Approach',door:'Threshold',room:'Interior',apron:'Apron',arrival:'Arrival',directory:'Directory',briefing:'Briefing table',intake:'Intake',nave:'Machine hall',vessels:'Exchanger skid',plant:'Instruments',row:'Patch leads',label:'Bench detail',sheaves:'Cable drive',trays:'Cable trays',drawers:'Drive drawers',rear_clear:'Rear terrace',switch:'Shift display',clean:'Clinical wing',link:'Skybridge',crossing:'Cross aisle',service:'Service view',fan:'Fan cell',yoke:'Dish bearing',bench:'Bench controls',headworks:'Penstocks',flange:'Headers',branch:'Cell connections'}
+const order=['ridge','quarter','front','street','door','left','rear','right','room']
+const rank=a=>order.includes(a)?order.indexOf(a):100
+const keys=Object.keys(views.day)
+const codes=[...new Set(keys.map(key=>key.split('_')[0]))].sort()
+const names=code=>sites[code]||code
+const format=v=>labels[v]||v.charAt(0).toUpperCase()+v.slice(1).replaceAll('_',' ')
+for(const code of codes)el('site').add(new Option(code+'   /   '+names(code),code))
+let code,view,key,phase,split=false
+function loadPlate(node,index){
+ const number=Math.floor(index/16)
+ node.style.backgroundImage='url("validation/borealis/plate-'+String(number).padStart(2,'0')+'.webp")'
+ node.style.backgroundPosition=(index%4*100/3)+'% '+(Math.floor(index%16/4)*100/3)+'%'
+}
+function reveal(){
+ const percent=el('scrub').value+'%'
+ el('prior').style.clipPath='inset(0 calc(100% - '+percent+') 0 0)'
+ el('bar').style.left=percent
+}
+function paint(){
+ const choices=Object.keys(views).filter(s=>s!==phase&&key in views[s])
+ const hasComparison=choices.length>0
+ if(!hasComparison)split=false
+ const source=el('source')
+ const prev=source.value
+ source.replaceChildren()
+ choices.forEach(s=>source.add(new Option(stages[s],s)))
+ if(choices.includes(prev))source.value=prev
+ el('source').hidden=el('compare').hidden=!hasComparison
+ el('compare').setAttribute('aria-pressed',split)
+ el('compare').textContent=split?'Single view':'Compare'
+ loadPlate(el('current'),views[phase][key])
+ el('now').textContent=stages[phase]
+ el('caption').textContent=format(view)
+ for(const id of ['bar','prior','old','scrub'])el(id).hidden=!split
+ if(split){
+   loadPlate(el('prior'),views[source.value][key])
+   el('old').textContent=stages[source.value]
+   reveal()
+ }
+ el('hint').textContent=split?'Drag across the image or focus it and use the arrow keys.':(phase==='night'?'Medium preset, post effects off.':phase==='storm'?'Prescribed storm haze and snow load.':'High preset · Full-frame capture')
+ for(const b of el('phases').children)b.setAttribute('aria-pressed',b.dataset.phase===phase)
+}
+function show(){
+ let [where,angle,stage]=location.hash.slice(1).split('/')
+ code=codes.includes(where)?where:'D01'
+ const angles=keys.filter(k=>k.startsWith(code+'_')).map(k=>k.slice(code.length+1)).sort((a,b)=>rank(a)-rank(b))
+ view=angles.includes(angle)?angle:angles[0]
+ key=code+'_'+view
+ phase=Object.hasOwn(stages,stage)&&views[stage]&&key in views[stage]?stage:'day'
+ el('site').value=code
+ el('title').textContent=code+'  /  '+names(code)
+ el('viewCount').textContent=(codes.indexOf(code)+1)+' of '+codes.length
+ const menu=el('choices')
+ const pos=menu.scrollTop
+ const x=menu.scrollLeft
+ const moved=menu.dataset.site!==code
+ menu.dataset.site=code
+ menu.replaceChildren()
+ for(const v of angles){
+   const b=document.createElement('button')
+   const t=document.createElement('div')
+   t.className='plate thumb'
+   loadPlate(t,views.day[code+'_'+v])
+   b.append(t,format(v))
+   b.setAttribute('aria-pressed',view===v)
+   b.onclick=()=>location.hash=code+'/'+v
+   menu.appendChild(b)
+ }
+ menu.scrollTop=moved?0:pos
+ menu.scrollLeft=moved?0:x
+ el('phases').replaceChildren()
+ for(const s of Object.keys(stages)){
+   if(!views[s]||!(key in views[s]))continue
+   const b=document.createElement('button')
+   b.dataset.phase=s
+   b.textContent=stages[s]
+   b.onclick=()=>{split=false;phase=s;location.hash=code+'/'+view+'/'+s;paint()}
+   el('phases').appendChild(b)
+ }
+ el('source').replaceChildren()
+ paint()
+}
+function jump(n){location.hash=codes[(codes.indexOf(code)+n+codes.length)%codes.length]+'/'+view}
+el('prev').onclick=()=>jump(-1)
+el('next').onclick=()=>jump(1)
+el('site').onchange=e=>location.hash=e.target.value+'/'+view
+el('compare').onclick=()=>{split=!split;paint()}
+el('source').onchange=()=>{split=true;paint()}
+el('scrub').oninput=reveal
+el('total').textContent=Object.values(views).reduce((n,d)=>n+Object.keys(d).length,0)+' frames'
+window.onhashchange=show
+show()
+</script>
+</body>
+</html>

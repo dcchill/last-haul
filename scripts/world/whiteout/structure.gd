@@ -11,6 +11,38 @@ var visual := DisplayServer.get_name() != "headless"
 var buried := false
 var collision := true
 
+# Finish overrides stay local to the Whiteout envelope. Metal shelving,
+# glass panes and furnishings use their original materials.
+static var skins := {}
+static var lens_material: ShaderMaterial
+var lenses := PackedVector3Array()
+var tints := PackedColorArray()
+const COAT := {
+	"metal_black":[0,"39414b"],"metal_blue":[1,"495969"],
+	"glass_dirty":[2,"263b4c"],"paint_orange":[3,"d2692f"]
+}
+
+func cladding(mesh: MeshInstance3D) -> void:
+	for key in COAT:
+		var index: int = mesh.mesh.surface_find_by_name(key)
+		if index<0:
+			continue
+		var stock: String = key
+		var tint := Color.BLACK
+		if key=="glass_dirty" and not host.code.left(1) in host.get_parent().conditions.facility.disabled:
+			var cool: bool = host.code.left(1) in ["B","C","H"] or host.code=="F04"
+			stock += "_cool" if cool else "_warm"
+			tint = Color("83bde1") if cool else Color("ffbe79")
+		if not skins.has(stock):
+			var metal := ShaderMaterial.new()
+			metal.shader = preload("res://shaders/whiteout_skin.gdshader")
+			metal.set_shader_parameter("grain",Mats.texture("metal_worn"))
+			metal.set_shader_parameter("paint",Color(COAT[key][1]))
+			metal.set_shader_parameter("room_light",tint)
+			metal.set_shader_parameter("finish",COAT[key][0])
+			skins[stock] = metal
+		mesh.set_surface_override_material(index,skins[stock])
+
 func _init(parent: Node3D) -> void:
 	host = parent
 
@@ -38,6 +70,7 @@ func _batch(kit: MeshKit, label: String, distance: float, shadows: bool) -> void
 	mesh.name = label
 	Mats.make_still(mesh.mesh)
 	if kit==exterior and host is MapBuilding and not buried:
+		cladding(mesh)
 		var surface: int = mesh.mesh.surface_find_by_name("concrete_panel")
 		if surface>=0:
 			var concrete := ShaderMaterial.new()
@@ -45,6 +78,7 @@ func _batch(kit: MeshKit, label: String, distance: float, shadows: bool) -> void
 			concrete.set_shader_parameter("aggregate",Mats.texture("concrete_stained"))
 			concrete.set_shader_parameter("extent",host.footprint.size*.5)
 			concrete.set_shader_parameter("pitch",float(host.decks[0].h))
+			concrete.set_shader_parameter("tint",Color("999796") if host.code.begins_with("A") else Color("828687"))
 			mesh.set_surface_override_material(surface,concrete)
 		var cover: int = mesh.mesh.surface_find_by_name("concrete_white")
 		if cover>=0:
@@ -62,6 +96,45 @@ func finish() -> void:
 		_batch(interior,"Partitions",125.0,true)
 		_batch(intermediate,"Weather seals",165.0,false)
 		_batch(detail,"Trim",80.0,false)
+		if not lenses.is_empty():
+			_lanterns()
+
+func marker(p: Vector3, tint := Color(1,.54,.22,.87)) -> void:
+	lenses.append(p)
+	tints.append(tint)
+
+func _lanterns() -> void:
+	if not lens_material:
+		lens_material = ShaderMaterial.new()
+		lens_material.shader = preload("res://shaders/whiteout_lantern.gdshader")
+	var verts := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uv := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for i in lenses.size():
+		var base := verts.size()
+		for corner in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
+			verts.append(lenses[i])
+			uv.append(corner)
+			colors.append(tints[i])
+		for j in [0,1,2,0,2,3]:
+			indices.append(base+j)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	mesh.surface_set_material(0,lens_material)
+	var node := MeshInstance3D.new()
+	node.name = "Pilot lamps"
+	node.mesh = mesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.extra_cull_margin = 2.1
+	node.visibility_range_end = 531
+	host.add_child(node)
 
 func slab(foot: Rect2, y: float, cuts: Array, thick := .26) -> void:
 	var pieces := [foot]
@@ -174,7 +247,7 @@ func _ladder(at: Vector3, high: float) -> void:
 		for j in ceili(high/.29):
 			interior.box("metal_galv",at+Vector3.UP*(high-j*.29),Vector3(.72,.04,.05))
 
-func flight(a: Vector3, b: Vector3, width: float) -> void:
+func flight(a: Vector3, b: Vector3, width: float, hillside := false) -> void:
 	# The collision plane meets both finished floors exactly. Physical treads
 	# are inset 8 cm around the slope, so neither landing needs a step-up.
 	var slope := b-a
@@ -183,6 +256,10 @@ func flight(a: Vector3, b: Vector3, width: float) -> void:
 	var center := a.lerp(b,.5)
 	var backing := center - Basis(Vector3.RIGHT,angle).y*.084
 	solid(backing,Vector3(width,.18,slope.length()+.075),rot,"metal")
+	if hillside:
+		for side in [-1,1]:
+			var rail := center+Vector3(side*(width*.5-.055),.5,0)
+			solid(rail,Vector3(.08,cos(angle)*1.08,slope.length()),rot,"metal")
 	if not visual:
 		return
 	var n := ceili(slope.y/.18)
@@ -190,15 +267,33 @@ func flight(a: Vector3, b: Vector3, width: float) -> void:
 	var going := absf(slope.z)/n
 	for j in n:
 		var foot := a.lerp(b,(j+.5)/n)
-		interior.box("metal_galv",foot-Vector3.UP*rise*.5,Vector3(width,rise,going))
-		detail.box("paint_orange",foot-Vector3.UP*.012-Vector3.BACK*signf(slope.z)*(going*.5-.025),Vector3(width,.025,.05))
+		var depth := .32 if hillside else rise
+		interior.box("metal_galv",foot-Vector3.UP*depth*.5,Vector3(width,depth,going))
+		var lip := foot-Vector3.BACK*signf(slope.z)*(going*.5-.025)
+		if hillside:
+			# Wrap the front edge so each step reads from below, too.
+			var finish := "paint_orange" if j==0 or j==n-1 else "steel_dark"
+			interior.box(finish,lip-Vector3.UP*.013,Vector3(width-.16,.04,.07))
+			detail.box("rubber",lip+Vector3.BACK*.075,Vector3(width-.25,.012,.06))
+		else:
+			detail.box("paint_orange",lip-Vector3.UP*.012,Vector3(width,.025,.05))
 	for side: int in [-1,1]:
 		var beam := Vector3.RIGHT*side*(width*.5-.055)
 		interior.box("steel_dark",backing+beam,Vector3(.095,.28,slope.length()),0.0,rot)
-		interior.tube("paint_orange",a+beam+Vector3.UP,b+beam+Vector3.UP,.04)
-		for j in 4:
-			var p := a.lerp(b,j/3.0)+beam
-			interior.box("steel_dark",p+Vector3.UP*.48,Vector3(.047,1.0,.047))
+		var hand := beam+Vector3.UP*(1.06 if hillside else 1.0)
+		interior.tube("paint_orange",a+hand,b+hand,.04)
+		var intervals := ceili(slope.length()/1.55) if hillside else 3
+		if hillside:
+			var mid := beam+Vector3.UP*.58
+			interior.tube("metal_galv",a+mid,b+mid,.025)
+		for j in intervals+1:
+			var p := a.lerp(b,float(j)/intervals)+beam
+			var height := 1.08 if hillside else 1.0
+			interior.box("steel_dark",p+Vector3.UP*(height*.5-.02),Vector3(.047,height,.047))
+			if hillside:
+				detail.box("metal_galv",p+Vector3.UP*.09,Vector3(.098,.2,.105),.009)
+				detail.cyl("steel_dark",p+Vector3.UP*.13,.023,.117,6,Vector3.RIGHT)
+				detail.cyl("metal_galv",p+Vector3.UP*1.06,.045,.095,10,slope.normalized())
 
 func stair(y: float, spec: Array) -> void:
 	var x := float(spec[0])
@@ -302,5 +397,17 @@ func label_at(text: String, at: Vector3, yaw: float, scale_m: float, distance :=
 	host.add_child(label)
 
 func dress(code: String, foot: Rect2, height: float) -> void:
+	if code in ["A01","D01"]:
+		var landmark := preload("res://scripts/world/whiteout/landmarks.gd").new()
+		landmark.setup(self,code,foot.size*.5,height)
+		landmark.build()
+	elif not buried:
+		var campus := preload("res://scripts/world/whiteout/campus.gd").new()
+		campus.setup(self,code,foot.size*.5,height)
+		campus.build()
+	if not buried:
+		var site := preload("res://scripts/world/whiteout/apron.gd").new()
+		site.setup(self,code,foot.size*.5,height)
+		site.build()
 	if visual and not buried:
 		preload('res://scripts/world/whiteout/facade.gd').new().install(self,code,foot.size*.5,height)

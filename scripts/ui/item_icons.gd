@@ -36,6 +36,14 @@ static func _tex_at(path: String, rot: bool) -> Texture2D:
 		_cache[key] = tex
 	return _cache[key]
 
+static var _used: Dictionary = {}
+
+## The drawn part of a preview, without its clear margins.
+static func used(tex: Texture2D) -> Rect2:
+	if not _used.has(tex):
+		_used[tex] = Rect2(tex.get_image().get_used_rect())
+	return _used[tex]
+
 ## A small preview for lists, in a fixed-size box.
 static func rect(id: String, box := Vector2(72, 36)) -> TextureRect:
 	var t := TextureRect.new()

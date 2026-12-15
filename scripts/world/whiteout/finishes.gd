@@ -13,6 +13,8 @@ const NOTICES := {
 	"B1":"ISOLATED SECTIONS   /   NIGHT SHIFT", "B2":"TRANSFER HOLD   /   NO ADMISSION",
 	"B3":"COOLING   /   STANDBY ROTATION"}
 var m := MeshKit.new()
+const Outfit := preload("res://scripts/world/whiteout/outfit.gd")
+var outfit: Outfit
 var host: Node3D
 var sector: String
 var random := RandomNumberGenerator.new()
@@ -24,10 +26,14 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 	host = group
 	sector = str(block.level) if block.level!="" else str(block.code).left(1)
 	random.seed = hash(block.code)
+	outfit = Outfit.new(m,group,block)
+	outfit.workstations(items)
 	for deck in block.decks:
 		for r in deck.rooms:
 			var role := Program.purpose(block.code,r[0])
-			if role=="riser" or r[0].contains("descent") or (role=="compute" and block.level=="B3"):
+			if role=="riser" or r[0].contains("descent"):
+				continue
+			if block.level=="B3" and (r[0].begins_with("Compute") or r[0].begins_with("Core")):
 				continue
 			_room(deck,r,role)
 	for kind in items:
@@ -37,6 +43,8 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 				_shadow(kind,bounds,xf)
 			if kind=="desk":
 				_dispatch(xf)
+			if kind=="dining_table":
+				outfit.meal(xf,random.randi_range(0,3))
 			if kind=="pressure_vessel":
 				_pipe(xf,bounds,block)
 			if kind=="server_rack":
@@ -63,14 +71,38 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 	var rect := Rect2(r[1],r[2],r[3]-r[1],r[4]-r[2])
 	for cut in deck.cuts:
 		if Rect2(cut[0],cut[1],cut[2]-cut[0],cut[3]-cut[1]).intersects(rect):
+			if outfit.code=="E02" and r[0]=="Inspection":
+				m.push(xf)
+				outfit.inspection(depth)
+				m.pop()
 			return
 	m.push(xf)
+	var wall_center := Vector3(0,1.74,-z+.15)
+	var backed := _backed(deck,xf*wall_center,axis,1.32)
+	outfit.treatment(role,r[0],width,depth,deck.h,backed)
+	if outfit.code in ["F01","F02"] and role in ["twin","bedroom","suite","lounge"]:
+		for line in deck.walls:
+			if line[0]!=axis or line[4]<.27:
+				continue
+			var check: Vector3 = xf*Vector3(0,1.43,-z)
+			if absf(line[1]-(check.z if axis==0 else check.x))<.22:
+				outfit.drapes(width,depth,deck.h,role in ["suite","lounge"])
+				break
+	if r[0] in ["Interview","Operations","Turbine governor","Dispatch","Radio watch","Hardware lab","Research lab","Ticketing","Loading","Backup hall","Dining west","Dining east","Ward 1","Ward 2"]:
+		outfit.department(r[0],width,depth,deck.h)
+	if depth>3.5:
+		for side: int in [-1,1]:
+			var point := Vector3((half-.148)*side,1.64,0)
+			if _backed(deck,xf*point,1-axis,1.38):
+				m.push_at(point,Vector3(0,-90*side,0))
+				outfit.return_wall(role,r[0],side)
+				m.pop()
 	if role in WET:
 		m.box("tile" if role in ["wash","kitchen"] else "lino",Vector3.ZERO,Vector3(width-.24,.01,depth-.24))
 		for s in [-1,1]:
 			m.box("metal_blue",Vector3(s*(half-.34),.008,0),Vector3(.085,.01,depth-.29))
 		if width>5.6:
-			var rail := Vector3(0,2.62,0)
+			var rail := Vector3(0,minf(deck.h-.52,3.36),0)
 			m.box("metal_white",rail,Vector3(.26,.117,depth-.4))
 			for sign_z in [-1,1]:
 				var drop := rail+Vector3(0,0,z*.68*sign_z)
@@ -105,14 +137,14 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 				break
 	m.pop()
 
-func _backed(deck: Dictionary,p: Vector3,axis: int) -> bool:
+func _backed(deck: Dictionary,p: Vector3,axis: int,clearance := .72) -> bool:
 	var center := p.x if axis==0 else p.z
 	var offset := p.z if axis==0 else p.x
 	for wall in deck.walls:
-		if wall[0]!=axis or absf(wall[1]-offset)>.17 or center<wall[2]+.67 or center>wall[3]-.67:
+		if wall[0]!=axis or absf(wall[1]-offset)>.28 or center<wall[2]+clearance or center>wall[3]-clearance:
 			continue
 		for gap in wall[5]:
-			if absf(gap[0]-center)<gap[1]*.5+.72:
+			if absf(gap[0]-center)<gap[1]*.5+clearance:
 				return false
 		return true
 	return false

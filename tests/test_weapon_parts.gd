@@ -201,10 +201,16 @@ func test_checkpoint_art() -> void:
 		t.eq(_checkpoint_meshes(factory.get_node(group)), 1, "M4 animates the imported " + group)
 	var initial := _checkpoint_meshes(factory)
 	factory.free()
-	item.parts.erase("stock")
-	var stripped := WeaponModels.build_stack(item)
-	t.check(_checkpoint_meshes(stripped) < initial, "M4 stock art detaches")
-	stripped.free()
+	for slot in ["stock", "handguard"]:
+		var part: ItemStack = item.parts[slot]
+		item.parts.erase(slot)
+		var stripped := WeaponModels.build_stack(item)
+		t.check(_checkpoint_meshes(stripped) < initial, "M4 %s art detaches" % slot)
+		stripped.free()
+		var loose := ItemModels.build_stack(part)
+		t.eq(_checkpoint_meshes(loose), 1, "loose M4 %s uses checkpoint atlas" % slot)
+		loose.free()
+		item.parts[slot] = part
 	var other := WeaponModels.build_stack(ItemStack.create("rifle_m16_service"))
 	t.eq(_checkpoint_meshes(other), 0, "M16 keeps its own art")
 	other.free()

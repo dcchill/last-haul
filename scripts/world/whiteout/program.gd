@@ -84,7 +84,7 @@ static func purpose(code: String, title: String) -> String:
 	if _has(t,["bedroom","guest room","single"]): return "bedroom"
 	if _has(t,["shelter","bunk","cots","heated refuge","evacuation"]): return "refuge"
 	if _has(t,["canteen","dining","mess","serving"]): return "canteen"
-	if _has(t,["pantry","rations","food","kitchen supplies","ice making"]): return "pantry"
+	if t=="rations" or _has(t,["pantry","food","kitchen supplies","ice making"]): return "pantry"
 	if _has(t,["kitchen","galley"]): return "kitchen"
 	if _has(t,["staff","locker","change","changing","gear","ppe","kit","gym","roll call"]): return "staff"
 	if _has(t,["pharmacy","dispensary","medication"]): return "dispensary"

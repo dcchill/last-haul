@@ -1,0 +1,123 @@
+Borealis revision 21 • 2026-12-14 • Godot 4.7.2 stable
+Selected output lines from the review runner and project tests.
+The review folder name is the first argument after --.
+Headless integration uses --fixed-fps 60. Render captures use Vulkan Forward+.
+
+Diagnostics outside the excerpts
+Jolt Physics job system exceeded the maximum number of jobs. Waiting for jobs to become available.
+Navigation region synchronization had 2 edge errors, repeated during tile synchronization.
+The asset catalogue returned 11 outstanding warnings. No new external assets.
+The headless dummy renderer cannot check the graphical transform. See render21.
+
+[routes21] live maintenance lift shafts walk hydro_stairs routes surface access
+ENTRY rock_shelter
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+RAID ready ms 5995
+NAV ms 2595 polygons 426675
+SYNCED 100 in 30 ms, map iteration 4
+EMPTY 0
+RIDE 1 at (8.0, 72.12009, 188.0) maximum separation 0.03759765625
+RIDE 2 at (8.0, 64.12009, 188.0) maximum separation 0.03759765625
+RIDE 3 at (8.0, 56.12089, 188.0) maximum separation 0.03759765625
+RIDE 0 at (8.0, 88.12098, 188.0) maximum separation 0.03652191162109
+SHAFTS 106 segments, failures 0
+DPM 11890 ticks, 616.018145585433 m, 105 waypoints, exit (6.638928, 107.0009, 46.0009)
+H05 control centre stair
+DPM 679 ticks, 33.394151231274 m, 8 waypoints, exit (380.1741, 20.12031, -420.1701)
+D01 header walk
+DPM 2147 ticks, 116.710463384166 m, 7 waypoints, exit (19.73959, 95.12045, 216.824)
+ROUTES 886 local navigation paths, failures 0 ms 13486
+TILES 15 snaps and 4 actor routes, cumulative failures 0
+SURFACE 60 routes, failures 0
+LOAD ms 42775 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+WALK 5797 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 0
+
+[commission21] live weather commission access
+ENTRY rock_shelter
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+RAID ready ms 4780
+NAV ms 2170 polygons 426675
+SYNCED 100 in 25 ms, map iteration 4
+EMPTY 0
+AIR (0.0, 57.0, 138.0) 23.4186832381381 shelter 1.0
+AIR (0.0, 73.0, 184.0) 3.81868323813806 shelter 1.0
+AIR (-370.0, 216.0, -39.0) -28.7391695733052 shelter 0.0
+AIR (420.0, 8.0, -90.0) -13.9711695733052 shelter 0.0
+AIR (0.0, 89.0, 184.0) 10.4410506437869 shelter 0.88
+ROLLS ["partial", "emergency", "stable", "disruption"] weather [1, 0, 4, 3, 2] speeds [0.8, 0.65, 0.9, 1.0, 0.95, 0.45]
+THAW runner speed 3.648 -> 7.296
+THAW brute speed 2.232 -> 3.286
+FIELD station Borealis/B3-06 floors ["wo/B3", "wo/D01/1"]
+SECTORS 32 incident contained, recovery and damage checked
+ARCHIVE 10 stages checked
+CLIMB (15.47, 95.1201, 195.0)
+AJAR 0.45378559827805
+FULL 1.55334305763245
+OPERATIONS 939 moving leaves, 610 panes, 330 searchable
+COMMISSION failures 0
+LOAD ms 6349 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+WALK 5797 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 0
+
+[haul21] live weather populated haul
+ENTRY freight_verge
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+RAID ready ms 5372
+NAV ms 2371 polygons 426675
+SYNCED 100 in 88 ms, map iteration 4
+ROSTER humans 15 active 0 infected { "Other": 34, "B2": 36 } awake 0 cold variants 16
+ROSTER failures 0
+EMPTY 0
+HAUL start (161.0, 24.48047, 534.0) climate clear
+DPM 3618 ticks, 169.776867153822 m, 103 waypoints, exit (244.5296, 14.99957, 392.3306)
+DPM 4016 ticks, 192.265341116814 m, 16 waypoints, exit (256.9281, 15.12042, 404.0673)
+DPM 4058 ticks, 194.304162836866 m, 10 waypoints, exit (254.9078, 15.12042, 404.4713)
+DPM 4178 ticks, 201.090301110642 m, 6 waypoints, exit (248.6078, 15.12042, 401.9626)
+DPM 4190 ticks, 201.548241047421 m, 1 waypoints, exit (248.303, 15.12092, 401.6338)
+HAUL Inspection / filing cabinet elec_drive at (248.2916, 15.12099, 401.6261)
+DPM 4308 ticks, 207.900220202515 m, 4 waypoints, exit (254.0377, 15.12099, 404.3258)
+DPM 4352 ticks, 210.365822831402 m, 10 waypoints, exit (256.4965, 15.12099, 404.4803)
+DPM 7442 ticks, 363.34016597853 m, 75 waypoints, exit (211.3168, 18.44013, 513.7076)
+HAUL extracted via Lower Mountain Road in 141.250000000005 seconds, retained elec_drive x 1
+LOAD ms 30206 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[day21] architecture quick all_sites, 369 frames
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6816 window (1280, 720)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[dusk21] architecture quick portfolio dusk, 46 frames
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6801 window (1920, 1080)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[storm21] architecture quick sample storm, 10 frames
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6820 window (1440, 810)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[night21] architecture quick sample night plain medium, 10 frames
+FIT 857 rooms, 8672 articles, 319 active searches, empty 0 []
+FIT groups 481 supported equipment sets 705
+LOAD ms 6778 window (1440, 810)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[suites21] whiteout, map_availability, woodlands_features, field_os, dpm, art_direction
+1880 checks, 0 failures
+
+[render21] art_direction, 1152x648 Vulkan Forward+
+72 checks, 0 failures
+
+[final_compile] tests/check_compile.gd
+compiled 428 scripts, 0 failures
+
+[catalog] tools/assets/check_catalog.py
+0 errors, 11 warnings

@@ -11,7 +11,7 @@ Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppre
 | `smg` | K-45 Hornet (a UMP-45) | none: original, built by script (below) | n/a | 0.69 m | iron |
 | `vektor_m45` | Vektor M45 | none: original, built by script (below) | n/a | 0.69 m | iron |
 | `m4` | M4A1 Carbine | AssaultRifle2_1 | qt_carbine1 | 0.84 m | iron |
-| `ak47` | AK-47 | none: original, built by script (below) | n/a | 0.88 m | iron |
+| `ak47` | AK-47 | supplied FBX, see review below | n/a | 0.88 m | iron |
 | `rem700` | Model 700 Hunting Rifle | SniperRifle_1, scope stripped | qt_sniper1 | 1.10 m | iron |
 | `rifle` | MR-7 Warden | SniperRifle_4, scope stripped | qt_sniper4 | 1.10 m | iron |
 | `shotgun` | Mason 12 Farmhand | Shotgun_1 | qt_shotgun1 | 1.00 m | bead |
@@ -28,13 +28,7 @@ Each folder has:
 
 ## The AK-47
 
-The AK-47 uses the editable [Blender source](../../tools/weapons/ak47/ak47.blend) with packed hardwood, Bakelite and blued steel textures. Export it from the repo root:
-
-```
-blender -b -P tools/weapons/ak47/build_ak47.py -- --game assets/weapons/ak47
-```
-
-The exporter checks the triangle budget, combines static components by material, and writes `AK47.glb` beside the script and `ak47.glb` and `ak47.json` here. The Blender source contains the editable objects and review lighting.
+The current game uses the supplied exterior. [read_fbx.py](../../tools/weapons/ak47/read_fbx.py) reads the original in Blender and [supplied.py](../../tools/weapons/ak47/supplied.py) stages the standalone, split and two loose exports outside the project. Keep all four together with their shared textures. The older Blender study and its exporter predate this set. See the [integration review](../../Documentation/AssetProduction/Equipment/Checkpoint/README.md) for provenance and limitations.
 
 The export keeps the animated components in separate nodes. Its JSON supplies these fields to `WeaponModels`:
 - `parts`: the GLB nodes that make up `Body`, `Mag`, `Action` and `Trigger`
@@ -66,7 +60,7 @@ The export has separate Body, Mag, Action and Trigger nodes and embeds 512 px al
 
 ## The M4 and M16 (`ar15`)
 
-Both rifles are one receiver plus swappable parts, built by [tools/weapons/ar15/build_ar15.py](../../tools/weapons/ar15/build_ar15.py) with one GLB and JSON per part:
+Both items share module metadata. The M4 base and its two matching detachable items use `ar15/checkpoint.glb`, authored with [build.py](../../tools/weapons/m4/build.py) and [finish.py](../../tools/weapons/m4/finish.py). The M16 default and remaining modules use the [shared platform pipeline](../../tools/weapons/ar15/build_ar15.py):
 
 ```
 blender -b --factory-startup -P tools/weapons/ar15/build_ar15.py -- --game assets/weapons/ar15

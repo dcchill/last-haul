@@ -37,7 +37,7 @@ void fragment() {
 	vec2 uv = xz * mat2(vec2(.79,.62),vec2(-.62,.79));
 	float weathering = noise(uv*.037)*.52 + noise(xz*.15)*.32 + noise(uv*.51)*.16;
 	float lee = clamp(.45 + .44*n.x - .22*n.z + (weathering-.48)*.7, .0, 1.);
-	float snowline = .905 + .31*(weathering-.5) - accumulation*.055;
+	float snowline = .943 + .26*(weathering-.5) - accumulation*.048;
 	float snow = smoothstep(snowline-.08, snowline+.025, n.y+.04*(lee-.5));
 	vec3 rock = vec3(.046,.055,.074)*(.45+weathering);
 	vec3 powder = mix(vec3(.285,.385,.535), vec3(.72,.785,.865), lee);
@@ -50,8 +50,10 @@ void fragment() {
 		vec3 a = texture(stone, strata*vec2(.117,.24)).rgb;
 		float fleck = texture(stone,uv*.79).r;
 		float layers = noise(strata*vec2(.085,.58));
-		rock *= (.18 + a*5.2)*(.43+.82*layers);
-		snow = smoothstep(.08,.76,snow+(a.r-.24)*.55+(layers-.5)*.24);
+		float bench = smoothstep(.78,.966,n.y);
+		rock *= (.29 + a*5.2)*(.39+1.22*layers);
+		snow = smoothstep(.13,.78,snow+(a.r-.24)*.55+(layers-.5)*.38);
+		snow = mix(snow*.48,snow,bench);
 		float sastrugi = noise(vec2(uv.x*.88,uv.y*3.2+2.*weathering));
 		vec2 packed_uv = uv*.45 + .14*weathering;
 		float trough = texture(shadow,packed_uv).r;
@@ -63,13 +65,28 @@ void fragment() {
 		float road = smoothstep(.18,.88,mask.r+edges);
 		float yard = smoothstep(.65,1.,mask.b+edges*.2);
 		vec3 pavement = texture(asphalt, xz*.224).rgb;
-		float dust = smoothstep(.42,.93,weathering+fleck*.16 + accumulation*.28);
-		vec3 packed = mix(pavement*.8 + vec3(.045,.053,.067), powder*.79, dust);
+		float dust = smoothstep(.32,.88,weathering+.15*sastrugi+fleck*.11 + accumulation*.24);
+		// Ploughed lanes retain the rough aggregate and dirty shoulder even
+		// in diffuse light. Storm accumulation slowly obscures the contrast.
+		float swept = smoothstep(.56,.96,mask.r)*(.92-.45*accumulation);
+		float shoulder = sin(3.14159*mask.r);
+		float grit = smoothstep(.16,.83,weathering+.28*fleck);
+		vec3 asphalt_mix = pavement*.71 + vec3(.034,.043,.059);
+		vec3 packed = mix(asphalt_mix, powder*.77, dust*(1.-swept*.76));
 		vec3 base = mix(rock, powder, snow);
-		base = mix(base, mix(rock*.85,packed,.61), yard*.94);
+		vec3 yard_snow = mix(packed*.63, powder*.52, smoothstep(.41,.83,grit+.24*accumulation));
+		base = mix(base, yard_snow, yard*.94);
 		base = mix(base, packed, road);
+		base = mix(base, mix(asphalt_mix,rock,.54), shoulder*.54*grit);
+		roughness = mix(.94,.61,swept*(1.-.42*dust));
+		// Walks combine the packed apron and a narrow strip of aggregate.
+		// Windblown snow collects in the grit, especially at the margins.
+		float walk = smoothstep(.16,.54,min(mask.r,mask.b)+edges*.28);
+		float drift_cover = smoothstep(.49,1.12,dust*.5+accumulation*.52+fleck*.19);
+		vec3 ballast = vec3(.071,.075,.081)*(.54+fleck*2.1+grit*.4);
+		base = mix(base,mix(ballast,powder*.58,drift_cover),walk*.96);
+		roughness = mix(roughness,.84,walk);
 		float ice = smoothstep(.32,.79,mask.g);
-		roughness = .91;
 		if (ice>.001) {
 			// Mineral inclusions beneath old wind-scoured ice. These
 			// are fixed marks under a continuous, solid surface.
@@ -92,7 +109,11 @@ void fragment() {
 		NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX)*bumps*detail*mix(.68,.079,ice));
 		ALBEDO = base;
 	} else {
-		ALBEDO = mix(rock,powder,snow);
+		float outcrop = noise(vec2(uv.x*.031,point.y*.098+uv.y*.027));
+		float wind = noise(uv*.019);
+		float fissure = noise(vec2(uv.y*.067+point.y*.019,point.y*.031));
+		float face = smoothstep(.77,.956,n.y+.118*(fissure-.5)+.21*(wind-.5));
+		ALBEDO = mix(rock*(.71+outcrop),powder,smoothstep(.14,.89,snow*face+.31*(wind-.5)+.28*(outcrop-.5)));
 	}
 	ROUGHNESS = roughness;
 }

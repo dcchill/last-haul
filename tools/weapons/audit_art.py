@@ -7,6 +7,7 @@ from urllib.parse import unquote
 
 OUT = Path('Documentation/AssetProduction/Equipment')
 BASE = Path('assets/weapons')
+CHECKPOINT = BASE / 'ar15/checkpoint.glb'
 
 
 def records(file):
@@ -48,6 +49,10 @@ def main():
     for key, item in records('data/items.json').items():
         if 'weapon' in item:
             model = item['weapon']['model']
+            # WeaponModels shares the platform metadata but selects distinct art.
+            if key == 'rifle_m4_carbine':
+                links.setdefault(CHECKPOINT, []).append(key)
+                continue
             for name in (model, model+'_split', 'receiver'):
                 candidate = BASE / model / (name+'.glb')
                 if candidate.exists():
@@ -55,6 +60,8 @@ def main():
     for key, item in records('data/attachments.json').items():
         p = item['part']
         path = BASE / p.get('set',p['platform']) / (p['model']+'.glb')
+        if path in (BASE / 'ar15/stock_m4.glb', BASE / 'ar15/handguard_m4.glb'):
+            path = CHECKPOINT
         if not path.exists():
             raise FileNotFoundError(path)
         links.setdefault(path, []).append(key)

@@ -1,0 +1,620 @@
+extends RefCounted
+## Near work in the local frame of a furnished room. +Z is the door.
+## Repeated bench accessories are resident once, with one batch per sector.
+const DARK := "steel_dark"
+const ZINC := "metal_galv"
+const WHITE := "metal_white"
+const ORANGE := "paint_orange"
+const SLATE := "metal_blue"
+const WOOD := "wood_dark"
+const COOL := "light_cool"
+const WARM := "light_warm"
+static var modules := {}
+var m: MeshKit
+var host: Node3D
+var code: String
+var powered: bool
+
+func _init(kit: MeshKit,group: Node3D,block: Node3D) -> void:
+	m = kit
+	host = group
+	code = block.code
+	powered = block.level=="B3" or not code.left(1) in block.get_parent().conditions.facility.disabled
+
+func workstations(items: Dictionary) -> void:
+	for kind in ["lab_bench","conference_table","rack_pallet","hospital_bed"]:
+		if not items.has(kind):
+			continue
+		var key: String = kind
+		if kind=="lab_bench" and code in ["C01","C03"]:
+			key = "electronics"
+		if not modules.has(key):
+			var source := MeshKit.new()
+			match key:
+				"lab_bench","electronics": _instrument(source,key=="electronics")
+				"conference_table": _meeting(source)
+				"rack_pallet": _freight(source)
+				"hospital_bed": _bed(source)
+			modules[key] = source.build()
+			Mats.make_still(modules[key])
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = modules[key]
+		batch.instance_count = items[kind].size()
+		for i in items[kind].size():
+			batch.set_instance_transform(i,items[kind][i])
+			if code in ["C02","B2-04"] and kind=="lab_bench":
+				_custody(items[kind][i],i)
+		var fixture := MultiMeshInstance3D.new()
+		fixture.name = "Detail_"+key
+		fixture.multimesh = batch
+		fixture.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fixture.visibility_range_end = 46
+		fixture.visibility_range_end_margin = 4
+		host.add_child(fixture)
+
+func _custody(transform: Transform3D,index: int) -> void:
+	# A signed release tag on the steel lip. One consignment is on hold.
+	m.push(transform)
+	var hold := index%5==0
+	var p := Vector3(-.569,1.63,.421)
+	m.box("medical_red" if hold else SLATE,p,Vector3(1.16,.088,.015))
+	var label := Label3D.new()
+	label.text = "HELIX    /    %03d    /    "%(index+1)+("TRANSFER HOLD" if hold else "RETURN TO B2")
+	label.font_size = 56
+	label.pixel_size = .00079
+	label.outline_size = 0
+	label.transform = m.xform*Transform3D(Basis.IDENTITY,p+Vector3.BACK*.012)
+	label.visibility_range_end = 6.5
+	host.add_child(label)
+	if hold:
+		m.push_at(Vector3(.64,.62,.411),Vector3(0,0,-16))
+		m.box("medical_red",Vector3.ZERO,Vector3(.57,.058,.019))
+		for j in 9:
+			m.box("paper",Vector3((j-4)*.06,0,.011),Vector3(.017,.051,.006),0,Vector3(0,0,29))
+		m.pop()
+	m.pop()
+
+func _instrument(kit: MeshKit,electronics: bool) -> void:
+	# Counter depth is 800 mm. The shelf rests on the two corner uprights.
+	for s in [-1,1]:
+		kit.box(ZINC,Vector3(1.132*s,1.32,-.289),Vector3(.058,.78,.061),.008)
+		kit.box(ZINC,Vector3(1.132*s,1.58,-.294),Vector3(.065,.078,.367))
+	for j in 4:
+		var p := Vector3(-.85+j*.57,.467,.38)
+		kit.box(WHITE,p,Vector3(.471,.72,.024),.009)
+		kit.box("rubber",p+Vector3(0,.238,.014),Vector3(.209,.052,.018),.006)
+		kit.box(ZINC,p+Vector3(0,.249,.03),Vector3(.218,.018,.034),.004)
+		kit.box(SLATE,p+Vector3(.124,.107,.017),Vector3(.139,.052,.01))
+	kit.box(DARK,Vector3(0,1.679,-.287),Vector3(2.31,.138,.27),.025)
+	kit.box(COOL,Vector3(0,1.612,-.128),Vector3(2.17,.042,.079))
+	if electronics:
+		var p := Vector3(.086,1.325,-.221)
+		kit.box(SLATE,p,Vector3(.94,.474,.24),.031)
+		kit.box(DARK,p+Vector3(-.147,0,.139),Vector3(.557,.366,.065),.019)
+		for j in 24:
+			var pt := p+Vector3(-.39+j*.021,.073*sin(j*.7),.174)
+			kit.box("screen",pt,Vector3(.018,.043,.012))
+		for i in 3:
+			for j in 3:
+				kit.cyl(ZINC,p+Vector3(.207+i*.084,.105-j*.103,.151),.031,.053,12,Vector3.BACK)
+		kit.box(ZINC,p-Vector3.UP*.284,Vector3(.734,.129,.106))
+		return
+	# Enclosed inspection head with a rolled lip, recessed face seal,
+	# paired port rings and a separate control pod at the right jamb.
+	kit.box("glass_blue",Vector3(0,1.273,.366),Vector3(2.26,.636,.029))
+	kit.box("plastic_grey",Vector3(0,1.631,.015),Vector3(2.373,.108,.797),.022)
+	for x in [-1.138,1.138]:
+		kit.box(ZINC,Vector3(x,1.29,.324),Vector3(.075,.748,.114),.015)
+		kit.box("glass_blue",Vector3(x,1.31,.012),Vector3(.023,.64,.64))
+	kit.box(ZINC,Vector3(0,.986,.35),Vector3(2.37,.077,.099),.011)
+	for x in [-.61,-.13,.34,.81]:
+		var q := Vector3(x,1.251,.376)
+		kit.cyl(ZINC,q,.141,.061,24,Vector3.BACK)
+		kit.cyl("rubber",q+Vector3.BACK*.036,.114,.039,24,Vector3.BACK)
+		for j in 8:
+			kit.cyl(DARK,q+Vector3(cos(j*PI/4)*.127,sin(j*PI/4)*.127,.035),.009,.014,6,Vector3.BACK)
+	kit.box(DARK,Vector3(-.91,1.316,.417),Vector3(.241,.366,.088),.015)
+	kit.box(SLATE,Vector3(-.91,1.382,.464),Vector3(.184,.109,.019))
+	for j in 5:
+		var length := .013+j*.012
+		kit.box("screen",Vector3(-.961+j*.026,1.349+length*.5,.476),Vector3(.013,length,.006))
+	kit.box(ORANGE,Vector3(-.91,1.483,.464),Vector3(.221,.022,.012))
+	for j in 16:
+		kit.box(ZINC,Vector3(.443+.036*j,1.629,.416),Vector3(.012,.069,.015))
+	for x in [-.61,-.13,.34,.81]:
+		kit.cyl(DARK,Vector3(x,1.251,.437),.103,.017,20,Vector3.BACK)
+		kit.cyl("rubber",Vector3(x,1.251,.448),.088,.014,20,Vector3.BACK)
+		kit.box(ZINC,Vector3(x,1.168,.464),Vector3(.086,.039,.028),.005)
+	for j in 3:
+		kit.cyl(ZINC,Vector3(-.967+j*.057,1.235,.471),.021,.046,10,Vector3.BACK)
+
+func _meeting(kit: MeshKit) -> void:
+	for j in 4:
+		for s in [-1,1]:
+			var p := Vector3(-1.51+j,.775,.427*s)
+			kit.box("leather",p,Vector3(.51,.012,.327),.005)
+			if (s==1 and j!=1) or (s==-1 and j==2):
+				kit.push_at(p+Vector3(.042,.016,.021),Vector3(0,11*j-14,0))
+				kit.box("paper",Vector3.ZERO,Vector3(.29,.014,.209))
+				for line in 5:
+					kit.box("cardboard",Vector3(.015,.008,.062-line*.021),Vector3(.216,.002,.003))
+				kit.tube(SLATE,Vector3(-.11,.016,.082),Vector3(-.09,.016,-.057),.006)
+				kit.pop()
+			var button: Vector3 = p-Vector3.BACK*.246*s
+			kit.box(DARK,button,Vector3(.119,.031,.098),.013)
+			var neck := button+Vector3(0,.154,s*.074)
+			kit.tube(ZINC,button,neck,.006)
+			kit.tube("rubber",neck,neck+Vector3(.028,.017,s*.04),.014)
+	kit.box(DARK,Vector3(0,.783,0),Vector3(1.291,.027,.115),.007)
+	kit.box(ZINC,Vector3(0,.801,0),Vector3(1.214,.013,.063))
+
+func _bed(kit: MeshKit) -> void:
+	for s in [-1,1]:
+		var p := Vector3(.461*s,.64,.164)
+		kit.box(ZINC,p,Vector3(.039,.073,1.34))
+		kit.box(WHITE,p+Vector3.UP*.173,Vector3(.051,.073,1.36),.017)
+		for j in 8:
+			kit.box(ZINC,p+Vector3(0,.086,j*.181-.634),Vector3(.017,.17,.019))
+		kit.box(SLATE,p+Vector3(.017*s,.142,.612),Vector3(.053,.151,.094),.011)
+
+func _freight(kit: MeshKit) -> void:
+	for y in [.34,1.84,3.33]:
+		kit.box(ORANGE,Vector3(0,y,.56),Vector3(2.86,.1,.062))
+		for x in [-1.17,1.17]:
+			var p := Vector3(x,y,.605)
+			kit.box("paper",p,Vector3(.241,.078,.021))
+			for j in 9:
+				kit.box(DARK,p+Vector3(-.091+j*.014,0,.013),Vector3(.004+j%3*.003,.047,.005))
+
+func treatment(role: String, title: String, width: float,depth: float,height: float,closed: bool) -> void:
+	var y := height-.28
+	var x := width*.5
+	var z := depth*.5
+	if code=="C03" and title=="Workshop":
+		var rack := Vector3(2.29,1.91,-z+.167)
+		m.box(SLATE,rack,Vector3(1.42,1.35,.14),.033)
+		for j in 2:
+			var pos := rack+Vector3(0,.41-.55*j,.093)
+			m.box(DARK,pos,Vector3(1.33,.094,.116))
+			for i in 7:
+				if j==0 and i==3:
+					continue
+				var tool := pos+Vector3((i-3)*.181,.027,.091)
+				m.cyl(ZINC,tool,.037+.005*i,.052,10,Vector3.BACK)
+				m.cyl(DARK,tool+Vector3.BACK*.03,.024+.003*i,.024,8,Vector3.BACK)
+				m.tube(ZINC,tool,tool-Vector3.UP*(.253+i*.024),.026)
+				m.cyl(ORANGE if j==0 else "rubber",tool-Vector3.UP*(.174+i*.024),.043,.16,10)
+		var p := Vector3(1.21,2.83,-z+1.01)
+		for s in [-1,1]:
+			m.tube(ZINC,p+Vector3(.89*s,0,0),Vector3(p.x+.89*s,y,p.z),.034)
+		m.box(DARK,p,Vector3(2.11,.184,.41),.032)
+		m.box(COOL if powered else DARK,p-Vector3.UP*.094,Vector3(1.87,.044,.34))
+		var lamp := OmniLight3D.new()
+		lamp.position = m.xform*(p+Vector3(0,-.22,.26))
+		lamp.omni_range = 3.81
+		lamp.light_color = Color(.89,.92,1)
+		lamp.light_energy = 2.68 if powered else 0.0
+		lamp.distance_fade_enabled = true
+		lamp.distance_fade_begin = 21
+		host.add_child(lamp)
+	var tone := WARM if powered else "light_amber"
+	var direction := -1 if hash(title)%2 else 1
+	if role in ["suite","lounge","refuge","bedroom","twin","executive","conference","reception","office","staff","canteen"]:
+		var lining := WOOD if code.left(1) in ["A","F"] else SLATE
+		var panels := ceili(width/1.7)
+		for j in panels:
+			m.box(lining,Vector3(width*((j+.5)/panels-.5),y-.044,0),Vector3(.076,.099,depth-.24))
+		for s in [-1,1]:
+			m.box(lining,Vector3((x-.18)*s,y-.18,0),Vector3(.152,.37,depth-.24))
+			m.box(lining,Vector3(0,y-.22,(z-.196)*s),Vector3(width-.24,.36,.136))
+		if role in ["conference","executive","suite","lounge","twin","bedroom"]:
+			for s in [-1,1]:
+				m.box(tone,Vector3((x-.29)*s,y-.21,0),Vector3(.053,.027,depth-.71))
+				m.box(lining,Vector3((x-.145)*s,.14,0),Vector3(.078,.244,depth-.27))
+			if closed:
+				_picture(Vector3(0,1.76,-z+.17),minf(2.41,width*.47))
+		if closed and role in ["staff","reception","refuge"] and width>=3.2:
+			_board(Vector3(0,1.81,-z+.18),true)
+			for s in [-1,1]:
+				m.box(lining,Vector3(s*1.41,1.76,-z+.174),Vector3(.17,2.33,.13))
+				m.box(tone,Vector3(s*1.41,1.79,-z+.248),Vector3(.052,1.67,.033))
+	elif role in ["lab","clinic","decon","triage","cold","ward","theatre","isolation","dispensary","kitchen","wash"]:
+		for s in [-1,1]:
+			m.box(WHITE,Vector3((x-.43)*s,y-.18,0),Vector3(.5,.37,depth-.26))
+			m.box(SLATE,Vector3((x-.43)*s,y-.377,0),Vector3(.29,.041,depth-.27))
+			for i in ceili(depth/2.2):
+				m.box(COOL if powered else tone,Vector3((x-.43)*s,y-.402,(depth-.4)*((i+.5)/ceili(depth/2.2)-.5)),Vector3(.148,.028,.76))
+		for j in ceili(depth/1.28):
+			m.box("metal_grey",Vector3(0,y-.054,(depth-.25)*((j+.5)/ceili(depth/1.28)-.5)),Vector3(width-.53,.12,.037))
+		if closed:
+			_board(Vector3(0,1.94,-z+.181),true)
+	elif role in ["custody","watch","hardware","control","links","compute","records"] or title=="Shift desk":
+		var top := minf(y-.38,3.63)
+		m.box(DARK,Vector3(0,top,-z+.34),Vector3(width-.26,.37,.47))
+		for s in [-1,1]:
+			m.tube(ZINC,Vector3(x*.81*s,top,-z+.31),Vector3(x*.81*s,y,-z+.31),.046)
+		if closed and width>4.4:
+			_board(Vector3(0,2.05,-z+.185),false)
+		for j in range(1,int(depth),2):
+			m.box(SLATE,Vector3((x-.23)*direction,y-.18,j-z),Vector3(.211,.34,.89))
+	else:
+		var beam := minf(y-.29,5.28)
+		for i in ceili(depth/3.91):
+			var at := Vector3(0,beam,depth*((i+.5)/ceili(depth/3.91)-.5))
+			m.box(DARK,at,Vector3(width-.24,.26,.19))
+			m.box(ZINC,at-Vector3.UP*.13,Vector3(width-.26,.046,.29))
+			for s in [-1,1]:
+				m.tube(DARK,at+Vector3(x*.82*s,0,0),at+Vector3(x*.82*s,y-beam,0),.034)
+		var duct := Vector3((x-.85)*direction,beam-.34,0)
+		m.box("metal_grey",duct,Vector3(.61,.41,depth-.24))
+		for i in range(1,int(depth),2):
+			m.box(DARK,duct+Vector3(0,0,i-z),Vector3(.66,.46,.083))
+		if closed and width>4.31:
+			m.box(SLATE,Vector3(0,2.64,-z+.158),Vector3(width-.25,.39,.058))
+			m.box(ORANGE,Vector3(-x+.63,2.64,-z+.196),Vector3(.47,.39,.047))
+	if height>=4.7 and width>=7.0 and title!="Shift desk":
+		_upper(role,width,depth,y)
+	if code in ["E03","E04","E05","F07","C04","F05","D04","A02"] and closed and width>5.3:
+		_station(width,depth,title)
+	if title=="Shift desk":
+		_shift(width,depth,y)
+	if title=="Shift desk" or (width>7 and role in ["freight","thermal","lab","control","watch","links","power","cold","cooling","compute","water","fabrication","transit"]):
+		var pos := Vector3(0,minf(2.86,y-.43),-.29*depth)
+		m.box(DARK,pos,Vector3(3.04,.52,.086),.028)
+		m.box(ORANGE,pos+Vector3(-1.39,0,.046),Vector3(.136,.44,.026))
+		for side in [-1,1]:
+			m.tube(ZINC,pos+Vector3(1.19*side,.23,0),pos+Vector3(1.19*side,y-pos.y,0),.015)
+		var label := Label3D.new()
+		label.text = ("HELIX" if code=="C02" else code)+"   /   "+title.to_upper()
+		if role=="compute" and code.begins_with("B3-"):
+			label.text = "EIDOS    /    "+title.to_upper()
+		label.font_size = 80
+		label.pixel_size = minf(.00242,.053/label.text.length())
+		label.outline_size = 0
+		label.shaded = true
+		label.transform = m.xform*Transform3D(Basis.IDENTITY,pos+Vector3(.076,0,.058))
+		label.visibility_range_end = 24
+		host.add_child(label)
+
+func _board(p: Vector3,clinical: bool) -> void:
+	m.box("metal_grey",p,Vector3(2.456,1.21,.081),.026)
+	m.box(WHITE if clinical else DARK,p+Vector3.BACK*.05,Vector3(2.372,1.128,.036))
+	for j in 3:
+		var u := p+Vector3((j-1)*.77,0,.084)
+		m.box(SLATE,u+Vector3.UP*.426,Vector3(.746,.123,.022))
+		if clinical:
+			m.box("paper",u,Vector3(.538,.663,.016),.006)
+			for i in 7:
+				m.box("cardboard",u+Vector3(0,.232-i*.066,.012),Vector3(.386,.014,.006))
+			m.box("medical_red",u+Vector3(0,.312,.024),Vector3(.178,.066,.018))
+		else:
+			for i in 9:
+				var height := .077+.552*absf(cos((i+1)*(j+4)*.117))
+				m.box("screen" if i!=7 else ORANGE,u+Vector3((i-4)*.074,-.36+height*.5,.006),Vector3(.043,height,.016))
+
+func _picture(p: Vector3,width: float) -> void:
+	m.box(WOOD,p,Vector3(width,.84,.089),.023)
+	m.box("paper",p+Vector3.BACK*.051,Vector3(width-.069,.736,.024))
+	m.box("metal_blue",p+Vector3.BACK*.068,Vector3(width-.168,.605,.013))
+	for j in 5:
+		var a := p+Vector3((width-.24)*(j/6.0-.5),-.28,.081)
+		var b := a+Vector3((width-.24)/3,0,0)
+		var offset := Vector3.BACK*.003*j
+		m.poly("metal_white" if j%2 else "metal_grey",[a+offset,b+offset,a.lerp(b,.46)+offset+Vector3.UP*(.32+.15*sin(j*3.81))],Vector3.BACK)
+
+# Called only on continuous walls. Local origin is 1.64 m above the floor.
+func return_wall(role: String,title: String,side: int) -> void:
+	var left := side<0
+	if role in ["twin","bedroom","suite","lounge","refuge","executive","canteen"]:
+		if left:
+			_picture(Vector3.UP*.38,2.19 if role!="twin" else 1.37)
+		else:
+			var material := WOOD if role in ["executive","suite","lounge","canteen"] else SLATE
+			for j in 10:
+				m.box(material,Vector3(.234*(j-4.5),.22,0),Vector3(.213,1.62,.056))
+			m.box(DARK,Vector3(0,.27,.062),Vector3(1.76,1.03,.076),.018)
+			var face := Vector3(0,.27,.107)
+			m.box("glass_dirty" if material==WOOD else "fabric_grey",face,Vector3(1.68,.951,.023))
+			if material!=WOOD:
+				# Pinboard, overnight bag tag and a pair of instant prints.
+				for j in 3:
+					m.push_at(face+Vector3(-.57+j*.469,.117-.23*(j%2),.018),Vector3(0,0,3.6-j*6))
+					m.box("paper",Vector3.ZERO,Vector3(.33,.39,.011))
+					m.box("fabric_blue" if j==0 else "fabric_tan",Vector3(0,.021,.008),Vector3(.281,.27,.006))
+					m.cyl(ORANGE,Vector3(0,.177,.016),.016,.018,6,Vector3.BACK)
+					m.pop()
+			m.box("brass",Vector3(0,-.41,.041),Vector3(2.34,.051,.089))
+	elif role in ["watch","custody","records"] or title=="Interview":
+		if left:
+			# Reflective interview partition, two tracks and a protected speaker.
+			m.box(DARK,Vector3(0,.16,0),Vector3(2.65,1.47,.102))
+			m.box("glass_dirty",Vector3(0,.16,.045),Vector3(2.5,1.36,.041))
+			for j in [-1,0,1]:
+				m.box(ZINC,Vector3(j*1.24,.16,.086),Vector3(.033,1.38,.039))
+			m.box(SLATE,Vector3(0,-.55,.084),Vector3(2.67,.076,.131))
+			for j in 8:
+				m.box(ZINC,Vector3(-.33+j*.047,-.549,.154),Vector3(.018,.054,.011))
+		else:
+			_board(Vector3.UP*.32,true)
+	elif role in ["control","links","hardware","compute","power","cooling","thermal","water","fabrication","cold"]:
+		if left:
+			_board(Vector3.UP*.55,false)
+		else:
+			for j in 3:
+				var p := Vector3((j-1)*.764,.23,0)
+				m.box(DARK,p,Vector3(.748,1.57,.127))
+				m.box("metal_grey",p+Vector3.BACK*.064,Vector3(.691,1.45,.047),.013)
+				m.box(ORANGE,p+Vector3(0,.584,.096),Vector3(.593,.082,.021))
+				m.box(DARK,p+Vector3(-.237,-.03,.113),Vector3(.04,.34,.051))
+				for i in 6:
+					m.box(SLATE,p+Vector3(.023,-.38-i*.039,.101),Vector3(.476,.021,.028))
+				m.box("rubber",p+Vector3(.053,.231,.091),Vector3(.37,.29,.039))
+				m.box(COOL if powered else SLATE,p+Vector3(.053,.254,.114),Vector3(.252,.082,.014))
+	elif role in ["lab","ward","clinic","triage","theatre","decon","isolation"]:
+		if left:
+			_board(Vector3.UP*.33,true)
+		else:
+			m.box(WHITE,Vector3.UP*.31,Vector3(2.65,.59,.106),.033)
+			m.box(SLATE,Vector3(0,.48,.065),Vector3(2.58,.216,.033))
+			for j in 6:
+				var p := Vector3((j-2.5)*.413,.178,.076)
+				m.cyl(ZINC,p,.107,.058,12,Vector3.BACK)
+				m.cyl("medical_red" if j%2 else SLATE,p+Vector3.BACK*.04,.082,.036,12,Vector3.BACK)
+	elif role=="transit" or title=="Ticketing":
+		_board(Vector3.UP*.46,left)
+
+func _shift(width: float,depth: float,y: float) -> void:
+	var p := Vector3(0,4.32,-depth*.5+.23)
+	m.box(SLATE,p,Vector3(width-.44,2.98,.237))
+	for i in 5:
+		var u := p+Vector3((i-2)*2.48,0,.157)
+		m.box(DARK,u,Vector3(2.416,2.12,.097),.026)
+		for j in 12:
+			var dy := .36*cos((j+i*3.2)*.63)
+			m.box(COOL if j<8 else ORANGE,u+Vector3(-.99+j*.175,dy,.068),Vector3(.165,.094,.027))
+			m.box(SLATE,u+Vector3(-.99+j*.175,-.72,.068),Vector3(.163,.074,.027))
+		m.box("metal_grey",u+Vector3(0,.81,.063),Vector3(2.19,.14,.024))
+	for side in [-1,1]:
+		var q := Vector3(side*4.35,3.56,-.79)
+		m.box(DARK,q,Vector3(1.03,.31,5.53))
+		for j in [-1,1]:
+			var a := q+Vector3(0,0,j*2.32)
+			m.tube(ZINC,a,Vector3(a.x,y,a.z),.047)
+			m.box(WARM,a-Vector3.UP*.173,Vector3(.85,.041,.78))
+		var task := OmniLight3D.new()
+		task.position = m.xform*(q-Vector3.UP*.49)
+		task.light_color = Color(1,.72,.45)
+		task.light_energy = 4.86 if powered else 1.3
+		task.omni_range = 6.5
+		task.distance_fade_enabled = true
+		task.distance_fade_begin = 21
+		host.add_child(task)
+
+func meal(xf: Transform3D,diners: int) -> void:
+	m.push(xf)
+	# The base table already has a small place setting to the right.
+	m.box(DARK,Vector3(-.368,.777,.154),Vector3(.549,.024,.349),.01)
+	m.box(SLATE,Vector3(-.368,.791,.154),Vector3(.517,.009,.316))
+	m.cyl(WHITE,Vector3(-.479,.806,.168),.13,.026,18)
+	m.cyl(WOOD,Vector3(-.479,.822,.168),.097,.009,16)
+	m.box(ZINC,Vector3(-.262,.806,.174),Vector3(.023,.011,.228),.004)
+	m.box("paper",Vector3(-.196,.806,.151),Vector3(.074,.014,.184),0,Vector3(0,-6,0))
+	var p := Vector3(.52,.817,-.221)
+	m.cyl("metal_grey",p,.067,.104,14)
+	m.cyl(WOOD,p+Vector3.UP*.053,.056,.006,14)
+	if diners>1:
+		var q := Vector3(-.322,.921,-.243)
+		m.cyl("metal_blue",q,.084,.312,16)
+		m.cyl(ZINC,q+Vector3.UP*.13,.088,.054,14)
+		m.cyl("rubber",q+Vector3.UP*.19,.069,.066,14)
+	else:
+		m.box("paper",Vector3(.33,.805,.135),Vector3(.176,.018,.069),0,Vector3(0,18,0))
+	m.pop()
+
+func _upper(role: String,width: float,depth: float,y: float) -> void:
+	var cold := role in ["cold","lab","triage","clinic","isolation","ward","decon"]
+	var data := role in ["links","compute","control","hardware"]
+	var works := role in ["freight","fabrication","thermal","water","cooling","power","tool","waste"]
+	if not (cold or data or works):
+		return
+	# Service band above the windows. Mount on the room face of the wall.
+	var height := minf(y-.56,4.61)
+	var rear := Vector3(0,height,-depth*.5+.18)
+	var length := width-.42
+	var skin := WHITE if cold else (SLATE if data else DARK)
+	m.box(skin,rear,Vector3(length,.74,.187))
+	m.box(ORANGE if works else "metal_grey",rear-Vector3.UP*.324,Vector3(length,.069,.216))
+	for j in ceili(length/3.7):
+		var u := rear+Vector3(length*((j+.5)/ceili(length/3.7)-.5),.032,.108)
+		m.box(DARK,u,Vector3(1.73,.492,.067))
+		for i in 5:
+			m.box("metal_grey",u+Vector3(0,-.181+i*.089,.052),Vector3(1.61,.03,.072),0,Vector3(22,0,0))
+		m.box(ZINC,u+Vector3(-1.05,-.018,.025),Vector3(.072,.712,.117))
+		if powered:
+			m.box(WARM if works else COOL,u+Vector3(0,-.296,.056),Vector3(1.46,.041,.069))
+	if data or works:
+		for s in [-1,1]:
+			var p := Vector3(width*.22*s,height-.079,0)
+			m.box(DARK,p,Vector3(.59,.151,depth-.52))
+			for j in 3:
+				var a := p+Vector3((j-1)*.16,.133,-depth*.5+.29)
+				m.tube(ORANGE if j==0 else ZINC,a,a+Vector3.BACK*(depth-.44),.054,-1,6)
+			for j in ceili(depth/2.9):
+				var at := p+Vector3(0,0,depth*((j+.5)/ceili(depth/2.9)-.5))
+				m.box(ZINC,at+Vector3.UP*(y-p.y)*.5,Vector3(.051,y-p.y,.067))
+				m.box("metal_grey",at-Vector3.UP*.089,Vector3(.648,.046,.125))
+
+func _station(width: float,depth: float,title: String) -> void:
+	var pos := Vector3(0,2.78,-depth*.5+.186)
+	var housing := WOOD if code.begins_with("F") else DARK
+	m.box(housing,pos,Vector3(width-.33,.44,.158))
+	m.box(ORANGE,pos+Vector3(-width*.5+.46,0,.092),Vector3(.438,.44,.043))
+	var label := Label3D.new()
+	label.text = code+"    /    "+title.to_upper()
+	label.pixel_size = .00194
+	label.font_size = 72
+	label.outline_size = 0
+	label.transform = m.xform*Transform3D(Basis.IDENTITY,pos+Vector3.BACK*.093)
+	label.visibility_range_end = 16
+	host.add_child(label)
+	for s in [-1,1]:
+		var p := pos+Vector3(s*(width*.5-1.01),-1.41,0)
+		m.box(ZINC,p,Vector3(.7,1.87,.111),.027)
+		m.box(housing,p+Vector3.BACK*.061,Vector3(.629,1.78,.054),.014)
+		m.box("paper",p+Vector3(0,.463,.098),Vector3(.38,.52,.011))
+		m.box(ORANGE,p+Vector3(0,.62,.108),Vector3(.372,.079,.011))
+		for j in 7:
+			m.box("rubber",p+Vector3(0,-.43-.056*j,.103),Vector3(.45,.028,.026))
+		m.box(ZINC,p+Vector3(-.198,-.065,.14),Vector3(.055,.287,.072))
+
+func inspection(depth: float) -> void:
+	# Only the wall opposite the stair opening is continuous in this bay.
+	m.push_at(Vector3(0,0,-depth*.5+.187))
+	m.box(SLATE,Vector3(0,3.92,0),Vector3(19.04,1.12,.141))
+	m.box(ORANGE,Vector3(0,3.58,.079),Vector3(19.04,.096,.091))
+	for j in 3:
+		var p := Vector3(-5+j*5,2.27,.024)
+		_board(p,j==1)
+		m.box(DARK,p+Vector3(0,.941,.139),Vector3(2.77,.107,.41))
+		m.box(WARM,p+Vector3(0,.881,.289),Vector3(2.18,.043,.071))
+	m.pop()
+
+func drapes(width: float,depth: float,height: float,executive: bool) -> void:
+	var z := -depth*.5+.27
+	var top := height-.62
+	m.box(WOOD,Vector3(0,top,z),Vector3(width-.29,.14,.36))
+	m.box("brass",Vector3(0,top-.052,z+.19),Vector3(width-.33,.026,.038))
+	for s in [-1,1]:
+		for i in (8 if executive else 4):
+			var p := Vector3((width*.5-.27-.079*i)*s,top*.5+.143,z+(i%2)*.039)
+			m.box("fabric_tan" if executive else "fabric_blue",p,Vector3(.099,top-.265,.068),.013)
+			m.box("brass",p+Vector3(0,1.16-p.y,.049),Vector3(.089,.069,.043))
+		if executive:
+			var p := Vector3((width*.5-.91)*s,top-.27,z)
+			m.tube("brass",p,p+Vector3.UP*.281,.012)
+			m.tube(WOOD,p-Vector3.UP*.27,p,.169,.07,12)
+			m.cyl(WARM if powered else "metal_grey",p-Vector3.UP*.27,.146,.032,12)
+
+func department(title: String,width: float,depth: float,height: float) -> void:
+	var z := depth*.5
+	var ceiling := height-.29
+	var lights := WARM if powered else "light_amber"
+	var care := title=="Research lab" or title=="Hardware lab"
+	var works := title in ["Backup hall","Turbine governor","Loading"]
+	if code=="F04" and title.begins_with("Ward"):
+		for s in [-1,1]:
+			var p := Vector3((width*.5-1.17)*s,ceiling-.71,0)
+			m.box(WHITE,p,Vector3(.14,.139,depth-.38))
+			for i in 3:
+				var u := p+Vector3(0,0,(i-1)*depth*.31)
+				m.tube(ZINC,u,u+Vector3.UP*.74,.027)
+				m.box(WHITE,u-Vector3.UP*.121,Vector3(1.46,.107,.191))
+				m.box(COOL if powered else DARK,u-Vector3.UP*.184,Vector3(1.37,.027,.128))
+				for j in 5:
+					m.box(ZINC,u+Vector3((.32+.084*j)*s,-.206,0),Vector3(.039,.173,.062))
+					m.box("fabric_blue",u+Vector3((.32+.084*j)*s,-.473,(j%2)*.041),Vector3(.087,.436,.109),.019)
+				m.box(SLATE,u+Vector3(0,-.364,0),Vector3(.659,.254,.067))
+				m.box("medical_red",u+Vector3(.241,-.366,.044),Vector3(.11,.209,.033))
+		return
+	if code=="F03" and title.begins_with("Dining"):
+		for s in [-1,1]:
+			for j in 3:
+				var p := Vector3(width*.274*s,ceiling-.96,(j-1)*depth*.247)
+				m.tube("brass",p,p+Vector3.UP*.96,.024)
+				m.tube(WOOD,p,p-Vector3.UP*.331,.104,.409,20)
+				m.cyl("brass",p-Vector3.UP*.317,.421,.049,20)
+				m.cyl(lights,p-Vector3.UP*.347,.36,.041,20)
+			m.box(WOOD,Vector3(s*(width*.5-.414),.006,0),Vector3(.069,.011,depth-.59))
+		_timetable("DINING   /   NIGHT SHIFT","LAST SERVICE      06.40",ceiling,z)
+	if code=="G03" and title=="Dispatch":
+		_timetable("G01      /      INBOUND","G02      /      REPAIR",ceiling,z)
+	if care or works:
+		# The carrier over each work island takes power and bench lights.
+		var high := minf(ceiling-.64,3.48)
+		for s in [-1,1]:
+			var p := Vector3(s*(width*.5-1.45),high,0)
+			m.box(WHITE if care else ORANGE,p,Vector3(.73,.259,depth-.61))
+			for j in ceili(depth/2.56):
+				var at := p+Vector3(0,0,(depth-.85)*((j+.5)/ceili(depth/2.56)-.5))
+				m.box(ZINC,at+Vector3.UP*(ceiling-high)*.5,Vector3(.103,ceiling-high,.096))
+				m.box(DARK,at,Vector3(.791,.323,.139))
+				if j<ceili(depth/2.56)-1:
+					m.box(COOL if powered else DARK,at+Vector3(0,-.147,.79),Vector3(.46,.046,1.21))
+			for j in 4:
+				m.box("metal_grey",Vector3(p.x,.012,(j-1.5)*depth*.203),Vector3(.085,.015,depth*.191))
+		if works:
+			for j in 2:
+				var row := Vector3(0,high+.38+j*.32,-z+.476)
+				m.cyl(ZINC if j else ORANGE,row,.124,width-.46,14,Vector3.RIGHT)
+				for i in 5:
+					m.cyl(DARK,row+Vector3.RIGHT*(i-2)*width*.19,.181,.162,10,Vector3.RIGHT)
+			return
+	if title in ["Dining west","Dining east","Ticketing","Dispatch","Operations","Radio watch","Interview"] or care:
+		var clinical := title in ["Operations","Interview","Radio watch"] or care
+		for end in [-1,1]:
+			var at := Vector3(0,ceiling-.32,end*depth*.29)
+			m.box(DARK if clinical else WOOD,at,Vector3(width-.18,.17,.24))
+			for s in [-1,1]:
+				var c := at+Vector3(s*(width*.5-.151),0,0)
+				m.box(SLATE if clinical else WOOD,Vector3(c.x,at.y*.5,c.z),Vector3(.132,at.y,.238))
+				m.box(COOL if clinical and powered else lights,c+Vector3(-.08*s,-.69,0),Vector3(.052,.94,.111))
+				m.box(ZINC,c+Vector3(0,-1.38,0),Vector3(.176,.17,.297))
+		if title in ["Operations","Ticketing","Dispatch","Interview"]:
+			var p := Vector3(0,2.61,-z*.56)
+			var skin := SLATE if clinical else DARK
+			m.box(skin,p,Vector3(3.53,.59,.113),.029)
+			m.box(ORANGE,p+Vector3(0,-.204,.059),Vector3(3.52,.077,.036))
+			for s in [-1,1]:
+				m.tube(ZINC,p+Vector3(1.49*s,.27,0),Vector3(1.49*s,ceiling,p.z),.02)
+			var label := Label3D.new()
+			label.text = code+"     /     "+("SOUTH LINE    06.40" if title=="Ticketing" else title.to_upper())
+			label.pixel_size = .00263
+			label.font_size = 76
+			label.outline_size = 0
+			label.transform = m.xform*Transform3D(Basis.IDENTITY,p+Vector3(0,.035,.071))
+			label.visibility_range_end = 18
+			host.add_child(label)
+	if code=="H05" and title=="Operations":
+		# The gauge strip lives under the 1.12 m sill on the outer wall.
+		var p := Vector3(0,.71,-z+.097)
+		m.box(SLATE,p,Vector3(width-.31,.68,.136),.027)
+		m.box(ZINC,p+Vector3(0,.31,.108),Vector3(width-.28,.064,.135))
+		var case_at := p+Vector3(0,.96,.021)
+		m.box(SLATE,case_at,Vector3(1.04,1.24,.17),.039)
+		for side in [-1,1]:
+			var face := case_at+Vector3(0,side*.274,.105)
+			m.box(DARK,face,Vector3(.912,.513,.088),.02)
+			for i in 22:
+				var amp := .141+.094*sin(.29*i+side)+.077*cos(.84*i)
+				m.box("screen" if powered else SLATE,face+Vector3((i-10.5)*.035,amp*.5-.166,.047),Vector3(.024,amp+.061,.009))
+			m.box(ORANGE,face+Vector3(0,.095,.056),Vector3(.84,.017,.008))
+		for j in 5:
+			var u := p+Vector3((j-4)*.71,0,.081)
+			m.box(DARK,u,Vector3(.66,.48,.089),.02)
+			m.cyl(ZINC,u+Vector3(-.066,.024,.051),.183,.061,18,Vector3.BACK)
+			m.cyl("paper",u+Vector3(-.066,.024,.086),.151,.016,18,Vector3.BACK)
+			m.cyl(DARK,u+Vector3(-.066,.024,.119),.027,.029,10,Vector3.BACK)
+			m.tube("medical_red",u+Vector3(-.066,.024,.114),u+Vector3(-.066+.09*sin(j),.117,.114),.014)
+			m.box(ORANGE if j==3 or not powered else COOL,u+Vector3(.216,.014,.061),Vector3(.046,.139,.024))
+			for i in 9:
+				var v := Vector3(sin((i-4)*.53),cos((i-4)*.53),0)
+				var pivot := u+Vector3(-.066,.024,.108)
+				m.tube(DARK,pivot+.109*v,pivot+.147*v,.009,-1,5,false)
+
+func _timetable(top: String,bottom: String,ceiling: float,z: float) -> void:
+	var p := Vector3(0,minf(ceiling-.82,3.62),-.59*z)
+	m.box(WOOD if code=="F03" else ZINC,p,Vector3(3.93,.816,.151),.028)
+	m.box(DARK,p+Vector3.BACK*.077,Vector3(3.81,.73,.041))
+	m.box(ORANGE,p+Vector3.BACK*.101,Vector3(3.7,.029,.016))
+	for side in [-1,1]:
+		var u := p+Vector3(1.56*side,0,0)
+		m.tube(DARK,u,Vector3(u.x,ceiling,u.z),.024)
+		var label := Label3D.new()
+		label.text = top if side>0 else bottom
+		label.font_size = 68
+		label.pixel_size = .00271
+		label.outline_size = 0
+		label.transform = m.xform*Transform3D(Basis.IDENTITY,p+Vector3(0,.178*side,.113))
+		label.visibility_range_end = 17
+		host.add_child(label)

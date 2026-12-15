@@ -22,8 +22,7 @@ const EquipmentSurface := preload("res://scripts/art/equipment_surface.gd")
 static func build(model: String, procedural := false, allow_hd := true) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Weapon_" + model
-	# The new AK exterior includes the swappable groups absent from its legacy HD scene.
-	if not procedural and allow_hd and hd and model != "ak47" and _from_asset(root, model, HD_DIR):
+	if not procedural and allow_hd and hd and _from_asset(root, model, HD_DIR):
 		root.set_meta("hd", true)
 		return root
 	if not procedural and _from_asset(root, model):
@@ -39,6 +38,12 @@ static func build(model: String, procedural := false, allow_hd := true) -> Node3
 const MODULE_DIR := "res://assets/weapons/%s/%s"
 const CHECKPOINT_ART := "res://assets/weapons/ar15/checkpoint.glb"
 static var _module_meta: Dictionary = {}
+
+## The two detachable M4 items keep their own artwork in every preview.
+## Only the base mesh depends on which item owns the shared platform.
+static func _uses_checkpoint(folder: String, part: String, item_id := "") -> bool:
+	return folder == "ar15" and (part in ["stock_m4", "handguard_m4"] \
+			or (part == "receiver" and item_id == "rifle_m4_carbine"))
 
 ## The weapon as this stack is built: its receiver plus a module for each fitted part.
 static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
@@ -96,10 +101,14 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	var marks := {}
 	# The M4 shares slot metadata and animation pivots with the M16.
 	# Its replacement meshes come from a single scene, even with both factory parts fitted.
-	var checkpoint := _scene(CHECKPOINT_ART).instantiate() if s.id == "rifle_m4_carbine" else null
+	var checkpoint: Node
 	for u in use:
-		var scene := checkpoint
-		if not checkpoint or u[3] != "ar15" or u[1] not in ["receiver", "stock_m4", "handguard_m4"]:
+		var scene: Node
+		if _uses_checkpoint(u[3], u[1], s.id):
+			if not checkpoint:
+				checkpoint = _scene(CHECKPOINT_ART).instantiate()
+			scene = checkpoint
+		else:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + ".glb").instantiate()
 		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
 		var is_optic := String(u[1]).begins_with("scope_") or bool(u[0].get("optic", false))
@@ -153,7 +162,18 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 ## A single-piece gun with attachments bolted to its mounts. Each part keeps its own model, hides
 ## the furniture it replaces and may offer mounts to the parts after it (a handguard's rails).
 static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) -> Node3D:
+	# The experimental AK scene bakes in the factory appearance. Never layer
+	# the modular meshes over it or use it for a stripped or customized item.
+	if set_name == "ak47" and allow_hd and hd:
+		var factory: Dictionary = s.def().weapon.factory
+		allow_hd = s.parts.size() == factory.size()
+		for slot in factory:
+			if not s.parts.has(slot) or s.parts[slot].id != factory[slot] or s.parts[slot].finish != "":
+				allow_hd = false
+				break
 	var root := build(set_name, false, allow_hd)
+	if root.get_meta("hd", false) and set_name == "ak47":
+		return root
 	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()
 	var groups: Dictionary = WeaponStats.host("%s/%s" % [set_name, set_name]).get("groups", {})
 	var hidden := {}
@@ -361,7 +381,8 @@ static func build_part(set_name: String, part: String, hides := [], finish := ""
 		EquipmentSurface.apply(whole)
 		root.add_child(whole)
 		return root
-	var scene := _scene(MODULE_DIR % [set_name, part] + ".glb").instantiate()
+	var path := CHECKPOINT_ART if _uses_checkpoint(set_name, part) else MODULE_DIR % [set_name, part] + ".glb"
+	var scene := _scene(path).instantiate()
 	for src in _sources(scene, meta.nodes):
 		if not meta.nodes is String and String(src.name) in hides:
 			continue

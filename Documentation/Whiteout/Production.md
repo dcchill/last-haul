@@ -8,13 +8,13 @@
 
 ## Reproducing the tests
 
-Use the root project's Godot console executable and the [review scene](../../tools/maps/whiteout/review.tscn) from the repository root. Give the test an empty, writable output directory. It uses a separate test profile. An asset import must finish before the first game launch. These are independent runs. Read both output streams, including Godot script errors. The harness uses a test loadout and suppresses mouse capture. Use a regular Operations deployment for interactive play.
+Run the Godot 4.7.2 console executable and the [review scene](../../tools/maps/whiteout/review.tscn) from the repository root. Set `$godot` to the local executable. Give each test an empty, writable output directory. It uses a separate test profile. An asset import must finish before the first game launch. These are independent runs. Read both output streams, including Godot script errors. The harness uses a test loadout and suppresses mouse capture. Use a regular Operations deployment for interactive play.
 
 ```powershell
 $godot = '.\Godot_v4.7.2-stable_win64_console.exe'
 $review = 'res://tools/maps/whiteout/review.tscn'
 $out = Join-Path $env:TEMP 'whiteout-check'
-& $godot --path . --headless --fixed-fps 60 $review -- $out live shafts walk routes access
+& $godot --path . --headless --fixed-fps 60 $review -- $out live lift shafts walk hydro_stairs routes surface access
 & $godot --path . --headless --fixed-fps 60 $review -- $out live weather commission access
 & $godot --path . --headless --fixed-fps 60 $review -- $out live weather populated
 & $godot --path . --headless --fixed-fps 60 $review -- $out live weather populated haul
@@ -28,6 +28,11 @@ $out = Join-Path $env:TEMP 'whiteout-check'
 & $godot --path . --disable-vsync --resolution 1280x720 $review -- $out live weather tablet
 & $godot --path . --disable-vsync --resolution 1920x1080 $review -- $out medium short series
 & $godot --path . --disable-vsync --resolution 1920x1080 $review -- $out live weather populated dynamic medium
+& $godot --path . --disable-vsync --resolution 1920x1080 $review -- "$out/cab" cab
+& $godot --path . --disable-vsync --resolution 1920x1080 $review -- "$out/offline" cab outage night quick
+& $godot --path . --disable-vsync --resolution 1920x1080 $review -- "$out/hydro" hydro_stairs
+& $godot --path . --disable-vsync --resolution 3840x2160 $review -- "$out/fixed" short series
+& $godot --path . --disable-vsync --resolution 3840x2160 $review -- "$out/ride" live weather populated dynamic
 ```
 
 Render output names are stable for side-by-side comparisons. Separate the day, dusk, night and storm output directories when keeping multiple passes. The camera is an off-screen Godot window. Headless mode intentionally omits mesh-only detail. The layout checks use the same underlying solids in both modes.

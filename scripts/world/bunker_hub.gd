@@ -92,11 +92,8 @@ func _ready() -> void:
 	add_child(inventory_ui)
 	services.tablet_busy = func(): return player.tablet_active
 	services.stash_requested.connect(func():
-		if inventory_ui._reachable(targets.quarters):
-			close_service()
-			inventory_ui.open_grid(Profile.stash, "Stash", targets.quarters)
-		else:
-			services._say("Access your stash at the quarters."))
+		close_service()
+		inventory_ui.open("Inventory"))
 	layer.move_child(hint, -1)
 	if initial_tab != "":
 		open_service("Medical" if initial_tab == "medical" else initial_tab)
@@ -197,7 +194,7 @@ func _process(dt: float) -> void:
 		_labels_hidden = building
 		for t in targets.values():
 			(t as Node3D).visible = not building
-	hint.text = "BUNKER  |  %s  |  %s  |  Tab/I: inventory  |  Esc: menu" % [UITheme.money(Profile.currency), player.focus_prompt if player.focus_prompt != "" else "WASD: walk"]
+	hint.text = "BUNKER  |  %s  |  %s  |  Tab/I: inventory and stash  |  Esc: menu" % [UITheme.money(Profile.currency), player.focus_prompt if player.focus_prompt != "" else "WASD: walk"]
 	if save_error != "":
 		hint.text = save_error
 	if player.position.y < -10.0:

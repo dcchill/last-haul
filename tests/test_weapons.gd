@@ -87,11 +87,21 @@ func test_hd_world_and_camera_models() -> void:
 	var item := ItemStack.create("rifle_ak47")
 	var world := WeaponModels.build_stack(item)
 	var camera := WeaponModels.build_stack(item, false)
+	item.parts.erase("stock")
+	var stripped := WeaponModels.build_stack(item)
+	item.parts.stock = ItemStack.create("part_ak_stock_skeleton")
+	var custom := WeaponModels.build_stack(item)
 	WeaponModels.hd = previous
 	t.check(world.get_meta("hd", false), "HD preview remains available in the world")
+	t.check(not world.has_node("Part_stock") and not world.has_node("Part_handguard"), "no duplicate art over HD preview")
 	t.check(not camera.get_meta("hd", false), "camera can use the reviewed mesh independently")
+	t.check(camera.has_node("Part_stock") and camera.has_node("Part_handguard"), "camera uses both modular meshes")
+	t.check(not stripped.get_meta("hd", false) and not stripped.has_node("Part_stock"), "HD setting respects empty slots")
+	t.check(not custom.get_meta("hd", false) and custom.has_node("Part_stock"), "custom AK uses modular art in HD mode")
 	world.free()
 	camera.free()
+	stripped.free()
+	custom.free()
 
 func test_packed_accessory_materials() -> void:
 	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/attachments.json")).items
@@ -163,7 +173,7 @@ func test_weapon_assets_load() -> void:
 	t.eq(String(proc.get_meta("real", "")), "", "procedural fallback still builds")
 	proc.free()
 
-## The AK-47 is built by tools/weapons/ak47/build_ak47.py from separate, animatable components.
+## The supplied AK exterior has a standalone and a modular export.
 func test_ak47_parts() -> void:
 	var w := WeaponModels.build("ak47")
 	t.check(w.get_node_or_null("Trigger") is Node3D, "ak47 has a separate trigger")
@@ -176,7 +186,14 @@ func test_ak47_parts() -> void:
 			var material := mesh.surface_get_material(s) as StandardMaterial3D
 			if material != null and material.albedo_texture != null:
 				mats[material.resource_name.to_lower()] = material
-	t.check(tris >= 25000 and tris <= 30000, "ak47 tri budget (%d)" % tris)
+	t.eq(tris, 19307, "complete supplied AK exterior")
+	var assembled := WeaponModels.build_stack(ItemStack.create("rifle_ak47"), false)
+	var assembled_tris := 0
+	for mi: MeshInstance3D in assembled.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			assembled_tris += mi.mesh.surface_get_array_index_len(i) / 3
+	t.eq(assembled_tris, tris, "factory AK has no missing or duplicated groups")
+	assembled.free()
 	for name in ["bakelite", "hardwood", "blued steel"]:
 		t.check(mats.keys().any(func(material_name: String) -> bool: return material_name.contains(name)),
 			"ak47 keeps its textured %s material" % name)
@@ -187,7 +204,9 @@ func test_ak47_parts() -> void:
 	t.check(absf(sight.x) < 0.0005 and absf(muzzle.x) < 0.0005, "ak47 sights and bore are centred")
 	var action := w.get_node("Action") as Node3D
 	var knob := action.transform * _aabb(action)
-	t.check(knob.end.x > 0.02 and knob.position.x > 0.0, "ak47 charging handle is on the right")
+	# The imported Action group includes a central panel. Check the exposed
+	# asymmetry instead of requiring the entire group to lie on one side.
+	t.check(knob.end.x > 0.02 and knob.end.x > 2.0 * absf(knob.position.x), "AK animation projects to camera right")
 	var magazine := w.get_node("Mag") as Node3D
 	var mag := magazine.transform * _aabb(magazine)
 	t.check(mag.end.y < 0.02 and mag.position.y < -0.15, "ak47 magazine hangs from its seat")

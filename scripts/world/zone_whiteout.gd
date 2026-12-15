@@ -2,7 +2,7 @@ extends ZoneOutdoor
 ## Borealis owns its terrain, lighting adjustments and local navigation extent.
 const MANIFEST := preload("res://scripts/world/whiteout/manifest.gd")
 const Terrain := preload("res://scripts/world/whiteout/terrain.gd")
-const REVISION := 13
+const REVISION := 25
 const PLANS := "res://data/terrain/whiteout_plans.json"
 var plans: Dictionary
 var sectors: Array = []
@@ -20,6 +20,9 @@ var archive := preload("res://scripts/world/whiteout/archive.gd").new()
 var _stream_time := 0.0
 var _under_rock := false
 var _surface := []
+const SECTOR_REACH := 57.0
+const FITTING_REACH := 26.0
+var _lift_sectors := {}
 
 var terrain: Terrain
 const Snow := preload("res://scripts/world/whiteout/snow.gd")
@@ -85,11 +88,8 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	_env.volumetric_fog_length = 88.0
 	_env.ssao_radius = 0.8
 	_sun.directional_shadow_blend_splits = true
-	for line: Array in terrain.plan.roads.values():
-		var points := PackedVector2Array()
-		for vertex: Array in line:
-			points.append(Vector2(vertex[0],vertex[1]))
-		map_data.shapes.append({"points":points,"width":7.0,"color":Color(0.35,0.32,0.28,0.8),"filled":false,"road":true})
+	_chart_routes(terrain.plan.walks,2.8,Color(.81,.72,.52,.74))
+	_chart_routes(terrain.plan.roads,7.0,Color(.35,.32,.28,.8))
 	for title: String in terrain.plan.exits:
 		if title == "Cable Car":
 			continue
@@ -105,6 +105,38 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	for b in survey.catalogue.values():
 		if b.level=="":
 			_surface.append(b)
+	if lift.powered and DisplayServer.get_name() != "headless":
+		_prepare_landings()
+
+# Unlabelled surface routes share the FIELD OS Roads toggle. Leave plans
+# and discoveries to the survey system.
+func _chart_routes(lines: Dictionary, width: float, color: Color) -> void:
+	for line: Array in lines.values():
+		var points := PackedVector2Array()
+		for vertex: Array in line:
+			points.append(Vector2(vertex[0],vertex[1]))
+		map_data.shapes.append({"points":points,"width":width,"color":color,"filled":false,"road":true})
+
+# A through ride can cross three visibility boundaries. Prepare the geometry
+# in sight of the car once during deployment. Only the camera changes which
+# levels are visible, including when the car is called from another floor.
+func _prepare_landings() -> void:
+	const CAR_RADIUS := 3.0
+	for sector in sectors:
+		var p: Vector3 = sector.to_local(lift.global_position)
+		var pos := Vector2(p.x,p.z)
+		var rect: Rect2 = sector.footprint
+		if pos.distance_to(pos.clamp(rect.position,rect.end)) > SECTOR_REACH+CAR_RADIUS:
+			continue
+		_lift_sectors[sector] = true
+		sector.visible = false
+		sector.load_visuals()
+		if rect.grow(FITTING_REACH+CAR_RADIUS).has_point(pos):
+			fitout.show_fittings(sector)
+			sector.fittings.visible = false
+	var hall := get_node("D01")
+	fitout.show_fittings(hall)
+	hall.fittings.visible = false
 
 func update_visited(pos: Vector3) -> void:
 	survey.record(pos)
@@ -154,9 +186,9 @@ func stream_at(point: Vector3, immediate := false) -> void:
 		var dz := maxf(0,absf(p.z)-sector.footprint.size.y*.5)
 		var dist := Vector2(dx,dz).length()
 		var shaft: bool = sector.decks[0].has("risers") and dist < 10 and p.y > -2 and p.y < sector.decks[0].risers[0][3]+5
-		var near: bool = shaft or (covered and dist < 57 and dy < 5.8)
+		var near: bool = shaft or (covered and dist < SECTOR_REACH and dy < 5.8)
 		sector.visible = near
-		if not shaft and (dist > 68 or dy > 13):
+		if not shaft and (dist > 68 or dy > 13) and not _lift_sectors.has(sector):
 			sector.unload_visuals()
 		elif not sector.scenery and near:
 			if immediate:
@@ -167,7 +199,7 @@ func stream_at(point: Vector3, immediate := false) -> void:
 	if DisplayServer.get_name()!="headless":
 		for block in survey.catalogue.values():
 			var local: Vector3 = block.to_local(point)
-			var see: bool = block.visible and block.footprint.grow(26.0).has_point(Vector2(local.x,local.z))
+			var see: bool = block.visible and block.footprint.grow(FITTING_REACH).has_point(Vector2(local.x,local.z))
 			if see and not block.fittings:
 				fitout.show_fittings(block)
 			if block.fittings:
@@ -230,7 +262,7 @@ func local_weather(raid: Raid) -> String:
 	var t := air.air_c
 	var value := "Warm" if t>21 else ("Cool" if t>8 else ("Cold" if t>0 else ("Freezing" if t> -20 else "Extreme cold")))
 	if raid.player.loadout.count_item("wo_probe")>0:
-		value = "%.1f °C" % t
+		value = "%.1f Â°C" % t
 	var sky: String = ["Clear","Overcast","Light snow","Heavy snow","Whiteout"][clampi(roundi(raid.thermal.state.severity),0,4)]
 	return "%s  /  %s" % [sky,value]
 

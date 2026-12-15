@@ -1,6 +1,6 @@
 # Survey, earthworks and rendering
 
-[Explore the terrain and civil schedule](Atlas.html) · [Original sample statistics, hashes and shortlist](survey.json) · [Grade and pad measurements](grading.json) · [Programme by floor](Schedule.md)
+[Pedestrian routes and updated grades](Footways.md) · [Original terrain atlas](Atlas.html) · [Original sample statistics, hashes and shortlist](survey.json) · [Initial grade and pad measurements](grading.json) · [Programme by floor](Schedule.md)
 
 ## Survey and siting
 
@@ -17,11 +17,11 @@ Overlap checks compared all 12 duplicate columns or rows on facing edges. The la
 | Deployment and backdrop | 1,200 × 1,200 m inside a 20 × 20 km mosaic. 398.56 km² is scenery only |
 | Playable source | 2,839.070–3,099.811 m. Original span 260.741 m. Scaled span 239.882 m |
 | Survey slope | Under 8° 25.60%, 8–15° 24.80%, 15–25° 20.96%, 25–35° 19.19%, 35–42° 8.33%, 42° and above 1.12%. Central differences at one metre |
-| After works | −0.64 to 247.00 m. 27.67% of the playable vertices change by more than 25 cm including margins, roads, aprons and water |
+| Initial works | −0.64 to 247.00 m. Before the pedestrian pass, 27.67% of the playable vertices changed by more than 25 cm including margins, roads, aprons and water |
 | Reservoir | 19,844 m² sampled at y = 7 m, above the transverse sill site near z = −194. Walkable and permanent. H01 is downstream to the north |
-| Roads | 4,662.8 m designed length. Largest segment grade 14.86% on the steep service climb. The staff loop peaks at 6.61%. Distances include the last section covered by a rockfall |
+| Initial roads | 4,662.8 m designed length. Largest segment grade 14.86% on the steep service climb. The staff loop peaks at 6.61%. Distances include the last section covered by a rockfall |
 
-Road grades are centreline design values. They do not measure the finished edges of junctions. The colour atlas shows planned roads and site labels. It is a production aid and must never be used to reveal undiscovered information on FIELD OS.
+The [current footways and roads](Footways.md) supersede these initial alignments. Road grades are centreline design values. They do not measure the finished edges of junctions. The colour atlas shows planned roads and site labels. It is a production aid and must never be used to reveal undiscovered information on FIELD OS.
 
 ## Architecture and movement
 
@@ -40,6 +40,7 @@ $work = Join-Path $env:TEMP 'whiteout-survey'
 python tools/maps/whiteout/survey.py "$HOME/Downloads" $work
 python tools/maps/whiteout/build.py $work
 python tools/maps/whiteout/atlas.py $work
+godot --headless --path . --script res://tools/maps/whiteout/chart.gd
 ```
 
 ## Godot survey checkpoint

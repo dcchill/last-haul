@@ -1,4 +1,5 @@
 extends Node
+const Elevations := preload("res://tools/maps/whiteout/elevations.gd")
 ## Fixed survey views. Optional arguments after the output folder are low, fog,
 ## dusk, night, plain and live. With --headless, verify the physics surface.
 const VIEWS := {
@@ -68,9 +69,13 @@ func review() -> void:
 	if args.has("weather"):
 		cond["climate_forced"] = true
 	else:
-		cond.merge({"time":"day","weather":"fog" if args.has("fog") else "clear","climate":{}}, true)
+		# The tablet HUD expects a named climate whenever this key exists.
+		cond.erase("climate")
+		cond.merge({"time":"day","weather":"fog" if args.has("fog") else "clear"}, true)
 	if args.has("lift") or args.has("dynamic"):
 		cond.facility.lift = true
+	if args.has("cab"):
+		cond.facility.lift = not args.has("outage")
 	var start := Time.get_ticks_msec()
 	if args.has("live"):
 		cond["whiteout_clear"] = not args.has("populated")
@@ -86,6 +91,7 @@ func review() -> void:
 			get_tree().quit(2)
 			return
 		zone = raid.zone
+		print("RAID ready ms ",Time.get_ticks_msec()-start)
 		print("NAV ms ", raid.nav_ms, " polygons ",raid.nav_polygon_count())
 		var map := raid.get_world_3d().navigation_map
 		var synced := 0
@@ -130,12 +136,19 @@ func review() -> void:
 			failures += preload("res://tools/maps/whiteout/traverse.gd").new().shafts(raid)
 		if args.has("walk"):
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().walk(raid)
+		if args.has("hydro_stairs"):
+			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().hydro_stairs(raid)
+		if args.has("maintenance"):
+			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().maintenance(raid)
 		if args.has("routes"):
 			failures += preload("res://tools/maps/whiteout/traverse.gd").new().navigate(raid)
+			_check_tile_routes(raid,map)
 		if args.has("edge"):
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().perimeter(raid)
 		if args.has("surface"):
 			failures += preload("res://tools/maps/whiteout/traverse.gd").new().surface(raid)
+		if args.has("footways"):
+			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().footways(raid)
 		if args.has("haul"):
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().haul(raid)
 		if args.has("tablet") and not headless:
@@ -176,6 +189,24 @@ func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 		push_error(message)
+
+func _check_tile_routes(raid: Raid, map: RID) -> void:
+	# Exercise the queries the actors use, including seams, stacked floors
+	# and a detour via the stairs. Compare snap distance in case of ties.
+	check(raid.routes._current(map),"Stale or missing tile index")
+	var points := [Vector3(0,88.12,184),Vector3(0,72.12,184),
+		Vector3(0,64.12,184),Vector3(0,56.12,184),Vector3(-39,56.12,138)]
+	for p: Vector3 in points:
+		for x: float in [-.15,0,.15]:
+			var probe := p+Vector3(x,.42,0)
+			var full := NavigationServer3D.map_get_closest_point(map,probe)
+			var local := raid.routes.closest(map,probe)
+			check(absf(probe.distance_to(full)-probe.distance_to(local))<.01,"Tile snap mismatch at "+str(probe))
+	for i in range(1,points.size()):
+		var path := raid.routes.path(map,points[i-1],points[i])
+		check(not path.is_empty() and path[0].distance_to(points[i-1])<1.0 and path[-1].distance_to(points[i])<1.0,
+			"Indexed route missed "+str(points[i]))
+	print("TILES 15 snaps and 4 actor routes, cumulative failures ",failures)
 
 func _tablet(raid: Raid) -> void:
 	# Install the normal tablet after insertion so the off-screen preview
@@ -301,14 +332,34 @@ func _journey(raid: Raid) -> void:
 	p.velocity = Vector3.ZERO
 	for frame in 64:
 		await RenderingServer.frame_post_draw
-	check(zone.lift.request(3,p),"No departure from D01")
 	var times := []
 	var worst_delta := 0.0
+	var peak_ms := 0.0
+	var peak_y := 0.0
+	var peak_at := 0.0
+	var missed := 0
 	var last := Time.get_ticks_usec()
-	for frame in 2400:
+	var started := last
+	var surface_visible: bool = zone.terrain.visible
+	var landing = zone.get_node("B3-07")
+	var prepared: Node3D = landing.scenery
+	check(zone.lift.request(3,p),"No departure from D01")
+	print("REQUEST ms ",(Time.get_ticks_usec()-last)*.001," surface ",zone.terrain.visible)
+	check(surface_visible and zone.terrain.visible,"Destination replaced the departure view")
+	check(prepared!=null and not landing.visible,"B3 must be ready but hidden at D01")
+	_check_lift_signs("TO   B3",3,"light_amber")
+	# A fast GPU can render thousands of frames during the 17-second ride.
+	while Time.get_ticks_usec()-started < 45000000:
 		await RenderingServer.frame_post_draw
 		var now := Time.get_ticks_usec()
-		times.append((now-last)*.001)
+		var ms := (now-last)*.001
+		times.append(ms)
+		if ms > 1000.0/60.0:
+			missed += 1
+		if ms > peak_ms:
+			peak_ms = ms
+			peak_at = (now-started)*.000001
+			peak_y = zone.lift.car.global_position.y
 		last = now
 		worst_delta = maxf(worst_delta,absf(zone.lift.car.global_position.y-p.global_position.y))
 		if zone.lift.phase==0:
@@ -316,7 +367,13 @@ func _journey(raid: Raid) -> void:
 	times.sort()
 	var count := times.size()
 	print("DESCENT frames ",count," mean ",times.reduce(func(a,b):return a+b,0.0)/count," p95 ",times[int(count*.95)]," p99 ",times[int(count*.99)]," worst ",times.back()," drift ",worst_delta)
+	print("PEAK second ",peak_at," car height ",peak_y," missed 60 Hz ",missed," of ",count)
 	check(worst_delta<.14 and zone.lift.current==3 and zone.lift.phase==0,"Missed B3")
+	check(is_instance_valid(prepared) and landing.scenery==prepared and landing.visible and landing.fittings.visible,
+		"Landing rebuilt or missing at arrival")
+	_check_lift_signs("CAR   B3",3,"light_green")
+	check(zone.lift.shutters[zone.lift.gates[0]].visible_instance_count>0,"D01 shutter did not close")
+	check(zone.lift.shutters[zone.lift.gates[3]].visible_instance_count==0,"B3 shutter did not retract")
 	_save_view("arrival")
 	# A discontinuous load at the populated research junction exercises
 	# the cold cache separately from continuous descent and steady play.
@@ -332,6 +389,14 @@ func _journey(raid: Raid) -> void:
 	check(count_ai>1,"No nearby AI")
 	await measure("populated",rid)
 	print("DYNAMIC failures ",failures)
+
+func _check_lift_signs(status: String, floor_id: int, light: String) -> void:
+	check(zone.lift.indicators.size()==4 and zone.lift.rings.size()==8,"Incomplete lift controls")
+	for label in zone.lift.indicators:
+		check(label.text==status,"Incorrect lift status")
+	for ring in zone.lift.rings:
+		var active: bool = floor_id<0 or ring.get_parent().floor_id==floor_id
+		check(ring.material_override==Mats.still(light if active else "rubber"),"Incorrect lift lamp")
 
 func verify_ground() -> void:
 	var space := zone.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D
@@ -380,6 +445,25 @@ func photograph() -> void:
 	var rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid,true)
 	var views := VIEWS.duplicate()
+	if args.has("footways"):
+		views = {
+			"garage":[44,48,1.68,8,105,46],
+			"treads":[35,46,1.64,22,101,46],
+			"terminal":[35,317,1.68,2,97,322],
+			"laboratory":[-90.5,-267,1.68,-130,160,-268],
+			"distribution":[-57,112,1.68,-102,117,112],
+			"switchback":[136,82,1.68,64,78,82],
+			"staff_path":[305,98,1.68,278,13,97],
+			"exchange":[36,185,1.68,17,89,184],
+			"garage_sill":[11,46,1.68,5,108,46],
+			"turn":[149,82,1.68,135,51,72],
+			"traverse":[129,41,1.68,120,63,14],
+			"coolers":[36,178,1.68,58,87,190],
+			"control_steps":[-10,222,1.68,-32,94,222],
+			"executive":[-198,-367,1.68,-210,194,-322],
+			"substation":[325,-186,1.68,316,22,-223],
+			"shelter":[215,64,1.68,218,19,80],
+		}
 	if args.has("tracks"):
 		await tracks(cam)
 	if args.has("inside"):
@@ -395,12 +479,34 @@ func photograph() -> void:
 		views = _room_cameras()
 	if args.has("cast"):
 		views = _cast_cameras()
+	if args.has("hydro_stairs"):
+		views = {
+			"stair":[380.2,17.76,-424.2,381.6,18.12,-428.7],
+			"return":[385.35,19.76,-426.73,380.2,21.44,-426.73],
+			"upper":[380.13,21.76,-423.44,381.7,21,-428.56],
+		}
+	if args.has("cab"):
+		views = {
+			"landing":[7.4,89.76,181.5,8,89.6,186],
+			"call":[9.0,89.76,184.83,9.56,89.52,185.79],
+		}
+		if zone.lift.powered:
+			_check_lift_signs("CAR   D01",0,"light_green")
+			views["cabin"] = [8.81,89.76,186.48,8,89.53,189.55]
+			views["panel"] = [7.86,89.76,188.67,8,89.58,189.56]
+		else:
+			_check_lift_signs("OUT OF SERVICE",-1,"light_red")
+			check(not zone.lift.request(1,null) and zone.lift.openness==0,"Disabled lift accepted a call")
+	if args.has("architecture"):
+		views = Elevations.compose(zone,args)
 	for key in views:
 		if args.has("short") and key not in ["valley","approach","near","ice","B1","gamma","sd4","desk","thermal","B2"]:
 			continue
 		var a: Array = views[key]
+		if args.has("architecture"):
+			cam.fov = a[6] if a.size()>6 else 65.0
 		cam.position = Vector3(a[0],zone.terrain.height_at(a[0],a[1])+a[2],a[1])
-		if args.has("inside") or args.has("rooms") or args.has("cast"):
+		if args.has("architecture") or args.has("inside") or args.has("rooms") or args.has("cast") or args.has("cab") or args.has("hydro_stairs"):
 			cam.position = Vector3(a[0],a[1],a[2])
 		zone.stream_at(cam.position,true)
 		if args.has("storm") or args.has("heavy"):
@@ -411,7 +517,7 @@ func photograph() -> void:
 		zone.grade.snap()
 		for frame in (30 if args.has("quick") else 90):
 			await RenderingServer.frame_post_draw
-		if not args.has("quick") and key in ["valley","near","ice","B1","B2","thermal","gamma"]:
+		if not args.has("quick") and (args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
 			await measure(key,rid)
 		var img := get_viewport().get_texture().get_image()
 		check(img.save_jpg(folder.path_join(key+".jpg"),.94)==OK,"Capture failed")

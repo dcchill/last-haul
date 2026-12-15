@@ -1,4 +1,4 @@
-"""Bake the supplied FBX's game exterior. See Documentation/AssetProduction/Equipment/AK47."""
+"""Bake the supplied FBX's game exterior. See Documentation/AssetProduction/Equipment/README.md."""
 from pathlib import Path
 import sys
 
@@ -57,6 +57,28 @@ def contact(key, pos):
     return np.full(len(x), .34)
 
 
+def fit_profile(pos, normals):
+    # Bring the distant silhouette into the existing player camera crop.
+    # Keep the lower outline, rig markers and all animation transforms fixed.
+    upper = (pos[:, 0] > 450) & (pos[:, 1] > 20) & (np.abs(pos[:, 2]) < 2.1)
+    pos[upper, 1] = 20 + (pos[upper, 1] - 20) * 1.30
+    normals[upper, 1] /= 1.30
+    normals[upper] = unit(normals[upper])
+
+
+def repair_corners(pos, normals, uv, faces):
+    # A few unwrapped strips in the FBX sample the atlas corner. Project
+    # both horizontal and vertical strips onto a quiet blue-grey swatch.
+    missing = (uv == (0., 1.)).all(axis=1)
+    x, y, z = pos[missing].T
+    uv[missing, 0] = (880 + (x % 160) * .25) / SIZE
+    uv[missing, 1] = (1064 + (y + z) * .85) / SIZE
+    # Recover a missing split normal from its own incident triangles.
+    for i in np.flatnonzero(np.linalg.norm(normals, axis=1) < .5):
+        a, b, c = pos[faces[(faces == i).any(axis=1)]].transpose(1, 0, 2)
+        normals[i] = unit(np.cross(b-a, c-a).sum(axis=0))
+
+
 def surface(parts, family):
     verts, indices, masks = [], [], []
     count = 0
@@ -73,9 +95,12 @@ def surface(parts, family):
     x = np.interp(v[:, 0], tx, sx)
     pos = np.column_stack((x, (v[:, 2]-.45546)*450, -v[:, 1]*450))
     normals = unit(v[:, [3, 5, 4]]*[1, 1, -1])
+    fit_profile(pos, normals)
     uv = v[:, 6:8]*[1, -1]+[0, 1]
     c = np.concatenate(masks)
-    return pos, normals, uv, np.column_stack((c*.35, (1-c)*.24)), np.ones_like(pos), np.vstack(indices)
+    faces = np.vstack(indices)
+    repair_corners(pos, normals, uv, faces)
+    return pos, normals, uv, np.column_stack((c*.35, (1-c)*.24)), np.ones_like(pos), faces
 
 
 def wear_fields(meshes):
@@ -158,7 +183,14 @@ def build(src, textures, dest):
         label = {'fa157':'Reddish lacquered hardwood', 'gp':'Reddish lacquered hardwood',
                  'g':'Reddish lacquered hardwood', 'pl':'Mottled brown Bakelite',
                  'heel':'Recessed charcoal steel', 's':'Rubbed blued steel'}.get(key, 'Blued steel')
-        palette[label] = (label, '', (1., 1., 1.), 1.)
+        # The end trim shares the timber UVs. Suppress the red stain there,
+        # keeping the worn edges and grain visible under the darker finish.
+        gain, roughness = {
+            'Recessed charcoal steel': ((.13, .33, .52), .89),
+            'Reddish lacquered hardwood': ((1., .94, .86), .90),
+            'Mottled brown Bakelite': ((.68, .60, .54), .95),
+        }.get(label, ((1., 1., 1.), 1.))
+        palette[label] = (label, '', gain, roughness)
         art.layers[key].append((label, mesh, key, 1))
     moving = {'Magazine_Geometry':['magzin'], 'ChargingHandle_Geometry':['su'],
               'Trigger_Geometry':['gohLow_Poly']}

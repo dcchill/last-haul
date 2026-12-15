@@ -22,7 +22,7 @@ float hash2(vec2 v){
 }
 
 void fragment(){
-	vec2 uv = abs(n.x) > .5 ? p.zy : p.xy;
+	vec2 uv = abs(n.y) > .65 ? p.xz : (abs(n.x) > .5 ? p.zy : p.xy);
 	float outboard = step(.9,max(abs(p.x)/extent.x,abs(p.z)/extent.y)) * step(.1,dot(n.xz,p.xz));
 	vec2 panel = uv/vec2(2.55,pitch*.5);
 	vec2 f = fract(panel);
@@ -42,7 +42,8 @@ void fragment(){
 	vec3 col = tint*(.86+.21*hash2(floor(panel)+site.xz));
 	col *= clamp(.38+.63*stone+.37*patina+.24*pores,.52,1.48);
 	col *= 1.-.44*seams-.34*tie;
-	col *= 1.-.35*waterline-.32*runoff*outboard;
+	col *= 1.-.43*waterline-.42*runoff*outboard;
+	col *= 1.-.18*smoothstep(.43,.69,rain)*smoothstep(.06,.62,f.y)*outboard;
 	col += vec3(.032,.012,.002)*outboard*runoff;
 	ALBEDO = col;
 	ROUGHNESS = .92-.20*runoff;

@@ -38,29 +38,29 @@ recipe = "hall"
 thermal_kind = "room"
 
 [node name="L2_01_Supervisor" type="Node3D" parent="."]
-position = Vector3(-3.5550, 4.000, -4.7450)
+position = Vector3(-3.5550, 4.000, -3.8850)
 script = ExtResource("2_room")
-size = Vector2(4.1500, 4.8500)
+size = Vector2(4.1500, 6.5700)
 recipe = "office_cell"
 thermal_kind = "room"
 
 [node name="L2_02_Operations" type="Node3D" parent="."]
-position = Vector3(5.5750, 4.000, -4.7450)
+position = Vector3(5.5750, 4.000, -3.8850)
 script = ExtResource("2_room")
-size = Vector2(8.1900, 4.8500)
+size = Vector2(8.1900, 6.5700)
 recipe = "office_cell"
 thermal_kind = "room"
 
 [node name="L2_03_Monitoring" type="Node3D" parent="."]
-position = Vector3(-5.5750, 4.000, 3.9050)
+position = Vector3(-5.5750, 4.000, 4.7650)
 script = ExtResource("2_room")
-size = Vector2(8.1900, 6.5300)
+size = Vector2(8.1900, 4.8100)
 recipe = "office_cell"
 thermal_kind = "room"
 
 [node name="L2_04_Dam_telemetry" type="Node3D" parent="."]
-position = Vector3(5.5750, 4.000, 3.9050)
+position = Vector3(5.5750, 4.000, 4.7650)
 script = ExtResource("2_room")
-size = Vector2(8.1900, 6.5300)
+size = Vector2(8.1900, 4.8100)
 recipe = "office_cell"
 thermal_kind = "room"

@@ -31,6 +31,11 @@ func test_rolls_have_consistent_services_and_clock() -> void:
 	t.eq(profiles.size(),4,"facility alternatives")
 	t.eq(seen.size(),5,"climate alternatives")
 
+func test_operations_and_rations_have_distinct_furniture() -> void:
+	t.eq(Program.purpose("H05","Operations"),"control","operations is a control room")
+	t.eq(Program.purpose("A01","Operations director"),"executive","the director has an executive office")
+	t.eq(Program.purpose("B1-05","Rations"),"pantry","the provisioning store still holds food")
+
 func test_schedule_and_contents() -> void:
 	var site: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Manifest.FILE))
 	var plans: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/terrain/whiteout_plans.json"))
@@ -68,3 +73,68 @@ func test_schedule_and_contents() -> void:
 	for cue in ["wo_step_wet","wo_step_dry","wo_glass","wo_pa_lockdown","wo_pa_last"]:
 		t.check(Sfx.has_cue(cue),"station sound "+cue)
 	zone.free()
+
+func test_surface_routes_match_the_baked_ground() -> void:
+	var site: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Manifest.FILE))
+	var ground := Terrain.new()
+	ground._raw = FileAccess.get_file_as_bytes(Terrain.HEIGHTS).decompress_dynamic(
+		Terrain.MASK_OFFSET+3*Terrain.N*Terrain.N,FileAccess.COMPRESSION_GZIP)
+	for code in site.sites:
+		if code != "A03": # buried shelter
+			t.check(code in site.walks,"swept approach to "+code)
+			var pad: Dictionary = site.sites[code]
+			t.check(absf(ground.height_at(pad.x,pad.z)-pad.y)<.015,"level yard "+code)
+	for label in site.walks:
+		var line: Array = site.walks[label]
+		# Probe the final collision surface too. A level road or building
+		# apron can change the grade between adjacent design stations.
+		var peak := 0.0
+		for i in range(1,line.size()):
+			var a := Vector2(line[i-1][0],line[i-1][1])
+			var b := Vector2(line[i][0],line[i][1])
+			var run := a.distance_to(b)
+			var limit := .4 if label in site.stairs else .201
+			t.check(run>0 and absf(line[i][2]-line[i-1][2])<=limit*run,"approach grade "+label)
+			var samples := ceili(run*2)
+			var last := ground.height_at(a.x,a.y)
+			for j in range(1,samples+1):
+				var at := a.lerp(b,float(j)/samples)
+				var y := ground.height_at(at.x,at.y)
+				peak = maxf(peak,absf(y-last)*samples/run)
+				last = y
+		# Beneath steel flights the recessed snow bed is not the walking surface.
+		if label not in site.stairs:
+			t.check(peak<.35,"no abrupt step on "+label)
+	for label in site.stairs:
+		var points: Array = site.stairs[label]
+		t.check(label in site.walks and points.size()>=2,"stair belongs to a walk "+label)
+		for i in points.size():
+			var p: Array = points[i]
+			var gap: float = p[2]-ground.height_at(p[0],p[1])
+			var end := i==0 or i==points.size()-1
+			t.check(absf(gap-(0.0 if end else .24))<.015,"stair bed and landings "+label)
+			if i>0:
+				var prev: Array = points[i-1]
+				var run := Vector2(p[0]-prev[0],p[1]-prev[1]).length()
+				var rise: float = p[2]-prev[2]
+				t.check(run>0 and rise>=0 and rise<=run*.4,"walkable grade "+label)
+	ground.free()
+
+func test_stairs_meet_the_next_slab() -> void:
+	var plans: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/terrain/whiteout_plans.json"))
+	for code in plans:
+		var floors: Array = plans[code]
+		for i in floors.size():
+			for stair in floors[i].stairs:
+				# The upper floor overlaps the ramp by 2 cm at the sill.
+				# A shifted corridor must never cap the return flight.
+				var foot := Vector2(stair[0]+1,stair[1]+.025*stair[2])
+				var turn := Vector2(foot.x,stair[1]+stair[4]*stair[2])
+				var clear := false
+				if i+1 < floors.size():
+					for cut in floors[i+1].cuts:
+						var opening := Rect2(cut[0],cut[1],cut[2]-cut[0],cut[3]-cut[1])
+						if opening.has_point(foot) and opening.has_point(turn):
+							clear = true
+							break
+				t.check(clear,"%s L%d return stair has an aligned opening" % [code,i+1])
