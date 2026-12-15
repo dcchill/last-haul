@@ -157,7 +157,7 @@ static func _hq() -> Dictionary:
 				["fridge", "E", 0.9], _a("kitchen_counter", 145.9, 55.5, -90), _a("display_case", 141.4, 64.5, 90),
 				_w("vending", "S", 0.04, "Vending Machine", "food_supply"), _w("vending", "S", 0.09, "Vending Machine", "food_supply"), ["water_cooler", "W", 0.8],
 				_a("trash_can", 102, 52.2), _a("trash_can", 138, 70.6), _a("plant_pot", 120, 61.5), _a("shopping_cart", 137, 62, 40)]),
-				"spawns": [[["runner"], 0.6, false, Vector2(121, 62)]]}),
+				"spawns": [[["drifter"], 0.6, false, Vector2(121, 62)]]}),
 			"kitchen": _room([147, 51, 162, 65], "kitchen", {"light": "off", "floor": "tile", "mess": ["mould"], "w": [[151.0, 57.6, 157.5, 57.6, "counter"]], "f": [
 				_w("fridge", "E", 0.15, "Staff Fridge", "food_supply"), ["fridge", "E", 0.35], ["stove", "N", 0.1], ["stove", "N", 0.22], ["kitchen_counter", "N", 0.85],
 				["kitchen_counter", "S", 0.25], _a("tool_trolley", 154, 55.5, 15), _a("dining_table", 154, 60.8, 90), _w("kitchen_counter", "E", 0.8, "Cupboards", "house_kitchen"), ["trash_bags", "E", 0.6]]}),
@@ -203,7 +203,7 @@ static func _hq() -> Dictionary:
 				_s("cubicle", 109.5, 128, 180, "Cluttered Cubicle", "office_desk"), _a("cubicle", 112, 128, 180), _a("cubicle", 110, 104, 90),
 				_run("filing_cabinet", 80.0, 111.5, 80.0, 113.5, 3, 90), _w("filing_cabinet", "W", 0.9, "Team Files", "filing_drawer"),
 				_a("water_cooler", 115.8, 124), _a("copier", 108, 115, 20), _a("boxes", 90, 101.5, 15), _a("shelf_metal", 115.9, 105, -90), _a("trash_bags", 105, 132.5)]),
-				"spawns": [[["runner"], 0.55, false, Vector2(93, 111.5)], [["stalker"], 0.35, true, Vector2(106, 124)]]}),
+				"spawns": [[["drifter"], 0.55, false, Vector2(93, 111.5)], [["stalker"], 0.35, true, Vector2(106, 124)]]}),
 			"e1": _room([162, 88, 180, 103.3], "office", {"light": "off", "mess": ["papers", "mould"], "w": [[170.5, 91.0, 170.5, 97.0, "screen"]], "f": _join([
 				_desk(174.5, 94, 90, "Manager's Desk"), _pod(166, 95), _w("filing_cabinet", "S", 0.2, "HR Files", "filing_drawer"), _run("filing_cabinet", 167, 102.6, 170, 102.6, 5, 180),
 				["bookshelf", "N", 0.2], ["bookshelf", "N", 0.8], _a("sofa", 176, 101, 180), ["plant_pot", "E", 0.1]])}),
@@ -253,7 +253,7 @@ static func _hq() -> Dictionary:
 				# what the guards threw up behind the front doors
 				_a("sandbags", 133.2, 167.4, 8), _a("sandbags", 146.8, 167.4, -8), _a("filing_cabinet", 150.4, 163.2, 90), _a("ballistic_shield", 134.8, 165.2, -20),
 				_a("trash_bags", 155, 168.5, 20), _a("boxes", 121, 167.5, 40), _a("suitcase", 126, 163.5, 70), ["notice_board", "W", 0.35], ["water_cooler", "E", 0.8]]),
-				"spawns": [[["runner"], 0.5, false, Vector2(154, 164)]]}),
+				"spawns": [[["drifter"], 0.5, false, Vector2(154, 164)]]}),
 			# product gallery: exhibit cases in two rows, a briefing table at the far end
 			"gallery": _room([162, 134, 180, 171], "meeting", {"light": "off", "floor": "wood_floor", "mess": ["papers", "mould"],
 				"w": [[165.5, 146.2, 171.0, 146.2, "screen"], [171.0, 156.0, 176.5, 156.0, "screen"]], "f": _join([
@@ -309,7 +309,7 @@ static func _hq() -> Dictionary:
 				_bank(120.8, 72.8, 3), _bank(120.8, 81.4, 3), _bank(131.5, 72.8, 3), _bank(131.5, 81.4, 3), _bank(142.5, 72.8, 3),
 				_s("cubicle", 155.5, 83, 0, "Cubicle Drawers", "office_desk"), _a("debris", 156, 56, 30), _a("debris", 158.5, 60, 110), _a("shelf_metal", 154.5, 63, 35),
 				_a("copier", 156.5, 76, -90), ["water_cooler", "S", 0.3], _a("filing_cabinet", 124, 85.8), _a("boxes", 137, 65.5, 25)]),
-				"spawns": [[["runner"], 0.55, false, Vector2(126, 66)], [["runner"], 0.4, true, Vector2(152, 72.5)]]}),
+				"spawns": [[["drifter"], 0.55, false, Vector2(126, 66)], [["drifter"], 0.4, true, Vector2(152, 72.5)]]}),
 			"mid_n": _room([162, 51, 177, 69], "office", {"light": "off", "mess": ["papers", "mould"], "f": _join([
 				_desk(168, 55.5, 0, "Abandoned Desk"), _a("sofa", 168, 66.8, 180), ["bookshelf", "W", 0.2], ["bookshelf", "W", 0.3], ["filing_cabinet", "E", 0.95], _meet(169, 61.2)])}),
 			"mid_s": _room([162, 69, 177, 88], "office", {"light": "dim", "mess": ["papers"], "w": [[169.5, 73.0, 169.5, 82.0, "screen"]], "f": _join([
@@ -322,7 +322,7 @@ static func _hq() -> Dictionary:
 				"p": [Vector2(91, 100), Vector2(91, 112), Vector2(91, 124)], "w": [[82.0, 105.0, 87.0, 105.0, "screen"], [94.5, 118.0, 99.5, 118.0, "screen"]], "f": _join([
 				_bank(83.0, 93.2, 2), _bank(83.0, 99.4, 2), _bank(83.0, 119.4, 2), _bank(83.0, 126.6, 2), _bank(96.0, 93.2, 2), _bank(96.0, 108.5, 2), _bank(96.0, 122.6, 2),
 				_s("cubicle", 99, 130, 0, "Mouldered Cubicle", "office_desk"), _a("debris", 85, 111, 20), _a("debris", 87.5, 114, 75), _a("shelf_metal", 97, 107.5, 55), _a("root_growth", 81, 128.5), _a("root_growth", 85, 116, 120)]),
-				"spawns": [[["stalker"], 0.6, true, Vector2(96, 112)], [["runner"], 0.4, false, Vector2(91, 129)]]}),
+				"spawns": [[["stalker"], 0.6, true, Vector2(96, 112)], [["drifter"], 0.4, false, Vector2(91, 129)]]}),
 			"war": _room([103, 88, 117, 103], "meeting", {"light": "dim", "mess": ["papers"], "f": _join([
 				_meet(110, 96, 90), ["whiteboard", "N", 0.25], ["whiteboard", "N", 0.75], _a("control_console", 104.5, 101.5, 180), _w("filing_cabinet", "S", 0.9, "Incident Binder", "filing_drawer")])}),
 			"hub": _room([103, 103, 117, 119], "server", {"light": "red", "floor": "concrete", "mess": ["cables"], "f": _join([
@@ -346,7 +346,7 @@ static func _hq() -> Dictionary:
 				_pod(146, 159), _pod(149.5, 159), _pod(156.5, 159, "Rain-soaked Desk"), _pod(160, 159), _pod(146, 167), _pod(149.5, 167),
 				_run("shelf_metal", 168, 160, 176, 160, 4), _run("shelf_metal", 168, 165.5, 176, 165.5, 4), _a("debris", 170, 147.5, 40), _a("shelf_metal", 175.5, 147, 20),
 				["filing_cabinet", "N", 0.95], ["plant_pot", "S", 0.5]]),
-				"spawns": [[["runner"], 0.5, false, Vector2(163, 149)]]}),
+				"spawns": [[["drifter"], 0.5, false, Vector2(163, 149)]]}),
 			"se_top": _room([180, 134, 199, 150], "supply", {"light": "off", "mess": ["collapse"], "f": _join([
 				_run("shelf_metal", 184, 138, 188, 138, 3), _run("shelf_metal", 193, 139, 197, 139, 3), _run("shelf_metal", 184, 145, 187, 145, 2), _a("debris", 194, 145, 70), _w("boxes", "E", 0.9, "Stationery", "crate")])}),
 			"stair_se": _room([180, 150, 199, 171], "hall", {"light": "fluor", "lit": 0.5, "floor": "concrete", "f": [_a("bench", 183, 169.8, 180), _a("filing_cabinet", 181, 154), _a("sandbags", 195.5, 167.5, 45), _a("boxes", 183, 157, 70)]}),
@@ -480,7 +480,7 @@ static func _rd() -> Dictionary:
 				_a("shipping_container", 298, 208, 90), _a("shipping_container", 324, 202, 0), _grid("pallet_stack", Vector2(307, 209.5), Vector2(1.4, 1.2), 3, 2), _a("pallet_stack", 285, 212, 20), _a("pallet_stack", 316, 214, 55),
 				_s("crate", 309, 205, 10, "Shipping Crate", "crate"), _s("metal_crate", 284, 215.5, 0, "Parts Crate", "electronics_case"), _a("metal_crate", 297, 199, 80),
 				_a("crate", 302, 213, 30), _a("boxes", 320, 207, 30), _a("barrel", 325.5, 193), _a("barrel", 324.7, 193.6), _a("cable_spool", 308, 215.5), _a("shipping_container", 310.5, 202.5, 90), _a("pallet_stack", 289.5, 204, 30), _a("pallet_stack", 296, 201.5, 75), _a("metal_crate", 320, 214, 10), _a("crate", 291, 212.5, 50), _a("jersey", 300, 213.5, 20)]),
-				"spawns": [[["runner"], 0.6, false, Vector2(300, 198)]]}),
+				"spawns": [[["drifter"], 0.6, false, Vector2(300, 198)]]}),
 		},
 		"doors": [
 			["rd_lobby", "W", {"at": 164.0}, "wide", 4.0], ["rd_lobby", "nw_shop", {"at": 242.0}, "door"], ["rd_lobby", "review", 0.35, "door"], ["rd_lobby", "E", {"at": 171.0}, "arch", 2.4],
@@ -504,7 +504,7 @@ static func _rd() -> Dictionary:
 				"p": [Vector2(247.6, 161.5), Vector2(247.6, 181)], "w": [[238.0, 171.5, 244.0, 171.5, "screen"], [251.0, 171.5, 257.0, 171.5, "screen"]], "f": _join([
 				_pod(240, 156.5, "Engineer's Desk"), _pod(243.5, 156.5), _pod(252, 156.5), _pod(255.5, 156.5), _pod(240, 167), _pod(243.5, 167), _pod(252, 167), _pod(255.5, 167),
 				_pod(240, 177), _pod(243.5, 177), _meet(254, 178), _pod(240, 185.5), _pod(243.5, 185.5), _a("scavenger_workbench", 253, 189, 180), _a("vehicle_chassis", 255, 185, 10), ["whiteboard", "S", 0.4], ["bookshelf", "E", 0.5]]),
-				"spawns": [[["runner"], 0.45, false, Vector2(248, 172)]]}),
+				"spawns": [[["drifter"], 0.45, false, Vector2(248, 172)]]}),
 			"gal": _room([300, 152, 327, 191], "office", {"light": "off", "floor": "concrete", "mess": ["collapse", "papers"],
 				"p": [Vector2(313.5, 164), Vector2(313.5, 180)], "w": [[304.0, 161.5, 309.0, 161.5, "screen"], [316.5, 172.0, 323.0, 172.0, "screen"]], "f": _join([
 				_a("surveillance_station", 305, 153.2, 0), _a("surveillance_station", 308, 153.2, 0), _a("control_console", 319, 153.4), _a("control_console", 322, 153.4),
@@ -602,7 +602,7 @@ static func _sub() -> Dictionary:
 			_grid("generator", Vector2(66, 66), Vector2(8, 1), 5, 1), _grid("compressor_unit", Vector2(66, 90), Vector2(6, 1), 6, 1), _run("pipe_section", 63, 77.5, 69.4, 77.5, 3), _run("pipe_section", 90, 77.5, 96.4, 77.5, 3),
 			_a("pressure_vessel", 56, 76), _a("pressure_vessel", 56, 80), _a("pressure_vessel", 80, 81), _a("pressure_vessel", 81.4, 81), _a("valve_assembly", 56, 85, 90), _a("chemical_tank", 109, 68), _a("chemical_tank", 112.5, 68), _a("industrial_fan", 114, 92, -90),
 			_w("electronics_case", "W", 0.9, "Cooling Spares", "electronics_case"), _w("tool_chest", "S", 0.1, "Maintenance Chest", "tool_kit"), _a("boxes", 108, 99, 20), _a("cable_spool", 64, 99), _a("portable_generator", 94, 85, 30)]),
-			"spawns": [[["runner"], 0.6, false, Vector2(86, 78)]]}),
+			"spawns": [[["drifter"], 0.6, false, Vector2(86, 78)]]}),
 		"cool_e": _room([118, 59.1, 182, 103.5], "cooling", {"p": [Vector2(131, 80), Vector2(144, 80), Vector2(157, 80), Vector2(170, 80)], "w": [[122.0, 72.0, 139.0, 72.0, "blast"], [148.0, 73.5, 154.0, 73.5, "blast"], [136.0, 96.0, 150.0, 96.0, "low"], [163.0, 87.0, 170.0, 87.0, "low"]], "h": 6.2, "light": "service", "grid": 13.0, "lit": 0.7, "mess": ["cables"], "f": _join([
 			_grid("transformer", Vector2(128, 65), Vector2(5, 1), 4, 1), _grid("water_pump", Vector2(124, 90), Vector2(7, 1), 6, 1), _run("switchgear_cab", 154, 61, 175, 61, 8),
 			_run("switchgear_cab", 157, 68, 165, 68, 4), _run("pipe_section", 123, 83, 129.4, 83, 3), _run("pipe_section", 148, 84.5, 154.4, 84.5, 3), _a("battery_bank", 121, 61, 0), _a("battery_bank", 122.4, 61),
@@ -613,7 +613,7 @@ static func _sub() -> Dictionary:
 		"west_corr": _room([80.1, 103.5, 103.2, 152.1], "flooded", {"w": [[80.3, 116.0, 92.0, 116.0, "low"], [91.5, 131.0, 103.0, 131.0, "low"], [80.3, 143.0, 91.0, 143.0, "low"]], "light": "red", "grid": 22.0, "lit": 0.4, "mess": ["flood", "papers"], "f": [["pipe_section", "W", 0.12], ["pipe_section", "E", 0.42], ["barrel", "E", 0.2], ["barrel", "E", 0.23], ["boxes", "W", 0.8], ["pallet_stack", "E", 0.7], _a("metal_crate", 84, 123, 20), _a("cable_spool", 99, 138, 70), _a("shelf_metal", 81.0, 134, 90), _a("debris", 97, 110, 40), _a("sandbags", 91, 149, 0)]}),
 		"cross": _room([80.1, 152.1, 123, 173.4], "flooded", {"p": [Vector2(89, 159), Vector2(89, 168), Vector2(113, 159)], "w": [[95.0, 166.5, 102.0, 166.5, "low"]], "light": "red", "lit": 0.3, "mess": ["flood", "blood"], "f": _join([
 			_a("jersey", 98, 156, 30), _a("vehicle_chassis", 112, 168, 15), _a("barrel", 82, 170.5), _a("barrel", 82.8, 171.4), _a("debris", 106, 155.5), _a("metal_crate", 108, 162.5, 75), _a("pallet_stack", 83, 155, 10), _a("sandbags", 117, 169, 80), _a("sandbags", 117, 156, 100), _a("body_bag", 93, 171, 80), _a("shopping_cart", 105, 171, 20)]),
-			"spawns": [[["runner"], 0.6, false, Vector2(104, 163)]]}),
+			"spawns": [[["drifter"], 0.6, false, Vector2(104, 163)]]}),
 		"nook": _room([54, 152.1, 80.1, 173.4], "storage", {"w": [[72.0, 152.4, 72.0, 158.0, "screen"]], "light": "off", "mess": ["flood", "mould"], "f": _join([
 			_run("shelf_metal", 58, 154, 66, 154, 4), _run("shelf_metal", 58, 159.5, 64, 159.5, 3), _s("crate", 56.5, 168, 20, "Forgotten Crate", "crate"), _s("duffel_bag", 61, 171.5, -30, "Left Duffel", "quick_bag"),
 			_w("supply_stash", "S", 0.6, "Dead-drop Cache", "survivor_stash"), _a("mattress", 76, 170, 90), _a("bedroll", 66, 171.8), _a("improvised_heater", 69, 167), _a("makeshift_stove", 77.5, 156), _a("pallet_stack", 58, 164.5, 25), _loose("loose_med", 66, 168.5, 0.6)])}),
@@ -626,20 +626,20 @@ static func _sub() -> Dictionary:
 			_grid("pallet_stack", Vector2(47, 219), Vector2(1.4, 1.2), 2, 2), _a("pallet_stack", 52, 241, 15), _a("pallet_stack", 55, 243, 70), _a("pallet_stack", 66, 210, 30),
 			_s("high_security_container", 36, 252, 0, "Depot Sealed Crate", "high_security"), _a("military_truck", 53, 222, 80), _a("garbage_pile", 58, 236), _a("garbage_pile", 38, 211, 90), _a("garbage_pile", 47, 231, 40),
 			_a("body_bag", 50, 233.5, 30), _a("body_bag", 51.5, 234.5, 70), _a("metal_crate", 69, 232, 15), _a("barrel", 38, 246), _a("barrel", 38.8, 246.8), _a("scrap_metal_heap", 64, 237)]),
-			"spawns": [[["brute"], 0.7, true, Vector2(44, 230), "eidolon_nest"], [["runner"], 0.8, true, Vector2(60, 241), "eidolon_nest"]]}),
+			"spawns": [[["brute"], 0.7, true, Vector2(44, 230), "eidolon_nest"], [["drifter"], 0.8, true, Vector2(60, 241), "eidolon_nest"]]}),
 		"depot_e": _room([72, 198.9, 112.2, 256.5], "nest", {"p": [Vector2(86, 211), Vector2(102, 211), Vector2(88, 228), Vector2(104, 228), Vector2(86, 242), Vector2(102, 242)], "w": [[75.5, 227.0, 82.0, 227.0, "low"], [91.0, 249.0, 98.0, 249.0, "low"]], "h": 5.5, "light": "red", "grid": 25.0, "lit": 0.3, "mess": ["flood", "cables"], "f": _join([
 			_a("delivery_van", 97, 219, 80), _a("pickup_truck", 80, 236, -75), _a("military_truck", 95, 235, 8), _grid("barrel", Vector2(106, 202), Vector2(1.1, 1.1), 3, 3), _s("crate", 90, 204, 0, "Depot Crate", "crate"),
 			_run("rack_pallet", 110.5, 216, 110.5, 231, 5, 90), _run("rack_pallet", 76, 202, 83, 202, 3), _a("shipping_container", 75.5, 216, 0), _a("shipping_container", 107, 250, 90),
 			_grid("pallet_stack", Vector2(81, 218), Vector2(1.4, 1.2), 2, 2), _a("metal_crate", 94, 208, 40), _a("crate", 109, 238, 20), _a("crate", 76, 244, 65), _a("forklift", 85, 252, 90),
 			_s("crate_mil", 78, 253, 0, "Motor Pool Crate", "military_crate")]),
-			"spawns": [[["runner"], 0.7, false, Vector2(92, 228), "eidolon_nest"], [["stalker"], 0.5, true, Vector2(102, 248)]]}),
+			"spawns": [[["drifter"], 0.7, false, Vector2(92, 228), "eidolon_nest"], [["stalker"], 0.5, true, Vector2(102, 248)]]}),
 		"north_leg": _room([66.6, 256.5, 82.5, 279], "flooded", {"h": 5.0, "light": "off", "mess": ["flood"], "f": [["barrel", "W", 0.3], ["jersey", "E", 0.7], ["pallet_stack", "W", 0.75], ["metal_crate", "E", 0.25], ["pipe_section", "W", 0.55]]}),
 		"corner": _room([66.6, 279, 82.5, 294.9], "flooded", {"h": 5.0, "light": "red", "mess": ["flood"], "f": [["boxes", "W", 0.8], ["dumpster", "S", 0.5], ["barrel", "W", 0.3], ["pallet_stack", "E", 0.55], _a("sandbags", 77, 284, 45), _a("cable_spool", 70, 291)]}),
 		"ramp_w": _room([82.5, 279, 146, 294.9], "flooded", {"p": [Vector2(112, 287), Vector2(132, 287)], "h": 5.0, "light": "off", "mess": ["flood", "cables"], "f": _join([
 			_a("truck_box", 94, 290.5, 90), _a("jersey", 106, 283.5, 90), _a("jersey", 121, 290.5, 90), _a("car_burnt", 138, 283, 75), _a("pickup_truck", 89, 282, 6),
 			# the pumps that kept this leg dry until the flood took them
 			_a("water_pump", 101, 293.5), _a("water_pump", 104.5, 293.5), _a("pallet_stack", 118, 281), _a("metal_crate", 126, 281.5, 30), _a("barrel", 103, 293), _a("barrel", 103.8, 292.2), _a("debris", 142, 292), _loose("loose_ammo", 108, 282, 0.5)]),
-			"spawns": [[["runner"], 0.5, false, Vector2(116, 287)]]}),
+			"spawns": [[["drifter"], 0.5, false, Vector2(116, 287)]]}),
 		"ramp_e": _room([146, 279, 209.7, 294.9], "service", {"p": [Vector2(168, 287), Vector2(188, 287)], "w": [[199.0, 279.3, 199.0, 283.8, "blast"], [199.0, 290.2, 199.0, 294.6, "blast"]], "h": 5.0, "light": "off", "mess": ["cables"], "f": _join([
 			_a("jersey", 154, 283, 90), _a("jersey", 178, 291.5, 90), _a("car_rust", 160, 291, 100), _a("military_truck", 178, 282, 4), _a("sandbags", 196, 291, 90), _a("sandbags", 196, 283, 90),
 			_a("ammo_pallet", 205, 293), _a("searchlight", 204, 283, -90), _a("metal_crate", 150, 293, 20), _a("traffic_cone", 197, 285), _a("traffic_cone", 197.5, 289),
@@ -677,13 +677,13 @@ static func _sub() -> Dictionary:
 		# --- the north service run and east ring: flickering
 		"ne1": _room([182, 78.6, 234, 94.5], "service", {"w": [[196.0, 78.8, 196.0, 85.0, "low"], [212.0, 88.0, 212.0, 94.3, "low"], [225.0, 78.8, 225.0, 85.0, "low"]], "h": 4.4, "light": "service", "grid": 13.0, "lit": 0.6, "f": _join([_a("pipe_section", 189, 80), _a("electrical_box", 214, 79), _a("cable_spool", 229, 92), _a("water_pump", 202, 93, 180), _a("metal_crate", 218, 81, 20), _a("barrel", 232, 80), _a("shelf_metal", 186, 93.5, 180)])}),
 		"ne2": _room([234, 78.6, 286.8, 94.5], "service", {"w": [[244.0, 88.0, 244.0, 94.3, "low"], [261.0, 78.8, 261.0, 85.0, "low"], [275.0, 88.0, 275.0, 94.3, "low"]], "h": 4.4, "light": "service", "grid": 13.0, "lit": 0.5, "mess": ["cables"], "f": _join([_a("jersey", 253, 84, 20), _s("tool_chest", 270, 93, 180, "Run Locker", "tool_kit"), _a("boxes", 284, 80), _a("pipe_section", 240, 80), _a("compressor_unit", 250, 93, 180), _a("pallet_stack", 266, 80.5, 30), _a("battery_bank", 281, 93.5, 180)]),
-			"spawns": [[["runner"], 0.5, false, Vector2(262, 87)]]}),
+			"spawns": [[["drifter"], 0.5, false, Vector2(262, 87)]]}),
 		"north_down": _room([278.4, 94.5, 286.8, 152.1], "service", {"w": [[278.6, 108.0, 283.6, 108.0, "low"], [281.6, 124.0, 286.6, 124.0, "low"], [278.6, 140.0, 283.6, 140.0, "low"]], "h": 4.4, "light": "service", "grid": 14.0, "lit": 0.5, "f": [["pipe_section", "W", 0.02], ["pipe_section", "E", 0.4], ["boxes", "E", 0.72], ["electrical_box", "W", 0.42], ["barrel", "E", 0.15], ["pallet_stack", "W", 0.9], ["metal_crate", "E", 0.62]]}),
 		"junction_e": _room([272.1, 152.1, 294.3, 173.4], "service", {"p": [Vector2(277.5, 157.5), Vector2(289, 168)], "h": 4.4, "light": "service", "mess": ["papers"], "f": _join([
 			_a("jersey", 283, 159.5, 90), _s("locker", 280, 172.5, 180, "Junction Locker", "locker"), _a("sandbags", 283, 167, 0), _a("metal_crate", 290, 154.5, 35), _a("barrel", 273.5, 171.5),
 			# the junction cabinets where the run's power splits
 			_a("electrical_box", 293.7, 160, -90), _a("electrical_box", 293.7, 161, -90), _a("pipe_section", 275.2, 172.8, 0), _a("pipe_section", 278.4, 172.8, 0)]),
-			"spawns": [[["runner"], 0.5, false, Vector2(288, 166)]]}),
+			"spawns": [[["drifter"], 0.5, false, Vector2(288, 166)]]}),
 		"stair_entry": _room([290.7, 98.4, 312, 110.7], "stairwell", {"h": 7.93, "open_top": true, "light": ""}),
 		"run_a": _room([294.3, 110.7, 307.8, 152.1], "service", {"w": [[294.5, 122.0, 299.5, 122.0, "low"], [302.6, 138.0, 307.6, 138.0, "low"]], "h": 4.4, "light": "service", "grid": 14.0, "lit": 0.6, "f": [["electrical_box", "E", 0.12], ["pipe_section", "W", 0.8], ["boxes", "E", 0.9], ["metal_crate", "E", 0.45], ["barrel", "W", 0.45], _a("cable_spool", 296, 131, 90)]}),
 		"run_b": _room([294.3, 152.1, 307.8, 196.8], "service", {"w": [[294.5, 157.0, 299.5, 157.0, "low"], [302.6, 178.0, 307.6, 178.0, "low"]], "h": 4.4, "light": "service", "grid": 14.0, "lit": 0.4, "mess": ["papers"], "f": _join([
@@ -710,7 +710,7 @@ static func _sub() -> Dictionary:
 			_a("electrical_box", 227.9, 200, -90), _a("pipe_section", 190.2, 238.2, 0), _a("pipe_section", 193.4, 238.2, 0),
 			# the south door winch, dead with the rest of the lane
 			_a("electrical_box", 181.7, 220, 90), _a("pipe_section", 186.2, 226.8, 0)]),
-			"spawns": [[["runner"], 0.6, false, Vector2(202, 215)]]}),
+			"spawns": [[["drifter"], 0.6, false, Vector2(202, 215)]]}),
 		"security": _room([136.8, 196.8, 158.8, 229.5], "armory", {"w": [[139.0, 208.0, 145.0, 208.0, "screen"], [150.0, 208.0, 156.5, 208.0, "screen"], [141.0, 221.5, 146.0, 221.5, "low"]], "h": 4.4, "light": "red", "floor": "concrete", "f": [
 			_w("locker", "W", 0.45, "Weapon Lockers", "locker"), _w("locker", "W", 0.62, "Weapon Lockers", "locker"), _w("gun_safe", "W", 0.82, "Security Safe", "gun_safe"), ["weapon_rack", "E", 0.45], ["weapon_rack", "E", 0.6], ["locker", "W", 0.95],
 			_s("crate_mil", 142, 214.5, 0, "Ammo Crate", "military_crate"), _s("crate_mil", 153, 217, 90, "Ammo Crate", "military_crate"), ["ammo_pallet", "E", 0.8], _w("weapon_case", "N", 0.8, "Sidearm Case", "weapon_crate"),
@@ -724,7 +724,7 @@ static func _sub() -> Dictionary:
 		"cache_stub": _room([168, 229.5, 172, 239.4], "airlock", {"h": 4.4, "light": "off"}),
 		"lane_w": _room([112.2, 239.4, 180.9, 256.5], "flooded", {"p": [Vector2(148, 248)], "h": 4.4, "light": "red", "grid": 22.0, "lit": 0.4, "mess": ["flood"], "f": _join([
 			_a("jersey", 128, 244, 90), _a("jersey", 138, 253, 90), _a("jersey", 159, 244, 90), _a("jersey", 173.5, 253, 90), _a("barrel", 116, 255.5), _a("barrel", 116.8, 254.8), _a("boxes", 164, 255), _a("metal_crate", 122, 242, 10), _a("pallet_stack", 154, 255), _a("car_burnt", 134, 242.5, 80), _a("sandbags", 177, 242, 90)]),
-			"spawns": [[["runner"], 0.5, false, Vector2(134, 249)]]}),
+			"spawns": [[["drifter"], 0.5, false, Vector2(134, 249)]]}),
 		"lane_mid": _room([180.9, 239.4, 228.6, 256.5], "service", {"w": [[193.0, 239.6, 193.0, 244.8, "blast"], [215.0, 251.2, 215.0, 256.3, "blast"]], "h": 4.4, "light": "service", "grid": 16.0, "lit": 0.4, "f": _join([
 			_a("jersey", 187, 252, 90), _a("jersey", 202, 243, 90), _a("jersey", 224, 244, 90), _a("pallet_stack", 200, 255), _a("sandbags", 209, 252, 90), _a("metal_crate", 221, 255, 70), _a("ammo_pallet", 211, 241), _a("barrel", 184, 241),
 			# the lane's lighting circuit, tapped off the security room

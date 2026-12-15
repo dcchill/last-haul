@@ -44,9 +44,7 @@ func _ready() -> void:
 		return
 	var load_ms := Time.get_ticks_msec() - t0
 	if _args.has("no-infected"):
-		for e in _raid.infected:
-			e.queue_free()
-		_raid.infected.clear()
+		_raid.clear_infected()
 	if _args.has("clear"):
 		# Start from an empty population, so --count is the whole of it.
 		_raid.clear_scavengers()

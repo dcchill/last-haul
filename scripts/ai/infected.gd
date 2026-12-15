@@ -143,6 +143,10 @@ func _ready() -> void:
 	else:
 		set_state(S.IDLE, "idle at spawn")
 
+## Stable across a pooled representation change for Drifters.
+func contact_id() -> int:
+	return get_instance_id()
+
 func _exit_tree() -> void:
 	Stimuli.unregister(self)
 

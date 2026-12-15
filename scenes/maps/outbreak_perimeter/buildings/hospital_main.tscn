@@ -3009,7 +3009,7 @@ cull_mask = 1044479
 [node name="SpawnRunner" type="Node3D" parent="Spawns" unique_id=1048287529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -63)
 script = ExtResource("23_7xdpe")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.6
@@ -3017,7 +3017,7 @@ chance = 0.6
 [node name="SpawnRunner2" type="Node3D" parent="Spawns" unique_id=1630131499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -64)
 script = ExtResource("23_7xdpe")
-kinds = PackedStringArray("runner", "stalker")
+kinds = PackedStringArray("drifter", "stalker")
 area = "hospital"
 rest = true
 chance = 0.5
@@ -3025,7 +3025,7 @@ chance = 0.5
 [node name="SpawnRunner3" type="Node3D" parent="Spawns" unique_id=1661528940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, -80)
 script = ExtResource("23_7xdpe")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.55
@@ -3033,7 +3033,7 @@ chance = 0.55
 [node name="SpawnRunner4" type="Node3D" parent="Spawns" unique_id=1031350885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 4, -94)
 script = ExtResource("23_7xdpe")
-kinds = PackedStringArray("runner", "stalker")
+kinds = PackedStringArray("drifter", "stalker")
 area = "hospital"
 rest = true
 chance = 0.5
@@ -3041,7 +3041,7 @@ chance = 0.5
 [node name="SpawnRunner5" type="Node3D" parent="Spawns" unique_id=1853433054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.40339, 4, -93.30817)
 script = ExtResource("23_7xdpe")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.45
@@ -3049,7 +3049,7 @@ chance = 0.45
 [node name="SpawnRunner6" type="Node3D" parent="Spawns" unique_id=1048230191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 8, -80)
 script = ExtResource("23_7xdpe")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "helipad"
 patrol = PackedVector3Array(-5, 0, 0, 20, 0, -15)
 chance = 0.5

@@ -1,7 +1,7 @@
 class_name ItemDraw
 extends RefCounted
 ## Item rendering for inventory grids and slots: one item box over the whole footprint,
-## the pixelated preview, and the count or rounds in the corner. Names are shown by the
+## the studio preview, and the count or rounds in the corner. Names are shown by the
 ## examine panel and tooltips.
 
 const EDGE := 2.0 * UITheme.PX
@@ -9,7 +9,7 @@ const EDGE := 2.0 * UITheme.PX
 static func draw_item(ci: CanvasItem, s: ItemStack, r: Rect2, rot := false, hovered := false, equipped := false) -> void:
 	var d := s.def()
 	ci.draw_style_box(UITheme.slot_box("selected" if hovered else ("equipped" if equipped else "")), r)
-	var tex := ItemIcons.large(s.id) if not rot else ItemIcons.small(s.id,true)
+	var tex := ItemIcons.for_stack(s,rot)
 	if tex:
 		draw_icon(ci, tex, r)
 	else:

@@ -1,0 +1,16 @@
+LOAD ms 18405
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1280, 720) 0
+MAX ms 30.021 over16.67 42
+BENCH line fps 58.1 mean 17.21 p95 24.01 p99 28.94 cpu 2.34 gpu 16.44 calls 924 prim 660790 video 568 tex 380
+SHOT line (1280, 720) 0
+MAX ms 48.625 over16.67 21
+BENCH intake fps 61.9 mean 16.16 p95 23.78 p99 42.29 cpu 2.45 gpu 15.58 calls 1307 prim 926640 video 567 tex 380
+SHOT intake (1280, 720) 0
+MAX ms 16.736 over16.67 2
+BENCH street_east fps 66.3 mean 15.08 p95 15.87 p99 16.73 cpu 2.36 gpu 14.56 calls 1329 prim 766698 video 569 tex 382
+SHOT street_east (1280, 720) 0
+MAX ms 23.409 over16.67 150
+BENCH east_gate fps 44.8 mean 22.31 p95 23.08 p99 23.39 cpu 1.52 gpu 21.56 calls 675 prim 511430 video 568 tex 382
+SHOT east_gate (1280, 720) 0

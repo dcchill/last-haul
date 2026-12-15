@@ -292,7 +292,7 @@ static func garage(parent: Node3D) -> void:
 		for i in 3:
 			lamp(root, "Deck%dLamp%d" % [level, i], Vector3(252.0 + i * 31.0, up * (level + 1) - 0.36, 54.0), Color(0.908, 0.938, 0.808), 0.55, 12.0, "light_ceiling" if (i + level) % 3 else "light_ceiling_off", i == 1)
 	var spawns := Gen.group(root, "Spawns")
-	Gen.piece(spawns, "map_spawn", "Ground", Gen.at(Vector3(296.0, F, 53.0)), {"kinds": PackedStringArray(["runner"]), "chance": 0.65, "area": "garage"})
+	Gen.piece(spawns, "map_spawn", "Ground", Gen.at(Vector3(296.0, F, 53.0)), {"kinds": PackedStringArray(["drifter"]), "chance": 0.65, "area": "garage"})
 	Gen.piece(spawns, "map_spawn", "Upper", Gen.at(Vector3(252.0, up + F, 54.0)), {"kinds": PackedStringArray(["stalker"]), "chance": 0.45, "area": "garage"})
 	mark(s, Vector3(274.0, up + 0.55, r.end.y + 0.012), 0.85, "paint_white")
 	sign_text(root, "Name", Vector3(280.6, up + 0.56, r.end.y + 0.014), "EIDOLON PARKING", 0.62, Color(0.8, 0.82, 0.8), 90.0)

@@ -1,21 +1,104 @@
 class_name ItemIcons
 extends RefCounted
-## Pixelated item previews, baked from the item models by tools/icons/bake_item_icons.gd.
+## Transparent studio renders. Counts and condition remain live ItemDraw overlays.
 
 const DIR := "res://assets/ui/items/"
 ## Art pixels per inventory cell, and the rim kept clear inside an item's box.
-const CELL_ART := 20
+const CELL_ART := 40
 const RIM := 2
 
 static var _cache: Dictionary = {}
+static var _assemblies: Dictionary = {}
+static var _requests: Array = []
+static var _running := false
 
 static func grid_size(id: String) -> Vector2i:
 	var d := ItemDB.get_def(id)
 	return Vector2i(int(d.get("w", 1)), int(d.get("h", 1))) * CELL_ART - Vector2i.ONE * RIM * 2
 
-## The item whose art this one uses: its own unless it shares another's.
+## Legacy aliases collapse distinct modules, book volumes and packages.
 static func art_id(id: String) -> String:
-	return String(ItemDB.get_def(id).get("icon", id))
+	return id
+
+static func for_stack(s: ItemStack, rot := false) -> Texture2D:
+	var key := s.id
+	if WeaponParts.moddable(s) and _custom(s) and DisplayServer.get_name() != "headless":
+		return _assembly(s,rot)
+	if s.finish != "" and s.finish in s.def().get("part",{}).get("finishes",[]):
+		key += "__"+s.finish
+	elif WeaponModels.hd and s.id == "rifle_ak47":
+		key += "__hd"
+	var t := _tex_at(DIR+"large/"+key+".png",rot)
+	return t if t else _tex_at(DIR+"large/"+s.id+".png",rot)
+
+static func _custom(stack: ItemStack) -> bool:
+	var factory := WeaponParts.factory(stack.id)
+	if stack.parts.size() != factory.size():
+		return true
+	for slot in stack.parts:
+		var part: ItemStack = stack.parts[slot]
+		if part.id != factory.get(slot,"") or part.finish != "" or WeaponStats.depleted(part):
+			return true
+	return false
+
+## Only configurations that cannot be baked ahead enter this bounded, serial queue.
+## Update the same Texture RID so controls need no callbacks after a switch or close.
+static func _assembly(s: ItemStack, rot: bool) -> Texture2D:
+	var key := s.id + WeaponParts.signature(s) + ("#r" if rot else "")
+	if _assemblies.has(key):
+		return _assemblies[key]
+	var base := _tex_at(DIR+"large/"+s.id+".png",rot)
+	if not base:
+		return null
+	var texture := ImageTexture.create_from_image(base.get_image())
+	if _assemblies.size() >= 64:
+		var oldest = _assemblies.keys()[0]
+		_used.erase(_assemblies[oldest])
+		_assemblies.erase(oldest)
+	_assemblies[key] = texture
+	_requests.append([s,WeaponParts.signature(s),rot,texture,key])
+	if not _running:
+		_running = true
+		_render_queue.call_deferred()
+	return texture
+
+static func _render_queue() -> void:
+	var frame := Control.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.position = Vector2(-600,-600)
+	frame.size = Vector2(256,256)
+	var preview = load("res://scripts/field_os/preview.gd").new()
+	frame.add_child(preview)
+	(Engine.get_main_loop() as SceneTree).root.add_child(frame)
+	while not _requests.is_empty():
+		var job: Array = _requests.pop_front()
+		if _assemblies.get(job[4]) != job[3]:
+			continue
+		if WeaponParts.signature(job[0]) != job[1]:
+			# A rapid second change invalidated the pending view.
+			_assemblies.erase(job[4])
+			continue
+		preview.inspect(job[0])
+		preview._refresh()
+		await RenderingServer.frame_post_draw
+		var image: Image = preview.vp.get_texture().get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		var target: ImageTexture = job[3]
+		if job[2]:
+			image.rotate_90(CLOCKWISE)
+		var rect := image.get_used_rect()
+		if rect.has_area() and _assemblies.get(job[4]) == target:
+			var crop := image.get_region(rect)
+			# Keep the original draw region stable for already-submitted CanvasItems.
+			var box := Rect2i(used(target))
+			var k := minf(float(box.size.x)/rect.size.x,float(box.size.y)/rect.size.y)
+			crop.fix_alpha_edges()
+			crop.resize(maxi(1,roundi(rect.size.x*k)),maxi(1,roundi(rect.size.y*k)),Image.INTERPOLATE_LANCZOS)
+			var out := Image.create_empty(96,96,false,Image.FORMAT_RGBA8)
+			out.blit_rect(crop,Rect2i(Vector2i.ZERO,crop.get_size()),box.position+(box.size-crop.get_size())/2)
+			target.update(out)
+	frame.queue_free()
+	_running = false
 
 ## Grid preview at 1x art size, or null when it has not been baked.
 static func small(id: String, rot := false) -> Texture2D:
@@ -45,9 +128,10 @@ static func used(tex: Texture2D) -> Rect2:
 	return _used[tex]
 
 ## A small preview for lists, in a fixed-size box.
-static func rect(id: String, box := Vector2(72, 36)) -> TextureRect:
+static func rect(id: String, box := Vector2(72, 36), stack: ItemStack = null) -> TextureRect:
 	var t := TextureRect.new()
-	t.texture = large(id)
+	t.texture = for_stack(stack) if stack else large(id)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	t.custom_minimum_size = box
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul • Item review</title>
+<style>
+:root{color-scheme:dark;--ink:#e7e9db;--gold:#ebbd79;--line:#354342}
+*{box-sizing:border-box}body{background:#101719;color:var(--ink);font:16px/1.45 system-ui;margin:0 auto;max-width:1780px;padding:2vw}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{margin:.2em 0 .3em;letter-spacing:-.045em;font-size:clamp(26px,4vw,48px)}
+header small,h2,output{color:var(--gold)}small,output,code,nav{font:14px monospace}code{color:#a4babc;overflow-wrap:anywhere}
+a{color:var(--gold);text-underline-offset:4px}nav{display:flex;gap:21px;flex-wrap:wrap}
+form{position:sticky;top:0;z-index:2;background:#101719f8;padding:15px 0;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+input,select{border:1px solid #4f6261;background:#1a2426;color:var(--ink);padding:10px;font-size:15px;border-radius:5px}input{flex:1;min-width:190px}output{margin-left:auto}
+main{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,289px),1fr))}
+article{border:1px solid var(--line);border-radius:9px;overflow:hidden;max-width:520px;background:#182124}
+.picture{background-color:#222d30;display:grid;place-items:center;overflow:hidden}
+.picture span{display:block;width:280px;height:436px;background-repeat:no-repeat}
+section{padding:15px 17px}h2{font-size:19px;line-height:1.2;margin:0 0 7px}p{margin:.6em 0;color:#bccac9;font-size:14px}
+summary{cursor:pointer;font-size:14px;margin:10px 0}strong{color:#efc897;font-weight:500}
+@media(max-width:600px){form{position:static}input,select{width:100%}}
+</style>
+<header><div><small>LAST HAUL &nbsp; / &nbsp; ART REVIEW</small><h1>Field supplies & equipment</h1></div>
+<nav><a href="wear/gear-pair.jpg">Gear wear</a><a href="wear/clothes-pair.jpg">Clothing</a><a href="inspection-pair.jpg">Inspection</a><a href="display-pair.jpg">FIELD OS</a><a href="world-pair.jpg">Pickups</a><a href="equipped-pair.jpg">Equipped</a><a href="manifest.json">Manifest</a></nav></header>
+<p>Compare the studio render with the 40-pixel inventory grid, or switch to two more inspection angles and a first-person pickup. Open any image for the full sheet. Expand the treatment to see outstanding checks.</p>
+<form><input id="query" type="search" placeholder="Find an item or ID" aria-label="Find an item">
+<select id="view" aria-label="View"><option value="">Studio and grid</option><option value="angles">Turns and pickup</option></select>
+<select id="group" aria-label="Category"><option value="">All categories</option></select>
+<select id="variant" aria-label="Variant"><option value="">Base items</option><option value="*">All variants</option></select>
+<select id="state" aria-label="Treatment"><option value="">All treatments</option><option>rebuilt</option><option>materially refined</option><option>blocked</option></select>
+<output></output></form>
+<main></main>
+<script>
+const items=/*CATALOGUE*/;
+const get=id=>document.getElementById(id);
+for (const name of ['group','variant']) {
+  for (const v of [...new Set(items.map(i=>i[name]))].filter(Boolean).sort()) get(name).add(new Option(v,v));
+}
+function node(tag,parent,text) {
+  const el=document.createElement(tag);
+  parent.append(el);
+  if (text) el.textContent=text;
+  return el;
+}
+function refresh() {
+  const q=get('query').value.trim().toLowerCase(), main=document.querySelector('main');
+  main.replaceChildren();
+  for(const item of items) {
+    if(![item.key,item.name].join(' ').toLowerCase().includes(q))continue;
+    if(['group','state'].some(k=>get(k).value && get(k).value!==item[k]))continue;
+    if(get('variant').value!=='*' && item.variant!==get('variant').value) continue;
+    const a=node('article',main),link=node('a',a);
+    const turns=get('view').value==='angles', sheet=turns?item.angles:item.sheet;
+    link.className='picture';link.href=sheet;link.ariaLabel='Full sheet for '+item.name;
+    const tile=node('span',link);
+    tile.style.backgroundImage='url('+sheet+')';
+    if (turns) {
+      tile.style.width='256px';
+      tile.style.height='320px';
+      tile.style.backgroundSize='800px auto';
+      tile.style.backgroundPosition=(-8-(item.n%3)*264)+'px '+(-42-Math.floor(item.n/3)*346)+'px';
+    } else {
+      tile.style.backgroundPosition=(-20-(item.n%5)*292)+'px '+(-85-Math.floor(item.n/5)*480)+'px';
+    }
+    const section=node('section',a);
+    node('h2',section,item.name+(item.variant?' · '+item.variant:''));
+    node('code',section,item.key);
+    const details=node('details',section);
+    node('summary',details,item.group+' · '+item.state);
+    node('p',details,item.measures);
+    node('p',details,item.edits);
+    node('strong',details,item.acceptance);
+    for(const issue of item.issues)node('p',details,issue);
+  }
+  document.querySelector('output').textContent=main.childElementCount+' views';
+}
+document.querySelector('form').oninput=refresh;
+document.querySelector('form').onsubmit=e=>e.preventDefault();
+refresh();
+</script>
+</html>

@@ -81,20 +81,20 @@ const CAMP_PROPS := [
 
 ## Infected: [kinds, x, z, chance, area, patrol offsets].
 const SPAWNS := [
-	[["runner"], -268, -122, 0.7, "Heron Pond", [[0, 0], [10, 8]]],
-	[["runner", "stalker"], -338, -40, 0.6, "Heron Pond", []],
+	[["drifter"], -268, -122, 0.7, "Heron Pond", [[0, 0], [10, 8]]],
+	[["drifter", "stalker"], -338, -40, 0.6, "Heron Pond", []],
 	[["stalker"], -300, 12, 0.7, "Cypress Strand", [[0, 0], [-12, 6], [-4, 16]]],
-	[["runner"], -252, 128, 0.8, "Cypress Strand", [[0, 0], [8, 20]]],
+	[["drifter"], -252, 128, 0.8, "Cypress Strand", [[0, 0], [8, 20]]],
 	[["brute"], -283, 190, 0.5, "Cypress Strand", []],
-	[["runner"], -382, 215, 0.8, "Hunting Camp", [[0, 0], [6, 22]]],
+	[["drifter"], -382, 215, 0.8, "Hunting Camp", [[0, 0], [6, 22]]],
 	[["stalker"], -372, 330, 0.6, "Hunting Camp", []],
-	[["runner"], -230, 250, 0.7, "Mangrove Reach", [[0, 0], [18, -6]]],
-	[["runner", "stalker"], -170, 345, 0.8, "Twin Lakes", [[0, 0], [14, -12]]],
-	[["runner"], -145, 300, 0.6, "Twin Lakes", []],
+	[["drifter"], -230, 250, 0.7, "Mangrove Reach", [[0, 0], [18, -6]]],
+	[["drifter", "stalker"], -170, 345, 0.8, "Twin Lakes", [[0, 0], [14, -12]]],
+	[["drifter"], -145, 300, 0.6, "Twin Lakes", []],
 	[["stalker"], -58, 392, 0.7, "Twin Lakes", [[0, 0], [28, 6]]],
-	[["runner"], 74, 300, 0.7, "Coast Highway South", [[0, 0], [8, 34]]],
+	[["drifter"], 74, 300, 0.7, "Coast Highway South", [[0, 0], [8, 34]]],
 	[["brute"], 60, 405, 0.5, "South Hammock", []],
-	[["runner"], 160, 330, 0.7, "South Hammock", [[0, 0], [-6, 30]]],
+	[["drifter"], 160, 330, 0.7, "South Hammock", [[0, 0], [-6, 30]]],
 ]
 
 ## Southern way in.

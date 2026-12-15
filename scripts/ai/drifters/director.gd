@@ -1,0 +1,579 @@
+extends Node3D
+## One simulation per insertion. Physical callbacks are input events only.
+const Pop := preload("res://scripts/ai/drifters/population.gd")
+const Distant := preload("res://scripts/ai/drifters/distant.gd")
+const Body := preload("res://scripts/ai/drifters/proxy.gd")
+const Habitat := preload("res://scripts/ai/drifters/habitat.gd")
+const Encounters := preload("res://scripts/ai/drifters/encounters.gd")
+const Routes := preload("res://scripts/ai/drifters/routes.gd")
+var raid: Raid
+var pop: Pop
+var habitat: Habitat
+var encounters: Encounters
+var routes := Routes.new()
+var cfg: Dictionary
+var loot: Array
+var proxies := {}
+var pool := []
+var far_pool := []
+var vertical := {}
+var impulses := {}
+var oxygen := {}
+var voices: Array[AudioStreamPlayer3D] = []
+var ragdolls := 0
+var misses := 0
+var tick := 0
+var converted := 0
+var backlog := 0
+var mean := .0
+var high := .0
+var smoothed := .0
+var overloaded := false
+var forced := -1
+var frozen := false
+var step := false
+var next_voice := {}
+var next_step := {}
+var durations := PackedFloat32Array()
+var motion := PackedInt32Array()
+var _decide := 0
+var _lod_counts := [0,0,0,0]
+var _max_change := 0
+var _started := false
+var _view_changed := true
+var _last_forward := Vector3.ZERO
+var _last_fov := 0.0
+
+func begin(r: Raid) -> void:
+	raid = r
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/drifters.json"))
+	cfg = data.tuning
+	loot = data.loot
+	var zone: String = r.conditions.get("zone","perimeter")
+	habitat = Habitat.new(r,data.profiles[zone])
+	var seed_value := int(r.conditions.get("seed",1))
+	var override_count := 0
+	if OS.is_debug_build():
+		seed_value = int(r.conditions.get("drifter_seed",seed_value))
+		override_count = int(r.conditions.get("drifter_count",0))
+	pop = Pop.new(seed_value,Scavenger.NORMAL_HEALTH*.5)
+	habitat.populate(pop,Raid.POPULATION.get(r.conditions.get("population"),1.0),override_count)
+	encounters = Encounters.new(self)
+	Stimuli.register(self)
+	for n in 6:
+		var actor := _create()
+		park(actor)
+	for n in int(cfg.voices):
+		var voice := AudioStreamPlayer3D.new()
+		voice.bus = "SFX"
+		add_child(voice)
+		voices.append(voice)
+	for g: Pop.Horde in pop.groups.values():
+		if g.mode!=Pop.Mode.DORMANT:
+			habitat.migrate(g,pop.rng)
+	if OS.is_debug_build():
+		var overlay := preload("res://scripts/ai/drifters/debug.gd").new()
+		var layer := CanvasLayer.new()
+		layer.layer = 90
+		overlay.director = self
+		add_child(layer)
+		layer.add_child(overlay)
+	_started = true
+	motion.resize(4)
+	_refresh_lod(true)
+	assert(pop.conserved())
+
+func _exit_tree() -> void:
+	Stimuli.unregister(self)
+	routes.stop()
+	for actor in pool+far_pool:
+		actor.free()
+	pool.clear()
+	far_pool.clear()
+	if is_instance_valid(raid) and is_instance_valid(raid.player):
+		raid.player.grab_speed = 1
+		raid.player.crowd_push = Vector3.ZERO
+
+func hearing_mult() -> float:
+	return 1.0e9
+
+func on_stimulus(point: Vector3, radius: float, kind: String, source: Node, _distance: float) -> void:
+	encounters.emit_at(point,radius,kind,source)
+
+func _create(far := false) -> Infected:
+	var body = Distant.new() if far else Body.new()
+	body.manager = self
+	body.raid_ref = raid
+	add_child(body)
+	return body
+
+func park(body: Infected) -> void:
+	if body.slot>=0:
+		proxies.erase(body.slot)
+		vertical.erase(body.slot)
+		impulses.erase(body.slot)
+		encounters.cancel(body.slot)
+		raid.infected.erase(body)
+		for scav in raid.scavengers:
+			if is_instance_valid(scav) and scav.target==body:
+				scav.target = null
+		if raid.scav_director:
+			raid.scav_director.forget_proxy(body)
+		if raid.player.hold_target==body:
+			raid.player._cancel_hold()
+		if body._harvest_box:
+			body._harvest_box.free()
+			body._harvest_box = null
+		body.slot = -1
+		body.target = null
+	body.remove_from_group("infected")
+	remove_child(body)
+	(far_pool if body is Distant else pool).append(body)
+
+func materialize(i: int, far := false) -> Infected:
+	var body: Infected
+	var available := far_pool if far else pool
+	if available.is_empty():
+		body = _create(far)
+		misses += 1
+	else:
+		body = available.pop_back()
+		add_child(body)
+		body.add_to_group("infected")
+	body.bind(pop,i)
+	raid.infected.append(body)
+	proxies[i] = body
+	return body
+
+## Legacy callers may request a body at an authored marker. Only bind a
+## nearby initialized survivor. This is never a source of reinforcements.
+func at_marker(pos: Vector3) -> Infected:
+	var best := -1
+	var d := 9.0
+	for i in pop.pos.size():
+		if pop.group[i] and pop.pos[i].distance_squared_to(pos)<d:
+			best = i
+			d = pop.pos[i].distance_squared_to(pos)
+	if best<0:
+		return null
+	if proxies.get(best) is Distant:
+		park(proxies[best])
+	pop.lod[best] = Pop.Detail.FULL
+	pop.combat[best] = pop.now+2
+	return proxies[best] if proxies.has(best) else materialize(best)
+
+## Explicit developer cheat. Ordinary raid populations remain sealed.
+func spawn_debug_horde(count: int) -> int:
+	if not OS.is_debug_build() or count<1:
+		return 0
+	var forward := -raid.player.camera.global_basis.z
+	forward.y = 0
+	forward = forward.normalized()
+	var center: Vector3 = raid.player.global_position + forward*30.0
+	var radius := maxf(6.0, sqrt(float(count))*1.5)
+	var horde: Pop.Horde
+	var placed := 0
+	pop.sealed = false
+	for attempt in count*20:
+		var point := habitat._place(pop.rng,center,radius)
+		if not point.is_finite():
+			continue
+		if not horde:
+			horde = pop.new_group()
+		pop.add(horde,point,pop.rng.rand_weighted(PackedFloat32Array(habitat.profile.jobs)))
+		placed += 1
+		if placed==count:
+			break
+	pop.finish()
+	if horde:
+		habitat.migrate(horde,pop.rng)
+	assert(pop.conserved())
+	return placed
+
+func _refresh_lod(initial: bool) -> void:
+	var player := raid.player
+	var eye := player.global_position
+	var projected := eye + (player.vehicle.linear_velocity if player.vehicle else player.velocity)*1.3
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var forward := -cam.global_basis.z
+		_view_changed = _last_forward.dot(forward)<.995 or absf(cam.fov-_last_fov)>1
+		_last_forward = forward
+		_last_fov = cam.fov
+	var change_limit := 1 if overloaded else int(cfg.promotions)
+	var full := float(cfg.full)*(.72 if overloaded else 1.0)
+	var changes := 0
+	backlog = 0
+	_lod_counts.fill(0)
+	for i in pop.pos.size():
+		if not pop.group[i]:
+			continue
+		var p := pop.pos[i]
+		var dist := minf(p.distance_to(eye),p.distance_to(projected))
+		if pop.lod[i] and (not is_instance_valid(proxies.get(i)) or proxies[i].is_queued_for_deletion()):
+			proxies.erase(i)
+			vertical.erase(i)
+			encounters.cancel(i)
+			pop.lod[i] = 0
+		var prior := pop.lod[i]
+		# Interleave distant classification only. Recheck nearby, pending
+		# combat, rapid camera turns and zoom changes without this delay.
+		if not initial and forced<0 and not _view_changed and prior<=1 and dist>cfg.standard+12 and (i+tick)%4 and pop.combat[i]<=pop.now:
+			_lod_counts[prior] += 1
+			continue
+		var visible_now: bool = cam and cam.is_position_in_frustum(p+Vector3.UP)
+		var tier := Pop.Detail.ABSTRACT
+		if dist<full+(4 if prior==3 else 0) or (pop.combat[i]>pop.now and (dist<80 or prior>0)) or encounters.active.has(i) or encounters.grips.has(i):
+			tier = Pop.Detail.FULL
+		elif dist<cfg.standard+(9 if prior>=2 else 0) or (visible_now and cam.fov<35 and dist<180):
+			tier = Pop.Detail.STANDARD
+		elif dist<cfg.simple+(14 if prior else 0) or (visible_now and (prior or dist<cam.far)):
+			# Do not allocate through a mountain. Once in view keep the proxy
+			# until it leaves the frustum, even when its importance falls.
+			if prior or dist<cfg.simple or ((initial or (i+tick)%12==0) and encounters.clear(cam.global_position,p+Vector3.UP)):
+				tier = Pop.Detail.SIMPLE
+		if OS.is_debug_build() and forced>=0:
+			tier = forced
+		# Keep articulated bodies for fallen, injured and sleeping members.
+		var far: bool = tier==1 and not pop.injury[i] and not pop.impacts.has(i) and pop.fallen[i]<=pop.now and pop.groups[pop.group[i]].mode!=Pop.Mode.DORMANT
+		var swap: bool = prior>0 and tier>0 and (proxies[i] is Distant)!=far
+		if tier!=prior or swap:
+			if (not prior or not tier or swap) and changes>=change_limit and not initial and dist>9:
+				tier = prior
+				backlog += 1
+			else:
+				pop.lod[i] = tier
+				pop.steer_at[i] = minf(pop.steer_at[i],pop.now)
+				if prior and (swap or not tier):
+					park(proxies[i])
+					changes += 1
+				if tier and (not prior or swap):
+					materialize(i,far)
+					changes += 1
+				converted += 1
+		_lod_counts[tier] += 1
+	_max_change = maxi(changes,_max_change)
+
+func _decisions() -> void:
+	var list := pop.groups.values()
+	if list.is_empty():
+		return
+	var now := pop.now
+	for n in mini(list.size(),maxi(1,ceili(list.size()/float(24 if overloaded else 15)))):
+		_decide %= list.size()
+		var g: Pop.Horde = list[_decide]
+		_decide += 1
+		pop.decay(g)
+		encounters.see(g)
+		if g.mode==Pop.Mode.DORMANT:
+			continue
+		if g.mode==Pop.Mode.MIGRATE and (not g.goal.is_finite() or g.center.distance_squared_to(g.goal)<16):
+			habitat.migrate(g,pop.rng)
+		if g.mode==Pop.Mode.SEARCH and g.center.distance_to(g.goal)<3:
+			g.redirect(g.last_seen+Vector3.RIGHT.rotated(Vector3.UP,pop.rng.randf()*TAU)*4)
+		while g.cursor<g.route.size() and g.center.distance_squared_to(g.route[g.cursor])<6.25:
+			g.cursor += 1
+		if g.cursor>=g.route.size():
+			g.route.clear()
+			g.cursor = 0
+		if not habitat.terrain and g.route.is_empty():
+			routes.request(g,pop,raid.player.global_position)
+		if now>=next_voice.get(-g.id,0.0):
+			next_voice[-g.id] = now+pop.rng.randf_range(2.4,5.7)
+			_chorus(g)
+
+func _physics_process(dt: float) -> void:
+	if not _started or not raid.started or raid.finished or not raid.player:
+		return
+	if frozen and not step:
+		return
+	step = false
+	var start := Time.get_ticks_usec()
+	tick += 1
+	pop.now += dt
+	encounters.begin_frame()
+	if tick%12==1:
+		pop.reindex()
+		if tick%36==1:
+			var unions := pop.merges
+			pop.contacts(encounters.connected)
+			if unions!=pop.merges:
+				pop.reindex()
+		encounters.checks += 1
+	if tick%30==3:
+		encounters.abstract_scavs()
+	encounters.hear()
+	if get_tree().get_first_node_in_group(WaterBody.GROUP):
+		_water_tick(dt)
+	_decisions()
+	routes.tick(pop,habitat,1 if overloaded else int(cfg.paths))
+	_refresh_lod(false)
+	for i in pop.pos.size():
+		if not pop.group[i]:
+			continue
+		var tier := pop.lod[i]
+		var g: Pop.Horde = pop.groups[pop.group[i]]
+		if pop.steer_at[i]<=pop.now:
+			motion[tier] += 1
+			var period: float = ([1.5,.25,.1,.05] if overloaded else [.85,.15,.067,.033])[tier]
+			pop.steer_at[i] = pop.now+period-.0001
+			var point := routes.waypoint(pop,habitat,g,i,encounters)
+			pop.steer(i,point,period,float(cfg.walk)*habitat.profile.pace,cfg.run)
+			if tier==0:
+				_move_light(i,period,g)
+			elif proxies[i] is Distant:
+				var far: Distant = proxies[i]
+				var start_pos := pop.pos[i]
+				_move_light(i,period,g,true)
+				far.destination = pop.pos[i]
+				far.remaining = period
+				pop.pos[i] = start_pos
+		if tier==0:
+			continue
+		if proxies[i] is Distant:
+			proxies[i].refresh(pop,dt)
+			continue
+		var body: Body = proxies[i]
+		body.state = Infected.S.REST if g.mode==Pop.Mode.DORMANT else (Infected.S.CHASE if g.target else (Infected.S.INVESTIGATE if g.confidence>0 else Infected.S.PATROL))
+		body.awareness = g.confidence
+		body.last_known = g.last_seen
+		body.target = instance_from_id(g.target) as Node3D if g.target>0 else null
+		if pop.stun[i]>pop.now:
+			body.state = Infected.S.STAGGER
+		if tier==3:
+			if pop.pos[i].distance_squared_to(raid.player.global_position)<25 or encounters.active.has(i) or encounters.grips.has(i) or raid.scavengers.size()>0:
+				encounters.fight(i,body)
+			if not pop.group[i]:
+				continue
+			_near_sound(body,i)
+		else:
+			_move_light(i,dt,g)
+		body.walk(pop,dt,tier==3)
+		body.pose(pop,dt)
+		if OS.is_debug_build() and raid.debug_ai:
+			body.debug_label.visible = true
+			body.debug_label.text = "#%s / %s [%s] L%d %s\n%.1fm %d clusters %d hp"%[i,g.id,g.members.size(),tier,Infected.STATE_NAMES[body.state],g.extent,g.clusters.size(),int(pop.hp[i])]
+		elif body.debug_label.visible:
+			body.debug_label.hide()
+	encounters.finish_frame()
+	_corpses()
+	var cost := float(Time.get_ticks_usec()-start)
+	if durations.size()<2048:
+		durations.append(cost)
+	else:
+		durations[tick%2048] = cost
+	mean += (cost-mean)/tick
+	high = maxf(high,cost)
+	smoothed = lerpf(smoothed,cost,.06)
+	overloaded = smoothed>float(cfg.budget_us)*(.82 if overloaded else 1.0)
+
+## Stagger water sampling across half a second. Use the same breath and
+## drowning constants as the survivor without running a player condition.
+func _water_tick(dt: float) -> void:
+	var step_s := 30*dt
+	for i in range(tick%30,pop.pos.size(),30):
+		if not pop.group[i]:
+			continue
+		var height := .39 if pop.injury[i]&12 or pop.fallen[i]>pop.now else 1.59
+		var air: float = oxygen.get(i,100.0)
+		if WaterBody.submersion(get_tree(),pop.pos[i])<height:
+			if air<100:
+				oxygen[i] = minf(100,air+PlayerCondition.OXYGEN_RECOVER*step_s)
+			continue
+		oxygen[i] = maxf(0,air-100.0/PlayerCondition.BREATH_S*step_s)
+		if oxygen[i]<=0:
+			var harm := DamageInfo.new()
+			harm.kind = DamageInfo.Kind.ENVIRONMENT
+			harm.amount = PlayerCondition.DROWN_DPS*step_s
+			harm.zone = "head"
+			hurt(i,harm)
+
+func _move_light(i: int, dt: float, g: Pop.Horde, sweep := false) -> void:
+	if pop.vel[i].length_squared()<.001:
+		return
+	var old := pop.pos[i]
+	var candidate := old+pop.vel[i]*dt
+	var lift := Vector3.UP*.78
+	if not encounters.clear(old+lift,candidate+lift+pop.vel[i].normalized()*.27):
+		pop.vel[i] = pop.vel[i].rotated(Vector3.UP,1.3 if i%2 else -1.3)*.45
+		if not g.route.is_empty() and pop.now>g.retry:
+			g.route.clear()
+			g.generation += 1
+			g.retry = pop.now+.35
+		return
+	if habitat.terrain:
+		candidate = habitat.snap(candidate)
+	elif sweep or not pop.lod[i] or (tick+i)%8==0:
+		var ground := raid.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*.54,candidate-Vector3.UP*.85,1))
+		if ground.is_empty() or ground.normal.y<.66:
+			pop.vel[i] = Vector3.ZERO
+			return
+		candidate.y = ground.position.y
+	if candidate.is_finite() and absf(candidate.y-old.y)<maxf(.54,dt):
+		pop.pos[i] = candidate
+
+func interrupt(i: int, force: float) -> void:
+	encounters.cancel(i)
+	pop.combat[i] = pop.now+4
+	pop.stun[i] = pop.now+.38
+	pop.vel[i] = Vector3.ZERO
+	if force>=cfg.fall:
+		pop.fallen[i] = pop.now+2.7
+		pop.stun[i] = pop.now+.9
+
+func hurt(i: int, info: DamageInfo, multiplier := 1.0, limb := 0) -> bool:
+	if not pop.group[i]:
+		return false
+	var damage := info.amount*multiplier
+	if info.kind!=DamageInfo.Kind.ENVIRONMENT:
+		damage = PlayerCondition.absorb_vest(pop.armor.get(i),info,damage)
+	pop.hp[i] -= damage
+	if info.source==raid.player:
+		raid.stats.damage_dealt += damage
+	if limb and damage>=cfg.disable:
+		pop.injury[i] |= limb
+		if damage>=cfg.sever:
+			pop.severed[i] |= limb
+	if proxies.get(i) is Distant:
+		park(proxies[i])
+		pop.lod[i] = Pop.Detail.STANDARD
+		materialize(i)
+	var body: Body = proxies.get(i)
+	if body:
+		body.hp = pop.hp[i]
+		body.update_injury(pop)
+		body._flinch_from(info,info.zone,damage)
+	if pop.hp[i]<=0:
+		casualty(i,info)
+		return true
+	pop.combat[i] = pop.now+4
+	if damage>=cfg.disable:
+		interrupt(i,damage)
+	if info.source is Node3D and raid.is_valid_combatant(info.source) and not info.source is Infected:
+		pop.signal_at(pop.groups[pop.group[i]],info.source.global_position,1.0,info.source.get_instance_id())
+	return false
+
+func casualty(i: int, info: DamageInfo) -> void:
+	if not pop.kill(i,cfg.corpse):
+		return
+	encounters.cancel(i)
+	if proxies.get(i) is Distant:
+		park(proxies[i])
+	var body: Body = proxies.get(i)
+	if not body and info.source!=raid.player and raid.player.global_position.distance_to(pop.pos[i])>cfg.simple:
+		encounters.emit_at(pop.pos[i],16,"corpse",null)
+		return
+	_present_death(i,info,body)
+	if info.source==raid.player:
+		raid.on_infected_killed(proxies[i],info)
+	sound("infected_death",pop.pos[i],-3,35)
+	encounters.emit_at(pop.pos[i],16,"corpse",null)
+
+func _present_death(i: int, info: DamageInfo, body: Body, historical := false) -> void:
+	if not body:
+		body = materialize(i)
+	var choices: Array = loot[pop.outfit[i]]
+	var item := String(choices[pop.variant[i]%choices.size()]) if pop.variant[i]%5<=1 else ""
+	body.fall(info,not historical and ragdolls<cfg.ragdolls and pop.lod[i]==3,item,historical)
+	if body.ragdoll:
+		ragdolls += 1
+
+func _corpses() -> void:
+	for i in pop.corpses.keys():
+		var body = proxies.get(i)
+		if not is_instance_valid(body):
+			proxies.erase(i)
+			if pop.now>=pop.corpses[i]:
+				pop.corpses.erase(i)
+			elif raid.player.global_position.distance_to(pop.pos[i])<=cfg.simple:
+				_present_death(i,null,null,true)
+			continue
+		if not body.settled and pop.now>=body.settle_at:
+			if body.ragdoll:
+				ragdolls -= 1
+			body.settle()
+		if pop.now>=pop.corpses[i]:
+			park(body)
+			pop.corpses.erase(i)
+
+func sound(cue: String, point: Vector3, db: float, radius: float) -> void:
+	var ear := raid.player.global_position+Vector3.UP
+	if ear.distance_to(point)>radius*Sfx.hearing:
+		return
+	for voice in voices:
+		if voice.playing:
+			continue
+		voice.stream = Sfx.stream(cue)
+		if not voice.stream:
+			return
+		voice.global_position = point
+		voice.pitch_scale = randf_range(.76,1.04)
+		voice.volume_db = db+Sfx.gain_db(cue)-(0 if encounters.clear(ear,point) else 11)
+		voice.max_distance = radius*Sfx.hearing
+		voice.unit_size = 5.0*Sfx.hearing
+		voice.play()
+		return
+
+func vocal(i: int, alert: bool) -> void:
+	if is_instance_valid(proxies.get(i)):
+		proxies[i]._last_vocal = Time.get_ticks_msec()*.001
+	sound("runner_shriek" if alert else "runner_breath",pop.pos[i]+Vector3.UP*1.4,4 if alert else -7,70 if alert else 26)
+
+func _near_sound(body: Body, i: int) -> void:
+	if body.state==Infected.S.REST:
+		return
+	if pop.now>=next_voice.get(i,0.0):
+		next_voice[i] = pop.now+randf_range(3,8)
+		vocal(i,false)
+	if pop.vel[i].length_squared()>.3 and pop.now>=next_step.get(i,0.0):
+		next_step[i] = pop.now+randf_range(.55,.8)/maxf(1,pop.vel[i].length()*.68)
+		sound("step_grass" if habitat.terrain else "step_concrete",pop.pos[i],-11,20)
+
+func _chorus(g: Pop.Horde) -> void:
+	if g.members.size()<5 or g.mode==Pop.Mode.DORMANT:
+		return
+	var radius := minf(220,34+sqrt(g.members.size())*15)
+	var volume := minf(3,-14+log(g.members.size())*3)
+	for sub: Array in g.clusters.values():
+		var point := pop.pos[sub[0]]
+		if sub.size()>=3 and raid.player.global_position.distance_to(point)>15:
+			sound("runner_breath",point+Vector3.UP,volume,radius)
+			sound("step_grass",point,volume-3,radius*.75)
+
+func metrics() -> Dictionary:
+	var times := durations.duplicate()
+	times.sort()
+	var p95 := 0.0 if times.is_empty() else times[floori((times.size()-1)*.95)]
+	return {
+		"p95_us": p95,
+		"steers": Array(motion),
+		"rejected_regions": habitat.rejected,
+		"requested": habitat.requested,
+		"rare": habitat.rare,
+		"initial": pop.id.size(),
+		"dead": pop.dead,
+		"groups": pop.groups.size(),
+		"lod": _lod_counts,
+		"bodies": proxies.size(),
+		"pool": pool.size()+far_pool.size(),
+		"misses": misses,
+		"paths": routes.done,
+		"pending": routes.pending.size()+routes.active.size(),
+		"latency": routes.delay/maxi(1,routes.done),
+		"stale": routes.stale,
+		"voices": voices.filter(func(v):return v.playing).size(),
+		"ragdolls": ragdolls,
+		"grid": pop.cells.size(),
+		"rays": encounters.rays,
+		"tick": tick,
+		"mean_us": mean,
+		"max_us": high,
+		"recent_us": smoothed,
+		"budget": cfg.budget_us,
+		"backlog": backlog,
+		"changes": converted,
+		"peak_changes": _max_change,
+		"merges": pop.merges,
+		"splits": pop.splits,
+		"conserved": pop.conserved(),
+	}

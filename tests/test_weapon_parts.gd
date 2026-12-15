@@ -331,9 +331,7 @@ func test_firing() -> void:
 	while not r.started and Time.get_ticks_msec() - start < 60000:
 		await t.get_tree().process_frame
 	r.player.set_physics_process(false)
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	var w: PlayerWeapons = r.player.weapons
 	w.set_process(false)
 	var pull := func(ticks: int):

@@ -8,6 +8,7 @@ const TOGGLE_KEY := KEY_QUOTELEFT
 const MAX_GIVE := 999
 const USAGE := {
 	"help": "help - list commands",
+	"horde": "horde <count> - spawn Drifters ahead of the player (raid only)",
 	"godmode": "godmode [on|off] - take no damage (raid only)",
 	"noclip": "noclip [on|off] - fly through walls; jump rises, crouch sinks (raid only)",
 	"walkspeed": "walkspeed [m/s|reset] - set walk speed; other speeds scale with it (raid only)",
@@ -162,6 +163,7 @@ func run(line: String) -> String:
 	args.remove_at(0)
 	match cmd:
 		"help": return "\n".join(PackedStringArray(USAGE.values()))
+		"horde": return _horde(args)
 		"godmode", "god": return _godmode(args)
 		"noclip": return _noclip(args)
 		"walkspeed": return _walkspeed(args)
@@ -176,6 +178,15 @@ func run(line: String) -> String:
 			_log.clear()
 			return ""
 	return "Unknown command '%s'. Type help." % cmd
+
+func _horde(args: PackedStringArray) -> String:
+	if args.size()!=1 or not args[0].is_valid_int() or int(args[0])<1:
+		return USAGE.horde
+	if not is_instance_valid(Game.raid) or not is_instance_valid(Game.raid.drifters):
+		return "Needs an active raid with Drifters."
+	var requested := int(args[0])
+	var placed: int = Game.raid.drifters.spawn_debug_horde(requested)
+	return "Spawned %d of %d Drifters." % [placed, requested]
 
 ## The vehicles kept at home. Numbers are positions in `garage list`.
 func _garage(args: PackedStringArray) -> String:

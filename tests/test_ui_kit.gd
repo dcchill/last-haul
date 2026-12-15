@@ -87,9 +87,7 @@ func test_screens_release_the_player() -> void:
 	while Time.get_ticks_msec() - start < maxi(60000, OS.get_environment("LH_RAID_LOAD_TIMEOUT_MS").to_int()) and not (main.current is Raid and main.current.started):
 		await t.get_tree().process_frame
 	var r: Raid = main.current
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	var tablet = r.inventory_ui
 	for close in ["map", "pause", "inventory"]:
 		_action(tablet, "map")

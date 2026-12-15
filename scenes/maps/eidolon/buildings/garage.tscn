@@ -734,7 +734,7 @@ omni_attenuation = 1.2
 [node name="Ground" type="Node3D" parent="Spawns" unique_id=1800981526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296, 0.06, 53)
 script = ExtResource("6_hocts")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "garage"
 chance = 0.65
 

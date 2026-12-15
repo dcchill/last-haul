@@ -92,8 +92,8 @@ func test_station_footpath_and_survey_network() -> void:
 				t.check(mesh.get_surface_override_material(slot) != null, "station finish bound on "+part)
 	t.eq(zone.extractions.size(), 0, "the survey office is not an exit")
 	t.eq(zone.containers.size(), 0, "set dressing does not spawn loot")
-	t.eq(zone.enemy_spawns.size(), 0, "Woodlands remains unpopulated")
-	t.eq(raid.infected.size(), 0, "no enemies were created")
+	t.eq(zone.enemy_spawns.size(), 0, "no scene spawners needed on the terrain")
+	t.check(raid.drifters.pop.id.size()>0 and raid.drifters.pop.conserved(), "settlement Drifters use terrain heights")
 	for ins in zone.insertions:
 		var marker := zone.get_node_or_null("Survey_"+ins.id)
 		t.check(marker != null, "survey marker for "+ins.id)

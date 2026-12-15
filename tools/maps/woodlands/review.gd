@@ -39,10 +39,18 @@ func review() -> void:
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var start := Time.get_ticks_msec()
+	var inspection
+	if args.has("catalog") or args.has("survey"):
+		inspection = load("res://tools/maps/woodlands/inspection.gd").new()
+		if args.has("catalog") or args.has("count"):
+			inspection.start()
 	var raid := Raid.new()
 	raid.headless_test = not args.has("live")
 	var conditions := Raid.roll_conditions(1, [], "woodlands")
 	conditions.merge({"insertion":"woodlands_northwest","time":"day","weather":"clear","climate":{}},true)
+	if args.has("static"):
+		# Reproduce the unpopulated art baseline across population changes.
+		conditions.population = "none"
 	if args.has("live"):
 		conditions.climate = Climate.roll(1,"day")
 		conditions.climate.start_hour = 9.5
@@ -91,6 +99,11 @@ func review() -> void:
 	cam.current = true
 	var terrain: DemTerrain = raid.zone.terrain
 	var views := VIEWS.duplicate()
+	if args.has("catalog") or (args.has("survey") and args.has("count")):
+		await inspection.contact(raid.zone,cam,folder)
+		if args.has("catalog"):
+			get_tree().quit()
+			return
 	if args.has("cove"):
 		views = {
 			"bunker":[-2418,-224,1.66,-2432,-252,2.1],
@@ -192,6 +205,22 @@ func review() -> void:
 		for label in views.keys():
 			if label not in ["intake","west_edge","north_gate","south_gate","east_gate"]:
 				views.erase(label)
+	if args.has("vehicles") and args.has("cove"):
+		for label in views.keys():
+			if label not in ["mill","quarantine","town","landing","bay","intake","street_east","arcade","workshop"]:
+				views.erase(label)
+		var sites: Dictionary = load("res://tools/maps/woodlands/inspection.gd").new().views(raid.zone,["quick","static"])
+		for label in ["van","lift","tractor","hardware","barber","motor_service","industrial_sawmill","drying_yard","small_town","quarantine_zone","farmhouse"]:
+			var row: Array = sites[label]
+			# The main cove cameras use terrain-relative targets.
+			row[5] -= terrain.height_at(row[3],row[4])
+			views[label] = row
+	if args.has("repeat"):
+		for label in views.keys():
+			if label not in ["line","intake","street_east","east_gate"]:
+				views.erase(label)
+	if args.has("survey"):
+		views = inspection.views(raid.zone,args)
 	for key in views:
 		var v: Array = views[key]
 		cam.position = Vector3(v[0],terrain.height_at(v[0],v[1])+v[2],v[1])
@@ -207,8 +236,10 @@ func review() -> void:
 		else:
 			cam.look_at(Vector3(v[3],v[5]+(terrain.height_at(v[3],v[4]) if args.has("cove") else 0.0),v[4]))
 		raid.zone.grade.snap()
-		await settle(60 if args.has("cove") and args.has("quick") else (20 if not args.has("station") and key in ["verge","breach","office","understory"] else 190))
-		if key in ["road","forest","street","farm","store"] or (key == "office" and args.has("station")) or (args.has("cove") and not args.has("quick") and key != "overhead"):
+		var vehicle_timing: bool = args.has("vehicles") and key in ["van","lift","tractor","mill"]
+		var quick: bool = (args.has("cove") or args.has("survey")) and args.has("quick") and not vehicle_timing
+		await settle(60 if quick else (20 if not args.has("station") and key in ["verge","breach","office","understory"] else 190))
+		if vehicle_timing or key in ["road","forest","street","farm","store"] or (key == "office" and args.has("station")) or ((args.has("cove") or args.has("survey")) and not args.has("quick") and key != "overhead"):
 			await measure(key)
 		save(folder,key)
 		if key == "road" and args.has("motion"):

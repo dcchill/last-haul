@@ -7,7 +7,7 @@ extends MapPiece
 	set(v):
 		size = v
 		refresh()
-## HELIX exposure per second spent inside. An infected runner's hit is 3.
+## HELIX exposure per second spent inside. A Drifter scratch adds 1.5.
 @export var rate := 0.3
 
 func _preview() -> Node3D:

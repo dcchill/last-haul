@@ -15138,7 +15138,7 @@ cull_mask = 1044479
 [node name="SpawnRunner" type="Node3D" parent="Spawns" unique_id=1985464387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -115)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 patrol = PackedVector3Array(0, 0, 0, 25, 0, 0)
 chance = 0.6
@@ -15146,7 +15146,7 @@ chance = 0.6
 [node name="SpawnRunner2" type="Node3D" parent="Spawns" unique_id=1555126985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -115)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 patrol = PackedVector3Array(0, 0, 0, -25, 0, 0)
 chance = 0.6
@@ -15154,7 +15154,7 @@ chance = 0.6
 [node name="SpawnRunner3" type="Node3D" parent="Spawns" unique_id=355129920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -122)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.55
@@ -15162,7 +15162,7 @@ chance = 0.55
 [node name="SpawnRunner4" type="Node3D" parent="Spawns" unique_id=1586698724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.40812, 0, -119.97361)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.45
@@ -15170,7 +15170,7 @@ chance = 0.45
 [node name="SpawnRunner5" type="Node3D" parent="Spawns" unique_id=400366897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -108)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 patrol = PackedVector3Array(0, 0, 0, 0, 0, 24)
 chance = 0.5
@@ -15185,7 +15185,7 @@ chance = 0.4
 [node name="SpawnRunner6" type="Node3D" parent="Spawns" unique_id=337787205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 4, -115)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 patrol = PackedVector3Array(-20, 0, 0, 25, 0, 0)
 chance = 0.55
@@ -15193,7 +15193,7 @@ chance = 0.55
 [node name="SpawnRunner7" type="Node3D" parent="Spawns" unique_id=199257798]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 4, -115)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 patrol = PackedVector3Array(15, 0, 0, -25, 0, 0)
 chance = 0.55
@@ -15201,7 +15201,7 @@ chance = 0.55
 [node name="SpawnRunner8" type="Node3D" parent="Spawns" unique_id=470830258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98, 4, -122)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.5
@@ -15209,7 +15209,7 @@ chance = 0.5
 [node name="SpawnRunner9" type="Node3D" parent="Spawns" unique_id=1934981762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, 4, -121)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.5
@@ -15217,7 +15217,7 @@ chance = 0.5
 [node name="SpawnRunner10" type="Node3D" parent="Spawns" unique_id=720046385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -107)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.5
@@ -15240,7 +15240,7 @@ chance = 0.55
 [node name="SpawnStalker4" type="Node3D" parent="Spawns" unique_id=1717175477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 8, -122)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("stalker", "runner")
+kinds = PackedStringArray("stalker", "drifter")
 area = "hospital"
 rest = true
 chance = 0.5
@@ -15248,7 +15248,7 @@ chance = 0.5
 [node name="SpawnRunner11" type="Node3D" parent="Spawns" unique_id=1318775854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.4, 8, -121)
 script = ExtResource("24_i618x")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hospital"
 rest = true
 chance = 0.45

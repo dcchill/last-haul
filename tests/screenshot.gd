@@ -289,7 +289,7 @@ func _view_infected() -> void:
 	var ground := MeshKit.new()
 	ground.box("concrete", Vector3(0, -0.05, 0), Vector3(12, 0.1, 12))
 	r.add_child(ground.build_instance())
-	var kinds := ["stalker", "runner", "brute"]
+	var kinds := ["stalker", "drifter", "brute"]
 	for i in kinds.size():
 		var m := InfectedModels.build(kinds[i])
 		m.position = Vector3(-1.8 + i * 1.8, 0, 0)
@@ -302,7 +302,7 @@ func _view_infected() -> void:
 			j.knee_l.rotation_degrees.x = 25
 			j.hip_l.rotation_degrees.x = -20
 			j.shoulder_r.rotation_degrees.x = -40
-		elif kinds[i] == "runner":
+		elif kinds[i] == "drifter":
 			j.spine.rotation_degrees.x = 18
 			j.hip_l.rotation_degrees.x = -35
 			j.knee_l.rotation_degrees.x = 40
@@ -505,9 +505,7 @@ func _view_plans(spec: String) -> void:
 	add_child(r)
 	while not r.started:
 		await get_tree().process_frame
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	r.player.set_physics_process(false)
 	r.player.visible = false
 	for n in r.zone.find_children("*", "WorldEnvironment", true, false):
@@ -647,18 +645,23 @@ func _view_raid(spec: String) -> void:
 	if "f" in flags:
 		r.player.flashlight.visible = true
 	if "n" in flags:
-		for e in r.infected + r.scavengers:
-			e.queue_free()
-		r.infected.clear()
-		r.scavengers.clear()
+		r.clear_infected()
+		r.clear_scavengers()
 		r.hud.visible = false
 	if r.zone.get("grade") != null:
 		r.zone.grade.snap()
 	if "e" in flags:
 		var fwd := Vector3(-sin(r.player._yaw), 0, -cos(r.player._yaw))
-		var kinds := ["stalker", "runner", "brute"]
+		var kinds := ["stalker", "drifter", "brute"]
 		for i in 3:
-			var e := r.spawn_infected(kinds[i], r.player.global_position + fwd * (5.0 + i * 0.5) + fwd.cross(Vector3.UP) * (i - 1) * 2.2)
+			var at := r.player.global_position + fwd * (5.0 + i * 0.5) + fwd.cross(Vector3.UP) * (i - 1) * 2.2
+			if kinds[i]=="drifter":
+				var model := InfectedModels.build("drifter")
+				r.add_child(model)
+				model.global_position = at
+				model.rotation.y = r.player._yaw
+				continue
+			var e := r.spawn_infected(kinds[i], at)
 			e.set_physics_process(false)
 			e._facing = r.player._yaw
 	# z: a trained survivor's senses, weapon readout and experience feed. t: impaired sight.
@@ -897,7 +900,7 @@ func _view_ui(which: String) -> void:
 		"results":
 			main.show_screen("results", {"result": {"outcome": "extracted", "extract_name": "North Checkpoint", "duration": 742.0,
 				"found": [{"id": "val_centrifuge", "count": 1, "value": 4400}, {"id": "bio_gland", "count": 1, "value": 800}, {"id": "ammo_45", "count": 24, "value": 144}],
-				"discoveries": ["stalker_research"], "kills": {"runner": 3, "stalker": 1}, "shots": 61, "hits": 27, "damage_dealt": 640, "damage_taken": 48,
+				"discoveries": ["stalker_research"], "kills": {"drifter": 3, "stalker": 1}, "shots": 61, "hits": 27, "damage_dealt": 640, "damage_taken": 48,
 				"distance": 812.0, "health_before": 100, "health_after": 52, "infection_before": {"severity": 22, "activity": 25, "suppression": 0, "potential": 10}}})
 	for i in 30:
 		await get_tree().process_frame

@@ -51,7 +51,7 @@ static func requirements(fid: String, p) -> Array:
 		out.append({"text": "Research: " + String(u.get("research", u.discovery)), "met": p.has_discovery(String(u.discovery))})
 	for k in u.get("kills", {}):
 		var need := int(u.kills[k])
-		var have := int(p.stats.get("kills", {}).get(k, 0))
+		var have := _career_kills(p, k)
 		var label: String = String(u.get("research", "")) if not u.has("discovery") else "Field study: %d %s kills" % [need, String(k).capitalize()]
 		out.append({"text": "%s (%d/%d)" % [label, mini(have, need), need], "met": have >= need})
 	for item_id in u.get("items", {}):
@@ -73,7 +73,7 @@ static func unlock_blocker(fid: String, p) -> String:
 	if u.has("discovery") and not p.has_discovery(String(u.discovery)):
 		return "Needs research: %s" % String(u.get("research", u.discovery))
 	for k in u.get("kills", {}):
-		if int(p.stats.get("kills", {}).get(k, 0)) < int(u.kills[k]):
+		if _career_kills(p, k) < int(u.kills[k]):
 			return "Needs field study: %s" % String(u.get("research", "kill %d %s" % [int(u.kills[k]), k]))
 	for item_id in u.get("items", {}):
 		if p.stash.count_of(item_id) < int(u.items[item_id]):
@@ -128,3 +128,8 @@ static func equip(slot: int, fid: String, p) -> String:
 static func set_cap(slot: int, cap: int, p) -> void:
 	if slot >= 0 and slot < p.helix_loadout.size():
 		p.helix_loadout[slot].cap = clampi(cap, 1, HelixDB.max_tier())
+
+# Old careers may contain both keys. Read them without rewriting the save.
+static func _career_kills(p, kind: String) -> int:
+	var kills: Dictionary = p.stats.get("kills", {})
+	return int(kills.get(kind, 0)) + (int(kills.get("runner", 0)) if kind=="drifter" else 0)

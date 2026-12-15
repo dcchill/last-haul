@@ -7,19 +7,20 @@ var rng := RandomNumberGenerator.new()
 var cube := BoxMesh.new()
 var cylinder := CylinderMesh.new()
 var bulb := SphereMesh.new()
+static var census: Callable
 
 func build(terrain: DemTerrain, marker := {}) -> void:
 	name = "Station07"
 	position = terrain.OFFICE
 	rng.seed = 31415
 	cube.size = Vector3.ONE
-	cylinder.radial_segments = 9
+	cylinder.radial_segments = 18
 	cylinder.rings = 1
 	cylinder.height = 1
 	cylinder.top_radius = 1
 	cylinder.bottom_radius = 1
-	bulb.radial_segments = 8
-	bulb.rings = 5
+	bulb.radial_segments = 16
+	bulb.rings = 9
 	_finish("wall","metal_painted","aaa99b")
 	_finish("blue","metal_painted","456362")
 	_finish("frame","steel","535251",0.62)
@@ -71,7 +72,7 @@ func _finish(key: String, family: String, tint: String, metal := 0.0) -> void:
 	mat.ao_texture = mat.roughness_texture
 	mat.albedo_color = Color(tint)
 	mat.metallic = metal
-	if key in ["blue","wall","slab","amber","red","timber"]:
+	if key in ["amber","red"]:
 		mat.detail_enabled = true
 		mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 		mat.detail_mask = load("res://assets/materials/shared/wear_mask.jpg")
@@ -82,6 +83,8 @@ func _finish(key: String, family: String, tint: String, metal := 0.0) -> void:
 	materials[key] = mat
 
 func _emit(key: String, mesh: Mesh, at: Vector3, size: Vector3, basis := Basis.IDENTITY) -> void:
+	if census.is_valid():
+		census.call(self,key,mesh,Transform3D(basis.scaled_local(size),at),null)
 	if not batches.has(key):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -160,9 +163,14 @@ func _shell() -> void:
 	for i in 21:
 		_box("frame",Vector3(i*0.28-2.8,3.07,-0.22),Vector3(0.036,0.065,5.15))
 	_box("panel",Vector3(-0.74,1.1,-1.43),Vector3(0.09,2.2,1.11),true)
+	for y in [0.126,1.12,2.112]:
+		_rod("steel",Vector3(-0.787,y-0.067,-1.929),Vector3(-0.787,y+0.067,-1.929),0.024)
+	_box("steel",Vector3(-0.791,0.135,-1.43),Vector3(0.019,0.24,1.099))
+	_box("frame",Vector3(-0.797,1.019,-1.025),Vector3(0.026,0.222,0.116))
 	for y in [0.28,1.92]:
 		_box("frame",Vector3(-0.8,y,-1.43),Vector3(0.04,0.08,1.07))
 	_rod("frame",Vector3(-0.88,1,-1.03),Vector3(-0.64,1,-1.03),0.044)
+	_rod("alloy",Vector3(-0.877,1,-1.03),Vector3(-0.877,1,-1.194),0.021)
 	_box("frame",Vector3(0,2.78,-2.53),Vector3(1.55,0.16,0.23))
 	_box("light",Vector3(0,2.68,-2.53),Vector3(1.39,0.05,0.15))
 	_lamp(Vector3(0,2.48,-2.53),3.4,5.0)
@@ -225,6 +233,17 @@ func _station_finishes() -> void:
 	materials.stain = ink.duplicate()
 	materials.stain.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
+func _fixture(key: String,p: Vector3) -> void:
+	if not materials.has("sitework"):
+		materials.sitework = preload("res://scripts/world/terrain/cove_fittings.gd").acquire("sitework")
+	var part := MeshInstance3D.new()
+	part.mesh = materials.sitework.meshes[key]
+	part.position = p
+	DistanceFade.settle(part,86,10)
+	add_child(part)
+	if census.is_valid():
+		census.call(self,"sitework/"+key,part.mesh,part.transform,null)
+
 func _roadside(terrain: DemTerrain) -> void:
 	# Deliberate stagger leaves a continuous driveable lane.
 	for data in [[-7.0,-4.9,0.17],[-1.0,-9.1,-0.16],[3.1,-4.65,0.11]]:
@@ -255,7 +274,8 @@ func _roadside(terrain: DemTerrain) -> void:
 		_box("timber",p+Vector3.UP*3.98,Vector3(0.24,8.4,0.24),true)
 		_box("frame",p+Vector3.UP*7.67,Vector3(0.15,0.15,2.31))
 		for z in [-0.93,0.93]:
-			_rod("bone",p+Vector3(0,7.71,z),p+Vector3(0,7.98,z),0.074)
+			_fixture("porcelain",p+Vector3(0,7.739,z))
+			_rod("frame",p+Vector3.UP*7.04,p+Vector3(0,7.65,z),0.031)
 			if previous != Vector3.ZERO:
 				var last := previous+Vector3(0,7.94,z)
 				for i in range(1,13):
@@ -272,6 +292,11 @@ func _breach() -> void:
 	_box("rubber",drum+Vector3.UP*0.47,Vector3(0.45,0.9,0.45),true)
 	for h in [0.06,0.33,0.64,0.91]:
 		_rod("rust",drum+Vector3.UP*h,drum+Vector3.UP*(h+0.035),0.35)
+	_rod("rubber",drum+Vector3.UP*0.941,drum+Vector3.UP*0.951,0.301)
+	_rod("amber",drum+Vector3(-0.102,0.951,0),drum+Vector3(-0.145,0.996,0),0.192)
+	_rod("frame",drum+Vector3(-0.192,0.951,0.056),drum+Vector3(-0.206,1.067,0.055),0.045)
+	_box("bone",drum+Vector3(-0.33,0.5,0),Vector3(0.015,0.14,0.16))
+	_box("red",drum+Vector3(-0.341,0.553,0),Vector3(0.011,0.032,0.156))
 	for i in 16:
 		var p := drum+Vector3.UP*0.93
 		var target := Vector3(-2.53,rng.randf_range(-0.18,1.29),rng.randf_range(-1.99,0.72))
@@ -287,6 +312,18 @@ func _prop(asset: String, p: Vector3, yaw: float) -> void:
 	item.position = p
 	item.rotation.y = yaw
 	add_child(item)
+	if not materials.has("copy_library"):
+		materials.copy_library = preload("res://scripts/world/terrain/cove_fittings.gd").acquire("valley_props")
+	# Each of these eight source GLBs has one visual Body child.
+	var body := item.find_child("Body",true,false) as MeshInstance3D
+	var replacement: Array = materials.copy_library.fit(asset,body.get_aabb())
+	body.mesh = replacement[0]
+	body.transform *= replacement[1]
+	if census.is_valid():
+		var parts := []
+		for mi: MeshInstance3D in item.find_children("*","MeshInstance3D",true,false):
+			parts.append([mi.mesh,item.global_transform.affine_inverse()*mi.global_transform])
+		census.call(self,"res://assets/realism_props/"+asset+".glb",parts,item.transform,false)
 	for mi: MeshInstance3D in item.find_children("*","MeshInstance3D",true,false):
 		DistanceFade.settle(mi,46.0,8.0)
 
@@ -309,6 +346,9 @@ func _equipment(terrain: DemTerrain) -> void:
 		var y := terrain.height_at(position.x+x,position.z-2.9)-position.y
 		var p := Vector3(x,y,-2.9)
 		_box("frame",p+Vector3.UP,Vector3(0.08,2.3,0.08),true)
+		_box("trim",p+Vector3.UP*2.132,Vector3(0.108,0.056,0.108))
+		for h in [0.097,1.86]:
+			_box("steel",p+Vector3.UP*h,Vector3(0.104,0.079,0.102))
 		if i == 2:
 			break
 		for h in [0.09,1.87,2.06]:
@@ -338,6 +378,13 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 	_box("timber",Vector3(0,0.85,0),Vector3(0.17,2.48,0.17),true)
 	_box("red",Vector3(0,1.89,0),Vector3(0.18,0.14,0.18))
 	_box("frame",Vector3(0,1.43,0.12),Vector3(0.5,0.64,0.07),true)
+	_fixture("shoe",Vector3.ZERO)
+	for s in [-1,1]:
+		_box("bone",Vector3(0,1.43+s*0.294,0.155),Vector3(0.47,0.022,0.029))
+		_box("bone",Vector3(s*0.23,1.43,0.155),Vector3(0.022,0.589,0.029))
+		for t in [-1,1]:
+			var pin := Vector3(0.228*t,1.43+s*0.293,0.161)
+			_rod("frame",pin,pin+Vector3.BACK*0.016,0.009)
 	var notice := QuadMesh.new()
 	notice.size = Vector2(0.42,0.56)
 	_emit("dispatch",notice,Vector3(0,1.43,0.161),Vector3.ONE)
@@ -345,16 +392,27 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 		"woodlands_northwest":
 			# Battery repeater and whip antenna.
 			_box("blue",Vector3(-0.49,0.74,0),Vector3(0.82,1.03,0.52),true)
+			_box("rubber",Vector3(-0.49,0.748,0.259),Vector3(0.764,0.961,0.02))
+			_box("blue",Vector3(-0.49,0.748,0.269),Vector3(0.734,0.92,0.025))
+			for x in [-0.81,-0.171]:
+				_box("frame",Vector3(x,0.105,0),Vector3(0.063,0.267,0.434))
+			for h in [0.369,1.036]:
+				_rod("frame",Vector3(-0.855,h,0.291),Vector3(-0.855,h+0.107,0.291),0.017)
+			_rod("bone",Vector3(-0.216,0.639,0.303),Vector3(-0.216,0.792,0.303),0.019)
+			_rod("frame",Vector3(-0.441,1.297,0),Vector3(-0.441,1.475,0),0.076)
 			_box("frame",Vector3(-0.49,1.29,0),Vector3(0.9,0.08,0.6))
 			for i in 6:
-				_box("rubber",Vector3(-0.57,0.68+0.06*i,0.269),Vector3(0.47,0.024,0.04))
+				_box("rubber",Vector3(-0.57,0.68+0.06*i,0.29),Vector3(0.47,0.024,0.04))
 			_rod("frame",Vector3(-0.44,1.3,0),Vector3(-0.44,4.95,0),0.04)
 			for i in 4:
 				_rod("frame",Vector3(-1,3.8+i*0.28,0),Vector3(0.12,3.8+i*0.28,0),0.015)
-			_box("light",Vector3(-0.22,1.1,0.27),Vector3(0.055,0.038,0.028))
+			_box("light",Vector3(-0.22,1.1,0.29),Vector3(0.055,0.038,0.028))
 		"woodlands_northeast":
 			# Ridge weather vane and anemometer.
 			_rod("frame",Vector3.UP*2.02,Vector3.UP*5.9,0.061)
+			for y in [2.067,3.17,4.72,5.806]:
+				_rod("rubber",Vector3.UP*y,Vector3.UP*(y+0.092),0.082)
+			_rod("frame",Vector3(0,2.09,0),Vector3(0.079,2.46,0),0.026)
 			_rod("amber",Vector3(-0.55,4.8,0),Vector3(0.69,4.8,0),0.034)
 			_box("red",Vector3(-0.48,4.8,0),Vector3(0.38,0.27,0.04))
 			for i in 3:
@@ -363,6 +421,8 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 				_emit("bone",bulb,pt,Vector3(0.16,0.1,0.16))
 		"woodlands_southeast":
 			_box("blue",Vector3(-0.66,0.76,0),Vector3(1.21,0.1,0.66),true)
+			_box("frame",Vector3(-0.66,0.775,0.33),Vector3(1.21,0.03,0.019))
+			_box("frame",Vector3(-0.66,0.225,-0.234),Vector3(1.032,0.061,0.052))
 			for x in [-1.16,-0.18]:
 				_box("frame",Vector3(x,0.28,0),Vector3(0.07,0.9,0.53),true)
 			_prop("specimen_bag_tray",Vector3(-0.39,0.81,0),0.42)
@@ -370,6 +430,9 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 		"woodlands_southwest":
 			_rod("frame",Vector3.UP*1.97,Vector3.UP*2.48,0.037)
 			_box("amber",Vector3(0,2.5,0),Vector3(0.57,0.29,0.21))
+			_fixture("lit_frame",Vector3(0,2.5,0.026))
+			_rod("rubber",Vector3(0,2.43,-0.103),Vector3(0,1.669,-0.122),0.016)
+			_rod("rubber",Vector3(0,1.669,-0.122),Vector3(0.045,0.04,-0.084),0.016)
 			_box("light",Vector3(0,2.5,0.11),Vector3(0.47,0.22,0.032))
 			_lamp(Vector3(0,2.41,0.37),2.0,5.0)
 			_prop("coiled_extension_cord",Vector3(0.25,0.035,0),0.72)

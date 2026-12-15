@@ -323,7 +323,7 @@ func _ram() -> void:
 	var origin := global_position
 	for e: Node in get_tree().get_nodes_in_group("infected"):
 		var inf := e as Infected
-		if inf == null or inf.state == Infected.S.DEAD or _rammed.has(inf.get_instance_id()):
+		if inf == null or inf.state == Infected.S.DEAD or _rammed.has(inf.contact_id()):
 			continue
 		var rel := inf.global_position - origin
 		if absf(rel.y) > 1.6:
@@ -338,7 +338,7 @@ func _ram() -> void:
 		_run_down(inf, kmh, heading, r)
 
 func _run_down(inf: Infected, kmh: float, heading: Vector3, r: Dictionary) -> void:
-	_rammed[inf.get_instance_id()] = 0.8
+	_rammed[inf.contact_id()] = 0.8
 	var amount := (kmh - float(r.min_kmh) + 4.0) * float(r.damage_per_kmh) * state.mod_mult("ram_mult")
 	var info := DamageInfo.melee(amount, inf.global_position + Vector3.UP, heading, occupant if inf.raid_ref != null else null, 0.0, 0.0)
 	info.zone = "torso"

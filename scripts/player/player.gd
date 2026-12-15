@@ -77,6 +77,8 @@ var focus_prompt := ""
 ## Something too far off to use, but made out by good eyes.
 var spotted_text := ""
 var hold_target: Node = null
+var crowd_push := Vector3.ZERO
+var grab_speed := 1.0
 var hold_progress := 0.0
 var hold_time := 0.0
 
@@ -303,7 +305,7 @@ func speed_mult() -> float:
 		m = 0.5
 	if carrying_bulky():
 		m *= 0.8
-	return m * condition.speed_mult() * helix.mod("speed_mult") * EFrame.mobility(loadout)
+	return m * grab_speed * condition.speed_mult() * helix.mod("speed_mult") * EFrame.mobility(loadout)
 
 func _process(_dt: float) -> void:
 	var feet := get_global_transform_interpolated().origin

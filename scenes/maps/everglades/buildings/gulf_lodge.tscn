@@ -3870,14 +3870,14 @@ solid = false
 [node name="StoreroomSpawn" type="Node3D" parent="Spawns" unique_id=1443762299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.25, 0.06, -4.75)
 script = ExtResource("10_tujub")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "gulf_lodge"
 chance = 0.45
 
 [node name="Room2Spawn" type="Node3D" parent="Spawns" unique_id=1219647478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4976007, 0.06, 6.030607)
 script = ExtResource("10_tujub")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "gulf_lodge"
 rest = true
 chance = 0.55

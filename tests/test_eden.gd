@@ -49,10 +49,8 @@ func _raid() -> Raid:
 	var map := r.get_world_3d().navigation_map
 	while NavigationServer3D.map_get_closest_point(map, r.zone.player_spawn.origin).distance_to(r.zone.player_spawn.origin) > 2.0 and Time.get_ticks_msec() - start < 240000:
 		await t.get_tree().physics_frame
-	for e in r.infected + r.scavengers:
-		e.queue_free()
-	r.infected.clear()
-	r.scavengers.clear()
+	r.clear_infected()
+	r.clear_scavengers()
 	await t.get_tree().physics_frame
 	return r
 

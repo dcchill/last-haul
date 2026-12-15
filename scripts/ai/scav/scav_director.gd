@@ -134,7 +134,7 @@ func add_spawn(sp: Dictionary) -> int:
 		"faction": faction,
 		"coat": coat,
 		"label": String(sp.get("area", "")),
-		"max_hp": 100.0,
+		"max_hp": Scavenger.NORMAL_HEALTH,
 		"patrol": patrol,
 	}))
 	var inv := ScavInventory.roll(seed_value, weapon_id)
@@ -216,6 +216,20 @@ func _physics_process(dt: float) -> void:
 			_update_debug_labels()
 	_update_overlay()
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+## A pooled actor must lose its old observer ID before it can be reused.
+func forget_proxy(actor: Node) -> void:
+	for agent: ScavAgent in agents.values():
+		if is_instance_valid(agent) and agent._attack_node==actor:
+			agent._cease()
+			agent._sees = false
+	var key := actor.get_instance_id()
+	if node_actor.has(key):
+		var id: int = node_actor[key]
+		sim.remove_actor(id)
+		actor_nodes.erase(id)
+		node_actor.erase(key)
+		_quiet_t.erase(key)
 
 func _sync_actors(dt: float) -> void:
 	var p := raid.player

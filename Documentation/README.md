@@ -2,6 +2,8 @@
 
 **[Grounded survival realism](ArtDirection/LAST_HAUL_ART_BIBLE.md) is the approved visual direction for all future Last Haul work.** Use the [Woodlands comparison](Woodlands/compare.html) and [in-engine captures](Woodlands/README.md) as the quality reference. Adapt the treatment to the location and gameplay.
 
+The [Drifter production ledger](Drifters/README.md) tracks raid integration, asset provenance, captures, checks and outstanding performance work.
+
 ## Production documents
 
 | Document | Use it for |
@@ -13,6 +15,7 @@
 | [Performance standards](ArtDirection/PERFORMANCE_STANDARDS.md) | Target hardware, frame budgets, culling, measured baseline |
 | [Woodlands implementation](Woodlands/Fieldwork.md) | Research, project files and captured evidence |
 | [FIELD OS](FieldOS/README.md) | Physical tablet controls, integration contracts, captures and validation |
+| [Loot and inventory art](Loot/README.md) | Item catalogue, model and print sources, Godot contact sheets, performance and outstanding reviews |
 | [Interface art review](UI/README.md) | Production screens, concepts, 182 decisions and regression evidence |
 | [Blackwater Everglades](Blackwater/README.md) | Prop placements, wetland details, matched Godot captures and performance |
 | [Asset pipeline](AssetProduction/ASSET_PIPELINE.md) | Sourcing, licensing, Blender and Godot steps, skill update requirements |

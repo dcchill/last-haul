@@ -10,6 +10,7 @@ extends RefCounted
 ## "splay": fold the arms to hang at this angle from vertical; omitted keeps the modelled angle.
 ## "roughness": the model has its own texture (tools/meshy/adapt.py) and is not matted.
 const SKINNED := {
+	"drifter": {"path": "res://assets/infected/drifter/cohort.glb", "splay": 8.0, "wardrobe": true},
 	"runner": {"path": "res://assets/infected/runner/runner.glb", "splay": 8.0, "roughness": 0.55},
 	"brute": {"path": "res://assets/infected/brute/brute.glb", "splay": 14.0, "roughness": 0.6},
 	"stalker": {"path": "res://assets/infected/stalker/stalker.glb", "splay": 7.0, "roughness": 0.5},
@@ -24,7 +25,7 @@ static func build(kind: String, procedural := false) -> Node3D:
 	if procedural or not (SKINNED.has(kind) and _skinned(ctx, SKINNED[kind])):
 		match kind:
 			"stalker": _stalker(ctx)
-			"runner": _runner(ctx)
+			"drifter", "runner": _runner(ctx)
 			"brute": _brute(ctx)
 			"survivor": _survivor(ctx)
 	root.set_meta("j", ctx.j)
@@ -43,6 +44,8 @@ static func _skinned(ctx: Dictionary, cfg: Dictionary) -> bool:
 	if skels.is_empty():
 		model.free()
 		return false
+	if cfg.has("wardrobe"):
+		preload("res://scripts/ai/drifters/wardrobe.gd").prepare(model)
 	model.name = "Model"
 	ctx.root.add_child(model)
 	var driver := InfectedSkin.new()
@@ -59,6 +62,8 @@ static func _skinned(ctx: Dictionary, cfg: Dictionary) -> bool:
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.extra_cull_margin = 1.0  # limbs leave the rest-pose AABB when crouching/lunging
 		ctx.meshes.append(mi)
+		if cfg.has("wardrobe"):
+			continue
 		if cfg.has("roughness"):
 			for s in mi.mesh.get_surface_count():
 				TexturedModels.dress(mi.mesh.surface_get_material(s) as StandardMaterial3D, cfg.roughness)

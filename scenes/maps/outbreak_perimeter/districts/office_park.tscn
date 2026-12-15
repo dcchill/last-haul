@@ -814,7 +814,7 @@ kind = "tree_fir_a"
 [node name="SpawnRunner" type="Node3D" parent="Spawns" unique_id=611999078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 225, 0, -104)
 script = ExtResource("8_738dm")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "office plaza"
 patrol = PackedVector3Array(-19, 0, 0, 71, 0, 0)
 chance = 0.55
@@ -822,7 +822,7 @@ chance = 0.55
 [node name="SpawnRunner2" type="Node3D" parent="Spawns" unique_id=1371694074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 0, -11)
 script = ExtResource("8_738dm")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "office lot"
 patrol = PackedVector3Array(-50, 0, 0, 30, 0, 0)
 chance = 0.45

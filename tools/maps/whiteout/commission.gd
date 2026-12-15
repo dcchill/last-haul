@@ -161,7 +161,9 @@ func _security() -> void:
 	print("SECTORS ",zone.security.size()," incident contained, recovery and damage checked")
 
 func _hibernation() -> void:
-	for kind in ["runner","brute"]:
+	check(raid.drifters.pop.conserved(),"Drifter population changed")
+	check(not raid.drifters.pop.groups.is_empty(),"Missing Drifter groups")
+	for kind in ["brute"]:
 		var actor := raid.spawn_infected(kind,Vector3(0,64.12,178),[],true,15)
 		var pop = zone.population
 		pop.adapt(actor)

@@ -1,0 +1,16 @@
+LOAD ms 18541
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1280, 720) 0
+MAX ms 30.383 over16.67 150
+BENCH forest fps 37.2 mean 26.87 p95 27.75 p99 29.54 cpu 2.14 gpu 26.18 calls 1124 prim 776026 video 516 tex 333
+SHOT forest (1280, 720) 0
+MAX ms 76.486 over16.67 150
+BENCH east fps 26.0 mean 38.40 p95 52.45 p99 75.26 cpu 2.37 gpu 36.51 calls 1592 prim 1067312 video 516 tex 333
+SHOT east (1280, 720) 0
+MAX ms 19.348 over16.67 13
+BENCH kitchen fps 63.1 mean 15.84 p95 16.85 p99 17.68 cpu 2.45 gpu 15.18 calls 1380 prim 1207920 video 573 tex 382
+SHOT kitchen (1280, 720) 0
+MAX ms 83.15 over16.67 150
+BENCH console fps 43.7 mean 22.87 p95 32.70 p99 80.52 cpu 2.29 gpu 21.53 calls 1080 prim 801946 video 572 tex 382
+SHOT console (1280, 720) 0

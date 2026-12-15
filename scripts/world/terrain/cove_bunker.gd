@@ -46,6 +46,13 @@ func build_site() -> void:
 		for x in [2.05,2.36,4.52,4.84]:
 			tube("iron",Vector3(x,y,10.04),Vector3(x,y,10.065),0.043,-1,6)
 	padlock_wheel(2.58,1.32,10)
+	for y in [0.488,2.099]:
+		box("iron",3.48,y,10.018,3.114,0.096,0.088)
+		for x in [2.051,3.441,4.842]:
+			tube("zinc",Vector3(x,y,10.054),Vector3(x,y,10.092),0.039,-1,6)
+	fitting("sitework","isolator",Vector3(5.585,1.172,2.98),Basis(Vector3.UP,-PI/2))
+	for z in [2.884,3.076]:
+		tube("zinc",Vector3(5.55,0.109,z),Vector3(5.55,1.16,z),0.025)
 	for x in [2.3,4.65]:
 		tube("iron",Vector3(x,2.66,9.62),Vector3(x,2.66,9.94),0.14)
 		box("rust",x,2.54,9.98,0.18,0.48,0.08)
@@ -82,8 +89,9 @@ func build_site() -> void:
 	prop("electrical_box",-4.81,0,6.04,PI/2)
 	for i in 3:
 		var x := -3.45+i*1.04
-		tube("zinc",Vector3(x,0,-7.74),Vector3(x,2.26,-7.74),0.41)
-		tube("slate",Vector3(x,2.26,-7.74),Vector3(x,2.54,-7.74),0.41,0.14)
+		fitting("sitework","scrubber",Vector3(x,0,-7.74))
+		tube("iron",Vector3(x,2.486,-7.74),Vector3(x,2.57,-7.74),0.138)
+		tube("iron",Vector3(x,2.846,-7.74),Vector3(x,2.997,-7.74),0.097)
 		solid("metal",Vector3(x,1.22,-7.74),Vector3(0.84,2.44,0.84))
 		conduit("oxide",[Vector3(x,2.4,-7.74),Vector3(x,2.92,-7.74),Vector3(-4.88,2.92,-7.74)],0.068)
 	near = false

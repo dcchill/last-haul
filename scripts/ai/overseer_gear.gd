@@ -10,6 +10,7 @@ var _parts := []
 var _hold := Vector3.ZERO
 var _action: Node3D
 var _rest := Vector3.ZERO
+var shawl := preload("res://scripts/ai/overseer_shawl.gd").new()
 
 func attach(u: Scavenger) -> void:
 	drive = AudioStreamPlayer3D.new()
@@ -20,6 +21,7 @@ func attach(u: Scavenger) -> void:
 	var m := u._model
 	if not m:
 		return
+	shawl.attach(m)
 	_hold = m._hold_at
 	_action = u._held_weapon.get_node_or_null("Action")
 	if _action:
@@ -37,7 +39,8 @@ func attach(u: Scavenger) -> void:
 		_mount(m,"UpperLeg"+side,"LowerLeg"+side,leg,Vector3(.088*s,0,0),.34)
 		_mount(m,"LowerLeg"+side,"Foot"+side,"mobility",Vector3(.076*s,0,0),.29)
 		_mount(m,"LowerArm"+side,"Hand"+side,"arms",Vector3(.064*s,0,0),.18)
-	_mount(m,"Chest","Hips","load",Vector3(.15,0,.17),.27)
+	# The right strut sits beneath the draped panel.
+	_mount(m,"Chest","Hips","load",Vector3(.15,0,.105),.27)
 	_mount(m,"Chest","Hips","power",Vector3(-.15,0,.17),.24)
 	_mount(m,"Head","","sensors",Vector3(-.082,.053,-.092),.067)
 
@@ -107,8 +110,11 @@ func pose(u, dt: float, point: Vector3) -> void:
 	if _action:
 		_action.position = _rest+Vector3.BACK*.062*bolt
 	model.animate(dt,speed,dir,reload_fraction)
+	shawl.simulate(model,dt)
 	var sk := model.skeleton
 	var head := sk.find_bone("Head")
+	# The shared solver moves the torso but leaves the last local head turn intact.
+	sk.reset_bone_pose(head)
 	var xf := model._to_body*sk.get_bone_global_pose(head)
 	var pitch: float = clampf(dir.y,-.42,.42)+lean-.35*treatment
 	if u.action=="suspicious":

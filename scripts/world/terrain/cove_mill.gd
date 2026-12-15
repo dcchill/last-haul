@@ -21,6 +21,14 @@ func build_site() -> void:
 				box("aged",s*9.72,1.45,z+2.8,0.16,2.9,5.27,true)
 				for n in 11:
 					box("red" if n%4 else "aged",s*9.84,1.49,z+0.39+n*0.48,0.084,3.02,0.47)
+		for i in 7:
+			var z := -16.8+i*5.6
+			box("iron",s*9.64,0.706,z,0.565,0.047,0.51)
+			for end in [-1,1]:
+				box("oxide",s*9.64,6.14,z+end*0.192,0.531,0.738,0.032)
+				for x in [-0.193,0.193]:
+					var foot := Vector3(s*9.64+x,0.721,z+end*0.209)
+					tube("zinc",foot,foot+Vector3.UP*0.059,0.034,-1,6)
 		box("oxide",s*9.74,5.63,0,0.16,1.38,33.6)
 		box("tar",s*9.77,4.93,0,0.23,0.18,33.9)
 		box("aged",s*1.82,8.91,0,0.13,1.12,34)
@@ -51,7 +59,11 @@ func build_site() -> void:
 	near = true
 	for z in [-11.2,0,11.2]:
 		_pendant(0.52,6.24,z,2.15)
-		box("iron",2.43,5.15,z,0.03,2.38,0.031)
+		for end in [-1,1]:
+			var p := Vector3(2.43+end*0.54,4,z)
+			tube("iron",p,p+Vector3.UP*2.31,0.016)
+			box("iron",p.x,6.235,z,0.178,0.063,0.232)
+		conduit("rubber",[Vector3(2.43,4,z),Vector3(2.68,4.27,z),Vector3(2.96,6.31,z)],0.021)
 		strip_light(2.43,3.96,z,Color("ffe2ab"),3.8)
 	for z in [-8,6]:
 		box("iron",-2,3.68,z,1.7,0.106,0.16)
@@ -76,36 +88,40 @@ func build_site() -> void:
 
 func _roller_line() -> void:
 	for s in [-1,1]:
-		box("green",-2+s*1.02,0.95,0,0.16,0.27,26)
-		for i in 9:
-			var z := -12+i*3
-			box("iron",-2+s*1.02,0.42,z,0.16,0.84,0.16)
-			box("rust",-2+s*1.02,0.036,z,0.35,0.072,0.33)
+		var x: float = -2+s*0.964
+		box("green",x,0.867,0,0.046,0.271,26)
+		for h in [0.743,0.989]:
+			box("green",x+s*0.046,h,0,0.157,0.026,26)
+		box("iron",x+s*0.117,0.77,0,0.016,0.065,26)
+		for i in 8:
+			var z := -10.5+i*3
+			box("iron",x+s*0.033,0.863,z,0.029,0.196,0.287)
+			for dz in [-0.091,0.091]:
+				var p := Vector3(x+s*0.047,0.861,z+dz)
+				tube("zinc",p,p+Vector3.RIGHT*s*0.018,0.019,-1,6)
+	for i in 9:
+		fitting("timberworks","trestle",Vector3(-2,0,-12+i*3))
 	solid("metal",Vector3(-2,0.54,0),Vector3(2.19,1.08,26))
 	for i in 35:
-		var z := -12.58+0.74*i
-		tube("zinc" if i%8 else "rust",Vector3(-3,0.98,z),Vector3(-1,0.98,z),0.164)
-		tube("iron",Vector3(-1,0.98,z),Vector3(-0.84,0.98,z),0.072,-1,6)
+		fitting("timberworks","roll",Vector3(-2,0.98,-12.58+0.74*i))
+	# Keep the original solids and service aisle. The motor sits in the
+	# lee of the jamb and drives the roll at the north end of the hood.
 	for x in [-3.45,-0.56]:
-		box("green",x,1.78,1,0.53,3.56,1.81,true)
-		box("gold",x,1.54,1.95,0.44,1.18,0.12)
-		slats(x,1.49,2.03,0.32,0.54)
-	box("slate",-2,3.36,1,3.6,0.89,2.12,true)
-	box("gold",-2,2.87,2.11,3.12,0.23,0.12)
-	plaque("INFEED    02",-2,3.41,2.09,1.92,0.42)
+		solid("metal",Vector3(x,1.78,1),Vector3(0.53,3.56,1.81))
+	solid("metal",Vector3(-2,3.36,1),Vector3(3.6,0.89,2.12))
+	fitting("timberworks","infeed",Vector3(-2,0,1))
+	fitting("timberworks","drive",Vector3(-0.61,0,-0.42))
+	fitting("timberworks","sweepings",Vector3(-0.91,0,3.2))
+	fitting("timberworks","sweepings",Vector3(-3.23,0,2.5),Basis(Vector3.UP,0.36))
+	plaque("INFEED    02",-2,3.29,2.046,1.92,0.42)
 	_log(-2,1.53,7.58,8.6,0.39)
-	box("green",1.73,0.79,3,0.72,1.58,0.67,true)
-	box("iron",1.73,1.51,3.33,0.69,0.42,0.11,false,Basis(Vector3.RIGHT,-0.4))
-	for i in 4:
-		var p := Vector3(1.51+i*0.14,1.48,3.4)
-		tube("oxide" if i==0 else "enamel",p,p+Vector3(0,0.034,0.067),0.038)
+	solid("metal",Vector3(1.73,0.79,3),Vector3(0.72,1.58,0.67))
+	fitting("timberworks","console",Vector3(1.73,0,3))
 
 func _log(x: float,y: float,z: float,length: float,r: float) -> void:
-	var tip := Vector3(x,y,z+length/2)
-	tube("bark",tip-Vector3.BACK*length,tip,r*0.94,r)
-	tube("board",tip,tip+Vector3.BACK*0.014,r*0.89)
-	tube("oak",tip+Vector3.BACK*0.014,tip+Vector3.BACK*0.019,r*0.54)
-	tube("board",tip-Vector3.BACK*length,tip-Vector3.BACK*(length+0.01),r*0.82)
+	var seed_id := absi(roundi(x*61+z*133+y*25))
+	var axes := Basis(Vector3.BACK,seed_id*0.392).scaled_local(Vector3(r/0.39,r/0.39,length/8.6))
+	fitting("timberworks","log_"+str(seed_id%3),Vector3(x,y,z),axes)
 
 func _collector() -> void:
 	for s in [-1,1]:
@@ -120,7 +136,10 @@ func _collector() -> void:
 	tube("tin",Vector3(16,14.12,2),Vector3(16,15.39,2),2.45,0.78,32)
 	for y in [9.4,10.99,12.58,14.1]:
 		tube("rust",Vector3(16,y,2),Vector3(16,y+0.094,2),2.47,-1,32)
-	conduit("zinc",[Vector3(-2,3.6,1),Vector3(-2,4.46,1),Vector3(-1,5.1,1),Vector3(10.58,5.1,1),Vector3(12,6.6,1),Vector3(12,12,1),Vector3(14,12,1)],0.42)
+	fitting("timberworks","exhaust",Vector3.ZERO)
+	for y in [2.25,5.62,8.33]:
+		for s in [-1,1]:
+			beam("iron",Vector3(17.62,y,2+s*0.33),Vector3(18.71,y,2+s*0.33),0.064,0.082)
 	tube("iron",Vector3(16,15.3,2),Vector3(16,17.3,2),0.72,-1,24)
 	tube("zinc",Vector3(16,17.3,2),Vector3(16,17.91,2),1.17,0.23)
 	for i in 22:
@@ -141,7 +160,11 @@ func _stock() -> void:
 	box("tin",-15.81,4.87,1,12.18,0.14,34,false,Basis(Vector3.BACK,0.104))
 	for z in [-10,0,10]:
 		for i in 10:
-			box("board" if i%3 else "oak",-17,0.15+i*0.159,z,3.84,0.14,7.91+rng.randf_range(-0.07,0.04))
+			var length := 7.91+rng.randf_range(-0.07,0.04)
+			for j in 12:
+				box("board" if (i+j)%4 else "oak",-18.76+j*0.32,0.15+i*0.159,z+sin(i*19+j)*0.042,0.315,0.14,length)
+			for t in [-1,1]:
+				box("tar",-17,0.07+i*0.159,z+t*2.4,3.83,0.02,0.105)
 		for s in [-1,1]:
 			box("rubber",-17,0.84,z+2.5*s,3.87,1.69,0.099)
 		solid("wood",Vector3(-17,0.81,z),Vector3(3.88,1.65,7.92))

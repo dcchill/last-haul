@@ -202,9 +202,7 @@ func _raid(n: int) -> Raid:
 	var start := Time.get_ticks_msec()
 	while not r.started and Time.get_ticks_msec() - start < 60000:
 		await t.get_tree().process_frame
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	await t.get_tree().physics_frame
 	return r
 

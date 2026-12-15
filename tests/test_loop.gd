@@ -10,9 +10,7 @@ func _wait_raid(main: Node) -> Raid:
 		if main.current is Raid and main.current.started:
 			break
 	var r: Raid = main.current
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	return r
 
 func _wait_screen(main: Node, script_name: String, ms := 20000) -> bool:

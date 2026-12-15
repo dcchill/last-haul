@@ -1,4 +1,6 @@
 extends SubViewportContainer
+const Studio := preload("res://scripts/art/item_studio.gd")
+var _variant := ""
 ## Static between drag events. Models use the same builder as loose items.
 var vp := SubViewport.new()
 var pivot := Node3D.new()
@@ -21,20 +23,20 @@ func _ready() -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.position.z = 3
 	vp.add_child(camera)
-	for rot in [Vector3(-35,-25,0), Vector3(15,120,0)]:
-		var lamp := DirectionalLight3D.new()
-		lamp.rotation_degrees = rot
-		vp.add_child(lamp)
+	Studio.light(vp)
 	visibility_changed.connect(_refresh)
 	resized.connect(_frame)
 	_refresh()
 
 func inspect(stack: ItemStack) -> void:
-	if stack == item:
+	var variant := stack.finish + WeaponParts.signature(stack) if stack else ""
+	if stack == item and variant == _variant:
 		return
+	_variant = variant
 	item = stack
 	visible = item != null
 	for child in pivot.get_children():
+		pivot.remove_child(child)
 		child.queue_free()
 	if stack:
 		# Loose guns lie flat on the ground. Here they stand in profile, muzzle to the right.
@@ -44,13 +46,10 @@ func inspect(stack: ItemStack) -> void:
 			model.rotation.y = -PI * 0.5
 		pivot.rotation = Vector3.ZERO
 		pivot.add_child(model)
-		var bounds := AABB()
-		for piece in model.find_children("*", "MeshInstance3D", true, false):
-			var box: AABB = piece.global_transform * piece.get_aabb()
-			bounds = bounds.merge(box) if bounds.has_volume() else box
+		var bounds := ItemModels.visual_bounds(model)
 		model.position -= bounds.get_center()
 		_bounds = bounds.size
-		pivot.rotation = Vector3(0.14, -0.26, 0) if gun else Vector3(0.32, -0.41, 0)
+		pivot.rotation = Studio.pose(stack,_bounds)
 	_frame()
 
 ## Camera height that holds the item as it is turned now, in this wide or narrow pane.
@@ -58,7 +57,7 @@ func _needed() -> float:
 	var b := pivot.basis
 	var w := absf(b.x.x) * _bounds.x + absf(b.y.x) * _bounds.y + absf(b.z.x) * _bounds.z
 	var h := absf(b.x.y) * _bounds.x + absf(b.y.y) * _bounds.y + absf(b.z.y) * _bounds.z
-	return maxf(0.05, maxf(h, w * size.y / maxf(1.0, size.x)) * 1.06)
+	return maxf(0.005, maxf(h, w * size.y / maxf(1.0, size.x)) * 1.09)
 
 func _frame() -> void:
 	_fit = _needed()

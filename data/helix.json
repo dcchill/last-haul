@@ -43,12 +43,12 @@
       "color": [0.86, 0.46, 0.2],
       "blurb": "HELIX rewires muscle fibre recruitment and floods you with adrenal analogues. You move and hit like something else, then pay for it.",
       "unlock": {
-        "kills": {"runner": 3},
+        "kills": {"drifter": 3},
         "items": {"bio_adrenal": 1},
         "potential": 20,
         "fee": 500,
         "severity": 6,
-        "research": "Observe Runner physiology: kill 3 Runners (career)."
+        "research": "Observe Drifter physiology: kill 3 Drifters (career)."
       },
       "tiers": [
         {"name": "Adrenal Surge", "duration": 14, "cooldown": 40,
@@ -182,12 +182,12 @@
       "color": [0.5, 0.78, 0.66],
       "blurb": "HELIX takes over your body's thermostat. You hold a steady temperature through almost anything, and it costs food, water and stamina to run.",
       "unlock": {
-        "kills": {"runner": 5},
+        "kills": {"drifter": 5},
         "items": {"bio_samples": 1},
         "potential": 30,
         "fee": 800,
         "severity": 7,
-        "research": "Study infected temperature control: kill 5 Runners (career)."
+        "research": "Study infected temperature control: kill 5 Drifters (career)."
       },
       "tiers": [
         {"name": "Steady Core", "desc": "Your body corrects small temperature swings on its own.",
@@ -206,12 +206,12 @@
       "color": [0.9, 0.56, 0.24],
       "blurb": "HELIX runs your metabolism hot. You recover fast and stay warm without trying, but you burn through food and overheat under load.",
       "unlock": {
-        "kills": {"runner": 8},
+        "kills": {"drifter": 8},
         "items": {"bio_adrenal": 1},
         "potential": 25,
         "fee": 700,
         "severity": 7,
-        "research": "Study Runner metabolism: kill 8 Runners (career)."
+        "research": "Study Drifter metabolism: kill 8 Drifters (career)."
       },
       "tiers": [
         {"name": "Raised Metabolism", "desc": "You make more heat and get your breath back sooner.",

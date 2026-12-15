@@ -10941,7 +10941,7 @@ cull_mask = 1044479
 [node name="SpawnRunner" type="Node3D" parent="Spawns" unique_id=1948430383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208, 0, 166)
 script = ExtResource("21_q8kj8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "pawn shop"
 rest = true
 chance = 0.5
@@ -10949,7 +10949,7 @@ chance = 0.5
 [node name="SpawnRunner2" type="Node3D" parent="Spawns" unique_id=252886581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 225, 7.2, 166)
 script = ExtResource("21_q8kj8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "city b"
 rest = true
 chance = 0.45

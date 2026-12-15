@@ -39,9 +39,7 @@ func test_dev_console() -> void:
 	t.check(not t.get_tree().paused, "closing resumes the game")
 
 	var r: Raid = await _make_raid()
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	var p := r.player
 	await _ticks(10)
 

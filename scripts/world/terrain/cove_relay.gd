@@ -45,18 +45,20 @@ func build_site() -> void:
 	near = true
 	for i in 4:
 		var x := -3.21+i*0.84
-		box("slate",x,1.085,-3.12,0.8,2.17,0.95,true)
-		for k in 9:
-			var y := 0.27+k*0.2
-			box("iron" if k%3 else "zinc",x,y,-2.619,0.67,0.182,0.069)
-			for s in [-1,1]:
-				box("zinc",x+0.297*s,y,-2.551,0.022,0.113,0.08)
-			for j in 6:
-				var p := Vector3(x-0.209+0.056*j,y,-2.58)
-				tube("rubber",p,p+Vector3.BACK*0.024,0.02,-1,8)
-			box("bulb" if k==3 and i==2 else "gold",x+0.205,y,-2.575,0.046,0.022,0.031)
-		for s in [-1,1]:
-			conduit("rubber" if s<0 else "oxide",[Vector3(x-0.2,1.67,-2.57),Vector3(x-0.24,1.52,-2.28),Vector3(x-0.22+s*0.09,1.13,-2.25),Vector3(x+0.08,1.07,-2.56)],0.013)
+		solid("metal",Vector3(x,1.085,-3.12),Vector3(0.8,2.17,0.95))
+		fitting("sitework","exchange",Vector3(x,0,-3.12))
+		# Last two jacks carry cross-connects to the next bay. Dress the
+		# returns below the row, with enough slack to pull the faceplate.
+		for j in (i%3):
+			var a := Vector3(x+0.016+j*0.056,1.87,-2.575)
+			var b := Vector3(x+0.84-0.208+0.056*j,0.27,-2.575)
+			var drop := Vector3(b.x-0.139,0.118+0.069*j,-2.388)
+			for p in [a,b]:
+				tube("zinc",p,p+Vector3.BACK*0.075,0.018)
+			conduit("oxide" if i==1 else "rubber",[a,a+Vector3.BACK*0.15,
+				Vector3(x+0.326+j*0.056,1.66,-2.341),drop,b+Vector3.BACK*0.109,b],0.011)
+		if i==2:
+			box("bulb",x+0.206,0.834,-2.581,0.018,0.016,0.015)
 	bench(2.46,-3.1)
 	_panel(2.46,1.81,-3.72,1.78,1.34)
 	prop("+portable_radio",1.68,0.9,-3.09,0.1,false)
@@ -77,6 +79,9 @@ func _mast(base: Vector3) -> void:
 		var h := land(foot.x,foot.z)
 		box("stone",foot.x,(h+0.36)*0.5-0.35,foot.z,1.14,1.06-h,1.14,true)
 		box("rust",foot.x,0.38,foot.z,0.84,0.09,0.84)
+		fitting("sitework","saddle",Vector3(foot.x,0.409,foot.z))
+		for s in [-1,1]:
+			beam("iron",Vector3(foot.x+0.333*s,0.412,foot.z),Vector3(foot.x,0.851,foot.z),0.042,0.086)
 		for k in 11:
 			var a := base+Vector3.UP*(0.5+3.6*k)
 			var b := a+Vector3.UP*3.6
@@ -104,9 +109,7 @@ func _mast(base: Vector3) -> void:
 		var dir := Vector3(0.18,0.23,1).rotated(Vector3.UP,i*2.29).normalized()
 		var face := p+dir*2.68
 		tube("iron",p,face,0.18)
-		tube("slate",face,face+dir*0.47,0.49,1.42,32)
-		tube("enamel",face+dir*0.47,face+dir*0.54,1.44,1.45,32)
-		tube("zinc",face+dir*0.5,face+dir*1.12,0.102)
+		fitting("sitework","arc",face,Basis(Quaternion(Vector3.BACK,dir)))
 	for s in [-1,1]:
 		emit("enamel",cube,base+Vector3(s,37,0),Vector3(0.39,3.66,0.3),Basis.IDENTITY)
 	tube("zinc",base+Vector3.UP*40,base+Vector3.UP*45,0.108,0.04)

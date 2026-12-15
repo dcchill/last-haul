@@ -1,0 +1,19 @@
+LOAD ms 19232
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1280, 720) 0
+OFFICE workstation
+OFFICE chair
+OFFICE lockers
+OFFICE shell
+OFFICE shade
+COUNT 159 813
+MAX ms 14.49 over16.67 0
+BENCH loft fps 71.8 mean 13.93 p95 14.29 p99 14.43 cpu 2.69 gpu 13.52 calls 950 prim 960206 video 575 tex 383
+SHOT loft (1280, 720) 0
+MAX ms 15.657 over16.67 0
+BENCH lashings fps 73.0 mean 13.71 p95 14.06 p99 14.84 cpu 2.59 gpu 13.28 calls 1279 prim 1080100 video 580 tex 383
+SHOT lashings (1280, 720) 0
+MAX ms 15.426 over16.67 0
+BENCH loft_ties fps 73.3 mean 13.64 p95 14.17 p99 15.33 cpu 1.94 gpu 13.25 calls 743 prim 846384 video 580 tex 383
+SHOT loft_ties (1280, 720) 0

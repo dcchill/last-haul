@@ -3165,7 +3165,7 @@ plate_size = Vector2(2.6, 0.6)
 [node name="SpawnRunner" type="Node3D" parent="Spawns" unique_id=1293915311]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -282, 0, -20)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "farms"
 rest = true
 chance = 0.5
@@ -3173,7 +3173,7 @@ chance = 0.5
 [node name="SpawnRunner2" type="Node3D" parent="Spawns" unique_id=2062138809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244, 0, -20)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner", "stalker")
+kinds = PackedStringArray("drifter", "stalker")
 area = "farms"
 rest = true
 chance = 0.45
@@ -3181,7 +3181,7 @@ chance = 0.45
 [node name="SpawnRunner3" type="Node3D" parent="Spawns" unique_id=832205141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -300, 0, -125)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "farms"
 patrol = PackedVector3Array(0, 0, 0, -18, 0, -25)
 chance = 0.4
@@ -3189,7 +3189,7 @@ chance = 0.4
 [node name="SpawnRunner4" type="Node3D" parent="Spawns" unique_id=805062618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 100)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "neighborhood"
 patrol = PackedVector3Array(-30, 0, 0, 80, 0, 0)
 chance = 0.6
@@ -3197,7 +3197,7 @@ chance = 0.6
 [node name="SpawnRunner5" type="Node3D" parent="Spawns" unique_id=624329121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 100)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "neighborhood"
 patrol = PackedVector3Array(-40, 0, 0, 60, 0, 0)
 chance = 0.6
@@ -3205,7 +3205,7 @@ chance = 0.6
 [node name="SpawnRunner6" type="Node3D" parent="Spawns" unique_id=1049516902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 0, 150)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "neighborhood"
 patrol = PackedVector3Array(0, 0, -30, -40, 0, 0)
 chance = 0.5
@@ -3213,7 +3213,7 @@ chance = 0.5
 [node name="SpawnRunner7" type="Node3D" parent="Spawns" unique_id=2072176694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110, 0, 150)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner", "stalker")
+kinds = PackedStringArray("drifter", "stalker")
 area = "neighborhood"
 patrol = PackedVector3Array(0, 0, 25, -50, 0, 0)
 chance = 0.5
@@ -3237,7 +3237,7 @@ chance = 0.7
 [node name="SpawnRunner8" type="Node3D" parent="Spawns" unique_id=516447002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 0, 55)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "checkpoint"
 rest = true
 chance = 0.5
@@ -3245,7 +3245,7 @@ chance = 0.5
 [node name="SpawnRunner9" type="Node3D" parent="Spawns" unique_id=1751745326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110, 0, 55)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "checkpoint"
 rest = true
 chance = 0.5
@@ -3253,7 +3253,7 @@ chance = 0.5
 [node name="SpawnRunner10" type="Node3D" parent="Spawns" unique_id=830048640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105, 0, 100)
 script = ExtResource("38_8rrk8")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "east gap"
 patrol = PackedVector3Array(0, 0, 0, 25, 0, 0)
 chance = 0.45

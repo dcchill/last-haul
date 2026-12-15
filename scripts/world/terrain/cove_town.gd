@@ -16,6 +16,8 @@ func build_site() -> void:
 			if x==0:
 				continue
 			box("tar",x,1.58,z,0.23,3.17,0.24,true)
+			box("iron",x,0.171,z,0.268,0.327,0.281)
+			box("iron",x,2.31,z,0.266,0.177,0.27)
 			for s in [-1,1]:
 				if absf(x+s)>9:
 					continue
@@ -96,6 +98,16 @@ func _stalls() -> void:
 			for s in [-1,1]:
 				box("oak",x+s*0.381,1.14,-1.2+j*1.12,0.044,0.24,0.99,false,Basis(Vector3.RIGHT,0.24))
 			box("oak",x,1,-0.68+j*1.12,0.82,0.25,0.058)
+			for s in [-1,1]:
+				beam("tar",Vector3(x+s*0.289,0.22,-1.74+j*1.12),Vector3(x+s*0.289,0.92,-0.694+j*1.12),0.075,0.072)
+			# The two rows touch. Lift the rear tickets above the near trays.
+			var tag_y := 1.46 if j==0 else 0.97
+			var tag_z := -1.671 if j==0 else 0.48
+			if j==0:
+				box("iron",x,1.281,tag_z,0.028,0.42,0.027)
+			box("iron",x,tag_y,tag_z,0.278,0.13,0.025)
+			box("green",x,tag_y,tag_z+0.017,0.254,0.106,0.013)
+			lettering(["OATS","BEANS","CORN","RYE"][k] if j==0 else ["SEED","PEAS","MEAL","FEED"][k],tag_y,tag_z+0.029,0.205,x)
 			if (k+j)%3==1:
 				prop("+folded_burlap_sack",x,1.17,-1.34+j*1.12,0,false)
 	solid("wood",Vector3(4,0.51,-0.64),Vector3(3.58,1.06,2.23))
@@ -120,6 +132,15 @@ func _tank() -> void:
 		tube("iron",p+Vector3.UP*(10.16+i*0.91),p+Vector3.UP*(10.27+i*0.91),2.48,-1,32)
 	tube("green",p+Vector3.UP*15,p+Vector3.UP*16.92,2.87,0.19,32)
 	tube("rust",p,p+Vector3.UP*10,0.21)
+	for s in [-1,1]:
+		var rail: Vector3 = p+Vector3(s*0.249,0,2.687)
+		tube("iron",rail,rail+Vector3.UP*15.2,0.031)
+		for y in [5.1,9.92,12.55,14.81]:
+			var joint: Vector3 = rail+Vector3.UP*y
+			tube("iron",joint,joint-Vector3.BACK*0.57,0.039)
+	for i in 44:
+		var rung := p+Vector3(0,i*0.332+0.35,2.687)
+		tube("zinc",rung-Vector3.RIGHT*0.25,rung+Vector3.RIGHT*0.25,0.021,-1,10)
 	solid("metal",p+Vector3.UP*5,Vector3(0.44,10,0.44))
 
 func _garage() -> void:
@@ -128,6 +149,14 @@ func _garage() -> void:
 	for s in [-1,1]:
 		box("umber",s*5.57,2.31,d-0.12,1.86,4.62,0.24,true)
 		box("oxide",s*2.45,4.09,d-0.02,4.42,1.22,0.18,true)
+		for end in [-1,1]:
+			var jamb: float = s*2.45+end*2.203
+			box("iron",jamb,2.163,d-0.283,0.087,4.326,0.147)
+			box("zinc",jamb+end*0.044,2.163,d-0.274,0.014,4.326,0.175)
+			for h in [0.264,1.617,3.166]:
+				box("iron",jamb+end*0.03,h,d-0.193,0.141,0.137,0.022)
+		tube("iron",Vector3(s*2.45-2.22,4.06,d-0.433),Vector3(s*2.45+2.22,4.06,d-0.433),0.326)
+		box("rubber",s*2.45,3.487,d-0.018,4.394,0.048,0.236)
 		for i in 8:
 			box("iron",s*2.45,3.54+i*0.15,d+0.08,4.31,0.037,0.042)
 	box("umber",0,2.43,-d+0.1,2*w,4.86,0.21,true)
@@ -176,7 +205,8 @@ func _roadside() -> void:
 		emit("tar",cube,at+Vector3.UP*7.89,Vector3(0.18,0.19,2.34),Basis.IDENTITY)
 		for s in [-1,1]:
 			var cap := at+Vector3(0,8,s*0.99)
-			tube("slate",cap,cap+Vector3.UP*0.25,0.082)
+			fitting("sitework","porcelain",cap)
+			beam("iron",at+Vector3.UP*7.255,cap-Vector3.UP*0.135,0.053,0.049)
 			if index>0:
 				var line := []
 				for k in 11:
@@ -221,7 +251,18 @@ func _garage_fitout() -> void:
 		box("zinc",x,1.96,0.226,0.126,2.96,0.087)
 		box("gold",x,0.47,0.23,0.37,0.52,0.23)
 		for t in [-1,1]:
-			beam("gold",Vector3(x,0.12,0),Vector3(x-s*0.92,0.14,t*1.08),0.13,0.17)
+			var pad := Vector3(x-s*0.92,0.14,t*1.08)
+			var pivot := Vector3(x,0.172,t*0.219)
+			beam("gold",pivot,pad,0.13,0.17)
+			tube("iron",pivot-Vector3.UP*0.073,pivot+Vector3.UP*0.169,0.101)
+			tube("zinc",pad,pad+Vector3.UP*0.097,0.066)
+			tube("rubber",pad+Vector3.UP*0.095,pad+Vector3.UP*0.13,0.104)
+			for a in [-1,1]:
+				var p := Vector3(x+a*0.239,0.141,t*0.334)
+				tube("zinc",p,p+Vector3.UP*0.071,0.036,-1,6)
+		if s>0:
+			fitting("sitework","isolator",Vector3(x+0.225,1.044,0),Basis(Vector3.UP,PI/2))
+			conduit("rubber",[Vector3(x+0.24,1.03,0.085),Vector3(x+0.36,0.8,0.085),Vector3(x+0.19,0.588,0.082),Vector3(x,0.495,0.124)],0.023)
 		box("gold",2.42+1.94*s,0.007,-0.11,0.082,0.013,9.71)
 	box("slate",2.42,3.51,0,3.56,0.21,0.46)
 	box("iron",0,1.14,-5.33,12.45,0.12,0.23)

@@ -6,5 +6,8 @@ Check project rights and attribution before distribution. Catalog MSH-010.
 
 Blender 5.3 and tools/scavs/rig_new_scav.py with --height 1.86 --texture 2048.
 Rig remapped, clip data removed, finger joints retained, markers added.
+The builder adds six UpperChest children (Shawl1_0 through Shawl3_1)
+for the rear fabric panel. scripts/ai/overseer_shawl.gd drives them at
+runtime. Keep the overseer output filename and 1.86 m scale when rebuilding.
 Godot imports mesh LODs and three PBR textures. The separate helmet mesh
 is extracted by tools/scavs/overseer_helmet.gd. The original stays external.

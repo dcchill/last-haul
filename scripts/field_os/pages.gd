@@ -649,7 +649,7 @@ func guide() -> void:
 		var key = mem.get("entry",labels[0])
 		for stack in player.loadout.all_stacks_flat():
 			if key=="Equipment / "+ItemDB.display_name(stack.id):
-				var icon:=ItemIcons.rect(stack.id,Vector2(250,209))
+				var icon:=ItemIcons.rect(stack.id,Vector2(250,209),stack)
 				icon.size_flags_horizontal=SIZE_SHRINK_BEGIN
 				right.add_child(icon)
 				break

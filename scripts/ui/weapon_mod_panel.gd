@@ -215,7 +215,7 @@ func _list_choices() -> void:
 
 func _choice(s: ItemStack, p: Dictionary) -> void:
 	var row := HBoxContainer.new()
-	row.add_child(ItemIcons.rect(s.id))
+	row.add_child(ItemIcons.rect(s.id,Vector2(72,36),s))
 	var why := WeaponParts.refusal(stack, s)
 	var b := UITheme.button(UITheme.fit(ItemDB.display_name(s.id), 190), _act.bind(WeaponParts.fit.bind(stack, s, grids()), WeaponParts.swap_time(s)), 205)
 	b.disabled = why != ""

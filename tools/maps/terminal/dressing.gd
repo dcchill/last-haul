@@ -111,23 +111,23 @@ const ROOM_LOOSE := {
 ## it on a deck.
 const SPAWNS := [
 	# forest and roads in the north
-	[1200, 70, ["runner"], 0.7, [[1300, 60]], "highway"], [1640, 60, ["runner"], 0.5, [], "highway"], [960, 58, ["stalker"], 0.5, [], "highway"],
-	[300, 450, ["runner"], 0.5, [[360, 540]], "forest"], [800, 460, ["runner"], 0.6, [[900, 520]], "forest"], [700, 600, ["stalker"], 0.5, [], "forest"],
-	[1250, 300, ["runner"], 0.6, [[1300, 380]], "forest"], [1450, 610, ["runner"], 0.55, [[1380, 620]], "forest"], [1085, 330, ["stalker"], 0.4, [], "access_road"],
-	[1085, 180, ["runner"], 0.5, [[1085, 300]], "access_road"], [1700, 600, ["runner"], 0.45, [[1620, 620]], "forest"],
+	[1200, 70, ["drifter"], 0.7, [[1300, 60]], "highway"], [1640, 60, ["drifter"], 0.5, [], "highway"], [960, 58, ["stalker"], 0.5, [], "highway"],
+	[300, 450, ["drifter"], 0.5, [[360, 540]], "forest"], [800, 460, ["drifter"], 0.6, [[900, 520]], "forest"], [700, 600, ["stalker"], 0.5, [], "forest"],
+	[1250, 300, ["drifter"], 0.6, [[1300, 380]], "forest"], [1450, 610, ["drifter"], 0.55, [[1380, 620]], "forest"], [1085, 330, ["stalker"], 0.4, [], "access_road"],
+	[1085, 180, ["drifter"], 0.5, [[1085, 300]], "access_road"], [1700, 600, ["drifter"], 0.45, [[1620, 620]], "forest"],
 	# the port: streets, docks and quay
-	[800, 712, ["runner"], 0.6, [[650, 712]], "north_street"], [1300, 712, ["runner"], 0.6, [[1200, 712]], "north_street"],
-	[600, 950, ["runner"], 0.7, [[700, 950], [800, 950]], "middle_street"], [1100, 950, ["stalker"], 0.5, [], "middle_street"],
-	[1420, 950, ["runner"], 0.5, [[1300, 950]], "middle_street"], [1085, 850, ["brute"], 0.35, [], "gate_street"], [470, 1100, ["stalker"], 0.5, [], "west_cross"],
-	[1400, 1060, ["brute"], 0.35, [], "quay"], [1300, 1100, ["runner"], 0.6, [[1200, 1060]], "quay"], [850, 1040, ["runner"], 0.5, [[760, 1150]], "container_yard"],
-	[300, 1365, ["runner"], 0.6, [[200, 1365], [400, 1365]], "south_street"], [800, 1366, ["stalker"], 0.4, [], "south_street"], [515, 1100, ["runner"], 0.5, [[515, 1250]], "west_cross"],
+	[800, 712, ["drifter"], 0.6, [[650, 712]], "north_street"], [1300, 712, ["drifter"], 0.6, [[1200, 712]], "north_street"],
+	[600, 950, ["drifter"], 0.7, [[700, 950], [800, 950]], "middle_street"], [1100, 950, ["stalker"], 0.5, [], "middle_street"],
+	[1420, 950, ["drifter"], 0.5, [[1300, 950]], "middle_street"], [1085, 850, ["brute"], 0.35, [], "gate_street"], [470, 1100, ["stalker"], 0.5, [], "west_cross"],
+	[1400, 1060, ["brute"], 0.35, [], "quay"], [1300, 1100, ["drifter"], 0.6, [[1200, 1060]], "quay"], [850, 1040, ["drifter"], 0.5, [[760, 1150]], "container_yard"],
+	[300, 1365, ["drifter"], 0.6, [[200, 1365], [400, 1365]], "south_street"], [800, 1366, ["stalker"], 0.4, [], "south_street"], [515, 1100, ["drifter"], 0.5, [[515, 1250]], "west_cross"],
 	# scavengers outside their base
 	[122, 985, ["scavenger"], 0.6, [], "west_gate", "terminal_gate_foxtrot"],
 ]
 ## Spawns on decks: [x, y, kinds, chance, patrol points, area].
 const DECK_SPAWNS := [
-	[420, 1530, ["runner"], 0.5, [[500, 1500]], "south_freighter"], [560, 1540, ["stalker"], 0.4, [], "south_freighter"],
-	[1500, 1190, ["stalker"], 0.5, [[1600, 1210]], "east_freighter"], [1690, 1190, ["runner"], 0.5, [], "east_freighter"], [1300, 1215, ["runner"], 0.5, [[1250, 1190]], "east_freighter"],
+	[420, 1530, ["drifter"], 0.5, [[500, 1500]], "south_freighter"], [560, 1540, ["stalker"], 0.4, [], "south_freighter"],
+	[1500, 1190, ["stalker"], 0.5, [[1600, 1210]], "east_freighter"], [1690, 1190, ["drifter"], 0.5, [], "east_freighter"], [1300, 1215, ["drifter"], 0.5, [[1250, 1190]], "east_freighter"],
 ]
 
 ## Raid map labels: [text, x, y].

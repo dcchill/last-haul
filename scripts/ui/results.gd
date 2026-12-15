@@ -247,6 +247,6 @@ func _cause() -> String:
 		return " The cold killed you."
 	if c == "heatstroke":
 		return " Heatstroke killed you."
-	if c in ["stalker", "runner", "brute"]:
+	if c in ["stalker", "drifter", "runner", "brute"]:
 		return " Killed by a %s." % c
 	return ""

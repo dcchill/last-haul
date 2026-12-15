@@ -1,0 +1,23 @@
+COVE
+LOAD ms 38601
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+WALK Eidolon bunker local (0.0, 0.000198, 6.259903) floor true visit 8
+WALK Relay Station local (0.0, 0.000092, 1.264893) floor true visit 9
+WALK Industrial Sawmill local (0.0, 0.000214, 14.25989) floor true visit 10
+WALK Quarantine Zone local (0.0, 0.000153, 7.244889) floor true visit 11
+WALK Small Town local (0.0, 0.000061, 3.24707) floor true visit 12
+
+SETTLEMENT
+LOAD ms 29460
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+WALK general_store position (-0.000183, 0.000092, 2.989014) on floor true
+WALK hay_barn position (0.000702, 0.000778, 7.495392) on floor true
+WALK farmhouse position (0.0, 0.000061, 3.483795) on floor true
+WALK meadow_cabin position (0.0, 0.000809, 1.473572) on floor true
+
+LIVE
+LOAD ms 46243
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+APPROACH (-203.89, 374.101, -2243.3) on floor true
+WALK (-203.8901, 374.2301, -2238.12) inside true on floor true
+RAID spawn definitions 0 containers 0 extractions 0

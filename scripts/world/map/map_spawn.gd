@@ -3,7 +3,7 @@ class_name MapSpawn
 extends MapPiece
 ## An enemy spawn point. One of `kinds` appears here with probability `chance`.
 
-@export var kinds: PackedStringArray = ["runner"]:
+@export var kinds: PackedStringArray = ["drifter"]:
 	set(v):
 		kinds = v
 		update_configuration_warnings()
@@ -40,6 +40,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if kinds.is_empty():
 		out.append("No kinds set.")
 	for k in kinds:
-		if not k in ["runner", "stalker", "brute", "scavenger", "collector"]:
+		if not k in ["drifter", "runner", "stalker", "brute", "scavenger", "collector"]:
 			out.append("Unknown enemy kind: %s" % k)
 	return out

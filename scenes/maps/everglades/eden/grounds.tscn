@@ -1082,7 +1082,7 @@ metadata/gen_id = "Planting|grass_tuft|-3060,0,13240#1"
 [node name="Spawn" type="Node3D" parent="Spawns" unique_id=1112799572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125, 0, 142)
 script = ExtResource("7_5qbsg")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "eden"
 patrol = PackedVector3Array(0, 0, 0, -30, 0, -0.19999695)
 chance = 0.7
@@ -1090,14 +1090,14 @@ chance = 0.7
 [node name="Spawn2" type="Node3D" parent="Spawns" unique_id=2082137218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -106, 0, 156)
 script = ExtResource("7_5qbsg")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "eden"
 chance = 0.5
 
 [node name="Spawn3" type="Node3D" parent="Spawns" unique_id=599660259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98, 0, 106)
 script = ExtResource("7_5qbsg")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "eden"
 patrol = PackedVector3Array(0, 0, 0, 0, 0, -18)
 chance = 0.5
@@ -1105,7 +1105,7 @@ chance = 0.5
 [node name="Spawn4" type="Node3D" parent="Spawns" unique_id=326955164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -177, 0, 103)
 script = ExtResource("7_5qbsg")
-kinds = PackedStringArray("runner", "stalker")
+kinds = PackedStringArray("drifter", "stalker")
 area = "eden"
 territory = 18.0
 chance = 0.4

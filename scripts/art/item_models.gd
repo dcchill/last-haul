@@ -4,6 +4,58 @@ extends RefCounted
 ## outbreak, at the scale and light where the player decides to take it.
 
 static var _mesh_cache: Dictionary = {}
+static var _finishes: Dictionary = {}
+const PRODUCT_CACHE_LIMIT := 24
+static var _products: Dictionary = {}
+const LOOT := "res://assets/loot/"
+const FINISH := preload("res://shaders/loot.gdshader")
+const EQUIPMENT_SURFACE := preload("res://scripts/art/equipment_surface.gd")
+
+static func _finish(key: String) -> ShaderMaterial:
+	if not _finishes.has(key):
+		var mat := ShaderMaterial.new()
+		mat.shader = FINISH
+		mat.resource_name = key
+		mat.set_shader_parameter("grain",load(LOOT+"grain.png"))
+		mat.set_shader_parameter("patina",preload("res://assets/loot/wear/patina.png"))
+		mat.set_shader_parameter("fibre",preload("res://assets/loot/wear/fibre.png"))
+		var sewing := LOOT+"wear/"+key+".png"
+		if ResourceLoader.exists(sewing):
+			mat.set_shader_parameter("sewing",load(sewing))
+			mat.set_shader_parameter("tailored",true)
+		# Stable offsets separate related products without changing their underlying dyes.
+		var seed := key.hash()
+		mat.set_shader_parameter("drift", Vector3(seed&255,(seed>>8)&255,(seed>>16)&255)/256.0)
+		mat.set_shader_parameter("helmet",2 if key=="helmet_steel" else (1 if key=="helmet_ballistic" else 0))
+		mat.set_shader_parameter("coated",key in ["cloth_hazmat","cloth_rainshell"])
+		mat.set_shader_parameter("leather",key=="cloth_gloves")
+		if key in ["webbing","shell"]:
+			mat.set_shader_parameter("legacy_gear",true)
+			mat.set_shader_parameter("shell",key=="shell")
+		elif ResourceLoader.exists(LOOT+key+".png"):
+			mat.set_shader_parameter("artwork",load(LOOT+key+".png"))
+		_finishes[key] = mat
+	return _finishes[key]
+
+static func _product(id: String) -> Node3D:
+	var holder := Node3D.new()
+	# The guide can visit every object in a session. Keep recent resources warm,
+	# with live instances retaining their own references across eviction.
+	var mesh: Mesh = _products.get(id)
+	if mesh:
+		_products.erase(id)
+	else:
+		if _products.size() >= PRODUCT_CACHE_LIMIT:
+			var evict = _products.keys()[0]
+			_products.erase(evict)
+			_finishes.erase(evict)
+		mesh = load(LOOT+id+".res")
+	_products[id] = mesh
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = _finish(id)
+	holder.add_child(piece)
+	return holder
 ## Items modelled in Blender rather than built from boxes: id -> GLB. Painted in vertex colours, like the scavs.
 const GLB_MODELS := {"bag_collector": "res://assets/props/collectors_pack.glb",
 	"helmet_steel": "res://assets/props/helmet_steel.glb", "helmet_ballistic": "res://assets/props/helmet_ballistic.glb",
@@ -22,21 +74,40 @@ const HELMET_WORN_ORIGIN := {"helmet_steel": 0.124, "helmet_ballistic": 0.098}
 static func build(id: String) -> Node3D:
 	return build_stack(ItemStack.create(id))
 
+## Works before entering the tree. Include nested transforms and the model root.
+static func visual_bounds(model: Node3D) -> AABB:
+	var box := AABB()
+	for mi: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+		if not mi.mesh or not mi.visible:
+			continue
+		var local := mi.transform
+		var parent := mi.get_parent() as Node3D
+		while parent != model:
+			local = parent.transform * local
+			parent = parent.get_parent() as Node3D
+		var b := model.transform * local * mi.get_aabb()
+		box = box.merge(b) if box.has_surface() else b
+	return box
+
 ## This particular item, with the parts it carries.
 static func build_stack(s: ItemStack) -> Node3D:
 	var id := s.id
 	var d := ItemDB.get_def(id)
 	if id=="helmet_overseer":
-		return _command_shell()
+		var command := _command_shell()
+		command.position.y = -visual_bounds(command).position.y
+		return command
 	if d.has("part"):
-		return _loose_part(d.part)
+		return _loose_part(d.part,s.finish)
 	if d.has("weapon"):
 		var w := WeaponModels.build_stack(s)
-		w.rotation_degrees = Vector3(0, 90, 90) if d.weapon.slot != "secondary" else Vector3(0, 90, 0)
+		w.rotation_degrees = Vector3(0, 90, 90)
 		var holder := Node3D.new()
 		holder.add_child(w)
-		w.position.y = 0.03
+		w.position.y -= visual_bounds(w).position.y
 		return holder
+	if not GLB_MODELS.has(id) and ResourceLoader.exists(LOOT+id+".res"):
+		return _product(id)
 	if GLB_MODELS.has(id):
 		var model := _glb_model(GLB_MODELS[id])
 		# A loose helmet must not keep the strap the worn one wears.
@@ -64,7 +135,27 @@ static func _glb_model(path: String) -> Node3D:
 		return root
 	var model := scene.instantiate() as Node3D
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		InfectedModels._matte(mi, "survivor")
+		var helmet_id := path.get_file().get_basename()
+		if mi.name=="Shell" and HELMET_WORN_ORIGIN.has(helmet_id) and ResourceLoader.exists(LOOT+helmet_id+".res"):
+			mi.mesh = load(LOOT+helmet_id+".res")
+			mi.material_override = _finish(helmet_id)
+			continue
+		for i in mi.mesh.get_surface_count():
+			var original := mi.get_active_material(i) as StandardMaterial3D
+			if not original:
+				continue
+			if not original.albedo_texture:
+				mi.set_surface_override_material(i,_finish("shell" if original.resource_name=="Gear" else "webbing"))
+			else:
+				# Never mutate the shared glTF or discard its painted canvas, trim and patches.
+				if not _finishes.has(original):
+					var textile := _finish("webbing").duplicate() as ShaderMaterial
+					textile.resource_name = original.resource_name
+					textile.set_shader_parameter("dyed",true)
+					textile.set_shader_parameter("dye",original.albedo_texture)
+					textile.set_shader_parameter("leather",original.resource_name=="Tex_Leather")
+					_finishes[original] = textile
+				mi.set_surface_override_material(i,_finishes[original])
 	root.add_child(model)
 	return root
 
@@ -88,28 +179,53 @@ static func _command_shell() -> Node3D:
 	var root := Node3D.new()
 	var shell := MeshInstance3D.new()
 	shell.mesh = load("res://assets/props/helmet_overseer.res")
+	EQUIPMENT_SURFACE.apply(shell)
 	root.add_child(shell)
 	var k := MeshKit.new()
 	k.cyl("rubber",Vector3(0,.006,.012),.097,.026,28)
 	k.box("steel_dark",Vector3(.082,.113,.092),Vector3(.044,.043,.052),.008)
 	k.cyl("light_red",Vector3(.082,.113,.123),.011,.009,12,Vector3.BACK)
+	for sign_x in [-1,1]:
+		for sign_y in [-1,1]:
+			k.cyl("metal_galv",Vector3(.082+.016*sign_x,.113+.015*sign_y,.119),.002,.003,12,Vector3.BACK)
+	k.cyl("steel",Vector3(.082,.113,.12),.014,.004,32,Vector3.BACK)
 	root.add_child(k.build_instance())
+	var stamp := Label3D.new()
+	stamp.text = "B03"
+	stamp.font_size = 40
+	stamp.pixel_size = .00031
+	stamp.modulate = Color("d9c7ab")
+	stamp.position = Vector3(0,-.007,.054)
+	stamp.rotation.x = PI*.5
+	root.add_child(stamp)
 	return root
 
 static func has_worn_gear(id: String) -> bool:
-	return id in WORN_GEAR
+	return id in WORN_GEAR or id in ["bag_hiker","bag_sling","bag_frame","bag_collector","armor_soft","armor_plate"]
 
 ## A piece of scav gear for a chest bone, origin at the bone in body space (forward is -Z).
 static func worn_gear(id: String) -> Node3D:
 	var holder := Node3D.new()
+	if id not in WORN_GEAR:
+		var product := build(id)
+		var back := id.begins_with("bag_")
+		var box := visual_bounds(product)
+		product.position = -box.get_center()
+		product.position.y += .125 if back else .18
+		if back:
+			product.position.z += .088 + box.size.z*.5
+		else:
+			product.rotation.y = PI
+		holder.add_child(product)
+		return holder
 	var model := _glb_model("res://assets/props/%s_worn.glb" % id)
 	model.rotation.y = PI
 	holder.add_child(model)
 	return holder
 
 ## A weapon part lying on its side, centred over the spot.
-static func _loose_part(part: Dictionary) -> Node3D:
-	var m := WeaponModels.build_part(String(part.get("set", part.platform)), String(part.model), part.get("hides", []))
+static func _loose_part(part: Dictionary, finish: String) -> Node3D:
+	var m := WeaponModels.build_part(String(part.get("set", part.platform)), String(part.model), part.get("hides", []),finish)
 	var box := AABB()
 	var first := true
 	for mi in m.get_children():

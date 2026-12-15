@@ -47,10 +47,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 	print("PERF load_ms=", Time.get_ticks_msec() - started, " nav_ms=", r.nav_ms, " nodes=", get_tree().get_node_count())
 	# A still scene: nothing walks into the picture.
-	for e in r.infected + r.scavengers:
-		e.queue_free()
-	r.infected.clear()
-	r.scavengers.clear()
+	r.clear_infected()
+	r.clear_scavengers()
 	r.player.set_physics_process(false)
 	r.player.set_process(false)
 	r.player.visible = false

@@ -131,6 +131,7 @@
     "profiles": {
       "human":   {"kind": "fixed",  "surface_c": 33.0},
       "player":  {"kind": "body",   "skin_offset_c": -4.0},
+      "drifter": {"kind": "tissue", "offset_c": 12.0},
       "runner":  {"kind": "tissue", "offset_c": 12.0},
       "brute":   {"kind": "tissue", "offset_c": 9.0, "irregular": 0.7},
       "stalker": {"kind": "tissue", "offset_c": 2.0, "contrast": 0.55},

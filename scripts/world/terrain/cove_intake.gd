@@ -16,6 +16,10 @@ func build_site() -> void:
 		for j in 6:
 			var z := -9.92+j*3.97
 			tube("zinc",Vector3(4.84*s,0,z),Vector3(4.84*s,2,z),0.073)
+			fitting("sitework","shoe",Vector3(4.84*s,0,z))
+			for y in [0.29,1.65]:
+				tube("iron",Vector3(4.84*s,y,z),Vector3(4.84*s,y+0.089,z),0.091)
+				box("stripe",4.885*s,y+0.04,z,0.056,0.11,0.315)
 			tube("iron",Vector3(5.15*s,-0.13,z),Vector3(5.15*s,2,z),0.043)
 			beam("tar",Vector3(5.15*s,1.95,z),Vector3(6.41*s,0.04,z),0.055,0.022)
 			box("iron",6.41*s,0,z,0.1,0.39,0.1)
@@ -97,6 +101,9 @@ func _triage() -> void:
 		prop("medical_case" if i!=2 else "duffel_bag",-2.1,0,z+0.95,0.11+i*0.15)
 		var x := -2.1
 		tube("zinc",Vector3(x,0,z-0.89),Vector3(x,2.12,z-0.89),0.024)
+		tube("iron",Vector3(x,0,z-0.89),Vector3(x,0.044,z-0.89),0.151)
+		tube("slate",Vector3(x,0.039,z-0.89),Vector3(x,0.114,z-0.89),0.073,0.032)
+		box("iron",x,2.04,z-0.861,0.061,0.104,0.089)
 		plaque("0"+str(i+1),x,2.04,z-0.81,0.34,0.23,"slate")
 	bench(3.32,2.7)
 	bench(3.32,-5)
@@ -119,7 +126,7 @@ func _triage() -> void:
 		box("iron",-4.72,1.52,z,0.045,0.06,0.126)
 		for j in 7:
 			box("iron",-4.731,1.43-j*0.04,z,0.008,0.007,0.187 if j%3 else 0.11)
-	prop("+used_bandage_wrapper",-2.18,0.014,3.88,0.44,false)
+	prop("+used_bandage_wrapper",-2.18,0.006,3.58,0.44,false)
 	prop("+camp_table",-3.48,0,5.81,0.05)
 	prop("+steel_locker_damaged",4.32,0,8.7,-PI/2)
 	prop("+spill_kit",3.89,0,-8.23)
@@ -136,7 +143,7 @@ func _compound() -> void:
 		for k in 4:
 			box("enamel" if k%2 else "oxide",x,0.48+k*0.33,21,0.2,0.301,0.2)
 		bollard(s*3.6,23.07)
-	prop("+flattened_grass_patch",-6.93,-0.09,20.3,1.2,false)
+	prop("+flattened_grass_patch",-6.93,land(-6.93,20.3)+0.003,20.3,1.2,false)
 	prop("+warning_tape_in_debris",5.01,-0.093,21.84,0,false)
 	prop("+child_backpack",-6.19,-0.092,16.73,0.72,false)
 	prop("suitcase",-6.29,-0.1,15.36,0.52)
@@ -146,6 +153,8 @@ func _compound() -> void:
 			var p := Vector3(x,-0.1,z)
 			tube("iron",p,p+Vector3.UP*0.12,0.22)
 			tube("zinc",p,p+Vector3.UP*1.14,0.048)
+			for h in [0.45,1.04]:
+				tube("iron",p+Vector3.UP*(h-0.049),p+Vector3.UP*(h+0.049),0.069)
 		for y in [0.35,0.94]:
 			tube("oxide" if y>0.6 else "zinc",Vector3(x,y,14),Vector3(x,y,21),0.043)
 		solid("metal",Vector3(x,0.48,17.5),Vector3(0.13,1.15,7.11))
@@ -160,6 +169,10 @@ func _compound() -> void:
 			for y in [0.12,1.82]:
 				box("zinc",x,y,z+2.75,0.106,0.074,5.48)
 			box("stripe",x,1.34,z+2.75,0.087,0.19,5.42)
+			for j in 12:
+				box("tin",x,0.943,z+0.199+j*0.463,0.091,1.631,0.053)
+			for y in [0.16,1.79]:
+				tube("iron",Vector3(x,y-0.071,z),Vector3(x,y+0.071,z),0.089)
 		for z in [-21,21]:
 			for i in 3:
 				prop("concrete_roadblock",side*(10.1+i*4.45),-0.1,z,side*0.063)
@@ -172,7 +185,12 @@ func _compound() -> void:
 		beam("zinc",Vector3(-18.45,3.16,z),Vector3(-10.55,2.81,z),0.17,0.18)
 	for z in [-6,0,6]:
 		prop("+field_wash_station",-13,-0.1,z,PI/2)
+		conduit("slate",[Vector3(-13.13,0.944,z),Vector3(-13.47,1.137,z),Vector3(-13.47,2.851,z)],0.024)
+		tube("iron",Vector3(-13.47,2.789,z),Vector3(-13.47,2.922,z),0.047)
 		prop("plastic_chemical_barrel",-16.69,-0.1,z+1.48)
+	conduit("slate",[Vector3(-15.58,1.89,-14.51),Vector3(-13.47,1.89,-14.51),Vector3(-13.47,2.851,-11.19),Vector3(-13.47,2.851,6.04)],0.038)
+	for z in [-10.84,0,6]:
+		tube("iron",Vector3(-13.47,2.839,z),Vector3(-13.47,3.042,z),0.016)
 	prop("+loose_hose_with_fittings",-14.95,-0.095,7.94,0.51,false)
 	prop("water_tank",-15.58,-0.1,-14.51)
 	prop("delivery_van",12.24,-0.1,13.47,-0.34)

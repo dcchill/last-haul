@@ -49,9 +49,7 @@ func review() -> void:
 	while not raid.started:
 		await get_tree().process_frame
 	print("LOAD ms ", Time.get_ticks_msec() - began)
-	for e in raid.infected:
-		e.queue_free()
-	raid.infected.clear()
+	raid.clear_infected()
 	if raid.zone.has_node("DayCycle"):
 		raid.zone.get_node("DayCycle").set_process(false)
 	raid.zone.light_for_hour(18.0 if args.has("dusk") else 9.5)

@@ -2331,7 +2331,7 @@ metadata/gen_id = "Planting|palmetto|-1460,0,-900#1"
 [node name="Spawn" type="Node3D" parent="Spawns" unique_id=916567146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 14)
 script = ExtResource("8_u56yk")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "eden"
 patrol = PackedVector3Array(0, 0, 0, 0.5, 0, -6)
 chance = 0.6
@@ -2339,7 +2339,7 @@ chance = 0.6
 [node name="Spawn2" type="Node3D" parent="Spawns" unique_id=1952743549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.06, -5.5)
 script = ExtResource("8_u56yk")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "eden"
 patrol = PackedVector3Array(0, 0, 0, -0.5, 0, 7.5, 4.5, 0, 9.5)
 chance = 0.7

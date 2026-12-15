@@ -1,0 +1,132 @@
+drift_compile5
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+compiled 479 scripts, 0 failures
+
+drift_logic2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+logic failures 0
+
+drift_raidlatest
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL [test_ai.test_scavengers_share_targets_and_leave_a_searchable_body] squad mate shares the target (got <null>, expected Player:<CharacterBody3D#10729935632051>)
+FAIL [test_ai.test_brute_charges_and_holds_territory] brute charged a target in the open (["IDLE", "CHASE", "ATTACK"])
+295 checks, 2 failures
+
+drift_control
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+CONTROL 268f0921 spawn methods with current fixtures and reverse marker alias
+FAIL squad mate shares the target got <null> expected Player:<CharacterBody3D#1411165200975>
+FAIL brute charged a target in the open (["IDLE", "CHASE", "ATTACK"])
+CONTROL 20 checks, 2 failures
+
+drift_stress
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+HOST 4.7.2-stable (official) 13th Gen Intel(R) Core(TM) i7-13700H Intel(R) Iris(R) Xe Graphics (1280, 720)
+STRESS failures 0
+
+drift_optimized
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+HOST 4.7.2-stable (official) 13th Gen Intel(R) Core(TM) i7-13700H Intel(R) Iris(R) Xe Graphics (1280, 720)
+STRESS failures 0
+
+drift_field6
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+FIELD {"backlog":0,"bodies":50,"budget":1670.0,"changes":55,"conserved":true,"dead":0,"grid":73,"groups":9,"initial":100,"latency":0.0,"lod":[50,0,0,50],"max_us":1004.0,"mean_us":1004.0,"merges":0,"misses":44,"p95_us":1004.0,"paths":0,"peak_changes":45,"pending":1,"pool":0,"ragdolls":0,"rare":false,"rays":26,"recent_us":60.24,"rejected_regions":0,"requested":100,"splits":0,"stale":0,"steers":[2,0,5,0],"tick":1,"voices":0}
+CHECK initialized
+CHECK half normal scav health
+CHECK full hit zones
+CHECK saved approach
+CHECK chain contact
+CHECK alert
+CHECK saved contact
+CHECK leg state
+CHECK LOD 0
+CHECK LOD 1
+CHECK injured hitbox restored
+CHECK LOD 2
+CHECK injured hitbox restored
+CHECK LOD 3
+CHECK injured hitbox restored
+CHECK simplified mesh and query zones
+CHECK saved distant
+CHECK ray found simplified torso
+CHECK existing armor mitigation and wear
+CHECK far hit promotes original identity
+CHECK concurrent grips
+CHECK knockdown releases one
+CHECK saved ground
+CHECK head death
+CHECK death releases grab
+CHECK intact body ragdoll
+CHECK vehicle shields driver
+CHECK vehicle exposure through broken window
+CHECK one exposure per contact and higher bite risk
+CHECK crowd push bounded
+CHECK pressure releases
+CHECK wall interrupts grab before contact
+CHECK wall blocks group union
+CHECK submersion uses survivor drowning rate
+CHECK idempotent death
+CHECK one-shot harvest
+CHECK settled corpse
+CHECK expired
+END {"backlog":0,"bodies":98,"budget":1670.0,"changes":605,"conserved":true,"dead":2,"grid":69,"groups":5,"initial":100,"latency":0.0166666666666667,"lod":[0,0,0,100],"max_us":18930.0,"mean_us":5526.0,"merges":5,"misses":193,"p95_us":12865.0,"paths":9,"peak_changes":198,"pending":0,"pool":101,"ragdolls":0,"rare":false,"rays":160,"recent_us":5434.30178726529,"rejected_regions":0,"requested":100,"splits":1,"stale":1,"steers":[54,0,5,950],"tick":53,"voices":0}
+CHECK teardown
+FIELD failures 0
+
+drift_field7
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+CHECK legacy career totals remain readable
+FIELD {"backlog":0,"bodies":50,"budget":1670.0,"changes":55,"conserved":true,"dead":0,"grid":73,"groups":9,"initial":100,"latency":0.0,"lod":[50,0,0,50],"max_us":1312.0,"mean_us":1312.0,"merges":0,"misses":44,"p95_us":1312.0,"paths":0,"peak_changes":45,"pending":1,"pool":0,"ragdolls":0,"rare":false,"rays":26,"recent_us":78.72,"rejected_regions":0,"requested":100,"splits":0,"stale":0,"steers":[2,0,5,0],"tick":1,"voices":0}
+CHECK initialized
+CHECK half normal scav health
+CHECK full hit zones
+CHECK saved approach
+CHECK chain contact
+CHECK alert
+CHECK saved contact
+CHECK leg state
+CHECK LOD 0
+CHECK LOD 1
+CHECK injured hitbox restored
+CHECK LOD 2
+CHECK injured hitbox restored
+CHECK LOD 3
+CHECK injured hitbox restored
+CHECK simplified mesh and query zones
+CHECK saved distant
+CHECK ray found simplified torso
+CHECK existing armor mitigation and wear
+CHECK far hit promotes original identity
+CHECK concurrent grips
+CHECK knockdown releases one
+CHECK saved ground
+CHECK head death
+CHECK death releases grab
+CHECK intact body ragdoll
+CHECK vehicle shields driver
+CHECK vehicle exposure through broken window
+CHECK one exposure per contact and higher bite risk
+CHECK crowd push bounded
+CHECK pressure releases
+CHECK wall interrupts grab before contact
+CHECK wall blocks group union
+CHECK submersion uses survivor drowning rate
+CHECK idempotent death
+CHECK one-shot harvest
+CHECK settled corpse
+CHECK expired
+CHECK severe central hit leaves a remote tombstone
+CHECK remote casualty arrives settled and never resurrects
+CHECK remote corpse expiry preserves accounting
+END {"backlog":0,"bodies":97,"budget":1670.0,"changes":605,"conserved":true,"dead":3,"grid":69,"groups":5,"initial":100,"latency":0.0166666666666667,"lod":[0,0,0,100],"max_us":36965.0,"mean_us":6185.28301886792,"merges":5,"misses":193,"p95_us":10390.0,"paths":9,"peak_changes":198,"pending":0,"pool":102,"ragdolls":0,"rare":false,"rays":162,"recent_us":6494.64825162775,"rejected_regions":0,"requested":100,"splits":1,"stale":1,"steers":[54,0,5,900],"tick":53,"voices":0}
+CHECK teardown
+FIELD failures 0
+
+drift_release
+HOST 4.7.2-stable (official) 13th Gen Intel(R) Core(TM) i7-13700H Intel(R) Iris(R) Xe Graphics (1920, 1080) 1.0
+WARNING: 7 RIDs of type "Texture" were leaked.

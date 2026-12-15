@@ -146,17 +146,20 @@ func _process(dt: float) -> void:
 
 # ------------------------------------------------------------------ damage
 
+static func absorb_vest(armor: ItemStack, info: DamageInfo, amount: float, wear := 1.0) -> float:
+	if armor == null or armor.durability <= 0.0 or info.zone not in ["torso", ""]:
+		return amount
+	armor.durability = maxf(0.0, armor.durability - info.amount * 0.5 * wear)
+	info.blocked_by_armor = true
+	return amount * (1.0 - float(armor.def().armor.reduction))
+
 func apply_damage(info: DamageInfo) -> void:
 	if player.dead or god_mode:
 		return
 	var amount := info.amount
 	var armor: ItemStack = player.loadout.slots.get("armor") if player.loadout else null
 	if armor != null and armor.durability > 0.0 and info.zone in ["torso", ""]:
-		var a: Dictionary = armor.def().armor
-		var red: float = a.reduction
-		amount *= 1.0 - red
-		armor.durability = maxf(0.0, armor.durability - info.amount * 0.5 * ch("armor_wear_mult"))
-		info.blocked_by_armor = true
+		amount = absorb_vest(armor, info, amount, ch("armor_wear_mult"))
 		if armor.durability <= 0.0:
 			notice.emit("Your armor is shredded", "warn")
 	var helmet: ItemStack = player.loadout.slots.get("helmet") if player.loadout else null

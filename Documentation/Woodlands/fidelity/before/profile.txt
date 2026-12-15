@@ -1,0 +1,82 @@
+LOAD ms 17627
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1280, 720) 0
+MAX ms 21.718 over16.67 150
+BENCH bunker fps 49.4 mean 20.23 p95 20.95 p99 21.34 cpu 2.21 gpu 19.70 calls 1289 prim 1136684 video 476 tex 320
+SHOT bunker (1280, 720) 0
+MAX ms 74.418 over16.67 150
+BENCH relay fps 35.8 mean 27.91 p95 62.69 p99 68.98 cpu 2.61 gpu 27.06 calls 1285 prim 1560026 video 475 tex 320
+SHOT relay (1280, 720) 0
+MAX ms 13.419 over16.67 0
+BENCH mill fps 78.7 mean 12.71 p95 13.07 p99 13.21 cpu 1.84 gpu 12.24 calls 679 prim 469058 video 520 tex 362
+SHOT mill (1280, 720) 0
+MAX ms 14.496 over16.67 0
+BENCH quarantine fps 71.8 mean 13.92 p95 14.24 p99 14.46 cpu 2.22 gpu 13.52 calls 1210 prim 592706 video 520 tex 362
+SHOT quarantine (1280, 720) 0
+MAX ms 17.362 over16.67 2
+BENCH town fps 62.2 mean 16.09 p95 16.50 p99 16.71 cpu 2.14 gpu 15.69 calls 1254 prim 640294 video 522 tex 362
+SHOT town (1280, 720) 0
+MAX ms 16.562 over16.67 0
+BENCH creek fps 62.4 mean 16.04 p95 16.39 p99 16.53 cpu 1.86 gpu 15.51 calls 674 prim 525474 video 522 tex 362
+SHOT creek (1280, 720) 0
+MAX ms 20.5 over16.67 150
+BENCH turnoff fps 50.5 mean 19.80 p95 20.27 p99 20.50 cpu 1.95 gpu 19.28 calls 920 prim 893690 video 522 tex 362
+SHOT turnoff (1280, 720) 0
+MAX ms 21.955 over16.67 150
+BENCH vault fps 46.8 mean 21.35 p95 21.80 p99 21.95 cpu 2.46 gpu 20.75 calls 1360 prim 1240737 video 523 tex 362
+SHOT vault (1280, 720) 0
+MAX ms 27.335 over16.67 150
+BENCH exchange fps 38.8 mean 25.74 p95 26.54 p99 27.09 cpu 2.19 gpu 25.23 calls 1195 prim 1793300 video 522 tex 362
+SHOT exchange (1280, 720) 0
+MAX ms 15.779 over16.67 0
+BENCH line fps 65.4 mean 15.30 p95 15.62 p99 15.70 cpu 2.02 gpu 14.80 calls 681 prim 508444 video 529 tex 369
+SHOT line (1280, 720) 0
+MAX ms 16.036 over16.67 0
+BENCH ward fps 66.1 mean 15.14 p95 15.50 p99 15.66 cpu 2.29 gpu 14.64 calls 1373 prim 807291 video 528 tex 369
+SHOT ward (1280, 720) 0
+MAX ms 16.56 over16.67 0
+BENCH market fps 62.9 mean 15.89 p95 16.27 p99 16.53 cpu 2.61 gpu 15.46 calls 1469 prim 755014 video 529 tex 369
+SHOT market (1280, 720) 0
+MAX ms 22.493 over16.67 150
+BENCH portal fps 46.9 mean 21.33 p95 21.81 p99 22.40 cpu 2.48 gpu 20.80 calls 1413 prim 1291076 video 529 tex 369
+SHOT portal (1280, 720) 0
+MAX ms 25.685 over16.67 150
+BENCH receiver fps 40.3 mean 24.79 p95 25.29 p99 25.48 cpu 2.77 gpu 24.25 calls 1321 prim 1674208 video 529 tex 369
+SHOT receiver (1280, 720) 0
+MAX ms 25.411 over16.67 150
+BENCH lattice fps 40.6 mean 24.62 p95 25.02 p99 25.35 cpu 2.34 gpu 24.05 calls 1317 prim 1847686 video 529 tex 369
+SHOT lattice (1280, 720) 0
+MAX ms 15.262 over16.67 0
+BENCH landing fps 68.8 mean 14.54 p95 14.95 p99 15.18 cpu 1.90 gpu 14.05 calls 659 prim 597688 video 529 tex 369
+SHOT landing (1280, 720) 0
+MAX ms 15.762 over16.67 0
+BENCH bridge fps 66.3 mean 15.07 p95 15.47 p99 15.68 cpu 1.89 gpu 14.56 calls 570 prim 508152 video 529 tex 369
+SHOT bridge (1280, 720) 0
+MAX ms 14.487 over16.67 0
+BENCH bay fps 72.3 mean 13.84 p95 14.18 p99 14.38 cpu 2.18 gpu 13.43 calls 826 prim 526454 video 529 tex 369
+SHOT bay (1280, 720) 0
+MAX ms 13.991 over16.67 0
+BENCH intake fps 73.4 mean 13.63 p95 13.91 p99 13.98 cpu 2.35 gpu 13.24 calls 1376 prim 695070 video 528 tex 369
+SHOT intake (1280, 720) 0
+MAX ms 15.63 over16.67 0
+BENCH street_east fps 69.8 mean 14.32 p95 14.61 p99 14.83 cpu 2.85 gpu 13.86 calls 1289 prim 651351 video 528 tex 369
+SHOT street_east (1280, 720) 0
+MAX ms 13.14 over16.67 0
+BENCH arcade fps 78.1 mean 12.81 p95 13.07 p99 13.10 cpu 2.55 gpu 12.38 calls 1334 prim 639368 video 529 tex 369
+SHOT arcade (1280, 720) 0
+MAX ms 16.735 over16.67 1
+BENCH workshop fps 63.5 mean 15.76 p95 16.19 p99 16.42 cpu 2.19 gpu 15.30 calls 1116 prim 645740 video 529 tex 369
+SHOT workshop (1280, 720) 0
+MAX ms 27.523 over16.67 150
+BENCH west_edge fps 38.2 mean 26.20 p95 26.85 p99 27.51 cpu 1.47 gpu 25.70 calls 715 prim 1238402 video 527 tex 369
+SHOT west_edge (1280, 720) 0
+MAX ms 28.986 over16.67 150
+BENCH north_gate fps 35.8 mean 27.95 p95 28.54 p99 28.85 cpu 2.17 gpu 27.40 calls 1098 prim 1628358 video 529 tex 369
+SHOT north_gate (1280, 720) 0
+MAX ms 26.463 over16.67 150
+BENCH south_gate fps 39.0 mean 25.66 p95 26.17 p99 26.44 cpu 2.14 gpu 25.12 calls 1104 prim 1397742 video 529 tex 369
+SHOT south_gate (1280, 720) 0
+MAX ms 33.639 over16.67 150
+BENCH east_gate fps 41.2 mean 24.26 p95 25.27 p99 29.32 cpu 1.57 gpu 23.68 calls 593 prim 944330 video 527 tex 369
+SHOT east_gate (1280, 720) 0

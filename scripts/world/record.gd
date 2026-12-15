@@ -46,7 +46,7 @@ const RECORDS := {
 	},
 	"wo_observer": {
 		"title": "B3 · Night network audit",
-		"body": "Incoming field reports are still being indexed. The queue for human replies has been empty since withdrawal. I compared the job signatures to the HELIX discrepancy. They belong to the same computation. EIDOS is still running.\n\nI sent my conclusion to Continuity on paper. They can't lose that in a queue.",
+		"body": "Incoming field reports are still being indexed. The queue for human replies has been empty since withdrawal. I compared the job signatures to the HELIX discrepancy. They belong to the same computation. EIDOS is still running.\n\nI sent my conclusion to Continuity on paper. They can't lose that in a queue.\n\nThe sabotage altered HELIX before exposure. Even with the uplink cut, the Drifters follow each other. I found no command traffic.",
 		"unlock": "The Cost of Progress"
 	},
 	"wo_cost": {
@@ -76,7 +76,7 @@ const RECORDS := {
 	},
 	"helix_dossier": {
 		"title": "CLASSIFIED — HELIX Programme Summary (MedTac BIO-DIV)",
-		"body": "HELIX is not a pathogen. It is a delivery agent. It reads the host's tissue and rewrites it toward whatever the host's body is being asked to do.\n\nBrute-line subjects were asked to survive. Their dermis keratinised into plate within weeks. Host trials (BIO-STRUCT-02) reproduced localised hardening in hours, under a controlled spike of agent activity, at the cost of joint mobility.\n\nEvery adaptation pushes the agent further. Subjects who kept adapting stopped coming back to the ward.",
+		"body": "HELIX is not a pathogen. It is a delivery agent. It reads the host's tissue and rewrites it toward whatever the host's body is being asked to do.\n\nBrute-line subjects were asked to survive. Their dermis keratinised into plate within weeks. Host trials (BIO-STRUCT-02) reproduced localised hardening in hours, under a controlled spike of agent activity, at the cost of joint mobility.\n\nEvery adaptation pushes the agent further. Subjects who kept adapting stopped coming back to the ward.\n\nAmendment 6. Strike the arrows on the chart. Drifter, Stalker and Brute are separate outcomes. The common Drifter cases show profound executive loss. Group responses to a voice or a change of gait grow stronger. We still measure a response behind screens in silence. An involuntary chemical signal is suspected.",
 		"unlock": "Biolab: Reinforcement adaptation research (needs a Brute Dermal Plate)",
 	},
 	"intake_log": {
@@ -131,7 +131,7 @@ const RECORDS := {
 	},
 	"eden_ward_log": {
 		"title": "Observation Ward — Nurse's Notes",
-		"body": "Set up four beds for the field teams. Fevers, all of them. By midnight seven patients.\n\nDawes was bitten pulling a net. Wound is small. He is very polite about it.\n\n0300  Called for transport. Told it is coming.\n0500  Called again.\n0540  Moved the staff who can walk to the visitor center. I am not leaving the others alone with him.",
+		"body": "Set up four beds for the field teams. Fevers, all of them. By midnight seven patients.\n\nDawes was bitten pulling a net. Wound is small. He is very polite about it.\n\n0300  Called for transport. Told it is coming.\n0500  Called again.\n0540  Moved the staff who can walk to the visitor center. I am not leaving the others alone with him.\n\n0615  Dawes still folds the blanket when I ask. He folded it three times after I stopped asking. The Drifters outside turned together when he coughed.",
 		"unlock": "",
 	},
 	"eden_evac_list": {

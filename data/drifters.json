@@ -1,0 +1,24 @@
+{
+  "tuning": {
+    "walk": 1.12, "run": 3.65, "sight": 29.0, "reach": 1.48,
+    "full": 19, "standard": 60, "simple": 125, "budget_us": 1670,
+    "promotions": 3, "paths": 2, "ragdolls": 4, "voices": 12,
+    "corpse": 100.0, "disable": 11, "sever": 23, "fall": 28,
+    "cooldown": [1.6, 3.2], "grab_s": 1.3, "grip": 0.58, "push": 1.55,
+    "attacks": [
+      {"name":"bite", "contact":0.49,"damage":14,"bleed":0.24,"exposure":6.0},
+      {"name":"scratch","contact":0.38,"damage":9,"bleed":0.18,"exposure":1.5},
+      {"name":"grab","contact":0.47,"damage":4,"bleed":0,"exposure":0},
+      {"name":"strike","contact":0.43,"damage":12,"bleed":0.06,"exposure":0}
+    ]
+  },
+  "loot": [["food_canned","drink_water"],["mat_scrap_metal","med_bandage"],["med_bandage","drink_water"],["med_bandage","elec_radio"]],
+  "profiles": {
+    "perimeter":{"range":[108,162],"outdoor":0.84,"sizes":[1,1,3,5,9,25],"jobs":[56,12,17,15],"radius":12,"rare":0.04,"gather":2.0,"pace":1.0,"centers":["triage_camp","west_lot","main_gate","green","pileup","east_gap","office_a_lobby","city_pharmacy","police_front"]},
+    "everglades":{"range":[84,138],"outdoor":0.89,"sizes":[1,1,2,4,6,23],"jobs":[44,28,20,8],"radius":10,"rare":0.035,"gather":2.3,"pace":0.95,"centers":[]},
+    "terminal":{"range":[116,180],"outdoor":0.86,"sizes":[1,2,4,7,11,32],"jobs":[12,59,6,23],"radius":14,"rare":0.06,"gather":1.6,"pace":1.04,"centers":[]},
+    "eidolon":{"range":[62,100],"outdoor":0.78,"sizes":[1,1,3,4,6,18],"jobs":[8,22,42,28],"radius":7,"rare":0.03,"gather":2.4,"pace":0.93,"centers":[]},
+    "whiteout":{"range":[94,146],"outdoor":0.8,"sizes":[1,2,3,5,7,26],"jobs":[16,40,27,17],"radius":12,"rare":0.05,"gather":2.0,"pace":1.0,"centers":[],"yards":[[244,279],[306,15],[-119,284],[-254,58]]},
+    "woodlands":{"range":[140,220],"outdoor":0.96,"sizes":[1,2,3,6,10,34],"jobs":[62,27,6,5],"radius":21,"rare":0.055,"gather":2.8,"pace":1.06,"centers":[],"yards":[[-2143,290],[-334,-265],[-202,-2250],[-2640,-2091],[3318,-643],[-2432,-232],[-2124,2428],[544,453],[2016,24],[3104,-558],[3144,-561],[-2696,640]]}
+  }
+}

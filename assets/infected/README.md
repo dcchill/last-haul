@@ -1,5 +1,7 @@
 # Infected models
 
+Live raids use the [Drifter cohort and distant model](drifter/CREDITS.md). The standalone Runner remains for legacy yards and asset inspection.
+
 > Preserve the existing rig and authoring contracts. Match the approved style in material response, anatomy and localized biological detail. See the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
 
 Textured low-poly skinned models for the Runner, Brute and Stalker, generated with Meshy on

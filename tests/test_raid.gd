@@ -75,8 +75,10 @@ func test_raid_builds_and_navigates() -> void:
 		t.check(id in ids, "extraction %s exists" % id)
 	t.check(r.zone.containers.size() >= 250, "searchable containers (%d)" % r.zone.containers.size())
 	t.check(r.zone.enemy_spawns.size() >= 70, "infected spawn points (%d)" % r.zone.enemy_spawns.size())
-	t.check(r.infected.size() >= 20, "infected spawned (%d)" % r.infected.size())
-	t.eq(r.scavengers.size(), 10, "ten scavengers spawned from authored perimeter positions")
+	t.check(r.drifters.pop.id.size() >= 20 and r.drifters.pop.conserved(), "initialized Drifter population")
+	var sites := r.zone.enemy_spawns.filter(func(sp): return sp.kinds==["scavenger"] and sp.chance>=1.0)
+	t.eq(sites.size(),13,"authored Perimeter scavenger positions")
+	t.eq(r.scav_director.sim.record_count() if r.scav_director else r.scavengers.size(), sites.size(), "all authored scavenger records spawned")
 	for scav in r.scavengers:
 		var nav_pos := NavigationServer3D.map_get_closest_point(r.get_world_3d().navigation_map, scav.global_position)
 		t.check(scav.global_position.distance_to(nav_pos) < 0.5, "%s starts on the rebuilt navmesh" % scav.name)
@@ -84,7 +86,7 @@ func test_raid_builds_and_navigates() -> void:
 	for e in r.infected:
 		kinds[e.kind] = true
 	print("  containers: ", r.zone.containers.size(), "  spawn points: ", r.zone.enemy_spawns.size(), "  infected: ", r.infected.size(), " kinds: ", kinds.keys())
-	t.check(kinds.has("runner") and kinds.has("stalker"), "runners and stalkers present")
+	t.check(r.drifters.pop.groups.size()>0 and kinds.has("stalker"), "Drifters and stalkers present")
 	# Simulate a few seconds of AI
 	for i in 120:
 		await t.get_tree().physics_frame
@@ -142,9 +144,7 @@ func test_extraction_and_death_flow() -> void:
 	Profile.new_profile()
 	Profile.begin_raid()
 	var r: Raid = await _make_raid(2)
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	var shard := ItemStack.create("val_shard")
 	shard.found_in_raid = true
 	Profile.loadout.add_auto(shard)
@@ -206,6 +206,7 @@ func test_combat_damage_model() -> void:
 	Profile.new_profile()
 	var r: Raid = await _make_raid(6)
 	var field: Vector3 = r.zone.landmarks.ai_field
+	r.clear_infected()
 	var brute := r.spawn_infected("brute", field)
 	var runner := r.spawn_infected("runner", field + Vector3(4, 0, 0))
 	await t.get_tree().physics_frame
@@ -244,6 +245,7 @@ func test_combat_damage_model() -> void:
 func test_ragdoll_death() -> void:
 	Profile.new_profile()
 	var r: Raid = await _make_raid(8)
+	r.clear_infected()
 	var runner := r.spawn_infected("runner", r.zone.landmarks.ai_field + Vector3(4, 0, 0))
 	for i in 10:
 		await t.get_tree().physics_frame

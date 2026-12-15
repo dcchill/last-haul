@@ -10,7 +10,7 @@ var _time := .0
 
 func build(owner: Zone) -> void:
 	zone = owner
-	_seed("D01",Vector3(22,0,10),"runner")
+	_seed("D01",Vector3(22,0,10),"drifter")
 	_seed("B2-07",Vector3(9,0,-4.1),"brute")
 	# These are work assignments, so groups can arrive or be absent by
 	# shift. Keep them out of the insertion and departure areas.
@@ -37,16 +37,16 @@ func build(owner: Zone) -> void:
 		for idx in mini(pts.size(),4 if crowded else (3 if research else (1 if core else 2))):
 			var point: Vector3 = sector.to_global(pts[idx])
 			if research and idx==1:
-				_seed(code,pts[idx],"brute" if code in ["B2-03","B2-08"] else "runner",.93)
+				_seed(code,pts[idx],"brute" if code in ["B2-03","B2-08"] else "drifter",.93)
 			else:
-				zone.spawn(point,["runner","stalker"] if idx%2==0 else ["runner"],code,[],idx>0,24.0,.96 if research else (.55 if core else .76))
+				zone.spawn(point,["drifter","stalker"] if idx%2==0 else ["drifter"],code,[],idx>0,24.0,.96 if research else (.55 if core else .76))
 	for code in ["B04","C03","C04","D03","E04","F02","F04","F05","H01","G05"]:
 		var b: Node3D = zone.get_node(code)
 		var pos := Vector3(0,0,-b.footprint.size.y*.26)
 		if code in ["B04","D03","E04","H01"]:
-			_seed(code,pos,"brute" if code=="D03" else "runner",.78)
+			_seed(code,pos,"brute" if code=="D03" else "drifter",.78)
 		else:
-			zone.spawn(b.to_global(pos),["runner","stalker"],code,[],false,22.0,.76)
+			zone.spawn(b.to_global(pos),["drifter","stalker"],code,[],false,22.0,.76)
 
 func _clear(p: Vector3) -> bool:
 	for entry in zone.insertions:

@@ -60,6 +60,16 @@ func run() -> void:
 	check(boss.hp==300 and is_equal_approx(boss.sprint(),Scavenger.SPEED*1.25),"base stats")
 	check(boss._model!=null and boss._model.skeleton.find_bone("Head")>=0,"rig")
 	check(boss.weapon_stack.id=="rifle_parallax" and boss.weapon_stack.rounds==5,"loadout")
+	if boss._model:
+		var sk := boss._model.skeleton
+		var head := sk.find_bone("Head")
+		if head >= 0:
+			var goal := boss.eye_pos() + boss.global_basis * Vector3(.5,.2,-1)
+			boss.gear.pose(boss,0.0,goal)
+			var first := sk.get_bone_pose_rotation(head)
+			boss.gear.pose(boss,0.0,goal)
+			check(first.is_equal_approx(sk.get_bone_pose_rotation(head)),"steady gaze does not accumulate head rotation")
+		check_shawl(boss._model)
 	await frames(36)
 	print("OBS ",boss.global_position," ",boss.action," ",boss.senses.visible," ",boss.senses.track.position)
 	if args.has("photo"):
@@ -70,6 +80,26 @@ func run() -> void:
 		await validate()
 	print("OVERSEER ",checks," checks ",failures," failures")
 	get_tree().quit(int(failures>0))
+
+func check_shawl(model: ScavModel) -> void:
+	var sk := model.skeleton
+	var hem := sk.find_bone("Shawl3_1")
+	check(hem >= 0,"shawl rig")
+	if hem < 0:
+		return
+	var cloth := boss.gear.shawl
+	var start := model.transform
+	for i in 90:
+		cloth.simulate(model,1.0/60)
+	var resting := sk.get_bone_pose_position(hem)
+	model.translate_object_local(Vector3.FORWARD * .08)
+	cloth.simulate(model,1.0/60)
+	var swing := resting.distance_to(sk.get_bone_pose_position(hem))
+	check(swing > .02 and swing < .15,"shawl trails a forward step")
+	model.transform = start
+	for i in 180:
+		cloth.simulate(model,1.0/60)
+	check(resting.distance_to(sk.get_bone_pose_position(hem)) < .005,"shawl settles after motion")
 
 # Long simulation with a protected observer. Keep the normal population,
 # climate, raid clock and combat logic enabled for the entire shift.

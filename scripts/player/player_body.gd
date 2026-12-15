@@ -596,6 +596,9 @@ func _update_gear(lo: Loadout) -> void:
 	for slot in ["armor", "rig", "backpack"]:
 		var worn: ItemStack = lo.slots.get(slot) if lo != null else null
 		var id: String = worn.id if worn != null else ""
+		# Preserve the built-in vest exclusion for both generic armor items.
+		if _vest_built_in and id in ["armor_soft","armor_plate"]:
+			id = ""
 		var entry: Dictionary = _gear.get(slot, {})
 		if String(entry.get("id", "")) == id:
 			continue

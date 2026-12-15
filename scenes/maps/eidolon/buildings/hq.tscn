@@ -15491,7 +15491,7 @@ omni_attenuation = 1.2
 [node name="L0CafeteriaSpawn0" type="Node3D" parent="Level0/S0_2_1/Spawns" unique_id=1476537519]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121, 0.06, 62)
 script = ExtResource("7_y3u7n")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hq"
 chance = 0.6
 
@@ -23207,7 +23207,7 @@ omni_attenuation = 1.6
 [node name="L0OpenWSpawn0" type="Node3D" parent="Level0/S0_1_2/Spawns" unique_id=154117977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 0.06, 111.5)
 script = ExtResource("7_y3u7n")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hq"
 chance = 0.55
 
@@ -30734,7 +30734,7 @@ omni_attenuation = 1.2
 [node name="L0LobbySpawn0" type="Node3D" parent="Level0/S0_2_2/Spawns" unique_id=1711703195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154, 0.06, 164)
 script = ExtResource("7_y3u7n")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hq"
 chance = 0.5
 
@@ -42112,14 +42112,14 @@ omni_attenuation = 1.6
 [node name="L1OpenNSpawn0" type="Node3D" parent="Level1/S1_2_1/Spawns" unique_id=1975588282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.7493, 0.06, 65.95045)
 script = ExtResource("7_y3u7n")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hq"
 chance = 0.55
 
 [node name="L1OpenNSpawn1" type="Node3D" parent="Level1/S1_2_1/Spawns" unique_id=1069473889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152, 0.06, 72.5)
 script = ExtResource("7_y3u7n")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hq"
 rest = true
 chance = 0.4
@@ -49078,7 +49078,7 @@ chance = 0.6
 [node name="L1WestSpawn1" type="Node3D" parent="Level1/S1_1_2/Spawns" unique_id=2058053879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 0.06, 129)
 script = ExtResource("7_y3u7n")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hq"
 chance = 0.4
 
@@ -54285,7 +54285,7 @@ ambient_mode = 0
 [node name="L1South2Spawn0" type="Node3D" parent="Level1/S1_2_2/Spawns" unique_id=1485876102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163, 0.06, 149)
 script = ExtResource("7_y3u7n")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "hq"
 chance = 0.5
 

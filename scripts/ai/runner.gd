@@ -1,5 +1,7 @@
 class_name Runner
 extends Infected
+## Legacy standalone actor retained for the old isolated AI and vehicle yards.
+## Live raids resolve both marker IDs through the shared Drifter director.
 ## Runner: recently turned, hyper-adrenal. Hears well, screams on acquiring a
 ## target (alerting nearby infected), and sprints in short bursts it cannot
 ## sustain. Gives up after losing contact. Dangerous up close, killable.

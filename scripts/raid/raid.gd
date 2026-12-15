@@ -49,6 +49,7 @@ var spawned_vehicles: Array[Vehicle] = []
 var extracted_vehicle: Vehicle = null
 var elapsed := 0.0
 var infected: Array = []
+var drifters: Node
 var scavengers: Array[Scavenger] = []
 ## The native scav simulation (scripts/ai/scav/), made when the first ordinary scav spawns.
 ## Ordinary scavs are its records; scavengers holds only the ones with a body right now.
@@ -118,7 +119,7 @@ static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perime
 	var cond := {
 		"zone": zone_id,
 		"seed": r.randi(),
-		"population": "none" if zone_id == "woodlands" else pop,
+		"population": pop,
 		"insertion": insertion,
 		"drain": drain and zone_id == "perimeter",
 		"drain_known": "survivor_diary" in discoveries,
@@ -183,7 +184,7 @@ func _ready() -> void:
 		dbg.raid = self
 		add_child(dbg)
 	if zone is ZoneWoodlands:
-		# The terrain-only map has no agents to route.
+		# Drifter movement samples the streamed terrain here.
 		await _insert()
 		return
 	await _stage(LOAD_NAV, "Mapping routes")
@@ -479,6 +480,11 @@ func _spawn_infected() -> void:
 		if rng.randf() > chance:
 			continue
 		var k: String = kinds[rng.randi() % kinds.size()]
+		if k in ["drifter", "runner"]:
+			# The marker is a habitat. Preserve the facing draw so siblings
+			# retain their old chance/identity with this seed.
+			rng.randf()
+			continue
 		if k == "scavenger":
 			if _scav_director():
 				scav_director.add_spawn(sp)
@@ -494,11 +500,33 @@ func _spawn_infected() -> void:
 				zone.population.adapt(actor)
 	if scav_director:
 		scav_director.prime()
+	if conditions.get("population","medium") != "none":
+		drifters = preload("res://scripts/ai/drifters/director.gd").new()
+		drifters.name = "Drifters"
+		add_child(drifters)
+		drifters.begin(self)
+
+## Test harness teardown also retires abstract identities. There is no
+## production call to this during a live raid.
+func clear_infected() -> void:
+	if drifters:
+		drifters.free()
+		drifters = null
+	for actor in infected:
+		if is_instance_valid(actor):
+			actor.queue_free()
+	infected.clear()
 
 func spawn_infected(k: String, pos: Vector3, patrol: Array = [], rest := false, territory := 0.0) -> Infected:
 	var e: Infected
 	match k:
-		"runner": e = Runner.new()
+		"drifter", "runner":
+			if drifters:
+				return drifters.at_marker(pos)
+			# Pre-director test yards exercise the standalone Infected API.
+			if not headless_test:
+				return null
+			e = Runner.new()
 		"stalker": e = Stalker.new()
 		"brute": e = Brute.new()
 		_: return null
@@ -686,6 +714,8 @@ func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 	return false
 
 func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
+	if drifters:
+		drifters.encounters.emit_at(e.global_position,16,"corpse",e)
 	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
 	var entry := "Eidolon Security / Overseer" if e.kind == "overseer" else "Infected / " + e.kind.capitalize()
 	Profile.tablet.guide[entry] = "Encounter confirmed in " + zone.display_name
@@ -773,7 +803,7 @@ func _update_ai_lod(dt: float) -> void:
 	var index := -1
 	for e in infected:
 		index += 1
-		if not is_instance_valid(e) or e.state == Infected.S.DEAD:
+		if not is_instance_valid(e) or e.state == Infected.S.DEAD or e.kind=="drifter":
 			continue
 		# Each actor's temperature updates once a second, spread across four ticks.
 		if thermal != null and index % 4 == _ai_heat_phase:

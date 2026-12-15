@@ -34,6 +34,8 @@ static func apply(instance: MeshInstance3D, generated := false) -> void:
 static func _surface(src: StandardMaterial3D) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SURFACE
+	mat.set_shader_parameter("patina",preload("res://assets/loot/wear/patina.png"))
+	mat.set_shader_parameter("command_shell",src.resource_name=="Overseer")
 	mat.resource_name = src.resource_name
 	var label := src.resource_name.to_lower()
 	var wood := label.contains("wood")

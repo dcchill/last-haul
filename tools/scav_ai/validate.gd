@@ -41,9 +41,7 @@ func _ready() -> void:
 	if _dir == null:
 		_finish()
 		return
-	for e in _raid.infected:
-		e.queue_free()
-	_raid.infected.clear()
+	_raid.clear_infected()
 	await _graph_and_population()
 	await _activation_and_combat()
 	await _deactivation_and_persistence()
@@ -93,7 +91,7 @@ func _activation_and_combat() -> void:
 	var rp: Vector3 = _dir.sim.record_position(target)
 	var spot := _nav_point_near(rp, 60.0)
 	_place_player(spot, rp)
-	var t0 := _dir.stats.activations
+	var t0 := int(_dir.stats.activations)
 	await _frames(240)
 	var bodies := _bodies_of(squad)
 	_notes["activated"] = _dir.stats.activations - t0
@@ -142,7 +140,7 @@ func _deactivation_and_persistence() -> void:
 		return
 	var id: int = physical[0]
 	var inv: ScavInventory = _dir.inventories[id]
-	var mag_before := inv.weapon.rounds if inv.weapon != null else -1
+	var mag_before: int = inv.weapon.rounds if inv.weapon != null else -1
 	var far := _far_point(_dir.sim.record_position(id), 320.0)
 	_place_player(far, far + Vector3.FORWARD)
 	var released := false

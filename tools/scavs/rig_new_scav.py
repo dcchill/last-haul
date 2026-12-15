@@ -102,6 +102,49 @@ def make_fists(rig, body):
                     v.co = pivot + Quaternion(curl_axis, math.radians(degrees) * f) @ (v.co - pivot)
 
 
+def rig_overseer_shawl(rig, body):
+    """Replace limb influences on the hanging panel of the 1.86 m Overseer."""
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = rig.data.edit_bones
+    for row in range(1, 4):
+        for column, x in enumerate((-.12, -.30)):
+            bone = bones.new(f"Shawl{row}_{column}")
+            bone.parent = bones["UpperChest"]
+            bone.head = (x, .18, 1.39 - .19 * row)
+            bone.tail = bone.head + Vector((0, 0, -.04))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    groups = [[body.vertex_groups["UpperChest"]] * 2]
+    for row in range(1, 4):
+        groups.append([body.vertex_groups.new(name=f"Shawl{row}_{c}") for c in range(2)])
+
+    for v in body.data.vertices:
+        x, back, height = body.matrix_world @ v.co
+        # The source is a single welded surface. Fade across the shoulder
+        # seam and the inner edge next to the pack, keeping the collar fixed.
+        if height < .77:
+            continue
+        outer = smooth((-x - .23) / .05)
+        panel = smooth((back - (.145 - outer * .07)) / .026)
+        panel *= smooth((-x - .036) / .04) * smooth((1.45 - height) / .11)
+        if panel <= 0:
+            continue
+        t = min(3., max(0., (1.39 - height) / .19))
+        row = min(2, int(t))
+        across = min(1., max(0., (-x - .12) / .18))
+        weights = {body.vertex_groups[g.group]: g.weight * (1 - panel) for g in v.groups}
+        for r, f in ((row, 1 - (t - row)), (row + 1, t - row)):
+            for group, w in zip(groups[r], (1 - across, across)):
+                weights[group] = weights.get(group, 0.) + panel * f * w
+        for group in weights:
+            group.remove([v.index])
+        strongest = sorted(weights.items(), key=lambda pair: -pair[1])[:4]
+        total = sum(w for _, w in strongest)
+        for group, w in strongest:
+            if w > 0:
+                group.add([v.index], w / total, "REPLACE")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -148,6 +191,8 @@ def main():
             bone.name = bone.name.removeprefix("mixamorig:")
     body.name = body.data.name = "Body"
     body.data.materials[0].name = "Overseer" if "overseer" in a.out.lower() else "NewScav"
+    if body.data.materials[0].name == "Overseer":
+        rig_overseer_shawl(rig, body)
     for image in bpy.data.images:
         if image.size[0] > a.texture:
             image.scale(a.texture, a.texture)

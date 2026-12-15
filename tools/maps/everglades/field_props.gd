@@ -158,9 +158,7 @@ func _ready() -> void:
 	add_child(raid)
 	while not raid.started:
 		await get_tree().process_frame
-	for e in raid.infected:
-		e.queue_free()
-	raid.infected.clear()
+	raid.clear_infected()
 	raid.player.set_physics_process(false)
 	raid.player.global_position = Vector3(0, 80, 0)
 	await get_tree().physics_frame

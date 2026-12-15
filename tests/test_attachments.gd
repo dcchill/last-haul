@@ -389,10 +389,8 @@ func _deploy(gun: ItemStack, time := "day") -> Raid:
 	var start := Time.get_ticks_msec()
 	while not r.started and Time.get_ticks_msec() - start < 60000:
 		await t.get_tree().process_frame
-	for e in r.infected + r.scavengers:
-		e.queue_free()
-	r.infected.clear()
-	r.scavengers.clear()
+	r.clear_infected()
+	r.clear_scavengers()
 	await _idle(r)
 	return r
 

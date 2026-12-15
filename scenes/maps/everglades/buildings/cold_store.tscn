@@ -3546,14 +3546,14 @@ chance = 0.55
 [node name="HallSpawn" type="Node3D" parent="Spawns" unique_id=2138786449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -10.875)
 script = ExtResource("9_l4ev0")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "cold_store"
 chance = 0.8
 
 [node name="DockSpawn" type="Node3D" parent="Spawns" unique_id=1537494656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0.06, -10.875)
 script = ExtResource("9_l4ev0")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "cold_store"
 chance = 0.6
 

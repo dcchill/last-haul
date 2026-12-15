@@ -116,7 +116,13 @@ func _step_free(dt: float, i: DPMIntent) -> void:
 	v.z = hv.z
 	body.velocity = v
 	var before := body.global_position
+	# External pressure uses the same collision sweep and never accumulates.
+	var pressure := body.crowd_push
+	body.velocity += pressure
 	body.move_and_slide()
+	if not pressure.is_zero_approx():
+		body.velocity.x = v.x
+		body.velocity.z = v.z
 	if _step_carry > 0.0:
 		var flat := Vector2(body.global_position.x - before.x, body.global_position.z - before.z)
 		_step_carry = maxf(0.0, _step_carry - flat.length()) if hv.length() > 0.3 else 0.0

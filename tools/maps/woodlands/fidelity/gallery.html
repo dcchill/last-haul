@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woodlands · Prop review</title>
+<style>
+:root{color-scheme:dark;--ink:#121a1b;--line:#334543;--paper:#ecebe2;--green:#a7beb3;--accent:#eeba76}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1600px;margin:auto;padding:clamp(15px,3vw,44px)}
+header,nav,footer,.label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+strong{font-size:14px;letter-spacing:.14em}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:var(--paper)}
+nav{margin:24px 0}
+select,input,button{font:inherit;min-width:0;max-width:100%;padding:.56em .8em;border-radius:4px;border:1px solid var(--line);background:#1e2929;color:var(--paper)}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+#item{flex:1 1 250px}
+h1{font-size:clamp(24px,3vw,40px);font-weight:550;line-height:1.15;margin:.45em 0}
+#meta,footer{color:var(--green);font-size:14px}
+figure{margin:0}
+#frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(455px,100%),1fr));gap:12px}
+.label{justify-content:space-between;padding:.8em 0;color:var(--accent);font-size:13px;letter-spacing:.13em;text-transform:uppercase}
+img{width:100%;display:block;object-fit:contain;max-height:73vh;background:#0d1313}
+body.focus #frames{display:block}
+body.focus figure:first-child{display:none}
+#count{min-width:5.4em;text-align:center}
+aside{max-width:90ch;margin:20px 0}
+footer{border-top:1px solid var(--line);padding-top:15px;margin-top:26px}
+[hidden]{display:none!important}
+</style>
+<main>
+<header><strong>LAST HAUL &nbsp; / &nbsp; WOODLANDS</strong><div><a href="SHEETS.md">Sheets</a> · <a href="manifest.json">Manifest</a> · <a href="performance.csv">Frame timings</a> · <a href="README.md">Report</a></div></header>
+<nav>
+<select id="collection" aria-label="Collection"></select>
+<input id="search" type="search" aria-label="Filter all photographs" placeholder="Find a prop or location">
+<select id="item" aria-label="View"></select>
+<button id="prev" aria-label="Previous view">←</button><span id="count"></span><button id="next" aria-label="Next view">→</button>
+</nav>
+<div id="meta"></div>
+<h1 id="title" aria-live="polite"></h1>
+<div id="frames"></div>
+<aside id="notes"></aside>
+<footer><span>Open a photograph at full size. Use ← and → to change view.</span><div><button id="side">After only</button> <button id="angle">Other side</button></div></footer>
+</main>
+<script>
+const rows=/*DATA*/[]
+const el=id=>document.getElementById(id)
+let pool=[],index=0,angle=0,solo=false
+function option(label,value){return new Option(label,value)}
+function filter(){
+ const needle=el("search").value.trim().toLowerCase()
+ pool=rows.filter(r=>needle?(r.name+" "+r.group+" "+r.info).toLowerCase().includes(needle):r.group===el("collection").value)
+ el("item").replaceChildren(...pool.map((r,i)=>option(r.name,i)))
+ index=angle=0
+ render()
+}
+function render(){
+ const row=pool[index]
+ el("item").value=String(index)
+ el("count").textContent=pool.length?(index+1)+" / "+pool.length:"0"
+ el("frames").replaceChildren()
+ el("meta").textContent=row?row.group+"   ·   "+row.info:""
+ el("title").textContent=row?row.name:"No matching views"
+ el("notes").textContent=row?row.description:""
+ el("side").hidden=!row||!row.left
+ el("angle").hidden=!row||row.right.length<2
+ if(!row)return
+ document.body.classList.toggle("focus",!!(solo&&row.left))
+ el("side").textContent=solo?"Compare":"After only"
+ el("angle").textContent=angle?"Show side A":"Show side B"
+ for(const [label,src] of [["Before",row.left],["After",row.right]]){
+   if(!src)continue
+   const panel=document.createElement("figure"),link=document.createElement("a"),image=document.createElement("img"),caption=document.createElement("figcaption")
+   caption.className="label"
+   caption.textContent=(row.left?label:row.group)+(src.length>1?"  /  "+(angle?"B":"A"):"")
+   image.alt=row.name+" · "+caption.textContent
+   link.target="_blank"
+   link.rel="noopener"
+   link.href=image.src=src[angle]||src[0]
+   link.append(image)
+   panel.append(caption,link)
+   el("frames").append(panel)
+ }
+}
+function move(dir){if(pool.length){index=(index+dir+pool.length)%pool.length;angle=0;render()}}
+for(const g of new Set(rows.map(r=>r.group)))el("collection").add(option(g,g))
+el("collection").onchange=()=>{el("search").value="";filter()}
+el("search").oninput=filter
+el("item").onchange=()=>{index=Number(el("item").value);angle=0;render()}
+el("prev").onclick=()=>move(-1)
+el("next").onclick=()=>move(1)
+el("side").onclick=()=>{solo=!solo;render()}
+el("angle").onclick=()=>{angle=1-angle;render()}
+window.addEventListener("keydown",e=>{if(["INPUT","SELECT"].includes(e.target.tagName))return
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){move(e.key==="ArrowRight"?1:-1);e.preventDefault()}})
+filter()
+</script>
+</html>

@@ -277,7 +277,7 @@ func _build_trader() -> void:
 		var l := UITheme.label("%s%s" % [ItemDB.display_name(s.id), (" ×%d" % s.count) if s.count > 1 else ""], 13)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.clip_text = true
-		h2.add_child(ItemIcons.rect(s.id))
+		h2.add_child(ItemIcons.rect(s.id,Vector2(72,36),s))
 		h2.add_child(l)
 		h2.add_child(UITheme.label(UITheme.money(int(s.total_value() * 0.6)), 13, UITheme.DIM))
 		h2.add_child(UITheme.button("Sell", _sell.bind(s), 60))

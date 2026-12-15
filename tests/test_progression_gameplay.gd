@@ -25,9 +25,7 @@ func _setup() -> void:
 	var start := Time.get_ticks_msec()
 	while not r.started and Time.get_ticks_msec() - start < 60000:
 		await t.get_tree().process_frame
-	for e in r.infected:
-		e.queue_free()
-	r.infected.clear()
+	r.clear_infected()
 	p = r.player
 	c = p.character
 	field = r.zone.landmarks.ai_field
@@ -77,7 +75,7 @@ func _reset() -> void:
 	for e in r.infected:
 		if is_instance_valid(e):
 			e.free()
-	r.infected.clear()
+	r.clear_infected()
 	p.global_position = field + Vector3(0, 0.1, 0)
 	p.velocity = Vector3.ZERO
 	p._yaw = 0.0

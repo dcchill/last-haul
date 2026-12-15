@@ -39,7 +39,8 @@ const CORPSE_GRID := Vector2i(8, 7)
 
 var kind := "scavenger"
 ## Tunables a boss overrides in its own _init (see CollectorBoss). The defaults are the ordinary scav.
-var max_hp := 100.0
+const NORMAL_HEALTH := 100.0
+var max_hp := NORMAL_HEALTH
 var vision := VISION
 var view_deg := 65.0
 var move_speed := SPEED

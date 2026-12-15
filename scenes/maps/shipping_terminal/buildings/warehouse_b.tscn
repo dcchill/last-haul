@@ -2400,14 +2400,14 @@ omni_attenuation = 1.2
 [node name="HallSpawn" type="Node3D" parent="Spawns" unique_id=1264224860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.06, -6.75)
 script = ExtResource("9_70ugo")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "warehouse_b"
 chance = 0.7
 
 [node name="DockSpawn" type="Node3D" parent="Spawns" unique_id=493047564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.06, 10.75)
 script = ExtResource("9_70ugo")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "warehouse_b"
 chance = 0.6
 

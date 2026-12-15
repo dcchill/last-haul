@@ -10610,7 +10610,7 @@ chance = 0.6
 [node name="L0LoadingSpawn1" type="Node3D" parent="Level0/S0_5_3/Spawns" unique_id=285849748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0.06, 198)
 script = ExtResource("7_4yjb6")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "rd"
 chance = 0.6
 
@@ -17676,7 +17676,7 @@ omni_attenuation = 1.6
 [node name="L1Hall1Spawn0" type="Node3D" parent="Level1/S1_4_3/Spawns" unique_id=513214379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 248, 0.06, 172)
 script = ExtResource("7_4yjb6")
-kinds = PackedStringArray("runner")
+kinds = PackedStringArray("drifter")
 area = "rd"
 chance = 0.45
 

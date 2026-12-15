@@ -1,10 +1,14 @@
 extends Node3D
 ## One local frame per lot. The finished floor is y=0, w and d are half extents.
+const BOUNDS = preload("res://scripts/world/terrain/cove_bounds.gd")
 const PALETTE := {
+	"farm_sage":["metal_painted","779073"],"farm_iron":["steel","514f49"],
+	"farm_rust":["rust","ae7958"],"farm_rubber":["rubber","3d3b36"],
+	"farm_tin":["stainless","99958b"],"farm_dust":["plastic","e6cea3"],
 	"zinc":["steel","a4aaab"],"oxide":["metal_painted","913d28"],"enamel":["metal_painted","d9d6bf"],
 	"slate":["metal_painted","44575b"],"duck":["fabric","d2c3a2"],"linen":["fabric","eee6d3"],
 	"stripe":["fabric","9e4836"],"board":["wood","d5b385"],"basalt":["concrete","66655e"],
-	"bark":["wood","533922"],"lichen":["soil","656438"],
+	"bark":["wood","533922"],"lichen":["soil","656438"],"hay":["hay","ffffff"],
 	"oak":["wood","bc966e"],"aged":["wood","867261"],"tar":["wood","544739"],
 	"cream":["wood","ddd4bc"],"red":["wood","b14d3b"],"sage":["wood","809483"],
 	"brick":["brick","c68367"],"umber":["brick","8c6957"],"lime":["drywall","cec5a8"],
@@ -26,9 +30,12 @@ var rng := RandomNumberGenerator.new()
 var cube := BoxMesh.new()
 var batches := {}
 var prop_batches := {}
+var hay_meshes := {}
 var bodies := {}
 var materials: Dictionary
 var near := false
+## Optional review hook, before batching erases the instance boundaries.
+static var census: Callable
 
 func construct(ground: DemTerrain, site: Array, finishes: Dictionary) -> void:
 	terrain = ground
@@ -111,12 +118,26 @@ func flush() -> void:
 			multi.position = middle
 			multi.multimesh = repeated
 			node = multi
-		if mesh.get_aabb().get_longest_axis_size()>3.7:
+		if mesh.get_aabb().get_longest_axis_size()>3.7 or mesh.resource_name in ["arc","roll","trestle","infeed"]:
 			DistanceFade.settle(node,145,16)
 		else:
 			DistanceFade.settle(node,42,8)
 		add_child(node)
 	prop_batches.clear()
+
+func fittings(set_name: String):
+	var key := "library/"+set_name
+	if not materials.has(key):
+		materials[key] = preload("res://scripts/world/terrain/cove_fittings.gd").acquire(set_name)
+	return materials[key]
+
+func fitting(set_name: String, id: String, pos: Vector3, axes := Basis.IDENTITY) -> void:
+	var mesh: Mesh = fittings(set_name).meshes[id]
+	if not prop_batches.has(mesh):
+		prop_batches[mesh] = []
+	prop_batches[mesh].append(Transform3D(axes,pos))
+	if census.is_valid():
+		census.call(self,set_name+"/"+id,mesh,Transform3D(axes,pos),null)
 
 func _regrow() -> void:
 	var growth := RandomNumberGenerator.new()
@@ -142,28 +163,42 @@ func land(x: float,z: float) -> float:
 func finish(key: String) -> Material:
 	if not materials.has(key):
 		var family: String = PALETTE[key][0]
-		var path := "res://assets/materials/"+family+"/"+family
+		var path := "res://assets/terrain/cove/hay" if key=="hay" else "res://assets/materials/"+family+"/"+family
+		var ext := ".png" if key=="hay" else ".jpg"
 		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = load(path+"_albedo.jpg")
+		mat.albedo_texture = load(path+"_albedo"+ext)
 		mat.albedo_color = Color(PALETTE[key][1])
 		mat.normal_enabled = true
-		mat.normal_texture = load(path+"_normal.jpg")
-		mat.roughness_texture = load(path+"_orm.jpg")
+		mat.normal_texture = load(path+"_normal"+ext)
+		mat.roughness_texture = load(path+"_orm"+ext)
 		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		mat.ao_enabled = true
 		mat.ao_texture = mat.roughness_texture
 		mat.uv1_triplanar = true
 		mat.uv1_scale = Vector3.ONE*(0.44 if family=="brick" else 0.64)
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if key in ["iron","tin","rust","glass","zinc"]:
-			mat.metallic = 0.48
+		if key in ["iron","zinc","farm_iron","farm_tin"]:
+			mat.metallic = 0.69
+		if key=="farm_sage":
+			mat.roughness = 0.83
+			mat.normal_scale = 0.39
+		if key=="farm_dust":
+			mat.roughness = 0.29
+			mat.normal_scale = 0.09
 		if key == "bark":
 			mat.albedo_texture = load("res://assets/terrain/cove/pine.jpg")
 			mat.normal_texture = load("res://assets/terrain/cove/pine_n.jpg")
 			mat.albedo_color = Color("bca88d")
 			mat.roughness = 0.94
-		if key in ["oxide","slate","enamel"]:
-			mat.metallic = 0.18
+		if family == "wood":
+			mat.normal_scale = 0.69
+		if key == "hay":
+			mat.uv1_triplanar = false
+			mat.vertex_color_use_as_albedo = true
+			mat.uv1_scale = Vector3.ONE
+			mat.roughness = 0.98
+		if family == "brick":
+			mat.uv1_scale = Vector3.ONE*0.69
 		if key == "pane":
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.albedo_color.a = 0.20
@@ -172,17 +207,20 @@ func finish(key: String) -> Material:
 			mat.emission_enabled = true
 			mat.emission = Color(1,0.62,0.33)
 			mat.emission_energy_multiplier = 2.7
-		if key in ["aged","red","tin","brick","green","rust","slate","oxide","zinc"]:
+		if key in ["tin","oxide"]:
 			mat.detail_enabled = true
 			mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 			mat.detail_mask = load("res://assets/materials/shared/wear_mask.jpg")
 			mat.detail_albedo = load("res://assets/materials/rust/rust_albedo.jpg")
-		if key == "glass":
+		if key in ["glass","pane"]:
 			mat.roughness = 0.2
+			mat.normal_scale = 0.06
 		materials[key] = mat
 	return materials[key]
 
 func emit(key: String, mesh: Mesh, at: Vector3, size: Vector3, axes: Basis) -> void:
+	if census.is_valid():
+		census.call(self,key,mesh,Transform3D(axes.scaled_local(size),at),null)
 	var group := ("@" if near else "")+key
 	if not batches.has(group):
 		var st := SurfaceTool.new()
@@ -234,25 +272,20 @@ func lettering(words: String,y: float,z: float,width: float,x := 0.0) -> void:
 # Static copies only. Use the authored mesh bounds for contact and simple collision.
 func prop(id: String,x: float,y: float,z: float,turn := 0.0,block := true) -> void:
 	var path := "res://assets/"+("realism_props/" if id.begins_with("+") else "props/")+id.trim_prefix("+")+".glb"
-	if not materials.has(path):
-		materials[path] = load(path)
-	var scene := materials[path] as PackedScene
-	var root := scene.instantiate() as Node3D
-	var bounds := AABB()
-	var parts := []
-	for mi: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
-		var xf := mi.transform
-		var parent := mi.get_parent()
-		while parent != root:
-			xf = parent.transform * xf
-			parent = parent.get_parent()
-		var part: AABB = xf * mi.get_aabb()
-		bounds = part if parts.is_empty() else bounds.merge(part)
-		parts.append([mi.mesh,xf])
-	root.free()
+	# Preserve the old collision and pivot without instantiating the legacy
+	# scenes on every load. tools/maps/woodlands/bounds.gd checks the bake.
+	var bounds: AABB = BOUNDS.ENVELOPES[path]
+	var library = fittings("valley_props")
+	var parts: Array
+	if id in library.VEHICLES:
+		parts = library.vehicle_parts(id,path)
+	else:
+		parts = [library.fit(id.trim_prefix("+"),bounds)]
 	var axes := Basis(Vector3.UP,turn)
 	var centre := Vector3(x,y+bounds.size.y/2,z)
 	var placement := Transform3D(axes,centre-axes*bounds.get_center())
+	if census.is_valid():
+		census.call(self,path,parts,placement,block)
 	for part in parts:
 		if not prop_batches.has(part[0]):
 			prop_batches[part[0]] = []
@@ -345,6 +378,13 @@ func _window(x: float,y: float,z: float,a: float,b: float,boards: bool,trim: Str
 	for s in [-1,1]:
 		box(trim,x+s*(a/2-0.035),y,z+0.055,0.08,b,0.11)
 		box(trim,x,y+s*b/2,z+0.055,a+0.1,0.095,0.14)
+		# Glazing stops sit inboard of the sash. The upper flashing throws
+		# water clear of the head. Keep boarded windows clear of the drip.
+		box("tar",x+s*(a/2-0.083),y,z+0.042,0.023,b-0.082,0.036)
+		box("tar",x,y+s*(b/2-0.054),z+0.046,a-0.154,0.021,0.036)
+		box(trim,x+s*(a/2-0.031),y,z+0.116,0.045,b,0.018)
+	box("tin",x,y+b/2+0.059,z+0.093,a+0.212,0.026,0.229,false,Basis(Vector3.RIGHT,0.127))
+	box("tin",x,y-b/2-0.047,z+0.114,a+0.194,0.022,0.211,false,Basis(Vector3.RIGHT,0.093))
 	box("stone",x,y-b/2-0.08,z+0.075,a+0.19,0.08,0.26)
 	box(trim,x,y,z+0.068,0.052,b,0.053)
 	box(trim,x,y+b*0.22,z+0.067,a,0.053,0.054)
@@ -360,6 +400,11 @@ func _window(x: float,y: float,z: float,a: float,b: float,boards: bool,trim: Str
 
 func _board_door() -> void:
 	box("tar",0,1.24,d,1.56,2.48,0.13,true)
+	for s in [-1,1]:
+		box("oak",0.806*s,1.24,d+0.063,0.097,2.48,0.142)
+		for h in [0.42,1.34,1.8]:
+			box("iron",s*0.782,h,d+0.172,0.029,0.029,0.026)
+	box("tin",0,2.499,d+0.073,1.824,0.057,0.217)
 	for i in 4:
 		box("aged" if i%2 else "oak",0,0.42+i*0.46,d+0.1,1.92,0.24,0.057,false,Basis(Vector3.BACK,rng.randf_range(-0.13,0.13)))
 	box("aged",0,1.2,d+0.16,0.19,2.7,0.05,false,Basis(Vector3.BACK,0.56))
@@ -374,11 +419,16 @@ func _entry() -> void:
 	var size := Vector3(width,0.12,Vector2(span,drop).length())
 	var centre := Vector3(0,-drop/2,d+(start+length)/2)-slope.y*0.06
 	solid("wood",centre,size,slope)
+	for s in [-1,1]:
+		emit("tar",cube,centre+Vector3.RIGHT*s*width*0.436-slope.y*0.104,Vector3(0.107,0.118,size.z),slope)
 	for i in 10:
 		emit("oak" if i%3 else "aged",cube,centre+slope.z*size.z*((i+0.5)/10.0-0.5),Vector3(width,0.12,size.z*0.099),slope)
 	if not barn:
+		box("tin",0,0.014,d+0.086,1.39,0.026,0.155)
 		for s in [-1,1]:
 			box("cream",s*0.747,1.23,d+0.04,0.098,2.46,0.22)
+			box("tar",s*0.704,1.222,d+0.09,0.036,2.44,0.041)
+			box("aged",s*0.758,0.127,d+0.158,0.123,0.253,0.031)
 			for y in [0.25,1.3,2.2]:
 				box("iron",s*0.701,y,d+0.16,0.025,0.11,0.03)
 		box("cream",0,2.45,d+0.04,1.62,0.12,0.25)
@@ -423,11 +473,11 @@ func _country() -> void:
 		else:
 			for i in int(h/0.215):
 				var y := 0.11+i*0.215
-				box(paint,s*(w+0.012),y,0,0.036,0.048,2*d)
+				box(paint,s*(w+0.012),y,0,0.029,0.216,2*d,false,Basis(Vector3.BACK,s*0.083))
 				if not opened or y<0.85 or y>2.17:
-					box(paint,s*(w+gap)/2,y,d+0.008,w-gap,0.048,0.031)
+					box(paint,s*(w+gap)/2,y,d+0.008,w-gap,0.216,0.023,false,Basis(Vector3.RIGHT,-0.094))
 				if s==1:
-					box(paint,0,y,-d-0.011,w*2,0.048,0.035)
+					box(paint,0,y,-d-0.011,w*2,0.216,0.024,false,Basis(Vector3.RIGHT,0.09))
 			if w>3:
 				_window(s*w*0.57,1.51,d+0.04,1.26,1.31,not opened,"cream")
 				if tall:
@@ -451,6 +501,10 @@ func _country() -> void:
 				beam("cream",Vector3(x-0.95,lintel/2+end*(lintel/2-0.12),d+0.3),Vector3(x+0.95,lintel/2-end*(lintel/2-0.12),d+0.3),0.12,0.07)
 				box("iron",x+end*0.75,lintel,d+0.26,0.1,0.52,0.064)
 			box("iron",x-s*0.8,1.14,d+0.34,0.047,0.32,0.09)
+			for t in [-1,1]:
+				box("iron",x-s*0.8,1.14+t*0.142,d+0.282,0.056,0.042,0.176)
+				box("iron",x+t*0.75,lintel+0.21,d+0.261,0.196,0.158,0.083)
+				box("zinc",x+t*0.75,lintel+0.21,d+0.309,0.056,0.052,0.028)
 	elif not opened:
 		_board_door()
 	_roof(h,pitch,paint)
@@ -494,6 +548,9 @@ func _roof(h: float,pitch: float,paint: String) -> void:
 			emit("cream" if barn or home else "aged",cube,p+Vector3.BACK*end*(d+0.49),Vector3(span,0.23,0.105),axes)
 		box("rust",s*run,h-0.46*pitch-0.076,0,0.14,0.14,2*d+0.95)
 		box("rust",s*(w+0.09),h*0.5-0.22,-d+0.09,0.107,h-0.25,0.1)
+		for j in ceili(h/1.56):
+			box("tin",s*(w+0.086),0.43+j*1.56,-d+0.09,0.173,0.062,0.132)
+		beam("rust",Vector3(s*(w+0.09),0.16,-d+0.09),Vector3(s*(w+0.37),0.057,-d+0.09),0.108,0.101)
 	box("iron",0,ridge+0.1,0,0.29,0.19,2*d+1)
 
 func _porch() -> void:
@@ -511,6 +568,7 @@ func _porch() -> void:
 	for s in [-1,1]:
 		for x in [1.21,half-0.18]:
 			box("aged",x*s,0.73,d+length-0.12,0.16,3.38,0.16,true)
+			fitting("sitework","shoe",Vector3(x*s,0,d+length-0.12))
 			beam("aged",Vector3(x*s,1.93,d+length-0.12),Vector3(x*s,2.56,d+length-0.81),0.103,0.13)
 		box("aged",s*(half+1.04)/2,0.88,d+length-0.12,half-1.4,0.095,0.13,true)
 		for j in int((half-1.55)*4):
@@ -518,12 +576,24 @@ func _porch() -> void:
 
 
 func _inside() -> void:
+	# Skirting stops short of the door and follows the inside face of the walls.
+	if not barn:
+		for s in [-1,1]:
+			var inside := w-(0.22 if town else 0.18)
+			box("tar",s*(inside-0.021),0.069,0,0.046,0.136,d*2-0.39)
+			box("oak",s*(inside-0.041),0.143,0,0.018,0.022,d*2-0.39)
+		box("tar",0,0.067,-d+0.195,2*w-0.4,0.132,0.069)
 	if town:
 		_shop_details()
 		box("aged",-2.23,0.48,-0.76,1.02,0.96,4.5,true)
 		box("oak",-2.23,1,-0.76,1.15,0.09,4.64)
 		for i in 6:
 			box("tar",-1.706,0.47,-2.59+i*0.73,0.04,0.84,0.055)
+			if i<5:
+				box("oak",-1.713,0.467,-2.225+i*0.73,0.036,0.688,0.614)
+		for y in [0.113,0.826]:
+			box("tar",-1.692,y,-0.76,0.063,0.093,4.474)
+		box("zinc",-1.655,1.003,-0.76,0.028,0.034,4.62)
 		prop("cash_register",-2.18,1.045,0.96,PI/2,false)
 		prop("+chipped_ceramic_mug",-2.12,1.045,0.29,0,false)
 		prop("+papers_caught_against_obstacles",0.6,0.01,2,0,false)
@@ -556,6 +626,8 @@ func _inside() -> void:
 			box("aged",0,5.73,z,w*2,0.3,0.23)
 			for s in [-1,1]:
 				box("oak",s*3.23,2.86,z,0.24,5.72,0.24,true)
+				box("iron",s*3.23,0.134,z,0.272,0.268,0.273)
+				box("iron",s*3.23,4.236,z,0.283,0.174,0.277)
 				beam("oak",Vector3(s*3.23,4.2,z),Vector3(s*1.76,5.63,z),0.19,0.17)
 				beam("aged",Vector3(s*w,5.72,z),Vector3(0,9.64,z),0.2,0.19)
 				for k in 4:
@@ -563,7 +635,8 @@ func _inside() -> void:
 				solid("wood",Vector3(s*5.27,0.71,z),Vector3(4.04,1.42,0.11))
 		box("oak",-5.24,3,0,4.13,0.24,d*2-0.4,true)
 		for j in 14:
-			box("straw",-rng.randf_range(4,6.4),3.48,-8+j*1.19,1.4,0.71,1.12)
+			var bale := -rng.randf_range(4,6.4)
+			_bale(Vector3(bale,3.471,-8+j*1.19),true,j)
 		for s in [-1,1]:
 			box("oak",-3.02,1.79,5+s*0.29,0.086,3.58,0.09)
 		for j in 12:
@@ -608,6 +681,13 @@ func _inside() -> void:
 		prop("+camp_lantern",w-0.85,0,1.39,0,false)
 		box("umber",-w+0.92,0.76,-d+0.65,1.48,1.52,1.01,true)
 		box("tar",-w+0.92,0.47,-d+1.17,0.95,0.86,0.045)
+		box("basalt",-w+0.92,0.043,-d+1.27,1.71,0.085,0.47)
+		box("iron",-w+0.92,0.926,-d+1.198,1.128,0.095,0.12)
+		for s in [-1,1]:
+			box("brick",-w+0.92+s*0.542,0.47,-d+1.206,0.144,0.913,0.163)
+			box("iron",-w+0.92+s*0.33,0.195,-d+1.284,0.037,0.243,0.043)
+		for i in 5:
+			box("tar" if i%2 else "aged",-w+0.927,0.144+i*0.044,-d+1.236,0.573,0.051,0.082,false,Basis(Vector3.UP,0.11*sin(i)))
 		box("oak",-w+0.92,1.56,-d+0.65,1.65,0.11,1.26)
 		for j in 4:
 			box("tar",0,2.7,(j-1.5)*1.49,2*w-0.36,0.17,0.16)
@@ -620,6 +700,7 @@ func _upper_floor() -> void:
 	solid("wood",Vector3(4.78,1.5,0)-axes.y*0.08,Vector3(2,0.16,Vector2(3,5.4).length()),axes)
 	for j in 18:
 		box("oak",4.78,(j+0.5)/6.0-0.085,2.55-j*0.3,2,0.17,0.3)
+		box("aged",4.78,(j+0.5)/6.0-0.016,2.703-j*0.3,2.01,0.034,0.058)
 		if j%2==0:
 			box("aged",3.85,(j+0.5)/6.0+0.39,2.55-j*0.3,0.076,1.05,0.076)
 	for x in [3.93,5.62]:
@@ -633,13 +714,27 @@ func _ruins() -> void:
 	var charred := title.begins_with("Burned")
 	var timber := "tar" if charred else "aged"
 	box("umber",-w+1,1.51,-d+1,1.02,4.63,0.95,true)
+	# Bonded hearth, projecting lintel, flue and exposed courses at the break.
+	box("brick",-w+1,0.34,-d+1.58,1.54,0.31,0.61)
+	box("tar",-w+1,0.91,-d+1.484,0.76,0.83,0.037)
+	box("basalt",-w+1,1.356,-d+1.503,1.19,0.144,0.258)
+	for j in 3:
+		for i in 4:
+			if i+j<5:
+				box("umber" if (i+j)%2 else "brick",-w+0.626+0.248*i,3.864+j*0.085,-d+1.377,0.239,0.081,0.216)
+	for j in 4:
+		box("brick",-w+0.609,3.859,-d+0.61+j*0.213,0.214,0.079,0.206)
 	for s in [-1,1]:
 		box("stone",s*w,-0.29,0,0.35,0.97,d*2,true)
 		if s==1:
 			box("stone",0,-0.29,-d,w*2,0.96,0.38,true)
 		for i in 6:
 			var h := rng.randf_range(0.41,2.78)
-			box(timber,s*w,h/2,-d+0.35+i,0.14,h,0.14,true)
+			var z := -d+0.35+i
+			box(timber,s*w,h/2,z,0.14,h,0.14,true)
+			for k in 3:
+				var top := Vector3(s*w+0.045*(k-1),h-0.057,z)
+				beam(timber,top,top+Vector3(0.023*(k-1),0.074+0.111*absf(sin(k+i*4)),0.02*s),0.032,0.096)
 	for i in 16:
 		var x := rng.randf_range(-w+1,w-1)
 		var z := rng.randf_range(-d+0.1,d-0.34)
@@ -649,16 +744,25 @@ func _ruins() -> void:
 
 func _weather() -> void:
 	near = true
+	var cushion := SphereMesh.new()
+	cushion.radial_segments = 8
+	cushion.rings = 3
+	cushion.height = 1.0
+	cushion.is_hemisphere = true
+	# Moss follows the wet footing and breaks into smaller lobes at the edge.
 	for s in [-1,1]:
 		for i in 9:
 			var z := rng.randf_range(-d,d)
 			var x: float = s*(w+0.07)
-			box("moss",x,land(x,z)+0.018,z,rng.randf_range(0.28,0.69),0.074,0.56)
+			var spread := rng.randf_range(0.28,0.69)
+			var foot := Vector3(x,land(x,z)-0.035,z)
+			emit("moss",cushion,foot,Vector3(spread,0.121,0.57+0.15*sin(i)),Basis(Vector3.UP,i*2.41))
+			emit("lichen",cushion,foot+Vector3(spread*0.34*s,-0.011,0.15),Vector3(spread*0.59,0.088,0.366),Basis.IDENTITY)
 		var x: float = s*(w+0.32)
 		prop("+foundation_broadleaf_weeds",x,land(x,d-0.36),d-0.36,s*0.76,false)
 		for j in (6 if town else 0):
 			var length := rng.randf_range(0.16,0.85)
-			box("rust",s*(w-0.29-j*0.047),2.63-length/2,d+0.009,0.042,length,0.022)
+			box("rust",s*(w-0.29-j*0.047),2.63-length/2,d+0.003,0.012+0.016*sin(j*1.41)*sin(j*1.41),length,0.007)
 	near = false
 
 
@@ -679,7 +783,9 @@ func _street() -> void:
 		box("aged",x,3.79,z,0.23,9.08,0.23,true)
 		box("tar",x,7.91,z,0.2,0.19,2.42)
 		for j in [-1,0,1]:
-			box("glass",x,8.1,z+j*0.91,0.106,0.22,0.11)
+			fitting("sitework","porcelain",Vector3(x,7.989,z+j*0.91))
+			if j:
+				beam("iron",Vector3(x,7.33,z),Vector3(x,7.86,z+j*0.82),0.043,0.057)
 		if title!="General Store":
 			var length := 24.5 if title=="Cove Diner" else 28.0
 			var drift := 0.0 if title=="Cove Diner" else -1.0
@@ -746,41 +852,41 @@ func _tractor(x: float,z: float) -> void:
 			var at := Vector3(x+s*0.94,y+r,z-1+j*2.22)
 			for k in 2:
 				var radius := r if k==0 else r*0.61
-				emit("rubber" if k==0 else "rust",wheel,at,Vector3(radius,0.39+k*0.046,radius),Basis(Vector3.BACK,PI/2))
+				emit("farm_rubber" if k==0 else "farm_rust",wheel,at,Vector3(radius,0.39+k*0.046,radius),Basis(Vector3.BACK,PI/2))
 			for n in 20:
 				var axes := Basis(Vector3.RIGHT,n*TAU/20)
-				emit("rubber",cube,at+axes.y*r,Vector3(0.39,0.062,0.094),axes)
-		box("rust",x+s*0.91,y+1.72,z-1,0.53,0.08,1.18)
-		box("sage",x+s*0.69,y+1.37,z-1,0.08,0.72,1.16)
-	box("iron",x,y+0.65,z,1.34,0.4,3.44)
-	box("sage",x,y+1.29,z+0.76,1.04,0.94,1.98)
-	box("iron",x,y+1.28,z+1.76,0.87,0.72,0.08)
+				emit("farm_rubber",cube,at+axes.y*r,Vector3(0.39,0.062,0.094),axes)
+		box("farm_rust",x+s*0.91,y+1.72,z-1,0.53,0.08,1.18)
+		box("farm_sage",x+s*0.69,y+1.37,z-1,0.08,0.72,1.16)
+	box("farm_iron",x,y+0.65,z,1.34,0.4,3.44)
+	box("farm_sage",x,y+1.29,z+0.76,1.04,0.94,1.98)
+	box("farm_iron",x,y+1.28,z+1.76,0.87,0.72,0.08)
 	for i in 11:
-		box("rust",x-0.38+i*0.076,y+1.28,z+1.81,0.033,0.7,0.04)
-	box("rust",x+0.36,y+2.19,z+0.75,0.11,1.04,0.11)
-	box("rubber",x,y+1.13,z-0.94,0.61,0.19,0.64)
-	box("rubber",x,y+1.43,z-1.27,0.61,0.57,0.14)
-	beam("iron",Vector3(x,y+1.31,z-0.04),Vector3(x,y+1.79,z-0.47),0.055,0.055)
+		box("farm_rust",x-0.38+i*0.076,y+1.28,z+1.81,0.033,0.7,0.04)
+	box("farm_rust",x+0.36,y+2.19,z+0.75,0.11,1.04,0.11)
+	box("farm_rubber",x,y+1.13,z-0.94,0.61,0.19,0.64)
+	box("farm_rubber",x,y+1.43,z-1.27,0.61,0.57,0.14)
+	beam("farm_iron",Vector3(x,y+1.31,z-0.04),Vector3(x,y+1.79,z-0.47),0.055,0.055)
 	var steering := TorusMesh.new()
 	steering.inner_radius = 0.20
 	steering.outer_radius = 0.23
 	steering.rings = 20
 	steering.ring_segments = 6
-	emit("rubber",steering,Vector3(x,y+1.79,z-0.47),Vector3.ONE,Basis(Vector3.RIGHT,-0.75))
-	box("iron",x,y+1.79,z-0.47,0.44,0.027,0.032)
+	emit("farm_rubber",steering,Vector3(x,y+1.79,z-0.47),Vector3.ONE,Basis(Vector3.RIGHT,-0.75))
+	box("farm_iron",x,y+1.79,z-0.47,0.44,0.027,0.032)
 	for s in [-1,1]:
-		box("iron",x+s*0.59,y+1.55,z+1.63,0.18,0.19,0.25)
-		box("dust",x+s*0.59,y+1.55,z+1.76,0.15,0.15,0.025)
+		box("farm_iron",x+s*0.59,y+1.55,z+1.63,0.18,0.19,0.25)
+		box("farm_dust",x+s*0.59,y+1.55,z+1.76,0.15,0.15,0.025)
 		for i in 12:
-			box("iron",x+s*0.529,y+1.3,z+0.47+i*0.064,0.027,0.46,0.024,false,Basis(Vector3.RIGHT,0.15))
+			box("farm_iron",x+s*0.529,y+1.3,z+0.47+i*0.064,0.027,0.46,0.024,false,Basis(Vector3.RIGHT,0.15))
 		for j in 2:
 			var r := 0.78 if j==0 else 0.46
-			emit("iron",wheel,Vector3(x+s*1.16,y+r,z-1+j*2.22),Vector3(0.13,0.12,0.13),Basis(Vector3.BACK,PI/2))
+			emit("farm_iron",wheel,Vector3(x+s*1.16,y+r,z-1+j*2.22),Vector3(0.13,0.12,0.13),Basis(Vector3.BACK,PI/2))
 			for i in 6:
 				var a := TAU*i/6
-				box("tin",x+s*1.173,y+r+sin(a)*0.17,z-1+j*2.22+cos(a)*0.17,0.041,0.045,0.044)
-		box("iron",x+s*0.72,y+0.64,z-0.02,0.37,0.065,0.48)
-	box("rust",x,y+0.64,z+1.85,1.63,0.17,0.16)
+				box("farm_tin",x+s*1.173,y+r+sin(a)*0.17,z-1+j*2.22+cos(a)*0.17,0.041,0.045,0.044)
+		box("farm_iron",x+s*0.72,y+0.64,z-0.02,0.37,0.065,0.48)
+	box("farm_rust",x,y+0.64,z+1.85,1.63,0.17,0.16)
 	solid("metal",Vector3(x,y+0.85,z),Vector3(2.25,1.7,3.49))
 
 
@@ -794,7 +900,20 @@ func _pendant(x: float,ceiling: float,z: float,drop: float) -> void:
 	shade.bottom_radius = 0.235
 	shade.height = 0.16
 	emit("green",shade,Vector3(x,y,z),Vector3.ONE,Basis.IDENTITY)
-	box("bulb",x,y-0.087,z,0.28,0.031,0.28)
+	var lens := CylinderMesh.new()
+	lens.radial_segments = 30
+	lens.rings = 0
+	lens.bottom_radius = 0.168
+	lens.top_radius = 0.192
+	lens.height = 0.036
+	emit("bulb",lens,Vector3(x,y-0.091,z),Vector3.ONE,Basis.IDENTITY)
+	var lip := TorusMesh.new()
+	lip.inner_radius = 0.22
+	lip.outer_radius = 0.239
+	lip.rings = 30
+	lip.ring_segments = 6
+	emit("iron",lip,Vector3(x,y-0.077,z),Vector3.ONE,Basis.IDENTITY)
+	box("iron",x,y+0.111,z,0.088,0.087,0.091)
 	var light := OmniLight3D.new()
 	light.position = Vector3(x,y-0.24,z)
 	light.omni_range = 5.4 if barn else 3.9
@@ -809,20 +928,42 @@ func _pendant(x: float,ceiling: float,z: float,drop: float) -> void:
 func _panel(x: float,y: float,z: float,a: float,b: float) -> void:
 	box("tar",x,y,z+0.031,a,b,0.061)
 	box("oak",x,y,z+0.071,a-0.096,b-0.096,0.026)
+	if not materials.has("forms"):
+		var paper := StandardMaterial3D.new()
+		paper.albedo_texture = preload("res://assets/terrain/cove/station_print.png")
+		paper.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		paper.roughness = 0.86
+		materials.forms = paper
+	var pin := SphereMesh.new()
+	pin.height = 1
+	pin.radial_segments = 10
+	pin.rings = 4
 	for i in 6:
 		var px := x+(i%3-1)*a*0.25
-		var py := y+(0.5-floorf(i/3.0))*b*0.42
-		box("lime" if i%3 else "straw",px,py,z+0.091,a*0.185,b*0.31,0.008,false,Basis(Vector3.BACK,rng.randf_range(-0.17,0.17)))
-		box("red",px,py+0.092,z+0.106,0.02,0.02,0.018)
-		for j in 4:
-			box("aged",px,py+0.052-j*0.032,z+0.098,a*(0.094 if j==3 else 0.121),0.008,0.005)
+		var py := y+(0.5-floorf(i/3.0))*b*0.42+0.021*cos(i*4.3)
+		var frame := Basis(Vector3.BACK,rng.randf_range(-0.17,0.17))
+		var origin := Vector3(px,py,z+0.091)
+		var width := minf(a*0.185,b*0.248)
+		var height := b*(0.306+0.048*sin(i*4.0))
+		# Crop the table or handwritten fields only. Station identifiers stay at 07.
+		var sheet := SurfaceTool.new()
+		sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for j in 3:
+			for side in 2:
+				sheet.set_uv(Vector2(0.25*((i*3+1)%4)+0.009+0.23*side,0.065+j*0.084))
+				sheet.set_normal(Vector3(0,-0.17 if j==2 else 0,1).normalized())
+				sheet.add_vertex(Vector3((side-0.5)*width,(1-j)*height*0.5,0.014 if j==2 and i%2==side else 0))
+		for n in [0,1,2,2,1,3,2,3,4,4,3,5]:
+			sheet.add_index(n)
+		emit("forms",sheet.commit(),origin,Vector3.ONE,frame)
+		emit("red" if i%2 else "zinc",pin,origin+frame*Vector3(0,height*0.417,0.006),Vector3.ONE*0.018,frame)
 
 func _shop_details() -> void:
 	_pendant(-1.84,3.14,0,0.68)
 	_pendant(1.34,3.14,-2,0.58)
 	_panel(-1.46,2.35,-d+0.236,1.64,0.88)
 	box("green",1.49,2.41,-d+0.29,3.36,0.65,0.11)
-	lettering("DAILY SPECIALS" if title=="Cove Diner" else ("PRESCRIPTIONS" if title=="Pharmacy" else "DRY GOODS"),2.41,-d+0.359,2.78)
+	lettering("DAILY SPECIALS" if title=="Cove Diner" else ("PRESCRIPTIONS" if title=="Pharmacy" else "DRY GOODS"),2.41,-d+0.359,2.78,1.49)
 	for j in 3:
 		box("iron",0,2.93,-4+j*0.086,2*w-0.44,0.055,0.056)
 	for s in [-1,1]:
@@ -832,6 +973,13 @@ func _shop_details() -> void:
 	prop("+child_backpack",-1.17,0,1.5,0.38,false)
 	prop("+crushed_food_tin",-0.43,0.02,-1.6,0.38,false)
 	prop("+crushed_cans_in_dirt",2.32,0.01,1.02,0.38,false)
+
+func _bale(centre: Vector3,loft: bool,index: int) -> void:
+	var id := (3 if loft else 0)+index%3
+	if not hay_meshes.has(id):
+		hay_meshes[id] = preload("res://scripts/world/terrain/cove_hay.gd").build(loft,index%3)
+	var turn := (PI if index%2 else 0.0) + (0.007 if loft else 0.051)*sin(index+centre.x)
+	emit("hay",hay_meshes[id],centre,Vector3.ONE,Basis(Vector3.UP,turn))
 
 func _barn_details() -> void:
 	_pendant(0,5.69,4,2.04)
@@ -843,9 +991,7 @@ func _barn_details() -> void:
 			box("oak",s*(w-0.31),1.55+j*1.72,0,0.14,0.17,d*2-0.4)
 		for i in 3:
 			var z := -6+i*4
-			box("straw",s*5.57,0.36,z,1.84,0.72,1.18)
-			for offset in [-0.54,0.54]:
-				box("tar",s*5.57+offset,0.37,z,0.046,0.75,1.2)
+			_bale(Vector3(s*5.57,0.351,z),false,i+(3 if s<0 else 0))
 	prop("+mooring_rope_coil",2.42,0,5,0,false)
 	prop("+watering_can",4.36,0,1.1,0,false)
 	prop("+industrial_workbench",0,0,-8.42)
@@ -874,11 +1020,25 @@ func _shop_sides(h: float) -> void:
 	box("iron",w-1.49,1.15,-d-0.059,1.32,2.3,0.12)
 	box("rust",w-1.49,2.36,-d-0.26,1.61,0.085,0.63,false,Basis(Vector3.RIGHT,-0.12))
 	box("rust",w-1.93,1.04,-d-0.15,0.081,0.36,0.083)
+	for level in [0.31,1.94]:
+		box("zinc",w-0.882,level,-d-0.129,0.139,0.103,0.038)
+	box("iron",w-1.49,0.154,-d-0.136,1.263,0.243,0.031)
+	var pipe := CylinderMesh.new()
+	pipe.height = 1
+	pipe.rings = 0
+	pipe.radial_segments = 18
+	pipe.top_radius = 0.069
+	pipe.bottom_radius = 0.069
 	for s in [-1,1]:
 		box("stone",s*(w+0.043),0.34,0,0.09,0.48,d*2)
-		box("rust",s*(w+0.11),h*0.5,-d+0.34,0.126,h,0.13)
+		var toe := Vector3(s*(w+0.11),0.273,-d+0.34)
+		emit("zinc",pipe,toe+Vector3.UP*(h-0.273)/2,Vector3(1,h-0.273,1),Basis.IDENTITY)
+		var elbow := Basis(Vector3.BACK,s*0.79)
+		emit("rust",pipe,toe-elbow.y*0.119,Vector3(1.078,0.321,1.078),elbow)
+		emit("iron",pipe,toe-elbow.y*0.269,Vector3(1.14,0.021,1.14),elbow)
 		for j in int(h):
-			box("iron",s*(w+0.11),j+0.58,-d+0.34,0.18,0.05,0.18)
+			emit("iron",pipe,toe+Vector3.UP*(j+0.307),Vector3(1.13,0.047,1.13),Basis.IDENTITY)
+			box("iron",s*(w+0.035),j+0.58,-d+0.34,0.091,0.047,0.196)
 		box("stone",s*(w+0.02),h-0.12,0,0.24,0.22,2*d)
 		box("rust",s*(w+0.068),1.45,-d+1.08,0.15,0.78,0.53)
 		box("iron",s*(w+0.09),0.61,-d+1.09,0.05,1.21,0.062)
