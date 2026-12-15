@@ -30,15 +30,46 @@ const SHOTS := {
 	"letters":["F01",0,"Mail",-.39,.17,-1.89,1.55,0],
 }
 
+const INTERIORS := {
+	"personnel":["A01",0,"Personnel office",0,3.2,0,1.02,-1.68],
+	"desk":["A01",0,"Personnel office",1.22,1.26,2.53,1.04,1.3],
+	"files":["A01",0,"Personnel office",1.75,-2.12,2.72,1.0,-3.52],
+	"payroll":["A01",0,"Payroll",0,3.16,0,.99,-1.03],
+	"records":SHOTS.legal,
+	"briefing":SHOTS.briefing,
+	"lockers":["A01",0,"Lockers",0,3.28,.76,1.14,-2.72],
+	"latch":["A01",0,"Lockers",1.49,-2.43,1.84,1.28,-3.71],
+	"twin01":SHOTS.twins,
+	"twin02":["F01",0,"Twin 02",0,2.74,0,.81,-1.5],
+	"twin03":SHOTS.bunks,
+	"twin04":["F01",0,"Twin 04",0,2.74,0,.81,-1.5],
+	"sleep":["F01",0,"Twin 02",0,-1.61,-.89,.68,-2.41],
+	"lamp":SHOTS.bedside,
+	"lounge":SHOTS.lounge,
+	"counter":SHOTS.serving,
+	"meals":SHOTS.mess,
+	"lab":["C02",1,"Research lab",0,3.16,2.75,1.14,-.91],
+	"ward":SHOTS.ward,
+	"rations":["B1-05",0,"Rations",0,3.8,-1.42,1.05,-2.12],
+	"ice":["B1-05",0,"Ice making",0,3.8,-1.42,1.05,-2.12],
+	"shelf":["B1-05",0,"Rations",-1.64,-.78,-3.08,1.13,-1.37],
+	"writing":["A01",0,"Personnel office",-3.5,2.04,-2.52,1.04,1.3],
+	"survey":["A01",0,"Legal intake",.17,-2.94,0,1.94,-4.11],
+	"archive":["A01",0,"Personnel office",.2,-2.57,.32,1.06,-3.7],
+	"docket":["C02",1,"Research lab",2.49,.36,3.56,1.03,.55],
+	"cups":["F03",0,"Serving",-.41,2.26,-1.48,1.06,1.42],
+	"flask":["F01",0,"Twin 04",0,-2.26,0,.74,-3.03],
+}
+
 static func room_frame(b: Node3D, deck: Dictionary, r: Array) -> Transform3D:
 	var yaw: float = PI*.5*r[6] if r[5]==1 else (PI if r[6]<0 else 0.0)
 	var center := Vector3((r[1]+r[3])*.5,deck.y,(r[2]+r[4])*.5)
 	return b.global_transform*Transform3D(Basis(Vector3.UP,yaw),center)
 
-static func views(zone: Node3D) -> Dictionary:
+static func views(zone: Node3D, shots := SHOTS) -> Dictionary:
 	var result := {}
-	for key in SHOTS:
-		var shot: Array = SHOTS[key]
+	for key in shots:
+		var shot: Array = shots[key]
 		var b: Node3D = zone.survey.catalogue[shot[0]]
 		var deck: Dictionary = b.decks[shot[1]]
 		for r in deck.rooms:
@@ -51,6 +82,8 @@ static func views(zone: Node3D) -> Dictionary:
 	return result
 
 const Program := preload("res://scripts/world/whiteout/program.gd")
+const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
+const DESKTOPS := ["computer_workstation"] + Furniture.JOBS
 var failures := 0
 var space: PhysicsDirectSpaceState3D
 var body := PhysicsShapeQueryParameters3D.new()
@@ -73,21 +106,36 @@ func audit(zone: Node3D, live: bool) -> int:
 	body.collision_mask = 1
 	var cameras := views(zone)
 	_expect(cameras.size()==SHOTS.size(),"Missing room view")
+	var details := views(zone,INTERIORS)
+	_expect(details.size()==INTERIORS.size(),"Missing interior view")
+	cameras.merge(details)
 	for key in cameras:
 		var p: Array = cameras[key]
 		_expect(_can_stand(Vector3(p[0],p[1]-1.62,p[2])),"Blocked camera "+key)
 	var rooms := 0
 	var searches := 0
+	var computers := 0
+	var jobs := 0
 	for b in zone.survey.catalogue.values():
 		var items: Dictionary = zone.fitout.interiors[b.code]
+		computers += items.get("computer_workstation",[]).size()
+		for kind in Furniture.JOBS:
+			jobs += items.get(kind,[]).size()
+		var displayed := 0
+		for group in zone.fitout.displays[b.code].values():
+			displayed += group.size()
+		for kind in Furniture.REPLACEMENTS:
+			displayed -= items.get(kind,[]).size()
+		_expect(displayed==0,b.code+" missing display furniture")
 		for deck in b.decks:
 			for r in deck.rooms:
 				rooms += 1
 				var rect := Rect2(r[1],r[2],r[3]-r[1],r[4]-r[2])
 				var contents := []
 				for kind in items:
+					var y: float = deck.y+(.766 if kind in DESKTOPS else .0)
 					for xf: Transform3D in items[kind]:
-						if absf(xf.origin.y-deck.y)<.15 and rect.has_point(Vector2(xf.origin.x,xf.origin.z)):
+						if absf(xf.origin.y-y)<.15 and rect.has_point(Vector2(xf.origin.x,xf.origin.z)):
 							contents.append(kind)
 				_contents(b.code,r[0],contents)
 				for child in b.get_children():
@@ -99,11 +147,19 @@ func audit(zone: Node3D, live: bool) -> int:
 					var origin: Vector3 = b.to_global(Vector3(rect.get_center().x,deck.y,rect.get_center().y))
 					_expect(_reachable(child,origin),b.code+" cannot reach "+child.label)
 	_expect(rooms==857 and searches==zone.fitout.containers,"Incomplete room or container scan")
+	print("DESKS ",computers," computer stations, ",jobs," other task sets")
 	print("LAYOUT ",rooms," rooms, ",searches," search targets, navigation ",live,", failures ",failures)
 	return failures
 
 func _contents(code: String, title: String, items: Array) -> void:
 	var label := code+" "+title+" "+str(items)
+	for kind in DESKTOPS:
+		_expect(items.count(kind)<=1,label+" duplicate "+kind)
+	_expect(items.count("transfer_bench")<=1,label+" duplicate transfer bench")
+	if code=="B1-05" and title=="Ice making":
+		_expect("water_filtration" in items and "compressor_unit" in items,label)
+	if code=="C02" and title=="Research lab":
+		_expect("transfer_bench" in items and "lab_bench" in items,label)
 	match Program.purpose(code,title):
 		"twin":
 			_expect(items.count("bed_single")==2 and "nightstand" in items,label)
@@ -124,7 +180,7 @@ func _contents(code: String, title: String, items: Array) -> void:
 			_expect("sofa" in items or "sofa_red" in items,label)
 		"canteen":
 			if title=="Serving":
-				_expect(items.count("meal_counter")==2,label)
+				_expect("meal_counter" in items and "tray_counter" in items,label)
 			else:
 				_expect(items.count("dining_table")>=(6 if code=="F03" else 1),label)
 		"ward":

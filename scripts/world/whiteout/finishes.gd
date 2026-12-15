@@ -44,23 +44,30 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 		var bounds: AABB = Fixtures.entry(kind).mesh.get_aabb()
 		for i in items[kind].size():
 			var xf: Transform3D = items[kind][i]
-			if kind not in ["computer_workstation","sample_rack","research_case","wc_screen","shower_bay"]:
+			if kind not in ["computer_workstation","sample_rack","research_case","wc_screen","shower_bay"] and kind not in Fixtures.Furniture.JOBS:
 				_shadow(kind,bounds,xf)
+			if kind=="locker":
+				for door in 3:
+					var number: int = i*3+door
+					var plate := Vector3((door-1)*.416,1.314,.249)
+					outfit.ink.sheet(xf,plate,Vector2(.118,.105),14+floori(number/64.0)%2,number%64)
+			if kind=="writing" and outfit.powered:
+				_pool(xf*Vector3(-.139,.282,-.079),true,.93)
 			if kind=="wash_sink":
 				var rack := KitLib.instance("dish_rack",{"solid":false})
 				rack.transform = xf.translated_local(Vector3(.686,.928,0))
 				group.add_child(rack)
 				_task_strip(xf,Vector3(0,1.47,-.265),1.91)
-			if kind=="meal_counter":
+			if kind in ["meal_counter","tray_counter"]:
 				_task_strip(xf,Vector3(0,1.382,-.061),1.64)
 			if kind=="shower_bay":
 				_task_strip(xf,Vector3(0,2.163,-.379),.79)
 			if kind=="nightstand":
 				_bedside(xf,i)
-			if kind=="desk":
-				_dispatch(xf)
+			if kind=="computer_workstation":
+				_notes(xf,i)
 			if kind=="dining_table":
-				outfit.meal(xf,random.randi_range(0,3))
+				outfit.meal(xf,(i+hash(block.code))%4)
 			if kind=="pressure_vessel":
 				_pipe(xf,bounds,block)
 			if kind=="server_rack":
@@ -72,6 +79,7 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 		# Use the same unbiased paper as the close props, so the backing
 		# card never draws through the pictures and duty rosters.
 		Shift.finish_mesh(item.mesh)
+		outfit.ink.apply(item.mesh)
 		group.add_child(item)
 	if shadows.size():
 		_occlusion()
@@ -110,6 +118,24 @@ func _bedside(xf: Transform3D, index: int) -> void:
 	var lit := has_lamp and outfit.powered
 	var m := details
 	m.push(top)
+	if index%5==3:
+		# Insulated flask with its screw cup off and a loose print.
+		var flask := Vector3(-.116,0,-.078)
+		m.cyl("pbr_metal_painted_green@aged",flask+Vector3.UP*.121,.047,.242,20)
+		for y in [.012,.236]:
+			m.cyl("pbr_stainless_brushed",flask+Vector3.UP*y,.049,.019,20)
+		m.tube("pbr_stainless_brushed",flask+Vector3.UP*.245,flask+Vector3.UP*.263,.047,.032,20)
+		m.cyl("pbr_plastic_black",flask+Vector3.UP*.274,.034,.023,16)
+		var cup := Vector3(.05,.036,-.097)
+		m.cyl("pbr_stainless_brushed",cup,.052,.072,20)
+		m.cyl("pbr_steel_dark",cup+Vector3.UP*.037,.047,.003,20)
+		m.push_at(Vector3(.087,.002,.083),Vector3(0,16,0))
+		m.box("pbr_paper_offwhite",Vector3.ZERO,Vector3(.18,.004,.114))
+		var face := m.xform*Transform3D(Basis(Vector3.RIGHT,-PI*.5),Vector3.ZERO)
+		outfit.ink.photo(face,Vector3.BACK*.005,.166,index)
+		m.pop()
+		m.pop()
+		return
 	m.push_at(Vector3(.104,0,.046),Vector3(0,-11,0))
 	m.box("leather",Vector3(0,.015,0),Vector3(.162,.03,.226),.005)
 	m.box("paper",Vector3(.003,.016,0),Vector3(.16,.021,.218),.003)
@@ -240,7 +266,7 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 			m.box("fabric_grey",Vector3(0,.011,-.03+depth*.254*s),Vector3(width*.54,.005,.089))
 	# Clipboards at the door return, on solid wall to the side of the
 	# opening. Check every wall gap, including an intervening service hatch.
-	if width>=4.6:
+	if width>=4.6 and (role in ["reception","transit"] or outfit.serial%5==1):
 		for side in [-1,1]:
 			var at := Vector3((half-.98)*side,1.71,z-.115)
 			if _backed(deck,xf*at,axis):
@@ -278,21 +304,26 @@ func _bulletin(p: Vector3) -> void:
 		var c := p+Vector3(-.412+j*.264,random.randf_range(-.05,.008),-.063)
 		m.push_at(c,Vector3(0,0,random.randf_range(-6,8)))
 		m.box("paper",Vector3.ZERO,Vector3(.222,.313,.008))
-		for i in 6:
-			var width := random.randf_range(.096,.184)
-			m.box("cardboard" if i>0 else "metal_grey",Vector3(.09-width*.5,.102-i*.033,-.006),Vector3(width,.011,.005))
+		var face := m.xform*Transform3D(Basis(Vector3.UP,PI),Vector3.ZERO)
+		outfit.ink.sheet(face,Vector3.BACK*.007,Vector2(.221,.311),4+(outfit.serial+j)%8)
 		m.cyl("medical_red",Vector3(.012,.137,-.013),.012,.02,6,Vector3.BACK)
 		m.pop()
 
-func _dispatch(xf: Transform3D) -> void:
+func _notes(xf: Transform3D, index: int) -> void:
+	# The right return of the desktop is clear beyond the tower. Leave
+	# some operators packed up and keep service terminals completely clear.
+	if index%5==2:
+		return
 	m.push(xf)
-	var p := Vector3(.52,.779,.078)
-	m.box("cardboard",p,Vector3(.236,.023,.33),0,Vector3(0,-7,0))
-	m.box("paper",p+Vector3.UP*.014,Vector3(.213,.007,.29),0,Vector3(0,4,0))
-	m.box("metal_blue",p+Vector3(.05,.022,.018),Vector3(.114,.01,.009),0,Vector3(0,-32,0))
-	if random.randf()<.48:
-		m.cyl("metal_white",Vector3(.54,.818,-.213),.049,.103,10)
-		m.cyl("wood_dark",Vector3(.54,.872,-.213),.041,.004,10)
+	m.push_at(Vector3(.627,-.004,.102),Vector3(0,index%11-5,0))
+	m.box("pbr_paper_kraft",Vector3.UP*.013,Vector3(.232,.026,.313),.005)
+	var facing := m.xform*Transform3D(Basis(Vector3.RIGHT,-PI*.5),Vector3.ZERO)
+	outfit.ink.sheet(facing,Vector3.BACK*.029,Vector2(.214,.286),4+index%8)
+	m.tube("pbr_plastic_black",Vector3(.05,.035,.122),Vector3(.096,.035,-.024),.005)
+	m.pop()
+	if index%3==1:
+		m.cyl("pbr_metal_painted_beige",Vector3(.654,.049,-.182),.049,.106,18)
+		m.cyl("pbr_wood_dark",Vector3(.654,.103,-.182),.044,.005,18)
 	m.pop()
 
 func _pipe(xf: Transform3D, box: AABB, block: Node3D) -> void:

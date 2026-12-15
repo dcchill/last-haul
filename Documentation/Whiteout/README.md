@@ -14,6 +14,8 @@
 
 [Room layouts and fixtures](RoomLayouts.md) covers the 857-room audit, new furniture, player routes, search access and before-and-after captures.
 
+[Interior variation](Interiors.md) compares adjacent dorms, staff offices, serving counters, storage and lab benches and records the follow-up access and performance checks.
+
 ![D01 working entrance, stepped exhaust cells and district mains on the approach from the cooling yard](validation/borealis/D01_ridge.jpg)
 
 ## Direction

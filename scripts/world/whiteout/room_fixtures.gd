@@ -2,16 +2,19 @@ extends RefCounted
 ## Map-local fittings. Built once in metres, batched like the existing props.
 ## +Z faces the user. Keep walk-in bays hollow in the collision pass too.
 const STEEL := "steel"
+const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
 const DARK := "steel_dark"
 const WHITE := "metal_white"
 const BLUE := "metal_blue"
 const GRIP := "rubber"
-const KINDS := ["shower_bay","wc_screen","wash_sink","meal_counter","linen_cart","weight_rack","gym_bench"]
+const KINDS := ["shower_bay","wc_screen","wash_sink","meal_counter","tray_counter","linen_cart","weight_rack","gym_bench"]
 static var cache := {}
 var m := MeshKit.new()
 var boxes := []
 
 static func entry(kind: String) -> Dictionary:
+	if kind in Furniture.JOBS or kind=="transfer_bench":
+		return Furniture.entry(kind)
 	if kind not in KINDS:
 		return Props.entry(kind)
 	if not cache.has(kind):
@@ -138,7 +141,7 @@ func wash_sink() -> void:
 	for i in 7:
 		m.box(STEEL,Vector3(-.81+.091*i,.81,.354),Vector3(.022+.004*i,.011,.004))
 
-func meal_counter() -> void:
+func _counter() -> void:
 	_solid(Vector3(0,.471,0),Vector3(2.08,.942,.86))
 	m.box(DARK,Vector3(0,.085,-.081),Vector3(1.87,.17,.58),.022)
 	m.box(WHITE,Vector3(0,.51,-.081),Vector3(2.04,.806,.654),.018)
@@ -152,6 +155,35 @@ func meal_counter() -> void:
 		m.cyl(STEEL,Vector3(0,.872,z),.018,2.08,12,Vector3.RIGHT)
 	m.box(BLUE,Vector3(0,1.464,-.082),Vector3(2.08,.083,.508),.012)
 	m.box(STEEL,Vector3(0,1.418,-.082),Vector3(1.874,.019,.384))
+
+func tray_counter() -> void:
+	_counter()
+	# Nested trays at the head of the line. The last one has slipped
+	# against the raised edge. The napkin dispenser opens toward the queue.
+	for i in 2:
+		for j in (5 if i==0 else 9):
+			m.push_at(Vector3(.667-i*.58,.957+.018*j,-.085),Vector3(0,2.2*sin(j+i),0))
+			m.box(BLUE,Vector3.ZERO,Vector3(.513,.014,.354),.006)
+			for s in [-1,1]:
+				m.box(GRIP,Vector3(.25*s,.011,0),Vector3(.012,.021,.355),.004)
+				m.box(BLUE,Vector3(0,.011,.17*s),Vector3(.493,.021,.014),.004)
+			m.pop()
+	var p := Vector3(-.692,1.061,-.095)
+	m.box(STEEL,p,Vector3(.268,.222,.214),.025)
+	m.box(DARK,p+Vector3.BACK*.107,Vector3(.197,.109,.012),.006)
+	m.box("paper",p+Vector3(0,.028,.118),Vector3(.165,.051,.023),.008)
+	m.box("paper",p+Vector3(0,.049,.149),Vector3(.165,.006,.058),0,Vector3(-16,0,0))
+	for j in 3:
+		var cup := Vector3(-.273,.997,-.17+.124*j)
+		m.cyl(WHITE,cup,.053,.094,16)
+		m.cyl(DARK,cup+Vector3.UP*.047,.046,.003,16)
+		m.cyl(STEEL,cup+Vector3.UP*.041,.054,.009,16)
+		for s in [-1,1]:
+			m.tube(WHITE,cup+Vector3(-.045,s*.029,0),cup+Vector3(-.081,s*.024,0),.007)
+		m.cyl(WHITE,cup-Vector3.RIGHT*.081,.007,.057,8)
+
+func meal_counter() -> void:
+	_counter()
 	for i in 4:
 		var p := Vector3(-.717+i*.478,.962,-.077)
 		m.box(STEEL,p,Vector3(.439,.033,.513),.015)

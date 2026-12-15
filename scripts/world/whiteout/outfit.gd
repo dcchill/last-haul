@@ -9,11 +9,16 @@ const SLATE := "metal_blue"
 const WOOD := "wood_dark"
 const COOL := "light_cool"
 const WARM := "light_warm"
+const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
 static var modules := {}
 var m: MeshKit
 var host: Node3D
 var code: String
 var powered: bool
+var ink := preload("res://scripts/world/whiteout/paper.gd").new()
+var serial := 0
+var boards := 0
+var role_name := ""
 
 func _init(kit: MeshKit,group: Node3D,block: Node3D) -> void:
 	m = kit
@@ -22,16 +27,28 @@ func _init(kit: MeshKit,group: Node3D,block: Node3D) -> void:
 	powered = block.level=="B3" or not code.left(1) in block.get_parent().conditions.facility.disabled
 
 func workstations(items: Dictionary) -> void:
+	var groups := {}
 	for kind in ["lab_bench","conference_table","rack_pallet","hospital_bed"]:
 		if not items.has(kind):
 			continue
-		var key: String = kind
-		if kind=="lab_bench" and code in ["C01","C03"]:
-			key = "electronics"
+		if kind!="lab_bench":
+			groups[kind] = items[kind]
+			continue
+		# Retain the open microscope and sink between enclosed benches.
+		# Only the enclosed fronts carry a transfer tag.
+		for i in items[kind].size():
+			var xf: Transform3D = items[kind][i]
+			var key := "electronics" if code in ["C01","C03"] else "lab_bench"
+			if i%2==1:
+				key = "open_bench"
+			elif code in ["C02","B2-04"]:
+				_custody(xf,i)
+			groups.get_or_add(key,[]).append(xf)
+	for key in groups:
 		if not modules.has(key):
 			var source := MeshKit.new()
 			match key:
-				"lab_bench","electronics": _instrument(source,key=="electronics")
+				"lab_bench","electronics","open_bench": _instrument(source,key)
 				"conference_table": _meeting(source)
 				"rack_pallet": _freight(source)
 				"hospital_bed": _bed(source)
@@ -40,11 +57,9 @@ func workstations(items: Dictionary) -> void:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = modules[key]
-		batch.instance_count = items[kind].size()
-		for i in items[kind].size():
-			batch.set_instance_transform(i,items[kind][i])
-			if code in ["C02","B2-04"] and kind=="lab_bench":
-				_custody(items[kind][i],i)
+		batch.instance_count = groups[key].size()
+		for i in batch.instance_count:
+			batch.set_instance_transform(i,groups[key][i])
 		var fixture := MultiMeshInstance3D.new()
 		fixture.name = "Detail_"+key
 		fixture.multimesh = batch
@@ -75,7 +90,7 @@ func _custody(transform: Transform3D,index: int) -> void:
 		m.pop()
 	m.pop()
 
-func _instrument(kit: MeshKit,electronics: bool) -> void:
+func _instrument(kit: MeshKit,kind: String) -> void:
 	# Counter depth is 800 mm. The shelf rests on the two corner uprights.
 	for s in [-1,1]:
 		kit.box(ZINC,Vector3(1.132*s,1.32,-.289),Vector3(.058,.78,.061),.008)
@@ -88,7 +103,9 @@ func _instrument(kit: MeshKit,electronics: bool) -> void:
 		kit.box(SLATE,p+Vector3(.124,.107,.017),Vector3(.139,.052,.01))
 	kit.box(DARK,Vector3(0,1.679,-.287),Vector3(2.31,.138,.27),.025)
 	kit.box(COOL,Vector3(0,1.612,-.128),Vector3(2.17,.042,.079))
-	if electronics:
+	if kind=="open_bench":
+		return
+	if kind=="electronics":
 		var p := Vector3(.086,1.325,-.221)
 		kit.box(SLATE,p,Vector3(.94,.474,.24),.031)
 		kit.box(DARK,p+Vector3(-.147,0,.139),Vector3(.557,.366,.065),.019)
@@ -168,9 +185,16 @@ func _freight(kit: MeshKit) -> void:
 				kit.box(DARK,p+Vector3(-.091+j*.014,0,.013),Vector3(.004+j%3*.003,.047,.005))
 
 func treatment(role: String, title: String, width: float,depth: float,height: float,closed: bool) -> void:
+	serial = Furniture.room_style(role,title,hash(code+title+str(m.xform.origin))%10007)
+	boards = 0
+	role_name = role
 	var y := height-.28
 	var x := width*.5
 	var z := depth*.5
+	if code=="A01" and title=="Lockers":
+		m.push_at(Vector3(-1.96,1.73,-z+.15))
+		_pegs()
+		m.pop()
 	if code=="C03" and title=="Workshop":
 		var rack := Vector3(2.29,1.91,-z+.167)
 		m.box(SLATE,rack,Vector3(1.42,1.35,.14),.033)
@@ -212,9 +236,9 @@ func treatment(role: String, title: String, width: float,depth: float,height: fl
 			for s in [-1,1]:
 				m.box(tone,Vector3((x-.29)*s,y-.21,0),Vector3(.053,.027,depth-.71))
 				m.box(lining,Vector3((x-.145)*s,.14,0),Vector3(.078,.244,depth-.27))
-			if closed:
-				_picture(Vector3(0,1.76,-z+.17),minf(2.41,width*.47))
-		if closed and role in ["staff","reception","refuge"] and width>=3.2:
+			if closed and role!="twin" and serial%3!=0:
+				_picture(Vector3(0,1.82,-z+.17),minf(2.41,width*.47))
+		if closed and role in ["reception","refuge"] and width>=3.2:
 			_board(Vector3(0,1.81,-z+.18),true)
 			for s in [-1,1]:
 				m.box(lining,Vector3(s*1.41,1.76,-z+.174),Vector3(.17,2.33,.13))
@@ -227,14 +251,14 @@ func treatment(role: String, title: String, width: float,depth: float,height: fl
 				m.box(COOL if powered else tone,Vector3((x-.43)*s,y-.402,(depth-.4)*((i+.5)/ceili(depth/2.2)-.5)),Vector3(.148,.028,.76))
 		for j in ceili(depth/1.28):
 			m.box("metal_grey",Vector3(0,y-.054,(depth-.25)*((j+.5)/ceili(depth/1.28)-.5)),Vector3(width-.53,.12,.037))
-		if closed and role!="wash":
+		if closed and role not in ["wash","cold","dispensary"] and serial%3!=1:
 			_board(Vector3(0,1.94,-z+.181),true)
 	elif role in ["custody","watch","hardware","control","links","compute","records"] or title=="Shift desk":
 		var top := minf(y-.38,3.63)
 		m.box(DARK,Vector3(0,top,-z+.34),Vector3(width-.26,.37,.47))
 		for s in [-1,1]:
 			m.tube(ZINC,Vector3(x*.81*s,top,-z+.31),Vector3(x*.81*s,y,-z+.31),.046)
-		if closed and width>4.4:
+		if closed and width>4.4 and role not in ["compute","hardware"] and serial%2==0:
 			_board(Vector3(0,2.05,-z+.185),false)
 		for j in range(1,int(depth),2):
 			m.box(SLATE,Vector3((x-.23)*direction,y-.18,j-z),Vector3(.211,.34,.89))
@@ -277,31 +301,61 @@ func treatment(role: String, title: String, width: float,depth: float,height: fl
 		label.visibility_range_end = 24
 		host.add_child(label)
 
+# Rolled cork, narrow retaining lip, thumbtacks and separate sheets.
+# Give each workplace a different mix of maps and live forms.
 func _board(p: Vector3,clinical: bool) -> void:
-	m.box("metal_grey",p,Vector3(2.456,1.21,.081),.026)
-	m.box(WHITE if clinical else DARK,p+Vector3.BACK*.05,Vector3(2.372,1.128,.036))
-	for j in 3:
-		var u := p+Vector3((j-1)*.77,0,.084)
-		m.box(SLATE,u+Vector3.UP*.426,Vector3(.746,.123,.022))
-		if clinical:
-			m.box("paper",u,Vector3(.538,.663,.016),.006)
-			for i in 7:
-				m.box("cardboard",u+Vector3(0,.232-i*.066,.012),Vector3(.386,.014,.006))
-			m.box("medical_red",u+Vector3(0,.312,.024),Vector3(.178,.066,.018))
-		else:
-			for i in 9:
-				var height := .077+.552*absf(cos((i+1)*(j+4)*.117))
-				m.box("screen" if i!=7 else ORANGE,u+Vector3((i-4)*.074,-.36+height*.5,.006),Vector3(.043,height,.016))
+	var variation := serial+boards*3
+	boards += 1
+	var survey := not clinical or (role_name=="office" and variation%2==0)
+	var w := (1.73 if survey else 1.18)+.17*(variation%3)
+	m.push_at(p)
+	m.box("pbr_wood_dark" if survey else "pbr_metal_painted_blue",Vector3.ZERO,Vector3(w,.953,.062),.009)
+	m.box("pbr_fabric_tan" if survey else "pbr_metal_painted_beige",Vector3.BACK*.033,Vector3(w-.064,.887,.013))
+	m.box("pbr_stainless_brushed",Vector3(0,-.465,.049),Vector3(w-.021,.022,.067),.004)
+	if survey:
+		var sheet := Vector3(-w*.5+.473,.011,.046)
+		m.box("pbr_paper_offwhite",sheet,Vector3(.796,.805,.006))
+		var chart := {"A":0,"B":2,"F":3}.get(code.left(1),1) as int
+		ink.sheet(m.xform,sheet+Vector3.BACK*.006,Vector2(.792,.801),chart)
+		for x in [-.367,.367]:
+			m.cyl(DARK,sheet+Vector3(x,.374,.011),.012,.015,8,Vector3.BACK)
+	var count := 2+variation%2 if survey else 3+variation%3
+	for j in count:
+		var x := -w*.5+(.887 if survey else .062)+.163+(j%3)*.321
+		var y := .188-.38*floorf(j/3.0)+.039*sin(variation+j*2.0)
+		if j==2 and survey and w<1.95:
+			x -= .354
+			y -= .4
+		m.push_at(Vector3(x,y,.056+j*.002),Vector3(0,0,4*sin(variation*2.0+j*5)))
+		var form := 4+posmod(variation+j*3,8)
+		m.box("pbr_paper_offwhite",Vector3.ZERO,Vector3(.244,.325,.006))
+		ink.sheet(m.xform,Vector3.BACK*.005,Vector2(.243,.324),form)
+		m.cyl("medical_red" if j==0 else DARK,Vector3(0,.143,.013),.012,.016,10,Vector3.BACK)
+		m.pop()
+	m.pop()
 
 func _picture(p: Vector3,width: float) -> void:
-	m.box(WOOD,p,Vector3(width,.84,.089),.023)
-	m.box("paper",p+Vector3.BACK*.051,Vector3(width-.069,.736,.024))
-	m.box("metal_blue",p+Vector3.BACK*.068,Vector3(width-.168,.605,.013))
+	var pair := width>1.9 and serial%3==0
+	var w := .81 if pair else minf(width,1.47)
+	for j in (2 if pair else 1):
+		var at := p+Vector3((j-.5)*.96 if pair else .0,0,0)
+		var h := w*.5625
+		m.box("pbr_wood_dark",at,Vector3(w,h,.071),.01)
+		m.box("pbr_paper_offwhite",at+Vector3.BACK*.034,Vector3(w-.051,h-.052,.013))
+		ink.photo(m.xform,at+Vector3.BACK*.045,w-.172,serial+j+boards)
+	boards += 1
+
+func _pegs() -> void:
+	m.box("pbr_wood_oak",Vector3.ZERO,Vector3(1.26,.134,.043),.006)
 	for j in 5:
-		var a := p+Vector3((width-.24)*(j/6.0-.5),-.28,.081)
-		var b := a+Vector3((width-.24)/3,0,0)
-		var offset := Vector3.BACK*.003*j
-		m.poly("metal_white" if j%2 else "metal_grey",[a+offset,b+offset,a.lerp(b,.46)+offset+Vector3.UP*(.32+.15*sin(j*3.81))],Vector3.BACK)
+		var p := Vector3(.248*(j-2),-.023,.021)
+		m.box("pbr_stainless_brushed",p+Vector3.UP*.023,Vector3(.046,.082,.012),.005)
+		m.tube(DARK,p,p+Vector3(0,.02,.079),.01)
+		m.cyl(ZINC,p+Vector3(0,.046,.077),.014,.066)
+		if j==serial%5:
+			for s in [-1,1]:
+				m.box("pbr_fabric_blue",p+Vector3(.03*s,-.236,.059+.017*s),Vector3(.117,.541,.019),.008)
+				m.box("pbr_fabric_tan",p+Vector3(.03*s,-.46,.059+.017*s),Vector3(.118,.039,.024))
 
 func _post_rack() -> void:
 	# Letters lean against the back of shallow, labelled steel pockets.
@@ -385,27 +439,39 @@ func return_wall(role: String,title: String,side: int) -> void:
 				var drop: float = .563+.07*s+.09*i
 				m.box(cloth,p+Vector3(0,-drop*.5,s*.032),Vector3(.439,drop,.021),.009)
 				m.box("fabric_grey",p+Vector3(0,.056-drop,s*.032),Vector3(.44,.042,.026))
-	elif role in ["twin","bedroom","suite","lounge","refuge","executive","canteen"]:
+	elif role in ["twin","bedroom"]:
 		if left:
-			_picture(Vector3.UP*.38,2.19 if role!="twin" else 1.37)
+			match serial%5:
+				0,3: _pegs()
+				2,4: _picture(Vector3.UP*.22,1.37)
 		else:
-			var material := WOOD if role in ["executive","suite","lounge","canteen"] else SLATE
-			for j in 10:
-				m.box(material,Vector3(.234*(j-4.5),.22,0),Vector3(.213,1.62,.056))
-			m.box(DARK,Vector3(0,.27,.062),Vector3(1.76,1.03,.076),.018)
-			var face := Vector3(0,.27,.107)
-			var pinboard := material!=WOOD or role=="lounge"
-			m.box("fabric_grey" if pinboard else "glass_dirty",face,Vector3(1.68,.951,.023))
-			if pinboard:
-				# Pinboard, overnight bag tag and a pair of instant prints.
-				for j in 3:
-					m.push_at(face+Vector3(-.57+j*.469,.117-.23*(j%2),.018),Vector3(0,0,3.6-j*6))
-					m.box("paper",Vector3.ZERO,Vector3(.33,.39,.011))
-					m.box("fabric_blue" if j==0 else "fabric_tan",Vector3(0,.021,.008),Vector3(.281,.27,.006))
-					m.cyl(ORANGE,Vector3(0,.177,.016),.016,.018,6,Vector3.BACK)
-					m.pop()
-			m.box("brass",Vector3(0,-.41,.041),Vector3(2.34,.051,.089))
-	elif role in ["watch","custody","records"] or title=="Interview":
+			match serial%5:
+				0,3: _board(Vector3.UP*.112,true)
+				1: _picture(Vector3.UP*.16,1.02)
+				2: _pegs()
+	elif role in ["suite","lounge","refuge","executive","canteen"]:
+		if left:
+			if boards==0 and serial%4!=1:
+				_picture(Vector3.UP*.22,2.19)
+			elif role=="refuge":
+				_pegs()
+		elif role in ["suite","refuge"]:
+			if serial%3==0:
+				_board(Vector3.UP*.112,true)
+			elif serial%3==1:
+				_picture(Vector3.UP*.16,1.02)
+			elif boards>0:
+				_pegs()
+		elif role=="canteen":
+			_board(Vector3.UP*.178,true)
+		elif role=="executive" or serial%2==0:
+			_board(Vector3.UP*.127,false)
+	elif role in ["office","records","conference"]:
+		if left and boards==0:
+			_board(Vector3.UP*.154,role=="records")
+		elif not left and serial%3==0:
+			_picture(Vector3.UP*.314,1.81)
+	elif role in ["watch","custody"] or title=="Interview":
 		if left:
 			# Reflective interview partition, two tracks and a protected speaker.
 			m.box(DARK,Vector3(0,.16,0),Vector3(2.65,1.47,.102))
@@ -419,10 +485,12 @@ func return_wall(role: String,title: String,side: int) -> void:
 			_board(Vector3.UP*.32,true)
 	elif role in ["control","links","hardware","compute","power","cooling","thermal","water","fabrication","cold"]:
 		if left:
-			_board(Vector3.UP*.55,false)
+			if boards==0 and serial%3!=1:
+				_board(Vector3.UP*.275,false)
 		else:
-			for j in 3:
-				var p := Vector3((j-1)*.764,.23,0)
+			var boxes := 1+serial%3
+			for j in boxes:
+				var p := Vector3((j-(boxes-1)*.5)*.764,.23,0)
 				m.box(DARK,p,Vector3(.748,1.57,.127))
 				m.box("metal_grey",p+Vector3.BACK*.064,Vector3(.691,1.45,.047),.013)
 				m.box(ORANGE,p+Vector3(0,.584,.096),Vector3(.593,.082,.021))
@@ -433,7 +501,8 @@ func return_wall(role: String,title: String,side: int) -> void:
 				m.box(COOL if powered else SLATE,p+Vector3(.053,.254,.114),Vector3(.252,.082,.014))
 	elif role in ["lab","ward","clinic","triage","theatre","decon","isolation"]:
 		if left:
-			_board(Vector3.UP*.33,true)
+			if boards==0:
+				_board(Vector3.UP*.22,true)
 		else:
 			m.box(WHITE,Vector3.UP*.31,Vector3(2.65,.59,.106),.033)
 			m.box(SLATE,Vector3(0,.48,.065),Vector3(2.58,.216,.033))
@@ -441,8 +510,6 @@ func return_wall(role: String,title: String,side: int) -> void:
 				var p := Vector3((j-2.5)*.413,.178,.076)
 				m.cyl(ZINC,p,.107,.058,12,Vector3.BACK)
 				m.cyl("medical_red" if j%2 else SLATE,p+Vector3.BACK*.04,.082,.036,12,Vector3.BACK)
-	elif role=="conference" and left:
-		_board(Vector3.UP*.21,false)
 	elif role=="transit" or title=="Ticketing":
 		_board(Vector3.UP*.46,left)
 
@@ -474,7 +541,15 @@ func _shift(width: float,depth: float,y: float) -> void:
 		host.add_child(task)
 
 func meal(xf: Transform3D,diners: int) -> void:
+	if diners==0:
+		return
 	m.push(xf)
+	if diners==1:
+		m.box("paper",Vector3(-.286,.772,.135),Vector3(.176,.012,.109),0,Vector3(0,18,0))
+		m.cyl(WHITE,Vector3(-.493,.817,.182),.055,.104,16)
+		m.cyl(WOOD,Vector3(-.493,.869,.182),.049,.004,16)
+		m.pop()
+		return
 	# The base table already has a small place setting to the right.
 	m.box(DARK,Vector3(-.368,.777,.154),Vector3(.549,.024,.349),.01)
 	m.box(SLATE,Vector3(-.368,.791,.154),Vector3(.517,.009,.316))
@@ -485,7 +560,7 @@ func meal(xf: Transform3D,diners: int) -> void:
 	var p := Vector3(.52,.817,-.221)
 	m.cyl("metal_grey",p,.067,.104,14)
 	m.cyl(WOOD,p+Vector3.UP*.053,.056,.006,14)
-	if diners>1:
+	if diners==3:
 		var q := Vector3(-.322,.921,-.243)
 		m.cyl("metal_blue",q,.084,.312,16)
 		m.cyl(ZINC,q+Vector3.UP*.13,.088,.054,14)

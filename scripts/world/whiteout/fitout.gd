@@ -3,6 +3,7 @@ extends RefCounted
 ## swing, stair cuts, through aisle and work surface clearances take priority.
 const Program := preload("res://scripts/world/whiteout/program.gd")
 const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
+const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
 const EXEMPLARS := ["D01","B1-07","B2-07","B3-06","B3-07"]
 const PASSES := {
 	"employee":["F01","F03","F05","G03","F06"],
@@ -14,6 +15,11 @@ var zone: Zone
 var operations
 var tickets := {}
 var interiors := {}
+var displays := {}
+var _models := {}
+var _counts := {}
+var _tasks := []
+var _room_seed := 0
 var rooms_fitted := 0
 var placed := 0
 var empty := []
@@ -53,6 +59,8 @@ func populate(owner: Zone, manager) -> void:
 		_solids = {}
 		_geometry = {}
 		interiors[b.code] = _geometry
+		_models = {}
+		displays[b.code] = _models
 		_free = []
 		for d in b.decks:
 			_floor = d
@@ -111,7 +119,10 @@ func _room(r: Array) -> void:
 	_used = []
 	_approaches = []
 	_rails = [-_width*.5+.42,-_length*.5+1.62,-_length*.5+1.62]
-	var flip := posmod(hash(str(_block.code)+_title+str(_center)),2)==0
+	_room_seed = hash(str(_block.code)+_title+str(_center))
+	var flip := _room_seed%2==0
+	_counts = {}
+	_tasks = Furniture.tasks(_role)
 	var count := 0
 	var manual: bool = _block.code in EXEMPLARS
 	var compute: bool = _block.code in ["B3-02","B3-04","B3-06"] and (_title.begins_with("Core") or _title.begins_with("Compute"))
@@ -245,6 +256,14 @@ func _furnish(flip: bool) -> void:
 		_seat("water_cooler",2,flip)
 		_seat("locker",1,flip)
 		return
+	if _title=="Ice making" and _block.code=="B1-05":
+		# Cold chain equipment and bins, with a clear working face.
+		_seat("pharma_fridge",0,flip)
+		_seat("compressor_unit",1,flip)
+		_seat("shelf_metal",2,flip)
+		_seat("food_cooler",2,flip)
+		_seat("water_filtration",1,flip)
+		return
 	if _role=="office" and _width<4.5 and _length>5.45:
 		# Run one desk across the end of a narrow office. A pair on the
 		# side walls would put both operators in the path to the files.
@@ -273,6 +292,8 @@ func _furnish(flip: bool) -> void:
 				break
 	if _title!="Shift desk":
 		_workgroups(flip)
+	if _role=="records" and _width>=7.1:
+		_seat("shelf_metal",0,flip)
 	var spec: Array = Program.ROOMS[_role]
 	var target := mini(spec.size()-2,2+floori(_width*_length/10.5))
 	for idx in target:
@@ -281,6 +302,12 @@ func _furnish(flip: bool) -> void:
 		# A chair belongs at the working face of a desk or console.
 		if prop=="chair":
 			continue
+		if prop in ["desk","computer_workstation"] and not _needs_station():
+			continue
+		# Share ancillary equipment between adjacent offices.
+		if prop in ["copier","water_cooler"] and _role in ["office","records","conference"]:
+			if (_room_seed+idx)%3!=0 and not _title.begins_with("Copy"):
+				continue
 		if prop in ["computer_workstation","sample_rack"]:
 			var bench := _seat("desk",track,flip)
 			if bench!=Transform3D.IDENTITY:
@@ -324,7 +351,25 @@ func _seat(kind: String, track: int, mirror: bool) -> Transform3D:
 			t += .49
 	return Transform3D.IDENTITY
 
+func _needs_station() -> bool:
+	var limit := 2
+	if _role=="office":
+		limit = clampi(roundi(_width*_length/24.0),1,4)
+	elif _role in ["executive","custody","watch","reception","lab","triage"]:
+		limit = 1
+	return _counts.get("desk",0)<limit
+
 func _on_top(xf: Transform3D, kind: String) -> void:
+	if kind=="computer_workstation":
+		var n: int = _counts.get("computer_workstation",0)
+		if n>0:
+			for task in _tasks:
+				n += int(_counts.get(task,0))
+			var job: String = _tasks[(_room_seed+n-1)%_tasks.size()]
+			_place(job,xf.translated_local(Vector3.UP*.766))
+			_chair(xf,.81)
+			worktops += 1
+			return
 	# Steel desk has a 760 mm worktop. Give the back edge of the CRT
 	# clearance and keep its keyboard within the front lip.
 	var bounds: AABB = Props.entry(kind).mesh.get_aabb()
@@ -425,7 +470,8 @@ func _sleeping(flip: bool) -> void:
 		var desk := _seat("desk",2,flip)
 		if desk!=Transform3D.IDENTITY:
 			_chair(desk,.81)
-	_seat("suitcase",1,not flip)
+	if _room_seed%3!=0:
+		_seat("suitcase",1,not flip)
 
 func _laundry(flip: bool) -> void:
 	if _title=="Laundry":
@@ -468,8 +514,8 @@ func _tables(flip: bool) -> void:
 	# Both table meshes include their own chairs. Align the two cafeteria
 	# banks to the six pendants, keeping an unbroken lane between them.
 	if _title=="Serving":
-		for j in 2:
-			_station("meal_counter",-_width*.5+1.35,-.86+j*2.28,PI*.5)
+		_station("meal_counter",-_width*.5+1.35,-.86,PI*.5)
+		_station("tray_counter",-_width*.5+1.35,1.42,PI*.5)
 		_seat("water_cooler",0,flip)
 		_seat("fridge",2,flip)
 		_seat("trash_can",2,flip)
@@ -551,7 +597,7 @@ func _workgroups(flip: bool) -> void:
 				if s!=side and (_width<10.2 or _role in ["executive","custody"]):
 					continue
 				var row := -1.08 if _length>8 else -.48
-				while row<last:
+				while row<last and _needs_station():
 					var desk := _station("desk",x*s,row,PI*.5*s)
 					if desk!=Transform3D.IDENTITY:
 						_on_top(desk,"computer_workstation")
@@ -638,11 +684,21 @@ func _locate(kind: String, bounds: AABB, center: Vector3, yaw: float) -> Transfo
 	if not _approaches.is_empty() and not _preserves_access(span):
 		return Transform3D.IDENTITY
 	_used.append(span.grow(.14))
+	# Give each multi-bench lab one open dispatch surface. Its
+	# footprint fits inside the same reserved aisle and equipment bay.
+	if kind=="lab_bench" and _counts.get(kind,0)==1 and not _counts.has("transfer_bench"):
+		kind = "transfer_bench"
+		xf.origin.y = _floor.y
 	_place(kind,xf)
 	return xf
 
 func _place(kind: String, xf: Transform3D) -> void:
 	placed += 1
+	var index: int = _counts.get(kind,0)
+	_counts[kind] = index+1
+	if kind in Furniture.REPLACEMENTS:
+		var model := Furniture.model(kind,_role,_title,_room_seed,index)
+		_models.get_or_add(model,[]).append(xf)
 	_geometry.get_or_add(kind,[]).append(xf)
 	var e := Fixtures.entry(kind)
 	if e.cols.is_empty():
@@ -678,11 +734,16 @@ func show_fittings(b: Node3D) -> void:
 	preload("res://scripts/world/whiteout/signage.gd").new().attach(b,root)
 	var groups: Dictionary = interiors[b.code]
 	preload("res://scripts/world/whiteout/finishes.gd").new().finish(b,root,groups)
-	for kind in groups:
+	# Keep the canonical props available to searches, story anchors and tests.
+	var visible := groups.duplicate()
+	for key in Furniture.REPLACEMENTS:
+		visible.erase(key)
+	visible.merge(displays[b.code])
+	for kind in visible:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = Fixtures.entry(kind).mesh
-		var xforms: Array = groups[kind]
+		batch.mesh = Furniture.entry(kind).mesh if displays[b.code].has(kind) else Fixtures.entry(kind).mesh
+		var xforms: Array = visible[kind]
 		batch.instance_count = xforms.size()
 		for i in xforms.size():
 			batch.set_instance_transform(i,xforms[i])

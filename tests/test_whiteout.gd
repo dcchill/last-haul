@@ -60,6 +60,46 @@ func test_local_fixtures() -> void:
 			if kind in ["shower_bay","wc_screen"]:
 				t.check(not solid.intersects(AABB(Vector3(-.32,.02,-.32),Vector3(.64,1.78,.8))),kind+" open entry")
 
+func test_borealis_furniture() -> void:
+	const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
+	var examples := {
+		"desk":["desk_steel","desk_oak"],"bed_single":[],"shelf_metal":[],
+		"bookshelf":[],"locker":[],"lab_bench":["transfer_bench"]}
+	for i in 6:
+		examples.bed_single.append("cot_"+str(i))
+	for i in 4:
+		examples.bookshelf.append("bookcase_"+str(i))
+	for i in 3:
+		examples.locker.append("locker_"+str(i))
+	for stock in ["food","cold","service","clinic","linen","archive"]:
+		var shapes := {}
+		for i in 3:
+			var key := "shelf_%s_%d" % [stock,i]
+			examples.shelf_metal.append(key)
+			shapes[hash(Furniture.entry(key).mesh.get_faces())] = true
+		t.eq(shapes.size(),3,stock+" has distinct shelf loads")
+	for kind in examples:
+		var base: AABB = Props.entry(kind).mesh.get_aabb()
+		for key in examples[kind]:
+			var item := Furniture.entry(key)
+			var bounds: AABB = item.mesh.get_aabb()
+			t.check(item.mesh==Furniture.entry(key).mesh,key+" cached")
+			t.check(absf(bounds.position.y)<.004,key+" grounded")
+			t.check(base.grow(.025).encloses(bounds),key+" respects original bay")
+	for key in Furniture.JOBS:
+		var item := Furniture.entry(key)
+		var bounds: AABB = item.mesh.get_aabb()
+		t.check(absf(bounds.position.y)<.004,key+" supported")
+		t.check(AABB(Vector3(-.699,-.004,-.349),Vector3(1.398,.6,.698)).encloses(bounds),key+" fits desktop")
+		t.check(not item.cols.is_empty(),key+" has collision")
+	for seed in 6:
+		var title := "Twin %02d" % (seed+1)
+		var first := Furniture.model("bed_single","twin",title,0,0)
+		t.check(first!=Furniture.model("bed_single","twin",title,0,1),"distinct adjacent bedding")
+		t.check(first!=Furniture.model("bed_single","twin","Twin %02d" % (seed+2),0,0),"distinct dorms")
+	t.eq(Furniture.stock("pantry","Ice making"),"cold","sealed bins")
+	t.eq(Furniture.stock("pantry","Rations"),"food","provisions")
+
 func test_shift_props() -> void:
 	const Shift := preload("res://scripts/world/whiteout/shift_props.gd")
 	var ids := {}

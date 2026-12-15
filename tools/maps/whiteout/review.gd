@@ -490,8 +490,9 @@ func photograph() -> void:
 	if args.has("rooms"):
 		views = _room_cameras()
 	if args.has("layouts"):
-		views = Layouts.views(zone)
-		check(views.size()==Layouts.SHOTS.size(),"Missing room layout view")
+		var shots := Layouts.INTERIORS if args.has("interiors") else Layouts.SHOTS
+		views = Layouts.views(zone,shots)
+		check(views.size()==shots.size(),"Missing room layout view")
 	if args.has("cast"):
 		views = _cast_cameras()
 	if args.has("hydro_stairs"):
