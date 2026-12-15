@@ -32,6 +32,9 @@ var radio_blocked := false
 var volumes := {}
 var vehicle_live := false
 var providers := {}
+var _objectives:Dictionary={}
+var _quest_source:WeakRef
+const Displays := preload("res://scripts/field_os/display_feeds.gd")
 var editing_inventory: Callable
 var _clock := 0.0
 var _sample := 0.0
@@ -376,12 +379,40 @@ func accept(id: String, file: Dictionary) -> bool:
 	changed.emit()
 	return true
 
+## Observe previously visible goals. Do not query hidden assignments or generate
+## game events. Forget the old snapshot on disconnect and provider replacement.
+func _assignment_changes() -> void:
+	var quests = providers.get("quests")
+	if not is_instance_valid(quests) or not quests.has_method("visible_assignments"):
+		_objectives.clear()
+		_quest_source=null
+		return
+	var same:bool = _quest_source!=null and _quest_source.get_ref()==quests
+	var current := {}
+	for assignment in quests.visible_assignments():
+		var state := [assignment.state]
+		for row in assignment.objectives:
+			state.append(row.progress)
+		current[assignment.id]=state
+		if same and _objectives.get(assignment.id)!=state:
+			var message:String = "Objective updated   /   "+assignment.title
+			if raid and raid.hud and not player.tablet_active:
+				raid.hud.notify(message)
+			notify(message)
+	if same and current!=_objectives:
+		changed.emit()
+	_objectives=current
+	if not same:
+		_quest_source=weakref(quests)
+
 func tick(dt: float) -> void:
 	_clock -= dt
 	_sample -= dt
 	if _clock <= 0.0:
 		_clock = 0.4
 		scan()
+		if providers.has("quests") or _quest_source:
+			_assignment_changes()
 	if _sample <= 0.0:
 		_sample = 15.0
 		data.samples.append([stamp(), Infection.level(Profile.infection)])

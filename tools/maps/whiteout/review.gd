@@ -301,13 +301,26 @@ func _roster(raid: Raid) -> void:
 			waking += 1
 		var level := "B2" if absf(actor.home.y-64.12)<.4 else "Other"
 		samples[level] = samples.get(level,0)+1
-	check(freight!=null and escort!=null and raid.are_hostile(freight,escort),"No competing crews")
+	var humans := raid.scavengers.size()
+	if raid.scav_director:
+		var director := raid.scav_director
+		humans = director.inventories.size()+int(zone.observatory.outcome=="active")
+		var factions := {}
+		for id in director.inventories:
+			factions[director.sim.faction_of(id)] = true
+		check(factions.has("scavenger") and factions.has("mercenary") and director.factions_hostile("scavenger","mercenary")==1,"No competing crews")
+	else:
+		check(freight!=null and escort!=null and raid.are_hostile(freight,escort),"No competing crews")
 	check(samples.get("B2",0)>=15 and zone.population.sleepers.size()>1,"Missing research encounter groups")
 	check(raid.spawned_vehicles.is_empty(),"Vehicle present")
-	print("ROSTER humans ",raid.scavengers.size()," active ",active," infected ",samples," awake ",waking," cold variants ",zone.population.sleepers.size())
+	print("ROSTER humans ",humans," active ",active," infected ",samples," awake ",waking," cold variants ",zone.population.sleepers.size())
 	for frame in 180:
 		await get_tree().physics_frame
 	print("ROSTER failures ",failures)
+	var commander = zone.observatory.boss
+	if is_instance_valid(commander):
+		print("B03 elapsed ",raid.elapsed," scans ",commander.senses.scans," sight rays ",commander.senses.queries,
+			" paths ",commander.route.queries," query us ",commander.route.query_usec," action ",commander.action)
 
 func ride(raid: Raid) -> void:
 	var cabin: AnimatableBody3D = zone.lift.car
@@ -454,6 +467,10 @@ func photograph() -> void:
 	cam.current = true
 	cam.fov = 65.0
 	cam.far = 13000
+	if args.has("flashlight") and args.has("live"):
+		var beam: SpotLight3D = zone.get_parent().player.flashlight.duplicate()
+		cam.add_child(beam)
+		beam.visible = true
 	var rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid,true)
 	var views := VIEWS.duplicate()
@@ -527,6 +544,9 @@ func photograph() -> void:
 		if args.has("layouts") or args.has("props") or args.has("architecture") or args.has("inside") or args.has("rooms") or args.has("cast") or args.has("cab") or args.has("hydro_stairs"):
 			cam.position = Vector3(a[0],a[1],a[2])
 		zone.stream_at(cam.position,true)
+		if args.has("flashlight") and args.has("live"):
+			for light in zone.find_children("*","Light3D",true,false):
+				light.visible = false
 		if args.has("props") and key in Shift.STATIONS:
 			var b = zone.survey.catalogue[Shift.STATIONS[key][0]]
 			var node := b.get_node_or_null("Fittings/Shift_"+key) as MeshInstance3D
@@ -540,13 +560,28 @@ func photograph() -> void:
 		for frame in (30 if args.has("quick") else 90):
 			await RenderingServer.frame_post_draw
 		var sample_prop: bool = args.has("props") and key in ["weather","departure","archive"]
-		if not args.has("quick") and (args.has("layouts") or sample_prop or args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
+		var sample_aftermath: bool = args.has("aftermath") and key in ["A01_entry","F01_entry","personnel","lockers","pharmacy","twin03"]
+		if not args.has("quick") and (args.has("layouts") or sample_prop or sample_aftermath or args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
 			await measure(key,rid)
 		var img := get_viewport().get_texture().get_image()
 		check(img.save_jpg(folder.path_join(key+".jpg"),.94)==OK,"Capture failed")
 		print("SHOT ",key," ",cam.position)
+	if args.has("shatter"):
+		_check_laminate()
 	cam.queue_free()
 	await get_tree().process_frame
+
+# Destructive check confined to the disposable render session, after capture.
+func _check_laminate() -> void:
+	for glass in zone.panes:
+		if glass.pane and glass.pane.get_child_count() and glass.pane.is_visible_in_tree():
+			var patch: MeshInstance3D = glass.pane.get_child(0)
+			check(glass.intact and glass.collision_layer!=0 and patch.is_visible_in_tree(),"Missing laminate before interaction")
+			glass.interact(null)
+			check(not glass.intact and glass.collision_layer==0 and not patch.is_visible_in_tree(),"Fractures or collision survived break")
+			print("GLASS ",glass.get_parent().name," ",glass.position," failures ",failures)
+			return
+	check(false,"No visible cracked pane")
 
 func _prop_cameras() -> Dictionary:
 	var views := {}

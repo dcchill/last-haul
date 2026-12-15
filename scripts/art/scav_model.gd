@@ -42,6 +42,11 @@ var _aim_direction := Vector3.ZERO
 var _aim_blend := 0.0
 var _reload_progress := -1.0
 var _recoil := 0.0
+## Optional action layer in body space, evaluated before shared IK.
+var action_lean := 0.0
+var action_hand := Vector3.ZERO
+var action_support := Vector3.ZERO
+var action_lift := 0.0
 ## [node, standing position] for the helmet and worn gear, which ride the body down.
 var _worn: Array = []
 
@@ -74,7 +79,7 @@ static func create(wanted: String) -> ScavModel:
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.extra_cull_margin = 1.0
 		# The test model brings its own PBR maps, which the matte pass would strip.
-		if not tested:
+		if not tested and wanted != "overseer":
 			InfectedModels._matte(mi, "survivor")
 	m._relax_targets()
 	return m
@@ -125,6 +130,8 @@ func set_crouch(amount: float) -> void:
 
 ## Lets the arms fall to the sides, for a body on the ground.
 func relax() -> void:
+	action_lean = 0.0
+	action_lift = 0.0
 	_crouch = 0.0
 	_speed = 0.0
 	_phase = 0.0
@@ -180,7 +187,7 @@ func _pose() -> void:
 	var bob := _body_bob()
 	var down := Vector3(0, -_crouch_drop() + bob, 0)
 	var upper_offset := down + Vector3(0, _breath(), 0)
-	var lean_basis := Basis(Vector3.RIGHT, -0.16 * _aim_blend + 0.08 * _recoil)
+	var lean_basis := Basis(Vector3.RIGHT, -0.16 * _aim_blend + 0.08 * _recoil - action_lean)
 	var pivot := _rest_pos("Hips")
 	_lean = Transform3D(lean_basis, pivot - lean_basis * pivot)
 	# Drop the hips; the spine, head and arms follow, the legs are re-solved to stay planted.
@@ -218,8 +225,8 @@ func _pose_legs(down: Vector3) -> void:
 		var phase := _phase + (PI if side == "R" else 0.0)
 		var stride := -sin(phase) * stride_length * gait
 		var lift := maxf(0.0, cos(phase)) * lift_height * gait
-		var foot_offset := Vector3(0, lift, stride)
-		if is_zero_approx(gait) and down == Vector3.ZERO:
+		var foot_offset := Vector3(0, lift + action_lift, stride)
+		if is_zero_approx(gait) and down == Vector3.ZERO and is_zero_approx(action_lift):
 			skeleton.set_bone_global_pose(upper_bone, skeleton.get_bone_global_rest(upper_bone))
 			skeleton.set_bone_global_pose(lower_bone, skeleton.get_bone_global_rest(lower_bone))
 			skeleton.set_bone_global_pose(foot, foot_rest)
@@ -248,8 +255,8 @@ func _pose_weapon(upper_offset: Vector3) -> void:
 	var support := _weapon.transform * _grip_l + Vector3(0, -0.12 * reload, 0.12 * reload)
 	if _short_weapon:
 		support += basis * Vector3(-0.028, -0.038, 0.025)
-	_reach("R", weapon_at - upper_offset, basis * Vector3(-0.35, -0.2, -0.9), Vector3(0.7, -0.8, 0.4))
-	_reach("L", support - upper_offset, basis * (Vector3(0.35, 0.35, -0.85) if _short_weapon else Vector3(0.65, 0.2, -0.7)),
+	_reach("R", weapon_at - upper_offset + action_hand, basis * Vector3(-0.35, -0.2, -0.9), Vector3(0.7, -0.8, 0.4))
+	_reach("L", support - upper_offset + action_support, basis * (Vector3(0.35, 0.35, -0.85) if _short_weapon else Vector3(0.65, 0.2, -0.7)),
 		Vector3(-0.8, -0.8, 0.1))
 
 func _body_bob() -> float:

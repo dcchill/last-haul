@@ -1,22 +1,8 @@
 shader_type canvas_item;
-// Dark menu background on the UI's 2 px art grid: a soft cold glow broken up by an
-// ordered dither, with faint scanlines.
 uniform float alpha = 1.0;
-varying vec2 px;
-
-void vertex() {
-	px = VERTEX;
-}
-
+uniform sampler2D cloth : source_color, filter_linear;
 void fragment() {
-	ivec2 c = ivec2(floor(px * 0.5));
-	const int BAYER[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
-	float d = (float(BAYER[(c.x & 3) + (c.y & 3) * 4]) + 0.5) / 16.0;
-	float glow = max(0.0, 1.0 - length((UV - vec2(0.5, 0.45)) * vec2(1.0, 1.3)) * 1.6);
-	float lvl = floor(glow * 4.0 + d) / 4.0;
-	vec3 col = mix(vec3(0.008, 0.01, 0.01), vec3(0.045, 0.06, 0.06), lvl);
-	if ((c.y & 1) == 0) {
-		col *= 0.85;
-	}
-	COLOR = vec4(col, alpha);
+	vec3 weave = texture(cloth,UV).rgb;
+	float lamp = 1.0-smoothstep(0.0,1.15,length((UV-vec2(0.13,0.05))*vec2(1.1,1.0)));
+	COLOR = vec4(vec3(0.029,0.038,0.035)+vec3(0.035,0.049,0.05)*lamp + weave*(0.32+0.18*lamp),alpha);
 }

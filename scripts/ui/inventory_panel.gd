@@ -96,20 +96,19 @@ func _do_refresh() -> void:
 	_update_summary()
 
 const HINT := "Point at an item to examine it.\n\nDrag: move\nR: rotate while dragging\nShift+drag: split\nCtrl+click: send across\nRight click: commands, open bags"
-const SLOT_ROWS := [["primary"], ["secondary", "hands", "gloves"], ["helmet", "armor", "rig"], ["head", "base", "outer"], ["backpack"]]
-const SLOT_CELLS := {"primary": Vector2(5.7, 1.5), "secondary": Vector2(1.8, 1), "hands": Vector2(1.8, 1), "gloves": Vector2(1.8, 1),
-	"helmet": Vector2(1.8, 1.5), "armor": Vector2(1.8, 1.5), "rig": Vector2(1.8, 1.5), "backpack": Vector2(1.8, 1.5),
-	"head": Vector2(1.8, 1.4), "base": Vector2(1.8, 1.4), "outer": Vector2(1.8, 1.4)}
-
 ## Window holding one scrolling column.
 func _column(parent: Control, title: String, width: float, expand := false) -> VBoxContainer:
-	var win := UITheme.window(parent, title, Vector2(width, 0))
+	var win := UITheme.section(parent, title, Vector2(width, 0))
 	var p := win.get_parent() as Control
+	var heading:Label = win.get_node("Title")
+	heading.add_theme_font_size_override("font_size",26)
+	heading.tooltip_text=title
+	heading.mouse_filter=MOUSE_FILTER_PASS
 	if expand:
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	win.add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -158,7 +157,7 @@ func rebuild() -> void:
 	_inner_grids.clear()
 	var root := HBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var edge := 12.0 if mode == "raid" else 4.0
+	var edge := 0.0 if field_os else 4.0
 	root.offset_left = edge
 	root.offset_top = edge
 	root.offset_right = -edge
@@ -169,43 +168,60 @@ func rebuild() -> void:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 8)
 	root.add_child(left)
-	var cond := UITheme.window(left, "Condition", Vector2(256, 0))
-	cond.add_child(EcgMonitor.new())
+	var cond := UITheme.section(left, "Condition", Vector2(296, 0))
+	cond.get_node("Title").hide()
 	var row := HBoxContainer.new()
 	cond.add_child(row)
-	_state = UITheme.label("")
+	_state = UITheme.label("",18)
 	_state.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_state)
-	_health = UITheme.label("", 15, UITheme.DIM)
+	_health = UITheme.label("",18,UITheme.DIM)
 	row.add_child(_health)
-	_summary = UITheme.label("", 13, UITheme.DIM)
+	_summary = UITheme.label("",18 if field_os else 16,UITheme.DIM)
 	cond.add_child(_summary)
-	_left = _column(left, "Equipped", 256)
+	_left = _column(left, "Equipment", 296)
 	(_left.get_parent().get_parent().get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for slots in SLOT_ROWS:
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 6)
-		_left.add_child(h)
-		for s in slots:
-			var sv := SlotView.new()
-			sv.setup(s, loadout, self, SLOT_CELLS[s])
-			h.add_child(sv)
-			_views.append(sv)
+	var rack := Control.new()
+	rack.custom_minimum_size = Vector2(266,448)
+	_left.add_child(rack)
+	var body := preload("res://scripts/ui/helix/helix_body.gd").new()
+	body.position = Vector2(57,36)
+	body.size = Vector2(152,309)
+	body.modulate = Color("9cb9a1")
+	body.clip_contents = true
+	rack.add_child(body)
+	body.show_infection(0,false)
+	var slots := ["helmet","armor","rig","hands","secondary","head","outer","base","gloves","backpack","primary"]
+	for i in slots.size():
+		var slot := SlotView.new()
+		slot.setup(slots[i], loadout, self, Vector2(2,1.27) if i<10 else Vector2(6.6,1.23))
+		slot.position = Vector2(0 if i<5 or i==10 else 186, 375 if i==10 else (i%5)*75)
+		rack.add_child(slot)
+		_views.append(slot)
 	# Carried and other-side grids, plus any opened bags.
 	var model := _display_model()
 	var carried_w := 4
-	var other_w := 8
+	var other_w := 4
 	for entry in model:
 		if entry.side == "carried":
 			carried_w = maxi(carried_w, entry.grid.width)
 		else:
 			other_w = maxi(other_w, entry.grid.width)
 	var carried := loadout.carried_grids()
-	_mid = _column(root, "Carried", GridView.CELL * carried_w + 36)
+	# Give both sides the same usable footprint where possible, then hand
+	# unused space from a small rig to a larger crate before scrolling.
+	var budget:=672 if field_os else 626
+	var need_left:=maxi(218,carried_w*GridView.CELL+42)
+	var need_right:=maxi(218,other_w*GridView.CELL+42)
+	var width:=mini(need_left,maxi(budget/2,budget-need_right))
+	var other_width:=mini(need_right,budget-width)
+	if other_grid==null:
+		width = clampi(need_left,265,362)
+	_mid = _column(root, "Carried", width)
 	for entry in model:
 		if entry.side != "carried":
 			continue
-		_mid.add_child(UITheme.label(UITheme.fit(entry.title, GridView.CELL * 6), 12, UITheme.DIM))
+		_mid.add_child(UITheme.label(UITheme.fit(entry.title, width-46), 17, UITheme.DIM))
 		_mid.add_child(_grid(entry.grid, entry.title))
 		if entry.stack != null:
 			_mid.add_child(_close_button(entry.stack))
@@ -213,7 +229,7 @@ func rebuild() -> void:
 			if not entry.grid.changed.is_connected(_refresh_soon):
 				entry.grid.changed.connect(_refresh_soon)
 	# Other side
-	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), GridView.CELL * other_w + 36, false)
+	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), other_width if other_grid!=null else 230, false)
 	if other_grid == null and mode == "hub":
 		(_right.get_parent().get_parent().get_parent() as Control).hide()
 	_limit = null
@@ -227,7 +243,8 @@ func rebuild() -> void:
 	for entry in model:
 		if entry.side != "other":
 			continue
-		_right.add_child(UITheme.label(UITheme.fit(entry.title, GridView.CELL * 6), 12, UITheme.DIM))
+		var grid_info := "%d × %d   /   %s" % [entry.grid.width,entry.grid.height,entry.title]
+		_right.add_child(UITheme.label(UITheme.fit(grid_info,other_width-46),17,UITheme.DIM))
 		_right.add_child(_grid(entry.grid, entry.title))
 		if entry.stack != null:
 			_right.add_child(_close_button(entry.stack))
@@ -238,7 +255,7 @@ func rebuild() -> void:
 	if other_grid != null and other_grid.is_empty() and mode == "raid":
 		_right.add_child(UITheme.label("Nothing left here.", 13, UITheme.DIM))
 	elif other_grid == null and mode == "raid":
-		_right.add_child(UITheme.wrapped("Drag items here to leave them on the ground. Dropping makes a little noise.", UITheme.DIM, 300))
+		_right.add_child(UITheme.wrapped("Drag items here to leave them on the ground. Dropping makes a little noise.", UITheme.DIM, 0))
 	# Forget opened stacks whose contents are no longer on screen.
 	var displayed := {}
 	for entry in model:
@@ -249,10 +266,20 @@ func rebuild() -> void:
 			kept.append(st)
 	_opened = kept
 	# Examine
-	var ex := UITheme.window(root, "Examine", Vector2(236, 0))
+	var ex := UITheme.section(root, "Inspection", Vector2(220, 0))
+	ex.get_node("Title").add_theme_font_size_override("font_size",26)
+	ex.get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("98b4930d"),UITheme.DIM,14,10))
 	(ex.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview = Control.new()
-	_preview.custom_minimum_size = Vector2(0, 212)
+	_preview.custom_minimum_size = Vector2(0, 214)
+	var canvas := _preview
+	canvas.draw.connect(func():
+		var rect := Rect2(Vector2.ZERO,canvas.size)
+		var center:=rect.get_center()
+		var radius:=minf(center.x,center.y)*0.84
+		canvas.draw_arc(center,radius,0,TAU,96,Color(UITheme.DIM,0.18),1.0,true)
+		canvas.draw_arc(center,radius+6,0.8,3.0,64,Color(UITheme.DIM,0.26),1.0,true)
+		UITheme.Design.ruler(canvas,Rect2(16,rect.size.y-14,rect.size.x-32,8),UITheme.LINE,12))
 	if field_os:
 		_model_view = preload("res://scripts/field_os/preview.gd").new()
 		_preview.add_child(_model_view)
@@ -267,6 +294,10 @@ func rebuild() -> void:
 	dsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ex.add_child(dsc)
 	_detail = UITheme.wrapped(HINT, UITheme.DIM)
+	if field_os:
+		_detail.add_theme_font_size_override("font_size",19)
+		_detail_name.add_theme_font_size_override("font_size",25)
+		_detail_name.add_theme_font_override("font",UITheme.Design.FACE)
 	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dsc.add_child(_detail)
 	_show_detail()
@@ -435,7 +466,11 @@ func _input(event: InputEvent) -> void:
 func _view_under(gpos: Vector2) -> Control:
 	for v in _views:
 		if is_instance_valid(v) and v.is_visible_in_tree() and v.get_global_rect().has_point(gpos):
-			return v
+			var ancestor := v.get_parent() as Control
+			while ancestor and not ancestor.clip_contents:
+				ancestor = ancestor.get_parent() as Control
+			if not ancestor or ancestor.get_global_rect().has_point(gpos):
+				return v
 	return null
 
 func _drop(gpos: Vector2) -> void:
@@ -481,7 +516,7 @@ func _drop(gpos: Vector2) -> void:
 			return
 		Sfx.ui("ui_error", -14.0)
 	else:
-		Sfx.ui("ui_place", -10.0)
+		UITheme.Design.SOUND.play("transfer","Inventory")
 	drag = {}
 	loadout.changed.emit()
 	_redraw_all()
@@ -575,7 +610,7 @@ func quick_move(s: ItemStack, view: Control) -> void:
 				ok = other_grid.add_auto(s)
 				if not ok:
 					loadout.add_auto(s)
-	Sfx.ui("ui_place" if ok else "ui_error", -10.0)
+	UITheme.Design.SOUND.play("transfer" if ok else "reject","Inventory")
 	loadout.changed.emit()
 	_redraw_all()
 

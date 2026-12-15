@@ -31,6 +31,12 @@ const CROUCH := {"crouch_fwd": Vector2(0, 1.7), "crouch_back": Vector2(0, -1.45)
 	"crouch_left": Vector2(-1.5, 0), "crouch_right": Vector2(1.5, 0)}
 const LIMP := {"limp_%s_walk": Vector2(0, 0.95), "limp_%s_run": Vector2(0, 1.9)}
 const IDLES := ["stand_idle", "crouch_idle", "prone_idle"]
+## How much of the step clips' side-to-side roll and twist each trunk bone keeps. The recordings are
+## of a hurried, unloaded actor; a carrier holding a weapon keeps the chest and head quiet. The hips
+## are left as recorded, because the legs hang from them and the feet would slide.
+const STEADY := {SPINE: 0.55, SPINE1: 0.4, SPINE2: 0.3, NECK: 0.3, HEAD: 0.3}
+## Share of the hips' side-to-side shift that the chest leans back against.
+const SWAY_HOLD := 0.6
 
 ## The step cycle, 0 to 1 over two steps. The left foot lands at 0 and the right at 0.5.
 var phase := 0.0
@@ -51,6 +57,8 @@ var stagger := -1.0
 ## The pose: how far each bone has turned from rest, and the middle of the hip joints.
 var turn: Array[Quaternion] = []
 var hip := Vector3.ZERO
+## How far the hips are above the middle of their rise and fall while stepping.
+var bob := 0.0
 
 ## Bone positions at rest, in body space.
 var rest: PackedVector3Array = []
@@ -258,6 +266,7 @@ func sample(dt: float) -> void:
 	_set_parameter("act_mix/blend_amount", action_weight if action != "" else 0.0)
 	tree.advance(0.0)
 	_read()
+	_steady()
 	if _fade_t < 0.0:
 		_fade_t = 0.0
 		_hip_off = was_hip - hip
@@ -270,6 +279,54 @@ func sample(dt: float) -> void:
 		hip += _hip_off * k
 		_fade_t += dt
 	_fresh = false
+
+## Damps the side-to-side sway of the trunk while stepping. Half a cycle on, each step is the mirror
+## of this one, so the average of the two poses keeps the lean and the nod of each step and loses
+## the roll and twist from one side to the other. Only that difference is scaled down. Also measures
+## `bob` for PlayerBody, which lowers the tops of the bounce.
+func _steady() -> void:
+	bob = 0.0
+	var k := moving * (1.0 - prone) * (1.0 - (action_weight if action != "" else 0.0))
+	if k < 0.01 or velocity == Vector2.ZERO:
+		return
+	var now: Array[Quaternion] = []
+	for b: int in STEADY:
+		now.append(turn[b])
+	_seek_steps(fposmod(phase + 0.5, 1.0))
+	tree.advance(0.0)
+	var chest_was := turn[SPINE2]
+	var n := 0
+	for b: int in STEADY:
+		var q := _skel.get_bone_global_pose(_bone[b]).basis.get_rotation_quaternion() * _rest_inv[b]
+		var mid := now[n].slerp(Quaternion(-q.x, q.y, -q.z, q.w), 0.5)
+		turn[b] = mid.slerp(now[n], lerpf(1.0, STEADY[b], k))
+		n += 1
+	# The hips swing out over each stance foot. The chest leans back over the middle instead of
+	# riding out with them.
+	var half_hip := _flip(_skel.get_bone_global_pose(_bone[THIGH_L]).origin + _skel.get_bone_global_pose(_bone[THIGH_R]).origin) * 0.5
+	var sway := (hip.x - half_hip.x) * 0.5 * SWAY_HOLD * k
+	var lean := Quaternion(Vector3.BACK, atan2(sway, rest[NECK].y - hip_mid.y))
+	for b: int in STEADY:
+		turn[b] = lean * turn[b]
+	# Shoulders and arms hang from the chest, so they take its correction too.
+	var fix := turn[SPINE2] * chest_was.inverse()
+	for b in range(CLAV_L, THIGH_L):
+		turn[b] = fix * turn[b]
+	# The hips rise and fall once a step, and a gallop adds a rise once a cycle. Their heights at four
+	# even points of the cycle average out both, which leaves the middle.
+	var level := hip.y + half_hip.y
+	for at in [0.25, 0.75]:
+		_seek_steps(fposmod(phase + at, 1.0))
+		tree.advance(0.0)
+		level += _hip_height()
+	bob = (hip.y - level * 0.25) * k
+
+func _seek_steps(at: float) -> void:
+	for id in ["stand", "crouch", "limp_l", "limp_r"]:
+		_set_parameter(id + "_at/seek_request", at)
+
+func _hip_height() -> float:
+	return (_skel.get_bone_global_pose(_bone[THIGH_L]).origin.y + _skel.get_bone_global_pose(_bone[THIGH_R]).origin.y) * 0.5
 
 func _set_parameter(path: String, value: Variant) -> void:
 	tree.set("parameters/" + path, value)

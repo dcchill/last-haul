@@ -59,6 +59,13 @@ var safe_mode := false
 var interaction_range := INTERACT_RANGE
 var input_enabled := true
 var ui_open := false
+var survey_glasses := false
+
+func binoculars_active() -> bool:
+	return survey_glasses and not ui_open and not dead and not sprinting and not traversing() \
+		and weapons.stack == null and not condition.using_item() and not carrying_bulky() \
+		and Input.is_action_pressed("survey_glasses")
+
 var tablet_active := false
 var tablet_typing := false
 var release_mouse_actions := false
@@ -296,7 +303,7 @@ func speed_mult() -> float:
 		m = 0.5
 	if carrying_bulky():
 		m *= 0.8
-	return m * condition.speed_mult() * helix.mod("speed_mult")
+	return m * condition.speed_mult() * helix.mod("speed_mult") * EFrame.mobility(loadout)
 
 func _process(_dt: float) -> void:
 	var feet := get_global_transform_interpolated().origin
@@ -405,7 +412,7 @@ func _physics_process(dt: float) -> void:
 		bob = sin(_bob_t * 2.0) * clampf(speed / SPRINT, 0.0, 1.0) * (0.03 if sprinting else 0.016)
 	_land_dip = move_toward(_land_dip, 0.0, dt * 0.4)
 	head.position.y = eye + bob - _land_dip
-	camera.fov = lerpf(camera.fov, weapons.target_fov(), clampf(dt * 14.0, 0.0, 1.0))
+	camera.fov = lerpf(camera.fov, 20.0 if binoculars_active() else weapons.target_fov(), clampf(dt * 14.0, 0.0, 1.0))
 	view.physics_update(dt)
 	_update_eyes(dt)
 

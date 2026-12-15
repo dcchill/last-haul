@@ -148,7 +148,7 @@ EXISTING = [
     part("part_galil_handguard_classic", "Galil Wood Handguard", "GAL WOOD", "uncommon", "handguard", ["galil"],
          "Grooved wooden handguard with a folding carry handle. No rails.", weight=0.30, value=260, size=(3, 1),
          model="handguard_classic", needs={"barrel": ["part_galil_barrel_long"]}, base={"recoil_v": 0.98}),
-    part("part_galil_handguard_modern", "Galil Modern Handguard", "GAL MOD HG", "epic", "handguard", ["galil"],
+    part("part_galil_handguard_modern", "Galil ACE Handguard", "GAL ACE HG", "epic", "handguard", ["galil"],
          "Ribbed polymer handguard with an under rail. Only the Collector has one.", weight=0.36, value=2400,
          size=(3, 1), model="handguard_modern", opens=["under", "side", "cover"],
          needs={"barrel": ["part_galil_barrel_long"]}, mods={"hr": -4, "erg": 2}),

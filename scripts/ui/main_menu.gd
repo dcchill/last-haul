@@ -1,9 +1,8 @@
 extends Control
-## Title screen: continue, new game, settings, quit. A slow 3D vignette of a
-## Stalker in fog sits behind the menu.
-
+## A floating session menu beside a staged view of the bunker.
+const Design := preload("res://scripts/ui/instruments.gd")
 var _vp: SubViewport
-var _rig: Node3D
+var _rig
 var _settings: PanelContainer
 var _credits: PanelContainer
 var _confirm_new := false
@@ -13,20 +12,24 @@ func _ready() -> void:
 	theme = UITheme.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_backdrop()
-	var shade := ColorRect.new()
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.02, 0.02, 0.02, 0.45)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shade := TextureRect.new()
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = PackedFloat32Array([0,0.28,0.68,1])
+	fade.gradient.colors = PackedColorArray([Color("060c0bfb"),Color("080f0ed0"),Color("0a131022"),Color("0a131044")])
+	shade.texture=fade
+	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	shade.mouse_filter=MOUSE_FILTER_IGNORE
 	add_child(shade)
 	var v := VBoxContainer.new()
-	v.position = Vector2(72, 140)
-	v.add_theme_constant_override("separation", 10)
+	v.set_anchors_preset(PRESET_CENTER_LEFT)
+	v.position = Vector2(84,-293)
+	v.add_theme_constant_override("separation",3)
 	add_child(v)
 	v.add_child(_title())
-	v.add_child(UITheme.label("The world is dying. Everything still has a price.", 17, UITheme.DIM))
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 30
-	v.add_child(spacer)
+	var space := Control.new()
+	space.custom_minimum_size=Vector2(332,28)
+	v.add_child(space)
 	if Profile.has_save():
 		v.add_child(UITheme.menu_item("Continue to Bunker", _continue, 280))
 	_new_btn = UITheme.menu_item("New Game", _new_game, 280)
@@ -34,14 +37,29 @@ func _ready() -> void:
 	v.add_child(UITheme.menu_item("Settings", func(): _toggle(_settings), 280))
 	v.add_child(UITheme.menu_item("Credits", func(): _toggle(_credits), 280))
 	v.add_child(UITheme.menu_item("Quit", func(): get_tree().quit(), 280))
-	var foot := UITheme.label("First playable prototype", 12, UITheme.DIM)
+	var first := true
+	for child in v.get_children():
+		if child is Button:
+			var action: Button = child
+			action.custom_minimum_size.y = 42
+			action.add_theme_stylebox_override("normal",UITheme.surface(Color.TRANSPARENT,Design.GOLD,36,5))
+			action.add_theme_stylebox_override("hover",UITheme.surface(Color.TRANSPARENT,Design.GOLD,36,5))
+			action.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+			action.add_theme_font_size_override("font_size",25 if first else 21)
+			action.add_theme_color_override("font_color",Design.GOLD if first else Design.PAPER)
+			action.draw.connect(_mark.bind(action,first))
+			action.mouse_entered.connect(_rig.focus.bind(action.text))
+			action.focus_entered.connect(_rig.focus.bind(action.text))
+			action.mouse_exited.connect(_rig.focus.bind(""))
+			first=false
+	var foot := UITheme.label(_record(),15,UITheme.DIM)
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	foot.offset_left = 72
+	foot.offset_left = 84
 	foot.offset_top = -44
 	add_child(foot)
 	_build_settings()
 	_build_credits()
-	Sfx.ui("ui_hover", -20.0)
+	Design.reveal(v,"Menu")
 
 func _continue() -> void:
 	Profile.load_save()
@@ -67,76 +85,44 @@ func _build_backdrop() -> void:
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
 	svc.add_child(_vp)
-	var root := Node3D.new()
-	_vp.add_child(root)
-	var env := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.1, 0.11, 0.1)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.3, 0.33, 0.3)
-	e.fog_enabled = true
-	e.fog_light_color = Color(0.2, 0.22, 0.2)
-	e.fog_density = 0.08
-	e.tonemap_mode = Environment.TONE_MAPPER_AGX
-	e.glow_enabled = true
-	env.environment = e
-	root.add_child(env)
-	var key := SpotLight3D.new()
-	key.position = Vector3(2.5, 4.0, 2.0)
-	key.light_energy = 6.0
-	key.spot_range = 12.0
-	key.spot_angle = 30.0
-	key.shadow_enabled = true
-	root.add_child(key)
-	key.look_at(Vector3(0, 1.0, 0))
-	var rim := OmniLight3D.new()
-	rim.position = Vector3(-1.5, 1.8, -1.5)
-	rim.light_color = Color(0.9, 0.2, 0.12)
-	rim.light_energy = 1.6
-	rim.omni_range = 5.0
-	root.add_child(rim)
-	var ground := MeshKit.new()
-	ground.box("concrete_dark", Vector3(0, -0.05, 0), Vector3(20, 0.1, 20))
-	ground.box("plaster", Vector3(0, 2.0, -2.5), Vector3(8, 4, 0.2))
-	root.add_child(ground.build_instance())
-	Props.place(root, "hospital_bed", Vector3(-1.8, 0, -1.2), 80)
-	_rig = InfectedModels.build("stalker")
-	_rig.position = Vector3(0.6, 0, 0)
-	root.add_child(_rig)
-	var j: Dictionary = _rig.get_meta("j")
-	j.spine.rotation_degrees.x = 34
-	j.neck.rotation_degrees.x = -30
-	j.knee_l.rotation_degrees.x = 30
-	j.knee_r.rotation_degrees.x = 20
-	j.hip_l.rotation_degrees.x = -22
-	j.hip_r.rotation_degrees.x = -10
-	j.hips.position.y -= 0.18
-	j.shoulder_r.rotation_degrees.x = -50
-	j.shoulder_l.rotation_degrees.x = -15
-	var cam := Camera3D.new()
-	cam.fov = 45
-	root.add_child(cam)
-	cam.look_at_from_position(Vector3(-1.2, 1.5, 4.2), Vector3(0.9, 1.1, 0))
+	_rig = preload("res://scripts/ui/quarters.gd").new()
+	_vp.add_child(_rig)
 
-func _process(dt: float) -> void:
-	if _rig:
-		var t := Time.get_ticks_msec() / 1000.0
-		_rig.rotation.y = -0.5 + sin(t * 0.25) * 0.25
-		var j: Dictionary = _rig.get_meta("j")
-		j.neck.rotation_degrees.y = sin(t * 0.8) * 30.0
+func _record() -> String:
+	# Never call load_save from the menu preview. It can resolve an unfinished raid.
+	if not Profile.has_save():
+		return "BUNKER    /    PERSONAL QUARTERS"
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(Profile.save_path))
+	if parsed is Dictionary and parsed.get("stats") is Dictionary:
+		return "BUNKER    /    %02d RAIDS    %02d EXTRACTS" % [parsed.stats.get("raids",0),parsed.stats.get("extracts",0)]
+	return "BUNKER    /    SAVED RECORD"
 
-## The title: the headline font doubled again, on the same pixel grid.
-func _title() -> Label:
-	var l := UITheme.label("LAST HAUL", UITheme.HEADLINE, UITheme.ACCENT)
-	l.add_theme_font_size_override("font_size", UITheme.HEADLINE * 2)
-	l.add_theme_constant_override("shadow_offset_x", 8)
-	l.add_theme_constant_override("shadow_offset_y", 8)
-	return l
+func _mark(b:Button, primary:bool) -> void:
+	var mid := b.size.y*0.5
+	if b.is_hovered() or b.has_focus():
+		b.draw_colored_polygon(PackedVector2Array([Vector2(0,mid-9),Vector2(16,mid),Vector2(0,mid+9)]),Design.GOLD)
+	elif primary:
+		b.draw_line(Vector2(0,mid),Vector2(19,mid),Design.GOLD,3)
+
+func _title() -> Control:
+	var logo := Control.new()
+	var type := preload("res://assets/ui/haul.svg")
+	logo.mouse_filter=MOUSE_FILTER_IGNORE
+	logo.custom_minimum_size = Vector2(344,278)
+	var print_mat := ShaderMaterial.new()
+	print_mat.shader = preload("res://shaders/letterpress.gdshader")
+	print_mat.set_shader_parameter("weave",preload("res://assets/ui/press/cloth.png"))
+	logo.material=print_mat
+	logo.draw.connect(func():
+		logo.draw_texture_rect_region(type,Rect2(0,0,336,133),Rect2(0,0,413,164))
+		logo.draw_texture_rect_region(type,Rect2(0,140,369,133),Rect2(468,0,462,164),Color("ffd694")))
+	return logo
 
 ## A window filling the right side of the screen.
 func _side_window(title: String) -> VBoxContainer:
-	var v := UITheme.window(self, title)
+	var v := UITheme.window(self, title, Vector2(576,0))
+	v.get_node("Title").add_theme_font_size_override("font_size",38)
+	v.add_theme_constant_override("separation",14)
 	var p := v.get_parent() as Control
 	p.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	p.offset_left = -600
@@ -151,11 +137,14 @@ func _toggle(w: Control) -> void:
 	_settings.visible = false
 	_credits.visible = false
 	w.visible = on
+	if on:
+		Design.reveal(w,"Menu")
 
 func _build_credits() -> void:
 	var v := _side_window("Credits")
 	_credits = v.get_parent()
 	v.add_child(UITheme.label("Interface", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("IBM Plex Mono by IBM Corp. and Chakra Petch by the Chakra Petch Project Authors. SIL Open Font License 1.1. See assets/ui/type.",UITheme.TEXT,518))
 	v.add_child(UITheme.wrapped("PSX Horror UI Free by heyheythere - https://heyheythere.itch.io/psx-horror-ui-free - CC BY 4.0 (enlarged, with added symbols)", UITheme.TEXT, 540))
 	v.add_child(UITheme.label("Sound (CC-BY 3.0)", 15, UITheme.ACCENT))
 	v.add_child(UITheme.wrapped("ZombiePackSFX by colodical. Horror Sound Effects Library by Little Robot Sound Factory.", UITheme.TEXT, 540))
@@ -165,24 +154,46 @@ func _build_credits() -> void:
 func _build_settings() -> void:
 	var win := _side_window("Settings")
 	_settings = win.get_parent()
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	win.add_child(sc)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 6)
-	sc.add_child(v)
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = SIZE_EXPAND_FILL
+	win.add_child(tabs)
+	var v := _tab(tabs,"Controls")
 	_slider(v, "Mouse sensitivity", "mouse_sensitivity", 0.03, 0.4)
 	_slider(v, "Field of view", "fov", 65.0, 100.0)
-	_slider(v, "Master volume", "master_volume", 0.0, 1.0)
-	_slider(v, "Effects volume", "sfx_volume", 0.0, 1.0)
-	_slider(v, "Ambience volume", "ambience_volume", 0.0, 1.0)
+	var sound := _tab(tabs,"Audio")
+	_slider(sound, "Master volume", "master_volume", 0.0, 1.0)
+	_slider(sound, "Effects volume", "sfx_volume", 0.0, 1.0)
+	_slider(sound, "Ambience volume", "ambience_volume", 0.0, 1.0)
+	_slider(sound, "Radio volume", "radio_volume", 0.0, 1.0)
+	_check(sound, "Radio subtitles", "radio_subtitles")
 	var bob := CheckBox.new()
 	bob.text = "Subtle head motion"
 	bob.button_pressed = Game.settings.head_bob
 	bob.toggled.connect(func(on): Game.set_setting("head_bob", on))
 	v.add_child(bob)
+	var field:=Control.new()
+	field.custom_minimum_size.y=145
+	field.mouse_filter=MOUSE_FILTER_IGNORE
+	field.draw.connect(func():
+		var lens:=Vector2(field.size.x*0.5,149)
+		var arc:=deg_to_rad(float(Game.settings.fov))*0.5
+		for i in range(-60,61,3):
+			var axis:=Vector2.UP.rotated(deg_to_rad(i))
+			field.draw_line(lens+axis*115,lens+axis*(130 if i%15==0 else 123),Design.PAPER if absf(deg_to_rad(i))<=arc else UITheme.LINE,1.8)
+		for side in [-1,1]:
+			field.draw_line(lens,lens+Vector2.UP.rotated(arc*side)*115,Design.GOLD,1.5,true)
+		field.draw_arc(lens,72,-PI*0.5-arc,-PI*0.5+arc,56,Design.GOLD,3,true)
+		field.draw_string(Design.FACE,lens-Vector2(63,26),"%d°"%roundi(Game.settings.fov),HORIZONTAL_ALIGNMENT_CENTER,126,28,Design.PAPER))
+	Game.settings_changed.connect(field.queue_redraw)
+	v.add_child(field)
+	var device := _tab(tabs,"Interface")
+	_check(device,"Reduced motion","ui_reduce_motion")
+	_check(device,"Device scanlines","ui_scanlines")
+	_check(device,"Display distortion","ui_distortion")
+	_choice(device,"Display effects","ui_quality",GraphicsPanel.OFF_LOW_HIGH)
+	Design.calibration(device)
+	device.add_child(UITheme.wrapped("Open Settings on the tablet to change FIELD OS shortcuts, sounds, case and display brightness.",UITheme.DIM,420))
+	v = _tab(tabs,"Screen")
 	var fs := CheckBox.new()
 	fs.text = "Fullscreen"
 	fs.button_pressed = Game.settings.fullscreen
@@ -210,6 +221,17 @@ func _build_settings() -> void:
 	_check(v, "HD weapon models (experimental)", "hd_weapons")
 	win.add_child(UITheme.button("Close", func(): _settings.visible = false))
 	_settings.visible = false
+
+func _tab(tabs:TabContainer, title:String) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.name=title
+	sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal=SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation",12)
+	sc.add_child(v)
+	return v
 
 func _check(parent: Control, text: String, key: String) -> void:
 	var c := CheckBox.new()

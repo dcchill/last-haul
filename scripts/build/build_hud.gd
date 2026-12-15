@@ -5,8 +5,8 @@ extends Control
 ## toasts. It only reads BuildMode and the service. Contents are rebuilt when what they show
 ## changes (a signature check each frame), never every frame.
 
-const PANEL_BG := Color(0.055, 0.06, 0.058, 0.88)
-const EDGE := Color(0.30, 0.29, 0.26)
+const PANEL_BG := Color("121d20ee")
+const EDGE := Color("70644f")
 const CAP_BG := Color(0.17, 0.17, 0.155)
 const CAP_EDGE := Color(0.55, 0.53, 0.47)
 const OLIVE := BuildVis.OLIVE
@@ -220,7 +220,7 @@ func _update_top() -> void:
 	_top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_row.add_theme_constant_override("separation", 14)
 	_top.add_child(_top_row)
-	_top_row.add_child(_label("BUNKER / BUILD MODE", TEXT))
+	UITheme.Design.brand(_top_row,"BUILD","BUNKER  /  CAD",UITheme.Design.RUST,26)
 	_top_row.add_child(_sep())
 	_top_row.add_child(_label(String(room.get("name", "Outside quarters")), DIM))
 	_top_row.add_child(_chip(_mode_name(), AMBER if mode.mode == "idle" and mode.target != null and _mode_name().begins_with("INSPECT") else (OLIVE if mode.mode != "idle" else TEXT)))
@@ -348,7 +348,7 @@ func _materials(box: VBoxContainer, cost: Dictionary) -> void:
 		row.add_child(icon)
 		var name := _label(ItemDB.display_name(id), TEXT)
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name.clip_text = true
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(name)
 		row.add_child(_label("%d / %d" % [got, need], OLIVE if got >= need else RED))
 		box.add_child(row)

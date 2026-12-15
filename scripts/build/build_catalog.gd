@@ -89,7 +89,7 @@ func _panel_style(bg: Color, edge: Color, width := 1) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = edge
-	sb.set_border_width_all(width)
+	sb.border_width_bottom = 2 if width>1 else 0
 	sb.content_margin_left = 6
 	sb.content_margin_right = 6
 	sb.content_margin_top = 4
@@ -217,12 +217,12 @@ func _card(id: String) -> Control:
 	b.custom_minimum_size = CARD
 	var selected := id == ui.selected
 	var edge := OLIVE if selected else Color(0.30, 0.29, 0.26)
-	var bg := Color(0.085, 0.09, 0.085)
+	var bg := Color("7d725410") if ui.tab=="living" else Color.TRANSPARENT
 	b.add_theme_stylebox_override("normal", _panel_style(Color(OLIVE, 0.12) if selected else bg, edge, 2 if selected else 1))
 	b.add_theme_stylebox_override("hover", _panel_style(Color(0.14, 0.145, 0.135), OLIVE if selected else Color(0.55, 0.53, 0.47)))
 	b.add_theme_stylebox_override("pressed", _panel_style(Color(OLIVE, 0.18), OLIVE))
 	b.pressed.connect(func():
-		Sfx.ui("ui_click", -10.0)
+		UITheme.Design.SOUND.play("switch","Build")
 		ui.selected = id
 		ui.variant = ""
 		ui.refresh())
@@ -358,10 +358,18 @@ func _furniture_detail(detail: VBoxContainer) -> void:
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(RIGHT_W - 46.0, ph)
 	_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.draw.connect(func():
+		var o:=holder.size*Vector2(0.5,0.65)
+		for sign_y in [-1,1]:
+			var axis:=Vector2(1.0,sign_y*0.38)
+			for i in range(-7,8):
+				var center:=o+Vector2(0,i*13)
+				var l:=minf((center.y-5)/0.38,(holder.size.y-5-center.y)/0.38)
+				if l>0:
+					holder.draw_line(center-axis*minf(150,l),center+axis*minf(150,l),Color(UITheme.MED,0.14)))
 	holder.add_child(_preview)
-	var hint := UITheme.label("Drag to turn
-Wheel to zoom", 18, Color(DIM, 0.8))
-	hint.position = Vector2(8, ph - 56.0)
+	var hint := UITheme.label("Drag / wheel", 14, DIM)
+	hint.position = Vector2(8,ph-24)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(hint)
 	var reset := UITheme.button("Reset", func(): _preview.reset_view())

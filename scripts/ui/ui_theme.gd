@@ -1,199 +1,133 @@
 class_name UITheme
 extends RefCounted
-## Shared UI styling, built on the PSX Horror UI kit (addons/psx_horror_ui, CC BY 4.0).
-## The kit's art is 1x. It is enlarged here to PX logical pixels per art pixel, so the
-## whole UI sits on one grid that stays square at 720p, 1080p, 1440p and 4K without
-## changing the coordinates the screens are laid out in.
-
+## Shared desktop controls. The embedded tablet specializes these tokens.
+const Design := preload("res://scripts/ui/instruments.gd")
 const PX := 2
+const BODY := 16
+const HEADLINE := 32
+const BG := Color("101714")
+const PANEL := Color("1b2521")
+const LINE := Color("48564b")
+const TEXT := Color("e7ebdf")
+const DIM := Color("adbbb0")
+const ACCENT := Color("f4b963")
+const GOOD := Color("9bd69c")
+const WARN := Color("f6cb74")
+const DANGER := Color("ff8c7a")
+const BIO := Color("e796bc")
+const MED := Color("82d8df")
+const POISON := Color("d49eff")
+const INK := Color("212a26")
+const SHADOW := Color(0.025,0.04,0.036,0.88)
 const KIT := "res://addons/psx_horror_ui/"
-## The bitmap font has one clean size, and a doubled one for headlines.
-const BODY := 18
-const HEADLINE := 36
+static var _theme:Theme
+static var _font:Font
+static var _slots := {}
 
-const BG := Color(0.031, 0.035, 0.035)
-const PANEL := Color(0.094, 0.094, 0.067)
-const LINE := Color(0.42, 0.36, 0.29)
-const TEXT := Color(0.89, 0.875, 0.839)
-const DIM := Color(0.6, 0.58, 0.54)
-const ACCENT := Color(0.839, 0.243, 0.173)
-const GOOD := Color(0.282, 0.91, 0.376)
-const WARN := Color(0.949, 0.792, 0.188)
-const DANGER := Color(0.957, 0.22, 0.173)
-const BIO := Color(0.6, 0.78, 0.32)
-const MED := Color(0.42, 0.7, 0.72)
-const POISON := Color(0.722, 0.337, 0.925)
-const INK := Color(0.173, 0.133, 0.118)
-const SHADOW := Color(0.039, 0.039, 0.035, 0.85)
+static func font() -> Font:
+	if not _font:
+		var mono := FontVariation.new()
+		mono.base_font = Design.MONO
+		mono.fallbacks = [ThemeDB.fallback_font]
+		_font = mono
+	return _font
 
-## Symbols the game uses that the Ribbon font lacks, as pixel rows.
-const GLYPHS := {
-	"→": [".......", "...#...", "....#..", "######.", "....#..", "...#...", "......."],
-	"↑": ["..#..", ".###.", "#.#.#", "..#..", "..#..", "..#..", "..#.."],
-	"↓": ["..#..", "..#..", "..#..", "..#..", "#.#.#", ".###.", "..#.."],
-	"▲": [".......", ".......", "...#...", "..###..", ".#####.", "#######", "......."],
-	"▼": [".......", ".......", "#######", ".#####.", "..###..", "...#...", "......."],
-	"►": ["#....", "##...", "###..", "####.", "###..", "##...", "#...."],
-	"✓": [".......", "......#", ".....#.", "#...#..", ".#.#...", "..#....", "......."],
-	"✗": [".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "....."],
-	"≥": ["#....", ".##..", "...#.", ".##..", "#....", ".....", "#####"],
-	"—": ["........", "........", "........", "#######.", "........", "........", "........"],
-	"–": [".....", ".....", ".....", "####.", ".....", ".....", "....."],
-	"−": [".....", ".....", ".....", "####.", ".....", ".....", "....."],
-	"•": ["....", "....", ".##.", ".##.", "....", "....", "...."],
-}
-
-static var _theme: Theme
-static var _font: FontFile
-static var _tex: Dictionary = {}
-static var _boxes: Dictionary = {}
-static var _slots: Dictionary = {}
+static func surface(bg:Color, edge:Color, x:=10, y:=6, rail:=0) -> StyleBoxFlat:
+	var s := box(bg,edge,0)
+	s.border_width_left = rail
+	s.content_margin_left = x
+	s.content_margin_right = x
+	s.content_margin_top = y
+	s.content_margin_bottom = y
+	return s
 
 static func theme() -> Theme:
 	if _theme:
 		return _theme
-	var t: Theme = (load(KIT + "themes/fog.tres") as Theme).duplicate()
-	for type in t.get_type_list():
-		for n in t.get_stylebox_list(type):
-			t.set_stylebox(n, type, _scale_box(t.get_stylebox(n, type)))
-		for n in t.get_icon_list(type):
-			t.set_icon(n, type, scaled(t.get_icon(n, type)))
-		for n in t.get_constant_list(type):
-			t.set_constant(n, type, t.get_constant(n, type) * PX)
-		for n in t.get_font_list(type):
-			t.set_font(n, type, font())
-		for n in t.get_font_size_list(type):
-			t.set_font_size(n, type, HEADLINE)
+	var t := Theme.new()
 	t.default_font = font()
 	t.default_font_size = BODY
-	t.set_color("default_color", "RichTextLabel", TEXT)
-	t.set_constant("separation", "VBoxContainer", 4)
-	t.set_constant("separation", "HBoxContainer", 8)
-	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
-	# The kit leaves scroll bars without a thickness of their own.
-	for sc in ["VScrollBar", "HScrollBar"]:
-		for n in ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]:
-			var sb := t.get_stylebox(n, sc).duplicate() as StyleBox
+	for type in ["Label","Button","CheckBox","OptionButton","LineEdit","TabContainer","PopupMenu","RichTextLabel"]:
+		t.set_color("font_color",type,TEXT)
+		t.set_color("font_hover_color",type,ACCENT)
+		t.set_color("font_focus_color",type,ACCENT)
+		t.set_color("font_pressed_color",type,BG)
+		t.set_color("font_disabled_color",type,Color("89968b"))
+	t.set_color("default_color","RichTextLabel",TEXT)
+	t.set_constant("separation","VBoxContainer",5)
+	t.set_constant("separation","HBoxContainer",8)
+	t.set_stylebox("panel","ScrollContainer",StyleBoxEmpty.new())
+	t.set_stylebox("panel","PanelContainer",surface(PANEL,LINE))
+	for variation in ["WindowPanel","MonitorPanel","DocumentPanel","ExaminePanel","MapRoom","MapRoomCurrent","MapRoomUnknown"]:
+		t.set_type_variation(variation,"PanelContainer")
+		var monitor:bool = variation in ["MonitorPanel","ExaminePanel"]
+		var frame := surface(Color("111517") if monitor else Color("191d1c"), LINE,14,12)
+		if variation=="DocumentPanel":
+			frame.bg_color=Color("dcd7c5")
+		t.set_stylebox("panel",variation,frame)
+	for type in ["Title","Headline"]:
+		t.set_type_variation(type,"Label")
+		t.set_font("font",type,Design.FACE)
+		t.set_font_size("font_size",type,22 if type=="Title" else HEADLINE)
+		t.set_color("font_color",type,ACCENT)
+	t.set_type_variation("MenuItem","Button")
+	var focus := surface(Color.TRANSPARENT,ACCENT)
+	focus.border_width_bottom = 2
+	focus.draw_center = false
+	for type in ["Button","OptionButton","MenuItem"]:
+		var menu:bool = type=="MenuItem"
+		var y := 9 if menu else (3 if type=="OptionButton" else 6)
+		t.set_stylebox("normal",type,surface(Color.TRANSPARENT if menu else Color("bbccb015"),LINE,14,y))
+		t.set_stylebox("hover",type,surface(Color("d5a25824"),ACCENT,14,y,3))
+		t.set_stylebox("pressed",type,surface(ACCENT,ACCENT,14,y))
+		t.set_stylebox("hover_pressed",type,surface(WARN,WARN,14,y))
+		t.set_color("font_hover_pressed_color",type,BG)
+		t.set_stylebox("disabled",type,surface(Color("bdbdbd09"),LINE,14,y))
+		t.set_stylebox("focus",type,focus)
+	t.set_font("font","MenuItem",Design.FACE)
+	t.set_font_size("font_size","MenuItem",21)
+	t.set_stylebox("normal","LineEdit",surface(BG,LINE))
+	t.set_stylebox("focus","LineEdit",focus)
+	t.set_stylebox("panel","PopupMenu",surface(BG,LINE))
+	t.set_stylebox("hover","PopupMenu",surface(PANEL,ACCENT,6,4,3))
+	t.set_stylebox("panel","TooltipPanel",surface(BG,ACCENT))
+	t.set_stylebox("panel","TabContainer",surface(Color.TRANSPARENT,LINE,8,8))
+	for type in ["TabContainer","TabBar"]:
+		for state in ["unselected","hovered","selected","disabled"]:
+			var on:bool = state=="selected"
+			var sb := surface(Color.TRANSPARENT,ACCENT,16,7)
+			sb.border_width_bottom = 3 if on else 0
+			t.set_stylebox("tab_"+state,type,sb)
+			t.set_color("font_"+state+"_color",type,ACCENT if on or state=="hovered" else DIM)
+	var separator := box(LINE,LINE,0)
+	separator.set_content_margin_all(0)
+	t.set_stylebox("separator","HSeparator",separator)
+	t.set_constant("separation","HSeparator",1)
+	t.set_stylebox("background","ProgressBar",surface(BG,LINE,1,1))
+	t.set_stylebox("fill","ProgressBar",fill_box(ACCENT))
+	for type in ["VScrollBar","HScrollBar"]:
+		for n in ["scroll","grabber","grabber_highlight","grabber_pressed"]:
+			var sb := box({"scroll":BG,"grabber":LINE}.get(n,ACCENT),LINE,0)
 			sb.set_content_margin_all(5)
-			t.set_stylebox(n, sc, sb)
-	_theme = t
+			t.set_stylebox(n,type,sb)
+	_theme=t
 	return t
 
-## Gives a window the kit theme and crisp pixels. Nearest filtering is for UI only:
-## 3D textures pick their own filter, so the world stays smooth.
-static func apply_root(w: Window) -> void:
+static func apply_root(w:Window) -> void:
 	w.theme = theme()
-	w.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-	var tree := w.get_tree()
-	if tree and not tree.node_added.is_connected(_on_node_added):
-		tree.node_added.connect(_on_node_added)
-	if not w.size_changed.is_connected(update_cursor):
-		w.size_changed.connect(update_cursor)
-	update_cursor()
+	w.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
 
-static func _on_node_added(n: Node) -> void:
-	if n is Popup:
-		(n as Popup).canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+static func mark(id:String) -> Texture2D:
+	return (load(KIT+"themes/fog.tres") as Theme).get_icon(id,"Marks")
 
-## The OS draws cursors unscaled, so pick the copy that matches the UI scale.
-static func update_cursor() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var w := (Engine.get_main_loop() as SceneTree).root
-	var k := clampi(roundi(PX * minf(w.size.x / 1280.0, w.size.y / 720.0)), 1, 4)
-	Input.set_custom_mouse_cursor(load(KIT + ("cursor.png" if k == 1 else "cursor_%dx.png" % k)))
+static func stylebox(variation:String, part:="panel") -> StyleBox:
+	return theme().get_stylebox(part,variation)
 
-# ------------------------------------------------------------------ kit art
-
-## A kit texture at PX times its size.
-static func scaled(tex: Texture2D) -> Texture2D:
-	if tex == null:
-		return null
-	if not _tex.has(tex):
-		var img := tex.get_image()
-		if img == null or img.is_empty():
-			return tex
-		if img.is_compressed():
-			img.decompress()
-		img.resize(img.get_width() * PX, img.get_height() * PX, Image.INTERPOLATE_NEAREST)
-		_tex[tex] = ImageTexture.create_from_image(img)
-	return _tex[tex]
-
-## A kit picture by path inside the addon, e.g. "status/ecg_fine.png".
-static func art(path: String) -> Texture2D:
-	return scaled(load(KIT + path))
-
-## A map mark or pointer icon of the kit.
-static func mark(name: String) -> Texture2D:
-	return theme().get_icon(name, "Marks")
-
-static func _scale_box(sb: StyleBox) -> StyleBox:
-	if sb == null:
-		return null
-	if _boxes.has(sb):
-		return _boxes[sb]
-	var d: StyleBox = sb.duplicate()
-	for side in 4:
-		d.set_content_margin(side, sb.get_content_margin(side) * PX)
-		if sb is StyleBoxTexture:
-			(d as StyleBoxTexture).set_texture_margin(side, (sb as StyleBoxTexture).get_texture_margin(side) * PX)
-			(d as StyleBoxTexture).set_expand_margin(side, (sb as StyleBoxTexture).get_expand_margin(side) * PX)
-		elif sb is StyleBoxFlat:
-			(d as StyleBoxFlat).set_border_width(side, (sb as StyleBoxFlat).get_border_width(side) * PX)
-	if sb is StyleBoxTexture:
-		(d as StyleBoxTexture).texture = scaled((sb as StyleBoxTexture).texture)
-		var rr := (sb as StyleBoxTexture).region_rect
-		(d as StyleBoxTexture).region_rect = Rect2(rr.position * PX, rr.size * PX)
-	elif sb is StyleBoxLine:
-		(d as StyleBoxLine).thickness = (sb as StyleBoxLine).thickness * PX
-	_boxes[sb] = d
-	return d
-
-## The stylebox of a kit variation ("MonitorPanel", "MapRoom", ...), for _draw code.
-static func stylebox(variation: String, part := "panel") -> StyleBox:
-	return theme().get_stylebox(part, variation)
-
-## Item box for an arbitrary footprint. The kit's slot art assumes a 38 px box, so only
-## its 5 px rim is kept and the middle tiles. state: "", "selected" or "equipped".
-static func slot_box(state := "") -> StyleBoxTexture:
+static func slot_box(state:="") -> StyleBoxFlat:
 	if not _slots.has(state):
-		var sb := StyleBoxTexture.new()
-		sb.texture = art("themes/fog/slot%s.png" % ("" if state == "" else "_" + state))
-		sb.set_texture_margin_all(5 * PX)
-		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		_slots[state] = sb
+		var edge:Color = {"equipped":Color("88ad8d"),"selected":ACCENT}.get(state,Color("435044"))
+		_slots[state]=surface(Color("423823") if state=="selected" else Color("18211d"),edge,0,0,3 if state!="" else 1)
 	return _slots[state]
-
-## The kit font, with the missing symbols added as pixel glyphs.
-static func font() -> FontFile:
-	if _font:
-		return _font
-	var f: FontFile = (load(KIT + "font/psx_horror_ui_font_2x.fnt") as FontFile).duplicate(true)
-	f.fixed_size_scale_mode = TextServer.FIXED_SIZE_SCALE_INTEGER_ONLY
-	f.fallbacks = [ThemeDB.fallback_font]
-	var size := Vector2i(BODY, 0)
-	var page := f.get_texture_count(0, size)
-	var img := Image.create_empty(256, 32, false, Image.FORMAT_LA8)
-	img.fill(Color(1, 1, 1, 0))
-	var x := 0
-	for ch in GLYPHS:
-		var rows: Array = GLYPHS[ch]
-		var w: int = String(rows[0]).length()
-		for yy in rows.size():
-			for xx in w:
-				if String(rows[yy])[xx] == "#":
-					img.fill_rect(Rect2i(x + xx * PX, yy * PX, PX, PX), Color.WHITE)
-		var code: int = String(ch).unicode_at(0)
-		f.set_glyph_advance(0, BODY, code, Vector2((w + 1) * PX, 0))
-		f.set_glyph_offset(0, size, code, Vector2(0, -14))
-		f.set_glyph_size(0, size, code, Vector2(w * PX, 7 * PX))
-		f.set_glyph_uv_rect(0, size, code, Rect2(x, 0, w * PX, 7 * PX))
-		f.set_glyph_texture_idx(0, size, code, page)
-		x += w * PX + 2
-	f.set_texture_image(0, size, page, img)
-	_font = f
-	return f
 
 static func snap_size(size: int) -> int:
 	return HEADLINE if size >= 24 else BODY
@@ -215,12 +149,12 @@ static func draw_text(ci: CanvasItem, pos: Vector2, s: String, col := TEXT, size
 	if width >= 0.0 and align != HORIZONTAL_ALIGNMENT_LEFT:
 		pos.x += (width - text_width(s, size)) * (0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else 1.0)
 	pos = snap(pos)
-	var off := Vector2(PX, PX) * (sz / float(BODY))
+	var off := Vector2(1, 1)
 	ci.draw_string(font(), pos + off, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(SHADOW, SHADOW.a * col.a))
 	ci.draw_string(font(), pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 
 static func snap(v: Vector2) -> Vector2:
-	return (v / PX).round() * PX
+	return v.round()
 
 ## A framed bar. Thin bars (under 12 px) drop the frame.
 static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color) -> void:
@@ -255,7 +189,8 @@ static func box(bg: Color, border: Color, bw: int) -> StyleBoxFlat:
 
 ## Progress bar fill in any color, inset into the kit's bar frame.
 static func fill_box(col: Color) -> StyleBoxFlat:
-	var s := box(col.darkened(0.1), Color(0, 0, 0, 0), 2)
+	var s := box(col, Color(0, 0, 0, 0), 0)
+	s.set_content_margin_all(0)
 	s.draw_center = true
 	s.border_blend = false
 	return s
@@ -265,7 +200,7 @@ static func label(text: String, size := 15, color := TEXT, align := HORIZONTAL_A
 	l.text = text
 	if size >= 24:
 		l.theme_type_variation = "Headline"
-	l.add_theme_font_size_override("font_size", snap_size(size))
+	l.add_theme_font_size_override("font_size", clampi(size,14,48))
 	l.add_theme_color_override("font_color", color)
 	l.horizontal_alignment = align
 	return l
@@ -281,9 +216,9 @@ static func button(text: String, cb: Callable, min_w := 0) -> Button:
 	b.text = text
 	b.custom_minimum_size.x = min_w
 	b.pressed.connect(func():
-		Sfx.ui("ui_click")
+		Design.SOUND.play("key")
 		cb.call())
-	b.mouse_entered.connect(func(): Sfx.ui("ui_hover", -14.0))
+	b.mouse_entered.connect(func(): Design.SOUND.play("hover"))
 	return b
 
 ## A menu line: pointer and fading band on the one hovered.
@@ -291,10 +226,16 @@ static func menu_item(text: String, cb: Callable, min_w := 0) -> Button:
 	var b := button(text, cb, min_w)
 	b.theme_type_variation = "MenuItem"
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	return b
 
-## A titled window. Returns the VBox for its content; the panel is its parent.
+## Use this for content sitting directly on the page. Opaque windows remain
+## available for overlays that must mask the world or other controls.
+static func section(parent:Node, title:String, min_size:=Vector2.ZERO) -> VBoxContainer:
+	var col := window(parent,title,min_size)
+	col.get_parent().add_theme_stylebox_override("panel",surface(Color.TRANSPARENT,LINE,14,10))
+	return col
+
 static func window(parent: Node, title: String, min_size := Vector2.ZERO) -> VBoxContainer:
 	var p := PanelContainer.new()
 	p.theme_type_variation = "WindowPanel"
@@ -305,19 +246,20 @@ static func window(parent: Node, title: String, min_size := Vector2.ZERO) -> VBo
 	p.add_child(v)
 	var l := Label.new()
 	l.name = "Title"
-	l.text = title
+	l.text = title.to_upper()
 	l.theme_type_variation = "Title"
 	l.clip_text = true
 	v.add_child(l)
 	return v
 
-## Dark screen background: dithered glow with faint scanlines.
+## Etched work surface, independent of optional display effects.
 static func backdrop(alpha := 1.0) -> ColorRect:
 	var r := ColorRect.new()
 	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/ui_backdrop.gdshader")
 	m.set_shader_parameter("alpha", alpha)
+	m.set_shader_parameter("cloth",preload("res://assets/ui/press/cloth.png"))
 	r.material = m
 	return r
 

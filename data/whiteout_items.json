@@ -1,5 +1,31 @@
 {
   "items": {
+    "helmet_overseer": {
+      "name":"Overseer sealed helmet","short":"WATCH","category":"helmet","w":2,"h":2,"weight":1.55,"value":3800,"rarity":"legendary","boss_only":true,
+      "desc":"Insulated Eidolon command shell. The inner seal carries a B03 inspection stamp.",
+      "armor":{"class":2,"reduction":0.65,"pen_rating":32,"pierced_reduction":0.35,"durability":120},
+      "clothing":{"insulation":0.35,"ventilation":0.55,"water_resistance":0.78,"retention":0.2,"coverage":0.55}
+    },
+    "eframe_mobility": {
+      "name":"E-Frame mobility harness","short":"E-MOB","category":"clothing","w":2,"h":3,"weight":2.1,"value":5600,"rarity":"legendary","boss_only":true,
+      "desc":"Powered hip and leg braces on a sealed liner. Wear in the outer slot for 12% movement assistance.",
+      "clothing":{"slot":"outer","insulation":0.48,"ventilation":0.63,"water_resistance":0.5,"retention":0.28,"coverage":0.78,"wind_block":0.55},
+      "eframe":{"mobility":1.12,"stabilization":{"recovery":0.88}}
+    },
+    "eframe_stabilizer": {
+      "name":"E-Frame stabilizer cuffs","short":"E-STB","category":"clothing","w":2,"h":1,"weight":0.58,"value":2900,"rarity":"epic","boss_only":true,
+      "desc":"Glove liners with paired servos. Steady a linked Parallax while aiming.",
+      "clothing":{"slot":"gloves","insulation":0.32,"ventilation":0.67,"water_resistance":0.55,"retention":0.38,"coverage":0.51},
+      "eframe":{"stabilization":{"sway":0.82,"ads_time":0.89}}
+    },
+    "overseer_orders": {
+      "name":"Classified Eidolon intercept","short":"INTEL","category":"valuable","w":1,"h":1,"weight":0.08,"value":4100,"rarity":"legendary","boss_only":true,
+      "desc":"Security command, last shift. The HELIX release order predates the first alarm. Both copies bear the same countersign."
+    },
+    "overseer_key": {
+      "name":"Overseer command key","short":"CMD","category":"valuable","w":1,"h":1,"weight":0.06,"value":4600,"rarity":"legendary","boss_only":true,
+      "desc":"Borealis command credential. Opens restricted security and executive doors.","tags":["key"],"borealis":["security","executive"]
+    },
     "wo_probe": {
       "name": "Cold-room thermometer", "short": "THERM", "category": "valuable", "w": 1, "h": 1, "weight": 0.12, "value": 520, "rarity": "uncommon",
       "desc": "Dual probe with a contact strip and an ambient sensor. Reports local temperatures to FIELD OS in Borealis.", "tags": ["electronics"]

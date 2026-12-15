@@ -20,15 +20,25 @@ func choose(pos: Vector2) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
-	draw_circle(center, 180, Color(0.03, 0.06, 0.05, 0.94))
-	var font := ThemeDB.fallback_font
-	for i in choices.size():
-		var angle := TAU * i / choices.size() - PI / 2
-		var pos := center + Vector2.from_angle(angle) * 129
-		var col := Color("e6b870") if i == selected else Color("69877a")
-		draw_arc(center, 171, angle - 3.0 / choices.size(), angle + 3.0 / choices.size(), 44, col, 6, true)
+	var count := choices.size()
+	var radius := clampf(36.0*count/PI,136,244)
+	var outer := radius+48
+	draw_circle(center,outer+6,Color("09100dec"))
+	for i in count:
+		var angle := TAU*i/count-PI/2
+		var pos := center+Vector2.from_angle(angle)*radius
+		var active := i==selected
+		var col := UITheme.ACCENT if active else Color("7d9282")
+		var a := angle-PI/count+0.018
+		var b := angle+PI/count-0.018
+		draw_arc(center,radius,a,b,56,Color("674a2a") if active else Color("202f29"),86,true)
+		draw_arc(center,outer,a,b,56,col,4,true)
+		draw_arc(center,radius-42,a,b,56,col,2,true)
 		var icon := ItemIcons.large(choices[i].id)
 		if icon:
-			draw_texture_rect(icon, Rect2(pos - Vector2(26, 26), Vector2(52, 52)), false)
-	var title := "No supplies" if choices.is_empty() else ("Cancel" if selected < 0 else ItemDB.display_name(choices[selected].id))
-	draw_string(font, center - Vector2(100, -6), title, HORIZONTAL_ALIGNMENT_CENTER, 200, 16)
+			var d := minf(66,TAU*radius/count-6)
+			draw_texture_rect(icon,Rect2(pos-Vector2.ONE*d/2,Vector2.ONE*d),false)
+	draw_arc(center,58,0,TAU,60,UITheme.LINE,1.5,true)
+	var title := "No supplies" if not count else ("Cancel" if selected<0 else ItemDB.display_name(choices[selected].id))
+	draw_string(UITheme.Design.FACE,center-Vector2(88,6),"QUICK USE",HORIZONTAL_ALIGNMENT_CENTER,176,17,UITheme.ACCENT)
+	draw_multiline_string(UITheme.font(),center-Vector2(86,-18),title,HORIZONTAL_ALIGNMENT_CENTER,172,16,2,UITheme.TEXT)

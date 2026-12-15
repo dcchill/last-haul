@@ -117,6 +117,34 @@ func rail(x: float,y: float,z: float,length: float,mat := ZINC) -> void:
 		t.box(mat,Vector3(x,y+level,z),Vector3(length+.06,.048,.056))
 	t.box(DARK,Vector3(x,y+.09,z),Vector3(length,.16,.046))
 
+# A split windbreak still hooked over the top rail. The cloth bows out
+# beyond the flashing. A tear down one fold leaves two unequal tails.
+func windbreak(at: Vector3, width: float, drop: float, cloth: String) -> void:
+	t.push_at(at)
+	var torn_at := .7 if cloth=="pbr_fabric_green" else (.23 if cloth=="pbr_fabric_blue" else .46)
+	for s in [-1,1]:
+		t.box(DARK,Vector3(s*width*.47,0,.049),Vector3(.091,.09,.214))
+		t.cyl(ZINC,Vector3(s*width*.47,-.037,.161),.022,.022,8,Vector3.BACK)
+	var prev := []
+	for j in 15:
+		var row := []
+		var v := j/14.0
+		for i in 31:
+			var u := i/30.0
+			var split := maxf(0,1.-absf(u-torn_at)*17)
+			var edge := .87-.21*absf(u+torn_at-1.)+.078*sin(9*u+width)+.031*sin(39*u)-split*.53
+			var fold := sin(8*width*u+v*1.9)*.071+cos(15*u-v)*.063
+			var x := (u-.5)*width+.32*v*v
+			var y := -.16*sin(PI*u)-v*drop*edge
+			var p := Vector3(x,y,.123+minf(1,v*3)*(.312+fold)+v*v*.21)
+			row.append(p)
+			if i and j:
+				var mat := "pbr_fabric_tan" if i==2 or j==3 else cloth
+				t.quad(mat,prev[i-1],prev[i],p,row[i-1],Vector3.BACK)
+				t.quad(mat,prev[i-1],prev[i],p,row[i-1],Vector3.FORWARD)
+		prev = row
+	t.pop()
+
 func grille(x: float,y: float,z: float,width: float,rise: float,count := 9) -> void:
 	box(DARK,x,y,z,width,rise,.16,.04)
 	for j in count:

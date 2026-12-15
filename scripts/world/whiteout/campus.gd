@@ -583,6 +583,10 @@ func _housing() -> void:
 				var depth := 2.82 if suites else 1.93
 				cap(0,level,.47*depth,2*w+.65,depth+.17,"wood_dark" if suites else BASE,.37)
 				rail(0,level+.04,depth,2*w+.32,DARK)
+				if staff and s>0 and level==3.6:
+					windbreak(Vector3(6.7,level+1.1,depth),2.46,2.59,"pbr_fabric_blue")
+				elif suites and s<0 and level==7.2:
+					windbreak(Vector3(-11.4,level+1.1,depth),2.86,2.12,"pbr_fabric_grey")
 				for j in ceili(w*.51):
 					var x := w*(2*(j+.5)/ceili(w*.51)-1)
 					box("wood_dark" if suites else SKIN,x,level+.47,depth,(w*2)/ceili(w*.51)-.31,.71,.109)

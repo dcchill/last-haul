@@ -63,25 +63,53 @@ func _show_loading(cond: Dictionary) -> void:
 	loading.layer = 50
 	var bg := UITheme.backdrop()
 	loading.add_child(bg)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left=70
+	row.offset_right=-70
+	row.offset_top=94
+	row.offset_bottom=-94
+	row.add_theme_constant_override("separation",44)
+	loading.add_child(row)
+	var id := String(cond.get("zone",Raid.PRIMARY_ZONE))
+	var map := preload("res://scripts/ui/dossier.gd").new()
+	map.setup(id,320)
+	row.add_child(map)
 	var v := VBoxContainer.new()
-	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	v.position = Vector2(-460, -60)
-	v.custom_minimum_size = Vector2(920, 0)
-	loading.add_child(v)
-	var zone_title: String = Raid.zone_title(String(cond.get("zone", "perimeter")))
-	v.add_child(UITheme.label("DEPLOYING: " + zone_title.to_upper(), 26, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
-	v.add_child(UITheme.label("Raid %d · population %s · %s · %s" % [int(cond.get("raid_no", 0)), cond.get("population", "?"), cond.get("time", "day"), String(cond.get("climate", {}).get("name", cond.get("weather", "clear")))], 15, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER))
-	if cond.get("population") != "none":
-		v.add_child(UITheme.label("Infected hunt by sound. Gunfire, doors, machinery and sprinting all carry.", 14, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	v.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	v.alignment=BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation",16)
+	row.add_child(v)
+	UITheme.Design.brand(v,"FIELD","DEPLOYMENT   /   %02d" % int(cond.get("raid_no",0)),map.accent,32)
+	var panorama:=preload("res://scripts/ui/press.gd").horizon(id,166)
+	v.add_child(panorama)
+	var nameplate:=UITheme.label(Raid.zone_title(id).to_upper(),40)
+	nameplate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(nameplate)
+	v.add_child(UITheme.wrapped("%s    /    %s    /    %s population" % [String(cond.get("time","")).capitalize(),cond.get("climate",{}).get("name",cond.get("weather","")),cond.get("population","")],UITheme.DIM))
+	var brief := UITheme.wrapped(Raid.zone_brief(id))
+	v.add_child(brief)
+	var intel := [brief.text]
+	intel.append_array(Raid.zone_exit_lines(id,cond))
+	if cond.get("population")!="none":
+		intel.append("Infected hunt by sound. Gunfire, doors, machinery and sprinting all carry.")
+	if not Game.settings.ui_reduce_motion and intel.size()>1:
+		var timer := Timer.new()
+		timer.wait_time=5.0
+		timer.autostart=true
+		timer.timeout.connect(func():
+			brief.text=intel[(intel.find(brief.text)+1)%intel.size()]
+			UITheme.Design.reveal(brief))
+		v.add_child(timer)
 	var bar := ProgressBar.new()
 	bar.name = "Bar"
 	bar.max_value = 1.0
 	bar.step = 0.0
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 24)
+	bar.custom_minimum_size = Vector2(0, 9)
 	bar.add_theme_stylebox_override("fill", UITheme.fill_box(UITheme.ACCENT))
 	v.add_child(bar)
-	var stage := UITheme.label("", 15, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	var stage := UITheme.label("Preparing region",16,map.accent)
 	stage.name = "Stage"
 	v.add_child(stage)
 	add_child(loading)

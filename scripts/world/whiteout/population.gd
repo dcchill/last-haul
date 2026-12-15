@@ -98,6 +98,12 @@ func _coat(meshes: Array, theme: String) -> void:
 				mesh.set_surface_override_material(idx,garment)
 
 func uniform(actor: Scavenger, role: String) -> void:
+	if actor is ScavAgent:
+		# A native scav: the simulation owns its faction, senses and activation, so only the
+		# uniform is applied here.
+		if actor._model:
+			_coat(actor._model.skeleton.find_children("*","MeshInstance3D",true,false),role)
+		return
 	crews.append(actor)
 	if role=="contract":
 		actor.set_meta("faction","mercenary")

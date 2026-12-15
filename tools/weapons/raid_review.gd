@@ -8,7 +8,7 @@ func review() -> void:
 	var presets := 0
 	var finish := ""
 	for option in args.slice(2):
-		if option in ["alternate", "reverse", "fitted", "variant"]:
+		if option in ["alternate", "reverse", "fitted", "variant", "mixed", "ace", "collector"]:
 			presets += 1
 		elif option.begins_with("finish=") and finish.is_empty():
 			finish = option.trim_prefix("finish=")
@@ -20,7 +20,8 @@ func review() -> void:
 			push_error("Unknown capture option " + option)
 			get_tree().quit(1)
 			return
-	if (finish != "" and not args.has("variant")) or presets > 1 or ((args.has("fitted") or args.has("variant")) and args[1] != "rifle_parallax"):
+	var galil := args.has("mixed") or args.has("ace") or args.has("collector")
+	if (galil and args[1] != "rifle_galil") or (finish != "" and not args.has("variant")) or presets > 1 or ((args.has("fitted") or args.has("variant")) and args[1] != "rifle_parallax"):
 		push_error("Incompatible review presets")
 		get_tree().quit(1)
 		return
@@ -67,9 +68,15 @@ func review() -> void:
 			push_error("No alternate appearance available")
 			get_tree().quit(1)
 			return
-	if args.has("fitted") or args.has("variant"):
+	if galil or args.has("fitted") or args.has("variant"):
 		var selection := ["part_bipod", "part_weapon_light"]
-		if args.has("variant"):
+		if galil:
+			selection = ["part_galil_handguard_modern"]
+			if not args.has("mixed"):
+				selection.append("part_galil_stock_modern")
+			if args.has("collector"):
+				selection.append_array(["part_galil_grip_vertical", "part_scope_1_4x"])
+		elif args.has("variant"):
 			selection = ["part_px_thermal","part_px_stabilizer","part_px_stock"]
 		for part in selection:
 			var grid := InvGrid.new(10, 10)

@@ -1,5 +1,8 @@
 # Third-party assets
 
+The Overseer uses the project owner's [supplied Meshy model](../scavs/overseer_SOURCE.txt).
+Its generation plan and distribution rights remain under review.
+
 Adapted models; each folder has a LICENSE.txt with the changes made.
 
 - industrial_microscope - Industrial Microscope by Lukas Walzer, CC0 1.0 (https://polyhaven.com/a/industrial_microscope)

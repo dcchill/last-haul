@@ -73,7 +73,11 @@ func review() -> void:
 		save(folder,"deployment")
 	if args.has("live"):
 		await measure("deployment")
-		if args.has("settlement"):
+		if args.has("street_run"):
+			await street_run(raid,folder)
+		elif args.has("cove"):
+			await valley_walk(raid,folder)
+		elif args.has("settlement"):
 			await settlement_walk(raid,folder)
 		else:
 			await traverse(raid,folder)
@@ -87,6 +91,32 @@ func review() -> void:
 	cam.current = true
 	var terrain: DemTerrain = raid.zone.terrain
 	var views := VIEWS.duplicate()
+	if args.has("cove"):
+		views = {
+			"bunker":[-2418,-224,1.66,-2432,-252,2.1],
+			"relay":[-2142,2410,1.66,-2120,2448,9.0],
+			"mill":[515,470,1.66,547,422,5.0],
+			"quarantine":[2004,37,1.66,2016,0,2.3],
+			"town":[3050,-554,1.66,3110,-569,3.2],
+			"creek":[597,411,1.66,575,421,1.5],
+			"turnoff":[367,916,1.66,368,858,2.1],
+			"pine":[-2908,-2068,1.65,-2888,-2059,-1.0],
+			"north":[1708,-2700,1.65,1658,-2634,-9.0],
+			"south":[-3112,1424,1.65,-3082,1408,-1.0],
+			"east":[2328,2184,1.65,2282,2140,-3.0],
+			"overhead":[506,-182,8000,0,0,0]}
+		if args.has("inside") or args.has("both"):
+			var interiors := {
+				"vault":[-2432,-247,1.67,-2435,-255,1.3],
+				"exchange":[-2124,2442,1.66,-2121,2446,1.3],
+				"line":[545,434,1.66,540,419,1.6],
+				"ward":[2016,5,1.66,2012,0,1.2],
+				"market":[3104,-572,1.66,3100,-578,1.4]}
+			if args.has("both"):
+				views.erase("overhead")
+				views.merge(interiors)
+			else:
+				views = interiors
 	if args.has("settlement"):
 		views = {
 			"street":[-2142,248,1.65,-2144,298,224.1],
@@ -124,15 +154,61 @@ func review() -> void:
 			node.visible = false
 		var finishes: Dictionary = raid.zone.get_node("Settlements").get_child(0).materials
 		finishes.bulb.emission_enabled = false
+		if raid.zone.has_node("Valley"):
+			var valley := raid.zone.get_node("Valley")
+			for node in valley.find_children("*","OmniLight3D",true,false):
+				node.visible = false
+			var shared: Dictionary = valley.get_child(0).materials
+			if shared.has("bulb"):
+				shared.bulb.emission_enabled = false
 	if args.has("fog"):
 		raid.zone.grade.base_density = 0.018
+	if args.has("aerial"):
+		views = {"overhead":views.overhead}
+	if args.has("detail"):
+		views.merge({
+			"portal":[-2429,-237,1.65,-2433,-244,2.1],
+			"receiver":[-2125,2429,1.66,-2121,2446,3.15],
+			"lattice":[-2160,2399,1.66,-2117,2445,18.0],
+			"landing":[621,412,1.66,676,412,1.1],
+			"bridge":[633,423,1.66,647,412,1.6],
+			"bay":[554,450,1.66,543,432,3.6],
+			"intake":[2019,16,1.66,2015,6,1.55],
+			"street_east":[3100,-548,1.66,3145,-575,2.4],
+			"arcade":[3098,-555,1.66,3104,-576,2.9],
+			"workshop":[3144,-573,1.66,3147,-576,1.5],
+			"west_edge":[-4427,175,1.66,-4498,174,5.3],
+			"north_gate":[-163,-3146,1.66,-153,-3165,1.32],
+			"south_gate":[-2559,2776,1.66,-2568,2798,1.41],
+			"east_gate":[5418,-518,1.66,5438,-509,1.35]})
+	if args.has("detail") and args.has("only"):
+		for label in views.keys():
+			if label in ["bunker","relay","mill","quarantine","town","creek","turnoff","pine","north","south","east","overhead"]:
+				views.erase(label)
+	if args.has("both"):
+		for label in ["pine","north","south","east"]:
+			views.erase(label)
+	if args.has("focus"):
+		for label in views.keys():
+			if label not in ["intake","west_edge","north_gate","south_gate","east_gate"]:
+				views.erase(label)
 	for key in views:
 		var v: Array = views[key]
 		cam.position = Vector3(v[0],terrain.height_at(v[0],v[1])+v[2],v[1])
-		cam.look_at(Vector3(v[3],v[5],v[4]))
+		if key == "overhead":
+			cam.set_orthogonal(5980.0,1,14500)
+			cam.rotation = Vector3(-PI/2,0,0)
+			raid.zone.get_node("DayCycle").set_process(false)
+			var env: Environment = cam.get_world_3d().environment
+			env.volumetric_fog_enabled = false
+			env.fog_enabled = false
+			for geometry in raid.zone.find_children("*","GeometryInstance3D",true,false):
+				geometry.visibility_range_end = 0
+		else:
+			cam.look_at(Vector3(v[3],v[5]+(terrain.height_at(v[3],v[4]) if args.has("cove") else 0.0),v[4]))
 		raid.zone.grade.snap()
-		await settle(20 if not args.has("station") and key in ["verge","breach","office","understory"] else 190)
-		if key in ["road","forest","street","farm","store"] or (key == "office" and args.has("station")):
+		await settle(60 if args.has("cove") and args.has("quick") else (20 if not args.has("station") and key in ["verge","breach","office","understory"] else 190))
+		if key in ["road","forest","street","farm","store"] or (key == "office" and args.has("station")) or (args.has("cove") and not args.has("quick") and key != "overhead"):
 			await measure(key)
 		save(folder,key)
 		if key == "road" and args.has("motion"):
@@ -140,7 +216,90 @@ func review() -> void:
 			break
 		if args.has("quick") and key == "office":
 			break
+	if args.has("chart"):
+		await charts(raid,folder)
 	get_tree().quit()
+
+func charts(raid: Raid,folder: String) -> void:
+	# Exercise discovery on the temporary profile before photographing the
+	# normal FIELD OS Control. No marker is injected into a saved game.
+	var svc := preload("res://scripts/field_os/service.gd").new()
+	svc.setup(raid.player,raid,null)
+	for poi in raid.zone.map_data.pois:
+		raid.player.position = Vector3(poi.pos.x,raid.zone.terrain.height_at(poi.pos.x,poi.pos.y)+0.12,poi.pos.y)
+		raid.zone.update_visited(raid.player.position)
+		svc._update_position()
+		print("DISCOVERY ",poi.name," ",svc.chart.pois.has(poi.name))
+	svc.data.prefs.heading = false
+	var chart := MapScreen.new()
+	chart.raid = raid
+	chart.svc = svc
+	add_child(chart)
+	chart.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	chart.open()
+	for aerial in [false,true]:
+		chart.satellite = aerial
+		chart.queue_redraw()
+		await settle(6)
+		save(folder,"satellite" if aerial else "relief")
+	chart.satellite = false
+	chart.zoom = 13.0
+	chart.pan = chart.size/2-chart.transform_map()*Vector2(3110,-550)
+	chart.queue_redraw()
+	await settle(6)
+	save(folder,"street_chart")
+
+## A continuous HUD-on walk from the east entrance through the trading street.
+## Keep screenshot readback outside each 150-frame timing interval.
+func street_run(raid: Raid,folder: String) -> void:
+	var p := raid.player
+	var terrain: DemTerrain = raid.zone.terrain
+	var start := Vector3(3196,terrain.height_at(3196,-556)+0.25,-556)
+	terrain._ensure_solid(start,1,100)
+	p.intent_override = DPMIntent.new()
+	p.position = start
+	p.velocity = Vector3.ZERO
+	p._yaw = PI/2
+	await settle(190)
+	save(folder,"east_end")
+	p.intent_override.move = Vector2(0,-1)
+	var halfway := false
+	for block in 20:
+		await measure("street_%02d" % block)
+		print("STREET ",p.position," floor ",p.is_on_floor())
+		if p.position.x<3145 and not halfway:
+			save(folder,"forecourt")
+			halfway = true
+		if p.position.x<3075:
+			break
+	p.intent_override.move = Vector2.ZERO
+	await settle(20)
+	save(folder,"west_end")
+
+func valley_walk(raid: Raid,folder: String) -> void:
+	var p := raid.player
+	p.intent_override = DPMIntent.new()
+	var terrain: DemTerrain = raid.zone.terrain
+	for label in ["Eidolon bunker","Relay Station","Industrial Sawmill","Quarantine Zone","Small Town"]:
+		var lot = raid.zone.get_node("Valley/"+label)
+		var start: Vector3 = lot.to_global(Vector3(0,0,lot.d+6))
+		start.y = terrain.height_at(start.x,start.z)+0.25
+		terrain._ensure_solid(start,1,100)
+		p.position = start
+		p.velocity = Vector3.ZERO
+		p._yaw = lot.rotation.y
+		await settle(145)
+		var key: String = label.to_snake_case()
+		save(folder,key+"_approach")
+		p.intent_override.move = Vector2(0,-1)
+		for i in 345:
+			await get_tree().physics_frame
+			if lot.to_local(p.position).z<lot.d-2.41:
+				break
+		p.intent_override.move = Vector2.ZERO
+		await settle(35)
+		print("WALK ",label," local ",lot.to_local(p.position)," floor ",p.is_on_floor()," visit ",raid.zone.current_building)
+		save(folder,key+"_entered")
 
 func settle(count: int) -> void:
 	for i in count:

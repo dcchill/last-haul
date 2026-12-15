@@ -39,7 +39,7 @@ func _executive() -> void:
 					var x: float = hole[0]*side
 					for s in [-1,1]:
 						box(DARK,x+s*(hole[1]*.5+.18),level+1.97,.21,.29,2.1,.49)
-					if level>=8 and powered:
+					if level>=8 and powered and posmod(hash(Vector3(x,level,side)),5)<2:
 						t.box(WARM,Vector3(x,level+2.681,-.21),Vector3(hole[1]-.13,.055,.082))
 			if side<0 or level<8:
 				cap(0,level+4.08,.43,65.49,1.27,CAST,.52)
@@ -87,16 +87,20 @@ func _executive() -> void:
 		box(DARK,-13.6,floor_y+2.96,d+4.56,41.48,.11,.14)
 		if powered:
 			for x in [-30,-23,-16,-6,1,5]:
+				if (floor_y==8 and x in [-23,-6,1]) or (floor_y==12 and x in [-30,-16,5]):
+					continue
 				t.box(WARM,Vector3(x,floor_y+3.091,d+4.03),Vector3(2.93,.12,.132))
 				lamp(Vector3(x,floor_y+2.73,d+2.28),4.96,2.51)
 		rail(-13.61,floor_y+.32,d+reach-.18,42.78,DARK)
+		if floor_y==8:
+			windbreak(Vector3(-4.65,9.38,d+reach-.18),3.48,3.75,"pbr_fabric_green")
 		turn(Vector3(-34.98,floor_y,d+2.39),-90)
 		ribbon(0,2.02,0,4.64,3.3,1.23)
 		restore()
 		for j in 11:
 			var x := -33+j*3.87
 			t.box(ZINC,Vector3(x,floor_y+3.18,d+2.21),Vector3(.091,.18,4.53))
-			if powered:
+			if powered and (j+floor_y)%4==1:
 				t.box(WARM,Vector3(x,floor_y+3.08,d+2.31),Vector3(.082,.044,2.36))
 	# High mechanical core behind the lift, narrow datum of copper fins.
 	box(CAST,30.3,19.83,17.4,5.28,7.74,5.15)
@@ -317,6 +321,20 @@ func _exchange() -> void:
 		for end_x in [-26-j*2.4,x]:
 			flange(m,n,Vector3(end_x,7.77,offset),Vector3.UP,.88)
 	truss(Vector3(-29,9.34,1.94),Vector3(28,9.34,1.94),1.33,28)
+	# Cable ripped loose between the pipe brackets. One run has been cut
+	# at the low point and fallen clear of the entrance canopy.
+	for i in 3:
+		var a := Vector3(5.9,10.61,3.13+i*.14)
+		for j in range(1,29):
+			var u := j/28.0
+			var x := 5.9+7.21*u
+			var y := 10.61+.28*u-(5.88-i*.53)*4*u*(1-u)
+			if i==2:
+				x = 5.9+1.26*sin(PI*u*.64)+.23*sin(7*u)
+				y = 10.61-7.88*u
+			var b := Vector3(x,y,3.13+i*.14+.34*sin(PI*u))
+			t.tube("rubber",a,b,.048 if i==0 else .029,-1,6)
+			a = b
 	for x in [-19.3,-5.9,5.9,20.7]:
 		m.tube(DARK,Vector3(x,9.36,1.4),Vector3(x,10.62,4.94),.166)
 		box(DARK,x,10.66,2.79,.47,.34,5.54)

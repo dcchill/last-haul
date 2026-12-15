@@ -27,6 +27,16 @@ var ballistics: Ballistics
 var thermal: ThermalWorld
 var machines: ThermalMachines
 var hud: Node
+var radio: Node
+
+## Lazily owned by the deployment. Senders may be actors or mission nodes.
+func receiver() -> Node:
+	if not radio:
+		radio = load("res://scripts/field_os/radio.gd").new()
+		radio.listener = player
+		add_child(radio)
+	return radio
+
 var inventory_ui: Node
 var nav_regions: Array = []
 var routes := preload("res://scripts/raid/raid_routes.gd").new()
@@ -40,6 +50,10 @@ var extracted_vehicle: Vehicle = null
 var elapsed := 0.0
 var infected: Array = []
 var scavengers: Array[Scavenger] = []
+## The native scav simulation (scripts/ai/scav/), made when the first ordinary scav spawns.
+## Ordinary scavs are its records; scavengers holds only the ones with a body right now.
+var scav_director: ScavDirector = null
+var _scav_native_checked := false
 var _squad_targets: Dictionary = {}
 ## Times a squadmate died, per squad id, so the others can be pushed toward caution.
 var _squad_deaths: Dictionary = {}
@@ -415,6 +429,8 @@ func _insert() -> void:
 		return
 	_spawn_player()
 	_spawn_infected()
+	if conditions.get("zone") == "whiteout" and not (headless_test and conditions.get("whiteout_clear", false)):
+		zone.observatory.deploy(self)
 	_spawn_vehicles()
 	infection_start = Profile.infection.duplicate()
 	health_start = Profile.health
@@ -441,6 +457,7 @@ func _spawn_player() -> void:
 	player.global_transform = zone.player_spawn
 	if conditions.get("zone")=="whiteout":
 		player.dpm.ground_query = zone.snow.contact
+		player.survey_glasses = true
 	player.died.connect(_on_player_died)
 	player.weapons.fired.connect(func(_w): stats.shots += 1)
 	player.weapons.hit_confirmed.connect(func(_k): stats.hits += 1)
@@ -463,15 +480,20 @@ func _spawn_infected() -> void:
 			continue
 		var k: String = kinds[rng.randi() % kinds.size()]
 		if k == "scavenger":
-			var human := spawn_scavenger(sp)
-			if human and sp.has("coat"):
-				zone.population.uniform(human,sp.coat)
+			if _scav_director():
+				scav_director.add_spawn(sp)
+			else:
+				var human := spawn_scavenger(sp)
+				if human and sp.has("coat"):
+					zone.population.uniform(human,sp.coat)
 		elif k == "collector":
 			spawn_collector(sp)
 		else:
 			var actor := spawn_infected(k, sp.pos, sp.patrol, sp.rest, sp.territory)
 			if actor and sp.get("hibernant",false):
 				zone.population.adapt(actor)
+	if scav_director:
+		scav_director.prime()
 
 func spawn_infected(k: String, pos: Vector3, patrol: Array = [], rest := false, territory := 0.0) -> Infected:
 	var e: Infected
@@ -491,7 +513,16 @@ func spawn_infected(k: String, pos: Vector3, patrol: Array = [], rest := false, 
 	infected.append(e)
 	return e
 
+## An ordinary scav with a body, now. With the native simulation it is a record like any
+## other, made physical at once; without it, a legacy Scavenger.
 func spawn_scavenger(spawn: Dictionary) -> Scavenger:
+	if _scav_director():
+		return scav_director.spawn_physical(spawn)
+	return spawn_legacy_scavenger(spawn)
+
+## The retired legacy brain, kept as the base of the bespoke bosses and for comparison runs
+## (LH_LEGACY_SCAVS=1). Ordinary scavs never use it while the native simulation is loaded.
+func spawn_legacy_scavenger(spawn: Dictionary) -> Scavenger:
 	var options: Array[String] = []
 	for id in ItemDB.items:
 		var w: Dictionary = ItemDB.weapon(id)
@@ -507,6 +538,27 @@ func spawn_scavenger(spawn: Dictionary) -> Scavenger:
 	add_child(e)
 	scavengers.append(e)
 	return e
+
+## The native scav simulation, made on first use once the player exists. Null when the
+## extension is missing or a comparison run asks for the legacy brain.
+func _scav_director() -> ScavDirector:
+	if scav_director == null and not _scav_native_checked and player != null:
+		_scav_native_checked = true
+		if ScavDirector.wanted(conditions):
+			scav_director = ScavDirector.new()
+			add_child(scav_director)
+			scav_director.begin(self)
+	return scav_director
+
+## Removes every scav body and, with the native simulation, every scav record: a test or
+## tool clearing the map. Bosses in the list are removed too.
+func clear_scavengers() -> void:
+	for e in scavengers:
+		if is_instance_valid(e):
+			e.queue_free()
+	scavengers.clear()
+	if scav_director:
+		scav_director.retire_all()
 
 ## The Terminal's scav boss. He carries his own Galil, so no weapon is rolled for him.
 func spawn_collector(spawn: Dictionary) -> Scavenger:
@@ -541,7 +593,14 @@ func are_hostile(a: Object, b: Object) -> bool:
 		return false
 	var ag := _faction(a)
 	var bg := _faction(b)
-	return ag != "" and bg != "" and ag != bg
+	if ag == "" or bg == "":
+		return false
+	# The native faction table decides between the factions it knows.
+	if scav_director:
+		var h := scav_director.factions_hostile(ag, bg)
+		if h >= 0:
+			return h == 1
+	return ag != bg
 
 func hostile_targets_for(actor: Object) -> Array[Node3D]:
 	var out: Array[Node3D] = []
@@ -585,6 +644,8 @@ func share_squad_target(id: String, actor: Node3D, pos = null) -> void:
 	if not prev.is_empty() and prev.get("actor") == actor:
 		shared_at = float(prev.get("shared_at", elapsed))
 	_squad_targets[id] = {"actor": actor, "pos": p, "time": elapsed, "shared_at": shared_at}
+	if scav_director:
+		scav_director.communicate(id, actor, p)
 
 ## The readable squad entry, or an empty dictionary when it is missing, freed, expired
 ## or still within the share delay.
@@ -626,7 +687,8 @@ func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 
 func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
 	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
-	Profile.tablet.guide["Infected / " + e.kind.capitalize()] = "Encounter confirmed in " + zone.display_name
+	var entry := "Eidolon Security / Overseer" if e.kind == "overseer" else "Infected / " + e.kind.capitalize()
+	Profile.tablet.guide[entry] = "Encounter confirmed in " + zone.display_name
 	if e.squad_id != "":
 		var times: Array = _squad_deaths.get(e.squad_id, [])
 		times.append(elapsed)

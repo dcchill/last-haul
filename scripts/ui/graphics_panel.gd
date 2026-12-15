@@ -18,19 +18,30 @@ var _syncs: Array[Callable] = []
 
 func _ready() -> void:
 	theme_type_variation = "WindowPanel"
-	custom_minimum_size.x = 1000
+	custom_minimum_size.x = 792
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	add_child(v)
 	var title := Label.new()
-	title.text = "Graphics"
+	title.text = "DISPLAY   /   GRAPHICS"
 	title.theme_type_variation = "Title"
+	title.add_theme_font_size_override("font_size",34)
 	v.add_child(title)
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 32)
-	v.add_child(cols)
-	var left := _column(cols)
-	var right := _column(cols)
+	var tabs := TabContainer.new()
+	tabs.custom_minimum_size.y = 504
+	v.add_child(tabs)
+	var left := _column(tabs)
+	left.get_parent().name = "Rendering"
+	var right := _column(tabs)
+	right.get_parent().name = "Screen"
+	var ui := _column(tabs)
+	ui.get_parent().name = "Interface"
+	_header(ui,"FIELD OS   /   DISPLAY")
+	UITheme.Design.calibration(ui)
+	_check(ui,"Reduced motion","ui_reduce_motion")
+	_check(ui,"Device scanlines","ui_scanlines")
+	_check(ui,"Device distortion","ui_distortion")
+	_options(ui,"Display effects","ui_quality",OFF_LOW_HIGH)
 
 	_header(left, "QUALITY")
 	_preset = OptionButton.new()
@@ -91,10 +102,12 @@ func _use_preset(i: int) -> void:
 # ------------------------------------------------------------------ rows
 
 func _column(parent: Control) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	parent.add_child(sc)
 	var c := VBoxContainer.new()
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.add_theme_constant_override("separation", 2)
-	parent.add_child(c)
+	sc.add_child(c)
 	return c
 
 func _header(parent: Control, text: String) -> void:
@@ -109,7 +122,7 @@ func _row(parent: Control, text: String, control: Control) -> void:
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	control.focus_mode = Control.FOCUS_NONE
 	if control is OptionButton:
-		control.custom_minimum_size.x = 130
+		control.custom_minimum_size.x = 202
 	h.add_child(control)
 	parent.add_child(h)
 

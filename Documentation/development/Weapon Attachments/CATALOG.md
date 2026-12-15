@@ -42,7 +42,7 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 | Quad Rail Handguard | `part_handguard_ris` | M4/M16 | uncommon | 0.45 | 520 | V. recoil -3%, H. recoil -3%, Ergonomics -4% | opens under, side, cover |
 | Slim Long Handguard | `part_handguard_slim` | M4/M16 | rare | 0.42 | 780 | Ergonomics +4%, H. recoil -3% | opens under, side, cover |
 | Galil Wood Handguard | `part_galil_handguard_classic` | Galil | uncommon | 0.30 | 260 | none | platform baseline: recoil_v x0.98 |
-| Galil Modern Handguard | `part_galil_handguard_modern` | Galil | epic | 0.36 | 2400 | H. recoil -4%, Ergonomics +2% | opens under, side, cover |
+| Galil ACE Handguard | `part_galil_handguard_modern` | Galil | epic | 0.36 | 2400 | H. recoil -4%, Ergonomics +2% | opens under, side, cover |
 | AK Wooden Handguard | `part_ak_handguard_wood` | AK-47 | common | 0.35 | 120 | none |  |
 | AK Polymer Handguard | `part_ak_handguard_polymer` | AK-47 | common | 0.30 | 180 | Ergonomics +4%, Stability -2% |  |
 | AK Short Tactical Handguard | `part_ak_handguard_short` | AK-47 | uncommon | 0.38 | 620 | Ergonomics +6%, H. recoil -2% | opens under, side, cover |

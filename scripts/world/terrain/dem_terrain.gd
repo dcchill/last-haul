@@ -11,6 +11,9 @@ const HEIGHTS := "res://data/terrain/woodlands_height.gz"
 const FEATURES := "res://data/terrain/woodlands_features.json"
 const FEATURE_MASK := "res://assets/terrain/woodlands_features.png"
 const SHADER := preload("res://shaders/dem_terrain.gdshader")
+# The full DEM continues beyond the play boundary, including the distant ridges.
+const PLAY := Rect2(-4436, -3172, 9884, 5980)
+var _wear := {} # sample index -> signed distance to crushed stone, encoded for vertices
 
 ## Cells along a tile's edge, for ground meshes and collision alike.
 const CELLS := 32
@@ -152,10 +155,45 @@ func load_data() -> void:
 	_feat = mask.get_data().slice(0, _nx * _nz * 3)
 	assert(_feat.size() == _nx * _nz * 3, "Woodlands road mask does not match the height grid")
 
-## The ground's extent on the x/z plane.
+## The walkable part of the survey.
 func extent() -> Rect2:
+	return PLAY
+
+func survey_extent() -> Rect2:
 	load_data()
 	return Rect2(_origin, Vector2(_nx - 1, _nz - 1) * _cell)
+
+## Before prime(), reshape only dry ground. One height source for near and far
+## ground, plants, water queries and Jolt. Never change the survey file on disk.
+func grade_plot(rect: Rect2, level: float, blend: float) -> void:
+	var lo := Vector2i(((rect.position - _origin - Vector2.ONE * blend) / _cell).floor())
+	var hi := Vector2i(((rect.end - _origin + Vector2.ONE * blend) / _cell).ceil())
+	for j in range(lo.y, hi.y+1):
+		for i in range(lo.x, hi.x+1):
+			var p := _origin + Vector2(i,j)*_cell
+			var dist := p.distance_to(p.clamp(rect.position,rect.end))
+			var f := feature_at(p.x,p.y)
+			if dist >= blend or maxf(f.x,f.y) > 0.28:
+				continue
+			var h := lerpf(level,_sample(i,j),smoothstep(0,blend,dist))
+			_raw.encode_u16((j*_nx+i)*2,roundi(h/_step))
+
+func wear_lane(a: Vector2, b: Vector2, half: float) -> void:
+	var edge := Rect2(a,Vector2.ZERO).expand(b).grow(half+7)
+	var lo := Vector2i(((edge.position-_origin)/_cell).floor())
+	var hi := Vector2i(((edge.end-_origin)/_cell).ceil())
+	for j in range(lo.y,hi.y+1):
+		for i in range(lo.x,hi.x+1):
+			var p := _origin+Vector2(i,j)*_cell
+			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p,a,b))-half
+			var k := j*_nx+i
+			if d < 6 and feature_at(p.x,p.y).y < 0.34:
+				_wear[k] = maxf(_wear.get(k,0.0),clampf(0.5-d/12.0,0,1))
+	var count := ceili(a.distance_to(b)/2)
+	for step in count+1:
+		var p := a.lerp(b,float(step)/count)
+		reserve_plot(Rect2(p,Vector2.ZERO).grow(half+2.1),true)
+		reserve_plot(Rect2(p,Vector2.ZERO).grow(half+0.12))
 
 func _sample(i: int, j: int) -> float:
 	return _raw.decode_u16((clampi(j, 0, _nz - 1) * _nx + clampi(i, 0, _nx - 1)) * 2) * _step
@@ -211,6 +249,7 @@ func prime(positions: Array[Vector3]) -> void:
 	_build_water()
 	var at := positions[0]
 	_show_ground(Vector2(at.x, at.z), SPLIT)
+	_outer_slopes()
 	for p in positions:
 		_ensure_solid(p, 1, 100)
 	_ensure_solid(at, SOLID_RING, 100)
@@ -368,7 +407,7 @@ func _tile_arrays(k: Vector3i) -> Array:
 			norms.append(Vector3(_sample(i - stride, j) - _sample(i + stride, j), span,
 				_sample(i, j - stride) - _sample(i, j + stride)).normalized())
 			var slope := Vector2(_sample(i + 2, j) - _sample(i - 2, j), _sample(i, j + 2) - _sample(i, j - 2)).length() / (_cell * 4.0)
-			cols.append(Color(_forest(slope, _sample(i, j)), 0, 0))
+			cols.append(Color(_forest(slope, _sample(i, j)), _wear.get(j*_nx+i,0.0), 0))
 	for z in CELLS:
 		for x in CELLS:
 			var a := z * side + x
@@ -512,6 +551,49 @@ func _road_material(cls: String) -> ShaderMaterial:
 		m.set_shader_parameter("ribbon",1 if cls == "main" else 2)
 		_road_mats[cls] = m
 	return _road_mats[cls]
+
+## Only the short east and west margins need a continuation. Join at the
+## outside sample and drop a skirt to cover transitions from coarser tiles.
+## The far folds have no collision and never enter the survey or map chart.
+func _outer_slopes() -> void:
+	var runs := [-1,0,22,65,130,230,390,590,870,1220]
+	for side: int in [-1,1]:
+		var edge_x := _origin.x if side<0 else survey_extent().end.x
+		for section in range(-4608,4608,768):
+			var points := PackedVector3Array()
+			var normals := PackedVector3Array()
+			var colors := PackedColorArray()
+			var indices := PackedInt32Array()
+			for row in 97:
+				var z := section+row*8.0
+				var h := height_at(edge_x,z)
+				for n in runs.size():
+					var offset: float = maxf(0,runs[n])
+					var noise := _noise.get_noise_2d(offset*0.021,z*0.028)
+					var rise := offset*(0.28+0.22*noise)+minf(offset,75)*0.17
+					var height := h+rise if n!=0 else h-90
+					var k := points.size()
+					points.append(Vector3(side*offset,height,row*8))
+					normals.append(Vector3(-side*0.3,1,noise*0.7).normalized())
+					colors.append(Color(0.91+noise*0.09,0,0))
+					if row>0 and n>0:
+						var prev := k-runs.size()
+						indices.append_array([prev-1,prev,k-1,prev,k,k-1])
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = points
+			arrays[Mesh.ARRAY_NORMAL] = normals
+			arrays[Mesh.ARRAY_COLOR] = colors
+			arrays[Mesh.ARRAY_INDEX] = indices
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			var slope := MeshInstance3D.new()
+			slope.mesh = mesh
+			slope.position = Vector3(edge_x,0,section)
+			slope.material_override = _material
+			slope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			slope.visibility_range_end = 3400
+			add_child(slope)
 
 func _add_walls() -> void:
 	var r := extent()
@@ -726,7 +808,7 @@ func _cleared(x: float, z: float) -> bool:
 ## Random placement that is the same on every visit: one chance per cell of a world grid.
 func _scatter(area: Rect2, cell: float, salt: int, each: Callable) -> void:
 	var rng := RandomNumberGenerator.new()
-	var inside := extent()
+	var inside := survey_extent()
 	for j in range(floori(area.position.y / cell), floori(area.end.y / cell)):
 		for i in range(floori(area.position.x / cell), floori(area.end.x / cell)):
 			rng.seed = hash(Vector3i(i, j, salt))
@@ -741,11 +823,17 @@ func _trees_in(area: Rect2) -> Array:
 	_scatter(area, TREE_CELL, 7, func(x: float, z: float, rng: RandomNumberGenerator):
 		# A few lone trees in the meadows.
 		var stand := _noise.get_noise_2d(x*0.26,z*0.26)
-		var cover := maxf(forest_at(x,z)*(0.91+stand*0.33),smoothstep(0.19,0.52,stand)*0.42)
+		var f := feature_at(x,z)
+		var forest := forest_at(x,z)
+		var wet := smoothstep(0.07,0.32,f.y)
+		var edge := smoothstep(0.1,0.49,stand+_noise.get_noise_2d(x*0.076,z*0.076)*0.67)
+		var cover := maxf(forest*(0.83+stand*0.38),maxf(edge*0.62,wet*(0.64+stand*0.48)))
 		if YARD.has_point(Vector2(x,z)) or rng.randf() > maxf(cover,0.006) or slope_at(x, z) > 1.1 or _cleared(x, z) or _on_feature(x, z, 3.0):
 			return
 		var pick := rng.randf()
 		var species := 0 if pick < 0.45+stand*0.17 else (1 if pick < 0.78 else (2 if pick < 0.95 else 3))
+		if species!=3 and pick < 0.53*(1-forest)+wet*0.43+stand*0.18:
+			species = 4
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.1, 2.1))
 		if not plot_at(Vector2(x,z)):
 			out.append([Transform3D(basis, Vector3(x, height_at(x, z) - 0.1, z)), species]))
@@ -762,7 +850,7 @@ func _tree_swap() -> float:
 	return TREE_FULL * (0.62 + _detail * 0.15)
 
 func _plan_trees(area: Rect2) -> Array:
-	var by_species: Array = [[], [], [], []]
+	var by_species: Array = [[], [], [], [], []]
 	for tree in _trees_in(area):
 		by_species[tree[1]].append(tree[0])
 	return _planned(by_species, area)
@@ -791,8 +879,8 @@ func _plan_grass(area: Rect2) -> Array:
 		if f.x > 0.54 or f.y > 0.52 or YARD.has_point(point) or plot_at(point,true):
 			return
 		var patch := _noise.get_noise_2d(x,z)
-		if f.y > 0.37:
-			patch += 0.11
+		var bank := smoothstep(0.12,0.39,f.y)
+		patch += bank*0.13
 		var pick := rng.randf()
 		if pick > (0.69+patch*0.58)*(0.52+_detail*0.24):
 			return
@@ -807,7 +895,7 @@ func _plan_grass(area: Rect2) -> Array:
 		var size := rng.randf_range(0.57,1.36)
 		if slope > 0.88 and pick > 0.085:
 			return
-		if pick < 0.021 or slope > 0.88:
+		if pick < 0.021+bank*0.074 or slope > 0.88:
 			kind = 5
 			size *= rng.randf_range(0.16,0.9) * (0.52 if forest<0.3 and f.y<0.32 else 1.0)
 		elif pick < 0.032 and forest > 0.6 and slope < 0.34:
@@ -815,7 +903,7 @@ func _plan_grass(area: Rect2) -> Array:
 		elif pick < 0.058 and forest > 0.6 and patch > 0 and not _cleared(x,z):
 			kind = 6
 			size *= 0.24
-		elif pick < 0.12 and patch > 0.015 and forest > 0.35:
+		elif pick < 0.12+0.07*bank and patch > 0.015 and (forest > 0.35 or bank>0.35):
 			kind = 2
 		elif pick < 0.18 and (forest > 0.4 or f.y > 0.32) and patch > -0.18:
 			kind = 1
@@ -830,7 +918,7 @@ func _plan_grass(area: Rect2) -> Array:
 			basis = Basis(axis.normalized(),basis.z.cross(axis).normalized(),basis.z)
 		var height := size
 		if kind == 0:
-			height *= clampf(0.87+patch-forest*0.23,0.36,1.4)
+			height *= clampf(0.79+patch-forest*0.23+0.25*bank,0.32,1.4)
 		basis = basis.scaled(Vector3(size,height,size))
 		groups[kind].append(Transform3D(basis,Vector3(x,y-0.025,z))))
 	return _planned(groups, area)

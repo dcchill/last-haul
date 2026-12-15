@@ -21,6 +21,7 @@ static var _ghosts: Dictionary = {}
 
 var _grid: MeshInstance3D
 var _grid_mat: ShaderMaterial
+var _measure := Label3D.new()
 var _foot: MeshInstance3D
 var _foot_mat: ShaderMaterial
 var _lines: MeshInstance3D
@@ -38,6 +39,12 @@ func _init() -> void:
 	_foot_mat.shader = FOOT_SHADER
 	_foot_mat.render_priority = 2
 	_foot = _quad(plane, _foot_mat)
+	_measure.font=UITheme.font()
+	_measure.font_size=28
+	_measure.outline_size=8
+	_measure.pixel_size=0.002
+	_measure.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	_foot.add_child(_measure)
 	_line_mat = StandardMaterial3D.new()
 	_line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_line_mat.vertex_color_use_as_albedo = true
@@ -117,6 +124,9 @@ func show_footprint(pose: Dictionary, color: Color) -> void:
 	_foot_mat.set_shader_parameter("quad_size", Vector2(maxf(4.0, (pose.size as Vector2).x * 2.0 + 1.0), maxf(4.0, (pose.size as Vector2).y * 2.0 + 1.0)))
 	_foot_mat.set_shader_parameter("clear_depth", float(pose.get("clear", 0.0)))
 	_foot_mat.set_shader_parameter("arrow", 1.0 if bool(pose.get("arrow", true)) else 0.0)
+	_measure.text="%.2f × %.2f m" % [pose.size.x,pose.size.y]
+	_measure.position=Vector3(pose.centre.x,0.07,pose.centre.y+pose.size.y*0.5)
+	_measure.modulate=color.lightened(0.35)
 	_foot.visible = true
 
 func hide_footprint() -> void:

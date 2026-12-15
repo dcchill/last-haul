@@ -47,7 +47,7 @@ static func used(tex: Texture2D) -> Rect2:
 ## A small preview for lists, in a fixed-size box.
 static func rect(id: String, box := Vector2(72, 36)) -> TextureRect:
 	var t := TextureRect.new()
-	t.texture = small(id)
+	t.texture = large(id)
 	t.custom_minimum_size = box
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

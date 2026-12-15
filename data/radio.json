@@ -1,0 +1,23 @@
+{
+  "profiles": {
+    "standard": {"pitch": 1.0, "low": 270, "high": 4200},
+    "synthetic": {"pitch": 0.92, "low": 220, "high": 3900},
+    "weak": {"pitch": 1.0, "low": 430, "high": 2700},
+    "encrypted": {"pitch": 0.96, "low": 340, "high": 3200},
+    "corporate": {"pitch": 1.0, "low": 150, "high": 5500}
+  },
+  "senders": {
+    "overseer": {"name":"OVERSEER", "faction":"Eidolon Security", "channel":"B03 / 146.85", "profile":"synthetic", "quality":0.91, "encrypted":true, "spacing":8}
+  },
+  "events": {
+    "watch": {"sender":"overseer","priority":50,"cooldown":3600,"audio":"res://assets/audio/field/watch.wav","text":"Unregistered presence. You are being monitored."},
+    "perimeter": {"sender":"overseer","priority":80,"interrupt":true,"cooldown":3600,"audio":"res://assets/audio/field/perimeter.wav","text":"Perimeter breached. Security response authorized."},
+    "challenge": {"sender":"overseer","priority":80,"interrupt":true,"cooldown":3600,"audio":"res://assets/audio/field/challenge.wav","text":"Hostile intent confirmed. Engaging."},
+    "strike": {"sender":"overseer","priority":80,"interrupt":true,"cooldown":3600,"audio":"res://assets/audio/field/strike.wav","text":"Hostile action registered. Responding."},
+    "breach": {"sender":"overseer","priority":80,"interrupt":true,"cooldown":3600,"audio":"res://assets/audio/field/breach.wav","text":"Unregistered presence inside the perimeter. Engaging."},
+    "glass": {"sender":"overseer","priority":30,"range":300,"cooldown":120,"audio":"res://assets/audio/field/glass.wav","text":"Your observation has been noted."},
+    "lost": {"sender":"overseer","priority":20,"range":145,"cooldown":100,"audio":"res://assets/audio/field/lost.wav","text":"Visual contact interrupted."},
+    "fault": {"sender":"overseer","priority":40,"range":90,"cooldown":75,"audio":"res://assets/audio/field/fault.wav","text":"Frame fault. Switching to manual assist."},
+    "withdraw": {"sender":"overseer","priority":90,"interrupt":true,"cooldown":40,"audio":"res://assets/audio/field/withdraw.wav","text":"Emergency withdrawal. Maintain perimeter."}
+  }
+}

@@ -46,7 +46,7 @@ void fragment() {
 		float transom = smoothstep(.01,.044,min(cell_uv.x,1.-cell_uv.x));
 		float spread = smoothstep(.07,.61,cell_uv.y) * (1.-smoothstep(.81,.92,cell_uv.y));
 		float luminaire = 1.-smoothstep(.012,.042+fwidth(back.y)*.13,abs(cell_uv.y-.714));
-		EMISSION = room_light * (.041+.48*step(.39,duty))*transom*(spread*.81+luminaire*.93)*(.86+.24*run)*(1.-.72*grazing);
+		EMISSION = room_light * (.019+.47*step(.72,duty))*transom*(spread*.81+luminaire*.93)*(.86+.24*run)*(1.-.72*grazing);
 	} else if(finish==3) {
 		float chip = smoothstep(.68,.76,n*.62+run*.34+rib*.19);
 		ALBEDO = mix(paint*(.62+.62*n+.23*run),vec3(.095,.089,.08),chip);
@@ -56,4 +56,10 @@ void fragment() {
 		vec3 bevel = normalize(vec3(axis.z+.0001,0.,-axis.x));
 		NORMAL = normalize(NORMAL+mat3(VIEW_MATRIX*MODEL_MATRIX)*bevel*lip*.41);
 	}
+	// Trapped meltwater drags dirt down the vertical folds of the skin.
+	float streak = texture(grain,uv*vec2(1.51,.082)+world.xz*.017).r;
+	float wet = smoothstep(.41,.73,1.-streak*.66-run*.31+.16*(1.-smoothstep(.0,.063,edge.x)));
+	wet *= (1.-abs(axis.y))*smoothstep(.19,.66,n*.36+run*.24+fract(uv.y/cell.y)*.36);
+	ALBEDO *= vec3(1.)-wet*vec3(.39,.47,.51);
+	ROUGHNESS = mix(ROUGHNESS,.73,wet*.67);
 }

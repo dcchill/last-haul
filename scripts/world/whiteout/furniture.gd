@@ -68,17 +68,30 @@ static func model(kind: String, role: String, title: String, seed: int, index: i
 			return "shelf_"+stock(role,title)+"_"+str((seed+index)%3)
 	return kind
 
+# Select by the original fitting position. The empty bay, missing number
+# plate and displaced contents must agree even after a streaming reload.
+static func stripped(kind: String, xf: Transform3D) -> int:
+	var roll := posmod(hash(xf.origin),100)
+	match kind:
+		"locker": return roll%3 if roll<69 else -1
+		"desk": return roll%2 if roll<58 else -1
+		"shelf_metal": return 0 if roll<94 else -1
+		"bookshelf": return 0 if roll<78 else -1
+		"bed_single": return 0 if roll<52 else -1
+	return -1
+
 static func entry(key: String) -> Dictionary:
 	if not cache.has(key):
 		var f := new()
 		var parts := key.split("_")
+		var missing := int(parts[2]) if parts.size()==3 and parts[0] in ["desk","locker"] else -1
 		match parts[0]:
-			"desk": f._desk(parts[1]=="steel")
-			"locker": f._locker(int(parts[1]))
-			"shelf": f._shelf(parts[1],int(parts[2]))
-			"cot": f._cot(int(parts[1]))
-			"bookcase": f._bookcase(int(parts[1]))
-			"transfer": f._transfer_bench()
+			"desk": f._desk(parts[1]=="steel",missing)
+			"locker": f._locker(int(parts[1]),missing)
+			"shelf": f._shelf(parts[1],int(parts[2]),parts.size()>3)
+			"cot": f._cot(int(parts[1]),parts.size()>2)
+			"bookcase": f._bookcase(int(parts[1]),parts.size()>2)
+			"transfer": f._transfer_bench(parts[1]=="open")
 			"writing": f._writing()
 			"index": f._index()
 			"handover": f._handover()
@@ -90,7 +103,7 @@ static func entry(key: String) -> Dictionary:
 		cache[key] = {"mesh":mesh,"cols":f.boxes,"info":{"surface":"metal"}}
 	return cache[key]
 
-func _desk(steel: bool) -> void:
+func _desk(steel: bool, missing: int) -> void:
 	var paint := SLATE if steel else PAINT
 	# Rolled front lip, plywood edge and two bolted rails underneath.
 	m.box(paint,Vector3(0,.716,0),Vector3(1.38,.041,.673),.006)
@@ -102,10 +115,21 @@ func _desk(steel: bool) -> void:
 		m.box(DARK,Vector3(-.213,.681,s*.27),Vector3(.847,.047,.041))
 	m.box(paint,Vector3(-.641,.17,0),Vector3(.047,.041,.523))
 	m.box(DARK,Vector3(.447,.053,0),Vector3(.398,.106,.535))
-	m.box(paint,Vector3(.447,.388,-.011),Vector3(.441,.61,.605),.009)
-	m.box(DARK,Vector3(.447,.39,.294),Vector3(.417,.598,.013))
+	if missing<0:
+		m.box(paint,Vector3(.447,.388,-.011),Vector3(.441,.61,.605),.009)
+		m.box(DARK,Vector3(.447,.39,.294),Vector3(.417,.598,.013))
+	else:
+		m.box(DARK,Vector3(.447,.388,-.299),Vector3(.426,.606,.027))
+		for side in [-1,1]:
+			m.box(paint,Vector3(.447+side*.212,.388,-.011),Vector3(.017,.61,.605),.004)
 	for i in 3:
 		var at := Vector3(.447,.582-i*.195,.308)
+		if missing>=0:
+			m.box(DARK,at+Vector3(0,-.095,-.311),Vector3(.411,.012,.592))
+			if i==missing:
+				for side in [-1,1]:
+					m.box(TRIM,at+Vector3(.194*side,-.049,-.249),Vector3(.021,.018,.501))
+				continue
 		m.box(paint,at,Vector3(.409,.187,.024),.005)
 		m.box(DARK,at+Vector3(0,-.026,.014),Vector3(.121,.049,.006))
 		m.box(PAGE,at+Vector3(0,-.026,.018),Vector3(.111,.037,.004))
@@ -117,14 +141,30 @@ func _desk(steel: bool) -> void:
 	m.cyl(DARK,Vector3(-.58,.767,-.264),.029,.005,14)
 	m.box(TRIM if steel else "pbr_wood_pine",Vector3(-.214,.743,.349),Vector3(.32,.003,.002))
 
-func _locker(variant: int) -> void:
+func _locker(variant: int, missing: int) -> void:
 	var paint: String = [PAINT,SLATE,"pbr_metal_painted_grey@aged"][variant]
 	m.box(DARK,Vector3(0,.048,0),Vector3(1.21,.096,.447))
-	m.box(paint,Vector3(0,.959,-.026),Vector3(1.26,1.741,.446),.008)
-	m.box(DARK,Vector3(0,.955,.203),Vector3(1.247,1.714,.023))
+	if missing<0:
+		m.box(paint,Vector3(0,.959,-.026),Vector3(1.26,1.741,.446),.008)
+		m.box(DARK,Vector3(0,.955,.203),Vector3(1.247,1.714,.023))
+	else:
+		m.box(DARK,Vector3(0,.959,-.237),Vector3(1.26,1.741,.024))
+		m.box(paint,Vector3(0,.101,-.014),Vector3(1.26,.016,.46))
+		for j in 4:
+			m.box(paint,Vector3((j-1.5)*.416,.959,-.006),Vector3(.014,1.73,.444))
 	m.box(paint,Vector3(0,1.827,0),Vector3(1.278,.026,.504),.005)
 	for j in 3:
 		var x := (j-1)*.416
+		if j==missing:
+			# Bare coat rail, torn hinge tabs and a forgotten envelope.
+			m.box(paint,Vector3(x,1.53,-.013),Vector3(.406,.021,.426))
+			m.cyl(TRIM,Vector3(x,1.446,-.048),.013,.402,10,Vector3.RIGHT)
+			for y in [.244,.951,1.621]:
+				m.box(TRIM,Vector3(x-.188,y,.215),Vector3(.04,.083,.012),0,Vector3(0,16,0))
+				m.cyl(DARK,Vector3(x-.181,y,.222),.006,.01,6,Vector3.BACK)
+			m.box(KRAFT,Vector3(x,.118,.027),Vector3(.246,.018,.169),0,Vector3(0,22,0))
+			m.box(TRIM,Vector3(x+.196,.931,.199),Vector3(.027,.109,.035))
+			continue
 		var skin := BONE if variant==1 and j==0 else paint
 		m.box(skin,Vector3(x,.957,.227),Vector3(.409,1.699,.024),.005)
 		for y in [.281,1.591]:
@@ -148,7 +188,7 @@ func _locker(variant: int) -> void:
 		for k in 3:
 			m.box(TRIM,Vector3(x-.113+.067*k,.131+.017*((k+j)%3),.241),Vector3(.04-.011*k,.004,.002),0,Vector3(0,0,6*k-9))
 
-func _shelf(stock_kind: String, variant: int) -> void:
+func _shelf(stock_kind: String, variant: int, raided: bool) -> void:
 	# Perforated angle posts, crossed straps and folded shelf edges.
 	for s in [-1,1]:
 		for t in [-1,1]:
@@ -169,12 +209,38 @@ func _shelf(stock_kind: String, variant: int) -> void:
 			continue
 		for col in 4:
 			var slot := (row*7+col*3+variant*5)%11
+			if raided and row in [1,2]:
+				# The easy-to-reach rows were picked first. One split
+				# shipping carton still carries the inventory label.
+				if row==1+variant%2 and col==1+variant%2:
+					m.push_at(Vector3((col-1.5)*.45,y,.015),Vector3(0,9-variant*9,0))
+					carton(m,paper,.69,6 if stock_kind=="clinic" else 5)
+					m.pop()
+				continue
 			if slot in [1,4,7,9] or (row==3 and slot<6):
 				continue
 			var x := (col-1.5)*.45
 			m.push_at(Vector3(x,y,-.026+.018*(slot%4)),Vector3(0,(slot%3-1)*5,0))
 			_load(stock_kind,slot)
 			m.pop()
+
+# Open corrugated stock box. The cut seal follows the folded front flap.
+static func carton(kit: MeshKit, ink: Paper, scale: float, label: int) -> void:
+	kit.push_at(Vector3.ZERO,Vector3.ZERO,Vector3.ONE*scale)
+	kit.box("pbr_paper_kraft@aged",Vector3(0,.007,0),Vector3(.48,.014,.36))
+	for s in [-1,1]:
+		kit.box(KRAFT,Vector3(s*.235,.154,0),Vector3(.01,.308,.36))
+		kit.box(KRAFT,Vector3(0,.154,s*.175),Vector3(.46,.308,.01))
+		kit.push_at(Vector3(s*.235,.306,0),Vector3(0,0,-s*(34+label*3)))
+		kit.box("pbr_paper_kraft@aged",Vector3(0,.089,0),Vector3(.008,.18,.344))
+		kit.pop()
+		kit.push_at(Vector3(0,.306,s*.175),Vector3(s*(103 if s>0 else 46),0,0))
+		kit.box(KRAFT,Vector3(0,.089,0),Vector3(.453,.18,.008))
+		kit.box("pbr_paper_kraft@aged",Vector3(.063,.089,.005*s),Vector3(.057,.18,.003))
+		kit.pop()
+	kit.box("pbr_paper_kraft@aged",Vector3(.063,.154,.182),Vector3(.057,.308,.003))
+	ink.sheet(kit.xform,Vector3(-.09,.14,.185),Vector2(.196,.092),12,label)
+	kit.pop()
 
 func _load(category: String, slot: int) -> void:
 	if category=="linen":
@@ -218,7 +284,7 @@ func _load(category: String, slot: int) -> void:
 	var tag: int = {"food":slot%3,"clinic":6,"archive":7}.get(category,5)
 	paper.sheet(m.xform,Vector3(-.058,h*.35,.195),Vector2(.177,.08),12,tag)
 
-func _bookcase(variant: int) -> void:
+func _bookcase(variant: int, raided: bool) -> void:
 	# Adjustable shelves sit on pegs inside a rebated back. Keep the
 	# binders in order, with gaps where someone pulled a file.
 	var veneer := OAK if variant>=2 else "pbr_wood_dark"
@@ -235,6 +301,11 @@ func _bookcase(variant: int) -> void:
 			break
 		var seed := row*7+variant*3
 		var side := 1 if seed%2 else -1
+		if raided and row in [1,2,3]:
+			if row!=2:
+				for j in range(1+seed%3):
+					m.box(KRAFT,Vector3(side*.27,y+.026+j*.052,.046),Vector3(.29,.052,.216),.003,Vector3(0,side*(9+j*4),0))
+			continue
 		if variant<2 and seed%3!=1:
 			for j in (6+seed%7):
 				if j==seed%8+2:
@@ -266,26 +337,54 @@ func _spine(at: Vector3, label: int) -> void:
 	var xf := m.xform*Transform3D(Basis(Vector3.BACK,PI*.5),at)
 	paper.sheet(xf,Vector3.ZERO,Vector2(.102,.045),13,label%8)
 
-func _transfer_bench() -> void:
+func _transfer_bench(open: bool) -> void:
 	# Open dispatch bench. A docket, handled transit box and roll of
 	# sealing tape occupy the counter between the inspection stations.
 	boxes.append([Vector3(0,.48,0),Vector3(2.4,.96,.8)])
 	m.box(DARK,Vector3(0,.072,-.014),Vector3(2.28,.144,.692),.008)
-	m.box(BONE,Vector3(0,.517,-.014),Vector3(2.345,.784,.749),.014)
+	if open:
+		m.box(DARK,Vector3(0,.517,-.373),Vector3(2.32,.784,.03))
+		for j in 5:
+			m.box(BONE,Vector3((j-2)*.579,.517,-.014),Vector3(.026,.784,.749),.006)
+	else:
+		m.box(BONE,Vector3(0,.517,-.014),Vector3(2.345,.784,.749),.014)
 	m.box(TRIM,Vector3(0,.926,0),Vector3(2.4,.068,.798),.011)
 	m.box(TRIM,Vector3(0,.999,-.383),Vector3(2.4,.101,.028),.006)
 	for j in 4:
 		var p := Vector3((j-1.5)*.579,.517,.365)
-		m.box(DARK,p,Vector3(.579,.739,.018))
+		if not open:
+			m.box(DARK,p,Vector3(.579,.739,.018))
 		for i in 3:
 			var drawer := p+Vector3(0,.244-i*.244,.015)
+			if open and ((j==2 and i==0) or (j==3 and i==1)):
+				for side in [-1,1]:
+					m.box(TRIM,drawer+Vector3(.267*side,-.046,-.32),Vector3(.019,.043,.618))
+					m.box(DARK,drawer+Vector3(0,.116*side,-.37),Vector3(.56,.012,.739))
+				continue
 			m.box(BONE,drawer,Vector3(.573,.237,.021),.005)
 			m.box(TRIM,drawer+Vector3(0,.057,.017),Vector3(.306,.031,.023),.004)
 			m.box(DARK,drawer+Vector3(0,.043,.016),Vector3(.271,.014,.02))
 	m.push_at(Vector3(-.569,.96,-.062),Vector3(0,6,0))
-	m.box(SLATE,Vector3(0,.152,0),Vector3(.641,.304,.442),.024)
-	m.box(DARK,Vector3(0,.284,0),Vector3(.657,.024,.45),.006)
-	m.box(SLATE,Vector3(0,.327,0),Vector3(.663,.068,.456),.014)
+	if open:
+		# Empty transit case, gasket and cut foam. The lid pivots on
+		# the rear pin without hanging over the back of the worktop.
+		m.box(SLATE,Vector3(0,.034,.041),Vector3(.641,.068,.36),.014)
+		m.box(BLACK,Vector3(0,.076,.041),Vector3(.603,.022,.32))
+		for s in [-1,1]:
+			m.box(SLATE,Vector3(0,.167,.041+s*.169),Vector3(.641,.248,.022),.005)
+			m.box(SLATE,Vector3(s*.309,.167,.041),Vector3(.023,.248,.32),.005)
+			m.box(DARK,Vector3(.185*s,.142,.041),Vector3(.041,.117,.316))
+		m.cyl(TRIM,Vector3(0,.286,-.139),.016,.559,12,Vector3.RIGHT)
+		m.push_at(Vector3(0,.286,-.139),Vector3(-97,0,0))
+		m.box(SLATE,Vector3(0,.033,.181),Vector3(.663,.066,.364),.014)
+		m.box(BLACK,Vector3(0,-.004,.181),Vector3(.616,.014,.325),.005)
+		for i in 6:
+			m.box(DARK,Vector3(0,-.016,.062+i*.046),Vector3(.581,.018,.033),.006)
+		m.pop()
+	else:
+		m.box(SLATE,Vector3(0,.152,0),Vector3(.641,.304,.442),.024)
+		m.box(DARK,Vector3(0,.284,0),Vector3(.657,.024,.45),.006)
+		m.box(SLATE,Vector3(0,.327,0),Vector3(.663,.068,.456),.014)
 	for s in [-1,1]:
 		m.box(TRIM,Vector3(s*.244,.268,.227),Vector3(.049,.104,.02),.004)
 		m.box(DARK,Vector3(s*.244,.244,.239),Vector3(.036,.067,.014),.002)
@@ -298,7 +397,7 @@ func _transfer_bench() -> void:
 	m.cyl(PAGE,Vector3(.647,1.014,-.078),.041,.003,20)
 	m.cyl(DARK,Vector3(.647,1.016,-.078),.035,.002,20)
 
-func _cot(variant: int) -> void:
+func _cot(variant: int, searched: bool) -> void:
 	# Tubular institutional frame, webbing below the mattress and a
 	# washable cover. Some beds have been stripped for the last transfer.
 	var frame := PAINT if variant%2 else BONE
@@ -322,6 +421,22 @@ func _cot(variant: int) -> void:
 	m.box("pbr_fabric_white",Vector3(0,.489,0),Vector3(.928,.203,1.92),.053)
 	for y in [.435,.552]:
 		m.box("pbr_fabric_tan",Vector3(0,y,0),Vector3(.934,.011,1.922),.005)
+	if searched:
+		# Pillow shoved aside and covers bunched at the foot. Keep both
+		# within the frame so the shared aisle still reads at a glance.
+		var side := 1 if variant%2 else -1
+		m.push_at(Vector3(.09*side,.59,-.46),Vector3(0,side*32,0))
+		_quilt("pbr_fabric_white",.623,.357,.143,variant)
+		m.pop()
+		if variant%3==0:
+			return
+		m.push_at(Vector3(-side*.024,.59,.49),Vector3(0,-side*13,0))
+		_quilt(color,.756,.599,.174,variant)
+		m.pop()
+		m.push_at(Vector3(side*.056,.684,.41),Vector3(0,side*21,0))
+		_quilt(color,.71,.294,.132,variant+2)
+		m.pop()
+		return
 	if variant!=4:
 		m.push_at(Vector3((variant-2)*.031,.59,-.698),Vector3(0,(variant-2)*4,0))
 		_quilt("pbr_fabric_white",.682,.39,.133,variant)

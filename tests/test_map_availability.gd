@@ -50,11 +50,11 @@ func test_hub_recovers_stale_selection_and_rejects_frozen_deployment() -> void:
 	picker.get_child(2).pressed.emit()
 	t.eq(hub.conditions.zone, "whiteout", "Whiteout has its own operations briefing")
 	t.eq(hub.conditions.deadline, 3000, "Whiteout has a 50 minute limit")
-	t.eq(hub.ops_box.get_child(-1).text, "Deploy to Whiteout", "Whiteout deployment action")
+	t.eq(hub.ops_box.find_child("Deploy",true,false).text, "Deploy to Whiteout", "Whiteout deployment action")
 	picker = hub.ops_box.get_child(0).get_child(0).get_child(1)
 	picker.get_child(1).pressed.emit()
 	t.eq(hub.conditions.zone, "woodlands", "choosing Woodlands prepares its deployment")
-	var deploy: Button = hub.ops_box.get_child(hub.ops_box.get_child_count() - 1)
+	var deploy: Button = hub.ops_box.find_child("Deploy",true,false)
 	t.eq(deploy.text, "Deploy to the Woodlands", "the deploy button reflects the selected zone")
 	var previous_main := Game.main
 	var recorder := ScreenRecorder.new()

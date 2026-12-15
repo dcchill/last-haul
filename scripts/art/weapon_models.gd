@@ -102,12 +102,18 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	# The M4 shares slot metadata and animation pivots with the M16.
 	# Its replacement meshes come from a single scene, even with both factory parts fitted.
 	var checkpoint: Node
+	# Only the paired Collector cosmetics change the underlying Galil artwork.
+	# Keep the normal module metadata, pivots and loose item previews in either case.
+	var ace: bool = s.id == "rifle_galil" and s.parts.has("handguard") and s.parts.has("stock") \
+			and s.parts.handguard.id == "part_galil_handguard_modern" and s.parts.stock.id == "part_galil_stock_modern"
 	for u in use:
 		var scene: Node
 		if _uses_checkpoint(u[3], u[1], s.id):
 			if not checkpoint:
 				checkpoint = _scene(CHECKPOINT_ART).instantiate()
 			scene = checkpoint
+		elif ace and u[3] == "galil" and u[1] in ["receiver", "barrel_long"]:
+			scene = _scene(MODULE_DIR % [u[3], u[1]] + "_ace.glb").instantiate()
 		else:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + ".glb").instantiate()
 		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
@@ -133,6 +139,8 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 			m.name = "Mesh"
 			m.mesh = src.mesh
 			m.transform = Transform3D(xf.basis, at + xf.origin - holder.position)
+			if s.id == "rifle_m4_carbine" and u[1] == "carry_handle":
+				_checkpoint_handle(m, node_name)
 			_finish(m, String(u[4]) if u.size() > 4 else "")
 			_clear_glass(m, String(u[0].get("see_through", "")))
 			_open_tube(m, u[0].get("open_tube", []))
@@ -248,6 +256,26 @@ static func _sources(scene: Node, nodes) -> Array:
 		if src != null:
 			out.append(src)
 	return out
+
+## The shared handle has its own UV layout. Tint its trim maps to match
+## Checkpoint graphite while keeping the stamped detail and worn edges.
+static var _handle_materials := {}
+
+static func _checkpoint_handle(m: MeshInstance3D, node_name: String) -> void:
+	for i in m.mesh.get_surface_count():
+		var source := m.mesh.surface_get_material(i) as StandardMaterial3D
+		var key := [source, node_name]
+		if not _handle_materials.has(key):
+			var mat := source.duplicate() as StandardMaterial3D
+			mat.resource_name = "CheckpointHandle"
+			if node_name == "RearAperture" or source.resource_name == "Polymer":
+				mat.albedo_color = Color("d2dce6")
+			else:
+				mat.albedo_color = Color("717e93")
+			mat.metallic = 0.55
+			mat.normal_scale = 0.65
+			_handle_materials[key] = mat
+		m.set_surface_override_material(i, _handle_materials[key])
 
 const FINISH_PATH := "res://assets/weapons/attachments/shared_materials/%s.tres"
 ## Material names that take a finish; rubber, optics, steel and wood keep their own.

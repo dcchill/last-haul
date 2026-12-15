@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woodlands · Field survey</title>
+<style>
+*{box-sizing:border-box}body{margin:3vw auto;padding:0 3vw;max-width:1320px;background:#17211e;color:#ede5cf;font:16px/1.55 system-ui,sans-serif}
+h1,h2{font:normal 2.3rem Georgia,serif;margin:.4em 0}h2{font-size:1.6rem}header,nav{display:flex;align-items:baseline;gap:1em;flex-wrap:wrap}header{justify-content:space-between}a,small{color:#b9d5c0}
+button{background:#253832;color:inherit;border:1px solid #708579;padding:.6em 1em;cursor:pointer}button[aria-pressed=true]{background:#e4d9b9;color:#17211e}
+svg,figure img{width:100%;display:block}svg{margin-top:1.3em;background:#252d28}svg text{fill:#fffbeb;font:600 14px system-ui;paint-order:stroke;stroke:#101912;stroke-width:4;stroke-linejoin:round}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #4a584e;text-align:left;padding:.6em .4em;vertical-align:top}td:first-child{width:18%}td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+figure{margin:0}section{display:grid;grid-template-columns:1fr 1fr;gap:1em}figcaption{margin:.45em 0 1em;color:#c5cdbe}
+@media(max-width:700px){section{grid-template-columns:1fr}table{font-size:13px}}
+</style>
+<header><h1>Woodlands &nbsp; / &nbsp; The working valley</h1><a href="../newplan.png">Original 1075 × 1682 survey markup</a></header>
+<nav aria-label="Map layer" id="layers"></nav>
+<svg role="img" aria-label="North-up playable boundary, building centres and four insertions" viewBox="32 403 1020 642" xmlns="http://www.w3.org/2000/svg">
+<image id="base" href="../newplan.png" width="1075" height="1682"/>
+<rect x="56.31" y="427.36" width="974.56" height="589.52" fill="none" stroke="#ffe6b0" stroke-width="2" stroke-dasharray="6 4"/>
+<g id="marks"></g><g fill="white"><path d="M84 458l-7 21 7-4 7 4z"/><text x="78" y="451">N</text>
+<path d="M891 978v6h98.6v-6h-3v3H894v-3z"/><text x="921" y="974">1 km</text></g>
+</svg>
+<small>Crosshairs show building centres. Triangles mark retained insertions. The dashed line follows the playable side of the red stroke. The FIELD OS layers show roads, streams and recorded discoveries at the same scale.</small>
+<p>The north and south ridges drain into the existing cove channels. The road loop stays on the valley shelves, with short service branches into the working sites. The mill occupies the dry west bank and the relay follows a spur up the southwest rise. Civilian storefronts, a stopped timber line and a temporary intake ward show different stages of abandonment.</p>
+<p>The chart occupies pixels [50,1036) × [50,1647). East is +X and south is +Z. Convert pixels with X = −4500 + (u − 50) × 10000 / 986 and Z = −7000 + (v − 50) × 16200 / 1597. The inner red edge is rounded inward to survey samples. The marks describe districts, with no specified floor areas. The unkeyed tan square and out-of-bounds red cross receive no new meanings.</p>
+<table><thead><tr><th>Survey mark</th><th>Centre X, Z (m)</th><th>Construction and route</th></tr></thead><tbody id="brief"></tbody></table>
+<h2>Ground survey</h2><nav aria-label="Viewpoint" id="gallery"></nav><br><section id="shots"></section>
+<p><a href="README.md">Routes and measurements</a> · <a href="sites/street_chart.jpg">Town chart</a> · <a href="sites/north_gate.jpg">North road</a> · <a href="sites/east_gate.jpg">East road</a> · <a href="sites/south_gate.jpg">South road</a> · <a href="sites/west_edge.jpg">West slope</a></p>
+<script>
+const sites=[
+['Eidolon bunker',-2432,-252,-155,-48,'A later concrete shelter cuts into the slope west of Road 34. Flared retaining walls lead into the recessed equipment vault. An open steel leaf, filter line and transfer desk mark the end of a shift.'],
+['Relay Station',-2124,2444,49,-28,'Utility crews serviced the high lattice mast from the south loop. A low equipment house shelters the patch racks. Cable runs, service access and weathered footings explain the isolated installation.'],
+['Industrial Sawmill',544,424,-157,64,'A timber crew fed the open mill from the south haul road. The trussed roof and high dust collector stand over a stopped roller line. Follow the stock lanes or pass through the hall to the creek.'],
+['Quarantine Zone',2016,0,-74,-69,'A temporary HELIX intake site occupies the open meadow off the eastern loop. A ribbed fabric ward, equipment stores and a broken queue distinguish patient and service routes.'],
+['Small Town',3104,-576,58,-56,'A rural trading street occupies the shelf above the south road. A covered market, service bays, water supply and smaller homes frame a public way and quieter yards. The original western Main Street remains open.']]
+const marks=document.querySelector('#marks')
+for(const [name,x,z,dx=0,dy=0,story] of sites.concat([[-2908,-2068],[1708,-2700],[2328,2184],[-3112,1424]].map(([x,z])=>['',x,z]))){
+ const u=50+(x+4500)*.0986,v=50+(z+7000)*1597/16200
+ marks.innerHTML+='<g transform="translate('+u+' '+v+')"><path stroke="#101910" stroke-width="4" fill="none" d="'+(name?'M-9 0h18M0 -9v18':'M0 -7l7 13h-14z')+'"/><path stroke="#fff6d6" stroke-width="2" fill="none" d="'+(name?'M-9 0h18M0 -9v18M0 0L'+dx+' '+dy:'M0 -7l7 13h-14z')+'"/><text x="'+dx+'" y="'+(dy-5)+'">'+name+'</text></g>'
+ if(name)document.querySelector('#brief').innerHTML+='<tr><td>'+name+'</td><td>'+x+', '+z+'</td><td>'+story+'</td></tr>'
+}
+function tabs(id,choices,change){
+ const nav=document.getElementById(id)
+ for(const [key,val] of Object.entries(choices)){
+  const b=document.createElement('button')
+  b.textContent=key
+  b.onclick=()=>{for(const t of nav.children)t.setAttribute('aria-pressed',t===b);change(val)}
+  nav.appendChild(b)
+ }
+ nav.firstChild.click()
+}
+tabs('layers',{'Reference':'../newplan.png','FIELD OS · Relief':'sites/relief.jpg','FIELD OS · Aerial':'sites/satellite.jpg','Before · Godot':'before/overhead.jpg','After · Godot':'after/overhead.jpg','Survey relief':'../../../assets/terrain/woodlands_map.png'},path=>{
+ const ref=path.startsWith('../new'),survey=path.includes('assets'),field=path.startsWith('sites')
+ const a=document.querySelector('#base')
+ const width=ref?1075:survey?986:field?974.56*1600/1388.41:1048.23
+ const height=ref?1682:survey?1597:field?589.52*900/840:589.52
+ const x=ref?0:survey?50:543.59-width/2
+ const y=ref?0:survey?50:722.12-height/2
+ for(const [key,val] of Object.entries({href:path,preserveAspectRatio:'none',x,y,width,height}))a.setAttribute(key,val)
+ marks.style.display=field?'none':''
+})
+tabs('gallery',{'Bunker':'bunker','Relay':'relay','Mill':'mill','Intake':'quarantine','Town':'town','Stream':'creek','Haul road':'turnoff','Northwest':'pine','Northeast':'north','Southeast':'east','Southwest':'south','Deployment':'deployment'},key=>{
+ const inside={bunker:'vault',relay:'exchange',mill:'line',quarantine:'ward',town:'market'}[key]
+ const pairs=[['before',key,'Before'],['after',key,'After']]
+ if(inside){
+  const [live,close,extra]={bunker:['eidolon_bunker','portal'],relay:['relay_station','receiver','lattice'],mill:['industrial_sawmill','bay','landing'],quarantine:['quarantine_zone','intake'],town:['small_town','arcade','workshop']}[key]
+  pairs.push(['live',live+'_approach','Player approach'],['live',live+'_entered','Across the threshold'],['inside',inside,'Inside'],['dusk',inside,'Late light'],['sites',close,'Entrance detail'])
+  if(extra)pairs.push(['sites',extra,{lattice:'Last bend',landing:'The timber crossing',workshop:'Service bay'}[extra]])
+  pairs.push(['torch',inside,'Flashlight at 22:00'],['fog',key,'Dense fog · screen effects off'],['fog',inside,'Interior · screen effects off'])
+ }
+ if(key==='creek')pairs.push(['sites','bridge','From the bank'],['sites','landing','Deck and east yard'])
+ if(key==='town')pairs.push(['sites','street_east','Service road'],['sites','street_chart','FIELD OS'],['street','east_end','1080p Low · start of walk'],['street','forecourt','Passing the garage'],['street','west_end','West of the market'])
+ if(key==='deployment')pairs.push(['live',key,'Live raid · High'],['street',key,'Live raid · 1080p Low'],['dusk',key,'Dusk'],['torch',key,'Night'])
+ document.querySelector('#shots').innerHTML=pairs.map(([dir,k,title])=>'<figure><a href="'+dir+'/'+k+'.jpg"><img alt="'+k+' '+title+'" src="'+dir+'/'+k+'.jpg"></a><figcaption>'+title+'</figcaption></figure>').join('')
+})
+</script></html>

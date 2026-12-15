@@ -7,11 +7,17 @@ signal settings_changed
 const SETTINGS_PATH := "user://settings.cfg"
 
 var settings := {
+	"ui_reduce_motion": false,
+	"ui_scanlines": true,
+	"ui_distortion": true,
+	"ui_quality": 2,
 	"mouse_sensitivity": 0.12,
 	"fov": 80.0,
 	"master_volume": 0.8,
 	"sfx_volume": 1.0,
 	"ambience_volume": 0.8,
+	"radio_volume": 0.85,
+	"radio_subtitles": true,
 	"head_bob": true,
 	# Physical free-aim (data/handling.json): preset is traditional | hybrid | immersive; the rest scale it.
 	"aim_preset": "hybrid",
@@ -76,6 +82,7 @@ const ACTIONS := {
 	"post_fx": [KEY_F8], "low_ready": [KEY_COMMA], "aim_debug": [KEY_F6],
 	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J], "weapon_device": [KEY_P],
 	"hold_breath": [KEY_SHIFT], "free_aim": [KEY_ALT],
+	"survey_glasses": [KEY_PERIOD],
 	# Bunker build mode (BuildMode). B was taken by dive, so building uses U and keys that do nothing in the safe bunker.
 	"build_toggle": [KEY_U], "build_catalog": [KEY_TAB], "build_grid": [KEY_Y], "build_surface_snap": [KEY_K],
 	"build_relocate": [KEY_R], "build_manage": [KEY_E], "build_dismantle": [KEY_DELETE], "build_reset": [KEY_BACKSPACE],

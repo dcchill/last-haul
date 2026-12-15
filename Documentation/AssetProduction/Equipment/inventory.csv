@@ -88,14 +88,16 @@ assets/weapons/attachments/vektor_m45/extended_handguard.glb,part_vektor_handgua
 assets/weapons/attachments/vektor_m45/reinforced_tactical_stock.glb,part_vektor_stock_reinforced,4120,7,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Olive | Attachment | Rubber | Attachment | Anodized | Attachment | Composite,vektor_m45_albedo.png | vektor_m45_orm.png | vektor_m45_normal.png
 assets/weapons/attachments/vektor_m45/skeleton_stock.glb,part_vektor_stock_skeleton,3638,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Composite | Attachment | Rubber | Attachment | Anodized,vektor_m45_albedo.png | vektor_m45_orm.png | vektor_m45_normal.png
 assets/weapons/coachgun/coachgun.glb,,23392,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,qt_sawedoff_mat,qt_sawedoff_palette
-assets/weapons/galil/barrel_long.glb,part_galil_barrel_long,5736,6,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,galil_albedo.png | galil_orm.png | galil_normal.png
+assets/weapons/galil/barrel_long.glb,part_galil_barrel_long,3768,4,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,imi_albedo.png | imi_orm.png | imi_normal.png
+assets/weapons/galil/barrel_long_ace.glb,,2596,4,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Metal,ace_albedo.png | ace_orm.png | ace_normal.png
 assets/weapons/galil/grip_vertical.glb,part_galil_grip_vertical,2502,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer,galil_albedo.png | galil_orm.png | galil_normal.png
-assets/weapons/galil/handguard_classic.glb,part_galil_handguard_classic,5148,6,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal | Wood,galil_albedo.png | galil_orm.png | galil_normal.png
-assets/weapons/galil/handguard_modern.glb,part_galil_handguard_modern,4382,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal,galil_albedo.png | galil_orm.png | galil_normal.png
-assets/weapons/galil/receiver.glb,rifle_galil,13216,11,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal | MetalWorn,galil_albedo.png | galil_orm.png | galil_normal.png
+assets/weapons/galil/handguard_classic.glb,part_galil_handguard_classic,5187,6,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Metal | Polymer | Wood | Gunmetal,imi_albedo.png | imi_orm.png | imi_normal.png
+assets/weapons/galil/handguard_modern.glb,part_galil_handguard_modern,4842,6,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Polymer | Metal | Rubber,ace_albedo.png | ace_orm.png | ace_normal.png
+assets/weapons/galil/receiver.glb,rifle_galil,8755,9,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,MetalWorn | Gunmetal | Metal | Polymer,imi_albedo.png | imi_orm.png | imi_normal.png
+assets/weapons/galil/receiver_ace.glb,,8488,11,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,MetalWorn | Gunmetal | Metal | Rubber | Polymer,ace_albedo.png | ace_orm.png | ace_normal.png
 assets/weapons/galil/scope_1_4x.glb,,5210,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn,galil_albedo.png | galil_orm.png | galil_normal.png
-assets/weapons/galil/stock_folding.glb,part_galil_stock_folding,4836,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Polymer | MetalWorn | Metal,galil_albedo.png | galil_orm.png | galil_normal.png
-assets/weapons/galil/stock_modern.glb,part_galil_stock_modern,5404,7,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | Polymer | MetalWorn,galil_albedo.png | galil_orm.png | galil_normal.png
+assets/weapons/galil/stock_folding.glb,part_galil_stock_folding,2372,4,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Rubber | Metal | Canvas,imi_albedo.png | imi_orm.png | imi_normal.png
+assets/weapons/galil/stock_modern.glb,part_galil_stock_modern,2804,7,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,ace_albedo.png | ace_orm.png | ace_normal.png
 assets/weapons/m1911/m1911.glb,,23038,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,qt_pistol1_mat,qt_pistol1_palette
 assets/weapons/m4/m4.glb,,39386,2,NORMAL TEXCOORD_0 TEXCOORD_1,True,qt_carbine1_mat,qt_carbine1_palette
 assets/weapons/parallax/receiver.glb,rifle_parallax,4222,4,NORMAL TEXCOORD_0,True,Eidolon Field 07,eidolon_albedo.png | eidolon_orm.png | eidolon_normal.png

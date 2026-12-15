@@ -139,9 +139,15 @@ def main():
     rig.scale = Vector((a.height / (max(zs) - min(zs)),) * 3)
     apply_transforms()
 
-    make_fists(rig, body)
+    # Newer Meshy exports skin each finger separately. Keep their weights
+    # and articulate them in the shared pose instead of warping the wrist.
+    if not any("HandIndex" in b.name for b in rig.data.bones):
+        make_fists(rig, body)
+    else:
+        for bone in list(rig.data.bones):
+            bone.name = bone.name.removeprefix("mixamorig:")
     body.name = body.data.name = "Body"
-    body.data.materials[0].name = "NewScav"
+    body.data.materials[0].name = "Overseer" if "overseer" in a.out.lower() else "NewScav"
     for image in bpy.data.images:
         if image.size[0] > a.texture:
             image.scale(a.texture, a.texture)

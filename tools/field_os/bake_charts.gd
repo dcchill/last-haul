@@ -7,7 +7,7 @@ func _ready() -> void:
 	var dem := DemTerrain.new()
 	dem.load_data()
 	var bounds := dem.extent()
-	var size := Vector2i(640,1037)
+	var size := Vector2i(1264,765)
 	var aerial := Image.create_empty(size.x,size.y,false,Image.FORMAT_RGB8)
 	for y in size.y:
 		for x in size.x:
@@ -18,9 +18,13 @@ func _ready() -> void:
 			col *= 1.0+shade
 			var features := dem.feature_at(pos.x,pos.y)
 			col = col.lerp(Color("50828b"),features.y)
+			col = col.lerp(Color("b3a285"),features.x)
 			aerial.set_pixel(x,y,col)
 	_save("woodlands_aerial",aerial)
 	dem.free()
+	if OS.get_cmdline_user_args().has("woodlands"):
+		get_tree().quit()
+		return
 	var zone := Raid.make_zone("everglades")
 	bounds = ZoneEverglades.BOUNDS
 	var relief := Image.create_empty(625,625,false,Image.FORMAT_RGB8)

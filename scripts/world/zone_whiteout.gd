@@ -2,7 +2,8 @@ extends ZoneOutdoor
 ## Borealis owns its terrain, lighting adjustments and local navigation extent.
 const MANIFEST := preload("res://scripts/world/whiteout/manifest.gd")
 const Terrain := preload("res://scripts/world/whiteout/terrain.gd")
-const REVISION := 27
+const REVISION := 28
+var observatory := preload("res://scripts/world/whiteout/observatory.gd").new()
 const PLANS := "res://data/terrain/whiteout_plans.json"
 var plans: Dictionary
 var sectors: Array = []
@@ -96,6 +97,7 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		var p: Array = terrain.plan.exits[title]
 		extraction(title.to_snake_case(),title,terrain.ground(Vector2(p[0],p[1])),Vector3.ZERO,"",4.0)
 	survey.setup(self)
+	observatory.build(self)
 	acoustics.setup(self)
 	preload("res://scripts/world/whiteout/operations.gd").new().build(self)
 	archive.prepare(self)

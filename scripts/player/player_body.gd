@@ -22,6 +22,10 @@ const FACING_RATE := 35.0
 ## The legs turn toward sideways travel by up to this much while the chest keeps facing the aim.
 const HIP_TURN := 0.95
 const MOVE_SPEED := 0.15
+## Metres each foot is set out from the step clips' narrow track while moving.
+const STANCE_WIDEN := 0.035
+## Share of the hips' rise above the middle of each step that is kept.
+const BOB_KEEP := 0.45
 ## Ledges up to this high are stepped onto. Higher ones are hauled up with both hands.
 const STEP_UP_MAX := 1.35
 ## Metres the body rises in one cycle of the ladder clip.
@@ -313,6 +317,7 @@ func _solve(s: DPMState, dt: float) -> void:
 	mid.y = anim.hip.y
 	_points[A.HIPS] = mid + _turns[A.HIPS] * (anim.rest[A.HIPS] - anim.hip_mid)
 	_chain(range(1, A.BONES.size()))
+	_fit_legs(hips)
 	_solve_arms(s, dt, twist)
 	_write_joints()
 
@@ -337,6 +342,40 @@ func _turn_spine(s: DPMState, twist: float, upright: float, aims: bool) -> void:
 	var cheek := -0.1 * _ads() if aims and _hold.length() > 0.12 else 0.0
 	_turns[A.HEAD] = Basis(Vector3.UP, twist) * _pitch_b(look) * Basis(Vector3.BACK, cheek) * alive
 	_turns[A.NECK] = _turns[A.SPINE2].slerp(_turns[A.HEAD], 0.45)
+
+## Firms up the step clips' legs. They put each foot almost on the centre line, so the legs cross
+## like a catwalk, and the faster ones bounce the body on every step. A loaded carrier walks on a
+## wider base and keeps the body down: each foot is moved out by the same amount for the whole
+## cycle, so a planted foot stays planted, and the tops of the bounce are lowered while the knees
+## bend in the clip's own plane to keep the feet where they were.
+func _fit_legs(hips: Basis) -> void:
+	var k := anim.moving * (1.0 - _prone) * (1.0 - (anim.action_weight if _clip != "" else 0.0))
+	if k < 0.01:
+		return
+	var drop := Vector3.UP * maxf(anim.bob, 0.0) * (1.0 - BOB_KEEP)
+	var thigh := anim.rest[A.THIGH_L].distance_to(anim.rest[A.SHIN_L])
+	var shin := anim.rest[A.SHIN_L].distance_to(anim.rest[A.FOOT_L])
+	var legs := [A.SHIN_L, A.FOOT_L, A.TOE_L, A.SHIN_R, A.FOOT_R, A.TOE_R]
+	var knees := [_points[A.SHIN_L], _points[A.SHIN_R]]
+	for b in A.BONES.size():
+		if not b in legs:
+			_points[b] -= drop
+	for i in 2:
+		var up := A.THIGH_L + i * 4
+		var root := _points[up]
+		var knee: Vector3 = knees[i] - drop
+		var ankle := _points[up + 2]
+		var out := hips * Vector3((-1.0 if i == 0 else 1.0) * STANCE_WIDEN * k, 0.0, 0.0)
+		var goal := DPMIK.reach_point(root, ankle + out, thigh, shin)
+		# A straight leg has no bend of its own, so it keeps the knee facing forward.
+		var pole := knee - (root + ankle) * 0.5 + hips * Vector3.FORWARD * 0.002
+		var new_knee := DPMIK.solve(root, goal, thigh, shin, pole)
+		_turns[up] = Basis(Quaternion((knee - root).normalized(), (new_knee - root).normalized())) * _turns[up]
+		var shin_was: Vector3 = ankle - knees[i]
+		_turns[up + 1] = Basis(Quaternion(shin_was.normalized(), (goal - new_knee).normalized())) * _turns[up + 1]
+		_points[up + 1] = new_knee
+		_points[up + 2] = goal
+		_chain([up + 3])
 
 ## Places each bone's joint from its parent.
 func _chain(bones: Array) -> void:

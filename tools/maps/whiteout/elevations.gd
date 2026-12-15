@@ -75,6 +75,8 @@ static func _frame(views: Dictionary, key: String, a: Vector3, b: Vector3) -> vo
 	views[key] = [a.x,a.y,a.z,b.x,b.y,b.z]
 
 static func compose(zone, args: PackedStringArray) -> Dictionary:
+	if args.has("aftermath"):
+		return _aftermath(zone)
 	var views := {}
 	var heroes := args.has("heroes")
 	for code: String in zone.terrain.plan.sites:
@@ -172,4 +174,32 @@ static func compose(zone, args: PackedStringArray) -> Dictionary:
 		for key in views.keys():
 			if key.left(3) not in ["C03","F03","F04","G03","H05"] and key not in ["A01_operations","A01_director","B3-07_operations","B3-07_room","E01_operations"]:
 				views.erase(key)
+	return views
+
+# Revisit the front and service doors at eye height, including the snow
+# surface underfoot. Follow the same route inside with the room cameras.
+static func _aftermath(zone) -> Dictionary:
+	const Layouts := preload("res://tools/maps/whiteout/layouts.gd")
+	var views := {}
+	for code in ["A01","C02","D01","F01","G01","E03"]:
+		var b: Node3D = zone.get_node(code)
+		var d: float = b.footprint.size.y*.5
+		for side in [1,-1]:
+			if side<0 and code not in ["F01","G01"]:
+				continue
+			var eye := b.to_global(Vector3(1.56,0,(d+5.6)*side))
+			eye.y = zone.terrain.height_at(eye.x,eye.z)+1.65
+			_frame(views,code+("_entry" if side>0 else "_service"),eye,b.to_global(Vector3(-.24,1.23,d*side)))
+		if code in ["A01","F01","C02"]:
+			_frame(views,code+"_sill",b.to_global(Vector3(-1.15,1.54,d+2.22)),b.to_global(Vector3(-2.62,.88,d+.51)))
+	var rooms := {"pharmacy":["F04",0,"Pharmacy",0,2.58,0,.88,-1.8]}
+	for key in ["personnel","files","records","lockers","latch","twin01","twin03","lab","ward","docket","sleep"]:
+		rooms[key] = Layouts.INTERIORS[key]
+	rooms["open_bay"] = ["A01",0,"Lockers",.06,-2.18,.32,1.02,-3.71]
+	rooms["bedding"] = ["F01",0,"Twin 03",0,-.34,.89,.68,-1.64]
+	rooms["freight"] = ["G01",0,"Loading",0,3.1,2.36,.85,-1.54]
+	views.merge(Layouts.views(zone,rooms))
+	var plant: Node3D = zone.get_node("D01")
+	var front: float = plant.footprint.size.y*.5
+	_frame(views,"D01_panel",plant.to_global(Vector3(-2.49,1.55,front+1.74)),plant.to_global(Vector3(-3.42,1.58,front+.21)))
 	return views

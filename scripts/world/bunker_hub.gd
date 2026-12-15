@@ -10,7 +10,7 @@ var player: Player
 var services: Control
 var pause_menu: Control
 var hint: Label
-var reticle: ColorRect
+var reticle: Label
 var active_service := ""
 var shopkeepers: Array[ScavModel] = []
 var targets: Dictionary = {}
@@ -58,16 +58,16 @@ func _ready() -> void:
 	add_child(layer)
 	hint = UITheme.label("", 17)
 	hint.position = Vector2(20, 16)
+	hint.add_theme_stylebox_override("normal",UITheme.surface(UITheme.SHADOW,UITheme.LINE,16,8,4))
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(hint)
-	reticle = ColorRect.new()
-	reticle.color = UITheme.TEXT
-	reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reticle = UITheme.label("",20,UITheme.ACCENT,HORIZONTAL_ALIGNMENT_CENTER)
+	reticle.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	reticle.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	reticle.offset_left = -2
-	reticle.offset_top = -2
-	reticle.offset_right = 2
-	reticle.offset_bottom = 2
+	reticle.grow_horizontal=Control.GROW_DIRECTION_BOTH
+	reticle.grow_vertical=Control.GROW_DIRECTION_BOTH
+	reticle.add_theme_color_override("font_outline_color",UITheme.BG)
+	reticle.add_theme_constant_override("outline_size",4)
 	layer.add_child(reticle)
 	var notices := Profile.flags.has("retired_refund") or Profile.flags.has("assigned_identity")
 	services = load("res://scripts/ui/hub.gd").new()
@@ -81,7 +81,7 @@ func _ready() -> void:
 	buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	buttons.position = Vector2(-180, -60)
 	pause_menu.add_child(buttons)
-	buttons.add_child(UITheme.label("BUNKER", 24, UITheme.ACCENT))
+	UITheme.Design.brand(buttons,"FIELD","FIELD OS   /   BUNKER",UITheme.ACCENT,36)
 	buttons.add_child(UITheme.button("Resume", close_service, 360))
 	buttons.add_child(UITheme.button("Save & Return to Main Menu", _return_to_menu, 360))
 	buttons.add_child(UITheme.button("Bunker storage", open_build_storage, 360))
@@ -186,6 +186,7 @@ func _process(dt: float) -> void:
 	for model in shopkeepers:
 		model.animate(dt, 0.0, Vector3.ZERO)
 	reticle.visible = not player.ui_open
+	reticle.text = "+" if player.focus_prompt!="" else ""
 	if build_hud != null:
 		build_hud.visible = build_mode.active and not player.ui_open
 	var building: bool = build_mode != null and build_mode.active and not player.ui_open
@@ -194,7 +195,11 @@ func _process(dt: float) -> void:
 		_labels_hidden = building
 		for t in targets.values():
 			(t as Node3D).visible = not building
-	hint.text = "BUNKER  |  %s  |  %s  |  Tab/I: inventory and stash  |  Esc: menu" % [UITheme.money(Profile.currency), player.focus_prompt if player.focus_prompt != "" else "WASD: walk"]
+	var binding := preload("res://scripts/field_os/store.gd")
+	var key := OS.get_keycode_string(Profile.tablet.prefs.keys.get("inventory",binding.BINDINGS.inventory))
+	hint.text = "BUNKER   /   %s     [%s] Inventory    [Esc] Menu" % [UITheme.money(Profile.currency),key]
+	if player.focus_prompt!="":
+		hint.text = "[F]   "+player.focus_prompt.trim_prefix("[F] ")
 	if save_error != "":
 		hint.text = save_error
 	if player.position.y < -10.0:

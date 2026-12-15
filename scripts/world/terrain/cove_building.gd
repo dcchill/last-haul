@@ -1,6 +1,10 @@
 extends Node3D
 ## One local frame per lot. The finished floor is y=0, w and d are half extents.
 const PALETTE := {
+	"zinc":["steel","a4aaab"],"oxide":["metal_painted","913d28"],"enamel":["metal_painted","d9d6bf"],
+	"slate":["metal_painted","44575b"],"duck":["fabric","d2c3a2"],"linen":["fabric","eee6d3"],
+	"stripe":["fabric","9e4836"],"board":["wood","d5b385"],"basalt":["concrete","66655e"],
+	"bark":["wood","533922"],"lichen":["soil","656438"],
 	"oak":["wood","bc966e"],"aged":["wood","867261"],"tar":["wood","544739"],
 	"cream":["wood","ddd4bc"],"red":["wood","b14d3b"],"sage":["wood","809483"],
 	"brick":["brick","c68367"],"umber":["brick","8c6957"],"lime":["drywall","cec5a8"],
@@ -70,6 +74,9 @@ func construct(ground: DemTerrain, site: Array, finishes: Dictionary) -> void:
 		_barn_front()
 	if home:
 		_farm()
+	flush()
+
+func flush() -> void:
 	for key: String in batches:
 		var mi := MeshInstance3D.new()
 		mi.mesh = batches[key].commit()
@@ -148,8 +155,15 @@ func finish(key: String) -> Material:
 		mat.uv1_triplanar = true
 		mat.uv1_scale = Vector3.ONE*(0.44 if family=="brick" else 0.64)
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if key in ["iron","tin","rust","glass"]:
+		if key in ["iron","tin","rust","glass","zinc"]:
 			mat.metallic = 0.48
+		if key == "bark":
+			mat.albedo_texture = load("res://assets/terrain/cove/pine.jpg")
+			mat.normal_texture = load("res://assets/terrain/cove/pine_n.jpg")
+			mat.albedo_color = Color("bca88d")
+			mat.roughness = 0.94
+		if key in ["oxide","slate","enamel"]:
+			mat.metallic = 0.18
 		if key == "pane":
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.albedo_color.a = 0.20
@@ -158,7 +172,7 @@ func finish(key: String) -> Material:
 			mat.emission_enabled = true
 			mat.emission = Color(1,0.62,0.33)
 			mat.emission_energy_multiplier = 2.7
-		if key in ["aged","red","tin","brick","green","rust"]:
+		if key in ["aged","red","tin","brick","green","rust","slate","oxide","zinc"]:
 			mat.detail_enabled = true
 			mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 			mat.detail_mask = load("res://assets/materials/shared/wear_mask.jpg")
@@ -373,10 +387,19 @@ func _entry() -> void:
 func _country() -> void:
 	var chapel := title=="Chapel"
 	var garage := title in ["Roadside Garage","Equipment Shed"]
-	var tall := home or title in ["Mill House","Orchard House"]
+	var tall := home or title in ["Mill House","Orchard House","Boarding House","Parsonage"]
 	var h := 5.9 if tall or barn else (5.0 if chapel else (3.6 if garage else 2.85))
 	var pitch := 0.75 if chapel else (0.53 if barn else (0.32 if garage else 0.47))
 	var paint := "red" if barn else ("cream" if home or chapel else ("sage" if title in ["Meadow Cabin","Tenant House","Henhouse"] else "aged"))
+	match title:
+		"Potter House","Riverside House":
+			paint = "sage"
+		"Parsonage","Orchard Cottage","Hill Cottage":
+			paint = "cream"
+		"Joinery","Smokehouse":
+			paint = "red"
+		"Boarding House":
+			paint = "umber"
 	var gap := 2.0 if barn or garage else 0.8
 	var lintel := 3.9 if barn else (2.6 if garage else 2.48)
 	box(paint,0,h/2,-d+0.09,2*w,h,0.18,true)

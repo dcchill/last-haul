@@ -42,13 +42,12 @@ func _draw() -> void:
 static func draw_on(ci: CanvasItem, r: Rect2, state: String, x: float) -> void:
 	ci.draw_style_box(UITheme.stylebox("MonitorPanel"), r)
 	var inner := r.grow(-8.0)
-	var tex := UITheme.art("status/ecg_%s.png" % state)
-	var tw := tex.get_width()
-	var off := int(fposmod(x, tw) / UITheme.PX) * UITheme.PX
-	var y := inner.position.y + roundf((inner.size.y - tex.get_height()) * 0.5 / UITheme.PX) * UITheme.PX
-	var done := 0
-	while done < int(inner.size.x):
-		var sx := (off + done) % tw
-		var w := mini(tw - sx, int(inner.size.x) - done)
-		ci.draw_texture_rect_region(tex, Rect2(inner.position.x + done, y, w, tex.get_height()), Rect2(sx, 0, w, tex.get_height()))
-		done += w
+	var trace := PackedVector2Array()
+	var offset := 0.0 if Game.settings.ui_reduce_motion else x
+	for i in range(0,int(inner.size.x),2):
+		var u := fposmod(i+offset,88.0)
+		var wave := 0.16*exp(-pow((u-11)/3,2))-0.23*exp(-pow((u-24)/2,2))+exp(-pow((u-28)/2,2))-0.6*exp(-pow((u-32)/2,2))+0.28*exp(-pow((u-48)/6,2))
+		trace.append(Vector2(inner.position.x+i,inner.get_center().y-wave*inner.size.y*0.49))
+	if trace.size()>1:
+		ci.draw_polyline(trace,Color(COLORS[state],0.15),5.0,true)
+		ci.draw_polyline(trace,COLORS[state],1.7,true)

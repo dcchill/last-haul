@@ -86,6 +86,8 @@ func _show(extra := {}) -> void:
 	show()
 	_rebuild()
 	if not was:
+		UITheme.Design.reveal(self,"Build")
+		UITheme.Design.SOUND.play("launch","Build")
 		opened.emit()
 
 func close() -> void:
@@ -137,20 +139,31 @@ func _rebuild() -> void:
 		"container": title = "CONTAINER"
 		"text": title = String(_extra.get("title", ""))
 	if kind == "text":
-		min_size = Vector2(520, 220)
+		min_size = Vector2(1080,574) if title=="Garage" else Vector2(520,220)
 	elif kind == "manage":
 		min_size = Vector2(560, 380)
 	var holder := CenterContainer.new()
 	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(holder)
 	var box := UITheme.window(holder, title, min_size)
+	box.get_node("Title").text = "BUNKER    /    "+title.to_upper()
+	box.get_node("Title").add_theme_color_override("font_color",UITheme.Design.RUST)
+	box.get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("131b1af7"),Color("7d624b"),14,12))
+	if kind=="catalog":
+		box.get_node("Title").text="BUNKER    /    CONSTRUCTION"
+		box.get_node("Title").add_theme_font_size_override("font_size",26)
 	match kind:
 		"catalog": _catalog(box)
 		"manage": _manage(box)
 		"storage": _storage(box)
 		"container": _container(box)
 		"text":
-			box.add_child(UITheme.wrapped(String(_extra.get("text", "")), UITheme.TEXT, 480))
+			if title=="Garage":
+				box.add_child(preload("res://scripts/ui/garage_view.gd").new())
+				if OS.is_debug_build():
+					box.add_child(UITheme.wrapped(String(_extra.text).split("\n")[-1],UITheme.DIM))
+			else:
+				box.add_child(UITheme.wrapped(String(_extra.get("text","")),UITheme.TEXT,480))
 	_msg = UITheme.label(_msg_text, 14, UITheme.WARN)
 	box.add_child(_msg)
 	box.add_child(UITheme.button("Close", close, 140))
@@ -236,7 +249,28 @@ func _manage(box: VBoxContainer) -> void:
 			if not up.is_empty():
 				var pu := service.progress(up)
 				line = "Upgrade in progress: %s left." % BuildDefs.duration_text(pu.remaining) if not pu.ready else "Upgrade finished. Finalize it."
-	box.add_child(UITheme.label(line, 15))
+	var remaining := UITheme.label(line,15)
+	box.add_child(remaining)
+	if phase=="under_construction" or not up.is_empty():
+		var bar := ProgressBar.new()
+		bar.max_value=1.0
+		bar.step=0.001
+		bar.value=service.progress(inst if phase=="under_construction" else up).frac
+		bar.custom_minimum_size.y=18
+		bar.add_theme_stylebox_override("fill",UITheme.fill_box(UITheme.Design.RUST))
+		box.add_child(bar)
+		var clock := Timer.new()
+		clock.wait_time=0.5
+		clock.autostart=true
+		clock.timeout.connect(func():
+			if visible and kind=="manage" and service.st().instances.has(manage_id):
+				var job:Dictionary=inst if phase=="under_construction" else up
+				if job.has("done"):
+					var timing := service.progress(job)
+					bar.value=timing.frac
+					var task := "Construction" if phase=="under_construction" else "Upgrade"
+					remaining.text=task+" finished. Finalize it." if timing.ready else task+"   /   "+BuildDefs.duration_text(timing.remaining)+" left.")
+		bar.add_child(clock)
 	var how := "built from raw materials" if String(inst.provenance.get("method", "")) == "constructed" else "bought packed"
 	box.add_child(UITheme.label("Origin: " + how, 14, UITheme.DIM))
 	var kids := service.st().children_of(manage_id)

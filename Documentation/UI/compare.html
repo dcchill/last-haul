@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul • Godot interface captures</title>
+<style>
+@font-face{font-family:Display;src:url("../../assets/ui/type/chakrapetch/ChakraPetch-Bold.ttf")}
+@font-face{font-family:Record;src:url("../../assets/ui/type/ibmplexmono/IBMPlexMono-Medium.ttf")}
+*{box-sizing:border-box}
+body{color:#e9e8db;background:#101310;margin:0;font:15px/1.45 system-ui,sans-serif}
+main{margin:3vh auto;width:min(94vw,calc((100vh - 205px)*16/9));min-width:min(94vw,760px)}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:12px}small,nav,footer{font:14px/1.4 Record,monospace}
+h1{font:clamp(24px,3vw,42px)/1.1 Display,sans-serif;margin:0;text-transform:uppercase}
+small{color:#d7b580;letter-spacing:.12em}h1 span{color:#e5a356}
+button,a,select{color:inherit;background:none;font:inherit;border:none;cursor:pointer}
+button{font:17px Record,monospace;padding:8px 0}select{background:#151b17;font:16px Record,monospace;padding:8px}
+a,button:hover{color:#f5c17b;text-underline-offset:4px}
+:focus-visible{outline:2px solid #ffc862;outline-offset:4px}
+figure{position:relative;aspect-ratio:16/9;width:100%;margin:0;background:#090b09;--cut:0%}
+img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+figure[aria-busy=true] img{visibility:hidden}
+figure[aria-busy=true]::before{content:"Loading captures…";position:absolute;top:48%;width:100%;text-align:center;color:#d7b580}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#marker{background:#fbcb7f;position:absolute;left:var(--cut);top:0;bottom:0;width:2px}
+#slider{position:absolute;margin:0;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid #efb76c;outline-offset:2px}
+nav{padding:6px 0;justify-content:center;gap:28px}
+nav button{font-size:15px}
+nav button[aria-pressed=true]{color:#ffbd69;text-decoration:underline;text-underline-offset:5px}
+p{margin:2px 0 14px;color:#cfcec1;text-align:center}
+footer{color:#abae9c;font-size:13px}
+@media(max-width:600px){header{align-items:start}nav{gap:16px}footer{gap:6px}small{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>LAST HAUL &nbsp; / &nbsp; GODOT CAPTURES</small><h1><span id="num"></span> <b id="title"></b></h1></div>
+<div><button id="prev" aria-label="Previous screen">←</button>
+<select id="screens" aria-label="Screen"></select>
+<button id="next" aria-label="Next screen">→</button></div>
+</header>
+<figure id="frame">
+<img id="current" alt=""><img id="old" alt="">
+<div id="marker" hidden></div>
+<input id="slider" type="range" min="0" max="100" value="0" aria-label="Percentage of the earlier frame visible on the left">
+</figure>
+<nav aria-label="Comparison mode">
+<button data-show="100">Earlier</button><button data-show="50">Split</button><button data-show="0">Revised</button>
+</nav>
+<p id="caption" aria-live="polite"></p>
+<footer><span>Drag across the frame to compare. Use the arrows to change screens.</span><span><a id="previousFile">Earlier JPG</a> &nbsp; <a id="currentFile">Revised JPG</a></span></footer>
+</main>
+<script>
+const pairs = [
+ ["title","Title","The vertical name occupies the locker shadow. Menu focus moves the camera toward the desk."],
+ ["creator","Personnel","Three portraits share one live survivor model. Each angle remains selectable."],
+ ["app_Home","FIELD OS","A printed porter and live status lead into the application index."],
+ ["inventory","Inventory","Read from the body to carried space, stash and inspection."],
+ ["operations","Operations","The deployment action sits under the map beside a map screenshot."],
+ ["loading","Deployment","This is the start of an Everglades load. The map comes from the game."],
+ ["world","Field HUD","The stable field view leaves the horizon and center open. Warning states appear as needed.","stowed"],
+ ["pause","Session","The paused scene remains visible around the controls and bindings."],
+ ["Medical","Trade","The medical counter sign connects the emblem, lettering and pulse trace."],
+ ["adaptations","HELIX","Leaders connect anatomy to family and tier. One clinical report follows the selection."],
+ ["catalog","Construction","Object silhouettes and current availability carry the catalog."],
+ ["garage","Garage","The selected vehicle sits on a circular datum opposite the component readings."],
+ ["results","After action","A stamped return mark overlaps the map screenshot. Receipt values differ between sample runs."]
+]
+const el = id => document.getElementById(id)
+const picker = el("screens")
+let pending = 0
+pairs.forEach(row => picker.add(new Option(row[1],row[0])))
+async function screen(index) {
+ const request = ++pending
+ el("frame").setAttribute("aria-busy","true")
+ picker.selectedIndex = (index+pairs.length)%pairs.length
+ const [key,name,note,revised=key] = pairs[picker.selectedIndex]
+ el("num").textContent = String(picker.selectedIndex+1).padStart(2,"0")+" /"
+ el("title").textContent = name
+ el("caption").textContent = note
+ el("old").src = el("previousFile").href = "frames/before_"+key+".jpg"
+ el("current").src = el("currentFile").href = "frames/"+revised+".jpg"
+ el("old").alt = "Earlier "+name
+ el("current").alt = "Revised "+name
+ try {
+  await Promise.all([el("old").decode(),el("current").decode()])
+ } catch {
+  if (request === pending) el("caption").textContent = "A capture could not load. Keep the frames folder beside this file."
+ } finally {
+  if (request === pending) el("frame").setAttribute("aria-busy","false")
+ }
+}
+function compare(value) {
+ el("slider").value = value
+ el("frame").style.setProperty("--cut",value+"%")
+ el("marker").hidden = value === 0 || value === 100
+ document.querySelectorAll("[data-show]").forEach(b => b.setAttribute("aria-pressed",Number(b.dataset.show)===value))
+}
+picker.onchange = () => screen(picker.selectedIndex)
+el("next").onclick = () => screen(picker.selectedIndex+1)
+el("prev").onclick = () => screen(picker.selectedIndex-1)
+el("slider").oninput = e => compare(Number(e.target.value))
+document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => compare(Number(b.dataset.show)))
+screen(0)
+compare(0)
+</script>
+</body>
+</html>

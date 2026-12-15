@@ -89,6 +89,46 @@ func test_galil_takes_the_variable_scope() -> void:
 	t.check(WeaponParts.refusal(ItemStack.create("rifle_rem700"), ItemStack.create("part_scope_1_4x")) == "", "and the 700")
 	t.check(WeaponParts.refusal(ItemStack.create("rifle_galil"), ItemStack.create("part_carry_handle")) != "", "the M4 carry handle still does not fit the Galil")
 
+func _galil_art(stack: ItemStack) -> Dictionary:
+	var model := WeaponModels.build_stack(stack)
+	var sources := {}
+	var triangles := 0
+	for mesh_node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := mesh_node.mesh
+		var file := mesh.resource_path.get_slice("::", 0).get_file().get_basename()
+		sources[file] = true
+		for i in mesh.get_surface_count():
+			triangles += mesh.surface_get_array_index_len(i) / 3
+	model.free()
+	return {"sources": sources, "triangles": triangles}
+
+func test_galil_cosmetics() -> void:
+	var s := ItemStack.create("rifle_galil")
+	var grid := _grid()
+	for stage in ["classic", "mixed", "ace", "collector", "stock_only"]:
+		match stage:
+			"mixed":
+				t.eq(_fit(s, "part_galil_handguard_modern", grid), "", "preview the ACE handguard on the IMI")
+			"ace":
+				t.eq(_fit(s, "part_galil_stock_modern", grid), "", "complete the ACE appearance")
+			"collector":
+				t.eq(_fit(s, "part_galil_grip_vertical", grid), "", "Collector grip")
+				t.eq(_fit(s, "part_scope_1_4x", grid), "", "Collector optic")
+			"stock_only":
+				t.eq(_fit(s, "part_galil_handguard_classic", grid), "", "return to the IMI appearance")
+		var art := _galil_art(s)
+		var ace: bool = stage in ["ace", "collector"]
+		var modern: bool = stage in ["mixed", "ace", "collector"]
+		for key in ["receiver", "barrel_long"]:
+			t.eq(art.sources.has(key), not ace, stage + " IMI " + key)
+			t.eq(art.sources.has(key + "_ace"), ace, stage + " ACE " + key)
+		t.eq(art.sources.has("handguard_classic"), not modern, stage + " wood")
+		t.eq(art.sources.has("handguard_modern"), modern, stage + " polymer")
+		if stage in ["classic", "mixed", "ace"]:
+			t.check(art.triangles >= 18000 and art.triangles <= 21000, "%s triangles: %d" % [stage, art.triangles])
+		var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+		t.eq(_galil_art(restored), art, stage + " survives save and restore")
+
 func test_galil_models_build() -> void:
 	for hg in ["part_galil_handguard_classic", "part_galil_handguard_modern"]:
 		for stock in ["part_galil_stock_folding", "part_galil_stock_modern"]:

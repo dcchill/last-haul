@@ -6,6 +6,7 @@ var exterior := MeshKit.new()
 var intermediate := MeshKit.new()
 var interior := MeshKit.new()
 var detail := MeshKit.new()
+var labels := preload("res://scripts/world/whiteout/paper.gd").new()
 var solids := {}
 var visual := DisplayServer.get_name() != "headless"
 var buried := false
@@ -69,6 +70,8 @@ func _batch(kit: MeshKit, label: String, distance: float, shadows: bool) -> void
 	var mesh := kit.build_instance(shadows)
 	mesh.name = label
 	Mats.make_still(mesh.mesh)
+	if kit==detail:
+		labels.apply(mesh.mesh)
 	if kit==exterior and host is MapBuilding and not buried:
 		cladding(mesh)
 		var surface: int = mesh.mesh.surface_find_by_name("concrete_panel")

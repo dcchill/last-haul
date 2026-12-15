@@ -1,0 +1,57 @@
+#!/usr/bin/env python
+# Builds the Last Haul scav AI GDExtension (lasthaul_scav) and its standalone core tests.
+#
+#   python tools/bootstrap.py                       # fetch godot-cpp at the pinned commit (once)
+#   python -m SCons -j16 target=template_debug      # debug/editor library  -> bin/
+#   python -m SCons -j16 target=template_release    # release library       -> bin/
+#   python -m SCons -j16 target=template_debug core_tests=yes   # also builds build/core_tests.exe
+#
+# Godot 4.7.2 is pinned by api_version=4.7 (the bundled 4.7 API is identical to the 4.7.2 dump).
+import os
+import sys
+
+if not os.path.isfile("thirdparty/godot-cpp/SConstruct"):
+    print("ERROR: godot-cpp is missing. Run `python tools/bootstrap.py` from native/ first.")
+    sys.exit(1)
+
+core_tests = ARGUMENTS.get("core_tests", "no") in ("yes", "1", "true")
+
+env = SConscript("thirdparty/godot-cpp/SConstruct", {"api_version": "4.7"})
+
+# Object files go under build/, out of the source tree and out of Godot's import scan.
+VariantDir("build/obj/{}".format(env["target"]), "src", duplicate=0)
+obj_root = "build/obj/{}/".format(env["target"])
+
+env.Append(CPPPATH=["src/"])
+if env.get("is_msvc", False):
+    env.Append(CXXFLAGS=["/std:c++17", "/W3", "/wd4244", "/wd4267", "/wd4305"])
+else:
+    env.Append(CXXFLAGS=["-std=c++17"])
+if env["target"] == "template_release":
+    env.Append(CPPDEFINES=["SCAV_RELEASE"])
+
+core_sources = [obj_root + "core/" + os.path.basename(str(f)) for f in Glob("src/core/*.cpp")]
+godot_sources = [obj_root + "godot/" + os.path.basename(str(f)) for f in Glob("src/godot/*.cpp")]
+
+library = env.SharedLibrary(
+    "bin/liblasthaul_scav{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+    source=core_sources + godot_sources,
+)
+env.NoCache(library)
+targets = [library]
+
+if core_tests:
+    # The core has no engine dependency, so its tests are an ordinary console program.
+    tenv = Environment(TARGET_ARCH="x86_64", ENV=os.environ)
+    if "msvc" in tenv["TOOLS"]:
+        tenv.Append(CXXFLAGS=["/std:c++17", "/EHsc", "/O2", "/W3", "/wd4244", "/wd4267", "/wd4305"])
+    else:
+        tenv.Append(CXXFLAGS=["-std=c++17", "-O2"])
+    tenv.Append(CPPPATH=["src/"])
+    VariantDir("build/tests", ".", duplicate=0)
+    test_sources = ["build/tests/src/core/" + os.path.basename(str(f)) for f in Glob("src/core/*.cpp")]
+    test_sources += ["build/tests/tests/" + os.path.basename(str(f)) for f in Glob("tests/*.cpp")]
+    tests = tenv.Program("build/core_tests", test_sources)
+    targets.append(tests)
+
+Default(*targets)

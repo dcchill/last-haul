@@ -33,6 +33,44 @@ func _init(reach: float, swap: float, limit: float) -> void:
 	for kind in 4:
 		trees.append([_tree(kind), _distant(kind)])
 	ground = [_tuft(), _fern(), _shrub(), _snag(false), _snag(true), _stone(), _sapling()]
+	trees.append([_valley_tree(false),_valley_tree(true)])
+
+# Forked valley trees take over from firs on wet margins. Six feet of clear
+# trunk below several spreading leaders, lower on the outer edge of the stand.
+func _valley_tree(far: bool) -> Mesh:
+	var fade := _far_tree if far else _full_tree
+	var stems := _surface(_bark(fade))
+	var leaves := _surface(_leaf("bough",fade))
+	_tube(stems,Vector3.DOWN*0.25,Vector3.UP*3.31,0.24,0.16,5 if far else 10)
+	if not far:
+		for i in 7:
+			_tube(stems,Vector3.UP*0.37,_radial(i*2.4)*rng.randf_range(0.43,0.86)-Vector3.UP*0.08,0.125,0.022,6,0.58)
+	for i in 7:
+		var dir := _radial(i*2.4)
+		var elbow := dir*(1.31-i*0.09)+Vector3.UP*(3.94+i*0.35)
+		var end := dir*(2.78-i*0.33)+Vector3.UP*(4.63+i*0.78)
+		if far:
+			if i%2==0:
+				_tube(stems,Vector3.UP*3,end,0.11,0.025,3)
+		else:
+			_tube(stems,Vector3.UP*(2.28+i*0.15),elbow,0.124,0.078,6)
+			_tube(stems,elbow,end,0.081,0.032,5)
+		for j in (3 if far else 12):
+			var branch := _radial(j*2.4+i*1.31)
+			var up := Vector3.UP*rng.randf_range(-0.6,1.44)
+			var start := end-Vector3.UP*0.72
+			var tip := end+branch*(2.48 if far else 1.83)+up
+			var axis := branch.cross(Vector3.UP)
+			var tint := Color(0.82,0.94,0.54)*rng.randf_range(0.57,0.96)
+			if not far and j%4==1:
+				_tube(stems,elbow,tip.lerp(start,0.48),0.039,0.011,4)
+			_card(leaves,start,tip,axis*(3.74 if far else 2.4),branch+Vector3.UP,tint)
+			if not far:
+				_card(leaves,start,tip,Vector3.UP*2.41+axis*0.43,branch+Vector3.UP*0.45,tint*0.83)
+	stems.generate_tangents()
+	var mesh := stems.commit()
+	leaves.commit(mesh)
+	return mesh
 
 func _bark(fade: Array) -> Material:
 	if not _materials.has(fade):

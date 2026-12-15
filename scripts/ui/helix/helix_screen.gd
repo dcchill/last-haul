@@ -10,13 +10,10 @@ const MutationNode = preload("res://scripts/ui/helix/helix_node.gd")
 const Body = preload("res://scripts/ui/helix/helix_body.gd")
 const Icons = preload("res://scripts/ui/helix_icons.gd")
 
-const HEADER := 48.0
-const PANEL_H := 360.0
-const STEP := 100.0       ## node to node along a branch
-const EDGE := 34.0
-const MONITOR_W := 260.0
-const READOUT_H := 88.0   ## saturation readout at the foot of the monitor
-## Costs and unmet thresholds: the kit's danger red, softened enough to read as text.
+const HEADER := 60.0
+const REPORT := 458.0
+const READOUT_H := 95.0
+const Design := preload("res://scripts/ui/instruments.gd")
 const COST := Color(0.93, 0.53, 0.45)
 
 ## func(fid) -> String: the hub's establish action. "" on success.
@@ -26,7 +23,7 @@ var sel_fid := ""
 var sel_tier := 1
 
 var _tree: Control
-var _body: Control
+var _body: Body
 var _panel: PanelContainer
 var _content: VBoxContainer
 var _title: Label
@@ -39,26 +36,30 @@ var _notice := ""
 
 func _ready() -> void:
 	theme = UITheme.theme()
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(UITheme.backdrop())
+	var bg:=ColorRect.new()
+	bg.color=Color("0c0e13")
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(bg)
 	var bar := HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	bar.offset_left = 14
+	bar.offset_left = 32
 	bar.offset_right = -14
-	bar.offset_top = 8
+	bar.offset_top = 14
 	bar.add_theme_constant_override("separation", 16)
 	add_child(bar)
-	bar.add_child(UITheme.label("HELIX — Adaptive Evolution", UITheme.BODY, UITheme.ACCENT))
-	var sub := UITheme.label("Eidolon / Project Helix", UITheme.BODY, UITheme.DIM)
+	UITheme.Design.brand(bar,"EIDOLON","EIDOLON",UITheme.Design.ICE,34)
+	var sub := UITheme.label("HELIX    /    ADAPTIVE EVOLUTION",22,UITheme.BIO)
 	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(sub)
 	bar.add_child(_button("Back [Esc]", close))
 	_tree = Control.new()
 	_tree.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_tree.offset_top = HEADER
-	_tree.offset_bottom = -PANEL_H - 8.0
+	_tree.offset_bottom = -12.0
+	_tree.offset_right = -REPORT
 	_tree.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tree.draw.connect(_draw_tree)
 	_tree.resized.connect(_layout)
@@ -73,17 +74,25 @@ func _ready() -> void:
 			n.picked.connect(select)
 			_tree.add_child(n)
 			nodes.append(n)
-	var window := UITheme.window(self, "")
+	var window := UITheme.window(self,"")
+	window.add_theme_constant_override("separation",12)
 	_title = window.get_node("Title")
+	_title.add_theme_font_size_override("font_size",28)
+	_title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_title.custom_minimum_size.y=40
+	_title.add_theme_color_override("font_color",Color("f4e8e3"))
 	_panel = window.get_parent()
-	_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_panel.offset_left = 8
-	_panel.offset_right = -8
-	_panel.offset_top = -PANEL_H
-	_panel.offset_bottom = -8
+	_panel.add_theme_stylebox_override("panel",UITheme.surface(Color("201c25"),UITheme.BIO,21,18))
+	_panel.set_anchors_preset(PRESET_RIGHT_WIDE)
+	_panel.offset_left=-REPORT
+	_panel.offset_right=0
+	_panel.custom_minimum_size.x=REPORT
+	_panel.offset_top=HEADER
+	_panel.offset_bottom=0
+	UITheme.Design.reveal(self,"HELIX")
 	_content = VBoxContainer.new()
 	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_content.add_theme_constant_override("separation", 2)
+	_content.add_theme_constant_override("separation", 9)
 	window.add_child(_content)
 	var ids := _branches(false) + _branches(true)
 	if sel_fid == "" and not ids.is_empty():
@@ -91,7 +100,7 @@ func _ready() -> void:
 	refresh()
 	_layout()
 
-## The blocks of the tree itself: induced families on the left, passive on the right.
+## Induced families above the passive branch.
 func _branches(passive: bool) -> Array:
 	return HelixDB.family_ids().filter(func(f): return HelixDB.is_passive(f) == passive)
 
@@ -105,11 +114,11 @@ func _build_scan() -> void:
 	_scan_stage = UITheme.label("", UITheme.BODY, UITheme.DIM)
 	_scan_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_scan_stage)
-	_scan_pct = UITheme.label("")
+	_scan_pct = UITheme.label("",36)
 	top.add_child(_scan_pct)
 	_scan_bar = ProgressBar.new()
 	_scan_bar.show_percentage = false
-	_scan_bar.custom_minimum_size.y = 18
+	_scan_bar.custom_minimum_size.y = 5
 	_scan.add_child(_scan_bar)
 	_scan_note = UITheme.label("", UITheme.BODY, UITheme.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	_scan_note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -119,72 +128,70 @@ func _build_scan() -> void:
 
 # ------------------------------------------------------------------ layout & drawing
 
-func _row_y(row: int) -> float:
-	var h := (_tree.size.y - 28.0) / 4.0
-	return 28.0 + h * row + h * 0.5 + 8.0
-
-## Centre of a stage. Both sides grow from stage I at the outer edge toward the body.
 func _node_pos(fid: String, tier: int) -> Vector2:
 	var passive := HelixDB.is_passive(fid)
-	var x := EDGE + 26.0 + (tier - 1) * STEP
-	return UITheme.snap(Vector2(_tree.size.x - x if passive else x, _row_y(_branches(passive).find(fid))))
+	var group := _branches(passive)
+	var half := _tree.size.y*0.5
+	var y := (half if passive else 0.0)+35.0+(half-38.0)*(group.find(fid)+0.5)/group.size()
+	return UITheme.snap(Vector2(_tree.size.x-184+(tier-1)*66,y))
 
-## The monitor the host scan is shown on.
 func _monitor_rect() -> Rect2:
-	return Rect2(UITheme.snap(Vector2((_tree.size.x - MONITOR_W) * 0.5, 0)), Vector2(MONITOR_W, UITheme.snap(_tree.size).y))
+	return Rect2(0,0,_tree.size.x-436,_tree.size.y)
 
 func _layout() -> void:
 	if _body == null:
 		return
 	for n in nodes:
-		n.position = _node_pos(n.fid, n.tier) - MutationNode.SIZE * 0.5
+		n.position = _node_pos(n.fid,n.tier)-MutationNode.SIZE*0.5
 	var m := _monitor_rect()
-	_body.position = m.position + Vector2(8, 36)
-	_body.size = m.size - Vector2(16, 40 + READOUT_H)
-	_scan.position = m.position + Vector2(16, m.size.y - READOUT_H)
-	_scan.size = Vector2(m.size.x - 32, 0)
+	_body.position = Vector2(0,0)
+	_body.size = m.size-Vector2(0,READOUT_H)
+	_scan.position = Vector2(40,m.size.y-READOUT_H)
+	_scan.size = Vector2(m.size.x-80,0)
 	_tree.queue_redraw()
 
-## A 2 px horizontal run on the art grid, between two x positions in either order.
-func _wire(from_x: float, to_x: float, y: float, col: Color) -> void:
-	_tree.draw_rect(Rect2(minf(from_x, to_x), y - UITheme.PX * 0.5, absf(to_x - from_x), UITheme.PX), col)
-
 func _draw_tree() -> void:
-	var w := _tree.size.x
-	var monitor := _monitor_rect()
-	_tree.draw_style_box(UITheme.stylebox("MonitorPanel"), monitor)
-	UITheme.draw_text(_tree, Vector2(EDGE, 20), "Induced mutations", UITheme.BIO)
-	UITheme.draw_text(_tree, Vector2(monitor.position.x, 30), "Host analysis", UITheme.DIM, UITheme.BODY, HORIZONTAL_ALIGNMENT_CENTER, monitor.size.x)
-	UITheme.draw_text(_tree, Vector2(0, 20), "Biological adaptations", UITheme.BIO, UITheme.BODY, HORIZONTAL_ALIGNMENT_RIGHT, w - EDGE)
+	var m := _monitor_rect()
+	var severity := clampf(Infection.level(Profile.infection)*0.01,0,1)
+	var tint := Design.ICE.lerp(UITheme.BIO,severity)
+	var center := Vector2(m.size.x*0.5,(m.size.y-READOUT_H)*0.5)
+	var extent := _body.scan_size()
 	var reach := Infection.tier(Profile.infection)
-	for passive in [false, true]:
-		var dir := -1.0 if passive else 1.0
-		for fid: String in _branches(passive):
-			var owned: bool = fid in Profile.adaptations
-			var first := _node_pos(fid, 1)
-			var slot := HelixProgression.slot_of(fid, Profile.helix_loadout)
-			var count := HelixDB.tier_count(fid)
-			for t in range(1, count):
-				_wire(_node_pos(fid, t).x + 26.0 * dir, _node_pos(fid, t + 1).x - 26.0 * dir, first.y,
-					UITheme.BIO if owned and reach > t else UITheme.LINE.darkened(0.3))
-			var end_x := monitor.position.x if not passive else monitor.end.x
-			var lit := owned and slot >= 0 and reach > 0 and not Infection.adaptation_dampened(Profile.infection)
-			var col := UITheme.GOOD if lit else UITheme.LINE.darkened(0.3)
-			_wire(_node_pos(fid, count).x + 26.0 * dir, end_x, first.y, col)
-			_tree.draw_rect(Rect2(end_x - 4.0, first.y - 4.0, 8.0, 8.0), col)
-			# The name rides on the wire out of the branch, its hotkey hangs below it.
-			var name_x := _node_pos(fid, count).x + 36.0 * dir
-			var align := HORIZONTAL_ALIGNMENT_RIGHT if passive else HORIZONTAL_ALIGNMENT_LEFT
-			var ink := UITheme.TEXT if owned else UITheme.DIM
-			var anchor := 0.0 if passive else name_x
-			var span := name_x if passive else -1.0
-			UITheme.draw_text(_tree, Vector2(anchor, first.y - 8), String(HelixDB.family_name(fid)), ink, UITheme.BODY, align, span)
-			if slot >= 0:
-				UITheme.draw_text(_tree, Vector2(anchor, first.y + 20), "[%s]" % HelixController.key_label(slot), ink, UITheme.BODY, align, span)
+	var r := minf(182,m.size.x*0.46)
+	for i in 2:
+		_tree.draw_arc(center,r+i*13,-2.95,2.79,128,Color(tint,0.13),1.0,true)
+	for i in 90:
+		var d:=Vector2.from_angle(TAU*i/90)
+		_tree.draw_line(center+d*r,center+d*(r+(9 if i%5==0 else 3)),Color(tint,0.4))
+	for passive in [false,true]:
+		var y := m.size.y*0.5 if passive else 0.0
+		var label := "BIOLOGICAL ADAPTATIONS" if passive else "INDUCED MUTATIONS"
+		_tree.draw_string(Design.FACE,Vector2(m.end.x,y+26),label,HORIZONTAL_ALIGNMENT_LEFT,-1,19,tint)
+		var group := _branches(passive)
+		for fid: String in group:
+			var pos := _node_pos(fid,1)
+			var slot := HelixProgression.slot_of(fid,Profile.helix_loadout)
+			var lit := slot>=0 and reach>0 and not Infection.adaptation_dampened(Profile.infection)
+			var active := sel_fid==fid
+			var col := UITheme.BIO if active else (UITheme.GOOD if lit else Color("a3a4aa"))
+			var k := group.find(fid)+(4 if passive else 0)
+			var anchor:Vector2 = [Vector2(0.08,-0.24),Vector2(0.035,-0.42),Vector2(0.22,-0.13),Vector2(0.07,-0.08),Vector2(0.11,-0.18),Vector2(0.14,-0.07),Vector2(0.06,0.02),Vector2(0.08,0.22)][k]
+			var source := center + anchor * extent
+			var edge := Vector2(m.end.x-14,pos.y)
+			var elbow := Vector2(maxf(source.x+6,edge.x-absf(source.y-edge.y)*0.6),source.y)
+			_tree.draw_polyline(PackedVector2Array([source,elbow,edge]),Color(col,0.9 if active else 0.23),1.4,true)
+			_tree.draw_circle(source,4 if active else 2.5,col)
+			_tree.draw_string(Design.FACE,Vector2(m.end.x,pos.y+6),HelixDB.family_name(fid),HORIZONTAL_ALIGNMENT_LEFT,221,20,col)
+			if slot>=0:
+				_tree.draw_string(Design.MONO,Vector2(m.end.x,pos.y+25),"["+HelixController.key_label(slot)+"]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,col)
+			for t in range(1,HelixDB.tier_count(fid)):
+				_tree.draw_line(_node_pos(fid,t)+Vector2(20,0),_node_pos(fid,t+1)-Vector2(20,0),Color(col,0.8 if active else 0.3),1.4)
 
 # ------------------------------------------------------------------ state
 
 func select(fid: String, tier: int) -> void:
+	UITheme.Design.SOUND.play("launch","HELIX",Infection.level(Profile.infection)*0.01)
+	UITheme.Design.reveal(_panel,"HELIX",0.65)
 	sel_fid = fid
 	sel_tier = tier
 	_notice = ""
@@ -198,6 +205,8 @@ func refresh() -> void:
 		n.refresh(Profile)
 		n.selected = n.fid == sel_fid and n.tier == sel_tier
 	_body.show_infection(Infection.stage_index(inf), crit)
+	var saturation:=clampf(Infection.level(inf)*0.01,0,1)
+	_panel.add_theme_stylebox_override("panel",UITheme.surface(Color("17222b").lerp(Color("321626"),saturation),UITheme.BIO,21,18))
 	_scan_stage.text = Infection.stage_name(inf)
 	_scan_pct.text = "%d%%" % int(Infection.level(inf))
 	_scan_pct.add_theme_color_override("font_color", UITheme.DANGER if crit else UITheme.TEXT)
@@ -258,7 +267,7 @@ func _build_panel() -> void:
 	var d := HelixDB.tier_def(sel_fid, sel_tier)
 	var passive := HelixDB.is_passive(sel_fid)
 	var status := status_of(sel_fid, sel_tier)
-	_title.text = "%s %s · %s" % [f.name, HelixController._roman(sel_tier), d.name]
+	_title.text = "%s    /    %s" % [String(d.name).to_upper(),HelixController._roman(sel_tier)]
 	var head := HBoxContainer.new()
 	_content.add_child(head)
 	var icon := TextureRect.new()
@@ -269,17 +278,20 @@ func _build_panel() -> void:
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.modulate = UITheme.BIO
 	head.add_child(icon)
-	var meta := UITheme.label("%s · %s · Stage %s · Needs HELIX %d%%" % [String(f.branch),
+	var meta := UITheme.label("%s · %s · Stage %s · Needs HELIX %d%%" % [String(f.name)+"  /  "+String(f.branch),
 		"Biological adaptation" if passive else "Induced mutation", HelixController._roman(sel_tier), int(HelixDB.tier_min(sel_tier))], UITheme.BODY, UITheme.DIM)
 	meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	meta.clip_text = true
+	meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(meta)
-	var owned: bool = sel_fid in Profile.adaptations
+	var owned:bool=sel_fid in Profile.adaptations
+	var actions := VBoxContainer.new()
+	_content.add_child(actions)
 	if not owned:
-		head.add_child(_establish_button())
+		actions.add_child(_establish_button())
 	var badge := UITheme.label(status[0], UITheme.BODY, status[1])
-	badge.add_theme_stylebox_override("normal", UITheme.box(Color(status[1], 0.12), Color(status[1], 0.5), 1))
-	head.add_child(badge)
+	badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	badge.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	actions.add_child(badge)
 	var desc := _text(String(d.get("desc", "")), UITheme.TEXT)
 	desc.tooltip_text = String(f.get("blurb", ""))
 	desc.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -289,8 +301,8 @@ func _build_panel() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_content.add_child(scroll)
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 24)
+	var cols := VBoxContainer.new()
+	cols.add_theme_constant_override("separation", 16)
 	cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(cols)
 	var fx := effects_of(sel_fid, sel_tier)
@@ -315,7 +327,10 @@ func _column(parent: Node, title: String, col: Color, ratio: float) -> VBoxConta
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_stretch_ratio = ratio
 	parent.add_child(v)
-	v.add_child(UITheme.label(title, UITheme.BODY, col))
+	var head := UITheme.wrapped(title.to_upper(),col)
+	head.add_theme_font_override("font",UITheme.Design.FACE)
+	head.add_theme_font_size_override("font_size",18)
+	v.add_child(head)
 	return v
 
 func _text(s: String, col: Color) -> Label:
@@ -344,13 +359,13 @@ func _establish_button() -> Button:
 func _requirements(v: VBoxContainer) -> void:
 	_add_notice(v)
 	for r in HelixProgression.requirements(sel_fid, Profile):
-		v.add_child(_text(("✓ " if r.met else "✗ ") + r.text, UITheme.GOOD if r.met else COST))
+		v.add_child(_text(("✓ " if r.met else "× ") + r.text, UITheme.GOOD if r.met else COST))
 
 func _expression_controls(v: VBoxContainer) -> void:
 	var fid := sel_fid
 	var slot := HelixProgression.slot_of(fid, Profile.helix_loadout)
 	v.add_child(_text("Established · " + ("equipped [%s]" % HelixController.key_label(slot) if slot >= 0 else "not equipped"), UITheme.TEXT))
-	var row := HBoxContainer.new()
+	var row := HFlowContainer.new()
 	v.add_child(row)
 	for i in Profile.helix_loadout.size():
 		var slot_i := i
@@ -363,7 +378,7 @@ func _expression_controls(v: VBoxContainer) -> void:
 			b.tooltip_text = "Holds %s" % HelixDB.family_name(other)
 		row.add_child(b)
 	if slot >= 0:
-		var row2 := HBoxContainer.new()
+		var row2 := HFlowContainer.new()
 		v.add_child(row2)
 		var cap := int(Profile.helix_loadout[slot].cap)
 		row2.add_child(UITheme.label("Max stage", UITheme.BODY, UITheme.DIM))

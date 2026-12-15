@@ -1204,7 +1204,9 @@ func _fire(_aim: Vector3) -> void:
 	var sound := String(weapon_def.get("sound", weapon_def.get("model", "rifle")))
 	if sound == "ar15":
 		sound = "carbine"
-	Sfx.play_at("shot_" + sound, from, 0.0, 80.0)
+	var shot := Sfx.play_at("shot_" + sound, from, float(weapon_def.get("suppressed_db",0.0)), 80.0)
+	if shot and weapon_def.has("suppressed_pitch"):
+		shot.pitch_scale *= float(weapon_def.suppressed_pitch)
 	Stimuli.emit(global_position, float(weapon_def.get("noise", 70.0)), "gunshot", self)
 
 ## The target's ballistic boxes, whichever actor kind it is.

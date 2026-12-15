@@ -44,11 +44,11 @@ func _ready() -> void:
 	conditions = Raid.roll_conditions(Profile.raid_counter + 1, Profile.discoveries, picked_zone)
 	var bar := HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	bar.offset_left = 14
+	bar.offset_left = 24
 	bar.offset_right = -14
 	bar.offset_top = 8
 	add_child(bar)
-	bar.add_child(UITheme.label("Bunker Services", 20, UITheme.ACCENT))
+	UITheme.Design.brand(bar,"BUILD","BUNKER",UITheme.Design.RUST,32)
 	top = UITheme.label("", 14)
 	top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.clip_text = true
@@ -62,8 +62,8 @@ func _ready() -> void:
 	tabs = TabContainer.new()
 	tabs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tabs.offset_top = 48
-	tabs.offset_left = 8
-	tabs.offset_right = -8
+	tabs.offset_left = 14
+	tabs.offset_right = -14
 	tabs.offset_bottom = -30
 	add_child(tabs)
 	_msg = UITheme.label("", 14, UITheme.WARN)
@@ -175,7 +175,10 @@ func _say(text: String, kind := "warn") -> void:
 	_msg.add_theme_color_override("font_color", UITheme.kind_color(kind))
 
 func _clear(box: Control) -> void:
+	# A region can be selected twice during one input frame. Remove the old
+	# actions now so focus and lookup can only reach the new briefing.
 	for c in box.get_children():
+		box.remove_child(c)
 		c.queue_free()
 
 ## Redraws everything after the profile was changed from outside this screen.
@@ -202,6 +205,10 @@ func _build_survivor() -> void:
 
 func _build_trader() -> void:
 	_clear(trader_box)
+	if active_shop!="":
+		var sign := preload("res://scripts/ui/storefront.gd").new()
+		sign.setup(active_shop)
+		trader_box.add_child(sign)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 12)
 	trader_box.add_child(cols)
@@ -210,7 +217,8 @@ func _build_trader() -> void:
 	cols.add_child(buy_col)
 	var vendors := {Trading.SHOPS[active_shop]: Trading.stock(active_shop)} if active_shop != "" else VENDORS
 	for vendor in vendors:
-		var buy := UITheme.window(buy_col, vendor, Vector2(610, 0))
+		var buy := UITheme.section(buy_col, "In stock" if active_shop!="" else vendor, Vector2(610, 0))
+		buy.add_theme_constant_override("separation",10)
 		for id in vendors[vendor]:
 			var why := Trading.locked(id)
 			if why != "":
@@ -238,7 +246,7 @@ func _build_trader() -> void:
 		var pieces := Trading.furniture(shop)
 		if pieces.is_empty():
 			continue
-		var fbox := UITheme.window(buy_col, "%s: furniture (delivered packed)" % Trading.SHOPS[shop], Vector2(610, 0))
+		var fbox := UITheme.section(buy_col, "Furniture   /   Packed delivery", Vector2(610, 0))
 		for fid: String in pieces:
 			var fdef := BuildDefs.buildable(fid)
 			var fh := HBoxContainer.new()
@@ -256,7 +264,7 @@ func _build_trader() -> void:
 			fb.disabled = Profile.currency < fcost
 			fh.add_child(fb)
 			fbox.add_child(fh)
-	var sell := UITheme.window(cols, "Sell from stash (60% of value)", Vector2(500, 0))
+	var sell := UITheme.section(cols, "Sell from stash (60% of value)", Vector2(500, 0))
 	(sell.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	(sell.get_parent() as Control).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var all := UITheme.button("Sell all salvage", _sell_salvage)
@@ -321,6 +329,7 @@ func open_service(service: String) -> void:
 		helix_screen = null
 	inv_panel.set_other(Profile.stash, "Stash")
 	tabs.set_tab_title(0, "Inventory" if service == "inventory" else "Stash & Loadout")
+	UITheme.Design.reveal(self,"Build")
 	active_shop = service if Trading.SHOPS.has(service) else ""
 	var allowed := [0, 4]
 	if active_shop != "":
@@ -345,7 +354,7 @@ func _build_medical() -> void:
 	var left_col := VBoxContainer.new()
 	left_col.add_theme_constant_override("separation", 10)
 	cols.add_child(left_col)
-	var left := UITheme.window(left_col, "Medical station", Vector2(590, 0))
+	var left := UITheme.section(left_col, "Medical station", Vector2(590, 0))
 	left.add_child(UITheme.wrapped("Health %d / %d. Resting in the settlement restores you to %d for free." % [int(Profile.health), int(Profile.max_health()), int(Profile.FREE_REST_HEALTH)], UITheme.TEXT, 550))
 	var limbs := LimbInjuries.summary(Profile.injuries)
 	if not limbs.is_empty():
@@ -364,7 +373,7 @@ func _build_medical() -> void:
 			_say("Not enough scrip"))
 	hb.disabled = (missing <= 0.5 and injury_load <= 0.01) or Profile.currency < heal_cost
 	left.add_child(hb)
-	left = UITheme.window(left_col, "HELIX infection", Vector2(590, 0))
+	left = UITheme.section(left_col, "HELIX infection", Vector2(590, 0))
 	var stage := Infection.stage_index(inf)
 	var st := Infection.stage(inf)
 	var stage_l := UITheme.label("%d%% · %s. %s" % [int(Infection.level(inf)), st.name, st.desc], 14, [UITheme.TEXT, UITheme.WARN, UITheme.WARN, UITheme.DANGER, UITheme.DANGER][mini(stage, 4)])
@@ -423,7 +432,7 @@ func _build_medical() -> void:
 ## (HelixScreen); this window summarises the loadout and opens it.
 func _build_biolab(right: VBoxContainer) -> void:
 	var inf: Dictionary = Profile.infection
-	var lab := UITheme.window(right, "Biolab: HELIX adaptation", Vector2(590, 0))
+	var lab := UITheme.section(right, "Biolab: HELIX adaptation", Vector2(590, 0))
 	lab.add_child(UITheme.wrapped("Establishing an adaptation is permanent. Equip up to %d before you deploy." % HelixDB.slots(), UITheme.DIM, 550))
 	var tier_now := Infection.tier(inf)
 	var lvl_txt := "HELIX %d%%: " % int(Infection.level(inf))
@@ -471,7 +480,7 @@ func _establish(fid: String) -> String:
 ## For someone who can read the numbers. Information only.
 func _build_helix_readout(right: VBoxContainer) -> void:
 	var inf: Dictionary = Profile.infection
-	var v := UITheme.window(right, "HELIX research readout", Vector2(590, 0))
+	var v := UITheme.section(right, "HELIX research readout", Vector2(590, 0))
 	var rate := Infection.effective_activity(inf) * Infection.SEVERITY_RATE * 60.0
 	v.add_child(UITheme.wrapped("Climbing %.2f%% per minute in the field at present activity and suppression." % rate, UITheme.BIO, 550))
 	for st in HelixDB.stages():
@@ -485,7 +494,7 @@ func _build_specimens(right: VBoxContainer) -> void:
 	var have := Profile.stash.stacks().filter(func(s): return s.def().get("category", "") == "biological")
 	if have.is_empty():
 		return
-	var v := UITheme.window(right, "Specimen analysis", Vector2(590, 0))
+	var v := UITheme.section(right, "Specimen analysis", Vector2(590, 0))
 	v.add_child(UITheme.wrapped("Studying a specimen uses it up and teaches Biology. It adds nothing to adaptation research.", UITheme.DIM, 550))
 	for s in have:
 		v.add_child(UITheme.button("Analyze %s" % ItemDB.display_name(s.id), analyze.bind(s), 330))
@@ -573,16 +582,38 @@ func _use_in_hub(s: ItemStack) -> void:
 func _build_ops() -> void:
 	_clear(ops_box)
 	var c := conditions
-	var ops := UITheme.window(ops_box, "Operations: next deployment")
+	var ops := UITheme.section(ops_box, "Select region")
+	ops.get_node("Title").hide()
 	var picker := HBoxContainer.new()
 	ops.add_child(picker)
 	for id in Raid.active_zone_ids():
 		var title: String = Raid.zone_title(id)
-		var pick := UITheme.button(("[x] " if id == picked_zone else "[  ] ") + title, _pick_zone.bind(id), 320)
+		var pick := UITheme.button(title,_pick_zone.bind(id),290)
+		pick.size_flags_horizontal=SIZE_EXPAND_FILL
+		pick.add_theme_color_override("font_disabled_color",UITheme.ACCENT)
 		pick.disabled = id == picked_zone
+		pick.add_theme_stylebox_override("normal",UITheme.surface(Color.TRANSPARENT,UITheme.LINE,14,6))
+		var active:=UITheme.surface(Color.TRANSPARENT,UITheme.ACCENT,14,6)
+		active.border_width_bottom=2
+		pick.add_theme_stylebox_override("disabled",active)
 		picker.add_child(pick)
 	var zone_id := String(c.get("zone", Raid.PRIMARY_ZONE))
-	ops.add_child(UITheme.wrapped(Raid.zone_brief(zone_id), UITheme.TEXT, 1100))
+	var spread := HBoxContainer.new()
+	spread.add_theme_constant_override("separation",18)
+	ops_box.add_child(spread)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size.x=402
+	spread.add_child(left)
+	var map := preload("res://scripts/ui/dossier.gd").new()
+	map.setup(zone_id,370)
+	left.add_child(map)
+	var file := VBoxContainer.new()
+	file.size_flags_horizontal=SIZE_EXPAND_FILL
+	spread.add_child(file)
+	preload("res://scripts/ui/press.gd").summary(file,zone_id,Raid.zone_title(zone_id),map.accent)
+	ops = UITheme.section(file,Raid.zone_title(zone_id))
+	ops.get_node("Title").hide()
+	ops.add_child(UITheme.wrapped(Raid.zone_brief(zone_id),UITheme.TEXT))
 	var pop_txt: String = {"none": "None.", "low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
 	var lines := [
 		"Raid %d · %s · %s" % [int(c.raid_no), "Dusk" if c.time == "dusk" else "Daylight", String(c.get("climate", {}).get("name", "Clear")) + (" with fog" if c.weather == "fog" else "")],
@@ -593,16 +624,16 @@ func _build_ops() -> void:
 	for l in lines:
 		var lab := UITheme.label("• " + l, 14)
 		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lab.custom_minimum_size.x = 1100
+		lab.custom_minimum_size.x = 0
 		ops.add_child(lab)
 	var fc := Forecast.build(c.get("climate", ThermalDB.neutral_climate()))
-	ops = UITheme.window(ops_box, "Weather forecast: " + String(fc.headline))
+	ops = UITheme.section(file, "Forecast   /   "+String(fc.headline))
 	for fl in fc.lines:
 		var fl_lab := UITheme.label("• " + String(fl), 14)
 		fl_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		fl_lab.custom_minimum_size.x = 1100
+		fl_lab.custom_minimum_size.x = 0
 		ops.add_child(fl_lab)
-	ops = UITheme.window(ops_box, "Loadout check")
+	ops = UITheme.section(file,"Loadout check")
 	var l2 := Profile.loadout
 	var warnings := []
 	for kw in Forecast.kit_warnings(fc, l2):
@@ -642,8 +673,8 @@ func _build_ops() -> void:
 	if warnings.is_empty():
 		ops.add_child(UITheme.label("✓ Loadout ready.", 14, UITheme.GOOD))
 	for w2 in warnings:
-		ops.add_child(UITheme.wrapped("! " + w2[0], w2[1], 1100))
-	ops.add_child(UITheme.wrapped("Carrying in: %.1f kg, %s. Death forfeits everything carried. The stash and scrip are safe." % [l2.total_weight(), UITheme.money(l2.total_value())], UITheme.DIM, 1100))
+		ops.add_child(UITheme.wrapped("! " + w2[0], w2[1]))
+	ops.add_child(UITheme.wrapped("Carrying in: %.1f kg, %s. Death forfeits everything carried. The stash and scrip are safe." % [l2.total_weight(), UITheme.money(l2.total_value())], UITheme.DIM))
 	if not has_weapon and Profile.owned_count("pistol_p9") == 0 and Profile.stash.stacks().filter(func(s): return s.def().has("weapon")).is_empty():
 		ops.add_child(UITheme.button("Request settlement issue kit (free P9, 24 rounds, bandage)", func():
 			var p9 := ItemStack.create("pistol_p9")
@@ -656,9 +687,15 @@ func _build_ops() -> void:
 			_rebuild_tabs()
 			inv_panel.rebuild()))
 	var dep := UITheme.button(("Deploy to " if zone_id=="whiteout" else "Deploy to the ") + Raid.zone_short_name(zone_id), _deploy, 360)
-	dep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	dep.name = "Deploy"
 	dep.custom_minimum_size.y = 48
-	ops_box.add_child(dep)
+	dep.size_flags_horizontal = SIZE_FILL
+	dep.add_theme_stylebox_override("normal",UITheme.surface(map.accent,UITheme.TEXT,15,10))
+	dep.add_theme_color_override("font_color",UITheme.BG)
+	dep.add_theme_font_override("font",UITheme.Design.FACE)
+	dep.add_theme_font_size_override("font_size",20)
+	left.add_child(dep)
+	left.add_child(UITheme.wrapped("Load   %.1f kg    /    %s" % [l2.total_weight(),UITheme.money(l2.total_value())],UITheme.DIM))
 
 func _pick_zone(id: String) -> void:
 	if not Raid.is_zone_active(id):

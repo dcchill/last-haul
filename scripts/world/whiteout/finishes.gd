@@ -3,6 +3,7 @@ extends RefCounted
 ## count low and attach one near mesh to the same visibility group as the props.
 const Program := preload("res://scripts/world/whiteout/program.gd")
 const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
+const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
 const Shift := preload("res://scripts/world/whiteout/shift_props.gd")
 const WET := ["wash","laundry","kitchen","clinic","ward","theatre","dispensary","triage","lab","cold","isolation","decon"]
 const PLANT := ["thermal","power","cooling","water","waste","fabrication","freight","truck","tool","store"]
@@ -16,6 +17,8 @@ const NOTICES := {
 	"B3":"COOLING   /   STANDBY ROTATION"}
 var m := MeshKit.new()
 const Outfit := preload("res://scripts/world/whiteout/outfit.gd")
+const Aftermath := preload("res://scripts/world/whiteout/aftermath.gd")
+var aftermath: Aftermath
 var outfit: Outfit
 var details := MeshKit.new()
 var host: Node3D
@@ -30,6 +33,9 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 	sector = str(block.level) if block.level!="" else str(block.code).left(1)
 	random.seed = hash(block.code)
 	outfit = Outfit.new(m,group,block)
+	if block.level=="":
+		aftermath = Aftermath.new(m,outfit.ink,group)
+		aftermath.items = items
 	outfit.workstations(items)
 	Shift.new().install(block,group,items,self)
 	for deck in block.decks:
@@ -47,7 +53,10 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 			if kind not in ["computer_workstation","sample_rack","research_case","wc_screen","shower_bay"] and kind not in Fixtures.Furniture.JOBS:
 				_shadow(kind,bounds,xf)
 			if kind=="locker":
+				var missing := Furniture.stripped(kind,xf) if block.level=="" else -1
 				for door in 3:
+					if door==missing:
+						continue
 					var number: int = i*3+door
 					var plate := Vector3((door-1)*.416,1.314,.249)
 					outfit.ink.sheet(xf,plate,Vector2(.118,.105),14+floori(number/64.0)%2,number%64)
@@ -72,6 +81,8 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 				_pipe(xf,bounds,block)
 			if kind=="server_rack":
 				_rack(xf,bounds)
+	if aftermath:
+		aftermath.finish()
 	if not m.is_empty():
 		var item := m.build_instance(false)
 		item.name = "Floor finish"
@@ -264,6 +275,11 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 		m.box(material,Vector3(0,.003,-.03),Vector3(width*.54,.012,depth*.55))
 		for s in [-1,1]:
 			m.box("fabric_grey",Vector3(0,.011,-.03+depth*.254*s),Vector3(width*.54,.005,.089))
+	if aftermath and width>=3.75 and depth>=4.6:
+		if backed and (outfit.serial%7==2 or r[0] in ["Lockers","Research lab"]):
+			aftermath.seepage(wall_center,deck.h)
+		var y := .005 if role in WET else (.009 if role in SOFT and width>4 else 0.0)
+		aftermath.room(role,r[0],outfit.serial,Vector2(width,depth),y)
 	# Clipboards at the door return, on solid wall to the side of the
 	# opening. Check every wall gap, including an intervening service hatch.
 	if width>=4.6 and (role in ["reception","transit"] or outfit.serial%5==1):

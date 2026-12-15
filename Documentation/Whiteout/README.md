@@ -1,5 +1,7 @@
 # Whiteout · Borealis Complex
 
+[The Overseer and FIELD OS radio](Overseer.md) covers the B03 deployment, confirmed encounter decisions, controls, receiver contract and validation.
+
 [Original production brief](Specification.md) · [Integration audit](Audit.md) · [Art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) · [Station 07](../Woodlands/station07/README.md) · [Acceptance checklist](../AssetProduction/QUALITY_CHECKLIST.md)
 
 [Current routes and slopes](Footways.md) · [Original terrain atlas](Atlas.html) · [Site selection and performance](Terrain.md) · [Schedule and floor programmes](Schedule.md) · [Floor register](Floors.html) · [Structure and access](Access.md) · [Asset manifest](Assets.md)
@@ -16,6 +18,8 @@
 
 [Interior variation](Interiors.md) compares adjacent dorms, staff offices, serving counters, storage and lab benches and records the follow-up access and performance checks.
 
+[After the evacuation](Aftermath.md) shows the looted surface buildings from the street and inside, with matched Godot views and access and performance results.
+
 ![D01 working entrance, stepped exhaust cells and district mains on the approach from the cooling yard](validation/borealis/D01_ridge.jpg)
 
 ## Direction
@@ -24,7 +28,7 @@ Snowmelt runs off the exposed relay crest through the plant to an impounded east
 
 The player should recognize the summit dishes above the fog, find the exchange by its paired orange mains and return to the lower valley by road or inside the mountain. The security drone and mountain complex sheets supplied with the brief establish scale cues, surface treatment and mood. The written schedule controls IDs. Keep A01 executive, D01 thermal, G04 cable terminal and H01 hydro. The [existing Eidolon prototype](../../scenes/maps/eidolon/eidolon.tscn) stays separate.
 
-A single-player, very high difficulty, 50-minute deployment advances five hours. No drivable vehicles, boss, grid controls, destructible ice or structures, direct EIDOS voice, avatar or shutdown. Glass and damageable encounter entities are the exceptions specified in the brief. Keep the heat pack as the only personal heat source. Progression and records must preserve the motive and consequences of the deliberate HELIX sabotage. Treat facility announcements as archived staff recordings.
+A single-player, very high difficulty, 50-minute deployment advances five hours. The Overseer now occupies the summit observatory from insertion. No drivable vehicles, grid controls, destructible ice or structures, direct EIDOS voice, avatar or shutdown. Glass and damageable encounter entities are the exceptions specified in the brief. Keep the heat pack as the only personal heat source. Progression and records must preserve the motive and consequences of the deliberate HELIX sabotage. Treat facility announcements as archived staff recordings.
 
 ## Production ledger
 

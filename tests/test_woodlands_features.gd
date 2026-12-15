@@ -169,6 +169,101 @@ func test_settlement_routes() -> void:
 	t.eq(accessible,8,"open interiors")
 	raid.free()
 
+func test_valley_routes_and_chart() -> void:
+	Profile.new_profile()
+	var raid := Raid.new()
+	raid.headless_test = true
+	raid.setup(Raid.roll_conditions(1, [], "woodlands"))
+	t.add_child(raid)
+	while not raid.started:
+		await t.get_tree().process_frame
+	var zone: ZoneWoodlands = raid.zone
+	var terrain := zone.terrain
+	t.eq(zone.bounds,Rect2(-4436,-3172,9884,5980),"inside the red line")
+	t.check(terrain.survey_extent().encloses(zone.bounds),"backdrop extends beyond play")
+	var relief: AtlasTexture = zone.map_data.backdrop
+	t.check(absf(relief.get_size().aspect()-zone.bounds.size.aspect())<0.005,"chart scale")
+	var aerial := load("res://data/field_maps/woodlands_aerial.res") as Texture2D
+	t.check(absf(aerial.get_size().aspect()-zone.bounds.size.aspect())<0.005,"FIELD OS aerial scale")
+	var walls := terrain.get_node("Boundary")
+	t.eq(walls.get_child_count(),4,"four physical bounds")
+	for ins in zone.insertions:
+		t.check(zone.bounds.has_point(Vector2(ins.pos.x,ins.pos.z)),"insertion inside playable chart")
+	for wall in walls.get_children():
+		var point := Vector2(wall.position.x,wall.position.z)
+		t.check(not zone.bounds.grow(-1).has_point(point) and zone.bounds.grow(1).has_point(point),"wall on chart edge")
+	var p := raid.player
+	p.intent_override = DPMIntent.new()
+	var keys := ["Eidolon bunker","Relay Station","Industrial Sawmill","Quarantine Zone","Small Town"]
+	var marks := [Vector2(254,715),Vector2(282,982),Vector2(556,782),Vector2(693,740),Vector2(800,685)]
+	for i in keys.size():
+		var lot = zone.get_node("Valley/"+keys[i])
+		var center := Vector2(lot.position.x,lot.position.z)
+		var px := Vector2(50,50)+(center-terrain.survey_extent().position)*Vector2(986,1597)/terrain.survey_extent().size
+		t.check(px.distance_to(marks[i])<10,"plan alignment "+keys[i])
+		t.check(zone.map_data.pois.any(func(site): return site.name==lot.title and site.pos==center),"discovery "+keys[i])
+		var start: Vector3 = lot.to_global(Vector3(0,0,lot.d+4.6))
+		start.y = terrain.height_at(start.x,start.z)+0.25
+		terrain._ensure_solid(start,1,100)
+		p.global_position = start
+		p.velocity = Vector3.ZERO
+		p._yaw = lot.rotation.y
+		await _walk(p,lot,lot.d-2.3,0.0)
+		zone.update_visited(p.position)
+		t.check(zone.current_building>=0,"entered "+keys[i])
+	for name in ["Potter House","Orchard Cottage","Motor Service"]:
+		var annex = zone.get_node("Valley/"+name)
+		var start: Vector3 = annex.to_global(Vector3(0,0,annex.d+4.6))
+		if name=="Motor Service":
+			start.x -= 2.2
+		start.y = terrain.height_at(start.x,start.z)+0.25
+		terrain._ensure_solid(start,1,100)
+		p.global_position = start
+		p.velocity = Vector3.ZERO
+		p._yaw = annex.rotation.y
+		await _walk(p,annex,annex.d-1.4,0.0)
+		zone.update_visited(p.position)
+		t.check(zone.current_building>=0,"entered "+name)
+	# Both approaches to the timber crossing, including the off-deck transitions.
+	for side in [-1,1]:
+		var start := Vector3(646+side*22,0,412)
+		start.y = terrain.height_at(start.x,start.z)+0.25
+		terrain._ensure_solid(start,1,100)
+		p.global_position = start
+		p.velocity = Vector3.ZERO
+		p._yaw = side*PI/2
+		for frame in 20:
+			await t.get_tree().physics_frame
+		p.intent_override.move = Vector2(0,-1)
+		for frame in 1100:
+			await t.get_tree().physics_frame
+			if (p.position.x-646)*side < -20:
+				break
+		p.intent_override.move = Vector2.ZERO
+		for frame in 20:
+			await t.get_tree().physics_frame
+		t.check((p.position.x-646)*side < -20 and p.is_on_floor(),"mill crossing "+str(p.position))
+	for route in zone.map_data.shapes:
+		if route.filled:
+			continue
+		var pts: PackedVector2Array = route.points
+		var clear := true
+		var steepest := 0.0
+		for j in range(1,pts.size()):
+			var a := pts[j-1]
+			var b := pts[j]
+			var count := ceili(a.distance_to(b)/2)
+			var height := terrain.height_at(a.x,a.y)
+			for k in range(1,count+1):
+				var at := a.lerp(b,float(k)/count)
+				clear = clear and terrain.plot_at(at) and terrain.feature_at(at.x,at.y).y<0.5
+				var h := terrain.height_at(at.x,at.y)
+				steepest = maxf(steepest,absf(h-height)*count/a.distance_to(b))
+				height = h
+		t.check(clear,"dry lane clear of trunks from "+str(pts[0]))
+		t.check(steepest<0.55,"grade from %s is %.2f" % [pts[0],steepest])
+	raid.free()
+
 func _walk(p,lot,target: float,height: float) -> void:
 	for i in 18:
 		await t.get_tree().physics_frame

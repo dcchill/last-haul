@@ -1,0 +1,36 @@
+{
+  "build": "debug",
+  "cores": 20,
+  "count": 50,
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+  "engine": "4.7.2-stable (official)",
+  "fixed_fps": false,
+  "frame_ms": {
+    "max": 1770.124,
+    "mean": 84.963,
+    "median": 33.039,
+    "p95": 346.83,
+    "p99": 701.002
+  },
+  "infected_nodes": 0,
+  "load_ms": 16892,
+  "physics_frames": 1200,
+  "physics_monitor_ms": {
+    "max": 1750.654,
+    "mean": 352.104,
+    "median": 326.548,
+    "p95": 732.564,
+    "p99": 828.551
+  },
+  "process_monitor_ms": {
+    "max": 20.009,
+    "mean": 6.412,
+    "median": 5.598,
+    "p95": 12.097,
+    "p99": 16.144
+  },
+  "scav_nodes": 50,
+  "seconds": 20.0,
+  "wall_ms": 101955.599,
+  "zone": "everglades"
+}

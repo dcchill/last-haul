@@ -1,5 +1,8 @@
 extends VBoxContainer
 ## Short-lived presentation. Per-app selections live in shell memory.
+const Design := preload("res://scripts/ui/instruments.gd")
+const Art := preload("res://scripts/field_os/plates.gd")
+const Press := preload("res://scripts/ui/press.gd")
 const UI := preload("res://scripts/field_os/ui.gd")
 var shell
 var host
@@ -42,6 +45,7 @@ func activate() -> void:
 			split()
 			head(left, "NOTIFICATION HISTORY")
 			if data.alerts.is_empty():
+				Art.add(left,"Alerts",UI.GOLD,260)
 				body(left,"No notifications")
 			for text in data.alerts:
 				body(left, text)
@@ -69,7 +73,8 @@ func split(ratio := 1.0) -> void:
 	left.get_parent().set_deferred("scroll_vertical", mem.get("scroll", 0))
 
 func head(c, s: String) -> void:
-	UI.label(c, s, 18, UI.GOLD, true)
+	var label := UI.label(c,s,26 if c.get_child_count()==0 else 22,Design.accent(active),true)
+	label.add_theme_font_override("font",Design.FACE)
 
 func body(c, s: String) -> Label:
 	return UI.label(c, s, 20, UI.TEXT, true)
@@ -89,36 +94,63 @@ func report(why: String) -> void:
 	shell.refresh()
 
 func home() -> void:
-	var intro := UI.row(self)
-	UI.grow(UI.label(intro, "Field Operations Tablet", 32))
-	UI.label(intro, "%s     /     %d MB FREE" % [raid.zone.display_name if raid else "Bunker", svc.capacity()-svc.used()], 19, UI.DIM)
+	var picture := Control.new()
+	picture.mouse_filter=MOUSE_FILTER_IGNORE
+	picture.material=Press.additive()
+	add_child(picture)
+	picture.draw.connect(_cover.bind(picture))
+	live.cover=picture
 	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 13)
-	grid.add_theme_constant_override("v_separation", 13)
-	add_child(UI.grow(grid))
+	grid.columns = 2
+	grid.custom_minimum_size.x = 808
+	grid.add_theme_constant_override("h_separation",18)
+	grid.add_theme_constant_override("v_separation",3)
+	grid.size_flags_vertical=SIZE_EXPAND_FILL
+	grid.size_flags_horizontal=SIZE_SHRINK_END
+	add_child(grid)
 	for i in prefs.apps.size():
 		var id: String = prefs.apps[i]
 		var b := UI.button(grid, "", shell.activate.bind(id))
 		UI.grow(b)
+		b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+		b.mouse_default_cursor_shape=CURSOR_POINTING_HAND
 		b.draw.connect(_tile.bind(b,id,i))
-	UI.label(self, "PERSONAL UNIT    /    FOT–08                                     " + (data.alerts[0] if data.alerts.size() else "Local archive ready"), 16, UI.DIM).clip_text = true
+	var foot := UI.label(self,("  "+String(data.alerts[0])) if not data.alerts.is_empty() else "  FOT–08   /   PERSONAL UNIT",18,UI.DIM)
+	foot.clip_text=true
+
+func _cover(c:Control) -> void:
+	var location:String=raid.zone.display_name if raid else "Bunker"
+	var accent:=UI.GOLD
+	c.draw_texture_rect(Press.PORTER,Rect2(16,2,448,421),false,Color(accent,0.86))
+	var sz := 56
+	while sz>26 and Design.FACE.get_string_size(location.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x>474:
+		sz-=2
+	c.draw_string(Design.FACE,Vector2(25,462),location.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,474,sz,UI.TEXT)
+	var data_rows:=[["HEALTH","%d / %d"%[Profile.health,Profile.max_health()]],["SPACE FREE","%d MB"%(svc.capacity()-svc.used())],["TRANSFERS",str(svc.jobs.size()) if not svc.jobs.is_empty() else "IDLE"]]
+	for n in data_rows.size():
+		c.draw_string(Design.MONO,Vector2(27,508+33*n),data_rows[n][0],HORIZONTAL_ALIGNMENT_LEFT,-1,19,UI.DIM)
+		c.draw_string(Design.MONO,Vector2(228,508+33*n),data_rows[n][1],HORIZONTAL_ALIGNMENT_LEFT,-1,21,accent if n==2 else UI.TEXT)
 
 func _tile(b: Button, id: String, i: int) -> void:
-	var gold := UI.GOLD if b.is_hovered() else UI.GREEN
-	var pos := Vector2(26, 25)
-	var font := ThemeDB.fallback_font
-	b.draw_string(font, Vector2(b.size.x-53,35), "%02d" % (i+1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UI.DIM)
-	b.draw_string(font, Vector2(24,b.size.y-46), id, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UI.TEXT)
+	var gold:Color = UI.GOLD if b.is_hovered() else Design.ACCENTS.get(id,UI.GREEN)
+	var mid:=b.size.y*0.5
+	var pos:=Vector2(17,mid-23)
+	var shortcut:String = {"Inventory":"inventory","Navigation":"map","Medical":"field_medical","Operations":"field_operations"}.get(id,"")
+	var code := OS.get_keycode_string(int(prefs.keys.get(shortcut,shell.Store.BINDINGS.get(shortcut,0)))) if shortcut!="" else ""
+	if code!="":
+		b.draw_string(Design.MONO,Vector2(b.size.x-96,mid),code,HORIZONTAL_ALIGNMENT_RIGHT,80,19,UI.GOLD)
+	b.draw_string(Design.FACE,Vector2(87,mid),id,HORIZONTAL_ALIGNMENT_LEFT,-1,30,UI.TEXT)
 	var sub := "PINNED" if id in prefs.pins else "INSTALLED"
-	if id == "deCay" and not svc.computer():
-		sub = "LOCKED   /   BUNKER PC"
-	elif id == "Messages":
-		sub = "%d UNREAD" % data.mail.filter(func(m): return m.unread).size()
-	elif id == "Network":
-		sub = svc.link if svc.link else "OFFLINE"
-	b.draw_string(font, Vector2(25,b.size.y-18), sub, HORIZONTAL_ALIGNMENT_LEFT, 270, 15, UI.DIM)
-	b.draw_set_transform(pos, 0, Vector2.ONE * 1.7)
+	if id=="deCay" and not svc.computer():
+		sub="LOCKED   /   BUNKER PC"
+	elif id=="Messages":
+		sub="%d UNREAD"%data.mail.filter(func(m):return m.unread).size()
+	elif id=="Network":
+		sub=svc.link if svc.link else "OFFLINE"
+	b.draw_string(Design.MONO,Vector2(89,mid+27),sub,HORIZONTAL_ALIGNMENT_LEFT,292,17,gold)
+	if i<10:
+		b.draw_dashed_line(Vector2(86,b.size.y),Vector2(b.size.x-20,b.size.y),Color(UI.DIM,0.25),1,3)
+	b.draw_set_transform(pos,0,Vector2.ONE*1.95)
 	var paths := {
 		"Inventory":[[3,6,7,6,7,2,17,2,17,6,21,6,21,22,3,22,3,6],[3,12,21,12],[12,10,12,15]],
 		"Navigation":[[2,21,11,2,21,21,11,16,2,21]], "Medical":[[9,2,15,2,15,9,22,9,22,15,15,15,15,22,9,22,9,15,2,15,2,9,9,9,9,2]],
@@ -135,11 +167,12 @@ func _tile(b: Button, id: String, i: int) -> void:
 		var pts := PackedVector2Array()
 		for n in range(0,path.size(),2):
 			pts.append(Vector2(path[n],path[n+1]))
-		b.draw_polyline(pts, gold, 1.6, true)
+		b.draw_polyline(pts, gold, 2.1, true)
 	b.draw_set_transform(Vector2.ZERO)
 
 func settings() -> void:
 	split()
+	Design.brand(left,"FIELD","PREFERENCES",UI.GOLD,46)
 	head(left, "DISPLAY   /   BRIGHTNESS")
 	var slider := HSlider.new()
 	slider.min_value = 0.35
@@ -251,6 +284,8 @@ func navigation() -> void:
 		var b := UI.button(ledger,site.name,_center.bind(site.pos))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		live["exit:"+site.id] = UI.label(ledger,"",17,UI.DIM,true)
+	head(ledger,"KEY")
+	body(ledger,"+   Personal pin\nLine   Saved route or sketch")
 	head(ledger,"FIELD NOTES")
 	body(ledger,"Wheel to zoom. Right click to end a route.")
 	for id in raid.zone.discovery_notes:
@@ -297,12 +332,16 @@ func medical() -> void:
 	UI.grow(h)
 	var diagram := Control.new()
 	h.add_child(UI.grow(diagram))
+	diagram.material=Press.additive()
 	diagram.draw.connect(_body.bind(diagram))
 	diagram.gui_input.connect(_part.bind(diagram))
 	live.diagram = diagram
 	right = UI.column(h,1.45)
+	live.heading = UI.label(right,"VITAL SIGNS",52,UI.TEXT)
 	head(right, "ESTIMATED VITALS")
 	live.vitals = body(right, "")
+	live.resources = body(right, "")
+	live.resources.add_theme_color_override("font_color",UI.GREEN)
 	head(right, "REGIONAL EXAM   /   SELECT ON FIGURE")
 	var region: String = mem.get("part","torso")
 	live.region = body(right, "")
@@ -343,10 +382,11 @@ func _part(e: InputEvent,c: Control) -> void:
 
 func _body(c: Control) -> void:
 	var at := c.size*0.5
-	var font := ThemeDB.fallback_font
+	var font := Design.MONO
 	for y in range(30,int(c.size.y),30):
 		c.draw_line(Vector2(10,y),Vector2(c.size.x-10,y),Color(0.45,0.65,0.6,0.09))
 	var origin := at - Vector2(0,36)
+	c.draw_texture_rect(preload("res://assets/ui/press/scan.png"),Rect2(origin-Vector2(123,152),Vector2(246,394)),false,Color("86ad9c"))
 	var shapes := {
 		"head":[-12,-73,-13,-83,-23,-98,-24,-122,-17,-136,-7,-140,9,-140,20,-132,24,-119,22,-98,13,-84,13,-73],
 		"torso":[-12,-77,-38,-63,-46,-29,-36,11,-40,45,-32,62,-6,72,7,72,32,62,40,45,36,11,46,-29,38,-63,12,-77],
@@ -368,7 +408,7 @@ func _body(c: Control) -> void:
 			var ink: Color = [UI.GREEN, UI.GOLD, UI.RED][LimbInjuries.band(LimbInjuries.sev(Profile.injuries,key))]
 			if key=="head":
 				ink = UI.DIM
-			c.draw_colored_polygon(points,Color(ink,0.8 if key==mem.get("part","torso") else 0.33))
+			c.draw_colored_polygon(points,Color(ink,0.45 if key==mem.get("part","torso") else 0.14))
 			points.append(points[0])
 			c.draw_polyline(points,ink,1.6,true)
 	for key in PARTS:
@@ -382,12 +422,15 @@ func _body(c: Control) -> void:
 			pos.x -= 77
 		c.draw_string(font,pos,LimbInjuries.SHORT[key],HORIZONTAL_ALIGNMENT_LEFT,-1,17,col)
 		if key == mem.get("part","torso"):
-			c.draw_circle(middle,8,UI.SHADE)
+			c.draw_circle(middle,9,UI.GOLD,false,2.5,true)
 
 func helix() -> void:
 	split(1.6)
+	Design.brand(left,"EIDOLON","EIDOLON   /   CLINICAL",Design.ICE,30)
 	head(left,"HELIX   /   LONGITUDINAL ASSAY")
-	live.level = UI.label(left,"",54,UI.GREEN)
+	var tint := Design.PAPER.lerp(UITheme.BIO,Infection.level(Profile.infection)*0.01)
+	left.get_parent().get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("241e28a0"),tint,22,16))
+	live.level = UI.label(left,"",62,tint)
 	var graph := Control.new()
 	graph.custom_minimum_size.y = 280
 	left.add_child(graph)
@@ -398,6 +441,12 @@ func helix() -> void:
 	live.stage = body(right,"")
 	head(right,"ACTIVE WARNINGS")
 	live.symptoms = body(right,"")
+	if player.helix and player.helix.slot_count()>0:
+		head(right,"ADAPTATIONS")
+		for i in player.helix.slot_count():
+			var st:Dictionary=player.helix.status(i)
+			if not st.empty:
+				live["adaptation:"+str(i)]=body(right,"")
 	head(right,"SAMPLE LOG")
 	for i in range(data.samples.size()-1,maxi(-1,data.samples.size()-7),-1):
 		UI.label(right,"%s    %.2f%%" % data.samples[i],17,UI.DIM)
@@ -415,7 +464,24 @@ func _graph(c: Control) -> void:
 		c.draw_circle(p,4,UI.GREEN)
 
 func extra() -> void:
-	split(0.85)
+	split(0.76 if active in ["Messages","Intelligence","Network","Field Guide"] else 0.95)
+	if active in ["Intelligence","Network"]:
+		var dept := "SECURITY" if active=="Network" else "RESEARCH"
+		Design.brand(left,"EIDOLON","EIDOLON",Design.ICE,58)
+		UI.label(left,dept,22,Design.ICE)
+		left.get_parent().get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("162631ab"),Design.ICE,22,20))
+		right.get_parent().get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color.TRANSPARENT,Design.ICE,22,20))
+	elif active=="Hardware":
+		Design.brand(left,"FIELD","FOT–08",Design.RUST,42)
+		var fitted:=[]
+		for slot in ["storage","communications","positioning","interface"]:
+			fitted.append(svc.tier(slot)>0)
+		Art.add(left,active,Design.RUST,194,fitted)
+	elif active=="Messages":
+		Design.brand(right,"FIELD","MAIL   /   "+str(data.mail.size()),UI.GOLD,32)
+		if mem.get("message",{}).is_empty():
+			Art.add(right,active,UI.GOLD,294)
+			body(right,"Select a received message or request a stock list from an available trader.")
 	match active:
 		"Intelligence": intelligence()
 		"Network": network()
@@ -424,18 +490,28 @@ func extra() -> void:
 		"Field Guide": guide()
 		"Operations": operations()
 		"deCay":
-			head(left,"deCay   /   BUNKER NETWORK")
+			left.get_parent().get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("30291b96"),UI.GOLD,26,20))
+			Art.add(left,"deCay",Color("90cebe"),278)
+			head(left,"BUNKER LAN   /   MARKETPLACE")
+			head(right,"ACCOUNT")
+			UI.label(right,UITheme.money(Profile.currency),50,UI.TEXT)
 			if not svc.computer():
 				body(left,"Access requires a completed personal computer and a connection to the bunker LAN.")
 			elif svc.providers.has("market"):
 				svc.providers.market.populate(left,right)
 			else:
-				body(left,"Bunker LAN connected. No marketplace service registered.")
-			head(right,"ACCOUNT")
-			body(right,UITheme.money(Profile.currency))
+				body(left,"Bunker LAN connected. Marketplace offline.")
+			head(right,"TRANSACTIONS")
+			if data.sold.is_empty():
+				body(right,"No local receipts.")
+			else:
+				body(right,"%d completed exchanges" % data.sold.size())
+				for receipt in data.sold:
+					if data.files.has(receipt):
+						body(right,data.files[receipt].title)
 
 func hardware() -> void:
-	head(left,"FOT–08   /   EXPANSION BAYS")
+	head(left,"EXPANSION BAYS")
 	for slot in ["storage","communications","positioning","interface"]:
 		var tier: int = svc.tier(slot)
 		head(left,slot.to_upper())
@@ -510,6 +586,7 @@ func intelligence() -> void:
 	head(left,"TRANSFER QUEUE")
 	tasks(left)
 	if files.is_empty():
+		Art.add(right,"Archive",Design.ICE,278)
 		head(right,"NO MATCHING FILES")
 		body(right,"Read field documents or connect to an authorized network to acquire files. Unsynchronized files are lost on death.")
 		return
@@ -570,7 +647,13 @@ func guide() -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if not labels.is_empty():
 		var key = mem.get("entry",labels[0])
-		head(right,key)
+		for stack in player.loadout.all_stacks_flat():
+			if key=="Equipment / "+ItemDB.display_name(stack.id):
+				var icon:=ItemIcons.rect(stack.id,Vector2(250,209))
+				icon.size_flags_horizontal=SIZE_SHRINK_BEGIN
+				right.add_child(icon)
+				break
+		UI.label(right,key,34,UI.GOLD,true)
 		body(right,entries.get(key,""))
 
 func messages() -> void:
@@ -582,9 +665,7 @@ func messages() -> void:
 		head(right,message.from)
 		if message.anomaly:
 			var signal_label := UI.label(right,"//   E I D O S   ·   SIGNAL DRIFT",18,UI.GOLD)
-			var pulse := create_tween().set_loops(3)
-			pulse.tween_property(signal_label,"modulate:a",0.28,0.08)
-			pulse.tween_property(signal_label,"modulate:a",1.0,0.19)
+			Design.reveal(signal_label,"HELIX")
 		body(right,message.body)
 	head(left,"TRADER DIRECTORY")
 	if svc.online():
@@ -617,21 +698,33 @@ func _stock(shop: String) -> void:
 func operations() -> void:
 	head(left,"DEPLOYMENT")
 	if raid:
-		live.time = body(left,clock())
-		body(left,raid.zone.display_name)
+		Press.summary(left,svc.zone_id,raid.zone.display_name,UI.GREEN,476)
+		live.time=UI.label(left,clock(),32,UI.GOLD,true)
 		body(left,"Containers searched   /   %d\nItems recovered   /   %d" % [raid.stats.containers_searched,raid.stats.items_found])
 		UI.button(left,"View extraction locations",shell.activate.bind("Navigation"))
 	else:
+		Art.add(left,"Archive",UI.GREEN,224)
 		body(left,"Plan a deployment at the expedition desk.")
 	head(right,"ASSIGNMENTS")
 	if not svc.providers.has("quests"):
+		UI.label(right,"00",82,UI.DIM)
 		body(right,"No assignments received.")
 		return
-	for q in svc.providers.quests.visible_assignments():
+	var assignments:Array=svc.providers.quests.visible_assignments()
+	if assignments.is_empty():
+		body(right,"No assignments received.")
+	for q in assignments:
+		if q.has("source"):
+			UI.label(right,String(q.source).to_upper(),19,Design.ICE,true)
 		head(right,("TRACKED   /   " if data.tracked == q.id else "") + q.state+"   /   "+q.title)
 		body(right,q.description)
 		for objective in q.objectives:
-			body(right,("Optional   /   " if objective.get("optional",false) else "")+objective.progress)
+			var objective_line := body(right,("Optional   /   " if objective.get("optional",false) else "")+objective.progress)
+			objective_line.add_theme_stylebox_override("normal",UITheme.surface(Color(UI.GREEN,0.07),UI.GREEN,10,6,3))
+		if q.has("rewards") and q.rewards is Array:
+			for reward in q.rewards:
+				if reward is String:
+					body(right,reward)
 		for action in q.actions:
 			UI.button(right,action.capitalize(),_quest.bind(q.id,action))
 		if raid and svc.chart.pois.has(q.get("location","")):
@@ -688,7 +781,10 @@ func network() -> void:
 					_camera(node,id,d)
 	else:
 		body(left,"No facility link. Move into coverage or connect at a powered wired terminal.")
+		Art.add(right,"Network",Design.ICE,286)
 		head(right,"DISCONNECTED   /   LAST READINGS")
+		if svc.readings.is_empty():
+			body(right,"No previous readings on this device.")
 		for id in svc.readings:
 			body(right,"STALE   "+id+"   "+svc.readings[id])
 	tasks(left)
@@ -761,6 +857,11 @@ func _process(_dt: float) -> void:
 	f[2].fov = source.fov
 
 func refresh_data() -> void:
+	if live.has("cover"):
+		var key:=[Profile.health,Profile.max_health(),svc.capacity(),svc.used(),svc.jobs.size()]
+		if live.get("last_cover",[])!=key:
+			live.last_cover=key
+			live.cover.queue_redraw()
 	if live.has("time"):
 		live.time.text = clock()
 	if live.has("nav"):
@@ -785,6 +886,7 @@ func refresh_data() -> void:
 			symptoms.append("Drowsy")
 		if player.condition.contaminated:
 			symptoms.append("Contaminated")
+		live.resources.text="Energy %d%%    /    Hydration %d%%" % [Profile.energy,Profile.hydration]
 		var reading := "%.1f °C" % player.thermal.body.core_c
 		if svc.zone_id=="whiteout" and player.loadout.count_item("wo_probe")==0:
 			reading = str(player.thermal.body.condition().name)
@@ -804,6 +906,17 @@ func refresh_data() -> void:
 			warnings.append("Spasm risk")
 		live.symptoms.text = "   /   ".join(warnings) if warnings else "No active alerts"
 	for key in live:
+		if key.begins_with("adaptation:"):
+			var slot:=int(String(key).get_slice(":",1))
+			if slot<player.helix.slot_count():
+				var st:Dictionary=player.helix.status(slot)
+				if not st.empty:
+					var timing:String=st.reason if st.reason!="" else "Ready"
+					if st.active:
+						timing="Active %ds" % ceili(st.active_left)
+					elif st.cooldown_left>0:
+						timing="Recovery %ds" % ceili(st.cooldown_left)
+					live[key].text=st.name+"   /   "+timing
 		if key.begins_with("exit:"):
 			live[key].text = map.exit_status(key.substr(5))
 		if key.begins_with("job:") and svc.jobs.has(key.substr(4)):

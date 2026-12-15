@@ -50,10 +50,15 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var empty := UITheme.slot_box()
-	for y in grid.height:
-		for x in grid.width:
-			draw_style_box(empty, Rect2(Vector2(x, y) * CELL, Vector2(CELL, CELL)))
+	var bounds := Rect2(Vector2.ZERO,custom_minimum_size)
+	draw_rect(bounds,Color("c0cbba0b"))
+	for y in grid.height+1:
+		draw_line(Vector2(0,y*CELL),Vector2(bounds.size.x,y*CELL),Color(UITheme.DIM,0.21))
+	for x in grid.width+1:
+		draw_line(Vector2(x*CELL,0),Vector2(x*CELL,bounds.size.y),Color(UITheme.DIM,0.21))
+	var external:bool = grid==panel.other_grid
+	var color := UITheme.ACCENT if external else UITheme.GOOD
+	UITheme.Design.bracket(self,bounds.grow(-2),Color(color,0.68),7)
 	for e in grid.entries:
 		ItemDraw.draw_item(self, e.stack, Rect2(Vector2(e.pos) * CELL, Vector2(e.stack.footprint(e.rot)) * CELL), e.rot, panel.is_marked(e.stack))
 	# Drop preview
@@ -68,4 +73,8 @@ func _draw() -> void:
 		if merge:
 			draw_rect(Rect2(Vector2(target.pos) * CELL, Vector2(target.stack.footprint(target.rot)) * CELL), col)
 		else:
-			draw_rect(Rect2(Vector2(origin) * CELL, Vector2(fp) * CELL), col)
+			var target_rect := Rect2(Vector2(origin)*CELL,Vector2(fp)*CELL)
+			draw_rect(target_rect,col)
+			if not ok:
+				draw_line(target_rect.position,target_rect.end,UITheme.DANGER,2,true)
+				draw_line(Vector2(target_rect.end.x,target_rect.position.y),Vector2(target_rect.position.x,target_rect.end.y),UITheme.DANGER,2,true)

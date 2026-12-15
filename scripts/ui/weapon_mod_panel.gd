@@ -38,7 +38,7 @@ func setup(s: ItemStack, l: Loadout, other_grid: InvGrid, p: Player) -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(UITheme.backdrop(0.9))
+	add_child(UITheme.backdrop())
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = 12
@@ -47,7 +47,7 @@ func _build() -> void:
 	row.offset_bottom = -12
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
-	var left := UITheme.window(row, ItemDB.display_name(stack.id), Vector2(420, 0))
+	var left := UITheme.section(row, ItemDB.display_name(stack.id), Vector2(420, 0))
 	(left.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var holder := SubViewportContainer.new()
 	holder.stretch = true
@@ -55,9 +55,18 @@ func _build() -> void:
 	holder.custom_minimum_size = Vector2(380, 180)
 	holder.gui_input.connect(_turn)
 	left.add_child(holder)
+	var guide := Control.new()
+	guide.mouse_filter = MOUSE_FILTER_IGNORE
+	guide.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	holder.add_child(guide)
+	guide.draw.connect(func():
+		UITheme.Design.bracket(guide,Rect2(Vector2.ZERO,guide.size).grow(-4),UITheme.MED,18)
+		UITheme.Design.ruler(guide,Rect2(20,guide.size.y-16,guide.size.x-40,12),UITheme.LINE,12))
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
 	_vp.transparent_bg = true
+	_vp.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	holder.resized.connect(_frame_model)
 	holder.add_child(_vp)
 	_studio()
 	_stats = GridContainer.new()
@@ -79,10 +88,10 @@ func _build() -> void:
 	var list := ScrollContainer.new()
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	UITheme.window(row, "Parts", Vector2(250, 0)).add_child(list)
+	UITheme.section(row, "Mounts", Vector2(250, 0)).add_child(list)
 	_slots = VBoxContainer.new()
 	list.add_child(_slots)
-	var pick := UITheme.window(row, "Available", Vector2(320, 0))
+	var pick := UITheme.section(row, "Compatible parts", Vector2(320, 0))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -102,7 +111,8 @@ func _studio() -> void:
 	_vp.add_child(we)
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 0.0, 1.5)
-	cam.fov = 38.0
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size=0.7
 	_vp.add_child(cam)
 	for l in [[Vector3(-45, -35, 0), 2.2], [Vector3(-10, 60, 0), 0.8]]:
 		var s := DirectionalLight3D.new()
@@ -113,10 +123,24 @@ func _studio() -> void:
 	_pivot.rotation_degrees = Vector3(8, 64, 0)
 	_vp.add_child(_pivot)
 
+func _frame_model() -> void:
+	if not is_instance_valid(_pivot) or not _pivot.is_inside_tree():
+		return
+	var bounds := AABB()
+	for mesh in _pivot.find_children("*","MeshInstance3D",true,false):
+		var aabb:AABB=mesh.global_transform*mesh.get_aabb()
+		bounds=bounds.merge(aabb) if bounds.has_volume() else aabb
+	var cam := _vp.get_camera_3d()
+	if cam and bounds.has_volume():
+		cam.position=bounds.get_center()+Vector3(0,0,2)
+		cam.size=maxf(0.28,maxf(bounds.size.y,bounds.size.x*_vp.size.y/maxf(_vp.size.x,1))*1.20)
+	_vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+
 func _turn(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_pivot.rotation.y += e.relative.x * 0.01
 		_pivot.rotation.x = clampf(_pivot.rotation.x + e.relative.y * 0.01, -0.9, 0.9)
+		_frame_model()
 
 ## Where parts come from and go back to.
 func grids() -> Array:
@@ -152,6 +176,7 @@ func _show_model(s: ItemStack) -> void:
 	_pivot.add_child(m)
 	var muzzle := m.get_node_or_null("Muzzle") as Node3D
 	m.position = Vector3(0, 0.03, -(muzzle.position.z + 0.3) * 0.5 if muzzle else 0.0)
+	_frame_model()
 
 func _select(slot: String) -> void:
 	_selected = slot
@@ -293,10 +318,10 @@ func _parts_weight(s: ItemStack) -> float:
 
 ## One stat in the two-across table: name, value, and the new value when a part is pointed at.
 func _cell(title: String, value: String, after: String, gain: float, comparing: bool) -> void:
-	_stats.add_child(UITheme.label(title, 13, UITheme.DIM))
-	_stats.add_child(UITheme.label(value, 13, UITheme.TEXT))
+	_stats.add_child(UITheme.label(title, 16, UITheme.DIM))
+	_stats.add_child(UITheme.label(value, 16, UITheme.TEXT))
 	var changed := comparing and after != value
-	_stats.add_child(UITheme.label("> " + after if changed else "", 13, UITheme.GOOD if gain > 0.0 else UITheme.WARN))
+	_stats.add_child(UITheme.label("> " + after if changed else "", 16, UITheme.GOOD if gain > 0.0 else UITheme.WARN))
 
 # ------------------------------------------------------------------ changes
 

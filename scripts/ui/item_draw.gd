@@ -9,14 +9,16 @@ const EDGE := 2.0 * UITheme.PX
 static func draw_item(ci: CanvasItem, s: ItemStack, r: Rect2, rot := false, hovered := false, equipped := false) -> void:
 	var d := s.def()
 	ci.draw_style_box(UITheme.slot_box("selected" if hovered else ("equipped" if equipped else "")), r)
-	var tex := ItemIcons.small(s.id, rot)
+	var tex := ItemIcons.large(s.id) if not rot else ItemIcons.small(s.id,true)
 	if tex:
 		draw_icon(ci, tex, r)
 	else:
 		var cat: String = d.get("category", "")
 		_glyph(ci, cat, s, r.grow(-EDGE), (ItemDB.CATEGORY_COLOR.get(cat, Color(0.3, 0.3, 0.3)) as Color).lightened(0.15))
-	# Rarity pip, bottom left. Common items stay plain.
+	# A second, notched edge preserves hover and equipped outlines.
 	var rar: String = d.get("rarity", "common")
+	var border:Color = ItemDB.RARITY_COLOR.get(rar,UITheme.LINE)
+	ci.draw_rect(r.grow(-1.5),Color(border,0.38 if rar=="common" else 0.86),false,1 if rar=="common" else 2)
 	if rar != "common":
 		ci.draw_rect(Rect2(r.position.x + EDGE, r.end.y - EDGE - 6, 6, 6), UITheme.SHADOW)
 		ci.draw_rect(Rect2(r.position.x + EDGE, r.end.y - EDGE - 6, 4, 4), ItemDB.RARITY_COLOR.get(rar, Color.GRAY))

@@ -88,6 +88,7 @@ func open(app := "") -> bool:
 		player.ui_open = true
 		player.weapons.lower_for_item()
 		device.wake()
+		shell.startup_sequence()
 		Game.set_mouse_captured(false)
 		Sfx.ui("zip", -13)
 		if raid:
@@ -146,6 +147,7 @@ func _set_open(on: bool) -> void:
 		release_target()
 		device.screen.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		shell.suspend()
+		shell.startup.hide()
 		is_open = false
 		player.tablet_typing = false
 		svc.pc_id = ""
@@ -156,6 +158,7 @@ func _set_open(on: bool) -> void:
 func _restore() -> void:
 	fraction = 0
 	if device:
+		shell.startup.hide()
 		device.sleep()
 	if is_instance_valid(_seat_view):
 		_seat_view.third_person = _third

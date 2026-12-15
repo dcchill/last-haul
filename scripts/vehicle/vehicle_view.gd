@@ -40,6 +40,7 @@ func _ready() -> void:
 	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_label.offset_right = -24
 	_label.offset_bottom = -110
+	_label.add_theme_stylebox_override("normal",UITheme.surface(UITheme.SHADOW,UITheme.Design.RUST,14,8,4))
 	_layer.add_child(_label)
 	_place(1.0)
 
@@ -114,3 +115,5 @@ func _hud() -> void:
 		lines.append("OVERTURNED")
 	lines.append("%s   [C] seat  [H] view%s" % [v.seat(player.seat_id).name, "  [L] lights" if player.seat_id == "driver" else ""])
 	_label.text = "\n".join(lines)
+	_label.visible = not player.ui_open
+	_label.add_theme_color_override("font_color",UITheme.WARN if d.flooded or st.overheating() else UITheme.TEXT)

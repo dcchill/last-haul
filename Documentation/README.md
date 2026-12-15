@@ -13,6 +13,7 @@
 | [Performance standards](ArtDirection/PERFORMANCE_STANDARDS.md) | Target hardware, frame budgets, culling, measured baseline |
 | [Woodlands implementation](Woodlands/Fieldwork.md) | Research, project files and captured evidence |
 | [FIELD OS](FieldOS/README.md) | Physical tablet controls, integration contracts, captures and validation |
+| [Interface art review](UI/README.md) | Production screens, concepts, 182 decisions and regression evidence |
 | [Blackwater Everglades](Blackwater/README.md) | Prop placements, wetland details, matched Godot captures and performance |
 | [Asset pipeline](AssetProduction/ASSET_PIPELINE.md) | Sourcing, licensing, Blender and Godot steps, skill update requirements |
 | [Quality checklist](AssetProduction/QUALITY_CHECKLIST.md) | Gate before anything is integrated |

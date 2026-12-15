@@ -7,7 +7,9 @@ var screen := SubViewport.new()
 var cam := Camera3D.new()
 var rig := Node3D.new()
 var panel := MeshInstance3D.new()
-var display := StandardMaterial3D.new()
+var glass := ShaderMaterial.new()
+var _refresh_tween: Tween
+var _brightness := -1.0
 var housing := preload("res://scripts/field_os/housing.gd").new()
 var fill := OmniLight3D.new()
 
@@ -40,22 +42,50 @@ func _ready() -> void:
 	var mesh := QuadMesh.new()
 	mesh.size = GLASS
 	panel.mesh = mesh
-	display.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	display.albedo_texture = screen.get_texture()
-	display.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	panel.material_override = display
+	glass.shader = preload("res://shaders/field_glass.gdshader")
+	glass.set_shader_parameter("screen",screen.get_texture())
+	panel.material_override = glass
+	Game.settings_changed.connect(_configure)
+	_configure()
 	panel.position.z = 0.001
 	rig.add_child(panel)
 	housing.build(rig)
 	sleep()
 
+func _configure() -> void:
+	var quality := int(Game.settings.ui_quality)
+	glass.set_shader_parameter("raster",0.046 if quality>0 and Game.settings.ui_scanlines else 0.0)
+	glass.set_shader_parameter("detailed",quality>1)
+	if Game.settings.ui_reduce_motion or quality==0 or not Game.settings.ui_distortion:
+		_stop_refresh()
+
+func _stop_refresh() -> void:
+	if _refresh_tween:
+		_refresh_tween.kill()
+	glass.set_shader_parameter("sweep",-1.0)
+	glass.set_shader_parameter("fault",0.0)
+
+func refresh(fault := 0.0) -> void:
+	_stop_refresh()
+	if Game.settings.ui_reduce_motion or Game.settings.ui_quality==0:
+		return
+	_refresh_tween = create_tween()
+	if Game.settings.ui_distortion:
+		_refresh_tween.tween_property(glass,"shader_parameter/fault",0.0,0.22).from(fault)
+	if Game.settings.ui_scanlines:
+		_refresh_tween.parallel().tween_property(glass,"shader_parameter/sweep",1.35,0.24).from(-0.3)
+	if not Game.settings.ui_distortion and not Game.settings.ui_scanlines:
+		_stop_refresh()
+
 func wake() -> void:
+	refresh()
 	show()
 	screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	screen.process_mode = Node.PROCESS_MODE_INHERIT
 
 func sleep() -> void:
+	_stop_refresh()
 	hide()
 	screen.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -63,11 +93,18 @@ func sleep() -> void:
 
 func pose(fraction: float, prefs: Dictionary) -> void:
 	var t := smoothstep(0.0, 1.0, fraction)
+	if Game.settings.ui_reduce_motion:
+		t = 1.0
+		modulate.a = fraction
+	else:
+		modulate.a = 1.0
 	var aspect := size.x / maxf(1, size.y)
-	var depth := maxf(0.176, 0.272 / aspect) / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
-	rig.position = Vector3(-0.04, -0.175, -0.09) * (1.0 - t) + Vector3(-0.005, -0.007, -depth)
+	var depth := maxf(0.161, 0.259 / aspect) / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
+	rig.position = Vector3(-0.04, -0.175, -0.09) * (1.0 - t) + Vector3(-0.005, -0.001, -depth)
 	rig.rotation = Vector3(-0.9, -0.35, 0.35) * (1.0 - t) + Vector3(-0.033, 0.043, -0.012)
-	display.albedo_color = Color.WHITE * float(prefs.brightness)
+	if _brightness != prefs.brightness:
+		_brightness = prefs.brightness
+		glass.set_shader_parameter("gain",pow(_brightness,2.2))
 	fill.light_energy = 0.025 * prefs.brightness
 	housing.set_case(prefs.case)
 

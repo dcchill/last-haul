@@ -698,6 +698,10 @@ func _place(kind: String, xf: Transform3D) -> void:
 	_counts[kind] = index+1
 	if kind in Furniture.REPLACEMENTS:
 		var model := Furniture.model(kind,_role,_title,_room_seed,index)
+		if _block.level=="":
+			var bay := Furniture.stripped(kind,xf)
+			if bay>=0:
+				model += "_"+str(bay)
 		_models.get_or_add(model,[]).append(xf)
 	_geometry.get_or_add(kind,[]).append(xf)
 	var e := Fixtures.entry(kind)
@@ -742,7 +746,10 @@ func show_fittings(b: Node3D) -> void:
 	for kind in visible:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = Furniture.entry(kind).mesh if displays[b.code].has(kind) else Fixtures.entry(kind).mesh
+		if b.code=="C02" and kind=="transfer_bench":
+			batch.mesh = Furniture.entry("transfer_open").mesh
+		else:
+			batch.mesh = Furniture.entry(kind).mesh if displays[b.code].has(kind) else Fixtures.entry(kind).mesh
 		var xforms: Array = visible[kind]
 		batch.instance_count = xforms.size()
 		for i in xforms.size():

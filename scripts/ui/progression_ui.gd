@@ -13,12 +13,14 @@ static func build(box: VBoxContainer, c: CharacterProgression, say: Callable, do
 	box.add_child(cols)
 	var left := _column(cols)
 	var right := _column(cols)
-	CharacterProfileUI.fill(UITheme.window(left, "Survivor record", Vector2(COL, 0)), c, INNER)
+	var record:=UITheme.section(left,"Survivor record",Vector2(COL,0))
+	record.get_node("Title").add_theme_font_size_override("font_size",38)
+	CharacterProfileUI.fill(record,c,INNER)
 	_overview(left, c)
 	_books(left, c, say, done)
 	var open := c.open_perk_choices()
 	if open > 0:
-		var v := UITheme.window(right, "Specializations", Vector2(COL, 0))
+		var v := UITheme.section(right, "Specializations", Vector2(COL, 0))
 		v.add_child(UITheme.wrapped("%d to choose. A choice is permanent." % open, UITheme.WARN, INNER))
 	for id in SkillDB.ids():
 		if not PerkManager.open_milestones(c.perk_slots, c.skills, id).is_empty():
@@ -36,12 +38,12 @@ static func _column(parent: Control) -> VBoxContainer:
 	return v
 
 static func _overview(parent: Control, c: CharacterProgression) -> void:
-	var v := UITheme.window(parent, "Skills", Vector2(COL, 0))
+	var v := UITheme.section(parent, "Skills", Vector2(COL, 0))
 	CharacterProfileUI.skills(v, c.skills, INNER)
 
 static func _skill(parent: Control, c: CharacterProgression, id: String, say: Callable, done: Callable) -> void:
 	var lv := c.skill_level(id)
-	var v := UITheme.window(parent, "%s %d" % [SkillDB.skill_name(id), lv], Vector2(COL, 0))
+	var v := UITheme.section(parent, "%s %d" % [SkillDB.skill_name(id), lv], Vector2(COL, 0))
 	v.add_child(UITheme.wrapped(String(SkillDB.skill(id).blurb), UITheme.DIM, INNER))
 	if c.xp_mult(id) > 1.0:
 		v.add_child(UITheme.wrapped("Reading: experience x%.1f at this level" % c.xp_mult(id), UITheme.MED, INNER))
@@ -100,7 +102,7 @@ static func _books(parent: Control, c: CharacterProgression, say: Callable, done
 	for s in Profile.stash.stacks() + Profile.loadout.all_stacks_flat():
 		if s.def().has("book") and s.id not in owned:
 			owned.append(s.id)
-	var v := UITheme.window(parent, "Reading", Vector2(COL, 0))
+	var v := UITheme.section(parent, "Reading", Vector2(COL, 0))
 	v.add_child(UITheme.wrapped("A volume doubles what you learn in its range. It teaches nothing by itself. Volumes you can get through before deploying: %d." % int(float(c.study.get("credit", 0.0))), UITheme.DIM, INNER))
 	if owned.is_empty():
 		v.add_child(UITheme.label("No volumes in the stash.", 12, UITheme.DIM))

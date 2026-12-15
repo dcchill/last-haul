@@ -67,15 +67,25 @@ func test_borealis_furniture() -> void:
 		"bookshelf":[],"locker":[],"lab_bench":["transfer_bench"]}
 	for i in 6:
 		examples.bed_single.append("cot_"+str(i))
+		examples.bed_single.append("cot_%d_0" % i)
 	for i in 4:
 		examples.bookshelf.append("bookcase_"+str(i))
+		examples.bookshelf.append("bookcase_%d_0" % i)
 	for i in 3:
 		examples.locker.append("locker_"+str(i))
+		for bay in 3:
+			examples.locker.append("locker_%d_%d" % [i,bay])
+	for kind in ["desk_steel","desk_oak"]:
+		for bay in 2:
+			examples.desk.append(kind+"_"+str(bay))
+	examples.lab_bench.append("transfer_open")
 	for stock in ["food","cold","service","clinic","linen","archive"]:
 		var shapes := {}
 		for i in 3:
 			var key := "shelf_%s_%d" % [stock,i]
 			examples.shelf_metal.append(key)
+			examples.shelf_metal.append(key+"_0")
+			t.check(Furniture.entry(key+"_0").mesh.get_faces().size()<Furniture.entry(key).mesh.get_faces().size(),key+" depleted")
 			shapes[hash(Furniture.entry(key).mesh.get_faces())] = true
 		t.eq(shapes.size(),3,stock+" has distinct shelf loads")
 	for kind in examples:

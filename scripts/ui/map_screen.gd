@@ -130,8 +130,8 @@ func undo() -> void:
 	queue_redraw()
 
 func _text(pos: Vector2, value: String, color := INK) -> void:
-	draw_string_outline(ThemeDB.fallback_font, pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color("111b19"))
-	draw_string(ThemeDB.fallback_font, pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, color)
+	draw_string_outline(UITheme.font(), pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color("111b19"))
+	draw_string(UITheme.font(), pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, color)
 
 func exit_status(id: String) -> String:
 	var info: Dictionary = svc.observed.get(id, {})
@@ -221,6 +221,8 @@ func _draw() -> void:
 		var fix: Dictionary = svc.fixes.you
 		var arrow := Transform2D(fix.heading + xf.get_rotation(), xf * fix.pos)
 		draw_colored_polygon(arrow * PackedVector2Array([Vector2(0,-14), Vector2(10,11), Vector2(0,6), Vector2(-10,11)]), Color("76f3cf") if svc.positioning(floor_id) else Color.GRAY)
+	UITheme.Design.bracket(self,Rect2(Vector2.ZERO,size).grow(-4),Color(INK,0.75),16)
+	UITheme.Design.ruler(self,Rect2(22,2,size.x-50,10),Color(INK,0.6),18)
 	var metres := pow(10, floor(log(140/k)/log(10)))
 	draw_line(Vector2(20, size.y-17), Vector2(20+metres*k, size.y-17), INK, 3)
 	_text(Vector2(20,size.y-26), "%s m" % metres)

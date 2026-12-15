@@ -5,9 +5,8 @@ extends ZoneOutdoor
 
 const SCENE := "res://scenes/maps/woodlands/woodlands.tscn"
 const TITLE := "Woodlands"
-const BRIEF := "A mountain cove and the Smoky Mountain ridges around it, ten kilometres by sixteen. No extraction points are available."
-## The surveyed ground; matches DemTerrain.extent().
-const BOUNDS := Rect2(-4500, -7000, 10000, 16200)
+const BRIEF := "Follow the valley loop from the relay to the timber mill and the eastern trading street. Exploration only. No extraction points are available."
+const BOUNDS := DemTerrain.PLAY
 const MAP_IMAGE := "res://assets/terrain/woodlands_map.png"
 ## The shared outdoor fog is tuned for streets; thinned so the ridges can be seen.
 const FOG_SCALE := 0.107
@@ -29,7 +28,13 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	terrain = get_node("Terrain")
 	build_outdoor(rng_, conditions_, INSERTION_IDS[0])
 	grade.base_density *= FOG_SCALE
-	map_data.backdrop = load(MAP_IMAGE)
+	var chart := AtlasTexture.new()
+	chart.atlas = load(MAP_IMAGE)
+	var survey := terrain.survey_extent()
+	var scale_px := chart.atlas.get_size()/survey.size
+	chart.region = Rect2((bounds.position-survey.position)*scale_px,bounds.size*scale_px)
+	chart.filter_clip = true
+	map_data.backdrop = chart
 	# The chosen insertion first: its surroundings are built before the player arrives.
 	var spots: Array[Vector3] = [player_spawn.origin]
 	for ins in insertions:
@@ -53,6 +58,7 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	var settlements := preload("res://scripts/world/terrain/cove_settlements.gd").new()
 	add_child(settlements)
 	settlements.build(self)
+	preload("res://scripts/world/terrain/cove_plan.gd").new().build(self)
 	terrain.prime(spots)
 	var station := STATION.new()
 	add_child(station)

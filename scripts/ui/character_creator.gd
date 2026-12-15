@@ -44,11 +44,31 @@ func _ready() -> void:
 	theme = UITheme.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_preview()
+	var marks:=Control.new()
+	marks.mouse_filter=MOUSE_FILTER_IGNORE
+	marks.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(marks)
+	marks.draw.connect(func():
+		var bottom:=marks.size.y-80.0
+		for i in 49:
+			var p:=Vector2(65,bottom-(bottom-128)*i/48)
+			marks.draw_line(p,p+Vector2(32 if i%6==0 else 10,0),Color(UITheme.DIM,0.64))
+		var origin:=Vector2(0.5*marks.size.x-344,bottom-30)
+		for i in 54:
+			var angle:=PI*i/53
+			var axis:=Vector2(190*cos(angle),54*sin(angle))
+			marks.draw_line(origin+axis,origin+axis*(1.12 if i%6==0 else 1.04),Color(UITheme.DIM,0.66),2))
+	var index := VBoxContainer.new()
+	index.position = Vector2(30,26)
+	index.mouse_filter=MOUSE_FILTER_IGNORE
+	add_child(index)
+	UITheme.Design.brand(index,"FIELD","PERSONNEL",UITheme.ACCENT,36)
+	index.add_child(UITheme.label("Drag to rotate",15,UITheme.DIM))
 	_build_panel()
 	go_step(0)
 
 func _process(dt: float) -> void:
-	if _spin and not _dragging:
+	if _spin and not _dragging and not Game.settings.ui_reduce_motion:
 		_yaw += dt * 0.45
 	if _stage != null:
 		_stage.rotation.y = _yaw
@@ -98,9 +118,9 @@ func _build_preview() -> void:
 	disc.top_radius = 1.1
 	disc.bottom_radius = 1.15
 	disc.height = 0.04
-	disc.radial_segments = 10
+	disc.radial_segments = 72
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.17, 0.175, 0.165)
+	mat.albedo_color = Color(0.043, 0.052, 0.046)
 	mat.roughness = 0.95
 	disc.material = mat
 	floor_mesh.mesh = disc
@@ -109,6 +129,7 @@ func _build_preview() -> void:
 	_stage = Node3D.new()
 	# Starts facing the camera (the body's forward is -Z, the camera sits on +Z).
 	_yaw = PI
+	_stage.rotation.y = _yaw
 	root.add_child(_stage)
 	_model = SurvivorModel.create(look)
 	if _model != null:
@@ -124,7 +145,9 @@ func _build_panel() -> void:
 	var v := UITheme.window(self, "Survivor record")
 	v.add_theme_constant_override("separation", 8)
 	_title = v.get_node("Title")
+	_title.add_theme_font_size_override("font_size",38)
 	var panel := v.get_parent() as Control
+	panel.add_theme_stylebox_override("panel",UITheme.surface(Color("101414ea"),UITheme.DIM,24,18))
 	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	panel.offset_left = -PANEL_W - 24
 	panel.offset_right = -24
@@ -137,6 +160,12 @@ func _build_panel() -> void:
 		var b := UITheme.button(str(i + 1), go_step.bind(i), 0)
 		b.toggle_mode = true
 		b.tooltip_text = STEPS[i].name
+		b.add_theme_stylebox_override("normal",UITheme.surface(Color.TRANSPARENT,UITheme.LINE,8,6))
+		var chosen:=UITheme.surface(Color.TRANSPARENT,UITheme.ACCENT,8,6)
+		chosen.border_width_bottom=3
+		b.add_theme_stylebox_override("pressed",chosen)
+		b.add_theme_color_override("font_pressed_color",UITheme.ACCENT)
+		b.text = "%02d" % (i+1)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		strip.add_child(b)
 		_tabs.append(b)
@@ -176,6 +205,7 @@ func go_step(i: int) -> void:
 	_focus_id = ""
 	_rebuild()
 	_scroll.scroll_vertical = 0
+	UITheme.Design.reveal(_page,"Personnel")
 
 func next() -> void:
 	if step == STEPS.size() - 1:
@@ -265,7 +295,7 @@ func _rebuild() -> void:
 		c.queue_free()
 	_buttons = {}
 	var s: Dictionary = STEPS[step]
-	_title.text = "Survivor record: %s" % s.name
+	_title.text = "%02d    /    %s" % [step+1,String(s.name).to_upper()]
 	match s.id:
 		"look": _page_look()
 		"background": _page_background()
@@ -303,9 +333,39 @@ func _page_look() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_page.add_child(row)
-	_expand(row, UITheme.button("Front", _turn.bind(PI), 0))
-	_expand(row, UITheme.button("Side", _turn.bind(PI / 2.0), 0))
-	_expand(row, UITheme.button("Back view", _turn.bind(0.0), 0))
+	for i in 3:
+		var angle := PI * (1.0 - i * 0.5)
+		var b := _expand(row, UITheme.button(["Front", "Side", "Back view"][i], _turn.bind(angle), 0))
+		if _model == null or DisplayServer.get_name() == "headless":
+			continue
+		# One exposure per angle. All cameras share the actual survivor and lighting.
+		var view := SubViewport.new()
+		view.world_3d = _stage.get_world_3d()
+		view.size = Vector2i(384, 448)
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		view.gui_disable_input = true
+		b.add_child(view)
+		var camera := Camera3D.new()
+		camera.fov = 23.0
+		view.add_child(camera)
+		camera.current = true
+		var face := Vector3(0, 1.56, 0)
+		var offset := Vector3(0, 0.04, 1.58).rotated(Vector3.UP, _stage.rotation.y - angle)
+		camera.look_at_from_position(face + offset, face, Vector3.UP)
+		var photo := TextureRect.new()
+		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		photo.texture = view.get_texture()
+		b.custom_minimum_size.y = 256
+		b.add_child(photo)
+		photo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		photo.offset_bottom = -36
+		# Keep the standard text and keyboard focus of the original buttons.
+		for state in ["normal", "hover", "focus", "pressed"]:
+			var style := b.get_theme_stylebox(state).duplicate() as StyleBox
+			style.content_margin_top = 224
+			b.add_theme_stylebox_override(state, style)
 
 func _turn(angle: float) -> void:
 	_spin = false

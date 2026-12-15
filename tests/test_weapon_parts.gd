@@ -194,9 +194,21 @@ func _checkpoint_meshes(root: Node) -> int:
 			count += 1
 	return count
 
+func _checkpoint_handle_meshes(root: Node) -> int:
+	var count := 0
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.get_active_material(0).resource_name != "CheckpointHandle":
+			continue
+		count += 1
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i) as StandardMaterial3D
+			t.check(mat.albedo_color.v < 1.0 and mat.albedo_texture != null, "M4 handle retains tinted trim detail")
+	return count
+
 func test_checkpoint_art() -> void:
 	var item := ItemStack.create("rifle_m4_carbine")
 	var factory := WeaponModels.build_stack(item)
+	t.eq(_checkpoint_handle_meshes(factory), 2, "M4 handle and aperture match the body finish")
 	for group in ["Mag", "Action", "Trigger"]:
 		t.eq(_checkpoint_meshes(factory.get_node(group)), 1, "M4 animates the imported " + group)
 	var initial := _checkpoint_meshes(factory)
@@ -213,6 +225,7 @@ func test_checkpoint_art() -> void:
 		item.parts[slot] = part
 	var other := WeaponModels.build_stack(ItemStack.create("rifle_m16_service"))
 	t.eq(_checkpoint_meshes(other), 0, "M16 keeps its own art")
+	t.eq(_checkpoint_handle_meshes(other), 0, "M16 keeps the shared handle finish")
 	other.free()
 
 func test_models() -> void:

@@ -55,6 +55,7 @@ void fragment(){
 	float wet = 1.0-smoothstep(-.4,3.4,bank + macro*1.4);
 	float rock = smoothstep(.08,.27,1.0-n.y+(macro-.5)*.21);
 	float forest = COLOR.r;
+	float yard = ribbon == 0 ? COLOR.g + (macro-.5)*.15 + (grain-.5)*.028 : 0.;
 	float canopy = smoothstep(172.0,430.0,dist);
 	vec3 col = mix(vec3(.15,.147,.077),vec3(.037,.058,.031),forest) * (.51+macro);
 	vec2 tangent_n = vec2(0.0);
@@ -66,7 +67,7 @@ void fragment(){
 		vec3 litter = texture(duff,q*.87).rgb;
 		vec3 meadow = texture(sward,q*.67).rgb;
 		float mulch = smoothstep(.27,.62,macro+.18*forest+soil.r*.86-.09);
-		float worn = max(1.0-smoothstep(.1,1.95,edge+macro*.76),wet);
+		float worn = max(smoothstep(.23,.49,yard),max(1.0-smoothstep(.1,1.95,edge+macro*.76),wet));
 		float leaves = smoothstep(.37,.59,mulch+litter.g*.35);
 		vec3 base = mix(meadow*vec3(.64,.72,.51),litter*1.32,forest);
 		vec3 land = mix(soil*1.06,base,leaves*(1.0-worn));
@@ -75,8 +76,15 @@ void fragment(){
 		nm = mix(texture(earth_n,side).xy,nm,leaves*(1.0-worn));
 		orm = mix(texture(earth_orm,side).rg,orm,leaves*(1.0-worn));
 		float shingle = max(rock,max(1.0-smoothstep(.04,1.29,edge+macro*.48),1.0-smoothstep(.1,1.7,bank)));
+		float ruts = smoothstep(.4,.6,yard)*(.54+.32*grain+.45*(noise(p*.27)-.5));
+		shingle = max(shingle,ruts);
 		vec3 stone = texture(gravel,side*1.48).rgb * vec3(.65,.60,.50);
 		land = mix(land,stone,shingle);
+		if(yard>.27) {
+			float clay = smoothstep(.25,.61,yard)*smoothstep(.23,.69,macro+grain*.22);
+			float rut = 1.-smoothstep(.013,.061,abs(yard-.64));
+			land *= vec3(1.04,.93,.81)*(.88+noise(p*.092)*.32-clay*.2-rut*.22);
+		}
 		nm = mix(nm,texture(gravel_n,side*1.48).xy,shingle);
 		orm = mix(orm,texture(gravel_orm,side*1.48).rg,shingle);
 		col = mix(land,col,canopy);
@@ -84,6 +92,7 @@ void fragment(){
 		tangent_n = (nm*2.0-1.0)*.76;
 	}
 	// Edge erosion uses across-ribbon coordinates. The mask continues beyond streamed solids.
+	col = mix(col,vec3(.18,.147,.108),canopy*smoothstep(.38,.65,yard));
 	float pave = 1.0-smoothstep(-.6,.04,edge);
 	if(ribbon>0){
 		float shoulder = abs(UV.x*2.0-1.0);

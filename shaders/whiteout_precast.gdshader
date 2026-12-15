@@ -42,8 +42,12 @@ void fragment(){
 	vec3 col = tint*(.86+.21*hash2(floor(panel)+site.xz));
 	col *= clamp(.38+.63*stone+.37*patina+.24*pores,.52,1.48);
 	col *= 1.-.44*seams-.34*tie;
-	col *= 1.-.43*waterline-.42*runoff*outboard;
-	col *= 1.-.18*smoothstep(.43,.69,rain)*smoothstep(.06,.62,f.y)*outboard;
+	// Concentrate iron bleed below form ties and at rough joints.
+	float bleed = 1.-smoothstep(.018,.093+patina*.09,abs(edge.x-.175+.041*(pores-.5)));
+	bleed *= outboard*smoothstep(.21,.25,(1.-f.y)*pitch*.5)*smoothstep(.12,.76,f.y)*smoothstep(.26,.65,patina+.33*rain);
+	col *= 1.-.49*waterline-.51*runoff*outboard;
+	col *= 1.-.32*smoothstep(.43,.69,rain)*smoothstep(.06,.62,f.y)*outboard;
+	col *= vec3(1.)-bleed*vec3(.26,.39,.46);
 	col += vec3(.032,.012,.002)*outboard*runoff;
 	ALBEDO = col;
 	ROUGHNESS = .92-.20*runoff;

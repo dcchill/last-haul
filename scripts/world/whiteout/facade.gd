@@ -12,11 +12,14 @@ var d: float
 var powered: bool
 var rng := RandomNumberGenerator.new()
 const INDUSTRY := ["D","G","H"]
+const Aftermath := preload("res://scripts/world/whiteout/aftermath.gd")
+var aftermath: Aftermath
 
 func install(builder, name: String, half: Vector2, top: float) -> void:
 	k = builder
 	shell = k.exterior
 	near = k.detail
+	aftermath = Aftermath.new(near,k.labels,k.host)
 	trim = k.intermediate
 	code = name
 	sector = code.left(1)
@@ -32,9 +35,13 @@ func install(builder, name: String, half: Vector2, top: float) -> void:
 		_reveals(sign_z)
 		if sign_z>0:
 			_threshold(true,3.62 if code in ["A01","D01"] else 3.18,minf(w,7.6),angle)
+			if code in ["D01","C03","G02"]:
+				aftermath.cabinet(-3.42,code=="D01")
 		else:
 			_portal(angle)
+		aftermath.entrance(code,sign_z>0)
 		_pop()
+	aftermath.finish()
 
 func _push(origin: Vector3, yaw: float) -> void:
 	var xf := Transform3D(Basis(Vector3.UP,yaw),origin)
@@ -61,11 +68,47 @@ func _window(x: float,y: float,width: float) -> void:
 	trim.box("steel_dark",at+Vector3(0,2.88,.099),Vector3(width+.33,.16,.34))
 	for sign_x in [-1,1]:
 		trim.box("steel_dark",at+Vector3(sign_x*(width*.5+.05),1.97,.071),Vector3(.102,1.88,.166))
-	if powered and rng.randf()<(.47 if sector=="F" else .23):
+	if powered and rng.randf()<(.23 if sector=="F" else .12):
 		trim.box("light_warm" if sector!="C" else "light_cool",at+Vector3(0,2.64,-.24),Vector3(width-.17,.08,.06))
+	if y==0:
+		var roll := posmod(hash(str(near.xform*at)+code),100)
+		if roll<64 or absf(x)<5:
+			aftermath.runoff(x+width*.14*sin(x),width*.67,roll%2==0)
+		# Quarantine ribbons fixed to the two steel jambs, never the glass.
+		var sealed := code in ["C02","F04","C04","E01","A01","G03"]
+		if (absf(x)<5.6 and sealed and (x>0 or sector=="C")) or roll<7:
+			_ribbon(x,width,1 if x>0 else -1,roll)
+			if roll%3==1 or code in ["C02","F04"]:
+				_ribbon(x,width,-1 if x>0 else 1,roll+7)
 	for j in rng.randi_range(0,3):
 		var pos := at+Vector3(rng.randf_range(-.47,.47)*width,1.14,.26)
 		near.tube("concrete_white",pos,pos-Vector3.UP*rng.randf_range(.08,.35),.036,.004,5)
+
+func _ribbon(x: float, width: float, slope: int, roll: int) -> void:
+	var rise := slope*(.43+.094*(roll%8))
+	var center := Vector3(x,1.95+.08*sin(roll),.172+.009*slope)
+	var half := Vector3(width+.1,rise,0)*.5
+	var torn := roll%3==0 or (code=="C02" and x>0 and slope<0)
+	for s: int in [-1,1]:
+		var pin := center+half*s
+		near.box("metal_grey",pin,Vector3(.071,.171,.061),0,Vector3(0,0,6*s))
+		if torn:
+			var fold := pin+Vector3(-.27*s,-.08,0)
+			var end := fold+Vector3(-.12*s,-(.32 if s*slope<0 else .89),0)
+			_band(pin,fold)
+			_band(fold,end)
+	if not torn:
+		_band(center-half,center+half)
+
+func _band(a: Vector3, b: Vector3) -> void:
+	var length := a.distance_to(b)
+	near.push_at((a+b)*.5,Vector3(0,0,rad_to_deg(atan2(b.y-a.y,b.x-a.x))))
+	near.box("warning_yellow",Vector3.ZERO,Vector3(length,.092,.006))
+	for i in floori(length/.21):
+		var p := Vector3(.109+i*.21-length*.5,0,.004)
+		near.quad("rubber",p+Vector3(-.072,-.046,0),p+Vector3(.009,-.046,0),
+			p+Vector3(.072,.046,0),p+Vector3(-.009,.046,0),Vector3.BACK)
+	near.pop()
 
 func _portal(turn: float) -> void:
 	var depth := 1.72
@@ -127,14 +170,19 @@ func _threshold(front: bool, depth: float, span: float, yaw: float) -> void:
 		k.label_at("CALL  /  "+code,near.xform*(p+Vector3(0,.299,.157)),yaw,.052,15)
 		for j in 7:
 			near.box("steel_dark",p+Vector3(.098,.202-j*.023,.143),Vector3(.143,.012,.014))
-		var grip := p+Vector3(-.104,-.036,.218)
-		near.box("steel_dark",grip,Vector3(.081,.411,.106),.019)
+		var dropped := code in ["A01","B01","C03","D03","E01","E04","F04","G03","G04","H02"]
+		var grip := p+(Vector3(-.033,-.933,.243) if dropped else Vector3(-.104,-.036,.218))
+		near.push_at(grip,Vector3(0,0,-13 if dropped else 0))
+		near.box("steel_dark",Vector3.ZERO,Vector3(.081,.411,.106),.019)
 		for end in [-1,1]:
-			near.box("steel_dark",grip+Vector3(0,end*.174,-.023),Vector3(.132,.108,.151),.019)
-		var previous := grip-Vector3.UP*.2
+			near.box("steel_dark",Vector3(0,end*.174,-.023),Vector3(.132,.108,.151),.019)
+		near.pop()
+		var previous := grip+(Vector3(.047,.212,0) if dropped else -Vector3.UP*.2)
 		for j in range(1,13):
 			var a := j*PI/12
 			var next := p+Vector3(-.104*cos(a),-.24-.354*sin(a),.203)
+			if dropped:
+				next = grip+Vector3(.047+.09*j/12+.018*sin(a*2),.212+.481*j/12,-.04*j/12)
 			near.tube("steel_dark",previous,next,.013,-1,6)
 			previous = next
 		near.cyl("light_amber" if powered else "steel_dark",p+Vector3(.093,-.067,.165),.044,.035,12,Vector3.BACK)

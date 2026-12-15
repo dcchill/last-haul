@@ -26,6 +26,8 @@ static func build(id: String) -> Node3D:
 static func build_stack(s: ItemStack) -> Node3D:
 	var id := s.id
 	var d := ItemDB.get_def(id)
+	if id=="helmet_overseer":
+		return _command_shell()
 	if d.has("part"):
 		return _loose_part(d.part)
 	if d.has("weapon"):
@@ -69,11 +71,30 @@ static func _glb_model(path: String) -> Node3D:
 ## A helmet for a head bone, origin at the bone in body space (forward is -Z), strap kept.
 static func worn_helmet(id: String) -> Node3D:
 	var holder := Node3D.new()
+	if id=="helmet_overseer":
+		var command := _command_shell()
+		command.rotation.y = PI
+		command.position.y = -.06
+		command.scale = Vector3.ONE*1.09
+		holder.add_child(command)
+		return holder
 	var model := _glb_model(GLB_MODELS[id])
 	model.rotation.y = PI
 	model.position.y = float(HELMET_WORN_ORIGIN[id])
 	holder.add_child(model)
 	return holder
+
+static func _command_shell() -> Node3D:
+	var root := Node3D.new()
+	var shell := MeshInstance3D.new()
+	shell.mesh = load("res://assets/props/helmet_overseer.res")
+	root.add_child(shell)
+	var k := MeshKit.new()
+	k.cyl("rubber",Vector3(0,.006,.012),.097,.026,28)
+	k.box("steel_dark",Vector3(.082,.113,.092),Vector3(.044,.043,.052),.008)
+	k.cyl("light_red",Vector3(.082,.113,.123),.011,.009,12,Vector3.BACK)
+	root.add_child(k.build_instance())
+	return root
 
 static func has_worn_gear(id: String) -> bool:
 	return id in WORN_GEAR
@@ -111,6 +132,37 @@ static func bounds(id: String) -> Vector3:
 	return Vector3(0.05 + 0.06 * w, 0.04 + 0.03 * maxf(w, h), 0.05 + 0.06 * h)
 
 static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
+	if id in ["eframe_mobility","eframe_stabilizer"]:
+		var leg := id=="eframe_mobility"
+		var span := .32 if leg else .152
+		for side in [-1,1]:
+			var p := Vector3(side*.055,.044,-span*.5)
+			mk.tube("metal_galv",p,p+Vector3.BACK*span,.014,.014,12)
+			mk.tube("steel_dark",p+Vector3.BACK*.032,p+Vector3.BACK*span*.8,.029,.029,16)
+			mk.tube("metal_white",p+Vector3.BACK*.045,p+Vector3.BACK*span*.69,.031,.031,16)
+			for z in [0,span]:
+				var centre: Vector3 = p+Vector3.BACK*z
+				mk.cyl("rubber",centre,.043,.056,16,Vector3.RIGHT)
+				mk.cyl("metal_galv",centre,.035,.061,16,Vector3.RIGHT)
+				mk.cyl("steel_dark",centre,.017,.067,6,Vector3.RIGHT)
+			for i in 4:
+				mk.cyl("rubber",p+Vector3.BACK*(span*.76+i*.006),.028,.003,12,Vector3.BACK)
+			mk.box("paint_orange",p+Vector3(0,.031,span*.5),Vector3(.023,.004,.017))
+		if leg:
+			mk.box("rubber",Vector3(0,.044,-.21),Vector3(.218,.07,.063),.013)
+			mk.box("metal_grey",Vector3(0,.071,-.21),Vector3(.097,.033,.088),.006)
+		return
+	if id in ["overseer_key","overseer_orders"]:
+		var key := id=="overseer_key"
+		mk.box("steel_dark",Vector3(0,.008,0),Vector3(.057,.016,.094),.004)
+		mk.box("metal_white" if key else "metal_galv",Vector3(0,.017,-.008),Vector3(.05,.004,.066),.002)
+		mk.box("paint_orange" if key else "medical_red",Vector3(0,.02,-.029),Vector3(.05,.002,.012))
+		for i in 6:
+			mk.box("brass",Vector3(-.017+.0068*i,.017,.035),Vector3(.004,.002,.014))
+			mk.box("steel_dark",Vector3(-.004,.02,-.018+i*.004),Vector3(.032 if i%3 else .02,.002,.001))
+		if key:
+			mk.cyl("brass",Vector3(.017,.009,-.04),.007,.026,16)
+		return
 	if d.has("field_module"):
 		id = "elec_board"
 	match id:

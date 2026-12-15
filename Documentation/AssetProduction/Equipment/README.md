@@ -1,6 +1,6 @@
 # Last Haul equipment art review
 
-The [M4 and AK integration review](Checkpoint/README.md) covers the current game assets, captures and remaining checks. The [collection review](Atelier/Collection/README.md) records the previous AK-47 pilot and eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.
+The [Galil review](Galil/README.md) covers the supplied IMI and ACE artwork. The [M4 and AK integration review](Checkpoint/README.md) covers the current game assets, captures and remaining checks. The [collection review](Atelier/Collection/README.md) records the previous AK-47 pilot and eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.
 
 ## Quality standard
 
@@ -21,13 +21,13 @@ The [forest shade follow-up](Shade/README.md) compares the updated Hornet and bo
 
 ## Inventory and status
 
-[Source inventory](inventory.csv) covers 109 standard GLBs including retired assets, plus one optional HD GLB. All 90 accessory IDs resolve. A blank catalog field can indicate an indirect reference or integrated visual. [Godot measurements](assemblies.json) cover visible default assemblies, excluding hidden poses. [Studio baseline](parts/left.jpg), [Woodlands baseline](parts/day.jpg) and [Station 07 baseline](parts/entered.jpg) show the starting point for the other nine assets alongside the supplied Parallax.
+[Source inventory](inventory.csv) covers 111 standard GLBs including retired assets, plus one optional HD GLB. All 90 accessory IDs resolve. A blank catalog field can indicate an indirect reference or integrated visual. [Godot measurements](assemblies.json) cover visible default assemblies, excluding hidden poses. [Studio baseline](parts/left.jpg), [Woodlands baseline](parts/day.jpg) and [Station 07 baseline](parts/entered.jpg) show the starting point for the other nine assets alongside the supplied Parallax.
 
 | Item | Full triangles | LOD surfaces / total | Review |
 | --- | ---: | ---: | --- |
 | pistol_p9 | 12,588 | 3 / 3 | [Umber finish and geometry pass](Settlement/README.md) |
 | rifle_ak47 | 19,307 | 13 / 13 | [Supplied AK exterior](Checkpoint/README.md) |
-| rifle_galil | 28,936 | 28 / 28 | [Collector finish, geometry and ten accessories](Quarry/README.md) |
+| rifle_galil | 20,082 | 23 / 23 | [IMI, mixed and ACE appearances](Galil/README.md) |
 | rifle_m16_service | 26,954 | 31 / 31 | [Service geometry and accessories](ServiceGeo/README.md) |
 | rifle_m4_carbine | 29,083 | 25 / 25 | [Checkpoint M4](Checkpoint/README.md) |
 | rifle_parallax | 5,528 | 5 / 9 | Owner-selected reference, geometry preserved |
@@ -76,7 +76,7 @@ The loose mesh merge previously discarded all imported levels of detail. The rev
 
 ## Catalog results
 
-The [15 service and compact variants](Outfitter/README.md) and [26 remaining variants](Signal/README.md) complete material coverage for 90 IDs. Of 262 visible accessory surfaces, 245 use normal maps and 17 retain smooth glass or indicator finishes. All 150 default assembly surfaces have normal maps. The supplied Parallax still measures 5,528 triangles. Its four surfaces without imported detail levels remain at full resolution.
+The [15 service and compact variants](Outfitter/README.md) and [26 remaining variants](Signal/README.md) complete material coverage for 90 IDs. Of 263 visible accessory surfaces, 246 use normal maps and 17 retain smooth glass or indicator finishes. All 133 default assembly surfaces have normal maps. The supplied Parallax still measures 5,528 triangles. Its four surfaces without imported detail levels remain at full resolution.
 
 The [custom finish review](Finishes/README.md) covers all 360 catalog and color combinations. Matching atlas materials now retain their surface detail after recoloring. The revised finishes have been rendered in Blender from Godot exports. All four restored variants passed the [headless player material check](Finishes/README.md#restored-first-person-variants). Their in-game lighting check remains open.
 
