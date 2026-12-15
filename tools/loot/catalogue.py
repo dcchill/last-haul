@@ -47,12 +47,10 @@ def family(k,d):
         return 'WeaponModels.'+('build_stack' if cat=='weapon' else 'build_part')
     if k=='helmet_overseer':
         return 'ItemModels._command_shell'
-    if d['model'] and cat!='helmet':
-        return 'ItemModels._glb_model'
-    if cat=='book':
-        return 'publishing.book'
     import studio
     fn,_=studio.build(k,d)
+    if not fn and d['model']:
+        return 'ItemModels._glb_model'
     assert fn,k
     return fn.__module__+'.'+fn.__name__
 
@@ -165,9 +163,10 @@ def main():
         path=model(k,d,item)
         assert path and Path(path.split('#')[0]).is_file(),k
         d['size_m']=[round(v,4) for v in d['size_m']]
+        original=d['model']
         d['model']=path
         d['registry']=file
-        d['family']=family(k,{**d,'model':before.get(k,{}).get('model','')})
+        d['family']=family(k,{**d,'model':original})
         d['materials']=[m or 'embedded surface' for m in d['materials']]
         d['grid_image']=(ICONS/(k+'.png')).as_posix()
         d['grid_sha256']=digest(d['grid_image'])
@@ -206,7 +205,7 @@ def main():
                 d['dependency']='PlayerBody torso origin, spine scale and upper layer'
             elif cat=='helmet':
                 d['equipped']='ItemModels.worn_helmet'
-                d['dependency']=before[k]['model'] or 'Overseer head offset and seal'
+                d['dependency']=original or 'Overseer head offset and seal'
             elif cat=='clothing' or k=='rig_chest':
                 d['equipped']='Slot data only. No separate wearable in the original PlayerBody path.'
             if k.startswith('eframe_'):
@@ -230,6 +229,8 @@ def main():
             d['shader']='shaders/loot.gdshader'
             d['wear'].append('assets/loot/grain.png')
         chart=ART/'wear'/(k+'.png')
+        if d.get('sewn') and not chart.is_file():
+            raise ValueError(f'{k} needs its sewing map. Run weather.py and reimport before baking.')
         if chart.exists() or (d['disposition']=='materially refined' and k!='helmet_overseer'):
             d['wear']=['assets/loot/wear/patina.png','assets/loot/wear/fibre.png']
         if chart.exists():

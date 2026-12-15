@@ -179,7 +179,18 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 			if not s.parts.has(slot) or s.parts[slot].id != factory[slot] or s.parts[slot].finish != "":
 				allow_hd = false
 				break
-	var root := build(set_name, false, allow_hd)
+	# The matching set uses the supplied exterior in the same coordinate frame
+	# as its seven independent modules. Mixed builds retain the modular host.
+	var root: Node3D
+	if set_name == "ak47" and not s.parts.has("muzzle") and ["handguard", "stock", "grip", "mount"].all(
+			func(k): return s.parts.has(k) and s.parts[k].id.begins_with("part_ak_zenit_")):
+		root = Node3D.new()
+		root.name = "Weapon_ak47"
+		if not _from_asset(root, set_name, "res://assets/weapons/attachments/%s/zenit_%s"):
+			root.free()
+			root = null
+	if root == null:
+		root = build(set_name, false, allow_hd)
 	if root.get_meta("hd", false) and set_name == "ak47":
 		return root
 	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()

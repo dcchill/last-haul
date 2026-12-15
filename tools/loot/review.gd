@@ -2,6 +2,7 @@ extends Node
 ## Disposable profile. Invoke with -- before | after | audit | studio | raid.
 const SET := ["med_kit", "food_canned", "ammo_9mm", "elec_radio", "bag_hiker", "wo_security"]
 const Preview := preload("res://scripts/field_os/preview.gd")
+const Surfaces := preload("res://tools/loot/surfaces.gd")
 var folder: String
 var report := {}
 var stacks := []
@@ -70,6 +71,7 @@ func audit() -> void:
 			if id in Trading.stock(shop):
 				vendors.append(shop)
 		rows[id] = {"name": d.name, "category": d.category, "grid": [d.w,d.h], "tables":tables, "shops":vendors,
+			"sewn":Surfaces.sewn(id,d.category),
 			"size_m": [snappedf(a.size.x,.0001),snappedf(a.size.y,.0001),snappedf(a.size.z,.0001)],
 			"floor_m":snappedf(a.position.y,.0001), "triangles":tris, "surfaces":surfaces, "materials":mats.keys(),
 			"model":ItemModels.GLB_MODELS.get(id,""), "worn":ItemModels.has_worn_gear(id),

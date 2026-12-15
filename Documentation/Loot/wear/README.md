@@ -1,5 +1,7 @@
 # Worn inventory materials
 
+Use the lower image in each pair as the [finish reference for future props and items](../../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear). The measurements below describe the original inventory pass.
+
 [Carriers, vests and helmets](gear-pair.jpg) · [Clothing](clothes-pair.jpg) · [Everyday supplies](goods-pair.jpg) · [Approach](approach-pair.jpg) · [Close pickup](near-pair.jpg) · [All items](../index.html)
 
 The upper image in each pair is the previous inventory overhaul. The lower image shows this surface pass. The scope is the loot catalogue, including the same items when dropped, inspected or worn. The meshes, shapes, graphics, item rules, rig offsets, map scenery and global rendering settings are unchanged.

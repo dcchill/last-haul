@@ -3,6 +3,32 @@ extends RefCounted
 var t
 const Library := preload("res://tools/art_direction/eden_materials.gd")
 const Look := preload("res://tools/art_direction/eden_profile.gd")
+const Surfaces := preload("res://tools/loot/surfaces.gd")
+
+func test_loot_finishes() -> void:
+	for id: String in ItemDB.items:
+		var model := ItemModels.build(id)
+		Surfaces.check(model,id,t.check)
+		model.free()
+
+func test_sewing_follows_the_asset_family() -> void:
+	for category in ["backpack","armor","clothing","rig"]:
+		t.check(Surfaces.sewn("new_design",category),category+" can use a new ID")
+	t.check(not Surfaces.sewn("new_design","electronics"),"hard goods do not receive fabric panels")
+	t.check(not Surfaces.sewn("armor_leather","armor"),"imported leather keeps its own UVs")
+
+func test_unfinished_item_is_rejected() -> void:
+	var model := Node3D.new()
+	var placeholder := MeshInstance3D.new()
+	placeholder.mesh = BoxMesh.new()
+	placeholder.material_override = StandardMaterial3D.new()
+	model.add_child(placeholder)
+	var issues := []
+	Surfaces.check(model, "armor_plate", func(ok, message):
+		if not ok:
+			issues.append(message))
+	t.eq(issues.size(), 2, "untextured carrier is missing both wear and sewing")
+	model.free()
 
 func test_materials_are_opt_in_and_cached() -> void:
 	var library := Library.new()

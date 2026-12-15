@@ -22,12 +22,14 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
+| Zenit NPN2 Trim | `part_ak_zenit_npn2` | AK-47 | uncommon | 0.06 | 90 | none |  |
 | Rubber Rail Covers | `part_rail_covers` | M4/M16, Galil, AK-47, Hornet, Vektor | common | 0.06 | 60 | Ergonomics +1%, Heat spread -5% |  |
 
 ## Grip
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
+| Zenit RK3A | `part_ak_zenit_rk3a` | AK-47 | uncommon | 0.12 | 310 | none |  |
 | AK Ergonomic Pistol Grip | `part_ak_grip_ergo` | AK-47 | uncommon | 0.10 | 260 | Ergonomics +6%, Aim sway -3% |  |
 | Ergonomic Pistol Grip | `part_ar_grip_ergo` | M4/M16 | uncommon | 0.10 | 260 | Ergonomics +5%, Aim sway -2% |  |
 | Rubberized Pistol Grip | `part_ar_grip_rubber` | M4/M16 | uncommon | 0.11 | 290 | Ergonomics +3%, H. recoil -3% |  |
@@ -37,6 +39,7 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
+| Zenit Lider | `part_ak_zenit_liderhg` | AK-47 | rare | 0.42 | 950 | none | opens under, side, cover |
 | M4 Handguard | `part_handguard_m4` | M4/M16 | common | 0.28 | 120 | none |  |
 | M16 Handguard | `part_handguard_m16` | M4/M16 | common | 0.38 | 130 | none | platform baseline: recoil_v x0.97, handling x0.98 |
 | Quad Rail Handguard | `part_handguard_ris` | M4/M16 | uncommon | 0.45 | 520 | V. recoil -3%, H. recoil -3%, Ergonomics -4% | opens under, side, cover |
@@ -65,6 +68,7 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
+| Zenit B13 | `part_ak_zenit_b13` | AK-47 | rare | 0.25 | 650 | none | opens optic |
 | AK Side Scope Mount | `part_ak_side_mount` | AK-47 | common | 0.28 | 220 | Ergonomics -3% | opens optic |
 | AK Railed Dust Cover | `part_ak_railed_cover` | AK-47 | uncommon | 0.24 | 480 | Ergonomics -1% | opens optic |
 
@@ -115,6 +119,7 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
+| Zenit RP5 Trim | `part_ak_zenit_rp5` | AK-47 | uncommon | 0.03 | 75 | none |  |
 | Laser Sight | `part_laser_sight` | M4/M16, Galil, AK-47, Shotgun, Hornet, M700, Pistol, Parallax, Vektor | uncommon | 0.13 | 700 | none | while laser: Hip spread -12% |
 | Weapon Light | `part_weapon_light` | M4/M16, Galil, AK-47, Shotgun, Hornet, M700, Pistol, Parallax, Vektor | uncommon | 0.15 | 420 | Ergonomics -2% | light 38 m, 21 deg, seen x1.5 |
 | Improvised Flashlight | `part_light_improvised` | M4/M16, Galil, AK-47, Hornet, Vektor, Shotgun, Pistol, Parallax | common | 0.24 | 60 | Ergonomics -3% | light 22 m, 34 deg, seen x1.35 |
@@ -126,6 +131,7 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
+| Zenit PT1 | `part_ak_zenit_pt1` | AK-47 | rare | 0.55 | 960 | none |  |
 | M4 Stock | `part_stock_m4` | M4/M16 | common | 0.35 | 160 | none |  |
 | M16 Stock | `part_stock_m16` | M4/M16 | common | 0.55 | 160 | none | platform baseline: recoil_v x0.9, ads_time x1.08, handling x0.94 |
 | Galil Folding Stock | `part_galil_stock_folding` | Galil | uncommon | 0.45 | 240 | none | platform baseline: recoil_v x1.05, handling x1.02 |
@@ -154,6 +160,7 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
+| Zenit RL1 Trim | `part_ak_zenit_rl1` | AK-47 | uncommon | 0.08 | 110 | none |  |
 | Bipod | `part_bipod` | M4/M16, Galil, AK-47, Parallax, Hornet, M700, Vektor | uncommon | 0.38 | 560 | Ergonomics -5% | while bipod: Aim sway -60%, V. recoil -25% |
 | Angled Foregrip | `part_grip_angled` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.10 | 240 | H. recoil -5%, Ergonomics +4% |  |
 | Vertical Foregrip | `part_grip_vertical` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.14 | 240 | V. recoil -7%, H. recoil -2% |  |

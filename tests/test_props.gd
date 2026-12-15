@@ -2,6 +2,7 @@ extends RefCounted
 ## Validates the 200-prop registry: data, every variant's model, and loot wiring.
 
 var t
+const Finishes := preload("res://tests/prop_finishes.gd")
 
 func test_prop_materials() -> void:
 	for key: String in PbrRemat.prop_table().values():
@@ -63,6 +64,8 @@ func test_every_variant_builds() -> void:
 	var problems := 0
 	for d in PropRegistry.all():
 		for i in d.variants.size():
+			var kind := PropRegistry.variant_kind(d,i)
+			Finishes.check(t,kind,Props.entry(kind))
 			for issue in PropRegistry.check(d, i):
 				problems += 1
 				t.check(false, "%s [%s]: %s" % [d.key, d.variants[i].name, issue])

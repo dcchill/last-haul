@@ -2,6 +2,7 @@
 All distances are in millimetres. No mesh, palette, silhouette or item data is changed.
 """
 from pathlib import Path
+import json
 import sys
 import zlib
 
@@ -11,7 +12,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filte
 
 DEST = Path('assets/loot/wear')
 STAGE = Path('.tmp/loot_export')
-SEWN = {'armor_plate','armor_soft','rig_chest','med_kit','bag_hiker','bag_sling','bag_frame'}
+AUDIT = Path('.tmp/loot_audit/inventory.json')
 PITCH = .625  # 1024 pixels across 640 mm, matching the projection in loot.gdshader
 
 
@@ -228,9 +229,12 @@ def panel(key,z,side):
     return data
 
 
-def make(keys):
-    for key in keys:
-        if key in SEWN or key.startswith('cloth_'):
+def make(keys=()):
+    rows = json.loads(AUDIT.read_text(encoding='utf8'))
+    if not rows or any('sewn' not in row for row in rows.values()):
+        raise ValueError('Refresh the item list with res://tools/loot/review.tscn -- audit')
+    for key in keys or sorted(rows):
+        if rows[key]['sewn']:
             sides = [panel(key,z,i) for i,z in enumerate(raster(key))]
             save(key,np.vstack(sides))
             print('Sewing map',key,flush=True)
@@ -238,4 +242,4 @@ def make(keys):
 
 if __name__=='__main__':
     weather()
-    make(sys.argv[1:] or sorted(x.stem for x in STAGE.glob('*.bin')))
+    make(sys.argv[1:])

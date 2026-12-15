@@ -207,10 +207,13 @@ def card(key):
         cushion('rubber',(-44,3,0),(4,1,14),.45)
 
 def build(key,d):
-    if d['category']=='book':
-        return publishing.book, (key,d,)
-    elif key in ('helmet_steel','helmet_ballistic'):
+    # These two fitted models use generated shells. Other imports own their UVs.
+    if key in ('helmet_steel','helmet_ballistic'):
         return gear.helmet, (key,)
+    elif d.get('model') or key=='helmet_overseer' or d['category'] in ('weapon','part'):
+        return None, ()
+    elif d['category']=='book':
+        return publishing.book, (key,d,)
     elif key=='val_centrifuge':
         return workshop.centrifuge, ()
     elif key in ('fuel_diesel','fuel_gasoline'):
@@ -264,7 +267,7 @@ def build(key,d):
     elif key in ('wo_security','wo_research','wo_employee','wo_technical','key_eidolon_security','key_eidolon_proto'):
         return card, (key,)
     else:
-        return None, ()
+        raise ValueError(f'{key} needs a studio builder or an imported model. Register its material route before baking.')
 
 if __name__=='__main__':
     rows=json.loads(Path('.tmp/loot_audit/inventory.json').read_text(encoding='utf8'))

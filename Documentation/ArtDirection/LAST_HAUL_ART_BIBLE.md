@@ -27,6 +27,10 @@ Road to Vostok remains an external quality reference for composition, materials,
 
 ## Architecture and objects
 
+Shape [props and items](GEOMETRY_STANDARDS.md#prop-and-item-edges) around how each part was made. The Station 07 radio combines a flat faceplate, bevelled housing, recessed grille and round knobs. The desk lamp has a tapered shade and angled arms with open space between them. Keep these changes of profile visible at play distance. Avoid voxel-like steps, stacked blocks and inflated, toy-like forms.
+
+Use [prop and item wear](MATERIAL_STANDARDS.md#prop-and-item-wear) for every new or revised object. Pair the Station 07 construction reference with the lower image in the closest [worn material comparison](../Loot/README.md). Even at approach distance, the player should see how the object has been handled and where dirt has settled.
+
 Block out in metres. Design a functional footprint with foundations, support, drainage, door swings, window depth, roof edges, utilities and maintenance access. Use convincing construction, thickness, joins and restrained bevels. Furnish from occupation and movement. Preserve negative space around routes, openings and interactables.
 
 Give everyday objects a recognizable purpose. Signal industrial, corporate and medical equipment through fabrication, finishes and labeling. Spend detail on player-facing silhouettes and handled surfaces. Check the first-person view, third-person view and inventory image where relevant. Preserve the model's existing gameplay interfaces.

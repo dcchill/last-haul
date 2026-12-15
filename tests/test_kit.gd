@@ -13,7 +13,8 @@ const OVER_BUDGET := {}
 
 func test_every_material_key_builds() -> void:
 	t.eq(PbrLib.families().size(), 19, "all PBR families, including paper and foliage")
-	t.eq(PbrLib.variants().size(), 8, "six variants, contaminated and abandoned")
+	for variant in ["clean", "aged", "dirty", "damaged", "weathered", "silvered", "rusted", "contaminated", "abandoned"]:
+		t.check(variant in PbrLib.variants(), "required wear variant " + variant)
 	for family: String in PbrLib.families():
 		var def: Dictionary = PbrLib.data().families[family]
 		t.check(def.colours.has(def.colour), "%s default colour listed" % family)
@@ -29,6 +30,7 @@ func test_every_material_key_builds() -> void:
 			if m == null:
 				continue
 			t.check(Mats.still(key) == m, "%s needs no second still copy" % key)
+			t.check(m.get_shader_parameter("wear_tex") is Texture2D, key+" has the shared wear mask")
 			if def.get("shader", "") != "glass":
 				for map in ["albedo_tex", "normal_tex", "orm_tex"]:
 					t.check(m.get_shader_parameter(map) is Texture2D, "%s has %s" % [key, map])
@@ -49,6 +51,7 @@ func test_every_model_matches_its_entry() -> void:
 		var box := AABB()
 		var tris := 0
 		var slots := {}
+		var physical := false
 		for part in parts:
 			var mesh: Mesh = part[0]
 			var b: AABB = (part[1] as Transform3D) * mesh.get_aabb()
@@ -57,10 +60,16 @@ func test_every_model_matches_its_entry() -> void:
 				var a := mesh.surface_get_arrays(i)
 				tris += (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 				t.check(a[Mesh.ARRAY_TEX_UV] != null and a[Mesh.ARRAY_TANGENT] != null, "%s surface %d has UVs and tangents" % [name, i])
-				var key := mesh.surface_get_material(i).resource_name
+				var mat := mesh.surface_get_material(i)
+				var key := mat.resource_name
 				slots[key] = true
-				if not e.get("own_maps", false):
+				if e.get("own_maps", false):
+					physical = physical or (mat is BaseMaterial3D and mat.albedo_texture != null)
+				else:
+					physical = physical or PbrLib.is_key(key)
 					t.check(KitLib.material_for(key, KitLib.projection_of(name), {}) != null, "%s material %s resolves" % [name, key])
+		if e.group == "prop":
+			t.check(physical, name+" needs a library finish or authored maps")
 		var budget: Array = BUDGETS[e.cls]
 		t.check(tris <= maxi(budget[0], OVER_BUDGET.get(name, 0)), "%s %d triangles within %s budget" % [name, tris, e.cls])
 		if OVER_BUDGET.has(name):
@@ -174,7 +183,8 @@ func test_remat_maps_legacy_keys_onto_the_library() -> void:
 	t.eq(PbrRemat.key("screen", "abandoned"), "screen", "detail keys keep their own material")
 	t.eq(PbrRemat.key("steel_dark", ""), "pbr_steel_dark", "no wear, no variant")
 	var mk := MeshKit.new()
-	mk.add_mesh(Props.entry("filing_cabinet").mesh, Transform3D.IDENTITY, PbrRemat.table("abandoned"))
+	# The intact cabinet now uses authored maps. Its dented version still uses legacy keys.
+	mk.add_mesh(Props.entry("filing_cabinet#dent").mesh, Transform3D.IDENTITY, PbrRemat.table("abandoned"))
 	var mesh := mk.build()
 	var names := []
 	for i in mesh.get_surface_count():

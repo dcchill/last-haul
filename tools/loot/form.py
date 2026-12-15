@@ -3,6 +3,7 @@ Only the offline interchange uses millimetres. Saved Godot resources use metres.
 """
 from pathlib import Path
 from contextlib import contextmanager
+from itertools import product
 from math import sin, cos, pi, tau
 import json
 import struct
@@ -133,6 +134,45 @@ def cyl(mat,pos,r,h,n=28,angles=(0,0,0),edge=None):
         a=h/2
         rows=[(-a,r-e),(-a+e,r),(a-e,r),(a,r-e)] if e else [(-a,r),(a,r)]
         turn(mat,rows,n)
+
+def hard_box(mat,pos,size,bevel=None,angles=(0,0,0)):
+    """Rigid stock in mm. Keep faces planar and the edge highlight narrow."""
+    dims=np.asarray(size,dtype=float)
+    if dims.shape!=(3,) or not np.isfinite(dims).all() or dims.min()<=0:
+        raise ValueError('Expected three positive dimensions in mm')
+    if bevel is None:
+        bevel=min(1.25,.08*dims.min())
+    if not 0<=bevel<=.10*dims.min():
+        raise ValueError('Keep the edge break within 10% of the thinnest dimension or model the curved profile separately')
+
+    # Three points at each corner, one on each adjacent face. Each face gets
+    # its own normals so a highlight cannot bleed across a flat panel.
+    signs=np.array(list(product((-1,1),repeat=3)))
+    corners=signs[:,None,:]*(dims/2-bevel+bevel*np.eye(3))
+
+    def face(p,edge=False):
+        corner=len(p)==3
+        a,b,c=p[:3]
+        back=np.dot(np.cross(b-a,c-a),a)<0
+        # Complete the grid for the normal calculation, then keep just its
+        # first triangle for the eight clipped corners.
+        surface(mat,[[a,b],[c,b+c-a if corner else p[3]]],back=back,wear=[.45,.45] if edge else None)
+        if corner:
+            vertices,triangles=surfaces[-1]
+            surfaces[-1]=vertices[:3],triangles[:1]
+
+    with at(pos,angles):
+        for axis in range(3):
+            for side in (-1,1):
+                face(corners[signs[:,axis]==side,axis])
+            if bevel:
+                i,j=(axis+1)%3,(axis+2)%3
+                for u,v in product((-1,1),repeat=2):
+                    pair=corners[(signs[:,i]==u)&(signs[:,j]==v)]
+                    face(pair[:,[i,j]].reshape(4,3),edge=True)
+        if bevel:
+            for points in corners:
+                face(points,edge=True)
 
 def cushion(mat,pos,size,radius=3,edge=None,angles=(0,0,0),soft=0,steps=4,taper=0):
     """Rounded rectangle sections with independent lip radius, taper and optional creasing."""

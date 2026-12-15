@@ -40,6 +40,8 @@ const GUNS := ["rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "smg_vekto
 
 ## The brief's balance catalog, typed here independently of the generator.
 const BRIEF := {
+	"ak_zenit_liderhg": {}, "ak_zenit_pt1": {}, "ak_zenit_rk3a": {}, "ak_zenit_b13": {},
+	"ak_zenit_npn2": {}, "ak_zenit_rl1": {}, "ak_zenit_rp5": {},
 	"ak_side_mount": {"erg": -3}, "ak_railed_cover": {"erg": -1}, "ak_handguard_wood": {},
 	"ak_handguard_polymer": {"erg": 4, "stb": -2}, "ak_handguard_short": {"erg": 6, "hr": -2},
 	"ak_handguard_long": {"vr": -4, "hr": -5, "erg": -4}, "ak_stock_wood": {}, "ak_stock_polymer": {"erg": 4, "vr": 2},
@@ -101,9 +103,27 @@ func _gun(id: String, extra := []) -> ItemStack:
 		t.eq(_fit(s, part, g), "", "%s takes %s" % [id, part])
 	return s
 
+func test_zenit_set_survives_save() -> void:
+	var pieces := {"handguard": "ak_zenit_liderhg", "stock": "ak_zenit_pt1", "grip": "ak_zenit_rk3a",
+		"mount": "ak_zenit_b13", "cover": "ak_zenit_npn2", "under": "ak_zenit_rl1", "side": "ak_zenit_rp5"}
+	var stock := Trading.stock("Gunsmith")
+	var s := _gun("rifle_ak47", pieces.values())
+	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var model := WeaponModels.build_stack(back)
+	t.eq(model.get_meta("real"), "akm_zntc2.fbx", "matching set uses the supplied artwork")
+	t.eq(model.find_children("*", "MeshInstance3D", true, false).size(), 11, "all source groups visible once")
+	model.free()
+	var g := InvGrid.new(10, 10)
+	var slots := pieces.keys()
+	slots.reverse()
+	for slot in slots:
+		var id: String = "part_" + pieces[slot]
+		t.check(id in stock, "piece is available")
+		t.eq(back.parts[slot].id, id, "saved piece in " + slot)
+		t.eq(WeaponParts.remove(back, slot, [g]), "", "removable " + slot)
+
 func test_catalog_matches_the_brief() -> void:
-	t.eq(_parts().size(), 90, "ninety attachments")
-	t.eq(BRIEF.size(), 90, "and the brief's table covers each")
+	t.eq(_parts().size(), BRIEF.size(), "the balance table covers every attachment")
 	for key in BRIEF:
 		var id: String = "part_" + key
 		if not ItemDB.has(id):
@@ -329,7 +349,7 @@ func test_every_part_sits_on_its_gun() -> void:
 
 ## A factory gun with `id` on it, fitting whatever it needs first, or null if it never goes on.
 func _with(gun: String, id: String) -> ItemStack:
-	var helpers := [[], ["ak_side_mount"], ["ak_handguard_short"], ["handguard_ris"], ["handguard_slim"],
+	var helpers := [[], ["ak_side_mount"], ["ak_handguard_short"], ["ak_zenit_liderhg"], ["handguard_ris"], ["handguard_slim"],
 		["galil_handguard_long"], ["smg_handguard_short"], ["vektor_handguard_compact"], ["bolt_stock_wood"],
 		["-handguard", "barrel_20"], ["-handguard", "barrel_145"], ["-rear"], ["-barrel"]]
 	for help in helpers:

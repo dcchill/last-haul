@@ -1,5 +1,6 @@
 extends Node
 ## Capture exact, unscaled GridView cells. Include finishes, HD and runtime custom icons.
+const Surfaces := preload("res://tools/loot/surfaces.gd")
 const DIR := "res://.tmp/loot_cells/"
 var errors := 0
 var checks := 0
@@ -30,7 +31,8 @@ func _ready() -> void:
 		var stack := ItemStack.create(id)
 		var snapshot := stack.to_dict()
 		var obj := ItemModels.build_stack(stack)
-		check_surface(obj,id)
+		Surfaces.check(obj,id,check)
+		tailored += int(Surfaces.sewn(id,d.category))
 		var bounds := ItemModels.visual_bounds(obj)
 		check(bounds.has_volume() and absf(bounds.position.y) < .002,id+" base")
 		check(stack.to_dict()==snapshot,id+" visual build mutated stack")
@@ -38,6 +40,7 @@ func _ready() -> void:
 		if ItemModels.has_worn_gear(id) or d.category=="helmet":
 			var gear := ItemModels.worn_helmet(id) if d.category=="helmet" else ItemModels.worn_gear(id)
 			check(ItemModels.visual_bounds(gear).has_volume(),id+" equipped")
+			Surfaces.check(gear,id,check)
 			gear.free()
 		if d.get("stack",1)>1:
 			check(ItemIcons.for_stack(stack)==ItemIcons.for_stack(ItemStack.create(id,d.stack)),id+" quantity")
@@ -72,27 +75,6 @@ func _ready() -> void:
 	check(not ItemIcons._running and ItemIcons._requests.is_empty(),"drained viewport")
 	print("ART CHECKS ",checks," FAILURES ",errors)
 	get_tree().quit(int(errors!=0))
-
-func check_surface(model: Node3D, id: String) -> void:
-	var needs_sewing := id.begins_with("cloth_") or id in ["armor_soft","armor_plate","rig_chest","bag_frame","bag_hiker","bag_sling","med_kit"]
-	var found := false
-	var stitched := false
-	for mi: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
-		if not mi.mesh:
-			continue
-		for i in mi.mesh.get_surface_count():
-			var mat := mi.get_active_material(i) as ShaderMaterial
-			if not mat or not mat.shader or mat.shader.resource_path not in ["res://shaders/loot.gdshader","res://shaders/equipment.gdshader"]:
-				continue
-			found = found or mat.get_shader_parameter("patina") is Texture2D
-			if needs_sewing and mat.shader==ItemModels.FINISH:
-				var map := mat.get_shader_parameter("sewing") as Texture2D
-				stitched = stitched or (map!=null and map.resource_path.ends_with("/"+id+".png") and map.get_height()==2*map.get_width())
-	if needs_sewing:
-		check(stitched,id+" missing front/back fabric map")
-		tailored += int(stitched)
-	if ItemDB.get_def(id).category not in ["weapon","part"]:
-		check(found,id+" missing wear material")
 
 func draw_cells() -> void:
 	grid.draw_rect(Rect2(Vector2.ZERO,grid.size),Color("151e16"))

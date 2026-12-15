@@ -1,0 +1,47 @@
+AFTER
+LOAD ms 18447
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+MAX ms 13.616 over16.67 0
+BENCH mill fps 79.8 mean 12.53 p95 13.00 p99 13.44 cpu 1.82 gpu 11.98 calls 775 prim 537634 video 563 tex 384
+SHOT mill (1280, 720) 0
+SHOT quarantine (1280, 720) 0
+SHOT town (1280, 720) 0
+SHOT landing (1280, 720) 0
+SHOT bay (1280, 720) 0
+SHOT intake (1280, 720) 0
+SHOT street_east (1280, 720) 0
+SHOT arcade (1280, 720) 0
+SHOT workshop (1280, 720) 0
+MAX ms 20.561 over16.67 25
+BENCH van fps 66.8 mean 14.96 p95 17.50 p99 18.54 cpu 1.79 gpu 14.32 calls 1088 prim 623848 video 571 tex 391
+SHOT van (1280, 720) 0
+MAX ms 19.835 over16.67 150
+BENCH lift fps 57.1 mean 17.50 p95 18.91 p99 19.71 cpu 2.05 gpu 16.84 calls 1238 prim 736906 video 572 tex 391
+SHOT lift (1280, 720) 0
+MAX ms 22.114 over16.67 7
+BENCH tractor fps 64.2 mean 15.57 p95 16.50 p99 20.15 cpu 2.06 gpu 14.72 calls 904 prim 900496 video 572 tex 391
+SHOT tractor (1280, 720) 0
+SHOT hardware (1280, 720) 0
+SHOT barber (1280, 720) 0
+SHOT motor_service (1280, 720) 0
+SHOT industrial_sawmill (1280, 720) 0
+SHOT drying_yard (1280, 720) 0
+SHOT small_town (1280, 720) 0
+SHOT quarantine_zone (1280, 720) 0
+SHOT farmhouse (1280, 720) 0
+
+DUSK
+LOAD ms 20032
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1280, 720) 0
+MAX ms 57.285 over16.67 51
+BENCH van fps 50.0 mean 20.00 p95 41.62 p99 45.01 cpu 2.25 gpu 17.76 calls 1507 prim 808840 video 518 tex 342
+SHOT van (1280, 720) 0
+MAX ms 45.22 over16.67 54
+BENCH lift fps 55.0 mean 18.19 p95 29.62 p99 43.46 cpu 2.98 gpu 17.04 calls 1813 prim 923798 video 519 tex 342
+SHOT lift (1280, 720) 0
+MAX ms 16.855 over16.67 4
+BENCH tractor fps 61.9 mean 16.16 p95 16.59 p99 16.84 cpu 2.81 gpu 15.63 calls 1304 prim 1112180 video 570 tex 391
+SHOT tractor (1280, 720) 0

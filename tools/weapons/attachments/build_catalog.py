@@ -1,4 +1,4 @@
-"""Writes data/attachments.json (all 90 attachment definitions and the stat limits) and the
+"""Writes data/attachments.json (attachment definitions and stat limits) and the
 placement sidecar JSON beside each of the 62 library models. The numbers here are the balance
 catalog; edit them here, not in the generated files.
 
@@ -67,8 +67,31 @@ def when(state, **mods):
     return {"state": state, "mods": mods}
 
 
-# ================================================================ the 28 existing parts
+# Models with their own placement sidecars.
 EXISTING = [
+    # Supplied akm_zntc2.fbx, zenitcoacs1 material. Confirm redistribution rights before release.
+    part("part_ak_zenit_liderhg", "Zenit Lider", "LIDER", "rare", "handguard", ["ak47"],
+         "Long graphite panels with open slots and worn edges. Part of the Zenit set.",
+         weight=0.42, value=950, size=(3, 1), model="ak47/zenit_liderhg", folder="attachments",
+         opens=["under", "side", "cover"]),
+    part("part_ak_zenit_pt1", "Zenit PT1", "PT1", "rare", "stock", ["ak47"],
+         "An open frame with dark pads and exposed hardware. Part of the Zenit set.",
+         weight=0.55, value=960, size=(3, 1), model="ak47/zenit_pt1", folder="attachments"),
+    part("part_ak_zenit_rk3a", "Zenit RK3A", "RK3A", "uncommon", "grip", ["ak47"],
+         "Black textured finish with scuffed contact edges. Part of the Zenit set.",
+         weight=0.12, value=310, model="ak47/zenit_rk3a", folder="attachments"),
+    part("part_ak_zenit_b13", "Zenit B13", "B13", "rare", "mount", ["ak47"],
+         "An angular black frame with pale markings. Part of the Zenit set.",
+         weight=0.25, value=650, size=(2, 1), model="ak47/zenit_b13", folder="attachments", opens=["optic"]),
+    part("part_ak_zenit_npn2", "Zenit NPN2 Trim", "ZEN NPN2", "uncommon", "cover", ["ak47"],
+         "A row of graphite panels with pale scuffs on the ribs. Cosmetic AK trim.",
+         weight=0.06, value=90, model="ak47/zenit_npn2", folder="attachments", needs={"handguard": ["part_ak_zenit_liderhg"]}),
+    part("part_ak_zenit_rl1", "Zenit RL1 Trim", "ZEN RL1", "uncommon", "under", ["ak47"],
+         "A short, sculpted accent in worn black. Cosmetic AK trim.",
+         weight=0.08, value=110, model="ak47/zenit_rl1", folder="attachments", needs={"handguard": ["part_ak_zenit_liderhg"]}),
+    part("part_ak_zenit_rp5", "Zenit RP5 Trim", "ZEN RP5", "uncommon", "side", ["ak47"],
+         "A small cylindrical accent with a dark, textured finish. Cosmetic AK trim.",
+         weight=0.03, value=75, model="ak47/zenit_rp5", folder="attachments", needs={"handguard": ["part_ak_zenit_liderhg"]}),
     part("part_barrel_145", '14.5" Carbine Barrel', '14.5"', "uncommon", "barrel", ["ar15"],
          "Carbine barrel with a fixed front sight post. Takes a muzzle device.",
          weight=0.75, value=450, size=(3, 1), model="barrel_145", opens=["muzzle"], front_sight=True),
@@ -524,7 +547,7 @@ def main():
     rows = {r["id"]: r for r in manifest}
     assert sorted(rows) == sorted(lib for lib, _ in NEW), set(rows) ^ {lib for lib, _ in NEW}
     parts = dict(EXISTING)
-    assert len(parts) == 28, len(parts)
+    assert len(parts) == 35, len(parts)
     for lib, (item_id, definition) in NEW:
         assert item_id not in parts, item_id
         definition["part"]["library"] = lib
@@ -534,7 +557,7 @@ def main():
         parts[item_id] = definition
         text = json.dumps(sidecar(rows[lib], definition), indent=1)
         (LIB / (lib + ".json")).write_text(text + "\n", encoding="utf-8", newline="\n")
-    assert len(parts) == 90, len(parts)
+    assert len(parts) == 97, len(parts)
     doc = {"version": 1, "stats": STATS, "conditional_limits": CONDITIONAL_LIMITS, "floor": FLOOR, "items": parts}
     lines = ["{", ' "version": 1,', ' "hosts": ' + json.dumps(HOSTS) + ",", ' "stats": ' + json.dumps(STATS) + ",",
              ' "conditional_limits": ' + json.dumps(CONDITIONAL_LIMITS) + ",", ' "floor": %s,' % FLOOR, ' "items": {']

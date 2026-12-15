@@ -15,7 +15,7 @@ Apply the [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) to every n
 | 5 | Evaluate | Score the criteria below | `Approved`, `Adaptation Required` or `Rejected` |
 | 6 | Adapt | Stage, clean, scale, repivot and preserve the silhouette. Retopologize, rebake and pack maps where the measured use warrants it. | Changes listed in the catalog |
 | 7 | Create where needed | Use suitable authored, scripted Blender or procedural Godot geometry. Preserve reproducible sources. | Record the reason and source |
-| 8 | Apply material standards | Use shared physical families, compatible authored PBR maps or purpose-built shaders. | Detail and memory fit the intended view |
+| 8 | Apply material standards | Use shared physical families, compatible authored PBR maps or purpose-built shaders. Match [prop and item wear](../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear) on every variant. | Detail and memory fit the intended view |
 | 9 | Validate geometry and scale | Dimensions against real ones and a 1.8 m reference; budgets; checks | Checklist sections A–C pass |
 | 10 | Integrate into Godot | Place files, import, register, collide, credit | Spawns by key; tests pass |
 | 11 | Validate performance and look | In a zone, under the lighting test conditions, with measurements | Checklist sections D–F pass |

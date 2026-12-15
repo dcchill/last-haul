@@ -19,6 +19,7 @@ Use for every new or revised asset or area. Compare with [the art bible](../ArtD
 - [ ] No coplanar faces in different materials (2 mm)
 - [ ] For built assets and props, compare the approach and nearest playable view with the revised [Station 07 gallery](../Woodlands/station07/README.md). Check visible joins, hardware, material differences and localized wear.
 - [ ] Silhouette, thickness, shading and edge detail hold up at the nearest gameplay distance.
+- [ ] Check the [silhouette and bevels](../ArtDirection/GEOMETRY_STANDARDS.md#prop-and-item-edges) from the approach and up close in side light. Curves flow smoothly, bevels suit the material and flat panels stay flat. Reject voxel-like steps, stacked-box silhouettes and puffy, uniformly rounded forms.
 - [ ] Geometry supports recognizable construction, articulation, shadows or gameplay. Fine surface detail uses suitable maps.
 
 ## C. Geometry and materials
@@ -30,6 +31,7 @@ Use for every new or revised asset or area. Compare with [the art bible](../ArtD
 - [ ] Texture resolution, filtering, mipmaps and compression preserve detail and foliage coverage in motion.
 - [ ] Albedo excludes directional light. Check roughness, conductor and dielectric response, OpenGL normals and packed channels.
 - [ ] Wear has a physical cause and varies roughness
+- [ ] Every prop and item variant matches the lower image in the closest [wear comparison](../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear). Record the reference and check fading at approach distance, contact wear and seam grime up close, and consistent pickup, icon, inspection and equipped finishes where applicable.
 - [ ] Detail stays calm at 5 m: no noise, crawl or sparkle
 
 ## D. Gameplay
@@ -60,6 +62,7 @@ Capture matched Godot views before and after. Compare the revised frame with Woo
 
 ## F. Performance and tests
 
+- [ ] For new or revised props and items, run [the Godot material checks](../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear) after import and record the result.
 - [ ] Draw calls and primitives measured before and after in a fixed view
 - [ ] Compare CPU and GPU cost, p95/p99, worst frames, graphics memory and load time against the [performance targets](../ArtDirection/PERFORMANCE_STANDARDS.md#targets) in equivalent conditions.
 - [ ] Repeats batched; no duplicate materials

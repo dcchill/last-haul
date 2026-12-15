@@ -23,3 +23,20 @@ Start with [the shared library](../../assets/materials/CREDITS.md) and [Woodland
 Separate large-scale variation from near grain. Blend by use and geography. Check asphalt at grazing angles and seams between the ribbon and ground. Keep organic and artificial surfaces distinguishable in shade. Change material response with wear and reserve geometry damage for the appropriate condition.
 
 Keep licenses and source links beside the assets. See the [pipeline](../AssetProduction/ASSET_PIPELINE.md) and [earlier family and variant implementation](MATERIAL_STANDARDS_LEGACY.md).
+
+## Prop and item wear
+
+Apply this finish to all new and revised furniture, set dressing, modular parts, pickups, clothing, equipment and inventory items. Include imported assets, procedural builds, prompts, variants and alternate states. Before work, open the closest [revised Station 07 view](../Woodlands/station07/README.md) for scale and construction. For surface detail match the **lower image** in [gear](../Loot/wear/gear-pair.jpg), [clothing](../Loot/wear/clothes-pair.jpg) or [hard goods](../Loot/wear/goods-pair.jpg).
+
+- At [approach distance](../Loot/wear/approach-pair.jpg), break up broad panels with uneven fading, handling and dirt near the floor or hem. Keep original colours, markings, labels and silhouettes readable.
+- [Up close](../Loot/wear/near-pair.jpg), show where hands rub, edges scrape and dust lodges in seams or recesses. Carry the change through roughness and surface relief. Leave sheltered faces quieter. Maintained and sterile items can show fine handling marks while staying clean. Avoid uniform noise, identical edge outlines and indiscriminate rust.
+- Give carriers, vests, webbing and garments woven fibres, recessed stitching, tension folds and rubbed bindings on both faces. Scuff helmet crowns and rims. Let polymer burnish, paint chip to the substrate and wood abrade along its grain. Keep details specific to the material underneath.
+- Preserve authored UVs and PBR maps. For shared world materials use the appropriate PbrRemat mappings or KitLib material keys. Keep placement wear adjustable where supported. For inventory items follow the [loot build and review workflow](../Loot/README.md). Check every variant and state, including exposed interiors.
+
+Compare Godot captures at both distances in normal and contrasting light. For portable items also check the 40 px inventory icon, rotating inspection, pickup and equipped views where supported. Record the reference, captures, checks and performance impact in the [review checklist](../AssetProduction/QUALITY_CHECKLIST.md). Automated checks can catch missing maps and bindings. Visual review decides whether the wear reads at play scale.
+
+Run the [material checks](../../tests/check_finishes.gd) from the project root after import. They cover registered props, modular states, kit materials and inventory models. For item work also run the graphical verifier in the [loot workflow](../Loot/README.md#editable-sources-and-rebuild).
+
+```powershell
+& .\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/check_finishes.tscn
+```

@@ -3,6 +3,7 @@ extends RefCounted
 ## budgets, determinism and searching.
 
 var t
+const Finishes := preload("res://tests/prop_finishes.gd")
 
 const MAX_TRIS := 4500
 ## Surfaces per prop, each one draw call.
@@ -31,6 +32,7 @@ func test_every_condition_builds() -> void:
 			for suffix: String in ["", ",open"]:
 				var kind: String = "%s#%s%s" % [key, condition, suffix]
 				var e := Props.entry(kind)
+				Finishes.check(t,kind,e)
 				var mesh: ArrayMesh = e.mesh
 				t.check(mesh.get_surface_count() > 0 and mesh.get_surface_count() <= MAX_MATERIALS, "%s has %d materials" % [kind, mesh.get_surface_count()])
 				for i in mesh.get_surface_count():
