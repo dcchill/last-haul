@@ -38,6 +38,7 @@ var _progress_t := 0.0
 var _progress_d := INF
 var _stuck_count := 0
 var _face_point := Vector3.INF
+var _alert_turn_t := 0.0
 var _strafe_face := Vector3.INF
 # Firing.
 var _attack_id := 0
@@ -51,6 +52,7 @@ var _pause := 1.0
 var _head := 0.08
 var _recoil_ctl := 0.5
 var _react_t := 0.0
+var _reaction_target := 0
 var _seen_t := 999.0
 var _sight_t := 0.0
 var _sees := false
@@ -152,17 +154,13 @@ func command(c: Dictionary) -> void:
 			_stop()
 		Cmd.FACE:
 			_face_point = c.pos
+			_alert_turn_t = 1.0
 		Cmd.ATTACK:
-			_attack_id = int(c.target)
-			_attack_node = director.node_for_actor(_attack_id)
-			_attack_point = c.pos
-			_suppress = false
 			_fire_params(f)
-			_shots_left = 0
-			_react_t = _reaction
+			_track(int(c.target), c.pos)
 		Cmd.SUPPRESS:
-			_attack_id = 0
-			_attack_node = null
+			_cease()
+			_reaction_target = 0
 			_attack_point = c.pos
 			_suppress = true
 			_fire_params(f)
@@ -188,10 +186,7 @@ func command(c: Dictionary) -> void:
 			_hold_kind = int(c.i0)
 			_peek_scale = f[5] if f[5] > 0.0 else 1.0
 			_fire_params(f)
-			_attack_id = int(c.target)
-			_attack_node = director.node_for_actor(_attack_id) if _attack_id != 0 else null
-			_attack_point = Vector3.INF
-			_suppress = false
+			_track(int(c.target), Vector3.INF)
 			_peeking = false
 			_hold_t = _rng.randf_range(1.0, 2.0) * _peek_scale
 			_goal = Vector3.INF
@@ -229,13 +224,18 @@ func command(c: Dictionary) -> void:
 			_goal = Vector3.INF
 			_cease()
 			_agent_cover_search = null
+			_agent_cover_kind = -1
+			_cover_seq = 0
 			_hold_spot = Vector3.INF
 			_interact_key = 0
 			_use_kind = -1
 			_look_t = 0.0
 			_freeze_t = 0.0
 			_switch_t = 0.0
+			if weapon_stack != null and weapon_stack.rounds > 0:
+				_reload_t = 0.0
 			_face_point = Vector3.INF
+			_alert_turn_t = 0.0
 
 func _fire_params(f: PackedFloat32Array) -> void:
 	if f.size() < 6:
@@ -247,9 +247,30 @@ func _fire_params(f: PackedFloat32Array) -> void:
 	_head = clampf(f[4], 0.0, 0.6)
 	_recoil_ctl = clampf(f[5], 0.0, 1.0)
 
+## A switch between engaging, flanking and taking cover can include CANCEL
+## and ATTACK on the same tick. Only a new contact needs a fresh reaction.
+func _track(id: int, point: Vector3) -> void:
+	if id == 0:
+		_cease()
+		return
+	if id != _reaction_target or _seen_t > REACQUIRE_S:
+		_react_t = _reaction
+		_shots_left = 0
+	if id != _attack_id:
+		_sees = false
+		_sight_t = 0.0
+	_reaction_target = id
+	_attack_id = id
+	_attack_node = director.node_for_actor(id)
+	_attack_point = point
+	_suppress = false
+	_alert_turn_t = 0.0
+
 func _cease() -> void:
 	_attack_id = 0
 	_attack_node = null
+	_sees = false
+	_sight_t = 0.0
 	_attack_point = Vector3.INF
 	_suppress = false
 	_shots_left = 0
@@ -268,6 +289,7 @@ func _report(e: int, seq: int, pos := Vector3.ZERO, aux := Vector3.ZERO, i0 := 0
 func _physics_process(dt: float) -> void:
 	if state == S.DEAD:
 		return
+	_seen_t += dt
 	_update_crouch(dt)
 	_shot_t -= dt
 	_burst_pause = maxf(0.0, _burst_pause - dt)
@@ -324,13 +346,15 @@ func _motor(dt: float) -> void:
 	if _switch_t <= 0.0 and _engage_aircraft(dt):
 		return
 	_fire_control(dt, moving)
-	if _look_t > 0.0:
+	if _alert_turn_t > 0.0:
+		_alert_turn_t -= dt
+		if not _sees and not _suppress:
+			_face(_face_point)
+	elif _look_t > 0.0:
 		_look_t -= dt
 		if not _sees:
 			var phase := 1.0 - _look_t / maxf(_look_len, 0.01)
 			_facing = _look_base + sin(phase * TAU) * deg_to_rad(65.0)
-	elif _face_point != Vector3.INF and not _sees and _goal == Vector3.INF:
-		_face(_face_point)
 
 ## Walks toward the goal. Returns whether it is moving.
 func _walk(dt: float) -> bool:
@@ -383,9 +407,9 @@ func _walk(dt: float) -> bool:
 
 func _fire_control(dt: float, moving: bool) -> void:
 	var has_target := _attack_node != null and is_instance_valid(_attack_node)
-	if has_target and not raid_ref.is_valid_combatant(_attack_node):
-		_attack_node = null
-		has_target = false
+	if _attack_id != 0 and (not has_target or not raid_ref.is_valid_combatant(_attack_node) or not raid_ref.are_hostile(self, _attack_node)):
+		_cease()
+		return
 	if not has_target and not _suppress:
 		suppressing = false
 		return
@@ -397,8 +421,8 @@ func _fire_control(dt: float, moving: bool) -> void:
 		_sees = line_of_sight(eye_pos(), raid_ref.actor_eye_pos(_attack_node))
 		if _sees and not was and _seen_t > REACQUIRE_S:
 			_react_t = maxf(_react_t, _reaction)
-	if has_target:
-		_seen_t = 0.0 if _sees else _seen_t + dt
+	if has_target and _sees:
+		_seen_t = 0.0
 	var aim := Vector3.INF
 	if has_target and _sees:
 		aim = raid_ref.actor_eye_pos(_attack_node) - Vector3.UP * 0.25

@@ -223,24 +223,41 @@ func _checkpoint_handle_meshes(root: Node) -> int:
 			t.check(mat.albedo_color.v < 1.0 and mat.albedo_texture != null, "M4 handle retains tinted trim detail")
 	return count
 
+func _imported_m4_meshes(root: Node) -> int:
+	var count := 0
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.get_active_material(0).resource_name in ["CranshBody", "CranshFurniture"]:
+			count += 1
+	return count
+
 func test_checkpoint_art() -> void:
 	var item := ItemStack.create("rifle_m4_carbine")
 	var factory := WeaponModels.build_stack(item)
 	t.eq(_checkpoint_handle_meshes(factory), 2, "M4 handle and aperture match the body finish")
 	for group in ["Mag", "Action", "Trigger"]:
-		t.eq(_checkpoint_meshes(factory.get_node(group)), 1, "M4 animates the imported " + group)
-	var initial := _checkpoint_meshes(factory)
+		t.eq(_imported_m4_meshes(factory.get_node(group)), 1, "M4 animates the imported " + group)
+	t.check(not factory.has_node("Optic") and factory.get_meta("sight_kind") == "iron", "No default red dot")
+	var initial := _imported_m4_meshes(factory)
 	factory.free()
 	for slot in ["stock", "handguard"]:
 		var part: ItemStack = item.parts[slot]
 		item.parts.erase(slot)
 		var stripped := WeaponModels.build_stack(item)
-		t.check(_checkpoint_meshes(stripped) < initial, "M4 %s art detaches" % slot)
+		t.eq(_imported_m4_meshes(stripped), initial - 1, "M4 %s art detaches" % slot)
 		stripped.free()
 		var loose := ItemModels.build_stack(part)
 		t.eq(_checkpoint_meshes(loose), 1, "loose M4 %s uses checkpoint atlas" % slot)
 		loose.free()
 		item.parts[slot] = part
+	item.parts.erase("rear")
+	for id in ["red_dot_micro", "scope_6x", "holo_compact", "scope_1_4x"]:
+		item.parts.optic = _part(id)
+		var modified := WeaponModels.build_stack(item)
+		t.eq(_imported_m4_meshes(modified), initial, "M4 keeps the imported model with " + id)
+		t.check(modified.has_meta("cransh") and modified.has_node("Optic"), "Animated M4 with " + id)
+		var base := _aabb(modified.get_node("Optic")).position.y
+		t.check(base <= 0.0375 and base > 0.031, "%s touches the M4 rail (%.4f)" % [id, base])
+		modified.free()
 	var other := WeaponModels.build_stack(ItemStack.create("rifle_m16_service"))
 	t.eq(_checkpoint_meshes(other), 0, "M16 keeps its own art")
 	t.eq(_checkpoint_handle_meshes(other), 0, "M16 keeps the shared handle finish")

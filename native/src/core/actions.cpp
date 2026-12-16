@@ -26,7 +26,13 @@ CapabilityInputs cap_in(const ScavRecord &r) {
 
 bool physical(const ScavRecord &r) { return r.rep == Rep::PHYSICAL; }
 
-const ThreatRecord *primary(const ScavRecord &r) { return r.mem.get(r.mem.primary()); }
+const ThreatRecord *primary(const ScavRecord &r) {
+	if (r.visual_target != NONE) {
+		for (int i = 0; i < r.mem.count; ++i)
+			if (r.mem.r[i].target == r.visual_target) return &r.mem.r[i];
+	}
+	return r.mem.get(r.mem.primary());
+}
 
 Vec3 threat_pos(const ScavRecord &r) {
 	if (const ThreatRecord *t = primary(r)) return t->pos;
@@ -70,6 +76,7 @@ void fire_params(const ScavRecord &r, Command &c, float sigma_mult, bool moving)
 }
 
 void attack(SimState &s, ScavRecord &r, Id target, bool moving, float sigma_mult = 1.0f) {
+	r.action.target = target;
 	Command &c = s.command(r, Cmd::ATTACK);
 	c.target = target;
 	c.pos = threat_pos(r) + Vec3(0, 1.3f, 0);
@@ -181,7 +188,8 @@ void ActionRunner::finish(SimState &s, ScavRecord &r, ActStatus status, UtilityE
 	if (status == ActStatus::SUCCESS && (a.id == A_TRAVEL || a.id == A_SEEK_SHELTER)) {
 		psych_event(r.psych, r.pers, PsyEvent::OBJECTIVE_DONE, 0.5f, s.cfg.psych);
 	}
-	if (physical(r) && status != ActStatus::SUCCESS) {
+	if (physical(r) && (status != ActStatus::SUCCESS || a.id == A_TAKE_COVER || a.id == A_HIDE ||
+			a.id == A_ENGAGE || a.id == A_SUPPRESS || a.id == A_FLANK || a.id == A_WITHDRAW || a.id == A_PANIC_RECKLESS)) {
 		s.command(r, Cmd::CANCEL);
 	}
 	r.pending_event = true;
@@ -818,6 +826,14 @@ void ActionRunner::update(SimState &s, ScavRecord &r, UtilityEvaluator &u, Group
 				finish(s, r, ActStatus::CANCELLED, u);
 				break;
 			}
+			if (a.id == A_TAKE_COVER && r.visual_target != NONE && a.target != r.visual_target && r.sup.mag > 0) {
+				attack(s, r, r.visual_target, a.phase != 2);
+			}
+			// Give the body time for a full peek cycle, then release an unusable spot.
+			if (a.id == A_TAKE_COVER && a.phase == 2 && in_phase > 6.0 && s.now - r.last_response_t > 6.0 && r.inputs[IN_T_KNOWN] > 0.5f) {
+				finish(s, r, ActStatus::FAILURE, u, (uint8_t)Reject::NO_ROUTE);
+				break;
+			}
 			// Holding: done once nothing hostile has been known for a while.
 			if (a.phase == 2 && r.inputs[IN_T_KNOWN] < 0.5f && s.now - r.last_visual_t > 6.0) finish(s, r, ActStatus::SUCCESS, u);
 			if (a.phase == 2 && a.id == A_HIDE && in_phase > 20.0) finish(s, r, ActStatus::SUCCESS, u);
@@ -828,9 +844,8 @@ void ActionRunner::update(SimState &s, ScavRecord &r, UtilityEvaluator &u, Group
 				finish(s, r, ActStatus::CANCELLED, u);
 				break;
 			}
-			if (r.visual_target != NONE && r.sup.mag > 0 && a.counter == 0) {
+			if (r.visual_target != NONE && r.sup.mag > 0 && a.target != r.visual_target) {
 				attack(s, r, r.visual_target, true);
-				a.counter = 1;
 			}
 			break;
 		case A_RELOAD:
@@ -856,6 +871,7 @@ void ActionRunner::on_event(SimState &s, ScavRecord &r, uint32_t seq, BodyEvent 
 	// Informational reports apply whatever the body is doing.
 	if (e == BodyEvent::SHOT_FIRED) {
 		r.exertion = 2;
+		if (r.visual_target != NONE && a.target == r.visual_target) r.last_response_t = s.now;
 		return;
 	}
 	if (e == BodyEvent::DOOR_BLOCKED) {
@@ -932,10 +948,11 @@ void ActionRunner::on_event(SimState &s, ScavRecord &r, uint32_t seq, BodyEvent 
 						c.pos = a.goal;
 						c.aux = a.aux;
 						c.i0 = a.kind == 1 ? 2 : a.counter; // 0 low, 1 tall, 2 hide
-						const ThreatRecord *t = primary(r);
-						c.target = t && t->identified() ? t->target : NONE;
+						a.target = a.id == A_TAKE_COVER ? r.visual_target : NONE;
+						c.target = a.target;
 						fire_params(r, c, 1.0f, false);
 						c.f[5] = 1.3f - 0.6f * r.pers.n(AGGRESSION);
+						if (a.target == NONE && a.id == A_TAKE_COVER) s.command(r, Cmd::FACE).pos = threat_pos(r);
 					}
 					break;
 				case A_FLANK:
@@ -960,6 +977,7 @@ void ActionRunner::on_event(SimState &s, ScavRecord &r, uint32_t seq, BodyEvent 
 				a.counter = i0; // cover kind from the finder
 				phase(s, r, 1);
 				move(s, r, pos, 1.1f, 0.6f);
+				if (a.id == A_TAKE_COVER) s.commands.back().aux = threat_pos(r);
 			}
 			break;
 		case BodyEvent::COVER_NONE:

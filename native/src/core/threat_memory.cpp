@@ -11,6 +11,8 @@ int ThreatMemory::match(Id actor, const Vec3 &pos, float radius) const {
 	for (int i = 0; i < count; i++) {
 		const ThreatRecord &t = r[i];
 		if (actor != NONE && (t.target == actor || t.candidate == actor)) return i;
+		// Two nearby actors cannot borrow each other's identification progress.
+		if (actor != NONE && (t.target != NONE || t.candidate != NONE)) continue;
 		float d = t.pos.flat_dist(pos);
 		if (d <= radius + t.uncertainty && d < best_d) {
 			best = i;

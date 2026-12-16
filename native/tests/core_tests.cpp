@@ -209,6 +209,8 @@ static void test_threat_memory() {
 	CHECK(m.r[h].pos.dist(Vec3(30, 0, 0)) > 0.0f, "heard positions carry error");
 	int s = m.seen(1000002, Vec3(10, 0, 0), 0.8f, 2.0);
 	CHECK(s >= 0 && m.r[s].identified(), "seeing identifies");
+	int nearby = m.glimpse(1000004, Vec3(10.2f, 0, 0), 0.2f, 2.0);
+	CHECK(nearby != s && !m.r[nearby].identified(), "a nearby stranger cannot inherit identification");
 	float c0 = m.r[s].confidence, u0 = m.r[s].uncertainty;
 	for (int i = 0; i < 100; i++) m.decay(0.1f, 0.5f, pc, 2.0 + i * 0.1);
 	int s2 = m.match(1000002, Vec3(10, 0, 0), 5.0f);
@@ -336,6 +338,147 @@ static Sim *ready_sim(uint64_t seed, Id &scav) {
 	sim->set_supplies(scav, s);
 	sim->utility.build_context(sim->st, r, sim->groups, sim->inventory);
 	return sim;
+}
+
+static void test_retaliation() {
+	TestWorld world;
+	for (int seed = 0; seed < 40; ++seed) {
+		Id id;
+		Sim *sim = ready_sim(200 + seed, id);
+		auto &s = sim->st;
+		auto &r = *s.rec(id);
+		r.rep = Rep::PHYSICAL;
+		Id attacker = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 42);
+		s.actor(attacker)->pos = Vec3(0, 0, -15);
+		if (seed % 2) {
+			r.faction = s.cfg.factions.add("redline");
+			CHECK(!s.hostile(r, *s.actor(attacker)), "unprovoked Redline remains neutral");
+			s.actor(attacker)->provoked_redline = true;
+			Id bystander = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 43);
+			CHECK(!s.hostile(r, *s.actor(bystander)), "co-op bystander remains neutral");
+		}
+		r.cand_loot = sim->add_loot_target(Vec3(1, 0, 0), 80, 3, false, false, NONE);
+		sim->runner.start(s, r, A_LOOT_CONTAINER, sim->utility, sim->groups, sim->inventory, sim->graph);
+		CHECK(r.reserved != 0, "fixture has an active loot claim");
+		s.commands.clear();
+		sim->body_damaged(id, r.generation, 5, 0, attacker, Vec3(0, 0, 1), true);
+		CHECK(r.visual_target == attacker, "confirmed hit is actionable before the next sight pass");
+		sim->tick(0.02, 0.02f, world);
+		CHECK(r.reserved == 0 && r.action.id == A_ENGAGE, "seed %d drops loot for its attacker", seed);
+		sim->body_damaged(id, r.generation, 5, 0, attacker, Vec3(0, 0, 1), true);
+		sim->tick(0.04, 0.02f, world);
+		int attacks = 0;
+		for (const Command &c : s.commands)
+			if (c.type == Cmd::ATTACK && c.target == attacker) attacks++;
+		CHECK(attacks == 1, "repeated hits do not restart the response");
+		delete sim;
+	}
+}
+
+static void test_contact_evidence() {
+	Id id;
+	Sim *sim = ready_sim(311, id);
+	auto &s = sim->st;
+	SpawnDesc mate;
+	mate.squad_key = s.group_of(*s.rec(id))->key;
+	Id other = sim->spawn(mate);
+	auto &r = *s.rec(id);
+	auto &ally = *s.rec(other);
+	r.rep = ally.rep = Rep::PHYSICAL;
+	Id enemy = sim->add_actor(ActorKind::SCAV, s.cfg.factions.add("redline"), 20);
+	s.actor(enemy)->pos = Vec3(0, 0, 16);
+	TestWorld w;
+	w.walls.push_back({Vec3(-3,-1,7), Vec3(3,4,8)});
+	sim->body_damaged(id, r.generation, 5, 0, enemy, Vec3(0,0,-1), false);
+	CHECK(r.turn_to_alert && r.alert_point.z > 0 && r.visual_target == NONE, "turn toward an unseen hit from behind");
+	CHECK(ally.turn_to_alert && ally.visual_target == NONE && !ally.mem.r[0].identified(), "nearby teammate investigates without identification");
+	r.yaw = 3.14159265f;
+	sim->tick(0.1, 0.1f, w);
+	CHECK(r.visual_target == NONE, "wall blocks identification");
+	for (const Command &c : s.commands) CHECK(c.type != Cmd::ATTACK, "no direct attack through wall");
+	w.walls.clear();
+	sim->body_damaged(id, r.generation, 5, 0, enemy, Vec3(0,0,-1), true);
+	sim->tick(0.2, 0.1f, w);
+	CHECK(r.action.target == enemy && r.visual_target == enemy, "hostile NPC becomes target on sight");
+	CHECK(ally.visual_target == NONE && !ally.mem.r[0].identified(), "squad report cannot give personal sight");
+	// Start in the standing engagement, independent of any earlier cover choice.
+	sim->runner.start(s, r, A_ENGAGE, sim->utility, sim->groups, sim->inventory, sim->graph);
+	w.walls.push_back({Vec3(-3,-1,7), Vec3(3,4,8)});
+	s.actor(enemy)->pos.x = 1.0f;
+	s.commands.clear();
+	sim->tick(0.36, 0.16f, w);
+	CHECK(r.visual_target == NONE && r.action.id == A_ENGAGE, "brief occlusion keeps the engagement without sight");
+	CHECK(r.mem.r[r.mem.primary()].pos.x == 0.0f, "movement behind the wall is unknown");
+	sim->tick(0.8, 0.44f, w);
+	CHECK(r.action.id != A_ENGAGE, "persistent occlusion ends direct engagement");
+	for (const Command &c : s.commands) CHECK(c.type != Cmd::ATTACK, "no new direct attacks while hidden");
+	sim->remove_actor(enemy);
+	CHECK(r.visual_target == NONE, "removed attacker is forgotten");
+	delete sim;
+}
+
+static void test_cover_contact() {
+	Id id;
+	Sim *sim = ready_sim(312, id);
+	auto &s = sim->st;
+	auto &r = *s.rec(id);
+	r.rep = Rep::PHYSICAL;
+	Id enemy = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 1);
+	s.actor(enemy)->pos = Vec3(0,0,-12);
+	sim->sound(s.actor(enemy)->pos, 60, 0, enemy, true);
+	CHECK(r.turn_to_alert && r.visual_target == NONE && !r.mem.r[0].identified(), "sound only gives a direction");
+	sim->runner.start(s, r, A_TAKE_COVER, sim->utility, sim->groups, sim->inventory, sim->graph);
+	r.action.phase = 2;
+	r.visual_target = enemy;
+	r.mem.seen(enemy, s.actor(enemy)->pos, 1.0f, s.now);
+	sim->utility.build_context(s, r, sim->groups, sim->inventory);
+	s.commands.clear();
+	for (int i = 0; i < 2; i++) sim->runner.update(s, r, sim->utility, sim->groups, sim->inventory, sim->graph);
+	CHECK(s.commands.size() == 1 && s.commands.front().type == Cmd::ATTACK && s.commands.front().target == enemy, "a new target during cover is engaged once");
+	s.now = 7.0;
+	sim->runner.update(s, r, sim->utility, sim->groups, sim->inventory, sim->graph);
+	CHECK(r.action.status == ActStatus::FAILURE && s.commands.back().type == Cmd::CANCEL, "abandon ineffective cover");
+	delete sim;
+}
+
+static void test_attacker_priority() {
+	Id id;
+	Sim *sim = ready_sim(313, id);
+	auto &s = sim->st;
+	auto &r = *s.rec(id);
+	r.rep = Rep::PHYSICAL;
+	Id enemy = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 1);
+	s.actor(enemy)->pos = Vec3(0, 0, -48);
+	for (int i = 0; i < 20; ++i) {
+		Id other = sim->add_actor(ActorKind::INFECTED, s.cfg.factions.index("infected"), 2+i);
+		s.actor(other)->pos = Vec3(0, 0, -8-i);
+	}
+	sim->body_damaged(id, r.generation, 5, 0, enemy, Vec3(0,0,1), true);
+	TestWorld world;
+	sim->tick(0.02, 0.02f, world);
+	CHECK(r.visual_target == enemy && r.action.target == enemy, "a witnessed attacker survives the candidate limit");
+	CHECK(world.rays <= s.cfg.perception.ray_budget, "attacker priority respects the ray budget");
+	delete sim;
+}
+
+static void test_unprovoked_sight() {
+	Id id;
+	Sim *sim = ready_sim(314, id);
+	auto &s = sim->st;
+	auto &r = *s.rec(id);
+	r.rep = Rep::PHYSICAL;
+	Id player = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 1);
+	s.actor(player)->pos = Vec3(0, 0, -15);
+	s.actor(player)->visibility = 0.6f;
+	TestWorld world;
+	sim->tick(0.1, 0.1f, world);
+	CHECK(r.visual_target == NONE, "ordinary sight still requires identification");
+	for (int i = 2; i <= 40; ++i) sim->tick(i * 0.1, 0.1f, world);
+	bool engaged = false;
+	for (const Command &c : s.commands)
+		if (c.type == Cmd::ATTACK && c.target == player) engaged = true;
+	CHECK(engaged, "scav engages a continuously visible player without a hit or noise");
+	delete sim;
 }
 
 static void test_utility() {
@@ -725,6 +868,11 @@ int main() {
 			{"regions", test_regions},
 			{"reservations", test_reservations},
 			{"utility", test_utility},
+			{"retaliation", test_retaliation},
+			{"contact_evidence", test_contact_evidence},
+			{"cover_contact", test_cover_contact},
+			{"attacker_priority", test_attacker_priority},
+			{"unprovoked_sight", test_unprovoked_sight},
 			{"emergency_interrupt", test_emergency_interrupt},
 			{"inventory_evaluator", test_inventory_evaluator},
 			{"activation_and_stale_reports", test_activation_and_stale_reports},

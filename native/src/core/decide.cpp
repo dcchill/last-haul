@@ -89,6 +89,12 @@ void Sim::decide(ScavRecord &r) {
 	if (r.hesitate_until > 0.0 && st.now > r.hesitate_until) r.hesitate_until = 0.0;
 	int pick = utility.select(st, r);
 	if (r.action.status != ActStatus::RUNNING || pick != r.action.id) runner.start(st, r, pick, utility, groups, inventory, graph);
+	// Send the turn after any cancellation of the previous task. Only a rough
+	// location is available until personal sight confirms the contact.
+	if (r.turn_to_alert && r.visual_target == NONE && r.rep == Rep::PHYSICAL) {
+		st.command(r, Cmd::FACE).pos = r.alert_point;
+	}
+	r.turn_to_alert = false;
 	r.decisions++;
 	r.last_decide = st.now;
 }

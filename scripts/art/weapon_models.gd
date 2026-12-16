@@ -37,13 +37,12 @@ static func build(model: String, procedural := false, allow_hd := true, scoped :
 
 const MODULE_DIR := "res://assets/weapons/%s/%s"
 const CHECKPOINT_ART := "res://assets/weapons/ar15/checkpoint.glb"
+const M4_ART := "res://assets/weapons/m4/cransh.scn"
 static var _module_meta: Dictionary = {}
 
-## The two detachable M4 items keep their own artwork in every preview.
-## Only the base mesh depends on which item owns the shared platform.
-static func _uses_checkpoint(folder: String, part: String, item_id := "") -> bool:
-	return folder == "ar15" and (part in ["stock_m4", "handguard_m4"] \
-			or (part == "receiver" and item_id == "rifle_m4_carbine"))
+## Loose parts and the M16 retain their existing artwork.
+static func _m4_furniture(folder: String, part: String) -> bool:
+	return folder == "ar15" and part in ["stock_m4", "handguard_m4"]
 
 ## The weapon as this stack is built: its receiver plus a module for each fitted part.
 static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
@@ -58,6 +57,11 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	root.name = "Weapon_" + set_name
 	var use := [[base, "receiver", Vector3.ZERO, set_name]]
 	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
+	var m4 := s.id == "rifle_m4_carbine"
+	if m4:
+		# This receiver's rail crests are at Y = 0.037435 in model space.
+		mounts.optic = [0.062, 0.0374, 0.0]
+		root.set_meta("cransh", true)
 	# Modules built into the receiver (the M-77's thermal scope): always fitted, at their mount.
 	var integrated: Dictionary = base.get("integrated", {})
 	for model in integrated:
@@ -95,6 +99,11 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	if s.parts.has("optic"):
 		hidden.append_array(["FrontSight", "RearSight"])
 		hidden.append_array(base.get("optic_hides", []))
+	# The imported long handguard takes the game's rail-mounted front mesh.
+	if m4 and s.parts.has("handguard") and s.parts.handguard.id == "part_handguard_m4" \
+			and s.parts.has("barrel") and not "FrontSight" in hidden:
+		hidden.append("FrontSight")
+		use.append([_module(set_name, "flip_front"), "flip_front", Vector3(0, 0.0363, -0.431), set_name])
 	var holders := {}
 	for part in ["Body", "Mag", "Action", "Trigger"]:
 		holders[part] = Node3D.new()
@@ -102,19 +111,18 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		root.add_child(holders[part])
 	var moving := {"Magazine": "Mag", "ChargingHandle": "Action", "Trigger": "Trigger"}
 	var marks := {}
-	# The M4 shares slot metadata and animation pivots with the M16.
-	# Its replacement meshes come from a single scene, even with both factory parts fitted.
-	var checkpoint: Node
+	# The imported scene uses the same module origins and node names as the shared kit.
+	var m4_art: Node
 	# Only the paired Collector cosmetics change the underlying Galil artwork.
 	# Keep the normal module metadata, pivots and loose item previews in either case.
 	var ace: bool = s.id == "rifle_galil" and s.parts.has("handguard") and s.parts.has("stock") \
 			and s.parts.handguard.id == "part_galil_handguard_modern" and s.parts.stock.id == "part_galil_stock_modern"
 	for u in use:
 		var scene: Node
-		if _uses_checkpoint(u[3], u[1], s.id):
-			if not checkpoint:
-				checkpoint = _scene(CHECKPOINT_ART).instantiate()
-			scene = checkpoint
+		if _m4_furniture(u[3], u[1]) or (m4 and u[1] == "receiver"):
+			if not m4_art:
+				m4_art = _scene(M4_ART if m4 else CHECKPOINT_ART).instantiate()
+			scene = m4_art
 		elif ace and u[3] == "galil" and u[1] in ["receiver", "barrel_long"]:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + "_ace.glb").instantiate()
 		else:
@@ -143,14 +151,14 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 			m.name = "Mesh"
 			m.mesh = src.mesh
 			m.transform = Transform3D(xf.basis, at + xf.origin - holder.position)
-			if s.id == "rifle_m4_carbine" and u[1] == "carry_handle":
+			if m4 and u[1] == "carry_handle":
 				_checkpoint_handle(m, node_name)
 			_finish(m, String(u[4]) if u.size() > 4 else "")
 			_clear_glass(m, String(u[0].get("see_through", "")))
 			_open_tube(m, u[0].get("open_tube", []))
 			EquipmentSurface.apply(m)
 			holder.add_child(m)
-		if scene != checkpoint:
+		if scene != m4_art:
 			scene.free()
 		for k in u[0].markers:
 			if k == "ScopeLens" and holders.has("Optic"):
@@ -160,8 +168,8 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 				holders["Optic"].add_child(lens)
 			else:
 				marks[k] = _side_to_weapon(u[0].markers[k]) + u[2]
-	if checkpoint:
-		checkpoint.free()
+	if m4_art:
+		m4_art.free()
 	for k in marks:
 		var mk := Marker3D.new()
 		mk.name = k
@@ -465,7 +473,7 @@ static func build_part(set_name: String, part: String, hides := [], finish := ""
 		EquipmentSurface.apply(whole)
 		root.add_child(whole)
 		return root
-	var path := CHECKPOINT_ART if _uses_checkpoint(set_name, part) else MODULE_DIR % [set_name, part] + ".glb"
+	var path := CHECKPOINT_ART if _m4_furniture(set_name, part) else MODULE_DIR % [set_name, part] + ".glb"
 	var scene := _scene(path).instantiate()
 	for src in _sources(scene, meta.nodes):
 		if not meta.nodes is String and String(src.name) in hides:

@@ -63,6 +63,76 @@ func test_deployment() -> void:
 		await t.get_tree().process_frame
 		await t.get_tree().physics_frame
 
+## Isolate one actor at a time so another squad's shots cannot satisfy the check.
+func test_native_retaliation() -> void:
+	if OS.get_environment("LH_LEGACY_SCAVS") == "1":
+		return
+	t.check(ScavDirector.available(), "native simulation loaded for retaliation trials")
+	if not ScavDirector.available():
+		return
+	var r := await _raid("perimeter")
+	r.clear_infected()
+	r.clear_scavengers()
+	r.player.set_physics_process(false)
+	r.player.condition.god_mode = true
+	var field: Vector3 = r.zone.landmarks.ai_field
+	r.player.global_position = field + Vector3(0, 0.1, -15)
+	await t.get_tree().physics_frame
+	var rolls := RandomNumberGenerator.new()
+	rolls.seed = 917
+	for faction in ["scavenger", Redline.FACTION]:
+		var responses := 0
+		var slowest := 0
+		var trials := 0
+		for attempt in 50:
+			var a := r.spawn_scavenger({"pos": field, "faction": faction, "loadout_rng": rolls}) as ScavAgent
+			if a.weapon_stack.id == Rocket.ITEM:
+				r.clear_scavengers()
+				await t.get_tree().physics_frame
+				continue
+			a._facing = 0.0
+			a.rotation.y = 0.0
+			t.check(r.scav_director._body_sees(a, r.player), "clear sight before hit")
+			if faction == Redline.FACTION and trials == 0:
+				t.check(not r.are_hostile(a, r.player), "Redline starts neutral")
+			var initial := a.weapon_stack.rounds
+			var hit := DamageInfo.ballistic(5.0, 0.0, a.global_position, Vector3.BACK, r.player)
+			a.apply_damage(hit)
+			trials += 1
+			for frame in 2 * Engine.physics_ticks_per_second:
+				await t.get_tree().physics_frame
+				if a.weapon_stack.rounds < initial:
+					if a._attack_node == r.player and not a.suppressing:
+						responses += 1
+						slowest = maxi(slowest, frame + 1)
+					break
+				if trials % 2 == 0 and frame in [10, 20]:
+					a.apply_damage(hit)
+			# The next trial frees this shooter before its rounds have landed.
+			for p in r.ballistics._projectiles:
+				if is_instance_valid(p.tracer):
+					p.tracer.queue_free()
+			r.ballistics._projectiles.clear()
+			r.clear_scavengers()
+			await t.get_tree().physics_frame
+			if trials == 20:
+				break
+		print(faction, " returned fire ", responses, "/", trials, " slowest ", float(slowest) / Engine.physics_ticks_per_second, " s")
+		t.check(trials == 20 and responses >= 19, "%s returns fire within two seconds in at least 95%% of trials" % faction)
+	var surprised := r.spawn_scavenger({"pos": field}) as ScavAgent
+	surprised._facing = PI
+	surprised.rotation.y = PI
+	t.check(not r.scav_director._body_sees(surprised, r.player), "attacker begins behind the scav")
+	surprised.apply_damage(DamageInfo.ballistic(5.0, 0.0, field, Vector3.BACK, r.player))
+	t.check(surprised._attack_node == null, "rear hit alone does not identify the attacker")
+	for frame in 15:
+		await t.get_tree().physics_frame
+		if r.scav_director._body_sees(surprised, r.player):
+			break
+	t.check(r.scav_director._body_sees(surprised, r.player), "scav turns toward a rear hit")
+	r.queue_free()
+	await t.get_tree().process_frame
+
 func test_redline() -> void:
 	var r := await _raid("perimeter")
 	r.clear_infected()

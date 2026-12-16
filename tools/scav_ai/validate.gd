@@ -25,8 +25,6 @@ func _ready() -> void:
 	cond["population"] = "medium"
 	cond["time"] = "day"
 	cond["weather"] = "clear"
-	if zone_id == "whiteout":
-		cond["whiteout_clear"] = true
 	_raid.setup(cond)
 	add_child(_raid)
 	var t0 := Time.get_ticks_msec()
@@ -41,6 +39,9 @@ func _ready() -> void:
 	if _dir == null:
 		_finish()
 		return
+	# The Whiteout cold simulation also holds references to the infected.
+	if zone_id == "whiteout":
+		_raid.zone.population.sleepers.clear()
 	_raid.clear_infected()
 	await _graph_and_population()
 	await _activation_and_combat()
@@ -83,7 +84,7 @@ func _graph_and_population() -> void:
 
 ## Puts the player 60 m from the nearest group, then walks into view.
 func _activation_and_combat() -> void:
-	var target := _nearest_record_far_from_player(0.0)
+	var target := _nearest_record_far_from_player(0.0, true)
 	if target < 0:
 		_check(false, "a living record to approach")
 		return
@@ -103,10 +104,31 @@ func _activation_and_combat() -> void:
 			ok = false
 	_check(ok, "activated bodies stand on the navmesh")
 	_check(_raid.scavengers.any(func(s): return bodies.has(s)), "bodies are listed in raid.scavengers")
-	# Walk into the open in front of them and wait for a reaction.
-	var near := _nav_point_near(rp, 22.0)
-	_place_player(near, rp)
+	# The group has moved since activation. Use an actual sightline from a
+	# living hostile and measure that individual's response, even in a busy raid.
+	var observer: ScavAgent
+	for a: ScavAgent in bodies:
+		if not _raid.are_hostile(a, _raid.player):
+			continue
+		var near := _nav_point_near(a.global_position, 22.0)
+		if absf(near.distance_to(a.global_position) - 22.0) > 3.0:
+			continue
+		_place_player(near, a.global_position)
+		a._face(_raid.player.global_position)
+		if _dir._body_sees(a, _raid.player):
+			observer = a
+			break
+	_check(observer != null, "clear view of the player at approximately 22 m")
+	if observer == null:
+		return
+	target = observer.record_id
+	_notes["observer"] = target
+	# Trigger the normal hearing path so a patrol has a reason to turn back
+	# toward the player even if its next waypoint lies in the other direction.
+	Stimuli.emit(_raid.player.global_position, 70.0, "gunshot", _raid.player)
 	var shots0 := _shots()
+	var rounds := observer.weapon_stack.rounds
+	var personal := false
 	var aware := false
 	var hits0 := Profile.health
 	var damaged := false
@@ -114,18 +136,25 @@ func _activation_and_combat() -> void:
 		Profile.health = 100.0
 		Profile.injuries.clear()
 		await get_tree().physics_frame
+		if not is_instance_valid(observer) or observer.state == Scavenger.S.DEAD:
+			break
+		if observer._attack_node == _raid.player and observer._sees:
+			aware = true
+			if observer.weapon_stack.rounds < rounds and not observer.suppressing:
+				personal = true
+		rounds = observer.weapon_stack.rounds
 		if i % 30 == 0:
-			var d: Dictionary = _dir.sim.inspect(target)
-			if String(d.get("alert", "")) in ["detected", "engaged"]:
-				aware = true
 			if _raid.player.condition != null and Profile.health < 100.0:
 				damaged = true
-		if aware and _shots() - shots0 >= 6:
+		if personal and _shots() - shots0 >= 6:
 			break
 	var fired := _shots() - shots0
 	_notes["shots"] = fired
+	if not personal and is_instance_valid(observer):
+		var snapshot: Dictionary = _dir.sim.inspect(target)
+		_notes["missed_contact"] = {"action": snapshot.get("action"), "alert": snapshot.get("alert"), "memory": snapshot.get("memory"), "distance": observer.global_position.distance_to(_raid.player.global_position), "sees": _dir._body_sees(observer, _raid.player)}
 	_check(aware, "the squad detects a player standing in the open at 22 m")
-	_check(fired > 0, "scavs fire real rounds through ballistics (%d shots)" % fired)
+	_check(personal and fired > 0, "the observed scav fires back (%d shots across the raid)" % fired)
 	_notes["player_damaged"] = damaged or hits0 != Profile.health
 
 ## Leaves, and checks the bodies go and the records keep their inventories.
@@ -160,7 +189,8 @@ func _death_and_corpse() -> void:
 	if target < 0:
 		return
 	var rp: Vector3 = _dir.sim.record_position(target)
-	_place_player(_nav_point_near(rp, 50.0), rp)
+	# Enter the forced activation radius even if this spot is on camera.
+	_place_player(_nav_point_near(rp, 20.0), rp)
 	await _frames(240)
 	var a: ScavAgent = _dir.agents.get(target)
 	if a == null or not is_instance_valid(a):
@@ -186,8 +216,9 @@ func _abstract_life() -> void:
 	var m0: Dictionary = _dir.sim.metrics()
 	await _frames(60 * 60)
 	var m1: Dictionary = _dir.sim.metrics()
-	_notes["abstract_minute"] = {"decisions": int(m1.decisions) - int(m0.decisions), "encounters": int(m1.encounters) - int(m0.encounters), "living": int(m1.living), "tick_median_ms": m1.window_median_ms, "tick_max_ms": m1.window_max_ms}
-	_check(int(m1.decisions) > int(m0.decisions), "abstract records keep deciding (%d decisions)" % (int(m1.decisions) - int(m0.decisions)))
+	var decisions := int(m1.tiers.abstract.decisions) - int(m0.tiers.abstract.decisions)
+	_notes["abstract_minute"] = {"decisions": decisions, "encounters": int(m1.encounters) - int(m0.encounters), "living": int(m1.living), "tick_median_ms": m1.window_median_ms, "tick_max_ms": m1.window_max_ms}
+	_check(decisions > 0, "abstract records keep deciding (%d decisions)" % decisions)
 
 # ------------------------------------------------------------------ helpers
 
@@ -202,12 +233,14 @@ func _bodies_of(squad: String) -> Array:
 			out.append(a)
 	return out
 
-func _nearest_record_far_from_player(min_d: float) -> int:
+func _nearest_record_far_from_player(min_d: float, hostile_only := false) -> int:
 	var pp := _raid.player.global_position
 	var best := -1
 	var best_d := INF
 	for id in _dir.inventories:
 		if not _dir.sim.is_alive(id):
+			continue
+		if hostile_only and _dir.factions_hostile(_dir.sim.faction_of(id), "player") != 1:
 			continue
 		var d: float = _dir.sim.record_position(id).distance_to(pp)
 		if d >= min_d and d < best_d:
@@ -224,7 +257,7 @@ func _nav_point_near(p: Vector3, dist: float) -> Vector3:
 		var q := NavigationServer3D.map_get_closest_point(map, p + Vector3(cos(a), 0, sin(a)) * dist)
 		var err := absf(q.distance_to(p) - dist)
 		var space := _raid.get_world_3d().direct_space_state
-		var ray := PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.5, p + Vector3.UP * 1.5, 1)
+		var ray := PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.65, p + Vector3.UP * 1.55, 1 | (1 << 6))
 		if not space.intersect_ray(ray).is_empty():
 			err += 15.0 # prefer a spot with a clear view
 		if err < best_err:

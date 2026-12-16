@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul · First-person motion review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11181d;color:#e6e8df;font:16px/1.45 "Segoe UI",sans-serif}
+main{max-width:1260px;margin:auto;padding:4vw}header,nav,footer{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #435052;padding-bottom:20px}h1{font-weight:550;font-size:clamp(1.5rem,4vw,2.5rem);margin:5px 0}
+small,h2{color:#a3bcb5;font:600 13px/1.5 Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase}
+section{display:grid;grid-template-columns:230px 1fr;gap:28px;margin:26px 0}h2{margin:0 0 8px}h2+div{margin-bottom:22px}
+button,a{font:inherit;color:inherit;cursor:pointer;background:transparent;text-decoration:none;padding:8px 12px;border:1px solid #3e5054;border-radius:5px}
+aside button{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px}
+button:hover,a:hover{border-color:#bacfc3}button[aria-pressed=true]{background:#c6e3d2;color:#172723}
+video{width:100%;aspect-ratio:16/9;display:block;background:#080c0f;border-radius:6px}nav{margin-top:14px;gap:8px}
+nav a{margin-left:auto}footer{border-top:1px solid #435052;padding-top:18px;color:#a3bcb5;font-size:14px}
+span{font-variant-numeric:tabular-nums}#position{margin-top:16px;display:flex;gap:10px;align-items:center}input{accent-color:#b7decb;flex:1;min-width:40px}
+@media(max-width:760px){section{display:flex;flex-direction:column-reverse}nav{font-size:14px}button,a{padding:7px}}
+</style>
+<main>
+<header><div><small>Last Haul &nbsp; / &nbsp; M4 &nbsp; / &nbsp; 60 FPS</small><h1>First-person motion review</h1></div>
+<nav><a href="reel.mp4">Full reel</a><a href="variants.jpg">Pose sheet</a></nav></header>
+<section>
+<aside><h2>Ammo check</h2><div id="check"></div><h2>Reload transition</h2><div id="reload"></div>
+<small>Review build</small><p>Each clip includes 0.4 seconds of recovery. Reloads use an off-screen transition. Gameplay is unchanged.</p></aside>
+<div><video controls muted loop playsinline></video>
+<div id="position"><button id="prev" aria-label="Previous frame">−1</button><input type="range" min="0" value="0" aria-label="Frame"><button id="next" aria-label="Next frame">+1</button><span></span></div>
+<nav><button data-speed="0.25">¼ speed</button><button data-speed="0.5">½ speed</button><button data-speed="1">Normal</button><a id="open">Open clip</a></nav></div>
+</section>
+<footer>Godot 4.7.2 &nbsp; · &nbsp; 80° vertical FOV &nbsp; · &nbsp; Default appearance &nbsp; · &nbsp; Local review only</footer>
+</main>
+<script>
+const clips=__TAKES__;
+const video=document.querySelector('video'),slider=document.querySelector('input'),readout=document.querySelector('#position span');
+let selected=0,rate=1;
+const all=s=>[...document.querySelectorAll(s)];
+function speed(value){
+ rate=value;video.playbackRate=value;
+ all('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.speed)===value));
+}
+function show(i){
+ selected=i;
+ const c=clips[i];
+ video.src=c.file;
+ document.getElementById('open').href=c.file;
+ slider.max=c.count-1; slider.value=0;
+ all('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.clip===i));
+ speed(rate);video.play().catch(()=>{});
+}
+clips.forEach((c,i)=>{
+ const [group,name]=c.name.split('_'),b=document.createElement('button');
+ b.dataset.clip=i;b.textContent=name[0].toUpperCase()+name.slice(1);
+ const n=document.createElement('span');n.textContent=c.duration.toFixed(1)+' s';b.append(n);
+ b.onclick=()=>show(i);document.getElementById(group).append(b);
+});
+function seek(value){
+ video.pause();slider.value=value;video.currentTime=(Number(slider.value)+0.25)/60;paint();
+}
+function paint(){
+ const n=Math.min(clips[selected].count-1,Math.floor(video.currentTime*60+.001));
+ slider.value=n;readout.textContent=String(n).padStart(3,'0')+' / '+slider.max;
+}
+function tick(){if(!video.paused)paint();requestAnimationFrame(tick)}
+video.onloadedmetadata=()=>speed(rate);video.onseeked=paint;video.onpause=paint;
+document.getElementById('prev').onclick=()=>seek(+slider.value-1);
+document.getElementById('next').onclick=()=>seek(+slider.value+1);
+slider.oninput=()=>seek(slider.value);
+all('[data-speed]').forEach(b=>b.onclick=()=>speed(+b.dataset.speed));
+show(0);tick();
+</script>
+</html>

@@ -133,6 +133,10 @@ struct ScavRecord {
 	double alert_since = 0.0;
 	double last_hit_t = -1e9, last_fire_t = -1e9, last_visual_t = -1e9, ally_died_t = -1e9, spotted_t = -1e9;
 	Id visual_target = NONE; // hostile identified and in sight at the last perception step
+	Id seen_attacker = NONE; // only set by a personally witnessed hit
+	double last_response_t = -1e9;
+	Vec3 alert_point;
+	bool turn_to_alert = false;
 	float visual_centre = 0.0f;
 
 	// Decisions.

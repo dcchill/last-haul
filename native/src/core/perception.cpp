@@ -10,6 +10,17 @@ namespace scav {
 
 namespace {
 
+bool recent_attacker(const SimState &s, const ScavRecord &r, Id id) {
+	return id == r.seen_attacker && s.now - r.last_hit_t <= s.cfg.perception.contact_s;
+}
+
+void orient(ScavRecord &r, const Vec3 &pos) {
+	if (r.rep != Rep::PHYSICAL || r.visual_target != NONE) return;
+	r.alert_point = pos;
+	r.turn_to_alert = true;
+	r.urgent = true;
+}
+
 float scav_eye(const ScavRecord &r) { return r.stance == Stance::CROUCH ? 1.05f : 1.55f; }
 
 float actor_threat(const Actor &a) {
@@ -50,6 +61,8 @@ bool PerceptionManager::can_see(SimState &s, ScavRecord &r, Actor &a, float *out
 	float cosang = clampf(fwd.dot(flat), -1.0f, 1.0f);
 	float ang = std::acos(cosang) * 57.29578f;
 	float fov = s.cfg.perception.fov_half_deg + (r.action.id == A_OBSERVE ? 30.0f : 0.0f);
+	// Keep the director's confirmed hit in view until the body has time to turn.
+	if (recent_attacker(s, r, a.id)) fov = std::max(fov, 75.0f);
 	if (out_centre) *out_centre = clamp01(1.0f - ang / std::max(fov, 1.0f));
 	if (dist > s.cfg.perception.peripheral_m && ang > fov) return false;
 	uint64_t ex_a = self ? self->body : 0;
@@ -82,7 +95,11 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 	struct Cand {
 		Actor *a;
 		float d;
-		bool tracked;
+		int priority;
+	};
+	auto preferred = [](const Cand &x, const Cand &y) {
+		if (x.priority != y.priority) return x.priority > y.priority;
+		return x.d == y.d ? x.a->id < y.a->id : x.d < y.d;
 	};
 	Cand cands[16];
 	int n = 0;
@@ -94,21 +111,17 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 		float d = a.pos.dist(r.pos);
 		// A conspicuous target (flashlight, sprinting) is visible further; a hidden one less.
 		float reach = range * clampf(0.6f + 0.4f * a.visibility, 0.5f, 1.6f);
-		if (d > reach) continue;
-		bool tracked = a.id == previous_visual || a.id == tracked_id;
+		bool attacker = recent_attacker(s, r, a.id);
+		if (d > (attacker ? std::max(reach, 120.0f) : reach)) continue;
+		Cand candidate{&a, d, attacker ? 2 : int(a.id == previous_visual || a.id == tracked_id)};
 		if (n < 16) {
-			cands[n++] = {&a, d, tracked};
+			cands[n++] = candidate;
 		} else {
-			int worst = 0;
-			for (int i = 1; i < n; i++)
-				if (cands[i].d > cands[worst].d) worst = i;
-			if (d < cands[worst].d) cands[worst] = {&a, d, tracked};
+			Cand &worst = *std::max_element(cands, cands + n, preferred);
+			if (preferred(candidate, worst)) worst = candidate;
 		}
 	}
-	std::sort(cands, cands + n, [](const Cand &x, const Cand &y) {
-		if (x.tracked != y.tracked) return x.tracked;
-		return x.d < y.d;
-	});
+	std::sort(cands, cands + n, preferred);
 	if (n > pc.max_candidates) n = pc.max_candidates;
 	Id best = NONE;
 	float best_score = -1.0f;
@@ -118,7 +131,7 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 		if (!can_see(s, r, a, &centre, &dist)) continue;
 		int m = r.mem.match(a.id, a.pos, 2.0f);
 		ThreatRecord *t = r.mem.get(m);
-		bool known = t && t->identified() && t->confidence > 0.3f;
+		bool known = t && t->target == a.id && t->identified() && t->confidence > 0.3f;
 		if (known) {
 			// Once identified and still remembered, a re-sighting is immediate.
 			r.mem.seen(a.id, a.pos, actor_threat(a), s.now);
@@ -126,6 +139,7 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 			float rate = pc.visual_rate * (12.0f / std::max(dist, 1.5f)) * lerpf(0.5f, 1.0f, centre) * a.visibility * cap.vision_mult;
 			if (s.dark) rate *= 0.7f;
 			if (r.action.id == A_OBSERVE) rate *= 1.3f;
+			if (s.now - r.last_fire_t < 4.0) rate *= 1.5f;
 			// Busy minds notice less: stress narrows attention, suspicion sharpens it.
 			rate *= 1.0f - 0.3f * r.psych.v[STRESS] * 0.01f + 0.3f * r.psych.v[SUSPICION] * 0.01f;
 			float ident = (t ? t->ident : 0.0f) + rate * dt;
@@ -146,8 +160,9 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 		}
 		int k = r.mem.match(a.id, a.pos, 2.0f);
 		ThreatRecord *now_t = r.mem.get(k);
-		if (now_t && now_t->identified()) {
+		if (now_t && now_t->target == a.id && now_t->identified()) {
 			float score = centre * 0.3f + (1.0f - dist / std::max(range, 1.0f)) * 0.7f + (a.id == previous_visual ? 0.2f : 0.0f);
+			if (recent_attacker(s, r, a.id)) score = 2.0f;
 			if (score > best_score) {
 				best_score = score;
 				best = a.id;
@@ -206,11 +221,12 @@ void PerceptionManager::hear(SimState &s, const Vec3 &pos, float radius, int kin
 		bool from_friend = src && !from_hostile && s.relation(r.faction, src->faction) > 0;
 		Rng rng(hash_combine(r.seed, (uint64_t)(s.now * 1000.0)), 31);
 		if (from_hostile) {
-			r.mem.heard(pos, d, r.pers.n(HEARING), gunshot, gunshot ? source : NONE, rng, s.now);
+			int heard = r.mem.heard(pos, d, r.pers.n(HEARING), gunshot, gunshot ? source : NONE, rng, s.now);
 			psych_event(r.psych, r.pers, PsyEvent::DISTURBANCE, intensity, s.cfg.psych);
 			if (gunshot) {
 				// Fire close by is fire at you, near enough.
 				if (d < 35.0f) {
+					if (s.now - r.last_hit_t > 1.0) orient(r, r.mem.r[heard].pos);
 					psych_event(r.psych, r.pers, PsyEvent::UNDER_FIRE, intensity, s.cfg.psych);
 					r.last_fire_t = s.now;
 				}
@@ -262,16 +278,32 @@ void PerceptionManager::damaged(SimState &s, ScavRecord &r, float amount, int zo
 	r.urgent = true;
 	psych_event(r.psych, r.pers, PsyEvent::INJURED, share, s.cfg.psych);
 	Actor *att = s.actor(attacker);
-	if (att && attacker_seen && s.hostile(r, *att)) {
-		r.mem.seen(attacker, att->pos, 1.0f, s.now);
+	r.seen_attacker = NONE;
+	int lead;
+	if (att && attacker_seen && s.hostile(r, *att) && (att->present || r.rep != Rep::PHYSICAL)) {
+		lead = r.mem.seen(attacker, att->pos, 1.0f, s.now);
+		if (r.rep == Rep::PHYSICAL) {
+			r.seen_attacker = r.visual_target = attacker;
+			r.last_visual_t = s.now;
+		}
 	} else {
 		Rng rng(hash_combine(r.seed, (uint64_t)(s.now * 1000.0)), 47);
-		r.mem.shot_at(r.pos, dir * -1.0f, rng, s.now);
+		lead = r.mem.shot_at(r.pos, dir * -1.0f, rng, s.now);
+		if (dir.flat().length_sq() > 0.0001f) orient(r, r.mem.r[lead].pos);
 	}
 	if (Group *g = s.group_of(r)) {
+		const ThreatRecord &report = r.mem.r[lead];
 		for (Id m : g->members) {
 			ScavRecord *o = s.rec(m);
-			if (o && o->alive && o->id != r.id && o->pos.dist(r.pos) < 40.0f) psych_event(o->psych, o->pers, PsyEvent::ALLY_INJURED, 1.0f, s.cfg.psych);
+			if (!o || !o->alive || o->left_group || o->id == r.id || o->pos.dist(r.pos) >= 40.0f) continue;
+			psych_event(o->psych, o->pers, PsyEvent::ALLY_INJURED, 1.0f, s.cfg.psych);
+			if (r.rep != Rep::PHYSICAL || o->rep != Rep::PHYSICAL || o->visual_target != NONE) continue;
+			if (!att || !s.hostile(r, *att) || !s.hostile(*o, *att)) continue;
+			int k = o->mem.communicated(report, r.id, s.now);
+			if (o->mem.r[k].source == Source::ALLY && s.now - o->last_hit_t > 1.0) {
+				orient(*o, o->mem.r[k].pos);
+				o->pending_event = true;
+			}
 		}
 	}
 }

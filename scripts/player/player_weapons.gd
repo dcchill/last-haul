@@ -31,6 +31,10 @@ var viewmodel: Node3D
 var model: Node3D
 var _camera_fade: Array[MeshInstance3D] = []
 const ViewHands := preload("res://scripts/player/view_hands.gd")
+const AKMotion := preload("res://scripts/player/ak47_motion.gd")
+var _ak: AKMotion
+const M4Motion := preload("res://scripts/player/m4_motion.gd")
+var _m4: M4Motion
 var arms: ViewHands
 var carry_model: Node3D
 var flash: Node3D
@@ -389,6 +393,8 @@ func _set_weapon(s: String) -> void:
 	_reload_events.clear()
 	pending_ammo = ""
 	optic_powered = true
+	_ak = null
+	_m4 = null
 	if stack == null:
 		return
 	# The experimental HD mesh clips through the first-person camera.
@@ -399,6 +405,10 @@ func _set_weapon(s: String) -> void:
 		for mesh in model.get_node("Part_mount").find_children("*", "MeshInstance3D", true, false):
 			_camera_fade.append(mesh)
 	viewmodel.add_child(model)
+	if stack.id == "rifle_ak47":
+		_ak = AKMotion.new(model)
+	elif model.has_meta("cransh"):
+		_m4 = M4Motion.new(model)
 	var left := model.get_node_or_null("GripL") as Node3D
 	var right := model.get_node_or_null("GripR") as Node3D
 	_arm_r = right.position if right else Vector3.ZERO
@@ -421,6 +431,9 @@ func _set_weapon(s: String) -> void:
 	# Start from the lowered "off-screen" pose so the draw animation rises in.
 	_pose_pos = HIP_POS + _LOWERED_POS
 	_pose_rot = _LOWERED_ROT
+	if _ak:
+		_pose_pos = HIP_POS
+		_pose_rot = Vector3.ZERO
 	_pose_pos_v = Vector3.ZERO
 	_pose_rot_v = Vector3.ZERO
 	_spr_pos = Vector3.ZERO
@@ -445,7 +458,8 @@ func _pose_view_arms() -> void:
 	if model == null:
 		arms.empty(player.body)
 	elif model.visible:
-		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12)
+		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12,
+			_ak, _m4.wrist if _m4 else Transform3D.IDENTITY)
 	else:
 		arms.hide()
 
@@ -1012,6 +1026,14 @@ func _apply_shot_recoil() -> void:
 	_idle_t = 0.0
 	# Free aim already raises the model. Ease out the extra spring tilt as the sights align.
 	var pulse := clampf(rv / 3.0, 0.15, 1.0) * lerpf(1.0, 0.35, ads_t)
+	if _m4:
+		_m4.shot_time = 0.0
+		_m4.shot_weight = pulse
+		return
+	if _ak:
+		_ak.shot_time = 0.0
+		_ak.shot_weight = pulse
+		return
 	_impulse(Vector3(randf_range(-0.03, 0.03), 0.05, 0.4) * pulse,
 		Vector3(0.4 * pulse, deg_to_rad(rh) * 3.0, randf_range(-0.25, 0.25) * pulse))
 
@@ -1090,6 +1112,8 @@ func start_reload() -> void:
 	state = "reloading"
 	state_t = 0.0
 	_reload_empty = stack.rounds == 0
+	if _ak and not _reload_empty:
+		_ak.alternate = not _ak.alternate
 	_shells_in = 0
 	_reload_scale = player.character.mod("reload_time_mult")
 	_shell_loading = wdef.reload_style == "shell"
@@ -1271,6 +1295,8 @@ func _animate(dt: float) -> void:
 	_sprint_w = move_toward(_sprint_w, 1.0 if player.sprinting else 0.0, dt * 4.5)
 	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item() or player.swimming()) else 0.0, dt * 4.0)
 	var bob_amp := move_amt * (1.0 - e * 0.85) * (1.0 + _sprint_w * 0.9) * (1.0 if grounded else 0.2)
+	if _ak:
+		bob_amp = 0.0
 	var b: float = player._bob_t
 	# Figure-eight: side-to-side once per stride, a dip on every footfall,
 	# lagging the camera bob slightly so the weapon feels carried.
@@ -1287,6 +1313,8 @@ func _animate(dt: float) -> void:
 	pos.y -= clampf(player.velocity.y * 0.004, -0.03, 0.03) * (1.0 - e * 0.5)
 	# Idle breathing (reduced when aiming).
 	var br := 1.0 - e * 0.65
+	if _ak or _m4:
+		br = 0.0
 	pos += Vector3(sin(t * 0.9) * 0.0015, sin(t * 1.7) * 0.0025, 0) * br
 	rot += Vector3(sin(t * 1.7 + 0.6) * 0.004, sin(t * 0.9 + 0.3) * 0.003, 0) * br
 	pos *= scope_motion
@@ -1301,11 +1329,23 @@ func _animate(dt: float) -> void:
 	rot.y += deg_to_rad(swayv.x)
 
 	# --- State poses
-	var sp := _state_pose()
-	pos += sp[0]
-	rot += sp[1]
+	var motion := Transform3D.IDENTITY
+	if _ak and state == "drawing":
+		motion = _ak.draw(state_t / draw_time())
+	elif _ak and state == "reloading":
+		motion = _ak.reload_pose(model, state_t / reload_total(), _reload_empty)
+	elif _m4 and state == "reloading":
+		motion = _m4.reload_pose(state_t / reload_total(), _reload_empty)
+	else:
+		var sp := _state_pose()
+		pos += sp[0]
+		rot += sp[1]
+		if _ak:
+			motion = _ak.movement(_sway_t, clampf(move_amt * 2.0, 0, 1) if grounded else 0.0, _ease(_sprint_w), hip)
+		elif _m4:
+			motion = _m4.movement(_sway_t, hip)
 	# Sprint carry: muzzle down and across the body.
-	var sw := _ease(_sprint_w)
+	var sw := 0.0 if _ak else _ease(_sprint_w)
 	pos += Vector3(-0.05, -0.06, 0.05) * sw
 	rot += Vector3(-0.4, 0.65, 0.22) * sw
 	var lw := _ease(_lower_w)
@@ -1333,6 +1373,10 @@ func _animate(dt: float) -> void:
 	# The physical weapon's free-aim turn pivots about the shoulder, so the muzzle swings on an arc.
 	var mb := Basis.from_euler(_pose_rot + _spr_rot)
 	var mp := _pose_pos + _spr_pos
+	if _ak or _m4:
+		motion = motion * (_ak.shot(dt) if _ak else _m4.shot(dt))
+		mb = mb * motion.basis
+		mp += motion.origin
 	if _free_active:
 		var pv: Array = DPMHandling.data().free_aim.pivot
 		var pivot := Vector3(pv[0], pv[1], pv[2])
@@ -1532,6 +1576,15 @@ func _animate_parts(dt: float) -> void:
 		var pulled := not _semi_ready and Input.is_action_pressed("fire")
 		trigger.rotation.x = move_toward(trigger.rotation.x, deg_to_rad(-18.0) if pulled else 0.0, dt * 8.0)
 	var hand_target := _arm_l_base
+	if _m4:
+		_arm_l = _arm_l_base
+		return
+	if _ak:
+		_arm_l = _arm_l_base
+		if state == "reloading":
+			return
+		if _ak.spare:
+			_ak.spare.hide()
 	var mag_style: bool = wdef.get("reload_style", "mag") == "mag"
 	if mag_style and mag:
 		var off := Vector3.ZERO

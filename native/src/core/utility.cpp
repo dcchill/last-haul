@@ -274,6 +274,11 @@ Reject UtilityEvaluator::feasible(const SimState &s, const ScavRecord &r, int a)
 	const Supplies &sp = r.sup;
 	const float *in = r.inputs;
 	bool known = in[IN_T_KNOWN] > 0.5f;
+	if (physical && (r.visual_target != NONE || in[IN_T_UNDER_FIRE] > 0.0f || r.turn_to_alert)) {
+		if (d.family == Family::ROUTINE || a == A_EAT_DRINK || a == A_SEEK_SHELTER)
+			return Reject::THREAT_PRESENT;
+		if (r.visual_target != NONE && d.family == Family::ALERT) return Reject::THREAT_PRESENT;
+	}
 	switch (a) {
 		case A_IDLE: return Reject::NONE;
 		case A_PATROL:
@@ -418,6 +423,20 @@ int UtilityEvaluator::select(SimState &s, ScavRecord &r) const {
 		const ActionDef &cd = s.cfg.actions[cur];
 		bool emergency = bd.emergency && r.scores[best].score >= uc.emergency_threshold && cd.interrupt == Interrupt::ANY;
 		if (!(r.scores[best].score > r.scores[cur].score + margin || emergency)) best = cur;
+	}
+	// A fit, armed scav gets a chance to respond before changing tactics.
+	// Keep a running flank or cover approach that already permits a response.
+	if (r.rep == Rep::PHYSICAL && r.scores[A_ENGAGE].feasible && r.psych.band < PANICKED &&
+			r.inputs[IN_HEALTH] >= 0.5f && s.now - r.last_hit_t <= 2.0 && r.last_response_t < r.last_hit_t) {
+		bool moving_to_fight = cur == A_FLANK || (cur == A_TAKE_COVER && r.action.phase < 2);
+		best = moving_to_fight && r.scores[cur].feasible ? cur : A_ENGAGE;
+	}
+	// Keep the current engagement across a missed scan. The motor still
+	// requires its own clear view and cannot acquire a new target this way.
+	if (cur == A_ENGAGE && r.visual_target == NONE && s.now - r.last_visual_t < 0.35 &&
+			r.sup.mag > 0 && r.psych.band < PANICKED && r.inputs[IN_HEALTH] >= 0.5f) {
+		const Actor *target = s.actor(r.action.target);
+		if (target && target->present && s.hostile(r, *target)) best = cur;
 	}
 	r.urgent = false;
 	return best;
