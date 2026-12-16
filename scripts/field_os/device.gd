@@ -36,6 +36,9 @@ func _ready() -> void:
 	view.add_child(fill)
 	screen.size = RES
 	screen.disable_3d = true
+	screen.msaa_2d = Viewport.MSAA_DISABLED
+	screen.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	screen.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	screen.gui_embed_subwindows = true
 	screen.handle_input_locally = true
 	view.add_child(screen)

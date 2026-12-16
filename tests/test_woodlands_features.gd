@@ -3,6 +3,56 @@ extends RefCounted
 
 var t
 
+func test_live_foliage_distance() -> void:
+	var saved := Game.settings.duplicate()
+	Game.settings.merge({"vegetation": 2, "foliage_distance": 50}, true)
+	var terrain := DemTerrain.new()
+	t.add_child(terrain)
+	var at := Vector3(-2908, terrain.height_at(-2908, -2068) + 1.65, -2068)
+	terrain.prime([at])
+	var batch: MultiMeshInstance3D
+	for tile: Node3D in terrain._grass.tiles.values():
+		if tile.get_child_count():
+			batch = tile.get_child(0)
+			break
+	var initial := batch.visibility_range_end
+	var count: int = terrain._grass.tiles.size()
+	var far_count: int = terrain._far_grass.tiles.size()
+	var far_mesh := terrain._far_tuft
+	var far_mat := far_mesh.surface_get_material(0) as ShaderMaterial
+	t.check(far_mesh.get_faces().size() < terrain._plants.ground[0].get_faces().size(), "far grass uses fewer triangles")
+	t.check(far_mat.get_shader_parameter("fade_far").y == 54.0, "distant grass uses saved distance")
+	t.check(terrain._reach == 24.0, "deployment uses saved foliage distance")
+	for percent: int in [150, 125, 100, 75, 50]:
+		terrain._streamed_at = Vector2(at.x, at.z)
+		Game.settings.foliage_distance = percent
+		Game.settings_changed.emit()
+		var reach := 48.0 * percent / 100.0
+		var start: Vector2 = far_mat.get_shader_parameter("fade_near")
+		var end: Vector2 = far_mat.get_shader_parameter("fade_far")
+		t.check(start.x == reach * 0.5 and start.y < reach, "grass LOD overlaps the close fade")
+		t.check(end.x > reach and end.y == reach * DemTerrain.FAR_GRASS_SCALE, "grass LOD extends coverage")
+		t.check(terrain._streamed_at == Vector2.INF, "stationary camera refreshes")
+		t.check(is_equal_approx(batch.visibility_range_end, initial + reach - 24.0), "existing batches retain padding")
+		for mesh: Mesh in terrain._plants.ground:
+			for i in mesh.get_surface_count():
+				var mat := mesh.surface_get_material(i) as ShaderMaterial
+				t.check(mat.get_shader_parameter("fade_far").y == reach, "ground fade follows distance")
+		terrain._stream_plants(at, true)
+		if percent == 150:
+			t.check(terrain._grass.tiles.size() > count, "longer distance streams more tiles")
+			t.check(terrain._far_grass.tiles.size() > far_count, "longer distance streams more distant grass")
+			var batches := 0
+			var valid := true
+			for tile: Node3D in terrain._far_grass.tiles.values():
+				for distant: MultiMeshInstance3D in tile.get_children():
+					batches += 1
+					valid = valid and distant.multimesh.mesh == far_mesh and distant.visibility_range_end >= end.y
+			t.check(batches > 0 and valid, "new and existing grass LOD batches cover the fade")
+	terrain.free()
+	Game.settings.merge(saved, true)
+	Game.settings_changed.emit()
+
 func _terrain() -> DemTerrain:
 	var terrain := DemTerrain.new()
 	terrain.load_data()

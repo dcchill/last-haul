@@ -12,6 +12,7 @@ const AA_MODES := [["Off", 0], ["FXAA", 1], ["SMAA", 2], ["MSAA 2x", 3], ["MSAA 
 const FPS_LIMITS := [["None", 0], ["30", 30], ["60", 60], ["90", 90], ["120", 120], ["144", 144], ["240", 240]]
 const FPS_BACKGROUND := [["Unlimited", 0], ["60", 60], ["30", 30], ["15", 15]]
 const LOW_TO_ULTRA := [["Low", 0], ["Medium", 1], ["High", 2], ["Ultra", 3]]
+const FOLIAGE_DISTANCES := [["50%", 50], ["75%", 75], ["100%", 100], ["125%", 125], ["150%", 150]]
 const LAMP_RANGES := [["15 m", 0], ["30 m", 1], ["50 m", 2], ["90 m", 3]]
 const ANISO := [["Off", 0], ["2x", 1], ["4x", 2], ["8x", 3], ["16x", 4]]
 const ROW_H := 26
@@ -65,6 +66,7 @@ func _ready() -> void:
 	_options(left, "Texture filtering", "aniso", ANISO, "Anisotropic filtering: sharper ground and walls at shallow angles.")
 	_options(left, "Model detail", "lod", LOW_TO_ULTRA, "How soon models switch to simpler versions with distance.")
 	_options(left, "Vegetation", "vegetation", LOW_TO_ULTRA, "Grass and plant density and reach. Applies from the next deployment.")
+	_options(left, "Foliage pop-in distance", "foliage_distance", FOLIAGE_DISTANCES, "Woodlands ground vegetation distance, relative to Vegetation quality. Applies immediately. Higher values cost more performance.")
 	_check(left, "Bloom", "bloom")
 	_check(left, "Haze in light beams", "haze")
 	_options(left, "Haze quality", "haze_quality", LOW_TO_ULTRA, "Resolution of the volumetric haze.")

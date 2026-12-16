@@ -20,8 +20,8 @@ var _solid_ground: Array
 func _init(reach: float, swap: float, limit: float) -> void:
 	_full_tree = [Vector2.ZERO,Vector2(swap-BLEND,swap)]
 	_far_tree = [Vector2(swap-BLEND*2,swap-BLEND),Vector2(limit-50,limit)]
-	_ground = [Vector2.ZERO,Vector2(reach*0.5,reach)]
-	_solid_ground = [Vector2.ZERO,Vector2(reach*0.72,reach)]
+	_ground = [Vector2.ZERO, _ground_band(reach, true)]
+	_solid_ground = [Vector2.ZERO, _ground_band(reach, false)]
 	rng.seed = 1167
 	bark.albedo_texture = load(ROOT+"pine.jpg")
 	bark.normal_enabled = true
@@ -34,6 +34,17 @@ func _init(reach: float, swap: float, limit: float) -> void:
 		trees.append([_tree(kind), _distant(kind)])
 	ground = [_tuft(), _fern(), _shrub(), _snag(false), _snag(true), _stone(), _sapling()]
 	trees.append([_valley_tree(false),_valley_tree(true)])
+
+func _ground_band(reach: float, grows: bool) -> Vector2:
+	return Vector2(reach * (0.5 if grows else 0.72), reach)
+
+func set_ground_reach(reach: float) -> void:
+	# All tiles share these meshes. Leave the separate tree materials alone.
+	for mesh: Mesh in ground:
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i) as ShaderMaterial
+			var grows := float(mat.get_shader_parameter("fade_grow")) > 0.0
+			mat.set_shader_parameter("fade_far", _ground_band(reach, grows))
 
 # Forked valley trees take over from firs on wet margins. Six feet of clear
 # trunk below several spreading leaders, lower on the outer edge of the stand.
@@ -252,6 +263,16 @@ func _distant(kind: int) -> Mesh:
 	for i in 3:
 		var tilt := _radial(kind*1.45)*0.27
 		_card(st,Vector3.DOWN*0.2,Vector3.UP*h+tilt,_radial(i*PI/3)*(5.1+0.32*sin(3*kind+i)),Vector3.UP,Color(0.5,0.58,0.51))
+	return st.commit()
+
+## A broader pair of crossed sedge cards represents a patch at distance.
+## Keep its fade independent of the close tufts and other ground plants.
+func make_far_grass() -> Mesh:
+	var mat := ground[0].surface_get_material(0).duplicate() as ShaderMaterial
+	var st := _surface(mat)
+	for dir: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+		_card(st, Vector3.DOWN * 0.08, Vector3.UP * 0.56 + dir * 0.12,
+			dir.cross(Vector3.UP) * 1.65, Vector3.UP + dir * 0.25, Color(0.83, 0.96, 0.75))
 	return st.commit()
 
 func _tuft() -> Mesh:

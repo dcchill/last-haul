@@ -37,6 +37,8 @@ const TREE_RANGE := 470.0
 const GRASS_CELL := 0.54
 const GRASS_TILE := 16.0
 const GRASS_RANGE := 48.0
+const FAR_GRASS_TILE := GRASS_TILE * 2.0
+const FAR_GRASS_SCALE := 2.25
 ## Tiles are built this much before anything in them can show, by at most MAX_JOBS
 ## workers per layer.
 const PREFETCH := 6.0
@@ -78,6 +80,8 @@ var _pins: Array[Vector3] = []
 var _trees := {"tiles": {}, "jobs": {}}
 var _full_trees := {"tiles": {}, "jobs": {}}
 var _grass := {"tiles": {}, "jobs": {}}
+var _far_grass := {"tiles": {}, "jobs": {}}
+var _far_tuft: Mesh
 var _tree_kinds: Array = []  # [full mesh, distant mesh]
 var _plants
 var rain := 0.0
@@ -131,7 +135,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_finish_task()
-	for layer in [_trees, _full_trees, _grass]:
+	for layer in [_trees, _full_trees, _grass, _far_grass]:
 		_finish_jobs(layer)
 
 ## Reads the height grid. Safe to call again.
@@ -241,7 +245,8 @@ func prime(positions: Array[Vector3]) -> void:
 	load_data()
 	_pins = positions
 	_detail = Graphics.level("vegetation",3)
-	_reach = [27.0,37.0,48.0,58.0][_detail]
+	_reach = _foliage_reach()
+	Game.settings_changed.connect(_update_foliage_distance)
 	_noise.seed = 407
 	_noise.frequency = 0.115
 	_noise.fractal_octaves = 3
@@ -254,6 +259,34 @@ func prime(positions: Array[Vector3]) -> void:
 		_ensure_solid(p, 1, 100)
 	_ensure_solid(at, SOLID_RING, 100)
 	_stream_plants(at, true)
+
+func _foliage_reach() -> float:
+	# Density and tree detail stay fixed for this deployment.
+	var percent := clampf(float(Graphics.setting("foliage_distance")), 50.0, 150.0)
+	return [27.0, 37.0, GRASS_RANGE, 58.0][_detail] * percent / 100.0
+
+func _update_foliage_distance() -> void:
+	var reach := _foliage_reach()
+	if reach == _reach:
+		return
+	_plants.set_ground_reach(reach)
+	_set_far_grass_fade(reach)
+	_shift_ranges(_grass, reach - _reach)
+	_shift_ranges(_far_grass, (reach - _reach) * FAR_GRASS_SCALE)
+	_reach = reach
+	_streamed_at = Vector2.INF
+
+func _set_far_grass_fade(reach: float) -> void:
+	var mat := _far_tuft.surface_get_material(0) as ShaderMaterial
+	# Grow the distant patch while the four close cards recede.
+	mat.set_shader_parameter("fade_near", Vector2(0.5, 0.85) * reach)
+	mat.set_shader_parameter("fade_far", Vector2(1.45, FAR_GRASS_SCALE) * reach)
+
+func _shift_ranges(layer: Dictionary, delta: float) -> void:
+	# Preserve each batch's bounds padding. Pending jobs use _reach when raised.
+	for tile: Node3D in layer.tiles.values():
+		for batch: MultiMeshInstance3D in tile.get_children():
+			batch.visibility_range_end += delta
 
 func _process(_dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
@@ -806,11 +839,15 @@ func _cleared(x: float, z: float) -> bool:
 	return false
 
 ## Random placement that is the same on every visit: one chance per cell of a world grid.
-func _scatter(area: Rect2, cell: float, salt: int, each: Callable) -> void:
+func _scatter(area: Rect2, cell: float, salt: int, each: Callable, stride := 1) -> void:
 	var rng := RandomNumberGenerator.new()
 	var inside := survey_extent()
 	for j in range(floori(area.position.y / cell), floori(area.end.y / cell)):
-		for i in range(floori(area.position.x / cell), floori(area.end.x / cell)):
+		var first := floori(area.position.x / cell)
+		# Anchor the sparse LOD to the same world cells across tile boundaries.
+		if stride > 1:
+			first += posmod(hash(j) - first, stride)
+		for i in range(first, floori(area.end.x / cell), stride):
 			rng.seed = hash(Vector3i(i, j, salt))
 			var x := (i + rng.randf()) * cell
 			var z := (j + rng.randf()) * cell
@@ -844,6 +881,8 @@ func _load_meshes() -> void:
 		return
 	_plants = preload("res://scripts/world/terrain/cove_plants.gd").new(_reach, _tree_swap(), TREE_RANGE)
 	_tree_kinds = _plants.trees
+	_far_tuft = _plants.make_far_grass()
+	_set_far_grass_fade(_reach)
 
 ## Full trees are gone past this distance, leaving the distant ones.
 func _tree_swap() -> float:
@@ -865,14 +904,17 @@ func _dress_full_tree(mmi: MultiMeshInstance3D, species: int) -> void:
 ## Brings every kind of vegetation around `at` up to date; true once it all is.
 func _stream_plants(at: Vector3, wait := false) -> bool:
 	var ready := _stream(_grass, at, GRASS_TILE, _reach, _plan_grass, _dress_grass, wait)
+	ready = _stream(_far_grass, at, FAR_GRASS_TILE, _reach * FAR_GRASS_SCALE,
+		_plan_grass.bind(true), _dress_far_grass, wait) and ready
 	ready = _stream(_full_trees, at, FULL_TILE, _tree_swap(), _plan_trees, _dress_full_tree, wait) and ready
 	return _stream(_trees, at, TREE_TILE, TREE_RANGE, _plan_trees, _dress_far_tree, wait) and ready
 
-func _plan_grass(area: Rect2) -> Array:
+func _plan_grass(area: Rect2, distant := false) -> Array:
 	var groups := [[],[],[],[],[],[],[]]
-	for plant in _regrowth.get(Vector2i(area.position/GRASS_TILE),[]):
-		if not plot_at(plant[0],true):
-			groups[plant[1]].append(plant[2])
+	if not distant:
+		for plant in _regrowth.get(Vector2i(area.position/GRASS_TILE),[]):
+			if not plot_at(plant[0],true):
+				groups[plant[1]].append(plant[2])
 	_scatter(area, GRASS_CELL, 11, func(x: float, z: float, rng: RandomNumberGenerator):
 		var point := Vector2(x,z)
 		var f := feature_at(x,z)
@@ -909,6 +951,8 @@ func _plan_grass(area: Rect2) -> Array:
 			kind = 1
 		elif slope > 0.77 or pick > 0.66+patch*0.55-forest*0.24:
 			return
+		if distant and kind != 0:
+			return
 		if kind in [2,3,4,6] and (f.x > 0.39 or _cleared(x,z)):
 			return
 		var basis := Basis(Vector3.UP,rng.randf()*TAU)
@@ -920,8 +964,12 @@ func _plan_grass(area: Rect2) -> Array:
 		if kind == 0:
 			height *= clampf(0.79+patch-forest*0.23+0.25*bank,0.32,1.4)
 		basis = basis.scaled(Vector3(size,height,size))
-		groups[kind].append(Transform3D(basis,Vector3(x,y-0.025,z))))
+		groups[kind].append(Transform3D(basis,Vector3(x,y-0.025,z))), 3 if distant else 1)
 	return _planned(groups, area)
+
+func _dress_far_grass(mmi: MultiMeshInstance3D, _kind: int) -> void:
+	mmi.multimesh.mesh = _far_tuft
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _dress_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
 	mmi.multimesh.mesh = _plants.ground[kind]

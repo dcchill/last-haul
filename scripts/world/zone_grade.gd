@@ -2,7 +2,7 @@ class_name ZoneGrade
 extends Node
 ## Per-district colour temperature and atmosphere (Art Direction Bible, Palette and
 ## Lighting). Each district has a mood: fog colour and density, ambient level and
-## a screen grade (ScreenFx). The camera's position blends between moods with soft
+## volumetric haze. The camera's position blends between moods with soft
 ## edges; inside a furnished room the interior mood takes over, so the flashlight and
 ## practical lights dominate while a faint ambient term keeps layouts readable.
 ## Rooms by recipe: clinical rooms run cold green, contamination rooms red-black,
@@ -16,28 +16,28 @@ const PERIMETER_DISTRICTS := [
 	{"rect": Rect2(192, 55, 120, 135), "mood": "city"},
 ]
 ## fog: fog colour; dens: fog density multiplier; amb: ambient multiplier;
-## tint/sat/lift: the ScreenFx grade; haze: volumetric fog density (light beams).
+## haze: volumetric fog density (light beams).
 const MOODS := {
-	"borealis": {"fog": Color(0.48, 0.59, 0.75), "dens": 1.0, "amb": 1.0, "tint": Color(0.90, 0.96, 1.05), "sat": 0.94, "lift": 0.0, "haze": 0.0016},
-	"outskirts": {"fog": Color(0.55, 0.58, 0.55), "dens": 1.0, "amb": 1.0, "tint": Color(0.97, 1.0, 0.96), "sat": 0.70, "lift": 0.0, "haze": 0.003},
-	"campus": {"fog": Color(0.54, 0.59, 0.57), "dens": 1.05, "amb": 1.0, "tint": Color(0.93, 1.0, 0.97), "sat": 0.62, "lift": 0.0, "haze": 0.003},
-	"neighborhood": {"fog": Color(0.57, 0.58, 0.54), "dens": 1.0, "amb": 1.0, "tint": Color(0.98, 1.0, 0.94), "sat": 0.68, "lift": 0.0, "haze": 0.003},
-	"office": {"fog": Color(0.54, 0.57, 0.61), "dens": 1.0, "amb": 1.0, "tint": Color(0.94, 0.97, 1.03), "sat": 0.64, "lift": 0.0, "haze": 0.003},
-	"city": {"fog": Color(0.60, 0.57, 0.50), "dens": 1.1, "amb": 1.0, "tint": Color(1.04, 0.98, 0.88), "sat": 0.70, "lift": 0.0, "haze": 0.004},
-	"interior": {"fog": Color(0.20, 0.18, 0.15), "dens": 0.35, "amb": 0.45, "tint": Color(1.04, 0.97, 0.86), "sat": 0.72, "lift": 0.0, "haze": 0.012},
-	"clinical": {"fog": Color(0.16, 0.19, 0.18), "dens": 0.35, "amb": 0.45, "tint": Color(0.92, 1.02, 0.96), "sat": 0.64, "lift": 0.0, "haze": 0.012},
-	"contaminated": {"fog": Color(0.12, 0.05, 0.04), "dens": 0.5, "amb": 0.32, "tint": Color(1.08, 0.88, 0.84), "sat": 0.78, "lift": 0.0, "haze": 0.018},
+	"borealis": {"fog": Color(0.48, 0.59, 0.75), "dens": 1.0, "amb": 1.0, "haze": 0.0016},
+	"outskirts": {"fog": Color(0.55, 0.58, 0.55), "dens": 1.0, "amb": 1.0, "haze": 0.003},
+	"campus": {"fog": Color(0.54, 0.59, 0.57), "dens": 1.05, "amb": 1.0, "haze": 0.003},
+	"neighborhood": {"fog": Color(0.57, 0.58, 0.54), "dens": 1.0, "amb": 1.0, "haze": 0.003},
+	"office": {"fog": Color(0.54, 0.57, 0.61), "dens": 1.0, "amb": 1.0, "haze": 0.003},
+	"city": {"fog": Color(0.60, 0.57, 0.50), "dens": 1.1, "amb": 1.0, "haze": 0.004},
+	"interior": {"fog": Color(0.20, 0.18, 0.15), "dens": 0.35, "amb": 0.45, "haze": 0.012},
+	"clinical": {"fog": Color(0.16, 0.19, 0.18), "dens": 0.35, "amb": 0.45, "haze": 0.012},
+	"contaminated": {"fog": Color(0.12, 0.05, 0.04), "dens": 0.5, "amb": 0.32, "haze": 0.018},
 	# Everglades: silted greens in the wetland, washed-out salt haze on the coast, rust at the depot.
-	"swamp": {"fog": Color(0.50, 0.55, 0.47), "dens": 1.15, "amb": 1.0, "tint": Color(0.96, 1.01, 0.91), "sat": 0.66, "lift": 0.0, "haze": 0.004},
-	"coast": {"fog": Color(0.58, 0.60, 0.58), "dens": 0.85, "amb": 1.0, "tint": Color(0.99, 1.0, 0.97), "sat": 0.64, "lift": 0.0, "haze": 0.002},
-	"depot": {"fog": Color(0.55, 0.54, 0.47), "dens": 1.05, "amb": 1.0, "tint": Color(1.03, 0.98, 0.90), "sat": 0.66, "lift": 0.0, "haze": 0.003},
+	"swamp": {"fog": Color(0.50, 0.55, 0.47), "dens": 1.15, "amb": 1.0, "haze": 0.004},
+	"coast": {"fog": Color(0.58, 0.60, 0.58), "dens": 0.85, "amb": 1.0, "haze": 0.002},
+	"depot": {"fog": Color(0.55, 0.54, 0.47), "dens": 1.05, "amb": 1.0, "haze": 0.003},
 	# Shipping Terminal: cold sea mist over the port, a damper green under the pines.
-	"harbor": {"fog": Color(0.53, 0.575, 0.58), "dens": 1.05, "amb": 1.12, "tint": Color(0.98, 1.0, 1.015), "sat": 0.72, "lift": 0.006, "haze": 0.006},
-	"pines": {"fog": Color(0.48, 0.55, 0.52), "dens": 1.3, "amb": 1.08, "tint": Color(0.93, 1.01, 0.98), "sat": 0.68, "lift": 0.004, "haze": 0.007},
+	"harbor": {"fog": Color(0.53, 0.575, 0.58), "dens": 1.05, "amb": 1.12, "haze": 0.006},
+	"pines": {"fog": Color(0.48, 0.55, 0.52), "dens": 1.3, "amb": 1.08, "haze": 0.007},
 	# Eidolon substructure: drowned and unpowered, failing circuits, and the live core.
-	"sub_dark": {"fog": Color(0.045, 0.055, 0.052), "dens": 0.75, "amb": 0.2, "tint": Color(0.92, 0.99, 0.95), "sat": 0.58, "lift": 0.0, "haze": 0.022},
-	"sub_flicker": {"fog": Color(0.12, 0.13, 0.12), "dens": 0.5, "amb": 0.3, "tint": Color(0.97, 1.0, 0.94), "sat": 0.62, "lift": 0.0, "haze": 0.016},
-	"core": {"fog": Color(0.07, 0.15, 0.15), "dens": 0.45, "amb": 0.38, "tint": Color(0.86, 1.02, 1.04), "sat": 0.72, "lift": 0.0, "haze": 0.016},
+	"sub_dark": {"fog": Color(0.045, 0.055, 0.052), "dens": 0.75, "amb": 0.2, "haze": 0.022},
+	"sub_flicker": {"fog": Color(0.12, 0.13, 0.12), "dens": 0.5, "amb": 0.3, "haze": 0.016},
+	"core": {"fog": Color(0.07, 0.15, 0.15), "dens": 0.45, "amb": 0.38, "haze": 0.016},
 }
 const CLINICAL := ["ward", "icu", "nurse", "er", "radiology", "pharmacy", "restroom", "bath"]
 const CONTAMINATED := ["biolab", "isolation", "cold", "lab"]
@@ -157,9 +157,6 @@ func _motes(count: int, box: Vector3, size: float, col: Color) -> GPUParticles3D
 	add_child(ps)
 	return ps
 
-func _exit_tree() -> void:
-	ScreenFx.clear_grade()
-
 func _process(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
@@ -207,7 +204,6 @@ func _apply() -> void:
 	env.fog_sun_scatter = base_scatter * (1.0 - _indoors())
 	env.volumetric_fog_enabled = bool(Game.settings.get("haze", true))
 	env.volumetric_fog_density = _cur.haze
-	ScreenFx.set_grade(_cur.tint, _cur.sat, _cur.lift)
 	_apply_fill()
 
 ## SDFGI replaces the sky ambient, which would leave unlit rooms pitch black. Two weak
@@ -278,11 +274,9 @@ func _outdoor(p: Vector3) -> Dictionary:
 
 func _mood_values(name: String) -> Dictionary:
 	var m: Dictionary = MOODS[name]
-	var out := {"fog": m.fog, "dens": float(m.dens), "amb": float(m.amb), "tint": m.tint, "sat": float(m.sat), "lift": float(m.lift), "haze": float(m.haze)}
-	# Toward dusk fog sinks and the grade warms; at night it goes near-black and cold.
+	var out := {"fog": m.fog, "dens": float(m.dens), "amb": float(m.amb), "haze": float(m.haze)}
+	# Toward dusk fog warms; at night it goes near-black and cold.
 	out.fog = (m.fog as Color) * Color.WHITE.lerp(Color(0.42, 0.38, 0.37), late).lerp(Color(0.2, 0.25, 0.34), night)
 	if name=="borealis":
 		out.fog = (m.fog as Color).lerp(Color(.32,.40,.52),late).lerp(Color(.14,.20,.28),night)
-	out.tint = (m.tint as Color) * Color.WHITE.lerp(Color(1.0, 0.92, 0.86), late).lerp(Color(0.9, 0.95, 1.04), night)
-	out.lift = float(m.lift) * (1.0 - late)
 	return out

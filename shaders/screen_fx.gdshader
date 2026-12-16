@@ -1,6 +1,5 @@
 // Era post stack (Art Direction Bible, Post-processing). Driven by ScreenFx.
-// Order: optional blocky upscale -> sharpen -> zone grade -> contrast curve and
-// black crush -> film grain (stronger in the dark) -> vignette -> optional
+// Order: optional blocky upscale -> sharpen -> brightness -> film grain (stronger in the dark) -> vignette -> optional
 // scanlines -> reduced colour depth with a 4x4 ordered dither.
 // The depth is psx_bit_depth from the psx_visuals addon (5 bits = the PS1's 32 steps).
 shader_type canvas_item;
@@ -14,12 +13,7 @@ uniform float sharpen : hint_range(0.0, 1.5) = 0.0;
 // Internal 3D resolution in pixels; block > 0 snaps sampling to that grid (opt-in).
 uniform vec2 internal_res = vec2(640.0, 360.0);
 uniform float block : hint_range(0.0, 1.0) = 0.0;
-uniform float contrast : hint_range(0.0, 1.0) = 0.2;
-uniform float crush : hint_range(0.0, 0.2) = 0.006;
 global uniform int psx_bit_depth;
-uniform vec3 grade_tint = vec3(1.0);
-uniform float grade_sat = 1.0;
-uniform float grade_lift = 0.0;
 // Player brightness calibration, a gamma: above 1 lifts the shadows, black stays black.
 uniform float brightness : hint_range(0.5, 2.0) = 1.0;
 
@@ -49,17 +43,8 @@ void fragment() {
 		+ texture(screen, uv + vec2(0.0, o.y)).rgb + texture(screen, uv - vec2(0.0, o.y)).rgb) * 0.25;
 	c += (c - blur) * sharpen * (1.0 - block);
 
-	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	c = mix(vec3(l), c, grade_sat) * grade_tint;
-	c += grade_lift * grade_tint * (1.0 - c);
-
-	// S-curve around mid-grey, eased out in the deep shadows so dark rooms stay
-	// navigable, then a light crush of the black point.
 	c = clamp(c, 0.0, 1.0);
 	c = pow(c, vec3(1.0 / brightness));
-	vec3 sc = c * c * (3.0 - 2.0 * c);
-	c = mix(c, sc, contrast * smoothstep(vec3(0.06), vec3(0.3), c));
-	c = max(c - crush, 0.0) / (1.0 - crush);
 
 	// Film grain on the internal pixel grid so it clumps; heavier in shadows.
 	vec2 gp = floor(SCREEN_UV * internal_res);

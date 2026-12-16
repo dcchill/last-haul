@@ -1,19 +1,16 @@
 extends Node
 ## Screen treatment. Since art direction decision D8 the defaults are native resolution,
-## light grain, the zone grade, a gentle contrast curve and a light vignette
+## light grain, and a light vignette
 ## (Documentation/ArtDirection/LIGHTING_STANDARDS.md section 7); the PSX-era effects
 ## below stay as player settings, off by default.
 ## The 3D view renders at a lower internal resolution and is upscaled smoothly and
 ## sharpened (a blocky nearest-style upscale is an opt-in setting); a full-screen
-## pass adds the zone grade, a contrast curve, film grain, a light vignette, optional
+## pass adds film grain, a light vignette, optional
 ## scanlines and a reduced-colour ordered dither. Every effect has
 ## a setting in Game.settings, and F8 (`post_fx`) turns the whole stack off so
 ## assets can be reviewed without it. Bloom lives in the world Environment.
 
 const SHADER := preload("res://shaders/screen_fx.gdshader")
-## Neutral grade, used outside raids and while post-processing is off.
-const NEUTRAL := {"tint": Color(1, 1, 1), "sat": 1.0, "lift": 0.0}
-
 ## Texels per repeat of a surface texture (the addon's default).
 const PSX_TEXELS := 128.0
 
@@ -33,7 +30,6 @@ const DLSS_SINGLETON := "LatencyUpscaling"
 var _layer: CanvasLayer
 var _rect: ColorRect
 var _mat: ShaderMaterial
-var _grade := NEUTRAL.duplicate()
 ## Frame rate readout (Game.settings.show_fps), above everything else.
 var _fps_layer: CanvasLayer
 var _fps: Label
@@ -78,16 +74,6 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func enabled() -> bool:
 	return bool(Game.settings.get("post_fx", true))
-
-## Called by the zone grade controller each frame. tint is a colour multiplier,
-## sat a saturation factor, lift how far shadows are raised toward the tint.
-func set_grade(tint: Color, sat: float, lift: float) -> void:
-	_grade = {"tint": tint, "sat": sat, "lift": lift}
-	if enabled():
-		_push_grade()
-
-func clear_grade() -> void:
-	set_grade(NEUTRAL.tint, NEUTRAL.sat, NEUTRAL.lift)
 
 ## Engine scaling mode for an UPSCALERS choice at a render scale. The blocky retro upscale
 ## needs the plain bilinear image to snap, so it overrides the choice.
@@ -146,7 +132,6 @@ func apply() -> void:
 	_fps_layer.visible = show_fps
 	set_process(show_fps)
 	_apply_psx(on and bool(Game.settings.get("psx", false)))
-	_push_grade()
 
 ## Switches the addon's DLSS on or off. The addon enables DLSS by itself (in its Auto mode), so it
 ## is switched off explicitly unless DLSS is the chosen upscaler. While DLSS runs it sets the root
@@ -172,9 +157,3 @@ func _apply_psx(on: bool) -> void:
 
 func _set_global(param: StringName, value: float) -> void:
 	RenderingServer.global_shader_parameter_set(param, value)
-
-func _push_grade() -> void:
-	var t: Color = _grade.tint
-	_mat.set_shader_parameter("grade_tint", Vector3(t.r, t.g, t.b))
-	_mat.set_shader_parameter("grade_sat", _grade.sat)
-	_mat.set_shader_parameter("grade_lift", _grade.lift)
