@@ -14,7 +14,12 @@ const char *const REGION_KIND_NAMES[(int)RegionKind::COUNT] = {"outdoor", "build
 // ------------------------------------------------------------------ SimState
 
 int8_t SimState::relation(int fa, int fb) const {
-	if (fa == FACTION_PLAYER || fb == FACTION_PLAYER) return fa == fb ? 1 : -1;
+	if (fa == FACTION_PLAYER || fb == FACTION_PLAYER) {
+		if (fa == fb) return 1;
+		int other = fa == FACTION_PLAYER ? fb : fa;
+		if (!redline_alert && other >= 0 && other == cfg.factions.index("redline")) return 0;
+		return -1;
+	}
 	return cfg.factions.get(fa, fb);
 }
 

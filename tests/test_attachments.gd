@@ -339,13 +339,50 @@ func test_every_part_sits_on_its_gun() -> void:
 			bare_stack.parts = without
 			var bare := WeaponModels.build_stack(bare_stack)
 			var gap := _gap(_boxes(full), _boxes(bare))
-			t.check(gap < 0.03, "%s on %s touches the weapon (gap %.3f m)" % [id, gun, gap])
+			t.check(gap < 0.002, "%s on %s touches the weapon (gap %.4f m)" % [id, gun, gap])
 			for marker in ["Muzzle", "Sight", "GripR", "GripL"]:
 				t.check(full.get_node_or_null(marker) != null, "%s on %s keeps %s" % [id, gun, marker])
 			full.free()
 			bare.free()
 	for id in _parts():
 		t.check(fitted.has(id), "%s fits at least one gun" % id)
+
+## The whole gun's bounds include unrelated geometry. Sample the selected
+## parent's surface at the accessory pivot, away from the central cutouts.
+func _contact_height(parent: Node3D, child: Node3D, above: bool) -> float:
+	var x := 0.008 if not above else 0.0
+	# Scale the query so small bevels clear the triangle test's epsilon.
+	const SCALE := 1000.0
+	var start := Vector3(x, 0.2 if above else -0.2, child.position.z) * SCALE
+	var end := Vector3(x, 0.0, child.position.z) * SCALE
+	var closest := INF
+	for mi: MeshInstance3D in parent.find_children("*", "MeshInstance3D", true, false):
+		var xf := WeaponModels._relative_xf(mi, parent.get_parent()).scaled(Vector3.ONE * SCALE)
+		var faces: PackedVector3Array = xf * mi.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			for dz in [-5.0, 0.0, 5.0]:
+				var offset := Vector3(0, 0, dz)
+				var hit = Geometry3D.segment_intersects_triangle(start + offset, end + offset, faces[i], faces[i + 1], faces[i + 2])
+				if hit != null:
+					closest = minf(closest, (start + offset).distance_to(hit))
+	return (start.y + (-closest if above else closest)) / SCALE
+
+func test_ak_accessories_follow_replacement_meshes() -> void:
+	for guard in ["ak_handguard_short", "ak_handguard_long", "ak_zenit_liderhg"]:
+		var model := WeaponModels.build_stack(_gun("rifle_ak47", [guard, "grip_stubby"]))
+		var grip := model.get_node("Part_under") as Node3D
+		var bottom := _contact_height(model.get_node("Part_handguard"), grip, false)
+		var top: float = grip.position.y + _boxes(grip)[0].end.y
+		t.check(absf(top - bottom) < 0.0015, "%s grip meets local underside (%.4f vs %.4f)" % [guard, top, bottom])
+		model.free()
+	for parts in [["ak_side_mount"], ["ak_railed_cover"], ["ak_zenit_b13"],
+			["ak_zenit_liderhg", "ak_zenit_pt1", "ak_zenit_rk3a", "ak_zenit_b13"]]:
+		var model := WeaponModels.build_stack(_gun("rifle_ak47", parts + ["red_dot_micro"]))
+		var optic := model.get_node("Optic") as Node3D
+		var top := _contact_height(model.get_node("Part_mount"), optic, true)
+		var bottom: float = optic.position.y + _boxes(optic)[0].position.y
+		t.check(absf(top - bottom) < 0.003, "%s optic meets mount (%.4f vs %.4f)" % [parts, bottom, top])
+		model.free()
 
 ## A factory gun with `id` on it, fitting whatever it needs first, or null if it never goes on.
 func _with(gun: String, id: String) -> ItemStack:

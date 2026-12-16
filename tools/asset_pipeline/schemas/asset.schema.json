@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "category",
+    "source",
+    "slots",
+    "recipe",
+    "brief",
+    "seed",
+    "size",
+    "environment",
+    "faction",
+    "history",
+    "controls",
+    "condition",
+    "policy",
+    "references",
+    "license"
+  ],
+  "if": {"properties": {"policy": {"const": "atlas"}}},
+  "then": {"required": ["substrates"], "properties": {"condition": {"const": false}}},
+  "properties": {
+    "review_only": {"type":"boolean"},
+    "collapsed_uv_limit": {"type":"integer", "minimum":0},
+    "negative_normal_limit": {"type":"integer", "minimum":0},
+    "substrates": {"type":"object", "minProperties":1, "additionalProperties":{"enum":["metal","polymer"]}},
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "category": {
+      "enum": [
+        "tiny",
+        "loot",
+        "tile",
+        "gear",
+        "hero",
+        "specialty"
+      ]
+    },
+    "source": {
+      "pattern": "^assets/[a-zA-Z0-9_/.]+\\.glb$",
+      "type": "string"
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "recipe": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "brief": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "size": {
+      "enum": [
+        256,
+        512,
+        1024,
+        2048
+      ]
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "faction": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "history": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "controls": {
+      "type": "object"
+    },
+    "condition": {
+      "type": "boolean"
+    },
+    "policy": {
+      "enum": [
+        "tile",
+        "detail",
+        "shell",
+        "overlay",
+        "atlas"
+      ]
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

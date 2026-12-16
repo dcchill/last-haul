@@ -53,6 +53,12 @@ func test_death_loses_carried_not_stash() -> void:
 	t.eq(Profile.health, Profile.DEATH_HEALTH, "recovered at reduced health")
 	t.check(Profile.last_result.lost.size() > 0, "lost items reported")
 
+func test_helix_death_recovers_infection() -> void:
+	Profile.new_profile()
+	Profile.infection.severity = 100.0
+	Profile.apply_raid_result({"outcome": "died", "death_cause": "HELIX infection", "kills": {}})
+	t.eq(Profile.infection.severity, Infection.new_state().severity, "HELIX death resets infection for the next raid")
+
 func test_quit_mid_raid_is_mia() -> void:
 	Profile.new_profile()
 	Profile.begin_raid() # saves with raid_in_progress
@@ -67,7 +73,7 @@ func test_infection_progression() -> void:
 	var sev0: float = s.severity
 	for i in 900:
 		Infection.tick(s, 1.0)
-	t.check(s.severity > sev0 + 4.0 and s.severity < sev0 + 15.0, "15-min unsuppressed raid adds moderate severity (%.1f)" % (s.severity - sev0))
+	t.check(is_equal_approx(s.severity - sev0, 50.0), "15 minutes at baseline adds 50%% severity (%.1f)" % (s.severity - sev0))
 	t.check(s.potential > 5.0, "unsuppressed infection builds adaptation potential")
 	var sup := Infection.new_state()
 	Infection.apply_treatment(sup, ItemDB.get_def("treat_suppressant").treatment)
@@ -75,6 +81,12 @@ func test_infection_progression() -> void:
 	for i in 900:
 		Infection.tick(sup, 1.0)
 	t.check(sup.severity - sev1 < s.severity - sev0, "suppression slows severity growth")
+	var full := Infection.new_state()
+	full.severity = 0.0
+	Infection.tick(full, 1799.0)
+	t.check(full.severity < 100.0, "baseline infection remains below 100%% before 30 minutes")
+	Infection.tick(full, 1.0)
+	t.check(is_equal_approx(full.severity, 100.0), "baseline infection reaches 100%% in 30 minutes")
 
 func test_treatments_are_distinct() -> void:
 	var a := Infection.new_state()

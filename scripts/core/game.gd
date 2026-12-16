@@ -62,8 +62,11 @@ var settings := {
 	"hd_weapons": false,
 	# Bunker build mode: draw the construction grid (snapping is a separate toggle).
 	"build_grid_visible": true,
-	# Aircraft. The mouse flies the cyclic unless free-look is held; off, it only looks and the
-	# keys or a gamepad fly. Stability is the default assist on boarding.
+	# Aircraft. "simple" flies by direction: WASD move, Space and Ctrl climb and descend, Q and E
+	# turn and the mouse is the camera. "classic" flies the collective, cyclic and pedals; there
+	# the mouse flies the cyclic unless free-look is held (aircraft_mouse_cyclic off: it only
+	# looks). Stability is the classic scheme's default assist on boarding.
+	"aircraft_controls": "simple",
 	"aircraft_mouse_cyclic": true,
 	"aircraft_mouse_sens": 1.0,
 	"aircraft_invert_pitch": false,
@@ -77,7 +80,7 @@ var settings := {
 
 ## Version of the saved settings. Raise it with a step in migrate_settings when a
 ## default changes that saved files must not keep.
-const SETTINGS_VERSION := 2
+const SETTINGS_VERSION := 3
 ## Version 2 (art direction D8): saved files from before it hold the PSX-era screen
 ## treatment as values, not choices, so these return to their new defaults.
 const D8_RESET := ["render_scale", "sharpen", "grain", "dither", "psx", "blocky_upscale", "scanlines"]
@@ -110,17 +113,20 @@ const ACTIONS := {
 	"vehicle_throttle": [KEY_W], "vehicle_brake": [KEY_S], "vehicle_left": [KEY_A], "vehicle_right": [KEY_D],
 	"vehicle_handbrake": [KEY_SPACE], "vehicle_ignition": [KEY_K],
 	"vehicle_lights": [KEY_L], "vehicle_seat_next": [KEY_C], "vehicle_horn": [KEY_ENTER],
-	# Flying. Read only in an aircraft seat. W and S are the collective, A and D the pedals, the
-	# mouse or the arrow keys (and Q, E) the cyclic.
-	"aircraft_climb": [KEY_W], "aircraft_descend": [KEY_S], "aircraft_yaw_left": [KEY_A], "aircraft_yaw_right": [KEY_D],
-	"aircraft_pitch_down": [KEY_UP], "aircraft_pitch_up": [KEY_DOWN],
-	"aircraft_roll_left": [KEY_LEFT, KEY_Q], "aircraft_roll_right": [KEY_RIGHT, KEY_E],
+	# Flying. Read only in an aircraft seat, so they share keys with walking. W, S, A and D move
+	# the aircraft (the simple scheme) or tilt the cyclic (classic); Space and Ctrl climb and
+	# descend; Q and E turn the nose. The arrow keys repeat W, S, A and D.
+	"aircraft_climb": [KEY_SPACE], "aircraft_descend": [KEY_CTRL], "aircraft_yaw_left": [KEY_Q], "aircraft_yaw_right": [KEY_E],
+	"aircraft_pitch_down": [KEY_W, KEY_UP], "aircraft_pitch_up": [KEY_S, KEY_DOWN],
+	"aircraft_roll_left": [KEY_A, KEY_LEFT], "aircraft_roll_right": [KEY_D, KEY_RIGHT],
 	"aircraft_engine": [KEY_K], "aircraft_stability": [KEY_Z], "aircraft_hover": [KEY_B],
 	"aircraft_searchlight": [KEY_L], "aircraft_free_look": [KEY_ALT], "aircraft_seat_next": [KEY_C],
+	"aircraft_select_gun": [KEY_1], "aircraft_select_rocket": [KEY_2],
+	"aircraft_flare": [KEY_X],
 }
 const MOUSE_ACTIONS := {"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT,
 	"scope_zoom_in": MOUSE_BUTTON_WHEEL_UP, "scope_zoom_out": MOUSE_BUTTON_WHEEL_DOWN,
-	"aircraft_fire_gun": MOUSE_BUTTON_LEFT, "aircraft_fire_rocket": MOUSE_BUTTON_RIGHT}
+	"aircraft_fire_gun": MOUSE_BUTTON_LEFT, "aircraft_mouse_aim": MOUSE_BUTTON_RIGHT}
 ## Gamepad bindings. HELIX adaptations sit on the shoulders so they can be fired
 ## without letting go of the sticks. (Stick movement/look on foot is not implemented yet.)
 const JOY_ACTIONS := {
@@ -130,23 +136,27 @@ const JOY_ACTIONS := {
 	"aircraft_engine": JOY_BUTTON_BACK, "aircraft_stability": JOY_BUTTON_LEFT_STICK,
 	"aircraft_hover": JOY_BUTTON_A, "aircraft_searchlight": JOY_BUTTON_DPAD_UP,
 	"aircraft_free_look": JOY_BUTTON_B, "aircraft_seat_next": JOY_BUTTON_DPAD_RIGHT,
+	"aircraft_flare": JOY_BUTTON_DPAD_LEFT,
 }
-## Gamepad sticks and triggers: action -> [axis, direction]. Flying only: the left stick is
-## collective and pedals, the right stick the cyclic, the triggers the weapons.
+## Gamepad sticks and triggers: action -> [axis, direction]. Flying only: the left stick moves
+## (or tilts the cyclic), the right stick climbs, descends and turns, the triggers fire.
 const JOY_AXES := {
-	"aircraft_climb": [JOY_AXIS_LEFT_Y, -1.0], "aircraft_descend": [JOY_AXIS_LEFT_Y, 1.0],
-	"aircraft_yaw_left": [JOY_AXIS_LEFT_X, -1.0], "aircraft_yaw_right": [JOY_AXIS_LEFT_X, 1.0],
-	"aircraft_pitch_down": [JOY_AXIS_RIGHT_Y, -1.0], "aircraft_pitch_up": [JOY_AXIS_RIGHT_Y, 1.0],
-	"aircraft_roll_left": [JOY_AXIS_RIGHT_X, -1.0], "aircraft_roll_right": [JOY_AXIS_RIGHT_X, 1.0],
+	"aircraft_pitch_down": [JOY_AXIS_LEFT_Y, -1.0], "aircraft_pitch_up": [JOY_AXIS_LEFT_Y, 1.0],
+	"aircraft_roll_left": [JOY_AXIS_LEFT_X, -1.0], "aircraft_roll_right": [JOY_AXIS_LEFT_X, 1.0],
+	"aircraft_climb": [JOY_AXIS_RIGHT_Y, -1.0], "aircraft_descend": [JOY_AXIS_RIGHT_Y, 1.0],
+	"aircraft_yaw_left": [JOY_AXIS_RIGHT_X, -1.0], "aircraft_yaw_right": [JOY_AXIS_RIGHT_X, 1.0],
 	"aircraft_fire_gun": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "aircraft_fire_rocket": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 }
 ## Actions the controls page lists for remapping, grouped, with their names.
 const REMAPPABLE := [
-	["Flying", [["aircraft_climb", "Collective up"], ["aircraft_descend", "Collective down"],
-		["aircraft_yaw_left", "Pedal left"], ["aircraft_yaw_right", "Pedal right"],
-		["aircraft_pitch_down", "Nose down"], ["aircraft_pitch_up", "Nose up"],
-		["aircraft_roll_left", "Roll left"], ["aircraft_roll_right", "Roll right"],
-		["aircraft_fire_gun", "Fire guns"], ["aircraft_fire_rocket", "Fire rockets"],
+	["Flying", [["aircraft_pitch_down", "Forward (nose down)"], ["aircraft_pitch_up", "Back (nose up)"],
+		["aircraft_roll_left", "Left (bank left)"], ["aircraft_roll_right", "Right (bank right)"],
+		["aircraft_climb", "Climb (collective up)"], ["aircraft_descend", "Descend (collective down)"],
+		["aircraft_yaw_left", "Turn left (pedal)"], ["aircraft_yaw_right", "Turn right (pedal)"],
+		["aircraft_fire_gun", "Fire selected weapon"], ["aircraft_fire_rocket", "Fire rockets (gamepad)"],
+		["aircraft_select_gun", "Select guns"], ["aircraft_select_rocket", "Select rockets"],
+		["aircraft_flare", "Deploy flare"],
+		["aircraft_mouse_aim", "Mouse aim (hold)"],
 		["aircraft_engine", "Engine start and stop"], ["aircraft_stability", "Stability assist"],
 		["aircraft_hover", "Hover hold"], ["aircraft_searchlight", "Searchlight"],
 		["aircraft_free_look", "Free-look (hold)"], ["aircraft_seat_next", "Change seat"]]],
@@ -334,6 +344,15 @@ func migrate_settings(cfg: ConfigFile) -> bool:
 		for k: String in D8_RESET:
 			if cfg.has_section_key("settings", k):
 				cfg.erase_section_key("settings", k)
+	if from < 3:
+		# The flight keys changed meaning (W/S became forward and back, Space/Ctrl the collective),
+		# so remaps saved for the old layout are dropped instead of fighting the new one.
+		var binds: Variant = cfg.get_value("settings", "bindings", {})
+		if binds is Dictionary:
+			for a: String in (binds as Dictionary).keys():
+				if a.begins_with("aircraft_") and a not in ["aircraft_fire_gun", "aircraft_fire_rocket"]:
+					(binds as Dictionary).erase(a)
+			cfg.set_value("settings", "bindings", binds)
 	cfg.set_value("meta", "version", SETTINGS_VERSION)
 	return true
 

@@ -5,7 +5,7 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 9
+const SAVE_VERSION := 10
 const FieldStore := preload("res://scripts/field_os/store.gd")
 var tablet := FieldStore.restore()
 const DEFAULT_PATH := "user://last_haul_profile.json"
@@ -43,6 +43,13 @@ var vehicles: Array = []
 ## The vehicle chosen to deploy with, and the one actually out on the current raid.
 var selected_vehicle := ""
 var deployed_vehicle := ""
+## Aircraft owned, at home or left in the field: see AircraftHangar. Saved from v10.
+var aircraft: Array = []
+## The aircraft chosen to deploy with, and the one actually out on the current raid.
+var selected_aircraft := ""
+var deployed_aircraft := ""
+## Why the chosen aircraft did not go out on this raid, for the hub to show. Not saved.
+var aircraft_notice := ""
 var raid_counter := 0
 var raid_in_progress := false
 ## Set on load when the previous session ended mid-raid.
@@ -84,6 +91,10 @@ func new_profile() -> void:
 	vehicles = []
 	selected_vehicle = ""
 	deployed_vehicle = ""
+	aircraft = []
+	selected_aircraft = ""
+	deployed_aircraft = ""
+	aircraft_notice = ""
 	stats = {"raids": 0, "extracts": 0, "deaths": 0, "kills": {}, "value_extracted": 0, "best_haul": 0}
 	raid_counter = 0
 	raid_in_progress = false
@@ -138,6 +149,7 @@ func begin_raid() -> int:
 	raid_counter += 1
 	raid_in_progress = true
 	VehicleGarage.deploy(self)
+	aircraft_notice = AircraftHangar.deploy(self)
 	stats.raids = int(stats.get("raids", 0)) + 1
 	character.begin_raid()
 	save()
@@ -163,6 +175,7 @@ func apply_raid_result(result: Dictionary) -> void:
 	var outcome: String = result.get("outcome", "died")
 	FieldStore.settle(tablet, outcome == "extracted")
 	VehicleGarage.settle(self, result)
+	AircraftHangar.settle(self, result)
 	var lost: Array = []
 	if outcome == "extracted":
 		stats.extracts = int(stats.get("extracts", 0)) + 1
@@ -189,6 +202,8 @@ func apply_raid_result(result: Dictionary) -> void:
 		kills[k] = int(kills.get(k, 0)) + int(result.kills[k])
 	stats.kills = kills
 	Infection.settle(infection)
+	if outcome == "died" and result.get("death_cause", "") == "HELIX infection":
+		infection = Infection.new_state()
 	LimbInjuries.treat(injuries, DPMConfig.shared().injury_settle, character.injury_floors())
 	health = minf(health, max_health())
 	# The stash too, so nothing put away wet or cold stays that way.
@@ -293,6 +308,9 @@ func to_dict() -> Dictionary:
 		"vehicles": vehicles.duplicate(true),
 		"selected_vehicle": selected_vehicle,
 		"deployed_vehicle": deployed_vehicle,
+		"aircraft": aircraft.duplicate(true),
+		"selected_aircraft": selected_aircraft,
+		"deployed_aircraft": deployed_aircraft,
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -363,6 +381,20 @@ func from_dict(d: Dictionary) -> void:
 	if VehicleGarage.find(self, selected_vehicle) < 0:
 		selected_vehicle = ""
 	deployed_vehicle = String(d.get("deployed_vehicle", ""))
+	# v10 added owned aircraft. Older saves start with none.
+	aircraft = []
+	if d.get("aircraft") is Array:
+		for rec in d["aircraft"]:
+			if rec is Dictionary and rec.has("uid") and rec.has("type") and not AircraftDB.get_def(String(rec.type)).is_empty():
+				var r: Dictionary = (rec as Dictionary).duplicate(true)
+				r["status"] = String(r.get("status", AircraftHangar.STORED))
+				if not r.get("data") is Dictionary:
+					r["data"] = {}
+				aircraft.append(r)
+	selected_aircraft = String(d.get("selected_aircraft", ""))
+	if AircraftHangar.find(self, selected_aircraft) < 0:
+		selected_aircraft = ""
+	deployed_aircraft = String(d.get("deployed_aircraft", ""))
 	recovered_mia = false
 	# v5 added identity. Older survivors are given one, before an unfinished raid saves.
 	if version < 5:

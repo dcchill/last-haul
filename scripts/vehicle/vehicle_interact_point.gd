@@ -31,7 +31,7 @@ func refresh() -> void:
 	var up: bool = _spec.has("open_at") and vehicle.is_open(id)
 	position = Vehicle._vec(_spec.open_at if up else _spec.at)
 	_box.size = Vehicle._vec(_spec.open_size if up else _spec.size)
-	_area.collision_layer = 1 << 4 if behind == "" or vehicle.shows_open(behind) else 0
+	_area.collision_layer = 1 << 4 if not vehicle.has_meta("operation") and (behind == "" or vehicle.shows_open(behind)) else 0
 
 ## Holding sprint asks for the other way: force the lock, or shut an open door.
 func _other() -> bool:

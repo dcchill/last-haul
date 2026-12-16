@@ -15,6 +15,7 @@ const CARRY_COMFORT := 30.0
 const CARRY_LIMIT := 55.0
 const NOCLIP_SPEED := 8.0
 const NOCLIP_FAST := 3.0
+const BASE_MAX_STAMINA := 300.0
 
 var head: Node3D
 var camera: Camera3D
@@ -32,8 +33,8 @@ var loadout: Loadout
 var character: CharacterProgression = Profile.character
 var tracker: RaidTracker
 
-var stamina := 100.0
-var max_stamina := 100.0
+var stamina := BASE_MAX_STAMINA
+var max_stamina := BASE_MAX_STAMINA
 var _stamina_delay := 0.0
 var exhausted := false
 var crouching := false
@@ -102,6 +103,7 @@ var aircraft: Aircraft = null
 var aircraft_view: AircraftView = null
 ## Held free-look: the mouse turns the view, not the cyclic.
 var free_look := false
+var _aim_motion := Vector2.ZERO
 var _aircraft_third_person := false
 ## The pilot looks over the instrument panel at the horizon.
 const AIR_SEAT_PITCH := -0.07
@@ -258,11 +260,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		visor.toggle(self)
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and aircraft != null:
 		# At the controls the mouse is the cyclic unless free-look is held.
-		if aircraft.pilot_input != null and aircraft.pilot() == self and not free_look:
+		if piloting() and Input.is_action_pressed("aircraft_mouse_aim"):
+			_aim_motion += event.relative
+		elif piloting() and not free_look:
 			aircraft.pilot_input.add_mouse(event.relative)
 		else:
 			var look_sens: float = Game.settings.mouse_sensitivity
 			turn_camera(Vector2(event.relative.x, -event.relative.y) * rad_to_deg(look_sens * 0.01))
+			if aircraft_view != null:
+				aircraft_view.looked()
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens: float = Game.settings.mouse_sensitivity * weapons.sensitivity_mult()
@@ -367,7 +373,7 @@ func _physics_process(dt: float) -> void:
 		return
 	var can_act := input_enabled and not ui_open
 	move_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_act else Vector2.ZERO
-	max_stamina = 100.0 * condition.max_stamina_mult()
+	max_stamina = BASE_MAX_STAMINA * condition.max_stamina_mult()
 	if can_act and not safe_mode:
 		for i in helix.slot_count():
 			if Input.is_action_just_pressed("helix_%d" % (i + 1)):
@@ -593,7 +599,7 @@ func _drive_seated(dt: float) -> void:
 			vehicle.input.handbrake = false
 	_seat_pose()
 	var still := vehicle.speed_kmh() <= Vehicle.EXIT_KMH
-	focus_prompt = "Get out" if still else "Get out unavailable: moving"
+	focus_prompt = "Get out" if still else ""
 	if not can_act:
 		_cancel_hold()
 		return
@@ -666,10 +672,11 @@ func board_aircraft(a: Aircraft, seat := "pilot") -> bool:
 	aircraft = a
 	seat_id = seat
 	if a.pilot() == self and a.pilot_input != null:
-		a.pilot_input.stability = bool(Game.settings.get("aircraft_stability_default", true))
+		_take_controls(a)
 	_settle_in_seat()
 	_pitch = AIR_SEAT_PITCH
 	free_look = false
+	_aim_motion = Vector2.ZERO
 	aircraft_view = AircraftView.new()
 	aircraft_view.player = self
 	aircraft_view.third_person = _aircraft_third_person
@@ -677,10 +684,13 @@ func board_aircraft(a: Aircraft, seat := "pilot") -> bool:
 	aircraft_view.begin_from(standing)
 	_air_seat_pose()
 	reset_physics_interpolation()
-	if a.pilot() == self and not bool(Profile.flags.get("aircraft_briefed", false)):
-		Profile.flags["aircraft_briefed"] = true
-		condition.notice.emit(AircraftHud.BRIEFING, "info")
 	return true
+
+## The pilot's seat flies with the scheme chosen in the settings: directional by default.
+func _take_controls(a: Aircraft) -> void:
+	a.pilot_input.directional = String(Game.settings.get("aircraft_controls", "simple")) != "classic"
+	a.pilot_input.stability = bool(Game.settings.get("aircraft_stability_default", true))
+	a.flight.sync_targets()
 
 ## Gets out beside the seat's door, or anywhere clear. Refused in the air or while moving,
 ## unless `force` (thrown clear of a crash).
@@ -706,6 +716,7 @@ func leave_aircraft(force := false) -> bool:
 	aircraft = null
 	seat_id = ""
 	free_look = false
+	_aim_motion = Vector2.ZERO
 	_pitch = 0.0
 	_aircraft_third_person = aircraft_view.third_person
 	aircraft_view.queue_free()
@@ -731,10 +742,11 @@ func change_aircraft_seat() -> bool:
 	if next == "":
 		return false
 	aircraft.stand(self)
+	_aim_motion = Vector2.ZERO
 	aircraft.sit(self, next)
 	seat_id = next
 	if aircraft.pilot() == self and aircraft.pilot_input != null:
-		aircraft.pilot_input.stability = bool(Game.settings.get("aircraft_stability_default", true))
+		_take_controls(aircraft)
 	_cancel_hold()
 	_yaw = 0.0
 	_pitch = AIR_SEAT_PITCH
@@ -804,15 +816,41 @@ func _air_seat_pose() -> void:
 	head.position.y = SEAT_EYE
 	head.rotation = Vector3(_pitch, 0.0, 0.0)
 
+func _update_aircraft_aim(i: AircraftInput) -> void:
+	if not i.aiming:
+		var view := -aircraft_view.camera.global_basis.z
+		i.aim = Vector2(atan2(view.x, -view.z), asin(clampf(view.y, -1.0, 1.0)))
+	i.aiming = true
+	var scale_rad := float(Game.settings.mouse_sensitivity) * 0.01 * float(Game.settings.aircraft_mouse_sens)
+	var limit := deg_to_rad(float(aircraft.flight.f.assist_tilt_deg[0]))
+	i.aim.x = wrapf(i.aim.x + _aim_motion.x * scale_rad, -PI, PI)
+	var vertical := _aim_motion.y if Game.settings.aircraft_invert_pitch else -_aim_motion.y
+	i.aim.y = clampf(i.aim.y + vertical * scale_rad, -limit, limit * 0.7)
+	# Keep the normal seat offsets current so releasing aim preserves the view.
+	var look := i.aim_direction()
+	if aircraft_view.third_person:
+		_yaw = angle_difference(i.aim.x, aircraft.flight.heading())
+		_pitch = i.aim.y
+	else:
+		look = aircraft.global_basis.inverse() * look
+		_yaw = atan2(-look.x, -look.z)
+		_pitch = asin(clampf(look.y, -1.0, 1.0))
+	aircraft_view.looked()
+
 ## Seated tick in an aircraft: flight controls for the pilot, free-look for everyone, the
 ## switches, and getting out.
 func _fly_seated(dt: float) -> void:
 	var a := aircraft
 	var can_act := input_enabled and not ui_open
 	var flying := piloting()
-	# Passengers always look around; a pilot looks while holding free-look, or always when the
-	# mouse is set not to fly.
-	free_look = can_act and (not flying or Input.is_action_pressed("aircraft_free_look") or not bool(Game.settings.get("aircraft_mouse_cyclic", true)))
+	# Passengers always look around; so does a pilot flying by direction, whose mouse is only
+	# the camera. A classic pilot looks while holding free-look, or always when the mouse is
+	# set not to fly.
+	var directional := flying and a.pilot_input.directional
+	var aiming := can_act and flying and Input.is_action_pressed("aircraft_mouse_aim")
+	free_look = can_act and (not flying or directional or Input.is_action_pressed("aircraft_free_look") or not bool(Game.settings.get("aircraft_mouse_cyclic", true)))
+	if aiming:
+		free_look = true
 	if aircraft_view.third_person:
 		_yaw = wrapf(_yaw, -PI, PI)
 	else:
@@ -826,18 +864,26 @@ func _fly_seated(dt: float) -> void:
 	if flying:
 		if can_act:
 			a.pilot_input.read_local(free_look, float(Game.settings.get("aircraft_mouse_sens", 1.0)), bool(Game.settings.get("aircraft_invert_pitch", false)))
+			if aiming:
+				_update_aircraft_aim(a.pilot_input)
+			else:
+				a.pilot_input.aiming = false
 		else:
 			a.pilot_input.clear()
+	_aim_motion = Vector2.ZERO
 	# A gamepad's right stick looks around instead of flying while free-look is held.
-	if can_act and Input.is_action_pressed("aircraft_free_look") and not Input.get_connected_joypads().is_empty():
+	if can_act and not aiming and Input.is_action_pressed("aircraft_free_look") and not Input.get_connected_joypads().is_empty():
 		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 		if stick.length() > Game.JOY_DEADZONE:
 			turn_camera(Vector2(stick.x, -stick.y) * 150.0 * dt)
+			aircraft_view.looked()
 			if flying:
 				a.pilot_input.cyclic = Vector2.ZERO
+				a.pilot_input.climb = 0.0
+				a.pilot_input.yaw = 0.0
 	_air_seat_pose()
 	var why := a.exit_blocker()
-	focus_prompt = "Get out" if why == "" else "Get out unavailable: %s" % why.to_lower()
+	focus_prompt = "Get out" if why == "" else ""
 	if not can_act:
 		_cancel_hold()
 		return
@@ -848,6 +894,11 @@ func _fly_seated(dt: float) -> void:
 	if Input.is_action_just_pressed("scope_zoom_out"):
 		aircraft_view.zoom(0.8)
 	if flying:
+		# Flying by direction there is no start-up drill: asking to climb with the engine off
+		# starts it, and the climb follows once the rotor is up to speed.
+		if directional and Input.is_action_just_pressed("aircraft_climb") and not a.engine_running() and a.flight.rpm < 0.5:
+			var why_not := a.start_engine()
+			condition.notice.emit(why_not if why_not != "" else "Engine starting · keep holding to lift off at rotor speed", "info")
 		if Input.is_action_just_pressed("aircraft_engine"):
 			if a.engine_running():
 				a.stop_engine()
@@ -855,13 +906,16 @@ func _fly_seated(dt: float) -> void:
 				var no := a.start_engine()
 				if no != "":
 					condition.notice.emit(no, "info")
-		if Input.is_action_just_pressed("aircraft_stability"):
+		if Input.is_action_just_pressed("aircraft_stability") and not directional:
 			a.pilot_input.stability = not a.pilot_input.stability
 			a.flight.sync_targets()
 			condition.notice.emit("Stability assist %s" % ("on" if a.pilot_input.stability else "off"), "info")
-		if Input.is_action_just_pressed("aircraft_hover"):
+		if Input.is_action_just_pressed("aircraft_hover") and not directional:
 			a.pilot_input.hover = not a.pilot_input.hover
 			condition.notice.emit("Hover hold %s" % ("on" if a.pilot_input.hover else "off"), "info")
+		if Input.is_action_just_pressed("aircraft_flare"):
+			var status := "Flare deployed" if a.deploy_flare() else "Flares empty"
+			condition.notice.emit("%s · %d ready · next in %ds" % [status, a.flares_ready(), a.next_flare_seconds()], "info")
 		if Input.is_action_just_pressed("aircraft_searchlight"):
 			a.toggle_searchlight()
 			Sfx.play("ui_click", -10.0)

@@ -160,6 +160,7 @@ func _build_settings() -> void:
 	var v := _tab(tabs,"Controls")
 	_slider(v, "Mouse sensitivity", "mouse_sensitivity", 0.03, 0.4)
 	_slider(v, "Field of view", "fov", 65.0, 100.0)
+	_choice(v, "Helicopter controls", "aircraft_controls", [["Simple: WASD moves, Space/Ctrl climb", "simple"], ["Classic: collective, cyclic, pedals", "classic"]])
 	var sound := _tab(tabs,"Audio")
 	_slider(sound, "Master volume", "master_volume", 0.0, 1.0)
 	_slider(sound, "Effects volume", "sfx_volume", 0.0, 1.0)
@@ -266,7 +267,9 @@ func _choice(parent: Control, text: String, key: String, choices: Array) -> void
 	for c in choices:
 		b.add_item(c[0])
 	for i in choices.size():
-		if choices[i][1] == int(Game.settings[key]):
+		var want = choices[i][1]
+		var have = Game.settings.get(key)
+		if (want is String and String(have) == want) or (not want is String and want == int(have)):
 			b.select(i)
 	b.item_selected.connect(func(i): Game.set_setting(key, choices[i][1]))
 	h.add_child(b)

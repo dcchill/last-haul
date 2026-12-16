@@ -121,7 +121,7 @@ def scene_nodes(path):
     return doc
 
 
-def write_glb(target, doc, art, names, offset, palette, texture, make_surface=surface):
+def write_glb(target, doc, art, names, offset, palette, texture, make_surface=surface, *, trim_texture=None):
     """Emit fresh buffers, optionally retaining an artist's own UV layout."""
     blob=bytearray()
     def array(data,kind):
@@ -140,6 +140,9 @@ def write_glb(target, doc, art, names, offset, palette, texture, make_surface=su
     doc.update(asset={'version':'2.0','generator':'Last Haul exterior art'},meshes=[],materials=[],
                images=[{'uri':texture+'_'+s+'.png'} for s in ('albedo','orm','normal')],
                textures=[{'source':i} for i in range(3)],bufferViews=[],accessors=[])
+    if trim_texture:
+        doc['images'].extend({'uri':trim_texture+'_'+s+'.png'} for s in ('albedo','orm','normal'))
+        doc['textures'].extend({'source':i} for i in range(3,6))
     mats={}
     world={}
     def visit(i,parent):
@@ -159,10 +162,11 @@ def write_glb(target, doc, art, names, offset, palette, texture, make_surface=su
             label,family,gain,roughness=palette[key]
             if key not in mats:
                 mats[key]=len(mats)
-                pbr=dict(baseColorTexture={'index':0},baseColorFactor=[*gain,1.],
-                         metallicRoughnessTexture={'index':1},metallicFactor=1.,roughnessFactor=roughness)
+                base = 3 if trim_texture and family=='steel' else 0
+                pbr=dict(baseColorTexture={'index':base},baseColorFactor=[*gain,1.],
+                         metallicRoughnessTexture={'index':base+1},metallicFactor=1.,roughnessFactor=roughness)
                 doc['materials'].append(dict(name=label,pbrMetallicRoughness=pbr,
-                                             normalTexture={'index':2},occlusionTexture={'index':1}))
+                                             normalTexture={'index':base+2},occlusionTexture={'index':base+1}))
             pos,normal,uv,mask,tint,faces=make_surface(parts,family)
             pos=pos[:,[2,1,0]]*[1.,1.,-1.]+offset
             pos=(pos*.001-matrix[:3,3])@np.linalg.inv(matrix[:3,:3]).T

@@ -1,7 +1,8 @@
 extends Node
 ## Headless test runner.
 ##   godot --headless --path . res://tests/test_runner.tscn
-## Set LH_SUITES=raid,ai to run only those suites.
+## Set LH_SUITES=raid,ai to run only those suites, and LH_TESTS=word,word to run only the
+## test methods whose names contain one of the words.
 ## Exits with code 0 when every test passes, 1 otherwise.
 
 var _failures := 0
@@ -12,6 +13,7 @@ func _ready() -> void:
 	Profile.save_path = "user://test_profile_%d.json" % OS.get_process_id()
 	var suites: Array = [
 		preload("res://tests/test_redline.gd").new(),
+		preload("res://tests/test_world_events.gd").new(),
 		preload("res://tests/test_rocket.gd").new(),
 		preload("res://tests/test_field_os.gd").new(),
 		preload("res://tests/test_evidence_reader.gd").new(),
@@ -21,7 +23,7 @@ func _ready() -> void:
 		preload("res://tests/test_inventory.gd").new(),
 		preload("res://tests/test_profile.gd").new(),
 	]
-	for extra in ["res://tests/test_trading.gd", "res://tests/test_bunker_hub.gd", "res://tests/test_compile.gd", "res://tests/test_level_designer.gd", "res://tests/test_raid.gd", "res://tests/test_ai.gd", "res://tests/test_ui.gd", "res://tests/test_loop.gd", "res://tests/test_helix.gd", "res://tests/test_weapons.gd", "res://tests/test_weapon_parts.gd", "res://tests/test_attachments.gd", "res://tests/test_audio.gd", "res://tests/test_thermal.gd", "res://tests/test_survival.gd", "res://tests/test_reliability.gd", "res://tests/test_items_thermal.gd", "res://tests/test_thermal_infection.gd", "res://tests/test_machines.gd", "res://tests/test_thermal_scenarios.gd", "res://tests/test_props.gd", "res://tests/test_modular_props.gd", "res://tests/test_layouts.gd", "res://tests/test_map_scene.gd", "res://tests/test_map_availability.gd", "res://tests/test_dpm.gd", "res://tests/test_player_body.gd", "res://tests/test_freeaim.gd", "res://tests/test_survivor.gd", "res://tests/test_ui_kit.gd", "res://tests/test_skill_progression.gd", "res://tests/test_skill_xp.gd", "res://tests/test_trait_manager.gd", "res://tests/test_trait_restrictions.gd", "res://tests/test_backgrounds.gd", "res://tests/test_perk_progression.gd", "res://tests/test_character_progression.gd", "res://tests/test_character_creation.gd", "res://tests/test_profile_migration.gd", "res://tests/test_progression_gameplay.gd", "res://tests/test_learning.gd", "res://tests/test_dev_console.gd", "res://tests/test_day_cycle.gd", "res://tests/test_water.gd", "res://tests/test_everglades.gd", "res://tests/test_eden.gd", "res://tests/test_terminal.gd", "res://tests/test_collector.gd", "res://tests/test_parallax.gd", "res://tests/test_helmets.gd", "res://tests/test_scav_gear.gd", "res://tests/test_scav_ai.gd", "res://tests/test_eidolon_traverse.gd", "res://tests/test_kit.gd", "res://tests/test_kit_dresser.gd", "res://tests/test_arch.gd", "res://tests/test_arch_pro.gd", "res://tests/test_bunker.gd", "res://tests/test_art_direction.gd", "res://tests/test_build.gd", "res://tests/test_build_world.gd", "res://tests/test_build_ui.gd", "res://tests/test_vehicle.gd", "res://tests/test_vehicle_use.gd", "res://tests/test_vehicle_parts.gd", "res://tests/test_vehicle_world.gd", "res://tests/test_aircraft.gd","res://tests/test_woodlands_features.gd", "res://tests/test_roads.gd", "res://tests/test_distance_fade.gd"]:
+	for extra in ["res://tests/test_trading.gd", "res://tests/test_bunker_hub.gd", "res://tests/test_compile.gd", "res://tests/test_level_designer.gd", "res://tests/test_raid.gd", "res://tests/test_ai.gd", "res://tests/test_ui.gd", "res://tests/test_loop.gd", "res://tests/test_helix.gd", "res://tests/test_weapons.gd", "res://tests/test_weapon_parts.gd", "res://tests/test_attachments.gd", "res://tests/test_audio.gd", "res://tests/test_thermal.gd", "res://tests/test_survival.gd", "res://tests/test_reliability.gd", "res://tests/test_items_thermal.gd", "res://tests/test_thermal_infection.gd", "res://tests/test_machines.gd", "res://tests/test_thermal_scenarios.gd", "res://tests/test_props.gd", "res://tests/test_modular_props.gd", "res://tests/test_layouts.gd", "res://tests/test_map_scene.gd", "res://tests/test_map_availability.gd", "res://tests/test_dpm.gd", "res://tests/test_player_body.gd", "res://tests/test_freeaim.gd", "res://tests/test_survivor.gd", "res://tests/test_ui_kit.gd", "res://tests/test_skill_progression.gd", "res://tests/test_skill_xp.gd", "res://tests/test_trait_manager.gd", "res://tests/test_trait_restrictions.gd", "res://tests/test_backgrounds.gd", "res://tests/test_perk_progression.gd", "res://tests/test_character_progression.gd", "res://tests/test_character_creation.gd", "res://tests/test_profile_migration.gd", "res://tests/test_progression_gameplay.gd", "res://tests/test_learning.gd", "res://tests/test_dev_console.gd", "res://tests/test_day_cycle.gd", "res://tests/test_water.gd", "res://tests/test_everglades.gd", "res://tests/test_eden.gd", "res://tests/test_terminal.gd", "res://tests/test_collector.gd", "res://tests/test_parallax.gd", "res://tests/test_helmets.gd", "res://tests/test_scav_gear.gd", "res://tests/test_scav_ai.gd", "res://tests/test_eidolon_traverse.gd", "res://tests/test_kit.gd", "res://tests/test_kit_dresser.gd", "res://tests/test_arch.gd", "res://tests/test_arch_pro.gd", "res://tests/test_bunker.gd", "res://tests/test_art_direction.gd", "res://tests/test_build.gd", "res://tests/test_build_world.gd", "res://tests/test_build_ui.gd", "res://tests/test_vehicle.gd", "res://tests/test_vehicle_use.gd", "res://tests/test_vehicle_parts.gd", "res://tests/test_vehicle_world.gd", "res://tests/test_aircraft.gd", "res://tests/test_aircraft_world.gd", "res://tests/test_woodlands_features.gd", "res://tests/test_roads.gd", "res://tests/test_distance_fade.gd"]:
 		if ResourceLoader.exists(extra):
 			var sc = load(extra)
 			if sc == null or not sc.can_instantiate():
@@ -38,11 +40,13 @@ func _ready() -> void:
 			if base in only.split(","):
 				keep.append(suite)
 		suites = keep
+	# LH_TESTS=simple,noise runs only the test methods whose names contain one of the words.
+	var methods := OS.get_environment("LH_TESTS").split(",", false)
 	for suite in suites:
 		suite.t = self
 		for m in suite.get_method_list():
 			var n: String = m.name
-			if n.begins_with("test_"):
+			if n.begins_with("test_") and (methods.is_empty() or Array(methods).any(func(w): return n.contains(w))):
 				_current = "%s.%s" % [suite.get_script().resource_path.get_file().get_basename(), n]
 				await suite.call(n)
 	Profile.delete_save()

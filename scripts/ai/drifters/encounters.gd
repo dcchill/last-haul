@@ -84,6 +84,16 @@ func hear() -> void:
 			budget -= 1
 			var atten := 1.0 if clear(point+Vector3.UP,e.point+Vector3.UP*.65) else .48
 			var score: float = clampf(float(e.radius)/45.0,.22,1.0)*atten*(1-d/e.radius)
+			if AircraftNoise.is_aircraft(e.kind):
+				# Nothing else in a raid is this loud for this long. A horde within earshot
+				# drops what it was doing, works itself up and keeps homing on the newest
+				# position of the noise, even as the aircraft moves.
+				var air: Dictionary = cfg.get("aircraft",{})
+				var near: float = 1.0-d/e.radius
+				score = clampf(atten*sqrt(near)*float(air.get("gain",1.0)),0.0,1.0)
+				g.drive_until = maxf(g.drive_until,p.now+float(air.get("drive_s",30.0))*near)
+				if g.target==0 and score>=g.confidence*float(air.get("follow",.6)):
+					g.confidence = minf(g.confidence,score)
 			if e.kind=="scream":
 				score *= .62
 			if e.kind=="corpse":

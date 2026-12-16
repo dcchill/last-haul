@@ -91,13 +91,6 @@ func _call_crew(actor: Node3D) -> void:
 	_called_at = now
 	for squad: String in CREW_SQUADS:
 		raid_ref.share_squad_target(squad, actor)
-	raid_ref.notify("The Collector is calling his crew.", "danger")
-
-func die(info: DamageInfo) -> void:
-	var was_alive := state != S.DEAD
-	super.die(info)
-	if was_alive:
-		raid_ref.notify("The Collector is dead.", "info")
 
 func _extra_loot() -> void:
 	var pack := ItemStack.create("bag_collector")

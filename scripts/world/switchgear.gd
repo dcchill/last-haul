@@ -65,7 +65,6 @@ func interact(p) -> void:
 	for e in unlocks:
 		e.unlock()
 	if Game.raid:
-		Game.raid.notify("Power restored. The helipad beacon is live, and everything nearby heard it.", "good")
 		Game.raid.stats.power_restored = true
 	powered.emit()
 

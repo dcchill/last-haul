@@ -70,7 +70,7 @@ MAG_SEAT = Vector((0.0, X(376), Y(405)))
 HANDLE_REST = Vector((0.0285, X(395), Y(298)))
 BOLT_TRAVEL = 0.09                                 # PlayerWeapons._pump pulls Action back this far
 TRIGGER_PIVOT = Vector((0.0, X(598), -0.030))
-UNDER = Vector((0.0, X(740), Y(396) - 0.0051))
+UNDER = Vector((0.0, X(740), -0.060))
 SIDE = Vector((-0.035, X(745), -0.0357))
 TRI_BUDGET = (1500, 4500)
 # Scope frame, absolute. The eyepiece is an open tube; the lens picture is drawn at its rear.

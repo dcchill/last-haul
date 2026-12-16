@@ -1,5 +1,8 @@
 # Godot 4+ specific ignores
 .godot/
+/staging/asset_pipeline/*
+!/staging/asset_pipeline/.gdignore
+/tools/asset_pipeline/**/__pycache__/
 /android/
 builds/
 *.tmp
@@ -14,3 +17,4 @@ Thumbs.db
 *.exe
 # USGS 1 m elevation tiles (700 MB, public domain). See data/terrain/CREDITS.md.
 assets/topo/
+/temp/

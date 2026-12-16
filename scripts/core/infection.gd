@@ -11,11 +11,10 @@ extends RefCounted
 ##  potential    0..100  adaptation potential built by unsuppressed infection; the
 ##                       biolab spends it to establish new adaptations
 ##
-## Stage thresholds and symptoms are data (data/helix.json "stages"). Infection never
-## kills directly and never removes control without warning.
+## Stage thresholds and symptoms are data (data/helix.json "stages").
 
 const BASELINE_ACTIVITY := 20.0
-const SEVERITY_RATE := 0.00036      # level per second per point of effective activity
+const SEVERITY_RATE := 100.0 / (1800.0 * BASELINE_ACTIVITY) # 30 minutes at baseline
 const POTENTIAL_RATE := 0.0006      # potential per second per point of effective activity
 const SUPPRESSION_DECAY := 0.05     # per second in raid
 const ACTIVITY_RELAX := 0.004       # per second toward baseline
@@ -30,7 +29,7 @@ const STAGE_MOD_DEFAULTS := {
 }
 
 static func new_state() -> Dictionary:
-	return {"severity": 8.0, "activity": BASELINE_ACTIVITY + 5.0, "suppression": 0.0, "potential": 0.0}
+	return {"severity": 8.0, "activity": BASELINE_ACTIVITY, "suppression": 0.0, "potential": 0.0}
 
 ## The HELIX infection level (0..100).
 static func level(state: Dictionary) -> float:

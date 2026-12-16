@@ -121,6 +121,10 @@ func _process(dt: float) -> void:
 	if player == null or player.dead or player.safe_mode:
 		return
 	Infection.tick(inf(), dt)
+	if Infection.level(inf()) >= 100.0:
+		kill("HELIX infection")
+		if player.dead:
+			return
 	if Profile.health > max_health():
 		Profile.health = max_health()
 	if bleeding:
@@ -137,6 +141,10 @@ func _process(dt: float) -> void:
 	_reaction = maxf(0.0, _reaction - dt)
 	_update_breath(dt)
 	_update_contamination(dt)
+	if Infection.level(inf()) >= 100.0:
+		kill("HELIX infection")
+		if player.dead:
+			return
 	_update_item_use(dt)
 	_update_cough(dt)
 	_update_overload(dt)
@@ -170,8 +178,6 @@ func apply_damage(info: DamageInfo) -> void:
 			notice.emit("Your helmet is shredded", "warn")
 	amount *= hx("damage_taken_mult")
 	if info.bleed_chance > 0.0 and randf() < info.bleed_chance * (0.5 if info.blocked_by_armor else 1.0):
-		if not bleeding:
-			notice.emit("You're bleeding. Apply a bandage [4]", "danger")
 		bleeding = true
 	if info.exposure > 0.0:
 		Infection.expose(inf(), info.exposure)
@@ -191,7 +197,6 @@ func apply_damage(info: DamageInfo) -> void:
 func take_fall_damage(n: float, regions: Array = ["leg_l", "leg_r"]) -> void:
 	if god_mode:
 		return
-	notice.emit("Hard landing", "warn")
 	var amount := n * hx("damage_taken_mult") * ch("fall_damage_mult")
 	for r in regions:
 		_injure(String(r), amount)
@@ -206,11 +211,7 @@ func _hit_region(info: DamageInfo) -> String:
 
 ## Records a region injury and warns once each time it gets a band worse.
 func _injure(region: String, amount: float) -> void:
-	var crossed := LimbInjuries.add(Profile.injuries, region, amount)
-	if crossed == LimbInjuries.band(LimbInjuries.CRIPPLED):
-		notice.emit("%s crippled. Use a trauma kit [5]" % LimbInjuries.LABEL[region], "danger")
-	elif crossed > 0:
-		notice.emit("%s injured" % LimbInjuries.LABEL[region], "warn")
+	LimbInjuries.add(Profile.injuries, region, amount)
 
 ## Aim punch from a hit. Structural reinforcement damps it.
 func _flinch(amount: float) -> void:
@@ -221,7 +222,6 @@ func _flinch(amount: float) -> void:
 func stop_bleeding(text: String) -> void:
 	if bleeding:
 		bleeding = false
-		notice.emit(text, "good")
 
 func _hurt_raw(n: float, cause: String) -> void:
 	if god_mode:
@@ -327,7 +327,6 @@ func _update_item_use(dt: float) -> void:
 	elif d.has("consumable"):
 		Consumables.consume(d, player.character, player.thermal.body if player.thermal else null, s.potency)
 		_consume(s)
-		notice.emit("%s consumed" % ItemDB.display_name(s.id), "good")
 	elif d.has("medical"):
 		var m: Dictionary = d.medical
 		var floors := player.character.injury_floors()
@@ -349,18 +348,12 @@ func _update_item_use(dt: float) -> void:
 			s.uses -= 1
 			if s.uses <= 0:
 				_consume(s)
-		notice.emit("%s applied" % ItemDB.display_name(s.id), "good")
 	elif d.has("treatment"):
 		var t: Dictionary = ItemThermal.scaled_treatment(d.treatment, s.potency)
-		if s.potency < 0.95:
-			notice.emit("Degraded by poor storage: %d%% strength" % int(s.potency * 100.0), "warn")
-		var resist := Infection.mod(inf(), "treatment_eff")
 		var sick_before := Infection.level(inf())
 		Infection.apply_treatment(inf(), t)
 		if Infection.level(inf()) < sick_before - 0.5:
 			player.character.award("treat", {"scale": (sick_before - Infection.level(inf())) / 20.0})
-		if resist < 1.0:
-			notice.emit("HELIX resists treatment: it only works at %d%% while critical" % int(resist * 100.0), "warn")
 		if float(t.get("heal", 0)) > 0.0:
 			_heal_pool += float(t.heal)
 			_heal_rate = float(t.heal) / 6.0
@@ -368,10 +361,8 @@ func _update_item_use(dt: float) -> void:
 			drowsy = float(t.drowsy)
 		if randf() < float(t.get("reaction_chance", 0.0)):
 			_reaction = 6.0
-			notice.emit("Acute reaction: your vision swims and your hands shake", "danger")
 		Sfx.play("inject", -6.0)
 		_consume(s)
-		notice.emit("%s administered. HELIX %d%%, suppression %d%%" % [ItemDB.display_name(s.id), int(Infection.level(inf())), int(inf().suppression)], "good")
 	item_used.emit(s.id)
 	player.weapons.raise_after_item()
 
@@ -450,13 +441,10 @@ func _update_breath(dt: float) -> void:
 	holding_breath = false
 	var before := oxygen
 	oxygen = maxf(0.0, oxygen - oxygen_drain() * dt)
-	if before >= OXYGEN_LOW and oxygen < OXYGEN_LOW:
-		notice.emit("You're running out of air", "warn")
 	if oxygen > 0.0:
 		return
 	if before > 0.0:
 		_bubble_t = 0.0
-		notice.emit("You're drowning", "danger")
 	_bubble_t -= dt
 	if _bubble_t <= 0.0:
 		_bubble_t = 1.3
@@ -487,15 +475,7 @@ func _update_contamination(dt: float) -> void:
 	var rate := 0.0
 	if not god_mode and player.is_inside_tree():
 		rate = Contamination.rate_at(player.get_tree(), player.global_position + Vector3.UP)
-	var was := contaminated
 	contaminated = rate > 0.0
-	if contaminated != was:
-		if not contaminated:
-			notice.emit("Clean air", "info")
-		elif contamination_protection() > 0.0:
-			notice.emit("Spores in the air. Your suit keeps most of them out", "warn")
-		else:
-			notice.emit("Spores in the air. Don't linger", "danger")
 	if contaminated:
 		Infection.expose(inf(), rate * (1.0 - contamination_protection()) * dt)
 
@@ -512,8 +492,6 @@ func _update_cough(dt: float) -> void:
 		return
 	_cough_timer -= dt
 	if _cough_timer <= 3.0 + ch("cough_warning_add") and _cough_timer > 0.0:
-		if cough_warning <= 0.0:
-			notice.emit("Your throat is tightening...", "warn")
 		cough_warning = _cough_timer
 	if _cough_timer <= 0.0:
 		cough_warning = 0.0
@@ -540,7 +518,6 @@ func trigger_overload(t: float) -> void:
 		return
 	if overload <= 0.0:
 		Sfx.play("tinnitus", -10.0, 0.0)
-		notice.emit("Sensory overload", "danger")
 	overload = maxf(overload, t)
 
 func _update_overload(dt: float) -> void:
@@ -583,25 +560,15 @@ func _update_critical(dt: float) -> void:
 		return
 	_spasm_timer -= dt
 	if _spasm_timer <= SPASM_WARNING and _spasm_timer > 0.0:
-		if spasm_warning <= 0.0:
-			notice.emit("Your arm muscles are knotting...", "warn")
 		spasm_warning = _spasm_timer
 	if _spasm_timer <= 0.0:
 		spasm_warning = 0.0
 		player.add_recoil(randf_range(1.5, 3.0) * (1.0 if randf() < 0.5 else -1.0), randf_range(-3.0, 3.0))
 		Sfx.play("hurt", -14.0, 0.15)
-		notice.emit("Involuntary spasm", "danger")
 		_reset_spasm()
 
 func _update_stage_notice() -> void:
 	var idx := Infection.stage_index(inf())
 	if idx == _last_stage:
 		return
-	var st := Infection.stage(inf())
-	if idx > _last_stage:
-		var t := Infection.tier(inf())
-		var extra := (". Tier %s adaptations available" % HelixController._roman(t)) if t > 0 and not Infection.is_critical(inf()) else ""
-		notice.emit("HELIX %d%%: %s%s" % [int(Infection.level(inf())), st.name, extra], "danger" if Infection.is_critical(inf()) else "warn")
-	else:
-		notice.emit("HELIX receding: %s" % st.name, "good")
 	_last_stage = idx

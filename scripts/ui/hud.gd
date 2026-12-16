@@ -79,19 +79,6 @@ func _ready() -> void:
 	p.condition.damaged.connect(func(amount, dir, _info):
 		dmg_t = clampf(amount / 25.0, 0.3, 1.0)
 		dmg_dir = dir)
-	var ins: String = raid.zone.insertion_name(raid.zone.insertion_id)
-	notify("Deployed: %s%s. Population: %s%s" % [raid.zone.display_name, (" — " + ins) if ins != "" else "", raid.conditions.get("population", "?"), (", fog" if raid.conditions.get("weather") == "fog" else "") + (", " + String(raid.conditions.climate.name).to_lower() if raid.conditions.has("climate") else "")], "info")
-	var shortcuts := []
-	for action in ["tablet","inventory","map"]:
-		var entry := preload("res://scripts/field_os/store.gd")
-		shortcuts.append(OS.get_keycode_string(int(Profile.tablet.prefs.keys.get(action, entry.BINDINGS[action]))))
-	notify("[%s] FIELD OS · [%s] inventory · [%s] map · [L] flashlight · [F] interact · [V] strike" % shortcuts, "info")
-	if not Profile.equipped_adaptations().is_empty():
-		var keys := []
-		for i in p.helix.slot_count():
-			if p.helix.slots[i].family != "":
-				keys.append("[%s] %s" % [HelixController.key_label(i), HelixDB.family_name(p.helix.slots[i].family)])
-		notify("HELIX adaptations: " + " · ".join(keys), "bio")
 
 func notify(text: String, kind := "info") -> void:
 	notes.push_front({"text": text, "kind": kind, "t": 6.0})
@@ -469,7 +456,7 @@ func _draw_hud() -> void:
 		_draw_helix_meter(Vector2(bx,by+2),p,t)
 	var status := []
 	if cond.bleeding:
-		status.append(["BLEEDING [4]", UITheme.DANGER])
+		status.append(["BLEEDING", UITheme.DANGER])
 	var limbs := injury_words(p)
 	if not limbs.is_empty():
 		status.append([" ".join(limbs.slice(0, 2)) + (" +%d" % (limbs.size() - 2) if limbs.size() > 2 else ""), UITheme.DANGER])
@@ -479,8 +466,6 @@ func _draw_hud() -> void:
 		status.append(["DROWSY", UITheme.WARN])
 	if cond.cough_warning > 0.0:
 		status.append(["COUGH IMMINENT", UITheme.WARN])
-	if p.swimming():
-		status.append(["SWIMMING", Color(0.45, 0.7, 1.0)])
 	if cond.overload > 0.0:
 		status.append(["SENSORY OVERLOAD", UITheme.DANGER])
 	if cond.spasm_warning > 0.0:

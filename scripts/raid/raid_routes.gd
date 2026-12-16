@@ -5,6 +5,7 @@ extends RefCounted
 const SNAP_RADIUS := 3.0
 const PATH_MARGIN := 18.0
 
+var terrain: DemTerrain
 var _map := RID()
 var _iteration := 0
 var _regions: Array[RID] = []
@@ -26,6 +27,8 @@ func _current(map: RID) -> bool:
 	return map == _map and _iteration > 0 and NavigationServer3D.map_get_iteration_id(map) == _iteration
 
 func closest(map: RID, point: Vector3) -> Vector3:
+	if terrain:
+		return Vector3(point.x,terrain.height_at(point.x,point.z),point.z)
 	if _current(map):
 		# Include neighbours at seams. Outside these boxes no polygon can
 		# beat a match within SNAP_RADIUS, even on a different floor.
@@ -44,6 +47,15 @@ func closest(map: RID, point: Vector3) -> Vector3:
 	return NavigationServer3D.map_get_closest_point(map, point)
 
 func path(map: RID, start: Vector3, goal: Vector3) -> PackedVector3Array:
+	if terrain:
+		var result := PackedVector3Array()
+		var count := clampi(ceili(start.distance_to(goal)/4),1,128)
+		for i in range(1,count+1):
+			var p := closest(map,start.lerp(goal,float(i)/count))
+			if terrain.feature_at(p.x,p.z).y > .6 or terrain.slope_at(p.x,p.z) > .7:
+				break
+			result.append(p)
+		return result
 	return path_on_mesh(map, closest(map, start), closest(map, goal))
 
 ## Both endpoints have already been snapped. Include every tile intersecting

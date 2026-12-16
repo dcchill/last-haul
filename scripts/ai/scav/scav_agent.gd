@@ -670,6 +670,8 @@ func _zone_code(zone: String) -> int:
 	return 0
 
 func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
+	if state != S.DEAD and info.amount > 0:
+		raid_ref.provoke_redline(info.source, self)
 	if state == S.DEAD or not raid_ref.are_hostile(self, info.source):
 		return {"killed": false}
 	var damage: float = info.amount * hb.multiplier
@@ -685,6 +687,8 @@ func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 func apply_damage(info: DamageInfo) -> void:
 	if state == S.DEAD:
 		return
+	if info.amount > 0:
+		raid_ref.provoke_redline(info.source, self)
 	hp -= info.amount
 	_recently_hit_t = 1.5
 	director.agent_damaged(self, info.amount, 0, info)

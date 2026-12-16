@@ -176,7 +176,6 @@ func _warn() -> void:
 	if level > 0 and (kind != _worst_kind or level > _worst_level):
 		_worst_level = level
 		_worst_kind = kind
-		player.condition.notice.emit(String(c.hint), "danger" if level >= 3 else "warn")
 	elif level == 0:
 		_worst_level = 0
 		_worst_kind = ""

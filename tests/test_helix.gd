@@ -460,6 +460,15 @@ func test_critical_symptoms() -> void:
 	t.check(p.input_enabled and not p.dead, "critical infection never takes control away")
 	await _done(r)
 
+func test_full_infection_kills() -> void:
+	var r: Raid = await _raid(38)
+	var p := r.player
+	Profile.infection.severity = 99.99
+	p.condition._process(1.0)
+	t.check(p.dead, "full infection kills the player")
+	t.eq(p.get_meta("death_cause", ""), "HELIX infection", "death records HELIX as the cause")
+	await _done(r)
+
 func _done(r: Raid) -> void:
 	r.queue_free()
 	await t.get_tree().process_frame

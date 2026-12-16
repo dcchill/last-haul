@@ -400,7 +400,7 @@ func _build_medical() -> void:
 		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(lab)
 		left.add_child(h)
-	left.add_child(UITheme.wrapped("HELIX never kills you outright. Unchecked, it erodes stamina, aim and health. Suppression keeps you predictable. Letting it run feeds your adaptations.", UITheme.DIM, 550))
+	left.add_child(UITheme.wrapped("HELIX kills at 100% infection. Unchecked, it erodes stamina, aim and health. Suppression slows its progress. Letting it run feeds your adaptations.", UITheme.DIM, 550))
 	for svc in SERVICES:
 		var h2 := VBoxContainer.new()
 		var b := UITheme.button("%s (%s)" % [svc.name, UITheme.money(svc.cost)], _service.bind(svc), 330)

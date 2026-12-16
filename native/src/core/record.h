@@ -203,6 +203,10 @@ struct Group {
 	int elections = 0;
 	Objective obj;
 	double next_objective = 0.0;
+	// An opportunity from the raid director competes with ordinary objectives.
+	uint32_t opportunity = NO_INDEX;
+	double opportunity_until = 0.0;
+	ObjType opportunity_type = ObjType::INSPECT;
 	float morale = 60.0f;
 	// Attributed group knowledge: what members reported, when, and who said it.
 	ThreatMemory intel;

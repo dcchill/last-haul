@@ -172,7 +172,7 @@ def handguard_classic():
 def handguard_modern():
     f0, f1 = RECV_FRONT - 0.004, 0.398
     m = Module("handguard_modern", GRIP, markers={"GripL": (0, 0.300, -0.0335)},
-               mounts={"under": (0, 0.318, -0.0345), "side": (-0.033, 0.318, 0)})
+               mounts={"under": (0, 0.318, -0.029), "side": (-0.033, 0.318, 0)})
     ring = m.part("HandguardRing")
     tube(ring, [(f0, 0.0272), (f0 + 0.004, 0.0300), (f0 + 0.014, 0.0300), (f0 + 0.018, 0.0275)], METAL)
     p = m.part("Handguard")

@@ -170,7 +170,6 @@ func request(slot: int) -> String:
 	var cost := float(d.cost)
 	if any_active():
 		cost += HelixDB.num("concurrent_surcharge", 0.0)
-	var was_critical := Infection.is_critical(inf())
 	var added := Infection.raise(inf(), cost, float(d.activity))
 	s.tier = t
 	s.def = d
@@ -187,9 +186,6 @@ func request(slot: int) -> String:
 	Sfx.play("helix_surge", -6.0, 0.05)
 	activated.emit(slot, s.family, t, added)
 	infection_raised.emit(added, Infection.level(inf()))
-	notice.emit("%s (Tier %s): HELIX +%d%% → %d%%" % [d.name, _roman(t), int(round(added)), int(Infection.level(inf()))], "bio")
-	if not was_critical and Infection.is_critical(inf()):
-		notice.emit("CRITICAL INFECTION: HELIX is unstable", "danger")
 	return ""
 
 ## Ends every running adaptation (suppressant shutdown, raid end).
@@ -210,9 +206,6 @@ func _end(slot: int, early: bool) -> void:
 		afters = afters.filter(func(a): return a.family != s.family)
 		afters.append({"family": s.family, "label": String(af.label), "t": float(af.duration), "duration": float(af.duration), "effects": af.get("effects", {})})
 		drawback_started.emit(s.family, String(af.label), float(af.duration))
-		notice.emit("%s (%d s): %s" % [af.label, int(af.duration), HelixEffects.summary(af.get("effects", {}))], "warn")
-	else:
-		notice.emit("%s subsides" % d.get("name", "Adaptation"), "info")
 	_rebuild()
 	ended.emit(s.family, int(s.tier), early)
 
@@ -258,7 +251,6 @@ func _process(dt: float) -> void:
 		s.cooldown_t = maxf(0.0, s.cooldown_t - dt)
 		if s.active_t > 0.0:
 			if dampened:
-				notice.emit("Suppression forced HELIX dormant", "warn")
 				_end(i, true)
 			else:
 				s.active_t -= dt
@@ -272,7 +264,6 @@ func _process(dt: float) -> void:
 				kept.append(a)
 			else:
 				drawback_ended.emit(a.family, a.label)
-				notice.emit("%s has passed" % a.label, "info")
 		if kept.size() != afters.size():
 			afters = kept
 			_rebuild()

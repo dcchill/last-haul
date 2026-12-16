@@ -193,6 +193,7 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		if not _from_asset(root, set_name, "res://assets/weapons/attachments/%s/zenit_%s", s.parts.has("optic")):
 			root.free()
 			root = null
+	var host_art := "zenit_ak47" if root != null else set_name
 	if root == null:
 		root = build(set_name, false, allow_hd, s.parts.has("optic"))
 	if root.get_meta("hd", false) and set_name == "ak47":
@@ -221,7 +222,12 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		var at := _seat(meta, mounts, slot)
 		var node := build_part(folder, String(part.model), part.get("hides", []), s.parts[slot].finish)
 		node.name = "Optic" if slot == "optic" else "Part_" + String(slot)
-		node.transform = Transform3D(_turn(meta, at).basis, at + _side_to_weapon(meta.get("origin", [0, 0, 0])))
+		# Some supplied meshes use a different pivot on the narrower modular body.
+		# Keep the loose preview and the cached mesh shared between both builds.
+		var placement: Dictionary = meta.get("placements", {}).get(host_art, meta)
+		node.transform = Transform3D(_turn(meta, at).basis, at + _side_to_weapon(placement.get("origin", [0, 0, 0])))
+		if placement.has("width_scale"):
+			node.scale.x = placement.width_scale
 		if meta.has("lens_radius"):
 			node.set_meta("lens_radius", float(meta.lens_radius))
 		root.add_child(node)

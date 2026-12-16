@@ -252,9 +252,13 @@ func _sync_actors(dt: float) -> void:
 			_quiet_t[key] = QUIET_ACTOR_S
 		sim.set_actor(id, e.global_position, e.velocity, 1.0, alive, false, false)
 	for s in raid.scavengers:
-		if s is ScavAgent or not is_instance_valid(s):
+		if not is_instance_valid(s) or s is ScavAgent:
 			continue
 		sim.set_actor(_actor_of(s), s.global_position, s.velocity, 1.0, raid.is_valid_combatant(s), false, s.crouched)
+	if raid.world_events:
+		for u in raid.world_events.ops.units:
+			if is_instance_valid(u):
+				sim.set_actor(_actor_of(u),u.global_position,Vector3.ZERO,1.0,u.live(),false,false)
 	# Forget actors that left the world.
 	for id in actor_nodes.keys():
 		if id != player_actor and not is_instance_valid(actor_nodes[id]):
@@ -294,7 +298,7 @@ func _sync_bodies() -> void:
 
 func _no_living_bodies_listed() -> bool:
 	for s in raid.scavengers:
-		if s is ScavAgent and is_instance_valid(s):
+		if is_instance_valid(s) and s is ScavAgent:
 			return false
 	return true
 
@@ -372,7 +376,7 @@ func _loot_transfer(q: Dictionary) -> void:
 	var key := int(q.key)
 	var inv: ScavInventory = inventories.get(id)
 	var c: LootContainer = loot_nodes.get(key)
-	if inv == null or c == null or not is_instance_valid(c) or c.grid == null or _player_using(c):
+	if inv == null or c == null or not is_instance_valid(c) or c.grid == null or _in_use(c):
 		sim.loot_result(id, key, 0, 0.0)
 		return
 	var candidates: Array = c.grid.stacks()
@@ -383,6 +387,8 @@ func _loot_transfer(q: Dictionary) -> void:
 	var moved: Array = inv.take_from(c.grid, scores, candidates, int(q.i0))
 	if not c.searched:
 		c.mark_searched()
+	if c is AircraftCache:
+		_tamper(id, inv, c as AircraftCache)
 	_update_loot(key)
 	stats.loot_moved += int(moved[0])
 	sim.loot_result(id, key, int(moved[0]), float(moved[1]))
@@ -541,7 +547,11 @@ func supplies_changed(id: int) -> void:
 
 func can_interact(a: ScavAgent, key: int) -> bool:
 	var c: LootContainer = loot_nodes.get(key)
-	if c == null or not is_instance_valid(c) or _player_using(c):
+	if c == null or not is_instance_valid(c) or _in_use(c):
+		return false
+	# Most scavs walk up to a parked aircraft, look it over and leave it be. Only the greedy or
+	# the reckless climb in.
+	if c is AircraftCache and not _robs_aircraft(a.record_id):
 		return false
 	var d := c.global_position - a.global_position
 	return Vector2(d.x, d.z).length() <= INTERACT_REACH_M and absf(d.y) < 2.5
@@ -571,7 +581,9 @@ func on_stimulus(pos: Vector3, rad: float, skind: String, source: Node, _distanc
 	var src := 0
 	if source != null and is_instance_valid(source):
 		src = _actor_of(source)
-	sim.sound(pos, rad, int(SOUND_KINDS.get(skind, 6)), src, skind in HOSTILE_SOUNDS)
+	# An aircraft is machinery to a scav: worth a look, and a reason to get under cover.
+	var k := 5 if AircraftNoise.is_aircraft(skind) else int(SOUND_KINDS.get(skind, 6))
+	sim.sound(pos, rad, k, src, skind in HOSTILE_SOUNDS)
 
 ## A squad report from outside the simulation (a boss or legacy squad) to a native group.
 func communicate(squad: String, actor: Node3D, pos: Vector3) -> void:
@@ -580,12 +592,12 @@ func communicate(squad: String, actor: Node3D, pos: Vector3) -> void:
 	sim.communicate(squad, _actor_of(actor), pos, 0.0)
 
 ## 1 when the faction table makes two factions hostile, 0 when not, -1 when it does not know
-## one of them. The player is hostile to every faction but its own.
+## one of them. A player can provoke Redline during the raid.
 func factions_hostile(a: String, b: String) -> int:
 	if a == b:
 		return 0
 	if a == "player" or b == "player":
-		return 1
+		return int(raid.redline_alert) if Redline.FACTION in [a,b] else 1
 	var key := a + "|" + b
 	if _hostility.has(key):
 		return _hostility[key]
@@ -610,7 +622,7 @@ func squad_keys(friendly_to: String) -> Array[String]:
 func _relay_intel() -> void:
 	var listening := false
 	for s in raid.scavengers:
-		if not (s is ScavAgent) and is_instance_valid(s) and s.state != Scavenger.S.DEAD:
+		if is_instance_valid(s) and not (s is ScavAgent) and s.state != Scavenger.S.DEAD:
 			listening = true
 			break
 	if not listening:
@@ -655,6 +667,8 @@ func _actor_of(n: Object) -> int:
 	var faction := ""
 	if n is Player:
 		return player_actor
+	elif n.has_meta("event_faction") and n.has_method("live"):
+		faction = "eidolon"
 	elif n is Infected:
 		kind = Kind.INFECTED
 		faction = "infected"
@@ -722,7 +736,7 @@ func _register_containers() -> void:
 		_add_loot(c, false, 0)
 
 func _add_loot(c: LootContainer, body: bool, body_of: int) -> int:
-	var key := int(sim.add_loot_target(c.global_position, float(c.grid_value()), c.grid.stacks().size(), c.locked, body, body_of))
+	var key := int(sim.add_loot_target(c.global_position, float(c.grid_value()), _item_count(c), c.locked, body, body_of))
 	loot_nodes[key] = c
 	loot_ids[c.get_instance_id()] = key
 	c.grid.changed.connect(_update_loot.bind(key))
@@ -740,7 +754,90 @@ func _update_loot(key: int) -> void:
 	if c == null or not is_instance_valid(c):
 		sim.update_loot_target(key, 0.0, 0, false, false)
 		return
-	sim.update_loot_target(key, float(c.grid_value()), c.grid.stacks().size(), _player_using(c), true)
+	sim.update_loot_target(key, float(c.grid_value()), _item_count(c), _in_use(c), true)
+
+## A tank with fuel in it counts as one more thing to take.
+func _item_count(c: LootContainer) -> int:
+	var n := c.grid.stacks().size()
+	if c is AircraftCache and (c as AircraftCache).aircraft.state.fuel_l > 1.0:
+		n += 1
+	return n
+
+func _in_use(c: LootContainer) -> bool:
+	return _player_using(c) or (c is AircraftCache and not (c as AircraftCache).open_to_scavs())
+
+# ------------------------------------------------------------------ parked aircraft
+
+## Offers a parked aircraft to the simulation as a loot target, or moves the offer to where it
+## now stands. Called by AircraftOps about once a second for each aircraft in the raid.
+func watch_aircraft(a: Aircraft) -> void:
+	if sim == null or a == null or not is_instance_valid(a) or a.cargo == null:
+		return
+	var c := AircraftCache.of(a)
+	if c.key >= 0 and c.registered_at.distance_to(c.global_position) < 4.0:
+		_update_loot(c.key)
+		return
+	if not c.open_to_scavs():
+		if c.key >= 0:
+			_update_loot(c.key)
+		return
+	if c.key >= 0:
+		# Flown and parked somewhere else: the old spot is empty now.
+		sim.update_loot_target(c.key, 0.0, 0, false, false)
+		loot_nodes.erase(c.key)
+		loot_ids.erase(c.get_instance_id())
+		for conn in c.grid.changed.get_connections():
+			if conn.callable.get_object() == self:
+				c.grid.changed.disconnect(conn.callable)
+	c.key = _add_loot(c, false, 0)
+	c.registered_at = c.global_position
+	stats["aircraft_targets"] = int(stats.get("aircraft_targets", 0)) + 1
+
+func _aircraft_cfg() -> Dictionary:
+	return AircraftDB.section("scavs")
+
+func _robs_aircraft(id: int) -> bool:
+	var p: Dictionary = sim.personality(id)
+	var cfg := _aircraft_cfg()
+	var greed := float(p.get("greed", 50.0)) * 0.01
+	var nerve := float(p.get("bravery", 50.0)) * 0.01 * (1.0 - float(p.get("caution", 50.0)) * 0.01)
+	return greed >= float(cfg.get("greed_min", 0.62)) or nerve >= float(cfg.get("reckless_min", 0.5))
+
+## Having taken from the bay, the scav may drain the tank into a can it carries off, and a
+## volatile one may wreck something on the way out. Every litre and every hit is real.
+func _tamper(id: int, inv: ScavInventory, c: AircraftCache) -> void:
+	var a := c.aircraft
+	if a == null or not is_instance_valid(a):
+		return
+	var p: Dictionary = sim.personality(id)
+	var cfg := _aircraft_cfg()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("tamper-%d-%d-%d" % [id, a.get_instance_id(), int(_now)])
+	var greed := float(p.get("greed", 50.0)) * 0.01
+	var item := String(a.def.fuel.item)
+	var can_l := float(ItemDB.get_def(item).get("fuel", {}).get("litres", 20))
+	if a.state.fuel_l > 1.0 and rng.randf() < greed * float(cfg.get("siphon_chance", 0.9)):
+		var can := ItemStack.create(item)
+		var litres := minf(a.state.fuel_l, can_l)
+		can.durability = litres
+		can.found_in_raid = true
+		if inv.pack.can_fit(can) and inv.pack.add_auto(can):
+			a.state.fuel_l -= litres
+			inv.version += 1
+			a.set_meta("tampered", String(a.get_meta("tampered", "")) + "s")
+			Stimuli.emit(c.global_position, 9.0, "interaction", null)
+			stats["siphoned_l"] = float(stats.get("siphoned_l", 0.0)) + litres
+	var spite := float(p.get("aggression", 50.0)) * 0.01 * (1.0 - float(p.get("discipline", 50.0)) * 0.01)
+	if spite >= float(cfg.get("sabotage_min", 0.35)) and rng.randf() < float(cfg.get("sabotage_chance", 0.5)):
+		var hit := a.state.max_health() * rng.randf_range(float(cfg.sabotage_damage[0]), float(cfg.sabotage_damage[1]))
+		# Never the last blow: a vandal leaves a broken aircraft, not a destroyed one.
+		hit = minf(hit, maxf(a.state.health - a.state.max_health() * 0.12, 0.0))
+		if hit > 0.0:
+			a.state.damage(hit)
+			a.refresh()
+			a.set_meta("tampered", String(a.get_meta("tampered", "")) + "d")
+			Stimuli.emit(c.global_position, 24.0, "impact", null)
+			stats["sabotaged"] = int(stats.get("sabotaged", 0)) + 1
 
 func _player_using(c: LootContainer) -> bool:
 	var ui = raid.inventory_ui

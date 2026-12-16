@@ -1,0 +1,484 @@
+{
+  "lamp": {
+    "backend": "Material Maker cached + seeded CPU layers",
+    "first_sample": {
+      "after": {
+        "cpu_ms": 0.16875999994576,
+        "draws": 5.0,
+        "fps_median": 409.500409500409,
+        "frames": 100,
+        "gpu_ms": 1.90145999908447,
+        "p95": 3.316,
+        "p99": 3.362,
+        "primitives": 4954.0,
+        "static_bytes": 57586787.0,
+        "texture_bytes": 112989056.0,
+        "video_bytes": 139552320.0,
+        "worst": 3.556
+      },
+      "before": {
+        "cpu_ms": 0.0786600006371737,
+        "draws": 5.0,
+        "fps_median": 1934.23597678917,
+        "frames": 100,
+        "gpu_ms": 0.371789999604225,
+        "p95": 0.813,
+        "p99": 0.846,
+        "primitives": 4954.0,
+        "static_bytes": 57364633.0,
+        "texture_bytes": 106566528.0,
+        "video_bytes": 133129792.0,
+        "worst": 0.869
+      },
+      "bindings": 2,
+      "bounds": "[P: (-0.006243, -0.016248, -0.0846), S: (0.038447, 0.038465, 0.1406)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "lamp-df30bcc27bec",
+    "key": "17bb439d59a8e6d015c70952dc32e8baf23c9bb6cf35867f9ff8c3b20d33c418",
+    "runtime": [
+      "wear"
+    ],
+    "validation": {
+      "engine": {
+        "after": {
+          "cpu_ms": 0.133879999965429,
+          "draws": 5.0,
+          "fps_median": 1006.03621730382,
+          "frames": 100,
+          "gpu_ms": 0.731090000867844,
+          "p95": 1.381,
+          "p99": 1.507,
+          "primitives": 4954.0,
+          "static_bytes": 57957147.0,
+          "texture_bytes": 112989056.0,
+          "video_bytes": 139552320.0,
+          "worst": 1.508
+        },
+        "before": {
+          "cpu_ms": 0.117540000677109,
+          "draws": 5.0,
+          "fps_median": 1457.72594752187,
+          "frames": 100,
+          "gpu_ms": 0.466219996511936,
+          "p95": 0.997,
+          "p99": 1.122,
+          "primitives": 4954.0,
+          "static_bytes": 57764077.0,
+          "texture_bytes": 106566528.0,
+          "video_bytes": 133129792.0,
+          "worst": 1.147
+        },
+        "bindings": 2,
+        "bounds": "[P: (-0.006243, -0.016248, -0.0846), S: (0.038447, 0.038465, 0.1406)]",
+        "device": "Intel(R) Iris(R) Xe Graphics",
+        "geometry_equal": true,
+        "renderer": "forward_plus",
+        "resolution": "(640, 480)"
+      },
+      "import": {
+        "meshes": 5,
+        "wear": {
+          "compressed": false,
+          "format": 4,
+          "height": 1024,
+          "width": 1024
+        }
+      },
+      "maps": {
+        "ao": {
+          "max": 255,
+          "min": 255,
+          "sha256": "561ac18504b5b85872a3c0dbe54169a64731349743692f84f9fd35e0e97fcf02",
+          "std": 0.0
+        },
+        "basecolor": {
+          "max": 60,
+          "min": 42,
+          "sha256": "36cd3ddcb0c5c7923b08765776626d49f3985ba62627f96301950aa6352b2bf1",
+          "std": 2.533
+        },
+        "height": {
+          "max": 167,
+          "min": 89,
+          "sha256": "c13930101d1d03e137faa53ac788328dc08049a6bc61188adb59a765f84cd52d",
+          "std": 7.624
+        },
+        "metallic": {
+          "max": 163,
+          "min": 124,
+          "sha256": "9d2a4755c7c90d81e68fc4d6eec46d045ee461e01b75e883428019295757ab39",
+          "std": 2.973
+        },
+        "normal": {
+          "max": 255,
+          "min": 103,
+          "sha256": "10e0bf86a886bea0d2518c773a06d81e45400e4b3a820ab6d22698806bc0b57f",
+          "std": 60.203
+        },
+        "orm": {
+          "max": 255,
+          "min": 31,
+          "sha256": "f84cfb8998b56dd7af664bca2e400c86e0812dce29c94a02a3bdd6f1c955f7d7",
+          "std": 62.368
+        },
+        "roughness": {
+          "max": 180,
+          "min": 31,
+          "sha256": "0cae0e3a90901bcdd58aecb429319a124f301de46baac31a3f53c9e365b1603e",
+          "std": 17.031
+        },
+        "wear": {
+          "max": 255,
+          "min": 0,
+          "sha256": "11417c3a105b64f3a2b67696ef301eb3863904a7dc0d05a3e3f77339b9959ae5",
+          "std": 28.041
+        }
+      },
+      "preview_delta": {
+        "cpu_ms": 0.0163,
+        "gpu_ms": 0.2649,
+        "texture_bytes": 6422528.0
+      },
+      "runtime_hash": "539ebb72decac9c43799e5bf88f82da531c8813f10a4437c7f02163c66335ad9"
+    },
+    "version": "1.1.0"
+  },
+  "medical_case": {
+    "backend": "Material Maker cached + seeded CPU layers",
+    "first_sample": {
+      "after": {
+        "cpu_ms": 0.105890000648797,
+        "draws": 10.0,
+        "fps_median": 947.867298578199,
+        "frames": 100,
+        "gpu_ms": 0.760149999856949,
+        "p95": 1.958,
+        "p99": 3.113,
+        "primitives": 927.0,
+        "static_bytes": 58265893.0,
+        "texture_bytes": 61150080.0,
+        "video_bytes": 72857408.0,
+        "worst": 3.307
+      },
+      "before": {
+        "cpu_ms": 0.104940000250936,
+        "draws": 10.0,
+        "fps_median": 1602.5641025641,
+        "frames": 100,
+        "gpu_ms": 0.421340000331402,
+        "p95": 1.143,
+        "p99": 1.372,
+        "primitives": 927.0,
+        "static_bytes": 58069027.0,
+        "texture_bytes": 56234880.0,
+        "video_bytes": 67942016.0,
+        "worst": 1.998
+      },
+      "bindings": 2,
+      "bounds": "[P: (-0.285, 0.0, -0.19), S: (0.57, 0.249, 0.409708)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "medical_case-b3484360c082",
+    "key": "34d0ccbc45751d4df2bec873c9294ed473f6d2c22c5637c7d4c455761fa178a6",
+    "runtime": [
+      "basecolor",
+      "normal",
+      "orm"
+    ],
+    "validation": {
+      "engine": {
+        "after": {
+          "cpu_ms": 0.138530000373721,
+          "draws": 10.0,
+          "fps_median": 663.5700066357,
+          "frames": 100,
+          "gpu_ms": 1.14921000003815,
+          "p95": 2.13,
+          "p99": 2.402,
+          "primitives": 927.0,
+          "static_bytes": 58665161.0,
+          "texture_bytes": 61150080.0,
+          "video_bytes": 72857408.0,
+          "worst": 2.647
+        },
+        "before": {
+          "cpu_ms": 0.0887400001659989,
+          "draws": 10.0,
+          "fps_median": 1349.52766531714,
+          "frames": 100,
+          "gpu_ms": 0.498100000321865,
+          "p95": 0.995,
+          "p99": 1.165,
+          "primitives": 927.0,
+          "static_bytes": 58468347.0,
+          "texture_bytes": 56234880.0,
+          "video_bytes": 67942016.0,
+          "worst": 1.284
+        },
+        "bindings": 2,
+        "bounds": "[P: (-0.285, 0.0, -0.19), S: (0.57, 0.249, 0.409708)]",
+        "device": "Intel(R) Iris(R) Xe Graphics",
+        "geometry_equal": true,
+        "renderer": "forward_plus",
+        "resolution": "(640, 480)"
+      },
+      "import": {
+        "basecolor": {
+          "compressed": false,
+          "format": 4,
+          "height": 512,
+          "width": 512
+        },
+        "meshes": 2,
+        "normal": {
+          "compressed": false,
+          "format": 4,
+          "height": 512,
+          "width": 512
+        },
+        "orm": {
+          "compressed": false,
+          "format": 4,
+          "height": 512,
+          "width": 512
+        }
+      },
+      "maps": {
+        "ao": {
+          "max": 255,
+          "min": 255,
+          "sha256": "bc6f12e2abca4a430e60ca586f595a041b1701bc9706b2bd8edd00830082ab55",
+          "std": 0.0
+        },
+        "basecolor": {
+          "max": 201,
+          "min": 154,
+          "sha256": "9b44c7cdf3cea31a5f2f4e783a38766311dd5ea78100763fe57e4c0f9fabc2df",
+          "std": 10.118
+        },
+        "height": {
+          "max": 150,
+          "min": 106,
+          "sha256": "7cb77e02486d4fcc9bf9f248cf31ccaef8c7957959d5dd2a760203e4c64254d1",
+          "std": 4.632
+        },
+        "metallic": {
+          "max": 0,
+          "min": 0,
+          "sha256": "191c4a0fc193ffc3a195e3823fddd109efd883c273c5cb6d29baa22500885747",
+          "std": 0.0
+        },
+        "normal": {
+          "max": 255,
+          "min": 112,
+          "sha256": "81d80eddbf21914230cf7e327f38c9f60a4a2c474e96f2c2acdf111da7aed1ad",
+          "std": 60.157
+        },
+        "orm": {
+          "max": 255,
+          "min": 0,
+          "sha256": "8b7f9320fe2814d95ed336f440d16dbe23b93b191921ab5c9b7803eda2824b8e",
+          "std": 104.654
+        },
+        "roughness": {
+          "max": 179,
+          "min": 38,
+          "sha256": "130b3b50bc81e3d8e1346870a3a7e396c02736a0be405cf0a3fccda7fe90298b",
+          "std": 15.691
+        },
+        "wear": {
+          "max": 255,
+          "min": 0,
+          "sha256": "12f18c12779cedcc0c9971e8530689bbb122d405020062be90b8c4d36be94485",
+          "std": 38.783
+        }
+      },
+      "preview_delta": {
+        "cpu_ms": 0.0498,
+        "gpu_ms": 0.6511,
+        "texture_bytes": 4915200.0
+      },
+      "runtime_hash": "539ebb72decac9c43799e5bf88f82da531c8813f10a4437c7f02163c66335ad9"
+    },
+    "version": "1.1.0"
+  },
+  "rifle_m4_carbine": {
+    "backend": "Material Maker cached + authored atlas wear",
+    "first_sample": {
+      "after": {
+        "cpu_ms": 0.5658100014925,
+        "draws": 25.0,
+        "fps_median": 341.763499658236,
+        "frames": 100,
+        "gpu_ms": 2.69817000746727,
+        "p95": 5.891,
+        "p99": 7.373,
+        "primitives": 25677.0,
+        "static_bytes": 336319676.0,
+        "texture_bytes": 158126976.0,
+        "video_bytes": 222517824.0,
+        "worst": 12.461
+      },
+      "before": {
+        "cpu_ms": 0.618980000913143,
+        "draws": 25.0,
+        "fps_median": 455.373406193078,
+        "frames": 100,
+        "gpu_ms": 1.83709000110626,
+        "p95": 4.576,
+        "p99": 6.182,
+        "primitives": 25677.0,
+        "static_bytes": 336268528.0,
+        "texture_bytes": 145019776.0,
+        "video_bytes": 209410048.0,
+        "worst": 6.358
+      },
+      "bindings": 14,
+      "bounds": "[P: (-0.027957, -0.209069, -0.544995), S: (0.063462, 0.301069, 0.840317)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "inventory_bindings": 14,
+      "renderer": "forward_plus",
+      "resolution": "(1440, 840)"
+    },
+    "job": "rifle_m4_carbine-a9e3f1354098",
+    "key": "cedcf9d48e407d86669141bee3b2ffedabca33f47d96bee22b8d79b01c422bea",
+    "runtime": [
+      "basecolor",
+      "normal",
+      "orm"
+    ],
+    "validation": {
+      "atlas": {
+        "ao_preserved": true,
+        "exposed_metal_pixels": 97744,
+        "negative_normals": 118,
+        "scored_pixels": 70098,
+        "skipped_uv": 17
+      },
+      "engine": {
+        "after": {
+          "cpu_ms": 0.481070000231266,
+          "draws": 25.0,
+          "fps_median": 501.25313283208,
+          "frames": 100,
+          "gpu_ms": 1.54063999772072,
+          "p95": 2.499,
+          "p99": 2.669,
+          "primitives": 25677.0,
+          "static_bytes": 336329708.0,
+          "texture_bytes": 158126976.0,
+          "video_bytes": 222517824.0,
+          "worst": 2.708
+        },
+        "before": {
+          "cpu_ms": 0.473389999270439,
+          "draws": 25.0,
+          "fps_median": 527.148128624143,
+          "frames": 100,
+          "gpu_ms": 1.54596999883652,
+          "p95": 2.43,
+          "p99": 2.604,
+          "primitives": 25677.0,
+          "static_bytes": 336278560.0,
+          "texture_bytes": 145019776.0,
+          "video_bytes": 209410048.0,
+          "worst": 2.706
+        },
+        "bindings": 14,
+        "bounds": "[P: (-0.027957, -0.209069, -0.544995), S: (0.063462, 0.301069, 0.840317)]",
+        "device": "Intel(R) Iris(R) Xe Graphics",
+        "geometry_equal": true,
+        "inventory_bindings": 14,
+        "renderer": "forward_plus",
+        "resolution": "(1440, 840)"
+      },
+      "import": {
+        "basecolor": {
+          "compressed": true,
+          "format": 17,
+          "height": 2048,
+          "width": 2048
+        },
+        "meshes": 14,
+        "normal": {
+          "compressed": true,
+          "format": 21,
+          "height": 2048,
+          "width": 2048
+        },
+        "orm": {
+          "compressed": true,
+          "format": 17,
+          "height": 2048,
+          "width": 2048
+        }
+      },
+      "maps": {
+        "ao": {
+          "max": 255,
+          "min": 1,
+          "sha256": "ffe7aa38d60c28c7d121aa295950d80c5458d2dddb5d15d64e0b5e5de757ced5",
+          "std": 41.31
+        },
+        "basecolor": {
+          "max": 255,
+          "min": 24,
+          "sha256": "db8150c2e1e47219416e2c074945a8ba87b924ffd16cb73e25896d4528a107a0",
+          "std": 28.98
+        },
+        "height": {
+          "max": 132,
+          "min": 89,
+          "sha256": "c8909fe1a86ec2436af90221bbfd1815dbe56ee5f81f80e94bce34f42a8e653b",
+          "std": 2.248
+        },
+        "metallic": {
+          "max": 255,
+          "min": 0,
+          "sha256": "677edcae9ff5dd8e2cb77d96b0d98bea47c185758bbd5330e540e1029edd2597",
+          "std": 51.297
+        },
+        "normal": {
+          "max": 255,
+          "min": 0,
+          "sha256": "dbc7e34103a748ca5dbe51f09f1d79b81521e07840d1caae2affb726861bf2bb",
+          "std": 61.401
+        },
+        "orm": {
+          "max": 255,
+          "min": 0,
+          "sha256": "9373f8578e84c4a74b4b2e5d11f1ee8cfccad92efcc4df25d5fbde90a101a842",
+          "std": 73.801
+        },
+        "roughness": {
+          "max": 240,
+          "min": 41,
+          "sha256": "0fe92a87b3b5470156415876647e7eb4e23048a232bede371a1b6f1869833291",
+          "std": 24.632
+        },
+        "wear": {
+          "max": 255,
+          "min": 0,
+          "sha256": "dd11eb086ceced858e818068642889c59c714ff0febbd0afdf722b15043baa2f",
+          "std": 21.728
+        }
+      },
+      "preview_delta": {
+        "cpu_ms": 0.0077,
+        "gpu_ms": -0.0053,
+        "texture_bytes": 13107200.0
+      },
+      "runtime_hash": "539ebb72decac9c43799e5bf88f82da531c8813f10a4437c7f02163c66335ad9",
+      "woodlands": true
+    },
+    "version": "1.1.0"
+  }
+}

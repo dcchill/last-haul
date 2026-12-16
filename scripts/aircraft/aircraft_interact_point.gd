@@ -29,7 +29,7 @@ func setup(a: Aircraft, spec: Dictionary) -> void:
 func refresh() -> void:
 	# A weapon mount with nothing on it offers nothing.
 	var on := not (kind == "pylon" and not aircraft.state.stores.has(pylon))
-	_area.collision_layer = 1 << 4 if on else 0
+	_area.collision_layer = 1 << 4 if on and not aircraft.has_meta("operation") else 0
 
 func _ground_blocker() -> String:
 	if aircraft.wrecked:

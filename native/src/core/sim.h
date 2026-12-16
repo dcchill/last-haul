@@ -166,6 +166,7 @@ struct Encounter {
 struct SimState {
 	SimConfig cfg;
 	uint64_t raid_seed = 1;
+	bool redline_alert = false;
 	double now = 0.0;
 	Rng rng; // for sim-wide rolls; per-scav rolls derive their own streams
 	std::vector<ScavRecord> records; // index = id - 1

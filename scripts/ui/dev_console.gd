@@ -9,19 +9,24 @@ const MAX_GIVE := 999
 const Spawner = preload("res://scripts/aircraft/aircraft_spawner.gd")
 const USAGE := {
 	"help": "help - list commands",
+	"playevent": "playevent [id] [region] - play a nearby event (default flyover). Also events play. Close console to resume.",
 	"helicopter": "helicopter [kestrel|exit] - pilot a fueled, armed Kestrel or get out after landing. Aliases: heli, helo, aircraft",
 	"helo": "helo redline [count] - pilot a Kestrel with Redline operators nearby",
+	"events": "events list | regions | start <id> [region] | status | inspect <id> | disable/enable <category> | tune <id> <weight> <cooldown> | seed <n> | stop <serial>",
 	"redline": "redline [count] | redline helo | redline both [count] - operators, a hovering Redline Kestrel, or both. 1-8 operators, default 2, first carries a Rook.",
 	"horde": "horde <count> - spawn Drifters ahead of the player (raid only)",
 	"godmode": "godmode [on|off] - take no damage (raid only)",
 	"noclip": "noclip [on|off] - fly through walls; jump rises, crouch sinks (raid only)",
 	"walkspeed": "walkspeed [m/s|reset] - set walk speed; other speeds scale with it (raid only)",
 	"give": "give <item_id> [count] - to inventory first, then stash in the bunker",
+	"give_attachments": "give_attachments - one of every attachment; overflow goes to stash or the ground",
 	"items": "items [filter] - list item ids",
 	"heal": "heal - full health, no bleeding or injuries",
 	"helix_unlock": "helix_unlock - establish every HELIX adaptation",
 	"garage": "garage [list|select <n>|overhaul <n>|refuel <n> <litres>|mod <n> <id>|paint <n> <id>|store|scrap <n>] - the vehicles kept at home (hub or raid); store puts the one you are in away",
 	"vehicle": "vehicle [id|locked|exit|kit|status|fuel <litres>|damage <slot|all> <percent>] - spawn a vehicle ahead and get in (raid only); the rest act on the nearest one",
+	"hangar": "hangar [list|buy [type]|select <n>|repair <n>|refuel <n>|scrap <n>] - the aircraft kept at home; select picks the one deployed with",
+	"airspace": "airspace - developer view of Redline posts, hidden disturbance levels, restrictions and intercepts (raid only)",
 	"bunker": "bunker [materials|recipes|furniture|room|complete|inspect|storage|validate|reset] - construction tools",
 	"clear": "clear - empty the console",
 }
@@ -172,13 +177,24 @@ func run(line: String) -> String:
 		"noclip": return _noclip(args)
 		"walkspeed": return _walkspeed(args)
 		"give": return _give(args)
+		"give_attachments": return _give_attachments(args)
 		"items": return _items(args)
 		"heal": return _heal()
 		"helix_unlock": return _helix_unlock()
 		"vehicle": return _vehicle(args)
 		"helicopter", "heli", "helo", "aircraft": return _helicopter(args)
+		"events", "playevent":
+			if cmd=="playevent":
+				args.insert(0,"play")
+			if is_instance_valid(Game.raid) and is_instance_valid(Game.raid.world_events):
+				return Game.raid.world_events.command(args)
+			return "No active regional director."
 		"redline": return _redline(args)
 		"garage": return _garage(args)
+		"hangar": return _hangar(args)
+		"airspace":
+			var ops := AircraftOps.of(Game.raid) if is_instance_valid(Game.raid) else null
+			return ops.airspace.debug_text() if ops != null and ops.airspace != null else "No aircraft operations on this map."
 		"bunker": return BuildDev.run(args)
 		"clear":
 			_log.clear()
@@ -193,6 +209,30 @@ func _horde(args: PackedStringArray) -> String:
 	var requested := int(args[0])
 	var placed: int = Game.raid.drifters.spawn_debug_horde(requested)
 	return "Spawned %d of %d Drifters." % [placed, requested]
+
+## The aircraft kept at home. Numbers are positions in `hangar list`.
+func _hangar(args: PackedStringArray) -> String:
+	var sub := args[0] if not args.is_empty() else "list"
+	if sub == "list":
+		return AircraftHangar.panel_text()
+	var r := {}
+	if sub == "buy":
+		r = AircraftHangar.buy(Profile, args[1] if args.size() > 1 else "kestrel")
+	else:
+		var n := args[1].to_int() - 1 if args.size() > 1 and args[1].is_valid_int() else -1
+		if n < 0 or n >= Profile.aircraft.size():
+			return "Which aircraft? See hangar list."
+		var uid: String = Profile.aircraft[n].uid
+		match sub:
+			"select": r = AircraftHangar.select(Profile, uid)
+			"repair": r = AircraftHangar.repair(Profile, uid)
+			"refuel": r = AircraftHangar.refuel(Profile, uid)
+			"scrap": r = {"ok": AircraftHangar.scrap(Profile, uid), "reason": "Cannot."}
+			_: return USAGE.hangar
+	if bool(r.get("ok", false)):
+		Profile.save()
+		return "Done. " + String(r.get("note", ""))
+	return String(r.get("reason", "Cannot."))
 
 ## The vehicles kept at home. Numbers are positions in `garage list`.
 func _garage(args: PackedStringArray) -> String:
@@ -347,8 +387,8 @@ func _spawn_player_helo(raid: Raid, p: Player, id: String) -> String:
 		return "Could not take the pilot seat."
 	if hover:
 		Spawner.start_hover(a)
-		return "No level ground nearby. Spawned %s in hover above the trees. W climbs, S descends." % a.def.name
-	return "Spawned %s. Close the console, press K and wait for rotor speed, then hold W to climb." % a.def.name
+		return "No level ground nearby. Spawned %s in hover above the trees. Space climbs, Ctrl descends." % a.def.name
+	return "Spawned %s. Close the console and hold Space: the engine starts, and once the rotor is up to speed Space climbs." % a.def.name
 
 ## Spawns a vehicle a few metres ahead of the player and seats them in it.
 func _vehicle(args: PackedStringArray) -> String:
@@ -473,6 +513,39 @@ func _walkspeed(args: PackedStringArray) -> String:
 	var speed := clampf(args[0].to_float(), 0.1, 50.0)
 	p.dev_speed_scale = speed / normal
 	return "Walk speed %.2f m/s" % speed
+
+func _give_attachments(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		return USAGE.give_attachments
+	var p := _player()
+	if Game.raid != null and p == null:
+		return "No living player to give to."
+	if p == null and Game.main != null and not (Game.main.current != null and Game.main.current.has_method("refresh")):
+		return "Give works in a raid or at the settlement."
+	var ids: Array = ItemDB.stat_config.get("items", {}).keys()
+	ids.sort()
+	var given := 0
+	var dropped := 0
+	var missed := PackedStringArray()
+	for id: String in ids:
+		var s := ItemStack.create(id, 1)
+		if p != null:
+			if not p.loadout.add_auto(s):
+				Game.raid.spawn_loose_item(s, p.global_position)
+				dropped += 1
+		elif not Profile.store_item(s):
+			missed.append(id)
+			continue
+		given += 1
+	if p == null and given > 0:
+		Profile.save()
+		_refresh_screen()
+	var result := "Gave %d of %d attachments." % [given, ids.size()]
+	if dropped > 0:
+		result += " %d dropped at your feet: no room." % dropped
+	if not missed.is_empty():
+		result += " Inventory and stash full; could not fit: " + ", ".join(missed)
+	return result
 
 func _give(args: PackedStringArray) -> String:
 	if args.is_empty() or (args.size() > 1 and not args[1].is_valid_int()):

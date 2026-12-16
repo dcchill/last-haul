@@ -14,6 +14,45 @@ class Pilot extends Player:
 	func apply_damage(_info: DamageInfo) -> void:
 		hits += 1
 
+func test_dodge_and_flares() -> void:
+	var root := Node3D.new()
+	t.add_child(root)
+	var craft := Aircraft.create("kestrel")
+	craft.freeze = true
+	root.add_child(craft)
+	craft.position = Vector3(0, 10, -35)
+	await t.get_tree().physics_frame
+	var eye := Rocket.aim_point(craft) + Vector3.BACK * 35
+	var shot := Rocket.spawn(root, root, eye, Vector3.FORWARD, craft)
+	shot.set_physics_process(false)
+	for i in 45:
+		craft.position.x += 0.5
+		shot._physics_process(1.0 / 60)
+		if shot._done:
+			break
+	t.check(not shot._done and shot.target == null and shot.position.z < craft.position.z, "lateral dodge leaves rocket flying past")
+	shot.free()
+	t.eq(craft.flares_ready(), 3, "full rack")
+	var incoming := Rocket.spawn(root, root, eye, Vector3.FORWARD, craft)
+	t.check(craft.deploy_flare() and incoming.target == null, "flare breaks guidance")
+	incoming._physics_process(0.1)
+	t.check(incoming.direction == Vector3.FORWARD and incoming.target == null, "continues straight")
+	craft._tick_flares(10)
+	var later := Rocket.spawn(root, root, eye, Vector3.FORWARD, craft)
+	t.eq(later.target, craft, "later launch still tracks")
+	t.check(craft.deploy_flare(), "second flare")
+	craft._tick_flares(10)
+	t.check(craft.deploy_flare() and not craft.deploy_flare(), "no fourth flare")
+	craft._tick_flares(39)
+	t.eq(craft.flares_ready(), 0, "empty until sixty seconds")
+	craft._tick_flares(1)
+	t.eq(craft.flares_ready(), 1, "first returns")
+	craft._tick_flares(10)
+	t.eq(craft.flares_ready(), 2, "second returns")
+	craft._tick_flares(10)
+	t.eq(craft.flares_ready(), 3, "third returns")
+	root.free()
+
 func test_lock_and_impact() -> void:
 	var root := Node3D.new()
 	t.add_child(root)
@@ -96,6 +135,9 @@ func test_redline_engagement() -> void:
 		t.eq(operator.weapon_stack.id, Rocket.ITEM, "operator has launcher")
 		t.check(not operator._engage_aircraft(2.0), "ignores unoccupied craft")
 		raid.player.aircraft = craft
+		raid.redline_alert = false
+		t.check(not operator._engage_aircraft(2.0), "neutral pilot is left alone")
+		raid.provoke_redline(raid.player, operator)
 		t.check(operator._engage_aircraft(0.25), "occupied helicopter draws attention")
 		t.eq(operator.weapon_stack.rounds, 1, "waits for lock")
 		operator._engage_aircraft(1.25)

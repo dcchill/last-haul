@@ -124,7 +124,7 @@ func _shoot_round(pylon: String, w: Dictionary) -> void:
 		Sfx.play_at(String(w.get("sound", "shot_lmg")), muzzle, 2.0, 260.0)
 	if _noise_t <= 0.0:
 		_noise_t = NOISE_EVERY_S
-		Stimuli.emit(muzzle, float(a.def.noise.get("gun", 600.0)), "gunshot", _shooter())
+		a.noise.weapon("gun", muzzle, _shooter())
 
 func _fire_rockets() -> String:
 	var st := aircraft.state
@@ -161,7 +161,7 @@ func _launch(pylon: String, w: Dictionary) -> void:
 	rockets_fired += 1
 	a.model.muzzle_flash(pylon)
 	Sfx.play_at(String(w.get("sound", "brute_slam")), muzzle, 4.0, 300.0)
-	Stimuli.emit(muzzle, float(a.def.noise.get("rocket", 700.0)), "gunshot", _shooter())
+	a.noise.weapon("rocket", muzzle, _shooter())
 
 ## Who fired: the pilot when a player flies it, otherwise the aircraft (whose faction speaks).
 func _shooter() -> Node:

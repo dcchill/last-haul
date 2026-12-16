@@ -194,6 +194,8 @@ func open_cargo(anchor: Node3D) -> void:
 
 ## A projectile that struck the body.
 func apply_ballistic(info: DamageInfo) -> void:
+	if has_meta("event_faction") and get_parent() is Raid:
+		get_parent().provoke_redline(info.source,self)
 	var local := to_local(info.point)
 	# Judged before the hit: the round that breaks a pane is stopped by it.
 	_through_glass(local, info)
@@ -604,6 +606,8 @@ func find_exit(id: String, who: CollisionObject3D = null) -> Variant:
 # ------------------------------------------------------------------ physics
 
 func _physics_process(dt: float) -> void:
+	if has_meta("operation"):
+		return
 	# Leaks and lamps carry on while it stands asleep.
 	var idle := sleeping and input == null
 	drive.step_state(dt)

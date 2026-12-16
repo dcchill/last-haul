@@ -9,46 +9,17 @@ const GRAVITY := 9.8
 const MAX_LIFE := 2.5
 const MASK := 1 | (1 << 3) | (1 << 6)
 
-## Tracer cross-section: the core and its glow sleeve, in metres at close range.
-const TRACER_CORE := 0.022
-const TRACER_GLOW := 0.075
-## Minimum on-screen width: cross-section grows with camera distance (m per m)
-## so a distant streak stays a few pixels wide instead of vanishing.
-const TRACER_MIN_ANGLE := 0.0035
 const TRACER_MAX_LEN := 9.0
 
 var _projectiles: Array = []
-var _tracer_mesh: Mesh
-var _tracer_glow: Mesh
+var _tracer_mesh := QuadMesh.new()
 
 func _ready() -> void:
-	var bm := BoxMesh.new()
-	bm.size = Vector3(TRACER_CORE, TRACER_CORE, 1.0)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1.0, 0.93, 0.72, 1.0)
-	m.emission_enabled = true
-	m.emission = Color(1.0, 0.82, 0.45)
-	m.emission_energy_multiplier = 6.0
-	m.disable_fog = true
-	bm.material = m
-	_tracer_mesh = bm
-	# Additive sleeve around the core: reads as a hot glowing streak even
-	# without scene glow, and against bright sky.
-	var gm := BoxMesh.new()
-	gm.size = Vector3(TRACER_GLOW, TRACER_GLOW, 1.0)
-	var g := StandardMaterial3D.new()
-	g.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	g.albedo_color = Color(1.0, 0.6, 0.22, 0.45)
-	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	g.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	g.cull_mode = BaseMaterial3D.CULL_DISABLED
-	g.emission_enabled = true
-	g.emission = Color(1.0, 0.55, 0.2)
-	g.emission_energy_multiplier = 3.0
-	g.disable_fog = true
-	gm.material = g
-	_tracer_glow = gm
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/tracer.gdshader")
+	_tracer_mesh.material = material
+	# The shader expands the local Z segment into a camera-facing ribbon.
+	_tracer_mesh.custom_aabb = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
 
 ## Spawns a projectile. `origin` is the aim point (eye); `visual_from` is the muzzle.
 func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, shooter: Node, visual_from: Vector3, tracer := true, headshot := false, no_damage := false) -> void:
@@ -63,15 +34,9 @@ func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, sh
 		var t := MeshInstance3D.new()
 		t.mesh = _tracer_mesh
 		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# Hidden until the first simulation step places it; an unoriented box
-		# would otherwise render for a frame lying along world Z (sideways).
 		t.visible = false
-		var glow := MeshInstance3D.new()
-		glow.mesh = _tracer_glow
-		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		t.add_child(glow)
+		t.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(t)
-		t.global_transform = _tracer_xform(visual_from, visual_from + dir * 0.05)
 		p.tracer = t
 	_projectiles.append(p)
 
@@ -115,10 +80,13 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		var dir: Vector3 = p.vel.normalized()
 		var col: Object = hit.collider
 		if col is Hitbox:
+			if not p.no_damage and Game.raid and col.actor is Scavenger and col.actor.state != Scavenger.S.DEAD:
+				Game.raid.provoke_redline(p.shooter, col.actor)
 			if is_instance_valid(p.shooter) and Game.raid and not Game.raid.are_hostile(p.shooter, col.actor):
 				excl.append(hit.rid)
 				from = hit.position + dir * 0.01
 				continue
+			_finish_tracer(p, hit.position)
 			_hit_actor(p, col, hit.position, dir)
 			return false
 		var surface: String = col.get_meta("surface", "concrete") if col else "concrete"
@@ -135,41 +103,44 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 			Effects.impact(self, from, dir, surface)
 			excl.append(hit.rid)
 			continue
+		_finish_tracer(p, hit.position)
 		if surface == "metal" and randf() < 0.25:
 			Sfx.play_at("ricochet", hit.position, -6.0, 35.0)
 		return false
 	p.dist += from.distance_to(to)
+	if is_instance_valid(p.tracer):
+		var offset: Vector3 = p.vis_off * maxf(0.0, 1.0 - dt * 12.0)
+		_draw_tracer(p, to + offset)
+		p.vis_off = offset
 	p.pos = to
-	if p.tracer != null and is_instance_valid(p.tracer):
-		var t: MeshInstance3D = p.tracer
-		# Tracer converges from the muzzle offset to the true path.
-		p.vis_off = p.vis_off * maxf(0.0, 1.0 - dt * 12.0)
-		var head: Vector3 = to + p.vis_off
-		var vdir: Vector3 = p.vel.normalized()
-		var length := clampf(p.vel.length() * dt * 2.0, 0.8, TRACER_MAX_LEN)
-		var tail: Vector3 = head - vdir * length
-		# Never extend the streak back past the muzzle: early on it spans
-		# muzzle -> head, so it visibly leaves the barrel along the shot.
-		if (head - p.vis_start).dot(vdir) < length:
-			tail = p.vis_start
-		if head.distance_to(tail) > 0.05:
-			t.global_transform = _tracer_xform(tail, head)
-			t.visible = true
 	return true
 
-## Transform that stretches the unit-length tracer box from tail to head.
-func _tracer_xform(tail: Vector3, head: Vector3) -> Transform3D:
-	var d := head - tail
-	var n := d.normalized()
-	var up := Vector3.UP if absf(n.y) < 0.99 else Vector3.RIGHT
-	# Widen with distance from the camera so far streaks keep a visible width.
-	var w := 1.0
-	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	if cam != null:
-		var far := cam.global_position.distance_to((tail + head) * 0.5)
-		w = maxf(1.0, far * TRACER_MIN_ANGLE / TRACER_CORE)
-	var b := Basis.looking_at(n, up) * Basis.from_scale(Vector3(w, w, d.length()))
-	return Transform3D(b, (tail + head) * 0.5)
+func _draw_tracer(p: Dictionary, head: Vector3) -> void:
+	var t: MeshInstance3D = p.tracer
+	# Follow the visual path into contact, including the last bit of muzzle offset.
+	var previous: Vector3 = p.pos + p.vis_off
+	var tail := head.move_toward(previous, TRACER_MAX_LEN)
+	if not t.visible or head.distance_squared_to(p.vis_start) <= TRACER_MAX_LEN * TRACER_MAX_LEN:
+		tail = p.vis_start
+	var segment := head - tail
+	if segment.length_squared() < 0.0001:
+		t.hide()
+		return
+	var up := Vector3.RIGHT if absf(segment.normalized().y) > 0.99 else Vector3.UP
+	var frame := Basis.looking_at(segment.normalized(), up) * Basis.from_scale(Vector3(1, 1, segment.length()))
+	t.global_transform = Transform3D(frame, (tail + head) * 0.5)
+	t.show()
+
+func _finish_tracer(p: Dictionary, hit: Vector3) -> void:
+	if not is_instance_valid(p.tracer):
+		return
+	# Even a first-tick hit needs a rendered frame at the contact point.
+	var t: MeshInstance3D = p.tracer
+	_draw_tracer(p, hit)
+	p.tracer = null
+	var fade := t.create_tween()
+	fade.tween_method(func(value: float): t.set_instance_shader_parameter("intensity", value), 1.0, 0.0, 0.075)
+	fade.tween_callback(t.queue_free)
 
 func _falloff_mult(p: Dictionary) -> float:
 	var f: Array = p.falloff

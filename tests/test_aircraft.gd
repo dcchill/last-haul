@@ -50,11 +50,13 @@ func _done(r: Rig) -> void:
 ## Climbs with full collective to roughly `agl` metres, then centres the collective.
 func _climb(r: Rig, agl: float) -> void:
 	r.input.collective = 1.0
+	r.input.climb = 1.0
 	var ticks := 0
 	while r.a.flight.agl < agl and ticks < 900:
 		await t.get_tree().physics_frame
 		ticks += 1
 	r.input.collective = 0.0
+	r.input.climb = 0.0
 
 func test_woodlands_spawn() -> void:
 	Profile.new_profile()
@@ -354,6 +356,19 @@ func test_payload_mass() -> void:
 func test_seats() -> void:
 	Profile.new_profile()
 	var r := await _rig()
+	var unoccupied_mass := r.a.mass
+	var riders: Array[Node3D] = []
+	for id in r.a.seat_ids():
+		var rider := Node3D.new()
+		r.add_child(rider)
+		riders.append(rider)
+		t.check(r.a.sit(rider, id), "occupies %s" % id)
+	t.eq(riders.size(), 6, "a full squad fits")
+	t.eq(r.a.free_seat(), "", "no seventh seat")
+	t.check(is_equal_approx(r.a.mass - unoccupied_mass, 6 * Aircraft.OCCUPANT_KG), "six occupants count toward mass")
+	for rider in riders:
+		r.a.stand(rider)
+		rider.queue_free()
 	var p := Player.new()
 	p.setup(Profile.loadout, Profile.character)
 	r.add_child(p)
@@ -406,3 +421,253 @@ func test_persistence() -> void:
 	t.eq(b.state.fuel_l, b.state.fuel_capacity(), "fuel clamped to the tank")
 	t.eq(b.state.rounds("left"), b.state.capacity("left"), "rounds clamped to the pod")
 	_done(r)
+
+# ------------------------------------------------------------------ directional (simple) controls
+
+## A rig flown by direction: the scheme a player gets by default.
+func _simple_rig() -> Rig:
+	var r := await _rig(true)
+	r.input.directional = true
+	r.a.flight.sync_targets()
+	return r
+
+func _ticks(r: Rig, seconds: float, each: Callable = Callable()) -> void:
+	for i in int(seconds * Engine.physics_ticks_per_second):
+		await t.get_tree().physics_frame
+		if each.is_valid():
+			each.call()
+
+func test_mouse_aim() -> void:
+	Profile.new_profile()
+	var r := await _rig()
+	var p := Player.new()
+	p.setup(Profile.loadout, Profile.character)
+	r.add_child(p)
+	p.global_position = Vector3(3, 0.1, -1)
+	await r.tick(0.3)
+	t.check(p.board_aircraft(r.a, "pilot"), "board for mouse steering")
+	r.input = r.a.pilot_input
+	r.input.directional = true
+	_spin_up(r)
+	r.a.global_position.y = 40.0
+	await r.tick(1.0)
+	for simple in [true, false]:
+		r.input.directional = simple
+		p.aircraft_view.third_person = not simple
+		await r.tick(0.3)
+		Input.action_press("aircraft_mouse_aim")
+		await r.tick(0.1)
+		var start := r.input.aim
+		p._aim_motion = Vector2(260, 130) if simple else Vector2(-260, -130)
+		await r.tick(0.1)
+		var goal := r.input.aim
+		t.check(absf(goal.x - start.x) > 0.1 and absf(goal.y - start.y) > 0.05, "mouse changes both axes")
+		await r.tick(2.5)
+		t.check(r.input.aim == goal, "no drift while the nose catches up")
+		t.check((-r.a.global_basis.z).angle_to(r.input.aim_direction()) < deg_to_rad(2), "nose reaches requested direction")
+		if simple:
+			t.check(r.a.flight.ground_speed() < 1.0, "looking down keeps hover")
+		Input.action_release("aircraft_mouse_aim")
+		await r.tick(0.1)
+		t.check(not r.input.aiming, "release returns flight controls")
+	_done(r)
+
+func test_simple_takeoff_hover_and_landing() -> void:
+	var r := await _simple_rig()
+	r.input.climb = 1.0
+	var ticks := 0
+	while r.a.flight.agl < 10.0 and ticks < 900:
+		await t.get_tree().physics_frame
+		ticks += 1
+	t.check(r.a.flight.agl >= 10.0, "Space lifts it off (agl %.1f)" % r.a.flight.agl)
+	t.check(ticks < 6 * 60, "a brisk climb, %.1f s to 10 m" % (ticks / 60.0))
+	r.input.climb = 0.0
+	await r.tick(1.5)
+	var y := r.a.global_position.y
+	await r.tick(4.0)
+	t.check(absf(r.a.global_position.y - y) < 1.0, "releasing Space holds the height (%.2f m)" % (r.a.global_position.y - y))
+	t.check(r.a.flight.ground_speed() < 1.0, "and hovers in place (%.2f m/s)" % r.a.flight.ground_speed())
+	t.check(absf(r.a.flight.pitch()) < deg_to_rad(4.0) and absf(r.a.flight.bank()) < deg_to_rad(4.0), "level in the hover")
+	# Holding descend all the way down sets the skids on gently.
+	r.input.climb = -1.0
+	ticks = 0
+	var fastest := 0.0
+	while not r.a.grounded() and ticks < 1800:
+		await t.get_tree().physics_frame
+		ticks += 1
+		if r.a.flight.agl < 1.5:
+			fastest = maxf(fastest, -r.a.flight.vertical_speed())
+	await r.tick(0.5)
+	t.check(r.a.grounded(), "lands while descend is held")
+	t.eq(r.a.last_landing, "smooth", "touches down smoothly (sink %.2f m/s near the ground)" % fastest)
+	t.eq(r.a.state.health, r.a.state.max_health(), "no damage")
+	r.input.climb = 0.0
+	_done(r)
+
+func test_simple_directional_movement() -> void:
+	var r := await _simple_rig()
+	await _climb(r, 30.0)
+	r.input.climb = 0.0
+	await r.tick(1.0)
+	var y := r.a.global_position.y
+	var heading := r.a.flight.heading()
+	# W: forward, nose down.
+	r.input.move = Vector2(0.0, 1.0)
+	var nose := [0.0]
+	await _ticks(r, 3.0, func(): nose[0] = minf(nose[0], r.a.flight.pitch()))
+	t.check(nose[0] < deg_to_rad(-8.0), "W pitches the nose down (%.1f°)" % rad_to_deg(nose[0]))
+	await r.tick(9.0)
+	var fwd := -r.a.global_basis.z
+	var v := r.a.linear_velocity
+	t.check(r.a.flight.ground_speed() > 30.0, "W flies forward fast, %.1f m/s" % r.a.flight.ground_speed())
+	t.check(Vector2(fwd.x, fwd.z).normalized().dot(Vector2(v.x, v.z).normalized()) > 0.95, "along the nose")
+	t.check(absf(r.a.global_position.y - y) < 6.0, "holds height in cruise (%.1f m)" % (r.a.global_position.y - y))
+	t.check(absf(angle_difference(heading, r.a.flight.heading())) < deg_to_rad(5.0), "keeps its heading with nothing turning it")
+	# Released: slows into a hover at a bounded rate, levelling as it goes.
+	r.input.move = Vector2.ZERO
+	var cruise := r.a.flight.ground_speed()
+	await r.tick(2.0)
+	t.check(r.a.flight.ground_speed() > cruise * 0.6, "keeps its momentum for a moment (%.1f of %.1f m/s)" % [r.a.flight.ground_speed(), cruise])
+	await r.tick(22.0)
+	t.check(r.a.flight.ground_speed() < 2.0, "settles into a hover (%.1f m/s)" % r.a.flight.ground_speed())
+	t.check(absf(r.a.flight.pitch()) < deg_to_rad(4.0), "nose level again")
+	# A and D move sideways at low speed and bank the way they move.
+	r.input.move = Vector2(1.0, 0.0)
+	var bank := [0.0]
+	await _ticks(r, 4.0, func(): bank[0] = maxf(bank[0], r.a.flight.bank()))
+	var right := r.a.global_basis.x
+	t.check(bank[0] > deg_to_rad(6.0), "D banks right (%.1f°)" % rad_to_deg(bank[0]))
+	t.check(r.a.linear_velocity.dot(right) > 6.0, "and moves right (%.1f m/s)" % r.a.linear_velocity.dot(right))
+	# Diagonal, turning and climbing at once, without losing control.
+	r.input.move = Vector2(-0.7, 0.7)
+	r.input.yaw = 1.0
+	r.input.climb = 0.5
+	var y0 := r.a.global_position.y
+	var worst := [0.0]
+	var turn := [0.0, r.a.flight.heading()]
+	await _ticks(r, 4.0, func():
+		worst[0] = maxf(worst[0], maxf(absf(r.a.flight.pitch()), absf(r.a.flight.bank())))
+		turn[0] += angle_difference(turn[1], r.a.flight.heading())
+		turn[1] = r.a.flight.heading())
+	t.check(turn[0] > deg_to_rad(60.0), "E turns the nose right (%.0f°)" % rad_to_deg(turn[0]))
+	t.check(r.a.global_position.y > y0 + 4.0, "climbs while turning")
+	t.check(worst[0] < deg_to_rad(float(r.a.def.flight.assist_tilt_deg[1]) + 3.0), "within the tilt limits (%.1f°)" % rad_to_deg(worst[0]))
+	r.input.move = Vector2.ZERO
+	r.input.yaw = 0.0
+	r.input.climb = 0.0
+	await r.tick(3.0)
+	t.check(r.a.angular_velocity.length() < 0.15, "turning stops when E is released (%.2f rad/s)" % r.a.angular_velocity.length())
+	_done(r)
+
+func test_simple_high_speed_turn() -> void:
+	var r := await _simple_rig()
+	await _climb(r, 40.0)
+	r.input.move = Vector2(0.0, 1.0)
+	await r.tick(10.0)
+	var h0 := r.a.flight.heading()
+	# At speed, D banks into a turn rather than sliding sideways.
+	r.input.move = Vector2(1.0, 1.0).normalized()
+	await r.tick(4.0)
+	var turned := angle_difference(h0, r.a.flight.heading())
+	var fwd := -r.a.global_basis.z
+	var v := r.a.linear_velocity
+	t.check(turned > deg_to_rad(25.0), "banks into a turn at speed (%.0f°)" % rad_to_deg(turned))
+	t.check(Vector2(fwd.x, fwd.z).normalized().dot(Vector2(v.x, v.z).normalized()) > 0.85, "a coordinated turn, not a skid")
+	_done(r)
+
+func test_simple_engine_off_cannot_lift() -> void:
+	var r := await _rig(false, 40.0)
+	r.a.pilot_input = r.input
+	r.input.directional = true
+	r.input.climb = 1.0
+	await r.tick(1.0)
+	t.check(r.a.grounded(), "no lift with the engine off")
+	t.eq(r.a.start_engine(), "", "starts")
+	await r.tick(2.0)
+	t.check(r.a.grounded(), "and none while the rotor spools up")
+	t.eq(r.a.noise.history.filter(func(e): return e.kind == "aircraft_startup").size() >= 1, true, "the start is heard at once")
+	r.input.climb = 0.0
+	_done(r)
+
+# ------------------------------------------------------------------ condition, noise, weather
+
+func test_condition_bands() -> void:
+	var st := AircraftState.new(AircraftDB.get_def(ID), ID)
+	var names := []
+	var powers := []
+	for frac in [1.0, 0.7, 0.4, 0.2, 0.05]:
+		st.health = st.max_health() * frac
+		names.append(st.stage())
+		powers.append(st.power_factor())
+	t.eq(names, [0, 1, 2, 3, 4], "75/50/25/10 % bands")
+	for i in range(1, powers.size()):
+		t.check(powers[i] <= powers[i - 1], "power falls band by band")
+	t.check(st.instability() > 0.0, "a critical airframe shakes")
+	st.health = st.max_health()
+	t.eq(st.instability(), 0.0, "a sound one does not")
+	# A sound airframe never loses its engine, however long it flies or whatever hits it.
+	st.health = st.max_health()
+	for i in 40:
+		st.damage(5.0)
+	t.check(not st.engine_failed, "no failure above the critical band")
+	st.health = st.max_health() * 0.09
+	var failed := false
+	for i in 30:
+		st.damage(30.0)
+		failed = failed or st.engine_failed
+		if st.health <= 0.0:
+			break
+	t.check(failed, "blows to a critical airframe can stop the engine")
+	st.health = 0.0
+	t.eq(st.stage(), AircraftState.DESTROYED_STAGE, "destroyed")
+	t.eq(Array(AircraftDB.problems(AircraftDB.get_def(ID))), [], "the bands validate")
+
+func test_noise_states() -> void:
+	var r := await _rig(false, 60.0)
+	var n := r.a.noise
+	t.eq(n.classify(), "", "silent when parked")
+	r.a.start_engine()
+	await r.tick(0.2)
+	t.eq(n.classify(), "startup", "starting")
+	r.a.flight.rpm = 1.0
+	r.a.state.force_lifecycle(AircraftState.READY)
+	await r.tick(0.2)
+	t.eq(n.classify(), "ground_idle", "idling on the ground")
+	var idle := n.radius_for("ground_idle")
+	n.held_s = 90.0
+	t.check(n.radius_for("ground_idle") > idle, "sitting powered gets louder the longer it goes on")
+	var cfg: Dictionary = r.a.def.noise
+	t.check(float(cfg.states.startup) >= 400.0 and float(cfg.states.startup) <= 600.0, "startup in the 400-600 m band")
+	t.check(float(cfg.states.flight) >= 500.0 and float(cfg.states.flight) <= 800.0, "flight in the 500-800 m band")
+	t.check(float(cfg.states.hover) * float(cfg.sustained.mult) <= 900.0 and float(cfg.states.hover) >= 600.0, "hover in the 600-900 m band")
+	t.check(float(cfg.gun) >= 800.0 and float(cfg.rocket) <= 1200.0, "weapons in the 800-1,200 m band")
+	n.set_weather(1.0, 0.0, 12.0)
+	t.check(n.weather_mult < 1.0 and n.weather_mult >= float(cfg.weather.floor), "rain and wind mask it, within a floor")
+	n.set_weather(0.0, 0.0, 0.0)
+	_spin_up(r)
+	await _climb(r, 8.0)
+	await r.tick(1.0)
+	t.check(n.classify() in ["takeoff", "hover"], "lifting off is heard as such (%s)" % n.classify())
+	var heard := n.history.map(func(e): return String(e.kind))
+	t.check("aircraft_ground_idle" in heard or "aircraft_startup" in heard, "events go out through Stimuli (%s)" % ", ".join(heard))
+	r.a.stop_engine()
+	await r.tick(0.2)
+	t.eq(n.classify(), "shutdown", "winding down is still heard")
+	t.check(n.radius_for("shutdown") < n.radius_for("hover"), "and quieter than flying")
+	_done(r)
+
+func test_weather_effects() -> void:
+	var w := AircraftWeather.new()
+	# Without a thermal world only the raid conditions count.
+	w.update(null, true, 100.0, 1.0)
+	t.eq(w.gust, 0.0, "clear weather adds no turbulence")
+	t.eq(w.icing, 0.0, "and no ice")
+	var cold := AircraftWeather.cfg().cold as Dictionary
+	w.ambient_c = -15.0
+	w.fog = true
+	for i in 600:
+		w._ice(cold, true, 1.0, null)
+	t.check(w.icing > 0.0 and w.icing <= float(cold.icing_max) + 0.0001, "ice builds slowly to a cap (%.3f)" % w.icing)
+	for i in 600:
+		w._ice(cold, false, 1.0, null)
+	t.eq(w.icing, 0.0, "and clears on the ground")

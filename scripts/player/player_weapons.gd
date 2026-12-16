@@ -698,16 +698,12 @@ func _try_fire() -> void:
 		_burst_left = 0
 		Sfx.play("dry_fire", -6.0)
 		_fire_cd = 0.25
-		if reserve_count() > 0 or compatible_carried_ammo().size() > 0:
-			notice.emit("Empty. Reload [R]", "info")
-		else:
-			notice.emit("Out of ammunition for this weapon", "warn")
 		return
 	if stack.jam != "":
 		_burst_left = 0
 		Sfx.play("dry_fire", -6.0)
 		_fire_cd = 0.3
-		notice.emit("%s. Clear it [R]" % String(Reliability.stoppage(stack.jam).get("label", "Jammed")), "warn")
+		notice.emit(String(Reliability.stoppage(stack.jam).get("label", "Jammed")), "warn")
 		return
 	var failed := Reliability.roll(stack, _rel_rng, ItemThermal.ammo_mult(stack.ammo_type, stack.temp_c))
 	if failed != "":
@@ -724,8 +720,7 @@ func force_malfunction(kind: String) -> void:
 	_fire_cd = 0.3
 	Sfx.play("dry_fire", -3.0)
 	_impulse(Vector3(0, -0.08, 0.2), Vector3(-0.25, 0.1, 0.2))
-	var why: String = {"cold": "the cold", "heat": "heat", "dirty": "fouling", "wet": "moisture"}.get(Reliability.main_cause(stack), "wear")
-	notice.emit("%s from %s. Clear it [R]" % [String(Reliability.stoppage(kind).label), why], "danger")
+	notice.emit(String(Reliability.stoppage(kind).label), "warn")
 
 func _start_clear() -> void:
 	var info := Reliability.stoppage(stack.jam)
@@ -780,25 +775,7 @@ func _fire() -> void:
 		elif Game.raid and Game.raid.ballistics:
 			Game.raid.ballistics.fire(origin, d, a, stack.id, player, muzzle_pos, i == 0, shot_effects.headshot, shot_effects.no_damage)
 	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
-	# Recoil: a kick the player must control; most of it recovers.
-	var rv := float(wdef.recoil_v) * (0.8 if aiming else 1.0) * randf_range(0.9, 1.1) * (1.15 if player.crouching == false else 0.85)
-	rv *= float(_eframe.recoil)
-	var rh := float(wdef.recoil_h) * float(_eframe.recoil) * randf_range(-1.0, 1.0)
-	# Part of the kick goes to the physical weapon (a muzzle flip that settles back) and the rest to the
-	# camera, so one shot is never applied twice. Only the camera's share is later recovered.
-	var wshare := float(DPMHandling.data().free_aim.get("recoil_weapon_share", 0.35)) if _free_active else 0.0
-	if wshare > 0.0:
-		var w := TAU * aim.freq
-		aim.kick(Vector2(rh * wshare, rv * wshare) * w * 2.718)
-	player.add_recoil(rv * (1.0 - wshare), rh * (1.0 - wshare))
-	_recoil_accum += rv * (1.0 - wshare) * 0.72
-	_idle_t = 0.0
-	# Viewmodel recoil: a rearward shove into the shoulder, muzzle climb and a
-	# little random roll. Shouldered (ADS) shots stay tighter.
-	var s := clampf(rv / 3.0, 0.3, 2.0)
-	var held := 0.6 if aiming else 1.0
-	_spr_pos_v += Vector3(randf_range(-0.06, 0.06) * s * held, 0.1 * s * held, 0.85 * s * (0.8 if aiming else 1.0))
-	_spr_rot_v += Vector3(1.5 * s * (0.75 if aiming else 1.0), deg_to_rad(rh) * 6.0 * held, randf_range(-0.6, 0.6) * s * held)
+	_apply_shot_recoil()
 	var quiet := bool(wdef.get("suppressed", false))
 	_flash_t = 0.0 if quiet else 0.05
 	var sound := String(wdef.get("sound", wdef.model))
@@ -999,6 +976,24 @@ func _random_in_cone(dir: Vector3, deg: float) -> Vector3:
 	var u := dir.cross(up).normalized()
 	var v := dir.cross(u).normalized()
 	return (dir * cos(ang) + (u * cos(roll) + v * sin(roll)) * sin(ang)).normalized()
+
+func _apply_shot_recoil() -> void:
+	var strength := lerpf(0.60, 0.40, ads_t) * float(_eframe.recoil)
+	var rv := float(wdef.recoil_v) * strength * randf_range(0.9, 1.1) * (1.15 if not player.crouching else 0.85)
+	var rh := float(wdef.recoil_h) * strength * randf_range(-1.0, 1.0)
+	# Part of the kick goes to the physical weapon (a muzzle flip that settles back) and the rest to the
+	# camera, so one shot is never applied twice. Only the camera's share is later recovered.
+	var wshare := float(DPMHandling.data().free_aim.get("recoil_weapon_share", 0.35)) if _free_active else 0.0
+	if wshare > 0.0:
+		var w := TAU * aim.freq
+		aim.kick(Vector2(rh * wshare, rv * wshare) * w * 2.718)
+	player.add_recoil(rv * (1.0 - wshare), rh * (1.0 - wshare))
+	_recoil_accum += rv * (1.0 - wshare) * 0.90
+	_idle_t = 0.0
+	# Free aim already raises the model. Ease out the extra spring tilt as the sights align.
+	var pulse := clampf(rv / 3.0, 0.15, 1.0) * lerpf(1.0, 0.35, ads_t)
+	_impulse(Vector3(randf_range(-0.03, 0.03), 0.05, 0.4) * pulse,
+		Vector3(0.4 * pulse, deg_to_rad(rh) * 3.0, randf_range(-0.25, 0.25) * pulse))
 
 func _recover_recoil(dt: float) -> void:
 	if _recoil_accum <= 0.0 or stack == null:

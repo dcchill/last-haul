@@ -2,6 +2,7 @@ extends Node
 ## Each building has its own short-lived encounter. No shared map alert.
 const Unit := preload("res://scripts/world/whiteout/watch.gd")
 const STAGES := ["Normal","Suspicious","Alert","Containment","Recovery"]
+var incident_until := 0.0
 var stage := 0
 var time := .0
 var cooldown := .0
@@ -138,7 +139,7 @@ func advance(dt: float, occupied: bool) -> void:
 func _physics_process(dt: float) -> void:
 	if not raid.started or raid.finished:
 		return
-	if stage==0 and building.global_position.distance_squared_to(raid.player.global_position)>96*96:
+	if incident_until<=raid.elapsed and stage==0 and building.global_position.distance_squared_to(raid.player.global_position)>96*96:
 		return
 	for unit in units:
 		unit.patrol(dt)
@@ -146,7 +147,7 @@ func _physics_process(dt: float) -> void:
 	if retest<=0:
 		retest = .25
 		local_target = _nearby() if units[0].live() else null
-	advance(dt,is_instance_valid(local_target))
+	advance(dt,is_instance_valid(local_target) or incident_until>raid.elapsed)
 	if stage==3 and cooldown<=0 and units[1].live() and is_instance_valid(local_target) and _eligible(local_target):
 		cooldown = 2.2
 		var harm := DamageInfo.new()

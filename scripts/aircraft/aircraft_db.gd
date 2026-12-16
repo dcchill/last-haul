@@ -11,7 +11,7 @@ const REQUIRED := {
 	"body": ["length", "width", "rotor_radius", "rotor_height"],
 	"fuel": ["item", "type", "capacity_l", "idle_lpm", "hover_lpm", "cruise_lpm", "max_lpm"],
 	"cargo": ["grid", "max_kg"],
-	"health": ["max", "stages"],
+	"health": ["max", "bands"],
 	"flight": ["max_thrust_n", "spool_up_s", "spool_down_s", "ready_rpm", "rate_deg", "assist_tilt_deg", "assist_climb_mps", "drag_area", "ceiling_m"],
 }
 
@@ -73,6 +73,15 @@ static func problems(def: Dictionary) -> PackedStringArray:
 		return out
 	if float(def.mass) <= 0.0:
 		out.append("mass must be positive")
+	var bands: Array = def.health.bands
+	for i in bands.size():
+		var b: Dictionary = bands[i]
+		if not (b.has("above") and b.has("power") and b.has("handling")):
+			out.append("health band %d needs above, power and handling" % i)
+		elif i > 0 and float(b.above) >= float(bands[i - 1].get("above", 1.0)):
+			out.append("health bands must run from best to worst")
+	if not bands.is_empty() and float(bands[-1].get("above", 1.0)) > 0.0:
+		out.append("the last health band must reach 0")
 	var seats: Array = def.seats
 	if seats.is_empty() or not bool(seats[0].get("controls", false)):
 		out.append("the first seat must hold the controls")

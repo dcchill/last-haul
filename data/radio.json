@@ -7,9 +7,16 @@
     "corporate": {"pitch": 1.0, "low": 150, "high": 5500}
   },
   "senders": {
+    "redline": {"name":"REDLINE","faction":"Redline","channel":"VHF / RELAY","profile":"weak","quality":0.69,"spacing":2},
     "overseer": {"name":"OVERSEER", "faction":"Eidolon Security", "channel":"B03 / 146.85", "profile":"synthetic", "quality":0.91, "encrypted":true, "spacing":8}
   },
   "events": {
+    "rl_warn": {"sender": "redline", "priority": 32, "interrupt": false, "cooldown": 12, "ttl": 4, "audio": "res://assets/events/rl_warn.wav", "text": "Survivor, stop there. Keep your distance."},
+    "rl_last": {"sender": "redline", "priority": 32, "interrupt": false, "cooldown": 12, "ttl": 4, "audio": "res://assets/events/rl_last.wav", "text": "Final warning. Back away now."},
+    "rl_inbound": {"sender": "redline", "priority": 85, "interrupt": true, "cooldown": 12, "ttl": 4, "audio": "res://assets/events/rl_inbound.wav", "text": "Flight inbound. Clear the area. Take cover."},
+    "rl_abort": {"sender": "redline", "priority": 32, "interrupt": false, "cooldown": 12, "ttl": 4, "audio": "res://assets/events/rl_abort.wav", "text": "Breaking off. Get the survivors out."},
+    "rl_clear": {"sender": "redline", "priority": 32, "interrupt": false, "cooldown": 12, "ttl": 4, "audio": "res://assets/events/rl_clear.wav", "text": "Recovery team on the ground. Hold the perimeter."},
+    "rl_pass": {"sender": "redline", "priority": 32, "interrupt": false, "cooldown": 12, "ttl": 4, "audio": "res://assets/events/rl_pass.wav", "text": "Redline flight checking in. Crossing the sector."},
     "watch": {"sender":"overseer","priority":50,"cooldown":3600,"audio":"res://assets/audio/field/watch.wav","text":"Unregistered presence. You are being monitored."},
     "perimeter": {"sender":"overseer","priority":80,"interrupt":true,"cooldown":3600,"audio":"res://assets/audio/field/perimeter.wav","text":"Perimeter breached. Security response authorized."},
     "challenge": {"sender":"overseer","priority":80,"interrupt":true,"cooldown":3600,"audio":"res://assets/audio/field/challenge.wav","text":"Hostile intent confirmed. Engaging."},

@@ -261,8 +261,16 @@ void GroupManager::update(SimState &s, Group &g, const RegionGraph &graph, const
 		uint32_t region;
 		const char *why;
 	};
-	Opt opts[8];
+	Opt opts[9];
 	int no = 0;
+	if (s.now < g.opportunity_until && s.region(here) && s.region(g.opportunity) &&
+			s.region(here)->component == s.region(g.opportunity)->component) {
+		const bool assigned = L.faction == s.cfg.factions.index("redline");
+		float value = assigned ? 1.25f - injury * .55f : .34f + .24f * L.pers.n(GREED)
+				+ .23f * L.pers.n(CURIOSITY) + .15f * ammo - .42f * fear - .38f * injury;
+		if (g.opportunity_type == ObjType::SHELTER) value += injury + .45f * fear;
+		opts[no++] = {g.opportunity_type, value, g.opportunity, assigned ? "regional assignment" : "regional opportunity"};
+	}
 	if (intel_threat) opts[no++] = {ObjType::RESPOND, 0.45f + 0.3f * L.pers.n(AGGRESSION) + 0.15f * morale * 0.01f - 0.35f * fear - 0.2f * injury, intel_region, "a teammate reported a hostile"};
 	if (intel_lead) opts[no++] = {ObjType::INSPECT, 0.3f + 0.35f * L.pers.n(CURIOSITY) + 0.1f * L.pers.n(AGGRESSION) - 0.25f * fear - 0.15f * L.pers.n(CAUTION), intel_region, "something worth checking"};
 	// Resupply: the most attractive reachable region with loot, discounted by distance and danger.
@@ -326,6 +334,7 @@ void GroupManager::update(SimState &s, Group &g, const RegionGraph &graph, const
 	g.obj.reason = opts[pick].why;
 	// A leader with persistence sticks with a plan longer.
 	g.next_objective = s.now + s.cfg.groups.objective_s * (6.0f + 10.0f * L.pers.n(PERSISTENCE));
+	if (s.now < g.opportunity_until) g.next_objective = std::min(g.next_objective, g.opportunity_until);
 	if (prev != g.obj.type) {
 		TraceEntry e;
 		e.t = s.now;

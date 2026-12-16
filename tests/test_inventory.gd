@@ -2,6 +2,56 @@ extends RefCounted
 
 var t
 
+func test_nested_storage_tabs() -> void:
+	var panel := InventoryPanel.new()
+	t.add_child(panel)
+	var stash := InvGrid.new(8, 60)
+	var pack := ItemStack.create("bag_frame")
+	var box := ItemStack.create("case_weapon")
+	var bandage := ItemStack.create("med_bandage")
+	pack.contents.add_auto(box)
+	stash.add_auto(pack)
+	panel.setup(Loadout.new(), "raid")
+	panel.set_other(stash, "Storage")
+	t.check(not panel._pages.has(pack.contents), "filled pack starts closed")
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var scroll := panel._right.get_parent() as ScrollContainer
+	scroll.scroll_vertical = 150
+	t.eq(scroll.scroll_vertical, 150, "storage scrolls before opening")
+	for item in [pack, box]:
+		for view in panel._views:
+			if view is GridView and view.grid.contains(item):
+				panel._menu_stack = item
+				panel._menu_view = view
+				panel._on_menu(InventoryPanel.M_OPEN)
+				break
+		t.check(panel._storage_target() == item.contents, "Open selects the new tab")
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+	t.check(panel._storage_target() == box.contents, "selection survives refresh")
+	var tabs := panel._right.get_parent().get_parent() as TabContainer
+	t.eq(tabs.get_tab_count(), 3, "storage, pack and case have separate tabs")
+	t.check(not panel._right.is_visible_in_tree(), "parent grid hidden while browsing case")
+	t.check(panel.loadout.pockets.add_auto(bandage), "bandage starts in pockets")
+	for view in panel._views:
+		if view is GridView and view.grid == panel.loadout.pockets:
+			panel.quick_move(bandage, view)
+	t.check(box.contents.contains(bandage), "quick move targets selected case")
+	panel._take_all()
+	t.check(panel.loadout.holds(bandage) and stash.contains(pack), "take all only empties selected case")
+	tabs.current_tab = 0
+	t.check(panel._storage_target() == stash, "select original storage")
+	await t.get_tree().process_frame
+	t.eq(panel._right.get_parent().scroll_vertical, 150, "storage keeps scroll position")
+	tabs.current_tab = 2
+	panel._close_tab(box, "other")
+	t.check(panel._storage_target() == pack.contents, "closing case returns to pack")
+	stash.remove(pack)
+	await t.get_tree().process_frame
+	t.check(panel._storage_target() == stash, "removed pack no longer accessible")
+	panel.queue_free()
+
 func test_footprint_and_rotation() -> void:
 	var g := InvGrid.new(5, 3)
 	var rifle := ItemStack.create("rifle_rem700") # 5x2

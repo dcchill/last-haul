@@ -7,6 +7,8 @@ static var _decals: Array = []
 static var _hole_tex: Texture2D
 static var _blood_tex: Texture2D
 static var _particle_mesh: Mesh
+static var _spark_mesh: Mesh
+static var _fade := Gradient.new()
 
 const SURFACE := {
 	"concrete": {"color": Color(0.55, 0.54, 0.5), "sound": "impact_concrete", "count": 10, "decal": true},
@@ -40,13 +42,33 @@ static func _tex() -> void:
 			blood.set_pixel(x, y, Color(0.17, 0.03, 0.02).lerp(Color(0.26, 0.09, 0.05), clampf(d * 1.4 - 0.3, 0.0, 1.0)) * Color(1, 1, 1, a * 0.9))
 	_hole_tex = ImageTexture.create_from_image(img)
 	_blood_tex = ImageTexture.create_from_image(blood)
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.025, 0.025, 0.025)
+	_fade.offsets = PackedFloat32Array([0.0, 0.16, 1.0])
+	_fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.78), Color.TRANSPARENT])
+	_particle_mesh = _sprite(false)
+	_spark_mesh = _sprite(true)
+
+static func _sprite(spark: bool) -> Mesh:
+	var texture := GradientTexture2D.new()
+	texture.gradient = Gradient.new()
+	texture.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 32
+	texture.height = 32
 	var m := StandardMaterial3D.new()
+	m.albedo_texture = texture
 	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.9
-	bm.material = m
-	_particle_mesh = bm
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	if spark:
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.material = m
+	return quad
 
 static func impact(parent: Node, pos: Vector3, normal: Vector3, surface: String) -> void:
 	_tex()
@@ -58,23 +80,24 @@ static func impact(parent: Node, pos: Vector3, normal: Vector3, surface: String)
 	p.one_shot = true
 	p.emitting = false
 	p.amount = int(s.count)
-	p.lifetime = 0.7
+	var spark := surface in ["metal", "armor", "glass"]
+	p.lifetime = 0.24 if spark else 0.42
 	p.explosiveness = 0.95
-	p.mesh = _particle_mesh
-	p.direction = Vector3(0, 0, 1)
-	p.spread = 40.0
-	p.initial_velocity_min = 1.5
-	p.initial_velocity_max = 4.5
-	p.gravity = Vector3(0, -9.8, 0)
-	p.scale_amount_min = 0.4
-	p.scale_amount_max = 1.2
-	p.color = s.color
+	p.mesh = _spark_mesh if spark else _particle_mesh
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.direction = normal.normalized()
+	p.spread = 65.0
+	p.initial_velocity_min = 0.35
+	p.initial_velocity_max = 4.5 if spark else 1.25
+	p.gravity = Vector3.DOWN * (9.8 if spark else 1.2)
+	var camera := root.get_viewport().get_camera_3d() if root.is_inside_tree() else null
+	var scale := clampf(camera.global_position.distance_to(pos) / 14.0, 1.0, 3.0) if camera else 1.0
+	p.scale_amount_min = scale * (0.035 if spark else 0.09)
+	p.scale_amount_max = scale * (0.085 if spark else 0.24)
+	p.color = Color(s.color) * (Color(2.2, 2.0, 1.6) if spark else Color(1, 1, 1, 0.65))
+	p.color_ramp = _fade
 	root.add_child(p)
 	p.global_position = pos + normal * 0.02
-	if normal.length() > 0.01:
-		var up := Vector3.UP if absf(normal.normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
-		p.look_at(p.global_position + normal, up)
-		p.rotate_object_local(Vector3.UP, PI)
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 	Sfx.play_at(s.sound, pos, -4.0 if surface != "flesh" else 0.0, 40.0)

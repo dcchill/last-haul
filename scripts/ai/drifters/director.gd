@@ -54,6 +54,9 @@ var _started := false
 var _view_changed := true
 var _last_forward := Vector3.ZERO
 var _last_fov := 0.0
+## Places a helicopter landed, idled or hovered low: [{"pos", "until", "radius"}]. Hordes that
+## run out of leads keep drifting back to them for a while after the noise stops.
+var lures: Array = []
 
 func begin(r: Raid) -> void:
 	raid = r
@@ -70,6 +73,10 @@ func begin(r: Raid) -> void:
 	pop = Pop.new(seed_value,Scavenger.NORMAL_HEALTH*.5)
 	habitat.populate(pop,Raid.POPULATION.get(r.conditions.get("population"),1.0),override_count)
 	encounters = Encounters.new(self)
+	var air: Dictionary = cfg.get("aircraft", {})
+	pop.drive_burst = float(air.get("burst_chance", .7))
+	var gap: Array = air.get("burst_gap", [2.5, 6.0])
+	pop.drive_gap = Vector2(float(gap[0]), float(gap[1]))
 	_ground_query.collision_mask = 1
 	Stimuli.register(self)
 	for n in 6:
@@ -280,9 +287,14 @@ func _decisions() -> void:
 		if g.mode==Pop.Mode.DORMANT:
 			continue
 		if g.mode==Pop.Mode.MIGRATE and (not g.goal.is_finite() or g.center.distance_squared_to(g.goal)<16):
-			habitat.migrate(g,pop.rng)
+			if not _to_lure(g):
+				habitat.migrate(g,pop.rng)
 		if g.mode==Pop.Mode.SEARCH and g.center.distance_to(g.goal)<3:
-			g.redirect(g.last_seen+Vector3.RIGHT.rotated(Vector3.UP,pop.rng.randf()*TAU)*4)
+			var near := _lure_at(g.center)
+			if not near.is_empty():
+				g.redirect(_around(near))
+			else:
+				g.redirect(g.last_seen+Vector3.RIGHT.rotated(Vector3.UP,pop.rng.randf()*TAU)*4)
 		while g.cursor<g.route.size() and g.center.distance_squared_to(g.route[g.cursor])<6.25:
 			g.cursor += 1
 		if g.cursor>=g.route.size():
@@ -293,6 +305,54 @@ func _decisions() -> void:
 		if now>=next_voice.get(-g.id,0.0):
 			next_voice[-g.id] = now+pop.rng.randf_range(2.4,5.7)
 			_chorus(g)
+
+# ------------------------------------------------------------------ aircraft lures
+
+## Marks a place a helicopter is settling, idling or hovering low. Repeated calls from the same
+## spot keep one lure alive; nothing is spawned, only where existing hordes wander changes.
+func lure(point: Vector3, seconds: float, radius: float, _loudness := 0.0) -> void:
+	var air: Dictionary = cfg.get("aircraft", {})
+	var merge := float(air.get("merge_m", 45.0))
+	var until := pop.now+seconds if pop else seconds
+	for l: Dictionary in lures:
+		if (l.pos as Vector3).distance_to(point)<merge:
+			l.until = maxf(float(l.until),until)
+			return
+	lures.append({"pos":point,"until":until,"radius":radius})
+	while lures.size()>int(air.get("lures",8)):
+		lures.pop_front()
+
+## The live lure nearest `at` within `reach_m` metres, or within three of its own radii when
+## no reach is given, or {}.
+func _lure_at(at: Vector3, reach_m := -1.0) -> Dictionary:
+	var best := {}
+	var best_d := INF
+	for l: Dictionary in lures:
+		if float(l.until)<pop.now:
+			continue
+		var d := (l.pos as Vector3).distance_to(at)
+		if d<(reach_m if reach_m>0.0 else float(l.radius)*3.0) and d<best_d:
+			best = l
+			best_d = d
+	return best
+
+func _around(l: Dictionary) -> Vector3:
+	return (l.pos as Vector3)+Vector3.RIGHT.rotated(Vector3.UP,pop.rng.randf()*TAU)*pop.rng.randf_range(4.0,float(l.radius))
+
+## A horde with nothing to chase looks for the nearest recent landing site before wandering on.
+func _to_lure(g: Pop.Horde) -> bool:
+	lures = lures.filter(func(l): return float(l.until)>=pop.now)
+	if lures.is_empty():
+		return false
+	var air: Dictionary = cfg.get("aircraft",{})
+	var near := _lure_at(g.center,float(air.get("lure_pull_m",1400.0)))
+	if near.is_empty():
+		return false
+	if pop.rng.randf()>float(air.get("lure_chance",.8)):
+		return false
+	g.destination = -1
+	g.redirect(_around(near))
+	return true
 
 func _physics_process(dt: float) -> void:
 	if not _started or not raid.started or raid.finished or not raid.player:
@@ -590,6 +650,7 @@ func metrics() -> Dictionary:
 		"initial": pop.id.size(),
 		"dead": pop.dead,
 		"groups": pop.groups.size(),
+		"lures": lures.filter(func(l): return float(l.until)>=pop.now).size(),
 		"lod": _lod_counts,
 		"bodies": proxies.size(),
 		"pool": pool.size()+far_pool.size(),

@@ -12,6 +12,10 @@ const CHASE_MAX := 26.0
 const BOARD_S := 0.6
 ## Free-look returns to the nose at this rate (fraction of the way per second).
 const RETURN_RATE := 5.0
+## When the mouse is the camera (directional flying), the view drifts back behind the nose
+## this long after the last look, and this much more gently.
+const RECENTRE_AFTER_S := 2.2
+const RECENTRE_RATE := 1.4
 
 var player: Player
 var camera := Camera3D.new()
@@ -22,10 +26,12 @@ var _sphere := SphereShape3D.new()
 var _board_from := Transform3D.IDENTITY
 var _board_t := 1.0
 var _chase_yaw := 0.0
+var _aim_lift := 0.0
 var _shake_t := 0.0
 var _last_velocity := Vector3.ZERO
 var _accel := Vector3.ZERO
 var _sway := Vector3.ZERO
+var _idle := 99.0
 
 func _ready() -> void:
 	name = "AircraftView"
@@ -53,6 +59,10 @@ func begin_from(xf: Transform3D) -> void:
 func toggle() -> void:
 	third_person = not third_person
 
+## The player just turned the view; recentring waits.
+func looked() -> void:
+	_idle = 0.0
+
 func zoom(step: float) -> void:
 	distance = clampf(distance + step * 1.6, CHASE_MIN, CHASE_MAX)
 
@@ -66,9 +76,20 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if player.aircraft == null:
 		return
+	_idle += dt
+	var rate := 0.0
 	if not player.free_look:
 		# Back to the nose, smoothly: no snap from wherever the look was left.
-		var k := 1.0 - exp(-RETURN_RATE * dt)
+		rate = RETURN_RATE
+	elif player.piloting() and not player.aircraft.pilot_input.aiming and player.aircraft.pilot_input.directional and _idle > RECENTRE_AFTER_S:
+		# Left alone, the camera settles behind the way the aircraft is flying.
+		var a := player.aircraft
+		if third_person and a.flight.ground_speed() < 4.0:
+			rate = 0.0
+		else:
+			rate = RECENTRE_RATE * clampf((_idle - RECENTRE_AFTER_S) / 1.5, 0.0, 1.0)
+	if rate > 0.0:
+		var k := 1.0 - exp(-rate * dt)
 		player._yaw = lerp_angle(player._yaw, 0.0, k)
 		player._pitch = lerpf(player._pitch, Player.AIR_SEAT_PITCH if not third_person else -0.18, k)
 	_place(dt)
@@ -82,8 +103,14 @@ func _place(dt: float) -> void:
 		var heading := atan2(xf.basis.z.x, xf.basis.z.z)
 		_chase_yaw = lerp_angle(_chase_yaw, heading, 1.0 - exp(-3.5 * dt))
 		var turn := Basis(Vector3.UP, _chase_yaw + player._yaw) * Basis(Vector3.RIGHT, clampf(player._pitch, -1.2, 0.6))
+		var aiming := player.piloting() and a.pilot_input.aiming
+		if aiming:
+			_chase_yaw = heading
+			turn = Basis.looking_at(a.pilot_input.aim_direction())
 		var target := xf.origin + Vector3.UP * 2.4
-		var offset := turn * Vector3(0.0, 0.0, distance)
+		# Clear the rotor while keeping the raised camera inside the collision sweep.
+		_aim_lift = lerpf(_aim_lift, 3.6 if aiming else 0.0, 1.0 - exp(-10.0 * dt))
+		var offset := turn * Vector3(0.0, _aim_lift, distance)
 		var space := player.get_world_3d().direct_space_state
 		_sweep.exclude = [a.get_rid(), player.get_rid()]
 		_sweep.transform = Transform3D(Basis.IDENTITY, target)
@@ -112,8 +139,7 @@ func _vibration(dt: float) -> Vector3:
 		return Vector3.ZERO
 	_shake_t += dt
 	var amp := a.flight.rpm * 0.0012 + (1.0 - a.state.handling_factor()) * 0.01
-	if a.state.stage() >= 3:
-		amp += 0.004
+	amp += a.state.instability() * 0.03
 	if Game.settings.ui_reduce_motion:
 		amp *= 0.5
 	return Vector3(sin(_shake_t * 61.0), sin(_shake_t * 47.0 + 1.3), sin(_shake_t * 53.0 + 2.1)) * amp

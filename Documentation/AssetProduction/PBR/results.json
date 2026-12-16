@@ -1,0 +1,823 @@
+{
+  "glazing": {
+    "assembly": "Ucupaint editable import",
+    "backend": "Material Maker cached + seeded CPU layers",
+    "engine": {
+      "after": {
+        "cpu_ms": 0.227039999961853,
+        "draws": 65.0,
+        "fps_median": 714.285714285714,
+        "frames": 100,
+        "gpu_ms": 1.03455000221729,
+        "p95": 1.863,
+        "p99": 2.106,
+        "primitives": 12482.0,
+        "static_bytes": 57830909.0,
+        "texture_bytes": 59511680.0,
+        "video_bytes": 71872192.0,
+        "worst": 2.209
+      },
+      "before": {
+        "cpu_ms": 0.271160000115633,
+        "draws": 65.0,
+        "fps_median": 552.791597567717,
+        "frames": 100,
+        "gpu_ms": 1.33808000087738,
+        "p95": 3.15,
+        "p99": 3.788,
+        "primitives": 12482.0,
+        "static_bytes": 57626302.0,
+        "texture_bytes": 56234880.0,
+        "video_bytes": 68595264.0,
+        "worst": 4.065
+      },
+      "bindings": 4,
+      "bounds": "[P: (-4.15, 0.014, -4.2), S: (8.3, 3.006, 10.54)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "glazing-13bdb17c83c2",
+    "map_hashes": {
+      "normal": "478f6b0e2b48203a8fb82f922dc8257f383345c07d385fdfaccb7494408eb554",
+      "orm": "18b04725b069cbea929c748fa8b75b475ccb13570ce6c27ebf7ea7ea51cb7260"
+    },
+    "preview_hashes": {
+      "after_neutral": "6001da9a38881de4ce3568ffd75bf2f3809244b3ff60f3371b89ae3f48bd3b56",
+      "after_rake": "acaf56e5b66bd5b7c1a176a0057bedefbadb8d3b2e09d8aa3fdca450ae448e1c",
+      "before_neutral": "8b21aecf3960da46e5c9a0513863e6804ceacdae750c0f1013d3b96e8d19ab7b"
+    },
+    "recipe": "glass",
+    "runtime": [
+      "normal",
+      "orm"
+    ],
+    "shader_and_review_hash": "03ade72d3df8127cc140f6abb2d87fe2199146e8aff49b26b84d3e90fd444b50",
+    "size": 512,
+    "source": "assets/vehicles/kestrel/kestrel.glb",
+    "source_sha256": "3c59f1c0076a01f6efbe508b83ce74be69add6da7217fdc38e37c43317f291c0",
+    "source_uv": [
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          3948.16474609375,
+          4823.29541015625,
+          6878.3011474609375
+        ],
+        "mirrored": 688,
+        "overlap_or_wrap": true,
+        "slot": "Glass",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          4042.891955566406,
+          4288.7685546875,
+          4567.729833984375
+        ],
+        "mirrored": 120,
+        "overlap_or_wrap": true,
+        "slot": "Glass",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          4042.891955566406,
+          4288.7685546875,
+          4567.729833984375
+        ],
+        "mirrored": 120,
+        "overlap_or_wrap": true,
+        "slot": "Glass",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          947.8423828125,
+          1544.3018798828125,
+          17661.869140624996
+        ],
+        "mirrored": 35,
+        "overlap_or_wrap": true,
+        "slot": "Glass",
+        "tangents": false,
+        "uv2": false
+      }
+    ],
+    "static_source_triangles": 14722
+  },
+  "helmet_steel": {
+    "assembly": "Ucupaint editable import",
+    "backend": "Material Maker cached + seeded CPU layers",
+    "engine": {
+      "after": {
+        "cpu_ms": 0.681680000424385,
+        "draws": 3.0,
+        "fps_median": 313.971742543171,
+        "frames": 100,
+        "gpu_ms": 2.67888999938965,
+        "p95": 4.549,
+        "p99": 5.722,
+        "primitives": 2666.0,
+        "static_bytes": 338600340.0,
+        "texture_bytes": 111516032.0,
+        "video_bytes": 165410304.0,
+        "worst": 5.838
+      },
+      "before": {
+        "cpu_ms": 0.627119998931885,
+        "draws": 3.0,
+        "fps_median": 331.455087835598,
+        "frames": 100,
+        "gpu_ms": 2.69515999078751,
+        "p95": 4.983,
+        "p99": 5.457,
+        "primitives": 2666.0,
+        "static_bytes": 337636138.0,
+        "texture_bytes": 109877632.0,
+        "video_bytes": 162330048.0,
+        "worst": 6.03
+      },
+      "bindings": 1,
+      "bounds": "[P: (-0.1185, 0.0, -0.1325), S: (0.237, 0.156457, 0.265)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "dynamic_48": {
+        "cpu_ms": 0.503140000402927,
+        "draws": 3.0,
+        "fps_median": 309.693403530505,
+        "frames": 100,
+        "gpu_ms": 2.85666000843048,
+        "p95": 4.147,
+        "p99": 5.124,
+        "primitives": 32834.0,
+        "static_bytes": 339926248.0,
+        "texture_bytes": 111516032.0,
+        "video_bytes": 166852096.0,
+        "worst": 5.606
+      },
+      "geometry_equal": true,
+      "gpu_budget": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)",
+      "round_trip": "ItemStack JSON, Loadout, InvGrid, inspection",
+      "static_48": {
+        "cpu_ms": 0.490919999778271,
+        "draws": 3.0,
+        "fps_median": 314.366551398931,
+        "frames": 100,
+        "gpu_ms": 2.79937998771667,
+        "p95": 4.03,
+        "p99": 4.176,
+        "primitives": 32834.0,
+        "static_bytes": 339879080.0,
+        "texture_bytes": 111516032.0,
+        "video_bytes": 166852096.0,
+        "worst": 4.299
+      }
+    },
+    "job": "helmet_steel-dc7d91a929b5",
+    "map_hashes": {
+      "wear": "500b5fef90764d0b86667bc66f80e608e0084076b5c799f9e34cb636771adafe"
+    },
+    "preview_hashes": {
+      "after_neutral": "581267d32f10ecb10127596351073a876df8a2d3869dc94919d16d613410256f",
+      "after_rake": "cf9178cbb7ebb55d3f3eae9380516ac803bbcb4c2767aa77b8037149239dc2cf",
+      "before_neutral": "8d5a95f9f5623e35d88638a08a12ac2f644eecb6b8093ffaa52757457c20e7da"
+    },
+    "recipe": "field_paint",
+    "runtime": [
+      "wear"
+    ],
+    "shader_and_review_hash": "03ade72d3df8127cc140f6abb2d87fe2199146e8aff49b26b84d3e90fd444b50",
+    "size": 512,
+    "source": "assets/props/helmet_steel.glb",
+    "source_sha256": "cfd6f82a59fd4278f21715d499a58f4b044a0a8bf39442185fe13dc8d4044796",
+    "source_uv": [
+      {
+        "bounds": [
+          -0.10900000482797623,
+          1.0160000324249268
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          511.99951171875,
+          511.99951171875,
+          512.00048828125
+        ],
+        "mirrored": 12,
+        "overlap_or_wrap": true,
+        "slot": "Gear",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          -0.11699999868869781,
+          1.13100004196167
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          421.5609725952148,
+          482.4096984863281,
+          509.90680541992185
+        ],
+        "mirrored": 102,
+        "overlap_or_wrap": true,
+        "slot": "Gear",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          -0.04281555488705635,
+          1.0736441612243652
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          459.8348861694336,
+          481.1025390625,
+          489.36829986572263
+        ],
+        "mirrored": 6,
+        "overlap_or_wrap": true,
+        "slot": "Gear",
+        "tangents": false,
+        "uv2": false
+      }
+    ],
+    "static_source_triangles": 288
+  },
+  "kestrel": {
+    "assembly": "Ucupaint editable import",
+    "backend": "Material Maker cached + seeded CPU layers",
+    "engine": {
+      "after": {
+        "cpu_ms": 0.347109998166561,
+        "draws": 72.0,
+        "fps_median": 557.724484104852,
+        "frames": 100,
+        "gpu_ms": 1.36618000388145,
+        "p95": 3.655,
+        "p99": 3.985,
+        "primitives": 14102.0,
+        "static_bytes": 58287620.0,
+        "texture_bytes": 75502464.0,
+        "video_bytes": 94154304.0,
+        "worst": 4.15
+      },
+      "before": {
+        "cpu_ms": 0.18529000043869,
+        "draws": 72.0,
+        "fps_median": 870.322019147084,
+        "frames": 100,
+        "gpu_ms": 0.849780004024506,
+        "p95": 1.354,
+        "p99": 1.653,
+        "primitives": 14102.0,
+        "static_bytes": 58024238.0,
+        "texture_bytes": 56234880.0,
+        "video_bytes": 68595264.0,
+        "worst": 1.7
+      },
+      "bindings": 6,
+      "bounds": "[P: (-4.15, 0.014, -4.2), S: (8.3, 3.006, 10.54)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "kestrel-31f4eda8391b",
+    "map_hashes": {
+      "basecolor": "64f6bc6b3280b59bf9c48182d683332a6c0dd110c18578a6d85782313d569893",
+      "normal": "302c4e0dc2f7955ced564df0d24944d84a8598cd4df879746d55d375efcb97b6",
+      "orm": "0699e3e1510db9d04c7056b8b46f8705341d3849abfd6fa57193f2bf3ff0942b"
+    },
+    "preview_hashes": {
+      "after_neutral": "7e7760a3af88cacd4a2ee5c51b41b65377e080dccb03eedf6a4bc4a0f0a84409",
+      "after_rake": "554689e0920a7f8da16657a9dabe50ab8c011041c2c48ab1e3cb06c2589555af",
+      "before_neutral": "723c6f326ad965a4c261813dabc990a0c7bab7413e07dbfa99f8e5906ed4c867"
+    },
+    "recipe": "panel_paint",
+    "runtime": [
+      "basecolor",
+      "normal",
+      "orm"
+    ],
+    "shader_and_review_hash": "03ade72d3df8127cc140f6abb2d87fe2199146e8aff49b26b84d3e90fd444b50",
+    "size": 1024,
+    "source": "assets/vehicles/kestrel/kestrel.glb",
+    "source_sha256": "3c59f1c0076a01f6efbe508b83ce74be69add6da7217fdc38e37c43317f291c0",
+    "source_uv": [
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          6629.865283203125,
+          9066.71630859375,
+          52325.08203124999
+        ],
+        "mirrored": 2008,
+        "overlap_or_wrap": true,
+        "slot": "Paint",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          6341.470971679688,
+          9299.45263671875,
+          19879.157421875
+        ],
+        "mirrored": 148,
+        "overlap_or_wrap": true,
+        "slot": "Paint",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          6341.470971679688,
+          9299.45263671875,
+          19879.157421875
+        ],
+        "mirrored": 148,
+        "overlap_or_wrap": true,
+        "slot": "Paint",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          6928.094018554688,
+          10439.36376953125,
+          17914.25
+        ],
+        "mirrored": 508,
+        "overlap_or_wrap": true,
+        "slot": "Paint",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          6014.81982421875,
+          7801.376953125,
+          17239.94619140625
+        ],
+        "mirrored": 896,
+        "overlap_or_wrap": true,
+        "slot": "Paint",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          1620.5030517578125,
+          3080.47607421875,
+          11868.900390624987
+        ],
+        "mirrored": 293,
+        "overlap_or_wrap": true,
+        "slot": "Paint",
+        "tangents": false,
+        "uv2": false
+      }
+    ],
+    "static_source_triangles": 14722
+  },
+  "lamp": {
+    "assembly": "Ucupaint editable import",
+    "backend": "Material Maker cached + seeded CPU layers",
+    "engine": {
+      "after": {
+        "cpu_ms": 0.117950000092387,
+        "draws": 5.0,
+        "fps_median": 762.195121951219,
+        "frames": 100,
+        "gpu_ms": 0.908430000543594,
+        "p95": 1.82,
+        "p99": 2.19,
+        "primitives": 4954.0,
+        "static_bytes": 56815874.0,
+        "texture_bytes": 112989056.0,
+        "video_bytes": 139552320.0,
+        "worst": 2.217
+      },
+      "before": {
+        "cpu_ms": 0.10955000076443,
+        "draws": 5.0,
+        "fps_median": 1366.12021857923,
+        "frames": 100,
+        "gpu_ms": 0.475700000226498,
+        "p95": 0.945,
+        "p99": 1.013,
+        "primitives": 4954.0,
+        "static_bytes": 56602462.0,
+        "texture_bytes": 106566528.0,
+        "video_bytes": 133129792.0,
+        "worst": 1.078
+      },
+      "bindings": 2,
+      "bounds": "[P: (-0.006243, -0.016248, -0.0846), S: (0.038447, 0.038465, 0.1406)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "lamp-f4f09f50bec3",
+    "map_hashes": {
+      "wear": "e43f51c9aafaa1a0a484ce180283ad644883bc95e3f57cf57c221dd330fdb25c"
+    },
+    "preview_hashes": {
+      "after_neutral": "1a7f3368392629f9d2860e19c17073f70b854866c4fe407a0cac519f792b266c",
+      "after_rake": "4b4408abfe4aaef43adc6d830db9bc4422b33f4bcad5aa27ef6251f922c09a5f",
+      "before_neutral": "876d3b23438e5cc733264d37e65da024c50238b3b75e64adacb78a815431ef8b"
+    },
+    "recipe": "anodized_black",
+    "runtime": [
+      "wear"
+    ],
+    "shader_and_review_hash": "03ade72d3df8127cc140f6abb2d87fe2199146e8aff49b26b84d3e90fd444b50",
+    "size": 1024,
+    "source": "assets/weapons/attachments/rail/high_output_flashlight.glb",
+    "source_sha256": "a41543099282658807fc87d45c22ee54fdcb1b1a0a35e639de77ec4414a94be4",
+    "source_uv": [
+      {
+        "bounds": [
+          0.00041911148582585156,
+          0.9995773434638977
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          276.1089324951172,
+          1691.1474609375,
+          1887.1789855957031
+        ],
+        "mirrored": 319,
+        "overlap_or_wrap": false,
+        "slot": "Attachment | Anodized",
+        "tangents": false,
+        "uv2": true
+      },
+      {
+        "bounds": [
+          0.03169906884431839,
+          0.9182732701301575
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          1626.7825561523437,
+          1779.5576782226562,
+          1849.86787109375
+        ],
+        "mirrored": 108,
+        "overlap_or_wrap": false,
+        "slot": "Attachment | Anodized",
+        "tangents": false,
+        "uv2": true
+      }
+    ],
+    "static_source_triangles": 4954
+  },
+  "medical_case": {
+    "assembly": "Ucupaint editable import",
+    "backend": "Material Maker cached + seeded CPU layers",
+    "engine": {
+      "after": {
+        "cpu_ms": 0.215649999678135,
+        "draws": 10.0,
+        "fps_median": 714.285714285714,
+        "frames": 100,
+        "gpu_ms": 0.903449999690056,
+        "p95": 2.152,
+        "p99": 2.754,
+        "primitives": 927.0,
+        "static_bytes": 58269166.0,
+        "texture_bytes": 61150080.0,
+        "video_bytes": 72857408.0,
+        "worst": 3.619
+      },
+      "before": {
+        "cpu_ms": 0.14109999936074,
+        "draws": 10.0,
+        "fps_median": 1402.52454417952,
+        "frames": 100,
+        "gpu_ms": 0.443210000097752,
+        "p95": 1.25,
+        "p99": 2.106,
+        "primitives": 927.0,
+        "static_bytes": 58072300.0,
+        "texture_bytes": 56234880.0,
+        "video_bytes": 67942016.0,
+        "worst": 2.895
+      },
+      "bindings": 2,
+      "bounds": "[P: (-0.285, 0.0, -0.19), S: (0.57, 0.249, 0.409708)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "medical_case-7f05156a4bf9",
+    "map_hashes": {
+      "basecolor": "519c30996451e0d092646b8eccb102ae95e0550d54291d18f193539c55be5cbd",
+      "normal": "1ccb9731b1335595bb56581c7b1c22cc5d836c86c837a8542b86bd5e22a7ebd1",
+      "orm": "9808da00e8d26b4f8eb8d64705aa354e0aaceafee58e085f0bd44b5fdfedab36"
+    },
+    "preview_hashes": {
+      "after_neutral": "88387a9f933bb5dfed037f1c1704de793398b290e99f114e31a88ccd1880f7a2",
+      "after_rake": "1a13aa15f5d984153231fa1658d8cf30f867cd0943daca3f60c1cba088f12bb2",
+      "before_neutral": "91621261bc0d98e1a59d617b88103a2d0960c2b0aa5eb2961c56e9fe0060149f"
+    },
+    "recipe": "medical",
+    "runtime": [
+      "basecolor",
+      "normal",
+      "orm"
+    ],
+    "shader_and_review_hash": "03ade72d3df8127cc140f6abb2d87fe2199146e8aff49b26b84d3e90fd444b50",
+    "size": 512,
+    "source": "assets/props/medical_case.glb",
+    "source_sha256": "6c66e788eff160743999eb73fab1e2da7609f9cfb442fb462aa858f11bc42ea1",
+    "source_uv": [
+      {
+        "bounds": [
+          -0.2800000011920929,
+          1.159999966621399
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          389.0362243652344,
+          452.71673583984375,
+          512.0000610351562
+        ],
+        "mirrored": 99,
+        "overlap_or_wrap": true,
+        "slot": "plastic_white",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          -0.3400000333786011,
+          1.340000033378601
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          389.0356750488281,
+          430.5391540527344,
+          512.001254272461
+        ],
+        "mirrored": 22,
+        "overlap_or_wrap": true,
+        "slot": "plastic_white",
+        "tangents": false,
+        "uv2": false
+      }
+    ],
+    "static_source_triangles": 939
+  },
+  "rig_hunter": {
+    "assembly": "Ucupaint editable import",
+    "backend": "Material Maker cached + seeded CPU layers",
+    "engine": {
+      "after": {
+        "cpu_ms": 0.159509999528527,
+        "draws": 3.0,
+        "fps_median": 925.069380203515,
+        "frames": 100,
+        "gpu_ms": 0.73101999938488,
+        "p95": 1.848,
+        "p99": 2.41,
+        "primitives": 1816.0,
+        "static_bytes": 57411784.0,
+        "texture_bytes": 58430336.0,
+        "video_bytes": 70205568.0,
+        "worst": 3.176
+      },
+      "before": {
+        "cpu_ms": 0.0988600002229214,
+        "draws": 3.0,
+        "fps_median": 1584.78605388273,
+        "frames": 100,
+        "gpu_ms": 0.384870000481606,
+        "p95": 0.962,
+        "p99": 1.457,
+        "primitives": 1816.0,
+        "static_bytes": 57232660.0,
+        "texture_bytes": 56791936.0,
+        "video_bytes": 68567040.0,
+        "worst": 1.612
+      },
+      "bindings": 1,
+      "bounds": "[P: (-0.229529, 0.0, -0.203734), S: (0.459057, 0.18794, 0.407467)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "rig_hunter-41b7adf689d0",
+    "map_hashes": {
+      "orm": "8f70c477749073324f1301b5f8e70283f3b4f02f0ab7017522195894b07472e7"
+    },
+    "preview_hashes": {
+      "after_neutral": "8238c1c89b1852ab9f694313fdbf0c6c3b631783f0c09b11f64c8214f42628fb",
+      "after_rake": "6efecc5009ff6a6256e021939d2917482aabd94c84a4afd05839fc15fc19bb14",
+      "before_neutral": "f72efe8a2b370fcdfad68bf44719bb270452235958699aae1a02390720c71071"
+    },
+    "recipe": "canvas",
+    "runtime": [
+      "orm"
+    ],
+    "shader_and_review_hash": "03ade72d3df8127cc140f6abb2d87fe2199146e8aff49b26b84d3e90fd444b50",
+    "size": 512,
+    "source": "assets/props/rig_hunter.glb",
+    "source_sha256": "8425a998f8f346a589ee0c9adf70bbfb52fcd781a3eb4b2ee3b4ce397c675f02",
+    "source_uv": [
+      {
+        "bounds": [
+          -3.7928571701049805,
+          3.3316190242767334
+        ],
+        "collapsed": 56,
+        "density_px_m": [
+          0.0,
+          1817.1879272460938,
+          2301.2779296875
+        ],
+        "mirrored": 518,
+        "overlap_or_wrap": true,
+        "slot": "Tex_Cloth",
+        "tangents": false,
+        "uv2": false
+      }
+    ],
+    "static_source_triangles": 1816
+  },
+  "roadblock": {
+    "assembly": "Ucupaint editable import",
+    "backend": "Material Maker cached + seeded CPU layers",
+    "engine": {
+      "after": {
+        "cpu_ms": 0.20451000019908,
+        "draws": 7.0,
+        "fps_median": 670.690811535882,
+        "frames": 100,
+        "gpu_ms": 1.05972999691963,
+        "p95": 2.889,
+        "p99": 4.11,
+        "primitives": 286.0,
+        "static_bytes": 58424078.0,
+        "texture_bytes": 75502464.0,
+        "video_bytes": 93462400.0,
+        "worst": 4.524
+      },
+      "before": {
+        "cpu_ms": 0.164349999576807,
+        "draws": 7.0,
+        "fps_median": 1225.49019607843,
+        "frames": 100,
+        "gpu_ms": 0.486489999890327,
+        "p95": 1.713,
+        "p99": 2.432,
+        "primitives": 286.0,
+        "static_bytes": 58026880.0,
+        "texture_bytes": 56234880.0,
+        "video_bytes": 67902784.0,
+        "worst": 3.999
+      },
+      "bindings": 3,
+      "bounds": "[P: (-0.65, 0.0, -0.56), S: (1.325362, 1.029687, 1.13291)]",
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "geometry_equal": true,
+      "renderer": "forward_plus",
+      "resolution": "(640, 480)"
+    },
+    "job": "roadblock-eaf8d575f6ca",
+    "map_hashes": {
+      "basecolor": "be45143b2205442f89d55f7d7982f121c8922896fadc2afde60d1d9b2e6cca0f",
+      "normal": "68664e1f7cc7909ae93d269a80d4f3c236b45bca6885e3b8d22659ac6ca7364d",
+      "orm": "96e8722f22f97da769a68dc811f50c57e40d8a8d7e3937c56a09d3145e73a011"
+    },
+    "preview_hashes": {
+      "after_neutral": "853f5b4dc8adb40ea5eaf323f2116928abed343e8482761fede55a61e1a36c47",
+      "after_rake": "0d89da68899dfd6469ed12cc44c48f62a1124aa154c6965eff0b5412e1b9a97e",
+      "before_neutral": "d58800ef9c1184008fb7e7daef69c76ead3f03f06461fac4f49e118ec7000b08"
+    },
+    "recipe": "weathered",
+    "runtime": [
+      "basecolor",
+      "normal",
+      "orm"
+    ],
+    "shader_and_review_hash": "03ade72d3df8127cc140f6abb2d87fe2199146e8aff49b26b84d3e90fd444b50",
+    "size": 1024,
+    "source": "assets/props/concrete_roadblock.glb",
+    "source_sha256": "3265c95758dbd72fb0fa5dd9f7fe33e49126519dfe4e611c1a9b06c0d872d307",
+    "source_uv": [
+      {
+        "bounds": [
+          -0.6338679194450378,
+          1.5572803020477295
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          778.072265625,
+          900.7955932617188,
+          1024.000244140625
+        ],
+        "mirrored": 60,
+        "overlap_or_wrap": true,
+        "slot": "concrete_dark",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          -0.6000000238418579,
+          1.4199999570846558
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          904.8756713867188,
+          1023.9999389648438,
+          1023.9999389648438
+        ],
+        "mirrored": 10,
+        "overlap_or_wrap": true,
+        "slot": "concrete",
+        "tangents": false,
+        "uv2": false
+      },
+      {
+        "bounds": [
+          -0.47999998927116394,
+          1.3799999952316284
+        ],
+        "collapsed": 0,
+        "density_px_m": [
+          778.0714111328125,
+          861.0779418945312,
+          1024.0
+        ],
+        "mirrored": 22,
+        "overlap_or_wrap": true,
+        "slot": "concrete_panel",
+        "tangents": false,
+        "uv2": false
+      }
+    ],
+    "static_source_triangles": 298
+  }
+}

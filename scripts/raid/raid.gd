@@ -49,6 +49,8 @@ var spawned_vehicles: Array[Vehicle] = []
 var extracted_vehicle: Vehicle = null
 var elapsed := 0.0
 var infected: Array = []
+var world_events: Node
+var redline_alert := false
 var drifters: Node
 var scavengers: Array[Scavenger] = []
 ## The native scav simulation (scripts/ai/scav/), made when the first ordinary scav spawns.
@@ -186,7 +188,7 @@ func _ready() -> void:
 		dbg.raid = self
 		add_child(dbg)
 	if zone is ZoneWoodlands:
-		# Drifter movement samples the streamed terrain here.
+		routes.terrain = zone.terrain
 		await _insert()
 		return
 	await _stage(LOAD_NAV, "Mapping routes")
@@ -448,6 +450,10 @@ func _insert() -> void:
 	infection_start = Profile.infection.duplicate()
 	health_start = Profile.health
 	started = true
+	if conditions.get("world_events", not headless_test) and conditions.get("zone") in ["woodlands","everglades","whiteout"] and conditions.get("population") != "none" and not conditions.get("whiteout_clear",false):
+		world_events = preload("res://scripts/events/director.gd").new()
+		add_child(world_events)
+		world_events.begin(self)
 	ready_to_play.emit()
 
 ## Found vehicles stand on the maps that have sites for them, and the player's own waits by
@@ -602,6 +608,7 @@ func _scav_director() -> ScavDirector:
 			scav_director = ScavDirector.new()
 			add_child(scav_director)
 			scav_director.begin(self)
+			scav_director.sim.set_redline_alert(redline_alert)
 	return scav_director
 
 ## Removes every scav body and, with the native simulation, every scav record: a test or
@@ -634,6 +641,8 @@ func _on_navmesh(spawn: Dictionary) -> Dictionary:
 func is_valid_combatant(actor: Object) -> bool:
 	if actor == null or not is_instance_valid(actor):
 		return false
+	if actor.has_meta("event_faction") and actor.has_method("live"):
+		return actor.live()
 	if actor is Player:
 		return not actor.dead
 	if actor is Infected:
@@ -644,11 +653,21 @@ func is_valid_combatant(actor: Object) -> bool:
 		return not actor.wrecked and _faction(actor) != ""
 	return false
 
+func provoke_redline(attacker: Object, victim: Object) -> void:
+	if redline_alert or not is_instance_valid(attacker) or not is_instance_valid(victim):
+		return
+	if _faction(attacker) == "player" and _faction(victim) == Redline.FACTION:
+		redline_alert = true
+		if scav_director:
+			scav_director.sim.set_redline_alert(true)
+
 func are_hostile(a: Object, b: Object) -> bool:
 	if a == null or b == null or a == b or not is_instance_valid(a) or not is_instance_valid(b):
 		return false
 	var ag := _faction(a)
 	var bg := _faction(b)
+	if "player" in [ag,bg] and Redline.FACTION in [ag,bg]:
+		return redline_alert
 	if ag == "" or bg == "":
 		return false
 	# The native faction table decides between the factions it knows.
@@ -671,11 +690,15 @@ func hostile_targets_for(actor: Object) -> Array[Node3D]:
 	return out
 
 func actor_eye_pos(actor: Node3D) -> Vector3:
+	if actor.has_meta("event_faction") and actor.has_method("live"):
+		return actor.global_position
 	if actor.has_method("eye_pos"):
 		return actor.call("eye_pos")
 	return actor.global_position + Vector3.UP * 1.4
 
 func _faction(actor: Object) -> String:
+	if actor.has_meta("event_faction"):
+		return actor.get_meta("event_faction")
 	if actor is Player:
 		return "player"
 	if actor is Infected:
@@ -745,6 +768,8 @@ func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 	return false
 
 func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
+	if world_events:
+		world_events.trace(e.global_position,"aftermath")
 	if drifters:
 		drifters.encounters.emit_at(e.global_position,16,"corpse",e)
 	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
@@ -922,6 +947,16 @@ func extract(e: ExtractionPoint) -> void:
 	_learn_from_extraction()
 	_finish("extracted", e.display_name)
 
+## Leaving by air: flying an aircraft out over the edge of the operating area. The aircraft
+## goes with the player and comes home in the hangar (AircraftHangar.settle).
+func extract_by_air(a: Aircraft, where: String) -> void:
+	if finished:
+		return
+	set_meta("aircraft_extracted", a)
+	extracted_vehicle = null
+	_learn_from_extraction()
+	_finish("extracted", where)
+
 func _on_player_died() -> void:
 	if finished:
 		return
@@ -950,6 +985,7 @@ func build_result(outcome: String, where: String) -> Dictionary:
 	return {
 		"outcome": outcome,
 		"vehicle": vehicle_result(outcome),
+		"aircraft": AircraftHangar.raid_result(self, outcome),
 		"extract_name": where,
 		"duration": elapsed,
 		"kills": stats.kills.duplicate(),

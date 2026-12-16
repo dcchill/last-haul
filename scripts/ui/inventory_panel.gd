@@ -34,10 +34,14 @@ var _menu: PopupMenu
 var _menu_stack: ItemStack
 var _menu_view: Control
 var _views: Array = []
-## Contents grids of backpacks/rigs lying on the other side, shown as their own grids.
+## Nested storage grids still belong to the external side for transfers.
 var _inner_grids: Array = []
 ## ItemStacks whose contents the player has opened for display.
 var _opened: Array = []
+# A null selection means the original page for that column.
+var _active := {"carried": null, "other": null}
+var _pages := {}
+var _offsets := {}
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -51,6 +55,12 @@ func setup(l: Loadout, mode_: String) -> void:
 	rebuild()
 
 func set_other(g: InvGrid, title: String) -> void:
+	if other_grid != g:
+		_active.other = null
+		if other_grid and other_grid.changed.is_connected(_refresh_soon):
+			other_grid.changed.disconnect(_refresh_soon)
+		if g and not g.changed.is_connected(_refresh_soon):
+			g.changed.connect(_refresh_soon)
 	other_grid = g
 	other_title = title
 	rebuild()
@@ -73,7 +83,7 @@ func _do_refresh() -> void:
 		_update_summary()
 		return
 	# Rebuild when the displayed grids or their column changed (opened/moved/removed
-	# bags, filled bags appearing on the other side), not only carried grid count.
+	# bags), even when the number of carried grids is unchanged.
 	var want := {}
 	for entry in _display_model():
 		want[entry.grid] = entry.side
@@ -97,15 +107,48 @@ func _do_refresh() -> void:
 
 const HINT := "Point at an item to examine it.\n\nDrag: move\nR: rotate while dragging\nShift+drag: split\nCtrl+click: send across\nRight click: commands, open bags"
 ## Window holding one scrolling column.
-func _column(parent: Control, title: String, width: float, expand := false) -> VBoxContainer:
+func _column(parent: Control, title: String, width: float, side := "", model := []) -> VBoxContainer:
 	var win := UITheme.section(parent, title, Vector2(width, 0))
 	var p := win.get_parent() as Control
 	var heading:Label = win.get_node("Title")
 	heading.add_theme_font_size_override("font_size",26)
 	heading.tooltip_text=title
 	heading.mouse_filter=MOUSE_FILTER_PASS
-	if expand:
-		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if side == "":
+		return _scroll_page(win)
+	var bags := model.filter(func(e): return e.side == side and e.stack != null)
+	if bags.is_empty():
+		_active[side] = null
+		_pages[side] = _scroll_page(win)
+		return _pages[side]
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.clip_tabs = true
+	tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	win.add_child(tabs)
+	_pages[side] = _scroll_page(tabs)
+	tabs.set_tab_title(0, "Carried" if side == "carried" else "Storage")
+	var selected := 0
+	for entry in bags:
+		var page := _scroll_page(tabs)
+		_pages[entry.grid] = page
+		var index := tabs.get_tab_count() - 1
+		tabs.set_tab_title(index, entry.stack.def().get("short", entry.title))
+		tabs.set_tab_tooltip(index, entry.title)
+		tabs.set_tab_metadata(index, entry.grid)
+		if entry.grid == _active[side]:
+			selected = index
+		page.add_child(UITheme.button("Close", _close_tab.bind(entry.stack, side)))
+	tabs.current_tab = selected
+	_active[side] = tabs.get_tab_metadata(selected)
+	tabs.tab_changed.connect(func(index: int):
+		if not is_instance_valid(_pages.get(side)) or _pages[side].get_parent().get_parent() != tabs:
+			return
+		_active[side] = tabs.get_tab_metadata(index)
+		set_hover(null))
+	return _pages[side]
+
+func _scroll_page(win: Control) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -132,12 +175,6 @@ func _display_model() -> Array:
 		_model_add(out, shown, g, loadout.grid_title(g), "carried", null)
 	if other_grid != null:
 		_model_add(out, shown, other_grid, other_title, "other", null)
-		for stack in other_grid.stacks():
-			if stack.contents == null or stack.contents.is_empty():
-				continue
-			if ItemDB.category(stack.id) not in ["backpack", "rig"]:
-				continue
-			_model_add(out, shown, stack.contents, ItemDB.display_name(stack.id) + " contents", "other", null)
 	# Opened bags, to any depth, inherit the side of the grid that contains them.
 	var i := 0
 	while i < out.size():
@@ -150,6 +187,11 @@ func _display_model() -> Array:
 	return out
 
 func rebuild() -> void:
+	for key in _pages:
+		var sc := _pages[key].get_parent() as ScrollContainer
+		if sc.visible:
+			_offsets[key] = Vector2i(sc.scroll_horizontal, sc.scroll_vertical)
+	_pages.clear()
 	for c in get_children():
 		if c != _menu and c != mod_panel:
 			c.queue_free()
@@ -217,37 +259,35 @@ func rebuild() -> void:
 	var other_width:=mini(need_right,budget-width)
 	if other_grid==null:
 		width = clampi(need_left,265,362)
-	_mid = _column(root, "Carried", width)
+	_mid = _column(root, "Carried", width, "carried", model)
 	for entry in model:
 		if entry.side != "carried":
 			continue
-		_mid.add_child(UITheme.label(UITheme.fit(entry.title, width-46), 17, UITheme.DIM))
-		_mid.add_child(_grid(entry.grid, entry.title))
-		if entry.stack != null:
-			_mid.add_child(_close_button(entry.stack))
+		var page: VBoxContainer = _pages.get(entry.grid, _mid)
+		page.add_child(UITheme.label(UITheme.fit(entry.title, width-46), 17, UITheme.DIM))
+		page.add_child(_grid(entry.grid, entry.title))
 		if entry.grid != other_grid and not (entry.grid in carried):
 			if not entry.grid.changed.is_connected(_refresh_soon):
 				entry.grid.changed.connect(_refresh_soon)
 	# Other side
-	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), other_width if other_grid!=null else 230, false)
+	_right = _column(root, other_title if other_grid != null else ("Ground" if mode == "raid" else "Storage"), other_width if other_grid!=null else 230, "other", model)
 	if other_grid == null and mode == "hub":
 		(_right.get_parent().get_parent().get_parent() as Control).hide()
 	_limit = null
 	if other_grid != null and other_grid.max_weight > 0.0:
 		_limit = UITheme.label("", 13, UITheme.DIM)
 		_right.add_child(_limit)
-	if other_grid != null and mode == "raid":
-		var take := UITheme.button("Take all", _take_all)
-		take.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		_right.add_child(take)
 	for entry in model:
 		if entry.side != "other":
 			continue
-		var grid_info := "%d × %d   /   %s" % [entry.grid.width,entry.grid.height,entry.title]
-		_right.add_child(UITheme.label(UITheme.fit(grid_info,other_width-46),17,UITheme.DIM))
-		_right.add_child(_grid(entry.grid, entry.title))
-		if entry.stack != null:
-			_right.add_child(_close_button(entry.stack))
+		var page: VBoxContainer = _pages.get(entry.grid, _right)
+		if mode == "raid":
+			var take := UITheme.button("Take all", _take_all)
+			take.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			page.add_child(take)
+		var grid_info := "%d \u00d7 %d   /   %s" % [entry.grid.width,entry.grid.height,entry.title]
+		page.add_child(UITheme.label(UITheme.fit(grid_info,other_width-46),17,UITheme.DIM))
+		page.add_child(_grid(entry.grid, entry.title))
 		if entry.grid != other_grid:
 			if not entry.grid.changed.is_connected(_refresh_soon):
 				entry.grid.changed.connect(_refresh_soon)
@@ -265,6 +305,15 @@ func rebuild() -> void:
 		if st.contents != null and displayed.has(st.contents):
 			kept.append(st)
 	_opened = kept
+	for key in _offsets.keys():
+		if not _pages.has(key):
+			_offsets.erase(key)
+			continue
+		var sc := _pages[key].get_parent() as ScrollContainer
+		var offset: Vector2i = _offsets[key]
+		sc.sort_children.connect(func():
+			sc.scroll_horizontal = offset.x
+			sc.scroll_vertical = offset.y, CONNECT_ONE_SHOT)
 	# Examine
 	var ex := UITheme.section(root, "Inspection", Vector2(220, 0))
 	ex.get_node("Title").add_theme_font_size_override("font_size",26)
@@ -322,13 +371,17 @@ func _grid(g: InvGrid, title: String) -> GridView:
 	_views.append(gv)
 	return gv
 
-## Small button that closes an opened bag's grid.
-func _close_button(st: ItemStack) -> Button:
-	var b := UITheme.button("Close", func():
-		_opened.erase(st)
-		call_deferred("rebuild"))
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	return b
+func _close_tab(stack: ItemStack, side: String) -> void:
+	_active[side] = null
+	for parent in _opened:
+		if parent.contents.contains(stack):
+			_active[side] = parent.contents
+			break
+	_opened.erase(stack)
+	rebuild()
+
+func _storage_target() -> InvGrid:
+	return _active.other if _active.other != null else other_grid
 
 ## The command menu: a kit window with a pointer band on the hovered line.
 func _style_menu() -> void:
@@ -386,7 +439,7 @@ func _show_detail() -> void:
 	if _detail == null or not is_instance_valid(_detail) or _last_shown == null:
 		return
 	_detail_name.text = ItemDB.display_name(_last_shown.id)
-	_detail.text = ItemDraw.describe(_last_shown).replace(" · ", "\u00a0· ")
+	_detail.text = ItemDraw.describe(_last_shown).replace(" Â· ", "\u00a0Â· ")
 	_detail.add_theme_color_override("font_color", UITheme.TEXT)
 	if field_os:
 		_detail_name.add_theme_color_override("font_color", Color("efbd75"))
@@ -582,6 +635,7 @@ func _side_of(view: Control) -> String:
 func quick_move(s: ItemStack, view: Control) -> void:
 	if dragging():
 		return
+	var storage := _storage_target()
 	var side := _side_of(view)
 	var ok := false
 	if side == "other":
@@ -593,7 +647,7 @@ func quick_move(s: ItemStack, view: Control) -> void:
 		elif mode == "raid" and Game.raid:
 			Game.raid.on_item_picked(s)
 	else:
-		if other_grid == null:
+		if storage == null:
 			if mode == "raid" and side == "carried":
 				loadout.remove_stack(s)
 				_ground(s)
@@ -602,14 +656,17 @@ func quick_move(s: ItemStack, view: Control) -> void:
 			if side == "slot":
 				var slot_name: String = view.slot
 				loadout.unequip(slot_name)
-				ok = other_grid.add_auto(s)
+				ok = storage.add_auto(s)
 				if not ok:
 					loadout.equip(slot_name, s)
 			else:
-				loadout.remove_stack(s)
-				ok = other_grid.add_auto(s)
+				var src: InvGrid = (view as GridView).grid
+				var entry := src.find_entry(s)
+				if not src.remove(s):
+					return
+				ok = storage.add_auto(s)
 				if not ok:
-					loadout.add_auto(s)
+					src.place(s, entry.pos, entry.rot)
 	UITheme.Design.SOUND.play("transfer" if ok else "reject","Inventory")
 	loadout.changed.emit()
 	_redraw_all()
@@ -617,16 +674,17 @@ func quick_move(s: ItemStack, view: Control) -> void:
 func _take_all() -> void:
 	if valid_target.is_valid() and not valid_target.call():
 		return
-	if other_grid == null:
+	var storage := _storage_target()
+	if storage == null:
 		return
 	var left := 0
-	for s in other_grid.stacks():
-		other_grid.remove(s)
+	for s in storage.stacks():
+		storage.remove(s)
 		if loadout.add_auto(s):
 			if Game.raid:
 				Game.raid.on_item_picked(s)
 		else:
-			other_grid.add_auto(s)
+			storage.add_auto(s)
 			left += 1
 	if left > 0 and Game.raid:
 		Game.raid.notify("No room for %d item(s)" % left, "warn")
@@ -638,18 +696,6 @@ func _take_all() -> void:
 enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN }
 
 var mod_panel: WeaponModPanel = null
-
-## Whether this grid is shown without the player opening it.
-func _auto_shown(g: InvGrid) -> bool:
-	if other_grid != null and g == other_grid:
-		return true
-	if g in loadout.carried_grids():
-		return true
-	if other_grid != null:
-		for stack in other_grid.stacks():
-			if stack.contents == g and not stack.contents.is_empty() and ItemDB.category(stack.id) in ["backpack", "rig"]:
-				return true
-	return false
 
 func accepts_item_click(event: InputEventMouseButton) -> bool:
 	# An embedded popup would swallow the right-button release and leave the
@@ -666,8 +712,8 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu.clear()
 	_menu.add_separator("Command")
 	var d := s.def()
-	if view is GridView and s.contents != null and not _auto_shown(s.contents):
-		_menu.add_item("Close" if s in _opened else "Open", M_OPEN)
+	if view is GridView and s.contents != null and s.contents != other_grid and s.contents not in loadout.carried_grids():
+		_menu.add_item("Open", M_OPEN)
 	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):
 		_menu.add_item("Use", M_USE)
 	if s.max_stack() > 1 and s.count > 1:
@@ -763,10 +809,9 @@ func _on_menu(id: int) -> void:
 				Profile.save()
 				Sfx.ui("ui_buy")
 		M_OPEN:
-			if s in _opened:
-				_opened.erase(s)
-			else:
+			if s not in _opened:
 				_opened.append(s)
+			_active[_side_of(_menu_view)] = s.contents
 			Sfx.ui("ui_click", -12.0)
 			rebuild()
 			return

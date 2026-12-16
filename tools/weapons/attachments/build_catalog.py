@@ -393,16 +393,20 @@ HOST_ORIGIN = {
 }
 # Mounts a fitted part offers to others, in weapon-frame [forward, up, right].
 OFFERS = {
+    "bolt_action/lightweight_skeleton_chassis": {"under": [0.266, -0.059, 0]},
+    "bolt_action/tactical_precision_chassis": {"under": [0.3, -0.053, 0]},
+    "bolt_action/polymer_hunting_stock": {"under": [0.224, -0.049, 0]},
+    "bolt_action/wooden_hunting_stock": {"under": [0.266, -0.043, 0]},
     "ak47/side_scope_mount": {"optic": [0.0, 0.072, 0]},
     "ak47/railed_dust_cover": {"optic": [0.03, 0.055, 0]},
-    "ak47/short_tactical_handguard": {"under": [0.235, -0.035, 0], "side": [0.25, 0.0, -0.022], "cover": [0.24, 0.031, 0]},
-    "ak47/extended_tactical_handguard": {"under": [0.28, -0.036, 0], "side": [0.30, 0.0, -0.022], "cover": [0.27, 0.031, 0]},
+    "ak47/short_tactical_handguard": {"under": [0.25, -0.032, 0], "side": [0.25, 0.0, -0.022], "cover": [0.269, 0.033, 0]},
+    "ak47/extended_tactical_handguard": {"under": [0.28, -0.032, 0], "side": [0.3, 0.0, -0.022], "cover": [0.269, 0.033, 0]},
     "ar_platform/short_lightweight_handguard": {"under": [0.25, -0.023, 0], "side": [0.27, 0.0, -0.024], "cover": [0.24, 0.030, 0], "front": [0.30, 0.030, 0]},
-    "galil/extended_tactical_handguard": {"under": [0.34, -0.036, 0], "side": [0.34, 0.0, -0.031], "cover": [0.30, 0.031, 0]},
-    "smg/short_tactical_handguard": {"under": [0.25, -0.044, 0], "side": [0.25, 0.0, -0.025], "cover": [0.25, 0.033, 0]},
-    "smg/extended_tactical_handguard": {"under": [0.29, -0.044, 0], "side": [0.29, 0.0, -0.025], "cover": [0.27, 0.033, 0]},
-    "vektor_m45/compact_handguard": {"under": [0.23, -0.040, 0], "side": [0.23, 0.0, -0.037], "cover": [0.23, 0.030, 0]},
-    "vektor_m45/extended_handguard": {"under": [0.27, -0.040, 0], "side": [0.27, 0.0, -0.037], "cover": [0.26, 0.030, 0]},
+    "galil/extended_tactical_handguard": {"under": [0.34, -0.027, 0], "side": [0.34, 0.0, -0.031], "cover": [0.3, 0.041, 0]},
+    "smg/short_tactical_handguard": {"under": [0.25, -0.044, 0], "side": [0.25, 0.0, -0.025], "cover": [0.25, 0.045, 0]},
+    "smg/extended_tactical_handguard": {"under": [0.29, -0.044, 0], "side": [0.29, 0.0, -0.025], "cover": [0.26, 0.045, 0]},
+    "vektor_m45/compact_handguard": {"under": [0.23, -0.039, 0], "side": [0.23, 0.0, -0.037], "cover": [0.205, 0.051, 0]},
+    "vektor_m45/extended_handguard": {"under": [0.24, -0.04, 0], "side": [0.27, 0.0, -0.037], "cover": [0.205, 0.051, 0]},
 }
 # Host nodes a fitted part replaces (modular receivers list real node names; single-piece
 # guns use the furniture groups in their weapon JSON).
@@ -477,6 +481,8 @@ def sidecar(row, definition):
         meta["origin"] = r4([o[0] - z, o[1] + y, x])
         # Fitted at an absolute place on its host, whatever mounts the host offers.
         meta["absolute"] = True
+    if lib == "galil/precision_stock":
+        meta["origin"][0] = -0.085
     at = meta["origin"]
     slot = p["slot"]
     marks = meta["markers"]
@@ -527,7 +533,7 @@ HOSTS = {
     "ak47/ak47": _split("stock", "handguard", "grip", "muzzle", "dustcover", glb="ak47_split",
                         mounts={"muzzle_base": [0.505, 0, 0]}),
     "vektor_m45/vektor_m45": _split("stock", "handguard", "muzzle", glb="vektor_m45_split", mounts={
-        "optic": [0.05, 0.052, 0], "muzzle": [0.368, 0, 0], "muzzle_base": [0.328, 0, 0],
+        "optic": [0.05, 0.05, 0], "muzzle": [0.368, 0, 0], "muzzle_base": [0.322, 0, 0],
         "under": [0.23, -0.037, 0], "side": [0.23, -0.006, -0.036]}),
     "rem700/rem700": _split("stock", glb="rem700_split"),
     # The K-45 already has a node per component.
@@ -538,7 +544,7 @@ HOSTS = {
     "ar15/handguard_ris": {"mounts": {"cover": [0.272, 0.036, 0]}},
     "ar15/handguard_slim": {"mounts": {"cover": [0.37, 0.037, 0]}},
     "galil/barrel_long": {"mounts": {"muzzle_base": [0.463, 0, 0]}},
-    "galil/handguard_modern": {"mounts": {"cover": [0.27, 0.031, 0]}},
+    "galil/handguard_modern": {"mounts": {"cover": [0.248, 0.049, 0]}},
 }
 
 

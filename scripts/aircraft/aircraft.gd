@@ -23,11 +23,18 @@ var def: Dictionary = {}
 var state: AircraftState
 var flight: AircraftFlight
 var weapons: AircraftWeapons
+## Everything the world can hear of it, and what the weather does to it.
+var noise: AircraftNoise
+var weather := AircraftWeather.new()
 var model: AircraftModel
 var cargo: InvGrid
 ## Seat id -> the Player or AI pilot node sitting there.
 var occupants: Dictionary = {}
 var pilot_input: AircraftInput = null
+signal flare_deployed
+const FLARE_CAPACITY := 3
+const FLARE_COOLDOWN := 60.0
+var _flare_timers: Array[float] = []
 ## An AI pilot adapter flying this aircraft, or null.
 var ai_pilot: RefCounted = null
 ## "player" when owned by the survivor, "redline" for a Redline airframe, "" when found.
@@ -51,7 +58,6 @@ var _last_velocity := Vector3.ZERO
 var _blow := Vector3.ZERO
 var _was_grounded := true
 var _airborne_vel := Vector3.ZERO
-var _noise_t := 0.0
 var _env_t := 0.0
 var _rotor_t := 0
 var _rotor_hits := 0
@@ -61,6 +67,7 @@ var _burn_t := 0.0
 var _contacts := 0
 var _lifecycle_seen := ""
 var _still := 0.0
+var _warn_t := 0.0
 
 static func create(id: String) -> Aircraft:
 	var d := AircraftDB.get_def(id)
@@ -106,6 +113,7 @@ func _build() -> void:
 		_add_hull(h)
 	flight = AircraftFlight.new(self, def, state)
 	weapons = AircraftWeapons.new(self)
+	noise = AircraftNoise.new(self)
 	model = AircraftModel.new()
 	add_child(model)
 	model.setup(self)
@@ -180,6 +188,25 @@ func exit_blocker() -> String:
 func pilot() -> Node3D:
 	return occupants.get("pilot", null)
 
+func flares_ready() -> int:
+	return FLARE_CAPACITY - _flare_timers.size()
+
+func next_flare_seconds() -> int:
+	return 0 if _flare_timers.is_empty() else ceili(_flare_timers[0])
+
+func deploy_flare() -> bool:
+	if wrecked or flares_ready() == 0:
+		return false
+	_flare_timers.append(FLARE_COOLDOWN)
+	flare_deployed.emit()
+	return true
+
+func _tick_flares(dt: float) -> void:
+	for i in range(_flare_timers.size() - 1, -1, -1):
+		_flare_timers[i] -= dt
+		if _flare_timers[i] <= 0.000001:
+			_flare_timers.remove_at(i)
+
 func seat_ids() -> Array:
 	return (def.seats as Array).map(func(s): return String(s.id))
 
@@ -204,7 +231,7 @@ func has_controls(seat_id: String) -> bool:
 	return bool(seat(seat_id).get("controls", false))
 
 func sit(who: Node3D, seat_id: String) -> bool:
-	if occupants.has(seat_id) or seat(seat_id).is_empty() or wrecked:
+	if has_meta("operation") or occupants.has(seat_id) or seat(seat_id).is_empty() or wrecked:
 		return false
 	occupants[seat_id] = who
 	swing(String(seat(seat_id).get("door", "")))
@@ -280,6 +307,10 @@ func start_engine() -> String:
 	var why := flight.start_engine()
 	if why == "" and is_inside_tree():
 		Sfx.play_at("power_on", global_transform * Vector3(0, 2.2, 0.4), -6.0, 60.0)
+		# The starter and first turns of the rotor are heard at once, wherever the last
+		# noise left the hordes.
+		noise.event("startup")
+	wake()
 	return why
 
 func stop_engine() -> void:
@@ -346,6 +377,8 @@ func take_melee(info: DamageInfo, _attacker: Node3D) -> void:
 func _take(amount: float, cause: String, _source: Node = null) -> void:
 	if amount <= 0.0 or wrecked:
 		return
+	if get_parent() is Raid:
+		get_parent().provoke_redline(_source,self)
 	var was := state.stage()
 	state.damage(amount)
 	if state.stage() > was:
@@ -403,6 +436,7 @@ func destroy(cause: String) -> void:
 		var at := global_transform * Vector3(0, 1.6, 0.2)
 		var survivable := not survivors.is_empty()
 		Explosion.blast(self, at, 7.0 if not survivable else 5.0, 380.0 if not survivable else 110.0, 60.0, self, "aircraft_crash", float(def.noise.get("explosion", 900.0)))
+		noise.event("crash")
 	destroyed.emit(cause)
 
 ## Fire takes part of what was in the hold; the rest stays lootable in the wreck.
@@ -459,6 +493,10 @@ func _sync_environment() -> void:
 		var rain := float(raid.thermal.state.rain)
 		flight.turbulence = clampf(w / 14.0 + rain * 0.5, 0.0, 1.2)
 		state.ambient_c = float(raid.thermal.state.ambient_c)
+	weather.update(raid, flight.engine_on and not flight.grounded, flight.agl, 1.0)
+	flight.weather_gust = weather.gust
+	flight.icing = weather.icing
+	noise.set_weather(weather.rain, weather.snow, weather.wind)
 	var z = raid.zone
 	if z != null:
 		flight.area = z.bounds
@@ -468,31 +506,43 @@ func _sync_environment() -> void:
 		if z.get("terrain") != null and z.terrain.has_method("height_at"):
 			flight.height_sampler = z.terrain.height_at
 
-## How far the aircraft is heard right now, metres.
+## How far the aircraft is heard right now, metres. See AircraftNoise.
 func engine_noise() -> float:
-	var n: Dictionary = def.noise
-	if flight.rpm < 0.05:
-		return 0.0
-	var r := lerpf(0.0, float(n.idle), clampf(flight.rpm / 0.6, 0.0, 1.0))
-	if flight.rpm > 0.6:
-		r = lerpf(float(n.idle), float(n.flight), clampf((flight.rpm - 0.6) / 0.35, 0.0, 1.0))
-	r = lerpf(r, float(n.max), clampf((flight.load_frac - 0.5) / 0.4, 0.0, 1.0))
-	return r * lerpf(1.25, 1.0, state.health_frac())
+	return noise.radius
 
 func _world_tick(dt: float) -> void:
 	_env_t -= dt
 	if _env_t <= 0.0:
 		_env_t = 1.0
 		_sync_environment()
-	_noise_t -= dt
-	if _noise_t <= 0.0 and flight.rpm > 0.1:
-		_noise_t = float(def.noise.get("interval", 2.5))
-		Stimuli.emit(global_position + Vector3.UP * 2.0, engine_noise(), "engine", _noise_source())
+	noise.tick(dt)
+	_warning_tone(dt)
+
+## The cockpit's warning horn: a repeating tone for whoever sits inside while something needs
+## the pilot now (severe damage, a failed engine, the last of the fuel, ice on the rotor).
+func _warning_tone(dt: float) -> void:
+	if occupants.is_empty() or not is_inside_tree():
+		return
+	_warn_t -= dt
+	if _warn_t > 0.0:
+		return
+	var urgent := state.stage() >= 3 or state.engine_failed or (flight.engine_on and state.fuel_frac() < 0.06) or doomed
+	var caution := weather.icing > 0.05 or (flight.engine_on and state.fuel_frac() < 0.15)
+	if not urgent and not caution:
+		return
+	_warn_t = float(def.damage.get("warning_interval_s", 2.4)) * (0.5 if urgent else 1.0)
+	for who in occupants.values():
+		if who is Player and not (who as Player).dead:
+			Sfx.play("extract_beep" if urgent else "relay_click", -12.0 if urgent else -16.0)
+			return
 
 ## Who the noise belongs to: the pilot when there is one, so hostile ears treat it as theirs.
-func _noise_source() -> Node:
+func noise_source() -> Node:
 	var p := pilot()
 	return p if p != null else self
+
+func _noise_source() -> Node:
+	return noise_source()
 
 ## Spinning blades are checked against the world with a few rays in the rotor plane.
 func _rotor_check() -> void:
@@ -616,6 +666,12 @@ func _physics_process(dt: float) -> void:
 	_age += dt
 	if wrecked:
 		_wreck_tick(dt)
+		return
+	if not _flare_timers.is_empty():
+		_tick_flares(dt)
+	if has_meta("operation"):
+		_world_tick(dt)
+		_rotor_check()
 		return
 	if ai_pilot != null:
 		ai_pilot.think(dt)

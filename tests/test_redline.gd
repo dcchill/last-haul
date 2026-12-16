@@ -82,12 +82,13 @@ func test_redline() -> void:
 		t.eq(a.kind, "redline", "identity")
 		t.eq(a.max_hp, 2*scav.max_hp, "double max")
 		t.eq(a.hp, a.max_hp, "full hp")
-		t.check(r.are_hostile(a, scav) and r.are_hostile(a, r.player) and not r.are_hostile(a, ally), "factions")
+		t.check(r.are_hostile(a, scav) and r.are_hostile(a, r.player) == (i > 0) and not r.are_hostile(a, ally), "factions")
 		var gun := a.weapon_stack
 		weapons[gun.id] = true
 		t.check(not gun.def().get("boss_only",false) and gun.rounds > 0, "valid scav pool")
 		var hit := DamageInfo.ballistic(43., 0., a.global_position, Vector3.FORWARD, r.player)
 		a.apply_damage(hit)
+		t.check(r.are_hostile(a,r.player), "aggression remembered")
 		if a is ScavAgent:
 			var director := r.scav_director
 			var id: int = a.record_id

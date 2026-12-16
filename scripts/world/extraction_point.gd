@@ -82,8 +82,6 @@ func _begin_call(p) -> void:
 	_t = 0.0
 	Sfx.play_at("radio_static", global_position + Vector3.UP, 0.0, 40.0)
 	Stimuli.emit(global_position, noise_radius, "machinery", p)
-	if Game.raid:
-		Game.raid.notify("Extraction called at %s. Stay inside the marked zone." % display_name, "good")
 	state_changed.emit()
 
 func interact(p) -> void:

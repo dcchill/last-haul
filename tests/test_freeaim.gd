@@ -139,6 +139,29 @@ func test_input_is_never_delayed() -> void:
 	f.feed(Vector2(3.0, 1.0))
 	t.eq(f.intended, Vector2(3.0, 1.0), "intended aim equals input immediately, only the physical weapon lags")
 
+func test_shot_recoil_keeps_sights_stable() -> void:
+	for ads in [0.0, 1.0]:
+		var pw := PlayerWeapons.new()
+		pw.player = Player.new()
+		pw.stack = ItemStack.create("smg_hornet")
+		pw.wdef = {"recoil_v": 2.0, "recoil_h": 1.0, "recoil_recover": 6.0, "mode": "semi"}
+		pw.ads_t = ads
+		pw._apply_shot_recoil()
+		var rise := rad_to_deg(pw.player._pitch)
+		var peak_pitch := 0.0
+		var peak_back := 0.0
+		for frame in 60:
+			pw._step_springs(Vector3.ZERO, Vector3.ZERO, 1.0 / 60.0)
+			pw._recover_recoil(1.0 / 60.0)
+			peak_pitch = maxf(peak_pitch, rad_to_deg(absf(pw._spr_rot.x)))
+			peak_back = maxf(peak_back, pw._spr_pos.z)
+		t.check(rise > 0.0 and rise < (1.05 if ads else 1.55), "limited camera kick")
+		t.check(peak_pitch < (0.25 if ads else 0.9), "limited extra tilt")
+		t.check(peak_back < (0.004 if ads else 0.015), "limited travel towards camera")
+		t.check(is_equal_approx(rad_to_deg(pw.player._pitch), rise * 0.1), "most vertical kick recovers")
+		pw.player.free()
+		pw.free()
+
 func test_kick_never_moves_intended_and_is_bounded() -> void:
 	var f := _fa()
 	for i in 60:

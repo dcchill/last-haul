@@ -413,13 +413,14 @@ func refresh() -> void:
 	for n: String in stores:
 		(stores[n] as Node3D).visible = fitted.has(n) and not _wrecked
 	_apply_paint()
-	var stage := st.stage()
+	# Smoke thickens and darkens band by band; flames show once the airframe is critical.
+	var stage := clampi(st.stage(), 0, AircraftState.DESTROYED_STAGE)
 	_smoke.emitting = stage >= 1 or _wrecked
 	var pm := _smoke.process_material as ParticleProcessMaterial
-	var shade: float = [0.62, 0.42, 0.22, 0.1, 0.06][stage]
-	pm.color = Color(shade, shade, shade * 0.97, 0.35 + stage * 0.1)
-	_smoke.amount_ratio = [0.0, 0.35, 0.7, 1.0, 1.0][stage]
-	_fire.emitting = stage >= 3 and not _wrecked
+	var shade: float = [0.62, 0.48, 0.3, 0.16, 0.08, 0.06][stage]
+	pm.color = Color(shade, shade, shade * 0.97, 0.3 + stage * 0.09)
+	_smoke.amount_ratio = [0.0, 0.25, 0.55, 0.85, 1.0, 1.0][stage]
+	_fire.emitting = stage == 4 and not _wrecked
 
 func set_wrecked(on: bool) -> void:
 	_wrecked = on
@@ -512,7 +513,7 @@ func _sparks_tick(dt: float) -> void:
 		return
 	_spark_t -= dt
 	if _spark_t <= 0.0:
-		_spark_t = randf_range(1.2, 4.0) / float(aircraft.state.stage())
+		_spark_t = randf_range(1.2, 4.0) / float(aircraft.state.stage() - 1)
 		_sparks.restart()
 		_sparks.emitting = true
 

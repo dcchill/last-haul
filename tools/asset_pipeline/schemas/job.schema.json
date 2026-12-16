@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "job",
+    "asset",
+    "version",
+    "key",
+    "route",
+    "reason",
+    "state",
+    "tools",
+    "dependencies",
+    "outputs",
+    "validation",
+    "events",
+    "contract"
+  ],
+  "properties": {
+    "job": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asset": {
+      "type": "object"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "PENDING",
+        "PREPARED",
+        "BAKED",
+        "TEXTURED",
+        "AWAITING_STUDIO",
+        "VALIDATED",
+        "NEEDS_REVIEW",
+        "FAILED",
+        "APPROVED",
+        "PUBLISHED",
+        "ROLLED_BACK"
+      ]
+    },
+    "tools": {
+      "type": "object"
+    },
+    "dependencies": {
+      "type": "object"
+    },
+    "outputs": {
+      "type": "object"
+    },
+    "validation": {
+      "type": "object"
+    },
+    "events": {
+      "type": "array"
+    },
+    "contract": {
+      "type": "object"
+    }
+  }
+}

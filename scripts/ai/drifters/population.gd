@@ -32,6 +32,8 @@ class Horde:
 	var split_after := 0.0
 	var reaction := -100.0
 	var destination := -1
+	## Until then the horde is worked up by a helicopter: more and quicker bursts of running.
+	var drive_until := -100.0
 
 	func redirect(point: Vector3) -> void:
 		if goal == Vector3.INF or point.distance_squared_to(goal) > 6.25:
@@ -79,6 +81,9 @@ var _health := 0.0
 var sealed := false
 var merges := 0
 var splits := 0
+## Burst chance and gap (seconds) while a horde is driven by aircraft noise. Set from tuning.
+var drive_burst := .7
+var drive_gap := Vector2(2.5,6.0)
 
 func _init(raid_seed: int, health: float, use_native := true) -> void:
 	if use_native and ClassDB.class_exists(&"DrifterGrid"):
@@ -378,10 +383,11 @@ func steer(i: int, waypoint: Vector3, dt: float, walk: float, run: float) -> voi
 		vel[i] = Vector3.ZERO
 		return
 	var close := g.confidence > .1 and pos[i].distance_squared_to(g.last_seen)<144
+	var driven := now < g.drive_until
 	if now >= burst_ready[i]:
-		if close or rng.randf() < (.34 if g.confidence>0 else .035):
+		if close or rng.randf() < (drive_burst if driven else (.34 if g.confidence>0 else .035)):
 			burst[i] = now + rng.randf_range(.55,1.65)
-		burst_ready[i] = now + rng.randf_range(4,11)
+		burst_ready[i] = now + (rng.randf_range(drive_gap.x,drive_gap.y) if driven else rng.randf_range(4,11))
 	var speed := (run if burst[i]>now else walk)*stride[i]
 	if injury[i] & 12 or fallen[i] > now:
 		speed = .34*stride[i]

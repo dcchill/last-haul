@@ -14,6 +14,8 @@ The [Drifter production ledger](Drifters/README.md) tracks raid integration, ass
 | [Lighting standards](ArtDirection/LIGHTING_STANDARDS.md) | Light types, room identities, exposure, post-processing |
 | [Performance standards](ArtDirection/PERFORMANCE_STANDARDS.md) | Target hardware, frame budgets, culling, measured baseline |
 | [Woodlands implementation](Woodlands/Fieldwork.md) | Research, project files and captured evidence |
+| [World events](WorldEvents/README.md) | Raid operations, aircraft source, console controls, Godot captures and timings |
+| [Helicopter flight and risk](development/Aircraft/README.md) | Simple controls, noise, Drifter and scav response, Redline airspace, condition, hangar and recovery, tuning and limitations |
 | [FIELD OS](FieldOS/README.md) | Physical tablet controls, integration contracts, captures and validation |
 | [Quarantine War field records](Lore/README.md) | Discovery, radio, site captures, evidence and asset manifests, checks and limitations |
 | [Loot and inventory art](Loot/README.md) | Item catalogue, model and print sources, Godot contact sheets, performance and outstanding reviews |

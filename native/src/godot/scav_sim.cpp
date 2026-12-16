@@ -43,6 +43,8 @@ ScavSim::ScavSim() {
 }
 
 void ScavSim::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("set_redline_alert", "hostile"), &ScavSim::set_redline_alert);
+	ClassDB::bind_method(D_METHOD("offer_objective", "id", "region", "kind", "duration"), &ScavSim::offer_objective);
 	ClassDB::bind_method(D_METHOD("version"), &ScavSim::version);
 	ClassDB::bind_method(D_METHOD("default_config"), &ScavSim::default_config);
 	ClassDB::bind_method(D_METHOD("configure", "config"), &ScavSim::configure);
@@ -185,6 +187,23 @@ void ScavSim::set_frame_ms(double ms) { sim_.st.frame_ms = ms; }
 void ScavSim::set_sight_mask(int64_t mask) {
 	world_.mask = (uint32_t)mask;
 	world_.query->set_collision_mask((uint32_t)mask);
+}
+
+void ScavSim::set_redline_alert(bool hostile) {
+	sim_.st.redline_alert = hostile;
+}
+
+bool ScavSim::offer_objective(int64_t id, int64_t region, const String &kind, double duration) {
+	auto &s = sim_.st;
+	auto *r = s.rec(id);
+	if (!r || !r->alive || r->group >= s.groups.size() || region < 0 || region >= (int64_t)s.regions.size()) return false;
+	auto &g = s.groups[r->group];
+	g.opportunity = (uint32_t)region;
+	g.opportunity_until = s.now + duration;
+	g.opportunity_type = kind == "shelter" ? scav::ObjType::SHELTER :
+			kind == "resupply" ? scav::ObjType::RESUPPLY : scav::ObjType::INSPECT;
+	g.next_objective = s.now;
+	return true;
 }
 
 int64_t ScavSim::faction_index(const String &name) {

@@ -1,0 +1,96 @@
+{
+  "job": "rifle_m4_carbine-cf642bb98549",
+  "key": "af89b1271d33cae27e5f698b750546708fd59fbb9cb885069b2a2340109c683d",
+  "source": "4025aaba4d060df01f4ac4a824f7991a097d474c60656a132db19fdd4f183ac8",
+  "adapter": "2d48414b5dbef7cd78d541600d8280d206346cfce87e4a0171a095c9a12a1789",
+  "maps": {
+    "ao": {
+      "max": 255,
+      "min": 1,
+      "sha256": "ffe7aa38d60c28c7d121aa295950d80c5458d2dddb5d15d64e0b5e5de757ced5",
+      "std": 41.31
+    },
+    "basecolor": {
+      "max": 255,
+      "min": 24,
+      "sha256": "ee61cc4ab83ac534bd1f8a584212f5f801d17ff939bcc1ab32a27de6e5230eeb",
+      "std": 35.19
+    },
+    "height": {
+      "max": 132,
+      "min": 87,
+      "sha256": "f99f42d8c64b4b8055b17100943b2924def542d2cd47477898b5efb0b270c316",
+      "std": 3.115
+    },
+    "metallic": {
+      "max": 255,
+      "min": 0,
+      "sha256": "b020ece8b991361d724d3587f2d46018b111cf2d22c61ccc8eb7942cd33fb3a0",
+      "std": 52.947
+    },
+    "normal": {
+      "max": 255,
+      "min": 0,
+      "sha256": "f4ebcfcc4063f2edafefb5fd2b77f0840d3f01e3d26c7a286a06db11262c4eae",
+      "std": 61.399
+    },
+    "orm": {
+      "max": 255,
+      "min": 0,
+      "sha256": "a1ee32fd9d756f3a9f219e02da6fb9dac0dd9d7329f1c923f30475f6e0b78c69",
+      "std": 74.653
+    },
+    "roughness": {
+      "max": 240,
+      "min": 48,
+      "sha256": "f4e437dfe9e26bbb840d7635a691d81e7335fddfdc246573de872cfdae03186d",
+      "std": 27.468
+    },
+    "wear": {
+      "max": 255,
+      "min": 0,
+      "sha256": "51967cc83ef52fcb7ca12d4ef7f1d4ff719ec4d8e425dd85c026bd2d94e6ebb7",
+      "std": 32.055
+    }
+  },
+  "performance": {
+    "after": {
+      "cpu_ms": 0.457399998903275,
+      "draws": 25.0,
+      "fps_median": 375.093773443361,
+      "frames": 100,
+      "gpu_ms": 2.21734000444412,
+      "p95": 3.078,
+      "p99": 3.139,
+      "primitives": 25677.0,
+      "static_bytes": 334880749.0,
+      "texture_bytes": 221303680.0,
+      "video_bytes": 285694528.0,
+      "worst": 3.16
+    },
+    "before": {
+      "cpu_ms": 0.464810001254082,
+      "draws": 25.0,
+      "fps_median": 562.74620146314,
+      "frames": 100,
+      "gpu_ms": 1.36876000285149,
+      "p95": 1.966,
+      "p99": 2.083,
+      "primitives": 25677.0,
+      "static_bytes": 334831629.0,
+      "texture_bytes": 145019776.0,
+      "video_bytes": 209410048.0,
+      "worst": 2.109
+    },
+    "bindings": 14,
+    "bounds": "[P: (-0.027957, -0.209069, -0.544995), S: (0.063462, 0.301069, 0.840317)]",
+    "device": "Intel(R) Iris(R) Xe Graphics",
+    "geometry_equal": true,
+    "inventory_bindings": 14,
+    "renderer": "forward_plus",
+    "resolution": "(1440, 840)"
+  },
+  "backend": "Material Maker cached + seeded Checkpoint abrasion",
+  "woodlands": "Low / Northwest Ridge / 14 overrides / 0.67 scale",
+  "ao_preserved": true
+}

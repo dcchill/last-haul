@@ -247,16 +247,8 @@ func condition_rooms(world: ThermalWorld) -> void:
 	world.ticked.connect(_weather_tick.bind(world))
 
 func _weather_tick(dt: float, world: ThermalWorld) -> void:
-	var level := world.state.severity
 	grade.base_density = .00132+.0018*world.state.cloud+.036*pow(world.state.snow,3)
 	terrain.accumulate(dt,world.state.snow)
-	if world.state.wind > 11 and level<3.1 and world.sim_time>_next_gust:
-		_next_gust = world.sim_time+180
-		var raid: Raid = Game.raid
-		if raid and raid.zone==self:
-			raid.notify("Wind rising. Visibility may drop. Find cover.","info")
-
-var _next_gust := 0.0
 
 func local_weather(raid: Raid) -> String:
 	var air := ThermalSample.new()
@@ -276,10 +268,6 @@ func deadline_reached(raid: Raid, dt: float) -> bool:
 		service_exit.unlock()
 	var left := float(conditions.get("deadline",3000))-raid.elapsed
 	acoustics.tick(raid,left)
-	for threshold: int in [600,300,60,30,10]:
-		if left<=threshold and left+dt>threshold:
-			var remaining := "%d minutes" % (threshold/60) if threshold>60 else "%d seconds" % threshold
-			raid.notify("Extract within "+remaining+".","danger")
 	return left <= 0 and not raid.player.dead
 
 func _fade_cable(dead: bool) -> void:

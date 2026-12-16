@@ -38,6 +38,28 @@ func assemble(at: Vector3, type: String, supplied: bool) -> void:
 				m.box("metal_grey",Vector3(0,-.16,.21-.051*i),Vector3(.59,.144,.017))
 		m.cyl("rubber",Vector3(0,-.02,-.294),.102,.12,14,Vector3.BACK)
 		m.cyl("glass_blue",Vector3(0,-.02,-.363),.071,.024,14,Vector3.BACK)
+	if style=="Rover":
+		m.box("steel_dark",Vector3(0,-.18,0),Vector3(.58,.23,.74),.032)
+		m.box("metal_grey",Vector3(0,-.07,.13),Vector3(.52,.12,.42),.018)
+		m.cyl("steel_dark",Vector3(0,.325,0),.19,.026,24)
+		m.cyl("glass_blue",Vector3(0,.344,0),.143,.022,24)
+		m.cyl("steel_dark",Vector3(0,.36,0),.159,.013,24)
+		for i in 7:
+			m.box("steel_dark",Vector3((i-3)*.044,-.168,-.374),Vector3(.028,.094,.012),.003)
+		for side in [-1,1]:
+			m.cyl("metal_galv",Vector3(side*.204,-.17,-.381),.043,.026,16,Vector3.BACK)
+			m.cyl("glass_blue",Vector3(side*.204,-.17,-.397),.031,.019,16,Vector3.BACK)
+			for j in 6:
+				m.box("steel_dark",Vector3(side*.245,.012,.02+j*.041),Vector3(.014,.082,.022),.002)
+		for side in [-1,1]:
+			for axle in [-.25,.25]:
+				var hub := Vector3(.31*side,-.254,axle)
+				m.cyl("rubber",hub,.202,.12,24,Vector3.RIGHT)
+				m.cyl("steel_dark",hub,.135,.132,20,Vector3.RIGHT)
+				m.cyl("metal_galv",hub,.076,.14,16,Vector3.RIGHT)
+				for j in 16:
+					var angle := TAU*j/16
+					m.box("rubber",hub+Vector3.UP.rotated(Vector3.RIGHT,angle)*.201,Vector3(.112,.015,.038),.004,Vector3(rad_to_deg(angle),0,0))
 	add_child(m.build_instance())
 	for mat in ["light_cool","light_amber","light_red"]:
 		var led := MeshKit.new()
@@ -115,5 +137,5 @@ func apply_ballistic(info: DamageInfo) -> void:
 	if style=="SD-4":
 		collision_layer = 0
 		var fall := create_tween().set_parallel()
-		fall.tween_property(self,"position:y",.33,.84).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fall.tween_property(self,"position:y",float(get_meta("floor",0.0))+.33,.84).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		fall.tween_property(self,"rotation:z",.37,.84)

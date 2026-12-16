@@ -105,11 +105,9 @@ func interact(p) -> void:
 		if not _has_key(p):
 			Sfx.play_at("door_open", global_position + Vector3.UP, -14.0, 12.0)
 			if Game.raid != null:
-				Game.raid.notify("Locked. It needs the %s." % ItemDB.display_name(key_id), "info")
+				Game.raid.notify("Locked", "info")
 			return
 		locked = false
-		if Game.raid != null:
-			Game.raid.notify("Unlocked with the %s." % ItemDB.display_name(key_id), "info")
 	toggle(p.global_position if p else global_position, false, CharacterProgression.of(p).mod("handling_noise_mult"))
 
 ## `quiet` scales the noise of opening or closing it by hand.

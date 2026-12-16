@@ -4,6 +4,11 @@ extends RefCounted
 ## forces and torques on the aircraft's rigid body once a physics tick. A simcade force model,
 ## not an aerodynamic simulation: rates and limits come from data/aircraft.json and the same
 ## numbers serve a player and an AI pilot. Holds no presentation.
+##
+## The directional scheme (AircraftInput.directional) asks for a ground velocity, a climb rate
+## and a turn rate. It is solved here as a velocity loop that picks the pitch and bank that
+## would give the wanted acceleration, so the airframe still tilts, carries its momentum and
+## slows into a hover on its own when the keys are released. Its limits are flight.simple.
 
 const GRAVITY := 9.8
 const AIR_DENSITY := 1.15
@@ -43,6 +48,13 @@ var ceiling_room := INF
 var _target_pitch := 0.0
 var _target_bank := 0.0
 var _hold_y := NAN
+## Directional scheme: the turn rate being asked for, eased so the nose never snaps round.
+var _yaw_cmd := 0.0
+## Extra turbulence and power loss from the weather, set by the aircraft each second.
+var weather_gust := 0.0
+var icing := 0.0
+## 0..1 roughness from damage, read from the condition band.
+var _shake := FastNoiseLite.new()
 var _gust := FastNoiseLite.new()
 var _t := 0.0
 var _skip: Array[RID] = []
@@ -55,6 +67,8 @@ func _init(b: RigidBody3D, d: Dictionary, s: AircraftState) -> void:
 	_gust.seed = 9011
 	_gust.frequency = 0.35
 	_gust.fractal_octaves = 2
+	_shake.seed = 4127
+	_shake.frequency = 0.9
 	_skip = [b.get_rid()]
 
 # ------------------------------------------------------------------ engine
@@ -125,7 +139,7 @@ func vertical_speed() -> float:
 
 ## Maximum thrust the rotor can make right now, in newtons.
 func thrust_available() -> float:
-	var t := float(f.max_thrust_n) * rpm * rpm * state.power_factor()
+	var t := float(f.max_thrust_n) * rpm * rpm * state.power_factor() * (1.0 - icing)
 	if state.engine_failed or not engine_on:
 		# Rotor inertia and the airflow still lift, much less.
 		t = float(f.max_thrust_n) * rpm * rpm * 0.55
@@ -160,23 +174,29 @@ func _ceiling_factor() -> float:
 		return hover * (0.985 - clampf(-room / 25.0, 0.0, 1.0) * 0.2)
 	return lerpf(hover * 0.985, 1.0, clampf(room / fade, 0.0, 1.0))
 
-func _thrust(dt: float, input: AircraftInput) -> float:
+func _thrust(dt: float, input: AircraftInput, up: Vector3) -> float:
 	var avail := thrust_available()
-	var up := body.global_basis.y
 	var weight := body.mass * GRAVITY
 	var t := 0.0
 	if input == null:
 		# Nobody at the controls: the collective falls to the floor.
 		collective = move_toward(collective, 0.0, dt * 0.5)
 		return collective * avail
-	if input.stability:
-		var c := input.collective
+	if input.directional or input.stability:
+		var c := input.climb if input.directional else input.collective
 		var climb: Array = f.assist_climb_mps
 		var vs_target := 0.0
-		if absf(c) > 0.05:
+		if input.directional and absf(c) > 0.05:
+			vs_target = _directional_climb(c)
+			_hold_y = NAN
+		elif absf(c) > 0.05:
 			vs_target = c * (float(climb[1]) if c > 0.0 else -float(climb[0]))
 			_hold_y = NAN
-		elif input.hover:
+		elif input.directional and is_nan(_hold_y) and absf(body.linear_velocity.y) > 0.6:
+			# Let go mid-climb: stop the climb first and hold wherever it settles, instead of
+			# grabbing the height it had and sinking back to it.
+			vs_target = 0.0
+		elif input.hover or input.directional:
 			if is_nan(_hold_y):
 				_hold_y = body.global_position.y
 			vs_target = clampf((_hold_y - body.global_position.y) * 0.9, -2.5, 2.5)
@@ -207,10 +227,16 @@ func step(dt: float, input: AircraftInput) -> void:
 	_t += dt
 	_probe_ground()
 	_spool(dt)
-	thrust_n = _thrust(dt, input)
-	load_frac = thrust_n / maxf(1.0, float(f.max_thrust_n))
 	var basis := body.global_basis
-	body.apply_central_force(basis.y * thrust_n)
+	var lift := basis.y
+	if input != null and input.aiming and input.directional and not grounded:
+		# Simple flight keeps WASD and hover independent of sight elevation.
+		# Use the velocity controller's pitch for lift, preserving vertical force.
+		var right := Vector3.UP.cross(basis.z).normalized()
+		lift = lift.rotated(right, _target_pitch - pitch())
+	thrust_n = _thrust(dt, input, lift)
+	load_frac = thrust_n / maxf(1.0, float(f.max_thrust_n))
+	body.apply_central_force(lift * thrust_n)
 	_drag()
 	_edge()
 	_gusts()
@@ -294,13 +320,25 @@ func _edge() -> void:
 	var push := to.normalized() * body.mass * clampf(depth / margin, 0.0, 1.2) * 6.5
 	body.apply_central_force(Vector3(push.x, 0.0, push.y))
 
+## Gusts from the weather, worse close to the ground where the air tumbles over trees and
+## buildings, and the roughness of a damaged airframe. Both are bounded pushes the assists can
+## fly through; neither ever acts on its own to damage a sound aircraft.
 func _gusts() -> void:
-	if turbulence <= 0.01 or grounded:
+	if grounded:
+		return
+	var rough := state.instability() * clampf(rpm, 0.0, 1.0)
+	if rough > 0.001:
+		var wobble := Vector3(_shake.get_noise_2d(_t, 3.0), _shake.get_noise_2d(_t, 41.0) * 0.6, _shake.get_noise_2d(_t, 77.0))
+		body.apply_torque(body.global_basis * (wobble * _inertia() * 1.4 * rough))
+	var turb := turbulence + weather_gust
+	if is_finite(agl) and agl < 25.0:
+		turb *= 1.0 + float(f.get("low_level_gust", 0.35)) * (1.0 - agl / 25.0)
+	if turb <= 0.01:
 		return
 	var g := Vector3(_gust.get_noise_2d(_t, 0.0), _gust.get_noise_2d(0.0, _t) * 0.6, _gust.get_noise_2d(_t, 50.0))
-	body.apply_central_force(g * body.mass * GRAVITY * 0.06 * turbulence)
+	body.apply_central_force(g * body.mass * GRAVITY * 0.06 * turb)
 	var spin := Vector3(_gust.get_noise_2d(_t * 1.3, 20.0), _gust.get_noise_2d(_t * 1.1, 70.0) * 0.5, _gust.get_noise_2d(_t * 1.2, 90.0))
-	body.apply_torque(body.global_basis * (spin * _inertia() * 0.55 * turbulence))
+	body.apply_torque(body.global_basis * (spin * _inertia() * 0.55 * turb))
 
 func _inertia() -> Vector3:
 	return AircraftDB.vec(def.inertia)
@@ -321,7 +359,9 @@ func _attitude(dt: float, input: AircraftInput) -> void:
 	if grounded and rpm < float(f.ready_rpm):
 		# Sat on the skids with the rotor slow, nothing to steer with.
 		authority *= 0.1
-	if stab:
+	if input != null and input.directional:
+		cmd = _directional_attitude(dt, input, max_pitch, max_bank)
+	elif stab:
 		var pr := cyc.x * deg_to_rad(float(rates[0]))
 		var rr := cyc.y * deg_to_rad(float(rates[2]))
 		if absf(cyc.x) > 0.02 or absf(cyc.y) > 0.02:
@@ -353,15 +393,28 @@ func _attitude(dt: float, input: AircraftInput) -> void:
 		var keel := float(f.get("stability", 0.4))
 		cmd.x += -pitch() * keel * 0.4
 		cmd.z += bank() * keel * 0.4
-	# The tail fin turns the nose into the airflow at speed.
+	# The tail fin turns the nose into the airflow at speed. The directional scheme flies the
+	# nose itself, so the fin only steadies it there.
 	var a := airspeed()
 	var ah := Vector3(a.x, 0.0, a.z)
-	if ah.length() > 12.0 and not grounded:
+	if ah.length() > 12.0 and not grounded and not (input != null and input.directional):
 		var fwd := -basis.z
 		fwd.y = 0.0
 		if fwd.length() > 0.1:
 			var slip := fwd.normalized().signed_angle_to(ah.normalized(), Vector3.UP)
 			cmd.y += slip * float(f.get("weathervane", 0.5)) * clampf((ah.length() - 12.0) / 25.0, 0.0, 1.0)
+	if input != null and input.aiming:
+		# Track in world space so banking doesn't turn pitch input into yaw.
+		var yaw_limit := deg_to_rad(float(_simple().get("yaw_rate_deg", 55.0) if input.directional else rates[1]))
+		var turn := clampf(angle_difference(heading(), input.aim.x) * 3.0, -yaw_limit, yaw_limit)
+		var right := Vector3.UP.cross(basis.z).normalized()
+		var pr := clampf((input.aim.y - pitch()) * 3.2, -deg_to_rad(float(rates[0])), deg_to_rad(float(rates[0])))
+		var local := basis.inverse() * (right * (0.0 if grounded else pr) - Vector3.UP * turn)
+		cmd.x = local.x
+		cmd.y = local.y
+		_yaw_cmd = 0.0
+		if not input.directional:
+			_target_pitch = pitch()
 	var gain := float(f.get("rate_gain", 6.0))
 	var alpha := (cmd - w) * gain * authority
 	if grounded:
@@ -369,6 +422,74 @@ func _attitude(dt: float, input: AircraftInput) -> void:
 		alpha.x *= 0.15
 		alpha.z *= 0.15
 	body.apply_torque(basis * (alpha * _inertia()))
+
+# ------------------------------------------------------------------ directional scheme
+
+func _simple() -> Dictionary:
+	return f.get("simple", {})
+
+## The vertical speed asked for by a climb axis. Descending eases off toward the ground, so
+## holding descend all the way down sets the skids on at a gentle rate.
+func _directional_climb(c: float) -> float:
+	var s := _simple()
+	if c > 0.0:
+		return c * float(s.get("climb_mps", 7.5))
+	var fast := float(s.get("descend_mps", 7.0))
+	var gentle := float(s.get("landing_descent_mps", 1.6))
+	var near := float(s.get("landing_agl", 14.0))
+	var room := clampf((agl - 1.5) / maxf(near - 1.5, 0.1), 0.0, 1.0) if is_finite(agl) else 1.0
+	return c * lerpf(gentle, fast, room)
+
+## Turns the wanted motion into the tilt that would accelerate toward it. Returns the body
+## rate command (x pitch-up, y yaw-left, z roll-left) for the shared rate controller.
+func _directional_attitude(dt: float, input: AircraftInput, max_pitch: float, max_bank: float) -> Vector3:
+	var s := _simple()
+	var rates: Array = f.rate_deg
+	var fwd := -body.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.05 else Vector3.FORWARD
+	var right := Vector3(-fwd.z, 0.0, fwd.x)
+	var v := body.linear_velocity
+	var vf := v.dot(fwd)
+	var vr := v.dot(right)
+	var mv := input.move
+	# Near the ground while setting down, or skimming it, the limits shrink to a walking pace
+	# so a landing never arrives sideways at speed.
+	var cap := 1.0
+	if is_finite(agl) and (input.climb < -0.05 or agl < 2.0):
+		var low := float(s.get("ground_mps", 5.0)) / maxf(float(s.get("max_forward_mps", 58.0)), 1.0)
+		cap = lerpf(low, 1.0, clampf((agl - 1.0) / float(s.get("landing_agl", 14.0)), 0.0, 1.0))
+	# At speed, left and right bank into a turn instead of sliding sideways.
+	var blend := clampf((vf - float(s.get("turn_from_mps", 14.0))) / maxf(float(s.get("turn_full_mps", 32.0)) - float(s.get("turn_from_mps", 14.0)), 0.1), 0.0, 1.0)
+	var want_f := mv.y * (float(s.get("max_forward_mps", 58.0)) if mv.y > 0.0 else float(s.get("max_back_mps", 12.0))) * cap
+	var want_r := mv.x * float(s.get("max_side_mps", 16.0)) * cap * (1.0 - blend)
+	var k := float(s.get("response", 0.6))
+	var push := float(s.get("accel_mps2", 4.6))
+	var brake := float(s.get("brake_mps2", 3.2))
+	var af := clampf((want_f - vf) * k, -(push if absf(mv.y) > 0.05 else brake), push if absf(mv.y) > 0.05 else brake)
+	var ar := clampf((want_r - vr) * k, -(push if absf(mv.x) > 0.05 else brake), push if absf(mv.x) > 0.05 else brake)
+	var want_pitch := clampf(-atan(af / GRAVITY), -max_pitch, max_pitch * 0.7)
+	var want_bank := clampf(atan(ar / GRAVITY) + mv.x * deg_to_rad(float(s.get("turn_bank_deg", 32.0))) * blend, -max_bank, max_bank)
+	if grounded:
+		# On the skids nothing tilts: the targets follow the ground until it lifts.
+		want_pitch = pitch()
+		want_bank = bank()
+	var tilt_rate := deg_to_rad(float(s.get("tilt_rate_deg", 40.0)))
+	_target_pitch = move_toward(_target_pitch, want_pitch, tilt_rate * dt)
+	_target_bank = move_toward(_target_bank, want_bank, tilt_rate * dt)
+	var cmd := Vector3.ZERO
+	cmd.x = clampf((_target_pitch - pitch()) * 3.2, -deg_to_rad(float(rates[0])), deg_to_rad(float(rates[0])))
+	cmd.z = -clampf((_target_bank - bank()) * 3.2, -deg_to_rad(float(rates[2])), deg_to_rad(float(rates[2])))
+	# Turning: the keys ask for a rate, eased in and out; a banked turn at speed adds its own.
+	var yaw_max := deg_to_rad(float(s.get("yaw_rate_deg", 55.0)))
+	var want_yaw := input.yaw * yaw_max * lerpf(1.0, 0.6, blend)
+	_yaw_cmd = move_toward(_yaw_cmd, want_yaw, yaw_max * float(s.get("yaw_ease", 3.0)) * dt)
+	var yaw := -_yaw_cmd
+	var speed := Vector2(vf, vr).length()
+	if speed > 10.0 and not grounded:
+		yaw -= GRAVITY * tan(clampf(bank(), -1.2, 1.2)) / maxf(speed, 10.0) * blend
+	cmd.y = yaw
+	return cmd
 
 ## With hover assist and the stick released, tilts against the drift so the aircraft slows
 ## at a bounded rate instead of stopping dead.
@@ -392,3 +513,4 @@ func sync_targets() -> void:
 	_target_pitch = pitch()
 	_target_bank = bank()
 	_hold_y = NAN
+	_yaw_cmd = 0.0

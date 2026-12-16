@@ -28,8 +28,18 @@ const LIFECYCLE := {
 	ABANDONED: [],
 	EXTRACTED: [],
 }
-## Condition bands, worst last. Effects step with them so they can be predicted.
-const STAGE_NAMES := ["Sound", "Damaged", "Heavily damaged", "Critical", "Destroyed"]
+## Condition bands, worst last, used when a definition has no `health.bands`. Each band holds
+## from its `above` fraction of full health down to the next; effects step with them so a pilot
+## can predict them. `power` and `handling` scale thrust and control authority, `instability`
+## shakes the airframe in flight, `leak` adds to the fuel burn.
+const DEFAULT_BANDS := [
+	{"above": 0.75, "name": "Sound", "power": 1.0, "handling": 1.0, "instability": 0.0, "leak": 0.0},
+	{"above": 0.5, "name": "Damaged", "power": 1.0, "handling": 0.95, "instability": 0.0, "leak": 0.0},
+	{"above": 0.25, "name": "Heavily damaged", "power": 0.86, "handling": 0.85, "instability": 0.04, "leak": 0.3},
+	{"above": 0.1, "name": "Severely damaged", "power": 0.74, "handling": 0.74, "instability": 0.1, "leak": 0.6},
+	{"above": 0.0, "name": "Critical", "power": 0.6, "handling": 0.6, "instability": 0.2, "leak": 1.0},
+]
+const DESTROYED_STAGE := 5
 
 var type_id := ""
 var def: Dictionary = {}
@@ -51,10 +61,12 @@ var lifecycle := INACTIVE
 var engine_failed := false
 ## Simulated air temperature, for nothing but the HUD and later thermal links.
 var ambient_c := 16.0
+var _fail_rng := RandomNumberGenerator.new()
 
 func _init(d: Dictionary = {}, id := "") -> void:
 	def = d
 	type_id = id
+	_fail_rng.seed = hash(["engine", id, Time.get_ticks_usec()])
 	if not d.is_empty():
 		fuel_l = 0.0
 		health = max_health()
@@ -75,42 +87,52 @@ func health_frac() -> float:
 func destroyed() -> bool:
 	return lifecycle == DESTROYED or health <= 0.0
 
-## 0 sound, 1 damaged, 2 heavily damaged, 3 critical, 4 destroyed.
+func bands() -> Array:
+	return def.get("health", {}).get("bands", DEFAULT_BANDS)
+
+## 0 sound, 1 damaged, 2 heavily damaged, 3 severely damaged, 4 critical, 5 destroyed.
 func stage() -> int:
 	if destroyed():
-		return 4
+		return DESTROYED_STAGE
 	var f := health_frac()
-	var bands: Array = def.get("health", {}).get("stages", [0.7, 0.4, 0.15])
-	var s := 0
-	for b in bands:
-		if f < float(b):
-			s += 1
-	return s
+	var list := bands()
+	for i in list.size():
+		if f >= float(list[i].get("above", 0.0)):
+			return mini(i, DESTROYED_STAGE - 1)
+	return mini(list.size() - 1, DESTROYED_STAGE - 1)
+
+func band() -> Dictionary:
+	if destroyed():
+		return {"name": "Destroyed", "power": 0.0, "handling": 0.0, "instability": 0.0, "leak": 0.0}
+	var list := bands()
+	return list[clampi(stage(), 0, list.size() - 1)]
 
 func stage_name() -> String:
-	return STAGE_NAMES[stage()]
+	return String(band().get("name", "Destroyed"))
 
 ## Fraction of the engine's power that is available, by condition band.
 func power_factor() -> float:
-	var d: Dictionary = def.get("damage", {})
-	match stage():
-		2: return float(d.get("heavy_power", 0.86))
-		3: return float(d.get("critical_power", 0.62))
-		4: return 0.0
-	return 1.0
+	return float(band().get("power", 1.0))
 
 ## Control authority left, 1 when sound.
 func handling_factor() -> float:
-	var loss := float(def.get("damage", {}).get("handling_loss", 0.28))
-	return 1.0 - loss * clampf((0.7 - health_frac()) / 0.7, 0.0, 1.0)
+	return float(band().get("handling", 1.0))
+
+## How hard a damaged airframe shakes in flight, 0 when sound.
+func instability() -> float:
+	return float(band().get("instability", 0.0))
 
 ## Applies damage. Returns true when this blow destroyed it.
 func damage(amount: float) -> bool:
 	if destroyed() or amount <= 0.0:
 		return false
 	health = maxf(0.0, health - amount)
-	if health_frac() < float(def.get("damage", {}).get("engine_fail_health", 0.15)):
-		engine_failed = true
+	# Only a critically damaged airframe can lose its engine, and only to a blow: the bigger the
+	# hit, the likelier. A sound aircraft never fails by itself.
+	var d: Dictionary = def.get("damage", {})
+	if health_frac() < float(d.get("engine_fail_health", 0.1)) and not engine_failed:
+		var chance := clampf(amount / maxf(max_health() * float(d.get("engine_fail_hit", 0.08)), 1.0), float(d.get("engine_fail_min", 0.2)), 1.0)
+		engine_failed = _fail_rng.randf() < chance
 	return health <= 0.0
 
 ## Restores condition up to `cap` (a fraction of the maximum). Returns what was mended.
@@ -120,7 +142,7 @@ func repair(amount: float, cap := 1.0) -> float:
 	var limit := max_health() * clampf(cap, 0.0, 1.0)
 	var before := health
 	health = clampf(health + maxf(0.0, amount), 0.0, maxf(limit, health))
-	if health_frac() >= float(def.get("damage", {}).get("engine_fail_health", 0.15)):
+	if health_frac() >= float(def.get("damage", {}).get("engine_fail_health", 0.1)):
 		engine_failed = false
 	return health - before
 
@@ -181,8 +203,7 @@ func burn_rate(rpm: float, load_frac: float, speed: float) -> float:
 	var rate := lerpf(idle, steady, clampf(load_frac / 0.55, 0.0, 1.0))
 	if load_frac > 0.55:
 		rate = lerpf(rate, float(f.max_lpm), clampf((load_frac - 0.55) / 0.4, 0.0, 1.0))
-	if stage() >= 2:
-		rate += float(f.get("leak_lpm", 0.0)) * (1.0 if stage() >= 3 else 0.5)
+	rate += float(f.get("leak_lpm", 0.0)) * float(band().get("leak", 0.0))
 	return rate
 
 ## Burns `dt` seconds at the given running condition. Returns the litres used.

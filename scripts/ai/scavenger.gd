@@ -1201,7 +1201,7 @@ func _squad_rank() -> int:
 ## The pilot can be hidden inside the cabin. Check the aircraft itself,
 ## independently of the infantry brain's current target.
 func _engage_aircraft(dt: float) -> bool:
-	if kind != Redline.FACTION or weapon_stack == null or weapon_stack.id != Rocket.ITEM:
+	if kind != Redline.FACTION or not raid_ref.redline_alert or weapon_stack == null or weapon_stack.id != Rocket.ITEM:
 		_air_lock.clear()
 		return false
 	var p := raid_ref.player
@@ -1430,6 +1430,8 @@ func _handle_doors(dt: float) -> void:
 		door.force_open(global_position)
 
 func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
+	if state != S.DEAD and info.amount > 0:
+		raid_ref.provoke_redline(info.source, self)
 	if state == S.DEAD or not raid_ref.are_hostile(self, info.source):
 		return {"killed": false}
 	var damage: float = info.amount * hb.multiplier
@@ -1447,6 +1449,8 @@ func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 func apply_damage(info: DamageInfo) -> void:
 	if state == S.DEAD:
 		return
+	if info.amount > 0:
+		raid_ref.provoke_redline(info.source, self)
 	hp -= info.amount
 	if raid_ref.are_hostile(self, info.source):
 		_under_fire_t = UNDER_FIRE_S

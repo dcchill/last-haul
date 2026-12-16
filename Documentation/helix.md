@@ -20,7 +20,7 @@ HELIX is independent of character progression ([progression.md](progression.md))
 - **After-effects** are specific to each family and listed in data. They stack with what is running and expire on their own.
 - **Suppression:** Virex lowers the level 6% and adds 40% suppression. The Stabilizer and clinic services lower it more. While critical, treatment works at 60%.
 - **Raising it on purpose:** the HX-2 Catalyst adds 12% (Varga sells it once you have an adaptation; it also appears in lab loot). Biolab procedures add 6–10%. Infected contact and raid time add the rest.
-- Infection never kills and never takes control. A spasm jerks your aim after a 1.6 s warning. It does nothing else.
+- At baseline activity without suppression, infection rises from 0% to 100% in 30 minutes of raid time. Activity, exposure, adaptations and treatment affect that timing. At 100%, HELIX kills the player; recovery after a HELIX death resets the infection state. A spasm jerks your aim after a 1.6 s warning.
 
 ## Families
 

@@ -732,6 +732,9 @@ func operations() -> void:
 	else:
 		Art.add(left,"Archive",UI.GREEN,224)
 		body(left,"Plan a deployment at the expedition desk.")
+	for section in AircraftIntel.sections(raid):
+		head(left,section[0])
+		body(left,"\n".join(section[1]))
 	head(right,"ASSIGNMENTS")
 	if not svc.providers.has("quests"):
 		UI.label(right,"00",82,UI.DIM)

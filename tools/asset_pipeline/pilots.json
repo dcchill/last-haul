@@ -1,0 +1,249 @@
+[
+  {
+    "id": "rifle_m4_carbine",
+    "category": "hero",
+    "source": "assets/weapons/ar15/checkpoint.glb",
+    "slots": ["AttachmentCheckpointAnodized", "AttachmentCheckpointPolymer", "Checkpoint trim"],
+    "policy": "atlas",
+    "substrates": {
+      "AttachmentCheckpointAnodized": "metal",
+      "AttachmentCheckpointPolymer": "polymer",
+      "Checkpoint trim": "metal"
+    },
+    "collapsed_uv_limit": 17,
+    "negative_normal_limit": 118,
+    "review_only": true,
+    "recipe": "anodized_black",
+    "brief": "Heavily carried charcoal finish, chipped satin edges, directional scores and rubbed polymer. Preserve existing artwork and AO.",
+    "size": 2048,
+    "environment": "woodlands",
+    "faction": "neutral",
+    "condition": false,
+    "history": "neglected",
+    "seed": 7401,
+    "controls": {"edge": 1.25},
+    "license": "Internal test only. Original Checkpoint source review open.",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/goods-pair.jpg",
+      "Documentation/AssetProduction/Equipment/Checkpoint/m4-approach.jpg"
+    ]
+  },
+  {
+    "id": "helmet_steel",
+    "category": "gear",
+    "source": "assets/props/helmet_steel.glb",
+    "slots": [
+      "Gear"
+    ],
+    "recipe": "field_paint",
+    "policy": "shell",
+    "brief": "Steel shell with rolled rim, abrasion on rim and crown, retain webbing and fasteners.",
+    "size": 512,
+    "environment": "woodlands",
+    "faction": "jcc",
+    "condition": true,
+    "history": "service",
+    "seed": 210,
+    "controls": {
+      "density": 1.7
+    },
+    "license": "Last Haul existing project source, internal review only",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/gear-pair.jpg"
+    ]
+  },
+  {
+    "id": "roadblock",
+    "category": "tile",
+    "source": "assets/props/concrete_roadblock.glb",
+    "slots": [
+      "concrete",
+      "concrete_panel",
+      "concrete_dark"
+    ],
+    "recipe": "weathered",
+    "policy": "tile",
+    "brief": "Cast concrete. Leaching along exposed faces, damp grit at foot. Leave orange bands and existing cracks.",
+    "size": 1024,
+    "environment": "everglades",
+    "faction": "neutral",
+    "condition": false,
+    "history": "service",
+    "seed": 211,
+    "controls": {
+      "density": 0.25
+    },
+    "license": "Last Haul existing project source, internal review only",
+    "references": [
+      "Documentation/Woodlands/station07/after-verge.jpg",
+      "Documentation/Loot/wear/goods-pair.jpg"
+    ]
+  },
+  {
+    "id": "medical_case",
+    "category": "loot",
+    "source": "assets/props/medical_case.glb",
+    "slots": [
+      "plastic_white"
+    ],
+    "recipe": "medical",
+    "policy": "tile",
+    "brief": "Molded shell. Soft scuffs at lid and clasp, retain red markings and dark hinges.",
+    "size": 512,
+    "environment": "bunker",
+    "faction": "eidolon",
+    "condition": false,
+    "history": "service",
+    "seed": 212,
+    "controls": {
+      "density": 0.84
+    },
+    "license": "Last Haul existing project source, internal review only",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/goods-pair.jpg"
+    ]
+  },
+  {
+    "id": "kestrel",
+    "category": "hero",
+    "source": "assets/vehicles/kestrel/kestrel.glb",
+    "slots": [
+      "Paint"
+    ],
+    "recipe": "panel_paint",
+    "policy": "tile",
+    "brief": "Painted aluminum cabin skins. Rubbed access edges and restrained spray. Protect glazing, instruments, rotors and lamps.",
+    "size": 1024,
+    "environment": "woodlands",
+    "faction": "jcc",
+    "condition": false,
+    "history": "service",
+    "seed": 213,
+    "controls": {
+      "density": 1.38
+    },
+    "license": "Last Haul existing project source, internal review only",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/goods-pair.jpg"
+    ]
+  },
+  {
+    "id": "rig_hunter",
+    "category": "gear",
+    "source": "assets/props/rig_hunter.glb",
+    "slots": [
+      "Tex_Cloth"
+    ],
+    "recipe": "canvas",
+    "policy": "detail",
+    "brief": "Retain dyed cloth. Weave relief and rubbed pocket edges, preserve webbing and stitching.",
+    "size": 512,
+    "environment": "woodlands",
+    "faction": "survivors",
+    "condition": false,
+    "history": "service",
+    "seed": 214,
+    "controls": {
+      "density": 0.1
+    },
+    "license": "Last Haul existing project source, internal review only",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/gear-pair.jpg"
+    ]
+  },
+  {
+    "id": "lamp",
+    "category": "hero",
+    "source": "assets/weapons/attachments/rail/high_output_flashlight.glb",
+    "slots": [
+      "Attachment | Anodized"
+    ],
+    "recipe": "anodized_black",
+    "policy": "overlay",
+    "brief": "Dark anodized handlamp housing. Handling rub and fine scoring. Preserve authored optics and atlas.",
+    "size": 1024,
+    "environment": "bunker",
+    "faction": "redline",
+    "condition": false,
+    "history": "service",
+    "seed": 215,
+    "controls": {
+      "density": 1.8
+    },
+    "license": "Last Haul existing project source, internal review only",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/goods-pair.jpg"
+    ]
+  },
+  {
+    "id": "glazing",
+    "category": "specialty",
+    "source": "assets/vehicles/kestrel/kestrel.glb",
+    "slots": [
+      "Glass"
+    ],
+    "recipe": "glass",
+    "policy": "detail",
+    "brief": "Transparent cockpit glazing. Fine wipe marks and scattered dust. Preserve original opacity and blend.",
+    "size": 512,
+    "environment": "bunker",
+    "faction": "neutral",
+    "condition": false,
+    "history": "service",
+    "seed": 216,
+    "controls": {
+      "density": 0.35
+    },
+    "license": "Last Haul existing project source, internal review only",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/goods-pair.jpg"
+    ]
+  },
+  {
+    "id": "ak47_finish",
+    "category": "hero",
+    "source": "assets/weapons/ak47/ak47_split.glb",
+    "slots": [
+      "Blued steel",
+      "Mottled brown Bakelite",
+      "Reddish lacquered hardwood",
+      "Rubbed blued steel",
+      "Recessed charcoal steel"
+    ],
+    "policy": "atlas",
+    "substrates": {
+      "Blued steel": "metal",
+      "Mottled brown Bakelite": "polymer",
+      "Reddish lacquered hardwood": "polymer",
+      "Rubbed blued steel": "metal",
+      "Recessed charcoal steel": "metal"
+    },
+    "collapsed_uv_limit": 1,
+    "negative_normal_limit": 1110,
+    "review_only": true,
+    "recipe": "anodized_black",
+    "brief": "Rubbed dark steel, open grain stock, scratched russet phenolic front grip on supplied artwork.",
+    "size": 2048,
+    "environment": "woodlands",
+    "faction": "neutral",
+    "condition": false,
+    "history": "neglected",
+    "seed": 4726,
+    "controls": {
+      "edge": 0.45,
+      "density": 1.25
+    },
+    "license": "Internal review only. Supplied AK artwork. Redistribution rights unverified.",
+    "references": [
+      "Documentation/Woodlands/station07/after-desk.jpg",
+      "Documentation/Loot/wear/near-pair.jpg"
+    ]
+  }
+]

@@ -4,6 +4,8 @@ extends AircraftRocket
 const ITEM := "launcher_rook"
 const RANGE := 300.0
 const RADIUS := 7.0
+const TURN_RATE := PI / 3.0
+const BREAK_ANGLE := PI / 4.0
 
 class Lock:
 	const SECONDS := 1.25
@@ -83,7 +85,16 @@ static func spawn(parent: Node, who: Node3D, origin: Vector3, heading: Vector3, 
 		shot.skip.append(hb.get_rid())
 	parent.add_child(shot)
 	shot.launch(origin, heading)
+	if live(craft):
+		craft.flare_deployed.connect(shot._lose_lock)
+		var pilot := craft.pilot() as Player
+		if pilot != null and pilot.condition != null:
+			pilot.condition.notice.emit("Incoming rocket · [%s] flare (%d ready)" % [Game.binding_label("aircraft_flare"), craft.flares_ready()], "info")
 	return shot
+
+func _lose_lock() -> void:
+	target.flare_deployed.disconnect(_lose_lock)
+	target = null
 
 ## Keep the pod rocket's trail and blast, with straight or locked flight and
 ## immediate world collision so even nearby cover stops a handheld shot.
@@ -93,8 +104,13 @@ func _physics_process(dt: float) -> void:
 	var origin := global_position
 	if live(target):
 		var toward := origin.direction_to(aim_point(target))
-		if not toward.is_zero_approx():
-			direction = direction.slerp(toward, minf(1.0, 8.0 * dt)).normalized()
+		var angle := direction.angle_to(toward)
+		if angle > BREAK_ANGLE:
+			_lose_lock()
+		elif angle > 0.00001:
+			direction = direction.slerp(toward, minf(1.0, TURN_RATE * dt / angle)).normalized()
+	elif is_instance_valid(target) and target.flare_deployed.is_connected(_lose_lock):
+		_lose_lock()
 	else:
 		target = null
 	vel = direction * max_speed

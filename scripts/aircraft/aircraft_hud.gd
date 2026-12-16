@@ -8,7 +8,8 @@ extends RefCounted
 ## The crosshairs are screen-space marks where the fixed guns and rockets will land, projected
 ## from the aircraft's boresight. They stay put on the airframe while free-look turns the view.
 
-const BRIEFING := "Kestrel: [K] engine, then wait for rotor speed. [W]/[S] collective, [A]/[D] pedals, mouse or arrow keys for the cyclic. Hold [Alt] to look around. [Z] stability, [B] hover hold, [H] view. LMB guns, RMB rockets. Land to get out."
+const BRIEFING := "Kestrel: hold [Space] to start the engine and climb once the rotor is up to speed. [W][A][S][D] move, [Space]/[Ctrl] up and down, [Q]/[E] turn. Let go and it slows to a hover. [H] changes view. [1]/[2] select guns or rockets, LMB fires, hold RMB to aim with the mouse. Hold [Ctrl] to set down, then get out."
+const BRIEFING_CLASSIC := "Kestrel (classic controls): [K] engine, then wait for rotor speed. [Space]/[Ctrl] collective, [Q]/[E] pedals, [W][A][S][D] or the mouse for the cyclic. Hold [Alt] to look around. [Z] stability, [B] hover hold, [H] view. [1]/[2] select guns or rockets, LMB fires, hold RMB to aim. Land to get out."
 
 ## Below this height and sinking faster than this, the HUD calls for a pull-up.
 const PULL_UP_AGL := 30.0
@@ -32,8 +33,11 @@ static func draw(ci: Control, p: Player, t: float) -> void:
 	var f := a.flight
 	var st := a.state
 	if piloting and not p.ui_open:
-		_crosshairs(ci, cam, a, ink, shade, k)
-		_path_marker(ci, cam, a, ink, k)
+		if a.pilot_input.aiming:
+			_mouse_sight(ci, cam, a, ink, shade, k)
+		else:
+			_crosshairs(ci, cam, a, ink, shade, k)
+			_path_marker(ci, cam, a, ink, k)
 		_tapes(ci, c, a, ink, shade, k)
 	# Heading, under the compass.
 	var hdg := posmod(roundi(rad_to_deg(f.heading())), 360)
@@ -67,8 +71,24 @@ static func draw(ci: Control, p: Player, t: float) -> void:
 		_fuel_bar(ci, Vector2(c.x, vs.y - 166.0 * k), st.fuel_frac(), ink, k, blink)
 	var cond := _condition_words(st)
 	if piloting and cond != "":
-		var ccol := UITheme.WARN if st.stage() < 3 else UITheme.DANGER
+		var ccol := UITheme.WARN if st.stage() < 4 else UITheme.DANGER
 		_plate_text(ci, Vector2(c.x, vs.y - 192.0 * k), cond, ccol, shade, 15 * k)
+
+static func _mouse_sight(ci: Control, cam: Camera3D, a: Aircraft, ink: Color, shade: Color, k: float) -> void:
+	var target := cam.global_position + a.pilot_input.aim_direction() * 100.0
+	if not cam.is_position_behind(target):
+		var ring := cam.unproject_position(target)
+		ci.draw_arc(ring, 18.0 * k, 0, TAU, 48, shade, 4.0 * k, true)
+		ci.draw_arc(ring, 18.0 * k, 0, TAU, 48, ink, 1.6 * k, true)
+	var actual := a.weapons.rocket_point() if a.pilot_input.weapon_mode == 1 else a.weapons.boresight_point()
+	if cam.is_position_behind(actual):
+		return
+	var center := cam.unproject_position(actual)
+	for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var start := center + d * 2.5 * k
+		var end := center + d * 11.0 * k
+		ci.draw_line(start, end, shade, 4.0 * k, true)
+		ci.draw_line(start, end, ink, 2.0 * k, true)
 
 ## Gun pipper at the convergence range and a rocket mark below it. Heat closes the gun ring.
 static func _crosshairs(ci: Control, cam: Camera3D, a: Aircraft, ink: Color, shade: Color, k: float) -> void:
@@ -157,6 +177,8 @@ static func _engine_row(a: Aircraft) -> Array:
 	if not f.engine_on:
 		if f.rpm > 0.02:
 			return ["Rotor winding down", UITheme.DIM]
+		if a.pilot_input != null and a.pilot_input.directional:
+			return ["Engine off · hold [%s] to start" % Game.binding_label("aircraft_climb"), UITheme.DIM]
 		return ["Engine off · [%s] start" % Game.binding_label("aircraft_engine"), UITheme.DIM]
 	if f.rpm < ready:
 		return ["Rotor spooling %d%%" % roundi(f.rpm / ready * 100.0), UITheme.WARN]
@@ -176,7 +198,7 @@ static func _weapon_rows(a: Aircraft) -> Array:
 	var out: Array = []
 	if not st.pylons_of("gun").is_empty():
 		var rounds := st.rounds_of("gun")
-		var text := "GUN %d" % rounds
+		var text := ("▶ " if a.pilot_input != null and a.pilot_input.weapon_mode == 0 else "") + "GUN %d" % rounds
 		var col := UITheme.TEXT
 		if st.gun_locked():
 			text += " · OVERHEATED"
@@ -190,7 +212,7 @@ static func _weapon_rows(a: Aircraft) -> Array:
 		out.append([text, col])
 	if not st.pylons_of("rocket").is_empty():
 		var n := st.rounds_of("rocket")
-		out.append(["RKT %d" % n + (" · empty" if n == 0 else ""), UITheme.TEXT if n > 0 else UITheme.WARN])
+		out.append([("▶ " if a.pilot_input != null and a.pilot_input.weapon_mode == 1 else "") + "RKT %d" % n + (" · empty" if n == 0 else ""), UITheme.TEXT if n > 0 else UITheme.WARN])
 	var why := a.weapons.blocker()
 	if not out.is_empty() and why != "":
 		out.append(["Weapons: %s" % why.to_lower(), UITheme.DIM])
@@ -199,23 +221,28 @@ static func _weapon_rows(a: Aircraft) -> Array:
 static func _assist_row(a: Aircraft, p: Player) -> Array:
 	var i := a.pilot_input
 	var bits: Array[String] = []
+	if i.aiming:
+		bits.append("MOUSE AIM")
+	if i.directional:
+		bits.append("HOVER" if not i.active() and not a.grounded() else ("LANDED" if a.grounded() else "FLYING"))
+		if a.searchlight_on:
+			bits.append("LIGHT")
+		return [" · ".join(bits), UITheme.GOOD]
 	bits.append("STAB" if i.stability else "MANUAL")
 	if i.hover:
 		bits.append("HOVER HOLD")
 	if a.searchlight_on:
 		bits.append("LIGHT")
-	if p.free_look and bool(Game.settings.get("aircraft_mouse_cyclic", true)):
+	if not i.aiming and p.free_look and bool(Game.settings.get("aircraft_mouse_cyclic", true)):
 		bits.append("FREE LOOK")
 	return [" · ".join(bits), UITheme.GOOD if i.stability else UITheme.WARN]
 
-## The airframe's condition in words: what a pilot would feel and see.
+## The airframe's condition in words: what a pilot would feel and see. The exact figure is on
+## FIELD OS, never here.
 static func _condition_words(st: AircraftState) -> String:
-	match st.stage():
-		1: return "Airframe damaged · vibration"
-		2: return "Heavy damage · losing power"
-		3: return "Critical damage · land now"
-		4: return "Destroyed"
-	return ""
+	if st.destroyed():
+		return "Destroyed"
+	return String(st.band().get("words", ""))
 
 ## [text, colour, blinks] for each active warning.
 static func _warnings(a: Aircraft) -> Array:
@@ -226,12 +253,21 @@ static func _warnings(a: Aircraft) -> Array:
 		out.append(["LOSS OF CONTROL · BRACE", UITheme.DANGER, true])
 	if f.agl < PULL_UP_AGL and f.vertical_speed() < -PULL_UP_SINK and not a.grounded():
 		out.append(["PULL UP", UITheme.DANGER, true])
-	if st.stage() >= 3 and not a.doomed:
-		out.append(["ENGINE FIRE" if st.stage() >= 3 and st.health_frac() < 0.08 else "CRITICAL DAMAGE", UITheme.DANGER, true])
+	if st.engine_failed and not a.doomed and not a.grounded():
+		out.append(["ENGINE FAILURE · glide it down, flare to land", UITheme.DANGER, true])
+	elif st.stage() >= 4 and not a.doomed:
+		out.append(["ENGINE FIRE · LAND NOW" if st.health_frac() < 0.05 else "CRITICAL DAMAGE · LAND NOW", UITheme.DANGER, true])
+	elif st.stage() == 3:
+		out.append(["SEVERE DAMAGE", UITheme.WARN, false])
 	if f.edge_warning != "":
 		out.append([f.edge_warning, UITheme.WARN, false])
 	if f.ceiling_warning:
 		out.append(["CEILING · thin air", UITheme.WARN, false])
 	if st.fuel_frac() <= LOW_FUEL and f.engine_on:
 		out.append(["LOW FUEL", UITheme.DANGER if st.fuel_frac() < 0.06 else UITheme.WARN, st.fuel_frac() < 0.06])
+	for w: String in a.weather.warnings:
+		out.append([w, UITheme.WARN if not w.begins_with("ICING") else UITheme.DANGER, false])
+	var ex := a.get_meta("extraction_status", "") as String
+	if ex != "":
+		out.append([ex, UITheme.GOOD, false])
 	return out

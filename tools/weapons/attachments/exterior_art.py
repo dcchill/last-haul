@@ -281,11 +281,17 @@ def guard(style):
             opening(-22,-20-i*31,24,5)
     emit(mat,subtract(body,holes),.54 if poly else .38)
     group="Crown"
+    # Match the front trim on the supplied split host. The longer shell
+    # already spans the cut in the host artwork.
+    if poly or short:
+        box(M,(0,-6,-165),(35,36,21),9,.7)
+        for side in (-1,1):
+            rivet(side*17.5,-3,-165,2.4)
     if poly:
-        hood=prism((0,25,-92),(32,32,106),15.6)
+        hood=prism((0,25,-99),(32,32,120),15.6)
         slots=[prism((0,39,z),(9,19,12),1.6,1) for z in (-55,-79,-103,-127)]
         emit(P,subtract(hood,slots),.6)
-        for z in (-41,-142):
+        for z in (-41,-156):
             disc(P,(0,25,z),16.8,5,2)
             disc(R,(0,25,z+(-2.6 if z<-100 else 2.6)),13.2,.65,2,shade=.5)
         for i in range(6):
@@ -298,8 +304,8 @@ def guard(style):
         for sign in (-1,1):
             rivet(sign*21.7,0,-8,1.8)
         return
-    center=-78 if short else -97
-    width=94 if short else 76
+    center=-103
+    width=114
     arch=prism((0,18,center),(37,22,width),3.6)
     cuts=[prism((0,15,center),(28,21,width+4),3)]
     if short:
@@ -314,8 +320,8 @@ def guard(style):
             cuts.append(prism((0,19,z),(55,7,27),2,0))
     emit(M,subtract(arch,cuts),.42)
     box(M,(0,29,center),(21,3,width),.8,.4)
-    for i in range(11 if short else 9):
-        box(M,(0,31.5,center+(i-(5 if short else 4))*8),(22,3.5,4.6),.8,.38)
+    for i in range(-6,7):
+        box(M,(0,31.5,center+i*8),(22,3.5,4.6),.8,.38)
     for sign in (-1,1):
         for z in (center-width*.42,center+width*.42):
             rivet(22*sign,7,z,2.1)

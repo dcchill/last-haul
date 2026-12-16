@@ -34,6 +34,13 @@ func test_dev_console() -> void:
 	var before := Profile.owned_count("med_bandage")
 	c.run("give med_bandage 3")
 	t.eq(Profile.owned_count("med_bandage"), before + 3, "give fills inventory outside a raid")
+	t.check(c.run("give_attachments extra").begins_with("give_attachments"), "attachment command rejects arguments")
+	var attachment_ids: Array = ItemDB.stat_config.get("items", {}).keys()
+	var first_id: String = attachment_ids[0]
+	before = Profile.owned_count(first_id)
+	var attachment_result := c.run("give_attachments")
+	t.check(attachment_result.begins_with("Gave ") and attachment_result.contains("of %d attachments" % attachment_ids.size()), "attachment command reports catalog and capacity")
+	t.eq(Profile.owned_count(first_id), before + 1, "attachment command adds a catalog item")
 
 	c.set_open(true)
 	t.check(t.get_tree().paused, "opening pauses the game")

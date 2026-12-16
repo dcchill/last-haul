@@ -39,6 +39,11 @@ static func build(sim: RefCounted, raid_: Raid, cfg_: ScavAIConfig, spawn_points
 	var t0 := Time.get_ticks_msec()
 	b._map = raid_.get_world_3d().navigation_map
 	b._space = raid_.get_world_3d().direct_space_state
+	if raid_.zone is ZoneWoodlands:
+		b._road_graph(sim)
+		b.issues = sim.finish_regions()
+		b.build_ms = Time.get_ticks_msec() - t0
+		return b
 	b._authored()
 	b._from_map_data()
 	b._grid()
@@ -53,6 +58,39 @@ static func build(sim: RefCounted, raid_: Raid, cfg_: ScavAIConfig, spawn_points
 	return b
 
 # ------------------------------------------------------------------ sources
+
+# The valley streams collision, so derive connected links from the same
+# graded splines used to render it. Keep junction identities shared.
+func _road_graph(sim: RefCounted) -> void:
+	var nodes := {}
+	for road in RoadNetwork.load_default().roads:
+		var previous := -1
+		var segment := PackedVector3Array()
+		var length := 0.0
+		for j in road.pts.size():
+			var p: Vector3 = road.pts[j]
+			if not raid.zone.bounds.grow(-10).has_point(Vector2(p.x,p.z)):
+				previous = -1
+				segment.clear()
+				length = 0
+				continue
+			if not segment.is_empty():
+				length += segment[-1].distance_to(p)
+			segment.append(p)
+			if previous >= 0 and length < 85 and j < road.pts.size()-1:
+				continue
+			var key := Vector3i(p.round())
+			if not nodes.has(key):
+				var r := {"name":"road_%d" % regions.size(),"center":p,"radius":20.0,"kind":"trail","indoor":false,"shelter":false,"insertion":false,"authored":true,"danger":0.0}
+				r.id = int(sim.add_region(r))
+				regions.append(r)
+				nodes[key] = r.id
+			var id: int = nodes[key]
+			if previous >= 0 and previous != id and sim.add_link(previous,id,segment) >= 0:
+				links.append([previous,id,length])
+			previous = id
+			segment = PackedVector3Array([p])
+			length = 0
 
 func _authored() -> void:
 	for d in cfg.regions:

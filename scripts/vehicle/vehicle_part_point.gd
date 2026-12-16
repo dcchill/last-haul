@@ -20,7 +20,7 @@ func setup(v: Vehicle, spec: Dictionary) -> void:
 	_area = Interactables.box_area(self, Vehicle._vec(spec.size))
 
 func refresh() -> void:
-	_area.collision_layer = 1 << 4 if behind == "" or vehicle.shows_open(behind) else 0
+	_area.collision_layer = 1 << 4 if not vehicle.has_meta("operation") and (behind == "" or vehicle.shows_open(behind)) else 0
 
 func _remove() -> bool:
 	return _held if _held != null else Input.is_action_pressed("sprint")

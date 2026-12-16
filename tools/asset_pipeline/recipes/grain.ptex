@@ -1,0 +1,63 @@
+{
+  "type": "graph",
+  "name": "LastHaul",
+  "label": "Rolled coating grain",
+  "parameters": {},
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "nodes": [
+    {
+      "name": "Grain",
+      "type": "perlin",
+      "node_position": {
+        "x": 20,
+        "y": 60
+      },
+      "parameters": {
+        "scale_x": 12,
+        "scale_y": 16,
+        "iterations": 5,
+        "persistence": 0.63
+      }
+    },
+    {
+      "name": "Material",
+      "type": "material",
+      "node_position": {
+        "x": 360,
+        "y": 30
+      },
+      "export_paths": {},
+      "parameters": {
+        "size": 9,
+        "metallic": 0,
+        "roughness": 1,
+        "normal": 1,
+        "ao": 1,
+        "albedo_color": {
+          "type": "Color",
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        }
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "Grain",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    },
+    {
+      "from": "Grain",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 2
+    }
+  ]
+}
