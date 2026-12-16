@@ -92,6 +92,7 @@
 			"damage": {"impact_threshold": 5.0, "impact_per_mps": 55.0, "rotor_strike": 220.0, "engine_fail_health": 0.15, "critical_power": 0.62, "heavy_power": 0.86, "handling_loss": 0.28, "burn_out_s": 7.0},
 			"noise": {"interval": 1.0, "idle": 140.0, "flight": 520.0, "max": 760.0, "gun": 650.0, "rocket": 700.0, "explosion": 900.0, "drifter_scale": 0.45},
 			"weapon_pylons": ["left", "right"],
+			"spawn_loadout": "mixed",
 			"maps": ["woodlands"]
 		}
 	},
@@ -155,11 +156,8 @@
 			"redline_wreck_chance": 0.25,
 			"condition": [0.35, 0.95],
 			"fuel": [0.05, 0.55],
-			"gun_rounds": [0.0, 0.5],
-			"rockets": [0, 2],
-			"loadout_weights": {"unarmed": 4, "guns": 3, "mixed": 2, "rockets": 1},
 			"paint_weights": {"jcc": 5, "civilian": 3, "survivor": 2},
-			"sites": []
+			"sites": [{"x": -3112, "z": 1432}]
 		}
 	},
 	"insertion": {"woodlands": {}},

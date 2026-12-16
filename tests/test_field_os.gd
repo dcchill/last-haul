@@ -119,6 +119,49 @@ func _mouse(tablet,pos: Vector2,pressed: bool) -> void:
 	e.pressed = pressed
 	tablet._input(e)
 
+func _click_screen(screen: SubViewport, pos: Vector2, button: MouseButton) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	screen.push_input(motion, true)
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.position = pos
+		event.pressed = pressed
+		screen.push_input(event, true)
+
+func test_modify_after_embedded_popup() -> void:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(1360, 800)
+	screen.gui_embed_subwindows = true
+	t.add_child(screen)
+	var panel := InventoryPanel.new()
+	panel.field_os = true
+	panel.allow_selling = false
+	screen.add_child(panel)
+	var loadout := Loadout.new()
+	loadout.equip("primary", ItemStack.create("rifle_m4_carbine"))
+	panel.setup(loadout, "hub")
+	for i in 4:
+		await t.get_tree().process_frame
+	var slot: SlotView = panel._views.filter(func(v): return v is SlotView and v.slot == "primary")[0]
+	_click_screen(screen, slot.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await t.get_tree().process_frame
+	var menu := panel._menu
+	t.check(menu.visible, "right click opens embedded commands")
+	# Modify is the last command in the bunker without selling.
+	_click_screen(screen, Vector2(menu.position) + Vector2(60, menu.size.y - 16), MOUSE_BUTTON_LEFT)
+	for i in 4:
+		await t.get_tree().process_frame
+	t.check(is_instance_valid(panel.mod_panel), "Modify opens the panel")
+	if panel.mod_panel:
+		var mod := panel.mod_panel
+		var second := mod._slots.get_child(3) as Button
+		_click_screen(screen, second.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+		t.eq(mod._selected, "handguard", "next click reaches the mount button")
+	screen.queue_free()
+	await t.get_tree().process_frame
+
 func test_live_screen() -> void:
 	Profile.new_profile()
 	var r := FieldRaid.new()

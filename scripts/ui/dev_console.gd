@@ -6,8 +6,12 @@ extends CanvasLayer
 
 const TOGGLE_KEY := KEY_QUOTELEFT
 const MAX_GIVE := 999
+const Spawner = preload("res://scripts/aircraft/aircraft_spawner.gd")
 const USAGE := {
 	"help": "help - list commands",
+	"helicopter": "helicopter [kestrel|exit] - pilot a fueled, armed Kestrel or get out after landing. Aliases: heli, helo, aircraft",
+	"helo": "helo redline [count] - pilot a Kestrel with Redline operators nearby",
+	"redline": "redline [count] | redline helo | redline both [count] - operators, a hovering Redline Kestrel, or both. 1-8 operators, default 2, first carries a Rook.",
 	"horde": "horde <count> - spawn Drifters ahead of the player (raid only)",
 	"godmode": "godmode [on|off] - take no damage (raid only)",
 	"noclip": "noclip [on|off] - fly through walls; jump rises, crouch sinks (raid only)",
@@ -172,6 +176,8 @@ func run(line: String) -> String:
 		"heal": return _heal()
 		"helix_unlock": return _helix_unlock()
 		"vehicle": return _vehicle(args)
+		"helicopter", "heli", "helo", "aircraft": return _helicopter(args)
+		"redline": return _redline(args)
 		"garage": return _garage(args)
 		"bunker": return BuildDev.run(args)
 		"clear":
@@ -229,6 +235,121 @@ func _garage(args: PackedStringArray) -> String:
 		return "Done."
 	return String(r.reason)
 
+func _redline(args: PackedStringArray, pilot := false) -> String:
+	var p := _player()
+	if p == null or not Game.raid.started or Game.raid.finished:
+		return "Needs a live raid."
+	var mode := "ops"
+	if not pilot and not args.is_empty() and args[0] in ["ops", "both", "helo", "heli", "helicopter"]:
+		mode = args[0]
+		args.remove_at(0)
+	var ops := mode in ["ops", "both"]
+	var count := 2 if args.is_empty() else args[0].to_int()
+	if args.size() > 1 or (not args.is_empty() and (not ops or not args[0].is_valid_int())) or count < 1 or count > 8:
+		return USAGE.helo if pilot else USAGE.redline
+	var raid := Game.raid as Raid
+	var forward := -p.camera.global_basis.z
+	forward.y = 0.0
+	forward = Vector3.FORWARD if forward.is_zero_approx() else forward.normalized()
+	var messages := PackedStringArray()
+	if pilot:
+		if p.seated():
+			return "Already seated. Get out first."
+		var result := _spawn_player_helo(raid, p, "kestrel")
+		if not p.piloting():
+			return result
+		messages.append(result)
+	elif mode != "ops":
+		var a := Spawner.redline(raid, forward)
+		messages.append("Spawned Redline Kestrel in hover." if a else "No clear airspace nearby.")
+	if ops:
+		var placed := _spawn_operators(raid, forward, count)
+		messages.append("Spawned %d of %d Redline operators." % [placed, count])
+	return " ".join(messages)
+
+func _spawn_operators(raid: Raid, forward: Vector3, count: int) -> int:
+	var world := raid.get_world_3d()
+	var origin := raid.player.global_position
+	var squad := "debug_redline_%d" % Time.get_ticks_usec()
+	var points: Array[Vector3] = []
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.8
+	clearance.shape = capsule
+	clearance.collision_mask = Aircraft.WORLD_MASK | (1 << 1) | (1 << 2)
+	for i in 64:
+		var angle := floorf(i / 8.0) * TAU / 8.0
+		var dir := forward.rotated(Vector3.UP, angle)
+		var offset := float([0, 3, -3, 6, -6, 9, -9, 12][i % 8])
+		var at := origin + dir * 38.0 + dir.cross(Vector3.UP) * offset
+		if not raid.zone.bounds.has_point(Vector2(at.x, at.z)):
+			continue
+		var pos := at
+		if raid.zone is ZoneWoodlands:
+			# Woodlands streams the ground and has no baked navigation map.
+			var terrain := (raid.zone as ZoneWoodlands).terrain
+			if terrain.slope_at(at.x, at.z) > 0.72 or terrain.feature_at(at.x, at.z).y >= 0.5:
+				continue
+			pos.y = terrain.height_at(at.x, at.z)
+		else:
+			var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 12, at + Vector3.DOWN * 500, Aircraft.WORLD_MASK)
+			var hit := world.direct_space_state.intersect_ray(ray)
+			if hit.is_empty() or not hit.collider is StaticBody3D or hit.normal.y < 0.75:
+				continue
+			pos = raid.routes.closest(world.navigation_map, hit.position)
+			if pos.distance_to(hit.position) > 3.0:
+				continue
+		if not pos.is_finite() or WaterBody.submersion(raid.get_tree(), pos) > 0.0:
+			continue
+		clearance.transform = Transform3D(Basis.IDENTITY, pos + Vector3.UP * 1.0)
+		if not world.direct_space_state.intersect_shape(clearance, 1).is_empty():
+			continue
+		if points.any(func(other: Vector3): return pos.distance_to(other) < 2.0):
+			continue
+		var op := raid.spawn_scavenger({"pos": pos, "faction": Redline.FACTION, "squad_id": squad, "rook": points.is_empty()})
+		if op != null:
+			points.append(pos)
+		if points.size() == count:
+			break
+	return points.size()
+
+func _helicopter(args: PackedStringArray) -> String:
+	var p := _player()
+	if p == null or not Game.raid.started or Game.raid.finished:
+		return "Needs a live raid."
+	if not args.is_empty() and args[0] == "redline":
+		return _redline(args.slice(1), true)
+	if args.size() > 1:
+		return USAGE.helicopter
+	var id := "kestrel" if args.is_empty() else args[0]
+	if id == "exit":
+		if p.aircraft == null:
+			return "Not in a helicopter."
+		return "Got out." if p.leave_aircraft() else "Land, stop and make sure the door is clear."
+	if not id in AircraftDB.ids():
+		return "No aircraft '%s'. Aircraft: %s" % [id, ", ".join(AircraftDB.ids())]
+	if p.seated():
+		return "Already seated. Get out first."
+	return _spawn_player_helo(Game.raid, p, id)
+
+func _spawn_player_helo(raid: Raid, p: Player, id: String) -> String:
+	var a := Spawner.nearby(raid, id)
+	var hover := a == null and raid.zone is ZoneWoodlands
+	if hover:
+		a = Spawner.above_woods(raid, id)
+	if a == null:
+		return "No clear landing spot nearby. Try open, level ground."
+	a.state.add_fuel(a.state.fuel_capacity())
+	a.refresh()
+	if not p.board_aircraft(a, a.seat_ids()[0]):
+		a.queue_free()
+		return "Could not take the pilot seat."
+	if hover:
+		Spawner.start_hover(a)
+		return "No level ground nearby. Spawned %s in hover above the trees. W climbs, S descends." % a.def.name
+	return "Spawned %s. Close the console, press K and wait for rotor speed, then hold W to climb." % a.def.name
+
 ## Spawns a vehicle a few metres ahead of the player and seats them in it.
 func _vehicle(args: PackedStringArray) -> String:
 	var p := _player()
@@ -242,6 +363,8 @@ func _vehicle(args: PackedStringArray) -> String:
 	var id: String = args[0] if not args.is_empty() and not locked else "suv_utility"
 	if not id in VehicleDB.ids():
 		return "No vehicle '%s'. Vehicles: %s" % [id, ", ".join(VehicleDB.ids())]
+	if p.aircraft != null:
+		return "Already in an aircraft. Land and get out first (F, or helicopter exit)."
 	if p.vehicle != null:
 		return "Already in a vehicle. Get out first (F, or vehicle exit)."
 	var v := Vehicle.create(id)

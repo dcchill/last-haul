@@ -443,6 +443,8 @@ func _insert() -> void:
 	if conditions.get("zone") == "whiteout" and not (headless_test and conditions.get("whiteout_clear", false)):
 		zone.observatory.deploy(self)
 	_spawn_vehicles()
+	if not headless_test or conditions.get("aircraft", false):
+		preload("res://scripts/aircraft/aircraft_spawner.gd").populate(self)
 	infection_start = Profile.infection.duplicate()
 	health_start = Profile.health
 	started = true

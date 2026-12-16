@@ -37,6 +37,8 @@ var height_sampler: Callable
 ## Set while the aircraft is near or past the operating area's edge, for the HUD.
 var edge_warning := ""
 var ceiling_warning := false
+## Metres left below the ceiling (negative above it), INF when there is none.
+var ceiling_room := INF
 
 var _target_pitch := 0.0
 var _target_bank := 0.0
@@ -148,12 +150,15 @@ func _ceiling_factor() -> float:
 	var room := ceiling_y - y
 	if is_finite(ceiling_agl) and is_finite(agl):
 		room = minf(room, ceiling_agl - agl)
+	ceiling_room = room
 	ceiling_warning = room < fade
 	if room >= fade:
 		return 1.0
-	# At the ceiling the rotor can just hold the aircraft, no more.
-	var hover := body.mass * GRAVITY / maxf(1.0, float(f.max_thrust_n) * rpm * rpm)
-	return lerpf(clampf(hover * 0.985, 0.0, 1.0), 1.0, clampf(room / fade, 0.0, 1.0))
+	# At the ceiling the rotor can just hold the aircraft, no more; above it, it sinks back.
+	var hover := clampf(body.mass * GRAVITY / maxf(1.0, float(f.max_thrust_n) * rpm * rpm), 0.0, 1.0)
+	if room < 0.0:
+		return hover * (0.985 - clampf(-room / 25.0, 0.0, 1.0) * 0.2)
+	return lerpf(hover * 0.985, 1.0, clampf(room / fade, 0.0, 1.0))
 
 func _thrust(dt: float, input: AircraftInput) -> float:
 	var avail := thrust_available()
@@ -175,6 +180,9 @@ func _thrust(dt: float, input: AircraftInput) -> float:
 			if is_nan(_hold_y):
 				_hold_y = body.global_position.y
 			vs_target = clampf((_hold_y - body.global_position.y) * 0.9, -2.5, 2.5)
+		if vs_target > 0.0 and is_finite(ceiling_room):
+			# The assist levels off into the ceiling instead of climbing through it.
+			vs_target = minf(vs_target, maxf(ceiling_room, 0.0) * 0.3)
 		if grounded and c <= 0.05:
 			# Sat down with no lift asked for: flat pitch, the skids carry the weight.
 			_hold_y = NAN
@@ -269,9 +277,10 @@ func _drag() -> void:
 ## Soft push back inside the operating area before its boundary, with a HUD warning.
 func _edge() -> void:
 	edge_warning = ""
-	if area.size == Vector2.ZERO:
+	if not area.has_area():
 		return
-	var margin := float(f.get("edge_margin_m", 200.0))
+	# A debug flight on a small map still needs room between the two warning bands.
+	var margin := minf(float(f.get("edge_margin_m", 200.0)), area.size[area.size.min_axis_index()] * 0.2)
 	var p := Vector2(body.global_position.x, body.global_position.z)
 	var inner := area.grow(-margin)
 	if inner.has_point(p):

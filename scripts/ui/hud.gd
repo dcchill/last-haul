@@ -381,6 +381,18 @@ func _draw_hud() -> void:
 			draw.draw_arc(c+Vector2(side*vs.y*.13,0),vs.y*.40,(-1.91 if side>0 else PI-1.91),(1.91 if side>0 else PI+1.91),90,UITheme.SHADOW,6,true)
 		_txt(Vector2(0,c.y+vs.y*.34),"B03   /   SURVEY     4×",14,UITheme.TEXT,HORIZONTAL_ALIGNMENT_CENTER,vs.x)
 	if not p.ui_open and not p.dead and w.stack != null and not p.carrying_bulky() and not p.swimming() and scope <= 0.0 and not p.seated():
+		if w.stack.id == Rocket.ITEM and w.ads_t > 0.8 and w.state == "idle":
+			var ready := w.rocket_lock.locked() != null
+			var fraction := w.rocket_lock.progress()
+			var label := "EMPTY" if w.stack.rounds == 0 else "FREE FIRE"
+			if fraction > 0.0:
+				label = "LOCKED" if ready else "TRACKING  %d%%" % int(fraction * 100)
+			var tint := Color("8cf2be") if ready else Color("ffce82")
+			var center := c + _aim_px(p)
+			draw.draw_arc(center, 18, 0, TAU, 48, Color(0, 0, 0, 0.55), 4, true)
+			draw.draw_arc(center, 18, -PI/2, -PI/2 + TAU * maxf(0.03, fraction), 48, tint, 2, true)
+			draw.draw_circle(center, 1.6, tint)
+			_txt(Vector2(center.x - 110, center.y - 32), label, 14, tint, HORIZONTAL_ALIGNMENT_CENTER, 220)
 		if w.laser_visible():
 			draw.draw_circle(w.laser_screen_point(), 2.6, Color(1.0, 0.12, 0.08, 0.95))
 		if w.dot_sight():

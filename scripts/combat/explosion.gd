@@ -44,6 +44,9 @@ static func blast(parent: Node, pos: Vector3, radius: float, damage: float, pen:
 		var hb := hit.collider as Hitbox
 		if hb == null or hb.actor == null or not is_instance_valid(hb.actor):
 			continue
+		# Aircraft.apply_explosion already transfers Rook damage to the cabin.
+		if weapon_id == Rocket.ITEM and hb.actor is Player and hb.actor.aircraft != null:
+			continue
 		var d := hb.global_position.distance_to(pos)
 		var key := hb.actor.get_instance_id()
 		if not best.has(key) or d < float(best[key].d) or (hb.zone == "torso" and d < float(best[key].d) + 0.4):

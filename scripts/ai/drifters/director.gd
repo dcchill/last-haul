@@ -37,6 +37,13 @@ var next_step := {}
 var durations := PackedFloat32Array()
 var motion := PackedInt32Array()
 var movement_sweeps := 0
+## Benchmark-only phase breakdown in microseconds: spatial, senses, detail,
+## steering, distant, walk, pose, contact. Off in normal play.
+var trace := false
+var phases := PackedFloat64Array([0,0,0,0,0,0,0,0])
+var _mark := 0
+var traced_start := 0
+var traced_end := 0
 var _ground_query := PhysicsRayQueryParameters3D.new()
 const PERIODS := [.85,.15,1.0/15,.033]
 const BUSY_PERIODS := [1.5,.25,.1,.05]
@@ -296,8 +303,10 @@ func _physics_process(dt: float) -> void:
 	var start := Time.get_ticks_usec()
 	tick += 1
 	pop.now += dt
+	_mark = start
 	encounters.begin_frame()
 	pop.spatial_tick(tick,encounters.connected)
+	if trace: _lap(0)
 	if tick%12==1:
 		encounters.checks += 1
 	if tick%30==3:
@@ -307,7 +316,9 @@ func _physics_process(dt: float) -> void:
 		_water_tick(dt)
 	_decisions()
 	routes.tick(pop,habitat,1 if overloaded else int(cfg.paths))
+	if trace: _lap(1)
 	_refresh_lod(false)
+	if trace: _lap(2)
 	var periods := BUSY_PERIODS if overloaded else PERIODS
 	var pace: float = float(cfg.walk)*habitat.profile.pace
 	for i in pop.pos.size():
@@ -318,6 +329,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		var g: Pop.Horde = pop.groups[pop.group[i]]
 		if pop.steer_at[i]<=pop.now:
+			if trace: _lap(7)
 			motion[tier] += 1
 			var period: float = periods[tier]
 			if tier==1 or tier==2:
@@ -335,10 +347,12 @@ func _physics_process(dt: float) -> void:
 				var proxy = proxies[i]
 				proxy.destination = _sweep(i,period,g)
 				proxy.remaining = period if proxy.destination!=pop.pos[i] else 0.0
+			if trace: _lap(3)
 		if tier==0:
 			continue
 		if proxies[i] is Distant:
 			proxies[i].refresh(pop,dt)
+			if trace: _lap(4)
 			continue
 		var body: Body = proxies[i]
 		body.state = Infected.S.REST if g.mode==Pop.Mode.DORMANT else (Infected.S.CHASE if g.target else (Infected.S.INVESTIGATE if g.confidence>0 else Infected.S.PATROL))
@@ -353,8 +367,11 @@ func _physics_process(dt: float) -> void:
 			if not pop.group[i]:
 				continue
 			_near_sound(body,i)
+		if trace: _lap(7)
 		body.walk(pop,dt,tier==3)
+		if trace: _lap(5)
 		body.pose(pop,dt)
+		if trace: _lap(6)
 		if OS.is_debug_build() and raid.debug_ai:
 			body.debug_label.visible = true
 			body.debug_label.text = "#%s / %s [%s] L%d %s\n%.1fm %d clusters %d hp"%[i,g.id,g.members.size(),tier,Infected.STATE_NAMES[body.state],g.extent,g.clusters.size(),int(pop.hp[i])]
@@ -362,6 +379,10 @@ func _physics_process(dt: float) -> void:
 			body.debug_label.hide()
 	encounters.finish_frame()
 	_corpses()
+	if trace:
+		_lap(7)
+		traced_start = start
+		traced_end = _mark
 	var cost := float(Time.get_ticks_usec()-start)
 	if durations.size()<2048:
 		durations.append(cost)
@@ -371,6 +392,11 @@ func _physics_process(dt: float) -> void:
 	high = maxf(high,cost)
 	smoothed = lerpf(smoothed,cost,.06)
 	overloaded = smoothed>float(cfg.budget_us)*(.82 if overloaded else 1.0)
+
+func _lap(phase: int) -> void:
+	var now := Time.get_ticks_usec()
+	phases[phase] += now-_mark
+	_mark = now
 
 ## Stagger water sampling across half a second. Use the same breath and
 ## drowning constants as the survivor without running a player condition.

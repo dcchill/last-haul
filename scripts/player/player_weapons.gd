@@ -102,6 +102,7 @@ var pending_ammo := ""
 var _burst_left := 0
 ## The build the current model was made from.
 var _signature := ""
+var rocket_lock := Rocket.Lock.new()
 var shots_fired := 0
 var hits := 0
 var optic_powered := true
@@ -359,6 +360,7 @@ func _fallback_slot() -> String:
 	return ""
 
 func _set_weapon(s: String) -> void:
+	rocket_lock.clear()
 	_burst_left = 0
 	if model:
 		model.queue_free()
@@ -558,6 +560,8 @@ func _process(dt: float) -> void:
 	if absf(_scope_zoom - _scope_zoom_target) < 0.01:
 		_scope_zoom = _scope_zoom_target
 	_handle_states(dt)
+	if not can_act:
+		rocket_lock.clear()
 	_update_free_aim(dt)
 	if can_act:
 		_handle_input(dt)
@@ -614,6 +618,11 @@ func _handle_input(dt: float) -> void:
 	var aim := Input.is_action_pressed("aim") and not blocked and state in ["idle", "pumping", "reloading"] and not (state == "reloading" and not _shell_loading)
 	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult") * float(_eframe.ads_time))
 	ads_t = move_toward(ads_t, 1.0 if aim else 0.0, dt * ads_speed)
+	if stack != null and stack.id == Rocket.ITEM:
+		if aim and ads_t > 0.8 and state == "idle" and stack.rounds > 0:
+			rocket_lock.scan(player, player.eye_pos(), -aim_basis().z, dt)
+		else:
+			rocket_lock.clear()
 	if blocked:
 		return
 	if Input.is_action_just_pressed("reload"):
@@ -625,9 +634,9 @@ func _handle_input(dt: float) -> void:
 		var step := int(Input.is_action_just_pressed("scope_zoom_in")) - int(Input.is_action_just_pressed("scope_zoom_out"))
 		var steps := WeaponParts.zoom_steps(stack)
 		if step != 0 and thermal.forced_zoom() > 0.0:
-			notice.emit("Backup glass is fixed at %d×" % int(thermal.forced_zoom()), "info")
+			notice.emit("Backup glass is fixed at %dÃ—" % int(thermal.forced_zoom()), "info")
 		elif step != 0 and not steps.is_empty():
-			# Fixed digital magnifications: 2×, 4×, 8×.
+			# Fixed digital magnifications: 2Ã—, 4Ã—, 8Ã—.
 			var i := clampi(steps.find(_scope_zoom_target) + step, 0, steps.size() - 1)
 			if float(steps[i]) != _scope_zoom_target:
 				_scope_zoom_target = float(steps[i])
@@ -765,7 +774,10 @@ func _fire() -> void:
 	for i in pellets:
 		var cone := base_spread * 0.5 + (float(a.get("spread", 1.0)) if pellets > 1 else 0.0)
 		var d := _random_in_cone(dir, cone)
-		if Game.raid and Game.raid.ballistics:
+		if Game.raid and stack.id == Rocket.ITEM:
+			Rocket.spawn(Game.raid, player, origin, d, rocket_lock.locked(), shot_effects.no_damage)
+			rocket_lock.clear()
+		elif Game.raid and Game.raid.ballistics:
 			Game.raid.ballistics.fire(origin, d, a, stack.id, player, muzzle_pos, i == 0, shot_effects.headshot, shot_effects.no_damage)
 	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
 	# Recoil: a kick the player must control; most of it recovers.

@@ -6,7 +6,7 @@ extends RefCounted
 var t
 
 ## model -> expected length in metres
-const MODELS := {"rifle": 1.1, "smg": 0.69, "shotgun": 1.0, "pistol": 0.19, "m1911": 0.21, "m4": 0.84,
+const MODELS := {"rook": 1.05, "rifle": 1.1, "smg": 0.69, "shotgun": 1.0, "pistol": 0.19, "m1911": 0.21, "m4": 0.84,
 		"ak47": 0.88, "rem700": 1.1, "coachgun": 0.72, "vektor_m45": 0.69}
 ## Loaded one round at a time: "Mag" is a hidden procedural round, not a cut magazine.
 const SINGLE_ROUND := ["shotgun", "rem700", "coachgun"]
@@ -165,7 +165,7 @@ func test_weapon_assets_load() -> void:
 		t.check(sight.z > muzzle.z and grip.y < sight.y, "%s sight behind the muzzle, grip below the sight" % m)
 		var aabb := _aabb(w)
 		t.check(absf(aabb.size.z - MODELS[m]) < MODELS[m] * 0.35, "%s is real-world size (%.2f m long)" % [m, aabb.size.z])
-		if m not in SINGLE_ROUND:
+		if m not in SINGLE_ROUND and m != "rook":
 			var mag := w.get_node("Mag") as Node3D
 			t.check(not mag.find_children("*", "MeshInstance3D", true, false).is_empty(), "%s magazine is a separate mesh" % m)
 		w.free()
@@ -361,7 +361,7 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet", "smg_vektor_m45"]
+const ROSTER := ["launcher_rook", "pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet", "smg_vektor_m45"]
 ## Built from swappable parts, so they have no fixed stats to record.
 const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax"]
 

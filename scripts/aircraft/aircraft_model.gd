@@ -13,6 +13,7 @@ const TAIL_REV_S := 22.0
 const BLADES_UNTIL := 0.5
 const DETAIL_M := 150.0
 const INTERIOR_M := 45.0
+const ROTOR_M := 1500.0
 const WASH_HEIGHT := 16.0
 const WASH_VIEW_M := 320.0
 
@@ -214,7 +215,12 @@ func _detail_ranges() -> void:
 			mi.visibility_range_begin_margin = 8.0
 			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			continue
-		if path.contains("Interior") or n.contains("Gauge") or path.contains("Cockpit"):
+		if path.begins_with(String(aircraft.def.model.main_rotor)):
+			# A spinning main rotor is most of what a distant helicopter is.
+			mi.visibility_range_end = ROTOR_M
+		elif path.begins_with(String(aircraft.def.model.tail_rotor)):
+			mi.visibility_range_end = DETAIL_M * 2.0
+		elif path.contains("Interior") or n.contains("Gauge") or path.contains("Cockpit"):
 			mi.visibility_range_end = INTERIOR_M
 		else:
 			mi.visibility_range_end = DETAIL_M
@@ -291,6 +297,7 @@ func _billboard(emissive: bool) -> QuadMesh:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _puff()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if emissive else BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	m.roughness = 1.0
 	if emissive:
@@ -299,6 +306,24 @@ func _billboard(emissive: bool) -> QuadMesh:
 		m.emission_energy_multiplier = 2.5
 	q.material = m
 	return q
+
+static var _puff_tex: GradientTexture2D
+
+## A soft round puff, so smoke, fire and rotor wash read as billows rather than squares.
+static func _puff() -> GradientTexture2D:
+	if _puff_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.add_point(0.45, Color(1, 1, 1, 0.55))
+		g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0))
+		_puff_tex = GradientTexture2D.new()
+		_puff_tex.gradient = g
+		_puff_tex.fill = GradientTexture2D.FILL_RADIAL
+		_puff_tex.fill_from = Vector2(0.5, 0.5)
+		_puff_tex.fill_to = Vector2(1.0, 0.5)
+		_puff_tex.width = 64
+		_puff_tex.height = 64
+	return _puff_tex
 
 func _emitter(at: Vector3, n: int, life: float, col: Color, size: Vector2, gravity: Vector3, emissive: bool) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
@@ -334,7 +359,7 @@ func _lights() -> void:
 	for pair in [["nav_left", Color(1.0, 0.1, 0.06)], ["nav_right", Color(0.1, 1.0, 0.25)]]:
 		var l := OmniLight3D.new()
 		l.light_color = pair[1]
-		l.omni_range = 2.2
+		l.omni_range = 1.1
 		l.light_energy = 0.0
 		l.shadow_enabled = false
 		l.position = AircraftDB.vec(anchors[pair[0]])
@@ -391,7 +416,7 @@ func refresh() -> void:
 	var stage := st.stage()
 	_smoke.emitting = stage >= 1 or _wrecked
 	var pm := _smoke.process_material as ParticleProcessMaterial
-	var shade := [0.62, 0.42, 0.22, 0.1, 0.06][stage]
+	var shade: float = [0.62, 0.42, 0.22, 0.1, 0.06][stage]
 	pm.color = Color(shade, shade, shade * 0.97, 0.35 + stage * 0.1)
 	_smoke.amount_ratio = [0.0, 0.35, 0.7, 1.0, 1.0][stage]
 	_fire.emitting = stage >= 3 and not _wrecked
@@ -473,7 +498,7 @@ func _process(dt: float) -> void:
 		(f.light as OmniLight3D).light_energy = 3.5 if float(f.t) > 0.0 else 0.0
 	var powered := rpm > 0.2 and not _wrecked
 	for l in _nav:
-		l.light_energy = 0.6 if powered else 0.0
+		l.light_energy = 0.25 if powered else 0.0
 	_beacon_t += dt
 	_beacon.light_energy = 2.2 if powered and fmod(_beacon_t, 1.2) < 0.09 else 0.0
 	searchlight.visible = aircraft.searchlight_on and not _wrecked and rpm > 0.1

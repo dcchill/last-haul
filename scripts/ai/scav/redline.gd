@@ -10,6 +10,10 @@ const OUTFITS := {
 	"redline_heavy": ["helmet_redline", "armor_redline_heavy", "rig_redline_heavy", "cloth_redline_gloves"],
 }
 
+## Independent of the patrol stream and the outfit roll.
+static func primary(seed_value: int, fallback: String) -> String:
+	return "launcher_rook" if posmod(hash(["rook", seed_value]), 5) == 0 else fallback
+
 static func look_for(seed_value: int) -> String:
 	return LOOKS[posmod(hash([seed_value, FACTION]), LOOKS.size())]
 
@@ -25,14 +29,18 @@ static func patrol(raid: Raid) -> Array[Dictionary]:
 	var c := raid.conditions
 	var zone_id := String(c.get("zone", ""))
 	var result: Array[Dictionary] = []
-	if zone_id not in ["everglades", "whiteout"] or c.get("population", "") == "none" or c.get("whiteout_clear", false):
+	var winter := zone_id == "whiteout"
+	if zone_id not in ["everglades", "whiteout"] or c.get("population", "") == "none":
+		return result
+	if winter and c.get("whiteout_clear", false):
 		return result
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(c.get("seed", 1)), zone_id, FACTION])
 	if rng.randf() >= PATROL_CHANCE:
 		return result
-	var winter := zone_id == "whiteout"
-	var site := raid.zone.get_node("C02" if winter else "Buildings/South/Wildlife Ranger Station") as Node3D
+	var site := raid.zone.get_node_or_null("C02" if winter else "Buildings/South/Wildlife Ranger Station") as Node3D
+	if site == null:
+		return result
 	var frontage: float = site.get("footprint").size.y * 0.5 if winter else 10.2
 	var points: Array[Vector3] = []
 	for x in [-5.0, 5.0]:

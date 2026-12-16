@@ -474,7 +474,7 @@ func set_noclip(on: bool) -> void:
 ## Puts the player in a seat of `v`. Only the driver's seat feeds the car; looking around
 ## still works and the body rides the seat.
 func board(v: Vehicle, seat := "driver") -> void:
-	if vehicle != null or v == null or v.seat(seat).is_empty():
+	if seated() or v == null or v.seat(seat).is_empty():
 		return
 	vehicle = v
 	seat_id = seat

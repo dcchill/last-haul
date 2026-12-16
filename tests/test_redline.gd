@@ -3,6 +3,7 @@ extends RefCounted
 var t
 
 func _raid(zone_id: String) -> Raid:
+	print("Starting Redline test raid in ", zone_id)
 	Profile.new_profile()
 	var r := Raid.new()
 	r.headless_test = true
@@ -14,6 +15,14 @@ func _raid(zone_id: String) -> Raid:
 			c.seed = seed_value
 			break
 	r.setup(c)
+	if zone_id == "everglades":
+		# The test releases the map immediately after insertion. Skip decorative
+		# scatter jobs that can still be waiting for a physics frame at teardown.
+		r.child_entered_tree.connect(func(child: Node):
+			if child is ZoneEverglades:
+				for scatter in child.find_children("ProtonScatter*", "", false, false):
+					scatter.force_rebuild_on_load = false
+		)
 	t.add_child(r)
 	var start := Time.get_ticks_msec()
 	while not r.started and Time.get_ticks_msec() - start < 120000:
@@ -42,6 +51,12 @@ func test_deployment() -> void:
 		if patrol.size() == 2:
 			print(zone_id, " Redline patrol ", patrol[0].pos, " to ", patrol[1].pos)
 			t.check(patrol[0].pos.distance_to(patrol[1].pos) > 2., "distinct positions")
+			for i in 2:
+				t.eq(patrol[i].patrol, [patrol[1-i].pos, patrol[i].pos], "round trip")
+				t.eq(patrol[i].squad_id, "redline_" + zone_id, "shared squad")
+		r.conditions.whiteout_clear = true
+		t.eq(Redline.patrol(r).size(), 0 if zone_id == "whiteout" else 2, "clear flag only affects Whiteout")
+		r.conditions.whiteout_clear = false
 		r.conditions.population = "none"
 		t.check(Redline.patrol(r).is_empty(), "no patrol in empty raid")
 		r.queue_free()
@@ -55,7 +70,8 @@ func test_redline() -> void:
 	await t.get_tree().physics_frame
 	var pos: Vector3 = r.zone.landmarks.ai_field
 	var scav := r.spawn_scavenger({"pos": pos})
-	var ally := r.spawn_scavenger({"pos": pos + Vector3.RIGHT, "faction": "redline"})
+	var ally := r.spawn_scavenger({"pos": pos + Vector3.RIGHT, "faction": "redline", "coat": "contract"})
+	t.eq(ally.kind, Redline.FACTION, "operator identity overrides a marker's coat")
 	t.eq(scav.max_hp, 100., "ordinary scav health")
 	t.check(Redline.patrol(r).is_empty(), "no automatic patrol on frozen maps")
 	var weapons := {}

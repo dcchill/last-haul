@@ -651,6 +651,13 @@ func _auto_shown(g: InvGrid) -> bool:
 				return true
 	return false
 
+func accepts_item_click(event: InputEventMouseButton) -> bool:
+	# An embedded popup would swallow the right-button release and leave the
+	# tablet sending subsequent clicks to the original grid or equipment slot.
+	if field_os and event.button_index == MOUSE_BUTTON_RIGHT:
+		return not event.pressed and not event.canceled
+	return event.pressed
+
 func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	if dragging():
 		return

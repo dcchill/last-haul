@@ -329,6 +329,20 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 	if d.has("field_module"):
 		id = "elec_board"
 	match id:
+		"ammo_rook":
+			# Sealed shipping sleeve with worn end caps and Redline inventory bands.
+			var center := Vector3.UP * 0.067
+			mk.cyl("metal_olive", center, 0.06, 0.49, 40, Vector3.RIGHT)
+			for side in [-1, 1]:
+				var axis: Vector3 = Vector3.RIGHT * side
+				mk.cyl("rubber", center + axis * 0.23, 0.067, 0.045, 40, axis)
+				mk.tube("steel_dark", center + axis * 0.252, center + axis * 0.258, 0.066, 0.059, 40)
+				mk.cyl("medical_red", center + axis * 0.178, 0.061, 0.029, 40, axis)
+				mk.cyl("plastic_white", center + axis * 0.153, 0.061, 0.006, 40, axis)
+			mk.box("steel_dark", center + Vector3.UP * 0.057, Vector3(0.18, 0.016, 0.063), 0.005)
+			mk.box("cardboard", center + Vector3.UP * 0.066, Vector3(0.145, 0.003, 0.046), 0.001)
+			for i in 9:
+				mk.box("rubber", center + Vector3(-0.055 + i * 0.006, 0.068, 0), Vector3(0.002 if i % 3 else 0.004, 0.001, 0.03))
 		"ammo_762", "ammo_45", "ammo_9mm", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp":
 			var band: String = {"ammo_762": "metal_olive", "ammo_45": "medical_red", "ammo_9mm": "plastic_blue", "ammo_556_nato": "metal_olive", "ammo_556_nato_ap": "metal_olive", "ammo_556_nato_sp": "metal_olive"}[id]
 			mk.box("cardboard", Vector3(0, 0.035, 0), Vector3(0.13, 0.07, 0.085), 0.004)

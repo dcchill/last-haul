@@ -58,7 +58,11 @@ func _init(d: Dictionary = {}, id := "") -> void:
 	if not d.is_empty():
 		fuel_l = 0.0
 		health = max_health()
-		apply_loadout("unarmed")
+		# Only new aircraft start fully stocked. Restoring a save replaces
+		# the stores with their saved counts, including empty pods.
+		apply_loadout(String(d.get("spawn_loadout", "unarmed")))
+		for pylon: String in stores:
+			load_rounds(pylon, capacity(pylon))
 
 # ------------------------------------------------------------------ condition
 
@@ -135,6 +139,9 @@ func start_blocker() -> String:
 func transition_blocker(to: String) -> String:
 	if to == lifecycle:
 		return ""
+	# The reason a pilot can act on comes before the table's.
+	if to == STARTUP and start_blocker() != "":
+		return start_blocker()
 	if not LIFECYCLE.has(lifecycle) or not (LIFECYCLE[lifecycle] as Array).has(to):
 		return "Cannot go from %s to %s" % [lifecycle, to]
 	if to == STARTUP:

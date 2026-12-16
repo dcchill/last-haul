@@ -28,7 +28,7 @@ func _gui_input(event: InputEvent) -> void:
 		panel.set_hover(e.stack if not e.is_empty() else null)
 		tooltip_text = ItemDB.display_name(e.stack.id) if not e.is_empty() else ""
 		queue_redraw()
-	elif event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and panel.accepts_item_click(event):
 		var cell := cell_at(event.position)
 		var e := grid.entry_at(cell)
 		if e.is_empty():

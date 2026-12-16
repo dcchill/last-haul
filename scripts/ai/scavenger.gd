@@ -77,6 +77,7 @@ var thermal_signature: ThermalSignature
 var weapon_stack: ItemStack
 var weapon_def: Dictionary = {}
 var reserve_rounds := 0
+var _air_lock := Rocket.Lock.new()
 ## What is on his head, or null.
 var helmet_stack: ItemStack
 var _helmet_model: Node3D
@@ -198,6 +199,7 @@ func setup(raid: Raid, spawn: Dictionary, weapon_id: String, seed: int) -> void:
 	# Taken from the seed itself, so choosing a look never shifts a weapon or aim roll.
 	if spawn.get("faction", "") == Redline.FACTION:
 		_configure_redline()
+		weapon_id = Rocket.ITEM if spawn.get("rook", false) else Redline.primary(seed, weapon_id)
 	if kind in ["scavenger", Redline.FACTION]:
 		var inv := ScavInventory.outfit(seed, kind == Redline.FACTION)
 		_look = inv.look
@@ -386,7 +388,10 @@ func _physics_process(dt: float) -> void:
 		_reload_t -= dt
 		if _reload_t <= 0.0:
 			_finish_reload()
-	if target != null and is_instance_valid(target):
+	if _engage_aircraft(dt):
+		velocity.x = 0.0
+		velocity.z = 0.0
+	elif target != null and is_instance_valid(target):
 		_combat(dt)
 	elif state == S.INVESTIGATE:
 		if _move_to(_investigate, dt, move_speed):
@@ -1193,8 +1198,45 @@ func _retreat_from_threat(dt: float) -> void:
 func _squad_rank() -> int:
 	return raid_ref.squad_rank(self) if squad_id != "" else 0
 
+## The pilot can be hidden inside the cabin. Check the aircraft itself,
+## independently of the infantry brain's current target.
+func _engage_aircraft(dt: float) -> bool:
+	if kind != Redline.FACTION or weapon_stack == null or weapon_stack.id != Rocket.ITEM:
+		_air_lock.clear()
+		return false
+	var p := raid_ref.player
+	var craft := p.aircraft if is_instance_valid(p) and not p.dead else null
+	var origin := eye_pos()
+	if not _air_lock.visible_from(self, origin, craft) or origin.distance_to(Rocket.aim_point(craft)) < 12.0:
+		_air_lock.clear()
+		return false
+	_face(Rocket.aim_point(craft))
+	if weapon_stack.rounds == 0 or _reload_t > 0.0:
+		_air_lock.clear()
+		if _reload_t <= 0.0:
+			_start_reload()
+		return _reload_t > 0.0
+	_air_lock.track(craft, dt)
+	if _air_lock.locked() != null and _shot_t <= 0.0:
+		_launch_rocket(origin.direction_to(Rocket.aim_point(craft)), craft)
+		_shot_t = 60.0 / float(weapon_def.rpm)
+		_air_lock.clear()
+	return true
+
+func _launch_rocket(direction: Vector3, craft: Aircraft = null) -> void:
+	weapon_stack.rounds -= 1
+	if _model != null:
+		_model.recoil()
+	Rocket.spawn(raid_ref, self, eye_pos(), direction, craft)
+	Sfx.play_at("shot_rifle", eye_pos(), 0.0, 80.0)
+	Stimuli.emit(global_position, float(weapon_def.noise), "gunshot", self)
+
 func _fire(_aim: Vector3) -> void:
 	if weapon_stack == null or weapon_stack.rounds <= 0:
+		return
+	if weapon_stack.id == Rocket.ITEM:
+		if eye_pos().distance_to(_aim) > 12.0:
+			_launch_rocket(eye_pos().direction_to(_aim))
 		return
 	if _model != null:
 		_model.recoil()
@@ -1300,7 +1342,9 @@ func _update_model_animation(dt: float) -> void:
 	if _model == null:
 		return
 	var aim_direction := Vector3.ZERO
-	if suppressing:
+	if is_instance_valid(_air_lock.candidate):
+		aim_direction = to_local(Rocket.aim_point(_air_lock.candidate))
+	elif suppressing:
 		aim_direction = to_local(knowledge.position + Vector3.UP * 1.4)
 	elif target != null and is_instance_valid(target) and _sees_actor(target):
 		aim_direction = to_local(raid_ref.actor_eye_pos(target))

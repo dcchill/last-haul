@@ -488,10 +488,6 @@ func _world_tick(dt: float) -> void:
 	if _noise_t <= 0.0 and flight.rpm > 0.1:
 		_noise_t = float(def.noise.get("interval", 2.5))
 		Stimuli.emit(global_position + Vector3.UP * 2.0, engine_noise(), "engine", _noise_source())
-	for id: String in swinging.keys():
-		swinging[id] -= dt
-		if swinging[id] <= 0.0:
-			swinging.erase(id)
 
 ## Who the noise belongs to: the pilot when there is one, so hostile ears treat it as theirs.
 func _noise_source() -> Node:
@@ -623,6 +619,11 @@ func _physics_process(dt: float) -> void:
 		return
 	if ai_pilot != null:
 		ai_pilot.think(dt)
+	# Doors swing shut whether or not the airframe is awake.
+	for id: String in swinging.keys():
+		swinging[id] -= dt
+		if swinging[id] <= 0.0:
+			swinging.erase(id)
 	var idle := sleeping and pilot_input == null and not flight.engine_on and flight.rpm <= 0.0
 	if idle:
 		_last_velocity = Vector3.ZERO

@@ -121,7 +121,8 @@ func add_spawn(sp: Dictionary) -> int:
 	var weapon_id := _weapons[rolls.randi_range(0, _weapons.size() - 1)]
 	var seed_value := rolls.randi()
 	var pos: Vector3 = raid._on_navmesh(sp).get("pos", Vector3.ZERO)
-	var coat := String(sp.get("coat", ""))
+	# A reused Whiteout marker must not turn a Redline operator into a contractor.
+	var coat := "" if sp.get("faction") == Redline.FACTION else String(sp.get("coat", ""))
 	var faction := "mercenary" if coat == "contract" else String(sp.get("faction", "scavenger"))
 	var patrol := PackedVector3Array()
 	for p in sp.get("patrol", []):
@@ -138,6 +139,8 @@ func add_spawn(sp: Dictionary) -> int:
 		"max_hp": Scavenger.REDLINE_HEALTH if faction == Redline.FACTION else Scavenger.NORMAL_HEALTH,
 		"patrol": patrol,
 	}))
+	if faction == Redline.FACTION:
+		weapon_id = Rocket.ITEM if sp.get("rook", false) else Redline.primary(seed_value, weapon_id)
 	var inv := ScavInventory.roll(seed_value, weapon_id, faction == Redline.FACTION)
 	inventories[id] = inv
 	sim.set_supplies(id, inv.supplies())

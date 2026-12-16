@@ -321,6 +321,8 @@ func _motor(dt: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, dt * 10.0)
 		velocity.z = move_toward(velocity.z, 0.0, dt * 10.0)
+	if _switch_t <= 0.0 and _engage_aircraft(dt):
+		return
 	_fire_control(dt, moving)
 	if _look_t > 0.0:
 		_look_t -= dt
@@ -430,9 +432,23 @@ func _fire_control(dt: float, moving: bool) -> void:
 		if _shots_left <= 0:
 			_burst_pause = _pause * _rng.randf_range(0.8, 1.25)
 
+func _launch_rocket(direction: Vector3, craft: Aircraft = null) -> void:
+	super(direction, craft)
+	inv.version += 1
+	_report(Ev.SHOT_FIRED, 0)
+
+func _start_reload() -> void:
+	if _reload_t <= 0.0 and inv.reserve() > 0:
+		_begin_reload()
+
 ## One aimed round: lead the chosen hitbox, then the scav's own angular error, the weapon's
 ## spread and accumulated recoil. The round flies through the ordinary ballistics.
 func _shoot(moving: bool) -> void:
+	if weapon_stack.id == Rocket.ITEM:
+		var aim := raid_ref.actor_eye_pos(_attack_node) if _sees and is_instance_valid(_attack_node) else _attack_point
+		if aim.is_finite() and eye_pos().distance_to(aim) > 12.0:
+			_launch_rocket(eye_pos().direction_to(aim))
+		return
 	weapon_stack.rounds -= 1
 	inv.version += 1
 	if _model != null:
@@ -633,7 +649,9 @@ func _animate(dt: float) -> void:
 	if _model == null:
 		return
 	var aim_direction := Vector3.ZERO
-	if _sees and _attack_node != null and is_instance_valid(_attack_node):
+	if is_instance_valid(_air_lock.candidate):
+		aim_direction = to_local(Rocket.aim_point(_air_lock.candidate))
+	elif _sees and _attack_node != null and is_instance_valid(_attack_node):
 		aim_direction = to_local(raid_ref.actor_eye_pos(_attack_node))
 	elif _suppress and _attack_point != Vector3.INF:
 		aim_direction = to_local(_attack_point)

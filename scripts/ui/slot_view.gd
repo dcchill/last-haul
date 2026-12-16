@@ -26,7 +26,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		panel.set_hover(s)
 		tooltip_text = ItemDB.display_name(s.id) if s != null else ""
-	elif event is InputEventMouseButton and event.pressed and s != null:
+	elif event is InputEventMouseButton and s != null and panel.accepts_item_click(event):
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.ctrl_pressed:
 				panel.quick_move(s, self)

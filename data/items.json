@@ -2271,6 +2271,68 @@
         "bulky"
       ]
     },
+    "launcher_rook": {
+      "name": "Rook Rocket Launcher",
+      "short": "ROOK",
+      "category": "weapon",
+      "w": 5,
+      "h": 2,
+      "weight": 6.8,
+      "value": 7200,
+      "rarity": "legendary",
+      "desc": "Redline air interdiction kit. Aim at an aircraft until LOCKED for a guided rocket. Fire at any time for a straight shot before lock.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "rook",
+        "mode": "semi",
+        "rpm": 30,
+        "mag": 1,
+        "reload": 4.2,
+        "reload_empty": 4.2,
+        "reload_style": "rocket",
+        "recoil_v": 3.2,
+        "recoil_h": 0.55,
+        "recoil_recover": 6.0,
+        "spread_hip": 1.2,
+        "spread_ads": 0.1,
+        "spread_move": 1.2,
+        "bloom": 0.12,
+        "ads_time": 0.42,
+        "ads_fov": 46,
+        "noise": 125,
+        "handling": 0.78,
+        "model": "rook",
+        "platform": "rook",
+        "slots": [],
+        "aim_drain": 2.4,
+        "sound": "rifle"
+      }
+    },
+    "ammo_rook": {
+      "name": "Rook Rocket",
+      "short": "ROCKET",
+      "category": "ammo",
+      "w": 2,
+      "h": 1,
+      "weight": 1.5,
+      "value": 500,
+      "rarity": "rare",
+      "stack": 2,
+      "desc": "Explosive rocket for the Redline Rook launcher.",
+      "ammo": {
+        "caliber": "rook",
+        "damage": 460,
+        "pen": 40,
+        "pellets": 1,
+        "spread": 0,
+        "velocity": 65,
+        "falloff": [
+          100,
+          350,
+          1
+        ]
+      }
+    },
     "rifle_parallax": {
       "name": "M-77 Parallax",
       "short": "M-77",
