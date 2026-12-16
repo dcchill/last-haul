@@ -144,7 +144,7 @@ func can_fit(stack: ItemStack) -> bool:
 	var room := 0
 	if stack.max_stack() > 1:
 		for e in entries:
-			if e.stack.id == stack.id:
+			if e.stack.can_merge_with(stack):
 				room += e.stack.max_stack() - e.stack.count
 		if room >= stack.count:
 			return true
@@ -158,7 +158,7 @@ func count_of(item_id: String) -> int:
 	return n
 
 ## Removes up to n items of id, smallest stacks first. Returns the amount taken.
-func take(item_id: String, n: int) -> int:
+func take(item_id: String, n: int, origins = null) -> int:
 	var matching := []
 	for e in entries:
 		if e.stack.id == item_id:
@@ -169,6 +169,9 @@ func take(item_id: String, n: int) -> int:
 		if taken >= n:
 			break
 		var t: int = min(n - taken, e.stack.count)
+		if origins != null:
+			for i in t:
+				origins.append(e.stack.raid_origin)
 		e.stack.count -= t
 		taken += t
 		if e.stack.count <= 0:

@@ -99,7 +99,7 @@ func on_stimulus(pos: Vector3, rad: float, _skind: String, source: Node, distanc
 		_listen = 7
 
 func _react_to_attacker(info: DamageInfo) -> void:
-	if info.source==raid_ref.player:
+	if info.source is Player and info.source in raid_ref.squad():
 		aggress("strike")
 	if not info.direction.is_zero_approx():
 		knowledge.shot_from(global_position,-info.direction,_rng)
@@ -365,7 +365,7 @@ func alternate(_missed: Vector3) -> void:
 
 func _present(dt: float) -> void:
 	_animated += dt
-	var distance := global_position.distance_to(raid_ref.player.global_position)
+	var distance := raid_ref.field_distance(global_position)
 	if _model and (_animated>=.22 or distance<55 or (distance<180 and _animated>.065) or _firing):
 		gear.pose(self,_animated,_look_point)
 		_animated = 0

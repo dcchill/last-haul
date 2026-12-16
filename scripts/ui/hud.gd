@@ -140,6 +140,12 @@ func _build_pause() -> void:
 	actions.add_child(UITheme.menu_item("Resume",_toggle_pause))
 	actions.add_child(UITheme.menu_item("Graphics",_show_graphics.bind(true)))
 	_abandon_btn=UITheme.menu_item(ABANDON,func():
+		if Coop.active() and not Coop.result.is_empty():
+			if Coop.authority():
+				_toggle_pause()
+			else:
+				Coop.stop("Left after settlement")
+			return
 		if not confirm_abandon:
 			confirm_abandon=true
 			_abandon_btn.text="Confirm: abandon and lose everything carried"
@@ -178,7 +184,11 @@ func _toggle_pause() -> void:
 	pause_panel.visible = not pause_panel.visible
 	confirm_abandon = false
 	_abandon_btn.text = ABANDON
-	get_tree().paused = pause_panel.visible
+	if Coop.active() and not Coop.result.is_empty():
+		_abandon_btn.text = "Continue hosting" if Coop.authority() else "Leave squad and view results"
+	get_tree().paused = pause_panel.visible and not Coop.active()
+	if Coop.active():
+		raid.player.input_enabled = not pause_panel.visible
 	Game.set_mouse_captured(not pause_panel.visible and not raid.player.ui_open)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -411,7 +421,7 @@ func _draw_hud() -> void:
 	# --- Extraction state
 	var acquiring := false
 	for e in raid.zone.extractions:
-		if e.state == "calling":
+		if e.state == "calling" and (not Coop.active() or e.player_in_zone(p)):
 			acquiring = true
 			if not _extracting and raid.inventory_ui:
 				raid.inventory_ui.svc.notify("Extraction signal acquired   /   "+e.display_name)

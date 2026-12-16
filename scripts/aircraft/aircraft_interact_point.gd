@@ -38,6 +38,8 @@ func _ground_blocker() -> String:
 	return why
 
 func get_prompt(p: Player) -> String:
+	if not aircraft.get_meta("guest_access",true):
+		return "Owner permission required"
 	if p.aircraft != null or p.vehicle != null:
 		return ""
 	if aircraft.wrecked:

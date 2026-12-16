@@ -13,13 +13,15 @@ const SCOPE_LENS_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_test_disabled;
 uniform sampler2D scope_tex : filter_linear;
+uniform bool magnified_dot = false;
 void fragment() {
 	float r = length((UV - vec2(0.5)) * 2.0);
 	if (r > 0.94) discard;
 	float crosshair = max(1.0 - smoothstep(0.003, 0.0055, abs(UV.x - 0.5)), 1.0 - smoothstep(0.003, 0.0055, abs(UV.y - 0.5)));
 	// Darkens toward the tube wall.
 	vec3 view = texture(scope_tex, UV).rgb * (1.0 - smoothstep(0.72, 0.94, r));
-	ALBEDO = mix(view, vec3(0.0), crosshair);
+	// The normal powered dot is drawn by the HUD over the magnified image.
+	ALBEDO = magnified_dot ? view : mix(view, vec3(0.0), crosshair);
 	ALPHA = 1.0;
 }
 """
@@ -28,7 +30,8 @@ var player: Player
 var viewmodel: Node3D
 var model: Node3D
 var _camera_fade: Array[MeshInstance3D] = []
-var arms: Node3D
+const ViewHands := preload("res://scripts/player/view_hands.gd")
+var arms: ViewHands
 var carry_model: Node3D
 var flash: Node3D
 var flash_light: OmniLight3D
@@ -83,7 +86,8 @@ var _lower_w := 0.0
 var _was_on_floor := true
 var _was_crouching := false
 var _prev_vy := 0.0
-var _arm_l: Node3D
+var _arm_l := Vector3.ZERO
+var _arm_r := Vector3.ZERO
 var _arm_l_base := Vector3.ZERO
 var _mag_rest := Vector3.ZERO
 var _mag_rest_rot := Vector3.ZERO
@@ -145,7 +149,7 @@ func _ready() -> void:
 	_scope_camera = Camera3D.new()
 	_scope_camera.near = player.camera.near
 	_scope_camera.far = player.camera.far
-	_scope_camera.cull_mask = player.camera.cull_mask
+	_scope_camera.cull_mask = player.camera.cull_mask & ~PlayerBody.FP_ONLY_LAYER
 	_scope_camera.set_cull_mask_value(2, false)
 	_scope_camera.current = true
 	_scope_viewport.add_child(_scope_camera)
@@ -282,11 +286,11 @@ func dot_sight() -> bool:
 
 ## Red-dot sights run on a battery; scopes and irons don't.
 func has_electronic_optic() -> bool:
-	return stack != null and model != null and model.get_meta("sight_kind", "") == "dot"
+	return stack != null and model != null and (stack.parts.has("magnifier") or model.get_meta("sight_kind", "") == "dot")
 
 ## Whether there is anything to aim through: a working dot, or sights that line up.
 func can_aim() -> bool:
-	return stack != null and (_scoped() or (has_electronic_optic() and optic_powered) or WeaponParts.irons(stack))
+	return stack != null and ((optic_powered if has_electronic_optic() else _scoped()) or WeaponParts.irons(stack))
 
 ## Re-checks the optic against the weapon's temperature and battery.
 func update_optic() -> void:
@@ -395,7 +399,11 @@ func _set_weapon(s: String) -> void:
 		for mesh in model.get_node("Part_mount").find_children("*", "MeshInstance3D", true, false):
 			_camera_fade.append(mesh)
 	viewmodel.add_child(model)
-	_build_arms()
+	var left := model.get_node_or_null("GripL") as Node3D
+	var right := model.get_node_or_null("GripR") as Node3D
+	_arm_r = right.position if right else Vector3.ZERO
+	_arm_l_base = left.position if left else _arm_r
+	_arm_l = _arm_l_base
 	_build_flash()
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -425,25 +433,21 @@ func _set_weapon(s: String) -> void:
 const _LOWERED_POS := Vector3(0.06, -0.32, 0.07)
 const _LOWERED_ROT := Vector3(-0.8, 0.35, 0.55)
 
-func _build_arms() -> void:
-	_arm_l = null
-	for marker_name in ["GripR", "GripL"]:
-		var m := model.get_node_or_null(marker_name) as Marker3D
-		if m == null:
-			continue
-		var mk := MeshKit.new()
-		var right: bool = marker_name == "GripR"
-		var elbow := Vector3(0.1 if right else -0.16, -0.24, 0.32 - m.position.z * 0.2) - m.position
-		mk.box("fabric_olive" if right else "fabric_olive", Vector3.ZERO, Vector3(0.05, 0.075, 0.09), 0.015)
-		mk.box("rubber", Vector3(0, 0.0, -0.01), Vector3(0.055, 0.05, 0.07), 0.012)
-		mk.tube("fabric_tan", Vector3(0, -0.02, 0.04), elbow, 0.035, 0.05, 7)
-		mk.tube("polymer", Vector3(0, -0.02, 0.035), Vector3(0, -0.02, 0.06), 0.037, 0.037, 7)
-		var mi := mk.build_instance(false)
-		mi.position = m.position
-		model.add_child(mi)
-		if not right:
-			_arm_l = mi
-			_arm_l_base = m.position
+func _pose_view_arms() -> void:
+	if not viewmodel.is_visible_in_tree() or DisplayServer.get_name() == "headless":
+		return
+	if arms == null:
+		arms = ViewHands.new()
+		viewmodel.add_child(arms)
+	arms.visible = not player.carrying_bulky() and not player.traversing() and not _lowered_for_item
+	if not arms.visible:
+		return
+	if model == null:
+		arms.empty(player.body)
+	elif model.visible:
+		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12)
+	else:
+		arms.hide()
 
 func _build_flash() -> void:
 	var mz := model.get_node_or_null("Muzzle") as Marker3D
@@ -469,7 +473,8 @@ func _build_flash() -> void:
 	flash_light.position = Vector3(0, 0, -0.1)
 
 func _build_scope_display() -> void:
-	var optic := model.get_node_or_null("Optic") as Node3D
+	var paired := stack.parts.has("magnifier")
+	var optic := model.get_node_or_null("Part_magnifier" if paired else "Optic") as Node3D
 	var lens: Marker3D
 	if optic:
 		lens = optic.get_node_or_null("ScopeLens") as Marker3D
@@ -482,6 +487,8 @@ func _build_scope_display() -> void:
 	_scope_display.name = "ScopeDisplay"
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * _scope_radius * 2.0
+	if paired:
+		_scope_radius *= optic.scale.x
 	_scope_display.mesh = quad
 	_scope_display.position = lens.position + Vector3(0.0, 0.0, 0.0005)
 	var material: ShaderMaterial
@@ -493,6 +500,7 @@ func _build_scope_display() -> void:
 		material = ShaderMaterial.new()
 		material.shader = shader
 		material.set_shader_parameter("scope_tex", _scope_texture)
+		material.set_shader_parameter("magnified_dot", paired)
 		# After the weapon's grime passes, which otherwise paint the inside of the tube over the lens.
 		material.render_priority = Material.RENDER_PRIORITY_MAX
 	_scope_display.material_override = material
@@ -546,7 +554,16 @@ func interrupt_for_sprint() -> void:
 # ------------------------------------------------------------------ frame
 
 func _process(dt: float) -> void:
-	if player.dead:
+	if player.dead or player.down or player.rescue_scale < 1.0:
+		if viewmodel and (player.down or player.rescue_scale < 1.0):
+			viewmodel.hide()
+		return
+	if player.remote:
+		state_t += dt
+		_fire_cd = maxf(0.0,_fire_cd-dt)
+		_handle_states(dt)
+		if viewmodel:
+			viewmodel.hide()
 		return
 	if player.ui_open:
 		player.release_mouse_actions = true
@@ -563,7 +580,7 @@ func _process(dt: float) -> void:
 	if not can_act:
 		rocket_lock.clear()
 	_update_free_aim(dt)
-	if can_act:
+	if can_act and Coop.authority():
 		_handle_input(dt)
 		# A burst finishes on its own once started, as long as nothing interrupts it.
 		if _burst_left > 0 and stack != null and state == "idle" and _fire_cd <= 0.0 and not player.sprinting and not player.carrying_bulky() and not player.traversing():
@@ -573,6 +590,7 @@ func _process(dt: float) -> void:
 		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
 	_recover_recoil(dt)
 	_animate(dt)
+	_pose_view_arms()
 	# Restore the normal camera before a raised scope copies its mask and environment.
 	player.visor.update(player, dt)
 	_update_scope_camera(dt)
@@ -747,6 +765,8 @@ func _fire() -> void:
 		a = a.duplicate()
 		a["falloff"] = [float(a.falloff[0]) * reach, float(a.falloff[1]) * reach, a.falloff[2]]
 	stack.rounds -= 1
+	if not stack.round_origins.is_empty():
+		stack.round_origins.pop_front()
 	shots_fired += 1
 	_shots_since_reload += 1
 	_burst_left = maxi(0, _burst_left - 1)
@@ -1021,6 +1041,8 @@ func add_sway(rel: Vector2) -> void:
 
 ## Viewmodel jab for a melee strike.
 func melee_motion() -> void:
+	if model == null and arms != null:
+		arms.punch()
 	ads_t = 0.0
 	_impulse(Vector3(-0.05, 0.08, -0.9), Vector3(0.6, 0.5, -0.5))
 
@@ -1052,9 +1074,15 @@ func start_reload() -> void:
 	if ammo_id != stack.ammo_type:
 		# Switching ammo type: unload the current rounds back into the inventory.
 		if stack.rounds > 0:
-			var back := ItemStack.create(stack.ammo_type, stack.rounds)
-			if not player.loadout.add_auto(back):
-				notice.emit("No room to keep the unloaded rounds", "warn")
+			var returns := [ItemStack.create(stack.ammo_type, stack.rounds)]
+			if Coop.phase=="active":
+				returns = preload("res://scripts/coop/escrow.gd").unloaded(stack)
+			for back in returns:
+				if not player.loadout.add_auto(back):
+					if Coop.phase=="active" and Game.raid:
+						Game.raid.spawn_loose_item(back,player.global_position)
+					notice.emit("No room to keep the unloaded rounds", "warn")
+			stack.round_origins.clear()
 			stack.rounds = 0
 		stack.ammo_type = ammo_id
 		pending_ammo = ""
@@ -1089,7 +1117,7 @@ func _process_reload() -> void:
 				_impulse(Vector3(0, 0.45, 0.08), Vector3(1.1, 0.1, -0.4))
 				var cap := int(wdef.mag) + (0 if _reload_empty else 1)
 				var need := cap - stack.rounds
-				var got := player.loadout.take_item(stack.ammo_type, need)
+				var got := player.loadout.take_item(stack.ammo_type, need, stack.round_origins if Coop.phase=="active" else null)
 				stack.rounds += got
 				_learn_reload(got)
 			"bolt":
@@ -1107,12 +1135,14 @@ func _process_reload() -> void:
 				player.character.award("diagnose")
 				if loses and stack.rounds > 0:
 					stack.rounds -= 1
+					if not stack.round_origins.is_empty():
+						stack.round_origins.pop_front()
 				stack.jam = ""
 				_needs_pump = false
 				state = "idle"
 				notice.emit("Stoppage cleared", "good")
 			"shell":
-				if stack.rounds >= int(wdef.mag) or player.loadout.take_item(stack.ammo_type, 1) <= 0:
+				if stack.rounds >= int(wdef.mag) or player.loadout.take_item(stack.ammo_type, 1, stack.round_origins if Coop.phase=="active" else null) <= 0:
 					_finish_shells()
 					return
 				stack.rounds += 1
@@ -1293,7 +1323,7 @@ func _animate(dt: float) -> void:
 	var dyn := player.dpm.weapon
 	# E-Frame support settles movement-induced instability faster (stiffness goes with 1/sqrt(weight)).
 	var carried_kg := _inertia_kg() * pow(float(_eframe.recovery), 2.0)
-	dyn.update(dt, player.dpm.state, player.dpm.cfg, carried_kg, e, LimbInjuries.shoulder_droop(Profile.injuries))
+	dyn.update(dt, player.dpm.state, player.dpm.cfg, carried_kg, e, LimbInjuries.shoulder_droop(player.survivor.injuries))
 	var inertia_scale := scope_motion / _stability()
 	var proc := float(Game.settings.get("aim_procedural", 1.0))
 	pos += dyn.offset_pos() * inertia_scale * proc
@@ -1323,7 +1353,7 @@ func _update_scope_camera(dt := 0.0) -> void:
 	if open <= 0.0:
 		thermal.update(0.0, dt, _scope_camera, _scope_env)
 		return
-	_scope_camera.cull_mask = player.camera.cull_mask
+	_scope_camera.cull_mask = player.camera.cull_mask & ~PlayerBody.FP_ONLY_LAYER
 	_scope_camera.set_cull_mask_value(2, false)
 	_sync_scope_environment()
 	thermal.update(open, dt, _scope_camera, _scope_env)
@@ -1547,8 +1577,7 @@ func _animate_parts(dt: float) -> void:
 		hand_target = _arm_l_base + (act.position - _act_rest)
 		if _shell_loading and mag:
 			hand_target = (mag.position + Vector3(0, -0.04, 0.02)) if mag.visible else Vector3(0.0, -0.14, 0.0)
-	if _arm_l:
-		_arm_l.position = _arm_l.position.lerp(hand_target, clampf(dt * 16.0, 0.0, 1.0))
+	_arm_l = _arm_l.lerp(hand_target, clampf(dt * 16.0, 0.0, 1.0))
 
 # ------------------------------------------------------------------ M-77 additions
 

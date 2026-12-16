@@ -24,6 +24,7 @@ class GodotWorld : public scav::WorldInterface {
 public:
 	PhysicsDirectSpaceState3D *space = nullptr;
 	Camera3D *camera = nullptr;
+	std::vector<Camera3D *> observers;
 	Ref<PhysicsRayQueryParameters3D> query;
 	uint32_t mask = 1 | (1 << 6); // world and doors: what blocks sight
 	float view_range = 160.0f;
@@ -61,6 +62,7 @@ public:
 	int64_t add_loot_target(const Vector3 &pos, double value, int64_t items, bool locked, bool body, int64_t body_of);
 	void update_loot_target(int64_t id, double value, int64_t items, bool in_use, bool exists);
 	void set_redline_alert(bool hostile);
+	void provoke_redline(int64_t id);
 	bool offer_objective(int64_t id, int64_t region, const String &kind, double duration);
 	void set_environment(bool dark, bool fog, double ambient_c);
 	void set_frame_ms(double ms);
@@ -98,6 +100,7 @@ public:
 
 	// Frame.
 	void tick(double now, double dt, Object *camera);
+	void tick_squad(double now, double dt, const Array &cameras);
 	Array drain_commands();
 	Array drain_requests();
 

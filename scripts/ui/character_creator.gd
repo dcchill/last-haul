@@ -278,12 +278,16 @@ func begin_game() -> void:
 		Sfx.ui("ui_error")
 		_refresh(bad[0])
 		return
-	Profile.delete_save()
+	if not Profile.claim_save() or not Coop.Journal.new(Profile.save_path).recover(Profile):
+		_refresh("Save unavailable. Close other sessions and check your backups.")
+		return
 	Profile.new_profile()
 	Profile.look = SurvivorLook.sanitize(look)
 	Profile.character.apply_identity(background, traits, trait_params)
 	Profile.character.apply_start_state(Profile.infection, Profile.injuries)
-	Profile.save()
+	if not Profile.save():
+		_refresh("Could not save this character. Check disk space and try again.")
+		return
 	Game.goto_hub("operations")
 
 # ------------------------------------------------------------------ pages

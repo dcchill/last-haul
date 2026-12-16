@@ -80,12 +80,10 @@ void WorldSimulator::step(SimState &s, ScavRecord &r, float dt, RegionGraph &gra
 		// view. It waits; the representation manager gives it a body once that can happen
 		// without popping in, or it moves on when the player looks away.
 		bool hold = false;
-		if (const Actor *pl = s.player != NONE ? s.actor(s.player) : nullptr) {
-			if (s.world && p.dist(pl->pos) < s.cfg.lod.deactivate_m && s.rays_left > 0) {
-				s.rays_left--;
-				s.metrics.rays++;
-				hold = s.world->player_could_see(p);
-			}
+		if (s.world && s.player_distance(p) < s.cfg.lod.deactivate_m && s.rays_left > 0) {
+			s.rays_left--;
+			s.metrics.rays++;
+			hold = s.world->player_could_see(p);
 		}
 		r.hold_abstract = hold;
 		if (!hold) {
@@ -401,11 +399,10 @@ void WorldSimulator::arrivals(SimState &s, Sim &sim) {
 		return;
 	}
 	if (s.now < s.next_arrival) return;
-	const Actor *pl = s.player != NONE ? s.actor(s.player) : nullptr;
 	std::vector<uint32_t> spots;
 	for (const Region &rg : s.regions) {
 		if (!rg.insertion) continue;
-		if (pl && rg.center.dist(pl->pos) < w.arrival_min_player_m) continue;
+		if (s.player_distance(rg.center) < w.arrival_min_player_m) continue;
 		spots.push_back(rg.id);
 	}
 	s.next_arrival = s.now + w.arrival_cooldown_s * s.rng.range(0.75f, 1.5f);

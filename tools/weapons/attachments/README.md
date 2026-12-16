@@ -1,6 +1,16 @@
 # Attachment production
 
-The 62 requested entries are tracked in [the manifest](../../../assets/weapons/attachments/manifest.json). The manifest is read by the development showroom and production tools.
+The development showroom and production tools use the [original 62-model manifest](../../../assets/weapons/attachments/manifest.json). The [game catalog](../../../data/attachments.json) also includes models from the supplied art collection.
+
+## Supplied art collection
+
+[supplied.py](supplied.py) reads the ten source folders in `temp/new attachments` or `LH_ATTACH_SRC`. The sources are user-supplied third-party art. Redistribution rights have not been verified. The exporter separates 15 grip meshes and nine optic models, preserves authored maps where available and bakes 512 px polymer maps from the grip meshes in Blender. The polymer pass uses the source relief for occlusion, localized dust and edge burnishing. Glass stays on a separate material.
+
+Run `python -B tools/weapons/attachments/supplied.py export` to rebuild the models. Use `python -B tools/weapons/attachments/build_catalog.py --catalog-only` to update the catalog and its reference table while preserving the original models' placement files. Import in Godot before running [the inventory icon baker](../../icons/bake_item_icons.gd) with a comma-separated list of affected IDs.
+
+[build_catalog.py](build_catalog.py) uses 22 of the supplied models. The Micro Red Dot and Compact Holographic Sight replace the legacy Red Dot Sight and Holographic Sight in shops, loot and saved inventories.
+
+The Micro Red Dot, Compact Holographic Sight and Open Reflex Sight open the Magnifier slot. The 3× Magnifier uses this slot and keeps the powered dot visible in the magnified view. Removing the base sight returns both items to inventory. Old saves with the 3× Magnifier in the optic slot receive a Micro Red Dot and retain the magnifier in its new slot. The Compact 3× Magnifier remains a standalone optic.
 
 ## Visual references and existing assets
 

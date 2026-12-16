@@ -190,12 +190,12 @@ func count_item(item_id: String) -> int:
 		n += g.count_of(item_id)
 	return n
 
-func take_item(item_id: String, n: int) -> int:
+func take_item(item_id: String, n: int, origins = null) -> int:
 	var taken := 0
 	for g in carried_grids():
 		if taken >= n:
 			break
-		taken += g.take(item_id, n - taken)
+		taken += g.take(item_id, n - taken, origins)
 	return taken
 
 ## First carried stack matching a predicate (used for quick-use medical).

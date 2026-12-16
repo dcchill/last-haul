@@ -71,7 +71,10 @@ func begin(r: Raid) -> void:
 		seed_value = int(r.conditions.get("drifter_seed",seed_value))
 		override_count = int(r.conditions.get("drifter_count",0))
 	pop = Pop.new(seed_value,Scavenger.NORMAL_HEALTH*.5)
-	habitat.populate(pop,Raid.POPULATION.get(r.conditions.get("population"),1.0),override_count)
+	var scale_factor: float = Raid.POPULATION.get(r.conditions.get("population"),1.0)
+	if Coop.phase=="loading" and Coop.authority():
+		scale_factor *= preload("res://scripts/coop/balance.gd").population(zone,Coop.roster.size())
+	habitat.populate(pop,scale_factor,override_count)
 	encounters = Encounters.new(self)
 	var air: Dictionary = cfg.get("aircraft", {})
 	pop.drive_burst = float(air.get("burst_chance", .7))
@@ -213,6 +216,11 @@ func _refresh_lod(initial: bool) -> void:
 	var player := raid.player
 	var eye := player.global_position
 	var projected := eye + (player.shell().linear_velocity if player.seated() else player.velocity)*1.3
+	var other_regions: Array[Vector3] = []
+	if Coop.active():
+		for member in raid.squad():
+			if member != player and not member.dead:
+				other_regions.append(member.global_position)
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		var forward := -cam.global_basis.z
@@ -229,6 +237,8 @@ func _refresh_lod(initial: bool) -> void:
 			continue
 		var p := pop.pos[i]
 		var dist := minf(p.distance_to(eye),p.distance_to(projected))
+		for region in other_regions:
+			dist = minf(dist,p.distance_to(region))
 		if pop.lod[i] and (not is_instance_valid(proxies.get(i)) or proxies[i].is_queued_for_deletion()):
 			proxies.erase(i)
 			vertical.erase(i)

@@ -698,6 +698,10 @@ func _on_transforms_ready(new_transforms: ProtonScatterTransformList) -> void:
 
 	_clear_collision_data()
 
+	# A raid can be detached while its worker is finishing a rebuild.
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+
 	if _rebuild_queued:
 		_rebuild_queued = false
 		rebuild.call_deferred()
@@ -724,4 +728,5 @@ func _on_transforms_ready(new_transforms: ProtonScatterTransformList) -> void:
 	update_gizmos()
 	build_version += 1
 	await get_tree().process_frame
-	build_completed.emit()
+	if is_inside_tree() and not is_queued_for_deletion():
+		build_completed.emit()

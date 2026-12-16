@@ -34,13 +34,17 @@ func refresh() -> void:
 	_area.collision_layer = 1 << 4 if not vehicle.has_meta("operation") and (behind == "" or vehicle.shows_open(behind)) else 0
 
 ## Holding sprint asks for the other way: force the lock, or shut an open door.
-func _other() -> bool:
-	return Input.is_action_pressed("sprint")
+func _other(p: Player) -> bool:
+	return p.intent_override.sprint if p.remote else Input.is_action_pressed("sprint")
 
 func _moving() -> bool:
 	return vehicle.speed_kmh() > Vehicle.EXIT_KMH
 
 func get_prompt(p: Player) -> String:
+	if not vehicle.get_meta("guest_access",true):
+		return "Owner permission required"
+	if kind=="door" and vehicle.occupants.has(seat_id):
+		return "Seat occupied"
 	# A rolled car offers only to be righted, wherever it is aimed at.
 	if vehicle.is_tipped():
 		return vehicle.get_prompt(p)
@@ -59,7 +63,7 @@ func get_prompt(p: Player) -> String:
 		"door":
 			if not vehicle.is_open(id):
 				return "Open the %s" % label
-			if _other() and vehicle.can_shut(id):
+			if _other(p) and vehicle.can_shut(id):
 				return "Close the %s" % label
 			if p.carrying_bulky():
 				return "Requires empty hands to get in"
@@ -68,17 +72,17 @@ func get_prompt(p: Player) -> String:
 			return "Open cargo (%d / %d kg)" % [ceili(vehicle.cargo.total_weight()), roundi(vehicle.cargo.max_weight)]
 		"fuel":
 			var can := VehicleService.find_can(vehicle, p.loadout) if vehicle.is_open(id) else null
-			if can != null and not _other():
+			if can != null and not _other(p):
 				var why := VehicleService.refuel_blocker(vehicle, can)
 				var tank := "%d of %d L" % [floori(vehicle.state.fuel_l), roundi(vehicle.state.fuel_capacity())]
 				return "%s (%s)" % ["Pour in %s" % can.def().fuel.type if why == "" else why, tank]
 	return ("Close the %s" if vehicle.is_open(id) else "Open the %s") % label
 
 func _method(p: Player) -> String:
-	return vehicle.access.door_method(p.loadout, _other(), vehicle.window_gone(id))
+	return vehicle.access.door_method(p.loadout, _other(p), vehicle.window_gone(id))
 
 func _pouring(p: Player) -> bool:
-	return kind == "fuel" and vehicle.is_open(id) and not _other() and VehicleService.refuel_blocker(vehicle, VehicleService.find_can(vehicle, p.loadout)) == ""
+	return kind == "fuel" and vehicle.is_open(id) and not _other(p) and VehicleService.refuel_blocker(vehicle, VehicleService.find_can(vehicle, p.loadout)) == ""
 
 func get_interact_time(p: Player) -> float:
 	if vehicle.is_tipped():
@@ -113,7 +117,7 @@ func interact(p: Player) -> void:
 		"door":
 			if not vehicle.is_open(id):
 				vehicle.set_open(id, true)
-			elif _other() and vehicle.can_shut(id):
+			elif _other(p) and vehicle.can_shut(id):
 				vehicle.set_open(id, false)
 			elif not p.carrying_bulky():
 				p.board(vehicle, seat_id)

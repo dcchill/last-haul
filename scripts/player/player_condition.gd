@@ -1,7 +1,7 @@
 class_name PlayerCondition
 extends Node
 ## Health, bleeding, item use and infection symptoms. Infection state lives in
-## Profile.infection so it persists between raids. HELIX adaptation effects arrive
+## player.survivor.infection so it persists between raids. HELIX adaptation effects arrive
 ## as modifiers from player.helix; nothing here knows individual abilities.
 
 signal damaged(amount: float, from_dir: Vector3, info: DamageInfo)
@@ -42,6 +42,13 @@ var contaminated := false
 
 ## Item use in progress
 var using_stack: ItemStack = null
+var accepts_aid := false
+var treating := false
+var patient: Player
+var caregiver: Player
+var _start_helper := Vector3.ZERO
+var _start_patient := Vector3.ZERO
+var _start_damage := Vector2.ZERO
 var _service_target: ItemStack = null
 var use_t := 0.0
 var use_time := 0.0
@@ -66,13 +73,13 @@ func _ready() -> void:
 	_last_stage = Infection.stage_index(inf())
 
 func health() -> float:
-	return Profile.health
+	return player.survivor.health
 
 func max_health() -> float:
-	return Profile.max_health()
+	return player.survivor.max_health()
 
 func inf() -> Dictionary:
-	return Profile.infection
+	return player.survivor.infection if player else Profile.infection
 
 func hx(key: String) -> float:
 	return player.helix.mod(key) if player != null and player.helix != null else HelixEffects.default_value(key)
@@ -83,7 +90,7 @@ func ch(key: String) -> float:
 
 ## Injuries as they are felt. Crippled-limb rules (sprinting, climbing) use the real ones.
 func felt_injuries() -> Dictionary:
-	return LimbInjuries.felt(Profile.injuries, ch("injury_feel_mult"))
+	return LimbInjuries.felt(player.survivor.injuries, ch("injury_feel_mult"))
 
 func using_item() -> bool:
 	return using_stack != null
@@ -118,25 +125,28 @@ func sway_mult() -> float:
 	return m
 
 func _process(dt: float) -> void:
-	if player == null or player.dead or player.safe_mode:
+	if player == null or player.dead or player.safe_mode or not Coop.authority():
+		return
+	if player.down:
+		preload("res://scripts/coop/rescue.gd").bleed(player,dt)
 		return
 	Infection.tick(inf(), dt)
 	if Infection.level(inf()) >= 100.0:
 		kill("HELIX infection")
 		if player.dead:
 			return
-	if Profile.health > max_health():
-		Profile.health = max_health()
+	if player.survivor.health > max_health():
+		player.survivor.health = max_health()
 	if bleeding:
 		var held := 1.0 - ch("stabilize") if using_stack != null and using_stack.def().has("medical") else 1.0
 		_hurt_raw(BLEED_RATE * hx("bleed_rate_mult") * held * dt, "bleeding")
 	var regen := hx("regen_per_sec")
 	if regen > 0.0:
-		LimbInjuries.treat(Profile.injuries, regen * DPMConfig.shared().injury_regen * dt, player.character.injury_floors())
+		LimbInjuries.treat(player.survivor.injuries, regen * DPMConfig.shared().injury_regen * dt, player.character.injury_floors())
 	if _heal_pool > 0.0:
 		var h := minf(_heal_pool, _heal_rate * dt)
 		_heal_pool -= h
-		Profile.health = minf(max_health(), Profile.health + h)
+		player.survivor.health = minf(max_health(), player.survivor.health + h)
 	drowsy = maxf(0.0, drowsy - dt)
 	_reaction = maxf(0.0, _reaction - dt)
 	_update_breath(dt)
@@ -162,6 +172,8 @@ static func absorb_vest(armor: ItemStack, info: DamageInfo, amount: float, wear 
 	return amount * (1.0 - float(armor.def().armor.reduction))
 
 func apply_damage(info: DamageInfo) -> void:
+	if not Coop.authority() or (info.source is Player and info.source != player):
+		return
 	if player.dead or god_mode:
 		return
 	var amount := info.amount
@@ -211,7 +223,7 @@ func _hit_region(info: DamageInfo) -> String:
 
 ## Records a region injury and warns once each time it gets a band worse.
 func _injure(region: String, amount: float) -> void:
-	LimbInjuries.add(Profile.injuries, region, amount)
+	LimbInjuries.add(player.survivor.injuries, region, amount)
 
 ## Aim punch from a hit. Structural reinforcement damps it.
 func _flinch(amount: float) -> void:
@@ -224,19 +236,26 @@ func stop_bleeding(text: String) -> void:
 		bleeding = false
 
 func _hurt_raw(n: float, cause: String) -> void:
+	if not Coop.authority():
+		return
+	if player.down:
+		player.bleed_left = maxf(0.0,player.bleed_left - n)
+		return
 	if god_mode:
 		return
-	Profile.health = maxf(0.0, Profile.health - n)
+	player.survivor.health = maxf(0.0, player.survivor.health - n)
 	damage_taken += n
 	if player.weapons != null:
 		player.weapons.on_holder_hurt(n, cause)
-	if Profile.health <= 0.0:
+	if player.survivor.health <= 0.0:
 		kill(cause)
 
 func kill(cause: String) -> void:
-	if player.dead or god_mode:
+	if player.dead or god_mode or not Coop.authority() or player.down:
 		return
-	Profile.health = 0.0
+	if preload("res://scripts/coop/rescue.gd").incapacitate(player,cause):
+		return
+	player.survivor.health = 0.0
 	player.set_meta("death_cause", cause)
 	player.on_death()
 
@@ -253,10 +272,10 @@ func can_use(stack: ItemStack) -> String:
 		return frozen
 	if d.has("medical"):
 		var m: Dictionary = d.medical
-		var treats_limbs := float(m.get("limb_treat", 0.0)) > 0.0 and LimbInjuries.treatable(Profile.injuries, player.character.injury_floors()) > 0.01
+		var treats_limbs := float(m.get("limb_treat", 0.0)) > 0.0 and LimbInjuries.treatable(player.survivor.injuries, player.character.injury_floors()) > 0.01
 		if not bleeding and float(m.get("heal", 0)) <= 0.0 and not treats_limbs:
 			return "You're not bleeding"
-		if not bleeding and Profile.health >= max_health() - 0.5 and not treats_limbs:
+		if not bleeding and player.survivor.health >= max_health() - 0.5 and not treats_limbs:
 			return "Health is full"
 		return ""
 	if d.has("treatment"):
@@ -273,13 +292,30 @@ func interrupt_for_swim() -> void:
 		_cancel_item("Interrupted")
 
 ## Starts using a carried medical/treatment item. Returns "" on success.
-func start_use(stack: ItemStack) -> String:
-	var why := can_use(stack)
+func start_use(stack: ItemStack, other: Player = null) -> String:
+	if Coop.phase=="active" and not Coop.authority() and Coop.world:
+		if other != null:
+			return "Waiting for authority"
+		Coop.world.items.request(stack,"use")
+		return ""
+	if other != null:
+		if not Coop.authority() or using_stack or caregiver or other.condition.caregiver or not player.loadout.holds(stack):
+			return "Treatment unavailable"
+		if not (stack.def().has("medical") or stack.def().has("treatment")) or not _can_reach_patient(other):
+			return "Move closer and have your teammate hold 6"
+	var why := other.condition.can_use(stack) if other else can_use(stack)
 	if why != "":
 		notice.emit(why, "info")
 		return why
 	var d := stack.def()
 	var block: Dictionary = d.get("medical", d.get("treatment", d.get("consumable", d.get("maintenance", {}))))
+	if other:
+		patient = other
+		treating = true
+		other.condition.caregiver = player
+		_start_helper = player.global_position
+		_start_patient = other.global_position
+		_start_damage = Vector2(damage_taken,other.condition.damage_taken)
 	_service_target = player.weapons.stack if d.has("maintenance") else null
 	using_stack = stack
 	use_time = float(block.get("use_time", 2.0))
@@ -292,7 +328,25 @@ func start_use(stack: ItemStack) -> String:
 	Sfx.play("bandage" if d.has("medical") else "zip", -6.0)
 	return ""
 
+func _can_reach_patient(other: Player) -> bool:
+	if other == player or not other.condition.accepts_aid or other.condition.using_item():
+		return false
+	for actor: Player in [player,other]:
+		if actor.dead or actor.down or actor.evacuating or actor.evacuated or actor.seated() or actor.swimming() or actor.traversing() or not actor.is_inside_tree():
+			return false
+	if player.global_position.distance_to(other.global_position)>1.45:
+		return false
+	var query := PhysicsRayQueryParameters3D.create(player.eye_pos(),other.eye_pos(),1|64)
+	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+func _release_patient() -> void:
+	if is_instance_valid(patient) and patient.condition.caregiver==player:
+		patient.condition.caregiver = null
+	patient = null
+	treating = false
+
 func _cancel_item(why: String) -> void:
+	_release_patient()
 	using_stack = null
 	notice.emit(why, "info")
 	player.weapons.raise_after_item()
@@ -303,6 +357,12 @@ func use_fraction() -> float:
 func _update_item_use(dt: float) -> void:
 	if using_stack == null:
 		return
+	if treating:
+		if not is_instance_valid(patient) or not _can_reach_patient(patient) or patient.condition.caregiver!=player \
+				or player.global_position.distance_to(_start_helper)>0.35 or patient.global_position.distance_to(_start_patient)>0.35 \
+				or Vector2(damage_taken,patient.condition.damage_taken)!=_start_damage or patient.condition.can_use(using_stack)!="":
+			_cancel_item("Treatment interrupted")
+			return
 	use_t += dt
 	if use_t < use_time:
 		return
@@ -327,33 +387,44 @@ func _update_item_use(dt: float) -> void:
 	elif d.has("consumable"):
 		Consumables.consume(d, player.character, player.thermal.body if player.thermal else null, s.potency)
 		_consume(s)
-	elif d.has("medical"):
+	else:
+		var receiver := patient.condition if is_instance_valid(patient) else self
+		_release_patient()
+		receiver._apply_medicine(s,self)
+	item_used.emit(s.id)
+	player.weapons.raise_after_item()
+
+## Healing, infection and injuries belong to the patient. Costs, skill and
+## experience belong to the person performing the treatment.
+func _apply_medicine(s: ItemStack, helper: PlayerCondition) -> void:
+	var d := s.def()
+	if d.has("medical"):
 		var m: Dictionary = d.medical
 		var floors := player.character.injury_floors()
-		var hurt_before := LimbInjuries.treatable(Profile.injuries, floors)
+		var hurt_before := LimbInjuries.treatable(player.survivor.injuries, floors)
 		if bool(m.get("stop_bleed", false)):
 			if bleeding:
-				player.character.award("stop_bleed")
+				helper.player.character.award("stop_bleed")
 			bleeding = false
-		LimbInjuries.treat(Profile.injuries, float(m.get("limb_treat", 0.0)) * s.potency * ch("limb_treat_mult"), floors)
+		LimbInjuries.treat(player.survivor.injuries, float(m.get("limb_treat", 0.0)) * s.potency * helper.ch("limb_treat_mult"), floors)
 		var heal := float(m.get("heal", 0)) * Infection.heal_mult(inf()) * s.potency
 		# Only what was really wrong counts: topping up full health teaches nothing.
-		var mended := minf(heal, maxf(0.0, max_health() - Profile.health - _heal_pool)) / 50.0 + (hurt_before - LimbInjuries.treatable(Profile.injuries, floors))
+		var mended := minf(heal, maxf(0.0, max_health() - player.survivor.health - _heal_pool)) / 50.0 + (hurt_before - LimbInjuries.treatable(player.survivor.injuries, floors))
 		if mended > 0.02:
-			player.character.award("treat", {"scale": mended})
+			helper.player.character.award("treat", {"scale": mended})
 		if heal > 0.0:
 			_heal_pool += heal
-			_heal_rate = heal / float(m.get("heal_time", 5.0)) * ch("heal_rate_mult")
-		if not player.character.thrift("med", ch("med_save")):
+			_heal_rate = heal / float(m.get("heal_time", 5.0)) * helper.ch("heal_rate_mult")
+		if not helper.player.character.thrift("med", helper.ch("med_save")):
 			s.uses -= 1
 			if s.uses <= 0:
-				_consume(s)
+				helper._consume(s)
 	elif d.has("treatment"):
 		var t: Dictionary = ItemThermal.scaled_treatment(d.treatment, s.potency)
 		var sick_before := Infection.level(inf())
 		Infection.apply_treatment(inf(), t)
 		if Infection.level(inf()) < sick_before - 0.5:
-			player.character.award("treat", {"scale": (sick_before - Infection.level(inf())) / 20.0})
+			helper.player.character.award("treat", {"scale": (sick_before - Infection.level(inf())) / 20.0})
 		if float(t.get("heal", 0)) > 0.0:
 			_heal_pool += float(t.heal)
 			_heal_rate = float(t.heal) / 6.0
@@ -362,9 +433,7 @@ func _update_item_use(dt: float) -> void:
 		if randf() < float(t.get("reaction_chance", 0.0)):
 			_reaction = 6.0
 		Sfx.play("inject", -6.0)
-		_consume(s)
-	item_used.emit(s.id)
-	player.weapons.raise_after_item()
+		helper._consume(s)
 
 ## Services a weapon and credits what actually improved. Shared with the settlement.
 static func service(target: ItemStack, item: ItemStack, c: CharacterProgression) -> String:
@@ -526,6 +595,8 @@ func _update_overload(dt: float) -> void:
 
 ## Overload and some after-effects dull hearing. One owner for the bus filter.
 func _update_muffle() -> void:
+	if player.remote:
+		return
 	var want := overload > 0.0 or underwater or hx("muffled") > 0.0
 	if want != _muffled:
 		_muffled = want

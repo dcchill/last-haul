@@ -1,0 +1,305 @@
+extends Node
+var host := false
+var count := 2
+var once := false
+var launched := false
+var done := false
+var timeout := 0
+var start := 0
+var full := false
+var light := false
+var ack := -1
+var stress
+var rejoin := false
+var restart := OS.get_environment("LH_COOP_RESTART").to_int()
+var currency := OS.get_process_id()
+var trade := false
+var sent_drop := false
+var acquired := false
+var offline_death := false
+var death_verified := false
+var seats := false
+var car: Vehicle
+var air: Aircraft
+var stage := 0
+var began := 0
+var old_peer := -1
+var original_player: Player
+var raid: Raid
+var frames := 0
+var initial := Vector3.ZERO
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	host = args[0] == "host"
+	trade = OS.get_environment("LH_COOP_TRADE")=="1"
+	offline_death = OS.get_environment("LH_COOP_OFFLINE_DEATH")=="1"
+	seats = OS.get_environment("LH_COOP_SEATS")=="1"
+	rejoin = OS.get_environment("LH_COOP_REJOIN")=="1"
+	full = args.size()>3
+	light = full and args[3]=="light"
+	if light:
+		Coop.gameplay.connect(func(_slot,msg):
+			if msg.op=="frame" and msg.tick>ack and (msg.base==-1 or msg.base<=ack):
+				ack = int(msg.tick))
+	count = int(args[1])
+	Profile.save_path = "user://coop_%d.json" % OS.get_process_id()
+	if restart>0:
+		Profile.save_path = "user://restart.json"
+		currency = 7294
+	if restart!=2:
+		Profile.new_profile()
+	if OS.get_environment("LH_COOP_IMPAIR")=="1":
+		stress = preload("res://tests/coop/impairment.gd").new(host)
+		Coop.wire.impairment = stress
+	Profile.currency = currency if restart!=2 else 0
+	start = Time.get_ticks_msec()
+	timeout = start + (450000 if full else 240000)
+	if restart!=2 and not Coop.Manifest.valid(Coop.Manifest.pack(Profile)):
+		fail("manifest")
+		return
+	Coop.deploy_requested.connect(func(c):
+		if c.zone != "everglades" or not Profile.coop_pending:
+			fail("deployment")
+		elif full and not light:
+			print("COOP_BUILD ",Time.get_ticks_msec())
+			raid = Raid.new()
+			raid.ready_to_play.connect(func(): print("COOP_INSERT ",Time.get_ticks_msec()," ",raid.player.global_position))
+			raid.headless_test = true
+			raid.setup(c)
+			add_child(raid)
+		else:
+			Coop.loaded())
+	Coop.returned.connect(func(outcome):
+		if full and host:
+			print("COOP_BUDGET ",JSON.stringify(Coop.world.budget.report()))
+		if stress:
+			print("COOP_IMPAIR ",JSON.stringify(stress.report()))
+			if not stress.burst or stress.cases.size()!=24 or stress.high>128:
+				fail("impairment coverage")
+				return
+		if light and ack<5:
+			fail("missing snapshots")
+			return
+		var died := offline_death and not host
+		if outcome.get("outcome") != ("died" if died else "extracted") or Profile.coop_pending or not Profile.load_save() or Profile.stats.extracts != int(not died) or Profile.currency != currency:
+			fail("settlement")
+		elif died and (not Profile.loadout.is_empty() or Profile.stats.deaths!=1):
+			fail("offline loss")
+		elif seats and stage!=3:
+			fail("seat checks incomplete")
+		elif trade and (Profile.loadout.count_item("med_bandage")!=(4 if host else 0) or (host and (outcome.get("delivered",0)!=1 or outcome.get("pending",-1)!=0))):
+			fail("trade on disk "+str(Profile.loadout.count_item("med_bandage"))+" "+str(outcome.get("delivered")))
+		else:
+			if seats:
+				print("COOP_SEAT ",JSON.stringify({"driver":true,"pilot":true,"released":true}))
+			if offline_death:
+				print("COOP_OFFLINE ",JSON.stringify({"result":outcome.outcome,"deaths":Profile.stats.deaths,"extracts":Profile.stats.extracts}))
+			if trade:
+				print("COOP_TRADE ",JSON.stringify({"after_reload":Profile.loadout.count_item("med_bandage"),"delivered":outcome.get("delivered",0)}))
+			print("COOP_RESULT ", JSON.stringify({"count":count,"host":host,"ms":Time.get_ticks_msec()-start,"bytes":Coop.wire.sent,"received":Coop.wire.received,"passed":true}))
+			done = true
+			await get_tree().create_timer(0.6).timeout
+			Coop.stop()
+			get_tree().quit())
+	if restart==2:
+		if not Coop.resume_guest() or Profile.currency!=currency or OS.get_process_id()==OS.get_environment("LH_COOP_ORIGINAL").to_int():
+			fail("cold resume")
+		return
+	Coop.local(host,int(args[2]))
+	if host:
+		print("COOP_LISTENING")
+
+func fail(reason: String) -> void:
+	done = true
+	printerr("COOP_FAIL ",reason," ",Coop.phase," ",Coop.status," ",Coop.roster)
+	get_tree().quit(1)
+
+func _process(_dt: float) -> void:
+	if done:
+		return
+	if Time.get_ticks_msec() > timeout or not Coop.active():
+		fail("connection")
+		return
+	if Coop.phase == "bunker" and Coop.roster.size() == count:
+		if not once:
+			once = true
+			Coop.toggle_ready()
+		if host and not launched and Coop.plans.size() == count:
+			launched = true
+			Coop.request("launch")
+	if host and Coop.phase == "active":
+		if restart==1:
+			if old_peer<0:
+				old_peer = Coop.routes.find_key("2")
+				if full:
+					original_player = Coop.world.actors["2"]
+			if not Coop.roster["2"].live or not Coop.roster["2"].loaded or Coop.routes.find_key("2")==old_peer:
+				return
+			if full and original_player!=Coop.world.actors["2"]:
+				fail("new pawn after restart")
+				return
+			print("COOP_REJOIN existing pawn" if full else "COOP_REJOIN existing slot")
+			restart = 0
+		if full:
+			if not raid.started or Coop.world.actors.size() != count:
+				fail("actors")
+				return
+			var guest: Player = Coop.world.actors["2"]
+			frames += 1
+			if frames == 1:
+				initial = guest.global_position
+				if guest.camera.current or not raid.player.camera.current or initial.distance_to(raid.player.global_position)<0.8:
+					fail("formation or camera")
+					return
+				guest.apply_damage(DamageInfo.melee(250.0,initial,Vector3.RIGHT,raid.player))
+				if guest.down or guest.dead or guest.survivor.health != 100.0:
+					fail("friendly fire")
+					return
+			if trade and not acquired:
+				for key in Coop.world.items.dynamic:
+					var drop: LooseItem = Coop.world.items.loose[key]
+					if drop.stack.id!="med_bandage" or drop.stack.raid_origin!="2":
+						continue
+					raid.player.global_position = drop.global_position+Vector3.RIGHT*0.55
+					drop.interact(raid.player)
+					drop.interact(guest)
+					if not drop.is_queued_for_deletion() or guest.loadout.count_item("med_bandage")!=0 or raid.player.loadout.count_item("med_bandage")!=4:
+						fail("contested drop")
+						return
+					acquired = true
+					break
+				return
+			if Coop.world.inputs.size()<count-1 or guest.global_position.distance_to(initial)<0.4:
+				return
+			if frames < 150:
+				return
+			if seats and stage<3:
+				_seat_host(guest)
+				return
+			if offline_death and not death_verified:
+				if old_peer<0:
+					original_player = guest
+					old_peer = Coop.routes.find_key("2")
+					Coop.wire.peer.disconnect_peer(old_peer)
+					return
+				if not Coop.roster["2"].live and not guest.dead:
+					guest.condition.kill("exposure")
+					guest.bleed_left = 0.01
+					return
+				if not Coop.receipts.has("2"):
+					return
+				if original_player!=guest or not guest.dead or Coop.roster["2"].state!="died" or not guest.loadout.is_empty():
+					fail("offline resurrection")
+					return
+				var body := guest.body.get_parent()
+				if not body is LootContainer or body.grid.is_empty() or Coop.world.items.remains.size()!=1:
+					fail("missing casualty inventory")
+					return
+				death_verified = true
+			if rejoin:
+				if old_peer < 0:
+					original_player = guest
+					old_peer = Coop.routes.find_key("2")
+					Coop.wire.peer.disconnect_peer(old_peer)
+					return
+				if not Coop.roster["2"].live or not Coop.roster["2"].loaded or Coop.routes.find_key("2")==old_peer or not Coop.world.ack.has("2"):
+					return
+				if original_player != guest:
+					fail("duplicated pawn")
+					return
+				print("COOP_REJOIN existing pawn")
+				rejoin = false
+			if stress and (stress.max_age<27000 or Coop.world.ack.get("2",-1)<Coop.world.tick-35):
+				return
+			var exit: ExtractionPoint = raid.zone.extractions.filter(func(e): return e.extract_id.begins_with("highway_"))[0]
+			for member in raid.squad():
+				if member.dead:
+					continue
+				member.global_position = exit.zone_pos()+Vector3.UP*0.1
+			if exit.state=="available":
+				exit.interact(raid.player)
+			return
+		for slot in Coop.roster:
+			Coop.finish(slot,{"outcome":"extracted","kills":{},"duration":1.0},Coop.plans[slot])
+	elif not host and Coop.phase=="active" and restart==1:
+		frames += 1
+		if frames>=30:
+			print("COOP_RESTART")
+			done = true
+			get_tree().quit()
+	elif full and not host and Coop.phase=="active":
+		if light:
+			frames += 1
+			if frames%2 == 0:
+				Coop.request("input",{"axis":[0,-1,0,0],"flags":0,"edges":0,"ack":ack})
+		else:
+			if seats:
+				_seat_guest()
+			if trade and not sent_drop and Coop.world and Coop.world.items.revision>0:
+				var s := raid.player.loadout.find_stack(func(item): return item.id=="med_bandage")
+				if not s:
+					fail("missing trade stack")
+					return
+				Coop.world.items.request(s,"drop")
+				Coop.world.items.request(s,"drop")
+				sent_drop = true
+			Input.action_press("move_forward")
+
+func _seat_host(guest: Player) -> void:
+	if stage>0 and Time.get_ticks_msec()-began>30000:
+		fail("seat stage "+str(stage))
+		return
+	match stage:
+		0:
+			began = Time.get_ticks_msec()
+			car = Vehicle.create("suv_utility")
+			raid.add_child(car)
+			car.global_position = guest.global_position+Vector3.RIGHT*4
+			guest.board(car)
+			raid.player.board(car,car.seat_ids()[1])
+			stage = 1
+		1:
+			if car.input.throttle<0.5 or not car.lights_on:
+				return
+			if car.occupants.size()!=2 or car.occupant!=guest or not raid.player.vehicle_view.camera.current:
+				fail("car ownership")
+				return
+			guest.leave_vehicle(true)
+			raid.player.leave_vehicle(true)
+			air = Aircraft.create("kestrel")
+			raid.add_child(air)
+			air.global_position = car.global_position+Vector3.RIGHT*12
+			guest.board_aircraft(air)
+			raid.player.board_aircraft(air,air.free_seat())
+			stage = 2
+		2:
+			if not air.searchlight_on or not air.pilot_input.active():
+				return
+			if air.occupants.size()!=2 or air.pilot()!=guest:
+				fail("aircraft ownership")
+				return
+			guest.leave_aircraft(true)
+			raid.player.leave_aircraft(true)
+			stage = 3
+
+func _seat_guest() -> void:
+	var p := raid.player
+	if stage==0 and p.vehicle and p.seat_id=="driver":
+		if not p.vehicle_view.camera.current:
+			fail("driver camera")
+			return
+		Input.action_press("vehicle_throttle")
+		Coop.request("switch",{"id":p.vehicle.get_meta("fleet_id"),"key":"vehicle_lights"})
+		stage = 1
+	elif stage==1 and p.piloting():
+		Input.action_release("vehicle_throttle")
+		Input.action_press("aircraft_pitch_down")
+		Coop.request("switch",{"id":p.aircraft.get_meta("fleet_id"),"key":"aircraft_searchlight"})
+		stage = 2
+	elif stage==2 and not p.seated():
+		Input.action_release("aircraft_pitch_down")
+		if not p.camera.current:
+			fail("camera after exit")
+			return
+		stage = 3

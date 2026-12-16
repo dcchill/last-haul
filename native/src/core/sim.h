@@ -173,7 +173,8 @@ struct SimState {
 	std::vector<Group> groups;
 	std::unordered_map<std::string, uint32_t> group_by_key;
 	std::unordered_map<Id, Actor> actors; // keyed by actor id (scav ids included)
-	Id player = NONE;
+	std::vector<Id> players;
+	float player_distance(const Vec3 &point) const;
 	Id next_actor = ACTOR_BASE;
 	std::vector<Region> regions;
 	std::vector<Link> links;

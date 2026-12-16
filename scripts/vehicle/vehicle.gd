@@ -33,6 +33,26 @@ var open: Dictionary = {}
 ## Opening id -> seconds left of a door swinging for someone passing through.
 var swinging: Dictionary = {}
 var occupant: Node3D = null
+## Each seat has one owner. Legacy occupant references prefer the driver.
+var occupants := {}
+
+func sit(who: Player, id: String) -> bool:
+	if seat(id).is_empty() or occupants.has(id) or who in occupants.values():
+		return false
+	occupants[id] = who
+	if id=="driver":
+		input = VehicleInput.new()
+	occupant = occupants.get("driver",who)
+	return true
+
+func stand(who: Player) -> void:
+	var id = occupants.find_key(who)
+	if id==null:
+		return
+	occupants.erase(id)
+	if id=="driver":
+		input = null
+	occupant = null if occupants.is_empty() else occupants.get("driver",occupants.values()[0])
 var _still := 0.0
 var _points: Array = []
 ## Rain on the road, 0..1, and the cabin's own air.
@@ -40,7 +60,6 @@ var _rain := 0.0
 var cabin_c := 16.0
 var _env_t := 0.0
 var _noise_t := 0.0
-var _rammed: Dictionary = {}
 var ram_kills := 0
 var _last_velocity := Vector3.ZERO
 ## Speed change of the collision being taken, summed while it lasts.
@@ -304,28 +323,22 @@ func _world_tick(dt: float) -> void:
 		if _noise_t <= 0.0:
 			_noise_t = float(VehicleDB.data().world.noise.interval)
 			Stimuli.emit(global_position, engine_noise(), "engine", occupant)
-	for id: int in _rammed.keys():
-		_rammed[id] -= dt
-		if _rammed[id] <= 0.0:
-			_rammed.erase(id)
-	if speed_kmh() >= float(VehicleDB.data().world.ram.min_kmh):
-		_ram()
 
 ## Anything infected caught in front of a car at speed is hit by it.
 func _ram() -> void:
 	var r: Dictionary = VehicleDB.data().world.ram
 	var heading := linear_velocity
 	heading.y = 0.0
-	if heading.length() < 0.1 or speed_kmh() < float(r.min_kmh):
+	var kmh := heading.length() * 3.6
+	if kmh < float(r.min_kmh):
 		return
 	heading = heading.normalized()
 	var half_len := float(def.body.length) * 0.5
 	var half_w := float(def.body.width) * 0.5 + float(r.width) * 0.5
-	var kmh := speed_kmh()
 	var origin := global_position
 	for e: Node in get_tree().get_nodes_in_group("infected"):
 		var inf := e as Infected
-		if inf == null or inf.state == Infected.S.DEAD or _rammed.has(inf.contact_id()):
+		if inf == null or inf.state == Infected.S.DEAD:
 			continue
 		var rel := inf.global_position - origin
 		if absf(rel.y) > 1.6:
@@ -340,23 +353,23 @@ func _ram() -> void:
 		_run_down(inf, kmh, heading, r)
 
 func _run_down(inf: Infected, kmh: float, heading: Vector3, r: Dictionary) -> void:
-	_rammed[inf.contact_id()] = 0.8
-	var amount := (kmh - float(r.min_kmh) + 4.0) * float(r.damage_per_kmh) * state.mod_mult("ram_mult")
-	var info := DamageInfo.melee(amount, inf.global_position + Vector3.UP, heading, occupant if inf.raid_ref != null else null, 0.0, 0.0)
+	# A drifter can return its proxy to the pool during death.
+	var point := inf.global_position + Vector3.UP
+	var heavy: bool = bool(inf.sense_signature().get("heavy", false))
+	var force_mult := state.mod_mult("ram_mult")
+	var amount := (kmh - float(r.min_kmh) + 4.0) * float(r.damage_per_kmh) * force_mult
+	var info := DamageInfo.melee(amount, point, heading, occupant if inf.raid_ref != null else null, 0.0, 0.0)
 	info.zone = "torso"
-	inf.apply_melee(info)
-	if inf.state == Infected.S.DEAD:
-		ram_kills += 1
-	else:
-		inf.velocity += heading * kmh * float(r.knock_per_kmh)
-		inf.unbalance(amount)
+	# The ragdoll inherits velocity when die() starts the simulation.
+	inf.velocity = heading * minf(kmh * float(r.knock_per_kmh) * force_mult, 10.0)
+	inf.die(info)
+	ram_kills += 1
 	var d: Dictionary = def.damage
 	state.impact("front", float(d.impact_threshold) + kmh * float(r.self_per_kmh) * state.mod_mult("ram_self_mult") / float(d.impact_per_mps))
-	var heavy: bool = bool(inf.sense_signature().get("heavy", false))
 	linear_velocity *= float(r.slow) * (0.9 if heavy else 1.0)
 	refresh()
 	if is_inside_tree():
-		Sfx.play_at("impact_flesh", inf.global_position + Vector3.UP, 2.0, 30.0)
+		Sfx.play_at("impact_flesh", point, 2.0, 30.0)
 		Stimuli.emit(global_position, float(VehicleDB.data().world.noise.crash), "impact", occupant)
 
 ## A blow from an infected at the car. The shell takes it; whoever sits behind an open door or
@@ -616,6 +629,7 @@ func _physics_process(dt: float) -> void:
 		_cabin_tick(dt)
 		return
 	_feel_impacts(dt)
+	_ram()
 	drive.step(dt, input)
 	if input != null or linear_velocity.length() > 0.08 or angular_velocity.length() > 0.08:
 		_still = 0.0

@@ -35,7 +35,7 @@ func _ready() -> void:
 	if not player.safe_mode and Game.raid != null and Game.raid.thermal != null:
 		world = Game.raid.thermal
 		world.ticked.connect(_on_tick)
-		if DisplayServer.get_name() != "headless":
+		if not player.remote and DisplayServer.get_name() != "headless":
 			var fx := ThermalFx.new()
 			fx.thermal = self
 			add_child(fx)
@@ -70,13 +70,13 @@ func _gather() -> void:
 			_layers.append(s)
 
 func _on_tick(dt: float) -> void:
-	if player == null or player.dead or player.safe_mode:
+	if player == null or player.dead or player.safe_mode or not Coop.authority():
 		return
 	simulate(dt)
 
 ## Infection stage and equipped adaptations reshape the body before each step.
 func _apply_physiology() -> void:
-	var inf: Dictionary = Profile.infection
+	var inf: Dictionary = player.survivor.infection
 	var hx: HelixController = player.helix
 	var h := func(key: String) -> float:
 		return hx.mod(key) if hx != null else HelixEffects.default_value(key)
@@ -104,8 +104,8 @@ func simulate(dt: float) -> void:
 	var n := ThermalDB.data().get("needs", {}) as Dictionary
 	var act := _activity() + _exertion_j / dt
 	_exertion_j = 0.0
-	var starving := _weakness(Profile.energy)
-	var parched := _weakness(Profile.hydration)
+	var starving := _weakness(player.survivor.energy)
+	var parched := _weakness(player.survivor.hydration)
 	var meta := 1.0 - float(n.get("energy_heat", 0.0)) * starving
 	var sweat_cap := 1.0 - float(n.get("hydration_sweat", 0.0)) * parched
 	var keep_meta := body.metabolic_mult
@@ -125,8 +125,8 @@ func simulate(dt: float) -> void:
 	var thirst: float = player.helix.mod("thirst_mult") if player.helix != null else 1.0
 	hunger *= player.character.mod("hunger_mult")
 	thirst *= player.character.mod("thirst_mult")
-	Profile.energy = maxf(0.0, Profile.energy - burned_kj * float(n.get("energy_per_kj", 0.0)) * hunger)
-	Profile.hydration = maxf(0.0, Profile.hydration - (float(n.get("hydration_per_s", 0.0)) + body.sweat * float(n.get("hydration_per_sweat_s", 0.0))) * dt * thirst)
+	player.survivor.energy = maxf(0.0, player.survivor.energy - burned_kj * float(n.get("energy_per_kj", 0.0)) * hunger)
+	player.survivor.hydration = maxf(0.0, player.survivor.hydration - (float(n.get("hydration_per_s", 0.0)) + body.sweat * float(n.get("hydration_per_sweat_s", 0.0))) * dt * thirst)
 	core_min = minf(core_min, body.core_c)
 	core_max = maxf(core_max, body.core_c)
 	var rate := (body.core_c - _prev_core) / dt * 60.0
@@ -195,12 +195,12 @@ func speed_mult() -> float:
 
 func max_stamina_mult() -> float:
 	var n: Dictionary = ThermalDB.data().get("needs", {})
-	return body.effect("stamina") * (1.0 - float(n.get("energy_stamina", 0.0)) * _weakness(Profile.energy))
+	return body.effect("stamina") * (1.0 - float(n.get("energy_stamina", 0.0)) * _weakness(player.survivor.energy))
 
 func stamina_regen_mult() -> float:
 	var n: Dictionary = ThermalDB.data().get("needs", {})
-	var m := 1.0 - float(n.get("energy_regen", 0.0)) * _weakness(Profile.energy)
-	m *= 1.0 - float(n.get("hydration_regen", 0.0)) * _weakness(Profile.hydration)
+	var m := 1.0 - float(n.get("energy_regen", 0.0)) * _weakness(player.survivor.energy)
+	m *= 1.0 - float(n.get("hydration_regen", 0.0)) * _weakness(player.survivor.hydration)
 	return body.effect("regen") * m
 
 func sway_mult() -> float:

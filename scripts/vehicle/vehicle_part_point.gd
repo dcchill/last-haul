@@ -26,9 +26,11 @@ func _remove() -> bool:
 	return _held if _held != null else Input.is_action_pressed("sprint")
 
 func _plan(p: Player) -> Dictionary:
-	return VehicleService.plan(vehicle, id, p.loadout, VehicleService.FIELD, _remove())
+	return VehicleService.plan(vehicle, id, p.loadout, VehicleService.FIELD, p.intent_override.sprint if p.remote else _remove())
 
 func get_prompt(p: Player) -> String:
+	if not vehicle.get_meta("guest_access",true):
+		return "Owner permission required"
 	if vehicle.is_tipped():
 		return vehicle.get_prompt(p)
 	if p.vehicle != null or vehicle.speed_kmh() > Vehicle.EXIT_KMH:
@@ -60,7 +62,8 @@ func on_hold_cancel(_p: Player) -> void:
 func interact(p: Player) -> void:
 	if vehicle.is_tipped():
 		vehicle.interact(p)
-	elif p.vehicle == null and VehicleService.perform(vehicle, id, p.loadout, VehicleService.FIELD, _remove()):
+	elif p.vehicle == null and VehicleService.perform(vehicle, id, p.loadout, VehicleService.FIELD, p.intent_override.sprint if p.remote else _remove()):
 		Sfx.play_at("impact_metal", global_position, -14.0, 14.0)
 		Stimuli.emit(global_position, VehicleService.FIELD_NOISE, "interaction", p)
-	_held = null
+	if not p.remote:
+		_held = null

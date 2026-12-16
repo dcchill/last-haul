@@ -120,10 +120,21 @@ func progress() -> float:
 func _process(dt: float) -> void:
 	if Game.raid == null or Game.raid.player == null:
 		return
+	if not Coop.authority():
+		if state=="calling":
+			_t = minf(countdown,_t+dt)
+			light.light_energy = 0.8 + 1.2 * absf(sin(_t*4.0))
+		return
 	var p: Player = Game.raid.player
+	if Coop.phase == "active":
+		for member in Game.raid.squad():
+			if not member.dead and player_in_zone(member):
+				p = member
+				if member.vehicle and member.seat_id=="driver" and not member.down:
+					break
 	if p.dead:
 		return
-	if state == "available" and vehicle_ok:
+	if state == "available" and vehicle_ok and not p.down:
 		_watch_for_vehicle(p)
 	if state != "calling":
 		return

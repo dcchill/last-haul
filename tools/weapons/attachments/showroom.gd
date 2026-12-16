@@ -20,7 +20,7 @@ const REFERENCES := {
 	"grip": "ar15/receiver",
 	"foregrip": "ar15/grip_vertical",
 	"muzzle": "ar15/suppressor",
-	"compact_optic": "ar15/red_dot",
+	"compact_optic": "attachments/optics/vzor_collimator",
 	"scope": "ar15/scope_1_4x",
 	"experimental_optic": "parallax/scope_thermal",
 	"electronics": "ar15/weapon_light",

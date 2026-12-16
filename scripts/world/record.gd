@@ -155,6 +155,10 @@ var record_id := ""
 var read := false
 
 func get_prompt(_p) -> String:
+	if Coop.phase=="active" and Coop.world and _p is Player and Coop.authority():
+		var slot = Coop.world.actors.find_key(_p)
+		if slot==null or not Coop.world.can_read(slot,record_id):
+			return ""
 	var r: Dictionary = RECORDS.get(record_id, {})
 	return ("Read: " if not read else "Re-read: ") + String(r.get("title", "document"))
 
@@ -163,6 +167,10 @@ func spotted(_p) -> String:
 	return "A document"
 
 func interact(p) -> void:
+	if Coop.phase=="active" and Coop.world and p is Player:
+		if Coop.authority():
+			Coop.world.read_record(p,record_id)
+		return
 	read = true
 	CharacterProgression.of(p).award("research", {"source": record_id})
 	if Game.raid:

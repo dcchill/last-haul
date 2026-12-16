@@ -996,9 +996,9 @@ func _view_modify() -> void:
 	l.unequip("primary")
 	l.equip("primary", s)
 	var g := InvGrid.new(10, 12)
-	for id in ["handguard_ris", "red_dot", "flip_sights", "grip_angled", "weapon_light", "suppressor", "handguard_m16", "grip_vertical"]:
+	for id in ["handguard_ris", "red_dot_micro", "flip_sights", "grip_angled", "weapon_light", "suppressor", "handguard_m16", "grip_vertical"]:
 		g.add_auto(ItemStack.create("part_" + id))
-	for id in ["handguard_ris", "flip_sights", "red_dot", "grip_angled", "weapon_light", "suppressor"]:
+	for id in ["handguard_ris", "flip_sights", "red_dot_micro", "grip_angled", "weapon_light", "suppressor"]:
 		for p in g.stacks():
 			if p.id == "part_" + id:
 				WeaponParts.fit(s, p, [g])

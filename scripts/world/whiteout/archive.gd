@@ -25,17 +25,35 @@ func prepare(zone: Zone) -> void:
 			zone.discovery_notes[task[0]] = "%s   /   %s" % [task[2],RecordNote.RECORDS[task[0]].title]
 			continue
 		next = i
-		for door in zone.bulkheads:
-			if door.get_parent().name==task[2] and door.label==task[3]:
-				# Inside the room, alongside the latch, clear of the swept leaf.
-				var t: Transform3D = door.transform*Transform3D(Basis(Vector3.UP,0.0 if door.inside>0 else PI),
-					Vector3(door.width+.85,1.46,door.inside*.155))
-				var parent: Node3D = door.get_parent()
-				zone.record_at(parent,t,task[0],"board")
-				note = parent.get_child(-1) as RecordNote
-				return
-		push_error("Missing dispatch board in "+task[2]+" "+task[3])
+		note = _place(zone,task)
 		break
+	# Guest clients build their own active assignment. The authority also
+	# needs its trigger for remote focus rays, even at a different chapter.
+	if Coop.authority() and Coop.phase=="loading":
+		var placed := [note.record_id] if note else []
+		for plan in Coop.plans.values():
+			var id: String = plan.get("dispatch","")
+			if id=="" or id in placed:
+				continue
+			for task in CASES:
+				if task[0]==id:
+					var guest_note := _place(zone,task)
+					if guest_note:
+						guest_note.hide()
+						placed.append(id)
+					break
+
+func _place(zone: Zone,task: Array) -> RecordNote:
+	for door in zone.bulkheads:
+		if door.get_parent().name==task[2] and door.label==task[3]:
+			# Inside the room, alongside the latch, clear of the swept leaf.
+			var t: Transform3D = door.transform*Transform3D(Basis(Vector3.UP,0.0 if door.inside>0 else PI),
+				Vector3(door.width+.85,1.46,door.inside*.155))
+			var parent: Node3D = door.get_parent()
+			zone.record_at(parent,t,task[0],"board")
+			return parent.get_child(-1) as RecordNote
+	push_error("Missing dispatch board in "+task[2]+" "+task[3])
+	return null
 
 func visible_assignments() -> Array:
 	var visible := []

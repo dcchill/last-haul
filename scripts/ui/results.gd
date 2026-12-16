@@ -49,6 +49,8 @@ func _ready() -> void:
 		"died": sub = "Killed after %s.%s Everything you carried is lost." % [_time(result.get("duration", 0.0)), _cause()]
 		"mia": sub = "Contact lost. You made it back to the settlement eventually, without your gear."
 	mast.add_child(UITheme.wrapped(sub,UITheme.TEXT))
+	if result.has("pending"):
+		v.add_child(UITheme.wrapped("Squad transfers    %d delivered    %d pending    %d cancelled" % [result.delivered,result.pending,result.cancelled], UITheme.TEXT, 900))
 	if result.has("vehicle_kept"):
 		v.add_child(UITheme.wrapped("Your vehicle came home with you and is in the garage.", UITheme.GOOD, 900))
 	if result.has("vehicle_lost"):

@@ -8,6 +8,8 @@ func _arena() -> DPMArena:
 	Profile.new_profile()
 	var a := DPMArena.new()
 	t.add_child(a)
+	# _ticks advances the pose explicitly, including when the renderer is active.
+	a.player.body.set_process(false)
 	await t.get_tree().physics_frame
 	await t.get_tree().physics_frame
 	a.player.intent_override = DPMIntent.new()
@@ -39,6 +41,46 @@ func test_every_clip_exists() -> void:
 			"act_vault", "act_step_up", "act_climb", "ladder", "swim_idle", "swim"]:
 		t.check(clip in have, "has " + clip)
 	await _done(a)
+
+func test_first_person_hands() -> void:
+	var arena := await _arena()
+	var player := arena.player
+	player.weapons._set_weapon("")
+	var hands := preload("res://scripts/player/view_hands.gd").new()
+	player.weapons.viewmodel.add_child(hands)
+	var mesh := hands.rig.get_node("Arms") as MeshInstance3D
+	t.eq(mesh.layers, 2, "hands use the viewmodel layer")
+	t.check(mesh.skin != null, "the imported hand mesh is skinned")
+	for clip in ["Idle", "Walk", "Sprint_Type_1", "Punch_L", "Punch_R"]:
+		t.check(hands.clips.has_animation(clip), "first person has " + clip)
+	hands.empty(player.body)
+	for mode in ["idle", "walk", "sprint"]:
+		player.intent_override.move = Vector2.ZERO if mode == "idle" else Vector2.UP
+		player.intent_override.sprint = mode == "sprint"
+		await _ticks(arena, 45)
+		hands._process(1.0 / 60.0)
+		var j := player.body.joints
+		for side in ["l", "r"]:
+			var target: Vector3 = j["wrist_" + side]
+			t.check(absf(target.x) > 0.14 and target.y < j.pelvis.y + 0.16, mode + " wrist beside hip")
+			var b := hands.rig.find_bone("DEF-hand." + side.to_upper())
+			var pos := hands.rig.global_transform * hands.rig.get_bone_global_pose(b).origin
+			t.check(pos.distance_to(player.body.to_global(target)) < 0.01, mode + " camera and body wrists agree")
+	hands.punch()
+	t.eq(hands.clips.current_animation, "Punch_R", "first strike")
+	var pose := Transform3D(Basis.IDENTITY, Vector3(0.15, -0.18, -0.44))
+	hands.hold(pose, Vector3(0, 0, -0.25), Vector3.ZERO, true)
+	t.check(not hands.clips.is_playing(), "held pose owns the rig")
+	var wrist := hands.rig.find_bone("DEF-hand.R")
+	var at := hands.transform * hands.rig.get_bone_global_pose(wrist).origin
+	t.check(at.distance_to(pose.origin) < 0.1, "wrist follows the viewmodel")
+	hands.empty(player.body)
+	hands._process(1.0 / 60.0)
+	t.check(not hands.clips.is_playing(), "holstering leaves hands lowered")
+	hands.punch()
+	t.eq(hands.clips.current_animation, "Punch_L", "second strike")
+	hands.free()
+	await _done(arena)
 
 func test_walk_and_run_keep_pace_with_the_ground() -> void:
 	var a: DPMArena = await _arena()

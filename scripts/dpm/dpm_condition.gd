@@ -22,7 +22,7 @@ var _equipment_t := 0
 func evaluate(p: Player, cfg: DPMConfig) -> void:
 	var carried := p.carried_weight()
 	mass = cfg.body_mass + carried
-	var inj: Dictionary = Profile.injuries
+	var inj: Dictionary = p.survivor.injuries
 	var felt := p.condition.felt_injuries()
 	# Existing speed rules stay authoritative, including load, health, heat and HELIX.
 	speed = p.speed_mult()

@@ -7,11 +7,13 @@ var host: Node
 var units := []
 
 func hidden(p: Vector3) -> bool:
-	var player: Player = host.raid.player
-	if p.distance_to(player.global_position)<45:
-		return false
-	var cam := player.camera
-	return not cam or not cam.is_position_in_frustum(p+Vector3.UP) or not clear(player.eye_pos(),p+Vector3.UP)
+	for player: Player in host.raid.field_squad():
+		if p.distance_to(player.global_position)<45:
+			return false
+		var cam := player.camera
+		if cam and cam.is_position_in_frustum(p+Vector3.UP) and clear(player.eye_pos(),p+Vector3.UP):
+			return false
+	return true
 
 func clear(a: Vector3,b: Vector3,skip: Array[RID] = []) -> bool:
 	return host.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,65,skip)).is_empty()

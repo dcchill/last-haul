@@ -193,6 +193,21 @@ func test_a_car_at_speed_runs_infected_down() -> void:
 	t.check(fast.state == Infected.S.DEAD and y.car.ram_kills >= 1, "a hard hit kills it")
 	_done(y)
 
+func test_runovers_kill_and_ragdoll_in_both_directions() -> void:
+	for heading in [Vector3.FORWARD, Vector3.BACK]:
+		var y: Yard = await _yard()
+		var e := _runner(y, y.car.global_position + heading * 3.0)
+		y.car.sleeping = false
+		y.car.linear_velocity = heading * 5.0
+		await y.tick(3)
+		t.eq(e.state, Infected.S.DEAD, "a full-health runner dies at 18 km/h")
+		t.eq(y.car.ram_kills, 1, "the same body counts only once")
+		t.check(e.ragdoll != null and e.ragdoll.is_simulating_physics(), "runover starts ragdoll physics")
+		if e.ragdoll:
+			var hips := InfectedRagdoll.body(e.ragdoll, "Hips")
+			t.check(hips.linear_velocity.dot(heading) > 0.0, "body moves with the car")
+		_done(y)
+
 func test_a_bull_bar_trades_damage_for_force() -> void:
 	var results: Array = []
 	for bar in [false, true]:
@@ -200,10 +215,10 @@ func test_a_bull_bar_trades_damage_for_force() -> void:
 		if bar:
 			y.car.state.fit_mod("bull_bar")
 		var e := _runner(y, y.car.global_position + Vector3(0, 0, -3.2))
-		var full := e.hp
 		y.car.linear_velocity = Vector3(0, 0, -8.0)
 		y.car._ram()
-		results.append({"dealt": full - e.hp, "taken": 1.0 - y.car.state.condition("radiator")})
+		var spine := InfectedRagdoll.body(e.ragdoll, "Spine2")
+		results.append({"dealt": -spine.linear_velocity.z, "taken": 1.0 - y.car.state.condition("radiator")})
 		_done(y)
 	t.check(results[1].dealt > results[0].dealt, "it hits harder")
 	t.check(results[1].taken < results[0].taken, "and hurts the car less (%.3f against %.3f)" % [results[1].taken, results[0].taken])

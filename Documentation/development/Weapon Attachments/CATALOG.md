@@ -58,6 +58,12 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 | Galil Polymer Handguard | `part_galil_handguard_polymer` | Galil | common | 0.26 | 280 | Ergonomics +5%, Stability -2% |  |
 | Galil Extended Tactical Handguard | `part_galil_handguard_long` | Galil | rare | 0.55 | 1500 | V. recoil -5%, H. recoil -6%, Ergonomics -5% | opens under, side, cover |
 
+## Magnifier
+
+| Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
+|---|---|---|---|---|---|---|---|
+| 3× Magnifier | `part_magnifier_3x` | AK-47, M4/M16, Galil, M700, Hornet, Vektor, Shotgun | uncommon | 0.32 | 850 | Ergonomics -4% | 3x |
+
 ## Module
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
@@ -89,18 +95,18 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 
 | Part | Id | Guns | Rarity | kg | Value | Modifiers | Also |
 |---|---|---|---|---|---|---|---|
-| Red Dot Sight | `part_red_dot` | M4/M16, Galil, AK-47, Shotgun, Hornet, M700, Vektor | rare | 0.20 | 900 | Ergonomics +1% |  |
 | 6× Sniper Scope | `part_scope_6x` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | rare | 0.42 | 2100 | Ergonomics -9%, Aim fatigue +4% | 6x |
 | 1–4× Variable Scope | `part_scope_1_4x` | M4/M16, Galil, AK-47, Shotgun, Hornet, M700, Vektor | rare | 0.36 | 1750 | Ergonomics -5% | 1-4x |
-| Holographic Sight | `part_holo_sight` | M4/M16, Galil, AK-47, Shotgun, Hornet, M700, Vektor | rare | 0.24 | 1150 | Ergonomics -1% |  |
-| Open Reflex Sight | `part_reflex_open` | AK-47, M4/M16, Galil, M700, Hornet, Vektor, Shotgun | common | 0.12 | 320 | Ergonomics +2% |  |
-| Micro Red Dot | `part_red_dot_micro` | AK-47, M4/M16, Galil, M700, Hornet, Vektor, Shotgun | common | 0.09 | 480 | Ergonomics +3% |  |
+| Compact Holographic Sight | `part_holo_compact` | M4/M16, Galil, AK-47, Shotgun, Hornet, M700, Vektor | rare | 0.24 | 1150 | Ergonomics -1% | opens magnifier |
+| Open Reflex Sight | `part_reflex_open` | AK-47, M4/M16, Galil, M700, Hornet, Vektor, Shotgun | common | 0.12 | 320 | Ergonomics +2% | opens magnifier |
+| Micro Red Dot | `part_red_dot_micro` | AK-47, M4/M16, Galil, M700, Hornet, Vektor, Shotgun | common | 0.09 | 480 | Ergonomics +3% | opens magnifier |
 | 3× Prism Optic | `part_prism_3x` | AK-47, M4/M16, Galil, M700, Hornet, Vektor | uncommon | 0.32 | 850 | Ergonomics -4% | 3x |
 | 4× Fixed Combat Optic | `part_combat_4x` | AK-47, M4/M16, Galil, M700, Hornet, Vektor | uncommon | 0.40 | 1200 | Ergonomics -6% | 4x |
 | 1–8× Variable Scope | `part_scope_1_8x` | AK-47, M4/M16, Galil, M700, Hornet, Vektor | rare | 0.62 | 2600 | Ergonomics -9%, Aim fatigue +4% | 1-8x |
 | 8–16× Precision Scope | `part_scope_8_16x` | AK-47, M4/M16, Galil, M700 | rare | 0.85 | 3100 | Ergonomics -14%, Aim fatigue +8% | 8-16x |
 | Digital Night Vision Scope | `part_scope_nv` | AK-47, M4/M16, Galil, M700, Hornet, Vektor | rare | 0.80 | 3400 | Ergonomics -10%, Aim fatigue +5% | modes night; 1-4x |
 | Experimental Thermal Scope | `part_scope_thermal_exp` | AK-47, M4/M16, Galil, M700, Hornet, Vektor | experimental | 0.95 | 6800 | Ergonomics -12%, Aim fatigue +6% | modes white_hot/black_hot; 1-6x |
+| Compact 3× Magnifier | `part_magnifier_compact` | AK-47, M4/M16, Galil, M700, Hornet, Vektor | uncommon | 0.32 | 850 | Ergonomics -4% | 3x |
 
 ## Rear
 
@@ -169,3 +175,14 @@ Modifiers multiply. Which guns actually take a part also depends on what is fitt
 | Stubby Vertical Grip | `part_grip_stubby` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | common | 0.09 | 150 | V. recoil -4%, Ergonomics +3% |  |
 | Skeleton Foregrip | `part_grip_skeleton` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.07 | 320 | H. recoil -4%, Ergonomics +5% |  |
 | Folding Foregrip | `part_grip_folding` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.13 | 380 | V. recoil -3%, H. recoil -3%, Ergonomics +2% |  |
+| FUTURISTIC Angled Grip | `part_afg_futuristic` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.10 | 240 | H. recoil -5%, Ergonomics +4% |  |
+| GWH Angled Grip | `part_afg_gwh` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.10 | 240 | H. recoil -5%, Ergonomics +4% |  |
+| HERA Angled Grip | `part_afg_hera` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.10 | 240 | H. recoil -5%, Ergonomics +4% |  |
+| JRC3 Angled Grip | `part_afg_jrc3` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.10 | 240 | H. recoil -5%, Ergonomics +4% |  |
+| KEYMOD Angled Grip | `part_afg_keymod` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.10 | 240 | H. recoil -5%, Ergonomics +4% |  |
+| MINIMAL Vertical Grip | `part_vfg_minimal` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.14 | 240 | V. recoil -7%, H. recoil -2% |  |
+| FREEMAN Vertical Grip | `part_vfg_freeman` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.14 | 240 | V. recoil -7%, H. recoil -2% |  |
+| HERETIC Vertical Grip | `part_vfg_heretic` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.14 | 240 | V. recoil -7%, H. recoil -2% |  |
+| RIDGED Vertical Grip | `part_vfg_ridged` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.14 | 240 | V. recoil -7%, H. recoil -2% |  |
+| RVG Vertical Grip | `part_vfg_rvg` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.14 | 240 | V. recoil -7%, H. recoil -2% |  |
+| BCM Vertical Grip | `part_vfg_bcm` | M4/M16, Galil, AK-47, Hornet, M700, Vektor | uncommon | 0.14 | 240 | V. recoil -7%, H. recoil -2% |  |

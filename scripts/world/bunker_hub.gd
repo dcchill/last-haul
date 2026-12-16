@@ -25,11 +25,40 @@ var build_thumbs: BuildThumbs
 var _labels_hidden := false
 ## The stored vehicles standing in the garage bays, rebuilt by show_garage().
 var garage_vehicles: Array[Vehicle] = []
+var _visiting: Node
+
+func party_layout() -> Dictionary:
+	var instances := {}
+	for key in Profile.bunker.instances:
+		var shown := {}
+		for field in ["def","variant","pos","yaw","parent","lpos","lyaw","room","phase","start","done","duration"]:
+			if Profile.bunker.instances[key].has(field):
+				shown[field] = Profile.bunker.instances[key][field]
+		instances[key] = shown
+	return {"version":BuildState.VERSION,"instances":instances,"rooms":Profile.bunker.rooms,
+		"finishes":Profile.bunker.finishes}
+
+func visit(layout: Dictionary) -> void:
+	if not _visiting:
+		_visiting = Profile.get_script().new()
+		_visiting.new_profile()
+		_visiting.coop_pending = true
+		build_world.service = BuildService.new(_visiting)
+		build_world.service.autosave = false
+		build_world._timer.stop()
+	_visiting.bunker.from_dict(layout)
+	build_world.sync()
+
+func _exit_tree() -> void:
+	if _visiting:
+		_visiting.free()
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 
 func _ready() -> void:
+	if Profile.flags.has(Coop.Escrow.KEY):
+		Coop.Escrow.deliver(Profile,"",{},false)
 	bunker = BUNKER.instantiate()
 	add_child(bunker)
 	player = Player.new()
@@ -84,10 +113,23 @@ func _ready() -> void:
 	pause_menu.add_child(buttons)
 	UITheme.Design.brand(buttons,"FIELD","FIELD OS   /   BUNKER",UITheme.ACCENT,36)
 	buttons.add_child(UITheme.button("Resume", close_service, 360))
+	var party := preload("res://scripts/coop/party_panel.gd").new()
+	party.set_anchors_preset(Control.PRESET_CENTER)
+	party.position = Vector2(-220,-265)
+	party.custom_minimum_size.x = 440
+	pause_menu.add_child(party)
+	party.hide()
+	party.back.connect(func():
+		party.hide()
+		buttons.show())
+	buttons.add_child(UITheme.button("Squad",func():
+		buttons.hide()
+		party.show(),360))
 	buttons.add_child(UITheme.button("Save & Return to Main Menu", _return_to_menu, 360))
 	buttons.add_child(UITheme.button("Bunker storage", open_build_storage, 360))
 	pause_menu.hide()
 	_setup_build(layer)
+	add_child(preload("res://scripts/coop/world.gd").new())
 	inventory_ui = preload("res://scripts/ui/inventory_screen.gd").new()
 	inventory_ui.mode = "hub"
 	add_child(inventory_ui)
@@ -186,6 +228,12 @@ func _target(id: String, title: String, position_in_bunker: Vector3) -> Area3D:
 	return target
 
 func _process(dt: float) -> void:
+	if _visiting and not Coop.active():
+		build_world.service = build_service
+		build_world._timer.start()
+		build_world.sync()
+		_visiting.free()
+		_visiting = null
 	for model in shopkeepers:
 		model.animate(dt, 0.0, Vector3.ZERO)
 	reticle.visible = not player.ui_open
@@ -222,7 +270,7 @@ func _input(event: InputEvent) -> void:
 				build_ui.close()
 			return
 		build_mode.ui_open = player.ui_open
-		if build_mode.handle_input(event):
+		if not _visiting and build_mode.handle_input(event):
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("pause"):
@@ -274,6 +322,8 @@ func close_service() -> void:
 
 func _return_to_menu() -> void:
 	if services.prepare_to_close():
+		if Coop.active():
+			Coop.stop()
 		Game.goto_menu()
 	else:
 		save_error = "Could not save. Resume and try again."

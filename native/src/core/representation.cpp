@@ -19,10 +19,7 @@ bool combat_now(const SimState &s, const ScavRecord &r) {
 }
 
 float player_dist(const SimState &s, const ScavRecord &r) {
-	if (s.player == NONE) return 1e9f;
-	auto it = s.actors.find(s.player);
-	if (it == s.actors.end() || !it->second.alive) return 1e9f;
-	return r.pos.dist(it->second.pos);
+	return s.player_distance(r.pos);
 }
 
 bool visible_to_player(SimState &s, const Vec3 &p) {

@@ -689,11 +689,34 @@ static void test_config_validation() {
 	CHECK(sim.configure(default_config()).empty(), "the factory configuration is valid");
 }
 
+static void test_squad_relevance() {
+	Sim *sim = make_sim(17);
+	SimState &s = sim->st;
+	ScavRecord guard;
+	guard.faction = s.cfg.factions.add("redline");
+	Id near = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 1);
+	Id far = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 2);
+	s.actors[near].pos = Vec3(3, 0, 0);
+	s.actors[far].pos = Vec3(310, 0, 0);
+	CHECK(s.player_distance(Vec3()) == 3, "registration order does not hide near survivor");
+	CHECK(s.player_distance(Vec3(311, 0, 0)) == 1, "second region stays active");
+	s.actors[near].provoked_redline = true;
+	CHECK(s.hostile(guard, s.actors[near]) && !s.hostile(guard, s.actors[far]), "provocation is individual");
+	s.redline_alert = true;
+	CHECK(s.hostile(guard, s.actors[far]), "faction alert extends hostility");
+	s.actors[near].alive = false;
+	CHECK(s.player_distance(Vec3()) == 310 && !s.hostile(guard, s.actors[near]), "inactive survivor excluded");
+	sim->remove_actor(far);
+	CHECK(s.player_distance(Vec3()) > 1e8f, "removed survivor excluded");
+	delete sim;
+}
+
 int main() {
 	struct T {
 		const char *name;
 		void (*fn)();
 	} tests[] = {
+			{"squad_relevance", test_squad_relevance},
 			{"personality_determinism", test_personality_determinism},
 			{"personality_distribution", test_personality_distribution},
 			{"psychology", test_psychology},

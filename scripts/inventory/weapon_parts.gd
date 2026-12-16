@@ -6,9 +6,9 @@ extends RefCounted
 
 const LABEL := {"barrel": "Barrel", "handguard": "Handguard", "stock": "Stock", "mount": "Scope mount",
 	"grip": "Pistol grip", "rear": "Rear sight", "optic": "Optic", "cheek": "Cheek rest", "muzzle": "Muzzle",
-	"under": "Under rail", "side": "Side rail", "cover": "Rail cover", "module": "Stabiliser", "sensor": "Sensor"}
+	"magnifier": "Magnifier", "under": "Under rail", "side": "Side rail", "cover": "Rail cover", "module": "Stabiliser", "sensor": "Sensor"}
 ## Slots in the order they are built, shown and have their effects applied.
-const ORDER := ["barrel", "handguard", "stock", "mount", "grip", "rear", "optic", "cheek", "muzzle", "under", "side", "cover",
+const ORDER := ["barrel", "handguard", "stock", "mount", "grip", "rear", "optic", "magnifier", "cheek", "muzzle", "under", "side", "cover",
 	"module", "sensor"]
 ## Need a bench: only swapped in the hub.
 const BENCH := ["barrel", "handguard", "stock", "mount", "grip", "module", "sensor"]
@@ -160,8 +160,11 @@ static func irons(s: ItemStack) -> bool:
 	var barrel := _find(s, "barrel")
 	return barrel != null and bool(part_of(barrel).get("front_sight", false)) and not (hg != null and bool(part_of(hg).get("hides_front", false)))
 
+static func _view_optic(s: ItemStack) -> ItemStack:
+	return s.parts.get("magnifier", s.parts.get("optic"))
+
 static func sight_kind(s: ItemStack) -> String:
-	var optic := _find(s, "optic")
+	var optic := _view_optic(s)
 	if optic != null:
 		return String(part_of(optic).get("sight", "dot"))
 	if not integrated_optic(s).is_empty():
@@ -200,7 +203,7 @@ static func zoom_range(s: ItemStack) -> Vector2:
 		return Vector2(zoom_steps(s).front(), zoom_steps(s).back())
 	if not moddable(s):
 		return Vector2.ONE
-	var optic := _find(s, "optic")
+	var optic := _view_optic(s)
 	if optic == null or part_of(optic).get("sight", "dot") != "scope":
 		return Vector2.ONE
 	var zoom: Array = part_of(optic).get("zoom", [1.0, 1.0])

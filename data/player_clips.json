@@ -8,28 +8,28 @@
 					1.28,
 					0.6,
 					0.085,
-					-0.083
+					-0.118
 				],
 				[
 					2.0,
 					1.72,
 					0.5,
 					0.07,
-					-0.117
+					-0.016
 				],
 				[
 					3.4,
 					2.3,
 					0.36,
 					0.055,
-					-0.106
+					-0.134
 				],
 				[
 					5.6,
 					3.2,
 					0.25,
 					0.045,
-					0.038
+					-0.141
 				]
 			],
 			"back": [
@@ -202,28 +202,13 @@
 	},
 	"sources": {
 		"stand_walk": {
-			"source": "Neutral_FW",
-			"frames": [
-				252,
-				332
-			],
-			"recorded": 0.91
+			"source": "UAL1 Walk_Loop"
 		},
 		"stand_brisk": {
-			"source": "Rushed_FW",
-			"frames": [
-				1376,
-				1427
-			],
-			"recorded": 1.99
+			"source": "UAL1 Walk_Loop"
 		},
 		"stand_run": {
-			"source": "Rushed_FR",
-			"frames": [
-				75,
-				111
-			],
-			"recorded": 3.32
+			"source": "UAL1 Jog_Fwd_Loop"
 		},
 		"stand_back_walk": {
 			"source": "Neutral_BW",
@@ -323,7 +308,7 @@
 			"recorded": 1.39
 		},
 		"stand_sprint": {
-			"source": "stand_run 40%, UAL1 Sprint_Loop 60%"
+			"source": "UAL1 Sprint_Loop"
 		},
 		"stand_idle": {
 			"source": "Neutral_ID",

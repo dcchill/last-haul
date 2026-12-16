@@ -5,6 +5,7 @@ extends Node3D
 var stack: ItemStack
 
 func setup(s: ItemStack) -> void:
+	add_to_group("loose_items")
 	stack = s
 	var m := ItemModels.build_stack(s)
 	add_child(m)
@@ -39,7 +40,18 @@ func get_interact_time(p) -> float:
 	return 1.2 * CharacterProgression.of(p).mod("lift_time_mult") if ItemDB.is_bulky(stack.id) else 0.0
 
 func interact(p) -> void:
-	if p.loadout.add_auto(stack):
+	if is_queued_for_deletion() or not Coop.authority():
+		return
+	var equipped := false
+	if Coop.phase=="active":
+		if stack.contents and not stack.contents.is_empty():
+			for key in ["rig","backpack"]:
+				if p.loadout.equip(key,stack):
+					equipped = true
+					break
+		if not equipped and not p.loadout.can_store(stack):
+			return
+	if equipped or p.loadout.add_auto(stack):
 		Sfx.play("pickup", -6.0)
 		Stimuli.emit(global_position, 3.0 * CharacterProgression.of(p).mod("handling_noise_mult"), "interaction", p)
 		if Game.raid:

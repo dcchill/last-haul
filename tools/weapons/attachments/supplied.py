@@ -104,21 +104,14 @@ ITEMS = {
         {"uvzor": "uvzor", "uvGlass": "glass"}, keep=["uvzor", "uvGlass"]),
 
     "rail/afg_squared": grip(AFG, ["AFG Picatinny Squared"], "afg"),
-    "rail/afg_freedom": grip(AFG, ["AFG Picatinny Freedom"], "afg"),
     "rail/afg_futuristic": grip(AFG, ["AFG Picatinny Futuristic"], "afg"),
     "rail/afg_gwh": grip(AFG, ["AFG Picatinny GWH"], "afg"),
     "rail/afg_hera": grip(AFG, ["AFG Picatinny Hera"], "afg"),
-    "rail/afg_typewriter": grip(AFG, ["AFG Picatinny Typewritter"], "afg"),
-    "rail/afg_jrc1": grip(AFG, ["AFG Picatinny JRC 1"], "afg"),
-    "rail/afg_jrc2": grip(AFG, ["AFG Picatinny JRC 2"], "afg"),
     "rail/afg_jrc3": grip(AFG, ["AFG Picatinny JRC 3"], "afg"),
-    "rail/afg_knuckle": grip(AFG, ["AFG Picatinny Chuckle Duster"], "afg"),
     "rail/afg_keymod": grip(AFG, ["AFG KeyMode VS25"], "afg"),
     "rail/afg_hexcut": grip(AFG, ["AFG Picatinny Hex Cut"], "afg"),
     "rail/vfg_minimal": grip(VFG, ["Foregrip Picatinny Minimal"], "vfg"),
     "rail/vfg_basic": grip(VFG, ["Foregrip Picatinny Basic"], "vfg"),
-    "rail/vfg_bubble": grip(VFG, ["Foregrip Picatinny Bubble"], "vfg"),
-    "rail/vfg_checkered": grip(VFG, ["Foregrip Picatinny Checkered"], "vfg"),
     "rail/vfg_freeman": grip(VFG, ["Foregrip Picatinny Freeman1337"], "vfg"),
     "rail/vfg_heretic": grip(VFG, ["Foregrip Picatinny Heretic"], "vfg"),
     "rail/vfg_argus": grip(VFG, ["Foregrip Picatinny ARGUS RVG-S"], "vfg"),
@@ -131,6 +124,19 @@ POLYMER = (0.052, 0.055, 0.054)
 
 
 # ---------------------------------------------------------------- system Python: textures
+
+def game_pivot(meta):
+    """Translate mesh bounds to the game's art socket with a small overlap.
+
+    ScopeLens is local to the mesh. Other markers are relative to the socket.
+    """
+    offset = -0.0012 if meta.get("optic") else round(0.001 - meta["bounds"][1][1], 4)
+    delta = offset - meta["origin"][1]
+    meta["origin"][1] = offset
+    for name, point in meta["markers"].items():
+        if name != "ScopeLens":
+            point[1] = round(point[1] + delta, 4)
+
 
 def source_path(spec):
     """A source file, extracting it from its zip into the stage first when needed."""
@@ -390,14 +396,22 @@ def blender(mode, ids):
             img.pixels.foreach_get(px)
             alpha[key] = (px.reshape(h, w, 4)[..., 3], w, h)
         uv = obj.data.uv_layers.active
+        bottom = min(v.co.z for v in obj.data.vertices)
+        middle = (min(v.co.x for v in obj.data.vertices) + max(v.co.x for v in obj.data.vertices)) / 2
         for poly, old in zip(obj.data.polygons, before):
             poly.material_index = index[old]
             if old in split and uv is not None:
                 a, w, h = alpha[split[old]]
+                if split[old] == "holo":
+                    # This atlas masks fasteners. Isolate the two window faces by
+                    # their position inside the frame instead.
+                    if abs(poly.normal.y) > 0.75 and poly.center.z - bottom > 0.035 and abs(poly.center.x - middle) < 0.017:
+                        poly.material_index = glass_index
+                    continue
                 us = [uv.data[l].uv.copy() for l in poly.loop_indices]
                 us.append(sum(us, us[0] * 0) / len(us))
                 # Glass only where the whole face is clear, not where an edge touches a window.
-                clear = [a[min(h - 1, int(q.y % 1.0 * h)), min(w - 1, int(q.x % 1.0 * w))] < 0.5 for q in us]
+                clear = [0.8 < a[min(h - 1, int(q.y % 1.0 * h)), min(w - 1, int(q.x % 1.0 * w))] < 0.93 for q in us]
                 if clear[-1] and sum(clear) * 2 > len(clear):
                     poly.material_index = glass_index
         bpy.ops.object.material_slot_remove_unused()
@@ -564,22 +578,33 @@ def blender(mode, ids):
         normal = result["NORMAL"]
         ao = result["AO"][..., 0]
         # Polymer: a dark moulded colour, darker in the recesses, with fine stipple in the normal.
-        rng = np.random.default_rng(abs(hash(slug)) % 2**32)
+        import zlib
+        rng = np.random.default_rng(zlib.crc32(slug.encode()))
         grain = rng.normal(0, 1, (size, size)).astype(np.float32)
+        # Burnish exposed moulding and leave warmer dust in sheltered grooves.
+        def blur(field):
+            for step in (1, 2, 4):
+                for axis in (0, 1):
+                    field = (np.roll(field, step, axis) + 2*field + np.roll(field, -step, axis)) / 4
+            return field
+        patch = np.clip(0.5 + 4 * blur(grain), 0, 1)
+        rub = np.clip((ao - blur(ao)) * 4, 0, 1) * patch
+        dust = (1 - ao) * patch
         color = np.ones((size, size, 4), np.float32)
         for i in range(3):
-            color[..., i] = POLYMER[i] * (0.72 + 0.28 * ao) * (1 + 0.04 * grain)
-        lin_to_srgb = lambda x: np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(np.clip(x, 0, 1), 1 / 2.4) - 0.055)
-        color[..., :3] = lin_to_srgb(color[..., :3])
+            color[..., i] = POLYMER[i] * (0.68 + 0.25 * ao + 0.14 * patch + 0.45 * rub + 0.04 * grain)
+            color[..., i] += (0.024, 0.016, 0.009)[i] * dust
+        # Blender's raw PNG save writes the buffer values directly.
+        color[..., :3] = 1.055 * color[..., :3] ** (1 / 2.4) - 0.055
         normal[..., 0] = np.clip(normal[..., 0] + 0.025 * grain, 0, 1)
         normal[..., 1] = np.clip(normal[..., 1] + 0.025 * np.roll(grain, 7, axis=0), 0, 1)
         orm = np.ones((size, size, 4), np.float32)
         orm[..., 0] = ao
-        orm[..., 1] = np.clip(0.74 - 0.08 * (1 - ao) + 0.03 * grain, 0, 1)
-        orm[..., 2] = 0.02
+        orm[..., 1] = np.clip(0.68 + 0.14 * dust - 0.24 * rub + 0.035 * grain, 0, 1)
+        orm[..., 2] = 0.0
         paths = {}
         for key, data, colour in (("color", color, True), ("normal", normal, False), ("orm", orm, False)):
-            img = bpy.data.images.new(f"{slug}_{key}", size, size)
+            img = bpy.data.images.new(f"{slug}_{key}", size, size, float_buffer=True)
             img.colorspace_settings.name = "sRGB" if colour else "Non-Color"
             img.pixels.foreach_set(data.astype(np.float32).ravel())
             path = out / f"{slug}_{key}.png"
@@ -621,8 +646,8 @@ def blender(mode, ids):
                 smooth(obj)
             place(obj, cfg)
         meta = markers(obj, cfg)
+        game_pivot(meta)
         meta["real"] = "supplied model, %s (tools/weapons/attachments/supplied.py)" % cfg["src"].split("/")[0]
-        meta["triangles"] = tris(obj)
         target = LIBRARY / folder / (slug + ".glb")
         target.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.object.select_all(action="DESELECT")
@@ -631,6 +656,14 @@ def blender(mode, ids):
         bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", use_selection=True,
             export_animations=False, export_extras=False, export_yup=True, export_image_format="AUTO",
             export_materials="EXPORT")
+        # The glTF writer can discard degenerate triangles during export.
+        with target.open("rb") as stream:
+            stream.seek(12)
+            length = int.from_bytes(stream.read(4), "little")
+            assert stream.read(4) == b"JSON"
+            gltf = json.loads(stream.read(length))
+        meta["triangles"] = sum(gltf["accessors"][p["indices"]]["count"] // 3
+                                for mesh in gltf["meshes"] for p in mesh["primitives"])
         (LIBRARY / folder / (slug + ".json")).write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
         print(f"EXPORTED {item_id} {meta['triangles']} tris markers={meta['markers']}", flush=True)
 

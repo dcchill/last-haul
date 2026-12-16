@@ -7,6 +7,7 @@ const Ground := ["patrol","checkpoint","convoy","recovery","tech_recovery","quar
 const Inserts := ["insert","research","containment"]
 const Strikes := ["containment_strike","support_strike","facility_strike"]
 const Threat := ["observing","suspicious","warning","confrontation","hostile","containment"]
+const Balance := preload("res://scripts/coop/balance.gd")
 var raid: Raid
 var rng := RandomNumberGenerator.new()
 var cfg: Dictionary
@@ -129,7 +130,7 @@ func hearing_mult() -> float:
 	return 1e9
 
 func on_stimulus(p: Vector3, radius: float, kind: String, source: Node, _distance: float) -> void:
-	if kind == "cough" and source == raid.player:
+	if kind == "cough" and source in raid.squad():
 		for a in raid.scavengers:
 			if is_instance_valid(a) and a.kind == "redline" and raid.is_valid_combatant(a) and a.global_position.distance_to(p) <= radius:
 				heard_until = now + 6
@@ -151,7 +152,10 @@ func trace(p: Vector3, kind: String) -> void:
 func radio(id: String, urgent := false) -> void:
 	if raid.headless_test or (not urgent and now < next_radio):
 		return
-	if raid.receiver().request("rl_"+id,self):
+	var delivered: bool = raid.receiver().request("rl_"+id,self)
+	if Coop.phase=="active" and Coop.world and Coop.authority():
+		delivered = Coop.world.announce("rl_"+id) or delivered
+	if delivered:
 		next_radio = now + 85
 
 func observe(dt: float) -> void:
@@ -159,25 +163,33 @@ func observe(dt: float) -> void:
 	var signal_strength := 0.0
 	var restricted := false
 	var near := INF
+	var observers := raid.field_squad()
 	for a in raid.scavengers:
 		if not is_instance_valid(a) or a.kind != Redline.FACTION or not raid.is_valid_combatant(a):
 			continue
-		var d := a.global_position.distance_to(player.global_position)
-		if d > 44 or d >= near:
-			continue
-		var toward := a.global_position.direction_to(player.global_position)
-		if d > 6 and Vector3.FORWARD.rotated(Vector3.UP,a._facing).dot(toward) < .21:
-			continue
-		if not a.line_of_sight(a.eye_pos(),player.eye_pos()):
-			continue
-		near = d
+		for member: Player in observers:
+			if member.down:
+				continue
+			var d := a.global_position.distance_to(member.global_position)
+			if d > 44 or (d >= near and raid.redline_involved.is_empty()):
+				continue
+			var toward := a.global_position.direction_to(member.global_position)
+			if d > 6 and Vector3.FORWARD.rotated(Vector3.UP,a._facing).dot(toward) < .21:
+				continue
+			if not a.line_of_sight(a.eye_pos(),member.eye_pos()):
+				continue
+			if Coop.phase=="active":
+				raid.witness_support(a,member)
+			if d>=near:
+				continue
+			near = d
+			player = member
 	if near < 44:
 		for e in active.values():
 			if e.id in ["checkpoint","quarantine","recovery","tech_recovery","research","containment"] and e.p.distance_to(player.global_position)<19:
 				restricted = true
-		# Visual tremor and a short-range thermal reading. Suppression masks
-		# the thermal cue. No unobserved infection value is communicated.
-		var symptoms := Profile.infection
+		# Squad risk changes the existing assessment only after visual contact.
+		var symptoms := raid.highest_exposure() if Coop.phase=="active" else Profile.infection
 		if near < 18 and Infection.sway_mult(symptoms)>1.35:
 			signal_strength = .52
 		if near < 26 and not Infection.adaptation_dampened(symptoms):
@@ -314,7 +326,7 @@ func _eligible(id: String, site: Dictionary) -> bool:
 		return false
 	if id in Ground and (not ops.hidden(site.p) or site.indoor and id not in ["tech_recovery","rescue"]):
 		return false
-	if id in Strikes and (site.indoor or site.p.distance_to(raid.player.global_position)<65 or not site.has("mass_center")):
+	if id in Strikes and (site.indoor or raid.field_distance(site.p)<65 or not site.has("mass_center")):
 		return false
 	if d.category == "rotor" and site.indoor and id not in ["research","medevac"]:
 		return false
@@ -334,6 +346,8 @@ func _eligible(id: String, site: Dictionary) -> bool:
 func candidates(id: String, region := -1, sampled := false) -> Array:
 	var sites := []
 	for site in (sample_sites if sampled else locations.values()):
+		if sampled and Coop.phase=="active" and raid.field_distance(site.p)>Balance.SITE_RADIUS:
+			continue
 		if (region<0 or region==site.id) and _eligible(id,site):
 			sites.append(site)
 	return sites
@@ -455,8 +469,14 @@ func _physics_process(dt: float) -> void:
 	if now>=_due:
 		var before := Time.get_ticks_usec()
 		if now>=next_roll:
-			next_roll = now + rng.randf_range(cfg.interval[0],cfg.interval[1])
-			_select()
+			var delay := rng.randf_range(cfg.interval[0],cfg.interval[1])
+			var busy := false
+			if Coop.phase=="active" and Coop.world:
+				busy = Coop.world.budget.overloaded or (raid.drifters and raid.drifters.overloaded)
+				delay *= Balance.pacing(evidence,now,busy)
+			next_roll = now + delay
+			if not busy:
+				_select()
 		if not active.is_empty():
 			_refresh(false)
 		for e in active.values():

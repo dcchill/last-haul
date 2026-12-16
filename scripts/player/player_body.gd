@@ -9,7 +9,7 @@ signal stepped
 
 ## Parts hidden from the first-person camera but still visible in third person.
 const UPPER_LAYER := 1 << 10
-## The first-person copy of the shins and boots. The chase camera excludes it.
+## The first-person copy of the torso and legs. The chase camera excludes it.
 const FP_ONLY_LAYER := 1 << 11
 const ANKLE := 0.11
 const A = preload("res://scripts/player/player_animator.gd")
@@ -127,6 +127,40 @@ func _process(dt: float) -> void:
 	if player == null or player.dead:
 		return
 	update_pose(dt, player.get_global_transform_interpolated().origin)
+
+## The same rig settles onto its chest. The head rests on one cheek and
+## the forearms settle to either side, without a live aiming or breathing pose.
+func settle_body(origin: Vector3, facing: float) -> void:
+	set_process(false)
+	show()
+	global_transform = Transform3D(Basis(Vector3.UP,facing),origin)
+	joints.erase("grip")
+	var base := _pitch_b(-PI*0.5)
+	for b in A.BONES.size():
+		_turns[b] = base
+	_turns[A.NECK] = base*Basis(Vector3.UP,0.65)
+	_turns[A.HEAD] = base*Basis(Vector3.UP,1.34)
+	for i in 2:
+		var side := 2.0*i-1.0
+		var thigh := A.THIGH_L+i*4
+		_turns[thigh] = _pitch_b(-1.45)*Basis(Vector3.BACK,side*(0.05 if i==0 else 0.32))
+		_turns[thigh+1] = _pitch_b(-1.47)*Basis(Vector3.BACK,side*0.09)
+		_turns[thigh+2] = base*Basis(Vector3.UP,-side*0.84)
+		_turns[thigh+3] = _turns[thigh+2]
+	_points[A.HIPS] = Vector3(0,0.17,0)
+	_chain(range(1,A.BONES.size()))
+	_solve_arm(0,1.0,Vector3(-0.36,0.065,-0.91),_hand(0,Basis.IDENTITY,Vector3.DOWN,Vector3.RIGHT),Vector3(-1,-0.3,0))
+	_solve_arm(1,1.0,Vector3(0.43,0.055,-0.08),_hand(1,Basis.IDENTITY,Vector3.DOWN,Vector3.RIGHT),Vector3(1,-0.25,0))
+	joints.curl_l = 0.3
+	joints.curl_r = 0.48
+	_write_joints()
+	if has_meshes:
+		_draw()
+		if _weapon:
+			_weapon.hide()
+	for mesh in find_children("*","MeshInstance3D",true,false):
+		if mesh.layers==UPPER_LAYER:
+			mesh.layers = 1
 
 ## Poses the body for this frame around the given feet position.
 func update_pose(dt: float, origin: Vector3) -> void:
@@ -280,19 +314,19 @@ func _choose_pose(s: DPMState, origin: Vector3, dt: float) -> void:
 	anim.stagger = stagger
 	_crouch = _follow(_crouch, clampf(inverse_lerp(cfg.stand_height, cfg.crouch_height, s.height), 0.0, 1.0), 14.0, dt)
 	_prone = _follow(_prone, clampf(inverse_lerp(cfg.crouch_height, cfg.prone_height, s.height), 0.0, 1.0), 12.0, dt)
-	anim.crouch = _crouch
+	anim.crouch = maxf(_crouch,0.58) if player.evacuating==1 else _crouch
 	anim.prone = _prone
 	var moving := _walking(s) and speed > MOVE_SPEED and (clip == "" or clip == "act_land")
 	anim.moving = _follow(anim.moving, 1.0 if moving else 0.0, 10.0, dt)
 	var v := s.velocity.rotated(Vector3.UP, -_yaw - _hip_yaw)
 	anim.velocity = Vector2(v.x, -v.z) if moving else Vector2.ZERO
-	anim.limp = Vector2(LimbInjuries.sev(Profile.injuries, "leg_l"), LimbInjuries.sev(Profile.injuries, "leg_r"))
+	anim.limp = Vector2(LimbInjuries.sev(player.survivor.injuries, "leg_l"), LimbInjuries.sev(player.survivor.injuries, "leg_r"))
 	anim.breath = lerpf(2.4, 1.0, clampf(player.stamina / maxf(player.max_stamina, 1.0) * 1.4, 0.0, 1.0))
 
 # ------------------------------------------------------------------ aim and weapon
 
 func _armed() -> bool:
-	return player.weapons != null and player.weapons.stack != null and not player.carrying_bulky()
+	return player.weapons != null and player.weapons.stack != null and not player.carrying_bulky() and not player.down and not player.evacuating
 
 ## Both hands are on the ledge, the rungs or the water, so the weapon rides on the back.
 func _slung() -> bool:
@@ -302,6 +336,9 @@ static func _pitch_b(a: float) -> Basis:
 	return Basis(Vector3.RIGHT, a)
 
 func _solve(s: DPMState, dt: float) -> void:
+	if player.evacuated:
+		_rescue_pose(player.evacuated == 2)
+		return
 	var twist := clampf(wrapf(s.camera_yaw - _yaw, -PI, PI), -1.3, 1.3)
 	var upright := 1.0 - _prone
 	if _clip != "" and _clip != "act_land":
@@ -312,6 +349,9 @@ func _solve(s: DPMState, dt: float) -> void:
 	var hips := Basis(Vector3.UP, _hip_yaw)
 	for b: int in [A.HIPS, A.THIGH_L, A.SHIN_L, A.FOOT_L, A.TOE_L, A.THIGH_R, A.SHIN_R, A.FOOT_R, A.TOE_R]:
 		_turns[b] = hips * Basis(anim.turn[b])
+		if player.condition and (player.condition.treating or player.condition.accepts_aid) and s.grounded and s.stance==DPMState.Stance.STAND:
+			var brace := (1.0-anim.moving)*(1.0-_crouch)
+			_turns[b] = _turns[b].slerp(hips,brace)
 	_turn_spine(s, twist, upright, aims)
 	var mid := hips * Vector3(anim.hip.x, 0.0, anim.hip.z)
 	mid.y = anim.hip.y
@@ -319,6 +359,37 @@ func _solve(s: DPMState, dt: float) -> void:
 	_chain(range(1, A.BONES.size()))
 	_fit_legs(hips)
 	_solve_arms(s, dt, twist)
+	_write_joints()
+
+## A supine drag supports the upper back. On the shoulder the torso
+## crosses the rescuer's neck, with the knees and arms hanging down.
+## Solve in avatar space so all limb lengths stay those of the rig.
+func _rescue_pose(shoulder: bool) -> void:
+	global_transform = Transform3D(Basis(Vector3.UP,player.rotation.y),player.global_position)
+	joints.erase("grip")
+	var bob := 0.018*sin(Time.get_ticks_msec()*0.009)
+	var hip := Vector3(0.31,1.59+bob,0.0) if shoulder else Vector3(0,0.41,0.05)
+	var base := Basis(Vector3.BACK,PI*0.5)*Basis(Vector3.UP,PI*0.5) if shoulder else _pitch_b(0.49)
+	for b in A.BONES.size():
+		_turns[b] = base
+	for i in 2:
+		var side := 2.0*i-1.0
+		var arm := A.ARM_L + i*4
+		var thigh := A.THIGH_L + i*4
+		_turns[arm] = _pitch_b(0.66 if not shoulder else 0.25)*Basis(Vector3.BACK,-side*1.36)
+		_turns[arm+1] = _pitch_b(-0.28)*_turns[arm]
+		_turns[arm+2] = _turns[arm+1]
+		_turns[thigh] = Basis(Vector3.BACK,0.80)*_pitch_b(side*0.18) if shoulder else _pitch_b(1.34+side*0.05)
+		_turns[thigh+1] = Basis(Vector3.BACK,0.06)*_pitch_b(side*0.15) if shoulder else _pitch_b(1.04)
+		_turns[thigh+2] = _turns[thigh+1]
+		_turns[thigh+3] = _turns[thigh+1]
+	if shoulder:
+		for b in [A.SPINE2,A.NECK,A.HEAD]:
+			_turns[b] = Basis(Vector3.BACK,0.42)*base
+	_points[A.HIPS] = hip
+	_chain(range(1,A.BONES.size()))
+	joints.curl_l = 0.28
+	joints.curl_r = 0.28
 	_write_joints()
 
 ## Adds the aim and the lean to the clip's spine, a share at each bone.
@@ -389,7 +460,7 @@ func _ads() -> float:
 
 func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
 	var chest := _turns[A.SPINE2]
-	var inj: Dictionary = Profile.injuries
+	var inj: Dictionary = player.survivor.injuries
 	var facing := Basis(Vector3.UP, twist)
 	var goals: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 	var hands: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY]
@@ -398,7 +469,29 @@ func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
 	joints.curl_l = 0.22
 	joints.curl_r = 0.22
 	joints.erase("grip")
-	if _armed():
+	if player.condition and player.condition.treating:
+		weight = Vector2.ONE
+		var wrap := sin(Time.get_ticks_msec()*0.009)
+		for i in 2:
+			var side := -1.0 if i==0 else 1.0
+			goals[i] = _points[A.SPINE2]+facing*Vector3(side*0.105,-0.15+side*wrap*0.06,-0.54)
+			hands[i] = _hand(i,facing,Vector3(-side*0.6,0,-1),Vector3(side,0.2,0))
+			poles[i] = facing*Vector3(side*0.65,-1,0.1)
+		joints.curl_l = 0.48
+		joints.curl_r = 0.56
+	elif player.evacuating:
+		weight = Vector2.ONE
+		for i in 2:
+			var side := -1.0 if i==0 else 1.0
+			var grip := Vector3(side*0.19,-0.51,-0.43)
+			if player.evacuating==2:
+				grip = Vector3(side*0.53,-0.03,0.07)
+			goals[i] = _points[A.SPINE2]+facing*grip
+			hands[i] = _hand(i,facing,Vector3(-side*0.4,0.45,-1),Vector3(side,0.3,0))
+			poles[i] = facing*Vector3(side*0.7,-1,0.18)
+		joints.curl_l = 0.7
+		joints.curl_r = 0.7
+	elif _armed():
 		_hold_weapon(s, dt, facing, chest, goals, hands, poles)
 		if not _slung():
 			weight = Vector2.ONE
@@ -416,6 +509,20 @@ func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
 			poles[i] = facing * Vector3(side * 0.5, -1, 0.4)
 		joints.curl_l = 0.4
 		joints.curl_r = 0.4
+	elif _clip == "" and not player.down:
+		# Relax beside the thighs. Keep a little of the gait's counter-swing,
+		# and release the arms for crawling and authored actions.
+		weight = Vector2.ONE * (1.0 - _prone)
+		for i in 2:
+			var side := -1.0 if i == 0 else 1.0
+			var up := A.ARM_L + i * 4
+			var shoulder := _points[up]
+			var swing := clampf((_points[up + 2] - shoulder).dot(facing.z) * 0.3, -0.11, 0.11)
+			var reach := (upper_arm + forearm) * 0.965
+			var width := 0.065 + 0.055 * _crouch
+			goals[i] = shoulder + facing * Vector3(side * width, -reach, swing * anim.moving - 0.025)
+			hands[i] = _hand(i, facing, Vector3(0, -1, -0.12), Vector3.FORWARD)
+			poles[i] = facing * Vector3(side * 0.35, 0, 1)
 	# Hands settle onto a grip instead of snapping to it.
 	_hold_w = _hold_w.move_toward(weight, dt * 7.0)
 	# A crippled arm hangs instead of supporting the weapon.
@@ -437,7 +544,7 @@ func _hold_weapon(s: DPMState, dt: float, facing: Basis, chest: Basis, goals: Ar
 	var aim := Basis(Vector3.UP, wrapf(s.camera_yaw - _yaw, -PI, PI)) * _pitch_b(clampf(s.camera_pitch, -1.2, 1.2))
 	var long := _hold.length() > 0.12
 	var ads := _ads()
-	var droop := LimbInjuries.shoulder_droop(Profile.injuries)
+	var droop := LimbInjuries.shoulder_droop(player.survivor.injuries)
 	# The weapon rides on the chest but does not copy every jolt of it.
 	var pocket := _points[A.SPINE2] + chest * Vector3(0.15, 0.06, -0.1)
 	_anchor = pocket if _anchor == Vector3.ZERO else _anchor.lerp(pocket, 1.0 - exp(-16.0 * dt))
@@ -563,17 +670,18 @@ func _build_meshes() -> void:
 	_armor.add_child(ar.build_instance())
 	_set_layer(_armor)
 	_parts.torso.add_child(_armor)
-	skin = SurvivorModel.create(Profile.look)
+	skin = SurvivorModel.create(player.survivor.look)
 	if skin == null:
 		push_warning("PlayerBody: the survivor model is missing, so only gear is drawn")
 		return
 	add_child(skin)
-	skin.set_view_layers(UPPER_LAYER)
+	if not player.remote:
+		skin.set_view_layers(UPPER_LAYER)
 	_vest_built_in = bool(SurvivorLook.entry(SurvivorLook.OUTFITS, skin.look.outfit).get("vest", false))
 
 func _set_layer(root: Node) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		mi.layers = UPPER_LAYER
+		mi.layers = 1 if player.remote else UPPER_LAYER
 
 func _draw() -> void:
 	var j := joints

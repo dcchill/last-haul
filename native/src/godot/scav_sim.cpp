@@ -25,10 +25,15 @@ bool GodotWorld::ray_clear(const scav::Vec3 &from, const scav::Vec3 &to, uint64_
 bool GodotWorld::player_could_see(const scav::Vec3 &pos) {
 	if (!camera) return false;
 	Vector3 p = to_godot(pos);
-	Vector3 eye = camera->get_global_position();
-	if (eye.distance_to(p) > view_range) return false;
-	if (!camera->is_position_in_frustum(p)) return false;
-	return ray_clear(to_core(eye), pos, 0, 0);
+	auto visible = [&](Camera3D *view) {
+		Vector3 eye = view->get_global_position();
+		return eye.distance_to(p) <= view_range && view->is_position_in_frustum(p) && ray_clear(to_core(eye), pos, 0, 0);
+	};
+	if (visible(camera)) return true;
+	for (Camera3D *other : observers) {
+		if (visible(other)) return true;
+	}
+	return false;
 }
 
 // ------------------------------------------------------------------ binding
@@ -44,6 +49,7 @@ ScavSim::ScavSim() {
 
 void ScavSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_redline_alert", "hostile"), &ScavSim::set_redline_alert);
+	ClassDB::bind_method(D_METHOD("provoke_redline", "id"), &ScavSim::provoke_redline);
 	ClassDB::bind_method(D_METHOD("offer_objective", "id", "region", "kind", "duration"), &ScavSim::offer_objective);
 	ClassDB::bind_method(D_METHOD("version"), &ScavSim::version);
 	ClassDB::bind_method(D_METHOD("default_config"), &ScavSim::default_config);
@@ -87,6 +93,7 @@ void ScavSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("group_intel", "squad_key"), &ScavSim::group_intel);
 
 	ClassDB::bind_method(D_METHOD("tick", "now", "dt", "camera"), &ScavSim::tick);
+	ClassDB::bind_method(D_METHOD("tick_squad", "now", "dt", "cameras"), &ScavSim::tick_squad);
 	ClassDB::bind_method(D_METHOD("drain_commands"), &ScavSim::drain_commands);
 	ClassDB::bind_method(D_METHOD("drain_requests"), &ScavSim::drain_requests);
 
@@ -191,6 +198,11 @@ void ScavSim::set_sight_mask(int64_t mask) {
 
 void ScavSim::set_redline_alert(bool hostile) {
 	sim_.st.redline_alert = hostile;
+}
+
+void ScavSim::provoke_redline(int64_t id) {
+	scav::Actor *a = sim_.st.actor((scav::Id)id);
+	if (a && a->kind == scav::ActorKind::PLAYER) a->provoked_redline = true;
 }
 
 bool ScavSim::offer_objective(int64_t id, int64_t region, const String &kind, double duration) {
@@ -372,6 +384,19 @@ Array ScavSim::group_intel(const String &squad_key) const {
 }
 
 // ------------------------------------------------------------------ frame
+
+void ScavSim::tick_squad(double now, double dt, const Array &cameras) {
+	Camera3D *first = nullptr;
+	for (int i = 0; i < cameras.size() && i < 6; ++i) {
+		Object *object = cameras[i];
+		Camera3D *view = Object::cast_to<Camera3D>(object);
+		if (!view || !view->is_inside_tree()) continue;
+		if (!first) first = view;
+		else world_.observers.push_back(view);
+	}
+	tick(now, dt, first);
+	world_.observers.clear();
+}
 
 void ScavSim::tick(double now, double dt, Object *camera_obj) {
 	world_.camera = Object::cast_to<Camera3D>(camera_obj);

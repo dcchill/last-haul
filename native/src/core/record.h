@@ -277,6 +277,7 @@ struct Actor {
 	bool crouched = false;
 	uint64_t body = 0; // physics object id to exclude from rays
 	bool present = true; // has a body in the world
+	bool provoked_redline = false;
 };
 
 constexpr int FACTION_PLAYER = -2;

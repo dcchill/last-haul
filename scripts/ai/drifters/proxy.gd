@@ -251,7 +251,6 @@ func apply_melee(info: DamageInfo) -> void:
 
 func unbalance(amount: float) -> void:
 	if amount>0 and slot>=0 and state!=S.DEAD:
-		# Vehicle._run_down adds its impulse immediately before unbalance.
 		var push: Vector3 = velocity-manager.pop.vel[slot]
 		push.y = 0
 		manager.interrupt(slot,amount)

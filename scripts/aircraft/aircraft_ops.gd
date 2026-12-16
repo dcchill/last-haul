@@ -94,6 +94,24 @@ func edge_distance(at: Vector3) -> float:
 	return minf(minf(at.x - b.position.x, b.end.x - at.x), minf(at.z - b.position.y, b.end.y - at.z))
 
 func _fly_out(dt: float) -> void:
+	if Coop.phase=="active":
+		for member: Player in raid.field_squad():
+			if member.piloting() and not member.down:
+				var air := member.aircraft
+				var reason := fly_out_blocker(air)
+				var cfg := fly_out_cfg()
+				var required := float(cfg.get("countdown",12.0))
+				if reason!="":
+					air.remove_meta("fly_deadline")
+					air.set_meta("extraction_status","FLY OUT · "+reason.to_upper() if edge_distance(air.global_position)<float(cfg.get("edge_band_m",260.0))*2 else "")
+					continue
+				var deadline := float(air.get_meta("fly_deadline",raid.elapsed+required))
+				air.set_meta("fly_deadline",deadline)
+				air.set_meta("extraction_status","FLYING OUT · %d s" % ceili(maxf(deadline-raid.elapsed,0.0)))
+				if raid.elapsed>=deadline:
+					air.remove_meta("fly_deadline")
+					raid.extract_by_air(air,"Flight out")
+		return
 	var a := _piloted()
 	if a != _flying:
 		if _flying != null and is_instance_valid(_flying):

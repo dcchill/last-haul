@@ -200,7 +200,14 @@ func _physics_process(dt: float) -> void:
 	if cam == null:
 		cam = raid.player.camera
 	var t1 := Time.get_ticks_usec()
-	sim.tick(_now, dt, cam)
+	if Coop.phase=="active" and sim.has_method("tick_squad"):
+		var views := []
+		for member: Player in raid.field_squad():
+			if not member.down:
+				views.append(member.camera)
+		sim.tick_squad(_now,dt,views)
+	else:
+		sim.tick(_now, dt, cam)
 	last_tick_ms = (Time.get_ticks_usec() - t1) / 1000.0
 	_dispatch_commands()
 	_handle_requests()
@@ -236,8 +243,8 @@ func forget_proxy(actor: Node) -> void:
 		_quiet_t.erase(key)
 
 func _sync_actors(dt: float) -> void:
-	var p := raid.player
-	sim.set_actor(player_actor, p.global_position, p.velocity, _player_visibility(p), raid.is_valid_combatant(p), _player_busy(p), p.crouching)
+	for member: Player in raid.squad():
+		sim.set_actor(_actor_of(member), member.global_position, member.velocity, _player_visibility(member), raid.is_valid_combatant(member), _player_busy(member), member.crouching)
 	for e in raid.infected:
 		if not is_instance_valid(e):
 			continue
@@ -632,12 +639,13 @@ func _relay_intel() -> void:
 		if g.dissolved or int(g.living) <= 0:
 			continue
 		for rec in sim.group_intel(g.key):
-			if int(rec.actor) != player_actor or int(rec.informant) == 0 or int(rec.evidence) != EVIDENCE_SEEN or float(rec.confidence) < 0.5:
+			var member = actor_nodes.get(int(rec.actor))
+			if not member is Player or not raid.is_valid_combatant(member) or int(rec.informant) == 0 or int(rec.evidence) != EVIDENCE_SEEN or float(rec.confidence) < 0.5:
 				continue
 			if float(rec.time) <= float(_relayed.get(g.key, -1.0)):
 				continue
 			_relayed[g.key] = float(rec.time)
-			raid.share_squad_target(String(g.key), raid.player, rec.pos)
+			raid.share_squad_target(String(g.key), member, rec.pos)
 	_relaying = false
 
 ## One squad's spawns far apart (a work crew spread over a site) form separate groups.
@@ -666,7 +674,8 @@ func _actor_of(n: Object) -> int:
 	var kind := Kind.OTHER
 	var faction := ""
 	if n is Player:
-		return player_actor
+		kind = Kind.PLAYER
+		faction = "player"
 	elif n.has_meta("event_faction") and n.has_method("live"):
 		faction = "eidolon"
 	elif n is Infected:

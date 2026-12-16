@@ -5,6 +5,9 @@ extends RefCounted
 static var _next_uid := 1
 
 var uid: int
+## Host-only raid attribution. Never deserialize ownership from the player.
+var raid_origin := ""
+var round_origins := []
 var id: String
 var count: int = 1
 var found_in_raid := false
@@ -129,11 +132,11 @@ func total_value() -> int:
 	return v
 
 func can_merge_with(other: ItemStack) -> bool:
-	return other != null and other != self and other.id == id and max_stack() > 1 and count < max_stack()
+	return other != null and other != self and other.id == id and other.raid_origin == raid_origin and max_stack() > 1 and count < max_stack()
 
 ## Merges as much of `other` into this stack as fits. Returns the amount moved.
 func merge_from(other: ItemStack) -> int:
-	if other.id != id:
+	if other.id != id or other == self or raid_origin != other.raid_origin:
 		return 0
 	var moved: int = min(max_stack() - count, other.count)
 	# A merged stack holds the average condition of what went into it.
@@ -152,6 +155,7 @@ func split(n: int) -> ItemStack:
 	if n <= 0 or n >= count:
 		return null
 	var s := ItemStack.create(id, n)
+	s.raid_origin = raid_origin
 	s.found_in_raid = found_in_raid
 	s.recovered = recovered
 	s.temp_c = temp_c
@@ -202,8 +206,21 @@ func to_dict() -> Dictionary:
 				d["parts"][slot] = parts[slot].to_dict()
 	return d
 
+const REPLACED_PARTS := {
+	"part_red_dot": "part_red_dot_micro",
+	"part_holo_sight": "part_holo_compact",
+	"part_afg_freedom": "part_grip_angled",
+	"part_afg_typewriter": "part_grip_angled",
+	"part_afg_jrc1": "part_grip_angled",
+	"part_afg_jrc2": "part_grip_angled",
+	"part_afg_knuckle": "part_grip_angled",
+	"part_vfg_checkered": "part_grip_vertical",
+	"part_vfg_bubble": "part_grip_vertical",
+}
+
 static func from_dict(d: Dictionary) -> ItemStack:
-	var item_id: String = d.get("id", "")
+	var saved_id: String = d.get("id", "")
+	var item_id: String = REPLACED_PARTS.get(saved_id, saved_id)
 	if not ItemDB.has(item_id):
 		push_warning("ItemStack: dropping unknown item id '%s' from save" % item_id)
 		return null
@@ -235,6 +252,11 @@ static func from_dict(d: Dictionary) -> ItemStack:
 		s.parts.clear()
 		for slot in d["parts"]:
 			var p := ItemStack.from_dict(d["parts"][slot])
+			if slot == "optic" and p != null and p.id == "part_magnifier_3x":
+				# Previous saves used the magnifier as the entire optic.
+				s.parts.optic = ItemStack.create("part_red_dot_micro")
+				s.parts.magnifier = p
+				continue
 			if p != null and WeaponParts.part_of(p).get("slot", "") == slot:
 				s.parts[slot] = p
 	return s

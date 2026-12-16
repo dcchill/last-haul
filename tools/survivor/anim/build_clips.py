@@ -16,7 +16,7 @@ from scipy.spatial.transform import Rotation as R
 sys.path.insert(0, str(Path(__file__).parent))
 import gait
 from export import write_glb
-from motion import Gltf, gait_cycles, load_bvh
+from motion import Gltf, gait_cycles, load_bvh, yaw_of
 from rig import BONES, SIDES, STYLE100, UAL1, UAL2, Rig, Track, blend, retarget
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -47,12 +47,18 @@ class Sources:
         return retarget(self.rig, g.motion(name), names)[0]
 
 
+# Quaternius in-place loops, speed, stride and contact share. Brisk walking
+# keeps a walking support phase while the stride opens up.
+FORWARD = {
+    "stand_walk": ("Walk_Loop", 0.95, 1.28, 0.60),
+    "stand_brisk": ("Walk_Loop", 2.0, 1.72, 0.50),
+    "stand_run": ("Jog_Fwd_Loop", 3.4, 2.3, 0.36),
+    "stand_sprint": ("Sprint_Loop", 5.6, 3.2, 0.25),
+}
+
 # Recorded steps: source, travel heading relative to the body (degrees, positive left), wanted
 # recorded speed, then the speed, stride (two steps) and ground contact the game uses.
 GAITS = {
-    "stand_walk": ("Neutral_FW", 0, 0.92, 0.95, 1.28, 0.60, 0.7),
-    "stand_brisk": ("Rushed_FW", 0, 1.98, 2.0, 1.72, 0.50, 0.8),
-    "stand_run": ("Rushed_FR", 0, 3.32, 3.4, 2.3, 0.36, 0.9),
     "stand_back_walk": ("Neutral_BW", 180, 0.8, 0.85, 1.06, 0.58, 0.6),
     "stand_back_run": ("Rushed_BR", 180, 1.84, 2.9, 1.75, 0.40, 0.8),
     "stand_left_walk": ("Neutral_SW", 90, 0.6, 0.65, 0.76, 0.68, 0),
@@ -65,7 +71,7 @@ GAITS = {
     "limp_r_walk": ("LimpRight_FW", 0, 0.7, 0.95, 0.95, 0.60, 0),
     "limp_r_run": ("LimpRight_FR", 0, 1.35, 1.9, 1.15, 0.48, 0),
 }
-WIDTH = {"stand_run": 0.055, "stand_brisk": 0.07, "stand_walk": 0.085, "crouch_fwd": 0.1}
+WIDTH = {"stand_sprint": 0.045, "stand_run": 0.055, "stand_brisk": 0.07, "stand_walk": 0.085, "crouch_fwd": 0.1}
 
 # Average forward lean of the chest in degrees. The recordings lean for a hurried actor, not a
 # loaded one with something to look at.
@@ -128,8 +134,31 @@ def pose_of(t, i=0):
     return {b: r[i] for b, r in t.turn.items()}
 
 
-def build_gaits(src, info):
+def forward_gaits(src, info):
     clips = {}
+    for name, (loop, speed, stride, duty) in FORWARD.items():
+        t = src.ual_clip(1, loop)
+        t.hip[:, [0, 2]] -= t.hip[:, [0, 2]].mean(0)
+        t = align_authored(t, duty)
+        if name == "stand_run":
+            # Keep the jog's compression under load within an 8 cm vertical range.
+            y = t.hip[:, 1]
+            y[:] = 0.85 + (y - y.mean()) * (0.08 / np.ptp(y))
+        set_lean(t, LEAN[name])
+        if speed > 2.0:
+            # Keep the loaded torso facing ahead without changing the arm swing relative to it.
+            correction = R.from_euler("y", -0.6 * yaw_of(t.turn["Spine2"]))
+            for bone in BONES:
+                if bone.startswith(("Spine", "Neck", "Head")) or bone.endswith(("Shoulder", "Arm", "Hand")):
+                    t.turn[bone] = correction * t.turn[bone]
+        lift = 0.45 if loop == "Walk_Loop" else 0.85
+        clips[name] = (t, gait.plant(t, np.array([0, speed]), speed / stride, duty, WIDTH[name], lift=lift))
+        info[name] = dict(source="UAL1 " + loop)
+    return clips
+
+
+def build_gaits(src, info):
+    clips = forward_gaits(src, info)
     crouch = pose_of(src.ual_clip(1, "Crouch_Idle_Loop"))
     for name, (rec, heading, want, speed, stride, duty, sym) in GAITS.items():
         m, full = src.recording(rec)
@@ -148,15 +177,6 @@ def build_gaits(src, info):
             r = gait.shift_half(t.mirror())
             clips[other] = (r, gait.plant(r, v * [-1, 1], speed / stride, duty, level=level))
             info[other] = dict(source=name + " mirrored")
-    # No free recording is fast enough to sprint, so the authored sprint supplies the drive and
-    # the recorded run keeps it grounded.
-    s = src.ual_clip(1, "Sprint_Loop")
-    s.hip[:, [0, 2]] -= s.hip[:, [0, 2]].mean(0)
-    s = align_authored(s, 0.25)
-    t = clips["stand_run"][0].mix(s, 0.6)
-    set_lean(t, LEAN["stand_sprint"])
-    clips["stand_sprint"] = (t, gait.plant(t, np.array([0, 5.6]), 5.6 / 3.2, 0.25, 0.045))
-    info["stand_sprint"] = dict(source="stand_run 40%, UAL1 Sprint_Loop 60%")
     return clips
 
 
@@ -169,7 +189,9 @@ def align_authored(t, duty):
         heel, ball = gait.sole(t.rig, side)
         f = t.turn[side + "Foot"]
         y = np.minimum((p[side + "Foot"] + f.apply(heel))[:, 1], (p[side + "Foot"] + f.apply(ball))[:, 1])[:n]
-        low[side] = y < y.min() + 0.035
+        down = y < y.min() + 0.035
+        # A rolling sole briefly clears the threshold inside sprint contact.
+        low[side] = down | (np.roll(down, 1) & np.roll(down, -1))
     d = low["Left"]
     land = [i for i in range(n) if d[i] and not d[i - 1]][0]
     idx = np.r_[np.arange(land, n), np.arange(0, land + 1)]
@@ -178,6 +200,9 @@ def align_authored(t, duty):
     lift_l = [i for i in range(1, n) if l[i - 1] and not l[i]][0] / n
     land_r = [i for i in range(1, n) if r[i] and not r[i - 1]][0] / n
     lift_r = [i for i in range(1, n) if r[i - 1] and not r[i]][0] / n
+    if duty == 0.5:
+        # Lift and opposite landing share a key at this pace.
+        lift_l, lift_r = land_r, 1.0
     return gait.symmetric(gait.warp(t, land_r, lift_l, lift_r, duty), 1.0)
 
 
@@ -192,7 +217,8 @@ def hand_axes(rig):
 def write_table(rig, clips, info):
     """The speed, stride, ground contact and foot spacing of each gait clip."""
     sets = {k: {"fwd": [], "back": [], "side": []} for k in ("stand", "crouch", "limp")}
-    rows = [(n, g[1], g[3], g[4], g[5]) for n, g in GAITS.items()] + [("stand_sprint", 0, 5.6, 3.2, 0.25)]
+    rows = [(n, 0, *g[1:]) for n, g in FORWARD.items()]
+    rows.extend((n, g[1], g[3], g[4], g[5]) for n, g in GAITS.items())
     for name, heading, speed, stride, duty in rows:
         if name.startswith("limp_r"):
             continue

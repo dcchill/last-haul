@@ -29,6 +29,15 @@ var melee: PlayerMelee
 var thermal: PlayerThermal
 var visor := preload("res://scripts/player/thermal_visor.gd").new()
 var loadout: Loadout
+## Replicas never bind the local input, camera, audio listener or profile.
+var survivor := Profile
+var remote := false
+var down := false
+var downs := 0
+var bleed_left := 0.0
+var rescue_scale := 1.0
+var evacuating := 0
+var evacuated := 0
 ## This survivor's own traits, skills and perks. Other systems ask it for modifiers.
 var character: CharacterProgression = Profile.character
 var tracker: RaidTracker
@@ -123,7 +132,8 @@ func _init() -> void:
 	floor_snap_length = 0.35
 
 func _ready() -> void:
-	add_child(preload("res://scripts/ui/world_prompt.gd").new())
+	if not remote:
+		add_child(preload("res://scripts/ui/world_prompt.gd").new())
 	add_to_group("player")
 	capsule = CapsuleShape3D.new()
 	capsule.radius = 0.32
@@ -153,10 +163,10 @@ func _ready() -> void:
 		if get_tree().paused:
 			camera.fov = weapons.target_fov())
 	head.add_child(camera)
-	camera.current = true
+	camera.current = not remote
 	helix = HelixController.new()
 	helix.player = self
-	helix.setup(Profile.helix_loadout)
+	helix.setup(survivor.helix_loadout)
 	add_child(helix)
 	condition = PlayerCondition.new()
 	condition.player = self
@@ -205,6 +215,12 @@ func _ready() -> void:
 	flashlight.position = Vector3(0.12, -0.08, 0.0)
 	flashlight.visible = false
 	camera.add_child(flashlight)
+	if remote:
+		input_enabled = false
+		intent_override = DPMIntent.new()
+		view.set_process(false)
+		if weapons.viewmodel:
+			weapons.viewmodel.hide()
 
 var flashlight: SpotLight3D
 ## How much further infected and scavs notice someone with the current beam on.
@@ -255,6 +271,8 @@ func setup(l: Loadout, c: CharacterProgression = null) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if dead or not input_enabled or ui_open:
+		return
+	if (down or evacuating) and not event is InputEventMouseMotion:
 		return
 	if event.is_action_pressed("helmet_thermal") and not tablet_active:
 		visor.toggle(self)
@@ -334,18 +352,26 @@ func speed_mult() -> float:
 		m = 0.5
 	if carrying_bulky():
 		m *= 0.8
-	return m * grab_speed * condition.speed_mult() * helix.mod("speed_mult") * EFrame.mobility(loadout)
+	return m * rescue_scale * grab_speed * condition.speed_mult() * helix.mod("speed_mult") * EFrame.mobility(loadout)
 
 func _process(_dt: float) -> void:
+	if remote:
+		return
 	var feet := get_global_transform_interpolated().origin
 	var active := not dead and not noclip
 	RenderingServer.global_shader_parameter_set(&"lh_foliage_player", Vector4(feet.x, feet.y, feet.z, float(active)))
 
 func _exit_tree() -> void:
+	if remote:
+		if survivor != Profile:
+			survivor.free()
+		return
 	visor.shutdown(camera)
 	RenderingServer.global_shader_parameter_set(&"lh_foliage_player", Vector4.ZERO)
 
 func _physics_process(dt: float) -> void:
+	if evacuated and down:
+		return
 	if dead:
 		if aircraft != null:
 			# The body stays strapped in; the controls go slack.
@@ -371,15 +397,21 @@ func _physics_process(dt: float) -> void:
 	if noclip:
 		_noclip_move(dt)
 		return
-	var can_act := input_enabled and not ui_open
+	var can_act := input_enabled and not ui_open and not down and rescue_scale == 1.0
 	move_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_act else Vector2.ZERO
 	max_stamina = BASE_MAX_STAMINA * condition.max_stamina_mult()
 	if can_act and not safe_mode:
 		for i in helix.slot_count():
 			if Input.is_action_just_pressed("helix_%d" % (i + 1)):
-				helix.request(i)
+				if Coop.authority():
+					helix.request(i)
+				else:
+					Coop.request("ability",{"index":i})
 		if Input.is_action_just_pressed("melee"):
-			melee.request()
+			if Coop.authority():
+				melee.request()
+			else:
+				Coop.request("strike")
 
 	# All movement is solved by DPM from this tick's intent.
 	var intent := intent_override if intent_override != null else _local_intent
@@ -390,6 +422,16 @@ func _physics_process(dt: float) -> void:
 	intent.yaw = _yaw
 	intent.pitch = _pitch
 	intent.aiming = weapons.is_aiming()
+	if down or rescue_scale < 1.0:
+		intent.crouch = false
+		if not remote and input_enabled and not ui_open:
+			intent.move = Input.get_vector("move_left","move_right","move_forward","move_back")
+		intent.sprint = false
+		intent.jump_held = false
+		intent.consume_edges()
+		if down:
+			intent.move = intent.move.limit_length(0.28)
+			intent.prone_pressed = dpm.state.stance != DPMState.Stance.PRONE
 	intent.busy = condition.using_item()
 	move_input = intent.move
 	var before := global_position
@@ -454,13 +496,15 @@ func _physics_process(dt: float) -> void:
 	_land_dip = move_toward(_land_dip, 0.0, dt * 0.4)
 	head.position.y = eye + bob - _land_dip
 	camera.fov = lerpf(camera.fov, 20.0 if binoculars_active() else weapons.target_fov(), clampf(dt * 14.0, 0.0, 1.0))
-	view.physics_update(dt)
-	_update_eyes(dt)
+	if not remote:
+		view.physics_update(dt)
+		_update_eyes(dt)
 
 	if can_act and Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
 		Sfx.play("ui_click", -10.0)
-	_update_interaction(dt, can_act)
+	if not down and not evacuating:
+		_update_interaction(dt, can_act and (safe_mode or Coop.authority()))
 	if global_position.y < -30.0:
 		condition.kill("fell")
 
@@ -480,12 +524,10 @@ func set_noclip(on: bool) -> void:
 ## Puts the player in a seat of `v`. Only the driver's seat feeds the car; looking around
 ## still works and the body rides the seat.
 func board(v: Vehicle, seat := "driver") -> void:
-	if seated() or v == null or v.seat(seat).is_empty():
+	if seated() or v == null or not v.sit(self,seat):
 		return
 	vehicle = v
 	seat_id = seat
-	v.occupant = self
-	v.input = VehicleInput.new() if seat == "driver" else null
 	v.set_cargo_mass(v.cargo.total_weight())
 	v.wake()
 	var door: String = v.seat(seat).door
@@ -512,6 +554,10 @@ func board(v: Vehicle, seat := "driver") -> void:
 		weapons.viewmodel.visible = false
 	_yaw = 0.0
 	_pitch = SEAT_PITCH
+	if remote:
+		_seat_pose()
+		reset_physics_interpolation()
+		return
 	vehicle_view = VehicleView.new()
 	vehicle_view.player = self
 	vehicle_view.third_person = _vehicle_third_person
@@ -533,21 +579,22 @@ func leave_vehicle(force := false) -> bool:
 			return false
 		out = vehicle.global_position + Vector3.UP * 0.2
 	var v := vehicle
-	v.input = null
-	v.occupant = null
+	v.stand(self)
 	v.swing(String(v.seat(seat_id).door))
 	_yaw = atan2(v.global_basis.z.x, v.global_basis.z.z) + _yaw
 	vehicle = null
 	seat_id = ""
 	_pitch = 0.0
-	_vehicle_third_person = vehicle_view.third_person
-	vehicle_view.queue_free()
-	vehicle_view = null
+	if vehicle_view:
+		_vehicle_third_person = vehicle_view.third_person
+		vehicle_view.queue_free()
+		vehicle_view = null
 	_cancel_hold()
 	collider.disabled = false
 	body.visible = true
 	camera.rotation = Vector3.ZERO
-	camera.make_current()
+	if not remote:
+		camera.make_current()
 	rotation = Vector3(0.0, _yaw, 0.0)
 	head.position.y = EYE_STAND
 	global_position = out
@@ -563,8 +610,17 @@ func change_seat() -> bool:
 	if vehicle == null or vehicle.speed_kmh() > Vehicle.EXIT_KMH:
 		return false
 	var ids := vehicle.seat_ids()
-	seat_id = ids[(ids.find(seat_id) + 1) % ids.size()]
-	vehicle.input = VehicleInput.new() if seat_id == "driver" else null
+	var next := ""
+	for i in range(1,ids.size()):
+		var id: String = ids[(ids.find(seat_id)+i)%ids.size()]
+		if not vehicle.occupants.has(id):
+			next = id
+			break
+	if next=="":
+		return false
+	vehicle.stand(self)
+	vehicle.sit(self,next)
+	seat_id = next
 	vehicle.wake()
 	_cancel_hold()
 	_yaw = 0.0
@@ -583,14 +639,18 @@ func _seat_pose() -> void:
 
 ## Seated tick: read the driving keys, ride the seat, and handle the car's switches.
 func _drive_seated(dt: float) -> void:
-	var can_act := input_enabled and not ui_open
+	if remote:
+		_yaw = clampf(_yaw,-VehicleView.LOOK_LIMIT,VehicleView.LOOK_LIMIT)
+		_seat_pose()
+		return
+	var can_act := input_enabled and not ui_open and not down and not dead
 	_yaw = clampf(_yaw, -VehicleView.LOOK_LIMIT, VehicleView.LOOK_LIMIT) if not vehicle_view.third_person else wrapf(_yaw, -PI, PI)
 	world_prompt = false
 	focus = null
 	spotted_text = ""
 	if weapons.viewmodel != null:
 		weapons.viewmodel.visible = false
-	if vehicle.input != null:
+	if seat_id=="driver" and vehicle.input != null:
 		if can_act:
 			vehicle.input.read_local()
 		else:
@@ -609,6 +669,9 @@ func _drive_seated(dt: float) -> void:
 		vehicle_view.zoom(-0.8)
 	if Input.is_action_just_pressed("scope_zoom_out"):
 		vehicle_view.zoom(0.8)
+	if not Coop.authority():
+		Coop.world.fleet.local_switches(self)
+		return
 	if seat_id == "driver":
 		if Input.is_action_just_pressed("vehicle_lights"):
 			vehicle.lights_on = not vehicle.lights_on
@@ -677,6 +740,10 @@ func board_aircraft(a: Aircraft, seat := "pilot") -> bool:
 	_pitch = AIR_SEAT_PITCH
 	free_look = false
 	_aim_motion = Vector2.ZERO
+	if remote:
+		_air_seat_pose()
+		reset_physics_interpolation()
+		return true
 	aircraft_view = AircraftView.new()
 	aircraft_view.player = self
 	aircraft_view.third_person = _aircraft_third_person
@@ -718,9 +785,10 @@ func leave_aircraft(force := false) -> bool:
 	free_look = false
 	_aim_motion = Vector2.ZERO
 	_pitch = 0.0
-	_aircraft_third_person = aircraft_view.third_person
-	aircraft_view.queue_free()
-	aircraft_view = null
+	if aircraft_view:
+		_aircraft_third_person = aircraft_view.third_person
+		aircraft_view.queue_free()
+		aircraft_view = null
 	_stand_from_seat(out)
 	return true
 
@@ -797,7 +865,8 @@ func _stand_from_seat(out: Vector3) -> void:
 	collider.disabled = false
 	body.visible = true
 	camera.rotation = Vector3.ZERO
-	camera.make_current()
+	if not remote:
+		camera.make_current()
 	rotation = Vector3(0.0, _yaw, 0.0)
 	head.position.y = EYE_STAND
 	global_position = out
@@ -841,7 +910,12 @@ func _update_aircraft_aim(i: AircraftInput) -> void:
 ## switches, and getting out.
 func _fly_seated(dt: float) -> void:
 	var a := aircraft
-	var can_act := input_enabled and not ui_open
+	if remote:
+		_yaw = clampf(_yaw,-AircraftView.LOOK_LIMIT,AircraftView.LOOK_LIMIT)
+		_pitch = clampf(_pitch,-1.25,1.0)
+		_air_seat_pose()
+		return
+	var can_act := input_enabled and not ui_open and not down and not dead
 	var flying := piloting()
 	# Passengers always look around; so does a pilot flying by direction, whose mouse is only
 	# the camera. A classic pilot looks while holding free-look, or always when the mouse is
@@ -893,6 +967,9 @@ func _fly_seated(dt: float) -> void:
 		aircraft_view.zoom(-0.8)
 	if Input.is_action_just_pressed("scope_zoom_out"):
 		aircraft_view.zoom(0.8)
+	if not Coop.authority():
+		Coop.world.fleet.local_switches(self)
+		return
 	if flying:
 		# Flying by direction there is no start-up drill: asking to climb with the engine off
 		# starts it, and the climb follows once the rotor is up to speed.

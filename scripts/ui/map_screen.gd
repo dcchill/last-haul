@@ -206,6 +206,24 @@ func _draw() -> void:
 		if svc.fixes.has("car"):
 			var live: bool = svc.vehicle_live and svc.positioning() and svc.gain() > 0
 			_text(xf * svc.fixes.car.pos, "Vehicle" if live else "Vehicle  /  stale  " + svc.fixes.car.time)
+	if Coop.phase == "active" and Coop.world and floor_id == "":
+		for id in Coop.world.fixes:
+			var fix: Dictionary = Coop.world.fixes[id]
+			var age: float = raid.elapsed - fix.at
+			var at: Vector2 = xf * fix.pos
+			var stale := age > 1.5
+			var tint := Color.GRAY if stale else Color("76f3cf")
+			draw_arc(at,clampf(age*k*3.0,7.0,72.0) if stale else 7.0,0,TAU,32,tint,1.5,true)
+			_text(at+Vector2(12,4),"S%s" % id + ("  /  "+fix.time if stale else ""),tint)
+		if notes:
+			for id in Coop.world.shared:
+				var path := PackedVector2Array()
+				for pt in Coop.world.shared[id]:
+					path.append(xf*Vector2(pt[0],pt[1]))
+				if path.size()>1:
+					draw_polyline(path,INK,2.0,true)
+				if path.size()>0:
+					_text(path[0],"+  S%s" % id)
 	if notes:
 		for note in svc.chart.notes:
 			if note.floor != floor_id:

@@ -91,7 +91,7 @@ func test_model_builds_with_its_integrated_scope() -> void:
 
 func test_integrated_parts_cannot_be_replaced_or_doubled() -> void:
 	var s := _rifle()
-	for id in ["part_scope_6x", "part_red_dot", "part_scope_1_4x", "part_suppressor"]:
+	for id in ["part_scope_6x", "part_red_dot_micro", "part_scope_1_4x", "part_suppressor"]:
 		t.check(_fit(s, id) != "", "%s does not fit" % id)
 	t.check(WeaponParts.slots(s) == ["stock", "under", "side", "module", "sensor"], "rails and the Eidolon sockets, no optic or muzzle")
 	t.check(bool(WeaponParts.effective(s).suppressed), "the suppressor is always there")

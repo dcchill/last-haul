@@ -2,9 +2,11 @@
 placement sidecar JSON beside each of the 62 library models. The numbers here are the balance
 catalog; edit them here, not in the generated files.
 
-    python tools/weapons/attachments/build_catalog.py
+    python tools/weapons/attachments/build_catalog.py [--catalog-only]
 """
+import argparse
 import json
+from copy import deepcopy
 import struct
 from pathlib import Path
 
@@ -130,16 +132,14 @@ EXISTING = [
     part("part_flip_sights", "Flip-up Sights", "BUIS", "uncommon", "rear", ["ar15"],
          "Folding front and rear sights. Needs a railed handguard. They line up through an optic.",
          weight=0.15, value=260, model="flip_rear", own_front=True),
-    part("part_red_dot", "Red Dot Sight", "Dot", "rare", "optic", ["ar15"] + OLD_ALSO + ["vektor"],
-         "Red dot sight. Fast to pick up.", weight=0.2, value=900, model="red_dot", sight="dot", mods={"erg": 1}),
     part("part_scope_6x", "6× Sniper Scope", "6× Scope", "rare", "optic", ["ar15", "galil", "ak47", "smg", "bolt", "vektor"],
          "Fixed six-power scope with a clear lens and a narrow field of view.", weight=0.42, value=2100,
          size=(2, 1), model="scope_6x", sight="scope", zoom=[6, 6], mods={"erg": -9, "sd": 4}),
     part("part_scope_1_4x", "1–4× Variable Scope", "1–4×", "rare", "optic", ["ar15"] + OLD_ALSO + ["vektor"],
          "Variable-power scope. While aiming, use the mouse wheel to smoothly change magnification from 1× to 4×.",
          weight=0.36, value=1750, size=(2, 1), model="scope_1_4x", sight="scope", zoom=[1, 4], mods={"erg": -5}),
-    part("part_holo_sight", "Holographic Sight", "Holo", "rare", "optic", ["ar15"] + OLD_ALSO + ["vektor"],
-         "Holographic reticle with a wide window.", weight=0.24, value=1150, model="holo_sight",
+    part("part_holo_compact", "Compact Holographic Sight", "MINI HOLO", "rare", "optic", ["ar15"] + OLD_ALSO + ["vektor"],
+         "Holographic reticle with a wide window.", weight=0.24, value=1150,
          sight="dot", mods={"erg": -1}),
     part("part_laser_sight", "Laser Sight", "Laser", "uncommon", "side", ["ar15"] + OLD_ALSO + ["pistol", "parallax", "vektor"],
          "Visible aiming point and better hip fire while switched on. Fits a side rail.", weight=0.13,
@@ -548,12 +548,63 @@ HOSTS = {
 }
 
 
+REPLACEMENTS = {
+    "red_dot_micro": "vzor_collimator", "holo_compact": "holo_compact",
+    "combat_4x": "acog_4x", "prism_3x": "elcan_3x", "scope_6x": "sniper_6x",
+    "grip_angled": "afg_squared", "grip_skeleton": "afg_hexcut",
+    "grip_vertical": "vfg_basic", "grip_stubby": "vfg_argus",
+}
+
+# New visual variants share the existing balance profiles.
+VARIANTS = {
+    "magnifier_3x": ("prism_3x", "3× Magnifier"),
+    "magnifier_compact": ("prism_3x", "Compact 3× Magnifier"),
+    "afg_futuristic": ("grip_angled", "FUTURISTIC Angled Grip"),
+    "afg_gwh": ("grip_angled", "GWH Angled Grip"),
+    "afg_hera": ("grip_angled", "HERA Angled Grip"),
+    "afg_jrc3": ("grip_angled", "JRC3 Angled Grip"),
+    "afg_keymod": ("grip_angled", "KEYMOD Angled Grip"),
+    "vfg_minimal": ("grip_vertical", "MINIMAL Vertical Grip"),
+    "vfg_freeman": ("grip_vertical", "FREEMAN Vertical Grip"),
+    "vfg_heretic": ("grip_vertical", "HERETIC Vertical Grip"),
+    "vfg_ridged": ("grip_vertical", "RIDGED Vertical Grip"),
+    "vfg_rvg": ("grip_vertical", "RVG Vertical Grip"),
+    "vfg_bcm": ("grip_vertical", "BCM Vertical Grip"),
+}
+
+
+def supplied_parts(parts):
+    from supplied import ITEMS
+    models = {key.split("/")[1]: key for key in ITEMS}
+    assert sorted(models) == sorted([*REPLACEMENTS.values(), *VARIANTS, "mro_dot", "holo_exps"])
+    for slug, (base, name) in VARIANTS.items():
+        entry = deepcopy(parts["part_" + base])
+        entry.pop("icon", None)
+        short = {"magnifier_3x": "MAG 3×", "magnifier_compact": "MINI 3×"}.get(slug, slug.split("_")[1].upper())
+        entry.update(name=name, short=short)
+        if slug == "magnifier_compact":
+            entry["desc"] = "Fixed three-power view. Occupies the optic slot."
+        parts["part_" + slug] = entry
+    for key, slug in (REPLACEMENTS | {s: s for s in VARIANTS}).items():
+        p = parts["part_" + key]["part"]
+        p.update(model=models[slug], set="attachments", library=models[slug])
+    dots = [key for key, entry in parts.items() if entry["part"].get("sight") == "dot"]
+    for key in dots:
+        parts[key]["part"]["opens"] = ["magnifier"]
+    mag = parts["part_magnifier_3x"]
+    mag["desc"] = "Adds a fixed 3× view to a red dot, reflex or holographic sight."
+    mag["part"].update(slot="magnifier", needs={"optic": dots}, also=parts["part_red_dot_micro"]["part"]["also"])
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--catalog-only", action="store_true", help="Keep existing model sidecars")
+    args = parser.parse_args()
     manifest = json.loads((LIB / "manifest.json").read_text(encoding="utf-8-sig"))
     rows = {r["id"]: r for r in manifest}
     assert sorted(rows) == sorted(lib for lib, _ in NEW), set(rows) ^ {lib for lib, _ in NEW}
     parts = dict(EXISTING)
-    assert len(parts) == 35, len(parts)
+    assert len(parts) == 34, len(parts)
     for lib, (item_id, definition) in NEW:
         assert item_id not in parts, item_id
         definition["part"]["library"] = lib
@@ -561,9 +612,12 @@ def main():
         if "wood" not in item_id:
             definition["part"]["finishes"] = FINISHES
         parts[item_id] = definition
+        if args.catalog_only:
+            continue
         text = json.dumps(sidecar(rows[lib], definition), indent=1)
         (LIB / (lib + ".json")).write_text(text + "\n", encoding="utf-8", newline="\n")
-    assert len(parts) == 97, len(parts)
+    assert len(parts) == 96, len(parts)
+    supplied_parts(parts)
     doc = {"version": 1, "stats": STATS, "conditional_limits": CONDITIONAL_LIMITS, "floor": FLOOR, "items": parts}
     lines = ["{", ' "version": 1,', ' "hosts": ' + json.dumps(HOSTS) + ",", ' "stats": ' + json.dumps(STATS) + ",",
              ' "conditional_limits": ' + json.dumps(CONDITIONAL_LIMITS) + ",", ' "floor": %s,' % FLOOR, ' "items": {']
@@ -572,7 +626,7 @@ def main():
     lines += [" }", "}"]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     write_doc(parts)
-    print("wrote %d parts and %d sidecars" % (len(parts), len(NEW)))
+    print("wrote %d parts and %d sidecars" % (len(parts), 0 if args.catalog_only else len(NEW)))
 
 
 DOC = ROOT / "Documentation/development/Weapon Attachments/CATALOG.md"

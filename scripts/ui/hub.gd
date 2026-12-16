@@ -705,6 +705,10 @@ func _pick_zone(id: String) -> void:
 	_build_ops()
 
 func _deploy() -> void:
+	if Coop.active():
+		if Coop.phase == "bunker" and Coop.leader == Coop.mine:
+			Coop.request("launch")
+		return
 	var c := conditions
 	if not Raid.is_zone_active(String(c.get("zone", ""))):
 		return

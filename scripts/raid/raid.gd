@@ -51,6 +51,7 @@ var elapsed := 0.0
 var infected: Array = []
 var world_events: Node
 var redline_alert := false
+var redline_involved := {}
 var drifters: Node
 var scavengers: Array[Scavenger] = []
 ## The native scav simulation (scripts/ai/scav/), made when the first ordinary scav spawns.
@@ -441,16 +442,19 @@ func _insert() -> void:
 	if not is_inside_tree():
 		return
 	_spawn_player()
-	_spawn_infected()
-	if conditions.get("zone") == "whiteout" and not (headless_test and conditions.get("whiteout_clear", false)):
-		zone.observatory.deploy(self)
-	_spawn_vehicles()
-	if not headless_test or conditions.get("aircraft", false):
-		preload("res://scripts/aircraft/aircraft_spawner.gd").populate(self)
+	if Coop.authority():
+		_spawn_infected()
+		if conditions.get("zone") == "whiteout" and not (headless_test and conditions.get("whiteout_clear", false)):
+			zone.observatory.deploy(self)
+		_spawn_vehicles()
+		if not headless_test or conditions.get("aircraft", false):
+			preload("res://scripts/aircraft/aircraft_spawner.gd").populate(self)
+	if Coop.active():
+		add_child(preload("res://scripts/coop/world.gd").new())
 	infection_start = Profile.infection.duplicate()
 	health_start = Profile.health
 	started = true
-	if conditions.get("world_events", not headless_test) and conditions.get("zone") in ["woodlands","everglades","whiteout"] and conditions.get("population") != "none" and not conditions.get("whiteout_clear",false):
+	if Coop.authority() and conditions.get("world_events", not headless_test) and conditions.get("zone") in ["woodlands","everglades","whiteout"] and conditions.get("population") != "none" and not conditions.get("whiteout_clear",false):
 		world_events = preload("res://scripts/events/director.gd").new()
 		add_child(world_events)
 		world_events.begin(self)
@@ -644,7 +648,7 @@ func is_valid_combatant(actor: Object) -> bool:
 	if actor.has_meta("event_faction") and actor.has_method("live"):
 		return actor.live()
 	if actor is Player:
-		return not actor.dead
+		return not actor.dead and not actor.down
 	if actor is Infected:
 		return actor.state != Infected.S.DEAD
 	if actor is Scavenger:
@@ -657,9 +661,35 @@ func provoke_redline(attacker: Object, victim: Object) -> void:
 	if redline_alert or not is_instance_valid(attacker) or not is_instance_valid(victim):
 		return
 	if _faction(attacker) == "player" and _faction(victim) == Redline.FACTION:
+		if Coop.phase=="active":
+			_mark_redline(attacker.pilot() if attacker is Aircraft else attacker)
+			return
 		redline_alert = true
 		if scav_director:
 			scav_director.sim.set_redline_alert(true)
+
+func _mark_redline(member: Player) -> void:
+	if not is_instance_valid(member) or redline_involved.has(member) or member not in squad():
+		return
+	redline_involved[member] = true
+	if scav_director and scav_director.sim.has_method("provoke_redline"):
+		scav_director.sim.provoke_redline(scav_director._actor_of(member))
+
+## Observation already established a view of the helper. Require a separate
+## view of the known aggressor before associating the two survivors.
+func witness_support(observer: Scavenger, helper: Player) -> void:
+	if not Coop.world or redline_alert or redline_involved.is_empty() or redline_involved.has(helper):
+		return
+	var carried: Player = Coop.world.evacuation.claims.get(helper,{}).get("patient")
+	for known: Player in redline_involved.keys():
+		if not is_instance_valid(known) or known.dead:
+			continue
+		var assisting := known.condition.caregiver==helper or carried==known
+		if known.has_meta("aid"):
+			assisting = assisting or known.get_meta("aid").who==helper.get_instance_id()
+		if assisting and observer.line_of_sight(observer.eye_pos(),known.eye_pos()):
+			_mark_redline(helper)
+			return
 
 func are_hostile(a: Object, b: Object) -> bool:
 	if a == null or b == null or a == b or not is_instance_valid(a) or not is_instance_valid(b):
@@ -667,7 +697,10 @@ func are_hostile(a: Object, b: Object) -> bool:
 	var ag := _faction(a)
 	var bg := _faction(b)
 	if "player" in [ag,bg] and Redline.FACTION in [ag,bg]:
-		return redline_alert
+		var participant := a if ag=="player" else b
+		if participant is Aircraft:
+			participant = participant.pilot()
+		return redline_alert or redline_involved.has(participant)
 	if ag == "" or bg == "":
 		return false
 	# The native faction table decides between the factions it knows.
@@ -677,10 +710,35 @@ func are_hostile(a: Object, b: Object) -> bool:
 			return h == 1
 	return ag != bg
 
+func squad() -> Array:
+	if Coop.phase == "active" and Coop.world and Coop.world.scene == self:
+		return Coop.world.actors.values()
+	return [player]
+
+func field_squad() -> Array:
+	return squad().filter(func(p):return is_instance_valid(p) and not p.dead)
+
+func field_distance(pos: Vector3) -> float:
+	var distance := INF
+	for member: Player in field_squad():
+		distance = minf(distance,member.global_position.distance_to(pos))
+	return distance
+
+func highest_exposure() -> Dictionary:
+	var symptoms := {}
+	var highest := -1.0
+	for member: Player in field_squad():
+		var level := Infection.level(member.survivor.infection)
+		if level>highest:
+			symptoms = member.survivor.infection
+			highest = level
+	return symptoms if not symptoms.is_empty() else Profile.infection
+
 func hostile_targets_for(actor: Object) -> Array[Node3D]:
 	var out: Array[Node3D] = []
-	if is_valid_combatant(player) and are_hostile(actor, player):
-		out.append(player)
+	for member in squad():
+		if is_valid_combatant(member) and are_hostile(actor, member):
+			out.append(member)
 	for e in infected:
 		if is_valid_combatant(e) and are_hostile(actor, e):
 			out.append(e)
@@ -767,16 +825,35 @@ func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 			return true
 	return false
 
+func _credit_kill(kind: String, info: DamageInfo) -> bool:
+	var tally: Dictionary = stats.kills
+	var local := true
+	if Coop.phase=="active" and Coop.world and Coop.world.scene==self:
+		if not info or not is_instance_valid(info.source) or not info.source is Player or info.source not in squad():
+			return false
+		var actor: Player = info.source
+		if actor.remote:
+			local = false
+			tally = actor.get_meta("personal_kills",{})
+			actor.set_meta("personal_kills",tally)
+	tally[kind] = int(tally.get(kind,0))+1
+	return local
+
 func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
 	if world_events:
 		world_events.trace(e.global_position,"aftermath")
 	if drifters:
 		drifters.encounters.emit_at(e.global_position,16,"corpse",e)
-	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
+	var local := _credit_kill(e.kind,_info)
 	var entry := "Eidolon Security / Overseer" if e.kind == "overseer" else "Infected / " + e.kind.capitalize()
 	if e.kind == Redline.FACTION:
 		entry = "Redline / Redline Operative"
-	Profile.tablet.guide[entry] = "Encounter confirmed in " + zone.display_name
+	if local:
+		Profile.tablet.guide[entry] = "Encounter confirmed in " + zone.display_name
+	elif _info and is_instance_valid(_info.source) and _info.source is Player:
+		var entries: Dictionary = _info.source.get_meta("field_entries",{})
+		entries[entry] = "Encounter confirmed in " + zone.display_name
+		_info.source.set_meta("field_entries",entries)
 	if e.squad_id != "":
 		var times: Array = _squad_deaths.get(e.squad_id, [])
 		times.append(elapsed)
@@ -838,8 +915,15 @@ func _process(dt: float) -> void:
 	if not started or finished:
 		return
 	elapsed += dt
+	if not Coop.authority():
+		return
 	if conditions.get("zone")=="whiteout" and zone.deadline_reached(self,dt):
-		abandon()
+		if Coop.phase=="active":
+			for slot in Coop.roster.keys():
+				if Coop.roster[slot].state in ["alive","down"]:
+					Coop.world._resolve(slot,"mia","")
+		else:
+			abandon()
 		return
 	if not player.ui_open and Input.is_action_just_pressed("debug_ai"):
 		debug_ai = not debug_ai
@@ -857,6 +941,7 @@ func _update_ai_lod(dt: float) -> void:
 	_lod_t = 0.25
 	var pp := player.global_position
 	zone.update_visited(pp)
+	var members := squad()
 	_ai_heat_phase = (_ai_heat_phase + 1) % 4
 	var index := -1
 	for e in infected:
@@ -867,6 +952,11 @@ func _update_ai_lod(dt: float) -> void:
 		if thermal != null and index % 4 == _ai_heat_phase:
 			e.thermal_update(thermal, _ai_sample, 1.0)
 		var d2: float = e.global_position.distance_squared_to(pp)
+		if Coop.active():
+			d2 = INF
+			for member in members:
+				if is_valid_combatant(member):
+					d2 = minf(d2,e.global_position.distance_squared_to(member.global_position))
 		if e.sleeping:
 			if d2 < AI_WAKE_DIST * AI_WAKE_DIST:
 				e.wake_ai()
@@ -896,6 +986,8 @@ func spawn_loose_item(s: ItemStack, pos: Vector3) -> LooseItem:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	li.global_position = hit.position if not hit.is_empty() else pos
 	li.setup(s)
+	if Coop.phase=="active" and Coop.authority() and Coop.world and Coop.world.scene==self:
+		Coop.world.items.spawn(li)
 	return li
 
 ## `who` picked it up (the local player unless said otherwise).
@@ -911,17 +1003,17 @@ func grid_powered() -> bool:
 	return machines != null and machines.circuit != null and machines.circuit.grid_on
 
 ## Experience that only bringing it home earns.
-func _learn_from_extraction() -> void:
-	var c := player.character
-	if player.loadout.hands != null and player.loadout.hands.found_in_raid:
-		c.award("bulky_haul", {"source": str(player.loadout.hands.get_instance_id())})
+func _learn_from_extraction(survivor: Player = player) -> void:
+	var c := survivor.character
+	if survivor.loadout.hands != null and survivor.loadout.hands.found_in_raid:
+		c.award("bulky_haul", {"source": str(survivor.loadout.hands.get_instance_id())})
 	var air := thermal.state.ambient_c if thermal != null else 20.0
-	var th := player.thermal
+	var th := survivor.thermal
 	if th != null and (air <= 0.0 or air >= 32.0) and th.core_min >= 35.5 and th.core_max <= 38.8 and elapsed >= 120.0:
 		c.award("weather_extract", {"source": "raid"})
 
 func on_infected_killed(e: Infected, _info: DamageInfo) -> void:
-	stats.kills[e.kind] = int(stats.kills.get(e.kind, 0)) + 1
+	_credit_kill(e.kind,_info)
 
 func show_record(id: String) -> void:
 	var r: Dictionary = RecordNote.RECORDS.get(id, {})
@@ -941,6 +1033,10 @@ func show_record(id: String) -> void:
 # ------------------------------------------------------------------ outcome
 
 func extract(e: ExtractionPoint) -> void:
+	if Coop.active():
+		if Coop.authority():
+			Coop.world.extract(e)
+		return
 	if finished:
 		return
 	extracted_vehicle = e.departing_vehicle(player) if player != null else null
@@ -952,19 +1048,26 @@ func extract(e: ExtractionPoint) -> void:
 func extract_by_air(a: Aircraft, where: String) -> void:
 	if finished:
 		return
+	if Coop.active():
+		if Coop.authority():
+			Coop.world.depart(a,where)
+		return
 	set_meta("aircraft_extracted", a)
 	extracted_vehicle = null
 	_learn_from_extraction()
 	_finish("extracted", where)
 
 func _on_player_died() -> void:
-	if finished:
+	if finished or Coop.active():
 		return
 	notify("You are down.", "danger")
 	await get_tree().create_timer(3.5).timeout
 	_finish("died", "")
 
 func abandon() -> void:
+	if Coop.active():
+		Coop.request("abandon")
+		return
 	_finish("mia", "")
 
 ## The vehicle that left with the player, as a garage record. Empty when none did.

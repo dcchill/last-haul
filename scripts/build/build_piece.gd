@@ -150,6 +150,8 @@ func update_label() -> void:
 # ------------------------------------------------------------------ interaction
 
 func get_prompt(_player: Player) -> String:
+	if not Coop.authority():
+		return ""
 	var i := inst()
 	if i.is_empty():
 		return ""
@@ -173,6 +175,8 @@ func get_prompt(_player: Player) -> String:
 	return "[F] Inspect " + name.to_lower()
 
 func interact(player: Player) -> void:
+	if not Coop.authority():
+		return
 	var i := inst()
 	if i.is_empty():
 		return

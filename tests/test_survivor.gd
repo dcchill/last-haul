@@ -60,7 +60,18 @@ func test_legacy_look_uses_textured_survivor() -> void:
 	model.set_view_layers(PlayerBody.UPPER_LAYER)
 	t.eq(model.body_mesh.layers, PlayerBody.UPPER_LAYER, "body hidden in first person")
 	if model.lower_mesh != null: # Headless rendering may discard surface arrays.
-		t.eq(model.lower_mesh.layers, PlayerBody.FP_ONLY_LAYER, "first person legs")
+		t.eq(model.lower_mesh.layers, PlayerBody.FP_ONLY_LAYER, "first-person torso and legs")
+		t.eq(model.lower_mesh.skin, model.body_mesh.skin, "view body shares the survivor skin")
+		t.eq(model.lower_mesh.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"only the world body casts shadows")
+		var surface := model.lower_mesh.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var heights := Vector2(INF, -INF)
+		for index in surface[Mesh.ARRAY_INDEX]:
+			heights.x = minf(heights.x, vertices[index].y)
+			heights.y = maxf(heights.y, vertices[index].y)
+		t.check(heights.x < 0.05 and heights.y > 1.35 and heights.y < 1.65,
+			"view spans boots through shoulders and excludes the head")
 	model.free()
 
 func test_each_hand_flexes_independently() -> void:

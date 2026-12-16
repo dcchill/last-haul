@@ -68,7 +68,7 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		if not meta.is_empty():
 			use.append([meta, String(model), _side_to_weapon(mounts[integrated[model]]) if mounts.has(integrated[model]) else Vector3.ZERO, set_name])
 	for slot in WeaponParts.ORDER:
-		if not s.parts.has(slot):
+		if slot == "magnifier" or not s.parts.has(slot):
 			continue
 		# Keep the saved rear item, but omit its visual, companion and markers.
 		if slot == "rear" and s.parts.has("optic"):
@@ -168,6 +168,7 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		mk.position = marks[k]
 		root.add_child(mk)
 	root.set_meta("sight_kind", WeaponParts.sight_kind(s))
+	_add_magnifier(root, s)
 	root.set_meta("real", String(base.real))
 	return root
 
@@ -205,7 +206,7 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 	for slot in s.def().weapon.get("factory", {}):
 		hidden[slot] = true
 	for slot in WeaponParts.ORDER:
-		if not s.parts.has(slot):
+		if slot == "magnifier" or not s.parts.has(slot):
 			continue
 		var part := WeaponParts.part_of(s.parts[slot])
 		var folder := String(part.get("set", part.platform))
@@ -250,7 +251,40 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 	# Without an optic the gun keeps its own sights (a bead stays a bead).
 	if s.parts.has("optic"):
 		root.set_meta("sight_kind", WeaponParts.sight_kind(s))
+		_add_magnifier(root, s)
 	return root
+
+## Keep the same paired preview on both modular and single-scene hosts.
+static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
+	if not s.parts.has("magnifier"):
+		return
+	var optic := root.get_node_or_null("Optic") as Node3D
+	var sight := root.get_node_or_null("Sight") as Marker3D
+	if not optic or not sight:
+		return
+	var item: ItemStack = s.parts.magnifier
+	var part := WeaponParts.part_of(item)
+	var meta := _module(part["set"], part.model)
+	var extra := build_part(part["set"], part.model, [], item.finish)
+	extra.name = "Part_magnifier"
+	var front := 0.0
+	for mesh: MeshInstance3D in optic.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = _relative_xf(mesh, optic) * mesh.get_aabb()
+		front = minf(front, box.position.z)
+	var lens := Marker3D.new()
+	lens.name = "ScopeLens"
+	lens.position = _side_to_weapon(meta.markers.ScopeLens)
+	extra.add_child(lens)
+	extra.set_meta("lens_radius", float(meta.lens_radius))
+	# Centre the combined silhouette on the existing preview pivot.
+	var ratio := (sight.position.y - optic.position.y) / lens.position.y
+	var shift := (float(meta.bounds[1][0]) - float(meta.bounds[0][0])) * 0.5 * ratio
+	optic.position.z += shift
+	sight.position.z += shift
+	extra.position = optic.position
+	extra.position.z += front + float(meta.bounds[0][0]) * ratio - 0.001
+	extra.scale = Vector3.ONE * ratio
+	root.add_child(extra)
 
 ## Where a module goes: at its own place on the host, or on the mount for its slot. A muzzle device
 ## screws on where the host's own one starts, if the host says where that is.

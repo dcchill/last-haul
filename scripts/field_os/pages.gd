@@ -278,6 +278,14 @@ func navigation() -> void:
 	head(ledger,"SURVEY  /  "+("DETAILED" if svc.chart.detail else "BASIC"))
 	body(ledger,raid.zone.display_name)
 	UI.button(ledger,"Fit map",_fit_map)
+	if Coop.phase == "active" and Coop.world:
+		head(ledger,"SQUAD")
+		for id in Coop.roster:
+			var member: Dictionary = Coop.roster[id]
+			body(ledger,"Survivor %s    %s" % [id,member.state if member.live else "Disconnected"])
+		UI.button(ledger,"Share last pin or route",func():
+			if not svc.chart.notes.is_empty():
+				Coop.world.share(svc.chart.notes.back()))
 	head(ledger,"EXTRACTION SITES")
 	if map._sites.is_empty():
 		body(ledger,"No sites charted")
@@ -596,6 +604,14 @@ func intelligence() -> void:
 	head(right,"%s   /   %s   /   %.2f MB" % [file.type.to_upper(),file.state.to_upper(),file.mb])
 	body(right,file.time)
 	UI.label(right,file.get("display_title",file.title),26,UI.GREEN,true)
+	if raid and Coop.world and Coop.phase=="active" and mem.file.begins_with("record/"):
+		var id: String = mem.file.trim_prefix("record/")
+		if Coop.world.readable.has(id):
+			UI.button(right,"Share document by radio",func():
+				if svc.gain()>0.0:
+					Coop.request("forward",{"id":id})
+				else:
+					svc.notify("No radio signal"))
 	if file.get("quest","") != "":
 		body(right,"Assignment  /  "+file.quest)
 	if file.has("trade"):

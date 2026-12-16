@@ -10,12 +10,15 @@ const FLEX := {
 	"Ring": [1.35, 1.45, 0.9],
 	"Pinky": [1.38, 1.45, 0.95],
 }
-## Bones that stay visible in first person, as the old shins and boots did.
-const LOWER_BONES := ["Leg", "Foot", "ToeBase", "Toe_End"]
+## The view rig supplies arms and hands. Exclude the head and neck around the eye.
+const VIEW_BONES := ["Hips", "Spine", "Spine1", "Spine2", "Shoulder", "UpLeg", "Leg", "Foot", "ToeBase", "Toe_End"]
 
 var skeleton: Skeleton3D
 var body_mesh: MeshInstance3D
 var lower_mesh: MeshInstance3D
+var _view_rig: Skeleton3D
+var _view_offsets := PackedVector3Array()
+var _view_weight := PackedFloat32Array()
 var look: Dictionary
 
 var _fingers := {}
@@ -158,25 +161,21 @@ static func _frame(dir: Vector3, hinge: Vector3) -> Basis:
 	x = x.normalized()
 	return Basis(x, y, x.cross(y))
 
-## A copy of the shins and boots for the first-person camera. The full mesh is hidden there.
-func _build_lower() -> void:
+## A torso and complete legs sharing the body's animation and skin.
+func _build_view_body() -> void:
 	var mesh := body_mesh.mesh
 	var skin := body_mesh.skin
 	if mesh == null or skin == null:
 		return
-	var low := {}
-	for b in skeleton.get_bone_count():
-		var bn := skeleton.get_bone_name(b)
-		for suffix in LOWER_BONES:
-			if bn == "Left" + suffix or bn == "Right" + suffix:
-				low[b] = true
-	var bind_low := {}
+	var bindings := {}
 	for i in skin.get_bind_count():
 		var bone := skin.get_bind_bone(i)
 		if bone < 0:
 			bone = skeleton.find_bone(skin.get_bind_name(i))
-		if low.has(bone):
-			bind_low[i] = true
+		if bone >= 0:
+			var part := String(skeleton.get_bone_name(bone)).trim_prefix("Left").trim_prefix("Right")
+			if part in VIEW_BONES:
+				bindings[i] = true
 	var out := ArrayMesh.new()
 	for s in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(s)
@@ -188,8 +187,8 @@ func _build_lower() -> void:
 		if count == 0 or bones.is_empty():
 			continue
 		var per := bones.size() / count
-		var is_low := PackedByteArray()
-		is_low.resize(count)
+		var included := PackedByteArray()
+		included.resize(count)
 		for v in count:
 			var best := -1
 			var top := -1.0
@@ -197,7 +196,7 @@ func _build_lower() -> void:
 				if weights[v * per + k] > top:
 					top = weights[v * per + k]
 					best = bones[v * per + k]
-			is_low[v] = 1 if bind_low.has(best) else 0
+			included[v] = 1 if bindings.has(best) else 0
 		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		if index.is_empty():
 			index.resize(count)
@@ -205,23 +204,32 @@ func _build_lower() -> void:
 				index[v] = v
 		var kept := PackedInt32Array()
 		for t in range(0, index.size(), 3):
-			# Any leg vertex counts, so the piece ends in a full ring at the knee instead of spikes.
-			if is_low[index[t]] or is_low[index[t + 1]] or is_low[index[t + 2]]:
+			# Keep complete triangles at the collar and shoulder seams.
+			if included[index[t]] or included[index[t + 1]] or included[index[t + 2]]:
 				kept.append_array([index[t], index[t + 1], index[t + 2]])
 		if kept.is_empty():
 			continue
 		arrays[Mesh.ARRAY_INDEX] = kept
 		var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if per == 8 else 0
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
-		# Seen from above, the open top of the trouser leg must still read as cloth.
-		var mat := mesh.surface_get_material(s).duplicate() as Material
-		if mat is ShaderMaterial:
-			(mat as ShaderMaterial).shader = Mats.MODEL_TWO_SIDED_SHADER
-		else:
-			(mat as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
-		out.surface_set_material(out.get_surface_count() - 1, mat)
+		out.surface_set_material(out.get_surface_count() - 1, body_mesh.get_active_material(s))
 	if out.get_surface_count() == 0:
 		return
+	# A camera at the centre of the capsule would look down inside the collar.
+	# Give only the local view a rearward offset, fading to zero at the knees.
+	_view_rig = Skeleton3D.new()
+	_view_rig.name = "ViewBodyRig"
+	_view_offsets.resize(skeleton.get_bone_count())
+	for b in skeleton.get_bone_count():
+		var bn := skeleton.get_bone_name(b)
+		_view_rig.add_bone(bn)
+		var height := _rest_pos(bn).y
+		_view_weight.append(smoothstep(0.55, 1.52, height))
+	for b in _order:
+		_view_rig.set_bone_parent(b, skeleton.get_bone_parent(b))
+		_view_rig.set_bone_rest(b, _rest_local[b])
+	_view_rig.reset_bone_poses()
+	skeleton.add_child(_view_rig)
 	lower_mesh = MeshInstance3D.new()
 	lower_mesh.name = "LowerBody"
 	lower_mesh.visible = false
@@ -230,14 +238,14 @@ func _build_lower() -> void:
 	lower_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lower_mesh.extra_cull_margin = 2.0
 	lower_mesh.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	skeleton.add_child(lower_mesh)
-	lower_mesh.skeleton = lower_mesh.get_path_to(skeleton)
+	_view_rig.add_child(lower_mesh)
+	lower_mesh.skeleton = lower_mesh.get_path_to(_view_rig)
 
-## Everything above the shins goes on `upper_layer`, which the first-person camera excludes.
+## The full body stays on the world layer for other cameras and shadows.
 func set_view_layers(upper_layer: int) -> void:
 	# The creator only needs the complete mesh. Defer the vertex scan until gameplay.
 	if lower_mesh == null:
-		_build_lower()
+		_build_view_body()
 	body_mesh.layers = upper_layer
 	if lower_mesh != null:
 		# Only the first-person camera draws this copy, so third person never shows it twice.
@@ -311,6 +319,12 @@ func _apply_bones(j: Dictionary) -> void:
 			_solved[skeleton.find_bone(b)] = _solved.size()
 	var turns: Array[Basis] = j.turns
 	var points: PackedVector3Array = j.points
+	var look_down := 0.0
+	if _view_rig != null and j.has("grip"):
+		# Make room for the camera-relative forearms at steep downward pitches.
+		look_down = smoothstep(0.55, 0.95, (j.head_basis as Basis).z.y)
+	var setback := maxf(0.0, 0.38 - points[PlayerAnimator.SPINE2].z)
+	var view_shift := _r_inv * Vector3(0, -0.21 * look_down, setback + 0.42 * look_down)
 	for b in _order:
 		var parent := skeleton.get_bone_parent(b)
 		var pg: Transform3D = _global[parent] if parent >= 0 else Transform3D()
@@ -321,6 +335,12 @@ func _apply_bones(j: Dictionary) -> void:
 			var local := pg.affine_inverse() * g
 			skeleton.set_bone_pose_position(b, local.origin)
 			skeleton.set_bone_pose_rotation(b, local.basis.orthonormalized().get_rotation_quaternion())
+			if _view_rig != null:
+				var offset := view_shift * _view_weight[b]
+				var parent_offset := _view_offsets[parent] if parent >= 0 else Vector3.ZERO
+				_view_offsets[b] = offset
+				local.origin += pg.basis.inverse() * (offset - parent_offset)
+				_view_rig.set_bone_pose(b, local)
 		else:
 			g = pg * _rest_local[b]
 			if _fingers.has(b):

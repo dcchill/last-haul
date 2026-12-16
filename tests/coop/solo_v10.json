@@ -1,0 +1,372 @@
+{
+  "adaptations": [],
+  "aircraft": [],
+  "bunker": {
+    "containers": {},
+    "finishes": {},
+    "instances": {},
+    "last_seen": 1797440812.244,
+    "owned": {},
+    "quarantine": [],
+    "recipes": {},
+    "rooms": {
+      "quarters_1": true,
+      "quarters_2": false,
+      "quarters_3": false,
+      "quarters_4": false
+    },
+    "seq": 0,
+    "surface_jobs": {},
+    "version": 1
+  },
+  "character": {
+    "background": "",
+    "biography": "",
+    "ledger": {
+      "events": {},
+      "gained": {},
+      "sources": {}
+    },
+    "once": [],
+    "perk_params": {},
+    "perks": {},
+    "skills": {
+      "biology": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "close_quarters": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "engineering": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "fieldcraft": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "firearms": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "maintenance": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "medicine": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "mobility": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "scavenging": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      },
+      "survival": {
+        "level": 0,
+        "total_xp": 0.0,
+        "xp": 0.0
+      }
+    },
+    "study": {
+      "credit": 1.0,
+      "read": []
+    },
+    "trait_params": {},
+    "traits": []
+  },
+  "currency": 1800,
+  "deployed_aircraft": "",
+  "deployed_vehicle": "",
+  "discoveries": [],
+  "energy": 100.0,
+  "flags": {},
+  "health": 100.0,
+  "helix_loadout": [
+    {
+      "cap": 3,
+      "family": ""
+    },
+    {
+      "cap": 3,
+      "family": ""
+    }
+  ],
+  "hydration": 100.0,
+  "infection": {
+    "activity": 20.0,
+    "potential": 0.0,
+    "severity": 8.0,
+    "suppression": 0.0
+  },
+  "injuries": {
+    "arm_l": 0.0,
+    "arm_r": 0.0,
+    "leg_l": 0.0,
+    "leg_r": 0.0,
+    "shoulder_l": 0.0,
+    "shoulder_r": 0.0,
+    "torso": 0.0
+  },
+  "loadout": {
+    "backpack": {
+      "contents": {
+        "bulky": false,
+        "entries": [],
+        "h": 3,
+        "w": 4
+      },
+      "count": 1,
+      "id": "bag_sling"
+    },
+    "base": {
+      "count": 1,
+      "id": "cloth_issue_shirt"
+    },
+    "outer": {
+      "count": 1,
+      "id": "cloth_issue_jacket"
+    },
+    "pockets": {
+      "bulky": false,
+      "entries": [],
+      "h": 1,
+      "w": 4
+    },
+    "primary": {
+      "ammo": "ammo_45",
+      "bat": 1.0,
+      "count": 1,
+      "foul": 0.1,
+      "id": "smg_hornet",
+      "lube": "general",
+      "lube_lv": 0.7,
+      "parts": {},
+      "rounds": 25,
+      "tc": 16.0
+    },
+    "rig": {
+      "contents": {
+        "bulky": false,
+        "entries": [
+          {
+            "item": {
+              "count": 50,
+              "id": "ammo_45",
+              "tc": 16.0
+            },
+            "r": false,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "item": {
+              "count": 24,
+              "id": "ammo_9mm",
+              "tc": 16.0
+            },
+            "r": false,
+            "x": 1,
+            "y": 0
+          },
+          {
+            "item": {
+              "count": 2,
+              "id": "med_bandage",
+              "uses": 1
+            },
+            "r": false,
+            "x": 2,
+            "y": 0
+          },
+          {
+            "item": {
+              "count": 1,
+              "id": "treat_suppressant",
+              "tc": 16.0
+            },
+            "r": false,
+            "x": 3,
+            "y": 0
+          }
+        ],
+        "h": 2,
+        "w": 4
+      },
+      "count": 1,
+      "id": "rig_chest"
+    },
+    "secondary": {
+      "ammo": "ammo_9mm",
+      "bat": 1.0,
+      "count": 1,
+      "foul": 0.1,
+      "id": "pistol_p9",
+      "lube": "general",
+      "lube_lv": 0.7,
+      "parts": {},
+      "rounds": 12,
+      "tc": 16.0
+    }
+  },
+  "look": {
+    "head": "buzzcut",
+    "outfit": "soldier"
+  },
+  "raid_counter": 1,
+  "raid_in_progress": true,
+  "selected_aircraft": "",
+  "selected_vehicle": "",
+  "stash": {
+    "bulky": true,
+    "entries": [
+      {
+        "item": {
+          "count": 1,
+          "id": "med_kit",
+          "tc": 16.0,
+          "uses": 3
+        },
+        "r": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "item": {
+          "count": 40,
+          "id": "ammo_45",
+          "tc": 16.0
+        },
+        "r": false,
+        "x": 2,
+        "y": 0
+      },
+      {
+        "item": {
+          "count": 2,
+          "id": "med_bandage",
+          "uses": 1
+        },
+        "r": false,
+        "x": 3,
+        "y": 0
+      },
+      {
+        "item": {
+          "ammo": "ammo_12buck",
+          "bat": 1.0,
+          "count": 1,
+          "foul": 0.1,
+          "id": "shotgun_farmhand",
+          "lube": "general",
+          "lube_lv": 0.7,
+          "parts": {},
+          "tc": 16.0
+        },
+        "r": false,
+        "x": 4,
+        "y": 0
+      },
+      {
+        "item": {
+          "count": 16,
+          "id": "ammo_12buck",
+          "tc": 16.0
+        },
+        "r": false,
+        "x": 9,
+        "y": 0
+      }
+    ],
+    "h": 18,
+    "w": 10
+  },
+  "stats": {
+    "best_haul": 0,
+    "deaths": 0,
+    "extracts": 0,
+    "kills": {},
+    "raids": 1,
+    "value_extracted": 0
+  },
+  "tablet": {
+    "alerts": [],
+    "events": [],
+    "evidence": [],
+    "files": {},
+    "guide": {
+      "Survival / Field records": "Field Guide keeps copies of the notes and transmissions you find. Open Records to read them again.\n\nFiles in Intelligence are at risk until you bring them home and synchronize them at a completed personal computer.",
+      "World systems / Positioning": "Underground positioning requires a local beacon and a compatible module. A grey marker retains the last valid reading."
+    },
+    "licenses": [],
+    "mail": [],
+    "maps": {
+      "bunker": {
+        "detail": false,
+        "notes": [],
+        "plans": {},
+        "pois": {}
+      }
+    },
+    "modules": {},
+    "owned": true,
+    "prefs": {
+      "apps": [
+        "Inventory",
+        "Navigation",
+        "Operations",
+        "Medical",
+        "HELIX",
+        "Intelligence",
+        "Network",
+        "Field Guide",
+        "Messages",
+        "Hardware",
+        "deCay",
+        "Settings"
+      ],
+      "audio": true,
+      "brightness": 1.0,
+      "case": 0,
+      "critical": true,
+      "heading": false,
+      "keys": {},
+      "last": "Home",
+      "pins": [
+        "Inventory",
+        "Navigation",
+        "Medical",
+        "Messages"
+      ],
+      "reader_size": 1,
+      "theme": 0,
+      "wall": 0
+    },
+    "samples": [
+      [
+        "2026-12-16 12:06:52",
+        8.0
+      ]
+    ],
+    "software": [],
+    "sold": [],
+    "tracked": "",
+    "version": 1
+  },
+  "vehicles": [],
+  "version": 10
+}

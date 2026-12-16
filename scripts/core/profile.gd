@@ -14,7 +14,13 @@ const STASH_H := 18
 const DEATH_HEALTH := 35.0
 const FREE_REST_HEALTH := 60.0
 
-var save_path := DEFAULT_PATH
+var _writer := preload("res://scripts/coop/profile_lock.gd").new()
+var save_path := DEFAULT_PATH:
+	set(path):
+		if save_path!=path:
+			_writer.release()
+		save_path = path
+var coop_pending := false
 var currency := 0
 var stash: InvGrid
 var loadout: Loadout
@@ -61,6 +67,12 @@ var _raid_save: Dictionary = {}
 
 func _ready() -> void:
 	new_profile()
+
+func _exit_tree() -> void:
+	_writer.release()
+
+func claim_save() -> bool:
+	return _writer.acquire(save_path)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -148,8 +160,12 @@ func add_discovery(id: String) -> bool:
 func begin_raid() -> int:
 	raid_counter += 1
 	raid_in_progress = true
-	VehicleGarage.deploy(self)
-	aircraft_notice = AircraftHangar.deploy(self)
+	if not coop_pending or Coop.authority():
+		VehicleGarage.deploy(self)
+		aircraft_notice = AircraftHangar.deploy(self)
+	else:
+		deployed_vehicle = ""
+		deployed_aircraft = ""
 	stats.raids = int(stats.get("raids", 0)) + 1
 	character.begin_raid()
 	save()
@@ -409,6 +425,13 @@ func save() -> bool:
 	return _write(to_dict())
 
 func _write(data: Dictionary) -> bool:
+	if coop_pending:
+		return true # The owner journal publishes the final image once.
+	return _write_image(data)
+
+func _write_image(data: Dictionary) -> bool:
+	if not claim_save():
+		return false
 	var text := JSON.stringify(data, "  ")
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -416,15 +439,22 @@ func _write(data: Dictionary) -> bool:
 		push_error("Profile: cannot write %s" % tmp)
 		return false
 	f.store_string(text)
+	f.flush()
+	var ok := f.get_error() == OK
 	f.close()
+	if not ok:
+		return false
 	var dir := DirAccess.open(save_path.get_base_dir())
 	if dir == null:
 		return false
-	if FileAccess.file_exists(save_path):
-		dir.remove(save_path.get_file())
 	return dir.rename(tmp.get_file(), save_path.get_file()) == OK
 
 func load_save() -> bool:
+	if coop_pending or not claim_save():
+		return false
+	if not preload("res://scripts/coop/journal.gd").new(save_path).recover(self):
+		push_error("Profile locked or co-op journal damaged")
+		return false
 	if not has_save():
 		return false
 	var f := FileAccess.open(save_path, FileAccess.READ)
@@ -454,5 +484,5 @@ func _backup_old_save(version: int) -> void:
 		push_error("Profile: could not back up the save before upgrading it (%d)" % err)
 
 func delete_save() -> void:
-	if has_save():
+	if not coop_pending and has_save() and claim_save():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))

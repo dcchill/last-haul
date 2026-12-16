@@ -24,6 +24,7 @@ var _last_loss := 0.0
 var thermal_contrast := .0
 var _signature: ThermalSignature
 var _last_weapon: ItemStack
+var _tracked: Player
 
 func confidence() -> float:
 	return (1.0 if track.source==ScavKnowledge.Source.SEEN else .66) / (1.0+track.age/24.0) if track.has_contact else 0.0
@@ -46,8 +47,8 @@ func _intent(unit: Scavenger, p: Player, dt: float) -> bool:
 	if not visible or p.ui_open or p.dead or p.sprinting or p.traversing() or p.condition.using_item():
 		aim_time = 0
 		return false
-	var glasses := p.binoculars_active()
-	var armed := w.stack != null and w.is_aiming() and w.state=="idle" and not w.low_ready and Input.is_action_pressed("aim")
+	var glasses := not p.remote and p.binoculars_active()
+	var armed := w.stack != null and w.is_aiming() and w.state=="idle" and not w.low_ready and (p.remote or Input.is_action_pressed("aim"))
 	if not glasses and not armed:
 		aim_time = 0
 		return false
@@ -97,21 +98,40 @@ func _scan_opponents(unit: Scavenger) -> void:
 
 func tick(unit, dt: float) -> void:
 	var raid: Raid = unit.raid_ref
-	var p := raid.player
+	var p := _tracked if is_instance_valid(_tracked) else raid.player
 	track.tick(dt)
 	_scan -= dt
 	_other -= dt
 	_orders -= dt
-	if _scan<=0:
+	if _scan<=0 or (visible and not raid.is_valid_combatant(p)):
 		scans += 1
 		# Distance schedules candidate tests only. Neither direction nor
 		# range enters the decision state until a world ray succeeds.
-		var far: bool = unit.global_position.distance_squared_to(p.global_position)>125*125
+		var far: bool = raid.field_distance(unit.global_position)>125
 		_scan = (.24 if far else .083) * (1.0+.85*(1.0-unit.frame.sensors))
 		if unit.frame.sensors<.35 and far:
 			_scan *= 1.6
 		var had := visible
-		sight = spot(unit,p)
+		sight = Vector3.INF
+		var best := INF
+		for actor: Player in raid.squad():
+			var seen := spot(unit,actor)
+			if seen==Vector3.INF:
+				continue
+			# Prefer a current visible threat over slight changes of distance.
+			var score: float = unit.global_position.distance_to(seen)
+			if actor==_tracked:
+				score *= 0.82
+			if actor.weapons and actor.weapons.is_aiming():
+				score *= 0.75
+			if score<best:
+				best = score
+				p = actor
+				sight = seen
+		if p!=_tracked:
+			_tracked = p
+			_signature = null
+			aim_time = 0
 		visible = sight!=Vector3.INF
 		if visible:
 			# Use the same atmosphere and signature as the scope, without
@@ -175,9 +195,9 @@ func tick(unit, dt: float) -> void:
 				raid.share_squad_target(squad,focus,unit.knowledge.position)
 			elif not visible:
 				var report := raid.squad_target_entry(squad)
-				if report.get("actor")==p and report.time>_report_time and (not track.has_contact or raid.elapsed-report.time<track.age):
+				if report.get("actor") is Player and raid.is_valid_combatant(report.actor) and report.time>_report_time and (not track.has_contact or raid.elapsed-report.time<track.age):
 					_report_time = report.time
-					track.shared(p,report.pos,raid.elapsed-report.time)
+					track.shared(report.actor,report.pos,raid.elapsed-report.time)
 
 func observed(unit: Scavenger) -> bool:
 	# Conservative at the screen edge, including the actual chase camera.
@@ -185,7 +205,10 @@ func observed(unit: Scavenger) -> bool:
 	var cam := p.get_viewport().get_camera_3d()
 	if not cam:
 		cam = p.camera
-	for from in [cam.global_position,p.eye_pos()]:
+	var origins := [cam.global_position]
+	for member in unit.raid_ref.field_squad():
+		origins.append(member.eye_pos())
+	for from in origins:
 		for offset in [Vector3.UP*1.78,Vector3.UP*.35,Vector3.UP*1.05,Vector3(.33,1,0),Vector3(-.33,1,0),Vector3(0,1,.33),Vector3(0,1,-.33)]:
 			queries += 1
 			if unit.line_of_sight(from,unit.global_position+offset):

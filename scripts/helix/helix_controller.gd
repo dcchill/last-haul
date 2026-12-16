@@ -48,7 +48,7 @@ func setup(loadout: Array) -> void:
 	_rebuild()
 
 func inf() -> Dictionary:
-	return Profile.infection
+	return player.survivor.infection if player else Profile.infection
 
 # ------------------------------------------------------------------ queries
 
@@ -240,7 +240,7 @@ func refresh_passive() -> void:
 
 func _process(dt: float) -> void:
 	refresh_passive()
-	if player == null or player.dead or player.safe_mode:
+	if player == null or player.dead or player.safe_mode or player.down or not Coop.authority():
 		return
 	var upkeep := mod("infection_per_min")
 	if upkeep > 0.0:
@@ -269,7 +269,7 @@ func _process(dt: float) -> void:
 			_rebuild()
 	var regen := mod("regen_per_sec")
 	if regen > 0.0:
-		Profile.health = minf(Profile.max_health(), Profile.health + regen * dt)
+		player.survivor.health = minf(player.survivor.max_health(), player.survivor.health + regen * dt)
 	_update_sense(dt)
 
 # ------------------------------------------------------------------ sensory scan

@@ -138,6 +138,8 @@ func interact(p) -> void:
 		if insight(p) != "":
 			c.award("identify", {"source": id})
 	mark_searched()
+	if p is Player and p.remote:
+		return
 	if Game.raid:
 		Game.raid.open_container(self)
 	elif p == null:

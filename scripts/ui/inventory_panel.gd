@@ -477,6 +477,8 @@ func dragging() -> bool:
 	return not drag.is_empty()
 
 func begin_drag_grid(e: Dictionary, view: GridView, grab: Vector2, split: bool) -> void:
+	if _network_inventory():
+		return
 	if dragging():
 		return
 	var s: ItemStack = e.stack
@@ -491,6 +493,8 @@ func begin_drag_grid(e: Dictionary, view: GridView, grab: Vector2, split: bool) 
 	_redraw_all()
 
 func begin_drag_slot(view: SlotView, grab: Vector2) -> void:
+	if _network_inventory():
+		return
 	if dragging():
 		return
 	var s := loadout.get_slot(view.slot)
@@ -633,6 +637,12 @@ func _side_of(view: Control) -> String:
 	return "carried"
 
 func quick_move(s: ItemStack, view: Control) -> void:
+	if _network_inventory():
+		if other_grid:
+			Coop.world.storage.request("take" if _side_of(view)=="other" else "store",s)
+		else:
+			Coop.world.items.request(s,"unequip" if view is SlotView else "equip")
+		return
 	if dragging():
 		return
 	var storage := _storage_target()
@@ -672,6 +682,9 @@ func quick_move(s: ItemStack, view: Control) -> void:
 	_redraw_all()
 
 func _take_all() -> void:
+	if _network_inventory():
+		Coop.world.storage.request("all")
+		return
 	if valid_target.is_valid() and not valid_target.call():
 		return
 	var storage := _storage_target()
@@ -693,7 +706,8 @@ func _take_all() -> void:
 
 # ------------------------------------------------------------------ context menu
 
-enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN }
+enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN, M_TRANSFER }
+const TREAT_BASE := 100
 
 var mod_panel: WeaponModPanel = null
 
@@ -704,6 +718,9 @@ func accepts_item_click(event: InputEventMouseButton) -> bool:
 		return not event.pressed and not event.canceled
 	return event.pressed
 
+func _network_inventory() -> bool:
+	return mode=="raid" and Coop.phase=="active" and not Coop.authority() and Coop.world!=null
+
 func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	if dragging():
 		return
@@ -711,20 +728,34 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu_view = view
 	_menu.clear()
 	_menu.add_separator("Command")
+	if _network_inventory() and other_grid:
+		var take := _side_of(view)=="other"
+		_menu.add_item("Take" if take else "Store",M_TRANSFER)
+		if take:
+			_menu.position = Vector2i(gpos)
+			_menu.reset_size()
+			_menu.popup()
+			return
 	var d := s.def()
 	if view is GridView and s.contents != null and s.contents != other_grid and s.contents not in loadout.carried_grids():
 		_menu.add_item("Open", M_OPEN)
 	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):
 		_menu.add_item("Use", M_USE)
+	if mode=="raid" and Coop.phase=="active" and Coop.world and loadout.holds(s) and (d.has("medical") or d.has("treatment")):
+		var me: Player = Coop.world.scene.player
+		for slot in Coop.world.actors:
+			var patient: Player = Coop.world.actors[slot]
+			if patient!=me and patient.condition.accepts_aid and me.global_position.distance_to(patient.global_position)<=1.45:
+				_menu.add_item("Treat survivor "+slot,TREAT_BASE+int(slot))
 	if s.max_stack() > 1 and s.count > 1:
 		_menu.add_item("Split in half", M_SPLIT)
 	if view is SlotView:
 		_menu.add_item("Unequip", M_UNEQUIP)
 	elif d.has("weapon") or d.get("category") in ["helmet", "armor", "rig", "backpack", "clothing"]:
 		_menu.add_item("Equip", M_EQUIP)
-	if d.has("weapon") and s.rounds > 0:
+	if d.has("weapon") and s.rounds > 0 and not _network_inventory():
 		_menu.add_item("Unload rounds", M_UNLOAD)
-	if WeaponParts.moddable(s):
+	if WeaponParts.moddable(s) and not _network_inventory():
 		_menu.add_item("Modify", M_MODIFY)
 	if mode == "raid":
 		_menu.add_item("Drop on ground", M_DROP)
@@ -743,6 +774,24 @@ func _on_menu(id: int) -> void:
 	if _menu_view is GridView and not _menu_view.grid.contains(s):
 		return
 	if _menu_view is SlotView and loadout.get_slot(_menu_view.slot) != s:
+		return
+	if id>=TREAT_BASE:
+		var slot := str(id-TREAT_BASE)
+		if mode=="raid" and Coop.phase=="active" and Coop.world and Coop.world.actors.has(slot):
+			if _network_inventory():
+				Coop.world.items.request(s,"treat",slot)
+			else:
+				var why: String = Coop.world.scene.player.condition.start_use(s,Coop.world.actors[slot])
+				if why!="":
+					notice.emit(why)
+		return
+	if _network_inventory() and id!=M_OPEN and id!=M_USE:
+		if id==M_TRANSFER:
+			quick_move(s,_menu_view)
+			return
+		var commands := {M_DROP:"drop",M_SPLIT:"split",M_EQUIP:"equip",M_UNEQUIP:"unequip"}
+		if commands.has(id):
+			Coop.world.items.request(s,commands[id])
 		return
 	match id:
 		M_USE:
@@ -791,6 +840,13 @@ func _on_menu(id: int) -> void:
 				if Game.raid:
 					Game.raid.notify("No room to unequip", "warn")
 		M_UNLOAD:
+			if Coop.phase=="active" and mode=="raid":
+				for loose in Coop.Escrow.unloaded(s):
+					if not loadout.add_auto(loose):
+						_ground(loose)
+				s.rounds = 0
+				s.round_origins.clear()
+				return
 			var back := ItemStack.create(s.ammo_type, s.rounds)
 			s.rounds = 0
 			if not loadout.add_auto(back) and not (other_grid and other_grid.add_auto(back)):

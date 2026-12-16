@@ -62,7 +62,11 @@ func _ready() -> void:
 	Design.reveal(v,"Menu")
 
 func _continue() -> void:
-	Profile.load_save()
+	if Coop.active() or Coop.resume_guest():
+		return
+	if not Profile.load_save():
+		OS.alert("Save unavailable. Close other sessions and check your profile backups.", "Last Haul")
+		return
 	if Profile.recovered_mia:
 		Game.main.show_screen("results", {"result": Profile.last_result})
 	else:
@@ -200,6 +204,7 @@ func _build_settings() -> void:
 	fs.button_pressed = Game.settings.fullscreen
 	fs.toggled.connect(func(on): Game.set_setting("fullscreen", on))
 	v.add_child(fs)
+	_check(v, "Show FPS", "show_fps")
 	v.add_child(UITheme.label("Screen", 13, UITheme.ACCENT))
 	var fx := CheckBox.new()
 	fx.text = "Screen treatment (F8)"
@@ -254,6 +259,7 @@ func _check(parent: Control, text: String, key: String) -> void:
 	var c := CheckBox.new()
 	c.text = text
 	c.button_pressed = bool(Game.settings[key])
+	c.visibility_changed.connect(func(): c.set_pressed_no_signal(bool(Game.settings[key])))
 	c.toggled.connect(func(on): Game.set_setting(key, on))
 	parent.add_child(c)
 

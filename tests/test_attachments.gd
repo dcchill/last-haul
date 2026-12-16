@@ -40,6 +40,20 @@ const GUNS := ["rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service
 
 ## The brief's balance catalog, typed here independently of the generator.
 const BRIEF := {
+	"holo_compact": {"erg": -1},
+	"magnifier_3x": {"erg": -4},
+	"magnifier_compact": {"erg": -4},
+	"afg_futuristic": {"hr": -5, "erg": 4},
+	"afg_gwh": {"hr": -5, "erg": 4},
+	"afg_hera": {"hr": -5, "erg": 4},
+	"afg_jrc3": {"hr": -5, "erg": 4},
+	"afg_keymod": {"hr": -5, "erg": 4},
+	"vfg_minimal": {"vr": -7, "hr": -2},
+	"vfg_freeman": {"vr": -7, "hr": -2},
+	"vfg_heretic": {"vr": -7, "hr": -2},
+	"vfg_ridged": {"vr": -7, "hr": -2},
+	"vfg_rvg": {"vr": -7, "hr": -2},
+	"vfg_bcm": {"vr": -7, "hr": -2},
 	"ak_zenit_liderhg": {}, "ak_zenit_pt1": {}, "ak_zenit_rk3a": {}, "ak_zenit_b13": {},
 	"ak_zenit_npn2": {}, "ak_zenit_rl1": {}, "ak_zenit_rp5": {},
 	"ak_side_mount": {"erg": -3}, "ak_railed_cover": {"erg": -1}, "ak_handguard_wood": {},
@@ -71,7 +85,7 @@ const BRIEF := {
 	"bolt_chassis_precision": {"sw": -18, "stb": 10, "erg": -10}, "bolt_chassis_skeleton": {"erg": 10, "sd": -12, "sw": 5},
 	"cheek_rest": {"sw": -6, "stb": 3},
 	"px_thermal": {"erg": -4}, "px_stabilizer": {}, "px_stock": {"erg": 8, "sd": -10},
-	"red_dot": {"erg": 1}, "holo_sight": {"erg": -1}, "scope_6x": {"erg": -9, "sd": 4}, "scope_1_4x": {"erg": -5},
+	"scope_6x": {"erg": -9, "sd": 4}, "scope_1_4x": {"erg": -5},
 	"flip_sights": {}, "carry_handle": {"erg": -2},
 	"laser_sight": {}, "weapon_light": {"erg": -2}, "bipod": {"erg": -5}, "grip_angled": {"hr": -5, "erg": 4},
 	"grip_vertical": {"vr": -7, "hr": -2}, "galil_grip_vertical": {"vr": -6, "hr": -3}, "hand_stop": {"erg": 5, "hr": -2},
@@ -156,10 +170,14 @@ func test_definitions_are_sound() -> void:
 		m.free()
 		t.check(ResourceLoader.exists("res://assets/ui/items/%s.png" % d.get("icon", id)), "%s has an inventory icon" % id)
 		if p.has("library"):
+			t.eq(p.model, p.library, "catalog model matches library")
+			t.check(not used.has(p.library), "unique model for %s" % id)
 			used[p.library] = true
+	var replaced := ["optics/micro_red_dot", "optics/3x_prism_optic", "optics/4x_fixed_combat_optic",
+		"rail/stubby_vertical_grip", "rail/skeleton_foregrip"]
 	for row in manifest:
-		t.check(used.has(row.id), "library model %s is an item" % row.id)
-	t.eq(used.size(), 62, "every new model is used once")
+		t.eq(used.has(row.id), not row.id in replaced, "library model %s" % row.id)
+	t.eq(used.size(), manifest.size() - replaced.size() + 22, "all supplied models are used")
 
 func test_stacking_and_limits() -> void:
 	var three := {}
@@ -210,10 +228,10 @@ func test_order_and_restoration() -> void:
 func test_ak_gating_and_cascade() -> void:
 	var s := ItemStack.create("rifle_ak47")
 	var g := InvGrid.new(20, 20)
-	t.check(_fit(s, "red_dot", g) != "", "no optic without a mount")
+	t.check(_fit(s, "red_dot_micro", g) != "", "no optic without a mount")
 	t.check(_fit(s, "grip_vertical", g) != "", "no grip on a wooden handguard")
 	t.eq(_fit(s, "ak_side_mount", g), "", "the side mount goes on")
-	t.eq(_fit(s, "red_dot", g), "", "and carries a sight")
+	t.eq(_fit(s, "red_dot_micro", g), "", "and carries a sight")
 	t.eq(_fit(s, "ak_handguard_long", g), "", "tactical handguard swaps in")
 	t.check(g.stacks().any(func(p): return p.id == "part_ak_handguard_wood"), "the wood goes to the bag")
 	t.eq(_fit(s, "grip_vertical", g), "", "grip goes on the rail")
@@ -322,6 +340,56 @@ func test_old_saves_keep_their_guns() -> void:
 	t.eq(ItemStack.from_dict(rem).parts.stock.id, "part_bolt_stock_wood", "Model 700 gets its stock")
 	t.eq(ItemStack.from_dict(bag).parts.handguard.id, "part_ak_handguard_wood", "bunker containers are covered")
 
+func test_retired_grips() -> void:
+	var stock := Trading.stock("Gunsmith")
+	for key in ["afg_freedom", "afg_typewriter", "afg_jrc1", "afg_jrc2", "afg_knuckle", "vfg_checkered", "vfg_bubble"]:
+		var id := "part_" + String(key)
+		var replacement := "part_grip_angled" if id.begins_with("part_afg") else "part_grip_vertical"
+		t.check(not ItemDB.has(id) and not id in stock, id + " retired")
+		var saved := {"id": id, "fir": true}
+		var loose := ItemStack.from_dict(saved)
+		t.check(loose.id == replacement and loose.found_in_raid, id + " kept in inventory")
+		var gun := ItemStack.from_dict({"id": "rifle_ak47", "parts": {"under": saved}})
+		t.eq(gun.parts.under.id, replacement, id + " kept on saved build")
+	t.check(ItemDB.has("part_afg_jrc3") and "part_afg_jrc3" in stock, "JRC3 stays available")
+
+func test_magnifier_pair() -> void:
+	var g := InvGrid.new(20, 20)
+	for old in ["part_red_dot", "part_holo_sight"]:
+		var updated := "part_red_dot_micro" if old == "part_red_dot" else "part_holo_compact"
+		t.eq(ItemStack.from_dict({"id": old}).id, updated, "old sight migrates")
+		t.check(updated in Trading.stock("Gunsmith") and not old in Trading.stock("Gunsmith"), "current shop stock")
+	var legacy := ItemStack.from_dict({"id": "rifle_ak47", "parts": {
+		"mount": {"id": "part_ak_side_mount"}, "optic": {"id": "part_magnifier_3x", "fir": true}}})
+	t.check(legacy.parts.magnifier.found_in_raid and legacy.parts.optic.id == "part_red_dot_micro", "legacy pair")
+	for dot in ["red_dot_micro", "holo_compact", "reflex_open"]:
+		var s := _gun("rifle_ak47", ["ak_side_mount"])
+		t.check(_fit(s, "magnifier_3x", g) != "", "no standalone magnifier")
+		t.eq(_fit(s, dot, g), "", "base sight")
+		t.check("magnifier" in WeaponParts.slots(s), "magnifier slot opens")
+		t.eq(_fit(s, "magnifier_3x", g), "", "add magnifier")
+		s = ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+		t.eq(s.parts.optic.id, "part_" + dot, "keeps original optic")
+		t.eq(WeaponParts.zoom_range(s), Vector2(3, 3), "fixed zoom")
+		var m := WeaponModels.build_stack(s)
+		t.check(m.has_node("Part_magnifier/ScopeLens") and m.get_node("Part_magnifier").position.z < m.get_node("Optic").position.z, "separate forward visual")
+		var pw := PlayerWeapons.new()
+		pw.stack = s
+		pw.model = m
+		pw.ads_t = 1.0
+		pw._build_scope_display()
+		t.check(m.has_node("Part_magnifier/ScopeDisplay") and pw.dot_sight(), "paired view retains powered dot")
+		pw.optic_powered = false
+		t.check(not pw.dot_sight(), "magnification does not bypass battery state")
+		pw.free()
+		m.free()
+		t.check(_fit(s, "scope_6x", g) != "", "cannot keep the pair with an incompatible optic")
+		t.eq(WeaponParts.remove(s, "magnifier", [g]), "", "remove magnifier alone")
+		t.eq(WeaponParts.zoom_range(s), Vector2.ONE, "normal dot view")
+		t.eq(_fit(s, "magnifier_3x", g), "", "restore pair")
+		t.eq(WeaponParts.remove(s, "optic", [g]), "", "remove both")
+		t.check(not s.parts.has("magnifier") and not "magnifier" in WeaponParts.slots(s), "no orphan")
+
 ## Every part on every gun that takes it, checked to sit against the weapon and not float off it.
 func test_every_part_sits_on_its_gun() -> void:
 	var fitted := {}
@@ -397,6 +465,8 @@ func _with(gun: String, id: String) -> ItemStack:
 				WeaponParts.remove(s, step.substr(1), [g])
 			else:
 				_fit(s, step, g)
+		if id == "part_magnifier_3x":
+			_fit(s, "red_dot_micro", g)
 		var part := ItemStack.create(id)
 		g.add_auto(part)
 		if WeaponParts.fit(s, part, [g]) == "":

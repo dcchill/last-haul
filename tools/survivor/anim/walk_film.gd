@@ -1,7 +1,7 @@
 extends Node3D
 ## Films the real player body moving in the DPM arena, front and side, one step cycle per strip,
 ## and prints how far the head, chest, hips and weapon wander over the cycle.
-##   godot --path . --position -4000,-4000 res://tools/survivor/anim/walk_film.tscn -- <folder> [walk,sprint,aim,strafe,back,bare]
+##   godot --path . --position -4000,-4000 res://tools/survivor/anim/walk_film.tscn -- <folder> [slow,brisk,walk,sprint,aim,strafe,back,bare]
 
 const COUNT := 8
 const LIMIT := 120.0
@@ -41,7 +41,9 @@ func _ready() -> void:
 func _film(mode: String, folder: String) -> void:
 	var p := _arena.player
 	var i := p.intent_override
-	i.move = {"walk": Vector2(0, -1), "sprint": Vector2(0, -1), "aim": Vector2(0, -1), "strafe": Vector2(1, 0),
+	# Full walk input reaches the jog clip. Sample both walking speeds with analog input.
+	i.move = {"slow": Vector2.UP * 0.95 / p.dpm.cfg.walk_speed, "brisk": Vector2.UP * 2.0 / p.dpm.cfg.walk_speed,
+		"walk": Vector2(0, -1), "sprint": Vector2(0, -1), "aim": Vector2(0, -1), "strafe": Vector2(1, 0),
 		"back": Vector2(0, 1), "bare": Vector2(0, -1)}[mode]
 	if mode == "bare":
 		p.weapons._set_weapon("")

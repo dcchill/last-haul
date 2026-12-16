@@ -76,9 +76,10 @@ func _ready() -> void:
 	_check(left, "V-Sync", "vsync")
 	_options(left, "Frame rate limit", "fps_limit", FPS_LIMITS)
 	_options(left, "Frame rate in background", "fps_background", FPS_BACKGROUND, "Frame rate cap while the game window is not focused.")
-	_check(left, "Show frame rate", "show_fps")
+	_check(left, "Show FPS", "show_fps")
 
 	_header(right, "VIEW")
+	_check(right, "Show FPS", "show_fps")
 	_slider(right, "Field of view", "fov", 65.0, 100.0)
 	_slider(right, "Brightness", "brightness", 0.5, 1.5)
 	_slider(right, "Light flicker", "flicker", 0.0, 1.0)
@@ -178,7 +179,9 @@ func _check(parent: Control, text: String, key: String, tip := "") -> void:
 	var c := CheckBox.new()
 	c.toggled.connect(func(on): Game.set_setting(key, on))
 	_row(parent, text, c, tip)
-	_syncs.append(func(): c.set_pressed_no_signal(bool(Graphics.setting(key))))
+	var refresh := func(): c.set_pressed_no_signal(bool(Graphics.setting(key)))
+	_syncs.append(refresh)
+	c.visibility_changed.connect(refresh)
 
 func _slider(parent: Control, text: String, key: String, lo: float, hi: float, toggle_key := "") -> void:
 	var h := HBoxContainer.new()

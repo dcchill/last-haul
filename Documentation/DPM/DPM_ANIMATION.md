@@ -1,24 +1,46 @@
 # DPM animation
 
-The player pose is solved in code by `scripts/dpm/dpm_body.gd`. It reads `DPMState` and never moves the character. There are no authored animation clips, so every pose is procedural.
+[PlayerAnimator](../../scripts/player/player_animator.gd) blends in-place clips from
+[survivor_clips.glb](../../assets/survivor/anim/survivor_clips.glb).
+[PlayerBody](../../scripts/player/player_body.gd) adapts the pose to the ground and equipment.
+DPM controls displacement. The animation follows the player's actual velocity.
 
-## Pipeline, once per rendered frame
+## Forward movement
 
-1. **Posture.** The current stance and action set eased targets for pelvis height and torso pitch.
-2. **Gait.** The pelvis and legs turn toward travel (up to `hip_turn_max`) while the chest keeps facing the aim. Backward travel turns them the opposite way and the legs backpedal. Speed, direction and climbing rate set step length, cadence and the share of the cycle each foot spends on the ground. Movement begins by lifting the trailing foot. Fast gaits have a flight phase.
-3. **Feet.** Each foot stays locked to its world position and heading during stance and follows the gait cycle through its swing. The landing spot is recomputed during the swing, so steps keep up with starts, stops and reversals. A foot that trails too far steps early. Rays find the real ground and stop the foot short of walls. Moving forward, the foot lands on its heel, flattens, then rolls over the toe.
-4. **Pelvis.** The hips shift over the stance foot, drop on the swing side and turn with the leading leg. They sink, up to `pelvis_drop_max`, to keep planted feet in reach, and ease over stair treads instead of hopping with the capsule. Brief drops between treads still count as walking.
-5. **Torso and head.** The torso leans with speed and `DPMState.lean`, and the shoulders turn against the hips. The chest and head twist toward the camera.
-6. **Limbs.** `DPMIK` solves legs and arms with fixed bone lengths. Free arms swing with the opposite leg. A held weapon follows the steady chest.
+| Speed | Clip | Quaternius source | Metres per cycle |
+| --- | --- | --- | --- |
+| 0.95 m/s | stand_walk | Walk_Loop | 1.28 |
+| 2.0 m/s | stand_brisk | Walk_Loop | 1.72 |
+| 3.4 m/s | stand_run | Jog_Fwd_Loop | 2.30 |
+| 5.6 m/s | stand_sprint | Sprint_Loop | 3.20 |
 
-Leg injuries shorten stance on the hurt leg and reduce its lift, which produces a limp. A crippled left arm hangs instead of supporting the weapon.
+The [builder](../../tools/survivor/anim/build_clips.py) retargets the loops, reduces walking
+foot clearance and running torso twist, and plants the feet for the requested stride.
+Left and right contacts start at phases 0 and 0.5. Keep the GLB and
+[playback table](../../data/player_clips.json) together when rebuilding.
+See the [source credits](../../assets/survivor/anim/LICENSE.txt) for reuse terms.
+
+For a front and side check in the DPM arena, run
+`godot --path . --fixed-fps 60 res://tools/survivor/anim/walk_film.tscn -- <existing-folder> slow,brisk,walk,sprint`.
+The capture mode `walk` uses full forward input, which reaches the 3.4 m/s jog at default settings.
 
 ## First and third person
 
-Head, torso, hips, thighs, arms and the held weapon use render layer 11, which the first-person camera does not draw. They still cast shadows. Shins and boots stay visible, so looking down shows your legs.
+The complete survivor on layer 11 casts shadows and appears in third person.
+For the local first-person camera, [SurvivorModel](../../scripts/art/survivor_model.gd)
+draws the shirt, hips and full legs through the boots on layer 12. This copy uses the
+same materials and bone motion. A separate view skeleton moves the collar behind the
+eye and makes space for the forearms when looking down. The offset fades to zero
+at the knees. The view copy casts no shadows and is excluded from chase and scope views.
 
-The first-person weapon is still the existing viewmodel. `DPMWeapon` adds acceleration lag, turn inertia, weapon-mass response, posture changes and shoulder-injury droop on top of it.
+The local camera draws [the supplied first-person hands](../../assets/survivor/hands/CREDITS.md)
+on layer 2 alongside the viewmodel. The scope camera excludes this layer. The full survivor
+keeps its own skeleton and shadows. Remote and headless players skip the view rig.
 
-## Replacing the body
-
-`SurvivorModel` reads the `joints` dictionary and foot data and drives its skeleton from them. `DPMBody` adopts each model's measured bone lengths, because hip height and arm length differ between outfits. `update_pose()` and the simulation do not depend on it.
+[ViewHands](../../scripts/player/view_hands.gd) follows the player's wrists while empty-handed.
+The arms hang beside the thighs with a small counter-swing during walking and sprinting.
+Looking down reveals the same wrist positions seen in third person. Crawling and traversal
+retain their action poses. Melee requests alternate Punch_R and Punch_L. Both strikes reach
+extension at source frame 12. Playback follows the existing melee windup. With an item
+equipped, the same rig uses the finger pose from that frame and solves both arms against
+the animated hand targets. The rig stays under the camera across equipment changes.

@@ -25,7 +25,19 @@ int8_t SimState::relation(int fa, int fb) const {
 
 bool SimState::hostile(const ScavRecord &r, const Actor &a) const {
 	if (!a.alive || a.id == r.id) return false;
+	if (a.provoked_redline && a.kind == ActorKind::PLAYER && r.faction >= 0 && r.faction == cfg.factions.index("redline")) return true;
 	return relation(r.faction, a.faction) < 0;
+}
+
+float SimState::player_distance(const Vec3 &point) const {
+	float best = 1e9f;
+	for (Id id : players) {
+		auto it = actors.find(id);
+		if (it != actors.end() && it->second.alive && it->second.present) {
+			best = std::min(best, point.dist(it->second.pos));
+		}
+	}
+	return best;
 }
 
 void SimState::push_trace(TraceEntry e) {
@@ -303,7 +315,7 @@ Id Sim::add_actor(ActorKind kind, int faction, uint64_t body) {
 	a.faction = kind == ActorKind::PLAYER ? FACTION_PLAYER : faction;
 	a.body = body;
 	st.actors[a.id] = a;
-	if (kind == ActorKind::PLAYER) st.player = a.id;
+	if (kind == ActorKind::PLAYER) st.players.push_back(a.id);
 	return a.id;
 }
 
@@ -315,7 +327,7 @@ void Sim::remove_actor(Id id) {
 		if (r.action.target == id) r.urgent = true;
 	}
 	st.actors.erase(id);
-	if (st.player == id) st.player = NONE;
+	st.players.erase(std::remove(st.players.begin(), st.players.end(), id), st.players.end());
 }
 
 void Sim::bind_body(Id scav, uint32_t gen, uint64_t body) {

@@ -102,7 +102,7 @@ func set_open(on: bool) -> void:
 	if on:
 		_was_paused = get_tree().paused
 		_was_mouse = Input.mouse_mode
-		get_tree().paused = true
+		get_tree().paused = not Coop.active()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_entry.clear()
 		_entry.grab_focus()

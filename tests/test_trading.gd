@@ -14,7 +14,7 @@ func test_catalog_and_prices() -> void:
 	for vendor in Trading.VENDORS:
 		for id in Trading.VENDORS[vendor]:
 			t.check(seen.has(id), id + " remains available")
-	for pair in [["pistol_p9", "ArmsDealer"], ["part_red_dot", "Gunsmith"], ["maint_clean", "Gunsmith"], ["armor_soft", "ApparelArmor"], ["med_kit", "Medical"], ["case_med", "RandomGoods"], ["food_canned", "FoodWest"], ["drink_water", "FoodEast"], ["ind_wire", "Materials"]]:
+	for pair in [["pistol_p9", "ArmsDealer"], ["part_red_dot_micro", "Gunsmith"], ["maint_clean", "Gunsmith"], ["armor_soft", "ApparelArmor"], ["med_kit", "Medical"], ["case_med", "RandomGoods"], ["food_canned", "FoodWest"], ["drink_water", "FoodEast"], ["ind_wire", "Materials"]]:
 		t.eq(seen[pair[0]], pair[1], "specialist category")
 	t.eq(Trading.quantity("ammo_45"), 30, "ammo bundle")
 	t.eq(Trading.quantity("med_bandage"), 2, "bandage bundle")

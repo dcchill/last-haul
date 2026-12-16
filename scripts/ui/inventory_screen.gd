@@ -74,6 +74,8 @@ func can_open() -> bool:
 	return player.vehicle == null or player.seat_id != "driver" or player.vehicle.speed_kmh() < 0.1
 
 func open(app := "") -> bool:
+	if player and (player.down or player.rescue_scale < 1.0):
+		return false
 	if not can_open() or (player.ui_open and not is_open):
 		return false
 	_init_screen()
@@ -145,6 +147,8 @@ func _target_valid() -> bool:
 	return panel.other_grid == _default_grid() or _reachable(container)
 
 func release_target() -> void:
+	if raid and Coop.world and not Coop.authority() and Coop.world.raid:
+		Coop.world.storage.close()
 	container = null
 	if panel and panel.other_grid != _default_grid():
 		panel.finish_editing()
@@ -238,7 +242,7 @@ func _notification(what: int) -> void:
 		svc.save()
 
 func _input(event: InputEvent) -> void:
-	if not player or player.dead or get_tree().paused:
+	if not player or player.dead or player.down or player.rescue_scale < 1.0 or get_tree().paused:
 		return
 	if radial.visible:
 		if event is InputEventMouseMotion:

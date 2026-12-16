@@ -159,6 +159,9 @@ def plant(t: Track, speed, rate, duty, width=None, lift=1.0, reach=0.997, level=
         gg[n] = gg[0]
         # No part of the sole may dip below the floor in the swing.
         low = np.minimum((ankle + hw)[:, 1], (ankle + bw)[:, 1])
+        # Scale clearance above the lower end of the sole, preserving foot roll.
+        ankle[:, 1] += (lift - 1.0) * np.maximum(low, 0) * (~down)
+        low = np.minimum((ankle + hw)[:, 1], (ankle + bw)[:, 1])
         ankle[:, 1] += np.maximum(0.012 * (~down) * smoothstep(0, 0.2, (phase - duty) / (1 - duty)) * smoothstep(0, 0.2, (1 - phase) / (1 - duty)) - low, 0)
         grounds[side], ankles[side] = gg, ankle
         # Toes stay flat while the heel rises over them, then follow the boot.
