@@ -5,7 +5,7 @@
 Blackwater Everglades is the primary extraction map. Woodlands is deployable for exploration and has no extraction zones. Perimeter, Terminal and Eidolon remain frozen for internal testing. See [production policy](Documentation/EVERGLADES_FIRST.md).
 
 
-Tactical survival-action extraction game about an infected scavenger working abandoned quarantine zones. Built in Godot 4.7.2.
+Last Haul is a tactical survival extraction game built in Godot 4.7.2. In autumn 2036, a former scav starts at the bottom of the Joint Containment Command. The [campaign design](Documentation/Lore/ONE_NATION.md) opens with East or West. The current build introduces the recruit and regional commands in text. [Command selection and branching progression](Documentation/Lore/JCC_INTEGRATION.md#implementation-sequence) remain future work.
 
 ## Historical prototype
 

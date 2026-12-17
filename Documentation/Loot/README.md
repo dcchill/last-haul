@@ -1,12 +1,14 @@
 # Loot and inventory art
 
-Every new or revised item follows the [prop and item wear standard](../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear). Use the lower image in each comparison below as the finish target.
+[JCC standard issue](jcc/README.md) is the [gold standard for armor](../ArtDirection/LAST_HAUL_ART_BIBLE.md#armor-quality-standard). Browse the [26 items](jcc/issue.jpg), [rig stitching](jcc/stitching.jpg), [helmet details](jcc/helmets.jpg) and [worn patrol kit](jcc/patrol_front.jpg). The older gallery counts below describe its original snapshot.
+
+Every new or revised item follows the [prop and item wear standard](../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear). Match JCC finishes for helmets, rigs and armor. For other items use the lower image in the closest comparison below.
 
 [Browse the offline gallery](index.html) · [Per-ID manifest](manifest.json) · [Performance and validation](VALIDATION.md) · [Sources and credits](../../assets/loot/CREDITS.md)
 
-**Surface wear pass** · [Carriers, vests and helmets](wear/gear-pair.jpg) · [Clothing](wear/clothes-pair.jpg) · [Supplies and equipment](wear/goods-pair.jpg) · [Close view](wear/near-pair.jpg) · [Approach](wear/approach-pair.jpg) · [Materials and checks](wear/README.md)
+**Surface wear pass** · [Archived armor comparison](wear/gear-pair.jpg) · [Clothing](wear/clothes-pair.jpg) · [Supplies and equipment](wear/goods-pair.jpg) · [Close view](wear/near-pair.jpg) · [Approach](wear/approach-pair.jpg) · [Materials and checks](wear/README.md)
 
-The registry contains **282 live IDs**, plus **nine retired records** for migration. There are **519 fixed views** including 236 additional finishes and one HD option. The gallery starts on the base objects. Select **All variants** to see the full set, **Turns and pickup** for two more angles and the bunker floor, or a category to compare related items. Open an image for the full sheet at native pixel size. Review notes expand beneath the name. The gallery works from disk.
+The original gallery covers **282 live IDs**, plus **nine retired records** for migration. There are **519 fixed views** including 236 additional finishes and one HD option. The gallery starts on the base objects. Select **All variants** to see the full set, **Turns and pickup** for two more angles and the bunker floor, or a category to compare related items. Open an image for the full sheet at native pixel size. Review notes expand beneath the name. The gallery works from disk.
 
 | Model disposition | IDs | What changed |
 |---|---:|---|
@@ -57,7 +59,7 @@ Follow [the shape and bevel standard](../ArtDirection/GEOMETRY_STANDARDS.md#prop
 
 For rectangular stock, `hard_box('steel', (0, 30, 0), (150, 60, 85))` uses millimetres. Its default chamfer is 8% of the smallest dimension, capped at 1.25 mm. Use `bevel=0` for tight mating faces. The 10% limit on explicit chamfers applies only to this helper. Choose larger radii and multiple bevel segments wherever the reference calls for them. Run [the shape tests](../../tools/loot/test_form.py) with `python -B tools/loot/test_form.py` after changing the helper.
 
-For every addition, refresh the audit before building. Register a studio builder or an imported model so the item has a physical finish. The audit marks generated clothing, armour, rigs and backpacks for front and back sewing maps by category. Imported gear keeps its own UVs. The medical bag and rigid exoframe exceptions live in [the surface rules](../../tools/loot/surfaces.gd). Run `weather.py` after `studio.py` with the same IDs whenever a sewn model changes. Check new prints, folds and edge wear against the references above before publishing.
+For every addition, refresh the audit before building. Register a studio builder or an imported model so the item has a physical finish. The audit marks generated clothing, armour, rigs and backpacks for sewing maps by category. JCC carriers and rigs use [individual fabric patterns](../../tools/loot/jcc_sewing.py). Other generated items use front and back projections. Imported gear keeps its own UVs. The medical bag and rigid exoframe exceptions live in [the surface rules](../../tools/loot/surfaces.gd). Run `weather.py` after `studio.py` with the same IDs whenever a sewn model changes. Check new prints, folds and edge wear against the references above before publishing.
 
 Godot 4.7.2 stable, Python 3.12, NumPy 1.26.4, SciPy 1.15.3 and Pillow 12.1.1 were used. Blender 5.3 was available. The production path uses indexed arrays and Godot's native importer so labels, geometry and LOD generation stay reproducible together. Family sources include [provisions](../../tools/loot/provisions.py), [electronics](../../tools/loot/electrics.py), [gear](../../tools/loot/gear.py), [documents](../../tools/loot/publishing.py), [cases and supplies](../../tools/loot/stores.py) and [workshop](../../tools/loot/workshop.py). Register a new route in [studio.py](../../tools/loot/studio.py) after its gameplay ID exists.
 

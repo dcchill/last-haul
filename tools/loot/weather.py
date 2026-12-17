@@ -235,9 +235,15 @@ def make(keys=()):
         raise ValueError('Refresh the item list with res://tools/loot/review.tscn -- audit')
     for key in keys or sorted(rows):
         if rows[key]['sewn']:
-            sides = [panel(key,z,i) for i,z in enumerate(raster(key))]
-            save(key,np.vstack(sides))
-            print('Sewing map',key,flush=True)
+            cut = key.startswith(('armor_jcc_', 'rig_jcc_'))
+            for part in ([key,key+'_bare'] if cut else [key]):
+                if cut:
+                    from jcc_sewing import bake
+                    save(part,bake(part))
+                else:
+                    sides = [panel(part,z,i) for i,z in enumerate(raster(part))]
+                    save(part,np.vstack(sides))
+                print('Sewing map',part,flush=True)
 
 
 if __name__=='__main__':

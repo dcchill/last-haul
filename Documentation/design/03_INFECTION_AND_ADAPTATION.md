@@ -4,7 +4,7 @@
 
 ## Design purpose
 
-The player is infected. This creates a continuing medical and biological decision, not a conventional countdown to inevitable death. Infection persists between raids, influences the player's capabilities and medical planning, and can be managed through suppression or deliberately developed through adaptation. Neither approach should dominate every situation.
+The [campaign](../Lore/ONE_NATION.md#reyess-decision) follows a recruit who survives HELIX with their intellect intact and develops abilities. The [current HELIX system](../HELIX/README.md) already tracks a starting condition. A medical value alone cannot tell Reyes or a patrol what the player has survived. Infection creates a continuing medical and biological decision. Infection persists between raids, influences the player's capabilities and medical planning, and can be managed through suppression or deliberately developed through adaptation. Neither approach should dominate every situation.
 
 ## Suppression and adaptation
 

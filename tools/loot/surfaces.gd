@@ -3,9 +3,10 @@ extends RefCounted
 ## Imported fitted gear carries its own UVs. The two exoframe parts occupy
 ## clothing slots but are rigid. The medical bag is sewn like the backpacks.
 static func sewn(id: String, category: String) -> bool:
-	if ItemModels.GLB_MODELS.has(id) or id in ["eframe_stabilizer","eframe_mobility"]:
+	if ItemModels.GLB_MODELS.has(id) or id in ["eframe_stabilizer","eframe_mobility","jcc_r4","jcc_g2"]:
 		return false
-	return category in ["clothing","armor","rig","backpack"] or id=="med_kit"
+	return category in ["clothing","armor","rig","backpack"] or id in [
+		"med_kit","med_jcc_mk3","med_jcc_tq1","jcc_pouches","jcc_s2"]
 
 static func check(model: Node3D, id: String, expect: Callable) -> void:
 	var category: String = ItemDB.get_def(id).category
@@ -30,6 +31,6 @@ static func check(model: Node3D, id: String, expect: Callable) -> void:
 					and chart != null and chart.resource_path == "res://assets/loot/wear/"+id+".png"
 					and chart.get_height()==2*chart.get_width())
 	if needs_sewing:
-		expect.call(stitched,id+" missing front/back sewing map. Run the loot audit, studio and weather.py, then reimport.")
+		expect.call(stitched,id+" missing sewing map. Run the loot audit, studio and weather.py, then reimport.")
 	if category not in ["weapon","part"]:
 		expect.call(found,id+" missing wear material")

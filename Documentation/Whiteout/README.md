@@ -2,6 +2,8 @@
 
 [The Overseer and FIELD OS radio](Overseer.md) covers the B03 deployment, confirmed encounter decisions, controls, receiver contract and validation.
 
+Western Command seeks classified adaptation records at Borealis. Expeditions do not establish permanent occupation. The [current recovery claims](../Lore/EVIDENCE_MATRIX.md#reading-the-records-in-2036) leave the Overseer, the extraction-gated archive and the mountain's geography intact.
+
 [Original production brief](Specification.md) · [Integration audit](Audit.md) · [Art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) · [Station 07](../Woodlands/station07/README.md) · [Acceptance checklist](../AssetProduction/QUALITY_CHECKLIST.md)
 
 [Current routes and slopes](Footways.md) · [Original terrain atlas](Atlas.html) · [Site selection and performance](Terrain.md) · [Schedule and floor programmes](Schedule.md) · [Floor register](Floors.html) · [Structure and access](Access.md) · [Asset manifest](Assets.md)

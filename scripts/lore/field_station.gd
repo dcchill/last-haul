@@ -15,6 +15,10 @@ func build(key: String, entries: Array) -> void:
 	name = "Evidence_" + key
 	records = entries
 	for entry in entries:
+		# A local receiver can carry an existing archival loop. It still belongs
+		# to the originating site and isn't copied with the posted documents.
+		if entry.has("broadcast") and Evidence.voiced(entry.broadcast):
+			radio_ids.append(entry.broadcast)
 		if entry.kind == "document" and record_id == "":
 			record_id = entry.id
 		elif entry.kind == "radio":

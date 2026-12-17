@@ -85,3 +85,34 @@ func test_terrain_builds_road_collision() -> void:
 	t.check(found, "the tile under a road carries road collision")
 	root.free()
 	terrain.free()
+
+func test_road_surfaces_follow_the_graded_grid() -> void:
+	var terrain := DemTerrain.new()
+	terrain.load_data()
+	var net := RoadNetwork.load_default()
+	# Paved bend with duplicate survey traces, and a sloping gravel junction.
+	for sample in [[26, 145], [16, 15]]:
+		var road: Dictionary = net.roads[sample[0]]
+		var p: Vector3 = road.pts[sample[1]]
+		var tile := terrain._make_solid(terrain._solid_key(p))
+		var body := tile.get_node("Road_" + road.cls) as StaticBody3D
+		var lift := DemTerrain.PAVED_LIFT if road.cls == "main" else DemTerrain.ROAD_LIFT
+		var shape := body.get_child(0).shape as ConcavePolygonShape3D
+		var faces := shape.get_faces()
+		var matched := false
+		for child in tile.get_children():
+			if child is MeshInstance3D and child.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] == faces:
+				matched = child.transform == Transform3D.IDENTITY
+		t.check(matched, "visible surface matches collision on " + road.cls)
+		var worst := 0.0
+		for i in range(0, faces.size(), 3):
+			var center := (faces[i] + faces[i+1] + faces[i+2]) / 3.0
+			for local in [faces[i], faces[i+1], faces[i+2], center]:
+				var point: Vector3 = tile.position + local
+				var gap := point.y - terrain.height_at(point.x, point.z)
+				worst = maxf(worst, absf(gap - lift))
+		t.check(lift < 0.01 and worst < 0.001, "road follows terrain throughout each face on " + road.cls)
+		if road.cls == "main":
+			t.check(absf(terrain.height_at(p.x, p.z) - p.y) < 0.25, "no trench under the through road")
+		tile.free()
+	terrain.free()

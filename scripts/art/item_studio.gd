@@ -27,6 +27,16 @@ static func light(vp: SubViewport) -> void:
 		vp.add_child(lamp)
 
 static func pose(stack: ItemStack, bounds: Vector3) -> Vector3:
+	if stack.id.begins_with("helmet_jcc_"):
+		return Vector3(.14, .91, 0)
+	if ItemModels.is_issue_gear(stack.id):
+		return Vector3(.095, -.23, 0)
+	if stack.id in ["jcc_tablet","jcc_r7","med_jcc_tq1","jcc_a3","jcc_s2"]:
+		return Vector3(.10, -.17, 0)
+	if stack.id == "jcc_gpn14":
+		return Vector3(.32, -.65, 0)
+	if stack.id == "jcc_g2":
+		return Vector3(.18, -.28, 0)
 	if stack.id == "salvage_industrial_motherboard":
 		return Vector3(-.94, PI - .23, 0)
 	if stack.id == "salvage_optical_drive":

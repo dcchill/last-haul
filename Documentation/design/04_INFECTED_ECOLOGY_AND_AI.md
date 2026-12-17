@@ -39,7 +39,7 @@ These are system opportunities, not mandatory universal reactions. Bound propaga
 
 ## Human factions and encounter design
 
-Human survivors should have readable motivations and tactical behavior. Their faction identity, relationships, communication, resource use and willingness to fight are **UNDECIDED**. Avoid treating them as uniform target dummies. Cross-faction encounters should follow zone context and can create opportunities for stealth, rerouting or third-party pressure.
+Human survivors should have readable motivations and tactical behavior. Use [JCC and Redline dispositions](../Lore/JCC_AND_REDLINE.md#opening-relations) for institutional relationships. Actual engagement depends on perception, circumstances and available resources. Independent scavs vary. The [implementation sequence](../Lore/JCC_INTEGRATION.md#implementation-sequence) covers existing alert logic. Avoid treating them as uniform target dummies. Cross-faction encounters should follow zone context and can create opportunities for stealth, rerouting or third-party pressure.
 
 Encounter spaces need readable cover, flank routes, escape options and landmarks. Give players opportunities to observe and decide before contact when the fiction permits. Avoid relying only on scripted ambushes.
 

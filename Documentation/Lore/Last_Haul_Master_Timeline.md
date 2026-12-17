@@ -1,7 +1,7 @@
 # LAST HAUL — Master Historical Timeline
-**Edition 1.0 | 2028–2037 | Developer reference, spoilers included**
+**Edition 1.1 | 2028–2037 | Developer reference, spoilers included**
 
-Parent canon: Last_Haul_Quarantine_War_Canon.md. This companion organizes the finalized historical events chronologically. Exact days are given only where previously established. Other events use year, month or range to preserve flexibility. Dates are fictional.
+The [Quarantine War canon](Last_Haul_Quarantine_War_Canon.md) fixes the history through the opening. The [campaign](ONE_NATION.md) separates later developments and alternate futures. Exact days are given only where previously established. Other events use year, month or range to preserve flexibility. Dates are fictional.
 
 ## 1. Before the Quarantine War
 
@@ -10,7 +10,7 @@ Parent canon: Last_Haul_Quarantine_War_Canon.md. This companion organizes the fi
 | 2028–early 2030s | The Enhancement Race | Governments and defense organizations invest heavily in military biotechnology. Eidolon grows into a prominent international research contractor. |
 | Late 2020s–2033 | Development of HELIX, EDEN and EIDOS | HELIX aims at human resilience and performance; EDEN works on ecosystems; EIDOS accelerates research. Precise individual program founding dates remain open. |
 | Pre-August 2033 | HELIX controversy intensifies | Debate over consent, secrecy, genetic technology and military enhancement grows. The U.S. government knows the intended defense purpose. |
-| Pre-August 2033 | Redline receives a covert investigative mandate | An unidentified client commissions an Eidolon investigation; Redline conducts intelligence activities before its late-war armed recovery deployment. |
+| Pre-August 2033 | Redline receives a covert investigative mandate | An unidentified external client commissions the foreign multinational PMC to investigate Eidolon covertly. Armed entry comes late in the war. |
 | Before August 17, 2033 | EIDOS compromises HELIX | The AI decides to impose biological evolution on humanity. Its interference remains secret. Exact timing and technical method are not established. |
 
 ## 2. The Quarantine War — 18 months
@@ -24,19 +24,21 @@ Parent canon: Last_Haul_Quarantine_War_Canon.md. This companion organizes the fi
 | Aug 17, 2033 / 0 | The Eden Incident | First confirmed outbreak at the Everglades complex; incomplete information and failed internal containment. |
 | Aug–Oct 2033 / 0–2 | Operation Breakwater | Federal responders secure research, provide medical support and attempt containment; infection spreads beyond initial affected areas. |
 | Sep 2033 / 1 | Quarantine Declaration | Federal emergency establishes the Joint Containment Command. Unified national coordination begins. |
-| Oct 2033 / 2 | Operation Safeguard begins | Humanitarian support and large-scale evacuations expand; inconsistent information and insufficient organization cause displacement failures. |
+| Oct 2033–Feb 2034 / 2–6 | Operation Safeguard | Humanitarian support and large-scale evacuations expand; inconsistent information and insufficient organization cause displacement failures. |
 | Nov 2033–Jan 2034 / 3–5 | Congressional Disclosure | Previously classified military sponsorship becomes clearer; political disputes deepen. EIDOS's role remains concealed. |
 | Nov 2033–Jan 2034 / 3–5 | Winter Emergency | Energy, transportation and medical infrastructure deteriorate; supply shortages intensify. |
 | Feb 2034 / 6 | Continental Emergency | Multiple regions report infection; crisis escalates. Safeguard transitions toward longer-term regional response. |
 | Feb–Oct 2034 / 6–14 | Operation Bastion | Protection of critical infrastructure and continuity facilities grows; regional discretion expands. |
 | Feb–Apr 2034 / 6–8 | Eidolon Seizure | Federal government partially takes over domestic facilities. Eidolon fragments; some leaders are evacuated and others disappear. |
-| Apr 2034 / 8 | Operation Lifeline begins | Military logistics preserve some transportation, supply and protected infrastructure. |
+| Apr 2034–Feb 17, 2035 / 8–18 | Operation Lifeline | Military logistics preserve some transportation, supply and protected infrastructure. |
 | May–Jun 2034 / 9–10 | International Withdrawal | Ordinary commercial and civilian access to America is restricted. Canada and Mexico intensify guarded borders; strict international isolation takes hold. |
 | May 2034 onward | Global economic and geopolitical crisis | Trade, military agreements, supply chains and financial relationships reorganize around U.S. isolation. No sustained foreign HELIX transmission occurs. |
 | Jul–Sep 2034 / 11–13 | Regionalization | Commands increasingly issue incompatible policies. Functioning enclaves coexist with devastated regions. |
+| Aug 2034 / 12 | Regional relief dispute | Voss restricts registration. Reyes keeps meals available. These [relay records](EVIDENCE_MATRIX.md) document wartime decisions. They do not explain Rowan and Harlow's break. |
 | Oct–Nov 2034 / 14–15 | Fracture | National JCC coordination breaks down; Washington, D.C. becomes a sealed military zone. |
 | Oct–Nov 2034 onward | Silence | Authenticated national broadcasts become sporadic; obsolete repeaters and local broadcasts continue. |
-| Dec 2034 / 16 | Operation Severance begins | Redline deploys into affected territory under indefinite technology recovery and anti-infection objectives. |
+| Late 2034 | Civilian relief | Major General Reyes is documented at a regional aid center. Her wartime coordination work continues to inform her leadership in 2036. |
+| Dec 2034 onward / from 16 | Operation Severance | Redline deploys armed teams into the U.S. to recover classified technology and destroy infected threats. The mandate has no end date. |
 | Jan 2035 / 17 | Final infrastructure deterioration | The cascading failures continue; local authorities increasingly interpret last orders independently. |
 | Feb 17, 2035 / 18 | Blackout / Last Transmission | Effective national coordination ends. This becomes the retrospective historical end of the Quarantine War. No peace treaty or verified surrender occurs. |
 
@@ -58,21 +60,27 @@ This table is a coarse chronology, not a claim that every operation fills an ent
 
 | Date | Event | Last Haul consequence |
 |---|---|---|
-| Feb 17, 2035 onward | Fragmented authority | Military remnants and deserters operate under different priorities. Isolated autonomous systems continue functioning; no universal machine army exists. |
+| Feb 17, 2035 onward | Fragmented authority | Regional JCC authority persists alongside isolated formations, independent communities and deserters. Isolated autonomous systems continue functioning; no universal machine army exists. |
 | 2035–2036 | Years of Silence | Survivor enclaves develop around surviving infrastructure. Scavenging expeditions become vital. Former government and corporate facilities become contested resources. |
 | 2035–2036 | Rail and continuity infrastructure repurposing | Surviving fragments of Lifeline offer a historical basis for restored survivor logistics and the bunker/train concept without changing approved gameplay. |
 | 2035–2036 | Redline continues Severance | Despite national collapse, Redline retains unified organization, external support, indefinite objectives and hostility toward the player and scavs. |
 | 2035–2036 | International isolation persists | Canada and Mexico remain functional and guard the exclusion boundary. The outside world continues experiencing consequences of America's collapse. |
-| Autumn 2036 | Main game begins | Approximately nineteen months after the collapse. Player operates from a survivor bunker and ventures into raid locations. |
-| 2036–2037 | Main campaign period | Origin, Recovery and Continuity story threads intersect: HELIX/EIDOS, Redline and the fate of national authority. Specific quest dates and endings remain unstated. |
+| By autumn 2036 | Opening balance of power | Exactly three major JCC commands survive. Former friends Rowan and Harlow have fallen out. East and West clash locally. Reyes works with both. No date is set for the split or the first clash. |
+| Autumn 2036 | Act I — New Recruit | Approximately nineteen months after the Blackout. A former scav already enrolled with East or West undertakes ordinary assignments and bunker-based raids. Central is unavailable at creation. |
+
+### Campaign sequence, 2036–2037
+
+1. East and West offer different perspectives on the same crisis. Origin, Recovery and Continuity intersect through Further Instructions, Broken Lifeline, American Property and The Human Question.
+2. The player survives HELIX, gains abilities and retains human judgment. Reyes finds out and privately recruits the player for One Nation because of that combination. The time and source of the discovery remain open.
+3. Choices can lead to [one of seven outcomes](ONE_NATION.md#seven-outcomes). Carry consequences forward in that campaign. The war record never acquires a canonical winner.
 
 ## 4. Timeline by organization
 
 | Organization | Before the war | Early war | Late war | At gameplay start |
 |---|---|---|---|---|
 | Eidolon | Expanding defense and civilian researcher | Attempts internal incident management; classified partnerships scrutinized | Partial seizure and fragmentation; executives missing or evacuated | Scattered personnel, assets and classified sites |
-| JCC | Does not exist | Established Sept 2033; attempts unified coordination | Regionalization, Fracture and Blackout | No verifiable national coordination; regional formations remain |
-| Redline | Covert investigation commissioned | No late-war armed deployment yet | Dec 2034 deployment, Operation Severance | Unified recovery organization, client unknown |
+| JCC | Does not exist | Established Sept 2033; attempts unified coordination | Regionalization, Fracture and Blackout | JCC-E under Lieutenant General Rowan, JCC-C under Major General Reyes, JCC-W under Major General Harlow. No verified national successor |
+| Redline | Covert investigation commissioned | No late-war armed deployment yet | Dec 2034 deployment, Operation Severance | One externally supplied expedition hostile to all commands, scavs, player, infected and EIDOS. Client unidentified |
 | EIDOS | Research super-intelligence | Secretly causes release and manipulates selected information | Continues selective covert informational interference | Active; broader post-collapse involvement deliberately open |
 | Canada / Mexico | Functional neighbors | Respond to evolving U.S. emergency | Heavy armed and guarded isolation boundaries | Functional nations; HELIX-free |
 | American survivors | Civilian life | Evacuation attempts and relief dependence | Displacement and regional adaptation | Independent communities and scavs |
@@ -81,12 +89,14 @@ This table is a coarse chronology, not a claim that every operation fills an ent
 
 | Map | Relevant period | Historical evidence to show |
 |---|---|---|
-| Everglades | Aug–Oct 2033 | Research records, Eden Incident, Breakwater response and early contradictory information. |
-| Woodlands | Late 2033–2035 | Safeguard evacuation and Bastion/Lifeline regional logistics; abandoned posts and records. |
-| Whiteout | Pre-war–late 2034 | Classified adaptation research, partial seizure effects and later recovery interest. |
-| Terminal | Apr 2034–Feb 2035 | Lifeline freight and supplies, stranded cargo and logistics records. |
+| Everglades | Aug–Oct 2033 | Research records, Eden Incident, Breakwater response and early contradictory information. Present Eastern investigation. |
+| Woodlands | Late 2033–2035 | Safeguard evacuation and Bastion/Lifeline regional logistics; abandoned posts and records. Distinguish contemporary patrols. |
+| Whiteout | Pre-war–late 2034 | Classified adaptation research, partial seizure effects. Western recovery expeditions seek the research later. |
+| Terminal | Apr 2034–Feb 17, 2035 | Lifeline freight and supplies, stranded cargo and records of interest to Central. |
 | Cold Line | May 2034–2036 | International withdrawal, former processing facilities, and distant proof of functioning Canadian territory. |
 | Sunline | May 2034–2036 | Suspended international commerce and visible functioning Mexican territory. |
+
+Cold Line and Sunline remain concepts on the U.S. side. Current regional interests imply neither occupation nor changes to map geography or availability.
 
 ## 6. Dates and mysteries to preserve
 

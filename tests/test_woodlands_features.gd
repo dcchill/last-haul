@@ -150,7 +150,8 @@ func test_station_footpath_and_survey_network() -> void:
 		if marker:
 			t.check(marker.position.distance_to(ins.pos)>5.0, "clear player start at "+ins.id)
 	var p := raid.player
-	var door := DemTerrain.OFFICE+Vector3(-1.43,0.18,-4.9)
+	var door := DemTerrain.OFFICE+Vector3(-1.43,0,-4.9)
+	door.y = zone.terrain.height_at(door.x,door.z)+0.18
 	zone.terrain._ensure_solid(door,1,100)
 	p.global_position = door
 	p._yaw = PI
@@ -158,6 +159,7 @@ func test_station_footpath_and_survey_network() -> void:
 	for frame in 16:
 		await t.get_tree().physics_frame
 	t.check(p.is_on_floor(),"solid road at approach")
+	t.check(absf(p.position.y-zone.terrain.height_at(door.x,door.z))<0.02,"approach follows graded terrain")
 	p.intent_override.move = Vector2(0,-1)
 	for frame in 180:
 		await t.get_tree().physics_frame
@@ -244,6 +246,7 @@ func test_valley_routes_and_chart() -> void:
 		t.check(not zone.bounds.grow(-1).has_point(point) and zone.bounds.grow(1).has_point(point),"wall on chart edge")
 	var p := raid.player
 	p.intent_override = DPMIntent.new()
+	await _check_school(zone,p)
 	var keys := ["Eidolon bunker","Relay Station","Industrial Sawmill","Quarantine Zone","Small Town"]
 	var marks := [Vector2(254,715),Vector2(282,982),Vector2(556,782),Vector2(693,740),Vector2(800,685)]
 	for i in keys.size():
@@ -313,6 +316,103 @@ func test_valley_routes_and_chart() -> void:
 		t.check(clear,"dry lane clear of trunks from "+str(pts[0]))
 		t.check(steepest<0.55,"grade from %s is %.2f" % [pts[0],steepest])
 	raid.free()
+
+func _check_school(zone: ZoneWoodlands,p: Player) -> void:
+	const Layout := preload("res://scripts/world/terrain/school/layout.gd")
+	var lot := zone.get_node("Valley/"+Layout.NAME) as Node3D
+	zone.terrain._ensure_solid(lot.position,1,100)
+	var routes := [[Vector2(0,14.5),Vector2(0,7.8)], [Vector2(-31,0),Vector2(-26,0)], [Vector2(29,0),Vector2(24,0)]]
+	for room in Layout.NORTH+Layout.SOUTH:
+		for x in room[3]:
+			routes.append([Vector2(x,0),Vector2(x,signf(room[2])*2.55)])
+	for route in routes:
+		var start: Vector2 = route[0]
+		var end: Vector2 = route[1]
+		var direction := start.direction_to(end)
+		p.global_position = lot.to_global(Vector3(start.x,0.21,start.y))
+		p.velocity = Vector3.ZERO
+		p.intent_override.move = Vector2.ZERO
+		p._yaw = atan2(-direction.x,-direction.y)
+		for frame in 20:
+			await t.get_tree().physics_frame
+		p.intent_override.move = Vector2(0,-1)
+		for frame in 225:
+			await t.get_tree().physics_frame
+			var at := lot.to_local(p.position)
+			if (Vector2(at.x,at.z)-end).dot(direction)>=0:
+				break
+		p.intent_override.move = Vector2.ZERO
+		for frame in 8:
+			await t.get_tree().physics_frame
+		var reached := lot.to_local(p.position)
+		zone.update_visited(p.position)
+		t.check(p.is_on_floor() and absf(reached.y)<0.05 and zone.current_building>=0 and
+			Vector2(reached.x,reached.z).distance_to(end)<0.6,"school door "+str(end)+" reached "+str(reached))
+	_school_services(zone,p,lot)
+	# Verify both wheel paths and the middle seam from the turnoff to the lot.
+	var drive := Layout.driveway()
+	var space := zone.get_world_3d().direct_space_state
+	for offset in [-2.8,0.0,2.8]:
+		var continuous := true
+		for metre in range(4,ceili(drive.get_baked_length())):
+			var tangent := drive.sample_baked(metre+0.2)-drive.sample_baked(metre-0.2)
+			var pt: Vector2 = drive.sample_baked(metre)+tangent.normalized().orthogonal()*offset
+			var origin := Vector3(pt.x,lot.position.y+1,pt.y)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin,origin+Vector3.DOWN*3,1))
+			if hit.is_empty() or hit.collider.get_parent()!=lot.get_node("ConcreteDrive"):
+				continuous = false
+				t.check(false,"missing concrete at "+str(pt))
+				break
+		t.check(continuous,"school road across offset "+str(offset))
+
+func _school_services(zone: ZoneWoodlands,p: Player,lot: Node3D) -> void:
+	const Layout := preload("res://scripts/world/terrain/school/layout.gd")
+	const Watch := preload("res://scripts/world/terrain/school/watch.gd")
+	const Records := preload("res://scripts/lore/evidence.gd")
+	var service := preload("res://scripts/field_os/service.gd").new()
+	p.global_position = lot.to_global(Vector3(-2.07,0,7.46))
+	zone.update_visited(p.position)
+	service.setup(p,zone.get_parent(),null)
+	t.check(lot.has_node("EastWatch") and lot.get_meta("faction")==Layout.FACTION,"occupied Eastern post")
+	t.eq(service.station,lot.get_node("VisitorTerminal"),"reception link")
+	lot.set_local_power(false)
+	t.check(not service.station.live() and not lot.materials.bulb.emission_enabled,"local generator disconnect")
+	lot.set_local_power(true)
+	t.check(service.station.live() and lot.materials.bulb.emission_enabled,"local generator restart")
+	var id := "plan/"+Layout.ID
+	t.eq(service.request(id),"","read plan")
+	service.tick(4.0)
+	t.check(service.chart.plans.has(id) and ResourceLoader.exists(Layout.PLAN.path),"floor plan stored")
+	t.check(service.chart.pois.has(Layout.NAME),"discovered on approach")
+	t.check(service.providers.quests.visible_assignments().is_empty(),"no assignment before reading the roster")
+	var space := zone.get_world_3d().direct_space_state
+	for key in ["school_desk","school_aid","school_clinic"]:
+		var station = zone.get_node("FieldRecords/Evidence_"+key)
+		var spot: Vector3 = station.to_global(Vector3(0,1.6,1.32))
+		var query := PhysicsRayQueryParameters3D.create(spot,station.to_global(Vector3(0,0.79,0)),81)
+		query.collide_with_areas = true
+		var hit := space.intersect_ray(query)
+		t.check(not hit.is_empty() and p._resolve_interactable(hit.collider)==station,"reach "+key)
+		t.check(Records.copy(station.records),"reader copy "+key)
+		t.check(station.radio_ids.size()==1 and not station.radio_ids[0] in Records.discovered(),"no automatic radio credit")
+		var tasks: Array = service.providers.quests.visible_assignments()
+		t.eq(tasks[0].state if tasks.size()==1 else "Missing","Filed" if key=="school_clinic" else "Open","orientation "+key)
+	t.eq(Records.discovered().size(),6,"six visitor records")
+	# Sweep the full height of an adult along each authored station route.
+	var query := PhysicsShapeQueryParameters3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.height = 1.76
+	shape.radius = 0.293
+	query.shape = shape
+	query.collision_mask = 1
+	for post in Watch.POSTS:
+		var clear := true
+		for i in 35:
+			query.transform.origin = lot.to_global(post[2].lerp(post[3],i/34.0)+Vector3.UP*0.94)
+			if not space.intersect_shape(query,1).is_empty():
+				clear = false
+				break
+		t.check(clear,"watch route "+post[0]+" at "+str(lot.to_local(query.transform.origin)))
 
 func _walk(p,lot,target: float,height: float) -> void:
 	for i in 18:

@@ -12,7 +12,7 @@ The existing portable radio, notice board and Station 07 furniture informed the 
 
 ## Identity and condition
 
-* JCC uses a navy letterhead with three overlapping roofs. The emergency desk preserves the original print. The regional relay hangs two incompatible amendments side by side.
+* The wartime emergency forms retain a navy letterhead with three overlapping roofs. Treat it as form artwork. The [common JCC insignia](../../../Documentation/Lore/JCC_AND_REDLINE.md#personnel-and-insignia) is the Federal Shield. The regional relay hangs two incompatible amendments side by side.
 * Lifeline uses ochre rail lines, heavy freight lettering and angled registration marks. Six mill cases carry only the first red booking stroke. Empty sleeves and intact black seals connect the bunker workbench to the rail stores.
 * Eidolon uses dark teal, a nested leaf, precise labels and uncoated paper. The visitor desk retains the egret count card. The nursery trolley carries metal batch tags. The cable desk retains the site owner's sign beneath the later relief paperwork.
 * Redline uses oxide red, a clipped angular wordmark and a separate locking seal. The transfer case has guarded latches and clean control glass.

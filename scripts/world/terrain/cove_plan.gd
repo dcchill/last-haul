@@ -69,6 +69,8 @@ func build(zone: ZoneWoodlands) -> void:
 		var label: String = "Covered Market" if spec[0]=="Small Town" else spec[0]
 		zone.bld(label,Rect2(p-size,size*2))
 	_outbuildings(zone,root,materials)
+	zone.school = preload("res://scripts/world/terrain/school/layout.gd").register(zone,root,materials,
+		preload("res://scripts/world/terrain/school/campus.gd"))
 
 const CROSSING := preload("res://scripts/world/terrain/cove_crossings.gd")
 const HOUSE := preload("res://scripts/world/terrain/cove_building.gd")

@@ -1775,6 +1775,436 @@
         "coverage": 0.3
       }
     },
+    "helmet_jcc_h7": {
+      "name": "JCC H-7 Combat Helmet",
+      "short": "H-7",
+      "category": "helmet",
+      "w": 2,
+      "h": 2,
+      "weight": 1.3,
+      "value": 2600,
+      "rarity": "rare",
+      "desc": "Standard issue. The paint has worn smooth where the chin straps meet the rim.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.65,
+        "pen_rating": 32,
+        "pierced_reduction": 0.35,
+        "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.65,
+        "water_resistance": 0.4,
+        "retention": 0.2,
+        "coverage": 0.3
+      }
+    },
+    "helmet_jcc_h7e": {
+      "name": "JCC H-7E Modular Helmet",
+      "short": "H-7E",
+      "category": "helmet",
+      "w": 2,
+      "h": 2,
+      "weight": 1.9,
+      "value": 3100,
+      "rarity": "rare",
+      "desc": "A boom mic and a folded set of optics ride on the H-7 shell. The battery compartment is empty.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.65,
+        "pen_rating": 32,
+        "pierced_reduction": 0.35,
+        "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.65,
+        "water_resistance": 0.4,
+        "retention": 0.2,
+        "coverage": 0.3
+      }
+    },
+    "helmet_jcc_h9": {
+      "name": "JCC H-9 Heavy Helmet",
+      "short": "H-9",
+      "category": "helmet",
+      "w": 2,
+      "h": 2,
+      "weight": 2.2,
+      "value": 3500,
+      "rarity": "rare",
+      "desc": "A wraparound visor and an armored jaw guard lock into the side rails. Scratches follow the arc of the hinges.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.65,
+        "pen_rating": 32,
+        "pierced_reduction": 0.35,
+        "durability": 140
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.65,
+        "water_resistance": 0.4,
+        "retention": 0.2,
+        "coverage": 0.3
+      }
+    },
+    "armor_jcc_pc2": {
+      "name": "JCC PC-2 Carrier",
+      "short": "PC-2",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 6.2,
+      "value": 2300,
+      "rarity": "rare",
+      "desc": "Lightweight plate bags joined by narrow shoulder straps. The front panel takes three magazines.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.5,
+        "durability": 100
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.45
+      }
+    },
+    "armor_jcc_pc3": {
+      "name": "JCC PC-3 Operator",
+      "short": "PC-3",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 7.5,
+      "value": 2800,
+      "rarity": "rare",
+      "desc": "The standard patrol carrier. A subdued JCC patch sits above the magazine pouches.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.5,
+        "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.45
+      }
+    },
+    "armor_jcc_pc4": {
+      "name": "JCC PC-4 Assault",
+      "short": "PC-4",
+      "category": "armor",
+      "w": 3,
+      "h": 3,
+      "weight": 8.6,
+      "value": 3200,
+      "rarity": "rare",
+      "desc": "Extra protection at the neck and shoulders makes this the heaviest carrier in the stores.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.5,
+        "durability": 140
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.45
+      }
+    },
+    "jcc_a3": {
+      "name": "JCC A-3 Plate",
+      "short": "A-3",
+      "category": "industrial",
+      "w": 2,
+      "h": 2,
+      "weight": 2.6,
+      "value": 800,
+      "rarity": "rare",
+      "desc": "A spare hard plate with the upper corners cut back for shoulder clearance. A faint issue stamp survives on the face."
+    },
+    "jcc_s2": {
+      "name": "JCC S-2 Soft Armor Insert",
+      "short": "S-2",
+      "category": "industrial",
+      "w": 2,
+      "h": 2,
+      "weight": 0.75,
+      "value": 380,
+      "rarity": "uncommon",
+      "desc": "Flexible spare panel. The outer sleeve has a diagonal weave and a closely bound edge."
+    },
+    "rig_jcc_cr1": {
+      "name": "JCC CR-1 Recon Rig",
+      "short": "CR-1",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 0.9,
+      "value": 600,
+      "rarity": "common",
+      "desc": "Two slim pouches on an open harness. The narrow profile leaves room to crawl.",
+      "container": {
+        "w": 4,
+        "h": 2
+      }
+    },
+    "rig_jcc_cr2": {
+      "name": "JCC CR-2 Field Rig",
+      "short": "CR-2",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 1.3,
+      "value": 1100,
+      "rarity": "uncommon",
+      "desc": "Flapped ammunition pockets and side pouches keep supplies close to hand.",
+      "container": {
+        "w": 5,
+        "h": 2
+      }
+    },
+    "rig_jcc_cr3": {
+      "name": "JCC CR-3 Support Rig",
+      "short": "CR-3",
+      "category": "rig",
+      "w": 3,
+      "h": 2,
+      "weight": 1.6,
+      "value": 1350,
+      "rarity": "uncommon",
+      "desc": "A wider harness carries extra magazines and a marked first-aid pouch.",
+      "container": {
+        "w": 6,
+        "h": 2
+      }
+    },
+    "bag_jcc_bp1": {
+      "name": "JCC BP-1 Daypack",
+      "short": "BP-1",
+      "category": "backpack",
+      "w": 3,
+      "h": 3,
+      "weight": 0.85,
+      "value": 560,
+      "rarity": "uncommon",
+      "desc": "A compact pack for short runs. The front pocket bears a color Federal Shield.",
+      "container": {
+        "w": 4,
+        "h": 4
+      }
+    },
+    "bag_jcc_bp2": {
+      "name": "JCC BP-2 Patrol Pack",
+      "short": "BP-2",
+      "category": "backpack",
+      "w": 4,
+      "h": 4,
+      "weight": 1.4,
+      "value": 950,
+      "rarity": "uncommon",
+      "desc": "Webbing runs the length of the front pocket. Reinforced side straps keep the load from shifting.",
+      "container": {
+        "w": 5,
+        "h": 5
+      }
+    },
+    "bag_jcc_bp3": {
+      "name": "JCC BP-3 Field Pack",
+      "short": "BP-3",
+      "category": "backpack",
+      "w": 4,
+      "h": 5,
+      "weight": 2,
+      "value": 1600,
+      "rarity": "rare",
+      "desc": "Tall field pack with a reinforced base. Long straps draw the top flap tight.",
+      "container": {
+        "w": 6,
+        "h": 6
+      }
+    },
+    "bag_jcc_bp4": {
+      "name": "JCC BP-4 Hauler",
+      "short": "BP-4",
+      "category": "backpack",
+      "w": 4,
+      "h": 5,
+      "weight": 2.8,
+      "value": 2100,
+      "rarity": "rare",
+      "desc": "A framed expedition pack with a bedroll lashed below the main compartment.",
+      "container": {
+        "w": 6,
+        "h": 7
+      }
+    },
+    "jcc_r7": {
+      "name": "JCC R7 Radio",
+      "short": "R7",
+      "category": "electronics",
+      "w": 1,
+      "h": 2,
+      "weight": 0.52,
+      "value": 750,
+      "rarity": "uncommon",
+      "desc": "A squad handset with a protected keypad. The channel display still lights up, but the encryption keys are gone."
+    },
+    "jcc_tablet": {
+      "name": "JCC FIELD OS Tablet",
+      "short": "FIELD OS",
+      "category": "electronics",
+      "w": 2,
+      "h": 1,
+      "weight": 0.8,
+      "value": 950,
+      "rarity": "rare",
+      "desc": "A rugged spare terminal from a logistics desk. The screen stalls at the JCC crest."
+    },
+    "jcc_gpn14": {
+      "name": "JCC GPN-14 Night Vision Goggles",
+      "short": "GPN-14",
+      "category": "electronics",
+      "w": 2,
+      "h": 1,
+      "weight": 0.62,
+      "value": 1250,
+      "rarity": "rare",
+      "desc": "Twin tubes on a folding bridge. The lenses are intact, but the intensifiers have failed."
+    },
+    "jcc_r4": {
+      "name": "JCC R-4 Respirator",
+      "short": "R-4",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.65,
+      "value": 850,
+      "rarity": "uncommon",
+      "desc": "A full face seal and twin filter housings. Reduces exposure to contaminated air.",
+      "clothing": {
+        "slot": "head",
+        "insulation": 0.05,
+        "ventilation": 0.7,
+        "water_resistance": 0.5,
+        "retention": 0.1,
+        "coverage": 0.35
+      },
+      "contamination_protection": 0.45
+    },
+    "jcc_g2": {
+      "name": "JCC G-2 Goggles",
+      "short": "G-2",
+      "category": "clothing",
+      "w": 2,
+      "h": 1,
+      "weight": 0.13,
+      "value": 180,
+      "rarity": "uncommon",
+      "desc": "A smoked lens fits into a pliable dust seal. The strap has stretched with use.",
+      "clothing": {
+        "slot": "head",
+        "insulation": 0.05,
+        "ventilation": 0.7,
+        "water_resistance": 0.5,
+        "retention": 0.1,
+        "coverage": 0.15
+      }
+    },
+    "med_jcc_mk3": {
+      "name": "JCC MK-3 Med Kit",
+      "short": "MK-3",
+      "category": "medical",
+      "w": 2,
+      "h": 1,
+      "weight": 0.6,
+      "value": 420,
+      "rarity": "uncommon",
+      "desc": "A red cross marks the quick-access flap. Stops bleeding, treats limb injuries and restores 45 health over time. Three uses.",
+      "medical": {
+        "heal": 45,
+        "heal_time": 7,
+        "stop_bleed": true,
+        "limb_treat": 0.5,
+        "use_time": 4.5,
+        "uses": 3
+      }
+    },
+    "jcc_pouches": {
+      "name": "JCC Utility Pouches",
+      "short": "POUCHES",
+      "category": "industrial",
+      "w": 2,
+      "h": 1,
+      "weight": 0.34,
+      "value": 210,
+      "rarity": "common",
+      "desc": "A matching set of spare magazine and tool pouches with reinforced belt loops."
+    },
+    "jcc_h2": {
+      "name": "JCC H-2 Hydration Pack",
+      "short": "H-2",
+      "category": "backpack",
+      "w": 2,
+      "h": 3,
+      "weight": 0.54,
+      "value": 260,
+      "rarity": "common",
+      "desc": "A narrow three-liter bladder carrier with room for a few small supplies. The reservoir is empty.",
+      "container": {
+        "w": 2,
+        "h": 3
+      }
+    },
+    "med_jcc_tq1": {
+      "name": "JCC TQ-1 Tourniquet",
+      "short": "TQ-1",
+      "category": "medical",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 60,
+      "rarity": "common",
+      "desc": "A red pull tab stands out against black webbing. Stops bleeding. Single use.",
+      "medical": {
+        "heal": 0,
+        "stop_bleed": true,
+        "limb_treat": 0,
+        "use_time": 2.6,
+        "uses": 1
+      }
+    },
+    "jcc_chem_yellow": {
+      "name": "JCC Yellow Chemlight",
+      "short": "LIGHT",
+      "category": "industrial",
+      "w": 1,
+      "h": 1,
+      "weight": 0.04,
+      "value": 45,
+      "rarity": "common",
+      "desc": "A sealed yellow marker from a route kit. The liquid still has a faint glow.",
+      "stack": 4
+    },
+    "jcc_chem_red": {
+      "name": "JCC Red Chemlight",
+      "short": "LIGHT",
+      "category": "industrial",
+      "w": 1,
+      "h": 1,
+      "weight": 0.04,
+      "value": 45,
+      "rarity": "common",
+      "desc": "A sealed red marker from a route kit. The liquid still has a faint glow.",
+      "stack": 4
+    },
     "cloth_gloves": {
       "name": "Insulated Gloves",
       "short": "GLOVE",
@@ -3098,8 +3528,8 @@
     "salvage_encrypted_communications_terminal": {"name": "Encrypted communications terminal", "short": "TERMINAL", "category": "valuable", "w": 2, "h": 2, "weight": 1.27, "value": 2230, "rarity": "exceptional", "desc": "Military surplus. Encrypted communications terminal recovered for trade."},
     "salvage_drone_observation_module": {"name": "Drone observation module", "short": "MODULE", "category": "valuable", "w": 1, "h": 1, "weight": 0.328, "value": 1740, "rarity": "exceptional", "desc": "Military surplus. Drone observation module recovered for trade."},
     "salvage_prototype_lightweight_armor_plate": {"name": "Prototype lightweight armor plate", "short": "PLATE", "category": "valuable", "w": 2, "h": 2, "weight": 1.34, "value": 2385, "rarity": "exceptional", "desc": "Military surplus. Prototype lightweight armor plate recovered for trade."},
-    "salvage_rl_command_transponder": {"name": "Redline command transponder", "short": "TRANSPONDE", "category": "valuable", "w": 2, "h": 1, "weight": 0.78, "value": 3250, "rarity": "legendary", "desc": "Military surplus. Redline command transponder recovered for trade."},
-    "salvage_jcc_theater_encryption_core": {"name": "JCC theater encryption core", "short": "CORE", "category": "valuable", "w": 2, "h": 2, "weight": 1.44, "value": 4220, "rarity": "legendary", "desc": "Military surplus. JCC theater encryption core recovered for trade."},
+    "salvage_rl_command_transponder": {"name": "Redline command transponder", "short": "TRANSPONDE", "category": "valuable", "w": 2, "h": 1, "weight": 0.78, "value": 3250, "rarity": "legendary", "desc": "Redline flight hardware. A fresh inspection seal covers two older ones. The return address is outside the United States."},
+    "salvage_jcc_theater_encryption_core": {"name": "JCC theater encryption core", "short": "CORE", "category": "valuable", "w": 2, "h": 2, "weight": 1.44, "value": 4220, "rarity": "legendary", "desc": "The casing still bears the JCC inventory stamp. A repair tag lists three donor sets. The key slot is empty."},
     "salvage_experimental_e_frame_control_module": {"name": "Experimental E-Frame control module", "short": "MODULE", "category": "valuable", "w": 2, "h": 1, "weight": 1.08, "value": 3585, "rarity": "legendary", "desc": "Military surplus. Experimental E-Frame control module recovered for trade."},
     "salvage_glass_beaker": {"name": "Glass beaker", "short": "BEAKER", "category": "industrial", "w": 1, "h": 1, "weight": 0.097, "value": 85, "rarity": "common", "desc": "Laboratory salvage. Glass beaker recovered for trade."},
     "salvage_microscope_slide_box": {"name": "Microscope slide box", "short": "BOX", "category": "industrial", "w": 1, "h": 1, "weight": 0.127, "value": 90, "rarity": "common", "desc": "Laboratory salvage. Microscope slide box recovered for trade."},
@@ -3131,13 +3561,13 @@
     "salvage_research_notebook": {"name": "Research notebook", "short": "NOTEBOOK", "category": "valuable", "w": 2, "h": 1, "weight": 0.32, "value": 260, "rarity": "uncommon", "desc": "Research notebook. Intelligence brokers pay for the provenance. Confers no clearance."},
     "salvage_restricted_access_card": {"name": "Restricted access card", "short": "CARD", "category": "valuable", "w": 1, "h": 1, "weight": 0.007, "value": 245, "rarity": "uncommon", "desc": "Restricted access card. Intelligence brokers pay for the provenance. Confers no clearance."},
     "salvage_encrypted_usb_drive": {"name": "Encrypted USB drive", "short": "DRIVE", "category": "valuable", "w": 1, "h": 1, "weight": 0.028, "value": 710, "rarity": "rare", "desc": "Encrypted USB drive. Intelligence brokers pay for the provenance. Confers no clearance."},
-    "salvage_jcc_operational_dossier": {"name": "JCC operational dossier", "short": "DOSSIER", "category": "valuable", "w": 2, "h": 2, "weight": 0.235, "value": 985, "rarity": "rare", "desc": "JCC operational dossier. Intelligence brokers pay for the provenance. Confers no clearance."},
-    "salvage_rl_mission_briefing": {"name": "Redline mission briefing", "short": "BRIEFING", "category": "valuable", "w": 2, "h": 2, "weight": 0.148, "value": 1020, "rarity": "rare", "desc": "Redline mission briefing. Intelligence brokers pay for the provenance. Confers no clearance."},
+    "salvage_jcc_operational_dossier": {"name": "JCC operational dossier", "short": "DOSSIER", "category": "valuable", "w": 2, "h": 2, "weight": 0.235, "value": 985, "rarity": "rare", "desc": "The same Federal Shield on three sets of orders. Central has signed for freight from both sides. East and West have struck each other off the distribution list. No clearance."},
+    "salvage_rl_mission_briefing": {"name": "Redline mission briefing", "short": "BRIEFING", "category": "valuable", "w": 2, "h": 2, "weight": 0.148, "value": 1020, "rarity": "rare", "desc": "Redline wants the Eidolon cases intact. The order to destroy infected threats has no expiry date. A broker might buy the copy. It grants no clearance."},
     "salvage_eidolon_executive_correspondence": {"name": "Eidolon executive correspondence", "short": "CORRESPOND", "category": "valuable", "w": 2, "h": 1, "weight": 0.072, "value": 655, "rarity": "rare", "desc": "Eidolon executive correspondence. Intelligence brokers pay for the provenance. Confers no clearance."},
     "salvage_regional_intelligence_archive": {"name": "Regional intelligence archive", "short": "ARCHIVE", "category": "valuable", "w": 2, "h": 2, "weight": 1.2, "value": 1990, "rarity": "exceptional", "desc": "Regional intelligence archive. Intelligence brokers pay for the provenance. Confers no clearance."},
     "salvage_level_4_eidolon_credential": {"name": "Level 4 Eidolon credential", "short": "CREDENTIAL", "category": "valuable", "w": 1, "h": 1, "weight": 0.009, "value": 1500, "rarity": "exceptional", "desc": "Level 4 Eidolon credential. Intelligence brokers pay for the provenance. Confers no clearance."},
     "salvage_quarantine_war_command_records": {"name": "Quarantine War command records", "short": "RECORDS", "category": "valuable", "w": 2, "h": 2, "weight": 0.62, "value": 2150, "rarity": "exceptional", "desc": "Quarantine War command records. Intelligence brokers pay for the provenance. Confers no clearance."},
-    "salvage_rl_client_correspondence": {"name": "Redline client correspondence", "short": "CORRESPOND", "category": "valuable", "w": 2, "h": 1, "weight": 0.092, "value": 1850, "rarity": "exceptional", "desc": "Redline client correspondence. Intelligence brokers pay for the provenance. Confers no clearance."},
+    "salvage_rl_client_correspondence": {"name": "Redline client correspondence", "short": "CORRESPOND", "category": "valuable", "w": 2, "h": 1, "weight": 0.092, "value": 1850, "rarity": "exceptional", "desc": "A second copy of the same invoice, paid in full. Someone cut the name out of both sheets. Brokers still buy the paper. No clearance."},
     "salvage_original_eidos_incident_recording": {"name": "Original EIDOS incident recording", "short": "RECORDING", "category": "valuable", "w": 1, "h": 1, "weight": 0.108, "value": 3685, "rarity": "legendary", "desc": "Original EIDOS incident recording. Intelligence brokers pay for the provenance. Confers no clearance."},
     "salvage_classified_helix_authorization_dossier": {"name": "Classified HELIX authorization dossier", "short": "DOSSIER", "category": "valuable", "w": 2, "h": 2, "weight": 0.275, "value": 5060, "rarity": "legendary", "desc": "Classified HELIX authorization dossier. Intelligence brokers pay for the provenance. Confers no clearance."},
     "salvage_sealed_pre_collapse_federal_continuity_archive": {"name": "Sealed pre-collapse federal continuity archive", "short": "ARCHIVE", "category": "valuable", "w": 3, "h": 2, "weight": 1.68, "value": 4860, "rarity": "legendary", "desc": "Sealed pre-collapse federal continuity archive. Intelligence brokers pay for the provenance. Confers no clearance."},

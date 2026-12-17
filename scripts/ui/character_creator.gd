@@ -333,7 +333,7 @@ func _option(grid: GridContainer, id: String, text: String, cb: Callable, hover 
 	return b
 
 func _page_look() -> void:
-	_heading("Inspect survivor")
+	_heading("Act I    /    New Recruit    ·    JCC    ·    Autumn 2036")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_page.add_child(row)
@@ -376,7 +376,7 @@ func _turn(angle: float) -> void:
 	_yaw = angle
 
 func _page_background() -> void:
-	_page.add_child(UITheme.wrapped("What you did before. It gives you a start and some things you recognize. It never limits what you can become.", UITheme.DIM, INNER_W))
+	_page.add_child(UITheme.wrapped("You scavenged before you joined the JCC. What was your trade before the war? It shapes your starting skills and what you recognize.", UITheme.DIM, INNER_W))
 	var g := _grid()
 	for id in BackgroundDB.ids():
 		_option(g, "bg:" + id, BackgroundDB.background_name(id), choose_background.bind(id), id)

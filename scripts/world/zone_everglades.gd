@@ -26,7 +26,7 @@ const WATER_LEVEL := -0.3
 ## Weather that can't happen on a subtropical coast.
 const BANNED_CLIMATES := ["hard_frost", "snowstorm"]
 const TITLE := "Blackwater Everglades"
-const BRIEF := "Zone: Blackwater Everglades. A Gulf-coast fishing camp that people used to get out past the cordon: a cold-store depot, shack clusters across tidal rivers and boats that never made it. Deep water can be swum. The infected stay out of it."
+const BRIEF := "Blackwater Everglades. East is tracing the first outbreak at Project EDEN. Beyond the old Breakwater cordon lie a fishing camp, a cold store and shacks across tidal rivers. You can swim deep water. The infected stay out."
 
 ## Water on the raid map.
 ## Opaque, so overlapping channels and the sea read as one body.

@@ -18,6 +18,7 @@ Use for every new or revised asset or area. Compare with [the art bible](../ArtD
 - [ ] No floating or interpenetrating parts; construction makes sense
 - [ ] No coplanar faces in different materials (2 mm)
 - [ ] For built assets and props, compare the approach and nearest playable view with the revised [Station 07 gallery](../Woodlands/station07/README.md). Check visible joins, hardware, material differences and localized wear.
+- [ ] For armor, record the closest [JCC reference](../ArtDirection/LAST_HAUL_ART_BIBLE.md#armor-quality-standard) alongside matching Godot inspection and worn views. Check fit alone and in compatible loadouts while standing, crouching and moving.
 - [ ] Silhouette, thickness, shading and edge detail hold up at the nearest gameplay distance.
 - [ ] Check the [silhouette and bevels](../ArtDirection/GEOMETRY_STANDARDS.md#prop-and-item-edges) from the approach and up close in side light. Curves flow smoothly, bevels suit the material and flat panels stay flat. Reject voxel-like steps, stacked-box silhouettes and puffy, uniformly rounded forms.
 - [ ] Geometry supports recognizable construction, articulation, shadows or gameplay. Fine surface detail uses suitable maps.
@@ -31,7 +32,8 @@ Use for every new or revised asset or area. Compare with [the art bible](../ArtD
 - [ ] Texture resolution, filtering, mipmaps and compression preserve detail and foliage coverage in motion.
 - [ ] Albedo excludes directional light. Check roughness, conductor and dielectric response, OpenGL normals and packed channels.
 - [ ] Wear has a physical cause and varies roughness
-- [ ] Every prop and item variant matches the lower image in the closest [wear comparison](../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear). Record the reference and check fading at approach distance, contact wear and seam grime up close, and consistent pickup, icon, inspection and equipped finishes where applicable.
+- [ ] Use the JCC finish for armor and the lower image in the closest [wear comparison](../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear) for other props and items. Record the reference and check fading at approach distance, contact wear and seam grime up close, and consistent pickup, icon, inspection and equipped finishes where applicable.
+- [ ] [Armor stitching and markings](../ArtDirection/MATERIAL_STANDARDS.md#armor-stitching-and-markings) follow the panel through turns and folds. Check for stray lines, stretched insignia and shimmer on both faces of each variant.
 - [ ] Detail stays calm at 5 m: no noise, crawl or sparkle
 
 ## D. Gameplay

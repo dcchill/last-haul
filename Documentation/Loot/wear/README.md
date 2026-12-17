@@ -1,6 +1,6 @@
 # Worn inventory materials
 
-Use the lower image in each pair as the [finish reference for future props and items](../../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear). The measurements below describe the original inventory pass.
+For armor, helmets and rigs use [JCC standard issue](../jcc/README.md). The old gear pair is archived here with the original inventory measurements. For other props and items use the lower image in each pair as the [finish reference](../../ArtDirection/MATERIAL_STANDARDS.md#prop-and-item-wear).
 
 [Carriers, vests and helmets](gear-pair.jpg) · [Clothing](clothes-pair.jpg) · [Everyday supplies](goods-pair.jpg) · [Approach](approach-pair.jpg) · [Close pickup](near-pair.jpg) · [All items](../index.html)
 

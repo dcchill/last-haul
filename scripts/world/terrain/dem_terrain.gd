@@ -23,10 +23,9 @@ const ROOT := 512
 const SPLIT := 1.2
 ## Collision tiles kept each side of the camera's.
 const SOLID_RING := 2
-## The road's collision sits this far above the ground collision, to win overlaps.
-const ROAD_LIFT := 0.03
-## The drawn road rides this far above its collision, clear of the ground mesh.
-const ROAD_DRAW := 0.02
+## Shared render and collision clearance. Pavement wins over gravel at junctions.
+const ROAD_LIFT := 0.004
+const PAVED_LIFT := 0.007
 
 const TREE_CELL := 8.0
 const TREE_TILE := 64.0
@@ -95,6 +94,18 @@ const YARD := Rect2(-206.5,-2242.0,8.0,7.0)
 # Index reservations by tile so distant vegetation never scans the whole map.
 var _plots := {}
 var _regrowth := {}
+var _planted_trees: Array = []
+var _planting_bounds := Rect2()
+
+## Trees retained in a graded plot must use the same stream and collision
+## source as the wild stand. Register before prime and after grading.
+func plant_tree(point: Vector2, species: int, scale_factor: float, angle: float) -> void:
+	var axes := Basis(Vector3.UP,angle).scaled(Vector3.ONE*scale_factor)
+	var at := Vector3(point.x,height_at(point.x,point.y)-0.1,point.y)
+	if _planted_trees.is_empty():
+		_planting_bounds.position = point
+	_planting_bounds = _planting_bounds.expand(point)
+	_planted_trees.append([Transform3D(axes,at),species])
 
 func add_regrowth(point: Vector2, kind: int, scale_factor: float, angle: float) -> void:
 	var axes := Basis(Vector3.UP,angle).scaled(Vector3.ONE*scale_factor)
@@ -471,7 +482,13 @@ func _solid_key(p: Vector3) -> Vector2i:
 	var size := CELLS * _cell
 	return Vector2i(floori((p.x - _origin.x) / size), floori((p.z - _origin.y) / size))
 
+## Detailed lots can start work in the outer ring and finish synchronously
+## on a direct insertion. Called before querying the tile and plant caches.
+signal ground_requested(at: Vector3)
+
 func _ensure_solid(at: Vector3, ring: int, budget: int) -> void:
+	if ring == 1:
+		ground_requested.emit(at)
 	var size := CELLS * _cell
 	var mid := _solid_key(at)
 	for dz in range(-ring, ring + 1):
@@ -516,7 +533,7 @@ func _make_solid(k: Vector2i) -> Node3D:
 	col.scale = Vector3.ONE * _cell
 	col.position = Vector3(size * 0.5, 0, size * 0.5)
 	body.add_child(col)
-	_add_road_solid(root, k)
+	_add_road_solid(root)
 	var trunks := StaticBody3D.new()
 	trunks.set_meta("surface", "wood")
 	root.add_child(trunks)
@@ -535,14 +552,17 @@ func _make_solid(k: Vector2i) -> Node3D:
 ## The heightmap carries one surface tag for the whole tile, so the roads get their own
 ## thin meshes over the graded ground, built from the spline network: collision tagged
 ## asphalt or gravel, plus the drawn surface.
-func _add_road_solid(root: Node3D, k: Vector2i) -> void:
+func _add_road_solid(root: Node3D) -> void:
 	if _roads == null:
 		_roads = RoadNetwork.load_default()
 	var size := CELLS * _cell
-	var at := Vector2(_origin.x + k.x * size, _origin.y + k.y * size)
-	var by_class := _roads.faces_in(Rect2(at, Vector2(size, size)), Vector3(at.x, 0, at.y), ROAD_LIFT)
+	var at := Vector2(root.position.x, root.position.z)
+	var by_class := _roads.faces_in(Rect2(at, Vector2(size, size)), root.position, 0.0)
 	for cls: String in by_class:
-		var faces: PackedVector3Array = by_class[cls]
+		var arr := _road_arrays(by_class[cls], at, PAVED_LIFT if cls == "main" else ROAD_LIFT)
+		var faces: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if faces.is_empty():
+			continue
 		var body := StaticBody3D.new()
 		body.name = "Road_" + cls
 		body.set_meta("surface", "asphalt" if cls == "main" else "gravel")
@@ -554,28 +574,75 @@ func _add_road_solid(root: Node3D, k: Vector2i) -> void:
 		col.shape = shape
 		body.add_child(col)
 		root.add_child(body)
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = faces
-		var uv := PackedVector2Array()
-		var normals := PackedVector3Array()
-		for i in range(0,faces.size(),6):
-			var n := (faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).normalized()
-			if n.y < 0:
-				n = -n
-			for u in [0,0,1,1,0,1]:
-				uv.append(Vector2(u,0))
-				normals.append(n)
-		arr[Mesh.ARRAY_TEX_UV] = uv
-		arr[Mesh.ARRAY_NORMAL] = normals
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
-		mi.position = Vector3(0, ROAD_DRAW, 0)
 		mi.material_override = _road_material(cls)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
+
+## The baked spline gives the footprint, but the graded ground is lower and
+## can change slope inside a segment. Split at every grid edge and diagonal
+## so even the middle of each road triangle follows height_at().
+func _road_pieces(tri: PackedVector3Array) -> Array[PackedVector3Array]:
+	var pieces: Array[PackedVector3Array] = [tri]
+	# The terrain grid has edges at multiples of _cell in x, z and x + z.
+	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK, Vector3(1, 0, 1)]:
+		var a := axis.dot(tri[0])
+		var b := axis.dot(tri[1])
+		var c := axis.dot(tri[2])
+		var start := floori(minf(a, minf(b, c)) / _cell) + 1
+		var end := ceili(maxf(a, maxf(b, c)) / _cell)
+		for line in range(start, end):
+			var plane := Plane(axis.normalized(), line * _cell / axis.length())
+			for j in pieces.size():
+				var first := Geometry3D.clip_polygon(pieces[j], plane)
+				if first.size() < 3:
+					continue
+				var other := Geometry3D.clip_polygon(pieces[j], -plane)
+				if other.size() >= 3:
+					pieces[j] = first
+					pieces.append(other)
+	return pieces
+
+func _road_arrays(strip: PackedVector3Array, at: Vector2, lift: float) -> Array:
+	var faces := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var normals := PackedVector3Array()
+	var size := CELLS * _cell
+	const ACROSS := [0, 0, 1, 1, 0, 1]
+	for i in range(0, strip.size(), 3):
+		# Carry the stripe/shoulder coordinate in y through the vertical cuts.
+		var tri := strip.slice(i, i + 3)
+		for j in 3:
+			tri[j].y = ACROSS[(i + j) % 6]
+		for poly in _road_pieces(tri):
+			# A grid cut is also a tile cut. Emit each piece in just one tile.
+			var center := Vector3.ZERO
+			for p in poly:
+				center += p
+			center /= poly.size()
+			if center.x < 0 or center.z < 0 or center.x >= size or center.z >= size:
+				continue
+			var points := poly.duplicate()
+			for j in points.size():
+				points[j].y = height_at(at.x + poly[j].x, at.y + poly[j].z) + lift
+			for j in range(2, points.size()):
+				var n := (points[j] - points[0]).cross(points[j - 1] - points[0])
+				if absf(n.y) < 0.000001:
+					continue
+				n = n.normalized() * signf(n.y)
+				for k in [0, j - 1, j]:
+					faces.append(points[k])
+					uv.append(Vector2(poly[k].y, 0))
+					normals.append(n)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = faces
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_NORMAL] = normals
+	return arr
 
 func _road_material(cls: String) -> ShaderMaterial:
 	if not _road_mats.has(cls):
@@ -857,6 +924,11 @@ func _scatter(area: Rect2, cell: float, salt: int, each: Callable, stride := 1) 
 ## [transform, species] for each tree standing in `area`.
 func _trees_in(area: Rect2) -> Array:
 	var out: Array = []
+	if area.intersects(_planting_bounds,true):
+		for tree in _planted_trees:
+			var at: Vector3 = tree[0].origin
+			if area.has_point(Vector2(at.x,at.z)):
+				out.append(tree)
 	_scatter(area, TREE_CELL, 7, func(x: float, z: float, rng: RandomNumberGenerator):
 		# A few lone trees in the meadows.
 		var stand := _noise.get_noise_2d(x*0.26,z*0.26)

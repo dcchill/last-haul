@@ -614,4 +614,42 @@ def platform():
     return ('Local', 'WORK BOOTS', 'HEEL REPAIRS HERE'), 'HALF SOLES', (24, 825, 58), [
         'Gate repair bench', 'Single right boot', 'Salvage sole sheets', 'Portable receiver']
 
-SITES = {fn.__name__: fn for fn in (intake, mill, relay, farm, visitor, headquarters, conservatory, marina, cable, housing, research, plant, operations, garage, quarters, dispatch, freight, platform)}
+def school_desk():
+    easel(840, 932, 'wood')
+    sheet(0, (-174, 1133, 1), (0, 0, -2), 'pin', 1.17)
+    sheet(1, (135, 1139, 2), (0, 0, 4), 'pin', 1.21)
+    receiver((-245, 888, 55), 4, 'portable')
+    for i in range(5):
+        box('kraft', (154, 891+i*6, 84), (223, 6, 128), angles=(0, 4*i, 0))
+    label((154, 918.4, 84), 135, 38, uv(4), (-90, 16, 0))
+    return ('JCC', 'EASTERN COMMAND', 'WOODLANDS   /   DUTY DESK'), 'DUTY SLIPS', (0, 1130, 0), [
+        'School easel', 'Shift slips', 'Coach receiver']
+
+
+def school_aid():
+    bench(1030, 590, 850, 'wood')
+    plate((0, 770, 249), 465)
+    sheet(0, (-95, 850, 43), (-90, -8, 0), 'book')
+    sheet(1, (192, 850, 37), (-90, 5, 0))
+    receiver((-340, 850, -143), 14, 'portable')
+    for j in range(4):
+        box('wax', (-358, 855+j*10, 97), (142, 10, 79), angles=(0, 3*j, 0))
+    label((-358, 890.4, 97), 111, 26, uv(4), (-90, 9, 0))
+    return ('JCC', 'STORES', 'CIVILIAN WINDOW'), 'CLAIM CHECK', (0, 915, 41), [
+        'Issue counter', 'Claim checks', 'Ledger', 'Coach receiver']
+
+
+def school_clinic():
+    bench(920, 544, 896, 'cart')
+    plate((0, 821, 235), 366)
+    for side in (-1, 1):
+        for i in range(3):
+            cushion('linen', (side*189, 239+63*i, 0), (339, 63, 364), 18, 15, soft=3)
+    receiver((294, 896, -164), -7, 'portable')
+    sheet(0, (-258, 896, 19), (-90, 5, 0))
+    sheet(1, (4, 896, 32), (-90, -9, 0), 'loose')
+    return ('JCC', 'NURSE   103', 'FRONT OFFICE'), 'LINEN', (-83, 941, 23), [
+        'Nurse trolley', 'Folded linen', 'Intake log', 'Coach receiver']
+
+
+SITES = {fn.__name__: fn for fn in (intake, mill, relay, farm, visitor, headquarters, conservatory, marina, cable, housing, research, plant, operations, garage, quarters, dispatch, freight, platform, school_desk, school_aid, school_clinic)}

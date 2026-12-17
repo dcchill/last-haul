@@ -207,6 +207,18 @@ def card(key):
         cushion('rubber',(-44,3,0),(4,1,14),.45)
 
 def build(key,d):
+    if key.startswith(('armor_jcc_', 'rig_jcc_')) or key in ('jcc_a3', 'jcc_s2'):
+        import jcc_carriers
+        return jcc_carriers.build, (key,)
+    if key.startswith('bag_jcc_'):
+        import jcc_packs
+        return jcc_packs.build, (key,)
+    if key.startswith('helmet_jcc_') or key in ('jcc_r4','jcc_g2','jcc_gpn14'):
+        import jcc_head
+        return jcc_head.build, (key,)
+    if key.startswith(('jcc_', 'med_jcc_')):
+        import jcc_tools
+        return jcc_tools.build, (key,)
     if key.startswith('salvage_'):
         import salvage
         return salvage.build, (key, d['name'])
@@ -276,12 +288,27 @@ if __name__=='__main__':
     rows=json.loads(Path('.tmp/loot_audit/inventory.json').read_text(encoding='utf8'))
     art.grain()
     output={}
-    for key in sys.argv[1:] or rows:
+    selection = sys.argv[1:] or rows
+    issue = [k for k in selection if k.startswith(('jcc_', 'helmet_jcc_', 'armor_jcc_', 'bag_jcc_', 'rig_jcc_', 'med_jcc_'))]
+    if issue:
+        import jcc_common
+        jcc_common.artwork()
+    if any(k.startswith('bag_jcc_') or k=='jcc_h2' for k in issue):
+        import jcc_packs
+        start()
+        jcc_packs.harness()
+        output['jcc_harness']=jcc_common.finish('jcc_harness')
+    for key in selection:
         start()
         make,args=build(key,rows[key])
         if make:
             make(*args)
-            output[key]=finish(key)
+            output[key]=jcc_common.finish(key) if key in issue else finish(key)
+            if key.startswith(('armor_jcc_', 'rig_jcc_')):
+                # Combined outfit removes the magazine panel and the rig's H-harness.
+                start()
+                make(key, bare=True)
+                output[key+'_bare']=jcc_common.finish(key+'_bare')
     (STAGE/'jobs.json').write_text(json.dumps(output,indent=2))
     library=STAGE/'library.json'
     if sys.argv[1:] and library.exists():

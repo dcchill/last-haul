@@ -5,7 +5,7 @@ extends ZoneOutdoor
 
 const SCENE := "res://scenes/maps/woodlands/woodlands.tscn"
 const TITLE := "Woodlands"
-const BRIEF := "Follow the valley loop from the relay to the timber mill and the eastern trading street. Exploration only. No extraction points are available."
+const BRIEF := "Follow the old JCC relief route from the relay to the timber mill and the eastern trading street. Exploration only. No extraction points are available."
 const BOUNDS := DemTerrain.PLAY
 const MAP_IMAGE := "res://assets/terrain/woodlands_map.png"
 ## The shared outdoor fog is tuned for streets; thinned so the ridges can be seen.
@@ -20,6 +20,7 @@ const INSERTION_TITLES := {
 
 const STATION := preload("res://scripts/world/terrain/cove_station.gd")
 var terrain: DemTerrain
+var school: Node3D
 var _night := 0.0
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:

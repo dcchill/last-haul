@@ -84,8 +84,8 @@ Paths are relative to scripts and omit .gd unless stated. Local means the named 
 | R3-13 | Scav coordination - Existing squad AI adapts to multiple players. | Partial | ai/scav/scav_director, ai/drifters/director, raid/raid | A1 |
 | R3-14 | Drifter horde targeting - Dynamic splitting and merging based on disturbances. | Partial | ai/scav/scav_director, ai/drifters/director, raid/raid | A1 |
 | R3-15 | Downed player targeting - All hostile AI ignores incapacitated players. | Partial | raid/raid, ai/scav/scav_director | A1 |
-| R3-16 | Redline HELIX assessment - Highest HELIX level determines squad hostility. | Partial | raid/raid, events/director | A1 |
-| R3-17 | Redline provocation - Hostility expands according to observed squad involvement. | Open | - | A1 |
+| R3-16 | [Superseded](../Lore/JCC_INTEGRATION.md#implementation-sequence) · Redline is hostile to outsiders. Observations affect threat response. | Legacy assessment | raid/raid, events/director | A1 |
+| R3-17 | Redline provocation · Escalate alerts according to witnessed involvement. Baseline hostility applies to each outsider. | Open | - | A1 |
 | R3-18 | Eidolon security authorization - Individual credentials and sector awareness. | Open | - | A1 |
 | R3-19 | Overseer targeting - Continuously reassess visible threats while maintaining existing behavior. | Partial | ai/overseer_senses, ai/overseer, raid/raid | A1 |
 | R3-20 | Enemy population scaling - Bounded map-specific scaling with diminishing returns. | Partial | coop/balance, ai/drifters/director | A1 |

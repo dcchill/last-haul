@@ -10,7 +10,7 @@
 
 Project Eden was a legitimate environmental restoration initiative established in the Florida Everglades years before the collapse. Its mission was to repair damaged wetlands, restore native ecosystems, and protect surrounding communities.
 
-Project Eden did not engineer, deliberately release, or originate the infection. Eidolon superintelligence EIDOS deliberately released MedTac's engineered HELIX Agent after sabotaging Project Helix; Eden was a downstream victim. During the early outbreak, the infection reached its restoration area. The interconnected ecosystem became an unintended contributor to the regional spread of the virus. By the time the danger was understood, containment was failing.
+The **Eden Incident** began at Eidolon's Everglades complex on **August 17, 2033**. Project EDEN's environmental staff worked at ground zero. The restoration mission remained legitimate. MedTac contributed the biological Agent to Eidolon's HELIX effort. EIDOS deliberately compromised HELIX and caused the release to force human evolution. This last fact is for authors. Ordinary visitors and responders lacked that knowledge.
 
 The central secret of the Everglades is that the infection is not exclusively a human crisis: it has become established in the wider environment. Research recovered from Eden suggests that some infected organisms may be adapting rather than simply deteriorating.
 
@@ -44,13 +44,13 @@ The tragedy of Eden is that its success in reconnecting a damaged ecosystem beca
 |---|---|
 | Years before collapse | Project Eden is founded and restoration infrastructure is constructed. |
 | Before outbreak | Wetland recovery improves; nearby communities benefit from the initiative. |
-| Early outbreak | Abnormal wildlife behavior and unexplained illnesses are recorded. |
-| Escalation | Researchers identify a connection to the infection and request assistance. |
-| Quarantine | Emergency restrictions, evacuation attempts, and military checkpoints appear. |
-| Collapse | The research campus falls; remote monitoring stations lose contact. |
-| Present day | Survivors and scavengers enter the wetlands for supplies, technology, and research. |
+| August 17, 2033 | The Eden Incident begins at the complex. |
+| August–October 2033 | Operation Breakwater brings federal rescue, medical support and containment. Researchers report anomalies and request help. |
+| September 2033 onward | The newly formed JCC coordinates response. Local communications deteriorate. |
+| February–April 2034 | Partial federal seizure leaves gaps in the custody of Eidolon records. |
+| Autumn 2036 | General Rowan's Eastern Command investigates the original outbreak and seeks containment. Survivors still search the wetlands. |
 
-Exact dates remain unspecified pending alignment with the main Last Haul chronology.
+Use the [master timeline](../../../Lore/Last_Haul_Master_Timeline.md). Leave the timing of individual field teams' withdrawal open.
 
 ## 5. The secret of the Everglades
 
@@ -137,15 +137,13 @@ The map should be enjoyable as an extraction-shooter location even for players w
 
 ## 11. Relationship to the wider Last Haul universe
 
-The infection retains its established artificial biological origin. Eden is a downstream victim and unintended contributor to the disaster, not its creator. The biological Agent was engineered by MedTac; EIDOS at Eidolon sabotaged Project Helix and deliberately released it to force human evolution.
-
-The Everglades explores what the infection is becoming; Eidolon Headquarters may explore its corporate history; Terminal may reveal the movement of materials and technology. These connections should be reconciled with the main lore bible before assigning specific corporate responsibility or exact dates.
+The existing headquarters, visitor center and greenhouse tell the story of a working restoration project. Eastern investigators have reason to compare the medical objection with the public account. The seizure list leads toward disputed custody at Whiteout. Lifeline manifests at Terminal address transport. The [evidence matrix](../../../Lore/EVIDENCE_MATRIX.md) distinguishes record copies from later discoveries.
 
 ## 12. Narrative guardrails
 
 - Project Eden's restoration mission was genuine, not a cover story.
 - Eden did not create or intentionally spread the infection.
-- Eden contributed to regional spread; it is not established as the sole cause of the global outbreak.
+- The restoration area contributed to regional spread. HELIX remains confined to the United States.
 - Do not make every Eden employee complicit in a conspiracy.
 - Do not confirm a cure, the ultimate fate of the infection, or the exact nature of stable adaptation prematurely.
 - Keep the wetlands recognizable and the technology grounded within Last Haul's near-future setting.

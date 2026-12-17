@@ -9,7 +9,7 @@ func setup(s: ItemStack) -> void:
 	stack = s
 	var m := ItemModels.build_stack(s)
 	add_child(m)
-	var b := ItemModels.bounds(s.id)
+	var b := ItemModels.place_issue_drop(m,s.id) if ItemModels.is_issue_item(s.id) else ItemModels.bounds(s.id)
 	Interactables.add_trigger_box(self, b * 2.0 + Vector3(0.08, 0.1, 0.08), Vector3(0, b.y, 0))
 
 func get_prompt(p) -> String:

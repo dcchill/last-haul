@@ -181,7 +181,7 @@
     "tier": 0,
     "mode": "copy",
     "label": "AMENDMENT · MEALS",
-    "body": "The roll governs beds. We will serve a hot meal to anyone who comes to the kitchen while the stores hold. Include these meals on my return, even if the county refuses to sign it.\n\nPlease put the kitchen hours back on the air tonight.\n\nMaj. Gen. Naomi Reyes",
+    "body": "The roll governs beds. We will serve a hot meal to anyone who comes to the kitchen while the stores hold. Include these meals on my return, even if the county refuses to sign it.\n\nPlease put the kitchen hours back on the air tonight.\n\nMaj. Gen. Reyes",
     "related": [
       "qw_limit",
       "qw_relay_loop",
@@ -805,8 +805,8 @@
     "site": "research",
     "poi": "C02 HELIX research",
     "kind": "radio",
-    "title": "Open receipt · Status check",
-    "source": "Redline records officer",
+    "title": "Winter case · Claim still open",
+    "source": "Redline PMC · Records officer",
     "owner": "Redline",
     "date": "2036-09",
     "event": "Severance",
@@ -1325,6 +1325,141 @@
     "body": "Send word to the office. The last two men came through with us at the gate. They're cold and pretty sore, but you've got a full count now.",
     "related": [
       "qw_switch"
+    ]
+  },
+  {
+    "id": "qw_east_roster",
+    "zone": "woodlands",
+    "site": "school_desk",
+    "poi": "Woodlands Elementary",
+    "kind": "document",
+    "title": "Morning assignments",
+    "source": "E. Keene",
+    "owner": "JCC",
+    "date": "2036-09",
+    "event": "Years of Silence",
+    "visibility": "public",
+    "thread": "Local",
+    "status": "Duty notice",
+    "tier": 0,
+    "mode": "copy",
+    "label": "DUTY DESK",
+    "body": "Keene, front desk until noon. Chen, keep the bus doors clear. Walk visitors to Nurse 103 or the canopy. East details report to Personnel with the duty slip.\n\nThe runners still owe us the blue handcart. Check the return sheet before sending anyone after it.",
+    "related": [
+      "qw_school_closed"
+    ],
+    "broadcast": "qw_relocation"
+  },
+  {
+    "id": "qw_school_closed",
+    "zone": "woodlands",
+    "site": "school_desk",
+    "poi": "Woodlands Elementary",
+    "kind": "document",
+    "title": "Office copy · Closure",
+    "source": "Woodlands office",
+    "owner": "Local",
+    "date": "2033-10",
+    "event": "Safeguard",
+    "visibility": "public",
+    "thread": "Local",
+    "status": "Retained copy",
+    "tier": 0,
+    "mode": "copy",
+    "label": "CLASSES SUSPENDED",
+    "body": "School is closed until further notice. Keep the bus loop free for county dispatch. Leave class registers in the office and direct families to the library.\n\nDo not put a check beside a name until someone at the other end answers.",
+    "related": [
+      "qw_east_roster"
+    ]
+  },
+  {
+    "id": "qw_east_stores",
+    "zone": "woodlands",
+    "site": "school_aid",
+    "poi": "Woodlands Elementary",
+    "kind": "document",
+    "title": "Civilian assistance",
+    "source": "S. Hale",
+    "owner": "JCC",
+    "date": "2036-09",
+    "event": "Years of Silence",
+    "visibility": "public",
+    "thread": "Local",
+    "status": "Duty notice",
+    "tier": 0,
+    "mode": "copy",
+    "label": "WINDOW HOURS",
+    "body": "The canopy opens after morning roll and again before dusk. Give your party size to Hale. Keep the stamped half for collection. No charge.\n\nEastern issue is separate. Leave sealed cases at the gym until the duty officer signs the sheet.",
+    "related": [
+      "qw_east_transfer"
+    ],
+    "broadcast": "qw_jars"
+  },
+  {
+    "id": "qw_east_transfer",
+    "zone": "woodlands",
+    "site": "school_aid",
+    "poi": "Woodlands Elementary",
+    "kind": "document",
+    "title": "Property ledger · East",
+    "source": "Quartermaster",
+    "owner": "JCC",
+    "date": "2036-04",
+    "event": "Years of Silence",
+    "visibility": "public",
+    "thread": "Local",
+    "status": "Retained copy",
+    "tier": 0,
+    "mode": "copy",
+    "label": "BUILDING TRANSFER",
+    "body": "Woodlands Elementary, transferred for Eastern Command use. Leave the school lettering in place. Gym floor takes carts on rubber wheels only.\n\nCounted six bunks in 105 and three serviceable coach radios. One of the radios is still tuned to the old route.",
+    "related": [
+      "qw_east_stores"
+    ]
+  },
+  {
+    "id": "qw_east_clinic",
+    "zone": "woodlands",
+    "site": "school_clinic",
+    "poi": "Woodlands Elementary",
+    "kind": "document",
+    "title": "Nurse’s office · Intake",
+    "source": "M. Fox",
+    "owner": "JCC",
+    "date": "2036-09",
+    "event": "Years of Silence",
+    "visibility": "public",
+    "thread": "Local",
+    "status": "Duty notice",
+    "tier": 0,
+    "mode": "copy",
+    "label": "CLINIC LIST",
+    "body": "Ask at the nurse’s desk before using either bay. Leave a name with the duty clerk if you need someone to come out to the vehicle.\n\nStores, please send two rolls of curtain tape and the clean pillow covers on the next run.",
+    "related": [
+      "qw_school_fern"
+    ],
+    "broadcast": "qw_dc"
+  },
+  {
+    "id": "qw_school_fern",
+    "zone": "woodlands",
+    "site": "school_clinic",
+    "poi": "Woodlands Elementary",
+    "kind": "document",
+    "title": "A watering rota",
+    "source": "A. Park",
+    "owner": "Local",
+    "date": "2036-08",
+    "event": "Years of Silence",
+    "visibility": "public",
+    "thread": "Local",
+    "status": "Retained copy",
+    "tier": 0,
+    "mode": "copy",
+    "label": "THE WEST WINDOW",
+    "body": "I found a row of names on the pot in 105. Every Friday they crossed one out and wrote the next one down.\n\nWe needed the sill for the radio so I moved the fern to the library. There’s room for a few more names. I put mine first.",
+    "related": [
+      "qw_east_clinic"
     ]
   }
 ]

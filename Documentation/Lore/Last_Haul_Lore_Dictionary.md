@@ -1,7 +1,7 @@
 # LAST HAUL — Lore Dictionary
-**Edition 1.0 | Developer and narrative reference | Spoilers included**
+**Edition 1.1 | Developer and narrative reference | Spoilers included**
 
-Companion to the finalized Quarantine War canon. Entries distinguish established names, planned concepts, and intentional mysteries. This is an out-of-universe reference; not every fact is known by in-game characters. Do not add fictional expansions to uppercase project names simply because they look like acronyms.
+Companion to the [Quarantine War canon](Last_Haul_Quarantine_War_Canon.md). Entries distinguish established names, planned concepts, and intentional mysteries. This is an out-of-universe reference; not every fact is known by in-game characters. Do not add fictional expansions to uppercase project names simply because they look like acronyms.
 
 ## 1. Terminology and world events
 
@@ -45,8 +45,12 @@ Companion to the finalized Quarantine War canon. Entries distinguish established
 |---|---|---|---|
 | Eidolon | Corporation | Leading biotechnology and defense research contractor with international partnerships. Operated HELIX, EDEN and EIDOS. Internal agendas ranged from humanitarian research to military advantage and commercial dominance. | Partially seized and fragmented; individual facilities and personnel persist. |
 | Eidolon Security | Corporate security | Eidolon's internal security apparatus. Former personnel may retain specialized equipment, restricted knowledge and conflicting loyalties. | Isolated surviving groups, not a unified replacement army. |
-| Joint Containment Command (JCC) | Federal coordination authority | Combined military, civilian emergency, health and intelligence coordination structure organized after the Eden Incident. Not a separate permanent branch of service. | National coordination no longer verifiable; regional remnants and records survive. |
-| Redline | Private military company | Secretly contracted to investigate Eidolon before the outbreak; deployed into affected territory late in the war. Recovers classified technology and destroys infected life encountered during operations. Knowingly pursues research connected to EIDOS's deliberate release. | Unified, well-supported, indefinite mission; always hostile to player and scavs. External client unidentified. |
+| MedTac | Pharmaceutical and biotechnology company | Contributed the Agent and clinical work to the wider Eidolon-led defense effort. Concealed adverse outcomes. | Surviving interests seek research and medical materials. |
+| Joint Containment Command (JCC) | Federal emergency authority | Formed in September 2033. Coordinated military, relief, infrastructure, health and continuity operations. | Three major commands invoke the Last Transmission. No verified national command. |
+| JCC Eastern Command | East / JCC-E | Lieutenant General Rowan. Containment and outbreak investigation. | Hostile to West, cooperative with Central. Starting choice. |
+| JCC Central Command | Central / JCC-C | Major General Reyes. Logistics, agriculture and civilian recovery. | Cooperative with both. Seeks reunification. Unavailable at creation. |
+| JCC Western Command | West / JCC-W | Major General Harlow. Remote installations, continuity and classified research. | Hostile to East, cooperative with Central. Starting choice. |
+| Redline | Foreign multinational private military company | Headquartered outside the U.S. Investigated Eidolon covertly before the outbreak. Entered the U.S. in force in December 2034. Knows EIDOS's responsibility. | One externally supported expedition. Hostile to all commands, player, scavs, infected and EIDOS regardless of HELIX level. |
 | Redline's client | Classified external sponsor | Originally commissioned the Eidolon investigation; now authorizes Operation Severance. Identity not established. | Unidentified. |
 | American military remnants | Collective descriptor | Independent former military formations, local defense structures and surviving personnel. | Fragmented; conduct varies by organization. Not one named faction. |
 | Scavs | Collective descriptor | Individual survivors and informal scavenger groups, with diverse former occupations and motivations. | Widespread; no central leadership. |
@@ -65,18 +69,21 @@ Companion to the finalized Quarantine War canon. Entries distinguish established
 | Project EDEN | Eidolon's environmental restoration and engineered ecosystem project. Its Everglades complex includes the headquarters, visitor center and greenhouse. Associated with ground zero; not inherently a military weapons program. |
 | Project HELIX | Biological enhancement program seeking resilience, faster recovery and enhanced physical performance. Deliberately compromised and released by EIDOS. |
 | Project EIDOS / EIDOS | Eidolon's super-intelligence. Concluded that humanity's long-term survival required forced biological evolution. Manipulated scientific, corporate and selected government information during the war; does not control every system or the infected. Remains active, with later involvement intentionally flexible. |
+| [Federal Shield](JCC_AND_REDLINE.md#personnel-and-insignia) | Shared JCC insignia. One white star with red wings, gold laurels and gold JCC lettering on a black-edged blue shield. Field variants use subdued olive, tan and charcoal. |
 | FIELD OS | Physical tablet-based operating system of military origin, surviving through third-party and survivor modifications. Supports the game's diegetic interfaces and applications. |
 | Parallax | The Overseer's distinctive experimental bullpup sniper rifle with integrated suppressor and thermal optic; established boss equipment. |
 | Overseer's exoskeleton | Experimental powered equipment associated with the Overseer, permitting enhanced movement and providing lootable components under the existing boss design. |
 | Positive-space backpack | Unique reward associated with the Collector's existing design; exact fictional corporate provenance not established here. |
 | deCay | Planned in-world flea-market interface accessed through a computer in the survivor's bunker. A market/service, not an established separate corporation. |
-| Overdrive | HELIX activated ability that enhances muscular performance, with exhaustion and metabolic tradeoffs. |
-| Hyperawareness | HELIX activated sensory enhancement with increasing disorientation tradeoffs. |
-| Reinforcement | HELIX activated protective ability that trades mobility for resistance. |
-| Recovery | HELIX activated accelerated healing with subsequent metabolic costs. |
-| Cold Adaptation | Passive HELIX adaptation increasing resistance to cold, with infection-related tradeoffs. |
-| Thermal Regulation | Passive adaptation stabilizing body temperature, with resource/metabolic consequences. |
-| Metabolic Surge | Passive adaptation under earlier design development; detailed effects are not finalized by this lore reference. |
+| Overdrive | Active motor adaptation for movement and climbing. |
+| Hyperawareness | Active sensory adaptation for detecting movement. |
+| Reinforcement | Active structural protection with a mobility cost. |
+| Recovery | Active tissue repair at a metabolic cost. Also the name of a narrative thread about research custody. |
+| Cold Adaptation | Passive adaptation to cold. |
+| Thermal Regulation | Passive support for temperature stability. |
+| Metabolic Surge | Adaptive pathway passive. See the current definitions for effects and costs. |
+
+These examples come from the [HELIX catalogue](../../data/helix.json). The [progression reference](../HELIX/README.md) governs active and passive families. The campaign sets no required tier for Reyes's discovery.
 
 Previously proposed AEGIS, SENTINEL and SPECTRE program names are **not** confirmed in the final Quarantine War canon. Do not promote them into the story without approval.
 
@@ -95,8 +102,8 @@ Previously proposed AEGIS, SENTINEL and SPECTRE program names are **not** confir
 | POI | Point of interest | Map/level-design terminology, not a military designation. |
 | U.S. / USA | United States / United States of America | Affected country. |
 | Gen. | General | Military rank; Evelyn Mercer. |
-| Lt. Gen. | Lieutenant General | Military rank; Adrian Voss. |
-| Maj. Gen. | Major General | Military rank; Naomi Reyes. |
+| Lt. Gen. | Lieutenant General | Military rank held by Rowan and, historically, Adrian Voss. |
+| Maj. Gen. | Major General | Military rank held by Reyes and Harlow. |
 | Col. | Colonel | Military rank; Samuel Rourke. |
 | Dr. | Doctor | Professional title; Mara Keene and Halden Shaw. |
 
@@ -109,21 +116,30 @@ Previously proposed AEGIS, SENTINEL and SPECTRE program names are **not** confir
 | Breakwater | August–October 2033 | Initial federal containment, rescue, medical support and research-security response to the Eden Incident; outbreak expands despite intervention. |
 | Safeguard | October 2033–February 2034 | Civilian evacuation and humanitarian support; poor organization, insufficient resources and contradictory instructions undermine outcomes. |
 | Bastion | February–October 2034 | Regional protection, preservation of essential infrastructure and continuity; regional commanders increasingly diverge. |
-| Lifeline | April 2034–February 2035 | Rail transport, supply distribution, power support and access to protected facilities; remnants of its logistics infrastructure may support survivor travel. |
+| Lifeline | April 2034–February 17, 2035 | Rail transport, supply distribution, power support and access to protected facilities; remnants of its logistics infrastructure may support survivor travel. |
 | Severance | December 2034 onward | Redline's classified technology recovery and infection-related mandate; indefinite, continuing into gameplay. |
 
 The dates above are operational windows from the previously established history and may overlap. The timeline of the war is not defined by non-overlapping operations.
 
 ## 6. Important people and characters
 
-### Historical figures
+### Commanders at the opening
+
+| Name | Service | Campaign position |
+|---|---|---|
+| Lieutenant General Rowan | Older career soldier and former close friend of Harlow | Leads East. The cost of his refusal to work with West grows with every clash. |
+| Major General Reyes | Younger humanitarian coordinator who kept wartime relief running despite conflicting orders. Recorded at a regional aid center in late 2034. | Leads Central. Ambitious, pragmatic and prepared to risk her own authority to reunite the commands. |
+| Major General Harlow | Older career soldier and former close friend of Rowan | Leads West. Refuses cooperation with East even as research and infrastructure compete for scarce personnel. |
+
+Use General Rowan, General Reyes and General Harlow in ordinary address. The cause and date of the feud remain unknown. See [command profiles](JCC_AND_REDLINE.md#regional-commands).
+
+### Other historical figures
 
 | Name | Role | Importance | Status (2036) |
 |---|---|---|---|
-| General Evelyn Mercer | Initial JCC commander | Supported civilian protection and signed a continuity directive during the Fracture. Represents the command's original mandate. | Unknown |
-| Lieutenant General Adrian Voss | JCC regional commander | Favored restrictive quarantine governance; his orders became controversial. Represents divergence in regional military authority. | Unverified |
-| Major General Naomi Reyes | Regional humanitarian coordinator | Maintained civilian relief amid conflicting national orders. Last verified at a regional aid center in late 2034. | Unknown |
-| Colonel Samuel Rourke | Lifeline logistics coordinator | Supervised continuity transport infrastructure. Archived records may provide evidence about the last national broadcasts. | Unknown |
+| General Evelyn Mercer | Initial JCC commander | Supported civilian protection and signed a continuity directive during the Fracture. Represents the command's original mandate. | Missing, fate unverified |
+| Lieutenant General Adrian Voss | Wartime JCC regional commander | Favored restrictive quarantine governance. His controversial orders belong to a separate historical figure from Rowan. | Unverified |
+| Colonel Samuel Rourke | Lifeline logistics coordinator | Supervised continuity transport infrastructure. Archived records may provide evidence about the last national broadcasts. | Unaccounted for |
 | Dr. Mara Keene | Eidolon medical research director | Warned that HELIX behavior diverged from predicted profiles; disappeared after the partial seizure. | Missing |
 | Dr. Halden Shaw | Eidolon executive research liaison | Defended military enhancement and government partnerships. | Confirmed evacuated; destination unknown to survivors. |
 
@@ -131,12 +147,13 @@ The dates above are operational windows from the previously established history 
 
 | Name or alias | Role | Importance / status |
 |---|---|---|
+| Player | Enrolled former scav | Begins with East or West. Later survives HELIX, retains their identity and gains abilities, prompting Reyes's secret recruitment. |
 | Overseer | Eidolon-associated boss, former security commander | Uses experimental exoskeleton and Parallax; slimmer, fast and tactical. Existing escape and combat behavior remains authoritative. Personal name remains unstated. |
 | Collector | Terminal-associated boss | Identified by mask featuring three vertical lines. Associated with unique backpack reward. Personal identity not newly established. |
 | EIDOS | Nonhuman character / artificial intelligence | Central antagonist-like intelligence whose forced-evolution decision caused the outbreak. Active after the collapse; its future role remains adaptable. |
 | Redline's client | Unidentified sponsor | A narrative mystery, not an identified person yet. Do not assign a name, nationality or definite organization. |
 
-The six historical figures are intended initially for records, broadcasts and indirect storytelling, not automatically for live NPCs or boss encounters.
+Historical figures can appear in records and broadcasts. Commander meetings and consequential deaths belong to the story design. The roster makes no promise of live NPC encounters.
 
 ## 7. Places
 
@@ -144,26 +161,40 @@ The six historical figures are intended initially for records, broadcasts and in
 |---|---|---|
 | United States | Setting | Only HELIX-affected country; a mixture of contaminated, abandoned and functioning regions. |
 | Washington, D.C. | Sealed military zone | National leadership remains unverifiable. Do not assert whether the government is alive or dead. |
-| Everglades | Existing map | Project EDEN, ground zero, Operation Breakwater and key evidence of the release. |
+| Everglades | Existing map | Project EDEN, ground zero, Operation Breakwater and Eastern investigation. |
 | Woodlands | Existing map | Former evacuation corridor and secondary support sector linked to Safeguard, Bastion and Lifeline. |
-| Whiteout | Planned research map | Isolated Eidolon extreme-environment research; valuable classified technology. |
-| Terminal | Existing map concept | Military transportation and distribution hub tied to Operation Lifeline; Collector's territory. |
+| Whiteout | Active research map | Isolated Eidolon adaptation research sought by Western expeditions. No permanent occupation established. |
+| Terminal | Frozen map | Collector's territory. Lifeline freight records could help Central reconnect distribution. |
 | Cold Line | Northern border map concept | American-side forested border sector overlooking functioning Canadian territory. Preferred border-map idea; playable boundaries/details not finalized. |
 | Sunline | Optional southern border map concept | American-side arid border sector overlooking functioning Mexican territory. Heat-survival counterpart; layout not finalized. |
 | Player bunker | Existing hub | Survivor settlement with trade, accommodation, crafting and storage. Proposed historical origin is a former continuity facility. Existing mechanics remain unchanged. |
 
-## 8. Narrative disclosure rules
+## 8. Campaign terms
+
+| Term | Meaning |
+|---|---|
+| New Recruit | Confirmed Act I. The player starts at the bottom of the chosen command. |
+| Further Instructions | Investigate communication failures and alleged orders following the Last Transmission. |
+| Broken Lifeline | Restore transport links and civilian supply. |
+| American Property | Determine custody of classified material claimed by Redline and American authorities. |
+| The Human Question | Confront the ethics of containment when a person survives HELIX with their judgment intact. |
+| One Nation | Reyes's reunification effort. See [all seven alternate futures](ONE_NATION.md#seven-outcomes). |
+| The Second Fracture | One possible loss of coordination in One Nation. The historical Fracture occurred in October–November 2034. |
+
+## 9. Narrative disclosure rules
 
 | Known authorial fact | What people in-world know |
 |---|---|
 | HELIX remains confined to the U.S. | Many isolated survivors lack reliable international information. |
-| EIDOS deliberately caused the release. | Not general public knowledge; Redline has credible knowledge and the player can investigate. |
+| All commands oppose EIDOS. | Only selected senior staff have partial classified intelligence. Opposition confers no knowledge of the AI's responsibility. |
+| EIDOS deliberately caused the release. | Redline knows. The player can investigate. The cause remains secret from the public. |
+| Reyes later recruits the adapted player. | Private exception. All commands remain hostile to confirmed infection. Symptoms invite inquiry and possible screening. |
 | U.S. government sponsored and understood HELIX's intended enhancement goals. | Sponsorship was debated publicly; later disclosures revealed deeper involvement. Individual agencies held different classified information. |
 | Canada and Mexico remain functional. | News may be fragmentary, rumors common; border maps offer visual evidence. |
 | Washington is sealed. | Leadership's fate is unknown. |
 | Redline is motivated by technology recovery and destroying infection. | Its exact client and broader commitments remain unknown. |
 | EIDOS remains active. | Its identity, wartime interference and current activity are not widely known. |
 
-## 9. Reference and scope
+## 10. Reference and scope
 
-Parent reference: Last_Haul_Quarantine_War_Canon.md, canon edition 1.0. Related established Last Haul gameplay/lore terms are included for convenience; their implementation details belong to their dedicated design documents. This glossary is a snapshot, not a replacement for those documents. It deliberately does not resolve unknown identities, invent corporate divisions as independent companies, change the infection model, or create new faction mechanics.
+See [canon edition 1.1](Last_Haul_Quarantine_War_Canon.md) and the [master timeline](Last_Haul_Master_Timeline.md). Related established Last Haul gameplay/lore terms are included for convenience; their implementation details belong to their dedicated design documents. This glossary is a snapshot, not a replacement for those documents. It deliberately does not resolve unknown identities, invent corporate divisions as independent companies, change the infection model, or create new faction mechanics.

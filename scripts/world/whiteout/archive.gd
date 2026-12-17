@@ -5,7 +5,7 @@ const CASES := [
 	["wo_departures","Cold Reception","G04","Ticketing","Find the last cable manifest at the ticket window."],
 	["wo_register","Personnel Records","F01","Twin 03","Follow the handwritten bunk number into staff housing."],
 	["wo_dam","Residual Current","H01","Maintenance","Recover the turbine shift report from maintenance."],
-	["wo_evidence","Frozen Evidence","C02","Sample intake","Locate the custody receipt in sample intake."],
+	["wo_evidence","Frozen Evidence","C02","Sample intake","West wants the paper trail. Recover the duplicate custody receipt at sample intake."],
 	["wo_board","Executive Privilege","A01","Boardroom","Find the directors’ vote in the boardroom."],
 	["wo_return","Thermal Signature","D01","Shift desk","Recover the shift sheet from the heat exchange."],
 	["wo_containment","Unfinished Business","E01","Operations","Find the operations log left by the duty officer."],

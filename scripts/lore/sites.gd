@@ -8,6 +8,9 @@ const PLACEMENTS := {
 		"mill": [Vector3(6.8, 0, 16.16), 180, "industrial_sawmill"],
 		"relay": [Vector3(2.25, 0, -3.19), 0, "relay_station"],
 		"farm": [Vector3(-4.86, 0, -2.45), 90, "farmhouse"],
+		"school_desk": [Vector3(1.97, 0, 5.15), 0, "woodlands_elementary"],
+		"school_aid": [Vector3(7.84, -0.012, 11.48), 0, "woodlands_elementary"],
+		"school_clinic": [Vector3(-1.32, 0, -5.8), 90, "woodlands_elementary"],
 	},
 	"everglades": {
 		"visitor": [Vector3(-83.54, .06, 135.36), 90],

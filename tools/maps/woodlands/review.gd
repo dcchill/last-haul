@@ -81,7 +81,9 @@ func review() -> void:
 		save(folder,"deployment")
 	if args.has("live"):
 		await measure("deployment")
-		if args.has("street_run"):
+		if args.has("school"):
+			await school_walk(raid,folder)
+		elif args.has("street_run"):
 			await street_run(raid,folder)
 		elif args.has("cove"):
 			await valley_walk(raid,folder)
@@ -221,10 +223,55 @@ func review() -> void:
 				views.erase(label)
 	if args.has("survey"):
 		views = inspection.views(raid.zone,args)
+	if args.has("school"):
+		if args.has("lead"):
+			# Approach from outside visual range, then cut to the bus apron.
+			var lot: Node3D = raid.zone.school
+			cam.position = lot.global_position+Vector3(0,6,775)
+			cam.look_at(lot.global_position)
+			var start_lot := Time.get_ticks_msec()
+			await settle(24)
+			print("SCHOOL STAGED ", lot.has_node("VisitorTerminal") and not lot.is_processing(),
+				" floor ",lot.position," elapsed over 24 frames ",Time.get_ticks_msec()-start_lot)
+		views = {
+			"approach":[3449,-418,1.69,3460,-435,2.32],
+			"doorway":[3463,-428,1.69,3460,-435,1.95],
+			"drive":[3468,-393,1.68,3460,-435,2.5],
+		}
+		if args.has("site"):
+			views["site"] = [3460,-411,92]
+		if args.has("concrete"):
+			views["turnoff"] = [3468,-360,1.68,3459,-381,0.6]
+			views["inbound"] = [3459,-380,1.68,3463,-430,1.24]
+			views["outbound"] = [3464,-419,1.68,3461,-397,0.34]
+		if args.has("rooms"):
+			if not args.has("round"):
+				views = {}
+			var rooms := {
+				"reception":[0,9.52,0,4.1,1.35], "counter":[1.27,6.78,1.2,5.03,1.16],
+				"hall":[-3.35,0.51,10,-0.26,1.59], "library":[-16.85,-3.3,-22.6,-6,1.16],
+				"barracks":[-20.71,3.64,-25.29,5.62,1.18], "personnel":[-10.34,2.1,-12.91,5.41,1.33],
+				"stores":[-6.56,1.78,-6.25,6.18,1.05],"mess":[-13.27,-1.68,-8.1,-7.93,1.23],
+				"kitchen":[-4.34,-7.73,-8.2,-10.78,1.34],"clinic":[0.24,-2.25,2.88,-6.1,1.15],
+				"gym":[8.71,-4.05,16.63,-10,2.4],"hq":[8.21,2.27,12.24,5.8,1.19],
+				"utilities":[18.67,2.09,20.87,6.28,1.23],"washroom":[25.29,4.07,23.35,3.39,1.32],
+				"playground":[-13.4,20,-21,14,1.32],"motor":[19,24,15,14,1.36],
+				"relief":[5.38,15.69,7.42,11.57,1.4],
+			}
+			for id in rooms:
+				var p: Array = rooms[id]
+				views[id] = [3460+p[0],-444+p[1],1.74,3460+p[2],-444+p[3],p[4]+0.1]
+		if args.has("select"):
+			for key in views.keys():
+				if not args.has(key):
+					views.erase(key)
 	for key in views:
 		var v: Array = views[key]
 		cam.position = Vector3(v[0],terrain.height_at(v[0],v[1])+v[2],v[1])
-		if key == "overhead":
+		if key == "site":
+			cam.set_orthogonal(112,0.2,1000)
+			cam.rotation = Vector3(-PI/2,0,0)
+		elif key == "overhead":
 			cam.set_orthogonal(5980.0,1,14500)
 			cam.rotation = Vector3(-PI/2,0,0)
 			raid.zone.get_node("DayCycle").set_process(false)
@@ -242,6 +289,16 @@ func review() -> void:
 		if vehicle_timing or key in ["road","forest","street","farm","store"] or (key == "office" and args.has("station")) or ((args.has("cove") or args.has("survey")) and not args.has("quick") and key != "overhead"):
 			await measure(key)
 		save(folder,key)
+		if key == "site":
+			cam.set_perspective(65.0,0.05,14000)
+		if args.has("school") and args.has("round") and key in ["approach","doorway","reception","gym","clinic"]:
+			for sample in [["dusk",18.0],["night",22.0]]:
+				raid.zone.light_for_hour(sample[1])
+				raid.zone.grade.snap()
+				await settle(24)
+				save(folder,sample[0]+"_"+key)
+			raid.zone.light_for_hour(9.5)
+			raid.zone.grade.snap()
 		if key == "road" and args.has("motion"):
 			await measure("moving",cam,terrain)
 			break
@@ -250,6 +307,37 @@ func review() -> void:
 	if args.has("chart"):
 		await charts(raid,folder)
 	get_tree().quit()
+
+func school_walk(raid: Raid,folder: String) -> void:
+	var player := raid.player
+	var lot := raid.zone.get_node("Valley/Woodlands Elementary") as Node3D
+	var at := lot.to_global(Vector3(0,0.15,16.58))
+	raid.zone.terrain._ensure_solid(at,1,100)
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	player._yaw = 0
+	player.intent_override = DPMIntent.new()
+	await settle(90)
+	player.view.set_third_person(true)
+	await settle(30)
+	save(folder,"third")
+	player.intent_override.move = Vector2(0,-1)
+	for step in 290:
+		await get_tree().physics_frame
+		if lot.to_local(player.global_position).z<7.33:
+			break
+	player.intent_override.move = Vector2.ZERO
+	await settle(20)
+	print("SCHOOL WALK ",lot.to_local(player.global_position)," grounded ",player.is_on_floor())
+	player.view.set_third_person(false)
+	player._yaw = -0.81
+	await settle(50)
+	save(folder,"entered")
+	var records := raid.zone.get_node("FieldRecords/Evidence_school_desk")
+	print("READER ", records.get_prompt(player))
+	records.interact(player)
+	await settle(92)
+	save(folder,"roster")
 
 func charts(raid: Raid,folder: String) -> void:
 	# Exercise discovery on the temporary profile before photographing the

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woodlands Elementary · Site survey</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#141b19;color:#ede7d5;font:16px/1.52 system-ui,sans-serif;max-width:1160px;padding:clamp(16px,4vw,52px)}
+h1,h2{line-height:1.1;margin:.35em 0;letter-spacing:-.035em}h1{font-size:clamp(34px,6vw,74px)}h2{font-size:clamp(24px,3vw,36px)}
+a,b{color:#eac27b}a{text-underline-offset:4px}p{max-width:80ch;color:#c2cbc0}
+header,section{padding:18px 0 30px;border-bottom:1px solid #43524b}section{padding-top:34px}
+small,label,select{font:600 13px/1.6 Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:#eac27b}
+nav{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+img,svg{display:block;width:100%;height:auto}svg{background:#222d29}
+input{accent-color:#f7c776;vertical-align:middle}input[type=range]{width:100%;margin:1em 0}
+select{background:#25322d;padding:6px 14px;border:1px solid #56685f}
+#map:has(input:not(:checked)) .marks{display:none}
+text{font:600 16px system-ui;paint-order:stroke;stroke:#131914;stroke-width:5;stroke-linejoin:round;fill:#fff5d9}
+#split{position:relative;overflow:hidden}#split img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--edge,35%))}
+#split:after{content:"";position:absolute;left:var(--edge,35%);top:0;bottom:0;width:2px;background:#fff6d6}
+</style>
+<header>
+<small>Last Haul &nbsp; / &nbsp; Woodlands &nbsp; / &nbsp; Eastern Command</small>
+<h1>Woodlands Elementary</h1>
+<p>The bus loop is open again. Visitors follow the flag to the main doors. The issue window is under canvas to the right, across the lane from the old playground.</p>
+<a href="README.md">Implementation report</a> &nbsp; · &nbsp; <a href="timings.csv">Frame samples</a> &nbsp; · &nbsp; <a href="../newplan.png">Original reference</a>
+</header>
+<section id="map">
+<nav><h2>01 &nbsp; East of Small Town</h2><label><input type="checkbox" checked> Show survey marks</label></nav>
+<svg viewBox="40 407 1012 630" role="img" aria-label="Original red play area with the school marked southeast of Small Town, between the service road and outer bend">
+<image href="../newplan.png" width="1075" height="1682"/>
+<g class="marks">
+<g stroke="#fff1bc" fill="none" stroke-width="2">
+<path d="M800 682L756 621H672M835 683L871 563H981"/>
+<circle cx="834.856" cy="696.29" r="13"/>
+<rect x="831" y="694.3" width="7.1" height="5.1" fill="#f8bd5b" stroke="#322115" stroke-width="1"/>
+<path d="M835.25 698.4L834.76 701.3L835.55 704.17" stroke-width="1.4"/>
+<path d="M94 950V964H192.6V950M985 494V450M975 466L985 450L995 466"/>
+</g>
+<text x="669" y="612">Small Town</text>
+<text x="826" y="535">Woodlands</text><text x="826" y="554">Elementary</text>
+<text x="116" y="947">1 km</text><text x="979" y="444">N</text>
+<text x="107" y="761">Eidolon bunker</text><text x="307" y="991">Relay Station</text>
+<text x="433" y="846">Industrial Sawmill</text><text x="619" y="719">Quarantine Zone</text>
+</g>
+</svg>
+<p>At <b>X 3460, Z −444</b> the school sits about 380 m southeast of the town centre. The small gold rectangle is the graded yard at survey scale. The ring identifies the addition. The original red boundary, cyan town and other district colours are part of the source image.</p>
+</section>
+<section>
+<h2>02 &nbsp; The school grounds</h2>
+<p>North is up in both views. The <a href="concrete/inbound.jpg">concrete approach</a> connects the valley road to the bus apron. The gym rises behind the motor pool. A path on each end of the hall gives visitors another way out.</p>
+<a href="concrete/site.jpg"><img src="concrete/site.jpg" alt="Godot overhead view of the school, apron, play yard and concrete road"></a>
+<a href="../../../assets/terrain/cove/school/plan.png"><img src="../../../assets/terrain/cove/school/plan.png" alt="FIELD OS floor plan showing ten numbered rooms and the main lobby, north up"></a>
+<p>On the reception plan, cream rooms are public. Green rooms are posted for personnel. Ochre marks stores, the plant and the supply gym.</p>
+</section>
+<section>
+<nav><h2>03 &nbsp; Original construction pass</h2>
+<label>Camera <select id="view"><option value="approach">Bus apron</option><option value="doorway">Main entrance</option><option value="drive">Drive</option></select></label></nav>
+<div id="split"><img id="before" src="before/approach.jpg" alt="Meadow before construction"><img id="after" src="after/approach.jpg" alt="School in the same camera"></div>
+<input type="range" id="slide" aria-label="Amount of original terrain visible" min="0" max="100" value="35">
+<nav><small>Original terrain</small><small>School in place</small></nav>
+<p>Both passes use the same Godot review cameras and an empty population. The <a href="live/third.jpg">third-person approach</a>, <a href="live/entered.jpg">first-person view</a> and <a href="live/roster.jpg">duty record</a> show the staffed raid.</p>
+</section>
+<script>
+const byId = id => document.getElementById(id)
+byId('view').onchange = event => {
+  for (const side of ['before','after']) byId(side).src = side + '/' + event.target.value + '.jpg'
+}
+byId('slide').oninput = event => byId('split').style.setProperty('--edge',event.target.value+'%')
+</script>
+</html>

@@ -8,6 +8,10 @@ Display lettering uses Chakra Petch Bold by the Chakra Petch Project Authors. Se
 
 Visual references came from [Woodlands](../../Documentation/Woodlands/README.md) and the [revised Station 07 desk](../../Documentation/Woodlands/station07/after-desk.jpg). The [production record](../../Documentation/Loot/README.md) covers generation, implementation, evidence and limitations.
 
+## JCC standard issue
+
+Original project geometry, stitching and lettering developed from the supplied JCC concept sheet. The [Federal Shield](../../Documentation/Lore/JCC_Federal_Shield_Flat.png) supplies the colour embroidery and the field stencil. [Gibson & Barnes](https://gibson-barnes.com/products/ops-core-fast-tactical-helmet-sf-super-high-cut-black) and [Atomic Defense](https://www.atomicdefense.com/products/ops-core-fast-sf-high-cut-maritime-helmet-system) provided photographic reference for the FAST SF helmet profile and suspension. The photographs are excluded from the game assets. See the [production notes and captures](../../Documentation/Loot/jcc/README.md).
+
 ## HAHA thermal helmet
 
 The project owner supplied `Meshy_AI_IVAS_Helmet_Goggle_Combo_20261215_generate.glb` and a separate colour reference on 15 December 2026. The source contains 16,647 triangles and no materials. The account plan, task link and redistribution terms were not supplied. See MSH-011 in the [catalog](../../Documentation/AssetProduction/ASSET_ACQUISITION_CATALOG.xlsx) before distribution.

@@ -26,7 +26,7 @@ Keep licenses and source links beside the assets. See the [pipeline](../AssetPro
 
 ## Prop and item wear
 
-Apply this finish to all new and revised furniture, set dressing, modular parts, pickups, clothing, equipment and inventory items. Include imported assets, procedural builds, prompts, variants and alternate states. Before work, open the closest [revised Station 07 view](../Woodlands/station07/README.md) for scale and construction. For surface detail match the **lower image** in [gear](../Loot/wear/gear-pair.jpg), [clothing](../Loot/wear/clothes-pair.jpg) or [hard goods](../Loot/wear/goods-pair.jpg).
+Apply this finish to all new and revised furniture, set dressing, modular parts, pickups, clothing, equipment and inventory items. Include imported assets, procedural builds, prompts, variants and alternate states. Before work, open the closest [revised Station 07 view](../Woodlands/station07/README.md) for scale and construction. For armor, helmets and rigs match the [JCC set](../Loot/jcc/README.md) and review [stitching and markings](#armor-stitching-and-markings). For other items match the **lower image** in [clothing](../Loot/wear/clothes-pair.jpg) or [hard goods](../Loot/wear/goods-pair.jpg).
 
 - At [approach distance](../Loot/wear/approach-pair.jpg), break up broad panels with uneven fading, handling and dirt near the floor or hem. Keep original colours, markings, labels and silhouettes readable.
 - [Up close](../Loot/wear/near-pair.jpg), show where hands rub, edges scrape and dust lodges in seams or recesses. Carry the change through roughness and surface relief. Leave sheltered faces quieter. Maintained and sterile items can show fine handling marks while staying clean. Avoid uniform noise, identical edge outlines and indiscriminate rust.
@@ -40,3 +40,9 @@ Run the [material checks](../../tests/check_finishes.gd) from the project root a
 ```powershell
 & .\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/check_finishes.tscn
 ```
+
+## Armor stitching and markings
+
+Use the [JCC rig close-up](../Loot/jcc/stitching.jpg) for [armor](LAST_HAUL_ART_BIBLE.md#armor-quality-standard). Trace the sewn edge of each fabric piece. Keep thread spacing and inset even through corners and around curves. End each run at a real join or fastening. Check both faces and each mounted variant for stray diagonals, doubled lines or stitches projected across gaps, hardware, printed marks and neighboring panels.
+
+Keep insignia at their source proportions along the surface of a curved patch. Rotate the item under side light to check the relief, then pull back to gameplay distance. Fine thread should fade smoothly without turning into a bright outline or flickering as the item moves.

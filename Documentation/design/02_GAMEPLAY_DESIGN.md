@@ -4,7 +4,7 @@
 
 ## Player experience
 
-The player is a prepared but vulnerable infected scavenger. Their attention moves between reading a zone, choosing how much risk to accept, finding useful things, managing contact and leaving with value. Calm traversal, tense discovery, consequential combat and relief or loss at extraction should all have room in the loop.
+The player starts as a vulnerable JCC recruit with scavenging experience. [East or West membership](../Lore/ONE_NATION.md) shapes assignments and trust. Their attention moves between reading a zone, choosing how much risk to accept, finding useful things, managing contact and leaving with value. Calm traversal, tense discovery, consequential combat and relief or loss at extraction should all have room in the loop.
 
 ## Raid loop and decisions
 

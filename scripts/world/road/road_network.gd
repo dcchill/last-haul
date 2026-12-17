@@ -34,6 +34,13 @@ func load_file(path: String) -> void:
 func _index() -> void:
 	for ri in roads.size():
 		var pts: PackedVector3Array = roads[ri].pts
+		# Some junction traces run out and back along the same road. Keep
+		# their IDs stable, but don't draw or collide with a duplicate lane.
+		if roads[ri].a == roads[ri].b:
+			var reverse := pts.duplicate()
+			reverse.reverse()
+			if reverse == pts:
+				continue
 		for si in pts.size() - 1:
 			var lo := Vector2(minf(pts[si].x, pts[si + 1].x), minf(pts[si].z, pts[si + 1].z))
 			var hi := Vector2(maxf(pts[si].x, pts[si + 1].x), maxf(pts[si].z, pts[si + 1].z))

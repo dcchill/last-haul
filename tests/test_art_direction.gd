@@ -5,6 +5,56 @@ const Library := preload("res://tools/art_direction/eden_materials.gd")
 const Look := preload("res://tools/art_direction/eden_profile.gd")
 const Surfaces := preload("res://tools/loot/surfaces.gd")
 
+func test_jcc_issue_finishes() -> void:
+	var seen := {}
+	for row: Array in preload("res://tools/loot/jcc_sheet.gd").ROWS.values():
+		for id: String in row:
+			t.check(ItemDB.has(id) and not seen.has(id), id + " listed once")
+			seen[id] = true
+			var stack := ItemStack.create(id)
+			var icon := ItemIcons.for_stack(stack)
+			t.check(icon != null and icon.resource_path.ends_with("/"+id+".png"), id + " icon")
+			var model := ItemModels.build_stack(stack)
+			Surfaces.check(model,id,t.check)
+			var bounds := ItemModels.visual_bounds(model)
+			t.check(bounds.has_volume() and absf(bounds.position.y) < .002, id + " sits on the ground")
+			var half := ItemModels.place_issue_drop(model,id)
+			var drop := ItemModels.visual_bounds(model)
+			t.check(drop.get_center().is_equal_approx(Vector3.UP * half.y) and drop.size.is_equal_approx(2 * half),
+				id + " world pickup bounds")
+			if id.begins_with("armor_jcc_") or id.begins_with("rig_jcc_"):
+				_check_cut_panels(model,id)
+				var mount := ItemModels.worn_gear(id,true)
+				_check_cut_panels(mount,id+"_bare")
+				mount.free()
+			model.free()
+	t.eq(seen.size(),26,"complete JCC issue sheet")
+
+func _check_cut_panels(model: Node3D, key: String) -> void:
+	var parts := model.find_children("*","MeshInstance3D",true,false)
+	t.eq(parts.size(),1,key+" single mesh")
+	for part: MeshInstance3D in parts:
+		t.eq(part.mesh.get_surface_count(),1,key+" single surface")
+		var mat := part.material_override as ShaderMaterial
+		var chart := mat.get_shader_parameter("sewing") as Texture2D
+		t.check(chart != null and chart.resource_path.ends_with("/"+key+".png") and chart.get_image().has_mipmaps(),key+" seam map")
+		t.check(mat.get_shader_parameter("cut_panels") == true,key+" uses fabric UVs")
+		var data := part.mesh.surface_get_arrays(0)
+		var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+		var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+		var cloth := 0
+		var stray := 0
+		for i in uv.size():
+			var code := roundi(colors[i].a * 8.0)
+			if code >= 4 or uv[i] == Vector2.ZERO:
+				continue # print or unsewn surface
+			if code == 1 and Rect2(0,0,1,1).has_point(uv[i]):
+				cloth += 1
+			else:
+				stray += 1
+		t.check(cloth > 0,key+" contains sewn fabric")
+		t.eq(stray,0,key+" no stitching on hard surfaces or outside the chart")
+
 func test_loot_finishes() -> void:
 	for id: String in ItemDB.items:
 		var model := ItemModels.build(id)

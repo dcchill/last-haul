@@ -32,8 +32,19 @@ def line(d, x, y, width, px, text, color=INK, mono=False):
     d.text((x, y), text, fill=color, font=face(px, mono), anchor='lt')
 
 
-def emblem(d, owner, color):
-    if owner == 'Eidolon':
+def emblem(d, owner, color, site):
+    if owner == 'JCC' and site.startswith('school_'):
+        # Reduced single-ink Federal Shield on office stationery and issue cards.
+        d.line([(15, 10), (64, 10), (64, 39), (59, 49), (40, 64),
+                (20, 49), (15, 39), (15, 10)], color, 3)
+        for y in range(16, 31, 4):
+            d.line((22, y, 57, y), color, 2)
+        d.rectangle((22, 15, 37, 24), color)
+        for y in (17, 21):
+            for x in range(24, 37, 4):
+                d.point((x, y), INDIGO)
+        line(d, 23, 34, 34, 19, 'JCC', color)
+    elif owner == 'Eidolon':
         # Intersecting contour lines of a leaf.
         for i in range(3):
             d.arc((0+i*5, 13, 57+i*5, 75), 267, 354, color, 5)
@@ -66,7 +77,7 @@ def paper(row, rng):
         d.line((28, 0, 28, 656), '#b27b66', 1)
     else:
         d.rectangle((0, 0, 496, 72), hue)
-    emblem(d, owner, hue if local else PAPER)
+    emblem(d, owner, hue if local else PAPER, row['site'])
     mast = row['source'] if local else owner.upper()
     line(d, 84, 23, 237, 32, mast, hue if local else PAPER)
     line(d, 332, 29, 143, 21, row['date'], hue if local else PAPER, True)
@@ -112,7 +123,7 @@ def atlas(rows, sign, ticket, out):
     d = ImageDraw.Draw(banner)
     if not local:
         d.rectangle((0, 0, 204, 214), hue)
-        emblem(d, owner, PAPER)
+        emblem(d, owner, PAPER, rows[0]['site'])
         line(d, 16, 98, 171, 77, owner.upper(), PAPER)
     else:
         for r in range(4):

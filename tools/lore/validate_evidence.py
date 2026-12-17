@@ -1,4 +1,4 @@
-"""Check the playable record catalogue against Quarantine War canon edition 1.0.
+"""Check the playable record catalogue against Quarantine War canon edition 1.1.
 
 Run python tools/lore/validate_evidence.py [path/to/evidence.json] [--self-test].
 No engine or dependencies needed. Narrative contradictions still need editorial review.
@@ -51,6 +51,8 @@ EMBARGO = re.compile(
     r"\bforce[ds]?\s+(?:human\s+)?evolution\b|\bRedline['’]s\s+(?:client|sponsor)\b",
     re.I,
 )
+# Apply the surname rule to signed wartime records as well as current orders.
+GIVEN_NAME = re.compile(r"\b(?:General|Gen\.)[ \t]+[A-Z][\w'-]*\.?[ \t]+(?:Rowan|Reyes|Harlow)\b")
 EXPANSION = re.compile(
     r"\b(?:HELIX|FIELD(?: OS)?|EDEN|Redline)\b\s*(?:stands for|short for|means|\(|[:=—–-]\s*[A-Z]\w+ [A-Z])"
     r"|\((?:HELIX|FIELD|EDEN|Redline)\)|\b(?:H\.E\.L\.I\.X|E\.D\.E\.N|E\.I\.D\.O\.S|F\.I\.E\.L\.D)\b",
@@ -92,6 +94,7 @@ def validate(rows):
     errors = []
     ids, bodies, links = set(), set(), []
     sites, counts = {}, Counter()
+    public_radio, rebroadcasts = {}, []
     last_count = 0
     for number, row in enumerate(rows, 1):
         if not isinstance(row, dict):
@@ -122,6 +125,12 @@ def validate(rows):
         if sites.setdefault(site, location) != location:
             errors.append(f"{key}: inconsistent zone or POI for {site}")
         counts[site, row["kind"]] += 1
+        if row["kind"] == "radio" and row["visibility"] == "public" and row.get("tier") == 0:
+            public_radio[key] = row["zone"]
+        if "broadcast" in row:
+            # A receiver may repeat another local station's public programme.
+            # The transcript and its discovery credit stay at the original site.
+            rebroadcasts.append(row)
         related = row.get("related")
         if not isinstance(related, list) or any(not isinstance(item, str) for item in related):
             errors.append(f"{key}: related must be a list of IDs")
@@ -139,6 +148,8 @@ def validate(rows):
         errors.extend(f"{key}: {reason}" for reason in chronology(row, text))
         if EMBARGO.search(text):
             errors.append(f"{key}: protected revelation or unapproved name in ungated text")
+        if GIVEN_NAME.search(text):
+            errors.append(f"{key}: use regional commanders' surnames only")
         if EXPANSION.search(text):
             errors.append(f"{key}: possible invented acronym expansion")
         if key == "qw_last":
@@ -148,11 +159,18 @@ def validate(rows):
                 errors.append(f"{key}: preserve the exact dated Last Transmission")
     if last_count != 1:
         errors.append("expected one canonical Last Transmission")
+    for row in rebroadcasts:
+        target = row["broadcast"]
+        if (row["kind"] != "document" or not isinstance(target, str)
+                or public_radio.get(target) != row["zone"]):
+            errors.append(f"{row['id']}: broadcast needs a public radio transcript in the same zone")
+        else:
+            counts[row["site"], "relay"] += 1
     for site in sites:
         # tools/lore/props/build.py packs exactly two sheets per site atlas.
         if counts[site, "document"] != 2:
             errors.append(f"{site}: expected two printed faces")
-        if not counts[site, "radio"]:
+        if not counts[site, "radio"] and not counts[site, "relay"]:
             errors.append(f"{site}: receiver has no transcript")
     for key, target in links:
         if target not in ids:
@@ -170,8 +188,12 @@ def self_test(rows):
         ({"body": "HELIX stands for something."}, "acronym expansion"),
         ({"title": "EIDOS"}, "protected revelation"),
         ({"label": "SPECTRE"}, "unapproved name"),
+        ({"source": "Maj. Gen. X. Reyes"}, "surnames only"),
         ({"tier": 3}, "ungated catalogue"),
         ({"related": ["qw_missing"]}, "unknown related ID"),
+        ({"broadcast": "qw_missing"}, "public radio transcript"),
+        ({"broadcast": "qw_freight_call"}, "public radio transcript"),
+        ({"broadcast": "qw_intake"}, "public radio transcript"),
         ({"id": "qw_last"}, "duplicate evidence ID"),
     )
     intake = next((row for row in rows if row["id"] == "qw_intake"), None)

@@ -14,7 +14,10 @@ uniform sampler2D dye : source_color, filter_linear_mipmap_anisotropic, repeat_e
 uniform sampler2D fibre : filter_linear_mipmap, repeat_enable;
 uniform sampler2D sewing : filter_linear_mipmap, repeat_disable;
 uniform bool tailored = false;
+uniform bool cut_panels = false;
 uniform bool coated = false;
+uniform bool chemlight = false;
+uniform bool issued = false;
 uniform int helmet = 0;
 uniform vec3 drift = vec3(0.0);
 varying vec3 local;
@@ -34,6 +37,9 @@ void fragment() {
 	}
 	if (code >= 4.0) {
 		albedo = texture(artwork, UV).rgb;
+		if (issued) {
+			albedo *= pow(COLOR.rgb, vec3(2.2));
+		}
 	}
 	vec3 w = surface_weights(local_normal);
 	vec3 p = local * (material == 3.0 ? vec3(1.2,10.0,10.0) : vec3(6.0));
@@ -47,9 +53,16 @@ void fragment() {
 	float wood = float(material==3.0);
 	float polished = 1.0-smoothstep(.18,.31,rough);
 	float weathering = (1.0-ink*.65)*(1.0-.60*polished);
+	// The issue kit is still in service. Keep fine grit off wiped lenses and controls.
+	if (issued) {
+		weathering *= mix(.39,.68,cloth)*(1.0-.66*polished);
+	}
 	// Use a hemisphere test and the chart depth to exclude hidden layers and insides.
 	vec3 panel = vec3(0.0);
-	if (tailored) {
+	if (cut_panels) {
+		// Fabric cuts have their own UV islands. Printed surfaces keep the artwork UVs.
+		panel = (texture(sewing, UV).rgb-vec3(.5,.5,0.0)) * (1.0-ink) * cloth;
+	} else if (tailored) {
 		float span = float(textureSize(sewing,0).x)*.000625;
 		float back = float(local_normal.z<0.0);
 		vec2 coords = (local.xy+vec2(span*.5,.010))/span;
@@ -61,13 +74,16 @@ void fragment() {
 	vec3 micro;
 	float nap = 0.0;
 	float wrinkle = 0.0;
-	if (tailored || legacy_gear) {
+	if (issued ? cloth > .5 : (tailored || legacy_gear)) {
 		vec4 yarn = surface_sample(fibre,local*4.6+drift,w)-.5;
 		nap = leather ? yarn.a : mix(yarn.r,yarn.g,.58);
 		wrinkle = yarn.b;
 		micro = yarn.arg;
 	} else {
 		micro = surface_sample(grain,p+drift,w).rgb - .5;
+		if (issued) {
+			panel = vec3(0.0);
+		}
 	}
 	// Disturb the finish around changes in curvature, panel seams and the lower hem.
 	float pixel = max(length(dFdx(local)),length(dFdy(local)));
@@ -83,6 +99,10 @@ void fragment() {
 	float rub = (scratch*(.8-.60*cloth) + chips*(.12+.68*edge) + edge*max(0.0,variation)*.47)*weathering;
 	float tooth = micro.r + micro.b*.45;
 	float relief = tooth*mix(.265,.58,wood) + textile*(nap*.97+wrinkle*.32+micro.g*.34);
+	if (issued) {
+		relief *= 1.0-.76*polished;
+		albedo *= mix(.8,1.04,cloth) * (1.0+.23*variation);
+	}
 	relief += float(leather)*nap*.68;
 	albedo *= max(.17,1.0+relief+variation*(.47+.12*shell_cloth)*weathering
 		+panel.r*1.89+wrinkle*.30*shell_cloth);
@@ -110,6 +130,9 @@ void fragment() {
 		rub *= .24;
 	}
 	ALBEDO = mix(albedo,rubbed,clamp(rub,0.0,.84));
+	if (chemlight && UV2.x < .075) {
+		EMISSION = albedo * 1.35;
+	}
 	METALLIC = metal*(1.0-dust);
 	ROUGHNESS = clamp(rough + .39*relief + variation*.19 + dust*.33 - rub*.24
 		- edge*(.04+.09*float(leather)) + .08*panel.b,.09,.97);

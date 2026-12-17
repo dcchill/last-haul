@@ -249,8 +249,7 @@ func _roadside(terrain: DemTerrain) -> void:
 	for data in [[-7.0,-4.9,0.17],[-1.0,-9.1,-0.16],[3.1,-4.65,0.11]]:
 		var p := Vector3(data[0],0,data[1])
 		var w := position+p
-		var road := terrain._roads.nearest(w.x,w.z)
-		p.y = maxf(terrain.height_at(w.x,w.z),road.y+0.04)-position.y
+		p.y = terrain.height_at(w.x,w.z)+DemTerrain.PAVED_LIFT-position.y
 		var a: float = data[2]
 		_box("slab",p+Vector3.UP*0.14,Vector3(2.83,0.35,0.68),true,a)
 		_box("slab",p+Vector3.UP*0.55,Vector3(2.81,0.63,0.32),true,a)

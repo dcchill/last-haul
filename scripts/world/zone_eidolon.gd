@@ -16,7 +16,7 @@ const INSERTIONS := [
 	{"id": "north_gate", "name": "North Vehicle Gate"},
 	{"id": "south_road", "name": "South Road"},
 ]
-const BRIEF := "Zone: Eidolon HQ. A dead AI company's campus: headquarters, a research hall and a security block in the swamp forest, and one level below them the substructure, with a flooded depot, a flickering service ring and a core that is still running. The surface is for keys. The payoff is underground."
+const BRIEF := "Eidolon HQ. The defense contractor splintered during the federal seizure. Search headquarters, research and security in the swamp forest for keys. Below them lie a flooded depot, a flickering service ring and a core that is still running."
 
 ## Districts: cool concrete and glass over the campus, wet green over the wetland.
 ## Underground, the room recipes set the mood.

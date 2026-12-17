@@ -23,6 +23,7 @@ static func _finish(key: String) -> ShaderMaterial:
 		if ResourceLoader.exists(sewing):
 			mat.set_shader_parameter("sewing",load(sewing))
 			mat.set_shader_parameter("tailored",true)
+			mat.set_shader_parameter("cut_panels",key.begins_with("armor_jcc_") or key.begins_with("rig_jcc_"))
 		# Stable offsets separate related products without changing their underlying dyes.
 		var seed := key.hash()
 		mat.set_shader_parameter("drift", Vector3(seed&255,(seed>>8)&255,(seed>>16)&255)/256.0)
@@ -32,6 +33,10 @@ static func _finish(key: String) -> ShaderMaterial:
 		if key in ["webbing","shell"]:
 			mat.set_shader_parameter("legacy_gear",true)
 			mat.set_shader_parameter("shell",key=="shell")
+		elif is_issue_item(key):
+			mat.set_shader_parameter("artwork",load(LOOT+"jcc_issue.png"))
+			mat.set_shader_parameter("issued",true)
+			mat.set_shader_parameter("chemlight",key.begins_with("jcc_chem_"))
 		elif ResourceLoader.exists(LOOT+key+".png"):
 			mat.set_shader_parameter("artwork",load(LOOT+key+".png"))
 		_finishes[key] = mat
@@ -191,6 +196,12 @@ static func worn_helmet(id: String) -> Node3D:
 	if id == "helmet_redline":
 		return _redline_item(id, true)
 	var holder := Node3D.new()
+	if id.begins_with("helmet_jcc_") or id in ["jcc_r4","jcc_g2"]:
+		var gear := _product(id)
+		gear.rotation.y = PI
+		gear.position = Vector3(0, {"jcc_g2": .019513, "jcc_r4": -.063}.get(id, -.054), -.022)
+		holder.add_child(gear)
+		return holder
 	if id == "helmet_haha":
 		var visor := _product(id)
 		visor.rotation.y = PI
@@ -243,16 +254,63 @@ static func _command_shell() -> Node3D:
 	root.add_child(stamp)
 	return root
 
+static func is_issue_gear(id: String) -> bool:
+	return id.begins_with("armor_jcc_") or id.begins_with("rig_jcc_") or id.begins_with("bag_jcc_") or id=="jcc_h2"
+
+static func is_issue_item(id: String) -> bool:
+	return id.begins_with("jcc_") or id.begins_with("helmet_jcc_") or id.begins_with("med_jcc_") or is_issue_gear(id)
+
+## Keep the inspection pose separate. Helmets rest on a rail or ear cup,
+## flat hardware lands face up and tall packs stand on their reinforced base.
+static func place_issue_drop(model: Node3D, id: String) -> Vector3:
+	if id.begins_with("helmet_jcc_"):
+		model.rotation.z = -PI * .5
+	elif id in ["jcc_a3","jcc_s2","jcc_tablet","jcc_r7","jcc_pouches","med_jcc_tq1","med_jcc_mk3"] or id.begins_with("jcc_chem_"):
+		model.rotation.x = -PI * .5
+	var box := visual_bounds(model)
+	model.position -= box.get_center()
+	model.position.y += box.size.y * .5
+	return box.size * .5
+
 static func has_worn_gear(id: String) -> bool:
+	if is_issue_gear(id):
+		return true
 	if id.contains("_redline"):
 		return ItemDB.category(id) in ["armor", "rig", "backpack"]
 	return id in WORN_GEAR or id in ["bag_hiker","bag_sling","bag_frame","bag_collector","armor_soft","armor_plate"]
 
 ## A piece of scav gear for a chest bone, origin at the bone in body space (forward is -Z).
-static func worn_gear(id: String) -> Node3D:
+static func worn_gear(id: String, layered := false) -> Node3D:
 	if id.contains("_redline"):
 		return _redline_item(id, true)
 	var holder := Node3D.new()
+	if is_issue_gear(id):
+		# Full-size geometry measured on the survivor, before PlayerBody's chest scale.
+		var carrier := id.begins_with("armor_jcc_")
+		var rig := id.begins_with("rig_jcc_")
+		var piece := _product(id+"_bare" if (carrier or rig) and layered else id)
+		piece.scale = Vector3.ONE / 1.15
+		if carrier or rig:
+			piece.rotation.y = PI
+			piece.position.y = -.103
+			if layered and rig:
+				piece.position.y += .02
+				piece.scale *= Vector3(1.06, 1, 1.17)
+		else:
+			var mount: Vector2 = {
+				"bag_jcc_bp1": Vector2(-.098,.208), "bag_jcc_bp2": Vector2(-.156,.221),
+				"bag_jcc_bp3": Vector2(-.211,.23), "bag_jcc_bp4": Vector2(-.286,.242),
+				"jcc_h2": Vector2(-.055,.172)
+			}[id]
+			piece.position = Vector3(0,mount.x,mount.y + (.033 if layered else 0.0)) / 1.15
+			# The pack clips into an existing harness at the rear webbing.
+			if not layered:
+				var straps := _product("jcc_harness")
+				straps.scale = piece.scale
+				straps.position.y = -.025 / 1.15
+				holder.add_child(straps)
+		holder.add_child(piece)
+		return holder
 	if id not in WORN_GEAR:
 		var product := build(id)
 		var back := id.begins_with("bag_")

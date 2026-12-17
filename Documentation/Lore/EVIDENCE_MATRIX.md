@@ -18,6 +18,11 @@ The [Woodlands scene](../../scenes/maps/woodlands/woodlands.tscn) builds the [va
 | Industrial Sawmill · `mill` · timber processing | Lifeline, Jan 2035. A clinic borrows the mill truck. Dispatch closes L-82 while its cargo waits. | `filters`, `mill_truck` | Six strapped cases occupy a handcart. Each has a single red loading stroke. | `freight_call` | An empty weight passed for a receipt. A useful vehicle could serve only one of two urgent needs. |
 | Relay Station · `relay` · valley communications | JCC Bastion, Aug 2034. Voss freezes registration. Reyes keeps meals available. By November the station is repeating stale instructions. | `limit`, `exception` | A pair of orders share a clamp beside a coiled receiver lead. | `relay_loop`, `dc` | Bed and meal policies diverged. People could hear a familiar voice long after the kitchen closed. |
 | Cove Farm · `farm` · farmhouse | Local kitchen, Feb 2035 to Sep 2036. Water carriers fill the gap left by L-82. A family now sends letters with the produce. | `kitchen`, `ribbon` | A blue bow marks the neck of each fruit jar. Several lids are missing. | `jars` **current** | Etta has found a community and is still searching for June. |
+| [Woodlands Elementary](../Woodlands/school/README.md) · `school_desk` · visitor reception | School office, Oct 2033. Eastern duty clerk, Sep 2036. | `east_roster`, `school_closed` | The office saved a closure notice beside today's assignment slips. | `relocation` relayed | The hall once routed families to the library. The paperwork leaves the outcome open. |
+| Bus apron · `school_aid` · issue canopy | Eastern stores, Apr and Sep 2036. | `east_stores`, `east_transfer` | Claim checks at the relief table, sealed cases in the gym. | `jars` **current**, relayed | Relief distribution and military issue use separate ledgers. |
+| School clinic · `school_clinic` · nurse's office | Park and Fox, Aug and Sep 2036. | `east_clinic`, `school_fern` | The chalkboard in 105 still lists watering duty. The fern has moved to the library. | `dc` relayed | Someone kept the old rota going after the school closed. |
+
+The three school receivers rebroadcast existing public Woodlands audio. The school stations copy only their own papers. Find the original receiver to save each transcript.
 
 The historic street's diner is Etta's first return address. The pharmacy, shops, chapel, small town cooperative, motor service, cabins and other homesteads retain their civilian furnishings. The [Station 07 office and survey posts](../../scripts/world/terrain/cove_station.gd) and the [Eidolon bunker](../../scripts/world/terrain/cove_bunker.gd) keep their own equipment. These sites have no additional paper or broadcast in this pass. A working lamp or a desk in the hillside vault cannot establish a present-day Redline deployment.
 
@@ -75,6 +80,18 @@ The [derailed train](../../scenes/maps/shipping_terminal/districts/barriers.tscn
 |---|---|
 | [Eidolon regional HQ](../../scenes/maps/eidolon/eidolon.tscn) | The campus, R&D hall, security compound, vehicle garage and submerged service areas retain their evacuation and lockdown evidence. A working core cannot establish that all unrelated systems share a controller. No new entry, voice or date was assigned. |
 | [MedTac Perimeter](../../scenes/maps/outbreak_perimeter/outbreak_perimeter.tscn) | Hospital intake, pharmacy, utility yard, fenced homes, police substation, office park and avenue barriers retain the legacy medical, police and survivor accounts. The MedTac research text remains a separate legacy source, with corporate relationships unresolved. No additional history or broadcast was assigned. |
+
+## Reading the records in 2036
+
+[One Nation](ONE_NATION.md) gives the historical threads a present-day audience. Preserve the original issuer, date, testimony and discovery rule.
+
+| Evidence | Current interest | What it cannot establish |
+|---|---|---|
+| Woodlands relay · `qw_limit` and `qw_exception` | Voss restricts the roll and Reyes accepts the cost of meals. The same Reyes now leads Central. | Rowan's involvement, a cause for the East–West split or an exception to infection policy |
+| EDEN · `qw_divergence` and `qw_press` | East investigates the discrepancy between a medical objection and the public account. | Who deliberately caused the incident |
+| Whiteout · `qw_receipt` and `qw_ledger` | West wants the chain of custody. Redline's 2036 intercept keeps a 2035 claim open. | A permanent Western garrison, a sponsor identity or access to the gated archive |
+| Bunker · `qw_last` and the valley's `qw_dc` | Compare a verified broadcast with a news report about the sealed capital. | A living or dead president, national successor or new authenticated instructions |
+| Terminal and the mill · Lifeline records | Central can trace where distribution broke down. | Rourke's fate or a new deployment destination |
 
 ## Author review
 

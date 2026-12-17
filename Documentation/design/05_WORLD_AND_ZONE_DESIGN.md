@@ -4,7 +4,9 @@
 
 ## World premise
 
-Civilization has fractured after a catastrophic biological outbreak. Quarantine zones retain abandoned infrastructure, valuable equipment, infected populations and desperate survivors. MedTac is an established legacy organization tied to the pathogen and medical infrastructure; its precise history and the larger outbreak chronology remain **UNDECIDED**. Tell history through place and discovery, not a required lore lecture.
+The [Quarantine War](../Lore/Last_Haul_Quarantine_War_Canon.md) fractured national coordination inside the United States. Infected zones coexist with functioning communities. MedTac's clinical work and Eidolon's defense program left different kinds of evidence.
+
+East follows the Eden Incident and Breakwater in the Everglades. Woodlands carries Safeguard, Bastion and Lifeline records. West seeks classified research in Whiteout. Central has an interest in Terminal freight records. Preserve [existing geography and deployment status](../Lore/EVIDENCE_MATRIX.md). These interests establish neither occupation nor new routes. Cold Line and Sunline are border concepts only.
 
 ## Candidate zone roster
 

@@ -2,7 +2,7 @@
 
 **Status:** Working creative canon, version 0.1.  
 **Scope:** Worldbuilding, technology, visual direction and content approval.  
-**Compatibility:** This is a supplement to the existing lore and art bibles, not a replacement. The original lore bible has not been inspected; reconcile dates and existing canon before making destructive changes.
+**Compatibility** · Apply the [Quarantine War canon](../Lore/Last_Haul_Quarantine_War_Canon.md) and [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) alongside this technology supplement.
 
 ## 1. Creative identity
 
@@ -18,26 +18,26 @@ Last Haul is a grounded near-future, post-collapse extraction shooter combining 
 
 ## 2. Timeline and society
 
-The game occurs in the early aftermath, one to three years after collapse. The following dates are provisional pending reconciliation with existing lore:
+The [master timeline](../Lore/Last_Haul_Master_Timeline.md) sets the dates.
 
-| Year | Event |
+| Period | Event |
 |---|---|
-| 2028 | Accelerating technological advancement |
-| 2035 | Corporate dependency and technological inequality deepen |
-| 2042 | Major biotechnology developments support existing infection lore |
-| 2049 | Initial outbreak |
-| 2050 | Widespread societal collapse |
-| 2052 | Proposed game present |
+| 2028–early 2030s | Uneven technological progress and competition in defense biotechnology |
+| August 17, 2033 | Eden Incident in the Everglades |
+| September 2033 | Federal formation of the JCC |
+| October–November 2034 | Fracture, sealed Washington and the beginning of the Silence |
+| February 17, 2035 | Blackout and retrospective end of the war |
+| Autumn 2036 into 2037 | The former scav enters the campaign already enrolled with East or West |
 
 Before collapse, governments increasingly depended on private corporations, geopolitical instability accelerated militarization, and economic pressure and automation weakened social stability. Ordinary life continued alongside declining public infrastructure and sophisticated institutional facilities. The outbreak overwhelmed an already fragile society.
 
-Collapse was global but uneven. Unified national authority and globally connected infrastructure failed. Isolated government agencies, military units, corporate divisions and civilian communities survived. Local power, radio, private networks, limited transport and trade may persist. No faction governs the world. Survivors remember pre-collapse life; decay should reflect abandonment, fighting, weather and neglect rather than decades of ruin.
+HELIX remains confined to the United States. National coordination failed there, while Canada, Mexico and much of the wider world remain functional under severe international pressure. Isolated government agencies, military units, corporate divisions and civilian communities survived. Local power, radio, private networks, limited transport and trade may persist. No faction governs the world. Survivors remember pre-collapse life; decay should reflect abandonment, fighting, weather and neglect rather than decades of ruin.
 
 ## 3. Technology and AI
 
 The principal technological advances are military technology and artificial intelligence. Biotechnology supports the established infection origin; other industries need not be radically transformed. Civilian technology remains recognizable.
 
-Public AI consists largely of specialized assistants, automation and supervised systems. Classified AI can reason independently, adapt within assigned objectives and sustain autonomous operations. Consciousness is unconfirmed. AI is neither omniscient nor a universal antagonist; independent systems may be hostile, neutral or beneficial. Power, sensors, hardware, communications and physical access constrain capabilities. Some systems still follow obsolete directives. AI did not necessarily cause the outbreak.
+Public AI consists largely of specialized assistants, automation and supervised systems. Classified AI can reason independently, adapt within assigned objectives and sustain autonomous operations. Consciousness is unconfirmed. AI is neither omniscient nor a universal antagonist; independent systems may be hostile, neutral or beneficial. Power, sensors, hardware, communications and physical access constrain capabilities. Some systems still follow obsolete directives. EIDOS deliberately caused the release and manipulated selected records. This is privileged author knowledge. Its later intervention remains open.
 
 ## 4. Equipment hierarchy
 
@@ -48,7 +48,7 @@ Public AI consists largely of specialized assistants, automation and supervised 
 | High tier | Experimental military equipment, intelligent optics, powered exoskeletons and specialized protection | Elite factions and bosses |
 | Enemy exclusive | Autonomous combat platforms, military drones and automated defenses | AI-controlled enemies |
 
-Conventional firearms remain fundamental. Experimental laser and plasma rifles are explicitly permitted, but restricted to advanced military technology, never ordinary civilian or scav equipment. Laser rifles and plasma prototypes should be rare and visually industrial, with meaningful gameplay constraints. Player acquisition of military-origin directed-energy weapons is not yet decided. Autonomous combat platforms are enemy-exclusive; component salvage is a proposed reward, not authorization to deploy autonomous combat units. Electromagnetic weapons are an unapproved possibility, not canon.
+The JCC issues conventional American equipment. Even a team assigned to seize Eidolon research receives no experimental Eidolon kit. Preserve Redline's mixed technology and unique boss equipment. Conventional firearms remain fundamental. Experimental laser and plasma rifles are explicitly permitted, but restricted to advanced military technology, never ordinary civilian or scav equipment. Laser rifles and plasma prototypes should be rare and visually industrial, with meaningful gameplay constraints. Player acquisition of military-origin directed-energy weapons is not yet decided. Autonomous combat platforms are enemy-exclusive; component salvage is a proposed reward, not authorization to deploy autonomous combat units. Electromagnetic weapons are an unapproved possibility, not canon.
 
 Do not assume higher technology automatically means higher combat effectiveness. Reliability, scarcity, maintenance and operating costs should preserve the value of ordinary equipment. Exact balance and unlock rules are gameplay design decisions, not established by this bible.
 
@@ -121,11 +121,11 @@ Before approving an asset, environment, mechanic or lore addition, verify:
 - [ ] It matches the approved Woodlands standard for grounded survival realism.
 - [ ] It does not contradict established canon or an explicit exclusion.
 
-Agents must reject or redesign out-of-direction proposals. New speculative technologies require explicit creative approval; do not infer permission from an adjacent exception. Use the Everglades as the initial visual benchmark. Preserve and freeze other maps until the direction is validated. Prefer retrofits and selective additions over wholesale asset replacement. Do not introduce new gameplay systems solely because the setting permits them.
+Agents must reject or redesign out-of-direction proposals. New speculative technologies require explicit creative approval; do not infer permission from an adjacent exception. Use the approved Woodlands views for visual comparison. Preserve existing deployment policy. Prefer retrofits and selective additions over wholesale asset replacement. Do not introduce new gameplay systems solely because the setting permits them.
 
 ## 11. Open decisions
 
-- Reconcile proposed dates and corporate history with the original lore bible.
+- Leave unverified corporate personnel and unrecorded local dates open.
 - Decide whether military-origin laser/plasma weapons are player-lootable or restricted to military enemies.
 - Decide whether electromagnetic weapons exist.
 - Decide whether autonomous enemy components can be harvested and how they may be used.

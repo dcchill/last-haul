@@ -19,6 +19,7 @@ The [HELIX implementation and capture log](HELIX/README.md) covers mutation mech
 | [World events](WorldEvents/README.md) | Raid operations, aircraft source, console controls, Godot captures and timings |
 | [Helicopter flight and risk](development/Aircraft/README.md) | Simple controls, noise, Drifter and scav response, Redline airspace, condition, hangar and recovery, tuning and limitations |
 | [FIELD OS](FieldOS/README.md) | Physical tablet controls, integration contracts, captures and validation |
+| [Quarantine War canon](Lore/Last_Haul_Quarantine_War_Canon.md) | [History](Lore/Last_Haul_Master_Timeline.md), [dictionary](Lore/Last_Haul_Lore_Dictionary.md), [JCC and Redline](Lore/JCC_AND_REDLINE.md), [One Nation](Lore/ONE_NATION.md) and [integration status](Lore/JCC_INTEGRATION.md) |
 | [Quarantine War field records](Lore/README.md) | Discovery, radio, site captures, evidence and asset manifests, checks and limitations |
 | [Loot and inventory art](Loot/README.md) | Item catalogue, model and print sources, Godot contact sheets, performance and outstanding reviews |
 | [Interface art review](UI/README.md) | Production screens, concepts, 182 decisions and regression evidence |

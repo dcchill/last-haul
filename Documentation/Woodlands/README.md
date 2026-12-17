@@ -1,5 +1,7 @@
 # Last Haul · Woodlands
 
+**Woodlands Elementary** &nbsp; [School placement and matched views](school/index.html) · [Eastern outpost, room captures and validation](school/README.md)
+
 **Prop reconstruction** &nbsp; [Interactive comparisons](fidelity/index.html) · [Site and asset sheets](fidelity/SHEETS.md) · [Validation and open checks](fidelity/README.md) · [Production rules](fidelity/PRODUCTION.md)
 
 **Current valley build** &nbsp; [Interactive plan and matched views](cove/index.html) · [Routes, construction, performance and checks](cove/README.md). The exploration boundary now follows the red rectangle in [newplan.png](newplan.png). The following galleries document earlier builds.

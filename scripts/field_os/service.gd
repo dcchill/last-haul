@@ -46,6 +46,8 @@ func setup(p: Player, r: Raid, bunker) -> void:
 	data = Profile.tablet
 	data.guide["Survival / Field records"] = "Field Guide keeps copies of the notes and transmissions you find. Open Records to read them again.\n\nFiles in Intelligence are at risk until you bring them home and synchronize them at a completed personal computer."
 	data.guide["World systems / Positioning"] = "Underground positioning requires a local beacon and a compatible module. A grey marker retains the last valid reading."
+	data.guide["Field notes / JCC"] = "Joint Containment Command   /   Regional contacts\n\nEast (JCC-E) · General Rowan · Containment and outbreak investigation\nCentral (JCC-C) · General Reyes · Freight, farms and civilian relief\nWest (JCC-W) · General Harlow · Continuity sites and research recovery\n\nEast and West have exchanged fire. Central still talks to both. All three wear the Federal Shield. Check who issued a pass before you count on it."
+	data.guide["Field notes / Redline"] = "Foreign military contractors. Teams from several countries work for the same company. Aircraft and supplies still come in from outside the quarantine.\n\nRedline claims American research and equipment. No JCC command recognizes that claim. Treat their patrols as hostile, even if they wave you off."
 	Store.bind_keys(data.prefs)
 	zone_id = str(r.conditions.get("zone", "perimeter")) if r else "bunker"
 	if not data.maps.has(zone_id):
@@ -53,6 +55,8 @@ func setup(p: Player, r: Raid, bunker) -> void:
 	chart = data.maps[zone_id]
 	if r and zone_id=="whiteout":
 		providers["quests"] = r.zone.archive
+	if r and r.zone is ZoneWoodlands and r.zone.school:
+		providers["quests"] = r.zone.school
 	if r:
 		underground = not SIGNALS.get(zone_id, {}).get("gps", true)
 		if r.machines and r.thermal:

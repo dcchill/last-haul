@@ -1,30 +1,10 @@
 # Last Haul Lore Bible Reference Pack
 
-This folder is intended to live in the Last Haul repository so coding agents can consult it while implementing gameplay, creatures, items, factions, maps, and environmental storytelling.
+The [Quarantine War canon](../Lore/Last_Haul_Quarantine_War_Canon.md) governs dates and history. Consult the [faction reference](../Lore/JCC_AND_REDLINE.md) and [campaign outline](../Lore/ONE_NATION.md) for the opening and possible futures.
 
-## Contents
-
-- `LAST_HAUL_LORE_BIBLE.md` — canonical narrative and worldbuilding reference.
-- `images/REFERENCE_IMAGE_GALLERY.md` — curated web-sourced visual references, embedded as remote image links.
-- `images/SOURCES_AND_CREDITS.md` — source URLs and available licensing/attribution notes.
-
-## Suggested repository location
-
-Place the folder at:
-
-`docs/lore/`
-
-Suggested final structure:
-
-```text
-docs/
-└── lore/
-    ├── README.md
-    ├── LAST_HAUL_LORE_BIBLE.md
-    └── images/
-        ├── REFERENCE_IMAGE_GALLERY.md
-        └── SOURCES_AND_CREDITS.md
-```
+- [World and lore bible](LAST_HAUL_LORE_BIBLE.md) covers the infection, companies and survivor experience.
+- [Setting bible](LAST_HAUL_SETTING_BIBLE.md) covers technology and society.
+- [Reference gallery](images/REFERENCE_IMAGE_GALLERY.md) and [credits](images/SOURCES_AND_CREDITS.md) document visual inspiration.
 
 ## Instructions for coding agents
 

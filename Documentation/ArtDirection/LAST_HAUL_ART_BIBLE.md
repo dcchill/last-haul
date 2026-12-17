@@ -48,6 +48,14 @@ Use these revised frames to judge new models, procedural assets, prompts and rep
 
 Review the approach and the closest playable view in Godot under the location?s normal lighting and a contrasting condition. Keep fine detail stable in motion. Use measured frame cost to choose batching, shadow detail and LODs.
 
+## Armor quality standard
+
+The [JCC standard issue set](../Loot/jcc/README.md) is the gold standard for armor across factions. It supersedes older in-game armor and rig references for all new and revised models, variants, imports, generators and prompts. Match the craftsmanship while keeping the silhouette, materials, markings and condition appropriate to the wearer.
+
+* Compare the [front](../Loot/jcc/issue.jpg) and [reverse](../Loot/jcc/reverse.jpg) at inspection scale. Show how curved plates sit in bound fabric, loaded pouches compress and straps thread through hardware. Match the [stitching and markings](MATERIAL_STANDARDS.md#armor-stitching-and-markings) up close.
+* Check [helmet profiles](../Loot/jcc/helmets.jpg) and [worn fit](../Loot/jcc/patrol_head.jpg). Give shells a visible rim and lining, seat attachments on real mounts and route retention straps around ears and under the jaw.
+* Compare the [standalone rig](../Loot/jcc/recon_front.jpg), [carrier](../Loot/jcc/patrol_front.jpg) and [layered loadout](../Loot/jcc/assault_crouch.jpg) in Godot. Check that panels and straps meet their anchors, harnesses do not double up and pouches clear the body when standing, crouching and moving.
+
 ## Characters, infection and effects
 
 Use believable anatomy, posture, fabric thickness, load-bearing straps, wear patterns and movement. Read role and faction through silhouette, equipment and material differences at gameplay distance. Check skin, cloth, hair and hard surfaces together under sun, shade and indoor light.

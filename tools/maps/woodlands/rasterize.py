@@ -18,11 +18,11 @@ REACH = 8.0
 # the 4 m grid is sampled with bilinear filtering.
 RANGE = 32.0
 # Roads are graded: the ground under a road is flattened to the height of the road's own
-# profile (road_network.py), less SINK so the road mesh floats just above it, across the
-# road and its shoulders, then blended back into the hillside.
+# profile (road_network.py) less the historical survey offset across the road and
+# shoulders, then blended back into the hillside. DemTerrain fits roads to this bed.
 SHOULDER = 2.5     # flat metres beyond the road's edge
 BLEND = 16.0       # metres over which the cut or fill meets the ground
-SINK = 0.15        # the ground lies this far under the road surface
+SINK = 0.15        # preserve the existing graded elevations and roadside placements
 
 
 def features() -> dict:
@@ -106,6 +106,10 @@ def _grade_roads(h: np.ndarray, roads: list, x0: float, z0: float, cell: float) 
     excess = np.full(h.shape, 99, np.float32)  # metres beyond the flat strip
     target = np.zeros(h.shape, np.float32)
     for road in roads:
+        # As in RoadNetwork._index, an exact retrace at a junction is not
+        # a second lane. Its profile can cut a trench across the through road.
+        if road["a"] == road["b"] and road["p"] == road["p"][::-1]:
+            continue
         p = _dense(road)
         flat = road["w"] + SHOULDER
         for a, b in zip(p[:-1], p[1:]):

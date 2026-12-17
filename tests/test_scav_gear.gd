@@ -56,6 +56,47 @@ func test_models_have_a_mesh() -> void:
 	t.check(ItemModels.has_worn_gear("rig_outlaw"), "has_worn_gear knows the gear")
 	t.check(not ItemModels.has_worn_gear("rig_chest"), "but not a plain rig")
 
+func test_jcc_layer_changes_and_head_mounts() -> void:
+	var body := PlayerBody.new()
+	var survivor := Player.new()
+	body.player = survivor
+	for part in ["torso", "head"]:
+		body._parts[part] = Node3D.new()
+		body.add_child(body._parts[part])
+	var lo := Loadout.new()
+	t.check(lo.equip("backpack", ItemStack.create("bag_jcc_bp2")), "patrol pack equips")
+	body._update_gear(lo)
+	t.eq(body._gear.backpack.node.get_child_count(), 2, "a pack on its own has straps")
+	t.check(lo.equip("armor", ItemStack.create("armor_jcc_pc3")), "operator carrier equips")
+	body._update_gear(lo)
+	t.eq(body._gear.backpack.node.get_child_count(), 1, "pack clips onto the existing harness")
+	var full: Node3D = body._gear.armor.node
+	t.check(lo.equip("rig", ItemStack.create("rig_jcc_cr2")), "field rig equips")
+	lo = Loadout.from_dict(lo.to_dict())
+	body._update_gear(lo)
+	t.check(full.is_queued_for_deletion(), "adding a rig replaces the front panel")
+	var panels := (body._gear.armor.node as Node3D).find_children("*", "MeshInstance3D", true, false)
+	t.eq(panels.size(), 1, "one carrier surface under the rig")
+	if not panels.is_empty():
+		t.check(panels[0].mesh.resource_path.ends_with("armor_jcc_pc3_bare.res"), "bare carrier under the rig")
+	lo.unequip("rig")
+	body._update_gear(lo)
+	t.check(not body._gear.armor.layered, "the carrier gets its pockets back")
+	lo.unequip("armor")
+	body._update_gear(lo)
+	t.eq(body._gear.backpack.node.get_child_count(), 2, "backpack straps return")
+	for id in ["helmet_jcc_h7", "helmet_jcc_h7e", "helmet_jcc_h9", "jcc_r4", "jcc_g2"]:
+		var slot := "helmet" if id.begins_with("helmet_") else "head"
+		t.check(lo.equip(slot, ItemStack.create(id)), id+" equips")
+		body._update_helmet(lo)
+		t.eq(body._helmet_id, id, id+" is attached")
+		t.check(ItemModels.visual_bounds(body._helmet).has_volume(), id+" has worn geometry")
+		lo.unequip(slot)
+	body._update_helmet(lo)
+	t.check(body._helmet == null, "head mount clears")
+	body.free()
+	survivor.free()
+
 # ------------------------------------------------------------------ roll
 
 func test_roll_is_seeded_and_spreads_across_looks() -> void:

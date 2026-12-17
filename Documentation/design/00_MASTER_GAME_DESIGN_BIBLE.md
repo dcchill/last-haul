@@ -5,9 +5,9 @@
 ## Identity
 
 - **Title:** Last Haul
-- **Tagline:** “The world is dying. Everything still has a price.”
+- **Tagline:** “The war ended. The quarantine didn't.”
 - **Genre:** Tactical survival-action extraction game.
-- **Premise:** Civilization fractured after a catastrophic biological outbreak. The player is an infected scavenger entering abandoned quarantine zones to recover supplies, fulfill contracts and return alive. They manage infection, prepare equipment and choose when a haul is worth the risk. Saving the world is not the premise; surviving long enough to make another haul is.
+- **Premise.** In autumn 2036 a former scav begins [New Recruit](../Lore/ONE_NATION.md) already enrolled with JCC East or West. The quarantine is confined to the United States. A haul keeps the bunker supplied and can change who controls a route, a record or a treatment. The recruit's survival of HELIX and subsequent abilities draw them into General Reyes's effort to reunite three commands.
 - **Players:** Solo is fully viable. Cooperative play is a core design consideration for up to four players. PvP is not required.
 
 ## Intended raid loop
@@ -65,7 +65,9 @@ Settlement preparation determines the tools and medical options available in a z
 
 ## Design questions still open
 
-**UNDECIDED:** Outbreak chronology and player origin details; exact infection variables and treatment costs; weapon roster and handling values; raid duration and extraction timing; zone roster and campaign structure; economy balance; whether crafting consumes time in the settlement; detailed co-op failure/rejoin policy; target hardware and performance budgets. Resolve these through focused prototypes and playtesting rather than silently fixing them in code.
+The [war chronology](../Lore/Last_Haul_Master_Timeline.md), [faction relationships](../Lore/JCC_AND_REDLINE.md) and [five chains and seven endings](../Lore/ONE_NATION.md) govern story design. See [remaining implementation work](../Lore/JCC_INTEGRATION.md) before assuming a feature is available.
+
+**UNDECIDED** · Specific quest gates, the source of Reyes's discovery, treatment costs, weapon handling values, raid and extraction timing, future zones, economy balance, crafting duration, detailed co-op failure and rejoin policy, target hardware and performance budgets. Resolve these through focused prototypes and playtesting rather than silently fixing them in code.
 
 ## Supporting documents
 

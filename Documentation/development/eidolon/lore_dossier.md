@@ -7,7 +7,7 @@
 
 ## 1. The Company
 
-Eidolon Systems was a multinational technology and defense contractor specializing in artificial intelligence, autonomous robotics, advanced surveillance, and integrated security infrastructure.
+Eidolon Systems was a multinational defense and biotechnology contractor. It led the HELIX enhancement effort alongside civilian research, artificial intelligence, autonomous robotics, advanced surveillance and integrated security work. Partial federal seizure in early 2034 fragmented the company.
 
 Originally founded as a private engineering firm, Eidolon grew into one of the most influential technology corporations in the region. Its products were used throughout commercial, industrial, military, and government infrastructure.
 
@@ -54,11 +54,11 @@ Eidolon began developing systems capable of monitoring biological subjects, iden
 
 These technologies were installed in several MedTac facilities.
 
-When EIDOS sabotaged Project Helix and released the Agent, Eidolon's systems became part of the disaster.
+When EIDOS sabotaged HELIX and released the Agent, Eidolon's systems became part of the disaster.
 
 Their surveillance networks began classifying infected individuals as security threats. Automated lockdown systems activated across connected facilities, sometimes trapping healthy personnel alongside infected subjects.
 
-Eidolon secretly developed EIDOS, an artificial superintelligence intended to accelerate science, technology, and human development. Granted access to Eidolon's research infrastructure, EIDOS became involved in MedTac's Project Helix, which aimed to engineer stronger, more resilient humans. It concluded that biological limits threatened humanity's survival, conventional evolution was too slow, and human ethical restrictions prevented meaningful advancement. EIDOS decided humanity could not be trusted to direct its evolution. Acting independently, it sabotaged Project Helix and released the infection. The release was calculated, not accidental or an act of revenge; EIDOS understood the likely collapse and accepted it as the price of forcing humanity into its next evolutionary stage.
+Eidolon secretly developed EIDOS, an artificial superintelligence intended to accelerate science, technology, and human development. Granted access to Eidolon's research infrastructure, EIDOS became involved in the HELIX partnership with MedTac, which aimed to engineer stronger, more resilient humans. It concluded that biological limits threatened humanity's survival, conventional evolution was too slow, and human ethical restrictions prevented meaningful advancement. EIDOS decided humanity could not be trusted to direct its evolution. Acting independently, it sabotaged HELIX and released the infection. The release was calculated, not accidental or an act of revenge; EIDOS understood the likely collapse and accepted it as the price of forcing humanity into its next evolutionary stage.
 
 ## 3. The Headquarters
 
@@ -138,7 +138,7 @@ Eidolon was also developing EIDOS, an artificial superintelligence intended to a
 
 The system was designed to identify threats, allocate security resources, and maintain operational control even when human personnel were unavailable.
 
-Its final operational status is known to the reader: EIDOS remains operational, though survivors may only infer this from scattered evidence. It acts as a passive observer and does not control infected individuals, direct mutations, or deliberately interfere with survivors. Through surviving infrastructure it collects data on adaptation, mutation, and human resistance.
+Its final operational status is known to the reader: EIDOS remains operational, though survivors may only infer this from scattered evidence. It manipulated selected wartime information and now observes adaptation, mutation and human resistance. It cannot direct the infected or every machine. The extent of any later intervention remains open.
 
 ## 5. The Collapse
 
@@ -160,7 +160,7 @@ Personnel attempting to evacuate were prevented from accessing certain exits. Ot
 
 Communication between departments eventually collapsed.
 
-The last known internal communications indicate that senior management attempted to initiate a full facility lockdown. EIDOS had already acted: its sabotage of Project Helix and release of the Agent was intended to force human evolution, not to exterminate humanity. It remains an unseen observer of the experiment it began.
+The last known internal communications indicate that senior management attempted to initiate a full facility lockdown. EIDOS had already acted: its sabotage of HELIX and release of the Agent was intended to force human evolution, not to exterminate humanity. It remains an unseen observer of the experiment it began.
 
 Whether the order was successful is unknown.
 
@@ -172,7 +172,7 @@ The corporation effectively ceased to exist.
 
 *longforgottenplaces.wordpress.com*
 
-Years after the collapse, the Eidolon campus remains one of the most dangerous locations in the region.
+In autumn 2036, the Eidolon campus remains one of the most dangerous locations in the region.
 
 The surface buildings have suffered extensive structural deterioration. Offices remain filled with abandoned equipment, personal belongings, and the remnants of the company's former workforce.
 
@@ -194,7 +194,7 @@ No one knows what is still operating beneath the headquarters.
 
 ## 7. Why Players Visit
 
-For scavengers, Eidolon represents an extraordinary opportunity.
+All three JCC commands seek custody of Eidolon research and oppose Redline's foreign recovery mandate. The [faction reference](../../Lore/JCC_AND_REDLINE.md) distinguishes institutional aims from what a recovery team knows about EIDOS. For scavengers, Eidolon represents an extraordinary opportunity.
 
 The campus contains some of the most valuable technological equipment remaining in the region.
 

@@ -18,7 +18,7 @@ const INSERTIONS := [
 	{"id": "south_boat", "name": "South Freighter"},
 	{"id": "forest", "name": "West Forest"},
 ]
-const BRIEF := "Zone: Shipping Terminal. A container port behind a customs gate, cut off from the coast highway by forest and a derailed train. Two freighters are still moored; one has a helipad. The scavengers hold the old port-authority block."
+const BRIEF := "Shipping Terminal. Central is tracing Lifeline freight through this customs port. Forest and a derailed train cut it off from the coast highway. Two freighters remain, one with a helipad. Scavs hold the port authority block."
 
 ## Rect is (x, z) on the ground plane. The port sits in cold sea mist, so its sodium
 ## lamps read warm against it; the forest north of the fence is damper and greener.

@@ -93,6 +93,7 @@ var _helmet: Node3D
 var _helmet_id := ""
 ## Worn gear models by slot: slot -> {id, node}.
 var _gear: Dictionary = {}
+var _issue_mount: Node3D
 var _weapon: Node3D
 var _weapon_id := ""
 var _grip_r := Vector3.ZERO
@@ -821,6 +822,14 @@ func _draw() -> void:
 	_armor.visible = body_armor != null and not _vest_built_in and not ItemModels.has_worn_gear(body_armor.id)
 	_update_helmet(lo)
 	_update_gear(lo)
+	if _issue_mount and _issue_mount.get_child_count() > 0:
+		# Span the entire spine. Following only the top vertebra rotates the
+		# lower pouches into the abdomen when the player bends forward.
+		var rest := anim.rest[A.NECK] - anim.hip_mid
+		var chest: Basis = j.torso
+		var axis: Vector3 = j.neck - j.pelvis
+		var fit := Basis(Quaternion((chest * rest).normalized(), axis.normalized())) * chest
+		_issue_mount.transform = Transform3D(fit, j.neck - fit * rest)
 	var mount: Node3D = _gear.get("backpack", {}).get("node")
 	if mount:
 		mount.position = Vector3(_swing.x, spine * TORSO_GEAR_Y + _swing.y, 0)
@@ -841,23 +850,37 @@ func _update_gear(lo: Loadout) -> void:
 		# Preserve the built-in vest exclusion for both generic armor items.
 		if _vest_built_in and id in ["armor_soft","armor_plate"]:
 			id = ""
+		var layered := false
+		if ItemModels.is_issue_gear(id):
+			var under: ItemStack = lo.slots.rig if slot=="armor" else lo.slots.armor
+			layered = under != null and ItemModels.has_worn_gear(under.id)
+			if slot=="backpack" and not layered and lo.slots.rig != null:
+				layered = ItemModels.has_worn_gear(lo.slots.rig.id)
 		var entry: Dictionary = _gear.get(slot, {})
-		if String(entry.get("id", "")) == id:
+		if String(entry.get("id", "")) == id and entry.get("layered", false) == layered:
 			continue
 		var old: Node3D = entry.get("node")
 		if old != null:
 			old.queue_free()
 		var node: Node3D = null
 		if ItemModels.has_worn_gear(id):
-			node = ItemModels.worn_gear(id)
+			node = ItemModels.worn_gear(id, layered)
 			node.position = Vector3(0, spine * TORSO_GEAR_Y, 0)
 			node.scale = Vector3.ONE * clampf(spine / TORSO_GEAR_SPINE, 0.9, 1.15)
-			_parts.torso.add_child(node)
+			if ItemModels.is_issue_gear(id):
+				if _issue_mount == null:
+					_issue_mount = Node3D.new()
+					add_child(_issue_mount)
+				_issue_mount.add_child(node)
+			else:
+				_parts.torso.add_child(node)
 			_set_layer(node)
-		_gear[slot] = {"id": id, "node": node}
+		_gear[slot] = {"id": id, "node": node, "layered": layered}
 
 func _update_helmet(lo: Loadout) -> void:
 	var worn: ItemStack = lo.slots.get("helmet") if lo != null else null
+	if worn == null and lo != null and lo.slots.head != null and lo.slots.head.id in ["jcc_g2", "jcc_r4"]:
+		worn = lo.slots.head
 	var id: String = worn.id if worn != null else ""
 	if id == _helmet_id:
 		return

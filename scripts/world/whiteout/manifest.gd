@@ -2,7 +2,7 @@ extends RefCounted
 
 const SCENE := "res://scenes/maps/whiteout/whiteout.tscn"
 const TITLE := "Whiteout"
-const BRIEF := "Borealis Complex · Eidolon’s alpine headquarters. Follow the freight road down to the valley or climb to the northern ridge. Extreme cold."
+const BRIEF := "Borealis Complex · Eidolon’s alpine headquarters. West wants the adaptation files. Follow the freight road down to the valley or climb to the northern ridge. Extreme cold."
 const FILE := "res://data/terrain/whiteout.json"
 
 static var _ids: Array = []

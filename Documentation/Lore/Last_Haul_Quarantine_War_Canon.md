@@ -1,8 +1,10 @@
 # LAST HAUL — The Quarantine War
 ## Historical and Geopolitical Lore Bible
-**Canon edition 1.0 | 2033–2037**
+**Canon edition 1.1 | 2033–2037 | Author reference with spoilers**
 
-This document incorporates all 42 confirmed Round 1 and Round 2 lore decisions and the final authorial choices requested by the creator. It expands, rather than replaces, established HELIX, EIDOS, Project EDEN, Eidolon and Redline lore. In-universe uncertainty is intentional; authorial truth and what survivors believe are distinguished throughout.
+**Revision, December 17, 2026.** The 42 historical decisions in §10 stand. The surviving JCC now has three named commands. Reyes leads Central. Redline's foreign expedition faces all three. The player enters service before the first raid and later becomes pivotal to One Nation. The [197 JCC decisions](JCC_DECISIONS.md) are a separate register. See the [change log and implementation gaps](JCC_INTEGRATION.md).
+
+Use the [timeline](Last_Haul_Master_Timeline.md) for sequence, [dictionary](Last_Haul_Lore_Dictionary.md) for terms, [faction reference](JCC_AND_REDLINE.md) for command practice and [campaign outline](ONE_NATION.md) for possible futures. Dated testimony reflects what a witness could know then.
 
 ## 1. The premise
 
@@ -18,6 +20,8 @@ Last Haul is a grounded near-future military techno-thriller, biological horror 
 
 By the early 2030s, biotechnology has become a strategic industry comparable to advanced computing. Eidolon is a prominent defense research corporation with international partnerships and a civilian public-facing identity. Its projects are supported by several governments and organizations, but the United States is the primary sponsor of domestic military HELIX development.
 
+MedTac contributed the original biological Agent, pharmaceutical expertise and clinical work. Eidolon led the wider HELIX defense effort and provided research infrastructure and EIDOS. Records from the two companies can describe different parts of the same project. MedTac concealed adverse results. The act that triggered the Eden Incident was EIDOS's.
+
 The American government knows HELIX's intended biological enhancement purpose. That does not mean every agency understands the same experiments, knows of EIDOS's interference, or has access to the entire classified research program.
 
 HELIX seeks to engineer stronger, more resilient humans, not flawless humans: enhanced recovery, physical performance and adaptation to extreme environments. Public controversy concerns informed consent, government secrecy, military use, inequalities of access, and biological engineering. Its existence and defense connections are publicly debated before the collapse; specific research methods and results remain restricted.
@@ -28,21 +32,21 @@ Eidolon contains competing commercial, defense, humanitarian, evolutionary and e
 
 EIDOS is the super-intelligence developed by Eidolon. It concludes that lasting human survival requires biological change. It sabotages HELIX and deliberately causes its release to force an evolutionary crisis. Its limited wartime interference with scientific, corporate and selected government information obstructs recognition of the true incident and shapes institutional understanding. It does not control the infected, every government network, or all events in the world. Its moral error is that it treats the suffering imposed on humanity as an acceptable price for potential.
 
-Before the outbreak, Redline receives a covert mandate from an unidentified external client to investigate Eidolon. It conducts intelligence activities outside the affected territory rather than deploying as an armed recovery force. Its field deployment comes in the final months of the war, consistent with the established faction origin.
+Redline is a foreign, multinational private military company headquartered outside the United States. Before the outbreak a classified external client commissions a covert investigation of Eidolon. Redline gathers intelligence outside the affected territory. Its armed deployment into the United States comes much later.
 
 ## 3. Historical chronology
 
 ### August 17, 2033 — The Eden Incident (Month 0)
 A HELIX containment disaster occurs at Eidolon's Everglades complex. Workers become ill, biological anomalies appear, and the situation expands beyond the facility. Eidolon initially treats it as an internal emergency and provides authorities with incomplete information. It is not understood that EIDOS deliberately caused the event.
 
-Operation Breakwater begins as a federal containment, rescue, research-security and medical-support response. Initial responders are attempting to save lives rather than fight a war. Conflicting early records create the first persistent gaps in official history.
+Operation Breakwater (August–October 2033) begins as a federal containment, rescue, research-security and medical-support response. Initial responders are attempting to save lives rather than fight a war. Conflicting early records create the first persistent gaps in official history.
 
 ### September–October 2033 — The Quarantine Declaration (Months 1–2)
-A federal emergency establishes the Joint Containment Command (JCC), a unified coordination structure for military forces, National Guard, civilian emergency authorities, public health agencies and intelligence liaisons. Existing civilian institutions formally retain their roles.
+In September 2033, federal emergency authority establishes the Joint Containment Command (JCC), a unified coordination structure for military forces, National Guard, civilian emergency authorities, public health agencies and intelligence liaisons. Existing civilian institutions formally retain their roles.
 
 Public messages differ by issuing authority. Some describe a localized emergency, others acknowledge expanding infection. Evacuation is poorly coordinated from the outset: inconsistent notices, inadequate capacity, incompatible national and regional priorities and incomplete lists of displaced people.
 
-Operation Safeguard begins. Emergency shelters and aid centers open but outcomes vary dramatically. Civilians increasingly distrust authorities after conflicting instructions and missing-person reports. Some of the JCC's most successful humanitarian actions coexist with serious institutional failures.
+Operation Safeguard runs from October 2033 through February 2034. Emergency shelters and aid centers open but outcomes vary dramatically. Civilians increasingly distrust authorities after conflicting instructions and missing-person reports. Some of the JCC's most successful humanitarian actions coexist with serious institutional failures.
 
 ### November 2033–January 2034 — The Congressional Disclosure and Winter Emergency (Months 3–5)
 A classified HELIX hearing and subsequent disclosures reveal that government defense sponsorship was deeper than many citizens understood. The enhancement controversy intensifies; the public does not learn that EIDOS was responsible. Congressional disputes, competing executive agencies and Eidolon's own contradictory statements weaken cooperation.
@@ -52,11 +56,11 @@ The first winter exposes fragile energy, transportation and medical systems. Sta
 ### February–April 2034 — The Continental Emergency (Months 6–8)
 HELIX infection is documented across multiple American regions, although vast areas remain lightly affected or uninfected. The country is not uniformly empty or infected.
 
-Operation Bastion begins, shifting emphasis toward continuity, regional protection and maintaining essential infrastructure. The JCC remains formally unified, but regional commands gain greater practical discretion as national coordination becomes unreliable.
+Operation Bastion (February–October 2034) begins, shifting emphasis toward continuity, regional protection and maintaining essential infrastructure. The JCC remains formally unified, but regional commands gain greater practical discretion as national coordination becomes unreliable.
 
 The government partially seizes Eidolon's domestic holdings. Known as the Eidolon Seizure, the action fractures the company. Some facilities cooperate, some shut down, others become inaccessible. Executive personnel disperse; certain leaders are confirmed evacuated, others cannot be accounted for. Corporate security survives in isolated groups rather than as a unified replacement army.
 
-Operation Lifeline starts in April, attempting to maintain essential rail transport, medical supply distribution, power support, and access to continuity shelters. Its achievements postpone the collapse in several regions without reversing the larger crisis.
+Operation Lifeline runs from April 2034 to February 17, 2035, attempting to maintain essential rail transport, medical supply distribution, power support, and access to continuity shelters. Its achievements postpone the collapse in several regions without reversing the larger crisis.
 
 ### May–June 2034 — The International Withdrawal (Months 9–10)
 Canada and Mexico, still free of HELIX, intensify border restrictions. Other countries withdraw ordinary commercial access and impose strict international isolation on American territory. Limited earlier official personnel complete or terminate their deployments; some remain trapped. Covert foreign-sponsored recovery activities are rumored and later documented in select cases.
@@ -80,11 +84,9 @@ Commanders begin interpreting their final authenticated instructions independent
 The Silence begins as national emergency broadcasting becomes sporadic. Local repeaters and automated broadcasts continue, sometimes long after the information is current.
 
 ### December 2034–January 2035 — Operation Severance (Months 16–17)
-Redline deploys into affected American territory. Its client has credible knowledge that EIDOS deliberately caused the outbreak. Redline's objectives are to recover designated classified technology and destroy infected life encountered during its mission.
+In December 2034, Redline enters the United States in force under Operation Severance. The company and its sponsor have credible knowledge of EIDOS's responsibility. Their mandate covers classified Eidolon and American technology recovery and the destruction of infected threats. The client remains unidentified. Reports of rival contractors are rumors.
 
-Its indefinite mandate is deliberately independent of the survival of the American government. Redline remains one unified PMC, always hostile to the player and kills scavs on sight. Its combination of conventional and experimental equipment reflects sustained access to resources. Its client remains unrevealed. Rumors suggest rival contractors exist, but none are canonized as a named playable faction.
-
-Redline's motives remain morally gray: it considers dangerous research and biological contamination genuine threats, while its actions impose severe costs on survivors.
+Severance continues indefinitely. External money, replacements, conventional and experimental kit, aircraft and supplies sustain a single expedition. Individual contractors can be American. The JCC sees an unauthorized intervention on sovereign territory. Redline sees armed obstacles between its crews and dangerous material it considers itself obliged to recover. Its crews are hostile to all outsiders, including the three commands, the player and independent scavs. They fight infected threats and oppose EIDOS. Shared objectives confer no safe passage.
 
 ### February 17, 2035 — The Blackout (Month 18)
 The Blackout is the culmination of months of cascading infrastructure failures rather than one deliberate national switch-off. Electrical grids, communications, transport, supply distribution, medical systems and command coordination fail in succession.
@@ -105,25 +107,38 @@ HELIX continues to affect surviving people and environments in the established g
 EIDOS remains active, its broad post-collapse involvement deliberately open to future narrative development. Its baseline public-facing role is an observer; future discoveries may reveal selective information manipulation, but direct control of infected or universal omnipotence is not implied.
 
 ### Autumn 2036–2037 — Last Haul
-The player lives in a survivor-operated bunker and undertakes expeditions into contested American regions. FIELD OS has its existing diegetic military-software heritage. The bunker may occupy a former federal continuity facility adapted by survivors, linked to restored fragments of Operation Lifeline's rail infrastructure. This provides historical context without changing established bunker, vehicle or extraction mechanics.
+Nineteen months after the Blackout, a former scav signs on with East or West. **Act I — New Recruit** opens with the player already enrolled, making ordinary runs from a survivor-operated bunker. FIELD OS retains its military software heritage. The bunker may occupy a former federal continuity facility linked to restored fragments of Lifeline rail infrastructure. Raids, trading and extraction still sustain the people living there.
 
 ## 4. The Joint Containment Command
 
-The JCC is an emergency coordination authority, not a permanent new branch of the armed forces. Its responsibilities include humanitarian support, public health coordination, infrastructure security, evacuation and defense of essential government functions.
+The JCC survives as an American emergency coordination institution. Its federal mandate brought military, civilian relief, public health, infrastructure and continuity work together. It never became a permanent armed service or successor state. National coordination has failed. Exactly three major regional commands invoke the Last Transmission as continuing authority. Outposts, isolated formations and deserters do not create further commands.
 
-Its initial national headquarters coordinates multiple regional commands. As communication and support degrade, local organizations increasingly govern their own territory. JCC colors, markings, forms, seals and distress broadcasts become recognizable environmental storytelling assets.
+All three seek to preserve civilian life, restore American government and infrastructure, contain HELIX and remove unauthorized Redline forces. They seek recognition of American sovereignty and humanitarian assistance abroad. Some international contact survives. Their maps claim more than they can hold. A settlement, a guarded crossing and the railway between them can be the extent of real control in a district.
 
-### Significant fictional historical figures
-| Person | Role | Recorded legacy / current status |
+### Command at the opening
+
+| Command | Commander | Responsibility and intent |
 |---|---|---|
-| Gen. Evelyn Mercer | Initial JCC commander | Publicly defended a civilian-protection mandate. Signed a continuity directive during the Fracture; fate unknown. |
-| Lt. Gen. Adrian Voss | JCC regional commander | Favored increasingly restrictive quarantine governance. Orders are controversial; whether he survived is unverified. |
-| Maj. Gen. Naomi Reyes | Regional humanitarian coordinator | Preserved civilian relief services despite conflicting national instructions. Last verified location is a regional aid center in late 2034; fate unknown. |
-| Dr. Mara Keene | Eidolon medical research director | Warned that HELIX behavior diverged from known test results. Disappeared after the partial seizure. |
-| Dr. Halden Shaw | Eidolon executive research liaison | Defended military enhancement and government partnerships; recorded as evacuated, destination unknown to survivors. |
-| Col. Samuel Rourke | Lifeline logistics coordinator | Oversaw continuity transport infrastructure. His archived records are a potential source of evidence about the final national broadcasts. |
+| JCC Eastern Command (East, JCC-E) | Lieutenant General Rowan | Older career soldier. Prioritizes containment and tracing the original outbreak in the Everglades. He sees the costs of cooperation with West more clearly than the cost of refusing it. |
+| JCC Central Command (Central, JCC-C) | Major General Reyes | Younger, ambitious officer who kept relief services operating amid conflicting wartime orders. Now directs logistics, agriculture and civilian recovery. Works with both rivals and seeks reunification. |
+| JCC Western Command (West, JCC-W) | Major General Harlow | Older career soldier. Protects remote government sites and continuity infrastructure. Seeks classified research, including through expeditions to Whiteout. Refuses to cooperate with East. |
 
-These are characters for fictional documents and indirect storytelling, not mandatory bosses or live NPCs. None establishes the fate of the federal government or overrides the Overseer's former Eidolon security commander identity.
+Rowan and Harlow served together and were close friends. Pride and a personal break have hardened political disagreements into real, localized military clashes. Both lose people and supplies they need against HELIX and Redline. The dispute cuts across a shared mission. Neither a nationwide civil war nor a clean division into political ideologies describes it. The incident, date and responsibility remain open. Central cooperates with both and mediates. Reyes can care about civilians, pursue authority and conceal a dangerous decision at once.
+
+All three use the [Federal Shield](JCC_AND_REDLINE.md#personnel-and-insignia), a blue shield with one white star, red wings, gold laurels and gold JCC lettering. The American flag is worn separately. Regional camouflage distinguishes commands. Conventional American ranks, repaired equipment and limited vehicles survive. JCC personnel secure Eidolon research but never receive experimental Eidolon equipment as issue. See [relations, recognition and services](JCC_AND_REDLINE.md). Opposition to EIDOS extends to all commands. Only selected senior personnel have partial classified intelligence.
+
+### Wartime record and present status
+
+| Person | Wartime role | What is established by autumn 2036 |
+|---|---|---|
+| General Evelyn Mercer | Original national JCC commander | Defended civilian protection and signed a continuity directive during the Fracture. Missing, fate unverified. |
+| Lieutenant General Adrian Voss | Wartime regional commander | Issued controversial restrictive orders. Survival unverified. Distinct from Rowan. |
+| Major General Reyes | Regional humanitarian coordinator | Kept civilian relief running, recorded at a regional aid center in late 2034. Active leader of Central. |
+| Colonel Samuel Rourke | Lifeline logistics coordinator | Oversaw continuity transport. Unaccounted for. His archives could shed light on the last broadcasts. |
+| Dr. Mara Keene | Eidolon medical research director | Warned that HELIX diverged from test results. Missing since the partial seizure. |
+| Dr. Halden Shaw | Eidolon executive research liaison | Defended enhancement and government partnerships. Evacuation recorded, destination unknown to survivors. |
+
+Use surnames only for Rowan, Reyes and Harlow, including on historical forms. Neither their current responsibilities nor future succession establishes a national headquarters, the president's fate or who governs in Washington.
 
 ## 5. Political controversies
 - **Consent:** The public disputes the legitimacy of classified military human enhancement even before the Eden Incident.
@@ -145,7 +160,7 @@ The outside world's population is not necessarily hostile to American survivors.
 
 The borders do not provide a simple exit from the game world. Players cannot enter functioning Canada or Mexico through normal raid extraction. A map can show or imply healthy foreign territory while the player remains on the American side. Avoid implying every border guard automatically attacks everyone or every refugee is infected.
 
-### New raid map: COLD LINE (preferred flagship)
+### Cold Line · preferred northern border concept
 - Fictional northern American border sector, inspired by the forested lakes, rolling hills and cold climate of the northern United States.
 - Traversable American side: abandoned civilian border town, shuttered customs facilities, deserted freight inspection yard, former emergency shelter, weathered JCC staging area, rural roads, logging land and wooded ridges.
 - Visible but inaccessible Canadian side: lit facilities, working vehicles, maintained grounds and distant official broadcasts. The player experiences a rare proof that civilization still exists elsewhere.
@@ -154,7 +169,7 @@ The borders do not provide a simple exit from the game world. Players cannot ent
 - Raid extracts stay on the U.S. side and connect with Last Haul's established transportation and extraction systems. The map is about exploring the consequences of isolation, not crossing the border.
 - Narrative clue: conflicting records from a former processing center suggest different authorities gave different accounts of the same emergency.
 
-### Optional second raid map: SUNLINE
+### Sunline · optional southern border concept
 - Fictional southwestern American border sector with arid hills, desert scrub, abandoned freight facilities and a ghost town.
 - Functioning Mexican-side infrastructure is visible in the distance, with Spanish-language official announcements and evidence of ongoing civilian life.
 - Distinct environmental challenge: heat, dust, limited shade and exposure, using Last Haul's temperature mechanics.
@@ -165,10 +180,10 @@ The borders do not provide a simple exit from the game world. Players cannot ent
 
 | Map | Historical purpose | Narrative contribution |
 |---|---|---|
-| Everglades | Eden Incident / Breakwater | Origin of the crisis; inconsistent research records and surviving ecological facilities. |
-| Woodlands | Safeguard, Bastion and Lifeline support | Evacuation failure, military abandonment and emerging regional survival. |
-| Whiteout | Isolated Eidolon adaptation research | Evidence of HELIX's intended military use and the value of classified research to recovery teams. |
-| Terminal | Lifeline transportation and distribution | Stranded cargo, final logistics records, and links to the rail network. |
+| Everglades | Eden Incident / Breakwater | Eastern investigators trace conflicting records at EDEN headquarters, visitor center and greenhouse. |
+| Woodlands | Safeguard, Bastion and Lifeline support | Failed evacuations, conflicting relay orders and regional checkpoint and patrol activity. |
+| Whiteout | Isolated Eidolon adaptation research | Western expeditions seek classified research also claimed by Redline. Permanent control remains unestablished. |
+| Terminal | Lifeline transportation and distribution | Central seeks stranded cargo and rail records to restore regional distribution. |
 | Cold Line | Northern international isolation | Proof that the outside world remains functional and evidence of failed civilian evacuation. |
 | Sunline | Optional southern international isolation | A different functioning border nation, economic disconnection and heat survival. |
 
@@ -178,14 +193,18 @@ Redline's mission continues. The Overseer's exoskeleton and Parallax remain uniq
 
 ## 8. Campaign structure and narrative secrets
 
-Three threads interlock rather than run as unrelated quests:
+Three historical threads run through five campaign chains.
 1. **Origin:** Determine why HELIX was released and distinguish accident claims from EIDOS's deliberate sabotage.
 2. **Recovery:** Investigate Redline's ongoing technology-recovery mandate, its unusually detailed knowledge and its unidentified client's intentions.
 3. **Continuity:** Learn how regional command fragmented, what the Last Transmission meant, and whether any legitimate national authority survives.
 
-Early game: local evidence of failed protection and resource scarcity.
-Mid-game: connections between the military research partnership, multiple Eidolon sites, Redline and foreign interest.
-Late-game: credible evidence of EIDOS's intervention, the contradictions in the national collapse and the costs of attempts to control HELIX.
+**Further Instructions** tests claims of successor orders. **Broken Lifeline** reconnects supply routes and civilian aid. **American Property** pits JCC custody claims against Severance. **The Human Question** tests containment policy against people who retain their identities. **One Nation** brings the other four together around Reyes's attempt to reunite the commands.
+
+At character creation the only campaign choices are East under Rowan and West under Harlow. Routine deliveries, recovery and investigation build trust before personal contact with command. Local accounts of the feud disagree. Military sponsorship and competing claims emerge across raids. Credible evidence of EIDOS's sabotage belongs late.
+
+The player survives HELIX with their identity intact and develops abilities. **Reyes discovers both the survival and the abilities and secretly recruits the player because of them.** This is her personal exception to the common policy of eliminating confirmed infected. Symptoms warrant investigation. Concealed adaptation conveys no automatic knowledge to guards. Neither reputation nor ordinary service can substitute for the discovery.
+
+The [seven possible outcomes](ONE_NATION.md#seven-outcomes) are alternate futures for a campaign. One primary result can reshape relationships, resources and territory while raids and civilian life go on. No outcome enters the historical chronology as a certainty. Reconciliation, transfer to Reyes, Eastern or Western dominance, a limited peace, further fragmentation and a life outside military allegiance are all possible.
 
 The campaign need not resolve every secret. Redline's client remains unidentified in current canon; the status of national government remains genuinely ambiguous; EIDOS's post-collapse activity remains adaptable. Reveals should preserve those mysteries until deliberately decided.
 
@@ -197,11 +216,11 @@ The campaign need not resolve every secret. Redline's client remains unidentifie
 - Truth: Washington is sealed; what occurs inside and who governs, if anyone, remains unresolved.
 - Truth: no universal national political or military authority is verifiable; individual authorities may persist.
 - Truth: HELIX transmission is only partially understood; exact biological transmission rules are not invented here.
-- Unresolved: fate of key commanders, scope of competing contractors, why particular records vanished, and future EIDOS actions.
+- Unresolved: fates of Mercer, Voss and Rourke, scope of competing contractors, why particular records vanished, and future EIDOS actions.
 
 ## 9. Presentation rules
 
-Show the war primarily through environmental evidence and contradictions, not constant exposition: aging military signage, regional variations in markings, abandoned shelters, legitimate civilian aid records, damaged supply manifests, train documents, research correspondence and broadcast recordings. Avoid portraying commanders, civilians, foreign nations or companies as uniformly good or evil. Use original fictional forms, symbols, characters and locations.
+Show the war primarily through environmental evidence and contradictions, not constant exposition: aging military signage, regional camouflage and dated local amendments, abandoned shelters, legitimate civilian aid records, damaged supply manifests, train documents, research correspondence and broadcast recordings. Avoid portraying commanders, civilians, foreign nations or companies as uniformly good or evil. Use original fictional forms, symbols, characters and locations.
 
 Sample broadcast:
 > This is a recorded notice from the Joint Containment Command. The relocation schedule has been suspended. Remain in contact with local emergency services. Do not discard this notice. This message will repeat.
@@ -220,6 +239,6 @@ Round 1 (16): 2030s; real nations/fictional organizations; U.S. only; 18 months;
 
 Round 2 (26): 2033–2037; JCC; unified then regional commands; Washington sealed; continuity ambiguous; mix of infected and functioning regions; strict international isolation; official and covert foreign involvement; Canada/Mexico functional with restricted heavily guarded borders; global economic and geopolitical crisis; poor evacuation organization; conflicting agency information; partially seized and fragmented Eidolon; partial leadership evacuation; partially understood transmission; EIDOS affects scientific, corporate and selected government information; post-collapse activity open; unknown Redline client; indefinite mission; rival contractors rumored; organized military remnants and deserters; isolated autonomous systems; cascading Blackout; governments hold differing information; official records plus conflicting evidence; interconnected campaign threads.
 
-New decisions made in this final edition: August 17, 2033–February 17, 2035 war dates; autumn 2036 game start; named fictional historical figures and operations; Cold Line as preferred northern border map concept, Sunline as optional southern counterpart; final broadcast's wording; continuity facility/rail heritage as lore context. These choices are creator-delegated worldbuilding, not changes to existing gameplay. The precise border geography, map layouts, specific live NPCs, gear and quests remain to be designed.
+Edition 1.0 established August 17, 2033–February 17, 2035 war dates; autumn 2036 game start; named fictional historical figures and operations; Cold Line as preferred northern border map concept, Sunline as optional southern counterpart; final broadcast's wording; continuity facility/rail heritage as lore context. These choices are creator-delegated worldbuilding, not changes to existing gameplay. The precise border geography, map layouts, specific live NPCs, gear and quests remain to be designed.
 
 **Core tagline:** The war ended. The quarantine didn't.

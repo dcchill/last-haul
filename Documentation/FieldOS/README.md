@@ -22,6 +22,8 @@ Search a container or interact with storage to see both inventories. Leaving rea
 
 ### Field Guide records
 
+**Field Guide → Reference** includes the [JCC command list](../Lore/captures/jcc_guide.jpg) and [Redline warning](../Lore/captures/redline_guide.jpg). These public notes identify the commands and the foreign PMC. They do not assign allegiance or reveal private orders.
+
 Press **F** at a field station to keep its notes and recordings. **Field Guide → Records** groups the copies by location and links them to other records you have found. The guide saves them immediately, even during a raid with a full pack. They survive a lost raid and take no Intelligence storage. Use the mouse or **← / →** to switch between Reference and Records, **↑ / ↓** to select a record, **Page Up / Page Down** to scroll, and **− / +** to adjust the saved text size. **Enter** replays or stops the selected recording. Stowing the tablet ends replay. See [a family notice](../Lore/captures/reader_note.jpg) and [an archived transmission](../Lore/captures/reader.jpg) on the bunker tablet.
 
 ## Runtime and authority
@@ -52,8 +54,8 @@ Profile version 9 restores a missing tablet from defaults. Tablet schema 1 store
 | Intelligence and deCay | File browser, PC synchronization, sale receipt guard and bunker PC gate | `providers.trader.exchange(id, file)` must own eligibility, price and settlement. `providers.market.populate(left, right)` needs the marketplace backend. No substitute economy or invented offers |
 | Woodlands and Everglades | Terrain, records including Project Eden, terminal surveys and available powered machine and switchgear telemetry | Additional network sites, map purchases, per-floor artwork and authored access grants |
 | Terminal and Eidolon | Reduced radio range, underground restriction for Terminal, sector and archive support | Local beacon placement, individual plans, restricted catalogs and narrative triggers |
-| Whiteout | Reusable station, signal, feed, command and permission adapters | Playable map, authored sector devices, power lifecycle, escalation and defense integration. Tests use fixtures |
-| Story and research | `svc.message(id, sender, body)` and `svc.narrative(event_id, body, file_id, alternate_title)` change presentation only | Authoritative EIDOS events, faction and encounter knowledge, conversations and assignment content |
+| Whiteout | [Borealis archive](../../scripts/world/whiteout/archive.gd) exposes the current dispatch and recovered cases. Extraction advances the record chain. | Keep subsequent campaign assignments separate from archive progression. |
+| Story and research | `svc.message(id, sender, body)` and `svc.narrative(event_id, body, file_id, alternate_title)` change presentation only | Authoritative EIDOS events, faction knowledge, conversations and [campaign assignment state](../Lore/JCC_INTEGRATION.md#implementation-sequence). Use ordinary messages for human senders. |
 
 Providers are injected into `inventory_ui.svc.providers` by the owning gameplay system. Missing services show unavailable or empty states. An app opening does not establish that its provider exists.
 
