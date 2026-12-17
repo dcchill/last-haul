@@ -17,7 +17,16 @@ static func reachable(p: Player, anchor: Node3D) -> bool:
 			return false
 	if anchor is AircraftInteractPoint and anchor.aircraft.cargo_blocker()!="":
 		return false
-	return p.global_position.distance_to(anchor.global_position)<=maxf(3.2,p.interaction_range)
+	if p.global_position.distance_to(anchor.global_position)>maxf(3.2,p.interaction_range):
+		return false
+	return unobstructed(p,anchor)
+
+static func unobstructed(p: Player, anchor: Node3D) -> bool:
+	var point := preload("res://scripts/field_os/spatial_inventory.gd").source_point(anchor)
+	var ray := PhysicsRayQueryParameters3D.create(p.eye_pos(),point,DPMEnv.WORLD_AND_DOORS)
+	ray.hit_from_inside = true
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.is_empty() or p._resolve_interactable(hit.collider) == anchor
 
 func begin(slot: String, p: Player, anchor: Node3D, grid: InvGrid, title: String) -> void:
 	if not reachable(p,anchor):
@@ -57,8 +66,11 @@ func receive(scene: Raid, msg: Dictionary) -> void:
 	var ui = scene.inventory_ui
 	if msg.op=="close_grid":
 		if current==msg.session:
-			ui.release_target()
 			current = 0
+			if scene.player.spatial_inventory:
+				ui.abort()
+			else:
+				ui.release_target()
 		return
 	if not msg.first and (current!=msg.session or rev>=msg.rev or not ui.is_open or not ui.container):
 		return

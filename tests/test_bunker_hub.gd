@@ -11,8 +11,12 @@ func _open(tab := "") -> Node3D:
 	return hub
 
 func test_services_and_safe_player() -> void:
+	var previous_perspective = Game.settings.get("start_third_person", true)
+	Game.settings["start_third_person"] = true
 	var hub = await _open()
+	Game.settings["start_third_person"] = previous_perspective
 	t.check(hub.player.safe_mode, "production bunker opts into safe mode")
+	t.check(not hub.player.view.third_person and hub.player.camera.current, "bunker starts in first person")
 	t.eq(hub.shopkeepers.size(), 8, "eight existing unarmed character models")
 	t.eq(hub.targets.size(), 12, "shops, quarters, two expedition interactions and the garage desk")
 	t.check(not hub.services.visible and not hub.player.ui_open, "arrive walking")

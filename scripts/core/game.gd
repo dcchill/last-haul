@@ -13,6 +13,7 @@ var settings := {
 	"ui_quality": 2,
 	"mouse_sensitivity": 0.12,
 	"fov": 80.0,
+	"start_third_person": true,
 	"master_volume": 0.8,
 	"sfx_volume": 1.0,
 	"ambience_volume": 0.8,
@@ -101,6 +102,7 @@ const ACTIONS := {
 	"debug_ai": [KEY_F3], "pause": [KEY_ESCAPE], "rotate_item": [KEY_R], "flashlight": [KEY_L],
 	"helix_1": [KEY_Q], "helix_2": [KEY_E], "helix_3": [KEY_X], "melee": [KEY_V],
 	"prone": [KEY_Z], "dive": [KEY_B], "dpm_debug": [KEY_F4], "view_toggle": [KEY_H],
+	"shoulder_swap": [KEY_CAPSLOCK], "magnify_in": [KEY_EQUAL], "magnify_out": [KEY_MINUS],
 	"post_fx": [KEY_F8], "low_ready": [KEY_COMMA], "aim_debug": [KEY_F6],
 	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J], "weapon_device": [KEY_P],
 	"hold_breath": [KEY_SHIFT], "free_aim": [KEY_ALT],
@@ -149,6 +151,8 @@ const JOY_AXES := {
 }
 ## Actions the controls page lists for remapping, grouped, with their names.
 const REMAPPABLE := [
+	["On foot", [["shoulder_swap", "Swap shoulder"], ["magnify_in", "Increase magnification"],
+		["magnify_out", "Decrease magnification"]]],
 	["Flying", [["aircraft_pitch_down", "Forward (nose down)"], ["aircraft_pitch_up", "Back (nose up)"],
 		["aircraft_roll_left", "Left (bank left)"], ["aircraft_roll_right", "Right (bank right)"],
 		["aircraft_climb", "Climb (collective up)"], ["aircraft_descend", "Descend (collective down)"],

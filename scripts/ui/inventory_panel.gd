@@ -13,6 +13,9 @@ var other_grid: InvGrid = null
 var other_title := ""
 var player: Player = null
 var field_os := false
+var spatial := false
+var spatial_gear := false
+var spatial_budget := 672
 var valid_target: Callable
 var hover_stack: ItemStack = null
 var drag := {}
@@ -213,6 +216,7 @@ func rebuild() -> void:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 8)
 	root.add_child(left)
+	left.visible = not spatial or spatial_gear
 	var cond := UITheme.section(left, "Condition", Vector2(296, 0))
 	cond.get_node("Title").hide()
 	var row := HBoxContainer.new()
@@ -256,12 +260,17 @@ func rebuild() -> void:
 	# Give both sides the same usable footprint where possible, then hand
 	# unused space from a small rig to a larger crate before scrolling.
 	var budget:=672 if field_os else 626
+	if spatial:
+		budget = spatial_budget
 	var need_left:=maxi(218,carried_w*GridView.CELL+42)
 	var need_right:=maxi(218,other_w*GridView.CELL+42)
 	var width:=mini(need_left,maxi(budget/2,budget-need_right))
 	var other_width:=mini(need_right,budget-width)
 	if other_grid==null:
 		width = clampi(need_left,265,362)
+	if spatial:
+		width = clampi(width,218,budget-218)
+		other_width = budget-width
 	_mid = _column(root, "Carried", width, "carried", model)
 	for entry in model:
 		if entry.side != "carried":
@@ -319,6 +328,7 @@ func rebuild() -> void:
 			sc.scroll_vertical = offset.y, CONNECT_ONE_SHOT)
 	# Examine
 	var ex := UITheme.section(root, "Inspection", Vector2(220, 0))
+	ex.get_parent().visible = not spatial
 	ex.get_node("Title").add_theme_font_size_override("font_size",26)
 	ex.get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("98b4930d"),UITheme.DIM,14,10))
 	(ex.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -332,7 +342,7 @@ func rebuild() -> void:
 		canvas.draw_arc(center,radius,0,TAU,96,Color(UITheme.DIM,0.18),1.0,true)
 		canvas.draw_arc(center,radius+6,0.8,3.0,64,Color(UITheme.DIM,0.26),1.0,true)
 		UITheme.Design.ruler(canvas,Rect2(16,rect.size.y-14,rect.size.x-32,8),UITheme.LINE,12))
-	if field_os:
+	if field_os and not spatial:
 		_model_view = preload("res://scripts/field_os/preview.gd").new()
 		_preview.add_child(_model_view)
 	else:
@@ -444,7 +454,7 @@ func _show_detail() -> void:
 	_detail_name.text = ItemDB.display_name(_last_shown.id)
 	_detail.text = ItemDraw.describe(_last_shown).replace(" Â· ", "\u00a0Â· ")
 	_detail.add_theme_color_override("font_color", UITheme.TEXT)
-	if field_os:
+	if field_os and not spatial:
 		_detail_name.add_theme_color_override("font_color", Color("efbd75"))
 		_model_view.inspect(_last_shown)
 		_detail.add_theme_font_size_override("font_size", 18)
@@ -572,6 +582,9 @@ func _view_under(gpos: Vector2) -> Control:
 	return null
 
 func _drop(gpos: Vector2) -> void:
+	if valid_target.is_valid() and not valid_target.call():
+		finish_editing()
+		return
 	var s: ItemStack = drag.stack
 	var v := _view_under(gpos)
 	var done := false

@@ -11,6 +11,7 @@ func _ready() -> void:
 	bunker = load(BUNKER).instantiate()
 	add_child(bunker)
 	player = Player.new()
+	player.start_in_first_person = true
 	player.setup(Profile.loadout, Profile.character)
 	player.position = bunker.get_node("Markers/ArrivalAfterExtraction").position
 	player.rotation.y = PI * 0.5

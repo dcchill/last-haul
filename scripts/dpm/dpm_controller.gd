@@ -49,6 +49,7 @@ func step(dt: float, i: DPMIntent) -> void:
 	s.tick += 1
 	s.camera_yaw = i.yaw
 	s.camera_pitch = i.pitch
+	s.travel_facing = body.face_travel() and not i.aiming
 	_notice_cd = maxf(0.0, _notice_cd - dt)
 	mods.evaluate(body, cfg)
 	var v0 := body.velocity
@@ -99,6 +100,9 @@ func _step_free(dt: float, i: DPMIntent) -> void:
 	_resolve_stance(dt, i)
 	s.sprinting = on_floor and s.action == Action.NONE and s.stance == Stance.STAND \
 		and i.sprint and i.move.length() > 0.3 and mods.can_sprint and not i.aiming
+	if s.sprinting and s.travel_facing:
+		# Brake through the plant before driving off the new leading leg.
+		s.sprinting = wish.normalized().dot(Vector3.FORWARD.rotated(Vector3.UP, s.body_yaw)) > 0.55
 
 	var v := body.velocity
 	var hv := Vector3(v.x, 0.0, v.z)
@@ -182,6 +186,9 @@ func _target_speed(i: DPMIntent) -> float:
 	var lat := absf(n.x)
 	var total := fw + bk + lat
 	var eff := (fw + bk * back + lat * lateral) / total if total > 0.0 else 1.0
+	if s.travel_facing and s.stance != Stance.PRONE:
+		var grade := -s.ground_normal.dot(_wish(i).normalized()) if s.grounded else 0.0
+		eff = 1.0 - 0.32 * maxf(grade, 0.0)
 	return base * eff * mods.speed * body.dev_speed_scale
 
 func _ground(hv: Vector3, wish: Vector3, i: DPMIntent, dt: float) -> Vector3:
@@ -194,12 +201,17 @@ func _ground(hv: Vector3, wish: Vector3, i: DPMIntent, dt: float) -> Vector3:
 		return hv.move_toward(Vector3.ZERO, brake * dt)
 	var dir := wish / amount
 	var target := _target_speed(i) * amount * contact.x
+	if state.travel_facing:
+		var alignment := dir.dot(Vector3.FORWARD.rotated(Vector3.UP, state.body_yaw))
+		target *= lerpf(0.32, 1.0, smoothstep(-0.85, 0.65, alignment))
 	var along := hv.dot(dir)
 	var side := hv - dir * along
 	var rate := brake
 	if along < target:
 		var nearness := clampf(along / maxf(cfg.sprint_speed, 0.1), 0.0, 1.0)
 		rate = cfg.accel * contact.y * surf.traction * mods.handling * boost * (1.0 - cfg.accel_falloff * nearness * nearness)
+		if state.travel_facing:
+			rate *= 0.8
 		if along < 0.0:
 			rate = maxf(rate, brake)
 	along = move_toward(along, target, rate * dt)
@@ -652,9 +664,23 @@ func _update_rotation(dt: float, i: DPMIntent) -> void:
 	var hv := Vector3(s.velocity.x, 0.0, s.velocity.z)
 	s.move_dir = hv.normalized() if hv.length() > 0.05 else Vector3.ZERO
 	var goal := i.yaw
-	if s.sprinting and s.move_dir != Vector3.ZERO:
+	var free := s.travel_facing and s.action == Action.NONE and not s.swimming
+	if body.search_posture != 0:
+		goal = body.search_yaw
+	elif free:
+		var wish := _wish(i)
+		goal = s.body_yaw
+		if wish.length_squared() > 0.0025:
+			goal = atan2(-wish.x, -wish.z)
+	elif s.sprinting and s.move_dir != Vector3.ZERO:
 		goal = atan2(-s.move_dir.x, -s.move_dir.z)
 	var diff := wrapf(goal - s.body_yaw, -PI, PI)
+	s.pivot = 0.0
 	var turn := diff * (1.0 - exp(-cfg.body_turn_rate * mods.handling * dt))
+	if free and s.grounded:
+		var limit := (5.2 if s.sprinting else 10.5) * dt * mods.handling
+		turn = clampf(turn, -limit, limit)
+		if s.stance != Stance.PRONE:
+			s.pivot = signf(turn) * smoothstep(0.55, 2.2, absf(diff))
 	s.body_yaw = wrapf(s.body_yaw + turn, -PI, PI)
 	s.angular_velocity = turn / dt
