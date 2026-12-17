@@ -47,3 +47,21 @@ $env:APPDATA = (New-Item -ItemType Directory "$out/profile").FullName
 & .\.animation-local\ffmpeg.exe -framerate 30 -i "$out/%04d.png" -c:v libx264 -threads 4 -crf 16 -pix_fmt yuv420p "$out/preview.mp4"
 & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup -t 4 --python-exit-code 1 -P tools/animation_review/bake.py -- $out
 ```
+
+## M4 first-person reload review
+
+The runtime in [m4_motion.gd](../../scripts/player/m4_motion.gd) uses the supplied 60 Hz recording at 9.25 to 12.00 seconds for retention and 13.83 to 16.00 for the empty rifle path. The support hand follows the visible pull at 3.8 to 4.4 seconds. It grips before release and carries the outgoing magazine below the frame before changing grips. The player clock remains 2.3 and 2.9 seconds before modifiers. Magazine release starts at 18%, ammo transfers at 62% and the empty action closes at 86%. Keep the original Cransh resource for shooting and movement.
+
+The review uses the game model and hands at 80 degrees vertical FOV. It tests six interruptions per variant, checks wrist contact on both magazines and records at 60 Hz with the 60fps flag or 30 Hz without it. Run from the repository root with the Python dependencies in [the matching guide](../local_animation/MATCHING.md) and GODOT set to the console executable.
+
+~~~powershell
+$out = (New-Item -ItemType Directory ".animation-local/reload-$(Get-Date -Format yyyyMMddHHmmss)").FullName
+$old = $env:APPDATA
+try {
+    $env:APPDATA = [IO.Directory]::CreateDirectory("$out/profile").FullName
+    & $env:GODOT --path . --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --log-file "$out/game.log" res://tools/animation_review/reload.tscn -- $out full 60fps
+} finally { $env:APPDATA = $old }
+& $p tools/animation_review/compare_reload.py "$HOME/Downloads/MWII M4 reloads in real life.mp4" $out
+~~~
+
+Keep the per-job footage private. Compare reload.mp4, comparison.mp4 and comparison.json. The comparison aligns normalized phase with the reference. The template tracker measures the front sight only in visible intervals, rejecting correlation below 0.8. Look for finger penetration, unsupported magazines and discontinuities separately. The video lacks depth and finger landmarks. Magazine rotation, support-hand contact and finger curl are authored for this rig. The reference uses different rear sights. This isolated stage excludes gameplay springs, camera shake and player movement. Run test_m4_reload_exchange_and_cancel in the attachments suite for the raid event checks.

@@ -1,5 +1,9 @@
 # Last Haul local animation bench
 
+Start reconstruction with [iterative reference matching](MATCHING.md). It includes a measured survivor example and an isolated game animator test. The older commands below cover extraction, Blender interchange and a limited planar fixture. Their original machine paths may be absent.
+
+## Legacy arm raise and extraction
+
 Run from the repository root on this Windows laptop. The default command creates an original 1.5 second lateral arm raise and checks it on a separate copy of the [survivor](../../assets/survivor/README.md).
 
 ```powershell

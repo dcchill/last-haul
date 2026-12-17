@@ -459,7 +459,7 @@ func _pose_view_arms() -> void:
 		arms.empty(player.body)
 	elif model.visible:
 		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12,
-			_ak, _m4.wrist if _m4 else Transform3D.IDENTITY)
+			_ak, _m4.wrist if _m4 else Transform3D.IDENTITY, _m4.fingers if _m4 else null)
 	else:
 		arms.hide()
 
@@ -1202,6 +1202,8 @@ func _finish_shells() -> void:
 
 func _cancel_reload() -> void:
 	if state == "reloading" or state == "clearing":
+		if _m4 and state == "reloading":
+			_m4.reset_reload()
 		_reload_events.clear()
 		_shell_loading = false
 		state = "idle"

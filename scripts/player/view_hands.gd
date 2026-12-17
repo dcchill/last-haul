@@ -14,6 +14,8 @@ var _chains := []
 var _rest: Array[Transform3D] = []
 var _finger_keys := []
 var _ak_held := false
+const FingerPose := preload("res://scripts/player/view_fingers.gd")
+var _fitted_hold := false
 var _fit := {}
 var _last_curl := Vector3.INF
 
@@ -87,6 +89,7 @@ func _process(_dt: float) -> void:
 ## Sample the closed hand once per pose change. Keep only the finger curl
 ## so the punch's shoulder movement cannot pull the arm away from its target.
 func _pose_fingers(left: float, right: float) -> void:
+	_fitted_hold = false
 	_last_curl = Vector3.INF
 	clips.play("Punch_R")
 	clips.seek(CONTACT, true)
@@ -98,7 +101,8 @@ func _pose_fingers(left: float, right: float) -> void:
 			var rest := rig.get_bone_rest(b).basis.get_rotation_quaternion()
 			if cache:
 				var digit := ["DEF-thumb", "DEF-f_index", "DEF-f_middle", "DEF-f_ring", "DEF-f_pinky"].find(bone.get_slice(".", 0))
-				_finger_keys.append([b, rest, rig.get_bone_pose_rotation(b), digit, bone.ends_with(".L")])
+				_finger_keys.append([b, rest, rig.get_bone_pose_rotation(b), digit, bone.ends_with(".L"),
+					bone, int(bone.get_slice(".", 1))-1])
 			var amount := left if bone.ends_with(".L") else right
 			rig.set_bone_pose_rotation(b, rest.slerp(rig.get_bone_pose_rotation(b), amount))
 		else:
@@ -153,16 +157,17 @@ func _ak_fingers(ak: AKMotion) -> void:
 		rig.set_bone_pose_rotation(key[0], rotation)
 
 func hold(pose: Transform3D, left: Vector3, right: Vector3, long: bool, ak: AKMotion = null,
-		wrist := Transform3D.IDENTITY) -> void:
+		wrist := Transform3D.IDENTITY, fingers: FingerPose = null) -> void:
 	if not _held:
 		set_process(false)
 		_lowered = false
 		transform = CAMERA_POSE
 		_pose_fingers(0.57, 0.81)
 		_held = true
-	elif _ak_held and not ak:
+	elif (_ak_held and not ak) or (_fitted_hold and not fingers):
 		_pose_fingers(0.57, 0.81)
 	_ak_held = ak != null
+	_fitted_hold = fingers != null and not ak
 	if ak:
 		_ak_fingers(ak)
 	var local := transform.affine_inverse() * pose
@@ -178,6 +183,8 @@ func hold(pose: Transform3D, left: Vector3, right: Vector3, long: bool, ak: AKMo
 		palm = palm.lerp(LEFT_PALM, support)
 		thumb = thumb.lerp(LEFT_ACROSS, support)
 	_arm(0, local * (left + wrist * offset), local.basis * wrist.basis * _frame(palm, thumb))
+	if _fitted_hold:
+		fingers.apply(self)
 
 func _place(b: int, turn: Basis, point: Vector3) -> void:
 	rig.set_bone_global_pose(b, Transform3D(turn * _rest[b].basis, point))

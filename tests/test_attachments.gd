@@ -604,6 +604,41 @@ func test_laser_bipod_and_light_in_play() -> void:
 	r.queue_free()
 	await t.get_tree().process_frame
 
+func test_m4_reload_exchange_and_cancel() -> void:
+	var r: Raid = await _deploy(_gun("rifle_m4_carbine"))
+	var pw: PlayerWeapons = r.player.weapons
+	var m := pw._m4
+	for empty in [false,true]:
+		var initial := 0 if empty else 8
+		pw.stack.rounds = initial
+		t.check(r.player.loadout.add_auto(ItemStack.create(pw.stack.ammo_type,30)), "M4 reserve")
+		for phase in [0.15,0.39,0.55]:
+			pw.start_reload()
+			t.eq(pw.state,"reloading","M4 starts")
+			pw.state_t = phase*pw.reload_total()
+			pw._process_reload()
+			m.reload_pose(phase,empty)
+			pw._cancel_reload()
+			t.eq(pw.stack.rounds,initial,"interruption before seating")
+			t.check(m.mag.visible and not m.spare.visible and m.mag.transform.is_equal_approx(m.rest),"mag reset")
+			t.check(m.wrist == Transform3D.IDENTITY and m.action.position == m.action_rest,"arm and action reset")
+		var reserve := pw.reserve_count()
+		pw.start_reload()
+		var total := pw.reload_total()
+		for phase in [0.18,0.42,0.61,0.62,0.86,1.0]:
+			pw.state_t = phase*total
+			pw._process_reload()
+			m.reload_pose(phase,empty)
+			t.eq(pw.stack.rounds,initial if phase<0.62 else (30 if empty else 31),"M4 transfer at seating")
+			if phase==0.42:
+				t.check(m.spare.visible and m.mag.visible!=empty,"retention versus empty drop")
+			if phase==0.62:
+				t.check(m.mag.visible and m.mag.transform.is_equal_approx(m.rest),"seated")
+		t.eq(pw.state,"idle","M4 finishes")
+		t.eq(pw.reserve_count()+pw.stack.rounds,reserve+initial,"M4 conserves ammo")
+	r.queue_free()
+	await t.get_tree().process_frame
+
 func test_reload_switch_and_third_person_keep_the_build() -> void:
 	var gun := _gun("rifle_ak47", ["ak_handguard_long", "ak_stock_precision", "ak_side_mount", "prism_3x", "grip_folding", "supp_military"])
 	var r: Raid = await _deploy(gun)
