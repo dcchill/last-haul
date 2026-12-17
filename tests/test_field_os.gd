@@ -119,16 +119,59 @@ func _mouse(tablet,pos: Vector2,pressed: bool) -> void:
 	e.pressed = pressed
 	tablet._input(e)
 
-func _click_screen(screen: SubViewport, pos: Vector2, button: MouseButton) -> void:
+func _click_screen(screen: SubViewport, pos: Vector2, button: MouseButton, shift := false, ctrl := false, dest := Vector2.INF) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = pos
 	screen.push_input(motion, true)
 	for pressed in [true, false]:
+		if not pressed and dest != Vector2.INF:
+			motion = InputEventMouseMotion.new()
+			motion.position = dest
+			motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+			screen.push_input(motion, true)
 		var event := InputEventMouseButton.new()
 		event.button_index = button
-		event.position = pos
+		event.position = motion.position
+		event.shift_pressed = shift
+		event.ctrl_pressed = ctrl
 		event.pressed = pressed
 		screen.push_input(event, true)
+
+func test_inventory_shortcuts() -> void:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(1360, 800)
+	t.add_child(screen)
+	var panel := InventoryPanel.new()
+	panel.field_os = true
+	screen.add_child(panel)
+	var kit := Loadout.new()
+	var stash := InvGrid.new(4, 4)
+	var ammo := ItemStack.create("ammo_45", 21)
+	stash.add_auto(ammo)
+	panel.setup(kit, "hub")
+	panel.set_other(stash, "Stash")
+	for i in 4:
+		await t.get_tree().process_frame
+	var storage: GridView = panel._views.filter(func(v): return v is GridView and v.grid == stash)[0]
+	var pockets: GridView = panel._views.filter(func(v): return v is GridView and v.grid == kit.pockets)[0]
+	var cell := Vector2.ONE * GridView.CELL * 0.5
+	var src := storage.global_position + cell
+	var dst := pockets.global_position + cell
+	_click_screen(screen, src, MOUSE_BUTTON_LEFT, true, false, dst)
+	t.eq([ammo.count, kit.count_item("ammo_45")], [11, 10], "Shift-drag splits an odd stack")
+	_click_screen(screen, src, MOUSE_BUTTON_LEFT, false, true, dst)
+	t.eq([ammo.count, kit.count_item("ammo_45")], [10, 11], "Ctrl-drag adds one to a stack")
+	_click_screen(screen, src, MOUSE_BUTTON_LEFT, true)
+	t.check(stash.is_empty() and kit.count_item("ammo_45") == 21, "Shift-click moves the remaining stack")
+	_click_screen(screen, dst, MOUSE_BUTTON_LEFT, false, true)
+	t.check(kit.pockets.is_empty() and stash.count_of("ammo_45") == 21, "Ctrl-click still sends the whole stack")
+	stash.place(ItemStack.create("ammo_45", 40), Vector2i(1, 0), false)
+	stash.add_auto(ItemStack.create("med_bandage"))
+	_click_screen(screen, src, MOUSE_BUTTON_LEFT, true, true)
+	t.check(kit.count_item("ammo_45") == 61 and stash.entries.size() == 1 and stash.count_of("med_bandage") == 1, "bulk click only sends matching stacks")
+	t.check(not panel.dragging(), "no detached item after shortcuts")
+	screen.queue_free()
+	await t.get_tree().process_frame
 
 func test_modify_after_embedded_popup() -> void:
 	var screen := SubViewport.new()

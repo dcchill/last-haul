@@ -1,14 +1,14 @@
-"""Run Blender in background with --disable-autoexec fists_anim.blend --python this_file.
-Uses the supplied package's textures directory beside source. Does not save the blend.
-"""
+"""Bake fists_anim.blend with the FPS ARMS RIG 1 mesh. See hands/CREDITS.md."""
+import sys
+from collections import defaultdict
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 OUT = Path(__file__).resolve().parents[2] / "assets/survivor/hands/fists.glb"
 OUT.parent.mkdir(exist_ok=True)
-textures = Path(bpy.data.filepath).parents[1] / "textures"
+package = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 scene = bpy.context.scene
 source = bpy.data.objects["rig"]
 mesh = bpy.data.objects["Arms"]
@@ -42,12 +42,107 @@ for name, p in parents.items():
     if p:
         data.edit_bones[name].parent = data.edit_bones[p]
 bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def palm_frame(bones, prefix, side):
+    def joint(name):
+        return bones[prefix + name + side].head_local
+
+    y = (joint("f_middle.01") - joint("hand")).normalized()
+    z = (joint("f_index.01") - joint("f_pinky.01")).cross(y).normalized()
+    return Matrix((y.cross(z), y, z)).transposed()
+
+
+def fit_segments(bones, target, side):
+    """Match joint positions while carrying the palm's roll along both chains."""
+    palm = palm_frame(target, "DEF-", side) @ palm_frame(bones, "", side).transposed()
+    segments = {}
+
+    def segment(name, dest, roll, end=None):
+        src, dst = bones[name + side], target["DEF-" + dest + side]
+        delta = (target["DEF-" + end + side].head_local if end else dst.tail_local) - dst.head_local
+        axis = src.tail_local - src.head_local
+        turn = (roll @ axis).rotation_difference(delta).to_matrix() @ roll
+        segments[src.name] = (dst.name, src.head_local, dst.head_local, axis, delta, turn)
+        return turn
+
+    lower = segment("forearm", "forearm", palm, "hand")
+    segment("upper_arm", "upper_arm", lower, "forearm")
+    for name in ("clavicle", "deltoid"):
+        segments[name + side] = segments["upper_arm" + side]
+    # The source hand bone extends beyond the knuckles. Use the palm length instead.
+    wrist = bones["hand" + side].head_local
+    dest = target["DEF-hand" + side].head_local
+    segments["hand" + side] = ("DEF-hand" + side, wrist, dest,
+        bones["f_middle.01" + side].head_local - wrist,
+        target["DEF-f_middle.01" + side].head_local - dest, palm)
+    for i, digit in enumerate(("index", "middle", "ring", "pinky"), 1):
+        segment("palm_" + digit, f"palm.0{i}", palm)
+    for digit in ("f_index", "f_middle", "f_ring", "f_pinky", "thumb"):
+        roll = palm
+        for i in range(1, 4):
+            name = f"{digit}.0{i}"
+            roll = segment(name, name, roll)
+    return segments
+
+
+def bind_arms(obj, target):
+    bones = obj.modifiers["Armature"].object.data.bones
+    segments = {}
+    for side in (".L", ".R"):
+        segments.update(fit_segments(bones, target, side))
+    verts = obj.data.vertices
+    weights = [[(obj.vertex_groups[g.group].name, g.weight) for g in v.groups if g.weight]
+               for v in verts]
+    # Four unbound vertices in the supplied mesh would otherwise stay behind.
+    for v in verts:
+        if not weights[v.index]:
+            nearest = min((u for u in verts if weights[u.index]), key=lambda u: (u.co - v.co).length_squared)
+            weights[v.index] = weights[nearest.index]
+
+    obj.vertex_groups.clear()
+    groups = {b.name: obj.vertex_groups.new(name=b.name) for b in target}
+    for v, influences in zip(verts, weights):
+        position = Vector()
+        mapped = defaultdict(float)
+        total = sum(weight for _, weight in influences)
+        for group, weight in influences:
+            name, start, dest, axis, delta, turn = segments[group]
+            offset = v.co - start
+            t = offset.dot(axis) / axis.length_squared
+            # Fit length independently of girth, including the short distal joints.
+            radius = turn @ (offset - t * axis) * 0.09
+            if name.startswith("DEF-upper_arm"):
+                # The cut edge sits below the shoulder. Extend that end behind
+                # the camera frustum without moving the elbow or hand.
+                t -= 0.40 * min(1.0, max(0.0, (0.55 - t) / 0.35))
+            position += (dest + t * delta + radius) * (weight / total)
+            if name.startswith(("DEF-upper_arm", "DEF-forearm")):
+                twist = min(1.0, max(0.0, 2 * t - 0.5))
+                mapped[name + ".001"] += weight * twist
+                weight *= 1 - twist
+            mapped[name] += weight
+        v.co = position
+        keep = sorted(mapped.items(), key=lambda pair: -pair[1])[:4]
+        total = sum(w for _, w in keep)
+        for name, weight in keep:
+            if weight:
+                groups[name].add([v.index], weight / total, "REPLACE")
+    obj.data.update()
+
+
+# Keep the original hierarchy, bind pose and actions used by ViewHands.
+mesh.name = "SourceArms"
+with bpy.data.libraries.load(str(package / "FPS ARMS RIG 1.blend")) as (_, loaded):
+    loaded.objects = ["caucasian_male_1:Body"]
+mesh = loaded.objects[0]
+scene.collection.objects.link(mesh)
+mesh.name = "Arms"
+bind_arms(mesh, data.bones)
 mesh.parent = rig
 mesh.matrix_parent_inverse = Matrix.Identity(4)
+mesh.matrix_basis = Matrix.Identity(4)
 mesh.modifiers["Armature"].object = rig
-for group in list(mesh.vertex_groups):
-    if group.name not in used:
-        mesh.vertex_groups.remove(group)
 
 mat = bpy.data.materials.new("HandsSkin")
 mat.use_nodes = True
@@ -55,16 +150,9 @@ mesh.data.materials[0] = mat
 nodes, links = mat.node_tree.nodes, mat.node_tree.links
 shader = nodes.get("Principled BSDF")
 shader.inputs["Roughness"].default_value = 0.62
-for filename in ("body_C.png", "body_n_normals.png"):
-    node = nodes.new("ShaderNodeTexImage")
-    node.image = bpy.data.images.load(str(textures / filename))
-    if "normals" in filename:
-        node.image.colorspace_settings.name = "Non-Color"
-        normal = nodes.new("ShaderNodeNormalMap")
-        links.new(node.outputs["Color"], normal.inputs["Color"])
-        links.new(normal.outputs["Normal"], shader.inputs["Normal"])
-    else:
-        links.new(node.outputs["Color"], shader.inputs["Base Color"])
+node = nodes.new("ShaderNodeTexImage")
+node.image = bpy.data.images.load(str(package / "new_diff.png"))
+links.new(node.outputs["Color"], shader.inputs["Base Color"])
 
 # Sample evaluated poses, including the controls' constraints. Express the
 # deform bones relative to their new parents and remove the local rest pose.

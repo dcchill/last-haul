@@ -30,6 +30,38 @@ func stacks() -> Array:
 		out.append(e.stack)
 	return out
 
+## Snapshot the clicked stack first. Bulk moves never sweep up other individual gear.
+func transfer_stacks(stack: ItemStack, matching: bool) -> Array:
+	var out := [stack]
+	if matching and stack.max_stack() > 1:
+		for e in entries:
+			if e.stack != stack and e.stack.id == stack.id:
+				out.append(e.stack)
+	return out
+
+## Both Loadout and InvGrid can accept part of a stack. Keep any remainder in
+## its original cells, even if other stacks of the same type have space.
+func transfer_to(stack: ItemStack, destination: Object) -> bool:
+	var entry := find_entry(stack)
+	if entry.is_empty() or destination == self:
+		return false
+	var before := stack.count
+	remove(stack)
+	if destination.add_auto(stack):
+		return true
+	place(stack, entry.pos, entry.rot)
+	return stack.count < before
+
+func split_half(stack: ItemStack) -> bool:
+	if not contains(stack) or stack.count < 2:
+		return false
+	var part := stack.split(int(stack.count / 2))
+	var spot := find_space(part)
+	if not spot.is_empty() and place(part, spot.pos, spot.rot):
+		return true
+	stack.merge_from(part)
+	return false
+
 func find_entry(stack: ItemStack) -> Dictionary:
 	for e in entries:
 		if e.stack == stack:

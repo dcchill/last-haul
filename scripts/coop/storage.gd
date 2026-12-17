@@ -88,8 +88,8 @@ func close() -> void:
 	current = 0
 	rev = 0
 
-func request(command: String, s: ItemStack = null) -> void:
-	Coop.request("transfer",{"session":current,"rev":rev,"command":command,"handle":s.get_meta("handle",-1) if s else 0})
+func request(command: String, s: ItemStack = null, matching := false) -> void:
+	Coop.request("transfer",{"session":current,"rev":rev,"command":command,"handle":s.get_meta("handle",-1) if s else 0,"matching":matching})
 
 func transfer(slot: String, p: Player, msg: Dictionary) -> bool:
 	if not sessions.has(slot) or p.condition.using_item() or p.traversing() or p.swimming():
@@ -103,25 +103,35 @@ func transfer(slot: String, p: Player, msg: Dictionary) -> bool:
 		return false
 	var changed := false
 	var command = msg.get("command")
+	var matching: bool = msg.get("matching", false) == true
 	if command=="store":
 		for s: ItemStack in p.loadout.all_stacks_flat():
-			if s.uid==msg.get("handle") and grid.can_fit(s) and p.loadout.remove_stack(s):
+			if s.uid!=msg.get("handle"):
+				continue
+			if s.max_stack() > 1:
+				for src: InvGrid in p.loadout.all_grids():
+					if src.contains(s):
+						for item: ItemStack in src.transfer_stacks(s, matching):
+							if src.transfer_to(item, grid):
+								changed = true
+						break
+			elif grid.can_fit(s) and p.loadout.remove_stack(s):
 				changed = grid.add_auto(s)
 				if not changed:
 					p.loadout.add_auto(s)
-				break
+			break
 	elif command in ["take","all"]:
-		for s: ItemStack in grid.stacks():
-			if command=="take" and s.uid!=msg.get("handle"):
-				continue
-			if not p.loadout.can_store(s) or not grid.remove(s):
-				continue
-			if p.loadout.add_auto(s):
+		var stacks := grid.stacks()
+		if command == "take":
+			var index := stacks.find_custom(func(s): return s.uid == msg.get("handle"))
+			if index < 0:
+				return false
+			stacks = grid.transfer_stacks(stacks[index], matching)
+		for s: ItemStack in stacks:
+			if grid.transfer_to(s, p.loadout):
 				changed = true
-				if Game.raid:
+				if Game.raid and not grid.contains(s):
 					Game.raid.on_item_picked(s,p)
-			else:
-				grid.add_auto(s)
 	if changed:
 		publish(slot)
 	return changed

@@ -34,11 +34,7 @@ func _gui_input(event: InputEvent) -> void:
 		if e.is_empty():
 			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.ctrl_pressed:
-				panel.quick_move(e.stack, self)
-			else:
-				var grab: Vector2 = event.position - Vector2(e.pos) * CELL
-				panel.begin_drag_grid(e, self, grab, event.shift_pressed)
+			panel.press_grid(e, self, event)
 			accept_event()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			panel.open_context(e.stack, self, get_global_mouse_position())
