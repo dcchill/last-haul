@@ -58,6 +58,9 @@ func activate() -> void:
 	refresh_data()
 
 func deactivate() -> void:
+	if live.has("assay"):
+		mem.hx_page = live.assay.page
+		mem.hx_family = live.assay.id
 	if feed:
 		feed.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if media:
@@ -436,43 +439,12 @@ func _body(c: Control) -> void:
 			c.draw_circle(middle,9,UI.GOLD,false,2.5,true)
 
 func helix() -> void:
-	split(1.6)
-	Design.brand(left,"EIDOLON","EIDOLON   /   CLINICAL",Design.ICE,30)
-	head(left,"HELIX   /   LONGITUDINAL ASSAY")
-	var tint := Design.PAPER.lerp(UITheme.BIO,Infection.level(Profile.infection)*0.01)
-	left.get_parent().get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("241e28a0"),tint,22,16))
-	live.level = UI.label(left,"",62,tint)
-	var graph := Control.new()
-	graph.custom_minimum_size.y = 280
-	left.add_child(graph)
-	graph.draw.connect(_graph.bind(graph))
-	live.graph = graph
-	body(left,"Recent readings   /   15 s sample interval")
-	head(right,"BIOLOGICAL OBSERVATIONS")
-	live.stage = body(right,"")
-	head(right,"ACTIVE WARNINGS")
-	live.symptoms = body(right,"")
-	if player.helix and player.helix.slot_count()>0:
-		head(right,"ADAPTATIONS")
-		for i in player.helix.slot_count():
-			var st:Dictionary=player.helix.status(i)
-			if not st.empty:
-				live["adaptation:"+str(i)]=body(right,"")
-	head(right,"SAMPLE LOG")
-	for i in range(data.samples.size()-1,maxi(-1,data.samples.size()-7),-1):
-		UI.label(right,"%s    %.2f%%" % data.samples[i],17,UI.DIM)
-
-func _graph(c: Control) -> void:
-	var pts := PackedVector2Array()
-	for n in 6:
-		var y := n*c.size.y/5
-		c.draw_line(Vector2(0,y),Vector2(c.size.x,y),Color("34514e"))
-	for i in data.samples.size():
-		pts.append(Vector2((i+1)*c.size.x/(data.samples.size()+1),c.size.y*(1-data.samples[i][1]/100.0)))
-	if pts.size()>1:
-		c.draw_polyline(pts,UI.GREEN,3,true)
-	for p in pts:
-		c.draw_circle(p,4,UI.GREEN)
+	var assay := preload("res://scripts/ui/helix/assay.gd").new()
+	assay.player = player
+	assay.page = mem.get("hx_page","Overview")
+	assay.id = mem.get("hx_family","overdrive")
+	add_child(assay)
+	live.assay = assay
 
 func extra() -> void:
 	split(0.76 if active in ["Messages","Intelligence","Network"] else 0.95)
@@ -939,20 +911,6 @@ func refresh_data() -> void:
 		if svc.zone_id=="whiteout" and player.loadout.count_item("wo_probe")==0:
 			reading = str(player.thermal.body.condition().name)
 		live.vitals.text = "~%d bpm     /     %s     /     %s\n%s" % [pulse,reading,EcgMonitor.WORD[EcgMonitor.current(player)],"    ".join(symptoms)]
-	if live.has("level"):
-		var level := Infection.level(Profile.infection)
-		var delta := level - float(data.samples[0][1]) if data.samples.size()>0 else 0.0
-		live.level.text = "%.1f%%    %s" % [level,"Rising" if delta>0.01 else ("Falling" if delta< -0.01 else "Stable")]
-		live.graph.queue_redraw()
-		live.stage.text = Infection.stage_name(Profile.infection)+"\n"+Infection.stage(Profile.infection).get("desc","")
-		var warnings := []
-		if Infection.is_critical(Profile.infection):
-			warnings.append("Critical infection")
-		if Infection.cough_interval(Profile.infection)>0:
-			warnings.append("Cough")
-		if Infection.spasm_interval(Profile.infection)>0:
-			warnings.append("Spasm risk")
-		live.symptoms.text = "   /   ".join(warnings) if warnings else "No active alerts"
 	for key in live:
 		if key.begins_with("adaptation:"):
 			var slot:=int(String(key).get_slice(":",1))

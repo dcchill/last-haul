@@ -23,6 +23,7 @@ const CATEGORY_COLOR := {
 	"material": Color(0.46, 0.38, 0.28), "blueprint": Color(0.28, 0.40, 0.52), "vehicle": Color(0.34, 0.30, 0.28),
 }
 const RARITY_COLOR := {
+	"exceptional": Color(0.84, 0.62, 0.26),
 	"common": Color(0.62, 0.62, 0.58), "uncommon": Color(0.48, 0.66, 0.40),
 	"rare": Color(0.40, 0.58, 0.80), "epic": Color(0.84, 0.62, 0.26),
 	"legendary": Color(0.78, 0.36, 0.26), "experimental": Color(0.56, 0.84, 0.78),

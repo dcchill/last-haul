@@ -27,6 +27,17 @@ static func light(vp: SubViewport) -> void:
 		vp.add_child(lamp)
 
 static func pose(stack: ItemStack, bounds: Vector3) -> Vector3:
+	if stack.id == "salvage_industrial_motherboard":
+		return Vector3(-.94, PI - .23, 0)
+	if stack.id == "salvage_optical_drive":
+		return Vector3(.54, -.38, 0)
+	if stack.id in ["salvage_enterprise_nvme_drive", "salvage_hacksaw"]:
+		return Vector3(1.4, -.16, .18)
+	# Keep the key light off the glass, polished lids and stamped tool faces.
+	if stack.id in ["salvage_miniature_display", "salvage_server_processor", "salvage_wi_fi_module",
+			"salvage_fpga_accelerator_card", "salvage_high_density_ai_accelerator",
+			"salvage_utility_knife", "salvage_adjustable_wrench", "salvage_ratchet_wrench"]:
+		return Vector3(1.47, -.39, 0)
 	if stack.id == "cloth_redline_gloves":
 		return Vector3(-.56, -.29, 0)
 	if stack.id == "rig_redline_heavy":

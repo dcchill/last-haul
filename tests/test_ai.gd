@@ -198,6 +198,7 @@ func test_sensory_adaptation() -> void:
 	var r: Raid = await _raid(16)
 	var hx := r.player.helix
 	Profile.adaptations = ["hyperawareness"]
+	Profile.genome.levels.hyperawareness=3
 	hx.setup([{"family": "hyperawareness", "cap": 3}])
 	Profile.infection.suppression = 0.0
 	Profile.infection.severity = 80.0

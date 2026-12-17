@@ -13,6 +13,16 @@ static func prepare(profile: Node) -> Dictionary:
 	stats.erase("ledger")
 	plan["build"] = stats
 	plan["helix"] = profile.helix_loadout.duplicate(true)
+	var g: Dictionary = profile.genome
+	var payload := {"passives":g.passives.duplicate(),"knowledge":g.knowledge.duplicate(),"levels":{},"evolutions":{},
+		"instability":g.instability,"crisis":g.crisis,"uses":{}}
+	for id in HelixProgression.equipped(profile):
+		if id in profile.adaptations:
+			payload.levels[id] = int(g.levels.get(id,1))
+			payload.uses[id] = int(g.uses.get(id,0))
+			if g.evolutions.has(id):
+				payload.evolutions[id] = g.evolutions[id]
+	plan["genome"] = payload
 	if Coop.zone=="whiteout":
 		plan["dispatch"] = preload("res://scripts/coop/intel.gd").dispatch(profile)
 	return plan
@@ -27,9 +37,37 @@ static func deployment(data) -> bool:
 		if not e is Dictionary or not e.get("family") is String or not integer(e.get("cap"),1,HelixDB.max_tier()):
 			return false
 		if e.family!="":
-			if e.family in seen or HelixDB.family(e.family).is_empty():
+			if e.family in seen or HelixDB.family(e.family).is_empty() or HelixDB.is_passive(e.family):
 				return false
 			seen.append(e.family)
+	var g = data.get("genome")
+	if not g is Dictionary or g.size()!=7 or not g.get("passives") is Array or not g.get("knowledge") is Array:
+		return false
+	if not number(g.get("instability"),0,100) or not number(g.get("crisis"),0,HelixDB.num("crisis_seconds")):
+		return false
+	if not g.get("levels") is Dictionary or not g.get("uses") is Dictionary or not g.get("evolutions") is Dictionary:
+		return false
+	var known := []
+	for key in g.knowledge:
+		if not key is String or not HelixDB.data().research.has(key) or key in known:
+			return false
+		known.append(key)
+	for id in g.passives:
+		if not id is String or not HelixDB.is_passive(id) or id in seen:
+			return false
+		seen.append(id)
+	if HelixProgression.used(g)>HelixProgression.capacity(g) or g.levels.size()!=seen.size() or g.uses.size()!=seen.size():
+		return false
+	for id in seen:
+		if not integer(g.levels.get(id),1,HelixDB.tier_count(id)) or not integer(g.uses.get(id),0,1000000) or HelixProgression.conflict(id,seen)!="":
+			return false
+		if g.levels[id]>=4 and "Eidolon" not in known:
+			return false
+	for id in g.evolutions:
+		if id not in seen or not g.evolutions[id] is String or g.evolutions[id] not in HelixDB.family(id).evolutions:
+			return false
+		if not HelixDB.is_passive(id) and g.levels[id]<4:
+			return false
 	for key in data.build:
 		if key not in ["background","traits","trait_params","skills","perks","perk_params","study","once"]:
 			return false
@@ -40,11 +78,14 @@ static func initialize(profile: Node, data: Dictionary) -> void:
 	profile.character.from_dict(data.build)
 	profile.character.begin_raid()
 	profile.adaptations = data.helix.map(func(e):return e.family).filter(func(id):return id!="")
+	profile.adaptations.append_array(data.genome.passives)
+	profile.genome.merge(data.genome.duplicate(true),true)
+	profile.genome.points = 0
 	profile.helix_loadout = HelixProgression.sanitize_loadout(data.helix,profile.adaptations)
 
 static func growth(profile: Node) -> Dictionary:
 	var state: Dictionary = profile.character.to_dict()
-	return {"skills":state.skills,"once":state.once,"ledger":state.ledger}
+	return {"adaptation":{"uses":profile.genome.uses,"instability":profile.genome.instability,"crisis":profile.genome.crisis},"skills":state.skills,"once":state.once,"ledger":state.ledger}
 
 static func apply_growth(profile: Node, updates: Dictionary) -> void:
 	var state: Dictionary = profile.character.to_dict()
@@ -52,6 +93,16 @@ static func apply_growth(profile: Node, updates: Dictionary) -> void:
 		if updates.has(key):
 			state[key] = updates[key]
 	profile.character.from_dict(state)
+	var delta: Dictionary = updates.get("adaptation",{})
+	if delta.has("uses"):
+		profile.genome.instability = delta.instability
+		profile.genome.crisis = delta.crisis
+		for id in delta.uses:
+			var count := int(delta.uses[id])
+			if count==int(profile.genome.uses.get(id,0))+1 and id in profile.adaptations:
+				profile.genome.uses[id] = count
+				if count in [1,3,7,15]:
+					HelixProgression.award(profile.genome,"use/%s/%d"%[id,count],1)
 
 static func number(value, low: float, high: float) -> bool:
 	return (value is float or value is int) and is_finite(value) and value >= low and value <= high

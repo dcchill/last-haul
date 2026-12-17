@@ -2,9 +2,9 @@ class_name HelixDB
 extends RefCounted
 ## HELIX tuning and adaptation definitions, loaded from data/helix.json.
 ## Thresholds, stage symptoms, tier costs and every adaptation family live in data.
-## Gameplay code reads them through here and never hardcodes an ability by id.
+## Named executors use the values resolved here.
 ##
-## To add a new family, add an entry under "families" with three tiers. Every key in
+## To add a new family, add an entry under "families" with five active levels or a single passive tier. Every key in
 ## "effects" must be one HelixEffects knows. validate() reports anything it can't use.
 
 const PATH := "res://data/helix.json"
@@ -139,8 +139,14 @@ static func validate() -> Array:
 	var errs: Array = []
 	var d := data()
 	var t: Array = d.get("tiers", [])
-	if t.is_empty():
-		errs.append("no tiers defined")
+	if t.size()!=5 or d.get("points",[]).size()!=5:
+		errs.append("five thresholds and purchase costs required")
+	for amount in d.get("points",[]):
+		if amount<0:
+			errs.append("negative purchase cost")
+	for key in ["lab_fee","respec_fee","respec_seconds","rest_rate","crisis_seconds","capacity_start","capacity_max","concurrent_surcharge"]:
+		if num(key,-1)<0:
+			errs.append("invalid cost or limit "+key)
 	var prev := -1.0
 	for i in t.size():
 		var m := float(t[i].get("min", -1))
@@ -168,7 +174,7 @@ static func validate() -> Array:
 			if not f.has(k):
 				errs.append("%s: missing '%s'" % [fid, k])
 		var ts: Array = f.get("tiers", [])
-		if ts.size() != t.size():
+		if ts.size() != (1 if is_passive(fid) else t.size()):
 			errs.append("%s: has %d tiers, the tier table has %d" % [fid, ts.size(), t.size()])
 		for i in ts.size():
 			var td: Dictionary = ts[i]
@@ -178,8 +184,8 @@ static func validate() -> Array:
 					errs.append("%s tier %d: missing '%s'" % [fid, i + 1, k])
 			if passive and (td.has("after") or td.has("duration")):
 				errs.append("%s tier %d: passive tiers can't have a duration or after-effect" % [fid, i + 1])
-			if not passive and (float(td.get("duration", 0)) <= 0.0 or float(tier_def(fid, i + 1).get("cooldown", 0)) < float(td.get("duration", 0))):
-				errs.append("%s tier %d: needs duration > 0 and cooldown >= duration" % [fid, i + 1])
+			if not passive and (float(td.get("duration", 0)) <= 0.0 or float(td.get("cooldown", -1)) < 0 or float(td.get("instability", -1)) < 0 or float(td.get("stamina", -1)) < 0 or float(td.get("cost",0))<0):
+				errs.append("%s tier %d: needs duration > 0 and nonnegative costs and cooldown" % [fid, i + 1])
 			for k in td.get("effects", {}):
 				if not HelixEffects.is_known(k):
 					errs.append("%s tier %d: unknown effect '%s'" % [fid, i + 1, k])
@@ -193,4 +199,52 @@ static func validate() -> Array:
 		for item_id in u.get("items", {}):
 			if not ItemDB.has(item_id):
 				errs.append("%s unlock: unknown item '%s'" % [fid, item_id])
+		var chain := [fid]
+		var parent := String(f.get("requires",""))
+		while parent != "":
+			if not has_family(parent) or parent in chain:
+				errs.append("Invalid prerequisite chain for "+fid)
+				break
+			chain.append(parent)
+			parent = family(parent).get("requires","")
+		if f.get("branch","") not in d.paths or not d.research.has(f.get("branch","")) or int(u.get("fee",0)) < 0 or float(u.get("potential",0))<0:
+			errs.append("Invalid research or fee for "+fid)
+		if u.get("items",{}).values().any(func(n): return n<1):
+			errs.append("Invalid sample count for "+fid)
+		if is_passive(fid) and int(f.get("capacity",0)) not in range(1,5):
+			errs.append("Invalid capacity for "+fid)
+		for branch in f.get("evolutions",{}).values():
+			for key in branch.get("effects",{}):
+				if not HelixEffects.is_known(key):
+					errs.append("Unknown branch effect "+key)
+	for pair in d.conflicts + d.synergies:
+		if pair.size()!=2 or not has_family(pair[0]) or not has_family(pair[1]) or pair[0]==pair[1]:
+			errs.append("Invalid compatibility pair")
+	for record in d.research.values():
+		if not ItemDB.has(record.item):
+			errs.append("Invalid sample "+record.item)
 	return errs
+
+static func band(value: float, instability := false) -> String:
+	var labels: Array = data().instability_labels if instability else data().infection_labels
+	var i := 0
+	while i+1 < labels.size() and value >= data().bands[i+1]:
+		i += 1
+	return labels[i]
+
+static func expressed(id: String, level: int, evolution: String) -> Dictionary:
+	var d := tier_def(id, level)
+	if evolution == "" or (level < 4 and not is_passive(id)):
+		return d
+	var branch: Dictionary = family(id).evolutions.get(evolution,{})
+	for k in branch:
+		if k == "effects":
+			d.effects.merge(branch.effects,true)
+		elif k == "speed_add":
+			d.effects.speed_mult += branch[k]
+		else:
+			d[k] = branch[k]
+	if not branch.is_empty():
+		d.name = evolution
+		d["evolved"] = true
+	return d

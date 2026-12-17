@@ -836,6 +836,10 @@ func _snapshot(sees: bool) -> Dictionary:
 	var ducked := crouched_now and not _prev_target_crouched
 	_prev_target_crouched = crouched_now
 	var counts := _squad_counts()
+	var witnessed: bool = sees and target is Player and target.helix.hands_busy() and dist<20
+	if witnessed and kind!=Redline.FACTION:
+		health *= .55 if _temperament==ScavBrain.Temperament.CAUTIOUS else .9
+		busy = _temperament==ScavBrain.Temperament.AGGRESSIVE and has_ammo
 	return {
 		"temperament": _temperament,
 		"health": health,

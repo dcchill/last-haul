@@ -1,250 +1,549 @@
 {
-  "version": 1,
-  "_note": "HELIX infection and adaptation tuning. All values are PROPOSED and meant to be tuned in playtests. Infection level is Profile.infection.severity (0-100).",
-
-  "loadout_slots": 2,
+  "version": 2,
+  "_note": "Medical symptoms remain independent of learned levels and diagnostic bands.",
+  "loadout_slots": 3,
   "suppression_block": 50,
   "concurrent_surcharge": 2,
-  "cooldown_tier_mult": 0.5,
+  "cooldown_tier_mult": 1,
   "activity_per_point": 0.4,
   "min_active_before_cancel": 0.5,
-
   "tiers": [
-    {"tier": 1, "min": 25, "cost": 3},
-    {"tier": 2, "min": 50, "cost": 7},
-    {"tier": 3, "min": 75, "cost": 12}
+    {
+      "tier": 1,
+      "min": 20,
+      "cost": 1
+    },
+    {
+      "tier": 2,
+      "min": 30,
+      "cost": 1
+    },
+    {
+      "tier": 3,
+      "min": 40,
+      "cost": 1
+    },
+    {
+      "tier": 4,
+      "min": 50,
+      "cost": 1
+    },
+    {
+      "tier": 5,
+      "min": 60,
+      "cost": 1
+    }
   ],
   "critical_min": 90,
-
   "stages": [
-    {"name": "Latent", "min": 0,
+    {
+      "name": "Latent",
+      "min": 0,
       "desc": "No outward symptoms. HELIX is too quiet to drive any adaptation.",
-      "mods": {}},
-    {"name": "Symptomatic", "min": 25,
-      "desc": "Tier I adaptations available. Hand tremor adds weapon sway. Occasional coughing fits make noise, and you get a warning before each one.",
-      "mods": {"sway_mult": 1.45, "cough_interval": 75, "baseline_c_add": 0.1, "metabolic_mult": 1.04}},
-    {"name": "Advanced", "min": 50,
-      "desc": "Tier II adaptations available. Maximum stamina reduced. Pulsing vision at the edges. Coughing comes more often.",
-      "mods": {"sway_mult": 1.7, "max_stamina_mult": 0.75, "cough_interval": 45, "baseline_c_add": 0.25, "metabolic_mult": 1.08, "dissipation_mult": 0.97, "cold_tolerance_c": 0.2}},
-    {"name": "Severe", "min": 75,
-      "desc": "Tier III adaptations available. Maximum health and stamina reduced, and healing items work at three-quarter strength.",
-      "mods": {"sway_mult": 2.0, "max_stamina_mult": 0.65, "max_health": 85, "heal_mult": 0.75, "cough_interval": 30, "baseline_c_add": 0.5, "metabolic_mult": 1.15, "dissipation_mult": 0.92, "cold_tolerance_c": 0.5, "heat_tolerance_c": -0.1}},
-    {"name": "Critical", "min": 90,
+      "mods": {}
+    },
+    {
+      "name": "Symptomatic",
+      "min": 25,
+      "desc": "Hand tremor adds weapon sway. Occasional coughing fits make noise, and you get a warning before each one.",
+      "mods": {
+        "sway_mult": 1.45,
+        "cough_interval": 75,
+        "baseline_c_add": 0.1,
+        "metabolic_mult": 1.04
+      }
+    },
+    {
+      "name": "Advanced",
+      "min": 50,
+      "desc": "Maximum stamina reduced. Pulsing vision at the edges. Coughing comes more often.",
+      "mods": {
+        "sway_mult": 1.7,
+        "max_stamina_mult": 0.75,
+        "cough_interval": 45,
+        "baseline_c_add": 0.25,
+        "metabolic_mult": 1.08,
+        "dissipation_mult": 0.97,
+        "cold_tolerance_c": 0.2
+      }
+    },
+    {
+      "name": "Severe",
+      "min": 75,
+      "desc": "Maximum health and stamina reduced, and healing items work at three-quarter strength.",
+      "mods": {
+        "sway_mult": 2.0,
+        "max_stamina_mult": 0.65,
+        "max_health": 85,
+        "heal_mult": 0.75,
+        "cough_interval": 30,
+        "baseline_c_add": 0.5,
+        "metabolic_mult": 1.15,
+        "dissipation_mult": 0.92,
+        "cold_tolerance_c": 0.5,
+        "heat_tolerance_c": -0.1
+      }
+    },
+    {
+      "name": "Critical",
+      "min": 90,
       "desc": "HELIX is unstable. Heart racing, poor stamina recovery, telegraphed muscle spasms, healing at half strength. Every new spike hits 30% harder and treatment works at 60%. You keep control, but not for free.",
-      "mods": {"sway_mult": 2.2, "max_stamina_mult": 0.6, "max_health": 70, "heal_mult": 0.5, "cough_interval": 25,
-               "stamina_regen_mult": 0.7, "spasm_interval": 35, "vulnerability": 1.3, "treatment_eff": 0.6,
-               "baseline_c_add": 0.8, "metabolic_mult": 1.25, "dissipation_mult": 0.85, "cold_tolerance_c": 0.8, "heat_tolerance_c": -0.3}}
-  ],
-
-  "families": {
-    "overdrive": {
-      "name": "Overdrive",
-      "branch": "Muscular",
-      "color": [0.86, 0.46, 0.2],
-      "blurb": "HELIX rewires muscle fibre recruitment and floods you with adrenal analogues. You move and hit like something else, then pay for it.",
-      "unlock": {
-        "kills": {"drifter": 3},
-        "items": {"bio_adrenal": 1},
-        "potential": 20,
-        "fee": 500,
-        "severity": 6,
-        "research": "Observe Drifter physiology: kill 3 Drifters (career)."
-      },
-      "tiers": [
-        {"name": "Adrenal Surge", "duration": 14, "cooldown": 40,
-          "desc": "A hormone dump that pushes your legs harder.",
-          "effects": {"speed_mult": 1.12, "sprint_drain_mult": 1.35},
-          "after": {"label": "Muscle fatigue", "duration": 10, "effects": {"speed_mult": 0.92, "stamina_regen_mult": 0.6}}},
-        {"name": "Muscular Overdrive", "duration": 14, "cooldown": 60,
-          "desc": "Fibres recruit all at once. Faster, and your strikes land like a hammer.",
-          "effects": {"speed_mult": 1.2, "melee_damage_mult": 1.6, "sprint_drain_mult": 1.6},
-          "after": {"label": "Muscle fatigue", "duration": 16, "effects": {"speed_mult": 0.88, "stamina_regen_mult": 0.5, "max_stamina_mult": 0.8}}},
-        {"name": "Maximum Output", "duration": 12, "cooldown": 90,
-          "desc": "Every safety limit in the body switched off. You can haul what you could not lift.",
-          "effects": {"speed_mult": 1.32, "melee_damage_mult": 2.4, "carry_bonus": 18, "sprint_drain_mult": 1.9, "sway_mult": 1.25},
-          "after": {"label": "Exhaustion", "duration": 24, "effects": {"speed_mult": 0.8, "stamina_regen_mult": 0.35, "max_stamina_mult": 0.6, "sway_mult": 1.3}}}
-      ]
-    },
-
-    "hyperawareness": {
-      "name": "Hyperawareness",
-      "branch": "Sensory",
-      "color": [0.62, 0.8, 0.34],
-      "blurb": "Grafted auditory tissue from Stalker glands. You hear what moves around you. You also hear everything else.",
-      "unlock": {
-        "discovery": "stalker_research",
-        "items": {"bio_gland": 1},
-        "potential": 35,
-        "fee": 600,
-        "severity": 10,
-        "research": "Recover the Stalker observation records (MedTac Central, third-floor BIO-DIV lab)."
-      },
-      "tiers": [
-        {"name": "Heightened Hearing", "duration": 20, "cooldown": 35,
-          "desc": "You pick out footsteps and movement. You get a rough direction, not a position.",
-          "effects": {"hear_range": 16, "overload_range": 14, "overload_time": 1.5}},
-        {"name": "Threat Awareness", "duration": 18, "cooldown": 50,
-          "desc": "Your hearing separates the shapes of sound. You can tell heavy from light, and you notice breathing and vocalising as well as footsteps.",
-          "effects": {"hear_range": 26, "hear_identify": 1, "overload_range": 22, "overload_time": 2.5},
-          "after": {"label": "Disorientation", "duration": 6, "effects": {"sway_mult": 1.5}}},
-        {"name": "Predatory Perception", "duration": 12, "cooldown": 80,
-          "desc": "Sound resolves into shape. Moving threats appear as faint outlines nearby, and the closest ones show through thin walls. Anything holding still stays hidden.",
-          "effects": {"hear_range": 30, "hear_identify": 1, "echo_range": 20, "echo_walls": 9, "overload_range": 30, "overload_time": 3.5},
-          "after": {"label": "Sensory crash", "duration": 10, "effects": {"sway_mult": 1.8, "muffled": 1}}}
-      ]
-    },
-
-    "reinforcement": {
-      "name": "Reinforcement",
-      "branch": "Structural",
-      "color": [0.56, 0.6, 0.68],
-      "blurb": "HELIX lays down keratin and collagen in hours instead of years. It works like Brute plating, and it moves like Brute plating too.",
-      "unlock": {
-        "discovery": "helix_dossier",
-        "items": {"bio_plate": 1},
-        "potential": 30,
-        "fee": 900,
-        "severity": 8,
-        "research": "Recover the classified HELIX programme dossier (MedTac Central, third-floor executive offices)."
-      },
-      "tiers": [
-        {"name": "Tissue Hardening", "duration": 20, "cooldown": 45,
-          "desc": "Subdermal tissue thickens and absorbs some of each blow.",
-          "effects": {"damage_taken_mult": 0.85, "speed_mult": 0.95, "sprint_drain_mult": 1.2}},
-        {"name": "Structural Reinforcement", "duration": 16, "cooldown": 60,
-          "desc": "Connective tissue locks up under load. Hits hurt less and barely move you.",
-          "effects": {"damage_taken_mult": 0.7, "flinch_mult": 0.4, "speed_mult": 0.88, "sprint_drain_mult": 1.35, "jump_mult": 0.8},
-          "after": {"label": "Stiffness", "duration": 6, "effects": {"speed_mult": 0.92}}},
-        {"name": "Biological Fortification", "duration": 10, "cooldown": 90,
-          "desc": "Your body turns into armour. You can take a beating, but you cannot run from one.",
-          "effects": {"damage_taken_mult": 0.45, "flinch_mult": 0.15, "speed_mult": 0.75, "sprint_drain_mult": 1.6, "jump_mult": 0.6},
-          "after": {"label": "Stiffness", "duration": 10, "effects": {"speed_mult": 0.85, "stamina_regen_mult": 0.7}}}
-      ]
-    },
-
-    "recovery": {
-      "name": "Recovery",
-      "branch": "Regenerative",
-      "color": [0.78, 0.3, 0.36],
-      "blurb": "The EX-7 line taught HELIX to repair its host. It burns through your reserves to do it, and it feeds the infection while it works.",
-      "unlock": {
-        "discovery": "ex7_notes",
-        "items": {"bio_samples": 2},
-        "potential": 25,
-        "fee": 700,
-        "severity": 8,
-        "research": "Recover the EX-7 pharmacy memo (MedTac Central, ground-floor pharmacy)."
-      },
-      "tiers": [
-        {"name": "Accelerated Clotting", "duration": 15, "cooldown": 50, "activity": 3,
-          "desc": "Blood thickens at the wound. Bleeding slows at once and seals when it ends. Slower than a bandage, but your hands stay free.",
-          "effects": {"bleed_rate_mult": 0.2, "seal_bleed": 1, "regen_per_sec": 0.4},
-          "after": {"label": "Weakness", "duration": 15, "effects": {"stamina_regen_mult": 0.8}}},
-        {"name": "Rapid Regeneration", "duration": 18, "cooldown": 90, "activity": 5,
-          "desc": "Tissue knits visibly. Steady healing, and bleeding stops while it runs.",
-          "effects": {"bleed_rate_mult": 0.0, "seal_bleed": 1, "regen_per_sec": 1.4},
-          "after": {"label": "Metabolic crash", "duration": 30, "effects": {"stamina_regen_mult": 0.6, "max_stamina_mult": 0.8}}},
-        {"name": "Emergency Regeneration", "duration": 12, "cooldown": 150, "activity": 8,
-          "desc": "HELIX throws everything at keeping its host alive. It stops bleeding immediately and heals a serious wound in seconds.",
-          "effects": {"stop_bleed": 1, "regen_per_sec": 4.0},
-          "after": {"label": "Metabolic crash", "duration": 45, "effects": {"stamina_regen_mult": 0.45, "max_stamina_mult": 0.65, "speed_mult": 0.9}}}
-      ]
-    },
-
-    "cold_adaptation": {
-      "name": "Cold Adaptation",
-      "branch": "Thermal",
-      "passive": true,
-      "color": [0.42, 0.68, 0.86],
-      "blurb": "HELIX thickens the fat under your skin and clamps the vessels near it. You keep heat in the cold, and you can't get rid of it anywhere else.",
-      "unlock": {
-        "kills": {"stalker": 2},
-        "items": {"bio_gland": 1},
-        "potential": 25,
-        "fee": 650,
-        "severity": 6,
-        "research": "Study how Stalkers tolerate cold: kill 2 Stalkers (career)."
-      },
-      "tiers": [
-        {"name": "Vasoconstriction", "desc": "Skin vessels close early, so you lose heat more slowly.",
-          "effects": {"cold_tolerance_c": 1.0, "body_dissipation_mult": 0.9, "heat_tolerance_c": -0.3, "infection_per_min": 0.06}},
-        {"name": "Insulating Tissue", "desc": "A layer of dense tissue holds your core warm. Sweating gets harder.",
-          "effects": {"cold_tolerance_c": 1.8, "body_dissipation_mult": 0.82, "body_sweat_mult": 0.85, "heat_tolerance_c": -0.6, "infection_per_min": 0.12}},
-        {"name": "Arctic Physiology", "desc": "You function in cold that should stop you. Warm rooms and hard running become dangerous.",
-          "effects": {"cold_tolerance_c": 3.0, "body_dissipation_mult": 0.72, "body_sweat_mult": 0.7, "heat_tolerance_c": -1.0, "infection_per_min": 0.2}}
-      ]
-    },
-
-    "thermal_regulation": {
-      "name": "Thermal Regulation",
-      "branch": "Thermal",
-      "passive": true,
-      "color": [0.5, 0.78, 0.66],
-      "blurb": "HELIX takes over your body's thermostat. You hold a steady temperature through almost anything, and it costs food, water and stamina to run.",
-      "unlock": {
-        "kills": {"drifter": 5},
-        "items": {"bio_samples": 1},
-        "potential": 30,
-        "fee": 800,
-        "severity": 7,
-        "research": "Study infected temperature control: kill 5 Drifters (career)."
-      },
-      "tiers": [
-        {"name": "Steady Core", "desc": "Your body corrects small temperature swings on its own.",
-          "effects": {"body_regulation_mult": 1.3, "cold_tolerance_c": 0.3, "heat_tolerance_c": 0.3, "hunger_mult": 1.2, "thirst_mult": 1.2, "infection_per_min": 0.08}},
-        {"name": "Homeostatic Drive", "desc": "Heat is moved around your body faster than it can build or drain.",
-          "effects": {"body_regulation_mult": 1.65, "cold_tolerance_c": 0.6, "heat_tolerance_c": 0.6, "hunger_mult": 1.4, "thirst_mult": 1.4, "max_stamina_mult": 0.95, "infection_per_min": 0.15}},
-        {"name": "Absolute Set Point", "desc": "Your core barely moves. The upkeep leaves less for your legs.",
-          "effects": {"body_regulation_mult": 2.1, "cold_tolerance_c": 1.0, "heat_tolerance_c": 1.0, "hunger_mult": 1.7, "thirst_mult": 1.7, "max_stamina_mult": 0.88, "infection_per_min": 0.25}}
-      ]
-    },
-
-    "metabolic_surge": {
-      "name": "Metabolic Surge",
-      "branch": "Thermal",
-      "passive": true,
-      "color": [0.9, 0.56, 0.24],
-      "blurb": "HELIX runs your metabolism hot. You recover fast and stay warm without trying, but you burn through food and overheat under load.",
-      "unlock": {
-        "kills": {"drifter": 8},
-        "items": {"bio_adrenal": 1},
-        "potential": 25,
-        "fee": 700,
-        "severity": 7,
-        "research": "Study Drifter metabolism: kill 8 Drifters (career)."
-      },
-      "tiers": [
-        {"name": "Raised Metabolism", "desc": "You make more heat and get your breath back sooner.",
-          "effects": {"body_metabolic_mult": 1.15, "stamina_regen_mult": 1.12, "hunger_mult": 1.4, "thirst_mult": 1.15, "heat_tolerance_c": -0.2, "infection_per_min": 0.08}},
-        {"name": "Furnace Tissue", "desc": "Muscle burns fuel constantly, even at rest.",
-          "effects": {"body_metabolic_mult": 1.3, "stamina_regen_mult": 1.25, "hunger_mult": 1.8, "thirst_mult": 1.3, "heat_tolerance_c": -0.4, "infection_per_min": 0.15}},
-        {"name": "Runaway Metabolism", "desc": "You're a walking furnace. Stop eating and it starts on you.",
-          "effects": {"body_metabolic_mult": 1.5, "stamina_regen_mult": 1.4, "hunger_mult": 2.4, "thirst_mult": 1.5, "heat_tolerance_c": -0.7, "infection_per_min": 0.25}}
-      ]
-    },
-
-    "heat_dissipation": {
-      "name": "Heat Dissipation",
-      "branch": "Thermal",
-      "passive": true,
-      "color": [0.86, 0.74, 0.36],
-      "blurb": "HELIX opens your skin to the air. You shed heat quickly and sweat heavily, which is a gift in a heatwave and a problem in the snow.",
-      "unlock": {
-        "kills": {"brute": 1},
-        "items": {"bio_plate": 1},
-        "potential": 25,
-        "fee": 700,
-        "severity": 6,
-        "research": "Study how Brutes shed heat: kill a Brute (career)."
-      },
-      "tiers": [
-        {"name": "Dilated Vessels", "desc": "More blood reaches the skin, so heat escapes faster.",
-          "effects": {"body_dissipation_mult": 1.12, "body_sweat_mult": 1.2, "heat_tolerance_c": 0.5, "cold_tolerance_c": -0.3, "thirst_mult": 1.3, "infection_per_min": 0.06}},
-        {"name": "Hyperhidrosis", "desc": "You sweat early and heavily. Your clothes pay for it.",
-          "effects": {"body_dissipation_mult": 1.25, "body_sweat_mult": 1.45, "heat_tolerance_c": 1.0, "cold_tolerance_c": -0.6, "thirst_mult": 1.6, "infection_per_min": 0.12}},
-        {"name": "Radiant Skin", "desc": "You can work through extreme heat. Cold air pulls the warmth straight out of you.",
-          "effects": {"body_dissipation_mult": 1.4, "body_sweat_mult": 1.7, "heat_tolerance_c": 1.6, "cold_tolerance_c": -1.0, "thirst_mult": 2.0, "infection_per_min": 0.2}}
-      ]
+      "mods": {
+        "sway_mult": 2.2,
+        "max_stamina_mult": 0.6,
+        "max_health": 70,
+        "heal_mult": 0.5,
+        "cough_interval": 25,
+        "stamina_regen_mult": 0.7,
+        "spasm_interval": 35,
+        "vulnerability": 1.3,
+        "treatment_eff": 0.6,
+        "baseline_c_add": 0.8,
+        "metabolic_mult": 1.25,
+        "dissipation_mult": 0.85,
+        "cold_tolerance_c": 0.8,
+        "heat_tolerance_c": -0.3
+      }
     }
+  ],
+  "paths": [
+    "Motor",
+    "Sensory",
+    "Structural",
+    "Regenerative",
+    "Adaptive",
+    "Offensive"
+  ],
+  "points": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "bands": [
+    0,
+    20,
+    40,
+    60,
+    80,
+    100
+  ],
+  "infection_labels": [
+    "Suppressed",
+    "Emerging",
+    "Developed",
+    "Advanced",
+    "Extreme"
+  ],
+  "instability_labels": [
+    "Stable",
+    "Elevated",
+    "Unstable",
+    "Severe",
+    "Critical",
+    "Terminal crisis"
+  ],
+  "rest_rate": 0.125,
+  "extraction_relief": 0.5,
+  "crisis_seconds": 20,
+  "capacity_start": 6,
+  "capacity_max": 20,
+  "lab_fee": 1200,
+  "respec_fee": 550,
+  "respec_seconds": 90,
+  "conflicts": [
+    [
+      "predator_form",
+      "bulwark"
+    ],
+    [
+      "dermal_camouflage",
+      "dermal_thickening"
+    ],
+    [
+      "anchoring",
+      "pounce"
+    ]
+  ],
+  "synergies": [
+    [
+      "recovery",
+      "accelerated_clotting"
+    ],
+    [
+      "overdrive",
+      "improved_endurance"
+    ],
+    [
+      "tendril_lash",
+      "tendril_efficiency"
+    ],
+    [
+      "resonance",
+      "auditory_enhancement"
+    ]
+  ],
+  "predator_allowed": [
+    "overdrive",
+    "pounce",
+    "tendril_lash",
+    "bone_spikes",
+    "seismic_slam",
+    "bio_spike"
+  ],
+  "research": {
+    "Motor": {
+      "item": "bio_adrenal",
+      "text": "Recruitment continued after the stimulus stopped. Monitor tendon load during withdrawal."
+    },
+    "Sensory": {
+      "item": "bio_gland",
+      "text": "The subject turned toward a moving cart behind the partition. Stationary controls drew no response."
+    },
+    "Structural": {
+      "item": "bio_plate",
+      "text": "Plate samples fractured across the grain. The flexible margins held."
+    },
+    "Regenerative": {
+      "item": "bio_samples",
+      "text": "EX-7 closed the lesion at the expense of glycogen. No blood volume returned."
+    },
+    "Adaptive": {
+      "item": "bio_samples",
+      "text": "Heat left the extremities first. Core temperature held until hydration fell."
+    },
+    "Offensive": {
+      "item": "bio_plate",
+      "text": "The biopsy retained three contractile bundles. Quarantine the remaining slides."
+    },
+    "Eidolon": {
+      "item": "bio_samples",
+      "record": [
+        "helix_dossier",
+        "ex7_notes",
+        "stalker_research",
+        "wo_evidence"
+      ],
+      "text": "Eidolon / restricted. Compare the recovered protocol with live tissue before attempting a second expression."
+    }
+  },
+  "families": {
+    "overdrive": {"name": "Overdrive", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Recruit fast fibres for movement and climbing.", "unlock": {"kills": {"drifter": 3}, "items": {"bio_adrenal": 1}, "potential": 20, "fee": 500, "severity": 6, "research": "Observe Drifter physiology: kill 3 Drifters (career)."}, "requires": "", "minimum": 20, "region": "", "evolutions": {"Adrenal Burst": {"duration": 9, "speed_add": 0.15}, "Myofiber Surge": {"effects": {"carry_mult": 1.3, "melee_damage_mult": 1.4}}, "Endurance": {"duration": 22.5, "effects": {"sprint_drain_mult": 0.55}}},
+      "tiers": [
+        {"name": "Overdrive 1", "desc": "Recruit fast fibres for movement and climbing.", "duration": 15, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"speed_mult": 1.25, "handling_mult": 1.2, "sprint_drain_mult": 0.8, "traverse_mult": 0.9}, "after": {"label": "Muscle fatigue", "duration": 10, "effects": {"speed_mult": 0.92, "stamina_regen_mult": 0.6}}},
+        {"name": "Overdrive 2", "desc": "Recruit fast fibres for movement and climbing.", "duration": 15, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"speed_mult": 1.27, "handling_mult": 1.2, "sprint_drain_mult": 0.8, "traverse_mult": 0.9}, "after": {"label": "Muscle fatigue", "duration": 10, "effects": {"speed_mult": 0.92, "stamina_regen_mult": 0.6}}},
+        {"name": "Overdrive 3", "desc": "Recruit fast fibres for movement and climbing.", "duration": 15, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"speed_mult": 1.29, "handling_mult": 1.2, "sprint_drain_mult": 0.8, "traverse_mult": 0.9}, "after": {"label": "Muscle fatigue", "duration": 10, "effects": {"speed_mult": 0.92, "stamina_regen_mult": 0.6}}},
+        {"name": "Overdrive 4", "desc": "Recruit fast fibres for movement and climbing.", "duration": 15, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"speed_mult": 1.31, "handling_mult": 1.2, "sprint_drain_mult": 0.8, "traverse_mult": 0.9}, "after": {"label": "Muscle fatigue", "duration": 10, "effects": {"speed_mult": 0.92, "stamina_regen_mult": 0.6}}},
+        {"name": "Overdrive 5", "desc": "Recruit fast fibres for movement and climbing.", "duration": 15, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"speed_mult": 1.33, "handling_mult": 1.2, "sprint_drain_mult": 0.8, "traverse_mult": 0.9}, "after": {"label": "Muscle fatigue", "duration": 10, "effects": {"speed_mult": 0.92, "stamina_regen_mult": 0.6}}}
+      ]},
+    "pounce": {"name": "Pounce", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Leap along a clear landing corridor.", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "overdrive", "minimum": 25, "region": "travel", "evolutions": {},
+      "tiers": [
+        {"name": "Pounce 1", "desc": "Leap along a clear landing corridor.", "duration": 0.65, "cooldown": 25, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {}, "reach": 6},
+        {"name": "Pounce 2", "desc": "Leap along a clear landing corridor.", "duration": 0.65, "cooldown": 25, "cost": 1, "instability": 10, "stamina": 6.05, "effects": {}, "reach": 6},
+        {"name": "Pounce 3", "desc": "Leap along a clear landing corridor.", "duration": 0.65, "cooldown": 25, "cost": 1, "instability": 10, "stamina": 5.6, "effects": {}, "reach": 6},
+        {"name": "Pounce 4", "desc": "Leap along a clear landing corridor.", "duration": 0.65, "cooldown": 25, "cost": 1, "instability": 10, "stamina": 5.15, "effects": {}, "reach": 6},
+        {"name": "Pounce 5", "desc": "Leap along a clear landing corridor.", "duration": 0.65, "cooldown": 25, "cost": 1, "instability": 10, "stamina": 4.7, "effects": {}, "reach": 6}
+      ]},
+    "wall_grip": {"name": "Wall Grip", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Hold forward to climb a surveyed wall. Release to cling, jump to drop.", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "pounce", "minimum": 30, "region": "arms", "evolutions": {},
+      "tiers": [
+        {"name": "Wall Grip 1", "desc": "Hold forward to climb a surveyed wall. Release to cling, jump to drop.", "duration": 12, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {}, "reach": 1.5},
+        {"name": "Wall Grip 2", "desc": "Hold forward to climb a surveyed wall. Release to cling, jump to drop.", "duration": 12, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 4.85, "effects": {}, "reach": 1.5},
+        {"name": "Wall Grip 3", "desc": "Hold forward to climb a surveyed wall. Release to cling, jump to drop.", "duration": 12, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 4.5, "effects": {}, "reach": 1.5},
+        {"name": "Wall Grip 4", "desc": "Hold forward to climb a surveyed wall. Release to cling, jump to drop.", "duration": 12, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 4.15, "effects": {}, "reach": 1.5},
+        {"name": "Wall Grip 5", "desc": "Hold forward to climb a surveyed wall. Release to cling, jump to drop.", "duration": 12, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 3.8, "effects": {}, "reach": 1.5}
+      ]},
+    "hyperawareness": {"name": "Hyperawareness", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Separate movement from background noise.", "unlock": {"discovery": "stalker_research", "items": {"bio_gland": 1}, "potential": 35, "fee": 600, "severity": 10, "research": "Recover the Stalker log or the Borealis custody receipt (C02)."}, "requires": "", "minimum": 20, "region": "", "evolutions": {"Threat Perception": {"effects": {"hear_identify": 1, "peripheral": 1}}, "Enhanced Focus": {"effects": {"penalty_mult": 0.8, "disorient_mult": 0.7}}, "Sensory Acuity": {"effects": {"hearing_mult": 1.35, "dark_mult": 1.3}}},
+      "tiers": [
+        {"name": "Hyperawareness 1", "desc": "Separate movement from background noise.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {"hear_range": 24, "echo_range": 0, "overload_range": 15, "overload_time": 2}, "after": {"label": "Disorientation", "duration": 6, "effects": {"sway_mult": 1.5}}},
+        {"name": "Hyperawareness 2", "desc": "Separate movement from background noise.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {"hear_range": 26, "echo_range": 16, "overload_range": 15, "overload_time": 2}, "after": {"label": "Disorientation", "duration": 6, "effects": {"sway_mult": 1.5}}},
+        {"name": "Hyperawareness 3", "desc": "Separate movement from background noise.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {"hear_range": 28, "echo_range": 18, "hear_identify": 1, "overload_range": 15, "overload_time": 2}, "after": {"label": "Disorientation", "duration": 6, "effects": {"sway_mult": 1.5}}},
+        {"name": "Hyperawareness 4", "desc": "Separate movement from background noise.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {"hear_range": 30, "echo_range": 20, "hear_identify": 1, "overload_range": 15, "overload_time": 2}, "after": {"label": "Disorientation", "duration": 6, "effects": {"sway_mult": 1.5}}},
+        {"name": "Hyperawareness 5", "desc": "Separate movement from background noise.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {"hear_range": 32, "echo_range": 22, "hear_identify": 1, "overload_range": 15, "overload_time": 2}, "after": {"label": "Disorientation", "duration": 6, "effects": {"sway_mult": 1.5}}}
+      ]},
+    "nocturnal_adaptation": {"name": "Nocturnal Adaptation", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Adjust slowly to darkness. Bright light stings.", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Nocturnal Adaptation 1", "desc": "Adjust slowly to darkness. Bright light stings.", "duration": 60, "cooldown": 45, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"dark_mult": 1.6}},
+        {"name": "Nocturnal Adaptation 2", "desc": "Adjust slowly to darkness. Bright light stings.", "duration": 60, "cooldown": 45, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"dark_mult": 1.65}},
+        {"name": "Nocturnal Adaptation 3", "desc": "Adjust slowly to darkness. Bright light stings.", "duration": 60, "cooldown": 45, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"dark_mult": 1.7}},
+        {"name": "Nocturnal Adaptation 4", "desc": "Adjust slowly to darkness. Bright light stings.", "duration": 60, "cooldown": 45, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"dark_mult": 1.75}},
+        {"name": "Nocturnal Adaptation 5", "desc": "Adjust slowly to darkness. Bright light stings.", "duration": 60, "cooldown": 45, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"dark_mult": 1.8}}
+      ]},
+    "resonance": {"name": "Resonance", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Sense vibrations through thin partitions.", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "nocturnal_adaptation", "minimum": 25, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Resonance 1", "desc": "Sense vibrations through thin partitions.", "duration": 8, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"vibration": 15}},
+        {"name": "Resonance 2", "desc": "Sense vibrations through thin partitions.", "duration": 8, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 4.85, "effects": {"vibration": 15}},
+        {"name": "Resonance 3", "desc": "Sense vibrations through thin partitions.", "duration": 8, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 4.5, "effects": {"vibration": 15}},
+        {"name": "Resonance 4", "desc": "Sense vibrations through thin partitions.", "duration": 8, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 4.15, "effects": {"vibration": 15}},
+        {"name": "Resonance 5", "desc": "Sense vibrations through thin partitions.", "duration": 8, "cooldown": 35, "cost": 1, "instability": 8, "stamina": 3.8, "effects": {"vibration": 15}}
+      ]},
+    "neural_acceleration": {"name": "Neural Acceleration", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Compensate for impaired handling.", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "hyperawareness", "minimum": 35, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Neural Acceleration 1", "desc": "Compensate for impaired handling.", "duration": 8, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"penalty_mult": 0.7}},
+        {"name": "Neural Acceleration 2", "desc": "Compensate for impaired handling.", "duration": 8, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"penalty_mult": 0.68}},
+        {"name": "Neural Acceleration 3", "desc": "Compensate for impaired handling.", "duration": 8, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"penalty_mult": 0.66}},
+        {"name": "Neural Acceleration 4", "desc": "Compensate for impaired handling.", "duration": 8, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"penalty_mult": 0.64}},
+        {"name": "Neural Acceleration 5", "desc": "Compensate for impaired handling.", "duration": 8, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"penalty_mult": 0.62}}
+      ]},
+    "reinforcement": {"name": "Reinforcement", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Stiffen the chest and arms at a cost to flexibility.", "unlock": {"discovery": "helix_dossier", "items": {"bio_plate": 1}, "potential": 30, "fee": 900, "severity": 8, "research": "Recover the HELIX dossier or the Borealis custody receipt (C02)."}, "requires": "", "minimum": 20, "region": "", "evolutions": {"Carapace": {"plates": 55}, "Kinetic Dampening": {"effects": {"displacement_mult": 0.55, "flinch_mult": 0.3}}, "Skeletal Fortification": {"effects": {"fracture_mult": 0.55, "joint_mult": 0.7}}},
+      "tiers": [
+        {"name": "Reinforcement 1", "desc": "Stiffen the chest and arms at a cost to flexibility.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"regional_mult": 0.7, "speed_mult": 0.91, "flinch_mult": 0.6}, "after": {"label": "Stiffness", "duration": 6, "effects": {"speed_mult": 0.92}}},
+        {"name": "Reinforcement 2", "desc": "Stiffen the chest and arms at a cost to flexibility.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"regional_mult": 0.68, "speed_mult": 0.91, "flinch_mult": 0.6}, "after": {"label": "Stiffness", "duration": 6, "effects": {"speed_mult": 0.92}}},
+        {"name": "Reinforcement 3", "desc": "Stiffen the chest and arms at a cost to flexibility.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"regional_mult": 0.66, "speed_mult": 0.91, "flinch_mult": 0.6}, "after": {"label": "Stiffness", "duration": 6, "effects": {"speed_mult": 0.92}}},
+        {"name": "Reinforcement 4", "desc": "Stiffen the chest and arms at a cost to flexibility.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"regional_mult": 0.64, "speed_mult": 0.91, "flinch_mult": 0.6}, "after": {"label": "Stiffness", "duration": 6, "effects": {"speed_mult": 0.92}}},
+        {"name": "Reinforcement 5", "desc": "Stiffen the chest and arms at a cost to flexibility.", "duration": 20, "cooldown": 60, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"regional_mult": 0.62, "speed_mult": 0.91, "flinch_mult": 0.6}, "after": {"label": "Stiffness", "duration": 6, "effects": {"speed_mult": 0.92}}}
+      ]},
+    "bulwark": {"name": "Bulwark", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Brace the left arm across the upper torso.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "reinforcement", "minimum": 35, "region": "arms", "evolutions": {},
+      "tiers": [
+        {"name": "Bulwark 1", "desc": "Brace the left arm across the upper torso.", "duration": 10, "cooldown": 45, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "shield": 90},
+        {"name": "Bulwark 2", "desc": "Brace the left arm across the upper torso.", "duration": 10, "cooldown": 45, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "shield": 96},
+        {"name": "Bulwark 3", "desc": "Brace the left arm across the upper torso.", "duration": 10, "cooldown": 45, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "shield": 102},
+        {"name": "Bulwark 4", "desc": "Brace the left arm across the upper torso.", "duration": 10, "cooldown": 45, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "shield": 108},
+        {"name": "Bulwark 5", "desc": "Brace the left arm across the upper torso.", "duration": 10, "cooldown": 45, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "shield": 114}
+      ]},
+    "anchoring": {"name": "Anchoring", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Brace against impact and falls.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "reinforcement", "minimum": 25, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Anchoring 1", "desc": "Brace against impact and falls.", "duration": 8, "cooldown": 30, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"displacement_mult": 0.25}},
+        {"name": "Anchoring 2", "desc": "Brace against impact and falls.", "duration": 8, "cooldown": 30, "cost": 1, "instability": 8, "stamina": 4.85, "effects": {"displacement_mult": 0.25}},
+        {"name": "Anchoring 3", "desc": "Brace against impact and falls.", "duration": 8, "cooldown": 30, "cost": 1, "instability": 8, "stamina": 4.5, "effects": {"displacement_mult": 0.25}},
+        {"name": "Anchoring 4", "desc": "Brace against impact and falls.", "duration": 8, "cooldown": 30, "cost": 1, "instability": 8, "stamina": 4.15, "effects": {"displacement_mult": 0.25}},
+        {"name": "Anchoring 5", "desc": "Brace against impact and falls.", "duration": 8, "cooldown": 30, "cost": 1, "instability": 8, "stamina": 3.8, "effects": {"displacement_mult": 0.25}}
+      ]},
+    "recovery": {"name": "Recovery", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Rebuild damaged tissue using energy and water.", "unlock": {"discovery": "ex7_notes", "items": {"bio_samples": 2}, "potential": 25, "fee": 700, "severity": 8, "research": "Recover the EX-7 memo or the Borealis custody receipt (C02)."}, "requires": "", "minimum": 20, "region": "", "evolutions": {"Coagulation": {"effects": {"stop_bleed": 1}}, "Tissue Reconstruction": {"repair": 0.018}, "Systemic Recovery": {"effects": {"healing_mult": 1.25}}},
+      "tiers": [
+        {"name": "Recovery 1", "desc": "Rebuild damaged tissue using energy and water.", "duration": 25, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"bleed_rate_mult": 0.35}, "heal": 0.2, "drain": 0.65, "after": {"label": "Weakness", "duration": 15, "effects": {"stamina_regen_mult": 0.8}}},
+        {"name": "Recovery 2", "desc": "Rebuild damaged tissue using energy and water.", "duration": 25, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"bleed_rate_mult": 0.35}, "heal": 0.2, "drain": 0.61, "after": {"label": "Weakness", "duration": 15, "effects": {"stamina_regen_mult": 0.8}}},
+        {"name": "Recovery 3", "desc": "Rebuild damaged tissue using energy and water.", "duration": 25, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"bleed_rate_mult": 0.35}, "heal": 0.2, "drain": 0.57, "after": {"label": "Weakness", "duration": 15, "effects": {"stamina_regen_mult": 0.8}}},
+        {"name": "Recovery 4", "desc": "Rebuild damaged tissue using energy and water.", "duration": 25, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"bleed_rate_mult": 0.35}, "heal": 0.2, "drain": 0.53, "after": {"label": "Weakness", "duration": 15, "effects": {"stamina_regen_mult": 0.8}}},
+        {"name": "Recovery 5", "desc": "Rebuild damaged tissue using energy and water.", "duration": 25, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"bleed_rate_mult": 0.35}, "heal": 0.2, "drain": 0.49, "after": {"label": "Weakness", "duration": 15, "effects": {"stamina_regen_mult": 0.8}}}
+      ]},
+    "last_stand": {"name": "Last Stand", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Automatic emergency window on a lethal wound. Once per raid.", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "recovery", "minimum": 40, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Last Stand 1", "desc": "Automatic emergency window on a lethal wound. Once per raid.", "duration": 10, "cooldown": 0, "cost": 1, "instability": 25, "stamina": 16.25, "effects": {"flinch_mult": 0.6}, "after": {"label": "Circulatory collapse", "duration": 45, "effects": {"speed_mult": 0.65, "stamina_regen_mult": 0.35, "max_stamina_mult": 0.55}}},
+        {"name": "Last Stand 2", "desc": "Automatic emergency window on a lethal wound. Once per raid.", "duration": 10, "cooldown": 0, "cost": 1, "instability": 25, "stamina": 16.25, "effects": {"flinch_mult": 0.55}, "after": {"label": "Circulatory collapse", "duration": 45, "effects": {"speed_mult": 0.65, "stamina_regen_mult": 0.35, "max_stamina_mult": 0.55}}},
+        {"name": "Last Stand 3", "desc": "Automatic emergency window on a lethal wound. Once per raid.", "duration": 10, "cooldown": 0, "cost": 1, "instability": 25, "stamina": 16.25, "effects": {"flinch_mult": 0.5}, "after": {"label": "Circulatory collapse", "duration": 45, "effects": {"speed_mult": 0.65, "stamina_regen_mult": 0.35, "max_stamina_mult": 0.55}}},
+        {"name": "Last Stand 4", "desc": "Automatic emergency window on a lethal wound. Once per raid.", "duration": 10, "cooldown": 0, "cost": 1, "instability": 25, "stamina": 16.25, "effects": {"flinch_mult": 0.45}, "after": {"label": "Circulatory collapse", "duration": 45, "effects": {"speed_mult": 0.65, "stamina_regen_mult": 0.35, "max_stamina_mult": 0.55}}},
+        {"name": "Last Stand 5", "desc": "Automatic emergency window on a lethal wound. Once per raid.", "duration": 10, "cooldown": 0, "cost": 1, "instability": 25, "stamina": 16.25, "effects": {"flinch_mult": 0.4}, "after": {"label": "Circulatory collapse", "duration": 45, "effects": {"speed_mult": 0.65, "stamina_regen_mult": 0.35, "max_stamina_mult": 0.55}}}
+      ]},
+    "pain_suppression": {"name": "Pain Suppression", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Block pain while damage continues.", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Pain Suppression 1", "desc": "Block pain while damage continues.", "duration": 30, "cooldown": 75, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"pain_mult": 0, "flinch_mult": 0.5}},
+        {"name": "Pain Suppression 2", "desc": "Block pain while damage continues.", "duration": 30, "cooldown": 75, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"pain_mult": 0, "flinch_mult": 0.46}},
+        {"name": "Pain Suppression 3", "desc": "Block pain while damage continues.", "duration": 30, "cooldown": 75, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"pain_mult": 0, "flinch_mult": 0.42}},
+        {"name": "Pain Suppression 4", "desc": "Block pain while damage continues.", "duration": 30, "cooldown": 75, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"pain_mult": 0, "flinch_mult": 0.38}},
+        {"name": "Pain Suppression 5", "desc": "Block pain while damage continues.", "duration": 30, "cooldown": 75, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {"pain_mult": 0, "flinch_mult": 0.34}}
+      ]},
+    "biological_mimicry": {"name": "Biological Mimicry", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Confuse distant infected while quiet.", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 30, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Biological Mimicry 1", "desc": "Confuse distant infected while quiet.", "duration": 60, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"signature_mult": 0.45}},
+        {"name": "Biological Mimicry 2", "desc": "Confuse distant infected while quiet.", "duration": 60, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"signature_mult": 0.42}},
+        {"name": "Biological Mimicry 3", "desc": "Confuse distant infected while quiet.", "duration": 60, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"signature_mult": 0.39}},
+        {"name": "Biological Mimicry 4", "desc": "Confuse distant infected while quiet.", "duration": 60, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"signature_mult": 0.36}},
+        {"name": "Biological Mimicry 5", "desc": "Confuse distant infected while quiet.", "duration": 60, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"signature_mult": 0.33}}
+      ]},
+    "metabolic_override": {"name": "Metabolic Override", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Suspend expenditure of stamina, breath, energy and water.", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "biological_mimicry", "minimum": 40, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Metabolic Override 1", "desc": "Suspend expenditure of stamina, breath, energy and water.", "duration": 30, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {"consumption_mult": 0}},
+        {"name": "Metabolic Override 2", "desc": "Suspend expenditure of stamina, breath, energy and water.", "duration": 30, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 9.1, "effects": {"consumption_mult": 0}},
+        {"name": "Metabolic Override 3", "desc": "Suspend expenditure of stamina, breath, energy and water.", "duration": 30, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 8.45, "effects": {"consumption_mult": 0}},
+        {"name": "Metabolic Override 4", "desc": "Suspend expenditure of stamina, breath, energy and water.", "duration": 30, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 7.8, "effects": {"consumption_mult": 0}},
+        {"name": "Metabolic Override 5", "desc": "Suspend expenditure of stamina, breath, energy and water.", "duration": 30, "cooldown": 120, "cost": 1, "instability": 15, "stamina": 7.15, "effects": {"consumption_mult": 0}}
+      ]},
+    "dermal_camouflage": {"name": "Dermal Camouflage", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Pigment exposed skin in shadow.", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 20, "region": "", "evolutions": {},
+      "tiers": [
+        {"name": "Dermal Camouflage 1", "desc": "Pigment exposed skin in shadow.", "duration": 45, "cooldown": 60, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {"concealment": 0.25}},
+        {"name": "Dermal Camouflage 2", "desc": "Pigment exposed skin in shadow.", "duration": 45, "cooldown": 60, "cost": 1, "instability": 8, "stamina": 4.85, "effects": {"concealment": 0.25}},
+        {"name": "Dermal Camouflage 3", "desc": "Pigment exposed skin in shadow.", "duration": 45, "cooldown": 60, "cost": 1, "instability": 8, "stamina": 4.5, "effects": {"concealment": 0.25}},
+        {"name": "Dermal Camouflage 4", "desc": "Pigment exposed skin in shadow.", "duration": 45, "cooldown": 60, "cost": 1, "instability": 8, "stamina": 4.15, "effects": {"concealment": 0.25}},
+        {"name": "Dermal Camouflage 5", "desc": "Pigment exposed skin in shadow.", "duration": 45, "cooldown": 60, "cost": 1, "instability": 8, "stamina": 3.8, "effects": {"concealment": 0.25}}
+      ]},
+    "tendril_lash": {"name": "Tendril Lash", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Sweep the right forearm across the aim line.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 25, "region": "arms", "evolutions": {"Wide Sweep": {"reach": 4, "arc": 145}, "Piercing Impact": {"arc": 26, "force": 3.75}, "Grasping Tendril": {"grab": 1.2, "duration": 1.8}},
+      "tiers": [
+        {"name": "Tendril Lash 1", "desc": "Sweep the right forearm across the aim line.", "duration": 0.87, "cooldown": 15, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {}, "reach": 3, "arc": 100, "force": 2.5, "windup": 0.32},
+        {"name": "Tendril Lash 2", "desc": "Sweep the right forearm across the aim line.", "duration": 0.87, "cooldown": 15, "cost": 1, "instability": 8, "stamina": 4.85, "effects": {}, "reach": 3, "arc": 100, "force": 2.5, "windup": 0.32},
+        {"name": "Tendril Lash 3", "desc": "Sweep the right forearm across the aim line.", "duration": 0.87, "cooldown": 15, "cost": 1, "instability": 8, "stamina": 4.5, "effects": {}, "reach": 3, "arc": 100, "force": 2.5, "windup": 0.32},
+        {"name": "Tendril Lash 4", "desc": "Sweep the right forearm across the aim line.", "duration": 0.87, "cooldown": 15, "cost": 1, "instability": 8, "stamina": 4.15, "effects": {}, "reach": 3, "arc": 100, "force": 2.5, "windup": 0.32},
+        {"name": "Tendril Lash 5", "desc": "Sweep the right forearm across the aim line.", "duration": 0.87, "cooldown": 15, "cost": 1, "instability": 8, "stamina": 3.8, "effects": {}, "reach": 3, "arc": 100, "force": 2.5, "windup": 0.32}
+      ]},
+    "bone_spikes": {"name": "Bone Spikes", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Extend blades along the ulna for melee.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 30, "region": "arms", "evolutions": {},
+      "tiers": [
+        {"name": "Bone Spikes 1", "desc": "Extend blades along the ulna for melee.", "duration": 20, "cooldown": 40, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {"melee_damage_mult": 2.5}},
+        {"name": "Bone Spikes 2", "desc": "Extend blades along the ulna for melee.", "duration": 20, "cooldown": 40, "cost": 1, "instability": 10, "stamina": 6.05, "effects": {"melee_damage_mult": 2.5}},
+        {"name": "Bone Spikes 3", "desc": "Extend blades along the ulna for melee.", "duration": 20, "cooldown": 40, "cost": 1, "instability": 10, "stamina": 5.6, "effects": {"melee_damage_mult": 2.5}},
+        {"name": "Bone Spikes 4", "desc": "Extend blades along the ulna for melee.", "duration": 20, "cooldown": 40, "cost": 1, "instability": 10, "stamina": 5.15, "effects": {"melee_damage_mult": 2.5}},
+        {"name": "Bone Spikes 5", "desc": "Extend blades along the ulna for melee.", "duration": 20, "cooldown": 40, "cost": 1, "instability": 10, "stamina": 4.7, "effects": {"melee_damage_mult": 2.5}}
+      ]},
+    "bio_spike": {"name": "Bio-Spike", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Fire three hardened splinters along the sight line.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "bone_spikes", "minimum": 35, "region": "arms", "evolutions": {},
+      "tiers": [
+        {"name": "Bio Spike 1", "desc": "Fire three hardened splinters along the sight line.", "duration": 0.95, "cooldown": 35, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {}, "reach": 25, "count": 3, "force": 1.3, "windup": 0.24},
+        {"name": "Bio Spike 2", "desc": "Fire three hardened splinters along the sight line.", "duration": 0.95, "cooldown": 35, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {}, "reach": 25, "count": 3, "force": 1.4, "windup": 0.24},
+        {"name": "Bio Spike 3", "desc": "Fire three hardened splinters along the sight line.", "duration": 0.95, "cooldown": 35, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {}, "reach": 25, "count": 3, "force": 1.5, "windup": 0.24},
+        {"name": "Bio Spike 4", "desc": "Fire three hardened splinters along the sight line.", "duration": 0.95, "cooldown": 35, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {}, "reach": 25, "count": 3, "force": 1.6, "windup": 0.24},
+        {"name": "Bio Spike 5", "desc": "Fire three hardened splinters along the sight line.", "duration": 0.95, "cooldown": 35, "cost": 1, "instability": 10, "stamina": 6.5, "effects": {}, "reach": 25, "count": 3, "force": 1.7, "windup": 0.24}
+      ]},
+    "corrosive_expulsion": {"name": "Corrosive Expulsion", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Spray a short cone. Etches exposed armor.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "bio_spike", "minimum": 35, "region": "mouth", "evolutions": {},
+      "tiers": [
+        {"name": "Corrosive Expulsion 1", "desc": "Spray a short cone. Etches exposed armor.", "duration": 0.85, "cooldown": 40, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "reach": 4, "arc": 60, "force": 0.35, "ticks": 6, "windup": 0.26},
+        {"name": "Corrosive Expulsion 2", "desc": "Spray a short cone. Etches exposed armor.", "duration": 0.85, "cooldown": 40, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "reach": 4, "arc": 60, "force": 0.37, "ticks": 6, "windup": 0.26},
+        {"name": "Corrosive Expulsion 3", "desc": "Spray a short cone. Etches exposed armor.", "duration": 0.85, "cooldown": 40, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "reach": 4, "arc": 60, "force": 0.39, "ticks": 6, "windup": 0.26},
+        {"name": "Corrosive Expulsion 4", "desc": "Spray a short cone. Etches exposed armor.", "duration": 0.85, "cooldown": 40, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "reach": 4, "arc": 60, "force": 0.41, "ticks": 6, "windup": 0.26},
+        {"name": "Corrosive Expulsion 5", "desc": "Spray a short cone. Etches exposed armor.", "duration": 0.85, "cooldown": 40, "cost": 1, "instability": 12, "stamina": 7.8, "effects": {}, "reach": 4, "arc": 60, "force": 0.43, "ticks": 6, "windup": 0.26}
+      ]},
+    "seismic_slam": {"name": "Seismic Slam", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Drive both arms into the ground.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "tendril_lash", "minimum": 40, "region": "arms", "evolutions": {},
+      "tiers": [
+        {"name": "Seismic Slam 1", "desc": "Drive both arms into the ground.", "duration": 1, "cooldown": 35, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {}, "reach": 4, "arc": 360, "force": 3.0, "windup": 0.45},
+        {"name": "Seismic Slam 2", "desc": "Drive both arms into the ground.", "duration": 1, "cooldown": 35, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {}, "reach": 4, "arc": 360, "force": 3.15, "windup": 0.45},
+        {"name": "Seismic Slam 3", "desc": "Drive both arms into the ground.", "duration": 1, "cooldown": 35, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {}, "reach": 4, "arc": 360, "force": 3.3, "windup": 0.45},
+        {"name": "Seismic Slam 4", "desc": "Drive both arms into the ground.", "duration": 1, "cooldown": 35, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {}, "reach": 4, "arc": 360, "force": 3.45, "windup": 0.45},
+        {"name": "Seismic Slam 5", "desc": "Drive both arms into the ground.", "duration": 1, "cooldown": 35, "cost": 1, "instability": 15, "stamina": 9.75, "effects": {}, "reach": 4, "arc": 360, "force": 3.6, "windup": 0.45}
+      ]},
+    "tendril_grapple": {"name": "Tendril Grapple", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Pull to a surveyed ledge.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "tendril_lash", "minimum": 35, "region": "arms", "evolutions": {},
+      "tiers": [
+        {"name": "Tendril Grapple 1", "desc": "Pull to a surveyed ledge.", "duration": 1.35, "cooldown": 20, "cost": 1, "instability": 8, "stamina": 5.2, "effects": {}, "reach": 18},
+        {"name": "Tendril Grapple 2", "desc": "Pull to a surveyed ledge.", "duration": 1.35, "cooldown": 20, "cost": 1, "instability": 8, "stamina": 4.85, "effects": {}, "reach": 18},
+        {"name": "Tendril Grapple 3", "desc": "Pull to a surveyed ledge.", "duration": 1.35, "cooldown": 20, "cost": 1, "instability": 8, "stamina": 4.5, "effects": {}, "reach": 18},
+        {"name": "Tendril Grapple 4", "desc": "Pull to a surveyed ledge.", "duration": 1.35, "cooldown": 20, "cost": 1, "instability": 8, "stamina": 4.15, "effects": {}, "reach": 18},
+        {"name": "Tendril Grapple 5", "desc": "Pull to a surveyed ledge.", "duration": 1.35, "cooldown": 20, "cost": 1, "instability": 8, "stamina": 3.8, "effects": {}, "reach": 18}
+      ]},
+    "predator_form": {"name": "Predator Form", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Trade firearm use for speed, force and stronger attacks.", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "seismic_slam", "minimum": 60, "region": "torso", "evolutions": {},
+      "tiers": [
+        {"name": "Predator Form 1", "desc": "Trade firearm use for speed, force and stronger attacks.", "duration": 45, "cooldown": 240, "cost": 1, "instability": 35, "stamina": 22.75, "effects": {"melee_damage_mult": 1.8, "speed_mult": 1.2, "offense_mult": 1.25}},
+        {"name": "Predator Form 2", "desc": "Trade firearm use for speed, force and stronger attacks.", "duration": 45, "cooldown": 240, "cost": 1, "instability": 35, "stamina": 22.75, "effects": {"melee_damage_mult": 1.9, "speed_mult": 1.2, "offense_mult": 1.25}},
+        {"name": "Predator Form 3", "desc": "Trade firearm use for speed, force and stronger attacks.", "duration": 45, "cooldown": 240, "cost": 1, "instability": 35, "stamina": 22.75, "effects": {"melee_damage_mult": 2.0, "speed_mult": 1.2, "offense_mult": 1.25}},
+        {"name": "Predator Form 4", "desc": "Trade firearm use for speed, force and stronger attacks.", "duration": 45, "cooldown": 240, "cost": 1, "instability": 35, "stamina": 22.75, "effects": {"melee_damage_mult": 2.1, "speed_mult": 1.2, "offense_mult": 1.25}},
+        {"name": "Predator Form 5", "desc": "Trade firearm use for speed, force and stronger attacks.", "duration": 45, "cooldown": 240, "cost": 1, "instability": 35, "stamina": 22.75, "effects": {"melee_damage_mult": 2.2, "speed_mult": 1.2, "offense_mult": 1.25}}
+      ]},
+    "enhanced_reflexes": {"name": "Enhanced Reflexes", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Passive expression", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 1,
+      "tiers": [
+        {"name": "Enhanced Reflexes", "effects": {"interaction_mult": 1.1}}
+      ]},
+    "muscular_hypertrophy": {"name": "Muscular Hypertrophy", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Passive expression", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 3,
+      "tiers": [
+        {"name": "Muscular Hypertrophy", "effects": {"carry_mult": 1.15}}
+      ]},
+    "improved_endurance": {"name": "Improved Endurance", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Passive expression", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Improved Endurance", "effects": {"max_stamina_mult": 1.15}}
+      ]},
+    "joint_reinforcement": {"name": "Joint Reinforcement", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Passive expression", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Joint Reinforcement", "effects": {"injury_mult": 0.85}}
+      ]},
+    "traversal_efficiency": {"name": "Traversal Efficiency", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Passive expression", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 1,
+      "tiers": [
+        {"name": "Traversal Efficiency", "effects": {"traverse_mult": 0.85}}
+      ]},
+    "enhanced_balance": {"name": "Enhanced Balance", "branch": "Motor", "color": [0.82, 0.53, 0.36], "blurb": "Passive expression", "unlock": {"items": {"bio_adrenal": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Enhanced Balance", "effects": {"stumble_mult": 0.8}}
+      ]},
+    "auditory_enhancement": {"name": "Auditory Enhancement", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Passive expression", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 1,
+      "tiers": [
+        {"name": "Auditory Enhancement", "effects": {"hearing_mult": 1.2}}
+      ]},
+    "ocular_adaptation": {"name": "Ocular Adaptation", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Passive expression", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 1,
+      "tiers": [
+        {"name": "Ocular Adaptation", "effects": {"dark_mult": 1.15}}
+      ]},
+    "vestibular_adaptation": {"name": "Vestibular Adaptation", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Passive expression", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Vestibular Adaptation", "effects": {"disorient_mult": 0.8}}
+      ]},
+    "peripheral_awareness": {"name": "Peripheral Awareness", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Passive expression", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Peripheral Awareness", "effects": {"peripheral": 1.0}}
+      ]},
+    "neural_coordination": {"name": "Neural Coordination", "branch": "Sensory", "color": [0.63, 0.61, 0.84], "blurb": "Passive expression", "unlock": {"items": {"bio_gland": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 3,
+      "tiers": [
+        {"name": "Neural Coordination", "effects": {"penalty_mult": 0.9}}
+      ]},
+    "skeletal_density": {"name": "Skeletal Density", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 3,
+      "tiers": [
+        {"name": "Skeletal Density", "effects": {"fracture_mult": 0.85}}
+      ]},
+    "tissue_resilience": {"name": "Tissue Resilience", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Tissue Resilience", "effects": {"soft_mult": 0.95}}
+      ]},
+    "joint_stability": {"name": "Joint Stability", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Joint Stability", "effects": {"joint_mult": 0.85}}
+      ]},
+    "fall_resistance": {"name": "Fall Resistance", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Fall Resistance", "effects": {"fall_mult": 0.85}}
+      ]},
+    "dermal_thickening": {"name": "Dermal Thickening", "branch": "Structural", "color": [0.72, 0.67, 0.46], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Dermal Thickening", "effects": {"superficial_mult": 0.9}}
+      ]},
+    "accelerated_clotting": {"name": "Accelerated Clotting", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Accelerated Clotting", "effects": {"bleed_duration_mult": 0.8}}
+      ]},
+    "tissue_regeneration": {"name": "Tissue Regeneration", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 4,
+      "tiers": [
+        {"name": "Tissue Regeneration", "effects": {"mend": 0.002}}
+      ]},
+    "cellular_resilience": {"name": "Cellular Resilience", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Cellular Resilience", "effects": {"condition_mult": 0.85}}
+      ]},
+    "improved_recovery": {"name": "Improved Recovery", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Improved Recovery", "effects": {"healing_mult": 1.15}}
+      ]},
+    "scar_remodeling": {"name": "Scar Remodeling", "branch": "Regenerative", "color": [0.81, 0.42, 0.49], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Scar Remodeling", "effects": {"pain_mult": 0.9}}
+      ]},
+    "cold_adaptation": {"name": "Cold Adaptation", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Passive expression", "unlock": {"kills": {"stalker": 2}, "items": {"bio_gland": 1}, "potential": 25, "fee": 650, "severity": 6, "research": "Study how Stalkers tolerate cold: kill 2 Stalkers (career)."}, "requires": "", "minimum": 15, "region": "", "evolutions": {"Heat Resistance": {"effects": {"heat_stress_mult": 0.8, "heat_tolerance_c": 1.2, "body_dissipation_mult": 1.35, "body_sweat_mult": 1.45, "cold_tolerance_c": -0.8}}, "Extreme Environment": {"effects": {"exposure_mult": 0.85, "body_regulation_mult": 1.2}}}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Cold Adaptation", "effects": {"cold_stress_mult": 0.8, "cold_tolerance_c": 1, "body_dissipation_mult": 0.82, "heat_tolerance_c": -0.6}}
+      ]},
+    "thermal_regulation": {"name": "Thermal Regulation", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Passive expression", "unlock": {"kills": {"drifter": 5}, "items": {"bio_samples": 1}, "potential": 30, "fee": 800, "severity": 7, "research": "Study infected temperature control: kill 5 Drifters (career)."}, "requires": "", "minimum": 15, "region": "", "evolutions": {"Heat Resistance": {"effects": {"heat_stress_mult": 0.8, "heat_tolerance_c": 1.2, "body_dissipation_mult": 1.35, "body_sweat_mult": 1.45, "cold_tolerance_c": -0.8}}, "Extreme Environment": {"effects": {"exposure_mult": 0.85, "body_regulation_mult": 1.2}}}, "passive": true, "capacity": 3,
+      "tiers": [
+        {"name": "Thermal Regulation", "effects": {"thermal_stress_mult": 0.85, "body_regulation_mult": 1.3}}
+      ]},
+    "pulmonary_efficiency": {"name": "Pulmonary Efficiency", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Pulmonary Efficiency", "effects": {"breath_mult": 1.25}}
+      ]},
+    "toxin_filtration": {"name": "Toxin Filtration", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Toxin Filtration", "effects": {"toxin_mult": 0.8}}
+      ]},
+    "metabolic_surge": {"name": "Metabolic Surge", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Passive expression", "unlock": {"kills": {"drifter": 8}, "items": {"bio_adrenal": 1}, "potential": 25, "fee": 700, "severity": 7, "research": "Study Drifter metabolism: kill 8 Drifters (career)."}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Metabolic Surge", "effects": {"conversion_mult": 1.15, "body_metabolic_mult": 1.15, "heat_tolerance_c": -0.2}}
+      ]},
+    "environmental_acclimation": {"name": "Environmental Acclimation", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Environmental Acclimation", "effects": {"exposure_mult": 0.9}}
+      ]},
+    "resource_efficiency": {"name": "Resource Efficiency", "branch": "Adaptive", "color": [0.41, 0.7, 0.62], "blurb": "Passive expression", "unlock": {"items": {"bio_samples": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 3,
+      "tiers": [
+        {"name": "Resource Efficiency", "effects": {"consumption_mult": 0.9}}
+      ]},
+    "tendril_efficiency": {"name": "Tendril Efficiency", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 1,
+      "tiers": [
+        {"name": "Tendril Efficiency", "effects": {"tendril_mult": 0.9}}
+      ]},
+    "enhanced_unarmed_strength": {"name": "Enhanced Unarmed Strength", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Enhanced Unarmed Strength", "effects": {"melee_damage_mult": 1.15}}
+      ]},
+    "biomass_efficiency": {"name": "Biomass Efficiency", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 3,
+      "tiers": [
+        {"name": "Biomass Efficiency", "effects": {"biomass_mult": 0.9}}
+      ]},
+    "mutation_recovery": {"name": "Mutation Recovery", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 4,
+      "tiers": [
+        {"name": "Mutation Recovery", "effects": {"cooldown_mult": 0.9}}
+      ]},
+    "organic_tissue_resilience": {"name": "Organic Tissue Resilience", "branch": "Offensive", "color": [0.75, 0.34, 0.38], "blurb": "Passive expression", "unlock": {"items": {"bio_plate": 1}, "fee": 300}, "requires": "", "minimum": 15, "region": "", "evolutions": {}, "passive": true, "capacity": 2,
+      "tiers": [
+        {"name": "Organic Tissue Resilience", "effects": {"durability_mult": 1.15}}
+      ]}
   }
 }

@@ -280,7 +280,7 @@ func _perceive(dt: float) -> void:
 				if candidate.velocity.length() < 0.3:
 					vr *= 0.8
 				vr *= candidate.character.mod("visibility_mult")
-				vr *= candidate.light_detect_mult()
+				vr *= candidate.light_detect_mult()*candidate.helix.recognition(d,kind,target==candidate and awareness>.45)
 			if state == S.REST:
 				vr *= 0.35
 			if d >= minf(vr, best):

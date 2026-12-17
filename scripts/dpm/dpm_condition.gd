@@ -30,6 +30,8 @@ func evaluate(p: Player, cfg: DPMConfig) -> void:
 	var muscle := p.thermal.speed_mult() if p.thermal != null else 1.0
 	var adapted := p.helix.mod("handling_mult")
 	handling = clampf(pow(inertia, cfg.inertia_exponent) * muscle * LimbInjuries.handling_mult(felt) * adapted, cfg.min_handling, 1.3)
+	if handling < 1.0:
+		handling = lerpf(1.0,handling,p.helix.mod("penalty_mult"))
 	jump = (1.0 - 0.25 * clampf(p.load_factor(), 0.0, 1.0)) * sqrt(p.helix.mod("jump_mult")) * LimbInjuries.jump_mult(felt)
 	var vitality := 0.7 + 0.3 * clampf(p.condition.health() / 60.0, 0.0, 1.0)
 	recovery = clampf(handling * vitality * p.helix.mod("recovery_mult") * p.character.mod("recovery_mult"), 0.4, 1.6)

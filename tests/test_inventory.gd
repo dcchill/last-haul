@@ -246,6 +246,31 @@ func test_loot_tables_valid() -> void:
 	t.check(rare_counts[1] > rare_counts[0] * 2, "fivefold rare weight increases rare loot frequency: %s" % str(rare_counts))
 	t.check(rare_counts[2] < rare_counts[0] * 0.6, "one-third rare weight decreases rare loot frequency: %s" % str(rare_counts))
 
+func test_salvage_catalog() -> void:
+	var placed := {}
+	var counts := {}
+	for table in ItemDB.loot_tables.values():
+		for entry in table.entries:
+			var id := String(entry[0])
+			if not id.begins_with("salvage_"):
+				continue
+			var d := ItemDB.get_def(id)
+			t.check(entry[1] > 0 and entry[2] == 1 and entry[3] == 1, id + " rolls singly")
+			if table.has("grid"):
+				t.check(d.w <= table.grid[0] and d.h <= table.grid[1], id + " fits container")
+			placed[id] = true
+	for id in ItemDB.items:
+		if not id.begins_with("salvage_"):
+			continue
+		var d := ItemDB.get_def(id)
+		t.check(placed.has(id), id + " is in the loot pool")
+		t.check(ItemDB.sell_price(id) > 0 and d.weight > 0, id + " has price and weight")
+		t.check(ResourceLoader.exists(ItemModels.LOOT + id + ".res"), id + " has world mesh")
+		t.check(ItemIcons.small(id) != null and ItemIcons.large(id) != null, id + " has icons")
+		counts[d.rarity] = counts.get(d.rarity, 0) + 1
+	t.check(counts == {"common":100, "uncommon":85, "rare":60, "exceptional":40, "legendary":15},
+		"salvage rarity distribution")
+
 func test_item_defs_complete() -> void:
 	for id in ItemDB.items:
 		var d: Dictionary = ItemDB.items[id]

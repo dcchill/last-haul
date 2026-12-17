@@ -55,7 +55,7 @@ func step(dt: float, i: DPMIntent) -> void:
 	var v0 := body.velocity
 	if s.action == Action.VAULT or s.action == Action.MANTLE:
 		s.water_depth = WaterBody.submersion(body.get_tree(), body.global_position)
-		_step_route(dt)
+		_step_route(dt,i)
 	else:
 		_update_water()
 		if s.swimming:
@@ -95,7 +95,7 @@ func _step_free(dt: float, i: DPMIntent) -> void:
 	var wish := _wish(i)
 	_handle_requests(i, wish, on_floor)
 	if s.action == Action.VAULT or s.action == Action.MANTLE:
-		_step_route(dt)
+		_step_route(dt,i)
 		return
 	_resolve_stance(dt, i)
 	s.sprinting = on_floor and s.action == Action.NONE and s.stance == Stance.STAND \
@@ -306,7 +306,7 @@ func _step_swim(dt: float, i: DPMIntent) -> void:
 		if _try_route(ahead):
 			s.swimming = false
 			s.swim_fast = false
-			_step_route(dt)
+			_step_route(dt,i)
 			return
 
 	s.swim_fast = i.sprint and i.move.length() > 0.3 and mods.can_sprint and not body.exhausted
@@ -456,7 +456,7 @@ func _try_route(dir: Vector3) -> bool:
 		if env.ledge_fail == DPMEnv.Fail.NO_ROOM:
 			_tell("No room to climb")
 		return false
-	var cost := cfg.traverse_stamina * body.character.mod("traverse_stamina_mult")
+	var cost := cfg.traverse_stamina * body.character.mod("traverse_stamina_mult")*body.helix.mod("traverse_mult")
 	var spent := body.character.flag("climb_spent") and body.stamina > 1.0
 	# Hauling out of water is never refused for want of breath: it would be a death trap.
 	if body.stamina < cost and not spent and not s.swimming:
@@ -486,6 +486,7 @@ func _recovering() -> bool:
 
 ## An outside shove, such as a brute's blow. Heavy, steady bodies resist being staggered.
 func apply_knockback(dv: Vector3) -> void:
+	dv *= body.helix.mod("displacement_mult")
 	var s := state
 	if s.action == Action.VAULT or s.action == Action.MANTLE:
 		_end_route(false)
@@ -493,7 +494,8 @@ func apply_knockback(dv: Vector3) -> void:
 	balance.shove(dv, s.body_yaw, cfg.shove_gain)
 	var resist := (mods.mass / (cfg.body_mass + cfg.reference_load)) * mods.balance * body.helix.mod("stagger_resist_mult") * body.character.mod("stagger_resist_mult")
 	var flat := Vector2(dv.x, dv.z).length()
-	if flat / maxf(resist, 0.1) >= cfg.stagger_impulse and s.action != Action.DIVE:
+	if flat * body.helix.mod("stumble_mult") / maxf(resist, 0.1) >= cfg.stagger_impulse and s.action != Action.DIVE:
+		body.helix.interrupt()
 		s.action = Action.STAGGER
 		s.action_t = cfg.stagger_time / mods.recovery
 		_belly = false
@@ -507,9 +509,9 @@ func _tell(text: String) -> void:
 
 ## Moves along the validated route with real collision. Blocked geometry ends the
 ## action and returns the body to free movement. It never teleports.
-func _step_route(dt: float) -> void:
+func _step_route(dt: float,i: DPMIntent) -> void:
 	if not _ladder_route.is_empty():
-		_step_ladder(dt)
+		_step_ladder(dt,i)
 		return
 	var s := state
 	var pos := body.global_position
@@ -544,17 +546,19 @@ func _end_route(completed: bool) -> void:
 	_coyote = 0.0
 	body.velocity = _route_exit if completed else Vector3.ZERO
 	if completed:
+		if body.helix.combat.route!="": body.helix.credit(body.helix.combat.route)
 		body.character.award("traverse", {"source": body.tracker.cell()})
 
 ## Building ladders use the existing climbing action, collision, weapon and pose rules.
-func begin_ladder(points: Array[Vector3]) -> bool:
+func begin_ladder(points: Array[Vector3], mutation := false) -> bool:
 	if points.is_empty() or points.size()>8 or state.action!=Action.NONE or state.stance!=Stance.STAND or body.dead:
 		return false
 	var at := body.global_transform
 	for point in points:
 		if not point.is_finite() or at.origin.distance_to(point)>20 or body.test_move(at,point-at.origin): return false
 		at.origin=point
-	var cost := cfg.traverse_stamina*body.character.mod("traverse_stamina_mult")
+	var cost := cfg.traverse_stamina*body.character.mod("traverse_stamina_mult")*body.helix.mod("traverse_mult")
+	if mutation: cost = 0.0
 	if body.stamina<cost: return false
 	body._spend_stamina(cost)
 	_ladder_route=points.duplicate()
@@ -565,13 +569,25 @@ func begin_ladder(points: Array[Vector3]) -> bool:
 	state.sprinting=false
 	return true
 
-func _step_ladder(dt: float) -> void:
+func _step_ladder(dt: float,i: DPMIntent) -> void:
 	var to := _ladder_route[0]-body.global_position
 	if to.length()<0.01:
 		_ladder_route.pop_front()
 		if _ladder_route.is_empty(): _end_route(true)
 		return
-	var motion := to.normalized()*minf(to.length(),cfg.rise_speed*mods.handling*dt)
+	var speed := cfg.rise_speed*mods.handling
+	match body.helix.combat.route:
+		"pounce": speed = 11.5
+		"tendril_grapple": speed = 21.0
+		"wall_grip":
+			if i.jump_pressed or i.move.y>.5:
+				_end_route(false)
+				return
+			if _ladder_route.size()==2 and i.move.y>-.1:
+				body.velocity = Vector3.ZERO
+				return
+			speed *= 1.35
+	var motion := to.normalized()*minf(to.length(),speed*dt)
 	var before := body.global_position
 	body.move_and_collide(motion)
 	var moved := body.global_position-before

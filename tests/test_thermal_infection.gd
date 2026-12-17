@@ -3,7 +3,7 @@ extends RefCounted
 
 var t
 
-const PASSIVE := ["cold_adaptation", "thermal_regulation", "metabolic_surge", "heat_dissipation"]
+const PASSIVE := ["cold_adaptation", "thermal_regulation", "metabolic_surge"]
 
 func _env(air: float, wind := 0.0) -> ThermalSample:
 	var e := ThermalSample.new()
@@ -23,7 +23,7 @@ func _body_with(fid: String, tier: int) -> ThermalBody:
 	var b := ThermalBody.new()
 	if fid == "":
 		return b
-	var fx: Array = [HelixDB.tier_def(fid, tier).effects]
+	var fx: Array = [HelixDB.expressed("thermal_regulation",1,"Heat Resistance").effects if fid=="heat_dissipation" else HelixDB.tier_def(fid,1).effects]
 	b.metabolic_mult = HelixEffects.combine(fx, "body_metabolic_mult")
 	b.dissipation_mult = HelixEffects.combine(fx, "body_dissipation_mult")
 	b.sweat_mult = HelixEffects.combine(fx, "body_sweat_mult")
@@ -41,7 +41,9 @@ func _controller(fid: String, severity: float, suppression := 0.0) -> HelixContr
 	Profile.infection.severity = severity
 	Profile.infection.suppression = suppression
 	var hx := HelixController.new()
-	hx.setup([{"family": fid, "cap": 3}])
+	Profile.adaptations = [fid]
+	Profile.genome.passives = [fid]
+	hx.setup(HelixProgression.empty_loadout())
 	return hx
 
 func test_data_and_descriptions() -> void:
@@ -49,14 +51,9 @@ func test_data_and_descriptions() -> void:
 	t.check(HelixDB.validate().is_empty(), "helix.json validates: %s" % str(HelixDB.validate()))
 	for fid in PASSIVE:
 		t.check(HelixDB.is_passive(fid), "%s is passive" % fid)
-		for tier in [1, 2, 3]:
-			var d := HelixDB.tier_def(fid, tier)
-			t.eq(float(d.cost), 0.0, "%s has no activation cost" % fid)
-			var bad := 0
-			for l in HelixEffects.describe(d.effects):
-				if not l.good and not l.neutral:
-					bad += 1
-			t.check(bad >= 2, "%s tier %d has real drawbacks" % [fid, tier])
+		var d := HelixDB.tier_def(fid,1)
+		t.eq(d.cost,0.0,"no active cost")
+		t.check(not HelixEffects.describe(d.effects).is_empty(),fid+" describes passive modifiers")
 	var text := HelixEffects.summary({"cold_tolerance_c": 1.5})
 	t.check(text.contains("+1.5"), "temperature shifts keep their decimal (%s)" % text)
 
@@ -82,13 +79,13 @@ func test_passive_needs_tier_and_no_suppression() -> void:
 	var t1 := hx.mod("cold_tolerance_c")
 	Profile.infection.severity = 80.0
 	hx.refresh_passive()
-	t.check(hx.mod("cold_tolerance_c") > t1, "grows with the infection tier")
+	t.check(hx.mod("cold_tolerance_c") == t1, "single research tier remains stable")
 	Profile.infection.suppression = 60.0
 	hx.refresh_passive()
 	t.eq(hx.mod("cold_tolerance_c"), 0.0, "suppression turns it off")
 	Profile.infection.suppression = 0.0
 	hx.refresh_passive()
-	t.check(hx.mod("cold_tolerance_c") > t1, "and it returns when suppression fades")
+	t.check(hx.mod("cold_tolerance_c") == t1, "and it returns when suppression fades")
 	hx.free()
 
 func test_passive_cannot_be_activated() -> void:
@@ -98,7 +95,7 @@ func test_passive_cannot_be_activated() -> void:
 	t.eq(float(Profile.infection.severity), before, "and charges no infection")
 	t.check(not hx.any_active(), "nothing is running")
 	t.eq(hx.cost_for(0), 0.0, "cost reads zero")
-	t.check(hx.status(0).passive, "status reports passive")
+	t.check(hx.status(0).empty,"passive does not occupy an active slot")
 	hx.free()
 
 func test_cold_adaptation_trades_heat_safety() -> void:

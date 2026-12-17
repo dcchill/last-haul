@@ -1112,6 +1112,7 @@ func build_result(outcome: String, where: String) -> Dictionary:
 		"conditions": conditions.duplicate(),
 		"power_restored": stats.power_restored,
 		"helix_activations": player.helix.activations if player else 0,
+		"helix_successes": player.helix.successes.size() if player else 0,
 		"learned": player.character.ledger.get("gained", {}).duplicate() if player else {},
 	}
 
@@ -1121,6 +1122,7 @@ func _finish(outcome: String, where: String) -> void:
 	if inventory_ui:
 		inventory_ui.abort()
 	finished = true
+	player.helix.end_all()
 	var result := build_result(outcome, where)
 	for d in result.discoveries:
 		Profile.add_discovery(d)

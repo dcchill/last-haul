@@ -40,7 +40,10 @@ func countering() -> bool:
 ## Starts a strike. Returns false when it can't be thrown right now.
 func request() -> bool:
 	var ready := _cd <= 0.0 or countering()
-	if not ready or player.safe_mode or player.dead or player.condition.using_item() or player.carrying_bulky() or player.swimming():
+	for slot in player.helix.slots:
+		if slot.active_t>0 and HelixDB.family(slot.family).region=="arms" and slot.family!="bone_spikes":
+			return false
+	if not Coop.authority() or player.helix.combat.route!="" or not ready or player.safe_mode or player.dead or player.condition.using_item() or player.carrying_bulky() or player.swimming():
 		return false
 	if player.weapons.state == "reloading":
 		return false
@@ -52,6 +55,7 @@ func request() -> bool:
 	_pending = WINDUP
 	player._spend_stamina(cost())
 	player.thermal.add_exertion(900.0)
+	player.helix.hostility = 8.0
 	player.weapons.melee_motion()
 	Sfx.play("swipe", -8.0, 0.1)
 	return true
@@ -100,6 +104,8 @@ func resolve() -> Node:
 	var alive := foe != null and foe.state != Infected.S.DEAD
 	var res: Dictionary = actor.apply_hit(info, best)
 	if alive:
+		if player.helix.is_active("bone_spikes"):
+			player.helix.credit("bone_spikes")
 		_learn(foe, attacking, res.get("killed", false))
 		if not res.get("killed", false):
 			foe.unbalance(player.character.mod("melee_stagger"))

@@ -122,7 +122,10 @@ func _sockets() -> void:
 		["B2-07","research_case",-15,17,0,"Treatment records","wo_restricted"],
 		["B3-07","electronics_case",16,-14,0,"Panel spares","wo_compute"],
 		["B3-06","electronics_case",-5,-20.3,90,"Gamma reserve","wo_compute"]]:
-		_container(site)
+		var cache := _container(site)
+		if site[5]=="Treatment records":
+			_insert(cache,"bio_samples")
+			_insert(cache,"bio_plate")
 
 func _container(site: Array) -> LootContainer:
 	return zone.container(zone.get_node(site[0]),site[1],Vector3(site[2],0,site[3]),site[4],site[5],site[6])

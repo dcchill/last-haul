@@ -23,6 +23,7 @@ const DROWN_DPS := 9.0
 
 var player: Player
 var bleeding := false
+var bleed_elapsed := 0.0
 ## Dev console cheat: nothing hurts, bleeds, infects or kills.
 var god_mode := false
 var damage_taken := 0.0
@@ -91,7 +92,7 @@ func ch(key: String) -> float:
 
 ## Injuries as they are felt. Crippled-limb rules (sprinting, climbing) use the real ones.
 func felt_injuries() -> Dictionary:
-	return LimbInjuries.felt(player.survivor.injuries, ch("injury_feel_mult"))
+	return LimbInjuries.felt(player.survivor.injuries, ch("injury_feel_mult") * hx("pain_mult"))
 
 func using_item() -> bool:
 	return using_stack != null
@@ -123,7 +124,9 @@ func sway_mult() -> float:
 		m *= 2.5
 	if _reaction > 0.0:
 		m *= 2.0
-	return m
+	if player.helix and player.helix.genome().instability>=60:
+		m *= 1.25
+	return m if m<=1 else lerpf(1,m,hx("penalty_mult"))
 
 func _process(dt: float) -> void:
 	if player == null or player.dead or player.safe_mode or not Coop.authority():
@@ -141,6 +144,12 @@ func _process(dt: float) -> void:
 	if bleeding:
 		var held := 1.0 - ch("stabilize") if using_stack != null and using_stack.def().has("medical") else 1.0
 		_hurt_raw(BLEED_RATE * hx("bleed_rate_mult") * held * dt, "bleeding")
+		# Ordinary bleeds are indefinite. Clotting gives them a finite 60 s reference.
+		bleed_elapsed += dt
+		if hx("bleed_duration_mult")<1 and bleed_elapsed>=60*hx("bleed_duration_mult"):
+			stop_bleeding("")
+	else:
+		bleed_elapsed = 0.0
 	var regen := hx("regen_per_sec")
 	if regen > 0.0:
 		LimbInjuries.treat(player.survivor.injuries, regen * DPMConfig.shared().injury_regen * dt, player.character.injury_floors())
@@ -177,7 +186,9 @@ func apply_damage(info: DamageInfo) -> void:
 		return
 	if player.dead or god_mode:
 		return
-	var amount := info.amount
+	var amount := player.helix.protect(info)
+	if amount<=0:
+		return
 	var armor: ItemStack = player.loadout.slots.get("armor") if player.loadout else null
 	if armor != null and armor.durability > 0.0 and info.zone in ["torso", ""]:
 		amount = absorb_vest(armor, info, amount, ch("armor_wear_mult"))
@@ -189,11 +200,15 @@ func apply_damage(info: DamageInfo) -> void:
 		amount = Helmet.absorb(helmet, info, amount, ch("armor_wear_mult"))
 		if was_worn and helmet.durability <= 0.0:
 			notice.emit("Your helmet is shredded", "warn")
-	amount *= hx("damage_taken_mult")
+	amount *= hx("damage_taken_mult") * hx("soft_mult")
+	if amount<12:
+		amount *= hx("superficial_mult")
+	if amount>=24:
+		player.helix.interrupt()
 	if info.bleed_chance > 0.0 and randf() < info.bleed_chance * (0.5 if info.blocked_by_armor else 1.0):
 		bleeding = true
 	if info.exposure > 0.0:
-		Infection.expose(inf(), info.exposure)
+		Infection.expose(inf(), info.exposure * hx("condition_mult"))
 	last_hit_time = Time.get_ticks_msec() / 1000.0
 	last_hit_dir = info.direction
 	Sfx.play("hurt", -4.0, 0.1)
@@ -210,7 +225,7 @@ func apply_damage(info: DamageInfo) -> void:
 func take_fall_damage(n: float, regions: Array = ["leg_l", "leg_r"]) -> void:
 	if god_mode:
 		return
-	var amount := n * hx("damage_taken_mult") * ch("fall_damage_mult")
+	var amount := n * hx("damage_taken_mult") * hx("fall_mult") * hx("displacement_mult") * ch("fall_damage_mult")
 	for r in regions:
 		_injure(String(r), amount)
 	_hurt_raw(amount, "fall")
@@ -224,6 +239,11 @@ func _hit_region(info: DamageInfo) -> String:
 
 ## Records a region injury and warns once each time it gets a band worse.
 func _injure(region: String, amount: float) -> void:
+	amount *= hx("injury_mult")
+	if region!="torso":
+		amount *= hx("joint_mult")
+		if amount>=15 or LimbInjuries.sev(player.survivor.injuries,region)>=LimbInjuries.HURT:
+			amount *= hx("fracture_mult")
 	var band := LimbInjuries.add(player.survivor.injuries, region, amount)
 	if band > 0:
 		notice.emit(LimbInjuries.LABEL[region] + (" injured" if band == 1 else " crippled"), "warn")
@@ -253,6 +273,9 @@ func _hurt_raw(n: float, cause: String) -> void:
 	if player.weapons != null:
 		player.weapons.on_holder_hurt(n, cause)
 	if player.survivor.health <= 0.0:
+		if cause not in ["drowning","hypothermia","heatstroke","fall"] and player.helix.intercept():
+			player.survivor.health = 1.0
+			return
 		kill(cause)
 
 func kill(cause: String) -> void:
@@ -272,6 +295,8 @@ func can_use(stack: ItemStack) -> String:
 		return "Not while swimming"
 	if using_stack != null:
 		return "Already using an item"
+	if player and player.helix and player.helix.hands_busy() and not d.has("treatment"):
+		return "Hands occupied"
 	var frozen := ItemThermal.blocked(stack)
 	if frozen != "":
 		return frozen
@@ -419,7 +444,7 @@ func _apply_medicine(s: ItemStack, helper: PlayerCondition) -> void:
 			helper.player.character.award("treat", {"scale": mended})
 		if heal > 0.0:
 			_heal_pool += heal
-			_heal_rate = heal / float(m.get("heal_time", 5.0)) * helper.ch("heal_rate_mult")
+			_heal_rate = hx("healing_mult") * heal / float(m.get("heal_time", 5.0)) * helper.ch("heal_rate_mult")
 		if not helper.player.character.thrift("med", helper.ch("med_save")):
 			s.uses -= 1
 			if s.uses <= 0:
@@ -428,6 +453,8 @@ func _apply_medicine(s: ItemStack, helper: PlayerCondition) -> void:
 		var t: Dictionary = ItemThermal.scaled_treatment(d.treatment, s.potency)
 		var sick_before := Infection.level(inf())
 		Infection.apply_treatment(inf(), t)
+		if t.get("suppression",0)>0:
+			player.helix.stabilize()
 		if Infection.level(inf()) < sick_before - 0.5:
 			helper.player.character.award("treat", {"scale": (sick_before - Infection.level(inf())) / 20.0})
 		if float(t.get("heal", 0)) > 0.0:
@@ -485,7 +512,7 @@ func oxygen_drain() -> float:
 		m += 0.25
 	if player.exhausted:
 		m *= 1.5
-	return 100.0 / BREATH_S * m
+	return 100.0 / BREATH_S * m * hx("consumption_mult") / hx("breath_mult")
 
 func _update_breath(dt: float) -> void:
 	var was := underwater
@@ -551,7 +578,7 @@ func _update_contamination(dt: float) -> void:
 		rate = Contamination.rate_at(player.get_tree(), player.global_position + Vector3.UP)
 	contaminated = rate > 0.0
 	if contaminated:
-		Infection.expose(inf(), rate * (1.0 - contamination_protection()) * dt)
+		Infection.expose(inf(), rate * hx("toxin_mult") * hx("condition_mult") * (1.0 - contamination_protection()) * dt)
 
 # ------------------------------------------------------------------ symptoms
 
@@ -592,7 +619,7 @@ func trigger_overload(t: float) -> void:
 		return
 	if overload <= 0.0:
 		Sfx.play("tinnitus", -10.0, 0.0)
-	overload = maxf(overload, t)
+	overload = maxf(overload, t*hx("disorient_mult"))
 
 func _update_overload(dt: float) -> void:
 	if overload > 0.0:

@@ -1,4 +1,6 @@
 extends Node
+var check_helix := OS.get_environment("LH_COOP_HELIX")=="1"
+var activated := false
 var host := false
 var count := 2
 var once := false
@@ -32,6 +34,7 @@ var initial := Vector3.ZERO
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	host = args[0] == "host"
+	Game.settings.start_third_person = false
 	trade = OS.get_environment("LH_COOP_TRADE")=="1"
 	offline_death = OS.get_environment("LH_COOP_OFFLINE_DEATH")=="1"
 	seats = OS.get_environment("LH_COOP_SEATS")=="1"
@@ -49,9 +52,15 @@ func _ready() -> void:
 		currency = 7294
 	if restart!=2:
 		Profile.new_profile()
+		if check_helix:
+			Profile.infection.severity=35
+			Profile.adaptations=["overdrive"]
+			Profile.genome.levels.overdrive=2
+			Profile.helix_loadout[0].family="overdrive"
 	if OS.get_environment("LH_COOP_IMPAIR")=="1":
 		stress = preload("res://tests/coop/impairment.gd").new(host)
-		Coop.wire.impairment = stress
+		if not check_helix:
+			Coop.wire.impairment = stress
 	Profile.currency = currency if restart!=2 else 0
 	start = Time.get_ticks_msec()
 	timeout = start + (450000 if full else 240000)
@@ -84,6 +93,8 @@ func _ready() -> void:
 		var died := offline_death and not host
 		if outcome.get("outcome") != ("died" if died else "extracted") or Profile.coop_pending or not Profile.load_save() or Profile.stats.extracts != int(not died) or Profile.currency != currency:
 			fail("settlement")
+		elif check_helix and not host and (Profile.genome.instability<=0 or Profile.genome.instability>6.01):
+			fail("instability settlement")
 		elif died and (not Profile.loadout.is_empty() or Profile.stats.deaths!=1):
 			fail("offline loss")
 		elif seats and stage!=3:
@@ -128,6 +139,9 @@ func _process(_dt: float) -> void:
 		if host and not launched and Coop.plans.size() == count:
 			launched = true
 			Coop.request("launch")
+	# Time the full impairment matrix on raid traffic, excluding map streaming.
+	if check_helix and stress and Coop.phase=="active" and Coop.wire.impairment!=stress:
+		Coop.wire.impairment = stress
 	if host and Coop.phase == "active":
 		if restart==1:
 			if old_peer<0:
@@ -172,6 +186,14 @@ func _process(_dt: float) -> void:
 				return
 			if Coop.world.inputs.size()<count-1 or guest.global_position.distance_to(initial)<0.4:
 				return
+			if check_helix and not activated:
+				if guest.helix.activations==0:
+					return
+				if guest.helix.activations!=1 or guest.helix.slots[0].tier!=2 or guest.survivor.genome.instability<11:
+					fail("guest mutation authority")
+					return
+				activated=true
+				print("COOP_HELIX host accepted guest slot once")
 			if frames < 150:
 				return
 			if seats and stage<3:
@@ -198,6 +220,9 @@ func _process(_dt: float) -> void:
 					return
 				death_verified = true
 			if rejoin:
+				# Finish both live links' impairment windows before replacing the guest wire.
+				if stress and stress.max_age<28500:
+					return
 				if old_peer < 0:
 					original_player = guest
 					old_peer = Coop.routes.find_key("2")
@@ -229,6 +254,9 @@ func _process(_dt: float) -> void:
 			done = true
 			get_tree().quit()
 	elif full and not host and Coop.phase=="active":
+		if check_helix and not activated:
+			Coop.request("ability",{"index":0})
+			activated = true
 		if light:
 			frames += 1
 			if frames%2 == 0:

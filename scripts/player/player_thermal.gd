@@ -112,7 +112,12 @@ func simulate(dt: float) -> void:
 	var keep_sweat := body.sweat_mult
 	body.metabolic_mult = keep_meta * meta
 	body.sweat_mult = keep_sweat * sweat_cap
+	var previous := body.core_c
 	body.step(dt, env, act, clothing, wetness)
+	if absf(body.core_c-body.baseline_c)>absf(previous-body.baseline_c):
+		var hx := player.helix
+		var stress := hx.mod("cold_stress_mult" if body.core_c<body.baseline_c else "heat_stress_mult")
+		body.core_c = lerpf(previous,body.core_c,stress*hx.mod("thermal_stress_mult"))
 	var burned_kj := (act + body.shiver * float(b.shiver_w)) * body.metabolic_mult * dt / 1000.0
 	body.metabolic_mult = keep_meta
 	body.sweat_mult = keep_sweat
@@ -123,6 +128,8 @@ func simulate(dt: float) -> void:
 		_item_t = 0.0
 	var hunger: float = player.helix.mod("hunger_mult") if player.helix != null else 1.0
 	var thirst: float = player.helix.mod("thirst_mult") if player.helix != null else 1.0
+	hunger *= player.helix.mod("consumption_mult") / player.helix.mod("conversion_mult")
+	thirst *= player.helix.mod("consumption_mult")
 	hunger *= player.character.mod("hunger_mult")
 	thirst *= player.character.mod("thirst_mult")
 	player.survivor.energy = maxf(0.0, player.survivor.energy - burned_kj * float(n.get("energy_per_kj", 0.0)) * hunger)
@@ -191,20 +198,23 @@ static func _need_deficit(v: float) -> float:
 # ------------------------------------------------------------------ modifiers
 
 func speed_mult() -> float:
-	return body.effect("speed")
+	return _exposure("speed")
 
 func max_stamina_mult() -> float:
 	var n: Dictionary = ThermalDB.data().get("needs", {})
-	return body.effect("stamina") * (1.0 - float(n.get("energy_stamina", 0.0)) * _weakness(player.survivor.energy))
+	return _exposure("stamina") * (1.0 - float(n.get("energy_stamina", 0.0)) * _weakness(player.survivor.energy))
 
 func stamina_regen_mult() -> float:
 	var n: Dictionary = ThermalDB.data().get("needs", {})
 	var m := 1.0 - float(n.get("energy_regen", 0.0)) * _weakness(player.survivor.energy)
 	m *= 1.0 - float(n.get("hydration_regen", 0.0)) * _weakness(player.survivor.hydration)
-	return body.effect("regen") * m
+	return _exposure("regen") * m
 
 func sway_mult() -> float:
-	return body.effect("sway")
+	return _exposure("sway")
 
 func sprint_drain_mult() -> float:
-	return body.effect("drain")
+	return _exposure("drain")
+
+func _exposure(key: String) -> float:
+	return lerpf(1.0,body.effect(key),player.helix.mod("exposure_mult") if player and player.helix else 1.0)

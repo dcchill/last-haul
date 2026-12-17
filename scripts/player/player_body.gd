@@ -41,6 +41,7 @@ var anim: PlayerAnimator
 ## in PlayerAnimator.BONES order: its rotation from rest and its position.
 var joints: Dictionary = {}
 var has_meshes := false
+var tissue: MeshInstance3D
 var skin: SurvivorModel
 var _vest_built_in := false
 
@@ -139,6 +140,7 @@ static func _frame(dir: Vector3, hinge: Vector3) -> Basis:
 
 func _process(dt: float) -> void:
 	if player == null or player.dead:
+		if tissue: tissue.hide()
 		return
 	if player.remote:
 		var cam := get_viewport().get_camera_3d()
@@ -574,6 +576,31 @@ func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
 			poles[i] = facing*Vector3(side*0.7,-1,0.18)
 		joints.curl_l = 0.7
 		joints.curl_r = 0.7
+	elif player.helix and player.helix.hands_busy():
+		weight = Vector2.ONE
+		var aim := global_basis.inverse()*player.look_dir()
+		var swing := 0.0
+		var drop := 0.0
+		for slot in player.helix.slots:
+			if slot.active_t<=0:
+				continue
+			var elapsed: float = slot.duration-slot.active_t
+			if slot.family=="tendril_lash":
+				swing = (smoothstep(.29,.55,elapsed)-.5)*1.5
+			elif slot.family=="seismic_slam":
+				drop = smoothstep(.18,.45,elapsed)*smoothstep(.0,.45,slot.active_t)
+		for i in 2:
+			var side := -1.0 if i==0 else 1.0
+			var shoulder := _points[A.ARM_L+i*4]
+			var dir := aim.rotated(Vector3.UP,swing if i==1 else 0.0)
+			var reach := .43 if i==1 or player.helix.is_active("bulwark") else .29
+			var guard := player.helix.is_active("bone_spikes") or player.helix.is_active("predator_form") or player.helix.is_active("bio_spike")
+			var lift := .046 if guard and (i==1 or player.helix.is_active("predator_form")) else -.09
+			goals[i] = shoulder + dir*reach + facing*Vector3(-side*.07,lift-drop*.41,0)
+			hands[i] = _hand(i,facing,Vector3(0,-.35,-1),Vector3(-side,.2,0))
+			poles[i] = facing*Vector3(side*.45,-.55,.08)
+		joints.curl_l = .83
+		joints.curl_r = .92
 	elif _armed():
 		_hold_weapon(s, dt, facing, chest, goals, hands, poles)
 		if not _slung():
@@ -739,6 +766,7 @@ func _write_joints() -> void:
 	for i in 2:
 		var side := "l" if i == 0 else "r"
 		joints["wrist_" + side] = _points[A.HAND_L + i * 4]
+		joints["elbow_" + side] = _points[A.ARM_L + i * 4 + 1]
 		joints["hip_" + side] = _points[A.THIGH_L + i * 4]
 		joints["ankle_" + side] = _points[A.FOOT_L + i * 4]
 
@@ -798,6 +826,11 @@ func _draw() -> void:
 		mount.position = Vector3(_swing.x, spine * TORSO_GEAR_Y + _swing.y, 0)
 	_pack.position = Vector3(_swing.x, _swing.y, 0)
 	_update_weapon(j)
+	if player.helix and (tissue or player.helix.any_active() or not player.survivor.adaptations.is_empty()):
+		if not tissue:
+			tissue = preload("res://scripts/helix/tissue.gd").new()
+			add_child(tissue)
+		tissue.pose(self)
 
 ## Shows the real worn model for the armor, rig and backpack slots, or nothing for a
 ## slot whose item has no gear model (a plain rig, say).

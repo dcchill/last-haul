@@ -32,7 +32,7 @@ class Yard:
 		Input.action_release(action)
 		await tick(2)
 
-func _yard() -> Yard:
+func _yard(first_person := true) -> Yard:
 	Profile.new_profile()
 	var y := Yard.new()
 	t.add_child(y)
@@ -41,6 +41,8 @@ func _yard() -> Yard:
 	y.add_child(y.car)
 	y.car.position = Vector3(0, 0.05, 0)
 	y.player = Player.new()
+	# aim() uses the eye ray and the original exit checks expect that camera.
+	y.player.start_in_first_person = first_person
 	y.player.setup(Profile.loadout, Profile.character)
 	y.add_child(y.player)
 	y.player.global_position = Vector3(-3, 0.05, 0)
@@ -274,4 +276,24 @@ func test_death_in_the_seat() -> void:
 	p.condition.kill("test")
 	await y.tick(10)
 	t.check(p.dead and p.vehicle == null and y.car.input == null, "a dead driver leaves the controls")
+	_done(y)
+
+func test_helix_boarding_in_chase_view() -> void:
+	var y := await _yard(false)
+	var p := y.player
+	t.check(p.view.third_person,"starts in chase")
+	Profile.adaptations = ["bulwark"]
+	Profile.infection.severity = 45
+	p.helix.setup([{"family":"bulwark"}])
+	t.eq(p.helix.request(0),"","deploy before boarding")
+	await y.tick(17)
+	t.check(p.helix.hands_busy(),"shield raised")
+	p.board(y.car,"driver")
+	await y.tick(3)
+	t.check(p.seated() and not p.helix.hands_busy(),"boarding releases shield")
+	t.check(p.helix.request(0)!="","seated cannot transform")
+	t.check(p.leave_vehicle(),"exit")
+	await y.tick(6)
+	t.check(p.view.third_person and p.view.chase.current and p.body.visible,"chase restored")
+	t.check(p.helix.slots[0].cooldown_t>0,"no cooldown bypass")
 	_done(y)

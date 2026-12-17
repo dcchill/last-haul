@@ -36,6 +36,7 @@ var look: Dictionary = SurvivorLook.default_look()
 ## Who this survivor is and what they have learned: background, traits, skills and perks.
 var character := CharacterProgression.new()
 ## Established HELIX adaptation families (permanent).
+var genome := HelixProgression.fresh()
 var adaptations: Array = []
 ## Pre-raid HELIX loadout: [{family, cap}] per slot. See HelixProgression.
 var helix_loadout: Array = []
@@ -95,6 +96,7 @@ func new_profile() -> void:
 	look = SurvivorLook.default_look()
 	character.reset()
 	_raid_save = {}
+	genome = HelixProgression.fresh()
 	adaptations = []
 	helix_loadout = HelixProgression.empty_loadout()
 	discoveries = []
@@ -152,6 +154,8 @@ func add_discovery(id: String) -> bool:
 	if id in discoveries:
 		return false
 	discoveries.append(id)
+	if id in HelixDB.data().research.Eidolon.record:
+		HelixProgression.award(genome,"record/"+id,2)
 	changed.emit()
 	return true
 
@@ -177,6 +181,7 @@ func begin_raid() -> int:
 func checkpoint_character() -> bool:
 	if not raid_in_progress or _raid_save.is_empty():
 		return false
+	_raid_save["genome"] = genome.duplicate(true)
 	_raid_save["character"] = character.to_dict()
 	_raid_save["tablet"] = tablet.duplicate(true)
 	return _write(_raid_save)
@@ -185,6 +190,11 @@ func checkpoint_character() -> bool:
 ## Loss rule (prototype): death/MIA forfeits everything equipped and carried;
 ## the stash and currency are never at risk.
 func apply_raid_result(result: Dictionary) -> void:
+	if raid_in_progress and result.get("outcome","")=="extracted":
+		genome.instability *= 1.0-HelixDB.num("extraction_relief")
+		genome.crisis = 0.0
+		if int(result.get("helix_successes",0))>0 and int(result.get("value_found",0))>0:
+			HelixProgression.award(genome,"field/"+str(raid_counter),1)
 	raid_in_progress = false
 	_raid_save = {}
 	character.clear_conditions()
@@ -273,23 +283,35 @@ func owned_count(item_id: String) -> int:
 
 # ---------------------------------------------------------------- HELIX adaptations
 
-## Establishes (permanently unlocks) an adaptation family. Returns "" on success.
+## All bunker changes share one durable commit, including legacy callers.
+func mutate(op: String,id: String,expected: String) -> String:
+	if raid_in_progress or coop_pending:
+		return "Bunker only"
+	if op=="slot" and not expected.is_valid_int():
+		return "No such slot"
+	var before := to_dict().duplicate(true)
+	var why := HelixProgression.equip(int(expected),id,self) if op=="slot" else HelixProgression.transact(self,op,id,expected)
+	if why!="":
+		return why
+	if op=="learn" and expected=="0":
+		character.award("establish", {"source":id})
+	if not save():
+		from_dict(before)
+		return "Storage unavailable. Procedure cancelled."
+	changed.emit()
+	return ""
+
 func establish_adaptation(family_id: String) -> String:
-	var why := HelixProgression.establish(HelixProgression.LEGACY.get(family_id, family_id), self)
-	if why == "":
-		save()
-		changed.emit()
-	return why
+	var id: String = HelixProgression.LEGACY.get(family_id,family_id)
+	if id in adaptations:
+		return "Already established."
+	return mutate("learn",id,"0")
 
 func equip_adaptation(slot: int, family_id: String) -> String:
-	var why := HelixProgression.equip(slot, family_id, self)
-	if why == "":
-		changed.emit()
-	return why
+	return mutate("slot",family_id,str(slot))
 
 func set_adaptation_cap(slot: int, cap: int) -> void:
-	HelixProgression.set_cap(slot, cap, self)
-	changed.emit()
+	mutate("limit",str(slot),str(clampi(cap,1,HelixDB.max_tier())))
 
 func has_adaptation(family_id: String) -> bool:
 	return family_id in adaptations
@@ -313,6 +335,7 @@ func to_dict() -> Dictionary:
 		"injuries": injuries.duplicate(),
 		"look": look.duplicate(),
 		"character": character.to_dict(),
+		"genome": genome.duplicate(true),
 		"adaptations": adaptations.duplicate(),
 		"helix_loadout": helix_loadout.duplicate(true),
 		"discoveries": discoveries.duplicate(),
@@ -371,11 +394,12 @@ func from_dict(d: Dictionary) -> void:
 	helix_loadout = HelixProgression.sanitize_loadout(Array(d.get("helix_loadout", [])), adaptations)
 	if not d.has("helix_loadout"):
 		for fid in adaptations:
-			if HelixProgression.slot_of(fid, helix_loadout) < 0:
+			if not HelixDB.is_passive(fid) and HelixProgression.slot_of(fid, helix_loadout) < 0:
 				for e in helix_loadout:
 					if e.family == "":
 						e.family = fid
 						break
+	HelixProgression.restore(self,d)
 	discoveries = Array(d.get("discoveries", []))
 	flags = (d.get("flags", {}) as Dictionary).duplicate(true)
 	# The hub tells the player once what was taken and paid for.

@@ -45,6 +45,7 @@ func test_every_clip_exists() -> void:
 func test_first_person_hands() -> void:
 	var arena := await _arena()
 	var player := arena.player
+	player.view.set_third_person(false)
 	player.weapons._set_weapon("")
 	var hands := preload("res://scripts/player/view_hands.gd").new()
 	player.weapons.viewmodel.add_child(hands)

@@ -207,6 +207,9 @@ def card(key):
         cushion('rubber',(-44,3,0),(4,1,14),.45)
 
 def build(key,d):
+    if key.startswith('salvage_'):
+        import salvage
+        return salvage.build, (key, d['name'])
     # These two fitted models use generated shells. Other imports own their UVs.
     if key in ('helmet_steel','helmet_ballistic'):
         return gear.helmet, (key,)

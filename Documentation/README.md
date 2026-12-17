@@ -4,6 +4,8 @@
 
 The [Drifter production ledger](Drifters/README.md) tracks raid integration, asset provenance, captures, checks and outstanding performance work.
 
+The [HELIX implementation and capture log](HELIX/README.md) covers mutation mechanics, FIELD OS, raid checks and remaining work.
+
 ## Production documents
 
 | Document | Use it for |

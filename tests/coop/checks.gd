@@ -103,6 +103,8 @@ func _ready() -> void:
 	check(Journal.new(Profile.save_path).recover(Profile,true) and Profile.load_save() and Profile.stats.extracts==2,"commit replay")
 	_transfer_checks()
 	var p := Player.new()
+	# Seat assertions below explicitly track the on-foot eye camera.
+	p.start_in_first_person = true
 	p.setup(Profile.loadout)
 	add_child(p)
 	var helper := Player.new()

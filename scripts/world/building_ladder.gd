@@ -4,6 +4,7 @@ extends Node3D
 @export var opening_width := 1.4
 
 func _ready() -> void:
+	add_to_group("helix_anchor")
 	Interactables.add_trigger_box(self,Vector3(opening_width,2,1.4),Vector3(0,1,0.5))
 	Interactables.add_trigger_box(self,Vector3(opening_width,2,2.8),Vector3(0,climb_height+1,-0.7))
 

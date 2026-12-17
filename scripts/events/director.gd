@@ -189,11 +189,13 @@ func observe(dt: float) -> void:
 			if e.id in ["checkpoint","quarantine","recovery","tech_recovery","research","containment"] and e.p.distance_to(player.global_position)<19:
 				restricted = true
 		# Squad risk changes the existing assessment only after visual contact.
-		var symptoms := raid.highest_exposure() if Coop.phase=="active" else Profile.infection
+		var symptoms: Dictionary = player.survivor.infection
 		if near < 18 and Infection.sway_mult(symptoms)>1.35:
 			signal_strength = .52
 		if near < 26 and not Infection.adaptation_dampened(symptoms):
 			signal_strength = maxf(signal_strength,Infection.mod(symptoms,"baseline_c_add")*3)
+		if player.helix.hands_busy() or player.helix.is_active("reinforcement"):
+			signal_strength = 4
 		if player.condition.spasm_warning > 0:
 			signal_strength = 2
 		if restricted:

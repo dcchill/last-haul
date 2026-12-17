@@ -703,8 +703,7 @@ func _player_visibility(p: Player) -> float:
 	elif speed > 4.0:
 		v *= 1.35
 	v *= p.character.mod("visibility_mult")
-	if p.flashlight_on():
-		v *= p.light_detect_mult()
+	v *= p.light_detect_mult()
 	return clampf(v, 0.05, 3.0)
 
 func _player_busy(p: Player) -> bool:

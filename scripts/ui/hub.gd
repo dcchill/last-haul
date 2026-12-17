@@ -384,7 +384,7 @@ func _build_medical() -> void:
 	for s0 in HelixDB.stages():
 		ladder.append("%d%% %s" % [int(s0.min), s0.name])
 	left.add_child(UITheme.wrapped("Stages: " + " · ".join(ladder), UITheme.DIM, 550))
-	for k in [["severity", "Infection level: how far HELIX has rewritten you. Adaptation tiers open at %d/%d/%d%%. Critical at %d%%." % [int(HelixDB.tier_min(1)), int(HelixDB.tier_min(2)), int(HelixDB.tier_min(3)), int(HelixDB.critical_min())], UITheme.DANGER], ["activity", "Activity: how fast the level climbs during raids. Rises with infected contact and with every adaptation you drive.", UITheme.WARN], ["suppression", "Suppression: treatment effect. Slows progression and decays in raids. At %d%% or more, adaptations stay dormant." % int(Infection.suppression_block()), UITheme.MED], ["potential", "Adaptation potential: built by unsuppressed infection. The biolab spends it to establish adaptations.", UITheme.BIO]]:
+	for k in [["severity", "Infection limits expression of learned levels. Each mutation has a minimum. Medical symptoms become critical at %d%%." % int(HelixDB.critical_min()), UITheme.DANGER], ["activity", "Activity: how fast the level climbs during raids. Rises with infected contact and with every adaptation you drive.", UITheme.WARN], ["suppression", "Suppression: treatment effect. Slows progression and decays in raids. At %d%% or more, adaptations stay dormant." % int(Infection.suppression_block()), UITheme.MED], ["potential", "Adaptation potential: built by unsuppressed infection. The biolab spends it to establish adaptations.", UITheme.BIO]]:
 		var h := HBoxContainer.new()
 		var bar := ProgressBar.new()
 		bar.max_value = 100
@@ -433,15 +433,15 @@ func _build_medical() -> void:
 func _build_biolab(right: VBoxContainer) -> void:
 	var inf: Dictionary = Profile.infection
 	var lab := UITheme.section(right, "Biolab: HELIX adaptation", Vector2(590, 0))
-	lab.add_child(UITheme.wrapped("Establishing an adaptation is permanent. Equip up to %d before you deploy." % HelixDB.slots(), UITheme.DIM, 550))
+	lab.add_child(UITheme.wrapped("Equip up to %d active mutations before deployment. Passives use biological capacity." % HelixDB.slots(), UITheme.DIM, 550))
 	var tier_now := Infection.tier(inf)
 	var lvl_txt := "HELIX %d%%: " % int(Infection.level(inf))
 	if tier_now <= 0:
-		lvl_txt += "dormant. Tier I opens at %d%%." % int(HelixDB.tier_min(1))
+		lvl_txt += "check individual expression thresholds."
 	elif tier_now < HelixDB.max_tier():
-		lvl_txt += "Tier %s available. Tier %s at %d%%." % [HelixController._roman(tier_now), HelixController._roman(tier_now + 1), int(HelixDB.tier_min(tier_now + 1))]
+		lvl_txt += "Expression ceiling %s. Tier %s at %d%%." % [HelixController._roman(tier_now), HelixController._roman(tier_now + 1), int(HelixDB.tier_min(tier_now + 1))]
 	else:
-		lvl_txt += "Tier %s available. Critical at %d%%." % [HelixController._roman(tier_now), int(HelixDB.critical_min())]
+		lvl_txt += "Expression ceiling %s. Critical at %d%%." % [HelixController._roman(tier_now), int(HelixDB.critical_min())]
 	if Infection.adaptation_dampened(inf):
 		lvl_txt += " Suppressed (%d%%): adaptations dormant." % int(inf.suppression)
 	lab.add_child(UITheme.wrapped(lvl_txt, UITheme.BIO if tier_now > 0 and not Infection.adaptation_dampened(inf) else UITheme.DIM, 550))
@@ -459,23 +459,9 @@ func open_helix() -> Control:
 	if is_instance_valid(helix_screen):
 		return helix_screen
 	helix_screen = HelixScreen.new()
-	helix_screen.establish = _establish
-	helix_screen.changed.connect(_rebuild_tabs)
-	helix_screen.closed.connect(_rebuild_tabs)
+	helix_screen.closed.connect(refresh)
 	add_child(helix_screen)
 	return helix_screen
-
-func _establish(fid: String) -> String:
-	var why := Profile.establish_adaptation(fid)
-	if why == "":
-		Sfx.ui("ui_buy")
-		_say("Adaptation established: %s" % HelixDB.family_name(fid), "good")
-		Profile.character.award("establish", {"source": fid})
-	else:
-		_say(why)
-	_rebuild_tabs()
-	inv_panel.rebuild()
-	return why
 
 ## For someone who can read the numbers. Information only.
 func _build_helix_readout(right: VBoxContainer) -> void:
@@ -523,6 +509,9 @@ func _service(svc: Dictionary) -> void:
 		_say("Not enough scrip")
 		return
 	Infection.apply_treatment(Profile.infection, svc.effect)
+	if svc.effect.get("suppression",0)>0:
+		Profile.genome.instability=maxf(0,Profile.genome.instability-30)
+		Profile.genome.crisis=0.0
 	Sfx.ui("ui_buy")
 	_say("%s complete" % svc.name, "good")
 	Profile.save()
@@ -551,6 +540,9 @@ func _use_in_hub(s: ItemStack) -> void:
 	elif d.has("treatment"):
 		var dose := ItemThermal.scaled_treatment(d.treatment, s.potency)
 		Infection.apply_treatment(Profile.infection, dose)
+		if dose.get("suppression",0)>0:
+			Profile.genome.instability=maxf(0,Profile.genome.instability-30)
+			Profile.genome.crisis=0.0
 		if float(dose.get("heal", 0)) > 0:
 			Profile.health = minf(Profile.max_health(), Profile.health + float(dose.heal))
 		_say("%s administered" % ItemDB.display_name(s.id), "good")
@@ -658,18 +650,21 @@ func _build_ops() -> void:
 	if Profile.health < 60:
 		warnings.append(["Deploying wounded (%d health)." % int(Profile.health), UITheme.WARN])
 	var inf: Dictionary = Profile.infection
-	var equipped := Profile.equipped_adaptations()
+	var equipped := HelixProgression.equipped(Profile)
 	if not equipped.is_empty():
 		if Infection.adaptation_dampened(inf):
 			warnings.append(["Suppression is %d%%. Equipped adaptations stay dormant until it falls below %d%% (it decays during the raid)." % [int(inf.suppression), int(Infection.suppression_block())], UITheme.MED])
-		elif Infection.tier(inf) <= 0:
-			warnings.append(["HELIX is at %d%%, below Tier I (%d%%). Equipped adaptations will be dormant until the infection rises." % [int(Infection.level(inf)), int(HelixDB.tier_min(1))], UITheme.MED])
+		else:
+			for id in equipped:
+				var minimum := float(HelixDB.family(id).minimum)
+				if Infection.level(inf)<minimum:
+					warnings.append(["%s dormant below %d%% infection." % [HelixDB.family_name(id),int(minimum)], UITheme.MED])
 	elif not Profile.adaptations.is_empty():
 		warnings.append(["You have established adaptations but none equipped (Medical & Biolab tab).", UITheme.WARN])
 	if Infection.is_critical(inf):
 		warnings.append(["HELIX is CRITICAL (%d%%): spasms, poor stamina recovery, half-strength healing, and each new spike hits harder. Consider stabilization." % int(Infection.level(inf)), UITheme.DANGER])
 	elif Infection.level(inf) >= HelixDB.critical_min() - 12.0:
-		warnings.append(["HELIX is %d%%, close to critical (%d%%). A couple of Tier III activations will tip you over." % [int(Infection.level(inf)), int(HelixDB.critical_min())], UITheme.WARN])
+		warnings.append(["HELIX is %d%%, close to critical (%d%%). Activation raises infection." % [int(Infection.level(inf)), int(HelixDB.critical_min())], UITheme.WARN])
 	if warnings.is_empty():
 		ops.add_child(UITheme.label("✓ Loadout ready.", 14, UITheme.GOOD))
 	for w2 in warnings:

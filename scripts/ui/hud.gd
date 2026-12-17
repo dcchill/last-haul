@@ -705,7 +705,7 @@ func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 		var state:Dictionary=hx.slots[j]
 		if state.family!="" and (state.active_t>0 or state.cooldown_t>0):
 			any=true
-	if not any and _deny_t<=0 and hx.afters.is_empty():
+	if not any and _deny_t<=0 and hx.afters.is_empty() and hx.feedback<=0 and hx.genome().instability<80:
 		return
 	var n := hx.slot_count()
 	var gap := 8.0
@@ -713,6 +713,8 @@ func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 	var sh := 84.0
 	var x0 := (372.0 + vs.x - 352.0) * 0.5 - (n * sw + (n - 1) * gap) * 0.5
 	var y0 := vs.y - sh - 12.0
+	if hx.genome().crisis>0:
+		_txt(Vector2(x0,y0-28),"IS   /   %.1f s"%hx.genome().crisis,16,UITheme.DANGER,HORIZONTAL_ALIGNMENT_CENTER,n*(sw+gap))
 	var inf: Dictionary = Profile.infection
 	for i in n:
 		var st: Dictionary = hx.status(i)
@@ -737,6 +739,11 @@ func _draw_helix_slots(vs: Vector2, p: Player) -> void:
 		if dampened and not st.active:
 			tint = Color(UITheme.MED.r, UITheme.MED.g, UITheme.MED.b, 0.5)
 		var tex: Texture2D = HelixIcons.icon(st.family)
+		if tex==null:
+			var initials := ""
+			for word in st.name.split(" "):
+				initials += word.left(2).to_upper()
+			_txt(r.position+Vector2(0,45),initials,15,tint,HORIZONTAL_ALIGNMENT_CENTER,sw)
 		if tex != null:
 			draw.draw_texture_rect(tex, Rect2(r.position + Vector2(8, 14), Vector2(48, 48)), false, tint)
 		var left := float(st.active_left if st.active else st.cooldown_left)

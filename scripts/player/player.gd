@@ -244,7 +244,16 @@ const HAND_LAMP_DETECT := 1.5
 var _light_detect := HAND_LAMP_DETECT
 
 func light_detect_mult() -> float:
-	return _light_detect if flashlight_on() else 1.0
+	if flashlight_on():
+		return _light_detect
+	var conceal := helix.mod("concealment") if helix else 0.0
+	if conceal<=0:
+		return 1.0
+	var exposed := 1.0
+	for slot in ["armor","helmet","face","gloves"]:
+		if loadout.slots.get(slot):
+			exposed *= .65
+	return 1.0-conceal*exposed*(1.0 if low_light() else .45)
 
 ## Energy and distance falloff of the hand lamp. The falloff is gentle enough to show a
 ## threat at 10 m (art direction Phase 2, V5). A weapon light shares the falloff.
@@ -342,10 +351,10 @@ func burden() -> float:
 
 ## Carry thresholds; HELIX Overdrive can raise both temporarily.
 func carry_comfort() -> float:
-	return CARRY_COMFORT + helix.mod("carry_bonus") + character.mod("carry_comfort_add")
+	return CARRY_COMFORT * helix.mod("carry_mult") + helix.mod("carry_bonus") + character.mod("carry_comfort_add")
 
 func carry_limit() -> float:
-	return CARRY_LIMIT + helix.mod("carry_bonus") + character.mod("carry_limit_add")
+	return CARRY_LIMIT * helix.mod("carry_mult") + helix.mod("carry_bonus") + character.mod("carry_limit_add")
 
 ## 0 at comfortable weight, 1 at the carry limit, >1 overloaded.
 func load_factor() -> float:
@@ -719,7 +728,7 @@ func _ignition(dt: float) -> void:
 		if not Input.is_action_pressed("vehicle_ignition"):
 			_cancel_hold()
 			return
-		hold_progress += dt
+		hold_progress += dt * helix.mod("interaction_mult")
 		if hold_progress >= hold_time:
 			finish_bypass()
 		return
@@ -1051,6 +1060,9 @@ func _noclip_move(dt: float) -> void:
 	_update_interaction(dt, can_act)
 
 func _spend_stamina(n: float) -> void:
+	n *= helix.mod("consumption_mult")
+	if n<=0:
+		return
 	stamina = maxf(0.0, stamina - n)
 	_stamina_delay = 1.1 * character.mod("stamina_delay_mult")
 	if stamina <= 0.0:
@@ -1135,6 +1147,10 @@ func _update_eyes(dt: float) -> void:
 	var blur := character.flag("far_blur") and weapons.scope_overlay() <= 0.0
 	var inventory_blur: bool = spatial_inventory and not Game.settings.ui_reduce_motion
 	var gain := maxf(1.0, character.mod("dark_exposure")) if low_light() else 1.0
+	if low_light():
+		gain *= helix.mod("dark_mult")
+	elif helix.is_active("nocturnal_adaptation") and not Game.settings.ui_reduce_motion:
+		gain = 1.14
 	if _eyes == null:
 		if not blur and not inventory_blur and gain <= 1.0:
 			return
@@ -1216,7 +1232,7 @@ func _update_interaction(dt: float, can_act: bool) -> void:
 		if not Input.is_action_pressed("interact") or focus != hold_target or not is_instance_valid(hold_target):
 			_cancel_hold()
 		else:
-			hold_progress += dt
+			hold_progress += dt * helix.mod("interaction_mult")
 			if hold_target.has_method("on_hold_tick"):
 				hold_target.on_hold_tick(self, dt)
 			if hold_progress >= hold_time:
@@ -1254,12 +1270,13 @@ func _add_ballistic_hitbox(zone: String, shape: Shape3D, parent: Node3D, offset:
 	_ballistic_hitboxes.append(hb)
 
 func hearing_mult() -> float:
-	return character.mod("hearing_range_mult")
+	return character.mod("hearing_range_mult") * helix.mod("hearing_mult")
 
 func on_death() -> void:
 	if dead:
 		return
 	dead = true
+	helix.end_all()
 	visor.shutdown(camera)
 	weapons.set_process(false)
 	view.set_third_person(false)

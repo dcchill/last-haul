@@ -480,7 +480,7 @@ func _pose_view_arms() -> void:
 	arms.visible = not player.carrying_bulky() and not player.traversing() and not _lowered_for_item
 	if not arms.visible:
 		return
-	if model == null:
+	if model == null or player.helix.hands_busy():
 		arms.empty(player.body)
 	elif model.visible:
 		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12,
@@ -623,7 +623,7 @@ func _process(dt: float) -> void:
 	if can_act and Coop.authority():
 		_handle_input(dt)
 		# A burst finishes on its own once started, as long as nothing interrupts it.
-		if _burst_left > 0 and stack != null and state == "idle" and _fire_cd <= 0.0 and not player.sprinting and not player.carrying_bulky() and not player.traversing():
+		if _burst_left > 0 and stack != null and state == "idle" and _fire_cd <= 0.0 and not player.sprinting and not player.carrying_bulky() and not (player.traversing() or player.helix.hands_busy()):
 			_try_fire()
 	elif can_act and player.view.third_person:
 		# Client camera only. Firing, ammo and hits still run on the host.
@@ -663,6 +663,9 @@ func _handle_states(dt: float) -> void:
 			_process_inspect()
 
 func _handle_input(dt: float) -> void:
+	if player.helix.hands_busy():
+		_update_aim(dt)
+		return
 	if Input.is_action_just_pressed("weapon_primary"):
 		request_slot("primary")
 	elif Input.is_action_just_pressed("weapon_secondary"):
@@ -693,7 +696,7 @@ func _handle_input(dt: float) -> void:
 	_handle_devices(aim)
 
 func _update_aim(dt: float) -> bool:
-	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or player.traversing()
+	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or (player.traversing() or player.helix.hands_busy())
 	_stage_input(Input.is_action_pressed("aim") and not blocked and (state in ["idle","pumping"] or (state == "reloading" and _shell_loading)))
 	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult") * float(_eframe.ads_time))
 	ads_t = move_toward(ads_t, float(aim_held), dt * ads_speed)
@@ -744,6 +747,7 @@ func _drop_carry() -> void:
 # ------------------------------------------------------------------ fire
 
 func _try_fire() -> void:
+	if player.helix.hands_busy(): return
 	if state == "inspecting":
 		state = "idle"
 	if state == "reloading" and _shell_loading and stack.rounds > 0:
@@ -808,6 +812,8 @@ func _start_clear() -> void:
 	]
 
 func _fire() -> void:
+	if player.helix.hands_busy(): return
+	player.helix.hostility = 12.0
 	var a := ammo_def()
 	if wdef.has("damage"):
 		# The weapon's own base damage, scaled onto whatever round is loaded.
@@ -1116,6 +1122,8 @@ func _impulse(pos_v: Vector3, rot_v: Vector3) -> void:
 # ------------------------------------------------------------------ reload
 
 func start_reload() -> void:
+	if player and player.helix and player.helix.hands_busy():
+		return
 	if state == "inspecting":
 		state = "idle"
 	if stack == null or state != "idle":
@@ -1336,7 +1344,7 @@ func _animate(dt: float) -> void:
 	var move_amt := clampf(hv / Player.SPRINT, 0.0, 1.0)
 	var grounded := player.is_on_floor()
 	_sprint_w = move_toward(_sprint_w, 1.0 if player.sprinting else 0.0, dt * 4.5)
-	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item() or player.swimming()) else 0.0, dt * 4.0)
+	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item() or player.swimming() or player.helix.hands_busy()) else 0.0, dt * 4.0)
 	var bob_amp := move_amt * (1.0 - e * 0.85) * (1.0 + _sprint_w * 0.9) * (1.0 if grounded else 0.2)
 	if _ak:
 		bob_amp = 0.0
@@ -1475,7 +1483,7 @@ func _sync_scope_environment() -> void:
 func _update_laser() -> void:
 	if model == null or not device_on or _side_device().get("laser", "") != "visible":
 		return
-	if ads_t >= 0.6 or player.ui_open or player.sprinting or player.carrying_bulky() or player.traversing():
+	if ads_t >= 0.6 or player.ui_open or player.sprinting or player.carrying_bulky() or (player.traversing() or player.helix.hands_busy()):
 		return
 	var marker := model.get_node_or_null("Laser") as Marker3D
 	if marker == null:

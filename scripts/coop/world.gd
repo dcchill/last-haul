@@ -578,13 +578,13 @@ func _advance() -> void:
 
 func _actions(slot: String, p: Player, flags: int) -> void:
 	var w := p.weapons
-	w.aim_held = flags&64 and w.stack and w.can_aim() and not p.traversing() and not p.carrying_bulky()
+	w.aim_held = flags&64 and w.stack and w.can_aim() and not p.helix.hands_busy() and not p.traversing() and not p.carrying_bulky()
 	w.ads_t = move_toward(w.ads_t,float(w.aim_held),PERIOD*5.0)
 	if not flags&16:
 		w._semi_ready = true
-	elif w.stack and not p.sprinting and not p.traversing() and not p.carrying_bulky() and not p.condition.using_item():
+	elif w.stack and not p.helix.hands_busy() and not p.sprinting and not p.traversing() and not p.carrying_bulky() and not p.condition.using_item():
 		w._try_fire()
-	if flags&32 and w.stack and w.state == "idle":
+	if flags&32 and w.stack and not p.helix.hands_busy() and w.state == "idle":
 		w.start_reload()
 		if w.state=="reloading":
 			items.dirty[slot] = true
@@ -631,12 +631,18 @@ func _vitals(slot: String, p: Player) -> void:
 	var s = p.survivor
 	var slots := []
 	for e in p.helix.slots:
-		slots.append([e.tier,roundi(e.active_t*10),roundi(e.cooldown_t*10)])
+		slots.append([e.tier,roundi((scene.elapsed+e.active_t)*100) if e.active_t>0 else 0,roundi((scene.elapsed+e.cooldown_t)*100) if e.cooldown_t>0 else 0,e.get("serial",0),e.get("shield",0),e.cooldown])
 	Coop.send_to(slot,{"op":"vitals","raid":Coop.raid_id,"time":scene.elapsed,"climate":scene.thermal.sim_time,
 		"body":[s.energy,s.hydration,p.condition.oxygen,p.condition.bleeding,p.thermal.body.core_c,p.thermal.wetness,p.stamina],
-		"injuries":s.injuries,"infection":s.infection,"slots":slots,"slow":budget.overloaded},2)
+		"injuries":s.injuries,"infection":s.infection,"slots":slots,"fatigue":p.helix.afters.map(func(a): return [a.family,a.t]),"strain":[s.genome.instability,s.genome.crisis,p.helix.last_stand_used],"slow":budget.overloaded},2)
 
 func _receive_vitals(p: Player, msg: Dictionary) -> void:
+	if msg.time < p.get_meta("last_vitals",-1.0):
+		return
+	p.set_meta("last_vitals",msg.time)
+	Profile.genome.instability = msg.strain[0]
+	Profile.genome.crisis = msg.strain[1]
+	p.helix.last_stand_used = msg.strain[2]
 	if absf(scene.elapsed-msg.time)>0.4:
 		scene.elapsed = msg.time
 	if absf(scene.thermal.sim_time-msg.climate)>0.5:
@@ -657,12 +663,25 @@ func _receive_vitals(p: Player, msg: Dictionary) -> void:
 		var e: Dictionary = p.helix.slots[i]
 		var row: Array = msg.slots[i]
 		e.tier = int(row[0])
-		e.active_t = row[1]*0.1
-		e.cooldown_t = row[2]*0.1
+		if e.active_t>0 and row[1]==0: p.helix.Pulse.play(p,e.family,true)
+		e.active_t = maxf(0,row[1]*.01-msg.time)
+		e.cooldown_t = maxf(0,row[2]*.01-msg.time)
 		if e.tier>0:
-			e.def = HelixDB.tier_def(e.family,e.tier)
-			e.cooldown = e.def.get("cooldown",0.0)
+			if row[3]!=e.get("serial",0) and e.active_t>0:
+				Sfx.play("helix_surge",-6,.05)
+				p.helix.Pulse.play(p,e.family)
+			e.serial = row[3]
+			e.shield = row[4]
+			e.def = p.helix.definition(e.family,e.tier)
+			e.cooldown = row[5]
 			e.duration = e.def.get("duration",0.0)
+	p.helix.afters.clear()
+	for pair in msg.get("fatigue",[]):
+		var i := HelixProgression.slot_of(pair[0],p.helix.slots)
+		if i<0: continue
+		var after: Dictionary = p.helix.slots[i].def.get("after",{})
+		if not after.is_empty():
+			p.helix.afters.append({"family":pair[0],"t":pair[1],"label":after.label,"duration":after.duration,"effects":after.effects})
 	p.helix._rebuild()
 
 func _broadcast() -> void:
@@ -681,7 +700,7 @@ func _broadcast() -> void:
 			roundi(p.head.position.y*100),p.sprinting,roundi(p.bleed_left),gps,p.evacuating,p.evacuated,roundi(p.rescue_scale*100),
 			int(p.condition.accepts_aid)+2*int(p.condition.treating),
 			roundi(wrapf(p.dpm.state.body_yaw,-PI,PI)*1000),roundi(p.weapons.ads_t*255),
-			p.search_posture,p.orbiting(),roundi(p.body.phase()*255),p.dpm.state.travel_facing]
+			p.search_posture,p.orbiting(),roundi(p.body.phase()*255),p.dpm.state.travel_facing,p.helix.visual_state(scene.elapsed if raid else 0)]
 		if tick % 30 == 1:
 			appearance[slot] = Presentation.visible_gear(p)
 	history[tick] = frame
@@ -715,7 +734,7 @@ func _broadcast() -> void:
 			relevance.send(slot,actors[views[slot]],tick)
 		if raid and tick%6==0 and Coop.roster[slot].state in PLAYING:
 			_vitals(slot,p)
-		Coop.send_to(slot,{"op":"frame","raid":Coop.raid_id,"tick":tick,"base":base,"data":delta,
+		Coop.send_to(slot,{"op":"frame","raid":Coop.raid_id,"age":scene.elapsed if raid else 0.0,"tick":tick,"base":base,"data":delta,
 			"appearance":appearance,"hp":p.survivor.health,"ammo":p.weapons.stack.rounds if p.weapons.stack else -1},1)
 
 func _receive_frame(msg: Dictionary) -> void:
@@ -783,6 +802,8 @@ func _receive_frame(msg: Dictionary) -> void:
 			p.search_posture = int(a[19])
 			p.replica_orbit = a[20]
 			p.dpm.state.travel_facing = a[22]
+			if a.size()>23:
+				p.helix.receive_visual(a[23],msg.get("age",0.0))
 			var phase_error := wrapf(a[21]/255.0 - p.body.phase(),-.5,.5)
 			if absf(phase_error) > .05:
 				p.body.anim.phase = fposmod(p.body.phase()+phase_error*.35,1.0)
@@ -867,7 +888,7 @@ func _resolve(slot: String, outcome: String, where: String, grant := {}) -> void
 	else:
 		result = {"outcome":outcome,"extract_name":where,"duration":scene.elapsed,"conditions":scene.conditions,
 			"growth":Manifest.growth(p.survivor),"learned":p.character.ledger.get("gained",{}).duplicate(),
-			"helix_activations":p.helix.activations,"damage_taken":p.condition.damage_taken,
+			"helix_activations":p.helix.activations,"helix_successes":p.helix.successes.size(),"damage_taken":p.condition.damage_taken,
 			"death_cause":p.get_meta("death_cause",""),"health_before":Coop.plans[slot].health,
 			"infection_before":Coop.plans[slot].infection.duplicate(),
 			"kills":p.get_meta("personal_kills",{}).duplicate(),"field_entries":p.get_meta("field_entries",{}).duplicate(),

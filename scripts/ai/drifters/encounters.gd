@@ -120,6 +120,7 @@ func see(g: Pop.Horde) -> void:
 		var diff := actor.global_position-p.pos[i]
 		var reach: float = float(cfg.sight)*(.32 if g.mode==Pop.Mode.DORMANT else 1)
 		if actor is Player:
+			reach *= actor.light_detect_mult()*actor.helix.recognition(diff.length(),"drifter",g.target==actor.get_instance_id() and g.confidence>.4)
 			reach *= actor.character.mod("visibility_mult")*(.65 if actor.crouching else 1.0)
 		var d := diff.length()
 		if d>reach or (d>3 and diff.normalized().dot(fwd)<.28 and g.confidence<.4):
