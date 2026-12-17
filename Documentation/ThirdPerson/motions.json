@@ -1,0 +1,391 @@
+{
+  "skeleton": "PlayerAnimator / buzzcut A pose, metres, +Z before runtime flip",
+  "sources": {
+    "UAL1": {
+      "path": "AnimationLibrary_Godot_Standard.gltf",
+      "pack": "Quaternius Universal Animation Library Standard",
+      "license": "CC0-1.0",
+      "action": "Fixing_Kneeling / Interact"
+    },
+    "survivor": {
+      "path": "assets\\survivor\\anim\\survivor_clips.glb",
+      "license": "assets/survivor/anim/LICENSE.txt",
+      "provenance": "data/player_clips.json"
+    }
+  },
+  "files": {
+    "AnimationLibrary_Godot_Standard.gltf": "0ff075c7ad6855c5c2c37a171592ee8f0d6ab2f58259e2be77a9b63dd8027765",
+    "AnimationLibrary_Godot_Standard.bin": "6e65377d81558333c4093dbb144a48fd19019343d82b1a3a7992a98ec0e0543c",
+    "buzzcut.glb": "33cfa992fc4e91a7d8b9d06a5d5792fe970a472acfb1a863438ea82f2d9bcf6e",
+    "survivor_clips.glb": "1316dc3c062576b350944730dd199ae29de478882e458ae13659524bf61ea268"
+  },
+  "fps": 60,
+  "motion": "in place",
+  "events": "presentation only",
+  "clips": {
+    "search_low": {
+      "source": "UAL1 Fixing_Kneeling",
+      "license": "CC0-1.0",
+      "edits": "Retarget frames 68-242, limit pack pitch, solve arms and boots, fit supporting knee, close seam",
+      "duration": 2.9,
+      "stride": 0,
+      "loop": true,
+      "validation": "candidate, review required"
+    },
+    "search_high": {
+      "source": "UAL1 Interact",
+      "license": "CC0-1.0",
+      "edits": "Retarget standing reach and correct ground and seam",
+      "duration": 2.0,
+      "stride": 0,
+      "loop": true,
+      "validation": "candidate, review required"
+    },
+    "stand_walk": {
+      "source": "survivor_clips.glb / stand_walk",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_brisk": {
+      "source": "survivor_clips.glb / stand_brisk",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_run": {
+      "source": "survivor_clips.glb / stand_run",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_back_walk": {
+      "source": "survivor_clips.glb / stand_back_walk",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_back_run": {
+      "source": "survivor_clips.glb / stand_back_run",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_left_walk": {
+      "source": "survivor_clips.glb / stand_left_walk",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_right_walk": {
+      "source": "survivor_clips.glb / stand_right_walk",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_left_run": {
+      "source": "survivor_clips.glb / stand_left_run",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_right_run": {
+      "source": "survivor_clips.glb / stand_right_run",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "crouch_fwd": {
+      "source": "survivor_clips.glb / crouch_fwd",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "crouch_back": {
+      "source": "survivor_clips.glb / crouch_back",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "crouch_left": {
+      "source": "survivor_clips.glb / crouch_left",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "crouch_right": {
+      "source": "survivor_clips.glb / crouch_right",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "limp_l_walk": {
+      "source": "survivor_clips.glb / limp_l_walk",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "limp_l_run": {
+      "source": "survivor_clips.glb / limp_l_run",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "limp_r_walk": {
+      "source": "survivor_clips.glb / limp_r_walk",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "limp_r_run": {
+      "source": "survivor_clips.glb / limp_r_run",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_sprint": {
+      "source": "survivor_clips.glb / stand_sprint",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": [
+        0,
+        0.5
+      ]
+    },
+    "stand_idle": {
+      "source": "survivor_clips.glb / stand_idle",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 7.983333333333333,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": []
+    },
+    "stand_still": {
+      "source": "survivor_clips.glb / stand_still",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": []
+    },
+    "crouch_idle": {
+      "source": "survivor_clips.glb / crouch_idle",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 2.9166666666666665,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": []
+    },
+    "crouch_still": {
+      "source": "survivor_clips.glb / crouch_still",
+      "license": "survivor",
+      "edits": "Correct thigh and shin roll in place",
+      "duration": 1.0,
+      "stride": "data/player_clips.json",
+      "loop": true,
+      "validation": "candidate, review required",
+      "phase": []
+    },
+    "start": {
+      "source": "stand_idle + stand_walk",
+      "license": "survivor",
+      "edits": "Blend the measured half-cycle to or from rest",
+      "duration": 0.3,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    },
+    "stop": {
+      "source": "stand_idle + stand_walk",
+      "license": "survivor",
+      "edits": "Blend the measured half-cycle to or from rest",
+      "duration": 0.3,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    },
+    "pivot_l45": {
+      "source": "stand_left_walk",
+      "license": "survivor",
+      "edits": "Shorten lateral support, lower hips and solve leg chains, phase 0 to 0.5",
+      "duration": 0.2,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    },
+    "pivot_l90": {
+      "source": "stand_left_walk",
+      "license": "survivor",
+      "edits": "Shorten lateral support, lower hips and solve leg chains, phase 0 to 0.5",
+      "duration": 0.26666666666666666,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    },
+    "pivot_l180": {
+      "source": "stand_left_walk",
+      "license": "survivor",
+      "edits": "Shorten lateral support, lower hips and solve leg chains, phase 0 to 1",
+      "duration": 0.4,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    },
+    "pivot_r45": {
+      "source": "stand_right_walk",
+      "license": "survivor",
+      "edits": "Shorten lateral support, lower hips and solve leg chains, phase 0 to 0.5",
+      "duration": 0.2,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    },
+    "pivot_r90": {
+      "source": "stand_right_walk",
+      "license": "survivor",
+      "edits": "Shorten lateral support, lower hips and solve leg chains, phase 0 to 0.5",
+      "duration": 0.26666666666666666,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    },
+    "pivot_r180": {
+      "source": "stand_right_walk",
+      "license": "survivor",
+      "edits": "Shorten lateral support, lower hips and solve leg chains, phase 0 to 1",
+      "duration": 0.4,
+      "stride": 0,
+      "loop": false,
+      "validation": "candidate, review required"
+    }
+  }
+}

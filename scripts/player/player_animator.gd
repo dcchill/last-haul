@@ -74,6 +74,8 @@ var _rest_inv: Array[Quaternion] = []
 var _idle_t := 0.0
 var _vel := Vector2.ZERO
 var _length := {}
+var _gait_nodes: Array[AnimationNodeAnimation] = []
+var _travel := false
 static var _table: Dictionary = {}
 # The pose at the last switch of clip, fading out over `_fade` seconds.
 var _fade := 0.2
@@ -92,6 +94,7 @@ func _init() -> void:
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		mi.queue_free()
 	_player.active = false
+	_player.add_animation_library("travel", preload("res://assets/survivor/anim/travel.res"))
 	for clip in _player.get_animation_list():
 		_length[clip] = _player.get_animation(clip).length
 	for b in BONES:
@@ -206,7 +209,17 @@ func _track_root() -> String:
 func _clip(clip: String) -> AnimationNodeAnimation:
 	var n := AnimationNodeAnimation.new()
 	n.animation = clip
+	if _length.has("travel/" + clip):
+		_gait_nodes.append(n)
 	return n
+
+func use_travel_gaits(enabled: bool) -> void:
+	if enabled == _travel:
+		return
+	_travel = enabled
+	for node in _gait_nodes:
+		var name := String(node.animation).get_file()
+		node.animation = "travel/" + name if enabled else name
 
 func _space(points: Dictionary, centre: String) -> AnimationNodeBlendSpace2D:
 	var n := AnimationNodeBlendSpace2D.new()

@@ -376,6 +376,8 @@ func test_seats() -> void:
 	await r.tick(0.3)
 	var m := r.a.mass
 	t.check(p.board_aircraft(r.a, "pilot"), "boards the pilot's seat")
+	t.check(p.aircraft_view.third_person, "first flight starts in chase view")
+	p.aircraft_view.toggle()
 	t.check(p.piloting(), "the pilot flies")
 	t.check(r.a.pilot_input != null, "controls are live")
 	t.check(is_equal_approx(r.a.mass - m, Aircraft.OCCUPANT_KG), "an occupant adds weight")
@@ -387,6 +389,7 @@ func test_seats() -> void:
 	var flat := Vector2(p.global_position.x, p.global_position.z).distance_to(Vector2(r.a.global_position.x, r.a.global_position.z))
 	t.check(flat > 1.0 and flat < 4.0, "steps out beside the cabin (%.2f m)" % flat)
 	p.board_aircraft(r.a, "pilot")
+	t.check(not p.aircraft_view.third_person, "boarding again remembers cockpit view")
 	r.a.global_position.y += 8.0
 	r.a.linear_velocity = Vector3.ZERO
 	r.a.flight.engine_on = true

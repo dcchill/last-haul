@@ -198,6 +198,14 @@ func _storage_checks(local: Player, remote: Player) -> void:
 	check(not storage.transfer("1",local,store) and locker.grid.is_empty(),"distant deposit blocked")
 	locker.position = Vector3.ZERO
 	check(storage.transfer("1",local,store) and locker.grid.count_of("med_bandage")+local.loadout.count_item("med_bandage")==before+2,"deposit conserves stack")
+	var ammo := ItemStack.create("ammo_45", 4)
+	locker.grid.place(ammo, Vector2i(1, 0), false)
+	locker.grid.place(ItemStack.create("ammo_45", 7), Vector2i(2, 0), false)
+	storage.publish("1")
+	var take := {"session":1, "rev":storage.sessions["1"].rev, "command":"take", "handle":ammo.uid, "matching":true}
+	var rounds := local.loadout.count_item("ammo_45")
+	check(storage.transfer("1", local, take) and locker.grid.count_of("ammo_45") == 0 and local.loadout.count_item("ammo_45") == rounds + 11, "host resolves matching stacks from the clicked handle")
+	check(not storage.transfer("1", local, take) and locker.grid.count_of("med_bandage") > 0, "bulk move rejects replay and leaves other loot alone")
 	locker.free()
 
 func _seat_checks(local: Player, remote: Player) -> void:

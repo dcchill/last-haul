@@ -2,6 +2,49 @@ extends RefCounted
 
 var t
 
+func test_quick_transfer_limits() -> void:
+	var src := InvGrid.new(4, 2)
+	var dst := InvGrid.new(1, 1)
+	var ammo := ItemStack.create("ammo_45", 19)
+	src.place(ammo, Vector2i(3, 1), true)
+	dst.add_auto(ItemStack.create("ammo_45", 57))
+	t.check(src.transfer_to(ammo, dst), "a partial merge counts as a transfer")
+	t.eq([dst.count_of(ammo.id), ammo.count], [60, 16], "only what fits moves")
+	t.check(not src.transfer_to(ammo, dst), "full destination rejects another move")
+	t.eq(src.find_entry(ammo), {"stack":ammo, "pos":Vector2i(3, 1), "rot":true}, "remainder keeps its original cells")
+	t.check(not dst.split_half(dst.stacks()[0]) and dst.count_of(ammo.id) == 60, "split in a full grid loses nothing")
+	t.check(src.split_half(ammo) and src.entries.size() == 2 and ammo.count == 8, "split leaves two separate stacks")
+	dst.clear()
+	dst.max_weight = 0.01
+	t.check(not src.transfer_to(ammo, dst) and src.count_of(ammo.id) == 16, "cargo weight limit leaves source intact")
+
+func test_quick_equipment_and_range() -> void:
+	var panel := InventoryPanel.new()
+	t.add_child(panel)
+	var kit := Loadout.new()
+	var vest := ItemStack.create("armor_soft")
+	kit.equip("backpack", ItemStack.create("bag_frame"))
+	var bag: InvGrid = kit.slots.backpack.contents
+	bag.add_auto(vest)
+	panel.setup(kit, "raid")
+	var view: GridView = panel._views.filter(func(v): return v is GridView and v.grid == bag)[0]
+	var slot: SlotView = panel._views.filter(func(v): return v is SlotView and v.slot == "armor")[0]
+	panel.quick_move(vest, view)
+	t.check(kit.slots.armor == vest and not bag.contains(vest), "quick click equips without external storage")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.shift_pressed = true
+	click.pressed = true
+	slot._gui_input(click)
+	t.check(kit.slots.armor == null and bag.contains(vest), "Shift-click on equipment stows it")
+	var storage := InvGrid.new(8, 8)
+	panel.set_other(storage, "Locker")
+	view = panel._views.filter(func(v): return v is GridView and v.grid == bag)[0]
+	panel.valid_target = func(): return false
+	panel.quick_move(vest, view)
+	t.check(bag.contains(vest) and storage.is_empty(), "lost reach prevents quick transfers")
+	panel.queue_free()
+
 func test_nested_storage_tabs() -> void:
 	var panel := InventoryPanel.new()
 	t.add_child(panel)

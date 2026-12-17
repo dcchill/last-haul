@@ -123,6 +123,11 @@ func test_in_and_out_repeatedly() -> void:
 		t.check(p.collider.disabled and not p.body.visible and y.car.input != null, "pass %d: seated state" % i)
 		await y.tick(5)
 		t.check(p.vehicle_view.camera.current, "pass %d: seat camera is live" % i)
+		if i == 0:
+			t.check(p.vehicle_view.third_person, "first drive starts in chase view")
+			t.check(p.vehicle_view.camera.global_position.distance_to(y.car.global_position) > 4.0, "camera starts behind the car")
+			await y.press("view_toggle")
+		t.check(not p.vehicle_view.third_person, "pass %d: remembers the driver's view" % i)
 		t.check(p.vehicle_view.camera.global_position.distance_to(y.car.global_transform * y.car.seat_eye("driver")) < 0.1, "pass %d: eye at the seat" % i)
 		await y.press("interact")
 		t.check(p.vehicle == null and p.vehicle_view == null, "pass %d: out again" % i)
@@ -141,6 +146,8 @@ func test_seats_cameras_and_switches() -> void:
 	var p := y.player
 	p.board(y.car, "driver")
 	await y.tick(5)
+	await y.press("view_toggle")
+	t.check(not p.vehicle_view.third_person, "H switches to the seat camera")
 	for seat: String in ["front", "rear_left", "rear_right", "driver"]:
 		await y.press("vehicle_seat_next")
 		t.eq(p.seat_id, seat, "seat cycle")

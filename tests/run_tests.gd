@@ -12,6 +12,7 @@ var _current := ""
 func _ready() -> void:
 	Profile.save_path = "user://test_profile_%d.json" % OS.get_process_id()
 	var suites: Array = [
+		preload("res://tests/test_third_person.gd").new(),
 		preload("res://tests/test_redline.gd").new(),
 		preload("res://tests/test_world_events.gd").new(),
 		preload("res://tests/test_rocket.gd").new(),

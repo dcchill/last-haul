@@ -332,7 +332,10 @@ func _draw_hud() -> void:
 	var scope := w.scope_overlay() if not p.ui_open else 0.0
 	if scope > 0.0 and not p.dead:
 		var zoom := WeaponParts.zoom_range(w.stack)
-		var zoom_text := "%d×" % w.scope_magnification() + ("  ·  wheel" if zoom.x < zoom.y else "")
+		var zoom_keys := Game.binding_label("magnify_out") + " / " + Game.binding_label("magnify_in") if p.view.third_person else "wheel"
+		var zoom_text := "%d×" % w.scope_magnification() + ("  ·  " + zoom_keys if zoom.x < zoom.y else "")
+		if p.view.third_person and not Game.settings.ui_reduce_motion:
+			_vignette(vs, Color(0,0,0,scope * .13))
 		var zoom_col := UITheme.DIM
 		if w.thermal.stack != null:
 			zoom_text = w.thermal.status_text(w.scope_magnification())
@@ -378,6 +381,10 @@ func _draw_hud() -> void:
 			draw.draw_arc(c+Vector2(side*vs.y*.13,0),vs.y*.40,(-1.91 if side>0 else PI-1.91),(1.91 if side>0 else PI+1.91),90,UITheme.SHADOW,6,true)
 		_txt(Vector2(0,c.y+vs.y*.34),"B03   /   SURVEY     4×",14,UITheme.TEXT,HORIZONTAL_ALIGNMENT_CENTER,vs.x)
 	if not p.ui_open and not p.dead and w.stack != null and not p.carrying_bulky() and not p.swimming() and scope <= 0.0 and not p.seated():
+		if p.view.shoulder_aiming():
+			for arm in [Vector2.LEFT,Vector2.RIGHT,Vector2.DOWN,Vector2.UP]:
+				draw.draw_line(c + arm * 4, c + arm * 10, Color(0.04,0.05,0.03,.8), 3.0, true)
+				draw.draw_line(c + arm * 5, c + arm * 9, Color("f4ebca"), 1.4, true)
 		if w.stack.id == Rocket.ITEM and w.ads_t > 0.8 and w.state == "idle":
 			var ready := w.rocket_lock.locked() != null
 			var fraction := w.rocket_lock.progress()

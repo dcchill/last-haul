@@ -62,6 +62,7 @@ func _ready() -> void:
 	bunker = BUNKER.instantiate()
 	add_child(bunker)
 	player = Player.new()
+	player.start_in_first_person = true
 	player.safe_mode = true
 	player.interaction_range = 4.0
 	player.setup(Profile.loadout, Profile.character)
@@ -138,7 +139,7 @@ func _ready() -> void:
 	services.tablet_busy = func(): return player.tablet_active
 	services.stash_requested.connect(func():
 		close_service()
-		inventory_ui.open("Inventory"))
+		inventory_ui.open_inventory())
 	layer.move_child(hint, -1)
 	if initial_tab != "":
 		open_service("Medical" if initial_tab == "medical" else initial_tab)
@@ -242,10 +243,11 @@ func _process(dt: float) -> void:
 		build_hud.visible = build_mode.active and not player.ui_open
 	var building: bool = build_mode != null and build_mode.active and not player.ui_open
 	hint.visible = (not player.ui_open and not building) or save_error != ""
-	if building != _labels_hidden:
-		_labels_hidden = building
+	var hide_labels := building or player.spatial_inventory
+	if hide_labels != _labels_hidden:
+		_labels_hidden = hide_labels
 		for t in targets.values():
-			(t as Node3D).visible = not building
+			(t as Node3D).visible = not hide_labels
 	var binding := preload("res://scripts/field_os/store.gd")
 	var key := OS.get_keycode_string(Profile.tablet.prefs.keys.get("inventory",binding.BINDINGS.inventory))
 	hint.text = "BUNKER   /   %s     [%s] Inventory    [Esc] Menu" % [UITheme.money(Profile.currency),key]
@@ -295,7 +297,7 @@ func open_service(service: String) -> void:
 	if service == "inventory":
 		if player.ui_open:
 			close_service()
-		inventory_ui.open("Inventory")
+		inventory_ui.open_inventory()
 		return
 	if services.visible and not services.prepare_to_close():
 		return

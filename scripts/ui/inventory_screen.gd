@@ -20,6 +20,9 @@ var _third := false
 var _seat_view
 var _was_captured := false
 var _pending_use: ItemStack
+const Spatial := preload("res://scripts/field_os/spatial_inventory.gd")
+const Storage := preload("res://scripts/coop/storage.gd")
+var spatial: Spatial
 
 func _ready() -> void:
 	layer = 20
@@ -33,12 +36,32 @@ func _ready() -> void:
 	radial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	radial.hide()
 	player.died.connect(abort)
+	player.condition.health_lost.connect(_interrupt_loot)
 	if hub:
 		player.condition.notice.connect(_condition_notice)
 
 func _condition_notice(text: String, kind: String) -> void:
 	if kind == "danger" or not is_open:
 		svc.notify(text, kind == "danger")
+
+func _exit_tree() -> void:
+	# Child surfaces have already exited. Return a detached stack without trying
+	# to reparent controls or change the camera of the incoming scene.
+	if not is_open:
+		return
+	if is_instance_valid(panel):
+		panel.finish_editing()
+	if is_instance_valid(player) and player.spatial_inventory:
+		player.search_posture = 0
+		player.spatial_inventory = false
+		player.ui_open = false
+		player.tablet_active = false
+		if is_instance_valid(player.view) and player.is_inside_tree():
+			player.view.release_composition()
+			player.weapons.raise_after_item()
+			Game.set_mouse_captured(_was_captured)
+	if raid and Coop.world and not Coop.authority() and Coop.world.raid:
+		Coop.world.storage.close()
 
 func _init_screen() -> void:
 	if device:
@@ -73,12 +96,20 @@ func can_open() -> bool:
 		return player.aircraft.grounded() and player.aircraft.speed_mps() < 0.3
 	return player.vehicle == null or player.seat_id != "driver" or player.vehicle.speed_kmh() < 0.1
 
+func open_inventory() -> bool:
+	if _can_compose():
+		return _open_spatial(null, _default_grid(), "Stash" if hub else "")
+	return open("Inventory")
+
+## An explicit app request always opens the reader, even for advanced inventory.
 func open(app := "") -> bool:
 	if player and (player.down or player.rescue_scale < 1.0):
 		return false
 	if not can_open() or (player.ui_open and not is_open):
 		return false
 	_init_screen()
+	if player.spatial_inventory:
+		return false
 	if container == null:
 		_show_default()
 	if not is_open:
@@ -116,10 +147,84 @@ func open_with_container(c: LootContainer) -> void:
 	open_grid(c.grid, c.label, c)
 
 func open_grid(grid: InvGrid, title: String, anchor: Node3D) -> void:
-	if not grid or not _reachable(anchor) or not open("Inventory"):
+	if not grid or not _reachable(anchor):
+		return
+	if _can_compose():
+		if Storage.reachable(player,anchor):
+			_open_spatial(anchor,grid,title)
+		return
+	if not open("Inventory"):
 		return
 	container = anchor
 	panel.set_other(grid, title)
+
+func _can_compose() -> bool:
+	return player.view.third_person and not player.seated() and not player.remote and (not player.tablet_active or player.spatial_inventory)
+
+func _open_spatial(anchor: Node3D, grid: InvGrid, title: String) -> bool:
+	if not can_open() or player.down or player.evacuating or player.rescue_scale < 1.0 or (player.ui_open and not is_open):
+		return false
+	_init_screen()
+	if not panel.finish_editing():
+		return false
+	if spatial == null:
+		spatial = Spatial.new()
+		add_child(spatial)
+		spatial.setup(self)
+	if not is_open:
+		_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		_third = true
+		_seat_view = null
+		shell.suspend()
+		player.weapons.lower_for_item()
+		player.release_mouse_actions = true
+		Game.set_mouse_captured(false)
+		if raid:
+			raid.hud.hide()
+	player.tablet_active = true
+	player.spatial_inventory = true
+	player.ui_open = true
+	is_open = true
+	container = anchor
+	panel.set_hover(null)
+	panel._last_shown = null
+	if not spatial.begin(anchor,title,grid):
+		abort()
+		svc.notify("No clear view. Move away from the obstruction.")
+		return false
+	if player.is_on_floor():
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+	Sfx.ui("zip",-15)
+	return true
+
+func inspect_spatial(item: ItemStack) -> void:
+	if player.spatial_inventory and not panel.dragging():
+		spatial.inspect(item)
+
+func _interrupt_loot() -> void:
+	if player.spatial_inventory:
+		abort()
+
+func _next_source() -> void:
+	if not Coop.authority() or not container is LootContainer or panel.dragging():
+		return
+	var shape := SphereShape3D.new()
+	shape.radius = player.interaction_range
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1<<4
+	query.collide_with_areas = true
+	query.transform = Transform3D(Basis.IDENTITY, player.eye_pos())
+	var choices: Array[LootContainer] = [container]
+	for hit in player.get_world_3d().direct_space_state.intersect_shape(query):
+		var target := player._resolve_interactable(hit.collider)
+		if target is LootContainer and target not in choices and target.grid and Storage.reachable(player,target):
+			if target.can_discover(player) and player.eye_pos().distance_to(Spatial.source_point(target)) <= player.interaction_range:
+				choices.append(target)
+	choices.sort_custom(func(a,b): return a.get_instance_id() < b.get_instance_id())
+	if choices.size() > 1:
+		open_with_container(choices[(choices.find(container)+1)%choices.size()])
 
 func _reachable(anchor: Node3D) -> bool:
 	if not is_instance_valid(anchor) or anchor.is_queued_for_deletion() or not anchor.is_inside_tree():
@@ -144,6 +249,8 @@ func _show_default() -> void:
 
 ## The other side is the default one, or a container still within reach.
 func _target_valid() -> bool:
+	if player.spatial_inventory and panel.other_grid != _default_grid():
+		return is_instance_valid(container) and Storage.reachable(player,container) and (not Coop.authority() or not container is LootContainer or container.grid == panel.other_grid)
 	return panel.other_grid == _default_grid() or _reachable(container)
 
 func release_target() -> void:
@@ -162,6 +269,9 @@ func _set_open(on: bool) -> void:
 	elif is_open:
 		if not panel.finish_editing():
 			return
+		if player.spatial_inventory:
+			_finish_spatial()
+			return
 		release_target()
 		device.screen.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		shell.suspend()
@@ -173,6 +283,16 @@ func _set_open(on: bool) -> void:
 		if fraction <= 0:
 			_restore()
 
+func _finish_spatial() -> void:
+	spatial.finish()
+	player.spatial_inventory = false
+	is_open = false
+	release_target()
+	panel.set_hover(null)
+	panel._last_shown = null
+	_restore()
+	svc.save()
+
 func _restore() -> void:
 	fraction = 0
 	if device:
@@ -180,7 +300,7 @@ func _restore() -> void:
 		device.sleep()
 	if is_instance_valid(_seat_view):
 		_seat_view.third_person = _third
-	elif not player.dead and not player.seated():
+	elif not player.dead and not player.seated() and player.view.third_person != _third:
 		player.view.set_third_person(_third)
 	player.tablet_active = false
 	player.tablet_typing = false
@@ -198,6 +318,10 @@ func _restore() -> void:
 
 func abort() -> void:
 	_pending_use = null
+	if player.spatial_inventory:
+		panel.finish_editing()
+		_finish_spatial()
+		return
 	if radial.visible:
 		_end_quick(false)
 	if player.tablet_active:
@@ -235,6 +359,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(player):
 		if radial.visible:
 			_end_quick(false)
+		elif player.spatial_inventory:
+			abort()
 		elif is_open and panel:
 			panel.finish_editing()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_open and panel:
@@ -271,6 +397,9 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if not is_open:
 		return
+	if player.spatial_inventory:
+		_spatial_input(event)
+		return
 	if not _target_valid():
 		release_target()
 	if shell.bind_key(event):
@@ -293,6 +422,44 @@ func _input(event: InputEvent) -> void:
 		return
 	device.route(event)
 
+func _spatial_input(event: InputEvent) -> void:
+	if not _target_valid():
+		abort()
+		return
+	var cancel := event.is_action_pressed("pause") or event.is_action_pressed("tablet_close")
+	var inspect := event.is_action_pressed("inspect_weapon")
+	if spatial.inspecting():
+		if cancel or inspect:
+			inspect_spatial(null)
+		elif event is InputEventMouse:
+			# Let the main viewport dispatch pointer motion to the 3D item preview.
+			if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+				spatial.turn_item(event)
+		return
+	if cancel or event.is_action_pressed("inventory"):
+		_set_open(false)
+	elif panel._menu.visible or is_instance_valid(panel.mod_panel) or panel.dragging():
+		spatial.route(event)
+	elif event.is_action_pressed("interact"):
+		_next_source()
+	elif inspect and panel.hover_stack:
+		inspect_spatial(panel.hover_stack)
+	elif event.is_action_pressed("tablet"):
+		var old_grid := panel.other_grid
+		var old_title := panel.other_title
+		var old_anchor := container
+		_set_open(false)
+		if open("Inventory") and is_instance_valid(old_anchor) and Coop.authority() and Storage.reachable(player,old_anchor):
+			container = old_anchor
+			panel.set_other(old_grid,old_title)
+	else:
+		for action in KEYS:
+			if event.is_action_pressed(action):
+				_set_open(false)
+				open(KEYS[action])
+				return
+		spatial.route(event)
+
 func _shortcut(event: InputEvent) -> bool:
 	if event.is_action_pressed("tablet"):
 		if is_open:
@@ -304,6 +471,8 @@ func _shortcut(event: InputEvent) -> bool:
 			if event.is_action_pressed(action):
 				if is_open and shell.active == KEYS[action]:
 					_set_open(false)
+				elif not is_open and action == "inventory":
+					open_inventory()
 				else:
 					open(KEYS[action])
 				get_viewport().set_input_as_handled()
@@ -318,6 +487,10 @@ func _process(dt: float) -> void:
 		return
 	svc.tick(dt)
 	if not player.tablet_active:
+		return
+	if player.spatial_inventory:
+		if not can_open() or player.down or player.evacuating or player.rescue_scale < 1.0 or player.seated() or not player.view.third_person or not _target_valid() or not spatial.check_frame(dt):
+			abort()
 		return
 	if not can_open() or player.seat_view() != _seat_view:
 		abort()

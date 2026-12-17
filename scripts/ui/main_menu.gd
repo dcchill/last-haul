@@ -7,6 +7,8 @@ var _settings: PanelContainer
 var _credits: PanelContainer
 var _confirm_new := false
 var _new_btn: Button
+var _binding := ""
+var _bind_buttons := {}
 
 func _ready() -> void:
 	theme = UITheme.theme()
@@ -151,6 +153,7 @@ func _build_credits() -> void:
 	v.add_child(UITheme.wrapped("IBM Plex Mono by IBM Corp. and Chakra Petch by the Chakra Petch Project Authors. SIL Open Font License 1.1. See assets/ui/type.",UITheme.TEXT,518))
 	v.add_child(UITheme.wrapped("PSX Horror UI Free by heyheythere - https://heyheythere.itch.io/psx-horror-ui-free - CC BY 4.0 (enlarged, with added symbols)", UITheme.TEXT, 540))
 	v.add_child(UITheme.label("Sound (CC-BY 3.0)", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("Motion adapted from The 100STYLE Dataset by Ian Mason (CC BY 4.0) and Quaternius Universal Animation Library (CC0). See assets/survivor/anim/LICENSE.txt.",UITheme.TEXT,518))
 	v.add_child(UITheme.wrapped("ZombiePackSFX by colodical. Horror Sound Effects Library by Little Robot Sound Factory.", UITheme.TEXT, 540))
 	v.add_child(UITheme.wrapped("Full lists of sounds and textures are in the CREDITS files of assets/audio, assets/textures and assets/ui.", UITheme.DIM, 540))
 	v.add_child(UITheme.button("Close", func(): _credits.visible = false))
@@ -164,6 +167,17 @@ func _build_settings() -> void:
 	var v := _tab(tabs,"Controls")
 	_slider(v, "Mouse sensitivity", "mouse_sensitivity", 0.03, 0.4)
 	_slider(v, "Field of view", "fov", 65.0, 100.0)
+	_check(v, "Start in third person", "start_third_person")
+	var aiming := _tab(tabs, "Aim")
+	aiming.add_child(UITheme.wrapped("Hold aim in third person. Scroll up for sights or down for shoulder aim. Use the camera key to return to experimental first person.",UITheme.DIM,420))
+	for entry in Game.REMAPPABLE[0][1]:
+		var action: String = entry[0]
+		var button := UITheme.button("", _listen.bind(action))
+		aiming.add_child(button)
+		_bind_buttons[action] = [entry[1], button]
+	aiming.add_child(UITheme.button("Restore aim bindings", _reset_aim_keys))
+	aiming.visibility_changed.connect(_refresh_aim_keys)
+	_refresh_aim_keys()
 	_choice(v, "Helicopter controls", "aircraft_controls", [["Simple: WASD moves, Space/Ctrl climb", "simple"], ["Classic: collective, cyclic, pedals", "classic"]])
 	var sound := _tab(tabs,"Audio")
 	_slider(sound, "Master volume", "master_volume", 0.0, 1.0)
@@ -254,6 +268,38 @@ func _tab(tabs:TabContainer, title:String) -> VBoxContainer:
 	v.add_theme_constant_override("separation",12)
 	sc.add_child(v)
 	return v
+
+func _listen(action: String) -> void:
+	_refresh_aim_keys()
+	_binding = action
+	_bind_buttons[action][1].text = "Press a key or mouse button  /  Esc cancels"
+
+func _input(event: InputEvent) -> void:
+	if _binding == "" or not event.is_pressed() or event.is_echo():
+		return
+	var binding := Game.binding_of(event)
+	if binding == "":
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_action_pressed("pause"):
+		_refresh_aim_keys()
+		return
+	for action in InputMap.get_actions():
+		if action != _binding and not action.begins_with("ui_") and InputMap.event_is_action(event,action):
+			_bind_buttons[_binding][1].text = "Already bound to %s  /  Try again" % action
+			return
+	Game.rebind(_binding,binding)
+	_refresh_aim_keys()
+
+func _reset_aim_keys() -> void:
+	for action in _bind_buttons:
+		Game.reset_bindings(action)
+	_refresh_aim_keys()
+
+func _refresh_aim_keys() -> void:
+	_binding = ""
+	for action in _bind_buttons:
+		_bind_buttons[action][1].text = "%s    /    %s" % [_bind_buttons[action][0], Game.binding_label(action)]
 
 func _check(parent: Control, text: String, key: String) -> void:
 	var c := CheckBox.new()

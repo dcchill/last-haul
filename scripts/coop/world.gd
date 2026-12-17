@@ -3,6 +3,7 @@ extends Node
 ## Clients own their local view and predict motion, never supply positions.
 const Manifest := preload("res://scripts/coop/manifest.gd")
 const Rescue := preload("res://scripts/coop/rescue.gd")
+const Presentation := preload("res://scripts/coop/survivor_pose.gd")
 const PERIOD := 1.0/30.0
 const SILENCE := 350
 const PLAYING := ["alive","down"]
@@ -237,6 +238,7 @@ func _formation(p: Player, index: int) -> Vector3:
 
 func _spawn(slot: String) -> bool:
 	var p := Player.new()
+	p.set_meta("pose_seed",slot)
 	p.remote = true
 	p.safe_mode = not raid
 	var profile = Profile.get_script().new()
@@ -358,6 +360,7 @@ func _read(p: Player) -> Dictionary:
 				flags |= 1<<i
 	var radio := _radio()
 	return {"axis":[v.x,v.y,p._yaw,p._pitch],"flags":flags,"edges":_edges if can else 0,"ack":last_tick,
+		"orbit":p.orbiting(), "left":p.view.shoulder < 0.0, "sight":p.view.sights >= .5,
 		"drive":fleet.read(p),
 		"radio":radio,"gps":radio and scene.inventory_ui.svc.positioning(),"comms":Coop.voice.settings()}
 
@@ -507,6 +510,9 @@ func _advance() -> void:
 		var cmd: Dictionary = inputs.get(slot,{})
 		var i := p.intent_override
 		if cmd.is_empty() or not Coop.roster[slot].live or Time.get_ticks_msec()-cmd.time > SILENCE:
+			p.weapons.aim_held = false
+			p.weapons.ads_t = 0.0
+			p.search_posture = 0
 			if p.seated():
 				fleet.drive(p,[])
 			i.read_local(false)
@@ -514,6 +520,18 @@ func _advance() -> void:
 			controls[slot] = 0
 			continue
 		var flags := int(cmd.flags)
+		p.replica_orbit = cmd.get("orbit") == true
+		p.view.shoulder = -1.0 if cmd.get("left") == true else 1.0
+		p.view.sights = float(cmd.get("sight") == true and flags & 64)
+		if not p.replica_orbit:
+			p.camera.rotation = Vector3.ZERO
+		p.search_posture = 0
+		if storage.sessions.has(slot) and not p.down:
+			var anchor = storage.sessions[slot].anchor
+			if is_instance_valid(anchor):
+				var direction: Vector3 = anchor.global_position - p.global_position
+				p.search_yaw = atan2(-direction.x,-direction.z)
+				p.search_posture = 2 if direction.y < .72 else 1
 		var edges := int(cmd.edges)
 		controls[slot] = flags
 		p.condition.accepts_aid = bool(flags&128) and not p.down
@@ -560,7 +578,8 @@ func _advance() -> void:
 
 func _actions(slot: String, p: Player, flags: int) -> void:
 	var w := p.weapons
-	w.ads_t = move_toward(w.ads_t,1.0 if flags&64 and w.stack and w.can_aim() else 0.0,PERIOD*5.0)
+	w.aim_held = flags&64 and w.stack and w.can_aim() and not p.traversing() and not p.carrying_bulky()
+	w.ads_t = move_toward(w.ads_t,float(w.aim_held),PERIOD*5.0)
 	if not flags&16:
 		w._semi_ready = true
 	elif w.stack and not p.sprinting and not p.traversing() and not p.carrying_bulky() and not p.condition.using_item():
@@ -650,6 +669,7 @@ func _broadcast() -> void:
 	if raid:
 		fleet.refresh(scene,tick,actors)
 	var frame := {}
+	var appearance := {}
 	for slot in actors:
 		var p: Player = actors[slot]
 		var x := p.global_position
@@ -659,7 +679,11 @@ func _broadcast() -> void:
 		frame[slot] = [roundi(x.x*100),roundi(x.y*100),roundi(x.z*100),roundi(p._yaw*1000),roundi(p._pitch*1000),
 			p.dpm.state.stance,roundi(p.velocity.x*100),roundi(p.velocity.y*100),roundi(p.velocity.z*100),
 			roundi(p.head.position.y*100),p.sprinting,roundi(p.bleed_left),gps,p.evacuating,p.evacuated,roundi(p.rescue_scale*100),
-			int(p.condition.accepts_aid)+2*int(p.condition.treating)]
+			int(p.condition.accepts_aid)+2*int(p.condition.treating),
+			roundi(wrapf(p.dpm.state.body_yaw,-PI,PI)*1000),roundi(p.weapons.ads_t*255),
+			p.search_posture,p.orbiting(),roundi(p.body.phase()*255),p.dpm.state.travel_facing]
+		if tick % 30 == 1:
+			appearance[slot] = Presentation.visible_gear(p)
 	history[tick] = frame
 	history.erase(tick-60)
 	if not raid and tick%30 == 1:
@@ -692,7 +716,7 @@ func _broadcast() -> void:
 		if raid and tick%6==0 and Coop.roster[slot].state in PLAYING:
 			_vitals(slot,p)
 		Coop.send_to(slot,{"op":"frame","raid":Coop.raid_id,"tick":tick,"base":base,"data":delta,
-			"hp":p.survivor.health,"ammo":p.weapons.stack.rounds if p.weapons.stack else -1},1)
+			"appearance":appearance,"hp":p.survivor.health,"ammo":p.weapons.stack.rounds if p.weapons.stack else -1},1)
 
 func _receive_frame(msg: Dictionary) -> void:
 	if not Manifest.number(msg.get("tick"),last_tick+1,2147483647) or not msg.get("data") is Dictionary:
@@ -731,6 +755,8 @@ func _receive_frame(msg: Dictionary) -> void:
 			elif not p.seated() and x.distance_to(p.global_position) > 0.15:
 				p.move_and_collide((x-p.global_position)*0.2)
 			if raid and Coop.roster[id].state in PLAYING:
+				if msg.hp < Profile.health and p.spatial_inventory:
+					scene.inventory_ui.abort()
 				Profile.health = msg.hp
 				if msg.ammo >= 0 and p.weapons.stack:
 					p.weapons.stack.rounds = int(msg.ammo)
@@ -750,7 +776,19 @@ func _receive_frame(msg: Dictionary) -> void:
 		p.dpm.state.eye = a[9]*0.01
 		p.head.position.y = p.dpm.state.eye
 		p.head.rotation.x = a[4]*0.001
-		samples[id] = {"pos":x,"yaw":a[3]*0.001,"age":0.0}
+		var facing: float = a[3]*0.001
+		if a.size() >= 23:
+			facing = a[17]*.001
+			p.weapons.ads_t = a[18]/255.0
+			p.search_posture = int(a[19])
+			p.replica_orbit = a[20]
+			p.dpm.state.travel_facing = a[22]
+			var phase_error := wrapf(a[21]/255.0 - p.body.phase(),-.5,.5)
+			if absf(phase_error) > .05:
+				p.body.anim.phase = fposmod(p.body.phase()+phase_error*.35,1.0)
+		if msg.get("appearance",{}).has(id):
+			Presentation.apply_gear(p,msg.appearance[id])
+		samples[id] = {"pos":x,"yaw":a[3]*0.001,"body":facing,"age":0.0}
 
 func _interpolate(dt: float) -> void:
 	for id in samples:
@@ -766,7 +804,10 @@ func _interpolate(dt: float) -> void:
 		var weight := 1.0-exp(-20*dt)
 		p.global_position = p.global_position.lerp(s.pos+p.velocity*minf(s.age,0.1),weight)
 		p.rotation.y = lerp_angle(p.rotation.y,s.yaw,weight)
-		p.dpm.state.body_yaw = p.rotation.y
+		p.dpm.state.body_yaw = lerp_angle(p.dpm.state.body_yaw,s.get("body",s.yaw),weight)
+		if s.age > SILENCE * .001:
+			p.search_posture = 0
+			p.weapons.ads_t = 0.0
 
 func extract(e: ExtractionPoint) -> void:
 	scene.extracted_vehicle = null

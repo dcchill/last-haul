@@ -154,10 +154,8 @@ func apply(scene: Raid, slot: String, p: Player, msg: Dictionary) -> bool:
 						break
 			"split":
 				for g in p.loadout.all_grids():
-					if g.contains(s) and s.count>1:
-						var pos: Dictionary = g.find_space(s)
-						if not pos.is_empty():
-							g.place(s.split(s.count/2),pos.pos,pos.rot)
+					if g.contains(s):
+						g.split_half(s)
 						break
 			_:
 				return false

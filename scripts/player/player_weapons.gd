@@ -116,6 +116,27 @@ var hits := 0
 var optic_powered := true
 var _scope_zoom := 1.0
 var _scope_zoom_target := 1.0
+var aim_held := false
+var _sights_by_weapon := {}
+
+func wants_sights() -> bool:
+	return stack != null and _sights_by_weapon.get(stack.get_meta("handle",stack.uid),false)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not player or player.remote or not aim_held or not player.view.third_person or not stack \
+			or not Input.is_action_pressed("aim") or player.ui_open or not player.input_enabled or player.seated():
+		return
+	if event.is_action_pressed("scope_zoom_in") or event.is_action_pressed("scope_zoom_out"):
+		_sights_by_weapon[stack.get_meta("handle",stack.uid)] = event.is_action_pressed("scope_zoom_in")
+		get_viewport().set_input_as_handled()
+
+func _stage_input(held: bool) -> void:
+	aim_held = held
+	if held and player.view.third_person and stack:
+		if Input.is_action_just_pressed("scope_zoom_in"):
+			_sights_by_weapon[stack.get_meta("handle",stack.uid)] = true
+		elif Input.is_action_just_pressed("scope_zoom_out"):
+			_sights_by_weapon[stack.get_meta("handle",stack.uid)] = false
 var _laser_screen_point := Vector2.ZERO
 var _laser_visible := false
 var _clear_time := 1.0
@@ -269,7 +290,10 @@ func busy_with_item() -> bool:
 func scope_overlay() -> float:
 	if not _scoped() or player.carrying_bulky():
 		return 0.0
-	return clampf((ads_t - 0.6) / 0.4, 0.0, 1.0)
+	var k := clampf((ads_t - 0.6) / 0.4, 0.0, 1.0)
+	if player and player.view and player.view.third_person:
+		k *= smoothstep(.84,1.0,player.view.sights)
+	return k
 
 func scope_magnification() -> int:
 	return roundi(_scope_zoom)
@@ -286,7 +310,7 @@ func aim_offset_deg() -> Vector2:
 	return _aim_sway_offset()
 
 func dot_sight() -> bool:
-	return has_electronic_optic() and optic_powered and ads_t > 0.9
+	return has_electronic_optic() and optic_powered and ads_t > 0.9 and (not player or not player.view or not player.view.third_person or player.view.sights > .98)
 
 ## Red-dot sights run on a battery; scopes and irons don't.
 func has_electronic_optic() -> bool:
@@ -368,6 +392,7 @@ func _fallback_slot() -> String:
 	return ""
 
 func _set_weapon(s: String) -> void:
+	aim_held = false
 	rocket_lock.clear()
 	_burst_left = 0
 	if model:
@@ -569,6 +594,7 @@ func interrupt_for_sprint() -> void:
 
 func _process(dt: float) -> void:
 	if player.dead or player.down or player.rescue_scale < 1.0:
+		aim_held = false
 		if viewmodel and (player.down or player.rescue_scale < 1.0):
 			viewmodel.hide()
 		return
@@ -599,8 +625,13 @@ func _process(dt: float) -> void:
 		# A burst finishes on its own once started, as long as nothing interrupts it.
 		if _burst_left > 0 and stack != null and state == "idle" and _fire_cd <= 0.0 and not player.sprinting and not player.carrying_bulky() and not player.traversing():
 			_try_fire()
+	elif can_act and player.view.third_person:
+		# Client camera only. Firing, ammo and hits still run on the host.
+		_burst_left = 0
+		_update_aim(dt)
 	else:
 		_burst_left = 0
+		aim_held = false
 		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
 	_recover_recoil(dt)
 	_animate(dt)
@@ -646,10 +677,8 @@ func _handle_input(dt: float) -> void:
 	if Input.is_action_pressed("fire") or Input.is_action_pressed("aim") or Input.is_action_just_pressed("reload"):
 		low_ready = false
 		_idle_t = 0.0
-	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or player.traversing()
-	var aim := Input.is_action_pressed("aim") and not blocked and state in ["idle", "pumping", "reloading"] and not (state == "reloading" and not _shell_loading)
-	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult") * float(_eframe.ads_time))
-	ads_t = move_toward(ads_t, 1.0 if aim else 0.0, dt * ads_speed)
+	var blocked := _update_aim(dt)
+	var aim := aim_held
 	if stack != null and stack.id == Rocket.ITEM:
 		if aim and ads_t > 0.8 and state == "idle" and stack.rounds > 0:
 			rocket_lock.scan(player, player.eye_pos(), -aim_basis().z, dt)
@@ -661,9 +690,18 @@ func _handle_input(dt: float) -> void:
 		start_reload()
 	if Input.is_action_just_pressed("cycle_ammo"):
 		_cycle_ammo()
-	if _scoped() and aim:
+	_handle_devices(aim)
+
+func _update_aim(dt: float) -> bool:
+	var blocked := stack == null or player.carrying_bulky() or _lowered_for_item or player.sprinting or player.traversing()
+	_stage_input(Input.is_action_pressed("aim") and not blocked and (state in ["idle","pumping"] or (state == "reloading" and _shell_loading)))
+	var ads_speed := 1.0 / maxf(0.05, float(wdef.get("ads_time", 0.25)) * player.character.mod("ads_time_mult") * float(_eframe.ads_time))
+	ads_t = move_toward(ads_t, float(aim_held), dt * ads_speed)
+	if _scoped() and aim_held:
 		var zoom := WeaponParts.zoom_range(stack)
-		var step := int(Input.is_action_just_pressed("scope_zoom_in")) - int(Input.is_action_just_pressed("scope_zoom_out"))
+		var step := int(Input.is_action_just_pressed("magnify_in")) - int(Input.is_action_just_pressed("magnify_out"))
+		if not player.view.third_person and step == 0:
+			step = int(Input.is_action_just_pressed("scope_zoom_in")) - int(Input.is_action_just_pressed("scope_zoom_out"))
 		var steps := WeaponParts.zoom_steps(stack)
 		if step != 0 and thermal.forced_zoom() > 0.0:
 			notice.emit("Backup glass is fixed at %dÃ—" % int(thermal.forced_zoom()), "info")
@@ -675,6 +713,9 @@ func _handle_input(dt: float) -> void:
 				Sfx.play("relay_click", -18.0, 0.02)
 		elif step != 0 and zoom.x < zoom.y:
 			_scope_zoom_target = clampf(_scope_zoom_target + step, zoom.x, zoom.y)
+	return blocked
+
+func _handle_devices(aim: bool) -> void:
 	if Input.is_action_just_pressed("weapon_device"):
 		_toggle_device()
 	if ThermalOptic.electronic(stack):

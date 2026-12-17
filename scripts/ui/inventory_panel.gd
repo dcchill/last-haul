@@ -13,9 +13,14 @@ var other_grid: InvGrid = null
 var other_title := ""
 var player: Player = null
 var field_os := false
+var spatial := false
+var spatial_gear := false
+var spatial_budget := 672
 var valid_target: Callable
 var hover_stack: ItemStack = null
 var drag := {}
+var _pending_click := {}
+const DRAG_THRESHOLD := 7.0
 
 var _left: VBoxContainer
 var _mid: VBoxContainer
@@ -105,7 +110,7 @@ func _do_refresh() -> void:
 				v.queue_redraw()
 	_update_summary()
 
-const HINT := "Point at an item to examine it.\n\nDrag: move\nR: rotate while dragging\nShift+drag: split\nCtrl+click: send across\nRight click: commands, open bags"
+const HINT := "Shift or Ctrl + click\nMove stack or equip\nCtrl + Shift + click\nMove matching stacks\n\nDrag to move, R to rotate\nShift + drag to split in half\nCtrl + drag to move one\nRight-click for commands"
 ## Window holding one scrolling column.
 func _column(parent: Control, title: String, width: float, side := "", model := []) -> VBoxContainer:
 	var win := UITheme.section(parent, title, Vector2(width, 0))
@@ -187,6 +192,7 @@ func _display_model() -> Array:
 	return out
 
 func rebuild() -> void:
+	_pending_click.clear()
 	for key in _pages:
 		var sc := _pages[key].get_parent() as ScrollContainer
 		if sc.visible:
@@ -210,6 +216,7 @@ func rebuild() -> void:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 8)
 	root.add_child(left)
+	left.visible = not spatial or spatial_gear
 	var cond := UITheme.section(left, "Condition", Vector2(296, 0))
 	cond.get_node("Title").hide()
 	var row := HBoxContainer.new()
@@ -253,12 +260,17 @@ func rebuild() -> void:
 	# Give both sides the same usable footprint where possible, then hand
 	# unused space from a small rig to a larger crate before scrolling.
 	var budget:=672 if field_os else 626
+	if spatial:
+		budget = spatial_budget
 	var need_left:=maxi(218,carried_w*GridView.CELL+42)
 	var need_right:=maxi(218,other_w*GridView.CELL+42)
 	var width:=mini(need_left,maxi(budget/2,budget-need_right))
 	var other_width:=mini(need_right,budget-width)
 	if other_grid==null:
 		width = clampi(need_left,265,362)
+	if spatial:
+		width = clampi(width,218,budget-218)
+		other_width = budget-width
 	_mid = _column(root, "Carried", width, "carried", model)
 	for entry in model:
 		if entry.side != "carried":
@@ -316,6 +328,7 @@ func rebuild() -> void:
 			sc.scroll_vertical = offset.y, CONNECT_ONE_SHOT)
 	# Examine
 	var ex := UITheme.section(root, "Inspection", Vector2(220, 0))
+	ex.get_parent().visible = not spatial
 	ex.get_node("Title").add_theme_font_size_override("font_size",26)
 	ex.get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("98b4930d"),UITheme.DIM,14,10))
 	(ex.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -329,7 +342,7 @@ func rebuild() -> void:
 		canvas.draw_arc(center,radius,0,TAU,96,Color(UITheme.DIM,0.18),1.0,true)
 		canvas.draw_arc(center,radius+6,0.8,3.0,64,Color(UITheme.DIM,0.26),1.0,true)
 		UITheme.Design.ruler(canvas,Rect2(16,rect.size.y-14,rect.size.x-32,8),UITheme.LINE,12))
-	if field_os:
+	if field_os and not spatial:
 		_model_view = preload("res://scripts/field_os/preview.gd").new()
 		_preview.add_child(_model_view)
 	else:
@@ -441,7 +454,7 @@ func _show_detail() -> void:
 	_detail_name.text = ItemDB.display_name(_last_shown.id)
 	_detail.text = ItemDraw.describe(_last_shown).replace(" Â· ", "\u00a0Â· ")
 	_detail.add_theme_color_override("font_color", UITheme.TEXT)
-	if field_os:
+	if field_os and not spatial:
 		_detail_name.add_theme_color_override("font_color", Color("efbd75"))
 		_model_view.inspect(_last_shown)
 		_detail.add_theme_font_size_override("font_size", 18)
@@ -460,6 +473,7 @@ func _draw_preview(c: Control) -> void:
 
 ## Restore the detached item before a panel switch or save.
 func finish_editing() -> bool:
+	_pending_click.clear()
 	if dragging():
 		if not _restore_to_source(drag.stack):
 			notice.emit("No room to return this item. Place it before closing.")
@@ -476,14 +490,46 @@ func finish_editing() -> bool:
 func dragging() -> bool:
 	return not drag.is_empty()
 
-func begin_drag_grid(e: Dictionary, view: GridView, grab: Vector2, split: bool) -> void:
+func press_grid(e: Dictionary, view: GridView, event: InputEventMouseButton) -> void:
+	if dragging() or event.canceled:
+		return
+	var grab := event.position - Vector2(e.pos) * GridView.CELL
+	if not event.shift_pressed and not event.ctrl_pressed:
+		begin_drag_grid(e, view, grab, false)
+	elif _network_inventory() or (event.shift_pressed and event.ctrl_pressed):
+		quick_move(e.stack, view, event.shift_pressed and event.ctrl_pressed)
+	else:
+		# Keep the stack attached until we know whether this is a click or a drag.
+		_pending_click = {"view": view, "stack": e.stack, "grab": grab,
+			"start": view.global_position + event.position, "one": event.ctrl_pressed}
+
+func _resolve_click(event: InputEventMouse) -> void:
+	var pending := _pending_click
+	if event is InputEventMouseMotion:
+		if event.position.distance_to(pending.start) < DRAG_THRESHOLD:
+			return
+	elif event.button_index != MOUSE_BUTTON_LEFT or event.pressed:
+		return
+	_pending_click = {}
+	var view: GridView = pending.view
+	if not is_instance_valid(view) or not view.is_visible_in_tree() or (valid_target.is_valid() and not valid_target.call()):
+		return
+	var entry := view.grid.find_entry(pending.stack)
+	if entry.is_empty():
+		return
+	if event is InputEventMouseMotion:
+		begin_drag_grid(entry, view, pending.grab, true, pending.one)
+	elif not event.canceled and event.position.distance_to(pending.start) < DRAG_THRESHOLD:
+		quick_move(pending.stack, view)
+
+func begin_drag_grid(e: Dictionary, view: GridView, grab: Vector2, split: bool, one := false) -> void:
 	if _network_inventory():
 		return
 	if dragging():
 		return
 	var s: ItemStack = e.stack
 	if split and s.count > 1:
-		var part := s.split(int(s.count / 2))
+		var part := s.split(1 if one else int(s.count / 2))
 		view.grid.changed.emit()
 		drag = {"stack": part, "from": "split", "grid": view.grid, "split_src": s, "grab": Vector2(GridView.CELL, GridView.CELL) * 0.5, "rot": e.rot}
 	else:
@@ -509,6 +555,8 @@ func begin_drag_slot(view: SlotView, grab: Vector2) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not is_visible_in_tree():
 		return
+	if not _pending_click.is_empty() and event is InputEventMouse:
+		_resolve_click(event)
 	if dragging():
 		if event is InputEventMouseMotion:
 			_redraw_all()
@@ -517,7 +565,10 @@ func _input(event: InputEvent) -> void:
 			_redraw_all()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_drop(get_global_mouse_position())
+			if event.canceled:
+				finish_editing()
+			else:
+				_drop(event.position)
 			get_viewport().set_input_as_handled()
 
 func _view_under(gpos: Vector2) -> Control:
@@ -531,6 +582,9 @@ func _view_under(gpos: Vector2) -> Control:
 	return null
 
 func _drop(gpos: Vector2) -> void:
+	if valid_target.is_valid() and not valid_target.call():
+		finish_editing()
+		return
 	var s: ItemStack = drag.stack
 	var v := _view_under(gpos)
 	var done := false
@@ -636,68 +690,65 @@ func _side_of(view: Control) -> String:
 		return "other"
 	return "carried"
 
-func quick_move(s: ItemStack, view: Control) -> void:
-	if _network_inventory():
-		if other_grid:
-			Coop.world.storage.request("take" if _side_of(view)=="other" else "store",s)
-		else:
-			Coop.world.items.request(s,"unequip" if view is SlotView else "equip")
+func quick_move(s: ItemStack, view: Control, matching := false) -> void:
+	if dragging() or (valid_target.is_valid() and not valid_target.call()):
 		return
-	if dragging():
+	if not is_instance_valid(view) or view not in _views:
 		return
+	if view is GridView and not view.grid.contains(s):
+		return
+	if view is SlotView:
+		if loadout.get_slot(view.slot) != s:
+			return
+		if player and player.weapons.slot == view.slot and player.weapons.state == "reloading":
+			return
 	var storage := _storage_target()
 	var side := _side_of(view)
+	if storage == null:
+		# Ground drops require an explicit drag or the Drop command.
+		_menu_stack = s
+		_menu_view = view
+		_on_menu(M_UNEQUIP if side == "slot" else M_EQUIP)
+		return
+	if _network_inventory():
+		Coop.world.storage.request("take" if side == "other" else "store", s, matching)
+		return
 	var ok := false
-	if side == "other":
-		var src: InvGrid = (view as GridView).grid
-		src.remove(s)
-		ok = loadout.add_auto(s)
-		if not ok:
-			src.add_auto(s)
-		elif mode == "raid" and Game.raid:
-			Game.raid.on_item_picked(s)
+	if side == "slot":
+		if storage.can_fit(s):
+			loadout.unequip(view.slot)
+			ok = storage.add_auto(s)
+			if not ok:
+				loadout.equip(view.slot, s)
 	else:
-		if storage == null:
-			if mode == "raid" and side == "carried":
-				loadout.remove_stack(s)
-				_ground(s)
+		var src: InvGrid = view.grid
+		var destination: Object = loadout if side == "other" else storage
+		for item: ItemStack in src.transfer_stacks(s, matching):
+			if src.transfer_to(item, destination):
 				ok = true
-		else:
-			if side == "slot":
-				var slot_name: String = view.slot
-				loadout.unequip(slot_name)
-				ok = storage.add_auto(s)
-				if not ok:
-					loadout.equip(slot_name, s)
-			else:
-				var src: InvGrid = (view as GridView).grid
-				var entry := src.find_entry(s)
-				if not src.remove(s):
-					return
-				ok = storage.add_auto(s)
-				if not ok:
-					src.place(s, entry.pos, entry.rot)
+				if side == "other" and mode == "raid" and Game.raid and not src.contains(item):
+					Game.raid.on_item_picked(item)
+	if not ok:
+		notice.emit("No room to move this item")
 	UITheme.Design.SOUND.play("transfer" if ok else "reject","Inventory")
 	loadout.changed.emit()
 	_redraw_all()
 
 func _take_all() -> void:
+	if dragging() or (valid_target.is_valid() and not valid_target.call()):
+		return
 	if _network_inventory():
 		Coop.world.storage.request("all")
-		return
-	if valid_target.is_valid() and not valid_target.call():
 		return
 	var storage := _storage_target()
 	if storage == null:
 		return
 	var left := 0
 	for s in storage.stacks():
-		storage.remove(s)
-		if loadout.add_auto(s):
+		if storage.transfer_to(s, loadout) and not storage.contains(s):
 			if Game.raid:
 				Game.raid.on_item_picked(s)
 		else:
-			storage.add_auto(s)
 			left += 1
 	if left > 0 and Game.raid:
 		Game.raid.notify("No room for %d item(s)" % left, "warn")
@@ -738,7 +789,7 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 			return
 	var d := s.def()
 	if view is GridView and s.contents != null and s.contents != other_grid and s.contents not in loadout.carried_grids():
-		_menu.add_item("Open", M_OPEN)
+		_menu.add_item("Close" if s in _opened else "Open", M_OPEN)
 	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):
 		_menu.add_item("Use", M_USE)
 	if mode=="raid" and Coop.phase=="active" and Coop.world and loadout.holds(s) and (d.has("medical") or d.has("treatment")):
@@ -800,12 +851,8 @@ func _on_menu(id: int) -> void:
 			else:
 				item_used.emit(s)
 		M_SPLIT:
-			var part := s.split(int(s.count / 2))
-			if part:
-				var g: InvGrid = _menu_view.grid if _menu_view is GridView else null
-				if g == null or not g.add_auto(part):
-					if not loadout.add_auto(part):
-						s.merge_from(part)
+			if _menu_view is GridView and not _menu_view.grid.split_half(s):
+				notice.emit("No room to split this stack")
 		M_EQUIP:
 			var equipped := false
 			for slot in Loadout.SLOTS:
@@ -865,8 +912,10 @@ func _on_menu(id: int) -> void:
 				Profile.save()
 				Sfx.ui("ui_buy")
 		M_OPEN:
-			if s not in _opened:
-				_opened.append(s)
+			if s in _opened:
+				_close_tab(s, _side_of(_menu_view))
+				return
+			_opened.append(s)
 			_active[_side_of(_menu_view)] = s.contents
 			Sfx.ui("ui_click", -12.0)
 			rebuild()

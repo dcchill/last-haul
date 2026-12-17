@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody3D
-## First-person survivor. DPMController solves movement. This node owns stamina, carry
+## Local or replicated survivor. DPMController solves movement. This node owns stamina, carry
 ## weight and the interaction ray, and routes input to weapons and condition.
 
 signal interacted(target)
@@ -67,6 +67,7 @@ var body: PlayerBody
 var view: DPMView
 ## Set before entering the tree: safe hubs keep movement without raid simulation.
 var safe_mode := false
+var start_in_first_person := false
 var interaction_range := INTERACT_RANGE
 var input_enabled := true
 var ui_open := false
@@ -78,9 +79,22 @@ func binoculars_active() -> bool:
 		and Input.is_action_pressed("survey_glasses")
 
 var tablet_active := false
+var spatial_inventory := false
+var search_posture := 0 # 0 clear, 1 standing, 2 kneeling
+var search_yaw := 0.0
+var replica_orbit := false
+var _on_foot_third := false
 var tablet_typing := false
 var release_mouse_actions := false
 var dead := false
+
+func orbiting() -> bool:
+	return replica_orbit if remote else view != null and view.third_person
+
+func face_travel() -> bool:
+	return orbiting() and not down and not evacuating and not seated() and not traversing() \
+		and melee._pending < 0.0 and not weapons.is_aiming() and not weapons.aim_held \
+		and (remote or not Input.is_action_pressed("fire"))
 
 ## Interaction state
 var focus: Node = null
@@ -100,8 +114,8 @@ var hold_time := 0.0
 var vehicle: Vehicle = null
 var seat_id := ""
 var vehicle_view: VehicleView = null
-## Whether the chase camera was last chosen in a vehicle.
-var _vehicle_third_person := false
+## Start in chase view. Remember the last choice separately for driving and flying.
+var _vehicle_third_person := true
 ## Eye height of the head node over the seated body's origin.
 const SEAT_EYE := 0.62
 ## A seated driver looks a little down the hood, with the dashboard in view.
@@ -113,7 +127,7 @@ var aircraft_view: AircraftView = null
 ## Held free-look: the mouse turns the view, not the cyclic.
 var free_look := false
 var _aim_motion := Vector2.ZERO
-var _aircraft_third_person := false
+var _aircraft_third_person := true
 ## The pilot looks over the instrument panel at the horizon.
 const AIR_SEAT_PITCH := -0.07
 
@@ -201,6 +215,8 @@ func _ready() -> void:
 	view = DPMView.new()
 	view.player = self
 	add_child(view)
+	if not remote and not start_in_first_person and Game.settings.get("start_third_person", true):
+		view.set_third_person(true)
 	flashlight = SpotLight3D.new()
 	flashlight.name = "Flashlight"
 	# Slightly warm, with a visible falloff: it reveals form and texture, not everything.
@@ -417,8 +433,14 @@ func _physics_process(dt: float) -> void:
 	var intent := intent_override if intent_override != null else _local_intent
 	if intent_override == null:
 		intent.read_local(can_act)
-		if tablet_active and input_enabled and not tablet_typing:
+		if tablet_active and input_enabled and not tablet_typing and not spatial_inventory:
 			intent.move = Input.get_vector("move_left", "move_right", "move_forward", "move_back") * 0.36
+	if spatial_inventory:
+		intent.move = Vector2.ZERO
+		intent.crouch = crouching
+		intent.sprint = false
+		intent.jump_held = false
+		intent.consume_edges()
 	intent.yaw = _yaw
 	intent.pitch = _pitch
 	intent.aiming = weapons.is_aiming()
@@ -499,6 +521,8 @@ func _physics_process(dt: float) -> void:
 	if not remote:
 		view.physics_update(dt)
 		_update_eyes(dt)
+	elif replica_orbit:
+		view.remote_aim(dt)
 
 	if can_act and Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
@@ -546,6 +570,7 @@ func board(v: Vehicle, seat := "driver") -> void:
 	dpm.state.sprinting = false
 	dpm.state.fall_speed = 0.0
 	dpm.state.swimming = false
+	_on_foot_third = view.third_person
 	if view.third_person:
 		view.set_third_person(false)
 	flashlight.visible = false
@@ -603,6 +628,8 @@ func leave_vehicle(force := false) -> bool:
 	dpm.state.grounded = false
 	dpm.state.fall_speed = 0.0
 	reset_physics_interpolation()
+	if _on_foot_third and not remote and not dead:
+		view.set_third_person(true)
 	return true
 
 ## Moves to the next seat while the car is all but still.
@@ -659,7 +686,7 @@ func _drive_seated(dt: float) -> void:
 			vehicle.input.handbrake = false
 	_seat_pose()
 	var still := vehicle.speed_kmh() <= Vehicle.EXIT_KMH
-	focus_prompt = "Get out" if still else ""
+	focus_prompt = "Get out" if still else "Exit unavailable while moving"
 	if not can_act:
 		_cancel_hold()
 		return
@@ -852,6 +879,7 @@ func _settle_in_seat() -> void:
 	dpm.state.sprinting = false
 	dpm.state.fall_speed = 0.0
 	dpm.state.swimming = false
+	_on_foot_third = view.third_person
 	if view.third_person:
 		view.set_third_person(false)
 	flashlight.visible = false
@@ -875,6 +903,8 @@ func _stand_from_seat(out: Vector3) -> void:
 	dpm.state.grounded = false
 	dpm.state.fall_speed = 0.0
 	reset_physics_interpolation()
+	if _on_foot_third and not remote and not dead:
+		view.set_third_person(true)
 
 ## The body rides the aircraft seat upright, facing where the occupant looks.
 func _air_seat_pose() -> void:
@@ -1103,16 +1133,18 @@ var _eyes: CameraAttributesPractical = null
 
 func _update_eyes(dt: float) -> void:
 	var blur := character.flag("far_blur") and weapons.scope_overlay() <= 0.0
+	var inventory_blur: bool = spatial_inventory and not Game.settings.ui_reduce_motion
 	var gain := maxf(1.0, character.mod("dark_exposure")) if low_light() else 1.0
 	if _eyes == null:
-		if not blur and gain <= 1.0:
+		if not blur and not inventory_blur and gain <= 1.0:
 			return
 		_eyes = CameraAttributesPractical.new()
 		_eyes.dof_blur_far_distance = BLUR_FROM
 		_eyes.dof_blur_far_transition = 14.0
 		_eyes.dof_blur_amount = 0.12
 		camera.attributes = _eyes
-	_eyes.dof_blur_far_enabled = blur
+	_eyes.dof_blur_far_enabled = blur or inventory_blur
+	_eyes.dof_blur_amount = .035 if inventory_blur and not blur else .12
 	_eyes.exposure_multiplier = move_toward(_eyes.exposure_multiplier, gain, dt * 0.4)
 
 ## Dusk, or indoors without power, and no flashlight lit.
@@ -1144,7 +1176,7 @@ func _update_interaction(dt: float, can_act: bool) -> void:
 	focus_prompt = ""
 	spotted_text = ""
 	var reach := interaction_range + maxf(character.mod("spot_range_add"), character.mod("record_range_add"))
-	var q := PhysicsRayQueryParameters3D.create(eye_pos(), eye_pos() + look_dir() * reach, 1 | (1 << 4) | (1 << 6))
+	var q := PhysicsRayQueryParameters3D.create(eye_pos(), eye_pos() + view.use_direction(reach) * reach, 1 | (1 << 4) | (1 << 6))
 	q.collide_with_areas = true
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)

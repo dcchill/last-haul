@@ -17,7 +17,16 @@ static func reachable(p: Player, anchor: Node3D) -> bool:
 			return false
 	if anchor is AircraftInteractPoint and anchor.aircraft.cargo_blocker()!="":
 		return false
-	return p.global_position.distance_to(anchor.global_position)<=maxf(3.2,p.interaction_range)
+	if p.global_position.distance_to(anchor.global_position)>maxf(3.2,p.interaction_range):
+		return false
+	return unobstructed(p,anchor)
+
+static func unobstructed(p: Player, anchor: Node3D) -> bool:
+	var point := preload("res://scripts/field_os/spatial_inventory.gd").source_point(anchor)
+	var ray := PhysicsRayQueryParameters3D.create(p.eye_pos(),point,DPMEnv.WORLD_AND_DOORS)
+	ray.hit_from_inside = true
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.is_empty() or p._resolve_interactable(hit.collider) == anchor
 
 func begin(slot: String, p: Player, anchor: Node3D, grid: InvGrid, title: String) -> void:
 	if not reachable(p,anchor):
@@ -57,8 +66,11 @@ func receive(scene: Raid, msg: Dictionary) -> void:
 	var ui = scene.inventory_ui
 	if msg.op=="close_grid":
 		if current==msg.session:
-			ui.release_target()
 			current = 0
+			if scene.player.spatial_inventory:
+				ui.abort()
+			else:
+				ui.release_target()
 		return
 	if not msg.first and (current!=msg.session or rev>=msg.rev or not ui.is_open or not ui.container):
 		return
@@ -88,8 +100,8 @@ func close() -> void:
 	current = 0
 	rev = 0
 
-func request(command: String, s: ItemStack = null) -> void:
-	Coop.request("transfer",{"session":current,"rev":rev,"command":command,"handle":s.get_meta("handle",-1) if s else 0})
+func request(command: String, s: ItemStack = null, matching := false) -> void:
+	Coop.request("transfer",{"session":current,"rev":rev,"command":command,"handle":s.get_meta("handle",-1) if s else 0,"matching":matching})
 
 func transfer(slot: String, p: Player, msg: Dictionary) -> bool:
 	if not sessions.has(slot) or p.condition.using_item() or p.traversing() or p.swimming():
@@ -103,25 +115,35 @@ func transfer(slot: String, p: Player, msg: Dictionary) -> bool:
 		return false
 	var changed := false
 	var command = msg.get("command")
+	var matching: bool = msg.get("matching", false) == true
 	if command=="store":
 		for s: ItemStack in p.loadout.all_stacks_flat():
-			if s.uid==msg.get("handle") and grid.can_fit(s) and p.loadout.remove_stack(s):
+			if s.uid!=msg.get("handle"):
+				continue
+			if s.max_stack() > 1:
+				for src: InvGrid in p.loadout.all_grids():
+					if src.contains(s):
+						for item: ItemStack in src.transfer_stacks(s, matching):
+							if src.transfer_to(item, grid):
+								changed = true
+						break
+			elif grid.can_fit(s) and p.loadout.remove_stack(s):
 				changed = grid.add_auto(s)
 				if not changed:
 					p.loadout.add_auto(s)
-				break
+			break
 	elif command in ["take","all"]:
-		for s: ItemStack in grid.stacks():
-			if command=="take" and s.uid!=msg.get("handle"):
-				continue
-			if not p.loadout.can_store(s) or not grid.remove(s):
-				continue
-			if p.loadout.add_auto(s):
+		var stacks := grid.stacks()
+		if command == "take":
+			var index := stacks.find_custom(func(s): return s.uid == msg.get("handle"))
+			if index < 0:
+				return false
+			stacks = grid.transfer_stacks(stacks[index], matching)
+		for s: ItemStack in stacks:
+			if grid.transfer_to(s, p.loadout):
 				changed = true
-				if Game.raid:
+				if Game.raid and not grid.contains(s):
 					Game.raid.on_item_picked(s,p)
-			else:
-				grid.add_auto(s)
 	if changed:
 		publish(slot)
 	return changed

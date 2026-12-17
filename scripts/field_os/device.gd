@@ -81,6 +81,8 @@ func refresh(fault := 0.0) -> void:
 		_stop_refresh()
 
 func wake() -> void:
+	screen.size = RES
+	screen.transparent_bg = false
 	refresh()
 	show()
 	screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS

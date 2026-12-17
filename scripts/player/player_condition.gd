@@ -5,6 +5,7 @@ extends Node
 ## as modifiers from player.helix; nothing here knows individual abilities.
 
 signal damaged(amount: float, from_dir: Vector3, info: DamageInfo)
+signal health_lost
 signal item_used(stack_id: String)
 signal notice(text: String, kind: String)
 
@@ -223,7 +224,9 @@ func _hit_region(info: DamageInfo) -> String:
 
 ## Records a region injury and warns once each time it gets a band worse.
 func _injure(region: String, amount: float) -> void:
-	LimbInjuries.add(player.survivor.injuries, region, amount)
+	var band := LimbInjuries.add(player.survivor.injuries, region, amount)
+	if band > 0:
+		notice.emit(LimbInjuries.LABEL[region] + (" injured" if band == 1 else " crippled"), "warn")
 
 ## Aim punch from a hit. Structural reinforcement damps it.
 func _flinch(amount: float) -> void:
@@ -245,6 +248,8 @@ func _hurt_raw(n: float, cause: String) -> void:
 		return
 	player.survivor.health = maxf(0.0, player.survivor.health - n)
 	damage_taken += n
+	if n > 0.0:
+		health_lost.emit()
 	if player.weapons != null:
 		player.weapons.on_holder_hurt(n, cause)
 	if player.survivor.health <= 0.0:
