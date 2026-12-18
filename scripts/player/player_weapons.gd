@@ -35,6 +35,8 @@ const AKMotion := preload("res://scripts/player/ak47_motion.gd")
 var _ak: AKMotion
 const M4Motion := preload("res://scripts/player/m4_motion.gd")
 var _m4: M4Motion
+const Handling := preload("res://scripts/player/weapon_handling.gd")
+var _handling: Handling
 var arms: ViewHands
 var carry_model: Node3D
 var flash: Node3D
@@ -420,6 +422,7 @@ func _set_weapon(s: String) -> void:
 	optic_powered = true
 	_ak = null
 	_m4 = null
+	_handling = null
 	if stack == null:
 		return
 	# The experimental HD mesh clips through the first-person camera.
@@ -434,6 +437,8 @@ func _set_weapon(s: String) -> void:
 		_ak = AKMotion.new(model)
 	elif model.has_meta("cransh"):
 		_m4 = M4Motion.new(model)
+	if not player.remote and stack.id in Handling.Carry.PROFILE:
+		_handling = Handling.new(stack, model)
 	var left := model.get_node_or_null("GripL") as Node3D
 	var right := model.get_node_or_null("GripR") as Node3D
 	_arm_r = right.position if right else Vector3.ZERO
@@ -482,6 +487,8 @@ func _pose_view_arms() -> void:
 		return
 	if model == null or player.helix.hands_busy():
 		arms.empty(player.body)
+	elif model.visible and _handling:
+		_handling.hands.pose(arms, model.transform)
 	elif model.visible:
 		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12,
 			_ak, _m4.wrist if _m4 else Transform3D.IDENTITY, _m4.fingers if _m4 else null)
@@ -566,7 +573,7 @@ func request_slot(s: String) -> void:
 		return
 	if s == slot and state != "holstering":
 		return
-	_cancel_reload()
+	_cancel_reload(true)
 	_draw_target = s
 	state = "holstering"
 	state_t = 0.0
@@ -980,12 +987,20 @@ func _pump() -> void:
 		var base_z: float = act.get_meta("base_z", act.position.z)
 		act.set_meta("base_z", base_z)
 		var tw := create_tween()
-		tw.tween_property(act, "position:z", base_z + 0.09, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		# The viewmodel samples the slide and wrist together from state_t.
+		# Keep the original casing and impulse callbacks on their own clock.
+		if _handling:
+			tw.tween_interval(0.2)
+		else:
+			tw.tween_property(act, "position:z", base_z + 0.09, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_callback(func():
 			_impulse(Vector3(0, -0.12, 0.35), Vector3(-0.3, 0, 0.25))
 			if bool(wdef.get("casings", false)):
 				_eject_casing())
-		tw.tween_property(act, "position:z", base_z, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		if _handling:
+			tw.tween_interval(0.18)
+		else:
+			tw.tween_property(act, "position:z", base_z, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func(): _impulse(Vector3(0, 0.05, -0.4), Vector3(0.35, 0, -0.15)))
 
 func on_projectile_hit(kind: String, actor: Node = null) -> void:
@@ -1249,9 +1264,13 @@ func _finish_shells() -> void:
 	else:
 		state = "idle"
 
-func _cancel_reload() -> void:
+func _cancel_reload(holstering := false) -> void:
 	if state == "reloading" or state == "clearing":
-		if _m4 and state == "reloading":
+		if _handling and not (holstering and state == "reloading" and not _ak):
+			_handling.cancel()
+		# During a swap the outgoing model keeps its last hand and part poses
+		# until _set_weapon replaces it. The event queue still ends now.
+		if _m4 and state == "reloading" and not holstering:
 			_m4.reset_reload()
 		_reload_events.clear()
 		_shell_loading = false
@@ -1274,6 +1293,8 @@ func _cycle_ammo() -> void:
 	notice.emit("No other compatible ammunition carried", "info")
 
 func _animate_shell() -> void:
+	if _handling:
+		return # The hand carries the round up to the event.
 	var sh := model.get_node_or_null("Mag")
 	if sh == null:
 		return
@@ -1343,10 +1364,12 @@ func _animate(dt: float) -> void:
 	var hv := Vector2(_vel_local.x, _vel_local.z).length()
 	var move_amt := clampf(hv / Player.SPRINT, 0.0, 1.0)
 	var grounded := player.is_on_floor()
-	_sprint_w = move_toward(_sprint_w, 1.0 if player.sprinting else 0.0, dt * 4.5)
+	var running := player.sprinting and (not _handling or state == "idle")
+	var sprint_rate := 1.0 / Handling.Carry.SPRINT_BLEND if _handling and state == "idle" else 4.5
+	_sprint_w = move_toward(_sprint_w, 1.0 if running else 0.0, dt * sprint_rate)
 	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item() or player.swimming() or player.helix.hands_busy()) else 0.0, dt * 4.0)
 	var bob_amp := move_amt * (1.0 - e * 0.85) * (1.0 + _sprint_w * 0.9) * (1.0 if grounded else 0.2)
-	if _ak:
+	if _ak or _handling:
 		bob_amp = 0.0
 	var b: float = player._bob_t
 	# Figure-eight: side-to-side once per stride, a dip on every footfall,
@@ -1383,7 +1406,7 @@ func _animate(dt: float) -> void:
 	var motion := Transform3D.IDENTITY
 	if _ak and state == "drawing":
 		motion = _ak.draw(state_t / draw_time())
-	elif _ak and state == "reloading":
+	elif _ak and not _handling and state == "reloading":
 		motion = _ak.reload_pose(model, state_t / reload_total(), _reload_empty)
 	elif _m4 and state == "reloading":
 		motion = _m4.reload_pose(state_t / reload_total(), _reload_empty)
@@ -1391,12 +1414,18 @@ func _animate(dt: float) -> void:
 		var sp := _state_pose()
 		pos += sp[0]
 		rot += sp[1]
-		if _ak:
+		if _handling:
+			var walk_weight := clampf(move_amt * 2.0, 0, 1) if grounded else 0.0
+			# _bob_t is latched by physics. The local animator advances the
+			# same foot cycle on each rendered frame, even above 60 Hz.
+			var phase := player.body.phase() * TAU - 0.9 if player.body and player.body.is_processing() else b
+			motion = _handling.carry.stride(phase, walk_weight, _ease(_sprint_w), hip)
+		elif _ak:
 			motion = _ak.movement(_sway_t, clampf(move_amt * 2.0, 0, 1) if grounded else 0.0, _ease(_sprint_w), hip)
 		elif _m4:
-			motion = _m4.movement(_sway_t, hip)
+			motion = _m4.movement(_sway_t, hip, state_t / SWAP_TIME if state == "holstering" else -1.0)
 	# Sprint carry: muzzle down and across the body.
-	var sw := 0.0 if _ak else _ease(_sprint_w)
+	var sw := 0.0 if _ak or _handling else _ease(_sprint_w)
 	pos += Vector3(-0.05, -0.06, 0.05) * sw
 	rot += Vector3(-0.4, 0.65, 0.22) * sw
 	var lw := _ease(_lower_w)
@@ -1426,6 +1455,7 @@ func _animate(dt: float) -> void:
 	var mp := _pose_pos + _spr_pos
 	if _ak or _m4:
 		motion = motion * (_ak.shot(dt) if _ak else _m4.shot(dt))
+	if _ak or _m4 or _handling:
 		mb = mb * motion.basis
 		mp += motion.origin
 	if _free_active:
@@ -1501,6 +1531,8 @@ func _update_laser() -> void:
 
 ## Additive [position, rotation] offsets for the current weapon state.
 func _state_pose() -> Array:
+	if _handling and state in ["inspecting", "clearing", "pumping", "reloading"]:
+		return _handling.state_pose(self)
 	var p := Vector3.ZERO
 	var r := Vector3.ZERO
 	match state:
@@ -1620,12 +1652,15 @@ func _detect_body_events() -> void:
 
 ## Magazine, action and support-hand animation.
 func _animate_parts(dt: float) -> void:
-	var mag := model.get_node_or_null("Mag") as Node3D
-	var act := model.get_node_or_null("Action") as Node3D
+	var pulled := not _semi_ready and Input.is_action_pressed("fire")
+	if _handling:
+		_handling.parts(self, dt, pulled)
+		return
 	var trigger := model.get_node_or_null("Trigger") as Node3D
 	if trigger:
-		var pulled := not _semi_ready and Input.is_action_pressed("fire")
 		trigger.rotation.x = move_toward(trigger.rotation.x, deg_to_rad(-18.0) if pulled else 0.0, dt * 8.0)
+	var mag := model.get_node_or_null("Mag") as Node3D
+	var act := model.get_node_or_null("Action") as Node3D
 	var hand_target := _arm_l_base
 	if _m4:
 		_arm_l = _arm_l_base

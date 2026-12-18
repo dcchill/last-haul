@@ -90,11 +90,11 @@ def check_insignia(key, vertices, triangles):
         assert np.all(scale[:,0] < 1.01*scale[:,1]), (key, name, 'distorted insignia')
 
 
-def finish(key):
+def finish(key, *, dyed_tape=False):
     """Bake short-range contact at webbing, gasket and shell joins, in model space."""
     vertices = np.concatenate([v for v,_ in form.surfaces])
     for v,t in form.surfaces:
-        if v[0,9] >= .5:
+        if v[0,9] >= .5 and key!='helmet_haha':
             check_insignia(key,v,t)
     p,n = vertices[:,:3],vertices[:,3:6]
     tris = np.concatenate([v[t,:3] for v,t in form.surfaces])
@@ -129,7 +129,8 @@ def finish(key):
     start = 0
     for v,_ in form.surfaces:
         # Printed faces carry the same occlusion, with the atlas supplying their dye.
-        v[v[:,9]>=.5,6:9] = 1
+        if not dyed_tape:
+            v[v[:,9]>=.5,6:9] = 1
         v[:,6:9] *= 1-.48*np.clip(access[start:start+len(v),None],0,1)
         start += len(v)
     return form.finish(key)

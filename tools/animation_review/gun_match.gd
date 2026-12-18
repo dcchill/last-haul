@@ -6,6 +6,15 @@ var gun: Node3D
 var hands := PlayerWeapons.ViewHands.new()
 var anchors := ["GripL","GripR","Sight","Muzzle"]
 const Fingers = preload("res://tools/animation_review/fingers.gd")
+const Contacts = preload("res://scripts/player/weapon_hands.gd")
+const Carry = preload("res://scripts/player/weapon_carry.gd")
+var contacts: Contacts
+
+func hold_pose(l, r, long, fingers):
+	if contacts:
+		contacts.pose(hands, gun.transform)
+	else:
+		hands.hold(gun.transform,l,r,long,null,Transform3D.IDENTITY,fingers)
 
 func send(data: Dictionary):
 	var file := FileAccess.open(folder+"/tmp.json",FileAccess.WRITE)
@@ -45,7 +54,7 @@ func _ready():
 	cam.environment.background_mode = Environment.BG_COLOR
 	cam.environment.background_color = Color("b3bcc3")
 	var stack := ItemStack.create(args[1])
-	gun = WeaponModels.build_stack(stack,true)
+	gun = WeaponModels.build_stack(stack,stack.id != "rifle_ak47")
 	gun.name = "ReviewGun"
 	add_child(gun)
 	add_child(hands)
@@ -69,7 +78,11 @@ func _ready():
 	var fingers = null
 	if stack.id == "rifle_m4_carbine":
 		fingers = PlayerWeapons.M4Motion.FingerPose.new(PlayerWeapons.M4Motion.FingerProfile.POSES)
-	hands.hold(home,l,r,long,null,Transform3D.IDENTITY,fingers)
+	var carry: Carry
+	if Carry.PROFILE.has(stack.id):
+		contacts = Contacts.new(stack, gun)
+		carry = Carry.new(stack.id)
+	hold_pose(l,r,long,fingers)
 	var neutral := []
 	for b in hands.rig.get_bone_count():
 		neutral.append(hands.rig.get_bone_pose(b))
@@ -94,10 +107,10 @@ func _ready():
 			continue
 		if req.mode == "cancel":
 			player.seek(req.t,true)
-			hands.hold(gun.transform,l,r,long,null,Transform3D.IDENTITY,fingers)
+			hold_pose(l,r,long,fingers)
 			player.stop()
 			gun.transform = home
-			hands.hold(home,l,r,long,null,Transform3D.IDENTITY,fingers)
+			hold_pose(l,r,long,fingers)
 			var errors := []
 			for b in hands.rig.get_bone_count():
 				if not hands.rig.get_bone_pose(b).is_equal_approx(neutral[b]):
@@ -105,7 +118,9 @@ func _ready():
 			send({"time":req.t,"unrestored":errors})
 			player.play("review")
 			continue
-		if req.mode == "source":
+		if req.mode == "stride":
+			gun.transform = carry.run(req.phase)
+		elif req.mode == "source":
 			motion.state_t = req.t
 			var offset = motion._state_pose()
 			motion._step_springs(rest+offset[0],offset[1],1.0/30)
@@ -114,7 +129,7 @@ func _ready():
 			player.seek(req.t,true)
 		else:
 			gun.transform = Transform3D(Basis(Quaternion(req.q[0],req.q[1],req.q[2],req.q[3]).normalized()),vector(req.p))
-		hands.hold(gun.transform,l,r,long,null,Transform3D.IDENTITY,fingers)
+		hold_pose(l,r,long,fingers)
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		var image = get_viewport().get_texture().get_image()
@@ -128,6 +143,8 @@ func _ready():
 			var p = cam.unproject_position(world)/get_viewport().get_visible_rect().size
 			uv.append([p.x,p.y])
 		var targets = [l+(Vector3(-0.045,-0.045,0.06) if long else Vector3(-0.045,-0.005,0.07)),r+Vector3(0.043,0.01,0.068)]
+		if contacts:
+			targets = [contacts.left.origin, contacts.right.origin]
 		for side in 2:
 			for k in [2,4]:
 				var bone = hands._chains[side][k]

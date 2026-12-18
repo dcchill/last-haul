@@ -156,14 +156,29 @@ func _ak_fingers(ak: AKMotion) -> void:
 			rotation = rotation.slerp(_fit[key[0]], 1.0 - ak.release if key[4] else 1.0)
 		rig.set_bone_pose_rotation(key[0], rotation)
 
-func hold(pose: Transform3D, left: Vector3, right: Vector3, long: bool, ak: AKMotion = null,
-		wrist := Transform3D.IDENTITY, fingers: FingerPose = null) -> void:
+func _begin_hold() -> void:
 	if not _held:
 		set_process(false)
 		_lowered = false
 		transform = CAMERA_POSE
 		_pose_fingers(0.57, 0.81)
 		_held = true
+
+## Calibrated wrist frames are relative to the assembled weapon. Arm and twist
+## bones still belong to the same two-link solver as the other view poses.
+func hold_at(pose: Transform3D, left: Transform3D, right: Transform3D) -> void:
+	_begin_hold()
+	_ak_held = false
+	_fitted_hold = true
+	var local := transform.affine_inverse() * pose
+	var down := local.basis * Vector3.DOWN
+	_arm(1, local * right.origin, local.basis * right.basis, false, down)
+	_arm(0, local * left.origin, local.basis * left.basis, false, down)
+
+func hold(pose: Transform3D, left: Vector3, right: Vector3, long: bool, ak: AKMotion = null,
+		wrist := Transform3D.IDENTITY, fingers: FingerPose = null) -> void:
+	if not _held:
+		_begin_hold()
 	elif (_ak_held and not ak) or (_fitted_hold and not fingers):
 		_pose_fingers(0.57, 0.81)
 	_ak_held = ak != null
@@ -182,14 +197,17 @@ func hold(pose: Transform3D, left: Vector3, right: Vector3, long: bool, ak: AKMo
 		offset = offset.lerp(Vector3(-0.072, -0.036, 0.008), support)
 		palm = palm.lerp(LEFT_PALM, support)
 		thumb = thumb.lerp(LEFT_ACROSS, support)
-	_arm(0, local * (left + wrist * offset), local.basis * wrist.basis * _frame(palm, thumb))
+	# Ease into the moving-grip solve without changing the resting support pose.
+	var reach := 1.0 - smoothstep(0.4, 1.0, fingers.support) if _fitted_hold else 0.0
+	_arm(0, local * (left + wrist * offset), local.basis * wrist.basis * _frame(palm, thumb),
+		false, local.basis * Vector3.DOWN, reach)
 	if _fitted_hold:
 		fingers.apply(self)
 
 func _place(b: int, turn: Basis, point: Vector3) -> void:
 	rig.set_bone_global_pose(b, Transform3D(turn * _rest[b].basis, point))
 
-func _arm(i: int, wrist: Vector3, palm: Basis, lowered := false) -> void:
+func _arm(i: int, wrist: Vector3, palm: Basis, lowered := false, stock_down := Vector3.ZERO, reach := 1.0) -> void:
 	var chain: Array = _chains[i]
 	var shoulder := _rest[chain[0]].origin
 	var upper := _rest[chain[2]].origin - shoulder
@@ -197,8 +215,40 @@ func _arm(i: int, wrist: Vector3, palm: Basis, lowered := false) -> void:
 	var pole := Vector3(0.55 if i == 0 else -0.55, -1, -0.12)
 	if lowered:
 		pole = Vector3(0.35 if i == 0 else -0.35, 0, -1)
+	if stock_down != Vector3.ZERO and reach > 0.0:
+		# Ease the shoulder forward before the elbow straightens. The wrist
+		# stays locked to the contact even at full extension.
+		var span := shoulder - wrist
+		var soft := 0.062
+		var start := upper.length() + lower.length() - 0.002 - soft
+		if span.length() > start:
+			var length := start + soft * (1.0 - exp((start - span.length()) / soft))
+			var eased := wrist + span.normalized() * length
+			if reach < 1.0:
+				shoulder = DPMIK.reach_point(wrist, shoulder, lower.length(), upper.length())
+			shoulder = shoulder.lerp(eased, reach)
 	shoulder = DPMIK.reach_point(wrist, shoulder, lower.length(), upper.length())
 	var elbow := DPMIK.solve(shoulder, wrist, upper.length(), lower.length(), pole)
+	if i == 0 and stock_down != Vector3.ZERO and reach > 0.0:
+		# The magazine and handle own the hand. Bring the elbow around as
+		# the angle from the forearm to the middle knuckle approaches a fold.
+		var axis := (wrist - elbow).normalized()
+		var bend := axis.angle_to(palm.y)
+		var excess := bend - deg_to_rad(64.0)
+		if excess > 0.0:
+			var soft := deg_to_rad(10.0)
+			var correction := excess - soft * (1.0 - exp(-excess / soft))
+			elbow = wrist - axis.slerp(palm.y, reach * correction / bend) * lower.length()
+			shoulder = elbow + (shoulder - elbow).normalized() * upper.length()
+	if i == 1 and stock_down != Vector3.ZERO:
+		# Carrying across the chest puts the butt between the shoulder and
+		# wrist. Route the forearm under it, preserving both segment lengths.
+		var room := (elbow - wrist).dot(stock_down)
+		if room < 0.107:
+			var correction := 0.077 - room if room < 0.047 else pow(0.107 - room, 2) / 0.12
+			var away := elbow - wrist + stock_down * correction
+			elbow = wrist + away.normalized() * lower.length()
+			shoulder = elbow + (shoulder - elbow).normalized() * upper.length()
 	var up := Basis(Quaternion(upper.normalized(), (elbow - shoulder).normalized()))
 	var dir := (wrist - elbow).normalized()
 	var fore := Basis(Quaternion(lower.normalized(), dir))

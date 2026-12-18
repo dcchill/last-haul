@@ -114,6 +114,7 @@ func _shoot_round(pylon: String, w: Dictionary) -> void:
 	ammo["damage"] = float(ammo.get("damage", 40.0)) * float(w.get("damage_mult", 1.0))
 	var launch := dir * float(w.get("velocity", ammo.get("velocity", 800.0))) + a.linear_velocity
 	ammo["velocity"] = launch.length()
+	ammo["impact_burst"] = true
 	var raid = Game.raid
 	_shot_n += 1
 	rounds_fired += 1

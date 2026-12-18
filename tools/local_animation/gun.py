@@ -20,7 +20,7 @@ class Gun(Studio):
         job.mkdir(parents=True,exist_ok=False)
         self.job = job
         self.proc = subprocess.Popen([godot,"--path",".","--rendering-method","gl_compatibility",
-            "--resolution","960x540","--audio-driver","Dummy","--log-file",job/"engine.log",
+            "--resolution","960x540","--position","-5000,-5000","--audio-driver","Dummy","--log-file",job/"engine.log",
             "res://tools/animation_review/gun_match.tscn","--",job.as_posix(),item],
             env={**os.environ,"APPDATA":str(job/"profile")},stdout=(job/"worker.log").open("w"),
             stderr=subprocess.STDOUT)
@@ -44,11 +44,17 @@ def run(g,args):
         video = args.video
         source = json.loads(args.markers.read_text())
     else:
-        source = [g.call("source",t=i/30,file=f"source{i:04}") for i in range(73)]
+        if args.stride:
+            fps = 60
+            source = [g.call("stride", phase=i/fps*args.stride*2*np.pi, file=f"source{i:04}")
+                      for i in range(150)]
+        else:
+            fps = 30
+            source = [g.call("source",t=i/fps,file=f"source{i:04}") for i in range(73)]
         for s in source:
             s["confidence"] = [1]*8
         video = job/"take.mkv"
-        ff("-framerate",30,"-i",job/"source%04d.png","-c:v","ffv1",video)
+        ff("-framerate",fps,"-i",job/"source%04d.png","-c:v","ffv1",video)
     times = extract(job,video)
     if len(source)!=len(times) or len(times)<2:
         raise ValueError("Mismatched gun marker count")
@@ -61,7 +67,7 @@ def run(g,args):
         raise ValueError("Need four gun markers and four arm joints per timestamp")
     if not np.isfinite(targets).all() or not np.isfinite(joints).all():
         raise ValueError("Missing observations")
-    report = dict(item=args.item,rig=g.info,attempts=[],passes=[],insertions=[],approved=False,
+    report = dict(item=args.item,rig=g.info,stride_hz=args.stride,attempts=[],passes=[],insertions=[],approved=False,
                   review=["Finger contact and mesh intersections require visual review"])
     keys = {}
     rest = np.r_[g.info["hip"],np.zeros(3)]
@@ -188,7 +194,12 @@ if __name__=="__main__":
     parser.add_argument("--godot",default=os.getenv("GODOT","godot"))
     parser.add_argument("--video",type=Path)
     parser.add_argument("--markers",type=Path)
+    parser.add_argument("--stride",type=float,help="Controlled two-grip carry replay at this stride frequency in Hz")
     args = parser.parse_args()
+    if args.item != "rifle_m4_carbine" and args.stride is None and not args.video:
+        parser.error("Choose --stride for the controlled carry or provide calibrated footage")
+    if args.stride is not None and (args.item=="rifle_m4_carbine" or args.video or not 0 < args.stride < 4):
+        parser.error("Use a non-M4 item and a positive stride frequency under 4 Hz without external video")
     if bool(args.video)!=bool(args.markers):
         parser.error("Provide both video and calibrated marker stream")
     g = Gun(args.job.resolve(),args.godot,args.item)

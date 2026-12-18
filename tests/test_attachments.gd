@@ -625,17 +625,36 @@ func test_m4_reload_exchange_and_cancel() -> void:
 		var reserve := pw.reserve_count()
 		pw.start_reload()
 		var total := pw.reload_total()
-		for phase in [0.18,0.42,0.61,0.62,0.86,1.0]:
+		for phase in [0.18,0.42,0.48,0.52,0.56,0.61,0.62,0.65,0.86,1.0]:
 			pw.state_t = phase*total
 			pw._process_reload()
 			m.reload_pose(phase,empty)
 			t.eq(pw.stack.rounds,initial if phase<0.62 else (30 if empty else 31),"M4 transfer at seating")
 			if phase==0.42:
 				t.check(m.spare.visible and m.mag.visible!=empty,"retention versus empty drop")
+			if phase >= 0.48 and phase <= 0.65:
+				var held := m.spare if phase < 0.62 else m.mag
+				var wrist := m.support + m.wrist * m.WRIST_OFFSET
+				t.check(held.visible and wrist.distance_to(held.transform * m.INSERT_GRIP) < 0.001, "M4 wrist stays with incoming magazine")
+				t.check(m.fingers.grasp == 1.0 and m.fingers.strip == 0.0, "M4 fingers keep hold through seating")
 			if phase==0.62:
 				t.check(m.mag.visible and m.mag.transform.is_equal_approx(m.rest),"seated")
 		t.eq(pw.state,"idle","M4 finishes")
 		t.eq(pw.reserve_count()+pw.stack.rounds,reserve+initial,"M4 conserves ammo")
+	pw.stack.rounds = 0
+	t.check(r.player.loadout.add_auto(ItemStack.create(pw.stack.ammo_type,30)), "M4 reserve for interrupted swap")
+	pw.start_reload()
+	pw.state_t = pw.reload_total() * 0.54
+	pw._process_reload()
+	var raised := m.reload_pose(0.54, true)
+	var held_before := m.spare.transform
+	pw.request_slot("")
+	t.check(pw._reload_events.is_empty() and pw.stack.rounds == 0, "M4 swap cancels ammo transfer immediately")
+	t.check(m.movement(0, 0, 0).is_equal_approx(raised), "M4 starts holstering from the visible pose")
+	t.check(m.movement(0, 0, 0.75).origin.y < 0.0, "M4 lowers during interrupted swap")
+	t.check(m.spare.visible and m.spare.transform.is_equal_approx(held_before), "M4 carries the held magazine out of frame")
+	await _wait(pw.SWAP_TIME + 0.15)
+	t.check(pw.stack == null and pw._m4 == null, "M4 and spare leave together")
 	r.queue_free()
 	await t.get_tree().process_frame
 

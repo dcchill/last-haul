@@ -29,6 +29,7 @@ func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, sh
 		"falloff": ammo.get("falloff", [20, 60, 0.5]), "dist": 0.0, "life": 0.0,
 		"shooter": shooter, "weapon": weapon_id, "tracer": null, "vis_off": visual_from - origin, "vis_start": visual_from,
 		"headshot": headshot, "no_damage": no_damage,
+		"impact_burst": ammo.get("impact_burst", false),
 	}
 	if tracer:
 		var t := MeshInstance3D.new()
@@ -86,6 +87,11 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 				excl.append(hit.rid)
 				from = hit.position + dir * 0.01
 				continue
+		# Only the first solid contact gets a burst, even through thin cover.
+		if p.impact_burst:
+			Effects.impact_burst(self, hit.position, hit.normal)
+			p.impact_burst = false
+		if col is Hitbox:
 			_finish_tracer(p, hit.position)
 			_hit_actor(p, col, hit.position, dir)
 			return false

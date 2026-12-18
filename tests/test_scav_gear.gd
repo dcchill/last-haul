@@ -54,7 +54,7 @@ func test_models_have_a_mesh() -> void:
 		t.check(not worn.find_children("*", "MeshInstance3D", true, false).is_empty(), "%s worn model has a mesh" % id)
 		worn.free()
 	t.check(ItemModels.has_worn_gear("rig_outlaw"), "has_worn_gear knows the gear")
-	t.check(not ItemModels.has_worn_gear("rig_chest"), "but not a plain rig")
+	t.check(ItemModels.has_worn_gear("rig_chest"), "the plain rig has a fitted harness")
 
 func test_jcc_layer_changes_and_head_mounts() -> void:
 	var body := PlayerBody.new()

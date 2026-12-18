@@ -16,6 +16,29 @@ func _ticks(n: int) -> void:
 	for i in n:
 		await t.get_tree().physics_frame
 
+func test_helix_unlock() -> void:
+	Profile.new_profile()
+	var c := DevConsole.new()
+	t.add_child(c)
+	# Simulate ownership from an earlier unlock without a learned level.
+	Profile.adaptations.append("overdrive")
+	var assay := preload("res://scripts/ui/helix/assay.gd").new()
+	t.add_child(assay)
+	assay.pick("overdrive")
+	c.run("helix_unlock")
+	await t.get_tree().process_frame
+	for fid in HelixDB.family_ids():
+		t.eq(Profile.genome.levels.get(fid, 0), 1, "Learned " + fid)
+	for node in assay.nodes:
+		t.check(not node.button.tooltip_text.contains("Locked"), "Open pathway updated for " + node.fid)
+	for fid in Profile.equipped_adaptations():
+		t.check(not HelixDB.is_passive(fid), "Only active abilities fill slots")
+	Profile.genome.levels.overdrive = 3
+	c.run("helix_unlock")
+	t.eq(Profile.genome.levels.overdrive, 3, "Repeat unlock preserves upgrades")
+	assay.queue_free()
+	c.queue_free()
+
 func test_dev_console() -> void:
 	Profile.new_profile()
 	var c := DevConsole.new()

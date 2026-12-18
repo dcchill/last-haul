@@ -23,10 +23,16 @@ var left: VBoxContainer
 var right: VBoxContainer
 var nodes := []
 var observed_wounds := {}
+var displayed_levels := {}
 
 func _ready() -> void:
 	UI.grow(self)
+	Profile.changed.connect(refresh_levels, CONNECT_DEFERRED)
 	rebuild()
+
+func refresh_levels() -> void:
+	if displayed_levels != Profile.genome.levels:
+		show_view(view)
 
 func pick(family: String) -> void:
 	id = family
@@ -63,6 +69,7 @@ func editable() -> bool:
 	return not Profile.raid_in_progress and not Profile.coop_pending and (player==null or player.safe_mode)
 
 func rebuild() -> void:
+	displayed_levels = Profile.genome.levels.duplicate()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()

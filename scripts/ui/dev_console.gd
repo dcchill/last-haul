@@ -621,11 +621,15 @@ func _helix_unlock() -> String:
 	for fid in HelixDB.family_ids():
 		if fid not in Profile.adaptations:
 			Profile.adaptations.append(fid)
+		if int(Profile.genome.levels.get(fid, 0)) < 1:
+			Profile.genome.levels[fid] = 1
 			unlocked += 1
 	for i in Profile.helix_loadout.size():
 		if Profile.helix_loadout[i].family == "":
 			for fid in HelixDB.family_ids():
-				if HelixProgression.slot_of(fid, Profile.helix_loadout) < 0:
+				if HelixDB.is_passive(fid) or HelixProgression.slot_of(fid, Profile.helix_loadout) >= 0:
+					continue
+				if HelixProgression.conflict(fid, HelixProgression.equipped(Profile)) == "":
 					Profile.helix_loadout[i].family = fid
 					break
 	Profile.save()

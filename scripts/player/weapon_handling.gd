@@ -1,0 +1,486 @@
+extends RefCounted
+## Cosmetic state of one assembled first-person weapon. The weapon controller
+## supplies the clock, event queue and actual magazine/action nodes.
+const Hands := preload("res://scripts/player/weapon_hands.gd")
+const Carry := preload("res://scripts/player/weapon_carry.gd")
+const OUT := 0.18
+const SEAT := 0.62
+const CLOSE := 0.86
+const RETURN_TIME := 0.14
+var hands: Hands
+var carry: Carry
+var id: String
+var mag: Node3D
+var action: Node3D
+var trigger: Node3D
+var rest: Transform3D
+var closed: Transform3D
+var shell: bool
+var pistol: bool
+var rock: bool
+var bolt: bool
+var _mode := ""
+var _return_t := 0.0
+var _last_left: Transform3D
+var _last_right: Transform3D
+var _last_weights: Vector4
+var _last_hook := 0.0
+var _left_velocity := Vector3.ZERO
+var _right_velocity := Vector3.ZERO
+var _exit_left := Vector3.ZERO
+var _exit_right := Vector3.ZERO
+var _pull := 0.0
+
+func _init(stack: ItemStack, model: Node3D) -> void:
+	id = stack.id
+	hands = Hands.new(stack, model)
+	carry = Carry.new(id)
+	pistol = id == "pistol_p9"
+	rock = id in ["rifle_ak47", "rifle_galil"]
+	shell = stack.def().weapon.reload_style == "shell"
+	bolt = id in ["rifle_rem700", "rifle_parallax"]
+	mag = model.get_node("Mag")
+	action = model.get_node("Action")
+	trigger = model.get_node_or_null("Trigger")
+	rest = mag.transform
+	closed = action.transform
+	if id == "launcher_rook":
+		# The Rook has an empty Mag socket. The sealed round is already a
+		# game item. Attach its visual sleeve only to this camera model.
+		var sleeve := ItemModels.build("ammo_rook")
+		sleeve.rotation.y = PI * 0.5
+		sleeve.position.y = -0.067
+		mag.add_child(sleeve)
+		mag.hide()
+
+func _window(f: float, a: float, b: float, c: float, d: float) -> float:
+	return smoothstep(a, b, f) * (1.0 - smoothstep(c, d, f))
+
+func _arc(a: Transform3D, b: Transform3D, k: float, via: Vector3) -> Transform3D:
+	var tr := a.interpolate_with(b, k)
+	tr.origin += via * (4.0 * k * (1.0 - k))
+	return tr
+
+func state_pose(w) -> Array:
+	if w.state == "inspecting":
+		return carry.inspect(clampf(w.state_t / w.INSPECT_TIME, 0.0, 1.0))
+	if w.state == "clearing":
+		var progress: float = w.state_t / maxf(0.05, w._clear_time)
+		var reach := _window(progress, 0.0, 0.15, 0.79, 0.96)
+		return [Vector3(-0.042,0.084,0.054)*reach, Vector3(0.28,0.39,0.58 if rock else -0.5)*reach]
+	if w.state == "pumping":
+		var cycle := _window(w.state_t, 0.0, 0.11, 0.29, 0.52)
+		return [Vector3(-0.013,0.023,0.016)*cycle, Vector3(0.12,0.12,0.32 if bolt else -0.14)*cycle]
+	if shell:
+		return _loading_pose(w)
+	var f := clampf(w.state_t / w.reload_total(), 0.0, 1.0)
+	if id == "rifle_ak47":
+		return _ak_pose(f, w._reload_empty, w._ak != null and w._ak.alternate)
+	var up := _window(f, 0.0, 0.165, 0.805 if w._reload_empty else 0.72, 0.98)
+	var dip := _window(f, OUT, 0.342, 0.413, 0.563)
+	var push := _window(f, 0.574, SEAT, SEAT, 0.687)
+	var rack := _window(f, 0.638, 0.762, 0.83, 0.95) if w._reload_empty else 0.0
+	var pos := Vector3(-0.015, 0.126, 0.111)
+	var rot := Vector3(0.52, 0.354, -0.89)
+	var turn := Vector3(-0.25, -0.23, 0.73)
+	var shift := Vector3(0.022, -0.02, -0.092)
+	match id:
+		"pistol_p9":
+			pos = Vector3(-0.049, 0.159, 0.104)
+			rot = Vector3(0.42, 0.39, -0.76)
+			turn = Vector3(-0.23, -0.21, 0.37)
+			shift = Vector3(0.012, -0.013, -0.059)
+		"rifle_mcx":
+			pos = Vector3(-0.023, 0.136, 0.098)
+			rot = Vector3(0.47, 0.49, -1.035)
+			turn = Vector3(-0.27, -0.34, 0.79)
+		"rifle_galil":
+			pos = Vector3(-0.009, 0.137, 0.083)
+			rot = Vector3(0.57, 0.28, -0.82)
+			turn = Vector3(-0.29, -0.08, 0.91)
+			shift = Vector3(-0.028, -0.019, -0.038)
+		"smg_hornet":
+			pos = Vector3(-0.026, 0.128, 0.116)
+			rot = Vector3(0.47, 0.31, -0.79)
+			turn = Vector3(-0.21, -0.14, 0.79)
+			shift = Vector3(-0.018, -0.012, -0.022)
+		"smg_vektor_m45":
+			pos = Vector3(-0.011, 0.15, 0.094)
+			rot = Vector3(0.54, 0.41, -1.045)
+			turn = Vector3(-0.31, -0.23, 0.94)
+			shift = Vector3(-0.036, -0.015, -0.039)
+		"rifle_parallax":
+			pos = Vector3(-0.092, 0.139, -0.104)
+			rot = Vector3(0.31, 0.31, -1.035)
+			turn = Vector3(-0.14, -0.22, 1.13)
+			shift = Vector3(-0.037, -0.019, -0.045)
+		"launcher_rook":
+			var lift := _window(f, 0.0, 0.22, 0.683, 0.978)
+			var swing := _window(f, 0.093, 0.401, 0.579, 0.842)
+			return [Vector3(-0.09, 0.142, -0.052)*lift + Vector3(0.025,-0.018,-0.027)*swing + Vector3(-0.012,0,-0.019)*push,
+				Vector3(0.18, 0.87, -0.38)*lift + Vector3(-0.096,0.265,-0.122)*swing + Vector3(0.015,0.046,0)*push]
+	# Separate the shift under the magazine's weight from the seating impulse.
+	pos = pos*up + Vector3(0.014,-0.02,-0.012)*dip + Vector3(0.004,0.014,-0.009)*push
+	rot = rot*up + Vector3(-0.048,-0.07,-0.083)*dip + Vector3(0.034,0.006,0.029)*push
+	return [pos + shift*rack, rot + turn*rack]
+
+func _loading_pose(w) -> Array:
+	var ev: Dictionary = w._reload_events[0] if not w._reload_events.is_empty() else {}
+	var into := smoothstep(0.0, 0.247, w.state_t)
+	var press := 0.0
+	if ev.get("ev") == "shells_done":
+		into *= smoothstep(0.042, 0.294, ev.t - w.state_t)
+		press = smoothstep(0.19, 0.3, ev.t - w.state_t)
+	elif not ev.is_empty():
+		press = 1.0 - smoothstep(0.014, 0.145, ev.t - w.state_t)
+		if w._shells_in > 0:
+			press += 1.0 - smoothstep(0, 0.11, w.wdef.reload*w._reload_scale - (ev.t - w.state_t))
+	var pos := Vector3(-0.057,0.083,0.05) if bolt else Vector3(-0.022,0.105,0.086)
+	var rot := Vector3(0.295,0.272,0.78) if bolt else Vector3(0.47,0.298,-0.944)
+	var load := -1.0 if bolt else 1.0
+	return [pos*into + Vector3(0,0.007*load,-0.004)*press, rot*into + Vector3(0.016*load,-0.009,0.018*load)*press]
+
+func reset() -> void:
+	mag.transform = rest
+	mag.visible = not shell and id != "launcher_rook"
+	action.transform = closed
+	hands.reset()
+	_mode = ""
+	_return_t = 0.0
+	_left_velocity = Vector3.ZERO
+	_right_velocity = Vector3.ZERO
+
+func cancel() -> void:
+	if _mode.is_empty():
+		return
+	var released := not hands.left.is_equal_approx(hands.support) or not hands.right.is_equal_approx(hands.firing)
+	if released:
+		_last_left = hands.left
+		_last_right = hands.right
+		_last_weights = Vector4(hands.hold, hands.grasp, hands.pinch, hands.lift)
+		_last_hook = hands.hook
+		_exit_left = _left_velocity
+		_exit_right = _right_velocity
+	reset()
+	if released:
+		_return_t = RETURN_TIME
+
+func parts(w, dt: float, pulled: bool) -> void:
+	# The slot change has already cancelled all gameplay events. Keep
+	# the current contacts while the holster spring takes the gun away.
+	if _mode == "reloading" and w.state == "holstering" and id != "rifle_ak47":
+		return
+	var previous_left := hands.left.origin
+	var previous_right := hands.right.origin
+	var continuing: bool = _mode == w.state
+	if not _mode.is_empty() and _mode != w.state:
+		cancel()
+	hands.reset()
+	if w.state in ["reloading", "clearing", "inspecting", "pumping"]:
+		_mode = w.state
+		if w.state_t >= RETURN_TIME:
+			_return_t = 0.0
+		match w.state:
+			"reloading":
+				if shell:
+					_feed(w)
+				else:
+					var f := clampf(w.state_t / w.reload_total(), 0.0, 1.0)
+					if id == "launcher_rook":
+						_sleeve(w.model.transform, f)
+					elif id == "rifle_ak47":
+						_ak_exchange(w.model.transform, f, w._reload_empty)
+					else:
+						_exchange(w.model.transform, f, w._reload_empty)
+			"pumping":
+				if bolt:
+					_cycle_bolt(w.state_t)
+				else:
+					var pump := _window(w.state_t, 0.026, 0.2, 0.237, 0.38)
+					action.position.z = closed.origin.z + 0.09 * pump
+					hands.left.origin += action.position - closed.origin
+			"clearing":
+				var t: float = w.state_t / maxf(w._clear_time, 0.05)
+				var contact := _window(t, 0.02, 0.17, 0.77, 0.96)
+				var back := _window(t, 0.19, 0.28, 0.29, 0.36) + _window(t, 0.53, 0.7, 0.71, 0.77)
+				if id == "launcher_rook":
+					hands.hold = 1.0 - contact
+					hands.left.origin += Vector3(-0.06, -0.04, 0.1) * contact
+				elif shell and not bolt:
+					action.position.z = closed.origin.z + 0.065 * back
+					hands.left.origin += action.position - closed.origin
+				else:
+					_handle(contact, back)
+			"inspecting":
+				if pistol:
+					var release := _window(w.state_t / w.INSPECT_TIME, 0.01, 0.165, 0.73, 0.96)
+					hands.hold = 1.0 - smoothstep(0.0, 0.55, release)
+					# A released wrist rests below the camera independently of
+					# the inspection roll. Do not drag it around with the pistol.
+					var free := hands.support
+					free.origin += w.HIP_POS + Vector3(-0.21, -0.27, 0)
+					hands.left = _arc(hands.support, w.model.transform.affine_inverse() * free,
+						release, Vector3(-0.06, -0.035, 0))
+	# Inspect can go straight into a reload, without a single idle frame.
+	# Blend toward the incoming wrist targets, including their finger poses.
+	if _return_t > 0.0:
+		_return_t = maxf(0.0, _return_t - dt)
+		var k := smoothstep(0.0, RETURN_TIME, _return_t)
+		# The Hermite tangent retains incoming velocity on the first frame
+		# of a cancel and dies out before the next constrained contact.
+		var tangent := (RETURN_TIME - _return_t) * pow(_return_t / RETURN_TIME, 2)
+		hands.left = hands.left.interpolate_with(_last_left, k)
+		hands.right = hands.right.interpolate_with(_last_right, k)
+		hands.left.origin += _exit_left * tangent
+		hands.right.origin += _exit_right * tangent
+		hands.hold = lerpf(hands.hold, _last_weights.x, k)
+		hands.grasp = lerpf(hands.grasp, _last_weights.y, k)
+		hands.pinch = lerpf(hands.pinch, _last_weights.z, k)
+		hands.lift = lerpf(hands.lift, _last_weights.w, k)
+		hands.hook = lerpf(hands.hook, _last_hook, k)
+	if continuing and dt > 0.0:
+		_left_velocity = ((hands.left.origin - previous_left) / dt).limit_length(4.0)
+		_right_velocity = ((hands.right.origin - previous_right) / dt).limit_length(4.0)
+	_pull = move_toward(_pull, 1.0 if pulled and w.state == "idle" else 0.0, 16.0 * dt)
+	hands.trigger = _pull
+	if trigger:
+		trigger.rotation.x = deg_to_rad(-18.0) * smoothstep(0.55, 1.0, _pull)
+
+func _ak_pose(f: float, empty: bool, alternate: bool) -> Array:
+	# Lead with the muzzle, then let the stock sink as the weight comes off.
+	var present := _window(f, 0.0, 0.174, 0.638, 0.818 if empty else 0.94)
+	var roll := _window(f, 0.026, 0.19, 0.615, 0.787 if empty else 0.879)
+	var settle := _window(f, 0.181, 0.34, 0.43, 0.566)
+	var seat := _window(f, 0.57, SEAT, SEAT, 0.683)
+	var pos := Vector3(-0.006, 0.118, 0.121) * present
+	var rot := Vector3(0.585 * present, 0.169 * present, -0.89 * roll)
+	# Stand the rifle up while the hand is below frame. Turn the opening
+	# back toward the viewer just ahead of the returning magazine.
+	pos += Vector3(0.031, -0.03, -0.021) * settle + Vector3(0.002, 0.011, -0.012) * seat
+	rot += Vector3(0.004, -0.22, -0.164) * settle + Vector3(0.044, 0, 0.038) * seat
+	if empty:
+		# Give the right wrist room after the support hand takes the weight.
+		var turn := _window(f, 0.659, 0.782, 0.865, 0.974)
+		pos += Vector3(-0.095, 0.094, 0.046) * turn
+		rot += Vector3(0.195, -0.068, 0.74) * turn
+	elif alternate:
+		pos += Vector3(-0.027, 0.014, -0.02) * settle
+		rot += Vector3(-0.12, 0.11, -0.23) * settle
+	return [pos, rot]
+
+# Front lip measured in the assembled magazine mesh, relative to Mag.
+const AK_LIP := Vector3(0, 0.011, -0.0385)
+
+func _ak_exchange(weapon: Transform3D, f: float, empty: bool) -> void:
+	var unlock := smoothstep(OUT, 0.241, f)
+	var lock := smoothstep(0.556, SEAT, f)
+	var angle := (0.35 * unlock + 0.06 * smoothstep(0.236, 0.298, f)) * (1.0 - lock)
+	var away := _window(f, 0.234, 0.315, 0.463, 0.556)
+	var low := _window(f, 0.26, 0.372, 0.39, 0.521)
+	var pivot := Basis(Vector3.RIGHT, angle)
+	# Rotate about the front lip while it is touching the receiver. The
+	# departing magazine rolls outward and the fresh one approaches lower.
+	var held := Transform3D(pivot * rest.basis, rest * AK_LIP - pivot * rest.basis * AK_LIP)
+	held.origin += Vector3(-0.006, -0.094, 0.025) * away
+	var pouch := Transform3D(Basis.from_euler(Vector3(0.27, -0.28, -0.25)) * rest.basis,
+		weapon.affine_inverse() * Vector3(-0.183, -0.463, -0.274))
+	var arc := Vector3(-0.088, -0.022, -0.035) if f < 0.38 else Vector3(-0.05, 0.0, 0.041)
+	mag.transform = _arc(held, pouch, low, arc)
+	mag.visible = true
+	var grab := smoothstep(0.012, 0.154, f)
+	var back := smoothstep(0.64, 0.746 if empty else 0.889, f)
+	var carry := mag.transform * hands.carry
+	hands.left = _arc(hands.support, carry, grab * (1.0 - back), Vector3(-0.066, -0.025, -0.042))
+	hands.hold = 1.0 - smoothstep(0.0, 0.51, grab) * (1.0 - smoothstep(0.48, 1.0, back))
+	hands.grasp = _window(f, 0.086, 0.165, 0.638, 0.713)
+	hands.grasp *= 1.0 - _window(f, 0.332, 0.375, 0.39, 0.445)
+	if empty:
+		var reach := _window(f, 0.746, 0.807, 0.833, 0.972)
+		var pulled := closed
+		pulled.origin += Vector3.BACK * (0.075 * smoothstep(0.807, 0.833, f))
+		# Let go at the back of the stroke. The spring closes the action
+		# while the hand peels away from the side and returns to the grip.
+		action.position = pulled.origin.lerp(closed.origin, smoothstep(0.837, CLOSE, f))
+		hands.right = _arc(hands.firing, pulled * hands.reload_handle, reach, Vector3(0.049, 0.021, 0.008))
+		hands.lift = reach * (1.0 - 0.43 * smoothstep(0.833, 0.86, f))
+
+# Front edge of the Galil box in Mag space. Its socket sits lower than
+# the AK socket, so the two rotations have different centres.
+const GALIL_LIP := Vector3(0, 0.047, -0.042)
+
+func _exchange(weapon: Transform3D, f: float, empty: bool) -> void:
+	var drop := empty and (pistol or id in ["rifle_m16_service", "rifle_mcx"])
+	var long_mag := id == "smg_vektor_m45"
+	var take := smoothstep(0.014, 0.331 if drop else 0.153, f)
+	var dip := _window(f, 0.242, 0.362, 0.385, 0.535 if rock else 0.56)
+	var clear := _window(f, OUT, 0.278, 0.537, SEAT)
+	var path := Vector3(0, -0.092, -0.008)
+	if pistol:
+		path = Vector3(0,-0.094,0.035)
+	elif long_mag:
+		path = Vector3(0,-0.107,-0.018)
+	elif bolt:
+		path = Vector3(0,-0.09,0.019)
+	elif id == "smg_hornet":
+		path = Vector3(0,-0.079,0.002)
+	var carried := rest
+	carried.origin += path * clear
+	if rock:
+		var tilt := Basis(Vector3.RIGHT, 0.367 * _window(f, OUT, 0.234, 0.551, SEAT))
+		carried.basis = tilt * rest.basis
+		carried.origin = rest * GALIL_LIP - carried.basis * GALIL_LIP
+		carried.origin += Vector3(-0.004,-0.087,0.019) * _window(f, 0.234, 0.29, 0.462, 0.551)
+	var low := weapon.affine_inverse() * Vector3(-0.157, -0.414 if not bolt else -0.481, -0.226)
+	var pouch := Transform3D(Basis.from_euler(Vector3(0.152,-0.19,-0.24)) * rest.basis, low)
+	# The incoming stroke takes a shorter inside line than extraction.
+	var arc := Vector3(-0.074,-0.011,-0.025) if f < 0.373 else Vector3(-0.041,0.009,0.026)
+	carried = _arc(carried, pouch, dip, arc)
+	mag.transform = carried
+	mag.visible = true
+	if drop and f < 0.38:
+		# The old magazine follows the well until free. In camera space it
+		# then falls down, even with the receiver canted across the screen.
+		var fall := smoothstep(OUT, 0.252, f)
+		var free := clampf((f - 0.224) / 0.143, 0.0, 1.0)
+		mag.transform = rest
+		mag.position += path * fall + weapon.basis.inverse() * Vector3(-0.093*free,-0.6*free*free,0.025*free)
+		mag.basis = Basis(Vector3.RIGHT, 0.67*free*free) * rest.basis
+		mag.visible = free < 1.0
+		carried = pouch
+
+	var fresh := carried * hands.carry
+	hands.grasp = _window(f, 0.291 if drop else 0.098, 0.378 if drop else 0.168, 0.646, 0.716)
+	if not drop:
+		hands.grasp *= 1.0 - _window(f, 0.314, 0.362, 0.384, 0.44)
+	if pistol:
+		# Let the palm finish the stroke under the base plate as the firing
+		# fingers leave less room along the sides of the magazine.
+		var press := 0.0 if drop else 1.0 - smoothstep(OUT, 0.266, f)
+		press += smoothstep(0.541, SEAT, f)
+		fresh.origin += Vector3(-0.009,-0.044,0.008) * press
+		hands.grasp *= 1.0 - press
+		hands.pinch = press * take * (1.0 - smoothstep(0.642, 0.715, f))
+	hands.left = _arc(hands.support, fresh, take, Vector3(-0.072,-0.041,0.0))
+	hands.hold = 1.0 - smoothstep(0, 0.51, take)
+	var recover := smoothstep(0.661, 0.92, f)
+	if empty and bolt:
+		recover = smoothstep(0.65, 0.757, f)
+		var lever := _window(f, 0.757, 0.799, 0.864, 0.984)
+		_bolt_stroke(lever, _window(f, 0.799, 0.812, 0.848, CLOSE),
+			_window(f, 0.81, 0.83, 0.834, 0.852))
+	elif empty:
+		_reload_action(f)
+		recover = smoothstep(0.842, 0.991, f)
+	hands.left = _arc(hands.left, hands.support, recover, Vector3(-0.047,-0.036,0))
+	hands.hold += (1.0 - hands.hold) * smoothstep(0.43, 1.0, recover)
+
+func _reload_action(f: float) -> void:
+	# Keep the fingers on the moving control through the pull. Let them
+	# open and travel outside the receiver while the mechanism closes.
+	var reach := smoothstep(0.646, 0.79, f)
+	var travel := 0.035 if pistol else (0.072 if rock else 0.055)
+	var pull := smoothstep(0.0, 0.064, f) if pistol else smoothstep(0.79, 0.831, f)
+	var pulled := closed
+	pulled.origin.z += travel * pull
+	action.position = pulled.origin.lerp(closed.origin, smoothstep(0.838, CLOSE, f))
+	var via := Vector3(-0.071,0.006,0.013)
+	if id.begins_with("smg") or rock:
+		via = Vector3(-0.059,0.012,-0.046)
+	hands.left = _arc(hands.left, pulled * hands.handle, reach, via)
+	hands.left.origin.x -= 0.036 * smoothstep(0.831, 0.873, f)
+	hands.hook = reach * (1.0 - smoothstep(0.831, 0.883, f))
+
+func _over_receiver(a: Basis, b: Basis, k: float) -> Basis:
+	# The two short rotations through a palm-in posture unwind the wrist
+	# on the same side of the receiver in both directions.
+	var mid := hands.carry.basis
+	return a.slerp(mid, k).slerp(mid.slerp(b, k), k)
+
+func _handle(k: float, back: float) -> void:
+	action.transform = closed
+	action.position.z += (0.035 if pistol else 0.055) * back
+	var grab := action.transform * hands.handle
+	if bolt:
+		hands.right = _arc(hands.firing, grab, k, Vector3(0.061, 0, 0))
+		hands.lift = k
+		return
+	var via := Vector3(-0.075, 0.0, 0.0)
+	if id == "rifle_ak47":
+		via = Vector3(-0.072, 0.119, -0.048)
+	var start := hands.left
+	hands.left = _arc(start, grab, k, via)
+	if id == "rifle_ak47" and start.is_equal_approx(hands.support):
+		hands.left.basis = _over_receiver(start.basis, grab.basis, k)
+	hands.hold *= 1.0 - k
+	hands.hook = k
+
+func _cycle_bolt(t: float) -> void:
+	# Keep the back stop and forward impact on the existing 0.20/0.38 s cues.
+	var take := _window(t, 0.0, 0.098, 0.46, 0.702)
+	var lift := _window(t, 0.098, 0.149, 0.368, 0.451)
+	var draw := _window(t, 0.138, 0.2, 0.249, 0.38)
+	_bolt_stroke(take, lift, draw)
+
+func _bolt_stroke(take: float, lift: float, draw: float) -> void:
+	action.transform = closed
+	action.rotate_z(lift * 0.42)
+	action.position.z += draw * (0.061 if id == "rifle_parallax" else 0.086)
+	var grasp := action.transform * hands.handle
+	hands.right = _arc(hands.firing, grasp, take, Vector3(0.048, 0.0, 0.0))
+	hands.lift = take
+
+func _feed(w) -> void:
+	if w._reload_events.is_empty():
+		return
+	var ev: Dictionary = w._reload_events[0]
+	var done: bool = ev.ev == "shells_done"
+	var first: bool = w._shells_in == 0
+	var duration: float = (w.wdef.reload_start if first else w.wdef.reload) * w._reload_scale
+	var f := 1.0 if done else clampf(1.0 - (ev.t-w.state_t)/duration, 0.0, 1.0)
+	var out := smoothstep(0.014, 0.29, 0.3 - (ev.t-w.state_t)) if done else 0.0
+	var reach := smoothstep(0.0, 0.47, f) if first else 1.0
+	var dip := _window(f, 0.0, 0.382, 0.397, 0.866)
+	if first:
+		dip = 1.0 - smoothstep(0.437, 0.89, f)
+	var press := smoothstep(0.764, 1.0, f)
+	var port := Vector3(-0.017,0.058,-0.009) if bolt else Vector3(-0.011,-0.099,-0.033)
+	var end := Vector3(0,0.007,-0.019) if bolt else Vector3(0,-0.054,-0.115)
+	var bearing := port.lerp(end, press)
+	if f < 0.39 and not first:
+		bearing = end
+	# Each trip starts at the previous round's last contact. Open the hand
+	# on withdrawal and close around the next round below the lower edge.
+	var pocket := Vector3(-0.024,-0.411,-0.37) if first else Vector3(-0.066,-0.344,-0.29)
+	var low: Vector3 = w.model.transform.affine_inverse() * pocket
+	var via := Vector3(-0.078,0.031,0.008) if bolt else Vector3(-0.048,-0.023,0.012)
+	var turn := Basis(Vector3.FORWARD, 1.44 if bolt else 0.0)
+	var target := Transform3D(turn * rest.basis, bearing)
+	var pouch := Transform3D(Basis.from_euler(Vector3(-0.167,0.11,-0.31))*target.basis, low)
+	mag.transform = _arc(target, pouch, dip, via)
+	mag.visible = not done and f >= (0.47 if first else 0.391)
+	if bolt:
+		action.position.z = closed.origin.z + 0.082 * smoothstep(0.0,0.127,w.state_t) * (1.0-out)
+	var carry := mag.transform * hands.carry
+	hands.left = _arc(hands.support, carry, reach * (1.0-out), Vector3(-0.068,-0.015,-0.02))
+	hands.hold = 1.0 - reach * (1.0 - out)
+	hands.grasp = _window(f, 0.149, 0.47 if first else 0.391, 0.796, 1.0)
+	hands.pinch = maxf(press, 0.0 if first else 1.0 - smoothstep(0.0,0.235,f)) * (1.0 - out)
+
+func _sleeve(weapon: Transform3D, f: float) -> void:
+	var take := smoothstep(0.015, 0.194, f)
+	var rise := smoothstep(0.204, 0.487, f)
+	var seat := smoothstep(0.447, SEAT, f)
+	var back := smoothstep(0.656, 0.948, f)
+	var start := weapon.affine_inverse() * Vector3(-0.167,-0.667,-0.35)
+	# Lift the sleeve under the receiver, then take it past the right
+	# edge of the player camera before the part changes visibility.
+	var ready := Vector3(-0.049,-0.16,0.014)
+	var rear := Vector3(-0.082,-0.102,0.716)
+	var tilt := 1.0 - smoothstep(0.344, 0.551, f)
+	mag.basis = Basis.from_euler(Vector3(0.178, -0.202, -0.134)*tilt) * Basis(Vector3.FORWARD, 0.77) * rest.basis
+	mag.position = start.lerp(ready, rise).lerp(rear, seat)
+	mag.position.x -= 0.057 * sin(PI*rise)
+	mag.visible = f >= 0.19 and f < SEAT
+	hands.left = _arc(hands.support, mag.transform * hands.carry, take * (1.0-back), Vector3(-0.104,-0.075,0))
+	hands.hold = 1.0 - smoothstep(0.0,0.57,take) * (1.0-smoothstep(0.49,1.0,back))
+	hands.grasp = _window(f, 0.116, 0.191, SEAT, 0.705)

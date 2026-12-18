@@ -30,6 +30,38 @@ func test_jcc_issue_finishes() -> void:
 			model.free()
 	t.eq(seen.size(),26,"complete JCC issue sheet")
 
+func test_field_equipment_finishes() -> void:
+	var seen := {}
+	for row: Array in preload("res://tools/loot/jcc_sheet.gd").FIELD.values():
+		for id: String in row:
+			t.check(ItemDB.has(id) and not seen.has(id), id + " listed once")
+			seen[id] = true
+			var loose := ItemModels.build(id)
+			var category := ItemDB.category(id)
+			var worn := ItemModels.worn_helmet(id) if category=="helmet" else ItemModels.worn_gear(id)
+			for model: Node3D in [loose,worn]:
+				Surfaces.check(model,id,t.check)
+				t.check(ItemModels.visual_bounds(model).has_volume(),id+" geometry")
+				for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+					var mat := part.material_override as ShaderMaterial
+					var sheet := mat.get_shader_parameter("artwork") as Texture2D
+					if part.mesh.resource_name == "helmet_haha":
+						t.check(sheet and sheet.resource_path.ends_with("helmet_haha.png"),id+" woodland cover")
+					elif not part.mesh.resource_name.ends_with("_harness"):
+						t.check(sheet and sheet.resource_path.ends_with("field_stamps.png"),id+" field artwork")
+			if category in ["armor","rig"]:
+				_check_cut_panels(loose,id)
+				var mounted := ItemModels.worn_gear(id,true)
+				_check_cut_panels(mounted,id+"_bare")
+				mounted.free()
+			var half := ItemModels.place_issue_drop(loose,id)
+			t.check(ItemModels.visual_bounds(loose).get_center().is_equal_approx(Vector3.UP*half.y),id+" grounded")
+			loose.free()
+			worn.free()
+	for id: String in ItemDB.items:
+		if ItemDB.category(id) in ["helmet","armor","rig","backpack"] and not id.contains("jcc_"):
+			t.check(seen.has(id),id+" included in review")
+
 func _check_cut_panels(model: Node3D, key: String) -> void:
 	var parts := model.find_children("*","MeshInstance3D",true,false)
 	t.eq(parts.size(),1,key+" single mesh")
@@ -65,7 +97,7 @@ func test_sewing_follows_the_asset_family() -> void:
 	for category in ["backpack","armor","clothing","rig"]:
 		t.check(Surfaces.sewn("new_design",category),category+" can use a new ID")
 	t.check(not Surfaces.sewn("new_design","electronics"),"hard goods do not receive fabric panels")
-	t.check(not Surfaces.sewn("armor_leather","armor"),"imported leather keeps its own UVs")
+	t.check(Surfaces.sewn("armor_leather","armor"),"leather vest has fitted sewing patterns")
 
 func test_unfinished_item_is_rejected() -> void:
 	var model := Node3D.new()

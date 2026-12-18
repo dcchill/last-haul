@@ -245,10 +245,11 @@ func _ready() -> void:
 			if _helmet_model == null:
 				_helmet_model = ItemModels.worn_helmet(helmet_stack.id)
 				_model.wear(_helmet_model)
+		var has_rig := gear_stacks.any(func(item: ItemStack): return ItemDB.category(item.id) == "rig")
 		for stack in gear_stacks:
 			var gear_node := _model.outfit_piece(stack.id)
 			if gear_node == null:
-				gear_node = ItemModels.worn_gear(stack.id)
+				gear_node = ItemModels.worn_gear(stack.id, has_rig and ItemDB.category(stack.id) == "backpack")
 				_model.wear_gear(gear_node)
 			_gear_models[stack] = gear_node
 	else:

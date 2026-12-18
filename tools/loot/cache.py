@@ -23,7 +23,7 @@ def fingerprint(k,d):
             'tools/icons/bake_item_icons.gd','scripts/ui/item_icons.gd',
             'shaders/loot_wear.gdshaderinc','assets/loot/wear/patina.png','assets/loot/wear/patina.png.import']
     cat=d['category']
-    if cat in ['weapon','part'] or k=='helmet_overseer':
+    if cat in ['weapon','part']:
         common+=['scripts/art/equipment_surface.gd','shaders/equipment.gdshader']
     if cat in ['weapon','part']:
         common+=['scripts/art/weapon_models.gd','data/attachments.json']
@@ -38,12 +38,10 @@ def fingerprint(k,d):
             p=Path('assets/loot')/(k+ext)
             if p.is_file():
                 common.append(str(p))
-        if d.get('model','').endswith('.glb') or cat=='helmet':
-            p=Path('assets/props')/(('collectors_pack' if k=='bag_collector' else k)+'.glb')
-            if p.exists():
-                common += [str(p),str(p)+'.import']
-            if k=='helmet_overseer':
-                common+=['assets/props/helmet_overseer.res']
+        if cat in ('armor','helmet','backpack','rig'):
+            sheet = 'jcc_issue' if 'jcc_' in k else 'field_stamps'
+            if k!='helmet_haha':
+                common += ['assets/loot/'+sheet+'.png','assets/loot/'+sheet+'.png.import']
     h=hashlib.sha256(extra.encode())
     for file in common:
         h.update(sha(Path(file)).encode())

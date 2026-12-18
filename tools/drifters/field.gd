@@ -259,9 +259,16 @@ func run() -> void:
 	unit.interact(raid.player)
 	check(unit.harvested and unit.loot_id=="","one-shot harvest")
 	await frames(135)
+	var skel: Skeleton3D = second.driver.skeleton
+	var head_id := skel.find_bone("Head")
+	var skull := InfectedRagdoll.body(second.ragdoll,"Head")
+	var fallen := skull.global_transform * skull.body_offset.affine_inverse()
 	p.now += 2.5
 	m._corpses()
 	check(unit.ragdoll==null and second.ragdoll==null and m.ragdolls==0,"settled corpse")
+	await frames(3)
+	var baked := skel.global_transform * skel.get_bone_global_pose(head_id)
+	check(baked.origin.distance_to(fallen.origin)<.05,"head stays at fallen position after physics stops")
 	raid.player.hold_target = unit
 	p.now += m.cfg.corpse
 	m._corpses()

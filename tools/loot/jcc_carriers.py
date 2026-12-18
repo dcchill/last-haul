@@ -274,7 +274,7 @@ def covered(w,h,d,mat='j_canvas'):
               (s*a*.93,h*.44,d-10),(s*a*.98,h*.84,d-10)],1.7,5)
 
 
-def shoulder_guard(s):
+def shoulder_guard(s, badge='shield'):
     """Curved ballistic shoulder wing on a short, covered suspension tab."""
     link = [(s*141,452,-18),(s*163,449,-19),(s*198,435,-21),
             (s*226,420,-22),(s*248,390,-22)]
@@ -289,7 +289,7 @@ def shoulder_guard(s):
                   (137,53),(142,48)],12,'j_web',.8)
         for y in (-38,46):
             jc.pals((0,y,8),103,'j_web',23)
-        patch('shield',4,11,56,7)
+        patch(badge,4,11,56,7)
 
 
 def collar():
@@ -413,7 +413,7 @@ def support_bag():
               (59,103,113),(62,76,116)],13,4)
 
 
-def rig(level, mounted):
+def rig(level, mounted, pockets=None):
     h = [139,155,175][level-1]
     w = [172,180,183][level-1]
     with at((0,8,173)),curve(.00175,-.05):
@@ -421,7 +421,7 @@ def rig(level, mounted):
               (h-2,w-4),(h,w-10)],19,'j_web',1.15)
         for j in range(3):
             jc.pals((0,24+43*j,0),2*w-18,'j_trim' if j%2 else 'j_web',26)
-        if level==1:
+        if level==1 and not pockets:
             hard_box('j_trim',(125,88,5),(17,105,6))
             with at((125,87,10)):
                 slide(21)
@@ -442,6 +442,8 @@ def rig(level, mounted):
         else:
             strap_pad(s,True,False)
         side_band(s,True,False)
+        if pockets:
+            continue
         if level==2:
             with at((s*145,10,141),(0,s*33,0)):
                 covered(66,162,53)
@@ -451,7 +453,9 @@ def rig(level, mounted):
         elif level>=2 or s<0:
             with at((s*175,15,89),(0,s*68,0)):
                 covered(70,157 if level>1 else 120,54,'j_web')
-    if level==1:
+    if pockets:
+        pockets()
+    elif level==1:
         for x in (-124,-38):
             with at((x,5,174-.00175*x*x),(-3,x*.19,0)):
                 covered(74,145,48)

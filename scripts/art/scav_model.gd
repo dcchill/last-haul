@@ -90,15 +90,32 @@ static func create(wanted: String) -> ScavModel:
 	m._relax_targets()
 	return m
 
-## Each Redline piece is skinned to the same rig. Swap to the closed layer
-## beneath it when the corresponding stack leaves the corpse.
+## Retain the skinned clothing and the closed layers used when looting.
+## Equipment shares the same removable strap and panel variants as the player.
 func outfit_piece(id: String) -> Node3D:
 	if not Redline.OUTFITS.has(kind):
 		return null
 	var piece := find_child(id, true, false) as Node3D
 	var under := find_child("Under_" + id, true, false) as Node3D
+	if piece is MeshInstance3D and (id == "helmet_redline" or ItemModels.has_worn_gear(id)):
+		piece.free()
+		if id == "helmet_redline":
+			piece = ItemModels.worn_helmet(id)
+			wear(piece)
+		else:
+			piece = ItemModels.worn_gear(id, kind != "redline_recon")
+			# The utility belt rides below the last abdominal scale.
+			if id == "rig_redline_heavy":
+				piece.get_child(0).position.y -= .089
+			wear_gear(piece)
+		piece.name = id
 	if piece and under:
-		piece.visibility_changed.connect(func(): under.visible = not piece.visible)
+		if ItemModels.has_worn_gear(id):
+			# The GLB cuts away the torso beneath its skinned equipment. The
+			# fitted pieces need that same closed shirt even before looting.
+			under.show()
+		else:
+			piece.visibility_changed.connect(func(): under.visible = not piece.visible)
 	return piece
 
 ## Bone poses set before entering the tree are not drawn, so they are applied here too.
@@ -179,7 +196,12 @@ func wear(helmet: Node3D) -> void:
 func wear_gear(gear: Node3D) -> void:
 	add_child(gear)
 	gear.position = _rest_pos("Chest")
-	gear.scale = Vector3.ONE * (_rest_pos("Chest").y / ScavGear.AUTHORED_CHEST)
+	gear.scale = Vector3.ONE * (gear.position.y / ScavGear.AUTHORED_CHEST)
+	# Span the longer torso between the Redline shoulder and belt datums.
+	if kind == "redline_heavy" or kind == "redline_field":
+		var heavy := kind == "redline_heavy"
+		gear.position.y -= .084 if heavy else .039
+		gear.scale.y *= 1.24 if heavy else 1.12
 	_worn.append([gear, gear.position])
 	_place_worn(_crouch_drop())
 
@@ -288,9 +310,11 @@ func _crouch_drop() -> float:
 
 ## Lowers the held weapon, helmet and gear by `drop`, or restores them at 0.
 func _place_worn(drop: float) -> void:
-	var down := Vector3(0, -drop, 0)
+	var down := Vector3(0, _breath() - drop, 0)
 	for entry in _worn:
-		(entry[0] as Node3D).position = entry[1] + down
+		var piece: Node3D = entry[0]
+		piece.position = _lean * (entry[1] as Vector3) + down
+		piece.quaternion = _lean.basis.get_rotation_quaternion()
 
 ## Swings a bone from its rest direction (towards `child`, or its own Y) onto `want`.
 func _aim_bone(bone: String, child: String, at: Vector3, want: Vector3) -> void:

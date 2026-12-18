@@ -235,7 +235,7 @@ def make(keys=()):
         raise ValueError('Refresh the item list with res://tools/loot/review.tscn -- audit')
     for key in keys or sorted(rows):
         if rows[key]['sewn']:
-            cut = key.startswith(('armor_jcc_', 'rig_jcc_'))
+            cut = rows[key]['category'] in ('armor','rig')
             for part in ([key,key+'_bare'] if cut else [key]):
                 if cut:
                     from jcc_sewing import bake
@@ -247,5 +247,6 @@ def make(keys=()):
 
 
 if __name__=='__main__':
-    weather()
+    if not sys.argv[1:]:
+        weather()
     make(sys.argv[1:])

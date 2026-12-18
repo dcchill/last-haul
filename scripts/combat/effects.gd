@@ -9,6 +9,7 @@ static var _blood_tex: Texture2D
 static var _particle_mesh: Mesh
 static var _spark_mesh: Mesh
 static var _fade := Gradient.new()
+static var _burst_fade := Gradient.new()
 
 const SURFACE := {
 	"concrete": {"color": Color(0.55, 0.54, 0.5), "sound": "impact_concrete", "count": 10, "decal": true},
@@ -46,6 +47,35 @@ static func _tex() -> void:
 	_fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.78), Color.TRANSPARENT])
 	_particle_mesh = _sprite(false)
 	_spark_mesh = _sprite(true)
+	_burst_fade.offsets = PackedFloat32Array([0.0, 0.12, 0.28, 0.42, 1.0])
+	_burst_fade.colors = PackedColorArray([
+		Color(5, 3, 1.3), Color(3, 1.1, 0.18), Color(1, 0.26, 0.04, 0.85),
+		Color(0.23, 0.2, 0.17, 0.5), Color(0.32, 0.3, 0.28, 0.0)])
+
+static func impact_burst(parent: Node, pos: Vector3, normal: Vector3) -> void:
+	_tex()
+	var puff := CPUParticles3D.new()
+	puff.emitting = false
+	puff.one_shot = true
+	puff.amount = 10
+	puff.lifetime = 0.48
+	puff.explosiveness = 0.94
+	puff.mesh = _particle_mesh
+	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	puff.direction = normal
+	puff.spread = 80.0
+	puff.initial_velocity_min = 0.6
+	puff.initial_velocity_max = 2.8
+	puff.gravity = Vector3.UP * 2.0
+	var camera := parent.get_viewport().get_camera_3d()
+	var scale := clampf(camera.global_position.distance_to(pos) / 24.0, 1.0, 2.0) if camera else 1.0
+	puff.scale_amount_min = 0.45 * scale
+	puff.scale_amount_max = 0.95 * scale
+	puff.color_ramp = _burst_fade
+	parent.add_child(puff)
+	puff.global_position = pos + normal * 0.09
+	puff.finished.connect(puff.queue_free)
+	puff.emitting = true
 
 static func _sprite(spark: bool) -> Mesh:
 	var texture := GradientTexture2D.new()

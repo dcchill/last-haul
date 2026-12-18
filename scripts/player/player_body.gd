@@ -841,8 +841,7 @@ func _draw() -> void:
 			add_child(tissue)
 		tissue.pose(self)
 
-## Shows the real worn model for the armor, rig and backpack slots, or nothing for a
-## slot whose item has no gear model (a plain rig, say).
+## Rebuild only the slots whose item or harness configuration changed.
 func _update_gear(lo: Loadout) -> void:
 	for slot in ["armor", "rig", "backpack"]:
 		var worn: ItemStack = lo.slots.get(slot) if lo != null else null
@@ -851,9 +850,11 @@ func _update_gear(lo: Loadout) -> void:
 		if _vest_built_in and id in ["armor_soft","armor_plate"]:
 			id = ""
 		var layered := false
-		if ItemModels.is_issue_gear(id):
+		if ItemModels.has_worn_gear(id):
 			var under: ItemStack = lo.slots.rig if slot=="armor" else lo.slots.armor
 			layered = under != null and ItemModels.has_worn_gear(under.id)
+			if _vest_built_in and under != null and under.id in ["armor_soft","armor_plate"]:
+				layered = false
 			if slot=="backpack" and not layered and lo.slots.rig != null:
 				layered = ItemModels.has_worn_gear(lo.slots.rig.id)
 		var entry: Dictionary = _gear.get(slot, {})
@@ -867,13 +868,10 @@ func _update_gear(lo: Loadout) -> void:
 			node = ItemModels.worn_gear(id, layered)
 			node.position = Vector3(0, spine * TORSO_GEAR_Y, 0)
 			node.scale = Vector3.ONE * clampf(spine / TORSO_GEAR_SPINE, 0.9, 1.15)
-			if ItemModels.is_issue_gear(id):
-				if _issue_mount == null:
-					_issue_mount = Node3D.new()
-					add_child(_issue_mount)
-				_issue_mount.add_child(node)
-			else:
-				_parts.torso.add_child(node)
+			if _issue_mount == null:
+				_issue_mount = Node3D.new()
+				add_child(_issue_mount)
+			_issue_mount.add_child(node)
 			_set_layer(node)
 		_gear[slot] = {"id": id, "node": node, "layered": layered}
 

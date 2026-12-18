@@ -109,3 +109,38 @@ Inspect fingers.json and finger_poses.gd. The solver leaves production files alo
 Add --before followed by a previous 60 fps job to render matched close-ups in fingers.mp4. For fixed grips, pass a completed M4 gun.py job as the first argument and keep the same calibration. Review gun.mp4 alongside finger-report.json. The report checks all 30 joints for sudden rotation above 45 degrees per 1/60 second and estimates per-digit clearance during full contact. It flags penetration over 3 mm or separation over 6 mm, allowing the extended firing index to stay clear. Sparse renders may miss fast motion.
 
 Check the frames visually through reach, extraction, magazine exchange, seating and return. Convex envelopes and estimated finger radii cannot prove skin clearance, especially between adjacent fingers, around the trigger guard or during partial releases. Adapt mesh selection, contact targets, phase windows and clip durations before using other weapons or timings.
+
+## First-person handling across the weapon roster
+
+Use the [reload review guide](RELOAD_REVIEW.md) for the filmed and game observations, M4 and AK contact windows, calibrated four-camera review and alternate tactical pass.
+
+The M4 keeps its own motion library and finger profiles. The other eleven weapons use [weapon_carry.gd](../../scripts/player/weapon_carry.gd) for stride and inspection, [weapon_handling.gd](../../scripts/player/weapon_handling.gd) for release and part timing and [weapon_hands.gd](../../scripts/player/weapon_hands.gd) for two wrists and 30 finger joints. The player supplies foot phase, springs, recoil, ADS and the existing reload event queue. Firing, inventory, audio and networking stay in the game controller.
+
+To reproduce a check, start in the repository root with the Python environment and Godot executable described above. Use a fresh private directory for each capture. The geometry pass uses default assembled stacks. Recalibrate after changing a grip, rig, magazine or moving part.
+
+~~~powershell
+$job = (New-Item -ItemType Directory ".animation-local/handling-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
+$geometry = (New-Item -ItemType Directory "$job/geometry").FullName
+$opts = @("--path", ".", "--rendering-method", "gl_compatibility", "--resolution", "960x540", "--audio-driver", "Dummy", "--disable-vsync")
+& $env:GODOT @opts res://tools/animation_review/contacts.tscn -- $geometry
+& $p tools/local_animation/fit_contacts.py $geometry
+& $p tools/local_animation/gun.py "$job/stride" --item rifle_m16_service --stride 1.605397
+$scene = "res://tools/animation_review/handling.tscn"
+& $env:GODOT @opts $scene -- "$job/main"
+& $p tools/local_animation/review_handling.py "$job/main" $geometry --encode
+& $env:GODOT @opts $scene -- "$job/detail" 240fps near only pistol_p9 clips empty trigger interrupt
+& $p tools/local_animation/review_handling.py "$job/detail" $geometry --encode
+$wide = $opts -replace '^960x540$', '1920x1080'
+& $env:GODOT @wide $scene -- "$job/angles" multi 240fps only rifle_ak47 pistol_p9 clips empty clear
+& $p tools/local_animation/review_handling.py "$job/angles" $geometry --encode
+~~~
+
+The fitter writes a candidate `weapon_grips.gd` beside the geometry directory. The review loads the project profile. Stage a changed candidate in a test checkout before evaluating it. The stride job compares a controlled fixed-grip Godot sequence with its exported track at 60 Hz. Its score measures replay error. Ordinary monocular references provide timing and visible 2D features only. Keep the footage, decoded timestamps, hashes, landmark measurements and renders in the private job.
+
+The handling scene samples at 120 Hz by default. Use `near` for the support side, `reverse` for the trigger side, `draft` for sparse pictures or `measure` for traces alone. Combine `only` with item IDs and `clips` with walk, run, inspect, empty, tactical, cycle, clear, trigger or interrupt. The P9 interruption passes directly from inspection into a reload and cancels it. Video encoding requires a full render. Each trace includes recovery, moving part transforms, projected markers, arm joints, grip weights and individual finger rotations.
+
+Use `multi` to capture four synchronized views of one pose. At 1920×1080 each tile is 960×540. The top row shows the player camera and an elevated view. The bottom row shows the support and trigger sides. The last three cameras follow the weapon and can reveal the ends of the first-person arm meshes. Judge framing in the player camera. Use the other angles to check forearm twists, finger placement and moving parts.
+
+The report checks camera transforms and joint rotation, and records peak wrist and elbow acceleration. Joint turns are normalized to 60 Hz. The wrist bend check measures the angle between the forearm and the line from wrist to middle knuckle, flagging folds over 90 degrees on either hand for review. The capture rate is a simulation sampling rate, independent of real-time rendering performance.
+
+Check the existing magazine release, seat and bolt cues at 18%, 62% and 86% of the applicable reload. The shell examples use three queued inserts. Inspect the AK and Galil magazine pivots, P9 palm against the base plate, the Rook sleeve leaving view, Farmhand pump and both bolt handles. Check the trigger finger against the guard on both sides. The four models without a separate trigger mesh use side-view estimates. The verifier measures full contacts against local convex envelopes, with the thumb and two leading fingers required on the action. It cannot detect every skin intersection or validate arbitrary attachments. Run the weapon tests and check the player camera in a raid, including immediate interruption and recovery, before using the result.

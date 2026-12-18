@@ -18,12 +18,9 @@ def interval(row):
     f = row["f"]
     if f == 0 or f == 1:
         return "support"
-    if row["empty"]:
-        if .165 <= f <= .355:
-            return "strip"
-        if .395 <= f <= .64:
-            return "insert"
-    elif .19 <= f <= .62 or .70 <= f <= .79:
+    if .167 <= f <= .324:
+        return "strip"
+    if .435 <= f <= .655:
         return "insert"
     return None
 

@@ -14,6 +14,7 @@ var fingers := FingerPose.new(FingerProfile.POSES)
 var action: Node3D
 var action_rest: Vector3
 var _reloading := false
+var _last_reload := Transform3D.IDENTITY
 
 # Front sight tracked at 5% intervals in the two reference takes (640 x 360).
 # Only the unobstructed middle of each lift is used. Entry and exit follow hip pose.
@@ -40,8 +41,13 @@ func _sample(track: int, frame: float) -> Transform3D:
 	return Transform3D(Basis(TAKE.rotation_track_interpolate(track + 1, t)),
 		TAKE.position_track_interpolate(track, t))
 
-func movement(time: float, hip: float) -> Transform3D:
+func movement(time: float, hip: float, holster := -1.0) -> Transform3D:
 	if _reloading:
+		if holster >= 0.0:
+			# Keep the partly exchanged magazine with the hand on the way
+			# down. The player's holster spring supplies the rest of the turn.
+			var down := Transform3D(Basis(Vector3.RIGHT, -0.25), Vector3(0, -0.18, 0))
+			return _last_reload.interpolate_with(down, smoothstep(0.0, 0.96, holster))
 		reset_reload()
 	var frame := 146.0 + fposmod(time * 25.0, 33.0)
 	return Transform3D.IDENTITY.interpolate_with(_sample(0, frame), hip)
@@ -74,6 +80,7 @@ func _sight_turn(f: float, empty: bool, pose: Transform3D) -> Basis:
 
 func reset_reload() -> void:
 	_reloading = false
+	_last_reload = Transform3D.IDENTITY
 	wrist = Transform3D.IDENTITY
 	fingers.reset()
 	spare.hide()
@@ -90,92 +97,81 @@ func reload_pose(progress: float, empty: bool) -> Transform3D:
 	var lower := smoothstep(0.81 if empty else 0.83, 0.995, f)
 	var weight := raised * (1.0 - lower)
 	var turn := smoothstep(0.015, 0.155, f) * (1.0 - smoothstep(0.79 if empty else 0.82, 0.965, f))
-	var p := Vector3(0.013,0.083,0.26) if empty else Vector3(-0.018,0.071,0.236)
+	var p := Vector3(-0.009,0.123,0.159) if empty else Vector3(-0.028,0.11,0.14)
 	var rot := Vector3(0.465,0.498,-0.84) if empty else Vector3(0.51,0.32,-0.77)
-	var draw := smoothstep(0.23,0.39,f) * (1.0-smoothstep(0.55,0.69,f))
-	var push := smoothstep(0.55,0.615,f) * (1.0-smoothstep(0.615,0.69,f))
+	var draw := smoothstep(0.18,0.343,f) * (1.0-smoothstep(0.42,0.551,f))
+	var push := smoothstep(0.584,SEAT,f) * (1.0-smoothstep(SEAT,0.691,f))
 	var roll := smoothstep(0.7,0.82,f) * (1.0-smoothstep(0.82,0.965,f))
-	p = p*weight + Vector3(0.008,0.009,0.009)*draw + Vector3(0,0.011,-0.009)*push
-	rot = rot*turn + Vector3(0.025,0.02,-0.048)*draw + Vector3(0.038,0.0,-0.025)*push
+	p = p*weight + Vector3(0.016,-0.017,-0.009)*draw + Vector3(0.007,0.013,-0.005)*push
+	rot = rot*turn + Vector3(-0.043,0.027,-0.073)*draw + Vector3(0.027,0.0,-0.019)*push
 	if empty:
 		p += Vector3(-0.036,-0.018,-0.038)*roll
 		rot += Vector3(-0.105,-0.21,0.19)*roll
-	_exchange(f,empty)
 	var pose := Transform3D(Basis.from_euler(rot),p)
 	pose.basis = _sight_turn(f,empty,pose)
+	_exchange(f, empty, Transform3D(pose.basis, PlayerWeapons.HIP_POS + p))
+	_last_reload = pose
 	return pose
 
-func _exchange(f: float, empty: bool) -> void:
-	# The action clock still owns sound, ammo transfer and the empty bolt cue.
-	var arrive := smoothstep(0.39 if empty else 0.19,0.51 if empty else 0.345,f)
-	var align := smoothstep(0.43,0.505,f)
-	var seat := smoothstep(0.51,0.62,f)
-	var strip := smoothstep(0.345,0.43,f)
-	var stow := smoothstep(0.645,0.79,f)
-	var pouch := Vector3(0.105,-0.59,0.048)
-	# Both magazines share the same palm until the fresh one locks in.
-	var separation := Vector3(0.048,-0.009,0.012)
-	var below := Vector3(0,-0.125,-0.018)
-	var fresh := pouch.lerp(below,arrive)
-	var tilt := 0.28*smoothstep(0.25,0.355,f)*(1.0-arrive)
+const OUT := 0.18
+const SEAT := 0.62
+const STRIP_GRIP := Vector3(-0.035, -0.151, 0.031)
+const INSERT_GRIP := Vector3(-0.033, -0.134, 0.056)
+const WRIST_OFFSET := Vector3(-0.045, -0.045, 0.06)
+
+func _exchange(f: float, empty: bool, weapon: Transform3D) -> void:
+	# A single hand owns one magazine at a time. The change of grip happens
+	# below the camera, with the receiver still free to move above it.
+	var pull := smoothstep(OUT, 0.269, f)
+	var lower := smoothstep(0.235, 0.352, f)
+	var rise := smoothstep(0.39, 0.568, f)
+	var align := smoothstep(0.459, 0.548, f)
+	var drive := smoothstep(0.538, SEAT, f)
+	var low := weapon.affine_inverse() * Vector3(-0.138, -0.39, -0.245)
 	var outgoing := rest
-	var carry := fresh*(1.0-seat)
+	outgoing.origin += Vector3(0, -0.114, -0.014) * pull
+	outgoing.origin = outgoing.origin.lerp(low, lower)
+	outgoing.origin += Vector3(-0.058, 0.0, -0.04) * (4.0 * lower * (1.0-lower))
+	outgoing.origin += weapon.basis.inverse() * Vector3(-0.059, -0.117, 0) * smoothstep(0.342, 0.411, f)
+	var tilt := Basis.from_euler(Vector3(0.11, 0.15, -0.21) * lower)
+	outgoing.basis = tilt * rest.basis
+
+	# Bring the top edge into line before the short final push. Overlap the
+	# two movements so the hand never comes to a stop in midair.
+	var incoming := rest
+	incoming.origin += Vector3(0, -0.084, -0.011) * (1.0 - drive)
+	incoming.origin = low.lerp(incoming.origin, rise)
+	var angle := Basis.from_euler(Vector3(0.11, 0.15, -0.21) * (1.0 - align))
+	incoming.basis = angle * rest.basis
+	incoming.origin += Vector3(-0.049, 0.0, 0.039) * (4.0 * rise * (1.0-rise))
+	# Switch meshes only at the shared, fully seated transform.
+	mag.transform = outgoing if f < SEAT else rest
+	mag.visible = f < (0.365 if empty else 0.425) or f >= SEAT
+	spare.transform = incoming
+	spare.visible = f >= 0.39 and f < SEAT
+
+	var leave := smoothstep(0.012, 0.146, f)
+	var recover := smoothstep(0.852 if empty else 0.685, 0.984 if empty else 0.92, f)
+	var transfer := smoothstep(0.346, 0.405, f)
+	var grip := outgoing.interpolate_with(incoming, transfer)
+	var contact := grip * STRIP_GRIP.lerp(INSERT_GRIP, transfer)
 	if empty:
-		# Pull clear of the well before sweeping down to the pouch.
-		var pull := smoothstep(0.18,0.285,f)
-		var sweep := smoothstep(0.275,0.365,f)
-		outgoing.origin += (below*pull).lerp(pouch,sweep)
-		outgoing.basis = Basis(Vector3.BACK,tilt)*rest.basis
-	else:
-		var release := Vector3(0,-0.009,0)*smoothstep(0.18,0.22,f)
-		var beside := release-separation
-		tilt = 0.78*(1.0-smoothstep(0.30,0.345,f))
-		var pivot := Vector3(0,-0.11,0)
-		carry = pouch.lerp(beside,arrive) + pivot - Basis(Vector3.BACK,tilt)*pivot
-		if f >= 0.345:
-			carry = beside.lerp(below-Vector3(separation.x,0,0),strip)
-			carry = carry.lerp(below,align)*(1.0-seat)
-			carry = carry.lerp(pouch,stow)
-		outgoing.origin += release if f < 0.345 else carry+separation
-	# Exchange identical meshes at the seat without changing either visible transform.
-	var incoming := Transform3D(Basis(Vector3.BACK,tilt)*rest.basis,rest.origin+carry)
-	mag.transform = outgoing if f < 0.62 else rest
-	spare.transform = incoming if f < 0.62 else outgoing
-	mag.visible = not empty or f < 0.39 or f >= 0.62
-	spare.visible = f >= (0.39 if empty else 0.19) and f < (0.62 if empty else 0.79)
-	# Wrist follows the magazine through insertion, then returns independently.
-	var leave := smoothstep(0.012,0.135 if empty else 0.165,f)
-	var recover := smoothstep(0.87 if empty else 0.795,0.985,f)
-	var grip := Vector3(-0.033,-0.134,0.056)
-	var contact := incoming*grip
-	if empty:
-		if f < 0.39:
-			var strip_grip := Vector3(-0.035,-0.151,0.031)
-			contact = outgoing*strip_grip.lerp(grip,smoothstep(0.355,0.39,f))
-		var catch := smoothstep(0.66,0.79,f)
-		contact = contact.lerp(Vector3(-0.067,-0.079,-0.062),catch)
-		action.position.z += 0.028*smoothstep(0.16,0.24,f)*(1.0-smoothstep(0.84,0.86,f))
-	else:
-		# Close the palm around the remaining magazine as it clears the seated one.
-		contact += separation*smoothstep(0.05,0.29,stow)
-	var strength := leave*(1.0-recover)
-	wrist.origin = (contact-support)*strength
-	# Clear the seated magazine on the way back to the handguard.
-	wrist.origin.x -= 0.11*sin(PI*recover) + 0.04*sin(PI*leave)
-	wrist.basis = Basis.from_euler(Vector3(0.61,0.52,-1.16)*strength)
-	if empty:
-		var wrap := strength*(1.0-smoothstep(0.355,0.39,f))
-		# Roll the knuckles toward the receiver around the canted view axis.
-		wrist.basis = Basis(Vector3(0.61,0.09,-0.79).normalized(),0.77*wrap)*wrist.basis
-	# Rotate the complete grip with the magazine during extraction.
-	wrist.basis = Basis(Vector3.BACK,tilt*strength)*wrist.basis
-	wrist.origin += (Vector3(-0.045,-0.045,0.06)*(1.0-strength) - wrist.basis*Vector3(-0.045,-0.045,0.06))
-	fingers.support = 1.0-strength
-	fingers.press = smoothstep(0.69,0.8,f)*(1.0-smoothstep(0.86,0.92,f)) if empty else 0.0
-	fingers.strip = 1.0-smoothstep(0.355,0.39,f) if empty else 0.0
-	var grasp := smoothstep(0.12,0.19,f)*(1.0-smoothstep(0.79,0.84,f))
-	if empty:
-		grasp = smoothstep(0.115,0.165,f)*(1.0-smoothstep(0.64,0.72,f))
-		# Relax and regrip below the camera between magazines.
-		grasp *= 1.0-smoothstep(0.355,0.375,f)*(1.0-smoothstep(0.375,0.395,f))
-	fingers.grasp = grasp
+		var catch := smoothstep(0.676, 0.803, f)
+		contact = contact.lerp(Vector3(-0.067, -0.079, -0.062), catch)
+		contact += Vector3(-0.032, 0, 0.007) * (4.0 * catch * (1.0-catch))
+		action.position.z += 0.028 * smoothstep(0.16, 0.24, f) * (1.0-smoothstep(0.84, 0.86, f))
+	var strength := leave * (1.0 - recover)
+	var turn := Basis.from_euler(Vector3(0.61, 0.52, -1.16) * strength)
+	var wrap := strength * (1.0-transfer)
+	turn = Basis(Vector3(0.61,0.09,-0.79).normalized(), 0.77*wrap) * turn
+	wrist.basis = grip.basis * rest.basis.inverse() * turn
+	# Express the fitted palm in the legacy hold() socket. Rotate the offset
+	# along with it so the pads keep the same place on the moving mesh.
+	wrist.origin = (contact-support) * strength
+	wrist.origin.x -= 0.096*sin(PI*recover) + 0.049*sin(PI*leave)
+	wrist.origin += WRIST_OFFSET * (1.0-strength) - wrist.basis * WRIST_OFFSET
+	fingers.support = 1.0 - smoothstep(0.0, 0.6, leave) * (1.0 - smoothstep(0.48, 1.0, recover))
+	fingers.press = smoothstep(0.711,0.807,f) * (1.0-smoothstep(0.86,0.92,f)) if empty else 0.0
+	fingers.strip = 1.0 - transfer
+	var grasp := smoothstep(0.101,0.167,f) * (1.0-smoothstep(0.655,0.73,f))
+	fingers.grasp = grasp * (1.0 - smoothstep(0.324,0.369,f) * (1.0-smoothstep(0.378,0.435,f)))

@@ -295,12 +295,17 @@ func settle() -> void:
 	if ragdoll:
 		_follow_corpse()
 		var skel := driver.skeleton
-		var transforms := []
-		for b in skel.get_bone_count():
-			transforms.append(skel.get_bone_global_pose(b))
+		# Outside the modifier pass the skeleton still holds the living pose.
+		# Capture the bodies before stopping physics resets their transforms.
+		var to_skeleton := skel.global_transform.affine_inverse()
+		var poses := {}
+		for body: PhysicalBone3D in ragdoll.get_children():
+			poses[body.get_bone_id()] = to_skeleton * body.global_transform * body.body_offset.affine_inverse()
 		ragdoll.physical_bones_stop_simulation()
+		# Apply parents first. Unsimulated bones keep their local offsets.
 		for b in skel.get_bone_count():
-			skel.set_bone_global_pose(b,transforms[b])
+			if poses.has(b):
+				skel.set_bone_global_pose(b,poses[b])
 		ragdoll.queue_free()
 		ragdoll = null
 	if driver:

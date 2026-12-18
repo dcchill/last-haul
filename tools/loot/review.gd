@@ -74,7 +74,7 @@ func audit() -> void:
 			"sewn":Surfaces.sewn(id,d.category),
 			"size_m": [snappedf(a.size.x,.0001),snappedf(a.size.y,.0001),snappedf(a.size.z,.0001)],
 			"floor_m":snappedf(a.position.y,.0001), "triangles":tris, "surfaces":surfaces, "materials":mats.keys(),
-			"model":ItemModels.GLB_MODELS.get(id,""), "worn":ItemModels.has_worn_gear(id),
+			"model":"", "worn":ItemModels.has_worn_gear(id),
 			"icon":ItemIcons.art_id(id), "icons_present":ItemIcons.large(id)!=null and ItemIcons.small(id)!=null}
 		for key in ["book","bulky","field_module","boss_only","short"]:
 			if d.has(key):

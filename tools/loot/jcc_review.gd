@@ -10,6 +10,26 @@ const KITS := {
 	"hydration": ["jcc_g2", "jcc_h2"],
 	"respirator": ["jcc_r4", "rig_jcc_cr2"],
 }
+const FIELD := {
+	"patrol": ["helmet_ballistic","armor_plate","bag_hiker"],
+	"recon": ["helmet_steel","rig_chest","bag_sling"],
+	"assault": ["helmet_redline","armor_redline_heavy","rig_redline_heavy","bag_redline"],
+	"recovery": ["armor_redline_field","rig_redline_field"],
+	"scout": ["rig_redline_recon","bag_militia"],
+	"road": ["armor_leather","rig_outlaw","bag_scavenger"],
+	"trade": ["rig_trader","bag_trader"],
+	"forest": ["rig_hunter","bag_survivalist"],
+	"militia": ["helmet_haha","armor_soft","rig_militia","bag_frame"],
+	"light": ["rig_survivalist"],
+	"salvage": ["helmet_overseer","rig_scavenger","bag_collector"],
+	"vest": ["armor_leather"],
+	"soft": ["armor_soft"],
+	"haul": ["bag_frame"],
+	"sling": ["bag_sling"],
+	"mixed": ["helmet_steel","armor_jcc_pc2","rig_hunter","bag_sling"],
+	"support": ["armor_redline_field","rig_jcc_cr3","bag_jcc_bp1"],
+}
+var field := OS.get_cmdline_user_args().has("field")
 var player: Player
 var lamp := OmniLight3D.new()
 
@@ -19,8 +39,12 @@ func _ready() -> void:
 	for slot in ["primary", "secondary", "backpack", "rig"]:
 		Profile.loadout.unequip(slot)
 	folder = "res://Documentation/Loot/jcc/"
+	if field:
+		folder = "res://Documentation/Loot/field/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var args := OS.get_cmdline_user_args()
+	args.erase("field")
+	var kits := FIELD if field else KITS
 	rid = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var hub := preload("res://scripts/world/bunker_hub.gd").new()
@@ -44,12 +68,12 @@ func _ready() -> void:
 		report["adapter"] = RenderingServer.get_video_adapter_name()
 		report["scale"] = get_viewport().scaling_3d_scale
 		await _measure("unarmed")
-	for kit in KITS:
+	for kit in kits:
 		if not args.is_empty() and not args.has(kit):
 			continue
 		for slot in ["helmet", "head", "armor", "rig", "backpack"]:
 			player.loadout.unequip(slot)
-		for id: String in KITS[kit]:
+		for id: String in kits[kit]:
 			var stack := ItemStack.create(id)
 			var slot: String = stack.def().category
 			if not player.loadout.equip("head" if slot == "clothing" else slot, stack):
@@ -63,19 +87,19 @@ func _ready() -> void:
 			write("timings", report)
 		await _compose(Vector3(-.77,1.61,1.9), Vector3(0,1.36,.15), 34)
 		await capture(kit + "_back")
-		if kit != "light":
+		if player.loadout.slots.helmet != null or (not field and kit != "light"):
 			await _compose(Vector3(.41,1.73,-.73), Vector3(0,1.64,-.08), 34)
 			await capture(kit + "_head")
 		if kit == "patrol" and args.is_empty():
 			await _inventory(hub.inventory_ui)
-		if kit == "assault":
+		if kit == "assault" or (field and kit in ["mixed","support","sling"]):
 			# Check that the mandible clears the collar and the lower pouches
 			# clear the raised leg with the player in an actual crouch.
 			player.intent_override = DPMIntent.new()
 			player.intent_override.crouch = true
 			await _compose(Vector3(1.46,1.18,-1.57), Vector3(0,.97,-.12), 40)
 			if player.crouching:
-				await capture("assault_crouch")
+				await capture(kit + "_crouch")
 			else:
 				push_error("Crouch never entered")
 			player.intent_override = null
@@ -88,7 +112,7 @@ func _ready() -> void:
 				player.intent_override.move = Vector2(0,-.62)
 				await get_tree().create_timer(.24).timeout
 				if player.body.anim.moving > .25:
-					await capture("assault_step")
+					await capture(kit + "_step")
 				else:
 					push_error("Walk cycle never entered")
 				player.intent_override = null
@@ -96,6 +120,17 @@ func _ready() -> void:
 		await _drops()
 	print("JCC worn review complete ", folder)
 	get_tree().quit()
+
+func capture(label: String) -> void:
+	if not field:
+		await super.capture(label)
+		return
+	await wait_frames(8)
+	var shot := get_viewport().get_texture().get_image()
+	# Some multi-monitor desktops override the requested window size.
+	if shot.get_width() > 1920:
+		shot.resize(1920,roundi(1920.0*shot.get_height()/shot.get_width()),Image.INTERPOLATE_LANCZOS)
+	shot.save_jpg(folder+label+".jpg",.94)
 
 func _measure(key: String) -> void:
 	await bench(key)
@@ -133,7 +168,7 @@ func _drops() -> void:
 	var drops := Node3D.new()
 	add_child(drops)
 	drops.global_transform = player.global_transform
-	var items := ["helmet_jcc_h7e", "rig_jcc_cr2", "bag_jcc_bp2"]
+	var items := ["helmet_redline","rig_outlaw","bag_hiker"] if field else ["helmet_jcc_h7e", "rig_jcc_cr2", "bag_jcc_bp2"]
 	for i in items.size():
 		var drop := LooseItem.new()
 		drop.setup(ItemStack.create(items[i]))

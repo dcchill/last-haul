@@ -284,12 +284,13 @@ func _set_open(on: bool) -> void:
 			_restore()
 
 func _finish_spatial() -> void:
+	# Forget the selection before switching back to tablet preview handling.
+	panel._last_shown = null
+	panel.set_hover(null)
 	spatial.finish()
 	player.spatial_inventory = false
 	is_open = false
 	release_target()
-	panel.set_hover(null)
-	panel._last_shown = null
 	_restore()
 	svc.save()
 

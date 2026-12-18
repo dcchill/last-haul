@@ -365,6 +365,179 @@ const ROSTER := ["launcher_rook", "pistol_p9", "rifle_ak47", "rifle_galil", "rif
 ## Built from swappable parts, so they have no fixed stats to record.
 const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax"]
 
+func test_viewmodel_forearm_motion() -> void:
+	# These motions used to flip the twist bones while both wrist targets
+	# still passed their position checks.
+	var arms := PlayerWeapons.ViewHands.new()
+	t.add_child(arms)
+	for id in ["pistol_p9", "rifle_ak47"]:
+		var w := PlayerWeapons.new()
+		w.stack = ItemStack.create(id)
+		w.wdef = w.stack.def().weapon
+		w.model = WeaponModels.build_stack(w.stack, false)
+		w._handling = PlayerWeapons.Handling.new(w.stack, w.model)
+		w._clear_time = 1.5
+		w._reload_empty = true
+		for state in (["inspecting"] if id == "pistol_p9" else ["reloading", "clearing"]):
+			var duration := w.INSPECT_TIME if state == "inspecting" else (w.reload_total() if state == "reloading" else w._clear_time)
+			for hz in [30, 60, 120]:
+				w.state = state
+				w._handling.reset()
+				w._pose_pos = w.HIP_POS
+				w._pose_rot = Vector3.ZERO
+				w._pose_pos_v = Vector3.ZERO
+				w._pose_rot_v = Vector3.ZERO
+				var peak := 0.0
+				var previous := [Quaternion.IDENTITY, Quaternion.IDENTITY]
+				var dt := 1.0 / float(hz)
+				for i in ceili(duration / dt):
+					w.state_t = i * dt
+					var sp := w._state_pose()
+					w._step_springs(w.HIP_POS + sp[0], sp[1], dt)
+					w.model.transform = Transform3D(Basis.from_euler(w._pose_rot), w._pose_pos)
+					w._animate_parts(dt)
+					w._handling.hands.pose(arms, w.model.transform)
+					for j in 2:
+						var bone: int = arms._chains[0][2+j]
+						var turn := arms.rig.get_bone_global_pose(bone).basis.get_rotation_quaternion()
+						if i > 0:
+							peak = maxf(peak, previous[j].angle_to(turn))
+						previous[j] = turn
+				t.check(rad_to_deg(peak) * hz / 60.0 < 45.0, "%s %s forearm turn at %d Hz" % [id, state, hz])
+		w.model.free()
+		w.free()
+	arms.free()
+
+func test_viewmodel_contacts_and_recovery() -> void:
+	var profiles := PlayerWeapons.Handling.Carry.PROFILE
+	t.check(not profiles.has("rifle_m4_carbine"), "M4 keeps its own wrist and reload tracks")
+	for id in ROSTER:
+		if id == "rifle_m4_carbine":
+			continue
+		t.check(profiles.has(id), id + " has a first-person profile")
+		var w := PlayerWeapons.new()
+		w.stack = ItemStack.create(id)
+		w.wdef = w.stack.def().weapon
+		w.model = WeaponModels.build_stack(w.stack, false)
+		w.model.position = w.HIP_POS
+		w._handling = PlayerWeapons.Handling.new(w.stack, w.model)
+		var m := w._handling
+		var h := m.hands
+		var rounds := w.stack.rounds
+		t.check(m.carry.stride(1.2, 1.0, 1.0, 0.0).is_equal_approx(Transform3D.IDENTITY), id + " ADS")
+		t.check(m.carry.stride(1.2, 0.0, 0.0, 1.0).is_equal_approx(Transform3D.IDENTITY), id + " stationary")
+		if m.pistol:
+			w._start_inspect()
+			w.state_t = 0.7
+			w._animate_parts(1.0 / 120)
+			var released := h.left.origin
+			w.state = "reloading"
+			w.state_t = 0.0
+			w._animate_parts(1.0 / 120)
+			t.check(h.left.origin.distance_to(released) < 0.01, "no hand snap when interrupting a P9 inspection")
+			w._cancel_reload()
+		for hz in [30, 60, 120]:
+			var dt := 1.0 / float(hz)
+			w._reload_empty = true
+			w._reload_scale = 0.85
+			w.state = "reloading"
+			if m.shell:
+				var event_time := float(w.wdef.reload_start) * w._reload_scale
+				w._reload_events = [{"t":event_time, "ev":"shell"}]
+				w.state_t = event_time * 0.65
+				w._animate_parts(dt)
+				t.check(m.mag.visible and h.left.is_equal_approx(m.mag.transform * h.carry), id + " carried round")
+				w.state_t = event_time
+				w._animate_parts(dt)
+				var gate := h.left
+				w._shells_in = 1
+				w._reload_events = [{"t":event_time + w.wdef.reload * w._reload_scale, "ev":"shell"}]
+				w._animate_parts(dt)
+				t.check(not m.mag.visible and gate.is_equal_approx(h.left), id + " no jump across shell event")
+				w._shells_in = 0
+			else:
+				for f in [0.18, 0.21, 0.23, 0.50, 0.56, 0.59, 0.62, 0.78, 0.83, 0.86]:
+					w.state_t = w.reload_total() * f
+					w._animate_parts(dt)
+					if id == "rifle_ak47":
+						if f in [0.21, 0.23, 0.56, 0.59]:
+							var lip := m.mag.transform * m.AK_LIP
+							t.check(lip.distance_to(m.rest * m.AK_LIP) < 0.0001, "AK pivots about front lip")
+							t.check(m.mag.rotation.x > 0.1 and h.left.is_equal_approx(m.mag.transform * h.carry), "AK hand turns with magazine")
+						if f >= 0.78:
+							t.check(h.left.is_equal_approx(h.support) and h.hold == 1.0, "AK supported before right hand leaves")
+					if f == 0.50:
+						t.check(m.mag.visible and h.left.is_equal_approx(m.mag.transform * h.carry), id + " fresh magazine")
+						t.check(h.grasp > 0.99, id + " fingers closed before insertion")
+					if id == "rifle_galil" and f in [0.21, 0.23, 0.56, 0.59]:
+						var lip := m.mag.transform * m.GALIL_LIP
+						t.check(lip.distance_to(m.rest * m.GALIL_LIP) < 0.0001 and m.mag.rotation.x > 0.1, "Galil rocks on its front edge")
+					if f == 0.62:
+						if id == "launcher_rook":
+							t.check(not m.mag.visible, "Rook sleeve gone at seating")
+						elif m.pistol:
+							t.check(h.pinch == 1.0 and h.grasp == 0.0, "P9 palm against floor plate")
+						else:
+							t.check(h.left.is_equal_approx(m.mag.transform * h.carry), id + " held through seating")
+					if f in [0.18, 0.62] and id != "launcher_rook":
+						t.check(m.mag.transform.is_equal_approx(m.rest), id + " exchange cue " + str(f))
+					if f == 0.83 and id != "launcher_rook":
+						var wrist := h.right if m.bolt or id == "rifle_ak47" else h.left
+						var handle := h.reload_handle if id == "rifle_ak47" else h.handle
+						t.check(wrist.is_equal_approx(m.action.transform * handle), id + " hand follows action")
+						if id == "rifle_ak47":
+							t.check(h.lift == 1.0 and m.action.position.z > m.closed.origin.z + 0.065, "AK charging stroke")
+					if f == 0.86:
+						t.check(m.action.transform.is_equal_approx(m.closed), id + " closed on cue")
+						if not m.bolt and id not in ["rifle_ak47", "launcher_rook"]:
+							t.check(h.hook < 0.5 and h.left.origin.distance_to((m.closed * h.handle).origin) > 0.03, id + " hand clears returning action")
+						if id == "rifle_ak47":
+							var closed_grip := m.closed * h.reload_handle
+							t.check(h.lift < 0.6 and h.right.origin.distance_to(closed_grip.origin) > 0.05, "AK released before spring return")
+			w._cancel_reload()
+			t.check(m.mag.transform.is_equal_approx(m.rest) and m.action.transform.is_equal_approx(m.closed), id + " reset parts")
+			t.eq(m.mag.visible, not m.shell and id != "launcher_rook", id + " reset visibility")
+			for i in ceili(0.16 / dt):
+				w._animate_parts(dt)
+			t.check(h.left.is_equal_approx(h.support) and h.right.is_equal_approx(h.firing), id + " returned to grip")
+			if id != "rifle_ak47":
+				w.state = "reloading"
+				var duration: float = w.wdef.reload_start * w._reload_scale if m.shell else w.reload_total()
+				w._reload_events = [{"t":duration, "ev":"shell" if m.shell else "mag_in"}]
+				w.state_t = duration * 0.52
+				w._animate_parts(dt)
+				var held := m.mag.transform
+				w._cancel_reload(true)
+				w.state = "holstering"
+				w.state_t = dt
+				w._animate_parts(dt)
+				t.check(w._reload_events.is_empty() and m.mag.visible and m.mag.transform.is_equal_approx(held), id + " interrupted swap keeps visible part")
+				t.check(h.left.is_equal_approx(held * h.carry), id + " hand stays with part during swap")
+				m.reset()
+			w.state = "clearing"
+			w._clear_time = 1.5
+			w.state_t = 0.42
+			w._animate_parts(dt)
+			w._cancel_reload()
+			t.check(m.action.transform.is_equal_approx(m.closed), id + " cancelled clear")
+			if w.wdef.mode == "pump":
+				w.state = "pumping"
+				w.state_t = 0.2
+				w._animate_parts(dt)
+				t.check(m.action.position.z > m.closed.origin.z + 0.05, id + " full stroke")
+				if m.bolt:
+					t.check(h.right.is_equal_approx(m.action.transform * h.handle), id + " lifted bolt")
+				else:
+					t.check((h.left.origin - h.support.origin).is_equal_approx(m.action.position - m.closed.origin), id + " slide contact")
+				w.state_t = 0.38
+				w._animate_parts(dt)
+				t.check(m.action.position.is_equal_approx(m.closed.origin), id + " forward on second impulse")
+				w.state = "idle"
+				w._animate_parts(dt)
+		t.eq(w.stack.rounds, rounds, id + " cosmetic sampling leaves ammo alone")
+		w.model.free()
+		w.free()
+
 func test_mcx_assembly() -> void:
 	var stack := ItemStack.create("rifle_mcx")
 	t.check(stack.parts.is_empty(), "MCX starts with no accessories")

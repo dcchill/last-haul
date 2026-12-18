@@ -14,39 +14,36 @@ func below_view(cam: Camera3D, part: Node3D) -> bool:
 func check_exchange(cam, gun, hip, m, hands, right, empty):
 	var last_old: Transform3D
 	var last_new: Transform3D
-	var last_pair: Vector3
 	for i in 1001:
 		var f := i/1000.0
 		gun.transform = hip*m.reload_pose(f,empty)
 		hands.hold(gun.transform,m.support,right,true,null,m.wrist,m.fingers)
-		# Follow each physical magazine across the mesh handoff at seating.
-		var old = m.mag if i<620 else m.spare
-		var fresh = m.spare if i<620 else m.mag
-		if i==(390 if empty else 190):
-			assert(below_view(cam,fresh))
-		if i==(389 if empty else 789):
-			assert(below_view(cam,old))
-		if i>0:
-			assert(last_new.origin.distance_to(fresh.position)<0.012)
-			if i<=(389 if empty else 789):
-				assert(last_old.origin.distance_to(old.position)<0.012)
-		if not empty and i>=345 and i<=645:
-			var pair: Vector3 = old.position-fresh.position
-			if i>345:
-				assert(pair.distance_to(last_pair)<0.0001)
-			last_pair = pair
+		var fresh = m.spare if i < 620 else m.mag
+		assert(m.spare.visible == (i >= 390 and i < 620))
+		assert(m.mag.visible == (i < (365 if empty else 425) or i >= 620))
+		# The two meshes can coexist only below the viewport. The hand
+		# must already own the replacement when it enters the picture.
+		if i == 390 or (m.mag.visible and m.spare.visible):
+			assert(below_view(cam, m.spare))
+		if i == (364 if empty else 424) or (m.mag.visible and m.spare.visible):
+			assert(below_view(cam, m.mag))
+		if i > 0 and i < 620:
+			assert(last_old.origin.distance_to(m.mag.position) < 0.012)
+		if i > 390:
+			var step := last_new.origin.distance_to(fresh.position)
+			assert(step < 0.012)
+			if i >= 480 and i <= 611:
+				assert(step > 0.0001, "Magazine stopped before seating")
+		if i >= 620:
+			assert(fresh.transform.is_equal_approx(m.rest))
 		var wrist = hands.rig.global_transform*hands.rig.get_bone_global_pose(hands._chains[0][4]).origin
-		var grip := Vector3(-0.033,-0.134,0.056)
-		if empty and i>=135 and i<=355:
-			var strip_grip := Vector3(-0.035,-0.151,0.031)
-			assert(old.visible and wrist.distance_to(old.to_global(strip_grip))<0.001)
-			if i>=165 and i<=355:
-				assert(m.fingers.grasp>0.99)
-		if i>=(390 if empty else 190) and i<=620:
-			assert(wrist.distance_to(fresh.to_global(grip))<0.001)
-		if not empty and i>=700 and i<790:
-			assert(wrist.distance_to(old.to_global(grip))<0.001)
-		last_old = old.transform
+		if i >= 167 and i <= 324:
+			assert(m.mag.visible and wrist.distance_to(m.mag.to_global(m.STRIP_GRIP)) < 0.001)
+			assert(m.fingers.grasp > 0.99 and m.fingers.strip == 1.0)
+		if i >= 435 and i <= 655:
+			assert(fresh.visible and wrist.distance_to(fresh.to_global(m.INSERT_GRIP)) < 0.001)
+			assert(m.fingers.grasp > 0.99 and m.fingers.strip == 0.0)
+		last_old = m.mag.transform
 		last_new = fresh.transform
 	print("Exchange checks passed, empty = ",empty)
 
@@ -126,7 +123,7 @@ func _ready():
 			gun.transform = hip*m.reload_pose(f,empty)
 			hands.hold(gun.transform,m.support,right,true,null,m.wrist,m.fingers)
 			var row = {"empty":empty,"i":i,"f":f,"anchors":[],"mag":m.mag.visible,"spare":m.spare.visible}
-			var held = m.spare if f>=0.39 and f<0.62 or not empty and f>=0.19 and f<0.79 else m.mag
+			var held = m.spare if f>=0.39 and f<0.62 else m.mag
 			row.fingers = Fingers.record(hands,gun)
 			row.held = pack_transform(held.transform)
 			for p in [gun.get_node("Muzzle").position,Vector3.ZERO,gun.get_node("Sight").position,m.support,right,m.mag.position,m.spare.position,Vector3(0,0.085,-0.43)]:

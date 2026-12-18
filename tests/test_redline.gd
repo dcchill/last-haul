@@ -185,7 +185,10 @@ func test_redline() -> void:
 			t.check(a.corpse.grid.contains(s) and s.found_in_raid, "loot " + s.id)
 			var piece := a._model.find_child(s.id,true,false) as Node3D
 			var under := a._model.find_child("Under_" + s.id,true,false) as Node3D
-			t.check(piece.visible and not under.visible, "worn " + s.id)
+			var shirt := ItemDB.category(s.id) in ["armor","rig","backpack"]
+			t.check(piece.visible and under.visible == shirt, "worn " + s.id)
+			if shirt or ItemDB.category(s.id) == "helmet":
+				t.check(ItemModels.visual_bounds(piece).has_volume(), "fitted equipment " + s.id)
 			a.corpse.grid.remove(s)
 			t.check(not piece.visible and under.visible, "removed " + s.id)
 			var slot: String = s.def().get("clothing",{}).get("slot",ItemDB.category(s.id))

@@ -23,18 +23,18 @@ static func _finish(key: String) -> ShaderMaterial:
 		if ResourceLoader.exists(sewing):
 			mat.set_shader_parameter("sewing",load(sewing))
 			mat.set_shader_parameter("tailored",true)
-			mat.set_shader_parameter("cut_panels",key.begins_with("armor_jcc_") or key.begins_with("rig_jcc_"))
+			mat.set_shader_parameter("cut_panels",key.begins_with("armor_") or key.begins_with("rig_"))
 		# Stable offsets separate related products without changing their underlying dyes.
 		var seed := key.hash()
 		mat.set_shader_parameter("drift", Vector3(seed&255,(seed>>8)&255,(seed>>16)&255)/256.0)
 		mat.set_shader_parameter("helmet",2 if key=="helmet_steel" else (1 if key=="helmet_ballistic" else 0))
 		mat.set_shader_parameter("coated",key in ["cloth_hazmat","cloth_rainshell"])
-		mat.set_shader_parameter("leather",key=="cloth_gloves")
-		if key in ["webbing","shell"]:
-			mat.set_shader_parameter("legacy_gear",true)
-			mat.set_shader_parameter("shell",key=="shell")
-		elif is_issue_item(key):
-			mat.set_shader_parameter("artwork",load(LOOT+"jcc_issue.png"))
+		mat.set_shader_parameter("leather",key=="cloth_gloves" or key.begins_with("armor_leather"))
+		if is_issue_item(key) or has_worn_gear(key) or key.begins_with("helmet_"):
+			var sheet := "jcc_issue.png" if is_issue_item(key) else "field_stamps.png"
+			if key == "helmet_haha":
+				sheet = "helmet_haha.png"
+			mat.set_shader_parameter("artwork",load(LOOT+sheet))
 			mat.set_shader_parameter("issued",true)
 			mat.set_shader_parameter("chemlight",key.begins_with("jcc_chem_"))
 		elif ResourceLoader.exists(LOOT+key+".png"):
@@ -61,20 +61,21 @@ static func _product(id: String) -> Node3D:
 	piece.material_override = _finish(id)
 	holder.add_child(piece)
 	return holder
-## Items modelled in Blender rather than built from boxes: id -> GLB. Painted in vertex colours, like the scavs.
-const GLB_MODELS := {"bag_collector": "res://assets/props/collectors_pack.glb",
-	"helmet_steel": "res://assets/props/helmet_steel.glb", "helmet_ballistic": "res://assets/props/helmet_ballistic.glb",
-	"rig_outlaw": "res://assets/props/rig_outlaw.glb", "rig_trader": "res://assets/props/rig_trader.glb",
-	"rig_hunter": "res://assets/props/rig_hunter.glb", "rig_militia": "res://assets/props/rig_militia.glb",
-	"rig_survivalist": "res://assets/props/rig_survivalist.glb", "rig_scavenger": "res://assets/props/rig_scavenger.glb",
-	"armor_leather": "res://assets/props/armor_leather.glb",
-	"bag_trader": "res://assets/props/bag_trader.glb", "bag_militia": "res://assets/props/bag_militia.glb",
-	"bag_survivalist": "res://assets/props/bag_survivalist.glb", "bag_scavenger": "res://assets/props/bag_scavenger.glb"}
-## The scav gear that has a separate worn model, authored on the chest bone.
-const WORN_GEAR := ["rig_outlaw", "rig_trader", "rig_hunter", "rig_militia", "rig_survivalist",
-	"rig_scavenger", "armor_leather", "bag_trader", "bag_militia", "bag_survivalist", "bag_scavenger"]
-## Height of each helmet's origin above the head bone, printed by tools/props/blender/helmets.py.
-const HELMET_WORN_ORIGIN := {"helmet_steel": 0.124, "helmet_ballistic": 0.098}
+
+## Lower edge in head coordinates before the studio grounds the mesh.
+const OPEN_HELMETS := {"helmet_steel": .05635, "helmet_ballistic": .005, "helmet_haha": .005}
+## Bottom height and distance from spine in metres. Include the lumbar pad
+## and lashings, not the farthest point of a pocket or roll.
+const PACK_MOUNTS := {
+	"bag_jcc_bp1": Vector2(-.098,.208), "bag_jcc_bp2": Vector2(-.156,.221),
+	"bag_jcc_bp3": Vector2(-.211,.23), "bag_jcc_bp4": Vector2(-.286,.242),
+	"jcc_h2": Vector2(-.055,.172),
+	"bag_sling": Vector2(-.055,.192), "bag_hiker": Vector2(-.165,.214),
+	"bag_frame": Vector2(-.222,.231), "bag_trader": Vector2(-.192,.227),
+	"bag_militia": Vector2(-.11,.212), "bag_survivalist": Vector2(-.228,.224),
+	"bag_scavenger": Vector2(-.151,.223), "bag_collector": Vector2(-.21,.233),
+	"bag_redline": Vector2(-.134,.204)
+}
 
 static func build(id: String) -> Node3D:
 	return build_stack(ItemStack.create(id))
@@ -98,12 +99,8 @@ static func visual_bounds(model: Node3D) -> AABB:
 static func build_stack(s: ItemStack) -> Node3D:
 	var id := s.id
 	var d := ItemDB.get_def(id)
-	if id.contains("_redline"):
-		return _redline_item(id, false)
-	if id=="helmet_overseer":
-		var command := _command_shell()
-		command.position.y = -visual_bounds(command).position.y
-		return command
+	if id.begins_with("cloth_redline_"):
+		return _redline_clothing(id)
 	if d.has("part"):
 		return _loose_part(d.part,s.finish)
 	if d.has("weapon"):
@@ -113,17 +110,8 @@ static func build_stack(s: ItemStack) -> Node3D:
 		holder.add_child(w)
 		w.position.y -= visual_bounds(w).position.y
 		return holder
-	if not GLB_MODELS.has(id) and ResourceLoader.exists(LOOT+id+".res"):
+	if ResourceLoader.exists(LOOT+id+".res"):
 		return _product(id)
-	if GLB_MODELS.has(id):
-		var model := _glb_model(GLB_MODELS[id])
-		# A loose helmet must not keep the strap the worn one wears.
-		if HELMET_WORN_ORIGIN.has(id):
-			var strap := model.find_child("Strap", true, false)
-			if strap != null:
-				strap.get_parent().remove_child(strap)
-				strap.free()
-		return model
 	var root := Node3D.new()
 	if not _mesh_cache.has(id):
 		var mk := MeshKit.new()
@@ -134,43 +122,10 @@ static func build_stack(s: ItemStack) -> Node3D:
 	root.add_child(mi)
 	return root
 
-## A Blender model standing on the spot, origin at its base.
-static func _glb_model(path: String) -> Node3D:
-	var root := Node3D.new()
-	var scene := load(path) as PackedScene
-	if scene == null:
-		return root
-	var model := scene.instantiate() as Node3D
-	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		var helmet_id := path.get_file().get_basename()
-		if mi.name=="Shell" and HELMET_WORN_ORIGIN.has(helmet_id) and ResourceLoader.exists(LOOT+helmet_id+".res"):
-			mi.mesh = load(LOOT+helmet_id+".res")
-			mi.material_override = _finish(helmet_id)
-			continue
-		for i in mi.mesh.get_surface_count():
-			var original := mi.get_active_material(i) as StandardMaterial3D
-			if not original:
-				continue
-			if not original.albedo_texture:
-				mi.set_surface_override_material(i,_finish("shell" if original.resource_name=="Gear" else "webbing"))
-			else:
-				# Never mutate the shared glTF or discard its painted canvas, trim and patches.
-				if not _finishes.has(original):
-					var textile := _finish("webbing").duplicate() as ShaderMaterial
-					textile.resource_name = original.resource_name
-					textile.set_shader_parameter("dyed",true)
-					textile.set_shader_parameter("dye",original.albedo_texture)
-					textile.set_shader_parameter("leather",original.resource_name=="Tex_Leather")
-					_finishes[original] = textile
-				mi.set_surface_override_material(i,_finishes[original])
-	root.add_child(model)
-	return root
-
-## The lined, detached copies share the original PBR atlas. Keep their rest
-## offsets so a player's carrier, rig and backpack still fit together.
+## The cap, wrap and gloves retain the outfit artist's lined PBR copies.
 static var _redline_meshes := {}
 
-static func _redline_item(id: String, worn: bool) -> Node3D:
+static func _redline_clothing(id: String) -> Node3D:
 	var root := Node3D.new()
 	if not _redline_meshes.has(id):
 		var scene := load(ScavModel.PATH % Redline.outfit_for(id)) as PackedScene
@@ -181,78 +136,29 @@ static func _redline_item(id: String, worn: bool) -> Node3D:
 	var model := MeshInstance3D.new()
 	model.mesh = _redline_meshes[id]
 	root.add_child(model)
-	if worn:
-		model.rotation.y = PI
-		model.position.y = -1.566 if id == "helmet_redline" else -ScavGear.AUTHORED_CHEST
-	else:
-		if id == "bag_redline":
-			model.rotation.y = PI
-		var box := visual_bounds(root)
-		model.position = Vector3(-box.get_center().x, -box.position.y, -box.get_center().z)
+	var box := visual_bounds(root)
+	model.position = Vector3(-box.get_center().x, -box.position.y, -box.get_center().z)
 	return root
 
-## A helmet for a head bone, origin at the bone in body space (forward is -Z), strap kept.
+## The loose shell rests on its rim. On the head the split cup and shell
+## have independent origins, so swapping helmets never stretches the harness.
 static func worn_helmet(id: String) -> Node3D:
-	if id == "helmet_redline":
-		return _redline_item(id, true)
 	var holder := Node3D.new()
-	if id.begins_with("helmet_jcc_") or id in ["jcc_r4","jcc_g2"]:
-		var gear := _product(id)
-		gear.rotation.y = PI
-		gear.position = Vector3(0, {"jcc_g2": .019513, "jcc_r4": -.063}.get(id, -.054), -.022)
-		holder.add_child(gear)
-		return holder
-	if id == "helmet_haha":
-		var visor := _product(id)
-		visor.rotation.y = PI
-		# Fit the crown and keep the curved lens clear of the survivor's nose.
-		visor.scale = Vector3(0.78, 0.86, 0.81)
-		visor.position = Vector3(0, 0.028, -0.043)
-		var strap := _product("helmet_haha_strap")
+	var gear := _product(id)
+	gear.rotation.y = PI
+	var height: float = OPEN_HELMETS.get(id, {"jcc_g2": .019513, "jcc_r4": -.063, "helmet_overseer": -.055}.get(id, -.054))
+	gear.position = Vector3(0, height, -.022)
+	holder.add_child(gear)
+	if OPEN_HELMETS.has(id):
+		var strap := _product(id+"_strap")
 		strap.name = "Strap"
-		# Lengthen the harness about its attachment so it still cups the chin.
-		strap.scale = Vector3(1.02, 1.46, 1.0)
-		strap.position.y = -0.095 * strap.scale.y
-		visor.add_child(strap)
-		holder.add_child(visor)
-		return holder
-	if id=="helmet_overseer":
-		var command := _command_shell()
-		command.rotation.y = PI
-		command.position.y = -.06
-		command.scale = Vector3.ONE*1.09
-		holder.add_child(command)
-		return holder
-	var model := _glb_model(GLB_MODELS[id])
-	model.rotation.y = PI
-	model.position.y = float(HELMET_WORN_ORIGIN[id])
-	holder.add_child(model)
+		strap.rotation.y = PI
+		strap.position = Vector3(0,-.054,-.022)
+		holder.add_child(strap)
 	return holder
 
-static func _command_shell() -> Node3D:
-	var root := Node3D.new()
-	var shell := MeshInstance3D.new()
-	shell.mesh = load("res://assets/props/helmet_overseer.res")
-	EQUIPMENT_SURFACE.apply(shell)
-	root.add_child(shell)
-	var k := MeshKit.new()
-	k.cyl("rubber",Vector3(0,.006,.012),.097,.026,28)
-	k.box("steel_dark",Vector3(.082,.113,.092),Vector3(.044,.043,.052),.008)
-	k.cyl("light_red",Vector3(.082,.113,.123),.011,.009,12,Vector3.BACK)
-	for sign_x in [-1,1]:
-		for sign_y in [-1,1]:
-			k.cyl("metal_galv",Vector3(.082+.016*sign_x,.113+.015*sign_y,.119),.002,.003,12,Vector3.BACK)
-	k.cyl("steel",Vector3(.082,.113,.12),.014,.004,32,Vector3.BACK)
-	root.add_child(k.build_instance())
-	var stamp := Label3D.new()
-	stamp.text = "B03"
-	stamp.font_size = 40
-	stamp.pixel_size = .00031
-	stamp.modulate = Color("d9c7ab")
-	stamp.position = Vector3(0,-.007,.054)
-	stamp.rotation.x = PI*.5
-	root.add_child(stamp)
-	return root
+static func has_worn_gear(id: String) -> bool:
+	return PACK_MOUNTS.has(id) or id.begins_with("armor_") or id.begins_with("rig_")
 
 static func is_issue_gear(id: String) -> bool:
 	return id.begins_with("armor_jcc_") or id.begins_with("rig_jcc_") or id.begins_with("bag_jcc_") or id=="jcc_h2"
@@ -263,7 +169,7 @@ static func is_issue_item(id: String) -> bool:
 ## Keep the inspection pose separate. Helmets rest on a rail or ear cup,
 ## flat hardware lands face up and tall packs stand on their reinforced base.
 static func place_issue_drop(model: Node3D, id: String) -> Vector3:
-	if id.begins_with("helmet_jcc_"):
+	if id.begins_with("helmet_") and not OPEN_HELMETS.has(id):
 		model.rotation.z = -PI * .5
 	elif id in ["jcc_a3","jcc_s2","jcc_tablet","jcc_r7","jcc_pouches","med_jcc_tq1","med_jcc_mk3"] or id.begins_with("jcc_chem_"):
 		model.rotation.x = -PI * .5
@@ -272,60 +178,28 @@ static func place_issue_drop(model: Node3D, id: String) -> Vector3:
 	model.position.y += box.size.y * .5
 	return box.size * .5
 
-static func has_worn_gear(id: String) -> bool:
-	if is_issue_gear(id):
-		return true
-	if id.contains("_redline"):
-		return ItemDB.category(id) in ["armor", "rig", "backpack"]
-	return id in WORN_GEAR or id in ["bag_hiker","bag_sling","bag_frame","bag_collector","armor_soft","armor_plate"]
-
-## A piece of scav gear for a chest bone, origin at the bone in body space (forward is -Z).
+## Standalone rigs have a full harness. Layered rigs clip to the bare
+## carrier, while a backpack shares the existing shoulder straps.
 static func worn_gear(id: String, layered := false) -> Node3D:
-	if id.contains("_redline"):
-		return _redline_item(id, true)
 	var holder := Node3D.new()
-	if is_issue_gear(id):
-		# Full-size geometry measured on the survivor, before PlayerBody's chest scale.
-		var carrier := id.begins_with("armor_jcc_")
-		var rig := id.begins_with("rig_jcc_")
-		var piece := _product(id+"_bare" if (carrier or rig) and layered else id)
-		piece.scale = Vector3.ONE / 1.15
-		if carrier or rig:
-			piece.rotation.y = PI
-			piece.position.y = -.103
-			if layered and rig:
-				piece.position.y += .02
-				piece.scale *= Vector3(1.06, 1, 1.17)
-		else:
-			var mount: Vector2 = {
-				"bag_jcc_bp1": Vector2(-.098,.208), "bag_jcc_bp2": Vector2(-.156,.221),
-				"bag_jcc_bp3": Vector2(-.211,.23), "bag_jcc_bp4": Vector2(-.286,.242),
-				"jcc_h2": Vector2(-.055,.172)
-			}[id]
-			piece.position = Vector3(0,mount.x,mount.y + (.033 if layered else 0.0)) / 1.15
-			# The pack clips into an existing harness at the rear webbing.
-			if not layered:
-				var straps := _product("jcc_harness")
-				straps.scale = piece.scale
-				straps.position.y = -.025 / 1.15
-				holder.add_child(straps)
-		holder.add_child(piece)
-		return holder
-	if id not in WORN_GEAR:
-		var product := build(id)
-		var back := id.begins_with("bag_")
-		var box := visual_bounds(product)
-		product.position = -box.get_center()
-		product.position.y += .125 if back else .18
-		if back:
-			product.position.z += .088 + box.size.z*.5
-		else:
-			product.rotation.y = PI
-		holder.add_child(product)
-		return holder
-	var model := _glb_model("res://assets/props/%s_worn.glb" % id)
-	model.rotation.y = PI
-	holder.add_child(model)
+	var pack := PACK_MOUNTS.has(id)
+	var piece := _product(id+"_bare" if not pack and layered else id)
+	piece.scale = Vector3.ONE / 1.15
+	if pack:
+		var mount: Vector2 = PACK_MOUNTS[id]
+		piece.position = Vector3(0,mount.x,mount.y + (.033 if layered else 0.0)) / 1.15
+		if not layered:
+			var straps := _product("bag_sling_harness" if id=="bag_sling" else "jcc_harness")
+			straps.scale = piece.scale
+			straps.position.y = -.025 / 1.15
+			holder.add_child(straps)
+	else:
+		piece.rotation.y = PI
+		piece.position.y = -.103
+		if layered and id.begins_with("rig_"):
+			piece.position.y += .02
+			piece.scale *= Vector3(1.06, 1, 1.17)
+	holder.add_child(piece)
 	return holder
 
 ## A weapon part lying on its side, centred over the spot.
@@ -435,29 +309,6 @@ static func _draw(mk: MeshKit, id: String, d: Dictionary) -> void:
 			mk.tube("glass", Vector3(0, 0.0, 0), Vector3(0, 0.09, 0), 0.02, 0.02, 8)
 			mk.tube("bio_glow", Vector3(0, 0.005, 0), Vector3(0, 0.06, 0), 0.016, 0.016, 8)
 			mk.tube("rubber", Vector3(0, 0.09, 0), Vector3(0, 0.11, 0), 0.021, 0.018, 8)
-		"armor_soft", "armor_plate":
-			var m := "fabric_olive" if id == "armor_plate" else "fabric_grey"
-			mk.box(m, Vector3(0, 0.03, 0), Vector3(0.42, 0.06, 0.5), 0.02)
-			mk.box(m, Vector3(-0.13, 0.04, 0.28), Vector3(0.1, 0.05, 0.12), 0.015)
-			mk.box(m, Vector3(0.13, 0.04, 0.28), Vector3(0.1, 0.05, 0.12), 0.015)
-			if id == "armor_plate":
-				mk.box("steel_dark", Vector3(0, 0.065, -0.02), Vector3(0.3, 0.02, 0.36), 0.01)
-				for i in 3:
-					mk.box("fabric_olive", Vector3(0, 0.08, -0.12 + i * 0.1), Vector3(0.32, 0.012, 0.03))
-		"rig_chest":
-			mk.box("fabric_olive", Vector3(0, 0.02, 0), Vector3(0.38, 0.04, 0.26), 0.01)
-			for i in 3:
-				mk.box("fabric_olive", Vector3(-0.12 + i * 0.12, 0.06, 0.02), Vector3(0.1, 0.06, 0.16), 0.015)
-		"bag_sling", "bag_hiker", "bag_frame":
-			var s: float = {"bag_sling": 0.7, "bag_hiker": 1.0, "bag_frame": 1.25}[id]
-			var m2: String = {"bag_sling": "fabric_grey", "bag_hiker": "fabric_blue", "bag_frame": "fabric_tan"}[id]
-			mk.box(m2, Vector3(0, 0.12 * s, 0), Vector3(0.32, 0.24, 0.2) * s, 0.04 * s)
-			mk.box(m2, Vector3(0, 0.27 * s, 0), Vector3(0.28, 0.08, 0.18) * s, 0.03 * s)
-			mk.box(m2, Vector3(0, 0.08 * s, 0.12 * s), Vector3(0.22, 0.12, 0.06) * s, 0.02 * s)
-			if id == "bag_frame":
-				mk.tube("metal_grey", Vector3(-0.2, 0, -0.14), Vector3(-0.2, 0.45, -0.14), 0.012, 0.012, 6)
-				mk.tube("metal_grey", Vector3(0.2, 0, -0.14), Vector3(0.2, 0.45, -0.14), 0.012, 0.012, 6)
-				mk.tube("metal_grey", Vector3(-0.2, 0.45, -0.14), Vector3(0.2, 0.45, -0.14), 0.012, 0.012, 6)
 		"elec_board":
 			mk.box("plastic_blue", Vector3(0, 0.005, 0), Vector3(0.12, 0.008, 0.09))
 			mk.box("polymer", Vector3(-0.02, 0.014, 0.0), Vector3(0.03, 0.01, 0.03))

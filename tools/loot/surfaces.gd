@@ -1,9 +1,9 @@
 extends RefCounted
 ## Shared by the audit, the graphical verifier and the headless art tests.
-## Imported fitted gear carries its own UVs. The two exoframe parts occupy
+## The two exoframe parts occupy
 ## clothing slots but are rigid. The medical bag is sewn like the backpacks.
 static func sewn(id: String, category: String) -> bool:
-	if ItemModels.GLB_MODELS.has(id) or id in ["eframe_stabilizer","eframe_mobility","jcc_r4","jcc_g2"]:
+	if id in ["eframe_stabilizer","eframe_mobility","jcc_r4","jcc_g2"]:
 		return false
 	return category in ["clothing","armor","rig","backpack"] or id in [
 		"med_kit","med_jcc_mk3","med_jcc_tq1","jcc_pouches","jcc_s2"]

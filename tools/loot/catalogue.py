@@ -45,14 +45,10 @@ def family(k,d):
     cat=d['category']
     if cat in ('weapon','part'):
         return 'WeaponModels.'+('build_stack' if cat=='weapon' else 'build_part')
-    if k=='helmet_overseer':
-        return 'ItemModels._command_shell'
-    if k=='helmet_haha':
-        return 'haha.build'
+    if k.startswith('cloth_redline_'):
+        return 'ItemModels._redline_clothing'
     import studio
     fn,_=studio.build(k,d)
-    if not fn and d['model']:
-        return 'ItemModels._glb_model'
     assert fn,k
     return fn.__module__+'.'+fn.__name__
 
@@ -63,8 +59,8 @@ def model(k,d,item):
     if cat=='part':
         part=item['part']
         return 'scripts/art/weapon_models.gd#'+part.get('set',part['platform'])+'/'+part['model']
-    if k=='helmet_overseer':
-        return 'assets/props/helmet_overseer.res'
+    if k.startswith('cloth_redline_'):
+        return 'scripts/art/item_models.gd#_redline_clothing'
     if (ART/(k+'.res')).exists():
         return 'assets/loot/'+k+'.res'
     return d['model'].removeprefix('res://')
@@ -195,22 +191,24 @@ def main():
             d['disposition']='rebuilt' if k in library else 'materially refined'
             d['edits']='Original geometry and substrate shader' if k in library else 'Existing fitted geometry, fabric and trim shader'
             if k=='helmet_haha':
-                d['edits']='Supplied shell with a woodland cover, visor, sensors and separate worn harness'
+                d['edits']='Fitted shell with the original woodland cover, visor, sensors and separate worn harness'
             if k=='helmet_overseer':
-                d['edits']='Preserved command shell with seal stamp, indicator collar and fasteners'
+                d['edits']='Fitted command shell with seal stamp, indicator collar and fasteners'
             if k in library:
                 d['materials']=library[k]['stocks']
                 d['shader']='shaders/loot.gdshader'
                 if (ART/(k+'.png')).exists():
                     d['print']=(ART/(k+'.png')).as_posix()
+            if cat in ('armor','rig','backpack','helmet') and k!='helmet_haha':
+                d['print']='assets/loot/'+('jcc_issue.png' if 'jcc_' in k else 'field_stamps.png')
             if d['worn']:
-                worn=Path('assets/props/'+k+'_worn.glb')
-                d['equipped']=worn.as_posix() if worn.exists() else 'ItemModels.worn_gear > '+path
+                d['equipped']='ItemModels.worn_gear > '+path
                 d['dependency']='PlayerBody torso origin, spine scale and upper layer'
             elif cat=='helmet':
                 d['equipped']='ItemModels.worn_helmet'
-                d['dependency']='assets/loot/helmet_haha_strap.res' if k=='helmet_haha' else original or 'Overseer head offset and seal'
-            elif cat=='clothing' or k=='rig_chest':
+                strap=ART/(k+'_strap.res')
+                d['dependency']=strap.as_posix() if strap.exists() else 'Fitted head mount'
+            elif cat=='clothing':
                 d['equipped']='Slot data only. No separate wearable in the original PlayerBody path.'
             if k.startswith('eframe_'):
                 d['issues'].append('Boss character gear is a separate body asset. Check against updated Overseer rig.')
@@ -224,10 +222,8 @@ def main():
                 d['variant_binding']='Interaction identity remains on stack tag, never printed as an access hint'
             if cat in ['book','ammo'] or k.startswith('fot_'):
                 d['issues'].append('Fine print below reading size in one cell. Check identification via color, shape and hover name at target resolution.')
-            if k in ['bag_trader','rig_hunter','rig_trader','rig_outlaw','rig_militia','rig_scavenger','rig_survivalist','armor_leather','bag_militia','bag_survivalist','bag_scavenger']:
-                d['issues'].append('Retained fitted and loose GLBs. Review faceting and stitching on the original fitted geometry.')
         d['wear']=['assets/loot/wear/patina.png']
-        if cat in ('weapon','part') or k=='helmet_overseer':
+        if cat in ('weapon','part'):
             d['shader']='shaders/equipment.gdshader'
         else:
             d['shader']='shaders/loot.gdshader'
@@ -235,7 +231,7 @@ def main():
         chart=ART/'wear'/(k+'.png')
         if d.get('sewn') and not chart.is_file():
             raise ValueError(f'{k} needs its sewing map. Run weather.py and reimport before baking.')
-        if chart.exists() or (d['disposition']=='materially refined' and k!='helmet_overseer'):
+        if chart.exists() or (d['disposition']=='materially refined'):
             d['wear']=['assets/loot/wear/patina.png','assets/loot/wear/fibre.png']
         if chart.exists():
             d['wear'].append(chart.as_posix())

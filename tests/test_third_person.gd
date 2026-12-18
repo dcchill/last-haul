@@ -24,6 +24,26 @@ func test_spawn_perspective_preference() -> void:
 	await t.get_tree().process_frame
 	Game.settings["start_third_person"] = previous
 
+func test_orbit_between_physics_ticks() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var p := arena.player
+	p.view.set_third_person(true)
+	await _ticks(12)
+	var camera := p.view.chase
+	var pivot := p.view._pivot(p.get_global_transform_interpolated().origin)
+	var before := camera.to_local(pivot)
+	# Mouse motion can arrive on a render frame with no physics step.
+	p._yaw += .08
+	p.view._present()
+	t.check(camera.to_local(pivot).is_equal_approx(before), "orbit keeps the player framed between ticks")
+	p.view.physics_update(1.0 / 60.0)
+	t.check(camera.global_basis.is_equal_approx(p.view._view_basis()), "orbit follows the new heading")
+	t.check(camera.to_local(pivot).is_equal_approx(before), "orbit keeps the player framed after the tick")
+	arena.queue_free()
+	await t.get_tree().process_frame
+
 func test_orbit_clearance_and_body() -> void:
 	Profile.new_profile()
 	var arena := DPMArena.new()
@@ -220,6 +240,13 @@ func test_composition_and_cancellation() -> void:
 	ui.abort()
 	ui.abort()
 	t.check(not p.ui_open and not p.weapons._lowered_for_item and p.view.third_person, "entry cancellation is idempotent")
+	p.loadout.add_auto(ItemStack.create("treat_catalyst"))
+	var catalyst: ItemStack = p.loadout.find_stack(func(s): return s.id == "treat_catalyst")
+	t.check(catalyst != null and ui.open_inventory(), "open inventory with Catalyst")
+	if catalyst and p.spatial_inventory:
+		ui.panel.set_hover(catalyst)
+		ui.use_item(catalyst)
+		t.check(not p.ui_open and p.condition.using_stack == catalyst, "hovered Catalyst starts use after inventory closes")
 	t.eq(p.global_position,origin,"composition never moves actor")
 	t.check(not JSON.stringify(Presentation.visible_gear(p)).contains("contents"), "remote outfit excludes private grids")
 	Game.settings.ui_reduce_motion = reduced

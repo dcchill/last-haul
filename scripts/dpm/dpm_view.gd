@@ -21,6 +21,7 @@ var sights := 0.0
 var _side := 1.0
 var _aim := 0.0
 var _offset := Vector3.ZERO
+var _boom_basis := Basis.IDENTITY
 var _compose := false
 var _composition := Transform3D.IDENTITY
 var _from := Transform3D.IDENTITY
@@ -205,6 +206,9 @@ func _update_boom(dt: float) -> void:
 	var free := safe_fraction(start, delta)
 	_clear = free if free < _clear else lerpf(_clear, free, 1.0-exp(-c.chase_return_rate*dt))
 	_boom = distance * _clear * (1.0-zoom)
+	# Keep the swept offset and its heading together. Mouse input can change
+	# yaw and pitch between ticks, shifting the survivor in the frame.
+	_boom_basis = b
 	_offset = start + delta * _clear - player.global_position
 
 ## The host derives convergence itself. A guest cannot supply a target or ray origin.
@@ -263,7 +267,7 @@ func _process(dt: float) -> void:
 	_present()
 
 func _present() -> void:
-	var b := _view_basis().slerp(player.camera.global_basis.orthonormalized(),smoothstep(.6,1.0,sights))
+	var b := _boom_basis.slerp(player.camera.global_basis.orthonormalized(),smoothstep(.6,1.0,sights))
 	var origin := player.get_global_transform_interpolated().origin + _offset
 	var goal := Transform3D(b,origin)
 	var fov := lerpf(float(Game.settings.fov) - 9.0 * _aim, player.camera.fov, smoothstep(0.0,1.0,sights))
