@@ -1,0 +1,197 @@
+{
+  "buildings": {
+    "B04": {
+      "classification": [
+        [
+          "concrete_dark",
+          "concrete",
+          0.72
+        ],
+        [
+          "concrete_panel",
+          "concrete",
+          0.72
+        ],
+        [
+          "steel_dark",
+          "metal",
+          0.72
+        ],
+        [
+          "metal_blue",
+          "metal",
+          0.72
+        ],
+        [
+          "concrete_white",
+          "concrete",
+          0.72
+        ],
+        [
+          "paint_orange",
+          "marking",
+          0.72
+        ],
+        [
+          "metal_black",
+          "metal",
+          0.72
+        ],
+        [
+          "metal_galv",
+          "metal",
+          0.72
+        ],
+        [
+          "metal_grey",
+          "metal",
+          0.72
+        ],
+        [
+          "concrete_white",
+          "concrete",
+          0.72
+        ],
+        [
+          "steel_dark",
+          "metal",
+          0.72
+        ],
+        [
+          "light_cool",
+          "preserve",
+          0.0
+        ],
+        [
+          "metal_galv",
+          "metal",
+          0.72
+        ],
+        [
+          "metal_grey",
+          "metal",
+          0.72
+        ],
+        [
+          "metal_blue",
+          "metal",
+          0.72
+        ]
+      ],
+      "climate": "whiteout",
+      "condition": "abandoned",
+      "decal_limit": 5,
+      "details": 2,
+      "hash": "b8b9633f0a344fc3f7cff647ae53ec0de930143de10efbbb7e4422ba3df41c6b",
+      "openings": 8,
+      "physical": [
+        "repairs",
+        "icicle"
+      ],
+      "protected": 8,
+      "rooms": [
+        "office_cell",
+        "office_cell"
+      ],
+      "samples": 132,
+      "seed": 148718611,
+      "sources": [
+        [
+          "Envelope",
+          "",
+          [
+            "concrete_dark",
+            "concrete_panel",
+            "steel_dark",
+            "metal_blue",
+            "concrete_white",
+            "paint_orange",
+            "metal_black",
+            "metal_galv",
+            "metal_grey"
+          ]
+        ],
+        [
+          "Partitions",
+          "",
+          [
+            "concrete_white",
+            "steel_dark",
+            "light_cool",
+            "metal_galv",
+            "metal_grey",
+            "metal_blue"
+          ]
+        ]
+      ],
+      "stats": {
+        "concave": 0,
+        "connected": 3330,
+        "convex": 5422,
+        "corners": 3,
+        "exposed": 763,
+        "interior": 72,
+        "rejected": 3593,
+        "sheltered": 2377
+      },
+      "usage": "industrial",
+      "weights": {
+        "algae": 0.017128411776,
+        "chips": 0.6,
+        "contact": 0.4032,
+        "cracks": 0.53081,
+        "dust": 0.0767,
+        "frost": 0.861,
+        "glass": 0.4,
+        "helix": 0.0,
+        "icicle": 0.5166,
+        "leaves": 0.0,
+        "lichen": 0.011164054104,
+        "markings": 0.6,
+        "mildew": 0.01376390232,
+        "mineral": 0.07104,
+        "mortar": 0.2835,
+        "moss": 0.0152932248,
+        "oxidation": 0.0882,
+        "peel": 0.386616,
+        "plaster": 0.4,
+        "rebar": 0.35,
+        "repairs": 0.1598,
+        "root": 0.0152932248,
+        "rot": 0.05328,
+        "rubble": 0.4,
+        "runoff": 0.012432,
+        "sand": 0.0,
+        "snow": 0.67158,
+        "soot": 0.0,
+        "spall": 0.35,
+        "splinter": 0.35,
+        "vine": 0.0152932248,
+        "water": 0.0888
+      }
+    }
+  },
+  "config": {
+    "climate": "whiteout",
+    "condition": "abandoned",
+    "map": "whiteout",
+    "output": "res://temp/peds/rebuild/whiteout.res",
+    "seed": 3117.0,
+    "select": "B04"
+  },
+  "dependencies": {
+    "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
+    "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
+    "climate": "8a0c06e5d3c1a2f1f7a6d5360a3d3a95b002b47aaa5fcf27ddb01b68f255a114",
+    "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
+    "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
+    "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
+    "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
+    "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
+  },
+  "digest": "d2e353afe17efb901d438dab92905f42cf93085ead3665dd0703e739041135bd",
+  "errors": [],
+  "hits": 0,
+  "skipped": [],
+  "version": 2
+}

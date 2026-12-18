@@ -580,7 +580,7 @@ func _build_ops() -> void:
 	ops.add_child(picker)
 	for id in Raid.active_zone_ids():
 		var title: String = Raid.zone_title(id)
-		var pick := UITheme.button(title,_pick_zone.bind(id),290)
+		var pick := UITheme.button(title,_pick_zone.bind(id),216)
 		pick.size_flags_horizontal=SIZE_EXPAND_FILL
 		pick.add_theme_color_override("font_disabled_color",UITheme.ACCENT)
 		pick.disabled = id == picked_zone

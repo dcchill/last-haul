@@ -1,0 +1,80 @@
+{
+  "items": {
+    "bl_west_orders": {
+      "name":"West JCC orders","short":"WEST","category":"valuable","w":1,"h":2,"weight":0.19,"value":640,"rarity":"rare",
+      "desc":"General Harlow's duty copy. A cargo pickup and a medical run share one page. The carbon has worn through where the times cross the fold."
+    },
+    "bl_ellis_records": {
+      "name":"Ellis Incident records","short":"ELLIS","category":"valuable","w":1,"h":2,"weight":0.24,"value":890,"rarity":"rare",
+      "desc":"A school driver's dispatch log from 2035. Two coaches crossed the Mercy Springs bridge. The third turned south with the lights out."
+    },
+    "bl_haven_triage": {
+      "name":"Haven triage roll","short":"HAVEN","category":"valuable","w":1,"h":2,"weight":0.13,"value":760,"rarity":"rare",
+      "desc":"Patient tags clipped to a folded ward register. The names missing from the Mercy Springs log are written here in pencil."
+    },
+    "bl_aircraft_recorder": {
+      "name":"Ellis cargo plane recorder","short":"TAIL 18","category":"electronics","w":2,"h":1,"weight":1.25,"value":1720,"rarity":"rare",
+      "desc":"The crash case is gone. A torn seal still ties the memory module to the transport stripped in the Boneyard."
+    },
+    "bl_sunfield_relay": {
+      "name":"Sunfield transfer relay","short":"BUS C","category":"electronics","w":1,"h":1,"weight":0.36,"value":1070,"rarity":"rare",
+      "desc":"A switch room spare with a handwritten tag. The third bus fed both Haven and the range."
+    },
+    "bl_quarry_plans": {
+      "name":"Blackrock survey book","short":"LEVEL 6","category":"valuable","w":1,"h":2,"weight":0.31,"value":1250,"rarity":"rare",
+      "desc":"The crew plotted a service road below the last bench. Its destination is scratched out, but the trucks kept their weigh tickets."
+    },
+    "bl_prototype": {
+      "name":"Prototype telemetry unit","short":"ARRAY","category":"electronics","w":2,"h":1,"weight":0.84,"value":1650,"rarity":"epic",
+      "desc":"The Proving Grounds staff used this unit to time impacts. One channel logged the evacuation convoy crossing a closed lane."
+    },
+    "bl_blueprint": {
+      "name":"Experimental array blueprints","short":"ARRAY 4","category":"valuable","w":1,"h":2,"weight":0.14,"value":2300,"rarity":"epic",
+      "desc":"A marked-up drawing of the fourth timing array. The receiver positions match the buried cables on the Blackrock survey."
+    },
+    "bl_eidolon_data": {
+      "name":"Eidolon research data","short":"SITE 09","category":"electronics","w":1,"h":1,"weight":0.22,"value":2110,"rarity":"epic",
+      "desc":"Sealed archive from Site 09. The HELIX sample numbers match the packing list. One clerk signed for six cases, and nobody signed for the drive."
+    }
+  },
+  "tables": {
+    "bl_west": {"rolls":[2,4],"grid":[6,5],"search":3.4,"entries":[
+      ["ammo_556_nato",20,12,26],["ammo_556_nato_ap",5,6,12],["maint_clean",10,1,1],
+      ["salvage_tactical_headset",5,1,1],["med_jcc_tq1",9,1,1],["rig_jcc_cr1",2,1,1],
+      ["salvage_military_grade_gps_receiver",2,1,1],["rifle_m16_service",1,1,1]]},
+    "bl_flightline": {"rolls":[2,3],"grid":[6,5],"search":2.8,"entries":[
+      ["salvage_signal_wand",10,1,1],["salvage_aircraft_chock",9,1,1],["salvage_runway_marker_lamp",8,1,1],
+      ["salvage_aviation_lubricant",8,1,1],["salvage_aviation_radio",5,1,1],["salvage_aircraft_pressure_gauge",4,1,1]]},
+    "bl_mercy": {"rolls":[1,3],"grid":[5,4],"search":2.0,"entries":[
+      ["drink_water",15,1,1],["med_bandage",12,1,2],["food_canned",14,1,2],
+      ["salvage_personal_diary",6,1,1],["salvage_silver_bracelet",3,1,1],["salvage_flashlight",4,1,1],
+      ["salvage_emergency_blanket",4,1,1],["val_watch",2,1,1]]},
+    "bl_boneyard": {"rolls":[2,3],"grid":[6,5],"search":3.3,"entries":[
+      ["salvage_aircraft_tie_down_ring",10,1,1],["salvage_cargo_strap",10,1,1],["salvage_altimeter",5,1,1],
+      ["salvage_aviation_lubricant",9,1,1],["salvage_aviation_headset",6,1,1],["salvage_advanced_avionics_computer",1,1,1],
+      ["salvage_aircraft_transponder",2,1,1],["bl_aircraft_recorder",3,1,1]]},
+    "bl_sunfield": {"rolls":[2,3],"grid":[5,4],"search":2.9,"entries":[
+      ["ind_wire",14,1,1],["ind_fuse",10,1,1],["salvage_voltage_regulator",7,1,1],
+      ["salvage_digital_multimeter",6,1,1],["salvage_portable_solar_charger",4,1,1],
+      ["salvage_industrial_inverter",3,1,1],["bl_sunfield_relay",4,1,1]]},
+    "bl_blackrock": {"rolls":[2,4],"grid":[6,5],"search":3.1,"entries":[
+      ["mat_hardware",10,2,4],["salvage_roller_bearing",9,1,1],["salvage_grease_cartridge",7,1,1],
+      ["salvage_pressure_gauge",5,1,1],["salvage_torque_wrench",4,1,1],
+      ["salvage_hydraulic_pump",2,1,1],["bl_quarry_plans",3,1,1]]},
+    "bl_isolation": {"rolls":[2,4],"grid":[6,5],"search":4.0,"entries":[
+      ["salvage_sample_transport_case",11,1,1],["bio_samples",10,1,1],["treat_stabilizer",7,1,1],
+      ["salvage_eidolon_data_cartridge",5,1,1],["salvage_helix_inhibitor_sample",3,1,1],
+      ["salvage_stabilized_helix_culture",1,1,1],["treat_serum",2,1,1],["bl_blueprint",2,1,1]]},
+    "bl_trials": {"rolls":[2,3],"grid":[6,4],"search":3.7,"entries":[
+      ["salvage_ammunition_storage_tin",10,1,1],["ammo_556_nato",12,10,20],["maint_optic_service",6,1,1],
+      ["salvage_ballistic_sensor_module",5,1,1],["salvage_laser_rangefinder",4,1,1],
+      ["salvage_prototype_lightweight_armor_plate",2,1,1],["bl_blueprint",3,1,1]]},
+    "bl_haven": {"rolls":[2,4],"grid":[5,4],"search":2.6,"entries":[
+      ["med_bandage",16,1,3],["salvage_sterile_gauze",10,1,1],["salvage_saline_bag",7,1,1],
+      ["salvage_pulse_oximeter",3,1,1],["med_kit",6,1,1],["drink_electrolyte",9,1,1],
+      ["treat_suppressant",6,1,2],["treat_stabilizer",2,1,1]]},
+    "bl_courier": {"rolls":[1,2],"grid":[4,3],"search":2.8,"entries":[
+      ["med_bandage",8,1,2],["salvage_employee_identification_card",4,1,1],
+      ["elec_drive",4,1,1],["salvage_encrypted_usb_drive",1,1,1]]}
+  }
+}

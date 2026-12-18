@@ -57,6 +57,8 @@ func build(terrain: DemTerrain, marker := {}) -> void:
 	for key in batches:
 		var mi := MeshInstance3D.new()
 		mi.mesh = batches[key].commit()
+		if marker.is_empty() and key in ["slab","deck","panel","plaster"]:
+			mi.set_meta("peds_slot",key)
 		DistanceFade.settle(mi,310.0 if key != "light" else 165.0,30.0)
 		add_child(mi)
 

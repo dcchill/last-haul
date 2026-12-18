@@ -258,7 +258,7 @@ func test_infected_claw_at_a_car_not_the_person_inside() -> void:
 # ------------------------------------------------------------------ phase 7
 
 func test_the_roll_is_the_same_every_time_and_scarce() -> void:
-	t.check(VehicleSpawner.supported("everglades") and not VehicleSpawner.supported("perimeter"), "only Everglades has vehicles")
+	t.check(VehicleSpawner.supported("everglades") and VehicleSpawner.supported("badlands") and not VehicleSpawner.supported("perimeter"), "found vehicles in Everglades and Badlands")
 	t.eq(VehicleSpawner.roll("perimeter", 3).size(), 0, "other maps get none")
 	var worst_fuel := 0.0
 	var locked := 0

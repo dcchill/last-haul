@@ -1,0 +1,8 @@
+{
+  "map": "woodlands", "condition": "abandoned", "select": "*Cabin",
+  "seed": 3117, "output": "res://temp/peds/cabins.res",
+  "overrides": {
+    "Settlements/Ridge Cabin": {"condition": "maintained", "faction": "jcc"},
+    "Settlements/Meadow Cabin": {"locked_layers": ["chips"], "layers": {"vine": 0.45}}
+  }
+}

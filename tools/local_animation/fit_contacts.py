@@ -28,6 +28,10 @@ def region(item, data, mode):
             v = v[v[:, 2] > .046]
         if item == "pistol_p9":
             v = v[v[:, 2] > .024]
+        if item == "rifle_rem700":
+            # Fit the exposed knob alone. A hull around the shaft and lever
+            # would put the fingers in the empty space above the stock.
+            v = v[v[:, 0] > .037]
         return (v-anchor)*1000
     if mode == "right":
         low, high = -77, 31
@@ -46,6 +50,9 @@ def region(item, data, mode):
                  (p[:, 2] < rear) & (abs(p[:, 0]) < 26)]
     if item == "shotgun_farmhand":
         return (np.array(meshes["Action"])-anchor)*1000
+    if item == "rifle_rem700":
+        # Support the broad wooden fore-end behind the narrow front tip.
+        return p[(abs(p[:, 2] - 117) < 76) & (abs(p[:, 0]) < 30)]
     if item == "pistol_p9":
         # Cup the firing fingers. Inflate the grip by a finger's thickness.
         q = region(item, data, "right") + (np.array(data["right"])-anchor)*1000
@@ -128,11 +135,11 @@ BOX_GRIPS = {
 }
 
 
-def solve(item, data, mode):
+def solve(item, data, mode, *, section=None, vertical=False):
     handle = mode in ("action", "reload_action")
     right = mode in ("right", "reload_action") or handle and item in ("rifle_rem700", "rifle_parallax")
     tube = item in ("shotgun_farmhand", "rifle_rem700")
-    wrap = (mode == "mag" and not tube and item != "launcher_rook") or (mode == "left" and item == "pistol_p9")
+    wrap = vertical or (mode == "mag" and not tube and item != "launcher_rook") or (mode == "left" and item == "pistol_p9")
     ak_mag = item == "rifle_ak47" and mode == "mag"
     box = BOX_GRIPS.get(item) if mode == "mag" else None
     side = "R" if right else "L"
@@ -149,7 +156,7 @@ def solve(item, data, mode):
     curl = (rest.inv() * R.from_quat([data["rig"][n][1] for n in labels])).as_rotvec()
     palm = R.from_quat(s["palm"])
     knuckles = p[:, 0] - np.array(s["pivot"])*1000
-    verts = region(item, data, mode)
+    verts = region(item, data, mode) if section is None else section
     hulls = contact_hulls(item, mode, verts)
     center = (verts.min(0) + verts.max(0)) * .5
     goal = np.array([.40, .46, .50, .54, .56])
@@ -164,6 +171,8 @@ def solve(item, data, mode):
         if item == "rifle_ak47" and not right:
             basis = R.from_rotvec([0, 0, -2.7]) * basis
         offset = center + [sign * 65, 10, 77]
+        if item == "pistol_p9":
+            offset = np.array([-32., 15., 161.])
         goal = np.array([.42, .47, .5, .51, .54])
     elif right:
         goal = np.array([.50, .08, .60, .65, .70])
@@ -192,6 +201,8 @@ def solve(item, data, mode):
                 offset = np.array([-52., -99., 45.])
         if item == "shotgun_farmhand" and mode == "left":
             offset += [0, -12, -57]
+        if item == "rifle_rem700" and mode == "left":
+            offset += [0, -12, 117]
     target = np.repeat(goal, 3)
     def pose(x):
         turn = R.from_rotvec(x[:3])*basis
@@ -215,7 +226,24 @@ def solve(item, data, mode):
         apart = np.linalg.norm(np.diff(out[1:], axis=0), axis=-1)
         bend = (x[6:21]-target).reshape(5, 3)
         extra = []
-        if handle:
+        if handle and item == "pistol_p9":
+            # Oppose the thumb and first two fingertips at the rear serrations.
+            # The thumb passes behind the back plate to the far face.
+            contact[3:] = 0
+            thumb = [[3, 24, 117], [19, 17, 97], [21, 8, 78]]
+            extra.extend(((out[0, 1:] - thumb) * .84).ravel())
+            extra.extend(((out[1:3, -1] - [[-21, 13, 65], [-21, -1, 69]]) * .64).ravel())
+            extra.extend(np.maximum(out[3:, :, 0] + 27, 0).ravel())
+            extra.extend(gap[:3, -1, -1] * .85)
+        elif handle and item == "rifle_rem700":
+            # Cup the ball between the thumb and the first two fingers so
+            # the same grip can draw the handle and then push it home.
+            contact[3:] = 0
+            pads = [[55, -38, 33], [49, -36, 3], [50, -51, 5]]
+            extra.extend(((out[:3, -1] - pads) * .84).ravel())
+            extra.extend(gap[:3, -1, -1] * .78)
+            extra.extend(np.maximum(26 - out[3:, :, 0], 0).ravel())
+        elif handle:
             # The handle moves with the wrist. Constrain contacts to its
             # outer edge even if the source mesh includes the full bolt.
             edge = np.argmax(verts[:, 0]*sign)
@@ -249,6 +277,12 @@ def solve(item, data, mode):
                                                 [-2, -43, -20]]).ravel()*.75)
                     extra.extend((out[2:4, -1, 2]+19)*.58)
         elif wrap:
+            if item == "pistol_p9" and mode == "left":
+                # The thumb pivots at its base while all other fingers keep
+                # their contact. Its pad must reach the release on that arc.
+                pivot = out[0, 0] + np.asarray(data["left"]) * 1000
+                radius = np.linalg.norm(out[0, -1] - out[0, 0])
+                extra.append((np.linalg.norm(pivot - [-22, -33, 7]) - radius) * 3)
             if box:
                 extra.extend(np.maximum(out[:, :, 1] - box[1], 0).ravel() * 1.7)
                 extra.extend(gap[:, -1, -1] * .56)
@@ -300,8 +334,17 @@ def solve(item, data, mode):
     print(item, mode, clearance.round(1), 'offset', (offset+best.x[3:6]).round(1), flush=True)
     result = dict(origin=(offset+best.x[3:6])/1000, palm=turn.as_quat(),
                   digits=R.from_matrix(local.reshape(15, 3, 3)).as_quat(), gap=clearance)
-    if mode == "right":
+    if mode == "right" and section is None:
         result["trigger"] = fit_index(item, data, pose, best.x)
+    if item == "pistol_p9" and mode == "left":
+        # Turn only the support thumb at its base, leaving the gripping
+        # fingers planted. The frame lever spans z = 0–30 mm on the left.
+        joint = turn * palm.inv() * R.from_matrix(parent[0, 0])
+        start = joint.inv().apply(out[0, -1] - out[0, 0])
+        for key, pad in [("slide_ready", [-25, -23, 10]), ("slide_press", [-22, -33, 7])]:
+            end = joint.inv().apply(pad - np.array(data["left"]) * 1000 - out[0, 0])
+            rotation, _ = R.align_vectors(end, start)
+            result[key] = (rotation * R.from_matrix(local[0, 0])).as_quat()
     return result
 
 
@@ -332,6 +375,9 @@ def generate(folder):
             lines.append("\t\t],")
             if mode == "right":
                 lines.append('\t\t"trigger": [' + ", ".join(map(vec, profile["trigger"])) + "],")
+            if "slide_press" in profile:
+                for key in ("slide_ready", "slide_press"):
+                    lines.append(f'\t\t"{key}": {vec(profile[key])},')
         lines.append("\t},")
     lines.append("}")
     (folder.parent/"weapon_grips.gd").write_text("\n".join(lines)+"\n", newline="\n")

@@ -14,6 +14,7 @@ const DEFAULTS := {
 	"sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true,
 	"lamp_shadows": 2, "vegetation": 2, "lod": 2, "aniso": 2, "haze_quality": 2,
 	"foliage_distance": 100,
+	"environment_detail": 0,
 	"dkrp_kuwahara": true, "dkrp_kuwahara_strength": 1.0,
 	"dkrp_dither": true, "dkrp_dither_strength": 1.0,
 }

@@ -42,6 +42,12 @@ func _init(owner: Raid, settings: Dictionary) -> void:
 			_region(sp.pos,sp.rest,false)
 			for p in sp.patrol:
 				_region(p,false,false)
+	# A working garrison shares the scav graph with the ruins. Its buildings,
+	# runways and return stations must not become automatic horde destinations.
+	if profile.get("authored_only",false):
+		if shelters.is_empty():
+			shelters = outdoors.duplicate()
+		return
 	for exit in zone.extractions:
 		_region(exit.zone_pos(),false,true,true)
 	if raid.scav_director:

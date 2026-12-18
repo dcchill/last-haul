@@ -500,6 +500,7 @@ func _sync_environment() -> void:
 	var z = raid.zone
 	if z != null:
 		flight.area = z.bounds
+		flight.play_limit = z.play_limit
 		var cfg: Dictionary = AircraftDB.section("zones").get(String(raid.conditions.get("zone", "")), {})
 		flight.ceiling_y = float(cfg.get("ceiling_msl", INF))
 		flight.ceiling_agl = float(cfg.get("ceiling_agl", INF))

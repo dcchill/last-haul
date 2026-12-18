@@ -625,10 +625,11 @@ func test_m4_reload_exchange_and_cancel() -> void:
 		var reserve := pw.reserve_count()
 		pw.start_reload()
 		var total := pw.reload_total()
-		for phase in [0.18,0.42,0.48,0.52,0.56,0.61,0.62,0.65,0.86,1.0]:
+		for phase in [0.18,0.42,0.48,0.52,0.56,0.61,0.62,0.65,0.84,0.86,1.0]:
 			pw.state_t = phase*total
 			pw._process_reload()
 			m.reload_pose(phase,empty)
+			t.check(m.action.position == m.action_rest, "M4 charging handle stays latched during the exchange")
 			t.eq(pw.stack.rounds,initial if phase<0.62 else (30 if empty else 31),"M4 transfer at seating")
 			if phase==0.42:
 				t.check(m.spare.visible and m.mag.visible!=empty,"retention versus empty drop")
@@ -639,6 +640,11 @@ func test_m4_reload_exchange_and_cancel() -> void:
 				t.check(m.fingers.grasp == 1.0 and m.fingers.strip == 0.0, "M4 fingers keep hold through seating")
 			if phase==0.62:
 				t.check(m.mag.visible and m.mag.transform.is_equal_approx(m.rest),"seated")
+			if phase == 0.84:
+				t.eq(m.fingers.press, 1.0 if empty else 0.0, "M4 presses catch only on empty")
+				if empty:
+					var wrist := m.support + m.wrist * m.WRIST_OFFSET
+					t.check(wrist.is_equal_approx(m.CATCH_GRIP), "M4 wrist reaches bolt catch")
 		t.eq(pw.state,"idle","M4 finishes")
 		t.eq(pw.reserve_count()+pw.stack.rounds,reserve+initial,"M4 conserves ammo")
 	pw.stack.rounds = 0

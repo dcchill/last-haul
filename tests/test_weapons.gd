@@ -1,7 +1,6 @@
 extends RefCounted
-## Weapon models: every weapon loads its cmodel asset (real-firearm model) with the parts and
-## markers the viewmodel animation needs, in the right orientation. The guns are bare cmodel remakes
-## of CC0 models: no scopes, red dots or other attachments.
+## Every weapon loads its asset with the parts and markers the viewmodel
+## animation needs, in the right orientation and with the default sights.
 
 var t
 
@@ -54,7 +53,9 @@ func _has_packed_finish(mat: StandardMaterial3D, mesh: Mesh, surface: int) -> bo
 		and mat.roughness_texture == mat.ao_texture and mat.metallic_texture == mat.ao_texture
 
 func test_native_art_sets_have_complete_materials() -> void:
-	var budgets := {"pistol_p9": Vector2i(8000, 15000), "shotgun_farmhand": Vector2i(12000, 25000),
+	# The supplied P9 has 8,357 triangles including a parked second magazine
+	# and cartridge. Neither belongs in a world or inventory assembly.
+	var budgets := {"pistol_p9": Vector2i(7161, 7161), "shotgun_farmhand": Vector2i(12000, 25000),
 		"rifle_rem700": Vector2i(18000, 35000), "rifle_galil": Vector2i(15000, 30000),
 		"rifle_ak47": Vector2i(15000, 30000), "rifle_m4_carbine": Vector2i(15000, 30000),
 		"rifle_m16_service": Vector2i(15000, 30000)}
@@ -378,7 +379,7 @@ func test_viewmodel_forearm_motion() -> void:
 		w._handling = PlayerWeapons.Handling.new(w.stack, w.model)
 		w._clear_time = 1.5
 		w._reload_empty = true
-		for state in (["inspecting"] if id == "pistol_p9" else ["reloading", "clearing"]):
+		for state in (["inspecting", "reloading", "clearing"] if id == "pistol_p9" else ["reloading", "clearing"]):
 			var duration := w.INSPECT_TIME if state == "inspecting" else (w.reload_total() if state == "reloading" else w._clear_time)
 			for hz in [30, 60, 120]:
 				w.state = state
@@ -392,6 +393,8 @@ func test_viewmodel_forearm_motion() -> void:
 				var dt := 1.0 / float(hz)
 				for i in ceili(duration / dt):
 					w.state_t = i * dt
+					if id == "pistol_p9" and state == "reloading":
+						w.stack.rounds = 1 if w.state_t >= duration * 0.62 else 0
 					var sp := w._state_pose()
 					w._step_springs(w.HIP_POS + sp[0], sp[1], dt)
 					w.model.transform = Transform3D(Basis.from_euler(w._pose_rot), w._pose_pos)
@@ -408,6 +411,199 @@ func test_viewmodel_forearm_motion() -> void:
 		w.free()
 	arms.free()
 
+func test_p9_first_person_clips() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var w := arena.player.weapons
+	w._set_weapon("secondary")
+	var item := w.stack
+	var m := w._handling
+	var take := w._p9
+	t.check(take != null and item.id == "pistol_p9", "P9 equip selects the supplied view rig")
+	if take == null:
+		arena.free()
+		return
+	t.check(take.view.find_children("*", "MeshInstance3D", true, false).is_empty(), "P9 motion rig cannot draw a second pair of hands")
+	var preview := WeaponModels.build_stack(item)
+	t.check(preview.find_children("*", "Skeleton3D", true, false).is_empty(), "no arms on a loose P9")
+	preview.free()
+	for clip in ["Equip", "Unequip", "Idle", "Idle_2", "Walk", "Run", "Inspect", "Fire", "Reload", "Reload_Empty"]:
+		t.check(take.player.has_animation(clip), "P9 has " + clip)
+	var dt := 1.0 / 120.0
+	w.state = "drawing"
+	w.state_t = w.draw_time() * 0.5
+	w._animate(dt)
+	t.eq(str(take.player.current_animation), "Equip", "P9 draws with the supplied motion")
+	w.state = "idle"
+	w.state_t = 0.0
+	for i in 18:
+		w._animate(dt)
+	var palms := m.hands
+	t.check(absf(palms.right.origin.x) < 0.015 and palms.left.origin.x < palms.right.origin.x,
+			"P9 firing wrist behind grip and support wrist on the left")
+	t.check(palms.left.origin.distance_to(palms.right.origin) < 0.06, "P9 palms meet behind the grip")
+	item.rounds = 1
+	w._fire()
+	for i in 6:
+		w._animate(dt)
+	t.check(take.player.current_animation == "Fire" and m.action.position.z > m.closed.origin.z + 0.03, "P9 slide reaches the authored recoil peak")
+	for i in 30:
+		w._animate(dt)
+	t.check(item.rounds == 0 and m.action.position.z > m.closed.origin.z + 0.025, "P9 locks open after the last shot")
+	var locked := m.action.position
+	w.state = "reloading"
+	w.state_t = 0.0
+	w._reload_empty = true
+	w._animate(dt)
+	t.check(m.action.position.is_equal_approx(locked), "P9 stays locked while blending into the empty reload")
+	w.state = "idle"
+	w._animate(dt)
+	t.check(m.action.position.is_equal_approx(locked), "P9 stays locked on cancellation")
+	for empty in [true, false]:
+		item.rounds = 0 if empty else 2
+		var rounds := item.rounds
+		w._reload_empty = empty
+		w.state = "reloading"
+		for i in 101:
+			w.state_t = w.reload_total() * i / 100.0
+			w._animate(dt)
+			if i == 40:
+				t.eq(str(take.player.current_animation), "Reload_Empty" if empty else "Reload", "P9 reload clip")
+				t.check(m.mag.position.y < m.rest.origin.y - 0.15, "P9 magazine clears the grip")
+			if i == 62:
+				t.check(m.mag.position.distance_to(m.rest.origin) < 0.001, "P9 seats at the inventory cue")
+				t.check((m.action.position.z > m.closed.origin.z + 0.02) == empty, "P9 only locks on empty reload")
+			if i == 86:
+				t.check(m.action.position.distance_to(m.closed.origin) < 0.001, "P9 closes at the bolt cue")
+		t.eq(item.rounds, rounds, "P9 cosmetic sampling cannot transfer ammo")
+	w.state = "clearing"
+	var strokes := 0
+	var back := false
+	for i in 121:
+		w.state_t = w._clear_time * i / 120.0
+		w._animate(dt)
+		var pulled := m.action.position.z > m.closed.origin.z + 0.015
+		if pulled and not back:
+			strokes += 1
+		back = pulled
+	t.eq(strokes, 2, "P9 repeats only the slide check during a jam clear")
+	w._start_inspect()
+	for i in 80:
+		w.state_t = i * dt
+		w._animate(dt)
+	t.check(m.mag.position.distance_to(m.rest.origin) > 0.1, "P9 inspection withdraws the magazine")
+	t.check(palms.left.is_equal_approx(m.mag.transform * palms.carry), "P9 player hand follows inspected magazine")
+	w.request_slot("")
+	w._animate(dt)
+	t.eq(str(take.player.current_animation), "Unequip", "P9 switches directly from inspect to holster")
+	w._set_weapon("")
+	t.check(w._p9 == null and w.model == null, "P9 view rig released with the model")
+	arena.free()
+	Profile.new_profile()
+
+## The unskinned replica still uses the common procedural handling path.
+func test_pistol_slide_release() -> void:
+	var w := PlayerWeapons.new()
+	w.stack = ItemStack.create("pistol_p9")
+	w.wdef = w.stack.def().weapon
+	w.model = WeaponModels.build_stack(w.stack, false)
+	t.add_child(w.model)
+	w._act_rest = w.model.get_node("Action").position
+	w._handling = PlayerWeapons.Handling.new(w.stack, w.model)
+	var m := w._handling
+	var back := m.closed.origin.z + 0.035
+	t.check(is_equal_approx(m.action.position.z, back), "P9 equipped empty starts locked back")
+	for remaining in [1, 0]:
+		w.stack.rounds = remaining
+		m.action.transform = m.closed
+		w._cycle_action(0.035, 0.03, 0.07)
+		w._cycle_tween.custom_step(0.03)
+		t.check(is_equal_approx(m.action.position.z, back), "P9 reaches rear stop on firing")
+		w._cycle_tween.custom_step(0.1)
+		t.check(is_equal_approx(m.action.position.z, back if remaining == 0 else w._act_rest.z), "P9 only locks on the last shot")
+		w._cycle_tween.kill()
+		w._animate_parts(1.0 / 60)
+		t.check(is_equal_approx(m.action.position.z, back if remaining == 0 else w._act_rest.z), "P9 resting slide follows rounds")
+	w.state = "reloading"
+	for empty in [false, true]:
+		w._reload_empty = empty
+		for f in [0.0, 0.18, 0.62, 0.76, 0.80, 0.83, 0.85, 0.86, 0.97]:
+			w.stack.rounds = 0 if empty and f < 0.62 else 1
+			w.state_t = w.reload_total() * f
+			w._animate_parts(1.0 / 60)
+			var travel := m.action.position.z - m.closed.origin.z
+			t.check(m.hands.hook == 0.0, "P9 reload never grasps slide")
+			if not empty:
+				t.check(is_zero_approx(travel) and m.hands.slide_press == 0.0, "P9 tactical reload leaves release alone")
+			elif f <= 0.83:
+				t.check(is_equal_approx(travel, 0.035), "P9 remains locked through magazine seating")
+			elif f == 0.85:
+				t.check(travel > 0.0 and travel < 0.035 and m.hands.slide_press == 1.0, "P9 closes under thumb press")
+				t.check(m.hands.left.is_equal_approx(m.hands.support), "P9 support hand stays on grip during release")
+			else:
+				t.check(is_zero_approx(travel), "P9 closed on cue")
+	for seated in [false, true]:
+		w.state = "reloading"
+		w.stack.rounds = 1 if seated else 0
+		w.state_t = w.reload_total() * (0.72 if seated else 0.4)
+		w._animate_parts(1.0 / 60)
+		w._cancel_reload()
+		t.check(is_equal_approx(m.action.position.z, w._act_rest.z if seated else back), "P9 cancel respects seated magazine")
+	w.model.free()
+	w.free()
+
+func test_model_700_bolt() -> void:
+	var w := PlayerWeapons.new()
+	w.stack = ItemStack.create("rifle_rem700")
+	w.wdef = w.stack.def().weapon
+	w.model = WeaponModels.build_stack(w.stack, false)
+	w._handling = PlayerWeapons.Handling.new(w.stack, w.model)
+	var m := w._handling
+	w.state = "reloading"
+	w._reload_empty = true
+	w._reload_events = [{"t":w.wdef.reload_start, "ev":"shell"}]
+	w.state_t = w.wdef.reload_start * 0.43
+	w._animate_parts(1.0 / 60)
+	t.check(m.hands.right.is_equal_approx(m.action.transform * m.hands.handle), "700 hand opens bolt for loading")
+	w._shells_in = 1
+	w._reload_events = [{"t":w.wdef.reload_start + 0.3, "ev":"shells_done"}]
+	w.state_t = w._reload_events[0].t - 0.01
+	w._animate_parts(1.0 / 60)
+	var open := m.action.transform
+	var wrist := m.hands.right
+	w.state = "pumping"
+	w.state_t = 0.0
+	w._animate_parts(1.0 / 60)
+	t.check(m.action.transform.is_equal_approx(open) and m.hands.right.is_equal_approx(wrist), "700 stays open into final cycle")
+	w.state_t = 0.2
+	w._animate_parts(1.0 / 60)
+	t.check(m.action.transform.is_equal_approx(open), "700 only opens once")
+	var extent := open * _aabb(m.action)
+	t.check(extent.position.z < 0.0 and extent.end.z > 0.12, "700 shaft still reaches inside bridge at full draw")
+	var axis := open * (Vector3.DOWN * m.closed.origin.y)
+	t.check(is_zero_approx(axis.x) and is_zero_approx(axis.y), "700 bolt stays on receiver axis")
+	w.state_t = 0.5
+	w._animate_parts(1.0 / 60)
+	t.check(m.action.transform.is_equal_approx(m.closed), "700 closes and locks")
+	# On a top-up the firing hand settles just before the support hand.
+	# Switching to idle must not replay its last approach velocity.
+	w._reload_empty = false
+	for hz in [30, 60, 120]:
+		m.reset()
+		var dt := 1.0 / float(hz)
+		w.state = "reloading"
+		for i in range(4, 0, -1):
+			w.state_t = w._reload_events[0].t - i * dt
+			w._animate_parts(dt)
+		t.check(m.hands.right.is_equal_approx(m.hands.firing) and m.action.transform.is_equal_approx(m.closed), "700 top-up locked at %d Hz" % hz)
+		w.state = "idle"
+		for i in ceili(m.RETURN_TIME / dt):
+			w._animate_parts(dt)
+			t.check(m.hands.right.is_equal_approx(m.hands.firing), "700 keeps firing grip through recovery at %d Hz" % hz)
+	w.model.free()
+	w.free()
+
 func test_viewmodel_contacts_and_recovery() -> void:
 	var profiles := PlayerWeapons.Handling.Carry.PROFILE
 	t.check(not profiles.has("rifle_m4_carbine"), "M4 keeps its own wrist and reload tracks")
@@ -423,6 +619,8 @@ func test_viewmodel_contacts_and_recovery() -> void:
 		w._handling = PlayerWeapons.Handling.new(w.stack, w.model)
 		var m := w._handling
 		var h := m.hands
+		if m.pistol:
+			w.stack.rounds = 1
 		var rounds := w.stack.rounds
 		t.check(m.carry.stride(1.2, 1.0, 1.0, 0.0).is_equal_approx(Transform3D.IDENTITY), id + " ADS")
 		t.check(m.carry.stride(1.2, 0.0, 0.0, 1.0).is_equal_approx(Transform3D.IDENTITY), id + " stationary")
@@ -481,7 +679,7 @@ func test_viewmodel_contacts_and_recovery() -> void:
 							t.check(h.left.is_equal_approx(m.mag.transform * h.carry), id + " held through seating")
 					if f in [0.18, 0.62] and id != "launcher_rook":
 						t.check(m.mag.transform.is_equal_approx(m.rest), id + " exchange cue " + str(f))
-					if f == 0.83 and id != "launcher_rook":
+					if f == 0.83 and id != "launcher_rook" and not m.pistol:
 						var wrist := h.right if m.bolt or id == "rifle_ak47" else h.left
 						var handle := h.reload_handle if id == "rifle_ak47" else h.handle
 						t.check(wrist.is_equal_approx(m.action.transform * handle), id + " hand follows action")
@@ -531,7 +729,10 @@ func test_viewmodel_contacts_and_recovery() -> void:
 					t.check((h.left.origin - h.support.origin).is_equal_approx(m.action.position - m.closed.origin), id + " slide contact")
 				w.state_t = 0.38
 				w._animate_parts(dt)
-				t.check(m.action.position.is_equal_approx(m.closed.origin), id + " forward on second impulse")
+				# A raised handle can still be turning about the shaft when
+				# longitudinal movement stops. Check the axis at this cue.
+				var center := Vector3.DOWN * m.closed.origin.y if id == "rifle_rem700" else Vector3.ZERO
+				t.check((m.action.transform * center).is_equal_approx(m.closed * center), id + " forward on second impulse")
 				w.state = "idle"
 				w._animate_parts(dt)
 		t.eq(w.stack.rounds, rounds, id + " cosmetic sampling leaves ammo alone")

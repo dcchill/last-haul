@@ -24,7 +24,7 @@ static func populate(raid: Raid) -> void:
 	if sites.is_empty():
 		return
 	var site: Dictionary = sites[rng.randi_range(0, sites.size() - 1)]
-	var a := _place(raid, ID, Basis.IDENTITY, [Vector3(site.x, 0, site.z)])
+	var a := _place(raid, ID, Basis.IDENTITY, [Vector3(site.x, site.get("y",0), site.z)])
 	if a == null:
 		return
 	a.state.health = a.state.max_health() * rng.randf_range(cfg.condition[0], cfg.condition[1])
@@ -114,6 +114,8 @@ static func _place(raid: Raid, id: String, basis: Basis, candidates: Array[Vecto
 	var space := raid.get_world_3d().direct_space_state
 	for at in candidates:
 		if not raid.zone.bounds.grow(-radius).has_point(Vector2(at.x, at.z)):
+			continue
+		if raid.zone.play_limit and raid.zone.play_limit.distance(at)<radius:
 			continue
 		var unsupported := false
 		var y := NAN

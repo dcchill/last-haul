@@ -8,6 +8,9 @@ signal hit_confirmed(kind: String)
 signal notice(text: String, kind: String)
 
 const HIP_POS := Vector3(0.16, -0.19, -0.44)
+const VIEWMODEL_DEPTH := 0.92
+const VIEWMODEL_RIGHT := 0.015
+const VIEWMODEL_UP := 0.012
 const SWAP_TIME := 0.32
 const SCOPE_LENS_SHADER := """
 shader_type spatial;
@@ -29,14 +32,20 @@ void fragment() {
 var player: Player
 var viewmodel: Node3D
 var model: Node3D
+## Shared by the two presentations of this assembly, released on swap.
+var held_meshes := {}
 var _camera_fade: Array[MeshInstance3D] = []
 const ViewHands := preload("res://scripts/player/view_hands.gd")
 const AKMotion := preload("res://scripts/player/ak47_motion.gd")
 var _ak: AKMotion
 const M4Motion := preload("res://scripts/player/m4_motion.gd")
 var _m4: M4Motion
+const P9Motion := preload("res://scripts/player/p9_motion.gd")
+var _p9: P9Motion
 const Handling := preload("res://scripts/player/weapon_handling.gd")
 var _handling: Handling
+## Sampled once, even when only the third-person model is visible.
+var grip_hands: Handling.Hands
 var arms: ViewHands
 var carry_model: Node3D
 var flash: Node3D
@@ -45,6 +54,7 @@ var _scope_viewport: SubViewport
 var _scope_camera: Camera3D
 var _scope_texture: ViewportTexture
 var _scope_display: MeshInstance3D
+var _scope_center := Vector3.ZERO
 ## Half the lens quad's width, metres.
 var _scope_radius := 0.0
 ## The zone's environment without tonemapping, so the lens picture is only tonemapped once.
@@ -164,6 +174,9 @@ var _state := {}
 func _ready() -> void:
 	viewmodel = Node3D.new()
 	viewmodel.name = "ViewModel"
+	# Both the gun and the wrist bones are posed in _process. Interpolating
+	# the rigid meshes between physics ticks makes them trail the skin.
+	viewmodel.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	player.camera.add_child(viewmodel)
 	_scope_viewport = SubViewport.new()
 	_scope_viewport.size = Vector2i(512, 512)
@@ -422,11 +435,17 @@ func _set_weapon(s: String) -> void:
 	optic_powered = true
 	_ak = null
 	_m4 = null
+	_p9 = null
 	_handling = null
+	held_meshes.clear()
+	var previous_hands := grip_hands
+	grip_hands = null
 	if stack == null:
 		return
 	# The experimental HD mesh clips through the first-person camera.
 	model = WeaponModels.build_stack(stack, stack.id != "rifle_ak47")
+	if not player.remote:
+		WeaponModels.align_held_meshes(model, held_meshes)
 	_camera_fade.clear()
 	# This overlay crosses the first-person camera during the alternate zoom pose.
 	if stack.id == "rifle_ak47" and model.has_node("Part_mount") and not model.has_node("Optic"):
@@ -437,8 +456,20 @@ func _set_weapon(s: String) -> void:
 		_ak = AKMotion.new(model)
 	elif model.has_meta("cransh"):
 		_m4 = M4Motion.new(model)
-	if not player.remote and stack.id in Handling.Carry.PROFILE:
-		_handling = Handling.new(stack, model)
+	# Cache the closed socket before posing an empty pistol with its slide back.
+	var act := model.get_node_or_null("Action") as Node3D
+	if act:
+		_act_rest = act.position
+		act.set_meta("base_z", act.position.z)
+	if stack.id == "pistol_p9" and not player.remote and model.has_node("Body/Barrel"):
+		_p9 = P9Motion.new(model)
+	if stack.id in Handling.Carry.PROFILE:
+		_handling = Handling.new(stack, model, _p9.rig if _p9 else null)
+	if _p9:
+		for path in ["Body/Barrel", "Mag/Round"]:
+			_handling.hands.profile.moving[path] = model.get_node(path)
+	grip_hands = _handling.hands if _handling else Handling.Hands.new(stack, model)
+	grip_hands.inherit_pose(previous_hands)
 	var left := model.get_node_or_null("GripL") as Node3D
 	var right := model.get_node_or_null("GripR") as Node3D
 	_arm_r = right.position if right else Vector3.ZERO
@@ -454,14 +485,10 @@ func _set_weapon(s: String) -> void:
 	if mag:
 		_mag_rest = mag.position
 		_mag_rest_rot = mag.rotation
-	var act := model.get_node_or_null("Action") as Node3D
-	if act:
-		_act_rest = act.position
-		act.set_meta("base_z", act.position.z)
 	# Start from the lowered "off-screen" pose so the draw animation rises in.
 	_pose_pos = HIP_POS + _LOWERED_POS
 	_pose_rot = _LOWERED_ROT
-	if _ak:
+	if _ak or _p9:
 		_pose_pos = HIP_POS
 		_pose_rot = Vector3.ZERO
 	_pose_pos_v = Vector3.ZERO
@@ -479,16 +506,17 @@ const _LOWERED_ROT := Vector3(-0.8, 0.35, 0.55)
 func _pose_view_arms() -> void:
 	if not viewmodel.is_visible_in_tree() or DisplayServer.get_name() == "headless":
 		return
+	var show_hands := not player.carrying_bulky() and not player.traversing() and not _lowered_for_item
 	if arms == null:
 		arms = ViewHands.new()
 		viewmodel.add_child(arms)
-	arms.visible = not player.carrying_bulky() and not player.traversing() and not _lowered_for_item
+	arms.visible = show_hands
 	if not arms.visible:
 		return
 	if model == null or player.helix.hands_busy():
 		arms.empty(player.body)
-	elif model.visible and _handling:
-		_handling.hands.pose(arms, model.transform)
+	elif model.visible and grip_hands:
+		grip_hands.pose(arms, model.transform)
 	elif model.visible:
 		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12,
 			_ak, _m4.wrist if _m4 else Transform3D.IDENTITY, _m4.fingers if _m4 else null)
@@ -536,7 +564,12 @@ func _build_scope_display() -> void:
 	if paired:
 		_scope_radius *= optic.scale.x
 	_scope_display.mesh = quad
-	_scope_display.position = lens.position + Vector3(0.0, 0.0, 0.0005)
+	# Give the glass the same render origin as its tube. Keep its optical
+	# centre at the lens marker, including the magnifier's scale.
+	_scope_display.position = optic.transform.affine_inverse().origin
+	var center := lens.position + Vector3(0.0, 0.0, 0.0005)
+	quad.center_offset = center - _scope_display.position
+	_scope_center = optic.transform * center
 	var material: ShaderMaterial
 	if ThermalOptic.electronic(stack):
 		material = thermal.lens_material(_scope_texture)
@@ -872,8 +905,10 @@ func _fire() -> void:
 		shot.pitch_scale *= float(wdef.get("suppressed_pitch", 0.82))
 	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
 	player.condition.on_own_shot(float(wdef.noise))
-	if bool(wdef.get("slide", wdef.model == "pistol")):
-		_cycle_action(0.035, 0.03, 0.07)
+	if _p9:
+		_p9.fire()
+	elif bool(wdef.get("slide", wdef.model == "pistol")):
+		_cycle_action(Handling.SLIDE_TRAVEL, 0.03, 0.07)
 	elif bool(wdef.get("cycle_action", false)):
 		# Charging handle: out and back inside one cycle, so automatic fire stays in step.
 		_cycle_action(0.055, _fire_cd * 0.3, _fire_cd * 0.55)
@@ -974,6 +1009,8 @@ func _cycle_action(travel: float, back: float, forward: float) -> void:
 		_cycle_tween.kill()
 	_cycle_tween = act.create_tween()
 	_cycle_tween.tween_property(act, "position:z", _act_rest.z + travel, back)
+	if stack.id == "pistol_p9" and stack.rounds == 0:
+		return # The follower catches the slide on the last shot.
 	_cycle_tween.tween_property(act, "position:z", _act_rest.z, forward)
 
 func _pump() -> void:
@@ -1088,6 +1125,8 @@ func _apply_shot_recoil() -> void:
 	_idle_t = 0.0
 	# Free aim already raises the model. Ease out the extra spring tilt as the sights align.
 	var pulse := clampf(rv / 3.0, 0.15, 1.0) * lerpf(1.0, 0.35, ads_t)
+	if _p9:
+		return # The Fire take already includes the cosmetic kick.
 	if _m4:
 		_m4.shot_time = 0.0
 		_m4.shot_weight = pulse
@@ -1330,6 +1369,7 @@ func _animate(dt: float) -> void:
 	_sway_t += dt
 	_laser_visible = false
 	if model == null or player.carrying_bulky():
+		viewmodel.transform = Transform3D.IDENTITY
 		if carry_model:
 			var cb := sin(Time.get_ticks_msec() * 0.006) * 0.01 * clampf(player.velocity.length() / 3.0, 0, 1)
 			carry_model.position = Vector3(0, -0.42 + cb, -0.62)
@@ -1351,6 +1391,12 @@ func _animate(dt: float) -> void:
 		mesh.transparency = smoothstep(0.65, 0.93, e)
 		mesh.visible = e < 0.93
 	var hip := 1.0 - e
+	# Compress camera-space depth to narrow the gun and hands' effective FOV.
+	# Restore the original projection at the sights and in chase view.
+	var framing := 0.0 if player.view.third_person else hip
+	viewmodel.transform = Transform3D(
+		Basis.from_scale(Vector3(1.0, 1.0, lerpf(1.0, VIEWMODEL_DEPTH, framing))),
+		(Vector3.RIGHT * VIEWMODEL_RIGHT + Vector3.UP * VIEWMODEL_UP) * framing)
 	var scope_motion := _scope_motion_scale()
 	var sight := model.get_node_or_null("Sight") as Marker3D
 	var eye_d: float = {"scope": 0.05, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
@@ -1387,7 +1433,7 @@ func _animate(dt: float) -> void:
 	pos.y -= clampf(player.velocity.y * 0.004, -0.03, 0.03) * (1.0 - e * 0.5)
 	# Idle breathing (reduced when aiming).
 	var br := 1.0 - e * 0.65
-	if _ak or _m4:
+	if _ak or _m4 or _p9:
 		br = 0.0
 	pos += Vector3(sin(t * 0.9) * 0.0015, sin(t * 1.7) * 0.0025, 0) * br
 	rot += Vector3(sin(t * 1.7 + 0.6) * 0.004, sin(t * 0.9 + 0.3) * 0.003, 0) * br
@@ -1404,7 +1450,10 @@ func _animate(dt: float) -> void:
 
 	# --- State poses
 	var motion := Transform3D.IDENTITY
-	if _ak and state == "drawing":
+	if _p9:
+		var walk := clampf(move_amt * 2.0, 0.0, 1.0) if grounded else 0.0
+		motion = _p9.pose(self, dt, walk, _sprint_w, hip)
+	elif _ak and state == "drawing":
 		motion = _ak.draw(state_t / draw_time())
 	elif _ak and not _handling and state == "reloading":
 		motion = _ak.reload_pose(model, state_t / reload_total(), _reload_empty)
@@ -1465,7 +1514,15 @@ func _animate(dt: float) -> void:
 		model.transform = Transform3D(fb * mb, pivot + fb * (mp - pivot))
 	else:
 		model.transform = Transform3D(mb, mp)
-	_animate_parts(dt)
+	if not _p9:
+		_animate_parts(dt)
+	if grip_hands:
+		if _m4:
+			grip_hands.sample_m4(_m4)
+		elif not _handling:
+			grip_hands.reset()
+			grip_hands.left.origin += _arm_l - _arm_l_base
+		grip_hands.advance(dt)
 	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null, _side_device().get("light", {}))
 	_update_laser()
 
@@ -1487,10 +1544,12 @@ func _update_scope_camera(dt := 0.0) -> void:
 		_scope_zoom_target = _scope_zoom
 	# As the lens comes up, settle its picture onto the same aim direction used for shots.
 	var eye := player.camera.global_position
-	var to_lens := _scope_display.global_position - eye
+	var to_lens := viewmodel.global_basis * (model.transform * _scope_center)
 	var dist := maxf(to_lens.length(), 0.01)
 	var aim_dir := to_lens.normalized().slerp(_aim_direction(), _ease(open))
-	_scope_camera.look_at_from_position(eye, eye + aim_dir, _scope_display.global_basis.y.normalized())
+	# Keep the direction local until the final transform. Adding a unit
+	# vector to a distant eye loses precision that high zoom makes visible.
+	_scope_camera.global_transform = Transform3D(Basis.looking_at(aim_dir, _scope_display.global_basis.y.normalized()), eye)
 	var zoom := lerpf(1.0, _scope_zoom, open)
 	_scope_camera.fov = clampf(rad_to_deg(2.0 * atan(_scope_radius / (dist * zoom))), 1.0, 179.0)
 
@@ -1650,21 +1709,36 @@ func _detect_body_events() -> void:
 	_was_crouching = player.crouching
 	_prev_vy = player.velocity.y
 
+## Replicas can have an action clock (authority) or equipment alone. Run
+## solely from that state at the body's existing distance-dependent rate.
+func sample_remote_grip(dt: float) -> void:
+	if _handling:
+		_handling.parts(self, dt, false)
+	elif _m4:
+		if state == "reloading":
+			_m4.reload_pose(state_t / reload_total(), _reload_empty)
+		elif _m4._reloading and state != "holstering":
+			_m4.reset_reload()
+		grip_hands.sample_m4(_m4)
+	else:
+		grip_hands.reset()
+	grip_hands.advance(dt)
+
 ## Magazine, action and support-hand animation.
 func _animate_parts(dt: float) -> void:
 	var pulled := not _semi_ready and Input.is_action_pressed("fire")
 	if _handling:
 		_handling.parts(self, dt, pulled)
 		return
-	var trigger := model.get_node_or_null("Trigger") as Node3D
+	var trigger := (grip_hands.profile.moving.get("Trigger") if grip_hands else model.get_node_or_null("Trigger")) as Node3D
 	if trigger:
 		trigger.rotation.x = move_toward(trigger.rotation.x, deg_to_rad(-18.0) if pulled else 0.0, dt * 8.0)
-	var mag := model.get_node_or_null("Mag") as Node3D
-	var act := model.get_node_or_null("Action") as Node3D
-	var hand_target := _arm_l_base
 	if _m4:
 		_arm_l = _arm_l_base
 		return
+	var mag := (grip_hands.profile.moving.get("Mag") if grip_hands else model.get_node_or_null("Mag")) as Node3D
+	var act := (grip_hands.profile.moving.get("Action") if grip_hands else model.get_node_or_null("Action")) as Node3D
+	var hand_target := _arm_l_base
 	if _ak:
 		_arm_l = _arm_l_base
 		if state == "reloading":

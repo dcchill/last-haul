@@ -116,6 +116,9 @@ func test_raised_scope_tracks_shot_aim_through_viewmodel_motion() -> void:
 	var player := Player.new()
 	player.setup(Profile.loadout, Profile.character)
 	t.add_child(player)
+	# This fixture places the lens by hand without advancing the chase
+	# camera's transition into sights.
+	player.view.set_third_person(false)
 	var w := player.weapons
 	w.ads_t = 1.0
 	w._sway_t = 0.7
@@ -130,6 +133,13 @@ func test_raised_scope_tracks_shot_aim_through_viewmodel_motion() -> void:
 		w.model.position.x += 0.01
 		w._update_scope_camera()
 		t.check(aim.angle_to(-w._scope_camera.global_basis.z) < 0.00001, "lens movement does not pan the raised scope at %dx" % zoom)
+		var here := player.global_position
+		player.global_position = Vector3(4566.345, 237.624, -5486.754)
+		player.head.rotation.y = 0.742
+		w._update_scope_camera()
+		t.check((-w._scope_camera.global_basis.z).angle_to(w._aim_direction()) < 0.00001, "distant scope keeps shot direction")
+		player.head.rotation.y = 0.0
+		player.global_position = here
 	player.queue_free()
 	await t.get_tree().process_frame
 

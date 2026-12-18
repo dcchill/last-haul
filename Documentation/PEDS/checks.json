@@ -1,0 +1,23 @@
+{
+  "integration": {
+    "checks": 19402,
+    "failed": 56,
+    "failing_tests": {
+      "test_ai.test_scavengers_share_targets_and_leave_a_searchable_body": 1,
+      "test_ai.test_brute_charges_and_holds_territory": 1,
+      "test_map_scene.test_architecture_does_not_wobble": 16,
+      "test_map_scene.test_every_piece_is_configured": 1,
+      "test_map_scene.test_relief_stays_clear_of_fixed_things": 36,
+      "test_distance_fade.test_shared_meshes_are_left_alone": 1
+    },
+    "control_matching_failures": 56,
+    "unmatched_failures": []
+  },
+  "checks": {
+    "published": "PEDS 1541 checks 0 failures",
+    "compile-peds": "compiled 587 scripts, 0 failures",
+    "plugincheck": "PEDS editor preview, serialization and undo/redo passed",
+    "shader": "PEDS shader variants 12 of 12",
+    "final-build": "PEDS completed res://temp/peds/job6.json"
+  }
+}

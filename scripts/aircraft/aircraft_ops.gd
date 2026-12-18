@@ -90,6 +90,8 @@ func fly_out_blocker(a: Aircraft) -> String:
 
 ## Metres from a point to the nearest edge of the operating area (negative outside it).
 func edge_distance(at: Vector3) -> float:
+	if raid.zone.play_limit:
+		return raid.zone.play_limit.distance(at)
 	var b: Rect2 = raid.zone.bounds
 	return minf(minf(at.x - b.position.x, b.end.x - at.x), minf(at.z - b.position.y, b.end.y - at.z))
 

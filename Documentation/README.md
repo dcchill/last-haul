@@ -6,6 +6,8 @@ The [Drifter production ledger](Drifters/README.md) tracks raid integration, ass
 
 The [HELIX implementation and capture log](HELIX/README.md) covers mutation mechanics, FIELD OS, raid checks and remaining work.
 
+The [Environmental Detail Generator](PEDS/README.md) covers reversible building weathering, pilot captures and performance checks.
+
 ## Production documents
 
 | Document | Use it for |

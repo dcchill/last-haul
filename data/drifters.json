@@ -15,6 +15,7 @@
   },
   "loot": [["food_canned","drink_water"],["mat_scrap_metal","med_bandage"],["med_bandage","drink_water"],["med_bandage","elec_radio"]],
   "profiles": {
+    "badlands":{"range":[76,119],"outdoor":1.0,"sizes":[1,1,2,4,7,14],"jobs":[49,22,17,12],"radius":12,"rare":0.04,"gather":2.3,"pace":1.0,"authored_only":true,"centers":["mercy","freight","blackrock","processing","yard","exchange","haven","range","fuel","filters"]},
     "perimeter":{"range":[108,162],"outdoor":0.84,"sizes":[1,1,3,5,9,25],"jobs":[56,12,17,15],"radius":12,"rare":0.04,"gather":2.0,"pace":1.0,"centers":["triage_camp","west_lot","main_gate","green","pileup","east_gap","office_a_lobby","city_pharmacy","police_front"]},
     "everglades":{"range":[84,138],"outdoor":0.89,"sizes":[1,1,2,4,6,23],"jobs":[44,28,20,8],"radius":10,"rare":0.035,"gather":2.3,"pace":0.95,"centers":[]},
     "terminal":{"range":[116,180],"outdoor":0.86,"sizes":[1,2,4,7,11,32],"jobs":[12,59,6,23],"radius":14,"rare":0.06,"gather":1.6,"pace":1.04,"centers":[]},

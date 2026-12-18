@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul · Building weathering review</title>
+<style>
+:root{color-scheme:dark;--ink:#eeeade;--brass:#e8bf7b;--line:#414844}
+*{box-sizing:border-box}
+body{margin:auto;background:#131715;color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:1650px;padding:2vw 4vw 3vw}
+header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:.7em 1.2em}
+header,footer{justify-content:space-between}
+h1{font-size:clamp(22px,2.7vw,38px);letter-spacing:-.03em;margin:.18em 0 .42em}
+p{margin:.3em 0}
+small,b{font:600 .8rem ui-monospace,monospace;color:var(--brass);letter-spacing:.12em;text-transform:uppercase}
+small{display:block;margin-top:.7em}
+select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:4px;background:#222926;padding:.45em .78em}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--brass);color:#131715}
+a{color:var(--brass)}
+nav{border-top:1px solid var(--line);padding:1em 0}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;background:black;--split:50%}
+img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure input{cursor:ew-resize;opacity:0}
+figure:focus-within{outline:2px solid var(--brass);outline-offset:3px}
+figure b{position:absolute;top:12px;background:#121613db;padding:.6em .8em;color:#fff}
+#edge{position:absolute;height:100%;width:2px;left:var(--split);background:#fff}
+#edge::after{position:absolute;content:'‹ ›';white-space:pre;left:1px;top:50%;transform:translate(-50%,-50%);background:#151b18d9;border:1px solid white;padding:.1em .45em .23em;border-radius:50%;font-size:1.3em}
+footer{font-size:.91em;color:#c6cec7;padding-top:.8em}
+</style>
+<header><div><small>Last Haul &nbsp; / &nbsp; Environment review</small><h1 id="title"></h1></div>
+<select id="site" aria-label="Site"><option value="woodlands">Woodlands</option><option value="everglades">Everglades</option><option value="whiteout">Whiteout</option><option value="terminal">Arid study</option></select></header>
+<nav><div id="views"><button value="approach">Approach</button> <button value="near">Close view</button> <button value="interior">Interior</button></div>
+<label>Detail &nbsp;<select id="level"><option value="high">High</option><option value="low">Low</option></select></label><p id="note"></p></nav>
+<figure id="view">
+<img id="after" alt="Detailed building"><img id="before" alt="Original building">
+<b style="left:12px">Before</b><b style="right:12px" id="tier">High</b>
+<div id="edge"></div>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="Original image coverage">
+</figure>
+<footer><span>Drag the divider or use the arrow keys. Open the originals for full resolution.</span>
+<div><a id="left">Before</a> &nbsp; <a id="right">After</a> &nbsp; <a id="timing">Frame timings</a></div></footer>
+<script>
+const el=id=>document.getElementById(id)
+const sites={
+ woodlands:['Meadow Cabin','Check the sill, painted boards and the threshold.'],
+ everglades:['Family Cabin','Look for changes around the foundation and sheltered siding.'],
+ whiteout:['B04','Check the concrete returns, snow cover and intact window treatment.'],
+ terminal:['Warehouse A / Arid study','The western airbase profile on a Terminal warehouse.']
+}
+let angle='approach'
+function draw(){
+ const id=el('site').value, tier=el('level').value, path='captures/'+id+'/'
+ if(id!=='woodlands'&&angle==='interior')angle='near'
+ el('title').textContent=sites[id][0]
+ el('note').textContent=sites[id][1]
+ for(const b of el('views').children){
+   b.hidden=b.value==='interior'&&id!=='woodlands'
+   b.setAttribute('aria-pressed',b.value===angle)
+ }
+ el('tier').textContent=tier
+ el('left').href=el('before').src=path+'before_'+angle+'.jpg'
+ el('right').href=el('after').src=path+tier+'_'+angle+'.jpg'
+ el('timing').href=path+'timing.json'
+}
+el('views').onclick=e=>{if(e.target.value){angle=e.target.value;draw()}}
+el('site').onchange=el('level').onchange=draw
+el('split').oninput=e=>el('view').style.setProperty('--split',e.target.value+'%')
+draw()
+</script>
+</html>

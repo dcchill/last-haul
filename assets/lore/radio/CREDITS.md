@@ -1,6 +1,6 @@
 # Field recordings
 
-The [evidence catalogue](../../../data/lore/evidence.json) is the track manifest. Every radio ID corresponds to one mono Vorbis file here. The source, transcript, date, location, current or archived status, and relationship to other copies are in that row. The 18 active recordings and three in frozen Terminal were rendered locally. No voice actors, cloned voices, sampled broadcasts or third-party sound libraries were used.
+The [evidence catalogue](../../../data/lore/evidence.json) is the track manifest. Every radio ID corresponds to one mono Vorbis file here. The source, transcript, date, location, current or archived status, and relationship to other copies are in that row. All recordings, including the eight Badlands takes, were rendered locally. No voice actors, cloned voices, sampled broadcasts or third-party sound libraries were used.
 
 ## Source and rights
 

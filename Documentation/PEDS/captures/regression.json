@@ -1,0 +1,436 @@
+{
+  "limits": {
+    "low": {
+      "cpu": 0.5,
+      "gpu": 2.0,
+      "draws": 12,
+      "video_mb": 12,
+      "texture_mb": 5
+    },
+    "high": {
+      "cpu": 0.75,
+      "gpu": 3.0,
+      "draws": 24,
+      "video_mb": 20,
+      "texture_mb": 8
+    }
+  },
+  "gpu_relative": 0.1,
+  "rows": [
+    {
+      "map": "woodlands",
+      "view": "approach",
+      "tier": "low",
+      "delta": {
+        "cpu": 0.024,
+        "gpu": 3.366,
+        "draws": 14.0,
+        "video_mb": 6.146,
+        "texture_mb": 6.016
+      },
+      "baseline_ms": 27.8741933333333,
+      "frame_ms": 30.14906,
+      "over": [
+        "gpu",
+        "draws",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "woodlands",
+      "view": "approach",
+      "tier": "high",
+      "delta": {
+        "cpu": 0.876,
+        "gpu": 5.424,
+        "draws": 21.0,
+        "video_mb": 13.104,
+        "texture_mb": 12.039
+      },
+      "baseline_ms": 27.8741933333333,
+      "frame_ms": 32.7238133333333,
+      "over": [
+        "cpu",
+        "gpu",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "woodlands",
+      "view": "near",
+      "tier": "low",
+      "delta": {
+        "cpu": -0.082,
+        "gpu": 9.09,
+        "draws": 0.0,
+        "video_mb": 6.017,
+        "texture_mb": 6.016
+      },
+      "baseline_ms": 28.3436533333333,
+      "frame_ms": 37.0568866666667,
+      "over": [
+        "gpu",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "woodlands",
+      "view": "near",
+      "tier": "high",
+      "delta": {
+        "cpu": 0.29,
+        "gpu": 16.482,
+        "draws": 4.0,
+        "video_mb": 12.975,
+        "texture_mb": 12.039
+      },
+      "baseline_ms": 28.3436533333333,
+      "frame_ms": 44.35708,
+      "over": [
+        "gpu",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "woodlands",
+      "view": "interior",
+      "tier": "low",
+      "delta": {
+        "cpu": 0.651,
+        "gpu": 9.207,
+        "draws": 0.0,
+        "video_mb": 6.017,
+        "texture_mb": 6.016
+      },
+      "baseline_ms": 26.4069133333333,
+      "frame_ms": 35.2379466666667,
+      "over": [
+        "cpu",
+        "gpu",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "woodlands",
+      "view": "interior",
+      "tier": "high",
+      "delta": {
+        "cpu": 0.682,
+        "gpu": 13.919,
+        "draws": 2.0,
+        "video_mb": 12.975,
+        "texture_mb": 12.039
+      },
+      "baseline_ms": 26.4069133333333,
+      "frame_ms": 39.8968666666667,
+      "over": [
+        "gpu",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "everglades",
+      "view": "approach",
+      "tier": "low",
+      "delta": {
+        "cpu": -0.0,
+        "gpu": -3.604,
+        "draws": 0.0,
+        "video_mb": 0.003,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 57.0086933333333,
+      "frame_ms": 51.9308533333333,
+      "over": [],
+      "missed_60fps": 150
+    },
+    {
+      "map": "everglades",
+      "view": "approach",
+      "tier": "high",
+      "delta": {
+        "cpu": 0.121,
+        "gpu": -2.041,
+        "draws": 5.0,
+        "video_mb": 2.973,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 57.0086933333333,
+      "frame_ms": 53.59338,
+      "over": [],
+      "missed_60fps": 150
+    },
+    {
+      "map": "everglades",
+      "view": "near",
+      "tier": "low",
+      "delta": {
+        "cpu": 0.088,
+        "gpu": 5.222,
+        "draws": 0.0,
+        "video_mb": 1.157,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 47.1182933333333,
+      "frame_ms": 52.3994933333333,
+      "over": [
+        "gpu"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "everglades",
+      "view": "near",
+      "tier": "high",
+      "delta": {
+        "cpu": -0.02,
+        "gpu": 7.388,
+        "draws": 3.0,
+        "video_mb": 2.973,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 47.1182933333333,
+      "frame_ms": 54.1257666666667,
+      "over": [
+        "gpu"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "whiteout",
+      "view": "approach",
+      "tier": "low",
+      "delta": {
+        "cpu": -0.058,
+        "gpu": -0.544,
+        "draws": 1.0,
+        "video_mb": 0.001,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 20.5171533333333,
+      "frame_ms": 20.0382133333333,
+      "over": [],
+      "missed_60fps": 150
+    },
+    {
+      "map": "whiteout",
+      "view": "approach",
+      "tier": "high",
+      "delta": {
+        "cpu": 0.131,
+        "gpu": -0.162,
+        "draws": 2.0,
+        "video_mb": 0.935,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 20.5171533333333,
+      "frame_ms": 20.4685,
+      "over": [],
+      "missed_60fps": 150
+    },
+    {
+      "map": "whiteout",
+      "view": "near",
+      "tier": "low",
+      "delta": {
+        "cpu": -0.09,
+        "gpu": 0.923,
+        "draws": 0.0,
+        "video_mb": 0.001,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 25.8585666666667,
+      "frame_ms": 26.9106066666667,
+      "over": [],
+      "missed_60fps": 150
+    },
+    {
+      "map": "whiteout",
+      "view": "near",
+      "tier": "high",
+      "delta": {
+        "cpu": -0.043,
+        "gpu": 4.337,
+        "draws": 1.0,
+        "video_mb": 0.935,
+        "texture_mb": 0.0
+      },
+      "baseline_ms": 25.8585666666667,
+      "frame_ms": 29.87688,
+      "over": [
+        "gpu"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "terminal",
+      "view": "approach",
+      "tier": "low",
+      "delta": {
+        "cpu": -0.035,
+        "gpu": -0.75,
+        "draws": 0.0,
+        "video_mb": 3.339,
+        "texture_mb": 0.656
+      },
+      "baseline_ms": 123.771326666667,
+      "frame_ms": 123.38094,
+      "over": [],
+      "missed_60fps": 150
+    },
+    {
+      "map": "terminal",
+      "view": "approach",
+      "tier": "high",
+      "delta": {
+        "cpu": -0.032,
+        "gpu": 7.863,
+        "draws": 41.0,
+        "video_mb": 45.718,
+        "texture_mb": 35.031
+      },
+      "baseline_ms": 123.771326666667,
+      "frame_ms": 131.806433333333,
+      "over": [
+        "draws",
+        "video_mb",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    },
+    {
+      "map": "terminal",
+      "view": "near",
+      "tier": "low",
+      "delta": {
+        "cpu": 0.115,
+        "gpu": 1.342,
+        "draws": 0.0,
+        "video_mb": 3.493,
+        "texture_mb": 0.656
+      },
+      "baseline_ms": 107.017226666667,
+      "frame_ms": 108.538713333333,
+      "over": [],
+      "missed_60fps": 150
+    },
+    {
+      "map": "terminal",
+      "view": "near",
+      "tier": "high",
+      "delta": {
+        "cpu": -0.288,
+        "gpu": 9.611,
+        "draws": 52.0,
+        "video_mb": 45.112,
+        "texture_mb": 35.031
+      },
+      "baseline_ms": 107.017226666667,
+      "frame_ms": 116.932526666667,
+      "over": [
+        "draws",
+        "video_mb",
+        "texture_mb"
+      ],
+      "missed_60fps": 150
+    }
+  ],
+  "flags": [
+    [
+      "woodlands",
+      "low_approach",
+      [
+        "gpu",
+        "draws",
+        "texture_mb"
+      ]
+    ],
+    [
+      "woodlands",
+      "high_approach",
+      [
+        "cpu",
+        "gpu",
+        "texture_mb"
+      ]
+    ],
+    [
+      "woodlands",
+      "low_near",
+      [
+        "gpu",
+        "texture_mb"
+      ]
+    ],
+    [
+      "woodlands",
+      "high_near",
+      [
+        "gpu",
+        "texture_mb"
+      ]
+    ],
+    [
+      "woodlands",
+      "low_interior",
+      [
+        "cpu",
+        "gpu",
+        "texture_mb"
+      ]
+    ],
+    [
+      "woodlands",
+      "high_interior",
+      [
+        "gpu",
+        "texture_mb"
+      ]
+    ],
+    [
+      "everglades",
+      "low_near",
+      [
+        "gpu"
+      ]
+    ],
+    [
+      "everglades",
+      "high_near",
+      [
+        "gpu"
+      ]
+    ],
+    [
+      "whiteout",
+      "high_near",
+      [
+        "gpu"
+      ]
+    ],
+    [
+      "terminal",
+      "high_approach",
+      [
+        "draws",
+        "video_mb",
+        "texture_mb"
+      ]
+    ],
+    [
+      "terminal",
+      "high_near",
+      [
+        "draws",
+        "video_mb",
+        "texture_mb"
+      ]
+    ]
+  ]
+}

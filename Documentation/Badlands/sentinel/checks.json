@@ -1,0 +1,165 @@
+{
+  "bytes": 15813041,
+  "sha256": "baff0d26a6820157aab036d6f8c686173a0fed3002a4f0844946af950bf44616",
+  "played_area_m2": 30670448.49,
+  "backdrop_area_m2": 87677659.48,
+  "shared_non_grid_vertices": 3741,
+  "verified_counts": {
+    "sky_triangles": 80651,
+    "play_triangles": 959865,
+    "skyline_triangles": 13860,
+    "solid_building_triangles": 4524,
+    "mesquite": 1939,
+    "stone": 109116,
+    "galleta": 252369,
+    "creosote": 77799,
+    "bursage": 87564,
+    "yucca": 9823
+  },
+  "render": {
+    "High": {
+      "load_ms": 8262,
+      "views": {
+        "apron": {
+          "mean_frame_ms": 9.17,
+          "draw_calls": 290,
+          "primitives": 586622
+        },
+        "hangars": {
+          "mean_frame_ms": 8.72,
+          "draw_calls": 264,
+          "primitives": 564210
+        },
+        "street": {
+          "mean_frame_ms": 10.25,
+          "draw_calls": 222,
+          "primitives": 1319479
+        },
+        "runway": {
+          "mean_frame_ms": 14.51,
+          "draw_calls": 531,
+          "primitives": 1997843
+        },
+        "fan": {
+          "mean_frame_ms": 14.25,
+          "draw_calls": 360,
+          "primitives": 1597685
+        },
+        "bench": {
+          "mean_frame_ms": 13.32,
+          "draw_calls": 528,
+          "primitives": 1464496
+        },
+        "yucca": {
+          "mean_frame_ms": 13.13,
+          "draw_calls": 357,
+          "primitives": 1803397
+        },
+        "wash": {
+          "mean_frame_ms": 9.68,
+          "draw_calls": 275,
+          "primitives": 895866
+        },
+        "basins": {
+          "mean_frame_ms": 16.25,
+          "draw_calls": 782,
+          "primitives": 3193141
+        },
+        "relief": {
+          "mean_frame_ms": 13.52,
+          "draw_calls": 489,
+          "primitives": 928773
+        },
+        "overview": {
+          "mean_frame_ms": 19.18,
+          "draw_calls": 661,
+          "primitives": 1028118
+        }
+      }
+    },
+    "Low": {
+      "load_ms": 7628,
+      "views": {
+        "apron": {
+          "mean_frame_ms": 4.21,
+          "draw_calls": 226,
+          "primitives": 256242
+        },
+        "hangars": {
+          "mean_frame_ms": 3.97,
+          "draw_calls": 196,
+          "primitives": 250285
+        },
+        "street": {
+          "mean_frame_ms": 4.05,
+          "draw_calls": 161,
+          "primitives": 281397
+        },
+        "runway": {
+          "mean_frame_ms": 5.79,
+          "draw_calls": 468,
+          "primitives": 890353
+        },
+        "fan": {
+          "mean_frame_ms": 5.43,
+          "draw_calls": 299,
+          "primitives": 461162
+        },
+        "bench": {
+          "mean_frame_ms": 6.79,
+          "draw_calls": 464,
+          "primitives": 883122
+        },
+        "yucca": {
+          "mean_frame_ms": 4.92,
+          "draw_calls": 283,
+          "primitives": 434708
+        },
+        "wash": {
+          "mean_frame_ms": 3.7,
+          "draw_calls": 228,
+          "primitives": 233067
+        },
+        "basins": {
+          "mean_frame_ms": 7.35,
+          "draw_calls": 702,
+          "primitives": 1610196
+        },
+        "relief": {
+          "mean_frame_ms": 6.87,
+          "draw_calls": 479,
+          "primitives": 840955
+        },
+        "overview": {
+          "mean_frame_ms": 9.73,
+          "draw_calls": 658,
+          "primitives": 1021982
+        }
+      }
+    }
+  },
+  "metrics": {
+    "original_paved_m2": 2344431,
+    "paved_m2": 466214,
+    "road_m": 22695,
+    "track_m": 9364,
+    "peak_grade": 0.1107,
+    "nearest_site_m": [
+      1211,
+      643,
+      643,
+      1401,
+      1280,
+      1308,
+      1210,
+      1280,
+      1210,
+      1195,
+      1195,
+      1308
+    ]
+  },
+  "navigation_faces": 10794,
+  "stream_cells": 147,
+  "bytes_with_streaming_and_navigation": 31615742
+}

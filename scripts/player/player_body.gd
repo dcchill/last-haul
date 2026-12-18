@@ -95,7 +95,9 @@ var _helmet_id := ""
 var _gear: Dictionary = {}
 var _issue_mount: Node3D
 var _weapon: Node3D
-var _weapon_id := ""
+const WeaponHands := preload("res://scripts/player/weapon_hands.gd")
+var _bound_hands: WeaponHands
+var _moving_parts := []
 var _grip_r := Vector3.ZERO
 ## The support hand's grip measured from the firing hand's, with the muzzle along -Z.
 var _hold := Vector3(0, 0.02, -0.3)
@@ -396,7 +398,7 @@ func _choose_pose(s: DPMState, origin: Vector3, dt: float) -> void:
 # ------------------------------------------------------------------ aim and weapon
 
 func _armed() -> bool:
-	return player.weapons != null and player.weapons.stack != null and not player.carrying_bulky() and not player.down and not player.evacuating
+	return player.weapons != null and player.weapons.grip_hands != null and not player.carrying_bulky() and not player.down and not player.evacuating
 
 ## Both hands are on the ledge, the rungs or the water, so the weapon rides on the back.
 func _slung() -> bool:
@@ -406,6 +408,14 @@ static func _pitch_b(a: float) -> Basis:
 	return Basis(Vector3.RIGHT, a)
 
 func _solve(s: DPMState, dt: float) -> void:
+	var w := player.weapons
+	if w and w.grip_hands:
+		var profile := w.grip_hands.profile
+		_grip_r = profile.receiver
+		_weapon_frame = profile.forward_frame
+		_hold = _weapon_frame * (profile.anchors[0].origin - _grip_r)
+		if player.remote:
+			w.sample_remote_grip(dt)
 	if player.evacuated:
 		_rescue_pose(player.evacuated == 2)
 		return
@@ -635,7 +645,8 @@ func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
 			hands[i] = _hand(i, facing, Vector3(0, -1, -0.12), Vector3.FORWARD)
 			poles[i] = facing * Vector3(side * 0.35, 0, 1)
 	# Hands settle onto a grip instead of snapping to it.
-	_hold_w = _hold_w.move_toward(weight, dt * 7.0)
+	for i in 2:
+		_hold_w[i] = move_toward(_hold_w[i], weight[i], dt * 7.0)
 	# A crippled arm hangs instead of supporting the weapon.
 	if LimbInjuries.sev(inj, "arm_l") >= LimbInjuries.CRIPPLED:
 		var sh := _points[A.ARM_L]
@@ -646,6 +657,9 @@ func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
 		joints.curl_l = 0.3
 	for i in 2:
 		_solve_arm(i, _hold_w[i], goals[i], hands[i], poles[i])
+	joints.finger_weight = _hold_w
+	if LimbInjuries.sev(inj, "arm_l") >= LimbInjuries.CRIPPLED:
+		joints.finger_weight.x = 0.0
 
 ## Carries the weapon: shouldered along the aim, lowered across the body at a sprint, or slung.
 ## Fills in where each hand has to be.
@@ -656,7 +670,7 @@ func _hold_weapon(s: DPMState, dt: float, facing: Basis, chest: Basis, goals: Ar
 	if player.orbiting():
 		yaw = clampf(yaw, -.95, .95) if not s.travel_facing else _glance * .35
 	var aim := Basis(Vector3.UP, yaw) * _pitch_b(clampf(s.camera_pitch, -1.2, 1.2))
-	var long := _hold.length() > 0.12
+	var long := w.grip_hands.profile.long_gun
 	var ads := _ads()
 	var droop := LimbInjuries.shoulder_droop(player.survivor.injuries)
 	# The weapon rides on the chest but does not copy every jolt of it.
@@ -678,6 +692,11 @@ func _hold_weapon(s: DPMState, dt: float, facing: Basis, chest: Basis, goals: Ar
 	if _carry > 0.001:
 		hold = hold.slerp(level * Basis.from_euler(Vector3(-0.5, 0.85, 0.2)), _carry)
 		grip = grip.lerp(_anchor + level * Vector3(0.0, -0.2, -0.17), _carry)
+	# Seat the butt at the shoulder on this short-armed body. This is a
+	# constant carry calibration, independent of attachments or IK error.
+	# The shot, camera and first-person weapon never consume this pose.
+	if long:
+		grip += hold.z * 0.080
 	# Route the sling around the outside of the shoulder as the hands release.
 	# Keep the original instant placement on ledge and ladder contacts.
 	var stow := float(_slung())
@@ -694,26 +713,17 @@ func _hold_weapon(s: DPMState, dt: float, facing: Basis, chest: Basis, goals: Ar
 		grip += chest * Vector3(.31,.09,0) * sin(PI*mix)
 	joints.grip = grip
 	joints.aim_basis = hold
-	# Firing hand: web of the thumb high behind the grip, fingers wrapping to the left.
-	hands[1] = _hand(1, hold, Vector3(-0.2, -0.12, -1), Vector3(0, 1, -0.22))
-	goals[1] = grip + hold * Vector3(0.022, 0.018, 0.078)
+	# Keep the receiver on the existing carry/aim track. Neither IK nor a
+	# different pistol grip may feed back into its transform.
+	var rig := w.grip_hands
+	var weapon := _weapon_pose(joints)
+	joints.support = _hold
+	joints.grip_hands = rig if _near and not _slung() else null
+	for i in 2:
+		var target := weapon * rig.body_target(i)
+		hands[i] = target.basis * _rest_hand[i]
+		goals[i] = target.origin
 	poles[1] = facing * Vector3(0.55, -1.0, 0.35)
-	if long:
-		# Support hand under the handguard, palm up. Short arms hold it nearer.
-		hands[0] = _hand(0, hold, Vector3(0.6, 0.18, -0.8), Vector3(-0.8, 0.1, -0.6))
-		var sh := _points[A.ARM_L]
-		var under := hold * Vector3(-0.045, -0.045, 0.06)
-		var at := _hold
-		for n in 10:
-			goals[0] = grip + hold * at + under
-			if at.z > -0.1 or sh.distance_to(goals[0]) < (upper_arm + forearm) * 0.985:
-				break
-			at.z += 0.03
-		joints.support = at
-	else:
-		hands[0] = _hand(0, hold, Vector3(0.32, -0.2, -1), Vector3(0, 1, -0.3))
-		goals[0] = grip + hold * Vector3(-0.045, -0.005, 0.07)
-		joints.support = Vector3.ZERO
 	poles[0] = facing * Vector3(-0.45, -1.0, 0.1)
 	if _prone > 0.5 and _clip == "":
 		poles[0] = facing * Vector3(-1.0, -0.4, 0.1)
@@ -734,6 +744,29 @@ func _solve_arm(i: int, k: float, goal: Vector3, hand: Basis, pole: Vector3) -> 
 		return
 	k = _smooth(k)
 	var sh := _points[up]
+	if joints.has("grip") and not _slung():
+		# Follow a long reach by rotating the clavicle, up to 50 degrees.
+		# Keep the shoulder girdle and both arm segments at their rest lengths.
+		var span := goal - sh
+		var excess := span.length() - (upper_arm + forearm - 0.018)
+		if excess > 0.0:
+			var clav := _points[up - 1]
+			var bone := sh - clav
+			var axis := bone.cross(span)
+			if axis.length_squared() > 0.000001:
+				var turn := minf(bone.angle_to(span), 0.87 * (1.0 - exp(-excess / 0.065)))
+				var rotation := Basis(axis.normalized(), k * turn)
+				sh = clav + rotation * bone
+				# Let the shoulder girdle glide forward on the rib cage for
+				# the last few cm of a long reach. Move both clavicle ends.
+				var remaining := goal - sh
+				var gap := remaining.length() - (upper_arm + forearm - 0.012)
+				if gap > 0.0:
+					var glide := remaining.normalized() * minf(0.065, gap) * k
+					_points[up - 1] += glide
+					sh += glide
+				_points[up] = sh
+				_turns[up - 1] = rotation * _turns[up - 1]
 	var clip_pole := (_points[up + 1] - (sh + _points[up + 2]) * 0.5).normalized()
 	var wrist := DPMIK.reach_point(sh, _points[up + 2].lerp(goal, k), upper_arm, forearm)
 	var elbow := DPMIK.solve(sh, wrist, upper_arm, forearm, clip_pole.lerp(pole.normalized(), k))
@@ -891,36 +924,47 @@ func _update_helmet(lo: Loadout) -> void:
 		_parts.head.add_child(_helmet)
 		_set_layer(_helmet)
 
+func _weapon_pose(j: Dictionary) -> Transform3D:
+	var b: Basis = j.aim_basis * _weapon_frame
+	return Transform3D(b, (j.grip as Vector3) - b * _grip_r)
+
 func _update_weapon(j: Dictionary) -> void:
 	var w := player.weapons
-	var id: String = WeaponParts.signature(w.stack) if w != null and w.stack != null and not player.carrying_bulky() else ""
-	if id != _weapon_id:
-		_weapon_id = id
+	var current := w.grip_hands if w and not player.carrying_bulky() else null
+	if current != _bound_hands:
+		_bound_hands = current
+		_moving_parts.clear()
 		if _weapon != null:
+			_weapon.hide()
 			_weapon.queue_free()
 			_weapon = null
-		if id != "":
+		if current:
 			_weapon = WeaponModels.build_stack(w.stack)
+			if not player.remote:
+				WeaponModels.align_held_meshes(_weapon, w.held_meshes)
 			add_child(_weapon)
+			for key in current.profile.moving:
+				var dest := _weapon.get_node_or_null(key) as Node3D
+				if key == "ReloadSpare" and _weapon.has_node("Mag"):
+					dest = _weapon.get_node("Mag").duplicate(0)
+					dest.name = key
+					_weapon.add_child(dest)
+				if dest:
+					_moving_parts.append([current.profile.moving[key], dest, key in ["Mag","ReloadSpare"]])
+			if w.stack.id == "launcher_rook" and _weapon.has_node("Mag") and w._handling:
+				for sleeve in w._handling.mag.get_children():
+					_weapon.get_node("Mag").add_child(sleeve.duplicate(0))
 			_set_layer(_weapon)
-			_measure_weapon()
 	if _weapon == null or not j.has("grip"):
 		if _weapon != null:
 			_weapon.visible = false
 		return
 	_weapon.visible = true
-	var b: Basis = j.aim_basis * _weapon_frame
-	_weapon.transform = Transform3D(b, (j.grip as Vector3) - b * _grip_r)
-
-## Reads where the hands go and which way the barrel points. The muzzle sits above the grip, so
-## the barrel is the main axis between them rather than the line joining them.
-func _measure_weapon() -> void:
-	var gr := _weapon.get_node_or_null("GripR") as Node3D
-	var gl := _weapon.get_node_or_null("GripL") as Node3D
-	var mz := _weapon.get_node_or_null("Muzzle") as Node3D
-	_grip_r = gr.position if gr != null else Vector3.ZERO
-	var ahead := (mz.position if mz != null else _grip_r + Vector3.FORWARD) - _grip_r
-	var axis := Vector3.ZERO
-	axis[ahead.abs().max_axis_index()] = signf(ahead[ahead.abs().max_axis_index()])
-	_weapon_frame = Basis.looking_at(axis, Vector3.UP if absf(axis.y) < 0.9 else Vector3.BACK).inverse()
-	_hold = _weapon_frame * (gl.position - _grip_r) if gl != null else Vector3(0, 0.02, -0.3)
+	_weapon.transform = _weapon_pose(j)
+	var lift := current.body_mag_lift()
+	for pair in _moving_parts:
+		var pose: Transform3D = pair[0].transform
+		if pair[2]:
+			pose.origin.y += lift
+		pair[1].transform = pose
+		pair[1].visible = pair[0].visible

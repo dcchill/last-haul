@@ -121,7 +121,7 @@
 			},
 			"weapon_pylons": ["left", "right"],
 			"spawn_loadout": "mixed",
-			"maps": ["woodlands"]
+			"maps": ["woodlands", "badlands"]
 		}
 	},
 	"weapons": {
@@ -151,6 +151,7 @@
 		"survivor": {"name": "Survivor patchwork", "desc": "Brush-painted brown over old olive, with primer patches.", "color": [0.33, 0.27, 0.19], "trim": [0.42, 0.18, 0.1], "dirt": 0.7, "wear": 0.75, "cost": {"mat_paint": 1}}
 	},
 	"zones": {
+		"badlands": {"ceiling_msl": 1250.0, "ceiling_agl": 650.0},
 		"woodlands": {"ceiling_msl": 1960.0, "ceiling_agl": 650.0}
 	},
 	"weather": {
@@ -192,6 +193,11 @@
 		}
 	},
 	"spawns": {
+		"badlands": {
+			"chance": 0.48, "max": 1, "condition": [0.4, 0.82], "fuel": [0.15, 0.52],
+			"paint_weights": {"jcc": 5, "civilian": 1},
+			"sites": [{"x": -2201, "y": 66.19, "z": -391}]
+		},
 		"woodlands": {
 			"chance": 0.4,
 			"max": 1,
@@ -202,8 +208,9 @@
 			"sites": [{"x": -3112, "z": 1432}]
 		}
 	},
-	"insertion": {"woodlands": {}, "rings_m": [8.0, 15.0, 24.0, 36.0, 52.0, 72.0, 96.0, 125.0, 160.0, 200.0, 250.0], "air_min_fuel_l": 10.0},
+	"insertion": {"badlands": {}, "woodlands": {}, "rings_m": [8.0, 15.0, 24.0, 36.0, 52.0, 72.0, 96.0, 125.0, 160.0, 200.0, 250.0], "air_min_fuel_l": 10.0},
 	"extraction": {
+		"badlands": {"countdown": 16.0, "radius": 13.0, "min_fuel_l": 2.0, "max_kmh": 4.0, "noise": 300.0, "zones": [], "fly_out": {"min_agl": 80.0, "edge_band_m": 260.0, "countdown": 12.0, "min_fuel_l": 8.0}},
 		"woodlands": {"countdown": 16.0, "radius": 13.0, "min_fuel_l": 2.0, "max_kmh": 4.0, "noise": 300.0, "zones": [], "fly_out": {"min_agl": 80.0, "edge_band_m": 260.0, "countdown": 12.0, "min_fuel_l": 8.0}}
 	},
 	"airspace": {

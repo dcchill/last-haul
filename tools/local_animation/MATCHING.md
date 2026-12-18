@@ -87,6 +87,8 @@ Inspect gun.mp4 for reference, candidate and overlay, gun-report.json for errors
 
 ## Finger fitting and review
 
+For attachment contacts, shared hand poses, rig calibration and the live editor, see [Weapon hand placement](GRIPS.md).
+
 The M4 uses separate firing, handguard, empty magazine and fresh magazine poses. ViewHands applies a wrist correction and blends three joints per digit after arm IK. The middle finger closes first. The thumb closes last and opens first. The local solver uses the existing rig's rest and punch axes plus mesh contacts. Occluded poses are inferred from the rig and grip shape.
 
 Use the Python environment and GODOT setting above. From the repository root, capture the current model and fit a candidate in a private job.

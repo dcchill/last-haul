@@ -1,5 +1,6 @@
 """Rebuild short, non-looping mono receiver takes from voice.ps1 stems."""
 import json
+import sys
 import zlib
 from pathlib import Path
 
@@ -63,5 +64,5 @@ def mix(row):
 if __name__ == "__main__":
     DEST.mkdir(parents=True, exist_ok=True)
     for entry in json.loads(Path("data/lore/evidence.json").read_text(encoding="utf-8")):
-        if entry["kind"] == "radio":
+        if entry["kind"] == "radio" and (len(sys.argv) == 1 or entry["zone"] in sys.argv[1:]):
             mix(entry)

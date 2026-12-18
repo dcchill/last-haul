@@ -1,0 +1,226 @@
+{
+  "buildings": {
+    "Settlements/Meadow Cabin": {
+      "classification": [
+        [
+          "",
+          "concrete",
+          0.95
+        ],
+        [
+          "",
+          "wood",
+          0.95
+        ],
+        [
+          "",
+          "wood",
+          0.95
+        ],
+        [
+          "",
+          "wood",
+          0.95
+        ],
+        [
+          "",
+          "wood",
+          0.95
+        ],
+        [
+          "",
+          "metal",
+          0.95
+        ],
+        [
+          "",
+          "metal",
+          0.95
+        ],
+        [
+          "",
+          "wood",
+          0.95
+        ],
+        [
+          "",
+          "metal",
+          0.95
+        ],
+        [
+          "",
+          "brick",
+          0.95
+        ]
+      ],
+      "climate": "woodlands",
+      "condition": "abandoned",
+      "decal_limit": 4,
+      "details": 14,
+      "hash": "89b4253c92ed002889119ebf63e4917bd50156e8f7b9f802b96f0deded5a08c5",
+      "openings": 3,
+      "physical": [
+        "splinter",
+        "repairs",
+        "splinter",
+        "splinter",
+        "splinter",
+        "splinter",
+        "water",
+        "repairs",
+        "splinter",
+        "repairs",
+        "vine",
+        "repairs",
+        "vine",
+        "repairs"
+      ],
+      "protected": 3,
+      "rooms": [
+        "cabin"
+      ],
+      "samples": 90,
+      "seed": 90673705,
+      "sources": [
+        [
+          ":stone",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":oak",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":sage",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":tar",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":cream",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":tin",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":rust",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":aged",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":iron",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":umber",
+          "",
+          [
+            ""
+          ]
+        ]
+      ],
+      "stats": {
+        "concave": 0,
+        "connected": 2994,
+        "convex": 5610,
+        "corners": 0,
+        "exposed": 342,
+        "interior": 70,
+        "rejected": 3772,
+        "sheltered": 2456
+      },
+      "usage": "residential",
+      "weights": {
+        "algae": 0.3132864,
+        "chips": 0.6,
+        "contact": 0.2656,
+        "cracks": 0.35,
+        "dust": 0.247,
+        "frost": 0.0,
+        "glass": 0.4,
+        "helix": 0.0,
+        "icicle": 0.0,
+        "leaves": 0.66,
+        "lichen": 0.2041956,
+        "markings": 0.6,
+        "mildew": 0.251748,
+        "mineral": 0.21312,
+        "mortar": 0.2835,
+        "moss": 0.27972,
+        "oxidation": 0.315,
+        "peel": 0.487848,
+        "plaster": 0.4,
+        "rebar": 0.35,
+        "repairs": 0.1462,
+        "root": 0.27972,
+        "rot": 0.15984,
+        "rubble": 0.4,
+        "runoff": 0.1332,
+        "sand": 0.0,
+        "snow": 0.0,
+        "soot": 0.0,
+        "spall": 0.35,
+        "splinter": 0.35,
+        "vine": 0.27972,
+        "water": 0.2664
+      }
+    }
+  },
+  "config": {
+    "climate": "woodlands",
+    "condition": "abandoned",
+    "map": "woodlands",
+    "output": "res://temp/peds/rebuild/woodlands.res",
+    "seed": 3117.0,
+    "select": "Meadow Cabin"
+  },
+  "dependencies": {
+    "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
+    "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
+    "climate": "8a0c06e5d3c1a2f1f7a6d5360a3d3a95b002b47aaa5fcf27ddb01b68f255a114",
+    "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
+    "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
+    "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
+    "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
+    "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
+  },
+  "digest": "ce1b37db116b9c6b471ef71b18cecf3bdb9cd490f08180f25d75c4068c9aa1d7",
+  "errors": [],
+  "hits": 0,
+  "skipped": [],
+  "version": 2
+}

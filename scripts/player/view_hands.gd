@@ -207,6 +207,26 @@ func hold(pose: Transform3D, left: Vector3, right: Vector3, long: bool, ak: AKMo
 func _place(b: int, turn: Basis, point: Vector3) -> void:
 	rig.set_bone_global_pose(b, Transform3D(turn * _rest[b].basis, point))
 
+## The camera rig ends at the shoulder. On long rails the reach easing
+## can draw its cut edge into view. Swing the shoulder down around the
+## planted wrist at constant radius before solving the elbow.
+func _seat_shoulder(shoulder: Vector3, wrist: Vector3) -> Vector3:
+	var half := deg_to_rad(float(Game.settings.fov) * 0.5)
+	var edge := Vector3(0,cos(half),-sin(half))
+	var gap := edge.dot(CAMERA_POSE * shoulder) + 0.09
+	if gap <= 0.0:
+		return shoulder
+	var normal := CAMERA_POSE.basis.inverse() * edge
+	var span := shoulder-wrist
+	var radius := span.length()
+	var along := span.slide(normal)
+	if along.length_squared() < 0.000001:
+		return shoulder
+	# Ease in over the first 25 mm, leaving room for the deltoid.
+	var drop := gap - 0.025 * (1.0-exp(-gap/0.025))
+	var height := maxf(-radius*0.995,span.dot(normal)-drop)
+	return wrist + normal*height + along.normalized()*sqrt(maxf(0,radius*radius-height*height))
+
 func _arm(i: int, wrist: Vector3, palm: Basis, lowered := false, stock_down := Vector3.ZERO, reach := 1.0) -> void:
 	var chain: Array = _chains[i]
 	var shoulder := _rest[chain[0]].origin
@@ -228,6 +248,8 @@ func _arm(i: int, wrist: Vector3, palm: Basis, lowered := false, stock_down := V
 				shoulder = DPMIK.reach_point(wrist, shoulder, lower.length(), upper.length())
 			shoulder = shoulder.lerp(eased, reach)
 	shoulder = DPMIK.reach_point(wrist, shoulder, lower.length(), upper.length())
+	if i == 0 and stock_down != Vector3.ZERO and reach > 0.0:
+		shoulder = shoulder.lerp(_seat_shoulder(shoulder,wrist),reach)
 	var elbow := DPMIK.solve(shoulder, wrist, upper.length(), lower.length(), pole)
 	if i == 0 and stock_down != Vector3.ZERO and reach > 0.0:
 		# The magazine and handle own the hand. Bring the elbow around as

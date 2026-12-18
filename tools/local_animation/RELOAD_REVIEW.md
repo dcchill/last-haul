@@ -20,6 +20,7 @@ Decode by presentation timestamp. Record edits and repeated frames. Keep observe
 The in-game reload clock supplies the duration. The existing release, seating and closing cues are at 18%, 62% and 86% of the relevant reload. Keep ammunition, interruption, inventory, firing, recoil and network behavior in the weapon controller.
 
 - [M4](../../scripts/player/m4_motion.gd) uses one magazine per grip. Check extraction at 16.7–32.4% and insertion at 43.5–65.5%. Both meshes may be visible to the renderer during the tactical exchange only while below the viewport. Inspect the top edge as it rises. The grip, mesh and well should converge continuously through 62%. Match the seated transform before switching meshes and keep the fingers closed through contact.
+- On an empty M4 reload, check the thumb against the bolt catch at 84%. The charging handle stays latched throughout both reloads. The current model has no separate moving carrier.
 - [AK](../../scripts/player/weapon_handling.gd) uses the front lip of the assembled magazine as the hinge at 18–23.4% and 55.6–62%. Check it in receiver space. The [fitter](fit_contacts.py) uses overlapping bands along the magazine because a single convex hull bridges the curve and can hide floating fingers. Refit if the mesh changes.
 - On the empty AK, the left hand supports the front before the right hand leaves the firing grip. The right fingers follow the exposed end of the action during the pull at 80.7–83.3% and release for the return. Inspect the opposite wrist during jam clearing. Tactical reloads keep the right hand on the firing grip.
 - During a reach, inspect the elbow as the arm nears full extension. Blend the reachable shoulder positions and maintain the palm contact. Check the forearm against the stock from above, then review both hands from the sides. A smooth wrist path alone can conceal an elbow snap.
@@ -31,7 +32,7 @@ Compare [filmed pistol, rifle and shotgun handling](https://www.youtube.com/watc
 
 | Assembly | What to check |
 | --- | --- |
-| P9 | Follow the magazine along the angle of the grip. The fingers clear the firing hand and the palm finishes against the floor plate. Review slide clearance from both sides. |
+| P9 | In a first-person raid, fire the last round. The slide stays open through magazine seating. The support hand pulls it back and releases it by 86%. Check that cancelling before seating keeps the slide open. A tactical reload keeps it shut. Check both strokes during a jam clear. The procedural review below still covers the remote replica and its thumb release. |
 | M16 and MCX | During an empty reload the old box leaves under its own weight. During a tactical reload the hand carries it down. Review the thumb at the lower edge of each well, then the rear control as the fingers release. |
 | Galil | Check the lip in Galil magazine space at 18–23.4% and 55.1–62%. The left hand moves to the side control on empty. Its pivot, grip and action differ from the AK. |
 | Hornet and Vektor | Check the short box against the heel of the palm and the longer box against the forearm. Keep the fingertips below the receiver. |
@@ -40,6 +41,8 @@ Compare [filmed pistol, rifle and shotgun handling](https://www.youtube.com/watc
 | Rook | The player should see the hand under the sleeve. Check the lift and transfer in the elevated view, then verify the sleeve has left the player frame before removal. The model represents a sleeve exchange. |
 
 For the Farmhand, Model 700 and Parallax, sample the separate cycle clip at 0.20 and 0.38 seconds to verify the two existing impulse cues. Include the lever rotation when checking the rifle grips. Test switching slots during a pickup. Preserve the visible contacts on the outgoing assembly and clear the pending events immediately.
+
+Check the Model 700 at full draw with and without an optic. The shaft should remain inside the fixed bridge as the right hand turns the knob. The empty reload carries the open bolt into the final cycle. A top-up closes during the last withdrawal. The [editable Model 700 action](../weapons/atelier/lodge_action.blend) contains the moving `Bolt` for `Action` and the fixed `Bridge` for `Body`. Keep the original sockets, material atlas and second UV layer when replacing either shell. Rebuild the scoped variant from the split host using [scoped_hosts.py](../weapons/attachments/scoped_hosts.py).
 
 The [review script](review_handling.py) projects loose-part visibility changes into the 80° 16:9 player camera. It checks the first or last visible mesh vertices. A shell consumed by a queued insertion needs visual review at the port. This check does not model occlusion or alternate fields of view.
 

@@ -2,7 +2,9 @@ extends RefCounted
 ## Floor pivot in metres, yaw in degrees. Local +Z is the reading side.
 ## Valley lots follow the graded terrain. Other coordinates are authored in
 ## the corresponding map scene, including the floor of each alpine building.
+const Badlands := preload("res://scripts/world/badlands/records.gd")
 const PLACEMENTS := {
+	"badlands": Badlands.DESKS,
 	"woodlands": {
 		"intake": [Vector3(3.02, 0, 9.41), 180, "quarantine_zone"],
 		"mill": [Vector3(6.8, 0, 16.16), 180, "industrial_sawmill"],
@@ -37,6 +39,8 @@ const PLACEMENTS := {
 }
 
 static func placement(zone: Node3D, map: String, site: String) -> Transform3D:
+	if map == "badlands":
+		return Badlands.desk(zone, site)
 	var spec: Array = PLACEMENTS[map][site]
 	var anchor: Vector3 = spec[0]
 	if map == "woodlands":

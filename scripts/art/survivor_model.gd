@@ -119,10 +119,12 @@ func _read_rest() -> void:
 	for s in _sides:
 		for n in ["Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot"]:
 			_bone[n + "_" + s] = skeleton.find_bone(String(_sides[s]) + n)
+		var finger_index := 0
 		for digit in FLEX:
 			for segment in 3:
 				var b := skeleton.find_bone(_sides[s] + "Hand" + digit + str(segment + 1))
-				_fingers[b] = ["curl_" + s, FLEX[digit][segment]]
+				_fingers[b] = ["curl_" + s, FLEX[digit][segment], 0 if s == "l" else 1, finger_index]
+				finger_index += 1
 		# The source has sloping arms in an A pose.
 		var arm := _limb_dir("Arm", "ForeArm", s)
 		var fore := _limb_dir("ForeArm", "Hand", s)
@@ -318,6 +320,7 @@ func _apply_bones(j: Dictionary) -> void:
 		for b: String in PlayerAnimator.BONES:
 			_solved[skeleton.find_bone(b)] = _solved.size()
 	var turns: Array[Basis] = j.turns
+	var hands = j.get("grip_hands") if j.has("grip") else null
 	var points: PackedVector3Array = j.points
 	var look_down := 0.0
 	if _view_rig != null and j.has("grip"):
@@ -345,7 +348,12 @@ func _apply_bones(j: Dictionary) -> void:
 			g = pg * _rest_local[b]
 			if _fingers.has(b):
 				var finger: Array = _fingers[b]
-				g.basis *= Basis(Vector3.RIGHT, clampf(j.get(finger[0], 0.2), 0.0, 1.0) * float(finger[1]))
+				var curl := clampf(j.get(finger[0], 0.2), 0.0, 1.0)
+				var turn := Quaternion(Vector3.RIGHT,curl * float(finger[1]))
+				if hands:
+					var side: int = finger[2]
+					turn = turn.slerp(hands.body_digit(side, finger[3], finger[1]),j.finger_weight[side])
+				g.basis *= Basis(turn)
 				skeleton.set_bone_pose_rotation(b, (pg.basis.inverse() * g.basis).orthonormalized().get_rotation_quaternion())
 		_global[b] = g
 

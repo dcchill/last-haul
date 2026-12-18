@@ -2,6 +2,15 @@ extends RefCounted
 ## Weapon-local wrist frames and digit weights. These own no gameplay state.
 const Grips := preload("res://scripts/player/weapon_grips.gd")
 const Fingers := preload("res://scripts/player/view_fingers.gd")
+const Resolver := preload("res://scripts/player/grip_resolver.gd")
+const Channel := preload("res://scripts/player/animation_ik_bridge.gd")
+const ClipIK := preload("res://scripts/player/clip_hand_ik.gd")
+var clip: ClipIK
+const M4Motion := preload("res://scripts/player/m4_motion.gd")
+var profile: Resolver
+var channels: Array[Channel] = [Channel.new(), Channel.new()]
+var _m4: M4Motion
+var _m4_active := false
 var support: Transform3D
 var firing: Transform3D
 var carry: Transform3D
@@ -9,21 +18,34 @@ var handle: Transform3D
 var reload_handle: Transform3D
 var left: Transform3D
 var right: Transform3D
+var _action_left: Transform3D
+var _action_right: Transform3D
+var _composed := false
 var hold := 1.0
 var grasp := 0.0
 var pinch := 0.0
 var lift := 0.0
 var hook := 0.0
+var slide_ready := 0.0
+var slide_press := 0.0
 var trigger := 0.0
 var _poses: Dictionary
 
 static func _frame(row: Array, anchor: Vector3) -> Transform3D:
 	return Transform3D(Basis(row[1].normalized()), anchor + row[0])
 
-func _init(item: ItemStack, model: Node3D) -> void:
-	_poses = Grips.POSES[item.id]
-	firing = _frame(_poses.right, model.get_node("GripR").position)
-	support = _frame(_poses.left, model.get_node("GripL").position)
+func _init(item: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> void:
+	profile = Resolver.new(item, model, motion_rig != null)
+	if motion_rig:
+		clip = ClipIK.new(motion_rig, profile)
+	_poses = Grips.POSES.get(item.id, {})
+	refresh()
+	for side in 2:
+		var ch := channels[side]
+		ch.wrist = profile.wrist(side)
+		for i in 15:
+			ch.digit(i, profile.poses[side].fingers[i])
+			ch.digit(i, profile.poses[side].body_fingers[i], true)
 	if _poses.has("mag"):
 		carry = _frame(_poses.mag, Vector3.ZERO)
 	if _poses.has("action"):
@@ -31,7 +53,91 @@ func _init(item: ItemStack, model: Node3D) -> void:
 		reload_handle = _frame(_poses.reload_action, Vector3.ZERO) if _poses.has("reload_action") else handle
 	reset()
 
+func refresh() -> void:
+	support = profile.wrist(0)
+	firing = profile.wrist(1)
+
+## A redraw can interrupt a release, including another redraw. Start from
+## the last rendered solution, never from an obsolete receiver marker.
+func inherit_pose(previous) -> void:
+	if previous and previous.profile.weapon_id == profile.weapon_id:
+		for i in 2:
+			channels[i].recover(previous.channels[i])
+		left = previous.channels[0].wrist
+		right = previous.channels[1].wrist
+
+func sample_m4(motion: M4Motion) -> void:
+	reset()
+	_m4 = motion
+	if _m4_active and not motion._reloading:
+		channels[0].recover()
+	_m4_active = motion._reloading
+	if not _m4_active:
+		return
+	var f := motion.fingers
+	hold = f.support
+	grasp = f.grasp
+	pinch = f.press
+	var strength := motion.contact_weight
+	# The original track contains the arc from its own support socket.
+	# Apply only the residual change of grip while the arm is in transit.
+	var rest := Resolver.library_pose("rifle_m4_carbine", 0)
+	var origin := motion.support + motion.wrist * motion.WRIST_OFFSET
+	origin += (support.origin - motion.support - motion.WRIST_OFFSET) * (1.0 - strength)
+	var data := f.poses
+	var q: Quaternion = data.insert.wrist.slerp(data.strip.wrist, f.strip)
+	q = Quaternion.IDENTITY.slerp(q, grasp).slerp(data.support.wrist, hold)
+	var axis: Quaternion = Resolver.Pose.PALM_TO_HAND[0].normalized()
+	var adjustment := Basis(axis * (data.support.wrist as Quaternion).inverse() * q * axis.inverse())
+	var basis := motion.wrist.basis * support.basis.slerp(rest.wrist.basis, strength) * adjustment
+	left = Transform3D(basis, origin)
+
+func advance(dt: float) -> void:
+	_action_left = left
+	_action_right = right
+	_composed = true
+	var planted := 1.0 - _m4.contact_weight if _m4 else hold
+	left = channels[0].advance(left, planted, dt, profile.poses[0].transition_seconds)
+	right = channels[1].advance(right, 1.0 - lift, dt, profile.poses[1].transition_seconds)
+
+## The original track owns its own cancellation velocity. An overlapping
+## IK event must not become the next input to that track.
+func resume_action() -> void:
+	if _composed:
+		left = _action_left
+		right = _action_right
+		_composed = false
+
+func body_target(side: int) -> Transform3D:
+	var frame := left if side == 0 else right
+	if side == 0 and _m4:
+		frame.origin.y += _pouch_lift(left.origin.y)
+	return frame * profile.poses[side].body_correction
+
+## The view track takes the spent magazine below the lens. On the
+## survivor the same exchange ends at the waist. Ease the bottom of the
+## arc into the pouch and move the held magazine by exactly that amount.
+static func _pouch_lift(y: float) -> float:
+	var extra := -0.46-y
+	return extra - 0.10*(1.0-exp(-extra/0.10)) if extra > 0.0 else 0.0
+
+func body_mag_lift() -> float:
+	return _pouch_lift(_action_left.origin.y) if _m4_active else 0.0
+
+func body_digit(side: int, index: int, angle: float) -> Quaternion:
+	var rotation := profile.poses[side].body_fingers[index]
+	if side == 0 and hold < 1.0:
+		var reach := lerpf(Fingers.OPEN[index / 3], 0.85, maxf(grasp, maxf(pinch, hook)))
+		rotation = Quaternion(Vector3.RIGHT, angle * reach).slerp(rotation,hold)
+	elif side == 1:
+		if index >= 3 and index < 6 and trigger > 0.0:
+			rotation = rotation.slerp(Quaternion(Vector3.RIGHT, angle * 0.53),trigger)
+		if lift > 0.0:
+			rotation = rotation.slerp(Quaternion(Vector3.RIGHT, angle * 0.72),lift)
+	return channels[side].digit(index,rotation,true)
+
 func reset() -> void:
+	_composed = false
 	left = support
 	right = firing
 	hold = 1.0
@@ -39,6 +145,8 @@ func reset() -> void:
 	pinch = 0.0
 	lift = 0.0
 	hook = 0.0
+	slide_ready = 0.0
+	slide_press = 0.0
 	trigger = 0.0
 
 func pose(arms, weapon: Transform3D) -> void:
@@ -51,18 +159,27 @@ func pose(arms, weapon: Transform3D) -> void:
 		var rest: Quaternion = key[1]
 		var q: Quaternion
 		if key[4]:
-			q = _poses.left[index]
+			q = profile.poses[0].fingers[index-2]
 			if hold < 1.0:
 				var delay: float = Fingers.DELAY[digit] + 0.025 * segment
 				var bend := lerpf(Fingers.OPEN[digit], Fingers.PRESS[digit], pinch)
 				var reach := rest.slerp(key[2], bend)
-				if grasp > 0.0 and _poses.has("mag"):
+				if _m4:
+					var data := _m4.fingers.poses
+					var label: StringName = key[5]
+					var mq: Quaternion = data.insert[label].slerp(data.strip[label], _m4.fingers.strip)
+					delay = Fingers.DELAY[digit] + 0.035 * segment
+					reach = reach.slerp(mq, smoothstep(delay, 0.74 + delay, grasp))
+				elif grasp > 0.0 and _poses.has("mag"):
 					reach = reach.slerp(_poses.mag[index], smoothstep(delay, 0.75 + delay, grasp))
 				if hook > 0.0:
 					reach = reach.slerp(_poses.action[index], smoothstep(delay, 0.75 + delay, hook))
-				q = reach.slerp(q, smoothstep(delay, 0.75 + delay, hold))
+				q = reach.slerp(q, smoothstep(delay, (0.74 if _m4 else 0.75) + delay, hold))
+			if digit == 0 and segment == 0 and slide_ready > 0.0:
+				var thumb: Quaternion = _poses.slide_ready
+				q = q.slerp(thumb.slerp(_poses.slide_press, slide_press), slide_ready)
 		else:
-			q = _poses.right[index]
+			q = profile.poses[1].fingers[index-2]
 			if lift > 0.0 and _poses.has("reload_action"):
 				# Open the right hand as it leaves the grip, then curl the
 				# leading fingers around the exposed end of the handle.
@@ -70,8 +187,8 @@ func pose(arms, weapon: Transform3D) -> void:
 				var delay: float = 0.04 * (digit + segment)
 				q = q.slerp(opening, smoothstep(0.0, 0.45 + delay, lift))
 				q = q.slerp(_poses.reload_action[index], smoothstep(0.42 + delay, 1.0, lift))
-			elif lift > 0.0:
+			elif lift > 0.0 and not clip:
 				q = q.slerp(_poses.action[index], lift)
-			elif digit == 1 and trigger > 0.0:
+			elif digit == 1 and trigger > 0.0 and _poses.has("trigger"):
 				q = q.slerp(_poses.trigger[segment], trigger)
-		rig.set_bone_pose_rotation(key[0], q)
+		rig.set_bone_pose_rotation(key[0], channels[0 if key[4] else 1].digit(index-2, q))

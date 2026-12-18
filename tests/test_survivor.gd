@@ -74,6 +74,20 @@ func test_legacy_look_uses_textured_survivor() -> void:
 			"view spans boots through shoulders and excludes the head")
 	model.free()
 
+func test_default_gloves_on_both_player_rigs() -> void:
+	var model := SurvivorModel.create(SurvivorLook.default_look())
+	var hands := PlayerWeapons.ViewHands.new()
+	t.add_child(hands)
+	for mesh: MeshInstance3D in [model.body_mesh, hands.rig.get_node("Arms")]:
+		t.eq(mesh.mesh.get_surface_count(), 2, mesh.name + " has skin and gloves")
+		if mesh.mesh.get_surface_count() < 2:
+			continue
+		var glove := mesh.mesh.surface_get_material(1) as StandardMaterial3D
+		t.check(glove != null and glove.albedo_texture != null and glove.roughness_texture != null,
+			mesh.name + " imports the glove fabric and roughness")
+	model.free()
+	hands.free()
+
 func test_each_hand_flexes_independently() -> void:
 	var model := SurvivorModel.create(SurvivorLook.default_look())
 	t.add_child(model)

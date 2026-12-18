@@ -23,11 +23,11 @@ The [forest shade follow-up](Shade/README.md) compares the updated Hornet and bo
 
 ## Inventory and status
 
-[Source inventory](inventory.csv) covers 111 standard GLBs including retired assets, plus one optional HD GLB. All 90 accessory IDs resolve. A blank catalog field can indicate an indirect reference or integrated visual. [Godot measurements](assemblies.json) cover visible default assemblies, excluding hidden poses. [Studio baseline](parts/left.jpg), [Woodlands baseline](parts/day.jpg) and [Station 07 baseline](parts/entered.jpg) show the starting point for the other nine assets alongside the supplied Parallax.
+[Source inventory](inventory.csv) lists 137 standard GLBs including retired assets and the separate P9 arm rig, plus one optional HD GLB. The [source audit](../../../tools/weapons/audit_art.py) checks each current accessory ID. A blank catalog field can indicate an indirect reference or integrated visual. [Godot measurements](assemblies.json) cover visible default assemblies, excluding hidden poses and first-person arms. [Studio baseline](parts/left.jpg), [Woodlands baseline](parts/day.jpg) and [Station 07 baseline](parts/entered.jpg) show the starting point for the other nine assets alongside the supplied Parallax.
 
 | Item | Full triangles | LOD surfaces / total | Review |
 | --- | ---: | ---: | --- |
-| pistol_p9 | 12,588 | 3 / 3 | [Umber finish and geometry pass](Settlement/README.md) |
+| pistol_p9 | 7,161 | 6 / 6 | [Supplied pistol and first-person animations](P9/README.md) |
 | rifle_ak47 | 19,307 | 13 / 13 | [Supplied AK exterior](Checkpoint/README.md) |
 | rifle_galil | 20,082 | 23 / 23 | [IMI, mixed and ACE appearances](Galil/README.md) |
 | rifle_m16_service | 26,954 | 31 / 31 | [Service geometry and accessories](ServiceGeo/README.md) |

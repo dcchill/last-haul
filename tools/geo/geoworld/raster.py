@@ -20,7 +20,12 @@ from .vectors import LayerSet
 # ----------------------------------------------------------------------------
 def encode_height16(elev: np.ndarray, lo: float, hi: float) -> np.ndarray:
     span = max(hi - lo, 1e-9)
-    return np.clip(np.rint((elev - lo) / span * 65535.0), 0, 65535).astype(np.uint16)
+    # Float32 can round onto a half-step before rint, pushing high-relief
+    # surveys outside the encoder's half-step error bound.
+    values = np.subtract(elev, lo, dtype=np.float64)
+    values *= 65535.0 / span
+    np.rint(values, out=values)
+    return np.clip(values, 0, 65535, out=values).astype(np.uint16)
 
 
 def decode_height16(v: np.ndarray, lo: float, hi: float) -> np.ndarray:

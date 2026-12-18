@@ -44,6 +44,9 @@ func _ready() -> void:
 			data["L" if side == 0 else "R"] = snap
 		for mesh: MeshInstance3D in gun.find_children("*", "MeshInstance3D", true, false):
 			var part := String(gun.get_path_to(mesh)).get_slice("/", 0)
+			# The 700's fitted stock includes the entire wooden fore-end.
+			if part == "Part_stock" and id == "rifle_rem700":
+				part = "Body"
 			if part not in ["Mag", "Action", "Trigger", "Body", "Part_handguard", "Part_grip"]:
 				continue
 			var tr := gun.global_transform.affine_inverse() * mesh.global_transform

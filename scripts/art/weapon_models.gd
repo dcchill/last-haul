@@ -1,14 +1,12 @@
 class_name WeaponModels
 extends RefCounted
-## Low-poly weapon models in a side-view frame (x = forward, y = up, z = width),
+## Weapon models in a side-view frame (x = forward, y = up, z = width),
 ## rotated so the muzzle points along -Z.
 ## Child nodes: Body, Mag (removable), Action (pump/slide/charging handle),
 ## and markers Muzzle, Sight, GripR, GripL. Models that have one also get a Trigger.
 ##
-## Each weapon is a bare (no attachments) faceted cmodel remake of a CC0 low-poly gun
-## (assets/weapons/<model>/<model>.glb + .json, see assets/weapons/README.md). The
-## procedural builders below are the fallback when an asset is missing, and the layout
-## guide the pipeline starts from.
+## For individual sources and licences see assets/weapons/README.md.
+## The procedural builders below are the fallback when an asset is missing.
 
 const ASSET_DIR := "res://assets/weapons/%s/%s"
 ## Experimental high-detail set from the Hunyuan3D pipeline (tools/weapons/hy_weapons.py): same parts and
@@ -55,6 +53,11 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		return _build_with_add_ons(s, set_name, allow_hd)
 	var root := Node3D.new()
 	root.name = "Weapon_" + set_name
+	var sockets := {}
+	for key in ["GripL","GripR"]:
+		if base.markers.has(key):
+			sockets[key] = Transform3D(Basis.IDENTITY,_side_to_weapon(base.markers[key]))
+	root.set_meta("grip_defaults",sockets)
 	var use := [[base, "receiver", Vector3.ZERO, set_name]]
 	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
 	var m4 := s.id == "rifle_m4_carbine"
@@ -86,7 +89,9 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		var meta := _module(folder, part)
 		if meta.is_empty():
 			continue
-		use.append([meta, part, _seat(meta, mounts, slot), folder, s.parts[slot].finish])
+		var seat := _seat(meta, mounts, slot)
+		_record_mount(root, slot, meta, seat, Transform3D(_turn(meta, seat).basis, seat + _side_to_weapon(meta.origin)))
+		use.append([meta, part, seat, folder, s.parts[slot].finish])
 		mounts.merge(meta.mounts, true)
 		var extra: Dictionary = meta.get("companion", {})
 		if not extra.is_empty() and mounts.has(extra.mount):
@@ -180,6 +185,70 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	root.set_meta("real", String(base.real))
 	return root
 
+## At kilometre-scale map coordinates, separately rounded world positions can
+## move a sight several pixels relative to the receiver. Put the translation
+## into each held mesh once so the resting pieces share one render origin.
+## Keep the original sockets and animated pivots, including their scales.
+static func align_held_meshes(root: Node3D, cache: Dictionary) -> void:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var source := mi.mesh as ArrayMesh
+		if not source or mi.skin or source.get_blend_shape_count() > 0:
+			continue
+		var frame := _relative_xf(mi, root)
+		if frame.origin.is_zero_approx() or frame.basis.determinant() == 0.0:
+			continue
+		var shift := frame.basis.inverse() * frame.origin
+		# Loose rounds are generated anew for each view. Their shape only
+		# depends on the cartridge type, so both rigs can use one copy.
+		var key := [mi.get_meta("round_kind", source), shift]
+		if not cache.has(key):
+			cache[key] = _shift_mesh(source, shift)
+		if not cache[key]:
+			continue
+		# A directly animated submesh needs its original transform as a
+		# parent. The clip can then keep writing to the same path.
+		if mi.has_meta("animated_mesh"):
+			var pivot := Node3D.new()
+			pivot.transform = mi.transform
+			var parent := mi.get_parent()
+			parent.remove_child(mi)
+			pivot.name = mi.name
+			parent.add_child(pivot)
+			mi.name = "Mesh"
+			mi.transform = Transform3D.IDENTITY
+			pivot.add_child(mi)
+		mi.mesh = cache[key]
+		mi.position -= mi.basis * shift
+		for i in source.get_surface_count():
+			var material := mi.get_active_material(i) as ShaderMaterial
+			if material and material.shader == EquipmentSurface.SURFACE:
+				mi.set_instance_shader_parameter(&"held_mesh_shift", shift)
+				break
+
+## Godot 4 stores compressed positions relative to the surface AABB. For
+## uncompressed 3D surfaces the leading stream is tightly packed float3.
+## Retain all other streams, material references and LOD index buffers.
+static func _shift_mesh(source: ArrayMesh, shift: Vector3) -> ArrayMesh:
+	var surfaces: Array = source.get("_surfaces")
+	for info: Dictionary in surfaces:
+		if info.format & (Mesh.ARRAY_FLAG_USE_2D_VERTICES | Mesh.ARRAY_FORMAT_BONES):
+			return null
+		var bounds: AABB = info.aabb
+		bounds.position += shift
+		info.aabb = bounds
+		if not (info.format & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES):
+			var data: PackedByteArray = info.vertex_data
+			var end := int(info.vertex_count) * 12
+			if data.size() < end:
+				return null
+			var points := data.slice(0, end).to_vector3_array()
+			var translated := (Transform3D(Basis.IDENTITY, shift) * points).to_byte_array()
+			translated.append_array(data.slice(end))
+			info.vertex_data = translated
+	var result := ArrayMesh.new()
+	result.set("_surfaces", surfaces)
+	return result
+
 ## A single-piece gun with attachments bolted to its mounts. Each part keeps its own model, hides
 ## the furniture it replaces and may offer mounts to the parts after it (a handguard's rails).
 static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) -> Node3D:
@@ -207,6 +276,12 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		root = build(set_name, false, allow_hd, s.parts.has("optic"))
 	if root.get_meta("hd", false) and set_name == "ak47":
 		return root
+	var sockets := {}
+	for key in ["GripL","GripR"]:
+		var marker := root.get_node_or_null(key) as Node3D
+		if marker:
+			sockets[key] = marker.transform
+	root.set_meta("grip_defaults",sockets)
 	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()
 	var groups: Dictionary = WeaponStats.host("%s/%s" % [set_name, set_name]).get("groups", {})
 	var hidden := {}
@@ -237,6 +312,7 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		node.transform = Transform3D(_turn(meta, at).basis, at + _side_to_weapon(placement.get("origin", [0, 0, 0])))
 		if placement.has("width_scale"):
 			node.scale.x = placement.width_scale
+		_record_mount(root, slot, meta, at, node.transform)
 		if meta.has("lens_radius"):
 			node.set_meta("lens_radius", float(meta.lens_radius))
 		root.add_child(node)
@@ -261,6 +337,19 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		root.set_meta("sight_kind", WeaponParts.sight_kind(s))
 		_add_magnifier(root, s)
 	return root
+
+## Preserve the actual part frame even when its meshes are flattened into Body.
+## Marker metadata is seat-relative. Mesh vertices are relative to the part pivot.
+static func _record_mount(root: Node3D, slot: String, meta: Dictionary, seat: Vector3, frame: Transform3D) -> void:
+	var marks: Dictionary = meta.get("markers", {})
+	var mounted: Dictionary = root.get_meta("grip_mounts", {})
+	var entry := {"frame": frame}
+	for key in ["GripL", "GripR"]:
+		if marks.has(key):
+			var turn := frame.basis.orthonormalized()
+			entry[key] = Transform3D(turn, seat + turn * _side_to_weapon(marks[key]))
+	mounted[slot] = entry
+	root.set_meta("grip_mounts", mounted)
 
 ## Keep the same paired preview on both modular and single-scene hosts.
 static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
@@ -638,7 +727,12 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, scoped :=
 			for mi in [src] + src.find_children("*", "MeshInstance3D", true, false):
 				if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
 					var m := MeshInstance3D.new()
-					m.name = "Mesh"
+					# Keep named children for independently animated meshes within a rigid part.
+					if node_name in meta.get("animated_meshes", []):
+						m.name = node_name
+						m.set_meta("animated_mesh", true)
+					else:
+						m.name = "Mesh"
 					if group_of.has(node_name):
 						m.set_meta("group", group_of[node_name])
 					elif node_name in ["FrontSight", "RearSight"]:
@@ -881,4 +975,5 @@ static func _shotgun_shell(root: Node3D, kind := "shell") -> void:
 		mag.tube("medical_red", Vector3(0, 0, 0), Vector3(0.06, 0, 0), 0.0105, 0.0105, 8)
 		mag.tube("brass", Vector3(-0.012, 0, 0), Vector3(0.0, 0, 0), 0.0115, 0.0115, 8)
 	var shell := _part(root, "Mag", mag, Vector3(0, -0.05, -0.05))
+	shell.get_node("Mesh").set_meta("round_kind", kind)
 	shell.visible = false

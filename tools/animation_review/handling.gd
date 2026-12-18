@@ -56,12 +56,13 @@ func _ready():
 		else:
 			m = Handling.new(w.stack, w.model)
 		w._handling = m
+		w.grip_hands = m.hands if m else Handling.Hands.new(w.stack,w.model)
 		for clip in ["walk", "run", "inspect", "empty", "tactical", "cycle", "clear", "trigger", "interrupt"]:
 			if w._m4 and clip not in ["empty", "tactical"]:
 				continue
 			if options.has("clips") and not options.has(clip):
 				continue
-			if clip == "tactical" and w.wdef.reload_style != "mag":
+			if clip == "tactical" and w.wdef.reload_style != "mag" and not m.bolt:
 				continue
 			if clip == "cycle" and w.wdef.mode != "pump":
 				continue
@@ -131,6 +132,7 @@ func record_clip(clip: String):
 	trace = FileAccess.open(folder.path_join("trace.ndjson"),FileAccess.WRITE)
 	var dt := 1.0 / hz
 	var duration := 0.0
+	var feed_end := INF
 	w.state = "idle"
 	w._reload_empty = clip == "empty"
 	w._reload_events.clear()
@@ -143,6 +145,10 @@ func record_clip(clip: String):
 	if w._m4:
 		w._m4.reset_reload()
 	else:
+		if m.pistol:
+			# This is a private preview stack. Mirror the seating cue without
+			# running inventory transfers or firing gameplay callbacks.
+			w.stack.rounds = 0 if w._reload_empty else 1
 		m.reset()
 	match clip:
 		"interrupt":
@@ -158,7 +164,12 @@ func record_clip(clip: String):
 			w.state = "reloading"
 			if m and m.shell:
 				w._shell_loading = true
-				duration = w.wdef.reload_start + w.wdef.reload * 2.0 + 0.3
+				feed_end = w.wdef.reload_start + w.wdef.reload * 2.0 + 0.3
+				duration = feed_end
+				# Mirror the Model 700's empty reload -> cycle handoff without
+				# running the live controller's ammo or impulse callbacks.
+				if m.bolt and w._reload_empty:
+					duration += w.wdef.cycle
 				w._reload_events = [{"t":w.wdef.reload_start, "ev":"shell"}]
 			else:
 				duration = w.reload_total()
@@ -180,12 +191,19 @@ func record_clip(clip: String):
 				w._cancel_reload()
 			w.state = "idle"
 		w.state_t = t
+		if m and m.pistol and clip == "empty" and t >= duration * Handling.SEAT:
+			w.stack.rounds = 1
+		if t >= feed_end and i < count:
+			w.state = "pumping"
+			w.state_t -= feed_end
+			w._shell_loading = false
+			w._reload_events.clear()
 		if clip == "interrupt" and t >= 0.7 and i < count:
 			w.state = "reloading"
 			w.state_t = t - 0.7
 		if m and m.shell and w.state == "reloading" and t >= w._reload_events[0].t:
 			w._shells_in += 1
-			w._reload_events = [{"t":duration, "ev":"shells_done"}] if w._shells_in == 3 else [{"t":t+w.wdef.reload, "ev":"shell"}]
+			w._reload_events = [{"t":feed_end, "ev":"shells_done"}] if w._shells_in == 3 else [{"t":t+w.wdef.reload, "ev":"shell"}]
 		var start := Time.get_ticks_usec()
 		var pose := [Vector3.ZERO, Vector3.ZERO] if w._m4 else w._state_pose()
 		var delta := Transform3D.IDENTITY
@@ -205,9 +223,9 @@ func record_clip(clip: String):
 		else:
 			w._animate_parts(dt)
 		if w._m4:
-			hands.hold(w.model.transform, w._arm_l, w._arm_r, true, null, w._m4.wrist, w._m4.fingers)
-		else:
-			m.hands.pose(hands, w.model.transform)
+			w.grip_hands.sample_m4(w._m4)
+		w.grip_hands.advance(dt)
+		w.grip_hands.pose(hands,w.model.transform)
 		times.append(Time.get_ticks_usec()-start)
 		if not angles.is_empty():
 			update_angles()
@@ -241,11 +259,7 @@ func write_frame(i: int, t: float, duration: float):
 			var p := rig.global_transform * rig.get_bone_global_pose(hands._chains[side][index]).origin
 			joints.append([p.x,p.y,p.z])
 			if index == 4:
-				var goal: Vector3
-				if w._m4:
-					goal = w._arm_l + w._m4.wrist * Vector3(-0.045,-0.045,0.06) if side == 0 else w._arm_r + Vector3(0.043,0.01,0.068)
-				else:
-					goal = m.hands.left.origin if side == 0 else m.hands.right.origin
+				var goal := w.grip_hands.left.origin if side == 0 else w.grip_hands.right.origin
 				drift.append(w.model.to_local(p).distance_to(goal))
 	var magazine: Node3D = w._m4.mag if w._m4 else m.mag
 	var action: Node3D = w._m4.action if w._m4 else m.action
@@ -262,6 +276,9 @@ func write_frame(i: int, t: float, duration: float):
 			"grasp":w._m4.fingers.grasp, "support":w._m4.fingers.support})
 	else:
 		row.trigger = m.hands.trigger
+		if m.pistol:
+			row.slide_ready = m.hands.slide_ready
+			row.slide_press = m.hands.slide_press
 		row.weights = [m.hands.hold,m.hands.grasp,m.hands.pinch,m.hands.lift,m.hands.hook]
 	if not angles.is_empty():
 		row["cameras"] = angles.map(func(c): return pack_transform(c.transform))

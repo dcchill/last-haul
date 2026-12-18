@@ -22,9 +22,13 @@ func emit(zone: Zone) -> void:
 	zone.insertions.append({"id": id, "name": title_of(id), "pos": xf.origin, "yaw": yaw})
 
 func _get_configuration_warnings() -> PackedStringArray:
+	if id in preload("res://scripts/world/badlands/manifest.gd").INSERTIONS:
+		return PackedStringArray()
 	return PackedStringArray() if id in ZonePerimeter.INSERTION_IDS or id in ZoneEverglades.INSERTION_IDS or id in ZoneTerminal.INSERTION_IDS or id in ZoneEidolon.INSERTION_IDS or id in ZoneWoodlands.INSERTION_IDS else PackedStringArray(["Unknown insertion id: %s" % id])
 
 static func title_of(of_id: String) -> String:
+	if of_id in preload("res://scripts/world/badlands/manifest.gd").INSERTIONS:
+		return preload("res://scripts/world/badlands/manifest.gd").INSERTIONS[of_id]
 	if of_id in ZoneEverglades.INSERTION_IDS:
 		return ZoneEverglades.insertion_title(of_id)
 	if of_id in ZoneTerminal.INSERTION_IDS:

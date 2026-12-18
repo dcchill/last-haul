@@ -229,6 +229,9 @@ func _raid(id := "rifle_ak47") -> Raid:
 	var start := Time.get_ticks_msec()
 	while not r.started and Time.get_ticks_msec() - start < 60000:
 		await t.get_tree().process_frame
+	# Free aim is available in first person. Start there regardless of
+	# the saved camera preference, before the weapon settles.
+	r.player.view.set_third_person(false)
 	for e in r.infected + r.scavengers:
 		e.queue_free()
 	for i in 90:

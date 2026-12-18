@@ -208,6 +208,8 @@ func apply_raid_result(result: Dictionary) -> void:
 		var v := int(result.get("value_found", 0))
 		stats.value_extracted = int(stats.get("value_extracted", 0)) + v
 		stats.best_haul = max(int(stats.get("best_haul", 0)), v)
+		if result.get("conditions", {}).get("zone") == "badlands":
+			preload("res://scripts/world/badlands/dispatch.gd").file_returns(self)
 		# Everything carried out is now verified salvage.
 		for s in loadout.all_stacks_flat():
 			s.found_in_raid = false

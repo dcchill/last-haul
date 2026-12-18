@@ -6,6 +6,7 @@ const Carry := preload("res://scripts/player/weapon_carry.gd")
 const OUT := 0.18
 const SEAT := 0.62
 const CLOSE := 0.86
+const SLIDE_TRAVEL := 0.035
 const RETURN_TIME := 0.14
 var hands: Hands
 var carry: Carry
@@ -17,8 +18,10 @@ var rest: Transform3D
 var closed: Transform3D
 var shell: bool
 var pistol: bool
+var _stack: ItemStack
 var rock: bool
 var bolt: bool
+var _closing_loaded := false
 var _mode := ""
 var _return_t := 0.0
 var _last_left: Transform3D
@@ -31,9 +34,10 @@ var _exit_left := Vector3.ZERO
 var _exit_right := Vector3.ZERO
 var _pull := 0.0
 
-func _init(stack: ItemStack, model: Node3D) -> void:
+func _init(stack: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> void:
 	id = stack.id
-	hands = Hands.new(stack, model)
+	_stack = stack
+	hands = Hands.new(stack, model, motion_rig)
 	carry = Carry.new(id)
 	pistol = id == "pistol_p9"
 	rock = id in ["rifle_ak47", "rifle_galil"]
@@ -44,6 +48,8 @@ func _init(stack: ItemStack, model: Node3D) -> void:
 	trigger = model.get_node_or_null("Trigger")
 	rest = mag.transform
 	closed = action.transform
+	if pistol:
+		_rest_slide()
 	if id == "launcher_rook":
 		# The Rook has an empty Mag socket. The sealed round is already a
 		# game item. Attach its visual sleeve only to this camera model.
@@ -88,8 +94,11 @@ func state_pose(w) -> Array:
 		"pistol_p9":
 			pos = Vector3(-0.049, 0.159, 0.104)
 			rot = Vector3(0.42, 0.39, -0.76)
-			turn = Vector3(-0.23, -0.21, 0.37)
-			shift = Vector3(0.012, -0.013, -0.059)
+			# Keep the left-side release in view as the support hand returns.
+			if w._reload_empty:
+				up = _window(f, 0.0, 0.165, 0.868, 0.992)
+			turn = Vector3(-0.21, 0.31, 0.35)
+			shift = Vector3(-0.016, -0.012, -0.044)
 		"rifle_mcx":
 			pos = Vector3(-0.023, 0.136, 0.098)
 			rot = Vector3(0.47, 0.49, -1.035)
@@ -140,11 +149,17 @@ func _loading_pose(w) -> Array:
 	var load := -1.0 if bolt else 1.0
 	return [pos*into + Vector3(0,0.007*load,-0.004)*press, rot*into + Vector3(0.016*load,-0.009,0.018*load)*press]
 
+func _rest_slide() -> void:
+	action.position.z = closed.origin.z + (SLIDE_TRAVEL if _stack.rounds == 0 else 0.0)
+
 func reset() -> void:
 	mag.transform = rest
 	mag.visible = not shell and id != "launcher_rook"
 	action.transform = closed
+	if pistol:
+		_rest_slide()
 	hands.reset()
+	_closing_loaded = false
 	_mode = ""
 	_return_t = 0.0
 	_left_velocity = Vector3.ZERO
@@ -153,19 +168,25 @@ func reset() -> void:
 func cancel() -> void:
 	if _mode.is_empty():
 		return
-	var released := not hands.left.is_equal_approx(hands.support) or not hands.right.is_equal_approx(hands.firing)
+	hands.resume_action()
+	var free_left := not hands.left.is_equal_approx(hands.support)
+	var free_right := not hands.right.is_equal_approx(hands.firing)
+	var released := free_left or free_right
 	if released:
 		_last_left = hands.left
 		_last_right = hands.right
 		_last_weights = Vector4(hands.hold, hands.grasp, hands.pinch, hands.lift)
 		_last_hook = hands.hook
-		_exit_left = _left_velocity
-		_exit_right = _right_velocity
+		# One wrist can already be planted while the other is returning.
+		# Its last approach velocity must not push it through the grip.
+		_exit_left = _left_velocity if free_left else Vector3.ZERO
+		_exit_right = _right_velocity if free_right else Vector3.ZERO
 	reset()
 	if released:
 		_return_t = RETURN_TIME
 
 func parts(w, dt: float, pulled: bool) -> void:
+	hands.resume_action()
 	# The slot change has already cancelled all gameplay events. Keep
 	# the current contacts while the holster spring takes the gun away.
 	if _mode == "reloading" and w.state == "holstering" and id != "rifle_ak47":
@@ -173,9 +194,22 @@ func parts(w, dt: float, pulled: bool) -> void:
 	var previous_left := hands.left.origin
 	var previous_right := hands.right.origin
 	var continuing: bool = _mode == w.state
-	if not _mode.is_empty() and _mode != w.state:
+	if bolt and shell and _mode == "reloading" and w.state == "pumping":
+		# An empty top-load runs straight into the controller's cycle.
+		# Keep the open bolt and right-hand contact across that boundary.
+		_closing_loaded = true
+		mag.hide()
+	elif not _mode.is_empty() and _mode != w.state:
 		cancel()
+	# Let the shot tween finish its rearward stroke. Idle, inspection and
+	# inventory changes use the actual magazine once that stroke is over.
+	if pistol and w.state not in ["reloading", "clearing"] and (w._cycle_tween == null or not w._cycle_tween.is_valid()):
+		_rest_slide()
 	hands.reset()
+	var frame: Transform3D = w.model.transform
+	if w.player and w.player.remote:
+		# No camera spring runs on a replica. Its hidden model stays lowered.
+		frame = Transform3D(Basis.IDENTITY, w.HIP_POS)
 	if w.state in ["reloading", "clearing", "inspecting", "pumping"]:
 		_mode = w.state
 		if w.state_t >= RETURN_TIME:
@@ -183,15 +217,15 @@ func parts(w, dt: float, pulled: bool) -> void:
 		match w.state:
 			"reloading":
 				if shell:
-					_feed(w)
+					_feed(w, frame)
 				else:
 					var f := clampf(w.state_t / w.reload_total(), 0.0, 1.0)
 					if id == "launcher_rook":
-						_sleeve(w.model.transform, f)
+						_sleeve(frame, f)
 					elif id == "rifle_ak47":
-						_ak_exchange(w.model.transform, f, w._reload_empty)
+						_ak_exchange(frame, f, w._reload_empty)
 					else:
-						_exchange(w.model.transform, f, w._reload_empty)
+						_exchange(frame, f, w._reload_empty)
 			"pumping":
 				if bolt:
 					_cycle_bolt(w.state_t)
@@ -209,6 +243,15 @@ func parts(w, dt: float, pulled: bool) -> void:
 				elif shell and not bolt:
 					action.position.z = closed.origin.z + 0.065 * back
 					hands.left.origin += action.position - closed.origin
+				elif pistol:
+					# Clear in two distinct strokes, letting go between them.
+					var phase := t if t < 0.45 else t - 0.45
+					_pistol_rack(smoothstep(0.01, 0.16, phase), smoothstep(0.17, 0.26, phase),
+						clampf(inverse_lerp(0.26, 0.304, phase), 0.0, 1.0), smoothstep(0.277, 0.31, phase))
+					_recover_support(smoothstep(0.302, 0.45, phase))
+				elif bolt:
+					var lift := _window(t, 0.17, 0.19, 0.36, 0.405) + _window(t, 0.48, 0.53, 0.77, 0.81)
+					_bolt_stroke(_window(t, 0.02, 0.17, 0.81, 0.96), lift, back)
 				else:
 					_handle(contact, back)
 			"inspecting":
@@ -219,7 +262,7 @@ func parts(w, dt: float, pulled: bool) -> void:
 					# the inspection roll. Do not drag it around with the pistol.
 					var free := hands.support
 					free.origin += w.HIP_POS + Vector3(-0.21, -0.27, 0)
-					hands.left = _arc(hands.support, w.model.transform.affine_inverse() * free,
+					hands.left = _arc(hands.support, frame.affine_inverse() * free,
 						release, Vector3(-0.06, -0.035, 0))
 	# Inspect can go straight into a reload, without a single idle frame.
 	# Blend toward the incoming wrist targets, including their finger poses.
@@ -368,18 +411,45 @@ func _exchange(weapon: Transform3D, f: float, empty: bool) -> void:
 		var lever := _window(f, 0.757, 0.799, 0.864, 0.984)
 		_bolt_stroke(lever, _window(f, 0.799, 0.812, 0.848, CLOSE),
 			_window(f, 0.81, 0.83, 0.834, 0.852))
+	elif pistol:
+		action.transform = closed
+		if empty:
+			# Hold open through seating. Only the thumb moves once the palm
+			# returns to the grip. Close on the existing bolt sound cue.
+			recover = smoothstep(0.646, 0.789, f)
+			var loaded := _stack.rounds > 0
+			var release := smoothstep(0.835, CLOSE, f) if loaded else 0.0
+			action.position.z += SLIDE_TRAVEL * (1.0 - release)
+			hands.slide_ready = _window(f, 0.736, 0.79, 0.91, 0.966)
+			if loaded:
+				hands.slide_press = _window(f, 0.791, 0.835, 0.86, 0.91)
 	elif empty:
 		_reload_action(f)
 		recover = smoothstep(0.842, 0.991, f)
+	_recover_support(recover)
+
+func _recover_support(recover: float) -> void:
 	hands.left = _arc(hands.left, hands.support, recover, Vector3(-0.047,-0.036,0))
 	hands.hold += (1.0 - hands.hold) * smoothstep(0.43, 1.0, recover)
+
+func _pistol_rack(reach: float, pull: float, release: float, close: float) -> void:
+	# The hand continues back and out from the rear serrations while the
+	# spring returns the slide. Only the slide follows the closing track.
+	var drawn := closed
+	drawn.origin.z += SLIDE_TRAVEL * pull
+	action.position = drawn.origin.lerp(closed.origin, close)
+	hands.left = _arc(hands.left, drawn * hands.handle, reach, Vector3(-0.069, 0.012, 0.018))
+	# Ease the wrist here. Each finger already eases its own release in WeaponHands.
+	hands.left.origin += Vector3(-0.029, 0.012, 0.024) * smoothstep(0.0, 1.0, release)
+	hands.hold *= 1.0 - reach
+	hands.hook = reach * (1.0 - release)
 
 func _reload_action(f: float) -> void:
 	# Keep the fingers on the moving control through the pull. Let them
 	# open and travel outside the receiver while the mechanism closes.
 	var reach := smoothstep(0.646, 0.79, f)
-	var travel := 0.035 if pistol else (0.072 if rock else 0.055)
-	var pull := smoothstep(0.0, 0.064, f) if pistol else smoothstep(0.79, 0.831, f)
+	var travel := 0.072 if rock else 0.055
+	var pull := smoothstep(0.79, 0.831, f)
 	var pulled := closed
 	pulled.origin.z += travel * pull
 	action.position = pulled.origin.lerp(closed.origin, smoothstep(0.838, CLOSE, f))
@@ -398,12 +468,8 @@ func _over_receiver(a: Basis, b: Basis, k: float) -> Basis:
 
 func _handle(k: float, back: float) -> void:
 	action.transform = closed
-	action.position.z += (0.035 if pistol else 0.055) * back
+	action.position.z += 0.055 * back
 	var grab := action.transform * hands.handle
-	if bolt:
-		hands.right = _arc(hands.firing, grab, k, Vector3(0.061, 0, 0))
-		hands.lift = k
-		return
 	var via := Vector3(-0.075, 0.0, 0.0)
 	if id == "rifle_ak47":
 		via = Vector3(-0.072, 0.119, -0.048)
@@ -416,20 +482,31 @@ func _handle(k: float, back: float) -> void:
 
 func _cycle_bolt(t: float) -> void:
 	# Keep the back stop and forward impact on the existing 0.20/0.38 s cues.
-	var take := _window(t, 0.0, 0.098, 0.46, 0.702)
-	var lift := _window(t, 0.098, 0.149, 0.368, 0.451)
-	var draw := _window(t, 0.138, 0.2, 0.249, 0.38)
+	var take := 1.0 - smoothstep(0.47, 0.702, t)
+	var lift := 1.0 - smoothstep(0.38, 0.465, t)
+	var draw := 1.0 - smoothstep(0.249, 0.38, t)
+	if not _closing_loaded:
+		take *= smoothstep(0.0, 0.098, t)
+		lift *= smoothstep(0.098, 0.148, t)
+		draw *= smoothstep(0.148, 0.2, t)
 	_bolt_stroke(take, lift, draw)
 
 func _bolt_stroke(take: float, lift: float, draw: float) -> void:
 	action.transform = closed
-	action.rotate_z(lift * 0.42)
+	if id == "rifle_rem700":
+		# The original Action socket sits above the centre of the shaft.
+		# Turn about the shaft so it stays concentric with the fixed bridge.
+		var axis := Vector3.DOWN * closed.origin.y
+		action.rotate_z(lift * 0.77)
+		action.position += axis - action.basis * axis
+	else:
+		action.rotate_z(lift * 0.42)
 	action.position.z += draw * (0.061 if id == "rifle_parallax" else 0.086)
 	var grasp := action.transform * hands.handle
 	hands.right = _arc(hands.firing, grasp, take, Vector3(0.048, 0.0, 0.0))
 	hands.lift = take
 
-func _feed(w) -> void:
+func _feed(w, frame: Transform3D) -> void:
 	if w._reload_events.is_empty():
 		return
 	var ev: Dictionary = w._reload_events[0]
@@ -444,14 +521,14 @@ func _feed(w) -> void:
 		dip = 1.0 - smoothstep(0.437, 0.89, f)
 	var press := smoothstep(0.764, 1.0, f)
 	var port := Vector3(-0.017,0.058,-0.009) if bolt else Vector3(-0.011,-0.099,-0.033)
-	var end := Vector3(0,0.007,-0.019) if bolt else Vector3(0,-0.054,-0.115)
+	var end := Vector3(0,0.007,-0.033) if bolt else Vector3(0,-0.054,-0.115)
 	var bearing := port.lerp(end, press)
 	if f < 0.39 and not first:
 		bearing = end
 	# Each trip starts at the previous round's last contact. Open the hand
 	# on withdrawal and close around the next round below the lower edge.
 	var pocket := Vector3(-0.024,-0.411,-0.37) if first else Vector3(-0.066,-0.344,-0.29)
-	var low: Vector3 = w.model.transform.affine_inverse() * pocket
+	var low: Vector3 = frame.affine_inverse() * pocket
 	var via := Vector3(-0.078,0.031,0.008) if bolt else Vector3(-0.048,-0.023,0.012)
 	var turn := Basis(Vector3.FORWARD, 1.44 if bolt else 0.0)
 	var target := Transform3D(turn * rest.basis, bearing)
@@ -459,8 +536,28 @@ func _feed(w) -> void:
 	mag.transform = _arc(target, pouch, dip, via)
 	mag.visible = not done and f >= (0.47 if first else 0.391)
 	if bolt:
-		action.position.z = closed.origin.z + 0.082 * smoothstep(0.0,0.127,w.state_t) * (1.0-out)
-	var carry := mag.transform * hands.carry
+		# Open once, then keep the rifle supported between rounds. On a
+		# top-up the final withdrawal also has to close and lower the handle.
+		var start := f if first else 1.0
+		var finish: float = 0.3 - (ev.t - w.state_t) if done else 0.0
+		var take := _window(start, 0.0, 0.22, 0.51, 0.84) + smoothstep(0.0, 0.095, finish)
+		var lift := smoothstep(0.22, 0.335, start)
+		var draw := smoothstep(0.335, 0.505, start)
+		if not w._reload_empty:
+			draw *= 1.0 - smoothstep(0.095, 0.166, finish)
+			lift *= 1.0 - smoothstep(0.166, 0.21, finish)
+			take *= 1.0 - smoothstep(0.21, 0.265, finish)
+		_bolt_stroke(take, lift, draw)
+	var grip := mag.transform
+	if bolt:
+		# Roll the thumb over the round as the fingers let go. Keep the
+		# other four fingers outside the wood on the left of the port.
+		var roll := smoothstep(0.796, 0.94, f)
+		if not first and f < 0.39:
+			roll = 1.0 - smoothstep(0.0, 0.19, f)
+		grip.basis = Basis(Vector3.FORWARD, 0.96 * roll) * grip.basis
+		grip.origin += Vector3(-0.029, 0.007, 0.022) * roll
+	var carry := grip * hands.carry
 	hands.left = _arc(hands.support, carry, reach * (1.0-out), Vector3(-0.068,-0.015,-0.02))
 	hands.hold = 1.0 - reach * (1.0 - out)
 	hands.grasp = _window(f, 0.149, 0.47 if first else 0.391, 0.796, 1.0)

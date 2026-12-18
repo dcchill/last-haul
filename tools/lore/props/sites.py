@@ -653,3 +653,23 @@ def school_clinic():
 
 
 SITES = {fn.__name__: fn for fn in (intake, mill, relay, farm, visitor, headquarters, conservatory, marina, cable, housing, research, plant, operations, garage, quarters, dispatch, freight, platform, school_desk, school_aid, school_clinic)}
+
+
+def reissue(assembly, owner, title, detail, ticket):
+    """Print a local set of orders onto the same service furniture and fittings."""
+    def build():
+        _, _, focus, parts = assembly()
+        return (owner, title, detail), ticket, focus, parts
+    return build
+
+
+SITES.update({
+    'bl_ellis': reissue(dispatch, 'JCC', 'ELLIS AFB', 'WEST   /   MOVEMENT CONTROL', 'HOLD'),
+    'bl_mercy': reissue(housing, 'Local', 'LOST CLOTHING', 'MERCY   /   SCHOOL TRANSPORT', 'LOST'),
+    'bl_boneyard': reissue(garage, 'JCC', 'TAIL 18', 'SALVAGE HOLD', 'SEALED'),
+    'bl_sunfield': reissue(relay, 'Local', 'BUS C', 'ISOLATE BEFORE SERVICE', 'TRIP'),
+    'bl_quarry': reissue(plant, 'Local', 'BLACKROCK', 'LEVEL 6    /    CRUSHER', '606'),
+    'bl_site09': reissue(research, 'Eidolon', 'RECEIVING', 'SITE 09   /   CUSTODY', '09-41'),
+    'bl_range': reissue(operations, 'JCC', 'RANGE CONTROL', 'TIMING ARRAY   /   04', '21:08'),
+    'bl_haven': reissue(school_clinic, 'JCC', 'CAMP HAVEN', 'WARD   /   TRIAGE', 'LINEN'),
+})

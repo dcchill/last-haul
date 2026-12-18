@@ -148,12 +148,16 @@ func _toggle(w: Control) -> void:
 
 func _build_credits() -> void:
 	var v := _side_window("Credits")
+	v.add_theme_constant_override("separation", 9)
 	_credits = v.get_parent()
 	v.add_child(UITheme.label("Interface", 15, UITheme.ACCENT))
 	v.add_child(UITheme.wrapped("IBM Plex Mono by IBM Corp. and Chakra Petch by the Chakra Petch Project Authors. SIL Open Font License 1.1. See assets/ui/type.",UITheme.TEXT,518))
 	v.add_child(UITheme.wrapped("PSX Horror UI Free by heyheythere - https://heyheythere.itch.io/psx-horror-ui-free - CC BY 4.0 (enlarged, with added symbols)", UITheme.TEXT, 540))
-	v.add_child(UITheme.label("Sound (CC-BY 3.0)", 15, UITheme.ACCENT))
+	v.add_child(UITheme.label("Models and animation", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("Tactical Combat Gloves 3D Model by Exactly (CC BY 4.0). Fitted to both player rigs. See assets/survivor/hands/CREDITS.md.", UITheme.TEXT, 518))
+	v.add_child(UITheme.wrapped("P9 adapted from 9mm Pistol | First Person Animations by 1Matzh, with models by Urpo and Blue Spirit (CC BY 4.0). Sources and changes in assets/weapons/pistol/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("Motion adapted from The 100STYLE Dataset by Ian Mason (CC BY 4.0) and Quaternius Universal Animation Library (CC0). See assets/survivor/anim/LICENSE.txt.",UITheme.TEXT,518))
+	v.add_child(UITheme.label("Sound (CC-BY 3.0)", 15, UITheme.ACCENT))
 	v.add_child(UITheme.wrapped("ZombiePackSFX by colodical. Horror Sound Effects Library by Little Robot Sound Factory.", UITheme.TEXT, 540))
 	v.add_child(UITheme.wrapped("Full lists of sounds and textures are in the CREDITS files of assets/audio, assets/textures and assets/ui.", UITheme.DIM, 540))
 	v.add_child(UITheme.button("Close", func(): _credits.visible = false))

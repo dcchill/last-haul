@@ -16,10 +16,12 @@ uniform bool use_color;
 
 varying vec3 local_pos;
 varying vec3 local_normal;
+// Keep wear in the source mesh's coordinates when a held part shares the receiver origin.
+instance uniform vec3 held_mesh_shift = vec3(0.0);
 
 
 void vertex() {
-	local_pos = VERTEX;
+	local_pos = VERTEX - held_mesh_shift;
 	local_normal = NORMAL;
 }
 

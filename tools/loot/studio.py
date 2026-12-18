@@ -169,6 +169,9 @@ def card(key):
         cushion('rubber',(-44,3,0),(4,1,14),.45)
 
 def build(key,d):
+    if key.startswith('bl_'):
+        import badlands
+        return badlands.build, (key,)
     if key.startswith(('armor_jcc_', 'rig_jcc_')) or key in ('jcc_a3', 'jcc_s2'):
         import jcc_carriers
         return jcc_carriers.build, (key,)

@@ -37,6 +37,42 @@ func test_sites_and_imports() -> void:
 			t.check(not station.radio_ids.is_empty() and not papers.is_empty(), station.site+" recording and paper")
 		world.free()
 
+func test_badlands_cargo() -> void:
+	var world := Zone.new()
+	world.rng = RandomNumberGenerator.new()
+	world.rng.seed = 2035
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/terrain/badlands_plan.json"))
+	var used := {}
+	for site in plan.sites:
+		world.poi(site[0], Vector2(site[1], site[3]))
+	for index in plan.units.size():
+		var row: Array = plan.units[index]
+		if not row[9]:
+			continue
+		var district := int(row[0])
+		var first := not used.has(district)
+		var before := world.containers.size()
+		var xf := Transform3D(Basis(Vector3.UP, -deg_to_rad(row[8])), Vector3(row[2], row[3], row[4]))
+		Sites.Badlands.place(world, world, district, row[1], xf, plan.rooms[index], first)
+		t.eq(world.containers.size()-before, 2 if first else 1, row[1]+" supply count")
+		t.check(ItemDB.loot_tables.has(world.containers[before].table_id), row[1]+" supplies")
+		if first and Sites.Badlands.CARGO.has(district):
+			var id: String = Sites.Badlands.CARGO[district]
+			var contents: Array = world.containers.back().grid.stacks()
+			t.check(contents.any(func(s): return s.id == id and s.found_in_raid), id+" in courier cargo")
+		used[district] = true
+	t.eq(used.size(), plan.sites.size(), "every district has searchable stores")
+	t.eq(plan.stops.size(), Sites.Badlands.STOPS.size(), "roadside equipment list")
+	for stop in plan.stops:
+		var kit: Array = Sites.Badlands.STOPS[stop[0]]
+		t.check(ItemDB.loot_tables.has(kit[1]), stop[0]+" supplies")
+	for id: String in ItemDB.items:
+		if id.begins_with("bl_"):
+			t.check(ResourceLoader.exists(ItemModels.LOOT+id+".res"), id+" has a pickup mesh")
+			t.check(ItemIcons.small(id) != null and ItemIcons.large(id) != null, id+" has both icons")
+	world.free()
+
 func test_spatial_and_manual_playback() -> void:
 	Profile.new_profile()
 	Profile.loadout = Loadout.new()

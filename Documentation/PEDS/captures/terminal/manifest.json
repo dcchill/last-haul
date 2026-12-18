@@ -1,0 +1,197 @@
+{
+  "buildings": {
+    "Buildings/WarehouseA": {
+      "classification": [
+        [
+          "concrete_panel",
+          "concrete",
+          0.72
+        ],
+        [
+          "wood_dark",
+          "wood",
+          0.72
+        ],
+        [
+          "glass_dirty",
+          "preserve",
+          0.0
+        ],
+        [
+          "metal_olive",
+          "metal",
+          0.72
+        ],
+        [
+          "plywood",
+          "wood",
+          0.72
+        ],
+        [
+          "concrete",
+          "concrete",
+          0.72
+        ],
+        [
+          "plaster",
+          "plaster",
+          0.72
+        ],
+        [
+          "concrete_dark",
+          "concrete",
+          0.72
+        ],
+        [
+          "carpet",
+          "preserve",
+          0.0
+        ],
+        [
+          "lino",
+          "preserve",
+          0.0
+        ],
+        [
+          "metal_galv",
+          "metal",
+          0.72
+        ],
+        [
+          "rust",
+          "metal",
+          0.72
+        ]
+      ],
+      "climate": "western_airbase",
+      "condition": "abandoned",
+      "decal_limit": 12,
+      "details": 24,
+      "hash": "402a816d3b6d95281aedc4463e7c622288d048d4d39152221450326a5c92bbd4",
+      "openings": 144,
+      "physical": [
+        "repairs",
+        "repairs",
+        "repairs",
+        "water",
+        "repairs",
+        "repairs",
+        "repairs",
+        "water",
+        "rubble",
+        "rubble",
+        "rubble",
+        "rubble",
+        "water",
+        "water",
+        "water",
+        "water",
+        "rubble",
+        "rubble",
+        "splinter",
+        "splinter",
+        "splinter",
+        "splinter",
+        "splinter",
+        "splinter"
+      ],
+      "protected": 361,
+      "rooms": [
+        "warehouse",
+        "dock",
+        "storage",
+        "office",
+        "break"
+      ],
+      "samples": 0,
+      "seed": 171022905,
+      "sources": [
+        [
+          "Mesh",
+          "res://scenes/maps/shipping_terminal/meshes/warehouse_a_mesh.res",
+          [
+            "concrete_panel",
+            "wood_dark",
+            "glass_dirty",
+            "metal_olive",
+            "plywood",
+            "concrete",
+            "plaster",
+            "concrete_dark",
+            "carpet",
+            "lino",
+            "metal_galv",
+            "rust"
+          ]
+        ]
+      ],
+      "stats": {
+        "concave": 0,
+        "connected": 6728,
+        "convex": 11258,
+        "corners": 13,
+        "exposed": 435,
+        "interior": 1360,
+        "rejected": 10574,
+        "sheltered": 4233
+      },
+      "usage": "industrial",
+      "weights": {
+        "algae": 0.100121112,
+        "chips": 0.6,
+        "contact": 0.4032,
+        "cracks": 0.4795,
+        "dust": 0.63661,
+        "frost": 0.0,
+        "glass": 0.4,
+        "helix": 0.0,
+        "icicle": 0.0,
+        "leaves": 0.0,
+        "lichen": 0.0652575105,
+        "markings": 0.6,
+        "mildew": 0.080454465,
+        "mineral": 0.05772,
+        "mortar": 0.2835,
+        "moss": 0.08939385,
+        "oxidation": 0.1512,
+        "peel": 0.3771255,
+        "plaster": 0.4,
+        "rebar": 0.35,
+        "repairs": 0.1598,
+        "root": 0.08939385,
+        "rot": 0.04329,
+        "rubble": 0.4,
+        "runoff": 0.017316,
+        "sand": 0.598,
+        "snow": 0.0,
+        "soot": 0.0,
+        "spall": 0.35,
+        "splinter": 0.35,
+        "vine": 0.08939385,
+        "water": 0.07215
+      }
+    }
+  },
+  "config": {
+    "climate": "western_airbase",
+    "condition": "abandoned",
+    "map": "terminal",
+    "seed": 3117,
+    "select": "WarehouseA"
+  },
+  "dependencies": {
+    "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
+    "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
+    "climate": "8a0c06e5d3c1a2f1f7a6d5360a3d3a95b002b47aaa5fcf27ddb01b68f255a114",
+    "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
+    "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
+    "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
+    "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
+    "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
+  },
+  "digest": "a4b6d7e2d39d8aa29c4389f65167e42ffcc40bdb2446aa6338edd6c8c2743198",
+  "errors": [],
+  "hits": 0,
+  "skipped": [],
+  "version": 2
+}

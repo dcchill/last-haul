@@ -8,6 +8,7 @@ var mag: Node3D
 var spare: Node3D
 var rest: Transform3D
 var support: Vector3
+var contact_weight := 0.0
 const FingerPose := preload("res://scripts/player/view_fingers.gd")
 const FingerProfile := preload("res://scripts/player/m4_finger_poses.gd")
 var fingers := FingerPose.new(FingerProfile.POSES)
@@ -30,7 +31,7 @@ func _init(model: Node3D) -> void:
 	action_rest = action.position
 	mag = model.get_node("Mag")
 	rest = mag.transform
-	support = model.get_node("GripL").position
+	support = model.get_node("GripL").position if model.has_node("GripL") else Vector3(0, -0.0324, -0.2683)
 	spare = mag.duplicate(0)
 	spare.name = "ReloadSpare"
 	spare.hide()
@@ -79,6 +80,7 @@ func _sight_turn(f: float, empty: bool, pose: Transform3D) -> Basis:
 	return Basis(Quaternion.IDENTITY.slerp(correction,amount))*pose.basis
 
 func reset_reload() -> void:
+	contact_weight = 0.0
 	_reloading = false
 	_last_reload = Transform3D.IDENTITY
 	wrist = Transform3D.IDENTITY
@@ -117,6 +119,9 @@ const OUT := 0.18
 const SEAT := 0.62
 const STRIP_GRIP := Vector3(-0.035, -0.151, 0.031)
 const INSERT_GRIP := Vector3(-0.033, -0.134, 0.056)
+# Wrist with the thumb pad on the receiver's ribbed catch and the other
+# fingers curled outside the magazine well.
+const CATCH_GRIP := Vector3(-0.074, -0.0445, 0.0335)
 const WRIST_OFFSET := Vector3(-0.045, -0.045, 0.06)
 
 func _exchange(f: float, empty: bool, weapon: Transform3D) -> void:
@@ -155,13 +160,15 @@ func _exchange(f: float, empty: bool, weapon: Transform3D) -> void:
 	var transfer := smoothstep(0.346, 0.405, f)
 	var grip := outgoing.interpolate_with(incoming, transfer)
 	var contact := grip * STRIP_GRIP.lerp(INSERT_GRIP, transfer)
+	var catch := 0.0
 	if empty:
-		var catch := smoothstep(0.676, 0.803, f)
-		contact = contact.lerp(Vector3(-0.067, -0.079, -0.062), catch)
+		# The thumb presses the bolt catch. Action is the latched T-handle.
+		catch = smoothstep(0.676, 0.823, f)
+		contact = contact.lerp(CATCH_GRIP, catch)
 		contact += Vector3(-0.032, 0, 0.007) * (4.0 * catch * (1.0-catch))
-		action.position.z += 0.028 * smoothstep(0.16, 0.24, f) * (1.0-smoothstep(0.84, 0.86, f))
 	var strength := leave * (1.0 - recover)
-	var turn := Basis.from_euler(Vector3(0.61, 0.52, -1.16) * strength)
+	contact_weight = strength
+	var turn := Basis(Vector3.FORWARD, 0.36 * catch * strength) * Basis.from_euler(Vector3(0.61, 0.52, -1.16) * strength)
 	var wrap := strength * (1.0-transfer)
 	turn = Basis(Vector3(0.61,0.09,-0.79).normalized(), 0.77*wrap) * turn
 	wrist.basis = grip.basis * rest.basis.inverse() * turn

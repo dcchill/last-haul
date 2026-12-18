@@ -6,22 +6,23 @@ The player and creator share [one textured character](buzzcut.glb). The [editabl
 
 The 1.80 m character wears a black T-shirt, cargo trousers with flapped pockets and lace-up boots. Shirt seams, pocket edges and boot hardware use the supplied UVs and 2048 px base color, tangent normal, roughness and metallic maps. The glTF packs roughness in green and metallic in blue. Godot extracts three textures, generates mipmaps, compresses for VRAM and builds LODs. Keep their import sidecars. The runtime softens specular highlights and uses anisotropic filtering.
 
-The character is a single 33,832-triangle surface with a 52-bone skeleton and up to four weights per vertex. The rest pose is an A pose with boot soles at floor level. The glTF faces +Z. The runtime rotates it into the body frame. DPMBody supplies the solved joints, including the wrists. The head moves with the neck. No facial rig or baked clips are included.
+The character has a 24,557-triangle body and a 20,544-triangle pair of [tactical gloves](hands/CREDITS.md). Both surfaces share the 52-bone skeleton with up to four weights per vertex. The rest pose is an A pose with boot soles at floor level. The glTF faces +Z. The runtime rotates it into the body frame. DPMBody supplies the solved joints, including the wrists. The head moves with the neck. No facial rig or baked clips are included.
 
 ## Hands
 
 In Blender, select Armature in Pose Mode. Each wrist parents five three-bone chains. For example, LeftHandIndex1 through LeftHandIndex3 articulate the left index finger. Rotate around local X to flex toward the palm. Both thumbs have their own axes for opposition. The mesh has extra geometry along the knuckles and fingertips.
 
-In Godot, SurvivorModel.apply accepts optional curl_l and curl_r values from 0 (open) to 1 (fully flexed). Unspecified values follow the current relaxed or grasping pose. The existing first-person camera shows the lower legs and excludes the upper body, including the hands. This rig drives the full player model.
+In Godot, SurvivorModel.apply accepts optional curl_l and curl_r values from 0 (open) to 1 (fully flexed). Unspecified values follow the current relaxed or grasping pose. The world and creator use this rig. First person uses [separately fitted arms](hands/fists.glb) for the same gloves.
 
 New saves use soldier and buzzcut. The original cosmetic IDs survive save and load. All profiles display the same active model, with equipment handled separately. Missing character assets still use the DPM fallback.
 
 ## Rebuild
 
-Run from the project root in PowerShell with Blender 5.3 and Godot 4.7.2. The first command rebuilds both the editable copy and the game asset from the original source. Save manual edits separately before running it.
+Run from the project root in PowerShell with Blender 5.3 and Godot 4.7.2. First regenerate the bare [first-person arms](hands/CREDITS.md) and the editable body. Save manual edits separately. The final fitting step needs NumPy, SciPy and Pillow. It updates both bare GLBs and leaves the source Blender files unchanged.
 
 ```powershell
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --disable-autoexec "$HOME/Downloads/Meshy_AI_Soldier_Buzzcut_Character_20261214_texture.blend" --python-exit-code 1 -P tools/survivor/rig_buzzcut.py
+python tools/survivor/fit_gloves.py "$HOME/Downloads/tactical-combat-gloves-3d-model/source/glove.glb"
 .\Godot_v4.7.2-stable_win64_console.exe --path . --headless --import
 .\Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1920x1080 res://tools/survivor/review.tscn -- "$PWD/.tmp/survivor" studio
 .\Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1920x1080 res://tools/survivor/review.tscn -- "$PWD/.tmp/survivor"

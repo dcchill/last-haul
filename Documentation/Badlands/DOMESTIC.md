@@ -1,0 +1,43 @@
+# Mercy Springs homes
+
+The first review follows the driver's family in B025. The driver left the transit case beside the bed. A child's bag is still beside the writing desk. Places are set for three, the fourth chair is empty and someone has taken a camp lantern to the laundry. These clues use the existing Mercy Springs story, records and containers.
+
+## Photographic references
+
+Only links and notes are retained. No pixels, logos, people or real house plans from these sources are embedded in the game.
+
+| Source and rights | What to look for | Application in Mercy Springs |
+|---|---|---|
+| [Nellis, Nevada, new accommodations](https://www.nellis.af.mil/Nellis-News/Photos/igphoto/2001700770/), USAF, Airman 1st Class Kevin Tanenbaum, 2017. Page marks the photograph public domain with DoD conditions. [Accompanying feature](https://www.nellis.af.mil/Nellis-News/Article-Display/Article/1086150/new-dorm-opens-with-airmens-needs-in-mind/) | Comparable built-in kitchens and laundry in contemporary desert housing. Storage and washing belong within the shared living unit. | Keep a cooking and eating area together. House washing and storage behind a separate door and put the washer's feed beside the bath. |
+| [Nellis Family Housing, Landings](https://www.nellisfamilyhousing.com/floor-plans/landings-cgo-o1-o3e/unit-n-ada), Hunt Military Communities. Reference plan and housing description, no redistribution licence identified. | Sheltered entry on a single level, family and dining spaces connected to the kitchen, utility and pantry storage separated from private rooms. | Clear sightline from dining table to hall, separate utility access, shallow pantry and a private dressing zone. The fictional footprint, circulation and scale stay independent of the real plan. |
+| [Las Vegas ranch, 1962](https://www.atomic-ranch.com/architecture-design/1962-palmer-and-krisel-vegas/), photographs by April Mench for Atomic Ranch. Publisher reserves rights. | Geometric textiles, blue and rust bedroom accents, furniture grouped around a feature wall, dishes near the integrated dining table. Bright courtyard entry, smooth stucco and low roof edges frame the interior. | Aged wood blades above the sofa, framed desert print, terracotta and green textiles, bands across the throw and rugs, table pendant and kitchenware within reach. Keep the home's sun-baked, repaired finishes. |
+| [McNeil Estates ranch, 1954](https://www.oldhousedreams.com/2022/09/01/1954-ranch-in-las-vegas-nv/), Nevada listing gallery on Old House Dreams. No reuse licence identified. | Coloured bathroom ceramics, lit vanity mirror, interrupted wall surfaces and a separate shower enclosure. | Blue-green tile follows the wet wall up to the shower head. A three-globe fixture, towel rail and shaving cup distinguish the sink from the laundry shelves beyond. |
+| [Older tiled vanity, Southern California](https://www.redfin.com/CA/Downey/12124-Anderberg-Ave-90242/home/7402546), [detail](https://ssl.cdn-redfin.com/photo/45/mbphotov3/794/genMid.SW24208794_12_N.jpg) in a Redfin listing. No reuse licence identified. | Worn cabinet, ceramic field tile and cap, inset basin, medicine storage and an outlet near the mirror. | Use a raised cream trim piece, porcelain fixture, steel plumbing and modest wall fittings. Separate wear on the metal, textile edges and damp surfaces. |
+
+## Construction and inventory
+
+[Room plans](../../tools/maps/badlands/rooms.py) reserve openings, wall boxes, furniture and container access in the same coordinates as navigation. [Domestic fittings](../../scripts/world/badlands/domestic.gd) use each furniture transform and the finished floor. The family's bedroom, bath and service room open off the existing through route. The tiled bathroom in B025 is 3.64 m wide. The service room has its own 1.50 m rough opening with a 2.11 m head and a static timber collision box over the opening.
+
+| Area | Original work | Existing pieces put to use |
+|---|---|---|
+| Bed and study | Woven throw over the foot rail, gathered curtains on brackets, bound fringed rugs, turned ceramic lamp with hollow shade and brass harp, pencil tin, books | Bed, wardrobe, low chest, mirrored dresser, desk, chair, family frames, small bag and paperwork |
+| Lounge | Five-blade ceiling fan, slatted media wall with cable and shelf brackets, framed paper landscape, timber peg shelf and hanging fabrics | Armchair and sofa, second table, radio, TV stand, bookcases, coat bench |
+| Kitchen | Folded metal range hood with a grease filter, flue, controls and task lens, enamel pot with rolled rim, canisters, tile and cabinet returns, painted clock dial, pendant, sand tray with paired cork sandals | Four-seat meal, cooker, cupboard and sink, pantry, coffee machine, refrigerator and draining rack |
+| Bath | Frosted high window, tile return, shower fittings and rail, pleated screen, three-lamp bar, toothbrush cup, towel rail, rolled towels and mats | Single vanity with mirrored cabinet, tub, toilet, soap dispenser and outlet |
+| Utility room | Cased lintel, strike plates, shutoff box, flexible feeds, bracketed shelf | Front-loader, basket, cleaning supplies, lantern, repair bench, tool storage, bicycle and breaker panel |
+
+The kit and prop registry already supply the main furniture. The missing parts were the transitions between pieces, small accessories and fitted hardware at household scale. All new pieces use project-owned geometry and shared [PBR materials](../../data/pbr_materials.json), with metre-scale projection and normal and roughness maps. The worn wood and oxidized steel frames surround quieter sheltered paper and ceramic. The cloth changes shape at its supports. Small articles remain decorative. No inventory entry, container ownership or save data changes.
+
+Four household arrangements use the existing room ID. Extra sleepers, a packed family desk, service lockers with a radio and a stripped house with a displaced chair and drawer tell separate stories. Duplexes screen the twin bed from the main bed. The narrow trailer places washing in the bathroom. The final survey carries the revised plans for all 21 homes, B025 through B045.
+
+## Review
+
+The [bedroom](fieldwork/before/bedroom.jpg), [lounge](fieldwork/before/living.jpg), [kitchen](fieldwork/before/cottage.jpg) and [bathroom](fieldwork/before/bath.jpg) show the starting problems. Bright flat blinds draw the eye away from the suitcase. The television and bookshelf have no visual connection. A table and cook line sit in an undivided expanse. Two basins occupy opposite corners of an oversized bath.
+
+The [Station 07 desk](../Woodlands/station07/after-desk.jpg) and [room](../Woodlands/station07/after-office.jpg) guide construction and spacing. The lower [hard goods comparison](../Loot/wear/goods-pair.jpg) guides handling wear.
+
+* The first in-game pass put the cupboard, refrigerator, pantry and stove under a common line of fitted trim. The cooktop was too dark, the new throw cut through the duvet, and light from the washer appeared on the other side of the partition. A follow-up raised the throw over the measured duvet surface, added a lamp under the range hood, switched on lantern shadows and introduced a frosted upper window in the washroom. The laundry now gets separate illumination from the lamp on the machine.
+* The next daylight pass confirmed that the blanket clears the duvet and that the sink and meal are lit. The frosted window cast a dark halo, so the fill moved farther into the room. The lantern now uses the size of its globe as a light source. Small and adult sandals beneath the peg rail give the packed duffel a household context.
+* B025 moved from 16 floor fittings and six wall sections to 29 fittings and eight sections. The bathroom and laundry entrances are separate. The original through route, driver's case, duffel and evidence desk keep their reserved areas.
+* B025 adds 41,366 triangles of domestic fittings and 24 small kit articles. The 21 houses range from 20,064 to 42,990 triangles and 14 to 28 kit articles in this pass. These counts exclude the base furniture, structure, exterior and shared finishes.
+* A headless Godot 4.7.2 check instantiated the generated details for 21 candidate home plans in isolation, resolved every kit key and material, and checked the transform stack. Windows reported a certificate-store error at startup. The check completed with exit code 0. A separate placement test found no overlapping reservations. A flood fill on a 10 cm grid with 35 cm clearance reached both exits, the bedroom, bath, vanity approach and each applicable utility doorway. These checks cover the floor plans. They do not grade the appearance or prove every in-game route.

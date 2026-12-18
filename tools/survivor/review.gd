@@ -57,12 +57,12 @@ func review() -> void:
 		raid.player.visible = false
 		var terrain: DemTerrain = raid.zone.terrain
 		var roads := RoadNetwork.load_default()
-		stage.position = Vector3(-215,roads.nearest(-215,-2247).y + DemTerrain.ROAD_LIFT + DemTerrain.ROAD_DRAW,-2247)
+		stage.position = Vector3(-215,roads.nearest(-215,-2247).y + DemTerrain.ROAD_LIFT,-2247)
 		stage.rotation.y = -PI/2
 		for m in models:
 			var p := m.global_position
 			var road := roads.nearest(p.x,p.z)
-			m.position.y = maxf(terrain.height_at(p.x,p.z),road.y + DemTerrain.ROAD_LIFT + DemTerrain.ROAD_DRAW)-stage.position.y
+			m.position.y = maxf(terrain.height_at(p.x,p.z),road.y + DemTerrain.ROAD_LIFT)-stage.position.y
 		await settle(190)
 	cam.current = true
 	cam.fov = 24
@@ -143,6 +143,21 @@ func review() -> void:
 		creator.set("_yaw",PI-0.26)
 		await settle(15)
 		save(folder,"creator")
+		creator.free()
+		stage.show()
+		survivor.hide()
+		cam.current = true
+		cam.cull_mask = 2
+		cam.rotation = Vector3.ZERO
+		cam.fov = 80
+		var hands := PlayerWeapons.ViewHands.new()
+		cam.add_child(hands)
+		for clip in ["Idle", "Punch_L", "Punch_R"]:
+			hands.clips.play(clip)
+			hands.clips.seek(hands.CONTACT, true)
+			hands.clips.pause()
+			await settle(8)
+			save(folder,clip)
 	else:
 		stage.rotation.y = PI/2
 		for m in models:

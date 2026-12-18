@@ -17,6 +17,7 @@ var rng: RandomNumberGenerator
 var conditions: Dictionary
 var rare_loot_mult := 1.0
 var display_name := "Zone"
+var play_limit: Node
 var bounds := Rect2(-100, -100, 200, 200)
 ## Height of the navigation bake volume (covers roofs).
 var nav_height := 16.0

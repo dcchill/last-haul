@@ -153,6 +153,9 @@ func test_vaults_and_climbs_follow_the_ledge() -> void:
 
 func test_strafing_turns_the_hips_but_not_the_aim() -> void:
 	var a: DPMArena = await _arena()
+	# Orbit travel turns the whole body into the stride. This checks the
+	# strafe layer with the weapon kept on the first-person aim line.
+	a.player.view.set_third_person(false)
 	a.player.intent_override.move = Vector2(1, 0)
 	await _ticks(a, 60)
 	var j := a.player.body.joints

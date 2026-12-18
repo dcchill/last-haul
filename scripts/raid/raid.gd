@@ -94,6 +94,7 @@ const SQUAD_SHARE_DELAY_S := 0.6
 enum MapState { ACTIVE, FROZEN, EXPERIMENTAL }
 const PRIMARY_ZONE := "everglades"
 const WHITEOUT := preload("res://scripts/world/whiteout/manifest.gd")
+const BADLANDS := preload("res://scripts/world/badlands/manifest.gd")
 const Fieldwork := preload("res://scripts/lore/fieldwork.gd")
 const ZONE_STATES := {
 	"perimeter": MapState.FROZEN,
@@ -102,6 +103,7 @@ const ZONE_STATES := {
 	"eidolon": MapState.FROZEN,
 	"woodlands": MapState.ACTIVE,
 	"whiteout": MapState.ACTIVE,
+	"badlands": MapState.ACTIVE,
 }
 static var ZONE_IDS: Array = ZONE_STATES.keys()
 
@@ -134,6 +136,8 @@ static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perime
 	}
 	if zone_id == "whiteout":
 		WHITEOUT.prepare(cond)
+	elif zone_id == "badlands":
+		BADLANDS.prepare(cond)
 	else:
 		cond["climate"] = Climate.roll(raid_no, cond.time, ZoneEverglades.BANNED_CLIMATES if glades else [])
 	return cond
@@ -188,6 +192,13 @@ func _ready() -> void:
 		dbg.world = thermal
 		dbg.raid = self
 		add_child(dbg)
+	# The road and courtyard mesh is cut against the same walls as the survey.
+	if zone_id == "badlands":
+		_nav_t0 = Time.get_ticks_msec()
+		_add_nav_region(zone.road_navigation())
+		routes.search_polygons = nav_polygon_count()+1
+		await _on_nav_ready()
+		return
 	if zone is ZoneWoodlands:
 		routes.terrain = zone.terrain
 		await _insert()
@@ -222,6 +233,8 @@ func _load_zone_scene(zone_id: String) -> void:
 
 static func zone_scene_path(zone_id: String) -> String:
 	match zone_id:
+		"badlands":
+			return BADLANDS.SCENE
 		"whiteout":
 			return WHITEOUT.SCENE
 		"terminal":
@@ -237,6 +250,8 @@ static func zone_scene_path(zone_id: String) -> String:
 ## Per-map text and ids for the hub and the loading screen.
 static func zone_title(zone_id: String) -> String:
 	match zone_id:
+		"badlands":
+			return BADLANDS.TITLE
 		"whiteout":
 			return WHITEOUT.TITLE
 		"terminal":
@@ -250,10 +265,14 @@ static func zone_title(zone_id: String) -> String:
 	return ZonePerimeter.TITLE
 
 static func zone_short_name(zone_id: String) -> String:
+	if zone_id == "badlands":
+		return BADLANDS.TITLE
 	return {"terminal": "Terminal", "everglades": "Everglades", "eidolon": "Eidolon", "woodlands": ZoneWoodlands.TITLE, "whiteout": WHITEOUT.TITLE}.get(zone_id, "Perimeter")
 
 static func zone_brief(zone_id: String) -> String:
 	match zone_id:
+		"badlands":
+			return BADLANDS.BRIEF
 		"whiteout":
 			return WHITEOUT.BRIEF
 		"terminal":
@@ -268,6 +287,8 @@ static func zone_brief(zone_id: String) -> String:
 
 static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
 	match zone_id:
+		"badlands":
+			return ["Four return beacons accept foot and vehicle departures. Fly out above the perimeter."]
 		"whiteout":
 			return WHITEOUT.exit_lines(c)
 		"terminal":
@@ -282,6 +303,8 @@ static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
 
 static func zone_insertion_ids(zone_id: String) -> Array:
 	match zone_id:
+		"badlands":
+			return BADLANDS.INSERTIONS.keys()
 		"whiteout":
 			return WHITEOUT.insertion_ids()
 		"terminal":
@@ -387,7 +410,7 @@ func _add_nav_region(nm: NavigationMesh) -> void:
 	var reg := NavigationRegion3D.new()
 	# Borealis tiles share exact borders. A proximity search across every
 	# unpaired cliff and tree edge stalls synchronization on the survey.
-	if conditions.get("zone") == "whiteout":
+	if conditions.get("zone") in ["whiteout","badlands"]:
 		reg.use_edge_connections = false
 	reg.navigation_mesh = nm
 	add_child(reg)
@@ -453,6 +476,15 @@ func _insert() -> void:
 		add_child(preload("res://scripts/coop/world.gd").new())
 	infection_start = Profile.infection.duplicate()
 	health_start = Profile.health
+	var detail_path := "res://addons/peds/published/%s.res" % conditions.get("zone", "perimeter")
+	var detail_tier := Graphics.level("environment_detail", 2)
+	if not headless_test and detail_tier>0 and ResourceLoader.exists(detail_path):
+		var detailing = load("res://addons/peds/runtime.gd").new()
+		zone.add_child(detailing)
+		if not detailing.install(zone, load(detail_path), detail_tier, thermal):
+			detailing.queue_free()
+		else:
+			ballistics.surface_impact.connect(detailing.impact)
 	started = true
 	if Coop.authority() and conditions.get("world_events", not headless_test) and conditions.get("zone") in ["woodlands","everglades","whiteout"] and conditions.get("population") != "none" and not conditions.get("whiteout_clear",false):
 		world_events = preload("res://scripts/events/director.gd").new()
@@ -476,8 +508,14 @@ func _spawn_vehicles() -> void:
 func _spawn_player() -> void:
 	player = Player.new()
 	player.setup(Profile.loadout, Profile.character)
+	if conditions.get("zone") == "badlands":
+		# Player caches its facing on entry to the tree.
+		player.transform = zone.player_spawn
 	add_child(player)
 	player.global_transform = zone.player_spawn
+	if conditions.get("zone") == "badlands":
+		player.camera.far = 16000.0
+		player.view.chase.far = player.camera.far
 	if conditions.get("zone")=="whiteout":
 		player.dpm.ground_query = zone.snow.contact
 		player.survey_glasses = true
@@ -658,6 +696,10 @@ func is_valid_combatant(actor: Object) -> bool:
 	return false
 
 func provoke_redline(attacker: Object, victim: Object) -> void:
+	# The hit prefilter runs before the target's damage handler.
+	if is_instance_valid(victim) and victim.has_method("provoke_west_watch"):
+		victim.provoke_west_watch(attacker)
+		return
 	if redline_alert or not is_instance_valid(attacker) or not is_instance_valid(victim):
 		return
 	if _faction(attacker) == "player" and _faction(victim) == Redline.FACTION:
@@ -696,6 +738,8 @@ func are_hostile(a: Object, b: Object) -> bool:
 		return false
 	var ag := _faction(a)
 	var bg := _faction(b)
+	if "player" in [ag,bg] and "west_jcc" in [ag,bg]:
+		return (a if ag == "west_jcc" else b).hostile_to(b if ag == "west_jcc" else a)
 	if "player" in [ag,bg] and Redline.FACTION in [ag,bg]:
 		var participant := a if ag=="player" else b
 		if participant is Aircraft:
@@ -848,6 +892,8 @@ func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
 	var entry := "Eidolon Security / Overseer" if e.kind == "overseer" else "Infected / " + e.kind.capitalize()
 	if e.kind == Redline.FACTION:
 		entry = "Redline / Redline Operative"
+	elif e.kind == "west_jcc":
+		entry = "JCC / Western Command"
 	if local:
 		Profile.tablet.guide[entry] = "Encounter confirmed in " + zone.display_name
 	elif _info and is_instance_valid(_info.source) and _info.source is Player:

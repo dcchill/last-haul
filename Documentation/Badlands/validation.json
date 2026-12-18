@@ -1,0 +1,158 @@
+{
+ "passed": true,
+ "errors": [],
+ "warnings": [
+  {
+   "name": "drainage_inconsistencies",
+   "passed": true,
+   "severity": "warning",
+   "detail": "691 waterway(s) climb or sit above both banks in the DEM"
+  }
+ ],
+ "checks": [
+  {
+   "name": "heightmap_is_16bit",
+   "passed": true,
+   "severity": "error",
+   "detail": "PNG mode I;16, dtype uint16"
+  },
+  {
+   "name": "heightmap_dimensions",
+   "passed": true,
+   "severity": "error",
+   "detail": "(8192, 5180) vs 8192x5180"
+  },
+  {
+   "name": "masks_match_heightmap_size",
+   "passed": true,
+   "severity": "error",
+   "detail": "5 masks, all 8192x5180"
+  },
+  {
+   "name": "elevation_tif_alignment",
+   "passed": true,
+   "severity": "error",
+   "detail": "8192x5180, transform | 22.16, 0.00, 588927.24|\n| 0.00,-22.16, 4099143.91|\n| 0.00, 0.00, 1.00|"
+  },
+  {
+   "name": "elevation_tif_crs",
+   "passed": true,
+   "severity": "error",
+   "detail": "EPSG:32611"
+  },
+  {
+   "name": "elevation_tif_values",
+   "passed": true,
+   "severity": "error",
+   "detail": "float32 GeoTIFF equals the processed DEM"
+  },
+  {
+   "name": "manifest_reproduces_grid",
+   "passed": true,
+   "severity": "error",
+   "detail": "GridSpec rebuilt from manifest.json equals the one used"
+  },
+  {
+   "name": "transform_reversible",
+   "passed": true,
+   "severity": "error",
+   "detail": "local -> lon/lat -> local, max error 2.12e-09 m"
+  },
+  {
+   "name": "pixel_transform_reversible",
+   "passed": true,
+   "severity": "error",
+   "detail": "local <-> pixel"
+  },
+  {
+   "name": "corners_not_mirrored",
+   "passed": true,
+   "severity": "error",
+   "detail": "local NW corner = projected (min E, max N); SE corner = (max E, min N); +z points south"
+  },
+  {
+   "name": "uniform_horizontal_scale",
+   "passed": true,
+   "severity": "error",
+   "detail": "x and z scale are both 1.000000 game m per real m"
+  },
+  {
+   "name": "square_source_pixels",
+   "passed": true,
+   "severity": "error",
+   "detail": "each pixel covers 22.161 x 22.161 real metres"
+  },
+  {
+   "name": "elevation_precision",
+   "passed": true,
+   "severity": "error",
+   "detail": "max 16-bit round-trip error 0.02615 m (step 0.05230 m)"
+  },
+  {
+   "name": "height_range_used",
+   "passed": true,
+   "severity": "error",
+   "detail": "values span 0..65535 of 65535"
+  },
+  {
+   "name": "terrain_matches_source",
+   "passed": true,
+   "severity": "error",
+   "detail": "correlation with source samples r=0.99999 (best flipped/rotated alternative r=0.287), mean |diff| 1.10 m of 3427 m relief, 391 points"
+  },
+  {
+   "name": "vectors_inside_map",
+   "passed": true,
+   "severity": "error",
+   "detail": "4610841 vertices checked, 0 outside the playable area"
+  },
+  {
+   "name": "vector_geometry_valid",
+   "passed": true,
+   "severity": "error",
+   "detail": "0 invalid or degenerate geometries"
+  },
+  {
+   "name": "geojson_matches_local:roads.geojson",
+   "passed": true,
+   "severity": "error",
+   "detail": "200 features, max offset 0.00070 m"
+  },
+  {
+   "name": "geojson_matches_local:waterways.geojson",
+   "passed": true,
+   "severity": "error",
+   "detail": "200 features, max offset 0.00069 m"
+  },
+  {
+   "name": "roads_on_mask",
+   "passed": true,
+   "severity": "error",
+   "detail": "100.0% of 1212788 vertices fall on roads.png"
+  },
+  {
+   "name": "waterways_on_mask",
+   "passed": true,
+   "severity": "error",
+   "detail": "100.0% of 225845 vertices fall on water.png"
+  },
+  {
+   "name": "buildings_on_mask",
+   "passed": true,
+   "severity": "error",
+   "detail": "100.0% of 361763 footprints present on buildings.png"
+  },
+  {
+   "name": "drainage_inconsistencies",
+   "passed": true,
+   "severity": "warning",
+   "detail": "691 waterway(s) climb or sit above both banks in the DEM"
+  },
+  {
+   "name": "source_files_unchanged",
+   "passed": true,
+   "severity": "error",
+   "detail": "SHA-256 identical before and after"
+  }
+ ]
+}

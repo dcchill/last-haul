@@ -4,6 +4,7 @@ const SCENES := {
 	"everglades": preload("res://assets/ui/press/everglades.jpg"),
 	"woodlands": preload("res://assets/ui/press/woodlands.jpg"),
 	"whiteout": preload("res://assets/ui/press/whiteout.jpg"),
+	"badlands": preload("res://assets/ui/press/badlands.jpg"),
 }
 const PORTER := preload("res://assets/ui/press/porter.png")
 const Design := preload("res://scripts/ui/instruments.gd")

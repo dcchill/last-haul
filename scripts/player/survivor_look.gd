@@ -2,7 +2,7 @@ class_name SurvivorLook
 extends RefCounted
 ## One active model. Legacy cosmetic IDs remain valid in stored profiles.
 const OUTFITS := [
-	{"id": "soldier", "name": "Field clothes", "blurb": "Black T-shirt, cargo trousers and lace-up boots."},
+	{"id": "soldier", "name": "Field clothes", "blurb": "Black T-shirt, tactical gloves, cargo trousers and lace-up boots."},
 ]
 const HEADS := [
 	{"id": "buzzcut", "name": "Buzz cut", "blurb": "Close-cropped hair and stubble."},

@@ -65,6 +65,7 @@ func _ready() -> void:
 	_options(left, "Anti-aliasing", "aa", AA_MODES)
 	_options(left, "Texture filtering", "aniso", ANISO, "Anisotropic filtering: sharper ground and walls at shallow angles.")
 	_options(left, "Model detail", "lod", LOW_TO_ULTRA, "How soon models switch to simpler versions with distance.")
+	_options(left, "Building weathering", "environment_detail", OFF_LOW_HIGH, "Surface wear, stains and small fragments in detailed buildings. Applies on the next deployment.")
 	_options(left, "Vegetation", "vegetation", LOW_TO_ULTRA, "Grass and plant density and reach. Applies from the next deployment.")
 	_options(left, "Foliage pop-in distance", "foliage_distance", FOLIAGE_DISTANCES, "Woodlands ground vegetation distance, relative to Vegetation quality. Applies immediately. Higher values cost more performance.")
 	_check(left, "Bloom", "bloom")

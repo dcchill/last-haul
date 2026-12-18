@@ -1,17 +1,24 @@
 {
-  "real": "Quaternius Pistol_3 (CC0), cmodel remake",
-  "length": 0.19,
+  "real": "9mm Pistol by Urpo, rig and animations by 1Matzh (CC BY 4.0)",
+  "length": 0.191,
+  "forward": "-z",
+  "parts": {
+    "Body": ["Body", "Barrel"],
+    "Mag": ["Mag", "Round"],
+    "Trigger": ["Trigger"]
+  },
+  "animated_meshes": ["Barrel", "Round"],
   "sight_kind": "iron",
   "round": "",
   "markers": {
     "Muzzle": [
-      0.1063,
-      0.0002,
+      0.10197,
+      0.0,
       0.0
     ],
     "Sight": [
       -0.154,
-      0.011,
+      0.0156,
       0.0
     ],
     "GripR": [
@@ -26,6 +33,6 @@
     ]
   },
   "mounts": {
-    "side": [0.06, -0.026, -0.017]
+    "side": [0.06, -0.024, -0.013]
   }
 }

@@ -12,6 +12,7 @@ from rasterio.transform import from_origin
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from geoworld import classify, pipeline as P
 from geoworld.grid import make_grid, utm_crs_for, GridSpec
+from geoworld.raster import decode_height16, encode_height16
 from geoworld.vectors import rdp_keep
 
 OSM = """<?xml version='1.0'?><osm version='0.6'>
@@ -38,6 +39,14 @@ def make_dem(path: Path):
 class GridTests(unittest.TestCase):
     def setUp(self):
         self.g = make_grid(utm_crs_for(15, 45), (500000, 4990000, 510000, 5000000), 2000, None, 1024)
+
+    def test_high_relief_quantization(self):
+        lo, hi = 202.71958923339844, 3630.083740234375
+        elev = np.array([lo, 2254.038818359375, hi], dtype=np.float32)
+        encoded = encode_height16(elev, lo, hi)
+        self.assertEqual(encoded.tolist(), [0, 39223, 65535])
+        error = np.abs(decode_height16(encoded, lo, hi) - elev)
+        self.assertLessEqual(error.max(), (hi - lo) / (2 * 65535))
 
     def test_roundtrip_and_corners(self):
         x = np.array([0, 2000, 0, 2000, 777.7]); z = np.array([0, 0, 2000, 2000, 1234.5])

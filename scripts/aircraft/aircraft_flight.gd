@@ -37,6 +37,7 @@ var turbulence := 0.0
 var ceiling_y := INF
 var ceiling_agl := INF
 var area := Rect2()
+var play_limit: Node
 ## A height sampler for the ground below (terrain.height_at), used beyond the ray's reach.
 var height_sampler: Callable
 ## Set while the aircraft is near or past the operating area's edge, for the HUD.
@@ -268,7 +269,8 @@ func step(dt: float, input: AircraftInput) -> void:
 func _probe_ground() -> void:
 	var from := body.global_position + Vector3.UP * 0.6
 	var space := body.get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 80.0, Aircraft.WORLD_MASK, _skip)
+	var reach := 1600.0 if is_instance_valid(play_limit) else 80.0
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * reach, Aircraft.WORLD_MASK, _skip)
 	var hit := space.intersect_ray(q)
 	if not hit.is_empty():
 		ground_point = hit.position
@@ -309,9 +311,12 @@ func _edge() -> void:
 	var margin := minf(float(f.get("edge_margin_m", 200.0)), area.size[area.size.min_axis_index()] * 0.2)
 	var p := Vector2(body.global_position.x, body.global_position.z)
 	var inner := area.grow(-margin)
-	if inner.has_point(p):
-		return
 	var to := p.clamp(inner.position, inner.end) - p
+	if is_instance_valid(play_limit):
+		var info: Vector3 = play_limit.sample(body.global_position)
+		to = Vector2(info.x,info.z)*maxf(margin-info.y,0)
+	if to.is_zero_approx():
+		return
 	var depth := to.length()
 	edge_warning = "Leaving the operating area"
 	if depth > margin * 0.6:

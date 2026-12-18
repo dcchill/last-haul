@@ -1,5 +1,6 @@
 class_name Ballistics
 extends Node3D
+signal surface_impact(body: Node, point: Vector3)
 ## Stepped projectile simulation: travel time, drop, damage falloff, hit zones via
 ## hitbox areas, armor checks and basic penetration of thin cover.
 ## World colliders may carry meta: surface (concrete/metal/wood/grass/glass/flesh),
@@ -97,6 +98,8 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 			return false
 		var surface: String = col.get_meta("surface", "concrete") if col else "concrete"
 		Effects.impact(self, hit.position, hit.normal, surface)
+		if col is StaticBody3D:
+			surface_impact.emit(col, hit.position)
 		Stimuli.emit(hit.position, 11.0, "impact", p.shooter)
 		if col != null and col.has_method("apply_ballistic") and not p.no_damage:
 			col.apply_ballistic(DamageInfo.ballistic(p.dmg * _falloff_mult(p), p.pen, hit.position, dir, p.shooter, p.weapon))

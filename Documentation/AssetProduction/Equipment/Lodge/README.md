@@ -27,7 +27,7 @@ These are Godot exports with the original local axes. The rear camera shows the 
 | [Tan](part_bolt_chassis_precision.png) | 9,186 | 3/3 | 96.89% |
 | [Pad](part_cheek_rest.png) | 5,624 | 3/3 | 99.00% |
 
-## Sources and cost
+## Original finish pass and cost
 
 The base art derives from the project's CC0 Quaternius remake and the five local accessory files. The source backups and texture scripts are in ~/.codex/backups/last-haul/lodge. Two shared 2048-square sets use compressed mipmapped color, normal and packed occlusion, roughness and metal textures. The two base GLBs share one set and the five accessories share another. A source comparison across all seven GLBs matched node data and indexed positions, normals and UV2 masks exactly. UV0 and vertex indexing changed. The six grid and large icon pairs were refreshed. The separate procedural animation visual remains hidden in the default pose.
 
@@ -38,5 +38,13 @@ The base art derives from the project's CC0 Quaternius remake and the five local
 | Lodge repeat | 1.89 | 2.43 | 1.29 | 1,080 | 336 |
 
 The 21 MiB increase warrants a lower-tier check. Timings varied with other workloads. The default still uses 28,138 triangles at full detail, falling to 1,188 at 23.15 m in the [distance sweep](../distance.csv). Source GLBs include hidden geometry. The standalone fallback contains 38,490 triangles and the split source contains 38,092. Both exceed the default assembly target when counted in full. The pad also remains above the small accessory target.
+
+## Bolt and grip revision
+
+The captures and distance sweep above predate the animation revision. The [new Blender artwork](../../../../tools/weapons/atelier/lodge_action.blend) replaces the incomplete moving shell and adds the fixed bridge in the existing Lodge finish. The [source inventory](../inventory.csv) now counts 37,362 triangles in the fallback, 38,072 in the split host and 37,085 in the scoped host. The split hosts each lost 20 triangles and kept the same material surfaces and maps.
+
+The [first-person review](../../../../tools/local_animation/RELOAD_REVIEW.md) covers the handoff between loading and cycling. The grip calibration now includes the wooden fore-end. Daylight Woodlands captures in Godot showed the shaft at full draw with and without the 6× optic. The open edge of the support arm mesh stayed out of view. The review also covered the loose pickup and inventory slot. At 60 Hz an early pass showed the firing hand leaving the stock after a top-up. The revised recovery holds the settled wrist in place.
+
+The next visual check is the open bolt with the alternate stocks under indoor and night lighting. The original performance and distance measurements above have not been repeated for those builds.
 
 [Equipment review](../README.md)

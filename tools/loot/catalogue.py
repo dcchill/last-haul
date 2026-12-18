@@ -34,7 +34,7 @@ def save(path,data):
 
 def sources():
     definitions={}
-    for file in ['items','whiteout_items','attachments']:
+    for file in ['items','whiteout_items','badlands_items','attachments']:
         path='data/'+file+'.json'
         for k,v in read(path)['items'].items():
             assert k not in definitions,k
@@ -281,7 +281,7 @@ def main():
     for k,d in retired.items():
         entries[k]={'name':d['name'],'registry':'data/retired_items.json','disposition':'intentionally abstract',
                     'reason':'Migration value record outside ItemDB. Legacy images kept unreferenced.','variants':[]}
-    files=['data/'+name+'.json' for name in ['items','attachments','whiteout_items','loot_tables','retired_items','progression/skills','build/buildables']]
+    files=['data/'+name+'.json' for name in ['items','attachments','whiteout_items','badlands_items','loot_tables','retired_items','progression/skills','build/buildables']]
     save(ROOT/'manifest.json',{'live':len(now),'retired':len(retired),'proofs':sum(map(len,sheets.values())),
         'duplicate_images':repeats,'registries':{k:digest(k) for k in files},'items':entries})
     benchmark(ROOT,['inspection','display','world','equipped'])

@@ -49,9 +49,10 @@ def contacts(item, cfg, rows, raw):
     ak_reload = item == "rifle_ak47" and (lift == 1).any()
     right_bolt = item in ("rifle_rem700", "rifle_parallax") or ak_reload
     trigger = np.array([r.get("trigger", 0) for r in rows])
+    ready = np.array([r.get("slide_ready", 0) for r in rows])
     masks = {
         "right": (lift == 0) & (trigger == 0),
-        "left": hold == 1,
+        "left": (hold == 1) & (ready == 0),
         "mag": (grasp == 1) & np.array([r["visible"] for r in rows]),
         "action": (lift if right_bolt else hook) == 1,
     }
@@ -73,6 +74,18 @@ def contacts(item, cfg, rows, raw):
                     pts -= 1000 * (np.array(rows[i]["action"][9:]) - cfg["action"])
             relative.append(pts)
         yield mode, contact_result(mode, relative, hulls)
+    if item == "pistol_p9" and (ready > 0).any():
+        # Track the four planted fingers independently of the moving thumb.
+        pressing = np.array([r["slide_press"] for r in rows]) == 1
+        anchored = np.flatnonzero((hold == 1) & (ready > 0))
+        points = np.array([chain(raw[i, :15].reshape(5, 3, 10)) for i in anchored])
+        if len(points) and pressing[anchored].any():
+            spread = np.linalg.norm(points[:, 1:] - points[0, 1:], axis=-1).max()
+            pad = points[pressing[anchored], 0, -1]
+            # The 6 mm thumb pad bears against the lever face at x = -16 mm.
+            error = np.linalg.norm(pad - [-22, -33, 7], axis=-1).max()
+            yield "slide_release", dict(samples=len(pad), drift_mm=round(float(spread), 4),
+                                        pad_error_mm=round(float(error), 3), passed=bool(spread < 1 and error < 4))
     if "Trigger" in cfg["points"] and (trigger == 1).any():
         hull = planes(cfg["points"]["Trigger"])
         pads = [gaps(chain(raw[i, 15:].reshape(5, 3, 10)), hull)[1].min()
@@ -152,9 +165,12 @@ def check(path, geometry):
         required.add("trigger")
     if clip in ("empty", "tactical") and not m4:
         required.add("mag")
-    if clip in ("empty", "clear", "cycle") and item not in ("launcher_rook", "shotgun_farmhand", "rifle_m4_carbine"):
-        if clip != "empty" or item != "rifle_rem700":
-            required.add("action")
+    if item == "pistol_p9" and clip == "empty":
+        required.add("slide_release")
+    elif clip in ("empty", "clear", "cycle") and item not in ("launcher_rook", "shotgun_farmhand", "rifle_m4_carbine"):
+        required.add("action")
+    if clip == "tactical" and item == "rifle_rem700":
+        required.add("action")
     issues.extend(sorted(required - checks.keys()))
     bend = wrist_bends(rows, joints, labels, raw)
     extra = {"wrist_bend_degrees_lr": bend.round(2).tolist()}

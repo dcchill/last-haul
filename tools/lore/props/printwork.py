@@ -33,7 +33,7 @@ def line(d, x, y, width, px, text, color=INK, mono=False):
 
 
 def emblem(d, owner, color, site):
-    if owner == 'JCC' and site.startswith('school_'):
+    if owner == 'JCC' and site.startswith(('school_', 'bl_')):
         # Reduced single-ink Federal Shield on office stationery and issue cards.
         d.line([(15, 10), (64, 10), (64, 39), (59, 49), (40, 64),
                 (20, 49), (15, 39), (15, 10)], color, 3)

@@ -2,11 +2,13 @@
 
 > This document describes existing assets and implementation choices. For new visual work use the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and the approved Woodlands reference.
 
-Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppressors, bipods, lights or foregrips. The modular M4 and M16 (`ar15/`, below) are the exception: they take parts. Except for those, the AK-47 and the UMP-45 (`smg`), each one is a cmodel remake (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) of a gun from Quaternius' *Ultimate Gun Pack*, which is CC0 1.0 (public domain, no attribution required). The pack is at https://quaternius.itch.io/50-lowpoly-guns and https://opengameart.org/content/low-poly-guns-pack. Attachments are stripped from the source in 3D before the remake (`--accessories`), and the remake is matched back to the bare source. The in-game names stay fictional.
+The table includes current models and historical exports. The P9 uses a [supplied pistol and first-person animations](pistol/CREDITS.md) under CC BY 4.0. Rebuild it with [p9.py](../../tools/weapons/p9.py). Only a local player holding a P9 loads the separate arm rig.
 
-| `model` | Game weapon | CC0 source | cmodel output | Length | Sights |
+Legacy `qt_` exports used cmodel (`C:\Users\daria\Desktop\cmodel`, override with `CMODEL_DIR`) and Quaternius' [Ultimate Gun Pack](https://quaternius.itch.io/50-lowpoly-guns) under CC0 1.0. The [pack on OpenGameArt](https://opengameart.org/content/low-poly-guns-pack) also includes the original models. Attachments were stripped from the source in 3D before the remake (`--accessories`). The in-game names stay fictional.
+
+| `model` | Game weapon | Source | Export | Length | Sights |
 |---|---|---|---|---|---|
-| `pistol` | P9 Service Pistol | Pistol_3 | qt_pistol3 | 0.19 m | iron |
+| `pistol` | P9 Service Pistol | [1Matzh, Urpo and Blue Spirit, CC BY 4.0](pistol/CREDITS.md) | pistol + p9_view | 0.191 m | iron |
 | `m1911` | M1911 Pistol | Pistol_1 | qt_pistol1 | 0.21 m | iron |
 | `smg` | K-45 Hornet (a UMP-45) | none: original, built by script (below) | n/a | 0.69 m | iron |
 | `vektor_m45` | Vektor M45 | none: original, built by script (below) | n/a | 0.69 m | iron |
@@ -22,7 +24,7 @@ Bare, faceted low-poly guns with **no attachments**: no scopes, red dots, suppre
 Each folder has:
 - `<model>.glb` with `Body`, `Mag` and `Action` objects. Action is an empty anchor when the charging handle isn't a separate piece. Guns loaded one round at a time (`round` in the JSON) get a procedural shell or cartridge for `Mag`.
 - `<model>.json` with markers (Muzzle, Sight, GripR, GripL) in the side frame, the sight kind, and the source.
-- The extracted palette PNG. Its `.import` disables mipmaps and `detect_3d` compression so the 16 px swatches stay exact. A re-export resets this: run `godot --headless --path . --import`, then `python tools/weapons/fix_palette_imports.py`, then import again.
+- Legacy palette exports have an extracted palette PNG. Its `.import` disables mipmaps and `detect_3d` compression so the 16 px swatches stay exact. After re-export, run `godot --headless --path . --import`, then `python tools/weapons/fix_palette_imports.py`, then import again.
 
 `WeaponModels.build()` loads these and falls back to the procedural models if a file is missing.
 
@@ -70,7 +72,9 @@ It checks every legal build before writing anything. `WeaponModels.build_stack()
 
 The old `m4` folder belongs to the retired rifle. The item ids `rifle_m4`, `rifle_m16` and `ammo_556` must stay unused: old saves refund them.
 
-## Rebuilding a weapon
+## Rebuilding legacy cmodel weapons
+
+The P9 has its own [conversion and icon steps](pistol/CREDITS.md#rebuild). The legacy pistol recipe produces the retired model.
 
 Run from the repo root (system Python for the driver; ComfyUI starts on demand). Sources, output names and lengths are in `CC0` in `tools/weapons/cmodel_weapons.py`.
 

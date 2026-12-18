@@ -740,6 +740,19 @@
 		"cabin": {"sealed_shelter": 0.85, "open_door_penalty": 0.3, "broken_window_penalty": 0.2, "warm_c": 3.0}
 	},
 	"spawns": {
+		"badlands": {
+			"count": [3, 5], "fuel": [0.17, 0.46], "condition": [0.46, 0.95],
+			"missing": {"battery": 0.12, "headlight_l": 0.1, "headlight_r": 0.1},
+			"lock_chance": 0.23, "wreck_chance": 0.12,
+			"sites": [
+				{"id": "motor_pool", "at": [-2230, -497], "y": 66, "yaw": 90},
+				{"id": "commons", "at": [-3350, 1060], "y": 58, "yaw": 83},
+				{"id": "filter", "at": [715, 315], "y": 64, "yaw": 90},
+				{"id": "fuel", "at": [-341, -534], "y": 64, "yaw": 40},
+				{"id": "crusher", "at": [872, 1499], "y": 82, "yaw": 90},
+				{"id": "freight", "at": [-1480, -1513], "y": 72, "yaw": 90}
+			]
+		},
 		"everglades": {
 			"count": [2, 4],
 			"fuel": [0.04, 0.35],

@@ -6,6 +6,7 @@ const SNAP_RADIUS := 3.0
 const PATH_MARGIN := 18.0
 
 var terrain: DemTerrain
+var search_polygons := 0
 var _map := RID()
 var _iteration := 0
 var _regions: Array[RID] = []
@@ -87,4 +88,14 @@ func path_on_mesh(map: RID, start: Vector3, goal: Vector3) -> PackedVector3Array
 					length += points[i - 1].distance_to(points[i])
 				if length * length < start.distance_squared_to(goal) + 4.0 * margin * margin:
 					return points
+	if search_polygons>0:
+		var query := NavigationPathQueryParameters3D.new()
+		query.map = map
+		query.start_position = start
+		query.target_position = goal
+		query.metadata_flags = 0
+		query.path_search_max_polygons = search_polygons
+		var result := NavigationPathQueryResult3D.new()
+		NavigationServer3D.query_path(query,result)
+		return result.path
 	return NavigationServer3D.map_get_path(map, start, goal, true)

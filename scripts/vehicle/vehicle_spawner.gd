@@ -84,7 +84,7 @@ static func build(entry: Dictionary) -> Vehicle:
 ## Where a vehicle can stand at `site` ({at: [x, z], yaw}): on ground, level enough, clear of
 ## solid things. Null when it cannot.
 static func place(world: World3D, v: Vehicle, site: Dictionary) -> Variant:
-	var at := Vector3(float(site.at[0]), 0.0, float(site.at[1]))
+	var at := Vector3(float(site.at[0]), float(site.get("y",0.0)), float(site.at[1]))
 	var space := world.direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 40.0, at + Vector3.DOWN * 40.0, Vehicle.WORLD_MASK)
 	var hit := space.intersect_ray(q)

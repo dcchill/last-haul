@@ -55,6 +55,8 @@ func setup(p: Player, r: Raid, bunker) -> void:
 	chart = data.maps[zone_id]
 	if r and zone_id=="whiteout":
 		providers["quests"] = r.zone.archive
+	if r and zone_id=="badlands":
+		providers["quests"] = preload("res://scripts/world/badlands/dispatch.gd").new(Profile)
 	if r and r.zone is ZoneWoodlands and r.zone.school:
 		providers["quests"] = r.zone.school
 	if r:
@@ -175,8 +177,11 @@ func fit(slot: String, item: ItemStack = null) -> String:
 	changed.emit()
 	return ""
 
+func _cordon() -> bool:
+	return is_instance_valid(raid) and raid.zone and raid.zone.play_limit and is_instance_valid(player) and raid.zone.play_limit.distance(player.global_position)<18.0
+
 func gain() -> float:
-	if radio_blocked:
+	if radio_blocked or _cordon():
 		return 0.0
 	var base := float(SIGNALS.get(zone_id, {}).get("gain", 1.0))
 	for volume in volumes.values():
@@ -294,7 +299,7 @@ func scan() -> void:
 		_update_position()
 
 func positioning(floor_id := "") -> bool:
-	if jammed or not raid:
+	if jammed or not raid or _cordon():
 		return false
 	var local_only := underground
 	if zone_id=="whiteout":

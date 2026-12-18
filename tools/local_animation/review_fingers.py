@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 import subprocess
 
-import cv2
-import imageio_ffmpeg
 import numpy as np
 from scipy.spatial.transform import Rotation
 
@@ -61,6 +59,9 @@ def check(rows, calibration):
 
 
 def video(job, rows, fps, before):
+    import cv2
+    import imageio_ffmpeg
+
     # Use the same crop on both takes to avoid hiding differences by reframing.
     width = 1440 if before else 720
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(),"-loglevel","error","-y","-f","rawvideo",

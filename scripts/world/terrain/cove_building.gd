@@ -87,6 +87,7 @@ func flush() -> void:
 	for key: String in batches:
 		var mi := MeshInstance3D.new()
 		mi.mesh = batches[key].commit()
+		mi.set_meta("peds_slot",key)
 		if key=="pane":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if key.begins_with("@"):
@@ -153,6 +154,8 @@ func _regrow() -> void:
 				x *= growth.randf_range(0.3,0.96)
 			var p := transform * Vector3(x,0,z)
 			var sapling := ruin and i==1
+			if has_meta("peds_vegetation"):
+				get_meta("peds_vegetation").append(Vector3(x,land(x,z),z))
 			terrain.add_regrowth(Vector2(p.x,p.z),6 if sapling else (1 if i%3 else 2),
 				0.48 if sapling else growth.randf_range(0.52,1.27),growth.randf()*TAU)
 

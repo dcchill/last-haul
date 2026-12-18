@@ -1,0 +1,249 @@
+{
+  "buildings": {
+    "Buildings/East/Family Cabin": {
+      "classification": [
+        [
+          "pbr_planks_blue@weathered",
+          "wood",
+          0.95
+        ],
+        [
+          "pbr_planks_white@weathered",
+          "wood",
+          0.95
+        ],
+        [
+          "pbr_drywall_cream@abandoned",
+          "plaster",
+          0.95
+        ],
+        [
+          "pbr_wood_dark@weathered",
+          "wood",
+          0.95
+        ],
+        [
+          "pbr_planks_bare@abandoned",
+          "wood",
+          0.95
+        ],
+        [
+          "glass_dirty",
+          "preserve",
+          0.0
+        ],
+        [
+          "pbr_wood_oak@abandoned",
+          "wood",
+          0.95
+        ],
+        [
+          "pbr_plastic_beige@abandoned",
+          "preserve",
+          0.0
+        ],
+        [
+          "pbr_tile_cream@dirty",
+          "plaster",
+          0.95
+        ],
+        [
+          "pbr_fabric_olive@abandoned",
+          "preserve",
+          0.0
+        ],
+        [
+          "pbr_concrete@abandoned",
+          "concrete",
+          0.95
+        ],
+        [
+          "pbr_steel_galvanised@rusted",
+          "metal",
+          0.95
+        ],
+        [
+          "pbr_metal_painted_red@rusted",
+          "metal",
+          0.95
+        ],
+        [
+          "pbr_fabric_tan@abandoned",
+          "preserve",
+          0.0
+        ],
+        [
+          "pbr_steel_dark@rusted",
+          "metal",
+          0.95
+        ],
+        [
+          "pbr_wood_oak@weathered",
+          "wood",
+          0.95
+        ],
+        [
+          "pbr_steel_galvanised@rusted",
+          "metal",
+          0.95
+        ],
+        [
+          "steel_dark",
+          "metal",
+          0.72
+        ],
+        [
+          "light_warm",
+          "preserve",
+          0.0
+        ],
+        [
+          "paint_red",
+          "marking",
+          0.72
+        ],
+        [
+          "paint_white",
+          "marking",
+          0.72
+        ]
+      ],
+      "climate": "everglades",
+      "condition": "abandoned",
+      "decal_limit": 7,
+      "details": 19,
+      "hash": "b6d769932df786740a8aa5db2e9b76e3f8637e061ee67835ba2f84c728e8e507",
+      "openings": 72,
+      "physical": [
+        "splinter",
+        "water",
+        "repairs",
+        "repairs",
+        "water",
+        "water",
+        "splinter",
+        "splinter",
+        "splinter",
+        "splinter",
+        "water",
+        "splinter",
+        "water",
+        "repairs",
+        "water",
+        "repairs",
+        "repairs",
+        "repairs",
+        "glass"
+      ],
+      "protected": 126,
+      "rooms": [
+        "living",
+        "kitchen",
+        "hall",
+        "bath",
+        "kids",
+        "bedroom",
+        "storage"
+      ],
+      "samples": 180,
+      "seed": 98626413,
+      "sources": [
+        [
+          "Mesh",
+          "res://scenes/maps/everglades/meshes/family_cabin_mesh.res",
+          [
+            "pbr_planks_blue@weathered",
+            "pbr_planks_white@weathered",
+            "pbr_drywall_cream@abandoned",
+            "pbr_wood_dark@weathered",
+            "pbr_planks_bare@abandoned",
+            "glass_dirty",
+            "pbr_wood_oak@abandoned",
+            "pbr_plastic_beige@abandoned",
+            "pbr_tile_cream@dirty",
+            "pbr_fabric_olive@abandoned",
+            "pbr_concrete@abandoned",
+            "pbr_steel_galvanised@rusted",
+            "pbr_metal_painted_red@rusted",
+            "pbr_fabric_tan@abandoned",
+            "pbr_steel_dark@rusted",
+            "pbr_wood_oak@weathered",
+            "pbr_steel_galvanised@rusted",
+            "steel_dark",
+            "light_warm",
+            "paint_red",
+            "paint_white"
+          ]
+        ]
+      ],
+      "stats": {
+        "concave": 0,
+        "connected": 9096,
+        "convex": 16508,
+        "corners": 0,
+        "exposed": 1350,
+        "interior": 1586,
+        "rejected": 11976,
+        "sheltered": 5908
+      },
+      "usage": "residential",
+      "weights": {
+        "algae": 0.7310016,
+        "chips": 0.6,
+        "contact": 0.2656,
+        "cracks": 0.35,
+        "dust": 0.1235,
+        "frost": 0.0,
+        "glass": 0.4,
+        "helix": 0.0,
+        "icicle": 0.0,
+        "leaves": 0.0,
+        "lichen": 0.4764564,
+        "markings": 0.6,
+        "mildew": 0.587412,
+        "mineral": 0.49728,
+        "mortar": 0.2835,
+        "moss": 0.65268,
+        "oxidation": 0.7308,
+        "peel": 0.690312,
+        "plaster": 0.4,
+        "rebar": 0.35,
+        "repairs": 0.1462,
+        "root": 0.65268,
+        "rot": 0.37296,
+        "rubble": 0.4,
+        "runoff": 0.721056,
+        "sand": 0.0,
+        "snow": 0.0,
+        "soot": 0.0,
+        "spall": 0.35,
+        "splinter": 0.35,
+        "vine": 0.65268,
+        "water": 0.6216
+      }
+    }
+  },
+  "config": {
+    "climate": "everglades",
+    "condition": "abandoned",
+    "map": "everglades",
+    "output": "res://temp/peds/rebuild/everglades.res",
+    "seed": 3117.0,
+    "select": "Family Cabin"
+  },
+  "dependencies": {
+    "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
+    "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
+    "climate": "8a0c06e5d3c1a2f1f7a6d5360a3d3a95b002b47aaa5fcf27ddb01b68f255a114",
+    "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
+    "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
+    "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
+    "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
+    "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
+  },
+  "digest": "e80f261cdfc73059f1d838f4c2d313419a1ba0f16181be0aceab158f03ed87c2",
+  "errors": [],
+  "hits": 0,
+  "skipped": [],
+  "version": 2
+}

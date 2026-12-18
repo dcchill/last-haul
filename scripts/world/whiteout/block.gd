@@ -8,6 +8,8 @@ var decks: Array
 var level := ""
 var scenery: Node3D
 var fittings: Node3D
+signal sector_loaded(scenery_node: Node3D)
+signal sector_unloading(scenery_node: Node3D)
 
 func emit(zone: Zone) -> void:
 	super.emit(zone)
@@ -30,9 +32,11 @@ func load_visuals() -> void:
 	builder.buried = true
 	builder.collision = false
 	_construct(builder)
+	sector_loaded.emit(scenery)
 
 func unload_visuals() -> void:
 	if scenery:
+		sector_unloading.emit(scenery)
 		scenery.queue_free()
 		scenery = null
 
