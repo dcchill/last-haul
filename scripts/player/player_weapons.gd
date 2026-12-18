@@ -7,10 +7,10 @@ signal fired(weapon_id: String)
 signal hit_confirmed(kind: String)
 signal notice(text: String, kind: String)
 
-const HIP_POS := Vector3(0.16, -0.19, -0.44)
+const HIP_POS := Vector3(0.16, -0.19, -0.36)
 const VIEWMODEL_DEPTH := 0.92
-const VIEWMODEL_RIGHT := 0.015
-const VIEWMODEL_UP := 0.012
+const VIEWMODEL_RIGHT := 0.025
+const VIEWMODEL_UP := 0.02
 const SWAP_TIME := 0.32
 const SCOPE_LENS_SHADER := """
 shader_type spatial;
