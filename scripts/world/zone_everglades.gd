@@ -70,6 +70,23 @@ static func insertion_title(id: String) -> String:
 			return ins.name
 	return id.capitalize()
 
+static func ambience_for_district(mood: String) -> String:
+	match mood:
+		"depot":
+			return "machinery"
+		"coast":
+			return "wind"
+	return "birds"
+
+func ambience_track_at(world_position: Vector3, _previous_track: String = "") -> String:
+	var local := to_local(world_position)
+	var point := Vector2(local.x, local.z)
+	for district in DISTRICTS:
+		var rect: Rect2 = district.rect
+		if rect.has_point(point):
+			return ambience_for_district(String(district.mood))
+	return "birds"
+
 ## Briefing lines about the ways out, for the hub.
 static func exit_lines(c: Dictionary) -> Array:
 	return [

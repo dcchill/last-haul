@@ -23,6 +23,18 @@ var terrain: DemTerrain
 var school: Node3D
 var _night := 0.0
 
+const FOREST_AMBIENCE_ENTER := 0.68
+const FOREST_AMBIENCE_EXIT := 0.42
+
+static func ambience_for_forest_cover(cover: float, previous_track: String = "") -> String:
+	if previous_track == "forest_wind":
+		return "forest_wind" if cover > FOREST_AMBIENCE_EXIT else "birds"
+	return "forest_wind" if cover >= FOREST_AMBIENCE_ENTER else "birds"
+
+func ambience_track_at(world_position: Vector3, previous_track: String = "") -> String:
+	var local := terrain.to_local(world_position)
+	return ambience_for_forest_cover(terrain.forest_at(local.x, local.z), previous_track)
+
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	display_name = TITLE
 	bounds = BOUNDS

@@ -15,6 +15,8 @@ const CHARACTER_LAYER := 1 << 12  # 10 and 11 belong to PlayerBody (first-person
 
 var rng: RandomNumberGenerator
 var conditions: Dictionary
+## Set by Raid when this deployment uses area-selected ambience instead of the shared wind bed.
+var area_ambience_enabled := false
 var rare_loot_mult := 1.0
 var display_name := "Zone"
 var play_limit: Node
@@ -55,6 +57,9 @@ var _mark_rng := RandomNumberGenerator.new()
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	rng = rng_
 	conditions = conditions_
+
+func ambience_track_at(_world_position: Vector3, _previous_track: String = "") -> String:
+	return ""
 
 ## Called by subclasses once all content is placed.
 func finish_build() -> void:

@@ -148,12 +148,15 @@ func test_new_game_and_unfinished_raid_recovery() -> void:
 	Game.goto_menu()
 	await t.get_tree().process_frame
 	main.current._continue()
-	t.check(main.current.get_script().resource_path.ends_with("results.gd"), "unfinished raid still shows results")
-	t.eq(main.current.result.outcome, "mia", "unfinished raid resolves MIA")
+	t.check(main.current.get_script().resource_path.ends_with("bunker_hub.gd"), "unfinished raid recovery returns directly to bunker")
+	t.eq(main.current.services.tabs.current_tab, 2, "recovered casualty opens medical care")
+	t.eq(Profile.last_result.outcome, "mia", "unfinished raid still resolves MIA")
+	t.eq(int(Profile.stats.deaths), 1, "unfinished raid loss is recorded once")
+	Game.goto_menu()
 	await t.get_tree().process_frame
-	Game.goto_hub("medical")
-	t.check(main.current.get_script().resource_path.ends_with("bunker_hub.gd"), "results return goes to bunker")
-	t.eq(main.current.services.tabs.current_tab, 2, "casualty gets medical care")
+	main.current._continue()
+	t.check(main.current.get_script().resource_path.ends_with("bunker_hub.gd"), "resolved MIA is not replayed on the next continue")
+	t.eq(int(Profile.stats.deaths), 1, "reloading does not apply the loss twice")
 	main.queue_free()
 	await t.get_tree().process_frame
 	Game.main = null

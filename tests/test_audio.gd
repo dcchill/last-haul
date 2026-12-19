@@ -27,6 +27,114 @@ func test_loops_loop() -> void:
 		elif s is AudioStreamWAV:
 			t.check(s.loop_mode != AudioStreamWAV.LOOP_DISABLED, "%s loops" % cue)
 
+func test_ambience_tracks_load_and_loop() -> void:
+	t.check(AudioServer.get_bus_index("Ambience") >= 0, "Ambience bus exists")
+	var credits := FileAccess.get_file_as_string("res://audio/ambience/CREDITS.md")
+	t.check(not credits.is_empty(), "ambience credits exist")
+	for key in AmbienceManager.TRACKS.keys():
+		var track_name := String(key)
+		var stream: AudioStream = AmbienceManager._stream_for_track(track_name)
+		t.check(stream != null, "%s ambience loads" % track_name)
+		var path: String = AmbienceManager.TRACKS[track_name]
+		t.check(credits.contains("`%s`" % path.get_file()), "%s ambience is credited" % track_name)
+		if stream == null:
+			continue
+		t.check(stream.get_length() > 0.0, "%s ambience has audio" % track_name)
+		if stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+			t.check(stream.loop, "%s ambience loops" % track_name)
+		elif stream is AudioStreamWAV:
+			t.check(stream.loop_mode != AudioStreamWAV.LOOP_DISABLED, "%s ambience loops" % track_name)
+
+func test_forest_wind_volume_is_reduced() -> void:
+	for player in AmbienceManager._players:
+		player.stop()
+	AmbienceManager.play_ambience("forest_wind", 0.05)
+	await t.get_tree().create_timer(0.1).timeout
+	var wind_player: AudioStreamPlayer
+	for player in AmbienceManager._players:
+		if player.get_meta("track_name", "") == "forest_wind":
+			wind_player = player
+			break
+	t.check(wind_player != null, "forest wind starts")
+	if wind_player == null:
+		return
+	t.check(wind_player.volume_db <= -15.0, "forest wind plays quieter than standard ambience")
+	wind_player.stop()
+
+func test_active_maps_have_ambience_tracks() -> void:
+	for zone_id in Raid.active_zone_ids():
+		var track := Raid.ambience_track_for({"zone": zone_id})
+		t.check(AmbienceManager.TRACKS.has(track), "%s has ambience" % zone_id)
+	t.eq(ZoneWoodlands.ambience_for_forest_cover(0.9), "forest_wind",
+		"dense Woodlands forest uses tree wind")
+	t.eq(ZoneWoodlands.ambience_for_forest_cover(0.5, "forest_wind"), "forest_wind",
+		"forest wind holds through the canopy edge")
+	t.eq(ZoneWoodlands.ambience_for_forest_cover(0.2, "forest_wind"), "birds",
+		"open Woodlands ground uses birds")
+	t.eq(ZoneEverglades.ambience_for_district("depot"), "machinery",
+		"the depot uses machinery ambience")
+	t.eq(ZoneEverglades.ambience_for_district("coast"), "wind",
+		"the coast uses wind ambience")
+	t.eq(ZoneEverglades.ambience_for_district("swamp"), "birds",
+		"the swamp uses birds")
+	t.eq(Raid.ambience_track_for({"zone": "everglades", "climate": {"precip": "rain"}}), "rain",
+		"rainy Everglades uses rain ambience")
+	t.eq(Raid.ambience_track_for({"zone": "woodlands"}), "forest_wind",
+		"Woodlands uses forest wind ambience")
+	t.eq(Raid.ambience_track_for({"zone": "perimeter"}), "",
+		"frozen maps remain unchanged")
+
+func test_area_ambience_replaces_legacy_wind_bed() -> void:
+	var active_zone := ZoneOutdoor.new()
+	active_zone.area_ambience_enabled = true
+	active_zone._add_ambience_loops()
+	t.check(not _has_zone_loop(active_zone, "wind_loop"),
+		"area ambience does not start the legacy global wind")
+	t.check(not _has_zone_loop(active_zone, "drone_loop"),
+		"area ambience does not start the shared drone bed")
+	active_zone.free()
+
+	var frozen_zone := ZoneOutdoor.new()
+	frozen_zone._add_ambience_loops()
+	t.check(_has_zone_loop(frozen_zone, "wind_loop"),
+		"maps without area ambience retain the legacy wind")
+	t.check(_has_zone_loop(frozen_zone, "drone_loop"),
+		"maps without area ambience retain the shared drone bed")
+	frozen_zone.free()
+
+func test_area_ambience_suppresses_flood_drips() -> void:
+	var active_zone := Zone.new()
+	active_zone.area_ambience_enabled = true
+	t.check(not ThermalMachines.flood_drips_enabled(active_zone),
+		"flooded water does not add a competing drip loop on active maps")
+	active_zone.free()
+
+	var frozen_zone := Zone.new()
+	t.check(ThermalMachines.flood_drips_enabled(frozen_zone),
+		"maps without area ambience retain localized flood drips")
+	frozen_zone.free()
+
+	var whiteout_zone := Zone.new()
+	whiteout_zone.area_ambience_enabled = true
+	var acoustics = preload("res://scripts/world/whiteout/acoustics.gd").new()
+	acoustics.setup(whiteout_zone)
+	t.check(not acoustics.beds.has("drip"),
+		"Whiteout does not add a competing drip bed on active maps")
+	whiteout_zone.free()
+
+func _has_zone_loop(zone: ZoneOutdoor, cue: String) -> bool:
+	var cue_streams: Array = Sfx.variants(cue)
+	for child in zone.get_children():
+		if child is AudioStreamPlayer and child.stream in cue_streams:
+			return true
+	return false
+
+func test_stop_ambience_stops_players() -> void:
+	AmbienceManager.play_ambience("birds", 0.0)
+	AmbienceManager.stop_ambience(0.0)
+	for player in AmbienceManager._players:
+		t.check(not player.is_playing(), "ambience stops when leaving a map")
+
 func test_unknown_cue_is_silent() -> void:
 	t.check(Sfx.stream("no_such_cue") == null, "unknown cue returns no stream")
 	t.check(Sfx.play("no_such_cue") == null, "unknown cue plays nothing")

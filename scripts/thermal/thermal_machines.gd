@@ -65,10 +65,13 @@ func _place_floods(zone: Zone, cfg: Dictionary, r: RandomNumberGenerator) -> voi
 		var box: AABB = info.aabb
 		var depth := float(rule.get("depth_m", 0.3))
 		world.add_water(AABB(box.position, Vector3(box.size.x, depth, box.size.z)))
-		add_child(_water_plane(box, depth))
+		add_child(_water_plane(box, depth, flood_drips_enabled(zone)))
 		made += 1
 
-func _water_plane(box: AABB, depth: float) -> MeshInstance3D:
+static func flood_drips_enabled(zone: Zone) -> bool:
+	return not zone.area_ambience_enabled
+
+func _water_plane(box: AABB, depth: float, play_drips: bool) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(box.size.x, box.size.z)
@@ -81,7 +84,7 @@ func _water_plane(box: AABB, depth: float) -> MeshInstance3D:
 	mat.metallic = 0.3
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if DisplayServer.get_name() != "headless":
+	if play_drips and DisplayServer.get_name() != "headless":
 		mi.add_child(Sfx.make_loop_3d("drip_loop", -9.0, 13.0))
 	return mi
 

@@ -25,6 +25,10 @@ Sound cues should be learnable and distinguish information types. Spatial audio 
 
 Audio and visuals should reinforce location, weather, architecture and biological condition. Wind and machinery vary by space and distance. Weather and localized sources explain dust, smoke, steam or biological particles. Sound should remain coherent when source audio is occluded; avoid a cue that implies a threat is visible when it is behind several structures.
 
+## Map ambience
+
+After the loading overlay clears, the raid checks the player's area once per second and crossfades when its ambience changes; it fades out when the raid exits. Woodlands uses the terrain forest mask to shift between wind through trees in dense canopy and birds in open meadow. Everglades uses the existing districts: machinery at the depot, wind along the coast, and birds in the swamp. Rain overrides the outdoor choice. Whiteout and Badlands use open-field wind, while frozen maps remain unchanged. Dynamic-ambience maps skip the shared legacy wind and drone beds and generated flood-water drip loops so they cannot compete with the selected track.
+
 ## Production guidance
 
 Set loudness, dynamic range, bus routing, distance curves and mix priorities from representative combat and exploration scenes. Protect cues for player damage, close threats, interaction completion and extraction. Music should yield when it masks these cues. Record implementation limits and source licensing with audio assets.

@@ -280,6 +280,11 @@ func _environment() -> void:
 	cycle.name = "DayCycle"
 	cycle.zone = self
 	add_child(cycle)
+	_add_ambience_loops()
+
+func _add_ambience_loops() -> void:
+	if area_ambience_enabled:
+		return
 	add_child(Sfx.make_loop("wind_loop", -14.0))
 	add_child(Sfx.make_loop("drone_loop", -24.0))
 

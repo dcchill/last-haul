@@ -70,7 +70,7 @@ func _continue() -> void:
 		OS.alert("Save unavailable. Close other sessions and check your profile backups.", "Last Haul")
 		return
 	if Profile.recovered_mia:
-		Game.main.show_screen("results", {"result": Profile.last_result})
+		Game.goto_hub("medical")
 	else:
 		Game.goto_hub()
 
@@ -159,6 +159,8 @@ func _build_credits() -> void:
 	v.add_child(UITheme.wrapped("Motion adapted from The 100STYLE Dataset by Ian Mason (CC BY 4.0) and Quaternius Universal Animation Library (CC0). See assets/survivor/anim/LICENSE.txt.",UITheme.TEXT,518))
 	v.add_child(UITheme.label("Sound (CC-BY 3.0)", 15, UITheme.ACCENT))
 	v.add_child(UITheme.wrapped("ZombiePackSFX by colodical. Horror Sound Effects Library by Little Robot Sound Factory.", UITheme.TEXT, 540))
+	v.add_child(UITheme.label("Environmental ambience (CC-BY 4.0)", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("Deep Forest Wind Loop by Tera Mangala (Didier Poglio), from OpenGameArt. Audio by Tera Mangala (Didier Poglio) - https://store.teramangala.com", UITheme.TEXT, 540))
 	v.add_child(UITheme.wrapped("Full lists of sounds and textures are in the CREDITS files of assets/audio, assets/textures and assets/ui.", UITheme.DIM, 540))
 	v.add_child(UITheme.button("Close", func(): _credits.visible = false))
 

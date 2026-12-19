@@ -5,7 +5,7 @@ extends RefCounted
 
 const GRAVITY := 9.8
 ## Fraction of the contact patch's slip a tyre removes in one tick, below its grip limit.
-const GRIP_RESPONSE := 0.55
+const GRIP_RESPONSE := 0.75
 ## Ray stations along the wheel, in radii, so a tyre rolls over a lip instead of snapping.
 const PROBES: Array[float] = [-0.75, 0.0, 0.75]
 ## No wheel pushes harder than this many times its static load.

@@ -21,6 +21,8 @@ func setup(zone: Zone) -> void:
 			if node is AudioStreamPlayer and node.stream in Sfx.variants(key+"_loop"):
 				beds[key] = node
 	for key in BEDS.values():
+		if key == "drip" and zone.area_ambience_enabled:
+			continue
 		if not beds.has(key):
 			var loop := Sfx.make_loop(key+"_loop",-65)
 			zone.add_child(loop)

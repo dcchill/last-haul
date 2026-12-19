@@ -74,6 +74,9 @@ var _lod_t := 0.0
 var _nav_pending := 0
 var _nav_meshes: Array = []
 var _nav_t0 := 0
+var _ambience_enabled := false
+var _ambience_poll_t := 0.0
+var _current_ambience_track := ""
 var _zone_scene: Resource
 
 ## Baked navigation tiles per zone geometry key. Geography never changes, so a
@@ -112,6 +115,19 @@ static func is_zone_active(zone_id: String) -> bool:
 
 static func active_zone_ids() -> Array:
 	return ZONE_IDS.filter(is_zone_active)
+
+static func ambience_track_for(conditions: Dictionary) -> String:
+	var zone_id := String(conditions.get("zone", PRIMARY_ZONE))
+	if zone_id in ["everglades", "woodlands"] and conditions.get("climate", {}).get("precip", "") == "rain":
+		return "rain"
+	match zone_id:
+		"everglades":
+			return "birds"
+		"woodlands":
+			return "forest_wind"
+		"whiteout", "badlands":
+			return "wind"
+	return ""
 
 ## Rolls raid conditions for a given raid number. Geography never changes.
 static func roll_conditions(raid_no: int, discoveries: Array, zone_id := "perimeter") -> Dictionary:
@@ -164,6 +180,7 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	zone = make_zone(zone_id)
+	zone.area_ambience_enabled = is_zone_active(zone_id) and not ambience_track_for(conditions).is_empty()
 	# The zone must be built in the frame it enters the tree.
 	if staged:
 		load_progress.emit(LOAD_BUILD, "Building the zone")
@@ -321,6 +338,9 @@ static func make_zone(zone_id := "perimeter") -> Zone:
 	return (load(zone_scene_path(zone_id)) as PackedScene).instantiate()
 
 func _exit_tree() -> void:
+	_ambience_enabled = false
+	_current_ambience_track = ""
+	AmbienceManager.stop_ambience()
 	if Game.raid == self:
 		Game.raid = null
 	Stimuli.reset()
@@ -491,6 +511,12 @@ func _insert() -> void:
 		add_child(world_events)
 		world_events.begin(self)
 	ready_to_play.emit()
+	if not headless_test:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		_ambience_enabled = true
+		_update_map_ambience()
 
 ## Found vehicles stand on the maps that have sites for them, and the player's own waits by
 ## the insertion. Test raids stay vehicle-free unless they ask.
@@ -961,6 +987,11 @@ func _process(dt: float) -> void:
 	if not started or finished:
 		return
 	elapsed += dt
+	if _ambience_enabled:
+		_ambience_poll_t -= dt
+		if _ambience_poll_t <= 0.0:
+			_ambience_poll_t = 1.0
+			_update_map_ambience()
 	if not Coop.authority():
 		return
 	if conditions.get("zone")=="whiteout" and zone.deadline_reached(self,dt):
@@ -974,6 +1005,21 @@ func _process(dt: float) -> void:
 	if not player.ui_open and Input.is_action_just_pressed("debug_ai"):
 		debug_ai = not debug_ai
 	_update_ai_lod(dt)
+
+func _update_map_ambience() -> void:
+	if headless_test or player == null or zone == null:
+		return
+	var track := ""
+	if conditions.get("climate", {}).get("precip", "") == "rain":
+		track = "rain"
+	else:
+		track = zone.ambience_track_at(player.global_position, _current_ambience_track)
+		if track.is_empty():
+			track = ambience_track_for(conditions)
+	if track.is_empty() or track == _current_ambience_track:
+		return
+	_current_ambience_track = track
+	AmbienceManager.play_ambience(track)
 
 ## Distant calm infected stop simulating until the player approaches or a
 ## stimulus reaches them (see Infected.on_stimulus).
