@@ -8,6 +8,9 @@ const SETTINGS_PATH := "user://settings.cfg"
 
 var settings := {
 	"ui_reduce_motion": false,
+	"ui_scale": 1.0,
+	"tablet_zoom": 1.0,
+	"toggle_sprint": false,
 	"ui_scanlines": true,
 	"ui_distortion": true,
 	"ui_quality": 2,
@@ -151,8 +154,19 @@ const JOY_AXES := {
 }
 ## Actions the controls page lists for remapping, grouped, with their names.
 const REMAPPABLE := [
-	["On foot", [["shoulder_swap", "Swap shoulder"], ["magnify_in", "Increase magnification"],
+	["On foot", [["move_forward","Forward"],["move_back","Back"],["move_left","Left"],["move_right","Right"],
+		["jump","Jump / climb"],["crouch","Crouch / dive underwater"],["sprint","Sprint"],["prone","Prone"],["dive","Dive"],
+		["flashlight","Flashlight"],["drop_carry","Drop salvage"],["helmet_thermal","Thermal visor"],["survey_glasses","Survey glasses"]]],
+	["Weapons", [["fire","Fire"],["aim","Aim (hold)"],["reload","Reload / clear stoppage"],["cycle_ammo","Cycle ammunition"],
+		["weapon_primary","Primary"],["weapon_secondary","Sidearm"],["holster","Holster"],["melee","Strike"],
+		["free_aim","Free aim"],["hold_breath","Hold breath"],["low_ready","Low ready"],["inspect_weapon","Inspect weapon"],
+		["weapon_device","Weapon devices"],["optic_mode","Optic mode"],["optic_power","Optic power"],
+		["scope_zoom_in","Scope zoom in"],["scope_zoom_out","Scope zoom out"],["shoulder_swap", "Swap shoulder"], ["magnify_in", "Increase magnification"],
 		["magnify_out", "Decrease magnification"]]],
+	["HELIX", [["helix_1","Ability 1"],["helix_2","Ability 2"],["helix_3","Ability 3"]]],
+	["Construction", [["build_toggle","Build mode"],["build_catalog","Catalog"],["build_manage","Manage"],["build_relocate","Move piece"],
+		["build_dismantle","Dismantle"],["build_grid","Snap to grid"],["build_grid_show","Show grid"],["build_grid_size","Grid spacing"],
+		["build_surface_snap","Surface snap"],["build_reset","Reset placement"]]],
 	["Flying", [["aircraft_pitch_down", "Forward (nose down)"], ["aircraft_pitch_up", "Back (nose up)"],
 		["aircraft_roll_left", "Left (bank left)"], ["aircraft_roll_right", "Right (bank right)"],
 		["aircraft_climb", "Climb (collective up)"], ["aircraft_descend", "Descend (collective down)"],
@@ -167,7 +181,7 @@ const REMAPPABLE := [
 	["Driving", [["vehicle_throttle", "Throttle"], ["vehicle_brake", "Brake"], ["vehicle_left", "Steer left"],
 		["vehicle_right", "Steer right"], ["vehicle_handbrake", "Handbrake"], ["vehicle_ignition", "Ignition"],
 		["vehicle_lights", "Lights"], ["vehicle_horn", "Horn"], ["vehicle_seat_next", "Change seat"]]],
-	["Shared", [["interact", "Interact, get in and out"], ["view_toggle", "Camera view"]]],
+	["Shared", [["rotate_item","Rotate item"],["interact", "Interact, get in and out"], ["view_toggle", "Camera view"]]],
 ]
 const JOY_DEADZONE := 0.18
 
@@ -292,9 +306,42 @@ func _apply_bindings() -> void:
 		for ev in events:
 			InputMap.action_add_event(a, ev)
 
+func action_title(id: String) -> String:
+	for group in REMAPPABLE:
+		for row in group[1]:
+			if row[0] == id:
+				return row[1]
+	return id.capitalize()
+
+func _context(id: String) -> String:
+	if id == "build_toggle":
+		return "shared"
+	for prefix in ["vehicle_", "aircraft_", "build_"]:
+		if id.begins_with(prefix):
+			return prefix
+	if id in ["interact","view_toggle","pause","post_fx","debug_ai","dpm_debug","aim_debug","build_toggle"] or id in preload("res://scripts/field_os/store.gd").BINDINGS:
+		return "shared"
+	return "foot"
+
+func binding_conflict(id: String, event: InputEvent) -> String:
+	if event is InputEventKey and event.physical_keycode in [DevConsole.TOGGLE_KEY,KEY_F9,KEY_F10,KEY_5,KEY_6]:
+		return "Reserved for console or squad controls"
+	if event is InputEventKey and event.physical_keycode == KEY_U and not id.begins_with("build_"):
+		return "Reserved for squad carry"
+	var context := _context(id)
+	for other in _bound_actions():
+		if other == id or not InputMap.event_is_action(event,other):
+			continue
+		if [id,other] in [["hold_breath","sprint"],["sprint","hold_breath"],["reload","rotate_item"],["rotate_item","reload"],
+				["build_catalog","inventory"],["inventory","build_catalog"],["tablet_close","pause"]]:
+			continue
+		if context == _context(other) or context == "shared" or _context(other) == "shared":
+			return "Already assigned to " + action_title(other)
+	return ""
+
 func _bound_actions() -> Array:
 	var all := {}
-	for d in [ACTIONS, MOUSE_ACTIONS, JOY_ACTIONS]:
+	for d in [ACTIONS, MOUSE_ACTIONS, JOY_ACTIONS, JOY_AXES]:
 		for a in d:
 			all[a] = true
 	return all.keys()
@@ -316,7 +363,10 @@ func _default_events(a: String) -> Array[InputEvent]:
 	return out
 
 ## What a player would press for `action`, for prompts and the controls page.
-func binding_label(action: String) -> String:
+func key_hint(action: String) -> String:
+	return binding_label(action).get_slice(" / ", 0)
+
+func binding_label(action: String, include_pad := false) -> String:
 	var names: Array[String] = []
 	if not InputMap.has_action(action):
 		return "?"
@@ -327,6 +377,14 @@ func binding_label(action: String) -> String:
 		elif ev is InputEventMouseButton:
 			names.append({MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB", MOUSE_BUTTON_MIDDLE: "MMB",
 				MOUSE_BUTTON_WHEEL_UP: "Wheel up", MOUSE_BUTTON_WHEEL_DOWN: "Wheel down"}.get((ev as InputEventMouseButton).button_index, "Mouse %d" % (ev as InputEventMouseButton).button_index))
+		elif include_pad and ev is InputEventJoypadButton:
+			names.append("Pad " + str({JOY_BUTTON_A:"A",JOY_BUTTON_B:"B",JOY_BUTTON_X:"X",JOY_BUTTON_Y:"Y",
+				JOY_BUTTON_LEFT_SHOULDER:"LB",JOY_BUTTON_RIGHT_SHOULDER:"RB",JOY_BUTTON_BACK:"Back",JOY_BUTTON_START:"Start",
+				JOY_BUTTON_LEFT_STICK:"L stick",JOY_BUTTON_RIGHT_STICK:"R stick",JOY_BUTTON_DPAD_LEFT:"D-left",JOY_BUTTON_DPAD_RIGHT:"D-right",
+				JOY_BUTTON_DPAD_UP:"D-up",JOY_BUTTON_DPAD_DOWN:"D-down"}.get(ev.button_index,ev.button_index)))
+		elif include_pad and ev is InputEventJoypadMotion:
+			var axes := {JOY_AXIS_LEFT_X:"L stick X",JOY_AXIS_LEFT_Y:"L stick Y",JOY_AXIS_RIGHT_X:"R stick X",JOY_AXIS_RIGHT_Y:"R stick Y",JOY_AXIS_TRIGGER_LEFT:"LT",JOY_AXIS_TRIGGER_RIGHT:"RT"}
+			names.append("%s%s" % [axes.get(ev.axis,"Axis %d" % ev.axis), "+" if ev.axis_value > 0 else "−"])
 	return " / ".join(names) if not names.is_empty() else "Unbound"
 
 func load_settings() -> void:
@@ -369,6 +427,10 @@ func save_settings() -> void:
 
 func apply_settings() -> void:
 	_apply_bindings()
+	# Per-survivor FIELD OS shortcuts take precedence over device defaults.
+	if Profile.tablet.has("prefs"):
+		preload("res://scripts/field_os/store.gd").bind_keys(Profile.tablet.prefs)
+	get_tree().root.content_scale_factor = clampf(float(settings.ui_scale), 0.85, 1.05)
 	WeaponModels.hd = bool(settings.hd_weapons)
 	Sfx.set_volume("Master", settings.master_volume)
 	Sfx.set_volume("SFX", settings.sfx_volume)

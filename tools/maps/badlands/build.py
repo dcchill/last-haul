@@ -20,12 +20,12 @@ from rasterio.transform import from_bounds
 from scipy import ndimage as ndi
 from scipy.spatial import Delaunay
 
-from survey import SOURCE, ROOT, CACHE, PLAY, SKY, VECTORS, PBF, elevation, features, crop
-from geoworld import classify
+from survey import ROOT, CACHE, PLAY, SKY, GRID, STEP, HALF, EAST, NORTH
+from layout import SPAWNS
 
 OUT = ROOT / "data/terrain"
-STEP, TILE = 8, 512
-X0, Z0, X1, Z1 = -5632, -5376, 7680, 6656
+TILE = 512
+X0, Z0, X1, Z1 = -HALF, -HALF, HALF, HALF
 RNG = np.random.default_rng(71265)
 COUNTS = Counter()
 # Each block is length-prefixed so Godot can bulk-load typed arrays.
@@ -36,61 +36,19 @@ def block(f, a):
 
 
 def classify_map():
+    # The dry channels are derived from contributing area on the civilian DEM.
+    # Buffer and soften their banks, then clip out all developed surfaces in layout.
+    from rasterio.features import shapes
     layers = defaultdict(list)
-    blocks = []
-    strips = []
-    for t, g in features():
-        air = t.get("aeroway")
-        inside = PLAY.intersects(g)
-        if g.geom_type == "Polygon":
-            a = classify.classify_area(t)
-            if a and a["kind"] == "building" and g.area > 4:
-                if not inside and g.area < 64:
-                    continue
-                h = classify.parse_width_m(t.get("height"))
-                levels = classify.parse_width_m(t.get("building:levels"))
-                if not h and levels:
-                    h = 3.4 * levels
-                if not h:
-                    h = (14 if air == "hangar" or a["cls"] == "hangar" else
-                         10 if g.area>1800 else 6.8 if g.area>520 else 4.2 if g.area>100 else 3.2)
-                blocks.append((g,h,inside))
-                layers["buildings"].append(g)
-                COUNTS["buildings" if inside else "skyline"] += 1
-            elif a and a["kind"] == "waterbody":
-                if t.get("intermittent") != "yes" and t.get("seasonal") != "yes":
-                    layers["water"].append(g)
-                    COUNTS["pools"] += 1
-                    continue
-                layers["wash"].append(g)
-                layers["basin"].append(g)
-                COUNTS["seasonal_basins"] += inside
-            elif air in ("apron","helipad") or t.get("amenity") == "parking":
-                layers["concrete" if air else "road"].append(g)
-            continue
-        if classify.structure_info(t)["tunnel"]:
-            continue
-        if air in ("runway","taxiway","stopway"):
-            width = classify.parse_width_m(t.get("width")) or (22 if air=="taxiway" else 46)
-            layers["concrete"].append(g.buffer(width/2,cap_style="flat"))
-            if air == "runway":
-                strips.append([*g.coords[0],*g.coords[-1],width])
-            COUNTS[air] += inside
-            continue
-        c = classify.classify_line(t)
-        if not c:
-            continue
-        w = classify.width_for(t,c["width_key"],classify.DEFAULT_ROAD_WIDTH_M)[0]
-        if c["category"]=="waterway":
-            layers["wash"].append(g.buffer(max(2,w)))
-            COUNTS["surface_channels"] += inside
-        else:
-            key = "track" if c["surface"]=="unpaved" else "road"
-            layers[key].append(g.buffer(max(.8,w*.5),quad_segs=3))
-            COUNTS["roads"] += inside
-    layers["sediment"] = layers["wash"] + layers["track"]
-    assert len(strips)==2
-    return layers, blocks, strips
+    flow = np.load(GRID)["flow"]
+    mask = ndi.maximum_filter(flow, 3) > 520
+    tf = from_bounds(X0-4,Z1+4,X1+4,Z0-4,flow.shape[1],flow.shape[0])
+    from shapely.geometry import shape
+    for poly, _ in shapes(mask.astype("u1"), mask=mask, transform=tf):
+        bank = shape(poly).buffer(0).simplify(6).buffer(3,quad_segs=2)
+        if bank.area > 1250:
+            layers["wash"].append(bank)
+    return layers
 
 
 def burn(features, bounds, shape, all_touched=False):
@@ -111,8 +69,11 @@ def at(field, p):
     return ndi.map_coordinates(field, [(p[:,1]-Z0)/STEP,(p[:,0]-X0)/STEP],order=1,mode="nearest")
 
 
-def ground(directory,layers,fiction=False):
-    y = elevation(directory,X0,Z0,X1,Z1,STEP) if directory else np.load(SOURCE/'ellis.npz')['elevation']
+def ground(layers,fiction=True):
+    source = np.load(GRID)
+    assert source["step"] == STEP and list(source["origin"]) == [EAST,NORTH]
+    y = source["elevation"]
+    assert np.isfinite(y).all() and y.shape == (1501,1501)
     bounds = (X0-4,Z0-4,X1+4,Z1+4)
     developed = burn(layers["road"]+layers["concrete"]+layers["buildings"],bounds,y.shape,True)
     wash = burn(layers["wash"],bounds,y.shape,True)
@@ -120,8 +81,9 @@ def ground(directory,layers,fiction=False):
     bare = 1-ndi.maximum_filter(developed,3).astype("f")/255
     wash = ndi.gaussian_filter(wash.astype("f")/255,.65)
     patch = noise(y.shape,19)*.6 + noise(y.shape,4)*.42 + noise(y.shape,75)*.75
-    y += bare * (.10*noise(y.shape,1) - wash*.58)
+    # Do not add synthetic noise to the surveyed elevations.
     if fiction:
+        y -= bare * wash * .48 * burn([PLAY],bounds,y.shape).astype(bool)
         from works import works
         works(y,developed)
     datum = math.floor(y.min())
@@ -147,9 +109,12 @@ def tessellate(y):
     # each perimeter guarantees its edges occur in the Delaunay mesh.
     z,x = np.mgrid[Z0:Z1:STEP,X0:X1:STEP]
     inner = shp.contains_xy(PLAY.buffer(-3.3),x,z)
-    outer = SKY.buffer(-18).difference(PLAY.buffer(5))
+    # Intermediate visual-only collar avoids a sudden 8 to 48 m jump.
+    collar = PLAY.buffer(200)
+    mid = shp.contains_xy(collar.difference(PLAY.buffer(5)),x[::2,::2],z[::2,::2])
+    outer = SKY.buffer(-18).difference(collar)
     coarse = shp.contains_xy(outer,x[::6,::6],z[::6,::6])
-    p = np.concatenate([np.c_[x[inner],z[inner]],np.c_[x[::6,::6][coarse],z[::6,::6][coarse]],
+    p = np.concatenate([np.c_[x[inner],z[inner]],np.c_[x[::2,::2][mid],z[::2,::2][mid]],np.c_[x[::6,::6][coarse],z[::6,::6][coarse]],
                         perimeter(PLAY,6),perimeter(SKY,32)])
     tri = Delaunay(p)
     centre = p[tri.simplices].mean(axis=1)
@@ -266,10 +231,8 @@ def buildings(f,blocks,y):
     f.write(b"\0")
 
 
-# Placement data grouped by species and cell for distance culling. Trees are
-# concentrated at drainage margins, yucca on broken slopes, scrub on the fans.
-SPECIES = ["mesquite","creosote","bursage","yucca","stone","galleta"]
-SPAWNS = [(-2152,-440,128), (720,880,-102), (2064,1296,65), (-3648,568,-78)]
+# Numeric order is the runtime MultiMesh contract.
+SPECIES = ["willow","sagebrush","saltbush","rabbitbrush","stone","ricegrass"]
 
 
 def scatter(f,layers,mesh,dx,dz,colors,developed,stream=False):
@@ -287,8 +250,9 @@ def scatter(f,layers,mesh,dx,dz,colors,developed,stream=False):
     # Generate random patches, then a small satellite population around the
     # parent plants. Keep the individual offsets independent of the mesh grid.
     x,z,u,v = PLAY.bounds
-    p = RNG.uniform([x,z],[u,v],(480000,2))
-    p = np.concatenate([p, p[:190000]+RNG.normal(0,2.9,(190000,2))])
+    p = RNG.uniform([x,z],[u,v],(320000,2))
+    parents = p[:116000]
+    p = np.concatenate([p, parents+RNG.normal(0,2.9,parents.shape)])
     p = p[shp.contains_xy(PLAY.buffer(-3),*p.T)]
     allowed = (at(occupied,p)<1) & (at(runway,p)<1)
     for sx,sz,_ in SPAWNS:
@@ -300,12 +264,17 @@ def scatter(f,layers,mesh,dx,dz,colors,developed,stream=False):
     # Keep dry, exposed bluffs sparsely planted.
     density *= np.clip(1.25-grade*1.8,.18,1)
     r = RNG.random(len(p))
-    kind = np.where(r<.32,1,np.where(r<.68,2,4))
+    # Sort before triangle lookup to keep successive queries in the same area.
+    order = np.lexsort((p[:,0],np.floor(p[:,1]/32)))
+    alt = np.empty(len(p))
+    alt[order] = heights(p[order])
+    upland = np.clip((alt-24)/24+grade*3,0,1)
+    kind = np.where(r<.15+.44*upland,1,np.where(r<.68,2,4))
     kind[(r>.68)&(r<.69+np.clip(grade*.56,0,.18))] = 3
-    kind[(RNG.random(len(p))<np.clip(wet*.19-.017,0,.14)) & (grade<.20)] = 0
+    kind[(RNG.random(len(p))<np.clip(wet*.09-.028,0,.06)) & (grade<.055) & (alt<25)] = 0
     keep = (RNG.random(len(p))<density) | (kind==4)
     p,kind = p[keep],kind[keep]
-    # Galleta clumps spread into open ground on the gentler parts of the fans.
+    # Ricegrass clumps spread into open ground on the gentler parts of the fans.
     offsets = RNG.normal(0,1.8,(len(p),2))
     q = p+offsets
     clump = (at(occupied,q)<1) & (at(runway,q)<1) & (at(colors[0],q)<.28)
@@ -318,7 +287,7 @@ def scatter(f,layers,mesh,dx,dz,colors,developed,stream=False):
         # Keep a little windblown scrub on unpaved lots. Avoid entrances,
         # roads, walls and all clearance envelopes, including the helipad.
         from works import PLATS
-        pts = RNG.uniform([x,z],[u,v],(185000,2))
+        pts = RNG.uniform([x,z],[u,v],(120000,2))
         lot=shp.union_all(PLATS[:4]+PLATS[6:8]+PLATS[9:])
         pts=pts[shp.contains_xy(lot,*pts.T)]
         keep = burn(layers['buildings']+layers['road']+layers['track']+layers['concrete']+layers['water'],
@@ -341,13 +310,15 @@ def scatter(f,layers,mesh,dx,dz,colors,developed,stream=False):
         y = heights(q)
         scale = RNG.uniform(.63,1.33,n)
         if species==4:
-            scale *= .31+RNG.random(n)**3*(1.55+1.67*at(colors[0],q))
+            scale *= .3+RNG.random(n)**3*(1.25+.75*at(colors[0],q))
         angle = RNG.uniform(-np.pi,np.pi,n)
         c,s = np.cos(angle)*scale,np.sin(angle)*scale
         zero = np.zeros(n)
         # Native Godot MultiMesh layout, three rows of a 3x4 transform.
         transforms = np.column_stack([c,zero,s,q[:,0],zero,scale*RNG.uniform(.77,1.15,n),zero,y,
                                       -s,zero,c,q[:,1]]).astype("<f4")
+        if species == 4:
+            transforms[:,[0,8]] *= RNG.uniform(.65,1.32,(n,1))
         for _,_,ids in tiles(q,np.zeros(n,bool),384 if species==0 else 128 if species in (4,5) else 192):
             dest = f
             if stream and species>0:
@@ -358,11 +329,14 @@ def scatter(f,layers,mesh,dx,dz,colors,developed,stream=False):
     f.write(b"\0")
     index=[]
     if stream:
-        with (OUT/'badlands_cells.gz').open("wb") as chunks:
+        # Do not truncate a pack being read by an active review camera.
+        temp = CACHE/'badlands_cells.gz'
+        with temp.open("wb") as chunks:
             for (gx,gz),buf in sorted(cells.items()):
                 data = gzip.compress(buf.getvalue()+b'\0',compresslevel=3,mtime=0)
                 index.append([int(gx)*512+256,int(gz)*512+256,chunks.tell(),len(data)])
                 chunks.write(data)
+        temp.replace(OUT/'badlands_cells.gz')
     return index
 
 
@@ -400,21 +374,17 @@ def chart(y,layers,bounds,size,overview=False):
 
 
 def main():
-    global SPAWNS
+    if '--dem' in sys.argv:
+        raise SystemExit('Use survey.py --acquire for verified GeoWorld inputs before baking.')
     CACHE.mkdir(exist_ok=True,parents=True)
-    if not VECTORS.exists() and not (SOURCE/VECTORS.name).exists():
-        crop(PBF)
-    layers, blocks, strips = classify_map()
-    original = layers
+    original = layers = classify_map()
+    blocks, strips = [], []
     fiction = "--geographic" not in sys.argv
     dest = OUT if fiction else CACHE/"geographic"
     dest.mkdir(exist_ok=True,parents=True)
     if fiction:
         import layout, works
-        SPAWNS = layout.SPAWNS
         layers, blocks, strips = layout.plan_layers(original)
-        COUNTS.update(original_buildings=COUNTS["buildings"],original_skyline=COUNTS["skyline"])
-        COUNTS.pop('stopway',None)
         COUNTS["buildings"]=len(works.UNITS)
         COUNTS["walk_in"]=sum(b[-1] for b in works.UNITS)
         COUNTS["skyline"]=len(blocks)
@@ -422,8 +392,9 @@ def main():
         COUNTS["roads"]=len(works.PATHS)
         COUNTS["pools"]=len(layers["water"])
     print(COUNTS,flush=True)
-    raw = Path(sys.argv[sys.argv.index('--dem')+1]) if '--dem' in sys.argv else None
-    y, datum, dx, dz, colors, occupied = ground(raw,layers,fiction)
+    y, datum, dx, dz, colors, occupied = ground(layers,fiction)
+    if fiction:
+        np.savez_compressed(CACHE/"graded.npz",elevation=y+datum)
     mesh = tessellate(y)
     if fiction:
         if '--rooms' in sys.argv:
@@ -440,7 +411,7 @@ def main():
             (dest / "badlands.json").write_text(json.dumps(meta,indent=2)+"\n")
             print("Refitted",len(rooms),"rooms,",meta["counts"]["navigation_triangles"],"nav triangles")
             return
-        COUNTS["navigation_triangles"]=works.export(mesh,original,layers)
+        COUNTS["navigation_triangles"]=works.export(mesh,layers)
         from regions import bake as bake_regions
         bake_regions()
         blocks+=works.solids()
@@ -457,7 +428,7 @@ def main():
         print("Vegetation",flush=True)
         cells=scatter(f,layers,mesh,dx,dz,colors,occupied,fiction)
     (CACHE/"badlands.gz").replace(dest/"badlands.gz")
-    meta = dict(cells=cells,datum=datum,spacing=STEP,backdrop_spacing=STEP*6,area_km2=round(PLAY.area/1e6,3),
+    meta = dict(cells=cells,datum=datum,origin_utm11n=[EAST,NORTH],collar_spacing=16,spacing=STEP,backdrop_spacing=STEP*6,area_km2=round(PLAY.area/1e6,3),
                 backdrop_km2=round((SKY.area-PLAY.area)/1e6,3),bounds=PLAY.bounds,
                 edge=np.round(PLAY.exterior.coords,3).tolist(),horizon=np.round(SKY.exterior.coords,3).tolist(),
                 strips=strips,spawns=[[x,round(h,3),z,a] for (x,z,a),h in zip(SPAWNS,feet)],counts=COUNTS)
@@ -465,7 +436,7 @@ def main():
     print(COUNTS,flush=True)
     chart(y,layers,PLAY.bounds,2048).save((CACHE if fiction else dest)/"ellis.png")
     if not fiction:
-        chart(y,layers,(-5650,-5350,7610,6680),1500,True).save(dest/"extent.jpg",quality=94)
+        chart(y,layers,SKY.bounds,1500,True).save(dest/"extent.jpg",quality=94)
 
 
 if __name__=="__main__":

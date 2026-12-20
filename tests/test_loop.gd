@@ -23,25 +23,55 @@ func _wait_screen(main: Node, script_name: String, ms := 20000) -> bool:
 
 func test_three_raid_loop() -> void:
 	Profile.new_profile()
-	Profile.save()
+	Profile.delete_save()
 	var main: Node = load("res://scripts/core/main.gd").new()
 	t.add_child(main)
 	await t.get_tree().process_frame
 	t.check(main.current.get_script().resource_path.ends_with("main_menu.gd"), "launches into the main menu")
+	main.show_screen("creator")
+	main.current.choose_background("paramedic")
+	main.current.begin_game()
+	t.check(await _wait_screen(main,"bunker_hub.gd"), "a new character enters the bunker")
+	t.eq(int(Profile.stats.raids), 0, "clean record before deployment")
 	# --- Raid 1: loot and extract
-	main.show_screen("hub", {"tab": "operations"})
-	await t.get_tree().process_frame
 	main.current.services._deploy()
 	var r: Raid = await _wait_raid(main)
 	t.check(r.hud != null and r.inventory_ui != null, "raid has HUD and inventory")
-	var c: LootContainer = r.zone.containers[0]
-	for cc in r.zone.containers:
-		if not cc.grid.is_empty():
-			c = cc
+	# Reproduce a wound through the live damage, HUD and physical treatment paths.
+	var hit := DamageInfo.melee(18.0,r.player.global_position,Vector3.RIGHT,null,1.0)
+	hit.limb = "arm_l"
+	hit.zone = "arm"
+	r.player.apply_damage(hit)
+	t.check(r.player.condition.bleeding and r.hud.dmg_t > 0, "hit drives bleeding and directional feedback")
+	t.check(r.inventory_ui.open("Navigation"),"chart available in the field")
+	await t.get_tree().create_timer(1.0).timeout
+	r.inventory_ui.shell.activate("Medical")
+	var exam = r.inventory_ui.shell.page
+	var supplies := Profile.loadout.find_stack(func(s): return s.id == "med_bandage")
+	t.check(supplies != null and exam.compatible("torso",supplies),"pressure bandage addresses systemic bleeding")
+	if supplies:
+		exam._treat("torso",supplies)
+		await t.get_tree().create_timer(5.0).timeout
+		t.check(not r.player.ui_open and not r.player.condition.bleeding,"manual treatment completes after stowing")
+	# A generated container origin may be behind its own counter. Exercise
+	# the live sightline check and don't assume the first random roll is usable.
+	var storage := preload("res://scripts/coop/storage.gd")
+	for c: LootContainer in r.zone.containers:
+		if c.grid.is_empty() or c.locked or c.hidden:
+			continue
+		for side in [Vector3.BACK,Vector3.RIGHT,Vector3.FORWARD,Vector3.LEFT]:
+			r.player.global_position = c.global_position + side * 1.15
+			if storage.unobstructed(r.player,c):
+				c.interact(r.player)
+				if r.inventory_ui.is_open:
+					break
+		if r.inventory_ui.is_open:
 			break
-	r.player.global_position = c.global_position + Vector3(0,0,1)
-	c.interact(r.player)
 	t.check(r.inventory_ui.is_open, "searching opens the transfer UI")
+	if not r.inventory_ui.is_open:
+		main.queue_free()
+		await t.get_tree().process_frame
+		return
 	r.inventory_ui.panel._take_all()
 	r.inventory_ui._set_open(false)
 	var shard := ItemStack.create("val_shard")
@@ -103,6 +133,9 @@ func test_three_raid_loop() -> void:
 	hub._deploy()
 	r = await _wait_raid(main)
 	t.check(r.player.weapons.stack != null or Profile.loadout.slots.primary != null, "re-equipped for raid 3")
+	# Allow the newly deployed world to enter the running state before opening pause.
+	await t.get_tree().create_timer(1.2).timeout
+	r.hud._toggle_pause()
 	r.abandon()
 	t.check(await _wait_screen(main, "results.gd"), "abandoning shows results")
 	t.eq(Profile.last_result.outcome, "mia", "abandon resolves as MIA")

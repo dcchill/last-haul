@@ -113,6 +113,8 @@ static func _scale(w: Dictionary, key: String, m: float) -> void:
 ## A build's weapon block: `parts` is slot -> ItemStack on a weapon whose definition is `base`.
 static func build(base: Dictionary, parts: Dictionary, state := {}) -> Dictionary:
 	var w := base.duplicate()
+	if parts.has("magazine"):
+		w.mag = WeaponParts.part_of(parts.magazine).get("capacity", base.mag)
 	_raw(w, base, parts)
 	_apply(w, passive(parts))
 	_apply(w, conditional(parts, state))

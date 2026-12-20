@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from shapely.ops import nearest_points
 import shapely as shp
 
-from layout import SITES, STOPS, PLAY, design, footprint, rect, field, offset
+from layout import AXIS, EXITS, SITES, STOPS, PLAY, design, footprint, rect, field, offset, local
 from rooms import HOMES, design_rooms, cutouts
 from grounds import stop_scene
 from build import X0,Z0,X1,Z1,STEP,at,burn,OUT,block
@@ -15,7 +15,7 @@ UNITS, PATHS, APRONS, STRIPS = design()
 PADS = [
     (0,0,0,452,365),(1,0,0,316,345),(2,0,0,306,305),(3,0,-10,342,225),
     (4,0,15,358,290),(5,0,-51,394,304),(6,0,0,290,258),(7,0,0,280,221),
-    (8,0,-43,290,145),(9,-26,15,244,166),(10,0,-10,120,87),(11,0,0,320,260),
+    (8,0,-43,290,145),(9,-26,15,244,166),(10,0,-10,154,100),(11,0,0,320,260),
     (12,0,-20,300,244),(13,0,0,320,300)]
 def platform(i,u,v,w,d):
     _,x,z,_=SITES[i]
@@ -31,46 +31,57 @@ def obstacles():
         out.append((kind,x,z,w,d,h,a))
     for i,(_,x,z,_) in enumerate(SITES):
         for j,(u,v) in enumerate([(-21,10),(18,-11),(48,12)]):
-            if i==10 and j==2:continue
+            if i in (9,10) and j==2:continue
             put(["divider","salvage","wreck"][(i+j)%3],x+u,z+v,4.6,2,1.8,j*9-12)
     for i,(label,x,z) in enumerate(STOPS):
         put(["wreck","salvage","divider"][i%3],x,z,4.6,2,1.8,(i*47)%180)
         put("outcrop",x+8,z-7,8,6,3,(i*41)%180)
     for u in (-134,-66,62,128):
         for v in (55,119):
-            put("airframe",-890+u,620+v,43,36,10,7 if v==55 else -8)
+            put("airframe",*local(4,u,v),43,36,10,7 if v==55 else -8)
     for u in (-92,92):
         for v in range(-165,-20,16):
-            put("solar",520+u,-1820+v,139,5,4)
+            put("solar",*local(5,u,v),139,5,4)
     for u in (52,112):
-        put("lagoon",750+u,241,44,57,1)
-    for x,z in [(2990,-634),(3040,-645),(-2435,-388),(2280,208)]:
-        put("mast",x,z,5,5,48)
-    for x,z in [(-2684,-441),(1598,-875),(-3277,786),(747,683),(1932,209)]:
-        put("checkpoint",x,z,10,4,4,0)
-    for x,z in [(882,1583),(935,1634),(1035,1758),(1625,142),(1790,172),(2047,284),
-                (1000,980),(-164,780),(-1025,836),(1900,-1081),(2459,-1105),(482,951)]:
+        put("lagoon",*local(6,u,-59),44,57,1)
+    for site,u,v in [(10,-10,21),(10,25,22),(0,-85,101),(9,60,-42)]:
+        put("mast",*local(site,u,v),5,5,48)
+    for x,z in [(-690,264),(1466,-332),(-1225,624),(-496,-1022),(1492,237)]:
+        put("checkpoint",x,z,10,4,4)
+    # Staging cover is offset from each through lane. The beacon sits on
+    # a level shoulder with at least two exits to the county circuit.
+    for kind,x,z,a in [("outcrop",-1862,-300,27),("divider",-1820,-290,78),
+            ("salvage",-1033,-1812,20),("wreck",-1005,-1843,12),
+            ("divider",1584,-696,10),("outcrop",1621,-660,46),
+            ("wreck",-144,1856,34),("salvage",-182,1829,-12)]:
+        put(kind,x,z,10 if kind=="outcrop" else 5,6 if kind=="outcrop" else 2,3 if kind=="outcrop" else 1.8,a)
+    for x,z in [(-780,1370),(-810,1544),(-235,1624),(1365,167),(1447,183),(1592,401),
+                (935,720),(-119,691),(-1092,1081),(1629,-1111),(1120,-1338),(-1005,681)]:
         put("outcrop",x,z,14,8,5,(x+z)%180)
     for z,gate in [(-176,-12),(142,0)]:
         for a,b in [(-225,gate-10),(gate+10,225)]:
-            put("rampart",-2350+(a+b)/2,-480+z,b-a,1.4,5.4)
+            put("rampart",*local(0,(a+b)/2,z),b-a,1.4,5.4)
     for x,gate in [(-225,0),(225,3)]:
         for a,b in [(-176,gate-10),(gate+10,142)]:
-            put("rampart",-2350+x,-480+(a+b)/2,b-a,1.4,5.4,90)
-    for x in (688,707,726,745):
-        put("target",x,-1020,2.4,1.1,2.4)
-    put("backstop",716,-1043,95,3,5)
+            put("rampart",*local(0,x,(a+b)/2),b-a,1.4,5.4,90)
+    for x in (38,57,76,95):
+        put("target",*local(12,x,-95),2.4,1.1,2.4)
+    put("backstop",*local(12,66,-118),95,3,5)
+    # A sheltered holding position before the exposed last few metres.
+    # Leave a vehicle turning circle and both sides of each beacon open.
+    put("divider",*local(0,-28,112),5,2,1.1,28)
+    put("salvage",*local(6,-28,111),5,2,1.8,18)
+    put("wreck",*local(1,-28,124),5,2,1.8,-21)
     return out
 COVER=obstacles()
 
 def works(y,developed):
     z,x=np.mgrid[Z0:Z1+1:STEP,X0:X1+1:STEP]
-    # Soften surviving berms in the disused airport footprint only.
-    delta = np.hypot((x+1480)/1620,(z-64)/1500)
-    y += (ndi.gaussian_filter(y,2.8)-y)*np.clip((1.2-delta)*5,0,.94)
+    # Preserve surveyed relief beyond the work limits.
+    qx,qz = local(8,31,310)
     # A terraced extraction pit with an uncut side for the haul ramp.
-    r = np.hypot((x-811)*.82,z-1820)+7*np.sin(x*.046)+6*np.cos(z*.025)
-    ramp = np.clip((np.abs(x-729)+np.maximum(z-1820,0)-24)/70,0,1)
+    r = np.hypot((x-qx)*.82,z-qz)+7*np.sin(x*.046)+6*np.cos(z*.025)
+    ramp = np.clip((np.abs(x-qx+82)+np.maximum(z-qz,0)-24)/70,0,1)
     y -= sum(np.clip((edge-r)/22,0,1) for edge in [249,186,126,67])*4.8*ramp
     developed[r<255]=255
     sites = []
@@ -81,11 +92,19 @@ def works(y,developed):
         targets.append(h)
         sites.append(pad)
     # One plane through the hangars, apron and foundations, not the entire valley.
-    sites.append(rect(*field(0,-131),2130,419,-52))
+    sites.append(shp.union_all([rect(*field(0,0),2110,144,AXIS),
+        rect(*field(0,-176),980,328,AXIS),
+        *(p.buffer(22) for p,_,_ in PATHS if p.distance(rect(*field(0,0),1980,46,AXIS))<1)]))
     targets.append(float(at(y,np.array([field(0,0)]))[0]))
+    for _,_,sx,sz,_ in EXITS:
+        sites.append(shp.Point(sx,sz).buffer(26))
+        targets.append(float(at(y,np.array([[sx,sz]]))[0]))
+    for _,sx,sz in STOPS:
+        sites.append(shp.Point(sx,sz).buffer(8))
+        targets.append(float(at(y,np.array([[sx,sz]]))[0]))
     def flatten():
         for i,(h,pad) in enumerate(zip(targets,sites)):
-            blend = 120 if i in (9,10) else 56
+            blend = 90 if i<=len(PLATS) else 36
             u,v,w,d=pad.bounds
             sub = np.s_[int((v-Z0-blend-32)/8):int((d-Z0+blend+40)/8),
                         int((u-X0-blend-32)/8):int((w-X0+blend+40)/8)]
@@ -102,7 +121,7 @@ def works(y,developed):
     road_h=np.zeros_like(y)
     for line,w,dirt in PATHS:
         pts=np.array(shp.segmentize(line,3).coords)
-        vals=ndi.gaussian_filter1d(at(y,pts),11,mode="nearest")
+        vals=ndi.gaussian_filter1d(at(y,pts),19,mode="nearest")
         ix,iz=np.rint((pts-[X0,Z0])/8).astype(int).T
         road_seed[iz,ix]=1
         road_h[iz,ix]=vals
@@ -111,18 +130,12 @@ def works(y,developed):
     weight=np.clip((6.2-dist)/4,0,1)
     y+=(target-y)*weight**2*(3-2*weight)
     flatten()
-    # A constant-grade cut into each eastern bench. Use exact projections
-    # instead of snapping to the nearest DEM sample on a diagonal ascent.
-    for (line,_,_),i in zip(PATHS[-2:],(9,10)):
-        mask=shp.contains_xy(line.buffer(62),x,z)
-        points=shp.points(x[mask],z[mask])
-        along=shp.line_locate_point(line,points)
-        side=shp.distance(line,points)
-        h0=at(y,np.array([line.coords[0]]))[0]
-        slope=np.clip((along-30)/(line.length-75),0,1)
-        bed=h0+(targets[i]-h0)*slope
-        t=np.clip((62-side)/43,0,1)
-        y[mask]+=(bed-y[mask])*t*t*(3-2*t)
+    # Blend the longitudinal profile where roads leave level courts. Keep
+    # the decks fixed so the street and entrance stay at exactly one height.
+    decks = burn([p.buffer(9) for p in sites], BOX, y.shape)>0
+    shoulders = np.where(decks, 0., np.clip((6-dist)/3,0,1)).astype("f")
+    for _ in range(6):
+        y += (ndi.gaussian_filter(y,2.2)-y)*shoulders
     developed[dist<1.6]=255
     # Keep a narrow worn footpath to the roadside supplies. No paving.
     lines=shp.union_all([line for line,w,_ in PATHS])
@@ -169,7 +182,8 @@ def navigation(heights, rooms):
         near=nearest_points(foot,lanes)[1]
         corridors.append(shp.LineString([foot,near]).buffer(5,quad_segs=4))
         corridors.append(foot.buffer(8,quad_segs=6))
-    surface=shp.union_all(corridors+PLATS+APRONS+[rect(*field(0,-217),901,211,-52)])
+    surface=shp.union_all(corridors+PLATS+APRONS+[rect(*field(0,-217),901,211,AXIS),
+        *(shp.Point(x,z).buffer(14) for _,_,x,z,_ in EXITS)])
     cut=[p for b in UNITS for p,h in walls(b)]
     cut.extend(rect(x,z,w,d,a) for kind,x,z,w,d,h,a in COVER)
     for unit,room,boxes in rooms:
@@ -199,7 +213,7 @@ def navigation(heights, rooms):
 def staging():
     return {STOPS[i][0]:stop_scene(i) for i in range(len(STOPS))}
 
-def export(mesh,original,layers):
+def export(mesh,layers):
     height=mesh[-1]
     def point(x,z):
         return [x,round(float(height(np.array([[x,z]]))[0]),3),z]
@@ -208,11 +222,12 @@ def export(mesh,original,layers):
     units=[[i,role,*point(x,z),w,d,h,a,enter] for i,role,x,z,w,d,h,a,enter in UNITS]
     sites=[[name,*point(x,z),sign] for name,x,z,sign in SITES]
     cover=[[kind,*point(x,z),w,d,h,a] for kind,x,z,w,d,h,a in COVER]
+    exits=[[key,name,*point(x,z),vehicle] for key,name,x,z,vehicle in EXITS]
     stops=[[name,*point(x-4,z+2)] for name,x,z in STOPS]
     perimeter=[point(*p) for p in np.array(shp.segmentize(PLAY,95).exterior.coords)[:-1].round(2)]
     routes = [np.array(shp.segmentize(p,4).coords) for p,_,_ in PATHS]
     grades = [np.max(np.abs(np.diff(height(r)))/np.linalg.norm(np.diff(r,axis=0),axis=1)) for r in routes]
-    report = dict(original_paved_m2=paved(original),paved_m2=paved(layers),
+    report = dict(paved_m2=paved(layers),
         road_m=round(sum(p.length for p,_,dirt in PATHS if not dirt)),
         track_m=round(sum(p.length for p,_,dirt in PATHS if dirt)),
         peak_grade=round(float(max(grades)),4),nearest_site_m=np.rint(cKDTree(
@@ -220,7 +235,9 @@ def export(mesh,original,layers):
     print("Grades",[(i,round(float(g),3)) for i,g in enumerate(grades) if g>.095],report,flush=True)
     rooms = list(design_rooms())
     count = navigation(height, rooms)
+    from verges import margins
+    verges = margins(height,layers,PATHS,PLATS,COVER)
     (OUT/'badlands_plan.json').write_text(json.dumps(dict(sites=sites,units=units,cover=cover,
-        stops=stops,staging=staging(),markers=perimeter,metrics=report,rooms=[r for _,r,_ in rooms]),
+        verges=verges,exits=exits,stops=stops,staging=staging(),markers=perimeter,metrics=report,rooms=[r for _,r,_ in rooms]),
         separators=(',',':'))+'\n')
     return count

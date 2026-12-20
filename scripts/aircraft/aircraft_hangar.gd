@@ -50,6 +50,9 @@ static func store(p: Object, type: String, data: Dictionary, uid := "") -> Strin
 	var i := find(p, uid) if uid != "" else -1
 	var rec := {"uid": uid, "type": type, "data": data.duplicate(true), "status": STORED, "site": {}, "raids_left": 0, "since": int(p.raid_counter)}
 	if i >= 0:
+		# The removed pods stay at home, separate from the aircraft's raid data.
+		if p.aircraft[i].has("stored_pods"):
+			rec.stored_pods = p.aircraft[i].stored_pods
 		p.aircraft[i] = rec
 		return uid
 	if p.aircraft.size() >= capacity(p):
@@ -152,6 +155,87 @@ static func refuel(p: Object, uid: String) -> Dictionary:
 	p.spend(cost)
 	rec.data.state["fuel"] = float(AircraftDB.get_def(String(rec.type)).fuel.capacity_l)
 	return {"ok": true, "cost": cost}
+
+static func refit_plan(p: Object, uid: String) -> Dictionary:
+	var rec := record(p, uid)
+	if rec.is_empty() or rec.status != STORED or uid == p.deployed_aircraft:
+		return _no("It has to be in the hangar")
+	var saved: Dictionary = rec.data.get("state", {})
+	if not saved.has("loadout") or not saved.has("stores") or saved.get("destroyed", false) or float(saved.get("health", 0)) <= 0:
+		return _no("Airframe unavailable")
+	var def := AircraftDB.get_def(rec.type)
+	if not def.model.has("benches"):
+		return _no("No transport kit for this aircraft")
+	var target := "transport"
+	if saved.loadout == "transport":
+		target = String(rec.get("stored_pods", {}).get("loadout", def.spawn_loadout))
+	var label := "Fit unarmed transport benches (6 seats)" if target == "transport" else "Refit %s (2 seats)" % AircraftDB.loadout(target).name
+	return {"ok": true, "target": target, "label": label, "cost": int(cfg().loadout_change_scrip)}
+
+static func refit(p: Object, uid: String, target: String) -> Dictionary:
+	var plan := refit_plan(p, uid)
+	if not plan.ok:
+		return plan
+	if target != plan.target:
+		return _no("That configuration is unavailable")
+	if not p.spend(plan.cost):
+		return _no("Needs %d scrip" % plan.cost)
+	var rec := record(p, uid)
+	var saved: Dictionary = rec.data.state
+	if target == "transport":
+		rec.stored_pods = {"loadout": saved.loadout, "stores": saved.stores}
+		saved.stores = {}
+	else:
+		# A found transport has no pods waiting at home. Fit empty ones.
+		var st := AircraftState.new(AircraftDB.get_def(rec.type), rec.type)
+		st.from_dict(rec.get("stored_pods", {"loadout": target}))
+		saved.stores = st.stores
+		rec.erase("stored_pods")
+	saved.loadout = target
+	return {"ok": true, "note": "Fitted %s for %d scrip." % [AircraftDB.loadout(target).name, plan.cost]}
+
+## Quote one belt against a copy of the fitted stores. The dealer delivers straight
+## to the pods, so the bulk price never applies to loose rounds in the stash.
+static func rearm_plan(p: Object, uid: String) -> Dictionary:
+	var rec := record(p, uid)
+	if rec.is_empty() or rec.status != STORED or uid == p.deployed_aircraft:
+		return _no("It has to be in the hangar")
+	var saved: Dictionary = rec.data.get("state", {})
+	var st := AircraftState.new(AircraftDB.get_def(rec.type), rec.type)
+	st.from_dict(saved)
+	if st.destroyed() or saved.get("destroyed", false):
+		return _no("Wrecked")
+	var pylons := st.pylons_of("gun")
+	if pylons.is_empty():
+		return _no("No guns fitted")
+	var loaded := st.rounds_of("gun")
+	var capacity := st.capacity_of("gun")
+	if loaded >= capacity:
+		return _no("Gun pods full")
+	var item := String(st.store_def(pylons[0]).ammo_item)
+	var stock: Dictionary = AircraftDB.section("economy").trader.stock.get(item, {})
+	var n := mini(capacity - loaded, int(stock.get("qty", 0)))
+	var cost := roundi(ItemDB.buy_price(item) * n * float(stock.get("price_mult", 1.0)))
+	if n <= 0 or cost <= 0:
+		return _no("No belts available")
+	# Share the belt between alternating guns, using any spare room last.
+	var left := n
+	var share := ceili(float(n) / pylons.size())
+	for pylon in pylons:
+		left -= st.load_rounds(pylon, mini(left, share))
+	for pylon in pylons:
+		left -= st.load_rounds(pylon, left)
+	return {"ok": true, "n": n, "cost": cost, "loaded": loaded, "capacity": capacity, "stores": st.stores}
+
+static func rearm(p: Object, uid: String) -> Dictionary:
+	var plan := rearm_plan(p, uid)
+	if not plan.ok:
+		return plan
+	if not p.spend(plan.cost):
+		return _no("Needs %d scrip" % plan.cost)
+	record(p, uid).data.state.stores = plan.stores
+	return {"ok": true, "n": plan.n, "cost": plan.cost,
+		"note": "Loaded %d gun rounds for %d scrip.  %d / %d aboard." % [plan.n, plan.cost, plan.loaded + plan.n, plan.capacity]}
 
 # ------------------------------------------------------------------ raids
 
@@ -316,7 +400,7 @@ static func panel_text(p: Object = null) -> String:
 	for rec: Dictionary in pr.aircraft:
 		lines.append("%s%s" % ["> " if String(rec.uid) == String(pr.selected_aircraft) else "  ", summary(rec)])
 	lines.append("")
-	lines.append("Console: hangar list | buy [type] | select <n> | repair <n> | refuel <n> | scrap <n>. Deploying costs %d scrip in crew and transport." % int(cfg().get("deploy_fee_scrip", 0)))
+	lines.append("Console: hangar list | buy [type] | select <n> | repair <n> | refuel <n> | rearm <n> | scrap <n>. Deploying costs %d scrip in crew and transport." % int(cfg().get("deploy_fee_scrip", 0)))
 	return "\n".join(lines)
 
 static func _no(why: String) -> Dictionary:

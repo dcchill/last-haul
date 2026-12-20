@@ -4,12 +4,13 @@ extends RefCounted
 ## A part definition says which slot it goes in, what it opens, blocks and needs, and how it changes
 ## the weapon's stats. Weapons without `slots` are untouched by everything here.
 
-const LABEL := {"barrel": "Barrel", "handguard": "Handguard", "stock": "Stock", "mount": "Scope mount",
+const Rails := preload("res://scripts/inventory/weapon_rails.gd")
+const LABEL := {"bipod": "Bipod", "magazine": "Magazine", "barrel": "Barrel", "handguard": "Handguard", "stock": "Stock", "mount": "Scope mount",
 	"grip": "Pistol grip", "rear": "Rear sight", "optic": "Optic", "cheek": "Cheek rest", "muzzle": "Muzzle",
 	"magnifier": "Magnifier", "under": "Under rail", "side": "Side rail", "cover": "Rail cover", "module": "Stabiliser", "sensor": "Sensor"}
 ## Slots in the order they are built, shown and have their effects applied.
 const ORDER := ["barrel", "handguard", "stock", "mount", "grip", "rear", "optic", "magnifier", "cheek", "muzzle", "under", "side", "cover",
-	"module", "sensor"]
+	"module", "sensor", "bipod", "magazine"]
 ## Need a bench: only swapped in the hub.
 const BENCH := ["barrel", "handguard", "stock", "mount", "grip", "module", "sensor"]
 const FIELD_TIME := 2.0
@@ -39,12 +40,27 @@ static func _open(s: ItemStack, parts: Dictionary) -> Array:
 static func _find(s: ItemStack, slot: String) -> ItemStack:
 	return s.parts.get(slot)
 
+## A family can share rail hardware while retaining model-specific magazines.
+static func matches_host(w: Dictionary, p: Dictionary) -> bool:
+	if p.is_empty() or not w.has("slots"):
+		return false
+	if p.has("hosts") and w.model not in p.hosts:
+		return false
+	if p.slot == "under" and p.get("bipod", false) and "bipod" in w.slots:
+		return false
+	return w.platform == p.platform or w.platform in p.get("also", [])
+
+static func needs_magazine(s: ItemStack) -> bool:
+	return factory(s.id).has("magazine") and not s.parts.has("magazine")
+
 ## Why this part cannot go on, or "" when it can. It replaces whatever is in its slot.
 static func refusal(s: ItemStack, part: ItemStack) -> String:
 	var p := part_of(part)
-	if not moddable(s) or p.is_empty() or not (p.get("platform", "") == s.def().weapon.get("platform", "") or s.def().weapon.get("platform", "") in p.get("also", [])):
+	if not moddable(s) or not matches_host(s.def().weapon, p):
 		return "Does not fit this weapon"
 	var slot: String = p.slot
+	if slot == "magazine" and s.rounds > 0:
+		return "Unload rounds first"
 	for need in p.get("needs", {}):
 		var have := _find(s, need)
 		if have == null:
@@ -62,6 +78,21 @@ static func refusal(s: ItemStack, part: ItemStack) -> String:
 		# A replacement must still carry what is mounted to it.
 		if q.get("needs", {}).has(slot) and not part.id in q.needs[slot]:
 			return "Remove the %s first" % ItemDB.display_name(s.parts[other].id)
+	if Rails.CONTACT.has(part.id) or slot == "magnifier":
+		var trial := s.parts.duplicate()
+		trial[slot] = part
+		var positions := s.rail_positions.duplicate()
+		if s.parts.get(slot)!=part:
+			positions.erase(slot)
+		var layout := Rails.resolve(s.id,trial,positions)
+		if not layout.missing.is_empty():
+			if slot=="magnifier":
+				return "The optic and magnifier need a longer top rail"
+			if Rails.rail(s.id,trial,slot).is_empty():
+				if s.id=="rifle_rem700" and slot=="under":
+					return "Fit a railed chassis first"
+				return "No compatible mounting surface on this build"
+			return "Insufficient rail clearance for the %s" % LABEL[slot].to_lower()
 	return ""
 
 ## The build after putting `part` in (or emptying) `slot`: {"parts": .., "out": [removed stacks]}.
@@ -86,7 +117,20 @@ static func _plan(s: ItemStack, slot: String, part: ItemStack) -> Dictionary:
 				out.append(parts[k])
 				parts.erase(k)
 				again = true
-	return {"parts": parts, "out": out}
+	var positions := s.rail_positions.duplicate()
+	positions.erase(slot)
+	var layout := Rails.resolve(s.id,parts,positions)
+	# Losing a rail can invalidate a long accessory even if the new
+	# furniture still exposes the same slot.
+	for lost in layout.missing:
+		if lost=="optic" and parts.has("magnifier"):
+			out.append(parts.magnifier)
+			parts.erase("magnifier")
+			if not Rails.options(s.id,parts,"optic").is_empty():
+				continue
+		out.append(parts[lost])
+		parts.erase(lost)
+	return {"parts": parts, "out": out, "positions": Rails.resolve(s.id,parts,positions).positions}
 
 ## What would come off along with this slot's part.
 static func would_remove(s: ItemStack, slot: String) -> Array:
@@ -108,6 +152,8 @@ static func fit(s: ItemStack, part: ItemStack, grids: Array) -> String:
 	var pos: Vector2i = e.pos
 	var rot: bool = e.rot
 	var plan := _plan(s, part_of(part).slot, part)
+	if not plan.parts.values().has(part):
+		return "No compatible mounting surface on this build"
 	from.remove(part)
 	if not _store(plan.out, grids):
 		from.place(part, pos, rot)
@@ -119,6 +165,8 @@ static func fit(s: ItemStack, part: ItemStack, grids: Array) -> String:
 static func remove(s: ItemStack, slot: String, grids: Array) -> String:
 	if not s.parts.has(slot):
 		return "Nothing fitted"
+	if slot == "magazine" and s.rounds > 0:
+		return "Unload rounds first"
 	var plan := _plan(s, slot, null)
 	if not _store(plan.out, grids):
 		return "No room for what comes off"
@@ -129,6 +177,7 @@ static func _commit(s: ItemStack, plan: Dictionary) -> void:
 	for p in plan.out:
 		p.found_in_raid = p.found_in_raid or s.found_in_raid
 	s.parts = plan.parts
+	s.rail_positions = plan.positions.duplicate(true)
 
 static func _store(stacks: Array, grids: Array) -> bool:
 	var done := []
@@ -212,7 +261,7 @@ static func zoom_range(s: ItemStack) -> Vector2:
 static func bipod_braced(s: ItemStack, crouching: bool, grounded: bool, speed: float) -> bool:
 	if not moddable(s):
 		return false
-	var under := _find(s, "under")
+	var under := _find(s, "bipod") if s.parts.has("bipod") else _find(s, "under")
 	return crouching and grounded and speed < 0.1 and under != null and bool(part_of(under).get("bipod", false))
 
 static func has_barrel(s: ItemStack) -> bool:
@@ -244,9 +293,12 @@ static func damage_scale(w: Dictionary) -> float:
 static func signature(s: ItemStack) -> String:
 	if s == null:
 		return ""
-	var out := String(s.def().get("weapon", {}).get("model", ""))
+	var out := String(s.def().get("weapon", {}).get("model", "")) + ("@" + s.finish if s.finish != "" else "")
 	for slot in ORDER:
 		if s.parts.has(slot):
 			var p: ItemStack = s.parts[slot]
 			out += "|" + p.id + ("!" if WeaponStats.depleted(p) else "") + ("@" + p.finish if p.finish != "" else "")
+			if s.rail_positions.has(slot):
+				var stop: Array = s.rail_positions[slot]
+				out += "#%s/%d" % [stop[0],int(stop[1])]
 	return out

@@ -1,5 +1,7 @@
 # Quality checklist
 
+- [ ] For environmental work, verify the [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md), the current ledger, seeded item conservation, capsule clearance and live search on the actual support.
+
 Use for every new or revised asset or area. Compare with [the art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and the closest [approved Woodlands views](../Woodlands/README.md). Record pass, fail or inapplicable with evidence. Identify unresolved checks before integration.
 
 ## A. Source and licence

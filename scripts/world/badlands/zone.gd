@@ -33,7 +33,8 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		var id: String = Manifest.INSERTIONS.keys()[i]
 		insertions.append({"id":id, "name":Manifest.INSERTIONS[id], "pos":Vector3(row[0],row[1],row[2]), "yaw":row[3]})
 	build_outdoor(rng_, conditions_, insertions[0].id)
-	grade.base_density = .00039
+	# Preserve the outdoor fog-to-clear ratio at basin visibility distances.
+	grade.base_density = .001365 if conditions.get("weather") == "fog" else .00039
 	_env.tonemap_exposure = 1.09
 	_env.adjustment_saturation = 1.08
 	_env.adjustment_contrast = 1.035
@@ -61,7 +62,7 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	play_limit = preload("res://scripts/world/play_limit.gd").new()
 	play_limit.setup(self,boundary)
 	add_child(play_limit)
-	# Cloth roller shades diffuse the Mojave sun. Their tint and the local
+	# Cloth roller shades diffuse the desert sun. Their tint and the local
 	# fill behind them track the raid clock, including overcast and night.
 	for sector in 12:
 		var cloth := StandardMaterial3D.new()
@@ -81,8 +82,25 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	# Leave the approach and the third-person camera clear of the beacon.
 	for ins in insertions:
 		var side := Vector3.LEFT.rotated(Vector3.UP,deg_to_rad(ins.yaw))
-		extraction("return_" + ins.id,ins.name,ins.pos + side*10.0,Vector3.ZERO,"",5.0).vehicle_ok = true
+		_station("return_" + ins.id, ins.name, ins.pos + side*10.0, true, -side)
+	for row: Array in plan.exits:
+		var at := Vector3(row[2], row[3], row[4])
+		_station(row[0], row[1], at, row[5], play_limit.sample(at))
 	get_tree().physics_frame.connect(_ground_beacons,CONNECT_ONE_SHOT)
+
+func container(parent: Node3D, kind: String, pos: Vector3, rot: float, label: String, table: String) -> LootContainer:
+	var box := super.container(parent, kind, pos, rot, label, table)
+	# The third-person storage ray ends inside the prop. Its own solid
+	# belongs to the same interaction as the search trigger.
+	for sibling in box.get_parent().get_children():
+		if sibling is StaticBody3D and not sibling.has_meta("interactable"):
+			sibling.set_meta("interactable", box)
+	return box
+
+func _station(id: String, title: String, at: Vector3, drive: bool, approach: Vector3) -> void:
+	var station := extraction(id, title, at, Vector3.ZERO, "", 5.0)
+	station.vehicle_ok = drive
+	preload("res://scripts/world/badlands/call_post.gd").fit(self, station, extractions.size(), approach)
 
 func _ground_beacons() -> void:
 	var space := get_world_3d().direct_space_state
@@ -97,7 +115,7 @@ func _ground_beacons() -> void:
 			continue
 		station.global_position = hit.position
 		# Keep the radio upright while its ground marking follows the slope.
-		var ring := station.get_child(-1) as Node3D
+		var ring := station.get_node("ZoneMark") as Node3D
 		ring.basis = Basis(Quaternion(Vector3.UP,hit.normal))
 
 func adjust_look(look: Dictionary, late: float) -> void:
@@ -158,6 +176,10 @@ func _surface() -> ShaderMaterial:
 	var a: Array = survey.strips[0]
 	material.set_shader_parameter("strip_a",Vector4(a[0],a[1],a[2],a[3]))
 	material.set_shader_parameter("half_width",float(a[4])*.5)
+	var court: Array = plan.sites[0]
+	var quarry: Array = plan.sites[8]
+	material.set_shader_parameter("command_site", Vector2(court[1], court[3]))
+	material.set_shader_parameter("quarry_site", Vector2(quarry[1], quarry[3]))
 	var blank := Image.create_empty(1,1,false,Image.FORMAT_RGBA8)
 	blank.fill(Color(0,0,0,0))
 	material.set_shader_parameter("coverage",ImageTexture.create_from_image(blank))
@@ -259,7 +281,7 @@ func _tile(parent: Node3D, arrays: Array, mat: Material, solid: bool) -> void:
 
 func _foliage() -> void:
 	var patch := Habitat.new()
-	patch.name = "Mojave"
+	patch.name = "BasinScrub"
 	add_child(patch)
 	patch.prepare()
 	while true:

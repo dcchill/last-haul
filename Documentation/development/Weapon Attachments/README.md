@@ -1,6 +1,6 @@
 # Weapon attachments
 
-90 attachments: the 28 that existed and the 62 library models, on the existing weapons.
+See the [current rail placement audit](../../AssetProduction/Equipment/AttachmentReview/Rails/README.md) for compatible mounts, movement controls and gameplay captures. The original catalog below covers 90 attachments, including the 62 library models.
 
 - [CATALOG.md](CATALOG.md): every part, what takes it and what it does
 - [BALANCE.md](BALANCE.md): configuration test results and performance
@@ -19,7 +19,7 @@ Right-click a weapon in the inventory and choose **Modify**. Pointing at a part 
 | Balance numbers and limits | `tools/weapons/attachments/build_catalog.py`, which writes `data/attachments.json`, the placement files beside each model and the catalog |
 | Stat calculation | `scripts/inventory/weapon_stats.gd` |
 | Fitting, compatibility, cascades | `scripts/inventory/weapon_parts.gd` |
-| Placement on the guns | `scripts/art/weapon_models.gd`; host mounts are in `HOSTS` in the generator |
+| Placement on the guns | `scripts/inventory/weapon_rails.gd` defines adjustable mounts and clearance. `scripts/art/weapon_models.gd` places the models and markers. |
 | Furniture a part can hide | `tools/weapons/attachments/split_hosts.py` writes `<model>_split.glb` beside the AK-47, Vektor M45 and Model 700 models, which are not modified |
 | Tests | `tests/test_attachments.gd` (`LH_SUITES=attachments`) |
 

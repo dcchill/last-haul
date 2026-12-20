@@ -1,5 +1,17 @@
 ﻿# Last Haul attachment review
 
+## Rail placement
+
+The [rail placement audit](Rails/README.md) covers 22 weapons and 143 parts, with a placement table, Gunsmith controls and matched Woodlands views of the M4 holo.
+
+## Angled foregrips
+
+The [Godot comparison](angled-grips.jpg) shows the seven corrected rail grips in inventory, on the MCX, in the support hand and in Woodlands. The muzzle points left in both side views. The separate SLR grip already faced the correct direction. The catalog meshes were turned 180 degrees around their vertical axes, retaining the rail seats, texture coordinates and triangle counts. The exporter now uses the angled sheet's forward axis. Support markers and finger poses were refitted to the rotated geometry.
+
+Godot 4.7.2 passed 7,368 attachment and weapon part checks including 14 direction and contact checks. All seven grips recovered after an interrupted reload in the preview. The optional geometry audit still reports possible firing-thumb clipping on the M200 and L115A3 with these grips. It also flags other accessories and the known M4 and MCX body wrist errors during movement. The MCX Woodlands samples averaged 2.12–2.71 ms per frame at 1080p on an RTX 4090 with 1,460 draw calls for each build. Other hosts were checked programmatically.
+
+## Earlier attachment review
+
 [Per-item manifest](manifest.csv) · [Zenit reference sheet](references.jpg) · [Matched gameplay views](paired.jpg) · [Renderer comparison](renderer.jpg)
 
 Godot 4.7.2 • 15 December 2026 • 97 live attachment IDs across 14 slots

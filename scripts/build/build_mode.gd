@@ -238,6 +238,12 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 	if not active or ui_open:
 		return false
+	if mode == "idle" and event.is_action_pressed("interact") and is_instance_valid(target) and not player.weapons.busy_with_item():
+		var inst := target.inst()
+		if inst.get("phase") == "ready_to_finalize" or inst.get("upgrade", {}).get("state") == "ready":
+			player.interact_consumed = true
+			target.interact(player)
+			return true
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		match event.button_index:
 			MOUSE_BUTTON_LEFT:

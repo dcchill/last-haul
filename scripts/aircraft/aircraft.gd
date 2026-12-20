@@ -121,6 +121,7 @@ func _build() -> void:
 		var point := AircraftInteractPoint.new()
 		add_child(point)
 		point.setup(self, spec)
+		point.refresh()
 		_points.append(point)
 	_apply_mass()
 
@@ -208,16 +209,23 @@ func _tick_flares(dt: float) -> void:
 			_flare_timers.remove_at(i)
 
 func seat_ids() -> Array:
-	return (def.seats as Array).map(func(s): return String(s.id))
+	var ids := []
+	for s: Dictionary in def.seats:
+		if s.get("loadout", state.loadout_id) == state.loadout_id:
+			ids.append(String(s.id))
+	return ids
 
 func seat(id: String) -> Dictionary:
 	for s: Dictionary in def.seats:
-		if s.id == id:
+		if s.id == id and s.get("loadout", state.loadout_id) == state.loadout_id:
 			return s
 	return {}
 
 func seat_eye(id: String) -> Vector3:
 	return AircraftDB.vec(seat(id).eye)
+
+func seat_yaw(id: String) -> float:
+	return deg_to_rad(float(seat(id).get("yaw_deg", 0.0)))
 
 func free_seat(preferred := "") -> String:
 	if preferred != "" and not occupants.has(preferred) and not seat(preferred).is_empty():

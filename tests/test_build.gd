@@ -793,3 +793,121 @@ func test_lights_toggle_only_on_light_furniture() -> void:
 	var light := _build_raw({"def": "ceiling_light", "room": ROOM, "pos": Vector3(4.0, 8.0, 26.0), "yaw": 0.0, "parent": ""})
 	t.check(svc.toggle_light(light), "a ceiling light switches on")
 	t.check(not svc.toggle_light(light), "and off")
+
+func test_gunsmith_transactions() -> void:
+	_setup()
+	_give("tool_vehicle",1)
+	var id := _build("gunsmith_1",4,26)
+	if id == "":
+		return
+	var smith := preload("res://scripts/gunsmith/order.gd").new(id)
+	var gun := ItemStack.create("rifle_m4_carbine")
+	var optic := ItemStack.create("part_red_dot_micro")
+	optic.battery = .33
+	Profile.stash.add_auto(gun)
+	Profile.stash.add_auto(optic)
+	var spec := smith.design(gun)
+	spec.parts.optic = optic.id
+	spec.rail_positions = {"optic":["top",1]}
+	spec.parts.erase("rear")
+	t.check(not smith.valid({"id":gun.id,"parts":{},"count":100}),"invalid import blocked")
+	var quote := smith.review([gun],spec,0)
+	t.eq(quote.error,"","preview available")
+	t.eq(quote.total,0,"reuse before buying")
+	t.check(not gun.parts.has("optic"),"draft isolated")
+	t.eq(smith.confirm([gun],spec,0),"","fit owned part")
+	t.eq(gun.parts.get("optic"),optic,"identity retained")
+	t.eq(gun.rail_positions,spec.rail_positions,"order commits the position")
+	t.check(smith.confirm([gun],spec,0) != "","cannot replay")
+	spec.parts.optic = "part_holo_compact"
+	Profile.currency = 10000
+	quote = smith.review([gun],spec,0)
+	t.eq(quote.fee,ceili(Trading.price(spec.parts.optic)*.1),"ten percent")
+	Profile.currency -= 1
+	t.check(smith.confirm([gun],spec,0) != "","stale quote refused")
+	t.check(smith.plan([gun],spec,1).error != "","budget")
+	quote = smith.review([gun],spec,0)
+	t.eq(smith.confirm([gun],spec,0),"","buy")
+	t.eq(Profile.currency,quote.balance,"one debit")
+	t.check(Profile.stash.contains(optic) and optic.battery == .33,"returns physical optic")
+	spec.parts.optic = "missing"
+	t.check(smith.review([gun],spec,0).error != "","missing content")
+	t.check(smith.plan([gun,gun],spec,0).error != "","tier lock")
+	_give("ind_gears",1)
+	for level in [2,3]:
+		var result := svc.begin_upgrade(id,"gunsmith_%d" % level)
+		t.check(result.ok,result.reason)
+		clock[0] += 300
+		svc.tick()
+		t.check(svc.finalize_upgrade(id).ok,"upgrade")
+		t.eq(smith.rules().tier,level,"tier")
+	var other := ItemStack.create(gun.id)
+	Profile.stash.add_auto(other)
+	spec = smith.design(gun)
+	spec.name = "Night"
+	spec.paint = "woodland"
+	quote = smith.review([gun,other],spec,0)
+	t.eq(quote.fee,0,"no fee")
+	t.eq(smith.confirm([gun,other],spec,0),"","batch")
+	t.eq(ItemStack.from_dict(other.to_dict()).custom_name,"Night","name round trip")
+	Profile.gunsmith = {"drafts":{gun.id:spec}}
+	t.check(Profile.save() and Profile.load_save(),"save")
+	t.eq(Profile.gunsmith.drafts[gun.id].paint,"woodland","draft persisted")
+	Profile.delete_save()
+
+
+func test_gunsmith_capacity_and_acquisition() -> void:
+	_setup()
+	_give("tool_vehicle",1)
+	var iid := _build("gunsmith_1",4,26)
+	var order := preload("res://scripts/gunsmith/order.gd").new(iid)
+	var gun := ItemStack.create("rifle_m4_carbine")
+	gun.found_in_raid = true
+	var size := gun.footprint(false)
+	Profile.stash = InvGrid.new(size.x,size.y)
+	Profile.stash.add_auto(gun)
+	var handle: ItemStack = gun.parts.rear
+	var desired := order.design(gun)
+	desired.parts.erase("rear")
+	desired.parts.optic = "part_scope_thermal_exp"
+	t.check(order.review([gun],desired,0).error != "","no vendor")
+	desired.parts.optic = "part_red_dot_micro"
+	Profile.currency = 0
+	t.check(order.review([gun],desired,0).error != "","insufficient funds")
+	Profile.currency = 5000
+	var before := gun.to_dict()
+	t.eq(order.review([gun],desired,0).error,"","priced")
+	t.check(order.confirm([gun],desired,0) != "","full storage refuses")
+	t.eq(Profile.currency,5000,"rolled back debit")
+	t.eq(gun.to_dict(),before,"exact state restored")
+	t.check(gun.parts.rear == handle and not handle.found_in_raid,"restored original instance and provenance")
+	t.eq(Profile.stash.stacks().size(),1,"no leaked purchase")
+	Profile.stash.width += 8
+	var owner := preload("res://scripts/coop/profile_lock.gd").new()
+	var original := Profile.save_path
+	Profile.save_path = original+".busy"
+	t.check(owner.acquire(Profile.save_path),"simulate another writer")
+	order.review([gun],desired,0)
+	t.eq(order.confirm([gun],desired,0),"Could not save order","save refusal")
+	t.eq(Profile.currency,5000,"save failure restores balance")
+	t.eq(gun.to_dict(),before,"save failure restores parts")
+	t.eq(Profile.stash.stacks().size(),1,"save failure restores storage")
+	owner.release()
+	Profile.save_path = original
+	Profile.delete_save()
+
+func test_gunsmith_factory_roundtrip() -> void:
+	_setup()
+	_give("tool_vehicle",1)
+	var iid := _build("gunsmith_1",4,26)
+	var smith := preload("res://scripts/gunsmith/order.gd").new(iid)
+	for id in ItemDB.items:
+		if not ItemDB.weapon(id).has("slots"):
+			continue
+		var gun := ItemStack.create(id)
+		var spec = JSON.parse_string(JSON.stringify(smith.design(gun)))
+		var quote := smith.plan([gun],spec,0,true)
+		t.eq(quote.error,"",id+" factory configuration")
+		t.eq(quote.total,0,id+" no purchases")
+		t.check(smith.review([gun],spec,0).error != "","unowned receiver rejected")
+	Profile.delete_save()

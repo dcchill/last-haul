@@ -1,0 +1,3164 @@
+{
+	"active": false,
+	"buildings": {
+		"Buildings/Eidolon HQ": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [],
+			"scene": "res://scenes/maps/eidolon/buildings/hq.tscn",
+			"sources": [],
+			"title": "Eidolon HQ"
+		},
+		"Buildings/Eidolon HQ/Level0/S0_1_1": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"storage",
+				"office",
+				"meeting",
+				"supply",
+				"cooling"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Archive Boxes",
+					"crate",
+					"(83.59, 0.06, 51.43)",
+					[
+						[
+							"mat_lumber",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Archivist's Desk",
+					"office_desk",
+					"(87.5, 0.06, 82.2)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Archive Index",
+					"filing_drawer",
+					"(79.49, 0.06, 87.56)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Paper Stock",
+					"crate",
+					"(104.67, 0.06, 98.02)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_1_1"
+		},
+		"Buildings/Eidolon HQ/Level0/S0_1_2": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"cubicles",
+				"hall",
+				"er",
+				"office",
+				"supply",
+				"flooded",
+				"flooded",
+				"storage"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Cluttered Cubicle",
+					"office_desk",
+					"(109.5, 0.06, 128.0)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Team Files",
+					"filing_drawer",
+					"(79.49, 0.06, 130.36)",
+					[
+						[
+							"salvage_employee_identification_card",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cleaner's Locker",
+					"locker",
+					"(79.43, 0.06, 138.68)",
+					[
+						[
+							"book_firearms_2",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Clinic Cabinet",
+					"med_cabinet",
+					"(100.7, 0.06, 155.19)",
+					[],
+					false
+				],
+				[
+					"First Aid Post",
+					"med_cabinet",
+					"(83.66, 1.21, 152.08)",
+					[],
+					false
+				],
+				[
+					"Security Liaison Desk",
+					"office_desk",
+					"(106.5, 0.06, 141.8)",
+					[
+						[
+							"salvage_facility_blueprint",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Guard Locker",
+					"locker",
+					"(117.67, 0.06, 149.65)",
+					[
+						[
+							"book_maintenance_1",
+							1
+						],
+						[
+							"rig_chest",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Post Sacks",
+					"crate",
+					"(113.71, 0.06, 170.57)",
+					[
+						[
+							"salvage_rubber_gasket",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_1_2"
+		},
+		"Buildings/Eidolon HQ/Level0/S0_2_1": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"break",
+				"kitchen",
+				"supply",
+				"hall",
+				"living",
+				"hall",
+				"office",
+				"office",
+				"cooling"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Vending Machine",
+					"food_supply",
+					"(103.31, 0.06, 71.55)",
+					[
+						[
+							"food_ration",
+							2
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Vending Machine",
+					"food_supply",
+					"(105.56, 0.06, 71.55)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Staff Fridge",
+					"food_supply",
+					"(161.57, 0.06, 53.49)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cupboards",
+					"house_kitchen",
+					"(161.6, 0.06, 59.46)",
+					[
+						[
+							"salvage_reinforced_tubing",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Pantry",
+					"house_kitchen",
+					"(158.68, 0.06, 71.65)",
+					[
+						[
+							"salvage_duct_tape",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Snack Machine",
+					"food_supply",
+					"(125.79, 0.06, 77.45)",
+					[
+						[
+							"drink_water",
+							1
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Evacuation Board",
+					"filing_drawer",
+					"(129.47, 0.06, 80.68999)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Planner's Desk",
+					"office_desk",
+					"(153.4, 0.06, 83.46)",
+					[
+						[
+							"salvage_ram_module",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Project Files",
+					"filing_drawer",
+					"(150.39, 0.06, 79.36)",
+					[
+						[
+							"book_scavenging_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Team Lead's Desk",
+					"office_desk",
+					"(110.0, 0.06, 93.5)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Appraisals",
+					"filing_drawer",
+					"(115.47, 0.06, 88.39)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_2_1"
+		},
+		"Buildings/Eidolon HQ/Level0/S0_2_2": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"hall",
+				"office",
+				"core"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Reception Desk",
+					"office_desk",
+					"(140.0, 0.06, 157.6)",
+					[
+						[
+							"ammo_9mm",
+							9
+						]
+					],
+					false
+				],
+				[
+					"Concierge Desk",
+					"office_desk",
+					"(121.0, 0.06, 154.0)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_2_2"
+		},
+		"Buildings/Eidolon HQ/Level0/S0_3_1": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"supply",
+				"hall",
+				"meeting",
+				"supply",
+				"office",
+				"office",
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Undelivered Parcels",
+					"crate",
+					"(166.83, 0.06, 71.67)",
+					[
+						[
+							"salvage_wood_glue",
+							1
+						],
+						[
+							"mat_panel",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Staff Locker",
+					"locker",
+					"(198.57, 0.06, 59.43)",
+					[
+						[
+							"salvage_equipment_buckle",
+							1
+						],
+						[
+							"armor_soft",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Conference Kit",
+					"electronics_case",
+					"(164.66, 0.06, 87.72)",
+					[
+						[
+							"salvage_air_coupling",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Copy Room Files",
+					"filing_drawer",
+					"(198.51, 0.06, 83.68)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Manager's Desk",
+					"office_desk",
+					"(174.5, 0.06, 94.0)",
+					[],
+					false
+				],
+				[
+					"HR Files",
+					"filing_drawer",
+					"(165.86, 0.06, 102.91)",
+					[
+						[
+							"salvage_employee_identification_card",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Accounts Desk",
+					"office_desk",
+					"(190.0, 0.06, 93.96)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Petty Cash Safe",
+					"safe_valuables",
+					"(197.86, 1.21, 110.92)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"val_shard",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_3_1"
+		},
+		"Buildings/Eidolon HQ/Level0/S0_3_2": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"office",
+				"office",
+				"hall",
+				"office",
+				"meeting",
+				"storage",
+				"hall",
+				"core"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Facilities Desk",
+					"office_desk",
+					"(166.5, 0.06, 108.0)",
+					[],
+					false
+				],
+				[
+					"Facilities Tools",
+					"tool_kit",
+					"(179.66, 0.06, 115.19)",
+					[
+						[
+							"salvage_glass_fuse",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Buried Desk",
+					"office_desk",
+					"(175.0, 0.06, 130.0)",
+					[],
+					false
+				],
+				[
+					"Sales Desk",
+					"office_desk",
+					"(194.0, 0.06, 116.46)",
+					[],
+					false
+				],
+				[
+					"Client Files",
+					"filing_drawer",
+					"(192.88, 0.06, 133.61)",
+					[],
+					false
+				],
+				[
+					"Personnel Records",
+					"filing_drawer",
+					"(198.51, 0.06, 146.42)",
+					[],
+					false
+				]
+			],
+			"title": "S0_3_2"
+		},
+		"Buildings/Eidolon HQ/Level1/S1_1_1": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"server",
+				"workshop",
+				"hall",
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Dead Rack",
+					"server_rack",
+					"(100.42, 4.56, 74.21)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"salvage_wi_fi_module",
+							1
+						]
+					],
+					false
+				],
+				[
+					"IT Tools",
+					"tool_kit",
+					"(79.45, 4.56, 84.0)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"salvage_industrial_inverter",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Spare Boards",
+					"electronics_case",
+					"(85.8, 4.56, 87.72)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Helpdesk",
+					"office_desk",
+					"(106.5, 4.56, 80.8)",
+					[
+						[
+							"ammo_9mm",
+							18
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_1_1"
+		},
+		"Buildings/Eidolon HQ/Level1/S1_1_2": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"cubicles",
+				"hall",
+				"meeting"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Mouldered Cubicle",
+					"office_desk",
+					"(99.0, 4.56, 130.0)",
+					[
+						[
+							"ammo_9mm",
+							19
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Training Kit",
+					"electronics_case",
+					"(100.72, 4.56, 161.45)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_1_2"
+		},
+		"Buildings/Eidolon HQ/Level1/S1_2_1": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"cubicles",
+				"meeting"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Cubicle Drawers",
+					"office_desk",
+					"(155.5, 4.56, 83.0)",
+					[
+						[
+							"book_scavenging_2",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Incident Binder",
+					"filing_drawer",
+					"(115.27, 4.56, 102.61)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_2_1"
+		},
+		"Buildings/Eidolon HQ/Level1/S1_2_2": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"server",
+				"office",
+				"office",
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Floor Switch Rack",
+					"server_rack",
+					"(115.8, 4.56, 105.0)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"salvage_ethernet_cable",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Call Booth Desk",
+					"office_desk",
+					"(115.0, 4.56, 131.0)",
+					[],
+					false
+				],
+				[
+					"Mouldy Desk",
+					"office_desk",
+					"(106.0, 4.56, 141.46)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Mouldy Desk",
+					"office_desk",
+					"(106.0, 4.56, 158.46)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Swollen Files",
+					"filing_drawer",
+					"(120.18, 4.56, 170.51)",
+					[
+						[
+							"salvage_encrypted_usb_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Rain-soaked Desk",
+					"office_desk",
+					"(149.5, 4.56, 141.46)",
+					[],
+					false
+				],
+				[
+					"Rain-soaked Desk",
+					"office_desk",
+					"(156.5, 4.56, 159.46)",
+					[
+						[
+							"salvage_network_adapter",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_2_2"
+		},
+		"Buildings/Eidolon HQ/Level1/S1_3_1": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"office",
+				"office",
+				"hall",
+				"break",
+				"cubicles",
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Abandoned Desk",
+					"office_desk",
+					"(168.0, 4.56, 55.5)",
+					[
+						[
+							"book_medicine_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lead Engineer's Desk",
+					"office_desk",
+					"(173.0, 4.56, 76.0)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"ammo_9mm",
+							10
+						]
+					],
+					false
+				],
+				[
+					"Design Reviews",
+					"filing_drawer",
+					"(163.74, 4.56, 87.61)",
+					[],
+					false
+				],
+				[
+					"Break Room Fridge",
+					"food_supply",
+					"(198.47, 4.56, 75.86)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Drinks Machine",
+					"food_supply",
+					"(192.81, 4.56, 72.45)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"drink_water",
+							2
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Analyst's Desk",
+					"office_desk",
+					"(194.5, 4.56, 99.0)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"ammo_9mm",
+							10
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_3_1"
+		},
+		"Buildings/Eidolon HQ/Level1/S1_3_2": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"supply",
+				"hall",
+				"cubicles",
+				"meeting",
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Stationery",
+					"crate",
+					"(198.57, 4.56, 147.62)",
+					[
+						[
+							"mat_lumber",
+							3
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Analyst's Desk",
+					"office_desk",
+					"(194.5, 4.56, 129.5)",
+					[],
+					false
+				]
+			],
+			"title": "S1_3_2"
+		},
+		"Buildings/Eidolon HQ/Level2/S2_1_1": {
+			"access": "built",
+			"at": "(0.0, 8.099999, 0.0)",
+			"rooms": [
+				"hall"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Lounge Machine",
+					"food_supply",
+					"(109.05, 8.16, 51.56)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_ration",
+							2
+						]
+					],
+					false
+				]
+			],
+			"title": "S2_1_1"
+		},
+		"Buildings/Eidolon HQ/Level2/S2_2_1": {
+			"access": "built",
+			"at": "(0.0, 8.099999, 0.0)",
+			"rooms": [
+				"hall",
+				"living",
+				"meeting",
+				"supply"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Hospitality Cabinet",
+					"house_kitchen",
+					"(117.54, 8.16, 87.55)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Boardroom Safe",
+					"safe_valuables",
+					"(151.92, 9.309999, 67.81)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"val_watch",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"AV Cabinet",
+					"electronics_case",
+					"(161.72, 8.16, 75.95)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S2_2_1"
+		},
+		"Buildings/Eidolon HQ/Level2/S2_3_1": {
+			"access": "built",
+			"at": "(0.0, 8.099999, 0.0)",
+			"rooms": [
+				"hall",
+				"office",
+				"hall",
+				"supply",
+				"office",
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Director's Desk",
+					"office_desk",
+					"(173.5, 8.16, 71.0)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Sealed Files",
+					"filing_drawer",
+					"(176.61, 8.16, 81.85)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shred Bin",
+					"crate",
+					"(194.41, 8.16, 87.67)",
+					[
+						[
+							"ammo_12buck",
+							12
+						],
+						[
+							"salvage_filter_cartridge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Assistant's Desk",
+					"office_desk",
+					"(166.5, 8.16, 100.8)",
+					[],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(188.0, 8.16, 94.0)",
+					[
+						[
+							"fot_storage1",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Safe",
+					"safe_valuables",
+					"(195.24, 9.309999, 88.08)",
+					[
+						[
+							"val_antibiotics",
+							1
+						],
+						[
+							"ammo_45",
+							22
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S2_3_1"
+		},
+		"Buildings/Eidolon HQ/Level2/S2_3_2": {
+			"access": "built",
+			"at": "(0.0, 8.099999, 0.0)",
+			"rooms": [
+				"meeting",
+				"living"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Private Collection",
+					"weapon_crate",
+					"(194.7, 8.16, 133.61)",
+					[
+						[
+							"ammo_556_nato",
+							46
+						],
+						[
+							"rifle_m4_carbine",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S2_3_2"
+		},
+		"Buildings/Eidolon R&D": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [],
+			"scene": "res://scenes/maps/eidolon/buildings/rd.tscn",
+			"sources": [],
+			"title": "R&D Prototype Hall"
+		},
+		"Buildings/Eidolon R&D/Level0/S0_4_2": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"workshop",
+				"office",
+				"core"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Machining Bench",
+					"tool_cabinet",
+					"(254.98, 0.06, 125.53)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"salvage_hex_bolt_pack",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Tool Trolley",
+					"tool_kit",
+					"(260.67, 0.06, 136.0)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Technician Locker",
+					"locker",
+					"(234.43, 0.06, 147.94)",
+					[
+						[
+							"book_firearms_4",
+							1
+						],
+						[
+							"helmet_steel",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Visitor Desk",
+					"office_desk",
+					"(255.5, 0.06, 157.0)",
+					[
+						[
+							"salvage_research_notebook",
+							1
+						],
+						[
+							"ammo_9mm",
+							17
+						]
+					],
+					false
+				],
+				[
+					"Sign-in Desk",
+					"office_desk",
+					"(256.5, 0.06, 174.0)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_2"
+		},
+		"Buildings/Eidolon R&D/Level0/S0_4_3": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"meeting",
+				"hall",
+				"lab",
+				"lab"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Lab Lockers",
+					"locker",
+					"(234.43, 0.06, 213.85)",
+					[
+						[
+							"salvage_equipment_buckle",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Samples",
+					"research_case",
+					"(278.85, 0.06, 201.87)",
+					[
+						[
+							"salvage_biometric_scanner_module",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lab Notes",
+					"filing_drawer",
+					"(250.39, 0.06, 204.5)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_3"
+		},
+		"Buildings/Eidolon R&D/Level0/S0_5_2": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"warehouse",
+				"service",
+				"service",
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Prototype Bench",
+					"lab_bench",
+					"(306.0, 0.06, 140.0)",
+					[
+						[
+							"treat_serum",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Platform Telemetry",
+					"research_case",
+					"(319.5, 0.06, 129.0)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"bio_adrenal",
+							1
+						],
+						[
+							"book_biology_2",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Platform Ordnance",
+					"military_crate",
+					"(265.0, 0.06, 143.5)",
+					[
+						[
+							"ammo_762x39_sp",
+							29
+						],
+						[
+							"ammo_556_nato",
+							32
+						],
+						[
+							"ammo_762x39",
+							40
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_5_2"
+		},
+		"Buildings/Eidolon R&D/Level0/S0_5_3": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"office",
+				"lab",
+				"dock",
+				"service",
+				"service",
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Observer's Desk",
+					"office_desk",
+					"(305.0, 0.06, 157.5)",
+					[
+						[
+							"salvage_network_adapter",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Chamber Bench",
+					"lab_bench",
+					"(326.32, 0.06, 157.93)",
+					[
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Sample Rack",
+					"research_case",
+					"(326.75, 0.06, 183.05)",
+					[
+						[
+							"salvage_eidolon_signal_processor",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shipping Crate",
+					"crate",
+					"(309.0, 0.06, 205.0)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Parts Crate",
+					"electronics_case",
+					"(284.0, 0.06, 215.5)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_5_3"
+		},
+		"Buildings/Eidolon R&D/Level1/S1_4_2": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"server"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Simulation Rack",
+					"server_rack",
+					"(260.42, 4.56, 147.81)",
+					[
+						[
+							"salvage_ethernet_cable",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_4_2"
+		},
+		"Buildings/Eidolon R&D/Level1/S1_4_3": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"office",
+				"hall",
+				"lab"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Engineer's Desk",
+					"office_desk",
+					"(240.0, 4.56, 156.96)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_4_3"
+		},
+		"Buildings/Eidolon R&D/Level1/S1_5_3": {
+			"access": "built",
+			"at": "(0.0, 4.5, 0.0)",
+			"rooms": [
+				"office",
+				"lab",
+				"supply"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Test Director's Desk",
+					"office_desk",
+					"(322.0, 4.56, 163.5)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Recorder Cabinet",
+					"electronics_case",
+					"(326.62, 4.56, 188.76)",
+					[
+						[
+							"salvage_pipe_coupling",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Research Archive",
+					"research_case",
+					"(280.0, 4.56, 217.6)",
+					[
+						[
+							"salvage_biometric_scanner_module",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Spares Crate",
+					"electronics_case",
+					"(326.3, 4.56, 209.39)",
+					[
+						[
+							"salvage_voltage_regulator",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_5_3"
+		},
+		"Buildings/Eidolon Substructure": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [],
+			"scene": "res://scenes/maps/eidolon/buildings/sub.tscn",
+			"sources": [],
+			"title": "Eidolon Substructure"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_0_4": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"nest"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Depot Sealed Crate",
+					"high_security",
+					"(36.0, -7.94, 252.0)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"armor_plate",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_0_4"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_1_1": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"storage",
+				"office",
+				"meeting",
+				"supply",
+				"cooling"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Cooling Spares",
+					"electronics_case",
+					"(54.37, -7.94, 98.73)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Chest",
+					"tool_kit",
+					"(60.95, -7.94, 103.07)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"salvage_industrial_inverter",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_1_1"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_1_2": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"cubicles",
+				"hall",
+				"er",
+				"office",
+				"supply",
+				"flooded",
+				"flooded",
+				"storage"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Forgotten Crate",
+					"crate",
+					"(56.5, -7.94, 168.0)",
+					[
+						[
+							"ammo_12buck",
+							6
+						],
+						[
+							"ammo_45",
+							23
+						]
+					],
+					false
+				],
+				[
+					"Left Duffel",
+					"quick_bag",
+					"(61.0, -7.94, 171.5)",
+					[
+						[
+							"ammo_9mm",
+							10
+						]
+					],
+					false
+				],
+				[
+					"Dead-drop Cache",
+					"survivor_stash",
+					"(69.52, -7.94, 172.59)",
+					[
+						[
+							"drink_water",
+							1
+						],
+						[
+							"food_canned",
+							2
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_1_2"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_1_3": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"crawlway"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_1_3"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_1_4": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"nest",
+				"flooded"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Depot Crate",
+					"crate",
+					"(90.0, -7.94, 204.0)",
+					[
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Motor Pool Crate",
+					"military_crate",
+					"(78.0, -7.94, 253.0)",
+					[
+						[
+							"ammo_556_nato",
+							47
+						],
+						[
+							"ammo_762",
+							23
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_1_4"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_1_5": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"flooded"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_1_5"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_2_1": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"break",
+				"kitchen",
+				"supply",
+				"hall",
+				"living",
+				"hall",
+				"office",
+				"office",
+				"cooling"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Cooling Controller",
+					"server_rack",
+					"(180.0, -7.94, 66.0)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_2_1"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_2_2": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"hall",
+				"office",
+				"core"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Core Rack",
+					"server_rack",
+					"(168.5, -7.94, 193.0)",
+					[
+						[
+							"salvage_ethernet_cable",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Core Electronics",
+					"electronics_case",
+					"(125.0, -7.94, 193.0)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_2_2"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_2_3": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"armory"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Weapon Lockers",
+					"locker",
+					"(137.22, -7.94, 211.54)",
+					[
+						[
+							"rig_chest",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Weapon Lockers",
+					"locker",
+					"(137.22, -7.94, 216.85)",
+					[
+						[
+							"cloth_parka",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Security Safe",
+					"gun_safe",
+					"(137.27, -7.94, 223.28)",
+					[
+						[
+							"pistol_p9",
+							1
+						],
+						[
+							"val_watch",
+							1
+						],
+						[
+							"ammo_762",
+							12
+						]
+					],
+					false
+				],
+				[
+					"Ammo Crate",
+					"military_crate",
+					"(142.0, -7.94, 214.5)",
+					[
+						[
+							"ammo_762",
+							20
+						],
+						[
+							"part_suppressor",
+							1
+						],
+						[
+							"ammo_556_nato",
+							33
+						]
+					],
+					false
+				],
+				[
+					"Ammo Crate",
+					"military_crate",
+					"(153.0, -7.94, 217.0)",
+					[
+						[
+							"ammo_762x39_sp",
+							21
+						],
+						[
+							"ammo_12buck",
+							15
+						],
+						[
+							"ammo_762x39",
+							29
+						]
+					],
+					false
+				],
+				[
+					"Sidearm Case",
+					"weapon_crate",
+					"(153.99, -7.94, 197.09)",
+					[
+						[
+							"rifle_ak47",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_2_3"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_2_4": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"airlock",
+				"flooded"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_2_4"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_2_5": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"flooded"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"surface",
+					"ammo_9mm",
+					"(108.0, -7.89, 282.0)",
+					12
+				]
+			],
+			"title": "S0_2_5"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_3_1": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"supply",
+				"hall",
+				"meeting",
+				"supply",
+				"office",
+				"office",
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_3_1"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_3_2": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"office",
+				"office",
+				"hall",
+				"office",
+				"meeting",
+				"storage",
+				"hall",
+				"core"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Core Archive",
+					"research_case",
+					"(203.0, -7.94, 159.1)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"eq_damaged_terminal",
+							1
+						],
+						[
+							"salvage_sample_transport_case",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_3_2"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_3_3": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"service",
+				"storage"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Security Cache",
+					"high_security",
+					"(170.0, -7.94, 199.5)",
+					[
+						[
+							"case_med",
+							1
+						],
+						[
+							"armor_plate",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cache Safe",
+					"safe_valuables",
+					"(177.36, -6.79, 196.88)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"ammo_45",
+							20
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cache Case",
+					"weapon_crate",
+					"(163.0, -7.94, 204.5)",
+					[
+						[
+							"ammo_9x39",
+							22
+						],
+						[
+							"rifle_m4_carbine",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Buried Allotment",
+					"survivor_stash",
+					"(180.18, -7.94, 216.19)",
+					[
+						[
+							"ammo_12buck",
+							9
+						],
+						[
+							"salvage_matchbox",
+							1
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Sealed Research",
+					"research_case",
+					"(178.5, -7.94, 204.0)",
+					[
+						[
+							"salvage_biometric_scanner_module",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_3_3"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_3_4": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"airlock",
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_3_4"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_3_5": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"office",
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Checkpoint Crate",
+					"military_crate",
+					"(207.0, -7.94, 280.5)",
+					[
+						[
+							"ammo_762x39",
+							21
+						],
+						[
+							"ammo_556_nato",
+							43
+						],
+						[
+							"ammo_556_nato_ap",
+							30
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_3_5"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_4_1": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Run Locker",
+					"tool_kit",
+					"(270.0, -7.94, 93.0)",
+					[
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_1"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_4_2": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"workshop",
+				"office",
+				"core"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Core Rack",
+					"server_rack",
+					"(269.0, -7.94, 193.0)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Training Set Archive",
+					"research_case",
+					"(268.0, -7.94, 120.0)",
+					[
+						[
+							"treat_catalyst",
+							1
+						],
+						[
+							"book_biology_1",
+							1
+						],
+						[
+							"salvage_genetic_assay_cartridge",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_2"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_4_3": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"meeting",
+				"hall",
+				"lab",
+				"lab"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Prototype Archive",
+					"research_case",
+					"(230.0, -7.94, 202.0)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Prototype Archive",
+					"research_case",
+					"(230.0, -7.94, 208.0)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Prototype Parts",
+					"electronics_case",
+					"(292.5, -7.94, 232.0)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Prototype Vault",
+					"high_security",
+					"(291.5, -7.94, 201.0)",
+					[
+						[
+							"treat_catalyst",
+							2
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_3"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_4_4": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Dropped Duffel",
+					"quick_bag",
+					"(258.0, -7.94, 255.5)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_4"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_5_1": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"hall",
+				"stairwell"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_5_1"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_5_2": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"warehouse",
+				"service",
+				"service",
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Junction Locker",
+					"locker",
+					"(280.0, -7.94, 172.5)",
+					[
+						[
+							"rig_chest",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_5_2"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_5_3": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"office",
+				"lab",
+				"dock",
+				"service",
+				"service",
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Landing Crate",
+					"crate",
+					"(305.0, -7.94, 189.0)",
+					[
+						[
+							"mat_panel",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Test Observer's Desk",
+					"office_desk",
+					"(277.0, -7.94, 177.5)",
+					[
+						[
+							"salvage_network_adapter",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Trial Logs",
+					"filing_drawer",
+					"(290.76, -7.94, 173.79)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_5_3"
+		},
+		"Buildings/Eidolon Substructure/Level0/S0_5_4": {
+			"access": "built",
+			"at": "(0.0, -8.0, 0.0)",
+			"rooms": [
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_5_4"
+		},
+		"Buildings/Parking": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"garage",
+				"garage"
+			],
+			"scene": "res://scenes/maps/eidolon/buildings/garage.tscn",
+			"sources": [
+				[
+					"Abandoned Pickup",
+					"vehicle",
+					"(250.0, 0.06, 53.5)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Courier Van",
+					"vehicle",
+					"(306.0, 0.06, 54.0)",
+					[
+						[
+							"salvage_wheel_hub",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Hoarded Crate",
+					"survivor_stash",
+					"(322.0, 3.46, 35.0)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"ammo_762x39",
+							34
+						],
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Attendant's Toolbox",
+					"tool_kit",
+					"(236.5, 3.46, 60.0)",
+					[
+						[
+							"salvage_junction_box",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "Parking Garage"
+		},
+		"Buildings/Security Operations": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [],
+			"scene": "res://scenes/maps/eidolon/buildings/security.tscn",
+			"sources": [],
+			"title": "Security Operations"
+		},
+		"Buildings/Security Operations/Level0/S0_3_5": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"office",
+				"service"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Duty Officer's Desk",
+					"office_desk",
+					"(214.0, 0.06, 311.0)",
+					[
+						[
+							"ammo_9mm",
+							8
+						]
+					],
+					false
+				],
+				[
+					"Incident Files",
+					"filing_drawer",
+					"(205.49, 0.06, 317.44)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_3_5"
+		},
+		"Buildings/Security Operations/Level0/S0_3_6": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"server"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Recording Rack",
+					"server_rack",
+					"(218.42, 0.06, 337.81)",
+					[
+						[
+							"salvage_usb_cable",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_3_6"
+		},
+		"Buildings/Security Operations/Level0/S0_4_5": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"dock"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Security Crate",
+					"military_crate",
+					"(235.5, 0.06, 336.0)",
+					[
+						[
+							"part_red_dot_micro",
+							1
+						],
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_5"
+		},
+		"Buildings/Security Operations/Level0/S0_4_6": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"armory"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Guard Lockers",
+					"locker",
+					"(219.33, 0.06, 325.8)",
+					[
+						[
+							"book_firearms_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Duty Safe",
+					"gun_safe",
+					"(219.38, 0.06, 335.22)",
+					[
+						[
+							"ammo_762x39",
+							23
+						]
+					],
+					false
+				],
+				[
+					"Weapon Case",
+					"weapon_crate",
+					"(226.67, 0.06, 339.61)",
+					[
+						[
+							"ammo_12buck",
+							14
+						],
+						[
+							"ammo_762x39",
+							22
+						],
+						[
+							"ammo_762",
+							12
+						]
+					],
+					false
+				]
+			],
+			"title": "S0_4_6"
+		},
+		"Buildings/Security Operations/Level1/S1_3_5": {
+			"access": "built",
+			"at": "(0.0, 4.2, 0.0)",
+			"rooms": [
+				"office"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [
+				[
+					"Watch Commander's Desk",
+					"office_desk",
+					"(210.5, 4.26, 308.6)",
+					[
+						[
+							"ammo_9mm",
+							20
+						]
+					],
+					false
+				],
+				[
+					"Marksman Case",
+					"weapon_crate",
+					"(215.97, 4.26, 321.61)",
+					[
+						[
+							"rifle_ak47",
+							1
+						],
+						[
+							"smg_hornet",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Watch Locker",
+					"locker",
+					"(231.57, 4.26, 317.54)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"armor_soft",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "S1_3_5"
+		},
+		"Buildings/Skybridge": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"hall"
+			],
+			"scene": "res://scenes/maps/eidolon/buildings/bridge.tscn",
+			"sources": [
+				[
+					"Sniper's Case",
+					"weapon_crate",
+					"(216.8, 4.56, 161.6)",
+					[
+						[
+							"ammo_12buck",
+							14
+						],
+						[
+							"ammo_12slug",
+							5
+						]
+					],
+					false
+				]
+			],
+			"title": "Skybridge"
+		},
+		"Buildings/Substructure Access": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [],
+			"scene": "res://scenes/maps/eidolon/buildings/stairhouse.tscn",
+			"sources": [],
+			"title": "Substructure Access"
+		},
+		"Buildings/Substructure Access/Level0/S0_5_1": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"rooms": [
+				"hall",
+				"stairwell"
+			],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"title": "S0_5_1"
+		}
+	},
+	"exits": 4,
+	"exterior": [
+		[
+			"Staff Car",
+			"vehicle",
+			"(216.5, 0.0, 106.0)",
+			[
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Fuel Tanker",
+			"vehicle",
+			"(262.0, 0.0, 232.5)",
+			[],
+			false
+		],
+		[
+			"Checkpoint Truck",
+			"military_crate",
+			"(281.5, 0.0, 306.0)",
+			[
+				[
+					"ammo_556_nato_sp",
+					29
+				],
+				[
+					"ammo_556_nato_ap",
+					28
+				],
+				[
+					"salvage_night_vision_mount",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Courier Van",
+			"vehicle",
+			"(226.0, 0.0, 80.0)",
+			[],
+			false
+		],
+		[
+			"Facilities Pickup",
+			"vehicle",
+			"(73.0, 0.0, 140.0)",
+			[
+				[
+					"val_watch",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Pickup Truck",
+			"vehicle",
+			"(244.0, 0.0, 76.0)",
+			[
+				[
+					"elec_radio",
+					1
+				],
+				[
+					"ammo_762x39",
+					12
+				]
+			],
+			false
+		],
+		[
+			"Access Crate",
+			"crate",
+			"(314.0, 0.0, 108.0)",
+			[
+				[
+					"ammo_45",
+					30
+				],
+				[
+					"mat_lumber",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Yard Crate",
+			"crate",
+			"(332.0, 0.0, 190.0)",
+			[
+				[
+					"ind_wire",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Motor Pool Truck",
+			"military_crate",
+			"(254.0, 0.0, 300.0)",
+			[
+				[
+					"armor_plate",
+					1
+				],
+				[
+					"ammo_762",
+					16
+				]
+			],
+			false
+		],
+		[
+			"Patrol Pickup",
+			"vehicle",
+			"(253.0, 0.0, 321.0)",
+			[
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Camp Stash",
+			"survivor_stash",
+			"(126.0, 0.0, 259.0)",
+			[
+				[
+					"food_ration",
+					2
+				],
+				[
+					"ammo_45",
+					42
+				]
+			],
+			false
+		],
+		[
+			"surface",
+			"key_eidolon_cache",
+			"(139.5, 9.2, 76.0)",
+			1
+		],
+		[
+			"surface",
+			"key_eidolon_security",
+			"(214.3, 0.86, 311.0)",
+			1
+		],
+		[
+			"surface",
+			"key_eidolon_proto",
+			"(305.5, 1.02, 140.0)",
+			1
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(215.0, 0.08, 197.5)",
+			1
+		],
+		[
+			"surface",
+			"ind_cell",
+			"(337.0, 0.08, 151.0)",
+			1
+		],
+		[
+			"surface",
+			"elec_drive",
+			"(322.0, 0.08, 75.0)",
+			1
+		],
+		[
+			"surface",
+			"elec_board",
+			"(315.0, 0.08, 110.0)",
+			1
+		]
+	],
+	"items": {
+		"ammo_12buck": 70,
+		"ammo_12slug": 5,
+		"ammo_45": 137,
+		"ammo_556_nato": 201,
+		"ammo_556_nato_ap": 58,
+		"ammo_556_nato_sp": 29,
+		"ammo_762": 83,
+		"ammo_762x39": 181,
+		"ammo_762x39_sp": 50,
+		"ammo_9mm": 133,
+		"ammo_9x39": 22,
+		"armor_plate": 3,
+		"armor_soft": 2,
+		"bio_adrenal": 1,
+		"bio_samples": 7,
+		"book_biology_1": 1,
+		"book_biology_2": 1,
+		"book_firearms_1": 1,
+		"book_firearms_2": 1,
+		"book_firearms_4": 1,
+		"book_maintenance_1": 1,
+		"book_medicine_1": 1,
+		"book_scavenging_1": 1,
+		"book_scavenging_2": 1,
+		"case_med": 1,
+		"cloth_parka": 1,
+		"drink_water": 15,
+		"elec_board": 20,
+		"elec_drive": 20,
+		"elec_radio": 3,
+		"elec_scanner": 3,
+		"eq_damaged_terminal": 1,
+		"food_canned": 18,
+		"food_ration": 6,
+		"fot_storage1": 1,
+		"helmet_steel": 1,
+		"ind_cell": 7,
+		"ind_fuse": 1,
+		"ind_gears": 3,
+		"ind_wire": 5,
+		"key_eidolon_cache": 1,
+		"key_eidolon_proto": 1,
+		"key_eidolon_security": 1,
+		"maint_lube_general": 1,
+		"mat_lumber": 6,
+		"mat_panel": 3,
+		"med_bandage": 18,
+		"part_red_dot_micro": 1,
+		"part_suppressor": 1,
+		"pistol_p9": 1,
+		"rifle_ak47": 2,
+		"rifle_m4_carbine": 2,
+		"rig_chest": 3,
+		"salvage_air_coupling": 1,
+		"salvage_biometric_scanner_module": 3,
+		"salvage_duct_tape": 1,
+		"salvage_eidolon_signal_processor": 1,
+		"salvage_employee_identification_card": 2,
+		"salvage_encrypted_usb_drive": 1,
+		"salvage_equipment_buckle": 2,
+		"salvage_ethernet_cable": 3,
+		"salvage_facility_blueprint": 1,
+		"salvage_filter_cartridge": 1,
+		"salvage_genetic_assay_cartridge": 1,
+		"salvage_glass_fuse": 1,
+		"salvage_hex_bolt_pack": 1,
+		"salvage_industrial_inverter": 2,
+		"salvage_junction_box": 1,
+		"salvage_matchbox": 1,
+		"salvage_network_adapter": 3,
+		"salvage_night_vision_mount": 1,
+		"salvage_pipe_coupling": 1,
+		"salvage_ram_module": 1,
+		"salvage_reinforced_tubing": 1,
+		"salvage_research_notebook": 1,
+		"salvage_rubber_gasket": 1,
+		"salvage_sample_transport_case": 1,
+		"salvage_usb_cable": 1,
+		"salvage_voltage_regulator": 1,
+		"salvage_wheel_hub": 1,
+		"salvage_wi_fi_module": 1,
+		"salvage_wood_glue": 1,
+		"smg_hornet": 1,
+		"treat_catalyst": 3,
+		"treat_serum": 4,
+		"val_antibiotics": 1,
+		"val_shard": 7,
+		"val_watch": 14
+	},
+	"loose": 8,
+	"probes": 0,
+	"scene": "res://scenes/maps/eidolon/eidolon.tscn",
+	"searches": 157,
+	"seed": 1737729044,
+	"starts": 3
+}

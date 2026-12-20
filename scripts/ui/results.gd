@@ -95,6 +95,14 @@ func _ready() -> void:
 		for f in lost:
 			left.add_child(_row(f))
 
+	var pending := 0
+	for file in Profile.tablet.files.values():
+		if file.get("state","") == "recovered":
+			pending += 1
+	if outcome == "extracted" and pending > 0:
+		left.add_child(UITheme.wrapped("%d recovered files still at risk. Synchronize in Intelligence at a completed bunker PC." % pending,UITheme.WARN,570))
+	elif outcome != "extracted":
+		left.add_child(UITheme.wrapped("Stash and scrip retained. Unsynchronized files lost. Field Guide copies and archived records retained.",UITheme.DIM,570))
 	var disc: Array = result.get("discoveries", [])
 	var disc_lost: Array = result.get("discoveries_lost", [])
 	if not disc.is_empty() or not disc_lost.is_empty():

@@ -463,7 +463,7 @@ func _set_weapon(s: String) -> void:
 		act.set_meta("base_z", act.position.z)
 	if stack.id == "pistol_p9" and not player.remote and model.has_node("Body/Barrel"):
 		_p9 = P9Motion.new(model)
-	if stack.id in Handling.Carry.PROFILE:
+	if wdef.get("pose", stack.id) in Handling.Carry.PROFILE:
 		_handling = Handling.new(stack, model, _p9.rig if _p9 else null)
 	if _p9:
 		for path in ["Body/Barrel", "Mag/Round"]:
@@ -488,6 +488,8 @@ func _set_weapon(s: String) -> void:
 	# Start from the lowered "off-screen" pose so the draw animation rises in.
 	_pose_pos = HIP_POS + _LOWERED_POS
 	_pose_rot = _LOWERED_ROT
+	if grip_hands.top_grip:
+		_pose_rot = Handling.FMG_CARRY_ROT
 	if _ak or _p9:
 		_pose_pos = HIP_POS
 		_pose_rot = Vector3.ZERO
@@ -510,6 +512,10 @@ func _pose_view_arms() -> void:
 	if arms == null:
 		arms = ViewHands.new()
 		viewmodel.add_child(arms)
+	if player.body and player.body.parcel_pose>=0:
+		arms.show()
+		arms.empty(player.body)
+		return
 	arms.visible = show_hands
 	if not arms.visible:
 		return
@@ -599,7 +605,7 @@ func _show_carry() -> void:
 
 func request_slot(s: String) -> void:
 	if player.carrying_bulky():
-		notice.emit("Drop the carried salvage first [G]", "info")
+		notice.emit("Drop carried salvage first  [%s]" % Game.key_hint("drop_carry"), "info")
 		return
 	if s != "" and player.loadout.slots.get(s) == null:
 		notice.emit("No %s equipped" % Loadout.SLOT_LABEL[s].to_lower(), "info")
@@ -649,7 +655,7 @@ func _process(dt: float) -> void:
 		player.release_mouse_actions = true
 	elif not Input.is_action_pressed("fire") and not Input.is_action_pressed("aim"):
 		player.release_mouse_actions = false
-	var can_act := not player.release_mouse_actions and player.input_enabled and not player.ui_open and not player.safe_mode and player.aircraft == null and (player.vehicle == null or player.vehicle.firing_blocker(player.seat_id) == "")
+	var can_act := (not player.body or player.body.parcel_pose<0) and not player.release_mouse_actions and player.input_enabled and not player.ui_open and not player.safe_mode and player.aircraft == null and (player.vehicle == null or player.vehicle.firing_blocker(player.seat_id) == "")
 	state_t += dt
 	_fire_cd = maxf(0.0, _fire_cd - dt)
 	_bloom = maxf(0.0, _bloom - dt * 2.5)
@@ -766,7 +772,7 @@ func _handle_devices(aim: bool) -> void:
 			if aim:
 				thermal.cycle_mode()
 			else:
-				notice.emit("Raise the scope to change its mode [N]", "info")
+				notice.emit("Raise the scope to change mode  [%s]" % Game.key_hint("optic_mode"), "info")
 		if Input.is_action_just_pressed("optic_power"):
 			thermal.toggle_power()
 	if Input.is_action_just_pressed("inspect_weapon") and state == "idle" and not aim:
@@ -911,7 +917,7 @@ func _fire() -> void:
 		_cycle_action(Handling.SLIDE_TRAVEL, 0.03, 0.07)
 	elif bool(wdef.get("cycle_action", false)):
 		# Charging handle: out and back inside one cycle, so automatic fire stays in step.
-		_cycle_action(0.055, _fire_cd * 0.3, _fire_cd * 0.55)
+		_cycle_action(float(wdef.get("action_travel", 0.055)), _fire_cd * 0.3, _fire_cd * 0.55)
 	if wdef.mode == "pump":
 		_needs_pump = true
 		get_tree().create_timer(0.18).timeout.connect(func():
@@ -1051,7 +1057,11 @@ func on_projectile_hit(kind: String, actor: Node = null) -> void:
 
 ## Seconds to bring the weapon up.
 func draw_time() -> float:
-	return 0.45 / float(wdef.get("handling", 1.0)) * player.character.mod("draw_time_mult") if stack else 0.0
+	if not stack:
+		return 0.0
+	# Allow time for the folded FMG to swing open before the grip change.
+	var base := 1.08 if grip_hands and grip_hands.top_grip else 0.45
+	return base / float(wdef.get("handling", 1.0)) * player.character.mod("draw_time_mult")
 
 ## Seconds the reload under way takes in full. Everything that times or animates a reload
 ## asks here.
@@ -1185,6 +1195,9 @@ func start_reload() -> void:
 	_burst_left = 0
 	if stack.jam != "":
 		_start_clear()
+		return
+	if WeaponParts.needs_magazine(stack):
+		notice.emit("Fit a magazine first", "warn")
 		return
 	var ammo_id := pending_ammo if pending_ammo != "" else stack.ammo_type
 	if player.loadout.count_item(ammo_id) <= 0:
@@ -1401,6 +1414,7 @@ func _animate(dt: float) -> void:
 	var sight := model.get_node_or_null("Sight") as Marker3D
 	var eye_d: float = {"scope": 0.05, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
 	var ads_pos := Vector3(0, 0, -eye_d) - (sight.position if sight else Vector3.ZERO)
+	ads_pos.z -= float(model.get_meta("sight_travel",0.0))
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
 
@@ -1590,7 +1604,7 @@ func _update_laser() -> void:
 
 ## Additive [position, rotation] offsets for the current weapon state.
 func _state_pose() -> Array:
-	if _handling and state in ["inspecting", "clearing", "pumping", "reloading"]:
+	if _handling and (state in ["inspecting", "clearing", "pumping", "reloading"] or _handling.folding(state)):
 		return _handling.state_pose(self)
 	var p := Vector3.ZERO
 	var r := Vector3.ZERO
@@ -1659,8 +1673,10 @@ func _step_springs(target_pos: Vector3, target_rot: Vector3, dt: float) -> void:
 	var dtc := minf(dt, 0.064)
 	var steps := clampi(ceili(dtc / 0.004), 1, 16)
 	var h := dtc / steps
-	var w2 := POSE_W * POSE_W
-	var c := 2.0 * POSE_W
+	# Keep the short FMG presentation in phase with its hinged parts.
+	var frequency := 55.0 if _handling and _handling.folding(state) else POSE_W
+	var w2 := frequency * frequency
+	var c := 2.0 * frequency
 	# Spring stiffness falls with weight (and the inertia setting); damping keeps a visible overshoot.
 	var mass := _heft() * clampf(float(_prefs.get("inertia", 1.0)), 0.5, 2.0)
 	var rot_k := SPR_ROT_K / pow(mass, 1.1)

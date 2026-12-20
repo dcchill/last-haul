@@ -1,5 +1,7 @@
 # Last Haul   /   Interface art review
 
+The [player experience review](usability/README.md) covers subsequent workflow changes. Use the [UI and notification standard](usability/spec.md), [issue ledger](usability/ledger.md) and [latest comparisons and tests](usability/validation.md) alongside the earlier art review below. The revised input lists, tablet, shop signs, clinical exam and trade controls supersede those details in the original frames.
+
 [Compare 13 screens locally](compare.html) · [Decision register](DECISIONS.md) · [Test evidence and performance](QA.md) · [Sources, prompts and rights](ART_SOURCES.md) · [Future equipment work](FUTURE.md) · [Design bible](../ArtDirection/Last_Haul_UI_Overhaul_Goal_and_Design_Bible.md)
 
 ![The bunker at the title screen](frames/title.jpg)

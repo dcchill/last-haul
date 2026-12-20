@@ -75,7 +75,10 @@ def optic(src, kind, fwd, up, mats, budget=9000, size=1024, **extra):
     return dict(src=src, kind=kind, fwd=fwd, up=up, mats=mats, budget=budget, size=size, **extra)
 
 
-def grip(sheet, names, kind, fwd="+X"):
+def grip(sheet, names, kind):
+    # The angled sheet faces the opposite way to the vertical sheet.
+    # Rotate before baking and measuring GripL so the hand follows the mesh.
+    fwd = "-X" if kind == "afg" else "+X"
     return dict(src=sheet, kind=kind, fwd=fwd, up="+Z", keep=names, budget=2400, size=512, bake=True)
 
 

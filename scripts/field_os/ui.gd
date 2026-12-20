@@ -48,6 +48,7 @@ static func column(parent: Node, ratio := 1.0) -> VBoxContainer:
 	panel.size_flags_stretch_ratio = ratio
 	parent.add_child(panel)
 	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	var v := VBoxContainer.new()
@@ -70,7 +71,7 @@ static func label(parent: Node, value: String, size := 20, col := TEXT, wrap := 
 static func button(parent: Node, title: String, callback: Callable, selected := false) -> Button:
 	var b := Button.new()
 	b.text = title
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if selected:
 		b.add_theme_color_override("font_color", GOLD)

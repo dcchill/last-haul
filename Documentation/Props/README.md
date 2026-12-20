@@ -1,5 +1,7 @@
 # World prop review
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 13 December 2026. Open the [local gallery](index.html) in a browser. Search by kind or condition, for example `desk open`, `mod_cab`, `kit/` or `rust`. Select a tile for the full contact sheet. The [capture index](Review/views.csv) identifies each tile by its zero-based position, left to right and top to bottom.
 
 ## Construction and materials

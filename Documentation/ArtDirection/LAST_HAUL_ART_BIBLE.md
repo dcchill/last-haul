@@ -1,5 +1,7 @@
 # Last Haul art bible · Grounded survival realism
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 **Version 5 · Approved 12 December 2026.** The [finished Woodlands map](../Woodlands/README.md) sets the project-wide visual standard for all future work. Use the [Woodlands comparison](../Woodlands/compare.html) for terrain, vegetation and atmospheric depth. The revised [Station 07 gallery](../Woodlands/station07/README.md) supersedes the earlier office and checkpoint views for built assets. The images below are actual Godot frames.
 
 | First-person scale and forest depth | Infrastructure and interior light |

@@ -311,6 +311,10 @@ func activate(iid: String, action: Dictionary) -> void:
 			var on := service.toggle_light(iid)
 			say("Light on." if on else "Light off.")
 		"panel":
+			if action.type == "gunsmith":
+				if service.profile == Profile and Coop.authority() and not Profile.coop_pending and pieces.has(iid):
+					panel_requested.emit("Gunsmith", iid)
+				return
 			if action.type == "computer":
 				computer_requested.emit(iid)
 				return

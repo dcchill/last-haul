@@ -54,7 +54,20 @@ const SERVICES := {
 static func desk(zone: Node3D, site: String) -> Transform3D:
 	# The raid owns the survey. The standalone art review has no terrain.
 	var plan: Dictionary = zone.plan if "plan" in zone else JSON.parse_string(
-		FileAccess.get_file_as_string("res://data/terrain/badlands_plan.json"))
+		FileAccess.get_file_as_string("res://data/terrain/river_bend.json"))
+	if plan.has("buildings"):
+		for unit: Dictionary in plan.buildings.values():
+			if int(unit.site)==DESKS[site] and unit.points.has("reader"):
+				var base := Transform3D(Basis(Vector3.UP,deg_to_rad(unit.yaw)),Vector3(unit.anchor[0],unit.floor_y,unit.anchor[1]))
+				var at: Array = unit.points.reader
+				return base*Transform3D(Basis(Vector3.UP,deg_to_rad(at[2])),Vector3(at[0],.005,at[1]))
+		for group: Dictionary in plan.yards:
+			for row: Array in group.items:
+				if row[0]=="field_desk" and row[4]==site:
+					var base := Transform3D(Basis(Vector3.UP,deg_to_rad(group.yaw)),Vector3(group.anchor[0],group.anchor[1],group.anchor[2]))
+					return base*Transform3D(Basis(Vector3.UP,deg_to_rad(row[3])),Vector3(row[1],.005,row[2]))
+		push_error("Missing field records at "+site)
+		return Transform3D.IDENTITY
 	for row in plan.units:
 		if int(row[0]) != DESKS[site] or not row[9]:
 			continue
@@ -63,11 +76,37 @@ static func desk(zone: Node3D, site: String) -> Transform3D:
 	push_error("No open building for " + site)
 	return Transform3D.IDENTITY
 
+## The retired Owens survey still feeds the cargo fixture and art tools.
+## Its dwellings use local room fittings even when loaded without terrain.
+static func _home(zone: Zone,root: Node3D,room: Dictionary,xf: Transform3D,table: String) -> void:
+	var keys := {"fridge":"provisions","bathroom_cabinet":"health","dresser":"linen",
+		"nightstand":"personal","shelf_metal":"utility"}
+	var sockets := []
+	var holder := Node3D.new()
+	holder.name = "Supplies_"+room.id
+	holder.transform = xf.translated_local(Vector3.UP*.04)
+	root.add_child(holder)
+	for index in room.fittings.size():
+		var f: Array = room.fittings[index]
+		if not keys.has(f[0]):
+			continue
+		var bounds: AABB = Props.entry(f[0]).mesh.get_aabb()
+		var axis := Basis(Vector3.UP,deg_to_rad(f[3]))
+		var at := Vector3(f[1],0,f[2])+axis*Vector3(bounds.get_center().x,minf(.91,bounds.size.y*.51),bounds.end.z)
+		var stand := at+axis.z*.65
+		sockets.append({"index":index,"role":keys[f[0]],"room":room.style,"at":[at.x,at.y,at.z],
+			"stand":[stand.x,stand.z],"size":[minf(.79,bounds.size.x*.8),minf(.89,bounds.size.y*.78),.13]})
+		keys.erase(f[0])
+	if not keys.is_empty():
+		push_error("Incomplete occupied home "+room.id)
+		return
+	preload("res://scripts/world/environmental_loot.gd").install(zone,holder,
+		{"name":room.id,"family":"house","furniture":room.fittings,"searches":sockets},table)
+
 static func place(zone: Zone, root: Node3D, i: int, role: String, xf: Transform3D,
 		room: Dictionary, primary: bool) -> void:
 	var box := "crate_mil" if i in [0, 9] else "metal_crate"
-	if role in ["Cottage","Home","Duplex","Trailer"]:
-		box = "duffel_bag"
+	var luggage := role in ["Cottage","Home","Duplex","Trailer"]
 	if room.get("revised",false) and room.style in ["screen","cold","ward","lab"]:
 		box = "research_case" if room.style=="lab" else ("pharma_case" if room.style=="cold" else "medical_case")
 	var table: String = SERVICES.get(role, TABLES[i])
@@ -75,16 +114,18 @@ static func place(zone: Zone, root: Node3D, i: int, role: String, xf: Transform3
 	var at: Array = room.stores
 	var rise := Stores.height(room,role)
 	var base := xf * Transform3D(Basis(Vector3.UP,deg_to_rad(at[2])),Vector3(at[0],.04,at[1]))
-	if rise>0.0:
-		Stores.place(root,base,room,i,rise)
-	var stores := zone.container(root,box,base.origin+Vector3.UP*rise,angle+at[2],role,table)
-	stores.locked = table == "bl_isolation" or role == "Prototypes"
+	if luggage:
+		_home(zone,root,room,xf,table)
+	else:
+		if rise>0.0:
+			Stores.place(root,base,room,i,rise)
+		var stores := zone.container(root,box,base.origin+Vector3.UP*rise,angle+at[2],role,table)
+		stores.locked = table == "bl_isolation" or role == "Prototypes"
 	if not primary:
 		return
 	var label: String = zone.map_data.pois[i].name
 	var cargo := CARGO.has(i)
 	at = room.courier
-	var luggage := box == "duffel_bag"
 	var title := label + (" driver's suitcase" if luggage else " courier crate") if cargo else label
 	var crate := zone.container(root, "suitcase" if luggage else "crate",
 		xf * Vector3(at[0], .04, at[1]), angle+at[2], title, "bl_courier" if cargo else "quick_bag")

@@ -1,0 +1,322 @@
+{
+  "bytes": 10391806,
+  "sha256": "355792d007268a034eab6ad664ab1c86f475d110f45761f395e49bbfbf1946ed",
+  "played_area_m2": 16072850.0,
+  "backdrop_area_m2": 127927150.0,
+  "shared_vertices": 2493,
+  "unmodified_scenic_samples": 79385,
+  "verified_counts": {
+    "sky_triangles": 134977,
+    "play_triangles": 503237,
+    "solid_building_triangles": 8928,
+    "willow": 110,
+    "stone": 88002,
+    "ricegrass": 215087,
+    "sagebrush": 65934,
+    "saltbush": 69256,
+    "rabbitbrush": 6638,
+    "fittings": 7144,
+    "partitions": 383,
+    "forecourt_and_roadside_solids": 623,
+    "solid_outcrops": 1396,
+    "scenic_outcrops": 57,
+    "poles": 134
+  },
+  "render": {
+    "before": {
+      "load_ms": 25725,
+      "views": {
+        "command": {
+          "mean_frame_ms": 2.29,
+          "draw_calls": 1584,
+          "primitives": 2788480,
+          "p95_ms": 2.8,
+          "p99_ms": 3.54,
+          "max_ms": 7.88,
+          "static_bytes": 834044148,
+          "vram_bytes": 2585774912
+        },
+        "sentinel": {
+          "mean_frame_ms": 2.25,
+          "draw_calls": 691,
+          "primitives": 785602,
+          "p95_ms": 2.91,
+          "p99_ms": 2.97,
+          "max_ms": 2.97,
+          "static_bytes": 839322603,
+          "vram_bytes": 2588057712
+        },
+        "single": {
+          "mean_frame_ms": 2.24,
+          "draw_calls": 723,
+          "primitives": 1149330,
+          "p95_ms": 2.86,
+          "p99_ms": 3.12,
+          "max_ms": 8.06,
+          "static_bytes": 839171631,
+          "vram_bytes": 2587931472
+        },
+        "mercy": {
+          "mean_frame_ms": 3.73,
+          "draw_calls": 5323,
+          "primitives": 7570903,
+          "p95_ms": 4.34,
+          "p99_ms": 5.02,
+          "max_ms": 9.28,
+          "static_bytes": 840440999,
+          "vram_bytes": 2635812768
+        },
+        "haven": {
+          "mean_frame_ms": 1.98,
+          "draw_calls": 570,
+          "primitives": 1433357,
+          "p95_ms": 2.5,
+          "p99_ms": 2.78,
+          "max_ms": 2.87,
+          "static_bytes": 842856055,
+          "vram_bytes": 2636620320
+        },
+        "living": {
+          "mean_frame_ms": 4.38,
+          "draw_calls": 6532,
+          "primitives": 8585763,
+          "p95_ms": 5.04,
+          "p99_ms": 5.23,
+          "max_ms": 5.55,
+          "static_bytes": 844481536,
+          "vram_bytes": 2640475600
+        },
+        "bay": {
+          "mean_frame_ms": 1.97,
+          "draw_calls": 490,
+          "primitives": 1333526,
+          "p95_ms": 2.48,
+          "p99_ms": 2.68,
+          "max_ms": 2.79,
+          "static_bytes": 845992384,
+          "vram_bytes": 2641048768
+        },
+        "bones": {
+          "mean_frame_ms": 1.7,
+          "draw_calls": 413,
+          "primitives": 621972,
+          "p95_ms": 2.26,
+          "p99_ms": 2.59,
+          "max_ms": 2.64,
+          "static_bytes": 845849984,
+          "vram_bytes": 2640820048
+        },
+        "sunfield": {
+          "mean_frame_ms": 1.59,
+          "draw_calls": 409,
+          "primitives": 658276,
+          "p95_ms": 2.1,
+          "p99_ms": 2.43,
+          "max_ms": 2.57,
+          "static_bytes": 845759004,
+          "vram_bytes": 2640741040
+        },
+        "water": {
+          "mean_frame_ms": 2.34,
+          "draw_calls": 741,
+          "primitives": 1317718,
+          "p95_ms": 2.87,
+          "p99_ms": 3.26,
+          "max_ms": 8.19,
+          "static_bytes": 847823006,
+          "vram_bytes": 2641363984
+        },
+        "crusher": {
+          "mean_frame_ms": 2.02,
+          "draw_calls": 649,
+          "primitives": 1351232,
+          "p95_ms": 2.65,
+          "p99_ms": 2.95,
+          "max_ms": 3.2,
+          "static_bytes": 849007746,
+          "vram_bytes": 2641241104
+        },
+        "site09": {
+          "mean_frame_ms": 2.3,
+          "draw_calls": 1355,
+          "primitives": 2772623,
+          "p95_ms": 2.76,
+          "p99_ms": 3.31,
+          "max_ms": 7.68,
+          "static_bytes": 849492738,
+          "vram_bytes": 2640426736
+        },
+        "relay": {
+          "mean_frame_ms": 2.42,
+          "draw_calls": 1711,
+          "primitives": 2868130,
+          "p95_ms": 2.91,
+          "p99_ms": 2.99,
+          "max_ms": 3.01,
+          "static_bytes": 849037094,
+          "vram_bytes": 2639792176
+        }
+      }
+    },
+    "after": {
+      "load_ms": 25390,
+      "views": {
+        "command": {
+          "mean_frame_ms": 2.48,
+          "draw_calls": 1738,
+          "primitives": 2706437,
+          "p95_ms": 3.12,
+          "p99_ms": 3.54,
+          "max_ms": 3.61,
+          "static_bytes": 745459498,
+          "vram_bytes": 2575666336
+        },
+        "sentinel": {
+          "mean_frame_ms": 2.31,
+          "draw_calls": 626,
+          "primitives": 977248,
+          "p95_ms": 3.03,
+          "p99_ms": 3.58,
+          "max_ms": 9.12,
+          "static_bytes": 747319429,
+          "vram_bytes": 2576750768
+        },
+        "single": {
+          "mean_frame_ms": 2.21,
+          "draw_calls": 693,
+          "primitives": 816295,
+          "p95_ms": 2.89,
+          "p99_ms": 3.08,
+          "max_ms": 3.3,
+          "static_bytes": 748200997,
+          "vram_bytes": 2577249152
+        },
+        "mercy": {
+          "mean_frame_ms": 3.98,
+          "draw_calls": 5509,
+          "primitives": 8258976,
+          "p95_ms": 4.68,
+          "p99_ms": 4.99,
+          "max_ms": 10.96,
+          "static_bytes": 748938525,
+          "vram_bytes": 2625010832
+        },
+        "haven": {
+          "mean_frame_ms": 2.12,
+          "draw_calls": 772,
+          "primitives": 1637974,
+          "p95_ms": 2.76,
+          "p99_ms": 3.14,
+          "max_ms": 9.0,
+          "static_bytes": 752590641,
+          "vram_bytes": 2625916784
+        },
+        "living": {
+          "mean_frame_ms": 4.62,
+          "draw_calls": 6901,
+          "primitives": 9974605,
+          "p95_ms": 5.21,
+          "p99_ms": 11.39,
+          "max_ms": 14.93,
+          "static_bytes": 751858241,
+          "vram_bytes": 2628126272
+        },
+        "bay": {
+          "mean_frame_ms": 1.77,
+          "draw_calls": 514,
+          "primitives": 1247982,
+          "p95_ms": 2.35,
+          "p99_ms": 3.05,
+          "max_ms": 3.09,
+          "static_bytes": 754597361,
+          "vram_bytes": 2629601696
+        },
+        "bones": {
+          "mean_frame_ms": 1.61,
+          "draw_calls": 289,
+          "primitives": 263067,
+          "p95_ms": 2.22,
+          "p99_ms": 2.54,
+          "max_ms": 2.99,
+          "static_bytes": 754953765,
+          "vram_bytes": 2629421024
+        },
+        "sunfield": {
+          "mean_frame_ms": 1.6,
+          "draw_calls": 390,
+          "primitives": 403297,
+          "p95_ms": 2.13,
+          "p99_ms": 2.73,
+          "max_ms": 2.76,
+          "static_bytes": 751345281,
+          "vram_bytes": 2627177744
+        },
+        "water": {
+          "mean_frame_ms": 2.04,
+          "draw_calls": 609,
+          "primitives": 535057,
+          "p95_ms": 2.63,
+          "p99_ms": 2.77,
+          "max_ms": 8.8,
+          "static_bytes": 753701761,
+          "vram_bytes": 2628267296
+        },
+        "crusher": {
+          "mean_frame_ms": 2.08,
+          "draw_calls": 694,
+          "primitives": 1556337,
+          "p95_ms": 2.64,
+          "p99_ms": 2.84,
+          "max_ms": 2.89,
+          "static_bytes": 754087757,
+          "vram_bytes": 2628121232
+        },
+        "site09": {
+          "mean_frame_ms": 2.21,
+          "draw_calls": 1334,
+          "primitives": 2302013,
+          "p95_ms": 2.85,
+          "p99_ms": 2.98,
+          "max_ms": 3.11,
+          "static_bytes": 754920913,
+          "vram_bytes": 2628419888
+        },
+        "relay": {
+          "mean_frame_ms": 2.45,
+          "draw_calls": 1735,
+          "primitives": 2066475,
+          "p95_ms": 3.09,
+          "p99_ms": 3.56,
+          "max_ms": 9.19,
+          "static_bytes": 756309665,
+          "vram_bytes": 2629152512
+        }
+      }
+    }
+  },
+  "metrics": {
+    "paved_m2": 526027,
+    "road_m": 27969,
+    "track_m": 9573,
+    "peak_grade": 0.1009,
+    "nearest_site_m": [
+      749,
+      700,
+      700,
+      674,
+      861,
+      587,
+      587,
+      749,
+      758,
+      721,
+      736,
+      717,
+      717,
+      718
+    ]
+  },
+  "navigation_faces": 35435,
+  "stream_cells": 79,
+  "bytes_with_streaming_and_navigation": 24060484
+}

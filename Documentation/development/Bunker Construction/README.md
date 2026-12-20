@@ -5,6 +5,8 @@ ghosts, pay materials at confirmation, wait out a timestamp timer (offline too),
 and may move, upgrade, dismantle or refund any piece. This page explains how it fits together and
 how to extend it. Results and limits are in [REPORT.md](REPORT.md).
 
+The [gunsmithing workbench](gunsmith/README.md) adds a three-tier workshop station, weapon planning and confirmed assembly.
+
 ## Where things are
 
 | Concern | File |

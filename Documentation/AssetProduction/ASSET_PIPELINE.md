@@ -1,5 +1,7 @@
 # Asset pipeline
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 Apply the [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) to every new or replacement asset. Select comparable [Woodlands views](../Woodlands/README.md) and use the [quality checklist](QUALITY_CHECKLIST.md) before integration.
 
 **Rule: search before you make. No licence record, no download.** A freely downloadable asset doesn't permit commercial use unless its licence says so. Don't take an inconsistent asset to save modeling time.

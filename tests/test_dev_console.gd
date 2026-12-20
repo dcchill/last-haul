@@ -89,7 +89,7 @@ func test_dev_console() -> void:
 	var enemies := r.get_tree().get_nodes_in_group("aircraft").filter(func(a): return a.faction == Redline.FACTION)
 	t.eq(enemies.size(), 1, "Redline helicopter")
 	for enemy in enemies:
-		t.check(enemy.pilot_input.hover and enemy.state.rounds_of("gun") == 400 and enemy.state.rounds_of("rocket") == 7, "armed and hovering")
+		t.check(enemy.pilot_input.hover and enemy.state.rounds_of("gun") == 800 and enemy.state.rounds_of("rocket") == 7, "armed and hovering")
 		enemy.queue_free()
 	r.clear_scavengers()
 	await _ticks(2)
@@ -160,7 +160,7 @@ func test_dev_console() -> void:
 	t.check(p.piloting(), "helicopter seats the pilot: " + result)
 	if p.piloting():
 		var a := p.aircraft
-		t.eq(a.state.rounds_of("gun"), 400, "full gun pod")
+		t.eq(a.state.rounds_of("gun"), 800, "full gun pod")
 		t.eq(a.state.rounds_of("rocket"), 7, "full rocket pod")
 		t.eq(a.state.fuel_l, a.state.fuel_capacity(), "console aircraft starts full")
 		t.check(c.run("vehicle").begins_with("Already"), "pilots cannot also drive")
@@ -168,6 +168,14 @@ func test_dev_console() -> void:
 		await _ticks(60)
 		t.check(a.grounded(), "helicopter settles on the pad")
 		t.check(c.run("helicopter exit") == "Got out." and not p.seated(), "landed pilot gets out")
+		a.queue_free()
+		await _ticks(3)
+		result = c.run("heli transport")
+		t.check(p.piloting(), "transport seats the pilot: " + result)
+		if p.piloting():
+			t.eq(p.aircraft.seat_ids().size(), 6, "transport includes four rear bench seats")
+			t.check(p.aircraft.state.stores.is_empty(), "transport is unarmed")
+			p.leave_aircraft(true)
 
 	c.queue_free()
 	r.queue_free()

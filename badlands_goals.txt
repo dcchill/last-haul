@@ -1,0 +1,1332 @@
+MISSION
+Remake Badlands as a smaller, denser, more legible, and more replayable extraction map while replacing the old Ellis AFB/Mojave/Lake Las Vegas visual and geographic basis with Hill Air Force Base in Utah and the surrounding Great Salt Lake/Wasatch Front basin. Preserve the established fictional lore, JCC identity, existing insertion and extraction framework, evidence and quest relationships, and grounded survival realism.
+
+The primary failure mode to remove is a large map that looks geographically impressive but feels empty, repetitive, slow to traverse, or unclear in combat. Badlands must feel like a real military and civilian basin that has been interrupted by crisis: every settlement, road, apron, drain, fence, shelter, and abandoned vehicle should have a plausible cause and a tactical consequence.
+
+The result must not become a dense generic combat arena. Preserve long views, Utah basin openness, useful standoff distances, quiet transitions, and the operational visual identity of Hill AFB. Compression should remove wasted travel, not the sense of scale or the separation between districts.
+
+REGIONAL AND HISTORICAL FOUNDATION
+1. Use Hill AFB, Utah, as the primary geographic and architectural reference. Use the regional Great Salt Lake/Wasatch Front ecology, settlement pattern, geology, roads, drainage, weather, vegetation, and infrastructure as the environmental baseline.
+2. Choose the specific Hill AFB layout evidence that supports the playable Badlands geography and document it before major rebuilding. The reference must combine Great Basin geology, Wasatch-adjacent or valley terrain, intermittent drainage, exurban and industrial settlement, lake-basin development, a military airfield, and western solar/industrial land use.
+3. Hill AFB is a layout and building reference, not a demand to reproduce restricted facilities, active personnel operations, real markings, security details, real base plans, or classified design information. Fictionalize JCC names and gameplay systems, while preserving believable construction and scale.
+4. Keep the regional story consistent: an operating JCC airfield, civilian evacuation settlements, quarantine-era evacuation, military research and range activity, damaged utilities, Great Basin weather, and local scavenging after infrastructure failure.
+5. Use the 14 existing named Badlands districts and the established evidence, quest, FIELD OS, radio, and extraction relationships unless a change is explicitly approved. Revision work should strengthen these systems rather than replace them.
+6. Preserve Hill AFB-inspired military infrastructure as the strongest landmark and primary vertical/readability anchor. The airfield district must remain distinguishable from the settlements, shelters, proving grounds, range infrastructure, quarry, boneyard, and roadside sites.
+7. Do not import a Mojave/Lake Las Vegas identity or a generic desert, Middle Eastern, post-apocalyptic, or Mars aesthetic. Architecture, vehicles, equipment, road furniture, signage, vegetation, snow/rain behavior, drainage, dust, mud and wear must fit northern Utah and the existing JCC faction identity.
+
+HILL AFB REFERENCE-PICTURE REQUIREMENTS
+1. Before changing the Badlands layout, collect Hill AFB and Utah layout references from open, usable sources. Prefer official Hill AFB pages, public DVIDS imagery, USGS orthophoto/elevation data, Utah GIS data, FAA or VFR resources, NPS/Forest Service references, Wikimedia Commons public-domain or clearly licensed material, and reputable architectural/airport documentation.
+2. Do not download, embed, trace or reproduce restricted, classified, private, leaked, or unclear-license imagery. No real operational layout details may be copied if the source is not explicitly usable and if its use creates a security or rights concern.
+3. Record every reference source in a review register with creator or publisher, URL, retrieval date, licence or reuse status, whether the source is public-domain or reference-only, and what detail is being used.
+4. Obtain one overall aerial or orthophoto view of Hill AFB with enough resolution to identify runway orientation, taxiways, apron shape, hangar clusters, headquarters/operations position, vehicle circulation, gates and surrounding approach terrain.
+5. Obtain multiple aerial and ground views of:
+   - the main and base entrances
+   - gate and visitor/control facilities
+   - hangar exteriors, bay doors and apron access
+   - headquarters, operations, administration and dispatch buildings
+   - dormitory/residential barracks
+   - maintenance and vehicle facilities
+   - fuel, utility, communications and logistics areas
+   - perimeter roads, fencing, barriers and weathered outdoor equipment
+   - mountain/valley approaches and distant terrain silhouettes
+   - civilian Utah neighborhoods, exurban homes, light industrial areas, gas stations, road maintenance and roadside commercial buildings
+6. Obtain at least one player-height, three-quarter, front elevation, side elevation and aerial/roof-context image for every major building family revised or newly built. The images must show actual construction depth: foundations, coping, siding or masonry, window/door jambs, roof edges, canopies, gutters, utility penetrations, wall-mounted hardware and maintenance surfaces.
+7. Find layout references for hangars and flight operations: bay width, wing clearance, open-door depth, service roads, ground equipment parking, personnel doors, tower or operations relationship, and a clear transition from runway/apron to building.
+8. Find layout references for Utah military dormitory or base housing, not merely generic apartment blocks: room size, bed/bunk arrangement, lockers, bathroom, laundry, common spaces, exterior entries and unit circulation.
+9. Find layout references for Utah/Wasatch housing and civic architecture: masonry or stucco bases, siding, roofing, porches or covered entries, garages, yard fences, culverts, irrigation, snow or rain drainage, mailboxes and street furniture.
+10. Find northern Utah environmental references: Great Basin foothills, high desert scrub, mountain-adjacent terrain, snow-season bare growth, winter wetness, drought color, roadside dust, mud at thaw, seasonal washes, ditching, riparian shade, irrigation channels and lake-basin water.
+11. Find industrial and salvage references for Utah solar fields, aggregate yards, quarries, warehouses, rail or logistics, freight, construction, road maintenance and utility infrastructure. Do not copy private infrastructure; use public infrastructure or broad functional references.
+12. Create a reference board covering:
+    - overall Badlands/Hill AFB layout
+    - runway/apron/flight-line organization
+    - main base entrance
+    - hangar and maintenance cluster
+    - HQ/operations district
+    - barracks or dormitory district
+    - civilian Mercy Springs-style housing
+    - evacuation shelter or triage
+    - proving/range and research
+    - Boneyard and salvage
+    - solar/utility
+    - quarry/aggregate
+    - roadside stops
+    - Utah vegetation and drainage
+13. For each reference board item, mark which feature is authoritative and which feature is fictionalized. Never infer exact sensitive dimensions or operational procedures from a public image when a general arrangement is all that is licensed or necessary.
+14. Convert verified layout references into original, fictional dimensions and room graphs. Do not trace or duplicate recognizable real base plans, signage, insignia, real unit names, real coordinates or real restricted spaces.
+15. Verify every new Hill AFB-inspired building against the same view principles used for Station 07: approach, playable threshold, room sequence, nearest inspection view, handled surface, construction seam, silhouette and night/dusk/fog readability.
+16. Use official or licensed open photographs to establish construction and atmosphere, but build original meshes and textures. Do not bake, watermark, crop, or embed real photographs onto in-game surfaces.
+17. The reference package must include:
+    - low-resolution planning captures for layout
+    - mid-resolution captures for construction
+    - close captures for signs, metals, masonry, wood, glazing and wear
+    - a measured 1.8 m human reference in at least one representative ground scene
+    - day, overcast and dusk examples where available
+18. Before final review, compare Hill AFB-derived silhouettes and road/apron relationships against the in-game Utah reference board and against the approved Woodlands captures. The Hill reference determines geography and architecture; the Woodlands and Station 07 standards determine Last Haul finish and gameplay readability.
+
+FREE-ASSET DISCOVERY, DOWNLOAD, ADAPTATION, AND CREDIT
+1. Use the existing project asset pipeline before creating or recreating models: search `data/props.json`, `data/kit.json`, `data/modular_props.json`, the asset audit, catalog, and `tools/assets/find_asset.py` for each required concept.
+2. For a missing asset, search open libraries and free asset sources for an exact or close construction, size and silhouette. Preference order:
+   - Poly Haven and other established CC0 catalog sources
+   - official public-domain or clearly reusable government and university photography/model collections
+   - compatible free models that can be legally redistributed and modified
+   - a project-owned or original Blender generator only after the existing and licensed options fail
+3. The following asset categories require a dedicated search and download pass before modeling them procedurally:
+   - individually usable rock and boulder assets
+   - cliff, scree, riprap and rock face assets
+   - desert foothill and Great Basin rock families
+   - Utah-style sage, shrub and dry-grass families
+   - shoreline reeds, sedges and wetland plants
+   - deadwood, fallen branches and small local scrub
+   - mud, clay, gravel, sand and shoreline ground surfaces
+   - industrial, quarry, utility and road-survival props
+   - solar, cable, fence, guardrail and drainage components
+   - aircraft, vehicle and hangar equipment only where the existing game catalog lacks a suitable silhouette
+   - civilian Utah architecture details, building signs, roadside furniture or period-appropriate vehicles if they are genuinely missing
+4. Start with rocks and cliff elements because they control the foothill border, quarry, washes and distant silhouettes:
+   - small angular gravel stones
+   - medium weathered boulders
+   - large anchor rocks
+   - cliff-face chunks
+   - scree and talus pieces
+   - riprap chunks
+   - quarry-cut blocks
+   - erosion fragments
+   - loose wet or mineral-stained shoreline stones
+5. Prefer rock families from the same or compatible geology, with consistent scale and material response. Avoid mixing tropical, volcanic, snowy, alien or imported marble rock families into the same Utah hillside.
+6. Before downloading, verify the asset's license on the asset page itself:
+   - commercial use is allowed
+   - redistribution and modification are allowed if the asset is committed
+   - attribution and license-copy requirements are clear
+   - the source permits game use and texture/material reuse
+   - no third-party trademark, logo, scan data, ripped model or unclear owner is involved
+7. Record the source in the asset catalog or research gap before download. The record must include:
+   - concept and exact name
+   - source website and direct asset page
+   - creator or publisher
+   - license name and URL
+   - download date
+   - downloaded version or file hash
+   - intended Badlands use
+   - dimensions or reference scale
+   - adaptation status
+   - known restrictions
+8. Download assets only into the existing external-cache or tool-defined download location, then inspect and adapt them using the repository's asset workflow. Do not copy downloaded archives or unverified executable files into the repository.
+9. Treat downloaded files as untrusted. Inspect archives, model formats and license text. Do not execute downloaded scripts or Blender addons unless they are specifically approved and isolated through the project workflow.
+10. For a visual rock batch, evaluate the candidate set together. It needs:
+   - three or more distinct silhouettes
+   - a coherent mineral and weathering family
+   - consistent UV or projected texture behavior
+   - real scale
+   - a natural low-to-high frequency distribution
+   - enough scale variants to avoid obvious repeated copies
+   - no obvious embedded signs, logos or real-world photogrammetry artifacts
+11. Adapt rock assets before placement:
+   - apply realistic local scale
+   - remove inappropriate bases or floating plinths
+   - decimate only where the silhouette and collision remain intact
+   - repivot around its ground contact
+   - align UVs or mapped materials with existing PBR families
+   - add wear and mineral/dust variation without repainting geology onto the wrong rock
+   - create 3-8 shape variants from a small licensed family rather than stocking hundreds of unrelated models
+12. Variants may change shape and surface placement, but they must remain visually related:
+   - broken/clean
+   - dry/dusty
+   - damp mineral-stained
+   - quarry-cut
+   - weathered/rounded
+   - embedded/loose
+   - moss or lichen only where moisture and habitat support it
+13. For vegetation and shoreline assets, verify:
+   - real species or habitat likeness
+   - seasonal color
+   - sparse, dry and dense variants
+   - alpha coverage and mipmaps
+   - wind behavior or use of existing foliage systems
+   - correct distance fade and clipping
+   - no plastic, tropical, oversized or generic fantasy leaves
+14. For industrial, solar or aviation assets, verify:
+   - era and construction
+   - realistic attachment points
+   - moving-part pivots
+   - collision and opening clearances
+   - surface finish and wear
+   - no real brand, logo or operational detail copied without rights
+15. If a suitable free model cannot meet scale, construction, silhouette or license requirements, reject it and mark the concept as an original Blender generator or project adaptation. Do not lower the quality standard merely to finish a batch.
+16. Once an asset is approved, include it in the existing catalog and generated data only through the repository's tools. Do not hand-edit `data/props.json`, `data/kit.json`, or other generated registries.
+17. Add attribution in the correct project locations:
+   - matching `CREDITS.md` for the asset family or district
+   - `assets/third_party/CREDITS.md` for adapted third-party assets
+   - in-game Credits window for CC BY or other attribution requirements
+   - license text/copy when redistribution requires it
+18. Keep attribution accurate for adapted assets. Attribution must name the creator or source listed by the license, not only the download site or generic "free model."
+19. For public-domain government sources, preserve the published rights or reuse notice even when attribution is optional. Do not imply public-domain status for an asset whose source is unverified.
+20. Reuse the existing PBR, prop and material systems:
+   - map generic albedo/roughness/normal slots to project PBR families where appropriate
+   - preserve detail maps and UVs where close inspection supports them
+   - use local wear and rematerialization after the base asset has been adapted
+   - keep separate material slots for labels, glass, rubber, steel, paper and screening where the object uses those materials
+21. Do not place the same exact rock or model repeatedly:
+   - vary shape, scale and rotation
+   - vary wet/dry/dusty state only if habitat supports it
+   - vary local cluster density
+   - keep exact duplicates below a noticeable threshold
+   - never use an identical rock as a prominent foreground silhouette
+22. Rock clusters must follow geology:
+   - talus gathers below cuts or gullies
+   - rounded stones collect in washes and shore margins
+   - embedded rocks occur along cuts and compacted ground
+   - riprap follows a real bank or drainage need
+   - quarry fragments remain near the cut, bench or haul route
+23. Downloaded rock assets must be reviewed before and after texture remapping:
+   - neutral studio view
+   - clear day
+   - overcast
+   - fog
+   - dusk
+   - 1.5 m closest gameplay inspection
+   - 5 m approach
+   - 15 m silhouette
+24. For textureless rock review, each model must read by silhouette and changing contour. A rock should not rely on an albedo crack or normal bump to appear three-dimensional.
+25. Add performance and cost checks for every downloaded model family:
+   - triangle count
+   - draw-call and batch behavior
+   - UV density
+   - normal and PBR slot count
+   - texture resolution
+   - memory cost
+   - distance fade
+   - LOD or proxy strategy
+26. Large or hero rock formations may require a baked combination of licensed rocks and original ground mesh. Do not treat a high-poly photogrammetry rock as a replacement for hundreds of map instances.
+27. For high-coverage rock or vegetation families, prefer batching and a few strong shapes over dozens of low-quality imports.
+28. Download one candidate prototype before a full batch. The prototype must pass scale, silhouette, material, license and in-Godot review before related models are obtained or generated.
+29. After two unsuccessful targeted adaptations or quality repairs for an asset family, mark the family blocked and continue with a different licensed or original option. Record the failure evidence rather than silently accepting poor results.
+30. Final asset acquisition report must state:
+   - concepts searched
+   - concepts reused
+   - concepts rematerialized
+   - concepts adapted
+   - concepts downloaded
+   - concepts built originally
+   - concepts rejected or blocked
+   - source and licence for each downloaded asset
+   - credit added
+   - prototype and final Godot captures
+   - performance result
+
+ONE-AT-A-TIME ASSET AND BUILDING ACCEPTANCE
+1. Never complete or batch-approve an entire set before inspecting and accepting every individual asset or building. Build, review and accept one isolated candidate, then continue to the next independent item.
+2. A batch manifest may organize work, but it is not proof of acceptance. Each row must remain at the candidate, review or blocked stage until its own evidence is recorded.
+3. The work sequence for every asset or building is:
+   - discovery and reuse decision
+   - reference and identity review
+   - scale and construction check
+   - prototype or isolated implementation
+   - in-engine import and placement test
+   - visual review at required distances
+   - gameplay, collision and navigation check
+   - performance and test result
+   - explicit acceptance
+4. Do not begin the next asset or building from a new family if the current candidate is incomplete, visually failing, unresolved at license review, or blocked by a technical issue.
+5. Independent work may continue in a separate family only after the current item is marked accepted or blocked. Never use unrelated progress to hide an unresolved item.
+6. Before each candidate is approved, show or record:
+   - its exact name and production route
+   - the closest existing project asset or reference
+   - dimensions and 1.8 m scale context
+   - silhouette from at least three angles
+   - handled or worn surfaces
+   - material slots and wear state
+   - moving parts and pivots
+   - collision and interaction clearances
+   - intended placement in a specific Badlands location
+7. Review assets without textures whenever shape is uncertain. If a rock, box, machine or fixture still reads as a generic cube or inflated primitive, reject it before material and wear work.
+8. Review every asset in Godot at the player-facing:
+   - closest playable view
+   - 1.5 m inspection or interaction distance
+   - 5 m approach
+   - 15 m silhouette
+   - representative in-place room or landscape view
+9. Review candidates under:
+   - neutral or clear daylight
+   - overcast or diffuse light
+   - dusk
+   - fog
+   - flashlight or practical light where applicable
+   - post-processing off
+   - actual wear state and collision context
+10. An asset that fails only after placement is not complete. Fix its scale, collision, pivot, mount, wear, distance fade or placement as required and re-review the candidate.
+11. Acceptance requires a specific pass/fail record for:
+   - source and licence
+   - scale and construction
+   - geometry and collision
+   - materials and wear
+   - gameplay and interaction
+   - look in engine
+   - performance and tests
+12. Any score of 0 or a failing automated check blocks acceptance. A score of 1 requires a named unresolved issue and a specific follow-up decision. It must not be silently promoted to accepted.
+13. Every building follows the same isolated gate:
+   - one identity card
+   - one close baseline or reference view
+   - one existing or proposed floor plan
+   - one room graph
+   - one shell and collision pass
+   - one navmesh and door test
+   - one furniture pass
+   - one loot and interaction pass
+   - one lighting, decal and wear pass
+   - one exterior and interior Godot review
+14. Do not move a building to the final district dressing pass until its shell, doors, collision, room routes and navmesh are accepted.
+15. Do not move an accepted building to a reuse-copy pass until its identity card, occupation, wear, landmark, route and loot story are distinguishable from the next copy.
+16. Do not repeat or place a building copy simply because the first building passed. The copy's new placement, room graph, exterior orientation, damage and occupation require a separate pass.
+17. Repeated rooms in the same building are individually checked for:
+   - unique room purpose
+   - furniture footprint
+   - door swing
+   - through-route clearance
+   - container access
+   - light source
+   - story and wear
+   - no repeated identical dress
+18. A building is not accepted from an external or aerial view alone. It must pass at:
+   - approach
+   - primary threshold
+   - every major doorway
+   - every room route
+   - nearest playable interaction
+   - relevant stair or vertical route
+19. Check an accepted building in context before marking its district complete:
+   - road and yard relationship
+   - neighboring silhouettes
+   - fog and sun visibility
+   - extraction and insertion visibility
+   - infected and patrol routes
+   - combat cover and sightline
+   - neighboring loot value
+20. Acceptance of a building requires a list of every unresolved issue:
+   - exterior
+   - shell
+   - room
+   - loot
+   - navmesh
+   - lighting
+   - decal
+   - performance
+   - visual review
+   - playtest
+21. If the first candidate for a family fails, stop that family and repair or replace the prototype. Do not generate siblings around a failed silhouette or construction recipe.
+22. After a single failed attempt, perform a single targeted repair. After a second unsuccessful targeted repair, mark the asset or building element blocked and continue only if the next item is independent and cannot hide or inherit the same failure.
+23. A blocked item must keep a visible status and evidence. It cannot be silently omitted, downgraded to a stand-in, or counted as accepted.
+24. A temporary stand-in may be used to preserve level layout while the final item is blocked, but it must be visibly separate from accepted art and must not satisfy the acceptance gate.
+25. Add the accepted asset or building to the map or production scene only after its own review is complete. Placement is part of acceptance, not a separate later shortcut.
+26. Existing assets reused into a building still require their own context review. Reuse does not waive scale, collision, rematerialization, wear, footprint or interface checks.
+27. For high-value or hero assets and buildings, stop after the candidate and compare it beside the closest reference. Do not expand the family or district until that comparison passes.
+28. Keep a running sequential review log:
+    - item id
+    - location
+    - implementation state
+    - reference
+    - build result
+    - visual result
+    - gameplay result
+    - performance result
+    - acceptance status
+    - unresolved issue or reviewer
+29. The final report must not claim a batch or district is complete if one of its components remains unreviewed or blocked. It must state:
+    - accepted item count
+    - pending item count
+    - blocked item count
+    - exact accepted and unresolved assets/buildings
+    - the next item to review
+
+NATURAL MAP-BORDER DESIGN
+1. Use a layered basin border rather than one repeated fence, wall or cliff. The visible edge should arise from Utah terrain and infrastructure, with the actual operating-limit collision hidden behind the believable physical barrier.
+2. Shape the border from the existing Great Salt Lake/Wasatch Front environment:
+   - west: shallow lake, marsh, mudflat or saline wetland edge
+   - north/east: rising foothill, ridge, quarry bench or rocky drainage
+   - south: exurban roads, rail corridors, canals, construction and utility land
+   - outer boundary transitions: gradual vegetation loss, drainage channels and low settlement density
+3. Preferred primary border: the east/north mountain foothill. The terrain rises continuously, rocks and sage/grass communities replace maintained grass, gullies deepen, and roads become closed service tracks or dead-end canyon approaches.
+4. Preferred wet border: the west Great Salt Lake shore or a large protected marsh. Use shallow water, reed beds, mud, gravel beach, drainage channels, breached levees and lake-side causeways. Deep water or impassable mud is made physically clear before it becomes an invisible stop.
+5. Use the south and remaining west edges as human borders: road closures, rail embankments, canal banks, terminal fences, utility yards, quarry walls or a line of abandoned industrial buildings. These can be natural-looking because they are tied to real infrastructure and give a reason for quarantine containment.
+6. Do not place a continuous two-metre fence around the entire playable area. Repeated border fencing is visually artificial and can read as a game wall.
+7. Hide only the final hard limit beyond a 100-250 m believable outer band. Players should first encounter terrain, water, closed roads or structures, then a final cordon, and only finally the last valid-position restriction.
+8. Make the outer band a quiet no-travel zone, not an empty decorated ring. Use:
+   - distinct rock and soil
+   - foothill scrub and drought vegetation
+   - salt or mineral deposits
+   - roadside debris
+   - culverts and drainage
+   - abandoned vehicle positions
+   - utility poles and locked gates
+   - incomplete flood or quarantine barriers
+   - distant ridge silhouettes
+9. Give every border a distinct identity:
+   - Foothill edge: steep terrain, gullies, retaining rock and trail closure
+   - Shore edge: mud, shallow water, reeds, levee and lake-road remains
+   - South industrial edge: rail, canal, shipping yard, fencing and closed road
+   - Emergency boundary: JCC or local quarantine signs, barriers and weathered checkpoints
+10. Border features must follow actual geography and construction:
+   - water sits in a drainage or lake basin
+   - roads meet a gate or roadblock, not a cliff
+   - fences follow a field or property edge
+   - rails sit on an embankment or crossing
+   - canals have levees, culverts and maintenance access
+   - quarry or hill edges show a real cut, bench or rockfall
+11. Use elevation changes as a visible fade. The mountain/foothill side can rise away from the playable basin; the lake side can fall or become shallow and muddy; the playable edge remains readable for navigation and not trapped behind a steep climb.
+12. Do not use one-way extraction-like ridges or hidden passages. If a border closes, make the reason visible. If a path appears to continue, it should have a real gate, washed bridge, blocked road or navmesh termination.
+13. Add natural screening at the boundary, but keep essential routes and extraction visibility clear:
+   - foothill sage or rock
+   - wetland reeds and scrub
+   - industrial buildings and fences
+   - sparse trees only where Utah habitat supports them
+14. Use distant terrain and atmospheric haze to hide streaming or map edges. Distant Wasatch ridges, quarry or industrial silhouettes, lake islands, and foothill massing should establish scale without becoming fake floating scenery.
+15. Keep the border outside aircraft, vehicle and infected navigation guarantees. Aircraft and vehicles need visible restricted air or road boundaries, but the earth/water barrier remains the first understandable warning.
+16. Preserve the existing play-limit polygon as an abstract safety system. Replace or supplement the 2200 m tall collision ring only if it can be visually matched by a real barrier and tested across foot, vehicle and aircraft movement.
+17. Mark the actual operating edge through overlapping, low-impact signs:
+   - closed-road signs
+   - JCC quarantine notices
+   - canal or shore hazard markers
+   - locked base gates
+   - washed or blocked bridge approaches
+   - warning tape that belongs to a specific event
+18. Avoid constant warning text or red contamination zones around the perimeter. Warnings should appear near the edge and follow the physical obstruction or missing route.
+19. Recommended implementation order:
+   - generate a polygon that follows the foothill, wetland and industrial boundary
+   - place major roads, rail, canals and ridges along that polygon
+   - create 100-250 m of outer terrain and detail band
+   - move vegetation, fence, water and structure density down toward the playable side
+   - add the final operating-limit collision behind those features
+   - test foot, vehicle, infected and aircraft approaches
+20. Acceptance criteria:
+   - no point of the border looks like an endless undecorated wall
+   - at least three different edge types are visible around the map
+   - every apparent passage has a physical stop or destination
+   - players understand they are leaving the playable map before the final restriction
+   - the border looks continuous in fog, dusk and post-processing-off views
+   - the existing boundary collision, navigation, streaming and vehicle/aircraft limits agree with the visible geography
+
+DETAILED WESTERN SHORE AND WETLAND BORDER
+1. The west border begins as the basin floor drops into a pale, crusted lake/mud margin. Do not end at a flat blue texture; show the changing surface before the water:
+   - dry gravel and mineral crust
+   - damp dark soil
+   - wet salt or clay patches
+   - reed and sedge growth
+   - exposed stone or buried levee
+   - shallow standing water with a visible bed
+2. Build two or three traversable approach bands:
+   - a hard service road or causeway along the usable edge
+   - a muddy seasonal shoreline route with slower movement and limited cover
+   - a raised levee, canal bank or abandoned railroad-grade route
+   Only the causeway or levee should offer reliable vehicle or infected movement.
+3. The lake/shore must have a believable source and exit. It may be lake margin, treated outflow, canal terminus or seasonal flood basin. Drainage ditches, culverts and pump stations explain standing water.
+4. Use reeds and shoreline brush as local cover, never as a complete concealment wall. Keep 8-12 m sight breaks and preserve approaches to wetland extracts.
+5. Deep or unstable mud must be visibly differentiated from walkable wet ground. Mark it with saturated soil, ripple marks, tyre tracks ending, warning posts or a flooded service berm.
+6. Protect distant water and shore silhouettes with low detail. The player should recognize open lake, mudflat and mountain direction without seeing the Great Salt Lake as a generic blue plane.
+7. The western border supports these extraction concepts:
+   - **Lake Pump Outflow**: at an existing or former pump house, pump canal or drainage outlet. Reachable on foot and by a lightweight vehicle. Requires a 5-10 second clear zone, an open gate or pump-house route, and a visible flare/radio/canal marker.
+   - **West Levee Gate**: a locked or breached security gate with a return road back through the shoreline industrial edge. Use a vehicle-capable staging apron and a distinct water-side floodlight or sign.
+   - **Marsh Causeway**: a narrow raised route ending at an extraction beacon. It has one obvious main approach and a side berm or maintenance pull-off for a flank.
+   - **Shore Boat House**: only if an existing boat or watercraft interface is approved. It can serve as a lore landmark and extraction, but must not imply an overpowered vehicle escape or random swim route.
+8. A western extract should be hard to reach quietly but easy to understand. Use a pump station, sign, levee crossing or causeway marker as the physical beacon location, not a floating or random point.
+9. Place no high-tier loot beyond a wet extract unless the player must choose whether to cross mud, expose a flank or finish a route around a deep pond.
+
+DETAILED NORTHERN AND EASTERN FOOTHILL BORDER
+1. The east/north edge must rise in a credible sequence:
+   - upper basin gravel and road shoulders
+   - low sage or scrub bench
+   - rockier shoulders and drainage cuts
+   - a sharply rising Wasatch-appropriate foothill
+   - distant ridge mass with a visually simplified upper contour
+2. Roads should climb or end naturally at a closed gate, quarry road, utility site, relay, reservoir or emergency barrier. Do not create a road that simply stops in air.
+3. Use stepped gullies and erosion channels as sight-line breaks. Gully walls should have real rock, sediment, a sloping exit and navmesh clearance.
+4. Add maintained cut faces or retaining work only where a real need exists:
+   - road cut
+   - quarry terrace
+   - buried utility access
+   - canal or flood-control wall
+   - military or industrial service access
+5. Place foothill vegetation in habitat bands. Sage or shrub communities occupy dry benches, grasses collect in washes, dead growth follows exposed ridges, and no dense forest is used only to hide the map edge.
+6. Rocks must be visibly anchored and varied by scale. Avoid a repeated boulder ring or a wall of identical stones. Larger formations can support a closed trail or ridge silhouette; small rocks can break cover and player footing.
+7. Northern/eastern extracts work as elevated but reachable exits:
+   - **Foothill Gate**: a locked JCC or county gate with a short service road. It is visible from below and protected by an approach bend rather than a long open lane.
+   - **Canyon Spur**: a narrow road ending at a pass, wash crossing or emergency turnaround. The extraction beacon sits beside the road and remains walkable or vehicle-accessible.
+   - **Relay Switchback**: a utility or communications road climbs from the basin to a relay pad. A few natural terraces provide cover and prevent a straight uphill rifle lane.
+   - **Quarry Upper Road**: a haul-road exit at a low bench or office. The player follows a widened ramp, sees the active load area, and extracts behind a gate or weigh structure.
+8. Elevated extracts must not be player sniper camps. The extraction point is at the lower or road side of the climb, with cover and an exit route, but no elevated firing advantage over the entire raid.
+9. The visible ridge line should be part of the distant backdrop. Keep its actual collision, playable terrain and extraction route separate enough that no player mistakes scenery for a jumpable shortcut.
+
+DETAILED SOUTHERN INDUSTRIAL AND INFRASTRUCTURE BORDER
+1. The south side should read as a real transition from active basin infrastructure to quarantine territory:
+   - paved road
+   - shoulder and guardrail
+   - canal or utility corridor
+   - freight or construction yard
+   - rail or terminal edge
+   - unfinished or abandoned industrial perimeter
+2. Use a rail line only if it has a real embankment, ballast, crossing, culvert or terminal relationship. Do not place floating track or a repeated looping track.
+3. Use road and rail crossings to create recognizable extraction stages:
+   - a closed county or state road
+   - a rail crossing with barrier and signs
+   - a service spur ending at a depot
+   - a canal bridge or pump crossing
+   - a utility or construction access gate
+4. Freight and industrial objects become actual infrastructure, not cover clutter:
+   - loading doors and docks
+   - pallet or crate yards
+   - tank or pump equipment
+   - cable and pipe runs
+   - chain-link and welded gates
+   - substations and switchgear
+   - weigh or scale equipment
+5. Southern extracts:
+   - **Railhead Crossing**: a sealed rail crossing or maintenance gate where vehicles can stage. It should have alternate approach from the road and freight yard, with a short safe zone between the track and exit.
+   - **Canal Maintenance Gate**: a concrete canal bridge or maintenance compound. A side pump road and bridge approach provide two routes.
+   - **County Road Closure**: a debris and barrier roadblock at an obvious last open junction. It communicates that police/evacuation traffic ended and allows foot escape.
+   - **Freight Terminal Gate**: a working gate, dock or yard office that opens to a service road. Interior/exterior transitions must be physically clear.
+   - **Substation Service Road**: an industrial road ending at switchgear or a locked equipment yard, with a return lane and utility cover.
+6. The south side should offer medium-range exits with visible approach decisions. Avoid a flat barrier line where every extraction looks like the same gate or the same concrete barricade.
+
+DETAILED WEST/NORTHWEST SERVICE AND QUARANTINE BORDER
+1. The northwest shore/airfield transition can combine mudflat, road, fence and JCC quarantine infrastructure.
+2. Use a **West JCC Checkpoint** as a mid-map security landmark and possible conditional extraction rather than as a permanent player-farm route.
+3. The checkpoint should show:
+   - arrival and departure lanes
+   - booth or guard desk
+   - barriers and gates
+   - signage or inspection area
+   - service road or vehicle staging
+   - a believable route to Ellis/Hill AFB and the civilian basin
+4. Open or closed checkpoint conditions must alter the physical state:
+   - fully open: barrier raised, gate lane clear
+   - partial: one lane blocked, detour visible
+   - closed: both gates shut, vehicle route gone, pedestrian service path distinct
+   - damaged: barrier displaced by a real vehicle or collision, with debris in context
+5. No extraction should rely on a gate animation if a physical route is not legible. The gate and barrier state must match the extraction requirement.
+6. Northwest extract candidates:
+   - **West JCC Gate**: a return to the active JCC base area or a Hill AFB perimeter gate.
+   - **Filter Road**: an existing road or track with a return station, filter barrier and a civilian/maintenance approach.
+   - **Isolation Approach**: a controlled secondary entry used to reach Site 09 or a quarantine boundary, with no shortcut through restricted terrain.
+
+EXTRACTION SYSTEM AND DISTRIBUTION
+1. Preserve the four existing return-based insertion/extraction relationships unless a specific redesign changes them:
+   - Ellis/Hill apron or command area
+   - Filter Road
+   - Isolation Approach
+   - Mercy Commons
+2. Add or revise fixed extraction points around the perimeter rather than scattering beacons in the middle. Each fixed extraction must belong to a real structure or route:
+   - road gate
+   - dock or loading yard
+   - canal or rail crossing
+   - pump or utility station
+   - foothill service gate
+   - levee or causeway
+   - JCC checkpoint
+   - civilian shelter or evacuation shelter exit
+3. Provide between 6-10 fixed extraction points in the final map. The exact count is set only after travel-time, raid balance and border distribution testing. Do not add every candidate as an on-map option.
+4. Maintain at least:
+   - one high-profile military exit near the Hill AFB district
+   - one civilian Mercy Springs or evacuation shelter exit
+   - one western shore/wetland exit
+   - one eastern foothill or relay exit
+   - one southern industrial or road exit
+   - one conditional or high-risk eastern/range exit
+5. Extraction points should have two-way relationships with the map, not identical dead-end pads:
+   - one entrance route
+   - one fallback route
+   - a staging lane
+   - a return or insert beacon position
+   - a distinct cover and overwatch band
+   - a visible boundary signal
+6. Every extraction needs a physical beacon, sign or radio location and a surrounding zone. It must be identifiable without a large glowing ring or overbright marker.
+7. The extraction beacon can be:
+   - a JCC or civilian radio unit
+   - a permanent gate guard post
+   - an extraction flare only when the fiction states a flare is being used
+   - a vehicle or pickup point
+   - a train, ferry or utility road callpoint only if mechanically supported
+   - a marked emergency shelter or evacuation registration point
+   No placeholder console or floating beam is acceptable.
+8. Extractions remain stable geography. Raids may vary which stations are active, locked, timed or risky, but not move the world-space extraction position.
+9. Condition variation must use clear physical evidence:
+   - gate or barrier state
+   - road or bridge damage
+   - light or power state
+   - radio or local signal state
+   - water, flood or storm condition
+   - checkpoint or faction presence
+   - infected or scavenger activity
+10. Any condition that closes a route must preserve at least one visible alternative between the district and a usable extract.
+11. Extract staging areas must not contain a dominant hidden overlook. Cover should break direct fire and allow at least one tactical decision before the final zone.
+12. The player should learn extraction structure from the physical route:
+   - Hill exits look JCC-maintained
+   - civilian exits look shelter or domestic
+   - shore exits look pumps, levees or causeways
+   - foothill exits look county or utility gates
+   - southern exits look freight, rail or road infrastructure
+
+EXTRACTION TRAVEL AND RAID PACING
+1. Create at least two raid paths to every major district from an insertion or fixed extraction.
+2. Avoid locating every extraction on the shortest loop around the map. Distribute exits so players must cross meaningful districts or choose a longer exposed route.
+3. The 30.67 km2 original playable figure is historical and must not be used as a fixed completion target. Final map size and extraction distribution are measured by travel time, destination density and playtest pacing.
+4. Measure foot travel:
+   - insertion to nearby loot district
+   - insertion to adjacent extraction
+   - major district to every possible perimeter extraction
+   - shoreline/foothill route to nearest safe staging area
+   - worst-case return route after a high-risk loot run
+5. Standard raid pacing should allow:
+   - quick 5-10 minute loop
+   - medium 15-25 minute raid
+   - longer 30-45 minute raid
+   without making the only option a full perimeter sprint
+6. Remove mid-map extraction-like shortcuts that allow leaving from any arbitrary street or building.
+7. The extraction system must preserve co-op separation options. Squadmates can approach the same station from different sides but must share a legible final staging zone.
+
+EXTRACTION QA
+1. Check every extraction by foot, vehicle and aircraft when applicable.
+2. Verify that the visible route remains open under the navmesh and active play-limit polygon.
+3. Verify the extraction is at least 18 m clear of the final cordon, unless a special station is deliberately built to operate on the boundary.
+4. Verify that a beacon cannot be placed on water, a fence, a rail line, a steep bank or scenic/blocked terrain.
+5. Verify a return extraction is clear of the insertion spawn and does not force immediate overlap with the next raid party.
+6. Verify that at least two routes reach the extraction staging zone, but not through the same final corridor.
+7. Capture each extraction in:
+   - clear day
+   - dusk
+   - fog
+   - flashlight
+   - post-processing off
+8. Test active, inactive and conditional states if they are supported.
+9. Confirm each extraction has a unique silhouette and no duplicate gate/model arrangement with its nearest neighbors.
+
+
+MAP-SIZE AND DENSITY OBJECTIVE
+1. Reduce the playable footprint only after mapping the value of every current cell. A section is not expendable merely because it is visually sparse; it is expendable if it offers no route, landmark, encounter, loot, extraction choice, or tactical information.
+2. Remove filler plateaus, disconnected acreage, repeated road segments, blind circulation loops, and zones that only exist to lengthen travel. Close large gaps between destinations and convert former filler into denser clusters, stronger terrain landmarks, or meaningful transition corridors.
+3. Measure the redesign, rather than relying on subjective size. Record the original and revised:
+   - playable area and boundary
+   - road and track length
+   - number of accessible buildings and rooms
+   - named and unnamed points of interest
+   - searchable and catalog-loot positions
+   - cover units and usable hard-cover opportunities
+   - travel time between insertions and extracts
+   - long, mid, and close sightline distribution
+4. Shrink the map only while maintaining or increasing destination density, meaningful approach choices, loot interactions, combat landmarks, and route diversity.
+5. There should be no large straight road or open basin that gives players less than a landmark, cover change, elevation change, water feature, or tactical decision within a practical visual cadence.
+6. Shorten low-risk travel between major districts but retain one or two exposed transition routes that make weather, dawn, dusk, infected patrols, and enemy position matter.
+
+DISTRICT PLAN
+1. Hill AFB
+   - Retain the airfield as a high-contrast military district with a runway, taxiways, hangars, command court, tower, West JCC checkpoint, briefing, reception, quarters, and dispatch functions.
+   - Make the apron and hangars readable as active-use spaces, not a collection of runway props.
+   - Keep a clear separation between maintained JCC surfaces, derelict aircraft work areas, and abandoned or reclaimed edges.
+   - Provide multiple routes around, through, and across the apron without allowing every long approach to overlap the same hangar entrance.
+   - Use the tower and aircraft silhouettes as navigation landmarks while keeping upper platforms and roofs consistent with physics and prohibited claims.
+
+2. Mercy Springs
+   - Retain the family evacuation story and the recognizable domestic room graph.
+   - Each cottage should read as a real family dwelling: one primary living path, sensible service areas, private sleeping space, occupied storage, and a clear front/rear relationship.
+   - Vary repeated homes by occupation, room size, furnishing, damage, utility service, and environmental story. Do not create identical homes with only a loot-table permutation.
+   - Preserve route loops and rear exits where plausible. Yards should provide cover and a reason to move around a house, not become empty decorative buffers.
+
+3. Camp Haven
+   - Read as an emergency shelter and triage destination rather than a standard clinic copied into the desert.
+   - The screening area, nursing desk, ward, supply, and evacuation route should remain physically legible and connected.
+   - Use cots, privacy screens, damaged equipment, paperwork, personal effects, and localized HELIX evidence to distinguish care, rescue, failure, and later looting.
+   - Keep the ward readable without spreading blood or contamination through every corridor.
+
+4. Proving Grounds and Eidolon Site 09
+   - Strengthen the relationship between range control, timing equipment, storage, maintenance, and the transfer/intake area.
+   - Range geometry must support clear firing lines, cover, staging, and safe non-collision zones around targets and equipment.
+   - Redline and patrol navigation must have visible physical reasons for the routes they use.
+   - Keep military research materials specific to Site 09 and avoid turning the range into a warehouse or generic laboratory.
+
+5. Boneyard, Sunfield, and Blackrock Quarry
+   - Give each a distinct industrial visual language: recovered aircraft, solar generation and distribution, and aggregate extraction.
+   - Preserve salvage value without treating every object as loot. Functional signs, damage, leftover machinery, cable runs, loading positions, and recovered equipment should explain each location.
+   - Solar infrastructure should have realistic panel rows, combiner boxes, substations, service roads, and cable routes.
+   - Quarry terrain should show benches, cut faces, haul roads, drainage, stockpiles, fencing, and a relationship to the surrounding desert, while remaining readable and safe to traverse.
+
+6. Roadside and evacuation stops
+   - Make roadside sites memorable, not merely random container clusters.
+   - Examples include a solar crew break area, aid convoy, roadside shelter, barrier checkpoint, ranger pull-off, water stop, and abandoned maintenance point.
+   - Each stop should have an occupant, task, vehicle relationship, loot profile, and small visual narrative.
+
+7. Transitions
+   - Use roads, washes, utility corridors, fencelines, drainage, power infrastructure, dunes, ridges, and settlement edges to connect districts.
+   - Transition zones should offer alternating concealment and exposure rather than only empty speed corridors.
+   - Repetition is acceptable for roads or fences only when construction, wear, and landscape context make their placement believable.
+
+VERTICALITY AND TERRAIN
+1. Add vertical interest through surveyed height, ridges, cutbanks, quarry benches, road grades, culverts, underpasses, basements, elevated walkways, hangar access, towers, roofs, and occasional two-storey structures.
+2. Do not add height as a cosmetic pedestal. Every elevation change must improve access, orientation, visibility, cover, loot, defense, extraction, or environmental storytelling.
+3. Every occupied or visible overlook needs at least one visible approach and a recovery route away from its edge.
+4. Rooftop and tower use must not create unfair sightlines across the whole raid, trap players on scenery, or imply a safe high-ground role that the combat model cannot support.
+5. Keep rise and run believable. Use generated stairs and ramps with navigation links where required. Avoid long stair silhouettes that act as unavoidable traps.
+6. Preserve basements and lower rooms only if they have real entries, exit choices, lighting, drainage, and navigation. Never use basement-like geometry as a decorative box.
+7. Distinguish hard terrain, soft ground, washed gravel, slick rock, asphalt, dust, mud, gravel shoulders, and water. Movement, footwear, dust, sound, and infected behavior should remain consistent with the visible surface.
+8. Place terrain landmarks at cardinal and district boundaries, not only in the center. The player should be able to orient with hangars, control tower, quarry walls, solar arrays, settlement ridges, or utility silhouettes.
+
+NAVIGATION, COMBAT, AND COVER
+1. Every major route should provide at least two viable approaches from meaningfully different directions, unless a narrow utility or emergency route is intentionally constrained and clearly signposted.
+2. Count real routes, not just a second doorway that opens into the same corridor or a second opening that returns to the same exposed apron.
+3. Rooms and courtyards must have readable entry, exit, and interaction zones. Search positions must remain reachable and not be placed behind furniture, walls, doors, or inaccessible windows.
+4. Cover should form a hierarchy:
+   - low cover for quick peeks and crouch choices
+   - waist or shoulder-level hard cover for repeated engagements
+   - full-height cover for crossing and repositioning
+   - natural soft cover that breaks sightlines without pretending to stop bullets
+   - elevation and terrain that separates rather than dominates engagements
+5. Mix concrete barriers, culverts, vehicles, freight, construction materials, fences, hangar bays, buildings, rock, drainage, vegetation, solar equipment, wreckage, and aircraft.
+6. Cover spacing must support close, mid, and long engagement bands. Avoid continuous cover walls, alternating one-way lanes, every-wall peeker's advantage, or open arenas without a sightline break.
+7. Add side routes and offset approaches around high-value areas. No loot landmark should be defendable solely by holding a single corridor or door.
+8. Spawn and patrol positions must be walkable, physically legible, and outside blocked sightline, edge, water, wall, or container conditions.
+9. AI should have multiple reasonable patrol and pursuit routes. Searchable and recovery objectives must remain reachable after an encounter, route block, or extraction.
+10. Extracts need staging space, a visible approach warning, an escape route, and a reasonable relationship to surrounding insertion paths. No extraction should be dependent on an impossible jump or hidden service route.
+
+LOOT AND DISTRICT ECONOMY
+1. Build a loot progression that is equally legible to the Everglades model:
+   - low or medium-risk roadside recovery
+   - medium-risk district stores and offices
+   - high-risk interiors, hangars, command spaces, wards, laboratories, or elevated positions
+   - rare and quest-critical evidence tied to the actual occupation of the place
+2. Loot should tell what happened. A solar crew's case belongs beside cable reels or panels. Aid supplies belong in a convoy, triage context, or shelter store. Maintenance tools belong in hangars and workshops. Household supplies belong in homes or evacuation luggage.
+3. Use recognizable silhouettes and established prop families. Loot must be readable in flashlight, overcast, dusk, and fog without glow, outlines, or exaggerated rarity effects.
+4. Avoid excessive container repetition. Vary search bodies, cabinets, cases, duffels, crates, lockers, vehicles, and loose items by both room function and visual wear.
+5. Keep low-risk loot visible and moderate-risk loot dependent on route, exposure, or interior navigation. High-risk loot must be meaningfully rewarding and not placed as a random prize in an isolated room.
+6. Preserve all existing Badlands item ids, evidence items, recovery assignments, courier cases, FIELD OS behavior, radio evidence, and tables. No revision may orphan or duplicate item or quest logic.
+7. Loot positions must remain on navmesh, within interaction range, separated from collision and doors, and logically supported by furniture or a believable loose placement.
+
+VEGETATION, WATER, AND DESERT SURFACES
+1. Replace barren areas through locally coherent desert communities, not a uniform grass blanket or randomly placed shrubs.
+2. Use mojave and lake-basin reference vegetation where appropriate: creosote, saltbush, bunch grasses, desert shrub, tamarisk near persistent water, reeds in wet drainage, palms only where culturally and hydrologically justified, and sparse dead or drought-stressed growth.
+3. Vegetation must describe moisture and disturbance:
+   - denser growth along drainages and seepage
+   - sparse growth on exposed rock and compacted road edges
+   - disturbed roadside, construction, maintenance, and settlement margins
+   - declining or dead communities around contaminated, paved, graded, or abandoned locations
+4. Water features must sit in plausible drainage and seasonal basins. Rebuild washes and channels to follow elevation and grade rather than painted curves.
+5. Ponds and lagoons require a source, inlet or groundwater relationship, a shore profile, sediment, vegetation, damp soil, debris, and a visible change in neighboring ground moisture.
+6. Use small seasonal pools, seepage, culverts, concrete channels, and drainage basins before adding large scenic bodies. Where deep water is used, maintain ground and navmesh depth rules and make infected behavior consistent.
+7. Keep vegetation and water out of essential sightlines, spawns, approach corridors, extraction zones, and container interaction volumes.
+8. Avoid repeated clipped hedges, planted rows, or cosmetic oasis clusters. A green patch must have a soil, drainage, or irrigation cause.
+
+BUILDINGS AND ASSET REUSE
+1. Search the existing Badlands, Everglades, Woodlands, Station 07, and project asset catalogs before introducing a new prop or building.
+2. Reuse existing building scenes and asset families where structurally, culturally, and gameplay-wise appropriate.
+3. Reuse must be deliberate: vary floor plans, room assignments, exterior openings, repairs, damage, interior occupation, furniture, signs, and service condition.
+4. Do not clone a building and move it a few metres. Avoid twin buildings close enough to create identical combat timing, loot, or silhouette.
+5. New shells or revised architecture must use measured metres and realistic wall, floor, ceiling, jamb, sill, window, door, stair, roof, utility, foundation, and material thickness.
+6. Every room needs a plausible purpose, continuous walking line, door swing, furniture footprint, interaction range, and at least the route alternatives required by its room type.
+7. Preserve two-face separation, material boundaries, collision, navmesh, occlusion, and fixed baked-mesh constraints. No furniture or trim should imply a door that the wall still blocks.
+8. Where geometry changes, bump Zone.GEOMETRY_VERSION and refresh navigation caches.
+9. Keep existing gameplay interfaces and node structures where revising scenes. Do not replace `MapBuilding`, `MapRoom`, containers, doors, spawns, landmarks, or extraction nodes with decorative stand-ins.
+10. Buildings should show maintenance and failure separately. JCC buildings may be intact but dirty or weathered. Civilian buildings may be neglected but structurally coherent. Never make every structure uniformly scorched or contaminated.
+
+UNIQUE BUILDING IDENTITY STANDARD
+1. No building may be defined only by an exterior shell or a repeated container set. Every building must have a unique combination of function, silhouette, arrival route, room graph, handled surfaces, loot, damage, maintenance, and local history.
+2. Before editing or placing a building, complete a one-sentence identity card: building name; operator or occupant; function before the quarantine; event or failure that changed it; player-facing activity; main arrival and alternate route; one memorable silhouette or room; one local loot or evidence source; and one maintenance, wear, or contamination boundary.
+3. The exterior and interior must tell the same story. A nominal clinic needs reception, treatment, storage, utilities, and evidence of evacuation. A nominal hangar needs bays, doors, utility points, vehicle maintenance, and a relationship to the apron. An office needs filing, workstations, communication, scheduling, and the work of its stated owner.
+4. Use purpose to determine furniture density. Do not fill quiet spaces simply to match a global prop count. A hangar, ward, workshop, warehouse, or shelter may be sparse where work or evacuation movement requires open floor.
+5. Give every building a readable arrival: a primary entrance with a visible threshold; at least one purposeful secondary route such as a side door, loading entrance, rear exit, service opening, or connected yard; and address, badge, sign, dock, canopy, lock, ramp, awning, or paving that explains how it was entered.
+6. Give every interior a room sequence tied to use. Reception controls waiting and access toward treatment or records. Store rooms sit near loading. Patient rooms sit near care. Offices sit near leadership or records. Workshops sit near equipment.
+7. Preserve negative space around doors, controls, stairs, exits, cabinets, beds, desks, and containers. Leave a continuous path through the room and a separate access position beside every interactable.
+8. Do not assign arbitrary labels to rooms. A nurse station must read through counter, sink, storage, sightlines, monitor or radio, and nearby patient access.
+9. Each reused building family requires at least three identity states: occupied or recently used; neglected or partially reclaimed; damaged or abandoned. These are not universal texture presets. Each state must follow a believable event, utility condition, and time of exposure.
+10. Define a unique local palette for every major building: maintained and dirty JCC surfaces; mineral dust; water, rust, oil, fuel, dust or sun damage; faded unit, safety, civic or district markings; and local documents and fittings. The palette must distinguish the building without abandoning shared PBR families.
+11. Assign one or two handled-object moments to every major building:
+   - desk worn by a radio and forearms
+   - locker latch with chipped paint
+   - hangar threshold with rubber and fluid marks
+   - domestic doorway worn by packed luggage and repeated shoes
+   - nurse station where paperwork, gloves and a monitor meet
+   - workshop vise and bench with tool shadows
+   - range counter with documents and worn controls
+   Spend detail on these moments instead of spreading medium-detail props evenly everywhere.
+12. Each building must have at least one strong internal or external orientation landmark: a tower view, hangar door, central stair, reception desk, radio room, large cabinet, bay service line, screening arch, courtyard, vehicle, or exterior sign. The landmark aids navigation and must not imitate a red, yellow or glowing gameplay marker.
+13. Internal landmarks must align with traversal. They must not block routes or force an unrealistic walk around a tiny object.
+14. Use door and window variety for actual function. Maintain plausible sill, head, jamb, depth, opening, glazing and security treatment. Every fixed window must be clearly scenic and must not imply entry.
+15. Distinguish public, staff, maintenance, and restricted zones with actual doors and zoning details. Restricted areas do not require locked gameplay if the fiction does not, but they must not look like ordinary open storage.
+16. Do not use identical sign layouts across buildings. Unit, street, room, warning, evacuation and civilian signs should vary in placement, legibility, damage, material and service history.
+17. Preserve district-specific architecture:
+   - Hill AFB: JCC military standard, maintained concrete, steel, Utah-appropriate masonry or siding, aviation markings, anti-intrusion details and field repairs
+   - Mercy: desert residential construction, domestic layouts, family possessions, packed goods and evacuation marks
+   - Haven: shelter or temporary architecture, screening, triage, privacy and emergency utilities
+   - Proving Grounds/Site 09: range, control, monitoring, instrument and restricted military/research construction
+   - Boneyard: salvage-adapted hangars, yards, trestles, containers and exposed dismantling
+   - Sunfield: service walkways, low plant infrastructure, power hardware and utilitarian access
+   - Quarry: industrial concrete, steel, aggregate, loading, scale and haul-road construction
+18. Repeated building types within a district require deliberate variation in footprint, door orientation, loading relationship, dominant furnishing, damage position, exterior clutter, loot tier, quest relevance, landmark, and maintenance.
+19. Never repeat a whole scene, furniture layout, loot list, and damage state as a simple copy. A copy may share a measured room shell, but occupation and visual history must differ.
+20. Named landmarks must agree across map labels, physical signs, evidence cards, quest text and actual building functions. A place cannot be named for an event or organization that no exterior or interior supports.
+
+HILL AFB BUILDING CAST
+1. Hill Command Court
+  - Identity: JCC command, dispatch, briefing and airfield coordination.
+  - Exterior: axial entrance, maintained concrete, military wayfinding, covered arrival, visible HQ insignia, command security and a clear relationship to the flight line.
+  - Interior: duty desk, operations route, dispatch records, command office, staff corridor, radio/map facilities, secure or restricted storage and service access.
+  - Combat: court, perimeter and command approaches must offer separate entry bands and exits rather than converging into one door.
+  - Loot/story: Harlow duty orders, watch reports, transfer documents, communication equipment and JCC status records.
+
+2. Hill Flight Operations
+  - Identity: the airfield's working administrative and operational center.
+  - Exterior: close to hangars and apron, direct staff lane, logistics path and an information-board or window relationship.
+  - Interior: reception, dispatch desk, operational briefing, workstations, flight paperwork, pilot and ground crew storage and a service/utility passage.
+  - Occupation: working routes remain clear even when a room contains many documents or fittings.
+  - Loot/story: flight orders, logs, airframe recovery documents, communications and equipment needed for field use.
+
+3. Hill Hangar Bays
+  - Identity: aircraft maintenance, recovery and ground operations rather than generic storage.
+  - Exterior: tall bay doors, sliding or rolling hardware, bumper stops, drainage, painted approach, utility boxes, work and personnel entrances.
+  - Interior: bay width, wing clearance, floor drains, lifting or tow hardware, tool storage, fuel/maintenance boundary, inspection stands, panels and an aircraft relationship.
+  - Add at least one non-container feature with a strong silhouette, such as an open engine, tail section, nacelle, work stand or dismantling path.
+  - Combat: retain crossing routes around aircraft and no single unavoidable hangar entry or entire-bay firing lane.
+
+4. West JCC Checkpoint
+  - Identity: a maintained security entrance and quarantine or military access point.
+  - Exterior: gate, barriers, sills, search lane, sign, canopy, booth, cameras, markings and a clear arrival/departure direction.
+  - Interior: guard desk, control room, log storage, communications, first aid, lockable equipment and staff exit.
+  - Story: it must show whether it was operating, abandoned, repaired or taken over.
+  - Combat: barriers create crossing choices and protect a booth only as much as a realistic barrier would.
+
+5. Hill Barracks
+  - Identity: permanent enlisted or operational quarters.
+  - Exterior: shared entrance, unit markings, equal or unequal wings, covered access, laundry or utility areas and an appropriate staff distinction.
+  - Interior: beds with private storage, common route, locker bank, washroom, day room or command point, laundry/utility and exits.
+  - Variation: group sleeping, service, social and utility functions in a defensible floor plan instead of repeating isolated rooms.
+
+6. Hill Control Tower
+  - Identity: airfield observation and coordination.
+  - Exterior: narrow support, access stairs or elevator, equipment service and a distinct upper silhouette.
+  - Interior: cab, radio/equipment bench, chart storage, steps and an observation relationship.
+  - Gameplay: keep access physically believable and do not imply an overpowered rooftop player camp if the map cannot support it.
+
+7. Hill Utilities and Communications
+  - Identity: power, communications, fuel, water or emergency infrastructure.
+  - Exterior: equipment yards, vents, conduits, cabinets, hazard markings, fences and service pads.
+  - Interior: equipment, control panels, service aisles, shutoffs, isolation and a plausible operator.
+  - A failure changes switchgear, labels, cable routing or power-dependent fixtures rather than only placing a glowing set piece.
+
+MERCY SPRINGS BUILDING CAST
+1. Northwest Crossroads Cottage
+  - Identity: the primary civilian evidence and domestic route.
+  - Floor plan: front room for arrival and information, kitchen, hall, bedroom, bath and rear exit or utility relationship.
+  - Story: a family packed quickly but did not abandon every usable item. Distinguish driver's papers, suitcase, kitchen storage, household supplies and expected family records.
+  - Combat: front and rear routes create meaningful choice rather than two doors on the same side.
+
+2. Quarantine Evacuation Cottage
+  - Identity: an occupied/issued residence where evacuation instructions or medical questions changed the household.
+  - Include quarantine notices, a packed bag, separated medical items and a plausible last-use room.
+  - Do not use repeated blood, warning tape or contamination as the only distinction.
+
+3. Elder, Estate or Rental Cottage
+  - Identity: a household with a different timeline and resource profile.
+  - Add age-specific or ownership-specific fittings only where plausible.
+  - Keep the room shell coherent and avoid turning the building into a prop warehouse.
+
+4. Desert Duplex or Shared Housing
+  - Identity: two households with linked wall, utility and yard conditions.
+  - Preserve separate addresses, entrances, storage, room sequences and private outdoor areas.
+  - Separate family stories through occupied, reclaimed and damaged states.
+
+5. Mercy Civic or Commercial Stop
+  - Identity: local store, post office, community hall, clinic annex or small service office.
+  - Include counter, shelves, noticeboard, records, public waiting and local supplies.
+  - Loot reflects local need, not military or clinical stock.
+
+CAMP HAVEN BUILDING CAST
+1. Evacuation Screening
+  - Identity: first triage and arrival point for civilians.
+  - Include entry desk, waiting, screening partition, handoff or check-in, triage equipment and a clear route to the ward or exterior.
+  - Prevent emergency staff movement from mixing with every waiting position.
+
+2. Evacuation Ward
+  - Identity: low-complexity shelter care rather than a full hospital.
+  - Beds face useable clearance, privacy screens flank the route, the nursing desk observes or intercepts the path, supply sits nearby and exits remain clear.
+  - Include quiet areas or exit positions that fit evacuation use.
+
+3. Shelter Utility and Supply
+  - Identity: water, power, linens, food, medical or equipment storage.
+  - Loading and internal access must relate to care or screening.
+  - Do not create a generic 15-container supply room.
+
+4. Camp Administration
+  - Identity: roster, radio, incident reporting, logistics and missing-person records.
+  - Include files, forms, radio, noticeboard, desk and a route to staff or utility areas.
+
+PROVING GROUNDS AND SITE 09 BUILDING CAST
+1. Range Control
+  - Identity: timing, firing-line control, weather/target status and safety.
+  - Include a counter or control desk, communications, safety instructions, log storage and a relationship to the firing area.
+  - The transfer/quest object must be tied physically to a desk or instrument area.
+
+2. Intake and Handling
+  - Identity: transfer, quarantine, evidence or logistics point.
+  - Include receiving counter, sealed or restricted storage, transfer log, access route and a back-of-house movement route.
+  - Redline patrols correspond to an actual route and security role.
+
+3. Range Utility
+  - Identity: target maintenance, batteries, timing, weather or field repair.
+  - Include benches, test or recovery equipment, cable/charged systems and a loading route.
+
+BONEYARD, SUNFIELD AND QUARRY BUILDING CAST
+1. Boneyard Office and Yard Shed
+  - Identity: inventory, valuation, parts transfer and yard control.
+  - Include desk/phone, parts manifests, scale or loading records, tool storage and a view of the yard.
+
+2. Aircraft Salvage Bay
+  - Identity: dismantling and recovery, not an intact hangar.
+  - Include stands, trestles, hoists, fluid and parts containers, recovered panels, floor marks and a dismantling direction.
+
+3. Solar Service Building
+  - Identity: grid and array operations.
+  - Include panels, isolators, combiner or inverter equipment, service log and a route to the array.
+
+4. Quarry Office and Weigh Room
+  - Identity: haul record, scale, shift control and maintenance.
+  - Include weigh tickets, radio, time/vehicle records, office equipment and a view of the haul route.
+
+5. Quarry Maintenance
+  - Identity: aggregate, conveyor, pump, truck and wear-part support.
+  - Include loading benches, oily and gritty surfaces, filters, parts, repair space and a direct yard relationship.
+
+ROADSIDE BUILDING AND STOP CAST
+1. Solar Crew Stop
+  - Identity: cable, panel, truck and shift crew rest/work point.
+  - Include a case, cable reel, tools, work board and vehicle relationship.
+
+2. Aid Convoy Stop
+  - Identity: triage transfer or supply handoff.
+  - Include vehicle, barrier, medical bags, case, records and a recently interrupted route.
+
+3. Ranger, Road or Maintenance Stop
+  - Identity: highway or facility oversight.
+  - Include radio, gate record, tools, spare parts and a visible road function.
+
+4. Water or Utility Stop
+  - Identity: pumping, drainage, communication or regional service.
+  - Include actual hardware, valves, cable, notice and service access.
+
+WEATHERING, MATERIALS, AND ENVIRONMENTAL STORY
+1. Follow the approved Last Haul art bible, revised Station 07 views, JCC construction and finish standards, and the lowest-image worn-material reference for the closest object family.
+2. Weathering must gather along seams, drains, latches, corners, walking surfaces, floor edges, wall bases, impact points, and settled dust. Avoid repeated global grime stamps.
+3. Match the Great Basin and Wasatch-adjacent environment:
+   - pale mineral dust on horizontal and sheltered surfaces
+   - darker damp residue along drains and persistent water
+   - mineral and road grime splashed near thawed or wet shoulders
+   - winter or shoulder-season weathering, including trapped snowmelt, salt residue and UV fading where appropriate
+   - foothill, lake-basin and mountain-adjacent vegetation only
+   - UV fading on south or exposed panels
+   - contact wear on handles, steps, thresholds, railings, vehicle edges, and maintenance surfaces
+   - chalking and cracking in exposed paint, roofing, rubber, plastic, and signage
+   - sand accumulation in corners, lee sides, grates, and door thresholds
+4. Retain contrast: protected surfaces should stay cleaner, while exposed and handled surfaces show different wear. Clean JCC-maintained surfaces may coexist with abandoned equipment and contaminated edges.
+5. HELIX and contamination need a source and a local progression. Vegetation, blood, residue, stain, glove marks, isolation tape, filtration, and maintenance clues must agree.
+6. Evidence of evacuation and conflict should appear in restrained, specific forms: packed luggage, triage labels, range records, transfer forms, duty reports, abandoned vehicles, recovered cargo, road closures, and recent improvised repairs.
+7. Do not turn every location into a destruction set piece. Prioritize task furniture and physical construction: desks, radios, lockers, beds, aircraft, pumps, panels, cabinets, tools, vehicles, and signs.
+8. Saturated color is reserved for functional warning, medical, emergency, inspection, and discovery information. Decorative color should not compete with gameplay signals.
+
+LIGHTING AND ATMOSPHERE
+1. Use natural Utah Great Basin sun, Wasatch valley haze, long shadow, clear overcast, dawn/dusk grading, dust, fog, wet overcast, and localized artificial light in separate, physically motivated passes.
+2. Exterior landmarks should read at gameplay distance by silhouette and value, not by glowing outlines or repeated markers.
+3. Interiors should be dark enough for flashlights to matter while preserving doorways, furniture, stairs, exits, and threats as readable values.
+4. Fixtures must have visible sources. Inoperative fixtures may remain, but they should match their house, room, service, power, and damage state.
+5. Lighting should support the district story: JCC maintenance white or neutral light, domestic warm light, emergency red or amber, clinical cold/green, and industrial practical sodium or fluorescent where appropriate.
+6. Test clear day, overcast, dusk, fog, flashlight-only, and post-processing-off views. Flashlight-only is a failure if routes, doors, or threats depend on texture contrast alone.
+7. Avoid plastic highlights, excessive bloom, artificial color casts, forced pixelation, uniform darkness, or a map-wide filter that destroys landscape value.
+
+PERFORMANCE AND STREAMING
+1. The revision must reduce or preserve frame cost as the map gets denser. Measure fixed views before and after geometry, furniture, prop, vegetation, water, decal, and lighting changes.
+2. Record draw calls, submitted primitives, GPU/CPU frame cost, graphics memory, load time, streaming behavior, and worst frames on a representative supported configuration and at 1280 x 720 as a baseline.
+3. Batch repeated props and use existing merged or baked systems where possible. Do not solve repetition by adding one-off nodes to every repeated object.
+4. Set distance fades and LODs based on real player size and view range. Distant massing should be complete but lower in detail.
+5. Every new building, district, or repeated prop needs a measured worst-case and representative frame, not only a hero screenshot.
+6. Keep the full map below the existing decal budget and remove redundant marks before adding new ones.
+7. Ground, roads, structures, vegetation, water, and effects must fade smoothly under movement and distance. No pop, z-fighting, or texture shimmer should be introduced by denser dressing.
+
+FINAL PRODUCTION READINESS AND DEFINITION OF DONE
+
+PRODUCTION AUTHORIZATION AND SCOPE
+1. This file is a design brief and production backlog; it is not automatic approval to build the map or acquire the full asset list.
+2. The current [Everglades First production policy](Documentation/EVERGLADES_FIRST.md) gives Everglades priority. Do not start Badlands implementation, bulk asset work, terrain generation or shared-system changes until the project owner explicitly authorizes Badlands as a scheduled milestone.
+3. Before production starts, update or record the applicable map-development status, milestone owner, scope, dependencies, budget and acceptance authority. This goal does not supersede production policy, gameplay/lore bibles or technical constraints.
+4. Hill AFB is a geographic and architectural reference, not the in-game faction or story. Before content migration, explicitly resolve the fictional airbase name. Do not imply that the real Hill AFB experienced the game's outbreak, quarantine, faction activity or events.
+5. Keep the existing JCC faction identity and relevant gameplay systems unless separately approved. Replace the former Ellis/Mojave layout and environmental assumptions, but do not assume every current lore, item, quest, save, voice line or map label should be rewritten.
+6. Make a migration table with columns for existing name/content, current source file, intended future name/content, gameplay or save impact, and migration decision. Mark each row KEEP, RENAME, REPLACE, RETIRE or INVESTIGATE.
+7. Any scope increase discovered during production must be recorded with its player value, cost and regression risk. Do not grow the project just because the expanded prop backlog contains more candidates.
+
+LEGACY AND TECHNICAL MIGRATION AUDIT
+1. Before implementation, search source code, scenes, generated data, docs, map UI, item/evidence text, sounds, tests and credits for active Ellis, Mojave, Lake Las Vegas, dry-desert climate and old location assumptions.
+2. Separate active runtime content from historical reports, captures, reference records and source provenance. Update active content where required; preserve historical records with an explicit legacy label rather than silently rewriting past results.
+3. Inventory the current authoritative source for:
+   - playable boundary and background terrain
+   - terrain and water surveys
+   - district/building layout and room plans
+   - roads, tracks, fences, canals and landmarks
+   - insertion, extraction, spawn and patrol locations
+   - loot, quests, evidence, FIELD OS and encounter data
+   - climate, weather, lighting and vegetation
+   - Badlands-specific props/materials, credits and imported assets
+4. Generated data must be changed through its generator or source record. Do not patch generated terrain, plans, registry JSON, exported scenes or published material bundles by hand.
+5. Confirm all position conversions, geographic projections, coordinate axes, units, terrain sampling, bounds and height datums. Compare at least three known survey/control points from source to in-game coordinates.
+6. Check the full vertical envelope before extending the natural border. Do not assume the available survey or terrain mesh continues 100-250 m beyond the playable limit. If it does not, plan a supported visual-only continuation or rebuild the survey extent; obtain approval before modifying shared terrain or streaming systems.
+7. Do not promise landforms, water depth, snow, seasonal vegetation, vehicles, aircraft routes, doors or mechanics without confirming the actual Godot implementation supports them.
+8. Track all shared-system dependencies. A shared change needs a documented reason, affected-consumer list, regression test plan and owner approval; prefer map-local solutions.
+
+APPROVED DESIGN PACKAGE BEFORE BUILD
+1. Create a geography statement explaining water source and destination, high and low ground, settlement and airfield siting, road hierarchy, historical access and the quarantine event.
+2. Create a scale-accurate district plan with north arrow, coordinate grid, playable and outer-background bounds, terrain height bands, water, roads/rails/canals, building footprints, POIs, insertions, extracts, spawns and major sightlines.
+3. Create a four-direction horizon/border plan. For each boundary segment record what lies beyond, what the player sees, why they cannot continue, the nearest extraction, and any streaming or terrain limitation.
+4. Create an extraction matrix listing fixed world position, route and distance, entry directions, activity state, required condition/item if any, vehicle/aircraft compatibility, staging cover, fallback extract and affected raid pacing.
+5. Create a building schedule listing each unique building identity, occupancy, room graph, outside service access, loot tier, evidence, approach routes, reference imagery and acceptance owner.
+6. Create a prop schedule that separates must-have, reuse/adapt, optional dressing and deferred concepts. Each candidate gets a specific placement/story and must pass the one-at-a-time acceptance gate.
+7. Create a story and encounter map connecting field records, couriers, recovery tasks, faction patrols, infected routes, ambient clues, loot and extraction decisions. No clue should require a specific building that can be unavailable or inaccessible.
+8. Set measurable budgets from a baseline: playable area, travel time, POI/loot density, structure count, unique building count, navmesh size/bake time, streaming memory, decals, triangles, draw calls, frame timing and load time. State the hardware, graphics settings, resolution and capture positions.
+9. Review the design package before building major geometry. Once approved, record which locations and gameplay interfaces are fixed; later changes require a written reason and regression plan.
+
+PLAYER EXPERIENCE AND RELEASE READINESS
+1. Validate the map as a raid, not only as a visual scene. Play from each insertion, complete at least one short, medium and long loot route, encounter threats, use an extraction and repeat under different supported conditions.
+2. Confirm that the map is learnable. Landmarks, road hierarchy, district boundaries, signs, skyline and extraction approaches communicate position without requiring constant map-screen use.
+3. Check combat fairness at player eye height and actual weapon engagement distances. Review high ground, windows, long sightlines, spawn visibility, route bottlenecks, extraction staging and cover from both sides.
+4. Check infected and scavenger behavior across normal and edge routes: spawn safety, path continuity, line of sight, pursuit, water/slope avoidance, doorway width and recovery when the target changes elevation or enters a building.
+5. Preserve existing item and loot behavior. Searchable objects remain reachable, visible enough to recognize, within interaction range, correctly linked to tables and available after death/extraction according to current game rules.
+6. Ensure environmental storytelling supports gameplay but does not hide navigation, doors, loot silhouettes, threats, UI or interaction prompts. Check high contrast and color-vision-independent signage.
+7. Validate soundscape and spatial cues: outdoor wind, foothill/shore exposure, industrial hums, aircraft/airfield ambience, alarms, water, interior acoustics and extraction signals. Reuse licensed project audio; do not synthesize or add uncleared recordings. Preserve critical gameplay sound distinction and mix headroom.
+8. Check all supported weather and time conditions. Utah weather may include heat, dust, wind, wet overcast, snow or thaw only where supported by game systems and approved raid conditions. Do not introduce a new temperature/condition mechanic through map art alone.
+9. Check accessibility and comfort: readable signs, route contrast in fog/night, no required color-only cues, no rapid flashing, no excessive high-frequency visual noise and no unreasonably dark required interaction.
+10. Run tests against a clean throwaway profile and preserve the user's real save. Validate fresh start, repeat raid, death, extraction, objective carry, evidence, save/load, map unlock/state and return to hub where applicable.
+11. Confirm clean import on a fresh project state after all generated files are produced. No external local cache or untracked file may be required for a normal build or raid.
+
+FINAL RELEASE GATE
+1. No unresolved blocker in source/license, map boundaries, geometry, navmesh, extraction, loot, evidence, save compatibility, crashes, script errors or performance.
+2. Every new or changed gameplay path has a tested pass case and a meaningful fail/blocked case.
+3. Every map direction and every extraction has been visually reviewed at eye height in a player-visible condition; every accepted building has passed its own one-at-a-time check.
+4. At least one end-to-end raid has been completed from each insertion family to a valid extraction, with required loot/evidence and return flow checked.
+5. Run a regression pass for shared systems and unaffected maps. Do not modify the frozen Perimeter, Terminal or Eidolon maps except for a separately approved shared compatibility fix.
+6. Confirm current zone availability through `Raid.ZONE_STATES` and follow project production policy. A finished scene is not a deployable map unless it is intentionally enabled and its status is approved.
+7. Update relevant documentation, map references, credits, catalog records, known limitations and reproduction instructions. Remove stale instructions only when their history is retained or their replacement is clear.
+8. Archive the approved reference board, baseline and final captures, QA reports, performance data, license records, migration table and build/test outputs in their appropriate project locations.
+9. The final report names the exact revision, acceptance owner/date, tested build, systems changed, known limitations and deferred work. "Done" means evidence-backed acceptance, not completion of the proposed asset count.
+10. The prop list is a candidate backlog, not a requirement to build every line. Only props justified by the approved layout and passed individually should ship.
+
+IMPLEMENTATION SEQUENCE
+1. Capture a baseline of the existing map: layouts, navigation, loot, routes, performance, captures, and QA findings. Exclude pre-existing unrelated failures from the changed scope.
+2. Produce a written and visible district plan showing retained areas, removed areas, compression boundaries, landmarks, routes, extracts, and vertical features.
+3. State the Badlands story for the revision in one or two paragraphs. Convert that story into district functions and room purposes.
+4. Identify the closest existing building, room, exterior, or prop scene for each major revision. Open and match the actual .tscn and the closest Station 07 or JCC reference.
+5. Change geography and major architecture before furniture and loot. A move to a wall, road, floor, door, or stair invalidates later navigation and dressing.
+6. Rebuild interior room graphs before dressing. Reserve doors, aisles, containers, search triggers, stair links, and extraction or passage connections.
+7. Add navigation, spawns, patrol routes, landmarks, loot, lighting, decals, vegetation, and water only after the geometry is stable.
+8. Re-run QA after each coherent block of geometry changes. Never narrow the scope or waive a real gameplay or navigation defect merely to obtain a pass.
+9. Compare final captures beside the baseline and the closest approved Woodlands, Station 07, or JCC view.
+
+REQUIRED QA AND ACCEPTANCE
+The revision is incomplete until all applicable checks pass or a specific, evidence-backed exception is recorded.
+
+- Launch a real Badlands raid without script, parse, navigation, resource, or missing-id errors.
+- Run the full Badlands build and verify tools if terrain or generators are changed.
+- Run the badlands raid proof and report all relevant passed and failed assertions.
+- Run map QA for the complete scope and any changed building or area. Fix navigation, approach, floating, collision, and room-route findings; baseline unrelated issues.
+- Run LH_SUITES=badlands_encounters,profile,field_os,map_scene,layouts,raid and any existing Badlands-specific suites that cover changed systems.
+- Run check_compile.gd after script or class changes.
+- Run check_look.py for decals, lights, materials, and room recipes.
+- Run geometry, navmesh, approaches, repetition, and landmark checks.
+- Verify every insertion, extraction, door, stair, navigation link, patrol route, loot trigger, evidence location, and courier/quest interaction.
+- Verify the 124 accessible floor types and all new or revised interiors at approach and nearest playable distance.
+- Verify day, dusk, fog, overcast, flashlight-only, and post-processing-off captures.
+- Review every render, not only aggregate pass rates.
+- Record draw calls, primitives, frame cost, memory, and load-time impact before and after.
+- Test a full raid-length route between every pair of relevant districts and identify any remaining sparse or invalid transition.
+- Confirm that no existing item ids, lore, maps, save paths, or shared defaults were changed unintentionally.
+
+MEASURABLE SUCCESS CRITERIA
+1. The revised playable area is smaller, and its measurable destination density is equal to or greater than the baseline.
+2. The number of meaningful combat choices, loot interactions, landmark destinations, and route loops is equal to or greater than the original.
+3. Major districts have multiple approaches with different exposure and remain usable across several raid conditions.
+4. The player can identify the next district or escape route from normal sightlines and established landmarks.
+5. There are no dominant uncontested entries to Hill AFB, Mercy Springs, Camp Haven, the proving grounds, or the highest-value loot areas.
+6. Vertical positions provide tactical information or loot through visible routes and never create inaccessible objectives or navigation confusion.
+7. Road, track, and open-ground travel is shorter when it lacks choice and longer only when the route provides cover, landmarks, or environmental value.
+8. There are no visually barren filler zones. Every section has a route, purpose, story, resource, threat, or encounter role.
+9. Vegetation and water follow plausible habitat and drainage, and they do not create unreadable camouflage, unfair spawns, or hidden container positions.
+10. Repeated buildings and assets remain distinct through plan, wear, occupation, light, and context.
+11. The map remains readable in fog and low light, with no reliance on glow, UI markers, artificial darkness, or exaggerated saturation.
+12. The revision does not increase representative rendering cost, and any unavoidable increase is isolated, measured, explained, and balanced by the same or greater gameplay value.
+13. Badlands remains visually distinct from Everglades while sharing grounded survival-realism standards, construction discipline, and proven production systems.
+
+REVIEW SCORECARD
+Score each category 0, 1, or 2. Any score of 0 blocks acceptance; a 1 requires a named owner and resolution plan.
+
+| Grounded realism | Silhouette | Material quality | Surface detail | Lighting compatibility | Scale | Cohesion | Navigation | Combat readability | Loot progression | Performance |
+|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | |
+
+UNVERIFIED OR OUTSTANDING WORK
+Document all remaining limitations explicitly. Co-op guests, extended combat, aircraft landing or takeoff, every container interaction, every possible full-map pursuit, lower-spec hardware, complete p95/p99 frame distributions, true first-party audio playback, and a commercial content-license review may remain outside the first implementation pass only if the report says so.
+
+The final report must include the baseline, reference views, district plan, changed scope, measured before/after results, captures, test results, waivers, new assets and materials, standing issues, performance conclusions, and the specific playtests still required.
+
+BADLANDS NEW-PROP PRODUCTION LIST
+Production rule: this list is for concepts not sufficiently represented by the current kit or Badlands construction. Before implementation, rerun asset discovery for each batch and mark the asset REUSE, REMATERIALIZE, ADAPT, ORIGINAL, or BLOCKED. Do not create cosmetic duplicates of existing keys.
+
+HIGH PRIORITY — AIRFIELD AND HANGAR SERVICE
+1. Ground power unit, towable: a low box trailer or mobile unit with cable reel, output panel, tow eye and wheel chocks.
+2. Aircraft air start unit: low wheeled compressor-cart silhouette with hose, coupler, gauges and filter.
+3. Aircraft external inspection stand: tubular stand with grated steps, handrails, caster locks and an open work platform.
+4. Aircraft boarding/maintenance ladder: yellow access stairs with handrail, lifting hinge, wheel lock and anti-slip step plates.
+5. Engine stand: narrow steel cradle with casters, tiedown points and an exposed/covered spare engine interface.
+6. Aircraft tail cradle: low adjustable support frame with padded yokes and tiedown rail.
+7. Wing jacking point stand: short heavy-duty pedestal with pad and screw adjuster.
+8. Towbar: one straight drawbar, one joined tow bar, and one damaged/abandoned variant; no duplicated generic ladder parts.
+9. Aviation service dolly: flat rolling frame for tires, bottles, tools or a small nose-wheel component.
+10. Hangar overhead hoist: bridge crane with trolley, hook block, cable and end stops; must fit existing hangar framing.
+11. Hangar chain hoist: suspended hand-chain hoist with hook and under-hanger beam.
+12. Heavy workbench: aircraft maintenance bench with vise, ruler, drawers, can line and bolted steel frame.
+13. Aircraft parts sorting rack: open rack for panels, ducts, fasteners and labeled bays.
+14. Aircraft nacelle or engine crate: large transport cradle with tie rails and removed-cover state.
+15. Baggage cargo net: reusable folded net, tied net and crushed net variants.
+16. Flight deck headset: wall-mounted or loose headset with boom mic and coiled lead.
+17. Approach guidance beacon: low square lamp unit with cage, cable and faded painted base.
+18. Runway threshold cone: larger, heavier and more field-specific than the existing traffic cone; include swivel base and sand-filled/fallen variants.
+19. Runway edge light canister: short flush or raised airport light with dirty lens and cable stub.
+20. Apron tiedown stake and chain: embedded or loose stake with coiled aviation chain.
+21. Aircraft cover: engine, cockpit or wing cover tied by real straps and weighted at its edges.
+22. Pitot/static cover set: red removed/installed covers, streamers and a tie line.
+23. Wheel well maintenance mat: non-slip apron mat with service outline and oil residue.
+24. JCC hangar workflow board: magnetic or dry-erase task board with serial rows and fictional status fields.
+25. Ground radio mast: portable wheeled mast with antenna elements and guy lines.
+26. Aviation fuel drain cart: low narrow cart with hose, bucket, grounding cable and warning label.
+27. Oxygen servicing cart: narrow cylinder cart with regulator, hose and protective cage.
+28. Nitrogen servicing bottle rack: wall/floor rack with valves and chain restraint.
+29. Aircraft battery cart: low wheeled battery unit with cable, connector and charge indicator.
+30. Aircraft wheel and tire pair: service tire assembly on stand, loose tire and chock pairing.
+
+Reuse before creating:
+- existing field_radio, guard_desk, industrial_generator, portable_generator, fuel_tanker, military_locker, steel_locker, conveyor_section, industrial_workbench, medical_cart and traffic_cone
+- existing wheel_chock and ladder entries should be adapted or rematerialized if the generated component is not a reusable silhouette
+- existing aircraft, helicopter, utility truck, tow vehicle and ground equipment interfaces remain the authority for scale
+
+HIGH PRIORITY — CONTROL, COMMUNICATIONS, AND JCC INSTALLATIONS
+31. JCC operations console: low multi-screen console with a real keyboard shelf, document rail and cable base.
+32. Airfield status plot board: wall-mounted chart board with printed fictional routes and removable strips.
+33. Flight notice board: metal frame with pockets, clipped sheets, stamped arrows and damaged glass.
+34. JCC telephone switch box: wall-mounted field unit with rotary or push keys, labels and coiled handset.
+35. Portable encrypted radio repeater: field case with antenna, handle, jacks and low batteries.
+36. Airfield interphone pedestal: pedestal-mounted handset station at apron or hangar entry.
+37. Base alarm bell or klaxon: mounted weatherproof unit with conduit and maintained/failed variants.
+38. Flight-line PA speaker: dual-speaker assembly on short mast or building fascia.
+39. JCC paper map roller: two-side wall plotter with roller shaft and pinned route chart.
+40. Secure file handover box: document case with lock, transfer card and rigid handle.
+41. Serial number stencil kit: stencil plate, paint can, brush and rag for aircraft or equipment marking.
+42. JCC formation or unit placard: freestanding or wall sign with fictional JCC serial and local purpose.
+43. Portable field desk: folding metal field desk with top, document clip and stool.
+44. Dispatch clipboard wall: low wall-mounted set of clipboards and status tags.
+45. Watch command bell and desk timer: small desk instrument with separate handles and cables.
+
+Reuse or vary existing office_desk, filing_cabinet, modular office terminals, field_radio, radio_cabinet and military_chest rather than making separate small office furniture.
+
+HIGH PRIORITY — SOLAR AND OPEN-GRID INFRASTRUCTURE
+46. Ground-mounted photovoltaic panel: real racked panel, lower frame, fasteners and a complete/tilted/fallen state.
+47. Single-axis solar tracker: mast, beam, actuator and control cable with limited tilt variants.
+48. DC combiner box: weatherproof open/closed box with conduit, labels, bus bars and lock.
+49. Solar inverter cabinet: steel outdoor cabinet with cooling louvers, service handle and damage state.
+50. Transformer pedestal: pad-mounted desert utility box with bushings, conduit and cooling fins.
+51. Array junction pedestal: low concrete pad, box, conduit and cable-stub assembly.
+52. PV module cleaning cart: small wheeled frame with brush, hose and water tank.
+53. Solar field service trailer: unpowered utility trailer with ladders, tools and spare panel rack.
+54. Solar cable reel trailer: large reel, axle, jacks, tow eye and loose cable.
+55. Cable burial marker: embossed marker post with direction and voltage/status marking.
+56. Array fence gate: chain-link or welded gate with guide wheel, latch and warning signs.
+57. Panel crate: wide plywood or steel crate with broken slats and panel protection.
+58. Battery energy storage cabinet: outdoor climate cabinet with vents, isolation switch and warning placards.
+59. Utility isolation switch: pole or ground unit with lever, clear view of open/closed state and lockout.
+60. Sunfield maintenance warning stand: portable A-frame with high-voltage or restricted work signage.
+
+Reuse existing industrial_water_tank, water_pump, chain-link/fence concepts, cable_spool, cable_bundle, portable_generator, concrete barriers and plastic chemical barrels where their silhouette is suitable.
+
+HIGH PRIORITY — QUARRY, INDUSTRIAL YARD, AND HAUL ROUTES
+61. Quarry weighbridge scale deck: embedded reinforced approach with painted limits and sunken scale housing.
+62. Haul-road weigh cabin: small purpose-built office with operator console, window, printer and scale controls.
+63. Aggregate hopper: ribbed hopper with upper apron, discharge chute and support legs.
+64. Conveyor section: adapt or rematerialize only; no duplicate of the existing conveyor_section key.
+65. Conveyor idler assembly: short trough frame with rollers and damaged rollers.
+66. Conveyor belt tension frame: weighted pulley end with guards and adjustment bolts.
+67. Crusher control cabinet: freestanding weatherproof cabinet with start/stop and lockout.
+68. Aggregate stockpile bulk bag: UV-faded polypropylene bag with tie, seams and torn variant.
+69. Palletized rock drill or sampling gear: small mining hand tools, core cases and survey stakes.
+70. Quarry blast mat: heavy rubber/fabric panel with edge ropes and folded state.
+71. Blast control or warning sign: freestanding field sign with return-to-control and exclusion-zone text.
+72. Rock drill stand: portable tripod or drilling mast with bit rack and hose.
+73. Compressor hose reel: wheeled or wall-mounted reel with abrasion near the coupling.
+74. Mine/haul truck wheel: loose tire and rim assembly with chock and standing height.
+75. Haul-road road marker: large striped marker post with reflector and damaged lean.
+76. Quarry ore or aggregate bucket: heavy excavator bucket with teeth and ground wear.
+77. Conveyor guard: mesh or sheet guard with bent opening and contact wear.
+78. Dust suppression tanker: small road tank or skid with pump, hose and spray line.
+79. Dust suppression nozzle pole: short service pole with nozzle, valve and hose stub.
+80. Spill berm: segmented portable containment barrier for fuel or water, not a duplicate sandbag.
+81. Industrial spill pallet: low molded/plastic pallet with grate and leak pan.
+82. Portable wash station: sink, foot pedal or hand pump, soap, tray and gray-water drum.
+83. Core sample crate: narrow slotted case with sample tubes and numbered tags.
+84. Survey total station: field instrument on tripod with case, battery and tripod leg wear.
+
+Reuse or adapt existing utility_trailer, fuel_tanker, industrial_generator, industrial_water_tank, chemical_tank, plastic_chemical_barrel, cable_spool, scrap_barricade and industrial_workbench.
+
+HIGH PRIORITY — DESERT DRAINAGE, ROADS, AND LANDSCAPE DETAIL
+85. Corrugated culvert section: individual pipe end and grouped culvert; one open, one partially buried, one rusted.
+86. Concrete headwall: small headwall/wingwall with drainage marks and riprap.
+87. Desert wash check dam: low rock, gabion or concrete cross-channel for erosion control.
+88. Gabion erosion basket: welded or woven wire basket filled with visible rock and leaning/failed variant.
+89. Reinforced roadside drainage grate: shallow grate with sediment and a surrounding curb curb.
+90. Desert mile marker: sturdy southwest roadside marker with layered dirt and faded paint.
+91. Reflectorized road guide post: short post with damaged, flexed and fallen variants.
+92. Southwestern road warning sign: wash, cattle, slow, low-crossing or shoulder-drop types, distinct from generic road_sign.
+93. Evacuation route sign: military or county evacuation sign with dust-covered lower face.
+94. Temporary closure sign: foldout sign with sandbag/stand and a realistic damaged leg.
+95. Dust road maintenance sign: road-work, loose gravel and heavy equipment warning sign.
+96. Flood-depth gauge: vertical painted or enamel gauge at wash, lagoon or culvert.
+97. Silt fencing on stakes: short erosion fence with sand buildup and torn section.
+98. Desert road debris: detached hubcap, tire fragments, bumper piece, fence wire, broken cooler, canvas wrap and plastic sheet.
+99. Animal exclusion grate: small drainage or under-fence gap cover with contact wear.
+100. Boundary survey marker: brass or aluminum post with capped head and field tag.
+101. Desert firebreak rake: hand rake on wall or rear of utility vehicle.
+102. Dust control water trailer: small bowser trailer with hose, nozzle and spray control.
+103. Wash crossing warning beacon: solar small beacon, sign and cable or post.
+104. Culvert inspection camera case: field case with monitor, cable and probe.
+105. Riprap edge repair pallet: wire basket, loose stones and individual repaired stone blocks.
+
+Reuse existing sandbag_barricade, concrete road barriers, road_sign, concrete roadblocks, chain-link fence, fence gate, traffic cone and scrap barricades.
+
+HIGH PRIORITY — CIVILIAN HOMES AND MERCY SPRINGS
+106. Packed duffel family set: rolled duffel, open duffel and tagged duffel with differing contents.
+107. Evacuation luggage tag: hanging/floor tag prop for bags and suitcases.
+108. Household water carrier: hard plastic 5-gallon container with pour spout, cap and grip.
+109. Child evacuation backpack: small backpack with name tag, water pouch and toy/drawing.
+110. Pet carrier: hard carrier with latch, ventilation, bowl and worn handle.
+111. Folding evacuation cot: civil shelter cot with canvas, cross-frame and folded version.
+112. Cotton blanket bundle: folded, carried and unmade variants with bound cloth strip.
+113. Emergency water carton: square cardboard case with removable shrink band and empty/torn variants.
+114. Evacuation wristband tray: folding tray, bands, tags and marker.
+115. Camp feeding table: light folding table with paper mat and cup traces.
+116. Camp collection bin: low wheeled laundry or belongings bin with perforated panels.
+117. Portable clothes rail: lightweight rail with a few evacuation garments and wheeled base.
+118. Family evacuation folder: documents, map, case number and emergency phone card.
+119. Southwestern house cooler: evaporative cooler for window/roof service with panels and dusting.
+120. Window-mounted swamp cooler duct: exterior vent/duct with interior grille and service hatch.
+121. Desert house shade awning: retractable or fixed canvas awning with pulley, frame and fading.
+122. Household solar battery cabinet: compact garage or exterior storage cabinet with inverter cable.
+123. Domestic rain barrel or cistern gauge: low tank, screen and overflow relationship.
+124. Front porch bench: slatted wood or metal bench with one packed side and a framed address.
+125. Southwestern yard utility cabinet: metered, irrigation or small electrical cabinet with painted number.
+126. Mail and utility box cluster: grouped roadside unit with door damage and dust.
+127. Yard water stop: hose bib, irrigation valve and leaky pipe without generic garden clutter.
+
+Reuse existing office/bedroom furniture, beds, cots, quarantine curtains, luggage, metal lockers, rainwater_collector and modular residential components. Do not duplicate generic household goods that already exist in the kit.
+
+HIGH PRIORITY — CAMP HAVEN AND MEDICAL EVACUATION
+128. Portable field treatment screen: folding metal-frame privacy screen with washable panels.
+129. Evacuation triage desk: fold-flat table with triage cards, wristbands and pen cups.
+130. Field oxygen cart: cylinder rack, flowmeter, hose, handle and tilted/damaged state.
+131. Patient transport gurney: existing stretcher remade for a distinct folded/operating shelter context.
+132. IV pole with sandbase: tall pole, hooks, tubing and a low stable foot.
+133. Field examination lamp: tripod or clamp work light with arm and bulb cage.
+134. Portable wash stand: basin, pitcher, soap dispenser and folding stand.
+135. Triage paper bundle: clipboards, labels, forms and individual numbered cards.
+136. Medical cold box: insulated field case with latch, ice block and inventory label.
+137. Emergency supply tub: plastic tub with clear lid and wash/dry rack.
+138. Shelter cot linen rack: low rack with folded blankets and clean/dirty partition.
+139. Quarantine floor transition mat: decontamination mat with wet/dirty rim and change state.
+140. Decontamination washframe: portable frame with faucet, hose and catch basin.
+141. Spill response station: absorbent rolls, pads, gloves and bag rack.
+142. Wheelchair ramp: folding or modular ramp with side rail and threshold.
+143. Folding privacy toilet screen: small screen/partition, not a generic curtain duplicate.
+144. Shelter map board: district map with marked shelter, road, extraction and contact routes.
+
+Reuse existing medical_stretcher, medical_cart, medical_cabinet, quarantine_curtain, cots, water cartons and modular clinical props.
+
+HIGH PRIORITY — RANGE, SITE 09, AND QUARRY SERVICE
+145. Range control desk: low workstation with wind indicator, timing unit and range log.
+146. Radio and timing rack: field rack with clock, handset and cable trays.
+147. Target positioning winch: guarded winch with cable, turnbuckle and target-frame connection.
+148. Target frame repair stand: heavy frame with clipped panel and spare board.
+149. Firing lane marker post: high-visibility low sign with lane number and marked/hit variants.
+150. Target recovery vehicle rail: short rail, wheel stops and tow ring.
+151. Evidence transfer tray: rigid tray with numbered sample cases and chain-of-custody labels.
+152. Site 09 sample refrigerator: specialized lab cabinet distinct from a generic cold store.
+153. Bench centrifuge: compact rotating machine with lid, controls and tube rack.
+154. Sample freezer rack: wire or aluminum rack with vials and sample trays.
+155. Cryogenic dewars: compact cylinder pair with trolley and protective chain.
+156. Laboratory spill berm: low containment barrier shaped for bench leakage.
+157. Negative-pressure fan unit: portable fan/filter unit with duct and door collar.
+158. Decommissioned sensor array: damaged laboratory sensor on frame with cable and dust.
+159. Survey traverse prism: survey marker with prism head and tripod.
+160. Range weather mast: compact mast with wind vane, gauge and solar/telemetry box.
+161. Fire/incident extinguisher cart: wheeled high-capacity cart distinct from wall extinguishers.
+
+Reuse existing lab_fume_hood, lab bench, sample trays, microscopes, refrigerators, filing cabinets, power racks and quarantine signs.
+
+HIGH PRIORITY — BONEYARD AND SCRAP YARD
+162. Aircraft skin drying rack: long rack with removed panels, tags and gloves.
+163. Aircraft wire tag reel: reel and labeled harness cores for salvage identification.
+164. Aviation fuel or fluid sample case: small metal case with caps, labels and absorbent.
+165. Propeller/rotor stand: compact nose-in or vertical stand for salvaged component display.
+166. Aircraft landing gear jack: tall paired jack with pad and locking pin.
+167. Stripped nacelle cradle: low cradle for a detached engine nacelle.
+168. Aircraft canopy frame: detached transparent frame in a padded rack.
+169. Flight control surface rack: stand for rudder, aileron or elevator sections.
+170. Aircraft panel parts tub: divided tub for fasteners, brackets and interior panels.
+171. Tire dismantling stand: bead breaker or tire jig with loose rim.
+172. Scrap sorting tub: wheeled open tub for sorted aluminum, steel, avionics and hazardous parts.
+173. Salvage inspection mat: painted floor mat with outline and numbered service zones.
+174. Yard inventory tag rack: upright rack of tags, tape, parts books and serial tags.
+175. Boneyard fire containment blanket: red cloth roll and hanging wall bracket.
+176. Recovered cockpit instrument pallet: pallet of gauges, switches and weathered covers.
+
+Reuse existing salvage crate, industrial rack, cable reel, scrap barricade, workbench, tool trolley and existing aircraft airframe components.
+
+MEDIUM PRIORITY — VEHICLES AND ROAD EQUIPMENT
+177. JCC field bus shelter: stationary shelter with benches and emergency information.
+178. Desert evacuation bus stop: sign, bench, timetable, sand accumulation and old route map.
+179. Airport baggage tug: small low vehicle with tow hitch and luggage platform.
+180. Runway sweeper attachment or tow unit: broom, side brush and debris bin.
+181. Mobile runway repair cart: small trailer with patch, broom, marker cans and compaction tool.
+182. Civilian roadside utility ATV: a compact tracked or wheeled service vehicle distinct from a truck.
+183. Dusty maintenance pickup with fixed bed: pickup variant, not a replacement for the existing utility truck.
+184. Solar field service van: van or box unit with ladder rack, panel cart and cable reel.
+185. Quarry service pickup: bed-mounted welder, jack, filter rack and sample case.
+186. Towing dolly: two-wheel dolly for small vehicle or aircraft ground equipment.
+187. Road sweeper brush pallet: spare brushes, rack and transport frame.
+188. Airport boarding bridge handrail end: short docking/portable step detail for the fixed freighter interaction area.
+
+Reuse existing military_truck, utility_trailer, fuel_tanker, industrial_vehicle, utility truck and on-road vehicle models; create only missing silhouette variants and local equipment mounts.
+
+MEDIUM PRIORITY — DECORATIVE AND LOCAL WEATHERING ASSETS
+189. Desert debris bundle: tumble weed, sun-bleached cloth, palm frond or torn plastic only where ecologically plausible.
+190. Windblown sand fence: short wooden or composite drift fence with packed sand.
+191. Dusted work light: portable tripod or wall lamp with opaque/dusty lens.
+192. Sun-faded JCC bumper sticker or unit decal: wall/locker/equipment size only.
+193. Abandoned route marker: bent post with torn arrow and old road tape.
+194. Wildlife exclusion fence: low mesh boundary near water or solar areas.
+195. Desert retaining wall stone: separate replacement block for erosion and road edges.
+196. Concrete apron joint dirt: localized joint debris and sand accumulation, not a decal-only tile.
+197. Oil absorption tube: long absorbent tube around hangar/vehicle leaks.
+198. Leak pan: low metal pan under aircraft or tanker fittings.
+199. Sand-filled boot tray: low tray with desert dust and wet/dry states.
+200. Dust accumulation shelf: loose board/shelf accessory with mineral dust edge only.
+
+PROP LIST REUSE DECISION MATRIX
+- Reuse unchanged: office desk, chair, filing cabinet, bed, locker, stretcher, medical cart, medical cabinet, quarantine curtain, industrial workbench, industrial generator, portable generator, water pump, water tank, chemical tank, plastic barrel, cable spool, cable bundle, utility pole, road sign, traffic cone, sandbag, road barriers, fence gate, fuel tanker, utility trailer, field radio, guard desk, conveyor section, rainwater collector, and military chests.
+- Rematerialize for Badlands: JCC olive metal, pale southwestern masonry, concrete, galvanized steel, brushed metal, dusted yellow, dark rubber, faded red, pale blue, and oil/water stain variants.
+- Adapt existing: aircraft, utility vehicle, military truck, lab equipment, shelter furniture, office modules and cots for Badlands-specific placement.
+- Build original only: the identified airfield service equipment, solar infrastructure, quarry weighing/processing hardware, local drainage props, desert house service details, range/timing props and region-specific evacuation objects.
+- Do not build: generic crates, barrels, desks, cabinets, beds, cones, fences, office chairs or signs already represented unless a materially distinct silhouette or function is required.
+
+NEW-PROP ACCEPTANCE RULES
+1. Every proposed prop has a real-world size, reference, construction, silhouette, material role, moving parts, collision, wear state and placement purpose.
+2. No prop is accepted solely because it adds detail. It must support a room, district, route, cover, maintenance process, containment, service, evacuation or loot story.
+3. Prioritize silhouette, attachment, negative space and handled surfaces over fine texture.
+4. Reject rounded, voxel-like, uniformly rusty or visually identical assets that rely on repeated grime texture.
+5. Keep all assets recognizable at 15 m, coherent at 5 m and constructively detailed at 1.5 m.
+6. Batch by construction family, not by district. Review one prototype per uncertain family before generating variants.
+7. Update prop registry and catalog only through existing build/catalog tools. No hand-editing generated data.
+8. New code-built props remain consistent with `PropModels` or `MeshKit` interfaces and the correct map/kit placement contract.
+9. Any asset that cannot be justified at gameplay distance remains a stand-in or gets removed.

@@ -41,8 +41,12 @@ func _check_still(z: Zone, at_least: int) -> void:
 			var mat := mi.mesh.surface_get_material(i) as ShaderMaterial
 			if mat != null:
 				n += 1
-				# The PBR library has no vertex snap at all.
-				t.check(mat.shader == PbrLib.SHADER or mat.shader == PbrLib.GLASS_SHADER or mat.get_shader_parameter("snap") == false, "%s surface %d is still" % [z.get_path_to(mi), i])
+				# Blackwater sand reads VERTEX only to project its material.
+				var still := mat.shader == PbrLib.SHADER or mat.shader == PbrLib.GLASS_SHADER
+				if mat.shader == preload("res://shaders/blackwater_ground.gdshader"):
+					var writes := RegEx.create_from_string(r"\b(?:VERTEX|POSITION)(?:\.\w+)?\s*[-+*/]?=")
+					still = writes.search(mat.shader.code) == null
+				t.check(still or mat.get_shader_parameter("snap") == false, "%s surface %d is still" % [z.get_path_to(mi), i])
 	t.check(n > at_least, "architecture surfaces found (%d)" % n)
 	z.free()
 
@@ -75,7 +79,7 @@ func _check_pieces(z: Zone, at_least: int) -> void:
 			t.check(node.building() != null, "%s is inside a building" % z.get_path_to(node))
 	print("  map pieces: ", n)
 	t.check(n > at_least, "pieces found (%d)" % n)
-	t.eq(scavengers, 13 if z.name == "Outbreak Perimeter" else 10, "%s has authored scavenger spawns" % z.name)
+	t.eq(scavengers, 13 if z is ZonePerimeter else 10, "%s has authored scavenger spawns" % z.name)
 	z.free()
 
 ## Relief belongs in open ground: nothing rises or dips under buildings, paving, fences,

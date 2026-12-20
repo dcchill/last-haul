@@ -27,6 +27,14 @@ func test_sky_follows_the_hour() -> void:
 		last = now
 	t.check(jump < 0.15, "the light fades through sunrise and sunset instead of switching")
 
+func test_badlands_raid_clock() -> void:
+	for time in ["day", "dusk"]:
+		var conditions := {"time": time}
+		Raid.BADLANDS.prepare(conditions)
+		t.eq(DayCycle.start_hour(conditions), conditions.climate.start_hour, "Badlands follows its %s climate" % time)
+		conditions.climate.start_hour = 23.0
+		t.eq(DayCycle.start_hour(conditions), 23.0, "Badlands honors a nighttime override")
+
 func test_start_hour() -> void:
 	t.eq(DayCycle.start_hour({"time": "day", "climate": {"id": "heatwave", "start_hour": 9.5}}), 9.5, "the climate's hour")
 	t.check(DayCycle.lateness(DayCycle.start_hour({"time": "dusk"})) > 0.9, "a dusk raid with no climate starts at dusk")

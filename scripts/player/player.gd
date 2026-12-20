@@ -98,6 +98,7 @@ func face_travel() -> bool:
 
 ## Interaction state
 var focus: Node = null
+var interact_consumed := false
 var focus_prompt := ""
 var world_prompt := false
 var focus_anchor := Vector3.ZERO
@@ -724,7 +725,7 @@ func _drive_seated(dt: float) -> void:
 func _ignition(dt: float) -> void:
 	var drive := vehicle.drive
 	if hold_target == vehicle:
-		focus_prompt = "Bypassing the ignition (hold K)"
+		focus_prompt = "Bypassing ignition  /  Hold " + Game.key_hint("vehicle_ignition")
 		if not Input.is_action_pressed("vehicle_ignition"):
 			_cancel_hold()
 			return
@@ -815,7 +816,7 @@ func leave_aircraft(force := false) -> bool:
 		var side := a.global_basis.x.slide(Vector3.UP).normalized()
 		out = a.global_position + (side if side.length() > 0.1 else Vector3.RIGHT) * 2.4 + Vector3.UP * 0.6
 	a.stand(self)
-	_yaw = atan2(a.global_basis.z.x, a.global_basis.z.z) + _yaw
+	_yaw = atan2(a.global_basis.z.x, a.global_basis.z.z) + a.seat_yaw(seat_id) + _yaw
 	aircraft = null
 	seat_id = ""
 	free_look = false
@@ -919,7 +920,7 @@ func _stand_from_seat(out: Vector3) -> void:
 func _air_seat_pose() -> void:
 	var xf := aircraft.global_transform
 	var eye := xf * aircraft.seat_eye(seat_id)
-	var heading := atan2(xf.basis.z.x, xf.basis.z.z)
+	var heading := atan2(xf.basis.z.x, xf.basis.z.z) + aircraft.seat_yaw(seat_id)
 	global_transform = Transform3D(Basis(Vector3.UP, heading + _yaw), eye - Vector3.UP * SEAT_EYE)
 	head.position.y = SEAT_EYE
 	head.rotation = Vector3(_pitch, 0.0, 0.0)
@@ -1186,6 +1187,10 @@ func _resolve_interactable(c: Object) -> Node:
 	return null
 
 func _update_interaction(dt: float, can_act: bool) -> void:
+	# Build mode can consume the press before this physics tick polls Input.
+	if interact_consumed:
+		can_act = false
+		interact_consumed = false
 	var previous := focus if world_prompt else null
 	world_prompt = false
 	focus = null
@@ -1247,6 +1252,18 @@ func _cancel_hold() -> void:
 		hold_target.on_hold_cancel(self)
 	hold_target = null
 	hold_progress = 0.0
+
+func interaction_key() -> String:
+	if focus_prompt.containsn("unavailable") or focus_prompt.begins_with("Requires") or focus_prompt in ["Seat occupied","Owner permission required"] or focus_prompt.begins_with("Extraction inbound"):
+		return ""
+	if seated() and focus_prompt.begins_with("Bypassing"):
+		return ""
+	var timed := not seated() and is_instance_valid(focus) and focus.has_method("get_interact_time") and float(focus.get_interact_time(self)) > 0
+	return ("Hold " if timed else "") + Game.key_hint("interact")
+
+func interaction_text() -> String:
+	var key := interaction_key()
+	return ("[%s]  " % key if key != "" else "") + focus_prompt.trim_prefix("[F] ")
 
 func hold_fraction() -> float:
 	return clampf(hold_progress / hold_time, 0.0, 1.0) if hold_target != null and hold_time > 0.0 else 0.0

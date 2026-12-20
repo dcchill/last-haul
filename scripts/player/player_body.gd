@@ -40,6 +40,7 @@ var anim: PlayerAnimator
 ## The pose in body space, readable by tests and tools. `turns` and `points` hold every bone
 ## in PlayerAnimator.BONES order: its rotation from rest and its position.
 var joints: Dictionary = {}
+var parcel_pose := -1.0
 var has_meshes := false
 var tissue: MeshInstance3D
 var skin: SurvivorModel
@@ -398,7 +399,7 @@ func _choose_pose(s: DPMState, origin: Vector3, dt: float) -> void:
 # ------------------------------------------------------------------ aim and weapon
 
 func _armed() -> bool:
-	return player.weapons != null and player.weapons.grip_hands != null and not player.carrying_bulky() and not player.down and not player.evacuating
+	return parcel_pose<0 and player.weapons != null and player.weapons.grip_hands != null and not player.carrying_bulky() and not player.down and not player.evacuating
 
 ## Both hands are on the ledge, the rungs or the water, so the weapon rides on the back.
 func _slung() -> bool:
@@ -565,7 +566,17 @@ func _solve_arms(s: DPMState, dt: float, twist: float) -> void:
 	joints.curl_l = 0.22
 	joints.curl_r = 0.22
 	joints.erase("grip")
-	if player.condition and player.condition.treating:
+	if parcel_pose>=0:
+		weight = Vector2.ONE * smoothstep(0.0,0.8,parcel_pose) * (1.0-smoothstep(4.5,6.0,parcel_pose))
+		var reach := smoothstep(0.9,3.2,parcel_pose)
+		for i in 2:
+			var side := -1.0 if i==0 else 1.0
+			goals[i] = _points[A.SPINE2]+facing*Vector3(side*(0.19+0.09*smoothstep(4.3,5.1,parcel_pose)),-0.36+0.29*reach,-0.29-0.21*reach)
+			hands[i] = _hand(i,facing,Vector3(-side,0.2,-0.3),Vector3(0,1,0))
+			poles[i] = facing*Vector3(side*0.5,-1,0.3)
+		joints.curl_l = 0.52
+		joints.curl_r = 0.52
+	elif player.condition and player.condition.treating:
 		weight = Vector2.ONE
 		var wrap := sin(Time.get_ticks_msec()*0.009)
 		for i in 2:
@@ -697,6 +708,14 @@ func _hold_weapon(s: DPMState, dt: float, facing: Basis, chest: Basis, goals: Ar
 	# The shot, camera and first-person weapon never consume this pose.
 	if long:
 		grip += hold.z * 0.080
+	# Give the FMG room to swing open ahead of the chest, including on
+	# replicas that sample the hands without the first-person camera.
+	if w.grip_hands.top_grip and w.grip_hands.lift > 0.0:
+		var f := w.grip_hands.handle_phase
+		var out := 1.0 - smoothstep(0.46, 0.84, f)
+		var flick := smoothstep(0.18, 0.36, f)
+		grip += aim * Vector3(-0.07, -0.16 + 0.14 * flick, -0.05 - 0.10 * flick) * out
+		hold = hold.slerp(aim * Basis.from_euler(Vector3(-0.5 + 0.65 * flick, -0.67, -0.58)), out)
 	# Route the sling around the outside of the shoulder as the hands release.
 	# Keep the original instant placement on ledge and ladder contacts.
 	var stow := float(_slung())
@@ -930,7 +949,7 @@ func _weapon_pose(j: Dictionary) -> Transform3D:
 
 func _update_weapon(j: Dictionary) -> void:
 	var w := player.weapons
-	var current := w.grip_hands if w and not player.carrying_bulky() else null
+	var current := w.grip_hands if w and parcel_pose<0 and not player.carrying_bulky() else null
 	if current != _bound_hands:
 		_bound_hands = current
 		_moving_parts.clear()

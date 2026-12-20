@@ -84,7 +84,11 @@ func setup(p: Player, r: Raid, bunker) -> void:
 func stamp() -> String:
 	return Time.get_datetime_string_from_system(false, true)
 
+var _feedback := preload("res://scripts/ui/feedback.gd").new()
+
 func notify(text: String, critical := false) -> void:
+	if not _feedback.accept(text,"danger" if critical else "info"):
+		return
 	data.alerts.push_front(stamp() + "   " + text)
 	data.alerts.resize(mini(48, data.alerts.size()))
 	notice.emit(text, critical)

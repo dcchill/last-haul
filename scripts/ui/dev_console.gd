@@ -10,7 +10,7 @@ const Spawner = preload("res://scripts/aircraft/aircraft_spawner.gd")
 const USAGE := {
 	"help": "help - list commands",
 	"playevent": "playevent [id] [region] - play a nearby event (default flyover). Also events play. Close console to resume.",
-	"helicopter": "helicopter [kestrel|exit] - pilot a fueled, armed Kestrel or get out after landing. Aliases: heli, helo, aircraft",
+	"helicopter": "helicopter [kestrel|transport|exit] - pilot a fueled armed or six-seat transport Kestrel, or get out after landing. Aliases: heli, helo, aircraft",
 	"helo": "helo redline [count] - pilot a Kestrel with Redline operators nearby",
 	"events": "events list | regions | start <id> [region] | status | inspect <id> | disable/enable <category> | tune <id> <weight> <cooldown> | seed <n> | stop <serial>",
 	"redline": "redline [count] | redline helo | redline both [count] - operators, a hovering Redline Kestrel, or both. 1-8 operators, default 2, first carries a Rook.",
@@ -25,7 +25,7 @@ const USAGE := {
 	"helix_unlock": "helix_unlock - establish every HELIX adaptation",
 	"garage": "garage [list|select <n>|overhaul <n>|refuel <n> <litres>|mod <n> <id>|paint <n> <id>|store|scrap <n>] - the vehicles kept at home (hub or raid); store puts the one you are in away",
 	"vehicle": "vehicle [id|locked|exit|kit|status|fuel <litres>|damage <slot|all> <percent>] - spawn a vehicle ahead and get in (raid only); the rest act on the nearest one",
-	"hangar": "hangar [list|buy [type]|select <n>|repair <n>|refuel <n>|scrap <n>] - the aircraft kept at home; select picks the one deployed with",
+	"hangar": "hangar [list|buy [type]|select <n>|repair <n>|refuel <n>|rearm <n>|scrap <n>] - the aircraft kept at home. Select picks the one deployed with",
 	"airspace": "airspace - developer view of Redline posts, hidden disturbance levels, restrictions and intercepts (raid only)",
 	"bunker": "bunker [materials|recipes|furniture|room|complete|inspect|storage|validate|reset] - construction tools",
 	"clear": "clear - empty the console",
@@ -227,6 +227,7 @@ func _hangar(args: PackedStringArray) -> String:
 			"select": r = AircraftHangar.select(Profile, uid)
 			"repair": r = AircraftHangar.repair(Profile, uid)
 			"refuel": r = AircraftHangar.refuel(Profile, uid)
+			"rearm": r = AircraftHangar.rearm(Profile, uid)
 			"scrap": r = {"ok": AircraftHangar.scrap(Profile, uid), "reason": "Cannot."}
 			_: return USAGE.hangar
 	if bool(r.get("ok", false)):
@@ -367,19 +368,24 @@ func _helicopter(args: PackedStringArray) -> String:
 		if p.aircraft == null:
 			return "Not in a helicopter."
 		return "Got out." if p.leave_aircraft() else "Land, stop and make sure the door is clear."
+	var transport := id == "transport"
+	if transport:
+		id = "kestrel"
 	if not id in AircraftDB.ids():
 		return "No aircraft '%s'. Aircraft: %s" % [id, ", ".join(AircraftDB.ids())]
 	if p.seated():
 		return "Already seated. Get out first."
-	return _spawn_player_helo(Game.raid, p, id)
+	return _spawn_player_helo(Game.raid, p, id, transport)
 
-func _spawn_player_helo(raid: Raid, p: Player, id: String) -> String:
+func _spawn_player_helo(raid: Raid, p: Player, id: String, transport := false) -> String:
 	var a := Spawner.nearby(raid, id)
 	var hover := a == null and raid.zone is ZoneWoodlands
 	if hover:
 		a = Spawner.above_woods(raid, id)
 	if a == null:
 		return "No clear landing spot nearby. Try open, level ground."
+	if transport:
+		a.state.apply_loadout("transport")
 	a.state.add_fuel(a.state.fuel_capacity())
 	a.refresh()
 	if not p.board_aircraft(a, a.seat_ids()[0]):

@@ -21,7 +21,7 @@ var profile: Array
 
 func _init(item_id: String) -> void:
 	id = item_id
-	profile = PROFILE[id]
+	profile = PROFILE[ItemDB.weapon(id).get("pose", id)]
 
 # One lateral sweep and two unequal vertical beats per stride. Harmonics
 # fitted to the observed front rail and pistol front sight in the 60 Hz takes.

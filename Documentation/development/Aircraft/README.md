@@ -131,9 +131,17 @@ Exact values are in `health.bands`.
 |---|---|
 | Kestrel | 185,000 |
 | Fuel | 22 per litre at the hangar |
+| Gun pod belt | 1,800 for 200 rounds at the Arms Dealer, 9 per round for a partial fill |
+| Transport conversion or return to the previous fit | 250 per change at the Arms Dealer |
 | Deploying | 1,500 (crew and transport) |
 | Leaving it in the field | 6,000 |
 | Repairs | `repair_cost` |
+
+The MH-6 (LH-6 Kestrel) fires 3,000 rounds per minute across its fitted gun pods. Each pod carries 800 rounds, enough for 16 seconds of trigger time in bursts. Sustained fire overheats a single pod after about 8.7 seconds. The gunship alternates pods and carries 1,600 rounds.
+
+The Arms Dealer offers repeatable four-second belts when a stored aircraft has room. The crew loads each purchase directly into the pods, splitting it across twin guns. A full pod costs 7,200 scrip from empty. In the field, land and stop to reload from carried 7.62 FMJ. Existing saves keep their remaining ammunition.
+
+For an unarmed **six-seat transport**, store the Kestrel and select **Fit unarmed transport benches** at the Arms Dealer. Two cockpit seats remain. Each side gains two outward-facing passenger places in place of the weapon mounts. Board at a bench or switch seats while stationary on the ground. The crew keeps the removed pods and remaining rounds at the hangar for the return refit. A transport acquired without a stored kit receives empty pods on its first armed refit.
 
 The hangar has `max_owned` berths.
 
@@ -166,8 +174,9 @@ The Operations page adds these sections when they have content. Each holds only 
 
 | Command | Use |
 |---|---|
-| `hangar list \| buy [type] \| select <n> \| repair <n> \| refuel <n> \| scrap <n>` | Manage the stored aircraft |
+| `hangar list \| buy [type] \| select <n> \| repair <n> \| refuel <n> \| rearm <n> \| scrap <n>` | Manage the stored aircraft. Rearm buys one gun belt at the dealer price. |
 | `airspace` | Posts, hidden levels and states, restrictions, intercepts, radio count |
+| `heli transport` | Spawn and pilot a fuelled six-seat Kestrel with benches and no weapons |
 | `helicopter`, `redline helo`, `events status` | Existing commands |
 
 ## Verification
@@ -193,7 +202,7 @@ The Operations page adds these sections when they have content. Each holds only 
 
 ## Remaining issues
 
-- **Hangar access.** There is no hangar screen in the hub; buying, selecting and servicing go through the console. The data and functions are in `AircraftHangar` (`panel_text` is ready for a board).
+- **Hangar access.** The Arms Dealer handles transport conversions and gun pod refills. Aircraft purchases, selection, repairs and refuelling still go through the console. The data and functions are in `AircraftHangar` (`panel_text` is ready for a board).
 - **Results screen.** The results screen does not yet show `aircraft_kept`, `aircraft_left`, `aircraft_lost` or `aircraft_fee`.
 - **Air insertion.** It is not offered as a choice; it happens only when there is no level ground. Woodlands mountain insertions always use it.
 - **Untested.** Long live raids with all systems active, gamepad feel, `LH_SUITES=world_events` and the full 600 s `test_woodlands_spawn` have not been re-run after these changes.

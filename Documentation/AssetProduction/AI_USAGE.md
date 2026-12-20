@@ -1,5 +1,7 @@
 # AI usage in art production
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 Brief all tools and assistants against the [current art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and relevant [Woodlands images](../Woodlands/README.md). For buildings, furniture and props, open the nearest revised [Station 07 view](../Woodlands/station07/README.md). Give the generator a concrete description of visible joins, hardware, contact wear and evidence of use, especially when it cannot access repository images. Include physical scale, function, surfaces, wear causes, lighting conditions and the intended camera distance. Use an in-engine review for acceptance.
 
 How to spend model time on art work without losing quality. It applies to every skill

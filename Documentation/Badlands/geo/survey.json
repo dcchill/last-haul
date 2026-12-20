@@ -1,0 +1,294 @@
+{
+  "source": "USGS 3DEP seamless 1/3 arc second, public domain",
+  "horizontal": "NAD83 degrees to EPSG:32611",
+  "vertical": "NAVD88 metres",
+  "mesh": "1501 x 1501 vertex centres, X east Z south, step 8 m",
+  "selected": "Owens Valley",
+  "sources": {
+    "n37w119": {
+      "name": "USGS_13_n37w119.tif",
+      "crs_name": "NAD83",
+      "crs_epsg": 4269,
+      "crs_units": "degree",
+      "is_projected_metric": false,
+      "bounds": [
+        -119.0005555565931,
+        35.99944444390684,
+        -117.9994444435057,
+        37.00055555609492
+      ],
+      "bounds_lonlat": [
+        -119.0005555565931,
+        35.99944444390684,
+        -117.9994444435057,
+        37.00055555609492
+      ],
+      "width": 10812,
+      "height": 10812,
+      "resolution": [
+        9.25925927753796e-05,
+        9.259259269220167e-05
+      ],
+      "extent_m": null,
+      "dtype": "float32",
+      "nodata_tag": -999999.0,
+      "valid_fraction_estimate": 1.0,
+      "elevation_min": 138.957763671875,
+      "elevation_max": 4397.21044921875,
+      "orientation": "north-up",
+      "bytes": 448817245,
+      "sha256": "c8be4fc0bd3e017a25cb5806ea3637d926dc3a878c21fd354664868361b9e3d7",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w119/USGS_13_n37w119.tif",
+      "retrieved_utc": "2026-12-19T22:46:37.080294+00:00"
+    },
+    "n37w118": {
+      "name": "USGS_13_n37w118.tif",
+      "crs_name": "NAD83",
+      "crs_epsg": 4269,
+      "crs_units": "degree",
+      "is_projected_metric": false,
+      "bounds": [
+        -118.00055555589358,
+        35.99944444390684,
+        -116.99944444370556,
+        37.00055555609492
+      ],
+      "bounds_lonlat": [
+        -118.00055555589358,
+        35.99944444390684,
+        -116.99944444370556,
+        37.00055555609492
+      ],
+      "width": 10812,
+      "height": 10812,
+      "resolution": [
+        9.259259269219641e-05,
+        9.259259269220167e-05
+      ],
+      "extent_m": null,
+      "dtype": "float32",
+      "nodata_tag": -999999.0,
+      "valid_fraction_estimate": 1.0,
+      "elevation_min": -75.4111328125,
+      "elevation_max": 3361.754150390625,
+      "orientation": "north-up",
+      "bytes": 450656192,
+      "sha256": "c17fde79e5527071b0719261d341df08d24b262f28508be56c6508d7ede47f2f",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w118/USGS_13_n37w118.tif",
+      "retrieved_utc": "2026-12-19T22:47:31.066299+00:00"
+    },
+    "n36w118": {
+      "name": "USGS_13_n36w118.tif",
+      "crs_name": "NAD83",
+      "crs_epsg": 4269,
+      "crs_units": "degree",
+      "is_projected_metric": false,
+      "bounds": [
+        -118.00055555589358,
+        34.9994444441067,
+        -116.99944444370556,
+        36.000555556294785
+      ],
+      "bounds_lonlat": [
+        -118.00055555589358,
+        34.9994444441067,
+        -116.99944444370556,
+        36.000555556294785
+      ],
+      "width": 10812,
+      "height": 10812,
+      "resolution": [
+        9.259259269219641e-05,
+        9.259259269220167e-05
+      ],
+      "extent_m": null,
+      "dtype": "float32",
+      "nodata_tag": -999999.0,
+      "valid_fraction_estimate": 1.0,
+      "elevation_min": 315.9630432128906,
+      "elevation_max": 2537.125244140625,
+      "orientation": "north-up",
+      "bytes": 415186883,
+      "sha256": "40919ac7a6c08b3d5d534593ac0c53f92db541e15f70ec8942bc692f356f5f71",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w118/USGS_13_n36w118.tif",
+      "retrieved_utc": "2026-12-19T22:46:38.262418+00:00"
+    },
+    "n35w118": {
+      "name": "USGS_13_n35w118.tif",
+      "crs_name": "NAD83",
+      "crs_epsg": 4269,
+      "crs_units": "degree",
+      "is_projected_metric": false,
+      "bounds": [
+        -118.00055555589358,
+        33.99944444340724,
+        -116.99944444370556,
+        35.000555556494646
+      ],
+      "bounds_lonlat": [
+        -118.00055555589358,
+        33.99944444340724,
+        -116.99944444370556,
+        35.000555556494646
+      ],
+      "width": 10812,
+      "height": 10812,
+      "resolution": [
+        9.259259269219641e-05,
+        9.25925927753796e-05
+      ],
+      "extent_m": null,
+      "dtype": "float32",
+      "nodata_tag": -999999.0,
+      "valid_fraction_estimate": 1.0,
+      "elevation_min": 68.31999969482422,
+      "elevation_max": 3057.878662109375,
+      "orientation": "north-up",
+      "bytes": 422435036,
+      "sha256": "7e660831c5b6a2a6b7ded4215886df8ad393f4303500086880350cd94badf986",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n35w118/USGS_13_n35w118.tif",
+      "retrieved_utc": "2026-12-19T22:46:17.027300+00:00"
+    },
+    "n34w117": {
+      "name": "USGS_13_n34w117.tif",
+      "crs_name": "NAD83",
+      "crs_epsg": 4269,
+      "crs_units": "degree",
+      "is_projected_metric": false,
+      "bounds": [
+        -117.00055555609345,
+        32.99944444360705,
+        -115.99944444390536,
+        34.00055555579513
+      ],
+      "bounds_lonlat": [
+        -117.00055555609345,
+        32.99944444360705,
+        -115.99944444390536,
+        34.00055555579513
+      ],
+      "width": 10812,
+      "height": 10812,
+      "resolution": [
+        9.259259269220167e-05,
+        9.259259269220167e-05
+      ],
+      "extent_m": null,
+      "dtype": "float32",
+      "nodata_tag": -999999.0,
+      "valid_fraction_estimate": 1.0,
+      "elevation_min": -72.47000122070312,
+      "elevation_max": 3268.09326171875,
+      "orientation": "north-up",
+      "bytes": 476631743,
+      "sha256": "d36a615cdda24d81d4268984fbf97b0b0227a8c31fbdda85f963afb85a9f9f45",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n34w117/USGS_13_n34w117.tif",
+      "retrieved_utc": "2026-12-19T22:46:30.945293+00:00"
+    }
+  },
+  "windows": {
+    "Owens Valley": {
+      "tiles": [
+        "n37w119",
+        "n37w118"
+      ],
+      "origin": [
+        405000,
+        4053400
+      ],
+      "extent": [
+        399000,
+        4047400,
+        411000,
+        4059400
+      ],
+      "min_m": 1095.4915771484375,
+      "max_m": 1879.1494140625,
+      "flat_percent": 67.91,
+      "largest_flat_km2": 8.744,
+      "p90_grade": 0.085,
+      "nodata_cells": 0
+    },
+    "Rainbow Basin": {
+      "tiles": [
+        "n36w118",
+        "n35w118"
+      ],
+      "origin": [
+        493248,
+        3874376
+      ],
+      "extent": [
+        487248,
+        3868376,
+        499248,
+        3880376
+      ],
+      "min_m": 669.1565551757812,
+      "max_m": 1284.2039794921875,
+      "flat_percent": 14.07,
+      "largest_flat_km2": 1.539,
+      "p90_grade": 0.2805,
+      "nodata_cells": 0
+    },
+    "Anza Borrego": {
+      "tiles": [
+        "n34w117"
+      ],
+      "origin": [
+        563372,
+        3674774
+      ],
+      "extent": [
+        557372,
+        3668774,
+        569372,
+        3680774
+      ],
+      "min_m": 129.17942810058594,
+      "max_m": 1035.2423095703125,
+      "flat_percent": 60.44,
+      "largest_flat_km2": 9.271,
+      "p90_grade": 0.0495,
+      "nodata_cells": 0
+    }
+  },
+  "controls": [
+    {
+      "x": -1760,
+      "z": -1360,
+      "raw_m": 1132.83837890625,
+      "grid_m": 1132.839111328125,
+      "error_m": 0.0007
+    },
+    {
+      "x": 0,
+      "z": 0,
+      "raw_m": 1126.74609375,
+      "grid_m": 1126.74609375,
+      "error_m": 0.0
+    },
+    {
+      "x": 1552,
+      "z": 1440,
+      "raw_m": 1119.757080078125,
+      "grid_m": 1119.7589111328125,
+      "error_m": 0.0018
+    },
+    {
+      "x": -960,
+      "z": 1184,
+      "raw_m": 1150.027587890625,
+      "grid_m": 1150.03271484375,
+      "error_m": 0.0051
+    },
+    {
+      "x": 1424,
+      "z": -1168,
+      "raw_m": 1119.7657470703125,
+      "grid_m": 1119.7921142578125,
+      "error_m": 0.0264
+    }
+  ],
+  "grid_sha256": "ec5b30c8951bf2cb8d4e3c682cce7cb4a08f5a3c2212cb0d48caf2eb6c5dfb87"
+}

@@ -49,8 +49,11 @@ var forward_frame := Basis.IDENTITY
 var long_gun := true
 var moving := {}
 
+static func pose_id(id: String) -> String:
+	return ItemDB.weapon(id).get("pose", id)
+
 static func has_weapon(id: String) -> bool:
-	return id == "rifle_m4_carbine" or Weapons.POSES.has(id)
+	return id == "rifle_m4_carbine" or Weapons.POSES.has(pose_id(id))
 
 static func has_part(id: String) -> bool:
 	return Parts.POSES.has(id) or FACTORY.has(id) or FORE_END.has(id) or id == "part_bipod"
@@ -62,7 +65,7 @@ static func library_pose(id: String, side: int, from_clip := false) -> Pose:
 	if _library.has(key):
 		return _library[key]
 	var row: Array
-	var profile: String = FACTORY.get(id, id)
+	var profile: String = FACTORY.get(id, pose_id(id))
 	if profile == "rifle_m4_carbine":
 		row = Pose.m4_row(side, M4.POSES.support if side == 0 else M4.POSES.right)
 	elif Weapons.POSES.has(profile):

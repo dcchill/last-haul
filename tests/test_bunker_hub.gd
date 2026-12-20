@@ -15,6 +15,17 @@ func test_services_and_safe_player() -> void:
 	Game.settings["start_third_person"] = true
 	var hub = await _open()
 	Game.settings["start_third_person"] = previous_perspective
+	var batches: Vector2i = hub.bunker.get_meta("finish_batches",Vector2i.ZERO)
+	t.check(batches.x > batches.y and batches.y > 0, "static fittings grouped before joining the world")
+	var finishes := {}
+	var count := 0
+	for part: MeshInstance3D in hub.bunker.find_children("*","MeshInstance3D",true,false):
+		if part.mesh and part.get_surface_override_material_count() and part.get_active_material(0) is ShaderMaterial:
+			var level = part.get_instance_shader_parameter("floor_y")
+			if level != null:
+				finishes[float(level)] = true
+				count += 1
+	t.check(count < 4096 and finishes.has(0.0) and finishes.has(4.0), "both levels retain finishes within shader instance budget")
 	t.check(hub.player.safe_mode, "production bunker opts into safe mode")
 	t.check(not hub.player.view.third_person and hub.player.camera.current, "bunker starts in first person")
 	t.eq(hub.shopkeepers.size(), 8, "eight existing unarmed character models")

@@ -44,6 +44,12 @@ static func _m4_furniture(folder: String, part: String) -> bool:
 
 ## The weapon as this stack is built: its receiver plus a module for each fitted part.
 static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
+	var model := _unpainted_stack(s, allow_hd)
+	if s.finish != "":
+		preload("res://scripts/gunsmith/paint.gd").apply(model,s.finish)
+	return model
+
+static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	var w: Dictionary = s.def().get("weapon", {})
 	if not w.has("slots"):
 		return build(String(w.get("model", "")), false, allow_hd)
@@ -60,6 +66,7 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	root.set_meta("grip_defaults",sockets)
 	var use := [[base, "receiver", Vector3.ZERO, set_name]]
 	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
+	var layout := WeaponParts.Rails.resolve(s.id,s.parts,s.rail_positions)
 	var m4 := s.id == "rifle_m4_carbine"
 	if m4:
 		# This receiver's rail crests are at Y = 0.037435 in model space.
@@ -83,15 +90,19 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		var fitted := WeaponParts.part_of(s.parts[slot])
 		var part: String = fitted.model
 		# A part borrowed from another family (AR-15 optics on a Galil) keeps its own model.
-		var folder := String(fitted.get("set", set_name))
+		var family := set_name if set_name == w.platform else String(fitted.platform)
+		var folder := String(fitted.get("set", family))
 		if _module(folder, part).is_empty():
 			folder = String(fitted.platform)
 		var meta := _module(folder, part)
 		if meta.is_empty():
 			continue
-		var seat := _seat(meta, mounts, slot)
-		_record_mount(root, slot, meta, seat, Transform3D(_turn(meta, seat).basis, seat + _side_to_weapon(meta.origin)))
-		use.append([meta, part, seat, folder, s.parts[slot].finish])
+		if slot in layout.missing:
+			continue
+		var seat := _placed(root,slot,layout,meta,mounts)
+		var rotation := _turn(meta,seat,slot)
+		_record_mount(root, slot, meta, seat, Transform3D(rotation.basis, seat + rotation.basis * _side_to_weapon(meta.origin)))
+		use.append([meta, part, seat, folder, s.parts[slot].finish, slot])
 		mounts.merge(meta.mounts, true)
 		var extra: Dictionary = meta.get("companion", {})
 		if not extra.is_empty() and mounts.has(extra.mount):
@@ -115,6 +126,13 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		holders[part].name = part
 		root.add_child(holders[part])
 	var moving := {"Magazine": "Mag", "ChargingHandle": "Action", "Trigger": "Trigger"}
+	if set_name == "fmg9":
+		for joint in ["FoldingStock", "FoldingGrip"]:
+			var pivot := Node3D.new()
+			pivot.name = joint
+			root.add_child(pivot)
+			holders[joint] = pivot
+			moving[joint] = joint
 	var marks := {}
 	# The imported scene uses the same module origins and node names as the shared kit.
 	var m4_art: Node
@@ -132,7 +150,9 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + "_ace.glb").instantiate()
 		else:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + ".glb").instantiate()
-		var at: Vector3 = u[2] + _side_to_weapon(u[0].origin)
+		var slot_key := String(u[5]) if u.size()>5 else ""
+		var turn := _turn(u[0],u[2],slot_key)
+		var at: Vector3 = u[2] + turn.basis * _side_to_weapon(u[0].origin)
 		var is_optic: bool = String(u[1]).begins_with("scope_") or bool(u[0].get("optic", false)) \
 				or (s.parts.has("optic") and u[1] == WeaponParts.part_of(s.parts.optic).model)
 		if is_optic and not holders.has("Optic"):
@@ -143,7 +163,6 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 				holders["Optic"].set_meta("lens_radius", float(u[0].lens_radius))
 			root.add_child(holders["Optic"])
 		var whole: bool = u[0].nodes is String
-		var turn := _turn(u[0], u[2])
 		for src in _sources(scene, u[0].nodes):
 			var node_name := String(src.name)
 			if not whole and node_name in hidden:
@@ -154,6 +173,8 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 				holder.position = at + xf.origin
 			var m := MeshInstance3D.new()
 			m.name = "Mesh"
+			if u.size() > 5:
+				m.set_meta("slot",u[5])
 			m.mesh = src.mesh
 			m.transform = Transform3D(xf.basis, at + xf.origin - holder.position)
 			if m4 and u[1] == "carry_handle":
@@ -172,7 +193,7 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 				lens.position = _side_to_weapon(u[0].markers[k])
 				holders["Optic"].add_child(lens)
 			else:
-				marks[k] = _side_to_weapon(u[0].markers[k]) + u[2]
+				marks[k] = turn.basis * _side_to_weapon(u[0].markers[k]) + u[2]
 	if m4_art:
 		m4_art.free()
 	for k in marks:
@@ -283,6 +304,7 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 			sockets[key] = marker.transform
 	root.set_meta("grip_defaults",sockets)
 	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()
+	var layout := WeaponParts.Rails.resolve(s.id,s.parts,s.rail_positions)
 	var groups: Dictionary = WeaponStats.host("%s/%s" % [set_name, set_name]).get("groups", {})
 	var hidden := {}
 	# Factory furniture is a part of its own: an empty slot shows nothing, not the host's mesh.
@@ -299,17 +321,28 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 			hidden[slot] = true
 		for group in meta.get("hides", []) + part.get("hides", []):
 			hidden[group] = true
-		if not meta.get("absolute", false) and not mounts.has(slot):
+		if slot in layout.missing:
+			continue
+		if slot != "magazine" and not meta.get("absolute", false) and not mounts.has(slot) and not layout.seats.has(slot):
 			continue
 		if slot == "muzzle" and meta.get("seat", "") != "" and mounts.has(meta.seat):
 			hidden["muzzle"] = true
-		var at := _seat(meta, mounts, slot)
+		var at := _placed(root,slot,layout,meta,mounts)
 		var node := build_part(folder, String(part.model), part.get("hides", []), s.parts[slot].finish)
+		if slot == "magazine":
+			# The AK carries its standard magazine in the host scene. Reuse
+			# the animated socket for the replacement in both AK exteriors.
+			var mag := root.get_node("Mag") as Node3D
+			for child in mag.get_children():
+				child.free()
+			mag.add_child(node)
+			continue
 		node.name = "Optic" if slot == "optic" else "Part_" + String(slot)
 		# Some supplied meshes use a different pivot on the narrower modular body.
 		# Keep the loose preview and the cached mesh shared between both builds.
 		var placement: Dictionary = meta.get("placements", {}).get(host_art, meta)
-		node.transform = Transform3D(_turn(meta, at).basis, at + _side_to_weapon(placement.get("origin", [0, 0, 0])))
+		var rotation := _turn(meta,at,slot).basis
+		node.transform = Transform3D(rotation, at + rotation * _side_to_weapon(placement.get("origin", [0, 0, 0])))
 		if placement.has("width_scale"):
 			node.scale.x = placement.width_scale
 		_record_mount(root, slot, meta, at, node.transform)
@@ -326,7 +359,7 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 				mk = Marker3D.new()
 				mk.name = k
 				parent.add_child(mk)
-			mk.position = _side_to_weapon(marks[k]) + (Vector3.ZERO if parent == node else at)
+			mk.position = _side_to_weapon(marks[k]) if parent == node else at + rotation * _side_to_weapon(marks[k])
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var group = mi.get_meta("group", "")
 		if (hidden.has(group) and groups.has(group)) or (s.parts.has("optic") and group == "iron_sight"):
@@ -364,24 +397,29 @@ static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
 	var meta := _module(part["set"], part.model)
 	var extra := build_part(part["set"], part.model, [], item.finish)
 	extra.name = "Part_magnifier"
-	var front := 0.0
-	for mesh: MeshInstance3D in optic.find_children("*", "MeshInstance3D", true, false):
-		var box: AABB = _relative_xf(mesh, optic) * mesh.get_aabb()
-		front = minf(front, box.position.z)
+	var pair: Array = WeaponParts.Rails.PAIR.get(s.parts.optic.id,[])
+	if pair.is_empty():
+		extra.free()
+		return
 	var lens := Marker3D.new()
 	lens.name = "ScopeLens"
 	lens.position = _side_to_weapon(meta.markers.ScopeLens)
 	extra.add_child(lens)
 	extra.set_meta("lens_radius", float(meta.lens_radius))
-	# Centre the combined silhouette on the existing preview pivot.
-	var ratio := (sight.position.y - optic.position.y) / lens.position.y
-	var shift := (float(meta.bounds[1][0]) - float(meta.bounds[0][0])) * 0.5 * ratio
-	optic.position.z += shift
-	sight.position.z += shift
-	extra.position = optic.position
-	extra.position.z += front + float(meta.bounds[0][0]) * ratio - 0.001
-	extra.scale = Vector3.ONE * ratio
+	extra.scale = Vector3.ONE * float(pair[1])
+	extra.position = optic.position + Vector3.BACK * float(pair[0])*0.001
+	extra.position.y = sight.position.y - lens.position.y * extra.scale.y
 	root.add_child(extra)
+	sight.position = extra.transform * lens.position + Vector3.BACK * 0.011
+
+static func _placed(root: Node3D, slot: String, layout: Dictionary, meta: Dictionary, mounts: Dictionary) -> Vector3:
+	if not layout.seats.has(slot):
+		return _seat(meta,mounts,slot)
+	var row: Dictionary = layout.seats[slot]
+	if slot == "optic":
+		# Keep the shoulder at its default depth while the glass travels.
+		root.set_meta("sight_travel",float(row.key[1])*WeaponParts.Rails.STEP*0.001)
+	return row.seat
 
 ## Where a module goes: at its own place on the host, or on the mount for its slot. A muzzle device
 ## screws on where the host's own one starts, if the host says where that is.
@@ -393,9 +431,15 @@ static func _seat(meta: Dictionary, mounts: Dictionary, slot: String) -> Vector3
 		key = slot
 	return _side_to_weapon(mounts[key]) if mounts.has(key) else Vector3.ZERO
 
-## Side accessories are authored for a right-hand rail and turned over for a left-hand one.
-static func _turn(meta: Dictionary, at: Vector3) -> Transform3D:
-	if meta.get("mirror_side", false) and at.x < 0.0:
+## Positive and negative lateral sockets face opposite ways. The P9
+## accessory socket is below the barrel and faces down.
+static func _turn(meta: Dictionary, at: Vector3, slot := "") -> Transform3D:
+	if slot != "side" or meta.get("absolute",false):
+		return Transform3D.IDENTITY
+	var from_right := bool(meta.get("mirror_side",false))
+	if is_zero_approx(at.x):
+		return Transform3D(Basis(Vector3.BACK,-PI*0.5 if from_right else PI*0.5),Vector3.ZERO)
+	if (at.x < 0) == from_right:
 		return Transform3D(Basis(Vector3.BACK, PI), Vector3.ZERO)
 	return Transform3D.IDENTITY
 

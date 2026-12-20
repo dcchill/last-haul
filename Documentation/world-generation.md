@@ -1,5 +1,7 @@
 # MedTac campus authoring and gameplay
 
+Historical MedTac notes. The current [map registry](../scripts/raid/raid.gd) defines playable and frozen maps. Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 The normal Medtac Quarantine District raid uses one fixed **350 ? 350 m campus**, layout **19381**. There are four principal enterable buildings and 63 named rooms. Architecture and major cover do not change between raids. The old Labs map remains an isolated regression fixture; the two retired district scenes are not approved deployment layouts.
 
 ## Buildings and circulation

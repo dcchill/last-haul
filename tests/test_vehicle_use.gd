@@ -70,6 +70,16 @@ func test_model_parts() -> void:
 	t.check(y.car.model._steering != null, "model has the steering wheel")
 	var wheels := y.car.drive.wheels
 	t.check(wheels[0].visual.position.x < 0.0 and wheels[0].visual.position.z < 0.0, "front left is front left")
+	for id: String in spec.windows:
+		t.check(y.car.model.opening_node(id).is_ancestor_of(y.car.model.window_node(id)), "glass travels with %s" % id)
+	var drive := y.car.drive
+	drive.steer_angle = 0.2
+	drive._present(0.05, 4.0)
+	y.car.model._process(0.05)
+	t.check(absf(wheels[0].visual.basis.x.z) > 0.1 and absf(wheels[2].visual.basis.x.z) < 0.01, "only front wheels steer")
+	t.check(absf(wheels[2].visual.basis.y.z) > 0.1, "rear wheel rolls")
+	t.check(not y.car.model._steering.basis.is_equal_approx(Basis.IDENTITY), "steering wheel turns")
+	drive.steer_angle = 0.0
 	# Opening each part moves it away from the car, never into it.
 	for id: String in ["door_fl", "door_fr", "door_rl", "door_rr", "hood", "tailgate"]:
 		var node := y.car.model.opening_node(id)

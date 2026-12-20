@@ -138,6 +138,11 @@ func _rebuild() -> void:
 		"storage": title = "BUNKER STORAGE"
 		"container": title = "CONTAINER"
 		"text": title = String(_extra.get("title", ""))
+	if kind == "text" and title == "Gunsmith":
+		var bench := preload("res://scripts/gunsmith/panel.gd").new()
+		bench.setup(world.pieces.get(_extra.text), close)
+		dim.add_child(bench)
+		return
 	if kind == "text":
 		min_size = Vector2(1080,574) if title=="Garage" else Vector2(520,220)
 	elif kind == "manage":
@@ -154,7 +159,15 @@ func _rebuild() -> void:
 		box.get_node("Title").add_theme_font_size_override("font_size",26)
 	match kind:
 		"catalog": _catalog(box)
-		"manage": _manage(box)
+		"manage":
+			var scroll := ScrollContainer.new()
+			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			scroll.size_flags_vertical = SIZE_EXPAND_FILL
+			box.add_child(scroll)
+			var detail := VBoxContainer.new()
+			detail.size_flags_horizontal = SIZE_EXPAND_FILL
+			scroll.add_child(detail)
+			_manage(detail)
 		"storage": _storage(box)
 		"container": _container(box)
 		"text":
@@ -237,6 +250,21 @@ func _manage(box: VBoxContainer) -> void:
 	box.add_child(UITheme.label("%s%s" % [String(def.name), (" - " + vname) if vname != "" else ""], 20, UITheme.ACCENT))
 	var phase := String(inst.phase)
 	var up: Dictionary = inst.upgrade
+	if def.get("desc","") != "" and (phase != "completed" or not def.has("commission")):
+		box.add_child(UITheme.wrapped(def.desc,UITheme.DIM,510))
+	for cap in def.get("capabilities",[]):
+		if cap.type == "gunsmith" and phase == "completed":
+			var services := ["Assembly"]
+			if cap.tier >= 2:
+				services.append("Range")
+			if cap.tier >= 3:
+				services.append("Finishes and batch work")
+			box.add_child(UITheme.wrapped(" · ".join(services)+"   /   %d%% parts fee" % cap.fee,UITheme.DIM,510))
+		elif cap.type != "gunsmith" and BuildCaps.TYPES.has(cap.type):
+			box.add_child(UITheme.wrapped(BuildCaps.TYPES[cap.type],UITheme.DIM,510))
+	if not up.is_empty():
+		var next := BuildDefs.buildable(up.target)
+		box.add_child(UITheme.wrapped("Upgrade   /   "+next.name+"\n"+next.get("desc",""),UITheme.ACCENT,510))
 	var line := ""
 	match phase:
 		"under_construction":
@@ -245,11 +273,11 @@ func _manage(box: VBoxContainer) -> void:
 		"ready_to_finalize":
 			line = "Construction is finished. Finalize to use it."
 		"completed":
-			line = "In use."
+			line = "Complete"
 			if not up.is_empty():
 				var pu := service.progress(up)
-				line = "Upgrade in progress: %s left." % BuildDefs.duration_text(pu.remaining) if not pu.ready else "Upgrade finished. Finalize it."
-	var remaining := UITheme.label(line,15)
+				line = "Upgrade in progress · current facilities remain available · %s left." % BuildDefs.duration_text(pu.remaining) if not pu.ready else "Upgrade finished. Finalize it."
+	var remaining := UITheme.wrapped(line,UITheme.TEXT,510)
 	box.add_child(remaining)
 	if phase=="under_construction" or not up.is_empty():
 		var bar := ProgressBar.new()
@@ -291,10 +319,18 @@ func _manage(box: VBoxContainer) -> void:
 		if BuildDefs.is_storage(def) and service.st().containers.has(String(inst.container)):
 			actions.add_child(UITheme.button("Open storage", func(): open_container(manage_id), 200))
 		for opt: Dictionary in service.upgrade_options(manage_id):
-			actions.add_child(UITheme.button("%s (%s)" % [String(opt.name), BuildDefs.cost_text(opt.cost)], func():
+			var target := BuildDefs.buildable(opt.target)
+			var check := service.upgrade_check(manage_id,opt.id)
+			var column := VBoxContainer.new()
+			actions.add_child(column)
+			var upgrade := UITheme.button("%s · %s" % [opt.name,BuildDefs.duration_text(opt.duration)], func():
 				var r := service.begin_upgrade(manage_id, String(opt.id))
 				say("Upgrade started." if r.ok else String(r.reason))
-				_rebuild(), 380))
+				_rebuild(), 380)
+			column.add_child(upgrade)
+			column.add_child(UITheme.wrapped(BuildDefs.cost_text(opt.cost)+"\n"+str(target.get("desc","")),UITheme.DIM,380))
+			if not check.ok:
+				column.add_child(UITheme.wrapped(check.reason,UITheme.WARN,380))
 		var blockers := service.dismantle_blockers(manage_id)
 		var d := UITheme.button("Dismantle (materials returned)", func():
 			var r := service.dismantle(manage_id)

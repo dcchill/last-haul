@@ -47,6 +47,70 @@ func test_hangar_buy_deploy_and_fly_home() -> void:
 	t.check(AircraftHangar.refuel(Profile, uid).ok, "refuelled")
 	t.check(Profile.currency < cash, "refuel paid")
 
+func test_hangar_transport() -> void:
+	_profile()
+	var uid := String(AircraftHangar.buy(Profile, "kestrel").uid)
+	var rec := AircraftHangar.record(Profile, uid)
+	rec.data.state.stores.left.rounds = 73
+	rec.data.state.stores.right.rounds = 3
+	var before := Profile.currency
+	t.check(AircraftHangar.refit(Profile, uid, "transport").ok, "fit benches")
+	t.eq(Profile.currency, before - 250, "crew charges one refit")
+	t.check(rec.data.state.stores.is_empty(), "weapons removed")
+	t.check(not AircraftHangar.rearm(Profile, uid).ok, "dealer cannot sell belts for a transport")
+	t.check(not AircraftHangar.refit(Profile, uid, "transport").ok, "no duplicate refit")
+	AircraftHangar.select(Profile, uid)
+	AircraftHangar.deploy(Profile)
+	t.check(not AircraftHangar.refit(Profile, uid, "mixed").ok, "no swaps during deployment")
+	var a := Aircraft.create("kestrel")
+	a.from_dict(rec.data)
+	t.eq(a.seat_ids().size(), 6, "transport survives deployment")
+	var flown := {"uid": uid, "type": "kestrel", "data": a.to_dict()}
+	a.free()
+	AircraftHangar.settle(Profile, {"outcome": "extracted", "aircraft": {"flown_out": flown}})
+	t.check(Profile.save() and Profile.load_save(), "save transport and hangar kit")
+	t.check(AircraftHangar.refit(Profile, uid, "mixed").ok, "refit after extraction")
+	rec = AircraftHangar.record(Profile, uid)
+	t.eq(rec.data.state.stores.left.rounds, 73, "exact remaining gun rounds restored")
+	t.eq(rec.data.state.stores.right.rounds, 3, "exact remaining rockets restored")
+
+func test_hangar_rearm() -> void:
+	_profile()
+	var uid := String(AircraftHangar.buy(Profile, "kestrel").uid)
+	var rec := AircraftHangar.record(Profile, uid)
+	var cash := Profile.currency
+	t.check(not AircraftHangar.rearm(Profile, uid).ok, "full pod rejects a purchase")
+	rec.data.state.stores.left.rounds = 400
+	rec.data.state.stores.right.rounds = 2
+	var plan := AircraftHangar.rearm_plan(Profile, uid)
+	t.eq(plan.loaded, 400, "old saves keep their actual rounds")
+	t.eq(plan.cost, 1800, "a four-second belt costs 1,800 scrip")
+	t.eq(rec.data.state.stores.left.rounds, 400, "preview leaves the pod alone")
+	t.eq(Profile.currency, cash, "no charge for a preview or full gun")
+	Profile.currency = 1799
+	t.check(not AircraftHangar.rearm(Profile, uid).ok, "cannot buy on credit")
+	t.eq(Profile.currency, 1799, "failed purchase costs nothing")
+	Profile.currency = cash
+	t.check(AircraftHangar.rearm(Profile, uid).ok, "dealer delivers to aircraft")
+	t.eq(rec.data.state.stores.left.rounds, 600, "one belt adds 200 rounds")
+	t.eq(rec.data.state.stores.right.rounds, 2, "rockets unchanged")
+	t.eq(Profile.currency, cash - 1800, "paid once")
+	rec.data.state.stores.left.rounds = 797
+	t.eq(AircraftHangar.rearm(Profile, uid).cost, 27, "charge only for the three rounds that fit")
+	t.eq(rec.data.state.stores.left.rounds, 800, "no overfill")
+	var st := AircraftState.new(AircraftDB.get_def("kestrel"), "kestrel")
+	st.apply_loadout("guns")
+	rec.data.state = st.to_dict()
+	Profile.deployed_aircraft = uid
+	t.check(not AircraftHangar.rearm(Profile, uid).ok, "no deliveries to deployed aircraft")
+	Profile.deployed_aircraft = ""
+	rec.status = AircraftHangar.FIELD
+	t.check(not AircraftHangar.rearm(Profile, uid).ok, "field recovery required before rearming")
+	rec.status = AircraftHangar.STORED
+	t.check(AircraftHangar.rearm(Profile, uid).ok, "rearm twin guns")
+	t.eq(rec.data.state.stores.left.rounds, 100, "half the belt on the left")
+	t.eq(rec.data.state.stores.right.rounds, 100, "half the belt on the right")
+
 func test_hangar_unplaced_deploy_refunds_fee() -> void:
 	_profile()
 	var uid := String(AircraftHangar.buy(Profile, "kestrel").uid)
@@ -59,7 +123,10 @@ func test_hangar_unplaced_deploy_refunds_fee() -> void:
 
 func test_hangar_abandon_recover_and_lose() -> void:
 	_profile()
-	var uid := String(AircraftHangar.buy(Profile, "kestrel").uid)
+	# Field theft is seeded by both the aircraft UID and raid number.
+	var purchase := AircraftHangar.buy(Profile, "kestrel")
+	var uid := "air-recovery-test"
+	AircraftHangar.record(Profile, purchase.uid).uid = uid
 	AircraftHangar.select(Profile, uid)
 	AircraftHangar.deploy(Profile)
 	var data: Dictionary = AircraftHangar.record(Profile, uid).data.duplicate(true)

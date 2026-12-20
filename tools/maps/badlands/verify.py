@@ -3,7 +3,8 @@ from collections import Counter
 import numpy as np
 import json,gzip,hashlib,re,struct
 import io
-from survey import PLAY,SKY,shp
+from survey import PLAY,SKY,shp,GRID,EAST,NORTH,REPORT,dem
+from build import perimeter,SPECIES
 from rooms import design_rooms, cutouts
 from grounds import exclusions, stop_scene
 from layout import rect, STOPS
@@ -21,7 +22,15 @@ def flag(f):
     return f.read(1)[0]
 counts=Counter()
 area=[0.,0.]
-shared=[set(),set()]
+assert [EAST,NORTH]==meta["origin_utm11n"]
+survey=json.loads((REPORT/"survey.json").read_text())
+assert dem.sha256_file(GRID)==survey["grid_sha256"]
+source=np.load(GRID)["elevation"]
+for control in survey["controls"]:
+    assert abs(float(source[750+control["z"]//8,750+control["x"]//8])-control["raw_m"])<1
+edge=set(map(tuple,perimeter(PLAY,6).astype("f")))
+shared=[{},{}]
+untouched=0
 with gzip.open(data,'rb') as f:
     while (k:=flag(f)):
         x,z=struct.unpack('<ii',f.read(8))
@@ -43,18 +52,26 @@ with gzip.open(data,'rb') as f:
         assert projected.min()>0
         area[k-1]+=projected.sum()
         counts['play_triangles' if k==1 else 'sky_triangles']+=len(idx)
-        # Only boundary vertices can be shared.
-        rem=(points[:,[0,2]]%8!=0).any(axis=1)
-        shared[k-1].update(tuple(v) for v in points[rem])
+        # Check *all* expected seam samples including regular-grid points.
+        # Compare the packed normals, heights and vertex material weights.
+        for i,(u,v) in enumerate(points[:,[0,2]]):
+            if (u,v) in edge:
+                packed = (points[i].tobytes(),normals[i].tobytes(),rgba[i].tobytes())
+                assert shared[k-1].setdefault((u,v),packed)==packed
+        if k==2:
+            grid=points[(points[:,[0,2]]%8==0).all(axis=1)]
+            cols,rows=(grid[:,[0,2]]/8).astype(int).T+750
+            assert np.max(np.abs(grid[:,1]+meta["datum"]-source[rows,cols]),initial=0)<.002
+            untouched += len(grid)
     for key in ['play_triangles','sky_triangles']:assert counts[key]==meta['counts'][key]
     assert abs(PLAY.area-area[0])<1 and abs(SKY.area-sum(area))<SKY.length*.0005
-    assert len(shared[0]&shared[1])>3000
+    assert shared[0].keys()==edge and shared[0]==shared[1] and untouched>0
     while (k:=flag(f)):
         a=raw(f,'f').reshape(-1,3)
         b=raw(f,'f').reshape(-1,3)
         assert len(a)==len(b) and len(a)%3==0 and np.isfinite(a).all()
         counts['solid_building_triangles' if k==1 else 'skyline_triangles']+=len(a)//3
-    labels=['mesquite','creosote','bursage','yucca','stone','galleta']
+    labels=SPECIES
     while (k:=flag(f)):
         a=raw(f,'f').reshape(-1,12)
         assert np.isfinite(a).all() and shp.contains_xy(PLAY,a[:,3],a[:,11]).all()
@@ -107,23 +124,48 @@ for i,(name,x,z) in enumerate(STOPS):
 assert len(outdoor)==len(shp.STRtree(outdoor).query(outdoor,predicate="intersects")[0])
 counts["forecourt_and_roadside_solids"]=len(outdoor)
 assert len(meta["strips"])==1
-assert .75<1-len(plan["units"])/meta["counts"]["original_buildings"]<.85
+# Retain every playable destination while reducing vacant land. No real
+# building count exists on the new DEM-only source.
+assert PLAY.area<30_670_449 and len(plan["exits"])==4
+assert len({row[0] for row in plan["exits"]})==4
+strip=shp.LineString(np.array(meta["strips"][0][:4]).reshape(2,2))
+assert strip.length==1980 and strip.buffer(65).disjoint(cover)
+for key,name,x,y,z,vehicle in plan["exits"]:
+    station=shp.Point(x,z)
+    assert PLAY.contains(station) and station.distance(PLAY.boundary)>23
+    assert station.distance(cover)>5
+# New solid shoulders must leave the navigation mesh and air corridor clear.
+lanes = shp.union_all(shp.polygons(vertices[faces][:,:,[0,2]]))
+shp.prepare(lanes)
+for x,y,z,w,d,h,a,solid in plan["verges"]["tors"]:
+    stone = rect(x,z,w,d,a)
+    assert PLAY.contains(stone) if solid else stone.disjoint(PLAY)
+    assert not lanes.intersects(stone) and stone.distance(strip)>95
+    counts["solid_outcrops" if solid else "scenic_outcrops"]+=1
+for line in plan["verges"]["lines"]:
+    for x,y,z in line:
+        pole = shp.Point(x,z)
+        assert PLAY.contains(pole) and not lanes.intersects(pole.buffer(.5))
+        assert pole.distance(strip)>95
+        counts["poles"]+=1
 for key in ("sites","cover","stops"):
     rows=np.array([row[1:4] for row in plan[key]])
     assert shp.contains_xy(PLAY,rows[:,0],rows[:,2]).all()
 assert plan["metrics"]["peak_grade"]<.12
 checks={'bytes':data.stat().st_size,'sha256':hashlib.sha256(data.read_bytes()).hexdigest(),
         'played_area_m2':round(area[0],2),'backdrop_area_m2':round(area[1],2),
-        'shared_non_grid_vertices':len(shared[0]&shared[1]),'verified_counts':dict(counts),'render':{}}
+        'shared_vertices':len(edge),'unmodified_scenic_samples':untouched,'verified_counts':dict(counts),'render':{}}
 checks["metrics"]=plan["metrics"]
 checks["navigation_faces"]=len(faces)
 checks["stream_cells"]=len(meta["cells"])
 checks["bytes_with_streaming_and_navigation"]=sum(path.stat().st_size for path in [data,cells,nav])
-print(checks["verified_counts"],area,checks["shared_non_grid_vertices"])
+print(checks["verified_counts"],area,checks["shared_vertices"])
 for path in args.render:
     log=path.read_text(encoding="utf-8")
     assert "SCRIPT ERROR" not in log and "ERROR:" not in log
     frames={name:dict(mean_frame_ms=float(ms),draw_calls=int(calls),primitives=int(prim)) for name,ms,calls,prim in re.findall(r'VIEW (\w+) .*? ms ([.\d]+) calls (\d+) triangles (\d+)',log)}
+    for name,a,b,c,d,e in re.findall(r"PROFILE (\w+) p95_ms ([.\d]+) p99_ms ([.\d]+) max_ms ([.\d]+) static_bytes (\d+) vram_bytes (\d+)",log):
+        frames[name].update(p95_ms=float(a),p99_ms=float(b),max_ms=float(c),static_bytes=int(d),vram_bytes=int(e))
     assert frames and path.stem not in checks['render'], path
     checks['render'][path.stem]={'load_ms':int(re.search(r'load_ms (\d+)',log).group(1)),'views':frames}
 if args.report:

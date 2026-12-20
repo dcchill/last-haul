@@ -1,5 +1,7 @@
 # Last Haul Building Studio
 
+Apply the mandatory [architecture and environmental loot standard](../../Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 > Use the Woodlands checkpoint for structural scale, trim, thresholds, lighting, wear and gameplay review of new building exports. See the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md).
 
 Standalone Windows application, using the repository's Godot 4.7.2. Authority: [master specification](../../Documentation/development/LAST_HAUL_BUILDING_STUDIO.md). Resume development from [implementation progress](../../Documentation/development/Building%20Studio/IMPLEMENTATION_PROGRESS.md); consult the [repository audit](../../Documentation/development/Building%20Studio/REPOSITORY_AUDIT.md) before integrating game code.

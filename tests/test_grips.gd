@@ -16,6 +16,8 @@ func _build(id: String, part_id: String) -> ItemStack:
 	for slot in p.get("needs", {}):
 		if not _fit(item, p.needs[slot][0]):
 			return null
+	if p.slot == "under" and id=="rifle_rem700":
+		_fit(item,"part_bolt_chassis_precision")
 	if p.slot == "under" and not "under" in WeaponParts.slots(item):
 		for hg in ItemDB.items:
 			var data: Dictionary = ItemDB.items[hg].get("part", {})
@@ -99,7 +101,7 @@ func test_held_part_origins() -> void:
 		t.check(_fit(galil, part), "Galil " + part)
 	items.append(galil)
 	var ak := ItemStack.create("rifle_ak47")
-	for part in ["part_ak_side_mount","part_red_dot_micro","part_magnifier_3x"]:
+	for part in ["part_ak_railed_cover","part_red_dot_micro","part_magnifier_3x"]:
 		t.check(_fit(ak, part), "AK " + part)
 	items.append(ak)
 	for item: ItemStack in items:
@@ -517,6 +519,15 @@ func test_body_reach() -> void:
 		var long_rail := ItemStack.create("rifle_m16_service")
 		t.check(_fit(long_rail,"part_handguard_slim") and _fit(long_rail,part), "longest forward mount")
 		cases.append(long_rail)
+	# Both ends of travel must remain reachable with the same finger pose.
+	for item in cases.duplicate():
+		var rows := WeaponParts.Rails.choices(item,"under")
+		if rows.size()<2:
+			continue
+		for row in [rows.front(),rows.back()]:
+			var moved := ItemStack.from_dict(item.to_dict())
+			t.eq(WeaponParts.Rails.move(moved,"under",row.key,WeaponParts.signature(moved)),"","reachable stop")
+			cases.append(moved)
 	for item: ItemStack in cases:
 		p.loadout.slots.primary = item
 		w._set_weapon("primary")

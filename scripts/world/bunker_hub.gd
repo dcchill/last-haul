@@ -22,7 +22,6 @@ var build_mode: BuildMode
 var build_ui: BuildUI
 var build_hud: BuildHud
 var build_thumbs: BuildThumbs
-var _labels_hidden := false
 ## The stored vehicles standing in the garage bays, rebuilt by show_garage().
 var garage_vehicles: Array[Vehicle] = []
 var _visiting: Node
@@ -59,7 +58,7 @@ func _init() -> void:
 func _ready() -> void:
 	if Profile.flags.has(Coop.Escrow.KEY):
 		Coop.Escrow.deliver(Profile,"",{},false)
-	bunker = BUNKER.instantiate()
+	bunker = preload("res://scripts/world/bunker_finishes.gd").instantiate(BUNKER)
 	add_child(bunker)
 	player = Player.new()
 	player.start_in_first_person = true
@@ -79,10 +78,10 @@ func _ready() -> void:
 			model.look_at(customer.global_position)
 			model.relax()
 			shopkeepers.append(model)
-	_target("quarters", "Quarters: stash and survivor", bunker.get_node("Markers/StartingPlayerRoom").position)
-	_target("operations", "Plan expedition", bunker.get_node("Markers/ExpeditionSelectionInteraction").position)
-	_target("surface", "Surface exit: plan expedition", bunker.get_node("Markers/SurfaceExitInteraction").position)
-	var desk := _target("garage", "Garage: your vehicles", bunker.get_node("Markers/GarageDesk").position)
+	_target("quarters", "Open quarters · Stash and survivor", bunker.get_node("Markers/StartingPlayerRoom").position)
+	_target("operations", "Plan deployment", bunker.get_node("Markers/ExpeditionSelectionInteraction").position)
+	_target("surface", "Plan deployment · Surface", bunker.get_node("Markers/SurfaceExitInteraction").position)
+	var desk := _target("garage", "Access garage", bunker.get_node("Markers/GarageDesk").position)
 	desk.activate = open_garage
 	show_garage()
 	var layer := CanvasLayer.new()
@@ -243,16 +242,9 @@ func _process(dt: float) -> void:
 		build_hud.visible = build_mode.active and not player.ui_open
 	var building: bool = build_mode != null and build_mode.active and not player.ui_open
 	hint.visible = (not player.ui_open and not building) or save_error != ""
-	var hide_labels := building or player.spatial_inventory
-	if hide_labels != _labels_hidden:
-		_labels_hidden = hide_labels
-		for t in targets.values():
-			(t as Node3D).visible = not hide_labels
-	var binding := preload("res://scripts/field_os/store.gd")
-	var key := OS.get_keycode_string(Profile.tablet.prefs.keys.get("inventory",binding.BINDINGS.inventory))
-	hint.text = "BUNKER   /   %s     [%s] Inventory    [Esc] Menu" % [UITheme.money(Profile.currency),key]
+	hint.text = "BUNKER   /   %s     [%s] Inventory    [%s] Build    [Esc] Menu" % [UITheme.money(Profile.currency),Game.key_hint("inventory"),Game.key_hint("build_toggle")]
 	if player.focus_prompt!="" and not player.world_prompt:
-		hint.text = "[F]   "+player.focus_prompt.trim_prefix("[F] ")
+		hint.text = player.interaction_text()
 	if save_error != "":
 		hint.text = save_error
 	if player.position.y < -10.0:
@@ -264,6 +256,9 @@ func _input(event: InputEvent) -> void:
 		return
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit or focus is TextEdit:
+		if event.is_action_pressed("pause"):
+			focus.release_focus()
+			get_viewport().set_input_as_handled()
 		return
 	if build_ui != null:
 		if build_ui.is_open():

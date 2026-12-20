@@ -190,7 +190,7 @@ static func settle_between_raids(s: ItemStack) -> void:
 ## One short status for the weapon panel. Empty when there's nothing to report.
 static func status(s: ItemStack) -> String:
 	if s.jam != "":
-		return "%s [R]" % String(stoppage(s.jam).get("label", "Jammed")).to_upper()
+		return "%s [%s]" % [String(stoppage(s.jam).get("label", "Jammed")).to_upper(),Game.key_hint("reload")]
 	var p := ThermalDB.weapon_profile(s.id)
 	if p.is_empty():
 		return ""

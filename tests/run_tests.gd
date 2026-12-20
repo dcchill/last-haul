@@ -13,6 +13,7 @@ func _ready() -> void:
 	Profile.save_path = "user://test_profile_%d.json" % OS.get_process_id()
 	var suites: Array = [
 		preload("res://tests/test_badlands_encounters.gd").new(),
+		preload("res://tests/test_architecture.gd").new(),
 		preload("res://tests/test_grips.gd").new(),
 		preload("res://tests/test_third_person.gd").new(),
 		preload("res://tests/test_redline.gd").new(),
@@ -51,6 +52,8 @@ func _ready() -> void:
 			var n: String = m.name
 			if n.begins_with("test_") and (methods.is_empty() or Array(methods).any(func(w): return n.contains(w))):
 				_current = "%s.%s" % [suite.get_script().resource_path.get_file().get_basename(), n]
+				if OS.get_environment("LH_TEST_TRACE") == "1":
+					print("RUN ",_current)
 				await suite.call(n)
 	Profile.delete_save()
 	print("\n%d checks, %d failures" % [_checks, _failures])

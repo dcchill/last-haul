@@ -1,5 +1,7 @@
 # Standalone Web 3D Scene Designer & Object Placer
 
+Apply the mandatory [architecture and environmental loot standard](../../Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 A separate, standalone HTML5 / JavaScript 3D scene editor built with Three.js. It allows developers to visually design levels by placing props, nature, buildings, vehicles, characters (NPCs, enemies, animals), and interactive triggers (locked doors, script triggers, extractions, containers), and export them directly as native Godot 4.x `.tscn` scenes.
 
 ## Features

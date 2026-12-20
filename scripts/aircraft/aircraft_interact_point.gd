@@ -27,9 +27,12 @@ func setup(a: Aircraft, spec: Dictionary) -> void:
 	_area = Interactables.box_area(self, AircraftDB.vec(spec.size))
 
 func refresh() -> void:
-	# A weapon mount with nothing on it offers nothing.
-	var on := not (kind == "pylon" and not aircraft.state.stores.has(pylon))
-	_area.collision_layer = 1 << 4 if on and not aircraft.has_meta("operation") else 0
+	_area.collision_layer = 1 << 4 if _fitted() and not aircraft.has_meta("operation") else 0
+
+func _fitted() -> bool:
+	if kind == "seat":
+		return not aircraft.seat(seat_id).is_empty()
+	return kind != "pylon" or aircraft.state.stores.has(pylon)
 
 func _ground_blocker() -> String:
 	if aircraft.wrecked:
@@ -38,6 +41,8 @@ func _ground_blocker() -> String:
 	return why
 
 func get_prompt(p: Player) -> String:
+	if not _fitted():
+		return ""
 	if not aircraft.get_meta("guest_access",true):
 		return "Owner permission required"
 	if p.aircraft != null or p.vehicle != null:
@@ -105,7 +110,7 @@ func on_hold_start(p: Player) -> void:
 			Sfx.play_at("mag_in" if kind == "pylon" else "impact_metal", global_position, -8.0, 20.0)
 
 func interact(p: Player) -> void:
-	if p.aircraft != null or p.vehicle != null:
+	if not _fitted() or p.aircraft != null or p.vehicle != null:
 		return
 	if aircraft.wrecked:
 		if kind in ["cargo", "service", "seat"] and Game.raid != null and Game.raid.inventory_ui != null:

@@ -1,4 +1,6 @@
 # Last Haul — Building Studio
+
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
 ## Master implementation specification for Codex
 
 ## 1. Mission

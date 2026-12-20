@@ -2104,6 +2104,13 @@ script = ExtResource("8_c0x31")
 kind = "hospital_bed"
 remat = "abandoned"
 
+[node name="PrivacyCurtainFixed" type="Node3D" parent="Rooms/Isolation" unique_id=415576748]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.971, 0, -3.216)
+script = ExtResource("8_c0x31")
+kind = "privacy_curtain"
+solid = false
+remat = "abandoned"
+
 [node name="BiohazardBin1" type="Node3D" parent="Rooms/Isolation" unique_id=1235145619]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.3601437, 0, -1.90432)
 script = ExtResource("8_c0x31")

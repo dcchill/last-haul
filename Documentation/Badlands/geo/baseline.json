@@ -1,0 +1,120 @@
+{
+  "bytes": 15817930,
+  "sha256": "3da3586945a89a3458c0e80c34ab17fdc0cadb53dc70a8381362b6fe54caa7c7",
+  "played_area_m2": 30670448.49,
+  "backdrop_area_m2": 87677659.48,
+  "shared_non_grid_vertices": 3741,
+  "verified_counts": {
+    "sky_triangles": 80651,
+    "play_triangles": 959865,
+    "skyline_triangles": 13860,
+    "solid_building_triangles": 8928,
+    "mesquite": 1986,
+    "stone": 107498,
+    "galleta": 249192,
+    "creosote": 77308,
+    "bursage": 86828,
+    "yucca": 9757,
+    "fittings": 7144,
+    "partitions": 383,
+    "forecourt_and_roadside_solids": 623
+  },
+  "render": {
+    "baseline": {
+      "load_ms": 30230,
+      "views": {
+        "command": {
+          "mean_frame_ms": 3.47,
+          "draw_calls": 1583,
+          "primitives": 2788360
+        },
+        "sentinel": {
+          "mean_frame_ms": 3.16,
+          "draw_calls": 691,
+          "primitives": 785602
+        },
+        "single": {
+          "mean_frame_ms": 3.24,
+          "draw_calls": 697,
+          "primitives": 915770
+        },
+        "mercy": {
+          "mean_frame_ms": 8.42,
+          "draw_calls": 5323,
+          "primitives": 7570903
+        },
+        "haven": {
+          "mean_frame_ms": 2.94,
+          "draw_calls": 548,
+          "primitives": 1281338
+        },
+        "living": {
+          "mean_frame_ms": 7.23,
+          "draw_calls": 6531,
+          "primitives": 8585763
+        },
+        "bay": {
+          "mean_frame_ms": 1.88,
+          "draw_calls": 490,
+          "primitives": 1333526
+        },
+        "bones": {
+          "mean_frame_ms": 1.68,
+          "draw_calls": 411,
+          "primitives": 621412
+        },
+        "sunfield": {
+          "mean_frame_ms": 1.76,
+          "draw_calls": 409,
+          "primitives": 658276
+        },
+        "water": {
+          "mean_frame_ms": 2.32,
+          "draw_calls": 740,
+          "primitives": 1315832
+        },
+        "crusher": {
+          "mean_frame_ms": 2.38,
+          "draw_calls": 652,
+          "primitives": 1360232
+        },
+        "site09": {
+          "mean_frame_ms": 2.48,
+          "draw_calls": 1353,
+          "primitives": 2772063
+        },
+        "relay": {
+          "mean_frame_ms": 2.46,
+          "draw_calls": 1711,
+          "primitives": 2868130
+        }
+      }
+    }
+  },
+  "metrics": {
+    "original_paved_m2": 2344431,
+    "paved_m2": 497559,
+    "road_m": 24741,
+    "track_m": 10224,
+    "peak_grade": 0.1107,
+    "nearest_site_m": [
+      842,
+      842,
+      643,
+      1401,
+      1280,
+      904,
+      1210,
+      1013,
+      1210,
+      1195,
+      1195,
+      791,
+      791,
+      643
+    ]
+  },
+  "navigation_faces": 35148,
+  "stream_cells": 147,
+  "bytes_with_streaming_and_navigation": 31660668
+}

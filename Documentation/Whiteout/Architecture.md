@@ -1,5 +1,7 @@
 # Borealis • Architecture review
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 [Whiteout](README.md) · [Interactive gallery](Architecture.html) · [Site scores](#site-review) · [Performance](#performance) · [Schedule](Schedule.md) · [Checklist](../AssetProduction/QUALITY_CHECKLIST.md) · [Station 07](../Woodlands/station07/README.md)
 
 ![Thermal hall from the cooling terrace, looking back along the mains](validation/borealis/D01_ridge.jpg)

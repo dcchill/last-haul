@@ -5,6 +5,7 @@ extends RefCounted
 ## add its type to TYPES and handle it in interaction(). See Documentation/development/Bunker Construction.
 
 const TYPES := {
+	"gunsmith": "Design and assemble weapons.",
 	"storage": "A physical container with its own inventory.",
 	"light": "A lamp that can be switched on and off.",
 	"crafting": "A work surface. Crafting itself is not implemented yet.",
@@ -21,6 +22,8 @@ static func interactions(def: Dictionary, inst: Dictionary) -> Array:
 	var out: Array = []
 	for c in def.get("capabilities", []):
 		match String(c.type):
+			"gunsmith":
+				out.append({"type":"gunsmith", "label":"Use gunsmithing workbench", "action":"panel"})
 			"storage":
 				out.append({"type": "storage", "label": "Open %s" % String(c.get("title", def.name)).to_lower(), "action": "storage"})
 			"light":

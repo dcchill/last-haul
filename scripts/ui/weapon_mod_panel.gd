@@ -11,6 +11,7 @@ var loadout: Loadout
 var other: InvGrid = null
 var player: Player = null
 
+var _rail := preload("res://scripts/ui/rail_controls.gd").new()
 var _vp: SubViewport
 var _pivot: Node3D
 var _slots: VBoxContainer
@@ -69,6 +70,9 @@ func _build() -> void:
 	holder.resized.connect(_frame_model)
 	holder.add_child(_vp)
 	_studio()
+	_rail.attach(holder)
+	_rail.changed.connect(_move_rail)
+	left.add_child(_rail)
 	_stats = GridContainer.new()
 	_stats.columns = 6
 	_stats.add_theme_constant_override("h_separation", 8)
@@ -135,8 +139,15 @@ func _frame_model() -> void:
 		cam.position=bounds.get_center()+Vector3(0,0,2)
 		cam.size=maxf(0.28,maxf(bounds.size.y,bounds.size.x*_vp.size.y/maxf(_vp.size.x,1))*1.20)
 	_vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+	_rail.surface.queue_redraw()
+
+func _move_rail(slot: String, target: Array, expected: String) -> void:
+	if stack.parts.has(slot) and not locked(slot):
+		_act(WeaponParts.Rails.move.bind(stack,slot,target,expected),WeaponParts.swap_time(stack.parts[slot]))
 
 func _turn(e: InputEvent) -> void:
+	if _rail.handle(e):
+		return
 	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_pivot.rotation.y += e.relative.x * 0.01
 		_pivot.rotation.x = clampf(_pivot.rotation.x + e.relative.y * 0.01, -0.9, 0.9)
@@ -154,13 +165,13 @@ func locked(slot: String) -> bool:
 	return player != null and slot in WeaponParts.BENCH
 
 func _refresh() -> void:
-	_show_model(stack)
 	_show_stats(stack)
 	for c in _slots.get_children():
 		c.queue_free()
 	var open := WeaponParts.slots(stack)
 	if not _selected in open:
 		_selected = open[0] if not open.is_empty() else ""
+	_show_model(stack)
 	for slot in open:
 		_slots.add_child(UITheme.label(String(WeaponParts.LABEL[slot]), 13, UITheme.ACCENT if slot == _selected else UITheme.DIM))
 		var part: ItemStack = stack.parts.get(slot)
@@ -174,6 +185,7 @@ func _show_model(s: ItemStack) -> void:
 		c.queue_free()
 	var m := WeaponModels.build_stack(s)
 	_pivot.add_child(m)
+	_rail.present(s,_selected if s==stack else "",m)
 	var muzzle := m.get_node_or_null("Muzzle") as Node3D
 	m.position = Vector3(0, 0.03, -(muzzle.position.z + 0.3) * 0.5 if muzzle else 0.0)
 	_frame_model()
@@ -218,6 +230,7 @@ func _choice(s: ItemStack, p: Dictionary) -> void:
 	row.add_child(ItemIcons.rect(s.id,Vector2(72,36),s))
 	var why := WeaponParts.refusal(stack, s)
 	var b := UITheme.button(UITheme.fit(ItemDB.display_name(s.id), 190), _act.bind(WeaponParts.fit.bind(stack, s, grids()), WeaponParts.swap_time(s)), 205)
+	b.tooltip_text = ItemDB.display_name(s.id) + (" · "+why if why != "" else "")
 	b.disabled = why != ""
 	b.mouse_entered.connect(_preview.bind(_selected, s))
 	b.mouse_exited.connect(_restore)
@@ -256,7 +269,10 @@ func _finish_button(part: ItemStack) -> void:
 ## The weapon as it would be with `part` in `slot` (null: emptied), cascades included.
 func _trial(slot: String, part: ItemStack) -> ItemStack:
 	var trial := ItemStack.create(stack.id)
-	trial.parts = WeaponParts._plan(stack, slot, part).parts
+	var plan := WeaponParts._plan(stack,slot,part)
+	trial.parts = plan.parts
+	trial.rail_positions = plan.positions
+	trial.finish = stack.finish
 	return trial
 
 func _preview(slot: String, part: ItemStack) -> void:
@@ -335,11 +351,12 @@ func _act(change: Callable, seconds := WeaponParts.FIELD_TIME) -> void:
 		_say("Wait until the weapon is ready", UITheme.WARN)
 		return
 	_pending = change
+	_rail.locked = true
 	_left = seconds
 	_total = seconds
 	_bar.value = 0.0
 	_bar.visible = true
-	_say("Working...", UITheme.ACCENT)
+	_say("Changing " + String(WeaponParts.LABEL.get(_selected,_selected)).to_lower()+"…", UITheme.ACCENT)
 	Stimuli.emit(player.global_position, WeaponParts.FIELD_NOISE * player.character.mod("handling_noise_mult"), "interaction", player)
 
 func _process(dt: float) -> void:
@@ -353,6 +370,7 @@ func _process(dt: float) -> void:
 	if _left <= 0.0:
 		var change := _pending
 		_pending = Callable()
+		_rail.locked = false
 		_bar.visible = false
 		# Drawing or reloading it again mid-swap spoils the work; nothing has moved yet.
 		if player.weapons.stack == stack and player.weapons.state != "idle":
@@ -367,7 +385,7 @@ func _apply(change: Callable) -> void:
 		return
 	var why: String = change.call()
 	Sfx.ui("ui_place" if why == "" else "ui_error", -10.0)
-	_say(why if why != "" else "Done", UITheme.WARN if why != "" else UITheme.GOOD)
+	_say(why if why != "" else str(WeaponParts.LABEL.get(_selected,_selected))+" updated", UITheme.WARN if why != "" else UITheme.GOOD)
 	loadout.changed.emit()
 	if other != null:
 		other.changed.emit()
@@ -380,6 +398,7 @@ func _say(text: String, col: Color) -> void:
 	_msg.add_theme_color_override("font_color", col)
 
 func _on_hurt(_amount: float, _dir: Vector3, _info: DamageInfo) -> void:
+	_rail.locked = false
 	if _pending.is_valid():
 		_pending = Callable()
 		_bar.visible = false

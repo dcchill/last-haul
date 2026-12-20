@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul • Building survey</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#e8e5d8;--muted:#b4b9ae;--mark:#e8af6c;--line:#404842}
+body{margin:0;background:#161c1b;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:1350px;padding:24px clamp(14px,4vw,60px) 38px}
+header,.bar,nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+strong,small,.flag,#count{font:600 12px/1.5 Consolas,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--mark)}
+h1{font:500 clamp(25px,4vw,42px)/1.1 Georgia,serif;margin:5px 0}
+a{color:var(--muted);text-underline-offset:4px}
+.bar{margin:18px 0}
+button,select{font:inherit;border:1px solid #556058;background:#222c28;color:inherit;padding:7px 12px;border-radius:4px;max-width:100%;cursor:pointer}
+button:hover,select:hover,:focus-visible{border-color:var(--mark);color:var(--mark)}
+#name{flex:1;min-width:min(240px,100%)}
+#count{margin-left:auto}
+figure{position:relative;aspect-ratio:16/9;margin:0;overflow:hidden;background:#101412}
+figure a,figure img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+[hidden]{display:none!important}
+.flag{position:absolute;bottom:12px;left:12px;background:#141a1aeb;padding:4px 10px;color:var(--ink)}
+.right{left:auto;right:12px}
+#split{position:absolute;inset:0 auto 0 50%;width:2px;background:var(--ink);pointer-events:none}
+#slider{width:100%;margin:12px 0 0;accent-color:var(--mark);cursor:ew-resize}
+#caption{margin:12px 0 22px;color:var(--muted)}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:12px}
+#strip button{padding:0 0 5px;overflow:hidden;text-align:left;font-size:13px;color:var(--muted);border-color:transparent}
+#strip button[aria-current=true]{color:var(--mark);border-color:var(--mark)}
+#strip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:5px}
+#strip span{padding:0 8px}
+</style>
+<main>
+<header><div><strong>Last Haul &nbsp; / &nbsp; Field survey</strong><h1>Architecture &amp; interiors</h1></div>
+<nav><a href="README.md">Review notes</a><a href="coverage.csv">Coverage</a><a href="performance.csv">Performance</a></nav></header>
+<div class="bar">
+<select id="zone" aria-label="Map"></select>
+<select id="phase" aria-label="Survey">
+<option value="paired">Before and after</option><option value="day">Building survey</option>
+<option value="evening">Sunset</option><option value="night">Night</option><option value="after">Additional views</option>
+</select>
+<select id="name" aria-label="View"></select>
+<span id="count" aria-live="polite"></span>
+<button id="prev" aria-label="Previous view">&#8592;</button><button id="next" aria-label="Next view">&#8594;</button>
+</div>
+<figure>
+<a id="full" target="_blank" rel="noopener"><img id="current" alt=""></a>
+<a id="old" target="_blank" rel="noopener"><img id="previous" alt=""></a>
+<div id="split"></div>
+<span class="flag" id="left">Before</span><span class="flag right" id="right">After</span>
+</figure>
+<input type="range" id="slider" aria-label="Width of before image" value="35" min="0" max="100">
+<p id="caption"></p>
+<div id="strip"></div>
+</main>
+<script src="captures.js"></script>
+<script>
+"use strict"
+const el=id=>document.getElementById(id)
+const names={badlands:"Badlands",everglades:"Everglades",perimeter:"Outbreak Perimeter",terminal:"Shipping Terminal",eidolon:"Eidolon",whiteout:"Whiteout",woodlands:"Woodlands",bunker:"Bunker"}
+const stops={103:"Ellis hangar",108:"Ellis suites",150:"Mercy café",161:"Chapel",162:"Ranch",163:"Adobe house",164:"Bungalow"}
+const captions={perimeter:"10 Birch Court",terminal:"Collector barracks",everglades:"Family cabin",woodlands:"Cove farmhouse",whiteout:"F06 · Laundry and utilities",eidolon:"Headquarters · Ground floor sector S0_1_1",bunker:"Stationary first-person inspection and floor plans · Shop fixtures shown without live traders"}
+const map=el("zone"),phase=el("phase"),picker=el("name")
+for(const [id,label] of Object.entries(names))map.add(new Option(label,id))
+let files=[],dir,paired
+const region=x=>Object.keys(names).find(k=>x.startsWith(k+"_"))||"badlands"
+const format=x=>x.replace(map.value+"_","").replaceAll("_"," ").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase())
+function options(p){
+ const all=p==="paired"?"before":p==="day"?(map.value==="bunker"?"bunker":map.value==="badlands"?"day":"after"):p
+ if(map.value==="bunker")return p==="day"?captures.bunker:[]
+ return captures[all].filter(x=>region(x)===map.value && (p!=="after" || (map.value==="badlands"&&!captures.before.includes(x))))
+}
+function boundary(){
+ const v=Number(el("slider").value)
+ el("old").style.clipPath="inset(0 "+(100-v)+"% 0 0)"
+ el("split").style.left=v+"%"
+}
+function show(i){
+ i=(i+files.length)%files.length
+ const file=files[i],id=file.match(/\d{3}/)?.[0]
+ picker.selectedIndex=i
+ el("count").textContent=(i+1)+" / "+files.length
+ el("current").src=el("full").href=dir+"/"+file+".jpg"
+ el("current").alt=names[map.value]+" · "+format(file)
+ if(paired){
+   el("previous").src=el("old").href="before/"+file+".jpg"
+   el("previous").alt="Before · "+el("current").alt
+ }
+ el("caption").textContent=(captions[map.value]||stops[id]||"River Bend residence")+" · "+format(file)+(paired?" — Move the slider to compare. Select either side for the full capture.":" — Select the image for the full capture.")
+ Array.from(el("strip").children).forEach((b,n)=>b.setAttribute("aria-current",String(n===i)))
+ location.replace("#"+[map.value,phase.value,file].join("/"))
+}
+function rebuild(preferred){
+ for(const o of phase.options)o.disabled=!options(o.value).length
+ if(phase.selectedIndex<0||!options(phase.value).length)phase.value="day"
+ files=options(phase.value)
+ paired=phase.value==="paired"
+ dir=paired?"after":phase.value==="day"?(map.value==="bunker"?"bunker":map.value==="badlands"?"day":"after"):phase.value
+ for(const id of ["old","split","left","right","slider"])el(id).hidden=!paired
+ picker.replaceChildren()
+ el("strip").replaceChildren()
+ files.forEach((file,i)=>{
+  picker.add(new Option(format(file),file))
+  const b=document.createElement("button"),thumb=document.createElement("img"),label=document.createElement("span")
+  thumb.loading="lazy"
+  thumb.src=dir+"/"+file+".jpg"
+  thumb.alt=""
+  label.textContent=format(file)
+  b.append(thumb,label)
+  b.onclick=()=>show(i)
+  el("strip").append(b)
+ })
+ show(Math.max(0,files.indexOf(preferred)))
+ boundary()
+}
+const [z,p,f]=location.hash.slice(1).split("/")
+if(names[z])map.value=z
+if(Array.from(phase.options).some(o=>o.value===p))phase.value=p
+map.onchange=()=>rebuild()
+phase.onchange=()=>rebuild(picker.value)
+picker.onchange=()=>show(picker.selectedIndex)
+el("prev").onclick=()=>show(picker.selectedIndex-1)
+el("next").onclick=()=>show(picker.selectedIndex+1)
+el("slider").oninput=boundary
+rebuild(f||"approach_161")
+</script>
+</html>

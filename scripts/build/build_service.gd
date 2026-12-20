@@ -280,8 +280,19 @@ func tick(at := -1.0) -> Array:
 
 # ------------------------------------------------------------------ finishing and cancelling
 
-## Finishes a construction ghost that has run its timer. `blockers` are {pos, radius, height}
-## of bodies that must not end up inside solid furniture, normally the player.
+## Charge only once, after the final spatial check. The tool remains in inventory.
+func _commission(def: Dictionary) -> String:
+	var price := int(def.get("commission", 0))
+	if price == 0:
+		return ""
+	if inv.count("tool_vehicle") < 1:
+		return "Bring a mechanic's tool roll from Materials."
+	if not profile.spend(price):
+		return "Need %d scrip for installation." % price
+	return ""
+
+## Finishes a construction ghost that has run its timer. Blockers are bodies
+## that must not end up inside solid furniture, normally the player.
 func finalize(iid: String, blockers: Array = []) -> Dictionary:
 	if not st().instances.has(iid):
 		return fail("That is not there any more.", "missing")
@@ -301,6 +312,9 @@ func finalize(iid: String, blockers: Array = []) -> Dictionary:
 		return fail("It cannot be finished here: " + String(ev.reasons[0]), ev.codes[0])
 	if _blocked_by(inst, def, blockers):
 		return fail("Something is standing where it would go. Step out of the way.", "occupied")
+	var missing := _commission(def)
+	if missing != "":
+		return fail(missing)
 	inst.phase = "completed"
 	_make_container(inst)
 	_commit("finalize", iid)
@@ -465,6 +479,20 @@ func upgrade_options(iid: String) -> Array:
 ## Starts an in-place upgrade. Materials are spent now; the piece keeps working as it is until the
 ## upgrade is finalized, and cancelling refunds the materials in full.
 func begin_upgrade(iid: String, upgrade_id: String) -> Dictionary:
+	var check := upgrade_check(iid,upgrade_id)
+	if not check.ok:
+		return check
+	var inst: Dictionary = st().instances[iid]
+	var up: Dictionary = check.upgrade
+	var consumed := inv.apply_take(check.plan)
+	var t := now()
+	inst.upgrade = {"id": upgrade_id, "target": up.target, "state": "building", "start": t, "done": t + float(up.duration),
+		"duration": float(up.duration), "consumed": consumed}
+	_commit("upgrade_begin", iid)
+	return ok()
+
+## Read-only preflight shared by the menu and the committing action.
+func upgrade_check(iid: String, upgrade_id: String) -> Dictionary:
 	if not st().instances.has(iid):
 		return fail("That is not there any more.", "missing")
 	var inst: Dictionary = st().instances[iid]
@@ -485,12 +513,7 @@ func begin_upgrade(iid: String, upgrade_id: String) -> Dictionary:
 		for id in plan.missing:
 			bits.append("%d more %s" % [int(plan.missing[id]), ItemDB.display_name(id)])
 		return fail("Needs " + ", ".join(PackedStringArray(bits)) + ".", "missing_materials")
-	var consumed := inv.apply_take(plan)
-	var t := now()
-	inst.upgrade = {"id": upgrade_id, "target": up.target, "state": "building", "start": t, "done": t + float(up.duration),
-		"duration": float(up.duration), "consumed": consumed}
-	_commit("upgrade_begin", iid)
-	return ok()
+	return {"ok":true,"upgrade":up,"plan":plan}
 
 ## Whether the target would stand where the piece stands, keep its children and keep its contents. "" if it would.
 func _upgrade_fits(iid: String, inst: Dictionary, target: Dictionary) -> String:
@@ -536,6 +559,9 @@ func finalize_upgrade(iid: String, blockers: Array = []) -> Dictionary:
 		return fail(why, "no_fit")
 	if _blocked_by({"phase": "x", "pos": inst.pos, "yaw": inst.yaw}, target, blockers):
 		return fail("Something is standing where it would go. Step out of the way.", "occupied")
+	var missing := _commission(target)
+	if missing != "":
+		return fail(missing)
 	var old_def: String = inst.def
 	inst.history.append({"upgrade": up.id, "from": old_def, "to": up.target, "consumed": up.consumed, "at": now()})
 	inst.def = up.target

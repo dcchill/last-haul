@@ -22,6 +22,9 @@ var w: float
 var d: float
 var title: String
 var opened: bool
+# The valley survey currently has no raid roll. Keep fitted, indoor
+# locations attached to the exact render pivot for future supply schedules.
+var storage_locations: Array[Dictionary] = []
 var ruin: bool
 var town: bool
 var barn: bool
@@ -287,6 +290,9 @@ func prop(id: String,x: float,y: float,z: float,turn := 0.0,block := true) -> vo
 	var axes := Basis(Vector3.UP,turn)
 	var centre := Vector3(x,y+bounds.size.y/2,z)
 	var placement := Transform3D(axes,centre-axes*bounds.get_center())
+	if opened and absf(x)<w and absf(z)<d and id in ["fridge","kitchen_counter","nightstand","dresser","wardrobe","store_shelf","crate","desk","coffee_table","dining_table"]:
+		storage_locations.append({"fixture":id,"xf":placement,"bounds":bounds,
+			"surface":id in ["coffee_table","dining_table"]})
 	if census.is_valid():
 		census.call(self,path,parts,placement,block)
 	for part in parts:
@@ -532,11 +538,24 @@ func _roof(h: float,pitch: float,paint: String) -> void:
 	var ridge := h+w*pitch
 	var run := w+0.46
 	var span := run*sqrt(1+pitch*pitch)
-	var count := ceili(w*pitch/0.145)
+	var gable := MeshKit.new()
+	gable.extrude("wood",PackedVector2Array([Vector2(-w,-.025),Vector2(w,-.025),Vector2(0,w*pitch)]),.18)
+	var infill := gable.build()
 	for s in [-1,1]:
-		for i in count:
-			var step := w*pitch/count
-			box(paint,0,h+(i+0.5)*step,s*(d-0.09),2*w*(1.0-float(i)/count),step,0.18)
+		emit(paint,infill,Vector3(0,h,s*(d-.09)),Vector3.ONE,Basis.IDENTITY)
+		# Screened attic vent behind overlapping hickory slats. Barn vents
+		# occupy the high bay over the hayloft.
+		var vents := 2 if barn else 1
+		for i in vents:
+			var x := 0. if vents==1 else (i-.5)*w*.64
+			var y := h+(ridge-h)*(.35 if barn else .43)
+			var trim := "aged" if barn else "cream"
+			box("tar",x,y,s*(d+.012),.74,.44,.047)
+			for j in 6:
+				box(trim,x,y-.176+j*.071,s*(d+.078),.69,.036,.122,false,Basis(Vector3.RIGHT,s*.48))
+			for edge in [-1,1]:
+				box(trim,x+.375*edge,y,s*(d+.066),.065,.491,.107)
+			box("zinc",x,y+.243,s*(d+.109),.874,.04,.208,false,Basis(Vector3.RIGHT,s*.14))
 		var axes := Basis(Vector3.BACK,-s*atan(pitch))
 		var p := Vector3(s*run/2,ridge-run*pitch/2,0)
 		emit("tar",cube,p,Vector3(span,0.17,d*2+0.96),axes)
@@ -551,6 +570,7 @@ func _roof(h: float,pitch: float,paint: String) -> void:
 			emit("cream" if barn or home else "aged",cube,p+Vector3.BACK*end*(d+0.49),Vector3(span,0.23,0.105),axes)
 		box("rust",s*run,h-0.46*pitch-0.076,0,0.14,0.14,2*d+0.95)
 		box("rust",s*(w+0.09),h*0.5-0.22,-d+0.09,0.107,h-0.25,0.1)
+		beam("rust",Vector3(s*(w+.09),h-.37,-d+.09),Vector3(s*run,h-.46*pitch-.079,-d+.09),.108,.102)
 		for j in ceili(h/1.56):
 			box("tin",s*(w+0.086),0.43+j*1.56,-d+0.09,0.173,0.062,0.132)
 		beam("rust",Vector3(s*(w+0.09),0.16,-d+0.09),Vector3(s*(w+0.37),0.057,-d+0.09),0.108,0.101)
@@ -568,6 +588,9 @@ func _porch() -> void:
 	box("aged",0,-0.11,d+length/2,2*half,0.21,length,true)
 	box("tin",0,2.68,d+length/2,2*half+0.35,0.15,length+0.25,false,Basis(Vector3.RIGHT,0.17))
 	box("tar",0,2.46,d+length-0.12,2*half,0.18,0.19)
+	for i in ceili(2*half/.62):
+		box("aged",-half+.24+i*.62,2.554,d+length*.5,.061,.121,length+.16,false,Basis(Vector3.RIGHT,.17))
+	box("zinc",0,2.85,d+.04,2*half,.191,.091)
 	for s in [-1,1]:
 		for x in [1.21,half-0.18]:
 			box("aged",x*s,0.73,d+length-0.12,0.16,3.38,0.16,true)

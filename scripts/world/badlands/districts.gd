@@ -1,6 +1,8 @@
 extends RefCounted
 ## Structural walls and their path cutouts come from the terrain bake.
 const Records := preload("res://scripts/world/badlands/records.gd")
+const Architecture := preload("res://scripts/world/badlands/architecture.gd")
+const Wayfinding := preload("res://scripts/world/badlands/wayfinding.gd")
 const COLORS := ["metal_olive","siding_green","metal_red","rust","metal_yellow","metal_blue",
 	"metal_blue","metal_red","paint_orange","metal_black","metal_white","medical_red","warning_yellow","siding_white"]
 var zone: Zone
@@ -20,7 +22,7 @@ func place(host: Zone, plan: Dictionary) -> void:
 		var row: Array = plan.units[index]
 		_building(row,plan.sites[int(row[0])],plan.rooms[index])
 		rooms.place(root,row,plan.rooms[index])
-	preload("res://scripts/world/badlands/architecture.gd").new().place(zone,plan)
+	Architecture.new().place(zone,plan)
 	for i in plan.cover.size():
 		_landmark(plan.cover[i],i)
 	for stop in plan.stops:
@@ -37,6 +39,8 @@ func place(host: Zone, plan: Dictionary) -> void:
 	_utilities(plan.sites)
 	_helipad(_point(plan.sites[0])+Vector3(149,0,89))
 	_cordon(plan.markers)
+	_verges(plan.verges)
+	root.get_tree().physics_frame.connect(Wayfinding.place.bind(root,plan.sites),CONNECT_ONE_SHOT)
 	preload("res://scripts/world/badlands/encounters.gd").new().place(zone,plan)
 
 static func _seat_gear(gear: Node3D) -> void:
@@ -129,7 +133,9 @@ func _building(row: Array, site: Array, room: Dictionary) -> void:
 	for side in [-1,1]:
 		mk.box(accent,Vector3(side*(w*.5+.14),h+lip,0),Vector3(.28,.45,d))
 		mk.box(accent,Vector3(0,h+lip,side*(d*.5+.14)),Vector3(w+.56,.45,.28))
-	if civic or hangar:
+	if hangar and room.id == Architecture.REPAIR_BAY:
+		Architecture.barrel_roof(mk,w,d,h+lip)
+	elif civic or hangar:
 		var rise := (1.55 if civic else 4.1)
 		var angle := rad_to_deg(atan2(rise,w*.5))
 		for side in [-1.0,1.0]:
@@ -214,7 +220,7 @@ func _utilities(sites: Array) -> void:
 		var c := s*cos(pt.x)
 		var t := s*sin(pt.x)
 		groves.append_array(PackedFloat32Array([c,0,t,p.x,0,s,0,p.y,-t,0,c,p.z]))
-	zone.get_node("Mojave").populate(0,groves)
+	zone.get_node("BasinScrub").populate(0,groves)
 
 func _helipad(center: Vector3) -> void:
 	var mk := MeshKit.new()
@@ -294,16 +300,7 @@ func _landmark(row: Array, index: int) -> void:
 				mk.box("warning_yellow",Vector3(0,3.02,0),Vector3(9.4,.2,.35))
 		var mesh := mk.build()
 		if kind=="outcrop":
-			var rock := StandardMaterial3D.new()
-			rock.albedo_texture = preload("res://assets/materials/badlands/rock_face_03_albedo.jpg")
-			rock.normal_enabled = true
-			rock.normal_texture = preload("res://assets/materials/badlands/rock_face_03_normal.jpg")
-			rock.roughness_texture = preload("res://assets/materials/badlands/rock_face_03_orm.jpg")
-			rock.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-			rock.uv1_triplanar = true
-			rock.uv1_world_triplanar = true
-			rock.uv1_scale = Vector3.ONE*.29
-			mesh.surface_set_material(0,rock)
+			mesh.surface_set_material(0,_rock_material())
 		shapes[key] = [mesh,mesh.create_trimesh_shape()]
 	var node := MeshInstance3D.new()
 	node.mesh = shapes[key][0]
@@ -324,6 +321,19 @@ func _landmark(row: Array, index: int) -> void:
 	if kind=="checkpoint":
 		_label(node,Vector3(0,3.8,.19),"JCC    /    QUARANTINE",.55)
 
+func _rock_material() -> StandardMaterial3D:
+	var rock := StandardMaterial3D.new()
+	rock.albedo_texture = preload("res://assets/materials/badlands/rock_face_03_albedo.jpg")
+	rock.normal_enabled = true
+	rock.normal_texture = preload("res://assets/materials/badlands/rock_face_03_normal.jpg")
+	rock.roughness_texture = preload("res://assets/materials/badlands/rock_face_03_orm.jpg")
+	rock.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	rock.uv1_triplanar = true
+	rock.uv1_world_triplanar = true
+	rock.uv1_scale = Vector3.ONE*.29
+	rock.albedo_color = Color("d5c7b4")
+	return rock
+
 func _outcrop(m: MeshKit, size: Vector3, variant: int) -> void:
 	# The exposed bedding planes dip together. Split the shoulder into
 	# separate fractured faces and leave smaller spalls at the foot.
@@ -336,22 +346,104 @@ func _outcrop(m: MeshKit, size: Vector3, variant: int) -> void:
 		var x := (block-1)*.265 if ledge else rng.randf_range(-.39,.39)
 		var z := rng.randf_range(-.085,.085) if ledge else (.32 if block%2 else -.32)
 		var extent := Vector3(.22,rng.randf_range(.55,.94),.346) if ledge else Vector3(.108,.21,.14)*rng.randf_range(.46,1.0)
-		var rings := [[],[],[]]
+		var rings := [[],[],[],[]]
 		for i in 9:
 			var angle := TAU*(i+rng.randf_range(-.18,.18))/9
 			var dx := cos(angle)*extent.x*rng.randf_range(.74,1.0)
 			var dz := sin(angle)*extent.z*rng.randf_range(.78,1.0)
 			var y := extent.y*(1+dz*slope+dx*.27)
-			var lip := rng.randf_range(.6,.88)
-			rings[0].append(Vector3(x+dx,-.42,z+dz)*size)
-			rings[1].append(Vector3(x+dx*lip,y*rng.randf_range(.59,.9),z+dz*lip)*size)
-			rings[2].append(Vector3(x+dx*lip*.64,y,z+dz*lip*.64)*size)
-		m.poly(ROCK,rings[2],Vector3.UP)
-		for j in 2:
+			var lip := rng.randf_range(.78,.97)
+			rings[0].append(Vector3(x+dx*.9,-.66,z+dz*.9)*size)
+			rings[1].append(Vector3(x+dx,y*rng.randf_range(.25,.49),z+dz)*size)
+			rings[2].append(Vector3(x+dx*lip,y*rng.randf_range(.72,.89),z+dz*lip)*size)
+			rings[3].append(Vector3(x+dx*lip*.62,y,z+dz*lip*.62)*size)
+		m.poly(ROCK,rings[3],Vector3.UP)
+		for j in 3:
 			for i in 9:
 				var a: Vector3 = rings[j][i]
 				var b: Vector3 = rings[j][i-1]
 				m.quad(ROCK,a,b,rings[j+1][i-1],rings[j+1][i],Vector3.UP.cross(a-b))
+
+# Jointed weathered blocks share one triplanar finish. Group by size and
+# sector so a close cluster does not submit the other side of the valley.
+func _verges(data: Dictionary) -> void:
+	var batches := {}
+	var stone := _rock_material()
+	var bedrock := StaticBody3D.new()
+	bedrock.name = "Bedrock"
+	bedrock.set_meta("surface","gravel")
+	root.add_child(bedrock)
+	var rocks := {}
+	for i in data.tors.size():
+		var row: Array = data.tors[i]
+		var base := Vector3(row[0],row[1],row[2])
+		var size := Vector3(row[3],row[5],row[4])
+		var xf := Transform3D(Basis(Vector3.UP,-deg_to_rad(row[6])),base)
+		var model: int = int(size.x)*10+i%5
+		if not rocks.has(model):
+			var kit := MeshKit.new()
+			_outcrop(kit,size,i%5)
+			var mesh := kit.build()
+			mesh.surface_set_material(0,stone)
+			rocks[model] = [mesh,mesh.create_trimesh_shape()]
+		var sector := Vector3i(floori(base.x/900.),model,floori(base.z/900.))
+		if not batches.has(sector):
+			batches[sector] = []
+		batches[sector].append(xf)
+		if row[7]:
+			var shape := CollisionShape3D.new()
+			shape.shape = rocks[model][1]
+			shape.transform = xf
+			bedrock.add_child(shape)
+	for sector: Vector3i in batches:
+		var group: Array = batches[sector]
+		var batch := MultiMesh.new()
+		batch.mesh = rocks[sector.y][0]
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.instance_count = group.size()
+		var local_box := batch.mesh.get_aabb()
+		var bounds: AABB = group[0] * local_box
+		for i in group.size():
+			batch.set_instance_transform(i,group[i])
+			bounds = bounds.merge(group[i] * local_box)
+		batch.custom_aabb = bounds
+		var view := MultiMeshInstance3D.new()
+		view.multimesh = batch
+		# Godot measures from the batch centre. Leave at least 200 m of
+		# approach to the nearest collision even on diagonally split cells.
+		var radius := bounds.size.length() * .5
+		var reach := 1450.0 if sector.y >= 180 else (840.0 if sector.y>=100 else 385.0)
+		view.visibility_range_end = maxf(reach,radius+242.0)
+		view.visibility_range_end_margin = 42
+		bedrock.add_child(view)
+	for line: Array in data.lines:
+		_feeder(line)
+
+func _feeder(line: Array) -> void:
+	var origin := _point(line[0])
+	var m := MeshKit.new()
+	var previous := Transform3D.IDENTITY
+	for j in line.size():
+		var p := _point(line[j])
+		var bearing := _point(line[mini(j+1,line.size()-1)])-_point(line[maxi(j-1,0)])
+		var yaw := atan2(bearing.x,bearing.z)
+		var pole := Transform3D(Basis(Vector3.UP,yaw),p-Vector3.UP*.14)
+		zone.prop_at("utility_pole",pole,true)
+		if j:
+			for lateral: float in [-.95,-.35,.35,.95]:
+				var pin := Vector3(lateral,8.63,.1)
+				var start := previous*pin-origin
+				var end := pole*pin-origin
+				var last := start
+				for segment in range(1,9):
+					var t := segment*.125
+					var sag := t*(1.-t)*.092*start.distance_to(end)
+					var at := start.lerp(end,t)-Vector3.UP*sag
+					m.tube("pbr_metal_painted_black@weathered",last,at,.019,.019,5,false)
+					last = at
+		previous = pole
+	var wire := _view(m,Transform3D(Basis.IDENTITY,origin),"Distribution",260)
+	wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _airframe(xf: Transform3D, index: int) -> void:
 	preload("res://scripts/world/badlands/airframes.gd").new().place(root,xf,index,shapes)

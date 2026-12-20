@@ -150,7 +150,7 @@ func _usable(r: Raid, target: Node3D, centre: Vector3, half_height: float) -> bo
 				var aim := centre + Vector3.UP * half_height * up
 				var q := PhysicsRayQueryParameters3D.create(eye, eye + eye.direction_to(aim) * Player.INTERACT_RANGE, 1 | (1 << 4) | (1 << 6))
 				var hit := space.intersect_ray(q)
-				if not hit.is_empty() and hit.collider.get_meta("interactable", null) == target:
+				if not hit.is_empty() and hit.collider.has_meta("interactable") and hit.collider.get_meta("interactable") == target:
 					return true
 	return false
 

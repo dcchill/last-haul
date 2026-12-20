@@ -3,7 +3,17 @@ extends RefCounted
 ## Shared settlement catalog and synchronous stash transactions.
 
 const VENDORS := {
-	"Holt — Quartermaster": ["pistol_p9", "smg_hornet", "smg_vektor_m45", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
+	"Holt — Quartermaster": [
+		"smg_ghm9", "part_mag_ghm9", "part_ghm9_can", "rifle_slr", "part_mag_slr", "rifle_as_val",
+		"part_mag_as_val", "rifle_vss", "part_mag_vss", "rifle_m200", "part_mag_m200", "rifle_l115a3",
+		"part_mag_l115a3", "lmg_m249_field", "part_mag_m249", "part_m249_optic", "part_m249_grip", "part_m249_legs",
+		"lmg_m249_para", "part_mag_m249_para", "part_m249_para_optic", "part_m249_para_grip",
+		"part_m249_para_legs", "smg_fmg9", "part_fmg_handle", "part_mag_fmg9", "rifle_qbz191", "part_mag_qbz191", "rifle_qbz97",
+		"part_mag_qbz97", "part_slr_can", "part_m249_can", "part_m249_para_can", "part_l115a3_can",
+		"part_vss_scope", "part_m200_scope", "part_m200_bipod", "part_l115a3_scope", "part_l115a3_bipod",
+		"part_slr_angled", "part_slr_light", "part_vzor4", "part_pmag_black", "part_pmag_white",
+		"part_pmag_yellow", "ammo_9x39", "ammo_58x42", "ammo_338", "ammo_408",
+		"pistol_p9", "smg_hornet", "smg_vektor_m45", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
 		"part_barrel_145", "part_barrel_145_no_sight", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_handguard_ris", "part_handguard_slim", "part_stock_m4", "part_stock_m16",
 		"part_carry_handle", "part_flip_sights", "part_red_dot_micro", "part_scope_6x", "part_scope_1_4x", "part_holo_compact", "part_laser_sight", "part_bipod", "part_grip_angled", "part_grip_vertical", "part_hand_stop", "part_weapon_light", "part_suppressor",
 		"part_ak_zenit_liderhg", "part_ak_zenit_pt1", "part_ak_zenit_rk3a", "part_ak_zenit_b13",
@@ -22,7 +32,8 @@ const VENDORS := {
 		"case_improvised", "case_med", "case_weapon", "case_cooler",
 		"book_survival_1", "book_fieldcraft_1", "book_scavenging_1", "book_maintenance_1", "book_medicine_1"],
 }
-const BUY_QTY := {"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "ammo_762x39_ap": 30, "ammo_762x39_sp": 30, "ammo_556_nato": 30, "ammo_556_nato_ap": 30, "ammo_556_nato_sp": 30, "med_bandage": 2}
+const BUY_QTY := {"ammo_9x39": 20, "ammo_58x42": 30, "ammo_338": 10, "ammo_408": 7,
+	"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "ammo_762x39_ap": 30, "ammo_762x39_sp": 30, "ammo_556_nato": 30, "ammo_556_nato_ap": 30, "ammo_556_nato_sp": 30, "med_bandage": 2}
 
 const SHOPS := {
 	"Materials": "Materials", "ArmsDealer": "Arms Dealer", "RandomGoods": "Random Goods",
@@ -34,7 +45,7 @@ static func stock(shop: String) -> Array:
 	if not SHOPS.has(shop):
 		return []
 	if shop == "Materials":
-		return ["ind_wire", "ind_cell", "ind_gears", "ind_fuse"]
+		return ["tool_vehicle", "ind_wire", "ind_cell", "ind_gears", "ind_fuse"]
 	var out := []
 	for vendor in VENDORS:
 		for id in VENDORS[vendor]:
@@ -61,6 +72,9 @@ static func quantity(id: String) -> int:
 
 static func price(id: String) -> int:
 	var cost := ItemDB.buy_price(id) * quantity(id)
+	if not Profile.decay.is_empty() and DeCay.allowed():
+		var factor: float = Profile.decay.pressure.get("0"+ItemDB.category(id),1.0)
+		cost = roundi(cost*clampf(lerpf(1,factor,0.18),0.94,1.14))
 	return int(cost * 1.6) if id == "ind_fuse" else cost
 
 static func locked(id: String) -> String:
@@ -112,19 +126,29 @@ static func buy_furniture(shop: String, id: String) -> String:
 	var r := BuildService.new(Profile).grant_owned(id)
 	return "" if r.ok else String(r.reason)
 
+static func sale_value(stack: ItemStack) -> int:
+	return int(stack.total_value() * 0.6)
+
 static func sell(stack: ItemStack) -> int:
 	if stack == null or not Profile.stash.contains(stack):
 		return 0
-	var value := int(stack.total_value() * 0.6)
+	var value := sale_value(stack)
 	Profile.stash.remove(stack)
+	DeCay.wholesale(stack,value)
 	Profile.earn(value)
 	Profile.save()
 	return value
 
-static func sell_salvage() -> int:
-	var total := 0
+static func salvage() -> Array[ItemStack]:
+	var eligible: Array[ItemStack] = []
 	for stack in Profile.stash.stacks():
 		var cat := ItemDB.category(stack.id)
 		if stack.id != "ind_fuse" and (cat in ["electronics", "industrial", "valuable"] or (cat == "biological" and not ItemDB.has_tag(stack.id, "specimen"))):
-			total += sell(stack)
+			eligible.append(stack)
+	return eligible
+
+static func sell_salvage() -> int:
+	var total := 0
+	for stack in salvage():
+		total += sell(stack)
 	return total

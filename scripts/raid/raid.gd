@@ -185,7 +185,7 @@ func _ready() -> void:
 	if staged:
 		load_progress.emit(LOAD_BUILD, "Building the zone")
 	add_child(zone)
-	zone.rare_loot_mult = Profile.character.mod("rare_loot_mult")
+	zone.rare_loot_mult = float(conditions.get("world_loot_mult",Profile.character.mod("rare_loot_mult")))
 	zone.build(rng, conditions)
 	Fieldwork.dress(zone, zone_id)
 	await _stage(LOAD_CLIMATE, "Reading the weather")
@@ -305,7 +305,7 @@ static func zone_brief(zone_id: String) -> String:
 static func zone_exit_lines(zone_id: String, c: Dictionary) -> Array:
 	match zone_id:
 		"badlands":
-			return ["Four return beacons accept foot and vehicle departures. Fly out above the perimeter."]
+			return ["Eight radios accept foot extraction. Vehicles can leave at all four returns and South Haul. Fly out above the perimeter."]
 		"whiteout":
 			return WHITEOUT.exit_lines(c)
 		"terminal":
@@ -491,6 +491,8 @@ func _insert() -> void:
 			zone.observatory.deploy(self)
 		_spawn_vehicles()
 		if not headless_test or conditions.get("aircraft", false):
+			if conditions.get("zone") == "badlands":
+				BADLANDS.migrate_recovery(Profile)
 			preload("res://scripts/aircraft/aircraft_spawner.gd").populate(self)
 	if Coop.active():
 		add_child(preload("res://scripts/coop/world.gd").new())

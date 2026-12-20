@@ -10,6 +10,7 @@ const CORRUGATED := "pbr_metal_painted_beige@weathered"
 const YELLOW := "pbr_metal_painted_yellow@damaged"
 const WINDOW := "pbr_glass_smoked@aged"
 const SIDES := [-1.0, 1.0]
+const REPAIR_BAY := "B018"
 
 var root: Node3D
 var repeats := {}
@@ -29,7 +30,8 @@ func place(zone: Zone, plan: Dictionary) -> void:
 		if row[0] == "rampart":
 			_perimeter(row, Vector3(hq[1], hq[2], hq[3]))
 	if plan.rooms[25].has("approach"):
-		_mercy_street(plan.units[25][3])
+		var mercy: Array = plan.sites[1]
+		_mercy_street(Vector3(mercy[1],mercy[2],mercy[3]))
 	_batch()
 
 func _finish(host: Node3D, kit: MeshKit, reach: float) -> void:
@@ -221,9 +223,65 @@ func _gate(xf: Transform3D) -> void:
 			m.box("light_warm",Vector3(s*(1.75+3.4*j),5.36,0),Vector3(1.53,.05,.3))
 	_sign(gate,Vector3(0,6.42,.607),"ELLIS AFB     /     WEST JCC",1.05)
 	_block(gate,Vector3(0,6.34,0),Vector3(24,1.94,1.55),"metal")
+	var west := xf.basis.z.dot(Vector3.LEFT) > .99
+	if west:
+		_inspection_roof(gate,m)
 	_finish(gate,m,1100)
-	if xf.basis.z.dot(Vector3.LEFT) > .99:
+	if west:
 		_west_gate(xf)
+
+# Shallow standing-seam canopy. The two existing concrete piers carry the
+# cantilevers. The gable leaves space above the 7.56 m raised barrier arms.
+func _inspection_roof(gate: Node3D, m: MeshKit) -> void:
+	const HALF := 12.6
+	const RISE := 1.72
+	const EAVE := 7.87
+	var slope := atan2(RISE,HALF)
+	var run := Vector2(HALF,RISE).length()
+	var crown := EAVE+RISE
+	for s: float in SIDES:
+		var roll := -s*slope
+		var center := Vector3(s*HALF*.5,EAVE+RISE*.5,0)
+		m.push_at(center,Vector3(0,0,rad_to_deg(roll)))
+		m.box(CORRUGATED,Vector3.ZERO,Vector3(run,.145,9.2))
+		for j in range(-8,9):
+			m.box(STEEL,Vector3(0,.096,j*.536),Vector3(run,.063,.047))
+		for z: float in [-4.48,0,4.48]:
+			m.box(OLIVE,Vector3(0,-.238,z),Vector3(run,.35,.216))
+			m.box(STEEL,Vector3(0,-.418,z),Vector3(run,.044,.28))
+		m.pop()
+		_block(gate,center,Vector3(run,.16,9.2),"metal",roll)
+		# A tie, paired raking struts and the ridge hanger support each
+		# exposed end. The pole for the inspection lights passes a flashing.
+		var z_end := 4.41*s
+		m.box(DARK,Vector3(0,7.45,z_end),Vector3(24.74,.28,.19))
+		m.cyl(OLIVE,Vector3(0,8.33,z_end),.09,1.82)
+		for side: float in SIDES:
+			m.tube(STEEL,Vector3(side*6.4,7.54,z_end),Vector3(0,9.22,z_end),.079)
+		var x := s*10.63
+		m.box(OLIVE,Vector3(x,7.53,0),Vector3(.33,.46,9.13),.017)
+		m.cyl(DARK,Vector3(x,8.17,0),.176,.26,12)
+		for face: float in SIDES:
+			m.box(DARK,Vector3(x,5.85,.778*face),Vector3(.52,.86,.12),.018)
+			m.tube(OLIVE,Vector3(x,5.83,.77*face),Vector3(x,7.41,3.76*face),.139)
+		# Folded gutter discharges against the outside of the pier. Strap
+		# brackets tie the leader back to the concrete, away from both lanes.
+		var edge := s*(HALF+.06)
+		var pipe := s*11.13
+		m.box(DARK,Vector3(edge,7.755,0),Vector3(.225,.166,9.22))
+		m.box(STEEL,Vector3(edge+s*.114,7.846,0),Vector3(.038,.052,9.24))
+		m.tube(STEEL,Vector3(edge,7.71,.93),Vector3(pipe,7.12,.93),.088,.088,12)
+		m.cyl(STEEL,Vector3(pipe,3.7,.93),.088,6.88,12)
+		var shoe := Vector3(pipe,.126,1.23)
+		var bend := Vector3(pipe,.29,.93)
+		m.tube(STEEL,bend,shoe,.088,.088,12,false)
+		m.tube(DARK,bend,shoe.lerp(bend,.15),.082,.082,12)
+		m.tube(STEEL,shoe,shoe.lerp(bend,.04),.079,.094,12,false)
+		for y: float in [.47,2.6,4.81,6.74]:
+			m.box(OLIVE,Vector3(pipe,y,.752),Vector3(.21,.068,.365),.006)
+			m.cyl(DARK,Vector3(pipe,y,.93),.102,.07,12)
+		preload("res://scripts/world/badlands/finishes.gd").mark(gate,Vector3(pipe,.04,1.46),Vector3(1.03,.3,1.84),.24*s,.49)
+	m.box(STEEL,Vector3(0,crown+.097,0),Vector3(.32,.09,9.26),.014)
 
 # Raised arms, blast barriers and the inspection station stand on the
 # unpaved shoulders, outside the navigation corridor and both traffic lanes.
@@ -255,7 +313,21 @@ func _west_gate(xf: Transform3D) -> void:
 		m.box(OLIVE,Vector3(0,.996,.396),Vector3(.597,1.11,.033),.004)
 		for i in 6:
 			m.box(DARK,Vector3(0,.63+.05*i,.415),Vector3(.362,.026,.042),0,Vector3(20,0,0))
-		m.box(STEEL,Vector3(.227,1.064,.437),Vector3(.046,.182,.075),.007)
+		# Retain a finger gap behind the pull, two hinge barrels and a rubbed
+		# lock plate where the attendant would open the service cabinet.
+		m.box(DARK,Vector3(.227,1.064,.42),Vector3(.076,.238,.015),.004)
+		m.cyl(STEEL,Vector3(.227,1.226,.421),.021,.024,12,Vector3.BACK)
+		m.box(DARK,Vector3(.227,1.226,.434),Vector3(.005,.019,.004))
+		m.cyl(STEEL,Vector3(.227,1.064,.482),.014,.174,12)
+		for y: float in [.987,1.141]:
+			m.cyl(STEEL,Vector3(.227,y,.454),.014,.065,12,Vector3.BACK)
+		for y: float in [.62,1.37]:
+			m.cyl(STEEL,Vector3(-.304,y,.412),.019,.106,10)
+		m.box(DARK,Vector3(0,1.363,.423),Vector3(.342,.147,.024),.005)
+		m.box(YELLOW,Vector3(0,1.391,.438),Vector3(.317,.058,.008))
+		for i in 3:
+			m.box(STEEL,Vector3(-.039,1.32+.014*i,.437),Vector3(.231,.006,.006))
+		preload("res://scripts/world/badlands/finishes.gd").mark(post,base+Vector3(.18,1.03,.41),Vector3(.28,.14,.37),0,.62,true)
 		m.cyl(YELLOW,Vector3(0,1.82,0),.112,.18,14)
 		m.cyl("light_amber",Vector3(0,1.983,0),.101,.169,14)
 		# Trunnion and counterweight share the pivot at the side of the cabinet.
@@ -397,7 +469,7 @@ func _facade(unit: Array, index: int, room: Dictionary) -> void:
 					_repeat("Reader",xf * wall.translated_local(Vector3(-gap*.5-.66,0,.061 if industrial else 0)))
 		m.pop()
 	if hangar:
-		_hangar(host,m,w,d,h,gap,door_h,index,open)
+		_hangar(host,m,w,d,h,gap,door_h,index,open,room.id == REPAIR_BAY)
 	elif home:
 		_residence(host,m,d,h,trim,index,role)
 	elif role == "Headquarters":
@@ -576,11 +648,68 @@ func _tower(m: MeshKit, h: float) -> void:
 	for j in range(-6,7):
 		m.cyl(STEEL,Vector3(j*.61,h+12,0),.042,1.5,8,Vector3.BACK)
 
+# The raised roof on the southern repair bay uses the original eaves, apex
+# and deck. Districts bakes this exact circular section into the roof collider.
+static func _barrel_curve(w: float, sill: float) -> PackedVector2Array:
+	const RISE := 4.1
+	const STEPS := 48
+	var half_span := w*.5+.3
+	var radius := (half_span*half_span+RISE*RISE)/(2*RISE)
+	var crown := sill+.41+RISE
+	var profile := PackedVector2Array()
+	for j in STEPS+1:
+		var x := half_span*(2.0*j/STEPS-1.0)
+		var y := crown-radius+sqrt(radius*radius-x*x)
+		profile.append(Vector2(x,y))
+	return profile
+
+static func barrel_roof(m: MeshKit, w: float, d: float, sill: float) -> void:
+	var profile := _barrel_curve(w,sill)
+	profile.insert(0,Vector2(profile[0].x,sill+.12))
+	profile.append(Vector2(profile[-1].x,sill+.12))
+	m.extrude("pbr_metal_painted_grey@weathered",profile,d+1.1,CORRUGATED)
+
+# Rolled fascia and clerestory glazing on each side of the number plate.
+# The return over the leaf track remains above the existing clear opening.
+func _repair_front(m: MeshKit, w: float, sill: float, gap: float, door_h: float) -> void:
+	var arc := _barrel_curve(w,sill)
+	var a := Vector3(arc[0].x,arc[0].y+.024,.61)
+	for j in range(1,arc.size()):
+		var b := Vector3(arc[j].x,arc[j].y+.024,.61)
+		m.quad(OLIVE,a,b,b-Vector3.UP*.30,a-Vector3.UP*.30,Vector3.BACK)
+		m.quad(STEEL,a,b,b-Vector3.BACK*.18,a-Vector3.BACK*.18,Vector3.UP)
+		m.quad(DARK,a-Vector3.UP*.30,b-Vector3.UP*.30,
+			b-Vector3(0,.30,.08),a-Vector3(0,.30,.08),Vector3.DOWN)
+		a = b
+	for s: float in SIDES:
+		m.box(WINDOW,Vector3(15.8*s,sill+1.55,.59),Vector3(17.6,1.72,.11))
+		for j in 12:
+			m.box(OLIVE,Vector3(s*(7+j*1.6),sill+1.55,.676),Vector3(.081,1.8,.12))
+		for y in [.69,1.55,2.41]:
+			m.box(OLIVE,Vector3(15.8*s,sill+y,.683),Vector3(17.72,.093,.127))
+		for support: float in [6.5,15,24.6,33,39]:
+			m.tube(OLIVE,Vector3(s*support,sill+1.03,.54),
+				Vector3(s*support,sill+.17,1.43),.069)
+		# Tall glazing above the steel splash course flanks the folded leaves.
+		# Both tracks finish outside the parked door pockets.
+		var x := (gap*.5+2.62)*s
+		var height := door_h-2.3
+		m.box(DARK,Vector3(x+7.2*s,2.23+height*.5,.164),Vector3(14.5,height+.13,.076))
+		m.box(WINDOW,Vector3(x+7.2*s,2.23+height*.5,.219),Vector3(14.4,height,.043))
+		for i in 13:
+			m.box(OLIVE,Vector3(x+s*i*1.2,2.23+height*.5,.27),Vector3(.12 if i%4==0 else .047,height,.095))
+		for i in 8:
+			m.box(STEEL,Vector3(x+7.2*s,2.23+height*i/7,.262),Vector3(14.43,.062,.061))
+		m.box(OLIVE,Vector3(x+7.2*s,door_h+.14,.27),Vector3(14.54,.31,.53))
+	m.box(STEEL,Vector3(0,sill+.12,.986),Vector3(w+.64,.16,1.04))
+	m.box(OLIVE,Vector3(0,sill+.038,1.49),Vector3(w+.72,.231,.12))
+
 func _hangar(host: Node3D, m: MeshKit, w: float, d: float, h: float, gap: float,
-		door_h: float, index: int, open: bool) -> void:
+		door_h: float, index: int, open: bool, vaulted: bool) -> void:
 	var lip := .2 if open else -.17
 	var ridge := h+lip+4.51
-	m.cyl(STEEL,Vector3(0,ridge,0),.29,d+1.21,12,Vector3.BACK)
+	if not vaulted:
+		m.cyl(STEEL,Vector3(0,ridge,0),.29,d+1.21,12,Vector3.BACK)
 	for s: float in SIDES:
 		# Sacrificial cladding protects the seams where ground equipment
 		# rubs against the building. Stop at the folding door pockets.
@@ -594,15 +723,18 @@ func _hangar(host: Node3D, m: MeshKit, w: float, d: float, h: float, gap: float,
 	for yaw in [0,180]:
 		m.push_at(Vector3.ZERO,Vector3(0,yaw,0))
 		m.push_at(Vector3(0,0,d*.5))
+		if vaulted:
+			_repair_front(m,w,h+lip,gap,door_h)
 		for s: float in SIDES:
-			var a := Vector3(s*w*.5,h+lip+.32,.572)
-			var b := Vector3(0,ridge-.09,.572)
-			m.tube(OLIVE,a,b,.196,.196)
-			m.box(OLIVE,Vector3(s*w*.25,h+lip+.1,.52),Vector3(w*.5,.21,.15))
-			for j in range(1,8):
-				var p := a.lerp(b,j*.125)
-				m.tube(STEEL,Vector3(p.x,h+lip+.1,.532),p,.076,.076)
-				m.tube(STEEL,Vector3(p.x,h+lip+.1,.532),a.lerp(b,(j+1)*.125),.069,.069)
+			if not vaulted:
+				var a := Vector3(s*w*.5,h+lip+.32,.572)
+				var b := Vector3(0,ridge-.09,.572)
+				m.tube(OLIVE,a,b,.196,.196)
+				m.box(OLIVE,Vector3(s*w*.25,h+lip+.1,.52),Vector3(w*.5,.21,.15))
+				for j in range(1,8):
+					var p := a.lerp(b,j*.125)
+					m.tube(STEEL,Vector3(p.x,h+lip+.1,.532),p,.076,.076)
+					m.tube(STEEL,Vector3(p.x,h+lip+.1,.532),a.lerp(b,(j+1)*.125),.069,.069)
 			if open:
 				# The folded leaves park beyond the structural jamb.
 				var x := s*(gap*.5+1.36)
@@ -645,14 +777,14 @@ func _tent(host: Node3D,m: MeshKit,w: float,d: float,h: float,gap: float) -> voi
 				0,Vector3(0,0,-s*rad_to_deg(slope.angle())))
 
 
-func _mercy_street(altitude: float) -> void:
+func _mercy_street(origin: Vector3) -> void:
 	# The poured walks return at the intersections with the two north roads.
 	# The dropped corners keep the whole crossing accessible to vehicles.
-	for start: float in [-3302,-3183]:
-		var count := 45 if start < -3200 else 50
+	for start: float in [-112,7]:
+		var count := 45 if start < 0 else 50
 		for side: float in [-1,1]:
 			var x := start+count*1.15
-			var host := _host("Street",Transform3D(Basis.IDENTITY,Vector3(x,altitude,-540+side*5.26)))
+			var host := _host("Street",Transform3D(Basis.IDENTITY,origin+Vector3(x,0,side*5.26)))
 			var m := MeshKit.new()
 			for i in count:
 				var u := 2.3*(i+.5-count*.5)

@@ -41,7 +41,7 @@ const BUILDS := {
 		"lightweight": "smg_handguard_short,smg_stock_skeleton,red_dot_micro,hand_stop",
 		"general": "smg_handguard_short,smg_stock_tactical,red_dot_micro,compensator,grip_angled,laser_sight",
 		"stability": "smg_handguard_long,smg_stock_tactical,holo_compact,grip_vertical,compensator,bipod",
-		"specialised": "smg_handguard_short,red_dot_micro,supp_compact,grip_skeleton,ir_module",
+		"specialised": "smg_handguard_long,red_dot_micro,supp_compact,grip_skeleton,ir_module",
 	},
 	"rifle_galil": {
 		"budget": "reflex_open",

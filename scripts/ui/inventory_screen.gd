@@ -77,7 +77,13 @@ func _init_screen() -> void:
 	panel.allow_selling = false
 	panel.player = player if raid else null
 	panel.item_used.connect(use_item)
-	panel.notice.connect(func(msg): svc.notify(msg))
+	panel.market_requested.connect(func(s):
+		shell.memory["deCay"] = {"tab":"Sell","item":s}
+		shell.activate("deCay"))
+	panel.notice.connect(func(msg):
+		if player.spatial_inventory and spatial:
+			spatial.show_reason(msg)
+		svc.notify(msg))
 	map_screen = MapScreen.new()
 	map_screen.raid = raid
 	shell.setup(self)
@@ -148,10 +154,14 @@ func open_with_container(c: LootContainer) -> void:
 
 func open_grid(grid: InvGrid, title: String, anchor: Node3D) -> void:
 	if not grid or not _reachable(anchor):
+		if raid:
+			raid.notify("Container locked" if anchor is LootContainer and anchor.locked else "Storage out of reach")
 		return
 	if _can_compose():
 		if Storage.reachable(player,anchor):
 			_open_spatial(anchor,grid,title)
+		elif raid:
+			raid.notify("Access blocked")
 		return
 	if not open("Inventory"):
 		return
@@ -190,7 +200,10 @@ func _open_spatial(anchor: Node3D, grid: InvGrid, title: String) -> bool:
 	panel._last_shown = null
 	if not spatial.begin(anchor,title,grid):
 		abort()
-		svc.notify("No clear view. Move away from the obstruction.")
+		if raid:
+			raid.notify("No clear view of storage")
+		else:
+			svc.notify("No clear view of storage")
 		return false
 	if player.is_on_floor():
 		player.velocity.x = 0.0
@@ -418,6 +431,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("inventory") and panel.dragging():
 		_set_open(false)
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_XBUTTON1 and not panel._menu.visible:
+		shell.back()
 		return
 	if not (focus is LineEdit or focus is TextEdit or panel.dragging() or panel._menu.visible or is_instance_valid(panel.mod_panel)) and _shortcut(event):
 		return

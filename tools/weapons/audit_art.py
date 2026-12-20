@@ -46,7 +46,8 @@ def audit(path):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     links = {}
-    for key, item in records('data/items.json').items():
+    armory = records('data/armory.json')
+    for key, item in (records('data/items.json') | armory).items():
         if 'weapon' in item:
             model = item['weapon']['model']
             # WeaponModels shares the platform metadata but selects distinct art.
@@ -57,7 +58,9 @@ def main():
                 candidate = BASE / model / (name+'.glb')
                 if candidate.exists():
                     links.setdefault(candidate, []).append(key)
-    for key, item in records('data/attachments.json').items():
+    for key, item in (records('data/attachments.json') | armory).items():
+        if 'part' not in item:
+            continue
         p = item['part']
         path = BASE / p.get('set',p['platform']) / (p['model']+'.glb')
         if path in (BASE / 'ar15/stock_m4.glb', BASE / 'ar15/handguard_m4.glb'):

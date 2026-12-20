@@ -33,6 +33,11 @@ var _right_velocity := Vector3.ZERO
 var _exit_left := Vector3.ZERO
 var _exit_right := Vector3.ZERO
 var _pull := 0.0
+var _stock_joint: Node3D
+var _grip_joint: Node3D
+var _fold := 0.0
+var _holster_from := 0.0
+var _travel := 0.0
 
 func _init(stack: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> void:
 	id = stack.id
@@ -40,14 +45,23 @@ func _init(stack: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> vo
 	hands = Hands.new(stack, model, motion_rig)
 	carry = Carry.new(id)
 	pistol = id == "pistol_p9"
-	rock = id in ["rifle_ak47", "rifle_galil"]
+	rock = stack.def().weapon.get("pose", id) in ["rifle_ak47", "rifle_galil"]
 	shell = stack.def().weapon.reload_style == "shell"
-	bolt = id in ["rifle_rem700", "rifle_parallax"]
+	bolt = stack.def().weapon.get("cycle_sfx", "") == "bolt" or id == "rifle_parallax"
 	mag = model.get_node("Mag")
 	action = model.get_node("Action")
 	trigger = model.get_node_or_null("Trigger")
 	rest = mag.transform
 	closed = action.transform
+	_travel = float(stack.def().weapon.get("action_travel", 0.0))
+	if id == "smg_fmg9" and stack.parts.has("optic") and stack.parts.optic.id == "part_fmg_handle":
+		_stock_joint = model.get_node("FoldingStock")
+		_grip_joint = model.get_node("FoldingGrip")
+		hands.profile.moving["FoldingStock"] = _stock_joint
+		hands.profile.moving["FoldingGrip"] = _grip_joint
+		hands.top_grip = Hands.Resolver.Pose.new()
+		hands.top_grip.configure(FMG_HANDLE, 1)
+		hands.top_grip.wrist = model.get_node("Optic").transform * hands.top_grip.wrist
 	if pistol:
 		_rest_slide()
 	if id == "launcher_rook":
@@ -68,6 +82,8 @@ func _arc(a: Transform3D, b: Transform3D, k: float, via: Vector3) -> Transform3D
 	return tr
 
 func state_pose(w) -> Array:
+	if folding(w.state):
+		return _fmg_pose(w)
 	if w.state == "inspecting":
 		return carry.inspect(clampf(w.state_t / w.INSPECT_TIME, 0.0, 1.0))
 	if w.state == "clearing":
@@ -153,6 +169,8 @@ func _rest_slide() -> void:
 	action.position.z = closed.origin.z + (SLIDE_TRAVEL if _stack.rounds == 0 else 0.0)
 
 func reset() -> void:
+	if _fold > 0.0:
+		_fmg_fold(0.0)
 	mag.transform = rest
 	mag.visible = not shell and id != "launcher_rook"
 	action.transform = closed
@@ -187,6 +205,8 @@ func cancel() -> void:
 
 func parts(w, dt: float, pulled: bool) -> void:
 	hands.resume_action()
+	if _fold > 0.0 and w.state not in ["drawing", "holstering"]:
+		_fmg_fold(0.0)
 	# The slot change has already cancelled all gameplay events. Keep
 	# the current contacts while the holster spring takes the gun away.
 	if _mode == "reloading" and w.state == "holstering" and id != "rifle_ak47":
@@ -289,6 +309,79 @@ func parts(w, dt: float, pulled: bool) -> void:
 	if trigger:
 		trigger.rotation.x = deg_to_rad(-18.0) * smoothstep(0.55, 1.0, _pull)
 
+	if folding(w.state):
+		_fmg_fold(fold_progress(w), w.state == "holstering")
+		_fmg_hands(1.0 - _fold, frame)
+
+# Right wrist relative to the fitted sight handle, then thumb through pinky.
+# The four fingers curl through the opening with the thumb on the right wall.
+const FMG_HANDLE := [
+	Vector3(0.0558055, 0.097, 0.0430013), Quaternion(0.525107, -0.361824, 0.6493019, 0.4144311),
+	Quaternion(0.5032304, -0.1506022, 0.4170594, 0.7417139), Quaternion(-0.0544182, -0.2068751, 0.1323347, 0.9678476), Quaternion(0.3737274, -0.0786861, 0.0097137, 0.9241439),
+	Quaternion(0.5312529, 0.2599464, 0.282023, 0.7554212), Quaternion(0.4368097, 0.015498, 0.4128989, 0.7990442), Quaternion(0.2696538, -0.0648288, 0.1937011, 0.9410441),
+	Quaternion(0.5640792, -0.2540736, -0.0524001, 0.7839104), Quaternion(0.4887147, -0.0226679, -0.3093908, 0.8154271), Quaternion(0.2874147, 0.0432439, -0.1658101, 0.9423533),
+	Quaternion(-0.1154172, 0.8850406, 0.4508725, 0.0097982), Quaternion(-0.5369343, 0.0960155, -0.2415337, 0.8025858), Quaternion(-0.3712407, -0.0508108, -0.1787973, 0.9097418),
+	Quaternion(0.1777755, 0.4418616, 0.1934613, 0.8577453), Quaternion(0.179902, 0.0696006, 0.5193376, 0.832514), Quaternion(0.0601359, 0.0210071, 0.4179823, 0.9062192),
+]
+
+func folding(state: String) -> bool:
+	return _stock_joint != null and (state == "drawing" or (state == "holstering" and _mode != "reloading"))
+
+const FMG_CARRY_ROT := Vector3(-0.46, -1.23, -0.43)
+
+func _fmg_pose(w) -> Array:
+	# Raise the folded case, flick it forward about the handle, then draw
+	# the stock in as the right hand drops to the firing grip.
+	var f := 1.0 - fold_progress(w)
+	var low := 1.0 - smoothstep(0.0, 0.105 if w.state == "drawing" else 0.37, f)
+	var flick := smoothstep(0.16, 0.32, f)
+	var catch := smoothstep(0.33, 0.56, f)
+	var out := 1.0 - smoothstep(0.51, 0.86, f)
+	var turn := FMG_CARRY_ROT + Vector3(0.64, -0.09, 0.19) * flick
+	turn += Vector3(-0.33, 0.97, -0.30) * catch
+	var pivot := Vector3(0, 0.075, -0.038)
+	var hand := Vector3(0.09, -0.078, -0.27) + Vector3(-0.015, 0.099, -0.107) * flick
+	hand += Vector3(0.050, -0.118, -0.017) * catch
+	var offset: Vector3 = hand - Basis.from_euler(turn) * pivot - w.HIP_POS
+	return [offset * out + w._LOWERED_POS * low, turn * out]
+
+func fold_progress(w) -> float:
+	if w.state == "drawing":
+		return 1.0 - clampf(w.state_t / w.draw_time(), 0.0, 1.0)
+	if w.state == "holstering":
+		# Reverse immediately from the last draw sample. A second slot
+		# request can restart the swap clock while already holstering.
+		var stow := lerpf(_holster_from, 1.0, clampf(w.state_t / w.SWAP_TIME, 0.0, 1.0))
+		return maxf(_fold, stow)
+	return 0.0
+
+func _fmg_fold(amount: float, holstering := false) -> void:
+	_fold = amount
+	if not holstering:
+		_holster_from = amount
+	# Stow the magazine in the lower shell before the butt closes over it.
+	# Both transforms are absolute so a reversed draw cannot accumulate drift.
+	_stock_joint.rotation.x = PI * smoothstep(0.50, 0.78, amount)
+	var angle := 1.84 * smoothstep(0.45, 0.67, amount)
+	_grip_joint.rotation.x = angle
+	var hinge := _grip_joint.position
+	var turn := _grip_joint.basis
+	mag.transform = Transform3D(turn, hinge - turn * hinge) * rest
+
+func _fmg_hands(f: float, frame: Transform3D) -> void:
+	# Let the stock swing past before the support palm catches the front.
+	var reach := smoothstep(0.33, 0.57, f)
+	var free := Transform3D(hands.support.basis, Vector3(-0.135, -0.438, -0.323))
+	hands.left = _arc(frame.affine_inverse() * free, hands.support, reach, Vector3(-0.136, -0.01, -0.081))
+	hands.hold = smoothstep(0.45, 0.57, f)
+	# Unhook the fingers, clear the posts and come down outside the receiver.
+	var release := smoothstep(0.56, 0.69, f)
+	var transfer := smoothstep(0.62, 0.98, f)
+	var high := hands.top_grip.wrist.translated(Vector3.UP * (0.057 * release))
+	hands.right = _arc(high, hands.firing, transfer, Vector3(0.146, 0.085 - 0.18 * transfer, 0.075))
+	hands.handle_phase = f
+	hands.lift = 1.0 - smoothstep(0.82, 0.98, f)
+
 func _ak_pose(f: float, empty: bool, alternate: bool) -> Array:
 	# Lead with the muzzle, then let the stock sink as the weight comes off.
 	var present := _window(f, 0.0, 0.174, 0.638, 0.818 if empty else 0.94)
@@ -353,6 +446,10 @@ const GALIL_LIP := Vector3(0, 0.047, -0.042)
 
 func _exchange(weapon: Transform3D, f: float, empty: bool) -> void:
 	var drop := empty and (pistol or id in ["rifle_m16_service", "rifle_mcx"])
+	# The retained magazine follows the third-person wrist at the pouch.
+	# The discarded one continues on its own fall trajectory.
+	hands.pouch_exchange = id == "rifle_mcx"
+	hands.pouch_magazine = hands.pouch_exchange and (not drop or f >= 0.38)
 	var long_mag := id == "smg_vektor_m45"
 	var take := smoothstep(0.014, 0.331 if drop else 0.153, f)
 	var dip := _window(f, 0.242, 0.362, 0.385, 0.535 if rock else 0.56)
@@ -448,7 +545,7 @@ func _reload_action(f: float) -> void:
 	# Keep the fingers on the moving control through the pull. Let them
 	# open and travel outside the receiver while the mechanism closes.
 	var reach := smoothstep(0.646, 0.79, f)
-	var travel := 0.072 if rock else 0.055
+	var travel := _travel if _travel > 0.0 else (0.072 if rock else 0.055)
 	var pull := smoothstep(0.79, 0.831, f)
 	var pulled := closed
 	pulled.origin.z += travel * pull
@@ -468,7 +565,7 @@ func _over_receiver(a: Basis, b: Basis, k: float) -> Basis:
 
 func _handle(k: float, back: float) -> void:
 	action.transform = closed
-	action.position.z += 0.055 * back
+	action.position.z += (_travel if _travel > 0.0 else 0.055) * back
 	var grab := action.transform * hands.handle
 	var via := Vector3(-0.075, 0.0, 0.0)
 	if id == "rifle_ak47":
@@ -493,7 +590,12 @@ func _cycle_bolt(t: float) -> void:
 
 func _bolt_stroke(take: float, lift: float, draw: float) -> void:
 	action.transform = closed
-	if id == "rifle_rem700":
+	if id in ["rifle_m200", "rifle_l115a3"]:
+		# Imported origins are at the lever centre. Roll around the shaft.
+		var shaft := Vector3(0, 0, closed.origin.z)
+		action.basis = Basis(Vector3.BACK, lift * 0.88)
+		action.position = shaft + action.basis * (closed.origin - shaft)
+	elif id == "rifle_rem700":
 		# The original Action socket sits above the centre of the shaft.
 		# Turn about the shaft so it stays concentric with the fixed bridge.
 		var axis := Vector3.DOWN * closed.origin.y

@@ -45,6 +45,63 @@ func test_unpublished_data_stays_hidden() -> void:
 		t.eq(source.packet.rows,[1],"read-only snapshot")
 	t.eq(Feeds.snapshot(providers,&"unlisted"),{},"no channel discovery")
 
+func test_display_rules() -> void:
+	var gate := preload("res://scripts/ui/feedback.gd").new()
+	t.check(gate.accept("No signal","warn",10), "first alert")
+	t.check(not gate.accept("No signal","warn",2509), "duplicate suppressed")
+	t.check(gate.accept("No signal","danger",2510), "escalation retained")
+	t.check(gate.accept("No signal","warn",2510), "contextual retry visible")
+	for i in 64:
+		gate.accept(str(i),"info",2600)
+	t.check(gate.recent.size() <= 48, "display history bounded")
+	var g := InvGrid.new(2,1)
+	var s := ItemStack.create("med_bandage")
+	t.eq(g.refusal(s,Vector2i.ZERO,false,true),"","legal placement")
+	g.place(s,Vector2i.ZERO,false)
+	var next := ItemStack.create(s.id)
+	t.eq(g.refusal(next,Vector2i.ZERO,false,true),"Cells occupied","exact drop")
+	t.check(g.refusal(next,Vector2i(2,0),false,true).begins_with("Outside grid"),"edge rejection")
+	g.max_weight = 0.001
+	t.check(g.refusal(next).contains("Weight"),"weight rejection")
+	var bag := ItemStack.create("bag_hiker")
+	t.check(bag.contents.refusal(bag).contains("itself"),"cycle rejection")
+	g.no_containers = true
+	t.check(g.refusal(bag).contains("containers"),"storage restrictions take precedence")
+	t.eq(g.stacks(),[s],"refusals never mutate storage")
+
+func test_sprint_mode() -> void:
+	var old: bool = Game.settings.toggle_sprint
+	var intent := DPMIntent.new()
+	Game.settings.toggle_sprint = true
+	await t.get_tree().physics_frame
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await t.get_tree().physics_frame
+	intent.read_local(true)
+	t.check(intent.sprint,"press starts sprint")
+	Input.action_release("sprint")
+	await t.get_tree().physics_frame
+	intent.read_local(true)
+	t.check(intent.sprint,"sprint toggle survives key release while moving")
+	intent.read_local(false)
+	t.check(not intent.sprint,"loss of control clears sprint toggle")
+	Input.action_release("move_forward")
+	Game.settings.toggle_sprint = old
+
+func test_shortcut_ownership() -> void:
+	Profile.new_profile()
+	Profile.tablet.prefs.keys.map = KEY_F12
+	Game.apply_settings()
+	t.eq(Game.key_hint("map"),"F12","settings preserve tablet shortcuts")
+	var input := InputEventKey.new()
+	input.physical_keycode = KEY_F12
+	t.check(Game.binding_conflict("interact",input).contains("Map"),"conflict names other action")
+	var notes := preload("res://scripts/field_os/manual.gd").entries()
+	t.check(notes["Manual / Controls"].contains("F12"),"reference follows current inputs")
+	Profile.tablet.prefs.keys.erase("map")
+	Game.apply_settings()
+	t.eq(Game.key_hint("map"),"M","default restored")
+
 func test_stow_and_priority() -> void:
 	var was_initialized: bool = Shell.initialized
 	var reduced:bool = Game.settings.ui_reduce_motion
@@ -79,6 +136,24 @@ func test_stow_and_priority() -> void:
 		t.eq(tablet.device.view.render_target_update_mode,SubViewport.UPDATE_DISABLED,"device suspended")
 	t.eq(Profile.loadout.total_value(),before,"switching never transfers stock")
 	tablet.open("Home")
+	shell.activate("Inventory")
+	var check_stack: ItemStack = Profile.loadout.all_stacks_flat()[0]
+	tablet.panel.filter_items(ItemDB.display_name(check_stack.id).to_upper())
+	t.check(tablet.panel.matches_item(check_stack),"case independent inventory query")
+	tablet.panel.filter_items("no item by this name")
+	t.check(not tablet.panel.matches_item(check_stack),"nonmatch stays in place")
+	shell.activate("Field Guide")
+	t.eq(shell.page.mem.entry,"Manual / Controls","guide opens voluntarily")
+	t.check(not tablet.svc.data.guide.has("Manual / Controls"),"manual stays out of saved records")
+	var field: LineEdit = shell.page.left.find_children("*","LineEdit",true,false)[0]
+	field.text_changed.emit("Cargo")
+	shell.activate("Medical")
+	shell.back()
+	t.eq(shell.active,"Field Guide","back to previous app")
+	t.eq(shell.page.mem.query,"Cargo","guide search survives return")
+	shell.back()
+	t.eq(tablet.panel.query,"no item by this name","inventory search survives return")
+	t.eq(Profile.loadout.total_value(),before,"queries leave loadout intact")
 	shell._notice("Emergency",true)
 	shell._notice("Routine",false)
 	t.check("Emergency" in shell.banner.text,"critical alert retains priority")
@@ -88,6 +163,8 @@ func test_stow_and_priority() -> void:
 	var svc = tablet.svc
 	var source := Provider.new()
 	svc.providers.quests = source
+	shell.activate("Operations")
+	t.check(shell.page.right.get_child_count()>1,"minimal visible assignment renders")
 	var alerts:int = svc.data.alerts.size()
 	svc._assignment_changes()
 	t.eq(svc.data.alerts.size(),alerts,"opening an assignment is silent")

@@ -127,6 +127,10 @@ func _piece(root: Node, p: MapPiece) -> void:
 		_circle(at, 3.0, "fixture", label)
 	elif p is MapProp or p is MapContainer or p is MapCatalogContainer:
 		var kind := String(p.get("kind") if p.get("kind") != null else "")
+		# The wetland generator places these three natural groups at height(p)
+		# after sculpting WildRise. Fixed props elsewhere still need level ground.
+		if label.begins_with("Wilds/") and p is MapProp and kind in ["sawgrass_clump", "cypress_knees", "fallen_trunk"]:
+			return
 		if kind == "" or follows_slopes(kind):
 			return
 		var box: AABB = Props.entry(kind).mesh.get_aabb()

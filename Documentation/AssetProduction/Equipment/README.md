@@ -1,5 +1,7 @@
 # Last Haul equipment art review
 
+The [armory review](Armory/README.md) covers the eleven supplied builds, removable parts, ammunition, rate sources and Godot captures.
+
 The [MCX Dispatch review](Dispatch/README.md) covers the bare game asset, optional catalog accessories, new finish and Woodlands captures.
 
 The [Galil review](Galil/README.md) covers the supplied IMI and ACE artwork. The [M4 and AK integration review](Checkpoint/README.md) covers the current game assets, captures and remaining checks. The [collection review](Atelier/Collection/README.md) records the previous AK-47 pilot and eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.

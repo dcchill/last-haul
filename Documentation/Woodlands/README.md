@@ -1,5 +1,7 @@
 # Last Haul · Woodlands
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 **Woodlands Elementary** &nbsp; [School placement and matched views](school/index.html) · [Eastern outpost, room captures and validation](school/README.md)
 
 **Prop reconstruction** &nbsp; [Interactive comparisons](fidelity/index.html) · [Site and asset sheets](fidelity/SHEETS.md) · [Validation and open checks](fidelity/README.md) · [Production rules](fidelity/PRODUCTION.md)

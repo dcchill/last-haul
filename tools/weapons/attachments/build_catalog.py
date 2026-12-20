@@ -508,12 +508,16 @@ def sidecar(row, definition):
     elif slot == "under":
         marks["GripL"] = r4([(lo[0] + hi[0]) * 0.5, lo[1] * 0.6, 0])
     elif slot == "side":
-        # Authored on a right-hand rail; turned over for the left-hand mounts the guns have.
+        # Keep emitter centres in the same right-side frame as the mesh.
+        # See the lamp glass, small front window and sensor in rail_accessories.
         meta["mirror_side"] = True
-        if "light" in p.get("device", {}):
-            marks["Light"] = r4([hi[0], 0, -0.019])
-        if "laser" in p.get("device", {}):
-            marks["Laser"] = r4([hi[0], -0.008, -0.019])
+        if lib == "rail/combined_laser_and_flashlight":
+            marks["Light"] = r4([hi[0], 0, 0.019])
+            marks["Laser"] = [0.0585, 0.003, 0.001]
+        elif lib == "rail/infrared_tactical_module":
+            marks["Laser"] = r4([hi[0], 0, 0.019])
+        else:
+            marks["Light"] = r4([hi[0], 0.003, 0.013])
     elif slot == "handguard":
         marks["GripL"] = r4([at[0] + (lo[0] + hi[0]) * 0.55, at[1] + lo[1], 0])
     if lib in OFFERS:
@@ -591,6 +595,8 @@ def supplied_parts(parts):
     dots = [key for key, entry in parts.items() if entry["part"].get("sight") == "dot"]
     for key in dots:
         parts[key]["part"]["opens"] = ["magnifier"]
+    armory = json.loads((ROOT / "data/armory.json").read_text(encoding="utf8"))["items"]
+    dots.extend(k for k, v in armory.items() if "magnifier" in v.get("part", {}).get("opens", []))
     mag = parts["part_magnifier_3x"]
     mag["desc"] = "Adds a fixed 3× view to a red dot, reflex or holographic sight."
     mag["part"].update(slot="magnifier", needs={"optic": dots}, also=parts["part_red_dot_micro"]["part"]["also"])

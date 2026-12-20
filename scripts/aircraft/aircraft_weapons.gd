@@ -2,7 +2,7 @@ class_name AircraftWeapons
 extends RefCounted
 ## The aircraft's fixed forward stores. Guns fire real rounds through Ballistics, alternating
 ## pods, with heat that locks a gun out until it cools; rockets fly as AircraftRocket. Every
-## round comes from the store's count, which only a grounded reload with physical items fills.
+## round comes from the store's count, replenished on the ground or at the hangar.
 ## The aim is the airframe's: free-look never steers these.
 
 ## Range at which the gun pods are boresighted to meet.
@@ -52,17 +52,16 @@ func blocker() -> String:
 
 func tick(dt: float, input: AircraftInput) -> void:
 	_ensure_selected()
-	_gun_wait = maxf(0.0, _gun_wait - dt)
 	_rocket_wait = maxf(0.0, _rocket_wait - dt)
 	_noise_t = maxf(0.0, _noise_t - dt)
-	if input == null:
-		return
-	if input.fire_gun:
-		gun_status = _fire_guns()
-	if input.fire_rocket:
+	if input != null and input.fire_gun:
+		gun_status = _fire_guns(dt)
+	# Keep fractional cooldown between ticks without banking shots while idle or blocked.
+	_gun_wait = maxf(0.0, _gun_wait - dt)
+	if input != null and input.fire_rocket:
 		rocket_status = _fire_rockets()
 
-func _fire_guns() -> String:
+func _fire_guns(dt: float) -> String:
 	var st := aircraft.state
 	var pylons := st.pylons_of("gun")
 	if pylons.is_empty():
@@ -77,8 +76,8 @@ func _fire_guns() -> String:
 	var w := st.store_def(pylons[0])
 	var interval := 60.0 / float(w.get("rpm", 1200.0))
 	var fired := 0
-	# Several rounds in one tick at high rates, so the rate holds at any frame time.
-	while _gun_wait <= 0.0 and fired < 6:
+	# Shots exactly on the tick boundary belong to the next tick.
+	while _gun_wait < dt - 1e-9 and fired < 6:
 		var pylon: String = pylons[_gun_turn % pylons.size()]
 		_gun_turn += 1
 		if not st.take_round(pylon):

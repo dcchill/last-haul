@@ -7,7 +7,16 @@ const HABITATS := {
 	7: "fuel", 8: "blackrock", 11: "processing", 12: "range", 13: "haven"
 }
 
+var markers := {}
+
+static func _point(data: Dictionary, i: int, centre: Vector3, dx: int, dz := 0) -> Vector3:
+	if data.is_empty():
+		return centre+Vector3(dx,0,dz)
+	var p: Array = data[str(i)]["%d,%d"%[dx,dz]]
+	return Vector3(p[0],p[1],p[2])
+
 func place(zone: Zone, plan: Dictionary) -> void:
+	markers = plan.get("markers",{}) if plan.has("buildings") else {}
 	var sites: Array = plan.sites
 	for i: int in HABITATS:
 		zone.landmarks[HABITATS[i]] = _center(sites[i])
@@ -17,14 +26,14 @@ func place(zone: Zone, plan: Dictionary) -> void:
 	if raid and Coop.authority():
 		# The recovery teams already have orders to engage at both claims.
 		raid.redline_alert = true
-		raid.ready_to_play.connect(_deploy_watch.bind(raid, _center(sites[0])), CONNECT_ONE_SHOT)
+		raid.ready_to_play.connect(_deploy_watch.bind(raid, _center(sites[0]),markers), CONNECT_ONE_SHOT)
 	for i: int in HABITATS:
 		var center := _center(sites[i])
-		zone.spawn(center + Vector3.LEFT * 78, ["drifter"], sites[i][0],
-			[center + Vector3.RIGHT * 67])
+		zone.spawn(_point(markers,i,center,-78), ["drifter"], sites[i][0],
+			[_point(markers,i,center,67)])
 	# A second infected route on the long north-south streets.
 	for i in [1, 4, 11, 12, 13]:
-		var north := _center(sites[i]) + Vector3.FORWARD * 67
+		var north := _point(markers,i,_center(sites[i]),0,-67)
 		zone.spawn(north, ["drifter"], sites[i][0])
 	for i in [3, 6, 11, 13]:
 		_patrol(zone, sites[i], "stalker", -50, -5, .84)
@@ -46,18 +55,19 @@ static func _center(site: Array) -> Vector3:
 	return Vector3(site[1], site[2], site[3])
 
 func _patrol(zone: Zone, site: Array, kind: String, start: float, end: float, chance: float) -> void:
-	var a := _center(site) + Vector3.RIGHT * start
-	var b := _center(site) + Vector3.RIGHT * end
+	var i: int = zone.map_data.pois.find_custom(func(row): return row.name==site[0]) if not markers.is_empty() else 0
+	var a := _point(markers,i,_center(site),int(start))
+	var b := _point(markers,i,_center(site),int(end))
 	if minf(a.distance_to(zone.player_spawn.origin), b.distance_to(zone.player_spawn.origin)) < 90.0:
 		return
 	var squad := kind + "_" + str(site[0]) if kind in ["scavenger", Redline.FACTION] else ""
 	zone.spawn(a, [kind], site[0], [b, a], false, 72, chance, squad)
 
-static func _deploy_watch(raid: Raid, court: Vector3) -> void:
+static func _deploy_watch(raid: Raid, court: Vector3, points := {}) -> void:
 	var offenders := {}
 	for side in [-1, 1]:
-		var post := court + Vector3(side * 31, 0, -19)
-		var turn := court + Vector3(side * 11, 0, -22)
+		var post := _point(points,0,court,side*31,-19)
+		var turn := _point(points,0,court,side*11,-22)
 		var guard := Watch.new()
 		guard.offenders = offenders
 		guard.setup(raid, {"pos": post, "patrol": [turn, post], "squad_id": "west_watch"},

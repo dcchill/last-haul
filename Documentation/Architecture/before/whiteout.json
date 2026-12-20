@@ -1,0 +1,6627 @@
+{
+	"active": true,
+	"buildings": {
+		"A00": {
+			"access": "built",
+			"at": "(-242.0, 187.12, -318.0)",
+			"rooms": [
+				"Riser service",
+				"Mechanical room",
+				"Controls",
+				"Emergency stores",
+				"Dry kit",
+				"Classified archive",
+				"Check out",
+				"Utility feed",
+				"Service",
+				"Guard",
+				"Muster",
+				"Aid",
+				"Shower",
+				"Bunker reception",
+				"Visitors",
+				"Riser service",
+				"Shelter",
+				"Communications"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/a00.tscn",
+			"sources": [
+				[
+					"Mechanical room / tool chest",
+					"tool_kit",
+					"(-261.17, 187.12, -290.77)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Visitors / filing cabinet",
+					"filing_drawer",
+					"(-222.88, 187.12, -301.83)",
+					[],
+					false
+				],
+				[
+					"Muster / duffel bag",
+					"quick_bag",
+					"(-241.4, 187.12, -315.66)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shower / filing cabinet",
+					"office_desk",
+					"(-241.37, 187.12, -338.04)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"ammo_9mm",
+							8
+						]
+					],
+					false
+				],
+				[
+					"Controls / electronics case",
+					"electronics_case",
+					"(-261.23, 187.12, -315.92)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shelter / duffel bag",
+					"survivor_stash",
+					"(-222.85, 187.12, -331.86)",
+					[
+						[
+							"ammo_556_nato",
+							15
+						],
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "A00"
+		},
+		"A01": {
+			"access": "built",
+			"at": "(-242.0, 194.12, -318.0)",
+			"rooms": [
+				"Riser service",
+				"Payroll",
+				"Personnel",
+				"Interview 1",
+				"Interview 2",
+				"HR files",
+				"Personnel office",
+				"Staff break",
+				"Contractors",
+				"Induction",
+				"Washrooms",
+				"HR director",
+				"Interview 3",
+				"Legal intake",
+				"Badge print",
+				"Security desk",
+				"Lockers",
+				"Escort control",
+				"Luggage",
+				"First aid",
+				"WC",
+				"Reception",
+				"Switchboard",
+				"Waiting",
+				"Riser service",
+				"Screening",
+				"Visitor permits",
+				"Interview 4",
+				"Riser service",
+				"Post room",
+				"Clerks",
+				"Registry",
+				"Administration",
+				"Payroll",
+				"Manager",
+				"Legal library",
+				"Deposition",
+				"Evidence",
+				"Compliance",
+				"Contracts",
+				"Confidential",
+				"Records",
+				"Copy room",
+				"WC",
+				"Employee services",
+				"Staff kitchen",
+				"WC",
+				"Meeting 1",
+				"General office",
+				"Quiet room",
+				"Riser service",
+				"Legal director",
+				"Meeting 2",
+				"Counsel",
+				"Riser service",
+				"Duty officer",
+				"Continuity",
+				"Dispatch",
+				"Operations",
+				"Monitoring",
+				"Debrief",
+				"Strategy",
+				"Maps",
+				"Classified store",
+				"Security liaison",
+				"Planning",
+				"Washrooms",
+				"Private lounge",
+				"Kitchen",
+				"Dining",
+				"Executive assistants",
+				"Copy room",
+				"WC",
+				"Boardroom",
+				"Translation",
+				"Riser service",
+				"Chief engineer",
+				"Operations director",
+				"Finance director",
+				"Riser service",
+				"Air handler",
+				"Building services",
+				"Washrooms",
+				"Secure comms",
+				"Relay",
+				"Key store",
+				"Classified archive",
+				"Reading",
+				"Clerk",
+				"Analysis",
+				"Shift supervisor",
+				"Records",
+				"Secretary",
+				"Waiting",
+				"Pantry",
+				"Conference",
+				"Counsel",
+				"Private WC",
+				"Executive suite",
+				"Quiet room",
+				"Riser service",
+				"Director's office",
+				"Private meeting"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/a01.tscn",
+			"sources": [
+				[
+					"Payroll / filing cabinet",
+					"office_desk",
+					"(-261.12, 194.12, -295.6)",
+					[
+						[
+							"book_engineering_2",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Personnel / filing cabinet",
+					"office_desk",
+					"(-261.12, 194.12, -305.31)",
+					[],
+					false
+				],
+				[
+					"Interview 1 / filing cabinet",
+					"high_security",
+					"(-261.12, 194.12, -310.63)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						]
+					],
+					false
+				],
+				[
+					"HR director / high security container",
+					"wo_restricted",
+					"(-242.97, 194.12, -320.6)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Interview 3 / filing cabinet",
+					"high_security",
+					"(-242.63, 194.12, -337.58)",
+					[
+						[
+							"salvage_advanced_biosynthetic_material",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"case_med",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Clerks / filing cabinet",
+					"office_desk",
+					"(-261.12, 198.12, -297.79)",
+					[
+						[
+							"salvage_facility_blueprint",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Evidence / filing cabinet",
+					"high_security",
+					"(-242.63, 198.12, -315.95)",
+					[
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"case_med",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Confidential / filing cabinet",
+					"wo_restricted",
+					"(-242.63, 198.12, -347.0)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Staff kitchen / food cooler",
+					"house_kitchen",
+					"(-241.47, 198.12, -341.71)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Legal director / high security container",
+					"wo_restricted",
+					"(-223.22, 198.12, -320.6)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Strategy / electronics case",
+					"wo_restricted",
+					"(-247.34, 202.12, -288.96)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Classified store / metal crate",
+					"wo_restricted",
+					"(-242.8, 202.12, -315.49)",
+					[
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Private lounge / duffel bag",
+					"quick_bag",
+					"(-241.4, 202.12, -289.29)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Secure comms / electronics case",
+					"high_security",
+					"(-261.23, 206.12, -329.0)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"rifle_ak47",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Classified archive / filing cabinet",
+					"wo_restricted",
+					"(-242.63, 206.12, -289.01)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive suite / high security container",
+					"wo_restricted",
+					"(-223.22, 206.12, -307.7)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Director's office / high security container",
+					"wo_restricted",
+					"(-223.22, 206.12, -335.72)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Records / filing cabinet",
+					"filing_drawer",
+					"(-242.63, 206.12, -341.64)",
+					[],
+					false
+				],
+				[
+					"Air handler / tool chest",
+					"tool_cabinet",
+					"(-261.17, 206.12, -299.87)",
+					[
+						[
+							"mat_scrap_metal",
+							2
+						],
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"salvage_valve_wheel",
+							1
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(-241.42, 198.12, -312.88)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Quiet room / duffel bag",
+					"quick_bag",
+					"(-222.85, 198.12, -315.66)",
+					[
+						[
+							"cloth_beanie",
+							1
+						],
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Administration / filing cabinet",
+					"office_desk",
+					"(-261.12, 198.12, -332.89)",
+					[],
+					false
+				],
+				[
+					"Deposition / research case",
+					"lab_bench",
+					"(-242.54, 198.12, -308.76)",
+					[
+						[
+							"salvage_biological_monitoring_sensor",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Interview 2 / filing cabinet",
+					"high_security",
+					"(-261.12, 194.12, -315.95)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maps / filing cabinet",
+					"office_desk",
+					"(-242.63, 202.12, -308.25)",
+					[
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shift supervisor / filing cabinet",
+					"office_desk",
+					"(-242.63, 206.12, -340.33)",
+					[
+						[
+							"salvage_maintenance_logbook",
+							1
+						],
+						[
+							"fot_storage1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Switchboard / electronics case",
+					"electronics_case",
+					"(-222.77, 194.12, -304.97)",
+					[
+						[
+							"salvage_electrical_outlet",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(-224.23, 194.12, -349.8)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Contracts / filing cabinet",
+					"office_desk",
+					"(-242.63, 198.12, -339.3)",
+					[],
+					false
+				]
+			],
+			"title": "A01  Executive headquarters"
+		},
+		"A02": {
+			"access": "built",
+			"at": "(-288.0, 198.12, -264.0)",
+			"rooms": [
+				"Baggage",
+				"Escort office",
+				"Screeners",
+				"Permits",
+				"Shuttle desk",
+				"Visitor waiting"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/a02.tscn",
+			"sources": [
+				[
+					"Shuttle desk / duffel bag",
+					"quick_bag",
+					"(-296.15, 198.12, -275.31)",
+					[
+						[
+							"book_fieldcraft_2",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Permits / filing cabinet",
+					"office_desk",
+					"(-279.88, 198.12, -252.41)",
+					[
+						[
+							"ammo_9mm",
+							12
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "A02  Visitor reception"
+		},
+		"A03": {
+			"access": "built",
+			"at": "(-272.0, 187.12, -318.0)",
+			"rooms": [
+				"Air filters",
+				"Cistern",
+				"Stores",
+				"Medical",
+				"Bunks",
+				"Sanitation",
+				"Muster",
+				"Relief desk"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/a03.tscn",
+			"sources": [
+				[
+					"Stores / metal crate",
+					"wo_restricted",
+					"(-280.95, 187.12, -323.59)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical / medical case",
+					"wo_restricted",
+					"(-281.24, 187.12, -325.4)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Muster / duffel bag",
+					"wo_restricted",
+					"(-262.85, 187.12, -320.34)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Relief desk / filing cabinet",
+					"wo_restricted",
+					"(-262.88, 187.12, -328.11)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cistern / tool chest",
+					"wo_restricted",
+					"(-281.17, 187.12, -315.62)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "A03"
+		},
+		"B01": {
+			"access": "built",
+			"at": "(-384.0, 207.12, -68.0)",
+			"rooms": [
+				"Riser service",
+				"Cable shop",
+				"Spares",
+				"Network interchange",
+				"Backup",
+				"Metrology",
+				"Calibration",
+				"WC",
+				"Service workshop",
+				"Test rack",
+				"Riser service",
+				"Recording archive",
+				"Shift logs",
+				"Monitoring",
+				"Analyst",
+				"Radio watch",
+				"Briefing",
+				"WC",
+				"Satellite control",
+				"Shift lead"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b01.tscn",
+			"sources": [
+				[
+					"Cable shop / electronics case",
+					"loose_tech",
+					"(-395.73, 207.12, -57.09)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Briefing / electronics case",
+					"office_desk",
+					"(-378.22, 211.12, -58.47)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"ammo_9mm",
+							15
+						]
+					],
+					false
+				],
+				[
+					"Radio watch / electronics case",
+					"electronics_case",
+					"(-372.27, 211.12, -57.17)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(-372.33, 211.12, -65.71)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shift logs / filing cabinet",
+					"filing_drawer",
+					"(-395.62, 211.12, -60.23)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Analyst / filing cabinet",
+					"office_desk",
+					"(-395.62, 211.12, -84.6)",
+					[],
+					false
+				],
+				[
+					"Service workshop / metal crate",
+					"tool_kit",
+					"(-372.55, 207.12, -70.51)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B01  Communications center"
+		},
+		"B03": {
+			"access": "built",
+			"at": "(-298.0, 210.12, -84.0)",
+			"rooms": [
+				"Calibration",
+				"Weather watch",
+				"Charts"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b03.tscn",
+			"sources": [
+				[
+					"Calibration / electronics case",
+					"server_rack",
+					"(-292.93, 210.12, -90.73)",
+					[
+						[
+							"salvage_ssd",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B03  Weather observatory"
+		},
+		"B04": {
+			"access": "built",
+			"at": "(-412.0, 208.12, -22.0)",
+			"rooms": [
+				"Tool issue",
+				"Cable drums"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b04.tscn",
+			"sources": [
+				[
+					"Cable drums / electronics case",
+					"loose_tech",
+					"(-407.93, 208.12, -27.23)",
+					[
+						[
+							"salvage_computer_fan",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B04  Equipment shelter"
+		},
+		"B1-01": {
+			"access": "built",
+			"at": "(0.0, 72.12, 46.0)",
+			"rooms": [
+				"Freight check",
+				"Freight store",
+				"Shift lockers",
+				"Foreman",
+				"Gear",
+				"Delivery",
+				"Receipts",
+				"Truck manifest",
+				"Sorting"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-01.tscn",
+			"sources": [
+				[
+					"Delivery / metal crate",
+					"crate",
+					"(12.39, 72.12, 24.05)",
+					[
+						[
+							"ammo_45",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Sorting / metal crate",
+					"crate",
+					"(11.74, 72.12, 67.95)",
+					[
+						[
+							"mat_panel",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Receipts / filing cabinet",
+					"office_desk",
+					"(14.16, 72.12, 23.88)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-01"
+		},
+		"B1-02": {
+			"access": "built",
+			"at": "(-39.0, 72.12, 46.0)",
+			"rooms": [
+				"Bunks",
+				"Quiet",
+				"Kitchen",
+				"Dry food",
+				"Sanitation",
+				"Wash",
+				"Clinic",
+				"Pharmacy",
+				"Family beds",
+				"Staff",
+				"Missing persons",
+				"Registry",
+				"Water",
+				"Laundry",
+				"Assembly",
+				"Seating"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-02.tscn",
+			"sources": [
+				[
+					"Staff / locker",
+					"locker",
+					"(-41.81, 72.12, 46.57)",
+					[
+						[
+							"ammo_9mm",
+							15
+						],
+						[
+							"cloth_gloves",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Registry / filing cabinet",
+					"filing_drawer",
+					"(-23.01, 72.12, 46.63)",
+					[],
+					false
+				],
+				[
+					"Clinic / medical case",
+					"medical_case",
+					"(-36.55, 72.12, 45.49)",
+					[
+						[
+							"med_bandage",
+							4
+						]
+					],
+					false
+				],
+				[
+					"Kitchen / food cooler",
+					"house_kitchen",
+					"(-28.39, 72.12, 23.78)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bunks / locker",
+					"house_bedroom",
+					"(-48.04, 72.12, 28.36)",
+					[
+						[
+							"book_mobility_2",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-02"
+		},
+		"B1-03": {
+			"access": "built",
+			"at": "(0.0, 72.12, 92.0)",
+			"rooms": [
+				"Relays",
+				"Test rig",
+				"Feeder boards",
+				"Spares",
+				"Conduits",
+				"Parts",
+				"Break room",
+				"WC",
+				"Technician",
+				"Drafting",
+				"Instruments",
+				"Inspection",
+				"Switches",
+				"Metering",
+				"Repair",
+				"Cable store"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-03.tscn",
+			"sources": [
+				[
+					"Test rig / metal crate",
+					"tool_kit",
+					"(-2.86, 72.12, 70.05)",
+					[
+						[
+							"maint_lube_general",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Repair / tool chest",
+					"tool_cabinet",
+					"(2.73, 72.12, 114.17)",
+					[
+						[
+							"salvage_drive_belt",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inspection / filing cabinet",
+					"filing_drawer",
+					"(16.0, 72.12, 92.63)",
+					[
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Instruments / filing cabinet",
+					"office_desk",
+					"(8.55, 72.12, 92.63)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Metering / electronics case",
+					"electronics_case",
+					"(-2.43, 72.12, 114.23)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"salvage_grease_cartridge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Technician / tool chest",
+					"tool_cabinet",
+					"(-15.67, 72.12, 92.57999)",
+					[
+						[
+							"mat_hardware",
+							8
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-03"
+		},
+		"B1-04": {
+			"access": "built",
+			"at": "(-39.0, 72.12, 92.0)",
+			"rooms": [
+				"Fan chamber",
+				"Filtration",
+				"Air monitoring",
+				"Isolation",
+				"Change",
+				"WC",
+				"Heat recovery",
+				"Control",
+				"Watch",
+				"Extractors",
+				"Filters",
+				"Seal store"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-04.tscn",
+			"sources": [
+				[
+					"Seal store / tool chest",
+					"tool_cabinet",
+					"(-20.73, 72.12, 114.17)",
+					[
+						[
+							"maint_clean",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Heat recovery / medical case",
+					"medical_cabinet",
+					"(-54.95, 72.12, 92.50999)",
+					[
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Change / locker",
+					"locker",
+					"(-27.92, 72.12, 91.43)",
+					[
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(-23.24, 72.12, 91.42)",
+					[
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-04"
+		},
+		"B1-05": {
+			"access": "built",
+			"at": "(0.0, 72.12, 138.0)",
+			"rooms": [
+				"Cool store",
+				"Inventory",
+				"Refrigeration",
+				"Unloading",
+				"Cold change",
+				"Overflow",
+				"Ice making",
+				"Rations",
+				"Issue",
+				"Kitchen supplies",
+				"Emergency stores",
+				"Stock rotation",
+				"Office"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-05.tscn",
+			"sources": [
+				[
+					"Office / filing cabinet",
+					"office_desk",
+					"(10.23, 72.12, 160.12)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"ammo_9mm",
+							16
+						]
+					],
+					false
+				],
+				[
+					"Issue / filing cabinet",
+					"office_desk",
+					"(-2.41, 72.12, 138.63)",
+					[],
+					false
+				],
+				[
+					"Cool store / metal crate",
+					"crate",
+					"(-16.52, 72.12, 116.05)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Stock rotation / metal crate",
+					"crate",
+					"(8.46, 72.12, 159.95)",
+					[
+						[
+							"ammo_45",
+							21
+						],
+						[
+							"salvage_heavy_duty_padlock",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-05"
+		},
+		"B1-06": {
+			"access": "built",
+			"at": "(-39.0, 72.12, 138.0)",
+			"rooms": [
+				"Tool issue",
+				"Measuring",
+				"Workbench",
+				"Fitting",
+				"Milling",
+				"Heavy repair",
+				"Foreman",
+				"Records",
+				"Lubricants",
+				"PPE",
+				"Part racks",
+				"Freight",
+				"Service bay"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-06.tscn",
+			"sources": [
+				[
+					"Measuring / tool chest",
+					"tool_cabinet",
+					"(-50.59, 72.12, 115.83)",
+					[
+						[
+							"salvage_epoxy_resin",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lubricants / tool chest",
+					"tool_cabinet",
+					"(-30.78, 72.12, 138.58)",
+					[
+						[
+							"maint_warmer",
+							2
+						],
+						[
+							"book_maintenance_3",
+							1
+						],
+						[
+							"mat_paint",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Foreman / filing cabinet",
+					"office_desk",
+					"(-47.88, 72.12, 138.63)",
+					[],
+					false
+				],
+				[
+					"Heavy repair / tool chest",
+					"tool_cabinet",
+					"(-36.27, 72.12, 137.42)",
+					[
+						[
+							"mat_hardware",
+							8
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-06"
+		},
+		"B1-07": {
+			"access": "built",
+			"at": "(0.0, 72.12, 184.0)",
+			"rooms": [
+				"Pipe stock",
+				"Swing shift",
+				"Intake",
+				"Laundry",
+				"Cart service",
+				"Repair",
+				"Distribution",
+				"Workbench"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-07.tscn",
+			"sources": [
+				[
+					"Fitter's chest",
+					"tool_cabinet",
+					"(-15.8, 72.12, 181.0)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"wo_pass",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Night shift bag",
+					"quick_bag",
+					"(-12.0, 72.12, 180.75)",
+					[
+						[
+							"drink_water",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Undelivered stock",
+					"crate",
+					"(14.0, 72.12, 190.7)",
+					[
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Distribution / tool chest",
+					"tool_kit",
+					"(2.98, 72.12, 206.17)",
+					[
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Laundry / duffel bag",
+					"quick_bag",
+					"(-12.47, 72.12, 206.15)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"cloth_beanie",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Workbench / tool chest",
+					"tool_cabinet",
+					"(18.27, 72.12, 206.17)",
+					[
+						[
+							"maint_lube_general",
+							2
+						],
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-07"
+		},
+		"B1-08": {
+			"access": "built",
+			"at": "(-39.0, 72.12, 184.0)",
+			"rooms": [
+				"Water heaters",
+				"Heat distribution",
+				"Plumbing",
+				"Stores",
+				"Control",
+				"Logs",
+				"District header",
+				"Pressure vessels",
+				"Bypass service",
+				"Tools",
+				"Relief pumps",
+				"Inspection"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b1-08.tscn",
+			"sources": [
+				[
+					"Heat distribution / tool chest",
+					"tool_kit",
+					"(-20.73, 72.12, 161.83)",
+					[
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Relief pumps / tool chest",
+					"tool_cabinet",
+					"(-29.48, 72.12, 206.17)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"District header / tool chest",
+					"tool_kit",
+					"(-54.67, 72.12, 184.58)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inspection / filing cabinet",
+					"filing_drawer",
+					"(-27.84, 72.12, 206.12)",
+					[],
+					false
+				],
+				[
+					"Tools / tool chest",
+					"tool_cabinet",
+					"(-41.73, 72.12, 206.17)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"book_engineering_5",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B1-08"
+		},
+		"B2-01": {
+			"access": "built",
+			"at": "(0.0, 64.12, 46.0)",
+			"rooms": [
+				"Medical screening",
+				"Custody",
+				"Medical transfer",
+				"Intake",
+				"Reception",
+				"Patient kit",
+				"Laundry",
+				"Dirty change"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-01.tscn",
+			"sources": [
+				[
+					"Patient kit / locker",
+					"locker",
+					"(18.19, 64.12, 23.82)",
+					[
+						[
+							"bag_hiker",
+							1
+						],
+						[
+							"cloth_beanie",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Reception / filing cabinet",
+					"filing_drawer",
+					"(11.55, 64.12, 23.88)",
+					[],
+					false
+				],
+				[
+					"Laundry / duffel bag",
+					"quick_bag",
+					"(10.59, 64.12, 68.15)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"book_survival_2",
+							1
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-01"
+		},
+		"B2-02": {
+			"access": "built",
+			"at": "(-39.0, 64.12, 46.0)",
+			"rooms": [
+				"Emergency ward",
+				"Nurse",
+				"Triage",
+				"Charts",
+				"Treatment 1",
+				"Consult",
+				"Treatment 2",
+				"Family",
+				"Scrub",
+				"Monitoring",
+				"Dispensary",
+				"Pharmacy",
+				"Isolation 1",
+				"Visitor",
+				"Isolation 2",
+				"Recovery"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-02.tscn",
+			"sources": [
+				[
+					"Emergency ward / medical case",
+					"medical_cabinet",
+					"(-57.55, 64.12, 23.76)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Charts / filing cabinet",
+					"office_desk",
+					"(-20.4, 64.12, 23.88)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Treatment 2 / medical case",
+					"medical_case",
+					"(-29.94, 64.12, 45.49)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Triage / medical case",
+					"loose_med",
+					"(-25.48, 64.12, 23.76)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Isolation 2 / medical case",
+					"medical_case",
+					"(-36.55, 64.12, 68.24)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-02"
+		},
+		"B2-03": {
+			"access": "built",
+			"at": "(0.0, 64.12, 92.0)",
+			"rooms": [
+				"Decon",
+				"Observation",
+				"Isolation ward",
+				"Control",
+				"Waste",
+				"Service",
+				"Interviews",
+				"WC",
+				"Clean change",
+				"Dirty change",
+				"Lost property",
+				"Registry",
+				"Ward",
+				"Ante room",
+				"Evacuation",
+				"Check"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-03.tscn",
+			"sources": [
+				[
+					"Lost property / metal crate",
+					"crate",
+					"(8.09, 64.12, 92.8)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Interviews / filing cabinet",
+					"high_security",
+					"(2.41, 64.12, 91.37)",
+					[
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"helmet_haha",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Ante room / filing cabinet",
+					"office_desk",
+					"(-2.4, 64.12, 114.12)",
+					[],
+					false
+				],
+				[
+					"Observation / electronics case",
+					"electronics_case",
+					"(-4.05, 64.12, 69.77)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"salvage_pneumatic_valve",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Decon / locker",
+					"medical_cabinet",
+					"(-13.33, 64.12, 69.82)",
+					[
+						[
+							"case_med",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(11.72, 64.12, 91.42)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-03"
+		},
+		"B2-04": {
+			"access": "built",
+			"at": "(-39.0, 64.12, 92.0)",
+			"rooms": [
+				"Cryogenic storage",
+				"Freezer hall",
+				"Observation",
+				"Frost kit",
+				"Sample log",
+				"Return",
+				"Cold records",
+				"Guard",
+				"Cabinets",
+				"Technician",
+				"Release",
+				"Receiving",
+				"Inspection",
+				"Secure intake"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-04.tscn",
+			"sources": [
+				[
+					"Cryogenic storage / research case",
+					"wo_restricted",
+					"(-41.47, 64.12, 69.79)",
+					[
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Observation / electronics case",
+					"electronics_case",
+					"(-53.35, 64.12, 91.48)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Guard / military locker",
+					"high_security",
+					"(-41.5, 64.12, 92.63)",
+					[
+						[
+							"armor_plate",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Frost kit / locker",
+					"locker",
+					"(-41.81, 64.12, 91.43)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Receiving / metal crate",
+					"crate",
+					"(-41.86, 64.12, 113.95)",
+					[
+						[
+							"mat_lumber",
+							3
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-04"
+		},
+		"B2-05": {
+			"access": "built",
+			"at": "(0.0, 64.12, 138.0)",
+			"rooms": [
+				"Mobile platforms",
+				"Actuators",
+				"Robotics",
+				"Review",
+				"Calibration",
+				"Checking",
+				"Test hall",
+				"Assembly",
+				"Inspection",
+				"Lockers",
+				"Equipment",
+				"Diagnostics"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-05.tscn",
+			"sources": [
+				[
+					"Mobile platforms / duffel bag",
+					"quick_bag",
+					"(-18.31, 64.12, 115.85)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inspection / filing cabinet",
+					"filing_drawer",
+					"(-18.59, 64.12, 160.12)",
+					[
+						[
+							"book_engineering_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Test hall / metal crate",
+					"tool_kit",
+					"(-15.54, 64.12, 138.8)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"maint_clean",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Robotics / tool chest",
+					"tool_cabinet",
+					"(-10.91, 64.12, 137.42)",
+					[
+						[
+							"salvage_epoxy_resin",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-05"
+		},
+		"B2-06": {
+			"access": "built",
+			"at": "(-39.0, 64.12, 138.0)",
+			"rooms": [
+				"Index",
+				"Release",
+				"Archive A",
+				"Reading room",
+				"Desk",
+				"Classification",
+				"WC",
+				"Records B",
+				"Evidence",
+				"Intake",
+				"Screening",
+				"Photography",
+				"Copies",
+				"Staff",
+				"Storage"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-06.tscn",
+			"sources": [
+				[
+					"Evidence / filing cabinet",
+					"high_security",
+					"(-41.4, 64.12, 138.63)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"val_centrifuge",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Photography / filing cabinet",
+					"office_desk",
+					"(-50.15, 64.12, 160.12)",
+					[
+						[
+							"salvage_desktop_cpu",
+							1
+						],
+						[
+							"ammo_9mm",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Staff / locker",
+					"locker",
+					"(-36.19, 64.12, 160.18)",
+					[
+						[
+							"cloth_hazmat",
+							1
+						],
+						[
+							"ammo_45",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Storage / metal crate",
+					"crate",
+					"(-27.39, 64.12, 159.95)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"mat_lumber",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Classification / filing cabinet",
+					"office_desk",
+					"(-36.6, 64.12, 137.37)",
+					[],
+					false
+				]
+			],
+			"title": "B2-06"
+		},
+		"B2-07": {
+			"access": "built",
+			"at": "(0.0, 64.12, 184.0)",
+			"rooms": [
+				"Observation 3",
+				"Watch",
+				"Treatment 3",
+				"Office",
+				"Recovery",
+				"Nurse",
+				"Treatment 4",
+				"Reports"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-07.tscn",
+			"sources": [
+				[
+					"Responder kit",
+					"medical_case",
+					"(4.0, 64.12, 173.0)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Treatment records",
+					"wo_restricted",
+					"(-15.0, 64.12, 201.0)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"bio_plate",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Treatment 4 / medical case",
+					"wo_restricted",
+					"(12.28, 64.12, 206.24)",
+					[
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Observation 3 / electronics case",
+					"electronics_case",
+					"(-9.57, 64.12, 161.77)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Office / filing cabinet",
+					"office_desk",
+					"(-9.27, 64.12, 206.12)",
+					[
+						[
+							"ammo_9mm",
+							10
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-07"
+		},
+		"B2-08": {
+			"access": "built",
+			"at": "(-39.0, 64.12, 184.0)",
+			"rooms": [
+				"Abandoned laboratory",
+				"Returns",
+				"Holding",
+				"Clean entry",
+				"Briefing",
+				"Containment",
+				"Interlock",
+				"Damaged isolation",
+				"Observation",
+				"Sample transit",
+				"Office",
+				"Evacuation",
+				"Gear",
+				"Incident command",
+				"Triage"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-08.tscn",
+			"sources": [
+				[
+					"Abandoned laboratory / research case",
+					"wo_restricted",
+					"(-55.91, 64.12, 161.79)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Incident command / military locker",
+					"high_security",
+					"(-36.5, 64.12, 206.12)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"val_centrifuge",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Interlock / filing cabinet",
+					"office_desk",
+					"(-29.15, 64.12, 183.37)",
+					[
+						[
+							"book_medicine_2",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Evacuation / duffel bag",
+					"survivor_stash",
+					"(-50.44, 64.12, 206.15)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"ammo_45",
+							26
+						],
+						[
+							"drink_water",
+							1
+						],
+						[
+							"ammo_12buck",
+							14
+						]
+					],
+					false
+				],
+				[
+					"Gear / locker",
+					"locker",
+					"(-48.44, 64.12, 206.18)",
+					[
+						[
+							"cloth_thermal",
+							1
+						],
+						[
+							"cloth_thermal",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Office / filing cabinet",
+					"office_desk",
+					"(-30.55, 64.12, 184.63)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-08"
+		},
+		"B2-09": {
+			"access": "built",
+			"at": "(-78.0, 64.12, 92.0)",
+			"rooms": [
+				"Restricted vault",
+				"Secure inventory",
+				"Analysis",
+				"Records",
+				"Hardware issue",
+				"Sign out",
+				"Engineering",
+				"Prototype",
+				"Fabrication",
+				"Test bay",
+				"Archive",
+				"Review room",
+				"Recovery"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-09.tscn",
+			"sources": [
+				[
+					"Secure inventory / metal crate",
+					"wo_restricted",
+					"(-75.14, 64.12, 70.05)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"val_shard",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Prototype / research case",
+					"wo_restricted",
+					"(-80.47, 64.12, 92.54)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Records / filing cabinet",
+					"filing_drawer",
+					"(-80.41, 64.12, 91.37)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Restricted vault / research case",
+					"wo_restricted",
+					"(-82.09, 64.12, 69.79)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Archive / filing cabinet",
+					"wo_restricted",
+					"(-80.41, 64.12, 114.12)",
+					[
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Hardware issue / electronics case",
+					"server_rack",
+					"(-75.57, 64.12, 91.48)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-09"
+		},
+		"B2-10": {
+			"access": "built",
+			"at": "(-78.0, 64.12, 138.0)",
+			"rooms": [
+				"Bunks",
+				"Cots",
+				"Showers",
+				"Toilets",
+				"Lockers",
+				"Change",
+				"Clean stores",
+				"Water",
+				"Emergency clinic",
+				"Radio",
+				"Roll call",
+				"Mess",
+				"Food",
+				"Waiting",
+				"Evacuation"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b2-10.tscn",
+			"sources": [
+				[
+					"Radio / electronics case",
+					"loose_tech",
+					"(-69.48, 64.12, 138.52)",
+					[
+						[
+							"salvage_optical_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Waiting / duffel bag",
+					"quick_bag",
+					"(-75.31, 64.12, 160.15)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"book_survival_1",
+							1
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Evacuation / duffel bag",
+					"survivor_stash",
+					"(-64.95, 64.12, 160.15)",
+					[
+						[
+							"ammo_12buck",
+							10
+						],
+						[
+							"med_bandage",
+							4
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Food / food box",
+					"food_supply",
+					"(-87.81, 64.12, 160.25)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Clean stores / locker",
+					"medical_cabinet",
+					"(-70.56, 64.12, 137.43)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_suppressant",
+							2
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B2-10"
+		},
+		"B3-01": {
+			"access": "built",
+			"at": "(0.0, 56.12, 46.0)",
+			"rooms": [
+				"Service dispatch",
+				"Control",
+				"Mechanisms",
+				"Calibration",
+				"Robot stores",
+				"Dock",
+				"Secure hardware",
+				"Spares"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b3-01.tscn",
+			"sources": [
+				[
+					"Control / electronics case",
+					"wo_compute",
+					"(-2.68, 56.12, 23.77)",
+					[
+						[
+							"fot_storage2",
+							1
+						],
+						[
+							"fot_storage2",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Calibration / electronics case",
+					"wo_compute",
+					"(-2.68, 56.12, 68.23)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dock / metal crate",
+					"wo_compute",
+					"(18.14, 56.12, 24.05)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Secure hardware / electronics case",
+					"wo_compute",
+					"(11.97, 56.12, 68.23)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Spares / tool chest",
+					"wo_compute",
+					"(18.27, 56.12, 68.17)",
+					[
+						[
+							"fot_storage2",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B3-01"
+		},
+		"B3-02": {
+			"access": "built",
+			"at": "(-39.0, 56.12, 46.0)",
+			"rooms": [
+				"Compute A01",
+				"Compute A02",
+				"Network trays",
+				"Memory",
+				"Service",
+				"Liquid cooling",
+				"Diagnostics",
+				"Records",
+				"Core A03",
+				"Core A04"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b3-02.tscn",
+			"sources": [
+				[
+					"Compute A02 / electronics case",
+					"wo_compute",
+					"(-20.43, 56.12, 23.77)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Memory / electronics case",
+					"wo_compute",
+					"(-36.57, 56.12, 45.48)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Service / tool chest",
+					"wo_compute",
+					"(-30.09, 56.12, 45.42)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Diagnostics / electronics case",
+					"wo_compute",
+					"(-36.57, 56.12, 46.52)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Records / filing cabinet",
+					"wo_compute",
+					"(-27.51, 56.12, 46.63)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Core A03 / electronics case",
+					"wo_compute",
+					"(-41.43, 56.12, 68.23)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Liquid cooling / tool chest",
+					"wo_compute",
+					"(-54.67, 56.12, 46.58)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B3-02"
+		},
+		"B3-03": {
+			"access": "built",
+			"at": "(0.0, 56.12, 92.0)",
+			"rooms": [
+				"Main distribution",
+				"Fiber vault",
+				"Network watch",
+				"Console",
+				"Links",
+				"Index",
+				"Clock",
+				"Timing",
+				"Relay",
+				"Switches",
+				"Patch field",
+				"Transfer",
+				"Equipment"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b3-03.tscn",
+			"sources": [
+				[
+					"Main distribution / tool chest",
+					"wo_compute",
+					"(-18.27, 56.12, 69.83)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fiber vault / research case",
+					"wo_compute",
+					"(4.09, 56.12, 69.79)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Network watch / electronics case",
+					"wo_compute",
+					"(-15.97, 56.12, 91.48)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Console / electronics case",
+					"wo_compute",
+					"(-2.43, 56.12, 91.48)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Index / filing cabinet",
+					"wo_compute",
+					"(11.08, 56.12, 91.37)",
+					[
+						[
+							"fot_storage2",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Timing / electronics case",
+					"wo_compute",
+					"(-2.43, 56.12, 92.52)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Relay / electronics case",
+					"wo_compute",
+					"(2.43, 56.12, 92.52)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patch field / electronics case",
+					"wo_compute",
+					"(-2.43, 56.12, 114.23)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Transfer / metal crate",
+					"wo_compute",
+					"(9.389999, 56.12, 113.95)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Equipment / metal crate",
+					"wo_compute",
+					"(18.14, 56.12, 113.95)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Links / electronics case",
+					"wo_compute",
+					"(9.74, 56.12, 91.48)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B3-03"
+		},
+		"B3-04": {
+			"access": "built",
+			"at": "(-39.0, 56.12, 92.0)",
+			"rooms": [
+				"Compute B01",
+				"Compute B02",
+				"Cooling",
+				"Memory",
+				"Inspection",
+				"Pilot racks",
+				"Service",
+				"Redundancy",
+				"Core B03",
+				"Core B04"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b3-04.tscn",
+			"sources": [
+				[
+					"Compute B02 / electronics case",
+					"wo_compute",
+					"(-36.57, 56.12, 69.77)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cooling / tool chest",
+					"wo_compute",
+					"(-54.67, 56.12, 91.42)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Redundancy / electronics case",
+					"wo_compute",
+					"(-23.03, 56.12, 92.52)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Core B03 / electronics case",
+					"wo_compute",
+					"(-57.57, 56.12, 114.23)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Core B04 / electronics case",
+					"wo_compute",
+					"(-36.57, 56.12, 114.23)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Memory / electronics case",
+					"wo_compute",
+					"(-32.1, 56.12, 91.48)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Compute B01 / electronics case",
+					"wo_compute",
+					"(-57.57, 56.12, 69.77)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B3-04"
+		},
+		"B3-05": {
+			"access": "built",
+			"at": "(0.0, 56.12, 138.0)",
+			"rooms": [
+				"Memory 1",
+				"Memory 2",
+				"Inventory",
+				"Guard",
+				"Media",
+				"Recovery",
+				"Secure storage",
+				"Spare units",
+				"Checksums",
+				"Control",
+				"Exchange",
+				"Handler"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b3-05.tscn",
+			"sources": [
+				[
+					"Memory 1 / electronics case",
+					"wo_compute",
+					"(-4.05, 56.12, 115.77)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Memory 2 / electronics case",
+					"wo_compute",
+					"(18.57, 56.12, 115.77)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inventory / metal crate",
+					"wo_compute",
+					"(-15.54, 56.12, 137.2)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Guard / military locker",
+					"wo_compute",
+					"(-2.5, 56.12, 137.37)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Recovery / medical case",
+					"wo_compute",
+					"(9.9, 56.12, 137.49)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Secure storage / metal crate",
+					"wo_compute",
+					"(-15.54, 56.12, 138.8)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Checksums / electronics case",
+					"wo_compute",
+					"(-10.3, 56.12, 160.23)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Exchange / locker",
+					"wo_compute",
+					"(9.44, 56.12, 160.18)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Media / electronics case",
+					"wo_compute",
+					"(8.52, 56.12, 137.48)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B3-05"
+		},
+		"B3-06": {
+			"access": "built",
+			"at": "(-39.0, 56.12, 138.0)",
+			"rooms": [
+				"Compute G01",
+				"Compute G02",
+				"Transfer",
+				"Staging",
+				"Cooling",
+				"Redundancy",
+				"Hardware service",
+				"Tools",
+				"Core G03",
+				"Core G04"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b3-06.tscn",
+			"sources": [
+				[
+					"Gamma reserve",
+					"wo_compute",
+					"(-44.0, 56.12, 117.7)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Compute G01 / electronics case",
+					"wo_compute",
+					"(-41.43, 56.12, 115.77)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Compute G02 / electronics case",
+					"wo_compute",
+					"(-20.43, 56.12, 115.77)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Transfer / metal crate",
+					"wo_compute",
+					"(-48.04, 56.12, 137.2)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cooling / tool chest",
+					"wo_compute",
+					"(-23.33, 56.12, 137.42)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Redundancy / electronics case",
+					"wo_compute",
+					"(-54.97, 56.12, 138.52)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Hardware service / electronics case",
+					"wo_compute",
+					"(-28.23, 56.12, 138.52)",
+					[
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Core G03 / electronics case",
+					"wo_compute",
+					"(-41.43, 56.12, 160.23)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Tools / tool chest",
+					"wo_compute",
+					"(-23.33, 56.12, 138.58)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B3-06"
+		},
+		"B3-07": {
+			"access": "built",
+			"at": "(0.0, 56.12, 184.0)",
+			"rooms": [
+				"Liquid return",
+				"Sensors",
+				"Thermal control",
+				"Operations",
+				"Supply",
+				"Balancing",
+				"Observation",
+				"Maintenance"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/b3-07.tscn",
+			"sources": [
+				[
+					"Panel spares",
+					"wo_compute",
+					"(16.0, 56.12, 170.0)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"wo_memory",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Liquid return / tool chest",
+					"wo_compute",
+					"(-11.61, 56.12, 161.83)",
+					[
+						[
+							"fot_storage2",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Sensors / electronics case",
+					"wo_compute",
+					"(-9.94, 56.12, 161.77)",
+					[
+						[
+							"fot_storage2",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Operations / food box",
+					"food_supply",
+					"(-10.84, 56.12, 206.25)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Balancing / electronics case",
+					"wo_compute",
+					"(18.57, 56.12, 161.77)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "B3-07"
+		},
+		"C00": {
+			"access": "built",
+			"at": "(-68.0, 143.12, -267.0)",
+			"rooms": [
+				"Riser service",
+				"Restricted entry",
+				"Quarantine",
+				"Research archive",
+				"Custody",
+				"Records",
+				"Intake",
+				"Security",
+				"Clean observation",
+				"Damaged ward",
+				"Stores",
+				"Emergency clinic",
+				"Riser service",
+				"Evacuation",
+				"Lockers"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/c00.tscn",
+			"sources": [
+				[
+					"Restricted entry / filing cabinet",
+					"wo_restricted",
+					"(-48.88, 143.12, -290.58)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Records / filing cabinet",
+					"filing_drawer",
+					"(-67.37, 143.12, -269.05)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(-84.79, 143.12, -237.7)",
+					[
+						[
+							"salvage_junction_box",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Custody / filing cabinet",
+					"filing_drawer",
+					"(-67.37, 143.12, -293.5)",
+					[],
+					false
+				],
+				[
+					"Emergency clinic / medical case",
+					"medical_case",
+					"(-87.24, 143.12, -269.1)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						],
+						[
+							"med_bandage",
+							4
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "C00"
+		},
+		"C01": {
+			"access": "built",
+			"at": "(-71.0, 153.12, -182.0)",
+			"rooms": [
+				"Returns",
+				"Consumables",
+				"Test bench",
+				"Repair",
+				"Spares",
+				"Electronics lab",
+				"SMT",
+				"Prototype issue",
+				"Archive",
+				"Intake",
+				"Lockers",
+				"WC",
+				"Administration",
+				"Director",
+				"Office",
+				"Waiting",
+				"Reception",
+				"Review",
+				"Visitors",
+				"Hardware lab",
+				"Burn-in",
+				"Prototypes",
+				"Test cell",
+				"Assembly",
+				"Component store",
+				"Simulators",
+				"Observer",
+				"Engineer office",
+				"Conference",
+				"Simulation lab",
+				"Compute",
+				"Validation",
+				"WC",
+				"Project room",
+				"QA",
+				"AI development",
+				"Training",
+				"Backup",
+				"Secure files",
+				"Archives",
+				"Review",
+				"Software",
+				"Lead",
+				"Architecture",
+				"Workroom",
+				"Design review",
+				"Quiet",
+				"WC",
+				"Lounge",
+				"Kitchen",
+				"Engineering",
+				"Briefing"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/c01.tscn",
+			"sources": [
+				[
+					"Electronics lab / research case",
+					"wo_restricted",
+					"(-70.46, 153.12, -192.72)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Prototype issue / research case",
+					"wo_restricted",
+					"(-70.46, 153.12, -179.88)",
+					[
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Burn-in / electronics case",
+					"electronics_case",
+					"(-54.27, 157.12, -184.08)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Prototypes / research case",
+					"wo_restricted",
+					"(-54.29, 157.12, -179.88)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Simulation lab / research case",
+					"wo_restricted",
+					"(-71.54, 157.12, -170.12)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Engineer office / filing cabinet",
+					"office_desk",
+					"(-71.63, 157.12, -205.99)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Test bench / electronics case",
+					"server_rack",
+					"(-54.27, 153.12, -170.65)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Software / electronics case",
+					"server_rack",
+					"(-70.48, 161.12, -166.63)",
+					[
+						[
+							"salvage_wi_fi_module",
+							1
+						],
+						[
+							"salvage_server_processor",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Simulators / electronics case",
+					"server_rack",
+					"(-70.48, 157.12, -179.92)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lead / filing cabinet",
+					"office_desk",
+					"(-70.37, 161.12, -165.3)",
+					[],
+					false
+				],
+				[
+					"QA / filing cabinet",
+					"office_desk",
+					"(-87.62, 157.12, -159.45)",
+					[],
+					false
+				],
+				[
+					"Office / filing cabinet",
+					"office_desk",
+					"(-71.63, 153.12, -158.01)",
+					[],
+					false
+				],
+				[
+					"Archives / filing cabinet",
+					"wo_restricted",
+					"(-70.37, 161.12, -205.99)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lounge / duffel bag",
+					"quick_bag",
+					"(-87.65, 161.12, -208.31)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"val_watch",
+							1
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Project room / electronics case",
+					"office_desk",
+					"(-87.73, 157.12, -170.38)",
+					[],
+					false
+				],
+				[
+					"Compute / electronics case",
+					"electronics_case",
+					"(-71.52, 157.12, -168.72)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"wo_executive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Administration / filing cabinet",
+					"office_desk",
+					"(-71.63, 153.12, -179.95)",
+					[],
+					false
+				]
+			],
+			"title": "C01  Computational research"
+		},
+		"C02": {
+			"access": "built",
+			"at": "(-68.0, 151.12, -267.0)",
+			"rooms": [
+				"Riser service",
+				"Cold store",
+				"Freezer",
+				"Sample intake",
+				"Logging",
+				"Handoff",
+				"Waste transfer",
+				"Dirty change",
+				"Clean change",
+				"Decon",
+				"Restricted descent",
+				"Receiving",
+				"Patient prep",
+				"Examination",
+				"WC",
+				"Records",
+				"Nurse",
+				"Riser service",
+				"Triage",
+				"Observation",
+				"Riser service",
+				"Cryogenic storage",
+				"Inventory",
+				"Cell imaging",
+				"Analysis",
+				"Research lab",
+				"Control",
+				"Lab manager",
+				"Reports",
+				"Observation",
+				"Treatment",
+				"Monitoring",
+				"Recovery",
+				"Wash",
+				"Isolation",
+				"Disposal",
+				"Riser service",
+				"Review suite",
+				"Staff"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/c02.tscn",
+			"sources": [
+				[
+					"Freezer / research case",
+					"wo_restricted",
+					"(-48.79, 151.12, -279.84)",
+					[
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cell imaging / research case",
+					"wo_restricted",
+					"(-48.79, 155.12, -264.88)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Research lab / research case",
+					"wo_restricted",
+					"(-67.46, 155.12, -279.04)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lab manager / research case",
+					"wo_restricted",
+					"(-67.46, 155.12, -264.88)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Treatment / medical case",
+					"wo_restricted",
+					"(-68.51, 155.12, -281.76)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Nurse / medical case",
+					"loose_med",
+					"(-87.24, 151.12, -284.2)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wash / bathroom cabinet",
+					"bathroom_cabinet",
+					"(-68.58, 155.12, -243.52)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Review suite / electronics case",
+					"office_desk",
+					"(-82.54, 155.12, -264.99)",
+					[
+						[
+							"fot_communications1",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Sample intake / research case",
+					"wo_restricted",
+					"(-48.79, 151.12, -259.74)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"wo_ledger",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inventory / metal crate",
+					"crate",
+					"(-49.05, 155.12, -276.24)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Isolation / medical case",
+					"medical_case",
+					"(-87.24, 155.12, -296.05)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Analysis / research case",
+					"lab_bench",
+					"(-48.79, 155.12, -237.97)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"book_medicine_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Observation / electronics case",
+					"electronics_case",
+					"(-87.23, 151.12, -241.97)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Staff / locker",
+					"locker",
+					"(-87.18, 155.12, -249.64)",
+					[
+						[
+							"armor_soft",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Control / electronics case",
+					"electronics_case",
+					"(-67.48, 155.12, -269.08)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Restricted descent / filing cabinet",
+					"office_desk",
+					"(-68.63, 151.12, -293.5)",
+					[
+						[
+							"ammo_9mm",
+							13
+						]
+					],
+					false
+				]
+			],
+			"title": "C02  HELIX research"
+		},
+		"C03": {
+			"access": "built",
+			"at": "(2.0, 135.12, -311.0)",
+			"rooms": [
+				"Workshop",
+				"Equipment",
+				"Assembly",
+				"QA",
+				"Parts",
+				"Tool issue",
+				"Fabrication",
+				"Materials",
+				"Loading",
+				"Mechanical tests",
+				"Receiving",
+				"WC",
+				"Prototype cage",
+				"Control",
+				"Reports",
+				"Observation",
+				"Thermal test",
+				"Test prep",
+				"Store",
+				"Ceramics",
+				"Study",
+				"Environment",
+				"Protective materials",
+				"Gallery",
+				"WC"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/c03.tscn",
+			"sources": [
+				[
+					"Parts / tool chest",
+					"tool_cabinet",
+					"(1.42, 135.12, -302.29)",
+					[
+						[
+							"mat_hardware",
+							7
+						]
+					],
+					false
+				],
+				[
+					"Test prep / research case",
+					"lab_bench",
+					"(1.46, 140.12, -313.47)",
+					[
+						[
+							"salvage_micropipette",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Materials / research case",
+					"lab_bench",
+					"(2.54, 135.12, -300.83)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(16.17, 140.12, -323.28)",
+					[],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(16.17, 135.12, -305.94)",
+					[
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Workshop / metal crate",
+					"tool_kit",
+					"(-11.95, 135.12, -298.51)",
+					[
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gallery / filing cabinet",
+					"office_desk",
+					"(16.12, 140.12, -313.41)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"ammo_9mm",
+							20
+						]
+					],
+					false
+				],
+				[
+					"Environment / filing cabinet",
+					"office_desk",
+					"(2.63, 140.12, -327.5)",
+					[],
+					false
+				]
+			],
+			"title": "C03  Materials engineering"
+		},
+		"C04": {
+			"access": "built",
+			"at": "(-55.0, 150.12, -325.0)",
+			"rooms": [
+				"Dirty change",
+				"Showers",
+				"Disposal",
+				"Clean change"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/c04.tscn",
+			"sources": [
+				[
+					"Clean change / locker",
+					"locker",
+					"(-52.54, 150.12, -318.32)",
+					[
+						[
+							"salvage_utility_knife",
+							1
+						],
+						[
+							"wo_research",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "C04  Decontamination annex"
+		},
+		"D01": {
+			"access": "built",
+			"at": "(0.0, 88.12, 184.0)",
+			"rooms": [
+				"Riser service",
+				"Service descent",
+				"Water treatment",
+				"Shift desk",
+				"Riser service",
+				"Filter shop",
+				"Riser service",
+				"North manifold",
+				"Supply riser",
+				"Instrument watch",
+				"Riser service",
+				"South platform"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/d01.tscn",
+			"sources": [
+				[
+					"Engineer locker",
+					"locker",
+					"(8.8, 88.12, 215.64)",
+					[
+						[
+							"smg_hornet",
+							1
+						],
+						[
+							"ammo_9mm",
+							16
+						],
+						[
+							"wo_probe",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shift files",
+					"filing_drawer",
+					"(15.9, 88.12, 210.0)",
+					[
+						[
+							"wo_technical",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Telemetry spares",
+					"electronics_case",
+					"(-15.0, 88.12, 162.0)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filter tools",
+					"tool_cabinet",
+					"(14.0, 88.12, 159.0)",
+					[
+						[
+							"salvage_hacksaw",
+							1
+						],
+						[
+							"mat_paint",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(16.58, 95.12, 152.2)",
+					[
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Shift desk / filing cabinet",
+					"office_desk",
+					"(6.8, 88.12, 215.62)",
+					[],
+					false
+				],
+				[
+					"Water treatment / tool chest",
+					"tool_cabinet",
+					"(-16.27, 88.12, 152.33)",
+					[
+						[
+							"salvage_fuel_pump",
+							1
+						],
+						[
+							"mat_hardware",
+							7
+						],
+						[
+							"mat_paint",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(-16.58, 95.12, 215.8)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "D01  Thermal exchange hall"
+		},
+		"D03": {
+			"access": "built",
+			"at": "(-45.0, 106.12, 112.0)",
+			"rooms": [
+				"Pressure",
+				"Spare seals",
+				"Return headers",
+				"Distribution",
+				"Test room",
+				"WC"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/d03.tscn",
+			"sources": [
+				[
+					"Distribution / tool chest",
+					"tool_kit",
+					"(-54.17, 106.12, 98.23)",
+					[
+						[
+							"maint_clean",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Return headers / tool chest",
+					"tool_kit",
+					"(-35.83, 106.12, 125.77)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"salvage_digital_calipers",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Test room / filing cabinet",
+					"office_desk",
+					"(-54.12, 106.12, 121.96)",
+					[
+						[
+							"book_scavenging_5",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "D03  Coolant distribution"
+		},
+		"D04": {
+			"access": "built",
+			"at": "(-42.0, 93.12, 222.0)",
+			"rooms": [
+				"Repair",
+				"Records",
+				"Foreman",
+				"Change",
+				"WC",
+				"Watch",
+				"Control",
+				"Incident room",
+				"Telemetry"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/d04.tscn",
+			"sources": [
+				[
+					"Watch / electronics case",
+					"electronics_case",
+					"(-48.73, 97.12, 226.05)",
+					[
+						[
+							"salvage_capacitor",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Records / filing cabinet",
+					"filing_drawer",
+					"(-48.62, 93.12, 219.95)",
+					[],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(-35.33, 93.12, 214.56)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "D04  Mechanical control"
+		},
+		"E01": {
+			"access": "built",
+			"at": "(7.0, 105.12, -16.0)",
+			"rooms": [
+				"Riser service",
+				"Holding",
+				"Interview",
+				"Medical",
+				"Property",
+				"Intake",
+				"Lockers",
+				"Briefing",
+				"WC",
+				"Riser service",
+				"Reception",
+				"Controlled store",
+				"Riser service",
+				"Briefing",
+				"Shift lead",
+				"Operations",
+				"Archive",
+				"Supply",
+				"Surveillance",
+				"Review",
+				"WC",
+				"Riser service",
+				"Administration",
+				"Director"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/e01.tscn",
+			"sources": [
+				[
+					"Interview / filing cabinet",
+					"high_security",
+					"(-4.62, 105.12, -13.95)",
+					[
+						[
+							"helmet_ballistic",
+							1
+						],
+						[
+							"val_shard",
+							1
+						],
+						[
+							"val_centrifuge",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Surveillance / military locker",
+					"high_security",
+					"(18.62, 109.12, -3.99)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"armor_plate",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(18.58, 109.12, -35.3)",
+					[
+						[
+							"salvage_high_capacity_capacitor_bank",
+							1
+						],
+						[
+							"maint_clean",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Review / electronics case",
+					"office_desk",
+					"(13.54, 109.12, -5.35)",
+					[],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(18.58, 105.12, -35.3)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Director / high security container",
+					"safe_valuables",
+					"(18.28, 109.12, -29.04)",
+					[
+						[
+							"val_antibiotics",
+							1
+						],
+						[
+							"salvage_gold_necklace",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(18.67, 109.12, -12.2)",
+					[
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lockers / locker",
+					"locker",
+					"(18.68, 105.12, -0.29)",
+					[
+						[
+							"helmet_steel",
+							1
+						],
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Intake / tool chest",
+					"tool_cabinet",
+					"(-4.67, 105.12, -34.77)",
+					[
+						[
+							"salvage_pvc_fitting",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "E01  Security headquarters"
+		},
+		"E02": {
+			"access": "built",
+			"at": "(-5.0, 107.12, 46.0)",
+			"rooms": [
+				"Inspection",
+				"Lockers",
+				"Tool store",
+				"Response bays"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/e02.tscn",
+			"sources": [
+				[
+					"Tool store / tool chest",
+					"tool_cabinet",
+					"(-6.24, 107.12, 31.83)",
+					[
+						[
+							"maint_desiccant",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "E02  Response garage"
+		},
+		"E03": {
+			"access": "built",
+			"at": "(236.0, 17.62, 484.0)",
+			"rooms": [
+				"Gate desk",
+				"Document control"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/e03.tscn",
+			"sources": [
+				[
+					"Document control / filing cabinet",
+					"filing_drawer",
+					"(231.91, 17.62, 489.12)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "E03  Main checkpoint"
+		},
+		"E04": {
+			"access": "built",
+			"at": "(-97.0, 144.12, -91.0)",
+			"rooms": [
+				"Identity",
+				"Seals"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/e04.tscn",
+			"sources": [
+				[
+					"Seals / tool chest",
+					"tool_cabinet",
+					"(-99.77, 144.12, -86.83)",
+					[
+						[
+							"mat_hardware",
+							5
+						],
+						[
+							"book_engineering_2",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "E04  Research checkpoint"
+		},
+		"E05": {
+			"access": "built",
+			"at": "(-308.0, 204.12, -184.0)",
+			"rooms": [
+				"Dispatch",
+				"Ridge kit"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/e05.tscn",
+			"sources": [
+				[
+					"Ridge kit / locker",
+					"locker",
+					"(-310.69, 204.12, -179.82)",
+					[
+						[
+							"bag_hiker",
+							1
+						],
+						[
+							"ammo_45",
+							16
+						],
+						[
+							"wo_security",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "E05  Summit checkpoint"
+		},
+		"F01": {
+			"access": "built",
+			"at": "(269.0, 13.12, 97.0)",
+			"rooms": [
+				"Riser service",
+				"Twin 01",
+				"Twin 02",
+				"Twin 03",
+				"Twin 04",
+				"Twin 05",
+				"Showers",
+				"WC",
+				"Lounge",
+				"Kitchen",
+				"Dining",
+				"Riser service",
+				"Lobby",
+				"Linen",
+				"Mail",
+				"Riser service",
+				"Twin 11",
+				"Twin 12",
+				"Twin 13",
+				"Twin 14",
+				"Twin 15",
+				"Twin 16",
+				"WC",
+				"Twin 17",
+				"Lockers",
+				"Laundry",
+				"Showers",
+				"Riser service",
+				"Television",
+				"Study",
+				"Kitchen",
+				"Riser service",
+				"Single 21",
+				"Single 22",
+				"Single 23",
+				"WC",
+				"Single 24",
+				"Single 25",
+				"Bath",
+				"Drying",
+				"Kitchen",
+				"Dining",
+				"Lounge",
+				"Riser service",
+				"Family suite",
+				"Bath"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/f01.tscn",
+			"sources": [
+				[
+					"Kitchen / food cooler",
+					"house_kitchen",
+					"(277.22, 16.72, 84.21)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(260.83, 16.72, 75.64)",
+					[],
+					false
+				],
+				[
+					"Laundry / duffel bag",
+					"quick_bag",
+					"(277.15, 16.72, 106.89)",
+					[
+						[
+							"cloth_beanie",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Study / filing cabinet",
+					"office_desk",
+					"(277.12, 16.72, 85.68999)",
+					[],
+					false
+				],
+				[
+					"Lounge / duffel bag",
+					"quick_bag",
+					"(277.15, 20.32, 99.34)",
+					[
+						[
+							"ammo_9mm",
+							7
+						],
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"food_canned",
+							1
+						],
+						[
+							"wo_employee",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Family suite / suitcase",
+					"house_bedroom",
+					"(277.3, 20.32, 94.95)",
+					[
+						[
+							"wo_probe",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Twin 16 / locker",
+					"house_bedroom",
+					"(264.29, 16.72, 78.3)",
+					[
+						[
+							"salvage_rechargeable_lantern",
+							1
+						],
+						[
+							"bag_frame",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Twin 04 / locker",
+					"house_bedroom",
+					"(264.29, 13.12, 89.11)",
+					[
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen / food cooler",
+					"house_kitchen",
+					"(277.22, 20.32, 114.12)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bath / bathroom cabinet",
+					"bathroom_cabinet",
+					"(260.83, 20.32, 81.32)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(260.92, 13.12, 118.8)",
+					[
+						[
+							"salvage_socket_set",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(276.47, 20.32, 75.2)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"salvage_flathead_screwdriver",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "F01  Employee dormitory"
+		},
+		"F02": {
+			"access": "built",
+			"at": "(339.0, 10.12, 132.0)",
+			"rooms": [
+				"Riser service",
+				"Bedroom 1",
+				"Bath 1",
+				"Living 1",
+				"Galley 1",
+				"Mail",
+				"Lounge",
+				"Parcel",
+				"Bedroom 2",
+				"Bath 2",
+				"Living 2",
+				"Riser service",
+				"Bedroom 3",
+				"Bath 3",
+				"Kitchen 3",
+				"Dining 3",
+				"Living 3",
+				"Family 4",
+				"Living 4",
+				"Kitchen 4",
+				"Bedroom 4",
+				"Bath 4",
+				"Linen",
+				"Riser service",
+				"Guest suite",
+				"Bath",
+				"Kitchen",
+				"Dining",
+				"Stores",
+				"Guest room",
+				"Study",
+				"Washroom",
+				"Director residence",
+				"Living"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/f02.tscn",
+			"sources": [
+				[
+					"Linen / duffel bag",
+					"quick_bag",
+					"(330.85, 13.72, 148.31)",
+					[
+						[
+							"book_mobility_2",
+							1
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(347.08, 17.32, 115.2)",
+					[
+						[
+							"salvage_socket_set",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Living 1 / duffel bag",
+					"quick_bag",
+					"(347.15, 10.12, 139.73)",
+					[
+						[
+							"ammo_9mm",
+							9
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Stores / metal crate",
+					"crate",
+					"(346.95, 17.32, 148.14)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"mat_panel",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(347.08, 13.72, 115.2)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen 3 / food cooler",
+					"house_kitchen",
+					"(347.22, 13.72, 137.24)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"salvage_steel_mesh",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dining / food box",
+					"food_supply",
+					"(347.25, 17.32, 145.0)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Parcel / metal crate",
+					"crate",
+					"(331.05, 10.12, 127.01)",
+					[
+						[
+							"salvage_heavy_duty_padlock",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bath 4 / bathroom cabinet",
+					"bathroom_cabinet",
+					"(330.83, 13.72, 145.05)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Guest suite / suitcase",
+					"house_bedroom",
+					"(347.3, 17.32, 125.72)",
+					[
+						[
+							"ammo_9mm",
+							13
+						]
+					],
+					false
+				],
+				[
+					"Bedroom 2 / duffel bag",
+					"house_bedroom",
+					"(330.85, 10.12, 134.34)",
+					[],
+					false
+				],
+				[
+					"Living 4 / duffel bag",
+					"quick_bag",
+					"(330.85, 13.72, 124.59)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"book_mobility_1",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "F02  Senior staff apartments"
+		},
+		"F03": {
+			"access": "built",
+			"at": "(271.0, 11.12, 160.0)",
+			"rooms": [
+				"Cold pantry",
+				"Stores",
+				"Kitchen",
+				"Wash up",
+				"Dining west",
+				"Serving",
+				"Dining east"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/f03.tscn",
+			"sources": [
+				[
+					"Cold pantry / food box",
+					"food_supply",
+					"(259.25, 11.12, 176.56)",
+					[
+						[
+							"drink_electrolyte",
+							1
+						],
+						[
+							"food_canned",
+							2
+						],
+						[
+							"drink_thermos",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Stores / metal crate",
+					"crate",
+					"(259.55, 11.12, 166.42)",
+					[
+						[
+							"ammo_45",
+							27
+						]
+					],
+					false
+				],
+				[
+					"Dining west / food box",
+					"food_supply",
+					"(282.75, 11.12, 176.56)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"food_canned",
+							2
+						],
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				]
+			],
+			"title": "F03  Cafeteria"
+		},
+		"F04": {
+			"access": "built",
+			"at": "(335.0, 10.62, 87.0)",
+			"rooms": [
+				"Riser service",
+				"Pharmacy",
+				"Treatment",
+				"WC",
+				"Triage",
+				"Consult",
+				"Waiting",
+				"Intake",
+				"Riser service",
+				"Isolation",
+				"Nurse",
+				"Linen",
+				"Ward 1",
+				"Bathroom",
+				"Ward 2",
+				"Observation"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/f04.tscn",
+			"sources": [
+				[
+					"Linen / duffel bag",
+					"quick_bag",
+					"(344.15, 14.62, 96.2)",
+					[
+						[
+							"ammo_9mm",
+							9
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(342.98, 10.62, 75.2)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Treatment / medical case",
+					"medical_case",
+					"(344.24, 10.62, 89.1)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"med_kit",
+							1
+						],
+						[
+							"salvage_laboratory_vortex_mixer",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Observation / electronics case",
+					"electronics_case",
+					"(325.77, 14.62, 98.57)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Isolation / medical case",
+					"medical_case",
+					"(344.24, 14.62, 84.9)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Ward 1 / medical case",
+					"medical_cabinet",
+					"(325.76, 14.62, 75.45)",
+					[
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				]
+			],
+			"title": "F04  Medical clinic"
+		},
+		"F05": {
+			"access": "built",
+			"at": "(264.0, 13.12, 32.0)",
+			"rooms": [
+				"Changing",
+				"Showers",
+				"Reading",
+				"Books",
+				"Games",
+				"Lounge",
+				"Gym"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/f05.tscn",
+			"sources": [
+				[
+					"Reading / duffel bag",
+					"quick_bag",
+					"(254.85, 13.12, 29.66)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"salvage_flashlight",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Showers / bathroom cabinet",
+					"bathroom_cabinet",
+					"(254.83, 13.12, 34.29)",
+					[],
+					false
+				]
+			],
+			"title": "F05  Recreation center"
+		},
+		"F06": {
+			"access": "built",
+			"at": "(338.0, 10.12, 183.0)",
+			"rooms": [
+				"Soiled intake",
+				"Sorting",
+				"Laundry",
+				"Clean issue"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/f06.tscn",
+			"sources": [
+				[
+					"Soiled intake / duffel bag",
+					"quick_bag",
+					"(338.94, 10.12, 174.85)",
+					[
+						[
+							"ammo_9mm",
+							16
+						]
+					],
+					false
+				]
+			],
+			"title": "F06  Laundry and utilities"
+		},
+		"F07": {
+			"access": "built",
+			"at": "(210.0, 17.12, 80.0)",
+			"rooms": [
+				"Drying",
+				"Heated refuge"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/f07.tscn",
+			"sources": [
+				[
+					"Heated refuge / duffel bag",
+					"survivor_stash",
+					"(213.81, 17.12, 74.85)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"drink_water",
+							2
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "F07  Warming shelter"
+		},
+		"G01": {
+			"access": "built",
+			"at": "(259.0, 13.12, 326.0)",
+			"rooms": [
+				"Bonded store",
+				"Returns",
+				"Inventory",
+				"Dispatch",
+				"Loading",
+				"Receiving"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/g01.tscn",
+			"sources": [
+				[
+					"Bonded store / metal crate",
+					"high_security",
+					"(269.93, 13.12, 297.05)",
+					[
+						[
+							"rifle_ak47",
+							1
+						],
+						[
+							"rifle_ak47",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dispatch / electronics case",
+					"electronics_case",
+					"(268.59, 13.12, 355.23)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inventory / metal crate",
+					"crate",
+					"(270.38, 13.12, 354.95)",
+					[
+						[
+							"salvage_rubber_gasket",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "G01  Main warehouse"
+		},
+		"G02": {
+			"access": "built",
+			"at": "(259.0, 15.12, 392.0)",
+			"rooms": [
+				"Parts",
+				"Cage",
+				"Service bay",
+				"Workbenches",
+				"WC",
+				"Tool issue",
+				"Inspection"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/g02.tscn",
+			"sources": [
+				[
+					"Parts / tool chest",
+					"tool_cabinet",
+					"(270.67, 15.12, 384.64)",
+					[
+						[
+							"mat_paint",
+							1
+						],
+						[
+							"maint_clean",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Workbenches / tool chest",
+					"tool_cabinet",
+					"(247.33, 15.12, 375.73)",
+					[
+						[
+							"mat_scrap_metal",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "G02  Maintenance workshop"
+		},
+		"G03": {
+			"access": "built",
+			"at": "(254.0, 12.12, 254.0)",
+			"rooms": [
+				"Riser service",
+				"Bonded stores",
+				"Transfer",
+				"Dispatch",
+				"Scale",
+				"Freight lift",
+				"Screening",
+				"Inspection",
+				"WC",
+				"Riser service",
+				"Incoming",
+				"Outgoing",
+				"Riser service",
+				"Records",
+				"Seal store",
+				"Customs",
+				"Staff lounge",
+				"WC",
+				"Dispatch control",
+				"Briefing",
+				"Riser service",
+				"Supervisors",
+				"Overlook"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/g03.tscn",
+			"sources": [
+				[
+					"Staff lounge / duffel bag",
+					"quick_bag",
+					"(265.65, 17.12, 264.42)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Transfer / metal crate",
+					"crate",
+					"(265.45, 12.12, 251.14)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(263.28, 12.12, 234.7)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"salvage_flathead_screwdriver",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Scale / filing cabinet",
+					"office_desk",
+					"(265.62, 12.12, 266.41)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Screening / filing cabinet",
+					"filing_drawer",
+					"(242.38, 12.12, 239.1)",
+					[
+						[
+							"salvage_employee_identification_card",
+							1
+						]
+					],
+					false
+				],
+				[
+					"WC / bathroom cabinet",
+					"bathroom_cabinet",
+					"(265.67, 17.12, 272.86)",
+					[],
+					false
+				],
+				[
+					"Supervisors / filing cabinet",
+					"office_desk",
+					"(242.38, 17.12, 262.08)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Customs / filing cabinet",
+					"office_desk",
+					"(265.62, 17.12, 256.41)",
+					[
+						[
+							"book_medicine_3",
+							1
+						],
+						[
+							"ammo_9mm",
+							11
+						]
+					],
+					false
+				]
+			],
+			"title": "G03  Freight terminal"
+		},
+		"G04": {
+			"access": "built",
+			"at": "(-7.0, 98.12, 321.0)",
+			"rooms": [
+				"Riser service",
+				"Platform",
+				"Control",
+				"Repair",
+				"Waiting",
+				"WC",
+				"Ticketing",
+				"Loading",
+				"Riser service",
+				"Guides",
+				"Drive machinery",
+				"Brake service",
+				"Store",
+				"Watch",
+				"Controls"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/g04.tscn",
+			"sources": [
+				[
+					"Drive machinery / tool chest",
+					"tool_cabinet",
+					"(-16.17, 103.12, 318.27)",
+					[
+						[
+							"salvage_hacksaw",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Riser service / tool box",
+					"tool_kit",
+					"(-16.08, 98.12, 335.3)",
+					[
+						[
+							"salvage_transformer",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Waiting / duffel bag",
+					"quick_bag",
+					"(2.15, 98.12, 327.26)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Ticketing / duffel bag",
+					"quick_bag",
+					"(2.15, 98.12, 318.31)",
+					[
+						[
+							"cloth_beanie",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Controls / electronics case",
+					"electronics_case",
+					"(2.23, 103.12, 312.07)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "G04  Cable car terminal"
+		},
+		"G05": {
+			"access": "built",
+			"at": "(323.0, 14.12, 267.0)",
+			"rooms": [
+				"Sorting",
+				"Compactor",
+				"Waste",
+				"WC",
+				"Transfer"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/g05.tscn",
+			"sources": [
+				[
+					"Transfer / metal crate",
+					"crate",
+					"(316.55, 14.12, 275.64)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Compactor / tool chest",
+					"scrap_bin",
+					"(329.67, 14.12, 269.73)",
+					[
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "G05  Waste processing"
+		},
+		"H01": {
+			"access": "built",
+			"at": "(418.0, 5.12, -248.0)",
+			"rooms": [
+				"Riser service",
+				"Turbine governor",
+				"Tailrace",
+				"Maintenance",
+				"Riser service",
+				"Turbine control",
+				"Riser service",
+				"Water monitoring",
+				"Inspection",
+				"Dispatch",
+				"Riser service",
+				"Control console"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/h01.tscn",
+			"sources": [
+				[
+					"Turbine control / electronics case",
+					"electronics_case",
+					"(404.01, 5.12, -225.31)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Water monitoring / electronics case",
+					"electronics_case",
+					"(432.07, 11.12, -270.69)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Control console / electronics case",
+					"electronics_case",
+					"(404.01, 11.12, -225.31)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Turbine governor / tool chest",
+					"tool_kit",
+					"(431.77, 5.12, -270.63)",
+					[
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inspection / filing cabinet",
+					"filing_drawer",
+					"(432.1, 11.12, -221.38)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "H01  Hydroelectric powerhouse"
+		},
+		"H02": {
+			"access": "built",
+			"at": "(393.0, 12.12, -331.0)",
+			"rooms": [
+				"Intake",
+				"Filters",
+				"Backup hall",
+				"Exhaust",
+				"Valves",
+				"Inspection",
+				"Panel"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/h02.tscn",
+			"sources": [
+				[
+					"Exhaust / tool chest",
+					"tool_cabinet",
+					"(381.33, 12.12, -340.13)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Valves / tool chest",
+					"tool_cabinet",
+					"(381.33, 12.12, -338.17)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "H02  Backup generator hall"
+		},
+		"H05": {
+			"access": "built",
+			"at": "(381.0, 16.12, -420.0)",
+			"rooms": [
+				"Dispatch",
+				"Switch room",
+				"Changing",
+				"Service entry",
+				"Supervisor",
+				"Operations",
+				"Monitoring",
+				"Dam telemetry"
+			],
+			"scene": "res://scenes/maps/whiteout/buildings/h05.tscn",
+			"sources": [
+				[
+					"Dispatch / electronics case",
+					"electronics_case",
+					"(387.73, 16.12, -423.41)",
+					[
+						[
+							"bp_radio_set",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Monitoring / electronics case",
+					"electronics_case",
+					"(374.27, 20.12, -429.07)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supervisor / filing cabinet",
+					"office_desk",
+					"(387.62, 20.12, -425.06)",
+					[],
+					false
+				]
+			],
+			"title": "H05  Power control center"
+		}
+	},
+	"exits": 5,
+	"exterior": [],
+	"items": {
+		"ammo_12buck": 24,
+		"ammo_45": 128,
+		"ammo_556_nato": 15,
+		"ammo_9mm": 209,
+		"armor_plate": 2,
+		"armor_soft": 1,
+		"bag_frame": 1,
+		"bag_hiker": 2,
+		"bag_sling": 3,
+		"bio_plate": 1,
+		"bio_samples": 12,
+		"book_engineering_1": 1,
+		"book_engineering_2": 2,
+		"book_engineering_5": 1,
+		"book_fieldcraft_2": 1,
+		"book_maintenance_3": 1,
+		"book_medicine_1": 1,
+		"book_medicine_2": 1,
+		"book_medicine_3": 1,
+		"book_mobility_1": 1,
+		"book_mobility_2": 2,
+		"book_scavenging_5": 1,
+		"book_survival_1": 1,
+		"book_survival_2": 1,
+		"bp_radio_set": 1,
+		"case_med": 3,
+		"cloth_beanie": 5,
+		"cloth_gloves": 1,
+		"cloth_hazmat": 1,
+		"cloth_thermal": 2,
+		"drink_electrolyte": 1,
+		"drink_thermos": 1,
+		"drink_water": 14,
+		"elec_board": 76,
+		"elec_drive": 98,
+		"elec_radio": 11,
+		"elec_scanner": 19,
+		"food_canned": 35,
+		"fot_communications1": 1,
+		"fot_storage1": 1,
+		"fot_storage2": 6,
+		"helmet_ballistic": 1,
+		"helmet_haha": 1,
+		"helmet_steel": 1,
+		"ind_cell": 13,
+		"ind_fuse": 17,
+		"ind_gears": 15,
+		"ind_wire": 14,
+		"maint_clean": 5,
+		"maint_desiccant": 1,
+		"maint_lube_general": 8,
+		"maint_warmer": 2,
+		"mat_hardware": 35,
+		"mat_lumber": 5,
+		"mat_paint": 4,
+		"mat_panel": 4,
+		"mat_scrap_metal": 3,
+		"med_bandage": 53,
+		"med_kit": 8,
+		"rifle_ak47": 3,
+		"salvage_advanced_biosynthetic_material": 1,
+		"salvage_biological_monitoring_sensor": 1,
+		"salvage_capacitor": 1,
+		"salvage_computer_fan": 1,
+		"salvage_desktop_cpu": 1,
+		"salvage_digital_calipers": 1,
+		"salvage_drive_belt": 1,
+		"salvage_electrical_outlet": 1,
+		"salvage_employee_identification_card": 1,
+		"salvage_epoxy_resin": 2,
+		"salvage_facility_blueprint": 1,
+		"salvage_flashlight": 1,
+		"salvage_flathead_screwdriver": 2,
+		"salvage_fuel_pump": 1,
+		"salvage_gold_necklace": 1,
+		"salvage_grease_cartridge": 1,
+		"salvage_hacksaw": 2,
+		"salvage_heavy_duty_padlock": 2,
+		"salvage_high_capacity_capacitor_bank": 1,
+		"salvage_junction_box": 1,
+		"salvage_laboratory_vortex_mixer": 1,
+		"salvage_maintenance_logbook": 1,
+		"salvage_micropipette": 1,
+		"salvage_optical_drive": 1,
+		"salvage_pneumatic_valve": 1,
+		"salvage_pvc_fitting": 1,
+		"salvage_rechargeable_lantern": 1,
+		"salvage_rubber_gasket": 1,
+		"salvage_server_processor": 1,
+		"salvage_socket_set": 2,
+		"salvage_ssd": 1,
+		"salvage_steel_mesh": 1,
+		"salvage_transformer": 1,
+		"salvage_utility_knife": 1,
+		"salvage_valve_wheel": 1,
+		"salvage_wi_fi_module": 1,
+		"smg_hornet": 1,
+		"treat_serum": 7,
+		"treat_stabilizer": 3,
+		"treat_suppressant": 15,
+		"val_antibiotics": 1,
+		"val_centrifuge": 3,
+		"val_shard": 19,
+		"val_watch": 12,
+		"wo_employee": 1,
+		"wo_executive": 1,
+		"wo_ledger": 20,
+		"wo_memory": 19,
+		"wo_pass": 1,
+		"wo_probe": 2,
+		"wo_research": 1,
+		"wo_security": 1,
+		"wo_technical": 1
+	},
+	"loose": 0,
+	"probes": 0,
+	"scene": "res://scenes/maps/whiteout/whiteout.tscn",
+	"searches": 332,
+	"seed": 1038172208,
+	"starts": 20
+}

@@ -1,0 +1,196 @@
+Selected Godot 4.7.2 output on Windows, 20 December 2026
+See README.md for run conditions, limitations and commands. Overlapping suites are separate.
+
+Deployed River Bend
+READY 60639 polygons / 1078 containers / 4 SUVs
+PARKING 78 driveways
+TRIGGERS 1078
+REGIONS 204 max snap 0.56358587741852 PATROL legs 42
+SCAV 478 regions 1324 links []
+PATH Ellis AFB bends 37 shortfall 0.37776312232018
+PATH Mercy Springs bends 565 shortfall 0.43998992443085
+PATH Orchard Exchange bends 470 shortfall 0.12995266914368
+PATH Freight Depot bends 641 shortfall 0.27513182163239
+PATH The Boneyard bends 210 shortfall 0.17511108517647
+PATH Sunfield bends 890 shortfall 0.15107360482216
+PATH Water Treatment bends 724 shortfall 0.37107852101326
+PATH Last Chance bends 320 shortfall 0.4915509223938
+PATH Blackrock Quarry bends 700 shortfall 0.20834977924824
+PATH Eidolon Site 09 bends 1447 shortfall 0.03559389337897
+PATH Summit Relay bends 1482 shortfall 0.29324072599411
+PATH Quarantine Processing bends 1139 shortfall 0.43654942512512
+PATH Proving Grounds bends 822 shortfall 0.18239344656467
+PATH Camp Haven bends 364 shortfall 0.30977758765221
+COLLISION Ellis Command Court 22 active cells
+COLLISION Filter Road 25 active cells
+COLLISION Isolation Approach 23 active cells
+COLLISION Mercy Commons 31 active cells
+RIVER (-1512.0, 3.754162, -956.0) water 5.21767115592957 swimming true
+FOOT (-795.0, 8.370944, 486.6856)
+DRIVE (-1416.0, 8.400037, 312.0001) to (-1416.0, 8.370799, 342.2725) km/h 50.8003280639648
+LIFT (-620.0, 33.76908, 613.0) rise 25.8390784263611
+RESULT 1718 checks, 0 failures
+
+Raid deployments, evidence and extraction
+DEPLOY ellis_apron day clear 26627 ms
+HOUSE 163 searches 5 kitchen food_canned saved totals { "ind_wire": 1, "food_canned": 1 }
+ROUTE ellis_apron -> bl_sunfield -> bl_ellis -> bl_west_orders -> haul_gate 10315 m / 50.56 min recovered 1.0
+DEPLOY ellis_fan dusk clear 24409 ms
+ROUTE ellis_fan -> bl_range -> bl_prototype -> north_freight 10364 m / 50.80 min recovered 2.0
+DEPLOY ellis_ridge day fog 25335 ms
+ROUTE ellis_ridge -> bl_site09 -> bl_eidolon_data -> relay_spur 1285 m / 6.30 min recovered 3.0
+DEPLOY ellis_basin day clear 24667 ms
+SEARCH Mercy Springs driver's suitcase third person true spatial true eye distance 1.72166919708252
+ROUTE ellis_basin -> bl_mercy -> bl_ellis_records -> wash_gate 877 m / 4.30 min recovered 4.0
+RESULT 453 checks, 0 failures
+
+32 seeds per ordinary allocation
+ALLOCATIONS 7840 rolled 14379 loose 1460 failures 0
+
+Room recipes and bounds
+ROOMS perimeter 883
+ROOMS terminal 18
+ROOMS eidolon 128
+ROOMS everglades 126
+PLACEMENTS 0
+
+Whiteout
+FIT 857 rooms, 7759 articles, 321 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 2470
+
+Badlands
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 22153
+
+Regional scenes
+SURVEY perimeter buildings 43 containers 728 loose 74 stacks 1020 build_ms 10938
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 5742
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 4859
+
+Freight, headquarters and wetlands
+SURVEY terminal buildings 5 containers 102 loose 97 stacks 254 build_ms 5501
+SURVEY eidolon buildings 60 containers 157 loose 14 stacks 258 build_ms 13987
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 6795
+
+Night
+SURVEY perimeter buildings 43 containers 728 loose 74 stacks 1020 build_ms 11777
+SURVEY terminal buildings 5 containers 102 loose 97 stacks 254 build_ms 5309
+SURVEY eidolon buildings 60 containers 157 loose 14 stacks 258 build_ms 11012
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 7105
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 4869
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 7115
+
+Evening
+SURVEY perimeter buildings 43 containers 728 loose 74 stacks 1020 build_ms 10576
+SURVEY terminal buildings 5 containers 102 loose 97 stacks 254 build_ms 5194
+SURVEY eidolon buildings 60 containers 157 loose 14 stacks 258 build_ms 14283
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 5714
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 4708
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 4932
+
+badlands_encounters, whiteout, fieldwork, level_designer, field_os, inventory, profile, raid, bunker_hub
+11251 checks, 0 failures
+
+terminal, eidolon_traverse, arch, arch_pro, bunker, woodlands_features, map_availability
+ERROR: ArchCatalog: unknown component nonsense
+19476 checks, 0 failures
+
+everglades, eden, layouts
+996 checks, 0 failures
+
+map_scene
+8224 checks, 0 failures
+
+architecture, badlands_encounters, bunker_hub
+1076 checks, 0 failures
+
+Co-op host
+COOP_BUILD 7839
+COOP_INSERT 19250 (-317.9067, 0.1, -169.9479)
+COOP_BUDGET {"late_ticks":65,"replication_ms":[0.141,0.241,0.383],"samples":441,"static_memory":1697250175.0,"tick_spacing_ms":[31.108,46.482,47.079]}
+COOP_TRADE {"after_reload":4,"delivered":1}
+COOP_RESULT {"bytes":[11084,89589,35509,0],"count":2,"host":true,"ms":32421,"passed":true,"received":106400}
+
+Co-op client
+COOP_BUILD 3834
+COOP_INSERT 14450 (-317.9067, 0.1, -169.9479)
+COOP_TRADE {"after_reload":0,"delivered":0}
+COOP_RESULT {"bytes":[2596,103804,0,0],"count":2,"host":false,"ms":28437,"passed":true,"received":136182}
+
+Badlands mixed luck host
+COOP_BUILD 7807
+COOP_INSERT 32930 (1336.0, 14.06, -1993.0)
+COOP_ALLOCATION personal 1.0 world 1.0
+COOP_SURFACES 45 2994030992 seed_type 2
+COOP_PROPERTY block_211 drink_water/(-249.99, 11.51, 1301.46)
+COOP_CLAIM drink_water owned 1
+COOP_REMOVED drink_water/(-249.99, 11.51, 1301.46)
+COOP_BUDGET {"late_ticks":55,"replication_ms":[0.15,0.24,0.316],"samples":379,"static_memory":3986848597.0,"tick_spacing_ms":[31.102,46.135,46.664]}
+COOP_TRADE {"after_reload":4,"delivered":1}
+COOP_RESULT {"bytes":[15363,85738,30646,0],"count":2,"host":true,"ms":41880,"passed":true,"received":88660}
+
+Badlands mixed luck client
+COOP_BUILD 3801
+COOP_INSERT 25032 (1336.0, 14.06, -1993.0)
+COOP_ALLOCATION personal 0.3333333333 world 1.0
+COOP_SURFACES 45 2994030992 seed_type 3
+COOP_PROPERTY block_211 drink_water/(-249.99, 11.51, 1301.46)
+COOP_REMOVED drink_water/(-249.99, 11.51, 1301.46)
+COOP_TRADE {"after_reload":0,"delivered":0}
+COOP_RESULT {"bytes":[2612,92542,0,0],"count":2,"host":false,"ms":37928,"passed":true,"received":131747}
+
+Co-op population check ? unresolved
+FAIL population bounds badlands
+COOP_CHECKS 111 failures 1
+
+architecture, raid, inventory, field_os, profile, badlands_encounters
+8398 checks, 0 failures
+
+Static bunker finishes
+MASONRY (5115, 320)
+CAPTURE Materials_Hall
+CAPTURE HallEntrance
+CAPTURE UpperBalcony
+CAPTURE StartingRoom
+CAPTURE SurfaceReturn
+CAPTURE Floor2_Top
+CAPTURE Floor1_Top
+
+Shop approaches and counters
+CAPTURE Front_Materials
+CAPTURE Counter_Materials
+CAPTURE Front_ArmsDealer
+CAPTURE Counter_ArmsDealer
+CAPTURE Front_RandomGoods
+CAPTURE Counter_RandomGoods
+CAPTURE Front_FoodWest
+CAPTURE Counter_FoodWest
+CAPTURE Front_Gunsmith
+CAPTURE Counter_Gunsmith
+CAPTURE Front_FoodEast
+CAPTURE Counter_FoodEast
+CAPTURE Front_ApparelArmor
+CAPTURE Counter_ApparelArmor
+CAPTURE Front_Medical
+CAPTURE Counter_Medical
+CAPTURE Floor2_Top
+CAPTURE Floor1_Top
+
+Script compilation
+compiled 657 scripts, 0 failures
+
+Item finish audit ? unresolved
+FAIL [test_loot_finishes] cloth_redline_cap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_cap missing wear material
+FAIL [test_loot_finishes] cloth_redline_wrap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_wrap missing wear material
+FAIL [test_loot_finishes] cloth_redline_gloves missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_gloves missing wear material
+FAIL [test_loot_finishes] ammo_rook missing wear material
+Material review  26319 checks, 7 failures
+
+Navigation warnings in the Everglades / EDEN / layouts log
+92 x WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+92 x WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+92 x WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+21 x WARNING: Navigation region synchronization had 2 edge error(s).

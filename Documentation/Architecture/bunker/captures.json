@@ -1,0 +1,58 @@
+{
+	"capture_failures": [],
+	"failures": [],
+	"gpu": "NVIDIA GeForce RTX 4090",
+	"performance": {
+		"Floor1_Top": {
+			"draw_calls": 1158,
+			"median_frame_ms": 3.27,
+			"p95_frame_ms": 3.641,
+			"primitives": 277795
+		},
+		"Floor2_Top": {
+			"draw_calls": 1570,
+			"median_frame_ms": 3.538,
+			"p95_frame_ms": 3.983,
+			"primitives": 358256
+		},
+		"HallEntrance": {
+			"draw_calls": 1247,
+			"median_frame_ms": 6.45,
+			"p95_frame_ms": 283.983,
+			"primitives": 399630
+		},
+		"Materials_Hall": {
+			"draw_calls": 2240,
+			"median_frame_ms": 6.423,
+			"p95_frame_ms": 312.058,
+			"primitives": 652441
+		},
+		"StartingRoom": {
+			"draw_calls": 133,
+			"median_frame_ms": 4.087,
+			"p95_frame_ms": 4.613,
+			"primitives": 92586
+		},
+		"SurfaceReturn": {
+			"draw_calls": 28,
+			"median_frame_ms": 3.384,
+			"p95_frame_ms": 3.767,
+			"primitives": 42997
+		},
+		"UpperBalcony": {
+			"draw_calls": 1495,
+			"median_frame_ms": 6.451,
+			"p95_frame_ms": 181.343,
+			"primitives": 501416
+		}
+	},
+	"post_fx": true,
+	"reached": [],
+	"render_scale": 1.0,
+	"renderer": "Windows",
+	"stationary_views": true,
+	"viewport": [
+		3840,
+		2160
+	]
+}

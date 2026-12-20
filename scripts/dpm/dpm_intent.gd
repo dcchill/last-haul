@@ -26,7 +26,13 @@ func read_local(can_act: bool) -> void:
 		jump_held = false
 		return
 	move = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	sprint = Input.is_action_pressed("sprint")
+	if Game.settings.toggle_sprint:
+		if move.is_zero_approx() or Input.is_action_pressed("aim") or Input.is_action_pressed("crouch"):
+			sprint = false
+		elif Input.is_action_just_pressed("sprint"):
+			sprint = not sprint
+	else:
+		sprint = Input.is_action_pressed("sprint")
 	crouch = Input.is_action_pressed("crouch")
 	jump_held = Input.is_action_pressed("jump")
 	crouch_pressed = Input.is_action_just_pressed("crouch")

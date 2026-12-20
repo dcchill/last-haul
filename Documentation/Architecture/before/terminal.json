@@ -1,0 +1,2174 @@
+{
+	"active": false,
+	"buildings": {
+		"Buildings/CollectorBarracks": {
+			"access": "built",
+			"at": "(-182.38, 0.0, 80.5)",
+			"rooms": [
+				"dorm",
+				"dorm"
+			],
+			"scene": "res://scenes/maps/shipping_terminal/buildings/collector_barracks.tscn",
+			"sources": [
+				[
+					"Crew Lockers",
+					"locker",
+					"(-192.94, 0.06, 81.9)",
+					[
+						[
+							"smg_hornet",
+							1
+						],
+						[
+							"rig_chest",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Duffel Bag",
+					"quick_bag",
+					"(-186.68, 0.06, 80.9)",
+					[
+						[
+							"ammo_9mm",
+							23
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Crew Lockers",
+					"locker",
+					"(-171.81, 0.06, 81.9)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "Crew Barracks"
+		},
+		"Buildings/CollectorLair": {
+			"access": "built",
+			"at": "(-153.38, 0.0, 64.5)",
+			"rooms": [
+				"office",
+				"armory",
+				"storage"
+			],
+			"scene": "res://scenes/maps/shipping_terminal/buildings/collector_lair.tscn",
+			"sources": [
+				[
+					"The Collector's Desk",
+					"office_desk",
+					"(-157.98, 0.06, 63.3)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Ledger Safe",
+					"safe_valuables",
+					"(-161.1, 1.21, 60.18)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Ledgers",
+					"filing_drawer",
+					"(-162.88, 0.06, 62.86)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Armoury Lockers",
+					"locker",
+					"(-151.84, 0.06, 60.43)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"ammo_45",
+							26
+						]
+					],
+					false
+				],
+				[
+					"Armoury Safe",
+					"gun_safe",
+					"(-147.47, 0.06, 60.48)",
+					[
+						[
+							"ammo_556_nato",
+							37
+						],
+						[
+							"ammo_762",
+							15
+						]
+					],
+					false
+				],
+				[
+					"Weapon Case",
+					"weapon_crate",
+					"(-149.48, 0.06, 64.9)",
+					[
+						[
+							"book_maintenance_2",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Military Crate",
+					"military_crate",
+					"(-151.42, 0.06, 68.53)",
+					[
+						[
+							"part_scope_6x",
+							1
+						],
+						[
+							"salvage_flight_data_recorder",
+							1
+						],
+						[
+							"ammo_762x39_sp",
+							34
+						]
+					],
+					false
+				],
+				[
+					"The Collector's Stash",
+					"high_security",
+					"(-144.36, 0.06, 65.91)",
+					[
+						[
+							"treat_catalyst",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"val_centrifuge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Hidden Stash",
+					"survivor_stash",
+					"(-144.2, 0.06, 62.74)",
+					[
+						[
+							"food_ration",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"rifle_ak47",
+							1
+						],
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				]
+			],
+			"title": "The Collector's Lair"
+		},
+		"Buildings/CollectorShop": {
+			"access": "built",
+			"at": "(-152.38, 0.0, 86.5)",
+			"rooms": [
+				"break",
+				"workshop"
+			],
+			"scene": "res://scenes/maps/shipping_terminal/buildings/collector_shop.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-159.84, 0.06, 84.08)",
+					[],
+					false
+				],
+				[
+					"Mess Counter",
+					"food_supply",
+					"(-158.59, 0.06, 83.0)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Pantry",
+					"food_supply",
+					"(-154.84, 0.06, 90.05)",
+					[
+						[
+							"drink_water",
+							1
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Tool Chest",
+					"tool_cabinet",
+					"(-144.82, 0.06, 84.22)",
+					[
+						[
+							"salvage_windshield_wiper",
+							1
+						],
+						[
+							"maint_desiccant",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "Mess and Workshop"
+		},
+		"Buildings/WarehouseA": {
+			"access": "built",
+			"at": "(-30.88, 0.0, 7.25)",
+			"rooms": [
+				"warehouse",
+				"dock",
+				"storage",
+				"office",
+				"break"
+			],
+			"scene": "res://scenes/maps/shipping_terminal/buildings/warehouse_a.tscn",
+			"sources": [
+				[
+					"Freight Crate",
+					"crate",
+					"(-67.88, 0.06, 10.95)",
+					[
+						[
+							"mat_hardware",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Cargo Crate",
+					"crate",
+					"(-42.88, 0.06, 11.15)",
+					[
+						[
+							"salvage_machine_lubricant",
+							1
+						],
+						[
+							"salvage_pressure_gauge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Boxes",
+					"scrap_bin",
+					"(-19.88, 0.06, 10.95)",
+					[
+						[
+							"salvage_hose_clamps",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Seized Crate",
+					"military_crate",
+					"(-82.38, 0.06, 6.08)",
+					[
+						[
+							"part_barrel_20",
+							1
+						],
+						[
+							"ammo_762x39_ap",
+							20
+						]
+					],
+					false
+				],
+				[
+					"Electronics Case",
+					"electronics_case",
+					"(-35.88, 0.06, 1.75)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Ration Box",
+					"food_supply",
+					"(-55.88, 0.06, 5.75)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"drink_electrolyte",
+							1
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dock Crate",
+					"crate",
+					"(-51.88, 0.06, 21.75)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bonded Container",
+					"high_security",
+					"(21.13, 0.06, -1.75)",
+					[
+						[
+							"treat_catalyst",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Customs Safe",
+					"gun_safe",
+					"(1.16, 0.06, -8.28)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Seized Military Crate",
+					"military_crate",
+					"(20.87, 0.06, 4.88)",
+					[
+						[
+							"helmet_steel",
+							1
+						],
+						[
+							"ammo_556_nato",
+							47
+						]
+					],
+					false
+				],
+				[
+					"Seized Weapon Case",
+					"weapon_crate",
+					"(3.13, 0.06, 1.25)",
+					[
+						[
+							"ammo_762x39_sp",
+							36
+						],
+						[
+							"rifle_qbz191",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Inspector's Desk",
+					"office_desk",
+					"(-2.02, 0.06, 5.68)",
+					[],
+					false
+				],
+				[
+					"Clerk's Desk",
+					"office_desk",
+					"(6.49, 0.06, 5.68)",
+					[],
+					false
+				],
+				[
+					"Manifest Cabinet",
+					"filing_drawer",
+					"(10.73, 0.06, 9.01)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(27.61, 0.06, 8.24)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"ammo_12buck",
+							8
+						]
+					],
+					false
+				],
+				[
+					"Vending Machine",
+					"food_supply",
+					"(27.58, 0.06, 17.58)",
+					[
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				]
+			],
+			"title": "Customs Warehouse A"
+		},
+		"Buildings/WarehouseB": {
+			"access": "built",
+			"at": "(92.25, 0.0, 7.13)",
+			"rooms": [
+				"warehouse",
+				"dock",
+				"storage",
+				"plant",
+				"workshop",
+				"supply"
+			],
+			"scene": "res://scenes/maps/shipping_terminal/buildings/warehouse_b.tscn",
+			"sources": [
+				[
+					"Freight Crate",
+					"crate",
+					"(60.25, 0.06, 7.98)",
+					[
+						[
+							"salvage_cargo_strap",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cargo Crate",
+					"crate",
+					"(86.25, 0.06, 7.78)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Boxes",
+					"scrap_bin",
+					"(98.12, 0.06, 6.84)",
+					[],
+					false
+				],
+				[
+					"Pallet Crate",
+					"crate",
+					"(74.25, 0.06, -0.82)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Freight Crate",
+					"crate",
+					"(96.25, 0.06, 20.67)",
+					[
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cold Locker",
+					"food_supply",
+					"(113.1, 0.06, -10.0)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Ration Box",
+					"food_supply",
+					"(121.25, 0.06, -3.13)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Tool Chest",
+					"tool_cabinet",
+					"(118.05, 0.06, 14.78)",
+					[
+						[
+							"salvage_insulation_roll",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"maint_lube_cold",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Tool Chest",
+					"tool_cabinet",
+					"(133.3, 0.06, 3.47)",
+					[
+						[
+							"maint_clean",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(113.23, 0.06, 15.72)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Stock Boxes",
+					"scrap_bin",
+					"(122.26, 0.06, 15.46)",
+					[],
+					false
+				]
+			],
+			"title": "Freight Station B"
+		}
+	},
+	"exits": 3,
+	"exterior": [
+		[
+			"Sealed Crate",
+			"crate",
+			"(-143.33, 0.04, -5.64)",
+			[
+				[
+					"ind_gears",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(-141.78, 0.04, -5.08)",
+			[
+				[
+					"ammo_762x39",
+					26
+				],
+				[
+					"ammo_556_nato_ap",
+					28
+				],
+				[
+					"salvage_altimeter",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ration Pallet",
+			"food_supply",
+			"(-121.79, 0.04, -5.76)",
+			[
+				[
+					"drink_water",
+					1
+				],
+				[
+					"food_canned",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ration Pallet",
+			"food_supply",
+			"(-120.24, 0.04, -5.08)",
+			[
+				[
+					"food_canned",
+					2
+				],
+				[
+					"food_ration",
+					1
+				],
+				[
+					"food_canned",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-164.86, 0.04, -2.95)",
+			[
+				[
+					"salvage_aircraft_pressure_gauge",
+					1
+				],
+				[
+					"ind_fuse",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Sealed Crate",
+			"crate",
+			"(-186.41, 0.04, 9.62)",
+			[
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-184.86, 0.04, 10.32)",
+			[
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-164.86, 0.04, 12.44)",
+			[
+				[
+					"ammo_45",
+					27
+				],
+				[
+					"ind_gears",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-143.33, 0.04, 12.49)",
+			[
+				[
+					"ind_gears",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Boxed Goods",
+			"scrap_bin",
+			"(-164.86, 0.04, 17.46)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"mat_fabric",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-194.47, 0.04, 20.03)",
+			[
+				[
+					"mat_lumber",
+					4
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(-186.41, 0.04, 20.07)",
+			[
+				[
+					"armor_plate",
+					1
+				],
+				[
+					"ammo_45",
+					21
+				],
+				[
+					"salvage_encrypted_communications_terminal",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Freight Crate",
+			"crate",
+			"(-184.86, 0.04, 20.68)",
+			[
+				[
+					"ammo_12buck",
+					6
+				],
+				[
+					"ammo_45",
+					24
+				]
+			],
+			false
+		],
+		[
+			"Boxed Goods",
+			"scrap_bin",
+			"(-121.79, 0.04, 19.96)",
+			[],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(-180.05, 0.04, 111.1)",
+			[
+				[
+					"ammo_556_nato_sp",
+					45
+				],
+				[
+					"part_barrel_20",
+					1
+				],
+				[
+					"ammo_762x39_ap",
+					26
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-178.5, 0.04, 111.62)",
+			[
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ration Pallet",
+			"food_supply",
+			"(-145.03, 0.04, 113.84)",
+			[
+				[
+					"drink_water",
+					2
+				],
+				[
+					"food_canned",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ration Pallet",
+			"food_supply",
+			"(-166.57, 0.04, 118.76)",
+			[
+				[
+					"drink_water",
+					2
+				],
+				[
+					"drink_water",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(-168.11, 0.04, 118.22)",
+			[
+				[
+					"maint_clean",
+					1
+				],
+				[
+					"ammo_762",
+					16
+				],
+				[
+					"part_red_dot_micro",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Weapon Case",
+			"weapon_crate",
+			"(-158.5, 0.04, 118.63)",
+			[
+				[
+					"ammo_45",
+					41
+				],
+				[
+					"ammo_12buck",
+					9
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(-69.5, 0.04, 58.37)",
+			[
+				[
+					"ammo_762x39_sp",
+					15
+				],
+				[
+					"salvage_advanced_avionics_computer",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Boxed Goods",
+			"scrap_bin",
+			"(-4.87, 0.04, 58.44)",
+			[
+				[
+					"mat_scrap_metal",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-34.47, 0.04, 68.76)",
+			[
+				[
+					"salvage_wood_screws",
+					1
+				],
+				[
+					"ammo_45",
+					27
+				]
+			],
+			false
+		],
+		[
+			"Sealed Crate",
+			"crate",
+			"(8.61, 0.04, 68.54)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"mat_hardware",
+					4
+				]
+			],
+			false
+		],
+		[
+			"Sealed Crate",
+			"crate",
+			"(7.06, 0.04, 68.13)",
+			[
+				[
+					"ind_wire",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Weapon Case",
+			"weapon_crate",
+			"(-79.77, 0.04, 88.42)",
+			[
+				[
+					"ammo_762",
+					19
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-80.16, 0.04, 89.97)",
+			[
+				[
+					"salvage_aviation_radio",
+					1
+				],
+				[
+					"ammo_12buck",
+					8
+				]
+			],
+			false
+		],
+		[
+			"Freight Crate",
+			"crate",
+			"(-77.02, 0.04, 109.96)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"ammo_45",
+					30
+				]
+			],
+			false
+		],
+		[
+			"Boxed Goods",
+			"scrap_bin",
+			"(-69.22, 0.04, 109.96)",
+			[
+				[
+					"mat_fabric",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Sealed Crate",
+			"crate",
+			"(-61.7, 0.04, 88.42)",
+			[
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-56.48, 0.04, 80.36)",
+			[
+				[
+					"salvage_pressure_sensor",
+					1
+				],
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cargo Crate",
+			"crate",
+			"(-56.69, 0.04, 88.42)",
+			[
+				[
+					"salvage_silicone_sealant",
+					1
+				],
+				[
+					"ammo_45",
+					24
+				]
+			],
+			false
+		],
+		[
+			"Freight Crate",
+			"crate",
+			"(-53.96, 0.04, 119.14)",
+			[
+				[
+					"salvage_heavy_duty_padlock",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Freight Crate",
+			"crate",
+			"(-48.97, 0.04, 80.36)",
+			[
+				[
+					"ammo_12buck",
+					6
+				],
+				[
+					"salvage_aviation_radio",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Boxed Goods",
+			"scrap_bin",
+			"(-48.67, 0.04, 88.42)",
+			[
+				[
+					"drink_water",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Delivery Van",
+			"vehicle",
+			"(44.5, 0.0, -75.0)",
+			[
+				[
+					"salvage_radiator_hose",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ambulance",
+			"ambulance",
+			"(35.5, 0.0, -136.25)",
+			[
+				[
+					"treat_suppressant",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Delivery Van",
+			"vehicle",
+			"(-7.5, 0.0, 26.75)",
+			[],
+			false
+		],
+		[
+			"Dock Crate",
+			"crate",
+			"(-56.25, 0.0, -11.5)",
+			[
+				[
+					"mat_hardware",
+					2
+				],
+				[
+					"ind_gears",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Dumpster",
+			"scrap_bin",
+			"(18.75, 0.0, -12.5)",
+			[
+				[
+					"mat_hardware",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Supply Truck",
+			"military_crate",
+			"(103.75, 0.0, 26.75)",
+			[
+				[
+					"ammo_556_nato",
+					37
+				],
+				[
+					"ammo_762x39",
+					36
+				]
+			],
+			false
+		],
+		[
+			"Pickup Truck",
+			"vehicle",
+			"(53.75, 0.0, 60.0)",
+			[
+				[
+					"ammo_762x39",
+					15
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(17.75, 0.0, 67.5)",
+			[
+				[
+					"ammo_762x39",
+					19
+				],
+				[
+					"part_stock_m16",
+					1
+				],
+				[
+					"ammo_762x39_sp",
+					18
+				]
+			],
+			false
+		],
+		[
+			"Quay Crate",
+			"crate",
+			"(93.75, 0.0, 72.0)",
+			[
+				[
+					"ammo_12buck",
+					12
+				],
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(106.75, 0.0, 75.0)",
+			[
+				[
+					"part_bipod",
+					1
+				],
+				[
+					"ammo_45",
+					28
+				],
+				[
+					"ammo_556_nato_sp",
+					29
+				]
+			],
+			false
+		],
+		[
+			"Dumpster",
+			"scrap_bin",
+			"(123.75, 0.0, 52.5)",
+			[],
+			false
+		],
+		[
+			"Pickup Truck",
+			"vehicle",
+			"(-173.75, 0.0, 130.0)",
+			[],
+			false
+		],
+		[
+			"Supply Truck",
+			"military_crate",
+			"(81.25, 0.0, -177.0)",
+			[
+				[
+					"ammo_12buck",
+					12
+				],
+				[
+					"ammo_762",
+					14
+				]
+			],
+			false
+		],
+		[
+			"Pickup Truck",
+			"vehicle",
+			"(63.75, 0.0, -176.0)",
+			[],
+			false
+		],
+		[
+			"Delivery Van",
+			"vehicle",
+			"(118.75, 0.0, -191.0)",
+			[
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ship's Locker",
+			"weapon_crate",
+			"(-126.25, 1.2, 174.0)",
+			[
+				[
+					"rifle_qbz191",
+					1
+				],
+				[
+					"ammo_762x39",
+					22
+				],
+				[
+					"ammo_556_nato_sp",
+					42
+				]
+			],
+			false
+		],
+		[
+			"Sealed Container",
+			"high_security",
+			"(-71.25, 1.2, 183.5)",
+			[
+				[
+					"val_shard",
+					1
+				],
+				[
+					"val_antibiotics",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Crew Crate",
+			"crate",
+			"(-141.25, 1.2, 175.0)",
+			[
+				[
+					"salvage_industrial_servo_motor",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Deck Crate",
+			"crate",
+			"(93.75, 1.2, 107.5)",
+			[
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(158.75, 1.2, 110.0)",
+			[
+				[
+					"ammo_762x39_sp",
+					40
+				],
+				[
+					"ammo_762x39",
+					34
+				]
+			],
+			false
+		],
+		[
+			"Looted Crate",
+			"crate",
+			"(-178.38, 0.0, 85.5)",
+			[
+				[
+					"mat_lumber",
+					3
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"military_crate",
+			"(-180.38, 0.0, 59.7)",
+			[
+				[
+					"ammo_762",
+					30
+				],
+				[
+					"ammo_762x39",
+					30
+				]
+			],
+			false
+		],
+		[
+			"Dumpster",
+			"scrap_bin",
+			"(-140.38, 0.0, 67.5)",
+			[
+				[
+					"salvage_wire_connectors",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Tribute Crate",
+			"crate",
+			"(-161.38, 0.0, 79.5)",
+			[
+				[
+					"mat_lumber",
+					1
+				],
+				[
+					"ind_gears",
+					1
+				]
+			],
+			false
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(-141.21, 0.08, -5.85)",
+			1
+		],
+		[
+			"surface",
+			"elec_drive",
+			"(-161.1, 0.08, -3.34)",
+			1
+		],
+		[
+			"surface",
+			"salvage_cmos_battery",
+			"(-184.86, 0.08, 9.48)",
+			1
+		],
+		[
+			"surface",
+			"salvage_cmos_battery",
+			"(-185.3, 0.08, 9.11)",
+			1
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(-163.4, 0.08, 11.8)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12slug",
+			"(-197.02, 0.08, 20.68)",
+			7
+		],
+		[
+			"surface",
+			"bio_samples",
+			"(-195.26, 0.08, 20.66)",
+			1
+		],
+		[
+			"surface",
+			"bio_samples",
+			"(-182.66, 0.08, 19.56)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-185.6, 0.08, 19.54)",
+			25
+		],
+		[
+			"surface",
+			"val_watch",
+			"(-117.69, 0.08, 19.64)",
+			1
+		],
+		[
+			"surface",
+			"bio_samples",
+			"(-120.42, 0.08, 19.46)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12slug",
+			"(-178.5, 0.08, 110.51)",
+			5
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-147.75, 0.08, 114.16)",
+			15
+		],
+		[
+			"surface",
+			"treat_suppressant",
+			"(-170.69, 0.08, 119.02)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-170.04, 0.08, 119.22)",
+			13
+		],
+		[
+			"surface",
+			"elec_scanner",
+			"(-67.37, 0.08, 57.95)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12slug",
+			"(-3.59, 0.08, 57.71)",
+			4
+		],
+		[
+			"surface",
+			"val_watch",
+			"(-38.68, 0.08, 69.39)",
+			1
+		],
+		[
+			"surface",
+			"med_kit",
+			"(5.75, 0.08, 69.04)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12buck",
+			"(4.78, 0.08, 69.01)",
+			8
+		],
+		[
+			"surface",
+			"salvage_souvenir_medal",
+			"(-79.29, 0.08, 91.28)",
+			1
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(-68.52, 0.08, 111.35)",
+			1
+		],
+		[
+			"surface",
+			"ammo_45",
+			"(-61.31, 0.08, 89.68999)",
+			13
+		],
+		[
+			"surface",
+			"treat_suppressant",
+			"(-60.97, 0.08, 90.85)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12buck",
+			"(-56.92, 0.08, 76.54)",
+			10
+		],
+		[
+			"surface",
+			"ammo_762",
+			"(-57.18, 0.08, 77.02)",
+			10
+		],
+		[
+			"surface",
+			"ammo_45",
+			"(-56.14, 0.08, 90.61)",
+			13
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(-53.37, 0.08, 121.37)",
+			1
+		],
+		[
+			"surface",
+			"elec_board",
+			"(-49.47, 0.08, 76.54)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12slug",
+			"(-48.55, 0.08, 89.85)",
+			6
+		],
+		[
+			"surface",
+			"elec_drive",
+			"(-27.25, 0.05, 28.0)",
+			1
+		],
+		[
+			"surface",
+			"treat_suppressant",
+			"(40.25, 0.05, -47.5)",
+			1
+		],
+		[
+			"surface",
+			"ammo_45",
+			"(35.75, 0.05, -63.0)",
+			24
+		],
+		[
+			"surface",
+			"med_kit",
+			"(44.75, 0.05, -75.0)",
+			1
+		],
+		[
+			"surface",
+			"elec_board",
+			"(-156.25, 0.05, 51.5)",
+			1
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(61.25, 0.05, 28.0)",
+			1
+		],
+		[
+			"surface",
+			"val_watch",
+			"(-5.0, 0.05, -184.5)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12slug",
+			"(81.25, 0.05, -177.5)",
+			7
+		],
+		[
+			"surface",
+			"salvage_surgical_scissors",
+			"(111.25, 0.05, -187.0)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-102.5, 0.05, 140.0)",
+			24
+		],
+		[
+			"surface",
+			"ammo_45",
+			"(-156.25, 0.05, 141.0)",
+			15
+		],
+		[
+			"surface",
+			"ammo_45",
+			"(-32.22, 0.1, 4.89)",
+			10
+		],
+		[
+			"surface",
+			"elec_board",
+			"(-47.37, 0.1, 2.46)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12slug",
+			"(-45.18, 0.1, 3.92)",
+			5
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-87.59, 0.1, 11.44)",
+			20
+		],
+		[
+			"surface",
+			"salvage_miniature_display",
+			"(-11.0, 0.1, 3.73)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12buck",
+			"(-82.75999, 0.1, 2.02)",
+			7
+		],
+		[
+			"surface",
+			"salvage_souvenir_medal",
+			"(-50.34, 0.1, 11.55)",
+			1
+		],
+		[
+			"surface",
+			"salvage_surgical_scissors",
+			"(-77.61, 0.1, 14.93)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-72.59, 0.1, 3.8)",
+			12
+		],
+		[
+			"surface",
+			"ind_cell",
+			"(-70.34, 0.1, -3.77)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-14.0, 0.1, -4.48)",
+			25
+		],
+		[
+			"surface",
+			"elec_radio",
+			"(-53.59, 0.1, 3.84)",
+			1
+		],
+		[
+			"surface",
+			"val_watch",
+			"(-59.84, 0.1, -3.85)",
+			1
+		],
+		[
+			"surface",
+			"elec_board",
+			"(-67.52, 0.1, -4.3)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(-57.59, 0.1, 18.9)",
+			12
+		],
+		[
+			"surface",
+			"med_kit",
+			"(-85.57, 0.1, 20.22)",
+			1
+		],
+		[
+			"surface",
+			"ammo_762",
+			"(-52.35, 0.1, 20.85)",
+			6
+		],
+		[
+			"surface",
+			"treat_suppressant",
+			"(-83.75, 0.1, 21.34)",
+			1
+		],
+		[
+			"surface",
+			"ammo_45",
+			"(-23.67, 0.1, 18.28)",
+			10
+		],
+		[
+			"surface",
+			"elec_drive",
+			"(-9.139999, 0.1, 19.97)",
+			1
+		],
+		[
+			"surface",
+			"salvage_miniature_display",
+			"(16.4, 0.1, -5.1)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12slug",
+			"(20.46, 0.1, -7.31)",
+			7
+		],
+		[
+			"surface",
+			"salvage_souvenir_medal",
+			"(25.83, 0.1, -2.41)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12buck",
+			"(19.68, 0.1, -3.03)",
+			9
+		],
+		[
+			"surface",
+			"treat_suppressant",
+			"(8.92, 0.1, 12.05)",
+			1
+		],
+		[
+			"surface",
+			"elec_board",
+			"(2.41, 0.1, 19.11)",
+			1
+		],
+		[
+			"surface",
+			"elec_scanner",
+			"(21.75, 0.1, 15.14)",
+			1
+		],
+		[
+			"surface",
+			"salvage_blood_pressure_monitor",
+			"(18.22, 0.1, 12.19)",
+			1
+		],
+		[
+			"surface",
+			"med_kit",
+			"(17.92, 0.1, 10.42)",
+			1
+		],
+		[
+			"surface",
+			"salvage_optical_drive",
+			"(78.88, 0.1, -0.13)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12buck",
+			"(75.08, 0.1, 3.85)",
+			5
+		],
+		[
+			"surface",
+			"elec_scanner",
+			"(81.23, 0.1, -7.55)",
+			1
+		],
+		[
+			"surface",
+			"ammo_12buck",
+			"(99.07999, 0.1, -1.22)",
+			10
+		],
+		[
+			"surface",
+			"elec_board",
+			"(71.14, 0.1, -1.67)",
+			1
+		],
+		[
+			"surface",
+			"elec_board",
+			"(91.59, 0.1, -8.51)",
+			1
+		],
+		[
+			"surface",
+			"bio_samples",
+			"(87.75999, 0.1, -0.78)",
+			1
+		],
+		[
+			"surface",
+			"ammo_45",
+			"(84.72, 0.1, -0.12)",
+			23
+		],
+		[
+			"surface",
+			"elec_drive",
+			"(85.4, 0.1, 9.58)",
+			1
+		],
+		[
+			"surface",
+			"salvage_keyboard_controller",
+			"(64.47, 0.1, 9.44)",
+			1
+		],
+		[
+			"surface",
+			"val_watch",
+			"(58.49, 0.1, -6.45)",
+			1
+		],
+		[
+			"surface",
+			"salvage_premium_fountain_pen",
+			"(54.1, 0.1, 8.04)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(55.81, 0.1, 21.26)",
+			18
+		],
+		[
+			"surface",
+			"elec_board",
+			"(100.39, 0.1, 19.12)",
+			1
+		],
+		[
+			"surface",
+			"val_shard",
+			"(64.37, 0.1, 15.18)",
+			1
+		],
+		[
+			"surface",
+			"treat_suppressant",
+			"(113.24, 0.1, -2.84)",
+			1
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(117.34, 0.1, -2.17)",
+			1
+		],
+		[
+			"surface",
+			"treat_suppressant",
+			"(129.97, 0.1, -7.93)",
+			1
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(112.15, 0.1, -5.09)",
+			1
+		],
+		[
+			"surface",
+			"med_bandage",
+			"(127.99, 0.1, -4.12)",
+			1
+		],
+		[
+			"surface",
+			"elec_board",
+			"(111.54, 0.1, 6.84)",
+			1
+		],
+		[
+			"surface",
+			"elec_drive",
+			"(132.26, 0.1, 8.7)",
+			1
+		],
+		[
+			"surface",
+			"ammo_762",
+			"(127.8, 0.1, 9.63)",
+			11
+		],
+		[
+			"surface",
+			"elec_drive",
+			"(120.25, 0.1, 17.59)",
+			1
+		],
+		[
+			"surface",
+			"ammo_9mm",
+			"(114.97, 0.1, 18.94)",
+			16
+		]
+	],
+	"items": {
+		"ammo_12buck": 110,
+		"ammo_12slug": 41,
+		"ammo_45": 356,
+		"ammo_556_nato": 121,
+		"ammo_556_nato_ap": 28,
+		"ammo_556_nato_sp": 116,
+		"ammo_762": 121,
+		"ammo_762x39": 182,
+		"ammo_762x39_ap": 46,
+		"ammo_762x39_sp": 143,
+		"ammo_9mm": 203,
+		"armor_plate": 1,
+		"bio_samples": 5,
+		"book_maintenance_2": 1,
+		"drink_electrolyte": 1,
+		"drink_water": 18,
+		"elec_board": 17,
+		"elec_drive": 7,
+		"elec_radio": 1,
+		"elec_scanner": 3,
+		"food_canned": 11,
+		"food_ration": 3,
+		"helmet_steel": 1,
+		"ind_cell": 4,
+		"ind_fuse": 5,
+		"ind_gears": 9,
+		"ind_wire": 2,
+		"maint_clean": 2,
+		"maint_desiccant": 1,
+		"maint_lube_cold": 1,
+		"mat_fabric": 3,
+		"mat_hardware": 10,
+		"mat_lumber": 8,
+		"mat_scrap_metal": 2,
+		"med_bandage": 12,
+		"med_kit": 4,
+		"part_barrel_20": 2,
+		"part_bipod": 1,
+		"part_red_dot_micro": 1,
+		"part_scope_6x": 1,
+		"part_stock_m16": 1,
+		"rifle_ak47": 1,
+		"rifle_qbz191": 2,
+		"rig_chest": 1,
+		"salvage_advanced_avionics_computer": 1,
+		"salvage_aircraft_pressure_gauge": 1,
+		"salvage_altimeter": 1,
+		"salvage_aviation_radio": 2,
+		"salvage_blood_pressure_monitor": 1,
+		"salvage_cargo_strap": 1,
+		"salvage_cmos_battery": 2,
+		"salvage_encrypted_communications_terminal": 1,
+		"salvage_flight_data_recorder": 1,
+		"salvage_heavy_duty_padlock": 1,
+		"salvage_hose_clamps": 1,
+		"salvage_industrial_servo_motor": 1,
+		"salvage_insulation_roll": 1,
+		"salvage_keyboard_controller": 1,
+		"salvage_machine_lubricant": 1,
+		"salvage_miniature_display": 2,
+		"salvage_optical_drive": 1,
+		"salvage_premium_fountain_pen": 1,
+		"salvage_pressure_gauge": 1,
+		"salvage_pressure_sensor": 1,
+		"salvage_radiator_hose": 1,
+		"salvage_silicone_sealant": 1,
+		"salvage_souvenir_medal": 3,
+		"salvage_surgical_scissors": 2,
+		"salvage_windshield_wiper": 1,
+		"salvage_wire_connectors": 1,
+		"salvage_wood_screws": 1,
+		"smg_hornet": 1,
+		"treat_catalyst": 2,
+		"treat_serum": 1,
+		"treat_suppressant": 8,
+		"val_antibiotics": 1,
+		"val_centrifuge": 1,
+		"val_shard": 3,
+		"val_watch": 9
+	},
+	"loose": 95,
+	"probes": 0,
+	"scene": "res://scenes/maps/shipping_terminal/shipping_terminal.tscn",
+	"searches": 102,
+	"seed": 2985368341,
+	"starts": 3
+}

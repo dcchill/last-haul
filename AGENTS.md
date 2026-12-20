@@ -1,5 +1,7 @@
 # Last Haul visual work
 
+Read and follow the mandatory [architecture and environmental loot standard](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) before changing a map, building, interior, environment asset, placement, loot source or related tool or prompt. Apply it to new and regenerated content. Update the [coverage ledger](Documentation/Architecture/coverage.csv) and run `python tools/architecture/verify.py` plus the relevant Godot checks.
+
 Use [the current art bible](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and [the approved Woodlands captures](Documentation/Woodlands/README.md) for every new or revised visual implementation, including tools, generators and asset prompts. The default is **grounded survival realism**. Match believable scale, physical materials, natural light, atmospheric depth and localized HELIX storytelling. Adapt species, architecture and lighting to the place.
 
 Use the **revised [Station 07 captures](Documentation/Woodlands/station07/README.md)** as the detail standard for buildings, interiors, furniture, equipment and props. Open the closest revised view before modelling or writing a generator or asset prompt. Specify how the object is built, what gets handled, where wear collects and what the player sees up close. Adapt those details to the local setting. Check the result in Godot from the approach and the nearest playable view.

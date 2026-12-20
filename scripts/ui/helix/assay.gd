@@ -669,9 +669,7 @@ func _input(event: InputEvent) -> void:
 	message = ""
 	if event.physical_keycode!=KEY_ESCAPE:
 		var name_id := "helix_%d"%(listen+1)
-		for key in Game.ACTIONS:
-			if key!=name_id and InputMap.event_is_action(event,key):
-				message = "Already assigned to "+key.capitalize()
+		message = Game.binding_conflict(name_id,event)
 		if message=="":
 			Game.rebind(name_id,Game.binding_of(event))
 	listen = -1

@@ -26,6 +26,8 @@ var tail_rotor: Node3D
 var tail_blades: Node3D
 var tail_disc: GeometryInstance3D
 var doors: Dictionary = {}
+var benches: Node3D
+var pylons: Array[Node3D] = []
 var stores: Dictionary = {}  # node name -> Node3D
 var cyclic: Node3D
 var collective_lever: Node3D
@@ -75,6 +77,11 @@ func setup(a: Aircraft) -> void:
 		if d != null:
 			doors[id] = d
 			_door_rest[id] = d.transform
+	benches = _find(String(m.get("benches", "")))
+	for mount in m.get("pylons", {}).values():
+		var support := _find(mount)
+		if support:
+			pylons.append(support)
 	for store: String in (m.get("stores", {}) as Dictionary):
 		for side in ["L", "R"]:
 			var n := _find(String(m.stores[store]) + side)
@@ -201,7 +208,8 @@ func _discs() -> void:
 			continue
 		var m := ShaderMaterial.new()
 		m.shader = DISC_SHADER
-		m.set_shader_parameter("blade_count", 4.0 if disc == main_disc else 2.0)
+		var counts: Dictionary = aircraft.def.model.get("blade_count", {})
+		m.set_shader_parameter("blade_count", float(counts.get("main", 4) if disc == main_disc else counts.get("tail", 2)))
 		disc.material_override = m
 		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		disc.set_instance_shader_parameter("opacity", 0.0)
@@ -406,6 +414,11 @@ func refresh() -> void:
 		return
 	var st := aircraft.state
 	var fitted := {}
+	var transport := st.loadout_id == "transport"
+	if benches:
+		benches.visible = transport
+	for mount in pylons:
+		mount.visible = not transport
 	var map: Dictionary = aircraft.def.model.get("stores", {})
 	for pylon: String in st.stores:
 		var side := "L" if pylon == "left" else "R"
@@ -489,8 +502,11 @@ func _process(dt: float) -> void:
 		var target := (_door_rest[id] as Transform3D).rotated_local(Vector3.UP, side * swing * deg_to_rad(70.0))
 		d.transform = d.transform.interpolate_with(target, clampf(dt * 8.0, 0.0, 1.0))
 	var input := aircraft.pilot_input
-	if cyclic and input != null:
-		cyclic.transform = _cyclic_rest.rotated_local(Vector3.RIGHT, -input.cyclic.x * 0.22).rotated_local(Vector3.BACK, -input.cyclic.y * 0.22)
+	if cyclic:
+		var stick := Vector2.ZERO
+		if input != null:
+			stick = Vector2(-input.move.y, input.move.x) if input.directional else input.cyclic
+		cyclic.transform = _cyclic_rest.rotated_local(Vector3.RIGHT, -stick.x * 0.22).rotated_local(Vector3.BACK, -stick.y * 0.22)
 	if collective_lever:
 		collective_lever.transform = _collective_rest.rotated_local(Vector3.RIGHT, fl.collective * 0.35)
 	for pylon: String in _flashes:

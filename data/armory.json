@@ -1,0 +1,1569 @@
+{
+  "items": {
+    "smg_ghm9": {
+      "name": "B&T GHM9G Custom",
+      "short": "GHM9G",
+      "category": "weapon",
+      "w": 3,
+      "h": 2,
+      "weight": 2.1,
+      "value": 1750,
+      "rarity": "rare",
+      "desc": "A compact fully automatic 9 mm carbine with a long stick magazine and a removable suppressor.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "9mm",
+        "mode": "auto",
+        "rpm": 450,
+        "mag": 33,
+        "damage": 34,
+        "reload": 1.95,
+        "reload_empty": 2.5,
+        "reload_style": "mag",
+        "recoil_v": 0.74,
+        "recoil_h": 0.22,
+        "recoil_recover": 8.0,
+        "spread_hip": 1.85,
+        "spread_ads": 0.2,
+        "spread_move": 1.35,
+        "bloom": 0.08,
+        "ads_time": 0.17,
+        "ads_fov": 55,
+        "noise": 84,
+        "handling": 1.2,
+        "aim_drain": 1.45,
+        "model": "ghm9",
+        "cycle_action": true,
+        "action_travel": 0.034,
+        "sound": "smg",
+        "platform": "smg",
+        "pose": "smg_hornet",
+        "slots": [
+          "optic",
+          "magazine",
+          "muzzle",
+          "side"
+        ],
+        "factory": {
+          "magazine": "part_mag_ghm9",
+          "muzzle": "part_ghm9_can",
+          "optic": "part_vzor4"
+        }
+      }
+    },
+    "part_mag_ghm9": {
+      "name": "GHM9G 33-round magazine",
+      "short": "GHM9G MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the B&T GHM9G Custom. Unload before removing it.",
+      "part": {
+        "platform": "smg",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "ghm9",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "ghm9"
+        ]
+      }
+    },
+    "part_ghm9_can": {
+      "name": "GHM9G suppressor",
+      "short": "GHM CAN",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.31,
+      "value": 800,
+      "rarity": "uncommon",
+      "desc": "A short black 9 mm suppressor for the GHM9G.",
+      "part": {
+        "platform": "smg",
+        "slot": "muzzle",
+        "model": "suppressor",
+        "set": "ghm9",
+        "mods": {
+          "ns": -42,
+          "erg": -3,
+          "heat": 10
+        },
+        "time": 2.0,
+        "suppressed": true,
+        "hosts": [
+          "ghm9"
+        ]
+      }
+    },
+    "rifle_slr": {
+      "name": "SLR AR-15",
+      "short": "SLR",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 2.65,
+      "value": 2250,
+      "rarity": "rare",
+      "desc": "A short 5.56 semi-automatic with folding sights, an angled grip and a rail light.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "semi",
+        "rpm": 480,
+        "mag": 30,
+        "damage": 46,
+        "reload": 2.2,
+        "reload_empty": 2.75,
+        "reload_style": "mag",
+        "recoil_v": 1.14,
+        "recoil_h": 0.42,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.18,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.23,
+        "ads_fov": 55,
+        "noise": 102,
+        "handling": 1.0,
+        "aim_drain": 2.1,
+        "model": "slr",
+        "cycle_action": true,
+        "action_travel": 0.045,
+        "sound": "carbine",
+        "platform": "ar15",
+        "pose": "rifle_mcx",
+        "slots": [
+          "optic",
+          "magazine",
+          "muzzle",
+          "side",
+          "under",
+          "cover"
+        ],
+        "factory": {
+          "magazine": "part_mag_slr",
+          "under": "part_slr_angled",
+          "side": "part_slr_light"
+        }
+      }
+    },
+    "part_mag_slr": {
+      "name": "SLR 30-round magazine",
+      "short": "SLR MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the SLR AR-15. Unload before removing it.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "slr",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "slr",
+          "qbz97"
+        ]
+      }
+    },
+    "rifle_as_val": {
+      "name": "AS Val",
+      "short": "VAL",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 2.48,
+      "value": 3500,
+      "rarity": "rare",
+      "desc": "Integrally suppressed automatic rifle. The short effective range and fast cycle reward short bursts.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "9x39",
+        "mode": "auto",
+        "rpm": 900,
+        "mag": 20,
+        "damage": 49,
+        "reload": 2.5,
+        "reload_empty": 3.05,
+        "reload_style": "mag",
+        "recoil_v": 1.16,
+        "recoil_h": 0.54,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.26,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.23,
+        "ads_fov": 55,
+        "noise": 52,
+        "handling": 1.0,
+        "aim_drain": 2.1,
+        "model": "as_val",
+        "cycle_action": true,
+        "action_travel": 0.052,
+        "sound": "carbine",
+        "platform": "ar15",
+        "pose": "rifle_galil",
+        "slots": [
+          "optic",
+          "magazine"
+        ],
+        "factory": {
+          "magazine": "part_mag_as_val"
+        },
+        "suppressed": true
+      }
+    },
+    "part_mag_as_val": {
+      "name": "VAL 20-round magazine",
+      "short": "VAL MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the AS Val. Unload before removing it.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "as_val",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "as_val",
+          "vss"
+        ],
+        "capacity": 20
+      }
+    },
+    "rifle_vss": {
+      "name": "VSS Vintorez",
+      "short": "VSS",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 2.45,
+      "value": 3900,
+      "rarity": "rare",
+      "desc": "A suppressed 9x39 rifle with a thumbhole stock, a ten-round magazine and a removable 4x scope.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "9x39",
+        "mode": "auto",
+        "rpm": 900,
+        "mag": 10,
+        "damage": 53,
+        "reload": 2.45,
+        "reload_empty": 3.0,
+        "reload_style": "mag",
+        "recoil_v": 1.13,
+        "recoil_h": 0.44,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.11,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.28,
+        "ads_fov": 55,
+        "noise": 49,
+        "handling": 1.0,
+        "aim_drain": 2.1,
+        "model": "vss",
+        "cycle_action": true,
+        "action_travel": 0.052,
+        "sound": "carbine",
+        "platform": "ar15",
+        "pose": "rifle_galil",
+        "slots": [
+          "optic",
+          "magazine"
+        ],
+        "factory": {
+          "magazine": "part_mag_vss",
+          "optic": "part_vss_scope"
+        },
+        "suppressed": true
+      }
+    },
+    "part_mag_vss": {
+      "name": "VSS 10-round magazine",
+      "short": "VSS MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the VSS Vintorez. Unload before removing it.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "vss",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "as_val",
+          "vss"
+        ],
+        "capacity": 10
+      }
+    },
+    "rifle_m200": {
+      "name": "CheyTac M200 Intervention",
+      "short": "M200",
+      "category": "weapon",
+      "w": 6,
+      "h": 2,
+      "weight": 10.4,
+      "value": 7800,
+      "rarity": "rare",
+      "desc": "A heavy .408 bolt-action rifle. The long scope and wide bipod come off separately.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "408",
+        "mode": "pump",
+        "rpm": 30,
+        "mag": 7,
+        "damage": 138,
+        "reload": 3.8,
+        "reload_empty": 4.35,
+        "reload_style": "mag",
+        "recoil_v": 5.9,
+        "recoil_h": 1.15,
+        "recoil_recover": 8.0,
+        "spread_hip": 4.2,
+        "spread_ads": 0.022,
+        "spread_move": 3,
+        "bloom": 0,
+        "ads_time": 0.57,
+        "ads_fov": 42,
+        "noise": 142,
+        "handling": 0.7,
+        "aim_drain": 4.5,
+        "model": "m200",
+        "sound": "rifle",
+        "platform": "bolt",
+        "pose": "rifle_rem700",
+        "slots": [
+          "optic",
+          "magazine",
+          "under",
+          "muzzle"
+        ],
+        "factory": {
+          "magazine": "part_mag_m200",
+          "optic": "part_m200_scope",
+          "under": "part_m200_bipod"
+        },
+        "cycle_sfx": "bolt",
+        "cycle": 1.88
+      }
+    },
+    "part_mag_m200": {
+      "name": "M200 7-round magazine",
+      "short": "M200 MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 390,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the CheyTac M200 Intervention. Unload before removing it.",
+      "part": {
+        "platform": "bolt",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "m200",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "m200"
+        ]
+      }
+    },
+    "rifle_l115a3": {
+      "name": "Accuracy International L115A3",
+      "short": "L115",
+      "category": "weapon",
+      "w": 6,
+      "h": 2,
+      "weight": 5.86,
+      "value": 5900,
+      "rarity": "rare",
+      "desc": "A .338 Lapua Magnum bolt-action rifle supplied with a variable scope, sling swivel and suppressor.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "338",
+        "mode": "pump",
+        "rpm": 40,
+        "mag": 5,
+        "damage": 112,
+        "reload": 3.1,
+        "reload_empty": 3.65,
+        "reload_style": "mag",
+        "recoil_v": 4.9,
+        "recoil_h": 0.92,
+        "recoil_recover": 8.0,
+        "spread_hip": 4.2,
+        "spread_ads": 0.021,
+        "spread_move": 3,
+        "bloom": 0,
+        "ads_time": 0.44,
+        "ads_fov": 42,
+        "noise": 130,
+        "handling": 0.7,
+        "aim_drain": 4.5,
+        "model": "l115a3",
+        "sound": "rifle",
+        "platform": "bolt",
+        "pose": "rifle_rem700",
+        "slots": [
+          "optic",
+          "magazine",
+          "under",
+          "muzzle"
+        ],
+        "factory": {
+          "magazine": "part_mag_l115a3",
+          "optic": "part_l115a3_scope",
+          "under": "part_l115a3_bipod",
+          "muzzle": "part_l115a3_can"
+        },
+        "cycle_sfx": "bolt",
+        "cycle": 1.38
+      }
+    },
+    "part_mag_l115a3": {
+      "name": "L115 5-round magazine",
+      "short": "L115 MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 390,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the Accuracy International L115A3. Unload before removing it.",
+      "part": {
+        "platform": "bolt",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "l115a3",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "l115a3"
+        ]
+      }
+    },
+    "lmg_m249_field": {
+      "name": "M249 Field",
+      "short": "M249",
+      "category": "weapon",
+      "w": 5,
+      "h": 2,
+      "weight": 6.35,
+      "value": 4800,
+      "rarity": "rare",
+      "desc": "A field-built 5.56 support gun with a drum, folding bipod, foregrip and removable sight assembly.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "auto",
+        "rpm": 800,
+        "mag": 100,
+        "damage": 43,
+        "reload": 5.1,
+        "reload_empty": 5.65,
+        "reload_style": "mag",
+        "recoil_v": 0.96,
+        "recoil_h": 0.52,
+        "recoil_recover": 7.0,
+        "spread_hip": 4.2,
+        "spread_ads": 0.32,
+        "spread_move": 3,
+        "bloom": 0.08,
+        "ads_time": 0.42,
+        "ads_fov": 55,
+        "noise": 118,
+        "handling": 0.7,
+        "aim_drain": 4.5,
+        "model": "m249",
+        "sound": "carbine",
+        "platform": "ar15",
+        "pose": "rifle_mcx",
+        "slots": [
+          "optic",
+          "magazine",
+          "under",
+          "muzzle",
+          "bipod"
+        ],
+        "factory": {
+          "magazine": "part_mag_m249",
+          "optic": "part_m249_optic",
+          "under": "part_m249_grip",
+          "muzzle": "part_m249_can",
+          "bipod": "part_m249_legs"
+        }
+      }
+    },
+    "part_mag_m249": {
+      "name": "M249 100-round drum",
+      "short": "M249 MAG",
+      "category": "part",
+      "w": 2,
+      "h": 2,
+      "weight": 0.65,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the M249 Field. Unload before removing it.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "m249",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "m249",
+          "m249_para"
+        ]
+      }
+    },
+    "part_m249_optic": {
+      "name": "M249 reflex sight and folded magnifier",
+      "short": "M249 DOT",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.63,
+      "value": 1550,
+      "rarity": "rare",
+      "desc": "The magnifier is parked beside the reflex sight.",
+      "part": {
+        "platform": "ar15",
+        "slot": "optic",
+        "model": "optic",
+        "set": "m249",
+        "mods": {
+          "erg": -6
+        },
+        "time": 2.0,
+        "sight": "dot",
+        "hosts": [
+          "m249"
+        ]
+      }
+    },
+    "part_m249_grip": {
+      "name": "M249 vertical grip",
+      "short": "M249 GRIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.14,
+      "value": 360,
+      "rarity": "uncommon",
+      "desc": "Rubberized vertical rail grip.",
+      "part": {
+        "platform": "ar15",
+        "slot": "under",
+        "model": "grip",
+        "set": "m249",
+        "mods": {
+          "vr": -8
+        },
+        "time": 2.0,
+        "hosts": [
+          "m249"
+        ],
+        "grip_profile": {
+          "left": {
+            "priority": 20
+          }
+        }
+      }
+    },
+    "part_m249_legs": {
+      "name": "M249 bipod",
+      "short": "M249 LEGS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.45,
+      "value": 480,
+      "rarity": "uncommon",
+      "desc": "A wide pair of legs for bracing while crouched.",
+      "part": {
+        "platform": "ar15",
+        "slot": "bipod",
+        "model": "legs",
+        "set": "m249",
+        "mods": {
+          "erg": -5
+        },
+        "time": 2.0,
+        "bipod": true,
+        "when": [
+          {
+            "state": "bipod",
+            "mods": {
+              "sw": -60,
+              "vr": -25
+            }
+          }
+        ],
+        "hosts": [
+          "m249"
+        ]
+      }
+    },
+    "lmg_m249_para": {
+      "name": "M249 Para",
+      "short": "PARA",
+      "category": "weapon",
+      "w": 5,
+      "h": 2,
+      "weight": 6.05,
+      "value": 4800,
+      "rarity": "rare",
+      "desc": "A field-built 5.56 support gun with a drum, folding bipod, foregrip and removable sight assembly.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "auto",
+        "rpm": 800,
+        "mag": 100,
+        "damage": 41,
+        "reload": 5.1,
+        "reload_empty": 5.65,
+        "reload_style": "mag",
+        "recoil_v": 1.07,
+        "recoil_h": 0.52,
+        "recoil_recover": 7.0,
+        "spread_hip": 4.2,
+        "spread_ads": 0.32,
+        "spread_move": 3,
+        "bloom": 0.08,
+        "ads_time": 0.38,
+        "ads_fov": 55,
+        "noise": 118,
+        "handling": 0.7,
+        "aim_drain": 4.5,
+        "model": "m249_para",
+        "sound": "carbine",
+        "platform": "ar15",
+        "pose": "rifle_mcx",
+        "slots": [
+          "optic",
+          "magazine",
+          "under",
+          "muzzle",
+          "bipod"
+        ],
+        "factory": {
+          "magazine": "part_mag_m249_para",
+          "optic": "part_m249_para_optic",
+          "under": "part_m249_para_grip",
+          "muzzle": "part_m249_para_can",
+          "bipod": "part_m249_para_legs"
+        }
+      }
+    },
+    "part_mag_m249_para": {
+      "name": "PARA 100-round drum",
+      "short": "PARA MAG",
+      "category": "part",
+      "w": 2,
+      "h": 2,
+      "weight": 0.65,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the M249 Para. Unload before removing it.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "m249_para",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "m249",
+          "m249_para"
+        ]
+      }
+    },
+    "part_m249_para_optic": {
+      "name": "PARA magnified reflex sight",
+      "short": "PARA 3X",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.63,
+      "value": 1550,
+      "rarity": "rare",
+      "desc": "A reflex sight and magnifier on a common base.",
+      "part": {
+        "platform": "ar15",
+        "slot": "optic",
+        "model": "optic",
+        "set": "m249_para",
+        "mods": {
+          "erg": -6
+        },
+        "time": 2.0,
+        "sight": "scope",
+        "zoom": [
+          3,
+          3
+        ],
+        "hosts": [
+          "m249_para"
+        ]
+      }
+    },
+    "part_m249_para_grip": {
+      "name": "PARA vertical grip",
+      "short": "PARA GRIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.14,
+      "value": 360,
+      "rarity": "uncommon",
+      "desc": "Rubberized vertical rail grip.",
+      "part": {
+        "platform": "ar15",
+        "slot": "under",
+        "model": "grip",
+        "set": "m249_para",
+        "mods": {
+          "vr": -8
+        },
+        "time": 2.0,
+        "hosts": [
+          "m249_para"
+        ],
+        "grip_profile": {
+          "left": {
+            "priority": 20
+          }
+        }
+      }
+    },
+    "part_m249_para_legs": {
+      "name": "PARA bipod",
+      "short": "PARA LEGS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.45,
+      "value": 480,
+      "rarity": "uncommon",
+      "desc": "A wide pair of legs for bracing while crouched.",
+      "part": {
+        "platform": "ar15",
+        "slot": "bipod",
+        "model": "legs",
+        "set": "m249_para",
+        "mods": {
+          "erg": -5
+        },
+        "time": 2.0,
+        "bipod": true,
+        "when": [
+          {
+            "state": "bipod",
+            "mods": {
+              "sw": -60,
+              "vr": -25
+            }
+          }
+        ],
+        "hosts": [
+          "m249_para"
+        ]
+      }
+    },
+    "smg_fmg9": {
+      "name": "Magpul FMG-9",
+      "short": "FMG-9",
+      "category": "weapon",
+      "w": 3,
+      "h": 2,
+      "weight": 1.47,
+      "value": 1600,
+      "rarity": "rare",
+      "desc": "A compact fully automatic 9 mm prototype with a removable sight handle.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "9mm",
+        "mode": "auto",
+        "rpm": 480,
+        "mag": 31,
+        "damage": 31,
+        "reload": 2.15,
+        "reload_empty": 2.7,
+        "reload_style": "mag",
+        "recoil_v": 0.88,
+        "recoil_h": 0.31,
+        "recoil_recover": 8.0,
+        "spread_hip": 1.85,
+        "spread_ads": 0.29,
+        "spread_move": 1.35,
+        "bloom": 0.08,
+        "ads_time": 0.15,
+        "ads_fov": 55,
+        "noise": 78,
+        "handling": 1.2,
+        "aim_drain": 1.45,
+        "model": "fmg9",
+        "cycle_action": true,
+        "action_travel": 0.032,
+        "sound": "smg",
+        "platform": "smg",
+        "pose": "smg_hornet",
+        "slots": [
+          "optic",
+          "magazine",
+          "muzzle"
+        ],
+        "factory": {
+          "magazine": "part_mag_fmg9",
+          "optic": "part_fmg_handle"
+        }
+      }
+    },
+    "part_mag_fmg9": {
+      "name": "FMG-9 31-round magazine",
+      "short": "FMG-9 MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the Magpul FMG-9. Unload before removing it.",
+      "part": {
+        "platform": "smg",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "fmg9",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "fmg9"
+        ]
+      }
+    },
+    "rifle_qbz191": {
+      "name": "QBZ-191",
+      "short": "191",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 2.95,
+      "value": 3100,
+      "rarity": "rare",
+      "desc": "A 5.8x42 service rifle with a long top rail and folding sights.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "58x42",
+        "mode": "auto",
+        "rpm": 750,
+        "mag": 30,
+        "damage": 47,
+        "reload": 2.45,
+        "reload_empty": 3.0,
+        "reload_style": "mag",
+        "recoil_v": 1.24,
+        "recoil_h": 0.46,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.23,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.24,
+        "ads_fov": 55,
+        "noise": 108,
+        "handling": 1.0,
+        "aim_drain": 2.1,
+        "model": "qbz191",
+        "cycle_action": true,
+        "action_travel": 0.045,
+        "sound": "carbine",
+        "platform": "ar15",
+        "pose": "rifle_mcx",
+        "slots": [
+          "optic",
+          "magazine",
+          "muzzle",
+          "under",
+          "side",
+          "cover"
+        ],
+        "factory": {
+          "magazine": "part_mag_qbz191"
+        }
+      }
+    },
+    "part_mag_qbz191": {
+      "name": "191 30-round magazine",
+      "short": "191 MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the QBZ-191. Unload before removing it.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "qbz191",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "qbz191"
+        ]
+      }
+    },
+    "rifle_qbz97": {
+      "name": "QBZ-97",
+      "short": "97",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 3.12,
+      "value": 2700,
+      "rarity": "rare",
+      "desc": "A 5.56 bullpup with the magazine behind the grip and a high sight rail.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "556",
+        "mode": "auto",
+        "rpm": 650,
+        "mag": 30,
+        "damage": 45,
+        "reload": 2.85,
+        "reload_empty": 3.4,
+        "reload_style": "mag",
+        "recoil_v": 1.27,
+        "recoil_h": 0.48,
+        "recoil_recover": 7.0,
+        "spread_hip": 2.6,
+        "spread_ads": 0.24,
+        "spread_move": 1.6,
+        "bloom": 0.08,
+        "ads_time": 0.25,
+        "ads_fov": 55,
+        "noise": 105,
+        "handling": 1.0,
+        "aim_drain": 2.1,
+        "model": "qbz97",
+        "cycle_action": true,
+        "action_travel": 0.042,
+        "sound": "carbine",
+        "platform": "ar15",
+        "pose": "rifle_mcx",
+        "slots": [
+          "optic",
+          "magazine",
+          "muzzle",
+          "under"
+        ],
+        "factory": {
+          "magazine": "part_mag_qbz97",
+          "optic": "part_vzor4"
+        }
+      }
+    },
+    "part_mag_qbz97": {
+      "name": "97 30-round magazine",
+      "short": "97 MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Detachable magazine for the QBZ-97. Unload before removing it.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "qbz97",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "slr",
+          "qbz97"
+        ]
+      }
+    },
+    "part_slr_can": {
+      "name": "SLR suppressor",
+      "short": "SLR CAN",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.43,
+      "value": 960,
+      "rarity": "uncommon",
+      "desc": "A removable suppressor for the SLR.",
+      "part": {
+        "platform": "ar15",
+        "slot": "muzzle",
+        "model": "suppressor",
+        "set": "slr",
+        "mods": {
+          "ns": -40,
+          "erg": -5,
+          "heat": 12
+        },
+        "time": 2.0,
+        "suppressed": true,
+        "hosts": [
+          "slr"
+        ]
+      }
+    },
+    "part_m249_can": {
+      "name": "M249 suppressor",
+      "short": "M249 CAN",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.43,
+      "value": 960,
+      "rarity": "uncommon",
+      "desc": "A removable suppressor for the M249.",
+      "part": {
+        "platform": "ar15",
+        "slot": "muzzle",
+        "model": "suppressor",
+        "set": "m249",
+        "mods": {
+          "ns": -40,
+          "erg": -5,
+          "heat": 12
+        },
+        "time": 2.0,
+        "suppressed": true,
+        "hosts": [
+          "m249"
+        ]
+      }
+    },
+    "part_m249_para_can": {
+      "name": "PARA suppressor",
+      "short": "PARA CAN",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.43,
+      "value": 960,
+      "rarity": "uncommon",
+      "desc": "A removable suppressor for the PARA.",
+      "part": {
+        "platform": "ar15",
+        "slot": "muzzle",
+        "model": "suppressor",
+        "set": "m249_para",
+        "mods": {
+          "ns": -40,
+          "erg": -5,
+          "heat": 12
+        },
+        "time": 2.0,
+        "suppressed": true,
+        "hosts": [
+          "m249_para"
+        ]
+      }
+    },
+    "part_l115a3_can": {
+      "name": "L115 suppressor",
+      "short": "L115 CAN",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.43,
+      "value": 960,
+      "rarity": "uncommon",
+      "desc": "A removable suppressor for the L115.",
+      "part": {
+        "platform": "bolt",
+        "slot": "muzzle",
+        "model": "suppressor",
+        "set": "l115a3",
+        "mods": {
+          "ns": -40,
+          "erg": -5,
+          "heat": 12
+        },
+        "time": 2.0,
+        "suppressed": true,
+        "hosts": [
+          "l115a3"
+        ]
+      }
+    },
+    "part_vss_scope": {
+      "name": "VSS telescopic sight",
+      "short": "VSS GLASS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.61,
+      "value": 2100,
+      "rarity": "rare",
+      "desc": "A detachable telescopic sight with its original mounting hardware.",
+      "part": {
+        "platform": "ar15",
+        "slot": "optic",
+        "model": "optic",
+        "set": "vss",
+        "mods": {
+          "erg": -7
+        },
+        "time": 2.0,
+        "sight": "scope",
+        "zoom": [
+          4,
+          4
+        ],
+        "hosts": [
+          "vss"
+        ]
+      }
+    },
+    "part_m200_scope": {
+      "name": "M200 telescopic sight",
+      "short": "M200 GLASS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.61,
+      "value": 2100,
+      "rarity": "rare",
+      "desc": "A detachable telescopic sight with its original mounting hardware.",
+      "part": {
+        "platform": "bolt",
+        "slot": "optic",
+        "model": "optic",
+        "set": "m200",
+        "mods": {
+          "erg": -7
+        },
+        "time": 2.0,
+        "sight": "scope",
+        "zoom": [
+          6,
+          20
+        ],
+        "hosts": [
+          "m200"
+        ]
+      }
+    },
+    "part_m200_bipod": {
+      "name": "M200 bipod",
+      "short": "M200 LEGS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.52,
+      "value": 650,
+      "rarity": "uncommon",
+      "desc": "Folding support for steadier shots while crouched.",
+      "part": {
+        "platform": "bolt",
+        "slot": "under",
+        "model": "bipod",
+        "set": "m200",
+        "mods": {
+          "erg": -5
+        },
+        "time": 2.0,
+        "bipod": true,
+        "when": [
+          {
+            "state": "bipod",
+            "mods": {
+              "sw": -60,
+              "vr": -25
+            }
+          }
+        ],
+        "hosts": [
+          "m200"
+        ],
+        "grip_profile": {
+          "left": {
+            "priority": 20
+          }
+        }
+      }
+    },
+    "part_l115a3_scope": {
+      "name": "L115 telescopic sight",
+      "short": "L115 GLASS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.61,
+      "value": 2100,
+      "rarity": "rare",
+      "desc": "A detachable telescopic sight with its original mounting hardware.",
+      "part": {
+        "platform": "bolt",
+        "slot": "optic",
+        "model": "optic",
+        "set": "l115a3",
+        "mods": {
+          "erg": -7
+        },
+        "time": 2.0,
+        "sight": "scope",
+        "zoom": [
+          5,
+          15
+        ],
+        "hosts": [
+          "l115a3"
+        ]
+      }
+    },
+    "part_l115a3_bipod": {
+      "name": "L115 fore-end swivel",
+      "short": "SWIVEL",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.09,
+      "value": 140,
+      "rarity": "uncommon",
+      "desc": "A removable front sling swivel in the L115 support mount.",
+      "part": {
+        "platform": "bolt",
+        "slot": "under",
+        "model": "bipod",
+        "set": "l115a3",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "l115a3"
+        ],
+        "grip_profile": {
+          "left": {
+            "priority": 20
+          }
+        }
+      }
+    },
+    "part_slr_angled": {
+      "name": "SLR angled foregrip",
+      "short": "SLR GRIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.12,
+      "value": 385,
+      "rarity": "uncommon",
+      "desc": "A low angled polymer grip with worn ribs.",
+      "part": {
+        "platform": "ar15",
+        "slot": "under",
+        "model": "angled",
+        "set": "slr",
+        "mods": {
+          "vr": -6,
+          "erg": 3
+        },
+        "time": 2.0,
+        "hosts": [
+          "slr"
+        ],
+        "grip_profile": {
+          "left": {
+            "priority": 20
+          }
+        }
+      }
+    },
+    "part_slr_light": {
+      "name": "SLR rail light",
+      "short": "SLR LIGHT",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.16,
+      "value": 470,
+      "rarity": "uncommon",
+      "desc": "Offset rail light for the SLR handguard.",
+      "part": {
+        "platform": "ar15",
+        "slot": "side",
+        "model": "light",
+        "set": "slr",
+        "mods": {
+          "erg": -2
+        },
+        "time": 2.0,
+        "device": {
+          "light": {
+            "energy": 5.5,
+            "range": 38,
+            "angle": 21,
+            "color": "ffe6b8",
+            "detect": 1.5
+          }
+        },
+        "hosts": [
+          "slr"
+        ]
+      }
+    },
+    "part_vzor4": {
+      "name": "Zenitco VZOR-4 red dot",
+      "short": "VZOR-4",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.19,
+      "value": 990,
+      "rarity": "uncommon",
+      "desc": "Compact red dot for a top rail. Accepts a magnifier.",
+      "part": {
+        "platform": "ak47",
+        "slot": "optic",
+        "model": "vzor4",
+        "set": "vzor",
+        "mods": {
+          "erg": -1
+        },
+        "time": 2.0,
+        "sight": "dot",
+        "opens": [
+          "magnifier"
+        ],
+        "also": [
+          "ar15",
+          "galil",
+          "smg",
+          "vektor",
+          "bolt",
+          "shotgun"
+        ]
+      }
+    },
+    "part_pmag_black": {
+      "name": "AK PMAG 30 / black",
+      "short": "PMAG BLACK",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.17,
+      "value": 200,
+      "rarity": "uncommon",
+      "desc": "A 30-round polymer 7.62x39 magazine. Replaces the standard AK magazine.",
+      "part": {
+        "platform": "ak47",
+        "slot": "magazine",
+        "model": "black",
+        "set": "pmag",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "ak47"
+        ]
+      }
+    },
+    "part_pmag_white": {
+      "name": "AK PMAG 30 / white",
+      "short": "PMAG WHITE",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.17,
+      "value": 200,
+      "rarity": "uncommon",
+      "desc": "A 30-round polymer 7.62x39 magazine. Replaces the standard AK magazine.",
+      "part": {
+        "platform": "ak47",
+        "slot": "magazine",
+        "model": "white",
+        "set": "pmag",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "ak47"
+        ]
+      }
+    },
+    "part_pmag_yellow": {
+      "name": "AK PMAG 30 / yellow",
+      "short": "PMAG YELLOW",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.17,
+      "value": 200,
+      "rarity": "uncommon",
+      "desc": "A 30-round polymer 7.62x39 magazine. Replaces the standard AK magazine.",
+      "part": {
+        "platform": "ak47",
+        "slot": "magazine",
+        "model": "yellow",
+        "set": "pmag",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "ak47"
+        ]
+      }
+    },
+    "ammo_9x39": {
+      "name": "9x39 mm subsonic",
+      "short": "9x39",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.023,
+      "value": 26,
+      "rarity": "uncommon",
+      "stack": 40,
+      "desc": "Northline field stock for the VAL, VSS.",
+      "ammo": {
+        "caliber": "9x39",
+        "damage": 50,
+        "pen": 34,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 290,
+        "falloff": [
+          48,
+          160,
+          0.63
+        ],
+        "default": true
+      }
+    },
+    "ammo_58x42": {
+      "name": "5.8x42 mm ball",
+      "short": "5.8x42",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.013,
+      "value": 17,
+      "rarity": "uncommon",
+      "stack": 60,
+      "desc": "Northline field stock for the 191.",
+      "ammo": {
+        "caliber": "58x42",
+        "damage": 47,
+        "pen": 33,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 910,
+        "falloff": [
+          85,
+          260,
+          0.76
+        ],
+        "default": true
+      }
+    },
+    "ammo_338": {
+      "name": ".338 Lapua Magnum",
+      "short": ".338 LM",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.045,
+      "value": 65,
+      "rarity": "rare",
+      "stack": 20,
+      "desc": "Northline field stock for the L115.",
+      "ammo": {
+        "caliber": "338",
+        "damage": 112,
+        "pen": 49,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 900,
+        "falloff": [
+          150,
+          460,
+          0.81
+        ],
+        "default": true
+      }
+    },
+    "ammo_408": {
+      "name": ".408 CheyTac",
+      "short": ".408 CT",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.064,
+      "value": 98,
+      "rarity": "rare",
+      "stack": 14,
+      "desc": "Northline field stock for the M200.",
+      "ammo": {
+        "caliber": "408",
+        "damage": 138,
+        "pen": 58,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 890,
+        "falloff": [
+          190,
+          530,
+          0.85
+        ],
+        "default": true
+      }
+    },
+    "part_fmg_handle": {
+      "name": "FMG-9 sight handle",
+      "short": "FMG IRONS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.12,
+      "value": 180,
+      "rarity": "uncommon",
+      "desc": "A detachable carry handle with an integral sight channel.",
+      "part": {
+        "platform": "smg",
+        "slot": "optic",
+        "model": "handle",
+        "set": "fmg9",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "fmg9"
+        ],
+        "sight": "iron"
+      }
+    }
+  }
+}

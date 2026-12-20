@@ -34,7 +34,7 @@ def save(path,data):
 
 def sources():
     definitions={}
-    for file in ['items','whiteout_items','badlands_items','attachments']:
+    for file in ['items','whiteout_items','badlands_items','attachments','armory']:
         path='data/'+file+'.json'
         for k,v in read(path)['items'].items():
             assert k not in definitions,k

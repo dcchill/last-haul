@@ -4,6 +4,8 @@ The full-size plates in [assets/ui/press](../../assets/ui/press/) are the print 
 
 ## Local sources
 
+The Badlands map selector uses the [highway at sunset](../Badlands/redrock/deployment/curve_sunset.jpg) from the River Bend build. The [runtime copy](../../assets/ui/press/badlands.jpg) is the unedited 1280 × 720 Godot capture.
+
 | Material | Editable source and integration |
 | --- | --- |
 | Quarter view | [Bake scene](../../tools/ui/quarters.tscn) samples the existing room meshes. [Set dressing and camera](../../scripts/ui/quarters.gd) add furnishings, light and a terminal in an isolated world. The room vignette does not write to player construction state. |

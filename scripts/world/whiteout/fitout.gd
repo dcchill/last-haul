@@ -46,6 +46,7 @@ var _role := ""
 var _needs_desk := false
 var clusters := 0
 var worktops := 0
+var unplaced: Array[String] = []
 
 func populate(owner: Zone, manager) -> void:
 	zone = owner
@@ -101,6 +102,8 @@ func populate(owner: Zone, manager) -> void:
 		if key=="employee" and choices.size()>1:
 			operations._insert(choices[(j+1)%choices.size()],"wo_probe")
 	print("FIT ",rooms_fitted," rooms, ",placed," articles, ",containers," active searches, empty ",empty.size()," ",empty.slice(0,10))
+	if not unplaced.is_empty():
+		print("Borealis storage skipped ",unplaced)
 	operations = null
 	print("FIT groups ",clusters," supported equipment sets ",worktops)
 
@@ -159,9 +162,21 @@ func _room(r: Array) -> void:
 				break
 	if reach==Transform3D.IDENTITY:
 		reach = _seat(cabinet,0,flip)
+	# Try a smaller fixture appropriate to the room. If there is no safe
+	# approach, leave the room off the random manifest. Never add a bag.
 	if reach==Transform3D.IDENTITY and not compute:
-		cabinet = "duffel_bag" if _role in ["twin","refuge","bedroom"] else "tool_box"
+		match _role:
+			"twin","suite","bedroom","lounge": cabinet = "nightstand"
+			"refuge","laundry","wash": cabinet = "bathroom_cabinet"
+			"transit","staff": cabinet = "suitcase"
+			"office","reception","records","executive": cabinet = "filing_cabinet"
+			"clinic","theatre","ward","decon": cabinet = "medical_case"
+			"canteen","kitchen","pantry": cabinet = "food_box"
+			"control","conference","watch": cabinet = "electronics_case"
+			_: cabinet = search_spec[0]
 		reach = _seat(cabinet,0,not flip)
+	if reach==Transform3D.IDENTITY and not compute:
+		unplaced.append(str(_block.code)+"/"+_title)
 	if reach!=Transform3D.IDENTITY:
 		_reserve_front(reach,cabinet)
 		var table: String = search_spec[1]
@@ -721,9 +736,15 @@ func _search(slot: Array) -> void:
 	var aabb: AABB = Props.entry(slot[0]).mesh.get_aabb()
 	var xf: Transform3D = slot[1]
 	var base := aabb.get_center()
-	base.y = aabb.position.y
+	base.y = aabb.position.y+.018
+	base.z = aabb.end.z+.049
+	var stand := xf*(base+Vector3.BACK*.68)
 	xf.origin = xf*base
-	var node := zone.search_at(_block,xf,aabb.size+Vector3(.096,.05,.096),str(slot[2])+" / "+str(slot[0]).replace("_"," "),slot[3])
+	var size := Vector3(minf(aabb.size.x,.94),minf(aabb.size.y,1.48),.14)
+	var node := zone.search_at(_block,xf,size,str(slot[2])+" / "+str(slot[0]).replace("_"," "),slot[3])
+	node.set_meta("stand",stand)
+	node.set_meta("fixture",slot[0])
+	node.set_meta("room",slot[2])
 	containers += 1
 	if slot[4]=="":
 		for access in PASSES:

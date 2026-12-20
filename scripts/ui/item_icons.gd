@@ -32,6 +32,8 @@ static func for_stack(s: ItemStack, rot := false) -> Texture2D:
 	return t if t else _tex_at(DIR+"large/"+s.id+".png",rot)
 
 static func _custom(stack: ItemStack) -> bool:
+	if stack.finish != "" or not stack.rail_positions.is_empty():
+		return true
 	var factory := WeaponParts.factory(stack.id)
 	if stack.parts.size() != factory.size():
 		return true

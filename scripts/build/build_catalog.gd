@@ -314,6 +314,7 @@ func _purpose(def: Dictionary) -> String:
 			"storage": bits.append("Storage, %d x %d slots" % [int(c.get("w", 0)), int(c.get("h", 0))])
 			"light": bits.append("Lights the room")
 			"crafting": bits.append("Work surface")
+			"gunsmith": bits.append("Weapon assembly, %d%% service fee" % int(c.fee))
 			"computer": bits.append("Computer terminal")
 			"radio": bits.append("Radio")
 			"medical": bits.append("Medical station")

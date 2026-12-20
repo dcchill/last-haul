@@ -31,9 +31,9 @@ const CASES := [
 		"id": "ellis_salvage", "title": "The third circuit",
 		"description": "The repair crew needs three pieces to trace a buried power line. Search local stores and extract what you find. Stock changes between deployments.",
 		"items": {
-			"bl_sunfield_relay": ["Sunfield", "Inverter or substation"],
+			"bl_sunfield_relay": ["Sunfield", "Inverter cabinet service area"],
 			"bl_quarry_plans": ["Blackrock Quarry", "Crusher or tool crib"],
-			"bl_aircraft_recorder": ["The Boneyard", "Stripping bay or salvage shed"]
+			"bl_aircraft_recorder": ["The Boneyard", "Stripping bay beside the aircraft"]
 		},
 		"report": "The last entry on the cargo recording gives the crew a time for the outage. The relay tag and the Blackrock survey put the range and Haven on one circuit. If the range lost power then, the ward did too."
 	}

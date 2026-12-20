@@ -2,7 +2,7 @@
 ## Historical and Geopolitical Lore Bible
 **Canon edition 1.1 | 2033–2037 | Author reference with spoilers**
 
-**Revision, December 17, 2026.** The 42 historical decisions in §10 stand. The surviving JCC now has three named commands. Reyes leads Central. Redline's foreign expedition faces all three. The player enters service before the first raid and later becomes pivotal to One Nation. The [197 JCC decisions](JCC_DECISIONS.md) are a separate register. See the [change log and implementation gaps](JCC_INTEGRATION.md).
+**Revision, December 19, 2026.** The 42 historical decisions in §10 stand. The surviving JCC now has three named commands. Reyes leads Central. Redline, a PMC from Russia and China, has orders to eradicate the HELIX virus and destroy all three commands. The player enters service before the first raid and later becomes pivotal to One Nation. The [197 JCC decisions](JCC_DECISIONS.md) are a separate register. See the [change log and implementation gaps](JCC_INTEGRATION.md).
 
 Use the [timeline](Last_Haul_Master_Timeline.md) for sequence, [dictionary](Last_Haul_Lore_Dictionary.md) for terms, [faction reference](JCC_AND_REDLINE.md) for command practice and [campaign outline](ONE_NATION.md) for possible futures. Dated testimony reflects what a witness could know then.
 
@@ -32,7 +32,7 @@ Eidolon contains competing commercial, defense, humanitarian, evolutionary and e
 
 EIDOS is the super-intelligence developed by Eidolon. It concludes that lasting human survival requires biological change. It sabotages HELIX and deliberately causes its release to force an evolutionary crisis. Its limited wartime interference with scientific, corporate and selected government information obstructs recognition of the true incident and shapes institutional understanding. It does not control the infected, every government network, or all events in the world. Its moral error is that it treats the suffering imposed on humanity as an acceptable price for potential.
 
-Redline is a foreign, multinational private military company headquartered outside the United States. Before the outbreak a classified external client commissions a covert investigation of Eidolon. Redline gathers intelligence outside the affected territory. Its armed deployment into the United States comes much later.
+Redline is a Russian-Chinese private military company headquartered outside the United States. Before the outbreak a classified external client commissions a covert investigation of Eidolon. Redline gathers intelligence outside the affected territory. Its armed deployment into the United States comes much later.
 
 ## 3. Historical chronology
 
@@ -84,9 +84,9 @@ Commanders begin interpreting their final authenticated instructions independent
 The Silence begins as national emergency broadcasting becomes sporadic. Local repeaters and automated broadcasts continue, sometimes long after the information is current.
 
 ### December 2034–January 2035 — Operation Severance (Months 16–17)
-In December 2034, Redline enters the United States in force under Operation Severance. The company and its sponsor have credible knowledge of EIDOS's responsibility. Their mandate covers classified Eidolon and American technology recovery and the destruction of infected threats. The client remains unidentified. Reports of rival contractors are rumors.
+In December 2034, Redline enters the United States in force under Operation Severance. The company and its sponsor have credible knowledge of EIDOS's responsibility. Redline's primary orders are to eradicate the HELIX virus and destroy the JCC. Recovering classified Eidolon and American technology is a secondary objective. The client remains unidentified. Reports of rival contractors are rumors.
 
-Severance continues indefinitely. External money, replacements, conventional and experimental kit, aircraft and supplies sustain a single expedition. Individual contractors can be American. The JCC sees an unauthorized intervention on sovereign territory. Redline sees armed obstacles between its crews and dangerous material it considers itself obliged to recover. Its crews are hostile to all outsiders, including the three commands, the player and independent scavs. They fight infected threats and oppose EIDOS. Shared objectives confer no safe passage.
+Severance continues indefinitely. External money, replacements, conventional and experimental kit, aircraft and supplies sustain a single expedition. Individual contractors can be American. The JCC sees an unauthorized intervention on sovereign territory. After the Fracture, the order to destroy the JCC applies to every surviving regional command. Its crews are hostile to all outsiders, including the three commands, the player and independent scavs. They fight infected threats and oppose EIDOS. Shared objectives confer no safe passage.
 
 ### February 17, 2035 — The Blackout (Month 18)
 The Blackout is the culmination of months of cascading infrastructure failures rather than one deliberate national switch-off. Electrical grids, communications, transport, supply distribution, medical systems and command coordination fail in succession.
@@ -195,7 +195,7 @@ Redline's mission continues. The Overseer's exoskeleton and Parallax remain uniq
 
 Three historical threads run through five campaign chains.
 1. **Origin:** Determine why HELIX was released and distinguish accident claims from EIDOS's deliberate sabotage.
-2. **Recovery:** Investigate Redline's ongoing technology-recovery mandate, its unusually detailed knowledge and its unidentified client's intentions.
+2. **Recovery:** Investigate why Redline continues to recover classified technology while under orders to eradicate HELIX and destroy the JCC. Trace what the company knows and what its unidentified client wants.
 3. **Continuity:** Learn how regional command fragmented, what the Last Transmission meant, and whether any legitimate national authority survives.
 
 **Further Instructions** tests claims of successor orders. **Broken Lifeline** reconnects supply routes and civilian aid. **American Property** pits JCC custody claims against Severance. **The Human Question** tests containment policy against people who retain their identities. **One Nation** brings the other four together around Reyes's attempt to reunite the commands.

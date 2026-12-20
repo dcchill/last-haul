@@ -6,7 +6,7 @@ extends RefCounted
 ## material key, which is how a variant swaps one material for another without copying a mesh.
 ## Objects face +Z. Wall objects have their origin on the wall plane, ceiling objects on the ceiling.
 
-const CUSTOM := ["work_table", "desk_lamp", "wall_shelf", "wall_poster", "rug", "personal_computer", "ceiling_light"]
+const CUSTOM := ["gunsmith_1", "gunsmith_2", "gunsmith_3", "work_table", "desk_lamp", "wall_shelf", "wall_poster", "rug", "personal_computer", "ceiling_light"]
 
 static var _cache: Dictionary = {}
 static var _mats: Dictionary = {}
@@ -58,6 +58,10 @@ static func entry(name: String) -> Dictionary:
 		var mk := MeshKit.new()
 		var cols: Array = []
 		match name:
+			"gunsmith_1", "gunsmith_2", "gunsmith_3":
+				preload("res://scripts/gunsmith/dressing.gd").kit(mk, int(name.right(1)))
+				cols.append([Vector3(0,.42,0), Vector3(2,.84,.87)])
+				cols.append([Vector3(0,1.24,-.402), Vector3(2,.8,.06)])
 			"work_table":
 				mk.box("wood", Vector3(0, 0.74, 0), Vector3(1.6, 0.05, 0.9), 0.01)
 				for x in [-0.72, 0.72]:

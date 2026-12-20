@@ -1,6 +1,16 @@
-# Badlands survey
+# Badlands
 
-For the playable region, see [Badlands and Ellis AFB](IMPLEMENTATION.md). It includes the deployment routes, evidence, gameplay captures and verification results. The regional survey below supplies the source terrain.
+Start with [River Bend](redrock/README.md), the current **Operations → Badlands** map. Open the [offline Godot gallery](redrock/index.html#towns) locally for the highway, river crossings, Ellis airfield and room inspections. See [towns, dunes and road repairs](redrock/towns.md) and [deployment and QA](redrock/deployment.md) for route checks, save migration, build commands and open work.
+
+The [interior survey](redrock/interiors/README.md) covers the deployed room plans, [matched Godot comparisons](redrock/interiors/index.html), navigation and rendering costs.
+
+## Earlier Owens Valley build
+
+The [Owens Valley survey](geo/README.md), [district plan](geo/plan.html) and [radio inspections](geo/expeditions.md) document the previous basin. Its build scripts write historical coordinates.
+
+## Legacy Nevada survey
+
+The [earlier Ellis AFB implementation](IMPLEMENTATION.md) used the regional survey below. The original coordinates, performance figures, screenshots and commands describe that build.
 
 Open `tools/geo/generated_maps/badlands/index.html` locally, or extract `tools/geo/generated_maps/badlands.zip` and open the enclosed `index.html`. Choose **Lake Las Vegas** for a close view of all three layers. The [GeoWorld tool](../../tools/geo/README.md) keeps its large outputs and source cache outside Git. These captures and check reports are retained with the project.
 

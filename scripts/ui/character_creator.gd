@@ -73,6 +73,11 @@ func _process(dt: float) -> void:
 	if _stage != null:
 		_stage.rotation.y = _yaw
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		back()
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = event.pressed
@@ -204,6 +209,7 @@ func go_step(i: int) -> void:
 	step = clampi(i, 0, STEPS.size() - 1)
 	_focus_id = ""
 	_rebuild()
+	_scroll.follow_focus = true
 	_scroll.scroll_vertical = 0
 	UITheme.Design.reveal(_page,"Personnel")
 
@@ -325,9 +331,12 @@ func _option(grid: GridContainer, id: String, text: String, cb: Callable, hover 
 	b.clip_text = true
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if hover != "":
-		b.mouse_entered.connect(func():
+		var read := func():
 			_focus_id = hover
-			_refresh_detail())
+			_refresh_detail()
+		b.mouse_entered.connect(read)
+		b.focus_entered.connect(read)
+		b.tooltip_text = text
 	grid.add_child(b)
 	_buttons[id] = b
 	return b
@@ -397,7 +406,9 @@ func _page_traits(cats: Array) -> void:
 				b.add_theme_color_override("font_color", UITheme.WARN)
 		for id in ids:
 			if not TraitDB.is_selectable(id):
-				_option(g, id, "%s  %s" % [TraitDB.trait_name(id), cost_text(id)], func(): pass, id).disabled = true
+				var pending := _option(g,id,TraitDB.trait_name(id)+"  /  Unavailable",func(): pass,id)
+				pending.disabled = true
+				pending.tooltip_text = "Requires " + String(TraitDB.entry(id).get("pending","additional access"))
 
 static func cost_text(id: String) -> String:
 	var c := TraitDB.cost(id)

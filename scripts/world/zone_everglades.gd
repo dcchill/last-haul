@@ -106,6 +106,14 @@ func prop_at(kind: String, xf: Transform3D, solid := true) -> void:
 	else:
 		super.prop_at(kind,xf,solid)
 
+func _enter_tree() -> void:
+	# The small authored grass patches can still be projecting onto terrain
+	# when a raid unloads. Joining their workers during tree exit deadlocks
+	# the physics query. Keep the same modifiers and seed on the main thread.
+	for patch in get_children():
+		if patch.name.begins_with("ProtonScatter") and "dbg_disable_thread" in patch:
+			patch.dbg_disable_thread = true
+
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	name = "ZoneEverglades"
 	display_name = TITLE

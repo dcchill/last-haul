@@ -33,7 +33,7 @@ static func draw(ci: Control, p: Player, t: float) -> void:
 	var f := a.flight
 	var st := a.state
 	if piloting and not p.ui_open:
-		if a.pilot_input.aiming:
+		if a.pilot_input.aiming and not st.stores.is_empty():
 			_mouse_sight(ci, cam, a, ink, shade, k)
 		else:
 			_crosshairs(ci, cam, a, ink, shade, k)
@@ -196,6 +196,8 @@ static func _fuel_row(a: Aircraft) -> Array:
 static func _weapon_rows(a: Aircraft) -> Array:
 	var st := a.state
 	var out: Array = []
+	if st.loadout_id == "transport":
+		return [["TRANSPORT   %d / %d" % [a.occupants.size(), a.seat_ids().size()], UITheme.TEXT]]
 	if not st.pylons_of("gun").is_empty():
 		var rounds := st.rounds_of("gun")
 		var text := ("▶ " if a.pilot_input != null and a.pilot_input.weapon_mode == 0 else "") + "GUN %d" % rounds

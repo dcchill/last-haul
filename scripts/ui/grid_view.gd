@@ -57,6 +57,8 @@ func _draw() -> void:
 	UITheme.Design.bracket(self,bounds.grow(-2),Color(color,0.68),7)
 	for e in grid.entries:
 		ItemDraw.draw_item(self, e.stack, Rect2(Vector2(e.pos) * CELL, Vector2(e.stack.footprint(e.rot)) * CELL), e.rot, panel.is_marked(e.stack))
+		if not panel.matches_item(e.stack):
+			draw_rect(Rect2(Vector2(e.pos)*CELL,Vector2(e.stack.footprint(e.rot))*CELL),Color(UITheme.BG,0.65))
 	# Drop preview
 	if panel.dragging() and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
 		var d: Dictionary = panel.drag
@@ -64,7 +66,7 @@ func _draw() -> void:
 		var fp: Vector2i = d.stack.footprint(d.rot)
 		var target := grid.entry_at(cell_at(get_local_mouse_position()))
 		var ok: bool = grid.can_place(d.stack, origin, d.rot)
-		var merge: bool = not target.is_empty() and target.stack.id == d.stack.id and target.stack.max_stack() > 1 and target.stack.count < target.stack.max_stack()
+		var merge: bool = not target.is_empty() and target.stack.id == d.stack.id and target.stack.max_stack() > 1 and target.stack.count < target.stack.max_stack() and grid.room_for(d.stack.total_weight())
 		var col := Color(UITheme.GOOD, 0.3) if ok or merge else Color(UITheme.DANGER, 0.35)
 		if merge:
 			draw_rect(Rect2(Vector2(target.pos) * CELL, Vector2(target.stack.footprint(target.rot)) * CELL), col)

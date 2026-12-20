@@ -1,5 +1,7 @@
 # Loot and inventory art
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 [Field equipment](field/README.md) covers the remaining 29 armor pieces, helmets, rigs and packs. Compare [before](field/before-issue.jpg), [revised](field/issue.jpg), [stitching](field/stitching.jpg) and [helmet details](field/helmets.jpg). The linked historical gallery predates this pass.
 
 [JCC standard issue](jcc/README.md) is the [gold standard for armor](../ArtDirection/LAST_HAUL_ART_BIBLE.md#armor-quality-standard). Browse the [26 items](jcc/issue.jpg), [rig stitching](jcc/stitching.jpg), [helmet details](jcc/helmets.jpg) and [worn patrol kit](jcc/patrol_front.jpg). The older gallery counts below describe its original snapshot.

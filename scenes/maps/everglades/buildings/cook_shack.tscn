@@ -659,6 +659,12 @@ script = ExtResource("6_y71bk")
 kind = "diner_booth"
 remat = "abandoned"
 
+[node name="StoveFixed" type="Node3D" parent="Rooms/Dining" unique_id=997368667]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.97, 0, 1.379)
+script = ExtResource("6_y71bk")
+kind = "stove"
+remat = "abandoned"
+
 [node name="DinerBooth1" type="Node3D" parent="Rooms/Dining" unique_id=1040264438]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.4334397, 0, 4.257)
 script = ExtResource("6_y71bk")

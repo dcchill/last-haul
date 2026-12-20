@@ -20,9 +20,12 @@ func _ready() -> void:
 	var scene_path := "res://scenes/maps/bunker/bunker_greybox.tscn"
 	if "--scene" in args:
 		scene_path = args[args.find("--scene") + 1]
-	bunker = load(scene_path).instantiate()
+	bunker = preload("res://scripts/world/bunker_finishes.gd").instantiate(load(scene_path))
+	print("MASONRY ",bunker.get_meta("finish_batches",Vector2i.ZERO))
 	add_child(bunker)
 	player = Player.new()
+	player.start_in_first_person = true
+	player.safe_mode = true
 	player.setup(Profile.loadout, Profile.character)
 	player.position = Vector3(37, 0.05, 20)
 	add_child(player)
@@ -39,8 +42,16 @@ func _ready() -> void:
 			var c := rect.get_center()
 			var west := c.x < 16
 			player.position = Vector3(12.5 if west else 19.5, 0.02, c.y + 0.8)
+			if "--aisle" in args:
+				player.position = Vector3(10.4 if west else 21.6,0.02,c.y+.31)
 			player.reset_physics_interpolation()
 			await _first_person("Front_" + String(shop.name), Vector3(8 if west else 24, 1.8, c.y))
+			if "--aisle" in args:
+				var customer: Marker3D = bunker.get_node("Markers/"+String(shop.name)+"_Interaction")
+				var trader: Marker3D = bunker.get_node("Markers/"+String(shop.name)+"_Shopkeeper")
+				player.position = customer.position + Vector3.UP*.05
+				player.reset_physics_interpolation()
+				await _first_person("Counter_"+String(shop.name),trader.position+Vector3.UP*1.32)
 		result["stationary_views"] = true
 	elif "--at" in args:
 		# --at name,x,y,z,tx,ty,tz[;...]: stationary views from any position.
@@ -53,6 +64,10 @@ func _ready() -> void:
 	elif "--views" in args:
 		for view in [["Materials_Hall", Vector3(16, 0, 2), Vector3(16, 2.2, 40)], ["HallEntrance", Vector3(16, 0, 20), Vector3(16, 2.2, 4)], ["UpperBalcony", Vector3(9.3, 4, 21.7), Vector3(16, 1.5, 27)], ["StartingRoom", Vector3(4, 4, 26.5), Vector3(1.1, 4.5, 26.5)], ["SurfaceReturn", Vector3(37, 0, 20), Vector3(40, 1.8, 20)]]:
 			player.position = view[1]
+			if "--aisle" in args and view[0]=="UpperBalcony":
+				player.position = Vector3(10.19,4.,18.77)
+				view[2] = Vector3(17.85,4.32,31.5)
+			player.reset_physics_interpolation()
 			await _first_person(view[0], view[2])
 		result["stationary_views"] = true
 	elif not "capture_only" in args:
@@ -97,6 +112,8 @@ func _ready() -> void:
 	result["post_fx"] = ScreenFx.enabled()
 	result["gpu"] = RenderingServer.get_video_adapter_name()
 	var evidence_name := "/captures.json" if "capture_only" in args else "/walkthrough.json"
+	if "--aisle" in args and "--fronts" in args:
+		evidence_name = "/fronts.json"
 	var file := FileAccess.open(out + evidence_name, FileAccess.WRITE)
 	if file == null:
 		capture_failures.append("Cannot write walkthrough.json: " + error_string(FileAccess.get_open_error()))
@@ -113,10 +130,17 @@ func _ready() -> void:
 
 func _first_person(title: String, look: Vector3) -> void:
 	# Capture the actual player's camera at a reached point; no spectator camera substitute.
-	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
-	player.camera.look_at(look)
-	player.camera.reset_physics_interpolation()
+	# Turn the character and the first-person rig together. Turning just
+	# the lens can leave the view looking through the avatar's shoulder.
+	var toward := player.camera.global_position.direction_to(look)
+	player._yaw = atan2(-toward.x,-toward.z)
+	player._pitch = asin(clampf(toward.y,-1.,1.))
+	player.dpm.state.body_yaw = player._yaw
+	for i in 5:
+		await get_tree().physics_frame
+	player.set_physics_process(false)
+	player.reset_physics_interpolation()
 	await _shot(title)
 	player.camera.rotation = Vector3.ZERO
 	player.set_physics_process(true)
@@ -134,7 +158,8 @@ func _shot(title: String) -> void:
 	timings.sort()
 	performance[title] = {"median_frame_ms": timings[22], "p95_frame_ms": timings[42], "draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
 	await RenderingServer.frame_post_draw
-	var result := get_viewport().get_texture().get_image().save_png(out + "/" + title + ".png")
+	var frame := get_viewport().get_texture().get_image()
+	var result := frame.save_jpg(out+"/"+title+".jpg",.92) if "--jpg" in OS.get_cmdline_user_args() else frame.save_png(out+"/"+title+".png")
 	if result != OK:
 		capture_failures.append(title + ": " + error_string(result))
 		push_error("Screenshot failed: " + title)

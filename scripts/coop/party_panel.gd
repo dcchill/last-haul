@@ -50,6 +50,8 @@ func refresh() -> void:
 			var next: String = zones[(zones.find(Coop.zone)+1)%zones.size()]
 			var map := UITheme.button("Map   /   "+Raid.zone_title(Coop.zone),Coop.request.bind("map",{"zone":next}))
 			map.disabled = not lead
+			if not lead:
+				map.text += "  /  Leader selects"
 			add_child(map)
 			if Coop.wire.hosting and (Profile.selected_vehicle!="" or Profile.selected_aircraft!=""):
 				add_child(UITheme.button("Crew access   /   "+("Squad" if Coop.share_transport else "Owner only"),func():
@@ -61,6 +63,8 @@ func refresh() -> void:
 			if lead:
 				var launch := UITheme.button("Deploy squad",Coop.request.bind("launch"))
 				launch.disabled = Coop.roster.size() < 2 or not Coop.roster.values().all(func(m): return m.ready)
+				if launch.disabled:
+					launch.text = "Need two survivors" if Coop.roster.size() < 2 else "Waiting for all survivors to ready up"
 				add_child(launch)
 		add_child(UITheme.button("Close party" if Coop.wire.hosting else "Leave party",Coop.stop))
 	add_child(UITheme.button("Voice and radio",func():

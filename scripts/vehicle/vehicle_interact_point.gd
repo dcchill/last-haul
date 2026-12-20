@@ -55,7 +55,7 @@ func get_prompt(p: Player) -> String:
 		match _method(p):
 			"key": return "Unlock the %s" % label
 			"reach": return "Reach in and unlock the %s" % label
-			"pick": return "Pick the %s lock (sprint: break the window)" % label
+			"pick": return "Pick %s lock  /  %s to force" % [label, Game.key_hint("sprint")]
 		return "Break the %s window" % label
 	if a.locked:
 		return "%s unavailable: locked" % label.capitalize()

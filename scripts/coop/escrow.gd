@@ -54,6 +54,7 @@ static func _partition(s: ItemStack, parent: String, receiver: String, confirmed
 	for key in s.parts.keys():
 		if _partition(s.parts[key],source,receiver,confirmed,parcels):
 			s.parts.erase(key)
+			s.rail_positions.erase(key)
 	if s.rounds>0:
 		for ammo in unloaded(s):
 			if _partition(ammo,source,receiver,confirmed,parcels):

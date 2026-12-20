@@ -332,6 +332,7 @@ func gun_locked() -> bool:
 ## Fuel, stores and loaded ammunition, in kilograms. The cargo is weighed separately.
 func payload_kg() -> float:
 	var kg := fuel_l * float(def.get("fuel", {}).get("kg_per_l", 0.74))
+	kg += float(AircraftDB.loadout(loadout_id).get("mass", 0.0))
 	for pylon: String in stores:
 		var w := store_def(pylon)
 		kg += float(w.get("mass", 0.0)) + rounds(pylon) * float(w.get("round_kg", 0.0))

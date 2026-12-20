@@ -6,11 +6,14 @@ FIELD OS runs in the bunker and during deployments. Start with [the approach](ap
 
 ## Controls and workflow
 
+For the latest frames see the [player experience review](../UI/usability/validation.md). The table gives factory keys. Set a character's tablet shortcuts inside FIELD OS Settings. Main menu → Settings → Bindings handles grouped movement, equipment, ability, vehicle, construction and aircraft actions. The Interface tab sets desktop scale, tablet reading distance and reduced motion. Graphics changes preserve the character's tablet keys.
+
 | Default | Action |
 | --- | --- |
 | F5 | Resume the last app or stow the tablet |
 | Tab or I, M, F1, F2 | Open Inventory, Navigation, Medical or Operations. Repeat the shortcut to close |
 | Escape | Leave text entry, cancel an edit or close |
+| Back or mouse thumb button | Return through recent apps. An open drag or modification must finish first. |
 | Hold 4 outside FIELD OS | Point at a quick-use item and release. Return to the center to cancel |
 | WASD | Walk slowly while reading. Text entry suppresses walking |
 | Inventory | Drag, R to rotate, Shift-drag to split, Ctrl-click to move across, right-click for actions. Drag the preview to turn it |
@@ -20,7 +23,13 @@ Settings controls the case, wallpaper, theme, brightness, sounds, orientation, l
 
 Search a container or interact with storage to see both inventories. Leaving reach cancels a drag and releases the target. In the bunker, Inventory shows the stash beside the carried gear from anywhere. Selling still needs a vendor. Furniture storage needs reach, and replaces the stash while it is open. Use the existing stations for construction, vendors and HELIX progression. A completed personal computer provides the bunker LAN. Interact with that PC and choose **Synchronize recovered files** in Intelligence. Extraction alone leaves the files vulnerable to a later death.
 
+In [Inventory](../UI/usability/after/inventory.jpg), type a name or category in Inspection. The match count covers open grids and equipment. Nonmatching cells retain their contents. Full specifications expands technical information for the selected item. In [Medical](../UI/usability/after/injury.jpg), read the systemic signs and injury list together. Select a region on the body to examine it. Using a carried treatment during a raid stows the tablet and starts the existing interruptible action.
+
+[Navigation](../UI/usability/after/chart.jpg) separates roads, building footprints and annotations. Fit map resets zoom and pan. Known surveyed places can be centered from the list. A charted site may still be unavailable. Operations presents the current region's published assignment text, conditions and tracking state. A record can open a known location on request.
+
 ### Field Guide records
+
+[Reference](../UI/usability/after/guide.jpg) searches titles and text. The [field manuals](../UI/usability/after/manual.jpg) cover controls, services, cargo, arms, injury and exposure, HELIX, navigation, vehicles and communications. They use the survivor's current inputs. They open only on request and never enter saved discoveries.
 
 **Field Guide → Reference** includes the [JCC command list](../Lore/captures/jcc_guide.jpg) and [Redline warning](../Lore/captures/redline_guide.jpg). These public notes identify the commands and the foreign PMC. They do not assign allegiance or reveal private orders.
 
@@ -50,8 +59,8 @@ Profile version 9 restores a missing tablet from defaults. Tablet schema 1 store
 
 | Area | Working now | Remaining dependency |
 | --- | --- | --- |
-| Operations and Messages | Deployment statistics, known locations, trader stock inquiries, offline inbox and unread state | A quest provider with `visible_assignments()` returning id, title, state, description, objectives, actions and optional location. Objective rows carry progress and optional flags. The provider validates `perform(id, action)`. Online dialogue uses `providers.dialogue.populate(right, svc)` |
-| Intelligence and deCay | File browser, PC synchronization, sale receipt guard and bunker PC gate | `providers.trader.exchange(id, file)` must own eligibility, price and settlement. `providers.market.populate(left, right)` needs the marketplace backend. No substitute economy or invented offers |
+| Operations and Messages | Deployment statistics, known locations, Whiteout archive, Woodlands school and Badlands dispatch records when available, trader stock inquiries, offline inbox and unread state | A quest provider with `visible_assignments()` returning id, title, state, description, objectives, actions and optional location. Objective rows carry progress and optional flags. The provider validates `perform(id, action)`. Online dialogue uses `providers.dialogue.populate(right, svc)` |
+| Intelligence and deCay | File browser, PC synchronization, sale receipt guard and bunker PC gate | `providers.trader.exchange(id, file)` must own eligibility, price and settlement. [DeCay](../DeCay/README.md) uses the local economy by default and preserves the optional market provider |
 | Woodlands and Everglades | Terrain, records including Project Eden, terminal surveys and available powered machine and switchgear telemetry | Additional network sites, map purchases, per-floor artwork and authored access grants |
 | Terminal and Eidolon | Reduced radio range, underground restriction for Terminal, sector and archive support | Local beacon placement, individual plans, restricted catalogs and narrative triggers |
 | Whiteout | [Borealis archive](../../scripts/world/whiteout/archive.gd) exposes the current dispatch and recovered cases. Extraction advances the record chain. | Keep subsequent campaign assignments separate from archive progression. |

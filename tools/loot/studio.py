@@ -169,6 +169,8 @@ def card(key):
         cushion('rubber',(-44,3,0),(4,1,14),.45)
 
 def build(key,d):
+    if key in ('kit_airframe', 'rocket_hr70'):
+        return workshop.flight_stores, (key,)
     if key.startswith('bl_'):
         import badlands
         return badlands.build, (key,)

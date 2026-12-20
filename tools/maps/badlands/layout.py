@@ -8,32 +8,45 @@ import shapely as shp
 from survey import PLAY, SKY
 
 SITES = [
-    ("Ellis AFB",-2350,-480,"WEST JCC   /   ELLIS AFB"),
-    ("Mercy Springs",-3190,-540,"MERCY SPRINGS"),
-    ("Orchard Exchange",-3160,420,"ORCHARD EXCHANGE"),
-    ("Freight Depot",-1390,-1500,"FREIGHT   /   04"),
-    ("The Boneyard",-890,620,"AIRFRAME RECOVERY"),
-    ("Sunfield",520,-1820,"SUNFIELD   /   PV"),
-    ("Water Treatment",750,300,"MUNICIPAL WATER"),
-    ("Last Chance",-270,-500,"LAST CHANCE   /   FUEL"),
-    ("Blackrock Quarry",780,1510,"BLACKROCK   /   CRUSHER"),
-    ("Eidolon Site 09",2220,250,"09    /    ISOLATION"),
-    ("Summit Relay",3000,-655,"RELAY   /   C"),
-    ("Quarantine Processing",1440,-890,"PROCESSING   /   EAST"),
-    ("Proving Grounds",650,-925,"JCC   /   RANGE CONTROL"),
-    ("Camp Haven",-3290,1050,"HAVEN   /   EVACUATION"),
+    ("Ellis AFB",-320,180,"WEST JCC   /   ELLIS AFB"),
+    ("Mercy Springs",-1350,-560,"MERCY SPRINGS"),
+    ("Orchard Exchange",-1350,140,"ORCHARD EXCHANGE"),
+    ("Freight Depot",-1070,-1510,"FREIGHT   /   04"),
+    ("The Boneyard",1190,1000,"AIRFRAME RECOVERY"),
+    ("Sunfield",0,-1740,"SUNFIELD   /   PV"),
+    ("Water Treatment",-420,-1330,"MUNICIPAL WATER"),
+    ("Last Chance",-465,-555,"LAST CHANCE   /   FUEL"),
+    ("Blackrock Quarry",-580,1290,"BLACKROCK   /   CRUSHER"),
+    ("Eidolon Site 09",1630,260,"09    /    ISOLATION"),
+    ("Summit Relay",1590,-835,"RELAY   /   C"),
+    ("Quarantine Processing",1130,-260,"PROCESSING   /   EAST"),
+    ("Proving Grounds",850,-920,"JCC   /   RANGE CONTROL"),
+    ("Camp Haven",-1190,840,"HAVEN   /   EVACUATION"),
 ]
-SPAWNS = [(-2350,-362,0),(750,425,0),(2080,250,-90),(-3190,-428,0)]
+# District-relative coordinates keep gameplay fixtures aligned with the plan.
+def local(i, u=0, v=0):
+    return SITES[i][1]+u, SITES[i][2]+v
+
+SPAWNS = [(*local(0,0,118),0),(*local(6,0,125),0),
+          (*local(9,-140,0),-90),(*local(1,0,112),0)]
+# The original four returns stay first in the raid list. These four are
+# through stations on the county circuit, outside the runway safety strip.
+EXITS = [
+    ("wash_gate","Wash Crossing",-1840,-290,False),
+    ("north_freight","North Freight",-1030,-1830,False),
+    ("relay_spur","Relay Spur",1600,-678,False),
+    ("haul_gate","South Haul",-160,1840,True),
+]
 STOPS = [
-    ("Flood gauge",-2830,1280),("Crash cart",-1810,-990),("West roadblock",-2790,-120),
-    ("Cut fence",-2280,1330),("Radio van",-550,-1250),("Aid convoy",100,-1475),
-    ("Survey cairn",2320,-1040),("Line crew",1550,10),("Pump bypass",940,835),
-    ("Haul wreck",235,1270),("Salvage camp",-140,560),("Mile 17",415,-582),
-    ("Mail route",-3060,-262),("Crash tender",-2470,804),("Forward observer",906,-1121),
-    ("Array service",896,-1715),("Dust sampler",1008,394),("Convoy tail",-606,935),
-    ("Signal team",2467,-912),("Medevac halt",-3186,712),
+    ("Flood gauge",-1830,-378),("Crash cart",-880,225),("West roadblock",-1672,-126),
+    ("Cut fence",-880,1460),("Radio van",1250,-935),("Aid convoy",-1209,-1050),
+    ("Survey cairn",1630,-535),("Line crew",1570,747),("Pump bypass",-499,-1140),
+    ("Haul wreck",150,1755),("Salvage camp",794,1245),("Mile 17",116,-622),
+    ("Mail route",-1420,-205),("Crash tender",-186,808),("Forward observer",758,-1280),
+    ("Array service",335,-1660),("Dust sampler",1240,462),("Convoy tail",-574,1880),
+    ("Signal team",1696,-860),("Medevac halt",-1306,520),
 ]
-AXIS = -52
+AXIS = -90
 def offset(x,z,u,v,a=0):
     c,s = cos(radians(a)),sin(radians(a))
     return round(x+c*u-s*v,3),round(z+s*u+c*v,3)
@@ -42,7 +55,7 @@ def rect(x,z,w,d,a=0):
     return shp.Polygon([offset(x,z,i*w/2,j*d/2,a) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]])
 
 def field(u,v):
-    return offset(-1600,20,u,v,AXIS)
+    return offset(500,400,u,v,AXIS)
 
 def design():
     units,paths,aprons = [],[],[]
@@ -90,13 +103,13 @@ def design():
         way(22,field(t,0),field(t-np.sign(t)*128,-126),field(np.sign(t)*423,-126))
     for j,u in enumerate([-305,-172,-61,114,239,368]):
         x,z=field(u,-245)
-        b(0,"Hangar" if j in (0,1,3,4) else "Maintenance",x+2350,z+480,
+        b(0,"Hangar" if j in (0,1,3,4) else "Maintenance",x-SITES[0][1],z-SITES[0][2],
           [87,96,60,93,84,50][j],61 if j%2==0 else 70,17 if j%3==0 else 13,AXIS)
     x,z=field(21,-244)
-    b(0,"Control tower",x+2350,z+480,14,14,32,AXIS)
+    b(0,"Control tower",x-SITES[0][1],z-SITES[0][2],14,14,32,AXIS)
     way(9,field(-452,-299),field(449,-299),field(465,-184),field(431,-184))
-    way(9,(-2055,-423),field(121,-299))
-    way(8,(-2350,-333),(-2222,-250),field(-254,-299))
+    way(9,local(0,295,57),field(163,-299))
+    way(8,local(0,0,147),(-302,484),(-92,641),field(-254,-299))
 
     # Duplex court and the older, staggered hillside cottages around the commons.
     lane(1,(0,-188),(0,125),width=10)
@@ -206,28 +219,43 @@ def design():
         b(13,"Screening tent",34+j*38,-44,22,36,4,0)
     pad(13,0,4,220,40)
 
-    # Connected desert circuit with a second, rougher line along the southern wash.
-    way(10,(-3190,-415),(-3174,-285),(-2910,-138))
-    way(8,(-3038,-540),(-2862,-524),(-2750,-417))
-    way(9,(650,-835),(650,-670))
-    way(8,(650,-1055),(538,-1320),(520,-1675),track=True)
-    way(12,(-3290,862),(-3290,730),(-3160,540))
-    way(12,(-3160,310),(-3160,98),(-2910,-138),(-2750,-417),(-2600,-480))
-    way(10,(-2362,-665),(-2280,-834),(-1950,-1042),(-1567,-1500))
-    way(12,(-1210,-1500),(-773,-1500),(-491,-1429),(-270,-1070),(-270,-636))
-    way(9,(-773,-1500),(116,-1500),(520,-1675))
-    way(9,(712,-1820),(1070,-1680),(1395,-1320),(1440,-1026))
-    way(11,(-142,-500),(178,-500),(496,-659),(940,-686),(1287,-890))
-    way(9,(1440,-750),(1508,-438),(1338,-33),(910,300))
-    way(9,(-270,-345),(-270,12),(-39,223),(345,300),(610,300))
-    way(10,(-270,12),(-596,162),(-890,484))
-    way(8,(-724,620),(-260,606),(148,523),(610,300),track=True)
-    way(9,(-3138,1050),(-2780,1170),(-2530,1395),(-1900,1460),(-1229,1234),(-890,810),track=True)
-    way(9,(-890,810),(-454,1010),(-46,1087),(442,1454),(647,1510),track=True)
-    way(10,(750,458),(736,773),(880,1060),(780,1395))
-    way(9,(1338,-33),(1652,130),(1864,161),(2026,250))
-    way(8,(1606,-890),(1776,-981),(2145,-1000),(2580,-1190),(2750,-1150),
-        (2920,-1020),(2680,-902),(2630,-797),(2917,-655),track=True)
+    # Evacuation spine with a second wash crossing behind the housing.
+    way(10,(-1350,-435),(-1390,-233),(-1350,30))
+    way(10,(-1350,260),(-1315,404),(-1190,652))
+    way(12,(-1198,-560),(-1010,-492),(-870,-250),(-856,134),(-700,235),(-570,180))
+    way(11,(-1211,140),(-1045,140),(-856,134))
+    way(8,(-1488,-560),(-1710,-481),(-1840,-290),(-1650,-142),(-1479,140),track=True)
+    way(8,(-1479,140),(-1500,332),(-1408,660),(-1331,840),track=True)
+    way(9,(-1350,-748),(-1260,-1000),(-1070,-1350))
+    way(8,(-1488,-560),(-1620,-974),(-1550,-1294),(-1247,-1510),track=True)
+    # Depot loading loop, water works, solar supply, range and relief road.
+    way(9,(-1247,-1510),(-1290,-1660),(-1030,-1830),(-770,-1770),(-626,-1510),(-560,-1330))
+    way(12,(-890,-1510),(-626,-1510),(-420,-1481))
+    way(9,(-770,-1770),(-452,-1838),(-162,-1740))
+    way(8,(-260,-1330),(-68,-1427),(0,-1595))
+    way(9,(192,-1740),(485,-1670),(745,-1470),(850,-1050))
+    way(11,(-420,-1172),(-471,-947),(-465,-691))
+    way(10,(-595,-555),(-815,-567),(-1010,-492))
+    way(12,(-465,-400),(-437,-244),(-332,-5))
+    way(10,(-337,-555),(60,-590),(236,-797),(494,-870),(714,-920))
+    way(8,(-260,-1330),(32,-1140),(236,-797),track=True)
+    way(8,(-25,237),(49,22),(60,-590))
+    way(9,(995,-920),(1270,-896),(1507,-835))
+    way(10,(850,-830),(858,-560),(977,-260))
+    way(9,(1130,-396),(1222,-622),(1270,-896))
+    way(9,(1296,-260),(1500,-316),(1600,-678),(1637,-810),(1637,-835),track=True)
+    way(8,(1500,-316),(1550,-36),(1436,260))
+    way(9,(1130,-120),(1100,55),(1230,260),(1436,260))
+    way(8,(1661,339),(1684,550),(1510,790),(1356,1000),track=True)
+    way(10,(1230,260),(1190,590),(1190,864))
+    # Keep the only southern through road well beyond the threshold lights.
+    way(11,(-1038,840),(-819,888),(-580,1175))
+    way(9,(-302,484),(-318,793),(-410,942),(-580,1175))
+    way(9,(-1190,974),(-1060,1217),(-713,1290),track=True)
+    way(10,(-462,1290),(-285,1333),(-128,1560),(-160,1840))
+    way(8,(-1060,1217),(-934,1540),(-898,1820),(-542,1920),(-160,1840),track=True)
+    way(11,(-160,1840),(137,1721),(549,1744),(974,1503),(1190,1190))
+    way(8,(1007,1000),(830,1165),(832,1380),(974,1503),track=True)
     return units,paths,aprons,[runway]
 
 def footprint(b):
@@ -242,32 +270,18 @@ def plan_layers(original):
     for line,width,dirt in paths:
         layers['track' if dirt else 'road'].append(line.buffer(width*.5,quad_segs=4))
     layers['basin'] = original['basin']
-    layers['water'] = original['water'] + [rect(750+u,241,43,56) for u in [52,112]]
+    layers['water'] = original['water'] + [rect(*local(6,u,-59),43,56) for u in [52,112]]
     roads = shp.union_all(layers['road']+layers['track'])
     for i,g in enumerate(layers['buildings']):
         assert PLAY.contains(g) and not roads.intersects(g),units[i]
         assert not any(g.intersects(q) for q in layers['buildings'][:i]),units[i]
     assert PLAY.contains(roads),roads.difference(PLAY).bounds
     clear = shp.union_all([roads,*layers['buildings'],*aprons,*layers['water']]).buffer(3)
-    layers['wash'] = [g.difference(clear) if g.intersects(clear) else g for g in original['wash']]
+    shp.prepare(clear)
+    layers['wash'] = [g.difference(clear) if clear.intersects(g) else g for g in original['wash']]
     layers['wash']=[g for g in layers['wash'] if not g.is_empty]
     layers['sediment'] = layers['wash']+layers['track']
-    # Silhouettes follow the orientation and spacing of the old west valley lots.
-    # Consolidate a whole occupied block into a stepped mass, no individual houses.
-    occupied = set()
-    skyline = []
-    for g in original['buildings']:
-        x,z = g.centroid.coords[0]
-        k = int(x//144),int(z//138)
-        if k in occupied or PLAY.intersects(g):
-            continue
-        occupied.add(k)
-        for j in range(2):
-            q = rect(x+j*47,z+j*9,43-j*8,35+j*15,0 if x<-3000 else -24)
-            if SKY.contains(q) and PLAY.distance(q)>75:
-                skyline.append((q,5+(k[0]*31+k[1]*97+j*17)%[19,9][j],False))
-    layers['buildings'].extend(g for g,h,_ in skyline)
-    return layers,skyline,strips
+    return layers,[],strips
 
 if __name__=="__main__":
     units,paths,_,_ = design()

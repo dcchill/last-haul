@@ -81,7 +81,7 @@ func test_woodlands_spawn() -> void:
 	if not found.is_empty():
 		var a := found[0] as Aircraft
 		t.check(a.state.fuel_frac() > 0 and a.state.fuel_frac() < 1, "partial tank")
-		t.eq(a.state.rounds_of("gun"), 400, "found Kestrel has a full gun pod")
+		t.eq(a.state.rounds_of("gun"), 800, "found Kestrel has a full gun pod")
 		t.eq(a.state.rounds_of("rocket"), 7, "found Kestrel has a full rocket pod")
 		t.check(a.occupants.is_empty(), "found aircraft starts empty")
 	for i in 3:
@@ -98,7 +98,7 @@ func test_woodlands_spawn() -> void:
 		await t.get_tree().physics_frame
 	if raid.player.piloting():
 		var heli := raid.player.aircraft
-		t.eq(heli.state.rounds_of("gun"), 400, "hover spawn has gun ammo")
+		t.eq(heli.state.rounds_of("gun"), 800, "hover spawn has gun ammo")
 		t.eq(heli.state.rounds_of("rocket"), 7, "hover spawn has rockets")
 		t.check(heli.flight.flight_ready() and heli.pilot_input.hover, "steep terrain starts in hover")
 		t.check(absf(heli.flight.agl - 45.0) < 2.0, "holds height above the slope")
@@ -129,7 +129,7 @@ func test_definition_and_model() -> void:
 			t.check(pylon in AircraftDB.get_def(ID).weapon_pylons, "loadout %s uses a real pylon" % lid)
 	var r := await _rig()
 	t.eq(r.a.state.loadout_id, "mixed", "new Kestrel uses both pod types")
-	t.eq(r.a.state.rounds_of("gun"), 400, "new Kestrel gun loaded")
+	t.eq(r.a.state.rounds_of("gun"), 800, "new Kestrel gun loaded")
 	t.eq(r.a.state.rounds_of("rocket"), 7, "new Kestrel rockets loaded")
 	var m := r.a.model
 	t.check(m.root != null, "the GLB loads")
@@ -175,6 +175,29 @@ func test_rests_on_skids() -> void:
 	t.check(door.transform.origin.distance_to(rest.origin) > 0.0 or not door.transform.basis.is_equal_approx(rest.basis), "the door swings open")
 	await r.tick(1.6)
 	t.check(door.transform.basis.is_equal_approx(rest.basis) or door.transform.basis.z.dot(rest.basis.z) > 0.999, "the door closes again")
+	_done(r)
+
+func test_moving_model_parts() -> void:
+	var r := await _rig()
+	var m := r.a.model
+	var stick := m.cyclic.transform
+	var lever := m.collective_lever.transform
+	r.a.pilot_input = r.input
+	r.input.directional = true
+	r.input.move = Vector2(0.4, -0.7)
+	r.a.flight.collective = 0.6
+	r.a.flight.rpm = 0.12
+	m._process(0.05)
+	t.check(not m.cyclic.transform.is_equal_approx(stick), "cyclic follows directional controls")
+	t.check(not m.collective_lever.transform.is_equal_approx(lever), "collective lifts")
+	for rotor in [m.main_rotor, m.tail_rotor]:
+		t.check(not rotor.basis.is_equal_approx(Basis.IDENTITY), "rotor turns while spooling")
+	t.check(m.main_rotor.is_ancestor_of(m.main_blades) and m.tail_rotor.is_ancestor_of(m.tail_blades), "blades turn with their hubs")
+	t.check(m.main_blades.visible and m.tail_blades.visible, "individual blades at low speed")
+	r.a.flight.rpm = 1.0
+	m._process(0.05)
+	t.check(m.main_disc.visible and m.tail_disc.visible, "both blur discs at flight speed")
+	t.check(not m.main_blades.visible and not m.tail_blades.visible, "no stationary blades over the discs")
 	_done(r)
 
 func test_engine_start() -> void:
@@ -305,6 +328,39 @@ func test_rotor_strike() -> void:
 	t.check(r.a.flight.rpm < 1.0, "and cost rotor speed")
 	_done(r)
 
+func test_gun_cadence() -> void:
+	var r := await _rig(true)
+	r.input.fire_gun = true
+	for hz in [30, 60, 120]:
+		var w := AircraftWeapons.new(r.a)
+		r.a.state.apply_loadout("guns")
+		for pylon in ["left", "right"]:
+			r.a.state.load_rounds(pylon, 100)
+		for i in hz:
+			w.tick(1.0 / hz, r.input)
+		t.eq(w.rounds_fired, 50, "3,000 RPM combined at %d Hz" % hz)
+		t.eq(r.a.state.rounds("left"), 75, "left pod fires alternate rounds")
+		t.eq(r.a.state.rounds("right"), 75, "right pod fires alternate rounds")
+		w.tick(1.0, null)
+		w.tick(1.0 / 60, r.input)
+		t.eq(w.rounds_fired, 51, "idle time cannot bank shots")
+	_done(r)
+
+func test_gun_sustained_fire() -> void:
+	var r := await _rig(true)
+	r.input.fire_gun = true
+	await r.tick(8.0)
+	t.eq(r.a.weapons.rounds_fired, 400, "two belts give eight seconds of fire")
+	await r.tick(1.0)
+	t.check(r.a.state.gun_locked(), "continuous fire overheats a single pod")
+	var remaining := r.a.state.rounds("left")
+	t.eq(remaining + r.a.weapons.rounds_fired, 800, "only fired rounds leave the pod")
+	await r.tick(1.0)
+	t.eq(r.a.state.rounds("left"), remaining, "holding the trigger during lockout costs no ammo")
+	await r.tick(3.0)
+	t.check(r.a.state.rounds("left") < remaining, "fire resumes after cooling")
+	_done(r)
+
 func test_guns_and_rockets() -> void:
 	Profile.new_profile()
 	var r := await _rig(true)
@@ -324,7 +380,7 @@ func test_guns_and_rockets() -> void:
 	await r.tick(0.5)
 	r.input.fire_gun = false
 	var fired := 60 - r.a.state.rounds("left")
-	t.check(fired >= 8 and fired <= 14, "fires at its rate, %d rounds in 0.5 s" % fired)
+	t.eq(fired, 25, "one pod fires at 3,000 RPM for 0.5 s")
 	t.check(r.a.state.gun_heat() > 0.0, "the gun heats")
 	for i in 400:
 		r.a.state.heat_round("left")
@@ -356,6 +412,27 @@ func test_payload_mass() -> void:
 func test_seats() -> void:
 	Profile.new_profile()
 	var r := await _rig()
+	t.eq(r.a.seat_ids(), ["pilot", "passenger"], "armed aircraft only seats the cockpit crew")
+	t.check(not r.a.sit(r, "left_front"), "cannot sit on an armed pylon")
+	t.check(not r.a.model.benches.visible, "benches stowed on armed aircraft")
+	for point in r.a._points:
+		if point.kind == "seat" and point.seat_id.begins_with("left_"):
+			t.eq(point._area.collision_layer, 0, "no invisible bench prompt near the gun")
+	r.a.state.apply_loadout("transport")
+	r.a.refresh()
+	t.check(r.a.model.benches.visible, "external benches fitted")
+	for mount in r.a.model.pylons:
+		t.check(not mount.visible, "no weapon supports behind the benches")
+	for pod in r.a.model.stores.values():
+		t.check(not pod.visible, "no weapon pods on transport")
+	t.check(r.a.state.stores.is_empty(), "transport has no weapons")
+	t.eq(r.a.state.rounds_of("rocket"), 0, "transport has no rockets")
+	var trigger := AircraftInput.new()
+	trigger.fire_gun = true
+	trigger.fire_rocket = true
+	r.a.weapons.tick(0.1, trigger)
+	t.eq(r.a.weapons.gun_status, "No guns fitted", "gun trigger safe")
+	t.eq(r.a.weapons.rockets_fired, 0, "rocket trigger safe")
 	var unoccupied_mass := r.a.mass
 	var riders: Array[Node3D] = []
 	for id in r.a.seat_ids():
@@ -384,8 +461,25 @@ func test_seats() -> void:
 	t.check(p.change_aircraft_seat(), "changes seats on the ground")
 	t.eq(p.seat_id, "passenger", "now the passenger")
 	t.check(r.a.pilot_input == null, "nobody flies from the passenger seat")
+	for id in ["left_front", "left_rear", "right_front", "right_rear"]:
+		t.check(p.change_aircraft_seat(), "can move to %s" % id)
+		t.eq(p.seat_id, id, "bench order")
+		t.check(not p.piloting(), "bench passengers cannot fly")
+		p.aircraft_view._place(1.0)
+		var outward := r.a.global_basis.x * signf(r.a.seat_eye(id).x)
+		t.check((-p.aircraft_view.camera.global_basis.z).dot(outward) > 0.9, "bench view faces outboard")
 	t.check(p.leave_aircraft(), "gets out")
 	t.check(p.aircraft == null and r.a.occupants.is_empty(), "the cabin is empty")
+	for point in r.a._points:
+		if point.kind == "pylon":
+			t.eq(point._area.collision_layer, 0, "no reload prompts over benches")
+		if point.kind == "seat" and point.seat_id in ["left_rear", "right_front"]:
+			t.check(point._area.collision_layer != 0, "bench accepts interactions")
+			point.interact(p)
+			t.eq(p.seat_id, point.seat_id, "board directly from the bench")
+			t.check(p.leave_aircraft(), "step off the bench")
+			var local := r.a.to_local(p.global_position)
+			t.check(absf(local.x) > 1.5 and local.x * point.position.x > 0, "exit clear of the skids on the correct side")
 	var flat := Vector2(p.global_position.x, p.global_position.z).distance_to(Vector2(r.a.global_position.x, r.a.global_position.z))
 	t.check(flat > 1.0 and flat < 4.0, "steps out beside the cabin (%.2f m)" % flat)
 	p.board_aircraft(r.a, "pilot")

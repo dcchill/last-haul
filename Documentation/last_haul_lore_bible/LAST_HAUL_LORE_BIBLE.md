@@ -262,7 +262,7 @@ Loot should feel connected to the setting rather than arbitrary.
 
 **Joint Containment Command.** The Last Transmission still carries authority for three major commands. General Rowan's East and General Harlow's West exchange fire despite their shared American mission and the generals' former friendship. General Reyes's Central works with both. All oppose unauthorized intervention, seek to contain HELIX and want civilian institutions restored. The [command reference](../Lore/JCC_AND_REDLINE.md) separates institutional policy from what individuals can know.
 
-**Redline.** A unified foreign multinational PMC headquartered outside the United States. An unidentified external sponsor commissioned the prewar investigation of Eidolon. Armed deployment began in December 2034 under Severance. External support sustains the indefinite hunt for classified technology and infected threats. Redline is hostile to all outsiders. Its knowledge of EIDOS's responsibility stays out of early clues.
+**Redline.** A single PMC from Russia and China, headquartered outside the United States. An unidentified external sponsor commissioned the prewar investigation of Eidolon. Armed deployment began in December 2034 under Severance. Redline has orders to eradicate the HELIX virus and destroy all three JCC commands. External support sustains the expedition indefinitely. Recovering classified technology is a secondary objective. Redline is hostile to all outsiders. Its knowledge of EIDOS's responsibility stays out of early clues.
 
 **Eidolon.** The defense contractor behind EIDOS and the wider enhancement effort also ran legitimate civilian research. Partial seizure scattered personnel and split custody of the archives. The Overseer was an Eidolon security commander.
 

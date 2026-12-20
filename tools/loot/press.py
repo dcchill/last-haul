@@ -98,6 +98,7 @@ def can(key):
 def ammo(key,d):
     accent=RED if key.endswith('_ap') else SEA if key.endswith('_sp') else {
         'ammo_9mm':BLUE,'ammo_45':'#85472a','ammo_12buck':'#782e26','ammo_12slug':'#394f38',
+        'ammo_9x39':'#314b45','ammo_338':'#594331','ammo_408':'#69342c','ammo_58x42':'#404f67',
         'ammo_762x39':'#77553a','ammo_762':INK}.get(key,'#545537')
     p=Plate(key,KRAFT)
     p.band(0,56,accent)

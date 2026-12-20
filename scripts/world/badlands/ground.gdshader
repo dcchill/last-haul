@@ -6,6 +6,8 @@ uniform sampler2D coverage : filter_linear_mipmap, repeat_disable;
 uniform vec3 region;
 uniform vec4 strip_a;
 uniform float half_width;
+uniform vec2 command_site;
+uniform vec2 quarry_site;
 uniform sampler2D sand : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sand_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sand_orm : filter_linear_mipmap, repeat_enable;
@@ -40,24 +42,23 @@ float dust(vec2 pos) {
 	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
 }
 
-// Paint the 04 and 22 approach numbers directly onto the slab, so that
-// surface grain, distance fade and weathering agree with the centre stripe.
+// Northbound 36, southbound 18. Anti-aliased stencil in metres on the
+// same weathered concrete as the threshold, with no additional geometry.
 float designation(vec2 pos, bool first, float aa) {
 	bool left=pos.x<0.;
 	vec2 digit=pos+vec2(left ? 4.5 : -4.5,0.);
 	vec2 d=abs(digit);
-	float sdf;
-	if (!first) {
-		// 2, with short opposing returns at the top and bottom.
-		float bars=max(d.x-3.5,min(d.y,abs(d.y-8.))-.86);
-		float sides=max(abs(digit.x-sign(digit.y)*2.6)-.9,d.y-8.);
-		sdf=min(bars,sides);
-	} else if (left) {
-		sdf=max(max(d.x-3.5,d.y-8.9), min(1.7-d.x,7.1-d.y));
-	} else {
-		float upright=max(abs(digit.x-1.55)-.9,d.y-8.9);
-		float leg=max(abs(digit.x-.22*(digit.y+1.)+2.45)-.92,abs(digit.y-3.5)-5.4);
-		sdf=min(upright,min(leg,max(d.x-3.5,abs(digit.y+1.)-.9)));
+	float bars=max(d.x-3.5,min(d.y,abs(d.y-8.))-.86);
+	float right=max(abs(digit.x-2.66)-.84,d.y-8.);
+	float spine=max(abs(digit.x+2.66)-.84,d.y-8.);
+	float sdf=min(bars,right);
+	if (first && !left) {
+		sdf=min(bars,min(spine,max(right,digit.y)));
+	} else if (!first && left) {
+		sdf=max(abs(digit.x)-.94,d.y-8.86);
+		sdf=min(sdf,max(abs(digit.x-.55*digit.y+4.4)-1.,abs(digit.y-6.4)-1.6));
+	} else if (!first) {
+		sdf=min(sdf,spine);
 	}
 	return 1.-smoothstep(-aa,aa,sdf);
 }
@@ -88,7 +89,7 @@ float paint(vec4 ends, float radius, vec2 xz, float aa) {
 // Local lane markings on the paved West JCC approach and command court.
 // The stripes follow the road into the bend beyond the west blast wall.
 vec2 checkpoint(vec2 xz, float aa) {
-	vec2 gate=xz-vec2(-2575.,-480.);
+	vec2 gate=xz-command_site+vec2(225.,0.);
 	float white=0.;
 	float yellow=0.;
 	if (gate.x>-126. && gate.x<172. && abs(gate.y)<52.) {
@@ -103,7 +104,7 @@ vec2 checkpoint(vec2 xz, float aa) {
 				(gate.x>31. && gate.x<41. && gate.y>0.)) white=0.;
 		if (gate.y>.4 && gate.y<5. && abs(gate.x+7.)<.26) white=1.;
 	}
-	vec2 court=xz-vec2(-2350.,-517.);
+	vec2 court=xz-command_site+vec2(0.,37.);
 	if (court.y>1. && court.y<25. && abs(court.x)<19.) {
 		float lane=abs(court.x);
 		white=max(white,1.-smoothstep(.083,.083+aa,abs(lane-3.48)));
@@ -130,8 +131,8 @@ void fragment() {
 	float pad=smoothstep(.18,.77,mask.g);
 	float sealed=max(pad,asphalt);
 	vec3 normal=normalize(up);
-	vec3 col=mix(vec3(.31,.198,.118),vec3(.159,.091,.058),rock);
-	col=mix(col,vec3(.42,.319,.21),wash);
+	vec3 col=mix(vec3(.296,.227,.159),vec3(.138,.113,.105),rock);
+	col=mix(col,vec3(.355,.299,.236),wash);
 	vec3 pavement=mix(vec3(.084,.079,.069),vec3(.197,.187,.161),pad);
 	float rough=.86;
 	float ao=1.0;
@@ -151,9 +152,9 @@ void fragment() {
 		float compact=smoothstep(.27,.67,n-.33*wash+.34*margin);
 		float stone=smoothstep(.03,.88,rock+n*.52-.25+.77*grit);
 		sealed=mix(sealed,max(pad,smoothstep(.18,.77,mask.r+.22*margin*(.66-grit*1.45))),near);
-		vec3 soil=mix(texture(sand,a).rgb*vec3(1.07,1.30,1.66),
+		vec3 soil=mix(texture(sand,a).rgb*vec3(1.02,1.36,1.78),
 			texture(hardpan,b).rgb*vec3(.9,1.02,1.14),compact);
-		soil=mix(soil,texture(cliff,c).rgb*vec3(.75,.79,.9),stone);
+		soil=mix(soil,texture(cliff,c).rgb*vec3(.74,.81,.97),stone);
 		soil*=mix(.64,1.33,n)*(1.0+.27*wash);
 		col=mix(col,soil,near);
 		vec2 slope=mix(texture(sand_n,a).rg-.5,
@@ -175,7 +176,7 @@ void fragment() {
 			slab=mix(slab,vec3(.68,.66,.59),stripe*.86*(1.0-smoothstep(440.,1120.,dist))*(.78+.22*n));
 			vec3 tar=grain*vec3(.44,.416,.393)+vec3(.011);
 			pavement=mix(pavement,mix(tar,slab,pad)*(.83+.32*n),1.0-smoothstep(690.,1150.,dist));
-			if (dist<205. && xz.x<-2325. && xz.x>-2705. && abs(xz.y+480.)<52.) {
+			if (dist<205. && xz.x<command_site.x+25. && xz.x>command_site.x-355. && abs(xz.y-command_site.y)<52.) {
 				vec2 ink=checkpoint(xz,aa);
 				float coverage_ink=max(ink.x,ink.y)*(.47+.34*n)*(1.-smoothstep(117.,205.,dist));
 				vec3 mark=mix(vec3(.66,.62,.51),vec3(.63,.37,.047),ink.y);
@@ -199,12 +200,13 @@ void fragment() {
 	// Wind-scoured fans and pale bench cuts interrupt long-distance tiling.
 	float fan=dust(xz*vec2(.017,.033)+dust(xz*.008)*1.8);
 	col*=mix(.82,1.17,fan);
-	float cut=length((xz-vec2(811.,1820.))*vec2(.82,1.0));
+	vec2 pit=xz-quarry_site-vec2(31.,310.);
+	float cut=length(pit*vec2(.82,1.0));
 	if(cut<290.0) {
 		// Project the four blasted faces using the same cut radii as the
 		// earthworks. Leave the haul ramp open on the northwest side.
 		float r=cut+7.*sin(xz.x*.046)+6.*cos(xz.y*.025);
-		float ramp=smoothstep(24.,94.,abs(xz.x-729.)+max(xz.y-1820.,0.));
+		float ramp=smoothstep(24.,94.,abs(pit.x+82.)+max(pit.y,0.));
 		float lip=min(min(abs(r-238.),abs(r-175.)),min(abs(r-115.),abs(r-56.)));
 		float exposed=ramp*(1.-smoothstep(6.,15.,lip));
 		float ore=dust(xz*.037)*.46+dust(xz*.36)*.24+dust(xz*.011)*.3;

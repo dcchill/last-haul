@@ -45,6 +45,8 @@ func _draw() -> void:
 	var s := loadout.get_slot(slot)
 	if s != null and not (panel.dragging() and panel.drag.stack == s):
 		ItemDraw.draw_item(self, s, r, false, panel.is_marked(s), true)
+		if not panel.matches_item(s):
+			draw_rect(r,Color(UITheme.BG,0.64))
 	else:
 		draw_style_box(UITheme.slot_box("selected" if hl else ""), r)
 	if hl:

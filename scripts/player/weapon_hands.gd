@@ -11,11 +11,15 @@ var profile: Resolver
 var channels: Array[Channel] = [Channel.new(), Channel.new()]
 var _m4: M4Motion
 var _m4_active := false
+var pouch_exchange := false
+var pouch_magazine := false
 var support: Transform3D
 var firing: Transform3D
 var carry: Transform3D
 var handle: Transform3D
 var reload_handle: Transform3D
+var top_grip: Resolver.Pose
+var handle_phase := 0.0
 var left: Transform3D
 var right: Transform3D
 var _action_left: Transform3D
@@ -38,7 +42,7 @@ func _init(item: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> voi
 	profile = Resolver.new(item, model, motion_rig != null)
 	if motion_rig:
 		clip = ClipIK.new(motion_rig, profile)
-	_poses = Grips.POSES.get(item.id, {})
+	_poses = Grips.POSES.get(Resolver.pose_id(item.id), {})
 	refresh()
 	for side in 2:
 		var ch := channels[side]
@@ -60,6 +64,9 @@ func refresh() -> void:
 ## A redraw can interrupt a release, including another redraw. Start from
 ## the last rendered solution, never from an obsolete receiver marker.
 func inherit_pose(previous) -> void:
+	# A fresh folded draw enters from below the frame already in the hand.
+	if top_grip:
+		return
 	if previous and previous.profile.weapon_id == profile.weapon_id:
 		for i in 2:
 			channels[i].recover(previous.channels[i])
@@ -110,19 +117,35 @@ func resume_action() -> void:
 
 func body_target(side: int) -> Transform3D:
 	var frame := left if side == 0 else right
-	if side == 0 and _m4:
+	if side == 0 and (_m4 or pouch_exchange):
 		frame.origin.y += _pouch_lift(left.origin.y)
+	elif side == 0 and top_grip and lift > 0.0:
+		# The free palm waits beside the swinging stock. The view rig
+		# parks it below the lens, which moves relative to the body.
+		var free := Transform3D(support.basis, Vector3(-0.21, -0.19, 0.03))
+		frame = free.interpolate_with(frame, smoothstep(0.33, 0.55, handle_phase))
 	return frame * profile.poses[side].body_correction
 
 ## The view track takes the spent magazine below the lens. On the
 ## survivor the same exchange ends at the waist. Ease the bottom of the
 ## arc into the pouch and move the held magazine by exactly that amount.
 static func _pouch_lift(y: float) -> float:
-	var extra := -0.46-y
+	# The M4 and MCX release the foregrip and descend beyond the
+	# third-person arm span. Ease into the waist before full extension.
+	var extra := -0.41-y
 	return extra - 0.10*(1.0-exp(-extra/0.10)) if extra > 0.0 else 0.0
 
 func body_mag_lift() -> float:
-	return _pouch_lift(_action_left.origin.y) if _m4_active else 0.0
+	return _pouch_lift(_action_left.origin.y) if _m4_active or pouch_magazine else 0.0
+
+# The little finger clears the underside first. Keep the thumb outside
+# the near wall until the palm has risen above the bar.
+func _top_curl(digit: int) -> float:
+	if digit == 0:
+		return 1.0 - smoothstep(0.64, 0.73, handle_phase)
+	if digit == 4:
+		return 1.0 - smoothstep(0.55, 0.63, handle_phase)
+	return 1.0 - smoothstep(0.56, 0.67, handle_phase)
 
 func body_digit(side: int, index: int, angle: float) -> Quaternion:
 	var rotation := profile.poses[side].body_fingers[index]
@@ -133,10 +156,16 @@ func body_digit(side: int, index: int, angle: float) -> Quaternion:
 		if index >= 3 and index < 6 and trigger > 0.0:
 			rotation = rotation.slerp(Quaternion(Vector3.RIGHT, angle * 0.53),trigger)
 		if lift > 0.0:
-			rotation = rotation.slerp(Quaternion(Vector3.RIGHT, angle * 0.72),lift)
+			if top_grip:
+				var opened := Quaternion(Vector3.RIGHT, angle * Fingers.OPEN[index / 3])
+				rotation = rotation.slerp(opened, lift).slerp(top_grip.body_fingers[index], _top_curl(index / 3))
+			else:
+				rotation = rotation.slerp(Quaternion(Vector3.RIGHT, angle * 0.72),lift)
 	return channels[side].digit(index,rotation,true)
 
 func reset() -> void:
+	pouch_exchange = false
+	pouch_magazine = false
 	_composed = false
 	left = support
 	right = firing
@@ -144,6 +173,7 @@ func reset() -> void:
 	grasp = 0.0
 	pinch = 0.0
 	lift = 0.0
+	handle_phase = 0.0
 	hook = 0.0
 	slide_ready = 0.0
 	slide_press = 0.0
@@ -180,7 +210,10 @@ func pose(arms, weapon: Transform3D) -> void:
 				q = q.slerp(thumb.slerp(_poses.slide_press, slide_press), slide_ready)
 		else:
 			q = profile.poses[1].fingers[index-2]
-			if lift > 0.0 and _poses.has("reload_action"):
+			if lift > 0.0 and top_grip:
+				var opened := rest.slerp(key[2], Fingers.OPEN[digit])
+				q = q.slerp(opened, lift).slerp(top_grip.fingers[index-2], _top_curl(digit))
+			elif lift > 0.0 and _poses.has("reload_action"):
 				# Open the right hand as it leaves the grip, then curl the
 				# leading fingers around the exposed end of the handle.
 				var opening := rest.slerp(key[2], Fingers.OPEN[digit])

@@ -26,15 +26,22 @@ var prop_mesh: MeshInstance3D = null
 var _noise_t := 0.0
 
 func setup(label_: String, table: String, rng: RandomNumberGenerator, rare_mult := 1.0) -> void:
+	prepare(label_, table)
+	for s in ItemDB.roll_table(table, rng, rare_mult):
+		grid.add_auto(s)
+
+## Empty storage uses the same lock, profession, UI and transfer paths as a
+## normal search. Only the parent allocation rolls items.
+func prepare(label_: String, table: String, capacity := Vector2i.ZERO) -> void:
 	label = label_
 	table_id = table
 	var t: Dictionary = ItemDB.loot_tables.get(table, {})
 	var g: Array = t.get("grid", [5, 4])
-	grid = InvGrid.new(int(g[0]), int(g[1]))
+	if capacity == Vector2i.ZERO:
+		capacity = Vector2i(int(g[0]),int(g[1]))
+	grid = InvGrid.new(capacity.x,capacity.y)
 	grid.allow_bulky = true
 	search_time = float(t.get("search", 2.0))
-	for s in ItemDB.roll_table(table, rng, rare_mult):
-		grid.add_auto(s)
 
 func can_discover(p) -> bool:
 	if not hidden or discovered:

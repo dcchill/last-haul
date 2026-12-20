@@ -130,7 +130,7 @@ func _shopfront(shop: Node3D) -> void:
 	var label: Label3D = shop.find_children("*", "Label3D", true, false)[0]
 	label.position.x = face + (0.065 if west else -0.065)
 	label.position.y = 3.03
-	label.font_size = 25
+	label.font_size = 38
 	label.pixel_size = 0.007
 	label.outline_size = 1
 	label.no_depth_test = false
@@ -312,6 +312,12 @@ func _signs() -> void:
 		label.shaded = true
 		label.outline_size = 1
 		label.modulate = Color(0.83, 0.80, 0.69)
+		# Offset the clinic stencil beyond the pipe risers. Dark ink on pale enamel.
+		if label.name == "Sign_MEDICAL":
+			label.position.z = label.get_parent().get_meta("footprint").get_center().y + 0.96
+			label.modulate = Color(0.08,0.16,0.12)
+		elif label.name == "Sign_FOOD___PROVISIONS":
+			label.modulate = Color(0.12,0.10,0.07)
 		if label.name == "Sign_SURFACE_ACCESS":
 			label.position = Vector3(39.68, 3.3, 20)
 			label.pixel_size = 0.006

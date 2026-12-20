@@ -5,7 +5,7 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 10
+const SAVE_VERSION := 11
 const FieldStore := preload("res://scripts/field_os/store.gd")
 var tablet := FieldStore.restore()
 const DEFAULT_PATH := "user://last_haul_profile.json"
@@ -21,6 +21,7 @@ var save_path := DEFAULT_PATH:
 			_writer.release()
 		save_path = path
 var coop_pending := false
+var decay := {}
 var currency := 0
 var stash: InvGrid
 var loadout: Loadout
@@ -43,6 +44,8 @@ var helix_loadout: Array = []
 var discoveries: Array = []
 var flags: Dictionary = {}
 var stats: Dictionary = {}
+## Plans and preferences survive the removal of individual benches.
+var gunsmith := {}
 ## Bunker furniture, containers, recipes, rooms and finishes. See BuildState; saved under "bunker".
 var bunker := BuildState.new()
 ## Vehicles kept at home: [{"uid", "type", "data"}]. See VehicleGarage. Saved from v8.
@@ -83,6 +86,7 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 func new_profile() -> void:
+	decay = {}
 	tablet = FieldStore.restore()
 	currency = 1800
 	stash = InvGrid.new(STASH_W, STASH_H)
@@ -102,6 +106,7 @@ func new_profile() -> void:
 	discoveries = []
 	flags = {}
 	bunker.reset()
+	gunsmith = {}
 	vehicles = []
 	selected_vehicle = ""
 	deployed_vehicle = ""
@@ -186,10 +191,29 @@ func checkpoint_character() -> bool:
 	_raid_save["tablet"] = tablet.duplicate(true)
 	return _write(_raid_save)
 
+func checkpoint_market() -> bool:
+	if not raid_in_progress:
+		return save()
+	if _raid_save.is_empty():
+		return false
+	var image := _raid_save.duplicate(true)
+	image.decay = decay.duplicate(true)
+	image.currency = currency
+	if not _write(image):
+		return false
+	_raid_save = image
+	return true
+
 ## Applies a finished raid. `result.outcome` is "extracted", "died" or "mia".
 ## Loss rule (prototype): death/MIA forfeits everything equipped and carried;
 ## the stash and currency are never at risk.
 func apply_raid_result(result: Dictionary) -> void:
+	# Interrupted raid cargo follows the normal MIA loss rule. Refund uncompleted escrow.
+	if decay.has("pickup"):
+		var pending: Dictionary = decay.pickup
+		if pending.buyer!="":
+			decay.people[pending.buyer].cash += pending.price
+		decay.erase("pickup")
 	if raid_in_progress and result.get("outcome","")=="extracted":
 		genome.instability *= 1.0-HelixDB.num("extraction_relief")
 		genome.crisis = 0.0
@@ -244,6 +268,7 @@ func apply_raid_result(result: Dictionary) -> void:
 
 ## Free settlement rest: brings health up to a floor without cost.
 func free_rest() -> void:
+	_retry_rail_returns()
 	health = maxf(health, minf(FREE_REST_HEALTH, max_health()))
 	# The settlement's free ration: a floor, so being broke can't lock anyone out.
 	var floor_v := float((ThermalDB.data().get("needs", {}) as Dictionary).get("hub_floor", 60.0))
@@ -327,6 +352,7 @@ func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"tablet": tablet.duplicate(true),
+		"decay": decay.duplicate(true),
 		"currency": currency,
 		"stash": stash.to_dict(),
 		"loadout": loadout.to_dict(),
@@ -345,6 +371,7 @@ func to_dict() -> Dictionary:
 		"stats": stats.duplicate(true),
 		"raid_counter": raid_counter,
 		"raid_in_progress": raid_in_progress,
+		"gunsmith": gunsmith.duplicate(true),
 		"bunker": bunker.to_dict(),
 		"vehicles": vehicles.duplicate(true),
 		"selected_vehicle": selected_vehicle,
@@ -357,6 +384,8 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> void:
 	new_profile()
 	tablet = FieldStore.restore(d.get("tablet"))
+	if d.get("decay") is Dictionary and d.decay.get("version") == 1:
+		decay = d.decay.duplicate(true)
 	var version := int(d.get("version", 1))
 	var retired := {}
 	if version < 4:
@@ -410,6 +439,7 @@ func from_dict(d: Dictionary) -> void:
 	stats = d.get("stats", stats)
 	raid_counter = int(d.get("raid_counter", 0))
 	raid_in_progress = bool(d.get("raid_in_progress", false))
+	gunsmith = d.gunsmith.duplicate(true) if d.get("gunsmith") is Dictionary else {}
 	# v6 added the bunker. Older saves simply start with an empty one.
 	if d.get("bunker") is Dictionary:
 		bunker.from_dict(d["bunker"])
@@ -442,10 +472,37 @@ func from_dict(d: Dictionary) -> void:
 	if version < 5:
 		SaveMigration.assign_identity(character, d)
 		flags["assigned_identity"] = true
+	if version < 11:
+		# Only owned stacks. Never refund a preset, shop listing, or a
+		# carried weapon forfeited by an unfinished raid.
+		var roots := stash.stacks()
+		for container in bunker.containers.values():
+			roots.append_array(container.stacks())
+		if not raid_in_progress:
+			roots.append_array(loadout.all_stacks_flat())
+		var returns := SaveMigration.reseat_attachments(roots)
+		if not returns.is_empty():
+			flags["rail_returns"] = returns
+			_retry_rail_returns()
 	if raid_in_progress:
 		# The previous session ended inside a raid. Resolve it as missing in action.
 		recovered_mia = true
 		apply_raid_result({"outcome": "mia", "duration": 0.0, "kills": {}})
+
+## Keep exact stacks, including finish and found-in-raid status. Retry
+## overflow on bunker visits without granting copies on a later load.
+func _retry_rail_returns() -> void:
+	if not flags.has("rail_returns"):
+		return
+	var waiting := []
+	for record in flags.rail_returns:
+		var part := ItemStack.from_dict(record)
+		if not part or not stash.add_auto(part):
+			waiting.append(record)
+	if waiting.is_empty():
+		flags.erase("rail_returns")
+	else:
+		flags.rail_returns = waiting
 
 func save() -> bool:
 	return _write(to_dict())

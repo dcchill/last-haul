@@ -1,5 +1,11 @@
 extends Node
 var check_helix := OS.get_environment("LH_COOP_HELIX")=="1"
+var river := OS.get_environment("LH_COOP_RIVER")=="1"
+var household := ""
+var goods := ""
+var saved_goods := 0
+var claimed := false
+var removed := false
 var activated := false
 var host := false
 var count := 2
@@ -52,6 +58,9 @@ func _ready() -> void:
 		currency = 7294
 	if restart!=2:
 		Profile.new_profile()
+		if river and not host:
+			Profile.character.traits = ["no_leaf_clover"]
+			Profile.character._refresh()
 		if check_helix:
 			Profile.infection.severity=35
 			Profile.adaptations=["overdrive"]
@@ -68,7 +77,7 @@ func _ready() -> void:
 		fail("manifest")
 		return
 	Coop.deploy_requested.connect(func(c):
-		if c.zone != "everglades" or not Profile.coop_pending:
+		if c.zone != ("badlands" if river else "everglades") or not Profile.coop_pending:
 			fail("deployment")
 		elif full and not light:
 			print("COOP_BUILD ",Time.get_ticks_msec())
@@ -97,6 +106,8 @@ func _ready() -> void:
 			fail("instability settlement")
 		elif died and (not Profile.loadout.is_empty() or Profile.stats.deaths!=1):
 			fail("offline loss")
+		elif river and (not removed or (host and Profile.loadout.count_item(goods)!=saved_goods)):
+			fail("household transfer after reload")
 		elif seats and stage!=3:
 			fail("seat checks incomplete")
 		elif trade and (Profile.loadout.count_item("med_bandage")!=(4 if host else 0) or (host and (outcome.get("delivered",0)!=1 or outcome.get("pending",-1)!=0))):
@@ -133,6 +144,10 @@ func _process(_dt: float) -> void:
 		fail("connection")
 		return
 	if Coop.phase == "bunker" and Coop.roster.size() == count:
+		if river and Coop.zone!="badlands":
+			if host:
+				Coop.request("map",{"zone":"badlands"})
+			return
 		if not once:
 			once = true
 			Coop.toggle_ready()
@@ -142,6 +157,10 @@ func _process(_dt: float) -> void:
 	# Time the full impairment matrix on raid traffic, excluding map streaming.
 	if check_helix and stress and Coop.phase=="active" and Coop.wire.impairment!=stress:
 		Coop.wire.impairment = stress
+	if river and Coop.phase=="active" and not removed:
+		_observe_house()
+		if done:
+			return
 	if host and Coop.phase == "active":
 		if restart==1:
 			if old_peer<0:
@@ -237,7 +256,12 @@ func _process(_dt: float) -> void:
 				rejoin = false
 			if stress and (stress.max_age<27000 or Coop.world.ack.get("2",-1)<Coop.world.tick-35):
 				return
-			var exit: ExtractionPoint = raid.zone.extractions.filter(func(e): return e.extract_id.begins_with("highway_"))[0]
+			if river and not removed:
+				if not claimed:
+					_take_from_table(guest)
+				return
+			var exit: ExtractionPoint = raid.zone.extractions.filter(func(e):
+				return e.extract_id=="wash_gate" if river else e.extract_id.begins_with("highway_"))[0]
 			for member in raid.squad():
 				if member.dead:
 					continue
@@ -273,6 +297,47 @@ func _process(_dt: float) -> void:
 				Coop.world.items.request(s,"drop")
 				sent_drop = true
 			Input.action_press("move_forward")
+
+# Index by the same stable network key on each peer. The guest receives
+# no test messages. It must observe the real host-authoritative removal.
+func _observe_house() -> void:
+	var registry: Dictionary = Coop.world.items.loose
+	if household.is_empty():
+		var personal := Profile.character.mod("rare_loot_mult")
+		print("COOP_ALLOCATION personal ",personal," world ",raid.zone.rare_loot_mult)
+		if raid.zone.rare_loot_mult!=1.0 or (not host and personal>=1.0):
+			fail("guest trait altered host stock")
+			return
+		var keys := registry.keys().filter(func(k):return not k.begins_with("d/"))
+		keys.sort()
+		print("COOP_SURFACES ",keys.size()," ",hash(JSON.stringify(keys))," seed_type ",typeof(raid.conditions.seed))
+		for key in keys:
+			var li: LooseItem = registry[key]
+			if li.has_meta("stand") and li.get_parent().home and li.stack.id!="med_bandage":
+				household = key
+				goods = li.stack.id
+				print("COOP_PROPERTY ",li.get_parent().name," ",household)
+				break
+		if household.is_empty():
+			fail("missing household surface")
+	elif not registry.has(household):
+		removed = true
+		print("COOP_REMOVED ",household)
+
+func _take_from_table(guest: Player) -> void:
+	var li: LooseItem = Coop.world.items.loose[household]
+	var p := raid.player
+	p.global_position = li.get_parent().to_global(li.get_meta("stand"))+Vector3.UP*.07
+	p.velocity = Vector3.ZERO
+	var initial_guest := guest.loadout.count_item(goods)
+	saved_goods = p.loadout.count_item(goods)+li.stack.count
+	li.interact(p)
+	li.interact(guest)
+	if not li.is_queued_for_deletion() or p.loadout.count_item(goods)!=saved_goods or guest.loadout.count_item(goods)!=initial_guest:
+		fail("contested household pickup")
+		return
+	claimed = true
+	print("COOP_CLAIM ",goods," owned ",saved_goods)
 
 func _seat_host(guest: Player) -> void:
 	if stage>0 and Time.get_ticks_msec()-began>30000:

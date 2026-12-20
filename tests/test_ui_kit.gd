@@ -88,6 +88,10 @@ func test_screens_release_the_player() -> void:
 		await t.get_tree().process_frame
 	var r: Raid = main.current
 	r.clear_infected()
+	# The staged raid finishes audio and world setup on the next process
+	# frame. Exercise the screen during play, clear queued loads before teardown.
+	await t.get_tree().process_frame
+	await t.get_tree().physics_frame
 	var tablet = r.inventory_ui
 	for close in ["map", "pause", "inventory"]:
 		_action(tablet, "map")
@@ -104,6 +108,7 @@ func test_screens_release_the_player() -> void:
 		tablet._process(0.5)
 		t.check(not r.hud.map_open and not r.hud.map_screen.visible and not tablet.is_open and not r.player.ui_open, "%s returns control" % close)
 		t.check(not t.get_tree().paused, "closing with %s does not pause" % close)
+	await t.get_tree().physics_frame
 	main.queue_free()
 	await t.get_tree().process_frame
 

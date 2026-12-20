@@ -87,6 +87,7 @@ func emit_pieces(n: Node) -> void:
 			(c as MapPiece).emit(self)
 		emit_pieces(c)
 		if c is MapBuilding:
+			preload("res://scripts/world/map/property_fit.gd").new().install(self,c)
 			(c as MapBuilding).finish()
 
 func drop_pieces(n: Node) -> void:

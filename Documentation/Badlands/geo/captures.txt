@@ -1,0 +1,486 @@
+INITIAL BASELINE
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 30230
+SPAWN (-2350.0, 66.19164, -362.0) floor true
+VIEW command (-2350.0, 67.87153, -448.0) ms 3.47 calls 1583 triangles 2788360
+VIEW sentinel (-2495.0, 510.2866, 435.0) ms 3.16 calls 691 triangles 785602
+VIEW single (-2181.0, 61.50678, 764.0) ms 3.24 calls 697 triangles 915770
+VIEW mercy (-3275.0, 72.26801, -539.0) ms 8.42 calls 5323 triangles 7570903
+VIEW haven (-3312.0, 59.65369, 1050.0) ms 2.94 calls 548 triangles 1281338
+VIEW living (-3284.8, 72.298, -559.1) ms 7.23 calls 6531 triangles 8585763
+VIEW bay (-1978.0, 61.53699, 109.0) ms 1.88 calls 490 triangles 1333526
+VIEW bones (-883.0, 60.87702, 626.0) ms 1.68 calls 411 triangles 621412
+VIEW sunfield (514.0, 71.7176, -1830.0) ms 1.76 calls 409 triangles 658276
+VIEW water (877.0, 66.72303, 241.0) ms 2.32 calls 740 triangles 1315832
+VIEW crusher (781.0, 84.16743, 1515.0) ms 2.38 calls 652 triangles 1360232
+VIEW site09 (2220.0, 141.6248, 250.0) ms 2.48 calls 1353 triangles 2772063
+VIEW relay (2959.0, 153.9387, -656.0) ms 2.46 calls 1711 triangles 2868130
+
+BEFORE
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25725
+SPAWN (-2350.0, 66.19164, -362.0) floor true
+PROFILE command p95_ms 2.80 p99_ms 3.54 max_ms 7.88 static_bytes 834044148 vram_bytes 2585774912
+VIEW command (-2350.0, 67.87153, -448.0) ms 2.29 calls 1584 triangles 2788480
+PROFILE sentinel p95_ms 2.91 p99_ms 2.97 max_ms 2.97 static_bytes 839322603 vram_bytes 2588057712
+VIEW sentinel (-2495.0, 510.2866, 435.0) ms 2.25 calls 691 triangles 785602
+PROFILE single p95_ms 2.86 p99_ms 3.12 max_ms 8.06 static_bytes 839171631 vram_bytes 2587931472
+VIEW single (-2181.0, 61.50678, 764.0) ms 2.24 calls 723 triangles 1149330
+PROFILE mercy p95_ms 4.34 p99_ms 5.02 max_ms 9.28 static_bytes 840440999 vram_bytes 2635812768
+VIEW mercy (-3275.0, 72.26801, -539.0) ms 3.73 calls 5323 triangles 7570903
+PROFILE haven p95_ms 2.50 p99_ms 2.78 max_ms 2.87 static_bytes 842856055 vram_bytes 2636620320
+VIEW haven (-3312.0, 59.65369, 1050.0) ms 1.98 calls 570 triangles 1433357
+PROFILE living p95_ms 5.04 p99_ms 5.23 max_ms 5.55 static_bytes 844481536 vram_bytes 2640475600
+VIEW living (-3284.8, 72.298, -559.1) ms 4.38 calls 6532 triangles 8585763
+PROFILE bay p95_ms 2.48 p99_ms 2.68 max_ms 2.79 static_bytes 845992384 vram_bytes 2641048768
+VIEW bay (-1978.0, 61.53699, 109.0) ms 1.97 calls 490 triangles 1333526
+PROFILE bones p95_ms 2.26 p99_ms 2.59 max_ms 2.64 static_bytes 845849984 vram_bytes 2640820048
+VIEW bones (-883.0, 60.87702, 626.0) ms 1.70 calls 413 triangles 621972
+PROFILE sunfield p95_ms 2.10 p99_ms 2.43 max_ms 2.57 static_bytes 845759004 vram_bytes 2640741040
+VIEW sunfield (514.0, 71.7176, -1830.0) ms 1.59 calls 409 triangles 658276
+PROFILE water p95_ms 2.87 p99_ms 3.26 max_ms 8.19 static_bytes 847823006 vram_bytes 2641363984
+VIEW water (877.0, 66.72303, 241.0) ms 2.34 calls 741 triangles 1317718
+PROFILE crusher p95_ms 2.65 p99_ms 2.95 max_ms 3.20 static_bytes 849007746 vram_bytes 2641241104
+VIEW crusher (781.0, 84.16743, 1515.0) ms 2.02 calls 649 triangles 1351232
+PROFILE site09 p95_ms 2.76 p99_ms 3.31 max_ms 7.68 static_bytes 849492738 vram_bytes 2640426736
+VIEW site09 (2220.0, 141.6248, 250.0) ms 2.30 calls 1355 triangles 2772623
+PROFILE relay p95_ms 2.91 p99_ms 2.99 max_ms 3.01 static_bytes 849037094 vram_bytes 2639792176
+VIEW relay (2959.0, 153.9387, -656.0) ms 2.42 calls 1711 triangles 2868130
+
+AFTER
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25390
+SPAWN (-320.0, 34.27847, 298.0) floor true
+PROFILE command p95_ms 3.12 p99_ms 3.54 max_ms 3.61 static_bytes 745459498 vram_bytes 2575666336
+VIEW command (-320.0, 35.95808, 212.0) ms 2.48 calls 1738 triangles 2706437
+PROFILE sentinel p95_ms 3.03 p99_ms 3.58 max_ms 9.12 static_bytes 747319429 vram_bytes 2576750768
+VIEW sentinel (-520.0, 495.1796, 1190.0) ms 2.31 calls 626 triangles 977248
+PROFILE single p95_ms 2.89 p99_ms 3.08 max_ms 3.30 static_bytes 748200997 vram_bytes 2577249152
+VIEW single (500.0, 30.61512, 1360.0) ms 2.21 calls 693 triangles 816295
+PROFILE mercy p95_ms 4.68 p99_ms 4.99 max_ms 10.96 static_bytes 748938525 vram_bytes 2625010832
+VIEW mercy (-1435.0, 41.27198, -559.0) ms 3.98 calls 5509 triangles 8258976
+PROFILE haven p95_ms 2.76 p99_ms 3.14 max_ms 9.00 static_bytes 752590641 vram_bytes 2625916784
+VIEW haven (-1212.0, 55.34803, 840.0) ms 2.12 calls 772 triangles 1637974
+PROFILE living p95_ms 5.21 p99_ms 11.39 max_ms 14.93 static_bytes 751858241 vram_bytes 2628126272
+VIEW living (-1444.8, 41.30199, -579.1) ms 4.62 calls 6901 triangles 9974605
+PROFILE bay p95_ms 2.35 p99_ms 3.05 max_ms 3.09 static_bytes 754597361 vram_bytes 2629601696
+VIEW bay (256.926, 30.645, 702.853) ms 1.77 calls 514 triangles 1247982
+PROFILE bones p95_ms 2.22 p99_ms 2.54 max_ms 2.99 static_bytes 754953765 vram_bytes 2629421024
+VIEW bones (1197.0, 27.91163, 1006.0) ms 1.61 calls 289 triangles 263067
+PROFILE sunfield p95_ms 2.13 p99_ms 2.73 max_ms 2.76 static_bytes 751345281 vram_bytes 2627177744
+VIEW sunfield (-6.0, 26.63648, -1750.0) ms 1.60 calls 390 triangles 403297
+PROFILE water p95_ms 2.63 p99_ms 2.77 max_ms 8.80 static_bytes 753701761 vram_bytes 2628267296
+VIEW water (-293.0, 18.73408, -1389.0) ms 2.04 calls 609 triangles 535057
+PROFILE crusher p95_ms 2.64 p99_ms 2.84 max_ms 2.89 static_bytes 754087757 vram_bytes 2628121232
+VIEW crusher (-579.0, 46.85957, 1295.0) ms 2.08 calls 694 triangles 1556337
+PROFILE site09 p95_ms 2.85 p99_ms 2.98 max_ms 3.11 static_bytes 754920913 vram_bytes 2628419888
+VIEW site09 (1630.0, 28.19569, 260.0) ms 2.21 calls 1334 triangles 2302013
+PROFILE relay p95_ms 3.09 p99_ms 3.56 max_ms 9.19 static_bytes 756309665 vram_bytes 2629152512
+VIEW relay (1549.0, 28.78907, -836.0) ms 2.45 calls 1735 triangles 2066475
+
+TERRAIN
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25344
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW feeder (-1540.0, 47.71723, 174.0) ms 1.69 calls 449 triangles 1047871
+VIEW junction (-1060.634, 39.2931, -504.8911) ms 2.09 calls 730 triangles 1331178
+VIEW guide (-1050.88, 39.09284, -496.5778) ms 2.07 calls 699 triangles 1258780
+VIEW gate (-595.0, 38.3202, 180.0) ms 2.81 calls 1737 triangles 1662918
+VIEW canopy (-557.0, 36.3158, 173.0) ms 2.69 calls 1525 triangles 1601670
+VIEW inspect (-554.0, 36.1012, 171.0) ms 2.60 calls 1570 triangles 1601520
+VIEW hangars (370.0, 30.61512, 767.0) ms 2.10 calls 681 triangles 839716
+VIEW arch (301.0, 30.61512, 705.0) ms 1.88 calls 629 triangles 1336729
+VIEW apron (406.0, 30.61512, 448.0) ms 2.03 calls 798 triangles 1116361
+VIEW runway (500.0, 30.61506, 1376.0) ms 2.16 calls 698 triangles 833543
+VIEW north (500.0, 138.7791, -1720.0) ms 2.30 calls 627 triangles 830572
+VIEW south (500.0, 110.2375, 1920.0) ms 2.32 calls 709 triangles 1037819
+VIEW fan (-911.0, 53.61713, 1062.0) ms 1.69 calls 356 triangles 1232779
+VIEW bench (-1592.0, 113.2669, 1040.0) ms 2.28 calls 812 triangles 1904980
+VIEW scrub (-1416.0, 54.3431, 608.0) ms 1.99 calls 372 triangles 1465852
+VIEW wash (-95.0, 16.55024, -1120.0) ms 1.81 calls 271 triangles 570536
+VIEW basins (-445.0, 17.36872, -1378.0) ms 1.88 calls 518 triangles 620403
+VIEW relief (-1450.0, 432.1232, 1510.0) ms 2.26 calls 704 triangles 1301101
+VIEW overview (-1580.0, 897.0598, -1170.0) ms 2.23 calls 637 triangles 844579
+VIEW west_edge (-1820.0, 72.80427, 460.0) ms 1.64 calls 298 triangles 861190
+VIEW east_edge (1890.0, 25.48084, 405.0) ms 1.65 calls 227 triangles 728805
+VIEW north_edge (930.0, 27.27894, -1910.0) ms 1.56 calls 260 triangles 688890
+VIEW south_edge (-190.0, 45.74012, 1980.0) ms 1.45 calls 198 triangles 403632
+
+LIVE
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 26118
+SPAWN (-320.0, 34.27847, 298.0) floor true
+PLAYER ellis_apron (-320.0, 34.27898, 298.0) floor true
+PLAYER ellis_fan (-420.0, 15.68887, -1205.0) floor true
+PLAYER ellis_ridge (1490.0, 26.51587, 260.0) floor true
+PLAYER ellis_basin (-1350.0, 39.59298, -448.0) floor true
+
+LOW
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25407
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW feeder (-1540.0, 47.71723, 174.0) ms 3.15 calls 343 triangles 599913
+VIEW junction (-1060.634, 39.2931, -504.8911) ms 3.20 calls 647 triangles 840703
+VIEW guide (-1050.88, 39.09284, -496.5778) ms 3.37 calls 612 triangles 812176
+VIEW gate (-595.0, 38.3202, 180.0) ms 4.05 calls 1230 triangles 1025061
+VIEW canopy (-557.0, 36.3158, 173.0) ms 4.08 calls 1007 triangles 1059461
+VIEW inspect (-554.0, 36.1012, 171.0) ms 3.88 calls 1019 triangles 1036885
+VIEW hangars (370.0, 30.61512, 767.0) ms 3.22 calls 603 triangles 694148
+VIEW arch (301.0, 30.61512, 705.0) ms 2.66 calls 383 triangles 803167
+VIEW apron (406.0, 30.61512, 448.0) ms 3.23 calls 591 triangles 759136
+VIEW runway (500.0, 30.61506, 1376.0) ms 3.34 calls 639 triangles 674939
+VIEW north (500.0, 138.7791, -1720.0) ms 4.22 calls 591 triangles 729541
+VIEW south (500.0, 110.2375, 1920.0) ms 3.45 calls 667 triangles 790582
+VIEW fan (-911.0, 53.61713, 1062.0) ms 2.48 calls 251 triangles 600303
+VIEW bench (-1592.0, 113.2669, 1040.0) ms 4.43 calls 665 triangles 1239887
+VIEW scrub (-1416.0, 54.3431, 608.0) ms 6.00 calls 255 triangles 743781
+VIEW wash (-95.0, 16.55024, -1120.0) ms 1.50 calls 212 triangles 247912
+VIEW basins (-445.0, 17.36872, -1378.0) ms 1.64 calls 378 triangles 401409
+VIEW relief (-1450.0, 432.1232, 1510.0) ms 2.34 calls 676 triangles 1078208
+VIEW overview (-1580.0, 897.0598, -1170.0) ms 2.14 calls 623 triangles 840729
+VIEW west_edge (-1820.0, 72.80427, 460.0) ms 1.60 calls 204 triangles 404482
+VIEW east_edge (1890.0, 25.48084, 405.0) ms 1.44 calls 144 triangles 180200
+VIEW north_edge (930.0, 27.27894, -1910.0) ms 1.46 calls 186 triangles 214141
+VIEW south_edge (-190.0, 45.74012, 1980.0) ms 1.46 calls 149 triangles 123116
+
+EVENING
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25177
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW junction (-1060.634, 39.2931, -504.8911) ms 2.21 calls 745 triangles 1394663
+VIEW gate (-595.0, 38.3202, 180.0) ms 2.79 calls 1627 triangles 1589184
+VIEW arch (301.0, 30.61512, 705.0) ms 1.94 calls 714 triangles 1571360
+VIEW fan (-911.0, 53.61713, 1062.0) ms 1.70 calls 400 triangles 1582832
+
+OVERCAST
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25184
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW junction (-1060.634, 39.2931, -504.8911) ms 2.92 calls 732 triangles 1331446
+VIEW gate (-595.0, 38.3202, 180.0) ms 2.62 calls 1738 triangles 1663038
+VIEW arch (301.0, 30.61512, 705.0) ms 2.17 calls 633 triangles 1351491
+VIEW fan (-911.0, 53.61713, 1062.0) ms 2.00 calls 356 triangles 1232779
+
+FOG
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25491
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW junction (-1060.634, 39.2931, -504.8911) ms 2.76 calls 732 triangles 1331446
+VIEW gate (-595.0, 38.3202, 180.0) ms 3.20 calls 1738 triangles 1663038
+VIEW arch (301.0, 30.61512, 705.0) ms 2.14 calls 632 triangles 1351371
+VIEW fan (-911.0, 53.61713, 1062.0) ms 1.91 calls 357 triangles 1232899
+
+PLAIN
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 24639
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW junction (-1060.634, 39.2931, -504.8911) ms 2.19 calls 731 triangles 1331444
+VIEW gate (-595.0, 38.3202, 180.0) ms 2.66 calls 1736 triangles 1662916
+VIEW arch (301.0, 30.61512, 705.0) ms 1.91 calls 632 triangles 1351489
+VIEW fan (-911.0, 53.61713, 1062.0) ms 1.65 calls 355 triangles 1232777
+
+TORCH
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25713
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW junction (-1060.634, 39.2931, -504.8911) ms 2.86 calls 649 triangles 900831
+VIEW gate (-595.0, 38.3202, 180.0) ms 2.35 calls 1146 triangles 986825
+VIEW arch (301.0, 30.61512, 705.0) ms 1.73 calls 254 triangles 501037
+VIEW fan (-911.0, 53.61713, 1062.0) ms 1.67 calls 270 triangles 669931
+
+WALK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+BADLANDS load_ms 25380
+SPAWN (-320.0, 34.27847, 298.0) floor true
+VIEW B000 (-320.0, 35.958, 141.28) ms 3.54 calls 3738 triangles 10510088
+VIEW E000 (-314.9, 35.9181, 169.0) ms 2.94 calls 2139 triangles 4578461
+VIEW B001 (-369.0, 35.958, 144.28) ms 4.11 calls 4220 triangles 7696258
+VIEW E001 (-364.38, 35.9181, 158.32) ms 3.87 calls 3488 triangles 6570222
+VIEW B002 (-272.0, 35.958, 148.78) ms 4.37 calls 4758 triangles 9210027
+VIEW E002 (-266.96, 35.9181, 163.94) ms 3.86 calls 3288 triangles 6001113
+VIEW B003 (-424.0, 35.958, 153.28) ms 4.33 calls 4639 triangles 7065011
+VIEW E003 (-418.9, 35.9181, 181.0) ms 2.73 calls 2142 triangles 3393846
+VIEW B004 (-429.0, 35.958, 108.28) ms 2.80 calls 2228 triangles 4148403
+VIEW E004 (-423.9, 35.9181, 127.92) ms 3.28 calls 3204 triangles 4868761
+VIEW B005 (-497.0, 35.958, 154.28) ms 3.22 calls 2867 triangles 5624863
+VIEW E005 (-491.9, 35.9181, 181.76) ms 2.74 calls 2210 triangles 3642910
+VIEW B006 (-405.0, 35.958, 218.72) ms 2.65 calls 2427 triangles 3291967
+VIEW E006 (-410.1, 35.9181, 199.08) ms 2.81 calls 2212 triangles 2852437
+VIEW B007 (-458.0, 35.958, 232.78) ms 2.53 calls 1789 triangles 2357858
+VIEW E007 (-452.96, 35.9181, 247.94) ms 2.80 calls 2060 triangles 2642298
+VIEW B008 (-226.0, 35.958, 221.22) ms 2.33 calls 1515 triangles 2238220
+VIEW E008 (-231.1, 35.9181, 194.3) ms 2.37 calls 1157 triangles 1653078
+VIEW B009 (-489.0, 35.958, 40.78) ms 3.12 calls 2757 triangles 9315804
+VIEW E009 (-483.9, 35.9181, 68.25999) ms 2.57 calls 2081 triangles 6123895
+VIEW B010 (-427.0, 35.958, 40.78) ms 3.27 calls 3297 triangles 9918820
+VIEW E010 (-421.9, 35.9181, 68.25999) ms 2.79 calls 2438 triangles 7006936
+VIEW B011 (-365.0, 35.958, 40.78) ms 3.25 calls 3208 triangles 10019720
+VIEW E011 (-359.9, 35.9181, 68.25999) ms 2.66 calls 2067 triangles 5860414
+VIEW B012 (-246.0, 35.958, 72.28) ms 2.70 calls 2154 triangles 6963817
+VIEW E012 (-240.9, 35.9181, 96.4) ms 2.41 calls 1564 triangles 5241082
+VIEW B013 (-189.0, 35.958, 78.28) ms 2.59 calls 2223 triangles 6592967
+VIEW E013 (-183.9, 35.9181, 102.4) ms 1.83 calls 899 triangles 3579481
+VIEW B014 (-132.0, 35.958, 72.28) ms 2.56 calls 2280 triangles 7600101
+VIEW E014 (-126.9, 35.9181, 96.4) ms 2.25 calls 1529 triangles 5668857
+VIEW B015 (-195.0, 35.958, 148.28) ms 2.77 calls 2954 triangles 5852361
+VIEW E015 (-189.9, 35.9181, 176.0) ms 3.90 calls 1570 triangles 2369290
+VIEW B016 (-131.0, 35.958, 152.28) ms 2.70 calls 2574 triangles 3996468
+VIEW E016 (-127.64, 35.9181, 165.0) ms 2.72 calls 2536 triangles 3691890
+VIEW B017 (-536.0, 35.958, 199.78) ms 2.76 calls 2024 triangles 2039611
+VIEW E017 (-533.06, 35.9181, 212.5) ms 2.85 calls 2113 triangles 2153929
+VIEW B018 (283.78, 30.615, 705.0) ms 2.11 calls 628 triangles 1428652
+VIEW E018 (311.5, 30.5751, 699.9) ms 2.18 calls 642 triangles 1420414
+VIEW B019 (288.28, 30.615, 572.0) ms 1.96 calls 788 triangles 1786441
+VIEW E019 (316.0, 30.5751, 566.9) ms 1.90 calls 718 triangles 1527167
+VIEW B020 (283.78, 30.615, 461.0) ms 1.99 calls 887 triangles 1748918
+VIEW E020 (311.5, 30.5751, 455.9) ms 2.02 calls 694 triangles 1356986
+VIEW B021 (288.28, 30.615, 286.0) ms 2.19 calls 1067 triangles 1804037
+VIEW E021 (316.0, 30.5751, 280.9) ms 2.08 calls 826 triangles 1480921
+VIEW B022 (283.78, 30.615, 161.0) ms 2.42 calls 1042 triangles 1936931
+VIEW E022 (311.5, 30.5751, 155.9) ms 2.23 calls 1131 triangles 2203372
+VIEW B023 (288.28, 30.615, 32.0) ms 2.18 calls 1611 triangles 2741090
+VIEW E023 (316.0, 30.5751, 26.9) ms 2.20 calls 761 triangles 1276209
+VIEW B024 (261.28, 30.61499, 379.0) ms 2.12 calls 887 triangles 1565908
+VIEW E024 (274.0, 30.5751, 376.06) ms 2.29 calls 1187 triangles 1955945
+VIEW B025 (-1446.0, 41.272, -578.72) ms 5.95 calls 8224 triangles 13062768
+VIEW E025 (-1442.22, 41.232, -566.0) ms 4.71 calls 6750 triangles 10415638
+VIEW B026 (-1446.0, 41.272, -638.28) ms 7.04 calls 10843 triangles 16805427
+VIEW E026 (-1450.83, 41.232, -652.88) ms 5.16 calls 7503 triangles 11610139
+VIEW B027 (-1407.46, 41.272, -584.7401) ms 5.49 calls 8115 triangles 12958383
+VIEW E027 (-1404.402, 41.232, -571.5032) ms 4.43 calls 6667 triangles 10169403
+VIEW B028 (-1407.0, 41.272, -638.28) ms 6.73 calls 10659 triangles 16782847
+VIEW E028 (-1411.83, 41.232, -652.88) ms 5.72 calls 8453 triangles 13271406
+VIEW B029 (-1373.724, 41.272, -578.7272) ms 5.49 calls 9087 triangles 14453081
+VIEW E029 (-1368.375, 41.232, -564.9482) ms 4.86 calls 7712 triangles 11763408
+VIEW B030 (-1374.0, 41.272, -638.28) ms 5.53 calls 8975 triangles 13950040
+VIEW E030 (-1378.83, 41.232, -652.88) ms 5.71 calls 8715 triangles 13330022
+VIEW B031 (-1315.0, 41.272, -584.72) ms 5.18 calls 7326 triangles 11777432
+VIEW E031 (-1311.22, 41.232, -572.0) ms 4.27 calls 6076 triangles 9561923
+VIEW B032 (-1315.0, 41.272, -638.28) ms 5.77 calls 9555 triangles 15725897
+VIEW E032 (-1319.83, 41.232, -652.88) ms 5.22 calls 7326 triangles 11359472
+VIEW B033 (-1272.46, 41.272, -578.7401) ms 8.17 calls 10729 triangles 16842158
+VIEW E033 (-1269.402, 41.232, -565.5032) ms 5.61 calls 8178 triangles 12166184
+VIEW B034 (-1272.0, 41.272, -638.28) ms 6.16 calls 8803 triangles 14119026
+VIEW E034 (-1276.83, 41.232, -652.88) ms 4.99 calls 7593 triangles 11830852
+VIEW B035 (-1236.724, 41.272, -584.7272) ms 6.30 calls 9786 triangles 14588833
+VIEW E035 (-1231.375, 41.232, -570.9482) ms 4.89 calls 7320 triangles 10965363
+VIEW B036 (-1237.0, 41.272, -638.28) ms 4.55 calls 6468 triangles 9705133
+VIEW E036 (-1241.83, 41.232, -652.88) ms 4.38 calls 5827 triangles 8707291
+VIEW B037 (-1437.0, 41.272, -538.78) ms 6.35 calls 10366 triangles 15012664
+VIEW E037 (-1440.78, 41.232, -551.5) ms 5.75 calls 8913 triangles 12747038
+VIEW B038 (-1397.667, 41.272, -534.7684) ms 6.65 calls 11292 triangles 16474459
+VIEW E038 (-1400.55, 41.232, -547.7211) ms 6.09 calls 9244 triangles 13830772
+VIEW B039 (-1372.335, 41.272, -530.7335) ms 3.95 calls 5339 triangles 8247552
+VIEW E039 (-1374.308, 41.232, -543.8558) ms 5.01 calls 7032 triangles 10408883
+VIEW B040 (-1310.0, 41.272, -538.78) ms 4.78 calls 7474 triangles 11426984
+VIEW E040 (-1313.78, 41.232, -551.5) ms 4.65 calls 6836 triangles 10392787
+VIEW B041 (-1273.667, 41.272, -534.7684) ms 5.63 calls 8756 triangles 12982087
+VIEW E041 (-1276.55, 41.232, -547.7211) ms 5.19 calls 7721 triangles 11158446
+VIEW B042 (-1238.335, 41.272, -530.7335) ms 3.88 calls 5109 triangles 7224625
+VIEW E042 (-1240.308, 41.232, -543.8558) ms 3.91 calls 5033 triangles 7040657
+VIEW B043 (-1433.083, 41.272, -486.2957) ms 4.89 calls 7720 triangles 10696863
+VIEW E043 (-1432.773, 41.232, -473.4072) ms 5.16 calls 7740 triangles 10600633
+VIEW B044 (-1408.083, 41.272, -486.2957) ms 5.76 calls 9803 triangles 13796926
+VIEW E044 (-1407.773, 41.232, -473.4072) ms 6.48 calls 10378 triangles 14297615
+VIEW B045 (-1383.083, 41.272, -486.2957) ms 6.04 calls 9307 triangles 13328312
+VIEW E045 (-1382.773, 41.232, -473.4072) ms 5.83 calls 8944 triangles 11955573
+VIEW B046 (-1285.0, 41.272, -485.28) ms 2.26 calls 1613 triangles 2780079
+VIEW E046 (-1290.1, 41.232, -502.12) ms 2.88 calls 2372 triangles 3845318
+VIEW B047 (-1285.0, 41.272, -687.22) ms 2.37 calls 2032 triangles 3547606
+VIEW E047 (-1279.9, 41.232, -659.5) ms 2.36 calls 1818 triangles 3243300
+VIEW B048 (-1407.0, 41.272, -689.72) ms 2.75 calls 2207 triangles 4134173
+VIEW E048 (-1401.9, 41.232, -662.0) ms 3.89 calls 1826 triangles 3217686
+VIEW B049 (-1444.0, 47.733, 121.28) ms 2.71 calls 2555 triangles 5554721
+VIEW E049 (-1438.9, 47.6933, 139.8) ms 3.52 calls 4430 triangles 7464409
+VIEW B050 (-1408.0, 47.733, 121.28) ms 3.80 calls 5018 triangles 8990472
+VIEW E050 (-1403.17, 47.6933, 135.88) ms 4.07 calls 5483 triangles 8878579
+VIEW B051 (-1376.0, 47.733, 121.28) ms 3.69 calls 4887 triangles 8374206
+VIEW E051 (-1371.17, 47.6933, 135.88) ms 3.31 calls 3925 triangles 6238416
+VIEW B052 (-1310.0, 47.733, 121.28) ms 2.99 calls 2853 triangles 5971104
+VIEW E052 (-1304.9, 47.6933, 139.8) ms 3.10 calls 3453 triangles 6792032
+VIEW B053 (-1266.0, 47.733, 121.28) ms 3.41 calls 3981 triangles 7128897
+VIEW E053 (-1261.17, 47.6933, 135.88) ms 3.93 calls 4909 triangles 8221455
+VIEW B054 (-1233.0, 47.733, 121.28) ms 3.98 calls 4859 triangles 7715537
+VIEW E054 (-1228.17, 47.6933, 135.88) ms 3.60 calls 3717 triangles 5654644
+VIEW B055 (-1441.0, 47.733, 165.72) ms 3.17 calls 3181 triangles 6359880
+VIEW E055 (-1446.1, 47.6933, 143.84) ms 3.22 calls 3156 triangles 6373894
+VIEW B056 (-1394.0, 47.733, 165.72) ms 3.00 calls 2444 triangles 4778243
+VIEW E056 (-1399.1, 47.6933, 143.84) ms 2.98 calls 3323 triangles 6242861
+VIEW B057 (-1306.0, 47.733, 165.72) ms 2.81 calls 2492 triangles 4900714
+VIEW E057 (-1311.1, 47.6933, 143.84) ms 3.03 calls 3035 triangles 6250555
+VIEW B058 (-1251.0, 47.733, 165.72) ms 2.47 calls 2172 triangles 4343415
+VIEW E058 (-1256.1, 47.6933, 143.84) ms 3.09 calls 2989 triangles 5756346
+VIEW B059 (-1414.0, 47.733, 61.78) ms 2.67 calls 2280 triangles 7341029
+VIEW E059 (-1408.9, 47.6933, 89.5) ms 2.59 calls 1993 triangles 6449747
+VIEW B060 (-1282.0, 47.733, 53.78) ms 2.49 calls 1805 triangles 5307469
+VIEW E060 (-1276.9, 47.6933, 81.5) ms 2.14 calls 1144 triangles 3438206
+VIEW B061 (-1185.0, 27.331, -1534.22) ms 3.91 calls 4015 triangles 10463283
+VIEW E061 (-1179.9, 27.291, -1506.5) ms 3.18 calls 2814 triangles 7125274
+VIEW B062 (-1185.0, 27.331, -1475.78) ms 2.80 calls 1698 triangles 3093497
+VIEW E062 (-1190.1, 27.291, -1503.5) ms 2.55 calls 1344 triangles 2688751
+VIEW B063 (-1117.0, 27.331, -1534.22) ms 4.02 calls 4974 triangles 13208047
+VIEW E063 (-1111.9, 27.291, -1506.5) ms 2.88 calls 2627 triangles 7364968
+VIEW B064 (-1117.0, 27.331, -1475.78) ms 2.26 calls 1501 triangles 2748583
+VIEW E064 (-1122.1, 27.291, -1503.5) ms 2.37 calls 1386 triangles 2783037
+VIEW B065 (-1018.0, 27.331, -1534.22) ms 3.75 calls 4090 triangles 11781839
+VIEW E065 (-1012.9, 27.291, -1506.5) ms 2.95 calls 2485 triangles 7113972
+VIEW B066 (-1018.0, 27.331, -1475.78) ms 2.46 calls 1588 triangles 2903357
+VIEW E066 (-1012.9, 27.291, -1503.5) ms 2.66 calls 1331 triangles 2358098
+VIEW B067 (-946.0, 27.331, -1534.22) ms 3.99 calls 4424 triangles 12529589
+VIEW E067 (-940.9, 27.291, -1506.5) ms 2.76 calls 2420 triangles 7063682
+VIEW B068 (-946.0, 27.331, -1475.78) ms 2.14 calls 1340 triangles 2302733
+VIEW E068 (-951.1, 27.291, -1503.5) ms 2.36 calls 1209 triangles 2267342
+VIEW B069 (-1221.0, 27.331, -1413.22) ms 2.39 calls 1863 triangles 1958079
+VIEW E069 (-1216.59, 27.29102, -1399.74) ms 2.70 calls 2523 triangles 2777004
+VIEW B070 (1045.0, 27.912, 968.28) ms 6.61 calls 6955 triangles 11728406
+VIEW E070 (1050.1, 27.8716, 986.8) ms 4.13 calls 6065 triangles 10137646
+VIEW B071 (1081.0, 27.912, 968.28) ms 6.13 calls 10577 triangles 16929230
+VIEW E071 (1086.1, 27.8716, 986.8) ms 4.83 calls 8208 triangles 13488015
+VIEW B072 (1117.0, 27.912, 968.28) ms 6.04 calls 11252 triangles 18043341
+VIEW E072 (1122.1, 27.8716, 986.8) ms 4.65 calls 8585 triangles 14033702
+VIEW B073 (1153.0, 27.912, 968.28) ms 4.63 calls 7451 triangles 11931923
+VIEW E073 (1158.1, 27.8716, 986.8) ms 3.99 calls 5548 triangles 9079801
+VIEW B074 (1248.0, 27.912, 971.78) ms 1.85 calls 723 triangles 2356395
+VIEW E074 (1253.1, 27.8716, 999.5) ms 2.08 calls 1262 triangles 4050136
+VIEW B075 (1311.0, 27.912, 977.78) ms 2.78 calls 2541 triangles 4549913
+VIEW E075 (1316.1, 27.8716, 997.98) ms 2.40 calls 1859 triangles 3352258
+VIEW B076 (45.0, 26.637, -1709.28) ms 3.62 calls 884 triangles 1448459
+VIEW E076 (39.9, 26.5965, -1727.24) ms 2.13 calls 832 triangles 1363676
+VIEW B077 (91.0, 26.637, -1709.28) ms 1.97 calls 734 triangles 1241738
+VIEW E077 (85.9, 26.5965, -1727.24) ms 2.14 calls 1098 triangles 1677090
+VIEW B078 (137.0, 26.637, -1709.28) ms 1.69 calls 477 triangles 968448
+VIEW E078 (131.9, 26.5965, -1727.24) ms 1.94 calls 860 triangles 1330626
+VIEW B079 (-60.0, 26.637, -1716.78) ms 1.89 calls 708 triangles 1615959
+VIEW E079 (-65.1, 26.5965, -1744.5) ms 2.19 calls 1117 triangles 2462967
+VIEW B080 (-116.0, 26.637, -1697.72) ms 2.17 calls 1522 triangles 1256204
+VIEW E080 (-111.59, 26.5965, -1684.24) ms 3.00 calls 2751 triangles 4243509
+VIEW B081 (-474.0, 17.369, -1355.72) ms 4.57 calls 8714 triangles 18085313
+VIEW E081 (-468.9, 17.3287, -1339.44) ms 4.30 calls 6306 triangles 12907959
+VIEW B082 (-507.0, 17.369, -1355.72) ms 6.16 calls 9698 triangles 20780453
+VIEW E082 (-501.9, 17.3287, -1339.44) ms 5.52 calls 9841 triangles 20509287
+VIEW B083 (-540.0, 17.369, -1355.72) ms 4.53 calls 6547 triangles 14036353
+VIEW E083 (-534.9, 17.3287, -1339.44) ms 5.12 calls 7700 triangles 16172081
+VIEW B084 (-474.0, 17.369, -1300.28) ms 2.81 calls 1996 triangles 3536350
+VIEW E084 (-479.1, 17.3287, -1323.84) ms 2.93 calls 2314 triangles 4247151
+VIEW B085 (-366.0, 17.369, -1270.22) ms 2.62 calls 2768 triangles 6039094
+VIEW E085 (-360.9, 17.3287, -1242.5) ms 2.96 calls 2981 triangles 6129535
+VIEW B086 (-299.0, 17.369, -1278.72) ms 2.85 calls 2490 triangles 3957812
+VIEW E086 (-293.9, 17.3287, -1255.16) ms 2.72 calls 2663 triangles 3335235
+VIEW B087 (-530.0, 28.831, -605.72) ms 2.57 calls 2129 triangles 4943346
+VIEW E087 (-524.9, 28.7914, -578.0) ms 3.70 calls 1163 triangles 2433133
+VIEW B088 (-414.0, 28.831, -581.22) ms 2.65 calls 1760 triangles 2455472
+VIEW E088 (-408.9, 28.7914, -556.54) ms 2.76 calls 2586 triangles 3657929
+VIEW B089 (-357.0, 28.831, -576.72) ms 3.00 calls 2937 triangles 5112234
+VIEW E089 (-351.9, 28.7914, -554.84) ms 2.97 calls 3441 triangles 5973255
+VIEW B090 (-399.0, 28.831, -519.28) ms 2.21 calls 1419 triangles 5801965
+VIEW E090 (-404.1, 28.7914, -547.0) ms 2.28 calls 1537 triangles 5587861
+VIEW B091 (-515.0, 28.831, -525.28) ms 3.13 calls 2771 triangles 5135805
+VIEW E091 (-520.1, 28.7914, -546.04) ms 3.59 calls 3772 triangles 6974962
+VIEW B092 (-570.0, 28.831, -517.78) ms 3.91 calls 4452 triangles 7866693
+VIEW E092 (-575.1, 28.7914, -539.66) ms 3.44 calls 3583 triangles 6452949
+VIEW B093 (-645.0, 46.86, 1261.28) ms 7.85 calls 5480 triangles 13931169
+VIEW E093 (-639.9, 46.81959, 1287.64) ms 3.45 calls 3093 triangles 7834970
+VIEW B094 (-546.0, 46.86, 1266.28) ms 3.65 calls 887 triangles 1639037
+VIEW E094 (-540.9, 46.81959, 1283.68) ms 2.51 calls 3433 triangles 7061814
+VIEW B095 (-494.0, 46.86, 1262.78) ms 3.02 calls 1848 triangles 4145749
+VIEW E095 (-488.9, 46.8196, 1288.58) ms 4.33 calls 3496 triangles 8862971
+VIEW B096 (-700.0, 46.86, 1262.28) ms 2.81 calls 1805 triangles 4066278
+VIEW E096 (-694.96, 46.81959, 1277.44) ms 3.30 calls 4601 triangles 10850582
+VIEW B097 (1667.72, 28.196, 260.0) ms 6.30 calls 3984 triangles 8294883
+VIEW E097 (1640.0, 28.1557, 265.1) ms 2.27 calls 1786 triangles 2923352
+VIEW B098 (1599.0, 28.196, 225.28) ms 3.16 calls 3427 triangles 7290235
+VIEW E098 (1604.1, 28.1557, 253.0) ms 2.52 calls 1902 triangles 4366764
+VIEW B099 (1609.0, 28.196, 319.78) ms 2.58 calls 2225 triangles 3048328
+VIEW E099 (1614.1, 28.1557, 347.26) ms 2.64 calls 2491 triangles 3084174
+VIEW B100 (1518.0, 28.196, 243.28) ms 2.72 calls 2410 triangles 1945745
+VIEW E100 (1521.36, 28.1557, 256.0) ms 3.10 calls 2768 triangles 2248413
+VIEW B101 (1687.0, 28.196, 337.28) ms 3.29 calls 3748 triangles 4791872
+VIEW E101 (1692.1, 28.1557, 353.0) ms 3.34 calls 3862 triangles 4542868
+VIEW B102 (1590.0, 28.789, -853.22) ms 2.75 calls 2944 triangles 3678885
+VIEW E102 (1595.1, 28.7491, -836.94) ms 3.03 calls 3218 triangles 3525723
+VIEW B103 (1629.0, 28.789, -852.72) ms 3.58 calls 3956 triangles 4519706
+VIEW E103 (1633.41, 28.7491, -839.24) ms 3.31 calls 3437 triangles 3741983
+VIEW B104 (1542.0, 28.789, -854.22) ms 2.50 calls 1883 triangles 2671499
+VIEW E104 (1547.1, 28.7491, -837.38) ms 2.88 calls 2560 triangles 3337872
+VIEW B105 (1015.0, 28.692, -282.22) ms 2.50 calls 2036 triangles 3632796
+VIEW E105 (1020.1, 28.652, -261.46) ms 2.46 calls 2003 triangles 3389861
+VIEW B106 (1015.0, 28.692, -232.78) ms 2.52 calls 1750 triangles 2219785
+VIEW E106 (1009.9, 28.652, -252.42) ms 2.57 calls 1804 triangles 2183402
+VIEW B107 (1066.0, 28.692, -282.22) ms 2.62 calls 2131 triangles 4095573
+VIEW E107 (1071.1, 28.652, -261.46) ms 2.59 calls 1993 triangles 3385118
+VIEW B108 (1066.0, 28.692, -232.78) ms 2.38 calls 1457 triangles 1911272
+VIEW E108 (1060.9, 28.652, -252.42) ms 2.53 calls 1748 triangles 2035685
+VIEW B109 (1182.0, 28.692, -282.22) ms 2.58 calls 1959 triangles 3215052
+VIEW E109 (1187.1, 28.652, -261.46) ms 2.35 calls 2056 triangles 3314281
+VIEW B110 (1182.0, 28.692, -232.78) ms 2.47 calls 1729 triangles 2125248
+VIEW E110 (1176.9, 28.652, -252.42) ms 2.44 calls 1810 triangles 2205125
+VIEW B111 (1230.0, 28.692, -282.22) ms 2.43 calls 1936 triangles 3409606
+VIEW E111 (1235.1, 28.652, -261.46) ms 2.38 calls 1851 triangles 3053923
+VIEW B112 (1230.0, 28.692, -232.78) ms 2.27 calls 1456 triangles 1909199
+VIEW E112 (1224.9, 28.652, -252.42) ms 2.30 calls 1746 triangles 2038964
+VIEW B113 (1060.0, 28.692, -359.22) ms 2.55 calls 2177 triangles 3869933
+VIEW E113 (1065.1, 28.692, -331.5) ms 2.48 calls 2090 triangles 3551997
+VIEW B114 (809.0, 28.925, -943.72) ms 2.19 calls 1422 triangles 1858243
+VIEW E114 (814.1, 28.8849, -924.64) ms 2.82 calls 1937 triangles 2109314
+VIEW B115 (763.0, 28.925, -892.28) ms 2.49 calls 1867 triangles 3398158
+VIEW E115 (757.9, 28.8849, -920.0) ms 2.45 calls 1456 triangles 2854898
+VIEW B116 (916.0, 28.925, -946.22) ms 2.40 calls 1819 triangles 4063215
+VIEW E116 (921.1, 28.8849, -918.5) ms 2.18 calls 1344 triangles 2927355
+VIEW B117 (905.0, 28.925, -889.78) ms 3.21 calls 3485 triangles 7105427
+VIEW E117 (899.9, 28.8849, -917.5) ms 2.44 calls 2168 triangles 4463485
+VIEW B118 (-1248.0, 55.348, 801.28) ms 6.38 calls 2380 triangles 4333220
+VIEW E118 (-1242.9, 55.308, 829.0) ms 2.55 calls 1840 triangles 3372019
+VIEW B119 (-1243.0, 55.348, 877.72) ms 2.52 calls 1398 triangles 2695897
+VIEW E119 (-1248.1, 55.308, 862.0) ms 2.37 calls 1512 triangles 2878507
+VIEW B120 (-1124.0, 55.348, 880.72) ms 3.17 calls 3465 triangles 6413323
+VIEW E120 (-1129.1, 55.308, 853.0) ms 2.58 calls 1988 triangles 3556359
+VIEW B121 (-1156.0, 55.348, 812.28) ms 2.56 calls 1573 triangles 2844343
+VIEW E121 (-1151.38, 55.308, 826.32) ms 2.54 calls 1656 triangles 3198191
+VIEW B122 (-1118.0, 55.348, 812.28) ms 2.80 calls 2039 triangles 3948846
+VIEW E122 (-1113.38, 55.308, 826.32) ms 2.65 calls 2031 triangles 4355577
+VIEW B123 (-1080.0, 55.348, 812.28) ms 2.75 calls 1971 triangles 3795386
+VIEW E123 (-1075.38, 55.308, 826.32) ms 2.70 calls 2023 triangles 4256574
+VIEW R00 (-1832.14, 45.60138, -370.72) ms 1.95 calls 503 triangles 1347354
+VIEW R01 (-882.14, 45.4519, 232.28) ms 2.23 calls 640 triangles 1362866
+VIEW R02 (-1674.14, 44.93621, -118.72) ms 1.88 calls 466 triangles 1261788
+VIEW R03 (-882.14, 58.59222, 1467.28) ms 2.37 calls 788 triangles 2115835
+VIEW R04 (1247.86, 28.21246, -927.72) ms 4.11 calls 375 triangles 861543
+VIEW R05 (-1211.14, 33.08978, -1042.72) ms 5.00 calls 428 triangles 832572
+VIEW R06 (1627.86, 27.6864, -527.72) ms 2.22 calls 500 triangles 879472
+VIEW R07 (1567.86, 26.76232, 754.28) ms 2.04 calls 609 triangles 1142950
+VIEW R08 (-501.14, 17.29827, -1132.72) ms 4.34 calls 599 triangles 701536
+VIEW R09 (140.5, 40.85632, 1762.28) ms 3.60 calls 587 triangles 1118384
+VIEW R10 (791.86, 32.30908, 1252.28) ms 2.39 calls 756 triangles 1221634
+VIEW R11 (113.86, 30.23351, -614.72) ms 3.83 calls 426 triangles 799318
+VIEW R12 (-1422.14, 43.84863, -197.72) ms 3.38 calls 589 triangles 1308876
+VIEW R13 (-188.14, 38.68188, 815.28) ms 2.65 calls 724 triangles 1184719
+VIEW R14 (755.86, 28.48998, -1272.72) ms 3.16 calls 329 triangles 530172
+VIEW R15 (332.86, 27.69232, -1652.72) ms 1.59 calls 349 triangles 750197
+VIEW R16 (1237.86, 27.06701, 469.28) ms 6.25 calls 519 triangles 1023517
+VIEW R17 (-576.14, 51.39087, 1887.28) ms 2.51 calls 705 triangles 1312370
+VIEW R18 (1693.86, 14.42572, -852.72) ms 2.41 calls 734 triangles 1056378
+VIEW R19 (-1308.14, 51.75622, 527.28) ms 6.24 calls 670 triangles 1487158

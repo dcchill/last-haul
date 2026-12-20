@@ -1,5 +1,7 @@
 # Environmental Detail Generator
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 [Compare the four raids](compare.html) · [Measurements and visual checks](results.md) · [Decision coverage](coverage.md)
 
 The project ships a small **opt-in** set of reversible building finishes. In Graphics choose **Building weathering → Low or High** before deploying. Off is the default. The enabled pilots cover Meadow Cabin in Woodlands, Family Cabin in Everglades and B04 in Whiteout. The fourth comparison applies the western airbase profile to Warehouse A in a separate Terminal review. It has no published raid override.

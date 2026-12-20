@@ -9,6 +9,9 @@ var _confirm_new := false
 var _new_btn: Button
 var _binding := ""
 var _bind_buttons := {}
+var _binding_status: Label
+var _graphics: GraphicsPanel
+const Flow = preload("res://scripts/ui/workflow.gd")
 
 func _ready() -> void:
 	theme = UITheme.theme()
@@ -139,6 +142,9 @@ func _side_window(title: String) -> VBoxContainer:
 	return v
 
 func _toggle(w: Control) -> void:
+	_cancel_confirmation()
+	_refresh_bindings()
+	_graphics.hide()
 	var on := not w.visible
 	_settings.visible = false
 	_credits.visible = false
@@ -147,13 +153,21 @@ func _toggle(w: Control) -> void:
 		Design.reveal(w,"Menu")
 
 func _build_credits() -> void:
-	var v := _side_window("Credits")
+	var window := _side_window("Credits")
+	_credits = window.get_parent()
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	window.add_child(scroll)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 9)
-	_credits = v.get_parent()
+	scroll.add_child(v)
 	v.add_child(UITheme.label("Interface", 15, UITheme.ACCENT))
 	v.add_child(UITheme.wrapped("IBM Plex Mono by IBM Corp. and Chakra Petch by the Chakra Petch Project Authors. SIL Open Font License 1.1. See assets/ui/type.",UITheme.TEXT,518))
 	v.add_child(UITheme.wrapped("PSX Horror UI Free by heyheythere - https://heyheythere.itch.io/psx-horror-ui-free - CC BY 4.0 (enlarged, with added symbols)", UITheme.TEXT, 540))
 	v.add_child(UITheme.label("Models and animation", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("JLTV and MH-6 Little Bird Helicopter by ALI1388 on Sketchfab (CC BY 4.0). Optimized, textured and rigged for Last Haul. Source links in assets/vehicles/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("Tactical Combat Gloves 3D Model by Exactly (CC BY 4.0). Fitted to both player rigs. See assets/survivor/hands/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("P9 adapted from 9mm Pistol | First Person Animations by 1Matzh, with models by Urpo and Blue Spirit (CC BY 4.0). Sources and changes in assets/weapons/pistol/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("Motion adapted from The 100STYLE Dataset by Ian Mason (CC BY 4.0) and Quaternius Universal Animation Library (CC0). See assets/survivor/anim/LICENSE.txt.",UITheme.TEXT,518))
@@ -162,7 +176,7 @@ func _build_credits() -> void:
 	v.add_child(UITheme.label("Environmental ambience (CC-BY 4.0)", 15, UITheme.ACCENT))
 	v.add_child(UITheme.wrapped("Deep Forest Wind Loop by Tera Mangala (Didier Poglio), from OpenGameArt. Audio by Tera Mangala (Didier Poglio) - https://store.teramangala.com", UITheme.TEXT, 540))
 	v.add_child(UITheme.wrapped("Full lists of sounds and textures are in the CREDITS files of assets/audio, assets/textures and assets/ui.", UITheme.DIM, 540))
-	v.add_child(UITheme.button("Close", func(): _credits.visible = false))
+	window.add_child(UITheme.button("Close", func(): _credits.visible = false))
 
 func _build_settings() -> void:
 	var win := _side_window("Settings")
@@ -174,17 +188,28 @@ func _build_settings() -> void:
 	_slider(v, "Mouse sensitivity", "mouse_sensitivity", 0.03, 0.4)
 	_slider(v, "Field of view", "fov", 65.0, 100.0)
 	_check(v, "Start in third person", "start_third_person")
-	var aiming := _tab(tabs, "Aim")
-	aiming.add_child(UITheme.wrapped("Hold aim in third person. Scroll up for sights or down for shoulder aim. Use the camera key to return to experimental first person.",UITheme.DIM,420))
-	for entry in Game.REMAPPABLE[0][1]:
-		var action: String = entry[0]
-		var button := UITheme.button("", _listen.bind(action))
-		aiming.add_child(button)
-		_bind_buttons[action] = [entry[1], button]
-	aiming.add_child(UITheme.button("Restore aim bindings", _reset_aim_keys))
-	aiming.visibility_changed.connect(_refresh_aim_keys)
-	_refresh_aim_keys()
-	_choice(v, "Helicopter controls", "aircraft_controls", [["Simple: WASD moves, Space/Ctrl climb", "simple"], ["Classic: collective, cyclic, pedals", "classic"]])
+	_check(v, "Toggle sprint while moving", "toggle_sprint")
+	_choice(v, "Helicopter controls", "aircraft_controls", [["Simple movement", "simple"], ["Classic cyclic", "classic"]])
+	var keys := _tab(tabs,"Bindings")
+	Flow.search(keys, "Find an action, group or key", "", _filter_keys)
+	_binding_status = UITheme.wrapped("Select an action to rebind. FIELD OS shortcuts live in tablet Settings.",UITheme.DIM)
+	keys.add_child(_binding_status)
+	for group in Game.REMAPPABLE:
+		var title := UITheme.label(group[0].to_upper(),16,UITheme.ACCENT)
+		keys.add_child(title)
+		for entry in group[1]:
+			var action: String = entry[0]
+			var row := HBoxContainer.new()
+			keys.add_child(row)
+			var button := UITheme.button("", _listen.bind(action))
+			button.size_flags_horizontal = SIZE_EXPAND_FILL
+			button.clip_text = true
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			row.add_child(button)
+			row.add_child(UITheme.button("Reset",_reset_key.bind(action)))
+			_bind_buttons[action] = [entry[1], button, title]
+	keys.visibility_changed.connect(_refresh_bindings)
+	_refresh_bindings()
 	var sound := _tab(tabs,"Audio")
 	_slider(sound, "Master volume", "master_volume", 0.0, 1.0)
 	_slider(sound, "Effects volume", "sfx_volume", 0.0, 1.0)
@@ -212,6 +237,8 @@ func _build_settings() -> void:
 	Game.settings_changed.connect(field.queue_redraw)
 	v.add_child(field)
 	var device := _tab(tabs,"Interface")
+	_slider(device,"Interface scale","ui_scale",0.85,1.05)
+	_slider(device,"Tablet magnification","tablet_zoom",1.0,1.30)
 	_check(device,"Reduced motion","ui_reduce_motion")
 	_check(device,"Device scanlines","ui_scanlines")
 	_check(device,"Display distortion","ui_distortion")
@@ -250,6 +277,7 @@ func _build_settings() -> void:
 	_check(v, "HD weapon models (experimental)", "hd_weapons")
 	# The full graphics page, shared with the pause menu, opens in place of this window.
 	var gfx := GraphicsPanel.new()
+	_graphics = gfx
 	gfx.visible = false
 	add_child(gfx)
 	gfx.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -267,6 +295,7 @@ func _build_settings() -> void:
 func _tab(tabs:TabContainer, title:String) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.name=title
+	sc.follow_focus=true
 	sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(sc)
 	var v := VBoxContainer.new()
@@ -275,37 +304,71 @@ func _tab(tabs:TabContainer, title:String) -> VBoxContainer:
 	sc.add_child(v)
 	return v
 
+func _filter_keys(query: String) -> void:
+	for row in _bind_buttons.values():
+		row[2].hide()
+	for id in _bind_buttons:
+		var row: Array = _bind_buttons[id]
+		var matches := Flow.matches(query, row[2].text+" "+row[0]+" "+Game.binding_label(id,true))
+		row[1].get_parent().visible = matches
+		if matches:
+			row[2].show()
+	_binding_status.text = "No matching controls." if not _bind_buttons.values().any(func(row): return row[1].get_parent().visible) else "Select an action to rebind. Escape cancels."
+
 func _listen(action: String) -> void:
-	_refresh_aim_keys()
+	_refresh_bindings()
 	_binding = action
-	_bind_buttons[action][1].text = "Press a key or mouse button  /  Esc cancels"
+	_bind_buttons[action][1].text = "Press a key or button  /  Esc cancels"
+
+func _cancel_confirmation() -> void:
+	_confirm_new = false
+	_new_btn.text = "New Game"
 
 func _input(event: InputEvent) -> void:
-	if _binding == "" or not event.is_pressed() or event.is_echo():
+	if not event.is_pressed() or event.is_echo():
+		return
+	if _binding == "":
+		if event.is_action_pressed("pause"):
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus is LineEdit:
+				focus.release_focus()
+			elif _graphics.visible:
+				_graphics.closed.emit()
+			else:
+				_cancel_confirmation()
+				_settings.hide()
+				_credits.hide()
+			get_viewport().set_input_as_handled()
 		return
 	var binding := Game.binding_of(event)
 	if binding == "":
 		return
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("pause"):
-		_refresh_aim_keys()
+		_refresh_bindings()
 		return
-	for action in InputMap.get_actions():
-		if action != _binding and not action.begins_with("ui_") and InputMap.event_is_action(event,action):
-			_bind_buttons[_binding][1].text = "Already bound to %s  /  Try again" % action
-			return
+	var conflict := Game.binding_conflict(_binding,event)
+	if conflict != "":
+		_bind_buttons[_binding][1].text = conflict + "  /  Retry"
+		return
 	Game.rebind(_binding,binding)
-	_refresh_aim_keys()
+	_refresh_bindings()
 
-func _reset_aim_keys() -> void:
-	for action in _bind_buttons:
-		Game.reset_bindings(action)
-	_refresh_aim_keys()
+func _reset_key(action: String) -> void:
+	for event in Game._default_events(action):
+		var why := Game.binding_conflict(action,event)
+		if why != "":
+			_bind_buttons[action][1].text = why
+			return
+	Game.reset_bindings(action)
+	_refresh_bindings()
 
-func _refresh_aim_keys() -> void:
+func _refresh_bindings() -> void:
 	_binding = ""
 	for action in _bind_buttons:
-		_bind_buttons[action][1].text = "%s    /    %s" % [_bind_buttons[action][0], Game.binding_label(action)]
+		var button: Button = _bind_buttons[action][1]
+		button.text = "%s    /    %s" % [_bind_buttons[action][0], Game.binding_label(action,true)]
+		button.tooltip_text = button.text
 
 func _check(parent: Control, text: String, key: String) -> void:
 	var c := CheckBox.new()
@@ -341,11 +404,19 @@ func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -
 	var s := HSlider.new()
 	s.min_value = lo
 	s.max_value = hi
-	s.step = (hi - lo) / 100.0
+	s.step = 0.05 if key in ["ui_scale","tablet_zoom"] else (hi - lo) / 100.0
 	s.value = float(Game.settings[key])
-	s.custom_minimum_size.x = 200
+	s.custom_minimum_size.x = 130
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.value_changed.connect(func(val): Game.set_setting(key, val))
 	h.add_child(s)
+	var reading := UITheme.label("",15,UITheme.ACCENT,HORIZONTAL_ALIGNMENT_RIGHT)
+	reading.custom_minimum_size.x = 60
+	h.add_child(reading)
+	var sync := func():
+		s.set_value_no_signal(Game.settings[key])
+		reading.text = "%.2f" % s.value if key == "mouse_sensitivity" else ("%d°" % s.value if key == "fov" else "%d%%" % roundi(s.value * 100))
+	Game.settings_changed.connect(sync)
+	sync.call()
 	parent.add_child(h)

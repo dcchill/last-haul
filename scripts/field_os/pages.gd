@@ -6,6 +6,8 @@ const Press := preload("res://scripts/ui/press.gd")
 const UI := preload("res://scripts/field_os/ui.gd")
 const Evidence := preload("res://scripts/lore/evidence.gd")
 const Reader := preload("res://scripts/field_os/evidence_reader.gd")
+const Flow := preload("res://scripts/ui/workflow.gd")
+const Manual := preload("res://scripts/field_os/manual.gd")
 var shell
 var host
 var svc
@@ -55,6 +57,8 @@ func activate() -> void:
 			head(right, "TRANSFER QUEUE")
 			tasks(right)
 		_: extra()
+	if right and right.get_parent() is ScrollContainer:
+		Flow.restore_scroll(right.get_parent(),mem.get("detail_scroll",0))
 	refresh_data()
 
 func deactivate() -> void:
@@ -68,6 +72,8 @@ func deactivate() -> void:
 	if map.get_parent() != host.shell.content:
 		map.reparent(host.shell.content, false)
 		map.hide()
+	if right and right.get_parent() is ScrollContainer:
+		mem.detail_scroll = right.get_parent().scroll_vertical
 	if left:
 		mem.scroll = left.get_parent().scroll_vertical
 
@@ -87,6 +93,8 @@ func body(c, s: String) -> Label:
 
 func choose(key: String, value) -> void:
 	mem[key] = value
+	if right and right.get_parent() is ScrollContainer:
+		right.get_parent().scroll_vertical = 0
 	shell.refresh()
 
 func change(key: String, value) -> void:
@@ -142,12 +150,12 @@ func _tile(b: Button, id: String, i: int) -> void:
 	var mid:=b.size.y*0.5
 	var pos:=Vector2(17,mid-23)
 	var shortcut:String = {"Inventory":"inventory","Navigation":"map","Medical":"field_medical","Operations":"field_operations"}.get(id,"")
-	var code := OS.get_keycode_string(int(prefs.keys.get(shortcut,shell.Store.BINDINGS.get(shortcut,0)))) if shortcut!="" else ""
+	var code := Game.key_hint(shortcut) if shortcut!="" else ""
 	if code!="":
 		b.draw_string(Design.MONO,Vector2(b.size.x-96,mid),code,HORIZONTAL_ALIGNMENT_RIGHT,80,19,UI.GOLD)
 	b.draw_string(Design.FACE,Vector2(87,mid),id,HORIZONTAL_ALIGNMENT_LEFT,-1,30,UI.TEXT)
 	var sub := "PINNED" if id in prefs.pins else "INSTALLED"
-	if id=="deCay" and not svc.computer():
+	if id=="deCay" and not DeCay.online(svc):
 		sub="LOCKED   /   BUNKER PC"
 	elif id=="Messages":
 		sub="%d UNREAD"%data.mail.filter(func(m):return m.unread).size()
@@ -251,8 +259,8 @@ func navigation() -> void:
 	edit.size_flags_horizontal = SIZE_EXPAND_FILL
 	edit.text_changed.connect(func(t): map.caption = t)
 	tools.add_child(edit)
-	UI.button(tools, "Roads", _layer.bind("roads"), map.roads)
-	UI.button(tools, "Notes", _layer.bind("notes"), map.notes)
+	UI.button(tools, "Roads " + ("+" if map.roads else "−"), _layer.bind("roads"), map.roads)
+	UI.button(tools, "Notes " + ("+" if map.notes else "−"), _layer.bind("notes"), map.notes)
 	UI.button(tools, "Heading up" if prefs.heading else "North up", _orient)
 	if ResourceLoader.exists("res://data/field_maps/"+svc.zone_id+"_aerial.res"):
 		UI.button(tools, "Relief" if map.satellite else "Aerial", _layer.bind("satellite"))
@@ -280,7 +288,9 @@ func navigation() -> void:
 	ledger.get_parent().get_parent().size_flags_horizontal = SIZE_FILL
 	head(ledger,"SURVEY  /  "+("DETAILED" if svc.chart.detail else "BASIC"))
 	body(ledger,raid.zone.display_name)
-	UI.button(ledger,"Fit map",_fit_map)
+	var layers := UI.row(ledger)
+	UI.button(layers,"Fit map",_fit_map)
+	UI.button(layers,"Buildings " + ("+" if map.buildings else "−"),_layer.bind("buildings"),map.buildings)
 	if Coop.phase == "active" and Coop.world:
 		head(ledger,"SQUAD")
 		for id in Coop.roster:
@@ -290,14 +300,28 @@ func navigation() -> void:
 			if not svc.chart.notes.is_empty():
 				Coop.world.share(svc.chart.notes.back()))
 	head(ledger,"EXTRACTION SITES")
-	if map._sites.is_empty():
+	if svc.zone_id == "woodlands":
+		body(ledger,"Exploration only. No extraction points are available.")
+	elif map._sites.any(func(site): return map.charted(site.id)):
+		body(ledger,"At a beacon, hold %s to signal. Remain in the zone until departure." % Game.key_hint("interact"))
+	else:
 		body(ledger,"No sites charted")
 	for site in map._sites:
-		if svc.zone_id=="whiteout" and site.id in ["cable_car","service_tunnel"] and not svc.observed.has(site.id):
+		if not map.charted(site.id):
 			continue
 		var b := UI.button(ledger,site.name,_center.bind(site.pos))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		live["exit:"+site.id] = UI.label(ledger,"",17,UI.DIM,true)
+	if not svc.chart.pois.is_empty():
+		head(ledger,"VISITED")
+		var known: Array = svc.chart.pois.keys()
+		known.sort()
+		for title in known:
+			if _known_position(title) == null:
+				body(ledger,title)
+				continue
+			var place := UI.button(ledger,title,_locate.bind(title))
+			place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head(ledger,"KEY")
 	body(ledger,"+   Personal pin\nLine   Saved route or sketch")
 	head(ledger,"FIELD NOTES")
@@ -316,6 +340,7 @@ func _fit_map() -> void:
 func _center(pos: Vector2) -> void:
 	map.floor_select("")
 	map.zoom = 3
+	map.pan = Vector2.ZERO
 	map.pan = map.size*0.5 - map.transform_map()*pos
 	map.queue_redraw()
 
@@ -356,6 +381,7 @@ func medical() -> void:
 	live.vitals = body(right, "")
 	live.resources = body(right, "")
 	live.resources.add_theme_color_override("font_color",UI.GREEN)
+	live.injuries = body(right,"")
 	head(right, "REGIONAL EXAM   /   SELECT ON FIGURE")
 	var region: String = mem.get("part","torso")
 	live.region = body(right, "")
@@ -365,6 +391,7 @@ func medical() -> void:
 		if compatible(region,item):
 			found = true
 			UI.button(right, ItemDB.display_name(item.id) + "    /    Apply", _treat.bind(region,item))
+			UI.label(right,ItemDraw.treatment(item),18,UI.DIM,true)
 	if not found:
 		body(right,"No indicated treatment carried for this region.")
 	UI.button(right,"Refresh exam",shell.refresh)
@@ -447,6 +474,11 @@ func helix() -> void:
 	live.assay = assay
 
 func extra() -> void:
+	if active=="deCay" and not (svc.providers.has("market") and svc.computer()):
+		var app = preload("res://scripts/decay/app.gd").new()
+		add_child(app)
+		app.open(self)
+		return
 	split(0.76 if active in ["Messages","Intelligence","Network"] else 0.95)
 	if active in ["Intelligence","Network"]:
 		var dept := "SECURITY" if active=="Network" else "RESEARCH"
@@ -473,24 +505,7 @@ func extra() -> void:
 		"Operations": operations()
 		"deCay":
 			left.get_parent().get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("30291b96"),UI.GOLD,26,20))
-			Art.add(left,"deCay",Color("90cebe"),278)
-			head(left,"BUNKER LAN   /   MARKETPLACE")
-			head(right,"ACCOUNT")
-			UI.label(right,UITheme.money(Profile.currency),50,UI.TEXT)
-			if not svc.computer():
-				body(left,"Access requires a completed personal computer and a connection to the bunker LAN.")
-			elif svc.providers.has("market"):
-				svc.providers.market.populate(left,right)
-			else:
-				body(left,"Bunker LAN connected. Marketplace offline.")
-			head(right,"TRANSACTIONS")
-			if data.sold.is_empty():
-				body(right,"No local receipts.")
-			else:
-				body(right,"%d completed exchanges" % data.sold.size())
-				for receipt in data.sold:
-					if data.files.has(receipt):
-						body(right,data.files[receipt].title)
+			svc.providers.market.populate(left,right)
 
 func hardware() -> void:
 	head(left,"EXPANSION BAYS")
@@ -509,10 +524,10 @@ func hardware() -> void:
 	head(right,"APPLICATION REGISTRY")
 	for id in prefs.apps:
 		var status := "Installed"
-		if id == "deCay" and not svc.computer():
+		if id == "deCay" and not DeCay.online(svc):
 			status = "Unavailable  /  PC"
-		if id == "deCay" and svc.computer() and not svc.providers.has("market"):
-			status = "Unavailable  /  Service offline"
+		if id == "deCay" and Profile.decay.is_empty():
+			status = "Install relay at PC"
 		body(right,id+"     ·     "+status)
 	if "Plan reader" not in data.licenses:
 		body(right,"Plan reader   /   Locked • Acquire terminal software")
@@ -637,31 +652,51 @@ func field_guide() -> void:
 func _input(event: InputEvent) -> void:
 	if active != "Field Guide" or not event is InputEventKey or not event.pressed:
 		return
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
 	var key: Key = event.keycode if event.keycode else event.physical_keycode
 	if key in [KEY_LEFT, KEY_RIGHT]:
 		if (key == KEY_RIGHT) != live.has("reader"):
 			choose("records", key == KEY_RIGHT)
-	elif live.has("reader"):
+			get_viewport().set_input_as_handled()
+	elif live.has("reader") and key in [KEY_UP,KEY_DOWN,KEY_PAGEUP,KEY_PAGEDOWN,KEY_HOME,KEY_END,KEY_PLUS,KEY_EQUAL,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT,KEY_ENTER,KEY_KP_ENTER]:
 		live.reader.key(key, event.echo)
+		get_viewport().set_input_as_handled()
 
 func guide() -> void:
-	var entries: Dictionary = data.guide
 	for s in player.loadout.all_stacks_flat():
 		var d: Dictionary = s.def()
 		if d.has("desc"):
-			entries["Equipment / "+ItemDB.display_name(s.id)] = d.desc
+			data.guide["Equipment / "+ItemDB.display_name(s.id)] = d.desc
 	for id in Profile.discoveries:
 		var r: Dictionary = RecordNote.RECORDS.get(id,{})
 		if r.get("unlock","") != "":
-			entries["Research / "+r.title] = r.unlock
+			data.guide["Research / "+r.title] = r.unlock
+	var entries: Dictionary = data.guide.duplicate()
+	entries.merge(Manual.entries(),true)
 	head(left,"FIELD GUIDE   /   %d ENTRIES" % entries.size())
+	var buttons := {}
+	var empty := UI.label(left,"No matching records",20,UI.DIM)
+	var filter := func(t: String):
+		mem.query = t
+		var found := 0
+		for key in buttons:
+			buttons[key].visible = Flow.matches(t,key+" "+str(entries[key]))
+			found += int(buttons[key].visible)
+		empty.visible = found == 0
+	Flow.search(left,"Search titles and text",mem.get("query",""),filter)
 	var labels := entries.keys()
 	labels.sort()
+	labels = labels.filter(func(k): return k.begins_with("Manual / ")) + labels.filter(func(k): return not k.begins_with("Manual / "))
+	if not entries.has(mem.get("entry","")):
+		mem.entry = "Manual / Controls"
 	for key in labels:
 		var b := UI.button(left,key,choose.bind("entry",key),mem.get("entry")==key)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		buttons[key] = b
+	filter.call(mem.get("query",""))
 	if not labels.is_empty():
-		var key = mem.get("entry",labels[0])
+		var key = mem.entry
 		for stack in player.loadout.all_stacks_flat():
 			if key=="Equipment / "+ItemDB.display_name(stack.id):
 				var icon:=ItemIcons.rect(stack.id,Vector2(250,209),stack)
@@ -716,7 +751,9 @@ func operations() -> void:
 		Press.summary(left,svc.zone_id,raid.zone.display_name,UI.GREEN,476)
 		live.time=UI.label(left,clock(),32,UI.GOLD,true)
 		body(left,"Containers searched   /   %d\nItems recovered   /   %d" % [raid.stats.containers_searched,raid.stats.items_found])
-		UI.button(left,"View extraction locations",shell.activate.bind("Navigation"))
+		if svc.zone_id == "woodlands":
+			body(left,"Exploration only. No extraction points are available.")
+		UI.button(left,"View chart" if svc.zone_id == "woodlands" else "View extraction locations",shell.activate.bind("Navigation"))
 	else:
 		Art.add(left,"Archive",UI.GREEN,224)
 		body(left,"Plan a deployment at the expedition desk.")
@@ -724,28 +761,39 @@ func operations() -> void:
 		head(left,section[0])
 		body(left,"\n".join(section[1]))
 	head(right,"ASSIGNMENTS")
+	var relay := not Profile.decay.is_empty() and not DeCay.underground()
+	if relay:
+		head(right,"deCay / Private relay")
+		body(right,"Deliver reliable trade to earn access to restricted listings.")
+		body(right,"Relay %d/3    Sales %d/5    Deliveries %d/3" % [Profile.decay.level,Profile.decay.rep,Profile.decay.get("delivered",0)])
+		UI.button(right,"Open deCay",shell.activate.bind("deCay"))
+	if not svc.providers.has("quests") and relay:
+		return
 	if not svc.providers.has("quests"):
 		UI.label(right,"00",82,UI.DIM)
 		body(right,"No assignments received.")
 		return
 	var assignments:Array=svc.providers.quests.visible_assignments()
-	if assignments.is_empty():
+	if assignments.is_empty() and not relay:
 		body(right,"No assignments received.")
 	for q in assignments:
 		if q.has("source"):
 			UI.label(right,String(q.source).to_upper(),19,Design.ICE,true)
 		head(right,("TRACKED   /   " if data.tracked == q.id else "") + q.state+"   /   "+q.title)
-		body(right,q.description)
+		if q.get("description","") != "":
+			body(right,q.description)
+		if svc.chart.pois.has(q.get("location","")):
+			body(right,"Known location · " + q.location)
 		for objective in q.objectives:
-			var objective_line := body(right,("Optional   /   " if objective.get("optional",false) else "")+objective.progress)
+			var objective_line := body(right,("Optional   /   " if objective.get("optional",false) else "")+str(objective.progress))
 			objective_line.add_theme_stylebox_override("normal",UITheme.surface(Color(UI.GREEN,0.07),UI.GREEN,10,6,3))
 		if q.has("rewards") and q.rewards is Array:
 			for reward in q.rewards:
 				if reward is String:
 					body(right,reward)
-		for action in q.actions:
-			UI.button(right,action.capitalize(),_quest.bind(q.id,action))
-		if raid and svc.chart.pois.has(q.get("location","")):
+		for action in q.get("actions",[]):
+			UI.button(right,"Stop tracking" if action == "track" and data.tracked == q.id else action.capitalize(),_quest.bind(q.id,action))
+		if raid and _known_position(q.get("location","")) != null:
 			UI.button(right,"View location",_locate.bind(q.location))
 
 func _quest(id: String, action: String) -> void:
@@ -757,20 +805,28 @@ func _quest(id: String, action: String) -> void:
 	else:
 		svc.notify("Connection required")
 
-func _locate(title: String) -> void:
-	shell.activate("Navigation")
+func _known_position(title: String) -> Variant:
+	if not raid or not svc.chart.pois.has(title):
+		return null
 	for poi in raid.zone.map_data.pois:
 		if poi.name == title:
-			map.pan = Vector2.ZERO
-			map.pan = map.size*0.5 - map.transform_map()*poi.pos
-			return
+			return poi.pos
 	for building in raid.zone.map_data.buildings:
 		if building.name == title:
-			_center(building.rect.get_center())
-			return
+			return building.rect.get_center()
+	return null
+
+func _locate(title: String) -> void:
+	var pos = _known_position(title)
+	if pos == null:
+		return
+	if active != "Navigation":
+		shell.activate("Navigation")
+	_center(pos)
 
 func network() -> void:
 	head(left,"LOCAL NETWORKS")
+	body(left,"Outside link available" if svc.online() else "Local access only" if svc.station else "Offline")
 	for node in svc.nearby:
 		UI.button(left,node.station_id+"    /    "+node.sector,_select_station.bind(node.station_id),node==svc.station)
 	for node in get_tree().get_nodes_in_group("field_stations"):
@@ -897,6 +953,12 @@ func refresh_data() -> void:
 		var s := LimbInjuries.sev(Profile.injuries,region)
 		var state: String = ["Minor","Injured","Severe"][LimbInjuries.band(s)] if s>0 else "Clear"
 		live.region.text = LimbInjuries.LABEL[region]+"     /     "+state
+		var wounds := []
+		for part in PARTS:
+			var severity := LimbInjuries.sev(Profile.injuries,part)
+			if severity > 0:
+				wounds.append("%s · %s" % [LimbInjuries.LABEL[part],["Minor","Injured","Severe"][LimbInjuries.band(severity)]])
+		live.injuries.text = "\n".join(wounds) if not wounds.is_empty() else "No regional injuries"
 		live.diagram.queue_redraw()
 		var pulse := 70 + roundi((1-player.stamina/maxf(1,player.max_stamina))*65) + (18 if player.condition.bleeding else 0)
 		var symptoms := []
@@ -906,10 +968,16 @@ func refresh_data() -> void:
 			symptoms.append("Drowsy")
 		if player.condition.contaminated:
 			symptoms.append("Contaminated")
-		live.resources.text="Energy %d%%    /    Hydration %d%%" % [Profile.energy,Profile.hydration]
+		if player.exhausted:
+			symptoms.append("Exhausted")
+		if Infection.is_critical(Profile.infection):
+			symptoms.append("HELIX unstable")
+		live.resources.text="Energy %d%%%s   /   Hydration %d%%%s" % [Profile.energy," · hungry" if Profile.energy < 35 else "",Profile.hydration," · thirsty" if Profile.hydration < 35 else ""]
+		live.resources.add_theme_color_override("font_color",UI.GOLD if minf(Profile.energy,Profile.hydration) < 35 else UI.GREEN)
+		live.resources.text += "\nThermal state · %s   /   HELIX %d%%" % [player.thermal.body.condition().name,Infection.level(Profile.infection)]
 		var reading := "%.1f °C" % player.thermal.body.core_c
 		if svc.zone_id=="whiteout" and player.loadout.count_item("wo_probe")==0:
-			reading = str(player.thermal.body.condition().name)
+			reading = "No probe"
 		live.vitals.text = "~%d bpm     /     %s     /     %s\n%s" % [pulse,reading,EcgMonitor.WORD[EcgMonitor.current(player)],"    ".join(symptoms)]
 	for key in live:
 		if key.begins_with("adaptation:"):

@@ -1,113 +1,172 @@
-"""Register the marked GeoWorld sheet and crop the original GeoWorld input data."""
-import gzip
+"""Acquire, compare and pin civilian 3DEP windows using GeoWorld's DEM interface.
+
+Run once with --acquire to refresh the external cache. Normal map builds use
+only the committed, ungraded float grid. East is +X, south +Z, metres throughout.
+"""
+import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
+import shutil
 import sys
+from urllib.request import urlopen
 
 import numpy as np
-import osmium
+from PIL import Image, ImageDraw
 from pyproj import Transformer
+import rasterio
 import shapely as shp
+from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parents[3]
 GEO = ROOT / "tools/geo"
-CACHE = GEO / "cache/badlands"
 sys.path.insert(0, str(GEO))
-from geoworld import dem, osm
+from geoworld import dem
 
-# Three place markers on the 2224 x 1354 north-up reference. X is east, Z south.
-METRES_PER_PIXEL = 8.558
-ANCHOR = np.array([1360, 600])
-CENTRE = np.array([77742.5, 82392.5]) + ANCHOR * METRES_PER_PIXEL
-EAST, NORTH = 588927.2440520261 + CENTRE[0], 4099143.906318583 - CENTRE[1]
-PLAY_PX = [
-    (880,592),(898,559),(969,504),(1058,436),(1163,362),(1234,311),(1278,295),
-    (1322,296),(1408,312),(1474,304),(1556,291),(1602,297),(1647,315),(1682,370),
-    (1730,426),(1810,518),(1847,588),(1847,644),(1818,705),(1755,759),(1675,819),
-    (1587,892),(1550,909),(1504,908),(1406,880),(1325,854),(1289,834),(1261,800),
-    (1250,740),(1184,757),(1131,796),(1085,807),(985,806),(921,785),(898,759),(884,699)]
-SKY_PX = [
-    (727,695),(754,551),(778,462),(844,400),(973,320),(1070,257),(1198,195),
-    (1311,153),(1390,80),(1450,53),(1455,0),(2090,0),(2160,90),(2224,200),
-    (2224,1354),(1905,1354),(1720,1314),(1565,1300),(1369,1279),(1310,1210),
-    (1224,1174),(1129,1120),(1014,1069),(924,1037),(868,966),(790,905),(741,839)]
-PLAY = shp.Polygon((PLAY_PX - ANCHOR) * METRES_PER_PIXEL)
-SKY = shp.Polygon((SKY_PX - ANCHOR) * METRES_PER_PIXEL)
-assert SKY.contains(PLAY)
-PBF = CACHE / "basin.osm.pbf"
-VECTORS = CACHE / "ellis.jsonl.gz"
+CACHE = GEO / "cache/badlands"
+RAW = GEO / "cache/high_desert"
 SOURCE = Path(__file__).with_name("source")
-DEMS = ["USGS_13_n37w116_20201210.tif", "USGS_13_n37w115_20050401.tif"]
+REPORT = ROOT / "Documentation/Badlands/geo"
+WINDOWS = {
+    "Owens Valley": (405000,4053400,["n37w119","n37w118"]),
+    "Rainbow Basin": (493248,3874376,["n36w118","n35w118"]),
+    "Anza Borrego": (563372,3674774,["n34w117"]),
+}
+SELECTED = "Owens Valley"
+EAST, NORTH, TILES = WINDOWS[SELECTED]
+STEP, HALF = 8, 6000
+GRID = SOURCE/"owens.npz"
+SKY = shp.box(-HALF,-HALF,HALF,HALF)
+# Outward jogs follow the piedmont and keep the runway ends unobstructed.
+PLAY = shp.Polygon([
+    (-1980,-1390),(-1810,-1820),(-1460,-1990),(-940,-2050),(-440,-2010),
+    (-80,-2050),(380,-2110),(840,-2070),(1310,-2000),(1700,-1920),
+    (1950,-1660),(2050,-1080),(2020,-590),(2110,40),(2060,740),
+    (1970,1280),(1790,1780),(1400,1980),(890,2060),(300,2110),
+    (-460,2050),(-970,2080),(-1520,1970),(-1850,1730),(-2020,1250),
+    (-2100,670),(-2010,130),(-2080,-540)])
+assert SKY.contains(PLAY.buffer(250))
 
 
-def elevation(directory, x0, z0, x1, z1, step):
-    paths = [directory / f for f in DEMS]
+def acquire(tile, download, previous):
+    name = f"USGS_13_{tile}.tif"
+    url = f"https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/{tile}/{name}"
+    path = RAW/name
+    if download and not path.exists():
+        with urlopen(url, timeout=180) as response, path.with_suffix(".part").open("wb") as out:
+            shutil.copyfileobj(response, out, 1 << 20)
+        path.with_suffix(".part").replace(path)
+    info = dem.inspect_dem(path)
+    sha = dem.sha256_file(path)
+    if tile in previous and previous[tile]["sha256"] != sha:
+        raise ValueError(f"USGS tile {tile} changed. Review new edition before replacing the survey.")
+    info.pop("path")
+    info.pop("crs_wkt")
+    return dict(info, sha256=sha, url=url, retrieved_utc=previous.get(tile, {}).get(
+        "retrieved_utc", datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()))
+
+
+def sample(name):
+    east,north,tiles = WINDOWS[name]
+    paths = [RAW/f"USGS_13_{t}.tif" for t in tiles]
     crs = dem.inspect_many(paths)["work_crs"]
     assert crs.to_epsg() == 32611
-    # Pixel centres coincide with the Godot mesh vertices, including both endpoints.
-    d = step / 2
-    y = dem.resample_dem(paths, crs, (EAST+x0-d, NORTH-z1-d, EAST+x1+d, NORTH-z0+d),
-                         1+(x1-x0)//step, 1+(z1-z0)//step)
-    assert np.isfinite(y).all()
+    # 1501 vertex centres, 1500 intervals; expand by half a cell on both ends.
+    r = HALF+STEP/2
+    size = 2*HALF//STEP+1
+    y = dem.resample_dem(paths, crs, (east-r,north-r,east+r,north+r), size, size)
+    assert np.isfinite(y).all() and y.shape == (size,size)
     return y
 
 
-def crop(pbf):
-    # Retain area relations and closed taxiway loops. GeoWorld's general road
-    # exporter deliberately excludes aeroway, so read these from the same extract.
-    project = Transformer.from_crs(4326, 32611, always_xy=True)
-    def local(x, y):
-        e, n = project.transform(x, y)
-        return e - EAST, NORTH - n
-    x0,z0,x1,z1 = SKY.bounds
-    ll = shp.box(*Transformer.from_crs(32611,4326,always_xy=True).transform_bounds(
-        EAST+x0-60, NORTH-z1-60, EAST+x1+60, NORTH-z0+60))
-    shp.prepare(ll)
-    keys = ["highway","building","waterway","water","landuse","natural","amenity","aeroway"]
-    tags = set(keys + ["height","building:levels","intermittent","seasonal","tunnel","surface",
-                       "width","est_width","area","lanes","bridge","layer","basin"])
-    data = (osmium.FileProcessor(str(pbf)).with_locations().with_areas()
-            .with_filter(osmium.filter.KeyFilter(*keys)))
-    wkb = osmium.geom.WKBFactory()
-    region = SKY.buffer(40)
-    shp.prepare(region)
-    with gzip.open(VECTORS.with_suffix(".tmp"),"wt",encoding="utf8") as out:
-        for o in data:
-            if not (o.is_area() or o.is_way()):
-                continue
-            t = {tag.k:tag.v for tag in o.tags if tag.k in tags}
-            area = osm.polygon_like(t) or t.get("aeroway") in {"apron","hangar","helipad","terminal"}
-            try:
-                if o.is_area() and area:
-                    g = shp.from_wkb(wkb.create_multipolygon(o))
-                elif o.is_way() and not (o.is_closed() and area) and t.keys() & {"highway","waterway","aeroway"}:
-                    g = shp.from_wkb(wkb.create_linestring(o))
-                else:
-                    continue
-            except (osmium.InvalidLocationError, RuntimeError):
-                continue
-            if not ll.intersects(g):
-                continue
-            g = shp.transform(g, local, interleaved=False)
-            if not region.intersects(g):
-                continue
-            for piece in shp.get_parts(shp.make_valid(g).intersection(region)):
-                if piece.geom_type in ("LineString","Polygon"):
-                    out.write(json.dumps([t,shp.to_wkt(piece,rounding_precision=3)],separators=(",",":"))+"\n")
-    VECTORS.with_suffix(".tmp").replace(VECTORS)
+def runoff(y):
+    """Steepest downhill neighbour per cell, with diagonal distance correction.
+    Stop at local sinks. This is contributing area, not a permanent stream map.
+    """
+    h = ndi.gaussian_filter(y, 1)
+    padded = np.pad(h,1,mode="edge")
+    rows, cols = y.shape
+    drop = np.zeros_like(y)
+    offsets = np.zeros(y.shape, np.int32)
+    for i,j in ((0,1),(0,-1),(1,0),(-1,0),(-1,-1),(-1,1),(1,-1),(1,1)):
+        d = (h-padded[1+i:1+i+rows,1+j:1+j+cols]) / float(np.hypot(i,j))
+        offsets[d>drop] = i*cols+j
+        np.maximum(drop,d,out=drop)
+    count = np.ones(h.size, np.int32)
+    shift = offsets.ravel()
+    for k in np.argsort(h.ravel())[::-1]:
+        if shift[k]:
+            count[k+shift[k]] += count[k]
+    return count.reshape(h.shape)
 
 
-def features():
-    with gzip.open(VECTORS if VECTORS.exists() else SOURCE/VECTORS.name,"rt",encoding="utf8") as stream:
-        for row in stream:
-            t, geom = json.loads(row)
-            yield t, shp.from_wkt(geom)
+def controls(y):
+    # Cross-check GeoWorld's warp with independent inverse projection and
+    # bilinear interpolation in the raw NAD83 raster, not another grid lookup.
+    project = Transformer.from_crs(32611,4269,always_xy=True)
+    result = []
+    with rasterio.open(RAW/"USGS_13_n37w119.tif") as ds:
+        for x,z in [(-1760,-1360),(0,0),(1552,1440),(-960,1184),(1424,-1168)]:
+            col,row = (~ds.transform)*project.transform(EAST+x,NORTH-z)
+            c,r = int(col-.5),int(row-.5)
+            patch = ds.read(1,window=((r,r+2),(c,c+2)))
+            src = float(ndi.map_coordinates(patch,[[row-r-.5],[col-c-.5]],order=1)[0])
+            val = float(y[(HALF+z)//STEP,(HALF+x)//STEP])
+            assert abs(src-val)<1.0, (x,z,src,val)
+            result.append(dict(x=x,z=z,raw_m=src,grid_m=val,error_m=round(val-src,4)))
+    return result
+
+
+def compare():
+    RAW.mkdir(parents=True,exist_ok=True)
+    REPORT.mkdir(parents=True,exist_ok=True)
+    manifest = REPORT/"survey.json"
+    prior = json.loads(manifest.read_text())["sources"] if manifest.exists() else {}
+    sources = {t:acquire(t,args.acquire,prior) for _,_,tiles in WINDOWS.values() for t in tiles}
+    report = dict(source="USGS 3DEP seamless 1/3 arc second, public domain",
+                  horizontal="NAD83 degrees to EPSG:32611", vertical="NAVD88 metres",
+                  mesh="1501 x 1501 vertex centres, X east Z south, step 8 m",
+                  selected=SELECTED,sources=sources,windows={})
+    board = Image.new("RGB",(1600,1090),"#18252a")
+    draw = ImageDraw.Draw(board)
+    for j,title in enumerate(["Hillshade","Grade 0 to 30%","Elevation min to max","D8 contributing area","25 m contours"]):
+        draw.text((j*320+8,7),title,fill="#ffdfa2",font_size=17)
+    for i,(name,(e,n,tiles)) in enumerate(WINDOWS.items()):
+        y = sample(name)
+        dz,dx = np.gradient(y,STEP)
+        grade = np.hypot(dx,dz)
+        flow = runoff(y)
+        core = np.s_[500:1001,500:1001]
+        flat = float((grade[core]<.03).mean())
+        area, _ = ndi.label(grade[core]<.03)
+        stats = dict(tiles=tiles,origin=[e,n],extent=[e-HALF,n-HALF,e+HALF,n+HALF],
+                     min_m=float(y.min()),max_m=float(y.max()),flat_percent=round(flat*100,2),
+                     largest_flat_km2=round(float(np.bincount(area.ravel())[1:].max())*STEP**2/1e6,3),
+                     p90_grade=round(float(np.percentile(grade[core],90)),4),nodata_cells=0)
+        report["windows"][name] = stats
+        print(name,stats,flush=True)
+        top = i*351+34
+        draw.text((9,top), f"{name}    /    {int(y.min())} to {int(y.max())} m    /    {flat:.1%} below 3% grade in central square    /    north up",fill="white",font_size=16)
+        relief = .5+(dx+dz)*1.55
+        for j,v in enumerate([relief,grade/.3,(y-y.min())/np.ptp(y),np.log1p(flow)/7,
+                              (y%25<np.minimum(grade*STEP,5)).astype(float)]):
+            values = np.clip(v,0,1)[...,None]
+            rgb = np.array([38,47,56])+values*np.array([199,166,112])
+            panel = Image.fromarray(rgb.astype("u1")).resize((316,316),Image.Resampling.LANCZOS)
+            ImageDraw.Draw(panel).rectangle((105,105,211,211),outline="#7ce5d4")
+            board.paste(panel,(j*320+2,top+24))
+        if name == SELECTED:
+            report["controls"] = controls(y)
+            np.savez_compressed(GRID,elevation=y,flow=flow,origin=[e,n],step=STEP)
+    board.save(REPORT/"windows.jpg",quality=93)
+    for tile,info in sources.items():
+        assert dem.sha256_file(RAW/info["name"]) == info["sha256"]
+    report["grid_sha256"] = dem.sha256_file(GRID)
+    manifest.write_text(json.dumps(report,indent=2)+"\n")
 
 
 if __name__ == "__main__":
-    from collections import Counter
-    print("play / total km²", PLAY.area/1e6, SKY.area/1e6, flush=True)
-    crop(Path(sys.argv[1]) if len(sys.argv)>1 else PBF)
-    for region in [PLAY, SKY]:
-        for key in ["aeroway","building","highway","waterway","water","basin"]:
-            print(key,Counter(t[key] for t,g in features() if key in t and region.intersects(g)).most_common(18))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--acquire",action="store_true",help="download missing USGS GeoTIFFs")
+    args = parser.parse_args()
+    compare()

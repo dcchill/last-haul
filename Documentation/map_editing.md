@@ -1,5 +1,7 @@
 # Editing the Outbreak Perimeter map
 
+Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 The map is a set of Godot scenes. Edit them, save, and the next raid uses them. Navigation is rebaked on load.
 
 ## Where things are

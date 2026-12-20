@@ -55,7 +55,11 @@ func test_badlands_cargo() -> void:
 		var before := world.containers.size()
 		var xf := Transform3D(Basis(Vector3.UP, -deg_to_rad(row[8])), Vector3(row[2], row[3], row[4]))
 		Sites.Badlands.place(world, world, district, row[1], xf, plan.rooms[index], first)
-		t.eq(world.containers.size()-before, 2 if first else 1, row[1]+" supply count")
+		var household: bool = row[1] in ["Cottage","Home","Duplex","Trailer"]
+		t.eq(world.containers.size()-before, (5 if household else 1)+int(first), row[1]+" supply count")
+		if household:
+			for n in 5:
+				t.check(world.containers[before+n].has_meta("fixture"),"house supplies resolve to fittings")
 		t.check(ItemDB.loot_tables.has(world.containers[before].table_id), row[1]+" supplies")
 		if first and Sites.Badlands.CARGO.has(district):
 			var id: String = Sites.Badlands.CARGO[district]

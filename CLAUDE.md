@@ -1,5 +1,7 @@
 > **Visual authority** · [Grounded survival realism](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) applies to all future work. Start with the [approved Woodlands captures](Documentation/Woodlands/README.md). Previous Eden, low-poly and retro briefs are historical. Preserve unrelated content and gameplay.
 
+Apply the mandatory [architecture and environmental loot standard](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 > Use the **revised [Station 07 captures](Documentation/Woodlands/station07/README.md)** as the detail standard for buildings, interiors, furniture, equipment and props. Open the closest revised view before modelling or writing a generator or asset prompt. Specify how the object is built, what gets handled, where wear collects and what the player sees up close. Adapt those details to the local setting. Check the result in Godot from the approach and the nearest playable view.
 
 > **Model the actual shape.** Use boxes for blockouts and genuinely rectangular parts. For curved forms, build continuous surfaces with the taper, thickness and changing contours of the real object. See the bathtub and sinks in [kinds_home.py](tools/props/blender/kinds_home.py) for worked examples. Check the silhouette and openings without textures. If the object still reads as stacked boxes, revise the geometry before adding finishes or generating variants.

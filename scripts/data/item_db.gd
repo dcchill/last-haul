@@ -39,6 +39,7 @@ func _ready() -> void:
 
 func load_data() -> void:
 	items = _read_json(ITEMS_PATH).get("items", {})
+	items.merge(_read_json("res://data/armory.json").get("items", {}))
 	loot_tables = _read_json(LOOT_PATH).get("tables", {})
 	for path in ["res://data/whiteout_items.json", "res://data/badlands_items.json"]:
 		var regional := _read_json(path)

@@ -35,11 +35,46 @@ func test_loose_art_merge_preserves_lod_indices() -> void:
 	WeaponModels._merged.erase("test_lod_merge")
 	root.free()
 
-const GUNS := ["rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
+const GUNS := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_l115a3", "rifle_m200", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9",
+	"rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
 	"rifle_rem700", "rifle_parallax", "shotgun_farmhand", "pistol_p9"]
 
 ## The brief's balance catalog, typed here independently of the generator.
 const BRIEF := {
+	"mag_ghm9": {},
+	"ghm9_can": {"ns": -42, "erg": -3, "heat": 10},
+	"mag_slr": {},
+	"mag_as_val": {},
+	"mag_vss": {},
+	"mag_m200": {},
+	"mag_l115a3": {},
+	"mag_m249": {},
+	"m249_optic": {"erg": -6},
+	"m249_grip": {"vr": -8},
+	"m249_legs": {"erg": -5},
+	"mag_m249_para": {},
+	"m249_para_optic": {"erg": -6},
+	"m249_para_grip": {"vr": -8},
+	"m249_para_legs": {"erg": -5},
+	"mag_fmg9": {},
+	"mag_qbz191": {},
+	"mag_qbz97": {},
+	"slr_can": {"ns": -40, "erg": -5, "heat": 12},
+	"m249_can": {"ns": -40, "erg": -5, "heat": 12},
+	"m249_para_can": {"ns": -40, "erg": -5, "heat": 12},
+	"l115a3_can": {"ns": -40, "erg": -5, "heat": 12},
+	"vss_scope": {"erg": -7},
+	"m200_scope": {"erg": -7},
+	"m200_bipod": {"erg": -5},
+	"l115a3_scope": {"erg": -7},
+	"l115a3_bipod": {},
+	"fmg_handle": {},
+	"slr_angled": {"vr": -6, "erg": 3},
+	"slr_light": {"erg": -2},
+	"vzor4": {"erg": -1},
+	"pmag_black": {},
+	"pmag_white": {},
+	"pmag_yellow": {},
 	"holo_compact": {"erg": -1},
 	"magnifier_3x": {"erg": -4},
 	"magnifier_compact": {"erg": -4},
@@ -363,7 +398,7 @@ func test_magnifier_pair() -> void:
 		"mount": {"id": "part_ak_side_mount"}, "optic": {"id": "part_magnifier_3x", "fir": true}}})
 	t.check(legacy.parts.magnifier.found_in_raid and legacy.parts.optic.id == "part_red_dot_micro", "legacy pair")
 	for dot in ["red_dot_micro", "holo_compact", "reflex_open"]:
-		var s := _gun("rifle_ak47", ["ak_side_mount"])
+		var s := _gun("rifle_ak47", ["ak_railed_cover"])
 		t.check(_fit(s, "magnifier_3x", g) != "", "no standalone magnifier")
 		t.eq(_fit(s, dot, g), "", "base sight")
 		t.check("magnifier" in WeaponParts.slots(s), "magnifier slot opens")
@@ -372,7 +407,7 @@ func test_magnifier_pair() -> void:
 		t.eq(s.parts.optic.id, "part_" + dot, "keeps original optic")
 		t.eq(WeaponParts.zoom_range(s), Vector2(3, 3), "fixed zoom")
 		var m := WeaponModels.build_stack(s)
-		t.check(m.has_node("Part_magnifier/ScopeLens") and m.get_node("Part_magnifier").position.z < m.get_node("Optic").position.z, "separate forward visual")
+		t.check(m.has_node("Part_magnifier/ScopeLens") and m.get_node("Part_magnifier").position.z > m.get_node("Optic").position.z, "magnifier sits on the eye side")
 		var pw := PlayerWeapons.new()
 		pw.stack = s
 		pw.model = m
@@ -389,6 +424,32 @@ func test_magnifier_pair() -> void:
 		t.eq(_fit(s, "magnifier_3x", g), "", "restore pair")
 		t.eq(WeaponParts.remove(s, "optic", [g]), "", "remove both")
 		t.check(not s.parts.has("magnifier") and not "magnifier" in WeaponParts.slots(s), "no orphan")
+
+func test_angled_grip_direction() -> void:
+	# The lower tips sit behind the rail centre (+Z) except on the JRC3,
+	# whose long rail extends behind its forward-mounted handle.
+	for id in ["grip_angled", "grip_skeleton", "afg_futuristic", "afg_gwh",
+			"afg_hera", "afg_jrc3", "afg_keymod"]:
+		var part := WeaponParts.part_of(_part(id))
+		var loose := WeaponModels.build_part(part["set"], part.model)
+		var mesh := loose.get_child(0) as MeshInstance3D
+		var bottom := mesh.get_aabb().position.y
+		var tip: Array[float] = []
+		var body: Array[float] = []
+		for v: Vector3 in mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if v.y < bottom + 0.006:
+				tip.append(v.z)
+			if v.y < bottom * 0.4:
+				body.append(v.z)
+		var direction := -1.0 if id == "afg_jrc3" else 1.0
+		t.check((tip.min() + tip.max()) * 0.5 * direction > 0.01, id + " faces the correct way")
+		var model := WeaponModels.build_stack(_with("rifle_mcx", "part_" + id))
+		var mount: Dictionary = model.get_meta("grip_mounts").under
+		var contact: Vector3 = mount.GripL.origin - mount.frame.origin
+		t.check(absf(contact.z - (body.min() + body.max()) * 0.5) < 0.001,
+				id + " support hand follows the angled body")
+		model.free()
+		loose.free()
 
 ## Every part on every gun that takes it, checked to sit against the weapon and not float off it.
 func test_every_part_sits_on_its_gun() -> void:
@@ -724,6 +785,27 @@ func test_installing_in_a_raid_can_be_interrupted() -> void:
 	r.queue_free()
 	await t.get_tree().process_frame
 
+func test_rail_move_in_raid() -> void:
+	var s := _gun("rifle_mcx",["holo_compact"])
+	var r: Raid = await _deploy(s)
+	var panel := WeaponModPanel.new()
+	panel.setup(s,r.player.loadout,null,r.player)
+	t.add_child(panel)
+	panel._select("optic")
+	panel._rail.step(1)
+	t.check(panel._pending.is_valid() and s.rail_positions.is_empty(),"rail move takes time")
+	panel._on_hurt(1,Vector3.ZERO,null)
+	panel._process(10)
+	t.check(s.rail_positions.is_empty(),"hurt cancels the step")
+	panel._rail.step(1)
+	panel._process(10)
+	t.eq(s.rail_positions.get("optic"),["top",1],"one move after countdown")
+	var visual := preload("res://scripts/coop/survivor_pose.gd").visible_gear(r.player)
+	t.eq(visual.get("rail_positions"),s.rail_positions,"public replica receives discrete positions")
+	panel.queue_free()
+	r.queue_free()
+	await t.get_tree().process_frame
+
 func test_a_version_6_save_loads_with_its_guns_whole() -> void:
 	Profile.new_profile()
 	var d: Dictionary = JSON.parse_string(JSON.stringify(Profile.to_dict()))
@@ -755,3 +837,159 @@ func test_balance_builds_fit_and_trade_off() -> void:
 		for a in gains:
 			var all: bool = gains.keys().all(func(b): return b == a or Balance.dominates(gains[a], gains[b]))
 			t.check(not all, "%s: the %s build does not beat every other" % [gun, a])
+
+func test_armory_builds_and_magazines() -> void:
+	var stock := Trading.stock("ArmsDealer")
+	var accessories := Trading.stock("Gunsmith")
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/armory.json")).items
+	for id in catalog:
+		var entry := ItemDB.get_def(id)
+		t.check(id in (accessories if entry.has("part") else stock), id + " has a vendor")
+		t.check(ItemIcons.small(id) != null and ItemIcons.large(id) != null, id + " has both icons")
+		if not entry.has("weapon"):
+			continue
+		var gun := ItemStack.create(id)
+		var w := WeaponParts.effective(gun)
+		var ammo := ItemDB.ammo(gun.ammo_type)
+		t.eq(ammo.caliber, w.caliber, id + " has matching ammunition")
+		t.check(is_equal_approx(float(ammo.damage) * WeaponParts.damage_scale(w), w.damage), id + " uses its own damage")
+		t.eq(ItemDB.buy_price(id), gun.total_value(), id + " is priced complete")
+		for slot in gun.parts:
+			t.eq(WeaponParts.refusal(gun, gun.parts[slot]), "", id + " factory " + slot)
+		var saved := ItemStack.from_dict(JSON.parse_string(JSON.stringify(gun.to_dict())))
+		t.eq(WeaponParts.signature(saved), WeaponParts.signature(gun), id + " saves all modules")
+		var model := WeaponModels.build_stack(saved)
+		t.eq(model.get_node("Mag").get_child_count(), 1, id + " has one moving magazine")
+		model.free()
+		var bag := InvGrid.new(8, 8)
+		var mag: ItemStack = gun.parts.magazine
+		gun.rounds = 1
+		t.check(WeaponParts.remove(gun, "magazine", [bag]) != "", id + " cannot discard loaded rounds")
+		t.check(gun.rounds == 1 and gun.parts.magazine == mag, id + " refused swap is atomic")
+		gun.rounds = 0
+		t.eq(WeaponParts.remove(gun, "magazine", [bag]), "", id + " unload and detach")
+		t.check(WeaponParts.needs_magazine(gun) and bag.contains(mag), id + " requires refitting")
+		model = WeaponModels.build_stack(gun)
+		t.eq(model.get_node("Mag").get_child_count(), 0, id + " no baked-in duplicate")
+		model.free()
+		t.eq(WeaponParts.fit(gun, mag, [bag]), "", id + " refit")
+		t.eq(WeaponParts.signature(gun), WeaponParts.signature(saved), id + " restored")
+	var vss := ItemStack.create("rifle_vss")
+	var bag := InvGrid.new(8, 8)
+	t.eq(_fit(vss, "mag_as_val", bag), "", "shared 9x39 magazine")
+	t.eq(int(WeaponParts.effective(vss).mag), 20, "larger magazine sets capacity")
+	t.check(_fit(vss, "mag_qbz191", bag) != "", "reject unrelated rifle magazines")
+	t.check(_fit(vss, "suppressor", bag) != "", "integral suppressor cannot be stacked")
+	t.check(_fit(vss, "vzor4", bag) != "", "dedicated VSS mount has no top rail")
+	var rail_gun := ItemStack.create("smg_ghm9")
+	t.eq(_fit(rail_gun, "magnifier_3x", bag), "", "magnifier behind new dot")
+
+const Rails := WeaponParts.Rails
+
+func test_rail_catalog() -> void:
+	preload("res://tools/weapons/attachments/rail_audit.gd").run(t,OS.get_environment("LH_RAIL_REPORT"))
+
+func test_rail_travel() -> void:
+	for s in [_gun("rifle_mcx",["holo_compact","laser_light","grip_vertical"]),
+			_gun("rifle_ak47",["ak_railed_cover","ak_handguard_long","holo_compact","laser_light","grip_vertical"])]:
+		var stats := WeaponParts.effective(s)
+		var original := WeaponParts.signature(s)
+		var before := WeaponModels.build_stack(s)
+		for slot in ["optic","side","under"]:
+			var rows := Rails.choices(s,slot)
+			t.check(rows.size()>1,"several stops on "+slot)
+			var old := WeaponParts.signature(s)
+			t.eq(Rails.move(s,slot,rows.back().key,old),"","move "+slot)
+			t.check(Rails.move(s,slot,rows.front().key,old)!="","stale move refused")
+			t.check(Rails.move(s,slot,["top",999],WeaponParts.signature(s))!="","no invalid stop")
+		var after := WeaponModels.build_stack(s)
+		t.check(before.get_node("Sight").position.z > after.get_node("Sight").position.z,"sight travels forward")
+		t.check(before.get_node("GripL").position.z > after.get_node("GripL").position.z,"hand follows grip")
+		for key in ["Laser","Light"]:
+			t.check(before.get_node(key).position.x < -0.03 and after.get_node(key).position.x > 0.03,key+" follows the outward face")
+		t.check(original!=WeaponParts.signature(s) and stats==WeaponParts.effective(s),"visual change only")
+		var json = JSON.parse_string(JSON.stringify(s.to_dict()))
+		var copy := ItemStack.from_dict(json)
+		t.eq(WeaponParts.signature(copy),WeaponParts.signature(s),"save round trip")
+		var manifest := preload("res://scripts/coop/manifest.gd")
+		t.check(manifest.item(json,0),"co-op accepts rail keys")
+		json.rail_positions.optic = ["right",1]
+		t.check(not manifest.item(json,0),"co-op rejects a fabricated face")
+		before.free()
+		after.free()
+
+func test_rail_clearance_and_migration() -> void:
+	var s := _gun("rifle_mcx",["holo_compact","rail_covers"])
+	var scoped := _gun("rifle_mcx",["scope_1_8x","rail_covers"])
+	var layout := Rails.resolve(scoped.id,scoped.parts,scoped.rail_positions)
+	t.check(layout.missing.is_empty() and not Rails.conflicts(layout.seats.optic,layout.seats.cover),"use both ends of a shared rail")
+	var pistol := _gun("pistol_p9",["weapon_light"])
+	var lamp := WeaponModels.build_stack(pistol)
+	t.check(absf(lamp.get_node("Light").position.x)<0.001 and lamp.get_node("Light").position.y < -0.04,"pistol lamp faces down from the frame")
+	lamp.free()
+	var rows := Rails.choices(s,"optic")
+	t.check(rows.back().blocked,"cover blocks forward stops")
+	t.check(Rails.move(s,"optic",rows.back().key,WeaponParts.signature(s))!="","cannot overlap the cover")
+	for id in ["rifle_slr","rifle_qbz191"]:
+		var cover := _gun(id,["rail_covers"])
+		var model := WeaponModels.build_stack(cover)
+		var frame: Transform3D = model.get_meta("grip_mounts").cover.frame
+		t.check(frame.origin.y>0.025 and frame.origin.z< -0.18,"cover clears receiver "+id)
+		model.free()
+	var ak := _gun("rifle_ak47",["ak_handguard_long","afg_hera"])
+	var tiny := InvGrid.new(2,1)
+	var small := _part("ak_handguard_short")
+	tiny.add_auto(small)
+	t.check(WeaponParts.fit(ak,small,[tiny])!="" and ak.parts.has("under"),"shorter rail swap is atomic")
+	Profile.new_profile()
+	var legacy := ItemStack.create("rifle_as_val")
+	legacy.parts.optic = _part("holo_compact")
+	legacy.parts.optic.finish = "tan"
+	legacy.parts.optic.found_in_raid = true
+	Profile.stash = InvGrid.new(Profile.STASH_W,Profile.STASH_H)
+	Profile.stash.add_auto(legacy)
+	while Profile.stash.add_auto(ItemStack.create("med_bandage")):
+		pass
+	var save := Profile.to_dict()
+	save.version = 10
+	Profile.from_dict(save)
+	t.eq(Profile.flags.get("rail_returns",[]).size(),1,"full stash queues the displaced optic")
+	Profile.from_dict(Profile.to_dict())
+	Profile.stash = InvGrid.new(10,10)
+	Profile.free_rest()
+	Profile.free_rest()
+	t.eq(Profile.stash.count_of("part_holo_compact"),1,"one return across repeated visits")
+	if Profile.stash.stacks().size()==1:
+		var returned: ItemStack = Profile.stash.stacks()[0]
+		t.check(returned.found_in_raid and returned.finish=="tan","returned part keeps its state")
+
+func test_rail_modify_drag() -> void:
+	Profile.new_profile()
+	var s := _gun("rifle_mcx",["holo_compact"])
+	Profile.stash.add_auto(s)
+	var panel := WeaponModPanel.new()
+	panel.setup(s,Profile.loadout,Profile.stash,null)
+	t.add_child(panel)
+	panel._select("optic")
+	for i in 3:
+		await t.get_tree().process_frame
+	var ui := panel._rail
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var m: MeshInstance3D = ui.meshes.keys()[0]
+	click.position = ui._point(m.to_global(m.get_aabb().get_center()))
+	t.check(ui.handle(click),"press hits selected sight")
+	var drag := InputEventMouseMotion.new()
+	drag.position = click.position+ui._project(ui.rows.back())-ui._project(ui.current)
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	ui.handle(drag)
+	t.check(s.rail_positions.is_empty(),"drag preview isolated")
+	click.pressed = false
+	click.position = drag.position
+	ui.handle(click)
+	t.check(not s.rail_positions.is_empty(),"release commits a move")
+	ui._reset()
+	t.check(s.rail_positions.is_empty(),"reset returns to default")
+	panel.queue_free()
+	await t.get_tree().process_frame

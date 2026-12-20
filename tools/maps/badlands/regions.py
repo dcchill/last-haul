@@ -1,6 +1,6 @@
 """Rebuild the map-specific ScavAIConfig after the Badlands terrain bake.
 
-Sample the actual roads instead of shrinking the grid across 30 km². Native
+Sample the actual roads instead of shrinking the grid across the basin. Native
 links are still computed by Godot on the current, obstacle-cut navigation mesh.
 """
 import gzip
@@ -29,8 +29,8 @@ def bake():
     def add(name, x, y, z, kind):
         profiles.append(f'{{"name": "{name}", "center": Vector3({x:.2f}, {y:.2f}, {z:.2f}), "kind": "{kind}"}}')
 
-    # The generic ground probe starts at 120 m. The two eastern sites sit
-    # above it, so provide their yards and doors at the measured elevations.
+    # The generic ground probe starts at 120 m. Supply measured heights for
+    # any yards and doors above it if a site moves up the western slope.
     for name, x, y, z, _ in plan["sites"]:
         if y >= 120:
             add(name, x, y, z, "poi")

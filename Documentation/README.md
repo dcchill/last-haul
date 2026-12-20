@@ -1,5 +1,7 @@
 # Art direction and asset production
 
+Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 **[Grounded survival realism](ArtDirection/LAST_HAUL_ART_BIBLE.md) is the approved visual direction for all future Last Haul work.** Use the [Woodlands comparison](Woodlands/compare.html) and [in-engine captures](Woodlands/README.md) as the quality reference. Adapt the treatment to the location and gameplay.
 
 The [Drifter production ledger](Drifters/README.md) tracks raid integration, asset provenance, captures, checks and outstanding performance work.
@@ -20,6 +22,7 @@ The [Environmental Detail Generator](PEDS/README.md) covers reversible building 
 | [Woodlands implementation](Woodlands/Fieldwork.md) | Research, project files and captured evidence |
 | [World events](WorldEvents/README.md) | Raid operations, aircraft source, console controls, Godot captures and timings |
 | [Helicopter flight and risk](development/Aircraft/README.md) | Simple controls, noise, Drifter and scav response, Redline airspace, condition, hangar and recovery, tuning and limitations |
+| [Player experience and usability](UI/usability/README.md) | Journey audit, interaction and UI standard, implementation ledger, updated captures and regression results |
 | [FIELD OS](FieldOS/README.md) | Physical tablet controls, integration contracts, captures and validation |
 | [Quarantine War canon](Lore/Last_Haul_Quarantine_War_Canon.md) | [History](Lore/Last_Haul_Master_Timeline.md), [dictionary](Lore/Last_Haul_Lore_Dictionary.md), [JCC and Redline](Lore/JCC_AND_REDLINE.md), [One Nation](Lore/ONE_NATION.md) and [integration status](Lore/JCC_INTEGRATION.md) |
 | [Quarantine War field records](Lore/README.md) | Discovery, radio, site captures, evidence and asset manifests, checks and limitations |

@@ -20,8 +20,8 @@
 	"fallback_surface": "concrete",
 	"vehicles": {
 		"suv_utility": {
-			"name": "Utility SUV",
-			"description": "An older boxy four-door, built for site security and bad roads.",
+			"name": "JLTV",
+			"description": "A four-door tactical utility truck with an armored cab and a covered cargo bed.",
 			"class": "utility",
 			"size": "medium",
 			"mass": 1900,
@@ -73,25 +73,25 @@
 			},
 			"cargo": {"grid": [12, 10], "max_kg": 250},
 			"seats": [
-				{"id": "driver", "name": "Driver", "eye": [-0.4, 1.52, 0.1], "exit": [-1.5, 0.0, 0.02], "door": "door_fl"},
+				{"id": "driver", "name": "Driver", "eye": [-0.435, 1.49, -0.18], "exit": [-1.5, 0.0, 0.02], "door": "door_fl"},
 				{
 					"id": "front",
 					"name": "Front passenger",
-					"eye": [0.4, 1.52, 0.1],
+					"eye": [0.435, 1.49, -0.18],
 					"exit": [1.5, 0.0, 0.02],
 					"door": "door_fr"
 				},
 				{
 					"id": "rear_left",
 					"name": "Rear left",
-					"eye": [-0.42, 1.52, 0.98],
+					"eye": [-0.435, 1.49, 0.55],
 					"exit": [-1.5, 0.0, 0.98],
 					"door": "door_rl"
 				},
 				{
 					"id": "rear_right",
 					"name": "Rear right",
-					"eye": [0.42, 1.52, 0.98],
+					"eye": [0.435, 1.49, 0.55],
 					"exit": [1.5, 0.0, 0.98],
 					"door": "door_rr"
 				}
@@ -174,14 +174,14 @@
 				}
 			],
 			"model": {
-				"scene": "res://assets/vehicles/suv/suv.glb",
+				"scene": "res://assets/vehicles/jltv/jltv.glb",
 				"wheels": ["Wheel_FL", "Wheel_FR", "Wheel_BL", "Wheel_BR"],
 				"openings": {
 					"door_fl": {"node": "Door_FL", "axis": [0, 1, 0], "degrees": -68},
 					"door_fr": {"node": "Door_FR", "axis": [0, 1, 0], "degrees": 68},
 					"door_rl": {"node": "Door_RL", "axis": [0, 1, 0], "degrees": -68},
 					"door_rr": {"node": "Door_RR", "axis": [0, 1, 0], "degrees": 68},
-					"hood": {"node": "Hood", "axis": [1, 0, 0], "degrees": -55},
+					"hood": {"node": "Hood", "axis": [1, 0, 0], "degrees": 55},
 					"tailgate": {"node": "Tailgate", "axis": [1, 0, 0], "degrees": 80},
 					"fuel_flap": {"node": "Fuel_Flap", "axis": [0, 1, 0], "degrees": -100}
 				},
@@ -194,7 +194,7 @@
 					"temp": {"node": "Needle_Temp", "max": 1}
 				},
 				"warnings": {"engine": "Warn_Engine", "battery": "Warn_Battery", "fuel": "Warn_Fuel"},
-				"headlights": [[-0.6, 0.95, -1.92], [0.6, 0.95, -1.92]]
+				"headlights": [[-0.565, 0.925, -1.92], [0.565, 0.925, -1.92]]
 			},
 			"electrical": {"capacity": 100, "min_start": 12, "crank_draw": 3.0, "headlight_draw": 0.08, "charge_rate": 0.25},
 			"cooling": {
@@ -745,12 +745,12 @@
 			"missing": {"battery": 0.12, "headlight_l": 0.1, "headlight_r": 0.1},
 			"lock_chance": 0.23, "wreck_chance": 0.12,
 			"sites": [
-				{"id": "motor_pool", "at": [-2230, -497], "y": 66, "yaw": 90},
-				{"id": "commons", "at": [-3350, 1060], "y": 58, "yaw": 83},
-				{"id": "filter", "at": [715, 315], "y": 64, "yaw": 90},
-				{"id": "fuel", "at": [-341, -534], "y": 64, "yaw": 40},
-				{"id": "crusher", "at": [872, 1499], "y": 82, "yaw": 90},
-				{"id": "freight", "at": [-1480, -1513], "y": 72, "yaw": 90}
+				{"id": "motor_pool", "at": [-954, 677], "y": 7.316, "yaw": 90},
+				{"id": "commons", "at": [772, 1528], "y": 21.0117, "yaw": 83},
+				{"id": "filter", "at": [-1758, -1121], "y": 9.225, "yaw": 90},
+				{"id": "fuel", "at": [-920, -310], "y": 8.067, "yaw": 40},
+				{"id": "crusher", "at": [1310, 1672], "y": 29.837, "yaw": 90},
+				{"id": "freight", "at": [-1365, -1151], "y": 11.525, "yaw": 90}
 			]
 		},
 		"everglades": {

@@ -130,8 +130,14 @@ func _reach_loot(id: String) -> void:
 		await t.get_tree().physics_frame
 	var far := 0
 	for c: LootContainer in r.zone.containers:
-		var mi := c.get_parent().get_child(0) as MeshInstance3D
-		var box: AABB = mi.global_transform * mi.mesh.get_aabb()
+		# Authored furniture, merged kit models and individual drawers all
+		# expose an interaction volume. A parent need not own a single mesh.
+		var shapes := c.find_children("*","CollisionShape3D",true,false)
+		if shapes.is_empty():
+			far += 1
+			continue
+		var trigger := shapes.front() as CollisionShape3D
+		var box: AABB = trigger.global_transform * trigger.shape.get_debug_mesh().get_aabb()
 		var p := NavigationServer3D.map_get_closest_point(map, Vector3(box.get_center().x, box.position.y, box.get_center().z))
 		var q := p.clamp(box.position, box.end)
 		if p.distance_to(q) > REACH:

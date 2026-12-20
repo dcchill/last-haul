@@ -67,6 +67,27 @@ static func fit_new_furniture(value: Variant) -> void:
 				part["fir"] = true
 			parts[slot] = part
 
+## v11. Resolve nested owned builds after legacy part IDs and furniture
+## have been restored. A shorter rail may still take the dot by itself.
+static func reseat_attachments(roots: Array) -> Array:
+	var returns := []
+	var pending := roots.duplicate()
+	var seen := {}
+	while not pending.is_empty():
+		var gun: ItemStack = pending.pop_back()
+		if seen.has(gun):
+			continue
+		seen[gun] = true
+		if gun.contents:
+			pending.append_array(gun.contents.stacks())
+		if gun.parts.is_empty():
+			continue
+		var plan := WeaponParts._plan(gun,"",null)
+		WeaponParts._commit(gun,plan)
+		for part in plan.out:
+			returns.append(part.to_dict())
+	return returns
+
 ## v5 gave survivors a background and traits. Builds a valid one for an older save. The seed
 ## comes from the save itself, so loading it again before saving gives the same survivor. It
 ## leaves out traits that change starting HELIX or injuries, so nothing earned is altered.

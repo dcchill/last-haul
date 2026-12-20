@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>River Bend | Interior comparisons</title>
+<style>
+*{box-sizing:border-box}
+body{background:#171a19;color:#ebe6db;font:16px/1.5 system-ui;margin:0 auto;padding:3vh 4vw;max-width:1430px}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:clamp(22px,3vw,40px);font-weight:550;letter-spacing:-.04em;margin:0}
+small{font:13px monospace;letter-spacing:.1em;color:#e3af77}
+button,select{background:#272c29;color:inherit;border:1px solid #555c55;border-radius:4px;padding:.55em .8em;font:inherit;cursor:pointer}
+button:hover{background:#454b47}
+main{position:relative;aspect-ratio:16/9;margin-top:20px;background:#101212;overflow:hidden}
+img{position:absolute;width:100%;height:100%}
+#old{clip-path:inset(0 50% 0 0)}
+#divider{position:absolute;left:50%;border-left:2px solid #f3ce98;top:0;bottom:0;pointer-events:none}
+input{width:100%;margin:10px 0 15px;accent-color:#e3af77;cursor:ew-resize}
+a{color:#ebc296}footer{color:#b3b8b5;font-size:14px}
+@media(max-width:600px){body{padding:1em}nav{gap:5px}button,select{font-size:14px}}
+</style>
+<header>
+  <div><small>LAST HAUL / BADLANDS</small><h1>River Bend interiors</h1></div>
+  <nav aria-label="Room selection">
+  <button id="prev" aria-label="Previous view">←</button>
+  <select id="room" aria-label="Comparison">
+    <option value="inside_162">162 · Ranch entry</option>
+    <option value="sleep_162">162 · Bedroom</option>
+    <option value="bath_162">162 · Washroom</option>
+    <option value="kitchen_162">162 · Kitchen</option>
+    <option value="lounge_162">162 · Sitting area</option>
+    <option value="bath_164">164 · Bungalow bath</option>
+    <option value="sleep_163">163 · Adobe bedroom</option>
+    <option value="suite_108">108 · Records</option>
+    <option value="suite_117" selected>117 · Barracks</option>
+    <option value="rear_117">117 · Rear bunks</option>
+    <option value="suite_106">106 · Ward</option>
+    <option value="suite_154">154 · Motel</option>
+    <option value="inside_150">150 · Café entry</option>
+    <option value="counter_150">150 · Café counter</option>
+    <option value="inside_109">109 · Laundry</option>
+    <option value="inside_114">114 · Mess hall</option>
+    <option value="work_134">134 · Garage</option>
+    <option value="inside_101">101 · Rotor bay</option>
+    <option value="work_133">133 · Depot</option>
+    <option value="inside_107">107 · Pharmacy</option>
+    <option value="suite_115">115 · Briefing</option>
+    <option value="suite_116">116 · Radio watch</option>
+  </select>
+  <button id="next" aria-label="Next view">→</button>
+  </nav>
+</header>
+<main>
+  <img id="fresh" alt="Revised interior">
+  <img id="old" alt="Original interior">
+  <div id="divider"></div>
+</main>
+<input aria-label="Amount of the original image visible" id="split" type="range" min="0" max="100" value="50">
+<footer>
+  <a id="left">Before ↗</a>
+  <span id="count" aria-live="polite"></span>
+  <span>Drag the slider to compare · Godot 4.7.2</span>
+  <a href="rooms.csv">Area ledger</a>
+  <a id="right">After ↗</a>
+</footer>
+<script>
+const get = id => document.getElementById(id)
+const room = get('room'), slider = get('split')
+function compare() {
+  get('old').style.clipPath = 'inset(0 '+(100-slider.value)+'% 0 0)'
+  get('divider').style.left = slider.value+'%'
+}
+function show() {
+  get('left').href = get('old').src = 'before-'+room.value+'.jpg'
+  get('right').href = get('fresh').src = 'after-'+room.value+'.jpg'
+  get('count').textContent = (room.selectedIndex+1)+' / '+room.length
+  compare()
+}
+function step(n) {
+  room.selectedIndex = (room.selectedIndex+n+room.length)%room.length
+  show()
+}
+slider.oninput = compare
+room.onchange = show
+get('prev').onclick = () => step(-1)
+get('next').onclick = () => step(1)
+show()
+</script>
+</html>

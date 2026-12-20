@@ -99,7 +99,7 @@ func test_fit_rules() -> void:
 	_fit(s, "carry_handle", g)
 	t.check(_fit(s, "red_dot_micro", g).contains("in the way"), "the carry handle blocks an optic")
 	t.check(WeaponParts.refusal(ItemStack.create("rifle_ak47"), _part("stock_m4")) != "", "the AK takes no AR-15 stock")
-	t.eq(WeaponParts.slots(ItemStack.create("rifle_ak47")), ["handguard", "stock", "mount", "grip", "muzzle"], "a wooden AK has no rails")
+	t.eq(WeaponParts.slots(ItemStack.create("rifle_ak47")), ["handguard", "stock", "mount", "grip", "muzzle", "magazine"], "a wooden AK has no rails")
 
 func test_railed_handguards_open_slots() -> void:
 	for h in ["handguard_ris", "handguard_slim"]:

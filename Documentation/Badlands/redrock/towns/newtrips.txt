@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEPLOY ellis_apron day clear 17111 ms
+DISTRICTS Ellis AFB [0, 2144, 1680, 2665, 920, 3474, 2767, 1195, 2676, 5283, 5499, 4274, 3157, 1409]
+DISTRICTS Mercy Springs [2155, 0, 457, 4045, 1950, 4837, 4130, 2537, 533, 6665, 6881, 5656, 1032, 1037]
+DISTRICTS Orchard Exchange [1695, 459, 0, 3585, 1584, 4377, 3670, 2077, 991, 6202, 6419, 5193, 1472, 668]
+DISTRICTS Freight Depot [2680, 4025, 3561, 0, 3561, 1793, 377, 1505, 4557, 4678, 4894, 3669, 5038, 3635]
+DISTRICTS The Boneyard [890, 1958, 1586, 3531, 0, 4345, 3634, 2072, 2508, 6165, 6381, 5151, 2926, 941]
+DISTRICTS Sunfield [3478, 4823, 4360, 1783, 4360, 0, 1885, 2304, 5355, 5484, 5700, 4475, 5837, 4434]
+DISTRICTS Water Treatment [2768, 4113, 3649, 370, 3649, 1881, 0, 1593, 4645, 4773, 4989, 3764, 5126, 3723]
+DISTRICTS Last Chance [1196, 2525, 2061, 1490, 2078, 2299, 1592, 0, 3057, 4108, 4325, 3099, 3538, 2151]
+DISTRICTS Blackrock Quarry [2707, 535, 1009, 4579, 2494, 5389, 4664, 3071, 0, 7200, 7416, 6191, 480, 1551]
+DISTRICTS Eidolon Site 09 [5281, 6626, 6163, 4668, 6163, 5477, 4770, 4107, 7158, 0, 940, 1011, 7639, 6238]
+DISTRICTS Summit Relay [5497, 6842, 6379, 4884, 6379, 5693, 4986, 4323, 7374, 940, 0, 1227, 7856, 6454]
+DISTRICTS Quarantine Processing [4274, 5619, 5155, 3660, 5156, 4469, 3763, 3099, 6151, 1015, 1231, 0, 6632, 5229]
+DISTRICTS Proving Grounds [3191, 1019, 1492, 5061, 2919, 5872, 5145, 3552, 481, 7696, 7912, 6687, 0, 1975]
+DISTRICTS Camp Haven [1411, 1034, 661, 3622, 939, 4431, 3725, 2153, 1561, 6236, 6453, 5227, 1978, 0]
+DISTANCE Ellis AFB [158, 2846, 5125, 2184, 2761, 2730, 5601, 1720]
+DISTANCE Mercy Springs [2146, 4208, 6507, 94, 664, 4111, 6983, 1474]
+DISTANCE Orchard Exchange [1686, 3748, 6044, 500, 1076, 3651, 6520, 1101]
+DISTANCE Freight Depot [2671, 463, 4520, 4066, 4642, 117, 4995, 3946]
+DISTANCE The Boneyard [863, 3712, 6002, 1958, 2354, 3597, 6482, 1266]
+DISTANCE Sunfield [3470, 1964, 5326, 4864, 5441, 1848, 5801, 4744]
+DISTANCE Water Treatment [2759, 108, 4615, 4153, 4730, 423, 5091, 4034]
+DISTANCE Last Chance [1188, 1671, 3950, 2566, 3142, 1556, 4426, 2462]
+DISTANCE Blackrock Quarry [2698, 4743, 7042, 580, 979, 4645, 7518, 1934]
+DISTANCE Eidolon Site 09 [5273, 4849, 182, 6667, 7244, 4733, 1042, 6549]
+DISTANCE Summit Relay [5489, 5065, 782, 6883, 7460, 4949, 103, 6765]
+DISTANCE Quarantine Processing [4265, 3841, 857, 5660, 6236, 3726, 1333, 5540]
+DISTANCE Proving Grounds [3182, 5224, 7538, 1064, 566, 5126, 8013, 2354]
+DISTANCE Camp Haven [1402, 3803, 6078, 1010, 1406, 3688, 6554, 449]
+DISTANCE ellis_apron [10, 2847, 5135, 2194, 2771, 2732, 5611, 1721]
+DISTANCE ellis_fan [2830, 10, 4686, 4224, 4801, 494, 5162, 4105]
+DISTANCE ellis_ridge [5118, 4694, 10, 6512, 7089, 4578, 887, 6394]
+DISTANCE ellis_basin [2185, 4247, 6536, 10, 576, 4150, 7012, 1389]
+ROUTE ellis_apron -> bl_sunfield -> bl_ellis -> bl_west_orders -> haul_gate 8797 m / 43.12 min recovered 1.0
+DEPLOY ellis_fan dusk clear 14817 ms
+ROUTE ellis_fan -> bl_range -> bl_prototype -> north_freight 10375 m / 50.86 min recovered 2.0
+DEPLOY ellis_ridge day fog 15147 ms
+ROUTE ellis_ridge -> bl_site09 -> bl_eidolon_data -> relay_spur 1284 m / 6.29 min recovered 3.0
+DEPLOY ellis_basin day clear 15521 ms
+SEARCH Mercy Springs driver's suitcase third person true spatial true eye distance 1.72166919708252
+ROUTE ellis_basin -> bl_mercy -> bl_ellis_records -> wash_gate 880 m / 4.31 min recovered 4.0
+RESULT 441 checks, 0 failures

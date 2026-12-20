@@ -68,9 +68,7 @@ func _on_toggled(on: bool) -> void:
 	_sig_top = ""
 	_sig_bottom = ""
 	_sig_side = ""
-	if on:
-		tip("enter", "Press Tab to open the build catalog. Aim at furniture to manage it.")
-	else:
+	if not on:
 		for c in _toasts.get_children():
 			c.queue_free()
 
@@ -145,7 +143,9 @@ func _action(parent: Control, key: String, text: String, col := TEXT) -> void:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 6)
-	row.add_child(keycap(key))
+	var action: String = {"U":"build_toggle","Tab":"build_catalog","E":"build_manage","R":"build_relocate",
+		"G":"build_grid_show","Y":"build_grid","]":"build_grid_size","Del":"build_dismantle","K":"build_surface_snap"}.get(key,"")
+	row.add_child(keycap(Game.key_hint(action) if action != "" else key))
 	row.add_child(_label(text, col))
 	parent.add_child(row)
 

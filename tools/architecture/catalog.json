@@ -1,0 +1,152 @@
+{
+  "perimeter": {
+    "folder": "outbreak_perimeter",
+    "region": "Birch Court, farms and outbreak campus",
+    "program": "suburban streets, emergency services and hospital",
+    "loot": "room schedules",
+    "sources": [
+      "scripts/world/zone_perimeter.gd",
+      "tools/maps/perimeter/naturalize.gd",
+      "tools/maps/perimeter/backdrop.gd",
+      "scripts/world/map/property_fit.gd"
+    ]
+  },
+  "everglades": {
+    "folder": "everglades",
+    "region": "Blackwater wetland",
+    "program": "fishing camp, marine trades and EDEN",
+    "loot": "room schedules",
+    "sources": [
+      "scripts/world/zone_everglades.gd",
+      "tools/maps/everglades/build.gd",
+      "tools/maps/everglades/specs.gd",
+      "tools/maps/everglades/shells.gd",
+      "tools/maps/everglades/fixtures.gd",
+      "tools/maps/everglades_wilds/build.gd",
+      "tools/maps/eden/build.gd",
+      "scripts/world/terrain/blackwater_rooms.gd",
+      "scripts/world/map/property_fit.gd"
+    ],
+    "structures": [
+      "districts/structures.tscn"
+    ]
+  },
+  "terminal": {
+    "folder": "shipping_terminal",
+    "region": "Port and freight yard",
+    "program": "warehouse, crew, collector stores and cargo",
+    "loot": "room schedules",
+    "sources": [
+      "scripts/world/zone_terminal.gd",
+      "tools/maps/terminal/build.gd",
+      "tools/maps/terminal/specs.gd",
+      "tools/maps/terminal/open_container.gd",
+      "tools/maps/terminal/rolling_stock.gd",
+      "scripts/world/map/property_fit.gd"
+    ],
+    "structures": [
+      "districts/boats.tscn",
+      "districts/yard.tscn"
+    ]
+  },
+  "eidolon": {
+    "folder": "eidolon",
+    "region": "Wetland research campus",
+    "program": "security, offices, operational labs and substructure",
+    "loot": "sector schedules",
+    "sources": [
+      "scripts/world/zone_eidolon.gd",
+      "tools/maps/eidolon/build.gd",
+      "tools/maps/eidolon/layout.gd",
+      "tools/maps/eidolon/shells.gd",
+      "scripts/world/map/property_fit.gd"
+    ],
+    "structures": [
+      "districts/buildings.tscn"
+    ]
+  },
+  "woodlands": {
+    "folder": "woodlands",
+    "region": "Cove valley",
+    "program": "farm, stores, school, survey station and valley works",
+    "loot": "exploration only",
+    "sources": [
+      "scripts/world/zone_woodlands.gd",
+      "scripts/world/terrain/cove_settlements.gd",
+      "scripts/world/terrain/cove_building.gd",
+      "scripts/world/terrain/cove_station.gd",
+      "scripts/world/terrain/cove_plan.gd",
+      "scripts/world/terrain/school/layout.gd",
+      "tools/maps/woodlands/build_features.py",
+      "scripts/world/terrain/cove_town.gd",
+      "scripts/world/terrain/cove_mill.gd",
+      "scripts/world/terrain/cove_intake.gd",
+      "scripts/world/terrain/cove_bunker.gd",
+      "scripts/world/terrain/cove_relay.gd",
+      "scripts/world/terrain/cove_yard.gd",
+      "scripts/world/terrain/cove_crossings.gd"
+    ]
+  },
+  "whiteout": {
+    "folder": "whiteout",
+    "region": "Borealis",
+    "program": "snowbound research campus and subterranean decks",
+    "loot": "department sockets and protected credentials",
+    "sources": [
+      "scripts/world/zone_whiteout.gd",
+      "scripts/world/whiteout/survey.gd",
+      "scripts/world/whiteout/program.gd",
+      "scripts/world/whiteout/fitout.gd",
+      "scripts/world/whiteout/operations.gd",
+      "tools/maps/whiteout/build.py",
+      "tools/maps/whiteout/plan.py",
+      "tools/maps/whiteout/rooms.py",
+      "tools/maps/whiteout/layouts.gd"
+    ]
+  },
+  "badlands": {
+    "folder": "badlands",
+    "region": "River Bend",
+    "program": "Southwestern towns, Ellis AFB and extraction infrastructure",
+    "loot": "property budget, protected cargo and field stops",
+    "sources": [
+      "scripts/world/badlands/river_raid.gd",
+      "scripts/world/badlands/street_block.gd",
+      "scripts/world/badlands/street_interiors.gd",
+      "scripts/world/badlands/records.gd",
+      "scripts/world/environmental_loot.gd",
+      "tools/maps/badlands/deployment.py",
+      "tools/maps/badlands/towns.py",
+      "tools/maps/badlands/fitout.py",
+      "tools/maps/badlands/properties.py",
+      "tools/maps/badlands/frontages.py",
+      "data/terrain/river_bend.json",
+      "data/terrain/river_bend_nav.gz",
+      "tools/maps/badlands/measured.py",
+      "tools/maps/badlands/rooms.py",
+      "tools/maps/badlands/yards.py",
+      "scripts/world/badlands/bend_building.gd",
+      "scripts/world/badlands/building_palette.gd",
+      "scripts/world/badlands/frontage.gd",
+      "scripts/world/badlands/work_yard.gd",
+      "scripts/world/badlands/dispatch.gd",
+      "scripts/world/badlands/districts.gd",
+      "data/terrain/badlands_plan.json"
+    ]
+  },
+  "bunker": {
+    "folder": "bunker",
+    "region": "Underground hub",
+    "program": "trading, personal quarters, reserved expansion and garage",
+    "loot": "persistent services",
+    "sources": [
+      "scripts/world/bunker_hub.gd",
+      "tools/bunker/build.gd",
+      "tools/bunker/greybox.gd",
+      "tools/bunker/art.gd",
+      "tools/bunker/dressing.gd",
+      "scripts/world/bunker_finishes.gd",
+      "tools/bunker/review.gd"
+    ]
+  }
+}

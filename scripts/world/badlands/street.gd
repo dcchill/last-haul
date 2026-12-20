@@ -144,7 +144,7 @@ func dress(host: Node3D, m: MeshKit, unit: Array, room: Dictionary, idx: int) ->
 		m.pop()
 	m.pop()
 	for species in plants:
-		zone.get_node("Mojave").populate(species,plants[species])
+		zone.get_node("BasinScrub").populate(species,plants[species])
 	plants.clear()
 
 static func body(host: Node3D, at: Vector3, w: float, d: float, height: float, material := "concrete") -> void:

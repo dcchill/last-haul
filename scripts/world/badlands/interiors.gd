@@ -179,7 +179,7 @@ func place(root: Node3D, unit: Array, plan: Dictionary) -> void:
 					finish.box("pbr_plastic_white@dirty",Vector3(x,y-.087,z),Vector3(.135,.055,1.21),.01)
 		if role=="Headquarters":
 			items.append(["kit_ind_light_caged_025",_at(-10,2.46,-d*.18+.14),light_fit])
-			_notice(building,finish,Vector3(-20.95,2.1,-d*.18+.14),"WEST JCC    /    FLIGHT OPERATIONS","04    INBOUND      •      22    RELEASED")
+			_notice(building,finish,Vector3(-20.95,2.1,-d*.18+.14),"WEST JCC    /    FLIGHT OPERATIONS","36    INBOUND      •      18    RELEASED")
 			items.append(["electrical_panel",_at(-9.2,1.32,-d*.18+.10),loose])
 			# Drop from the service tray to the back of the console bank.
 			for x in [-9.35,-9.25,-9.15]:
@@ -213,9 +213,18 @@ func place(root: Node3D, unit: Array, plan: Dictionary) -> void:
 	building.add_child(trim)
 	building.add_kit(items,Transform3D.IDENTITY,building.position.y)
 	building.finish()
+	# Small homes have narrow openings and solid partitions. Fade furnishings
+	# beyond the opposite row of houses. Keep the shell, blinds and walls
+	# at their original range, including when looking through open doors.
+	if home:
+		var kit := building.get_node_or_null("FittingKit")
+		if kit:
+			MapKit.settle(kit,58.0)
 	for child in building.get_children():
 		if child is MeshInstance3D or child is MultiMeshInstance3D:
 			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if home and (child.name == &"Interior" or String(child.name).begins_with("Textured_")):
+				child.visibility_range_end = 58.0
 
 func _flight_bay(host: Node3D, m: MeshKit, w: float, d: float, h: float, id: String) -> void:
 	# Both doors roll up to 76% of the shell height. Truss chords and

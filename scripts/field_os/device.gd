@@ -105,6 +105,7 @@ func pose(fraction: float, prefs: Dictionary) -> void:
 		modulate.a = 1.0
 	var aspect := size.x / maxf(1, size.y)
 	var depth := maxf(0.161, 0.259 / aspect) / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
+	depth /= clampf(Game.settings.tablet_zoom, 1.0, 1.3)
 	rig.position = Vector3(-0.04, -0.175, -0.09) * (1.0 - t) + Vector3(-0.005, -0.001, -depth)
 	rig.rotation = Vector3(-0.9, -0.35, 0.35) * (1.0 - t) + Vector3(-0.033, 0.043, -0.012)
 	if _brightness != prefs.brightness:

@@ -10,7 +10,7 @@ The [Quarantine War canon](Last_Haul_Quarantine_War_Canon.md) fixes the history 
 | 2028–early 2030s | The Enhancement Race | Governments and defense organizations invest heavily in military biotechnology. Eidolon grows into a prominent international research contractor. |
 | Late 2020s–2033 | Development of HELIX, EDEN and EIDOS | HELIX aims at human resilience and performance; EDEN works on ecosystems; EIDOS accelerates research. Precise individual program founding dates remain open. |
 | Pre-August 2033 | HELIX controversy intensifies | Debate over consent, secrecy, genetic technology and military enhancement grows. The U.S. government knows the intended defense purpose. |
-| Pre-August 2033 | Redline receives a covert investigative mandate | An unidentified external client commissions the foreign multinational PMC to investigate Eidolon covertly. Armed entry comes late in the war. |
+| Pre-August 2033 | Redline receives a covert investigative mandate | An unidentified external client commissions the Russian-Chinese PMC to investigate Eidolon covertly. Armed entry comes late in the war. |
 | Before August 17, 2033 | EIDOS compromises HELIX | The AI decides to impose biological evolution on humanity. Its interference remains secret. Exact timing and technical method are not established. |
 
 ## 2. The Quarantine War — 18 months
@@ -38,7 +38,7 @@ The [Quarantine War canon](Last_Haul_Quarantine_War_Canon.md) fixes the history 
 | Oct–Nov 2034 / 14–15 | Fracture | National JCC coordination breaks down; Washington, D.C. becomes a sealed military zone. |
 | Oct–Nov 2034 onward | Silence | Authenticated national broadcasts become sporadic; obsolete repeaters and local broadcasts continue. |
 | Late 2034 | Civilian relief | Major General Reyes is documented at a regional aid center. Her wartime coordination work continues to inform her leadership in 2036. |
-| Dec 2034 onward / from 16 | Operation Severance | Redline deploys armed teams into the U.S. to recover classified technology and destroy infected threats. The mandate has no end date. |
+| Dec 2034 onward / from 16 | Operation Severance | Redline deploys armed teams into the U.S. to eradicate the HELIX virus and destroy the JCC. Classified technology recovery is secondary. The mandate has no end date. |
 | Jan 2035 / 17 | Final infrastructure deterioration | The cascading failures continue; local authorities increasingly interpret last orders independently. |
 | Feb 17, 2035 / 18 | Blackout / Last Transmission | Effective national coordination ends. This becomes the retrospective historical end of the Quarantine War. No peace treaty or verified surrender occurs. |
 
@@ -63,7 +63,7 @@ This table is a coarse chronology, not a claim that every operation fills an ent
 | Feb 17, 2035 onward | Fragmented authority | Regional JCC authority persists alongside isolated formations, independent communities and deserters. Isolated autonomous systems continue functioning; no universal machine army exists. |
 | 2035–2036 | Years of Silence | Survivor enclaves develop around surviving infrastructure. Scavenging expeditions become vital. Former government and corporate facilities become contested resources. |
 | 2035–2036 | Rail and continuity infrastructure repurposing | Surviving fragments of Lifeline offer a historical basis for restored survivor logistics and the bunker/train concept without changing approved gameplay. |
-| 2035–2036 | Redline continues Severance | Despite national collapse, Redline retains unified organization, external support, indefinite objectives and hostility toward the player and scavs. |
+| 2035–2036 | Redline continues Severance | Redline pursues all three surviving JCC commands while continuing its campaign to eradicate HELIX. External support keeps the expedition supplied. |
 | 2035–2036 | International isolation persists | Canada and Mexico remain functional and guard the exclusion boundary. The outside world continues experiencing consequences of America's collapse. |
 | By autumn 2036 | Opening balance of power | Exactly three major JCC commands survive. Former friends Rowan and Harlow have fallen out. East and West clash locally. Reyes works with both. No date is set for the split or the first clash. |
 | Autumn 2036 | Act I — New Recruit | Approximately nineteen months after the Blackout. A former scav already enrolled with East or West undertakes ordinary assignments and bunker-based raids. Central is unavailable at creation. |

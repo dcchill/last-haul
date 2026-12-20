@@ -53,12 +53,19 @@ func prepare(raid: String, profile: Node, ticket := {}) -> bool:
 	profile.begin_raid()
 	return true
 
+## Prepared v10 journals have no position overrides. Profile.from_dict
+## handles their upgrade just like an ordinary v10 save. JSON numbers can
+## arrive as floats, so compare values directly.
+func _compatible_image(profile: Node) -> bool:
+	var version = record.image.get("version")
+	return version == profile.SAVE_VERSION or version == 10
+
 ## The new process must already own the profile writer. Take over the
 ## prepared entry before reconstructing the raid in memory.
 func resume(profile: Node) -> bool:
 	if error!="" or record.get("stage")!="prepared" or not record.get("ticket") is Dictionary or profile.coop_pending:
 		return false
-	if OS.is_process_running(int(record.pid)) or record.image.get("version")!=profile.SAVE_VERSION or record.image.get("raid_in_progress",true):
+	if OS.is_process_running(int(record.pid)) or not _compatible_image(profile) or record.image.get("raid_in_progress",true):
 		return false
 	if not profile.claim_save() or not write("prepared",record.raid,record.image,record.ticket):
 		return false
@@ -104,7 +111,7 @@ func recover(profile: Node, own := false) -> bool:
 	if not own and OS.is_process_running(int(record.pid)):
 		return false
 	var committed: bool = record.stage == "committed"
-	if record.image.get("version") != profile.SAVE_VERSION or record.image.get("raid_in_progress", true):
+	if not _compatible_image(profile) or record.image.get("raid_in_progress", true):
 		return false
 	if not profile._write_image(record.image):
 		return false

@@ -121,6 +121,56 @@ const PLATFORM_NAME := {"ak47": "AK-47", "ar15": "M4/M16", "galil": "Galil", "ve
 	"bolt": "Model 700", "shotgun": "Farmhand", "pistol": "P9", "parallax": "M-77"}
 
 ## Multi-line description for the detail panel.
+static func treatment(s: ItemStack) -> String:
+	var m: Dictionary = s.def().get("medical",{})
+	var effects := []
+	if m.get("stop_bleed",false):
+		effects.append("Stops bleeding")
+	if m.get("limb_treat",0) > 0:
+		effects.append("Treats injuries")
+	if m.get("heal",0) > 0:
+		effects.append("Health +%d" % m.heal)
+	return " · ".join(effects)
+
+static func summary(s: ItemStack, loadout: Loadout) -> String:
+	var d := s.def()
+	var lines := ["%s · %d × %d · %.2f kg" % [ItemDB.CATEGORY_LABEL.get(d.category,d.category),d.w,d.h,s.total_weight()]]
+	if d.has("weapon"):
+		var w := WeaponParts.effective(s)
+		lines.append("%s · %d / %d loaded" % [ItemDB.display_name(s.ammo_type),s.rounds,w.mag])
+		if not WeaponParts.has_barrel(s):
+			lines.append("Barrel missing")
+		if WeaponParts.needs_magazine(s):
+			lines.append("Magazine missing")
+		if Reliability.status(s) != "":
+			lines.append(Reliability.status(s))
+	if d.has("part"):
+		lines.append(WeaponParts.LABEL.get(d.part.slot,d.part.slot))
+		for slot in ["primary","secondary"]:
+			var gun := loadout.get_slot(slot)
+			if gun:
+				var reason := WeaponParts.refusal(gun,s)
+				lines.append("%s · %s" % [gun.def().short,reason if reason != "" else "Fits"])
+	if d.has("medical"):
+		lines.append(treatment(s))
+	if d.has("armor"):
+		lines.append("Class %d · Condition %d / %d" % [d.armor["class"],s.durability,d.armor.durability])
+	if s.contents:
+		lines.append("Storage %d × %d · %.1f kg inside" % [s.contents.width,s.contents.height,s.contents.total_weight()])
+	var slot: String = d.get("weapon",{}).get("slot",d.get("clothing",{}).get("slot",d.category))
+	if slot in Loadout.SLOTS:
+		var worn := loadout.get_slot(slot)
+		if worn and worn != s:
+			lines.append("Worn · %s\nWeight change %+.2f kg" % [worn.def().short,s.total_weight()-worn.total_weight()])
+			if d.has("armor") and worn.def().has("armor"):
+				lines.append("Protection class %+d" % (int(d.armor["class"])-int(worn.def().armor["class"])))
+			if d.has("weapon") and worn.def().has("weapon"):
+				var before := WeaponParts.effective(worn)
+				var after := WeaponParts.effective(s)
+				lines.append("Aim time %+.2f s · Recoil %+.1f" % [after.ads_time-before.ads_time,after.recoil_v-before.recoil_v])
+	lines.append(d.get("desc",""))
+	return "\n".join(lines)
+
 static func describe(s: ItemStack) -> String:
 	var d := s.def()
 	var lines := []
@@ -128,7 +178,7 @@ static func describe(s: ItemStack) -> String:
 	lines.append("Weight %.2f kg · Value %s (sells for %s)" % [s.total_weight(), UITheme.money(s.total_value()), UITheme.money(int(s.total_value() * 0.6))])
 	if d.has("weapon"):
 		var w := WeaponParts.effective(s)
-		var mode: String = {"semi": "Semi-automatic", "auto": "Automatic", "pump": "Pump-action", "burst": "%d-round burst" % int(w.get("burst", 3))}.get(w.mode, w.mode)
+		var mode: String = {"semi": "Semi-automatic", "auto": "Automatic", "pump": "Bolt-action" if w.get("cycle_sfx") == "bolt" else "Pump-action", "burst": "%d-round burst" % int(w.get("burst", 3))}.get(w.mode, w.mode)
 		lines.append("%s · %d rpm · %d-round %s · Noise %d m" % [mode, int(w.rpm), int(w.mag), "tube" if w.reload_style == "shell" else "magazine", int(w.noise)])
 		lines.append("Loaded: %d × %s" % [s.rounds, ItemDB.display_name(s.ammo_type)])
 		lines.append("Recoil %.1f · Aim time %.2fs · Reload %.1fs" % [float(w.recoil_v), float(w.ads_time), float(w.reload)])
@@ -137,15 +187,25 @@ static func describe(s: ItemStack) -> String:
 			lines.append("%s: %s" % [WeaponParts.LABEL[slot], ItemDB.display_name(s.parts[slot].id) if s.parts.has(slot) else "empty"])
 		if not WeaponParts.has_barrel(s):
 			lines.append("No barrel: it cannot fire")
+		if WeaponParts.needs_magazine(s):
+			lines.append("Fit a magazine before reloading")
 		var rs := Reliability.status(s)
 		if rs != "":
 			lines.append(rs)
 	if d.has("part"):
 		var guns: Array = []
-		for p in [d.part.platform] + d.part.get("also", []):
-			guns.append(PLATFORM_NAME.get(p, p))
-			if p == "ar15" and d.part.slot in ItemDB.weapon("rifle_mcx").slots:
-				guns.append("MCX")
+		if not d.part.has("hosts"):
+			for family in [d.part.platform] + d.part.get("also", []):
+				guns.append(PLATFORM_NAME.get(family, family))
+		for candidate in ItemDB.items.values():
+			var host: Dictionary = candidate.get("weapon", {})
+			if not WeaponParts.matches_host(host, d.part):
+				continue
+			if not d.part.has("hosts") and host.model == host.platform:
+				continue
+			if d.part.slot in host.slots or (d.part.slot == "magnifier" and "optic" in host.slots):
+				if not candidate.short in guns:
+					guns.append(candidate.short)
 		lines.append("%s · fits %s" % [WeaponParts.LABEL[d.part.slot], ", ".join(guns)])
 		if not d.part.get("opens", []).is_empty():
 			lines.append("Opens: " + ", ".join(d.part.opens.map(func(o): return WeaponParts.LABEL[o])))
@@ -168,7 +228,7 @@ static func describe(s: ItemStack) -> String:
 		lines.append("Storage %dx%d · Contents %.1f kg" % [int(d.container.w), int(d.container.h), s.contents.total_weight() if s.contents else 0.0])
 	if d.has("medical"):
 		var m: Dictionary = d.medical
-		lines.append("%s%s · %.1fs to use%s" % ["Stops bleeding" if m.get("stop_bleed", false) else "", (" · heals %d" % int(m.heal)) if float(m.get("heal", 0)) > 0 else "", float(m.use_time), (" · %d/%d uses" % [s.uses, int(m.uses)]) if int(m.uses) > 1 else ""])
+		lines.append("%s · %.1fs to use%s" % [treatment(s), float(m.use_time), (" · %d/%d uses" % [s.uses, int(m.uses)]) if int(m.uses) > 1 else ""])
 	if d.has("treatment"):
 		var t: Dictionary = d.treatment
 		var parts := []

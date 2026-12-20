@@ -57,6 +57,9 @@ func _rebuild(i: Dictionary, def: Dictionary) -> void:
 			_mesh.set_surface_override_material(gs, gm[gs])
 		_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh)
+	var smith := BuildDefs.capability(def, "gunsmith")
+	if done and not smith.is_empty():
+		preload("res://scripts/gunsmith/dressing.gd").install(_mesh, int(smith.tier))
 	_body = StaticBody3D.new()
 	_body.collision_mask = 0
 	_body.set_meta("interactable", self)

@@ -32,7 +32,7 @@ func _close(hub: Node3D) -> void:
 	await t.get_tree().process_frame
 
 func _action(name: String) -> InputEvent:
-	var key := {"build_toggle": KEY_U, "build_catalog": KEY_TAB}.get(name, KEY_U) as int
+	var key := {"build_toggle": KEY_U, "build_catalog": KEY_TAB, "interact": KEY_F}.get(name, KEY_U) as int
 	var e := InputEventKey.new()
 	e.physical_keycode = key as Key
 	e.keycode = key as Key
@@ -41,7 +41,10 @@ func _action(name: String) -> InputEvent:
 
 func test_hub_gains_the_system_without_changing_the_hub() -> void:
 	var hub = await _open()
-	t.eq(hub.targets.size(), 11, "the existing 11 interaction targets are unchanged")
+	var expected := Trading.SHOPS.keys() + ["quarters","operations","surface","garage"]
+	t.eq(hub.targets.size(),expected.size(),"furniture adds no permanent hub target")
+	for id in expected:
+		t.check(hub.targets.has(id),"hub retains "+id)
 	t.check(hub.build_service != null and hub.build_world != null and hub.build_mode != null and hub.build_ui != null, "service, world, mode and UI exist")
 	t.check(not hub.build_mode.active, "build mode starts off")
 	t.check(hub.player.safe_mode, "player is still in safe mode")
@@ -59,7 +62,11 @@ func test_piece_lifecycle_in_the_scene() -> void:
 	svc.st().instances[r.id].done = svc.now() - 1.0
 	svc.tick()
 	t.eq(svc.st().instances[r.id].phase, "ready_to_finalize", "timer expiry makes it ready")
-	hub.build_world.finalize(r.id)
+	hub.player.global_position = hub.bunker.get_node("Markers/StartingPlayerRoom").global_position + Vector3(0, 0.05, 0)
+	hub.build_mode.handle_input(_action("build_toggle"))
+	hub.build_mode.target = piece
+	t.check(hub.build_mode.handle_input(_action("interact")), "F finalizes the targeted crate in build mode")
+	hub.build_mode.exit()
 	await t.get_tree().process_frame
 	t.eq(svc.st().instances[r.id].phase, "completed", "manual finalization completes it")
 	t.check(svc.st().containers.has(String(svc.st().instances[r.id].container)), "the crate has its own container")
@@ -262,3 +269,132 @@ func test_performance_with_a_full_bunker() -> void:
 	t.check(float(out.repeat_sync_ms) < 40.0, "an unchanged sync is cheap (%.2f ms)" % out.repeat_sync_ms)
 	t.check(float(out.evaluate_ms) < 25.0, "one placement check is cheap (%.2f ms)" % out.evaluate_ms)
 	await _close(hub)
+
+func test_gunsmith_hub() -> void:
+	var hub = await _open()
+	_stock()
+	_give("tool_vehicle",1)
+	_give("rifle_m4_carbine",1)
+	var svc: BuildService = hub.build_service
+	var capture := OS.get_environment("LH_SMITH_CAPTURE")
+	var cam: Camera3D
+	if capture != "":
+		cam = Camera3D.new()
+		hub.add_child(cam)
+		cam.make_current()
+		cam.global_position = Vector3(4.18,5.59,28.45)
+		cam.look_at(Vector3(4,4.95,26))
+		await _photo(capture+"/empty")
+	var r := svc.place(_req("gunsmith_1",4,26))
+	t.check(r.ok,r.reason)
+	if not r.ok:
+		await _close(hub)
+		return
+	svc.st().instances[r.id].done = svc.now()-1
+	svc.tick()
+	var done := svc.finalize(r.id)
+	t.check(done.ok,done.reason)
+	await t.get_tree().process_frame
+	var piece: BuildPiece = hub.build_world.pieces[r.id]
+	if capture != "":
+		for z in [2.45,1.04]:
+			cam.global_position = piece.global_position+Vector3(.18,1.59,z)
+			cam.look_at(piece.global_position+Vector3(0,.95,0))
+			await _photo(capture+"/bench"+str(z))
+	piece.interact(hub.player)
+	await t.get_tree().process_frame
+	t.check(hub.build_ui.is_open(),"bench opens")
+	var panel = hub.build_ui._body.get_child(0)
+	if capture != "":
+		await _photo(capture+"/studio")
+	t.check(panel.rows.get_child_count() > 0,"catalog populated")
+	panel.slot = "rear"
+	panel._remove()
+	panel.slot = "optic"
+	panel._fit(ItemStack.create("part_red_dot_micro"))
+	t.check(panel.trial.parts.has("optic") and not panel.gun.parts.has("optic"),"fit stays virtual")
+	panel._history(panel.undo,panel.redo)
+	t.check(not panel.trial.parts.has("optic"),"undo")
+	panel._history(panel.redo,panel.undo)
+	t.check(panel.trial.parts.has("optic"),"redo")
+	panel.preview.rails.step(1)
+	t.eq(panel.trial.rail_positions.get("optic"),["top",1],"preview stepped forward")
+	t.check(panel.gun.rail_positions.is_empty(),"position stays virtual")
+	panel._history(panel.undo,panel.redo)
+	t.check(panel.trial.rail_positions.is_empty(),"undo position")
+	panel._history(panel.redo,panel.undo)
+	if capture != "":
+		await _photo(capture+"/fitted")
+	panel._tab("Presets")
+	panel._save()
+	panel._tab("Lists")
+	panel._save()
+	panel._physical()
+	panel._tab("Parts")
+	panel._lamp()
+	if capture != "":
+		await _photo(capture+"/benchview")
+	t.eq(Profile.gunsmith.presets.size(),1,"saved preset")
+	panel._tab("Presets")
+	for n in 6:
+		panel._save()
+	t.eq(Profile.gunsmith.presets.size(),5,"preset limit")
+	panel.name_box.text = "Patrol"
+	panel._rename()
+	t.eq(Profile.gunsmith.presets.back().title,"Patrol","preset rename")
+	panel._delete()
+	t.eq(Profile.gunsmith.presets.size(),4,"preset delete")
+	panel._tab("Lists")
+	_give("part_red_dot_micro",1)
+	await t.get_tree().process_frame
+	t.check(panel.stock.has("part_red_dot_micro"),"list reacts to incoming parts")
+	panel._favorite("part_red_dot_micro")
+	t.eq(Profile.gunsmith.lists.size(),1,"saved list")
+	hub.build_ui.close()
+	await t.get_tree().process_frame
+	for id in ["ind_gears","ind_wire","ind_cell","elec_board"]:
+		_give(id,5)
+	for level in [2,3]:
+		t.check(svc.begin_upgrade(r.id,"gunsmith_%d" % level).ok,"upgrade")
+		svc.st().instances[r.id].upgrade.done = svc.now()-1
+		svc.tick()
+		t.check(svc.finalize_upgrade(r.id).ok,"commission")
+		await t.get_tree().process_frame
+	piece.interact(hub.player)
+	await t.get_tree().process_frame
+	panel = hub.build_ui._body.get_child(0)
+	t.check(panel.trial.parts.has("optic"),"draft resumed")
+	t.check("part_red_dot_micro" in panel.book.favorites,"favorites retained")
+	panel._change({})
+	panel._tab("Finish")
+	panel._paint("woodland")
+	panel._tab("Range")
+	t.eq(panel.gun.finish,"","range does not repaint owned gun")
+	var saved := Profile.to_dict().duplicate(true)
+	panel.preview._fire()
+	t.eq(panel.preview.hits.size(),1,"temporary shot")
+	t.eq(Profile.to_dict(),saved,"no range changes to profile")
+	if capture != "":
+		await _photo(capture+"/range")
+	panel._tab("Parts")
+	panel._physical()
+	panel._review()
+	panel._review()
+	t.eq(panel.gun.finish,"woodland","finish confirmed")
+	panel._select(panel.guns.find(panel.references.front()))
+	t.check(panel.action.disabled,"cannot assemble a reference")
+	t.check(not panel.order.review([panel.gun],panel.d,0).error.is_empty(),"reference rejected by service")
+	panel._load(Profile.gunsmith.presets[0].design)
+	t.eq(panel.gun.id,"rifle_m4_carbine","load switches to compatible owned weapon")
+	hub.build_ui.close()
+	await t.get_tree().process_frame
+	if capture != "":
+		await _photo(capture+"/upgraded")
+	await _close(hub)
+
+func _photo(path: String) -> void:
+	for i in 14:
+		await t.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_png(path+".png")
+	print("SHOT ",path," calls ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))

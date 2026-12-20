@@ -2,101 +2,64 @@ extends Node3D
 ## Offline PEDS job for just the replaceable finish on surveyed buildings.
 ## Build and validate locally by default. Pass -- --publish to ship the pair
 ## or -- --verify to check the published version against current geometry.
-const Cladding := preload("res://scripts/world/badlands/cladding.gd")
 const Compiler := preload("res://addons/peds/compiler.gd")
 const Bundle := preload("res://addons/peds/bundle.gd")
 const Runtime := preload("res://addons/peds/runtime.gd")
-const PLAN := "res://data/terrain/badlands_plan.json"
+const PLAN := "res://data/terrain/river_bend.json"
 const OUTPUT := "res://addons/peds/published/badlands.res"
 const PREVIEW := "res://temp/peds/badlands_cladding.res"
-const HEALTH := ["Clinic","Field hospital","Triage","Evacuation ward","Dispensary","Ambulance bay"]
 var originals := {}
 var problems := []
 
 func _ready() -> void:
 	call_deferred("_run")
 
-func _profile(unit: Array) -> Dictionary:
-	var site := int(unit[0])
-	var role := str(unit[1])
-	var opt := {"usage":"commercial","condition":"neglected","faction":"neutral","exclude":[]}
-	if role in HEALTH:
-		opt.usage = "medical"
-	elif Cladding.industrial(role):
-		opt.usage = "industrial"
-	elif role in Cladding.HOMES:
-		opt.usage = "residential"
-	elif site in [0,10,12]:
-		opt.usage = "military"
-	elif site==9 or role=="Testing lab":
-		opt.usage = "research"
-	match site:
-		0:
-			opt.faction = "jcc"
-			opt.condition = "maintained"
-		1,2,3,7,11,13:
-			opt.condition = "abandoned"
-		4,8:
-			opt.condition = "derelict"
-		9:
-			opt.faction = "eidolon"
-			opt.condition = "abandoned"
-	# Even a decal must clear the entry reader, jamb plates and moving leaves.
-	if unit[9]:
-		var bay := role in ["Hangar","Maintenance"]
-		var width := Cladding.gap(unit)+(5.64 if bay else 1.9)
-		var height: float = unit[7]*.76+.46 if bay else (4.85 if unit[7]>=8 else 3.23)
-		for side: float in [-1,1]:
-			opt.exclude.append([-width*.5,-.12,side*unit[6]*.5-.6,width,height,1.2])
-	return opt
-
-func _doorways_clear(mesh: ArrayMesh, unit: Array) -> bool:
-	if not unit[9]:
-		return true
-	var half := Cladding.gap(unit)*.5
-	var wall := float(unit[6])*.5
-	var high := 4.5 if unit[7]>=8 else 2.95
-	if unit[1] in Cladding.HOMES:
-		high = 2.16
-	elif unit[1] in ["Hangar","Maintenance"]:
-		high = unit[7]*.76
-	for surface in mesh.get_surface_count():
-		var points: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-		for j in range(0,points.size(),3):
-			var bounds := AABB(points[j],Vector3.ZERO).expand(points[j+1]).expand(points[j+2])
-			if bounds.position.y>=high or bounds.position.x>=half or bounds.end.x<=-half:
-				continue
-			if bounds.position.z<=-wall or bounds.end.z>=wall:
-				return false
-	return true
-
-func _model(units: Array, rooms: Array) -> Dictionary:
-	var architecture := Node3D.new()
-	architecture.name = "Architecture"
-	add_child(architecture)
+func _model(plans: Dictionary) -> Dictionary:
+	var districts := Node3D.new()
+	districts.name = "Districts"
+	add_child(districts)
 	var overrides := {}
-	for i in units.size():
-		var unit: Array = units[i]
-		if not rooms[i].has("approach"):
-			problems.append("The active plan omits facade "+str(i))
+	for key: String in plans:
+		var p: Dictionary = plans[key]
+		var room: MapBuilding = preload("res://scripts/world/badlands/river_raid.gd").BUILD[key].new()
+		room.name = key
+		room.position = Vector3(p.anchor[0],p.floor_y,p.anchor[1])
+		room.rotation_degrees.y = p.yaw
+		districts.add_child(room)
+		if "preview" in room:
+			room.preview = false
+		room.build(p)
+		if key in ["shade","cottage","hangar"]:
 			continue
-		var host := Node3D.new()
-		host.name = "%03d %s" % [i,unit[1]]
-		host.transform = Transform3D(Basis(Vector3.UP,-deg_to_rad(unit[8])),Vector3(unit[2],unit[3],unit[4]))
-		architecture.add_child(host)
-		Cladding.place(host,unit,i)
-		if unit[1] in ["Control tower","Screening tent"]:
-			continue
-		var skin := host.get_node_or_null("Cladding/Skin") as MeshInstance3D
+		var skin := room.get_node_or_null("Cladding/Skin") as MeshInstance3D
 		if not skin or not skin.mesh:
-			problems.append("Missing finish on "+str(host.name))
+			problems.append("Missing finish on "+key)
 			continue
 		var path := str(get_path_to(skin.get_parent()))
-		if not _doorways_clear(skin.mesh,unit):
-			problems.append("Finish intersects an entry at "+path)
-		overrides[path] = _profile(unit)
+		var opt := {"usage":"commercial","condition":"abandoned","faction":"neutral","exclude":[],
+			"materials":{"pbr_concrete_light@weathered":"concrete"}}
+		match int(p.site):
+			0:
+				opt.faction = "jcc"
+				opt.condition = "maintained"
+				opt.usage = "military"
+			1: opt.usage = "residential"
+			6: opt.usage = "industrial"
+			9:
+				opt.faction = "eidolon"
+				opt.usage = "research"
+			13: opt.usage = "medical"
+		for wall: Array in p.walls:
+			for opening: Array in wall[6]:
+				if opening[2]>.52:
+					continue
+				var lo: float = opening[0]-.5*opening[1]-.23
+				var span: float = opening[1]+.46
+				var face: float = wall[1]-.62
+				opt.exclude.append([lo,-.18,face,span,2.84,1.24] if wall[0]=="x" else [face,-.18,lo,1.24,2.84,span])
+		overrides[path] = opt
 		originals[skin] = skin.mesh
-	return {"map":"badlands","select":"Architecture/*/Cladding","seed":2035,
+	return {"map":"badlands","select":"Districts/*/Cladding","seed":2035,
 		"climate":"western_airbase","grade":0.0,"wind":.24,"condition":"neglected",
 		"overrides":overrides,"layers":{"vine":0.0,"root":0.0,"moss":.12,"algae":.1,"rebar":0.0}}
 
@@ -144,12 +107,11 @@ func _check(bundle: Resource, recipe: Dictionary) -> void:
 
 func _run() -> void:
 	var plan = JSON.parse_string(FileAccess.get_file_as_string(PLAN))
-	if not plan is Dictionary or not plan.get("units") is Array or plan.units.is_empty() \
-			or not plan.get("rooms") is Array or plan.units.size()!=plan.rooms.size():
-		printerr("Missing Badlands unit survey")
+	if not plan is Dictionary or not plan.get("buildings") is Dictionary or plan.buildings.is_empty():
+		printerr("Missing River Bend plan")
 		get_tree().quit(1)
 		return
-	var recipe := _model(plan.units,plan.rooms)
+	var recipe := _model(plan.buildings)
 	var args := OS.get_cmdline_user_args()
 	var verify := "--verify" in args
 	var publish := "--publish" in args

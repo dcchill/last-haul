@@ -1,5 +1,5 @@
 extends RefCounted
-## A visual replica carries public equipment IDs only. Never send grid contents, handles,
+## A visual replica carries public equipment IDs, finishes and discrete rail stops. Never send grid contents, handles,
 ## condition, private inventory state or authored transforms.
 const WORN := ["helmet","armor","rig","backpack"]
 
@@ -12,6 +12,8 @@ static func visible_gear(p: Player) -> Dictionary:
 	var weapon := p.weapons.stack
 	if weapon and not p.carrying_bulky():
 		row.weapon = weapon.id
+		if not weapon.rail_positions.is_empty():
+			row.rail_positions = weapon.rail_positions.duplicate(true)
 		row.parts = {}
 		for slot in weapon.parts:
 			var part: ItemStack = weapon.parts[slot]
@@ -34,5 +36,7 @@ static func apply_gear(p: Player, row: Dictionary) -> void:
 				var part := ItemStack.create(data[0])
 				part.finish = data[1]
 				weapon.parts[slot] = part
+		if row.has("rail_positions") and WeaponParts.Rails.valid(weapon.id,weapon.parts,row.rail_positions):
+			weapon.rail_positions = WeaponParts.Rails.resolve(weapon.id,weapon.parts,row.rail_positions).positions
 	p.loadout.slots.primary = weapon
 	p.weapons._set_weapon("primary" if weapon else "")

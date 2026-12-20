@@ -1,5 +1,7 @@
 # Badlands — Ellis AFB
 
+**Legacy Nevada build.** Use the [River Bend deployment](redrock/deployment.md) for current geography, captures, rebuild commands and performance. The historical reports linked below document earlier work on the retained locations and kits.
+
 In **Operations → Badlands**, choose **Mercy Commons** for the civilian route. Take the northwest cottage at the crossroads. Inspect the papers in the front room, then check the driver's suitcase beside the bed. At Camp Haven, look for the matching triage roll in the evacuation ward. FIELD OS keeps copies of the records when you die. The duty desk only files physical evidence after you extract with it.
 
 For the military route, start at **Ellis Command Court**. Follow Harlow's orders from the headquarters desk to range control at the Proving Grounds. Compare the transfer with the intake log at Eidolon Site 09. **Filter Road** and **Isolation Approach** provide two more ways into the east. There is a return beacon near each insertion. Other survivors can get to the cargo first.

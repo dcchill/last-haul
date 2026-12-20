@@ -1,5 +1,7 @@
 # Geometry and collision
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 Apply the [art bible](LAST_HAUL_ART_BIBLE.md) at the nearest expected view and at the most common play distance. [Station 07](../Woodlands/after/approach.jpg) shows the scale of a walkable entrance, frame, foundation and practical light.
 
 ## Geometry budgets

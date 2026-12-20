@@ -33,7 +33,7 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size",34)
 	v.add_child(title)
 	var tabs := TabContainer.new()
-	tabs.custom_minimum_size.y = 504
+	tabs.custom_minimum_size.y = 480
 	v.add_child(tabs)
 	var left := _column(tabs)
 	left.get_parent().name = "Rendering"
@@ -43,6 +43,8 @@ func _ready() -> void:
 	ui.get_parent().name = "Interface"
 	_header(ui,"FIELD OS   /   DISPLAY")
 	UITheme.Design.calibration(ui)
+	_slider(ui,"Interface scale","ui_scale",0.85,1.05)
+	_slider(ui,"Tablet magnification","tablet_zoom",1.0,1.3)
 	_check(ui,"Reduced motion","ui_reduce_motion")
 	_check(ui,"Device scanlines","ui_scanlines")
 	_check(ui,"Device distortion","ui_distortion")
@@ -80,7 +82,6 @@ func _ready() -> void:
 	_check(left, "Show FPS", "show_fps")
 
 	_header(right, "VIEW")
-	_check(right, "Show FPS", "show_fps")
 	_slider(right, "Field of view", "fov", 65.0, 100.0)
 	_slider(right, "Brightness", "brightness", 0.5, 1.5)
 	_slider(right, "Light flicker", "flicker", 0.0, 1.0)
@@ -122,6 +123,7 @@ func _use_preset(i: int) -> void:
 
 func _column(parent: Control) -> VBoxContainer:
 	var sc := ScrollContainer.new()
+	sc.follow_focus = true
 	parent.add_child(sc)
 	var c := VBoxContainer.new()
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -159,7 +161,6 @@ func _row(parent: Control, text: String, control: Control, tip := "") -> void:
 		control.tooltip_text = tip
 	h.add_child(l)
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	control.focus_mode = Control.FOCUS_NONE
 	if control is OptionButton:
 		control.custom_minimum_size.x = 202
 	h.add_child(control)
@@ -191,7 +192,6 @@ func _slider(parent: Control, text: String, key: String, lo: float, hi: float, t
 	s.max_value = hi
 	s.step = 1.0 if hi > 10.0 else 0.05
 	s.custom_minimum_size.x = 150
-	s.focus_mode = Control.FOCUS_NONE
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var val := UITheme.label("", UITheme.BODY, UITheme.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	val.custom_minimum_size.x = 56

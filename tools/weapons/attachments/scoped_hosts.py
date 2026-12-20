@@ -21,7 +21,7 @@ MASKS = {
         "Artwork_receiver": (63, [17, 29, 35]),
     },
     "shotgun/shotgun": {"Body": (32, [31])},
-    "rem700/rem700_split": {"Body": (13, [])},  # Includes the stationary rear bridge.
+    "rem700/rem700_split": {"Body": (7, [])},  # Stock fragments removed from the guard.
 }
 
 

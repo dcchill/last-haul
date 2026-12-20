@@ -50,7 +50,7 @@ Companion to the [Quarantine War canon](Last_Haul_Quarantine_War_Canon.md). Entr
 | JCC Eastern Command | East / JCC-E | Lieutenant General Rowan. Containment and outbreak investigation. | Hostile to West, cooperative with Central. Starting choice. |
 | JCC Central Command | Central / JCC-C | Major General Reyes. Logistics, agriculture and civilian recovery. | Cooperative with both. Seeks reunification. Unavailable at creation. |
 | JCC Western Command | West / JCC-W | Major General Harlow. Remote installations, continuity and classified research. | Hostile to East, cooperative with Central. Starting choice. |
-| Redline | Foreign multinational private military company | Headquartered outside the U.S. Investigated Eidolon covertly before the outbreak. Entered the U.S. in force in December 2034. Knows EIDOS's responsibility. | One externally supported expedition. Hostile to all commands, player, scavs, infected and EIDOS regardless of HELIX level. |
+| Redline | Russian-Chinese private military company | Headquartered outside the U.S. Investigated Eidolon covertly before the outbreak. Entered the U.S. in force in December 2034. Knows EIDOS's responsibility. | One externally supported expedition. Hostile to all commands, player, scavs, infected and EIDOS regardless of HELIX level. |
 | Redline's client | Classified external sponsor | Originally commissioned the Eidolon investigation; now authorizes Operation Severance. Identity not established. | Unidentified. |
 | American military remnants | Collective descriptor | Independent former military formations, local defense structures and surviving personnel. | Fragmented; conduct varies by organization. Not one named faction. |
 | Scavs | Collective descriptor | Individual survivors and informal scavenger groups, with diverse former occupations and motivations. | Widespread; no central leadership. |
@@ -117,7 +117,7 @@ Previously proposed AEGIS, SENTINEL and SPECTRE program names are **not** confir
 | Safeguard | October 2033–February 2034 | Civilian evacuation and humanitarian support; poor organization, insufficient resources and contradictory instructions undermine outcomes. |
 | Bastion | February–October 2034 | Regional protection, preservation of essential infrastructure and continuity; regional commanders increasingly diverge. |
 | Lifeline | April 2034–February 17, 2035 | Rail transport, supply distribution, power support and access to protected facilities; remnants of its logistics infrastructure may support survivor travel. |
-| Severance | December 2034 onward | Redline's classified technology recovery and infection-related mandate; indefinite, continuing into gameplay. |
+| Severance | December 2034 onward | Redline has standing orders to eradicate the HELIX virus and destroy the JCC. Classified technology recovery is secondary. The operation continues indefinitely. |
 
 The dates above are operational windows from the previously established history and may overlap. The timeline of the war is not defined by non-overlapping operations.
 
@@ -192,7 +192,7 @@ Historical figures can appear in records and broadcasts. Commander meetings and 
 | U.S. government sponsored and understood HELIX's intended enhancement goals. | Sponsorship was debated publicly; later disclosures revealed deeper involvement. Individual agencies held different classified information. |
 | Canada and Mexico remain functional. | News may be fragmentary, rumors common; border maps offer visual evidence. |
 | Washington is sealed. | Leadership's fate is unknown. |
-| Redline is motivated by technology recovery and destroying infection. | Its exact client and broader commitments remain unknown. |
+| Redline has orders to eradicate HELIX and destroy all three JCC commands. | Its exact client and broader commitments remain unknown. |
 | EIDOS remains active. | Its identity, wartime interference and current activity are not widely known. |
 
 ## 10. Reference and scope

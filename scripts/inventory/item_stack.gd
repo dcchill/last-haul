@@ -4,6 +4,7 @@ extends RefCounted
 
 static var _next_uid := 1
 
+var market_id := ""
 var uid: int
 ## Host-only raid attribution. Never deserialize ownership from the player.
 var raid_origin := ""
@@ -21,6 +22,7 @@ var uses: int = 0
 ## Armor durability, and shots left in a wearing attachment (an improvised suppressor).
 var durability: float = 0.0
 ## Attachments: a cosmetic finish key, "" for the factory one. Never affects stats.
+var custom_name := ""
 var finish := ""
 ## Which particular lock a key fits. Empty for everything else.
 var tag := ""
@@ -44,6 +46,8 @@ var battery := 1.0
 var optic := 1.0
 ## Weapons with swappable parts: slot -> ItemStack. See WeaponParts.
 var parts: Dictionary = {}
+## Weapon-local face and stop overrides. Loose parts never carry them.
+var rail_positions: Dictionary = {}
 
 static func create(item_id: String, n: int = 1) -> ItemStack:
 	var s := ItemStack.new()
@@ -166,6 +170,8 @@ func split(n: int) -> ItemStack:
 
 func to_dict() -> Dictionary:
 	var d := {"id": id, "count": count}
+	if market_id!="":
+		d.market_id = market_id
 	if found_in_raid:
 		d["fir"] = true
 	if rounds > 0:
@@ -176,6 +182,8 @@ func to_dict() -> Dictionary:
 		d["uses"] = uses
 	if def().has("armor") or def().get("part", {}).has("durability") or def().has("vehicle_part") or def().has("fuel"):
 		d["dur"] = snappedf(durability, 0.01)
+	if custom_name != "":
+		d["custom_name"] = custom_name
 	if finish != "":
 		d["finish"] = finish
 	if tag != "":
@@ -201,6 +209,8 @@ func to_dict() -> Dictionary:
 		if jam != "":
 			d["jam"] = jam
 		if WeaponParts.moddable(self):
+			if not rail_positions.is_empty():
+				d["rail_positions"] = rail_positions.duplicate(true)
 			d["parts"] = {}
 			for slot in parts:
 				d["parts"][slot] = parts[slot].to_dict()
@@ -225,6 +235,7 @@ static func from_dict(d: Dictionary) -> ItemStack:
 		push_warning("ItemStack: dropping unknown item id '%s' from save" % item_id)
 		return null
 	var s := ItemStack.create(item_id, int(d.get("count", 1)))
+	s.market_id = d.get("market_id","")
 	s.found_in_raid = bool(d.get("fir", false))
 	s.rounds = int(d.get("rounds", 0))
 	if d.has("ammo") and ItemDB.has(d["ammo"]):
@@ -233,6 +244,7 @@ static func from_dict(d: Dictionary) -> ItemStack:
 		s.uses = int(d["uses"])
 	if d.has("dur"):
 		s.durability = float(d["dur"])
+	s.custom_name = String(d.get("custom_name", ""))
 	s.finish = String(d.get("finish", ""))
 	s.tag = String(d.get("tag", ""))
 	if d.has("contents") and s.contents != null:
@@ -259,4 +271,6 @@ static func from_dict(d: Dictionary) -> ItemStack:
 				continue
 			if p != null and WeaponParts.part_of(p).get("slot", "") == slot:
 				s.parts[slot] = p
+		if d.has("rail_positions") and WeaponParts.Rails.well_formed(d.rail_positions):
+			s.rail_positions = WeaponParts.Rails.resolve(s.id,s.parts,d.rail_positions).positions
 	return s

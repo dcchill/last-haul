@@ -1,5 +1,7 @@
 # Last Haul PBR pilot pipeline 1.1
 
+Apply the mandatory [architecture and environmental loot standard](../../Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 This CLI produces reviewable external texture packs. Existing game files remain the authority for geometry, animations, game state and material slot names. Start with the [captured pilots and validation ledger](../../Documentation/AssetProduction/PBR/README.md), [art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md), [wear standard](../../Documentation/ArtDirection/MATERIAL_STANDARDS.md) and [quality gates](../../Documentation/AssetProduction/QUALITY_CHECKLIST.md).
 
 ## Setup and first run

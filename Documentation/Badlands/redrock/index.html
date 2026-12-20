@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Bend · Badlands field guide</title>
+<style>
+:root{color-scheme:dark;--sand:#edb88d;background:#141715;color:#f6f4ee;font:16px/1.5 system-ui}
+body{max-width:1340px;margin:auto;padding:2vw 3vw} header,nav,.options{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between}small{font-size:.76rem;letter-spacing:.16em;color:var(--sand);text-transform:uppercase}
+h1{font-size:clamp(2rem,4.5vw,4rem);letter-spacing:-.05em;font-weight:550;line-height:1;margin:6px 0 20px}
+h2{font-size:1.6rem;font-weight:500;margin:2rem 0 .3rem}
+p,figcaption{color:#c4c8be;max-width:75ch}a{color:var(--sand);text-underline-offset:4px}
+button,select{border:1px solid #616960;color:inherit;background:#232824;border-radius:4px;padding:8px 13px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover{background:var(--sand);color:#1a211c;border-color:var(--sand)}
+figure{margin:0}.options{margin:.5rem 0 1rem}.options label{margin-right:auto}
+#deployment{margin-top:1.25rem} #finishes>a>img,#neighborhoods>a>img,#landmarks>a>img,#towns>a>img,#doors>a>img,#travel>a>img,#deployment>a>img,#hero{aspect-ratio:16/9;max-height:70vh;width:100%;object-fit:contain;background:#0d100e}
+img{display:block;width:100%;aspect-ratio:16/9;border-radius:4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:20px}
+.grid a{display:block}.grid img{aspect-ratio:16/9;object-fit:cover;margin:6px 0}
+figcaption{font-size:.93rem} section{border-top:1px solid #465046;margin-top:2rem}nav{gap:1.3rem}
+footer{margin:3rem 0}
+</style>
+<header><div><small>Last Haul / Badlands · West JCC</small><h1>River Bend</h1></div>
+<nav><a href="#finishes">Before and after</a><a href="#neighborhoods">Neighborhoods</a><a href="#landmarks">Landmarks</a><a href="#towns">Towns and roads</a><a href="#doors">New buildings</a><a href="#travel">Street views</a><a href="#deployment">First deployment</a><a href="#natural">Landscape</a><a href="districts.jpg">District plan</a><a href="#scans">Rocks</a><a href="#materials">Surfaces</a><a href="#regions">Surveys</a><a href="#routes">Crossings</a><a href="#house">Cottage</a><a href="#repair">Hangar</a><a href="#court">Command</a><a href="#operations">Tower</a><a href="#six">Quarters</a><a href="#exchange">Orchard</a><a href="#intake">Water</a><a href="#custody">Site 09</a><a href="#shade">Dispatch</a><a href="#motor">Motor pool</a><a href="#setting">Ellis and the valley</a><a href="#walk">Inside the raid</a><a href="#laybys">Roadside</a><a href="#outside">Outlying yards</a><a href="#haven">Haven</a><a href="#weaver">South window</a><a href="README.md">Field notes</a></nav></header>
+<section id="finishes"><h2>Building finishes</h2>
+<p>Start at the three houses by the Mercy water tower. Compare the lap siding at 162, the earth render next door and the brick bungalow at 164. Choose an interior to see how the floors and walls changed.</p>
+<div class="options"><label>View &nbsp;<select></select></label><button data-light="before">Before</button><button data-light="day">Current</button><button data-light="sunset">Sunset</button></div>
+<a href="finish/corner_162_day.jpg"><img src="finish/corner_162_day.jpg" alt="The porch of Ranch 162"></a>
+</section>
+<section id="neighborhoods"><h2>Nine streets through four neighborhoods</h2>
+<div class="options"><label>Location &nbsp;<select></select></label><button data-light="day">Daylight</button><button data-light="sunset">Sunset</button><button data-light="night">Night</button></div>
+<a href="finish/juniper_day.jpg"><img src="finish/juniper_day.jpg" loading="lazy" alt="Juniper Drive in Mercy Springs"></a>
+<p>Follow the street signs or choose an overhead view to trace the loops. <a href="towns.md">See the routes, material choices and test results</a>.</p></section>
+<section id="landmarks"><h2>Along the original route</h2>
+<div class="options"><label>Landmark &nbsp;<select></select></label><button data-light="day">Daylight</button><button data-light="sunset">Sunset</button></div>
+<a href="finish/command_day.jpg"><img src="finish/command_day.jpg" loading="lazy" alt="Ellis Command Court"></a>
+<p>Approach the civic buildings and the two original Mercy houses, then look at the brick, block or render beside each entrance.</p></section>
+<section id="towns"><h2>Ellis and the valley towns</h2>
+<div class="options"><label>Location &nbsp;<select aria-label="Street or landscape"></select></label>
+<button data-light="before">Before</button><button data-light="day">Current</button><button data-light="sunset">Sunset</button><button data-light="night">Night</button></div>
+<a href="towns/mainstreet_day.jpg"><img src="towns/mainstreet_day.jpg" alt="Mercy Springs main street"></a>
+<p>Compare the same camera positions before and after the streets, new buildings, hills and dunes. The camera follows the new ground level. <a href="towns.md">Read the road and building checks</a></p></section>
+<section id="starts"><h2>Current arrivals</h2><div class="grid" id="arrivals"></div></section>
+<section id="doors"><h2>From the kerb to the interior</h2>
+<div class="options"><label>Address &nbsp;<select></select></label><button data-light="approach">Approach</button><button data-light="door">Threshold</button><button data-light="inside">Inside</button></div>
+<a href="towns/103_approach.jpg"><img src="towns/103_approach.jpg" loading="lazy" alt="Airlift hangar"></a></section>
+<section id="travel"><h2>Through the valley</h2>
+<div class="options"><label>View &nbsp;<select></select></label><button data-light="day">Daylight</button><button data-light="sunset">Sunset</button></div>
+<a href="towns/closehill_day.jpg"><img src="towns/closehill_day.jpg" loading="lazy" alt="South hills"></a></section>
+<section id="deployment" aria-label="Operations views">
+<h2>First deployment, before the expansion</h2>
+<div class="options"><label>Operations &nbsp;<select aria-label="Location"></select></label>
+<button data-light="day">Daylight · post off</button><button data-light="sunset">Sunset</button>
+<button data-light="night">Night</button><button data-light="storm">Dust front</button></div>
+<a href="deployment/curve_day.jpg"><img alt="Canyon highway" src="deployment/curve_day.jpg"></a>
+<p>Explore the earlier build from 32 viewpoints. Select an image to see it at full size. <a href="deployment.md">Routes and performance</a> · <a href="before/overview.jpg">Earlier basin</a></p>
+
+</section>
+<section id="natural"><h2>Before construction</h2>
+<p>Compare the land, river and trial road before grading the airfield and districts.</p>
+<div class="options"><label>View &nbsp;<select id="place"></select></label>
+<button data-sun="day">Midday</button><button data-sun="sunrise">Sunrise</button><button data-sun="sunset">Sunset</button>
+<button id="prev" aria-label="Previous view">←</button><button id="next" aria-label="Next view">→</button></div>
+<a id="full" href="natural/river_day.jpg"><img id="hero" src="natural/river_day.jpg" alt="Looking upstream"></a>
+<p id="caption" aria-live="polite"></p></section>
+<section id="scans"><h2>Exposed stone</h2>
+<p>Five Poly Haven scans in the Godot sandstone material. Dimensions give width, depth and height in metres. Select an image for a closer look or the name for the original CC0 asset.</p>
+<div class="grid" id="rocks"></div></section>
+<section id="materials"><h2>Surface samples</h2>
+<p>These are the original diffuse maps. The game uses OpenGL normals and packed occlusion and roughness with a regional tint.</p>
+<div class="grid" id="swatches"></div></section>
+<section id="regions"><h2>Site selection</h2>
+<p>Five landscapes and a second crop of the Moab reach. Compare the same 12 km span at ground level and from the air. Each plate includes the 4 km survey square, drainage, slopes and potential building sites.</p>
+<div class="grid" id="survey"></div></section>
+<section id="routes"><h2>Roads and airfield</h2>
+<p>Follow the freight bridge across to the filter plant, then take the shelf road upstream. Compare the Custody crossing with the relay climb. <a href="districts.jpg">Trace the routes on the survey</a>.</p>
+<div class="grid" id="lanes"></div></section>
+<section id="house"><h2>Mercy Springs / 417</h2>
+<p><a href="cottage.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="cottage.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="room"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="inside" href="cottage/approach_dusk.jpg"><img id="view" alt="The driver's cottage at dusk" src="cottage/approach_dusk.jpg"></a>
+</section>
+<section id="repair"><h2>West JCC / Repair 18</h2>
+<p><a href="hangar.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="hangar.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="bay"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="plane" href="hangar/approach_dusk.jpg"><img id="hangar" alt="The apron at dusk" src="hangar/approach_dusk.jpg"></a>
+</section>
+<section id="court"><h2>Ellis / Command court</h2>
+<p><a href="command.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="command.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="commandRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="commandInside" href="command/approach_dusk.jpg"><img id="commandView" alt="The command building at dusk" src="command/approach_dusk.jpg"></a>
+</section>
+<section id="operations"><h2>Flight operations / Tower</h2>
+<p><a href="flight.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="flight.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="flightRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="flightInside" href="flight/approach_dusk.jpg"><img id="flightView" alt="The flight building at dusk" src="flight/approach_dusk.jpg"></a>
+</section>
+<section id="six"><h2>West JCC / Block Six</h2>
+<p><a href="quarters.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="quarters.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="quartersRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="quartersInside" href="quarters/approach_dusk.jpg"><img id="quartersView" alt="The quarters building at dusk" src="quarters/approach_dusk.jpg"></a>
+</section>
+<section id="exchange"><h2>Orchard Exchange / Growers</h2>
+<p><a href="exchange.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="exchange.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="exchangeRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="exchangeInside" href="exchange/approach_dusk.jpg"><img id="exchangeView" alt="The exchange building at dusk" src="exchange/approach_dusk.jpg"></a>
+</section>
+<section id="intake"><h2>Water Treatment / Lift 2</h2>
+<p><a href="intake.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="intake.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="intakeRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="intakeInside" href="intake/approach_dusk.jpg"><img id="intakeView" alt="The intake building at dusk" src="intake/approach_dusk.jpg"></a>
+</section>
+<section id="custody"><h2>Eidolon / Site 09</h2>
+<p><a href="custody.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="custody.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="custodyRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="custodyInside" href="custody/approach_dusk.jpg"><img id="custodyView" alt="The custody building at dusk" src="custody/approach_dusk.jpg"></a>
+</section>
+<section id="shade"><h2>West JCC / Dispatch 24</h2>
+<p><a href="shade.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="shade.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="shadeRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="shadeInside" href="shade/approach_dusk.jpg"><img id="shadeView" alt="The shade building at dusk" src="shade/approach_dusk.jpg"></a>
+</section>
+<section id="motor"><h2>Motor transport / 14</h2>
+<p><a href="motor.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="motor.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="motorRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="motorInside" href="motor/approach_dusk.jpg"><img id="motorView" alt="The motor building at dusk" src="motor/approach_dusk.jpg"></a>
+</section>
+<section id="setting"><h2>Ellis and the valley</h2>
+<p>See the flight line and command road together, then follow the river east. <a href="yards.md">Field notes</a></p>
+<div class="options"><label>View &nbsp;<select></select></label>
+<button data-light="day">Daylight</button><button data-light="sunset">Sunset</button></div>
+<a href="setting/flight_line_day.jpg"><img alt="Ellis and the valley" src="setting/flight_line_day.jpg"></a>
+</section>
+<section id="walk"><h2>Inside the raid</h2><p>Step inside each building after the search points and evidence are in place.</p><div class="options"><label>Building &nbsp;<select></select></label><button data-light="day">Daylight</button></div><a href="laybys/floor_command_day.jpg"><img alt="Ellis command" src="laybys/floor_command_day.jpg"></a></section>
+<section id="laybys"><h2>Roadside crews and supplies</h2><p>Compare each search point before and after the crews’ vehicles, tools and supplies arrived.</p><div class="options"><label>Stop &nbsp;<select></select></label><button data-light="before">First pass</button><button data-light="day">Revised</button></div><a href="laybys/R00_day.jpg"><img alt="Flood gauge" src="laybys/R00_day.jpg"></a></section>
+<section id="outside"><h2>Outlying yards</h2>
+<p>Find the four field desks and compare the operating apron with the stripped transports. <a href="yards.md">Field notes</a></p>
+<div class="options"><label>View &nbsp;<select></select></label>
+<button data-light="day">Daylight</button><button data-light="sunset">Sunset</button></div>
+<a href="outside/bone_day.jpg"><img alt="Outlying yards" src="outside/bone_day.jpg"></a>
+</section>
+<section id="haven"><h2>Camp Haven / 18</h2>
+<p><a href="haven.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="haven.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="havenRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="havenInside" href="haven/approach_dusk.jpg"><img id="havenView" alt="The haven building at dusk" src="haven/approach_dusk.jpg"></a>
+</section>
+<section id="weaver"><h2>Mercy Springs / 322</h2>
+<p><a href="weaver.png">Measured floor plan</a> &nbsp; / &nbsp; <a href="weaver.md">Room notes</a></p>
+<div class="options"><label>Room or elevation &nbsp;<select id="weaverRoom"></select></label>
+<button data-light="day">Daylight</button><button data-light="dusk">Dusk</button><button data-light="torch">Torch</button></div>
+<a id="weaverInside" href="weaver/approach_dusk.jpg"><img id="weaverView" alt="The weaver building at dusk" src="weaver/approach_dusk.jpg"></a>
+</section>
+<footer><a href="#">Back to the river</a> &nbsp; / &nbsp; <a href="polyhaven.json">Source manifest</a> &nbsp; / &nbsp; <a href="https://polyhaven.com/license">Poly Haven licence</a></footer>
+<script>
+const views={
+ river:['Upstream','The river turns between a broad gravel bar and the opposite cliff.'],
+ bank:['Outer bank','Dark vertical staining cuts across the bedding above the water.'],
+ approach:['Passage entrance','Detached outcrops mark the turn away from the river.'],
+ gap:['Inside the split','Two low rock faces frame the way back to the water.'],
+ curve:['Highway bend','The centreline turns away from the river and brings the split cap into view.'],
+ highway:['Highway shelf','The road shares a narrow bench with the riparian strip.'],
+ narrows:['Rock cut','The grade follows the foot of the escarpment.'],
+ formation:['Foothills','Sage flats give way to broken ledges and spurs.'],
+ terrace:['Settlement terrace','An open fan rises towards the quarry slope.'],
+ airstrip:['Western flats','A look east from the proposed airfield basin.'],
+ rim:['Overlook','The outside bend and both arms of the river, seen from the crown of a buttress.'],
+ flight:['Flight','An elevated view across the basin from 590 m above the survey.']
+};
+const $=id=>document.getElementById(id), picker=$('place');
+for (let [key,row] of Object.entries(views)) picker.add(new Option(row[0],key));
+let light='day';
+function show(){
+ const key=picker.value, row=views[key], url='natural/'+key+'_'+light+'.jpg';
+ $('hero').src=url; $('full').href=url; $('hero').alt=row[0]+' at '+light;
+ $('caption').textContent=row[1]+'   /   Godot 4.7.2  ·  1280 × 720  ·  Screen effects off';
+ document.querySelectorAll('[data-sun]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sun===light));
+}
+picker.onchange=show;
+document.querySelectorAll('[data-sun]').forEach(b=>b.onclick=()=>{light=b.dataset.sun;show()});
+function move(n){picker.selectedIndex=(picker.selectedIndex+picker.length+n)%picker.length;show()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);show();
+function card(grid,image,name,url,info){
+ let f=document.createElement('figure');
+ f.innerHTML='<a href="'+image+'"><img loading="lazy" alt="'+name+'" src="'+image+'"></a><a href="'+url+'">'+name+'</a><figcaption>'+info+'</figcaption>';
+ $(grid).append(f);
+}
+for (let [id,size] of Object.entries({namaqualand_cliff_01:'8.28 × 4.39 × 4.96',namaqualand_cliff_02:'20.23 × 6.59 × 7.19',namaqualand_boulder_02:'2.53 × 1.23 × 0.88',namaqualand_boulder_05:'1.37 × 0.75 × 0.54',rock_face_02:'2.71 × 2.13 × 2.47'})){
+ card('rocks','scans/'+id+'.jpg',id.replaceAll('_',' '),'https://polyhaven.com/a/'+id,size+' m');
+}
+for (let [id,info] of Object.entries({cliff_side:'1.83 m · wall relief',rock_boulder_cracked:'1.39 m · jointed stone',red_mud_stones:'1.50 m · oxidised fans',damp_sand:'2.04 m · river deposits'})){
+ card('swatches','../../../assets/third_party/polyhaven/'+id+'/'+id+'_albedo.jpg',id.replaceAll('_',' '),'https://polyhaven.com/a/'+id,info);
+}
+for(let id of ['Moab','River_Bend','Sedona','Valley_of_Fire','Snow_Canyon','Capitol_Reef']){
+ card('survey',id+'_ground.jpg',id.replaceAll('_',' '),id+'.jpg','<a href="'+id+'_air.jpg">Aerial view</a>');
+}
+for(const [key,label] of Object.entries({freight:'Freight crossing',pier:'Channel piers',elbow:'Downstream approach',junction:'Basin junction',shelf:'Cliff road',custody:'Custody crossing',span:'East abutment',switch:'Relay climb',field:'West JCC reserve',threshold:'Runway approach',strip:'Turning south',apron:'East apron'})){
+ const file='infrastructure/'+key;
+ card('lanes',file+'_day.jpg',label,file+'_day.jpg','<a href="'+file+'_sunset.jpg">Sunset</a>');
+}
+for (const [k,title] of Object.entries({apron:'Ellis Command Court',fan:'Filter Road',ridge:'Isolation Approach',basin:'Mercy Commons'})){
+ const path='towns/ellis_'+k+'.jpg';
+ card('arrivals',path,title,path,'Player arrival');
+}
+function building(id,folder,places,labels=[]){
+ const node=$(id);
+ const element=key=>node.querySelector(key);
+ const rooms=element('select');
+ const picture=element('img');
+ let mood=element('[data-light=dusk]')?'dusk':element('[data-light=day]')?'day':element('[data-light]').dataset.light;
+ for(const [i,place] of places.split(' ').entries()) rooms.add(new Option(labels[i]||place[0].toUpperCase()+place.slice(1).replaceAll('_',' '),place));
+ function refresh(){
+  picture.parentNode.href=picture.src=folder+'/'+rooms.value+'_'+mood+'.jpg';
+  picture.alt=folder+' / '+rooms.value+' / '+mood;
+  node.querySelectorAll('[data-light]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.light===mood));
+ }
+ node.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>{mood=b.dataset.light;refresh()});
+ rooms.onchange=refresh;
+ refresh();
+}
+building('deployment','deployment','curve highway river rim flight freight pier custody elbow guide final circuit command settlement repairwork porchhome shops pumping east canyon crusher range bone yard roadblock pool transmit strings screening last numbers watch',["Canyon highway","Cliff road","Upstream","Outside bend","Across the basin","Freight Bridge","River crossing","Custody Bridge","Downriver","Mercy junction","Airfield approach","Ellis apron","Command court","Mercy Springs","South Window","Driver’s cottage","Orchard Exchange","Water Treatment","Eidolon Site 09","East canyon","Crusher","Proving Grounds","The Boneyard","Quarry road","Civil gate","Motor pool","Summit Relay","Sunfield","Quarantine Processing","Last Chance","Runway 36","Barracks approach"]);
+building('house','cottage','approach front side rear roof porch entry lounge kitchen laundry hall driver case bath child stove');
+building('repair','hangar','approach front side rear roof entrance threshold crew bay crane lathe shop desk cutoff release parts issue service gear arches flight');
+building('court','command','approach front side rear roof entrance portico duty counter hall movement courier reader notice watch radio wash comms staff archive orders aide command harlow flight');
+building('operations','flight','approach front side rear roof entrance hall line dispatch brief lounge bunk change wc equipment panel stair landing cab desk north south overlook air');
+building('six','quarters','approach front side rear roof entrance porch dayroom hall kitchen laundry watch lead relief showers wc reading roster basin chest lead_desk');
+building('exchange','exchange','approach front side rear roof entrance arcade lobby aisle till counter fruit stock prep wc office orders loading');
+building('intake','intake','approach front side rear roof entrance threshold hall pump flange hoist transfer weld meter counter book filters filter_bench controls breakers yard reading');
+building('custody','custody','approach front side rear roof entrance portal identity counter cart gallery watch archive reader freight backup wash wc inspection bench breach cargo service');
+building('shade','shade','approach front side rear roof entrance tow propulsion cart underwing wheel truss');
+building('motor','motor','approach front side rear roof entrance through truck lift press hydraulic receive pallet office keys dispatch electric counter');
+building('setting','setting','flight_line final circuit service west apron_edge mercy shops pumping east canyon watch fuel meters line power roadblock barriers pool numbers inset');
+building('outside','outside','bone broken recovery strings inverter module freight04 fork transmit standby screening ambulance last pump hip range recorder crusher conveyor pit tool_crib');
+building('haven','haven','approach front side rear roof entrance ambulance arrival luggage counter crossing ward transfer exam wash register receipt roll linen isolation cots rest east');
+building('weaver','weaver','front approach rear roof street cistern garden screen porch trade machine canvas inside kitchen living passage bed wash');
+building('walk','laybys','floor_command floor_cottage floor_hangar floor_flight floor_quarters floor_exchange floor_intake floor_custody floor_shade floor_motor floor_haven floor_weaver',['Ellis Command','Driver cottage','Repair 18','Flight operations','Block Six','Orchard','Water Treatment','Site 09','Dispatch','Motor pool','Haven','South Window']);
+building('laybys','laybys','R00 R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19',["Flood gauge","Crash cart","West roadblock","Cut fence","Radio van","Aid convoy","Survey cairn","Line crew","Pump bypass","Haul wreck","Salvage camp","Mile 17","Mail route","Crash tender","Forward observer","Array service","Dust sampler","Convoy tail","Signal team","Medevac halt"]);
+building('finishes','finish','corner_162 corner_163 corner_164 corner_165 corner_167 door_162 inside_162 inside_163 corner_150 inside_150 corner_151 corner_152 retail mainstreet medrow corner_112 corner_119 inside_103 rooftops inside_164',["Ranch 162, lap siding","Adobe 163, earth render","Bungalow 164, face brick","Ranch 165, blue boards","Adobe 167, lime finish","Shutters and porch","Ranch floorboards","Clay floor tile","Mercy café","Café counter floor","Mercy market","Post office","Quarry Grade","Mercy Main Street","Ellis Medical Row","Infirmary","Rescue bay","Hangar 103","Mercy Commons roofs","Bungalow wallpaper"]);
+building('neighborhoods','finish','juniper schoolhouse mesa cider orchardst cottonwood court quartersrow officers juniperair mesaair orchardloop cottonair rowair signwalk blades',["Mercy • Juniper Drive","Schoolhouse Lane","Mesa Circle","Orchard • Cider Street","Packinghouse Lane","Haven • Cottonwood Road","School Court","Ellis • Officers Row","South Quarters","Juniper from above","Mesa Circle from above","Orchard from above","Haven from above","Ellis from above","Juniper approach","Street sign"]);
+building('landmarks','finish','command courthouse toweroffice towerstep barracks billetstep evidence recordstep drygoods exchangestep porchhome cottageentry repairwork loomhouse',["Ellis Command Court","Command window","Flight Operations","Operations canopy","Block Six","Billet entrance","Site 09","Site 09 entry","Orchard Exchange","Exchange arcade","Driver’s house","Driver’s porch","Weaver’s workshop","South window"]);
+building('towns','towns','mainstreet basecamp hangars medrow mercyair orchardair havenair freighttown muster sands duneflight hills switchback bankend tankend commandturn crossing westgate hillside washhills apronroad salvage',["Mercy Main Street","Ellis from the Kestrel pad","Apron hangars","Medical Row","Mercy from the south","Orchard Exchange","Haven from the east","Freight and Mill Street","Ellis water tower","Windward slope","Central dunes","South rim hills","Site 09 bend","Site 09 shoulder","Tank Spur","Command junction","Freight crossing","North fork","Ellis south hills","Wash Road dunes","Flight shops","Salvage turn"]);
+building('doors','towns','103 106 112 119 128 142 150 151 155 161 162 163 164 184 228 243 177 293 301 305 318 335',["Airlift 103","Ward 106","Ward 112","Rescue 119","Mess 128","Records 142","Cafe 150","Market 151","Barber 155","Chapel 161","Ranch 162","Adobe 163","Bungalow 164","Garage 184","Supply 228","Lab 243","Juniper bungalow 177","Mesa bungalow 293","Cider ranch 301","Cottonwood bungalow 305","Officers Row adobe 318","South Quarters bungalow 335"]);
+building('travel','towns','closehill ridge sandface dunecrest westroad mercywest ward mill run outbound civic shoprow bill hangarwest',["Ellis south hills","South ridge","Dune face","Wash Road crest","Flight service","Mercy entrance","Ellis wards","Mill Street","Flight line","Haven turn","Basin terrace","Orchard shops","Billet Street","Apron from the west"]);
+</script>
+</html>

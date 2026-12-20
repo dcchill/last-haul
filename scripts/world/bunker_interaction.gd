@@ -13,16 +13,13 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position.y = 1.0
 	add_child(shape)
-	var label := Label3D.new()
-	label.text = title
-	label.position.y = 2.1
-	label.font_size = 32
-	label.pixel_size = 0.0035
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	add_child(label)
+	# Counter and corridor lettering is fixed to the architecture. The
+	# interaction itself only appears when the player faces the service.
 
 func get_prompt(_player: Player) -> String:
-	return "[F] " + title
+	if name in Trading.SHOPS:
+		return "Trade · " + title
+	return title
 
 func interact(_player: Player) -> void:
 	activate.call()

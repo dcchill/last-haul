@@ -99,7 +99,7 @@ func _hud() -> void:
 	elif d.cranking > 0.0:
 		lines.append("Starting...")
 	elif not d.engine_running and player.seat_id == "driver":
-		lines.append("Engine off  [K]")
+		lines.append("Engine off  [%s]" % Game.key_hint("vehicle_ignition"))
 	var st := v.state
 	if third_person:
 		lines.append("%d km/h   fuel %d%%" % [roundi(v.speed_kmh()), ceili(100.0 * st.fuel_l / maxf(st.fuel_capacity(), 0.01))])
@@ -113,7 +113,7 @@ func _hud() -> void:
 			lines.append("ENGINE DAMAGED")
 	if v.is_overturned():
 		lines.append("OVERTURNED")
-	lines.append("%s   [C] seat  [H] view%s" % [v.seat(player.seat_id).name, "  [L] lights" if player.seat_id == "driver" else ""])
+	lines.append("%s   [%s] Seat  [%s] View%s" % [v.seat(player.seat_id).name, Game.key_hint("vehicle_seat_next"), Game.key_hint("view_toggle"), "  [%s] Lights" % Game.key_hint("vehicle_lights") if player.seat_id == "driver" else ""])
 	_label.text = "\n".join(lines)
 	_label.visible = not player.ui_open
 	_label.add_theme_color_override("font_color",UITheme.WARN if d.flooded or st.overheating() else UITheme.TEXT)

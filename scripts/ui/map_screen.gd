@@ -13,6 +13,8 @@ var icon := "+"
 var caption := ""
 var floor_id := ""
 var roads := true
+var buildings := true
+var _labels: Array[Rect2] = []
 var notes := true
 var satellite := false
 var _stroke := {}
@@ -46,7 +48,8 @@ func open() -> void:
 		var prefix := "res://data/field_maps/" + str(svc.zone_id)
 		if ResourceLoader.exists(prefix+"_aerial.res"):
 			_aerial = load(prefix+"_aerial.res")
-		if ResourceLoader.exists(prefix+"_relief.res"):
+		# A zone can supply a survey specific to its current playable extent.
+		if _terrain == null and ResourceLoader.exists(prefix+"_relief.res"):
 			_terrain = load(prefix+"_relief.res")
 		_sites = raid.zone.map_data.extracts + raid.zone.map_data.get("conditional_sites",[])
 		for shape in raid.zone.map_data.shapes:
@@ -133,6 +136,30 @@ func _text(pos: Vector2, value: String, color := INK) -> void:
 	draw_string_outline(UITheme.font(), pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color("111b19"))
 	draw_string(UITheme.font(), pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, color)
 
+# Prefer a neighbouring clear baseline. Crowded names remain available on
+# hover and in the survey list. Never add a symbol for undiscovered content.
+func _site_name(at: Vector2, title: String, ink: Color) -> void:
+	if not Rect2(Vector2.ZERO,size).has_point(at):
+		return
+	var width := UITheme.font().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+	for x in [11.0,-width-11.0]:
+		for y in [-11.0,-29.0,6.0]:
+			var rect := Rect2(at+Vector2(x,y),Vector2(width,22))
+			if not Rect2(Vector2(8,8),size-Vector2(16,16)).encloses(rect):
+				continue
+			if _labels.any(func(other): return other.intersects(rect)):
+				continue
+			_labels.append(rect.grow(3))
+			_text(rect.position+Vector2(0,17),title,ink)
+			return
+
+func charted(id: String) -> bool:
+	if svc.observed.has(id):
+		return true
+	if svc.zone_id == "whiteout" and id in ["cable_car","service_tunnel"]:
+		return false
+	return exit_known(id,raid.conditions)
+
 func exit_status(id: String) -> String:
 	var info: Dictionary = svc.observed.get(id, {})
 	if info.is_empty():
@@ -164,6 +191,7 @@ func _draw() -> void:
 		if roads:
 			for rect in raid.zone.map_data.roads:
 				draw_rect(rect, Color("a09c82"))
+		if buildings:
 			for b in raid.zone.map_data.buildings:
 				if not is_wall(b.rect) or svc.chart.detail:
 					draw_rect(b.rect, Color("c3c0a5"))
@@ -185,24 +213,34 @@ func _draw() -> void:
 	if floor_id != "" and svc.zone_id=="whiteout":
 		raid.zone.survey.draw_names(self,svc.chart.plans[floor_id],xf)
 	if floor_id == "":
-		if roads and zoom >= 2.0:
+		_labels.clear()
+		if buildings and zoom >= 2.0:
 			for building in raid.zone.map_data.buildings:
 				if svc.chart.pois.has(building.name) and not is_wall(building.rect):
 					var point: Vector2 = xf * building.rect.get_center()
 					if point.distance_to(get_local_mouse_position()) < 48:
 						hover = building.name
-		for poi in raid.zone.map_data.pois:
-			if svc.chart.pois.has(poi.name):
-				_text(xf * poi.pos, poi.name)
 		for exit in _sites:
-			if svc.zone_id=="whiteout" and exit.id in ["cable_car","service_tunnel"] and not svc.observed.has(exit.id):
+			if not charted(exit.id):
 				continue
 			var pos: Vector2 = xf * exit.pos
 			draw_rect(Rect2(pos - Vector2(6,6), Vector2(12,12)), AMBER, false, 3.0)
 			var status := exit_status(exit.id)
-			_text(pos + Vector2(10, 5), exit.name, AMBER)
+			_site_name(pos,exit.name,AMBER)
 			if pos.distance_to(get_local_mouse_position()) < 40:
 				hover = exit.name + "    " + status
+		for poi in raid.zone.map_data.pois:
+			if svc.chart.pois.has(poi.name):
+				var pos: Vector2 = xf * poi.pos
+				draw_circle(pos,3.0,INK)
+				_site_name(pos,poi.name,INK)
+				if pos.distance_to(get_local_mouse_position()) < 18:
+					hover = poi.name
+		if is_instance_valid(DeCay.field.get("drone")) and DeCay.field.raid==raid and DeCay.online(svc):
+			var courier: Vector3 = DeCay.field.drone.global_position
+			var mark: Vector2 = xf*Vector2(courier.x,courier.z)
+			draw_arc(mark,7,0,TAU,24,AMBER,2,true)
+			_text(mark+Vector2(10,0),"deCay / "+DeCay.field.drone.phase,AMBER)
 		if svc.fixes.has("car"):
 			var live: bool = svc.vehicle_live and svc.positioning() and svc.gain() > 0
 			_text(xf * svc.fixes.car.pos, "Vehicle" if live else "Vehicle  /  stale  " + svc.fixes.car.time)

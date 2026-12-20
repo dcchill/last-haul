@@ -10,6 +10,8 @@ func review() -> void:
 	for option in args.slice(2):
 		if option in ["alternate", "reverse", "fitted", "variant", "mixed", "ace", "collector"]:
 			presets += 1
+		elif option in ["rails","paired"]:
+			presets += 1
 		elif option.begins_with("finish=") and finish.is_empty():
 			finish = option.trim_prefix("finish=")
 			if finish not in ["black", "tan", "olive", "worn"]:
@@ -88,6 +90,32 @@ func review() -> void:
 				push_error("Cannot preview " + part)
 				get_tree().quit(1)
 				return
+	if args.has("rails") or args.has("paired"):
+		var bag := InvGrid.new(16,16)
+		if item.parts.has("rear"):
+			WeaponParts.remove(item,"rear",[bag])
+		var ids := ["part_holo_compact"]
+		if item.id=="rifle_ak47":
+			ids.push_front("part_ak_railed_cover")
+			ids.append_array(["part_ak_handguard_long","part_grip_vertical","part_laser_light"])
+		if args.has("paired"):
+			ids.append("part_magnifier_3x")
+		for id in ids:
+			var part := ItemStack.create(id)
+			bag.add_auto(part)
+			var error := WeaponParts.fit(item,part,[bag])
+			if error != "":
+				push_error(error)
+				get_tree().quit(1)
+				return
+		for slot_name in ["under","side"]:
+			var choices := WeaponParts.Rails.choices(item,slot_name)
+			if not choices.is_empty():
+				var result := WeaponParts.Rails.move(item,slot_name,choices.back().key,WeaponParts.signature(item))
+				if result!="":
+					push_error(result)
+					get_tree().quit(1)
+					return
 	item.rounds = 1
 	if args.has("roundtrip"):
 		var serialized := JSON.stringify(item.to_dict())
@@ -174,6 +202,31 @@ func review() -> void:
 		print("HEADLESS checked player model only, no images or frame timings")
 		get_tree().quit()
 		return
+	if args.has("rails") or args.has("paired"):
+		raid.player.view.set_third_person(false)
+		var stops := WeaponParts.Rails.choices(item,"optic")
+		for label in ["near","default","far"]:
+			var target: Array = stops.front().key if label=="near" else (stops.back().key if label=="far" else ["top",0])
+			var error := WeaponParts.Rails.move(item,"optic",target,WeaponParts.signature(item))
+			if error != "":
+				push_error(error)
+				get_tree().quit(1)
+				return
+			Profile.loadout.changed.emit()
+			await get_tree().create_timer(0.8).timeout
+			Input.action_press("aim")
+			await get_tree().create_timer(1.1).timeout
+			await settle(4)
+			var pw := raid.player.weapons
+			if not pw.viewmodel.is_visible_in_tree() or pw.ads_t<0.99 or pw._signature!=WeaponParts.signature(item):
+				push_error("Wrong camera, pose or build in rail review")
+				get_tree().quit(1)
+				return
+			print("RAIL ",label," ",target," ads ",pw.ads_t," sight ",pw.model.get_node("Sight").position)
+			save(folder,"aim_"+label)
+			Input.action_release("aim")
+			await get_tree().create_timer(0.8).timeout
+			save(folder,"hip_"+label)
 	save(folder,"day")
 	if args.has("still"):
 		get_tree().quit()
@@ -277,7 +330,7 @@ func motion_review(raid: Raid, folder: String, simulation: bool) -> void:
 	var start := player.global_position
 	var yaw := player._yaw
 	var viewport := get_viewport().get_viewport_rid()
-	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json")).items
+	var items: Dictionary = ItemDB.items
 	var report := FileAccess.open(folder.path_join("simulation.csv" if simulation else "motion.csv"), FileAccess.WRITE)
 	if not report:
 		get_tree().quit(1)

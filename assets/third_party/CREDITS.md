@@ -32,4 +32,18 @@ Project-supplied Meshy output received on 2026-12-14
 
 Project-supplied Meshy output received on 2026-12-15
 
-- [HAHA thermal helmet](../loot/CREDITS.md#haha-thermal-helmet) with an original woodland cover, visor and fittings. Account plan and redistribution rights remain under review.
+- [HAHA thermal helmet](../loot/CREDITS.md#historical-haha-thermal-helmet) with an original woodland cover, visor and fittings. Account plan and redistribution rights remain under review.
+
+## Badlands red rock study
+
+Poly Haven, [CC0 1.0](https://polyhaven.com/license), acquired 19 December 2026.
+
+- [Cliff Side](https://polyhaven.com/a/cliff_side) by James Ray Cock, Jenelle van Heerden, Dario Barresi ([adaptation](polyhaven/cliff_side/LICENSE.txt))
+- [Rock Boulder Cracked](https://polyhaven.com/a/rock_boulder_cracked) by Dario Barresi, Dimitrios Savva ([adaptation](polyhaven/rock_boulder_cracked/LICENSE.txt))
+- [Red Mud Stones](https://polyhaven.com/a/red_mud_stones) by Rob Tuytel ([adaptation](polyhaven/red_mud_stones/LICENSE.txt))
+- [Damp Sand](https://polyhaven.com/a/damp_sand) by eye-candy.xyz ([adaptation](polyhaven/damp_sand/LICENSE.txt))
+- [Namaqualand Cliff 01](https://polyhaven.com/a/namaqualand_cliff_01) by Jenelle van Heerden, Rico Cilliers ([adaptation](polyhaven/namaqualand_cliff_01/LICENSE.txt))
+- [Namaqualand Cliff 02](https://polyhaven.com/a/namaqualand_cliff_02) by Dario Barresi, Rico Cilliers ([adaptation](polyhaven/namaqualand_cliff_02/LICENSE.txt))
+- [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) by Greg Zaal, Rico Cilliers ([adaptation](polyhaven/namaqualand_boulder_02/LICENSE.txt))
+- [Namaqualand Boulder 05](https://polyhaven.com/a/namaqualand_boulder_05) by Jenelle van Heerden, Dario Barresi ([adaptation](polyhaven/namaqualand_boulder_05/LICENSE.txt))
+- [Rock Face 02](https://polyhaven.com/a/rock_face_02) by Dario Barresi, Rico Cilliers ([adaptation](polyhaven/rock_face_02/LICENSE.txt))

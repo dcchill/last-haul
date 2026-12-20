@@ -278,7 +278,7 @@ func _map(center: Vector3, width: float) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(width,width*.574)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load("res://data/field_maps/badlands_relief.res")
+	mat.albedo_texture = load("res://data/field_maps/river_bend.res")
 	mat.albedo_color = Color("978d76")
 	mat.emission_enabled = true
 	mat.emission_texture = mat.albedo_texture

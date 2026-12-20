@@ -152,11 +152,18 @@ static func item(data, depth: int) -> bool:
 			"tc":
 				if not number(data.tc,-273,5000):
 					return false
+			"market_id":
+				# Provenance only. Ownership still comes from the host inventory.
+				if not data[key] is String or data[key].length()>64 or data[key].is_empty():
+					return false
 			"id","ammo","finish","tag","lube","jam":
 				if not data[key] is String or data[key].length() > 128:
 					return false
 			"contents":
 				if not def.has("container") or not grid(data.contents,def.container.w,def.container.h,depth+1,def.container.get("thermal_case",false)):
+					return false
+			"rail_positions":
+				if not data.has("parts") or not WeaponParts.Rails.well_formed(data[key]):
 					return false
 			"parts":
 				if not def.has("weapon") or not data.parts is Dictionary or data.parts.size() > 32:
@@ -172,6 +179,8 @@ static func item(data, depth: int) -> bool:
 				return false
 	if data.has("parts"):
 		var built := ItemStack.from_dict(data)
+		if not WeaponParts.Rails.valid(built.id,built.parts,data.get("rail_positions",{})):
+			return false
 		for part in built.parts.values():
 			if WeaponParts.refusal(built,part) != "":
 				return false

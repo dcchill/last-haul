@@ -63,28 +63,30 @@ void fragment() {
 	vec3 streaks = local_pos * vec3(52.0, 570.0, 61.0);
 	float fibre = grain(streaks + timber * patch * 2.4);
 	float line = (1.0 - smoothstep(0.12, 0.32, fibre)) * detail;
-	float contact = smoothstep(0.45, 0.85, patch);
-	color *= 1.0 + timber * ((fibre - 0.5) * 0.48 - line * 0.26) * detail;
-	color += vec3(0.045, 0.043, 0.04) * line * metallic * contact;
-	finish -= contact * (0.055 + 0.12 * line);
-	vec4 wear = surface_sample(patina,local_pos*2.16+vec3(.22,.45,.18),surface_weights(local_normal));
+	// UV2.x marks exposed edges. Break up the polish along them without
+	// letting patina chips and scratches strip paint on flat panels.
 	float cavity = command_shell ? 0.0 : UV2.y;
-	float dust = min(.56,wear.g*(.31+.25*cavity)+wear.b*.11);
-	color *= (1.0 - 0.32*cavity) * (.78 + .38*wear.r);
+	float edge = command_shell ? 0.0 : smoothstep(0.14, 0.38, UV2.x);
+	edge *= 1.0 - 0.8 * cavity;
+	vec4 wear = surface_sample(patina,local_pos*2.16+vec3(.22,.45,.18),surface_weights(local_normal));
+	float contact = smoothstep(0.28, 0.78, patch + tooth * 0.45);
+	float rub = edge * (0.08 + 0.32 * contact + 0.28 * wear.a + 0.12 * wear.b);
+	float dust = wear.g * (0.04 + 0.22 * cavity) * (1.0 - edge);
+	color *= 1.0 + timber * ((fibre - 0.5) * 0.48 - line * 0.26) * detail;
+	color += vec3(0.045, 0.043, 0.04) * line * metallic * rub;
+	color *= (1.0 - 0.32*cavity) * (0.95 + 0.10 * wear.r);
 	color = mix(color,vec3(.16,.114,.074),dust);
-	float rub = (command_shell ? .0 : UV2.x) * smoothstep(0.18, 0.78, patch + tooth * 0.65);
-	rub = clamp(rub+wear.a*.88+wear.b*.20,0.0,1.0);
-	finish += .34*dust+.15*(wear.r-.5);
+	finish += 0.34 * dust + 0.06 * (wear.r - 0.5);
 	metallic *= 1.0-dust;
 	vec3 exposed = mix(mix(color * 1.65, vec3(0.32,0.33,0.33), metallic), vec3(0.34,0.17,0.065), timber);
-	ALBEDO = mix(color * (0.90 + 0.20 * patch + 0.25 * tooth), exposed, rub * 0.65);
+	ALBEDO = mix(color * (0.96 + 0.08 * patch + 0.16 * tooth), exposed, rub * 0.65);
 	METALLIC = mix(metallic, sqrt(metallic), rub);
-	ROUGHNESS = clamp(finish + (patch - 0.5) * 0.15 + tooth * 0.18 - rub * 0.21, 0.2, 0.95);
+	ROUGHNESS = clamp(finish + (patch - 0.5) * 0.08 + tooth * 0.14 - rub * 0.30, 0.2, 0.95);
 	vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
 	vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
 	vec3 r = cross(dy,n), s = cross(n,dx);
 	float det = dot(dx,r);
-	float height = tooth * mix(0.00011, 0.00004, metallic) - line * 0.00004;
+	float height = tooth * mix(0.00011, 0.00004, metallic) - line * rub * 0.00004;
 	vec3 grad = r * dFdx(height) + s * dFdy(height);
 	NORMAL = normalize(n - sign(det) * grad / max(abs(det), 1e-12));
 	if (depth > 0.0) {

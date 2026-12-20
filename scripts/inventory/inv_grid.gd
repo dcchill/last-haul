@@ -80,16 +80,35 @@ func entry_at(cell: Vector2i) -> Dictionary:
 
 ## Whether a stack of this kind may live in this grid at all.
 func accepts(stack: ItemStack) -> bool:
+	return restriction(stack) == ""
+
+func restriction(stack: ItemStack) -> String:
 	if stack == null:
-		return false
-	if not allow_bulky:
-		if ItemDB.is_bulky(stack.id):
-			return false
+		return "Item unavailable"
+	if not allow_bulky and ItemDB.is_bulky(stack.id):
+		return "Bulky item · needs free hands or cargo space"
 	if no_containers and stack.contents != null:
-		return false
+		return "This storage cannot hold containers"
 	if stack.holds_grid(self):
-		return false
-	return true
+		return "A bag cannot go inside itself"
+	return ""
+
+func refusal(stack: ItemStack, pos := Vector2i.ZERO, rot := false, exact := false) -> String:
+	var reason := restriction(stack)
+	if reason != "":
+		return reason
+	if _too_heavy(stack):
+		return "Weight limit exceeded" if max_weight > 0 and total_weight()+stack.total_weight() > max_weight+0.001 else "Outer container weight limit exceeded"
+	var fp := stack.footprint(rot)
+	if exact:
+		if not Rect2i(Vector2i.ZERO,Vector2i(width,height)).encloses(Rect2i(pos,fp)):
+			return "Outside grid · needs %d × %d cells" % [fp.x,fp.y]
+		if not can_place(stack,pos,rot):
+			return "Cells occupied"
+		return ""
+	if can_fit(stack):
+		return ""
+	return "No free space for %d × %d cells" % [fp.x,fp.y]
 
 ## Whether `extra` more kilograms fit under this grid's limit and every limit around it.
 func room_for(extra: float) -> bool:

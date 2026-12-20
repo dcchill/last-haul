@@ -44,6 +44,8 @@ func _yard(person := true) -> Yard:
 	y.car.position = Vector3(0, 0.05, 0)
 	if person:
 		y.player = Player.new()
+		# Yard.aim casts from the standing eye, even when the profile defaults to chase view.
+		y.player.start_in_first_person = true
 		y.player.setup(Profile.loadout, Profile.character)
 		y.add_child(y.player)
 		y.player.global_position = Vector3(-6, 0.05, 6)

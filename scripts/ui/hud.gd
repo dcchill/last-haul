@@ -12,6 +12,8 @@ var _checked:ItemStack
 var _last_action := ""
 var _extracting := false
 var font: Font
+var _feedback := preload("res://scripts/ui/feedback.gd").new()
+var _pause_keys := {}
 var notes: Array = []   # {text, kind, t}
 var dmg_t := 0.0
 var dmg_dir := Vector3.ZERO
@@ -81,10 +83,16 @@ func _ready() -> void:
 		dmg_dir = dir)
 
 func notify(text: String, kind := "info") -> void:
-	notes.push_front({"text": text, "kind": kind, "t": 6.0})
-	if notes.size() > 6:
+	if not _feedback.accept(text,kind):
+		return
+	var urgent := kind == "danger"
+	var index := 0
+	while not urgent and index < notes.size() and notes[index].kind == "danger":
+		index += 1
+	var message := "!  " + text if urgent else text
+	notes.insert(index,{"text":text,"kind":kind,"t":6.0 if urgent else 4.0,"lines":_wrap(message,620.0)})
+	if notes.size() > 4:
 		notes.pop_back()
-	notes[0]["lines"] = _wrap(text, 620.0)
 	if kind == "danger" and Profile.tablet.prefs.critical and not raid.player.tablet_active:
 		UITheme.Design.SOUND.play("urgent")
 	if raid.inventory_ui and (raid.player.tablet_active or kind == "danger"):
@@ -116,7 +124,7 @@ func _build_record_panel() -> void:
 	record_title = UITheme.wrapped("", Color(0.45, 0.1, 0.06), 640)
 	record_body = UITheme.wrapped("", UITheme.INK, 640)
 	record_unlock = UITheme.wrapped("", Color(0.45, 0.24, 0.02), 640)
-	for l in [record_title, record_body, record_unlock, UITheme.label("[F] / [Esc] close", 12, Color(0.38, 0.32, 0.28))]:
+	for l in [record_title, record_body, record_unlock, UITheme.label("[%s] / [Esc] close" % Game.key_hint("interact"), 12, Color(0.38, 0.32, 0.28))]:
 		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 		v.add_child(l)
 	record_panel.visible = false
@@ -161,12 +169,17 @@ func _build_pause() -> void:
 	grid.add_theme_constant_override("h_separation", 20)
 	grid.add_theme_constant_override("v_separation", 5)
 	inside.add_child(grid)
-	for row in [["WASD", "Move"], ["Shift, C/Ctrl, Space", "Sprint, crouch, jump"], ["LMB, RMB", "Fire, aim"], ["R, T", "Reload, cycle ammo"],
-			["1 / 2 / 3", "Primary, sidearm, holster"], ["F", "Interact (hold to search)"], ["Tab, M", "Inventory, map"], ["L, V, G", "Flashlight, strike, drop salvage"], ["In water: Space, C", "Rise, sink. Space at a bank climbs out"],
-			["Hold 4", "Quick use radial"], ["Q / E / X", "HELIX slots (again to end)"], ["Inventory", "Drag, R rotate, Ctrl+click send"],
-			["", "Shift+drag split, right click"], ["F3", "AI debug"]]:
-		grid.add_child(UITheme.label(row[0], 12, UITheme.TEXT))
-		grid.add_child(UITheme.label(row[1], 12, UITheme.DIM))
+	for pair in [["move_forward move_left move_back move_right","Move"],["sprint crouch jump","Sprint, crouch, jump"],
+			["fire aim","Fire, hold aim"],["reload cycle_ammo","Reload, cycle ammo"],["weapon_primary weapon_secondary holster","Primary, sidearm, holster"],
+			["interact","Interact / hold to search"],["inventory map","Inventory, navigation"],["tablet","FIELD OS"],["field_medical field_operations","Medical, operations"],
+			["flashlight melee drop_carry","Light, strike, drop salvage"],["jump crouch","In water · rise, sink"],["field_quick","Hold for quick use"],
+			["helix_1 helix_2 helix_3","HELIX abilities"],["rotate_item","Rotate while dragging"]]:
+		var keys := UITheme.label("",15,UITheme.ACCENT)
+		keys.custom_minimum_size.x = 190
+		keys.clip_text = true
+		_pause_keys[keys] = pair[0]
+		grid.add_child(keys)
+		grid.add_child(UITheme.label(pair[1],15))
 	pause_panel.visible = false
 	graphics_panel = GraphicsPanel.new()
 	graphics_panel.visible = false
@@ -182,6 +195,14 @@ const ABANDON := "Abandon raid (lose carried gear)"
 
 func _toggle_pause() -> void:
 	pause_panel.visible = not pause_panel.visible
+	if pause_panel.visible:
+		for label in _pause_keys:
+			var keys := PackedStringArray()
+			for id in _pause_keys[label].split(" "):
+				keys.append(Game.key_hint(id))
+			label.text = " / ".join(keys)
+			label.tooltip_text = label.text
+			label.mouse_filter = Control.MOUSE_FILTER_PASS
 	confirm_abandon = false
 	_abandon_btn.text = ABANDON
 	if Coop.active() and not Coop.result.is_empty():
@@ -408,8 +429,7 @@ func _draw_hud() -> void:
 	# --- Interaction prompt and hold progress
 	if p.focus_prompt != "" and not p.ui_open and not p.world_prompt:
 		var hold := p.hold_fraction()
-		var key := "[F] " if not p.focus_prompt.contains("unavailable") and not p.focus_prompt.contains("Requires") else ""
-		var prompt := key+p.focus_prompt.trim_prefix("[F] ")
+		var prompt := p.interaction_text()
 		var width := minf(vs.x-48,UITheme.text_width(prompt)+64)
 		var plate := Rect2(c.x-width/2,c.y+30,width,34)
 		UITheme.Design.plate(draw,plate,UITheme.SHADOW,UITheme.LINE,7)
@@ -511,7 +531,7 @@ func _draw_hud() -> void:
 	var right := Vector2(vs.x-344,vs.y-42)
 	var lines := []
 	if p.carrying_bulky():
-		lines.append(["[G]  "+ItemDB.display_name(p.loadout.hands.id),UITheme.ACCENT])
+		lines.append(["[%s]  " % Game.key_hint("drop_carry")+ItemDB.display_name(p.loadout.hands.id),UITheme.ACCENT])
 	if p.overloaded():
 		lines.append(["OVERLOADED   %.1f kg" % p.carried_weight(),UITheme.DANGER])
 	if p.flashlight_on():

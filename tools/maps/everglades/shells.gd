@@ -66,6 +66,7 @@ func build(key: String, s: Dictionary) -> void:
 	shell.finish(root, out_root + "meshes/%s_mesh.res" % name_, "Mesh", true, rename())
 	_occluder()
 	_rooms()
+	preload("res://tools/maps/everglades/fixtures.gd").fit(root,key)
 	_doors()
 	_decals()
 	_sign()

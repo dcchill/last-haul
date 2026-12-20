@@ -1,0 +1,35 @@
+# Rebuilding the supplied armory
+
+Run from the project root on Windows. Keep the original folder names and archives in the supplied `new guns` directory. Use an empty staging directory outside the repository. The source files stay untouched. The [review](../../../Documentation/AssetProduction/Equipment/Armory/README.md) lists the builds and the [catalog](../../../data/armory.json) holds their game properties.
+
+Use Python with Blender's `bpy==4.3.0` for extraction. The conversion step uses NumPy, SciPy, Pillow and `meshoptimizer==0.2.30a0`. The commands assume 7-Zip and the Godot 4.7 console executable are available. Set `$blenderPython` and `$godot` to the appropriate executables.
+
+```powershell
+$source = Join-Path $HOME 'Downloads\new guns'
+$stage = Join-Path $env:TEMP ("armory-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $stage
+Get-ChildItem $source -Recurse -File | Where-Object Extension -In '.zip','.rar' | ForEach-Object {
+    & 'C:\Program Files\7-Zip\7z.exe' x $_.FullName "-o$stage\$($_.Directory.Parent.Name)" -y
+}
+& $blenderPython tools/weapons/armory/extract.py $source $stage
+py tools/weapons/armory/build.py $source $stage
+& $godot --headless --path . --import
+py tools/weapons/audit_art.py
+```
+
+The extractor records transformed triangles and an ordered object and material table. It also unpacks the VSS textures. The build checks each triangle array against [sources.json](sources.json) before using its object or connected component indices. Keep the manifest in order. Inspect the selections again if Blender or the supplied geometry changes. Append output folder names such as `m249 m249_para` to build only those models. Output is relative to the working directory, under `assets/weapons`.
+
+Refresh the loot audit before building the four ammunition props. Regenerate the catalog icons after the models import.
+
+```powershell
+& $godot --headless --path . res://tools/loot/review.tscn -- audit
+py tools/loot/studio.py ammo_9x39 ammo_338 ammo_408 ammo_58x42
+& $godot --headless --path . --script res://tools/loot/pack.gd
+& $godot --headless --path . --import
+$ids = (Get-Content data/armory.json -Raw | ConvertFrom-Json).items.PSObject.Properties.Name
+& $godot --path . --position -6000,-6000 res://tools/icons/bake_item_icons.tscn -- ($ids -join ',')
+& $godot --headless --path . --import
+$env:LH_SUITES = 'attachments,weapons,weapon_parts,inventory,parallax,thermal'
+& $godot --headless --path . res://tests/test_runner.tscn
+& $godot --path . --disable-vsync res://tools/weapons/raid_review.tscn -- "$stage\captures" smg_ghm9 roundtrip
+```

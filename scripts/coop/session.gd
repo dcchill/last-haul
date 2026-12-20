@@ -338,6 +338,9 @@ func _end_reconnect() -> void:
 
 func _launch() -> void:
 	conditions = Raid.roll_conditions(Profile.raid_counter+1,Profile.discoveries,zone)
+	# Static furniture and tabletop keys are rebuilt on every peer,
+	# including a cold rejoin. The host owns this one world roll.
+	conditions["world_loot_mult"] = Profile.character.mod("rare_loot_mult")
 	raid_id = random_id()
 	if not _prepare():
 		raid_id = ""

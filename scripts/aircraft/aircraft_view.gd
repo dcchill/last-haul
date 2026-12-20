@@ -124,7 +124,7 @@ func _place(dt: float) -> void:
 			sway = (-_accel * 0.0018).limit_length(0.03)
 		_sway = _sway.lerp(sway, 1.0 - exp(-7.0 * dt))
 		var eye := xf * a.seat_eye(player.seat_id) + body * (_sway + _vibration(dt))
-		want = Transform3D(body * Basis(Vector3.UP, player._yaw) * Basis(Vector3.RIGHT, player._pitch), eye)
+		want = Transform3D(body * Basis(Vector3.UP, a.seat_yaw(player.seat_id) + player._yaw) * Basis(Vector3.RIGHT, player._pitch), eye)
 	if _board_t < 1.0:
 		_board_t = minf(1.0, _board_t + dt / BOARD_S)
 		var s := smoothstep(0.0, 1.0, _board_t)

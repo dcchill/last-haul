@@ -3220,19 +3220,25 @@ size = Vector2(2.6, 2.8)
 recipe = "bath"
 
 [node name="Bathtub0" type="Node3D" parent="Rooms/Bath1" unique_id=1398607997]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83500004, 0, -0.4699999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.774, 0, -0.418)
 script = ExtResource("9_1wfh7")
 kind = "bathtub"
 remat = "abandoned"
 
+[node name="BathroomCabinetFixed" type="Node3D" parent="Rooms/Bath1" unique_id=545225701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.628, 0, -1.026)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_cabinet"
+remat = "abandoned"
+
 [node name="Toilet1" type="Node3D" parent="Rooms/Bath1" unique_id=795409874]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17599964, 0, -1.01)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.129, 0, -0.994)
 script = ExtResource("9_1wfh7")
 kind = "toilet"
 remat = "abandoned"
 
 [node name="BathroomSink2" type="Node3D" parent="Rooms/Bath1" unique_id=1802988829]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.23999977, 0, 1.0500002)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.53, 0, 1.009)
 script = ExtResource("9_1wfh7")
 kind = "bathroom_sink"
 remat = "abandoned"
@@ -3294,21 +3300,27 @@ size = Vector2(2.6, 2.8)
 recipe = "bath"
 
 [node name="Bathtub0" type="Node3D" parent="Rooms/Bath2" unique_id=981117570]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8349998, 0, -0.4699999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.774, 0, -0.418)
 script = ExtResource("9_1wfh7")
 kind = "bathtub"
 remat = "abandoned"
 
-[node name="Toilet1" type="Node3D" parent="Rooms/Bath2" unique_id=1998901178]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.17600012, 0, 1.0100002)
+[node name="BathroomSinkFixed" type="Node3D" parent="Rooms/Bath2" unique_id=1093746943]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.53, 0, 1.009)
 script = ExtResource("9_1wfh7")
-kind = "toilet"
+kind = "bathroom_sink"
 remat = "abandoned"
 
-[node name="FoodBox2" type="Node3D" parent="Rooms/Bath2" unique_id=1180925771]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7736001, 0, -1.13)
+[node name="BathroomCabinetFixed" type="Node3D" parent="Rooms/Bath2" unique_id=437363187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.628, 0, -1.026)
 script = ExtResource("9_1wfh7")
-kind = "food_box"
+kind = "bathroom_cabinet"
+remat = "abandoned"
+
+[node name="Toilet1" type="Node3D" parent="Rooms/Bath2" unique_id=1998901178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.129, 0, -0.994)
+script = ExtResource("9_1wfh7")
+kind = "toilet"
 remat = "abandoned"
 
 [node name="In2" type="Node3D" parent="Rooms" unique_id=895813691]
@@ -3382,21 +3394,27 @@ size = Vector2(2.6, 2.8)
 recipe = "bath"
 
 [node name="Toilet0" type="Node3D" parent="Rooms/Bath3" unique_id=1181733952]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.9100001, 0, -0.9039999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.129, 0, -0.994)
 script = ExtResource("9_1wfh7")
 kind = "toilet"
 remat = "abandoned"
 
-[node name="BathroomSink1" type="Node3D" parent="Rooms/Bath3" unique_id=1553864076]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.56999993, 0, 1.0500002)
+[node name="BathroomCabinetFixed" type="Node3D" parent="Rooms/Bath3" unique_id=1192225223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.628, 0, -1.026)
 script = ExtResource("9_1wfh7")
-kind = "bathroom_sink"
+kind = "bathroom_cabinet"
 remat = "abandoned"
 
-[node name="Boxes2" type="Node3D" parent="Rooms/Bath3" unique_id=1988930786]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.97, 0, 0.36333847)
+[node name="BathtubFixed" type="Node3D" parent="Rooms/Bath3" unique_id=2088976024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.774, 0, -0.418)
 script = ExtResource("9_1wfh7")
-kind = "boxes"
+kind = "bathtub"
+remat = "abandoned"
+
+[node name="BathroomSink1" type="Node3D" parent="Rooms/Bath3" unique_id=1553864076]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.53, 0, 1.009)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_sink"
 remat = "abandoned"
 
 [node name="In3" type="Node3D" parent="Rooms" unique_id=992340813]
@@ -3456,21 +3474,27 @@ size = Vector2(2.6, 2.8)
 recipe = "bath"
 
 [node name="Bathtub0" type="Node3D" parent="Rooms/Bath4" unique_id=2115461508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83500004, 0, -0.4699999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.774, 0, -0.418)
 script = ExtResource("9_1wfh7")
 kind = "bathtub"
 remat = "abandoned"
 
-[node name="BathroomSink1" type="Node3D" parent="Rooms/Bath4" unique_id=959491610]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.23999977, 0, 1.0500002)
+[node name="BathroomCabinetFixed" type="Node3D" parent="Rooms/Bath4" unique_id=1296932235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.628, 0, -1.026)
 script = ExtResource("9_1wfh7")
-kind = "bathroom_sink"
+kind = "bathroom_cabinet"
 remat = "abandoned"
 
-[node name="FoodBox2" type="Node3D" parent="Rooms/Bath4" unique_id=1040596283]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5802002, 0, 1.1300001)
+[node name="ToiletFixed" type="Node3D" parent="Rooms/Bath4" unique_id=865269387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.129, 0, -0.994)
 script = ExtResource("9_1wfh7")
-kind = "food_box"
+kind = "toilet"
+remat = "abandoned"
+
+[node name="BathroomSink1" type="Node3D" parent="Rooms/Bath4" unique_id=959491610]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.53, 0, 1.009)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_sink"
 remat = "abandoned"
 
 [node name="In4" type="Node3D" parent="Rooms" unique_id=953147932]
@@ -3542,21 +3566,27 @@ size = Vector2(2.6, 2.8)
 recipe = "bath"
 
 [node name="Toilet0" type="Node3D" parent="Rooms/Bath5" unique_id=1723156101]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6179991, 0, -1.01)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.129, 0, -0.994)
 script = ExtResource("9_1wfh7")
 kind = "toilet"
 remat = "abandoned"
 
-[node name="BathroomSink1" type="Node3D" parent="Rooms/Bath5" unique_id=1186100393]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.94999886, 0, 0.21000004)
+[node name="BathroomCabinetFixed" type="Node3D" parent="Rooms/Bath5" unique_id=419781548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.628, 0, -1.026)
 script = ExtResource("9_1wfh7")
-kind = "bathroom_sink"
+kind = "bathroom_cabinet"
 remat = "abandoned"
 
-[node name="DuffelBag2" type="Node3D" parent="Rooms/Bath5" unique_id=805512067]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.39999866, 0, 1.1221051)
+[node name="BathtubFixed" type="Node3D" parent="Rooms/Bath5" unique_id=1331207219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.774, 0, -0.418)
 script = ExtResource("9_1wfh7")
-kind = "duffel_bag"
+kind = "bathtub"
+remat = "abandoned"
+
+[node name="BathroomSink1" type="Node3D" parent="Rooms/Bath5" unique_id=1186100393]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.53, 0, 1.009)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_sink"
 remat = "abandoned"
 
 [node name="In5" type="Node3D" parent="Rooms" unique_id=1901154095]
@@ -3624,13 +3654,25 @@ size = Vector2(2.5, 2.8)
 recipe = "bath"
 
 [node name="Bathtub0" type="Node3D" parent="Rooms/Bath6" unique_id=122601708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7850001, 0, -0.47000003)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.774, 0, -0.418)
 script = ExtResource("9_1wfh7")
 kind = "bathtub"
 remat = "abandoned"
 
+[node name="BathroomSinkFixed" type="Node3D" parent="Rooms/Bath6" unique_id=1604365309]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.53, 0, 1.009)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_sink"
+remat = "abandoned"
+
+[node name="BathroomCabinetFixed" type="Node3D" parent="Rooms/Bath6" unique_id=1615969003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.628, 0, -1.026)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_cabinet"
+remat = "abandoned"
+
 [node name="Toilet1" type="Node3D" parent="Rooms/Bath6" unique_id=1567956960]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.86, 0, 1.1039999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.129, 0, -0.994)
 script = ExtResource("9_1wfh7")
 kind = "toilet"
 remat = "abandoned"
@@ -3651,6 +3693,12 @@ recipe = "bedroom"
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.3700001, 0, -0.68329954)
 script = ExtResource("9_1wfh7")
 kind = "bed_double"
+remat = "abandoned"
+
+[node name="NightstandFixed" type="Node3D" parent="Rooms/Room6" unique_id=1592689432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0, -1.67)
+script = ExtResource("9_1wfh7")
+kind = "nightstand"
 remat = "abandoned"
 
 [node name="Wardrobe1" type="Node3D" parent="Rooms/Room6" unique_id=1461640148]
@@ -3680,13 +3728,25 @@ size = Vector2(2.6, 2.8)
 recipe = "bath"
 
 [node name="Bathtub0" type="Node3D" parent="Rooms/Bath7" unique_id=578307223]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83500004, 0, -0.47000003)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.774, 0, -0.418)
 script = ExtResource("9_1wfh7")
 kind = "bathtub"
 remat = "abandoned"
 
+[node name="BathroomSinkFixed" type="Node3D" parent="Rooms/Bath7" unique_id=2125011966]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.53, 0, 1.009)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_sink"
+remat = "abandoned"
+
+[node name="BathroomCabinetFixed" type="Node3D" parent="Rooms/Bath7" unique_id=1046608001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.628, 0, -1.026)
+script = ExtResource("9_1wfh7")
+kind = "bathroom_cabinet"
+remat = "abandoned"
+
 [node name="Toilet1" type="Node3D" parent="Rooms/Bath7" unique_id=1772160457]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17600012, 0, -1.0100002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.129, 0, -0.994)
 script = ExtResource("9_1wfh7")
 kind = "toilet"
 remat = "abandoned"
@@ -3707,6 +3767,12 @@ recipe = "bedroom"
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.9699998, 0, -0.8832998)
 script = ExtResource("9_1wfh7")
 kind = "bed_double"
+remat = "abandoned"
+
+[node name="NightstandFixed" type="Node3D" parent="Rooms/Room7" unique_id=961610583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54, 0, -1.67)
+script = ExtResource("9_1wfh7")
+kind = "nightstand"
 remat = "abandoned"
 
 [node name="Wardrobe1" type="Node3D" parent="Rooms/Room7" unique_id=66891016]

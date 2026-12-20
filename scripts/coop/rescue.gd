@@ -26,7 +26,8 @@ static func incapacitate(p: Player, cause: String) -> bool:
 	if not p.remote and Game.raid:
 		if Game.raid.inventory_ui:
 			Game.raid.inventory_ui.abort()
-		Game.raid.notify("Downed   /   Hold F with EX-7 to revive","danger")
+		var prompt := "Hold %s for EX-7" % Game.key_hint("interact") if p.loadout.count_item(SELF_KIT) else "5 distress call"
+		Game.raid.notify("Downed   /   "+prompt,"danger")
 	return true
 
 static func bleed(p: Player, dt: float) -> void:

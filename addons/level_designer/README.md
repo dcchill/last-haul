@@ -1,5 +1,7 @@
 # Procedural Level Designer for Godot 4.x
 
+Apply the mandatory [architecture and environmental loot standard](../../Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 A comprehensive, modular procedural level-design tool and editor plugin for Godot 4.x.
 
 ## Features

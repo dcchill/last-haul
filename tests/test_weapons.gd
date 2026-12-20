@@ -114,8 +114,9 @@ func test_packed_accessory_materials() -> void:
 		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			for i in mi.mesh.get_surface_count():
 				var mat := mi.get_active_material(i) as StandardMaterial3D
-				if mat and mat.resource_name == "SightGlass":
-					t.check(mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and mat.albedo_color.a < 1.0,
+				if mat and mat.resource_name in ["SightGlass", "Lens glass"]:
+					var expected := BaseMaterial3D.TRANSPARENCY_ALPHA if mat.resource_name == "SightGlass" else BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+					t.check(mat.transparency == expected and mat.albedo_color.a < 1.0,
 							"%s keeps transparent glass" % id)
 					continue
 				if mat and (mat.resource_name.contains("Optical coating") or mat.resource_name.contains("Eidolon indicator")):
@@ -139,6 +140,9 @@ func test_catalog_finish_maps() -> void:
 			for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 				for i in mi.mesh.get_surface_count():
 					var mat := mi.get_active_material(i) as StandardMaterial3D
+					if mat and mat.resource_name == "Lens glass":
+						t.check(mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS and mat.albedo_color.a < 1.0, "%s keeps its glass in %s" % [id, finish])
+						continue
 					if mat and (mat.resource_name == "SightGlass" or mat.resource_name.contains("Optical coating") or mat.resource_name.contains("Eidolon indicator")):
 						continue
 					t.check(_has_packed_finish(mat, mi.mesh, i), "%s keeps packed textures in %s" % [id, finish])
@@ -362,9 +366,9 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["launcher_rook", "pistol_p9", "rifle_ak47", "rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_rem700", "shotgun_farmhand", "smg_hornet", "smg_vektor_m45"]
+const ROSTER := ["launcher_rook", "lmg_m249_field", "lmg_m249_para", "pistol_p9", "rifle_ak47", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_rem700", "rifle_slr", "rifle_vss", "shotgun_farmhand", "smg_fmg9", "smg_ghm9", "smg_hornet", "smg_vektor_m45"]
 ## Built from swappable parts, so they have no fixed stats to record.
-const MODULAR := ["rifle_galil", "rifle_m16_service", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax"]
+const MODULAR := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9"]
 
 func test_viewmodel_forearm_motion() -> void:
 	# These motions used to flip the twist bones while both wrist targets
@@ -610,7 +614,7 @@ func test_viewmodel_contacts_and_recovery() -> void:
 	for id in ROSTER:
 		if id == "rifle_m4_carbine":
 			continue
-		t.check(profiles.has(id), id + " has a first-person profile")
+		t.check(profiles.has(ItemDB.weapon(id).get("pose", id)), id + " has a first-person profile")
 		var w := PlayerWeapons.new()
 		w.stack = ItemStack.create(id)
 		w.wdef = w.stack.def().weapon
@@ -732,6 +736,8 @@ func test_viewmodel_contacts_and_recovery() -> void:
 				# A raised handle can still be turning about the shaft when
 				# longitudinal movement stops. Check the axis at this cue.
 				var center := Vector3.DOWN * m.closed.origin.y if id == "rifle_rem700" else Vector3.ZERO
+				if id in ["rifle_l115a3", "rifle_m200"]:
+					center = Vector3(-m.closed.origin.x, -m.closed.origin.y, 0)
 				t.check((m.action.transform * center).is_equal_approx(m.closed * center), id + " forward on second impulse")
 				w.state = "idle"
 				w._animate_parts(dt)
@@ -791,3 +797,88 @@ func test_bare_weapons_match_the_recorded_stats() -> void:
 	for id in rec:
 		t.eq(float(ItemDB.get_def(id).weight), float(rec[id].weight), "%s weight" % id)
 		t.check(ItemDB.weapon(id) == rec[id].weapon, "%s weapon block" % id)
+
+func test_fmg_handle_draw() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var w := arena.player.weapons
+	var item := ItemStack.create("smg_fmg9")
+	arena.player.loadout.slots.primary = item
+	w.equip_initial()
+	var h := w.grip_hands
+	var m := w._handling
+	var arms := PlayerWeapons.ViewHands.new()
+	w.viewmodel.add_child(arms)
+	var dt := 1.0 / 120.0
+	var initial := w._state_pose()
+	var middle := arms.rig.find_bone("DEF-f_middle.03.R")
+	t.check(is_equal_approx(w.draw_time(), 0.9 * arena.player.character.mod("draw_time_mult")), "FMG has time to unfold")
+	for f in [0.0, 0.2, 0.36, 0.54]:
+		w.state_t = f * w.draw_time()
+		w._animate(dt)
+		h.pose(arms, w.model.transform)
+		var finger := arms.transform * arms.rig.get_bone_global_pose(middle)
+		var joint := w.model.transform.affine_inverse() * finger.origin
+		t.check(joint.distance_to(Vector3(0, 0.055, -0.028)) < 0.01, "FMG right middle finger inside handle at %s" % f)
+		t.check(h.right.is_equal_approx(h.top_grip.wrist), "FMG stays on right hand through flip")
+		if f == 0.2:
+			t.check(h.hold == 0.0 and m._stock_joint.basis.z.z < -0.99, "FMG starts closed and one-handed")
+		if f == 0.36:
+			t.check(w._state_pose()[1].x > initial[1].x + 0.4 and absf(m._stock_joint.basis.z.z) < 0.1,
+					"FMG wrist flick leads the stock")
+	w.state_t = 0.72 * w.draw_time()
+	w._animate(dt)
+	t.check(h.left.is_equal_approx(h.support) and h.hold == 1.0 and h.right.origin.x > 0.10,
+			"FMG support hand takes the weight during transfer")
+	t.check(m.mag.transform.is_equal_approx(m.rest) and m._grip_joint.basis.is_equal_approx(Basis.IDENTITY),
+			"FMG grip is open before the firing hand returns")
+	w.state_t = w.draw_time()
+	w._handle_states(dt)
+	w._animate(dt)
+	t.check(w.state == "idle" and h.right.is_equal_approx(h.firing) and h.lift == 0.0, "FMG ready on draw clock")
+	item.parts.erase("optic")
+	w.equip_initial()
+	t.check(is_equal_approx(w.draw_time(), 0.375 * arena.player.character.mod("draw_time_mult")), "Open FMG keeps its normal draw time")
+	w.state_t = 0.25 * w.draw_time()
+	w._animate(dt)
+	t.check(w.grip_hands.top_grip == null and w.grip_hands.right.is_equal_approx(w.grip_hands.firing)
+			and w.model.get_node("FoldingStock").basis.is_equal_approx(Basis.IDENTITY), "FMG without handle draws open")
+	arena.free()
+	Profile.new_profile()
+
+func test_armory_action_travel() -> void:
+	for id in ["smg_ghm9", "smg_fmg9", "rifle_as_val", "rifle_vss", "rifle_qbz191", "rifle_qbz97", "rifle_slr"]:
+		var w := PlayerWeapons.new()
+		w.stack = ItemStack.create(id)
+		w.wdef = w.stack.def().weapon
+		w.model = WeaponModels.build_stack(w.stack, false)
+		t.add_child(w.model)
+		var m := PlayerWeapons.Handling.new(w.stack, w.model)
+		w._act_rest = m.closed.origin
+		t.check(w.wdef.get("cycle_action", false) and m.action.get_child_count() > 0, id + " cycles visible action")
+		var period := 60.0 / float(w.wdef.rpm)
+		w._cycle_action(w.wdef.action_travel, period * 0.3, period * 0.55)
+		w._cycle_tween.custom_step(period * 0.3)
+		var rear := m.action.position
+		t.check(is_equal_approx(rear.z - m.closed.origin.z, w.wdef.action_travel), id + " rear stop")
+		w._cycle_tween.custom_step(period * 0.7)
+		t.check(m.action.transform.is_equal_approx(m.closed), id + " closes before next shot")
+		m._reload_action(0.835)
+		t.check(m.action.position.is_equal_approx(rear), id + " reload uses same stop")
+		if id == "smg_fmg9":
+			m._fmg_fold(1.0)
+			t.check(m._stock_joint.basis.z.z < -0.99 and m.mag.basis.y.z > 0.9, "FMG folds stock and magazine")
+			m._fmg_fold(0.4)
+			w.state = "holstering"
+			w.state_t = 0.0
+			m.parts(w, 0.016, false)
+			t.check(is_equal_approx(m._fold, 0.4), "FMG interrupted draw keeps its angle")
+			w.state_t = 0.1 * w.SWAP_TIME
+			m.parts(w, 0.016, false)
+			t.check(m._fold > 0.4 and m._fold < 0.5, "FMG immediately reverses from the interrupted pose")
+			w.state = "idle"
+			m.parts(w, 0.016, false)
+			t.check(m.mag.transform.is_equal_approx(m.rest) and m._stock_joint.basis.is_equal_approx(Basis.IDENTITY), "FMG returns to firing pose")
+		w.model.free()
+		w.free()

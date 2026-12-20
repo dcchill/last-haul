@@ -3,6 +3,7 @@ extends Control
 ## Inventory management: equipment slots, carried grids and one "other side"
 ## (container, stash or ground). Owns drag state and all move rules.
 
+signal market_requested(stack)
 signal item_used(stack)
 signal notice(text: String)
 
@@ -25,6 +26,11 @@ const DRAG_THRESHOLD := 7.0
 var _left: VBoxContainer
 var _mid: VBoxContainer
 var _right: VBoxContainer
+const Flow := preload("res://scripts/ui/workflow.gd")
+var query := ""
+var _found: Label
+var _advanced := false
+var _specs: Button
 var _detail: Label
 var _detail_name: Label
 var _model_view
@@ -109,6 +115,8 @@ func _do_refresh() -> void:
 			if is_instance_valid(v):
 				v.queue_redraw()
 	_update_summary()
+	if query != "":
+		filter_items(query)
 
 const HINT := "Shift or Ctrl + click\nMove stack or equip\nCtrl + Shift + click\nMove matching stacks\n\nDrag to move, R to rotate\nShift + drag to split in half\nCtrl + drag to move one\nRight-click for commands"
 ## Window holding one scrolling column.
@@ -329,11 +337,17 @@ func rebuild() -> void:
 	# Examine
 	var ex := UITheme.section(root, "Inspection", Vector2(220, 0))
 	ex.get_parent().visible = not spatial
-	ex.get_node("Title").add_theme_font_size_override("font_size",26)
+	var inspect_title := ex.get_node("Title") as Label
+	inspect_title.add_theme_font_size_override("font_size",24)
+	if field_os and not spatial:
+		Flow.search(ex, "Name or category", query, filter_items)
+		_found = UITheme.label("",16,UITheme.ACCENT)
+		ex.add_child(_found)
+		filter_items(query)
 	ex.get_parent().add_theme_stylebox_override("panel",UITheme.surface(Color("98b4930d"),UITheme.DIM,14,10))
 	(ex.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview = Control.new()
-	_preview.custom_minimum_size = Vector2(0, 214)
+	_preview.custom_minimum_size = Vector2(0, 166 if field_os else 214)
 	var canvas := _preview
 	canvas.draw.connect(func():
 		var rect := Rect2(Vector2.ZERO,canvas.size)
@@ -350,12 +364,18 @@ func rebuild() -> void:
 	ex.add_child(_preview)
 	_detail_name = UITheme.wrapped("", UITheme.ACCENT)
 	ex.add_child(_detail_name)
+	if field_os and not spatial:
+		_specs = UITheme.button("",func():
+			_advanced = not _advanced
+			_show_detail())
+		_specs.visible = false
+		ex.add_child(_specs)
 	ex.add_child(HSeparator.new())
 	var dsc := ScrollContainer.new()
 	dsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ex.add_child(dsc)
-	_detail = UITheme.wrapped(HINT, UITheme.DIM)
+	_detail = UITheme.wrapped(HINT.replace("R to rotate",Game.key_hint("rotate_item")+" to rotate"), UITheme.DIM)
 	if field_os:
 		_detail.add_theme_font_size_override("font_size",19)
 		_detail_name.add_theme_font_size_override("font_size",25)
@@ -422,7 +442,7 @@ func _update_summary() -> void:
 	if Game.raid != null and Game.raid.player != null:
 		comfort = Game.raid.player.carry_comfort()
 		limit = Game.raid.player.carry_limit()
-	var txt := "Load %.1f/%d (%d) kg\nWorth %s" % [w, int(comfort), int(limit), UITheme.money(loadout.total_value())]
+	var txt := "Load %.1f kg · %s\nComfort %d / Limit %d kg" % [w,UITheme.money(loadout.total_value()),int(comfort),int(limit)]
 	var st := EcgMonitor.current(player)
 	_state.text = EcgMonitor.WORD[st]
 	_state.add_theme_color_override("font_color", EcgMonitor.COLORS[st])
@@ -431,6 +451,34 @@ func _update_summary() -> void:
 	if _limit != null and is_instance_valid(_limit) and other_grid != null:
 		_limit.text = "%.1f / %d kg" % [other_grid.total_weight(), roundi(other_grid.max_weight)]
 	_summary.add_theme_color_override("font_color", UITheme.DANGER if w > limit else (UITheme.WARN if w > comfort else UITheme.DIM))
+
+func filter_items(text: String) -> void:
+	query = text.strip_edges()
+	var count := 0
+	for view in _views:
+		if view is GridView:
+			for entry in view.grid.entries:
+				if matches_item(entry.stack):
+					count += 1
+		elif view is SlotView:
+			var worn := loadout.get_slot(view.slot)
+			if worn and matches_item(worn):
+				count += 1
+		view.queue_redraw()
+	if is_instance_valid(_found):
+		_found.visible = query != "" and not spatial
+		_found.text = "%d matches · open grids" % count if count else "No matches in open grids"
+
+func matches_item(s: ItemStack) -> bool:
+	if query == "" or spatial:
+		return true
+	var d := s.def()
+	var terms := "%s %s %s %s" % [s.custom_name,ItemDB.display_name(s.id),d.category,ItemDB.CATEGORY_LABEL.get(d.category,"")]
+	if d.has("part"):
+		terms += " " + str(WeaponParts.LABEL.get(d.part.slot,d.part.slot))
+	if d.has("weapon"):
+		terms += " " + str(d.weapon.caliber)
+	return Flow.matches(query,terms)
 
 func set_hover(s: ItemStack) -> void:
 	if s != hover_stack:
@@ -451,8 +499,13 @@ func _show_detail() -> void:
 		_last_shown = hover_stack
 	if _detail == null or not is_instance_valid(_detail) or _last_shown == null:
 		return
-	_detail_name.text = ItemDB.display_name(_last_shown.id)
-	_detail.text = ItemDraw.describe(_last_shown).replace(" Â· ", "\u00a0Â· ")
+	_detail_name.text = _last_shown.custom_name if _last_shown.custom_name != "" else ItemDB.display_name(_last_shown.id)
+	if is_instance_valid(_specs) and not spatial:
+		_specs.visible = true
+		_specs.text = "Show summary" if _advanced else "Full specifications"
+		_detail.text = ItemDraw.describe(_last_shown) if _advanced else ItemDraw.summary(_last_shown,loadout)
+	else:
+		_detail.text = ItemDraw.describe(_last_shown)
 	_detail.add_theme_color_override("font_color", UITheme.TEXT)
 	if field_os and not spatial:
 		_detail_name.add_theme_color_override("font_color", Color("efbd75"))
@@ -560,7 +613,7 @@ func _input(event: InputEvent) -> void:
 	if dragging():
 		if event is InputEventMouseMotion:
 			_redraw_all()
-		elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		elif event.is_action_pressed("rotate_item"):
 			drag.rot = not drag.rot
 			_redraw_all()
 			get_viewport().set_input_as_handled()
@@ -599,6 +652,8 @@ func _drop(gpos: Vector2) -> void:
 		if not done:
 			var origin := gv.cell_at(local - drag.grab + Vector2(GridView.CELL, GridView.CELL) * 0.5)
 			done = gv.grid.place(s, origin, drag.rot)
+			if not done:
+				notice.emit(gv.grid.refusal(s,origin,drag.rot,true))
 	elif v is SlotView:
 		var sv: SlotView = v
 		if loadout.slot_accepts(sv.slot, s):
@@ -616,8 +671,7 @@ func _drop(gpos: Vector2) -> void:
 					notice.emit("No room for the replaced equipment")
 		else:
 			var reason := loadout.refusal(sv.slot, s)
-			if reason != "" and mode == "raid" and Game.raid:
-				Game.raid.notify(reason, "warn")
+			notice.emit(reason if reason != "" else "Incompatible slot · "+Loadout.SLOT_LABEL[sv.slot])
 	elif mode == "raid" and v == null and other_grid == null and _right and gpos.x >= _right.get_global_rect().position.x and gpos.x < _right.get_global_rect().end.x:
 		_ground(s)
 		done = true
@@ -701,6 +755,7 @@ func quick_move(s: ItemStack, view: Control, matching := false) -> void:
 		if loadout.get_slot(view.slot) != s:
 			return
 		if player and player.weapons.slot == view.slot and player.weapons.state == "reloading":
+			notice.emit("Reload in progress")
 			return
 	var storage := _storage_target()
 	var side := _side_of(view)
@@ -729,7 +784,10 @@ func quick_move(s: ItemStack, view: Control, matching := false) -> void:
 				if side == "other" and mode == "raid" and Game.raid and not src.contains(item):
 					Game.raid.on_item_picked(item)
 	if not ok:
-		notice.emit("No room to move this item")
+		var reason := storage.refusal(s) if side != "other" else ""
+		if side == "other" and ItemDB.is_bulky(s.id):
+			reason = "Hands occupied"
+		notice.emit(reason if reason != "" else "No room in carried gear" if side == "other" else "No room in storage")
 	UITheme.Design.SOUND.play("transfer" if ok else "reject","Inventory")
 	loadout.changed.emit()
 	_redraw_all()
@@ -757,7 +815,7 @@ func _take_all() -> void:
 
 # ------------------------------------------------------------------ context menu
 
-enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN, M_TRANSFER }
+enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN, M_TRANSFER, M_MARKET }
 const TREAT_BASE := 100
 
 var mod_panel: WeaponModPanel = null
@@ -779,6 +837,8 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 	_menu_view = view
 	_menu.clear()
 	_menu.add_separator("Command")
+	if field_os and mode=="raid" and not Profile.decay.is_empty() and loadout.holds(s):
+		_menu.add_item("List on deCay",M_MARKET)
 	if _network_inventory() and other_grid:
 		var take := _side_of(view)=="other"
 		_menu.add_item("Take" if take else "Store",M_TRANSFER)
@@ -850,6 +910,8 @@ func _on_menu(id: int) -> void:
 				player.condition.start_use(s)
 			else:
 				item_used.emit(s)
+		M_MARKET:
+			market_requested.emit(s)
 		M_SPLIT:
 			if _menu_view is GridView and not _menu_view.grid.split_half(s):
 				notice.emit("No room to split this stack")
@@ -863,11 +925,16 @@ func _on_menu(id: int) -> void:
 					loadout.equip(slot, s)
 					equipped = true
 					break
-			if not equipped and mode == "raid" and Game.raid:
-				var target := "helmet" if s.def().get("category") == "helmet" else "head"
-				var reason := loadout.refusal(target, s)
-				if reason != "":
-					Game.raid.notify(reason, "warn")
+			if not equipped:
+				var target := "helmet" if s.def().category == "helmet" else "head"
+				var reason := loadout.refusal(target,s)
+				if reason == "":
+					reason = "No compatible equipment slot"
+					for slot in Loadout.SLOTS:
+						if loadout.slot_accepts(slot,s):
+							reason = Loadout.SLOT_LABEL[slot] + " occupied · drag to swap"
+							break
+				notice.emit(reason)
 		M_UNEQUIP:
 			var slot_name: String = _menu_view.slot
 			loadout.unequip(slot_name)
@@ -884,8 +951,6 @@ func _on_menu(id: int) -> void:
 			if not stored:
 				loadout.equip(slot_name, s)
 				notice.emit("No room to unequip")
-				if Game.raid:
-					Game.raid.notify("No room to unequip", "warn")
 		M_UNLOAD:
 			if Coop.phase=="active" and mode=="raid":
 				for loose in Coop.Escrow.unloaded(s):

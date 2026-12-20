@@ -19,6 +19,14 @@ var _quad := QuadMesh.new()
 var _frame := Control.new()
 var _title: Label
 var _hint: Label
+var _hint_default := ""
+var _hint_time := 0.0
+
+func show_reason(text: String) -> void:
+	_hint.text = text
+	_hint.add_theme_color_override("font_color",UITheme.WARN)
+	_hint_time = 3.0
+
 var _inspection: ColorRect
 var _preview
 var _size := Vector2.ONE
@@ -172,6 +180,9 @@ func begin(anchor: Node3D, title: String, grid: InvGrid) -> bool:
 	_hint.position = Vector2(16,screen.size.y-30)
 	var next := Game.binding_label("interact") + "  Next     " if anchor is LootContainer and Coop.authority() else ""
 	_hint.text = "%s  Inspect     Ctrl+click  Move     %sEsc  Close" % [Game.binding_label("inspect_weapon"), next]
+	_hint_default = _hint.text
+	_hint.remove_theme_color_override("font_color")
+	_hint_time = 0
 	screen.transparent_bg = true
 	screen.process_mode = Node.PROCESS_MODE_INHERIT
 	screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -197,6 +208,11 @@ static func source_point(anchor: Node3D) -> Vector3:
 	return anchor.global_position + Vector3.UP * .12
 
 func _process(dt: float) -> void:
+	if _hint_time > 0:
+		_hint_time -= dt
+		if _hint_time <= 0:
+			_hint.text = _hint_default
+			_hint.remove_theme_color_override("font_color")
 	if _transfer > 0:
 		_transfer = maxf(0,_transfer-dt*3.2)
 		_frame.queue_redraw()
@@ -328,7 +344,7 @@ func inspect(stack: ItemStack) -> void:
 	info.custom_minimum_size.x = 362
 	row.add_child(info)
 	info.add_child(UITheme.label("FIELD OS    /    INSPECTION",18,GOLD))
-	info.add_child(UITheme.wrapped(ItemDB.display_name(stack.id),UITheme.TEXT,350))
+	info.add_child(UITheme.wrapped(stack.custom_name if stack.custom_name != "" else ItemDB.display_name(stack.id),UITheme.TEXT,350))
 	info.add_child(UITheme.wrapped(ItemDraw.describe(stack),UITheme.DIM,350))
 	info.add_child(UITheme.label("Drag to turn    /    Esc to return",16,GOLD))
 	get_parent().add_child(_inspection)

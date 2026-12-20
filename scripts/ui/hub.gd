@@ -6,6 +6,16 @@ signal closed
 
 var embedded := false
 var active_shop := ""
+const Flow := preload("res://scripts/ui/workflow.gd")
+var _queries := {}
+var _stock_rows := {}
+var _stock_count: Label
+var _bulk: Button
+var _bulk_label := ""
+var _confirm_sale := false
+var _shop_offsets := {}
+var _built_shop := ""
+var _trader_ready := false
 var initial_tab := ""
 var tabs: TabContainer
 var top: Label
@@ -141,6 +151,7 @@ func _show_identity() -> void:
 func _scroll_tab(title: String) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.name = title
+	sc.follow_focus = true
 	tabs.add_child(sc)
 	var m := MarginContainer.new()
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -203,18 +214,51 @@ func _build_survivor() -> void:
 
 # ------------------------------------------------------------------ trader
 
+func _filter_shop(text: String) -> void:
+	_queries[active_shop] = text
+	_confirm_sale = false
+	_bulk.visible = text.strip_edges().is_empty()
+	_bulk.text = _bulk_label
+	var count := 0
+	for row in _stock_rows:
+		row.visible = Flow.matches(text,_stock_rows[row])
+		count += int(row.visible)
+	_stock_count.text = "%d matches" % count if count else "Nothing found"
+	_stock_count.visible = not text.is_empty()
+
+func _cost(button: Button, price: int, compact := false) -> void:
+	if Profile.can_afford(price):
+		return
+	var gap := UITheme.money(price - Profile.currency)
+	button.disabled = true
+	button.tooltip_text = button.text + " · Short " + gap
+	button.text = "Short " + gap if compact else button.tooltip_text
+
 func _build_trader() -> void:
+	var scroll := trader_box.get_parent().get_parent() as ScrollContainer
+	if _trader_ready:
+		_shop_offsets[_built_shop] = scroll.scroll_vertical
+	_built_shop = active_shop
+	_trader_ready = true
+	_stock_rows.clear()
 	_clear(trader_box)
 	if active_shop!="":
 		var sign := preload("res://scripts/ui/storefront.gd").new()
 		sign.setup(active_shop)
 		trader_box.add_child(sign)
+	var search_bar := HBoxContainer.new()
+	trader_box.add_child(search_bar)
+	Flow.search(search_bar,"Find stock, furniture or stash items",_queries.get(active_shop,""),_filter_shop)
+	_stock_count = UITheme.label("",15,UITheme.ACCENT)
+	search_bar.add_child(_stock_count)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 12)
 	trader_box.add_child(cols)
 	var buy_col := VBoxContainer.new()
 	buy_col.add_theme_constant_override("separation", 10)
 	cols.add_child(buy_col)
+	if active_shop == "" or active_shop == AircraftDB.section("economy").trader.shop:
+		_build_aircraft_services(buy_col)
 	var vendors := {Trading.SHOPS[active_shop]: Trading.stock(active_shop)} if active_shop != "" else VENDORS
 	for vendor in vendors:
 		var buy := UITheme.section(buy_col, "In stock" if active_shop!="" else vendor, Vector2(610, 0))
@@ -222,7 +266,9 @@ func _build_trader() -> void:
 		for id in vendors[vendor]:
 			var why := Trading.locked(id)
 			if why != "":
-				buy.add_child(UITheme.wrapped(why, UITheme.DIM, 560))
+				var locked := UITheme.wrapped(why, UITheme.DIM, 560)
+				buy.add_child(locked)
+				_stock_rows[locked] = ItemDB.display_name(id)+" "+why
 				continue
 			var qty := Trading.quantity(id)
 			var price := Trading.price(id)
@@ -235,11 +281,12 @@ func _build_trader() -> void:
 			name_l.mouse_filter = Control.MOUSE_FILTER_PASS
 			h.add_child(name_l)
 			var p_l := UITheme.label(UITheme.money(price), 14, UITheme.DIM)
-			p_l.custom_minimum_size.x = 136
+			p_l.custom_minimum_size.x = 104
 			p_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			h.add_child(p_l)
 			var b := UITheme.button("Buy", _buy.bind(id), 70)
-			b.disabled = Profile.currency < price
+			_cost(b,price,true)
+			_stock_rows[h] = name_l.text+" "+ItemDB.category(id)
 			h.add_child(b)
 			buy.add_child(h)
 	for shop: String in ([active_shop] if active_shop != "" else Trading.SHOPS.keys()):
@@ -261,15 +308,22 @@ func _build_trader() -> void:
 			fp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			fh.add_child(fp)
 			var fb := UITheme.button("Buy", _buy_furniture.bind(shop, fid), 70)
-			fb.disabled = Profile.currency < fcost
+			_cost(fb,fcost,true)
+			_stock_rows[fh] = fl.text+" furniture"
 			fh.add_child(fb)
 			fbox.add_child(fh)
 	var sell := UITheme.section(cols, "Sell from stash (60% of value)", Vector2(500, 0))
 	(sell.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	(sell.get_parent() as Control).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var all := UITheme.button("Sell all salvage", _sell_salvage)
-	all.tooltip_text = "Electronics, industrial, valuables and non-specimen biological"
-	sell.add_child(all)
+	var eligible := Trading.salvage()
+	var payout := 0
+	for stack in eligible:
+		payout += Trading.sale_value(stack)
+	_bulk_label = "Sell all salvage   /   %d stacks · %s" % [eligible.size(),UITheme.money(payout)] if eligible else "No salvage in stash"
+	_bulk = UITheme.button(_bulk_label, _confirm_salvage)
+	_bulk.disabled = eligible.is_empty()
+	_bulk.tooltip_text = "Electronics, industrial (except fuses), valuables and non-specimen biological"
+	sell.add_child(_bulk)
 	_sell_list = VBoxContainer.new()
 	sell.add_child(_sell_list)
 	for s in Profile.stash.stacks():
@@ -279,9 +333,41 @@ func _build_trader() -> void:
 		l.clip_text = true
 		h2.add_child(ItemIcons.rect(s.id,Vector2(72,36),s))
 		h2.add_child(l)
-		h2.add_child(UITheme.label(UITheme.money(int(s.total_value() * 0.6)), 13, UITheme.DIM))
+		h2.add_child(UITheme.label(UITheme.money(Trading.sale_value(s)), 13, UITheme.DIM))
 		h2.add_child(UITheme.button("Sell", _sell.bind(s), 60))
 		_sell_list.add_child(h2)
+		_stock_rows[h2] = l.text+" "+ItemDB.category(s.id)
+	_filter_shop(_queries.get(active_shop,""))
+	scroll.scroll_vertical = 0
+	Flow.restore_scroll(scroll,_shop_offsets.get(active_shop,0))
+
+func _build_aircraft_services(buy_col: VBoxContainer) -> void:
+	for rec: Dictionary in Profile.aircraft:
+		var plan := AircraftHangar.rearm_plan(Profile, rec.uid)
+		var kit := AircraftHangar.refit_plan(Profile, rec.uid)
+		if not plan.ok and not kit.ok:
+			continue
+		var current := AircraftDB.loadout(rec.data.state.loadout)
+		var box := UITheme.section(buy_col, "Hangar   /   %s   ·   %s" % [AircraftHangar.name_of(rec), current.name], Vector2(610, 0))
+		if kit.ok:
+			var refit := UITheme.button("%s   ·   %s" % [kit.label, UITheme.money(kit.cost)], _aircraft_service.bind(rec.uid, kit.target))
+			refit.tooltip_text = "The crew keeps removed pods and remaining ammo at the hangar."
+			_cost(refit,kit.cost)
+			box.add_child(refit)
+		if not plan.ok:
+			continue
+		box.add_child(UITheme.label("Gun pods   %d / %d   ·   Loaded directly onto the aircraft" % [plan.loaded, plan.capacity], 14))
+		var buy := UITheme.button("Load %d rounds   ·   %s" % [plan.n, UITheme.money(plan.cost)], _aircraft_service.bind(rec.uid))
+		_cost(buy,plan.cost)
+		box.add_child(buy)
+
+func _aircraft_service(uid: String, target := "") -> void:
+	var r := AircraftHangar.rearm(Profile, uid) if target == "" else AircraftHangar.refit(Profile, uid, target)
+	_say(r.note if r.ok else r.reason, "good" if r.ok else "warn")
+	Sfx.ui("ui_buy" if r.ok else "ui_error")
+	if r.ok and not Profile.save():
+		_say("Could not save. Please try again.")
+	refresh()
 
 func _buy(id: String) -> void:
 	var shop := active_shop
@@ -297,7 +383,7 @@ func _buy(id: String) -> void:
 
 func _buy_furniture(shop: String, id: String) -> void:
 	var why := Trading.buy_furniture(shop, id)
-	_say(why if why != "" else "Bought %s. Place it from build mode (U, then Tab)." % String(BuildDefs.buildable(id).name), "warn" if why != "" else "good")
+	_say(why if why != "" else "Packed %s · Build [%s] · Catalog [%s]" % [BuildDefs.buildable(id).name,Game.key_hint("build_toggle"),Game.key_hint("build_catalog")], "warn" if why != "" else "good")
 	Sfx.ui("ui_error" if why != "" else "ui_buy")
 	refresh()
 
@@ -308,6 +394,13 @@ func _sell(s: ItemStack) -> void:
 	_say("Sold %s for %s" % [ItemDB.display_name(s.id), UITheme.money(value)], "good")
 	Sfx.ui("ui_buy")
 	refresh()
+
+func _confirm_salvage() -> void:
+	if _confirm_sale:
+		_sell_salvage()
+	else:
+		_confirm_sale = true
+		_bulk.text = "Confirm   /   " + _bulk_label
 
 func _sell_salvage() -> void:
 	var total := Trading.sell_salvage()
@@ -371,7 +464,10 @@ func _build_medical() -> void:
 			_rebuild_tabs()
 		else:
 			_say("Not enough scrip"))
-	hb.disabled = (missing <= 0.5 and injury_load <= 0.01) or Profile.currency < heal_cost
+	if missing <= 0.5 and injury_load <= 0.01:
+		Flow.require(hb,"No treatable wounds")
+	else:
+		_cost(hb,heal_cost)
 	left.add_child(hb)
 	left = UITheme.section(left_col, "HELIX infection", Vector2(590, 0))
 	var stage := Infection.stage_index(inf)
@@ -404,7 +500,7 @@ func _build_medical() -> void:
 	for svc in SERVICES:
 		var h2 := VBoxContainer.new()
 		var b := UITheme.button("%s (%s)" % [svc.name, UITheme.money(svc.cost)], _service.bind(svc), 330)
-		b.disabled = Profile.currency < int(svc.cost)
+		_cost(b,int(svc.cost))
 		h2.add_child(b)
 		var d := UITheme.label(svc.desc, 12, UITheme.DIM)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -597,7 +693,7 @@ func _build_ops() -> void:
 	left.custom_minimum_size.x=402
 	spread.add_child(left)
 	var map := preload("res://scripts/ui/dossier.gd").new()
-	map.setup(zone_id,370)
+	map.setup(zone_id,263)
 	left.add_child(map)
 	var file := VBoxContainer.new()
 	file.size_flags_horizontal=SIZE_EXPAND_FILL
@@ -606,7 +702,7 @@ func _build_ops() -> void:
 	ops = UITheme.section(file,Raid.zone_title(zone_id))
 	ops.get_node("Title").hide()
 	ops.add_child(UITheme.wrapped(Raid.zone_brief(zone_id),UITheme.TEXT))
-	var pop_txt: String = {"none": "None.", "low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported. Move quietly."}[c.population]
+	var pop_txt: String = {"none": "None.", "low": "Low. Scattered sightings.", "medium": "Moderate. Expect contact near the buildings.", "high": "High. Heavy activity reported."}[c.population]
 	var lines := [
 		"Raid %d · %s · %s" % [int(c.raid_no), "Dusk" if c.time == "dusk" else "Daylight", String(c.get("climate", {}).get("name", "Clear")) + (" with fog" if c.weather == "fog" else "")],
 		"Infected population: " + pop_txt,
@@ -628,6 +724,18 @@ func _build_ops() -> void:
 	ops = UITheme.section(file,"Loadout check")
 	var l2 := Profile.loadout
 	var warnings := []
+	var manifest := []
+	for slot in ["primary","secondary","armor","helmet","rig","backpack"]:
+		var stack: ItemStack = l2.get_slot(slot)
+		if stack:
+			var name_text := stack.custom_name if stack.custom_name != "" else ItemDB.display_name(stack.id)
+			if stack.def().has("weapon"):
+				name_text += " · %d loaded" % stack.rounds
+				if not WeaponParts.has_barrel(stack):
+					warnings.append([stack.def().short+" · No barrel",UITheme.WARN])
+				if WeaponParts.needs_magazine(stack):
+					warnings.append([stack.def().short+" · No magazine",UITheme.WARN])
+			manifest.append(name_text)
 	for kw in Forecast.kit_warnings(fc, l2):
 		warnings.append([String(kw.text), UITheme.DANGER if kw.severe else UITheme.WARN])
 	var has_weapon := l2.slots.primary != null or l2.slots.secondary != null
@@ -644,7 +752,7 @@ func _build_ops() -> void:
 			elif reserve == 0:
 				warnings.append(["%s: no spare ammunition carried." % ItemDB.display_name(w.id), UITheme.WARN])
 	if l2.find_stack(func(s): return s.def().get("medical", {}).get("stop_bleed", false)) == null:
-		warnings.append(["No bandages or trauma kit carried. Bleeding will kill you.", UITheme.WARN])
+		warnings.append(["No bleeding control carried.", UITheme.WARN])
 	if l2.total_weight() > Player.CARRY_COMFORT:
 		warnings.append(["Already over comfortable carry weight (%.1f kg). There's little room to haul." % l2.total_weight(), UITheme.WARN])
 	if Profile.health < 60:
@@ -662,14 +770,13 @@ func _build_ops() -> void:
 	elif not Profile.adaptations.is_empty():
 		warnings.append(["You have established adaptations but none equipped (Medical & Biolab tab).", UITheme.WARN])
 	if Infection.is_critical(inf):
-		warnings.append(["HELIX is CRITICAL (%d%%): spasms, poor stamina recovery, half-strength healing, and each new spike hits harder. Consider stabilization." % int(Infection.level(inf)), UITheme.DANGER])
+		warnings.append(["HELIX is CRITICAL (%d%%): spasms, poor stamina recovery, half-strength healing, and each new spike hits harder." % int(Infection.level(inf)), UITheme.DANGER])
 	elif Infection.level(inf) >= HelixDB.critical_min() - 12.0:
 		warnings.append(["HELIX is %d%%, close to critical (%d%%). Activation raises infection." % [int(Infection.level(inf)), int(HelixDB.critical_min())], UITheme.WARN])
 	if warnings.is_empty():
 		ops.add_child(UITheme.label("✓ Loadout ready.", 14, UITheme.GOOD))
 	for w2 in warnings:
 		ops.add_child(UITheme.wrapped("! " + w2[0], w2[1]))
-	ops.add_child(UITheme.wrapped("Carrying in: %.1f kg, %s. Death forfeits everything carried. The stash and scrip are safe." % [l2.total_weight(), UITheme.money(l2.total_value())], UITheme.DIM))
 	if not has_weapon and Profile.owned_count("pistol_p9") == 0 and Profile.stash.stacks().filter(func(s): return s.def().has("weapon")).is_empty():
 		ops.add_child(UITheme.button("Request settlement issue kit (free P9, 24 rounds, bandage)", func():
 			var p9 := ItemStack.create("pistol_p9")
@@ -690,12 +797,15 @@ func _build_ops() -> void:
 	dep.add_theme_font_override("font",UITheme.Design.FACE)
 	dep.add_theme_font_size_override("font_size",20)
 	left.add_child(dep)
-	left.add_child(UITheme.wrapped("Load   %.1f kg    /    %s" % [l2.total_weight(),UITheme.money(l2.total_value())],UITheme.DIM))
+	left.add_child(UITheme.label("CARRIED    /    %.1f kg    /    %s" % [l2.total_weight(),UITheme.money(l2.total_value())],15,UITheme.ACCENT))
+	left.add_child(UITheme.wrapped("\n".join(manifest) if not manifest.is_empty() else "No weapon, protection or pack equipped",UITheme.TEXT,380))
+	left.add_child(UITheme.wrapped("Death or MIA forfeits carried gear. Stash and scrip stay here.",UITheme.DIM,380))
 
 func _pick_zone(id: String) -> void:
 	if not Raid.is_zone_active(id):
 		return
 	picked_zone = id
+	(ops_box.get_parent().get_parent() as ScrollContainer).scroll_vertical = 0
 	conditions = Raid.roll_conditions(Profile.raid_counter + 1, Profile.discoveries, id)
 	_build_ops()
 

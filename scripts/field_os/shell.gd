@@ -12,6 +12,7 @@ var status: Label
 var banner: Label
 var title: Label
 var page
+var history: Array[String] = []
 var memory := {}
 var rebind := ""
 var _remaining := 0.0
@@ -126,7 +127,7 @@ func _process(dt: float) -> void:
 		var unread := 0
 		for m in svc.data.mail:
 			unread += int(m.unread)
-		status.text = "%s     %02d UNREAD     %s" % [svc.link if svc.link != "" else "OFFLINE", unread, Time.get_time_string_from_system().left(5)]
+		status.text = "%s     %02d UNREAD     %s" % [("BUNKER LAN" if svc.computer() else "UPLINK" if svc.online() else "LOCAL" if svc.link != "" else "OFFLINE"), unread, Time.get_time_string_from_system().left(5)]
 		if _remaining <= 0:
 			banner.text = ""
 			banner.add_theme_color_override("font_color",UI.GOLD)
@@ -160,12 +161,20 @@ func suspend() -> void:
 		page.queue_free()
 		page = null
 
-func activate(id: String) -> void:
+func back() -> void:
+	if not history.is_empty() and not host.panel.dragging() and not is_instance_valid(host.panel.mod_panel):
+		activate(history.pop_back(),false)
+
+func activate(id: String, remember := true) -> void:
 	if host.panel.dragging() or is_instance_valid(host.panel.mod_panel):
 		return
 	if id == "Inventory" and active == id and host.panel.visible:
 		return
 	var changed := active!=id
+	if remember and changed and active != "":
+		history.append(active)
+		if history.size() > 12:
+			history.pop_front()
 	suspend()
 	active = id
 	if changed:
@@ -181,6 +190,8 @@ func activate(id: String) -> void:
 	for child in bar.get_children():
 		bar.remove_child(child)
 		child.queue_free()
+	if not history.is_empty():
+		UI.button(bar,"Back",back).tooltip_text = history.back()
 	for app in ["Home"] + prefs.pins:
 		var b := UI.button(bar,app,activate.bind(app),app==id)
 		b.add_theme_font_size_override("font_size",18)
@@ -192,7 +203,7 @@ func activate(id: String) -> void:
 			b.add_theme_color_override("font_color",Design.INK)
 		var action:String = {"Inventory":"inventory","Navigation":"map","Medical":"field_medical","Operations":"field_operations"}.get(app,"")
 		if action!="":
-			b.tooltip_text = OS.get_keycode_string(prefs.keys.get(action,Store.BINDINGS[action]))
+			b.tooltip_text = Game.binding_label(action)
 	var spacer := Control.new()
 	bar.add_child(UI.grow(spacer))
 	UI.button(bar, "Alerts", activate.bind("Alerts"), id == "Alerts")
@@ -213,15 +224,10 @@ func bind_key(e: InputEvent) -> bool:
 		return false
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.physical_keycode != KEY_ESCAPE:
-			if e.physical_keycode in [DevConsole.TOGGLE_KEY, KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_R, KEY_F]:
-				_notice("Reserved gameplay key",false)
+			var why := Game.binding_conflict(rebind,e)
+			if why != "":
+				_notice(why + "  /  Retry or Esc",false)
 				return true
-			for action in Game.ACTIONS:
-				if action == "build_catalog" and rebind == "inventory":
-					continue
-				if action != rebind and InputMap.event_is_action(e, action):
-					_notice("Already assigned", false)
-					return true
 			prefs.keys[rebind] = e.physical_keycode
 			Store.bind_keys(prefs)
 		rebind = ""

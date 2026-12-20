@@ -1,0 +1,91 @@
+Regression evidence
+Base 892d230fea1c8036487282ecd1ea0ca43b81f2ea   LH_SUITES=map_scene,layouts
+8268 checks, 67 failures
+Revised project   LH_SUITES=badlands_encounters,profile,field_os,map_scene,layouts,raid
+8823 checks, 67 failures
+Sorted FAIL and SCRIPT ERROR lines match exactly in both runs.
+The nil access occurs in _reach_loot at res://tests/test_layouts.gd:134 in both runs.
+
+FAIL [test_layouts.test_every_room_layout] everglades layout: bath: missing bathroom_cabinet (7)
+FAIL [test_layouts.test_every_room_layout] everglades layout: bath: missing bathtub (2)
+FAIL [test_layouts.test_every_room_layout] everglades layout: bath: missing toilet (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: bedroom: missing nightstand (2)
+FAIL [test_layouts.test_every_room_layout] everglades layout: convenience: shopping_cart overlaps shopping_cart (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: diner: missing stove (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: office: boxes overlaps boxes (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: supply: barrel overlaps barrel (2)
+FAIL [test_layouts.test_every_room_layout] everglades layout: supply: crate_mil overlaps fishing_net_rack (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: supply: pallet_stack overlaps pallet_stack (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: ward: missing privacy_curtain (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: workshop: outboard_motor overlaps cable_spool (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: workshop: shelf_metal overlaps cable_spool (1)
+FAIL [test_layouts.test_every_room_layout] everglades layout: workshop: tool_trolley overlaps skiff (1)
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand0 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand1 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand10 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand11 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand12 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand13 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand14 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand15 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand2 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand3 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand4 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand5 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand6 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand7 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand8 surface 0 is still
+FAIL [test_map_scene.test_architecture_does_not_wobble] Ground/Sand9 surface 0 is still
+FAIL [test_map_scene.test_every_piece_is_configured] OutbreakPerimeter has authored scavenger spawns (got 13, expected 10)
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise1 covers flat ground at (-306.0, 144.0): prop Wilds/WestCypress/SawgrassClump/SawgrassClump60
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise1 covers flat ground at (-309.0, 144.0): prop Wilds/WestCypress/SawgrassClump/SawgrassClump57
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise11 covers flat ground at (69.0, 204.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump11
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise12 covers flat ground at (-395.0, -151.0): prop Wilds/NorthwestPond/CypressKnees/CypressKnees19
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise14 covers flat ground at (26.0, 228.0): prop Wilds/SoutheastHammock/FallenTrunk/FallenTrunk2
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise16 covers flat ground at (-395.0, 39.0): prop Wilds/WestCypress/CypressKnees/CypressKnees9
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise16 covers flat ground at (-398.0, 33.0): prop Wilds/WestCypress/CypressKnees/CypressKnees2
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise19 covers flat ground at (-381.0, 293.0): prop Wilds/SouthwestSwamp/CypressKnees/CypressKnees40
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise19 covers flat ground at (-393.0, 299.0): prop Wilds/SouthwestSwamp/SawgrassClump/SawgrassClump41
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise2 covers flat ground at (-229.0, 268.0): prop Wilds/SouthwestSwamp/FallenTrunk/FallenTrunk4
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise22 covers flat ground at (183.0, 409.0): prop Wilds/SoutheastHammock/FallenTrunk/FallenTrunk8
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise23 covers flat ground at (194.0, 390.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump109
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise25 covers flat ground at (88.0, 359.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump82
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise26 covers flat ground at (-280.0, -91.0): prop Wilds/NorthwestPond/SawgrassClump/SawgrassClump48
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise26 covers flat ground at (-285.0, -106.0): prop Wilds/NorthwestPond/SawgrassClump/SawgrassClump39
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise26 covers flat ground at (-288.0, -101.0): prop Wilds/NorthwestPond/SawgrassClump/SawgrassClump43
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise26 covers flat ground at (-288.0, -94.0): prop Wilds/NorthwestPond/SawgrassClump/SawgrassClump44
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise26 covers flat ground at (-290.0, -108.0): prop Wilds/NorthwestPond/SawgrassClump/SawgrassClump37
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise26 covers flat ground at (-291.0, -100.0): prop Wilds/NorthwestPond/SawgrassClump/SawgrassClump42
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise26 covers flat ground at (-291.0, -105.0): prop Wilds/NorthwestPond/CypressKnees/CypressKnees39
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise27 covers flat ground at (-310.0, -73.0): prop Wilds/NorthwestPond/CypressKnees/CypressKnees47
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise27 covers flat ground at (-315.0, -58.0): prop Wilds/NorthwestPond/FallenTrunk/FallenTrunk5
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise27 covers flat ground at (-315.0, -68.0): prop Wilds/NorthwestPond/CypressKnees/CypressKnees50
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise27 covers flat ground at (-321.0, -65.0): prop Wilds/NorthwestPond/CypressKnees/CypressKnees52
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise28 covers flat ground at (86.0, 391.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump111
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise28 covers flat ground at (99.0, 388.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump104
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise29 covers flat ground at (188.0, 308.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump58
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise3 covers flat ground at (-350.0, 293.0): prop Wilds/SouthwestSwamp/CypressKnees/CypressKnees43
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise4 covers flat ground at (181.0, 248.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump34
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise4 covers flat ground at (194.0, 243.0): prop Wilds/SoutheastHammock/SawgrassClump/SawgrassClump30
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise6 covers flat ground at (-360.0, 406.0): prop Wilds/SouthwestSwamp/CypressKnees/CypressKnees96
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise6 covers flat ground at (-361.0, 405.0): prop Wilds/SouthwestSwamp/FallenTrunk/FallenTrunk10
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise6 covers flat ground at (-363.0, 395.0): prop Wilds/SouthwestSwamp/CypressKnees/CypressKnees89
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise7 covers flat ground at (-385.0, 186.0): prop Wilds/WestCypress/CypressKnees/CypressKnees96
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise8 covers flat ground at (-391.0, 418.0): prop Wilds/SouthwestSwamp/FallenTrunk/FallenTrunk11
+FAIL [test_map_scene.test_relief_stays_clear_of_fixed_things] everglades.tscn: WildRise8 covers flat ground at (-403.0, 411.0): prop Wilds/SouthwestSwamp/SawgrassClump/SawgrassClump92
+SCRIPT ERROR: Invalid access to property or key 'global_transform' on a base object of type 'Nil'.
+
+First import into an empty project cache
+Godot reported a parse error at line 1 of the following resources. Expected '['.
+Paths and bytes compared with the base revision using git show.
+scripts/world/vegetation/profiles/abandoned_grass.tres    same source, first bytes efbbbf5b67
+scripts/world/vegetation/profiles/coastal_grass.tres    same source, first bytes efbbbf5b67
+scripts/world/vegetation/profiles/dirt_transition.tres    same source, first bytes efbbbf5b67
+scripts/world/vegetation/profiles/forest_undergrowth.tres    same source, first bytes efbbbf5b67
+scripts/world/vegetation/profiles/maintained_grass.tres    same source, first bytes efbbbf5b67
+scripts/world/vegetation/profiles/overgrown_infrastructure.tres    same source, first bytes efbbbf5b67
+scripts/world/vegetation/profiles/wetlands.tres    same source, first bytes efbbbf5b67
+tests/test_vegetation_water.tscn    same source, first bytes efbbbf5b67
+tools/maps/vegetation/bake_everglades_poc.tscn    same source, first bytes efbbbf5b67
+tools/weapons/attachments/showroom.tscn    same source, first bytes efbbbf5b67
+Later reimports in the isolated copy logged no errors. The headless raid ran on the newly imported project.

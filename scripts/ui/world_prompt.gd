@@ -12,7 +12,8 @@ var anchor: Vector3
 var caption := ""
 var progress := 0.0
 var opacity := 0.0
-var show_key := true
+var key_label := ""
+var key_width := 0
 
 func _ready() -> void:
 	name = "WorldPrompt"
@@ -55,7 +56,7 @@ func _process(dt: float) -> void:
 			_build()
 		target = p.focus
 		anchor = p.focus_anchor
-		_update_text(p.focus_prompt.trim_prefix("[F] "), p.hold_fraction())
+		_update_text(p.focus_prompt.trim_prefix("[F] "), p.hold_fraction(), p.interaction_key())
 	elif not visible or not is_instance_valid(target) or p.focus != null or progress > 0.0:
 		_clear()
 		return
@@ -88,14 +89,15 @@ func _clear() -> void:
 	target = null
 	opacity = 0.0
 
-func _update_text(text: String, fraction: float) -> void:
-	if caption == text and progress == fraction:
+func _update_text(text: String, fraction: float, key := "") -> void:
+	if key_label == key and caption == text and progress == fraction:
 		return
-	if caption != text:
+	if caption != text or key_label != key:
 		caption = text
-		show_key = not text.contains("unavailable") and not text.contains("Requires")
+		key_label = key
+		key_width = 0 if key == "" else maxi(52, ceili(UITheme.text_width(key, FONT_SIZE)) + 28)
 		var width := ceili(UITheme.font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
-		screen.size = Vector2i(mini(width, MAX_TEXT) + (108 if show_key else 44), HEIGHT)
+		screen.size = Vector2i(mini(width, MAX_TEXT) + (key_width + 56 if key_width else 44), HEIGHT)
 		face.size = screen.size
 	progress = fraction
 	face.queue_redraw()
@@ -106,10 +108,10 @@ func _paint() -> void:
 	face.draw_rect(rect, UITheme.SHADOW)
 	face.draw_rect(rect, UITheme.LINE, false, 3)
 	var font := UITheme.font()
-	if show_key:
-		face.draw_rect(Rect2(16, 16, 52, 52), UITheme.ACCENT)
-		face.draw_string(font, Vector2(16, 53), "F", HORIZONTAL_ALIGNMENT_CENTER, 52, FONT_SIZE, UITheme.INK)
-	var x := 86 if show_key else 22
+	if key_width:
+		face.draw_rect(Rect2(16, 16, key_width, 52), UITheme.ACCENT)
+		face.draw_string(font, Vector2(16, 53), key_label, HORIZONTAL_ALIGNMENT_CENTER, key_width, FONT_SIZE, UITheme.INK)
+	var x := 34 + key_width if key_width else 22
 	var split := caption.find(" ")
 	var verb := caption.left(split + 1)
 	face.draw_string(font, Vector2(x, 53), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, UITheme.ACCENT)

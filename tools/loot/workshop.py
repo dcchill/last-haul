@@ -3,6 +3,62 @@ from form import *
 import press as art
 from electrics import screws
 
+def flight_stores(key):
+    """Closed transport packaging. Paint loss at handles and collars uses the loot shader."""
+    if key == 'rocket_hr70':
+        # Rolled sleeve, two raised contact bands and separate recessed end caps.
+        with at((0, 69, 0), (0, 0, -90)):
+            turn('moss', [(-627,53),(-624,56),(-619,57),(619,57),(624,56),(627,53)], 48)
+            for sign in (-1,1):
+                for y, r, length, mat in [(624,64,45,'gunmetal'), (642,66,11,'steel'),
+                                           (649,56,6,'ink'), (652,50,5,'iron'),
+                                           (490,69,38,'rubber'), (438,57.6,32,'yellow'),
+                                           (405,57.5,7,'ivory')]:
+                    cyl(mat,(0,y*sign,0),r,length,48)
+                ring('iron',(0,490*sign,0),68,1.6)
+                for y in (556,570):
+                    ring('gunmetal',(0,y*sign,0),57.3,2)
+            for y in (-230,230):
+                cyl('nylon',(0,y,0),59,42,48)
+                hard_box('iron',(-58,y,0),(9,50,33))
+                hard_box('web',(-63,y,0),(4,40,22))
+        hard_box('gunmetal',(0,69,56),(260,59,12))
+        label((0,69,62.3),252,54,mat='film')
+        art.tag(key,'FLIGHT STORES','HR-70','TRANSPORT',art.INK,art.KRAFT)
+        return
+
+    # Pressed sheet case with gasket, hinge barrels, pulls, over-centre catches and riveted tally.
+    hard_box('pine',(0,69,0),(378,130,244),2.4)
+    hard_box('rubber',(0,136,0),(379,5,245))
+    hard_box('pine',(0,156,0),(380,35,246),2.6)
+    for side in (-1,1):
+        for z in (-92,92):
+            hard_box('rubber',(side*151,3,z),(58,6,26))
+        x = 127*side
+        cyl('gunmetal',(x,137,-125),6,69,24,(0,0,90))
+        hard_box('iron',(x,134,124),(44,53,6))
+        hard_box('steel',(x,126,130),(29,38,7))
+        hard_box('ink',(x,110,131),(30,6,8))
+        sweep('steel',[(x-16,130,133),(x-16,154,131),(x+16,154,131),(x+16,130,133)],2)
+        for sx in (-1,1):
+            cyl('tin',(x+sx*14,114,128),2.4,3,12,(90,0,0))
+        hard_box('gunmetal',(side*69,177,0),(28,8,36))
+        cyl('steel',(side*69,183,0),6,32,20,(90,0,0))
+        for z in [-94,94]:
+            hard_box('pine',(side*109,175,z),(128,5,11))
+    sweep('gunmetal',[(-69,182,0),(-62,210,0),(-55,214,0),(55,214,0),(62,210,0),(69,182,0)],5)
+    cyl('rubber',(0,214,0),10,100,24,(0,0,90))
+    for x in range(-40,41,10):
+        ring('charcoal',(x,214,0),10,0.8,(0,0,90),n=16)
+    hard_box('iron',(0,72,123),(174,81,4))
+    for x in (-81,81):
+        for y in (38,106):
+            cyl('tin',(x,y,126),2.5,3,12,(90,0,0))
+    label((0,72,125.3),150,71)
+    label((0,174,59),123,51,angles=(-90,0,0))
+    art.tag(key,'FLIGHT LINE','AIRFRAME','PATCH KIT',art.RED)
+
+
 def rubber_hose(p,r=13):
     sweep('rubber',p,r,16)
     for i in [0,-1]:

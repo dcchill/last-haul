@@ -13,6 +13,9 @@ func setup(id:String, height := 310) -> void:
 	clip_contents=true
 	custom_minimum_size=Vector2(356,height)
 	size_flags_horizontal=SIZE_EXPAND_FILL
+	if region == "badlands":
+		chart = load(preload("res://scripts/world/badlands/manifest.gd").CHART)
+		return
 	for variant in ["_aerial.res","_relief.res"]:
 		var path:String = "res://data/field_maps/"+region+variant
 		if ResourceLoader.exists(path):

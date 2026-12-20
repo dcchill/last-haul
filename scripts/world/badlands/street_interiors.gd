@@ -1,0 +1,259 @@
+extends RefCounted
+## Dress the measured supports in their own coordinate system. Rigid floor
+## obstacles belong in fitout.py, never in this render pass.
+const Domestic := preload("res://scripts/world/badlands/domestic.gd")
+const Duty := preload("res://scripts/world/badlands/duty.gd")
+const Facility := preload("res://scripts/world/badlands/facility.gd")
+const STEEL := "pbr_stainless_brushed@aged"
+const WHITE := "pbr_tile_cream@aged"
+const TILE := "pbr_tile_teal@dirty"
+
+var m: MeshKit
+var house := Domestic.new()
+var shift := Duty.new()
+var clinic := Facility.new()
+
+func dress(block) -> void:
+	var plan: Dictionary = block.layout
+	var serial := int(plan.serial)
+	m = block.m
+	house.m = m
+	house.host = block
+	house.kit = block.kit
+	house.story = serial % 4
+	house.accent = [Domestic.SAGE,Domestic.CLAY,Domestic.CANVAS,"pbr_fabric_blue@weathered"][house.story]
+	shift.m = m
+	shift.host = block
+	shift.kit = block.kit
+	clinic.m = m
+	clinic.host = block
+	clinic.items = block.kit
+	clinic.h = block.h-.027
+	clinic.site = int(plan.site)
+	clinic.index = serial
+	clinic.live = clinic.site==0
+	clinic.kit_options = Domestic.LOOSE
+	if block.home:
+		_bath(block,plan.rooms[2])
+		_living(block)
+	elif block.family=="hall":
+		for s: float in [-1.,1.]:
+			for t: float in [-1.,1.]:
+				var lamp := Vector3(s*5.72,block.h-.195,t*block.b*.51)
+				m.box("light_office" if clinic.live else WHITE,lamp,Vector3(1.21,.041,.286),.009)
+				if clinic.live:
+					_practical(block,lamp,.96,5.1,"ebf3ff")
+	for mount: Array in plan.mounts:
+		_mount(block,mount)
+	for item: Array in plan.surfaces:
+		var base: Array = plan.furniture[int(item[0])]
+		m.push_at(Vector3(base[1],0,base[2]),Vector3(0,base[3],0))
+		shift._loose(item[1],Vector3(item[2],item[3],item[4]),item[5])
+		m.pop()
+	var counts := {}
+	var movable := {}
+	for socket: Dictionary in plan.get("searches",[]):
+		var k: int = int(socket.index)
+		var kind: String = plan.furniture[k][0]
+		if socket.role!="surface" and not KitLib.has(kind) and PropModels.opens(kind):
+			movable[k] = true
+	for i in plan.furniture.size():
+		var row: Array = plan.furniture[i]
+		var key := String(row[0])
+		var n := int(counts.get(key,0))
+		counts[key] = n+1
+		var variant := serial+n
+		m.push_at(Vector3(row[1],0,row[2]),Vector3(0,row[3],0))
+		if movable.has(i):
+			# Only the moving front needs its own instance. Reuse the prop's
+			# normal collision and the same opened mesh as authored containers.
+			var at := m.xform.origin+Vector3.UP*float(plan.floor_offsets.get(key,0))
+			var piece := Props.place(block,key,at,row[3])
+			piece.name = "Movable_%d"%i
+			PbrRemat.apply(piece,"weathered")
+			DistanceFade.settle(piece.get_child(0),95.,5.)
+		elif key!="trunk":
+			block.fitting(key,m.xform)
+		match key:
+			"trunk":
+				shift._trunk(variant)
+				block.solid(Vector3(0,.198,0),Vector3(.949,.396,.556))
+			"bed_single","bed_double":
+				if plan.use in ["dorm","cells"]:
+					shift._blanket(variant)
+				else:
+					house._bed(key=="bed_double")
+			"nightstand":
+				if plan.use=="dorm" or (block.home and row[2]<0. and serial%3==1):
+					shift._lamp(Vector3(-.034,.565,-.054),true)
+					shift._loose("photo_frame",Vector3(.127,.565,.117),-7.)
+				elif plan.use!="cells":
+					house._reading_light(false)
+			"coffee_table":
+				if serial%3==0:
+					house._book(Vector3(-.18,.426,0),14,house.accent)
+			"dining_table":
+				if block.home:
+					house._drop_lamp(Vector3(0,block.h-.024,0),.594)
+					if serial%2:
+						_practical(block,m.xform*Vector3(0,block.h-.77,0),.91,4.3,"ffdbab")
+					shift._loose("chipped_ceramic_mug",Vector3(.633,.765,-.133),37)
+				elif variant%4!=1:
+					clinic._table(n,false)
+			"kitchen_counter":
+				if block.home:
+					house._counter(true)
+					m.box(shift.DARK,Vector3(-.27,1.478,-.041),Vector3(1.51,.051,.081),.007)
+					if serial%4!=2:
+						m.box("light_warm",Vector3(-.27,1.448,-.041),Vector3(1.38,.013,.065))
+						_practical(block,m.xform*Vector3(-.27,1.47,.13),.59,2.65,"ffdfaf")
+			"bathroom_sink":
+				if block.home:
+					# Recessed kick and two stile-and-rail doors below the basin.
+					m.box(shift.DARK,Vector3(0,.072,-.046),Vector3(.48,.145,.36),.002)
+					m.box(house.ENAMEL,Vector3(0,.42,-.026),Vector3(.554,.62,.465),.006)
+					for side: float in [-1.,1.]:
+						m.box(house.ENAMEL,Vector3(side*.136,.424,.22),Vector3(.265,.596,.029),.003)
+						m.box(WHITE,Vector3(side*.136,.424,.237),Vector3(.198,.513,.009),.002)
+						m.cyl(STEEL,Vector3(side*.038,.61,.254),.017,.042,12,Vector3.BACK)
+			"bathtub":
+				house._tub(true)
+			"office_desk":
+				shift._desk(variant,plan.use in ["comms","signals","police"])
+			"desk":
+				house._study()
+			"conference_table":
+				shift._brief()
+			"industrial_workbench":
+				shift._tools(variant)
+				if n==0:
+					_practical(block,m.xform*Vector3(0,1.813,.04),1.24,3.14,"ffedc8")
+			"hospital_bed":
+				clinic._bed(n)
+			"lab_bench":
+				m.push_at(Vector3.DOWN*.02)
+				clinic._analysis(variant)
+				m.pop()
+			"reception_desk":
+				m.box(shift.DARK,Vector3(-.83,1.068,.447),Vector3(.36,.037,.184),.004)
+				m.box(STEEL,Vector3(-.83,1.178,.49),Vector3(.346,.236,.032),.006)
+				house._drop_lamp(Vector3(0,block.h-.024,0),.79)
+				_practical(block,m.xform*Vector3(0,block.h-1.,0),.91,4.33,"f5dfbe")
+			"checkout":
+				shift._form(Vector3(-.44,.851,.069),-7,shift.ALERT)
+			"camp_table":
+				if not plan.searches.any(func(s):return s.index==i and s.role=="surface"):
+					shift._form(Vector3(-.22,.702,0),9,shift.ENAMEL)
+		m.pop()
+
+func _practical(block, p: Vector3, energy: float, radius: float, tint: String) -> void:
+	block.light(p-Vector3.UP*.184,energy,radius,tint)
+	var lamp := block.get_child(-1) as OmniLight3D
+	lamp.shadow_enabled = false
+	lamp.distance_fade_begin = 16.
+
+func _bath(block, room: Array) -> void:
+	var left := float(room[2])+.08
+	var right := float(room[4])-.16
+	var back := float(room[3])+.16
+	var front := float(room[5])-.08
+	var middle := (left+right)*.5
+	var depth := front-back
+	# The shower valve and the folded towel share the tiled wet wall.
+	m.box(WHITE,Vector3(middle,.0025,back+depth*.5),Vector3(right-left,.005,depth))
+	# Tile terminates below the side light. A brass lip protects the cut
+	# edge. Keep all runs clear of the arch and the vanity waste.
+	m.box(TILE,Vector3(middle,.574,back+.012),Vector3(right-left,1.148,.023))
+	m.box(STEEL,Vector3(middle,1.15,back+.021),Vector3(right-left,.029,.032),.004)
+	m.box(TILE,Vector3(right-.013,.49,back+depth*.5),Vector3(.024,.98,depth))
+	m.box(STEEL,Vector3(right-.017,.99,back+depth*.5),Vector3(.03,.028,depth),.004)
+	house._drop_lamp(Vector3(middle,block.h-.024,back+depth*.5),.142)
+	house._runner(Vector3(right-1.71,.011,front-.952),1.22,.64,house.accent)
+	_roll(right,back)
+
+func _mirror(block) -> void:
+	m.box(TILE,Vector3(0,.611,.009),Vector3(1.021,1.22,.018))
+	m.box(STEEL,Vector3(0,1.557,.03),Vector3(.75,.895,.057),.014)
+	m.box("pbr_steel_chrome",Vector3(0,1.557,.06),Vector3(.708,.853,.009),.004)
+	for s: float in [-1.,1.]:
+		m.cyl(STEEL,Vector3(s*.32,1.969,.067),.012,.009,12,Vector3.BACK)
+	m.box(house.ENAMEL,Vector3(0,2.097,.084),Vector3(.764,.097,.165),.012)
+	m.box("light_warm",Vector3(0,2.047,.092),Vector3(.698,.032,.138),.009)
+	_practical(block,m.xform*Vector3(0,2.035,.236),.78,3.73,"ffeac7")
+
+func _roll(right: float,back: float) -> void:
+	# Replaceable paper roll on a bent spindle alongside the cistern.
+	var roll := Vector3(right-.042,.73,back+.836)
+	for s: float in [-1.,1.]:
+		var end := roll+Vector3.BACK*s*.086
+		m.cyl(STEEL,end,.029,.034,16,Vector3.RIGHT)
+		m.tube(STEEL,end,end-Vector3.RIGHT*.097,.009)
+	roll.x -= .097
+	m.cyl(STEEL,roll,.014,.194,14,Vector3.BACK)
+	m.cyl(house.PAPER,roll,.061,.131,24,Vector3.BACK)
+	m.box(house.PAPER,roll+Vector3(-.06,-.053,0),Vector3(.003,.104,.127))
+
+
+func _mount(block, mount: Array) -> void:
+	m.push_at(Vector3(mount[1],0,mount[3]),Vector3(0,mount[4],0))
+	var p := Vector3.UP*float(mount[2])
+	match mount[0]:
+		"mirror": _mirror(block)
+		"towel": house._towel_bar(p)
+		"print": house._landscape(p,1.24)
+		"brief": block.fitting("whiteboard",m.xform.translated_local(Vector3.BACK*.014),false)
+		"roster":
+			m.push_at(p)
+			m.box(shift.DARK,Vector3(0,0,.018),Vector3(1.18,.68,.036),.009)
+			m.box(shift.ENAMEL,Vector3(0,0,.037),Vector3(1.122,.622,.012),.004)
+			var label: String = {"dorm":"NIGHT WATCH", "ward":"PATIENT TRANSFERS",
+				"comms":"FREQUENCIES","lab":"SAMPLE LOG","clinic":"INTAKE",
+				"dental":"APPOINTMENTS","records":"OUTGOING","cells":"ROLL CALL"}.get(block.tenant,"DUTY ROSTER")
+			shift._print(Vector3(0,.209,.046),label,.084)
+			for j in 4:
+				var anchor := Vector3(-.387+.259*j,-.055,.047)
+				m.push_at(anchor,Vector3(0,0,(block.serial+j)%7-3))
+				m.box(shift.PAPER,Vector3.ZERO,Vector3(.219,.34,.006))
+				m.box(shift.ALERT if j==2 else shift.BLUE,Vector3(0,.116,.004),Vector3(.169,.029,.003))
+				for k in 6:
+					m.box(shift.INK,Vector3(-.01,.06-k*.033,.004),Vector3(.143-.01*((k+j)%4),.006,.002))
+				m.cyl(STEEL,Vector3(0,.152,.007),.008,.009,10,Vector3.BACK)
+				m.pop()
+			m.pop()
+	m.pop()
+
+
+func _living(block) -> void:
+	# Two short drops leave the bed, lamps and opening hardware clear.
+	# The rail screws into the solid strip above the rear bedroom light.
+	var width: float = block.a*.31
+	var centre := Vector3(-block.a*.54,2.398,-block.b+.168)
+	m.push_at(centre)
+	m.cyl(house.BROWN,Vector3(0,0,.109),.016,width+.433,16,Vector3.RIGHT)
+	for s: float in [-1.,1.]:
+		var x := s*(width*.5+.135)
+		m.tube(STEEL,Vector3(x,0,0),Vector3(x,0,.114),.013)
+		m.sphere(house.BRASS,Vector3(x+s*.08,0,.109),Vector3.ONE*.031)
+		m.push_at(Vector3(s*(width*.5-.029),-.026,.1))
+		for i in 4:
+			m.cyl(house.BRASS,Vector3(i*.098-.147,.019,.009),.029,.008,12,Vector3.RIGHT)
+		house._cloth(.346,1.073,4,house.accent)
+		m.pop()
+	m.pop()
+	# Occupants could pull the washroom curtain across a recessed track.
+	# Gathered fabric parks to the left of the existing clear opening.
+	var divider: float = block.layout.walls[4][1]
+	var arch: float = block.layout.walls[4][6][1][0]
+	m.push_at(Vector3(arch,2.202,divider+.171))
+	m.box(STEEL,Vector3.ZERO,Vector3(1.74,.035,.046),.004)
+	for s: float in [-1.,1.]:
+		m.cyl(STEEL,Vector3(s*.774,0,-.052),.013,.116,12,Vector3.BACK)
+	m.push_at(Vector3(-.726,-.022,0))
+	house._cloth(.191,2.12,4,house.CANVAS)
+	m.pop()
+	m.pop()
+	# Enamel porch switches with a conduit to the kitchen junction.
+	shift._loose("kit_inst_switch_009",Vector3(-.631,1.08,divider+.082))
+	shift._loose("kit_inst_switch_009",Vector3(.382,1.08,divider+.082))
+	house._drop_lamp(Vector3(-block.a*.45,block.h-.03,-block.b*.55),.308)
+

@@ -358,6 +358,8 @@ func _read(p: Player) -> Dictionary:
 		for i in 7:
 			if Input.is_action_pressed(["sprint","crouch","jump","interact","fire","reload","aim"][i]):
 				flags |= 1<<i
+	if can and Game.settings.toggle_sprint and not p.seated():
+		flags = (flags & ~1) | int(p._local_intent.sprint)
 	var radio := _radio()
 	return {"axis":[v.x,v.y,p._yaw,p._pitch],"flags":flags,"edges":_edges if can else 0,"ack":last_tick,
 		"orbit":p.orbiting(), "left":p.view.shoulder < 0.0, "sight":p.view.sights >= .5,
@@ -935,7 +937,7 @@ func _display() -> void:
 					hitbox.collision_layer = 0
 			continue
 		if state == "down":
-			var prompt := "Hold F for EX-7   /   5 distress call"
+			var prompt := "Hold %s for EX-7   /   5 distress call" % Game.key_hint("interact") if local.loadout.count_item("treat_serum") else "5 distress call"
 			if p.remote:
 				if local.dead or (local.global_position.distance_to(p.global_position)>18 and distress.get(slot,0)<=tick):
 					continue
@@ -945,7 +947,7 @@ func _display() -> void:
 			elif p.seated() and p.remote:
 				prompt = "U at passenger door to unload"
 			elif p.remote and local.global_position.distance_to(p.global_position)<1.75:
-				prompt = "Hold F for aid   /   U carry   /   Shift + U drag"
+				prompt = "Hold %s for aid   /   U carry   /   Shift + U drag" % Game.key_hint("interact")
 			lines.append("Survivor %s   /   %ds   /   %s" % [slot,p.bleed_left,prompt])
 		elif p.remote:
 			eligible.append(slot)
@@ -962,8 +964,8 @@ func _display() -> void:
 			actors[watching].camera.make_current()
 			if not Coop.authority():
 				Coop.request("watch",{"target":watching})
-		lines.append("Spectating %s   /   H to switch" % watching)
+		lines.append("Spectating %s   /   %s to switch" % [watching,Game.key_hint("view_toggle")])
 	elif not Coop.authority() and local.focus is LootContainer:
-		lines.append("Hold F   /   Search")
+		lines.append("%s   /   Search" % local.interaction_key())
 	_status.text = "\n".join(lines)
 	_status.visible = not lines.is_empty()

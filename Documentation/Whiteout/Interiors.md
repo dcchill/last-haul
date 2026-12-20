@@ -1,5 +1,7 @@
 # Whiteout interior variation
 
+Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
+
 **Borealis Complex · 14 December 2026 · Codex**
 
 In the [first layout pass](RoomLayouts.md), 193 rooms had several copies of the same beige computer setup. Locker doors repeated 117–119, and Rations and Ice making shared the same shelf loads. The new pass keeps common construction across a department and varies the work in progress, wear and personal effects. It changes Whiteout only.
