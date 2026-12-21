@@ -66,6 +66,17 @@ func bind(p: Pop, i: int) -> void:
 	_move_s = 0
 	_speed_prev = 0
 	_turn_s = 0
+	_accel_lean = 0
+	_look = Vector2.ZERO
+	_twitch = Vector3.ZERO
+	_twitch_goal = Vector3.ZERO
+	_twitch_t = 2
+	_buckle = 0
+	_buckle_v = 0
+	last_known = Vector3.INF
+	_move_speed = 0
+	impact_at = .4
+	settle_at = 0
 	_anim_stagger = 0
 	_flinch = Vector3.ZERO
 	_flinch_v = Vector3.ZERO
@@ -185,6 +196,22 @@ func pose(p: Pop, dt: float, force := false) -> void:
 		if not is_equal_approx(capsule.shape.height,size):
 			capsule.shape.height = size
 			capsule.position.y = size*.5
+	# Reuse whole evaluated walk poses only beyond interaction distance.
+	# Move the proxy joints and the skinned bones as one snapshot.
+	var cache_key := -1
+	if p.swarm and driver and tier==Pop.Detail.STANDARD and not force and not wounds and not posture and state in [S.PATROL,S.INVESTIGATE] and _move_speed>.65 and _move_speed<1.55 and p.combat[slot]<=p.now and not p.impacts.has(slot) and absf(angle_difference(_prev_facing,_facing))<.35 and p.pos[slot].distance_squared_to(raid_ref.player.global_position)>900 and not Coop.active():
+		var step_length := _leg_len*float(gait.step)
+		var predicted := fmod(_phase+_move_speed*PI*delta*speed_factor/step_length,TAU)
+		var style := (look&3)*3+mini(2,int((look%12)/4.0))
+		cache_key = style*24+roundi(predicted*24/TAU)%24
+		if manager.gait_cache.has(cache_key):
+			_apply_walk(manager.gait_cache[cache_key])
+			_phase = predicted
+			_prev_facing = _facing
+			_move_s = _move_speed
+			_speed_prev = _move_speed
+			manager.pose_hits += 1
+			return
 	_animate(delta*speed_factor)
 	rig.rotation.x = posture*1.49
 	# Center the prone torso over its capsule instead of rotating about
@@ -192,6 +219,33 @@ func pose(p: Pop, dt: float, force := false) -> void:
 	rig.position = (Vector3.UP*.15-Vector3(sin(_facing),0,cos(_facing))*.83)*posture
 	if driver:
 		driver.update_pose()
+		if cache_key>=0 and absf(_move_s-_move_speed)<.12:
+			var bucket := cache_key-cache_key%24+roundi(_phase*24/TAU)%24
+			if not manager.gait_cache.has(bucket):
+				manager.gait_cache[bucket] = _capture_walk()
+
+func _capture_walk() -> Array:
+	var rotations := PackedVector3Array()
+	for joint in driver._order:
+		rotations.append(joints[joint].rotation)
+	var bones: Array[Quaternion] = []
+	for b in driver._drive:
+		bones.append(driver.skeleton.get_bone_pose_rotation(b))
+	return [rotations,bones,joints.hips.position,driver.skeleton.get_bone_pose_position(driver._hips_bone)]
+
+func _apply_walk(snapshot: Array) -> void:
+	var k := 0
+	var rotations: PackedVector3Array = snapshot[0]
+	for joint in driver._order:
+		joints[joint].rotation = rotations[k]
+		k += 1
+	joints.hips.position = snapshot[2]
+	k = 0
+	var bones: Array[Quaternion] = snapshot[1]
+	for b in driver._drive:
+		driver.skeleton.set_bone_pose_rotation(b,bones[k])
+		k += 1
+	driver.skeleton.set_bone_pose_position(driver._hips_bone,snapshot[3])
 
 func _gait_params() -> Dictionary:
 	return gait

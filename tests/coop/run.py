@@ -12,6 +12,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("counts", nargs="*", type=int, default=list(range(2, 7)))
 parser.add_argument("--godot", default="Godot_v4.7.2-stable_win64_console.exe")
 parser.add_argument("--raid", action="store_true")
+parser.add_argument("--ehis", action="store_true", help="Enable the Drifter swarm on the authoritative raid")
 parser.add_argument("--impair", action="store_true")
 parser.add_argument("--rejoin", action="store_true")
 parser.add_argument("--restart", action="store_true", help="Exit the deployed guest process and restart from its original profile")
@@ -21,6 +22,8 @@ parser.add_argument("--seats", action="store_true", help="Exercise ground and ai
 parser.add_argument("--light", action="store_true", help="Host loads the raid, guests consume snapshots and send input without loading terrain")
 parser.add_argument("--badlands", action="store_true", help="Verify the same installed household pickup on both peers")
 args = parser.parse_args()
+if args.ehis and not (args.raid or args.light):
+    parser.error("--ehis requires --raid or --light")
 if args.badlands and not args.trade:
     parser.error("Use 2 --raid --trade --badlands")
 if args.restart and (args.light or args.counts != [2] or args.trade or args.seats or args.offline_death or args.rejoin):
@@ -48,7 +51,7 @@ for count in args.counts:
                 proc = subprocess.Popen(
                     [str(Path(args.godot).resolve()), "--headless", "--path", ".",
                      "--log-file", str(folder / "godot.log"), "--max-fps", "60",
-                     "res://tests/coop/peer.tscn", "--", "guest" if i else "host", str(count), port] + (["light" if args.light and i else "raid"] if args.raid or args.light else []),
+                     "res://tests/coop/peer.tscn", "--", "guest" if i else "host", str(count), port] + (["light" if args.light and i else "raid"] if args.raid or args.light else []) + (["--ehis"] if args.ehis else []),
                     stdout=out, stderr=subprocess.STDOUT,
                     env=dict(os.environ, APPDATA=str(folder), LOCALAPPDATA=str(folder),
                              LH_COOP_IMPAIR=str(int(args.impair)), LH_COOP_REJOIN=str(int(args.rejoin)),

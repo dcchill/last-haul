@@ -49,6 +49,13 @@ func bind(p: Pop, i: int) -> void:
 	slot = i
 	uid = p.id[i]
 	state = S.PATROL
+	state_t = 0
+	awareness = 0
+	last_known = Vector3.INF
+	target = null
+	harvested = false
+	_last_vocal = -10
+	thermal_signature._dead_at = -1
 	hp = p.hp[i]
 	var seed_value := p.variant[i]
 	visual.mesh = silhouettes["D%d"%(p.outfit[i]*2+(seed_value&1))]

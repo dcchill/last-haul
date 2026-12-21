@@ -1,5 +1,7 @@
 # Drifter production ledger
 
+[EHIS implementation, benchmark results and rollout status](EHIS/README.md)
+
 [144 decisions](decisions.md) / [Quality gate](../AssetProduction/QUALITY_CHECKLIST.md)
 
 ## Phase 0

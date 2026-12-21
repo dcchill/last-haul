@@ -14,6 +14,10 @@ var routes := Routes.new()
 var cfg: Dictionary
 var loot: Array
 var proxies := {}
+var gait_cache := {}
+var pose_hits := 0
+var _priority := {}
+var _water: Node
 var pool := []
 var far_pool := []
 var vertical := {}
@@ -71,10 +75,28 @@ func begin(r: Raid) -> void:
 		seed_value = int(r.conditions.get("drifter_seed",seed_value))
 		override_count = int(r.conditions.get("drifter_count",0))
 	pop = Pop.new(seed_value,Scavenger.NORMAL_HEALTH*.5)
+	var enabled := bool(cfg.ehis.enabled)
+	if OS.is_debug_build():
+		enabled = bool(r.conditions.get("ehis",enabled))
+		if "--ehis" in OS.get_cmdline_user_args():
+			enabled = true
+		if "--legacy-drifters" in OS.get_cmdline_user_args():
+			enabled = false
+	if enabled:
+		pop.configure(cfg.ehis)
+	_water = get_tree().get_first_node_in_group(WaterBody.GROUP)
 	var scale_factor: float = Raid.POPULATION.get(r.conditions.get("population"),1.0)
 	if Coop.phase=="loading" and Coop.authority():
 		scale_factor *= preload("res://scripts/coop/balance.gd").population(zone,Coop.roster.size())
 	habitat.populate(pop,scale_factor,override_count)
+	if pop.swarm and not habitat.terrain:
+		# Pay the first index build while the raid is loading. Live map
+		# changes use the incremental path in Routes.tick().
+		routes.iteration = NavigationServer3D.map_get_iteration_id(habitat.map)
+		pop.swarm.invalidate(routes.iteration)
+		routes.index_surface(pop,habitat)
+		while not routes._regions.is_empty():
+			routes.build_slice(pop)
 	encounters = Encounters.new(self)
 	var air: Dictionary = cfg.get("aircraft", {})
 	pop.drive_burst = float(air.get("burst_chance", .7))
@@ -113,8 +135,10 @@ func _exit_tree() -> void:
 	pool.clear()
 	far_pool.clear()
 	if is_instance_valid(raid) and is_instance_valid(raid.player):
-		raid.player.grab_speed = 1
-		raid.player.crowd_push = Vector3.ZERO
+		for member in raid.squad():
+			if is_instance_valid(member):
+				member.grab_speed = 1
+				member.crowd_push = Vector3.ZERO
 
 func hearing_mult() -> float:
 	return 1.0e9
@@ -146,6 +170,8 @@ func park(body: Infected) -> void:
 		if body._harvest_box:
 			body._harvest_box.free()
 			body._harvest_box = null
+		if body.has_meta("coop_id"):
+			body.remove_meta("coop_id")
 		body.slot = -1
 		body.target = null
 	body.remove_from_group("infected")
@@ -163,6 +189,9 @@ func materialize(i: int, far := false) -> Infected:
 		add_child(body)
 		body.add_to_group("infected")
 	body.bind(pop,i)
+	if pop.swarm and Coop.active():
+		# Negative raid-local serials survive a body swap and JSON round trip.
+		body.set_meta("coop_id",-i-1)
 	raid.infected.append(body)
 	proxies[i] = body
 	return body
@@ -221,6 +250,8 @@ func _refresh_lod(initial: bool) -> void:
 		for member in raid.squad():
 			if member != player and not member.dead:
 				other_regions.append(member.global_position)
+				if pop.swarm:
+					other_regions.append(member.global_position+member.velocity*1.3)
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		var forward := -cam.global_basis.z
@@ -230,9 +261,28 @@ func _refresh_lod(initial: bool) -> void:
 	var change_limit := 1 if overloaded else int(cfg.promotions)
 	var full := float(cfg.full)*(.72 if overloaded else 1.0)
 	var changes := 0
+	var order: Array = []
+	if pop.swarm and not _priority.is_empty() and not initial:
+		order = _priority.keys()
+		order.sort_custom(func(a,b): return _priority[a]<_priority[b])
+	var first := _priority
+	_priority = {}
 	backlog = 0
 	_lod_counts.fill(0)
-	for i in pop.pos.size():
+	var visits := PackedInt32Array()
+	if pop.swarm and pop.native_grid and pop.pos.size()>512 and not initial and not _view_changed and forced<0 and order.is_empty() and pop.native_grid.has_method(&"classify"):
+		var observers := PackedVector3Array(other_regions)
+		observers.append(eye)
+		observers.append(projected)
+		visits = pop.native_grid.classify(pop.pos,pop.group,pop.lod,pop.combat,observers,tick,pop.now,cfg.standard+12)
+		_lod_counts[0] = visits[0]
+	var count := visits.size()-1 if not visits.is_empty() else pop.pos.size()+order.size()
+	for n in count:
+		var i: int = order[n] if n<order.size() else n-order.size()
+		if not visits.is_empty():
+			i = visits[n+1]
+		if n>=order.size() and not order.is_empty() and first.has(i):
+			continue
 		if not pop.group[i]:
 			continue
 		var p := pop.pos[i]
@@ -247,7 +297,7 @@ func _refresh_lod(initial: bool) -> void:
 		var prior := pop.lod[i]
 		# Interleave distant classification only. Recheck nearby, pending
 		# combat, rapid camera turns and zoom changes without this delay.
-		if not initial and forced<0 and not _view_changed and prior<=1 and dist>cfg.standard+12 and (i+tick)%4 and pop.combat[i]<=pop.now:
+		if not initial and forced<0 and not _view_changed and not first.has(i) and prior<=1 and dist>cfg.standard+12 and (i+tick)%4 and pop.combat[i]<=pop.now:
 			_lod_counts[prior] += 1
 			continue
 		var visible_now: bool = cam and cam.is_position_in_frustum(p+Vector3.UP)
@@ -261,6 +311,11 @@ func _refresh_lod(initial: bool) -> void:
 			# until it leaves the frustum, even when its importance falls.
 			if prior or dist<cfg.simple or ((initial or (i+tick)%12==0) and encounters.clear(cam.global_position,p+Vector3.UP)):
 				tier = Pop.Detail.SIMPLE
+		if pop.swarm and not initial and forced<0:
+			if tier<prior and pop.now<pop.swarm.grace[i]:
+				tier = prior
+			if first.has(i) and not prior and visible_now and first[i]<0 and not tier and encounters.clear(cam.global_position,p+Vector3.UP):
+				tier = Pop.Detail.SIMPLE
 		if OS.is_debug_build() and forced>=0:
 			tier = forced
 		# Keep articulated bodies for fallen, injured and sleeping members.
@@ -268,11 +323,18 @@ func _refresh_lod(initial: bool) -> void:
 		var swap: bool = prior>0 and tier>0 and (proxies[i] is Distant)!=far
 		if tier!=prior or swap:
 			if (not prior or not tier or swap) and changes>=change_limit and not initial and dist>9:
+				if pop.swarm:
+					_priority[i] = dist-(100000.0 if visible_now and not prior else 0.0)
 				tier = prior
 				backlog += 1
 			else:
+				if pop.swarm and tier>prior:
+					pop.swarm.grace[i] = pop.now+pop.swarm.cfg.grace_s
 				pop.lod[i] = tier
-				pop.steer_at[i] = minf(pop.steer_at[i],pop.now)
+				if pop.swarm and initial and tier>0 and pop.vel[i].is_zero_approx() and pop.combat[i]<=pop.now:
+					pop.steer_at[i] = pop.now+float(pop.variant[i]%maxi(1,roundi(PERIODS[tier]*60)))/60.0
+				else:
+					pop.steer_at[i] = minf(pop.steer_at[i],pop.now)
 				if prior and (swap or not tier):
 					park(proxies[i])
 					changes += 1
@@ -382,7 +444,7 @@ func _physics_process(dt: float) -> void:
 	if tick%30==3:
 		encounters.abstract_scavs()
 	encounters.hear()
-	if get_tree().get_first_node_in_group(WaterBody.GROUP):
+	if is_instance_valid(_water) or (tick%60==1 and _find_water()):
 		_water_tick(dt)
 	_decisions()
 	routes.tick(pop,habitat,1 if overloaded else int(cfg.paths))
@@ -391,6 +453,13 @@ func _physics_process(dt: float) -> void:
 	if trace: _lap(2)
 	var periods := BUSY_PERIODS if overloaded else PERIODS
 	var pace: float = float(cfg.walk)*habitat.profile.pace
+	var swarm := pop.swarm
+	if swarm:
+		swarm.due.clear()
+		for slot in pop.pos.size():
+			if pop.group[slot] and pop.steer_at[slot]<=pop.now:
+				swarm.due.append(slot)
+		swarm.update(pop,encounters.clear)
 	for i in pop.pos.size():
 		if not pop.group[i]:
 			continue
@@ -406,6 +475,8 @@ func _physics_process(dt: float) -> void:
 				# A swept interval must cover a whole number of steps or
 				# interpolation ends early and reduces walking speed.
 				period = maxf(dt,roundf(period/dt)*dt)
+			if swarm and tier==Pop.Detail.ABSTRACT:
+				period = 1.0+.001*(pop.variant[i]%280)
 			pop.steer_at[i] = pop.now+period-.0001
 			var point := routes.waypoint(pop,habitat,g,i,encounters)
 			pop.steer(i,point,period,pace,cfg.run)
@@ -425,14 +496,16 @@ func _physics_process(dt: float) -> void:
 			if trace: _lap(4)
 			continue
 		var body: Body = proxies[i]
-		body.state = Infected.S.REST if g.mode==Pop.Mode.DORMANT else (Infected.S.CHASE if g.target else (Infected.S.INVESTIGATE if g.confidence>0 else Infected.S.PATROL))
-		body.awareness = g.confidence
-		body.last_known = g.last_seen
-		body.target = instance_from_id(g.target) as Node3D if g.target>0 else null
+		if tier==3 or not swarm or body.anim_time+dt>=.08:
+			body.awareness = swarm.confidence(i,pop.now) if swarm else g.confidence
+			var target_id: int = (swarm.source[i] if body.awareness>0 and swarm.tracking[i]>pop.now else 0) if swarm else g.target
+			body.last_known = (swarm.cue[i] if body.awareness>0 else Vector3.INF) if swarm else g.last_seen
+			body.target = instance_from_id(target_id) as Node3D if target_id>0 and is_instance_id_valid(target_id) else null
+			body.state = Infected.S.REST if g.mode==Pop.Mode.DORMANT and body.awareness<=0 else (Infected.S.CHASE if target_id else (Infected.S.INVESTIGATE if body.awareness>0 else Infected.S.PATROL))
 		if pop.stun[i]>pop.now:
 			body.state = Infected.S.STAGGER
 		if tier==3:
-			if pop.pos[i].distance_squared_to(raid.player.global_position)<25 or encounters.active.has(i) or encounters.grips.has(i) or raid.scavengers.size()>0:
+			if encounters.players.size()>1 or pop.pos[i].distance_squared_to(raid.player.global_position)<25 or encounters.active.has(i) or encounters.grips.has(i) or raid.scavengers.size()>0:
 				encounters.fight(i,body)
 			if not pop.group[i]:
 				continue
@@ -468,6 +541,10 @@ func _lap(phase: int) -> void:
 	phases[phase] += now-_mark
 	_mark = now
 
+func _find_water() -> bool:
+	_water = get_tree().get_first_node_in_group(WaterBody.GROUP)
+	return _water!=null
+
 ## Stagger water sampling across half a second. Use the same breath and
 ## drowning constants as the survivor without running a player condition.
 func _water_tick(dt: float) -> void:
@@ -493,10 +570,29 @@ func _sweep(i: int, dt: float, g: Pop.Horde) -> Vector3:
 	var old := pop.pos[i]
 	if pop.vel[i].length_squared()<.001:
 		return old
+	if pop.swarm and dt*pop.vel[i].length()>.65:
+		# A remote burst must not step over gaps or climb a full floor.
+		var parts := ceili(dt*pop.vel[i].length()/.65)
+		var result := old
+		for part in parts:
+			pop.pos[i] = result
+			var next := _sweep_segment(i,dt/parts,g)
+			if next==result:
+				break
+			result = next
+		pop.pos[i] = old
+		return result
+	return _sweep_segment(i,dt,g)
+
+func _sweep_segment(i: int, dt: float, g: Pop.Horde) -> Vector3:
+	var old := pop.pos[i]
 	movement_sweeps += 1
 	var candidate := old+pop.vel[i]*dt
 	var lift := Vector3.UP*.78
 	if not encounters.clear(old+lift,candidate+lift+pop.vel[i].normalized()*.27):
+		if pop.swarm:
+			pop.swarm.obstacle(i,old)
+			routes.invalidate(g)
 		pop.vel[i] = pop.vel[i].rotated(Vector3.UP,1.3 if i%2 else -1.3)*.45
 		if not g.route.is_empty() and pop.now>g.retry:
 			g.route.clear()
@@ -505,16 +601,35 @@ func _sweep(i: int, dt: float, g: Pop.Horde) -> Vector3:
 		return old
 	if habitat.terrain:
 		candidate = habitat.snap(candidate)
+		if pop.swarm and candidate.is_finite() and (habitat.terrain.slope_at(candidate.x,candidate.z)>.7 or habitat.terrain.feature_at(candidate.x,candidate.z).y>.6):
+			pop.swarm.obstacle(i,old)
+			return old
 	else:
 		_ground_query.from = candidate+Vector3.UP*.54
 		_ground_query.to = candidate-Vector3.UP*.85
 		var ground := raid.get_world_3d().direct_space_state.intersect_ray(_ground_query)
 		if ground.is_empty() or ground.normal.y<.66:
+			if pop.swarm:
+				pop.swarm.obstacle(i,old)
 			pop.vel[i] = Vector3.ZERO
 			return old
 		candidate.y = ground.position.y
-	if candidate.is_finite() and absf(candidate.y-old.y)<maxf(.54,dt):
+	if candidate.is_finite() and absf(candidate.y-old.y)<(.54 if pop.swarm else maxf(.54,dt)):
+		if pop.swarm:
+			if not habitat.terrain and (routes.indexed or dt>.3 or pop.swarm.stuck[i] or absf(candidate.y-old.y)>.15):
+				var valid: bool
+				if routes.indexed:
+					valid = pop.native_grid.walkable(candidate,.35)
+				else:
+					var snapped := habitat.snap(candidate)
+					valid = snapped.is_finite() and snapped.distance_squared_to(candidate)<=.12
+				if not valid:
+					pop.swarm.obstacle(i,old)
+					return old
+			pop.swarm.traversed(pop,i,old)
 		return candidate
+	if pop.swarm:
+		pop.swarm.obstacle(i,old)
 	return old
 
 func interrupt(i: int, force: float) -> void:
@@ -557,7 +672,7 @@ func hurt(i: int, info: DamageInfo, multiplier := 1.0, limb := 0) -> bool:
 	if damage>=cfg.disable:
 		interrupt(i,damage)
 	if info.source is Node3D and raid.is_valid_combatant(info.source) and not info.source is Infected:
-		pop.signal_at(pop.groups[pop.group[i]],info.source.global_position,1.0,info.source.get_instance_id())
+		pop.signal_at(pop.groups[pop.group[i]],info.source.global_position,1.0,info.source.get_instance_id(),i)
 	return false
 
 func casualty(i: int, info: DamageInfo) -> void:
@@ -567,11 +682,11 @@ func casualty(i: int, info: DamageInfo) -> void:
 	if proxies.get(i) is Distant:
 		park(proxies[i])
 	var body: Body = proxies.get(i)
-	if not body and info.source!=raid.player and raid.player.global_position.distance_to(pop.pos[i])>cfg.simple:
+	if not body and info.source!=raid.player and raid.field_distance(pop.pos[i])>cfg.simple:
 		encounters.emit_at(pop.pos[i],16,"corpse",null)
 		return
 	_present_death(i,info,body)
-	if info.source==raid.player:
+	if info.source==raid.player or (pop.swarm and info.source is Player and info.source in raid.squad()):
 		raid.on_infected_killed(proxies[i],info)
 	sound("infected_death",pop.pos[i],-3,35)
 	encounters.emit_at(pop.pos[i],16,"corpse",null)
@@ -592,7 +707,7 @@ func _corpses() -> void:
 			proxies.erase(i)
 			if pop.now>=pop.corpses[i]:
 				pop.corpses.erase(i)
-			elif raid.player.global_position.distance_to(pop.pos[i])<=cfg.simple:
+			elif raid.field_distance(pop.pos[i])<=cfg.simple:
 				_present_death(i,null,null,true)
 			continue
 		if not body.settled and pop.now>=body.settle_at:
@@ -652,6 +767,20 @@ func metrics() -> Dictionary:
 	times.sort()
 	var p95 := 0.0 if times.is_empty() else times[floori((times.size()-1)*.95)]
 	return {
+		"ehis": pop.swarm!=null,
+		"neighbor_scans": pop.swarm.scans if pop.swarm else 0,
+		"peak_per_slot": pop.swarm.peak_scan if pop.swarm else 0,
+		"relay_count": pop.swarm.relays if pop.swarm else 0,
+		"blocked": pop.swarm.blocked if pop.swarm else 0,
+		"social_skipped": pop.swarm.budget_hits if pop.swarm else 0,
+		"event_depth": encounters.events.size(),
+		"event_expired": encounters.expired,
+		"event_dropped": encounters.dropped,
+		"paths_cached": routes.hits,
+		"worker_us": routes.worker_us,
+		"surface_us": routes.surface_us,
+		"surface_index": routes.indexed,
+		"pose_hits": pose_hits,
 		"p95_us": p95,
 		"steers": Array(motion),
 		"rejected_regions": habitat.rejected,

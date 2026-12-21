@@ -1,0 +1,214 @@
+slicechecks
+CHECK updated native extension
+CHECK 2000 coincident slots bounded false
+CHECK contacts bounded
+CHECK bounded unions preserve all slots
+CHECK transient separation holds membership
+CHECK sustained gap splits without loss
+CHECK only the witness knows the exact target
+CHECK reaction delay
+CHECK closed wall blocks relay
+CHECK stacked floors
+CHECK delayed approximate hop 1
+CHECK delayed approximate hop 2
+CHECK delayed approximate hop 3
+CHECK delayed approximate hop 4
+CHECK hop and feedback limits
+CHECK original deadline survives relays
+CHECK tombstone identity
+CHECK valid traversal leaves a trace
+CHECK navigation revision clears traces
+CHECK stale worker result
+CHECK old query expires
+CHECK redirect cannot clear a cached corridor
+CHECK obstruction retires corridor
+CHECK cull only deferred remote records
+CHECK second observer activates nearest slot
+CHECK translated navigation tile
+CHECK reject wrong floor and outside polygon
+CHECK stale navigation surface removed
+CHECK 2000 coincident slots bounded true
+CHECK contacts bounded
+CHECK native and script dense sampling agree
+CHECK bounded unions preserve all slots
+CHECK transient separation holds membership
+CHECK sustained gap splits without loss
+CHECK only the witness knows the exact target
+CHECK reaction delay
+CHECK closed wall blocks relay
+CHECK stacked floors
+CHECK delayed approximate hop 1
+CHECK delayed approximate hop 2
+CHECK delayed approximate hop 3
+CHECK delayed approximate hop 4
+CHECK hop and feedback limits
+CHECK original deadline survives relays
+CHECK tombstone identity
+CHECK valid traversal leaves a trace
+CHECK navigation revision clears traces
+CHECK stale worker result
+CHECK old query expires
+CHECK redirect cannot clear a cached corridor
+CHECK obstruction retires corridor
+SWARM failures 0
+
+finalfield
+CHECK legacy career totals remain readable
+FIELD {"backlog":0,"blocked":0,"bodies":50,"budget":1670.0,"changes":55,"conserved":true,"dead":0,"ehis":true,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":73,"groups":9,"initial":100,"latency":0.0,"lod":[50,0,0,50],"lures":0,"max_us":11414.0,"mean_us":11414.0,"merges":0,"misses":44,"native_grid":true,"neighbor_scans":8,"p95_us":11414.0,"paths":0,"paths_cached":0,"peak_changes":45,"peak_per_slot":5,"pending":1,"pool":0,"pose_hits":0,"ragdolls":0,"rare":false,"rays":5,"recent_us":684.84,"rejected_regions":0,"relay_count":0,"requested":100,"social_skipped":0,"splits":0,"stale":0,"steers":[2,0,1,0],"surface_index":true,"surface_us":11004,"sweeps":0,"tick":1,"voices":0,"worker_us":0}
+CHECK initialized
+CHECK half normal scav health
+CHECK full hit zones
+CHECK chain contact
+CHECK alert
+CHECK leg state
+CHECK LOD 0
+CHECK LOD 1
+CHECK injured hitbox restored
+CHECK LOD 2
+CHECK injured hitbox restored
+CHECK one standard sweep covers four aligned physics steps
+CHECK stationary proxies skip movement queries
+CHECK LOD 3
+CHECK injured hitbox restored
+CHECK simplified mesh and query zones
+CHECK ray found simplified torso
+CHECK existing armor mitigation and wear
+CHECK far hit promotes original identity
+CHECK concurrent grips
+CHECK knockdown releases one
+CHECK head death
+CHECK death releases grab
+CHECK intact body ragdoll
+CHECK vehicle shields driver
+CHECK vehicle exposure through broken window
+CHECK one exposure per contact and higher bite risk
+CHECK crowd push bounded
+CHECK pressure releases
+CHECK wall interrupts grab before contact
+CHECK wall blocks group union
+CHECK wall blocks direct pursuit without a route
+CHECK submersion uses survivor drowning rate
+CHECK idempotent death
+CHECK one-shot harvest
+CHECK settled corpse
+CHECK head stays at fallen position after physics stops
+CHECK expired
+CHECK severe central hit leaves a remote tombstone
+CHECK remote casualty arrives settled and never resurrects
+CHECK remote corpse expiry preserves accounting
+CHECK debug horde adds five persistent identities
+CHECK dead front member leaves perception immediately
+CHECK shot from pursued player preserves target
+CHECK survivors still awaiting the shared route
+CHECK survivor 1 advances during route retry
+CHECK survivor 2 advances during route retry
+CHECK survivor 3 advances during route retry
+CHECK survivor 4 advances during route retry
+CHECK pursuit preserves population
+END {"backlog":0,"blocked":3,"bodies":52,"budget":1670.0,"changes":673,"conserved":true,"dead":4,"ehis":true,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":74,"groups":9,"initial":105,"latency":0.016666666666672,"lod":[50,0,13,38],"lures":0,"max_us":11414.0,"mean_us":4049.30973451327,"merges":3,"misses":193,"native_grid":true,"neighbor_scans":23707,"p95_us":5928.0,"paths":15,"paths_cached":0,"peak_changes":198,"peak_per_slot":24,"pending":0,"pool":147,"pose_hits":0,"ragdolls":1,"rare":false,"rays":4176,"recent_us":3835.53358043854,"rejected_regions":0,"relay_count":0,"requested":100,"social_skipped":257,"splits":2,"stale":3,"steers":[101,0,131,1687],"surface_index":true,"surface_us":11004,"sweeps":240,"tick":113,"voices":10,"worker_us":21480}
+CHECK teardown
+FIELD failures 0
+
+legacy
+Native DrifterGrid: true
+logic failures 0
+
+coop
+{"bytes": [9647, 89467, 35958, 0], "count": 2, "host": true, "ms": 35449, "passed": true, "received": 64416}
+{"bytes": [2346, 62070, 0, 0], "count": 2, "host": false, "ms": 30098, "passed": true, "received": 135072}
+
+peers
+{"bytes": [9662, 90778, 35452, 0], "count": 2, "host": true, "ms": 36264, "passed": true, "received": 106149}
+{"bytes": [2346, 103803, 0, 0], "count": 2, "host": false, "ms": 31801, "passed": true, "received": 135892}
+
+captures
+CHECK legacy career totals remain readable
+FIELD {"backlog":0,"blocked":0,"bodies":50,"budget":1670.0,"changes":55,"conserved":true,"dead":0,"ehis":true,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":73,"groups":9,"initial":100,"latency":0.0,"lod":[50,0,0,50],"lures":0,"max_us":287.0,"mean_us":287.0,"merges":0,"misses":44,"native_grid":true,"neighbor_scans":8,"p95_us":287.0,"paths":0,"paths_cached":0,"peak_changes":45,"peak_per_slot":5,"pending":1,"pool":0,"pose_hits":0,"ragdolls":0,"rare":false,"rays":11,"recent_us":17.22,"rejected_regions":0,"relay_count":0,"requested":100,"social_skipped":0,"splits":0,"stale":0,"steers":[2,0,1,0],"surface_index":true,"surface_us":8094,"sweeps":0,"tick":1,"voices":0,"worker_us":0}
+CHECK initialized
+CHECK half normal scav health
+CHECK full hit zones
+CHECK saved approach
+CHECK chain contact
+CHECK alert
+CHECK saved contact
+CHECK leg state
+CHECK LOD 0
+CHECK LOD 1
+CHECK injured hitbox restored
+CHECK LOD 2
+CHECK injured hitbox restored
+CHECK one standard sweep covers four aligned physics steps
+CHECK stationary proxies skip movement queries
+CHECK LOD 3
+CHECK injured hitbox restored
+CHECK simplified mesh and query zones
+CHECK saved distant
+CHECK ray found simplified torso
+CHECK existing armor mitigation and wear
+CHECK far hit promotes original identity
+CHECK concurrent grips
+CHECK knockdown releases one
+CHECK saved ground
+CHECK head death
+CHECK death releases grab
+CHECK intact body ragdoll
+CHECK vehicle shields driver
+CHECK vehicle exposure through broken window
+CHECK one exposure per contact and higher bite risk
+CHECK crowd push bounded
+CHECK pressure releases
+CHECK wall interrupts grab before contact
+CHECK wall blocks group union
+CHECK wall blocks direct pursuit without a route
+CHECK submersion uses survivor drowning rate
+CHECK idempotent death
+CHECK one-shot harvest
+CHECK settled corpse
+CHECK head stays at fallen position after physics stops
+CHECK expired
+CHECK severe central hit leaves a remote tombstone
+CHECK remote casualty arrives settled and never resurrects
+CHECK remote corpse expiry preserves accounting
+CHECK debug horde adds five persistent identities
+CHECK dead front member leaves perception immediately
+CHECK shot from pursued player preserves target
+CHECK survivors still awaiting the shared route
+CHECK survivor 1 advances during route retry
+CHECK survivor 2 advances during route retry
+CHECK survivor 3 advances during route retry
+CHECK survivor 4 advances during route retry
+CHECK pursuit preserves population
+END {"backlog":0,"blocked":3,"bodies":52,"budget":1670.0,"changes":673,"conserved":true,"dead":4,"ehis":true,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":74,"groups":9,"initial":105,"latency":0.016666666666672,"lod":[50,0,13,38],"lures":0,"max_us":9105.0,"mean_us":3290.19469026549,"merges":3,"misses":193,"native_grid":true,"neighbor_scans":24090,"p95_us":4664.0,"paths":15,"paths_cached":0,"peak_changes":198,"peak_per_slot":24,"pending":0,"pool":147,"pose_hits":0,"ragdolls":1,"rare":false,"rays":4229,"recent_us":3315.67737647301,"rejected_regions":0,"relay_count":0,"requested":100,"social_skipped":257,"splits":2,"stale":3,"steers":[101,0,131,1710],"surface_index":true,"surface_us":8094,"sweeps":240,"tick":113,"voices":6,"worker_us":18422}
+CHECK teardown
+FIELD failures 0
+
+ballfield
+HOST 4.7.2-stable (official) Intel(R) Core(TM) i7-14700K NVIDIA GeForce RTX 4090 (1920, 1080) 1.0
+FIELD_SAMPLE [0.022846,100,100]
+FIELD_SAMPLE [1.003534,100,100]
+FIELD_SAMPLE [2.003735,100,100]
+FIELD_SAMPLE [3.003781,100,100]
+FIELD_SAMPLE [4.003734,100,100]
+FIELD_SAMPLE [5.00504,100,100]
+FIELD_SAMPLE [6.005441,100,97]
+FIELD_SAMPLE [7.006793,100,99]
+FIELD_SAMPLE [8.006012,100,96]
+BENCH {"calls":4301.0,"count":100,"director_ms":6.78763692946057,"ehis":true,"frames":747,"gpu":2.38213922444437,"horde":{"backlog":0,"blocked":0,"bodies":100,"budget":1670.0,"changes":136,"conserved":true,"dead":0,"ehis":true,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":23,"groups":1,"initial":100,"latency":0.0166666666666667,"lod":[0,0,0,100],"lures":0,"max_us":12551.0,"mean_us":6700.13255360623,"merges":0,"misses":94,"native_grid":true,"neighbor_scans":450216,"p95_us":9060.0,"paths":1,"paths_cached":0,"peak_changes":100,"peak_per_slot":51,"pending":0,"pool":0,"pose_hits":0,"ragdolls":0,"rare":false,"rays":30587,"recent_us":8507.68598511742,"rejected_regions":0,"relay_count":0,"requested":100,"social_skipped":3914,"splits":0,"stale":0,"steers":[0,0,1275,14663],"surface_index":true,"surface_us":8879,"sweeps":1234,"tick":513,"voices":12,"worker_us":958},"low1":52.842601705495,"mean":10.7175528781794,"median":12.128,"min_frustum":100,"min_moving":96,"ms_detail":0.153900414937759,"ms_distant":0.0,"ms_other":0.942539419087137,"ms_pose":2.43270331950208,"ms_senses":0.0588734439834025,"ms_spatial":0.0186597510373444,"ms_steer":0.269278008298755,"ms_walk":2.91152697095436,"nodes":34293,"p95":16.302,"p99":17.466,"peak_backlog":0,"peak_pending":0,"physics":34.704641231593,"prims":8365419.0,"ram_end":569705780,"ram_start":575676962,"render_cpu":2.05418741527491,"repeat":0,"scenario":"field","seconds":8.006012,"vram":1405539616.0,"worst":22.846}
+BENCH failures 0
+
+focus
+RUN test_ai.test_runner_answers_gunfire_and_attacks
+RUN test_ai.test_stalker_ambushes_from_behind
+RUN test_ai.test_stalker_retreats_when_watched
+RUN test_ai.test_brute_charges_and_holds_territory
+RUN test_ai.test_infected_force_doors
+RUN test_ai.test_infection_symptoms_in_raid
+RUN test_thermal_infection.test_infected_are_neutral_in_mild_air
+RUN test_thermal_infection.test_infected_archetypes_differ
+RUN test_aircraft.test_noise_states
+41 checks, 1 failures
+FAIL [test_ai.test_brute_charges_and_holds_territory] brute charged a target in the open (["IDLE", "CHASE", "ATTACK"])
+brute
+RUN test_ai.test_brute_charges_and_holds_territory
+2 checks, 1 failures
+FAIL [test_ai.test_brute_charges_and_holds_territory] brute charged a target in the open (["IDLE", "CHASE", "ATTACK"])

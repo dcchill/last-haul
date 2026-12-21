@@ -32,6 +32,9 @@ class Horde:
 	var split_after := 0.0
 	var reaction := -100.0
 	var destination := -1
+	var corridor_key := ""
+	var separated_since := -1.0
+	var sheltered := false
 	## Until then the horde is worked up by a helicopter: more and quicker bursts of running.
 	var drive_until := -100.0
 
@@ -69,6 +72,10 @@ var armor := {}
 var impacts := {}
 var groups := {}
 var native_grid: RefCounted
+const Swarm := preload("res://scripts/ai/drifters/swarm.gd")
+var swarm: Swarm
+var epoch := 0
+var _contact_cursor := 0
 var grid_size := 0
 var cells := {}
 var _slot_cells: Array[Vector2i] = []
@@ -92,11 +99,25 @@ func _init(raid_seed: int, health: float, use_native := true) -> void:
 	_base = (raid_seed & 0x7fffffff) << 32
 	_health = health
 
+func configure(settings: Dictionary) -> void:
+	swarm = Swarm.new(settings)
+	if native_grid and not native_grid.has_method(&"flock"):
+		native_grid = null
+	if native_grid:
+		native_grid.set_sample_limit(swarm.cfg.cell_samples)
+	swarm.resize(pos.size())
+
+func sample_index(i: int, k: int, size: int) -> int:
+	if not swarm or size<=swarm.cfg.cell_samples:
+		return k
+	return (i*17+epoch+floori(k*size/float(swarm.cfg.cell_samples)))%size
+
 func new_group(dormant := false) -> Horde:
 	var g := Horde.new()
 	_serial += 1
 	g.id = _serial
 	g.mode = Mode.DORMANT if dormant else Mode.MIGRATE
+	g.sheltered = dormant
 	g.last_update = now
 	groups[g.id] = g
 	return g
@@ -132,6 +153,8 @@ func add(g: Horde, point: Vector3, clothes: int) -> int:
 
 func finish() -> void:
 	sealed = true
+	if swarm:
+		swarm.resize(pos.size())
 	reindex()
 
 func kill(i: int, life: float) -> bool:
@@ -179,6 +202,7 @@ func _remove_cell(i: int) -> void:
 	grid_size = cells.size()
 
 func sync_grid() -> void:
+	epoch += 1
 	if native_grid:
 		grid_size = native_grid.sync(pos,group,CELL)
 		return
@@ -226,9 +250,55 @@ func spatial_tick(tick: int, connected: Callable) -> void:
 	for gid: int in groups:
 		if gid%12==tick%12:
 			_index_group(groups[gid])
+	if swarm and tick%30==0:
+		for g: Horde in groups.values():
+			if _fragment(g):
+				break
 	if groups.size()>1:
 		var phase := (tick-1)%36
 		contacts(connected,floori(phase*pos.size()/36.0),floori((phase+1)*pos.size()/36.0))
+
+# Only split when a gap across the entire group persists. No pair graph
+# is built here. Competing stimuli still use the existing cluster split.
+func _fragment(g: Horde) -> bool:
+	if g.extent<12 or g.members.size()<2 or now<g.split_after:
+		g.separated_since = -1
+		return false
+	var first := pos[g.members[0]]
+	var axis := (first-g.center).normalized()
+	var left := -INF
+	var right := INF
+	for i in g.members:
+		var proj := (pos[i]-g.center).dot(axis)
+		if proj<0:
+			left = maxf(left,proj)
+		else:
+			right = minf(right,proj)
+	if right-left<10 or not is_finite(right-left):
+		g.separated_since = -1
+		return false
+	if g.separated_since<0:
+		g.separated_since = now
+	if now-g.separated_since<4:
+		return false
+	var other := new_group(g.sheltered)
+	var remain := PackedInt32Array()
+	for i in g.members:
+		if (pos[i]-g.center).dot(axis)<0:
+			other.members.append(i)
+			group[i] = other.id
+		else:
+			remain.append(i)
+	g.members = remain
+	g.separated_since = -1
+	g.split_after = now+3
+	other.split_after = now+3
+	_index_group(g)
+	_index_group(other)
+	g.generation += 1
+	g.route.clear()
+	splits += 1
+	return true
 
 func _contact_pairs(begin: int, end: int) -> PackedInt32Array:
 	if native_grid:
@@ -241,7 +311,8 @@ func _contact_pairs(begin: int, end: int) -> PackedInt32Array:
 		for x in range(-1,2):
 			for z in range(-1,2):
 				var near: Array = cells.get(key + Vector2i(x,z),[])
-				for j: int in near:
+				for k in (mini(near.size(),swarm.cfg.cell_samples) if swarm else near.size()):
+					var j: int = near[sample_index(i,k,near.size())]
 					if j <= i or not group[j] or group[i] == group[j]:
 						continue
 					if absf(pos[i].y-pos[j].y) > 1.1 or pos[i].distance_squared_to(pos[j]) > CONTACT*CONTACT:
@@ -255,12 +326,23 @@ func contacts(connected: Callable, begin := 0, end := -1) -> void:
 		return
 	var pairs := _contact_pairs(begin,pos.size() if end<0 else end)
 	var changed := {}
-	for n in range(0,pairs.size(),2):
+	var budget := 8 if swarm else pairs.size()
+	for pair in range(0,pairs.size(),2):
+		var n := (pair+_contact_cursor)%pairs.size()
 		var i := pairs[n]
 		var j := pairs[n+1]
 		# Membership can change after each union in a chain.
 		if group[i]==group[j] or not group[i] or not group[j]:
 			continue
+		if swarm:
+			var a: Horde = groups[group[i]]
+			var b: Horde = groups[group[j]]
+			if now<maxf(a.split_after,b.split_after) or (a.mode==Mode.DORMANT)!=(b.mode==Mode.DORMANT):
+				continue
+			if budget<=0:
+				_contact_cursor = n
+				break
+			budget -= 1
 		if connected.is_valid() and not connected.call(pos[i],pos[j]):
 			continue
 		var keep := mini(group[i],group[j])
@@ -289,9 +371,18 @@ func _join(a: Horde, b: Horde) -> void:
 	groups.erase(b.id)
 	merges += 1
 
-func signal_at(g: Horde, point: Vector3, score: float, source: int = 0) -> Horde:
+func signal_at(g: Horde, point: Vector3, score: float, source: int = 0, witness := -1) -> Horde:
 	if score <= .04:
 		return g
+	if swarm:
+		if witness<0:
+			witness = g.members[0]
+		var estimate := swarm.observe(self,witness,point,score,source)
+		# Separate witnesses must not reset an in-flight shared query for
+		# the same stationary stimulus just because their errors differ.
+		if g.confidence>0 and source==g.target and g.last_seen.distance_squared_to(point)<4:
+			estimate = g.last_seen
+		point = estimate
 	g.memory.append([point,score,now,source])
 	if g.memory.size() > 5:
 		g.memory.pop_front()
@@ -309,7 +400,7 @@ func signal_at(g: Horde, point: Vector3, score: float, source: int = 0) -> Horde
 			g.members = staying
 			g.split_after = now+3
 			_index_group(g)
-			g = new_group()
+			g = new_group(g.sheltered if swarm else false)
 			g.split_after = now+3
 			g.members = leaving
 			for i in leaving:
@@ -335,7 +426,7 @@ func decay(g: Horde) -> void:
 		return
 	g.confidence = maxf(0,g.confidence-dt/MEMORY)
 	if g.confidence <= 0.0:
-		g.mode = Mode.MIGRATE
+		g.mode = Mode.DORMANT if swarm and g.sheltered else Mode.MIGRATE
 		g.target = 0
 		g.redirect(Vector3.INF)
 	elif g.confidence < .32 or (g.target == 0 and g.center.distance_to(g.goal)<2):
@@ -366,6 +457,10 @@ func _separation(i: int) -> Vector3:
 func _direction(i: int, waypoint: Vector3, g: Horde) -> Vector3:
 	var cohesion := .7 if g.confidence==0 else .28
 	var sway := sin(now*.93+float(variant[i]%1000))*.23
+	if swarm:
+		var seek := waypoint-pos[i]
+		seek.y = 0
+		return swarm.direction(self,i,seek.rotated(Vector3.UP,sway*.64))
 	if native_grid:
 		return native_grid.steering(i,pos,group,waypoint,g.center,cohesion,sway)
 	var diff := waypoint-pos[i]
@@ -379,10 +474,15 @@ func _direction(i: int, waypoint: Vector3, g: Horde) -> Vector3:
 
 func steer(i: int, waypoint: Vector3, dt: float, walk: float, run: float) -> void:
 	var g: Horde = groups[group[i]]
-	if g.mode == Mode.DORMANT or now < g.reaction + float(variant[i]%800)*.001 or now < stun[i]:
+	var waiting := g.mode == Mode.DORMANT or now < g.reaction + float(variant[i]%800)*.001
+	if swarm:
+		waiting = g.mode!=Mode.MIGRATE and not swarm.aware(i,now)
+	if waiting or now < stun[i]:
 		vel[i] = Vector3.ZERO
 		return
 	var close := g.confidence > .1 and pos[i].distance_squared_to(g.last_seen)<144
+	if swarm:
+		close = swarm.aware(i,now) and pos[i].distance_squared_to(swarm.cue[i])<144
 	var driven := now < g.drive_until
 	if now >= burst_ready[i]:
 		if close or rng.randf() < (drive_burst if driven else (.34 if g.confidence>0 else .035)):
@@ -392,6 +492,6 @@ func steer(i: int, waypoint: Vector3, dt: float, walk: float, run: float) -> voi
 	if injury[i] & 12 or fallen[i] > now:
 		speed = .34*stride[i]
 	var dir := _direction(i,waypoint,g)
-	vel[i] = vel[i].move_toward(dir.limit_length(1)*speed,dt*6.0)
+	vel[i] = vel[i].move_toward(dir.limit_length(1)*speed,dt*(5.0+stride[i] if swarm else 6.0))
 	if vel[i].length_squared() > .01:
 		heading[i] = atan2(vel[i].x,vel[i].z)

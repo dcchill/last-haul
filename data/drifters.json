@@ -1,5 +1,11 @@
 {
   "tuning": {
+    "ehis": {
+      "enabled": false, "cell_samples": 6, "align": 0.28, "cohesion": 0.16, "separate": 1.46,
+      "relay_gain": 0.68, "max_hops": 4, "visibility_budget": 32, "event_limit": 64,
+      "event_work": 48, "memory_s": 16, "traces": true, "trace_s": 8, "field_limit": 1024,
+      "route_cache": 96, "route_life_s": 4, "request_life_s": 3, "grace_s": 0.65
+    },
     "aircraft": {"gain": 1.15, "follow": 0.6, "drive_s": 30.0, "burst_chance": 0.7, "burst_gap": [2.5, 6.0], "lure_pull_m": 1400.0, "lure_chance": 0.8, "lures": 8, "merge_m": 45.0},
     "walk": 1.12, "run": 3.65, "sight": 29.0, "reach": 1.48,
     "full": 19, "standard": 60, "simple": 125, "budget_us": 1670,

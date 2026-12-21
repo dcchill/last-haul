@@ -1,8 +1,8 @@
 extends Control
 ## Only created in debug builds. F3+F8 toggles this panel alongside scav debug.
 const Pop := preload("res://scripts/ai/drifters/population.gd")
-const SIZE := Vector2(402,380)
-const CENTER := Vector2(201,245)
+const SIZE := Vector2(430,442)
+const CENTER := Vector2(215,310)
 var director: Node
 var enabled := false
 var was_debugging := false
@@ -87,6 +87,34 @@ func _draw() -> void:
 	if not director.encounters.recent.is_empty():
 		var last: Dictionary = director.encounters.recent.back()
 		lines.append("%s  %.0fm  source %s"%[last.kind,last.radius,last.source])
+	if p.swarm:
+		lines.append("scans %d   peak %d   skipped %d   cache %d"%[metrics.neighbor_scans,metrics.peak_per_slot,metrics.social_skipped,metrics.paths_cached])
+		lines.append("signals %d   relays %d   blocked %d   nav %d"%[metrics.event_depth,metrics.relay_count,metrics.blocked,director.routes.iteration])
+		lines.append("poses reused %d   sweeps %d   paths %d"%[metrics.pose_hits,metrics.sweeps,metrics.paths])
+		var colors := [Color.GRAY,Color.SKY_BLUE,Color.YELLOW,Color.ORANGE_RED]
+		var nearest := -1
+		var distance := INF
+		for i in p.id.size():
+			if not p.group[i]:
+				continue
+			var d := p.pos[i].distance_squared_to(origin)
+			if d>140*140:
+				continue
+			if d<distance:
+				nearest = i
+				distance = d
+			var point := screen(p.pos[i])
+			draw_circle(point,2,colors[p.lod[i]])
+			draw_line(point,screen(p.pos[i]+p.vel[i]*3),Color.WHITE)
+		if nearest>=0:
+			var i := nearest
+			lines.append("#%d group %d   density %d   cue %.2f   %.1fs"%[i,p.group[i],p.swarm.density[i],p.swarm.confidence(i,p.now),maxf(0,p.swarm.until[i]-p.now)])
+			if p.swarm.aware(i,p.now):
+				draw_line(screen(p.pos[i]),screen(p.swarm.cue[i]),Color.MAGENTA)
+		for lane: Dictionary in director.routes.flow.values():
+			for cell: Vector3i in lane:
+				var start := Vector3(cell)*Vector3(2.5,1.5,2.5)
+				draw_line(screen(start),screen(start+(lane[cell]-start).normalized()*5),Color.GREEN)
 	draw_circle(CENTER,3,Color.WHITE)
 	for i in lines.size():
 		draw_string(ThemeDB.fallback_font,Vector2(10,17+16*i),lines[i],HORIZONTAL_ALIGNMENT_LEFT,385,13,Color.WHITE)

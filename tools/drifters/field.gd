@@ -31,7 +31,7 @@ func shot(label: String) -> void:
 func run() -> void:
 	seed(7451)
 	var args := OS.get_cmdline_user_args()
-	if not args.is_empty() and DisplayServer.get_name()!="headless":
+	if not args.is_empty() and not args[0].begins_with("--") and DisplayServer.get_name()!="headless":
 		folder = args[0]
 		DirAccess.make_dir_recursive_absolute(folder)
 		get_window().position = Vector2i(-5000,-5000)
