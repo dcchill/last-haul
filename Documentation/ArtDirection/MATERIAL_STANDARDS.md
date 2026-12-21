@@ -1,5 +1,7 @@
 # Material standards
 
+For architectural and landscape surfaces, use the [architecture skill](../../.agents/skills/last-haul-architecture/SKILL.md) and [regional standard](../Environment/STANDARD.md). Check real stock dimensions, exposed edges, local wear, channel conventions, PEDS bindings and matched close and street views before accepting a recipe.
+
 The [art bible](LAST_HAUL_ART_BIBLE.md) uses physically believable surfaces at gameplay distance. Compare the [stream bank](../Woodlands/after/water.jpg), [leaf litter](../Woodlands/after/understory.jpg) and [interior](../Woodlands/station07/after-office.jpg). Keep perceived detail coherent across assets.
 
 ## Authoring and import

@@ -102,6 +102,8 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 				outfit.meal(xf,(i+hash(block.code))%4)
 			if kind=="pressure_vessel":
 				_pipe(xf,bounds,block)
+			if kind in ["duplex_filter","heat_station"]:
+				_connections(xf,kind=="duplex_filter",i)
 			if kind=="server_rack":
 				_rack(xf,bounds)
 	if aftermath:
@@ -440,6 +442,39 @@ func _notes(xf: Transform3D, index: int) -> void:
 		m.cyl("pbr_metal_painted_beige",Vector3(.654,.049,-.182),.049,.106,18)
 		m.cyl("pbr_wood_dark",Vector3(.654,.103,-.182),.044,.005,18)
 	m.pop()
+
+func _connections(xf: Transform3D, filters: bool, index: int) -> void:
+	m.push(xf)
+	for s: int in [-1,1]:
+		var p := Vector3(s*.339,1.92,-.079)
+		var bend := p+Vector3.UP*.253
+		var port := Vector3(bend.x,bend.y,-.88)
+		Fixtures.Fabrication.line(m,Fixtures.COAT,[p,bend,port],.056)
+		m.cyl(Fixtures.WET,Vector3(bend.x,bend.y,-.79),.119,.124,20,Vector3.BACK)
+		m.cyl(Fixtures.ENAMEL if s<0 else Fixtures.WHEEL,bend+Vector3.FORWARD*.388,.061,.094,16,Vector3.BACK)
+		for j in 6:
+			var bolt := Vector3.UP.rotated(Vector3.BACK,j*PI/3)*.092
+			m.cyl(Fixtures.RAIL,Vector3(bend.x,bend.y,-.721)+bolt,.012,.019,6,Vector3.BACK)
+		if filters:
+			var tag := Label3D.new()
+			tag.text = "FILTER\n%02d  %s" % [index+1, "A" if s<0 else "B"]
+			tag.font_size = 48
+			tag.pixel_size = .00061
+			tag.outline_size = 0
+			tag.modulate = Color("202521")
+			tag.double_sided = false
+			tag.shaded = true
+			tag.transform = xf.translated_local(Vector3(p.x,.686,.208))
+			tag.visibility_range_end = 8.
+			host.add_child(tag)
+		# Service light cantilevers from the back rail. Its live feed follows
+		# the existing power group instead of changing room exposure.
+		var foot := Vector3(.547*s,2.328,-.84)
+		m.box(Fixtures.RAIL,foot,Vector3(.086,.194,.092),.004)
+		m.box(Fixtures.COAT,Vector3(foot.x,2.367,-.204),Vector3(.039,.047,1.258),.003)
+		m.tube(Fixtures.RAIL,foot-Vector3.UP*.061,Vector3(foot.x,2.355,-.579),.015,-1,10)
+	m.pop()
+	_task_strip(xf,Vector3(0,2.326,.405),1.229)
 
 func _pipe(xf: Transform3D, box: AABB, block: Node3D) -> void:
 	var roof := .0

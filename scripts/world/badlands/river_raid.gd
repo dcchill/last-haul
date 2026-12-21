@@ -20,6 +20,8 @@ const BUILD := {
 }
 const SERVICES := {"hangar":"bl_flightline","flight":"office_desk","quarters":"locker","motor":"vehicle"}
 var land := Land.new()
+var washes := preload("res://scripts/world/badlands/washes.gd").new()
+var daylight_hour := 9.7
 var basin_sky := ShaderMaterial.new()
 var dust := ShaderMaterial.new()
 # Bearing on arrival, junction, approach width and the first leg of
@@ -77,7 +79,11 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	land.name = "Terrain"
 	add_child(land)
 	var cottage: Array = plan.buildings.cottage.anchor
-	land.build(Land.Delivery.new(plan.chunks),Rect2(cottage[0]-3.,cottage[1]-4.,21.,20.),plan)
+	var layer := washes.read_survey()
+	land.build(Land.Delivery.new(plan.chunks),Rect2(cottage[0]-3.,cottage[1]-4.,21.,20.),plan,washes.survey["clear"])
+	washes.name = "Washes"
+	land.add_child(washes)
+	washes.install(land,self,layer)
 	land.enable_collision()
 	land.focus(player_spawn.origin)
 	play_limit = preload("res://scripts/world/play_limit.gd").new()
@@ -161,7 +167,11 @@ func _physics_process(_delta: float) -> void:
 			eyes.append(raid.player.global_position)
 		land.focus_group(eyes)
 
+func ambience_track_at(at: Vector3, previous: String = "") -> String:
+	return washes.ambience(at,previous,daylight_hour)
+
 func light_for_hour(hour: float) -> void:
+	daylight_hour = hour
 	super.light_for_hour(hour)
 	if not basin_sky.shader:
 		return
@@ -180,6 +190,7 @@ func light_for_hour(hour: float) -> void:
 		dust.set_shader_parameter("sunlight",Color("c29975").lerp(Color("cd7341"),late).lerp(Color("283145"),night))
 	var strength := lerpf(1.697,1.464,late)*smoothstep(-1.,5.,DayCycle.sun_elevation(hour))
 	_sun.light_energy = (strength+night*.174)*(.54 if fog else 1.)
+	washes.update_daylight(_sun.light_energy*daylight)
 	_sun.light_color = Color("fff2dc").lerp(Color("ffac72"),late).lerp(Color("a2b6ed"),night)
 	_env.ambient_light_color = Color("acbfe2").lerp(Color("8ba5cf"),night)
 	grade.set_time(late,night,lerpf(lerpf(.384,.489,late),.103,night),.049)

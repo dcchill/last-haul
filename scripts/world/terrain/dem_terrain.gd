@@ -757,6 +757,8 @@ func _build_water() -> void:
 func _water_strip(chunks: Dictionary, run: Array[Vector3], half: float) -> void:
 	if run.size() < 2:
 		return
+	if preload("res://scripts/world/terrain/cove_riffles.gd").build_reach(self,run,half):
+		return
 	var key := Vector2i(floori(run[run.size() / 2].x / WATER_CHUNK), floori(run[run.size() / 2].z / WATER_CHUNK))
 	if not chunks.has(key):
 		chunks[key] = [PackedVector3Array(), PackedVector3Array(), PackedInt32Array()]

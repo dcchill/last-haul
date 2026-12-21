@@ -1,5 +1,7 @@
 # Architecture and environmental loot
 
+Apply the [regional architecture, materials and landscape standard](Environment/STANDARD.md) to property and landscape work. Carry the review through service access, terrain transitions, lighting, material scale and the nearest playable view. Preserve previous survey identities and link each new site to its deployed owner.
+
 Use [`$last-haul-architecture`](../.agents/skills/last-haul-architecture/SKILL.md) throughout design, implementation and review. Consult the [regional patterns](../.agents/skills/last-haul-architecture/references/architecture-patterns.md), [loot integration](../.agents/skills/last-haul-architecture/references/loot-and-integration.md) and [visual and technical quality gate](../.agents/skills/last-haul-architecture/references/quality-gate.md) for each applicable batch.
 
 **Mandatory for every new or revised property.** Apply this standard to authored scenes, generation, imports, asset prompts, room and parcel layouts, debug templates and gameplay placement. Read the [art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md), [geometry](ArtDirection/GEOMETRY_STANDARDS.md), [materials](ArtDirection/MATERIAL_STANDARDS.md), [Station 07 inspections](Woodlands/station07/README.md), [item wear comparisons](Loot/README.md) and [PEDS workflow](PEDS/README.md) before making assets. Preserve faction, recent abandonment, affordability and climate. Use [completed examples and checks](Architecture/README.md) to judge results in Godot.

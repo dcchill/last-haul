@@ -1,5 +1,7 @@
 # MedTac campus authoring and gameplay
 
+Use the [regional standard](Environment/STANDARD.md) with the architecture skill for map generation and environmental reviews. Check grade, drainage, habitat, the route network and actual runtime interactions with the same seed and deployment settings.
+
 For current generator work apply [`$last-haul-architecture`](../.agents/skills/last-haul-architecture/SKILL.md) and its [quality gate](../.agents/skills/last-haul-architecture/references/quality-gate.md). Capture each distinct program in Godot, correct rejected geometry or placement and repeat the same views before migration.
 
 Historical MedTac notes. The current [map registry](../scripts/raid/raid.gd) defines playable and frozen maps. Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
@@ -14,7 +16,7 @@ Public consultations stay separate from research-participant procedures. Labs re
 
 Administration has two stairs and a full upper floor. Logistics has two stairs to a dispatch mezzanine. Stairs have 24 visible 175 mm risers, 500 mm treads, smooth collision, and rails. Basement floor openings are physically cut out of the foundation; enclosed side walls and two credential gates protect access.
 
-The [area audit](../resources/district/reports/campus-area-audit.json) records every room and exterior review area: purpose, floor, nearby rooms, entrance coordinates, equipment, loot sockets, service access, encounter role, roof failures, and corrections. The machine-readable layout report additionally records room-clearance and navigation validation.
+The historical area audit at `resources/district/reports/campus-area-audit.json` covered room purpose, floor, nearby rooms, entrances, equipment, loot sockets, service access, encounters and roof corrections. That report is absent from this checkout. See the [current coverage register](Architecture/coverage.csv) for deployed properties and their review status. The separate layout report records room clearance and navigation checks.
 
 ## Raid rules
 

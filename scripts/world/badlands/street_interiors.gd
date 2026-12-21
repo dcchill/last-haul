@@ -99,12 +99,12 @@ func dress(block) -> void:
 				if block.home:
 					house._drop_lamp(Vector3(0,house.ceiling,0),.648+house.ceiling-block.h)
 					if serial%2:
-						_practical(block,m.xform*Vector3(0,block.h-.77,0),.91,4.3,"ffdbab")
+						_practical(block,Vector3(0,block.h-.77,0),.91,4.3,"ffdbab")
 					shift._loose("chipped_ceramic_mug",Vector3(.633,.765,-.133),37)
 				else:
 					if plan.use=="cafe":
 						house._drop_lamp(Vector3(0,block.roof_height-.05,0),block.roof_height-2.48)
-						_practical(block,m.xform*Vector3(0,2.38,0),.86,4.6,"ffe0ba")
+						_practical(block,Vector3(0,2.38,0),.86,4.6,"ffe0ba")
 					if variant%4!=1:
 						clinic._table(n,false)
 			"stove":
@@ -121,10 +121,10 @@ func dress(block) -> void:
 			"kitchen_counter":
 				if block.home:
 					house._counter(true)
-					m.box(shift.DARK,Vector3(-.27,1.478,-.041),Vector3(1.51,.051,.081),.007)
+					_upper_joinery()
 					if serial%4!=2:
-						m.box("light_warm",Vector3(-.27,1.448,-.041),Vector3(1.38,.013,.065))
-						_practical(block,m.xform*Vector3(-.27,1.47,.13),.59,2.65,"ffdfaf")
+						m.box("light_warm",Vector3(-.27,1.354,-.077),Vector3(1.38,.013,.061))
+						_practical(block,Vector3(-.27,1.36,.012),.64,2.39,"ffdfaf")
 			"bathroom_sink":
 				if block.home:
 					# Recessed kick and two stile-and-rail doors below the basin.
@@ -145,7 +145,7 @@ func dress(block) -> void:
 			"industrial_workbench":
 				shift._tools(variant)
 				if n==0:
-					_practical(block,m.xform*Vector3(0,1.813,.04),1.24,3.14,"ffedc8")
+					_practical(block,Vector3(0,1.813,.04),1.24,3.14,"ffedc8")
 			"hospital_bed":
 				clinic._bed(n)
 			"lab_bench":
@@ -156,13 +156,32 @@ func dress(block) -> void:
 				m.box(shift.DARK,Vector3(-.83,1.068,.447),Vector3(.36,.037,.184),.004)
 				m.box(STEEL,Vector3(-.83,1.178,.49),Vector3(.346,.236,.032),.006)
 				house._drop_lamp(Vector3(0,block.h-.024,0),.79)
-				_practical(block,m.xform*Vector3(0,block.h-1.,0),.91,4.33,"f5dfbe")
+				_practical(block,Vector3(0,block.h-1.,0),.91,4.33,"f5dfbe")
 			"checkout":
 				shift._form(Vector3(-.44,.851,.069),-7,shift.ALERT)
 			"camp_table":
 				if not plan.searches.any(func(s):return s.index==i and s.role=="surface"):
 					shift._form(Vector3(-.22,.702,0),9,shift.ENAMEL)
 		m.pop()
+
+func _upper_joinery() -> void:
+	# The native moving doors and the search volume are below the sink.
+	# Rabbeted stiles, returns and pulls dress only the four fixed uppers.
+	var frame := house.OAK if house.story in [0,3] else house.ENAMEL
+	for i in 4:
+		var x := -.9+.6*i
+		var side := 1. if i%2==0 else -1.
+		for s: float in [-1.,1.]:
+			m.box(frame,Vector3(x+s*.258,1.772,.016),Vector3(.055,.632,.029),.003)
+			m.box(frame,Vector3(x,1.772+s*.289,.016),Vector3(.461,.054,.029),.003)
+		var pivot := x+side*.197
+		var metal := house.BRASS if house.story==1 else STEEL
+		house._path(metal,[Vector3(pivot,1.506,.009),Vector3(pivot,1.506,.047),
+			Vector3(pivot,1.518,.059),Vector3(pivot,1.631,.059),
+			Vector3(pivot,1.643,.047),Vector3(pivot,1.643,.008)],.009)
+		for y in [1.506,1.643]:
+			m.cyl(metal,Vector3(pivot,y,.012),.019,.021,14,Vector3.BACK)
+	m.box(shift.DARK,Vector3(-.27,1.382,-.077),Vector3(1.51,.044,.083),.005)
 
 func _practical(block, p: Vector3, energy: float, radius: float, tint: String) -> void:
 	block.light(p-Vector3.UP*.184,energy,radius,tint)
@@ -197,7 +216,7 @@ func _mirror(block) -> void:
 		m.cyl(STEEL,Vector3(s*.32,1.969,.067),.012,.009,12,Vector3.BACK)
 	m.box(house.ENAMEL,Vector3(0,2.097,.084),Vector3(.764,.097,.165),.012)
 	m.box("light_warm",Vector3(0,2.047,.092),Vector3(.698,.032,.138),.009)
-	_practical(block,m.xform*Vector3(0,2.035,.236),.78,3.73,"ffeac7")
+	_practical(block,Vector3(0,2.035,.236),.78,3.73,"ffeac7")
 
 func _roll(right: float,back: float) -> void:
 	# Replaceable paper roll on a bent spindle alongside the cistern.

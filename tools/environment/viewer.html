@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Haul / Regional survey</title>
+<style>
+:root{color-scheme:dark;--line:#404741;--sub:#b0b8b2;--ink:#efece2;--gold:#e7bf81}
+*{box-sizing:border-box}
+body{margin:0;background:#131715;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1850px;margin:auto;padding:3vh 3vw}
+header,nav,footer,.line{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+header{justify-content:space-between;padding:0 0 1.3em;border-bottom:1px solid var(--line)}
+header b,figcaption,small{color:var(--gold);font:600 13px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+nav{margin:1.6em 0 .95em}
+button,select,input{background:#1d2420;color:var(--ink);border:1px solid var(--line);padding:.7em .9em;border-radius:4px;font:inherit;min-width:0}
+button{cursor:pointer}button:hover,button[aria-pressed=true]{background:var(--gold);color:#121713}
+#view{flex:1}#search{width:15em}
+h1{font-weight:500;font-size:clamp(20px,2.1vw,38px);margin:.15em 0 .45em;letter-spacing:-.02em}
+#count{margin-left:auto}span,p,footer{color:var(--sub)}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+figure{margin:0}img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#0e1210}
+figcaption{margin:.6em 0;color:var(--sub)}figure+figure figcaption{color:var(--gold)}
+footer{border-top:1px solid var(--line);margin-top:1.25em;padding-top:1em;font-size:.9em}
+a{color:var(--ink)}[hidden]{display:none!important}
+section.stack{display:block;position:relative;max-width:1280px;margin:auto}
+.stack figure+figure{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+.stack figcaption{display:none}.stack:after{content:'';position:absolute;left:var(--split);top:0;bottom:0;border-left:2px solid white;pointer-events:none}
+#range{width:100%;accent-color:var(--gold)}
+@media(max-width:840px){section{grid-template-columns:1fr}#view{flex:auto;width:100%}#search{flex:1}}
+</style>
+<main>
+<header><b>Last Haul &nbsp; / &nbsp; Regional survey</b><span>Godot 4.7.2 &nbsp; &middot; &nbsp; Field review in progress</span></header>
+<nav><select aria-label="Collection" id="group"></select><input type="search" id="search" placeholder="Filter by name or number" aria-label="Filter"><select id="view" aria-label="Camera"></select>
+<button id="prev" aria-label="Previous camera">&#8592;</button><button id="next" aria-label="Next camera">&#8594;</button><button id="mode" aria-pressed="false">Overlay</button></nav>
+<div class="line"><small id="label"></small><span id="count"></span></div>
+<h1 id="name"></h1>
+<section id="pair" style="--split:50%">
+<figure><a target="_blank"><img alt="Earlier capture"></a><figcaption>Earlier</figcaption></figure>
+<figure><a target="_blank"><img alt="Revised capture"></a><figcaption>Revised</figcaption></figure>
+</section>
+<input hidden id="range" type="range" aria-label="Earlier on left and revised on right" value="50">
+<p id="note"></p>
+<footer>Open either image for full size. Use arrow keys to step between cameras.
+<a href="README.md">Review notes</a> <a href="Badlands/survey_after.jpg">River Bend</a> <a href="Woodlands/routes.jpg">Cove routes</a> <a href="timing.csv">Frame times</a></footer>
+</main>
+<script>
+const rows=/*DATA*/, picks=/*PICKS*/, el=id=>document.getElementById(id);
+const group=el('group'),view=el('view'),search=el('search'),pair=el('pair'),range=el('range');
+const images=[...pair.querySelectorAll('img')],all=rows.map((r,i)=>i);
+let active=[];
+for(const label of ['Highlights','All cameras',...new Set(rows.map(r=>r[0]))])group.add(new Option(label,label));
+function render(){
+ const idx=Number(view.value),r=rows[idx],empty=!active.length;
+ pair.hidden=empty;range.hidden=empty||!pair.classList.contains('stack');
+ el('name').textContent=empty?'No matching cameras':r[1].replaceAll('_',' ');
+ el('count').textContent=empty?'':(view.selectedIndex+1)+' / '+active.length;
+ el('label').textContent=empty?'':r[0];
+ el('note').textContent=empty?'':r[0]==='Street details'?'The earlier frame precedes the fixture or lane work. Some regional materials were already installed.':
+ r[0]==='Diffuse light'?'Controlled reduction in direct sun and increased cloud. This is a lighting study.':
+ r[0]==='Map survey'?'Deployment checks include the three protected maps. Moving water and vegetation may differ.':'';
+ if(empty)return;
+ images.forEach((im,i)=>{im.src=r[i+2];im.parentNode.href=r[i+2]});
+ history.replaceState(null,'','#'+idx);
+}
+function filter(selected){
+ const q=search.value.toLowerCase().replaceAll(' ','_');
+ active=(group.selectedIndex===0?picks:all).filter(i=>(group.selectedIndex<2||group.value===rows[i][0])&&rows[i][1].toLowerCase().includes(q));
+ view.replaceChildren(...active.map(i=>new Option(rows[i][1].replaceAll('_',' '),i)));
+ if(active.includes(selected))view.value=selected;
+ render();
+}
+function step(n){if(active.length){view.selectedIndex=(view.selectedIndex+n+active.length)%active.length;render()}}
+group.onchange=()=>filter();search.oninput=()=>filter();view.onchange=render;
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('mode').onclick=()=>{el('mode').setAttribute('aria-pressed',pair.classList.toggle('stack'));render()};
+range.oninput=()=>pair.style.setProperty('--split',range.value+'%');
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};
+const start=parseInt(location.hash.slice(1),10);
+if(rows[start]&&!picks.includes(start))group.value=rows[start][0];
+filter(start);
+</script>
+</html>

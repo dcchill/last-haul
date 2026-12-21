@@ -1,0 +1,67 @@
+"""Join the deployment survey to the new regional evidence without editing past reviews."""
+import csv
+import json
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parents[2] / "Documentation/Environment"
+FACES = ["earth render", "lap", "board and batten", "brick", "block", "enamel", "pressed sheet", "plaster"]
+
+
+def extend_coverage(rows, structures):
+    fixtures = {}
+    with (BASE / "Interiors/iterations.csv").open(encoding="utf8", newline="") as file:
+        for item in csv.DictReader(file):
+            fixtures.setdefault((item["map"], item["instance"]), []).append(item)
+    inventory = {zone: json.loads((BASE / "revised" / f"{zone}_materials.json").read_text())
+                 for zone in ("woodlands", "badlands")}
+    rows[0].extend(["regional_work", "regional_evidence", "regional_review"])
+    for row in rows[1:]:
+        zone, instance, title = row[:3]
+        proof = "README.md"
+        work = "Existing allocation and geometry"
+        review = "Open property review"
+        if zone in ("perimeter", "terminal", "eidolon"):
+            work, review, proof = "Excluded", "Frozen deployment", f"after/{zone}.json"
+        elif (zone, instance) in fixtures:
+            items = fixtures.pop((zone, instance))
+            work = " | ".join(item["view_key"] for item in items)
+            review = "Fixture retested. Open property review"
+            proof = "Interiors/" + items[0]["after_near"]
+        elif zone == "badlands" and instance.startswith("Districts/block_"):
+            key = instance.removeprefix("Districts/block_")
+            slots = inventory[zone].pop(key)["surfaces"]
+            work = FACES[int(slots["pbr_concrete_light@weathered"].split("/")[0].split()[-1])]
+            if (BASE / f"detail_after/{key}_utility.jpg").exists():
+                work += " + domestic cistern and joinery"
+            proof = f"revised/{key}_approach.jpg"
+            review = "Street survey. Open full property review"
+        elif zone == "badlands" and instance == "Districts/cottage":
+            work = "Earth render recipe"
+            proof = "revised/badlands.json"
+        elif zone == "woodlands":
+            key = title.lower().replace(" ", "_")
+            if key in inventory[zone]:
+                slots = inventory[zone].pop(key)["surfaces"]
+                parts = sorted(k for k,v in slots.items() if v.endswith("boards.gdshader"))
+                if (BASE / f"detail_after/{key}_service.jpg").exists():
+                    parts.append("service entrance and lane")
+                work = " + ".join(parts) or "Existing local finishes"
+                proof = f"revised/{key}_approach.jpg"
+                review = "Approach surveyed. Open full property review"
+        if not (BASE / proof).is_file():
+            raise ValueError(f"Missing evidence for {instance} at {proof}")
+        row.extend([work, "../Environment/" + proof, review])
+    if fixtures or any(inventory.values()):
+        raise ValueError(f"Unmatched survey entries {list(fixtures)} / {[list(x) for x in inventory.values()]}")
+    for name, policy in [("Creek Footbridge", "Pedestrian crossing and approach"),
+                         ("Meadow ford", "Wading route"), ("Headwaters", "Stepped reach"),
+                         ("Lookout", "Hunters' trail")]:
+        structures.append(["woodlands", name, "scripts/world/terrain/cove_backcountry.gd",
+                           policy + ". Exploration only."])
+    for side in ("West", "East"):
+        structures.append(["woodlands", side + " service lane", "scripts/world/terrain/cove_settlements.gd",
+                           "Foot access behind sealed shops. No inventory."])
+    with (BASE / "Badlands/waypoints.csv").open(encoding="utf8", newline="") as file:
+        for point in csv.DictReader(file):
+            structures.append(["badlands", "Wash / " + point["site"], "scripts/world/badlands/washes.gd",
+                               point["role"] + ". No new search budget."])

@@ -92,8 +92,10 @@ ITEMS = {
         {"Material__11": "holo1", "Material__10": "glass", "wire_153228153": "holo1"}, length=0.125),
     "optics/holo_compact": optic("holo-sight/source/fkgkk.glb", "dot", "-Y", "+Z",
         {"Material": "split:holo"}, length=0.105, mirror=True),
-    "optics/acog_4x": optic("acog-scope/source/ACOG Scope.zip!ACOG Scope.obj", "scope", "+X", "+Z",
-        {"ACOG": "split:acog"}, budget=14000, size=2048),
+    # The opacity map isolates the objective glass only. The eyepiece marker
+    # and aperture are measured at the opening of the rear housing.
+    "optics/acog_4x": optic("acog-scope/source/ACOG Scope.zip!ACOG Scope.obj", "scope", "-X", "+Z",
+        {"ACOG": "split:acog"}, budget=14000, size=2048, eyepiece=(-0.0700, 0.0398, 0.0120)),
     "optics/elcan_3x": optic("elcan-specter-tr/source/Scope.fbx", "scope", "+X", "+Z",
         {"M_Scope": "elcan", "M_ScopeGlass": "glass"}, budget=14000, size=2048, drop_thin=True),
     "optics/sniper_6x": optic("sniper-scope/source/scope joined.zip!scope joined.obj", "scope", "+Y", "+Z",
@@ -517,13 +519,15 @@ def blender(mode, ids):
             rear, cluster = rear_lens(obj)
             zl, zh = min(p.z for p in cluster), max(p.z for p in cluster)
             axis = (zl + zh) / 2
+            radius = (zh - zl) / 2 * 0.92
+            rear, axis, radius = cfg.get("eyepiece", (rear, axis, radius))
             meta["markers"]["Sight"] = [r3(rear - 0.011), r3(axis), 0.0]
             meta["markers"]["ScopeLens"] = [r3(rear), r3(axis), 0.0]
             meta["optic"] = True
             if cfg["kind"] == "dot":
                 meta["see_through"] = "Lens glass"
             else:
-                meta["lens_radius"] = r3((zh - zl) / 2 * 0.92)
+                meta["lens_radius"] = r3(radius)
             if cfg["kind"] == "magnifier":
                 meta["axis"] = r3(axis)
                 meta["front"] = r3(hi[1])

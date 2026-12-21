@@ -2,7 +2,7 @@ extends ZoneOutdoor
 ## Borealis owns its terrain, lighting adjustments and local navigation extent.
 const MANIFEST := preload("res://scripts/world/whiteout/manifest.gd")
 const Terrain := preload("res://scripts/world/whiteout/terrain.gd")
-const REVISION := 29
+const REVISION := 30
 var observatory := preload("res://scripts/world/whiteout/observatory.gd").new()
 const PLANS := "res://data/terrain/whiteout_plans.json"
 var plans: Dictionary

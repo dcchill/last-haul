@@ -4,6 +4,11 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // One metre frame for the survey and all embedded outcrops. UV stores
 // concavity and signed wet bank / dry catchment on the terrain only.
 uniform bool outcrop = false;
+uniform bool has_washes = false;
+uniform float runoff = 0.;
+uniform vec2 low_points[8];
+uniform sampler2D footpaths : filter_linear_mipmap_anisotropic, repeat_disable;
+varying float low_bank;
 uniform sampler2D grit : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grit_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bed : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -24,6 +29,15 @@ varying vec3 n;
 void vertex() {
 	p = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	n = normalize(MODEL_NORMAL_MATRIX*NORMAL);
+	low_bank = 0.;
+	if (has_washes && runoff > 0.) {
+		float nearest = 729.;
+		for(int i=0; i<8; i++) {
+			vec2 v=p.xz-low_points[i];
+			nearest=min(nearest, dot(v,v));
+		}
+		low_bank=1.-smoothstep(16.,580.,nearest);
+	}
 }
 
 float hash(vec2 cell) {
@@ -160,6 +174,30 @@ void fragment() {
 	base=mix(base,rolled,fill*.76);
 	float exposure=mix(clamp(1.-.045*convex,.45,1.12),1.,smoothstep(13.,16.,convex));
 	base*=exposure*(.92+.16*large);
+	if (has_washes) {
+		// Two independently surveyed trail pages, half-metre samples.
+		vec2 page = p.z < 800. ? p.xz-vec2(-192.,160.) : p.xz-vec2(960.,1200.);
+		float track=0.;
+		if(page.x>=0. && page.x<512. && page.y>=0. && page.y<256.) {
+			vec2 sample_at=page/512. + vec2(0.,p.z<800. ? 0. : .5);
+			float marked=texture(footpaths,sample_at).r;
+			track=smoothstep(.41,.89,marked+.26*(mottled-.94)+.21*(binder-.77));
+		}
+		float rill=smoothstep(.12,.68,wash+.2*(binder-.73))* (1.-dunes);
+		float gravel=clamp(.53*rill+.91*track,0.,1.);
+		float shade=clamp(.77+.55*(binder-.57),.54,1.39);
+		base=mix(base,rolled*vec3(1.27,1.26,1.1)*shade,gravel*.79);
+		if (gravel>.005 && dist<310.) {
+			vec2 patch=fan*.58;
+			vec2 grit_detail=texture(grit_n,patch).rg-.5;
+			float flakes=dot(texture(grit,patch).rgb,vec3(1.24,3.24,1.25));
+			base*=mix(1.,clamp(flakes,.49,1.76),gravel*detail);
+			perturb=mix(perturb,vec3(grit_detail.x,0.,-grit_detail.y)*1.24,gravel*detail*.74);
+		}
+		float stain_wet=smoothstep(.11,.93,low_bank*(.77+.33*binder))*runoff;
+		base*=1.-.41*stain_wet;
+		rough=mix(rough,.39,stain_wet);
+	}
 	// Distant grey scarps retain the same change of bedding in clear air.
 	float grey=smoothstep(1650.,6200.,dist)*.78;
 	ALBEDO=mix(base,vec3(.82,.84,.93)*dot(base,vec3(.32,.52,.16)),grey);

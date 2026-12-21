@@ -4,6 +4,10 @@ extends RefCounted
 const IRON := "pbr_steel_dark@aged"
 const OAK := "pbr_wood_dark@aged"
 const WHITE := "pbr_metal_painted_white@aged"
+const BRUSHED := "pbr_stainless_brushed@aged"
+const INK := "pbr_paper_ink"
+const SLIP := "pbr_paper_offwhite"
+const RED := "pbr_metal_painted_red@damaged"
 const TRIM := {
 	"Materials":"grey","ArmsDealer":"olive","RandomGoods":"red","FoodWest":"green",
 	"Gunsmith":"blue","FoodEast":"beige","ApparelArmor":"grey","Medical":"white",
@@ -30,10 +34,14 @@ func install(root: Node3D) -> void:
 		match String(shop.name):
 			"Materials":
 				_cutting_rack()
+				_weigh(Vector3(.258,.7875,-.052),false)
+				_register(Vector3(-.257,.7875,.121),"CUT  /  WEIGHT",["COPPER    2.5 kg","PLATE    11 kg","CABLE    7 m"],4.)
 			"ArmsDealer":
 				_issue_window()
+				_register(Vector3(-.158,.841,.469),"ISSUE  /  RETURN",["CASE   07","SLING   13","CASE   12"],-3.)
 			"RandomGoods":
 				_salvage()
+				_register(Vector3(-.119,.7875,.136),"REPAIRS",["LAMP    02","RADIO    04","KETTLE    01"],-8.)
 			"FoodWest":
 				_tray_slide()
 			"Gunsmith":
@@ -42,8 +50,10 @@ func install(root: Node3D) -> void:
 				_provisions()
 			"ApparelArmor":
 				_hanging_rail()
+				_tailor_rule()
 			"Medical":
 				_triage()
+				_register(Vector3(.257,.7875,.137),"DISPENSARY",["GAUZE    12","TAPE    03","SALINE    02"],5.)
 		var joinery := parts.build_instance(false)
 		joinery.name = "Millwork"
 		bench.add_child(joinery)
@@ -102,6 +112,100 @@ func _apron() -> void:
 		parts.box(IRON,Vector3(x+col,.432,.501),Vector3(.029,.532,.017),.003)
 		for y in [.21,.67]:
 			parts.cyl(IRON,Vector3(x+col,y,.512),.012,.012,6,Vector3.BACK)
+
+func _print(at: Vector3, text: String, size: float, pitch := 0.) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 48
+	label.pixel_size = size / 48.
+	label.outline_size = 0
+	label.double_sided = false
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	label.modulate = Color("352a24")
+	label.shaded = true
+	label.visibility_range_end = 5.
+	label.transform = parts.xform * Transform3D(Basis(Vector3.RIGHT,pitch),at)
+	bench.add_child(label)
+
+func _register(at: Vector3, title: String, entries: Array, angle: float) -> void:
+	# Carbon copy pad and the last counterfoil are fastened to a salvaged
+	# backing plate. The pencil slot stays on the customer's right.
+	parts.push_at(at,Vector3(0,angle,0))
+	parts.box(OAK,Vector3.UP*.007,Vector3(.275,.014,.194),.005)
+	parts.box("pbr_paper_kraft",Vector3.UP*.019,Vector3(.256,.013,.173),.002)
+	parts.box(SLIP,Vector3.UP*.027,Vector3(.252,.004,.172),.001)
+	parts.cyl(IRON,Vector3(-.116,.035,0),.006,.146,12,Vector3.BACK)
+	for s: int in [-1,1]:
+		parts.box(BRUSHED,Vector3(-.116,.031,.057*s),Vector3(.023,.008,.019),.002)
+	_print(Vector3(-.014,.031,-.062),title,.016,-PI*.5)
+	for i in 5:
+		var z := .064-i*.024
+		parts.box(INK,Vector3(.01,.03,z),Vector3(.208,.001,.0012))
+		if i>1:
+			_print(Vector3(-.028,.031,z-.011),entries[4-i],.013,-PI*.5)
+			parts.tube(RED,Vector3(.072,.030,z-.012),Vector3(.078,.030,z-.008),.0014,-1,6)
+			parts.tube(RED,Vector3(.078,.030,z-.008),Vector3(.089,.030,z-.018),.0014,-1,6)
+	for z: float in [-.051,.051]:
+		parts.box(IRON,Vector3(.154,.005,z),Vector3(.044,.01,.015),.002)
+	parts.tube("pbr_metal_painted_yellow@aged",Vector3(.154,.015,.075),Vector3(.154,.015,-.061),.005,-1,6)
+	parts.tube(OAK,Vector3(.154,.015,-.061),Vector3(.154,.015,-.075),.005,.001,6)
+	parts.pop()
+
+func _weigh(at: Vector3, food: bool) -> void:
+	# Top-loading scale with an unpowered, customer-facing dial. Rubber
+	# isolators, cast tapered foot, sprung plunger, stamped tray and bezel.
+	parts.push_at(at)
+	var shell := WHITE if food else paint
+	for x: float in [-.117,.117]:
+		for z: float in [-.116,.116]:
+			parts.cyl("pbr_rubber_black",Vector3(x,.008,z),.022,.016,12)
+	parts.box(shell,Vector3(0,.033,0),Vector3(.319,.034,.318),.009)
+	parts.tube(shell,Vector3(0,.05,0),Vector3(0,.197,0),.144,.082,32)
+	parts.cyl(IRON,Vector3(0,.198,0),.123,.221,40,Vector3.BACK)
+	parts.cyl(shell,Vector3(0,.198,.025),.139,.198,40,Vector3.BACK)
+	parts.cyl(BRUSHED,Vector3(0,.198,.126),.14,.021,40,Vector3.BACK)
+	parts.cyl(SLIP,Vector3(0,.198,.137),.128,.009,40,Vector3.BACK)
+	var pivot := Vector3(0,.198,.145)
+	for i in 51:
+		var a := (i-25)*5.6
+		var r := Vector3.UP.rotated(Vector3.BACK,deg_to_rad(a))
+		parts.box(INK,pivot+r*.113,Vector3(.0025,.016 if i%5==0 else .008,.002),0,Vector3(0,0,a))
+		if i%10==0:
+			_print(pivot+r*.09,str((5-i/10)*(1 if food else 5)),.017)
+	_print(pivot-Vector3.UP*.05,"kg",.018)
+	parts.tube(RED,pivot+Vector3(.018,.018,.005),pivot+Vector3(-.07,-.084,.005),.006,.0015,8)
+	parts.cyl(IRON,pivot+Vector3.BACK*.006,.011,.012,14,Vector3.BACK)
+	parts.cyl(BRUSHED,Vector3(0,.355,0),.029,.105,18)
+	parts.cyl(IRON,Vector3(0,.355,0),.053,.019,24)
+	parts.box(IRON,Vector3(0,.406,0),Vector3(.238,.024,.185),.006)
+	if food:
+		parts.tube(BRUSHED,Vector3(0,.418,0),Vector3(0,.477,0),.135,.211,40,false)
+		parts.cyl(BRUSHED,Vector3(0,.419,0),.136,.009,40)
+		for i in 40:
+			var a := Vector3.RIGHT.rotated(Vector3.UP,(i+.5)*TAU/40)
+			var b := a.rotated(Vector3.UP,TAU/40)
+			var high := Vector3.UP*.477
+			var low := Vector3.UP*.422
+			# Form the inside of the pan with inward-facing steel.
+			parts.quad(BRUSHED,high+a*.206,high+b*.206,low+b*.132,low+a*.132,Vector3.UP-a)
+			parts.tube(WHITE,high+a*.209,high+b*.209,.005,-1,8,false)
+	else:
+		parts.box(BRUSHED,Vector3(0,.427,0),Vector3(.391,.018,.345),.004)
+		for s: int in [-1,1]:
+			parts.box(IRON,Vector3(.19*s,.448,0),Vector3(.011,.041,.341),.004)
+	parts.pop()
+
+func _tailor_rule() -> void:
+	# The tailoring rule follows the edge of the desk, clear of both bags.
+	parts.box("pbr_steel_brass@aged",Vector3(.4,.79,.433),Vector3(1.945,.005,.051),.002)
+	for i in 191:
+		var x := -.55+i*.01
+		var a := Vector3(x,.793,.411)
+		var depth := Vector3.BACK*(.023 if i%10==0 else .009)
+		var b := a+Vector3.RIGHT*.0015
+		parts.quad(INK,a,b,b+depth,a+depth,Vector3.UP)
+	for i in 10:
+		_print(Vector3(-.55+i*.2,.795,.448),str(i*20),.013,-PI*.5)
 
 # A bolted angle frame with two shelves and a rolled front lip.
 func _rack(x: float,z: float,width: float,depth: float,top: float,finish: String) -> void:
@@ -207,7 +311,8 @@ func _provisions() -> void:
 	_rack(-1.236,-.107,1.222,.741,.958,OAK)
 	for x in [-1.526,-.956]:
 		_stock("food_box",x,.177,-.105)
-		_stock("food_box",x,.958,-.153,-5.)
+	_stock("food_box",-1.526,.958,-.153,-5.)
+	_weigh(Vector3(-.964,.958,-.113),true)
 	# Repacking shelf, boxed against the back edge to retain loose tins.
 	parts.box(OAK,Vector3(-1.237,1.072,-.461),Vector3(1.23,.234,.042),.006)
 	for x in [-1.79,-.686]:

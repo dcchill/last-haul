@@ -1,5 +1,7 @@
 # Art direction and asset production
 
+Use the [regional environment standard](Environment/STANDARD.md) for site and material reviews. The [regional survey](Environment/README.md) records current coverage, matched views, test results and unresolved work.
+
 Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
 
 **[Grounded survival realism](ArtDirection/LAST_HAUL_ART_BIBLE.md) is the approved visual direction for all future Last Haul work.** Use the [Woodlands comparison](Woodlands/compare.html) and [in-engine captures](Woodlands/README.md) as the quality reference. Adapt the treatment to the location and gameplay.

@@ -14,6 +14,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import phase2
+import overhaul
+from historical import with_phase2
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -156,8 +158,8 @@ def validate_bend(land):
 
 
 def checked_surveys(zone,land):
-    a,previous,baseline,b = [read(OUT/stage/(zone+".json"))
-                             for stage in ("before","after","phase2/before","phase2/current")]
+    a,previous,baseline,b = [read(stage/(zone+".json")) for stage in
+                             (OUT/"before",OUT/"after",phase2.BASE/"before",phase2.BASE/"current")]
     if zone in phase2.FROZEN:
         require(baseline==b,f"{zone} protected survey changed")
     require(baseline["exterior"]==b["exterior"],f"{zone} exterior stock changed")
@@ -358,6 +360,7 @@ def ledgers(land):
         installed=[s["room"]+" / "+p["furniture"][s["index"]][0] for s in p.get("searches",[])]
         row.extend([original["containers"].get("stores","")," | ".join(installed)])
     phase2.extend_coverage(rows,land)
+    overhaul.extend_coverage(rows,extra)
     return {"coverage.csv":rows,"summary.csv":summary,"archetypes.csv":catalog,"structures.csv":extra}
 
 
@@ -402,6 +405,12 @@ def historical():
 
 
 def policies():
+    def evidence_path(path):
+        path=path.resolve()
+        if path.is_relative_to(OUT/"phase2"):
+            return phase2.BASE/path.relative_to(OUT/"phase2")
+        return path
+
     for name in ("AGENTS.md","Documentation/world-generation.md","Documentation/"+STANDARD):
         source=(ROOT/name).read_text(encoding="utf8")
         require("last-haul-architecture/SKILL.md" in source and "references/quality-gate.md" in source,
@@ -414,12 +423,12 @@ def policies():
                 f"{source} missing mandatory standard")
         for link in links:
             if "Architecture/" in link or "last-haul-architecture/" in link:
-                require((path.parent/link.split("#")[0]).exists(),f"Broken {link} from {source}")
+                require(evidence_path(path.parent/link.split("#")[0]).exists(),f"Broken {link} from {source}")
     for path in (ROOT/"Documentation"/STANDARD,OUT/"README.md",OUT/"phase2/README.md",
-                 *(OUT/"phase2").glob("*/README.md")):
-        for link in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+                 *(OUT/"phase2"/file.relative_to(phase2.BASE) for file in phase2.BASE.glob("*/README.md"))):
+        for link in re.findall(r'\]\(([^)]+)\)',evidence_path(path).read_text(encoding="utf-8")):
             if not link.startswith(("https://","http://","#")):
-                require((path.parent/link.split("#")[0].replace("%20"," ")).exists(),f"Broken {link} from {path.name}")
+                require(evidence_path(path.parent/link.split("#")[0].replace("%20"," ")).exists(),f"Broken {link} from {path.name}")
 
 
 def evidence():
@@ -454,14 +463,20 @@ def evidence():
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write",action="store_true",help="Rebuild the ledgers after a fresh survey")
+    parser.add_argument("--phase2-from",metavar="COMMIT",help="Fill absent Phase 2 evidence from Git in a temporary directory")
     args=parser.parse_args()
+    with with_phase2(args.phase2_from):
+        verify(args)
+
+
+def verify(args):
     land=read(BEND)
     validate_bend(land)
     tables=ledgers(land)
     tables["scenes.csv"]=scene_ledger()
     tables["retired_owens.csv"]=historical()
     evidence()
-    phase2.evidence(args.write)
+    phase2.evidence(args.write and not args.phase2_from)
     for name,rows in tables.items():
         handle=io.StringIO()
         csv.writer(handle,lineterminator="\n").writerows(rows)

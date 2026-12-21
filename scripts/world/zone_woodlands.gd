@@ -72,6 +72,7 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	add_child(settlements)
 	settlements.build(self)
 	preload("res://scripts/world/terrain/cove_plan.gd").new().build(self)
+	preload("res://scripts/world/terrain/cove_backcountry.gd").new().build(self)
 	terrain.prime(spots)
 	var station := STATION.new()
 	add_child(station)

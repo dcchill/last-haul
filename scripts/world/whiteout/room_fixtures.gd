@@ -8,7 +8,7 @@ const WHITE := "metal_white"
 const BLUE := "metal_blue"
 const GRIP := "rubber"
 const KINDS := ["shower_bay","wc_screen","wash_sink","meal_counter","tray_counter","linen_cart","weight_rack","gym_bench",
-	"laundry_pair","folding_station","reel_cradle","convector"]
+	"laundry_pair","folding_station","reel_cradle","convector","duplex_filter","heat_station"]
 static var cache := {}
 var m := MeshKit.new()
 var boxes := []
@@ -28,6 +28,125 @@ static func entry(kind: String) -> Dictionary:
 
 func _solid(p: Vector3, size: Vector3) -> void:
 	boxes.append([p,size])
+
+# Floor-mounted service skids. Housing, pipework and renewable seals have
+# separate material responses. +Z is the service face. Only the channels
+# reach grade, with the top connections supported back to the wall in Finishes.
+const Fabrication := preload("res://scripts/world/whiteout/fabrication.gd")
+const RAIL := "pbr_steel_dark@aged"
+const WET := "pbr_stainless_brushed@aged"
+const SEAL := "pbr_rubber_black"
+const WHEEL := "pbr_metal_painted_red@damaged"
+const ENAMEL := "pbr_metal_painted_white@aged"
+const COAT := "pbr_metal_painted_blue@aged"
+
+func _skid() -> void:
+	_solid(Vector3(0,.108,0),Vector3(1.48,.216,.88))
+	for sign_x: int in [-1,1]:
+		var x := .594*sign_x
+		m.box(RAIL,Vector3(x,.075,0),Vector3(.142,.108,.88),.007)
+		m.box(WET,Vector3(x,.124,0),Vector3(.154,.015,.88),.003)
+		for sign_z: int in [-1,1]:
+			var z := .372*sign_z
+			m.box(SEAL,Vector3(x,.013,z),Vector3(.168,.026,.133),.005)
+			m.cyl(WET,Vector3(x,.148,z),.022,.034,6)
+	for z: float in [-.265,.171]:
+		m.box(COAT,Vector3(0,.175,z),Vector3(1.48,.09,.098),.007)
+		m.box(RAIL,Vector3(0,.17,z+.05),Vector3(1.452,.041,.009),.002)
+
+func _handwheel(at: Vector3, paint: String) -> void:
+	# Radius follows a cast wheel. A dished spider gives the hand clearance.
+	m.cyl(WET,at-Vector3.BACK*.092,.018,.197,12,Vector3.BACK)
+	m.cyl(RAIL,at-Vector3.BACK*.047,.045,.042,8,Vector3.BACK)
+	m.cyl(WET,at,.023,.026,6,Vector3.BACK)
+	for i in 32:
+		var rim := Vector3.UP.rotated(Vector3.BACK,i*TAU/32)*.121
+		var end := rim.rotated(Vector3.BACK,TAU/32)
+		m.tube(paint,at+rim,at+end,.011,-1,8,false)
+		if i%8==0:
+			m.tube(paint,at-Vector3.BACK*.011,at+rim,.013,.008,8)
+	# Rubbed portions of the outer enamel.
+	for i: int in [3,4,21]:
+		var rim := Vector3.UP.rotated(Vector3.BACK,i*TAU/32)*.121
+		m.tube(WET,at+rim,at+rim.rotated(Vector3.BACK,TAU/32),.0119,-1,8,false)
+
+func _gauge(p: Vector3, angle: float) -> void:
+	m.cyl(RAIL,p-Vector3.BACK*.056,.025,.14,10,Vector3.BACK)
+	m.cyl(WET,p,.112,.058,28,Vector3.BACK)
+	m.cyl(SEAL,p+Vector3.BACK*.028,.101,.012,28,Vector3.BACK)
+	var face := p+Vector3.BACK*.036
+	m.cyl(ENAMEL,face,.094,.009,28,Vector3.BACK)
+	for i in 21:
+		var a := (i-10)*13.
+		var mark := Vector3.UP.rotated(Vector3.BACK,deg_to_rad(a))
+		m.box(WHEEL if i<3 else SEAL,face+mark*.078+Vector3.BACK*.006,
+			Vector3(.004,.017 if i%5==0 else .008,.002),0,Vector3(0,0,a))
+	var pin := face+Vector3.BACK*.011
+	var arm := Vector3.UP.rotated(Vector3.BACK,deg_to_rad(angle))
+	m.tube(SEAL,pin-arm*.022,pin+arm*.071,.007,.002,8)
+	m.cyl(WHEEL,pin,.014,.018,12,Vector3.BACK)
+
+func duplex_filter() -> void:
+	_skid()
+	for side: int in [-1,1]:
+		var x := .339*side
+		var vessel := Vector3(x,0,-.079)
+		_solid(vessel+Vector3.UP*.903,Vector3(.527,1.365,.556))
+		for leg: float in [-.166,.166]:
+			for z: float in [-.265,.171]:
+				m.box(COAT,Vector3(x+leg,.366,z),Vector3(.055,.304,.054),.004)
+			m.box(COAT,Vector3(x+leg,.518,-.047),Vector3(.061,.057,.498),.005)
+			m.cyl(WET,Vector3(x+leg,.518,.206),.017,.023,6,Vector3.BACK)
+		m.tube(WET,vessel+Vector3.UP*.304,vessel+Vector3.UP*.468,.067,.245,28)
+		m.cyl(WET,vessel+Vector3.UP*.907,.245,.88,32)
+		m.cyl(COAT,vessel+Vector3.UP*.696,.249,.217,32)
+		m.box(RAIL,Vector3(x,.686,.174),Vector3(.206,.121,.052),.008)
+		m.box(ENAMEL,Vector3(x,.686,.201),Vector3(.194,.109,.007),.003)
+		for stud: int in [-1,1]:
+			m.cyl(WET,Vector3(x+.082*stud,.685,.206),.006,.006,8,Vector3.BACK)
+		m.cyl(SEAL,vessel+Vector3.UP*1.348,.269,.017,28)
+		for y: float in [1.321,1.377]:
+			m.cyl(RAIL,vessel+Vector3.UP*y,.295,.04,32)
+		for j in 8:
+			var stud := vessel+Vector3(.272,0,0).rotated(Vector3.UP,j*PI/4)
+			m.cyl(WET,stud+Vector3.UP*1.354,.018,.141,8)
+			m.cyl(WET,stud+Vector3.UP*1.411,.028,.028,6)
+		m.tube(WET,vessel+Vector3.UP*1.397,vessel+Vector3.UP*1.441,.239,.196,28)
+		m.cyl(COAT,vessel+Vector3.UP*1.685,.055,.50,16)
+		for y: float in [1.5,1.871]:
+			m.cyl(WET,vessel+Vector3.UP*y,.078,.043,16)
+		_gauge(Vector3(x,1.628,.076),-24. if side<0 else 42.)
+		m.cyl(RAIL,Vector3(x,.976,.191),.069,.128,16,Vector3.BACK)
+		_handwheel(Vector3(x,.976,.387),WHEEL)
+		Fabrication.line(m,WET,[vessel+Vector3.UP*.359,Vector3(x,.254,-.079),Vector3(x,.254,-.346)],.044)
+	m.cyl(RAIL,Vector3(0,.254,-.346),.059,.768,16,Vector3.RIGHT)
+
+func heat_station() -> void:
+	_skid()
+	# Clamped plate pack, visible webs, four tie rods and bright nut faces.
+	_solid(Vector3(0,.795,-.054),Vector3(1.196,1.152,.578))
+	m.box(RAIL,Vector3(0,.808,-.047),Vector3(.899,1.051,.466),.026)
+	for i in 22:
+		var x := (i-10.5)*.041
+		m.box(WET,Vector3(x,.819,-.047),Vector3(.032,1.073,.50),.008)
+	for y: float in [.305,1.293]:
+		for z: float in [-.308,.214]:
+			m.cyl(RAIL,Vector3(0,y,z),.023,1.294,12,Vector3.RIGHT)
+			for side: int in [-1,1]:
+				m.cyl(WET,Vector3(.601*side,y,z),.044,.049,6,Vector3.RIGHT)
+	for side: int in [-1,1]:
+		m.box(COAT,Vector3(.515*side,.801,-.047),Vector3(.125,1.162,.612),.016)
+		var x := .339*side
+		Fabrication.line(m,COAT,[Vector3(x,1.937,-.079),Vector3(x,1.707,-.079),
+			Vector3(.678*side,1.707,-.079),Vector3(.678*side,.917,-.079),
+			Vector3(.56*side,.917,-.079)],.058)
+		m.cyl(WET,Vector3(x,1.865,-.079),.085,.04,16)
+		_gauge(Vector3(.678*side,1.537,.072),-51. if side<0 else 17.)
+		Fabrication.line(m,RAIL,[Vector3(.554*side,.542,.053),Vector3(.681*side,.542,.053),
+			Vector3(.681*side,.542,.301),Vector3(x,.542,.301),Vector3(x,.02,.301)],.051)
+		m.cyl(WET,Vector3(x,.431,.301),.079,.125,16)
+		m.cyl(RAIL,Vector3(x,.025,.301),.115,.05,16)
+		_handwheel(Vector3(x,.431,.461),WHEEL)
 
 # A spun door surround with a recessed dark gasket, indexed hinge and
 # polished catch. The two drums share an isolation plinth and service panel.

@@ -31,6 +31,16 @@ const SITES := [
 	["Mill House",-1896,1044,0,9,8,false],
 ]
 
+# The two rear service lanes use the same terrain wear and chart stroke
+# as the sawmill spur. Jog west around the hotel's deeper footprint.
+const LANES := [
+	[Vector2(-2143,255),Vector2(-2161,255),Vector2(-2164.6,258.5),
+		Vector2(-2164.6,291),Vector2(-2166,298),Vector2(-2167.4,313),
+		Vector2(-2167.4,323),Vector2(-2164,327),Vector2(-2143,327)],
+	[Vector2(-2143,254),Vector2(-2125,254),Vector2(-2121.25,257.5),
+		Vector2(-2121.25,301),Vector2(-2125,306),Vector2(-2143,306)]
+]
+
 func build(zone: ZoneWoodlands) -> void:
 	name = "Settlements"
 	var terrain := zone.terrain
@@ -40,6 +50,11 @@ func build(zone: ZoneWoodlands) -> void:
 	terrain.reserve_plot(Rect2(-2166,253,48,73),true)
 	terrain.reserve_plot(Rect2(-354,-297,62,64),true)
 	terrain.reserve_plot(Rect2(-354,-267,34,5))
+	for lane in LANES:
+		for i in range(1,lane.size()):
+			terrain.wear_lane(lane[i-1],lane[i],1.52)
+		zone.map_data.shapes.append({"points":PackedVector2Array(lane),
+			"color":Color("b7a98a"),"width":3.04,"road":true,"filled":false})
 	for site in SITES:
 		var lot := LOT.new()
 		add_child(lot)

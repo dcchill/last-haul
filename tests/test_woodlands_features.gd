@@ -317,6 +317,109 @@ func test_valley_routes_and_chart() -> void:
 		t.check(steepest<0.55,"grade from %s is %.2f" % [pts[0],steepest])
 	raid.free()
 
+func test_backcountry_routes() -> void:
+	const Sites := preload("res://scripts/world/terrain/cove_backcountry.gd")
+	Profile.new_profile()
+	var raid := Raid.new()
+	raid.headless_test = true
+	var conditions := Raid.roll_conditions(1, [], "woodlands")
+	conditions.climate = {"precip":"rain","precip_rate":0.75}
+	conditions.population = "none"
+	raid.setup(conditions)
+	t.add_child(raid)
+	while not raid.started:
+		await t.get_tree().process_frame
+	var zone: ZoneWoodlands = raid.zone
+	var terrain := zone.terrain
+	t.check(zone.extractions.is_empty() and zone.containers.is_empty(),"paths have no raid allocation or exit")
+	t.eq(zone.insertions.size(),4,"four original starts")
+	for path: Array in Sites.PATHS:
+		var points := PackedVector2Array(path)
+		t.check(zone.map_data.shapes.any(func(s): return s.get("road",false) and s.points==points),
+			"trail drawn at "+str(points[0]))
+	t.check(Rect2(-2720,1095,18,2) in zone.map_data.roads,"deck crosses the water on the chart")
+	t.eq(terrain.rain,0.75,"rain fed into the headwater material")
+	var pilot := preload("res://addons/peds/runtime.gd").new()
+	zone.add_child(pilot)
+	t.check(pilot.install(zone,load("res://addons/peds/published/woodlands.res"),2),"PEDS High installs")
+	t.check(pilot.warnings.is_empty() and pilot.receivers.has(zone.get_node("Settlements/Meadow Cabin")),"Meadow Cabin weathering retained")
+	pilot.rollback()
+	var bridge := zone.get_node("Backcountry/Creek Footbridge") as Node3D
+	t.check(bridge.get_children().any(func(c): return c is AudioStreamPlayer3D and c.bus=="Ambience"),"rain drips under deck")
+	for i in 3:
+		var water := terrain.get_node("Riffle_%d" % i) as MeshInstance3D
+		t.check(water.mesh.get_surface_count()==1 and water.material_override.get_shader_parameter("rain")==0.75,"surveyed reach "+str(i))
+		var arrays := water.mesh.surface_get_arrays(0)
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		t.check(signf(uvs[-1].y-uvs[0].y)==signf(pts[0].y-pts[-1].y),"downhill flow "+str(i))
+	var p := raid.player
+	p.intent_override = DPMIntent.new()
+	for route in [[Sites.CROSSING,Vector2.RIGHT,12.0],[Sites.FORD,Vector2.DOWN,13.0]]:
+		for side: int in [-1,1]:
+			var start: Vector2 = route[0] + route[1]*side*route[2]
+			var spawn := Vector3(start.x,terrain.height_at(start.x,start.y)+0.25,start.y)
+			terrain._ensure_solid(spawn,1,100)
+			p.global_position = spawn
+			p.velocity = Vector3.ZERO
+			p._yaw = side*PI/2 if route[1]==Vector2.RIGHT else (0.0 if side==1 else PI)
+			for i in 20:
+				await t.get_tree().physics_frame
+			p.intent_override.move = Vector2(0,-1)
+			var on_deck: bool = route[0]!=Sites.CROSSING
+			var crossed := false
+			for i in 650:
+				await t.get_tree().physics_frame
+				var progress: float = (Vector2(p.position.x,p.position.z)-route[0]).dot(route[1])*side
+				if absf(progress)<1 and route[0]==Sites.CROSSING and p.is_on_floor():
+					on_deck = absf(p.position.y-bridge.position.y)<0.04
+				if progress<1-route[2]:
+					crossed = true
+					break
+			p.intent_override.move = Vector2.ZERO
+			for frame in 20:
+				await t.get_tree().physics_frame
+			t.check(crossed and on_deck and p.is_on_floor(),"crossed from %s to %s" % [start,p.position])
+	# Cross the whole creek trail without replacing the player between
+	# dry legs. This also exercises collision streaming across tile edges.
+	await _walk_trail(p,terrain,Sites.PATHS[0]+Sites.PATHS[1]+Sites.PATHS[2])
+	await _walk_trail(p,terrain,Sites.PATHS[-1])
+	# Climb the open western shoulder from the southeast start.
+	await _walk_trail(p,terrain,[Vector2(2328,2184),Vector2(2330,2192),Vector2(2333,2199),
+		Vector2(2337,2208),Vector2(2340,2213)])
+	# Walk the west loading lane, return along Main Street and take
+	# the east lane back to the starting junction in the same rain.
+	const Street := preload("res://scripts/world/terrain/cove_settlements.gd")
+	var back: Array = Street.LANES[1].duplicate()
+	back.reverse()
+	await _walk_trail(p,terrain,Street.LANES[0]+back+[Street.LANES[0][0]])
+	raid.free()
+
+func _walk_trail(p: Player,terrain: DemTerrain,points: Array) -> void:
+	var start: Vector2 = points[0]
+	p.global_position = Vector3(start.x,terrain.height_at(start.x,start.y)+0.27,start.y)
+	terrain._ensure_solid(p.position,1,100)
+	p.velocity = Vector3.ZERO
+	for i in 20:
+		await t.get_tree().physics_frame
+	p.intent_override.move = Vector2(0,-1)
+	for waypoint: Vector2 in points.slice(1):
+		var reached := false
+		for i in 960:
+			var delta := waypoint-Vector2(p.position.x,p.position.z)
+			if delta.length()<0.64:
+				reached = true
+				break
+			p._yaw = atan2(-delta.x,-delta.y)
+			await t.get_tree().physics_frame
+		t.check(reached,"trail to %s reached %s" % [waypoint,p.position])
+		if not reached:
+			break
+	p.intent_override.move = Vector2.ZERO
+	for i in 18:
+		await t.get_tree().physics_frame
+	t.check(p.is_on_floor(),"grounded on arrival from "+str(start))
+
 func _check_school(zone: ZoneWoodlands,p: Player) -> void:
 	const Layout := preload("res://scripts/world/terrain/school/layout.gd")
 	var lot := zone.get_node("Valley/"+Layout.NAME) as Node3D

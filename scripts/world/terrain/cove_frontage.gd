@@ -34,10 +34,11 @@ func _run(lo: float,hi: float,floor_y: float,top: float) -> void:
 	if paint in ["brick","umber","stone"]:
 		return
 	# Split the lap boards against the same rough openings as the wall solids.
+	var stock: String = paint if lot.published_cabin() else "lap_"+paint
 	var bottom := floor_y
 	while bottom < top-.002:
 		var next := minf(top,(floorf((bottom+.001)/.184)+1.)*.184)
-		_part(paint,x,(bottom+next)*.5,.013,hi-lo,next-bottom,.024,false,Basis(Vector3.RIGHT,-.077))
+		_part(stock,x,(bottom+next)*.5,.013,hi-lo,next-bottom,.024,false,Basis(Vector3.RIGHT,-.077))
 		bottom = next
 
 func _wall(half: float,bottom: float,top: float,openings: Array) -> void:
@@ -454,6 +455,102 @@ func _display_bay(trim: String,knee: float,span: float) -> void:
 		_part("aged",span*(float(j)/rows-.5),2.281,0,.039,.358,.059)
 	if span>2.:
 		_part(trim,0,1.051+knee*.5,0,.064,2.104-knee,.074)
+
+# Rear wall, looking in from the lane. Upper rooms and deliveries remain
+# sealed. Keep all brackets above head height on the clear door side.
+func receiving(h: float) -> void:
+	_face(0,-d,PI)
+	var door := 1.49-w
+	var goods: bool = lot.title in ["General Store","Hardware","Cove Diner"]
+	var secure: bool = lot.title in ["Sheriff","Valley Bank","Pharmacy"]
+	var width := 4.72 if goods else 2.86 if lot.title=="Mountain Hotel" else 2.19
+	var depth := 1.61 if goods else 1.1
+	var centre := door+width*.5-1.03
+	_clear(Vector2(door-1.13,.04),Vector2(centre+width*.5+.22,depth+.96))
+	_shed(centre,width,depth,3.04,.183)
+	# Triangular knee brackets bolt through a steel plate into the masonry.
+	for s: float in [-1.,1.]:
+		var x := centre+s*(width*.5-.14)
+		_part("iron",x,2.35,.061,.134,1.1,.112)
+		lot.beam("iron",face*Vector3(x,1.94,.084),
+			face*Vector3(x,2.88-depth*.183,depth-.092),.079,.082)
+		for y in [1.87,2.64]:
+			_part("zinc",x,y,.127,.052,.052,.026)
+	# Sealed fire door, pressed stiles, wired light or armoured vent, kick,
+	# latch keeper and a pull with space behind it.
+	_part("tar",door,1.16,.035,1.398,2.32,.07)
+	_part("green" if goods else "iron",door,1.15,.079,1.302,2.27,.068)
+	for sign_: float in [-1.,1.]:
+		_part("iron",door+sign_*.694,1.18,.087,.081,2.36,.122)
+	_part("iron",door,2.36,.095,1.48,.103,.138)
+	_part("zinc",door,.183,.12,1.276,.302,.019)
+	_part("zinc",door,.016,.168,1.412,.039,.369)
+	_part("tar",door,1.64,.122,.51,.43,.028)
+	_part("glass",door,1.64,.14,.456,.373,.016)
+	for j in (8 if secure else 3):
+		_part("iron",door,1.477+j*(.047 if secure else .157),.165,.497,.027,.037,false,Basis(Vector3.RIGHT,.4))
+	for y in [.33,1.17,2.02]:
+		_part("zinc",door-.629,y,.146,.125,.119,.046)
+	_part("zinc",door+.509,1.06,.132,.106,.339,.035)
+	for y in [.953,1.167]:
+		_part("zinc",door+.509,y,.174,.031,.032,.084)
+	_part("iron",door+.509,1.06,.222,.035,.249,.036)
+	# The apron runs down from the sill to the measured rear grade.
+	var fall := maxf(.025,-lot.land(-door,-d-2.32)+.016)
+	var ramp := Basis(Vector3.RIGHT,atan2(fall,2.32))
+	var size := Vector3(1.83,.136,Vector2(fall,2.32).length())
+	var at := Vector3(door,-fall*.5,1.16)-ramp.y*.068
+	_part("stone",at.x,at.y,at.z,size.x,size.y,size.z,true,ramp)
+	for s: float in [-1.,1.]:
+		_part("stone",door+s*.846,-.5*fall-.34,1.16,.14,.53,size.z,false,ramp)
+	if goods:
+		_receiving_bench(door+2.41)
+	if h>5.:
+		# Closed loft sash belongs to the non-playable storey above the
+		# existing ceiling. Bank and sheriff records get screened lights.
+		for level in (2 if h>9. else 1):
+			for col in (4 if w>6. else 3):
+				var count := 4 if w>6. else 3
+				var x := (float(col)-(count-1)*.5)*2.*w/count
+				var y := 4.74+level*3.
+				_part("stone",x,y+.84,.062,1.64,.18,.16)
+				_part("stone",x,y-.81,.092,1.63,.129,.244)
+				_part("tar",x,y,.052,1.42,1.52,.108)
+				_part("glass",x,y,.113,1.26,1.39,.023)
+				for sign_: float in [-1.,1.]:
+					_part("aged",x+sign_*.646,y,.133,.076,1.46,.064)
+				_part("aged",x,y,.133,1.31,.083,.075)
+				for j in (7 if secure else 1):
+					_part("iron" if secure else "aged",x+(j-3 if secure else 0)*.169,y,.171,.032,1.49,.048)
+		_part("stone",0,h-.16,.068,2*w,.174,.23)
+	# The meter and conduit stay out of the unloading space.
+	lot.prop("electrical_box",-w+.83,1.23,-d-.163,PI,false)
+	_part("iron",w-.83,.64,.064,.062,1.28,.052)
+	_part("zinc",w-.83,(h+2.)*.5,.058,.055,h-2.,.052)
+	for j in floori(h-2.):
+		_part("iron",w-.83,2.32+j,.073,.152,.046,.061)
+
+func _receiving_bench(x: float) -> void:
+	# Bolted slatted return bench. The front edge remains behind the
+	# canopy drip. The cargo and shelf share one collision envelope.
+	_part("tar",x,.816,.546,2.11,.126,.899,true)
+	for j in 6:
+		_part("oak" if j%3 else "aged",x,.902,.17+j*.152,2.14,.05,.143)
+	for s: float in [-1.,1.]:
+		var post := x+.857*s
+		var grade: float = lot.land(-post,-d-.86)
+		_part("aged",post,(.78+grade)*.5,.86,.108,.82-grade,.111,true)
+		_part("zinc",post,grade+.068,.86,.13,.175,.13)
+		lot.beam("aged",face*Vector3(post,.33,.123),face*Vector3(post,.749,.856),.069,.071)
+		_part("aged",post,.543,.095,.118,.587,.11)
+	match lot.title:
+		"General Store":
+			lot.prop("+fertilizer_sacks",-x-.39,.927,-d-.539,.01)
+			lot.prop("+folded_burlap_sack",-x+.44,.927,-d-.515,.19,false)
+		"Cove Diner":
+			lot.prop("+broken_produce_crate",-x+.368,.927,-d-.482,.12)
+		"Hardware":
+			lot.prop("+tackle_box",-x-.49,.927,-d-.58,-.12)
 
 func street(h: float) -> void:
 	_face(0,d,0)

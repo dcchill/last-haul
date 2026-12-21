@@ -80,7 +80,7 @@ static func read_mesh(f: Object, paving: Parking = null, routes := {}) -> ArrayM
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-func build(f: Object, clearing := Rect2(), routes := {}) -> void:
+func build(f: Object, clearing := Rect2(), routes := {}, wash_clearance := {}) -> void:
 	stone.shader = ROCK
 	stone.set_shader_parameter("grit",preload("res://assets/materials/badlands/dry_ground_rocks_albedo.jpg"))
 	stone.set_shader_parameter("grit_n",preload("res://assets/materials/badlands/dry_ground_rocks_normal.jpg"))
@@ -119,11 +119,27 @@ func build(f: Object, clearing := Rect2(), routes := {}) -> void:
 		assert(view and view.mesh.get_surface_count() == 1)
 		scans.append(view.mesh)
 		scene.free()
+	var group_id := 0
 	while true:
 		var k: int = f.get_8()-1
 		if k < 0:
 			break
 		var transforms: PackedFloat32Array = f.get_buffer(f.get_32()).to_float32_array()
+		group_id += 1
+		if wash_clearance.has(str(group_id)):
+			var retained := PackedFloat32Array()
+			var start := 0
+			for spec: Array in wash_clearance[str(group_id)]:
+				var j := int(spec[0])*12
+				if j+11>=transforms.size() or absf(transforms[j+3]-spec[1])>.001 or absf(transforms[j+11]-spec[2])>.001:
+					push_error("River Bend vegetation changed. Rebuild washes.py against the delivered terrain.")
+					continue
+				retained.append_array(transforms.slice(start,j))
+				start = j+12
+			retained.append_array(transforms.slice(start))
+			transforms = retained
+			if transforms.is_empty():
+				continue
 		if clearing.has_area() and not transforms.is_empty():
 			var first := Vector2(transforms[3],transforms[11])
 			if clearing.grow(550. if k==0 else 185.).has_point(first):

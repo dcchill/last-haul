@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 7810
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1280, 720) 0
+MAX ms 12.916 over16.67 0
+BENCH creek_west fps 582.5 mean 1.72 p95 2.25 p99 2.99 cpu 0.57 gpu 1.18 calls 675 prim 951516 video 550 tex 357
+SHOT creek_west (1280, 720) 0
+MAX ms 2.155 over16.67 0
+BENCH creek_east fps 629.7 mean 1.59 p95 1.74 p99 2.11 cpu 0.65 gpu 0.91 calls 837 prim 904934 video 551 tex 357
+SHOT creek_east (1280, 720) 0
+MAX ms 1.588 over16.67 0
+BENCH creek_bank fps 675.9 mean 1.48 p95 1.54 p99 1.59 cpu 0.59 gpu 0.87 calls 753 prim 939726 video 551 tex 357
+SHOT creek_bank (1280, 720) 0
+MAX ms 1.717 over16.67 0
+BENCH creek_guard fps 693.5 mean 1.44 p95 1.52 p99 1.65 cpu 0.56 gpu 0.90 calls 672 prim 903266 video 551 tex 357
+SHOT creek_guard (1280, 720) 0
+MAX ms 1.775 over16.67 0
+BENCH creek_aerial fps 739.3 mean 1.35 p95 1.63 p99 1.74 cpu 0.47 gpu 0.78 calls 417 prim 713798 video 551 tex 357
+SHOT creek_aerial (1280, 720) 0
+MAX ms 1.951 over16.67 0
+BENCH creek_ford fps 665.3 mean 1.50 p95 1.61 p99 1.94 cpu 0.60 gpu 0.84 calls 786 prim 880414 video 551 tex 357
+SHOT creek_ford (1280, 720) 0
+MAX ms 14.066 over16.67 0
+BENCH headwater fps 434.7 mean 2.30 p95 6.35 p99 7.82 cpu 0.74 gpu 1.10 calls 1038 prim 996192 video 547 tex 357
+SHOT headwater (1280, 720) 0
+MAX ms 1.942 over16.67 0
+BENCH steps fps 636.7 mean 1.57 p95 1.71 p99 1.90 cpu 0.65 gpu 1.07 calls 946 prim 877276 video 547 tex 357
+SHOT steps (1280, 720) 0
+MAX ms 2.021 over16.67 0
+BENCH gorge fps 547.3 mean 1.83 p95 1.93 p99 2.00 cpu 0.85 gpu 1.23 calls 1641 prim 1274144 video 546 tex 357
+SHOT gorge (1280, 720) 0
+MAX ms 14.879 over16.67 0
+BENCH ridge_trail fps 564.9 mean 1.77 p95 1.79 p99 2.00 cpu 0.74 gpu 0.99 calls 1193 prim 959610 video 549 tex 357
+SHOT ridge_trail (1280, 720) 0
+MAX ms 2.066 over16.67 0
+BENCH lookout fps 561.2 mean 1.78 p95 1.88 p99 1.95 cpu 0.81 gpu 1.07 calls 1374 prim 1124316 video 549 tex 357
+SHOT lookout (1280, 720) 0
+MAX ms 1.898 over16.67 0
+BENCH ridge_return fps 572.9 mean 1.75 p95 1.85 p99 1.89 cpu 0.78 gpu 1.04 calls 1298 prim 1050122 video 549 tex 357
+SHOT ridge_return (1280, 720) 0

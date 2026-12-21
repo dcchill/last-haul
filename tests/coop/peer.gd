@@ -303,6 +303,18 @@ func _process(_dt: float) -> void:
 func _observe_house() -> void:
 	var registry: Dictionary = Coop.world.items.loose
 	if household.is_empty():
+		var wash = raid.zone.washes
+		var levels := {}
+		for site: Dictionary in wash.survey.pans:
+			var pool: Node3D = wash.get_node_or_null(site.name)
+			if (pool != null) != (wash.stage>0.):
+				fail("inconsistent seasonal water at "+str(site.name))
+				return
+			levels[site.name] = roundi(pool.position.y*1000.) if pool else null
+		if levels.size()!=8:
+			fail("missing seasonal basins")
+			return
+		print("COOP_WASH ",roundi(wash.stage*1000.)," ",JSON.stringify(levels))
 		var personal := Profile.character.mod("rare_loot_mult")
 		print("COOP_ALLOCATION personal ",personal," world ",raid.zone.rare_loot_mult)
 		if raid.zone.rare_loot_mult!=1.0 or (not host and personal>=1.0):

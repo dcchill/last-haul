@@ -2,6 +2,7 @@ extends RefCounted
 ## Only River Bend architecture uses these recipes. Texture sizes are in
 ## repeats per metre. All source sets come from assets/materials/CREDITS.md.
 const SHADER := preload("res://scripts/world/badlands/building_finish.gdshader")
+const Boards := preload("res://scripts/world/regional/boards.gd")
 enum { EARTH, LAP, BATTEN, BRICK, BLOCK, ENAMEL, SHEET, PLASTER, SHINGLE, SEAM,
 	FLOORBOARDS, TILE, SCREED, FELT, BEADBOARD, WALLPAPER }
 const MAPS := [
@@ -55,6 +56,11 @@ static func tinted(slot: String, color: String) -> ShaderMaterial:
 
 static func material(kind: int, main: String, accent: String) -> ShaderMaterial:
 	var key := "%s/%s/%s" % [kind,main,accent]
+	if not library.has(key) and kind in [LAP,BATTEN,FLOORBOARDS]:
+		var pitch := Boards.LAP if kind==LAP else Boards.BATTEN if kind==BATTEN else Boards.FLOOR
+		var boards := Boards.make(pitch,main,accent,false)
+		boards.resource_name = "River Bend " + key
+		library[key] = boards
 	if not library.has(key):
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER

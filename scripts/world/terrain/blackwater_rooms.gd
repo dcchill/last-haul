@@ -2,6 +2,24 @@ extends RefCounted
 ## Tabletop details are separate from the searchable mesh so a drawer swap
 ## cannot displace a lamp or change the size of the interaction volume.
 var cache := {}
+# A work surface belongs to its room. Never key equipment off the random
+# contents of a cabinet or the order in which the map emits furniture.
+const STATIONS := {
+	"cold_store/Office/Desk0":"Freight dispatch",
+	"cold_store/Office/Desk1":"Receiving",
+	"cold_store/Cage/Desk4":"Cage register",
+	"cold_store/Manager/Desk5":"Shift accounts",
+	"boat_shed/Office/Desk0":"Boat repairs",
+	"gulf_lodge/Office/Desk4":"Room service",
+	"gulf_lodge/Room1/Desk3":"Guest",
+}
+const INK := "pbr_paper_ink"
+const STOCK := "pbr_paper_offwhite@aged"
+const PRESS := "pbr_metal_painted_blue@aged"
+const CLIP := "pbr_stainless_brushed@aged"
+const EDGE := "pbr_steel_dark@aged"
+const OAK := "pbr_wood_dark@aged"
+const CARD := "pbr_paper_kraft"
 
 func dress(zone: ZoneOutdoor) -> void:
 	for item in zone.find_children("*","Node3D",true,false):
@@ -19,6 +37,15 @@ func dress(zone: ZoneOutdoor) -> void:
 		var marina := String(host.name).contains("Marina")
 		var ranger := String(host.name).contains("Ranger")
 		var variant := "dispatch" if office and (marina or ranger) else kind
+		if variant=="desk":
+			var location := "%s/%s/%s" % [host.scene_file_path.get_file().get_basename(),item.get_parent().name,item.name]
+			var station: String = STATIONS.get(location,"")
+			if station!="":
+				node.name = "Worktop_"+station.to_snake_case()
+				var kit := MeshKit.new()
+				_worktop(kit,node,station)
+				_show(node,_finish(kit),21.)
+				continue
 		if not cache.has(variant):
 			var mk := MeshKit.new()
 			if office:
@@ -61,7 +88,7 @@ func _show(parent: Node3D, mesh: ArrayMesh, distance: float) -> void:
 	DistanceFade.settle(mi,distance,5.0)
 	parent.add_child(mi)
 
-func _label(parent: Node3D, at: Vector3, title: String, height: float, ink: Color, pitch := 0.0) -> void:
+func _label(parent: Node3D, at: Vector3, title: String, height: float, ink: Color, pitch := 0.0) -> Label3D:
 	var label := Label3D.new()
 	label.text = title
 	label.font_size = 64
@@ -74,6 +101,7 @@ func _label(parent: Node3D, at: Vector3, title: String, height: float, ink: Colo
 	label.visibility_range_end = 12.0 if height < 0.05 else 40.0
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(label)
+	return label
 
 func _mug(m: MeshKit) -> void:
 	m.tube("metal_white",Vector3.ZERO,Vector3.UP*0.094,0.036,0.044,24,false)
@@ -94,6 +122,164 @@ func _book(m: MeshKit, pos: Vector3, angle: float) -> void:
 	m.box("paper",Vector3(0,0.034,-0.042),Vector3(0.105,0.001,0.053))
 	m.box("rubber",Vector3(-0.081,0.016,0),Vector3(0.009,0.032,0.23),0.004)
 	m.pop()
+
+func _worktop(m: MeshKit, node: Node3D, station: String) -> void:
+	# Preserve the 1.4 x .70 m top and the paper already on the left.
+	# Drawer gaps and card frames surround the existing pulls.
+	for i in 3:
+		var y := .6-.22*i
+		m.box(EDGE,Vector3(.5,y-.018,.332),Vector3(.376,.206,.005),.002)
+		m.box(PRESS,Vector3(.5,y-.018,.336),Vector3(.366,.197,.006),.002)
+		for s: int in [-1,1]:
+			m.box(CLIP,Vector3(.5+.055*s,y,.346),Vector3(.014,.019,.021),.003)
+		m.box(CLIP,Vector3(.5,y,.361),Vector3(.126,.015,.012),.004)
+		m.box(EDGE,Vector3(.5,y-.066,.341),Vector3(.101,.042,.006),.003)
+		m.box(CARD,Vector3(.5,y-.066,.345),Vector3(.092,.034,.003))
+	var guest := station=="Guest"
+	var cargo := station in ["Freight dispatch","Receiving"]
+	var keys := station in ["Room service","Cage register"]
+	m.push_at(Vector3.UP*.76)
+	if guest:
+		_book(m,Vector3(.267,0,.08),-7)
+		m.push_at(Vector3(-.462,0,-.148))
+		_mug(m)
+		m.pop()
+	else:
+		_manifest(m,station=="Receiving")
+		_label(node,Vector3(.188,.793,.075),station.to_upper(),.014,Color("2d342e"),-90.)
+		if cargo or keys:
+			_backboard(m,node,station,keys)
+		else:
+			_in_tray(m)
+	if station in ["Freight dispatch","Boat repairs","Room service","Guest"]:
+		_reading_light(m,node,guest)
+	else:
+		_book(m,Vector3(.522,0,-.013),9.)
+		m.push_at(Vector3(.47,0,.204))
+		_mug(m)
+		m.pop()
+	m.pop()
+
+func _manifest(m: MeshKit, duplicate: bool) -> void:
+	m.push_at(Vector3(.188,0,.166))
+	m.box(OAK,Vector3.UP*.009,Vector3(.228,.018,.316),.005)
+	m.box(STOCK,Vector3.UP*.023,Vector3(.212,.010,.297),.001)
+	m.box(CLIP,Vector3(0,.031,-.137),Vector3(.091,.016,.034),.004)
+	for j in 8:
+		var z := -.05+j*.024
+		m.box(INK,Vector3(0,.029,z),Vector3(.19,.001,.001))
+		if j<5:
+			m.box(PRESS,Vector3(-.056,.029,z-.01),Vector3(.056+.006*(j%4),.001,.003),0,Vector3(0,j*1.3-3,0))
+	if duplicate:
+		m.box(CARD,Vector3(.053,.031,.074),Vector3(.094,.004,.047),.001,Vector3(0,-9.,0))
+	m.pop()
+	m.tube("metal_yellow",Vector3(.359,.006,.11),Vector3(.337,.006,.263),.005)
+	m.tube(OAK,Vector3(.337,.006,.263),Vector3(.335,.006,.275),.005,.001)
+
+func _backboard(m: MeshKit, node: Node3D, station: String, keys: bool) -> void:
+	# Independent feet support the relief office rack even in the middle
+	# of the occupied lodge office. No bracket depends on a nearby wall.
+	var wood := station=="Room service"
+	var frame := OAK if wood else PRESS
+	m.push_at(Vector3(-.159,0,-.304))
+	for x: float in [-.411,.411]:
+		m.box(EDGE,Vector3(x,.008,.08),Vector3(.071,.016,.221),.003)
+		m.box(frame,Vector3(x,.399,0),Vector3(.042,.793,.041),.005)
+		m.tube(CLIP,Vector3(x,.015,.158),Vector3(x,.196,.014),.009)
+	m.box(frame,Vector3(0,.458,0),Vector3(.856,.672,.029),.006)
+	m.box(CARD if not keys else EDGE,Vector3(0,.45,.017),Vector3(.784,.591,.011),.004)
+	m.box(frame,Vector3(0,.762,.036),Vector3(.847,.076,.047),.006)
+	_label(node,Vector3(-.159,1.522,-.241),station.to_upper(),.031,Color("e1d9bd"))
+	if keys:
+		for row in 2:
+			var y := .607-.276*row
+			m.box(frame,Vector3(0,y,.034),Vector3(.78,.052,.026),.005)
+			for i in 5:
+				var p := Vector3((i-2)*.15,y,.049)
+				m.cyl(CLIP,p+Vector3.BACK*.024,.006,.055,10,Vector3.BACK)
+				m.cyl(CLIP,p+Vector3(0,.006,.048),.006,.018,10)
+				if i==row+int(wood) or i==3:
+					continue
+				m.push_at(p+Vector3(0,-.017,.029),Vector3(0,0,i*2-6))
+				for j in 14:
+					var a := Vector3.UP.rotated(Vector3.BACK,j*TAU/14)*.023
+					m.tube(CLIP,a,a.rotated(Vector3.BACK,TAU/14),.002,-1,6,false)
+				m.box("pbr_metal_painted_green@damaged" if wood else PRESS,Vector3(0,-.065,0),Vector3(.052,.089,.012),.005)
+				m.cyl(CLIP,Vector3(0,-.03,.005),.006,.006,10,Vector3.BACK)
+				m.box(STOCK,Vector3(0,-.067,.007),Vector3(.038,.02,.002))
+				var number := "%02d"%(i+row*5+1)
+				var tag := _label(node,m.xform*Vector3(0,-.067,.01),number,.014,Color("231e18"))
+				tag.basis = m.xform.basis
+				tag.visibility_range_end = 3.
+				m.pop()
+	else:
+		var headers := ["DOCK  02","RECEIVED","DAMAGE"] if station=="Receiving" else ["LOAD  01","LOAD  03","ON HOLD"]
+		for i in 3:
+			var p := Vector3(-.247+.247*i,.504-i*.051,.026)
+			m.push_at(p,Vector3(0,0,i*3.-4.))
+			m.box(STOCK,Vector3.ZERO,Vector3(.214,.307,.004))
+			m.box(PRESS,Vector3(0,.094,.004),Vector3(.179,.022,.003))
+			var form := _label(node,m.xform*Vector3(0,.094,.008),headers[i],.014,Color("ede7d4"))
+			form.basis = m.xform.basis
+			form.visibility_range_end = 4.
+			for j in 8:
+				var y := .052-j*.021
+				m.box(INK,Vector3(0,y,.004),Vector3(.177,.0018,.003))
+				if j<7-i*2:
+					m.box(PRESS,Vector3(-.049,y+.009,.004),Vector3(.057+.016*((i+j)%2),.0038,.003),0,Vector3(0,0,j-4))
+					m.box(INK,Vector3(.064,y+.01,.004),Vector3(.021,.004,.003))
+			m.cyl("metal_red",Vector3(0,.129,.008),.009,.018,10,Vector3.BACK)
+			m.pop()
+		m.box(frame,Vector3(0,.145,.068),Vector3(.804,.021,.134),.003)
+		m.box(frame,Vector3(0,.15,.133),Vector3(.804,.049,.012),.003)
+		_label(node,Vector3(-.159,.91,-.162),
+			"PIER  02        /        06.10      07.45      09.20" if station=="Receiving" else "LOADING        /        01      03      HOLD",.019,Color("f1ead8"))
+	m.pop()
+
+func _in_tray(m: MeshKit) -> void:
+	m.push_at(Vector3(-.532,0,-.066))
+	for s: int in [-1,1]:
+		for end: int in [-1,1]:
+			m.cyl(EDGE,Vector3(.129*s,.124,end*.152),.009,.248,12)
+	for tier in 3:
+		var p := Vector3.UP*(.024+tier*.102)
+		m.box(PRESS,p,Vector3(.277,.014,.345),.003)
+		for side: int in [-1,1]:
+			m.box(PRESS,p+Vector3(.134*side,.026,0),Vector3(.009,.054,.341),.003)
+		m.box(PRESS,p+Vector3(0,.026,-.169),Vector3(.268,.054,.01),.003)
+		m.cyl(CLIP,p+Vector3.BACK*.171,.006,.271,12,Vector3.RIGHT)
+		if tier!=1:
+			m.box(CARD,p+Vector3(0,.016,.014),Vector3(.237,.018,.292),.002)
+			m.box(STOCK,p+Vector3(.006,.032,.025),Vector3(.215,.014,.302),.001,Vector3(0,2.,0))
+	m.pop()
+
+func _reading_light(m: MeshKit, node: Node3D, guest: bool) -> void:
+	# A rechargeable desk light. The handled switch and shade rim expose
+	# brass while oxidation stays around the shaded pivot and base seam.
+	var paint := "pbr_metal_painted_beige@aged" if guest else "pbr_metal_painted_green@aged"
+	var base := Vector3(.533,0,-.11)
+	var hinge := base+Vector3(.017,.294,-.01)
+	var tip := Vector3(.35,.477,.043)
+	m.cyl(EDGE,base+Vector3.UP*.009,.102,.018,32)
+	m.tube(paint,base+Vector3.UP*.018,base+Vector3.UP*.057,.103,.08,32)
+	m.cyl("pbr_steel_brass",base+Vector3(.041,.061,.023),.014,.018,14)
+	m.cyl(CLIP,hinge,.024,.068,16,Vector3.RIGHT)
+	for side: int in [-1,1]:
+		var shift := Vector3.RIGHT*.021*side
+		m.tube(EDGE,base+shift+Vector3.UP*.054,hinge+shift,.008,-1,12)
+		m.tube(paint,hinge+shift,tip+shift,.009,-1,12)
+	m.tube(paint,tip+Vector3.UP*.021,tip-Vector3.UP*.092,.038,.115,32)
+	m.cyl("pbr_steel_brass",tip-Vector3.UP*.092,.117,.011,32)
+	m.cyl("light_warm",tip-Vector3.UP*.099,.109,.008,32)
+	var lamp := OmniLight3D.new()
+	lamp.position = tip+Vector3.UP*.581
+	lamp.light_color = Color("ffd095")
+	lamp.light_energy = .72
+	lamp.omni_range = 1.67
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = 9.
+	lamp.distance_fade_length = 4.
+	node.add_child(lamp)
 
 func _desk(m: MeshKit, dispatch: bool) -> void:
 	m.push_at(Vector3.UP*0.766)

@@ -90,4 +90,6 @@ The reference for visual acceptance is the supplied game model and the approved 
 
 ## Regression checks
 
+The 4× Fixed Combat Optic mounted with its wide objective toward the stock in the original Godot profiles. The corrected asset faces the muzzle and places its scope display inside the rear opening. Matched M4 and AK profiles confirmed the correction. A restored M4 build in Woodlands showed a centered 4× view at the near, default and far rail stops. Local captures are in `%TEMP%/last-haul-acog-review`. The mesh uses 14,000 triangles and two material surfaces before and after the rotation. Frame-time impact, loose inventory and pickup views, and regeneration from the original source archive remain unverified.
+
 The weapons, weapon_parts, attachments, parallax, inventory and thermal suites passed 8,442 checks with zero assertion failures after the custom finish update. The test now reads all accessory IDs from the catalog. It checks transparent glass independently from packed materials. The preview camera now clamps its field of view to the range Godot accepts. The out-of-range diagnostic did not recur. Navigation warnings and exit diagnostics for 25 leaked objects, five resources and allocator pages remain in the headless run.

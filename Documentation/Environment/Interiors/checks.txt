@@ -1,0 +1,78 @@
+[before]
+FIT 857 rooms, 7776 articles, 321 active searches, empty 0 []
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 7545
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 7768
+
+[after]
+FIT 857 rooms, 7784 articles, 321 active searches, empty 0 []
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 7010
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 8139
+
+[trace]
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 10387
+TRACE 17085 frame 0 everglades start
+TRACE 22079 frame 120 cold_store_Cage_Desk4_route stall_ms 170.616
+TRACE 24252 frame 286 ProtonScatter transforms_ready
+TRACE 25854 frame 286 ProtonScatter2 transforms_ready
+TRACE 27294 frame 286 ProtonScatter4 transforms_ready
+TRACE 27313 frame 286 ProtonScatter build_completed
+TRACE 27313 frame 286 ProtonScatter2 build_completed
+TRACE 27313 frame 286 ProtonScatter4 build_completed
+TRACE 27317 frame 286 cold_store_Office_Desk0_route stall_ms 4429.151
+TRACE 31486 frame 673 ProtonScatter3 transforms_ready
+TRACE 31496 frame 673 ProtonScatter3 build_completed
+TRACE 31499 frame 673 cold_store_Office_Desk1_near stall_ms 2690.896
+
+[routes2]
+FIT 857 rooms, 7784 articles, 319 active searches, empty 0 []
+SHAFTS 106 segments, failures 0
+ROOM WALK 3 round trips, 46.9703674316406 m, failures 0
+ROUTES 886 local navigation paths, failures 0 ms 9548
+TILES 15 snaps and 4 actor routes, cumulative failures 0
+WALK 5797 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 0
+LAYOUT 857 rooms, 319 search targets, navigation true, failures 0
+
+[search]
+SEARCH total 332 locked 0 initially empty 30 stacks 604 failures 0
+
+[haul]
+HAUL start (161.0, 24.48047, 534.0) climate clear
+HAUL before player hold 1 searched false director transfers 0
+HAUL reached Workbenches / tool chest stacks remaining 1 searched true
+HAUL Workbenches / tool chest mat_scrap_metal at (248.5345, 15.1203, 376.4299)
+DPM 7760 ticks, 366.439172167797 m, 61 waypoints, exit (211.1216, 18.44006, 513.5577)
+HAUL extracted via Lower Mountain Road in 144.950000000007 seconds, retained mat_scrap_metal x 1
+
+[desks]
+SEARCH ["Buildings/East/Family Cabin", "Fridge"] (21.86785, 0.06082, -60.77477) stacks 2
+SEARCH ["Buildings/East/Family Cabin", "Bathroom Cabinet"] (12.50947, 0.06082, -57.7909) stacks 2
+SEARCH ["Buildings/East/Boat Repair Shed", "Tool Chest"] (69.6, 0.06082, 2.599998) stacks 3
+SEARCH ["Buildings/Northwest/Bait & Tackle Marina Store", "Till"] (-51.50822, 0.06082, -122.8) stacks 2
+DESK ["Buildings/Warehouse/Gulf Cold Storage", "Dispatch Desk"] pass 1 at (-175.2258, 0.06082, 24.4) stacks 0
+DESK ["Buildings/Warehouse/Gulf Cold Storage", "Dispatch Desk"] pass 2 at (-175.2258, 0.06082, 24.4) stacks 0
+DESK ["Buildings/Warehouse/Gulf Cold Storage", "Clerk\'s Desk"] pass 1 at (-162.9588, 0.06082, 24.4) stacks 1
+DESK ["Buildings/Warehouse/Gulf Cold Storage", "Clerk\'s Desk"] pass 2 at (-162.9588, 0.06082, 24.4) stacks 1
+DESK ["Buildings/Warehouse/Gulf Cold Storage", "Manager\'s Desk"] pass 1 at (-172.125, 0.06082, 40.9) stacks 1
+DESK ["Buildings/Warehouse/Gulf Cold Storage", "Manager\'s Desk"] pass 2 at (-172.125, 0.06082, 40.9) stacks 1
+DESK ["Buildings/East/Boat Repair Shed", "Foreman\'s Desk"] pass 1 at (69.2002, 0.06082, 28.72779) stacks 1
+DESK ["Buildings/East/Boat Repair Shed", "Foreman\'s Desk"] pass 2 at (69.2002, 0.06082, 28.72779) stacks 1
+DESK ["Buildings/East/Gulf Lodge Motel", "Manager\'s Desk"] pass 1 at (147.7217, 0.06082, 54.67828) stacks 1
+DESK ["Buildings/East/Gulf Lodge Motel", "Manager\'s Desk"] pass 2 at (147.7217, 0.06082, 54.67828) stacks 1
+SURFACE food_canned at (43.12329, 0.825, -28.42976)
+SURFACE food_ration at (93.45807, 0.825, 35.31099)
+SURFACE drink_water at (5.047276, 0.825, 53.17412)
+SURFACE food_ration at (-164.512, 0.825, 38.695)
+AT EXIT done false (131.9108, 0.030022, 411.276) (131.9108, 0.0, 411.276)
+DEPART South Highway Roadblock { "ammo_12buck": 24, "med_bandage": 5, "book_maintenance_4": 1, "val_watch": 1, "food_canned": 2, "food_ration": 2, "drink_water": 2 }
+RESULT 0 failures
+
+[walk]
+WALK Materials_Interaction (7.06782, 0.001, 2.000269)
+WALK ArmsDealer_Interaction (7.07472, 0.001, 12.01199)
+WALK RandomGoods_Interaction (7.067813, 0.001, 26.49971)
+WALK FoodWest_Interaction (7.067695, 0.001, 31.49972)
+WALK Gunsmith_Interaction (7.074784, 0.001, 38.98795)
+WALK FoodEast_Interaction (24.92528, -0.000111, 4.011993)
+WALK ApparelArmor_Interaction (24.92528, -0.000111, 12.01199)
+WALK Medical_Interaction (24.93219, -0.000111, 33.99973)
+WALK SurfaceReturn (36.82923, -0.000207, 19.99972)

@@ -14,8 +14,6 @@ uniform int finish;
 uniform float repeats;
 
 const int EARTH = 0;
-const int LAP = 1;
-const int BATTEN = 2;
 const int BRICK = 3;
 const int BLOCK = 4;
 const int ENAMEL = 5;
@@ -23,7 +21,6 @@ const int SHEET = 6;
 const int PLASTER = 7;
 const int SHINGLE = 8;
 const int SEAM = 9;
-const int FLOORBOARDS = 10;
 const int TILE = 11;
 const int SCREED = 12;
 const int FELT = 13;
@@ -65,7 +62,7 @@ void fragment() {
 	vec2 p = vec2(dot(pos,u), dot(pos,v));
 	vec2 px = max(.56 * fwidth(p), vec2(.0002));
 	vec2 uv = p * vec2(1.,-1.) * repeats + offset;
-	bool upright = finish == BATTEN || finish == BEADBOARD;
+	bool upright = finish == BEADBOARD;
 	if (upright) {
 		uv = vec2(-uv.y,uv.x);
 	}
@@ -126,10 +123,10 @@ void fragment() {
 			col = mix(col, accent.rgb, clay*.87);
 			col *= .78 + .34*stains + .10*run;
 			bump *= .66 + .36*clay;
-			rough = .93;
+			rough = .72+.16*orm.g+.08*clay+.055*worn.g;
 		} else {
 			bump *= .48;
-			rough = .83;
+			rough = .67+.17*orm.g+.08*worn.g;
 			if (!flat_face) {
 				// Hand grime at the dado and abrasion just above the skirting.
 				float scuff = max(.82*foot,.43*band(pos.y-1.03,.15,px.y));
@@ -140,55 +137,26 @@ void fragment() {
 				shade -= scuff*(.33*worn.r+.13*(1.-stains))+.07*(1.-run);
 			}
 		}
-	} else if (finish == LAP || finish == BATTEN || finish == FLOORBOARDS) {
-		bool floorboard = finish == FLOORBOARDS;
-		float pitch = upright ? .303 : (floorboard ? .149 : .177);
-		float axis = upright ? p.x : p.y;
-		float along = upright ? p.y : p.x;
-		float span = upright ? px.x : px.y;
-		float row = floor(axis/pitch);
-		float step_y = joint(axis,pitch);
-		float id = random_unit(vec2(row,offset.x));
-		float end = joint(along + 7.3*id, floorboard ? 1.92 : 3.66);
-		float near = 1.-smoothstep(.028,.092,span);
-		float nails = band(joint(along,.608),.0035,px.x)*band(step_y-.025,.0035,span);
-		float gap = band(step_y,.0026,span);
-		float rim = band(step_y-.003,.0018,span)-band(step_y+.003,.0018,span);
-		float bevel = .2*rim;
-		if (upright) {
-			float batten = band(step_y,.028,span);
-			shade -= .45*band(step_y-.033,.006,span);
-			bevel = .36*(band(step_y-.027,.004,span)-band(step_y+.027,.004,span));
-			col = mix(col,col*.72,batten);
-		} else {
-			shade -= .67*gap + .52*band(end,.002,px.x);
-			if (!floorboard) {
-				shade -= .31*band(step_y+.009,.009,span) + .55*nails;
-				bevel = -.052 + rim*.42;
-			}
-		}
-		bump *= .55;
-		bump += (upright ? vec2(bevel,0.) : vec2(0.,bevel)) * near;
-		float chip = worn.r * (.48 + foot*.36 + gap*.37) * (1.-stains);
-		col = mix(col,accent.rgb,smoothstep(.24,.51,chip));
-		col *= 1.+(id-.5)*.36*near;
-		rough = floorboard ? .49 + .22*worn.b : .74 + .15*chip;
 	} else if (finish == BRICK) {
 		// Bricks071 is six stretchers by twelve courses. Let the pale
 		// lime joints keep their own colour when the face brick darkens.
-		float mortar = smoothstep(1.12,1.48,grain.r);
+		float mortar = smoothstep(1.11,1.42,grain.r);
+		float grit = texture(orm_tex,uv*3.17+offset).g;
+		float loss = smoothstep(.45,.78,worn.r*(.45+foot*.31+.21*run)) * (1.-mortar);
 		float row = floor(uv.y*12.);
 		float fired = random_unit(vec2(floor(uv.x*6.+mod(row,2.)*.5),row));
 		float show = 1.-smoothstep(.032,.102,max(px.x,px.y));
 		col *= 1.+(fired-.5)*show*vec3(.43,.61,.58);
 		col = mix(col,accent.rgb,mortar*.76);
 		col *= .81+.25*stains;
-		bump *= .83;
-		rough = .82+.12*mortar;
+		col = mix(col,accent.rgb,.25*loss);
+		bump *= 1.09+.24*loss;
+		rough = .49+.23*orm.g+.12*mortar+.16*grit+.11*loss;
 	} else if (finish == BLOCK || finish == SHINGLE) {
 		bool roofing = finish == SHINGLE;
-		vec2 q = roofing ? p.yx : p;
-		vec2 width = roofing ? px.yx : px;
+		bool swap_axes = roofing && !(flat_face && abs(face.z) > abs(face.x));
+		vec2 q = swap_axes ? p.yx : p;
+		vec2 width = swap_axes ? px.yx : px;
 		vec2 module = roofing ? vec2(.334,.154) : vec2(.408,.204);
 		float row = floor(q.y/module.y);
 		q.x += mod(row,2.)*.5*module.x;
@@ -200,7 +168,7 @@ void fragment() {
 		col *= 1.+.34*show*(id-.5);
 		if (roofing) {
 			shade -= .37*bed + .28*seam;
-			bump.x += .15*sign(d.y)*bed*show;
+			bump += (swap_axes ? vec2(1.,0.) : vec2(0.,1.))*.15*sign(d.y)*bed*show;
 		} else {
 			if (!flat_face) {
 				float skirt = 1.-smoothstep(1.224-px.y,1.224+px.y,p.y);
@@ -209,7 +177,7 @@ void fragment() {
 			shade -= .45*seam;
 			bump += .31*sign(d)*vec2(band(d.x,.009,width.x),band(d.y,.009,width.y))*show;
 		}
-		rough = .88;
+		rough = .62+.18*orm.g+.08*stains+.09*seam;
 	} else if (finish == ENAMEL || finish == TILE) {
 		// Vitreous tile. A two-course border at the shop window,
 		// worn checker tile by the counter and a duller grout line.
@@ -226,12 +194,19 @@ void fragment() {
 		vec2 q = roof ? p.yx : p;
 		float dx = roof ? px.y : px.x;
 		float pitch = roof ? .472 : .194;
+		// Transverse ranch ridges exchange the local axes. The panel
+		// fasteners, raised seams and runoff must turn with them.
+		bool turned = roof && abs(face.z) > abs(face.x) && flat_face;
+		if (turned) {
+			q = p;
+			dx = px.x;
+		}
 		float d = joint(q.x,pitch);
 		float fold = roof ? .009 : .018;
 		float show = 1.-smoothstep(.026,.083,dx);
 		float lip = band(d,fold,dx);
 		float bevel = band(d-fold,.008,dx)-band(d+fold,.008,dx);
-		float fixing = band(d,.008,dx)*band(joint(q.y,.912),.008,roof ? px.x : px.y);
+		float fixing = band(d,.008,dx)*band(joint(q.y,.912),.008,roof && !turned ? px.x : px.y);
 		float rust = (1.-run)*(.24+.65*worn.r+.22*foot)*(.68+.58*lip);
 		if (!roof && !flat_face) {
 			float stripe = (1.-smoothstep(1.94-px.y,1.94+px.y,p.y)) + band(p.y-2.19,.084,px.y);
@@ -239,11 +214,13 @@ void fragment() {
 		}
 		col *= 1.+.22*show*(random_unit(vec2(floor(q.x/(pitch*5.)),offset.x))-.5);
 		shade -= .36*band(d+fold+.006,.007,dx)+.79*fixing;
-		bump = bump*.43 + (roof ? vec2(0.,bevel) : vec2(bevel,0.)) * .64*show;
+		bump = bump*.49 + (roof && !turned ? vec2(0.,bevel) : vec2(bevel,0.)) * (roof ? .62 : .19)*show;
 		float patina = smoothstep(.40,.69,rust);
 		col = mix(col,vec3(.198,.063,.021),patina);
 		rough = .41 + .19*stains + patina*.29;
-		metal = .18*(1.-patina);
+		float flake = smoothstep(.31,.61,worn.r*(.28+.58*lip+.47*fixing));
+		metal = max(flake,fixing)*(1.-patina)*.83;
+		rough = mix(rough,.27+.17*orm.g,metal);
 	} else if (finish == SCREED || finish == FELT) {
 		float cut = max(band(joint(p.x,3.6),.006,px.x),band(joint(p.y,3.6),.006,px.y));
 		shade -= .54*cut;

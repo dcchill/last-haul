@@ -1,0 +1,250 @@
+Selected harness output from the regional review
+
+before
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+SURVEY perimeter buildings 43 containers 728 loose 74 stacks 1020 build_ms 13734
+SURVEY terminal buildings 5 containers 102 loose 97 stacks 254 build_ms 6086
+SURVEY eidolon buildings 60 containers 157 loose 14 stacks 258 build_ms 11763
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 8377
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 6066
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 30183
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 6837
+
+after
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+SURVEY perimeter buildings 43 containers 728 loose 74 stacks 1020 build_ms 12503
+SURVEY terminal buildings 5 containers 102 loose 97 stacks 254 build_ms 7551
+SURVEY eidolon buildings 60 containers 157 loose 14 stacks 258 build_ms 24236
+SURVEY woodlands buildings 51 containers 0 loose 0 stacks 0 build_ms 32313
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 7493
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 140994
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 7952
+
+profile_before
+
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 7283
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 36533
+
+profile_after
+
+SURVEY woodlands buildings 51 containers 0 loose 0 stacks 0 build_ms 8026
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 38723
+
+uhd_baseline
+
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 7531
+RENDER (3840, 2160) scale 1.0
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 36219
+RENDER (3840, 2160) scale 1.0
+
+uhd_after
+
+SURVEY woodlands buildings 51 containers 0 loose 0 stacks 0 build_ms 10548
+RENDER (3840, 2160) scale 1.0
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 43435
+RENDER (3840, 2160) scale 1.0
+
+allocations
+
+ALLOCATIONS 7840 rolled 14379 loose 1460 failures 0
+
+placements
+
+ROOMS perimeter 883
+ROOMS terminal 18
+ROOMS eidolon 128
+ROOMS everglades 126
+PLACEMENTS 0
+
+clearance3
+
+Clearance checks 1232 failures 0
+
+suite
+
+FAIL [test_ai.test_scavengers_share_targets_and_leave_a_searchable_body] squad mate shares the target (got <null>, expected Player:<CharacterBody3D#11546986041214>)
+FAIL [test_ai.test_brute_charges_and_holds_territory] brute charged a target in the open (["IDLE", "CHASE", "ATTACK"])
+FAIL [test_map_availability.test_badlands_playable_survey] Badlands finishes staged deployment
+FAIL [test_vehicle_world.test_a_wet_road_lengthens_the_stop] wet stop 24.2 m against dry 23.2 m
+26957 checks, 4 failures
+WARNING: 40 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+
+art
+
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 48171
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 492
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 8508
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 750
+FAIL [test_kit.test_rematerial_keeps_silhouette_and_rig] weapon adapts
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 15003
+FAIL [test_kit.test_rematerial_keeps_silhouette_and_rig] infected adapts
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_cap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_cap missing wear material
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_wrap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_wrap missing wear material
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_gloves missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_gloves missing wear material
+FAIL [test_art_direction.test_loot_finishes] ammo_rook missing wear material
+70855 checks, 9 failures
+
+retest_base
+
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 48171
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 492
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 8508
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 750
+FAIL [test_kit.test_rematerial_keeps_silhouette_and_rig] weapon adapts
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 15003
+FAIL [test_kit.test_rematerial_keeps_silhouette_and_rig] infected adapts
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_cap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_cap missing wear material
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_wrap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_wrap missing wear material
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_gloves missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_gloves missing wear material
+FAIL [test_art_direction.test_loot_finishes] ammo_rook missing wear material
+FAIL [test_distance_fade.test_shared_meshes_are_left_alone] surface 0 fades
+1343 checks, 10 failures
+
+retest_new
+
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 48171
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 492
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 8508
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 750
+FAIL [test_kit.test_rematerial_keeps_silhouette_and_rig] weapon adapts
+ERROR: RealismAdapt: atlas is for 0 corners, mesh has 15003
+FAIL [test_kit.test_rematerial_keeps_silhouette_and_rig] infected adapts
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_cap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_cap missing wear material
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_wrap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_wrap missing wear material
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_gloves missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_art_direction.test_loot_finishes] cloth_redline_gloves missing wear material
+FAIL [test_art_direction.test_loot_finishes] ammo_rook missing wear material
+FAIL [test_distance_fade.test_shared_meshes_are_left_alone] surface 0 fades
+1343 checks, 10 failures
+
+ai_original
+
+FAIL [test_ai.test_scavengers_share_targets_and_leave_a_searchable_body] squad mate shares the target (got <null>, expected Player:<CharacterBody3D#2807834879068>)
+FAIL [test_ai.test_brute_charges_and_holds_territory] brute charged a target in the open (["IDLE", "CHASE", "ATTACK"])
+20 checks, 2 failures
+
+ai_final
+
+FAIL [test_ai.test_scavengers_share_targets_and_leave_a_searchable_body] squad mate shares the target (got <null>, expected Player:<CharacterBody3D#1924430569276>)
+FAIL [test_ai.test_brute_charges_and_holds_territory] brute charged a target in the open (["IDLE", "CHASE", "ATTACK"])
+20 checks, 2 failures
+
+availability
+
+1236 checks, 0 failures
+WARNING: 28 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+
+events
+
+EVENT TEST woodlands
+EVENT PROFILE woodlands refresh median/p95/max us 63.0 89.0 98.0
+EVENT ROLL woodlands [12, 13] camp
+EVENT TEST everglades
+EVENT PROFILE everglades refresh median/p95/max us 57.0 74.0 85.0
+EVENT ROLL everglades [8, 9] horizon
+EVENT TEST whiteout
+EVENT PROFILE whiteout refresh median/p95/max us 83.0 89.0 113.0
+EVENT ROLL whiteout [8, 9] transmission
+247 checks, 0 failures
+
+coop_bend
+
+{"bytes": [15322, 98123, 30423, 0], "count": 2, "host": true, "ms": 63895, "passed": true, "received": 91885}
+{"bytes": [2612, 89273, 0, 0], "count": 2, "host": false, "ms": 55511, "passed": true, "received": 143868}
+
+coop_trade
+
+{"bytes": [11081, 91335, 35473, 0], "count": 2, "host": true, "ms": 33847, "passed": true, "received": 105927}
+{"bytes": [2596, 103331, 0, 0], "count": 2, "host": false, "ms": 29462, "passed": true, "received": 137889}
+
+final_compile
+
+compiled 674 scripts, 0 failures
+
+ledger_check
+
+Using 3351 missing Phase 2 files from 0cb14b49406924258f1ffa4bea42949f06176552. Live files take precedence.
+Ran 15 tests in 0.075s
+OK
+Phase 2 coverage {'excluded': 108, 'reconstructed': 94, 'revised': 234, 'retained': 92}
+Phase 2 1775 pairs, 4812 frames
+coverage.csv 528
+summary.csv 8
+archetypes.csv 239
+structures.csv 74
+scenes.csv 178
+retired_owens.csv 124
+339 screenshots
+Validated map coverage, room programs, placements, protected inventory, seed parity and capture index.
+
+audit3
+
+Outside the recorded scope: assets/weapons/attachments/optics/acog_4x.glb
+Outside the recorded scope: assets/weapons/attachments/optics/acog_4x.json
+Unreviewed editor metadata: scripts/inventory/weapon_rails.gd.uid
+Unreviewed editor metadata: scripts/ui/rail_controls.gd.uid
+Unreviewed editor metadata: scripts/world/badlands/street_frame.gd.uid
+Unreviewed editor metadata: scripts/world/bunker_finishes.gd.uid
+Unreviewed editor metadata: scripts/world/bunker_stalls.gd.uid
+Unreviewed editor metadata: scripts/world/environmental_loot.gd.uid
+Unreviewed editor metadata: scripts/world/map/property_fit.gd.uid
+Unreviewed editor metadata: scripts/world/terrain/cove_frontage.gd.uid
+Unreviewed editor metadata: scripts/world/whiteout/room_services.gd.uid
+Unreviewed editor metadata: scripts/world/whiteout/service_buildings.gd.uid
+Unreviewed editor metadata: scripts/world/whiteout/workshops.gd.uid
+Checking existing recorded files only. Full isolation requires a clean comparison.
+Camera pairs {'revised': 484, 'detail_after': 124, 'stock': 271, 'cloud': 96, 'profile_after': 12, 'uhd_after': 12}
+original median p95 8.354
+revised median p95 8.165
+profile_before median p95 5.569
+profile_after median p95 6.205
+uhd_before median p95 8.861
+uhd_after median p95 9.238
+Verified regional files and surveys against 0cb14b49406924258f1ffa4bea42949f06176552
+
+trail
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEPLOYMENT stage 0.3 registries 1078 nav 62990
+PAN channel wet 118 dry 323
+PAN quarry wet 48 dry 393
+PAN canyon wet 3 dry 438
+PAN fuel wet 6 dry 435
+PAN ellisside wet 14 dry 427
+PAN mercy wet 6 dry 435
+PAN plateau wet 5 dry 436
+PAN freight wet 27 dry 414
+LINE posts 39 minimum midspan clearance 8.98844623565674
+PASSAGE window sampled 184 roof (176.0, 39.41552, 264.0)
+PASSAGE cut sampled 105 roof (1232.0, 49.53448, 1304.0)
+WALK window leg 0 distance 368.0 arrival (189.2417, 25.18611, 265.0507)
+WALK window leg 1 distance 367.9 arrival (-139.965, 12.36277, 379.9638)
+WALK cut leg 0 distance 210.7 arrival (1233.887, 42.98058, 1270.673)
+WALK cut leg 1 distance 210.6 arrival (1139.029, 29.3772, 1424.99)
+WASH 971 checks, 0 failures
+
+walk
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+80 checks, 0 failures
+
+coop_water
+
+{"bytes": [15375, 86175, 30620, 0], "count": 2, "host": true, "ms": 48381, "passed": true, "received": 93397}
+{"bytes": [2612, 90785, 0, 0], "count": 2, "host": false, "ms": 44159, "passed": true, "received": 132170}
+COOP_WASH 300 {"canyon":19857,"channel":10827,"ellisside":20695,"freight":7747,"fuel":26295,"mercy":38844,"plateau":167868,"quarry":21761}

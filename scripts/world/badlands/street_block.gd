@@ -1,5 +1,7 @@
 extends "res://scripts/world/badlands/street_frame.gd"
 
+const Cladding := preload("res://scripts/world/badlands/bend_cladding.gd")
+
 func build(plan: Dictionary) -> void:
 	begin(plan)
 	a = plan.w*.5
@@ -64,6 +66,9 @@ func build(plan: Dictionary) -> void:
 	# Keep lintels, door openings, roof geometry and the veranda from
 	# aircraft height. Fine ironwork and interior props have local ranges.
 	_surface(m,self,"Mesh",coat)
+	if not plinth.is_empty():
+		_surface(plinth,self,"Courses",coat)
+		DistanceFade.settle(get_node("Courses"),58.,8.)
 	m = MeshKit.new()
 	_joinery()
 	_services()
@@ -219,6 +224,12 @@ func _shell() -> void:
 		var point := Vector3(mid,y,part[1]) if along else Vector3(part[1],y,mid)
 		m.push_at(point,Vector3(0,0 if along else 90,0))
 		_wall(w,ht,t,side)
+		if side and facing in [Palette.LAP,Palette.BATTEN,Palette.SHEET]:
+			# The detail skin follows the exact cut list, including the bay
+			# returns. Keep the structural mesh and all surveyed solids intact.
+			plinth.push(m.xform)
+			Cladding.run(plinth,BLOCK,facing,part,belt)
+			plinth.pop()
 		if y==0.:
 			# Stop the protective lining at each actual jamb and sill.
 			if family=="hall" and not along and side:
@@ -240,6 +251,9 @@ func _shell() -> void:
 			m.box(corner,Vector3(s*(a+.02),h*.5,t*b),Vector3(.324,h,.366),.008)
 			m.box(CONCRETE,Vector3(s*(a+.109),belt*.5-.017,t*(b+.027)),Vector3(.229,belt+.034,.39),.004)
 			m.box(trim,Vector3(s*(a+.124),belt,t*(b+.042)),Vector3(.286,.074,.448),.004)
+			if facing in [Palette.LAP,Palette.BATTEN,Palette.SHEET]:
+				m.box(trim,Vector3(s*(a+.177),h*.5,t*(b+.091)),Vector3(.055,h,.221),.004)
+				m.box(trim,Vector3(s*(a+.067),h*.5,t*(b+.183)),Vector3(.175,h,.053),.004)
 		if large:
 			var count := ceili(b*.5)
 			for j in count+1:
@@ -457,10 +471,7 @@ func _services() -> void:
 	if home:
 		var pos := Vector3(a-.67,0,-b-1.08)
 		m.cyl(CONCRETE,pos+Vector3.DOWN*.481,.857,1.002,24)
-		m.cyl(GREEN,pos+Vector3.UP*.872,.734,1.731,28)
-		for i in 12:
-			m.cyl(GREEN,pos+Vector3.UP*(.114+.135*i),.746,.064,28)
-		m.cyl(IRON,pos+Vector3.UP*1.752,.471,.104,24)
+		_cistern(pos)
 		solid(pos+Vector3.UP*.842,Vector3(1.21,1.82,1.21))
 	else:
 		m.box(IRON,Vector3(1.43,2.437,b+.243),Vector3(.48,.126,.166),.014)

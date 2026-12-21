@@ -5,6 +5,15 @@ const Program := preload("res://scripts/world/whiteout/program.gd")
 const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
 const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
 const EXEMPLARS := ["D01","B1-07","B2-07","B3-06","B3-07"]
+# Working face on the return wall. Keep the painted aisle and all of the
+# original allocations and furnishing positions, including the cable drums.
+const HYDRONICS := {
+	"A00":{"Mechanical room":["heat_station",1]},
+	"B1-04":{"Filtration":["duplex_filter",-1],"Heat recovery":["heat_station",1]},
+	"B1-08":{"Water heaters":["heat_station",-1],"Heat distribution":["heat_station",-1],
+		"District header":["duplex_filter",1],"Pressure vessels":["duplex_filter",1]},
+	"H01":{"Tailrace":["duplex_filter",-1]},
+}
 const PASSES := {
 	"employee":["F01","F03","F05","G03","F06"],
 	"security":["E02","E03","E04","E05","B1-01"],
@@ -199,6 +208,11 @@ func _room(r: Array) -> void:
 	else:
 		var start := placed
 		_furnish(flip)
+		if HYDRONICS.has(_block.code) and HYDRONICS[_block.code].has(_title):
+			var kit: Array = HYDRONICS[_block.code][_title]
+			var added := _station(kit[0],2.04*kit[1],.87-_length*.5,0.)
+			if added==Transform3D.IDENTITY:
+				push_warning("Reserved service bay occupied at "+str(_block.code)+"/"+_title)
 		count += placed-start
 	if count>0:
 		rooms_fitted += 1
@@ -733,7 +747,7 @@ func _locate(kind: String, bounds: AABB, center: Vector3, yaw: float) -> Transfo
 	for rect: Rect2 in _fixed:
 		if rect.intersects(footprint):
 			return Transform3D.IDENTITY
-	if kind in ["wardrobe","bookshelf","dresser","shelf_metal","fridge","pantry_cabinet","vending"]:
+	if kind in ["wardrobe","bookshelf","dresser","shelf_metal","fridge","pantry_cabinet","vending","duplex_filter","heat_station"]:
 		for window: Rect2 in _windows:
 			if window.intersects(footprint):
 				return Transform3D.IDENTITY

@@ -31,6 +31,8 @@ func review() -> void:
 	Game.settings.merge(Graphics.PRESETS.Low if args.has("low") else Graphics.PRESETS.High,true)
 	if args.has("gi"):
 		Game.settings.sdfgi = 1
+	if args.has("peds"):
+		Game.settings.environment_detail = 2
 	if args.has("short_shadows"):
 		Game.settings.shadows = 0
 	Game.settings.merge({"post_fx":not args.has("no_fx"),"psx":false,"blocky_upscale":false,"upscaler":0,"grain":0.0,"dither":0.0,"scanlines":0.0,"sharpen":0.0},true)
@@ -81,7 +83,9 @@ func review() -> void:
 		save(folder,"deployment")
 	if args.has("live"):
 		await measure("deployment")
-		if args.has("school"):
+		if args.has("backcountry"):
+			await backcountry_walk(raid,folder)
+		elif args.has("school"):
 			await school_walk(raid,folder)
 		elif args.has("street_run"):
 			await street_run(raid,folder)
@@ -223,6 +227,25 @@ func review() -> void:
 				views.erase(label)
 	if args.has("survey"):
 		views = inspection.views(raid.zone,args)
+	if args.has("backcountry") and args.has("cove"):
+		# Ground-relative eye and target heights. Keep the same vectors across passes.
+		views = {
+			"creek_west":[-2728,1096,1.66,-2705,1096,0.89],
+			"creek_east":[-2695,1095,1.66,-2715,1096,1.16],
+			"creek_bank":[-2717,1087,1.66,-2711,1096,0.91],
+			"creek_guard":[-2718,1096,1.94,-2715.3,1095.2,1.05],
+			"creek_aerial":[-2722,1076,21,-2712,1096,0.3],
+			"creek_ford":[-2684,853,1.66,-2684,835,0.41],
+			"headwater":[2336,2198,1.66,2346,2219,0.55],
+			"steps":[2340.5,2213,1.66,2349,2225,0.26],
+			"gorge":[2351,2219,1.66,2344,2215,0.24],
+			"ridge_trail":[1647,-2624,1.66,1633,-2608,0.56],
+			"lookout":[1634,-2609,1.66,1616,-2556,7],
+			"ridge_return":[1632,-2604,1.66,1636,-2616,0.8]}
+		if args.has("select"):
+			for key in views.keys():
+				if not args.has(key):
+					views.erase(key)
 	if args.has("school"):
 		if args.has("lead"):
 			# Approach from outside visual range, then cut to the bus apron.
@@ -286,6 +309,18 @@ func review() -> void:
 		var vehicle_timing: bool = args.has("vehicles") and key in ["van","lift","tractor","mill"]
 		var quick: bool = (args.has("cove") or args.has("survey")) and args.has("quick") and not vehicle_timing
 		await settle(60 if quick else (20 if not args.has("station") and key in ["verge","breach","office","understory"] else 190))
+		if args.has("backcountry"):
+			# Camera cuts cover kilometres. The low-poly remote tile may still
+			# cover this position even after foliage has finished streaming.
+			var remaining := 600
+			while remaining>0 and (terrain._task>=0 or terrain._ground_at.distance_to(Vector2(v[0],v[1]))>=24):
+				await settle(1)
+				remaining -= 1
+			if remaining==0:
+				push_error("Ground still streaming at "+key)
+				get_tree().quit(1)
+				return
+			await settle(3)
 		if vehicle_timing or key in ["road","forest","street","farm","store"] or (key == "office" and args.has("station")) or ((args.has("cove") or args.has("survey")) and not args.has("quick") and key != "overhead"):
 			await measure(key)
 		save(folder,key)
@@ -394,6 +429,39 @@ func street_run(raid: Raid,folder: String) -> void:
 	p.intent_override.move = Vector2.ZERO
 	await settle(20)
 	save(folder,"west_end")
+
+func backcountry_walk(raid: Raid,folder: String) -> void:
+	var p := raid.player
+	var terrain: DemTerrain = raid.zone.terrain
+	p.intent_override = DPMIntent.new()
+	for leg in [["bridge",Vector2(-2726,1096),Vector2.RIGHT],["ford",Vector2(-2684,855),Vector2.UP]]:
+		var start: Vector2 = leg[1]
+		var direction: Vector2 = leg[2]
+		var spawn := Vector3(start.x,terrain.height_at(start.x,start.y)+0.25,start.y)
+		terrain._ensure_solid(spawn,1,100)
+		p.position = spawn
+		p.velocity = Vector3.ZERO
+		p._yaw = atan2(-direction.x,-direction.y)
+		await settle(220)
+		save(folder,leg[0]+"_approach")
+		p.intent_override.move = Vector2(0,-1)
+		var halfway := false
+		var progress := 0.0
+		for block in 60:
+			await measure("%s_%02d" % [leg[0],block])
+			progress = (Vector2(p.position.x,p.position.z)-start).dot(direction)
+			print("WALK ",leg[0]," ",p.position," floor ",p.is_on_floor())
+			if progress>13 and not halfway:
+				halfway = true
+				save(folder,leg[0]+"_crossing")
+			if progress>29:
+				break
+		p.intent_override.move = Vector2.ZERO
+		await settle(65)
+		save(folder,leg[0]+"_arrival")
+		if progress<29 or not p.is_on_floor():
+			push_error("Incomplete traversal at "+leg[0])
+			return
 
 func valley_walk(raid: Raid,folder: String) -> void:
 	var p := raid.player

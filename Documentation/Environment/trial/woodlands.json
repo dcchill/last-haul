@@ -1,0 +1,520 @@
+{
+	"active": true,
+	"buildings": {
+		"Backcountry/Creek Footbridge": {
+			"access": "sealed",
+			"at": "(-2711.0, 225.27, 1096.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_footbridge.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Creek Footbridge"
+		},
+		"Covered Market": {
+			"access": "landmark",
+			"at": "(3104.0, -576.0)",
+			"rooms": [],
+			"scene": "scripts/world/terrain/cove_plan.gd",
+			"sources": [],
+			"title": "Covered Market"
+		},
+		"HELIX • Station 07": {
+			"access": "landmark",
+			"at": "(-202.46, -2238.4)",
+			"rooms": [],
+			"scene": "scripts/world/terrain/cove_plan.gd",
+			"sources": [],
+			"title": "HELIX • Station 07"
+		},
+		"Settlements/Barber": {
+			"access": "sealed",
+			"at": "(-2130.0, 221.9, 273.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Barber"
+		},
+		"Settlements/Burned Homestead": {
+			"access": "ruin",
+			"at": "(1752.0, 258.3, 820.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Burned Homestead"
+		},
+		"Settlements/Chapel": {
+			"access": "sealed",
+			"at": "(-2127.0, 221.88, 316.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Chapel"
+		},
+		"Settlements/Cove Diner": {
+			"access": "open",
+			"at": "(-2156.0, 221.79, 289.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 2,
+			"title": "Cove Diner"
+		},
+		"Settlements/Creek Cabin": {
+			"access": "sealed",
+			"at": "(-2744.0, 226.0, 1160.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Creek Cabin"
+		},
+		"Settlements/Equipment Shed": {
+			"access": "sealed",
+			"at": "(-305.0, 229.63, -244.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Equipment Shed"
+		},
+		"Settlements/Farmhouse": {
+			"access": "open",
+			"at": "(-331.0, 229.69, -250.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 7,
+			"title": "Farmhouse"
+		},
+		"Settlements/Forestry Shack": {
+			"access": "sealed",
+			"at": "(2452.0, 552.35, 1956.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Forestry Shack"
+		},
+		"Settlements/General Store": {
+			"access": "open",
+			"at": "(-2156.0, 221.9, 265.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 7,
+			"title": "General Store"
+		},
+		"Settlements/Hardware": {
+			"access": "sealed",
+			"at": "(-2157.0, 221.86, 302.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Hardware"
+		},
+		"Settlements/Hay Barn": {
+			"access": "open",
+			"at": "(-318.0, 229.94, -279.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 1,
+			"title": "Hay Barn"
+		},
+		"Settlements/Henhouse": {
+			"access": "sealed",
+			"at": "(-307.0, 229.71, -260.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Henhouse"
+		},
+		"Settlements/Hollow Cabin": {
+			"access": "open",
+			"at": "(3318.0, 260.32, -656.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 1,
+			"title": "Hollow Cabin"
+		},
+		"Settlements/Hunting Shack": {
+			"access": "sealed",
+			"at": "(1760.0, 699.56, -2742.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Hunting Shack"
+		},
+		"Settlements/Meadow Cabin": {
+			"access": "open",
+			"at": "(-2696.0, 223.1, 628.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 1,
+			"title": "Meadow Cabin"
+		},
+		"Settlements/Mill House": {
+			"access": "sealed",
+			"at": "(-1896.0, 236.34, 1044.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Mill House"
+		},
+		"Settlements/Mountain Hotel": {
+			"access": "sealed",
+			"at": "(-2158.0, 221.85, 316.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Mountain Hotel"
+		},
+		"Settlements/Old Homestead": {
+			"access": "ruin",
+			"at": "(-1102.0, 246.47, -678.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Old Homestead"
+		},
+		"Settlements/Orchard House": {
+			"access": "sealed",
+			"at": "(640.0, 250.41, -908.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Orchard House"
+		},
+		"Settlements/Pharmacy": {
+			"access": "open",
+			"at": "(-2130.0, 221.95, 284.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 4,
+			"title": "Pharmacy"
+		},
+		"Settlements/Post Office": {
+			"access": "sealed",
+			"at": "(-2156.0, 221.84, 277.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Post Office"
+		},
+		"Settlements/Ridge Cabin": {
+			"access": "open",
+			"at": "(-2640.0, 383.06, -2102.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 1,
+			"title": "Ridge Cabin"
+		},
+		"Settlements/Roadside Garage": {
+			"access": "sealed",
+			"at": "(-358.0, 227.34, 738.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Roadside Garage"
+		},
+		"Settlements/Sheriff": {
+			"access": "sealed",
+			"at": "(-2130.0, 221.98, 262.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Sheriff"
+		},
+		"Settlements/Tenant House": {
+			"access": "sealed",
+			"at": "(4024.0, 278.28, -546.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Tenant House"
+		},
+		"Settlements/Valley Bank": {
+			"access": "sealed",
+			"at": "(-2130.0, 222.0, 297.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Valley Bank"
+		},
+		"Valley/Boarding House": {
+			"access": "sealed",
+			"at": "(3161.0, 257.0, -530.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Boarding House"
+		},
+		"Valley/Drying Yard": {
+			"access": "sealed",
+			"at": "(716.0, 230.52, 391.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_crossings.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Drying Yard"
+		},
+		"Valley/East Closure": {
+			"access": "sealed",
+			"at": "(5438.0, 347.01, -509.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_crossings.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "East Closure"
+		},
+		"Valley/Eidolon bunker": {
+			"access": "sealed",
+			"at": "(-2432.0, 242.74, -252.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_bunker.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Eidolon bunker"
+		},
+		"Valley/Hill Cottage": {
+			"access": "sealed",
+			"at": "(3136.0, 255.62, -642.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Hill Cottage"
+		},
+		"Valley/Industrial Sawmill": {
+			"access": "sealed",
+			"at": "(544.0, 229.2, 424.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_mill.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Industrial Sawmill"
+		},
+		"Valley/Joinery": {
+			"access": "sealed",
+			"at": "(3179.0, 259.34, -575.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Joinery"
+		},
+		"Valley/Mill Bridge": {
+			"access": "sealed",
+			"at": "(644.0, 230.82, 412.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_crossings.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Mill Bridge"
+		},
+		"Valley/Motor Service": {
+			"access": "sealed",
+			"at": "(3144.0, 256.32, -576.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_town.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Motor Service"
+		},
+		"Valley/North Closure": {
+			"access": "sealed",
+			"at": "(-153.0, 500.13, -3165.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_crossings.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "North Closure"
+		},
+		"Valley/Orchard Cottage": {
+			"access": "open",
+			"at": "(3125.0, 256.82, -537.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 1,
+			"title": "Orchard Cottage"
+		},
+		"Valley/Parsonage": {
+			"access": "sealed",
+			"at": "(3083.0, 255.78, -536.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Parsonage"
+		},
+		"Valley/Potter House": {
+			"access": "open",
+			"at": "(3066.0, 254.88, -577.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 1,
+			"title": "Potter House"
+		},
+		"Valley/Pump House": {
+			"access": "sealed",
+			"at": "(3216.0, 260.26, -567.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Pump House"
+		},
+		"Valley/Quarantine Zone": {
+			"access": "sealed",
+			"at": "(2016.0, 241.1, 0.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_intake.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Quarantine Zone"
+		},
+		"Valley/Relay Station": {
+			"access": "sealed",
+			"at": "(-2124.0, 279.18, 2444.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_relay.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Relay Station"
+		},
+		"Valley/Riverside House": {
+			"access": "sealed",
+			"at": "(2943.0, 252.48, -525.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Riverside House"
+		},
+		"Valley/Small Town": {
+			"access": "sealed",
+			"at": "(3104.0, 255.62, -576.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_town.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Small Town"
+		},
+		"Valley/Smokehouse": {
+			"access": "sealed",
+			"at": "(3056.0, 254.86, -584.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Smokehouse"
+		},
+		"Valley/South Closure": {
+			"access": "sealed",
+			"at": "(-2568.0, 269.73, 2798.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_crossings.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "South Closure"
+		},
+		"Valley/Tenant Cottage": {
+			"access": "sealed",
+			"at": "(2990.0, 253.24, -562.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/cove_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Tenant Cottage"
+		},
+		"Valley/Woodlands Elementary": {
+			"access": "sealed",
+			"at": "(3460.0, 262.86, -444.0)",
+			"detail": [],
+			"rooms": [],
+			"scene": "res://scripts/world/terrain/school/campus.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Woodlands Elementary"
+		}
+	},
+	"exits": 0,
+	"exterior": [],
+	"items": {},
+	"loose": 0,
+	"probes": 0,
+	"scene": "res://scenes/maps/woodlands/woodlands.tscn",
+	"searches": 0,
+	"seed": 1647517155,
+	"starts": 4
+}

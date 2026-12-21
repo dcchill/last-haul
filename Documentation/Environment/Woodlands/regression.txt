@@ -1,0 +1,27 @@
+compile, final
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+compiled 674 scripts, 0 failures
+
+woodlands_features, roads, day_cycle, field_os, map_availability before extended traversal
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+1886 checks, 0 failures
+WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for
+details).
+at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+at: clear (core/io/resource.cpp:822)
+
+woodlands_features, roads, day_cycle, field_os, map_availability with extended traversal
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+684 checks, 1 failures
+FAIL [test_map_availability.test_badlands_playable_survey] Badlands finishes
+staged deployment
+WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+at: clear (core/io/resource.cpp:822)
+
+distance_fade
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL [test_distance_fade.test_shared_meshes_are_left_alone] surface 0 fades
+22 checks, 1 failures

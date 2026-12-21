@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 13012
+OUTPUT (1280, 720) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1280, 720) 0
+MAX ms 4.429 over16.67 0
+BENCH creek_west fps 539.5 mean 1.85 p95 3.59 p99 3.92 cpu 0.59 gpu 1.50 calls 697 prim 1031356 video 553 tex 357
+SHOT creek_west (1280, 720) 0
+MAX ms 2.377 over16.67 0
+BENCH creek_bank fps 639.7 mean 1.56 p95 1.93 p99 2.06 cpu 0.57 gpu 1.30 calls 775 prim 1025938 video 553 tex 357
+SHOT creek_bank (1280, 720) 0
+MAX ms 24.344 over16.67 1
+BENCH headwater fps 373.9 mean 2.67 p95 4.13 p99 4.99 cpu 0.97 gpu 1.57 calls 1046 prim 1106434 video 549 tex 357
+SHOT headwater (1280, 720) 0
+MAX ms 2.649 over16.67 0
+BENCH steps fps 550.9 mean 1.82 p95 2.59 p99 2.65 cpu 0.63 gpu 1.57 calls 954 prim 986882 video 549 tex 357
+SHOT steps (1280, 720) 0
+MAX ms 3.298 over16.67 0
+BENCH gorge fps 459.4 mean 2.18 p95 2.77 p99 2.90 cpu 0.81 gpu 1.85 calls 1648 prim 1380282 video 549 tex 357
+SHOT gorge (1280, 720) 0
+MAX ms 2.815 over16.67 0
+BENCH ridge_trail fps 572.4 mean 1.75 p95 2.05 p99 2.81 cpu 0.74 gpu 1.18 calls 1170 prim 985534 video 551 tex 357
+SHOT ridge_trail (1280, 720) 0
+MAX ms 2.899 over16.67 0
+BENCH lookout fps 499.4 mean 2.00 p95 2.71 p99 2.84 cpu 0.86 gpu 1.13 calls 1345 prim 1142952 video 551 tex 357
+SHOT lookout (1280, 720) 0

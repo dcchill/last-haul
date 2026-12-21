@@ -75,6 +75,7 @@ for count in args.counts:
                              LH_COOP_RESTART="2", LH_COOP_ORIGINAL=str(proc.pid)))
             jobs[1] = (replacement, log)
         surfaces = []
+        washes = []
         for proc, log in jobs:
             code = proc.wait(timeout=500 if args.raid or args.light else 300)
             data = log.read_text(errors="replace")
@@ -83,8 +84,13 @@ for count in args.counts:
             if code or errors or len(rows) != 1 or not rows[0]["passed"]:
                 raise RuntimeError(data[:800] + data[-1600:])
             if args.badlands:
+                washes.extend(line for line in data.splitlines() if line.startswith("COOP_WASH "))
                 surfaces.extend(line.split()[1:3] for line in data.splitlines() if line.startswith("COOP_SURFACES "))
             print(json.dumps(rows[0]), flush=True)
+        if args.badlands:
+            if len(washes)!=2 or washes[0]!=washes[1]:
+                raise RuntimeError(f"Peers disagree on seasonal water levels {washes}")
+            print(washes[0], flush=True)
         if args.badlands and (len(surfaces)!=2 or surfaces[0]!=surfaces[1]):
             raise RuntimeError(f"Different installed surface inventories on the two peers {surfaces}")
     finally:

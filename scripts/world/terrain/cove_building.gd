@@ -2,7 +2,11 @@ extends Node3D
 ## One local frame per lot. The finished floor is y=0, w and d are half extents.
 const BOUNDS = preload("res://scripts/world/terrain/cove_bounds.gd")
 const FRONTAGE := preload("res://scripts/world/terrain/cove_frontage.gd")
+const Boards := preload("res://scripts/world/regional/boards.gd")
 const PALETTE := {
+	"lap_cream":["wood","a0927a"],"lap_red":["wood","8e3f2b"],
+	"lap_sage":["wood","617665"],"lap_aged":["wood","705848"],
+	"floor_oak":["wood","805f44"],
 	"farm_sage":["metal_painted","779073"],"farm_iron":["steel","514f49"],
 	"farm_rust":["rust","ae7958"],"farm_rubber":["rubber","3d3b36"],
 	"farm_tin":["stainless","99958b"],"farm_dust":["plastic","e6cea3"],
@@ -68,7 +72,8 @@ func construct(ground: DemTerrain, site: Array, finishes: Dictionary) -> void:
 		_ruins()
 	else:
 		box("stone",0,-1.07,0,w*2,1.9,d*2,true)
-		box("oak" if opened else "stone",0,-0.06,0,w*2,0.12,d*2,true)
+		var deck := "oak" if published_cabin() else "floor_oak"
+		box(deck if opened else "stone",0,-0.06,0,w*2,0.12,d*2,true)
 		if town and title != "Chapel":
 			_shop()
 		else:
@@ -167,7 +172,16 @@ func land(x: float,z: float) -> float:
 	var p := transform * Vector3(x,0,z)
 	return terrain.height_at(p.x,p.z)-position.y
 
+# The published PEDS pilot binds the original oak and sage batches by name
+# and vertex order. Its adapter supports StandardMaterial3D, not Boards.
+func published_cabin() -> bool:
+	return title=="Meadow Cabin"
+
 func finish(key: String) -> Material:
+	if not materials.has(key) and (key.begins_with("lap_") or key=="floor_oak"):
+		var floorboards := key=="floor_oak"
+		materials[key] = Boards.make(Boards.FLOOR if floorboards else Boards.COVE_LAP,
+			PALETTE[key][1],"b08963" if floorboards else "745237",true)
 	if not materials.has(key):
 		var family: String = PALETTE[key][0]
 		var path := "res://assets/terrain/cove/hay" if key=="hay" else "res://assets/materials/"+family+"/"+family
@@ -343,6 +357,7 @@ func _shop() -> void:
 	else:
 		box(wall,0,(h+2.5)/2,d-0.12,2*w,h-2.5,0.24,true)
 	_shop_sides(h)
+	shop.receiving(h)
 	shop.street(h)
 	box(trim,0,3.17,d+0.08,w*2-0.42,0.85,0.19)
 	for y in ([2.73,3.61] if hotel else [2.73,3.61,h+0.08]):
@@ -847,8 +862,8 @@ func _street() -> void:
 			var z := -4.0+floorf(j/2.0)*3
 			box("stone",x,land(x,z)+0.36,z,0.63,0.92,0.17,true,Basis(Vector3.BACK,j*0.037))
 	if title in ["Post Office","Pharmacy"]:
-		prop("+torn_refuse_sack",2.75,land(2.75,-d-0.73),-d-0.73,0,false)
-		prop("barrel",1.88,land(1.88,-d-0.57),-d-0.57)
+		prop("+torn_refuse_sack",-w+1.72,land(-w+1.72,-d-0.73),-d-0.73,0,false)
+		prop("barrel",-w+.79,land(-w+.79,-d-0.57),-d-0.57)
 
 # Farmyard in farmhouse coordinates. Local X follows the road south.
 func _farm() -> void:
@@ -959,8 +974,8 @@ func _pendant(x: float,ceiling: float,z: float,drop: float,task := false) -> voi
 	box("iron",x,y+0.111,z,0.088,0.087,0.091)
 	var light := OmniLight3D.new()
 	light.position = Vector3(x,y-0.24,z)
-	light.omni_range = 2.52 if task else (5.4 if barn else 3.9)
-	light.light_energy = .83 if task else (2.45 if barn else 1.25)
+	light.omni_range = 3.12 if task else (5.4 if barn else 4.48)
+	light.light_energy = 1.18 if task else (2.45 if barn else 1.72)
 	light.light_color = Color("ffcf98")
 	light.shadow_enabled = not task
 	light.distance_fade_enabled = true
@@ -1063,13 +1078,6 @@ func _barn_front() -> void:
 
 
 func _shop_sides(h: float) -> void:
-	# Service doors and gutters face the alleys, leaving the pavement free.
-	box("iron",w-1.49,1.15,-d-0.059,1.32,2.3,0.12)
-	box("rust",w-1.49,2.36,-d-0.26,1.61,0.085,0.63,false,Basis(Vector3.RIGHT,-0.12))
-	box("rust",w-1.93,1.04,-d-0.15,0.081,0.36,0.083)
-	for level in [0.31,1.94]:
-		box("zinc",w-0.882,level,-d-0.129,0.139,0.103,0.038)
-	box("iron",w-1.49,0.154,-d-0.136,1.263,0.243,0.031)
 	var pipe := CylinderMesh.new()
 	pipe.height = 1
 	pipe.rings = 0

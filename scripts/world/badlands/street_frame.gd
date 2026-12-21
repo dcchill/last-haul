@@ -353,14 +353,54 @@ func _court() -> void:
 		m.box(trim,line+Vector3(0,.094,.281),Vector3(width+.04,.21,.071),.004)
 		for j in 7:
 			m.box(OAK,line+Vector3((j-3)*(width-.29)/6,.088,-.86),Vector3(.071,.112,2.3),.003,turn)
-	# Connect the tank to a roof drain and an external draw-off tap.
-	var tank := Vector3(a-.67,1.797,-b-1.08)
-	var elbow := Vector3(tank.x,h-.074,-b-.32)
-	m.tube(GALV,elbow,elbow+Vector3(0,.21,.29),.051)
-	m.tube(GALV,elbow,Vector3(elbow.x,2.09,elbow.z),.051)
-	m.tube(GALV,Vector3(elbow.x,2.09,elbow.z),tank,.051)
-	m.tube(GALV,tank+Vector3(-.66,-1.244,0),tank+Vector3(-.951,-1.244,0),.024)
-	m.cyl(RED,tank+Vector3(-.822,-1.197,0),.067,.021,12)
+
+func _cistern(pos: Vector3) -> void:
+	# One spun shell with formed strengthening beads and a crowned lid.
+	# The pad, service side and nav cut stay on the original yard datum.
+	var shop := preload("res://scripts/world/badlands/domestic.gd").new()
+	shop.m = m
+	var enamel := GREEN if serial%3 else "pbr_metal_painted_beige@weathered"
+	var section := [Vector2(.684,.019),Vector2(.729,.059),Vector2(.729,.084)]
+	for i in 7:
+		var y := .133+.221*i
+		section.append_array([Vector2(.729,y),Vector2(.749,y+.016),
+			Vector2(.749,y+.041),Vector2(.729,y+.057)])
+	section.append_array([Vector2(.729,1.587),Vector2(.717,1.638),
+		Vector2(.643,1.686),Vector2(.319,1.753),Vector2(.282,1.761)])
+	m.push_at(pos)
+	shop._turned(enamel,Vector3.ZERO,section)
+	for y in [.063,1.607]:
+		shop._turned(GALV,Vector3.ZERO,[Vector2(.724,y-.019),Vector2(.741,y-.011),
+			Vector2(.741,y+.011),Vector2(.724,y+.019)])
+	m.cyl(IRON,Vector3(0,1.757,0),.302,.057,28)
+	m.cyl(GALV,Vector3(0,1.794,0),.317,.028,28)
+	# Screened inlet, offset rain head, flanged joints and strap.
+	var top := h-.08
+	shop._path(GALV,[Vector3(0,top+.17,1.074),Vector3(0,top+.11,.876),
+		Vector3(0,top,.789),Vector3(0,2.15,.789),Vector3(0,2.063,.711),
+		Vector3(0,1.991,.12),Vector3(0,1.925,0),Vector3(0,1.796,0)],.053)
+	for y in [1.848,2.201,top-.057]:
+		m.cyl(IRON,Vector3(0,y,0 if y<2. else .789),.067,.044,16)
+	m.box(GALV,Vector3(0,top-.057,.88),Vector3(.076,.04,.163),.004)
+	# A guarded level tube faces the yard. Brass unions sit against
+	# the shell and the fill marks are on the backing, behind the glass.
+	m.push_at(Vector3.ZERO,Vector3(0,34,0))
+	m.box(IRON,Vector3(0,.911,-.755),Vector3(.104,1.071,.023),.005)
+	for y in [.389,1.435]:
+		m.cyl(shop.BRASS,Vector3(0,y,-.749),.039,.122,14,Vector3.BACK)
+		m.cyl(GALV,Vector3(0,y,-.799),.03,.108,14)
+	m.cyl(GLASS,Vector3(0,.912,-.799),.021,1.023,16)
+	m.cyl(shop.TEAL,Vector3(0,.531,-.799),.016,.214,12)
+	for i in 19:
+		m.box(WHITE,Vector3(.032,.47+i*.049,-.769),Vector3(.032 if i%3==0 else .013,.006,.005))
+	m.pop()
+	m.cyl(shop.BRASS,Vector3(-.809,.524,0),.03,.225,16,Vector3.RIGHT)
+	m.cyl(IRON,Vector3(-.749,.524,0),.063,.037,16,Vector3.RIGHT)
+	m.cyl(shop.BRASS,Vector3(-.821,.552,0),.021,.093,12)
+	m.cyl(RED,Vector3(-.821,.608,0),.068,.021,16)
+	shop._path(shop.BRASS,[Vector3(-.91,.524,0),Vector3(-.96,.498,0),Vector3(-.964,.439,0)],.023)
+	m.cyl(GALV,Vector3(-.964,.442,0),.027,.019,16)
+	m.pop()
 
 func _receiving() -> void:
 	# A cantilevered service hood over the delivery landing. The anchors

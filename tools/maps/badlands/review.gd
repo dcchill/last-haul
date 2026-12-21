@@ -108,6 +108,8 @@ func _review() -> void:
 	raid = Raid.new()
 	raid.headless_test = not interactive and not args.has("live")
 	var cond := Raid.roll_conditions(1,[],"badlands")
+	if args.has("dry") or args.has("normal_stage"):
+		cond.seed = 4 if args.has("dry") else 1
 	cond.insertion = "ellis_apron"
 	if raid.headless_test:
 		cond.population = "none"
@@ -291,7 +293,7 @@ func _review() -> void:
 		raid.zone.grade.snap()
 		await _settle(5 if args.has("walk") or args.has("rooms") else 12)
 		var begin := Time.get_ticks_usec()
-		var frames := 4 if args.has("walk") or args.has("rooms") else (120 if args.has("profile") else 24)
+		var frames := 120 if args.has("profile") else (4 if args.has("walk") or args.has("rooms") else 24)
 		var times: Array[float] = []
 		var prev := begin
 		for frame in frames:
@@ -301,6 +303,7 @@ func _review() -> void:
 			prev = now
 		times.sort()
 		if args.has("profile"):
+			print("TEXTURE ",key," texture_bytes ",int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)))
 			print("PROFILE ",key," p95_ms %.2f p99_ms %.2f max_ms %.2f static_bytes %d vram_bytes %d" % [
 				times[ceili(.95*frames)-1], times[ceili(.99*frames)-1], times.back(),
 				Performance.get_monitor(Performance.MEMORY_STATIC),Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)])
