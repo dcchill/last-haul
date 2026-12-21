@@ -6,6 +6,23 @@ const Body := preload("res://scripts/ai/drifters/proxy.gd")
 const Habitat := preload("res://scripts/ai/drifters/habitat.gd")
 const Encounters := preload("res://scripts/ai/drifters/encounters.gd")
 const Routes := preload("res://scripts/ai/drifters/routes.gd")
+signal debug_horde_finished(placed: int, requested: int)
+
+class DebugSpawn:
+	var center: Vector3
+	var radius: float
+	var requested: int
+	var placed := 0
+	var misses := 0
+	var last_slot := -1
+	var jobs: PackedFloat32Array
+
+var _spawns: Array[DebugSpawn] = []
+var _spawn_frame := -1
+var _nearby := 0
+var _crowded := false
+var packed := false
+var _close_count := 0
 var raid: Raid
 var pop: Pop
 var habitat: Habitat
@@ -128,6 +145,7 @@ func begin(r: Raid) -> void:
 	assert(pop.conserved())
 
 func _exit_tree() -> void:
+	_spawns.clear()
 	Stimuli.unregister(self)
 	routes.stop()
 	for actor in pool+far_pool:
@@ -213,38 +231,68 @@ func at_marker(pos: Vector3) -> Infected:
 	pop.combat[best] = pop.now+2
 	return proxies[best] if proxies.has(best) else materialize(best)
 
-## Explicit developer cheat. Ordinary raid populations remain sealed.
-func spawn_debug_horde(count: int) -> int:
-	if not OS.is_debug_build() or count<1:
-		return 0
+## Capture the aim point now. The console may pause the raid until closed.
+func queue_debug_horde(count: int) -> bool:
+	if not OS.is_debug_build() or count<1 or not _started or not raid.started or raid.finished or not raid.player:
+		return false
 	var forward := -raid.player.camera.global_basis.z
 	forward.y = 0
-	forward = forward.normalized()
-	var center: Vector3 = raid.player.global_position + forward*30.0
-	var radius := maxf(6.0, sqrt(float(count))*1.5)
+	var job := DebugSpawn.new()
+	job.center = raid.player.global_position + forward.normalized()*30.0
+	job.requested = count
+	job.radius = maxf(6.0,sqrt(float(count))*1.5)
+	job.jobs = PackedFloat32Array(habitat.profile.jobs)
+	_spawns.append(job)
+	return true
+
+## One slice per rendered frame, even when physics is catching up. Charge
+## rejected candidates too. A blocked region must not hold up later requests.
+func _spawn_slice() -> void:
+	var frame := Engine.get_process_frames()
+	if _spawn_frame==frame:
+		return
+	_spawn_frame = frame
+	var job := _spawns[0]
+	var deadline := Time.get_ticks_usec()+1000
+	# Build the optional triangle index incrementally for large debug waves.
+	if not habitat.terrain and not pop.swarm and job.requested>=32 and not routes.surface_requested:
+		routes.surface_requested = true
+		routes.index_surface(pop,habitat)
+	var surface := pop.native_grid if routes.indexed and routes.iteration==NavigationServer3D.map_get_iteration_id(habitat.map) else null
+	var limit := job.placed+(1 if overloaded and not _crowded else int(cfg.promotions))
 	var horde: Pop.Horde
-	var placed := 0
-	pop.sealed = false
-	for attempt in count*20:
-		var point := habitat._place(pop.rng,center,radius)
-		if not point.is_finite():
-			continue
-		if not horde:
-			horde = pop.new_group()
-		pop.add(horde,point,pop.rng.rand_weighted(PackedFloat32Array(habitat.profile.jobs)))
-		placed += 1
-		if placed==count:
+	var fresh := false
+	for attempt in 8:
+		var point := habitat._place(pop.rng,job.center,job.radius,1,surface)
+		if point.is_finite():
+			if not horde:
+				# Live members can merge, split or die between slices.
+				if job.last_slot>=0:
+					horde = pop.groups.get(pop.group[job.last_slot])
+				if not horde:
+					horde = pop.new_group()
+					fresh = true
+				pop.sealed = false
+			job.last_slot = pop.add(horde,point,pop.rng.rand_weighted(job.jobs))
+			job.placed += 1
+			job.misses = 0
+		else:
+			job.misses += 1
+		if job.placed>=limit or job.placed==job.requested or job.misses>=120 or Time.get_ticks_usec()>=deadline:
 			break
-	pop.finish()
 	if horde:
-		habitat.migrate(horde,pop.rng)
-	assert(pop.conserved())
-	return placed
+		pop.finish_append(horde)
+		if fresh:
+			habitat.migrate(horde,pop.rng)
+	if job.placed==job.requested or job.misses>=120:
+		_spawns.pop_front()
+		debug_horde_finished.emit(job.placed,job.requested)
 
 func _refresh_lod(initial: bool) -> void:
 	var player := raid.player
 	var eye := player.global_position
-	var projected := eye + (player.shell().linear_velocity if player.seated() else player.velocity)*1.3
+	var seated := player.seated()
+	var projected := eye + (player.shell().linear_velocity if seated else player.velocity)*1.3
 	var other_regions: Array[Vector3] = []
 	if Coop.active():
 		for member in raid.squad():
@@ -260,6 +308,45 @@ func _refresh_lod(initial: bool) -> void:
 		_last_fov = cam.fov
 	var change_limit := 1 if overloaded else int(cfg.promotions)
 	var full := float(cfg.full)*(.72 if overloaded else 1.0)
+	# Count everyone inside the normal radius, including lightweight bodies.
+	# Otherwise the act of downshifting would immediately undo itself.
+	var pressure := _nearby
+	if not _spawns.is_empty():
+		var job := _spawns[0]
+		if eye.distance_to(job.center)<cfg.standard:
+			pressure += job.requested-job.placed
+	_crowded = pressure>=(56 if _crowded else 96)
+	_nearby = 0
+	var standard := float(cfg.standard)
+	var hysteresis := 9.0
+	var scoped := player.weapons!=null and player.weapons.scope_overlay()>0
+	var camera_eye := cam.global_position if cam else eye
+	if _crowded and cam and cam.fov>=50 and not scoped:
+		standard = minf(standard,clampf(26.0-(pressure-200)*.025,19.0,26.0))
+		hysteresis = 4.0
+	# A surround can put an entire wave inside the usual full radius.
+	# Keep the contact ring physical and the next ranks individually swept.
+	# Use last tick's geometric count so changing tiers cannot oscillate it.
+	if initial:
+		_close_count = 0
+		for slot in pop.pos.size():
+			if pop.group[slot] and pop.pos[slot].distance_squared_to(eye)<cfg.full*cfg.full:
+				_close_count += 1
+	packed = _close_count>=(40 if packed else 64)
+	pop.crowd_cells.clear()
+	var full_margin := 4.0
+	var immediate := 9.0
+	var close_prey := PackedVector3Array()
+	if packed:
+		full = 5.0 if seated else float(cfg.reach)+.72
+		full_margin = .30
+		standard = full+.85
+		hysteresis = .55
+		immediate = full
+		for actor in encounters.prey:
+			if actor is Scavenger and actor.global_position.distance_squared_to(eye)<484:
+				close_prey.append(actor.global_position)
+	_close_count = 0
 	var changes := 0
 	var order: Array = []
 	if pop.swarm and not _priority.is_empty() and not initial:
@@ -286,14 +373,27 @@ func _refresh_lod(initial: bool) -> void:
 		if not pop.group[i]:
 			continue
 		var p := pop.pos[i]
-		var dist := minf(p.distance_to(eye),p.distance_to(projected))
+		var dist := p.distance_to(eye)
 		for region in other_regions:
 			dist = minf(dist,p.distance_to(region))
+		if dist<cfg.full:
+			_close_count += 1
+		if not packed or seated:
+			dist = minf(dist,p.distance_to(projected))
+		if packed and dist<cfg.full:
+			var key := Pop.crowd_cell(p)
+			pop.crowd_cells[key] = int(pop.crowd_cells.get(key,0))+1
+			for point in close_prey:
+				if p.distance_squared_to(point)<6.0:
+					dist = 0.0
+					break
 		if pop.lod[i] and (not is_instance_valid(proxies.get(i)) or proxies[i].is_queued_for_deletion()):
 			proxies.erase(i)
 			vertical.erase(i)
 			encounters.cancel(i)
 			pop.lod[i] = 0
+		if dist<cfg.standard:
+			_nearby += 1
 		var prior := pop.lod[i]
 		# Interleave distant classification only. Recheck nearby, pending
 		# combat, rapid camera turns and zoom changes without this delay.
@@ -302,9 +402,12 @@ func _refresh_lod(initial: bool) -> void:
 			continue
 		var visible_now: bool = cam and cam.is_position_in_frustum(p+Vector3.UP)
 		var tier := Pop.Detail.ABSTRACT
-		if dist<full+(4 if prior==3 else 0) or (pop.combat[i]>pop.now and (dist<80 or prior>0)) or encounters.active.has(i) or encounters.grips.has(i):
+		if dist<full+(full_margin if prior==3 else 0) or (pop.combat[i]>pop.now and (dist<80 or prior>0)) or encounters.active.has(i) or encounters.grips.has(i):
 			tier = Pop.Detail.FULL
-		elif dist<cfg.standard+(9 if prior>=2 else 0) or (visible_now and cam.fov<35 and dist<180):
+		elif dist<standard+(hysteresis if prior>=2 else 0) or (visible_now and cam.fov<35 and dist<180):
+			tier = Pop.Detail.STANDARD
+		elif packed and visible_now and ((p+Vector3.UP*1.4).distance_squared_to(camera_eye)<2.25 or (scoped and dist<cfg.standard and _last_forward.dot((p+Vector3.UP-camera_eye).normalized())>.985)):
+			# A third-person camera can be closer than the watched player.
 			tier = Pop.Detail.STANDARD
 		elif dist<cfg.simple+(14 if prior else 0) or (visible_now and (prior or dist<cam.far)):
 			# Do not allocate through a mountain. Once in view keep the proxy
@@ -322,7 +425,10 @@ func _refresh_lod(initial: bool) -> void:
 		var far: bool = tier==1 and not pop.injury[i] and not pop.impacts.has(i) and pop.fallen[i]<=pop.now and pop.groups[pop.group[i]].mode!=Pop.Mode.DORMANT
 		var swap: bool = prior>0 and tier>0 and (proxies[i] is Distant)!=far
 		if tier!=prior or swap:
-			if (not prior or not tier or swap) and changes>=change_limit and not initial and dist>9:
+			# Cheap incoming proxies can use the normal promotion allowance
+			# even when the budget for constructing new skeletons is spent.
+			var limit := int(cfg.promotions) if far and not prior and _crowded else change_limit
+			if (not prior or not tier or swap) and changes>=limit and not initial and dist>immediate:
 				if pop.swarm:
 					_priority[i] = dist-(100000.0 if visible_now and not prior else 0.0)
 				tier = prior
@@ -433,6 +539,8 @@ func _physics_process(dt: float) -> void:
 		return
 	step = false
 	var start := Time.get_ticks_usec()
+	if not _spawns.is_empty():
+		_spawn_slice()
 	tick += 1
 	pop.now += dt
 	_mark = start
@@ -471,6 +579,8 @@ func _physics_process(dt: float) -> void:
 			if trace: _lap(7)
 			motion[tier] += 1
 			var period: float = periods[tier]
+			if packed and tier==Pop.Detail.SIMPLE and pop.pos[i].distance_squared_to(raid.player.global_position)<100:
+				period = .1
 			if tier==1 or tier==2:
 				# A swept interval must cover a whole number of steps or
 				# interpolation ends early and reduces walking speed.

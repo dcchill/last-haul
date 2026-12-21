@@ -33,6 +33,7 @@ var hits := 0
 var worker_us := 0
 var flow := {}
 var indexed := false
+var surface_requested := false
 var surface_us := 0
 var _regions: Array[RID] = []
 var _polygon := 0
@@ -139,6 +140,7 @@ func tick(p: Pop, h: Habitat, limit: int) -> void:
 		cache.clear()
 		if p.swarm:
 			p.swarm.invalidate(current)
+		if p.swarm or surface_requested:
 			index_surface(p,h)
 		if iteration:
 			for g: Pop.Horde in p.groups.values():

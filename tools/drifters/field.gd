@@ -288,17 +288,85 @@ func run() -> void:
 	m._corpses()
 	check(not m.proxies.has(remote) and not p.corpses.has(remote) and p.conserved(),"remote corpse expiry preserves accounting")
 	var original := p.id.size()
-	var added: int = m.spawn_debug_horde(5)
+	check(m.queue_debug_horde(5) and p.id.size()==original,"debug horde returns without synchronous placement")
+	for n in 120:
+		if m._spawns.is_empty():
+			break
+		m.step = true
+		await frames(1)
+	var added := p.id.size()-original
 	check(added==5 and p.id.size()==original+5 and p.sealed and p.conserved(),"debug horde adds five persistent identities")
 	if added==5:
 		await _check_pursuit(original)
 	print("END ",JSON.stringify(m.metrics()))
+	await _check_spawn_queue()
+	_check_surround()
+	m.queue_debug_horde(3)
 	raid.queue_free()
 	await frames(3)
 	check(Stimuli.listeners.is_empty(),"teardown")
 	Profile.delete_save()
 	print("FIELD failures ",failures)
 	get_tree().quit(1 if failures else 0)
+
+func _check_spawn_queue() -> void:
+	var reports := []
+	m.debug_horde_finished.connect(func(placed: int, requested: int): reports.append([placed,requested]))
+	var before := p.id.size()
+	check(not m.queue_debug_horde(0) and m._spawns.is_empty(),"invalid count leaves the queue empty")
+	m.queue_debug_horde(8)
+	# Force every candidate inside the minimum distance. The second job
+	# must still succeed at its own original aim point.
+	m._spawns.front().center = raid.player.global_position
+	m.queue_debug_horde(2)
+	var sealed := true
+	for n in 200:
+		if m._spawns.is_empty():
+			break
+		m.step = true
+		await frames(1)
+		sealed = sealed and p.sealed
+		if n==0:
+			check(reports.is_empty() and p.id.size()==before,"failed probes yield without empty groups")
+	check(reports==[[0,8],[2,2]] and p.id.size()==before+2,"blocked horde reports failure and releases the next request")
+	check(sealed and p.conserved(),"queued additions keep every completed tick sealed and conserved")
+
+func _check_surround() -> void:
+	var player := raid.player
+	var center := player.global_position
+	var slot := p.id.size()-1
+	var uid := p.id[slot]
+	for i in p.id.size():
+		if not p.group[i]:
+			continue
+		p.pos[i] = center+Vector3(i%11-5,.02,-5-i/11)
+		p.groups[p.group[i]].mode = Pop.Mode.PURSUE
+	p.reindex()
+	m.encounters.begin_frame()
+	m._refresh_lod(true)
+	check(m.packed and m.proxies[slot].hitboxes.size()==3,"surround keeps a damageable rear rank")
+	var count := 0
+	for i in p.id.size():
+		if p.group[i] and m.proxies.has(i) and m.proxies[i].uid==p.id[i]:
+			count += 1
+	check(count+p.dead==p.id.size(),"every survivor keeps its own live proxy in a surround")
+	# Exhaust the usual promotion budget ahead of this slot.
+	for i in range(slot-6,slot):
+		if p.group[i]:
+			p.pos[i] = center+Vector3(2.7,0,0)
+	p.pos[slot] = center+Vector3(0,0,-1.15)
+	p.attack_ready[slot] = 0
+	m._refresh_lod(false)
+	var body = m.proxies[slot]
+	check(p.lod[slot]==Pop.Detail.FULL and body.hitboxes.size()==7 and body.uid==uid,"contact promotes the same identity even under load")
+	if p.lod[slot]==Pop.Detail.FULL:
+		m.encounters.fight(slot,body)
+		if m.encounters.active.has(slot):
+			var attack: Dictionary = m.encounters.active[slot]
+			attack.at = p.now-attack.move.contact-.01
+			m.encounters.fight(slot,body)
+		check(m.encounters.active.has(slot) and m.encounters.active[slot].hit,"promoted attacker completes contact")
+	check(p.conserved(),"dense combat preserves population")
 
 func _check_sweep(i: int) -> void:
 	var body = m.proxies[i]
@@ -334,6 +402,14 @@ func _check_pursuit(front: int) -> void:
 		var n := i-front
 		p.pos[i] = goal+Vector3(-6 if n==0 else -9,.05,(n-2.5)*1.8 if n else 0.0)
 		p.heading[i] = PI*.5
+		# Staged spawns may already have a live body at the spawn point.
+		if m.proxies.has(i):
+			var body = m.proxies[i]
+			body.global_position = p.pos[i]
+			body.destination = p.pos[i]
+			body.remaining = 0.0
+			body._facing = p.heading[i]
+			body.reset_physics_interpolation()
 		start.append(p.pos[i].distance_to(goal))
 	p.reindex()
 	m._refresh_lod(true)

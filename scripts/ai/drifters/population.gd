@@ -86,6 +86,9 @@ var _serial := 0
 var _base := 0
 var _health := 0.0
 var sealed := false
+# Number of living neighbours per two-metre square around a dense fight.
+var crowd_cells := {}
+
 var merges := 0
 var splits := 0
 ## Burst chance and gap (seconds) while a horde is driven by aircraft noise. Set from tuning.
@@ -151,6 +154,14 @@ func add(g: Horde, point: Vector3, clothes: int) -> int:
 	heading.append(rng.randf_range(-PI,PI))
 	return i
 
+## The director calls spatial_tick immediately after a debug append.
+## Refresh only the affected summary here, leaving grid sync to that tick.
+func finish_append(g: Horde) -> void:
+	sealed = true
+	if swarm:
+		swarm.resize(pos.size())
+	_index_group(g)
+
 func finish() -> void:
 	sealed = true
 	if swarm:
@@ -189,6 +200,9 @@ func conserved() -> bool:
 		if not found.has(i) and (group[i] != 0 or hp[i] > 0):
 			return false
 	return found.size() + dead == id.size() and id.size() == slots.size()
+
+static func crowd_cell(point: Vector3) -> Vector3i:
+	return Vector3i(floori(point.x*.5),roundi(point.y*.5),floori(point.z*.5))
 
 static func cell(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x/CELL),floori(p.z/CELL))
@@ -456,6 +470,17 @@ func _separation(i: int) -> Vector3:
 
 func _direction(i: int, waypoint: Vector3, g: Horde) -> Vector3:
 	var cohesion := .7 if g.confidence==0 else .28
+	# The rear ranks yield when the space ahead fills. Scale only intent,
+	# leaving the full separation response to open gaps for the next row.
+	if not crowd_cells.is_empty():
+		var to_goal := waypoint-pos[i]
+		to_goal.y = 0
+		var ahead := pos[i]+to_goal.limit_length(.8)
+		var occupancy: int = crowd_cells.get(crowd_cell(ahead),0)
+		if occupancy>4:
+			var drive := maxf(.04,1.0-(occupancy-4)*.30)
+			waypoint = pos[i]+to_goal.limit_length(drive)
+			cohesion *= drive
 	var sway := sin(now*.93+float(variant[i]%1000))*.23
 	if swarm:
 		var seek := waypoint-pos[i]

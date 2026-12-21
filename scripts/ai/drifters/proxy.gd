@@ -183,6 +183,9 @@ func pose(p: Pop, dt: float, force := false) -> void:
 	var interval := .083 if tier==2 else .24
 	if tier==3:
 		interval = .0 if state==S.ATTACK or p.pos[slot].distance_squared_to(raid_ref.player.global_position)<25 else (.066 if manager.overloaded else .033)
+	if manager.packed and tier==Pop.Detail.FULL:
+		# Damage/contact timers still advance every physics tick.
+		interval = .033 if state==S.ATTACK or p.stun[slot]>p.now else .066
 	if not force and anim_time<interval:
 		return
 	var delta := anim_time

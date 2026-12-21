@@ -16,6 +16,7 @@ var requested := 0
 var rare := false
 var _check := PhysicsShapeQueryParameters3D.new()
 var _used := {}
+var _floor_ray := PhysicsRayQueryParameters3D.new()
 
 func _init(owner: Raid, settings: Dictionary) -> void:
 	raid = owner
@@ -26,6 +27,7 @@ func _init(owner: Raid, settings: Dictionary) -> void:
 	capsule.radius = .3
 	_check.shape = capsule
 	_check.collision_mask = 65
+	_floor_ray.collision_mask = 1
 	var zone := raid.zone
 	if zone is ZoneWoodlands:
 		terrain = zone.terrain
@@ -125,10 +127,20 @@ func populate(pop: Pop, scale_factor: float, override_count: int = 0) -> void:
 	if pop.id.size()!=requested:
 		push_error("Drifter habitat placed %d/%d (%d invalid regions)"%[pop.id.size(),requested,rejected])
 
-func _place(rng: RandomNumberGenerator, center: Vector3, radius: float) -> Vector3:
-	for attempt in 6:
+## A live debug spawn can use the same ground and navigation coverage
+## tests as a movement sweep. Retain the normal snap for edges and gaps.
+func _spawn_ground(p: Vector3, surface: RefCounted) -> Vector3:
+	_floor_ray.from = p+Vector3.UP*1.4
+	_floor_ray.to = p-Vector3.UP*1.4
+	var hit := raid.get_world_3d().direct_space_state.intersect_ray(_floor_ray)
+	if not hit.is_empty() and hit.normal.y>=.66 and surface.walkable(hit.position,.35):
+		return hit.position
+	return snap(p)
+
+func _place(rng: RandomNumberGenerator, center: Vector3, radius: float, attempts := 6, surface: RefCounted = null) -> Vector3:
+	for attempt in attempts:
 		var p := center + Vector3.RIGHT.rotated(Vector3.UP,rng.randf()*TAU)*sqrt(rng.randf())*radius
-		var q := snap(p)
+		var q := _spawn_ground(p,surface) if surface else snap(p)
 		if not q.is_finite() or (not terrain and (q.distance_squared_to(p)>3.24 or absf(q.y-center.y)>1.4)):
 			continue
 		if terrain and terrain.slope_at(q.x,q.z)>.72:

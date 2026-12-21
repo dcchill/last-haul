@@ -14,7 +14,7 @@ const USAGE := {
 	"helo": "helo redline [count] - pilot a Kestrel with Redline operators nearby",
 	"events": "events list | regions | start <id> [region] | status | inspect <id> | disable/enable <category> | tune <id> <weight> <cooldown> | seed <n> | stop <serial>",
 	"redline": "redline [count] | redline helo | redline both [count] - operators, a hovering Redline Kestrel, or both. 1-8 operators, default 2, first carries a Rook.",
-	"horde": "horde <count> - spawn Drifters ahead of the player (raid only)",
+	"horde": "horde <count> - queue Drifters ahead of the player (close console to resume)",
 	"godmode": "godmode [on|off] - take no damage (raid only)",
 	"noclip": "noclip [on|off] - fly through walls; jump rises, crouch sinks (raid only)",
 	"walkspeed": "walkspeed [m/s|reset] - set walk speed; other speeds scale with it (raid only)",
@@ -207,8 +207,15 @@ func _horde(args: PackedStringArray) -> String:
 	if not is_instance_valid(Game.raid) or not is_instance_valid(Game.raid.drifters):
 		return "Needs an active raid with Drifters."
 	var requested := int(args[0])
-	var placed: int = Game.raid.drifters.spawn_debug_horde(requested)
-	return "Spawned %d of %d Drifters." % [placed, requested]
+	var director = Game.raid.drifters
+	if not director.queue_debug_horde(requested):
+		return "Needs an active raid with Drifters."
+	if not director.debug_horde_finished.is_connected(_horde_finished):
+		director.debug_horde_finished.connect(_horde_finished)
+	return "Queued %d Drifters. Close the console to resume spawning." % requested
+
+func _horde_finished(placed: int, requested: int) -> void:
+	_print("Spawned %d of %d Drifters." % [placed, requested])
 
 ## The aircraft kept at home. Numbers are positions in `hangar list`.
 func _hangar(args: PackedStringArray) -> String:
