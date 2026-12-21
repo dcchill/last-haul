@@ -13,7 +13,7 @@ extends Node
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const Specs := preload("res://tools/maps/everglades/specs.gd")
 const Exteriors := preload("res://tools/maps/everglades/exterior_specs.gd")
-const Shells := preload("res://tools/maps/everglades/shells.gd")
+const Shells := preload("res://tools/maps/everglades/camp.gd")
 const OUT := Gen.ROOT + "exteriors/"
 
 func _ready() -> void:
@@ -42,21 +42,24 @@ func _build(key: String, check: bool) -> bool:
 	var saved := (load(scene_path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_DISABLED)
 	var problems := _compare(b.shell.boxes, saved)
 	saved.free()
+	b.root.free()
 	for w: String in b.warnings:
 		print("  ", w)
 	if not problems.is_empty():
 		push_error("%s: the saved collision differs from the generator's, nothing written" % key)
 		for p: String in problems.slice(0, 12):
 			print("  ", p)
+		b.kit = null
 		return false
 	if check:
+		b.kit = null
 		print("%s: collision matches" % key)
 		return true
-	b.root.free()
 	b.shell.bake(Gen.ROOT + "meshes/%s_mesh.res" % key, b.rename())
 	b.kit.save(OUT + key + ".tscn", OUT + "meshes/")
 	_attach(scene_path, OUT + key + ".tscn")
 	print("%s: shell %d triangles, %d near parts" % [key, _triangles(b.shell), b.kit.near.size()])
+	b.kit = null
 	return true
 
 func _triangles(shell: RefCounted) -> int:

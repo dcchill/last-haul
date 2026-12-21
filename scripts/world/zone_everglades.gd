@@ -114,6 +114,16 @@ func _enter_tree() -> void:
 		if patch.name.begins_with("ProtonScatter") and "dbg_disable_thread" in patch:
 			patch.dbg_disable_thread = true
 
+func container_at(parent: Node3D, kind: String, xf: Transform3D, label: String, table: String) -> LootContainer:
+	var box := super.container_at(parent,kind,xf,label,table)
+	# The host checks sight to the trigger centre. A closed cabinet's own
+	# solid door can be the first hit. Resolve only this fixture's solid to
+	# its existing trigger, leaving walls and neighbouring props opaque.
+	for child in box.get_parent().get_children():
+		if child is StaticBody3D and not child.has_meta("interactable"):
+			child.set_meta("interactable",box)
+	return box
+
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	name = "ZoneEverglades"
 	display_name = TITLE

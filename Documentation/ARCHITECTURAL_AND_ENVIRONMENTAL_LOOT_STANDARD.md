@@ -1,5 +1,7 @@
 # Architecture and environmental loot
 
+Use [`$last-haul-architecture`](../.agents/skills/last-haul-architecture/SKILL.md) throughout design, implementation and review. Consult the [regional patterns](../.agents/skills/last-haul-architecture/references/architecture-patterns.md), [loot integration](../.agents/skills/last-haul-architecture/references/loot-and-integration.md) and [visual and technical quality gate](../.agents/skills/last-haul-architecture/references/quality-gate.md) for each applicable batch.
+
 **Mandatory for every new or revised property.** Apply this standard to authored scenes, generation, imports, asset prompts, room and parcel layouts, debug templates and gameplay placement. Read the [art bible](ArtDirection/LAST_HAUL_ART_BIBLE.md), [geometry](ArtDirection/GEOMETRY_STANDARDS.md), [materials](ArtDirection/MATERIAL_STANDARDS.md), [Station 07 inspections](Woodlands/station07/README.md), [item wear comparisons](Loot/README.md) and [PEDS workflow](PEDS/README.md) before making assets. Preserve faction, recent abandonment, affordability and climate. Use [completed examples and checks](Architecture/README.md) to judge results in Godot.
 
 ## Before changing a building
@@ -25,6 +27,12 @@
 - Preserve FIELD OS, access credentials, discoveries, UID semantics and physical quest returns. Verify search time, noise, occlusion, reach in both camera modes, opening and revisiting, pickup, concurrent claims, disconnect/re-entry where supported and save after extraction. A new raid follows its own seed. Persistent bunker inventories and exploration scenes follow their existing policies.
 
 ## Acceptance
+
+For each distinct building, kit, significant variation or special site, compare its plan, section, elevations and nearest gameplay views to built references for the locality and period. Check where loads land, water runs, daylight enters and people or deliveries move. A plain volume needs a functional precedent. If the use disappears when lettering is hidden or a repeated hall has only acquired trim, reopen the design. Examine neighbors together. Differences in massing and room use must survive at approach distance.
+
+Keep an iteration record against stable keys with initial defects, scope, references, before and current views, rejected details, corrections, checks and remaining gaps. Render again after fixing the cause. Only extend a reviewed design to equivalent instances, inspect their actual lots and reassess exceptions independently. Use pending or blocked with a specific reason for missing evidence. A passing script, a score or a component count cannot overrule a failed visual, access or gameplay check.
+
+For a limited migration, record the protected locations, shared dependencies, scene and generator identities, and gameplay baselines first. Keep revisions local or versioned. Compare resources and live surveys afterwards. [Phase 2](Architecture/phase2/README.md) freezes Eidolon HQ, Shipping Terminal and Outbreak Perimeter for that migration. Eden in Blackwater is a different site. Review the current authorization on later tasks.
 
 Run the [reproduction procedures](Architecture/README.md), update the coverage ledger and add a failing regression example for new generator paths. Use `python tools/architecture/verify.py` from the repository root. Include new map folders, building scenes, generation paths and cases in the gate. A saved report alone cannot establish a new runtime pass.
 

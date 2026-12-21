@@ -192,6 +192,7 @@ def blocks(height,cut):
             cut.append(local(p,shp.box(*rect)))
         cut.extend(local(p,shp.Polygon(r)) for r in p["footprints"])
         cut.extend(local(p,rectangle(r)) for r in p["columns"])
+        cut.extend(local(p,rectangle(r)) for r in p["site_cuts"])
     print("Street buildings",len(units),"rooms",sum(len(p["rooms"]) for p in units.values()))
     return units
 

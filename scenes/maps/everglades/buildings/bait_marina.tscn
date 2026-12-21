@@ -1,22 +1,22 @@
-[gd_scene format=3 uid="uid://0tw8ooa4jchl"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://16jdgda3oupt" path="res://scripts/world/map/map_building.gd" id="1_qxj0t"]
-[ext_resource type="Script" uid="uid://cipqv4iyb4emp" path="res://scripts/world/map/map_sign.gd" id="2_seel5"]
-[ext_resource type="Script" uid="uid://cigj78xeuyggr" path="res://scripts/world/flicker.gd" id="3_tp88a"]
+[ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_qxj0t"]
+[ext_resource type="Script" path="res://scripts/world/map/map_sign.gd" id="2_seel5"]
+[ext_resource type="Script" path="res://scripts/world/flicker.gd" id="3_tp88a"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/meshes/bait_marina_mesh.res" id="4_fqrio"]
-[ext_resource type="Script" uid="uid://bc10yld0ssy4j" path="res://scripts/world/map/map_mesh.gd" id="5_es8ll"]
+[ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="5_es8ll"]
 [ext_resource type="ArrayOccluder3D" path="res://scenes/maps/everglades/meshes/bait_marina_occluder.res" id="6_gaygx"]
-[ext_resource type="Script" uid="uid://bfmm70kraoqs8" path="res://scripts/world/map/map_room.gd" id="7_o88oj"]
-[ext_resource type="Script" uid="uid://dmqpo2flau020" path="res://scripts/world/map/map_furniture.gd" id="8_lhcud"]
-[ext_resource type="Script" uid="uid://d3vwimf15b52x" path="res://scripts/world/map/map_container.gd" id="9_d5loh"]
-[ext_resource type="Script" uid="uid://c8co3r2hftneq" path="res://scripts/world/map/map_spawn.gd" id="10_gnsvt"]
-[ext_resource type="Script" uid="uid://clb8rd048y8cj" path="res://scripts/world/map/map_door.gd" id="11_pmfig"]
-[ext_resource type="Texture2D" uid="uid://c4bck7mjcxn65" path="res://assets/textures/decals/grime_patch.png" id="12_vmp1x"]
-[ext_resource type="Texture2D" uid="uid://dgttw646lmqms" path="res://assets/textures/decals/streaks.png" id="13_uuylp"]
-[ext_resource type="Texture2D" uid="uid://b6mnmumjth4qg" path="res://assets/textures/decals/drips.png" id="14_5aw3k"]
-[ext_resource type="Texture2D" uid="uid://dq3ja4oso5jih" path="res://assets/textures/decals/drips_b.png" id="15_luy7o"]
-[ext_resource type="Texture2D" uid="uid://c6kmxa0ufyl0y" path="res://assets/textures/decals/leak_stain.png" id="16_tfw6e"]
-[ext_resource type="Script" uid="uid://cnkl3ujn0ktjv" path="res://scripts/world/map/map_landmark.gd" id="17_wll5e"]
+[ext_resource type="Script" path="res://scripts/world/map/map_room.gd" id="7_o88oj"]
+[ext_resource type="Script" path="res://scripts/world/map/map_furniture.gd" id="8_lhcud"]
+[ext_resource type="Script" path="res://scripts/world/map/map_container.gd" id="9_d5loh"]
+[ext_resource type="Script" path="res://scripts/world/map/map_spawn.gd" id="10_gnsvt"]
+[ext_resource type="Script" path="res://scripts/world/map/map_door.gd" id="11_pmfig"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/grime_patch.png" id="12_vmp1x"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/streaks.png" id="13_uuylp"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/drips.png" id="14_5aw3k"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/drips_b.png" id="15_luy7o"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/leak_stain.png" id="16_tfw6e"]
+[ext_resource type="Script" path="res://scripts/world/map/map_landmark.gd" id="17_wll5e"]
 [ext_resource type="PackedScene" path="res://scenes/maps/everglades/exteriors/bait_marina.tscn" id="exterior"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jtdsc"]
@@ -329,7 +329,7 @@ size = Vector3(0.3, 1.33, 1.55)
 size = Vector3(0.3, 3.47, 2.825)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8o7kt"]
-size = Vector3(0.13, 2.52, 0.13)
+size = Vector3(6.17, 2.154, 2.26)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bnp54"]
 size = Vector3(0.13, 2.52, 0.13)
@@ -353,6 +353,9 @@ size = Vector3(0.13, 2.52, 0.13)
 size = Vector3(0.13, 2.52, 0.13)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nddq6"]
+size = Vector3(0.13, 2.52, 0.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_seel5"]
 size = Vector3(0.13, 2.52, 0.13)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pf701"]
@@ -462,6 +465,18 @@ size = Vector3(2.945, 0.05, 6.400828)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7aywm"]
 size = Vector3(2.945, 0.05, 6.400828)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tp88a"]
+size = Vector3(5.21, 0.085, 2.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fqrio"]
+size = Vector3(0.12, 2.7, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_es8ll"]
+size = Vector3(0.12, 2.7, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gaygx"]
+size = Vector3(6.85, 0.145, 2.85)
 
 [node name="Bait & Tackle Marina Store" type="Node3D" unique_id=2033343227]
 script = ExtResource("1_qxj0t")
@@ -985,40 +1000,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 1.715, 5.9375)
 shape = SubResource("BoxShape3D_prpy5")
 
 [node name="Box91" type="CollisionShape3D" parent="Body_plank" unique_id=934006714]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.36, 1.26, 10.110001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.62, 6.338, 0)
 shape = SubResource("BoxShape3D_8o7kt")
 
 [node name="Box92" type="CollisionShape3D" parent="Body_plank" unique_id=1130539569]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.072, 1.26, 10.110001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.36, 1.26, 10.110001)
 shape = SubResource("BoxShape3D_bnp54")
 
 [node name="Box93" type="CollisionShape3D" parent="Body_plank" unique_id=325294095]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.428, 1.26, 10.110001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.072, 1.26, 10.110001)
 shape = SubResource("BoxShape3D_marj7")
 
 [node name="Box94" type="CollisionShape3D" parent="Body_plank" unique_id=549062112]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.784, 1.26, 10.110001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.428, 1.26, 10.110001)
 shape = SubResource("BoxShape3D_qol2q")
 
 [node name="Box95" type="CollisionShape3D" parent="Body_plank" unique_id=624758071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.86, 1.26, 10.110001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.784, 1.26, 10.110001)
 shape = SubResource("BoxShape3D_nfxq5")
 
 [node name="Box96" type="CollisionShape3D" parent="Body_plank" unique_id=315932939]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.14, 1.26, -9.91)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.86, 1.26, 10.110001)
 shape = SubResource("BoxShape3D_jshn3")
 
 [node name="Box97" type="CollisionShape3D" parent="Body_plank" unique_id=2012079027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.695, 1.26, -9.91)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.14, 1.26, -9.91)
 shape = SubResource("BoxShape3D_i8jtk")
 
 [node name="Box98" type="CollisionShape3D" parent="Body_plank" unique_id=131798046]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 1.26, -9.91)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.695, 1.26, -9.91)
 shape = SubResource("BoxShape3D_h4kej")
 
 [node name="Box99" type="CollisionShape3D" parent="Body_plank" unique_id=1549335953]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.36, 1.26, -9.91)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 1.26, -9.91)
 shape = SubResource("BoxShape3D_nddq6")
+
+[node name="Box100" type="CollisionShape3D" parent="Body_plank" unique_id=2048919943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.36, 1.26, -9.91)
+shape = SubResource("BoxShape3D_seel5")
 
 [node name="Body_sheet" type="StaticBody3D" parent="." unique_id=1536683098]
 collision_mask = 0
@@ -1169,6 +1188,22 @@ shape = SubResource("BoxShape3D_fvh1q")
 [node name="Box35" type="CollisionShape3D" parent="Body_sheet" unique_id=1956080213]
 transform = Transform3D(1, 0, 0, 0, 0.9451902, -0.32652026, 0, 0.32652026, 0.9451902, -17.6125, 4.583, 2.025)
 shape = SubResource("BoxShape3D_7aywm")
+
+[node name="Box36" type="CollisionShape3D" parent="Body_sheet" unique_id=1689574735]
+transform = Transform3D(1, 0, 0, 0, 0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 10.7, 3.6200001, 8.87)
+shape = SubResource("BoxShape3D_tp88a")
+
+[node name="Box37" type="CollisionShape3D" parent="Body_sheet" unique_id=1422554139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.62, 2.19, 8.85)
+shape = SubResource("BoxShape3D_fqrio")
+
+[node name="Box38" type="CollisionShape3D" parent="Body_sheet" unique_id=1614277131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.78, 2.19, 8.85)
+shape = SubResource("BoxShape3D_es8ll")
+
+[node name="Box39" type="CollisionShape3D" parent="Body_sheet" unique_id=827006030]
+transform = Transform3D(1, 0, 0, 0, 0.9975641, -0.06975647, 0, 0.06975647, 0.9975641, 8.62, 7.521, 0)
+shape = SubResource("BoxShape3D_gaygx")
 
 [node name="Mesh" type="MeshInstance3D" parent="." unique_id=226595906]
 cast_shadow = 0
@@ -2197,4 +2232,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.06, 0)
 script = ExtResource("17_wll5e")
 id = "lm_bait_marina"
 
-[node name="Exterior" parent="." instance=ExtResource("exterior")]
+[node name="Exterior" type="Node3D" parent="." unique_id=1187206349 instance=ExtResource("exterior")]

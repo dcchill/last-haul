@@ -13,13 +13,16 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import phase2
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "Documentation/Architecture"
 STANDARD = "ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md"
 BEND = ROOT / "data/terrain/river_bend.json"
 CATALOG = json.loads((HERE/"catalog.json").read_text())
-STREET = ("family","site","stock","use","role","serial","w","d","ceiling","road","paths","walls","parts")
+STREET = ("family","site","stock","use","role","serial","w","d","ceiling","road","paths","walls","parts",
+          "columns","bays","site_cuts")
 COMMON = ("name","anchor","yaw","floor_y","rooms","furniture","containers")
 ROLES = {"provisions","health","utility","linen","personal","service","stock","issue","records","surface"}
 DOMESTIC = {"provisions","health","linen","personal","utility","surface"}
@@ -92,6 +95,18 @@ def validate_property(key,p,street=True):
         require({"Bedroom","Bathroom","Living kitchen"}<={r[0] for r in p["rooms"]},
                 f"{key} house has no private or wet service rooms")
     if street:
+        cuts=p["site_cuts"]
+        for x,z,w,d in cuts+p["columns"]:
+            require(all(math.isfinite(n) for n in (x,z,w,d)) and min(w,d)>0,
+                    f"{key} invalid support or forecourt obstacle")
+        require(len(set(map(tuple,cuts)))==len(cuts),f"{key} repeated site obstruction")
+        if p["family"]=="house":
+            require(len(cuts)>=dict(adobe=7,ranch=3,bungalow=1)[p["use"]],f"{key} unbaked site obstruction")
+        if p["use"]=="cafe":
+            require("Staff WC" in {r[0] for r in p["rooms"]},f"{key} missing staff room")
+            require(any(w[0]=="z" and w[5]==-1 and any(c<0 and lo>=2.54 and hi>lo for c,_,lo,hi,_ in w[6])
+                        for w in p["walls"]),f"{key} obstructed range hood")
+        require(len({bay["side"] for bay in p["bays"]})==len(p["bays"]),f"{key} duplicated projection")
         require(len(p["bays"])<=2 and len(p["rooms"])>len(p["bays"]),f"{key} unsupported wing")
         for bay in p["bays"]:
             require(any(abs(r[-2]-bay["z"])<.001 and r[-5]<bay["x"]<r[-3] for r in p["rooms"]),
@@ -141,11 +156,15 @@ def validate_bend(land):
 
 
 def checked_surveys(zone,land):
-    a,b = [read(OUT/stage/(zone+".json")) for stage in ("before","after")]
-    for field in ("scene","seed","active","starts","exits","items"):
-        require(a[field]==b[field],f"{zone} changed {field}")
-    require(a["buildings"].keys()==b["buildings"].keys(),f"{zone} missing building migration")
-    for report in (a,b):
+    a,previous,baseline,b = [read(OUT/stage/(zone+".json"))
+                             for stage in ("before","after","phase2/before","phase2/current")]
+    if zone in phase2.FROZEN:
+        require(baseline==b,f"{zone} protected survey changed")
+    require(baseline["exterior"]==b["exterior"],f"{zone} exterior stock changed")
+    for report in (a,previous,baseline,b):
+        for field in ("scene","seed","active","starts","exits","items"):
+            require(a[field]==report[field],f"{zone} changed {field}")
+        require(a["buildings"].keys()==report["buildings"].keys(),f"{zone} missing building migration")
         everything=report["exterior"]+[s for v in report["buildings"].values() for s in v["sources"]]
         require(items(everything)==Counter(report["items"]),f"{zone} unaccounted items")
         require(sum(s[0]=="surface" for s in everything)==report["loose"],f"{zone} invalid loose count")
@@ -153,6 +172,12 @@ def checked_surveys(zone,land):
     for name,r in b["buildings"].items():
         prior=a["buildings"][name]
         check = f"{zone} {name}"
+        start=baseline["buildings"][name]
+        for field in ("title","scene","access","at"):
+            require(start[field]==r[field],f"{check} changed {field}")
+        # A moved cabinet must keep the same table, contents, lock and order.
+        schedule=lambda v:[s[:2]+s[3:] for s in v["sources"]]
+        require(schedule(start)==schedule(r),f"{check} source schedule changed")
         require(r["title"] and r["scene"] and prior["at"]==r["at"],f"{check} missing identity")
         require(items(prior["sources"])==items(r["sources"]),f"{check} property allocation changed")
         locked=lambda v:[s[:5] for s in v["sources"] if len(s)==5 and s[4]]
@@ -215,7 +240,8 @@ def location(zone,name,r,land):
         if kind!="cove_building":
             return kind,"authored site",[title],"retained","Unique valley structure. Entrance and service limits follow its authored survey."
         if access=="open":
-            rooms = {"Farmhouse":["kitchen","parlor","stairs","bedroom","single room"],
+            rooms = {"Farmhouse":["kitchen","parlor","stairs","bedroom","single room","washroom","work porch","sleeping porch"],
+                     "Potter House":["pottery bench","sleeping alcove"],
                      "Hay Barn":["implements","livestock bays","hayloft"],"Cove Diner":["dining","cook line"],
                      "General Store":["customer floor","checkout"],"Pharmacy":["counter","shelves"]}.get(title,["one room dwelling"])
         return title,access,rooms,"refitted","Exploration only. "+("Indoor fittings reserved." if access=="open" else "No player interior.")
@@ -331,6 +357,7 @@ def ledgers(land):
         p=land["blocks"].get(key,land["buildings"].get(key))
         installed=[s["room"]+" / "+p["furniture"][s["index"]][0] for s in p.get("searches",[])]
         row.extend([original["containers"].get("stores","")," | ".join(installed)])
+    phase2.extend_coverage(rows,land)
     return {"coverage.csv":rows,"summary.csv":summary,"archetypes.csv":catalog,"structures.csv":extra}
 
 
@@ -375,6 +402,10 @@ def historical():
 
 
 def policies():
+    for name in ("AGENTS.md","Documentation/world-generation.md","Documentation/"+STANDARD):
+        source=(ROOT/name).read_text(encoding="utf8")
+        require("last-haul-architecture/SKILL.md" in source and "references/quality-gate.md" in source,
+                f"Missing architecture skill or quality gate in {name}")
     for source in (HERE/"instructions.txt").read_text().splitlines():
         path=ROOT/source
         body=path.read_text(encoding="utf-8")
@@ -382,9 +413,10 @@ def policies():
         require(any(STANDARD in link and (path.parent/link).resolve()==ROOT/"Documentation"/STANDARD for link in links),
                 f"{source} missing mandatory standard")
         for link in links:
-            if "Architecture/" in link:
+            if "Architecture/" in link or "last-haul-architecture/" in link:
                 require((path.parent/link.split("#")[0]).exists(),f"Broken {link} from {source}")
-    for path in (ROOT/"Documentation"/STANDARD,OUT/"README.md"):
+    for path in (ROOT/"Documentation"/STANDARD,OUT/"README.md",OUT/"phase2/README.md",
+                 *(OUT/"phase2").glob("*/README.md")):
         for link in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
             if not link.startswith(("https://","http://","#")):
                 require((path.parent/link.split("#")[0].replace("%20"," ")).exists(),f"Broken {link} from {path.name}")
@@ -429,6 +461,7 @@ def main():
     tables["scenes.csv"]=scene_ledger()
     tables["retired_owens.csv"]=historical()
     evidence()
+    phase2.evidence(args.write)
     for name,rows in tables.items():
         handle=io.StringIO()
         csv.writer(handle,lineterminator="\n").writerows(rows)

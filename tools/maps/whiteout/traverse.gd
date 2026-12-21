@@ -279,6 +279,7 @@ func _follow(targets: Array[Vector3], outdoor: bool) -> int:
 			else:
 				stuck += 1
 			if stuck>110 or player.dead:
+				print("DPM stop reason ", "dead" if player.dead else "blocked", " no progress ticks ",stuck)
 				push_error("DPM stopped at %s for %d / %d %s after %d ticks" % [p,idx,targets.size(),goal,steps])
 				player.intent_override.move = Vector2.ZERO
 				return 1
@@ -317,7 +318,7 @@ func haul(raid: Raid) -> int:
 	for c: LootContainer in raid.zone.containers:
 		if c.get_parent()!=shop or c.locked or c.grid.is_empty():
 			continue
-		print("SHOP ",c.label," ",c.global_position)
+		print("SHOP ",c.label," ",c.global_position," stacks ",c.grid.stacks().size()," searched ",c.searched)
 		for d in raid.zone.bulkheads:
 			if d.get_parent()!=shop or d.locked or not c.label.begins_with(d.label+" / "):
 				continue
@@ -336,7 +337,9 @@ func haul(raid: Raid) -> int:
 		door.interact(player)
 		for i in 55:
 			await tree.physics_frame
-	var inside: Vector3 = door.to_global(Vector3(door.width*.5,.08,door.inside*1.3))
+	# Walk beyond the swinging leaf before turning toward a side wall.
+	# Allow for the controller radius and its .47 m waypoint tolerance.
+	var inside: Vector3 = door.to_global(Vector3(door.width*.5,.08,door.inside*(door.width+.9)))
 	var target := loot.global_position
 	var search := target.move_toward(inside,.93)
 	if await _route(inside) or await _route(search):
@@ -348,12 +351,15 @@ func haul(raid: Raid) -> int:
 	if player.global_position.distance_to(target)>1.65:
 		push_error("Could not reach "+loot.label)
 		return 1
+	print("HAUL before player hold ",loot.grid.stacks().size()," searched ",loot.searched,
+		" director transfers ",raid.scav_director.stats.loot_moved if raid.scav_director else 0)
 	loot.on_hold_start(player)
 	for i in ceili(loot.get_interact_time(player)*60):
 		loot.on_hold_tick(player,1.0/60.0)
 		await tree.physics_frame
 	loot.interact(player)
 	var recovered := ""
+	print("HAUL reached ",loot.label," stacks remaining ",loot.grid.stacks().size()," searched ",loot.searched)
 	for stack: ItemStack in loot.grid.stacks():
 		if player.loadout.add_auto(stack):
 			loot.grid.remove(stack)

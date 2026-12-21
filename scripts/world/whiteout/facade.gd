@@ -28,7 +28,8 @@ func install(builder, name: String, half: Vector2, top: float) -> void:
 	d = half.y
 	var zone: Zone = k.host.get_parent()
 	powered = not sector in zone.conditions.facility.disabled
-	shell.box("concrete_white",Vector3(0,top+.07,0),Vector3(w*2+.38,.14,d*2+.38))
+	if code not in preload("res://scripts/world/whiteout/service_buildings.gd").SITES:
+		shell.box("concrete_white",Vector3(0,top+.07,0),Vector3(w*2+.38,.14,d*2+.38))
 	for sign_z in [-1,1]:
 		var angle := 0.0 if sign_z>0 else PI
 		_push(Vector3(0,0,sign_z*d),angle)

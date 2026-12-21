@@ -1,5 +1,7 @@
 # Architecture and environmental loot review
 
+The [Phase 2 review](phase2/README.md) tracks later work against the baseline below. The original gallery, measurements and results on this page describe the first pass.
+
 [Open the local comparison gallery](index.html) · [Mandatory standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) · [Coverage](coverage.csv) · [Run excerpts](checks.txt) · [Frame measurements](performance.csv)
 
 The gallery works from disk. Open `index.html` in a browser, choose a map and use the slider on paired views. Select either side to inspect its original capture. The 339 Godot images include 31 pairs. Original views are in [before](before), the corresponding cameras and regional inspections in [after](after). River Bend has a [daylight camera list](day/cameras.json) and smaller [sunset](evening/cameras.json) and [night](night/cameras.json) sets. The [bunker](bunker) has a fixed lighting scheme.

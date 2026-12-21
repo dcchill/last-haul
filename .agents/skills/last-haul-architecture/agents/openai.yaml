@@ -1,0 +1,14 @@
+interface:
+  display_name: Last Haul Architecture
+  short_description: Design and validate believable buildings and assets
+  default_prompt: Use $last-haul-architecture to create or overhaul buildings and
+    architectural assets for Last Haul.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -80,6 +80,18 @@ def home(d, a, b, cut, use, seed):
     place("nightstand", *relative(pose, -1.33, -.125 if pose[2] else .12))
 
 
+def dressing_corner(place, use, cut, b):
+    # Append beyond the foot of the bed after the existing fixture list.
+    # Storage and its opened model keep their deployed instance indices.
+    if use=="bungalow":
+        place("desk",cut-.91,-b+.54)
+        place("dining_chair",cut-.97,-b+1.27,171)
+    elif use=="ranch":
+        place("armchair",cut-.83,-b+.88,-28)
+    else:
+        place("bench",cut-1.12,-b+.56)
+
+
 MEDICAL = {"dental", "clinic", "ward", "lab"}
 BEDS = {"motel", "dorm", "cells"}
 
@@ -207,10 +219,17 @@ def suite(d, a, b, use, s, t, n, seed):
 def shop(place, a, b, use, seed):
     # The rear room has its own delivery door and an accessible work surface.
     food = use in ("cafe", "market")
-    place("shelf_metal", a-1.63, -2., 180)
-    place("boxes", a-1.19, -3.19)
+    if use=="cafe":
+        place("shelf_metal",2.63,-2.,180)
+        place("boxes",-1.63,-2.53)
+    else:
+        place("shelf_metal", a-1.63, -2., 180)
+        place("boxes", a-1.19, -3.19)
     place("fridge" if food else "filing_cabinet", -a+.71, -b+.682)
-    place("kitchen_counter" if food else "workbench", -a+2.43, -2.01, 180)
+    if use=="cafe":
+        place("kitchen_counter", -a+2.68, -b+.54)
+    else:
+        place("kitchen_counter" if food else "workbench", -a+2.43, -2.01, 180)
     place("stove" if food else "tool_chest", -a+.83, -3.151 if food else -2.39, 90)
     place("pallet" if use in ("parts","market","tire") else "camp_table", 2.43, -b+.92)
     # Till faces the street. Keep a staff lane between till and partition.
@@ -233,9 +252,14 @@ def shop(place, a, b, use, seed):
     elif use=="cafe":
         for x in [-3.21,3.62]:
             place("dining_table",x,2.97,90 if seed%2 else 0)
-        place("dining_table",-3.21,.03)
+        # Three seats at the short-order pass. A bus aisle between them
+        # and the window tables connects the till to the pantry door.
+        for j in (-1,0,1):
+            place("dining_chair",-a+2.43+j*.72,-.62,180+j*(seed%4)*3)
+        place("bench", -a+.57,3.72,90)
+        place("bench", a-.57,3.42,-90)
         place("trash_can",-a+.63,1.93)
-        place("water_cooler",-a+.61,1.21)
+        place("water_cooler",-a+.61,-.88)
     elif use in ("office","post","barber"):
         if use=="barber":
             for x in [-4.72,-2.61]:
@@ -515,7 +539,7 @@ def history(place, kind, use, a, b, seed, event):
             place("tool_trolley",-a+3.82,-b+2.96,9)
     elif kind=="trade":
         if use in ("cafe","market"):
-            place("food_box" if event%2 else "food_cooler", a-1.18,-b+.71,event*7)
+            place("food_box" if event%2 else "food_cooler", -1.36 if use=="cafe" else a-1.18,-b+.71,event*7)
         elif use=="laundry":
             place("laundry_basket",a-1.17,-b+.77,event*11)
         else:

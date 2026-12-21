@@ -18,6 +18,7 @@ const NOTICES := {
 var m := MeshKit.new()
 const Outfit := preload("res://scripts/world/whiteout/outfit.gd")
 const Aftermath := preload("res://scripts/world/whiteout/aftermath.gd")
+const RoomServices := preload("res://scripts/world/whiteout/room_services.gd")
 var aftermath: Aftermath
 var outfit: Outfit
 var details := MeshKit.new()
@@ -63,10 +64,32 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 			if kind=="writing" and outfit.powered:
 				_pool(xf*Vector3(-.139,.282,-.079),true,.93)
 			if kind=="wash_sink":
-				var rack := KitLib.instance("dish_rack",{"solid":false})
-				rack.transform = xf.translated_local(Vector3(.686,.928,0))
-				group.add_child(rack)
+				if block.code!="F06":
+					var rack := KitLib.instance("dish_rack",{"solid":false})
+					rack.transform = xf.translated_local(Vector3(.686,.928,0))
+					group.add_child(rack)
 				_task_strip(xf,Vector3(0,1.47,-.265),1.91)
+			if kind in ["laundry_pair","convector"]:
+				var dryer: bool = kind=="laundry_pair"
+				var p := Vector3(0,2.054 if dryer else 1.105,-.158 if dryer else -.074)
+				var top := Vector3(p.x,3.89,p.z)
+				m.push(xf)
+				m.tube("metal_galv",p,top,.127,-1,16)
+				for y in [p.y+.08,p.y+.35,3.02,3.62]:
+					m.cyl("steel_dark",Vector3(p.x,y,p.z),.142,.061,18)
+				if dryer:
+					for x in [-.31,.31]:
+						m.box("steel_dark",Vector3(x,2.16,.259),Vector3(.044,.23,.048))
+				m.pop()
+				if dryer:
+					_task_strip(xf,Vector3(0,2.25,.284),.771)
+			if kind=="folding_station":
+				m.push(xf)
+				for x in [-.71,.71]:
+					m.box("steel_dark",Vector3(x,1.423,-.358),Vector3(.047,.927,.047))
+					m.box("steel_dark",Vector3(x,1.867,-.109),Vector3(.047,.044,.531))
+				m.pop()
+				_task_strip(xf,Vector3(0,1.851,.16),1.68)
 			if kind in ["meal_counter","tray_counter"]:
 				_task_strip(xf,Vector3(0,1.382,-.061),1.64)
 			if kind=="shower_bay":
@@ -225,6 +248,14 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 	var wall_center := Vector3(0,1.74,-z+.15)
 	var backed := _backed(deck,xf*wall_center,axis,1.32)
 	outfit.treatment(role,r[0],width,depth,deck.h,backed)
+	if width>=7.68 and depth>=6.8 and (sector in ["B1","B2","B3"] or outfit.code in ["A00","A03","C00","C01","C02","D03","H01","H02"]):
+		RoomServices.new().fit(m,role,width,depth,deck.h,r[0])
+	if outfit.code in ["F06","C04"]:
+		_wet_room(half,z,outfit.code=="C04",r[0])
+	if outfit.code=="E02" and r[0]=="Response bays":
+		_hoses(z)
+	if outfit.code=="G02" and r[0]=="Service bay":
+		_bridge(half,z)
 	if outfit.code in ["F01","F02"] and role in ["twin","bedroom","suite","lounge"]:
 		for line in deck.walls:
 			if line[0]!=axis or line[4]<.27:
@@ -289,6 +320,74 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 				_bulletin(at)
 				break
 	m.pop()
+
+# Keep wet work behind a grated trench. Return water and extract air on
+# the wall side of the separate hanging rail, above the changing benches.
+func _wet_room(half: float,z: float,decon: bool,title: String) -> void:
+	var span := minf(half*.71,1.9)
+	var edge := z-.927
+	m.box("steel_dark",Vector3(0,.014,edge),Vector3(span*2,.012,.157))
+	for side in [-1,1]:
+		m.box("metal_galv",Vector3(0,.019,edge+side*.08),Vector3(span*2,.012,.021))
+	for i in int(span*25):
+		m.box("metal_galv",Vector3(-span+i*.08,.019,edge),Vector3(.039,.011,.15))
+	var duct := half-.65
+	var sealed := title in ["Soiled intake","Showers","Disposal"]
+	m.box("metal_galv",Vector3(duct,3.191,0),Vector3(.522,.419,2*z-.29),.023)
+	for j in 3:
+		var at := Vector3(duct,3.191,z*.67*(j-1))
+		m.box("steel_dark",at,Vector3(.551,.451,.074),.007)
+		m.box("steel_dark",at-Vector3.UP*.233,Vector3(.481,.036,.78))
+		for i in 9:
+			m.box("metal_grey",at+Vector3(0,-.256,(i-4)*.081),Vector3(.441,.026,.048))
+		for s in [-1,1]:
+			m.cyl("metal_galv",at+Vector3(.24*s,.35,0),.018,.581,8)
+	if sealed or decon:
+		for i in 2:
+			var at := Vector3(-duct,2.79+i*.194,0)
+			m.cyl("metal_galv",at,.068,z*2-.234,12,Vector3.BACK)
+			for s in [-1,1]:
+				var collar: Vector3 = at+Vector3.BACK*s*z*.63
+				m.cyl("metal_blue" if i else "paint_orange",collar,.082,.158,12,Vector3.BACK)
+				m.tube("steel_dark",collar,collar-Vector3.RIGHT*.565,.036)
+
+# Gas extraction pickup drums above the empty response bays. The hanging
+# nozzles stop above head height. No moving object is placed in the lane.
+func _hoses(z: float) -> void:
+	for x in [-3.505,-.365,2.775]:
+		var p := Vector3(x,4.51,-1.19)
+		m.box("steel_dark",Vector3(x,5.13,0),Vector3(.209,.32,2*z-.14))
+		for k in [-1,1]:
+			m.cyl("paint_orange",p+Vector3.RIGHT*.348*k,.51,.069,24,Vector3.RIGHT)
+			m.box("steel_dark",p+Vector3(.39*k,.41,0),Vector3(.08,.81,.089))
+			m.cyl("metal_galv",p+Vector3.RIGHT*.427*k,.089,.09,14,Vector3.RIGHT)
+			for j in 5:
+				m.box("road_line",Vector3(x,.013,1.4*j-3.35)+Vector3.RIGHT*k*1.32,Vector3(.107,.015,.823))
+		for j in 5:
+			m.cyl("rubber",p+Vector3.RIGHT*(j-2)*.125,.432,.119,24,Vector3.RIGHT)
+		var top := p+Vector3.BACK*.346
+		m.tube("rubber",top,top-Vector3.UP*1.438,.129)
+		for i in 13:
+			m.cyl("steel_dark",top-Vector3.UP*i*.114,.137,.056,14)
+		m.tube("paint_orange",top-Vector3.UP*1.42,top-Vector3.UP*1.69,.135,.231,16)
+
+func _bridge(half: float,z: float) -> void:
+	for sign_x in [-1,1]:
+		var x: float = (half-.48)*sign_x
+		m.box("steel_dark",Vector3(x,4.66,0),Vector3(.256,.471,2*z-.16))
+		for i in 4:
+			var at := Vector3(x,4.37,(i-1.5)*(z-.69)*.64)
+			m.box("steel_dark",at,Vector3(.56,.216,.241))
+			m.tube("steel_dark",at,at+Vector3(.371*sign_x,-.621,0),.079)
+	for y in [3.936,4.35]:
+		m.box("paint_orange",Vector3(0,y,-1.53),Vector3(2*half-.24,.087,.463))
+	m.box("paint_orange",Vector3(0,4.139,-1.53),Vector3(2*half-.29,.407,.16))
+	m.box("steel_dark",Vector3(2.67,3.839,-1.53),Vector3(1.14,.443,.735),.048)
+	m.cyl("metal_galv",Vector3(2.67,3.531,-1.53),.226,.96,16,Vector3.RIGHT)
+	for i in [-1,1]:
+		var p := Vector3(2.67+.21*i,3.56,-1.53)
+		m.tube("rubber",p,p-Vector3.UP*.944,.032)
+	m.box("paint_orange",Vector3(2.67,2.672,-1.53),Vector3(.53,.29,.24),.06)
 
 func _backed(deck: Dictionary,p: Vector3,axis: int,clearance := .72) -> bool:
 	var center := p.x if axis==0 else p.z

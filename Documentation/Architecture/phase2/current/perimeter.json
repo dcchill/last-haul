@@ -1,0 +1,11684 @@
+{
+	"active": false,
+	"buildings": {
+		"Campus/Buildings/BreachRubble": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/breach_rubble.tscn",
+			"sources": [],
+			"supports": 0,
+			"title": "BreachRubble"
+		},
+		"Campus/Buildings/CampusWall": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/campus_wall.tscn",
+			"sources": [],
+			"supports": 0,
+			"title": "Campus Wall"
+		},
+		"Campus/Buildings/HospitalMain": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				0,
+				0,
+				13,
+				10
+			],
+			"rooms": [
+				"lobby",
+				"er",
+				"radiology",
+				"security",
+				"pharmacy",
+				"vault",
+				"icu",
+				"lab",
+				"lab",
+				"nurse"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/hospital_main.tscn",
+			"sources": [
+				[
+					"Trauma Cabinet",
+					"medical_cabinet",
+					"(-61.3, 0.0, -86.55)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-61.54, 0.0, -82.75999)",
+					[
+						[
+							"med_bandage",
+							3
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Imaging Supplies",
+					"medical_cabinet",
+					"(-61.3, 0.0, -87.46)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Armory Locker",
+					"weapon_crate",
+					"(-35.11, 0.0, -101.52)",
+					[
+						[
+							"ammo_45",
+							26
+						]
+					],
+					false
+				],
+				[
+					"Security Locker",
+					"locker",
+					"(-33.82, 0.0, -101.52)",
+					[
+						[
+							"cloth_rainshell",
+							1
+						],
+						[
+							"book_close_quarters_3",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Incident Files",
+					"office_desk",
+					"(-35.52, 0.0, -87.54)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(-24.53, 0.0, -77.83)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						],
+						[
+							"treat_suppressant",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(-24.53, 0.0, -75.87)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(-24.53, 0.0, -85.78)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Dispensary Cabinet",
+					"medical_cabinet",
+					"(-33.34, 0.0, -86.55)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Controlled Drugs",
+					"pharmacy_shelf",
+					"(-18.53, 0.0, -83.63)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Narcotics Safe",
+					"medical_cabinet",
+					"(-23.3, 0.0, -80.46)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Controlled Drugs",
+					"pharmacy_shelf",
+					"(-22.78, 0.0, -86.47)",
+					[
+						[
+							"treat_suppressant",
+							2
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"ICU Supply Cabinet",
+					"medical_cabinet",
+					"(-61.3, 4.0, -101.55)",
+					[
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-59.14, 4.0, -101.55)",
+					[
+						[
+							"med_bandage",
+							4
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lab Bench",
+					"lab_bench",
+					"(-59.75, 4.0, -86.27)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Reagent Cabinet",
+					"medical_cabinet",
+					"(-53.59, 4.0, -72.46)",
+					[
+						[
+							"book_medicine_2",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Lab Bench",
+					"lab_bench",
+					"(-34.55, 4.0, -101.27)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Reagent Cabinet",
+					"medical_cabinet",
+					"(-33.34, 4.0, -87.46)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Charts Cabinet",
+					"office_desk",
+					"(-18.54, 4.0, -84.36)",
+					[],
+					false
+				],
+				[
+					"Medication Cart",
+					"medical_cabinet",
+					"(-18.46, 4.0, -83.66)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Evac Supply Drop",
+					"survivor_stash",
+					"(-57.0, 8.0, -98.0)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"book_medicine_3",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"val_shard",
+					"(-35.67, 0.03, -63.67)",
+					1
+				],
+				[
+					"surface",
+					"ammo_9mm",
+					"(-19.6, 0.8, -94.45)",
+					22
+				],
+				[
+					"surface",
+					"val_antibiotics",
+					"(-21.0, 0.03, -83.35)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "MedTac Central — Main Block"
+		},
+		"Campus/Buildings/HospitalWing": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				3,
+				0,
+				95,
+				84
+			],
+			"rooms": [
+				"security",
+				"records",
+				"storage",
+				"restroom",
+				"break",
+				"dock",
+				"storage",
+				"cafeteria",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"restroom",
+				"storage",
+				"lab",
+				"",
+				"records",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"storage",
+				"ward",
+				"ward",
+				"nurse",
+				"restroom",
+				"ward",
+				"ward",
+				"icu",
+				"ward",
+				"storage",
+				"ward",
+				"ward",
+				"ward",
+				"restroom",
+				"nurse",
+				"storage",
+				"ward",
+				"",
+				"icu",
+				"ward",
+				"ward",
+				"biolab",
+				"biolab",
+				"restroom",
+				"cold",
+				"isolation",
+				"isolation",
+				"isolation",
+				"server",
+				"exec",
+				"exec_cell",
+				"exec_cell",
+				"exec",
+				"exec_cell",
+				"exec_cell",
+				"meeting",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"lab",
+				"restroom",
+				"lab",
+				"storage",
+				"supply",
+				"storage",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"records",
+				"biolab",
+				"exec",
+				"exec_cell",
+				"exec_cell",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/hospital_wing.tscn",
+			"sources": [
+				[
+					"Armory Locker",
+					"weapon_crate",
+					"(-104.92, 0.0, -127.16)",
+					[
+						[
+							"ammo_762x39_ap",
+							20
+						],
+						[
+							"ammo_12buck",
+							9
+						],
+						[
+							"ammo_556_nato",
+							48
+						]
+					],
+					false
+				],
+				[
+					"Security Locker",
+					"locker",
+					"(-104.92, 0.0, -125.87)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Incident Files",
+					"office_desk",
+					"(-95.84, 0.0, -127.56)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(-94.86, 0.0, -127.56)",
+					[],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(-94.86, 0.0, -127.07)",
+					[],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(-75.04, 0.0, -126.39)",
+					[
+						[
+							"salvage_heavy_duty_padlock",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Break Room Cupboards",
+					"house_kitchen",
+					"(-67.85, 0.0, -125.82)",
+					[],
+					false
+				],
+				[
+					"Delivery Crate",
+					"crate",
+					"(-59.31, 0.0, -121.39)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Cabinet",
+					"tool_cabinet",
+					"(-40.43, 0.0, -127.16)",
+					[
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(-34.42, 0.0, -127.57)",
+					[
+						[
+							"salvage_fuel_pump",
+							1
+						],
+						[
+							"mat_cement",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(-30.7, 0.0, -127.19)",
+					[
+						[
+							"ammo_45",
+							23
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Fridge",
+					"house_kitchen",
+					"(-23.91, 0.0, -127.47)",
+					[],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(-107.82, 0.0, -103.57)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(-103.92, 0.0, -103.57)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Restroom Cabinet",
+					"bathroom_cabinet",
+					"(-95.53, 0.0, -102.44)",
+					[],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(-91.16, 0.0, -102.43)",
+					[
+						[
+							"mat_scrap_metal",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(-82.7, 0.0, -108.31)",
+					[
+						[
+							"salvage_rubber_gasket",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lab Bench",
+					"lab_bench",
+					"(-81.32, 0.0, -111.6)",
+					[
+						[
+							"book_biology_2",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"eq_damaged_terminal",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Reagent Cabinet",
+					"medical_cabinet",
+					"(-62.41, 0.0, -110.39)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Supply Cart",
+					"medical_cabinet",
+					"(-58.35, 0.0, -110.71)",
+					[
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(-17.51, 0.0, -112.56)",
+					[],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(-17.51, 0.0, -112.07)",
+					[
+						[
+							"salvage_sata_cable",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(-7.43, 0.0, -102.48)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(15.04, 0.0, -102.43)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"maint_desiccant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(19.31, 0.0, -106.39)",
+					[
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-104.7, 4.0, -117.41)",
+					[
+						[
+							"case_improvised",
+							1
+						],
+						[
+							"salvage_sterile_gauze",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-92.7, 4.0, -117.41)",
+					[
+						[
+							"med_bandage",
+							4
+						]
+					],
+					false
+				],
+				[
+					"Charts Cabinet",
+					"office_desk",
+					"(-80.91, 4.0, -127.51)",
+					[],
+					false
+				],
+				[
+					"Medication Cart",
+					"medical_cabinet",
+					"(-80.95, 4.0, -126.55)",
+					[
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Restroom Cabinet",
+					"bathroom_cabinet",
+					"(-70.68, 4.0, -127.56)",
+					[],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-67.7, 4.0, -117.41)",
+					[
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-54.7, 4.0, -117.41)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"ICU Supply Cabinet",
+					"medical_cabinet",
+					"(-42.95, 4.0, -127.35)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-42.95, 4.0, -125.19)",
+					[
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-28.7, 4.0, -117.41)",
+					[
+						[
+							"treat_serum",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(-12.96, 4.0, -127.57)",
+					[
+						[
+							"salvage_epoxy_resin",
+							1
+						],
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(-10.05, 4.0, -126.39)",
+					[
+						[
+							"salvage_wood_screws",
+							1
+						],
+						[
+							"salvage_silicone_sealant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-8.7, 4.0, -117.41)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(3.3, 4.0, -117.41)",
+					[
+						[
+							"treat_suppressant",
+							2
+						],
+						[
+							"med_kit",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-109.35, 4.0, -112.6)",
+					[
+						[
+							"salvage_sterile_gauze",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Charts Cabinet",
+					"office_desk",
+					"(-91.56, 4.0, -102.49)",
+					[
+						[
+							"salvage_facility_blueprint",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medication Cart",
+					"medical_cabinet",
+					"(-90.86, 4.0, -102.41)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(-77.22, 4.0, -102.43)",
+					[
+						[
+							"book_maintenance_1",
+							1
+						],
+						[
+							"salvage_starter_motor",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(-74.7, 4.0, -108.31)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-70.68, 4.0, -112.6)",
+					[
+						[
+							"med_bandage",
+							3
+						],
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Supply Cart",
+					"medical_cabinet",
+					"(-58.35, 4.0, -110.71)",
+					[
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"ICU Supply Cabinet",
+					"medical_cabinet",
+					"(-17.59, 4.0, -112.35)",
+					[
+						[
+							"med_bandage",
+							4
+						],
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-17.59, 4.0, -110.19)",
+					[
+						[
+							"book_medicine_4",
+							1
+						],
+						[
+							"case_med",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(-0.9, 4.0, -112.6)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Medical Cabinet",
+					"medical_cabinet",
+					"(8.65, 4.0, -112.6)",
+					[
+						[
+							"treat_suppressant",
+							2
+						],
+						[
+							"salvage_stethoscope",
+							1
+						]
+					],
+					false
+				],
+				[
+					"BIO-DIV Bench",
+					"lab_bench",
+					"(-104.67, 8.0, -126.6)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"val_shard",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"BIO-DIV Bench",
+					"lab_bench",
+					"(-104.67, 8.0, -124.18)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"val_shard",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"BIO-DIV Bench",
+					"lab_bench",
+					"(-88.67, 8.0, -126.6)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"BIO-DIV Bench",
+					"lab_bench",
+					"(-88.67, 8.0, -124.18)",
+					[
+						[
+							"treat_catalyst",
+							1
+						],
+						[
+							"elec_board",
+							1
+						],
+						[
+							"eq_damaged_terminal",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Cold Storage Rack",
+					"lab_bench",
+					"(-67.18, 8.0, -127.52)",
+					[
+						[
+							"treat_catalyst",
+							1
+						],
+						[
+							"treat_serum",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Sample Rack",
+					"lab_bench",
+					"(-67.87, 8.0, -124.29)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(-39.67, 8.0, -126.33)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(-39.67, 8.0, -123.77)",
+					[
+						[
+							"salvage_wi_fi_module",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(-39.67, 8.0, -121.21)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"salvage_wi_fi_module",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(-31.03, 8.0, -126.33)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(-31.03, 8.0, -123.77)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(-31.03, 8.0, -121.21)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"salvage_diagnostic_connector",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(-27.17, 8.0, -126.43)",
+					[],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(-21.37, 8.0, -126.43)",
+					[],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(-23.78, 8.0, -125.51)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(-15.37, 8.0, -126.43)",
+					[],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(-17.78, 8.0, -125.51)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(-9.52, 8.0, -126.43)",
+					[],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(-11.93, 8.0, -125.51)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(13.63, 8.0, -126.43)",
+					[
+						[
+							"ammo_9mm",
+							17
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(12.22, 8.0, -124.35)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Lab Bench",
+					"lab_bench",
+					"(-98.68, 8.0, -111.6)",
+					[
+						[
+							"bio_samples",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Reagent Cabinet",
+					"medical_cabinet",
+					"(-109.35, 8.0, -102.41)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						],
+						[
+							"med_bandage",
+							4
+						]
+					],
+					false
+				],
+				[
+					"Restroom Cabinet",
+					"bathroom_cabinet",
+					"(-97.32999, 8.0, -102.44)",
+					[],
+					false
+				],
+				[
+					"Lab Bench",
+					"lab_bench",
+					"(-91.32, 8.0, -111.6)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_scanner",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Reagent Cabinet",
+					"medical_cabinet",
+					"(-78.41, 8.0, -110.39)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(-74.16, 8.0, -102.43)",
+					[
+						[
+							"maint_lube_general",
+							3
+						],
+						[
+							"salvage_fuel_pump",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(-70.7, 8.0, -106.37)",
+					[
+						[
+							"ammo_12buck",
+							6
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(-63.22, 8.0, -102.43)",
+					[
+						[
+							"mat_hardware",
+							6
+						],
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(-59.2, 8.0, -102.43)",
+					[
+						[
+							"mat_paint",
+							1
+						],
+						[
+							"salvage_windshield_wiper",
+							1
+						],
+						[
+							"mat_hardware",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(-36.37, 8.0, -103.57)",
+					[
+						[
+							"ammo_9mm",
+							16
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(-38.18, 8.0, -102.48)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(-33.51, 8.0, -112.56)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(-33.51, 8.0, -112.07)",
+					[],
+					false
+				],
+				[
+					"BIO-DIV Bench",
+					"lab_bench",
+					"(-17.32, 8.0, -111.6)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"BIO-DIV Bench",
+					"lab_bench",
+					"(-17.32, 8.0, -109.18)",
+					[
+						[
+							"treat_catalyst",
+							1
+						],
+						[
+							"salvage_micropipette",
+							1
+						],
+						[
+							"salvage_micropipette",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(-1.02, 8.0, -103.57)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(1.12, 8.0, -102.51)",
+					[
+						[
+							"ammo_9mm",
+							31
+						]
+					],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(2.37, 8.0, -102.51)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"ammo_9mm",
+							8
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(12.47, 8.0, -102.48)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(17.98, 8.0, -103.57)",
+					[],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(16.37, 8.0, -102.48)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Sniper's Nest Crate",
+					"weapon_crate",
+					"(-58.0, 12.0, -107.0)",
+					[
+						[
+							"rifle_m16_service",
+							1
+						],
+						[
+							"part_flip_sights",
+							1
+						],
+						[
+							"ammo_45",
+							41
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"ind_fuse",
+					"(-35.0, 0.03, -122.65)",
+					1
+				],
+				[
+					"surface",
+					"med_kit",
+					"(-99.35, 4.03, -122.65)",
+					1
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(-87.35, 4.03, -122.65)",
+					1
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(-61.85, 4.03, -122.65)",
+					1
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(-23.35, 4.03, -122.65)",
+					1
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(-71.6, 4.03, -112.11)",
+					1
+				],
+				[
+					"surface",
+					"salvage_antique_camera",
+					"(-21.37, 8.8, -126.43)",
+					1
+				],
+				[
+					"surface",
+					"val_watch",
+					"(-9.52, 8.8, -126.43)",
+					1
+				],
+				[
+					"surface",
+					"salvage_enterprise_nvme_drive",
+					"(6.03, 8.8, -126.43)",
+					1
+				],
+				[
+					"surface",
+					"salvage_cmos_battery",
+					"(-91.32, 8.99, -111.6)",
+					1
+				],
+				[
+					"surface",
+					"ammo_12buck",
+					"(-67.93999, 0.03, -115.8)",
+					10
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(-18.33, 4.03, -114.2)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "MedTac Central — North Wing"
+		},
+		"Campus/Buildings/SwitchgearHouse": {
+			"access": "built",
+			"at": "(92.0, 0.0, -18.0)",
+			"detail": [
+				1,
+				0,
+				1,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/switchgear_house.tscn",
+			"sources": [
+				[
+					"Electrician's Locker",
+					"tool_cabinet",
+					"(99.3, 0.0, -17.0)",
+					[
+						[
+							"salvage_phillips_screwdriver",
+							1
+						],
+						[
+							"salvage_hex_bolt_pack",
+							1
+						],
+						[
+							"salvage_metal_bracket",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "Switchgear House"
+		},
+		"City/Buildings/CityBlockA": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				3,
+				22,
+				170,
+				152
+			],
+			"rooms": [
+				"pharmacy_store",
+				"convenience",
+				"apt_lobby",
+				"diner",
+				"laundromat",
+				"storage",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"restroom",
+				"supply",
+				"break",
+				"storage",
+				"supply",
+				"storage",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"supply",
+				"storage",
+				"supply",
+				"storage",
+				"supply",
+				"storage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/city_block_a.tscn",
+			"sources": [
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(201.79, 0.0, 69.91)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_catalyst",
+							1
+						],
+						[
+							"salvage_disposable_syringe",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(205.08, 0.0, 69.91)",
+					[
+						[
+							"treat_suppressant",
+							2
+						],
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(208.36, 0.0, 69.91)",
+					[
+						[
+							"med_bandage",
+							4
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(211.64, 0.0, 69.91)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(214.92, 0.0, 69.91)",
+					[
+						[
+							"med_bandage",
+							4
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Pharmacy Shelf",
+					"pharmacy_shelf",
+					"(218.21, 0.0, 69.91)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Back Counter",
+					"pharmacy_shelf",
+					"(203.2, 0.0, 73.1)",
+					[
+						[
+							"treat_suppressant",
+							2
+						],
+						[
+							"salvage_disposable_syringe",
+							1
+						],
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(224.58, 0.0, 67.49)",
+					[
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(227.52, 0.0, 69.91)",
+					[
+						[
+							"food_ration",
+							1
+						],
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(233.42, 0.0, 67.49)",
+					[],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(236.38, 0.0, 69.91)",
+					[],
+					false
+				],
+				[
+					"Mail Lockers",
+					"loose_valuable",
+					"(238.43, 0.0, 62.84)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Diner Fridge",
+					"house_kitchen",
+					"(257.3, 0.0, 72.97)",
+					[],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(219.96, 0.0, 81.18999)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(221.22, 0.0, 87.52)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(229.02, 0.0, 87.52)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(241.74, 0.0, 87.57)",
+					[
+						[
+							"mat_hardware",
+							5
+						],
+						[
+							"salvage_headlight_bulb",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(241.96, 0.0, 81.18999)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"mat_lumber",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(267.95, 0.0, 81.18999)",
+					[
+						[
+							"salvage_silicone_sealant",
+							1
+						],
+						[
+							"ammo_12buck",
+							7
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(273.83, 0.0, 87.57)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"salvage_coil_spring",
+							1
+						],
+						[
+							"maint_lube_general",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(279.95, 0.0, 79.25)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(283.49, 0.0, 87.57)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(294.75, 0.0, 81.18999)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(207.91, 3.6, 71.12)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(206.14, 3.6, 65.16)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"ammo_45",
+							11
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(215.77, 3.6, 73.05)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(214.88, 3.6, 72.34)",
+					[
+						[
+							"ammo_12buck",
+							6
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(212.94, 7.2, 62.76)",
+					[
+						[
+							"cloth_gloves",
+							1
+						],
+						[
+							"cloth_beanie",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(222.27, 7.2, 73.05)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(229.41, 3.6, 71.12)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(230.18, 3.6, 71.29)",
+					[
+						[
+							"cloth_sunhat",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(227.64, 3.6, 65.16)",
+					[],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(230.98, 3.6, 65.15)",
+					[
+						[
+							"bag_hiker",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(237.91, 3.6, 72.68)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(236.68, 7.2, 71.29)",
+					[
+						[
+							"ammo_45",
+							12
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(240.05, 3.6, 72.14)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(234.44, 3.6, 62.76)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(243.77, 3.6, 73.05)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(248.31, 3.6, 71.12)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(252.77, 3.6, 73.05)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(258.98, 3.6, 65.15)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(264.38, 3.6, 72.34)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(268.04, 3.6, 62.76)",
+					[
+						[
+							"ammo_9mm",
+							15
+						],
+						[
+							"cloth_gloves",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(274.26, 3.6, 73.05)",
+					[
+						[
+							"drink_electrolyte",
+							1
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(273.38, 3.6, 72.34)",
+					[
+						[
+							"salvage_door_hinge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(278.91, 3.6, 71.12)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(277.46, 3.6, 62.44)",
+					[
+						[
+							"ammo_45",
+							15
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(280.48, 3.6, 65.18999)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(287.41, 3.6, 72.68)",
+					[
+						[
+							"treat_stabilizer",
+							1
+						],
+						[
+							"treat_stabilizer",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(288.28, 3.6, 71.03)",
+					[
+						[
+							"salvage_door_hinge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(294.04, 3.6, 73.05)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(299.56, 3.6, 65.16)",
+					[
+						[
+							"bag_sling",
+							1
+						],
+						[
+							"ammo_9mm",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(207.92, 3.6, 76.95)",
+					[
+						[
+							"ammo_12buck",
+							7
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(207.03, 3.6, 77.67)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(210.87, 3.6, 76.89)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(213.21, 3.6, 82.46)",
+					[
+						[
+							"book_close_quarters_2",
+							1
+						],
+						[
+							"cloth_fleece",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(216.92, 3.6, 76.95)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(216.03, 3.6, 77.67)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(222.33, 3.6, 77.89)",
+					[
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(222.31, 3.6, 82.46)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(226.47, 7.2, 76.89)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(230.9, 3.6, 77.86)",
+					[
+						[
+							"food_ration",
+							1
+						],
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(232.17, 3.6, 77.83)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(226.59, 3.6, 81.86)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(235.92, 3.6, 76.95)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(235.03, 3.6, 77.67)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(238.87, 3.6, 76.89)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(244.92, 3.6, 76.95)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(244.03, 3.6, 77.67)",
+					[
+						[
+							"salvage_steel_mesh",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(247.97, 3.6, 76.89)",
+					[],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(250.33, 3.6, 77.89)",
+					[
+						[
+							"mat_fabric",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(251.13, 3.6, 84.85)",
+					[
+						[
+							"cloth_beanie",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(257.42, 3.6, 76.95)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(256.53, 3.6, 77.67)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(260.37, 3.6, 76.89)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(254.59, 7.2, 81.86)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(260.19, 3.6, 84.86)",
+					[
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(266.42, 3.6, 76.95)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(265.53, 3.6, 77.67)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(269.29, 3.6, 84.86)",
+					[
+						[
+							"book_fieldcraft_5",
+							1
+						],
+						[
+							"cloth_gloves",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(275.97, 7.2, 76.89)",
+					[
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(281.67, 3.6, 77.83)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(286.19, 3.6, 76.95)",
+					[],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(291.63, 3.6, 77.89)",
+					[],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(293.8, 3.6, 87.62)",
+					[
+						[
+							"salvage_lighter",
+							1
+						],
+						[
+							"cloth_thermal",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(203.27, 7.2, 73.05)",
+					[
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(202.38, 7.2, 72.34)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(208.68, 7.2, 71.29)",
+					[
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(206.14, 7.2, 65.16)",
+					[
+						[
+							"cloth_fleece",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(209.48, 7.2, 65.15)",
+					[
+						[
+							"ammo_45",
+							16
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(218.55, 7.2, 72.14)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(217.28, 7.2, 71.03)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(221.38, 7.2, 72.34)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(226.81, 7.2, 71.12)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(231.27, 7.2, 73.05)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"salvage_duct_tape",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(230.38, 7.2, 72.34)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(235.91, 7.2, 71.12)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(243.77, 7.2, 73.05)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(242.88, 7.2, 72.34)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"salvage_steel_mesh",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(248.31, 7.2, 71.12)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(246.54, 7.2, 65.16)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(252.77, 7.2, 73.05)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(251.88, 7.2, 72.34)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(257.41, 7.2, 71.12)",
+					[
+						[
+							"med_bandage",
+							4
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(265.91, 7.2, 72.68)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(266.78, 7.2, 71.03)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(270.88, 7.2, 72.34)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(279.88, 7.2, 72.34)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(283.64, 7.2, 62.76)",
+					[
+						[
+							"ammo_9mm",
+							11
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(292.42, 7.2, 73.02)",
+					[
+						[
+							"salvage_duct_tape",
+							1
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(208.56, 7.2, 79.48)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(210.67, 7.2, 77.83)",
+					[
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(213.53, 7.2, 77.67)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(222.53, 7.2, 77.67)",
+					[
+						[
+							"ammo_12buck",
+							4
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(228.81, 7.2, 82.46)",
+					[
+						[
+							"cloth_gloves",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(232.27, 7.2, 84.29)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(235.92, 7.2, 76.95)",
+					[
+						[
+							"salvage_door_hinge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(235.03, 7.2, 77.67)",
+					[
+						[
+							"food_ration",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(238.87, 7.2, 76.89)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(239.01, 7.2, 87.56)",
+					[
+						[
+							"rig_chest",
+							1
+						],
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(244.92, 7.2, 76.95)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(244.03, 7.2, 77.67)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(247.97, 7.2, 76.89)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(251.13, 7.2, 84.85)",
+					[
+						[
+							"mat_fabric",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(258.06, 7.2, 79.48)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_stabilizer",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(260.17, 7.2, 77.83)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(263.03, 7.2, 77.67)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(266.87, 7.2, 76.89)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(266.69, 7.2, 84.86)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(272.92, 7.2, 76.95)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(272.03, 7.2, 77.67)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(284.57, 7.2, 76.98)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(286.19, 7.2, 76.95)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(291.63, 7.2, 77.89)",
+					[
+						[
+							"ammo_9mm",
+							19
+						],
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(293.8, 7.2, 87.62)",
+					[
+						[
+							"salvage_camping_stove",
+							1
+						],
+						[
+							"rig_chest",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(202.98, 0.0, 84.38)",
+					[
+						[
+							"mat_cement",
+							1
+						],
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(202.98, 3.6, 84.38)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(203.41, 3.6, 87.25)",
+					[
+						[
+							"ammo_45",
+							16
+						],
+						[
+							"salvage_machine_lubricant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(202.98, 7.2, 84.38)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(203.41, 7.2, 87.25)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(299.47, 0.0, 84.79)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(296.21, 0.0, 87.25)",
+					[
+						[
+							"ammo_12buck",
+							6
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(299.47, 3.6, 84.79)",
+					[
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(296.21, 3.6, 87.25)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"mat_lumber",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(299.47, 7.2, 84.79)",
+					[
+						[
+							"mat_hardware",
+							7
+						],
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"salvage_valve_wheel",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"val_antibiotics",
+					"(213.54, 0.03, 82.68999)",
+					1
+				],
+				[
+					"surface",
+					"val_watch",
+					"(226.93, 0.8, 86.43)",
+					1
+				],
+				[
+					"surface",
+					"val_shard",
+					"(257.77, 7.23, 66.31)",
+					1
+				],
+				[
+					"surface",
+					"ind_cell",
+					"(218.14, 0.03, 75.8)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "City Block A"
+		},
+		"City/Buildings/CityBlockB": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				2,
+				14,
+				91,
+				77
+			],
+			"rooms": [
+				"pawn",
+				"convenience",
+				"apt_lobby",
+				"storage",
+				"restroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"bath",
+				"kitchenette",
+				"studio",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"laundry",
+				"hall",
+				"living",
+				"bedroom",
+				"kids",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom",
+				"hall",
+				"kitchen",
+				"bath",
+				"hall",
+				"living",
+				"bedroom"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/city_block_b.tscn",
+			"sources": [
+				[
+					"Jewelry Case",
+					"loose_valuable",
+					"(201.8, 0.0, 163.05)",
+					[
+						[
+							"val_shard",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Pawn Safe",
+					"gun_safe",
+					"(203.15, 0.0, 170.02)",
+					[
+						[
+							"ammo_12buck",
+							15
+						]
+					],
+					false
+				],
+				[
+					"Pawned Goods",
+					"crate",
+					"(204.72, 0.0, 169.87)",
+					[
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(218.58, 0.0, 164.99)",
+					[],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(221.52, 0.0, 167.41)",
+					[
+						[
+							"salvage_duct_tape",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(227.42, 0.0, 164.99)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Store Shelf",
+					"house_kitchen",
+					"(230.38, 0.0, 167.41)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Mail Lockers",
+					"loose_valuable",
+					"(232.43, 0.0, 160.84)",
+					[
+						[
+							"bio_samples",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(207.29, 0.0, 183.57)",
+					[
+						[
+							"mat_hardware",
+							5
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(215.96, 0.0, 180.13)",
+					[
+						[
+							"mat_panel",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Back Room Safe",
+					"gun_safe",
+					"(210.08, 0.0, 183.52)",
+					[
+						[
+							"ammo_45",
+							27
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(225.08, 0.0, 173.98)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(226.69, 0.0, 173.95)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(230.47, 0.0, 173.89)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(232.83, 0.0, 174.89)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(239.08, 0.0, 173.98)",
+					[
+						[
+							"ammo_12buck",
+							6
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(240.69, 0.0, 173.95)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(243.82, 0.0, 173.89)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(246.18, 0.0, 174.89)",
+					[
+						[
+							"ammo_45",
+							14
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(203.27, 3.6, 170.05)",
+					[],
+					false
+				],
+				[
+					"Coat Closet",
+					"house_bedroom",
+					"(208.68, 3.6, 168.29)",
+					[
+						[
+							"ammo_9mm",
+							13
+						],
+						[
+							"ammo_45",
+							13
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(214.88, 3.6, 169.34)",
+					[
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(220.31, 3.6, 168.12)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(222.27, 7.2, 170.05)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(224.77, 3.6, 170.05)",
+					[
+						[
+							"salvage_industrial_adhesive",
+							1
+						],
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(227.64, 3.6, 162.56)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"salvage_shipping_manifest",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(238.78, 3.6, 168.03)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(242.88, 3.6, 169.34)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(210.69, 3.6, 180.26)",
+					[
+						[
+							"salvage_lighter",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(214.42, 7.2, 173.95)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(219.97, 3.6, 173.89)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(219.79, 3.6, 181.26)",
+					[],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(223.5, 3.6, 183.62)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(226.47, 7.2, 173.89)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(230.06, 3.6, 176.48)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(235.03, 3.6, 174.67)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"ammo_12buck",
+							5
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(238.69, 3.6, 181.26)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(247.22, 3.6, 173.89)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(203.27, 7.2, 170.05)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(207.91, 7.2, 168.12)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(206.14, 7.2, 162.56)",
+					[
+						[
+							"mat_fabric",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(209.48, 7.2, 162.95)",
+					[
+						[
+							"ammo_9mm",
+							16
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(216.41, 7.2, 169.68)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(218.55, 7.2, 169.14)",
+					[
+						[
+							"drink_electrolyte",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(230.38, 7.2, 169.34)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(234.14, 7.2, 162.56)",
+					[],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(242.88, 7.2, 169.34)",
+					[
+						[
+							"food_canned",
+							1
+						],
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(248.81, 7.2, 168.12)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(208.56, 7.2, 176.48)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(209.4, 7.2, 174.87)",
+					[
+						[
+							"salvage_door_hinge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(213.53, 7.2, 174.67)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(217.19, 7.2, 180.26)",
+					[],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(230.0, 7.2, 183.62)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(235.92, 7.2, 173.95)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(238.69, 7.2, 181.26)",
+					[
+						[
+							"salvage_restricted_access_card",
+							1
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(245.63, 7.2, 173.98)",
+					[
+						[
+							"salvage_industrial_adhesive",
+							1
+						],
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(247.22, 7.2, 173.89)",
+					[
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(247.04, 7.2, 181.26)",
+					[
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(241.15, 0.03, 165.4)",
+					1
+				],
+				[
+					"surface",
+					"val_watch",
+					"(248.59, 7.23, 163.25)",
+					1
+				],
+				[
+					"surface",
+					"val_shard",
+					"(240.24, 7.23, 181.35)",
+					1
+				],
+				[
+					"surface",
+					"val_watch",
+					"(248.59, 7.23, 181.35)",
+					1
+				],
+				[
+					"surface",
+					"val_watch",
+					"(218.8, 0.03, 172.8)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "City Block B"
+		},
+		"City/Buildings/PoliceSubstation9": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				2,
+				9,
+				27,
+				20
+			],
+			"rooms": [
+				"police_front",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"cells",
+				"lockers",
+				"armory",
+				"restroom",
+				"exec",
+				"exec_cell",
+				"exec_cell",
+				"meeting",
+				"break",
+				"records",
+				"office",
+				"office_cell",
+				"office_cell",
+				"supply"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/police_substation_9.tscn",
+			"sources": [
+				[
+					"Duty Desk",
+					"office_desk",
+					"(284.9, 0.0, 169.97)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(288.78, 0.0, 161.57)",
+					[],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(293.23, 0.0, 161.57)",
+					[
+						[
+							"fot_positioning1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Break Room Cupboards",
+					"house_kitchen",
+					"(292.5, 3.6, 162.21)",
+					[
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(295.42, 0.0, 163.66)",
+					[],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(299.02, 0.0, 163.66)",
+					[],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(268.49, 3.6, 173.94)",
+					[],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(268.49, 3.6, 174.42)",
+					[],
+					false
+				],
+				[
+					"Officer Locker",
+					"locker",
+					"(285.57, 0.0, 174.34)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Officer Locker",
+					"locker",
+					"(285.57, 0.0, 175.63)",
+					[
+						[
+							"helmet_steel",
+							1
+						],
+						[
+							"ammo_9mm",
+							13
+						]
+					],
+					false
+				],
+				[
+					"Officer Locker",
+					"locker",
+					"(285.57, 0.0, 176.93)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Armory Locker",
+					"weapon_crate",
+					"(289.04, 0.0, 183.57)",
+					[
+						[
+							"ammo_762x39",
+							60
+						],
+						[
+							"ammo_762",
+							22
+						],
+						[
+							"ammo_762x39",
+							50
+						]
+					],
+					false
+				],
+				[
+					"Armory Locker",
+					"weapon_crate",
+					"(291.91, 0.0, 183.57)",
+					[
+						[
+							"ammo_12buck",
+							8
+						],
+						[
+							"ammo_556_nato_sp",
+							43
+						]
+					],
+					false
+				],
+				[
+					"Weapons Safe",
+					"gun_safe",
+					"(292.9, 0.0, 183.52)",
+					[
+						[
+							"ammo_762x39",
+							24
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(298.75, 3.6, 174.31)",
+					[
+						[
+							"salvage_rubber_gasket",
+							1
+						],
+						[
+							"salvage_aviation_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(268.57, 3.6, 163.46)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(276.83, 3.6, 161.57)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Rooftop Ammo Crate",
+					"weapon_crate",
+					"(279.0, 7.2, 164.0)",
+					[
+						[
+							"shotgun_farmhand",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(282.78, 3.6, 182.43)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"ammo_9mm",
+							11
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(287.63, 3.6, 182.43)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(285.82, 3.6, 183.52)",
+					[
+						[
+							"salvage_facility_blueprint",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"ind_cell",
+					"(288.78, 0.8, 161.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_radio",
+					"(293.23, 0.8, 161.57)",
+					1
+				],
+				[
+					"surface",
+					"ammo_762",
+					"(289.85, 0.03, 179.5)",
+					10
+				],
+				[
+					"surface",
+					"elec_scanner",
+					"(274.6, 3.63, 165.4)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(286.0, 3.63, 166.9)",
+					1
+				],
+				[
+					"surface",
+					"ammo_12slug",
+					"(287.71, 3.63, 172.8)",
+					6
+				],
+				[
+					"surface",
+					"food_canned",
+					"(297.96, 4.36, 165.42)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "Police Substation 9"
+		},
+		"Neighborhood/Buildings/1 Birch Ct": {
+			"access": "built",
+			"at": "(-309.0, 0.0, 172.0)",
+			"detail": [
+				2,
+				7,
+				8,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"den",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/1_birch_ct.tscn",
+			"sources": [
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-320.48, 0.0, 165.29)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-320.5, 2.8, 163.93)",
+					[
+						[
+							"ammo_12slug",
+							10
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-316.74, 0.0, 170.77)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-320.49, 2.8, 169.17)",
+					[
+						[
+							"cloth_vent_shirt",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-313.91, 2.8, 165.96)",
+					[],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-311.55, 2.8, 163.18)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "1 Birch Ct"
+		},
+		"Neighborhood/Buildings/1 Birch Ct/Porch": {
+			"access": "built",
+			"at": "(-309.0, 0.0, 172.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Porch"
+		},
+		"Neighborhood/Buildings/10 Birch Ct": {
+			"access": "built",
+			"at": "(-80.0, 0.0, 128.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/10_birch_ct.tscn",
+			"sources": [
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-75.54, 0.0, 129.49)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "10 Birch Ct"
+		},
+		"Neighborhood/Buildings/11 Birch Ct": {
+			"access": "built",
+			"at": "(-32.0, 0.0, 170.0)",
+			"detail": [
+				1,
+				8,
+				5,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"den",
+				"garage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/11_birch_ct.tscn",
+			"sources": [
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-40.71, 0.0, 160.52)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-36.66, 0.0, 168.51)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-42.5, 0.0, 166.43)",
+					[
+						[
+							"shotgun_farmhand",
+							1
+						],
+						[
+							"ammo_762x39_sp",
+							26
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Workbench",
+					"tool_cabinet",
+					"(-44.22, 0.0, 168.45)",
+					[
+						[
+							"mat_scrap_metal",
+							2
+						],
+						[
+							"mat_cement",
+							1
+						],
+						[
+							"maint_clean",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Tool Cabinet",
+					"tool_cabinet",
+					"(-45.88, 0.0, 168.55)",
+					[
+						[
+							"salvage_roller_bearing",
+							1
+						],
+						[
+							"maint_desiccant",
+							2
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "11 Birch Ct"
+		},
+		"Neighborhood/Buildings/12 Elm St": {
+			"access": "built",
+			"at": "(-320.0, 0.0, 76.0)",
+			"detail": [
+				1,
+				8,
+				5,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"den",
+				"garage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/12_elm_st.tscn",
+			"sources": [
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-318.77, 0.0, 76.50999)",
+					[
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-315.34, 0.0, 77.49)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"med_kit",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-309.5, 0.0, 79.57)",
+					[
+						[
+							"ammo_762x39",
+							32
+						]
+					],
+					false
+				],
+				[
+					"Workbench",
+					"tool_cabinet",
+					"(-307.78, 0.0, 77.55)",
+					[
+						[
+							"mat_hardware",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Tool Cabinet",
+					"tool_cabinet",
+					"(-306.12, 0.0, 77.45)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"maint_desiccant",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "12 Elm St"
+		},
+		"Neighborhood/Buildings/13 Elm St": {
+			"access": "built",
+			"at": "(-295.5, 0.0, 123.0)",
+			"detail": [
+				2,
+				8,
+				8,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"bedroom",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/13_elm_st.tscn",
+			"sources": [
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-301.74, 0.0, 121.77)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-300.41, 2.8, 116.96)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-301.53, 2.8, 115.99)",
+					[
+						[
+							"ammo_45",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-295.95, 2.8, 113.38)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "13 Elm St"
+		},
+		"Neighborhood/Buildings/18 Elm St": {
+			"access": "built",
+			"at": "(-280.0, 0.0, 74.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/18_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-273.25, 0.0, 84.77)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-275.54, 0.0, 75.49)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "18 Elm St"
+		},
+		"Neighborhood/Buildings/2 Birch Ct": {
+			"access": "built",
+			"at": "(-295.0, 0.0, 128.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/2_birch_ct.tscn",
+			"sources": [
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-287.36, 0.0, 139.48)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-288.25, 0.0, 138.77)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-290.54, 0.0, 129.49)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "2 Birch Ct"
+		},
+		"Neighborhood/Buildings/2 Cedar Loop": {
+			"access": "built",
+			"at": "(82.0, 0.0, 115.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/2_cedar_loop.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(71.24, 0.0, 121.75)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(79.17, 0.0, 115.51)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(80.50999, 0.0, 119.46)",
+					[
+						[
+							"med_bandage",
+							3
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "2 Cedar Loop"
+		},
+		"Neighborhood/Buildings/3 Birch Ct": {
+			"access": "built",
+			"at": "(-270.5, 0.0, 171.0)",
+			"detail": [
+				2,
+				8,
+				8,
+				4
+			],
+			"rooms": [
+				"empty",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"bedroom",
+				"kids",
+				""
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/3_birch_ct.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-278.95, 0.0, 160.6)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-278.98, 0.0, 162.21)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-278.99, 2.8, 169.77)",
+					[
+						[
+							"ammo_45",
+							16
+						],
+						[
+							"cloth_thermal",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-275.41, 2.8, 164.96)",
+					[],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-276.53, 2.8, 163.99)",
+					[
+						[
+							"cloth_gloves",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-270.95, 2.8, 161.38)",
+					[
+						[
+							"mat_fabric",
+							3
+						],
+						[
+							"bag_sling",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Survivor Stash",
+					"survivor_stash",
+					"(-271.3, 0.0, 170.52)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"cloth_beanie",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"survivor_stash",
+					"(-274.52, 0.0, 170.29)",
+					[
+						[
+							"ammo_762",
+							9
+						],
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"salvage_collectible_coin",
+					"(-277.99, 2.83, 168.72)",
+					1
+				],
+				[
+					"surface",
+					"elec_scanner",
+					"(-276.8, 2.83, 161.8)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "3 Birch Ct"
+		},
+		"Neighborhood/Buildings/4 Cedar Loop": {
+			"access": "built",
+			"at": "(81.0, 0.0, 140.5)",
+			"detail": [
+				2,
+				8,
+				8,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"bedroom",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/4_cedar_loop.tscn",
+			"sources": [
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(72.21, 0.0, 148.98)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(74.96, 2.8, 145.41)",
+					[
+						[
+							"treat_suppressant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(71.38, 2.8, 140.95)",
+					[
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "4 Cedar Loop"
+		},
+		"Neighborhood/Buildings/40 Elm St": {
+			"access": "built",
+			"at": "(-216.5, 0.0, 75.0)",
+			"detail": [
+				2,
+				8,
+				8,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"bedroom",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/40_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-208.05, 0.0, 85.41)",
+					[],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-208.02, 0.0, 83.8)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-216.05, 2.8, 84.62)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "40 Elm St"
+		},
+		"Neighborhood/Buildings/41 Elm St": {
+			"access": "built",
+			"at": "(-195.0, 0.0, 124.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/41_elm_st.tscn",
+			"sources": [
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-202.63, 0.0, 112.52)",
+					[
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-201.75, 0.0, 113.24)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-195.51, 0.0, 121.17)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-199.46, 0.0, 122.51)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "41 Elm St"
+		},
+		"Neighborhood/Buildings/44 Elm St": {
+			"access": "built",
+			"at": "(-178.0, 0.0, 74.0)",
+			"detail": [
+				2,
+				7,
+				8,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"den",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/44_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-166.55, 0.0, 79.1)",
+					[
+						[
+							"drink_water",
+							1
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-166.52, 0.0, 80.71)",
+					[
+						[
+							"food_ration",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-166.5, 2.8, 82.07)",
+					[
+						[
+							"ammo_556_nato",
+							18
+						],
+						[
+							"ammo_12buck",
+							13
+						],
+						[
+							"ammo_762",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-175.45, 2.8, 82.82)",
+					[
+						[
+							"cloth_sunhat",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"val_watch",
+					"(-169.31, 2.83, 76.28)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "44 Elm St"
+		},
+		"Neighborhood/Buildings/44 Elm St/Porch": {
+			"access": "built",
+			"at": "(-178.0, 0.0, 74.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Porch"
+		},
+		"Neighborhood/Buildings/45 Elm St": {
+			"access": "built",
+			"at": "(-142.0, 0.0, 122.0)",
+			"detail": [
+				1,
+				8,
+				5,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"den",
+				"garage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/45_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-149.1, 0.0, 112.55)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-146.66, 0.0, 120.51)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-152.5, 0.0, 118.43)",
+					[
+						[
+							"shotgun_farmhand",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Workbench",
+					"tool_cabinet",
+					"(-154.22, 0.0, 120.45)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Tool Cabinet",
+					"tool_cabinet",
+					"(-155.88, 0.0, 120.55)",
+					[
+						[
+							"maint_desiccant",
+							2
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "45 Elm St"
+		},
+		"Neighborhood/Buildings/48 Elm St": {
+			"access": "built",
+			"at": "(-140.0, 0.0, 74.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/48_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-133.25, 0.0, 84.77)",
+					[
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-139.49, 0.0, 76.83)",
+					[],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-130.45, 0.0, 77.86)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"val_watch",
+					"(-137.72, 0.03, 76.7)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "48 Elm St"
+		},
+		"Neighborhood/Buildings/5 Birch Ct": {
+			"access": "built",
+			"at": "(-192.0, 0.0, 170.0)",
+			"detail": [
+				1,
+				8,
+				5,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"den",
+				"garage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/5_birch_ct.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-199.1, 0.0, 160.55)",
+					[
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-200.71, 0.0, 160.52)",
+					[
+						[
+							"salvage_reinforced_tubing",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-193.23, 0.0, 169.49)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"book_fieldcraft_5",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-202.5, 0.0, 166.43)",
+					[
+						[
+							"ammo_45",
+							27
+						],
+						[
+							"ammo_556_nato",
+							17
+						]
+					],
+					false
+				],
+				[
+					"Workbench",
+					"tool_cabinet",
+					"(-204.22, 0.0, 168.45)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"maint_warmer",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Tool Cabinet",
+					"tool_cabinet",
+					"(-205.88, 0.0, 168.55)",
+					[
+						[
+							"maint_clean",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "5 Birch Ct"
+		},
+		"Neighborhood/Buildings/6 Birch Ct": {
+			"access": "built",
+			"at": "(-179.5, 0.0, 129.0)",
+			"detail": [
+				2,
+				8,
+				8,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"bedroom",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/6_birch_ct.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-171.05, 0.0, 139.41)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-171.02, 0.0, 137.8)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-173.26, 0.0, 130.23)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-171.01, 2.8, 130.23)",
+					[
+						[
+							"ammo_9mm",
+							11
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-174.59, 2.8, 135.04)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "6 Birch Ct"
+		},
+		"Neighborhood/Buildings/7 Birch Ct": {
+			"access": "built",
+			"at": "(-155.0, 0.0, 172.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/7_birch_ct.tscn",
+			"sources": [
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-162.63, 0.0, 160.52)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-161.75, 0.0, 161.24)",
+					[
+						[
+							"food_canned",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-155.51, 0.0, 169.17)",
+					[
+						[
+							"salvage_shipping_manifest",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-164.55, 0.0, 168.14)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"cloth_vent_shirt",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "7 Birch Ct"
+		},
+		"Neighborhood/Buildings/70 Elm St": {
+			"access": "built",
+			"at": "(-86.0, 0.0, 76.0)",
+			"detail": [
+				1,
+				8,
+				5,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"den",
+				"garage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/70_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-78.91, 0.0, 85.45)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-84.77, 0.0, 76.50999)",
+					[
+						[
+							"cloth_fleece",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-75.5, 0.0, 79.57)",
+					[
+						[
+							"ammo_762x39",
+							32
+						]
+					],
+					false
+				],
+				[
+					"Workbench",
+					"tool_cabinet",
+					"(-73.78, 0.0, 77.55)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"maint_desiccant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Tool Cabinet",
+					"tool_cabinet",
+					"(-72.12, 0.0, 77.45)",
+					[
+						[
+							"maint_desiccant",
+							2
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"bio_samples",
+					"(-83.6, 0.03, 79.29)",
+					1
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(-77.14, 0.77, 83.38)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "70 Elm St"
+		},
+		"Neighborhood/Buildings/71 Elm St": {
+			"access": "built",
+			"at": "(-54.0, 0.0, 124.0)",
+			"detail": [
+				2,
+				7,
+				8,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"den",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/71_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-65.45, 0.0, 118.91)",
+					[
+						[
+							"drink_water",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-65.5, 2.8, 115.93)",
+					[
+						[
+							"ammo_45",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-61.74, 0.0, 122.77)",
+					[
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-65.49, 2.8, 121.17)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "71 Elm St"
+		},
+		"Neighborhood/Buildings/71 Elm St/Porch": {
+			"access": "built",
+			"at": "(-54.0, 0.0, 124.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Porch"
+		},
+		"Neighborhood/Buildings/76 Elm St": {
+			"access": "ruin",
+			"at": "(-34.5, 0.0, 75.0)",
+			"detail": [],
+			"rooms": [
+				"empty",
+				"empty",
+				"empty",
+				"empty",
+				"empty",
+				"empty",
+				"empty",
+				"empty"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/76_elm_st.tscn",
+			"sources": [],
+			"supports": 0,
+			"title": "76 Elm St"
+		},
+		"Neighborhood/Buildings/9 Birch Ct": {
+			"access": "built",
+			"at": "(-80.5, 0.0, 171.0)",
+			"detail": [
+				2,
+				8,
+				8,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"bedroom",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/9_birch_ct.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-88.95, 0.0, 160.59)",
+					[
+						[
+							"food_ration",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-88.98, 0.0, 162.2)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-86.74, 0.0, 169.77)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-88.99, 2.8, 169.77)",
+					[
+						[
+							"cloth_sunhat",
+							1
+						],
+						[
+							"cloth_beanie",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-80.95, 2.8, 161.38)",
+					[],
+					false
+				],
+				[
+					"surface",
+					"elec_scanner",
+					"(-87.99, 2.83, 168.72)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "9 Birch Ct"
+		},
+		"Neighborhood/Buildings/90 Elm St": {
+			"access": "built",
+			"at": "(25.0, 0.0, 74.0)",
+			"detail": [
+				2,
+				10,
+				5,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/90_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(31.75, 0.0, 84.77)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"food_canned",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(34.55, 0.0, 77.86)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "90 Elm St"
+		},
+		"Neighborhood/Buildings/96 Elm St": {
+			"access": "built",
+			"at": "(74.0, 0.0, 74.0)",
+			"detail": [
+				2,
+				7,
+				8,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"den",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/96_elm_st.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(85.45, 0.0, 79.1)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(85.48, 0.0, 80.71)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(85.5, 2.8, 82.07)",
+					[
+						[
+							"ammo_762x39_sp",
+							31
+						],
+						[
+							"rifle_rem700",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(78.91, 2.8, 80.04)",
+					[
+						[
+							"treat_suppressant",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(76.55, 2.8, 82.82)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "96 Elm St"
+		},
+		"Neighborhood/Buildings/96 Elm St/Porch": {
+			"access": "built",
+			"at": "(74.0, 0.0, 74.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Porch"
+		},
+		"Neighborhood/Buildings/County Rd Farm": {
+			"access": "built",
+			"at": "(-307.0, 0.0, -129.5)",
+			"detail": [
+				2,
+				8,
+				8,
+				4
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"bedroom",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/county_rd_farm.tscn",
+			"sources": [
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-313.04, 2.8, -124.59)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-314.01, 2.8, -123.47)",
+					[],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "County Rd Farm"
+		},
+		"Neighborhood/Buildings/DrainCulvert": {
+			"access": "built",
+			"at": "(-341.0, 0.0, 189.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/drain_culvert.tscn",
+			"sources": [],
+			"supports": 0,
+			"title": "DrainCulvert"
+		},
+		"Neighborhood/Buildings/Hollis Farm": {
+			"access": "built",
+			"at": "(-274.0, 0.0, -31.0)",
+			"detail": [
+				1,
+				8,
+				5,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"hall",
+				"bedroom",
+				"bath",
+				"den",
+				"garage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/hollis_farm.tscn",
+			"sources": [
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-282.7, 0.0, -40.48)",
+					[
+						[
+							"drink_water",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-284.5, 0.0, -34.57)",
+					[
+						[
+							"ammo_12slug",
+							8
+						],
+						[
+							"ammo_12buck",
+							11
+						],
+						[
+							"ammo_762",
+							19
+						]
+					],
+					false
+				],
+				[
+					"Workbench",
+					"tool_cabinet",
+					"(-286.22, 0.0, -32.55)",
+					[
+						[
+							"maint_clean",
+							2
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Tool Cabinet",
+					"tool_cabinet",
+					"(-287.88, 0.0, -32.45)",
+					[
+						[
+							"ind_gears",
+							1
+						],
+						[
+							"salvage_headlight_bulb",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "Hollis Farm"
+		},
+		"Neighborhood/Buildings/Pruitt Farm": {
+			"access": "built",
+			"at": "(-238.0, 0.0, -29.0)",
+			"detail": [
+				2,
+				7,
+				8,
+				5
+			],
+			"rooms": [
+				"living",
+				"kitchen",
+				"powder",
+				"laundry",
+				"bedroom",
+				"bath",
+				"den",
+				"kids"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/pruitt_farm.tscn",
+			"sources": [
+				[
+					"Fridge",
+					"house_kitchen",
+					"(-249.45, 0.0, -34.1)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Kitchen Cupboards",
+					"house_kitchen",
+					"(-249.48, 0.0, -35.71)",
+					[
+						[
+							"drink_water",
+							2
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Gun Safe",
+					"gun_safe",
+					"(-249.5, 2.8, -37.07)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Wardrobe",
+					"house_bedroom",
+					"(-249.49, 2.8, -31.83)",
+					[],
+					false
+				],
+				[
+					"Bathroom Cabinet",
+					"bathroom_cabinet",
+					"(-242.91, 2.8, -35.04)",
+					[
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Dresser",
+					"house_bedroom",
+					"(-240.55, 2.8, -37.82)",
+					[
+						[
+							"cloth_vent_shirt",
+							1
+						]
+					],
+					false
+				]
+			],
+			"supports": 0,
+			"title": "Pruitt Farm"
+		},
+		"Neighborhood/Buildings/Pruitt Farm/Porch": {
+			"access": "built",
+			"at": "(-238.0, 0.0, -29.0)",
+			"detail": [
+				0,
+				0,
+				0,
+				0
+			],
+			"rooms": [],
+			"scene": "res://scripts/world/map/map_building.gd",
+			"sources": [],
+			"supports": 0,
+			"title": "Porch"
+		},
+		"OfficePark/Buildings/NorthgateBuildingA": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				2,
+				1,
+				118,
+				104
+			],
+			"rooms": [
+				"break",
+				"supply",
+				"restroom",
+				"supply",
+				"security",
+				"server",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"meeting",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"supply",
+				"restroom",
+				"supply",
+				"office_lobby",
+				"cubicles",
+				"meeting",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"cubicles",
+				"office",
+				"office_cell",
+				"office_cell",
+				"restroom",
+				"office",
+				"office_cell",
+				"office_cell",
+				"meeting",
+				"cubicles",
+				"break",
+				"supply",
+				"meeting",
+				"office",
+				"office_cell",
+				"office_cell",
+				"restroom",
+				"cubicles",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office",
+				"office_cell",
+				"office_cell",
+				"cubicles",
+				"supply",
+				"cubicles",
+				"break",
+				"restroom",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"meeting",
+				"cubicles",
+				"office",
+				"meeting",
+				"office",
+				"office_cell",
+				"office_cell",
+				"restroom",
+				"cubicles",
+				"supply",
+				"cubicles",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"exec",
+				"exec",
+				"exec_cell",
+				"exec_cell",
+				"restroom",
+				"supply",
+				"meeting",
+				"records",
+				"server",
+				"office",
+				"exec",
+				"exec_cell",
+				"exec_cell",
+				"break",
+				"restroom",
+				"meeting",
+				"cubicles",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"supply",
+				"office",
+				"office_cell",
+				"office_cell",
+				"supply",
+				"storage",
+				"supply",
+				"storage",
+				"storage",
+				"supply",
+				"storage",
+				"supply"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/northgate_building_a.tscn",
+			"sources": [
+				[
+					"Break Room Cupboards",
+					"house_kitchen",
+					"(210.15, 0.0, -144.04)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(215.86, 3.6, -142.77)",
+					[
+						[
+							"salvage_desktop_cpu",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(232.23, 0.0, -149.57)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(240.08, 0.0, -147.22)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(240.96, 0.0, -149.19)",
+					[
+						[
+							"mat_lumber",
+							2
+						],
+						[
+							"salvage_pressure_gauge",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Armory Locker",
+					"weapon_crate",
+					"(242.08, 0.0, -149.16)",
+					[
+						[
+							"ammo_556_nato",
+							29
+						]
+					],
+					false
+				],
+				[
+					"Security Locker",
+					"locker",
+					"(242.08, 0.0, -147.87)",
+					[
+						[
+							"med_bandage",
+							2
+						],
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Incident Files",
+					"office_desk",
+					"(253.16, 0.0, -149.57)",
+					[],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(254.33, 0.0, -148.33)",
+					[
+						[
+							"salvage_diagnostic_connector",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(254.33, 0.0, -145.77)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(254.33, 0.0, -143.21)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"fot_storage2",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(254.33, 0.0, -140.65)",
+					[
+						[
+							"salvage_usb_cable",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.97, 0.0, -148.33)",
+					[
+						[
+							"book_engineering_2",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.97, 0.0, -145.77)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.97, 0.0, -143.21)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"fot_interface1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.97, 0.0, -140.65)",
+					[
+						[
+							"salvage_high_density_ai_accelerator",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(263.86, 3.6, -142.77)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(271.71, 3.6, -142.77)",
+					[],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(266.22, 0.0, -146.35)",
+					[
+						[
+							"fot_storage1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(272.33, 0.0, -148.43)",
+					[
+						[
+							"salvage_ram_module",
+							1
+						],
+						[
+							"salvage_sata_cable",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(276.16, 0.0, -148.43)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(206.78, 0.0, -121.57)",
+					[],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(208.72, 0.0, -121.29)",
+					[],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(226.14, 0.0, -120.43)",
+					[
+						[
+							"mat_scrap_metal",
+							2
+						],
+						[
+							"maint_desiccant",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(226.3, 0.0, -128.81)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"ammo_12buck",
+							8
+						]
+					],
+					false
+				],
+				[
+					"Restroom Cabinet",
+					"bathroom_cabinet",
+					"(227.67, 0.0, -120.44)",
+					[
+						[
+							"med_bandage",
+							1
+						],
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(233.84, 0.0, -120.43)",
+					[
+						[
+							"salvage_drive_belt",
+							1
+						],
+						[
+							"maint_desiccant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(264.71, 0.0, -123.37)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(271.56, 0.0, -123.37)",
+					[
+						[
+							"salvage_network_adapter",
+							1
+						],
+						[
+							"book_scavenging_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(274.21, 3.6, -123.37)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(283.57, 0.0, -121.29)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(284.06, 3.6, -123.37)",
+					[],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(292.12, 0.0, -120.49)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(223.71, 3.6, -142.77)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"salvage_desktop_cpu",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Break Room Cupboards",
+					"house_kitchen",
+					"(226.15, 7.2, -148.59)",
+					[],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(231.33, 3.6, -148.43)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(240.22, 3.6, -146.35)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(245.53, 3.6, -148.43)",
+					[
+						[
+							"ammo_9mm",
+							11
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(244.12, 3.6, -146.35)",
+					[
+						[
+							"bp_radio_set",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Break Room Cupboards",
+					"house_kitchen",
+					"(274.15, 3.6, -148.59)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(275.71, 7.2, -142.77)",
+					[
+						[
+							"salvage_maintenance_logbook",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(278.14, 7.2, -136.97)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(289.14, 3.6, -149.57)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"salvage_windshield_wiper",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(289.75, 3.6, -145.41)",
+					[
+						[
+							"ind_wire",
+							1
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(283.95, 7.2, -148.45)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(219.98, 3.6, -121.57)",
+					[
+						[
+							"ammo_9mm",
+							9
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(217.57, 3.6, -121.29)",
+					[
+						[
+							"book_medicine_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(223.12, 3.6, -120.49)",
+					[
+						[
+							"bp_radio_set",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Restroom Cabinet",
+					"bathroom_cabinet",
+					"(227.67, 3.6, -120.44)",
+					[
+						[
+							"med_kit",
+							1
+						],
+						[
+							"med_bandage",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(239.71, 3.6, -123.37)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(248.56, 3.6, -123.37)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(256.3, 7.2, -128.81)",
+					[
+						[
+							"salvage_aluminum_sheet",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(253.38, 3.6, -121.57)",
+					[],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(257.33, 3.6, -121.57)",
+					[
+						[
+							"salvage_research_notebook",
+							1
+						],
+						[
+							"fot_storage1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(256.14, 7.2, -120.43)",
+					[
+						[
+							"salvage_carbon_fiber_sheet",
+							1
+						],
+						[
+							"mat_hardware",
+							8
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(260.78, 3.6, -121.57)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(264.53, 3.6, -121.57)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(262.9, 7.2, -123.37)",
+					[
+						[
+							"ammo_9mm",
+							14
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(270.13, 7.2, -123.37)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(277.37, 7.2, -123.37)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"salvage_ram_module",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(287.7, 3.6, -130.75)",
+					[
+						[
+							"ammo_12buck",
+							12
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(215.86, 7.2, -142.77)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(223.71, 7.2, -142.77)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Restroom Cabinet",
+					"bathroom_cabinet",
+					"(238.12, 7.2, -149.56)",
+					[
+						[
+							"treat_suppressant",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(240.96, 10.8, -149.19)",
+					[
+						[
+							"mat_lumber",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(244.12, 7.2, -146.35)",
+					[
+						[
+							"salvage_research_notebook",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(252.14, 10.8, -149.57)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(252.14, 10.8, -149.08)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(267.86, 7.2, -142.77)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(219.98, 7.2, -121.57)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(238.71, 7.2, -123.37)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(245.56, 7.2, -123.37)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(255.21, 10.8, -123.37)",
+					[
+						[
+							"ammo_9mm",
+							16
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(281.18, 7.2, -121.57)",
+					[
+						[
+							"salvage_facility_blueprint",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(279.57, 7.2, -120.49)",
+					[
+						[
+							"book_medicine_5",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(283.5, 7.2, -121.29)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(288.93, 7.2, -121.57)",
+					[],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(293.33, 7.2, -121.57)",
+					[],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(215.55, 10.8, -148.45)",
+					[
+						[
+							"val_shard",
+							1
+						],
+						[
+							"fot_communications1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(210.14, 10.8, -143.75)",
+					[
+						[
+							"salvage_maintenance_logbook",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(225.23, 10.8, -148.43)",
+					[
+						[
+							"val_watch",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(222.22, 10.8, -147.51)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(231.13, 10.8, -148.43)",
+					[
+						[
+							"salvage_network_adapter",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(229.12, 10.8, -147.51)",
+					[
+						[
+							"ammo_9mm",
+							14
+						]
+					],
+					false
+				],
+				[
+					"Restroom Cabinet",
+					"bathroom_cabinet",
+					"(238.12, 10.8, -149.56)",
+					[],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.33, 10.8, -148.33)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.33, 10.8, -145.77)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.33, 10.8, -143.21)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(264.33, 10.8, -140.65)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(272.97, 10.8, -148.33)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(272.97, 10.8, -145.77)",
+					[
+						[
+							"salvage_ethernet_cable",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(272.97, 10.8, -143.21)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(272.97, 10.8, -140.65)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(208.18, 10.8, -121.57)",
+					[],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(215.13, 10.8, -121.57)",
+					[
+						[
+							"salvage_facility_blueprint",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Break Room Cupboards",
+					"house_kitchen",
+					"(226.5, 10.8, -131.31)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Rooftop Stash",
+					"survivor_stash",
+					"(233.5, 14.4, -123.6)",
+					[
+						[
+							"food_canned",
+							2
+						],
+						[
+							"ammo_12buck",
+							7
+						],
+						[
+							"book_survival_3",
+							1
+						],
+						[
+							"ammo_762x39",
+							20
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(263.06, 10.8, -123.37)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(266.78, 10.8, -121.57)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(293.33, 10.8, -121.57)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(292.12, 10.8, -120.49)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"ammo_9mm",
+							15
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(205.63, 0.0, -144.9)",
+					[
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(208.55, 0.0, -144.65)",
+					[
+						[
+							"ammo_12buck",
+							12
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(205.63, 3.6, -144.9)",
+					[
+						[
+							"salvage_pliers",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(208.55, 3.6, -144.65)",
+					[
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(208.55, 7.2, -144.65)",
+					[
+						[
+							"mat_lumber",
+							2
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(294.47, 0.0, -144.9)",
+					[
+						[
+							"mat_hardware",
+							5
+						],
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"salvage_pliers",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(293.15, 0.0, -144.65)",
+					[
+						[
+							"salvage_heavy_duty_padlock",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(293.15, 3.6, -144.65)",
+					[
+						[
+							"salvage_wood_screws",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Maintenance Locker",
+					"tool_cabinet",
+					"(294.47, 7.2, -144.9)",
+					[
+						[
+							"salvage_oil_filter",
+							1
+						],
+						[
+							"ind_gears",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(294.47, 10.8, -144.9)",
+					[
+						[
+							"maint_lube_general",
+							2
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"surface",
+					"treat_suppressant",
+					"(234.14, 0.48, -143.48)",
+					1
+				],
+				[
+					"surface",
+					"ammo_9mm",
+					"(247.55, 0.8, -148.45)",
+					23
+				],
+				[
+					"surface",
+					"elec_drive",
+					"(272.33, 0.8, -148.43)",
+					1
+				],
+				[
+					"surface",
+					"salvage_keyboard_controller",
+					"(206.78, 0.8, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"ind_cell",
+					"(215.33, 0.8, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_drive",
+					"(293.33, 0.8, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(219.98, 4.4, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(236.16, 4.38, -125.71)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(246.63, 4.38, -132.91)",
+					1
+				],
+				[
+					"surface",
+					"elec_drive",
+					"(221.16, 7.98, -143.29)",
+					1
+				],
+				[
+					"surface",
+					"salvage_miniature_display",
+					"(235.16, 7.98, -125.71)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(243.01, 7.98, -123.89)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(245.68, 7.98, -132.91)",
+					1
+				],
+				[
+					"surface",
+					"elec_drive",
+					"(284.7, 8.0, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"ind_cell",
+					"(293.33, 8.0, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(245.18, 10.83, -143.1)",
+					1
+				],
+				[
+					"surface",
+					"elec_drive",
+					"(260.51, 11.58, -123.89)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(270.93, 11.6, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"ind_cell",
+					"(289.38, 11.6, -121.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(217.23, 0.03, -134.2)",
+					1
+				],
+				[
+					"surface",
+					"ammo_12slug",
+					"(235.67, 10.83, -134.2)",
+					7
+				]
+			],
+			"supports": 0,
+			"title": "Northgate Building A"
+		},
+		"OfficePark/Buildings/NorthgateBuildingB": {
+			"access": "built",
+			"at": "(0.0, 0.0, 0.0)",
+			"detail": [
+				0,
+				9,
+				62,
+				51
+			],
+			"rooms": [
+				"cubicles",
+				"office",
+				"office_cell",
+				"office_cell",
+				"meeting",
+				"restroom",
+				"cubicles",
+				"break",
+				"office",
+				"office_cell",
+				"office_cell",
+				"supply",
+				"cubicles",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office",
+				"office_cell",
+				"office_cell",
+				"meeting",
+				"restroom",
+				"cubicles",
+				"server",
+				"supply",
+				"exec",
+				"meeting",
+				"break",
+				"restroom",
+				"supply",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"cubicles",
+				"records",
+				"exec",
+				"exec_cell",
+				"exec_cell",
+				"office",
+				"office_cell",
+				"office_cell",
+				"meeting",
+				"office",
+				"office_cell",
+				"office_cell",
+				"office_cell",
+				"restroom",
+				"cubicles",
+				"cubicles",
+				"supply",
+				"storage",
+				"supply",
+				"supply",
+				"storage"
+			],
+			"scene": "res://scenes/maps/outbreak_perimeter/buildings/northgate_building_b.tscn",
+			"sources": [
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(215.36, 3.6, -44.77)",
+					[
+						[
+							"ammo_9mm",
+							18
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(222.21, 3.6, -44.77)",
+					[
+						[
+							"salvage_ram_module",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(224.22, 3.6, -48.34)",
+					[
+						[
+							"elec_drive",
+							1
+						],
+						[
+							"ammo_9mm",
+							18
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(253.36, 3.6, -44.77)",
+					[
+						[
+							"book_engineering_2",
+							1
+						],
+						[
+							"ammo_9mm",
+							13
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(260.21, 3.6, -44.77)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(268.36, 7.2, -44.77)",
+					[
+						[
+							"salvage_sata_cable",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(277.21, 7.2, -44.77)",
+					[
+						[
+							"ammo_9mm",
+							18
+						],
+						[
+							"salvage_maintenance_logbook",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(274.23, 3.6, -50.43)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(280.14, 7.2, -51.56)",
+					[],
+					false
+				],
+				[
+					"Patient Records",
+					"office_desk",
+					"(280.14, 7.2, -51.07)",
+					[
+						[
+							"val_watch",
+							1
+						],
+						[
+							"ammo_9mm",
+							15
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(289.14, 3.6, -51.57)",
+					[
+						[
+							"ind_fuse",
+							1
+						],
+						[
+							"book_maintenance_1",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(289.75, 3.6, -47.42)",
+					[
+						[
+							"mat_lumber",
+							3
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(211.21, 3.6, -25.37)",
+					[
+						[
+							"ammo_9mm",
+							20
+						],
+						[
+							"salvage_desktop_cpu",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(219.06, 3.6, -25.37)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(223.38, 3.6, -23.57)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(234.53, 3.6, -23.57)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(261.71, 3.6, -25.37)",
+					[],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(270.56, 3.6, -25.37)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"salvage_sata_cable",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(273.68, 3.6, -33.83)",
+					[
+						[
+							"elec_scanner",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(273.68, 3.6, -31.27)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(273.68, 3.6, -28.71)",
+					[
+						[
+							"book_engineering_1",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(273.68, 3.6, -26.15)",
+					[
+						[
+							"salvage_wi_fi_module",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(284.32, 3.6, -33.83)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(284.32, 3.6, -31.27)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(284.32, 3.6, -28.71)",
+					[
+						[
+							"fot_interface1",
+							1
+						],
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Server Rack",
+					"server_rack",
+					"(284.32, 3.6, -26.15)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(275.21, 7.2, -25.37)",
+					[
+						[
+							"med_bandage",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(283.06, 7.2, -25.37)",
+					[
+						[
+							"elec_board",
+							1
+						],
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Executive Desk",
+					"office_desk",
+					"(215.55, 7.2, -50.45)",
+					[],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(210.14, 7.2, -45.75)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk",
+					"office_desk",
+					"(251.63, 7.2, -50.43)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(253.72, 7.2, -48.34)",
+					[
+						[
+							"elec_radio",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Private Files",
+					"office_desk",
+					"(210.58, 7.2, -25.48)",
+					[],
+					false
+				],
+				[
+					"Filing Cabinet",
+					"office_desk",
+					"(237.57, 7.2, -22.48)",
+					[
+						[
+							"elec_drive",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(260.71, 7.2, -25.37)",
+					[
+						[
+							"elec_board",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Desk Drawers",
+					"office_desk",
+					"(267.56, 7.2, -25.37)",
+					[
+						[
+							"salvage_sata_cable",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(285.84, 7.2, -22.43)",
+					[
+						[
+							"elec_radio",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"maint_lube_general",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(205.63, 7.2, -46.9)",
+					[
+						[
+							"mat_hardware",
+							7
+						],
+						[
+							"salvage_programmable_logic_controller",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(208.55, 7.2, -46.65)",
+					[
+						[
+							"mat_hardware",
+							3
+						],
+						[
+							"ind_wire",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Cabinet",
+					"tool_cabinet",
+					"(294.47, 3.6, -46.9)",
+					[
+						[
+							"book_maintenance_5",
+							1
+						],
+						[
+							"mat_hardware",
+							6
+						]
+					],
+					false
+				],
+				[
+					"Supply Boxes",
+					"crate",
+					"(293.15, 3.6, -46.65)",
+					[
+						[
+							"ammo_12buck",
+							9
+						],
+						[
+							"ind_fuse",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Supply Crate",
+					"crate",
+					"(293.15, 7.2, -46.65)",
+					[
+						[
+							"salvage_aluminum_sheet",
+							1
+						],
+						[
+							"ind_cell",
+							1
+						]
+					],
+					false
+				],
+				[
+					"Commuter Car",
+					"vehicle",
+					"(220.8, 0.03, -24.9)",
+					[
+						[
+							"ind_cell",
+							1
+						],
+						[
+							"ammo_9mm",
+							11
+						]
+					],
+					false
+				],
+				[
+					"Commuter Car",
+					"vehicle",
+					"(246.0, 0.03, -24.9)",
+					[],
+					false
+				],
+				[
+					"Commuter Car",
+					"vehicle",
+					"(279.6, 0.03, -24.9)",
+					[],
+					false
+				],
+				[
+					"surface",
+					"ind_cell",
+					"(249.81, 4.38, -47.11)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(207.66, 4.38, -27.71)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(227.33, 4.4, -23.57)",
+					1
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(249.49, 4.08, -28.98)",
+					1
+				],
+				[
+					"surface",
+					"salvage_cmos_battery",
+					"(279.6, 3.63, -29.2)",
+					1
+				],
+				[
+					"surface",
+					"ind_fuse",
+					"(290.0, 3.63, -28.9)",
+					1
+				],
+				[
+					"surface",
+					"bio_samples",
+					"(215.55, 8.0, -50.45)",
+					1
+				],
+				[
+					"surface",
+					"med_bandage",
+					"(242.14, 7.68, -45.47)",
+					1
+				],
+				[
+					"surface",
+					"salvage_keyboard_controller",
+					"(219.98, 8.0, -23.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(242.68, 8.0, -23.57)",
+					1
+				],
+				[
+					"surface",
+					"elec_board",
+					"(257.16, 7.98, -27.71)",
+					1
+				],
+				[
+					"surface",
+					"elec_radio",
+					"(271.66, 7.98, -27.71)",
+					1
+				]
+			],
+			"supports": 0,
+			"title": "Northgate Building B"
+		}
+	},
+	"exits": 4,
+	"exterior": [
+		[
+			"Dropped Supply Case",
+			"survivor_stash",
+			"(-343.0, 0.0, -96.0)",
+			[
+				[
+					"ammo_12buck",
+					18
+				],
+				[
+					"cloth_beanie",
+					1
+				],
+				[
+					"ammo_762",
+					6
+				]
+			],
+			false
+		],
+		[
+			"Hunter's Cache",
+			"crate",
+			"(-266.0, 0.0, -204.0)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"ind_gears",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Smuggler's Crate",
+			"crate",
+			"(-55.0, 0.0, 205.0)",
+			[
+				[
+					"salvage_pressure_gauge",
+					1
+				],
+				[
+					"mat_hardware",
+					4
+				]
+			],
+			false
+		],
+		[
+			"Contractor's Box",
+			"tool_cabinet",
+			"(344.0, 0.0, 66.0)",
+			[
+				[
+					"ind_wire",
+					1
+				],
+				[
+					"mat_scrap_metal",
+					1
+				],
+				[
+					"salvage_headlight_bulb",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Military Crate",
+			"weapon_crate",
+			"(130.0, 0.0, -195.5)",
+			[
+				[
+					"ammo_556_nato_sp",
+					42
+				]
+			],
+			false
+		],
+		[
+			"Supply Crate",
+			"survivor_stash",
+			"(166.0, 0.0, -196.5)",
+			[
+				[
+					"treat_suppressant",
+					1
+				],
+				[
+					"food_canned",
+					2
+				],
+				[
+					"ammo_45",
+					25
+				],
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(-300.0, 0.01, -168.5)",
+			[
+				[
+					"med_bandage",
+					2
+				],
+				[
+					"ammo_9mm",
+					12
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(-150.0, 0.01, -169.0)",
+			[
+				[
+					"med_bandage",
+					2
+				],
+				[
+					"ammo_9mm",
+					15
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(18.0, 0.01, -168.5)",
+			[
+				[
+					"shotgun_farmhand",
+					1
+				],
+				[
+					"salvage_engine_control_unit",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(96.0, 0.01, -175.5)",
+			[
+				[
+					"ammo_9mm",
+					28
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(205.0, 0.01, -169.0)",
+			[
+				[
+					"ind_cell",
+					1
+				],
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Police Cruiser",
+			"vehicle",
+			"(300.0, 0.01, -168.8)",
+			[
+				[
+					"med_bandage",
+					2
+				],
+				[
+					"ammo_9mm",
+					10
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(143.5, 0.01, -140.0)",
+			[
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(144.0, 0.01, -60.0)",
+			[],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(152.0, 0.01, -20.0)",
+			[],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(152.5, 0.01, 70.0)",
+			[],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(143.5, 0.01, 118.0)",
+			[],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(-262.0, 0.01, 27.0)",
+			[
+				[
+					"ammo_9mm",
+					12
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(-175.0, 0.01, 35.5)",
+			[
+				[
+					"salvage_spark_plug",
+					1
+				],
+				[
+					"elec_radio",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(-92.0, 0.01, 26.5)",
+			[
+				[
+					"ammo_12buck",
+					6
+				],
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(64.0, 0.01, 27.0)",
+			[
+				[
+					"val_watch",
+					1
+				],
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(222.0, 0.01, 35.0)",
+			[
+				[
+					"shotgun_farmhand",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Police Cruiser",
+			"vehicle",
+			"(288.0, 0.01, 27.0)",
+			[
+				[
+					"salvage_navigation_receiver",
+					1
+				],
+				[
+					"ammo_12buck",
+					9
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(180.0, 0.01, -84.5)",
+			[
+				[
+					"val_watch",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(240.0, 0.01, -79.5)",
+			[
+				[
+					"ammo_762x39",
+					12
+				],
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(185.0, 0.01, 137.5)",
+			[],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(255.0, 0.01, 142.5)",
+			[
+				[
+					"med_bandage",
+					1
+				],
+				[
+					"elec_radio",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(324.0, 0.01, -120.0)",
+			[],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(324.0, 0.01, 110.0)",
+			[
+				[
+					"salvage_aircraft_tie_down_ring",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Car",
+			"vehicle",
+			"(-330.0, 0.01, -70.0)",
+			[
+				[
+					"ammo_9mm",
+					13
+				],
+				[
+					"val_watch",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Police Cruiser",
+			"vehicle",
+			"(142.0, 0.01, 36.5)",
+			[],
+			false
+		],
+		[
+			"Police Cruiser",
+			"weapon_crate",
+			"(155.5, 0.01, 25.0)",
+			[
+				[
+					"rifle_as_val",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Wrecked Ambulance",
+			"ambulance",
+			"(142.5, 0.01, 24.5)",
+			[
+				[
+					"med_bandage",
+					4
+				],
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Supplies",
+			"survivor_stash",
+			"(163.0, 0.0, 198.0)",
+			[
+				[
+					"ammo_762",
+					12
+				],
+				[
+					"rifle_rem700",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Gate Guard Crate",
+			"weapon_crate",
+			"(-30.5, 0.0, 3.0)",
+			[
+				[
+					"salvage_radiation_dosimeter",
+					1
+				],
+				[
+					"ammo_58x42",
+					31
+				],
+				[
+					"rifle_ak47",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Checkpoint Supplies",
+			"crate",
+			"(-199.0, 0.0, -58.0)",
+			[
+				[
+					"mat_panel",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Triage Supplies",
+			"medical_cabinet",
+			"(51.2, 0.0, -89.5)",
+			[
+				[
+					"treat_suppressant",
+					2
+				],
+				[
+					"salvage_sterile_gauze",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Triage Supplies",
+			"medical_cabinet",
+			"(89.2, 0.0, -89.5)",
+			[
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Triage Supplies",
+			"medical_cabinet",
+			"(51.2, 0.0, -51.5)",
+			[
+				[
+					"med_bandage",
+					1
+				],
+				[
+					"med_kit",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Triage Supplies",
+			"medical_cabinet",
+			"(89.2, 0.0, -51.5)",
+			[
+				[
+					"bio_samples",
+					1
+				],
+				[
+					"treat_suppressant",
+					2
+				],
+				[
+					"treat_stabilizer",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Triage Ambulance",
+			"ambulance",
+			"(78.0, 0.02, -63.0)",
+			[
+				[
+					"med_bandage",
+					2
+				],
+				[
+					"salvage_examination_gloves",
+					1
+				],
+				[
+					"med_kit",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Decon Kit Crate",
+			"medical_cabinet",
+			"(37.0, 0.0, -73.0)",
+			[
+				[
+					"treat_suppressant",
+					2
+				],
+				[
+					"med_bandage",
+					3
+				]
+			],
+			false
+		],
+		[
+			"Delivery Truck",
+			"crate",
+			"(-54.0, 0.02, -136.0)",
+			[
+				[
+					"salvage_precision_gear_assembly",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Medical Freight",
+			"medical_cabinet",
+			"(-43.0, 0.0, -132.0)",
+			[
+				[
+					"treat_suppressant",
+					1
+				],
+				[
+					"med_kit",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Parts Crate",
+			"crate",
+			"(-28.0, 0.0, -133.0)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"ind_wire",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Abandoned Ambulance",
+			"ambulance",
+			"(-12.0, 0.0, -44.0)",
+			[
+				[
+					"treat_suppressant",
+					1
+				],
+				[
+					"salvage_saline_bag",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Police Cruiser",
+			"vehicle",
+			"(-30.0, 0.0, -33.0)",
+			[
+				[
+					"salvage_signal_wand",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Visitor's Car",
+			"vehicle",
+			"(-104.6, 0.02, -22.5)",
+			[
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Visitor's Car",
+			"vehicle",
+			"(-80.3, 0.02, -0.5)",
+			[
+				[
+					"val_watch",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Visitor's Car",
+			"vehicle",
+			"(9.099999, 0.02, -22.5)",
+			[
+				[
+					"ammo_9mm",
+					16
+				],
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Visitor's Car",
+			"vehicle",
+			"(27.9, 0.02, -22.5)",
+			[],
+			false
+		],
+		[
+			"ER Ambulance",
+			"ambulance",
+			"(-69.0, 0.02, -80.0)",
+			[
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-177.15, 0.02, -110.5)",
+			[
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-152.85, 0.02, -110.5)",
+			[
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-142.05, 0.02, -110.5)",
+			[
+				[
+					"med_bandage",
+					1
+				],
+				[
+					"salvage_aircraft_tie_down_ring",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-174.45, 0.02, -94.5)",
+			[
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-142.05, 0.02, -94.5)",
+			[],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-185.25, 0.02, -73.5)",
+			[],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-163.65, 0.02, -73.5)",
+			[],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-144.75, 0.02, -68.5)",
+			[],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-182.55, 0.02, -32.5)",
+			[],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(-163.65, 0.02, -32.5)",
+			[
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Overflow Triage Crate",
+			"medical_cabinet",
+			"(-146.5, 0.02, -58.0)",
+			[
+				[
+					"med_kit",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Spare Parts",
+			"tool_cabinet",
+			"(74.0, 0.0, 2.5)",
+			[
+				[
+					"book_maintenance_1",
+					1
+				],
+				[
+					"maint_lube_general",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Checkpoint Crate",
+			"survivor_stash",
+			"(-251.5, 0.0, 52.0)",
+			[
+				[
+					"med_bandage",
+					3
+				],
+				[
+					"elec_radio",
+					1
+				],
+				[
+					"pistol_p9",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Checkpoint Crate",
+			"weapon_crate",
+			"(-121.5, 0.0, 52.0)",
+			[
+				[
+					"ammo_762",
+					22
+				],
+				[
+					"rifle_qbz97",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Garden Shed",
+			"tool_cabinet",
+			"(-318.2, 0.0, 55.0)",
+			[
+				[
+					"maint_clean",
+					1
+				],
+				[
+					"ind_cell",
+					1
+				],
+				[
+					"elec_radio",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Family Car",
+			"vehicle",
+			"(-163.9, 0.02, 89.5)",
+			[
+				[
+					"salvage_air_filter",
+					1
+				],
+				[
+					"val_watch",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Garden Shed",
+			"tool_cabinet",
+			"(-138.2, 0.0, 53.0)",
+			[
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Garden Shed",
+			"tool_cabinet",
+			"(-32.7, 0.0, 54.0)",
+			[
+				[
+					"maint_lube_general",
+					2
+				],
+				[
+					"mat_cement",
+					1
+				],
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Garden Shed",
+			"tool_cabinet",
+			"(75.8, 0.0, 53.0)",
+			[
+				[
+					"book_maintenance_4",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Family Car",
+			"vehicle",
+			"(-306.6, 0.02, 109.5)",
+			[
+				[
+					"ammo_12buck",
+					5
+				]
+			],
+			false
+		],
+		[
+			"Family Car",
+			"vehicle",
+			"(-68.1, 0.02, 109.5)",
+			[
+				[
+					"elec_radio",
+					1
+				],
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Family Car",
+			"vehicle",
+			"(-67.9, 0.02, 137.4)",
+			[],
+			false
+		],
+		[
+			"Garden Shed",
+			"tool_cabinet",
+			"(-310.8, 0.0, 191.0)",
+			[
+				[
+					"maint_warmer",
+					1
+				],
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Garden Shed",
+			"tool_cabinet",
+			"(-193.8, 0.0, 189.0)",
+			[
+				[
+					"elec_board",
+					1
+				],
+				[
+					"elec_radio",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Garden Shed",
+			"tool_cabinet",
+			"(109.0, 0.0, 116.8)",
+			[
+				[
+					"elec_board",
+					1
+				],
+				[
+					"maint_lube_cold",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Aid Station Crate",
+			"medical_cabinet",
+			"(46.0, 0.0, 141.0)",
+			[
+				[
+					"med_kit",
+					1
+				],
+				[
+					"treat_suppressant",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Feed Bin",
+			"crate",
+			"(-271.5, 0.0, -19.0)",
+			[
+				[
+					"ammo_45",
+					24
+				],
+				[
+					"mat_hardware",
+					5
+				]
+			],
+			false
+		],
+		[
+			"Barn Tool Locker",
+			"tool_cabinet",
+			"(-280.4, 0.0, -19.0)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"salvage_metal_bracket",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Feed Bin",
+			"crate",
+			"(-233.5, 0.0, -17.0)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"ammo_12buck",
+					8
+				]
+			],
+			false
+		],
+		[
+			"Barn Tool Locker",
+			"tool_cabinet",
+			"(-242.4, 0.0, -17.0)",
+			[
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"ind_gears",
+					1
+				],
+				[
+					"salvage_windshield_wiper",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Feed Bin",
+			"crate",
+			"(-298.5, 0.0, -136.0)",
+			[
+				[
+					"elec_board",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Barn Tool Locker",
+			"tool_cabinet",
+			"(-307.4, 0.0, -136.0)",
+			[
+				[
+					"ind_fuse",
+					1
+				],
+				[
+					"maint_lube_cold",
+					1
+				],
+				[
+					"salvage_pliers",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Military Locker",
+			"locker",
+			"(-250.9, 0.0, 53.5)",
+			[
+				[
+					"ammo_45",
+					24
+				]
+			],
+			true
+		],
+		[
+			"Ammo Can",
+			"military_crate",
+			"(-251.0, 0.0, 56.0)",
+			[
+				[
+					"part_handguard_ris",
+					1
+				],
+				[
+					"maint_lube_general",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ammo Pallet 2",
+			"military_crate",
+			"(-128.5, 0.0, 52.5)",
+			[
+				[
+					"part_holo_compact",
+					1
+				],
+				[
+					"rifle_m4_carbine",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Ammo Pallet 1",
+			"military_crate",
+			"(-128.5, 0.0, 52.5)",
+			[
+				[
+					"ammo_762",
+					10
+				],
+				[
+					"ammo_762x39",
+					20
+				],
+				[
+					"ammo_556_nato_sp",
+					41
+				]
+			],
+			false
+		],
+		[
+			"Weapon Case",
+			"weapon_crate",
+			"(-127.29, 0.0, 56.94)",
+			[
+				[
+					"part_pmag_black",
+					1
+				],
+				[
+					"part_grip_angled",
+					1
+				]
+			],
+			true
+		],
+		[
+			"Medical Cart",
+			"medical_cabinet",
+			"(37.5, 0.0, 149.0)",
+			[
+				[
+					"treat_stabilizer",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Medical Case",
+			"medical_case",
+			"(44.5, 0.0, 142.0)",
+			[
+				[
+					"val_antibiotics",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Pharma Case",
+			"medical_case",
+			"(47.5, 0.0, 144.0)",
+			[
+				[
+					"med_bandage",
+					3
+				],
+				[
+					"med_kit",
+					1
+				]
+			],
+			true
+		],
+		[
+			"Scrap Crates",
+			"tool_kit",
+			"(-259.0, 0.0, 181.0)",
+			[
+				[
+					"maint_clean",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Stash",
+			"hidden_cache",
+			"(-292.0, 0.0, 191.0)",
+			[
+				[
+					"salvage_silver_bracelet",
+					1
+				],
+				[
+					"salvage_rl_mission_briefing",
+					1
+				],
+				[
+					"val_watch",
+					1
+				],
+				[
+					"salvage_mechanical_luxury_watch",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Backpack",
+			"quick_bag",
+			"(-269.0, 0.0, 173.5)",
+			[
+				[
+					"food_canned",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Duffel Bag",
+			"quick_bag",
+			"(-276.5, 0.0, 189.0)",
+			[
+				[
+					"cloth_gloves",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Cooler",
+			"food_supply",
+			"(-266.5, 0.0, 182.5)",
+			[
+				[
+					"food_ration",
+					3
+				]
+			],
+			false
+		],
+		[
+			"Tool Box",
+			"tool_kit",
+			"(-260.5, 0.0, 177.0)",
+			[
+				[
+					"maint_clean",
+					1
+				],
+				[
+					"ind_wire",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Food Box",
+			"food_supply",
+			"(-80.0, 0.0, 177.0)",
+			[
+				[
+					"drink_water",
+					2
+				],
+				[
+					"drink_water",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Suitcase",
+			"quick_bag",
+			"(-228.0, 0.08, 144.8)",
+			[
+				[
+					"drink_water",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Duffel Bag",
+			"quick_bag",
+			"(-223.0, 0.08, 155.8)",
+			[
+				[
+					"ammo_9mm",
+					9
+				],
+				[
+					"ind_wire",
+					1
+				],
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Backpack",
+			"quick_bag",
+			"(-140.0, 0.08, 155.6)",
+			[
+				[
+					"book_mobility_1",
+					1
+				],
+				[
+					"ind_wire",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Suitcase",
+			"quick_bag",
+			"(-136.0, 0.08, 144.6)",
+			[
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Buried Cache",
+			"hidden_cache",
+			"(-192.0, 0.0, 192.0)",
+			[
+				[
+					"val_shard",
+					1
+				],
+				[
+					"val_watch",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Buried Cache",
+			"hidden_cache",
+			"(104.0, 0.0, 188.0)",
+			[
+				[
+					"food_ration",
+					1
+				],
+				[
+					"ammo_762x39",
+					38
+				],
+				[
+					"med_kit",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Commuter Car",
+			"vehicle",
+			"(228.65, 0.02, -95.0)",
+			[],
+			false
+		],
+		[
+			"Commuter Car",
+			"vehicle",
+			"(239.45, 0.02, -113.0)",
+			[],
+			false
+		],
+		[
+			"Commuter Car",
+			"vehicle",
+			"(264.15, 0.02, -95.0)",
+			[
+				[
+					"salvage_signal_wand",
+					1
+				],
+				[
+					"ammo_9mm",
+					12
+				]
+			],
+			false
+		],
+		[
+			"Commuter Car",
+			"vehicle",
+			"(288.45, 0.02, -113.0)",
+			[],
+			false
+		],
+		[
+			"Delivery Van",
+			"crate",
+			"(250.0, 0.02, -156.0)",
+			[
+				[
+					"elec_board",
+					1
+				],
+				[
+					"ammo_45",
+					26
+				]
+			],
+			false
+		],
+		[
+			"Maintenance Locker",
+			"tool_cabinet",
+			"(296.6, 0.02, -153.0)",
+			[
+				[
+					"ind_cell",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Screening Supplies",
+			"medical_cabinet",
+			"(286.0, 0.0, -62.0)",
+			[
+				[
+					"med_bandage",
+					3
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(289.05, 0.02, -5.5)",
+			[],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(218.85, 0.02, -0.5)",
+			[
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(240.45, 0.02, 10.5)",
+			[
+				[
+					"med_bandage",
+					2
+				],
+				[
+					"ammo_762x39",
+					18
+				]
+			],
+			false
+		],
+		[
+			"Staff Car",
+			"vehicle",
+			"(267.45, 0.02, 10.5)",
+			[
+				[
+					"shotgun_farmhand",
+					1
+				],
+				[
+					"ammo_12buck",
+					10
+				]
+			],
+			false
+		],
+		[
+			"Parked Car",
+			"vehicle",
+			"(218.85, 0.02, 56.5)",
+			[
+				[
+					"ind_cell",
+					1
+				],
+				[
+					"med_bandage",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Parked Car",
+			"vehicle",
+			"(235.05, 0.02, 46.5)",
+			[
+				[
+					"ammo_9mm",
+					15
+				],
+				[
+					"salvage_signal_wand",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Parked Car",
+			"vehicle",
+			"(262.05, 0.02, 46.5)",
+			[
+				[
+					"med_bandage",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Parked Car",
+			"vehicle",
+			"(270.15, 0.02, 46.5)",
+			[
+				[
+					"salvage_wheel_hub",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Parked Car",
+			"vehicle",
+			"(286.35, 0.02, 46.5)",
+			[],
+			false
+		],
+		[
+			"Diner Supply Truck",
+			"house_kitchen",
+			"(275.0, 0.02, 96.5)",
+			[
+				[
+					"salvage_door_hinge",
+					1
+				],
+				[
+					"food_canned",
+					2
+				]
+			],
+			false
+		],
+		[
+			"Laundry Crates",
+			"crate",
+			"(296.5, 0.02, 92.0)",
+			[
+				[
+					"mat_panel",
+					2
+				],
+				[
+					"salvage_aluminum_sheet",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Survivor Cache",
+			"survivor_stash",
+			"(213.0, 0.0, 126.0)",
+			[
+				[
+					"med_kit",
+					1
+				],
+				[
+					"ammo_762x39",
+					15
+				],
+				[
+					"rifle_rem700",
+					1
+				]
+			],
+			false
+		],
+		[
+			"Patrol Car",
+			"vehicle",
+			"(295.0, 0.02, 153.0)",
+			[
+				[
+					"med_bandage",
+					3
+				]
+			],
+			false
+		],
+		[
+			"surface",
+			"val_watch",
+			"(159.2, 0.53, -119.4)",
+			1
+		],
+		[
+			"surface",
+			"salvage_antique_camera",
+			"(-149.4, 0.53, 20.8)",
+			1
+		],
+		[
+			"surface",
+			"salvage_medical_tape",
+			"(36.0, 0.45, -50.0)",
+			1
+		]
+	],
+	"items": {
+		"ammo_12buck": 217,
+		"ammo_12slug": 31,
+		"ammo_45": 394,
+		"ammo_556_nato": 112,
+		"ammo_556_nato_sp": 126,
+		"ammo_58x42": 31,
+		"ammo_762": 129,
+		"ammo_762x39": 321,
+		"ammo_762x39_ap": 20,
+		"ammo_762x39_sp": 57,
+		"ammo_9mm": 579,
+		"bag_hiker": 1,
+		"bag_sling": 8,
+		"bio_samples": 14,
+		"book_biology_2": 1,
+		"book_close_quarters_2": 1,
+		"book_close_quarters_3": 1,
+		"book_engineering_1": 1,
+		"book_engineering_2": 2,
+		"book_fieldcraft_5": 2,
+		"book_maintenance_1": 3,
+		"book_maintenance_4": 1,
+		"book_maintenance_5": 1,
+		"book_medicine_1": 1,
+		"book_medicine_2": 1,
+		"book_medicine_3": 1,
+		"book_medicine_4": 1,
+		"book_medicine_5": 1,
+		"book_mobility_1": 1,
+		"book_scavenging_1": 1,
+		"book_survival_3": 1,
+		"bp_radio_set": 2,
+		"case_improvised": 1,
+		"case_med": 1,
+		"cloth_beanie": 5,
+		"cloth_fleece": 3,
+		"cloth_gloves": 6,
+		"cloth_rainshell": 1,
+		"cloth_sunhat": 3,
+		"cloth_thermal": 2,
+		"cloth_vent_shirt": 3,
+		"drink_electrolyte": 2,
+		"drink_water": 46,
+		"elec_board": 76,
+		"elec_drive": 42,
+		"elec_radio": 26,
+		"elec_scanner": 7,
+		"eq_damaged_terminal": 2,
+		"food_canned": 50,
+		"food_ration": 15,
+		"fot_communications1": 1,
+		"fot_interface1": 2,
+		"fot_positioning1": 1,
+		"fot_storage1": 2,
+		"fot_storage2": 1,
+		"helmet_steel": 1,
+		"ind_cell": 58,
+		"ind_fuse": 13,
+		"ind_gears": 23,
+		"ind_wire": 22,
+		"maint_clean": 7,
+		"maint_desiccant": 14,
+		"maint_lube_cold": 2,
+		"maint_lube_general": 14,
+		"maint_warmer": 3,
+		"mat_cement": 4,
+		"mat_fabric": 6,
+		"mat_hardware": 67,
+		"mat_lumber": 13,
+		"mat_paint": 1,
+		"mat_panel": 4,
+		"mat_scrap_metal": 7,
+		"med_bandage": 260,
+		"med_kit": 28,
+		"part_flip_sights": 1,
+		"part_grip_angled": 1,
+		"part_handguard_ris": 1,
+		"part_holo_compact": 1,
+		"part_pmag_black": 1,
+		"pistol_p9": 1,
+		"rifle_ak47": 1,
+		"rifle_as_val": 1,
+		"rifle_m16_service": 1,
+		"rifle_m4_carbine": 1,
+		"rifle_qbz97": 1,
+		"rifle_rem700": 3,
+		"rig_chest": 2,
+		"salvage_air_filter": 1,
+		"salvage_aircraft_tie_down_ring": 2,
+		"salvage_aluminum_sheet": 3,
+		"salvage_antique_camera": 2,
+		"salvage_aviation_radio": 1,
+		"salvage_camping_stove": 1,
+		"salvage_carbon_fiber_sheet": 1,
+		"salvage_cmos_battery": 2,
+		"salvage_coil_spring": 1,
+		"salvage_collectible_coin": 1,
+		"salvage_desktop_cpu": 3,
+		"salvage_diagnostic_connector": 2,
+		"salvage_disposable_syringe": 2,
+		"salvage_door_hinge": 5,
+		"salvage_drive_belt": 1,
+		"salvage_duct_tape": 3,
+		"salvage_engine_control_unit": 1,
+		"salvage_enterprise_nvme_drive": 1,
+		"salvage_epoxy_resin": 1,
+		"salvage_ethernet_cable": 1,
+		"salvage_examination_gloves": 1,
+		"salvage_facility_blueprint": 4,
+		"salvage_fuel_pump": 2,
+		"salvage_headlight_bulb": 3,
+		"salvage_heavy_duty_padlock": 2,
+		"salvage_hex_bolt_pack": 1,
+		"salvage_high_density_ai_accelerator": 1,
+		"salvage_industrial_adhesive": 2,
+		"salvage_keyboard_controller": 2,
+		"salvage_lighter": 2,
+		"salvage_machine_lubricant": 1,
+		"salvage_maintenance_logbook": 3,
+		"salvage_mechanical_luxury_watch": 1,
+		"salvage_medical_tape": 1,
+		"salvage_metal_bracket": 2,
+		"salvage_micropipette": 2,
+		"salvage_miniature_display": 1,
+		"salvage_navigation_receiver": 1,
+		"salvage_network_adapter": 2,
+		"salvage_oil_filter": 1,
+		"salvage_phillips_screwdriver": 1,
+		"salvage_pliers": 3,
+		"salvage_precision_gear_assembly": 1,
+		"salvage_pressure_gauge": 2,
+		"salvage_programmable_logic_controller": 1,
+		"salvage_radiation_dosimeter": 1,
+		"salvage_ram_module": 3,
+		"salvage_reinforced_tubing": 1,
+		"salvage_research_notebook": 2,
+		"salvage_restricted_access_card": 1,
+		"salvage_rl_mission_briefing": 1,
+		"salvage_roller_bearing": 1,
+		"salvage_rubber_gasket": 2,
+		"salvage_saline_bag": 1,
+		"salvage_sata_cable": 5,
+		"salvage_shipping_manifest": 2,
+		"salvage_signal_wand": 3,
+		"salvage_silicone_sealant": 2,
+		"salvage_silver_bracelet": 1,
+		"salvage_spark_plug": 1,
+		"salvage_starter_motor": 1,
+		"salvage_steel_mesh": 2,
+		"salvage_sterile_gauze": 3,
+		"salvage_stethoscope": 1,
+		"salvage_usb_cable": 1,
+		"salvage_valve_wheel": 1,
+		"salvage_wheel_hub": 1,
+		"salvage_wi_fi_module": 3,
+		"salvage_windshield_wiper": 3,
+		"salvage_wood_screws": 2,
+		"shotgun_farmhand": 6,
+		"treat_catalyst": 4,
+		"treat_serum": 2,
+		"treat_stabilizer": 9,
+		"treat_suppressant": 52,
+		"val_antibiotics": 3,
+		"val_shard": 10,
+		"val_watch": 34
+	},
+	"loose": 74,
+	"probes": 2,
+	"scene": "res://scenes/maps/outbreak_perimeter/outbreak_perimeter.tscn",
+	"searches": 728,
+	"seed": 3102334187,
+	"starts": 5
+}

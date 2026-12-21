@@ -378,9 +378,24 @@ def floorplan(item,index,departures=None):
             elif use=="chapel":
                 for pier in (.41,.69):
                     front.append((side*a*pier,1.29,1.37,4.16,"glass"))
+            elif use=="bungalow":
+                for pier in (.452,.708):
+                    front.append((side*a*pier,a*.214,1.01,2.31,"glass"))
+            elif kind=="hall":
+                # The public suites have ribbon lights either side of a
+                # masonry pier. Sleeping rooms get individual punched lights.
+                private = use in fitout.BEDS
+                for pier in (.471,.689):
+                    front.append((side*a*pier,a*(.132 if private else .185),
+                                  1.24 if private else 1.02,2.54,"glass"))
             else:
                 front.append((side*a*.58,a*(.627 if kind=="trade" else .414),glass,2.31,"glass"))
-            back.append((side*a*.54,a*.31,1.3 if kind=="house" else 2.225 if use=="mess" else 1.,3.33 if use=="mess" else 2.24,"glass"))
+            if use=="cafe" and side==-1:
+                back.append((-a+2.58,2.36,2.25,3.12,"glass"))
+            elif use=="cafe":
+                back.append((2.43,1.47,1.22,2.41,"glass"))
+            else:
+                back.append((side*a*.54,a*.31,1.3 if kind=="house" else 2.225 if use=="mess" else 1.,3.33 if use=="mess" else 2.24,"glass"))
     wall("x",b,-a,a,1,front)
     wall("x",-b,-a,a,-1,back)
     for side in [-1,1]:
@@ -389,6 +404,18 @@ def floorplan(item,index,departures=None):
             openings[0]=(-b*.53,b*.42,1.34,2.29,"glass")
         if use=="chapel":
             openings=[(b*f,1.22,1.44,4.25,"glass") for f in (-.72,-.36,0,.36,.72)]
+        if kind=="house":
+            if side==1:
+                openings[0]=(-b*.48,1.28,1.68,2.29,"glass")
+            if use=="adobe":
+                openings[1]=(b*.55,b*.268,1.34,2.26,"glass")
+            elif use=="ranch":
+                openings[1]=(b*.56,b*.55,1.1,2.31,"glass")
+        if use=="cafe":
+            # A high light clears the west wall splashback and range hood.
+            rear=(-b*.49,1.22,2.55,3.29,"glass") if side<0 else (-b*.49,1.22,1.82,2.54,"glass")
+            openings=[rear,
+                      (b*.407,b*1.035,1.04,2.68,"glass")]
         if large:
             openings=[(b*f,b*.32,head*.68,head*.91,"glass") for f in [-.65,0,.65]]
         wall("z",side*a,-b+.16,b-.16,side,openings)
@@ -406,6 +433,9 @@ def floorplan(item,index,departures=None):
             bed_door = cut-.685
         wall("x",divider,-a+.16,a-.16,gaps=[(bed_door,1.17,0,2.14,"arch"),(bath_door,1.16,0,2.14,"arch")])
         wall("z",cut,-b+.16,divider-.08)
+        # Separate the WC from the utility aisle. The return ends before
+        # the approach to the washer, clear of the rear privacy light.
+        wall("z",a-1.23,-b+.16,-b+(1.65 if use=="bungalow" else 1.42),t=.108)
         if use=="adobe" and a>=5.69:
             # Short return hides the refrigerator from the bedroom passage.
             wall("z",hand*(a-3.60),divider+.08,divider+1.37)
@@ -446,10 +476,23 @@ def floorplan(item,index,departures=None):
                      "public" if public and t==1 else "staff")
         table="medical_case" if use in fitout.MEDICAL else "locker"
     elif kind=="trade":
-        wall("x",-1.51,-a+.16,a-.16,gaps=[(0,1.61,0,2.21,"arch")])
+        openings=[(0,1.61,0,2.21,"arch")]
+        if use=="cafe":
+            openings.append((-a+2.43,2.14,1.13,2.22,"pass"))
+        wall("x",-1.51,-a+.16,a-.16,gaps=openings)
         room("Street counter","Customers",(-a,-1.51,a,b),"public")
-        room("Back shop","Deliveries",(-a,-b,a,-1.51),"staff")
+        if use=="cafe":
+            # Washroom against the plumbing riser, with its own high light.
+            wall("z",a-2.24,-b+.16,-1.59,gaps=[(-3.38,1.09,0,2.14,"arch")])
+            room("Back shop","Deliveries",(-a,-b,a-2.24,-1.51),"staff")
+            room("Staff WC","Washroom",(a-2.24,-b,a,-1.51),"staff")
+            path((0,-3.38),(a-1.14,-3.38))
+        else:
+            room("Back shop","Deliveries",(-a,-b,a,-1.51),"staff")
         fitout.shop(place, a, b, use, index)
+        if use=="cafe":
+            place("toilet",a-.88,-b+.57)
+            place("scrub_sink",a-1.17,-2.01,180)
         table="food_supply" if use in ("cafe","market") else "tool_kit"
     elif kind=="assembly":
         room({"mess":"Dining hall", "gym":"Evacuation shelter","chapel":"Chapel"}[use],
@@ -470,6 +513,8 @@ def floorplan(item,index,departures=None):
     fitout.history(place,kind,use,a,b,index,event)
     mounts=fitout.mounts(drawing,kind,use,a,b)
     properties.extensions(drawing,bays,kind,use,index,b,hand if kind=="house" else 1)
+    if kind=="house":
+        fitout.dressing_corner(place,use,cut,b)
     parts=list(drawing.parts())
     obstacles=[]
     for axis,pos,start,end,t,lo,hi,*_ in parts:
@@ -483,9 +528,38 @@ def floorplan(item,index,departures=None):
             if use=="chapel":
                 col=[s*1.88,round(b+1.46,3),.883,2.697]
             else:
-                col=[round(s*(a-.59),3),round(b+2.34,3),.19,.19]
+                post=.52 if use=="bungalow" else .19
+                col=[round(s*(a-.59),3),round(b+2.34,3),post,post]
             columns.append(col)
             obstacles.append(rectangle(col))
+    # The two arcade piers sit on the porch, outside both the doorway
+    # and the ramp. The side aisles remain open between the piers.
+    if kind=="hall" and use not in fitout.BEDS:
+        for s in (-1,1):
+            col=[s*2.16,round(b+2.25,3),.46,.72]
+            columns.append(col)
+            obstacles.append(rectangle(col))
+    # Keep the additions within the original reserved five metre forecourt.
+    # The rear service slab, cistern and porch guards also obstruct a walker.
+    site_cuts=[]
+    if kind=="house":
+        site_cuts.append([a-.67,-b-1.08,1.21,1.21])
+        if use=="adobe":
+            # Low enclosed garden with a return facing the front path.
+            for s in (-1,1):
+                reach=1.58 if s==1 else 2.08
+                site_cuts.append([s*(a-.24),b+2.69+reach*.5,.31,reach])
+                site_cuts.append([s*((a+1.67)*.5),b+2.69+reach,(a-1.53),.31])
+            for s in (-1,1):
+                site_cuts.append([s*(a+.26),-b+.24,.47,.69])
+        else:
+            for s in (-1,1):
+                if s not in wings:
+                    site_cuts.append([s*((a-2.47)*.5+1.89),b+2.32,a-2.47,.122])
+        if use=="ranch":
+            hand=-bays[0]["side"] if bays else (1 if index%2 else -1)
+            for x in (1.93,a-.49):
+                site_cuts.append([hand*x,b+4.76,.206,.206])
     for i,obj in enumerate(drawing.bounds):
         for obstacle in obstacles:
             assert obj.disjoint(obstacle),(index,use,i,drawing.furniture[i],obstacle.bounds)
@@ -507,7 +581,7 @@ def floorplan(item,index,departures=None):
                 walls=drawing.walls,parts=parts,furniture=drawing.furniture,paths=drawing.paths,
                 floor_offsets=fitout.floor_offsets(drawing.furniture),
                 mounts=mounts,surfaces=fitout.belongings(drawing,index),
-                points={},containers={},stock=table,columns=columns,bays=bays,
+                points={},containers={},stock=table,columns=columns,bays=bays,site_cuts=site_cuts,
                 footprints=[list(g.exterior.coords)[:4] for g in drawing.bounds])
     properties.sockets(plan)
     return plan

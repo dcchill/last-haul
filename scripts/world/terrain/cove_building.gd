@@ -1,6 +1,7 @@
 extends Node3D
 ## One local frame per lot. The finished floor is y=0, w and d are half extents.
 const BOUNDS = preload("res://scripts/world/terrain/cove_bounds.gd")
+const FRONTAGE := preload("res://scripts/world/terrain/cove_frontage.gd")
 const PALETTE := {
 	"farm_sage":["metal_painted","779073"],"farm_iron":["steel","514f49"],
 	"farm_rust":["rust","ae7958"],"farm_rubber":["rubber","3d3b36"],
@@ -309,17 +310,24 @@ func _shop() -> void:
 	var h := 9.7 if hotel else (6.7 if upper else rng.randf_range(3.75,4.5))
 	var wall := "brick" if title in ["General Store","Sheriff","Hardware","Mountain Hotel"] else ("stone" if title in ["Valley Bank","Cove Diner"] else "umber")
 	var trim := "green" if title in ["General Store","Pharmacy","Sheriff"] else ("red" if title in ["Post Office","Cove Diner","Barber"] else "tar")
+	var shop := FRONTAGE.new(self)
 	box(wall,0,h/2,-d+0.11,2*w,h,0.22,true)
 	for s in [-1,1]:
-		box(wall,s*(w-0.11),h/2,0,0.22,h,2*d-0.44,true)
+		if opened and (s==1 if title=="Cove Diner" else s==-1):
+			shop.shop_side(s,wall,h)
+		else:
+			box(wall,s*(w-0.11),h/2,0,0.22,h,2*d-0.44,true)
 		box(wall,s*(w-0.38),1.42,d-0.11,0.76,2.84,0.22,true)
 		box("stone",s*(w-0.38),0.36,d,0.82,0.72,0.34)
 		box("stone",s*(w-0.38),2.71,d,0.84,0.19,0.39)
-		var span := w-1.56
-		var x: float = s*(0.8+span/2)
-		box(trim,x,0.35,d-0.1,span,0.7,0.2,true)
-		_window(x,1.6,d,span,1.8,not opened,trim)
-		box(trim,s*0.76,1.26,d,0.13,2.52,0.3,true)
+		if opened:
+			shop.display(s,trim)
+		else:
+			var span := w-1.56
+			var x: float = s*(0.8+span/2)
+			box(trim,x,0.35,d-0.1,span,0.7,0.2,true)
+			_window(x,1.6,d,span,1.8,true,trim)
+			box(trim,s*0.76,1.26,d,0.13,2.52,0.3,true)
 		box("iron",s*(w-0.37),1.43,d+0.17,0.085,2.86,0.08)
 		box("rust",s*(w-0.37),0.32,d+0.19,0.11,0.64,0.11)
 		for j in range(1,5):
@@ -335,6 +343,7 @@ func _shop() -> void:
 	else:
 		box(wall,0,(h+2.5)/2,d-0.12,2*w,h-2.5,0.24,true)
 	_shop_sides(h)
+	shop.street(h)
 	box(trim,0,3.17,d+0.08,w*2-0.42,0.85,0.19)
 	for y in ([2.73,3.61] if hotel else [2.73,3.61,h+0.08]):
 		box("stone",0,y,d+0.12,w*2+0.14,0.12,0.44)
@@ -359,7 +368,7 @@ func _shop() -> void:
 		box("stone",-w+1,h+1.12,-d+1,0.93,0.12,0.93)
 	if upper:
 		box("lime",0,3.24,0,2*w-0.44,0.2,2*d-0.5)
-	if title in ["Cove Diner","General Store","Barber","Hardware"]:
+	if title in ["Barber","Hardware"]:
 		var count := int((w-0.65)*5)
 		var stripe := (w-0.65)*2/count
 		for i in count:
@@ -433,14 +442,15 @@ func _entry() -> void:
 	for i in 10:
 		emit("oak" if i%3 else "aged",cube,centre+slope.z*size.z*((i+0.5)/10.0-0.5),Vector3(width,0.12,size.z*0.099),slope)
 	if not barn:
-		box("tin",0,0.014,d+0.086,1.39,0.026,0.155)
+		var threshold := d-FRONTAGE.setback(title) if town else d
+		box("tin",0,0.014,threshold+0.086,1.39,0.026,0.155)
 		for s in [-1,1]:
-			box("cream",s*0.747,1.23,d+0.04,0.098,2.46,0.22)
-			box("tar",s*0.704,1.222,d+0.09,0.036,2.44,0.041)
-			box("aged",s*0.758,0.127,d+0.158,0.123,0.253,0.031)
+			box("cream",s*0.747,1.23,threshold+0.04,0.098,2.46,0.22)
+			box("tar",s*0.704,1.222,threshold+0.09,0.036,2.44,0.041)
+			box("aged",s*0.758,0.127,threshold+0.158,0.123,0.253,0.031)
 			for y in [0.25,1.3,2.2]:
-				box("iron",s*0.701,y,d+0.16,0.025,0.11,0.03)
-		box("cream",0,2.45,d+0.04,1.62,0.12,0.25)
+				box("iron",s*0.701,y,threshold+0.16,0.025,0.11,0.03)
+		box("cream",0,2.45,threshold+0.04,1.62,0.12,0.25)
 
 
 func _country() -> void:
@@ -461,6 +471,10 @@ func _country() -> void:
 			paint = "umber"
 	var gap := 2.0 if barn or garage else 0.8
 	var lintel := 3.9 if barn else (2.6 if garage else 2.48)
+	# Rebake the Meadow Cabin PEDS pilot after changing this house assembly.
+	if not (garage or barn or chapel):
+		FRONTAGE.new(self).house(h,paint)
+		return
 	box(paint,0,h/2,-d+0.09,2*w,h,0.18,true)
 	for s in [-1,1]:
 		box(paint,s*(w-0.09),h/2,0,0.18,h,2*d-0.36,true)
@@ -517,6 +531,8 @@ func _country() -> void:
 	elif not opened:
 		_board_door()
 	_roof(h,pitch,paint)
+	if garage or barn or chapel:
+		FRONTAGE.new(self).outbuilding(garage)
 	if chapel:
 		box("cream",0,7.13,d-1.26,2.42,4.18,2.42)
 		box("tar",0,8.21,d,1.33,1.4,0.12)
@@ -529,20 +545,16 @@ func _country() -> void:
 		emit("tin",spire,Vector3(0,11,d-1.26),Vector3(1,1.86,1),Basis(Vector3.UP,PI/4))
 		box("cream",0,13.2,d-1.26,0.12,1.36,0.12)
 		box("cream",0,13.41,d-1.26,0.82,0.12,0.12)
-	elif not barn and not garage and w>3:
-		box("umber",-w+0.58,h*0.5+0.9,-d+0.86,0.86,h+1.8,0.78,true)
-		box("stone",-w+0.58,h+1.86,-d+0.86,1.02,0.15,0.98)
-		_porch()
 
 func _roof(h: float,pitch: float,paint: String) -> void:
 	var ridge := h+w*pitch
 	var run := w+0.46
 	var span := run*sqrt(1+pitch*pitch)
-	var gable := MeshKit.new()
-	gable.extrude("wood",PackedVector2Array([Vector2(-w,-.025),Vector2(w,-.025),Vector2(0,w*pitch)]),.18)
-	var infill := gable.build()
+	# Keep the gable UV and tangent channels compatible with the wall batch.
+	var infill := PrismMesh.new()
+	infill.size = Vector3(2*w,w*pitch,.18)
 	for s in [-1,1]:
-		emit(paint,infill,Vector3(0,h,s*(d-.09)),Vector3.ONE,Basis.IDENTITY)
+		emit(paint,infill,Vector3(0,(h+ridge)*.5,s*(d-.09)),Vector3.ONE,Basis.IDENTITY)
 		# Screened attic vent behind overlapping hickory slats. Barn vents
 		# occupy the high bay over the hayloft.
 		var vents := 2 if barn else 1
@@ -608,9 +620,15 @@ func _inside() -> void:
 			var inside := w-(0.22 if town else 0.18)
 			box("tar",s*(inside-0.021),0.069,0,0.046,0.136,d*2-0.39)
 			box("oak",s*(inside-0.041),0.143,0,0.018,0.022,d*2-0.39)
-		box("tar",0,0.067,-d+0.195,2*w-0.4,0.132,0.069)
+		if home:
+			# The service sill is flush with the working porch.
+			box("tar",-2.79,.067,-d+.195,6.02,.132,.069)
+			box("tar",3.78,.067,-d+.195,4.04,.132,.069)
+		else:
+			box("tar",0,0.067,-d+0.195,2*w-0.4,0.132,0.069)
 	if town:
 		_shop_details()
+		FRONTAGE.new(self).counter()
 		box("aged",-2.23,0.48,-0.76,1.02,0.96,4.5,true)
 		box("oak",-2.23,1,-0.76,1.15,0.09,4.64)
 		for i in 6:
@@ -699,12 +717,11 @@ func _inside() -> void:
 		prop("bed_single",1.58,3,3.56,PI)
 		box("lime",-2.56,4.43,0,6.4,2.86,0.15,true)
 		box("lime",3.07,4.43,0,1.66,2.86,0.15,true)
+		FRONTAGE.new(self).farm_rooms()
 	else:
 		_pendant(0,2.81,0,0.58)
 		_panel(0.13,1.52,-d+0.2,1.18,0.77)
-		prop("bed_single",w-1,0,-d+1.49)
-		prop("dining_table",-w+1.38,0,0.57,PI/2)
-		prop("+camp_lantern",w-0.85,0,1.39,0,false)
+		FRONTAGE.new(self).cabin_rooms()
 		box("umber",-w+0.92,0.76,-d+0.65,1.48,1.52,1.01,true)
 		box("tar",-w+0.92,0.47,-d+1.17,0.95,0.86,0.045)
 		box("basalt",-w+0.92,0.043,-d+1.27,1.71,0.085,0.47)
@@ -916,7 +933,7 @@ func _tractor(x: float,z: float) -> void:
 	solid("metal",Vector3(x,y+0.85,z),Vector3(2.25,1.7,3.49))
 
 
-func _pendant(x: float,ceiling: float,z: float,drop: float) -> void:
+func _pendant(x: float,ceiling: float,z: float,drop: float,task := false) -> void:
 	var y := ceiling-drop
 	box("rubber",x,y+drop/2,z,0.019,drop,0.019)
 	box("iron",x,ceiling-0.027,z,0.17,0.055,0.17)
@@ -942,10 +959,10 @@ func _pendant(x: float,ceiling: float,z: float,drop: float) -> void:
 	box("iron",x,y+0.111,z,0.088,0.087,0.091)
 	var light := OmniLight3D.new()
 	light.position = Vector3(x,y-0.24,z)
-	light.omni_range = 5.4 if barn else 3.9
-	light.light_energy = 2.45 if barn else 1.25
+	light.omni_range = 2.52 if task else (5.4 if barn else 3.9)
+	light.light_energy = .83 if task else (2.45 if barn else 1.25)
 	light.light_color = Color("ffcf98")
-	light.shadow_enabled = true
+	light.shadow_enabled = not task
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 28
 	light.distance_fade_length = 12
@@ -996,9 +1013,13 @@ func _shop_details() -> void:
 		for i in 11:
 			box("aged",s*(w-0.237),0.62,-d+0.55+i*0.87,0.057,1.23,0.84)
 		box("oak",s*(w-0.21),1.26,0,0.13,0.068,d*2-0.4)
-	prop("+child_backpack",-1.17,0,1.5,0.38,false)
-	prop("+crushed_food_tin",-0.43,0.02,-1.6,0.38,false)
-	prop("+crushed_cans_in_dirt",2.32,0.01,1.02,0.38,false)
+	if title=="Cove Diner":
+		prop("+crushed_food_tin",-1.52,0.02,-1.6,0.38,false)
+	elif title=="General Store":
+		prop("+child_backpack",-1.17,0,1.5,0.38,false)
+		prop("+crushed_cans_in_dirt",2.32,0.01,1.02,0.38,false)
+	else:
+		prop("+discarded_disposable_glove",-1.2,.012,1.34,.68,false)
 
 func _bale(centre: Vector3,loft: bool,index: int) -> void:
 	var id := (3 if loft else 0)+index%3

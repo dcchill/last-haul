@@ -23,6 +23,16 @@ func _ready() -> void:
 	bunker = preload("res://scripts/world/bunker_finishes.gd").instantiate(load(scene_path))
 	print("MASONRY ",bunker.get_meta("finish_batches",Vector2i.ZERO))
 	add_child(bunker)
+	if "--staffed" in args:
+		for shop: String in Trading.SHOPS:
+			var model := ScavModel.create("trader")
+			if model == null:
+				capture_failures.append("Missing trader for "+shop)
+				continue
+			bunker.add_child(model)
+			model.position = bunker.get_node("Markers/"+shop+"_Shopkeeper").position
+			model.look_at(bunker.get_node("Markers/"+shop+"_Interaction").global_position)
+			model.relax()
 	player = Player.new()
 	player.start_in_first_person = true
 	player.safe_mode = true

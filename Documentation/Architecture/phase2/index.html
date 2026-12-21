@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul • Phase 2 inspection</title>
+<style>
+:root{color-scheme:dark;font:16px/1.45 system-ui;color:#e5e8de;background:#14181b}
+body{margin:0 auto;max-width:1840px;padding:2.6vw}
+header,nav,.tools,footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header,footer{justify-content:space-between}
+h1{font-weight:460;letter-spacing:-.04em;margin:0;font-size:clamp(25px,3vw,46px)}
+small,figcaption,output{color:#adb5b5;font:14px/1.6 monospace}
+small{letter-spacing:.12em;text-transform:uppercase;color:#ffbf79}
+main{margin:22px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))}
+figure{margin:0;min-width:0}img{width:100%;display:block;object-fit:contain;background:#101315}
+figcaption{padding:.65em 0;overflow-wrap:anywhere}
+a{color:#ffd098}a:hover{color:white}
+nav{padding:18px 0;margin-top:25px;border-top:1px solid #374247;border-bottom:1px solid #374247}
+select,input,button{font:inherit;color:inherit;border:1px solid #48535a;background:#252c30;padding:.55em;border-radius:5px;max-width:100%}
+button{cursor:pointer;padding-inline:1em}
+button:hover{background:#434d50}
+#shot{flex:1;min-width:180px}
+.tools{margin-left:auto}
+footer{border-top:1px solid #374247;padding-top:18px;color:#aeb9b9}
+</style>
+<header><div><small>Last Haul &nbsp;/&nbsp; Phase 2</small><h1>Architecture inspection</h1></div>
+<div class="tools"><a href="README.md">Review</a> · <a href="../coverage.csv">Coverage</a> · <a href="protection.json">Protected maps</a></div></header>
+<nav>
+<select id="group" aria-label="Review set"></select>
+<input type="search" placeholder="Filter by name or lot" id="filter" aria-label="Filter frame name">
+<select id="shot" aria-label="Camera"></select>
+<div class="tools"><button id="prev" aria-label="Previous view">←</button><output id="number"></output><button id="next" aria-label="Next view">→</button></div>
+</nav>
+<main id="photos" aria-live="polite"></main>
+<footer><span>Open a frame for its original Godot capture. Use the arrow keys to step through views.</span><span id="stats"></span></footer>
+<script src="views.js"></script>
+<script>
+const pick=id=>document.getElementById(id)
+const group=pick("group"), shot=pick("shot"), filter=pick("filter"), gallery=pick("photos")
+const label=pair=>pair[0].split("/").pop().slice(0,-4)
+let entries=[]
+for (const [title,list] of Object.entries(views)) group.add(new Option(title+" ("+list.length+")",title))
+function render(){
+  gallery.replaceChildren()
+  const pair=entries[shot.selectedIndex]
+  pick("number").value=(shot.selectedIndex+1)+" / "+entries.length
+  if(!pair){gallery.textContent="No matching views.";return}
+  history.replaceState(null,"","#"+encodeURIComponent(pair[0]))
+  pair.forEach((path,index)=>{
+    const fig=document.createElement("figure"), link=document.createElement("a"), img=new Image(), desc=document.createElement("figcaption")
+    img.src=path
+    img.alt=path
+    link.href=path
+    link.target="_blank"
+    link.rel="noopener"
+    link.append(img)
+    desc.textContent=(pair.length===1?"":index?"Current  /  ":"Before  /  ")+path
+    fig.append(link,desc)
+    gallery.append(fig)
+  })
+}
+function update(target){
+  shot.replaceChildren()
+  entries=views[group.value].filter(pair=>label(pair).toLowerCase().includes(filter.value.trim().toLowerCase()))
+  for(const pair of entries)shot.add(new Option(label(pair),pair[0],false,pair[0]===target))
+  render()
+}
+function step(n){if(entries.length){shot.selectedIndex=(shot.selectedIndex+n+entries.length)%entries.length;render()}}
+group.onchange=()=>{filter.value="";update()}
+filter.oninput=()=>update()
+shot.onchange=render
+pick("next").onclick=()=>step(1)
+pick("prev").onclick=()=>step(-1)
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT"].includes(e.target.tagName))return
+  if(e.key==="ArrowRight")step(1)
+  if(e.key==="ArrowLeft")step(-1)
+})
+const initial=decodeURIComponent(location.hash.slice(1))||"badlands/before/150_lounge.jpg"
+const match=Object.keys(views).find(g=>views[g].some(p=>p[0]===initial))
+if(match)group.value=match
+const all=Object.values(views).flat()
+pick("stats").textContent=all.filter(p=>p.length===2).length+" pairs · "+all.flat().length+" frames"
+update(initial)
+</script>
+</html>

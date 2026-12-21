@@ -1,0 +1,269 @@
+[before]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["res://Documentation/Architecture/phase2/whiteout/before", "architecture", "service"]
+FIT 857 rooms, 7759 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LOAD ms 10064 window (1280, 720)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH B04_street mean 2.43 p95 3.25 p99 3.59 max 3.66 cpu 1.14 gpu 1.79 calls 548 prim 831929 video 1223 tex 876
+BENCH C04_quarter mean 2.56 p95 3.94 p99 4.16 max 4.41 cpu 0.89 gpu 2.41 calls 915 prim 1203408 video 1234 tex 879
+BENCH F06_front mean 2.55 p95 3.55 p99 4.21 max 4.65 cpu 0.93 gpu 2.33 calls 735 prim 1656311 video 1238 tex 879
+BENCH F06_door mean 2.87 p95 3.77 p99 4.45 max 5.27 cpu 1.32 gpu 2.26 calls 829 prim 1720917 video 1238 tex 879
+BENCH F07_street mean 2.35 p95 3.60 p99 3.68 max 4.03 cpu 0.97 gpu 2.13 calls 813 prim 1080702 video 1239 tex 879
+BENCH F06_laundry mean 3.50 p95 4.57 p99 5.91 max 10.36 cpu 1.15 gpu 3.35 calls 925 prim 1983206 video 1239 tex 879
+
+[newday]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["res://Documentation/Architecture/phase2/whiteout/after", "architecture", "service"]
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LOAD ms 11132 window (1280, 720)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+BENCH B04_street mean 2.20 p95 3.09 p99 3.30 max 3.32 cpu 0.87 gpu 1.87 calls 558 prim 848737 video 1226 tex 876
+BENCH C04_quarter mean 2.40 p95 3.15 p99 3.43 max 3.95 cpu 0.88 gpu 2.22 calls 904 prim 1228300 video 1237 tex 879
+BENCH F06_front mean 2.66 p95 3.41 p99 3.54 max 3.63 cpu 0.96 gpu 2.55 calls 758 prim 1706017 video 1243 tex 879
+BENCH F06_door mean 2.89 p95 3.49 p99 4.71 max 4.79 cpu 0.89 gpu 2.75 calls 851 prim 1766879 video 1243 tex 879
+BENCH F07_street mean 2.29 p95 3.16 p99 3.32 max 3.38 cpu 0.87 gpu 2.07 calls 813 prim 1095061 video 1243 tex 879
+BENCH F06_laundry mean 2.80 p95 3.45 p99 3.56 max 3.62 cpu 0.98 gpu 2.73 calls 947 prim 2025644 video 1243 tex 879
+
+[newshops]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["res://Documentation/Architecture/phase2/whiteout/after", "architecture", "workshops", "quick"]
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LOAD ms 7928 window (1280, 720)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[newnight]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["res://Documentation/Architecture/phase2/whiteout/night", "architecture", "service", "night", "quick"]
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LOAD ms 11112 window (1280, 720)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[shopnight]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["res://Documentation/Architecture/phase2/whiteout/night", "architecture", "workshops", "night", "quick"]
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LOAD ms 9087 window (1280, 720)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[surveyfull]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+PRESET High scale 1.0 ["res://Documentation/Architecture/phase2/whiteout/facades", "architecture", "all_sites", "quick"]
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LOAD ms 7842 window (1280, 720)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[match]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+FIT 857 rooms, 7776 articles, 321 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 7610
+VIEW whiteout_approach calls 1148.0 primitives 1877567.0
+VIEW whiteout_door calls 916.0 primitives 1753883.0
+VIEW whiteout_room calls 1388.0 primitives 2036675.0
+VIEW whiteout_front calls 929.0 primitives 1797077.0
+VIEW whiteout_rear calls 2047.0 primitives 2386083.0
+VIEW whiteout_flank calls 1507.0 primitives 1844315.0
+VIEW whiteout_roof calls 622.0 primitives 1264693.0
+VIEW whiteout_soiled_intake calls 1854.0 primitives 2188574.0
+VIEW whiteout_sorting calls 1870.0 primitives 2197895.0
+VIEW whiteout_laundry calls 1107.0 primitives 1962280.0
+VIEW whiteout_clean_issue calls 1102.0 primitives 1916894.0
+
+[walk]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+SHAFTS 106 segments, failures 0
+ROOM WALK 3 round trips, 46.9703674316406 m, failures 0
+ROUTES 886 local navigation paths, failures 0 ms 11187
+TILES 15 snaps and 4 actor routes, cumulative failures 0
+LOAD ms 21132 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+SHIFT 75 props, 30 views
+WALK 5797 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 0
+LAYOUT 857 rooms, 319 search targets, navigation true, failures 0
+
+[operation]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+OPERATIONS 939 moving leaves, 610 panes, 330 searchable
+COMMISSION failures 0
+LOAD ms 7431 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+WALK 5797 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 0
+
+[trip]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+HAUL start (161.0, 24.48047, 534.0) climate clear
+HAUL WC / bathroom cabinet treat_stabilizer at (248.3546, 15.1203, 388.9314)
+DPM 7447 ticks, 348.75733204931 m, 57 waypoints, exit (211.1218, 18.43999, 513.5568)
+HAUL extracted via Lower Mountain Road in 137.616666666668 seconds, retained treat_stabilizer x 1
+LOAD ms 28641 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[transit]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FIT 857 rooms, 7776 articles, 316 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+RAID ["stable", true, 3] seed 2493890783 start moraine ms 5833 nav_ms 2016 total MiB 1625
+EXIT Cable Car at (-7.0, 98.12018, 321.0) state done duration 16.666666666667
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+RAID ["partial", false, 4] seed 1557983946 start freight_verge ms 2680 nav_ms 319 total MiB 1659
+EXIT Emergency Service Tunnel at (-13.84017, 72.12026, 29.0) state done duration 19.4166666666668
+FIT 857 rooms, 7776 articles, 321 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+RAID ["emergency", false, 0] seed 1038172208 start timber_spur ms 3070 nav_ms 413 total MiB 1658
+EXIT Northern Ridge Trail at (-316.0, 177.2602, -503.0) state done duration 13.0833333333336
+FIT 857 rooms, 7776 articles, 327 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+RAID ["disruption", false, 1] seed 3643145412 start south_ridge ms 1980 nav_ms 287 total MiB 1658
+EXIT Eastern Maintenance Road at (476.0, 4.210176, -302.0) state done duration 13.0833333333336
+FIT 857 rooms, 7776 articles, 322 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+RAID ["stable", false, 2] seed 2623558496 start intake_trail ms 2951 nav_ms 344 total MiB 1661
+EXIT Lower Mountain Road at (211.0, 18.44018, 514.0) state done duration 13.0833333333336
+ROUNDS failures 0
+
+[open1]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FIT 857 rooms, 7776 articles, 321 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LAYOUT 857 rooms, 321 search targets, navigation true, failures 0
+SEARCH B04 Cable drums / electronics case loose_tech hold 1.96 stacks 1 Open Cable drums / electronics case
+SEARCH C04 Clean change / locker locker hold 2.156 stacks 2 Open Clean change / locker
+SEARCH D04 Records / filing cabinet filing_drawer hold 1.176 stacks 0 Open Records / filing cabinet (empty)
+SEARCH D04 WC / bathroom cabinet bathroom_cabinet hold 1.372 stacks 2 Open WC / bathroom cabinet
+SEARCH D04 Watch / electronics case electronics_case hold 1.764 stacks 2 Open Watch / electronics case
+SEARCH E02 Tool store / tool chest tool_cabinet hold 2.548 stacks 1 Open Tool store / tool chest
+SEARCH F02 Living 1 / tv stand quick_bag hold 1.274 stacks 2 Open Living 1 / tv stand
+SEARCH F02 Parcel / metal crate crate hold 2.352 stacks 1 Open Parcel / metal crate
+SEARCH F02 Bedroom 2 / nightstand house_bedroom hold 1.96 stacks 0 Open Bedroom 2 / nightstand (empty)
+SEARCH F02 Riser service / tool box tool_kit hold 1.372 stacks 2 Open Riser service / tool box
+SEARCH F02 Kitchen 3 / food cooler house_kitchen hold 1.764 stacks 2 Open Kitchen 3 / food cooler
+SEARCH F02 Living 4 / tv stand quick_bag hold 1.274 stacks 3 Open Living 4 / tv stand
+SEARCH F02 Bath 4 / bathroom cabinet bathroom_cabinet hold 1.372 stacks 1 Open Bath 4 / bathroom cabinet
+SEARCH F02 Linen / bathroom cabinet quick_bag hold 1.274 stacks 2 Open Linen / bathroom cabinet
+SEARCH F02 Riser service / tool box tool_kit hold 1.372 stacks 2 Open Riser service / tool box
+SEARCH F02 Guest suite / suitcase house_bedroom hold 1.96 stacks 1 Open Guest suite / suitcase
+SEARCH F02 Dining / food box food_supply hold 1.372 stacks 2 Open Dining / food box
+SEARCH F02 Stores / metal crate crate hold 2.352 stacks 2 Open Stores / metal crate
+SEARCH F06 Soiled intake / shelf metal quick_bag hold 1.274 stacks 1 Open Soiled intake / shelf metal
+SEARCH F07 Heated refuge / locker survivor_stash hold 2.744 stacks 3 Open Heated refuge / locker
+SEARCH G02 Parts / tool chest tool_cabinet hold 2.548 stacks 2 Open Parts / tool chest
+SEARCH G02 Workbenches / tool chest tool_cabinet hold 2.548 stacks 1 Open Workbenches / tool chest
+SEARCH locker Engineer locker locker hold 2.156 stacks 3 Open Engineer locker
+SEARCH filing_cabinet Shift files filing_drawer hold 1.176 stacks 1 Open Shift files
+SEARCH tool_chest Fitter's chest tool_cabinet hold 2.548 stacks 2 Open Fitter's chest
+SEARCH electronics_case Telemetry spares electronics_case hold 1.764 stacks 2 Open Telemetry spares
+SEARCH tool_chest Filter tools tool_cabinet hold 2.548 stacks 2 Open Filter tools
+SEARCH duffel_bag Night shift bag quick_bag hold 1.274 stacks 2 Open Night shift bag
+SEARCH metal_crate Undelivered stock crate hold 2.352 stacks 1 Open Undelivered stock
+SEARCH medical_case Responder kit medical_case hold 1.568 stacks 1 Open Responder kit
+SEARCH research_case Treatment records wo_restricted hold 3.724 stacks 4 Open Treatment records
+SEARCH electronics_case Panel spares wo_compute hold 3.185 stacks 3 Open Panel spares
+SEARCH electronics_case Gamma reserve wo_compute hold 3.185 stacks 2 Open Gamma reserve
+SEARCH total 332 locked 0 initially empty 30 stacks 604 failures 0
+LOAD ms 10477 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[open13]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LAYOUT 857 rooms, 319 search targets, navigation true, failures 0
+SEARCH B04 Cable drums / electronics case loose_tech hold 1.96 stacks 1 Open Cable drums / electronics case
+SEARCH C04 Clean change / locker locker hold 2.156 stacks 1 Open Clean change / locker
+SEARCH D04 Change / locker locker hold 2.156 stacks 1 Open Change / locker
+SEARCH D04 WC / bathroom cabinet bathroom_cabinet hold 1.372 stacks 0 Open WC / bathroom cabinet (empty)
+SEARCH D04 Watch / electronics case electronics_case hold 1.764 stacks 2 Open Watch / electronics case
+SEARCH E02 Inspection / filing cabinet filing_drawer hold 1.176 stacks 1 Open Inspection / filing cabinet
+SEARCH F02 Living 1 / tv stand quick_bag hold 1.274 stacks 1 Open Living 1 / tv stand
+SEARCH F02 Bedroom 2 / nightstand house_bedroom hold 1.96 stacks 1 Open Bedroom 2 / nightstand
+SEARCH F02 Bath 2 / bathroom cabinet bathroom_cabinet hold 1.372 stacks 0 Open Bath 2 / bathroom cabinet (empty)
+SEARCH F02 Riser service / tool box tool_kit hold 1.372 stacks 1 Open Riser service / tool box
+SEARCH F02 Bedroom 3 / nightstand house_bedroom hold 1.96 stacks 1 Open Bedroom 3 / nightstand
+SEARCH F02 Kitchen 4 / food cooler house_kitchen hold 1.764 stacks 2 Open Kitchen 4 / food cooler
+SEARCH F02 Bedroom 4 / nightstand house_bedroom hold 1.96 stacks 2 Open Bedroom 4 / nightstand
+SEARCH F02 Linen / bathroom cabinet quick_bag hold 1.274 stacks 1 Open Linen / bathroom cabinet
+SEARCH F02 Riser service / tool box tool_kit hold 1.372 stacks 2 Open Riser service / tool box
+SEARCH F02 Guest room / nightstand house_bedroom hold 1.96 stacks 2 Open Guest room / nightstand
+SEARCH F02 Washroom / bathroom cabinet bathroom_cabinet hold 1.372 stacks 1 Open Washroom / bathroom cabinet
+SEARCH F02 Living / tv stand quick_bag hold 1.274 stacks 2 Open Living / tv stand
+SEARCH F06 Soiled intake / shelf metal quick_bag hold 1.274 stacks 3 Open Soiled intake / shelf metal
+SEARCH F07 Drying / shelf metal quick_bag hold 1.274 stacks 3 Open Drying / shelf metal
+SEARCH G02 WC / bathroom cabinet bathroom_cabinet hold 1.372 stacks 1 Open WC / bathroom cabinet
+SEARCH G02 Inspection / filing cabinet filing_drawer hold 1.176 stacks 0 Open Inspection / filing cabinet (empty)
+SEARCH locker Engineer locker locker hold 2.156 stacks 2 Open Engineer locker
+SEARCH filing_cabinet Shift files filing_drawer hold 1.176 stacks 1 Open Shift files
+SEARCH tool_chest Fitter's chest tool_cabinet hold 2.548 stacks 3 Open Fitter's chest
+SEARCH electronics_case Telemetry spares electronics_case hold 1.764 stacks 2 Open Telemetry spares
+SEARCH tool_chest Filter tools tool_cabinet hold 2.548 stacks 2 Open Filter tools
+SEARCH duffel_bag Night shift bag quick_bag hold 1.274 stacks 2 Open Night shift bag
+SEARCH metal_crate Undelivered stock crate hold 2.352 stacks 2 Open Undelivered stock
+SEARCH medical_case Responder kit medical_case hold 1.568 stacks 3 Open Responder kit
+SEARCH research_case Treatment records wo_restricted hold 3.724 stacks 5 Open Treatment records
+SEARCH electronics_case Panel spares wo_compute hold 3.185 stacks 2 Open Panel spares
+SEARCH electronics_case Gamma reserve wo_compute hold 3.185 stacks 3 Open Gamma reserve
+SEARCH total 330 locked 0 initially empty 26 stacks 574 failures 0
+LOAD ms 9150 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[populated13]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FIT 857 rooms, 7776 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+ERROR: Missing research encounter groups
+ROSTER humans 19 active 1 infected { "B2": 14, "Other": 45 } awake 36 cold variants 4
+ROSTER failures 1
+HAUL start (161.0, 24.48047, 534.0) climate clear
+HAUL reached WC / bathroom cabinet stacks remaining 0 searched true
+HAUL WC / bathroom cabinet  at (248.5274, 15.12023, 388.769)
+LOAD ms 27711 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 2
+
+[test_final]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+2574 checks, 0 failures
+
+[generate]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+PEDS whiteout 1263ms 0 hits 1 buildings []
+PEDS completed res://.tmp/whiteout-phase2/b04.json
+
+[verify]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+PEDS 1201 checks 0 failures
+
+[peds_capture]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+FIT 857 rooms, 7767 articles, 321 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+PEDS install true changes 2 materials 10 warnings []
+PEDS unchanged gameplay state [355991, 332, 5, 0]
+PEDS install true changes 2 materials 10 warnings []
+PEDS unchanged gameplay state [355991, 332, 5, 0]
+
+[audit]
+whiteout     low_approach     {'cpu': -0.106, 'gpu': 0.044, 'draws': 1.0, 'video_mb': 0.506, 'texture_mb': 0.504} []
+whiteout     high_approach    {'cpu': -0.039, 'gpu': 0.074, 'draws': 1.0, 'video_mb': 0.506, 'texture_mb': 0.504} []
+whiteout     low_near         {'cpu': 0.086, 'gpu': 0.056, 'draws': 0.0, 'video_mb': 0.506, 'texture_mb': 0.504} []
+whiteout     high_near        {'cpu': 0.051, 'gpu': 0.139, 'draws': 0.0, 'video_mb': 0.506, 'texture_mb': 0.504} []
+Retained capture and publication checks passed

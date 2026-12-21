@@ -1,24 +1,4 @@
-extends "res://scripts/world/badlands/bend_building.gd"
-## River Bend infill. Street-facing +Z, ground-floor datum at the top of
-## the slab. Large silhouettes stay resident from the opposite canyon rim.
-const PINE := "pbr_planks_bare@weathered"
-const OAK := "pbr_wood_dark@aged"
-const BLUE := "pbr_metal_painted_blue@weathered"
-const LIME := "pbr_drywall_cream@aged"
-const FLOOR := "pbr_tile_red@dirty"
-const GABLE := "pbr_planks_white@weathered"
-var a: float
-var b: float
-var h: float
-var family: String
-var tenant: String
-var serial: int
-var large: bool
-var home: bool
-var trim: String
-var facing: int
-var coat: Dictionary
-var roof_height: float
+extends "res://scripts/world/badlands/street_frame.gd"
 
 func build(plan: Dictionary) -> void:
 	begin(plan)
@@ -55,6 +35,10 @@ func build(plan: Dictionary) -> void:
 		m.pop()
 		b = a
 		a = half
+	elif Palette.flat_roof(layout):
+		_lantern()
+	elif _is_machine_shop():
+		_sawtooth()
 	else:
 		_roof()
 	if large:
@@ -63,9 +47,20 @@ func build(plan: Dictionary) -> void:
 	elif tenant=="chapel":
 		_chapel()
 	else:
-		_veranda()
+		if tenant=="cafe":
+			_diner()
+		elif tenant=="bungalow":
+			_craftsman()
+		elif family=="hall" and layout.columns.size()>2:
+			_arcade()
+		else:
+			_veranda()
 		for wing: Dictionary in plan.bays:
 			_extension(wing)
+	if home:
+		_court()
+	else:
+		_receiving()
 	# Keep lintels, door openings, roof geometry and the veranda from
 	# aircraft height. Fine ironwork and interior props have local ranges.
 	_surface(m,self,"Mesh",coat)
@@ -74,16 +69,26 @@ func build(plan: Dictionary) -> void:
 	_services()
 	_fit_out()
 	_occupation()
+	if home:
+		# Preserve windows, trim, lamps and service runs across the street.
+		# Kitchen fittings and textiles have their own shorter draw distance.
+		_surface(m,self,"Envelope",coat)
+		get_node("Envelope").visibility_range_end = 116.
+		m = MeshKit.new()
 	preload("res://scripts/world/badlands/street_interiors.gd").new().dress(self)
 	_surface(m,self,"Hardware",coat)
 	var detail := get_node("Hardware") as MeshInstance3D
-	detail.visibility_range_end = 154. if large else 116.
+	detail.visibility_range_end = 154. if large else 48. if home else 116.
 	detail.visibility_range_end_margin = 8.
+	if home:
+		detail.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_kit(kit,Transform3D.IDENTITY,global_position.y)
 	finish()
 	for child in get_children():
 		if child is GeometryInstance3D and child.name in [&"Interior",&"FittingKit"]:
 			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if home:
+				child.visibility_range_end = 56.
 
 func _slab() -> void:
 	var intake: bool = layout.road=="Intake road" and family=="hall"
@@ -240,25 +245,11 @@ func _shell() -> void:
 			for j in count+1:
 				var z := lerpf(.21-b,b-.21,float(j)/count)
 				m.box(trim,Vector3(s*(a+.039),h*.5,z),Vector3(.099,h,.152))
-		else:
+		elif not Palette.flat_roof(layout):
 			m.box(LIME,Vector3(0,h-.027,s*b*.5),Vector3(2.*a,.054,b))
 
 func _roof() -> void:
 	roof_height = h
-	if Palette.flat_roof(layout):
-		panel(GREY,Vector3(0,h+.096,0),Vector3(2.*a+.24,.21,2.*b+.24))
-		for side: float in SIDES:
-			m.box(BLOCK,Vector3(side*a,h+.319,0),Vector3(.32,.64,2.*b-.32))
-			m.box(GALV,Vector3(side*a,h+.656,0),Vector3(.399,.052,2.*b),.005)
-			var rise := 1.12 if side>0 and family=="trade" else .65
-			m.box(BLOCK,Vector3(0,h+rise*.5,side*b),Vector3(2.*a+.32,rise,.32))
-			m.box(trim,Vector3(0,h+rise,side*b),Vector3(2.*a+.41,.072,.396),.006)
-		if tenant=="adobe":
-			for i in 8:
-				m.cyl(OAK,Vector3((i-3.5)*a*.254,h+.22,b+.139),.088,.523,10,Vector3.BACK)
-		else:
-			cooler(Vector3(a*.46,h+.205,-b*.26))
-		return
 	# Chorded bowstring hangar, or a pitched standing-seam roof built
 	# over timber rafters. The wall infill follows the underside of each sheet.
 	var bow := family=="hangar" or tenant in ["supply","rescue","gym"]
@@ -281,7 +272,10 @@ func _roof() -> void:
 		for s: float in SIDES:
 			var end := Vector3(0,h,b*s)
 			m.push_at(end)
-			m.extrude(GABLE if home else BLOCK,PackedVector2Array([Vector2(x0,-.027),Vector2(x1,-.027),
+			var base := 0.
+			if bow and large and i>=6 and i<18:
+				base = _end_light(x0,x1,rise,s)
+			m.extrude(GABLE if home else BLOCK,PackedVector2Array([Vector2(x0,base-.027),Vector2(x1,base-.027),
 				Vector2(x1,y1-h),Vector2(x0,y0-h)]),.211)
 			m.pop()
 			m.box(trim,Vector3(at.x,at.y-.034,s*length*.5),Vector3(dim.x,.24,.075),.004,Vector3(0,0,angle))
@@ -315,6 +309,15 @@ func _roof() -> void:
 func _loading() -> void:
 	var w: float = layout.walls[0][6][0][1]
 	var door: float = layout.walls[0][6][0][3]
+	if _motor_bay():
+		_folding_door(w,door)
+	else:
+		_sliding_door(w,door)
+		if family=="depot" or tenant in ["shed","stores","salvage"]:
+			_freight_cover(w,door)
+	_trusses(w)
+
+func _sliding_door(w: float,door: float) -> void:
 	for s: float in SIDES:
 		var span := a-w*.5-.31
 		var x := s*(w*.5+.17+span*.5)
@@ -326,15 +329,20 @@ func _loading() -> void:
 			m.box(OCHRE,Vector3(s*(w*.5+.167),y,b+.496),Vector3(.145,.17,.02))
 	var wall_h := h-door
 	m.box(IRON,Vector3(0,door+.091,b+.26),Vector3(a*2+.336,.18,.32))
+	if family=="depot" or tenant in ["shed","stores","salvage"]:
+		return
 	m.box(trim,Vector3(0,door+wall_h*.587,b+.193),Vector3(a*2+.32,wall_h*.649,.154),.013)
 	stencil(Vector3(0,door+wall_h*.575,b+.274),layout.sign,clampf(wall_h*.256,.221,.585))
-	var beams := ceili(b*.416)
+
+func _trusses(w: float) -> void:
+	var beams := ceili(b*.4)
 	for i in beams+1:
 		var z := (float(i)/beams-.5)*(b*2-.929)
 		for s: float in SIDES:
 			m.box(IRON,Vector3((a-.279)*s,h*.5,z),Vector3(.187,h,.246))
-			m.tube(GALV,Vector3((a-.351)*s,h-.331,z),Vector3(0,roof_height-.37,z),.109)
-			m.tube(IRON,Vector3(a*s*.54,h-.331,z),Vector3(a*s*.38,lerpf(h,roof_height,.57)-.41,z),.061)
+			if not _is_machine_shop():
+				m.tube(GALV,Vector3((a-.351)*s,h-.331,z),Vector3(0,roof_height-.37,z),.109)
+				m.tube(IRON,Vector3(a*s*.54,h-.331,z),Vector3(a*s*.38,lerpf(h,roof_height,.57)-.41,z),.061)
 		m.box(IRON,Vector3(0,h-.251,z),Vector3(a*2-.45,.21,.173))
 		for s: float in SIDES:
 			m.box(OCHRE,Vector3(s*w*.421,.005,z),Vector3(.096,.009,1.83))
@@ -360,8 +368,6 @@ func _veranda() -> void:
 	m.box(GALV,Vector3(centre,end+.099,b+2.884),Vector3(width+.087,.034,.06))
 	for j in ceili(width/.61):
 		m.box(OAK if home else IRON,roof+Vector3(left-centre+.24+j*.61,-.104,0),Vector3(.062,.11,3.094),.003,Vector3(pitch,0,0))
-	if tenant=="bungalow":
-		_porch_gable(end)
 	if tenant=="adobe":
 		for i in 5:
 			m.cyl(OAK,Vector3((i-2)*.67,end-.095,b+2.791),.087,.632,14,Vector3.BACK)
@@ -416,6 +422,8 @@ func _joinery() -> void:
 				m.box(OAK if home else trim,Vector3(0,height-.045,0),Vector3(w,.108,t+.055),.005)
 				for s: float in SIDES:
 					m.box(OAK if home else WHITE,Vector3(s*(w*.5-.018),height*.5,0),Vector3(.048,height,t+.044),.004)
+			elif gap[4]=="pass":
+				_order_window(w,height)
 			elif gap[4]=="glass":
 				var wet: bool = home and ((wall[0]=="z" and wall[1]>0. and gap[0]<0.) or (wall[0]=="x" and wall[1]<0. and gap[0]>0.))
 				glazing(w,height,t,ceili(w/1.36),3 if tenant=="chapel" else 2 if large or family=="trade" else 1,trim,"pbr_glass_frosted@aged" if wet or tenant=="chapel" else GLASS)
@@ -463,10 +471,11 @@ func _fit_out() -> void:
 	var span := 3 if large else 2
 	for i in span:
 		var z := (float(i)/(span-1)-.5)*b
+		var ceiling := roof_height if Palette.flat_roof(layout) and (family=="hall" or z>0) else h
 		m.box(IRON,Vector3(0,h-.479,z),Vector3(1.4,.086,.247),.006)
 		m.box(WHITE,Vector3(0,h-.548,z),Vector3(1.24,.065,.211),.005)
 		for x in [-.492,.492]:
-			m.cyl(GALV,Vector3(x,h-.212,z),.012,.433,6)
+			m.cyl(GALV,Vector3(x,(ceiling+h-.433)*.5,z),.012,ceiling-h+.433,6)
 	if large:
 		for i in range(1,ceili(2.*b/3.6)):
 			m.box(IRON,Vector3(0,.001,-b+i*3.6),Vector3(a*2-.35,.004,.017))
@@ -583,39 +592,16 @@ func _occupation() -> void:
 				var z := b*.51*t
 				m.box(WHITE,Vector3(s*5.72,h-.134,z),Vector3(1.31,.091,.331),.008)
 	# Bounce from the front window is only visible inside the room.
-	var lamp := OmniLight3D.new()
-	lamp.position = Vector3(-1.717,2.17,b*.43)
-	lamp.omni_range = minf(6.1,b*.96)
-	lamp.light_color = Color("fae1b8")
-	lamp.light_energy = .53
-	lamp.distance_fade_enabled = true
-	lamp.distance_fade_begin = 23.
-	lamp.distance_fade_length = 8.
-	lamp.add_to_group("mercy_daylight")
-	add_child(lamp)
+	_bounce(Vector3(-1.717,2.17,b*.43),minf(6.1,b*.96))
+	if home:
+		_bounce(Vector3(-a*.55,2.13,-b+1.08),4.6)
+		_bounce(Vector3(a*.61,2.21,-b+1.02),4.4)
 
 func _bay_on(side: float) -> bool:
 	for wing: Dictionary in layout.bays:
 		if wing.side==side:
 			return true
 	return false
-
-func _porch_gable(end: float) -> void:
-	# Small timber truss over the centre steps. The rakes die into
-	# the main gable at the wall, above the shallow porch roof.
-	var reach := 1.78
-	var pitch := 26.
-	var rise := reach*tan(deg_to_rad(pitch))
-	m.push_at(Vector3(0,end+.112,b+2.916))
-	m.extrude(GABLE,PackedVector2Array([Vector2(-reach,0),Vector2(reach,0),Vector2(0,rise)]),.119)
-	m.box(WHITE,Vector3(0,.061,.094),Vector3(3.56,.134,.106),.007)
-	for s: float in SIDES:
-		var mid := Vector3(s*reach*.5,rise*.5,0)
-		m.box(GREY,mid+Vector3(0,.061,-1.356),Vector3(2.09,.113,3.01),.002,Vector3(0,0,-s*pitch))
-		m.box(WHITE,mid+Vector3.BACK*.158,Vector3(2.13,.113,.122),.004,Vector3(0,0,-s*pitch))
-		m.tube(OAK,Vector3(.82*s,.116,.142),Vector3(.081*s,rise-.14,.142),.051)
-	m.box(OAK,Vector3(0,rise*.5,.128),Vector3(.104,rise,.114),.005)
-	m.pop()
 
 func _extension(wing: Dictionary) -> void:
 	var w: float = wing.width
@@ -642,7 +628,7 @@ func _extension(wing: Dictionary) -> void:
 				m.cyl(OAK,Vector3(x,h-.188,d+.421),.082,1.04,14,Vector3.BACK)
 			for j in 9:
 				m.box(PINE,Vector3(0,h-.084,d+.216+j*.082),Vector3(w+.166,.044,.059),.004)
-		else:
+		elif tenant!="cafe":
 			var length := 1.16
 			for s: float in SIDES:
 				var anchor := Vector3(s*(w*.5-.21),3.487,d+.172)
@@ -768,6 +754,14 @@ func _chapel() -> void:
 		m.box(WHITE,at+Vector3(0,1.05,.113),Vector3(1.345,.15,.094),.007)
 
 func _works() -> void:
+	if not _motor_bay():
+		_sliding_hardware()
+	if not _is_machine_shop():
+		_roof_extract()
+	if family=="hangar" or tenant in ["motors","repair","garage","plant","salvage"]:
+		_hoist()
+
+func _sliding_hardware() -> void:
 	# Stacked sliding leaves, bearing rollers, hoist track and roof extract.
 	var gap: Array = layout.walls[0][6][0]
 	var head: float = gap[3]
@@ -780,6 +774,8 @@ func _works() -> void:
 		var at := Vector3(s*width*.366,head+.69,b+.45)
 		m.box(IRON,at,Vector3(.719,.11,.579),.007,Vector3(18,0,0))
 		m.box(WHITE,at-Vector3.UP*.066,Vector3(.591,.034,.396),.002,Vector3(18,0,0))
+
+func _roof_extract() -> void:
 	var length := b*1.71
 	var y := roof_height+.457
 	var span := minf(2.38,a*.18)
@@ -791,12 +787,13 @@ func _works() -> void:
 		for j in ceili(length/2.48):
 			m.box(trim,offset+Vector3(0,-.1,-length*.5+.21+2.48*j),Vector3(.162,1.27,.134))
 	panel(GREY,Vector3(0,y+.531,0),Vector3(span*2+.78,.137,length+.51))
-	if family=="hangar" or tenant in ["motors","repair","garage"]:
-		for s: float in SIDES:
-			var at := Vector3(a*.28*s,h-.61,0)
-			m.box(OCHRE,at,Vector3(.091,.426,b*1.85))
-			for face: float in SIDES:
-				m.box(OCHRE,at+Vector3.UP*.198*face,Vector3(.284,.046,b*1.85),.004)
-		var bridge := Vector3(0,h-.98,-b*.41)
-		m.box(OCHRE,bridge,Vector3(a*.62,.41,.46),.012)
-		m.box(IRON,bridge+Vector3(a*.186,-.266,0),Vector3(.727,.381,.652),.021)
+
+func _hoist() -> void:
+	for s: float in SIDES:
+		var at := Vector3(a*.28*s,h-.61,0)
+		m.box(OCHRE,at,Vector3(.091,.426,b*1.85))
+		for face: float in SIDES:
+			m.box(OCHRE,at+Vector3.UP*.198*face,Vector3(.284,.046,b*1.85),.004)
+	var bridge := Vector3(0,h-.98,-b*.41)
+	m.box(OCHRE,bridge,Vector3(a*.62,.41,.46),.012)
+	m.box(IRON,bridge+Vector3(a*.186,-.266,0),Vector3(.727,.381,.652),.021)

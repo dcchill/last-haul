@@ -159,6 +159,8 @@ func review() -> void:
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().footways(raid)
 		if args.has("haul"):
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().haul(raid)
+		if args.has("search_all") and headless:
+			failures += Layouts.new().search_all(raid)
 		if args.has("tablet") and not headless:
 			await _tablet(raid)
 		if args.has("dynamic") and not headless:
@@ -561,7 +563,8 @@ func photograph() -> void:
 			await RenderingServer.frame_post_draw
 		var sample_prop: bool = args.has("props") and key in ["weather","departure","archive"]
 		var sample_aftermath: bool = args.has("aftermath") and key in ["A01_entry","F01_entry","personnel","lockers","pharmacy","twin03"]
-		if not args.has("quick") and (args.has("layouts") or sample_prop or sample_aftermath or args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
+		var sample_service: bool = args.has("service") and key in Elevations.SERVICE_SAMPLE
+		if not args.has("quick") and (sample_service or args.has("layouts") or sample_prop or sample_aftermath or args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
 			await measure(key,rid)
 		var img := get_viewport().get_texture().get_image()
 		check(img.save_jpg(folder.path_join(key+".jpg"),.94)==OK,"Capture failed")

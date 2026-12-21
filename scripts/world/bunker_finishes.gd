@@ -5,6 +5,8 @@ extends RefCounted
 static func instantiate(scene: PackedScene) -> Node3D:
 	var result := scene.instantiate() as Node3D
 	_prepare(result)
+	if result.has_node("Shops") and result.has_meta("art_pass"):
+		preload("res://scripts/world/bunker_stalls.gd").new().install(result)
 	return result
 
 static func _prepare(bunker: Node3D) -> void:

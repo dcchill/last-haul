@@ -1,0 +1,209 @@
+Godot 4.7.2 stable  /  Phase 2  /  selected console output
+
+The seven suites are architecture, badlands_encounters, bunker_hub, map_scene, everglades, eden and layouts.
+Godot warnings included navigation voxel rounding and two-edge synchronization diagnostics. The GPU survey
+reported seven texture RIDs at shutdown. Headless test shutdown also reported leaked instances and resources.
+The fixed-rate combined run reported a protected Eidolon reachability failure. The normal run and the separate
+four-map floor check passed. No test threshold or protected map was edited to suppress that discrepancy.
+The seven missing finishes also fail with the original scripts. Shared equipment materials were left untouched.
+
+Compile
+-------
+compiled 664 scripts, 0 failures
+
+Room placements
+---------------
+ROOMS perimeter 883
+ROOMS terminal 18
+ROOMS eidolon 128
+ROOMS everglades 126
+PLACEMENTS 0
+
+Source floor audit
+------------------
+{'openings': 1007, 'windows': 2155, 'buildings': 247, 'rooms': 841, 'furniture': 6259, 'mounts': 586, 'surfaces': 355, 'porch': 157, 'cab_fittings': 8}
+Findings 0 Counter()
+
+Baked floor audit
+-----------------
+{'openings': 1007, 'windows': 2155, 'buildings': 247, 'rooms': 841, 'furniture': 6259, 'mounts': 586, 'surfaces': 355, 'porch': 157, 'cab_fittings': 8}
+Findings 0 Counter()
+
+Badlands navigation
+-------------------
+Street buildings 235 rooms 756
+Frontages 277 props 202 trees 158 poles 3614 pavement panels
+Navigation 56264 vertices 62990 triangles
+
+Real scene roll before
+----------------------
+SURVEY perimeter buildings 43 containers 728 loose 74 stacks 1020 build_ms 11955
+SURVEY terminal buildings 5 containers 102 loose 97 stacks 254 build_ms 5436
+SURVEY eidolon buildings 60 containers 157 loose 14 stacks 258 build_ms 15335
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 8570
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 4997
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 7223
+
+First cross-map check
+---------------------
+SURVEY perimeter buildings 43 containers 728 loose 74 stacks 1020 build_ms 12988
+SURVEY terminal buildings 5 containers 102 loose 97 stacks 254 build_ms 5635
+SURVEY eidolon buildings 60 containers 157 loose 14 stacks 258 build_ms 21552
+SURVEY woodlands buildings 50 containers 0 loose 0 stacks 0 build_ms 7941
+SURVEY whiteout buildings 60 containers 332 loose 0 stacks 604 build_ms 5256
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 8525
+
+Final River Bend
+----------------
+SURVEY badlands buildings 268 containers 1078 loose 45 stacks 549 build_ms 26124
+
+Final Blackwater
+----------------
+SURVEY everglades buildings 15 containers 194 loose 4 stacks 291 build_ms 6601
+
+Budget replays
+--------------
+ALLOCATIONS 7840 rolled 14379 loose 1460 failures 0
+
+Controls, drives and routes
+---------------------------
+READY 62990 polygons / 1078 containers / 4 SUVs
+PARKING 78 driveways
+TRIGGERS 1078
+REGIONS 204 max snap 0.56358587741852 PATROL legs 42
+SCAV 478 regions 1324 links []
+PATH Ellis AFB bends 37 shortfall 0.37776312232018
+PATH Mercy Springs bends 553 shortfall 0.43998992443085
+PATH Orchard Exchange bends 459 shortfall 0.12995266914368
+PATH Freight Depot bends 641 shortfall 0.27513182163239
+PATH The Boneyard bends 210 shortfall 0.17511108517647
+PATH Sunfield bends 891 shortfall 0.15107360482216
+PATH Water Treatment bends 724 shortfall 0.37107852101326
+PATH Last Chance bends 320 shortfall 0.4915509223938
+PATH Blackrock Quarry bends 690 shortfall 0.20834977924824
+PATH Eidolon Site 09 bends 1438 shortfall 0.03559389337897
+PATH Summit Relay bends 1473 shortfall 0.29324072599411
+PATH Quarantine Processing bends 1139 shortfall 0.43654942512512
+PATH Proving Grounds bends 812 shortfall 0.16316346824169
+PATH Camp Haven bends 364 shortfall 0.30977758765221
+RIVER (-1512.0, 3.754162, -956.0) water 5.21767115592957 swimming true
+FOOT (-795.0, 8.370944, 486.6856)
+DRIVE (-1416.0, 8.400037, 312.0001) to (-1416.0, 8.370799, 342.2725) km/h 50.8003280639648
+LIFT (-620.0, 33.76907, 613.0) rise 25.8390774726868
+RESULT 1718 checks, 0 failures
+
+Expeditions with sampled route endpoints
+----------------------------------------
+DEPLOY ellis_apron day clear 32205 ms
+HOUSE 163 searches 5 kitchen food_canned saved totals { "ind_wire": 1, "food_canned": 1 }
+ROUTE ellis_apron -> bl_sunfield -> bl_ellis -> bl_west_orders -> haul_gate 10319 m / 50.58 min recovered 1.0
+DEPLOY ellis_fan dusk clear 27700 ms
+ROUTE ellis_fan -> bl_range -> bl_prototype -> north_freight 10352 m / 50.75 min recovered 2.0
+DEPLOY ellis_ridge day fog 28352 ms
+ROUTE ellis_ridge -> bl_site09 -> bl_eidolon_data -> relay_spur 1285 m / 6.30 min recovered 3.0
+DEPLOY ellis_basin day clear 27712 ms
+SEARCH Mercy Springs driver's suitcase third person true spatial true eye distance 1.72166919708252
+ROUTE ellis_basin -> bl_mercy -> bl_ellis_records -> wash_gate 877 m / 4.30 min recovered 4.0
+RESULT 453 checks, 0 failures
+
+Camp searches and pickup with AI clear
+--------------------------------------
+SEARCH ["Buildings/East/Family Cabin", "Fridge"] (21.86785, 0.06082, -60.77477) stacks 2
+TRANSFER ammo_12buck total 24
+SEARCH ["Buildings/East/Family Cabin", "Bathroom Cabinet"] (12.50947, 0.06082, -57.7909) stacks 2
+TRANSFER med_bandage total 5
+SEARCH ["Buildings/East/Boat Repair Shed", "Tool Chest"] (69.6, 0.06082, 2.599998) stacks 3
+TRANSFER book_maintenance_4 total 1
+SEARCH ["Buildings/Northwest/Bait & Tackle Marina Store", "Till"] (-51.50822, 0.06082, -122.8) stacks 2
+TRANSFER val_watch total 1
+SURFACE food_canned at (43.12329, 0.825, -28.42976)
+SURFACE food_ration at (93.45807, 0.825, 35.31099)
+SURFACE drink_water at (5.047276, 0.825, 53.17412)
+SURFACE food_ration at (-164.512, 0.825, 38.695)
+AT EXIT done false (131.9108, 0.030022, 411.276) (131.9108, 0.0, 411.276)
+DEPART South Highway Roadblock { "ammo_12buck": 24, "med_bandage": 5, "book_maintenance_4": 1, "val_watch": 1, "food_canned": 2, "food_ration": 2, "drink_water": 2 }
+RESULT 0 failures
+
+Two players, raid and trade
+---------------------------
+{"bytes": [11084, 91752, 35522, 0], "count": 2, "host": true, "ms": 35176, "passed": true, "received": 106638}
+{"bytes": [2596, 104042, 0, 0], "count": 2, "host": false, "ms": 30753, "passed": true, "received": 138358}
+
+Two players, raid and trade at River Bend
+-----------------------------------------
+{"bytes": [15363, 84507, 30358, 0], "count": 2, "host": true, "ms": 54796, "passed": true, "received": 87168}
+{"bytes": [2612, 92545, 0, 0], "count": 2, "host": false, "ms": 49156, "passed": true, "received": 130228}
+
+Seven suites, initial maximum 90 FPS run
+----------------------------------------
+10357 checks, 0 failures
+
+Seven suites, fixed simulation rate
+-----------------------------------
+FAIL [test_layouts.test_loot_is_reachable] eidolon: every container is within reach of walkable floor (got 83, expected 0)
+10363 checks, 1 failures
+
+Isolated walkable floor rerun, maximum 90 FPS
+---------------------------------------------
+4 checks, 0 failures
+
+Current scripts, isolated floor check at fixed FPS
+--------------------------------------------------
+4 checks, 0 failures
+
+Previous scripts, isolated floor check at fixed FPS
+---------------------------------------------------
+4 checks, 0 failures
+
+Seven suites, repeat with final motel beds at maximum 90 FPS
+------------------------------------------------------------
+10363 checks, 0 failures
+
+Materials, original scripts
+---------------------------
+FAIL [test_loot_finishes] cloth_redline_cap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_cap missing wear material
+FAIL [test_loot_finishes] cloth_redline_wrap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_wrap missing wear material
+FAIL [test_loot_finishes] cloth_redline_gloves missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_gloves missing wear material
+FAIL [test_loot_finishes] ammo_rook missing wear material
+Material review  26319 checks, 7 failures
+
+Materials, updated scripts
+--------------------------
+FAIL [test_loot_finishes] cloth_redline_cap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_cap missing wear material
+FAIL [test_loot_finishes] cloth_redline_wrap missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_wrap missing wear material
+FAIL [test_loot_finishes] cloth_redline_gloves missing sewing map. Run the loot audit, studio and weather.py, then reimport.
+FAIL [test_loot_finishes] cloth_redline_gloves missing wear material
+FAIL [test_loot_finishes] ammo_rook missing wear material
+Material review  26319 checks, 7 failures
+
+Asset catalogue
+---------------
+warning: OTH-006 (PSX Visuals 1.5.0): in the game but still Under Review
+warning: OTH-007 (HD AK-47 (Hunyuan3D 2.1 output)): in the game but still Under Review
+warning: MSH-001 (Barrel (Meshy meshy-t2 output)): in the game but still Under Review
+warning: MSH-002 (Store shelf (Meshy meshy-t2 output)): in the game but still Under Review
+warning: MSH-003 (Outboard motor (Meshy meshy-t2 output)): in the game but still Under Review
+warning: MSH-004 (Checkout counter (Meshy meshy-t2 output)): in the game but still Under Review
+warning: MSH-005 (Vending machine (Meshy meshy-t2 output)): in the game but still Under Review
+warning: MSH-006 (Infected runner (Meshy meshy-t2.5 output)): in the game but still Under Review
+warning: MSH-007 (Infected stalker (Meshy meshy-t2.5 output)): in the game but still Under Review
+warning: MSH-008 (Infected brute (Meshy meshy-t2.5 output)): in the game but still Under Review
+warning: MSH-009 (Buzz cut survivor): in the game but still Under Review
+warning: MSH-010 (The Overseer): in the game but still Under Review
+warning: MSH-011 (HAHA (Helmet Attached HUD Augment)): in the game but still Under Review
+warning: MSH-012 (Redline Field Operative): in the game but still Under Review
+warning: MSH-013 (Redline Recon Operative): in the game but still Under Review
+warning: MSH-014 (Redline Heavy Operative): in the game but still Under Review
+0 errors, 16 warnings
+
+Architecture mutations and Badlands interior tests
+--------------------------------------------------
+Ran 15 tests in 0.063s
+OK
+Ran 11 tests in 2.606s
+OK

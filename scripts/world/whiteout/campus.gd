@@ -5,10 +5,19 @@ const SHEDS := ["C03","D03","E02","G01","G02","G03","G05","H01","H02"]
 const LODGES := ["A02","F01","F02","F03","F05","F07"]
 const CLINIC := ["C02","C04","F04"]
 const WATCH := ["E01","E03","E04","E05","H05"]
+const Service := preload("res://scripts/world/whiteout/service_buildings.gd")
+const Workshop := preload("res://scripts/world/whiteout/workshops.gd")
 # Bearing centres between the paired openings in both governor floors.
 const BUTTRESSES := [-23.17,-14.57,-4.31,5.08,14.47,24.59]
 
 func build() -> void:
+	if code in Service.SITES:
+		if k.visual:
+			_shell()
+		var service := Service.new()
+		service.setup(k,code,Vector2(w,d),h)
+		service.build()
+		return
 	_bearings()
 	if not k.visual:
 		return
@@ -17,6 +26,10 @@ func build() -> void:
 	var ends := preload("res://scripts/world/whiteout/service_ends.gd").new()
 	ends.setup(k,code,Vector2(w,d),h)
 	ends.build()
+	if code in ["D04","G02","E02"]:
+		var works := Workshop.new()
+		works.setup(k,code,Vector2(w,d),h)
+		works.build()
 	match code:
 		"B01": _communications()
 		"B03":
@@ -26,11 +39,11 @@ func build() -> void:
 		"C02": _helix()
 		"C03","G01","G03","E02","G02","G05": _freight()
 		"D03","H02": _engine()
-		"E01","E03","E04","E05","H05","D04": _watch()
-		"A02","F01","F02","F03","F05","F07": _housing()
+		"E01","E03","E04","E05","H05": _watch()
+		"A02","F01","F02","F03","F05": _housing()
 		"H01": _hydro()
 		"G04": _terminal()
-		_: _utilities()
+		"F04": _clinic()
 
 func _bearings() -> void:
 	if code in ["G01","G03","E02","G02"]:
@@ -112,13 +125,13 @@ func _shell() -> void:
 				for j in 6:
 					t.box("wood",Vector3(x+(j-2.5)*pitch/6,h*.73,.244),Vector3(.051,h*.46,.051))
 			box(CAST if code in SHEDS else DARK,x-pitch*.5+.07,h*.5,.19,.3,h,.39)
-		var clear_end := code not in ["G01","G03","G02","E01","F02","G04","C02","F03","H01","C01","H05","F04","C03"]
+		var clear_end := code not in ["G01","G03","G02","E01","F02","G04","C02","F03","H01","C01","H05","F04","C03","C04"]
 		if d>6 and clear_end and not (code=="E02" and side>0) and not (code in ["A02","F01","C03"] and side<0):
 			box(BASE,d*.6,h*.52,.32,3.79,2.46,.31)
 			box(FIRE,d*.6,h*.52-1.04,.49,3.81,.21,.064)
 			label(code,d*.6,h*.52,.49,1.41)
 		restore()
-	if code not in LODGES:
+	if code not in LODGES and code not in Service.SITES:
 		cap(0,h+.38,0,w*2+.74,d*2+.74,frame,.36)
 
 func _entry() -> void:
@@ -403,8 +416,6 @@ func _freight() -> void:
 		plant(-w*.5,h+.37,-2,w*.83,4.71,d)
 		ribbon(-w*.5,h+2.29,d*.5-1.91,w*.81,2.46)
 		rail(-w*.5,h+.51,d*.5-.83,w*.86,FIRE)
-	else:
-		plant(w*.4,h+.43,-3,w*.82,2.73,d*.74)
 	for s in [-1,1]:
 		turn(Vector3(0,0,s*d),0 if s>0 else 180)
 		var distance := 4.88 if s>0 else 2.21
@@ -529,7 +540,7 @@ func _watch() -> void:
 			m.tube(ZINC,Vector3(gx,h+.56,-7),Vector3(gx,h+1.92,-7),.119)
 			box(DARK,gx,h+1.98,-7,1.93,.41,.83)
 			box(WARM if powered else DARK,gx,h+2,-7.43,1.74,.31,.061)
-	if code in ["H05","D04"]:
+	if code=="H05":
 		plant(-w*.39,h+.44,-d*.46,w,2.23,d*.76)
 		cap(0,h+.53,d+.91,w*2+1.81,2.87,BASE,.72)
 		box("glass_blue",0,h-1.96,d+1.73,w*1.89,3.31,.053)
@@ -711,17 +722,13 @@ func _terminal() -> void:
 	m.cyl(ZINC,Vector3(0,14.81,12.06),.29,15.61,18,Vector3.RIGHT)
 	restore()
 
-func _utilities() -> void:
-	plant(-w*.31,h+.36,-d*.22,w*.96,2.16,d*.92,"metal_white" if code in CLINIC else FLUTE)
+func _clinic() -> void:
+	plant(-w*.31,h+.36,-d*.22,w*.96,2.16,d*.92,"metal_white")
 	for x in [w*.39,w*.64]:
 		var p := Vector3(x,h+.41,-d*.42)
 		m.cyl(ZINC,p+Vector3.UP*1.36,.68,2.8,14)
 		m.cyl(DARK,p+Vector3.UP*2.8,.81,.37,14)
 		line(m,"metal_grey",[p+Vector3.UP,Vector3(x,h+1.41,d*.41),Vector3(x,h,d*.41)],.32)
-	if code=="F04":
-		cap(-w*.34,4.29,d+2.32,w*1.41,4.86,"metal_white",.63)
-		for i in 2:
-			box("medical_red",-w*.68,6.09,d+.34,1.83 if i else .56,.56 if i else 1.83,.12)
-	if code=="C04":
-		box(FIRE,0,h+.48,d+.47,w*2,.41,.41)
-		rail(0,h+.61,d+.32,2*w-.53)
+	cap(-w*.34,4.29,d+2.32,w*1.41,4.86,"metal_white",.63)
+	for i in 2:
+		box("medical_red",-w*.68,6.09,d+.34,1.83 if i else .56,.56 if i else 1.83,.12)

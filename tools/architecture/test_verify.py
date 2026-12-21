@@ -31,6 +31,24 @@ class PropertyContract(unittest.TestCase):
         self.house["searches"]=[row]
         self.reject("unjustified fallback")
 
+    def test_required_nav_footprint(self):
+        del self.house["site_cuts"]
+        self.reject("missing site_cuts")
+
+    def test_damage_to_pier(self):
+        self.house["site_cuts"][0][2]=float("nan")
+        self.reject("invalid support")
+
+    def test_double_support(self):
+        self.house["site_cuts"].append(self.house["site_cuts"][0])
+        self.reject("repeated site")
+
+    def test_cafe_splashback(self):
+        self.house=deepcopy(self.land["blocks"]["block_150"])
+        west=next(w for w in self.house["walls"] if w[0]=="z" and w[5]==-1)
+        west[6][0][2]=1.8
+        self.reject("range hood")
+
     def test_double_budget(self):
         self.house["containers"]["stores"]="quick_bag"
         self.reject("obsolete single")

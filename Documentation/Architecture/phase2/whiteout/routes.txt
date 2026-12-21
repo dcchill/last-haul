@@ -1,0 +1,254 @@
+Whiteout, Godot 4.7.2, headless fixed 60 Hz, project review.tscn
+Paired runs use c0ebb4b4 Whiteout source and the current Whiteout source with identical original waypoints.
+Other code, map resources and the review driver are held constant in each pair.
+Lines selected from the game output, preserving order. Vector coordinates and distances in metres.
+
+[origwalk] c0ebb4b4 original driver waypoints   live weather haul roll=1
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP Parts / tool chest (270.353, 15.138, 384.6386)
+SHOP Workbenches / tool chest (247.647, 15.138, 375.7314)
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4048, 23.07561, 527.0219)
+WALKED 24 (192.7423, 20.0294, 505.3662)
+WALKED 36 (204.4314, 17.96819, 476.1481)
+WALKED 48 (222.1305, 17.38083, 449.7029)
+WALKED 60 (239.7879, 15.24107, 401.2267)
+DPM 3795 ticks, 171.598178465618 m, 69 waypoints, exit (244.5791, 15.00016, 392.4066)
+WALKED 0 (244.5791, 15.00016, 392.4066)
+WALKED 12 (256.5086, 15.1203, 388.3078)
+DPM 4175 ticks, 193.067586009158 m, 17 waypoints, exit (256.9246, 15.1203, 381.0203)
+WALKED 0 (256.9391, 15.1203, 380.7555)
+DPM 4219 ticks, 195.131765076658 m, 8 waypoints, exit (254.8814, 15.1203, 380.5924)
+WALKED 0 (254.8814, 15.1203, 380.5924)
+ERROR: DPM stopped at (254.4376, 15.121, 380.1928) for 2 / 12 (254.2, 15.3, 379.3636) after 4341 ticks
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 1
+
+[newwalk] rebuilt original driver waypoints   live weather haul roll=1
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP Parts / tool chest (270.353, 15.138, 384.6386)
+SHOP Workbenches / tool chest (247.647, 15.138, 375.7314)
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4048, 23.07561, 527.0219)
+WALKED 24 (192.7423, 20.0294, 505.3662)
+WALKED 36 (204.4314, 17.96819, 476.1481)
+WALKED 48 (222.1305, 17.38083, 449.7029)
+WALKED 60 (239.7879, 15.24107, 401.2267)
+DPM 3795 ticks, 171.598178465618 m, 69 waypoints, exit (244.5791, 15.00016, 392.4066)
+WALKED 0 (244.5791, 15.00016, 392.4066)
+WALKED 12 (256.5086, 15.1203, 388.3078)
+DPM 4175 ticks, 193.067586009158 m, 17 waypoints, exit (256.9246, 15.1203, 381.0203)
+WALKED 0 (256.9391, 15.1203, 380.7555)
+DPM 4219 ticks, 195.131765076658 m, 8 waypoints, exit (254.8814, 15.1203, 380.5924)
+WALKED 0 (254.8814, 15.1203, 380.5924)
+ERROR: DPM stopped at (254.4376, 15.121, 380.1928) for 2 / 12 (254.2, 15.3, 379.3636) after 4341 ticks
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 1
+
+[orighaul] c0ebb4b4 original driver waypoints   live weather populated haul roll=13
+ERROR: Missing research encounter groups
+ROSTER humans 19 active 1 infected { "B2": 14, "Other": 45 } awake 36 cold variants 4
+ROSTER failures 1
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP WC / bathroom cabinet (247.6541, 15.138, 389.36)
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4049, 23.07545, 527.0217)
+WALKED 24 (192.7471, 20.02906, 505.3595)
+WALKED 36 (204.4338, 17.96791, 476.1551)
+WALKED 48 (222.1303, 17.38083, 449.7032)
+WALKED 60 (239.7944, 15.2402, 401.2146)
+DPM 3793 ticks, 171.629017472966 m, 69 waypoints, exit (244.5971, 15.00032, 392.3733)
+WALKED 0 (244.5971, 15.00032, 392.3733)
+WALKED 12 (256.8236, 15.12023, 388.7532)
+DPM 4037 ticks, 185.419198819203 m, 13 waypoints, exit (256.8236, 15.12023, 388.7532)
+WALKED 0 (256.8236, 15.12023, 388.7532)
+DPM 4081 ticks, 187.526868824614 m, 8 waypoints, exit (254.9142, 15.12023, 388.3819)
+WALKED 0 (254.9142, 15.12023, 388.3819)
+DPM 4195 ticks, 193.973134756787 m, 5 waypoints, exit (248.5274, 15.12023, 388.769)
+HAUL reached WC / bathroom cabinet stacks remaining 0 searched true
+HAUL WC / bathroom cabinet  at (248.5274, 15.12023, 388.769)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 2
+
+[newhaul] rebuilt original driver waypoints   live weather populated haul roll=13
+ERROR: Missing research encounter groups
+ROSTER humans 19 active 1 infected { "B2": 14, "Other": 45 } awake 36 cold variants 4
+ROSTER failures 1
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP WC / bathroom cabinet (247.6541, 15.138, 389.36)
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4049, 23.07545, 527.0217)
+WALKED 24 (192.7471, 20.02906, 505.3595)
+WALKED 36 (204.4338, 17.96791, 476.1551)
+WALKED 48 (222.1303, 17.38083, 449.7032)
+WALKED 60 (239.7944, 15.2402, 401.2146)
+DPM 3793 ticks, 171.629017472966 m, 69 waypoints, exit (244.5971, 15.00032, 392.3733)
+WALKED 0 (244.5971, 15.00032, 392.3733)
+WALKED 12 (256.8236, 15.12023, 388.7532)
+DPM 4037 ticks, 185.419198819203 m, 13 waypoints, exit (256.8236, 15.12023, 388.7532)
+WALKED 0 (256.8236, 15.12023, 388.7532)
+DPM 4081 ticks, 187.526868824614 m, 8 waypoints, exit (254.9142, 15.12023, 388.3819)
+WALKED 0 (254.9142, 15.12023, 388.3819)
+DPM 4195 ticks, 193.973134756787 m, 5 waypoints, exit (248.5274, 15.12023, 388.769)
+HAUL reached WC / bathroom cabinet stacks remaining 0 searched true
+HAUL WC / bathroom cabinet  at (248.5274, 15.12023, 388.769)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 2
+
+[driver1] rebuilt, turn after clearing room door   live weather haul roll=1
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP Parts / tool chest (270.353, 15.138, 384.6386) stacks 2 searched false
+SHOP Workbenches / tool chest (247.647, 15.138, 375.7314) stacks 1 searched false
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4048, 23.07561, 527.0219)
+WALKED 24 (192.7423, 20.0294, 505.3662)
+WALKED 36 (204.4314, 17.96819, 476.1481)
+WALKED 48 (222.1305, 17.38083, 449.7029)
+WALKED 60 (239.7879, 15.24107, 401.2267)
+DPM 3795 ticks, 171.598178465618 m, 69 waypoints, exit (244.5791, 15.00016, 392.4066)
+WALKED 0 (244.5791, 15.00016, 392.4066)
+WALKED 12 (256.5086, 15.1203, 388.3078)
+DPM 4175 ticks, 193.067586009158 m, 17 waypoints, exit (256.9246, 15.1203, 381.0203)
+WALKED 0 (256.9391, 15.1203, 380.7555)
+DPM 4238 ticks, 196.207914229948 m, 8 waypoints, exit (253.8036, 15.1203, 380.5822)
+WALKED 0 (253.8036, 15.1203, 380.5822)
+DPM 4354 ticks, 202.725546963979 m, 11 waypoints, exit (248.7369, 15.1203, 376.5433)
+HAUL before player hold 1 searched false director transfers 0
+HAUL reached Workbenches / tool chest stacks remaining 1 searched true
+HAUL Workbenches / tool chest mat_scrap_metal at (248.5345, 15.1203, 376.4299)
+WALKED 0 (248.5345, 15.1203, 376.4299)
+DPM 4467 ticks, 208.673850592691 m, 10 waypoints, exit (253.051, 15.1203, 380.2412)
+WALKED 0 (253.051, 15.1203, 380.2412)
+DPM 4529 ticks, 212.155277967919 m, 9 waypoints, exit (256.5022, 15.1203, 380.5227)
+WALKED 0 (256.5022, 15.1203, 380.5227)
+WALKED 12 (247.0539, 15.121, 392.5071)
+WALKED 24 (245.2752, 15.12428, 410.7912)
+WALKED 36 (227.253, 17.70912, 451.1588)
+WALKED 48 (217.3317, 17.78013, 479.4269)
+WALKED 60 (211.1216, 18.44006, 513.5577)
+DPM 7760 ticks, 366.439172167797 m, 61 waypoints, exit (211.1216, 18.44006, 513.5577)
+HAUL extracted via Lower Mountain Road in 144.950000000007 seconds, retained mat_scrap_metal x 1
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[driver13] rebuilt, turn after clearing room door   live weather haul roll=13
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP WC / bathroom cabinet (247.6541, 15.138, 389.36) stacks 1 searched false
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4048, 23.07561, 527.0219)
+WALKED 24 (192.7423, 20.0294, 505.3662)
+WALKED 36 (204.4314, 17.96819, 476.1481)
+WALKED 48 (222.1305, 17.38083, 449.7029)
+WALKED 60 (239.7879, 15.24107, 401.2267)
+DPM 3795 ticks, 171.598178465618 m, 69 waypoints, exit (244.5791, 15.00016, 392.4066)
+WALKED 0 (244.5791, 15.00016, 392.4066)
+WALKED 12 (256.8235, 15.1203, 388.7535)
+DPM 4039 ticks, 185.418118220521 m, 13 waypoints, exit (256.8235, 15.1203, 388.7535)
+WALKED 0 (256.8235, 15.1203, 388.7535)
+DPM 4102 ticks, 188.602741517825 m, 6 waypoints, exit (253.8315, 15.1203, 388.3574)
+WALKED 0 (253.8315, 15.1203, 388.3574)
+DPM 4197 ticks, 193.968720373465 m, 5 waypoints, exit (248.5271, 15.1203, 388.7656)
+HAUL before player hold 1 searched false director transfers 0
+HAUL reached WC / bathroom cabinet stacks remaining 1 searched true
+HAUL WC / bathroom cabinet treat_stabilizer at (248.3644, 15.1203, 388.917)
+WALKED 0 (248.3644, 15.1203, 388.917)
+DPM 4287 ticks, 198.564600376412 m, 5 waypoints, exit (252.9092, 15.121, 388.339)
+WALKED 0 (252.9092, 15.121, 388.339)
+DPM 4351 ticks, 202.168753510341 m, 7 waypoints, exit (256.5133, 15.121, 388.3117)
+WALKED 0 (256.5133, 15.121, 388.3117)
+WALKED 12 (245.8712, 15.00089, 395.3703)
+WALKED 24 (244.8262, 16.7203, 421.9273)
+WALKED 36 (223.1214, 17.6132, 460.1495)
+WALKED 48 (216.6888, 17.89343, 482.3031)
+DPM 7447 ticks, 348.770569859073 m, 57 waypoints, exit (211.1182, 18.43988, 513.5698)
+HAUL extracted via Lower Mountain Road in 137.616666666668 seconds, retained treat_stabilizer x 1
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+
+[driverstaff] rebuilt, turn after clearing room door   live weather populated haul roll=13
+ERROR: Missing research encounter groups
+ROSTER humans 19 active 1 infected { "B2": 14, "Other": 45 } awake 36 cold variants 4
+ROSTER failures 1
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP WC / bathroom cabinet (247.6541, 15.138, 389.36) stacks 1 searched false
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4049, 23.07545, 527.0217)
+WALKED 24 (192.7471, 20.02906, 505.3595)
+WALKED 36 (204.4338, 17.96791, 476.1551)
+WALKED 48 (222.1303, 17.38083, 449.7032)
+WALKED 60 (239.7944, 15.2402, 401.2146)
+DPM 3793 ticks, 171.629017472966 m, 69 waypoints, exit (244.5971, 15.00032, 392.3733)
+WALKED 0 (244.5971, 15.00032, 392.3733)
+WALKED 12 (256.8236, 15.12023, 388.7532)
+DPM 4037 ticks, 185.419198819203 m, 13 waypoints, exit (256.8236, 15.12023, 388.7532)
+WALKED 0 (256.8236, 15.12023, 388.7532)
+DPM 4100 ticks, 188.603669364704 m, 6 waypoints, exit (253.8314, 15.12023, 388.3574)
+WALKED 0 (253.8314, 15.12023, 388.3574)
+DPM 4195 ticks, 193.969663855387 m, 5 waypoints, exit (248.527, 15.12023, 388.7657)
+HAUL before player hold 0 searched true director transfers 30
+HAUL reached WC / bathroom cabinet stacks remaining 0 searched true
+HAUL WC / bathroom cabinet  at (248.527, 15.12023, 388.7657)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 2
+
+[driverstaff1] rebuilt, turn after clearing room door   live weather populated haul roll=1
+ROSTER humans 17 active 1 infected { "B2": 16, "Other": 32 } awake 19 cold variants 4
+ROSTER failures 0
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP Parts / tool chest (270.353, 15.138, 384.6386) stacks 2 searched false
+SHOP Workbenches / tool chest (247.647, 15.138, 375.7314) stacks 1 searched false
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4049, 23.07545, 527.0217)
+WALKED 24 (192.7471, 20.02906, 505.3595)
+WALKED 36 (204.4338, 17.96791, 476.1551)
+WALKED 48 (222.1303, 17.38083, 449.7032)
+WALKED 60 (239.7944, 15.2402, 401.2146)
+DPM 3793 ticks, 171.629017472966 m, 69 waypoints, exit (244.5971, 15.00032, 392.3733)
+WALKED 0 (244.5971, 15.00032, 392.3733)
+WALKED 12 (256.5128, 15.12027, 388.2662)
+DPM 4272 ticks, 193.134071564651 m, 17 waypoints, exit (256.9269, 15.12027, 380.9774)
+WALKED 0 (256.9402, 15.12027, 380.7369)
+DPM 4335 ticks, 196.25357103569 m, 8 waypoints, exit (253.8246, 15.12027, 380.581)
+WALKED 0 (253.8246, 15.12027, 380.581)
+DPM 4451 ticks, 202.782492088503 m, 11 waypoints, exit (248.7433, 15.12027, 376.547)
+HAUL before player hold 1 searched false director transfers 25
+HAUL reached Workbenches / tool chest stacks remaining 1 searched true
+HAUL Workbenches / tool chest mat_scrap_metal at (248.5188, 15.12027, 376.4211)
+WALKED 0 (248.5188, 15.12027, 376.4211)
+DPM 4565 ticks, 208.753709824639 m, 10 waypoints, exit (253.0542, 15.12027, 380.2443)
+WALKED 0 (253.0542, 15.12027, 380.2443)
+DPM 4627 ticks, 212.232302615303 m, 9 waypoints, exit (256.5016, 15.12027, 380.523)
+WALKED 0 (256.5016, 15.12027, 380.523)
+WALKED 12 (247.0438, 15.12015, 392.5212)
+ERROR: DPM stopped at (246.5528, 15.12089, 392.6789) for 13 / 61 (246.0, 15.2, 392.8) after 5140 ticks
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 1
+
+[diagnostic1] rebuilt, turn after clearing room door   live weather populated haul roll=1
+ROSTER humans 17 active 1 infected { "B2": 16, "Other": 32 } awake 19 cold variants 4
+ROSTER failures 0
+HAUL start (161.0, 24.48047, 534.0) climate clear
+SHOP Parts / tool chest (270.353, 15.138, 384.6386) stacks 2 searched false
+SHOP Workbenches / tool chest (247.647, 15.138, 375.7314) stacks 1 searched false
+WALKED 0 (161.0, 24.48047, 534.0)
+WALKED 12 (171.4049, 23.07545, 527.0217)
+WALKED 24 (192.7471, 20.02906, 505.3595)
+WALKED 36 (204.4338, 17.96791, 476.1551)
+WALKED 48 (222.1303, 17.38083, 449.7032)
+WALKED 60 (239.7944, 15.2402, 401.2146)
+DPM 3793 ticks, 171.629017472966 m, 69 waypoints, exit (244.5971, 15.00032, 392.3733)
+WALKED 0 (244.5971, 15.00032, 392.3733)
+WALKED 12 (256.5085, 15.12096, 388.3079)
+DPM 4259 ticks, 193.132569948677 m, 17 waypoints, exit (256.9246, 15.12096, 381.0203)
+WALKED 0 (256.9391, 15.12096, 380.7555)
+DPM 4322 ticks, 196.272896485636 m, 8 waypoints, exit (253.8036, 15.12096, 380.5822)
+WALKED 0 (253.8036, 15.12096, 380.5822)
+DPM 4438 ticks, 202.790529219667 m, 11 waypoints, exit (248.7369, 15.12096, 376.5433)
+HAUL before player hold 1 searched false director transfers 25
+HAUL reached Workbenches / tool chest stacks remaining 1 searched true
+HAUL Workbenches / tool chest mat_scrap_metal at (248.5345, 15.12096, 376.4299)
+WALKED 0 (248.5345, 15.12096, 376.4299)
+DPM 4551 ticks, 208.738832848379 m, 10 waypoints, exit (253.051, 15.12096, 380.2412)
+WALKED 0 (253.051, 15.12096, 380.2412)
+DPM 4613 ticks, 212.220260223607 m, 9 waypoints, exit (256.5022, 15.12096, 380.5227)
+WALKED 0 (256.5022, 15.12096, 380.5227)
+WALKED 12 (247.0547, 15.12089, 392.5082)
+WALKED 24 (245.2755, 15.12407, 410.7849)
+WALKED 36 (227.2624, 17.70984, 451.1592)
+WALKED 48 (217.3297, 17.78044, 479.4361)
+WALKED 60 (211.1136, 18.44076, 513.5863)
+DPM 7844 ticks, 366.551364064449 m, 61 waypoints, exit (211.1136, 18.44076, 513.5863)
+HAUL extracted via Lower Mountain Road in 149.350000000011 seconds, retained mat_scrap_metal x 1
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0

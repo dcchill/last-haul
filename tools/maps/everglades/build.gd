@@ -6,6 +6,7 @@ extends Node
 
 const Gen := preload("res://tools/maps/everglades/gen.gd")
 const Shells := preload("res://tools/maps/everglades/shells.gd")
+const Camp := preload("res://tools/maps/everglades/camp.gd")
 
 func _ready() -> void:
 	for d in ["buildings", "districts", "meshes"]:
@@ -14,7 +15,23 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			only = arg.trim_prefix("--only=").split(",")
-	var warnings: Array = Shells.build_all(only)
+	# --camp reuses authored rooms and only redraws the occupied camp
+	# envelopes. Never send these revised plans to the legacy shell bake.
+	var camp_only := "--camp" in OS.get_cmdline_user_args()
+	var check := "--check" in OS.get_cmdline_user_args()
+	var legacy := PackedStringArray()
+	var ok := true
+	for key: String in Shells.Specs.BUILDINGS:
+		if not only.is_empty() and not only.has(key):
+			continue
+		if key in Camp.PROGRAMS:
+			ok = Camp.new().retrofit(key,check) and ok
+		else:
+			legacy.append(key)
+	if camp_only or check or not ok:
+		get_tree().quit(0 if ok else 1)
+		return
+	var warnings: Array = [] if legacy.is_empty() else Shells.build_all(legacy)
 	for w in warnings:
 		print("BUILD warning: ", w)
 	print("BUILD buildings done, %d warnings" % warnings.size())

@@ -58,22 +58,17 @@
           0.95
         ],
         [
+          "pbr_steel_galvanised@weathered",
+          "metal",
+          0.95
+        ],
+        [
           "pbr_steel_galvanised@rusted",
           "metal",
           0.95
         ],
         [
-          "pbr_metal_painted_red@rusted",
-          "metal",
-          0.95
-        ],
-        [
-          "pbr_fabric_tan@abandoned",
-          "preserve",
-          0.0
-        ],
-        [
-          "pbr_steel_dark@rusted",
+          "pbr_steel_dark@weathered",
           "metal",
           0.95
         ],
@@ -83,8 +78,38 @@
           0.95
         ],
         [
-          "pbr_steel_galvanised@rusted",
+          "pbr_steel_dark@aged",
           "metal",
+          0.95
+        ],
+        [
+          "pbr_rubber_black@aged",
+          "preserve",
+          0.0
+        ],
+        [
+          "pbr_fabric_tan@abandoned",
+          "preserve",
+          0.0
+        ],
+        [
+          "pbr_metal_painted_beige@weathered",
+          "metal",
+          0.95
+        ],
+        [
+          "pbr_fabric_blue@abandoned",
+          "preserve",
+          0.0
+        ],
+        [
+          "pbr_concrete_dark@abandoned",
+          "concrete",
+          0.95
+        ],
+        [
+          "pbr_wood_oak@weathered",
+          "wood",
           0.95
         ],
         [
@@ -106,34 +131,45 @@
           "paint_white",
           "marking",
           0.72
+        ],
+        [
+          "pbr_metal_painted_red@aged",
+          "metal",
+          0.95
+        ],
+        [
+          "pbr_metal_painted_olive@aged",
+          "metal",
+          0.95
         ]
       ],
       "climate": "everglades",
       "condition": "abandoned",
       "decal_limit": 7,
-      "details": 19,
-      "hash": "b6d769932df786740a8aa5db2e9b76e3f8637e061ee67835ba2f84c728e8e507",
+      "details": 20,
+      "hash": "916a1ccedfff6b76ab3d5f65023797f326c3427670460c879be13deb177236e9",
       "openings": 72,
       "physical": [
         "splinter",
+        "splinter",
         "water",
         "repairs",
         "repairs",
+        "splinter",
         "water",
         "water",
         "splinter",
         "splinter",
         "splinter",
-        "splinter",
         "water",
-        "splinter",
         "water",
-        "repairs",
         "water",
         "repairs",
         "repairs",
+        "vine",
+        "vine",
         "repairs",
-        "glass"
+        "repairs"
       ],
       "protected": 126,
       "rooms": [
@@ -163,28 +199,35 @@
             "pbr_tile_cream@dirty",
             "pbr_fabric_olive@abandoned",
             "pbr_concrete@abandoned",
+            "pbr_steel_galvanised@weathered",
             "pbr_steel_galvanised@rusted",
-            "pbr_metal_painted_red@rusted",
-            "pbr_fabric_tan@abandoned",
-            "pbr_steel_dark@rusted",
+            "pbr_steel_dark@weathered",
             "pbr_wood_oak@weathered",
-            "pbr_steel_galvanised@rusted",
+            "pbr_steel_dark@aged",
+            "pbr_rubber_black@aged",
+            "pbr_fabric_tan@abandoned",
+            "pbr_metal_painted_beige@weathered",
+            "pbr_fabric_blue@abandoned",
+            "pbr_concrete_dark@abandoned",
+            "pbr_wood_oak@weathered",
             "steel_dark",
             "light_warm",
             "paint_red",
-            "paint_white"
+            "paint_white",
+            "pbr_metal_painted_red@aged",
+            "pbr_metal_painted_olive@aged"
           ]
         ]
       ],
       "stats": {
-        "concave": 0,
-        "connected": 9096,
-        "convex": 16508,
+        "concave": 192,
+        "connected": 26640,
+        "convex": 33670,
         "corners": 0,
-        "exposed": 1350,
-        "interior": 1586,
-        "rejected": 11976,
-        "sheltered": 5908
+        "exposed": 1870,
+        "interior": 11958,
+        "rejected": 14935,
+        "sheltered": 13078
       },
       "usage": "residential",
       "weights": {
@@ -227,21 +270,20 @@
     "climate": "everglades",
     "condition": "abandoned",
     "map": "everglades",
-    "output": "res://temp/peds/rebuild/everglades.res",
-    "seed": 3117.0,
+    "seed": 3117,
     "select": "Family Cabin"
   },
   "dependencies": {
     "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
     "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
-    "climate": "8a0c06e5d3c1a2f1f7a6d5360a3d3a95b002b47aaa5fcf27ddb01b68f255a114",
+    "climate": "07fc7aab62ae3085d5cf425a463686b3faeb4fbfc2502dedf17077b0fbbe163d",
     "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
     "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
     "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
     "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
     "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
   },
-  "digest": "e80f261cdfc73059f1d838f4c2d313419a1ba0f16181be0aceab158f03ed87c2",
+  "digest": "c0aae7ff7d64c8bea2f81bb19ec627f9996b612d69ebe5b4f28676486b6753b0",
   "errors": [],
   "hits": 0,
   "skipped": [],

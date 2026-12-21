@@ -493,7 +493,7 @@ func _counter(trailer: bool) -> void:
 	else:
 		_item("dish_rack",_at(.813,2.152,-.19,-5))
 
-func _range() -> void:
+func _range(has_power := true) -> void:
 	# Folded, vented canopy with a grease screen and an unpowered task light.
 	m.box(TEAL,Vector3(0,1.31,-.406),Vector3(.853,.821,.14),.003)
 	m.box(ENAMEL,Vector3(0,1.672,-.177),Vector3(.864,.089,.565),.013)
@@ -502,7 +502,7 @@ func _range() -> void:
 		m.box(STEEL,Vector3(.048*(j-5.5),1.616,-.193),Vector3(.027,.015,.325),.003)
 	for x: float in [.214,.279,.344]:
 		m.box(BLACK,Vector3(x,1.671,.108),Vector3(.042,.03,.022),.003)
-	var powered := story==1
+	var powered := has_power and story==1
 	m.box("light_warm" if powered else BISQUE,Vector3(0,1.616,.067),Vector3(.364,.019,.045),.006)
 	if powered:
 		var cone := SpotLight3D.new()
@@ -540,7 +540,7 @@ func _range() -> void:
 			Vector3(s*.153,.114,.032),Vector3(s*.11,.093,.032)],.007)
 	m.pop()
 
-func _wash(trailer: bool) -> void:
+func _wash(trailer: bool, lantern_left := true) -> void:
 	# The hoses rise to a recessed shutoff box behind the washer.
 	if trailer:
 		m.push_at(Vector3(0,0,.025))
@@ -558,7 +558,7 @@ func _wash(trailer: bool) -> void:
 		m.tube(STEEL,Vector3(x,1.275,-.46),Vector3(x,1.575,-.133),.012)
 	_item("empty_detergent_bottle",_at(.533,1.607,-.214,7))
 	_item("shower_caddy",_at(.039,1.607,-.220,-7))
-	if story in [1,2]:
+	if lantern_left and story in [1,2]:
 		# The glass globe is a broad source. Its shadow must stop at the partition.
 		_item("camp_lantern",_at(.12,.86,.094,8))
 		var lantern := OmniLight3D.new()

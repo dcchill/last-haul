@@ -21,6 +21,7 @@ func dress(block) -> void:
 	house.host = block
 	house.kit = block.kit
 	house.story = serial % 4
+	house.ceiling = block.roof_height-.05 if plan.use=="adobe" else block.h-.054
 	house.accent = [Domestic.SAGE,Domestic.CLAY,Domestic.CANVAS,"pbr_fabric_blue@weathered"][house.story]
 	shift.m = m
 	shift.host = block
@@ -36,6 +37,8 @@ func dress(block) -> void:
 	if block.home:
 		_bath(block,plan.rooms[2])
 		_living(block)
+	elif plan.use=="cafe":
+		_lunch_service(block)
 	elif block.family=="hall":
 		for s: float in [-1.,1.]:
 			for t: float in [-1.,1.]:
@@ -94,12 +97,27 @@ func dress(block) -> void:
 					house._book(Vector3(-.18,.426,0),14,house.accent)
 			"dining_table":
 				if block.home:
-					house._drop_lamp(Vector3(0,block.h-.024,0),.594)
+					house._drop_lamp(Vector3(0,house.ceiling,0),.648+house.ceiling-block.h)
 					if serial%2:
 						_practical(block,m.xform*Vector3(0,block.h-.77,0),.91,4.3,"ffdbab")
 					shift._loose("chipped_ceramic_mug",Vector3(.633,.765,-.133),37)
-				elif variant%4!=1:
-					clinic._table(n,false)
+				else:
+					if plan.use=="cafe":
+						house._drop_lamp(Vector3(0,block.roof_height-.05,0),block.roof_height-2.48)
+						_practical(block,m.xform*Vector3(0,2.38,0),.86,4.6,"ffe0ba")
+					if variant%4!=1:
+						clinic._table(n,false)
+			"stove":
+				if block.home:
+					house._range(serial%5==1)
+			"washer":
+				if block.home:
+					# Reserve a lit camp lantern for the few occupied houses.
+					# Other appliances still get the trap, valves and shelf.
+					house._wash(true,serial%5==2)
+			"bench":
+				if plan.use=="cafe":
+					_banquette()
 			"kitchen_counter":
 				if block.home:
 					house._counter(true)
@@ -256,4 +274,66 @@ func _living(block) -> void:
 	shift._loose("kit_inst_switch_009",Vector3(-.631,1.08,divider+.082))
 	shift._loose("kit_inst_switch_009",Vector3(.382,1.08,divider+.082))
 	house._drop_lamp(Vector3(-block.a*.45,block.h-.03,-block.b*.55),.308)
+	# The fittings share the finished wall face, including reversed plans.
+	if block.tenant=="bungalow":
+		house._clock(0.,divider+.08)
+	for wall: Array in block.layout.walls.slice(2,4):
+		var s := signf(wall[1])
+		var opening: Array = wall[6][1]
+		m.push_at(Vector3(wall[1]-.161*s,0,opening[0]),Vector3(0,-s*90.,0))
+		var span := float(opening[1])+.28
+		m.cyl(house.BROWN,Vector3(0,2.438,.105),.022,span,12,Vector3.RIGHT)
+		for side: float in [-1.,1.]:
+			var end := (span*.5-.081)*side
+			m.tube(house.BRASS,Vector3(end,2.438,0),Vector3(end,2.438,.109),.016)
+			m.push_at(Vector3(end-.079*side,2.45,.11))
+			house._cloth(.283,1.395 if block.tenant!="adobe" else 1.136,5,house.accent)
+			m.pop()
+		m.pop()
+
+func _banquette() -> void:
+	# Vinyl slips over the seat, with a piped roll along the backrest.
+	var vinyl := house.CLAY if house.story%2 else house.SAGE
+	m.box(vinyl,Vector3(0,.472,0),Vector3(1.772,.111,.538),.038)
+	m.box(vinyl,Vector3(0,.764,-.201),Vector3(1.787,.584,.156),.039,Vector3(-6,0,0))
+	m.cyl(house.CANVAS,Vector3(0,1.048,-.232),.022,1.723,14,Vector3.RIGHT)
+	for i in 7:
+		m.cyl(vinyl,Vector3((i-3)*.247,.821,-.132),.013,.009,9,Vector3.BACK)
+
+func _lunch_service(block) -> void:
+	var a: float = block.a
+	var b: float = block.b
+	var h: float = block.h
+	# The short-order menu and rails belong to the partition above the pass.
+	# Both sides stay clear of the kitchen route and the actual till search.
+	var pos := Vector3(2.43-a,2.805,-1.428)
+	m.box(house.OAK,pos+Vector3.BACK*.028,Vector3(3.137,.837,.054),.006)
+	m.box(shift.DARK,pos+Vector3.BACK*.057,Vector3(3.059,.75,.019),.003)
+	for i in 3:
+		var p := pos+Vector3(i-1,0,.073)
+		shift._print(p+Vector3.UP*.202,["BREAKFAST","HOT PLATES","BAKERY"][i],.088)
+		shift._print(p-Vector3.UP*.008,["EGGS   3.50","CHILI   4.95","APPLE   2.25"][i],.059)
+		shift._print(p-Vector3.UP*.151,["GRITS   2.00","MELT   5.50","PECAN   2.50"][i],.059)
+		m.cyl(house.BRASS,p+Vector3(0,.326,0),.013,.016,10,Vector3.BACK)
+	house._clock(1.542,-1.429)
+	# An enamel mug rail above the cashier's return. Mount cups on the
+	# back edge and leave the shelf face and the inventory trigger free.
+	for j in 2:
+		var at := Vector3(3.48,1.703+j*.457,-1.282)
+		m.box(house.OAK,at,Vector3(2.26,.047,.304),.006)
+		for s: float in [-1.,1.]:
+			m.tube(STEEL,at+Vector3(.884*s,-.233,-.151),at+Vector3(.884*s,-.011,.123),.013)
+		for k in 5+j*2:
+			var cup := at+Vector3(-.875+k*.273,.024,.023)
+			house._turned(house.BISQUE,cup,[Vector2(.047,0),Vector2(.064,.106),Vector2(.056,.106),Vector2(.042,.01)])
+			m.cyl(house.TEAL,cup+Vector3.UP*.062,.059,.016,12)
+	# Splashback, mirror and paper dispenser in the staff WC.
+	m.push_at(Vector3(a-1.17,0,-1.591),Vector3(0,180,0))
+	m.box(TILE,Vector3(0,.854,.016),Vector3(1.96,1.703,.03))
+	m.box(STEEL,Vector3(0,1.983,.055),Vector3(.864,.758,.065),.009)
+	m.box("pbr_glass_frosted@aged",Vector3(0,1.983,.091),Vector3(.817,.698,.013))
+	shift._loose("paper_towel_dispenser",Vector3(.717,1.342,.032))
+	m.pop()
+	house._drop_lamp(Vector3(a-1.16,h-.05,-b+1.7),.571)
+	_practical(block,Vector3(a-1.16,h-.773,-b+1.7),.84,3.25,"e2edff")
 

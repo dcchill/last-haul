@@ -81,6 +81,20 @@ static func views(zone: Node3D, shots := SHOTS) -> Dictionary:
 			result[key] = [eye.x,eye.y,eye.z,at.x,at.y,at.z]
 	return result
 
+# The two checkpoint wings are only 3.35 m deep. Follow the aisle from
+# the door in both directions to see the desks and storage at its ends.
+static func checkpoint_views(zone: Node3D) -> Dictionary:
+	return views(zone,{
+		"E04_reader":["E04",0,"Identity",1.42,.71,1.98,1.01,-1.04],
+		"E04_files":["E04",0,"Identity",-1.27,.61,-2.64,.89,-.72],
+		"E04_bench":["E04",0,"Seals",-1.42,.72,-1.94,1.08,-1.08],
+		"E04_drawers":["E04",0,"Seals",1.36,.56,2.34,.82,-.86],
+		"E05_ledger":["E05",0,"Dispatch",-1.42,.76,-2.05,.98,-1.06],
+		"E05_radio":["E05",0,"Dispatch",1.26,.68,1.65,1.16,-1.06],
+		"E05_kit_left":["E05",0,"Ridge kit",-1.27,.68,-2.07,.98,-.89],
+		"E05_kit_right":["E05",0,"Ridge kit",1.27,.68,2.07,.98,-.89],
+	})
+
 const Program := preload("res://scripts/world/whiteout/program.gd")
 const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
 const DESKTOPS := ["computer_workstation"] + Furniture.JOBS
@@ -88,6 +102,7 @@ var failures := 0
 var space: PhysicsDirectSpaceState3D
 var body := PhysicsShapeQueryParameters3D.new()
 var nav: RID
+var stands := {}
 
 func _expect(ok: bool, label: String) -> void:
 	if not ok:
@@ -109,6 +124,13 @@ func audit(zone: Node3D, live: bool) -> int:
 	var details := views(zone,INTERIORS)
 	_expect(details.size()==INTERIORS.size(),"Missing interior view")
 	cameras.merge(details)
+	var checkpoints := checkpoint_views(zone)
+	_expect(checkpoints.size()==8,"Missing checkpoint view")
+	body.collision_mask = 1|64
+	for key in checkpoints:
+		var p: Array = checkpoints[key]
+		_expect(_can_stand(Vector3(p[0],p[1]-1.62,p[2])),"Blocked camera "+key)
+	body.collision_mask = 1
 	for key in cameras:
 		var p: Array = cameras[key]
 		_expect(_can_stand(Vector3(p[0],p[1]-1.62,p[2])),"Blocked camera "+key)
@@ -153,6 +175,17 @@ func audit(zone: Node3D, live: bool) -> int:
 
 func _contents(code: String, title: String, items: Array) -> void:
 	var label := code+" "+title+" "+str(items)
+	if code=="F06":
+		match title:
+			"Laundry": _expect(items.count("laundry_pair")==3,label)
+			"Soiled intake": _expect("wash_sink" in items,label)
+			"Sorting","Clean issue": _expect("folding_station" in items,label)
+	if code=="F07":
+		_expect("convector" in items,label)
+	if code=="B04" and title=="Cable drums":
+		_expect("reel_cradle" in items,label)
+	if code=="C04" and title in ["Dirty change","Clean change"]:
+		_expect("bathroom_sink" in items,label)
 	for kind in DESKTOPS:
 		_expect(items.count(kind)<=1,label+" duplicate "+kind)
 	_expect(items.count("transfer_bench")<=1,label+" duplicate transfer bench")
@@ -203,7 +236,12 @@ func _can_stand(point: Vector3) -> bool:
 func _reachable(target: LootContainer, origin: Vector3) -> bool:
 	var shape := target.get_child(0).get_child(0) as CollisionShape3D
 	var size := (shape.shape as BoxShape3D).size
-	for angle in [0,35,-35,65,-65,90,-90]:
+	var angles := [0,35,-35,65,-65,90,-90]
+	if not target.has_meta("fixture"):
+		# A free-standing case has a trigger around the entire portable
+		# object. A fixed drawer has its handle only on the working face.
+		angles.append_array([115,-115,145,-145,180])
+	for angle in angles:
 		for distance in [.68,1.1,1.46]:
 			var offset := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(angle))
 			var point := target.to_global(offset*(size.z*.5+distance))
@@ -223,5 +261,64 @@ func _reachable(target: LootContainer, origin: Vector3) -> bool:
 			ray.collide_with_areas = true
 			var hit := space.intersect_ray(ray)
 			if not hit.is_empty() and hit.collider.has_meta("interactable") and hit.collider.get_meta("interactable")==target:
+				stands[target] = [point,shape.global_position]
 				return true
 	return false
+
+## Isolated, headless raid only. Use the exact verified standing point and
+## player first-hit ray and invoke the target's hold callbacks at 60 Hz
+## without waiting for physics. Haul separately walks and holds in real time.
+func search_all(raid: Raid) -> int:
+	if audit(raid.zone,true):
+		return failures
+	var player := raid.player
+	player.view.third_person = false
+	# Credential caches and the shift bag belong to individual prop nodes,
+	# outside the room register. Start on their navigation polygon.
+	for target: LootContainer in raid.zone.containers:
+		if stands.has(target):
+			continue
+		var origin := NavigationServer3D.map_get_closest_point(nav,target.to_global(Vector3.BACK*1.21))
+		origin.y = target.global_position.y
+		var block: Node3D = target.get_parent().get_parent()
+		var local := block.to_local(target.global_position)
+		for r in block.decks[0].rooms:
+			var bounds := Rect2(r[1],r[2],r[3]-r[1],r[4]-r[2])
+			if bounds.has_point(Vector2(local.x,local.z)):
+				origin = block.to_global(Vector3(bounds.get_center().x,local.y,bounds.get_center().y))
+				break
+		_expect(_reachable(target,origin),"cannot reach "+target.label)
+	var opened := 0
+	var empties := 0
+	var stock := 0
+	var locked := 0
+	for target: LootContainer in stands:
+		var where: Array = stands[target]
+		player.global_position = where[0]
+		player.camera.global_position = where[0]+Vector3.UP*1.62
+		player.camera.look_at(where[1])
+		player._update_interaction(0,false)
+		var label := str(target.get_parent().name)+" "+target.label
+		_expect(player.focus==target and player.focus_prompt.contains(target.label),label+" no focus")
+		if player.focus!=target:
+			continue
+		var held := target.get_interact_time(player)
+		var contents := target.grid.stacks()
+		empties += int(contents.is_empty())
+		stock += contents.size()
+		locked += int(target.locked)
+		player.focus.on_hold_start(player)
+		for tick in ceili(held*60):
+			player.focus.on_hold_tick(player,1./60.)
+		player.focus.interact(player)
+		player._update_interaction(0,false)
+		_expect(target.searched and not target.locked and target.get_interact_time(player)==0,label+" did not open")
+		_expect(player.focus==target and player.focus_prompt.begins_with("Open "),label+" no open prompt")
+		target.interact(player)
+		_expect(target.grid.stacks()==contents,label+" changed stock on re-open")
+		opened += int(target.searched)
+		if not target.has_meta("fixture") or str(target.get_parent().name) in ["B04","C04","D04","E02","F02","F06","F07","G02"]:
+			print("SEARCH ",label," ",target.table_id," hold ",held," stacks ",contents.size()," ",player.focus_prompt)
+	_expect(opened==raid.zone.containers.size(),"Missed search target")
+	print("SEARCH total ",opened," locked ",locked," initially empty ",empties," stacks ",stock," failures ",failures)
+	return failures

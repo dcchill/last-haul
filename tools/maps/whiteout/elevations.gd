@@ -2,6 +2,9 @@ extends RefCounted
 ## Repeatable inspection of the actual streamed map. Coordinates in metres.
 ## The survey includes open plants, door cameras and rooms on all three decks.
 const PRIMARY := ["A01","B01","B02","C01","C02","C03","D01","D02","E01","F01","F02","F03","F04","G01","G03","G04","H01","H02","H05"]
+const SERVICE := ["B04","C04","F06","F07"]
+const WORKSHOPS := ["D04","E02","G02"]
+const SERVICE_SAMPLE := ["B04_street","C04_quarter","F06_front","F06_door","F06_laundry","F07_street"]
 const ROOMS := {
 	"A01":"Boardroom","B01":"Radio watch","C01":"Hardware lab","C02":"Research lab",
 	"C03":"Workshop","D01":"Shift desk","E01":"Interview","F01":"Twin 03",
@@ -77,8 +80,11 @@ static func _frame(views: Dictionary, key: String, a: Vector3, b: Vector3) -> vo
 static func compose(zone, args: PackedStringArray) -> Dictionary:
 	if args.has("aftermath"):
 		return _aftermath(zone)
+	if args.has("checkpoints"):
+		return preload("res://tools/maps/whiteout/layouts.gd").checkpoint_views(zone)
 	var views := {}
 	var heroes := args.has("heroes")
+	var tour := SERVICE if args.has("service") else (WORKSHOPS if args.has("workshops") else [])
 	for code: String in zone.terrain.plan.sites:
 		if code=="A03" or (heroes and code not in ["A01","D01"]):
 			continue
@@ -99,7 +105,7 @@ static func compose(zone, args: PackedStringArray) -> Dictionary:
 		eye.y = zone.terrain.height_at(eye.x,eye.z)+1.68
 		_frame(views,code+"_street",eye,b.to_global(Vector3(0,h*.39,d-.7)))
 		_frame(views,code+"_quarter",b.to_global(Vector3(w*1.75,h+maxf(w*.83,9),d+w*.98+6)),focus)
-		if (code in PRIMARY or args.has("all_sites")) and not args.has("summary"):
+		if (code in PRIMARY or args.has("all_sites") or code in tour) and not args.has("summary"):
 			for sign_x: int in [-1,1]:
 				var a := b.to_global(Vector3(0,h*.75+4,sign_x*(d+w*1.16+7)))
 				var s := b.to_global(Vector3(sign_x*(w+d*1.16+8),h*.8+4,0))
@@ -154,7 +160,7 @@ static func compose(zone, args: PackedStringArray) -> Dictionary:
 						_frame(views,view,gate.to_global(Vector3(gate.width*.5,1.6,.72*gate.inside)),
 							b.to_global(Vector3((r[1]+r[3])*.5,deck.y+1.19,(r[2]+r[4])*.5)))
 						break
-	if args.has("sample"):
+	if args.has("sample") and not args.has("service"):
 		for key in views.keys():
 			if key not in SAMPLE:
 				views.erase(key)
@@ -174,6 +180,29 @@ static func compose(zone, args: PackedStringArray) -> Dictionary:
 		for key in views.keys():
 			if key.left(3) not in ["C03","F03","F04","G03","H05"] and key not in ["A01_operations","A01_director","B3-07_operations","B3-07_room","E01_operations"]:
 				views.erase(key)
+	if not tour.is_empty():
+		for key in views.keys():
+			if key.left(3) not in tour or key.ends_with("_room"):
+				views.erase(key)
+		if args.has("workshops"):
+			const Layouts := preload("res://tools/maps/whiteout/layouts.gd")
+			views.merge(Layouts.views(zone,{"F02_linen":["F02",1,"Linen",0,2.65,0,1.16,-1.61]}))
+			for title in ["Watch","Control","Incident room","Telemetry"]:
+				var name: String = "D04_"+title.to_snake_case().replace(" ","_")
+				views.merge(Layouts.views(zone,{name:["D04",1,title,0,2.15,0,1.16,-1.61]}))
+		for code in tour:
+			var block: Node3D = zone.get_node(code)
+			for r in block.decks[0].rooms:
+				var center := Vector3((r[1]+r[3])*.5,0,(r[2]+r[4])*.5)
+				var axis := int(r[5])
+				var along := Vector3.RIGHT if axis==1 else Vector3.BACK
+				var eye := center+along*float(r[6])*(float(r[4-axis]-r[2-axis])*.5-.61)
+				_frame(views,code+"_"+r[0].to_snake_case().replace(" ","_"),
+					block.to_global(eye+Vector3.UP*1.63),block.to_global(center+Vector3.UP*1.28))
+		if args.has("sample"):
+			for key in views.keys():
+				if key not in SERVICE_SAMPLE:
+					views.erase(key)
 	return views
 
 # Revisit the front and service doors at eye height, including the snow

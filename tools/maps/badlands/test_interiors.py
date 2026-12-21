@@ -37,11 +37,15 @@ class InteriorAudit(unittest.TestCase):
         self.assertEqual(generated.keys(),land.keys())
         for key,plan in generated.items():
             baked = land[key]
-            for field in ("rooms","walls","parts","paths","furniture","bays","searches","mounts","surfaces"):
+            for field in ("rooms","walls","parts","paths","furniture","bays","searches","mounts","surfaces","columns","site_cuts"):
                 self.assertEqual(json.loads(json.dumps(plan[field])),baked[field],(key,field))
 
     def test_clean(self):
         self.assertFalse(self.findings())
+
+    def test_forecourt_barrier(self):
+        self.room["site_cuts"].append([0,self.room["d"]/2+.12,2.,.2])
+        self.assertIn("blocked exterior approach",self.findings())
 
     def test_blocked_entry(self):
         self.add("bookshelf",0,self.room["d"]/2-.32)

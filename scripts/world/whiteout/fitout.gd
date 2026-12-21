@@ -245,6 +245,24 @@ func _preserves_access(span: Rect2) -> bool:
 	return true
 
 func _furnish(flip: bool) -> void:
+	# Only after the original storage stand and through route are reserved.
+	# These are workstation footprints. None participate in raid allocation.
+	if _block.code=="B04" and _title=="Cable drums":
+		_seat("reel_cradle",0,flip)
+	if _block.code=="F07":
+		_station("convector",1.5 if _title=="Drying" else -1.5,-_length*.5+.64,0)
+		if _title=="Heated refuge":
+			_station("bench",.48,-_length*.5+.71,0)
+			_seat("water_cooler",2,flip)
+		else:
+			_station("bench",-.227,-_length*.5+.71,0)
+	if _block.code=="E02" and _title=="Response bays":
+		for kind in ["locker","locker","tool_trolley","compressor_unit","workbench"]:
+			_seat(kind,2,flip)
+	if _block.code=="D04" and _title=="Repair":
+		_seat("workbench",2,flip)
+	if _block.code=="C04" and _title in ["Dirty change","Clean change"]:
+		_seat("bathroom_sink",2,flip)
 	match _role:
 		"wash":
 			_washroom()
@@ -489,7 +507,16 @@ func _sleeping(flip: bool) -> void:
 		_seat("suitcase",1,not flip)
 
 func _laundry(flip: bool) -> void:
-	if _title=="Laundry":
+	if _block.code=="F06":
+		match _title:
+			"Laundry":
+				for i in 3:
+					_seat("laundry_pair",0,flip)
+			"Soiled intake":
+				_seat("wash_sink",1,flip)
+			"Sorting","Clean issue":
+				_seat("folding_station",0,flip)
+	elif _title=="Laundry":
 		for i in 3:
 			_seat("washer",0,flip)
 	if _title in ["Laundry","Drying","Soiled intake"]:
@@ -499,8 +526,22 @@ func _laundry(flip: bool) -> void:
 		_seat("shelf_metal",1,flip)
 	if _title in ["Clean issue","Sorting","Soiled intake","Linen"]:
 		_seat("linen_cart",0,not flip)
+	if _block.code=="F02" and _title=="Linen" and not _counts.has("linen_cart"):
+		# The short return beside the cabinet falls between the normal
+		# .49 m placement increments. Use its surveyed parking recess.
+		for s in [-1,1]:
+			if _station("linen_cart",s*1.02,-1.74,-s*PI*.5)!=Transform3D.IDENTITY:
+				break
 	if _title=="Sorting":
 		_seat("desk",1,flip)
+	if _block.code=="F06":
+		if _title=="Soiled intake":
+			_seat("drying_rack",1,flip)
+		elif _title=="Laundry":
+			_seat("linen_cart",1,flip)
+		else:
+			_seat("linen_cart",2,flip)
+			_seat("folding_station",1,flip)
 
 func _lounge(flip: bool) -> void:
 	var quiet := _title.begins_with("Reading") or _title.begins_with("Quiet")

@@ -208,7 +208,7 @@ func _annex() -> void:
 				cap(-4.2,3.74,d+1,15.12,3.06,"wood_dark",.41)
 				box(DARK,-7.71,3.47,d+2.71,6.61,1.19,.37)
 				label("EIDOLON",-7.71,3.47,d+2.94,.71)
-		"E03","E04","F07","C04":
+		"E03","E04":
 			if code=="E03":
 				cap(-2,h+.54,d+1.93,15.1,4.19,BASE,.62)
 				for x in [-5,4]:
@@ -216,22 +216,11 @@ func _annex() -> void:
 				truss(Vector3(-7.33,h+.65,d),Vector3(4,h+.65,d),1.33,7)
 				box(FLUTE,-1.61,h+1.27,d+.11,9.82,1.09,.16)
 				label("BOREALIS     /     ENTRY",-1.6,h+1.26,d+.23,.62)
-			elif code=="E04":
+			else:
 				plant(w*.56,h+.51,0,2.93,3.13,6.91,"metal_white")
 				for x in [w*.43,w*.68]:
 					m.cyl(ZINC,Vector3(x,h+4.06,1.16),.389,1.47,12)
 				box(FIRE,0,4.13,d+.57,2*w+.11,.36,.39)
-			elif code=="F07":
-				for x in [-3.1,-2.13]:
-					m.cyl(DARK,Vector3(x,6.34,.11),.339,3.56,14)
-					m.cyl(ZINC,Vector3(x,8.19,.11),.499,.17,14)
-				cap(0,3.78,d+2.14,w*2+1,4.32,"wood_dark",.32)
-			else:
-				plant(-6.19,h+.39,1.7,5.83,4.72,6.42,SKIN)
-				for j in 4:
-					var p := Vector3(-8.35+j*1.45,h+5.73,2.23)
-					m.cyl("metal_white",p,.483,1.54,12)
-					m.cyl(DARK,p+Vector3.UP*.74,.574,.24,12)
 		"G01","G03":
 			turn(Vector3(0,0,-d),180)
 			var height := h+1.08 if code=="G03" else h+.14

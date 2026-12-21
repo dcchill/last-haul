@@ -7,7 +7,8 @@ const DARK := "steel_dark"
 const WHITE := "metal_white"
 const BLUE := "metal_blue"
 const GRIP := "rubber"
-const KINDS := ["shower_bay","wc_screen","wash_sink","meal_counter","tray_counter","linen_cart","weight_rack","gym_bench"]
+const KINDS := ["shower_bay","wc_screen","wash_sink","meal_counter","tray_counter","linen_cart","weight_rack","gym_bench",
+	"laundry_pair","folding_station","reel_cradle","convector"]
 static var cache := {}
 var m := MeshKit.new()
 var boxes := []
@@ -27,6 +28,97 @@ static func entry(kind: String) -> Dictionary:
 
 func _solid(p: Vector3, size: Vector3) -> void:
 	boxes.append([p,size])
+
+# A spun door surround with a recessed dark gasket, indexed hinge and
+# polished catch. The two drums share an isolation plinth and service panel.
+func laundry_pair() -> void:
+	_solid(Vector3(0,1.032,0),Vector3(.824,2.064,.89))
+	m.box(GRIP,Vector3(0,.057,-.046),Vector3(.779,.114,.734),.017)
+	for level in 2:
+		m.push_at(Vector3(0,.544+level*.946,0))
+		m.box(WHITE,Vector3(0,0,-.042),Vector3(.824,.927,.809),.015)
+		m.box(STEEL,Vector3(0,-.422,.362),Vector3(.79,.044,.026),.004)
+		m.box(BLUE,Vector3(0,.369,.366),Vector3(.79,.154,.023),.006)
+		m.box(DARK,Vector3(-.095,.365,.381),Vector3(.302,.084,.031),.007)
+		m.box("metal_galv",Vector3(-.301,.368,.388),Vector3(.088,.066,.031),.005)
+		for i in 4:
+			m.cyl("paint_orange" if i==3 else STEEL,Vector3(.105+i*.048,.368,.383),.014,.022,12,Vector3.BACK)
+		m.cyl(GRIP,Vector3(.324,.369,.39),.056,.055,20,Vector3.BACK)
+		m.cyl(STEEL,Vector3(.324,.369,.418),.043,.011,20,Vector3.BACK)
+		m.push_at(Vector3(0,-.048,.367))
+		m.cyl(GRIP,Vector3.ZERO,.322,.022,40,Vector3.BACK)
+		m.cyl(STEEL,Vector3.BACK*.034,.308,.052,40,Vector3.BACK)
+		m.cyl(DARK,Vector3.BACK*.059,.26,.016,40,Vector3.BACK)
+		m.cyl("glass_dirty",Vector3.BACK*.067,.227,.009,40,Vector3.BACK)
+		for j in 40:
+			var a := Vector3(.282,0,.061).rotated(Vector3.BACK,j*TAU/40)
+			m.tube("metal_galv",a,a.rotated(Vector3.BACK,TAU/40),.019,-1,8,false)
+		m.box(DARK,Vector3(-.309,0,.036),Vector3(.069,.166,.077),.013)
+		m.cyl(STEEL,Vector3(-.293,0,.074),.012,.159,12)
+		m.box(WHITE,Vector3(.293,0,.073),Vector3(.079,.214,.062),.014)
+		m.cyl(STEEL,Vector3(.308,0,.106),.013,.173,12)
+		m.pop()
+		m.pop()
+	m.box(DARK,Vector3(0,2.023,-.041),Vector3(.821,.138,.784),.013)
+	for i in 16:
+		m.box(STEEL,Vector3((i-7.5)*.047,2.026,.354),Vector3(.019,.09,.021),.005)
+
+# Stainless return frame, raised back stop and a rolled work edge. The
+# bound folds and transfer docket are set dressing, separate from the shelves.
+func folding_station() -> void:
+	_solid(Vector3(0,.462,0),Vector3(1.84,.924,.78))
+	for side in [-1,1]:
+		var x: float = .824*side
+		for z in [-.312,.312]:
+			m.cyl(GRIP,Vector3(x,.026,z),.044,.052,12)
+			m.box(STEEL,Vector3(x,.466,z),Vector3(.053,.856,.053),.005)
+		m.box(STEEL,Vector3(x,.245,0),Vector3(.042,.042,.64))
+	m.box(BLUE,Vector3(0,.242,0),Vector3(1.634,.048,.562),.009)
+	m.box(WHITE,Vector3(0,.903,0),Vector3(1.84,.066,.78),.013)
+	m.cyl(STEEL,Vector3(0,.908,.385),.022,1.834,18,Vector3.RIGHT)
+	m.box(BLUE,Vector3(0,1.002,-.376),Vector3(1.84,.152,.028),.004)
+	for pile in 2:
+		for i in 5-pile*2:
+			m.push_at(Vector3(-.591+pile*.63+.018*cos(i),.936+i*.067,-.061),Vector3(0,4*sin(i+pile),0))
+			var mat := "pbr_fabric_white" if pile else "pbr_fabric_tan"
+			m.box(mat,Vector3(0,.035,0),Vector3(.517,.07,.489),.025)
+			m.cyl(mat,Vector3(0,.038,.232),.033,.489,14,Vector3.RIGHT)
+			m.box("pbr_fabric_blue",Vector3(.183,.035,.265),Vector3(.064,.032,.004))
+			m.pop()
+	m.push_at(Vector3(.616,.942,.063),Vector3(0,-14,0))
+	m.box("cardboard",Vector3.ZERO,Vector3(.256,.012,.356),.005)
+	m.box("paper",Vector3.UP*.01,Vector3(.222,.009,.311))
+	m.box(STEEL,Vector3(0,.021,-.136),Vector3(.097,.016,.045),.004)
+	m.pop()
+
+func reel_cradle() -> void:
+	_solid(Vector3(0,.54,0),Vector3(1.48,1.08,.849))
+	for side in [-1,1]:
+		var x: float = .639*side
+		m.box(DARK,Vector3(x,.064,0),Vector3(.179,.128,.846),.012)
+		for z in [-.34,.34]:
+			m.tube(BLUE,Vector3(x,.09,z),Vector3(x,.671,0),.051,-1,8)
+		m.cyl(DARK,Vector3(x,.662,0),.117,.197,16,Vector3.RIGHT)
+		m.cyl("wood",Vector3(side*.467,.662,0),.417,.067,32,Vector3.RIGHT)
+		m.cyl(STEEL,Vector3(side*.509,.662,0),.15,.034,16,Vector3.RIGHT)
+	m.cyl(STEEL,Vector3(0,.662,0),.057,1.5,16,Vector3.RIGHT)
+	m.cyl(GRIP,Vector3(0,.662,0),.32,.89,32,Vector3.RIGHT)
+	for i in 20:
+		m.cyl(DARK if i!=4 else "paint_orange",Vector3(-.408+i*.043,.662,0),.334,.029,32,Vector3.RIGHT)
+
+func convector() -> void:
+	_solid(Vector3(0,.563,0),Vector3(1.04,1.126,.568))
+	for x in [-.389,.389]:
+		m.box(DARK,Vector3(x,.047,0),Vector3(.136,.094,.555),.015)
+	m.box(BLUE,Vector3(0,.598,0),Vector3(1.039,1.039,.556),.022)
+	m.box(DARK,Vector3(0,.61,.28),Vector3(.977,.931,.038),.011)
+	for i in 12:
+		m.box("metal_grey",Vector3(0,.203+i*.065,.324),Vector3(.86,.022,.089),.004,Vector3(24,0,0))
+	for s in [-1,1]:
+		m.box(STEEL,Vector3(.46*s,.593,.303),Vector3(.026,.902,.042),.004)
+		m.cyl(STEEL,Vector3(.46*s,.994,.334),.017,.031,6,Vector3.BACK)
+	m.box(WHITE,Vector3(0,1.019,.304),Vector3(.34,.071,.009))
+	m.box("paint_orange",Vector3(-.093,1.019,.311),Vector3(.12,.046,.006))
 
 # Enamel side sheets, crimped corners and adjustable shoes. The partition
 # extends beyond the bowl, screening the occupant from the entrance.

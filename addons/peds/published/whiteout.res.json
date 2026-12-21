@@ -23,18 +23,13 @@
           0.72
         ],
         [
-          "concrete_white",
-          "concrete",
-          0.72
-        ],
-        [
-          "paint_orange",
-          "marking",
-          0.72
-        ],
-        [
           "metal_black",
           "metal",
+          0.72
+        ],
+        [
+          "concrete_white",
+          "concrete",
           0.72
         ],
         [
@@ -43,9 +38,14 @@
           0.72
         ],
         [
-          "metal_grey",
-          "metal",
+          "paint_orange",
+          "marking",
           0.72
+        ],
+        [
+          "light_red",
+          "preserve",
+          0.0
         ],
         [
           "concrete_white",
@@ -81,13 +81,10 @@
       "climate": "whiteout",
       "condition": "abandoned",
       "decal_limit": 5,
-      "details": 2,
-      "hash": "b8b9633f0a344fc3f7cff647ae53ec0de930143de10efbbb7e4422ba3df41c6b",
+      "details": 0,
+      "hash": "e1e595551ae7b3b5c5822ba90659e15dfcba42d621cdb4fd8ab4caa1fc6ad92f",
       "openings": 8,
-      "physical": [
-        "repairs",
-        "icicle"
-      ],
+      "physical": [],
       "protected": 8,
       "rooms": [
         "office_cell",
@@ -104,11 +101,11 @@
             "concrete_panel",
             "steel_dark",
             "metal_blue",
-            "concrete_white",
-            "paint_orange",
             "metal_black",
+            "concrete_white",
             "metal_galv",
-            "metal_grey"
+            "paint_orange",
+            "light_red"
           ]
         ],
         [
@@ -126,13 +123,13 @@
       ],
       "stats": {
         "concave": 0,
-        "connected": 3330,
-        "convex": 5422,
+        "connected": 5390,
+        "convex": 7766,
         "corners": 3,
-        "exposed": 763,
+        "exposed": 696,
         "interior": 72,
-        "rejected": 3593,
-        "sheltered": 2377
+        "rejected": 4215,
+        "sheltered": 4368
       },
       "usage": "industrial",
       "weights": {
@@ -182,14 +179,14 @@
   "dependencies": {
     "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
     "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
-    "climate": "8a0c06e5d3c1a2f1f7a6d5360a3d3a95b002b47aaa5fcf27ddb01b68f255a114",
+    "climate": "07fc7aab62ae3085d5cf425a463686b3faeb4fbfc2502dedf17077b0fbbe163d",
     "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
     "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
     "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
     "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
     "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
   },
-  "digest": "d2e353afe17efb901d438dab92905f42cf93085ead3665dd0703e739041135bd",
+  "digest": "aaec4666df2668d9e2e369bd8877bc90fb5e39896dfaed6380d19d6a1acb4cad",
   "errors": [],
   "hits": 0,
   "skipped": [],

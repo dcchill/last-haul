@@ -23,6 +23,7 @@ MOUNTS = {"notices":(.91,-.4,.4), "brief":(2.,-.92,.28),
 HANGING = {("haven","privacy_curtain")}
 PORCH = {"lawn_chair","bicycle","bench"}
 ROOM_RULES = {"Bedroom":{"bed_single","bed_double"},
+              "Staff WC":{"toilet","scrub_sink"},
               "Bathroom":{"toilet","washer","bathroom_sink","bathtub"},
               "Living kitchen":{"dining_table","kitchen_counter","fridge","stove"},
               "Observation":{"hospital_bed","medical_cart"},
@@ -105,11 +106,14 @@ def audit(plans):
         street = "family" in b
         walls = [slab(r) for r in b["parts"] if r[5]<1.85 and r[6]>.16]
         columns = [sh.box(x-w/2,z-d/2,x+w/2,z+d/2) for x,z,w,d in b.get("columns",[])]
-        fixed = sh.union_all(walls+columns)
+        cuts = [sh.box(x-w/2,z-d/2,x+w/2,z+d/2) for x,z,w,d in b.get("site_cuts",[])]
+        fixed = sh.union_all(walls+columns+cuts)
         shapes = [sh.Polygon(r) for r in b["footprints"]]
         # Repair 18 includes its parked airframe and clearances first.
         obstacles,shapes = shapes[:-len(rows)],shapes[-len(rows):]
         routes = sh.union_all([sh.LineString(r) for r in b["paths"]])
+        if cuts and sh.union_all(cuts).distance(routes)<.327:
+            fail("blocked exterior approach")
         footprint = None
         if street:
             layouts[str(rows)].append(code)
@@ -193,7 +197,7 @@ def audit(plans):
                     fail("missing furnishing",label,sorted(needed.difference(names)))
                 if label!="Cross hall" and not names:
                     fail("empty",label)
-                if label not in ("Bathroom","Holding") and {"toilet","bathtub"}.intersection(names):
+                if label not in ("Bathroom","Holding","Staff WC") and {"toilet","bathtub"}.intersection(names):
                     fail("wrong room",label)
             ledger.append([code,b["name"],room[0],len(names),", ".join(names)])
         counts.update(buildings=1,rooms=len(b["rooms"]),furniture=len(rows),

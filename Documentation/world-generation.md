@@ -1,5 +1,7 @@
 # MedTac campus authoring and gameplay
 
+For current generator work apply [`$last-haul-architecture`](../.agents/skills/last-haul-architecture/SKILL.md) and its [quality gate](../.agents/skills/last-haul-architecture/references/quality-gate.md). Capture each distinct program in Godot, correct rejected geometry or placement and repeat the same views before migration.
+
 Historical MedTac notes. The current [map registry](../scripts/raid/raid.gd) defines playable and frozen maps. Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
 
 The normal Medtac Quarantine District raid uses one fixed **350 ? 350 m campus**, layout **19381**. There are four principal enterable buildings and 63 named rooms. Architecture and major cover do not change between raids. The old Labs map remains an isolated regression fixture; the two retired district scenes are not approved deployment layouts.
