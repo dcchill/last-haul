@@ -71,3 +71,4 @@ func build(zone: ZoneWoodlands) -> void:
 		if site[6]:
 			zone.bld(site[0],footprint)
 			zone.landmarks[site[0].to_snake_case()] = lot.position
+	preload("res://scripts/world/terrain/store_verge.gd").new().build(terrain)

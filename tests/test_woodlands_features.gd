@@ -120,6 +120,35 @@ func test_cove_scatter_keeps_trunk_collision_in_sync() -> void:
 	t.eq(in_yard, 0, "standing trunks leave the survey office clear")
 	terrain.free()
 
+func test_store_verge() -> void:
+	var terrain := _terrain()
+	var site := preload("res://scripts/world/terrain/store_verge.gd").new()
+	site.build(terrain)
+	# Scatter starts at the preceding grid boundary. Keep the sample inside
+	# the plot by one tree cell so the check does not include its neighbours.
+	var sample := site.PLOT.grow(-DemTerrain.TREE_CELL)
+	t.check(terrain._plan_trees(sample).is_empty(), "old trees cannot respawn inside the store grove")
+	for distant in [false,true]:
+		t.check(terrain._plan_grass(sample,distant).is_empty(), "old grass excluded at both detail levels")
+	var trunks := site.get_node("Trunks")
+	var count := 0
+	for child in site.get_children():
+		if child is MultiMeshInstance3D and child.name.begins_with("fir"):
+			count += child.multimesh.instance_count
+	t.eq(trunks.get_child_count(), count, "store fir colliders match the canopy instances")
+	t.check(count > 0, "store surroundings include mature trees")
+	for solid: CollisionShape3D in trunks.get_children():
+		var at := site.position+solid.position
+		var inside_lane := absf(at.z-255.)<1.8 and at.x > -2163.
+		inside_lane = inside_lane or (absf(at.x+2164.6)<1.8 and at.z > 256.)
+		t.check(not inside_lane,"store delivery lanes stay open")
+	terrain.apply_rain(.57)
+	for mat: ShaderMaterial in site.finishes.values():
+		t.check(is_equal_approx(mat.get_shader_parameter("rain"),.57),"store plants receive rain")
+		for channel in ["pigment","relief","arm"]:
+			t.check(mat.get_shader_parameter(channel) is Texture2D, mat.resource_name+" "+channel)
+	terrain.free()
+
 func test_station_footpath_and_survey_network() -> void:
 	Profile.new_profile()
 	var raid := Raid.new()
@@ -214,6 +243,8 @@ func test_settlement_routes() -> void:
 		await _walk(p,lot,lot.d-1.1,0.0)
 		zone.update_visited(p.position)
 		t.check(zone.current_building>=0 and zone.map_data.buildings[zone.current_building].name==lot.title,"visit "+lot.title)
+		if lot.title=="General Store":
+			_market(zone,lot)
 		if lot.title in ["Ridge Cabin","Hollow Cabin","Meadow Cabin"]:
 			await _cabin_return(p,lot)
 		if lot.title=="Meadow Cabin":
@@ -230,6 +261,49 @@ func test_settlement_routes() -> void:
 			await _walk(p,lot,-3.58,3.0)
 	t.eq(accessible,8,"open interiors")
 	raid.free()
+
+# A regenerated lot must still use the replacement shell and actual furniture
+# extents. There is no live supply roll or rear door interaction on this map.
+func _market(zone: ZoneWoodlands,lot) -> void:
+	t.eq(zone.insertions.size(),4,"four Woodlands starts")
+	t.check(zone.containers.is_empty() and zone.extractions.is_empty(),"exploration only")
+	t.eq(lot.storage_locations.size(),7,"reserved storage count")
+	var fixtures := {}
+	for support: Dictionary in lot.storage_locations:
+		fixtures[support.fixture] = fixtures.get(support.fixture,0)+1
+		t.check(support.bounds.has_volume(),"storage uses real bounds")
+	t.eq(fixtures,{"store_shelf":6,"crate":1},"six paired runs and one crate")
+	var bays := {}
+	for node in lot.get_children():
+		if not node is MultiMeshInstance3D:
+			continue
+		var mesh: Mesh = node.multimesh.mesh
+		if mesh.resource_name not in ["wall_bay","low_bay"]:
+			continue
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i) as ShaderMaterial
+			if mat and mat.shader == preload("res://shaders/cove_shelf.gdshader"):
+				var atlas := mat.get_shader_parameter("contact") as Texture2D
+				t.check(atlas and atlas.get_size()==Vector2(18*128,5*64),"shelf contact map")
+				bays[mesh.resource_name] = node.multimesh.instance_count
+	t.eq(bays,{"wall_bay":12,"low_bay":6},"one contact column per installed bay")
+	var shell := lot.get_node("MillCreek") as Node3D
+	for slot in ["Shell__brick","Shell__floor","Forecourt__paving","Entrance__pine"]:
+		var mesh := shell.get_node(slot) as MeshInstance3D
+		var finish := mesh.material_override as ShaderMaterial
+		t.check(mesh.mesh.surface_get_array_len(0)>0,slot+" has imported geometry")
+		for key in ["base","arm","relief"]:
+			t.check(finish.get_shader_parameter(key) is Texture2D,slot+" "+key)
+	var space := zone.get_world_3d().direct_space_state
+	for probe in [[Vector3(3.,1.3,5.7), Vector3(3.,1.3,4.4),"glass"],
+			[Vector3(3.51,1.22,-3.62), Vector3(3.51,1.22,-5.3),"concrete"],
+			[Vector3(-.17,.7,0), Vector3(-2.3,.7,0),"wood"],
+			[Vector3(.15,1.,0), Vector3(1.73,1.,0),"metal"]]:
+		var ray := PhysicsRayQueryParameters3D.create(lot.to_global(probe[0]),lot.to_global(probe[1]),1)
+		var hit := space.intersect_ray(ray)
+		t.check(not hit.is_empty() and hit.collider.get_parent()==lot and hit.collider.get_meta("surface","")==probe[2],
+				"store surface at "+str(probe[0]))
+
 
 # Check the waist-high fixtures, the route to the back wall and the return
 # over the ramp with the same controller used on the approach.
@@ -570,3 +644,68 @@ func _walk(p,lot,target: float,height: float) -> void:
 		await t.get_tree().physics_frame
 	var local: Vector3 = lot.to_local(p.position)
 	t.check(p.is_on_floor() and local.z<target and absf(local.y-height)<0.05,"walk "+lot.title+" floor "+str(height)+" reached "+str(local))
+
+func test_woodlands_kits() -> void:
+	const LOTS := preload("res://scripts/world/terrain/cove_lots.gd")
+	const COMMERCE := preload("res://scripts/world/terrain/cove_commerce.gd")
+	const TOWN := preload("res://scripts/world/terrain/cove_settlements.gd")
+	const PLAN := preload("res://scripts/world/terrain/cove_plan.gd")
+	const LIBRARY := preload("res://scripts/world/terrain/cove_fittings.gd")
+	var seen := {}
+	for lot: Array in TOWN.SITES+PLAN.HOUSES:
+		var key := LOTS.resolve(lot)
+		t.check(key!="" and not seen.has(lot[0]),"qualified envelope and identity "+lot[0])
+		seen[lot[0]] = true
+		var changed := lot.duplicate()
+		changed[6] = not lot[6]
+		t.eq(LOTS.resolve(changed),"","access is part of the assembly "+lot[0])
+		changed = lot.duplicate()
+		changed[5] += 1
+		t.eq(LOTS.resolve(changed),"","a resized lot needs a new fit "+lot[0])
+	t.eq(LOTS.resolve(["Unknown",0,0,0,10,10,false]),"","no silent cottage fallback")
+	t.eq(seen.size(),LOTS.FIT.size()+COMMERCE.PLANS.size(),"no orphan plans")
+	var street = LIBRARY.acquire("main_street")
+	var fleet = LIBRARY.acquire("fleet")
+	for id in COMMERCE.PLANS:
+		t.check(street.meshes.has("fascia"+str(COMMERCE.PLANS[id][6])),"business fascia "+id)
+	for mesh in ["diner_booth","dispensary","lunch_counter","script_counter","point_of_sale","kitchen_rack","lockup","pressed_cap"]:
+		t.check(street.meshes.has(mesh),"installed Main Street geometry "+mesh)
+	for id in LIBRARY.VEHICLES+["tractor"]:
+		t.check(fleet.meshes.has(id),"fitted roadside body "+id)
+	for key in ["sofa_03","painted_wooden_cabinet_02","modern_arm_chair_01","painted_wooden_chair_02","bar_chair_round_01"]:
+		var parts: Array = street.furniture_parts(key)
+		t.check((parts[0] as AABB).size.y>.6 and not parts[1].is_empty(),"metre-scale furniture "+key)
+
+func test_woodlands_sources() -> void:
+	const TREES := preload("res://scripts/world/terrain/cove_woodlot.gd")
+	var ground := _terrain()
+	ground._prepare_material()
+	ground._load_meshes()
+	var woods = ground._plants
+	for channel in TREES.SOIL:
+		for suffix in ["","_n","_orm"]:
+			var expected: String = TREES.SOIL[channel]+{"":"_diffuse","_n":"_nor_gl","_orm":"_arm"}[suffix]+".jpg"
+			for surface in [ground._material,ground._road_material("main"),ground._road_material("gravel")]:
+				var scan: Texture2D = surface.get_shader_parameter(channel+suffix)
+				t.check(scan and scan.resource_path.get_file()==expected,"live ground and ribbon scan "+expected)
+	for i in TREES.SPECIES.size():
+		var id: String = TREES.SPECIES[i]
+		var near: Mesh = woods.trees[i][0]
+		var far: Mesh = woods.trees[i][1]
+		t.eq(near.resource_name,id,"streamed crown")
+		t.eq(far.resource_name,id+"_far","same crown in the distant stand")
+		t.check(near.get_aabb().size.y>4. and absf(near.get_aabb().end.y-far.get_aabb().end.y)<.12,"matched tree height "+id)
+		var horizon: ShaderMaterial = far.surface_get_material(0)
+		t.check(horizon.get_shader_parameter("distant") and horizon.get_shader_parameter("pigment").resource_path.ends_with(id+"_horizon.png"),"baked bearings "+id)
+	for i in TREES.BED.size():
+		t.eq(woods.ground[i].resource_name,TREES.BED[i],"seeded ground slot %d"%i)
+	t.eq(ground._far_tuft.resource_name,"sod2","reduced stolon group beyond near fade")
+	ground.apply_rain(.67)
+	for mat: ShaderMaterial in woods.palette.values():
+		t.check(is_equal_approx(mat.get_shader_parameter("rain"),.67),"rain reaches "+mat.resource_name)
+		for slot in ["pigment","relief","arm"]:
+			if slot!="pigment" and mat.get_shader_parameter("distant"):
+				continue
+			var map: Texture2D = mat.get_shader_parameter(slot)
+			t.check(map and (map.resource_path.begins_with(TREES.ROOT) or map.resource_path.begins_with(TREES.VERGE)),"scan bound to "+mat.resource_name+" "+slot)
+	ground.free()

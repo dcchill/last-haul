@@ -104,7 +104,7 @@ func build_site() -> void:
 func _berm() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_material(finish("lichen"))
+	surface.set_material(terrain.earthwork_material())
 	var rows := []
 	for j in 27:
 		var row := PackedVector3Array()
@@ -119,9 +119,16 @@ func _berm() -> void:
 			continue
 		for i in 34:
 			for v in [rows[j-1][i],row[i],rows[j-1][i+1],rows[j-1][i+1],row[i],row[i+1]]:
+				var world: Vector3 = transform*v
+				surface.set_color(Color(terrain.forest_at(world.x,world.z),0.,0.))
 				surface.add_vertex(v)
-			if j%4==1 and i%4==1 and absf(row[i].x)<6.5 and j<17:
-				prop("+dry_grass_tufts",row[i].x,row[i].y-0.045,row[i].z,i*1.13,false)
+			# Keep the vents, retaining wall and entry free. Root small groups
+			# in the actual embankment vertices, including its back slope.
+			var at := row[i]
+			var drift := sin(at.x*.79+at.z*.38)+cos(at.z*.93-at.x*.18)
+			if j>2 and j<25 and absf(at.x)<17.6 and drift>.476 and at.y>land(at.x,at.z)+.075:
+				var id := "rough1" if (i+j)%3==0 else ("fern1" if drift>1.69 else "grass3")
+				planting(id,at.x,at.y-.047,at.z,i*1.13+j*.49,.647+.16*drift)
 	surface.index()
 	surface.generate_normals()
 	var earth := MeshInstance3D.new()

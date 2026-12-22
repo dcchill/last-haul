@@ -1,4 +1,6 @@
-"""Cook CC0 scans and original plant cards for Woodlands. Run from repo root with a cache directory."""
+"""Legacy canopy resources for Blackwater and alpine dependencies, plus the
+frost mask and paperwork. This does not build the live Woodlands plant stream.
+Use store_verge.py and woodlot.py for that map. Run from root with a cache directory."""
 import hashlib
 import math
 import random

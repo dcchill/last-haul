@@ -4,6 +4,14 @@ extends RefCounted
 var t
 const A = preload("res://scripts/player/player_animator.gd")
 
+func test_shallow_contact_settles_on_flat_floor() -> void:
+	var feet := preload("res://scripts/player/terrain_feet.gd")
+	var normal := Vector3(.004,1.,.0008).normalized()
+	for frame in 60:
+		normal = feet._contact_normal(normal,Vector3.UP,.32)
+		t.check(normal.is_normalized(),"foot contact remains unit length")
+	t.check(normal.is_equal_approx(Vector3.UP),"no residual tilt after the curb")
+
 func _arena() -> DPMArena:
 	Profile.new_profile()
 	var a := DPMArena.new()

@@ -143,7 +143,7 @@ func _compound() -> void:
 		for k in 4:
 			box("enamel" if k%2 else "oxide",x,0.48+k*0.33,21,0.2,0.301,0.2)
 		bollard(s*3.6,23.07)
-	prop("+flattened_grass_patch",-6.93,land(-6.93,20.3)+0.003,20.3,1.2,false)
+	planting("sod1",-6.93,land(-6.93,20.3),20.3,1.2,.91)
 	prop("+warning_tape_in_debris",5.01,-0.093,21.84,0,false)
 	prop("+child_backpack",-6.19,-0.092,16.73,0.72,false)
 	prop("suitcase",-6.29,-0.1,15.36,0.52)

@@ -32,10 +32,18 @@ func _run(lo: float,hi: float,floor_y: float,top: float) -> void:
 		return
 	var x := (lo+hi)*.5
 	_part(paint,x,(floor_y+top)*.5,-.09,hi-lo,top-floor_y,.18,true)
-	if paint in ["brick","umber","stone"]:
+	if paint in ["brick","umber","stone","wash"]:
 		return
 	# Split the lap boards against the same rough openings as the wall solids.
 	var stock: String = paint if lot.published_cabin() else "lap_"+paint
+	if lot.barn or lot.title in ["Equipment Shed","Roadside Garage"]:
+		var count := ceili((hi-lo)/.289)
+		var width := (hi-lo)/count
+		for i in count:
+			var board := lo+width*(i+.5)
+			_part(stock,board,(floor_y+top)*.5,.014,width-.004,top-floor_y,.035)
+			_part(paint,board+width*.5,(floor_y+top)*.5,.045,.042,top-floor_y,.042)
+		return
 	var bottom := floor_y
 	while bottom < top-.002:
 		var next := minf(top,(floorf((bottom+.001)/.184)+1.)*.184)
@@ -73,7 +81,7 @@ func _sash(x: float,sill: float,a: float,b: float) -> void:
 	var y := sill+b*.5
 	var trim := "cream" if paint != "cream" else "sage"
 	var casement := "cream"
-	var through: bool = lot.opened
+	var through: bool = lot.opened and not (lot.town and sill>3.)
 	var count := ceili(a/1.27)
 	var span := a/count
 	_part("pane" if through else "glass",x,y,-.08,a,b,.017)
@@ -100,7 +108,7 @@ func _sash(x: float,sill: float,a: float,b: float) -> void:
 		if b > 1.32:
 			for k in [-1,1]:
 				_part(casement,middle,y+k*b*.25,-.081,span,.025,.058)
-	if not through and sill < 2.:
+	if not through and sill < 2. and lot.title!="Chapel":
 		for j in 2:
 			_part("aged",x,y-.29+j*.47,.13,a+.238,.172,.04,false,Basis(Vector3.BACK,.097-j*.18))
 
@@ -356,6 +364,16 @@ func farm_rooms() -> void:
 	_fixture("toilet",4.36,0.,-4.87)
 	_fixture("washer",5.268,0.,-3.49,180)
 	lot._pendant(4.01,2.82,-4.13,.423,true)
+	# Pipe chase, laundry ledge and shelf brackets on the east wall.
+	lot.box("oak",5.653,1.364,-3.713,.293,.037,1.22)
+	for z in [-3.326,-4.095]:
+		lot.box("zinc",5.78,1.243,z,.03,.217,.046)
+		lot.box("zinc",5.664,1.33,z,.242,.028,.046)
+	lot.prop("+wash_bottle",5.615,1.3825,-3.369,1.97,false)
+	lot.prop("+chipped_ceramic_mug",5.643,1.3825,-3.987,.42,false)
+	lot.box("lime",5.722,.63,-4.781,.159,1.26,.442)
+	lot.box("oak",5.701,1.282,-4.781,.209,.044,.481)
+	lot.prop("+folded_burlap_sack",4.575,.006,-3.438,.3,false)
 	lot.prop("+curled_floor_mat",1.,.01,-4.64,0,false)
 	# Kitchen task light, range extraction, family breakfast, parlor and schoolwork.
 	lot.box("tin",-4.428,1.773,-5.011,.832,.164,.591)
@@ -368,12 +386,16 @@ func farm_rooms() -> void:
 	_runner(-3.65,0,2.405,3.38,2.55)
 	lot._pendant(-2.6,2.82,2.41,.59,true)
 	_fixture("bookshelf",-2.372,0,.497)
-	lot.prop("chair",-4.13,0,4.37,2.49)
+	lot.furniture("modern_arm_chair_01",Vector3(-4.13,0,4.23),.91,2.49)
+	lot.furniture("painted_wooden_cabinet_02",Vector3(-5.41,0,-1.09),.88,PI/2)
 	lot.prop("+camp_lantern",-1.32,3.563,-4.75,.32,false)
 	_worktable(-3.25,3,4.859)
-	lot.prop("chair",-3.14,3,3.844,.15)
+	lot.furniture("painted_wooden_chair_02",Vector3(-3.14,3,3.844),.82,.15)
 	lot.prop("+portable_radio",-3.75,3.809,4.822,PI,false)
 	lot.prop("+torn_shipping_envelope",-3.06,3.809,4.735,.08,false)
+	lot.fitting("main_street","coffee",Vector3(-2.665,3.809,4.891))
+	lot._pendant(-3.44,5.84,4.338,.682,true)
+	lot._panel(-3.912,4.583,.092,1.26,.83)
 	_fixture("bookshelf",-5.28,3,2.245,90)
 	_runner(-1.67,3,2.11,2.65,1.828)
 
@@ -384,6 +406,10 @@ func cabin_rooms() -> void:
 		"Potter House":
 			lot.prop("bed_single",3.65,0,-2.41)
 			lot.prop("dining_table",-3.46,0,1.57)
+			lot._pendant(-3.47,2.81,1.58,.73,true)
+			lot.prop("+torn_shipping_envelope",-3.854,.764,1.648,.23,false)
+			lot.prop("+portable_radio",-3.051,.764,1.298,-.11,false)
+			lot.fitting("main_street","coffee",Vector3(-3.682,.764,1.269))
 			lot.box("lime",3.32,1.395,-.69,2.99,2.79,.128,true)
 			lot.prop("+industrial_workbench",4.24,0,1.58,-PI/2)
 			lot.prop("+nursery_pot_stack",3.38,0,.12,.35,false)
@@ -393,20 +419,27 @@ func cabin_rooms() -> void:
 		"Orchard Cottage":
 			lot.prop("bed_single",2.399,0,-2.601,PI/2)
 			lot.prop("dining_table",2.342,0,.881,.12)
+			lot.prop("+nursery_pot_stack",1.966,.764,.831,-.12,false)
+			lot.prop("+wash_bottle",2.831,.764,.735,1.04,false)
+			lot.prop("+chipped_ceramic_mug",2.747,.764,1.089,-.42,false)
 			_worktable(-2.66,0,2.661)
 			lot.prop("+seedling_tray",-2.781,.809,2.66,.029,false)
 			lot.prop("+watering_can",-1.411,0,2.837,.072)
 			lot.prop("+garden_trellis",-2.4,lot.land(-2.4,d+1.858),d+1.858)
-			lot.prop("chair",-2.95,0,1.89,-.53)
+			lot.furniture("painted_wooden_chair_02",Vector3(-2.95,0,1.89),.81,-.53)
 		"Hollow Cabin":
 			lot.prop("bed_single",2.962,0,-1.522)
 			lot.prop("dining_table",-2.54,0,.722,PI/2)
+			lot.prop("+camp_lantern",-2.673,.764,1.144,-.62,false)
+			lot.fitting("main_street","coffee",Vector3(-2.261,.764,1.071))
 			lot.prop("bench",2.381,0,2.288,PI)
 			lot.prop("+tackle_box",2.3,0,1.68,-.23,false)
 			lot.prop("+mooring_rope_coil",3.255,0,1.34,0,false)
 		"Meadow Cabin":
 			lot.prop("bed_single",w-1,0,-d+1.49)
 			lot.prop("dining_table",-w+1.38,0,.57,PI/2)
+			lot.fitting("main_street","break_room",Vector3(-w+1.36,.764,.971),Basis(Vector3.UP,1.456))
+			lot.prop("+chipped_ceramic_mug",-w+1.141,.764,.278,1.15,false)
 			# The dining set already includes four chairs. Leave the entry
 			# clear of the former isolated office chair and unpack by the bench.
 			_worktable(2.923,0,2.24)
@@ -417,6 +450,9 @@ func cabin_rooms() -> void:
 		"Ridge Cabin":
 			lot.prop("bed_single",2.329,0,-1.471)
 			lot.prop("dining_table",-2.11,0,.856)
+			lot.prop("+portable_radio",-2.533,.764,.723,-.14,false)
+			lot.fitting("main_street","coffee",Vector3(-2.405,.764,1.087))
+			lot.prop("+torn_shipping_envelope",-1.768,.764,.664,-.41,false)
 			lot.prop("+steel_locker",2.998,0,1.31,-PI/2)
 			lot.prop("+dry_bag",2.07,0,1.633,.376,false)
 			lot.prop("+folded_camp_chair",2.32,0,2.534,.097)
@@ -458,6 +494,13 @@ func display(s: int,trim: String) -> void:
 
 func _display_bay(trim: String,knee: float,span: float) -> void:
 	_part(trim,0,knee*.5,-.053,span,knee,.122,true)
+	var rev := 0 if lot.title=="Cove Diner" else 1
+	if lot.title!="General Store":
+		var panels := ceili(span/1.058)
+		for i in panels:
+			var x := span*((i+.5)/panels-.5)
+			lot.fitting("main_street","chair_rail"+str(rev),face*Vector3(x,0,.023),
+				face.basis.scaled_local(Vector3(span/panels,1.,1.)))
 	var height := 2.49-knee
 	_part("pane",0,knee+height*.5,0,span,height,.02)
 	lot.solid("glass",face*Vector3(0,knee+height*.5,0),Vector3(span,height,.053),face.basis)
@@ -519,24 +562,6 @@ func receiving(h: float) -> void:
 		_part("stone",door+s*.846,-.5*fall-.34,1.16,.14,.53,size.z,false,ramp)
 	if goods:
 		_receiving_bench(door+2.41)
-	if h>5.:
-		# Closed loft sash belongs to the non-playable storey above the
-		# existing ceiling. Bank and sheriff records get screened lights.
-		for level in (2 if h>9. else 1):
-			for col in (4 if w>6. else 3):
-				var count := 4 if w>6. else 3
-				var x := (float(col)-(count-1)*.5)*2.*w/count
-				var y := 4.74+level*3.
-				_part("stone",x,y+.84,.062,1.64,.18,.16)
-				_part("stone",x,y-.81,.092,1.63,.129,.244)
-				_part("tar",x,y,.052,1.42,1.52,.108)
-				_part("glass",x,y,.113,1.26,1.39,.023)
-				for sign_: float in [-1.,1.]:
-					_part("aged",x+sign_*.646,y,.133,.076,1.46,.064)
-				_part("aged",x,y,.133,1.31,.083,.075)
-				for j in (7 if secure else 1):
-					_part("iron" if secure else "aged",x+(j-3 if secure else 0)*.169,y,.171,.032,1.49,.048)
-		_part("stone",0,h-.16,.068,2*w,.174,.23)
 	# The meter and conduit stay out of the unloading space.
 	lot.prop("electrical_box",-w+.83,1.23,-d-.163,PI,false)
 	_part("iron",w-.83,.64,.064,.062,1.28,.052)

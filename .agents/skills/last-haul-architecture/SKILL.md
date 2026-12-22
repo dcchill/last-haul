@@ -7,6 +7,8 @@ description: Design, model, generate, reconstruct, furnish, populate, and visual
 
 Apply this standard to every relevant asset or building task, not just a named architectural overhaul. The player must recognize an authentic human-built place through massing, construction, function, materials, furnishings and possessions, without depending on signs.
 
+Open the [owner-approved visual standard and all four original gameplay views](../../../Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) before any building or environment work. Apply [source replacement](../../../Documentation/Environment/STANDARD.md#source-replacement) to terrain, vegetation, infrastructure and all procedural variants and fallbacks.
+
 ## Non-negotiable rules
 
 - Architecture before decoration; function before randomization; regional identity before generic templates; property before isolated building; visual quality before asset quotas.

@@ -5,7 +5,9 @@ func build_site() -> void:
 	if title == "Motor Service":
 		_garage()
 		return
-	slab("oak")
+	slab("floor_oak")
+	for x in [-5.,0.,5.]:
+		spill(Vector3(x,2.66,-1.53),.96,6.46)
 	# Market hall under two unequal pitches, with a deep south gallery.
 	for x in [-8.76,-4.38,0,4.38,8.76]:
 		box("aged",x,3.07,-1,0.19,0.24,10.14)
@@ -83,8 +85,8 @@ func _stalls() -> void:
 	prop("+seed_packet_display",-6.42,0,1.57,0.23)
 	prop("+paper_towel_dispenser",-8.21,0,0.13,PI/2)
 	_panel(-4.88,1.76,-5.78,2.52,1.22)
+	preload("res://scripts/world/terrain/cove_market.gd").install(self,true)
 	for i in 3:
-		prop("store_shelf",6.52,0,-4.63+i*2.54,-PI/2)
 		prop("+fertilizer_sacks",-7.5+i*1.51,0,-4.42,i*0.12)
 	prop("+fertilizer_sacks_split",2.72,0.01,-3.83,0.61)
 	prop("+nursery_pot_stack",4.26,0.012,1.81,0.1)
@@ -183,7 +185,7 @@ func _roadside() -> void:
 		if j!=7:
 			box("basalt",x,y-0.028,12.08,1.975,0.21,0.156,true)
 		if j in [0,10,13]:
-			prop("+weeds_through_pavement",x,y+0.032,11.31,j*0.7,false)
+			planting("grass0",x,y+0.032,11.31,j*0.7,0.66)
 	for s in [-1,1]:
 		box("tar",s*7.78,0.29,5.74,0.176,0.67,3.32,true)
 		for i in 3:

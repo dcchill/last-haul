@@ -1,0 +1,29 @@
+shader_type spatial;
+
+// The metal retains its original UVs. Each instance gets one column of the
+// occlusion map, with the stock on each tier occupying a separate row.
+uniform sampler2D base : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D orm : filter_linear_mipmap_anisotropic;
+uniform sampler2D contact : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 enamel : source_color;
+uniform float first_bay;
+varying vec2 shelf_uv;
+varying float top;
+
+void vertex() {
+	float level = round((VERTEX.y - .165) / .36);
+	vec2 bay = vec2(first_bay + float(INSTANCE_ID), level);
+	shelf_uv = (bay + (VERTEX.xz + vec2(.64, .055)) / vec2(1.28, .64)) / vec2(18., 5.);
+	top = step(.98, NORMAL.y);
+}
+
+void fragment() {
+	vec3 finish = texture(orm, UV).rgb;
+	ALBEDO = texture(base, UV).rgb * enamel;
+	NORMAL_MAP = texture(relief, UV).rgb;
+	NORMAL_MAP_DEPTH = .65;
+	ROUGHNESS = finish.g;
+	AO = finish.r * mix(1., texture(contact, shelf_uv).r, top);
+	AO_LIGHT_AFFECT = .82;
+}

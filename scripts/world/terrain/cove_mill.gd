@@ -59,6 +59,8 @@ func build_site() -> void:
 	near = true
 	for z in [-11.2,0,11.2]:
 		_pendant(0.52,6.24,z,2.15)
+		spill(Vector3(-1.49,4.1,z),1.52,9.59)
+		spill(Vector3(5.52,4.33,z),.92,7.82)
 		for end in [-1,1]:
 			var p := Vector3(2.43+end*0.54,4,z)
 			tube("iron",p,p+Vector3.UP*2.31,0.016)
@@ -173,7 +175,7 @@ func _stock() -> void:
 	prop("+bent_corrugated_offcuts",7.94,-0.093,22.87,0.11,false)
 	prop("+wheel_chocks",-14.67,-0.098,25.57,1.44,false)
 	for x in [-11.75,-8.17,8.7]:
-		prop("+dry_grass_tufts",x,-0.11,17.41,x,false)
+		planting("rough1",x,-0.11,17.41,x,0.7)
 		prop("+splintered_boards",x,-0.093,18.2,x*0.4,false)
 	for i in 3:
 		var x := -5.39-i*0.73

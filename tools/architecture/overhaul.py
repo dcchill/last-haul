@@ -1,6 +1,7 @@
 """Join the deployment survey to the new regional evidence without editing past reviews."""
 import csv
 import json
+import woodlands
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2] / "Documentation/Environment"
@@ -82,6 +83,20 @@ def extend_coverage(rows, structures):
             item = rollout.pop((zone, instance))
             work += " + " + item["work"]
             review += f". Current view in ../Environment/Photoreal/{item['proof']}. Full acceptance open"
+        if (zone, instance) == ("woodlands", "Settlements/General Store"):
+            proof = "Market/index.html"
+            for stage in ("before", "after"):
+                for view in ("approach", "jamb", "inside", "stock"):
+                    image = BASE / "Market" / stage / f"general_store_{view}_clear.jpg"
+                    if not image.is_file():
+                        raise ValueError(f"Missing store benchmark view {image}")
+            if not (BASE / proof).is_file():
+                raise ValueError("Missing store comparison")
+            work = ("cove_building._shop / floor_oak → cove_store.gd / market/storefront.glb / wood_floor_worn"
+                    " | valley_props rack → cove_market.gd / market.glb"
+                    " | _regrow + DEM scatter → store_verge/plants.glb + cove_market_ground.gdshaderinc")
+            review = ("Recovery Phase 1. Owner approved. Earlier review in "
+                      "../Environment/Photoreal/Woodlands/after/general_store_stock.jpg")
         row.extend([work, "../Environment/" + proof, review])
     if rollout:
         raise ValueError(f"Unknown deployment entries {list(rollout)}")
@@ -101,3 +116,5 @@ def extend_coverage(rows, structures):
         for point in csv.DictReader(file):
             structures.append(["badlands", "Wash / " + point["site"], "scripts/world/badlands/washes.gd",
                                point["role"] + ". No new search budget."])
+
+    woodlands.extend_coverage(rows, structures)

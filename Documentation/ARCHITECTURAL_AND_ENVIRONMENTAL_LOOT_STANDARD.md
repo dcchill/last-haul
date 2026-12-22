@@ -1,5 +1,18 @@
 # Architecture and environmental loot
 
+## Approved visual standard
+
+The owner-approved Woodlands General Store is the minimum for every future environment, property, interior, furnishing, kit, map, generator, import, prompt and placement. Open all four unchanged gameplay images before authoring. Use the [architecture skill](../.agents/skills/last-haul-architecture/SKILL.md). Interpret the construction and light for each climate and use. Do not duplicate the shop or overwrite its benchmark.
+
+| Approved view | Required at comparable player distance |
+|---|---|
+| [Main Street](Architecture/Benchmark/01_approved_street_approach.webp) | Recognizable function, mass, silhouette, true openings, side and roof construction, regional canopy, understory, ground contact and daylight. |
+| [Sales floor](Architecture/Benchmark/02_approved_interior.webp) | Useful connected spaces, work and delivery routes, fitted equipment, readable indirect light and local practicals. Maintain access and loot contracts. |
+| [Doorway](Architecture/Benchmark/03_approved_entrance.webp) | Wall and glazing depth, supported threshold and hardware, reveals, utility runs and drainage. Integrate signs at real scale. |
+| [Shelf](Architecture/Benchmark/04_approved_stock_detail.webp) | Individual manufactured profiles, human scale, contact shadows, material-specific wear, objects grouped by use and recent interruption. |
+
+This applies just as strongly to ordinary travel and wilderness. Read the [landscape gates](Environment/STANDARD.md#source-replacement). Correct weak geometry, PBR inputs, projection or lighting at the source. Prop counts, dressing, filters, extra scatter and passing tests cannot substitute for the visual check. Keep reusable releases, compatible contexts, actual deployed paths, evidence and open dependencies in the [existing coverage ledger](Architecture/coverage.csv) and the [acquisition catalog](AssetProduction/ASSET_ACQUISITION_CATALOG.xlsx). A missing or incompatible family is a blocking error. Never silently substitute an old model or omit the site. Qualify a live exemplar before repeating it. Inspect all placements for fit and every distinct variant from approach, other elevations, roof, doorway, each room and handling distance. Check regenerated instances, performance, protected dependencies and traversal. Record failures, correction, matched retest and any unresolved cause with its next action.
+
 Apply the [regional architecture, materials and landscape standard](Environment/STANDARD.md) to property and landscape work. Carry the review through service access, terrain transitions, lighting, material scale and the nearest playable view. Preserve previous survey identities and link each new site to its deployed owner.
 
 Use [`$last-haul-architecture`](../.agents/skills/last-haul-architecture/SKILL.md) throughout design, implementation and review. Consult the [regional patterns](../.agents/skills/last-haul-architecture/references/architecture-patterns.md), [loot integration](../.agents/skills/last-haul-architecture/references/loot-and-integration.md) and [visual and technical quality gate](../.agents/skills/last-haul-architecture/references/quality-gate.md) for each applicable batch.

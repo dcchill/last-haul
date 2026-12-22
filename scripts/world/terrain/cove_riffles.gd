@@ -71,8 +71,8 @@ static func build_reach(ground: DemTerrain,run: Array[Vector3],half: float) -> b
 	mi.visibility_range_end = ground.WATER_RANGE
 	var water := ShaderMaterial.new()
 	water.shader = preload("res://shaders/cove_riffles.gdshader")
-	water.set_shader_parameter("ripples",preload("res://assets/terrain/cove/earth_n.jpg"))
-	water.set_shader_parameter("alluvium",preload("res://assets/materials/gravel/gravel_albedo.jpg"))
+	water.set_shader_parameter("ripples",preload("res://assets/terrain/cove/woodlot/current.png"))
+	water.set_shader_parameter("alluvium",preload("res://assets/terrain/cove/woodlot/gravel_stones_diffuse.jpg"))
 	water.set_shader_parameter("rough_water",swift)
 	water.set_shader_parameter("rain",ground.rain)
 	ground.wet_materials.append(water)

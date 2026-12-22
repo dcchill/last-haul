@@ -3,13 +3,9 @@ extends RefCounted
 ## shared GLBs and the imported scene resources immutable across raids.
 const ROOT := "res://assets/terrain/cove/"
 const VEHICLES := ["car_green","car_rust","delivery_van","pickup_truck","truck_box"]
-const VEHICLE_SLOTS := {
-	"metal_white":"fleet_white","metal_olive":"fleet_olive","metal_red":"fleet_red",
-	"metal_grey":"fleet_grey","rubber":"fleet_tire","polymer":"fleet_trim",
-	"plastic_grey":"fleet_plastic","glass_dirty":"fleet_glass","glass_blue":"fleet_blue",
-	"light_red":"fleet_tail","light_amber":"fleet_amber","chrome":"fleet_chrome",
-	"steel":"fleet_steel","steel_dark":"fleet_frame","rust":"corroded","stain":"fleet_dirt"}
 const SURFACE := {
+	"market_print":["","ffffff"],"main_street_print":["","ffffff"],"vinyl":["plastic_moulded","ad4030"],
+	"opal":["plastic","fffde2"],"amber":["plastic","783b21"],
 	"fleet_white":["metal_painted","e3dfc9"],"fleet_red":["metal_painted","ac4236"],
 	"fleet_olive":["metal_painted","7a805c"],"fleet_grey":["metal_painted","adb1ae"],
 	"fleet_tire":["rubber","3b3936"],"fleet_trim":["plastic_moulded","363637"],
@@ -36,7 +32,6 @@ const SURFACE := {
 	"cast":["concrete","9a9688"],"kraft":["fabric","c3a478"],
 	"oak":["wood","af8657"],"ironwood":["wood","675039"],"rind":["wood","c6b398"],
 	"transfer":["","ffffff"],"endgrain":["","ffffff"]}
-var vehicles := {}
 var meshes := {}
 var palette := {}
 static var cache := {}
@@ -62,34 +57,9 @@ func load_set(path: String) -> void:
 		mesh.resource_name = str(item.name)
 		for i in mesh.get_surface_count():
 			var slot := mesh.surface_get_material(i).resource_name
-			mesh.surface_set_material(i,finish(slot))
+			mesh.surface_set_material(i,_sills() if item.name=="car_rust" and slot=="corroded" else finish(slot))
 		meshes[str(item.name)] = mesh
 	scene.free()
-
-# Retain every authored part, including the door and wheel pivots. Change
-# surface bindings only on the cached Woodlands copy of each original mesh.
-func vehicle_parts(id: String,path: String) -> Array:
-	if vehicles.has(id):
-		return vehicles[id]
-	var root := (load(path) as PackedScene).instantiate() as Node3D
-	var parts := []
-	for node: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
-		var xf := node.transform
-		var parent := node.get_parent()
-		while parent != root:
-			xf = parent.transform * xf
-			parent = parent.get_parent()
-		var mesh: Mesh = node.mesh.duplicate()
-		for i in mesh.get_surface_count():
-			var slot := mesh.surface_get_material(i).resource_name
-			if id=="car_rust" and slot=="rust":
-				mesh.surface_set_material(i,_sills())
-			else:
-				mesh.surface_set_material(i,finish(VEHICLE_SLOTS[slot]))
-		parts.append([mesh,xf])
-	root.free()
-	vehicles[id] = parts
-	return parts
 
 func _sills() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
@@ -114,7 +84,10 @@ func finish(key: String) -> StandardMaterial3D:
 	mat.albedo_color = Color(spec[1])
 	mat.metallic = spec[2] if spec.size()>2 else 0.0
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if key == "transfer":
+	if key in ["main_street_print","market_print"]:
+		mat.albedo_texture = load(ROOT+key+".png")
+		mat.roughness = .54
+	elif key == "transfer":
 		mat.albedo_texture = load(ROOT+"transfers.png")
 		mat.roughness = 0.55
 	elif key == "endgrain":
@@ -141,6 +114,13 @@ func finish(key: String) -> StandardMaterial3D:
 			elif key=="fleet_chrome":
 				mat.normal_scale = 0.12
 				mat.roughness = 0.41
+		if key=="opal":
+			mat.emission_enabled = true
+			mat.emission = Color("ffe9c5")
+			mat.emission_energy_multiplier = 2.61
+		if key in ["vinyl","amber"]:
+			mat.roughness = .55
+			mat.normal_scale = .12
 		if key == "rind":
 			mat.albedo_texture = load(ROOT+"pine.jpg")
 			mat.normal_texture = load(ROOT+"pine_n.jpg")
@@ -160,3 +140,28 @@ func finish(key: String) -> StandardMaterial3D:
 			mat.uv1_scale = Vector3.ONE*2.2
 	palette[key] = mat
 	return mat
+
+
+# Flatten the hierarchy relative to the imported base, including drawer and
+# handle pivots. Preserve UVs and PBR slots from the source glTF.
+var scanned := {}
+
+func furniture_parts(id: String) -> Array:
+	if not scanned.has(id):
+		var scene: PackedScene = load(ROOT+"woodlot/"+id+"/"+id+".gltf")
+		var root := scene.instantiate() as Node3D
+		var parts := []
+		var bounds := AABB()
+		for node: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
+			var xf := node.transform
+			var parent := node.get_parent()
+			while parent!=root:
+				xf = parent.transform * xf
+				parent = parent.get_parent()
+			var rect := xf*node.mesh.get_aabb()
+			bounds = rect if parts.is_empty() else bounds.merge(rect)
+			parts.append([node.mesh,xf])
+		root.free()
+		assert(not parts.is_empty(),"Empty Woodlands import "+id)
+		scanned[id] = [bounds,parts]
+	return scanned[id]

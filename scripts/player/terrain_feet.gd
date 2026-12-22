@@ -18,6 +18,13 @@ func reset() -> void:
 	_pelvis = 0.0
 	_last = Vector3.INF
 
+static func _contact_normal(start: Vector3, target: Vector3, weight: float) -> Vector3:
+	# A shallow crossfall followed by a level floor leaves almost parallel
+	# normals. Avoid building a rotation axis from their tiny cross product.
+	if start.dot(target) > .9999:
+		return start.lerp(target, weight).normalized()
+	return start.slerp(target, weight).normalized()
+
 func fit(body: PlayerBody, dt: float) -> void:
 	var s := body.player.dpm.state
 	if not s.grounded or s.swimming or s.action != DPMState.Action.NONE or body.anim.prone > 0.12 or body.player.search_posture == 2:
@@ -44,9 +51,9 @@ func fit(body: PlayerBody, dt: float) -> void:
 		if not hit.is_empty() and hit.normal.y > 0.66:
 			var lift := 1.0 - smoothstep(0.02, 0.20, p[ankle].y - rest[ankle].y)
 			shift = clampf(hit.position.y - probe.y, -0.21, 0.24) * lift
-			normal = UP.slerp(frame.basis.inverse() * hit.normal, 0.8 * lift)
+			normal = _contact_normal(UP, frame.basis.inverse() * hit.normal, 0.8 * lift)
 		_height[i] = lerpf(_height[i], shift, rate)
-		_normal[i] = _normal[i].slerp(normal, rate).normalized()
+		_normal[i] = _contact_normal(_normal[i], normal, rate)
 	var target := clampf(minf(_height.x, _height.y), -0.16, 0.10)
 	_pelvis = lerpf(_pelvis, target, rate)
 	if _height.length_squared() + _pelvis*_pelvis < 0.000001 and _normal[0].y > .9999 and _normal[1].y > .9999:

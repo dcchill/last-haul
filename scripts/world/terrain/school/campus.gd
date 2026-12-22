@@ -348,7 +348,7 @@ func _weathering() -> void:
 		var x := rng.randf_range(-11.18,24.012)
 		print_face(10,Vector3(x,LOT+0.012,14.708),2.132,0.841,FLAT)
 		if i%5==0:
-			prop("+weeds_through_pavement",x,LOT,14.35,0,false)
+			planting("grass0",x,LOT,14.35,0,0.66)
 	for pt in [Vector2(-19,9.58),Vector2(-15.1,10.17),Vector2(-28.76,8),Vector2(-23.92,16.9),
 			Vector2(27.22,6.45),Vector2(26.85,-14.22),Vector2(-13.89,23.36),Vector2(27,18.56)]:
 		for i in 17:

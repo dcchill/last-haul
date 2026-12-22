@@ -10,22 +10,22 @@ func finish(key: String) -> Material:
 		var spec: Array = {
 			"plaster":["lime","ded8bc",0.63], "dado":["lime","819b93",0.67],
 			"porcelain":["enamel","f6efe2",0.95], "trim":["slate","394849",0.71],
-			"masonry":["brick","b36349",0.74], "line":["lime","fff3ce",0.8],
-			"court":["board","e0ab71",0.31], "asphalt":["stone","676360",0.23],
+			"masonry":["brick","eed4be",0.84], "line":["lime","fff3ce",0.8],
+			"court":["board","e0ab71",0.31], "asphalt":["drive","dad7d1",.333],
 			"vct":["stone","e2d9bd",0.47],"acoustic":["lime","e5dfce",0.67],
 		}[key.get_file()]
 		var mat: StandardMaterial3D = super.finish(spec[0]).duplicate()
 		mat.albedo_color = Color(spec[1])
 		mat.uv1_scale = Vector3.ONE*float(spec[2])
-		if key in ["school/asphalt","school/vct"]:
-			var family := "tile" if key=="school/vct" else "asphalt"
+		if key=="school/asphalt":
+			mat.roughness = lerpf(.91,.36,terrain.rain)
+		elif key=="school/vct":
+			var family := "tile"
 			var base := "res://assets/materials/%s/%s_" % [family,family]
 			mat.albedo_texture = load(base+"albedo.jpg")
 			mat.normal_texture = load(base+"normal.jpg")
 			mat.roughness_texture = load(base+"orm.jpg")
 			mat.ao_texture = mat.roughness_texture
-			if family=="asphalt":
-				mat.roughness = lerpf(0.91,0.36,terrain.rain)
 		materials[key] = mat
 	return super.finish(key)
 

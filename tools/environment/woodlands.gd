@@ -1,0 +1,174 @@
+extends RefCounted
+## Deployed Woodlands stations. Keep the original survey cameras where they
+## exist. New positions use the same local metre frame as each building.
+const ROUTE := ["forest","understory","stand","road","verge","valley","glade","gap","slope","ford","water","creek","height","bank","pasture","turn","shoulder","quarry","trace","grade","grove","track","plain","general_store_approach"]
+const EXTRA := {
+	"lookout":[1634.,-2609.,1.63,1617.,-2566.],
+	"headwaters":[2351.,2219.,1.63,2346.,2224.],
+	"cedar":[-2905.,-2069.,1.62,-2902.,-2064.],
+	"ramp":[3458.,-392.,1.63,3460.,-414.],
+	"floor":[-2905.,-2069.,1.62,-2903.91,-2067.86,.06],
+	"shingle":[-2718.,1100.,1.62,-2716.,1098.,.08],
+	"skyline":[-2881.,-2054.,1.65,-2882.,-2058.,8.54],
+	"turnout":[-2139.,226.,1.65,-2144.,248.],
+	"north_closure":[-156.,-3156.,1.64,-153.,-3165.],
+	"south_closure":[-2565.,2789.,1.64,-2568.,2798.],
+	"east_closure":[5429.,-512.,1.64,5438.,-509.],
+	"mill_bridge":[627.,412.,1.64,650.,412.],
+	"drying_yard":[704.,406.,1.64,719.,393.],
+	"drying_shed":[705.,391.,1.64,716.,391.],
+	"height":[1708.,-2700.,1.65,1668.,-2610.],
+	"bank":[-2717.,1100.,1.63,-2713.,1094.],
+	"pasture":[-346.,-228.,1.63,-330.,-251.],
+	"turn":[-2144.,235.,1.63,-2143.,277.],
+	"shoulder":[-216.,-2246.,1.63,-214.,-2245.],
+	"quarry":[-2774.,-2050.,1.63,-2789.,-2040.],
+	"trace":[473.,710.,1.62,490.,672.],
+	"grade":[3163.,-557.,1.62,3095.,-556.],
+	"grove":[-2906.,-2066.,1.62,-2899.,-2065.],
+	"track":[-2188.,-199.,1.62,-2213.,-188.],
+	"plain":[-265.,-107.,1.62,-323.,-230.],
+}
+
+static func _record(archive: Dictionary, id: String, lot: Node3D, at: Vector3, aim: Vector3) -> void:
+	var a := lot.to_global(at)
+	var b := lot.to_global(aim)
+	archive[id] = [a.x,a.y,a.z,b.x,b.y,b.z]
+
+static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
+	var order := ROUTE.duplicate()
+	for id: String in EXTRA:
+		var v: Array = EXTRA[id]
+		var ground = zone.terrain
+		archive[id] = [v[0],ground.height_at(v[0],v[1])+v[2],v[1],v[3],ground.height_at(v[3],v[4])+(v[5] if v.size()>5 else 1.15),v[4]]
+		if id not in order and (args.has(id) or args.has("all_views")):
+			order.append(id)
+	if args.has("roads"):
+		# Face down the centre section of every surveyed ribbon.
+		var ground = zone.terrain
+		for road in ground._roads.roads:
+			var id := "road_%02d"%int(road.id)
+			var line: PackedVector3Array = road.pts
+			var mid := (line.size()-1)/2
+			var p := line[mid]
+			var q := line[mini(line.size()-1,mid+5)]
+			archive[id] = [p.x,ground.height_at(p.x,p.z)+1.63,p.z,q.x,ground.height_at(q.x,q.z)+1.17,q.z]
+			order.append(id)
+	if args.has("sectors"):
+		# Same 1 km grid as Photoreal/sectors.csv. An independent oblique
+		# eye-level traverse, with a fixed position computed before rendering.
+		var ground = zone.terrain
+		for row in 6:
+			for col in 10:
+				var id := "sector_"+char(97+row)+str(col+1)
+				var p := DemTerrain.PLAY.position+Vector2(col*1000+433,row*1000+529)
+				var q := p+Vector2.RIGHT.rotated(1.19*row+2.65*col)*17.
+				var y: float = ground.height_at(p.x,p.y)+1.63
+				var aim := clampf(ground.height_at(q.x,q.y)+1.1,y-5.,y+4.)
+				archive[id] = [p.x,y,p.y,q.x,aim,q.y]
+				order.append(id)
+	var station := zone.get_node("Station07") as Node3D
+	var positions := {"station_rear": Vector3(5.,1.62,7.),
+		"station_side":Vector3(-5.,1.62,2.8),"station_approach":Vector3(3.81,1.62,-5.59),
+		"station_roof":Vector3(-4.42,8.821,1.668)}
+	for id: String in positions:
+		if args.has("all_views") or args.has(id):
+			_record(archive,id,station,positions[id],Vector3(0.,1.96,0.))
+			order.append(id)
+	for ins in zone.insertions:
+		var tag: String = ins.id.replace("woodlands_","post_")
+		if args.has("all_views") or args.has(tag):
+			var post := zone.get_node("Survey_"+ins.id) as Node3D
+			var at := Vector3(.63,1.582,2.34)
+			var world := post.to_global(at)
+			at.y += zone.terrain.height_at(world.x,world.z)-post.global_position.y
+			_record(archive,tag,post,at,Vector3(0.,1.254,.11))
+			order.append(tag)
+	var lot = zone.get_node("Settlements/General Store")
+	print("LIVE BENCHMARK ",lot.get_node("MillCreek/Shell__brick").mesh.get_surface_count(), " supports ",lot.storage_locations.size())
+	for parent in ["Settlements","Valley"]:
+		for site in zone.get_node(parent).get_children():
+			var key := str(site.name).to_snake_case()
+			if not "w" in site or site==zone.school or site.w<=0:
+				continue
+			var w: float = site.w
+			var d: float = site.d
+			var eye := Vector3(0,1.61,0)
+			var center := Vector3(0,1.37,0)
+			var views := {
+				"approach":[Vector3(w+3.,1.64,d+8.),Vector3(0,2.2,d*.6)],
+				"rear":[Vector3(-w-3.,1.63,-d-6.),Vector3(0,2.,-d*.54)],
+				"side":[Vector3(w+6.,1.65,-d*.75),Vector3(w,1.93,0)],
+				"roof":[Vector3(w+3.,maxf(w,d)+12.,d+1.),Vector3(0,2.,0)],
+				"jamb":[Vector3(1.2,1.6,d+2.),Vector3(0,1.26,d-.48)]}
+			if site.town and parent=="Settlements":
+				# Party gaps are often only two metres. The generic side station
+				# would stand behind a neighbour's locked shutters.
+				views.erase("side")
+				views.alley = [Vector3(w+.726,1.61,d+1.49),Vector3(w,1.89,d-3.38)]
+				views.evening = [Vector3(w*.75,1.64,d+5.48),Vector3(0,2.02,d)]
+			if site.opened or key in ["industrial_sawmill","small_town","motor_service","quarantine_zone","relay_station","eidolon_bunker"]:
+				views.inside = [eye+Vector3.BACK*(d-1.2),center]
+				views.reverse = [eye+Vector3.FORWARD*(d*.54),center+Vector3(1.,-.31,d*.59)]
+				views.detail = [eye+Vector3.BACK*.32,Vector3(-w*.77,.93,-1.)]
+			match key:
+				"eidolon_bunker":
+					views.erase("side")
+					views.erase("rear")
+					views.berm = [Vector3(4.34,6.094,-1.613),Vector3(-3.12,5.,-4.72)]
+					views.bank = [Vector3(19.,2.451,10.83),Vector3(4.1,2.785,2.45)]
+					views.bank_rear = [Vector3(-3.47,site.land(-3.47,-24.42)+1.64,-24.42),Vector3(0.,4.71,-7.28)]
+				"cove_diner":
+					views.table = [Vector3(2.14,1.57,.44),Vector3(3.55,.78,0)]
+					views.kitchen = [Vector3(-3.36,1.6,2.83),Vector3(-4.27,1.12,-1.24)]
+				"pharmacy":
+					views.stock = [Vector3(2.65,1.57,.61),Vector3(4.12,.92,-.25)]
+					views.return_lane = [Vector3(-3.58,1.61,1.61),Vector3(-3.53,1.26,-2.79)]
+				"farmhouse":
+					views.sofa = [Vector3(-2.06,1.63,3.22),Vector3(-4.75,.79,2.51)]
+					views.kitchen = [Vector3(-1.31,1.65,-1.02),Vector3(-3.27,1.17,-4.33)]
+					views.fields = [Vector3(-39.,1.69,18.),Vector3(-48.,.86,5.)]
+					views.tractor = [Vector3(-17.,1.64,8.),Vector3(-21.,1.23,4.)]
+				"motor_service":
+					views.lift = [Vector3(-.84,1.61,3.89),Vector3(2.69,.72,0)]
+				"industrial_sawmill":
+					views.erase("detail")
+					views.infeed = [Vector3(2.73,1.61,8.81),Vector3(-.92,1.,5.84)]
+				"hay_barn":
+					views.manger = [Vector3(-2.,1.63,4.14),Vector3(-4.5,1.7,-1.8)]
+			if key in ["farmhouse","hay_barn","henhouse","orchard_house","meadow_cabin","tenant_house","mill_house","roadside_garage","orchard_cottage","parsonage","hill_cottage","joinery","potter_house","riverside_house","tenant_cottage","boarding_house"]:
+				views.drive = [Vector3(1.2,1.66,d+14.21),Vector3(0,1.19,d+1.61)]
+			if key in ["potter_house","orchard_cottage","ridge_cabin","meadow_cabin","hollow_cabin"]:
+				var t: Vector2 = {"potter_house":Vector2(-3.46,1.57),"orchard_cottage":Vector2(2.342,.881),
+					"ridge_cabin":Vector2(-2.11,.856),"meadow_cabin":Vector2(-w+1.38,.57),
+					"hollow_cabin":Vector2(-2.54,.722)}[key]
+				views.table = [Vector3(t.x-signf(t.x)*1.39,1.55,t.y+.47),Vector3(t.x,.876,t.y)]
+			if key in ["forestry_shack","burned_homestead"]:
+				views.pitch = [Vector3(-w-.45,7.,d*.44),Vector3(0.,2.61,0.)]
+			if key=="small_town":
+				views.stock = [Vector3(5.18,1.62,-2.36),Vector3(6.97,1.13,-1.38)]
+			for suffix in views:
+				var name: String = key+"_"+suffix
+				if not archive.has(name):
+					_record(archive,name,site,views[suffix][0],views[suffix][1])
+				if not name in order and (suffix in ["approach","inside"] or args.has("all_views") or args.has(name)):
+					order.append(name)
+	for key in ["office","door","reverse","vault","mill","relay","farmhouse_study","farmhouse_washroom","general_store_inside","general_store_jamb","general_store_stock","hardware_service"]:
+		if not key in order:
+			order.append(key)
+	archive.general_store_stock = [-2155.4,223.5,264.75,-2156.2,223.08,262.9]
+	for id in ["school_approach","school_side","school_rear","school_roof","school_jamb","school_hall"]:
+		var p: Vector3 = {"school_approach":Vector3(16,1.64,31),"school_side":Vector3(33,1.64,7),
+			"school_rear":Vector3(-25,1.64,-26),"school_roof":Vector3(12,47,20),"school_jamb":Vector3(1.2,1.64,13),"school_hall":Vector3(-19,1.64,0)}[id]
+		_record(archive,id,zone.school,p,Vector3(0,1.42,0))
+		order.append(id)
+	const Layout := preload("res://scripts/world/terrain/school/layout.gd")
+	for room: Array in Layout.NORTH+Layout.SOUTH:
+		var id := "school_"+str(room[4]).get_slice(" ",0).to_lower()
+		_record(archive,id,zone.school,Vector3(room[3][0],1.6,signf(room[2])*1.96),Vector3((room[0]+room[1])*.5,1.08,room[2]*.76))
+		if args.has("all_views") or args.has(id):
+			order.append(id)
+	for key in ["farmhouse_front","farmhouse_clapboard","general_store_service"]:
+		if args.has(key) and not key in order:
+			order.append(key)
+	return order

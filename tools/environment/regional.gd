@@ -68,6 +68,8 @@ func _survey() -> void:
 				if cond.climate.bands[0][1] == 2 and cond.time == "day":
 					break
 			cond.merge({"population":"none","whiteout_clear":true,"world_events":false},true)
+		elif region == "woodlands" and args.has("market"):
+			cond.weather = "clear"
 		elif region == "woodlands":
 			cond.climate.merge({"precip":"rain","precip_rate":.57,"front_start":-90.,"front_len":600.},true)
 		else:
@@ -105,6 +107,9 @@ func _survey() -> void:
 		"scale":get_viewport().scaling_3d_scale,"args":args.slice(1),"frames":rows,
 		"sample_seed":SAMPLE_SEED,"holdouts":selected}
 	print("LOAD ",meta.load_ms," ",meta.resolution," ",meta.gpu," ",selected.keys())
+	if raid.staged and region == "woodlands" and args.has("market"):
+		await _market_walk(meta)
+		return
 	if raid.staged:
 		await _walk(meta)
 		return
@@ -125,6 +130,8 @@ func _survey() -> void:
 	if region == "whiteout":
 		archive = LAYOUTS.views(raid.zone)
 		archive.thermal = EXTRA.thermal
+	elif region=="woodlands" and args.has("range"):
+		archive = JSON.parse_string(FileAccess.get_file_as_string("res://Documentation/Environment/Photoreal/Woodlands/Phase2/survey.json"))
 	else:
 		for part in ["original","detail_before"]:
 			var path := "res://Documentation/Environment/%s/%s_cameras.json" % [part,region]
@@ -135,13 +142,32 @@ func _survey() -> void:
 				archive[key] = [p.x,p.y,p.z,q.x,q.y,q.z]
 		if region == "badlands":
 			archive.merge(JSON.parse_string(FileAccess.get_file_as_string("res://Documentation/Environment/Badlands/after/cameras.json")))
+	if region == "woodlands" and args.has("market"):
+		order = ["general_store_approach","general_store_jamb","general_store_inside","general_store_stock"]
+		selected.clear()
+		archive.general_store_stock = [-2155.4,223.5,264.75,-2156.2,223.08,262.9]
+		if args.has("inspect"):
+			order.append_array(["general_store_side","general_store_receiving","general_store_roof","general_store_reverse","general_store_threshold"])
+		var lot := raid.zone.get_node("Settlements/General Store")
+		print("STORE ",lot.position," ",lot.storage_locations.size()," ",lot.bodies.keys())
+		for x in [-5.,0.,5.,6.]:
+			var levels := []
+			for z in [5.,6.,7.,7.5,8.,9.,10.]:
+				levels.append(snappedf(lot.land(x,z),.001))
+			print("GRADE ",x," ",levels)
+		print("RENDER ",grade.env.ssao_enabled," ",grade.env.ssil_enabled," ",grade.env.sdfgi_enabled)
+	if region=="woodlands" and args.has("range"):
+		selected.clear()
+		order = preload("res://tools/environment/woodlands.gd").survey(raid.zone,archive,args)
 	for key: String in order:
 		if args.has("select") and not args.has(key):
 			continue
 		await _place(key)
-		for frame in 65:
+		for frame in (24 if args.has("preview") else 65):
 			await RenderingServer.frame_post_draw
 		await _frame(key,"clear",hour,0.)
+		if region=="woodlands" and args.has("range") and key.ends_with("_evening"):
+			await _frame(key,"west",16.35,.13)
 		if args.has("diagnostic") and key in STATES[region]:
 			grade.env.adjustment_enabled = false
 			await _frame(key,"plain",hour,0.)
@@ -149,6 +175,10 @@ func _survey() -> void:
 		if selected.has(key):
 			cam.rotate_y(PI*.5)
 			await _frame(key,"side",hour,0.)
+		if args.has("market") and args.has("inspect") and key in ["general_store_approach","general_store_inside"]:
+			await _frame(key,"gold",17.95,.18)
+			await _frame(key,"night",23.,.18)
+			await _frame(key,"overcast",hour,.95)
 		if args.has("states") and key in STATES[region]:
 			await _frame(key,"gold",17.95,.18)
 			await _frame(key,"night",23.,.18)
@@ -265,3 +295,84 @@ func _walk(meta: Dictionary) -> void:
 	await get_tree().process_frame
 	print("EXIT ",region," clear ",Game.raid==null)
 	get_tree().quit(0 if passed and Game.raid==null else 5)
+
+# Start on Main Street, then use the normal player controller for the entire
+# route. Run with --fixed-fps 60. The optional clip records every second tick.
+func _market_walk(meta: Dictionary) -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var lot := raid.zone.get_node("Settlements/General Store") as Node3D
+	var player := raid.player
+	var terrain: DemTerrain = raid.zone.terrain
+	var start := lot.to_global(Vector3(4.64,.17,13.81))
+	terrain._ensure_solid(start,1,100)
+	terrain._show_ground(Vector2(start.x,start.z),DemTerrain.SPLIT)
+	player.intent_override = DPMIntent.new()
+	player.global_position = start
+	player.velocity = Vector3.ZERO
+	player._yaw = lot.rotation.y + .51
+	player.dpm.state.body_yaw = player._yaw
+	player.reset_physics_interpolation()
+	for i in 150:
+		await get_tree().physics_frame
+	var points := [
+		[1.5,9.72,.28],[0.,7.72,0.],[0.,4.46,-.08],[0.,2.16,.29],
+		[0.,.18,-1.19],[0.,-3.36,-.68],[3.12,-3.34,-1.59],[3.16,2.38,-3.],
+		[.04,2.41,1.75],[-3.27,2.45,.96],[-3.27,-3.32,-.52],
+		[.01,-3.32,-1.68],[0.,2.38,-2.86],[0.,6.,-3.14],[0.,8.85,-3.14],
+		[7.4,9.24,-2.],[9.8,4.,.32],[9.8,-8.6,.82],[.3,-8.6,2.],
+	]
+	var tick := 0
+	var frame := 0
+	var ok := true
+	var visited := false
+	for i in points.size():
+		if i == 2 or i == 14:
+			player.view.set_third_person(i == 14)
+		var point: Array = points[i]
+		var target := lot.to_global(Vector3(point[0],0,point[1]))
+		var path := raid.routes.path(raid.get_world_3d().navigation_map,player.global_position,target)
+		var reached := false
+		for step in 480:
+			await get_tree().physics_frame
+			var diff := target-player.global_position
+			diff.y = 0.
+			var theta := wrapf(lot.rotation.y+point[2]-player._yaw,-PI,PI)
+			player._yaw += clampf(theta*.073,-.042,.042)
+			player._pitch = lerpf(player._pitch,-.195 if i in [4,5,7,10,11] else -.049,.054)
+			var wish := diff.rotated(Vector3.UP,-player._yaw)
+			var speed := .64 if i<12 else .91
+			player.intent_override.move = Vector2(wish.x,wish.z).limit_length(speed)
+			if diff.length()<.14:
+				player.intent_override.move = Vector2.ZERO
+				reached = absf(theta)<.055 and player.is_on_floor()
+			if args.has("clip") and tick%2==0 and i<=14:
+				await RenderingServer.frame_post_draw
+				var out := folder.path_join("walk_%04d.jpg"%frame)
+				if get_viewport().get_texture().get_image().save_jpg(out,.95)!=OK:
+					ok = false
+				frame += 1
+			tick += 1
+			if reached:
+				break
+		var position_local := lot.to_local(player.global_position)
+		var label := "point_%02d"%i
+		rows[label] = {"feet":str(position_local),"eye":str(player.camera.global_position),
+			"grounded":player.is_on_floor(),"reached":reached,"route_samples":path.size(),"tick":tick}
+		print("STORE WALK ",label," ",rows[label])
+		if raid.zone.current_building>=0:
+			visited = visited or raid.zone.map_data.buildings[raid.zone.current_building].name=="General Store"
+		if raid.finished or not reached or path.is_empty() or path[-1].distance_to(target)>.5:
+			ok = false
+			break
+	meta.visited = visited
+	meta.clip_frames = frame
+	var file := FileAccess.open(folder.path_join("manifest.json"),FileAccess.WRITE)
+	file.store_string(JSON.stringify(meta,"\t"))
+	file.close()
+	print("STORE WALK completed ",ok," visited ",visited," ticks ",tick)
+	if not raid.finished:
+		raid.abandon()
+	raid.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().quit(0 if ok and visited else 1)

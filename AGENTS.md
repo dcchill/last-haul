@@ -1,5 +1,7 @@
 # Last Haul visual work
 
+For every new or revised building, room, property, fixture, kit, landscape, terrain, road, vegetation, infrastructure, generator or placement, first read the [permanent visual standard](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) and open the [four owner-approved Phase 1 gameplay views](Documentation/Architecture/Benchmark). Match or exceed their craftsmanship at playable distance. Replace failed source families through every active LOD and fallback. Qualify an exemplar in Godot before propagation. Run the source checks through `tools/architecture/verify.py` and leave unresolved cases open.
+
 For architecture, materials, landscape and environmental storytelling, follow the [regional standard](Documentation/Environment/STANDARD.md) alongside the architecture skill. Record site and reference evidence, test shared dependencies and repeat matched in-game views after each correction. Protect existing modes and intentional wilderness.
 
 For Badlands, Woodlands and Whiteout, use the [regional photo comparisons and open checks](Documentation/Environment/Photoreal/README.md). Keep the original ordinary routes, adverse conditions, sampled stations and second installations in the review when revising a family.

@@ -238,12 +238,12 @@ func _frame(key: String, state: String, clock: float, cover: float, seconds := -
 			grade._process(1./30.)
 	else:
 		grade.snap()
-	for i in 32:
+	for i in (15 if args.has("preview") else 32):
 		await RenderingServer.frame_post_draw
 	var rid := get_viewport().get_viewport_rid()
 	var times: Array[float] = []
 	var start := Time.get_ticks_usec()
-	for i in (100 if state=="clear" else 4):
+	for i in (100 if state=="clear" and not args.has("preview") else 4):
 		await RenderingServer.frame_post_draw
 		var now := Time.get_ticks_usec()
 		times.append((now-start)*.001)

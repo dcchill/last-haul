@@ -1,5 +1,11 @@
 # Regional architecture, materials and landscape
 
+## Source replacement
+
+Use all four [approved General Store views](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) with real regional studies. This floor applies to every playable sector, generator, terrain texture, plant, trail and built or natural transition. Preserve geographic character, quiet land, wildlife and travel. Check forests and clearings, relief and erosion, soils and exposed rock, natural drainage and banks, shoulders and wheel tracks, infrastructure and maintenance, cover and horizon at player height. Density must follow habitat and land use.
+
+Trace every deficient family through generator defaults, aliases, material bindings, LODs, impostors, streaming and fallback. Replace its source mesh or full physically scaled PBR set before dressing. Test one deployed exemplar near, on approach and through its distance change, including wind, wet response, collision and daylight. Migrate all affected paths. Reject any reintroduction on reload. Preserve unrelated consumers through scoped resources. Audit the sector inventory, ordinary routes and actual bindings with the deployment verifier. Save matched Godot evidence for each material landscape type including weak stretches, close ground, settlement edges and panoramas. Distinguish surveyed samples from uninspected ground. Unresolved or unverified work stays open with the cause and next test.
+
 Apply the [architecture skill](../../.agents/skills/last-haul-architecture/SKILL.md) and its [regional](../../.agents/skills/last-haul-architecture/references/architecture-patterns.md), [integration](../../.agents/skills/last-haul-architecture/references/loot-and-integration.md) and [review](../../.agents/skills/last-haul-architecture/references/quality-gate.md) instructions alongside the [architecture and loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md), [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and [material rules](../ArtDirection/MATERIAL_STANDARDS.md). This companion covers generators, prompts, local overrides and deployed content.
 
 ## Start at the site
