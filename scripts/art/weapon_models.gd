@@ -315,19 +315,27 @@ static func align_held_meshes(root: Node3D, cache: Dictionary) -> void:
 				mi.set_instance_shader_parameter(&"held_mesh_shift", shift)
 				break
 
+static var _hinges := {}
+
 static func _rig_magnifier(root: Node3D, part: Node3D) -> void:
 	var tube := part.get_node("Mesh") as MeshInstance3D
 	var source := tube.mesh as ArrayMesh
 	# Reuse the split across both rigs and subsequent weapon swaps.
-	if not source.has_meta("hinge_meshes"):
-		source.set_meta("hinge_meshes", _split_magnifier(source))
-	var pieces: Array = source.get_meta("hinge_meshes")
+	if not _hinges.has(source):
+		_hinges[source] = _split_magnifier(source)
+	var pieces: Array = _hinges[source]
+	var overrides := []
+	for i in source.get_surface_count():
+		overrides.append(tube.get_surface_override_material(i))
 	var mount := MeshInstance3D.new()
 	mount.name = "MagnifierMount"
 	mount.mesh = pieces[0]
 	tube.mesh = pieces[1]
-	EquipmentSurface.apply(mount)
-	EquipmentSurface.apply(tube)
+	# Empty sections disappear in a split. Keep each original override
+	# (including instance paint and wear) on the corresponding new surface.
+	for mesh: MeshInstance3D in [mount,tube]:
+		for i in mesh.mesh.get_surface_count():
+			mesh.set_surface_override_material(i,overrides[mesh.mesh.get_meta("source_surfaces")[i]])
 	root.add_child(mount)
 	mount.transform = part.transform
 	var pin := Vector3(-0.01445, 0.0192, 0)
@@ -381,6 +389,9 @@ static func _split_magnifier(source: ArrayMesh) -> Array:
 			arrays[Mesh.ARRAY_INDEX] = groups[i]
 			piece.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 			piece.surface_set_material(piece.get_surface_count()-1, source.surface_get_material(surface))
+			var slots: Array = piece.get_meta("source_surfaces",[])
+			slots.append(surface)
+			piece.set_meta("source_surfaces",slots)
 	return pieces
 
 ## Godot 4 stores compressed positions relative to the surface AABB. For
@@ -488,16 +499,12 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		# Keep the loose preview and the cached mesh shared between both builds.
 		var placement: Dictionary = meta.get("placements", {}).get(host_art, meta)
 		var rotation := _turn(meta,at,slot).basis
-		if s.id == "smg_vektor_m45":
-			if slot == "cover" and s.parts[slot].id == "part_rail_covers":
-				# Short rubber ladder in the rising channel. Keep its rear
-				# edge at the chosen stop and clear the raised front sight.
-				at.y += .0003 + (-at.z - .215) * .07
-				at.z += .0235
-				rotation = Basis(Vector3.RIGHT, .07) * Basis.from_scale(Vector3(1,1,.55))
+		if s.id == "smg_vektor_m45" and slot == "cover" and s.parts[slot].id == "part_rail_covers":
+			# Seat the full ladder behind the raised sight on the sloping shell.
+			at.z += .0235
+			at.y += .0003 + (-at.z - .1915) * .07
+			rotation = Basis(Vector3.RIGHT, .07)
 		node.transform = Transform3D(rotation, at + rotation * _side_to_weapon(placement.get("origin", [0, 0, 0])))
-		if placement.has("width_scale"):
-			node.scale.x = placement.width_scale
 		_record_mount(root, slot, meta, at, node.transform)
 		if meta.has("lens_radius"):
 			node.set_meta("lens_radius", float(meta.lens_radius))
@@ -620,26 +627,76 @@ static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
 	lens.position = _side_to_weapon(meta.markers.ScopeLens)
 	extra.add_child(lens)
 	extra.set_meta("lens_radius", float(meta.lens_radius))
-	extra.scale = Vector3.ONE * float(pair[1])
-	extra.position = optic.position + Vector3.BACK * float(pair[0])*0.001
+	# Pairing also carries legacy editor clearance weights. Those belong to
+	# saved stop selection only. Both meshes retain their loose-item basis.
+	var spacing := float(pair[0]) * .001
+	var tall: bool = part["set"] == "m249_para"
+	var forward_foot: bool = s.parts.optic.id in ["part_m249_optic","part_m249_para_optic"]
+	if s.parts.optic.id in ["part_red_dot_micro", "part_vzor4"]:
+		spacing = .088
+	elif tall and forward_foot:
+		spacing = .085
+	extra.position = optic.position + Vector3.BACK * spacing
 	root.add_child(extra)
-	# Keep the raised hinge on the rail as the optical axis changes.
-	var rail_y := optic.position.y - WeaponParts.Rails.optic_lift(s.parts)
-	if part["set"] == "m249_para":
-		extra.scale = Vector3.ONE * ((sight.position.y - rail_y) / lens.position.y)
-	extra.position.y = sight.position.y - lens.position.y * extra.scale.y
+	var front := WeaponParts.part_of(s.parts.optic)
+	var front_meta := _module(front.get("set",front.platform),front.model)
+	var foot_y := optic.position.y - float(front_meta.origin[1])
+	var rail_y := foot_y - WeaponParts.Rails.optic_lift(s.parts)
+	# A short front housing needs a separate plinth when paired with the
+	# tall hinge. Move the sight marker with its housing for flip-out ADS.
+	var lift := rail_y + lens.position.y - sight.position.y
+	if lift > .002:
+		optic.position.y += lift
+		sight.position.y += lift
+		_pair_support(optic,foot_y,lift,-26 if forward_foot else 6)
+	extra.position.y = sight.position.y - lens.position.y
+	var field: bool = tall and s.parts.has("riser") and s.parts.optic.id == "part_m249_optic"
+	if field:
+		# The factory Field camera is slightly above and behind the Para
+		# eyepiece. Preserve the old camera point without enlarging the art.
+		extra.position.y = rail_y
 	if item.id == "part_magnifier_3x" and s.parts.has("riser"):
 		_m249_magnifier_carrier(extra, s, rail_y)
+	elif extra.position.y - rail_y > .002:
+		_pair_support(extra,rail_y,extra.position.y - rail_y,-36 if tall else 25)
 	root.set_meta("front_sight", sight.position)
 	# A separate marker preserves the Para's authored sight axis and hinge.
 	# Only the player camera needs to frame its off-centre eyepiece.
 	if meta.markers.has("Sight"):
 		sight.position = extra.transform * _side_to_weapon(meta.markers.Sight)
+		if field:
+			sight.position += Vector3(0,.0015,.00121277)
 		root.set_meta("eyepiece_offset", extra.transform * lens.position - sight.position - Vector3.FORWARD * 0.010)
 	else:
 		sight.position = extra.transform * lens.position + Vector3.BACK * 0.011
 
 static var _m249_carriers := {}
+
+## Static, rounded shoe between the rail and a lifted visual. Independent
+## of the glass and animated hinge, like the existing Field saddle.
+static func _pair_support(holder: Node3D, bottom: float, height: float, z: int) -> void:
+	var key := [z,roundi(height*100000)]
+	if not _m249_carriers.has(key):
+		var mk := MeshKit.new()
+		mk.push_at(Vector3.ZERO,Vector3.ZERO,Vector3.ONE*.001)
+		var h := height*1000
+		# The two rear housings have their feet on opposite ends.
+		var depth := 29.0 if z in [-36,25] else 38.0
+		mk.box("steel_dark",Vector3(0,0,z),Vector3(28,3,depth+3),.7)
+		mk.box("metal_black",Vector3(0,h*.5,z),Vector3(19,h+1,depth),1)
+		mk.box("steel_dark",Vector3(0,h,z),Vector3(24,3,depth+1),.5)
+		for side in [-1,1]:
+			for offset in [-1,1]:
+				var at := Vector3(side*9,h*.5,z+offset*depth*.31)
+				mk.tube("steel_dark",at,at+Vector3.RIGHT*side*1.6,2.5,2.2,16)
+		mk.pop()
+		_m249_carriers[key] = mk.build()
+	var shoe := MeshInstance3D.new()
+	shoe.name = "Carrier"
+	shoe.mesh = _m249_carriers[key]
+	shoe.position.y = bottom - holder.position.y
+	EquipmentSurface.apply(shoe,true)
+	holder.add_child(shoe)
 
 ## Raising the optic leaves the generic magnifier above the rail.
 ## Its sculpted saddle follows the part, leaving loose and factory art alone.

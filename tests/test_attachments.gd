@@ -927,6 +927,43 @@ func _check_lenses(gun: String, folder: String, model: String, expected: int) ->
 	loose.free()
 	fitted.free()
 
+func test_shared_visual_scale() -> void:
+	var check := preload("res://tools/weapons/scale/geometry.gd").new()
+	var bag := InvGrid.new(16,16)
+	var glass := ItemStack.create("part_magnifier_3x")
+	bag.add_auto(glass)
+	var hosts := [_gun("rifle_mcx",["holo_compact"]),_gun("rifle_slr",["red_dot_micro"])]
+	var pivot := Node3D.new()
+	t.add_child(pivot)
+	pivot.rotation = Vector3(.2,.7,-.11)
+	var cache := {}
+	for cycle in 20:
+		for gun: ItemStack in hosts:
+			t.eq(WeaponParts.fit(gun,glass,[bag]),"","transfer same instance")
+			var saved := ItemStack.from_dict(JSON.parse_string(JSON.stringify(gun.to_dict())))
+			var model := WeaponModels.build_stack(saved)
+			pivot.add_child(model)
+			var holder := model.get_node("Part_magnifier") as Node3D
+			var meshes := [holder.get_node("Mesh")]
+			t.eq(check.compare(saved,"magnifier",meshes,model),"","aligned import after switch")
+			if cycle==0:
+				var original := pivot.basis
+				for bad in [Vector3(1.01,1,1),Vector3.ONE*.75,Vector3(-1,1,1)]:
+					pivot.basis = original * Basis.from_scale(bad)
+					t.check(check.compare(saved,"magnifier",meshes,model)!="","inherited distortion rejected")
+				pivot.basis = original
+				pivot.basis.y += original.x*.02
+				t.check(check.compare(saved,"magnifier",meshes,model)!="","shear rejected")
+				pivot.basis = original
+			var rest := holder.transform
+			WeaponModels.align_held_meshes(model,cache)
+			t.check(holder.transform.is_equal_approx(rest),"held rig keeps hinge frame")
+			t.check(model.get_node("MagnifierMount").basis.is_equal_approx(rest.basis),"fixed bracket basis")
+			model.free()
+			t.eq(WeaponParts.remove(gun,"magnifier",[bag]),"","unfit")
+			t.check(bag.contains(glass) and not gun.parts.has("magnifier"),"same item returned")
+	pivot.free()
+
 func test_transfer_holographic_parts() -> void:
 	var bag := InvGrid.new(30, 30)
 	var m249 := ItemStack.create("lmg_m249_field")
@@ -944,7 +981,16 @@ func test_transfer_holographic_parts() -> void:
 	var raised := WeaponModels.build_stack(gun)
 	t.eq(WeaponParts.remove(gun, "riser", [bag]), "", "lower sight without detaching magnifier")
 	var low := WeaponModels.build_stack(gun)
-	t.check(is_equal_approx(raised.get_node("Optic").position.y - low.get_node("Optic").position.y, 0.029), "riser height")
+	# Without the removable riser a separate shoe supports the low housing
+	# at the height of the rigid hinge. Compare the two seating planes.
+	var low_seat: float = low.get_node("Optic").position.y + low.get_node("Optic/Carrier").position.y
+	t.check(is_equal_approx(raised.get_node("Optic").position.y - low_seat, 0.029), "riser height")
+	for model: Node3D in [raised,low]:
+		var hinge := model.get_node("Part_magnifier") as Node3D
+		t.check(hinge.basis.is_equal_approx(Basis.IDENTITY), "unchanged magnifier proportions")
+		var front := WeaponModels._relative_xf(model.get_node("Optic/ScopeLens"),model)
+		var rear := WeaponModels._relative_xf(hinge.get_node("ScopeLens"),model)
+		t.check(absf(front.origin.y-rear.origin.y) < .0016, "Field eyepiece and glass agree")
 	t.eq(WeaponParts.zoom_range(gun), Vector2(3, 3), "low pair still magnifies")
 	t.eq(WeaponParts.remove(gun, "magnifier", [bag]), "", "detach hinge")
 	t.eq(WeaponParts.zoom_range(gun), Vector2.ONE, "unmagnified holo")

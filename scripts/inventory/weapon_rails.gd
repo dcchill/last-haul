@@ -74,7 +74,7 @@ const CONTACT := {
 	"part_light_improvised":[-40,16], "part_light_high":[-40,16],
 	"part_laser_light":[-32,32], "part_ir_module":[-32,32],
 }
-## Distance between pivots and scale to align the paired lens to each dot.
+## Legacy editor spacing and clearance weights. Never apply to artwork.
 const PAIR := {
 	"part_m249_optic":[85,1.0], "part_m249_para_optic":[85,1.0],
 	"part_holo_compact":[105,1.166], "part_reflex_open":[60,0.76],

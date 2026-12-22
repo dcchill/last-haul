@@ -1,5 +1,7 @@
 # Weapon models
 
+For new or revised digital props, follow the [weapon scale standard](../../Documentation/WeaponScale/README.md). Keep the shared art rigid in every presentation. Run the source guard and Godot matrix before promoting an import.
+
 > This document describes existing assets and implementation choices. For new visual work use the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and the approved Woodlands reference.
 
 The table includes current models and historical exports. The P9 uses a [supplied pistol and first-person animations](pistol/CREDITS.md) under CC BY 4.0. Rebuild it with [p9.py](../../tools/weapons/p9.py). Only a local player holding a P9 loads the separate arm rig.

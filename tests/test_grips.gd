@@ -97,7 +97,7 @@ func test_catalog() -> void:
 		arms.free()
 
 func test_split_contacts_match_the_original_hand() -> void:
-	for id in ["smg_hornet", "smg_vektor_m45", "rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "rifle_galil"]:
+	for id in ["smg_hornet", "smg_vektor_m45", "rifle_ak47", "rifle_slr", "rifle_m16_service", "rifle_galil"]:
 		var gun := ItemStack.create(id)
 		var model := WeaponModels.build_stack(gun, false)
 		var side := 0 if id.begins_with("smg_") else 1
@@ -113,11 +113,11 @@ func test_held_part_origins() -> void:
 		if ItemDB.items[id].has("weapon"):
 			items.append(ItemStack.create(id))
 	var galil := ItemStack.create("rifle_galil")
-	for part in ["part_galil_handguard_modern","part_galil_stock_modern","part_galil_grip_vertical","part_scope_1_4x"]:
+	for part in ["part_galil_handguard_modern","part_galil_stock_modern","part_galil_grip_vertical","part_scope_6x"]:
 		t.check(_fit(galil, part), "Galil " + part)
 	items.append(galil)
 	var ak := ItemStack.create("rifle_ak47")
-	for part in ["part_ak_railed_cover","part_red_dot_micro","part_magnifier_3x"]:
+	for part in ["part_ak_zenit_b13","part_red_dot_micro","part_magnifier_3x"]:
 		t.check(_fit(ak, part), "AK " + part)
 	items.append(ak)
 	for item: ItemStack in items:
@@ -152,15 +152,15 @@ func test_held_part_origins() -> void:
 		gun.free()
 
 func test_fallback_and_priority() -> void:
-	var item := ItemStack.create("rifle_m4_carbine")
+	var item := ItemStack.create("rifle_slr")
 	var blank := Node3D.new()
 	var missing := Resolver.new(item, blank)
 	t.check(missing.wrist(0).is_finite() and missing.wrist(1).is_finite() and missing.diagnostics.size() == 2, "marker fallback")
 	blank.free()
-	t.check(_fit(item, "part_handguard_ris") and _fit(item, "part_grip_vertical") and _fit(item, "part_ar_grip_ergo"), "mount both grips")
+	t.check(_fit(item, "part_grip_vertical") and _fit(item, "part_slr_skeleton"), "mount both grips")
 	var model := WeaponModels.build_stack(item)
 	var h := Hands.new(item, model)
-	t.eq(h.profile.sources, ["part_grip_vertical", "part_ar_grip_ergo"], "independent winners")
+	t.eq(h.profile.sources, ["part_grip_vertical", "part_slr_skeleton"], "independent winners")
 	var copy := ItemStack.from_dict(JSON.parse_string(JSON.stringify(item.to_dict())))
 	var keys := copy.parts.keys()
 	keys.reverse()
@@ -230,7 +230,7 @@ func test_ownership() -> void:
 	next_model.free()
 
 func test_m4_contact_and_recovery() -> void:
-	var item := _build("rifle_m4_carbine", "part_grip_vertical")
+	var item := _build("rifle_slr", "part_grip_vertical")
 	var model := WeaponModels.build_stack(item)
 	var motion := PlayerWeapons.M4Motion.new(model)
 	var h := Hands.new(item, model)
@@ -277,9 +277,9 @@ func test_attachment_motion() -> void:
 	p.dpm.state.grounded = true
 	var arms := PlayerWeapons.ViewHands.new()
 	t.add_child(arms)
-	for pair in [["rifle_m4_carbine","part_grip_vertical"],["rifle_mcx","part_grip_angled"],
+	for pair in [["rifle_slr","part_grip_vertical"],["rifle_mcx","part_grip_angled"],
 			["rifle_ak47","part_grip_stubby"],["rifle_galil","part_galil_grip_vertical"],
-			["rifle_m16_service","part_vfg_ridged"],["smg_hornet","part_grip_folding"]]:
+			["rifle_qbz191","part_vfg_ridged"],["smg_hornet","part_grip_vertical"]]:
 		p.loadout.slots.primary = _build(pair[0],pair[1])
 		w._set_weapon("primary")
 		w._reload_empty = true
@@ -540,18 +540,18 @@ func test_both_hands_recover_on_live_build() -> void:
 	w.viewmodel.add_child(w.arms)
 	_tick_rig(p,60)
 	var initial := w.grip_hands
-	for id in ["part_ak_handguard_long","part_grip_vertical","part_ak_grip_ergo"]:
+	for id in ["part_ak_zenit_liderhg","part_grip_vertical","part_ak_zenit_rk3a"]:
 		t.check(_fit(item,id),"live fit " + id)
 		p.loadout.changed.emit()
 		_tick_rig(p,2)
 	_tick_rig(p,60)
 	var active := w.grip_hands
 	t.check(not active.support.is_equal_approx(initial.support) and not active.firing.is_equal_approx(initial.firing),"both wrists changed")
-	_check_contacts(p,"part_grip_vertical","part_ak_grip_ergo","fitted")
+	_check_contacts(p,"part_grip_vertical","part_ak_zenit_rk3a","fitted")
 	w._start_inspect()
 	_tick_rig(p,180)
 	t.eq(w.state,"idle","finished inspection")
-	_check_contacts(p,"part_grip_vertical","part_ak_grip_ergo","inspection recovery")
+	_check_contacts(p,"part_grip_vertical","part_ak_zenit_rk3a","inspection recovery")
 	var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(item.to_dict())))
 	w._reload_empty = true
 	w.state = "reloading"
@@ -562,7 +562,7 @@ func test_both_hands_recover_on_live_build() -> void:
 		t.eq(WeaponParts.remove(item,slot,[InvGrid.new(12,12)]),"","interrupt and remove " + slot)
 		p.loadout.changed.emit()
 	_tick_rig(p,60)
-	_check_contacts(p,"part_ak_handguard_long",item.id,"removed during action")
+	_check_contacts(p,"part_ak_zenit_liderhg",item.id,"removed during action")
 	p.loadout.slots.primary = restored
 	p.loadout.changed.emit()
 	_tick_rig(p,60)
@@ -575,7 +575,7 @@ func test_both_hands_recover_on_live_build() -> void:
 	t.eq(w.slot,"secondary","switch interrupted the reload")
 	w.request_slot("primary")
 	_tick_rig(p,60)
-	_check_contacts(p,"part_grip_vertical","part_ak_grip_ergo","restored after switch")
+	_check_contacts(p,"part_grip_vertical","part_ak_zenit_rk3a","restored after switch")
 	t.check(w.grip_hands.support.is_equal_approx(active.support) and w.grip_hands.firing.is_equal_approx(active.firing),"saved fits survive switching")
 	arena.free()
 	Profile.new_profile()
@@ -623,11 +623,11 @@ func test_body_reach() -> void:
 	for id in ItemDB.items:
 		if ItemDB.items[id].has("weapon"):
 			cases.append(ItemStack.create(id))
-	for id in ["rifle_galil", "rifle_m4_carbine", "rifle_mcx", "rifle_ak47", "smg_hornet", "rifle_rem700"]:
+	for id in ["rifle_galil", "rifle_slr", "rifle_mcx", "rifle_ak47", "smg_hornet", "rifle_rem700"]:
 		cases.append(_build(id, "part_grip_vertical"))
 	for part in ["part_grip_vertical", "part_afg_keymod"]:
-		var long_rail := ItemStack.create("rifle_m16_service")
-		t.check(_fit(long_rail,"part_handguard_slim") and _fit(long_rail,part), "longest forward mount")
+		var long_rail := ItemStack.create("rifle_ak47")
+		t.check(_fit(long_rail,"part_ak_zenit_liderhg") and _fit(long_rail,part), "longest forward mount")
 		cases.append(long_rail)
 	# Both ends of travel must remain reachable with the same finger pose.
 	for item in cases.duplicate():

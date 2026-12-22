@@ -79,3 +79,7 @@ def main():
 
 if __name__ == '__main__':
     main()
+    from scale.verify import changes, snapshot
+    drift = changes(snapshot())
+    if drift:
+        raise SystemExit("Weapon scale review required (tools/weapons/scale/verify.py): " + ", ".join(drift))

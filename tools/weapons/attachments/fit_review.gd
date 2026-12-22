@@ -1,6 +1,6 @@
 extends Node
 ## Actual FIELD OS preview and two opposing close views of the selected slot.
-## -- ABSOLUTE_OUTPUT [--capture] [--finishes] [--stops] [--host=ID] [--only ITEM_ID ...]
+## -- ABSOLUTE_OUTPUT [--capture] [--finishes] [--stops] [--scale] [--host=ID] [--only ITEM_ID ...]
 ## Every row is a build, not an inference from the platform string.
 const Preview := preload("res://scripts/field_os/preview.gd")
 const Rails := WeaponParts.Rails
@@ -21,6 +21,8 @@ var flags := 0
 var parts := {}
 var by_slot := {}
 var capture := false
+var scale_check := preload("res://tools/weapons/scale/geometry.gd").new()
+var cycles := {}
 
 func _ready() -> void:
 	capture = "--capture" in options
@@ -77,6 +79,8 @@ func _ready() -> void:
 		report.flush()
 		print("FIT through ",gun," ",count," rows, ",flags," warnings, ",failures," errors")
 	report.close()
+	if "--cycles" in options:
+		await _cycles()
 	print("Fit audit ",count," builds, ",flags," warnings, ",failures," failures")
 	get_tree().quit(int(failures > 0 or count == 0))
 
@@ -141,12 +145,19 @@ func _hosts(gun: String, slot: String) -> Array:
 		hosts.append(special)
 	if slot in ["magnifier","riser"]:
 		hosts = _vary(hosts,"optic")
+		if slot == "magnifier" and "--scale" in options:
+			hosts = _vary(hosts,"riser")
+			for build: ItemStack in hosts.duplicate():
+				if build.parts.has("riser"):
+					var low := ItemStack.from_dict(build.to_dict())
+					_remove(low,"riser")
+					hosts.append(low)
 	elif slot not in ["optic","rear"] and gun in SCOPED:
 		# The first mounted dot selects the common scoped host resource.
 		for build: ItemStack in hosts.duplicate():
 			var scoped := ItemStack.from_dict(build.to_dict())
 			if gun == "rifle_ak47" and not scoped.parts.has("mount"):
-				_install(scoped,"part_ak_railed_cover")
+				_install(scoped,"part_ak_zenit_b13")
 			if _install(scoped,"part_red_dot_micro"):
 				hosts.append(scoped)
 	return hosts
@@ -157,6 +168,8 @@ func _positions(s: ItemStack, slot: String) -> void:
 	if seen.has(key):
 		return
 	seen[key] = true
+	if "--cycles" in options and not WeaponModels.hd:
+		cycles.get_or_add(part.id,[]).append([s.to_dict(),slot])
 	var rail_slot := "optic" if slot in ["magnifier","riser"] else slot
 	var rows := Rails.choices(s,rail_slot) if "--stops" in options else []
 	if rows.is_empty():
@@ -174,6 +187,53 @@ func _positions(s: ItemStack, slot: String) -> void:
 		for finish in finishes:
 			part.finish = finish
 			await _check(s,slot,row.key)
+
+## Alternate complete presets grouped by shared item. Reconstruct from the
+## save, remove, and refit the same instance. Restore dependencies in order.
+func _cycles() -> void:
+	var file := FileAccess.open(folder.path_join("cycles.csv"),FileAccess.WRITE)
+	file.store_csv_line(["cycle","item","weapon","slot","build","result"])
+	for cycle in 20:
+		for id in cycles:
+			for entry in cycles[id]:
+				var s := ItemStack.from_dict(entry[0])
+				var slot: String = entry[1]
+				var signature := WeaponParts.signature(s)
+				var result := _refit(s,slot)
+				if not result.is_empty():
+					failures += 1
+				file.store_csv_line([str(cycle+1),id,s.id,slot,signature,"pass" if result.is_empty() else result])
+		file.flush()
+		print("Switch pass ",cycle+1," failures ",failures)
+		await get_tree().process_frame
+	file.close()
+
+func _refit(s: ItemStack, slot: String) -> String:
+	var signature := WeaponParts.signature(s)
+	var original := s.parts.duplicate()
+	var removal := WeaponParts.evaluate(s,slot,null,"remove")
+	if removal.code!="ok":
+		return removal.code
+	WeaponParts._commit(s,removal.plan)
+	if s.parts.has(slot):
+		return "stale part"
+	for key in WeaponParts.ORDER:
+		if not original.has(key) or s.parts.has(key):
+			continue
+		var fit := WeaponParts.evaluate(s,key,original[key])
+		if fit.code!="ok":
+			return fit.code
+		WeaponParts._commit(s,fit.plan)
+	if WeaponParts.signature(s)!=signature:
+		return "changed preset"
+	var model := WeaponModels.build_stack(s)
+	var selected := []
+	for m: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+		if m.visible and m.name!="Carrier" and _belongs(m,model,slot):
+			selected.append(m)
+	var issue := scale_check.compare(s,slot,selected,model)
+	model.free()
+	return issue
 
 func _belongs(m: MeshInstance3D, model: Node3D, slot: String) -> bool:
 	if m.has_meta("slot"):
@@ -197,6 +257,7 @@ func _check(s: ItemStack, slot: String, stop: Array) -> void:
 	var box := AABB()
 	var others := []
 	var surfaces := 0
+	var selected := []
 	for m: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 		if not m.is_visible_in_tree():
 			continue
@@ -208,6 +269,8 @@ func _check(s: ItemStack, slot: String, stop: Array) -> void:
 		if not _belongs(m,model,slot):
 			others.append(bounds)
 			continue
+		if m.name != "Carrier":
+			selected.append(m)
 		for index in m.mesh.get_surface_count():
 			surfaces += 1
 			if not m.get_active_material(index):
@@ -219,6 +282,14 @@ func _check(s: ItemStack, slot: String, stop: Array) -> void:
 		box = ItemModels.visual_bounds(model.get_child(0))
 	elif not box.has_surface() or surfaces == 0:
 		issue = "no visible slot mesh"
+	elif issue.is_empty() and "--scale" in options:
+		issue = scale_check.compare(s,slot,selected,model)
+		if issue.is_empty() and slot == "magnifier":
+			var front := []
+			for m: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+				if m.name != "Carrier" and _belongs(m,model,"optic") and m.is_visible_in_tree():
+					front.append(m)
+			issue = scale_check.compare(s,"optic",front,model)
 	var gap := INF
 	for other: AABB in others:
 		var separation := box.position - other.end

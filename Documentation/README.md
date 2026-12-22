@@ -1,5 +1,7 @@
 # Art direction and asset production
 
+For weapon and attachment imports, follow the [virtual scale standard and calibration review](WeaponScale/README.md). Run the catalog guard and the full assembled comparison before accepting changed art.
+
 Use the [regional environment standard](Environment/STANDARD.md) for site and material reviews. The [regional survey](Environment/README.md) records current coverage, matched views, test results and unresolved work.
 
 Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
