@@ -279,6 +279,52 @@ func test_visible_weapon_matches_shot_direction() -> void:
 	r.queue_free()
 	await t.get_tree().process_frame
 
+func test_projectiles_launch_at_the_held_muzzle() -> void:
+	var r := await _raid()
+	var p := r.player
+	var w := p.weapons
+	var ballistics := r.ballistics
+	w.set_process(false)
+	ballistics.set_physics_process(false)
+	for ads in [0.0, 1.0]:
+		w.ads_t = ads
+		w._free_active = false
+		w._animate(1.0 / 60.0)
+		var muzzle := w.flash.global_position
+		w._fire()
+		var shot: Dictionary = ballistics._projectiles.back()
+		t.eq(shot.pos, muzzle, "first-person projectile starts at the muzzle (ADS %.1f)" % ads)
+		t.eq(shot.vis_start, muzzle, "the tracer and projectile share the same origin")
+	p.view.set_third_person(true)
+	p.view.physics_update(1.0 / 60.0)
+	p.body.update_pose(0.0, p.global_position)
+	var world_muzzle := p.body.global_transform * (p.body._weapon_pose(p.body.joints) * w.flash.position)
+	var chase_aim := p.view.muzzle_aim(world_muzzle, p.look_dir())
+	t.check(p.view._has_aim_target and chase_aim.is_equal_approx(world_muzzle.direction_to(p.view._aim_target)), "the body muzzle aims at the chase crosshair's target")
+	w._fire()
+	t.check((ballistics._projectiles.back().pos as Vector3).is_equal_approx(world_muzzle), "chase view uses the body weapon's muzzle")
+
+	p.view.set_third_person(false)
+	var wall := StaticBody3D.new()
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.12, 0.12, 0.12)
+	collider.shape = box
+	wall.add_child(collider)
+	r.add_child(wall)
+	wall.global_position = p.eye_pos().lerp(w.flash.global_position, 0.5)
+	await t.get_tree().physics_frame
+	await t.get_tree().physics_frame
+	var impact := []
+	ballistics.surface_impact.connect(func(body: Node, _point: Vector3): impact.append(body))
+	w._fire()
+	var blocked: Dictionary = ballistics._projectiles.back()
+	t.eq(blocked.pos, w.flash.global_position, "a clipped barrel still supplies the projectile origin")
+	t.check(not ballistics._step(blocked, 1.0 / 60.0, r.get_world_3d().direct_space_state), "cover stops the clipped shot")
+	t.eq(impact, [wall], "the shot strikes the cover between the player and the muzzle")
+	r.queue_free()
+	await t.get_tree().process_frame
+
 func test_ads_and_low_ready_transitions_are_continuous() -> void:
 	var r := await _raid()
 	var p: Player = r.player

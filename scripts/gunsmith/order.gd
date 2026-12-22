@@ -142,15 +142,12 @@ static func weapons() -> Array:
 
 static func offers() -> Dictionary:
 	var out := {}
-	for shop in Trading.SHOPS:
-		for id in Trading.stock(shop):
-			if not ItemDB.get_def(id).has("part"):
-				continue
-			var price := Trading.price(id)
-			if price <= 0 or Trading.quantity(id) != 1:
-				continue
-			if not out.has(id) or price < out[id].price:
-				out[id] = {"price":price, "shop":Trading.SHOPS[shop], "lock":Trading.locked(id)}
+	for id in Trading.stock("Gunsmith"):
+		if not ItemDB.get_def(id).has("part"):
+			continue
+		var price := Trading.price(id)
+		if price > 0 and Trading.quantity(id) == 1:
+			out[id] = {"price":price, "shop":Trading.SHOPS.Gunsmith, "lock":Trading.locked(id)}
 	return out
 
 static func inventory() -> Dictionary:
@@ -184,6 +181,9 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 	var stock := inventory()
 	var shops := offers()
 	r.lots = []
+	r.freight = 0
+	r.last_eta = 0
+	var purchases := []
 	for pair in incoming:
 		stock.get_or_add(pair[1].id,[]).push_front(pair)
 	var owned := weapons()
@@ -216,6 +216,7 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 			var id: String = d.parts[k]
 			var s: ItemStack = gun.parts.get(k)
 			var label := "Factory reference" if reference_only else "Installed"
+			var purchased := false
 			if not s or s.id != id:
 				label = source(id,stock,shops)
 				if label == "Owned":
@@ -231,15 +232,22 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 							label = "No offer"
 						else:
 							r.lots.append(lot.key)
+							purchased = true
 							var cost: int = lot.price+DeCay.freight(lot)
 							r.subtotal += cost
+							r.freight += DeCay.freight(lot)
+							r.last_eta = maxi(r.last_eta,DeCay.eta(lot))
 							label = "deCay $%d + $%d freight / %d min" % [lot.price,DeCay.freight(lot),DeCay.eta(lot)]
 							s = ItemStack.from_dict(lot.s)
 					elif not shops.has(id) or shops[id].lock != "":
 						r.error = "Unavailable parts"
 					else:
 						r.subtotal += shops[id].price
-			r.lines.append("%s   /   %s" % [ItemDB.display_name(id), label])
+			var line := "%s   /   %s" % [ItemDB.display_name(id), label]
+			if purchased:
+				purchases.append(line)
+			else:
+				r.lines.append(line)
 			parts[k] = s
 			var copy := ItemStack.from_dict(s.to_dict())
 			if d.finishes.has(k):
@@ -261,6 +269,7 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 		if not WeaponParts.has_barrel(trial) or WeaponParts.needs_magazine(trial):
 			r.error = "Incomplete weapon. Fit the barrel and required magazine."
 		r.jobs.append({"gun":gun,"trial":trial,"parts":parts,"out":removed,"positions":trial.rail_positions})
+	r.lines = purchases + r.lines
 	r.fee = 0 if market else ceili(r.subtotal * float(cap.fee) / 100.0)
 	r.total = r.subtotal + r.fee
 	r.balance -= r.total

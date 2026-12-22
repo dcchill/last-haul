@@ -13,6 +13,11 @@ func _fit(item: ItemStack, id: String) -> bool:
 func _build(id: String, part_id: String) -> ItemStack:
 	var item := ItemStack.create(id)
 	var p: Dictionary = ItemDB.items[part_id].part
+	# Remove the dependent factory handguard before fitting a different barrel.
+	if p.slot == "handguard" and p.get("needs", {}).has("barrel") and item.parts.has("handguard"):
+		if item.parts.has("barrel") and item.parts.barrel.id not in p.needs.barrel:
+			if WeaponParts.remove(item, "barrel", [InvGrid.new(12, 12)]) != "":
+				return null
 	for slot in p.get("needs", {}):
 		if not _fit(item, p.needs[slot][0]):
 			return null

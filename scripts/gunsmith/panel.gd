@@ -34,6 +34,8 @@ var action := UITheme.button("Review order",_review)
 var stars := false
 var review := false
 var relay_ticket := ""
+var relay: Button
+var quoting := false
 var trial: ItemStack
 var comparison: ItemStack
 var selected := -1
@@ -153,8 +155,7 @@ func _ready() -> void:
 	price.size_flags_horizontal = SIZE_EXPAND_FILL
 	price.clip_text = true
 	bottom.add_child(price)
-	if not Profile.decay.is_empty() and DeCay.allowed():
-		_button(bottom,"deCay",_relay)
+	relay = _button(bottom,"Quote deCay",_relay)
 	bottom.add_child(action)
 	Profile.changed.connect(_reload)
 	Profile.loadout.changed.connect(_reload)
@@ -326,6 +327,10 @@ func _refresh() -> void:
 		return
 	review = false
 	relay_ticket = ""
+	quoting = false
+	relay.text = "Quote deCay"
+	relay.tooltip_text = "Check delivered prices for missing parts without spending."
+	action.show()
 	action.text = "Review order"
 	order.pending = ""
 	if d != Order.design(gun):
@@ -664,21 +669,51 @@ func _import() -> void:
 	_copy({"title":e.title.left(40),"design":Order.migrate_design(e.design)},false)
 
 func _relay() -> void:
+	if quoting:
+		_refresh()
+		return
+	quoting = true
 	review = false
-	action.text = "Review order"
-	if gun in references or _group().size()!=1:
-		status.text = "Select one owned weapon"
+	order.pending = ""
+	action.hide()
+	relay.text = "Back to bench"
+	relay.tooltip_text = "Close the quote without paying."
+	price.text = "deCay"
+	summary.get_parent().scroll_vertical = 0
+	_clear(summary)
+	summary.add_child(UITheme.label("deCay   /   Parts",17,UITheme.ACCENT))
+	var why := DeCay.build_blocker(gun)
+	if gun in references or _group().size() != 1:
+		why = "Select one owned weapon to order parts."
+	if why != "":
+		_relay_error(why)
 		return
 	var quote: Dictionary = order.plan([gun],d,book.budget,false,true)
-	_clear(summary)
-	_lines(quote)
-	if quote.error!="" or quote.lots.is_empty():
-		status.text = quote.error if quote.error!="" else "No missing parts"
-		relay_ticket = ""
+	why = quote.error
+	if why == "":
+		why = DeCay.build_blocker(gun,quote.lots.size())
+	if why == "" and quote.lots.is_empty():
+		why = "No parts to buy. Use Review order for local assembly."
+	if why != "":
+		_relay_error(why)
+		_lines(quote)
 		return
-	if relay_ticket!=quote.ticket:
-		relay_ticket = quote.ticket
-		status.text = "Press deCay again to order and auto-assemble for $%d delivered" % quote.total
+	relay_ticket = quote.ticket
+	price.text = "deCay   /   $%d delivered   ·   $%d left" % [quote.total,quote.balance]
+	status.text = "Auto-assembly after delivery. Keep the weapon unchanged and leave parcels in Deliveries."
+	summary.add_child(UITheme.wrapped("Parts (%d) · $%d\nFreight · $%d\nBalance after · $%d\nLast delivery · ~%d min" % [
+		quote.lots.size(),quote.total-quote.freight,quote.freight,quote.balance,quote.last_eta],UITheme.TEXT,195))
+	_button(summary,"Buy · $%d delivered" % quote.total,_buy_parts.bind(quote))
+	_lines(quote)
+
+func _relay_error(why: String) -> void:
+	status.text = why
+	summary.add_child(UITheme.wrapped(why,UITheme.WARN,195))
+
+func _buy_parts(quote: Dictionary) -> void:
+	if relay_ticket == "" or relay_ticket != quote.ticket:
 		return
 	relay_ticket = ""
-	status.text = DeCay.order_build(order,gun,d,quote,book.budget)
+	var result := DeCay.order_build(order,gun,d,quote,book.budget)
+	_refresh()
+	status.text = result

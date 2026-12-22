@@ -1,9 +1,20 @@
 source,catalog_ids,triangles,primitives,attributes_on_all,lod_requested,materials,images
+assets/weapons/ak105/flash_hider.glb,part_ak105_brake,1184,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
+assets/weapons/ak105/grip.glb,part_ak105_grip,328,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
+assets/weapons/ak105/magazine.glb,part_mag_ak105,1332,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
+assets/weapons/ak105/receiver.glb,rifle_ak105,11398,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
+assets/weapons/ak105/stock.glb,part_ak105_stock,3583,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
 assets/weapons/ak47/ak47.glb,rifle_ak47,19307,8,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel | Reddish lacquered hardwood | Recessed charcoal steel | Mottled brown Bakelite | Rubbed blued steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
 assets/weapons/ak47/ak47_split.glb,rifle_ak47,19307,13,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel | Mottled brown Bakelite | Reddish lacquered hardwood | Rubbed blued steel | Recessed charcoal steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
 assets/weapons/ak47/ak47_split_scoped.glb,,18135,13,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel | Mottled brown Bakelite | Reddish lacquered hardwood | Rubbed blued steel | Recessed charcoal steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
 assets/weapons/ak47/grip_factory.glb,part_ak_grip_factory,502,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Mottled brown Bakelite,ak47_albedo.png | ak47_orm.png | ak47_normal.png
 assets/weapons/ak47/muzzle_factory.glb,part_ak_muzzle_factory,636,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
+assets/weapons/aks74u/grip.glb,part_aks74u_grip,2120,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
+assets/weapons/aks74u/magazine.glb,part_mag_aks74u,5146,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
+assets/weapons/aks74u/rail.glb,part_aks74u_rail,940,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
+assets/weapons/aks74u/receiver.glb,rifle_aks74u,34912,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
+assets/weapons/aks74u/stock.glb,part_aks74u_stock,8016,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
+assets/weapons/aks74u/suppressor.glb,part_aks74u_pbs,2978,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
 assets/weapons/ar15/barrel_145.glb,part_barrel_145 part_barrel_145_no_sight,5622,7,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
 assets/weapons/ar15/barrel_20.glb,part_barrel_20,5682,7,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,trim_albedo.png | trim_orm.png | trim_normal.png
 assets/weapons/ar15/bipod.glb,part_bipod,7424,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Metal | MetalWorn | Polymer,../attachments/shared_materials/casting_color.png | ../attachments/shared_materials/casting_normal.png | ../attachments/shared_materials/casting_orm.png
@@ -205,13 +216,20 @@ assets/weapons/rifle/rifle.glb,,38572,2,NORMAL TEXCOORD_0 TEXCOORD_1,True,qt_sni
 assets/weapons/rook/rook.glb,launcher_rook,28384,7,NORMAL TANGENT TEXCOORD_0 TEXCOORD_1,True,Bone | Field enamel | Rubber | Brushed | Redline | Inset | Lamp,
 assets/weapons/shotgun/shotgun.glb,shotgun_farmhand,23128,2,NORMAL TEXCOORD_0 TEXCOORD_1,True,Mason / Farmhand,shotgun_albedo.png | shotgun_orm.png | shotgun_normal.png
 assets/weapons/shotgun/shotgun_scoped.glb,,22940,2,NORMAL TEXCOORD_0 TEXCOORD_1,True,Mason / Farmhand,shotgun_albedo.png | shotgun_orm.png | shotgun_normal.png
+assets/weapons/slr/abyss.glb,part_slr_abyss,2626,1,NORMAL TANGENT TEXCOORD_0,True,Slr_abyss,abyss_paint.jpg | abyss_normal.jpg | abyss_orm.jpg
 assets/weapons/slr/angled.glb,part_slr_angled,5134,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Magpul,magpul_paint.jpg | magpul_normal.jpg | magpul_orm.jpg
+assets/weapons/slr/bcm.glb,part_slr_bcm,1372,1,NORMAL TANGENT TEXCOORD_0,True,Slr_bcm,bcm_paint.jpg | bcm_normal.jpg | bcm_orm.jpg
+assets/weapons/slr/cqb.glb,part_slr_cqb,8496,1,NORMAL TANGENT TEXCOORD_0,True,Slr_cqb,cqb_paint.jpg | cqb_normal.jpg | cqb_orm.jpg
+assets/weapons/slr/edc1.glb,part_slr_edc1,7476,2,NORMAL TANGENT TEXCOORD_0,True,Slr_clamp | Slr_edc,clamp_paint.jpg | clamp_normal.jpg | clamp_orm.jpg | edc_paint.jpg | edc_normal.jpg | edc_orm.jpg
 assets/weapons/slr/flash_hider.glb,part_slr_flash_hider,3452,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Barrel,barrel_paint.jpg | barrel_normal.jpg | barrel_orm.jpg
 assets/weapons/slr/front_sight.glb,,2156,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Iron Sight,iron_sight_paint.jpg | iron_sight_normal.jpg | iron_sight_orm.jpg
 assets/weapons/slr/light.glb,,9470,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Flashlight | Flashlight Glass | Mount Flashlight,flashlight_paint.jpg | flashlight_normal.jpg | flashlight_orm.jpg | lens_paint.jpg | lens_normal.jpg | lens_orm.jpg | mount_paint.jpg | mount_normal.jpg | mount_orm.jpg
 assets/weapons/slr/magazine.glb,part_mag_slr,14038,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Magazine,magazine_paint.jpg | magazine_normal.jpg | magazine_orm.jpg
+assets/weapons/slr/peq15.glb,part_slr_peq15,6615,1,NORMAL TANGENT TEXCOORD_0,True,Slr_peq,peq_paint.jpg | peq_normal.jpg | peq_orm.jpg
+assets/weapons/slr/peq_edc.glb,part_slr_peq_edc,14091,3,NORMAL TANGENT TEXCOORD_0,True,Slr_peq | Slr_clamp | Slr_edc,peq_paint.jpg | peq_normal.jpg | peq_orm.jpg | clamp_paint.jpg | clamp_normal.jpg | clamp_orm.jpg | edc_paint.jpg | edc_normal.jpg | edc_orm.jpg
 assets/weapons/slr/receiver.glb,rifle_slr,71605,14,NORMAL TEXCOORD_0 TEXCOORD_1,True,Charging Handle | Lower 2 | Barrel | Bolt | Buffer | ButtStock | Dust Cover | Hand_Guard | Lower Receiver | Picatinny Rail | Pistol_Grip | Quick connect | Upper Receiver,charging_handle_paint.jpg | charging_handle_normal.jpg | charging_handle_orm.jpg | lower_2_paint.jpg | lower_2_normal.jpg | lower_2_orm.jpg | barrel_paint.jpg | barrel_normal.jpg | barrel_orm.jpg | bolt_paint.jpg | bolt_normal.jpg | bolt_orm.jpg | buffer_paint.jpg | buffer_normal.jpg | buffer_orm.jpg | buttstock_paint.jpg | buttstock_normal.jpg | buttstock_orm.jpg | dust_cover_paint.jpg | dust_cover_normal.jpg | dust_cover_orm.jpg | hand_guard_paint.jpg | hand_guard_normal.jpg | hand_guard_orm.jpg | lower_receiver_paint.jpg | lower_receiver_normal.jpg | lower_receiver_orm.jpg | picatinny_rail_paint.jpg | picatinny_rail_normal.jpg | picatinny_rail_orm.jpg | pistol_grip_paint.jpg | pistol_grip_normal.jpg | pistol_grip_orm.jpg | metal_paint.jpg | metal_normal.jpg | metal_orm.jpg | upper_receiver_paint.jpg | upper_receiver_normal.jpg | upper_receiver_orm.jpg
 assets/weapons/slr/sights.glb,part_slr_sights,3622,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Iron Sight,iron_sight_paint.jpg | iron_sight_normal.jpg | iron_sight_orm.jpg
+assets/weapons/slr/skeleton.glb,part_slr_skeleton,2992,1,NORMAL TANGENT TEXCOORD_0,True,Slr_skeleton,skeleton_paint.jpg | skeleton_normal.jpg | skeleton_orm.jpg
 assets/weapons/slr/suppressor.glb,,3322,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Silencer,silencer_paint.jpg | silencer_normal.jpg | silencer_orm.jpg
 assets/weapons/smg/handguard_factory.glb,part_smg_handguard_factory,4606,2,NORMAL TEXCOORD_0 TEXCOORD_1,True,Kestrel Works / Hornet,hornet_albedo.png | hornet_orm.png | hornet_normal.png
 assets/weapons/smg/muzzle_factory.glb,part_smg_muzzle_factory,784,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Kestrel Works / Hornet,hornet_albedo.png | hornet_orm.png | hornet_normal.png

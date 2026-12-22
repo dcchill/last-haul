@@ -36,16 +36,27 @@ func test_loose_art_merge_preserves_lod_indices() -> void:
 	root.free()
 
 const GUNS := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_l115a3", "rifle_m200", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9",
-	"rifle_ak47", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
+	"rifle_ak105", "rifle_aks74u", "rifle_ak47", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
 	"rifle_rem700", "rifle_parallax", "shotgun_farmhand", "pistol_p9"]
 
 ## The brief's balance catalog, typed here independently of the generator.
 const BRIEF := {
+	"slr_peq15": {"erg": -2},
+	"slr_edc1": {"erg": -2},
+	"slr_peq_edc": {"erg": -4},
+	"slr_cqb": {"erg": 3},
+	"slr_skeleton": {"erg": 2},
+	"slr_bcm": {"vr": -7, "hr": -2},
+	"slr_abyss": {"ns": -40, "erg": -6, "heat": 12},
+
 	"slr_flash_hider": {}, "qbz97_flash_hider": {}, "slr_sights": {}, "qbz191_sights": {},
 	"m249_riser": {}, "m249_sights": {}, "m249_para_sights": {}, "m249_magnifier": {}, "m249_para_magnifier": {},
 	"smg_stock_factory": {}, "smg_handguard_factory": {}, "smg_muzzle_factory": {}, "vektor_stock_factory": {},
 	"vektor_handguard_factory": {}, "vektor_muzzle_factory": {}, "ak_grip_factory": {}, "ak_muzzle_factory": {}, "mcx_flash_hider": {},
 	"ar_grip_factory": {}, "ar_muzzle_factory": {}, "galil_grip_factory": {}, "galil_muzzle_factory": {},
+	"mag_ak105": {}, "ak105_stock": {}, "ak105_grip": {}, "ak105_brake": {},
+	"mag_aks74u": {}, "aks74u_stock": {"erg": 2}, "aks74u_grip": {"erg": 1}, "aks74u_rail": {},
+	"aks74u_pbs": {"ns": -40, "erg": -5, "heat": 12},
 	"mag_ghm9": {},
 	"ghm9_can": {"ns": -42, "erg": -3, "heat": 10},
 	"mag_slr": {},
@@ -297,6 +308,44 @@ func test_nothing_is_duplicated() -> void:
 			WeaponParts.remove(s, slot, [g])
 		t.eq(count.call(), total, "removing only moves parts")
 
+func test_slr_kit() -> void:
+	var gun := _gun("rifle_slr", ["slr_cqb", "slr_skeleton", "slr_bcm", "slr_abyss"])
+	var bag := InvGrid.new(10, 10)
+	for id in ["slr_peq15", "slr_edc1", "slr_peq_edc"]:
+		t.eq(_fit(gun, id, bag), "", id + " fits the SLR")
+		var off := WeaponParts.effective(gun)
+		var on := WeaponParts.effective(gun, {"laser": true})
+		t.check(off.suppressed and off.noise < gun.def().weapon.noise, "ABYSS suppresses shots")
+		t.eq(on.spread_hip < off.spread_hip, id != "slr_edc1", "only PEQ provides laser assist")
+		for face in ["left", "right"]:
+			t.eq(WeaponParts.Rails.move(gun, "side", [face, 0], WeaponParts.signature(gun)), "", face)
+			var saved := ItemStack.from_dict(JSON.parse_string(JSON.stringify(gun.to_dict())))
+			t.eq(WeaponParts.signature(saved), WeaponParts.signature(gun), "SLR kit survives save")
+			var model := WeaponModels.build_stack(saved)
+			t.eq(model.has_node("Light"), id != "slr_peq15", "flashlight marker")
+			t.eq(model.has_node("Laser"), id != "slr_edc1", "laser marker")
+			if id == "slr_peq_edc":
+				t.eq(model.get_node("Laser").position.x < 0, face == "left", "PEQ follows selected face")
+				t.eq(model.get_node("Light").position.x > 0, face == "left", "lamp on opposite face")
+			model.free()
+
+func test_slr_furniture_replacement() -> void:
+	var gun := _gun("rifle_slr", ["slr_cqb", "slr_skeleton"])
+	var bag := InvGrid.new(10, 10)
+	for slot in ["stock", "grip", ""]:
+		if slot != "":
+			t.eq(WeaponParts.remove(gun, slot, [bag]), "", "restore factory " + slot)
+		else:
+			t.eq(_fit(gun, "slr_cqb", bag), "", "refit stock")
+		var model := WeaponModels.build_stack(gun)
+		var surfaces := []
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				surfaces.append(mesh.mesh.surface_get_material(i).resource_name)
+		t.eq("ButtStock" in surfaces, not gun.parts.has("stock"), "only show factory stock when needed")
+		t.eq("Pistol_Grip" in surfaces, not gun.parts.has("grip"), "only show factory grip when needed")
+		model.free()
+
 func test_conditional_effects() -> void:
 	var empty := _gun("rifle_ak47", ["ak_zenit_liderhg"])
 	t.check("side" in WeaponParts.editor_slots(empty), "editor retains side rail")
@@ -372,6 +421,37 @@ func test_retired_grips() -> void:
 		t.eq(gun.parts.under.id, replacement, id + " kept on saved build")
 	t.check(ItemDB.has("part_afg_jrc3") and "part_afg_jrc3" in stock, "JRC3 stays available")
 
+func test_reflex_glass_tracks_shot_ray() -> void:
+	for id in ["red_dot_micro", "holo_compact"]:
+		Profile.new_profile()
+		Profile.loadout.unequip("primary")
+		Profile.loadout.equip("primary", _gun("rifle_slr", [id]))
+		var player := Player.new()
+		player.setup(Profile.loadout, Profile.character)
+		t.add_child(player)
+		player.view.set_third_person(false)
+		var w := player.weapons
+		w.ads_t = 1.0
+		w._update_scope_camera()
+		var glass := w._reflex
+		var mounted := false
+		for mesh: MeshInstance3D in w.model.get_node("Optic").find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				if glass and mesh.get_active_material(i) == glass:
+					mounted = true
+		t.check(mounted, id + " projects onto the fitted glass")
+		if glass:
+			t.eq(glass.get_shader_parameter("holographic"), id == "holo_compact", "reticle pattern")
+			t.check(glass.get_shader_parameter("dot_active"), "powered glass")
+			w.model.position.x += 0.01
+			w._update_scope_camera()
+			var ray: Vector3 = glass.get_shader_parameter("aim_view")
+			t.check((player.camera.global_basis * ray).is_equal_approx(w._aim_direction()), "collimated aim")
+			w.optic_powered = false
+			w._update_scope_camera()
+			t.check(not glass.get_shader_parameter("dot_active"), "flat battery extinguishes the mark")
+		player.free()
+
 func test_magnifier_pair() -> void:
 	var g := InvGrid.new(20, 20)
 	for old in ["part_red_dot", "part_holo_sight"]:
@@ -400,7 +480,8 @@ func test_magnifier_pair() -> void:
 		t.check(m.has_node("Part_magnifier/ScopeDisplay") and pw.dot_sight(), "paired view retains powered dot")
 		var lens := pw._scope_display.material_override as ShaderMaterial
 		t.check(lens.get_shader_parameter("magnified_dot") and lens.get_shader_parameter("dot_active"),
-			"the lens draws the powered dot when the HUD reticle is suppressed")
+			"the magnifier shows the powered mark")
+		t.eq(lens.get_shader_parameter("holographic"), dot == "holo_compact", "magnifier preserves pattern")
 		pw.optic_powered = false
 		t.check(not pw.dot_sight(), "magnification does not bypass battery state")
 		pw.free()
@@ -872,6 +953,32 @@ func test_transfer_holographic_parts() -> void:
 	t.eq(WeaponParts.zoom_range(zenit), Vector2(3, 3), "low pair on Zenit mount")
 	t.eq(WeaponParts.fit(zenit, parts.riser, [bag]), "", "Zenit mount accepts raised pair")
 	t.eq(WeaponParts.validate_build(zenit), "", "raised pair has clearance")
+
+func test_riser_catalog() -> void:
+	var checked := []
+	for id in ItemDB.items:
+		if not ItemDB.weapon(id).has("slots"):
+			continue
+		for host: ItemStack in preload("res://tools/weapons/attachments/rail_audit.gd").variants(id):
+			for optic in WeaponParts.compatible_ids(host, "optic"):
+				if optic in checked or ItemDB.get_def(optic).part.get("sight") == "iron":
+					continue
+				var gun := ItemStack.from_dict(host.to_dict())
+				var bag := InvGrid.new(12, 12)
+				t.eq(_fit(gun, optic.trim_prefix("part_"), bag), "", optic + " fits")
+				t.eq(_fit(gun, "m249_riser", bag), "", optic + " accepts the riser")
+				var model := WeaponModels.build_stack(gun)
+				t.check(model.has_node("Part_riser") and model.has_node("Optic/ScopeLens"), optic + " has raised glass")
+				model.free()
+				var copy := ItemStack.from_dict(gun.to_dict())
+				t.eq(WeaponParts.signature(copy), WeaponParts.signature(gun), optic + " survives saving")
+				t.eq(WeaponParts.remove(gun, "optic", [bag]), "", optic + " can be removed with riser fitted")
+				t.check(not gun.parts.has("riser") and bag.count_of("part_m249_riser") == 1, "returns the dependent riser")
+				checked.append(optic)
+	for id in ItemDB.items:
+		var part: Dictionary = ItemDB.get_def(id).get("part", {})
+		if part.get("slot") == "optic" and part.get("sight") != "iron":
+			t.check(id in checked, id + " covered")
 
 func test_m249_alternate_magnifier_carrier() -> void:
 	for id in ["lmg_m249_field", "lmg_m249_para"]:

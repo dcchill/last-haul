@@ -101,7 +101,7 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	var use := [[base, "receiver", Vector3.ZERO, set_name]]
 	var hidden := []
 	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
-	var layout := WeaponParts.Rails.resolve(s.id,s.parts,s.rail_positions)
+	var layout := _stack_layout(s, mounts)
 	# Modules built into the receiver (the M-77's thermal scope): always fitted, at their mount.
 	var integrated: Dictionary = base.get("integrated", {})
 	for model in base.get("fixed", {}):
@@ -205,13 +205,21 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 			if u[0].has("lens_radius"):
 				holders["Optic"].set_meta("lens_radius", float(u[0].lens_radius))
 			root.add_child(holders["Optic"])
+		var part_holder: Node3D
+		if is_optic:
+			part_holder = holders.Optic
+		elif slot_key == "riser":
+			part_holder = Node3D.new()
+			part_holder.name = "Part_riser"
+			part_holder.position = at
+			root.add_child(part_holder)
 		var whole: bool = u[0].nodes is String
 		for src in _sources(scene, u[0].nodes):
 			var node_name := String(src.name)
 			if not whole and node_name in hidden:
 				continue
 			var xf := turn * _relative_xf(src, scene)
-			var holder: Node3D = holders["Optic" if is_optic else ("Body" if whole else moving.get(node_name, "Body"))]
+			var holder: Node3D = part_holder if part_holder else holders["Body" if whole else moving.get(node_name, "Body")]
 			if not whole and moving.has(node_name):
 				holder.position = at + xf.origin
 			var m := MeshInstance3D.new()
@@ -256,6 +264,15 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 ## into each held mesh once so the resting pieces share one render origin.
 ## Keep the original sockets and animated pivots, including their scales.
 static func align_held_meshes(root: Node3D, cache: Dictionary) -> void:
+	var magnifier := root.get_node_or_null("Part_magnifier") as Node3D
+	if magnifier and not root.has_node("MagnifierMount"):
+		_rig_magnifier(root, magnifier)
+	# The saddle stays on the rail when the lens swings aside.
+	var carrier := root.get_node_or_null("Part_magnifier/Carrier") as Node3D
+	if carrier:
+		var seat := _relative_xf(carrier, root)
+		carrier.reparent(root, false)
+		carrier.transform = seat
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var source := mi.mesh as ArrayMesh
 		if not source or mi.skin or source.get_blend_shape_count() > 0:
@@ -290,6 +307,74 @@ static func align_held_meshes(root: Node3D, cache: Dictionary) -> void:
 			if material and material.shader == EquipmentSurface.SURFACE:
 				mi.set_instance_shader_parameter(&"held_mesh_shift", shift)
 				break
+
+static func _rig_magnifier(root: Node3D, part: Node3D) -> void:
+	var tube := part.get_node("Mesh") as MeshInstance3D
+	var source := tube.mesh as ArrayMesh
+	# Reuse the split across both rigs and subsequent weapon swaps.
+	if not source.has_meta("hinge_meshes"):
+		source.set_meta("hinge_meshes", _split_magnifier(source))
+	var pieces: Array = source.get_meta("hinge_meshes")
+	var mount := MeshInstance3D.new()
+	mount.name = "MagnifierMount"
+	mount.mesh = pieces[0]
+	tube.mesh = pieces[1]
+	EquipmentSurface.apply(mount)
+	EquipmentSurface.apply(tube)
+	root.add_child(mount)
+	mount.transform = part.transform
+	var pin := Vector3(-0.01445, 0.0192, 0)
+	match part.get_meta("model_set"):
+		"m249_para":
+			pin = Vector3(0.0177, 0.0531, 0)
+		"m249":
+			# Field art is folded. Open it around its pin, then seat
+			# both pieces so the eyepiece stays on the sight axis.
+			pin = Vector3(0.01735, 0.05465, 0)
+			var lens := (part.get_node("ScopeLens") as Node3D).position
+			var turn := Basis(Vector3.FORWARD, PI / 2)
+			tube.transform = Transform3D(turn, lens - turn * lens)
+			mount.translate_object_local(tube.transform * pin - pin)
+			pin = tube.transform * pin
+	part.set_meta("hinge", pin)
+
+## The imported meshes combine the shoe and barrel. Follow connected
+## triangles from the rail contact area to keep the whole bracket fixed.
+static func _split_magnifier(source: ArrayMesh) -> Array:
+	var pieces := [ArrayMesh.new(), ArrayMesh.new()]
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var links := {}
+		var pending := []
+		for i in range(0, indices.size(), 3):
+			var a := points[indices[i]]
+			var b := points[indices[i+1]]
+			var c := points[indices[i+2]]
+			links.get_or_add(a, []).append(b)
+			links.get_or_add(b, []).append(c)
+			links.get_or_add(c, []).append(a)
+		for v: Vector3 in links:
+			if v.y < 0.0125:
+				pending.append(v)
+		var fixed := {}
+		while not pending.is_empty():
+			var point: Vector3 = pending.pop_back()
+			if not fixed.has(point):
+				fixed[point] = true
+				pending.append_array(links[point])
+		var groups := [PackedInt32Array(), PackedInt32Array()]
+		for index in indices:
+			groups[0 if fixed.has(points[index]) else 1].append(index)
+		for i in 2:
+			if groups[i].is_empty():
+				continue
+			var piece: ArrayMesh = pieces[i]
+			arrays[Mesh.ARRAY_INDEX] = groups[i]
+			piece.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			piece.surface_set_material(piece.get_surface_count()-1, source.surface_get_material(surface))
+	return pieces
 
 ## Godot 4 stores compressed positions relative to the surface AABB. For
 ## uncompressed 3D surfaces the leading stream is tightly packed float3.
@@ -350,7 +435,7 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 			sockets[key] = marker.transform
 	root.set_meta("grip_defaults",sockets)
 	var mounts: Dictionary = (root.get_meta("mounts", {}) as Dictionary).duplicate()
-	var layout := WeaponParts.Rails.resolve(s.id,s.parts,s.rail_positions)
+	var layout := _stack_layout(s, mounts)
 	var groups: Dictionary = WeaponStats.host("%s/%s" % [set_name, set_name]).get("groups", {})
 	var hidden := {}
 	# Factory furniture is a part of its own: an empty slot shows nothing, not the host's mesh.
@@ -518,6 +603,7 @@ static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
 	var meta := _module(part["set"], part.model)
 	var extra := build_part(part["set"], part.model, [], item.finish)
 	extra.name = "Part_magnifier"
+	extra.set_meta("model_set", part["set"])
 	var pair: Array = WeaponParts.Rails.pairing(s.parts)
 	if pair.is_empty():
 		extra.free()
@@ -537,6 +623,7 @@ static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
 	extra.position.y = sight.position.y - lens.position.y * extra.scale.y
 	if item.id == "part_magnifier_3x" and s.parts.has("riser"):
 		_m249_magnifier_carrier(extra, s, rail_y)
+	root.set_meta("front_sight", sight.position)
 	# A separate marker preserves the Para's authored sight axis and hinge.
 	# Only the player camera needs to frame its off-centre eyepiece.
 	if meta.markers.has("Sight"):
@@ -547,7 +634,7 @@ static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
 
 static var _m249_carriers := {}
 
-## These two raised optics leave the generic magnifier above the cover.
+## Raising the optic leaves the generic magnifier above the rail.
 ## Its sculpted saddle follows the part, leaving loose and factory art alone.
 ## The optional folded sight already fills the lower portion of the casting.
 static func _m249_magnifier_carrier(extra: Node3D, s: ItemStack, rail_y: float) -> void:
@@ -584,6 +671,16 @@ static func _m249_magnifier_carrier(extra: Node3D, s: ItemStack, rail_y: float) 
 	carrier.mesh = _m249_carriers[key]
 	EquipmentSurface.apply(carrier, true)
 	extra.add_child(carrier)
+
+static func _stack_layout(s: ItemStack, mounts: Dictionary) -> Dictionary:
+	var rails := WeaponParts.Rails
+	var layout := rails.resolve(s.id, s.parts, s.rail_positions)
+	# Fixed scopes share their authored socket with the riser underneath.
+	if s.parts.has("riser") and mounts.has("optic") and not rails.movable(s.parts, "optic"):
+		var seat := _side_to_weapon(mounts.optic)
+		layout.seats.riser = {"seat": seat}
+		layout.seats.optic = {"seat": seat + Vector3.UP * rails.optic_lift(s.parts), "key": ["top", 0]}
+	return layout
 
 static func _placed(root: Node3D, slot: String, layout: Dictionary, meta: Dictionary, mounts: Dictionary) -> Vector3:
 	if not layout.seats.has(slot):

@@ -36,7 +36,7 @@ func _ready() -> void:
 	print("PASS reload ",m.d.hour)
 	assert(m.offline_steps(3600)==12 and m.offline_steps(72*3600)==198 and m.offline_steps(730000)==198)
 	assert(d.history.size()==120 and d.motors.size()>0)
-	transactions()
+	await transactions()
 	deliveries()
 	auctions()
 	recovery()
@@ -142,7 +142,7 @@ func transactions() -> void:
 	d.shipments.clear()
 	Profile.bunker.instances.bench = {"def":"gunsmith_1","phase":"completed","container":"","upgrade":{}}
 	var smith := preload("res://scripts/gunsmith/order.gd").new("bench")
-	var gun := ItemStack.create("rifle_m4_carbine")
+	var gun := ItemStack.create("rifle_slr")
 	assert(Profile.stash.add_auto(gun))
 	var design := smith.design(gun)
 	design.parts.optic = "part_red_dot_micro"
@@ -150,7 +150,46 @@ func transactions() -> void:
 	o = m.eco.offer("0",ItemStack.create(design.parts.optic).to_dict(),0,75,"sale",24)
 	var quote := smith.plan([gun],design,0,false,true)
 	assert(quote.error=="" and quote.lots.size()==1,quote.error)
-	assert(m.order_build(smith,gun,design,quote,0).begins_with("Parts ordered"))
+	assert(quote.total == 75 + quote.freight and quote.last_eta == m.eta(o))
+	assert(quote.lines.front().contains("deCay"))
+	assert(m.build_blocker(gun,6*d.level+1).contains("Deliveries"))
+	d.events[0] = "Outage"
+	assert(m.build_blocker(gun).contains("outage"))
+	d.events[0] = "Clear"
+	var piece := BuildPiece.new()
+	piece.iid = "bench"
+	add_child(piece)
+	var panel := preload("res://scripts/gunsmith/panel.gd").new()
+	panel.setup(piece,func(): pass)
+	add_child(panel)
+	panel.picker.select(panel.guns.find(gun))
+	panel._select(panel.picker.selected)
+	panel._load(design)
+	balance = Profile.currency
+	panel.relay.pressed.emit()
+	assert(panel.relay_ticket == quote.ticket and not panel.action.visible)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var frame := get_viewport().get_texture().get_image()
+		frame.resize(1280,roundi(1280.0*frame.get_height()/frame.get_width()),Image.INTERPOLATE_LANCZOS)
+		frame.save_jpg("user://gunsmith_quote.jpg")
+	panel.relay.pressed.emit()
+	panel._buy_parts(quote)
+	assert(panel.action.visible and Profile.currency == balance and d.jobs.is_empty())
+	panel._relay()
+	o.price += 1
+	panel._buy_parts(quote)
+	assert(panel.status.text == "Quote changed" and Profile.currency == balance)
+	o.price -= 1
+	panel._relay()
+	for child in panel.summary.get_children():
+		if child is Button and child.text.begins_with("Buy"):
+			child.pressed.emit()
+	assert(panel.status.text.contains("Deliveries") and Profile.currency == balance - quote.total)
+	panel._relay()
+	assert(panel.relay_ticket == "" and panel.status.text.contains("Awaiting parts"))
+	panel.free()
+	piece.free()
 	assert(not gun.parts.has("optic"))
 	for i in 6:
 		m.step()

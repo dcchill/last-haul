@@ -12,34 +12,9 @@ const VIEWMODEL_DEPTH := 0.92
 const VIEWMODEL_RIGHT := 0.025
 const VIEWMODEL_UP := 0.02
 const SWAP_TIME := 0.32
-const SCOPE_LENS_SHADER := """
-shader_type spatial;
-render_mode unshaded, cull_disabled, blend_mix, depth_test_disabled;
-uniform sampler2D scope_tex : filter_linear;
-uniform bool magnified_dot = false;
-uniform bool dot_active = false;
-void fragment() {
-	// A magnifier uses the dot in its own picture. The unscoped HUD
-	// reticle is hidden while this viewport is live.
-	vec2 footprint = max(fwidth(UV), vec2(0.00001));
-	vec2 pixel = (UV - vec2(0.5)) / footprint;
-	float r = length((UV - vec2(0.5)) * 2.0);
-	if (r > 0.94) discard;
-	// Darkens toward the tube wall.
-	vec3 view = texture(scope_tex, UV).rgb * (1.0 - smoothstep(0.72, 0.94, r));
-	if (magnified_dot) {
-		float point = dot_active ? 1.0 - smoothstep(2.1, 3.1, length(pixel)) : 0.0;
-		ALBEDO = mix(view, vec3(3.0, 0.005, 0.002), point);
-	} else {
-		// Retain fine lines when the far rail seat projects below one texel.
-		vec2 width = max(vec2(0.00425) / footprint, vec2(0.75));
-		vec2 mask = 1.0 - smoothstep(width - 0.5, width + 0.5, abs(pixel));
-		float crosshair = max(mask.x, mask.y);
-		ALBEDO = mix(view, vec3(0.0), crosshair);
-	}
-	ALPHA = 1.0;
-}
-"""
+const SCOPE_LENS_SHADER := preload("res://scripts/player/scope.gdshader")
+const REFLEX_SHADER := preload("res://scripts/player/reflex.gdshader")
+var _reflex: ShaderMaterial
 
 var player: Player
 var viewmodel: Node3D
@@ -140,6 +115,11 @@ var hits := 0
 var optic_powered := true
 var _scope_zoom := 1.0
 var _scope_zoom_target := 1.0
+var _riser_active := false
+var _magnifier: Node3D
+var _magnifier_rest: Transform3D
+var _magnifier_out := false
+var _flip := 0.0
 var aim_held := false
 var _sights_by_weapon := {}
 
@@ -237,12 +217,19 @@ func target_fov() -> float:
 	return lerpf(base, ads_fov, _ease(ads_t))
 
 func _scoped() -> bool:
-	return stack != null and model != null and model.get_meta("sight_kind", "") == "scope"
+	if _magnifier_out or _flip > 0.0:
+		return false
+	return stack != null and model != null and (_riser_active or model.get_meta("sight_kind", "") == "scope")
+
+func _effective_scope_zoom() -> float:
+	if _magnifier_out or _flip > 0.0:
+		return 1.0
+	return _scope_zoom * (WeaponParts.riser_magnification(stack) if _riser_active else 1.0)
 
 func sensitivity_mult() -> float:
 	if stack == null:
 		return 1.0
-	return lerpf(1.0, target_fov() / Game.settings.fov, ads_t) / lerpf(1.0, _scope_zoom, scope_overlay()) * lerpf(1.0, float(Game.settings.get("aim_ads_sens", 1.0)), _ease(ads_t))
+	return lerpf(1.0, target_fov() / Game.settings.fov, ads_t) / lerpf(1.0, _effective_scope_zoom(), scope_overlay()) * lerpf(1.0, float(Game.settings.get("aim_ads_sens", 1.0)), _ease(ads_t))
 
 # ------------------------------------------------------------------ free aim
 
@@ -323,7 +310,7 @@ func scope_overlay() -> float:
 	return k
 
 func scope_magnification() -> int:
-	return roundi(_scope_zoom)
+	return roundi(_effective_scope_zoom())
 
 ## Keep the zoom readout clear of the actual moving picture. HUD coordinates
 ## may be scaled independently of the render target.
@@ -436,6 +423,7 @@ func _set_weapon(s: String) -> void:
 		model.queue_free()
 		model = null
 	_scope_display = null
+	_reflex = null
 	slot = s
 	stack = player.loadout.slots.get(s) if s != "" else null
 	_state = _conditions()
@@ -449,6 +437,10 @@ func _set_weapon(s: String) -> void:
 	var zoom := WeaponParts.zoom_range(stack)
 	_scope_zoom = zoom.x
 	_scope_zoom_target = zoom.x
+	_riser_active = false
+	_magnifier = null
+	_magnifier_out = false
+	_flip = 0.0
 	_laser_visible = false
 	_needs_pump = false
 	_shell_loading = false
@@ -474,7 +466,7 @@ func _set_weapon(s: String) -> void:
 		for mesh in model.get_node("Part_mount").find_children("*", "MeshInstance3D", true, false):
 			_camera_fade.append(mesh)
 	viewmodel.add_child(model)
-	if stack.id == "rifle_ak47":
+	if wdef.get("pose", stack.id) == "rifle_ak47":
 		_ak = AKMotion.new(model)
 	elif model.has_meta("cransh"):
 		_m4 = M4Motion.new(model)
@@ -501,7 +493,12 @@ func _set_weapon(s: String) -> void:
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = 2
-	if _scoped():
+	_magnifier = model.get_node_or_null("Part_magnifier") as Node3D
+	if _magnifier:
+		_magnifier_rest = _magnifier.transform
+	if has_electronic_optic():
+		_build_reflex()
+	if _scoped() or WeaponParts.riser_magnification(stack) > 1.0:
 		_build_scope_display()
 	var mag := model.get_node_or_null("Mag") as Node3D
 	if mag:
@@ -575,6 +572,40 @@ func _build_flash() -> void:
 	flash.add_child(flash_light)
 	flash_light.position = Vector3(0, 0, -0.1)
 
+func _holographic() -> bool:
+	return stack.parts.has("optic") and stack.parts.optic.id in [
+		"part_holo_compact", "part_m249_optic", "part_m249_para_optic"]
+
+func _build_reflex() -> void:
+	var optic := model.get_node_or_null("Optic") as Node3D
+	if not optic:
+		return
+	_reflex = ShaderMaterial.new()
+	_reflex.shader = REFLEX_SHADER
+	_reflex.set_shader_parameter("holographic", _holographic())
+	# Only replace glass on this viewmodel. Shared meshes also serve world and inventory views.
+	var found := false
+	for mesh: MeshInstance3D in optic.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var mat := mesh.get_active_material(i)
+			if mat and mat.resource_name == "SightGlass":
+				mesh.set_surface_override_material(i, _reflex)
+				found = true
+	if found:
+		return
+	# The Field and PARA housings have open bores without a glass surface.
+	var lens := optic.get_node_or_null("ScopeLens") as Marker3D
+	if lens and optic.has_meta("lens_radius"):
+		var window := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.024, 0.017)
+		window.mesh = quad
+		window.layers = 2
+		window.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_reflex.set_shader_parameter("field_window", true)
+		window.material_override = _reflex
+		lens.add_child(window)
+
 func _build_scope_display() -> void:
 	var paired := WeaponParts.magnified(stack)
 	var optic := model.get_node_or_null("Part_magnifier" if paired else "Optic") as Node3D
@@ -583,6 +614,7 @@ func _build_scope_display() -> void:
 		lens = optic.get_node_or_null("ScopeLens") as Marker3D
 	if lens == null:
 		return
+	var use_dot: bool = paired or model.get_meta("sight_kind", "") == "dot"
 	_scope_radius = (0.021 if _scope_zoom >= 6.0 else 0.018) * 0.76 / 0.94
 	if optic.has_meta("lens_radius"):
 		_scope_radius = float(optic.get_meta("lens_radius")) / 0.94
@@ -603,18 +635,18 @@ func _build_scope_display() -> void:
 	if ThermalOptic.electronic(stack):
 		material = thermal.lens_material(_scope_texture)
 	else:
-		var shader := Shader.new()
-		shader.code = SCOPE_LENS_SHADER
 		material = ShaderMaterial.new()
-		material.shader = shader
+		material.shader = SCOPE_LENS_SHADER
 		material.set_shader_parameter("scope_tex", _scope_texture)
-		material.set_shader_parameter("magnified_dot", paired)
-		if paired:
+		material.set_shader_parameter("magnified_dot", use_dot)
+		if use_dot:
+			material.set_shader_parameter("holographic", _holographic())
 			material.set_shader_parameter("dot_active", dot_sight())
 		# After the weapon's grime passes, which otherwise paint the inside of the tube over the lens.
 		material.render_priority = Material.RENDER_PRIORITY_MAX
 	_scope_display.material_override = material
 	_scope_display.layers = 2
+	_scope_display.visible = false
 	optic.add_child(_scope_display)
 
 func _show_carry() -> void:
@@ -704,6 +736,10 @@ func _process(dt: float) -> void:
 		_burst_left = 0
 		aim_held = false
 		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
+	if can_act and stack and Input.is_action_just_pressed("toggle_riser"):
+		_toggle_riser()
+	if _magnifier and _flip != float(_magnifier_out):
+		_update_magnifier(dt)
 	_recover_recoil(dt)
 	_animate(dt)
 	_pose_view_arms()
@@ -807,6 +843,22 @@ func _handle_devices(aim: bool) -> void:
 		_semi_ready = true
 	if trigger:
 		_try_fire()
+
+func _toggle_riser() -> void:
+	if _magnifier:
+		_magnifier_out = not _magnifier_out
+	elif is_instance_valid(_scope_display) and WeaponParts.riser_magnification(stack) > 1.0:
+		_riser_active = not _riser_active
+	else:
+		return
+	Sfx.play("relay_click", -18.0, 0.02)
+
+func _update_magnifier(dt: float) -> void:
+	_flip = move_toward(_flip, float(_magnifier_out), dt / 0.20)
+	var pin: Vector3 = _magnifier.get_meta("hinge")
+	var pivot := _magnifier_rest * pin
+	var turn := Basis(Vector3.FORWARD, signf(pin.x) * smoothstep(0.0, 1.0, _flip) * PI * 0.5)
+	_magnifier.transform = Transform3D(turn, pivot - turn * pivot) * _magnifier_rest
 
 func _drop_carry() -> void:
 	var s := player.loadout.unequip("hands")
@@ -914,18 +966,21 @@ func _fire() -> void:
 	if not player.is_on_floor():
 		base_spread += 3.0
 	var dir := _aim_direction()
-	var origin := muzzle_origin()
+	var rocket := stack.id == Rocket.ITEM
+	var origin := _rocket_origin() if rocket else muzzle_origin()
+	var muzzle_block := {} if rocket else _muzzle_obstruction(origin)
+	if not rocket and player.orbiting():
+		dir = player.view.muzzle_aim(origin, dir)
 	var pellets := int(a.get("pellets", 1))
-	var muzzle_pos: Vector3 = flash.global_position if flash else player.eye_pos()
 	var shot_effects := _shot_effects()
 	for i in pellets:
 		var cone := base_spread * 0.5 + (float(a.get("spread", 1.0)) if pellets > 1 else 0.0)
 		var d := _random_in_cone(dir, cone)
-		if Game.raid and stack.id == Rocket.ITEM:
+		if Game.raid and rocket:
 			Rocket.spawn(Game.raid, player, origin, d, rocket_lock.locked(), shot_effects.no_damage)
 			rocket_lock.clear()
 		elif Game.raid and Game.raid.ballistics:
-			Game.raid.ballistics.fire(origin, d, a, stack.id, player, muzzle_pos, i == 0, shot_effects.headshot, shot_effects.no_damage)
+			Game.raid.ballistics.fire(origin, d, a, stack.id, player, origin, i == 0, shot_effects.headshot, shot_effects.no_damage, muzzle_block)
 	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
 	_apply_shot_recoil()
 	var quiet := bool(wdef.get("suppressed", false))
@@ -1107,7 +1162,7 @@ func _aim_sway_offset() -> Vector2:
 ## How much of the sway survives at the current scope view: 1 with no scope, and 1 / zoom
 ## once the scope picture is up, so magnified aim settles as steadily as the zoom demands.
 func _scope_steadiness() -> float:
-	return 1.0 / lerpf(1.0, maxf(1.0, _scope_zoom), scope_overlay())
+	return 1.0 / lerpf(1.0, maxf(1.0, _effective_scope_zoom()), scope_overlay())
 
 func _scope_motion_scale() -> float:
 	return lerpf(1.0, 0.1, _ease(scope_overlay()))
@@ -1116,9 +1171,25 @@ func _aim_direction() -> Vector3:
 	var sway := _aim_sway_offset()
 	return _rotated(-aim_basis().z, sway.x, sway.y)
 
-## Where a shot starts. The muzzle itself while the weapon is held out, easing to the eye as the
-## sights come up, and never behind geometry between the eye and the muzzle.
+func _uses_body_muzzle() -> bool:
+	return player.remote or (player.orbiting() and not viewmodel.visible)
+
+## The muzzle on the held weapon, in the same pose the player sees.
 func muzzle_origin() -> Vector3:
+	if _uses_body_muzzle() and player.body:
+		return player.body.held_weapon_point(flash.position, flash.global_position)
+	return flash.global_position
+
+## Cover between the player and a clipped muzzle takes the shot immediately.
+func _muzzle_obstruction(origin: Vector3) -> Dictionary:
+	var exclude: Array[RID] = [player.get_rid()]
+	if player.vehicle:
+		exclude.append(player.vehicle.get_rid())
+	var q := PhysicsRayQueryParameters3D.create(player.eye_pos(), origin, DPMEnv.WORLD_AND_DOORS, exclude)
+	q.hit_from_inside = true
+	return player.get_world_3d().direct_space_state.intersect_ray(q)
+
+func _rocket_origin() -> Vector3:
 	var eye := player.eye_pos()
 	if flash == null or not _free_active:
 		return eye
@@ -1442,6 +1513,10 @@ func _animate(dt: float) -> void:
 	var ads_pos := Vector3(0, 0, -eye_d) - (sight.position if sight else Vector3.ZERO)
 	ads_pos.z -= float(model.get_meta("sight_travel",0.0))
 	ads_pos -= model.get_meta("eyepiece_offset",Vector3.ZERO)
+	if _flip > 0.0:
+		var front: Vector3 = model.get_meta("front_sight")
+		var direct := Vector3.FORWARD * (0.19 + float(model.get_meta("sight_travel", 0.0))) - front
+		ads_pos = ads_pos.lerp(direct, smoothstep(0.0, 1.0, _flip))
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
 
@@ -1568,6 +1643,11 @@ func _animate(dt: float) -> void:
 	_update_laser()
 
 func _update_scope_camera(dt := 0.0) -> void:
+	if _reflex:
+		var active := dot_sight() and not _scoped() and not player.ui_open and not player.dead
+		_reflex.set_shader_parameter("dot_active", active)
+		if active:
+			_reflex.set_shader_parameter("aim_view", player.camera.global_basis.inverse() * _aim_direction())
 	var live := is_instance_valid(_scope_display)
 	var open := scope_overlay() if live and _scoped() else 0.0
 	if live:
@@ -1576,7 +1656,7 @@ func _update_scope_camera(dt := 0.0) -> void:
 	if open <= 0.0:
 		thermal.update(0.0, dt, _scope_camera, _scope_env)
 		return
-	if WeaponParts.magnified(stack):
+	if has_electronic_optic():
 		_scope_display.material_override.set_shader_parameter("dot_active", dot_sight())
 	_scope_camera.cull_mask = player.camera.cull_mask & ~PlayerBody.FP_ONLY_LAYER
 	_scope_camera.set_cull_mask_value(2, false)
@@ -1593,8 +1673,18 @@ func _update_scope_camera(dt := 0.0) -> void:
 	# Keep the direction local until the final transform. Adding a unit
 	# vector to a distant eye loses precision that high zoom makes visible.
 	_scope_camera.global_transform = Transform3D(Basis.looking_at(aim_dir, _scope_display.global_basis.y.normalized()), eye)
-	var zoom := lerpf(1.0, _scope_zoom, open)
-	_scope_camera.fov = clampf(rad_to_deg(2.0 * atan(_scope_radius / (dist * zoom))), 1.0, 179.0)
+	var zoom := lerpf(1.0, _effective_scope_zoom(), open)
+	var half_angle_tan := _scope_radius / (dist * zoom)
+	if not ThermalOptic.electronic(stack):
+		var offset := _scope_camera.global_basis.inverse() * to_lens
+		var lens := _scope_display.material_override as ShaderMaterial
+		lens.set_shader_parameter("eye_offset", Vector2(offset.x, -offset.y) / _scope_radius)
+		lens.set_shader_parameter("half_angle_tan", half_angle_tan)
+	var fov := rad_to_deg(2.0 * atan(half_angle_tan))
+	if _riser_active and fov < 1.0:
+		_scope_camera.set_frustum(2.0 * _scope_camera.near * half_angle_tan, Vector2.ZERO, _scope_camera.near, _scope_camera.far)
+	else:
+		_scope_camera.set_perspective(clampf(fov, 1.0, 179.0), _scope_camera.near, _scope_camera.far)
 
 func _sync_scope_environment() -> void:
 	var world := player.camera.get_world_3d()

@@ -1,10 +1,70 @@
 # Supplied armory
 
-The Arms Dealer sells the eleven builds and their ammunition. The Gunsmith sells the removable parts. Weapon crates can also yield the new builds, ammunition, PMAGs and VZOR-4. See the [catalog](../../../../data/armory.json), [asset inventory](../inventory.csv) and [rebuild instructions](../../../../tools/weapons/armory/README.md).
+The Arms Dealer sells the thirteen builds and their ammunition. The Gunsmith sells the removable parts. Weapon crates can also yield the original eleven builds, their ammunition, PMAGs and VZOR-4. See the [catalog](../../../../data/armory.json), [asset inventory](../inventory.csv) and [rebuild instructions](../../../../tools/weapons/armory/README.md).
 
 [![Original inventory with eleven builds, 34 removable parts and four ammunition types](inventory.jpg)](inventory.jpg)
 
-The current set has 42 removable parts. See the [separation and lens review](../Fidelity/armory.md) for individual triangle counts, fixed modules and factory comparisons. The sheets on this page document the original import.
+The armory catalog has 57 removable parts. See the [separation and lens review](../Fidelity/armory.md) for individual triangle counts, fixed modules and factory comparisons from the original import.
+
+## Native textures
+
+The [Woodlands comparison](native-textures.png) pairs the old and restored player views at identical pixel scale. The [verified source packs](../Fidelity/recovery.md) supplied 36 maps at 4096², 54 at 2048² and three at 1024² across nine builds. The [converter](../../../../tools/weapons/armory/build.py) now keeps native resolution up to 4096 per side. The two AKs already had their 4K sheets. The FMG-9 and VSS retain their 2K originals. Project-authored finishes and art without a matching higher-resolution source remain unchanged. The original redistribution restrictions still apply.
+
+| Build | Restored sheets | Extra scene texture memory |
+| --- | --- | ---: |
+| GHM9G | 4K shared set | 32 MiB |
+| AS Val | 4K exterior and internals, 2K stock and magazine | 88 MiB |
+| M200 and L115A3 | 4K rifle and scope sets | 64 MiB each |
+| M249 Field and Para | 4K shared artwork at both existing paths | 64 MiB each |
+| QBZ-191 | 4K body and magazine | 64 MiB |
+| QBZ-97 | 4K body and 2K magazine | 40 MiB |
+| SLR | Fifteen 2K sets and the 1K dust cover | 108 MiB |
+
+The [matched measurements](native-review.csv) cover 150 warmed frames per view in Godot 4.7.2 Forward+ on an RTX 4090 at 1080p High. The scene totals include all loaded textures. Draw calls matched for each pair. The restored views averaged 2.22–2.63 ms per frame. Concurrent tests affected timing, especially startup. The JPEGs add 495 MiB on disk. Lower-memory GPUs and populated raids remain untested.
+
+The [Station 07 desk](../../../Woodlands/station07/after-desk.jpg) and [equipment wear comparison](../../../Loot/wear/goods-pair.jpg) guided the close review. The M249 cover shows finer scratches during reload. The difference on the darker QBZ surfaces is subtler in shade. Each build completed the save round trip and twelve raid captures, including Station 07 and floor pickup. The inventory capture showed FIELD OS, so it does not establish rotating inspection quality.
+
+After the GHM9 pilot, the [dimension test](../../../../tests/test_weapons.gd) caught the 90 remaining reduced maps. All 132 checks passed after import. A second conversion reproduced all 93 replacements and six existing AK maps byte for byte. Geometry and surface reports matched for 24 assemblies and 139 loose parts across default and four custom part finishes. The six gameplay suites passed 85,107 checks. Navigation and shutdown diagnostics remain open. The material and inventory checks both reported the same seven missing sewing or wear bindings on the Redline cap, wrap, gloves and Rook ammunition.
+
+## AKS-74U
+
+The [4K retest in Woodlands](aks74u-4k.jpg) shows the factory sights and the directly fitted compact holographic sight at three positions. Godot 4.7.2 on an RTX 4090 at 1080p High measured 2.32 ms mean, 2.79 ms p95 and 1,463 calls in the factory view. The focused weapon and attachment run passed 66,424 checks including old saves, part swaps and sight clearance.
+
+The AKS-74U has an integral optic rail. Fit sights directly to its cover. Older saves and Gunsmith designs keep their sights and absorb the old mount into the receiver. The compact stock, pistol grip, 30-round magazine and PBS suppressor all fit the AK-105. The AK-105 folding stock, pistol grip, brake and magazine fit the AKS-74U. Both use the existing 5.45×39 ammunition and AK motion clips. Unload before exchanging magazines. Suppression follows the PBS. On the AK-105, removing the separate rail returns its sights to inventory. Each handguard stays with its receiver because their lengths and front supports differ.
+
+[Factory builds in Woodlands](aks74u-comparison.jpg) · [Swapped builds](aks74u-swaps.jpg) · [Blender profiles](aks74u-profiles.jpg) · [Empty and tactical reloads](aks74u-motion.jpg) · [Rail positions](aks74u-opticpair.jpg)
+
+The left column shows the AKS-74U. The right column shows the AK-105, except in the reload sheet, which shows the AKS-74U from four angles. The mixed AKS-74U uses the AK-105 brake, magazine, stock and grip with a VZOR-4 on its own rail. The mixed AK-105 uses all four AKS-74U parts and a separate copy of the rail. The rail review shows a compact holographic sight and a VZOR-4 with a 3× magnifier.
+
+The supplied `krinkov-aks-74u/source/AKSU-74_final.fbx` contains the separate accessories and the tan furniture. The [import](../../../../tools/weapons/armory/README.md#aks-74u) uses its matching color, normal, metallic and roughness maps at the supplied 4096 × 4096 resolution. The three compressed maps with mipmaps occupy about 42.7 MiB, up from 10.7 MiB at 2048². Occlusion is neutral. The folded display variant and its unrelated maps are excluded. The author and redistribution rights remain unverified. Keep the source private and hold public release pending clearance.
+
+The first Godot view showed a solid rear blade obscuring the post. A narrow channel in the Blender mesh exposes the post below screen centre in the [matched retest](aks74u-sights.jpg). The two magazine widths measured 29.7 and 24.3 mm in the imported art. The motion test checks each against its own mesh. Older AK-105 saves regain the three newly separated parts once. Removing them now persists. Its complete empty weight and price remain 3.18 kg and 3,050.
+
+Godot 4.7.2 measured 54,112 triangles across eight surfaces on the AKS-74U and 17,825 across seven on the AK-105. Every surface had tangents, a normal map and LODs. Automatic detail retained 8,499 triangles at 18.81 m and 8,497 at 18.26 m respectively. The initial 2K review in Woodlands High at 1080p on an RTX 4090 measured 2.34 ms mean, 2.89 ms p95 and 1,463 calls for the AKS-74U. The AK-105 measured 2.99 ms, 4.01 ms and 1,462 calls. Concurrent work limits timing comparisons.
+
+The seven weapon, inventory and trading suites passed 85,775 checks. The expanded weapon and part tests passed 67,274 checks on repeat. The loose parts retained geometry, normal maps and LODs in all four finish checks. The wider run reproduced 19 grip failures and ten script errors with the previous catalog and scripts. Navigation and exit resource diagnostics remain open. Network playback, lower-end hardware, close inspection of the small stock lettering and finger contact during interrupted actions still need review.
+
+## AK-105
+
+The player supplied `ak-105/source/ak105spraypainted.fbx` and five texture maps. Creator and redistribution rights remain unverified. The [import](../../../../tools/weapons/armory/README.md#ak-105) preserves the original UVs, worn sand paint, normal map and packed occlusion, roughness and metallic channels. Only the seated magazine remains. The inverted spare, its exposed rounds and the binder were removed.
+
+[Woodlands comparison with the AK-47](ak105.jpg) · [Empty reload from four angles](ak105-reload.jpg) · [Sight correction](ak105-ads.jpg)
+
+The [texture comparison](ak105-4k.png) shows 2K on the left and the restored 4K maps on the right at the same camera positions. Godot 4.7.2 loaded the 4096 × 4096 albedo, normal and packed material maps on all seven surfaces. The albedo matches the supplied JPEG byte for byte. The normal and packed maps use the armory's quality 98 JPEG encoding. On Woodlands High at 1080p, reported texture memory rose from 454 to 486 MiB. Both runs recorded 1,462 draw calls. The five GLBs were unchanged and 599 focused checks passed.
+
+The rear notch hid the post in the first Godot capture. Raising the front sight mesh restored the post just below screen centre. The AK-105 uses the AK-47 pose, draw and shot clips, hand profiles and reload logic. Model transforms, magazine rotations and hand weights matched across 1,998 samples per rifle at 120 Hz covering sprint, inspection, clearing, empty reload and both tactical reloads. The magazine and action have their own attachment points.
+
+Before separating the stock, grip and brake, Godot 4.7.2 imported 17,825 triangles across four surfaces with tangents, normal maps and LODs. The distance sweep retained 8,917 triangles at 18.26 m. Woodlands High at 1080p on an RTX 4090 averaged 3.07 ms per frame with 1,459 calls for the AK-105 and 2.51 ms with 1,467 calls for the AK-47. Other tests ran concurrently, so the timings do not isolate weapon cost. The review also covered Low in rain, Station 07, pickup, third person and a save round trip. Network playback and lower-end hardware remain unverified.
+
+The focused weapon and catalog run passed 59,423 checks, including loading, firing, alternate reload selection, magazine removal, save restoration and sight clearance. The nine-suite run recorded 31 failures in 82,315 checks. The same 19 grip failures, 12 missing reliability profiles, ten script errors and shutdown diagnostics reproduced with the pre-import code and catalog. These issues remain open.
+
+## SLR attachments
+
+The Gunsmith offers a PEQ-15, a SureFire EDC1 and a paired option that places one device on each side. The SLR also accepts a CQB stock, skeletonized pistol grip, BCM foregrip and GEMTECH ABYSS suppressor. The receiver keeps its original stock and grip surfaces in separate nodes named `FactoryStock` and `FactoryGrip`. Preserve these names when rebuilding so each upgrade hides only the matching factory surfaces.
+
+The player supplied `new_attachments/ar-15/source/AR15.fbx`, `new_attachments/peq-15/source/PEG15_Close.fbx` and the accompanying texture folders. Creator credits and redistribution rights remain unverified. Blender 4.5.17 exported the selected meshes with their UVs. The PEQ gloss and specular maps were converted to approximate roughness and metal response.
+
+Run `godot --path . res://tools/weapons/raid_review.tscn -- OUTPUT rifle_slr slr_kit studio roundtrip` with an absolute output directory. Godot 4.7.2 showed 108,209 triangles on the fitted rifle before LOD, up from 100,007 on the factory build. The paired setup passed the save and rail tests. The stock joint closed after a 13 mm placement correction in the model preview.
 
 ## Rates and damage
 
@@ -12,6 +72,8 @@ Damage is the game's base hit value with standard ammunition. The damage scale r
 
 | Build | Cartridge | Capacity | Game RPM | Damage | Basis |
 | --- | --- | ---: | ---: | ---: | --- |
+| AK-105 | 5.45×39 mm | 30 | 600 | 44 | Game balance with the AK-47 animation clock |
+| AKS-74U | 5.45×39 mm | 30 | 600 | 41 | Game balance for a quicker, less accurate compact build |
 | GHM9G Custom | 9 mm | 33 | 450 | 34 | Full auto in game. The rate is a balance choice. [B&T manual](https://bt-usa.com/wp-content/uploads/2024/07/GHM9-Manual.pdf#page=6) |
 | SLR AR-15 | 5.56 NATO | 30 | 480 | 46 | Assumed a semi-auto 5.56 build. [Colt family reference](https://www.colt.com/wp-content/uploads/2023/02/ar-15_semiautomatic_rifle__carbine.pdf#page=7) |
 | AS Val | 9×39 mm | 20 | 900 | 49 | Upper end of the [800–900 range](https://old.weaponsystems.net/weaponsystem/AA04%20-%20AS%20Val.html) |

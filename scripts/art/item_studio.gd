@@ -95,6 +95,8 @@ static func pose(stack: ItemStack, bounds: Vector3) -> Vector3:
 		return Vector3(.34,-.58,.05)
 	if stack.id == "part_bipod":
 		return Vector3(.26,-.76,0)
+	if stack.id == "part_slr_peq_edc":
+		return Vector3(.78,-1.14,0)
 	if stack.id in ["part_ak_zenit_npn2","part_rail_covers"]:
 		return Vector3(.58,-.42,0)
 	# Some support legs and boxes are authored depth-first. Show their broad side.

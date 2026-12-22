@@ -43,7 +43,8 @@ func test_catalog_transition() -> void:
 		t.check(not ItemDB.has(id), id + " is retired")
 	for id in ItemDB.items:
 		var p: Dictionary = ItemDB.get_def(id).get("part", {})
-		t.check(p.get("slot") != "side", id + " is not a side accessory")
+		if p.get("slot") == "side":
+			t.eq(p.hosts, ["slr"], id + " stays on the SLR")
 	var old := {"id":"rifle_m4_carbine", "rounds":17, "ammo":"ammo_556_nato", "parts":{
 		"handguard":{"id":"part_handguard_ris"}, "rear":{"id":"part_carry_handle"},
 		"optic":{"id":"part_red_dot_micro"}, "side":{"id":"part_weapon_light"}}}
@@ -70,6 +71,7 @@ func test_catalog_transition() -> void:
 func test_separated_factory_parts() -> void:
 	# Empty factory builds before moving accessories out of the receiver.
 	var originals := {
+		"rifle_ak105": [3.18, 3050],
 		"smg_hornet": [2.70, 1400], "smg_vektor_m45": [2.70, 2200],
 		"rifle_ak47": [4.30, 2900], "rifle_mcx": [2.80, 3200],
 		"rifle_m16_service": [3.53, 2840],
@@ -111,6 +113,51 @@ func test_separated_factory_parts() -> void:
 	var other := ItemStack.create("rifle_parallax").to_dict()
 	other.parts_version = 1
 	t.check(not manifest.item(other, 0), "no migration field on unrelated weapons")
+
+func test_545_ak_interchange() -> void:
+	for id in ["rifle_ak105", "rifle_aks74u"]:
+		var gun := ItemStack.create(id)
+		var other := "rifle_aks74u" if id == "rifle_ak105" else "rifle_ak105"
+		var kit := WeaponParts.factory(other)
+		var bag := _grid()
+		t.check(id in Trading.stock("ArmsDealer"), id + " sold complete")
+		t.eq(gun.ammo_type, "ammo_545x39", id + " shared ammunition")
+		gun.rounds = 1
+		t.eq(WeaponParts.evaluate(gun, "magazine", ItemStack.create(kit.magazine)).code, "loaded", "unload before swapping")
+		gun.rounds = 0
+		t.check(_fit(gun, "pmag_black", bag) != "", "7.62 AK magazine stays incompatible")
+		for slot in kit:
+			var part := ItemStack.create(kit[slot])
+			t.check(part.id in Trading.stock("Gunsmith"), part.id + " sold loose")
+			bag.add_auto(part)
+			t.eq(WeaponParts.fit(gun, part, [bag]), "", id + " accepts " + part.id)
+		var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(gun.to_dict())))
+		t.eq(WeaponParts.signature(restored), WeaponParts.signature(gun), id + " mixed build persists")
+		t.eq(WeaponParts.effective(restored).suppressed, other == "rifle_aks74u", "suppression follows PBS")
+		t.eq(WeaponParts.effective(restored).mag, 30, "both magazines hold 30")
+		var model := WeaponModels.build_stack(restored)
+		t.eq(model.get_node("Mag").get_child_count(), 1, "single moving magazine")
+		t.eq(model.get_node("Action").get_child_count(), 1, "single moving action")
+		t.check(is_equal_approx(-model.get_node("Muzzle").position.z, 0.7053 if id == "rifle_ak105" else 0.38302),
+			"muzzle effects follow the fitted part")
+		model.free()
+		if id == "rifle_ak105":
+			t.eq(_fit(gun, "aks74u_rail", bag), "", "AK-105 takes the loose rail")
+		else:
+			t.check("mount" not in WeaponParts.slots(gun), "74U has no separate mount slot")
+			t.check(_fit(gun, "aks74u_rail", bag) != "", "cannot double up the built-in rail")
+		t.eq(_fit(gun, "vzor4", bag), "", "rail accepts VZOR-4")
+		t.eq(_fit(gun, "magnifier_3x", bag), "", "rail accepts paired sight")
+		if id == "rifle_aks74u":
+			var old := gun.to_dict()
+			old.parts.mount = {"id":"part_aks74u_rail"}
+			var migrated := ItemStack.from_dict(old)
+			t.eq(WeaponParts.signature(migrated), WeaponParts.signature(gun), "old rail absorbed without losing sights")
+			t.eq(WeaponParts.validate_build(migrated), "", "migrated 74U is editable")
+			continue
+		t.eq(WeaponParts.remove(gun, "mount", [bag]), "", "rail detaches")
+		t.check(not gun.parts.has("optic") and not gun.parts.has("magnifier"), "no floating optics")
+		t.check(_fit(gun, "vzor4", bag) != "", "optic needs the rail")
 
 func test_cosmetic_use_is_local_and_reversible() -> void:
 	for id in ["smg_fmg9", "rifle_ak47", "rifle_parallax", "pistol_p9"]:
@@ -400,7 +447,7 @@ func test_compatibility_editors() -> void:
 	t.add_child(modify)
 	modify.setup(gun,Profile.loadout,Profile.stash,null)
 	modify._select("riser")
-	t.eq(modify._selected,"riser","Modify exposes Riser before the holo is fitted")
+	t.eq(modify._selected,"riser","Modify exposes Riser before an optic is fitted")
 	t.check(_buttons(modify._choices).is_empty(),"no standalone riser")
 	modify._select("optic")
 	t.eq(_buttons(modify._choices),[ItemDB.display_name(good.id)],"only owned, compatible options")
@@ -459,7 +506,7 @@ func test_compatibility_editors() -> void:
 	t.check(_buttons(smith.rows).is_empty() and not smith.preview.rails.visible,"empty category cannot move a sight")
 	await _editor_photo("riser_empty")
 	smith._slot(riser_index - 1)
-	smith._fit(_part("m249_optic"))
+	smith._fit(_part("scope_6x"))
 	smith._slot(riser_index)
 	t.eq(_buttons(smith.rows).count(ItemDB.display_name("part_m249_riser")),1,"compatible riser offered once")
 	smith._fit(_part("m249_riser"))

@@ -21,6 +21,36 @@ func test_catalog_and_prices() -> void:
 	t.eq(Trading.price("ammo_45"), ItemDB.buy_price("ammo_45") * 30, "bundle price")
 	t.eq(Trading.price("ind_fuse"), int(ItemDB.buy_price("ind_fuse") * 1.6), "fuse surcharge")
 
+func test_gunsmith_part_availability() -> void:
+	Profile.new_profile()
+	var smith = preload("res://scripts/gunsmith/order.gd")
+	var offers: Dictionary = smith.offers()
+	for id in ItemDB.items:
+		if ItemDB.items[id].has("part"):
+			t.check(offers.has(id), id + " can be bought through the Gunsmith")
+
+	var id := "part_scope_nv"
+	var base := ItemDB.buy_price(id)
+	var cost := Trading.price(id)
+	t.check(cost > base, "premium without a relay")
+	Profile.currency = cost + 1000
+	t.eq(Trading.buy("Gunsmith", id), "", "buy a part outside the old catalog")
+	t.eq(Profile.currency, 1000, "charged the premium")
+	Profile.bunker.instances.pc = {"def":"personal_computer", "phase":"completed", "upgrade":{}}
+	Profile.decay = DeCay.eco.start(421)
+	Profile.decay.book.clear()
+	var part := ItemStack.create(id)
+	var seller: String = Profile.decay.people.keys().front()
+	var listing := DeCay.eco.offer(seller, part.to_dict(), 1, base, "sale", 24)
+	t.eq(Trading.price(id), cost, "inaccessible listing retains the premium")
+	listing.r = 0
+	t.eq(Trading.price(id), base, "accessible listing removes the premium")
+	t.eq(smith.offers()[id].price, base, "bench quotes match the storefront")
+	Profile.decay.book.erase(listing.key)
+	t.eq(Trading.price(id), cost, "premium returns when the listing sells")
+	t.check(Trading.buy("Gunsmith", id, base) != "", "stale lower price cannot authorize the higher debit")
+	t.eq(Profile.currency, 1000, "stale quote does not spend")
+
 func test_rejections_do_not_mutate_profile() -> void:
 	Profile.new_profile()
 	var before := JSON.stringify(Profile.to_dict())

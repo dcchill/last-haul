@@ -692,20 +692,35 @@ func part_offer(id: String,excluded: Array) -> Dictionary:
 			cost = o.price+freight(o)
 	return best
 
+func build_blocker(gun: ItemStack, parcels := 0) -> String:
+	if not pc():
+		return "Complete the bunker PC to use deCay."
+	if not allowed() or Profile.raid_in_progress:
+		return "Order from the bunker as the host."
+	if d.is_empty():
+		return "Install the relay in FIELD OS > deCay."
+	for job in d.jobs:
+		if gun.market_id != "" and job.weapon == gun.market_id:
+			return "Awaiting parts for this weapon. Track them in deCay > Deliveries."
+	if d.events[0] == "Outage":
+		return "deCay outage. Retry when service returns."
+	var available: int = 6*d.level - d.shipments.size()
+	if parcels > available:
+		return "Need %d delivery slots (%d free). Collect parcels in deCay > Deliveries." % [parcels,available]
+	return ""
+
 func order_build(order,gun: ItemStack,design: Dictionary,quote: Dictionary,budget: int) -> String:
+	var blocker := build_blocker(gun,quote.get("lots",[]).size())
+	if blocker != "":
+		return blocker
 	var live: Dictionary = order.plan([gun],design,budget,false,true)
 	if live.error!="" or live.lots.is_empty() or live.ticket!=quote.ticket:
 		return "Quote changed"
-	if d.shipments.size()+live.lots.size()>6*d.level:
-		return "Clear deliveries first"
 	var before := d.duplicate(true)
 	var balance := Profile.currency
 	var old := gun.market_id
 	if old=="":
 		gun.market_id = Coop.random_id()
-	for job in d.jobs:
-		if job.weapon==gun.market_id:
-			return "Already awaiting parts"
 	var job := {"weapon":gun.market_id,"bench":order.iid,"design":design.duplicate(true),"packages":[],"original":order.design(gun)}
 	eco.d = d
 	for key in live.lots:
@@ -718,7 +733,7 @@ func order_build(order,gun: ItemStack,design: Dictionary,quote: Dictionary,budge
 		Profile.currency = balance
 		gun.market_id = old
 		return "Storage unavailable"
-	return "Parts ordered • see deCay Depot"
+	return "Parts ordered • $%d paid • Track in deCay > Deliveries" % live.total
 
 func assemble() -> void:
 	var job: Dictionary = d.jobs.front()
@@ -754,7 +769,7 @@ func assemble() -> void:
 			break
 		return
 	d.jobs.pop_front()
-	note("Assembly needs review • collect parts in Depot.")
+	note("Assembly needs review • collect parts in Deliveries.")
 
 
 func world_events() -> Dictionary:

@@ -803,7 +803,7 @@ func test_gunsmith_transactions() -> void:
 	if id == "":
 		return
 	var smith := preload("res://scripts/gunsmith/order.gd").new(id)
-	var gun := ItemStack.create("rifle_m4_carbine")
+	var gun := ItemStack.create("rifle_slr")
 	var optic := ItemStack.create("part_red_dot_micro")
 	optic.battery = .33
 	Profile.stash.add_auto(gun)
@@ -863,7 +863,7 @@ func test_gunsmith_capacity_and_acquisition() -> void:
 	_give("tool_vehicle",1)
 	var iid := _build("gunsmith_1",4,26)
 	var order := preload("res://scripts/gunsmith/order.gd").new(iid)
-	var gun := ItemStack.create("rifle_m4_carbine")
+	var gun := ItemStack.create("rifle_slr")
 	gun.found_in_raid = true
 	var size := gun.footprint(false)
 	Profile.stash = InvGrid.new(size.x,size.y)
@@ -872,7 +872,10 @@ func test_gunsmith_capacity_and_acquisition() -> void:
 	var desired := order.design(gun)
 	desired.parts.erase("rear")
 	desired.parts.optic = "part_scope_thermal_exp"
-	t.check(order.review([gun],desired,0).error != "","no vendor")
+	Profile.currency = 20000
+	var quote := order.review([gun],desired,0)
+	t.eq(quote.error,"","experimental scope quoted locally")
+	t.check(quote.subtotal > ItemDB.buy_price(desired.parts.optic),"local premium without a listing")
 	desired.parts.optic = "part_red_dot_micro"
 	Profile.currency = 0
 	t.check(order.review([gun],desired,0).error != "","insufficient funds")
@@ -944,11 +947,13 @@ func test_gunsmith_legacy_factory_designs() -> void:
 	var custom := smith.design(ItemStack.create("lmg_m249_field"))
 	custom.erase("parts_version")
 	custom.parts.erase("magnifier")
+	custom.parts.erase("riser")
 	custom.parts.optic = "part_red_dot_micro"
 	custom.finishes.optic = "tan"
 	custom.rail_positions = {"optic":["top",1]}
 	var restored := smith.migrate_design(custom)
 	t.check(not restored.parts.has("magnifier"), "do not add magnifier to unrelated optic")
+	t.check(not restored.parts.has("riser"), "do not add riser to unrelated optic")
 	t.eq(restored.parts.optic, "part_red_dot_micro", "preserve explicit replacement")
 	t.eq(restored.finishes, custom.finishes, "preserve paint")
 	t.eq(restored.rail_positions, custom.rail_positions, "preserve rail stops")

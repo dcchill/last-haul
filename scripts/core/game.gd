@@ -108,6 +108,7 @@ const ACTIONS := {
 	"shoulder_swap": [KEY_CAPSLOCK], "magnify_in": [KEY_EQUAL], "magnify_out": [KEY_MINUS],
 	"post_fx": [KEY_F8], "low_ready": [KEY_COMMA], "aim_debug": [KEY_F6],
 	"optic_mode": [KEY_N], "optic_power": [KEY_O], "inspect_weapon": [KEY_J], "weapon_device": [KEY_P],
+	"toggle_riser": [KEY_BACKSLASH],
 	"hold_breath": [KEY_SHIFT], "free_aim": [KEY_ALT],
 	"survey_glasses": [KEY_PERIOD], "helmet_thermal": [KEY_Y],
 	# Bunker build mode (BuildMode). B was taken by dive, so building uses U and keys that do nothing in the safe bunker.
@@ -161,6 +162,7 @@ const REMAPPABLE := [
 		["weapon_primary","Primary"],["weapon_secondary","Sidearm"],["holster","Holster"],["melee","Strike"],
 		["free_aim","Free aim"],["hold_breath","Hold breath"],["low_ready","Low ready"],["inspect_weapon","Inspect weapon"],
 		["weapon_device","Weapon devices"],["optic_mode","Optic mode"],["optic_power","Optic power"],
+		["toggle_riser","Flip magnifier / toggle riser"],
 		["scope_zoom_in","Scope zoom in"],["scope_zoom_out","Scope zoom out"],["shoulder_swap", "Swap shoulder"], ["magnify_in", "Increase magnification"],
 		["magnify_out", "Decrease magnification"]]],
 	["HELIX", [["helix_1","Ability 1"],["helix_2","Ability 2"],["helix_3","Ability 3"]]],

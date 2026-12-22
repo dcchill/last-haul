@@ -301,7 +301,7 @@ func _build_trader() -> void:
 			p_l.custom_minimum_size.x = 104
 			p_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			h.add_child(p_l)
-			var b := UITheme.button("Buy", _buy.bind(id), 70)
+			var b := UITheme.button("Buy", _buy.bind(id, price), 70)
 			_cost(b,price,true)
 			_stock_rows[h] = name_l.text+" "+ItemDB.category(id)
 			h.add_child(b)
@@ -386,14 +386,14 @@ func _aircraft_service(uid: String, target := "") -> void:
 		_say("Could not save. Please try again.")
 	refresh()
 
-func _buy(id: String) -> void:
+func _buy(id: String, quoted_price := -1) -> void:
 	var shop := active_shop
 	if shop == "":
 		for candidate in Trading.SHOPS:
 			if id in Trading.stock(candidate):
 				shop = candidate
 				break
-	var why := Trading.buy(shop, id)
+	var why := Trading.buy(shop, id, quoted_price)
 	_say(why if why != "" else "Bought %s" % ItemDB.display_name(id), "warn" if why != "" else "good")
 	Sfx.ui("ui_error" if why != "" else "ui_buy")
 	refresh()

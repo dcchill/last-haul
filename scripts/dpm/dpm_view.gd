@@ -1,8 +1,7 @@
 class_name DPMView
 extends Node
-## Presents one simulation through two cameras. Switching changes only what is drawn.
-## The first-person camera stays the aim authority. In third person it is turned toward
-## whatever is under the crosshair, so shots land where the player is looking.
+## Presents one simulation through two cameras. In third person the crosshair
+## selects a convergence point for the camera and the held weapon.
 
 var player: Player
 var third_person := false
@@ -21,6 +20,8 @@ var sights := 0.0
 var _side := 1.0
 var _aim := 0.0
 var _offset := Vector3.ZERO
+var _aim_target := Vector3.ZERO
+var _has_aim_target := false
 var _boom_basis := Basis.IDENTITY
 var _compose := false
 var _composition := Transform3D.IDENTITY
@@ -221,6 +222,7 @@ func remote_aim(dt: float) -> void:
 func _converge_aim() -> void:
 	var c := player.dpm.cfg
 	var b := _view_basis()
+	_has_aim_target = false
 	if sights >= 1.0 or _compose:
 		player.camera.rotation = Vector3.ZERO
 		return
@@ -238,7 +240,18 @@ func _converge_aim() -> void:
 	if to.length() < 0.6 or to.normalized().dot(forward) < 0.5:
 		player.camera.rotation = Vector3.ZERO
 		return
+	_aim_target = target
+	_has_aim_target = true
 	player.camera.look_at(target, Vector3.UP)
+
+func muzzle_aim(origin: Vector3, direction: Vector3) -> Vector3:
+	if not _has_aim_target:
+		return direction
+	var forward := player.look_dir()
+	var toward := origin.direction_to(_aim_target)
+	if toward.dot(forward) <= 0.5:
+		return direction
+	return Quaternion(forward, toward) * direction
 
 ## A trigger may sit in front of the scenery selected for ballistics. Give the
 ## use ray its own convergence point, keeping its origin and reach at the eye.

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import shutil
 import struct
 import sys
 from functools import cache
@@ -74,8 +75,13 @@ def maps(i, mat):
         "Dg_56_gun_LP_" + mat,
         "vss_test_" + mat,
         "vzor4",
+        "ak",
+        "AKSU-74_final_Material.001",
     ][i]
-    folder = w if i == 10 else next(src.rglob(sources[i]["folder"])) / "textures"
+    if i in (12, 13):
+        folder = src / "textures"
+    else:
+        folder = w if i == 10 else next(src.rglob(sources[i]["folder"])) / "textures"
     return prefix, {
         p.stem[len(prefix) + 1 :].lower().replace("_", "").replace(".tga", ""): p
         for p in folder.glob(prefix + "_*")
@@ -85,34 +91,20 @@ def maps(i, mat):
 @cache
 def texture(folder, i, mat):
     prefix, tex = maps(i, mat)
-    size = 2048
-    if i == 0:
-        size = (
-            1024
-            if mat in ["Hand_Guard", "Upper Receiver", "Lower Receiver", "ButtStock", "Magazine", "Pistol_Grip"]
-            else 512
-        )
-    if i == 1 and mat != "M_externals" or i == 9 and mat != "Gun" or i == 6:
-        size = 1024
-
-    # Preserve the original high-coverage SLR sheets and normal detail on the rail.
-    restore = i in (7, 11) or (i == 0 and mat in {
-        "Upper Receiver", "Lower Receiver", "Picatinny Rail", "Hand_Guard",
-        "Charging Handle", "ButtStock", "Iron Sight",
-    })
-    packed_resize = restore and i == 0
-    if packed_resize:
-        size = 2048 if mat in {"Hand_Guard", "Upper Receiver"} else 1024
+    limit = 4096
 
     def read(key, mode="RGB"):
-        im = Image.open(tex[key]).convert(mode)
-        # Convert SLR DirectX normals, gloss and clamped specular on the
-        # original 2K grids. Filtering first changes small material boundaries.
-        if not packed_resize:
-            im.thumbnail((size, size), Image.Resampling.LANCZOS)
+        with Image.open(tex[key]) as source:
+            im = source.convert(mode)
+        # Keep smaller sheets at their native dimensions, including non-square maps.
+        im.thumbnail((limit, limit), Image.Resampling.LANCZOS)
         return im
 
-    color = read(next(k for k in ["basecolor", "diffuse", "albedo"] if k in tex))
+    color_key = next(k for k in ["basecolor", "diffuse", "albedo"] if k in tex)
+    # Avoid a second lossy encode on the supplied AK-105 and M249 albedos.
+    with Image.open(tex[color_key]) as original:
+        copy_color = original.format == "JPEG" and max(original.size) <= limit
+    color = read(color_key)
     normal = read("normaldirectx" if "normaldirectx" in tex else "normal")
     if "normaldirectx" in tex:
         r, g, b = normal.split()
@@ -122,7 +114,7 @@ def texture(folder, i, mat):
     else:
 
         def channel(k, fallback=0):
-            return read(k, "L").resize(color.size) if k in tex else Image.new("L", color.size, fallback)
+            return read(k, "L") if k in tex else Image.new("L", color.size, fallback)
 
         rough = channel("roughness") if "roughness" in tex else ImageOps.invert(channel("glossiness"))
         metal = channel("metallic")
@@ -136,9 +128,10 @@ def texture(folder, i, mat):
     for im, suffix in [(color, "paint"), (normal, "normal"), (orm, "orm")]:
         name = prefix.lower().replace(".", "_") + "_" + suffix + ".jpg"
         urls.append(name)
-        if packed_resize:
-            im.thumbnail((size, size), Image.Resampling.LANCZOS)
-        im.save(folder / name, quality=98 if restore else 94, subsampling=0, optimize=False)
+        if suffix == "paint" and copy_color:
+            shutil.copyfile(tex[color_key], folder / name)
+        else:
+            im.save(folder / name, quality=98, subsampling=0, optimize=False)
         settings = folder / (name + ".import")
         if not settings.exists():
             normal = 1 if suffix == "normal" else 0
@@ -212,6 +205,7 @@ def write(folder, part, i, tab, groups, meta):
                         "name": str(mat),
                         "doubleSided": True,
                         "normalTexture": {"index": k + 1},
+                        **({"occlusionTexture": {"index": k + 2}} if i in (12, 13) else {}),
                         "pbrMetallicRoughness": {
                             "baseColorTexture": {"index": k},
                             "metallicRoughnessTexture": {"index": k + 2},
@@ -318,7 +312,7 @@ def build(
     for j in [0, 3]:
         a[:, :, j : j + 3] = a[:, :, [j + axis, j + 2, j + 1 - axis]] * [sign, 1, sign if axis else -sign]
     folder = out / model
-    mounts = {"optic": optic, "magazine": mag}
+    mounts = {"optic": optic, "magazine": mag} if optic else {"magazine": mag}
     if tip:
         mounts.update(muzzle=(tip, 0, 0), muzzle_base=(tip, 0, 0))
     if side:
@@ -383,6 +377,36 @@ def build(
         part("sights", rear, "rear", companion={"mount": "front", "model": "front_sight"})
         part("front_sight", front, "front", node="FrontSight")
 
+    if i == 13:
+        # The supplied assembly faces -Y with the action on +X. Mirror
+        # the lateral axis back to the AK animation frame, including winding.
+        a[:, :, [2, 5]] *= -1
+        a = a[:, ::-1].copy()
+        mounts.update(stock=(-0.082, -0.01, 0), grip=(-0.043, -0.03, 0), rail=(0, 0.041, 0))
+        part("magazine", pick(35, 36), "magazine")
+        part("stock", pick(*range(47, 58)), "stock")
+        part("grip", pick(46), "grip")
+        # Built into the 74U cover. The same artwork is sold loose for the AK-105.
+        part("rail", pick(18, 21), "rail")
+        suppress(pick(0, 1, 2), 0.2623)
+        move("ChargingHandle", pick(31, 34), (0.135, 0.016, 0.013))
+        move("Trigger", pick(40), (0, -0.031, 0))
+    if i == 12:
+        # The supplied front post disappears below the rear notch at the
+        # game's fixed camera height. Raise the hood with it, leaving the
+        # barrel and the base of the sight in place.
+        hood = pick(1)[:, None] & (a[:, :, 0] > 0.418) & (a[:, :, 1] > 0.041)
+        a[:, :, 1][hood] += 0.008
+        # The inverted spare, its three exposed rounds and the binder are
+        # separate objects. Only the seated magazine belongs in this build.
+        remaining &= ~pick(13, 14, 15, 16, 17)
+        mounts.update(stock=(-0.091, -0.01, 0), grip=(-0.038, -0.035, 0), mount=(-0.025, 0.047, 0))
+        part("stock", pick(2, 3), "stock")
+        part("grip", pick(4), "grip")
+        flash_hider(pick(10), 0.50962)
+        part("magazine", pick(6), "magazine")
+        move("ChargingHandle", pick(11), (0.144, 0.016, 0.013))
+        move("Trigger", pick(5), (0, -0.031, 0))
     if i == 2:
         part("magazine", pick(3, 4), "magazine")
         move("ChargingHandle", pick(0))
@@ -551,12 +575,25 @@ def build(
             "nodes": list(groups),
             "markers": marks,
             "mounts": mounts,
+            **({"integrated": {"rail": "rail"}} if i == 13 else {}),
             **({"fixed": fixed} if fixed else {}),
         },
     )
 
 
 if __name__ == "__main__":
+    if "aks74u" in sys.argv[3:]:
+        build(
+            13, "aks74u", -1, 1, (0.00092, 0.021, 0.09665), 1.14,
+            (0.225, -0.022, 0), (-0.047, -0.075, 0),
+            None, 0.3164, (0.155, 0.0568, 0), (0.091, -0.027, 0),
+        )
+    if "ak105" in sys.argv[3:]:
+        build(
+            12, "ak105", 1, 1, (0, -0.8, 0.018), 0.094,
+            (0.25, -0.022, 0), (-0.047, -0.075, 0),
+            None, 0.443, (0.151, 0.0568, 0), (0.091, -0.027, 0),
+        )
     build(
         2,
         "ghm9",

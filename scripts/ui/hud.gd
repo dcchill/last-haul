@@ -420,8 +420,6 @@ func _draw_hud() -> void:
 			_txt(Vector2(center.x - 110, center.y - 32), label, 14, tint, HORIZONTAL_ALIGNMENT_CENTER, 220)
 		if w.laser_visible():
 			draw.draw_circle(w.laser_screen_point(), 2.6, Color(1.0, 0.12, 0.08, 0.95))
-		if w.dot_sight():
-			draw.draw_circle(c + _aim_px(p), 2.2, Color(1.0, 0.15, 0.1, 0.95))
 	if p.aircraft != null:
 		AircraftHud.draw(draw, p, t)
 	if p.spotted_text != "" and p.focus_prompt == "" and not p.ui_open:

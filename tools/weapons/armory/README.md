@@ -1,5 +1,48 @@
 # Rebuilding the supplied armory
 
+## Texture resolution
+
+Keep the supplied color, normal and packed material maps at their original dimensions up to 4096 pixels on the longest edge. The [converter](build.py) preserves smaller sheets, converts DirectX normals to OpenGL where needed and copies native JPEG albedo without recompression. The two M249 builds use the same source atlas under separate model paths.
+
+For a texture refresh, promote only the reviewed JPEGs. Keep the existing GLBs, import UIDs, mipmaps and VRAM compression. After import, run the [weapon tests](../../../tests/test_weapons.gd) with `LH_SUITES=weapons` and `LH_TESTS=armory_texture_resolutions` to check the dimensions Godot actually loads. See the [native texture review](../../../Documentation/AssetProduction/Equipment/Armory/README.md#native-textures).
+
+## AK-105
+
+This import uses the standalone `ak-105` folder. The recorded extraction used Blender 5.3.1 through bpy. Run the following from the project root using a fresh external staging directory and the Python dependencies below.
+
+```powershell
+$source = Join-Path $HOME 'Downloads\ak-105'
+$stage = Join-Path $env:TEMP ("ak105-" + [guid]::NewGuid())
+$builder = (Resolve-Path 'tools/weapons/armory/build.py').Path
+py -B tools/weapons/armory/extract.py $source $stage
+Push-Location $stage
+try {
+    py -B $builder $source $stage ak105
+} finally {
+    Pop-Location
+}
+```
+
+Review the receiver, stock, grip, brake, single magazine and three shared 4096 × 4096 textures in `assets/weapons/ak105` under the stage. The builder copies the supplied `ak_albedo.jpg` directly to `ak_paint.jpg` and keeps the normal and packed material maps at source resolution. Keep the existing import UIDs. For the ammunition and icons use the workflow below with `ammo_545x39` for the studio and `rifle_ak105,part_mag_ak105,part_ak105_stock,part_ak105_grip,part_ak105_brake,ammo_545x39` for the icon baker.
+
+## AKS-74U
+
+Repeat the AK-105 commands in a fresh stage with `Downloads\krinkov-aks-74u` as the source and `aks74u` as the builder argument. Blender 5.3.1 through bpy loads only `source/AKSU-74_final.fbx`. Keep both original FBXs untouched. The extractor cuts the rear sight channel before hashing the triangle array. The builder aligns the action with the AK pose and reuses the native 4096² atlas for all six GLBs. Keep the rail in the receiver’s integrated modules. Its separate catalog entry serves the AK-105 only.
+
+Review the receiver, magazine, stock, grip, rail and suppressor under `assets/weapons/aks74u`. After import, bake `rifle_aks74u,part_mag_aks74u,part_aks74u_stock,part_aks74u_grip,part_aks74u_rail,part_aks74u_pbs`. Run the handling scene with `multi draft only rifle_aks74u rifle_ak105 clips empty tactical` after its absolute output directory.
+
+Use a separate absolute capture folder for each [Woodlands review](../../../Documentation/AssetProduction/Equipment/Armory/README.md#aks-74u). Append the following arguments to the raid review command after the folder.
+
+| View | Arguments |
+| --- | --- |
+| Factory | `rifle_aks74u studio roundtrip` |
+| AK-105 parts on the AKS-74U | `rifle_aks74u reverse studio roundtrip low rain` |
+| AKS-74U parts on the AK-105 | `rifle_ak105 alternate studio roundtrip` |
+| Compact holographic sight | `rifle_aks74u rails studio roundtrip still` |
+| VZOR-4 and magnifier | `rifle_ak105 paired studio roundtrip still` |
+
+## Original armory
+
 Run from the project root on Windows. Keep the original folder names and archives in the supplied `new guns` directory. Use an empty staging directory outside the repository. The source files stay untouched. The [review](../../../Documentation/AssetProduction/Equipment/Armory/README.md) lists the builds and the [catalog](../../../data/armory.json) holds their game properties.
 
 Use Python with Blender's `bpy==4.3.0` for extraction. The conversion step uses NumPy, SciPy, Pillow and `meshoptimizer==0.2.30a0`. The commands assume 7-Zip and the Godot 4.7 console executable are available. Set `$blenderPython` and `$godot` to the appropriate executables.

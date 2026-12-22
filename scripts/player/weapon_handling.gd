@@ -19,6 +19,7 @@ var closed: Transform3D
 var shell: bool
 var pistol: bool
 var _stack: ItemStack
+var ak: bool
 var rock: bool
 var bolt: bool
 var _closing_loaded := false
@@ -45,7 +46,9 @@ func _init(stack: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> vo
 	hands = Hands.new(stack, model, motion_rig)
 	carry = Carry.new(id)
 	pistol = id == "pistol_p9"
-	rock = stack.def().weapon.get("pose", id) in ["rifle_ak47", "rifle_galil"]
+	var pose: String = stack.def().weapon.get("pose", id)
+	ak = pose == "rifle_ak47"
+	rock = ak or pose == "rifle_galil"
 	shell = stack.def().weapon.reload_style == "shell"
 	bolt = stack.def().weapon.get("cycle_sfx", "") == "bolt" or id == "rifle_parallax"
 	mag = model.get_node("Mag")
@@ -96,7 +99,7 @@ func state_pose(w) -> Array:
 	if shell:
 		return _loading_pose(w)
 	var f := clampf(w.state_t / w.reload_total(), 0.0, 1.0)
-	if id == "rifle_ak47":
+	if ak:
 		return _ak_pose(f, w._reload_empty, w._ak != null and w._ak.alternate)
 	var up := _window(f, 0.0, 0.165, 0.805 if w._reload_empty else 0.72, 0.98)
 	var dip := _window(f, OUT, 0.342, 0.413, 0.563)
@@ -209,7 +212,7 @@ func parts(w, dt: float, pulled: bool) -> void:
 		_fmg_fold(0.0)
 	# The slot change has already cancelled all gameplay events. Keep
 	# the current contacts while the holster spring takes the gun away.
-	if _mode == "reloading" and w.state == "holstering" and id != "rifle_ak47":
+	if _mode == "reloading" and w.state == "holstering" and not ak:
 		return
 	var previous_left := hands.left.origin
 	var previous_right := hands.right.origin
@@ -242,7 +245,7 @@ func parts(w, dt: float, pulled: bool) -> void:
 					var f := clampf(w.state_t / w.reload_total(), 0.0, 1.0)
 					if id == "launcher_rook":
 						_sleeve(frame, f)
-					elif id == "rifle_ak47":
+					elif ak:
 						_ak_exchange(frame, f, w._reload_empty)
 					else:
 						_exchange(frame, f, w._reload_empty)
@@ -568,11 +571,11 @@ func _handle(k: float, back: float) -> void:
 	action.position.z += (_travel if _travel > 0.0 else 0.055) * back
 	var grab := action.transform * hands.handle
 	var via := Vector3(-0.075, 0.0, 0.0)
-	if id == "rifle_ak47":
+	if ak:
 		via = Vector3(-0.072, 0.119, -0.048)
 	var start := hands.left
 	hands.left = _arc(start, grab, k, via)
-	if id == "rifle_ak47" and start.is_equal_approx(hands.support):
+	if ak and start.is_equal_approx(hands.support):
 		hands.left.basis = _over_receiver(start.basis, grab.basis, k)
 	hands.hold *= 1.0 - k
 	hands.hook = k

@@ -3,6 +3,9 @@ extends RefCounted
 ## [rear edge, front edge, height, preferred centre, optional side distance].
 ## Positive side distance exposes both faces. Zero is a lower accessory socket.
 const BASE := {
+	# The 74U has a railed cover. The AK-105 opens its optic slot with a separate rail.
+	"rifle_ak105":{"optic":[-70,66,50,0]},
+	"rifle_aks74u":{"optic":[-45,91,44,25]},
 	"rifle_m16_service":{"optic":[-64,146,38,62]},
 	"rifle_mcx":{"optic":[-81,298,43.9,68],"under":[139,301,-26,219],"side":[179,301,0,235,24],"cover":[170,298,43.9,226]},
 	"rifle_slr":{"optic":[-64,145,29.8,65],"under":[143,326,-27,230],"side":[279,346,0,312,26],"cover":[164,269,35,216]},
@@ -45,6 +48,8 @@ const FURNITURE := {
 ## the housing for clearance above an adjacent top rail. Unlisted catalog
 ## parts (including dedicated bipods, hinged optics and trim) use fixed seats.
 const CONTACT := {
+	"part_slr_bcm":[-25,26], "part_slr_peq15":[-28,28],
+	"part_slr_edc1":[-15,15], "part_slr_peq_edc":[-28,28],
 	"part_holo_compact":[-52,30,53], "part_vzor4":[-35,20,39],
 	"part_m249_optic":[-7,58,76], "part_m249_para_optic":[-8,57,75],
 	"part_red_dot_micro":[-40,13,40], "part_reflex_open":[-25,25,25],
@@ -76,6 +81,7 @@ const PAIR := {
 ## Offset from the socket plane to the part pivot. The lamp heel
 ## and electronics shoe are recessed into their respective housings.
 const OUTWARD := {
+	"part_slr_peq15":0, "part_slr_edc1":0, "part_slr_peq_edc":0,
 	"part_light_improvised":4, "part_light_high":4, "part_laser_light":13,
 	"part_ir_module":13, "part_laser_sight":11, "part_weapon_light":3,
 }
@@ -117,7 +123,7 @@ static func options(id: String, parts: Dictionary, slot: String) -> Array:
 	var key: String = parts[slot].id
 	var foot: Array = CONTACT[key]
 	if slot == "optic" and parts.has("riser"):
-		foot = [-51,46,83]
+		foot = [-51,46,maxi(83,foot.back())]
 	var low: float = r[0]-foot[0]
 	var high: float = r[1]-foot[1]
 	if slot == "optic":

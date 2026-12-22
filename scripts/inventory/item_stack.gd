@@ -274,6 +274,9 @@ static func migrate_loadout(saved_id: String, records: Dictionary) -> Dictionary
 			result[key] = {"id":factory[key]}
 	for key in records:
 		var record = records[key]
+		# Older 74U saves and Gunsmith designs list the built-in rail separately.
+		if saved_id == "rifle_aks74u" and key == "mount" and record is Dictionary and record.get("id") == "part_aks74u_rail":
+			continue
 		if carbine and key in ["barrel","grip","stock","handguard","rear"]:
 			continue
 		if record is Dictionary and record.get("id") in RETIRED_PARTS:

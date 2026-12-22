@@ -32,8 +32,9 @@ func _ready():
 	add_child(hands)
 	var start := Time.get_ticks_msec()
 	var items := Handling.Carry.PROFILE.keys()
-	if options.has("rifle_m4_carbine"):
-		items.append("rifle_m4_carbine")
+	for id in ["rifle_ak105", "rifle_aks74u", "rifle_m4_carbine"]:
+		if options.has(id):
+			items.append(id)
 	for id in items:
 		if options.has("only") and not options.has(id):
 			continue
@@ -47,7 +48,7 @@ func _ready():
 		w._arm_l = w._arm_l_base
 		w._mag_rest = w.model.get_node("Mag").position
 		w._act_rest = w.model.get_node("Action").position
-		if id == "rifle_ak47":
+		if w.wdef.get("pose", id) == "rifle_ak47":
 			w._ak = PlayerWeapons.AKMotion.new(w.model)
 			w._ak.alternate = options.has("alternate")
 		if id == "rifle_m4_carbine":

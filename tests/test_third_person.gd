@@ -155,6 +155,115 @@ func test_travel_and_sights() -> void:
 	a.queue_free()
 	await t.get_tree().process_frame
 
+func test_riser_magnification_toggle() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var p := arena.player
+	p.view.set_third_person(false)
+	p._yaw = -PI * 0.5
+	var w := p.weapons
+	var grid := InvGrid.new(12, 12)
+	var gun := ItemStack.create("rifle_mcx")
+	p.loadout.slots.primary = gun
+	for optic in ["part_red_dot_micro", "part_scope_nv"]:
+		var part := ItemStack.create(optic)
+		grid.add_auto(part)
+		t.eq(WeaponParts.fit(gun, part, [grid]), "", "fit " + optic)
+		if not gun.parts.has("riser"):
+			var riser := ItemStack.create("part_m249_riser")
+			grid.add_auto(riser)
+			t.eq(WeaponParts.fit(gun, riser, [grid]), "", "fit riser")
+		w._set_weapon("primary")
+		w.state = "idle"
+		var base := 2.0 if optic == "part_scope_nv" else 1.0
+		w._scope_zoom_target = base
+		w._scope_zoom = base
+		Input.action_press("aim")
+		await t.get_tree().create_timer(0.5).timeout
+		t.eq(w.scope_magnification(), int(base), "native zoom before toggle")
+		await _riser_photo(optic + "_native")
+		await _press_riser()
+		t.eq(w.scope_magnification(), int(base * 3.0), "toggle magnifies the current optic")
+		t.check(w.scope_overlay() > 0.0 and w._scope_display.visible, "live magnified lens")
+		await _riser_photo(optic + "_magnified")
+		await _press_riser()
+		t.eq(w.scope_magnification(), int(base), "second toggle restores native zoom")
+		t.eq(w._scope_display.visible, optic != "part_red_dot_micro", "dot returns to the unscoped view")
+		Input.action_release("aim")
+	arena.queue_free()
+	await t.get_tree().process_frame
+
+func test_flip_magnifier() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var p := arena.player
+	p.view.set_third_person(false)
+	p._yaw = -PI * 0.5
+	var w := p.weapons
+	var micro := ItemStack.create("rifle_mcx")
+	var bag := InvGrid.new(12, 12)
+	for id in ["part_red_dot_micro", "part_magnifier_3x"]:
+		var part := ItemStack.create(id)
+		bag.add_auto(part)
+		t.eq(WeaponParts.fit(micro, part, [bag]), "", id)
+	for gun in [micro, ItemStack.create("lmg_m249_field"), ItemStack.create("lmg_m249_para")]:
+		p.loadout.slots.primary = gun
+		w._set_weapon("primary")
+		w.state = "idle"
+		var start := w._magnifier.transform
+		var mount := w.model.get_node("MagnifierMount") as MeshInstance3D
+		var seat := mount.transform
+		var pin: Vector3 = w._magnifier.get_meta("hinge")
+		Input.action_press("aim")
+		await t.get_tree().create_timer(0.55).timeout
+		await _riser_photo(gun.id + "_inline")
+		w._magnifier_out = true
+		w._update_magnifier(0.10)
+		t.check(not w._magnifier.transform.is_equal_approx(start), "tube moving halfway")
+		t.check(mount.transform == seat and (start * pin).is_equal_approx(w._magnifier.transform * pin), "fixed mid-flip hinge")
+		w._magnifier_out = false
+		w._update_magnifier(0.10)
+		await _press_riser()
+		await t.get_tree().create_timer(0.35).timeout
+		t.eq(w.scope_magnification(), 1, "direct view")
+		var lens := w._magnifier.get_node("ScopeLens") as Marker3D
+		t.check(w._magnifier.visible and absf((w._magnifier.transform * lens.position).x) > 0.025, "clears sight")
+		t.check(mount.mesh.get_surface_count() > 0 and mount.transform == seat, "fixed shoe")
+		t.check((start * pin).is_equal_approx(w._magnifier.transform * pin), "stationary hinge")
+		t.check(not w._scope_display.visible and w._reflex.get_shader_parameter("dot_active"), "front reticle")
+		if DisplayServer.get_name() != "headless":
+			t.check(p.body._weapon.get_node("Part_magnifier").transform.is_equal_approx(w._magnifier.transform), "body follows hinge")
+		await _riser_photo(gun.id + "_aside")
+		await _press_riser()
+		await t.get_tree().create_timer(0.35).timeout
+		t.eq(w.scope_magnification(), 3, "magnified view")
+		t.check(w._magnifier.transform.is_equal_approx(start) and w._scope_display.visible, "reseated")
+		Input.action_release("aim")
+	arena.queue_free()
+	await t.get_tree().process_frame
+
+func _press_riser() -> void:
+	var event := InputEventAction.new()
+	event.action = "toggle_riser"
+	event.pressed = true
+	Input.parse_input_event(event)
+	await t.get_tree().create_timer(0.15).timeout
+	var release := InputEventAction.new()
+	release.action = event.action
+	Input.parse_input_event(release)
+	await t.get_tree().process_frame
+
+func _riser_photo(name: String) -> void:
+	var dir := OS.get_environment("LH_COMP_CAPTURE")
+	if dir.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	for i in 8:
+		await RenderingServer.frame_post_draw
+	var image := t.get_viewport().get_texture().get_image() as Image
+	t.eq(image.save_jpg(dir.path_join(name + ".jpg"), 0.95), OK, "riser capture")
+
 func _source(parent: Node, pos: Vector3, w: int) -> LootContainer:
 	var c := LootContainer.new()
 	c.grid = InvGrid.new(w,3)

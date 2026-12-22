@@ -52,15 +52,41 @@ func _has_packed_finish(mat: StandardMaterial3D, mesh: Mesh, surface: int) -> bo
 		and mat.normal_enabled and mat.normal_texture != null \
 		and mat.roughness_texture == mat.ao_texture and mat.metallic_texture == mat.ao_texture
 
+func test_armory_texture_resolutions() -> void:
+	# Check imported dimensions so a size cap in either the converter or Godot fails here.
+	var atlases := {
+		4096: ["ak105/ak", "aks74u/aksu-74_final_material_001", "ghm9/ghm9",
+			"as_val/t_asval_externals", "as_val/t_asval_internals", "l115a3/l115a3",
+			"l115a3/scope_bar", "m200/material", "m200/td_checker", "m249/m249_diy",
+			"m249_para/m249_diy", "qbz191/qbz_defaultmaterial", "qbz191/magazine_material_001",
+			"qbz97/dg_56_gun_lp_gun"],
+		2048: ["as_val/t_asval_magazine", "as_val/t_asval_stock", "qbz97/dg_56_gun_lp_magazine",
+			"slr/barrel", "slr/bolt", "slr/buffer", "slr/buttstock", "slr/charging_handle",
+			"slr/flashlight", "slr/hand_guard", "slr/iron_sight", "slr/lower_2", "slr/lower_receiver",
+			"slr/magazine", "slr/magpul", "slr/mount", "slr/picatinny_rail", "slr/pistol_grip",
+			"slr/silencer", "slr/upper_receiver", "fmg9/gun", "vss/vss_test_main", "vss/vss_test_etc"],
+		1024: ["slr/dust_cover", "qbz97/dg_56_gun_lp_barrel", "qbz97/dg_56_gun_lp_grip",
+			"qbz97/dg_56_gun_lp_muzzle", "qbz97/dg_56_gun_lp_stock"],
+		512: ["slr/lens", "slr/metal"],
+	}
+	for size in atlases:
+		for atlas in atlases[size]:
+			for layer in ["paint", "normal", "orm"]:
+				var path := "res://assets/weapons/%s_%s.jpg" % [atlas, layer]
+				var texture := load(path) as Texture2D
+				t.eq(texture.get_size() if texture else Vector2.ZERO, Vector2(size, size), path)
+
 func test_native_art_sets_have_complete_materials() -> void:
 	# The supplied P9 has 8,357 triangles including a parked second magazine
 	# and cartridge. Neither belongs in a world or inventory assembly.
 	var budgets := {"pistol_p9": Vector2i(7161, 7161), "shotgun_farmhand": Vector2i(12000, 25000),
 		"rifle_rem700": Vector2i(18000, 35000), "rifle_galil": Vector2i(15000, 30000),
 		"rifle_ak47": Vector2i(15000, 30000),
+		"rifle_ak105": Vector2i(17825, 17825),
+		"rifle_aks74u": Vector2i(54112, 54112),
 		"rifle_m16_service": Vector2i(15000, 30000)}
 	for id in ["rifle_parallax", "rifle_m16_service", "smg_hornet", "smg_vektor_m45",
-			"pistol_p9", "shotgun_farmhand", "rifle_rem700", "rifle_galil", "rifle_ak47"]:
+			"pistol_p9", "shotgun_farmhand", "rifle_rem700", "rifle_galil", "rifle_ak47", "rifle_ak105", "rifle_aks74u"]:
 		var model := WeaponModels.build_stack(ItemStack.create(id))
 		var count := 0
 		var triangles := 0
@@ -74,6 +100,10 @@ func test_native_art_sets_have_complete_materials() -> void:
 			for i in mi.mesh.get_surface_count():
 				var mat := mi.get_active_material(i) as StandardMaterial3D
 				t.check(_has_packed_finish(mat, mi.mesh, i), "%s %s surface %d has packed PBR" % [id, mi.name, i])
+				if id in ["rifle_ak105", "rifle_aks74u"] and mat:
+					for texture: Texture2D in [mat.albedo_texture, mat.normal_texture, mat.ao_texture]:
+						t.check(texture != null and texture.get_size() == Vector2(4096, 4096),
+							"%s %s keeps its 4K texture maps" % [id, mi.name])
 				triangles += mi.mesh.surface_get_array_index_len(i) / 3
 				count += 1
 		t.check(count > 0, "%s has textured surfaces" % id)
@@ -240,10 +270,68 @@ func _view_ray_hits(body: Node3D, eye: Vector3, point: Vector3) -> bool:
 		var start := transform * eye
 		var direction := (transform * point - start).normalized()
 		var faces := instance.mesh.get_faces()
+		# Millimetres keep the small triangles of a sight post above the
+		# intersection routine's parallel-ray tolerance.
+		start *= 1000.0
 		for index in range(0, faces.size(), 3):
-			if Geometry3D.ray_intersects_triangle(start, direction, faces[index], faces[index + 1], faces[index + 2]) != null:
+			if Geometry3D.ray_intersects_triangle(start, direction, faces[index] * 1000.0,
+					faces[index + 1] * 1000.0, faces[index + 2] * 1000.0) != null:
 				return true
 	return false
+
+func test_aks74u_sight_picture() -> void:
+	var model := WeaponModels.build_stack(ItemStack.create("rifle_aks74u"))
+	var body := model.get_node("Body") as Node3D
+	var sight: Vector3 = model.get_node("Sight").position
+	var eye := sight + Vector3.BACK * 0.22
+	var post := Vector3(0, sight.y - 0.002, -0.31)
+	t.check(not _view_ray_hits(body, eye, Vector3(0, sight.y, post.z)), "74U centre clears the post")
+	t.check(_view_ray_hits(body, eye, post), "74U post visible below centre")
+	for side in [-1.0, 1.0]:
+		t.check(not _view_ray_hits(body, eye, post + Vector3(side * 0.004, -0.003, 0)),
+			"74U rear notch clears the view beside the post")
+	model.free()
+
+func test_ak105_single_magazine_and_motion() -> void:
+	_check_545_motion("rifle_ak105", 1332, -0.43)
+	_check_545_motion("rifle_aks74u", 5146, -0.31)
+
+func _check_545_motion(id: String, triangles: int, front_z: float) -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var gun := ItemStack.create(id)
+	arena.player.loadout.slots.primary = gun
+	var w := arena.player.weapons
+	w.equip_initial()
+	t.check(w._ak != null and w._handling.ak, id + " selects both AK motion and AK handling")
+	t.eq(w.wdef.mag, 30, "single 30-round magazine")
+	t.eq(gun.ammo_type, "ammo_545x39", id + " default ammunition")
+	var mag := w.model.get_node("Mag") as Node3D
+	t.eq(mag.get_child_count(), 1, "one seated magazine")
+	var mesh := mag.get_child(0) as MeshInstance3D
+	t.eq(mesh.mesh.surface_get_array_index_len(0), triangles * 3, "only the original primary magazine")
+	var width := 0.0243 if id == "rifle_ak105" else 0.0297
+	t.check(absf(_aabb(mag).size.x - width) < 0.0005, id + " single magazine width")
+	var sight: Vector3 = w.model.get_node("Sight").position
+	var eye := sight + Vector3.BACK * 0.22
+	var body := w.model.get_node("Body") as Node3D
+	t.check(not _view_ray_hits(body, eye, sight), id + " sight line clears the receiver")
+	t.check(_view_ray_hits(body, eye, Vector3(0, sight.y - 0.0018, front_z)),
+		id + " front post is visible below screen centre")
+	w.state = "idle"
+	gun.rounds = 0
+	t.check(arena.player.loadout.add_auto(ItemStack.create(gun.ammo_type, 60)), id + " reserve")
+	w.start_reload()
+	w.state_t = w.reload_total()
+	w._process_reload()
+	t.eq(gun.rounds, 30, id + " loads one magazine")
+	w._fire()
+	t.eq(gun.rounds, 29, id + " fires the loaded ammunition")
+	t.check(w._ak.shot_time == 0.0, "shot starts the AK-47 clip")
+	w.start_reload()
+	t.check(w._ak.alternate, "tactical reload selects the alternate AK motion")
+	arena.free()
 
 func test_ak47_standalone_viewmodel() -> void:
 	var cam := Camera3D.new()
@@ -366,16 +454,16 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["launcher_rook", "lmg_m249_field", "lmg_m249_para", "pistol_p9", "rifle_ak47", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_rem700", "rifle_slr", "rifle_vss", "shotgun_farmhand", "smg_fmg9", "smg_ghm9", "smg_hornet", "smg_vektor_m45"]
+const ROSTER := ["launcher_rook", "lmg_m249_field", "lmg_m249_para", "pistol_p9", "rifle_ak105", "rifle_ak47", "rifle_aks74u", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_rem700", "rifle_slr", "rifle_vss", "shotgun_farmhand", "smg_fmg9", "smg_ghm9", "smg_hornet", "smg_vektor_m45"]
 ## Built from swappable parts, so they have no fixed stats to record.
-const MODULAR := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9"]
+const MODULAR := ["lmg_m249_field", "lmg_m249_para", "rifle_ak105", "rifle_aks74u", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9"]
 
 func test_viewmodel_forearm_motion() -> void:
 	# These motions used to flip the twist bones while both wrist targets
 	# still passed their position checks.
 	var arms := PlayerWeapons.ViewHands.new()
 	t.add_child(arms)
-	for id in ["pistol_p9", "rifle_ak47"]:
+	for id in ["pistol_p9", "rifle_ak47", "rifle_ak105", "rifle_aks74u"]:
 		var w := PlayerWeapons.new()
 		w.stack = ItemStack.create(id)
 		w.wdef = w.stack.def().weapon
@@ -611,6 +699,7 @@ func test_model_700_bolt() -> void:
 func test_viewmodel_contacts_and_recovery() -> void:
 	var profiles := PlayerWeapons.Handling.Carry.PROFILE
 	for id in ROSTER:
+		var ak: bool = id in ["rifle_ak47", "rifle_ak105", "rifle_aks74u"]
 		t.check(profiles.has(ItemDB.weapon(id).get("pose", id)), id + " has a first-person profile")
 		var w := PlayerWeapons.new()
 		w.stack = ItemStack.create(id)
@@ -658,7 +747,7 @@ func test_viewmodel_contacts_and_recovery() -> void:
 				for f in [0.18, 0.21, 0.23, 0.50, 0.56, 0.59, 0.62, 0.78, 0.83, 0.86]:
 					w.state_t = w.reload_total() * f
 					w._animate_parts(dt)
-					if id == "rifle_ak47":
+					if ak:
 						if f in [0.21, 0.23, 0.56, 0.59]:
 							var lip := m.mag.transform * m.AK_LIP
 							t.check(lip.distance_to(m.rest * m.AK_LIP) < 0.0001, "AK pivots about front lip")
@@ -681,16 +770,16 @@ func test_viewmodel_contacts_and_recovery() -> void:
 					if f in [0.18, 0.62] and id != "launcher_rook":
 						t.check(m.mag.transform.is_equal_approx(m.rest), id + " exchange cue " + str(f))
 					if f == 0.83 and id != "launcher_rook" and not m.pistol:
-						var wrist := h.right if m.bolt or id == "rifle_ak47" else h.left
-						var handle := h.reload_handle if id == "rifle_ak47" else h.handle
+						var wrist := h.right if m.bolt or ak else h.left
+						var handle := h.reload_handle if ak else h.handle
 						t.check(wrist.is_equal_approx(m.action.transform * handle), id + " hand follows action")
-						if id == "rifle_ak47":
+						if ak:
 							t.check(h.lift == 1.0 and m.action.position.z > m.closed.origin.z + 0.065, "AK charging stroke")
 					if f == 0.86:
 						t.check(m.action.transform.is_equal_approx(m.closed), id + " closed on cue")
-						if not m.bolt and id not in ["rifle_ak47", "launcher_rook"]:
+						if not m.bolt and not ak and id != "launcher_rook":
 							t.check(h.hook < 0.5 and h.left.origin.distance_to((m.closed * h.handle).origin) > 0.03, id + " hand clears returning action")
-						if id == "rifle_ak47":
+						if ak:
 							var closed_grip := m.closed * h.reload_handle
 							t.check(h.lift < 0.6 and h.right.origin.distance_to(closed_grip.origin) > 0.05, "AK released before spring return")
 			w._cancel_reload()
@@ -699,7 +788,7 @@ func test_viewmodel_contacts_and_recovery() -> void:
 			for i in ceili(0.16 / dt):
 				w._animate_parts(dt)
 			t.check(h.left.is_equal_approx(h.support) and h.right.is_equal_approx(h.firing), id + " returned to grip")
-			if id != "rifle_ak47":
+			if not ak:
 				w.state = "reloading"
 				var duration: float = w.wdef.reload_start * w._reload_scale if m.shell else w.reload_total()
 				w._reload_events = [{"t":duration, "ev":"shell" if m.shell else "mag_in"}]

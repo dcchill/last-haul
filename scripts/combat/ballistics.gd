@@ -22,8 +22,8 @@ func _ready() -> void:
 	# The shader expands the local Z segment into a camera-facing ribbon.
 	_tracer_mesh.custom_aabb = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
 
-## Spawns a projectile. `origin` is the aim point (eye); `visual_from` is the muzzle.
-func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, shooter: Node, visual_from: Vector3, tracer := true, headshot := false, no_damage := false) -> void:
+## Spawns a projectile at the muzzle. A clipped muzzle resolves its cover contact on the first step.
+func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, shooter: Node, visual_from: Vector3, tracer := true, headshot := false, no_damage := false, muzzle_block := {}) -> void:
 	var p := {
 		"pos": origin, "vel": dir * float(ammo.get("velocity", 400.0)),
 		"dmg": float(ammo.get("damage", 20.0)), "pen": float(ammo.get("pen", 10.0)),
@@ -31,8 +31,9 @@ func fire(origin: Vector3, dir: Vector3, ammo: Dictionary, weapon_id: String, sh
 		"shooter": shooter, "weapon": weapon_id, "tracer": null, "vis_off": visual_from - origin, "vis_start": visual_from,
 		"headshot": headshot, "no_damage": no_damage,
 		"impact_burst": ammo.get("impact_burst", false),
+		"muzzle_block": muzzle_block,
 	}
-	if tracer:
+	if tracer and muzzle_block.is_empty():
 		var t := MeshInstance3D.new()
 		t.mesh = _tracer_mesh
 		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -68,18 +69,23 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		excl.append((p.shooter as Player).vehicle.get_rid())
 	if p.shooter is Player and (p.shooter as Player).aircraft != null:
 		excl.append((p.shooter as Player).aircraft.get_rid())
+	var block: Dictionary = p.muzzle_block
+	var muzzle_blocked := is_instance_valid(block.get("collider"))
 	var guard := 0
 	while guard < 4:
 		guard += 1
-		var q := PhysicsRayQueryParameters3D.create(from, to, MASK)
-		q.collide_with_areas = true
-		q.exclude = excl
-		var hit := space.intersect_ray(q)
+		var hit := block
+		if not muzzle_blocked:
+			var q := PhysicsRayQueryParameters3D.create(from, to, MASK)
+			q.collide_with_areas = true
+			q.exclude = excl
+			hit = space.intersect_ray(q)
 		if hit.is_empty():
 			break
-		var seg: float = from.distance_to(hit.position)
-		p.dist += seg
+		if not muzzle_blocked:
+			p.dist += from.distance_to(hit.position)
 		var dir: Vector3 = p.vel.normalized()
+		var normal: Vector3 = -dir if (hit.normal as Vector3).is_zero_approx() else hit.normal
 		var col: Object = hit.collider
 		if col is Hitbox:
 			if not p.no_damage and Game.raid and col.actor is Scavenger and col.actor.state != Scavenger.S.DEAD:
@@ -90,21 +96,21 @@ func _step(p: Dictionary, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 				continue
 		# Only the first solid contact gets a burst, even through thin cover.
 		if p.impact_burst:
-			Effects.impact_burst(self, hit.position, hit.normal)
+			Effects.impact_burst(self, hit.position, normal)
 			p.impact_burst = false
 		if col is Hitbox:
 			_finish_tracer(p, hit.position)
 			_hit_actor(p, col, hit.position, dir)
 			return false
 		var surface: String = col.get_meta("surface", "concrete") if col else "concrete"
-		Effects.impact(self, hit.position, hit.normal, surface)
+		Effects.impact(self, hit.position, normal, surface)
 		if col is StaticBody3D:
 			surface_impact.emit(col, hit.position)
 		Stimuli.emit(hit.position, 11.0, "impact", p.shooter)
 		if col != null and col.has_method("apply_ballistic") and not p.no_damage:
 			col.apply_ballistic(DamageInfo.ballistic(p.dmg * _falloff_mult(p), p.pen, hit.position, dir, p.shooter, p.weapon))
 		var resist: float = col.get_meta("pen_resist", 9999.0) if col else 9999.0
-		if p.pen > resist:
+		if not muzzle_blocked and p.pen > resist:
 			var thick: float = col.get_meta("thickness", 0.15)
 			p.pen -= resist
 			p.dmg *= 0.55

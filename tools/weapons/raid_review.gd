@@ -10,7 +10,7 @@ func review() -> void:
 	for option in args.slice(2):
 		if option in ["alternate", "reverse", "fitted", "variant", "mixed", "ace", "collector"]:
 			presets += 1
-		elif option in ["rails","paired"]:
+		elif option in ["rails","paired","slr_kit"]:
 			presets += 1
 		elif option.begins_with("finish=") and finish.is_empty():
 			finish = option.trim_prefix("finish=")
@@ -70,9 +70,11 @@ func review() -> void:
 			push_error("No alternate appearance available")
 			get_tree().quit(1)
 			return
-	if galil or args.has("fitted") or args.has("variant"):
+	if galil or args.has("fitted") or args.has("variant") or args.has("slr_kit"):
 		var selection := ["part_bipod", "part_weapon_light"]
-		if galil:
+		if args.has("slr_kit"):
+			selection = ["part_slr_cqb", "part_slr_skeleton", "part_slr_bcm", "part_slr_abyss", "part_slr_peq_edc"]
+		elif galil:
 			selection = ["part_galil_handguard_modern"]
 			if not args.has("mixed"):
 				selection.append("part_galil_stock_modern")
@@ -95,6 +97,12 @@ func review() -> void:
 		if item.parts.has("rear"):
 			WeaponParts.remove(item,"rear",[bag])
 		var ids := ["part_holo_compact"]
+		if item.id in ["rifle_ak105", "rifle_aks74u"]:
+			# The compact holo leaves too little rail for the magnifier.
+			if args.has("paired"):
+				ids = ["part_vzor4"]
+			if item.id == "rifle_ak105" and not item.parts.has("mount"):
+				ids.push_front("part_aks74u_rail")
 		if item.id=="rifle_ak47":
 			ids.push_front("part_ak_railed_cover")
 			ids.append_array(["part_ak_handguard_long","part_grip_vertical","part_laser_light"])

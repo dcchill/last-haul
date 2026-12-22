@@ -705,7 +705,7 @@ func _hold_weapon(s: DPMState, dt: float, facing: Basis, chest: Basis, goals: Ar
 		grip = grip.lerp(_anchor + level * Vector3(0.0, -0.2, -0.17), _carry)
 	# Seat the butt at the shoulder on this short-armed body. This is a
 	# constant carry calibration, independent of attachments or IK error.
-	# The shot, camera and first-person weapon never consume this pose.
+	# Keep the placement independent of the first-person weapon pose.
 	if long:
 		grip += hold.z * 0.080
 	# Give the FMG room to swing open ahead of the chest, including on
@@ -949,6 +949,14 @@ func _weapon_pose(j: Dictionary) -> Transform3D:
 	var b: Basis = j.aim_basis * _weapon_frame
 	return Transform3D(b, (j.grip as Vector3) - b * _grip_r)
 
+func held_weapon_point(point: Vector3, fallback: Vector3) -> Vector3:
+	# The authoritative player can fire on a headless host before any body has been drawn.
+	if not is_processing() or not joints.has("grip"):
+		update_pose(0.0, player.global_position)
+	if joints.has("grip"):
+		return global_transform * (_weapon_pose(joints) * point)
+	return fallback
+
 func _update_weapon(j: Dictionary) -> void:
 	var w := player.weapons
 	var current := w.grip_hands if w and parcel_pose<0 and not player.carrying_bulky() else null
@@ -964,6 +972,8 @@ func _update_weapon(j: Dictionary) -> void:
 			if not player.remote:
 				WeaponModels.align_held_meshes(_weapon, w.held_meshes)
 			add_child(_weapon)
+			if _weapon.has_node("Part_magnifier"):
+				_moving_parts.append([w.model.get_node("Part_magnifier"), _weapon.get_node("Part_magnifier"), false])
 			for key in current.profile.moving:
 				var dest := _weapon.get_node_or_null(key) as Node3D
 				if key == "ReloadSpare" and _weapon.has_node("Mag"):

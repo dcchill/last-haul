@@ -4,6 +4,9 @@ extends RefCounted
 
 const VENDORS := {
 	"Holt — Quartermaster": [
+		"rifle_ak105", "rifle_aks74u", "part_mag_ak105", "part_mag_aks74u", "ammo_545x39",
+		"part_ak105_stock", "part_ak105_grip", "part_ak105_brake",
+		"part_aks74u_stock", "part_aks74u_grip", "part_aks74u_rail", "part_aks74u_pbs",
 		"smg_ghm9", "part_mag_ghm9", "part_ghm9_can", "rifle_slr", "part_mag_slr", "rifle_as_val",
 		"part_mag_as_val", "rifle_vss", "part_mag_vss", "rifle_m200", "part_mag_m200", "rifle_l115a3",
 		"part_mag_l115a3", "lmg_m249_field", "part_mag_m249", "part_m249_optic", "part_m249_riser", "part_m249_grip", "part_m249_legs",
@@ -11,6 +14,8 @@ const VENDORS := {
 		"part_m249_para_legs", "smg_fmg9", "part_fmg_handle", "part_mag_fmg9", "rifle_qbz191", "part_mag_qbz191", "rifle_qbz97",
 		"part_mag_qbz97", "part_m249_can", "part_m249_para_can", "part_l115a3_can",
 		"part_vss_scope", "part_m200_scope", "part_m200_bipod", "part_l115a3_scope", "part_l115a3_bipod",
+		"part_slr_peq15", "part_slr_edc1", "part_slr_peq_edc",
+		"part_slr_cqb", "part_slr_skeleton", "part_slr_bcm", "part_slr_abyss",
 		"part_slr_angled", "part_vzor4", "part_pmag_black", "part_pmag_white",
 		"part_pmag_yellow", "ammo_9x39", "ammo_58x42", "ammo_338", "ammo_408",
 		"pistol_p9", "smg_hornet", "smg_vektor_m45", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_mcx", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
@@ -37,8 +42,9 @@ const VENDORS := {
 		"case_improvised", "case_med", "case_weapon", "case_cooler",
 		"book_survival_1", "book_fieldcraft_1", "book_scavenging_1", "book_maintenance_1", "book_medicine_1"],
 }
-const BUY_QTY := {"ammo_9x39": 20, "ammo_58x42": 30, "ammo_338": 10, "ammo_408": 7,
+const BUY_QTY := {"ammo_545x39": 30, "ammo_9x39": 20, "ammo_58x42": 30, "ammo_338": 10, "ammo_408": 7,
 	"ammo_9mm": 30, "ammo_45": 30, "ammo_12buck": 10, "ammo_12slug": 10, "ammo_762": 20, "ammo_762x39": 30, "ammo_762x39_ap": 30, "ammo_762x39_sp": 30, "ammo_556_nato": 30, "ammo_556_nato_ap": 30, "ammo_556_nato_sp": 30, "med_bandage": 2}
+const GUNSMITH_SURCHARGE := 1.5
 
 const SHOPS := {
 	"Materials": "Materials", "ArmsDealer": "Arms Dealer", "RandomGoods": "Random Goods",
@@ -70,6 +76,10 @@ static func stock(shop: String) -> Array:
 				owner = "FoodEast" if id.begins_with("drink_") else "FoodWest"
 			if owner == shop:
 				out.append(id)
+	if shop == "Gunsmith":
+		for id in ItemDB.items:
+			if ItemDB.items[id].has("part") and id not in out:
+				out.append(id)
 	return out
 
 static func quantity(id: String) -> int:
@@ -89,6 +99,8 @@ static func price(id: String) -> int:
 	if not Profile.decay.is_empty() and DeCay.allowed():
 		var factor: float = Profile.decay.pressure.get("0"+ItemDB.category(id),1.0)
 		cost = roundi(cost*clampf(lerpf(1,factor,0.18),0.94,1.14))
+	if ItemDB.get_def(id).has("part") and DeCay.part_offer(id, []).is_empty():
+		cost = ceili(cost * GUNSMITH_SURCHARGE)
 	if id=="ind_fuse":
 		cost = int(cost*1.6)
 	var desk := priority_desk(id)
@@ -103,13 +115,15 @@ static func locked(id: String) -> String:
 		return "HX-2 Catalyst needs an established adaptation."
 	return ""
 
-static func buy(shop: String, id: String) -> String:
+static func buy(shop: String, id: String, quoted_price := -1) -> String:
 	if not id in stock(shop):
 		return "This shop does not stock that item"
 	var why := locked(id)
 	if why != "":
 		return why
 	var cost := price(id)
+	if quoted_price >= 0 and cost > quoted_price:
+		return "Price changed. Check the updated price."
 	if cost < 0 or not Profile.can_afford(cost):
 		return "Not enough scrip"
 	var stack := ItemStack.create(id, quantity(id))

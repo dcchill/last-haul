@@ -40,6 +40,8 @@ static func legacy_factory(id: String, fitted: Dictionary, version := 0) -> Dict
 			continue
 		if slot == "magnifier" and w.factory.has("riser") and fitted.get("optic") != w.factory.optic:
 			continue
+		if slot == "riser" and fitted.get("optic") not in ["part_m249_optic", "part_m249_para_optic"]:
+			continue
 		if fitted.has(slot) or (slot == "muzzle" and "barrel" in w.slots and not fitted.has("barrel")):
 			continue
 		var part_id: String = w.factory[slot]
@@ -52,7 +54,7 @@ static func legacy_factory(id: String, fitted: Dictionary, version := 0) -> Dict
 static func slots(s: ItemStack) -> Array:
 	return _open(s, s.parts) if moddable(s) else []
 
-## Let players discover the riser before a compatible sight opens its slot.
+## Let players discover the riser before fitting an optic.
 static func editor_slots(s: ItemStack) -> Array:
 	var keys := slots(s)
 	if "optic" in keys and "riser" not in keys and not Rails.rail(s.id, s.parts, "optic").is_empty():
@@ -63,6 +65,8 @@ static func _open(s: ItemStack, parts: Dictionary) -> Array:
 	var open: Array = (s.def().weapon.slots as Array).duplicate()
 	for slot in parts:
 		open.append_array(part_of(parts[slot]).get("opens", []))
+	if "optic" in open and parts.has("optic") and part_of(parts.optic).get("sight", "dot") != "iron":
+		open.append("riser")
 	return ORDER.filter(func(x): return x in open)
 
 static func _find(s: ItemStack, slot: String) -> ItemStack:
@@ -74,6 +78,8 @@ static func matches_host(w: Dictionary, p: Dictionary) -> bool:
 		return false
 	if p.has("hosts") and w.model not in p.hosts:
 		return false
+	if p.slot == "riser":
+		return true
 	if p.slot == "rear" and "rear" in w.get("separated_factory", []) and not p.get("paired_irons", false):
 		return false
 	if p.slot == "under" and p.get("bipod", false) and "bipod" in w.slots:
@@ -211,7 +217,7 @@ static func returns_hint(s: ItemStack, slot: String, part: ItemStack) -> String:
 static func empty_hint(s: ItemStack, slot: String) -> String:
 	if slot == "riser":
 		if slot not in slots(s):
-			return "Fit a Field or PARA holographic sight in Optic first."
+			return "Fit an optic first."
 		return "The riser needs more rail space. Try removing the magnifier."
 	if slot == "magazine" and s.rounds > 0:
 		return "Unload rounds first."
@@ -374,6 +380,9 @@ static func irons(s: ItemStack) -> bool:
 
 static func magnified(s: ItemStack) -> bool:
 	return s.parts.has("magnifier") and part_of(s.parts.magnifier).get("sight", "") == "scope"
+
+static func riser_magnification(s: ItemStack) -> float:
+	return float(part_of(_find(s, "riser")).get("magnification", 1.0)) if s else 1.0
 
 static func _view_optic(s: ItemStack) -> ItemStack:
 	return s.parts.magnifier if magnified(s) else s.parts.get("optic")

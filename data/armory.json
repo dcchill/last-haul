@@ -1,5 +1,357 @@
 {
   "items": {
+    "rifle_ak105": {
+      "name": "AK-105",
+      "short": "AK-105",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 2.48,
+      "value": 2275,
+      "rarity": "rare",
+      "desc": "Short 5.45x39 rifle with a folding stock and a single curved magazine. Brown paint shows through the worn sand coat.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "545x39",
+        "mode": "auto",
+        "rpm": 600,
+        "mag": 30,
+        "damage": 44,
+        "reload": 2.5,
+        "reload_empty": 3.2,
+        "reload_style": "mag",
+        "recoil_v": 1.32,
+        "recoil_h": 0.62,
+        "recoil_recover": 6.5,
+        "spread_hip": 2.8,
+        "spread_ads": 0.38,
+        "spread_move": 1.65,
+        "bloom": 0.1,
+        "ads_time": 0.23,
+        "ads_fov": 58,
+        "noise": 108,
+        "handling": 1.0,
+        "aim_drain": 2.1,
+        "model": "ak105",
+        "cycle_action": true,
+        "sound": "ak",
+        "platform": "ak105",
+        "pose": "rifle_ak47",
+        "slots": [
+          "stock",
+          "mount",
+          "grip",
+          "muzzle",
+          "magazine"
+        ],
+        "factory": {
+          "stock": "part_ak105_stock",
+          "grip": "part_ak105_grip",
+          "muzzle": "part_ak105_brake",
+          "magazine": "part_mag_ak105"
+        },
+        "separated_factory": [
+          "stock",
+          "grip",
+          "muzzle"
+        ],
+        "inertia_kg": 3.0
+      }
+    },
+    "rifle_aks74u": {
+      "name": "AKS-74U",
+      "short": "AKS-74U",
+      "category": "weapon",
+      "w": 4,
+      "h": 2,
+      "weight": 2.23,
+      "value": 2320,
+      "rarity": "rare",
+      "desc": "A compact 5.45x39 rifle with a short handguard, a railed cover and a removable PBS suppressor. Takes AK-105 magazines.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "545x39",
+        "mode": "auto",
+        "rpm": 600,
+        "mag": 30,
+        "damage": 41,
+        "reload": 2.5,
+        "reload_empty": 3.2,
+        "reload_style": "mag",
+        "recoil_v": 1.43,
+        "recoil_h": 0.68,
+        "recoil_recover": 6.5,
+        "spread_hip": 2.6,
+        "spread_ads": 0.45,
+        "spread_move": 1.65,
+        "bloom": 0.1,
+        "ads_time": 0.21,
+        "ads_fov": 58,
+        "noise": 108,
+        "handling": 1.0,
+        "aim_drain": 2.1,
+        "model": "aks74u",
+        "cycle_action": true,
+        "sound": "ak",
+        "platform": "ak105",
+        "pose": "rifle_ak47",
+        "slots": [
+          "stock",
+          "grip",
+          "optic",
+          "muzzle",
+          "magazine"
+        ],
+        "factory": {
+          "stock": "part_aks74u_stock",
+          "grip": "part_aks74u_grip",
+          "muzzle": "part_aks74u_pbs",
+          "magazine": "part_mag_aks74u"
+        },
+        "inertia_kg": 2.8
+      }
+    },
+    "part_mag_ak105": {
+      "name": "AK-105 30-round magazine",
+      "short": "105 MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Fits the AK-105 and AKS-74U. Unload before removing it.",
+      "part": {
+        "platform": "ak105",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "ak105",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "capacity": 30
+      }
+    },
+    "part_mag_aks74u": {
+      "name": "AKS-74U 30-round magazine",
+      "short": "74U MAG",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 175,
+      "rarity": "uncommon",
+      "desc": "Fits the AK-105 and AKS-74U. Unload before removing it.",
+      "part": {
+        "platform": "ak105",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "aks74u",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "capacity": 30
+      }
+    },
+    "part_ak105_stock": {
+      "name": "AK-105 folding stock",
+      "short": "105 STOCK",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.34,
+      "value": 280,
+      "rarity": "uncommon",
+      "desc": "Sand-painted stock with a raised cheek rest. Fits both 5.45 AKs.",
+      "part": {
+        "platform": "ak105",
+        "slot": "stock",
+        "model": "stock",
+        "set": "ak105",
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "mods": {}
+      }
+    },
+    "part_ak105_grip": {
+      "name": "AK-105 pistol grip",
+      "short": "105 GRIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.1,
+      "value": 140,
+      "rarity": "uncommon",
+      "desc": "A slim grip from the AK-105. Fits both 5.45 AKs.",
+      "part": {
+        "platform": "ak105",
+        "slot": "grip",
+        "model": "grip",
+        "set": "ak105",
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "mods": {}
+      }
+    },
+    "part_ak105_brake": {
+      "name": "AK-105 muzzle brake",
+      "short": "105 BRAKE",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.08,
+      "value": 180,
+      "rarity": "uncommon",
+      "desc": "The short factory brake from the AK-105. Fits both 5.45 AKs.",
+      "part": {
+        "platform": "ak105",
+        "slot": "muzzle",
+        "model": "flash_hider",
+        "set": "ak105",
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "mods": {},
+        "time": 2.0
+      }
+    },
+    "part_aks74u_stock": {
+      "name": "AKS-74U compact stock",
+      "short": "74U STOCK",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.29,
+      "value": 395,
+      "rarity": "uncommon",
+      "desc": "Open-frame stock with a broad butt pad. Fits both 5.45 AKs.",
+      "part": {
+        "platform": "ak105",
+        "slot": "stock",
+        "model": "stock",
+        "set": "aks74u",
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "mods": {
+          "erg": 2
+        }
+      }
+    },
+    "part_aks74u_grip": {
+      "name": "AKS-74U pistol grip",
+      "short": "74U GRIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.09,
+      "value": 235,
+      "rarity": "uncommon",
+      "desc": "Contoured grip with a flared base. Fits both 5.45 AKs.",
+      "part": {
+        "platform": "ak105",
+        "slot": "grip",
+        "model": "grip",
+        "set": "aks74u",
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "mods": {
+          "erg": 1
+        }
+      }
+    },
+    "part_aks74u_rail": {
+      "name": "AK-105 optic rail",
+      "short": "105 RAIL",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.08,
+      "value": 295,
+      "rarity": "uncommon",
+      "desc": "Adds a compact sight rail to the AK-105. The AKS-74U has one built in.",
+      "part": {
+        "platform": "ak105",
+        "slot": "mount",
+        "model": "rail",
+        "set": "aks74u",
+        "hosts": [
+          "ak105"
+        ],
+        "mods": {},
+        "opens": [
+          "optic"
+        ]
+      }
+    },
+    "part_aks74u_pbs": {
+      "name": "AKS-74U PBS suppressor",
+      "short": "PBS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.42,
+      "value": 890,
+      "rarity": "uncommon",
+      "desc": "A long suppressor shared by the AKS-74U and AK-105. Adds weight at the muzzle.",
+      "part": {
+        "platform": "ak105",
+        "slot": "muzzle",
+        "model": "suppressor",
+        "set": "aks74u",
+        "hosts": [
+          "ak105",
+          "aks74u"
+        ],
+        "mods": {
+          "ns": -40,
+          "erg": -5,
+          "heat": 12
+        },
+        "suppressed": true,
+        "time": 2.0
+      }
+    },
+    "ammo_545x39": {
+      "name": "5.45x39 mm ball",
+      "short": "5.45x39",
+      "category": "ammo",
+      "w": 1,
+      "h": 1,
+      "weight": 0.011,
+      "value": 14,
+      "rarity": "uncommon",
+      "stack": 60,
+      "desc": "Northline field stock for the AK-105 and AKS-74U.",
+      "ammo": {
+        "caliber": "545x39",
+        "damage": 44,
+        "pen": 31,
+        "pellets": 1,
+        "spread": 1.0,
+        "velocity": 840,
+        "falloff": [
+          75,
+          240,
+          0.75
+        ],
+        "default": true
+      }
+    },
     "smg_ghm9": {
       "name": "B&T GHM9G Custom",
       "short": "GHM9G",
@@ -139,6 +491,8 @@
         "platform": "ar15",
         "pose": "rifle_mcx",
         "slots": [
+          "stock",
+          "grip",
           "optic",
           "magazine",
           "muzzle",
@@ -581,7 +935,6 @@
         "time": 2.0,
         "sight": "dot",
         "opens": [
-          "riser",
           "magnifier"
         ],
         "also": [
@@ -763,7 +1116,6 @@
         "time": 2.0,
         "sight": "dot",
         "opens": [
-          "riser",
           "magnifier"
         ],
         "also": [
@@ -1301,6 +1653,209 @@
         }
       }
     },
+    "part_slr_peq15": {
+      "name": "PEQ-15 Laser",
+      "short": "PEQ-15",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.19,
+      "value": 950,
+      "rarity": "rare",
+      "desc": "A visible aiming laser for either side of the SLR. Tightens hip fire while switched on.",
+      "part": {
+        "platform": "ar15",
+        "slot": "side",
+        "model": "peq15",
+        "set": "slr",
+        "hosts": [
+          "slr"
+        ],
+        "mods": {
+          "erg": -2
+        },
+        "device": {
+          "laser": "visible"
+        },
+        "when": [
+          {
+            "state": "laser",
+            "mods": {
+              "hfs": -15
+            }
+          }
+        ]
+      }
+    },
+    "part_slr_edc1": {
+      "name": "SureFire EDC1 Flashlight",
+      "short": "EDC1",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.14,
+      "value": 650,
+      "rarity": "uncommon",
+      "desc": "A narrow white beam. The offset clamp fits either side of the SLR.",
+      "part": {
+        "platform": "ar15",
+        "slot": "side",
+        "model": "edc1",
+        "set": "slr",
+        "hosts": [
+          "slr"
+        ],
+        "mods": {
+          "erg": -2
+        },
+        "device": {
+          "light": {
+            "energy": 5.0,
+            "range": 34,
+            "angle": 23,
+            "color": "f4f0e0",
+            "detect": 1.5
+          }
+        }
+      }
+    },
+    "part_slr_peq_edc": {
+      "name": "PEQ-15 and SureFire EDC1",
+      "short": "PEQ + EDC1",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.33,
+      "value": 1600,
+      "rarity": "rare",
+      "desc": "A laser and flashlight on opposite sides of the SLR. Switch them independently.",
+      "part": {
+        "platform": "ar15",
+        "slot": "side",
+        "model": "peq_edc",
+        "set": "slr",
+        "hosts": [
+          "slr"
+        ],
+        "mods": {
+          "erg": -4
+        },
+        "device": {
+          "laser": "visible",
+          "light": {
+            "energy": 5.0,
+            "range": 34,
+            "angle": 23,
+            "color": "f4f0e0",
+            "detect": 1.5
+          }
+        },
+        "when": [
+          {
+            "state": "laser",
+            "mods": {
+              "hfs": -15
+            }
+          }
+        ]
+      }
+    },
+    "part_slr_cqb": {
+      "name": "CQB Stock",
+      "short": "CQB",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.32,
+      "value": 480,
+      "rarity": "uncommon",
+      "desc": "A compact stock with a broad cheek rest. Replaces the standard SLR stock.",
+      "part": {
+        "platform": "ar15",
+        "slot": "stock",
+        "model": "cqb",
+        "set": "slr",
+        "hosts": [
+          "slr"
+        ],
+        "mods": {
+          "erg": 3
+        }
+      }
+    },
+    "part_slr_skeleton": {
+      "name": "Skeletonized Pistol Grip",
+      "short": "SLR GRIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.09,
+      "value": 320,
+      "rarity": "uncommon",
+      "desc": "A cutaway pistol grip in place of the standard SLR grip.",
+      "part": {
+        "platform": "ar15",
+        "slot": "grip",
+        "model": "skeleton",
+        "set": "slr",
+        "hosts": [
+          "slr"
+        ],
+        "mods": {
+          "erg": 2
+        }
+      }
+    },
+    "part_slr_bcm": {
+      "name": "BCM Vertical Foregrip",
+      "short": "BCM VFG",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.08,
+      "value": 350,
+      "rarity": "uncommon",
+      "desc": "A short, textured foregrip for the SLR lower rail.",
+      "part": {
+        "platform": "ar15",
+        "slot": "under",
+        "model": "bcm",
+        "set": "slr",
+        "hosts": [
+          "slr"
+        ],
+        "mods": {
+          "vr": -7,
+          "hr": -2
+        }
+      }
+    },
+    "part_slr_abyss": {
+      "name": "GEMTECH ABYSS Suppressor",
+      "short": "ABYSS",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.42,
+      "value": 1600,
+      "rarity": "rare",
+      "desc": "Cuts muzzle flash and the distance a shot carries. Holds heat during rapid fire.",
+      "part": {
+        "platform": "ar15",
+        "slot": "muzzle",
+        "model": "abyss",
+        "set": "slr",
+        "hosts": [
+          "slr"
+        ],
+        "mods": {
+          "ns": -40,
+          "erg": -6,
+          "heat": 12
+        },
+        "suppressed": true
+      }
+    },
     "part_slr_angled": {
       "name": "SLR angled foregrip",
       "short": "SLR GRIP",
@@ -1360,7 +1915,8 @@
           "smg",
           "vektor",
           "bolt",
-          "shotgun"
+          "shotgun",
+          "ak105"
         ]
       }
     },
@@ -1778,15 +2334,15 @@
       }
     },
     "part_m249_riser": {
-      "name": "M249 holographic sight riser",
-      "short": "HOLO RISER",
+      "name": "Optic riser",
+      "short": "OPTIC RISER",
       "category": "part",
       "w": 2,
       "h": 1,
       "weight": 0.09,
       "value": 150,
       "rarity": "uncommon",
-      "desc": "Raises a Field or PARA holographic sight above the rail.",
+      "desc": "Raises the fitted optic and provides switchable 3× magnification.",
       "part": {
         "platform": "ar15",
         "slot": "riser",
@@ -1794,20 +2350,7 @@
         "set": "m249",
         "mods": {},
         "time": 2.0,
-        "also": [
-          "ak47",
-          "smg",
-          "vektor",
-          "bolt",
-          "galil",
-          "shotgun"
-        ],
-        "needs": {
-          "optic": [
-            "part_m249_optic",
-            "part_m249_para_optic"
-          ]
-        }
+        "magnification": 3.0
       }
     }
   }

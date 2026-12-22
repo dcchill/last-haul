@@ -9,16 +9,17 @@ const M4 := preload("res://scripts/player/m4_finger_poses.gd")
 const MARKERS := ["GripL", "GripR"]
 const SIDES := ["left", "right"]
 const FACTORY := {
+	"part_slr_bcm": "part_vfg_bcm",
 	"part_handguard_m4": "rifle_m4_carbine",
 	"part_handguard_m16": "rifle_m16_service",
 	"part_ak_handguard_wood": "rifle_ak47",
 	"part_galil_handguard_classic": "rifle_galil",
 }
 const PRIORITY := {"stock": 5, "handguard": 10, "grip": 15, "under": 20}
-# These contact surfaces were split out of the host without moving any
-# vertices. The same AR grip uses different authored hands on M4 and M16.
+# These parts keep the receiver's hand contact, including the cutaway SLR grip.
 const RECEIVER_POSE := ["part_smg_handguard_factory", "part_vektor_handguard_factory",
-	"part_ar_grip_factory", "part_ak_grip_factory", "part_galil_grip_factory"]
+	"part_ar_grip_factory", "part_ak_grip_factory", "part_galil_grip_factory", "part_slr_skeleton",
+	"part_ak105_grip", "part_aks74u_grip"]
 # The procedural thumb release and the authored slide pull share finger
 # chains but approach the controls from different palm frames. These were
 # fitted with fit_contacts.py against the rigid assembly.
@@ -117,8 +118,8 @@ static func library_pose(id: String, side: int, from_clip := false) -> Pose:
 		row = Weapons.POSES[profile].get(SIDES[side], [])
 		if not from_clip and PROCEDURAL_WRISTS.has(profile) and row.size() == 17:
 			row = PROCEDURAL_WRISTS[profile][side] + row.slice(2)
-	elif Parts.POSES.has(id):
-		row = Parts.POSES[id]
+	elif Parts.POSES.has(profile):
+		row = Parts.POSES[profile]
 	if row.size() != 17 or not row[0] is Vector3 or not row[0].is_finite():
 		return null
 	for i in range(1, 17):
