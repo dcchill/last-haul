@@ -132,7 +132,11 @@ func _ridge(ground: DemTerrain,summit: STONE) -> void:
 		var p := LOOKOUT+Vector2(-1.62*i,4.5*i)
 		var width := 6.8+1.37*i
 		ground.reserve_plot(Rect2(p-Vector2(width,5),Vector2(2*width,10)),true)
-	ground.reserve_plot(Rect2(LOOKOUT-Vector2(5,3),Vector2(10,12)))
+	# The walking line stays open. Ferns and sedges return between the
+	# exposed ledges on both sides of the summit.
+	ground.reserve_plot(Rect2(LOOKOUT-Vector2(5,3),Vector2(10,12)),true)
+	for i in 11:
+		ground.reserve_plot(Rect2(LOOKOUT+Vector2(-.31*i,i-1),Vector2.ZERO).grow(1.16))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1196
 	for side: int in [-1,1]:
@@ -143,7 +147,7 @@ func _ridge(ground: DemTerrain,summit: STONE) -> void:
 			summit.boulder(p,Vector3(r,r*0.32,r*1.22))
 		for i in 74:
 			var p := LOOKOUT+Vector2(side*rng.randf_range(4.3,12.4)-i*0.066,i*0.19-4)
-			ground.add_regrowth(p,5 if i%4 else 2,rng.randf_range(0.53,1.12),i*1.84)
+			ground.add_regrowth(p,5 if i%4 else 1,rng.randf_range(0.53,1.12),i*1.84)
 	for i in 50:
 		var q := Vector2(rng.randf_range(-4.6,4.6),rng.randf_range(-2.9,8.7))
 		var r := rng.randf_range(0.13,0.48)

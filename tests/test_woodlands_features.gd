@@ -20,7 +20,7 @@ func test_live_foliage_distance() -> void:
 	var far_count: int = terrain._far_grass.tiles.size()
 	var far_mesh := terrain._far_tuft
 	var far_mat := far_mesh.surface_get_material(0) as ShaderMaterial
-	t.check(far_mesh.get_faces().size() < terrain._plants.ground[0].get_faces().size(), "far grass uses fewer triangles")
+	t.check(far_mesh.get_faces().size() < terrain._plants.meshes.pasture0.get_faces().size(), "far grass uses fewer triangles")
 	t.check(far_mat.get_shader_parameter("fade_far").y == 54.0, "distant grass uses saved distance")
 	t.check(terrain._reach == 24.0, "deployment uses saved foliage distance")
 	for percent: int in [150, 125, 100, 75, 50]:
@@ -47,7 +47,7 @@ func test_live_foliage_distance() -> void:
 			for tile: Node3D in terrain._far_grass.tiles.values():
 				for distant: MultiMeshInstance3D in tile.get_children():
 					batches += 1
-					valid = valid and distant.multimesh.mesh == far_mesh and distant.visibility_range_end >= end.y
+					valid = valid and distant.multimesh.mesh in [far_mesh,terrain._plants.meshes.edge_brush] and distant.visibility_range_end >= end.y
 			t.check(batches > 0 and valid, "new and existing grass LOD batches cover the fade")
 	terrain.free()
 	Game.settings.merge(saved, true)
@@ -255,6 +255,11 @@ func test_settlement_routes() -> void:
 			zone.light_for_hour(10.)
 			for light in lot.window_spill:
 				t.check(light.light_energy>.5,"daylight through Meadow openings")
+		if lot.barn:
+			# Keep the landing, troughs, cart and hay off the trailer path.
+			for target in [3.6,-.8,-5.57]:
+				await _walk(p,lot,target,0.)
+			t.check(absf(lot.to_local(p.position).x)<.35,"clear feed aisle")
 		if lot.home:
 			p.global_position = lot.to_global(Vector3(4.78,0.12,3.92))
 			p.velocity = Vector3.ZERO
@@ -376,6 +381,14 @@ func test_valley_routes_and_chart() -> void:
 		await _walk(p,lot,lot.d-2.3,0.0)
 		zone.update_visited(p.position)
 		t.check(zone.current_building>=0,"entered "+keys[i])
+		if keys[i]=="Eidolon bunker":
+			for side in [-1.,1.]:
+				for z in [9.4,10.6,11.8,13.]:
+					var a: Vector3 = lot.to_global(Vector3(9.8*side,7.,z))
+					var ray := PhysicsRayQueryParameters3D.create(a,a-Vector3.UP*10.)
+					var hit := p.get_world_3d().direct_space_state.intersect_ray(ray)
+					t.check(not hit.is_empty() and hit.collider.get_meta("surface","")=="grass"
+						and hit.position.y>lot.position.y+.12,"solid earth beside wing wall "+str(z))
 	for name in ["Potter House","Orchard Cottage","Motor Service"]:
 		var annex = zone.get_node("Valley/"+name)
 		var start: Vector3 = annex.to_global(Vector3(0,0,annex.d+4.6))
@@ -666,9 +679,17 @@ func test_woodlands_kits() -> void:
 	t.eq(seen.size(),LOTS.FIT.size()+COMMERCE.PLANS.size(),"no orphan plans")
 	var street = LIBRARY.acquire("main_street")
 	var fleet = LIBRARY.acquire("fleet")
+	var shops = LIBRARY.acquire(COMMERCE.SHOPS)
 	for id in COMMERCE.PLANS:
-		t.check(street.meshes.has("fascia"+str(COMMERCE.PLANS[id][6])),"business fascia "+id)
-	for mesh in ["diner_booth","dispensary","lunch_counter","script_counter","point_of_sale","kitchen_rack","lockup","pressed_cap"]:
+		var fascia: String = COMMERCE.SIGNS[COMMERCE.PLANS[id][6]]
+		t.check(shops.meshes.has(fascia),"business fascia "+id)
+		t.check(shops.meshes[fascia].get_aabb().size.x<=2.*COMMERCE.PLANS[id][0],"sign stays within lot "+id)
+	for bay in COMMERCE.DEPARTMENTS:
+		for shelf in bay:
+			for i in shelf:
+				var pack: AABB = shops.meshes["sundry"+str(i)].get_aabb()
+				t.check(absf(pack.position.y)<.001 and pack.size.y*1.044<.27,"sundry fits shelf "+str(i))
+	for mesh in ["dispensary","lunch_counter","script_counter","point_of_sale","kitchen_rack","lockup","pressed_cap"]:
 		t.check(street.meshes.has(mesh),"installed Main Street geometry "+mesh)
 	for id in LIBRARY.VEHICLES+["tractor"]:
 		t.check(fleet.meshes.has(id),"fitted roadside body "+id)
@@ -688,24 +709,108 @@ func test_woodlands_sources() -> void:
 			for surface in [ground._material,ground._road_material("main"),ground._road_material("gravel")]:
 				var scan: Texture2D = surface.get_shader_parameter(channel+suffix)
 				t.check(scan and scan.resource_path.get_file()==expected,"live ground and ribbon scan "+expected)
-	for i in TREES.SPECIES.size():
-		var id: String = TREES.SPECIES[i]
+	for i in DemTerrain.CANOPY.SPECIES.size():
+		var id: String = DemTerrain.CANOPY.SPECIES[i]
 		var near: Mesh = woods.trees[i][0]
 		var far: Mesh = woods.trees[i][1]
 		t.eq(near.resource_name,id,"streamed crown")
 		t.eq(far.resource_name,id+"_far","same crown in the distant stand")
 		t.check(near.get_aabb().size.y>4. and absf(near.get_aabb().end.y-far.get_aabb().end.y)<.12,"matched tree height "+id)
 		var horizon: ShaderMaterial = far.surface_get_material(0)
-		t.check(horizon.get_shader_parameter("distant") and horizon.get_shader_parameter("pigment").resource_path.ends_with(id+"_horizon.png"),"baked bearings "+id)
+		t.check(horizon.get_shader_parameter("horizon") and horizon.get_shader_parameter("pigment").resource_path.ends_with(id+"_far.png"),"baked bearings "+id)
 	for i in TREES.BED.size():
 		t.eq(woods.ground[i].resource_name,TREES.BED[i],"seeded ground slot %d"%i)
-	t.eq(ground._far_tuft.resource_name,"sod2","reduced stolon group beyond near fade")
+	t.eq(ground._far_tuft.resource_name,"pasture_far","reduced stolon group beyond near fade")
 	ground.apply_rain(.67)
 	for mat: ShaderMaterial in woods.palette.values():
 		t.check(is_equal_approx(mat.get_shader_parameter("rain"),.67),"rain reaches "+mat.resource_name)
-		for slot in ["pigment","relief","arm"]:
-			if slot!="pigment" and mat.get_shader_parameter("distant"):
-				continue
+		var canopy := mat.shader==DemTerrain.CANOPY.SHADER
+		var channels := ["pigment","relief","arm"]
+		if canopy and mat.get_shader_parameter("horizon"):
+			channels = ["pigment","bearing_normals"]
+		for slot in channels:
 			var map: Texture2D = mat.get_shader_parameter(slot)
-			t.check(map and (map.resource_path.begins_with(TREES.ROOT) or map.resource_path.begins_with(TREES.VERGE)),"scan bound to "+mat.resource_name+" "+slot)
+			var scoped := canopy or mat.resource_name=="edge_brush"
+			var roots := [DemTerrain.CANOPY.ROOT] if scoped else [TREES.ROOT,TREES.VERGE]
+			t.check(map and roots.any(func(path): return map.resource_path.begins_with(path)),"scan bound to "+mat.resource_name+" "+slot)
 	ground.free()
+
+func test_recovery_bindings() -> void:
+	const REGION := DemTerrain.RECOVERY
+	const CROWNS := DemTerrain.CANOPY
+	const KIT := preload("res://scripts/world/terrain/cove_fittings.gd")
+	var ground := _terrain()
+	ground._roads = RoadNetwork.load_default()
+	ground._prepare_material()
+	ground._load_meshes()
+	var woods = ground._plants
+	for surface in [ground._material,ground._road_material("main"),ground._road_material("gravel")]:
+		t.check(surface.get_shader_parameter("plots")==null,"soil is independent of location")
+		for slot: String in REGION.SOIL:
+			for channel in ["_diffuse","_nor_gl","_arm"]:
+				var tex: Texture2D = surface.get_shader_parameter(slot+channel)
+				t.check(tex and tex.resource_path==REGION.ROOT+REGION.SOIL[slot]+channel+".jpg","Woodlands "+slot+channel)
+	for i in CROWNS.SPECIES.size():
+		var pair: Array = ground._tree_kinds[i]
+		t.eq(pair[0].resource_name,CROWNS.SPECIES[i],"Woodlands tree")
+		t.eq(pair[1].resource_name,CROWNS.SPECIES[i]+"_far","matched impostor")
+		t.check(pair[1].surface_get_material(0).get_shader_parameter("horizon"),"baked canopy bearing")
+	for i in REGION.BED.size():
+		t.eq(woods.ground[REGION.FIRST+i].resource_name,REGION.BED[i],"recovery ground slot")
+	t.eq(woods.trees.size(),CROWNS.SPECIES.size(),"no alternate canopy table")
+	for id in ["fir0","hardwood0_far","sod2","rough0","grass0","stone0","shrub0"]:
+		t.check(not woods.meshes.has(id),"retired mesh "+id)
+	for id in ["tuft0","tuft1","tuft2"]:
+		t.check(woods.meshes[id].surface_get_material(0)==woods.palette.margin,"fixed margin "+id)
+	var centers := [Vector2(-1204,-875),Vector2(-402,-1877),Vector2(-298,-184),Vector2(1634,-2609)]
+	for row in 6:
+		for col in 10:
+			centers.append(ground.extent().position+ground.extent().size*Vector2((col+.5)/10.,(row+.5)/6.))
+	for center: Vector2 in centers:
+		var area := Rect2(center-Vector2(32,32),Vector2(64,64))
+		var groups := ground._plan_trees(area)
+		t.eq(groups,ground._plan_trees(area),"repeatable tree groups "+str(center))
+		var count := 0
+		for group in groups:
+			t.check(group[0] in range(CROWNS.SPECIES.size()),"superseded crown in recovery area")
+			count += group[1].size()/12
+		t.eq(count,ground._trees_in(area).size(),"seeded trunk collision count")
+		var bed := Rect2(center-Vector2(8,8),Vector2(16,16))
+		for far in [false,true]:
+			var batch := ground._plan_grass(bed,far)
+			t.eq(batch,ground._plan_grass(bed,far),"repeatable bed "+str(center))
+			for group in batch:
+				var kind: int = group[0]
+				t.check(kind in [REGION.FAR,REGION.BRUSH] if far else kind in range(woods.ground.size()) or kind==REGION.BRUSH,"no previous grass/stone/shrub")
+				var mmi := MultiMeshInstance3D.new()
+				mmi.multimesh = MultiMesh.new()
+				if far:
+					ground._dress_far_grass(mmi,kind)
+				else:
+					ground._dress_grass(mmi,kind)
+				t.check(mmi.multimesh.mesh!=null,"stream dressing")
+				if kind==REGION.FAR:
+					t.eq(mmi.multimesh.mesh.resource_name,"pasture_far","no distant sod fallback")
+				if kind>=REGION.FIRST and kind<REGION.FLOWER:
+					var close: MultiMeshInstance3D = mmi.get_child(0)
+					t.eq(close.multimesh.mesh.resource_name,"basal"+str(kind-REGION.FIRST),"three-dimensional roots")
+					t.eq(close.multimesh.mesh.surface_get_material(0).get_shader_parameter("fade_far"),REGION.CLOSE,"foot-level fade")
+				mmi.free()
+	ground.free()
+	var diner = KIT.acquire("lunch_room")
+	var booth: Mesh = diner.meshes.diner_booth
+	var slots := []
+	for i in booth.get_surface_count():
+		slots.append(booth.surface_get_material(i).resource_name)
+	t.check(slots.has("oxblood") and slots.has("lunch_welt") and not slots.has("vinyl"),"stitched diner seat")
+	var fleet = KIT.acquire("fleet")
+	var tractor: Mesh = fleet.meshes.tractor
+	var finishes := []
+	for i in tractor.get_surface_count():
+		var mat := tractor.surface_get_material(i)
+		if mat is ShaderMaterial and mat.shader==preload("res://shaders/cove_tractor.gdshader"):
+			finishes.append(mat.resource_name)
+			for key in ["paint","relief","orm","oxide","pitting","damage"]:
+				t.check(mat.get_shader_parameter(key) is Texture2D,"tractor "+key)
+	for slot in ["farm_vermilion","farm_cast","farm_enamel","farm_tire","farm_iron"]:
+		t.check(slot in finishes,"tractor material "+slot)

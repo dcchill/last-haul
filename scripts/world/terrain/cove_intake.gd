@@ -4,7 +4,7 @@ func build_site() -> void:
 	# Raised field deck and tensioned arched fabric. Both end bays are open.
 	slab("aged")
 	for s in [-1,1]:
-		box("duck",s*4.94,0.94,0,0.106,1.91,20,true)
+		box("duck",s*4.94,.97,0,.106,1.97,20,true)
 		box("slate",s*5,0.26,0,0.078,0.52,20.07)
 		box("stripe",s*5,1.54,0,0.067,0.31,20.07)
 		_canvas_end(s)
@@ -143,7 +143,7 @@ func _compound() -> void:
 		for k in 4:
 			box("enamel" if k%2 else "oxide",x,0.48+k*0.33,21,0.2,0.301,0.2)
 		bollard(s*3.6,23.07)
-	planting("sod1",-6.93,land(-6.93,20.3),20.3,1.2,.91)
+	planting("tuft2",-6.93,land(-6.93,20.3),20.3,1.2,.91)
 	prop("+warning_tape_in_debris",5.01,-0.093,21.84,0,false)
 	prop("+child_backpack",-6.19,-0.092,16.73,0.72,false)
 	prop("suitcase",-6.29,-0.1,15.36,0.52)

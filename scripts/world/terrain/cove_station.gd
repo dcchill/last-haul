@@ -385,17 +385,20 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 	position.y = terrain.height_at(position.x,position.z)
 	_box("timber",Vector3(0,0.85,0),Vector3(0.17,2.48,0.17),true)
 	_box("red",Vector3(0,1.89,0),Vector3(0.18,0.14,0.18))
-	_box("frame",Vector3(0,1.43,0.12),Vector3(0.5,0.64,0.07),true)
+	# The repeater lid sits above the other boxes. Hang its dispatch
+	# above the lid so the lower line can be read from the insertion.
+	var notice_y := 1.682 if marker.id=="woodlands_northwest" else 1.43
+	_box("frame",Vector3(0,notice_y,0.12),Vector3(0.5,0.64,0.07),true)
 	_fixture("shoe",Vector3.ZERO)
 	for s in [-1,1]:
-		_box("bone",Vector3(0,1.43+s*0.294,0.155),Vector3(0.47,0.022,0.029))
-		_box("bone",Vector3(s*0.23,1.43,0.155),Vector3(0.022,0.589,0.029))
+		_box("bone",Vector3(0,notice_y+s*0.294,0.155),Vector3(0.47,0.022,0.029))
+		_box("bone",Vector3(s*0.23,notice_y,0.155),Vector3(0.022,0.589,0.029))
 		for t in [-1,1]:
-			var pin := Vector3(0.228*t,1.43+s*0.293,0.161)
+			var pin := Vector3(0.228*t,notice_y+s*0.293,0.161)
 			_rod("frame",pin,pin+Vector3.BACK*0.016,0.009)
 	var notice := QuadMesh.new()
 	notice.size = Vector2(0.42,0.56)
-	_emit("dispatch",notice,Vector3(0,1.43,0.161),Vector3.ONE)
+	_emit("dispatch",notice,Vector3(0,notice_y,0.161),Vector3.ONE)
 	match marker.id:
 		"woodlands_northwest":
 			# Battery repeater and whip antenna.
@@ -428,6 +431,8 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 				_rod("frame",Vector3.UP*5.86,pt,0.016)
 				_emit("bone",bulb,pt,Vector3(0.16,0.1,0.16))
 		"woodlands_southeast":
+			var worktop := transform*Vector3(-.66,0,0)
+			terrain.reserve_plot(Rect2(Vector2(worktop.x,worktop.z),Vector2.ZERO).grow(1.371))
 			_box("blue",Vector3(-0.66,0.76,0),Vector3(1.21,0.1,0.66),true)
 			_box("frame",Vector3(-0.66,0.775,0.33),Vector3(1.21,0.03,0.019))
 			_box("frame",Vector3(-0.66,0.225,-0.234),Vector3(1.032,0.061,0.052))

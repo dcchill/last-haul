@@ -2,6 +2,7 @@ extends RefCounted
 ## Woodlands framing. A wall's local X follows its face, +Z points outside.
 ## Openings are [centre, sill, span, height] in metres from the floor.
 const CABIN := preload("res://scripts/world/terrain/cove_cabin.gd")
+const HOUSE := preload("res://scripts/world/terrain/cove_residence.gd")
 var lot
 var w: float
 var d: float
@@ -32,11 +33,14 @@ func _run(lo: float,hi: float,floor_y: float,top: float) -> void:
 		return
 	var x := (lo+hi)*.5
 	_part(paint,x,(floor_y+top)*.5,-.09,hi-lo,top-floor_y,.18,true)
+	if lot.home:
+		HOUSE.lining(self,lo,hi,floor_y,top)
 	if paint in ["brick","umber","stone","wash"]:
 		return
 	# Split the lap boards against the same rough openings as the wall solids.
 	var stock: String = paint if lot.published_cabin() else "lap_"+paint
 	if lot.barn or lot.title in ["Equipment Shed","Roadside Garage"]:
+		stock = "batten_"+paint
 		var count := ceili((hi-lo)/.289)
 		var width := (hi-lo)/count
 		for i in count:
@@ -78,6 +82,8 @@ func _jamb(x: float,y: float,a: float,b: float) -> void:
 	_part("tin",x,y+.01,.035,a,.021,.25)
 
 func _sash(x: float,sill: float,a: float,b: float) -> void:
+	if lot.home or lot.has_wash_station() or HOUSE.closed(lot):
+		HOUSE.window(self,x,sill,a,b)
 	var y := sill+b*.5
 	var trim := "cream" if paint != "cream" else "sage"
 	var casement := "cream"
@@ -171,8 +177,12 @@ func house(h: float,cladding: String) -> void:
 			_part("tar",end*(d+.01),h*.5,-.07,.082,h,.224)
 	var pitch := .61 if high else .55 if side_gable else .68 if small else .47
 	_roof(h,pitch,side_gable)
+	if not lot.has_wash_station():
+		HOUSE.gable(lot,h,pitch,side_gable,paint)
+		HOUSE.services(lot,h,pitch,side_gable)
 	if lot.has_wash_station():
 		CABIN.new(lot).exterior(h,pitch,side_gable,paint)
+		HOUSE.entry(lot)
 		_service()
 		return
 	if small:
@@ -185,10 +195,14 @@ func house(h: float,cladding: String) -> void:
 	lot.box("brick",-w+.58,stack-.21,-d+.86,.92,.136,.84)
 	if lot.home:
 		_farmhouse()
+		HOUSE.porch(lot)
+		HOUSE.entry(lot)
 	else:
 		_face(0,d,0)
 		_clear(Vector2(-w+.4,0),Vector2(w-.4,1.64))
 		lot._porch()
+		if HOUSE.closed(lot):
+			HOUSE.veranda(lot)
 		_service()
 
 func _roof(h: float,pitch: float,across: bool) -> void:
@@ -203,6 +217,10 @@ func _roof(h: float,pitch: float,across: bool) -> void:
 	var panels := ceili((length*2.+.88)/.70)
 	var step := (length*2.+.88)/panels
 	var metal := "tin" if paint!="red" else "slate"
+	if lot.title in ["Mill House","Hunting Shack","Riverside House","Tenant Cottage"]:
+		metal = "oxide"
+	if lot.title in ["Creek Cabin","Parsonage","Pump House","Boarding House"]:
+		metal = "slate"
 	for s in [-1,1]:
 		lot.emit(paint,gable,face*Vector3(0,(ridge+h)*.5,s*(length-.09)),Vector3.ONE,face.basis)
 		for i in 7:
@@ -212,7 +230,10 @@ func _roof(h: float,pitch: float,across: bool) -> void:
 		_part("tar",mid.x,mid.y,0,span,.129,2*length+.88,false,slope)
 		for i in panels:
 			var z := (i+.5)*step-length-.44
-			var color := "rust" if i==panels-3 and s<0 and not lot.home else metal
+			var repair: bool = i==panels-3 and s<0 and not lot.home
+			if not lot.has_wash_station():
+				repair = s==1 and i==2+(absi(lot.title.hash())%(panels-4)) and lot.title in ["Tenant House","Orchard House","Forestry Shack","Smokehouse"]
+			var color := "rust" if repair else metal
 			var p := mid+slope.y*.088
 			_part(color,p.x,p.y,z,span,.051,step,false,slope)
 			p += slope.y*.042
@@ -346,12 +367,16 @@ func _worktable(x: float,y: float,z: float) -> void:
 	lot.solid("wood",Vector3(x,y+.401,z),Vector3(1.651,.801,.69))
 
 func _runner(x: float,y: float,z: float,width: float,length: float) -> void:
+	if lot.home or lot.title in ["Ridge Cabin","Potter House"]:
+		lot.fitting("homestead","braid",Vector3(x,y,z),Basis.from_scale(Vector3(width,1.,length)))
+		return
 	lot.box("duck",x,y+.011,z,width,.014,length)
 	for s in [-1,1]:
 		for i in 3:
 			lot.box("stripe" if i!=1 else "slate",x,y+.019,z+s*(length*.5-.072-i*.058),width-.02,.005,.027)
 
 func farm_rooms() -> void:
+	HOUSE.parlor(lot)
 	# Enclose the previously empty dead end behind the stair. Washroom access
 	# faces the entry from the yard, beyond the dining table and fridge.
 	lot.box("lime",4.076,1.41,-2.907,3.48,2.82,.134,true)
@@ -396,7 +421,7 @@ func farm_rooms() -> void:
 	lot.fitting("main_street","coffee",Vector3(-2.665,3.809,4.891))
 	lot._pendant(-3.44,5.84,4.338,.682,true)
 	lot._panel(-3.912,4.583,.092,1.26,.83)
-	_fixture("bookshelf",-5.28,3,2.245,90)
+	_fixture("bookshelf",-5.28,3,1.217,90)
 	_runner(-1.67,3,2.11,2.65,1.828)
 
 func cabin_rooms() -> void:
@@ -458,6 +483,7 @@ func cabin_rooms() -> void:
 			lot.prop("+folded_camp_chair",2.32,0,2.534,.097)
 	if lot.has_wash_station():
 		CABIN.new(lot).interior()
+		HOUSE.cabin(lot)
 	_runner(.041,0.,.65,1.271,2.46)
 
 static func setback(title: String) -> float:

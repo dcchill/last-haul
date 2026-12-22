@@ -1,0 +1,106 @@
+"""Reconcile the existing Woodlands survey, controller and timed Godot runs.
+
+Run from the root with <capture parent> <owner goal directory>. See the Pass
+ledger for the run names. Only the contact proof sheets are downsampled.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / 'Documentation/Environment/Photoreal/Woodlands/Pass'
+OLD = OUT.parent / 'Phase2'
+BATCHES = 'sect1 sect2 roads public homes shops routes RAIN plus post time'.split()
+LARGE = '''pharmacy_evening_west hay_barn_approach farmhouse_approach motor_service_approach
+cove_diner_approach roadside_garage_approach chapel_approach valley_bank_evening_west
+farmhouse_inside motor_service_lift pharmacy_stock meadow_cabin_table hay_barn_inside
+hay_barn_gear hay_barn_jamb cove_diner_inside cove_diner_table farmhouse_drive farmhouse_tractor
+forest road_03 road_07 plain lookout eidolon_bunker_bank_rear eidolon_bunker_approach
+headwaters grade step_06'''.split()
+
+
+def digest(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def contact(views, name, files, sheets):
+    # The same order as the previous survey. No exposure, colour, sharpening
+    # or crop changes. Keep obstructed frames in their original places.
+    font = ImageFont.load_default(size=17)
+    for start in range(0, len(views), 16):
+        filename = f'sheets/{name}-{1+start//16:02}.jpg'
+        chunk = views[start:start+16]
+        board = Image.new('RGB', (4*576, ((len(chunk)+3)//4)*352), '#17201c')
+        for i, view in enumerate(chunk):
+            x, y = (i % 4)*576, (i//4)*352
+            with Image.open(files[view]) as frame:
+                if frame.size != (1920, 1080):
+                    raise ValueError(files[view])
+                board.paste(frame.resize((576, 324), Image.Resampling.LANCZOS), (x, y))
+            ImageDraw.Draw(board).text((x+8, y+328), view.replace('_',' '), font=font, fill='#eff2e7')
+            sheets[view] = filename
+        board.save(OUT / filename, quality=88, optimize=True)
+
+
+def assemble(parent, goal):
+    for folder in ['after', 'before', 'sheets']:
+        (OUT/folder).mkdir(parents=True, exist_ok=True)
+    base = json.loads((OLD/'frames.json').read_text())
+    old = base['matched']
+    files, records, provenance, runs = {}, {}, {}, {}
+    for batch in BATCHES:
+        folder = parent/('woods'+batch)
+        run = json.loads((folder/'manifest.json').read_text())
+        for field in ['resolution', 'scale', 'tier', 'renderer', 'sample_seed']:
+            if run[field] != base[field]:
+                raise ValueError((batch, field))
+        runs[batch] = run
+        for tag, frame in run['frames'].items():
+            key = tag.removesuffix('_clear')
+            if key in old and not old[key].items() <= frame.items():
+                raise ValueError((batch, key, old[key].items() - frame.items()))
+            files[key] = folder/(tag+'.jpg')
+            provenance[key] = batch
+            records[key] = frame
+    missing = set(old) - records.keys()
+    if missing:
+        raise ValueError(missing)
+    sheets = {}
+    for name, subset in [('places', list(old)[:215]), ('rooms', list(old)[215:323]),
+                         ('routes', list(old)[323:377]), ('sectors', list(old)[377:437]),
+                         ('roads', list(old)[437:477]), ('conditions', list(old)[477:]),
+                         ('extra', sorted(records.keys()-old.keys()))]:
+        contact(subset, name, files, sheets)
+    for batch in ['low', 'market', 'diner']:
+        folder = parent/('woods'+batch)
+        run = json.loads((folder/'manifest.json').read_text())
+        runs[batch] = run
+        subset = {}
+        for key in run['frames']:
+            subset[batch+'_'+key] = folder/(key+'.jpg')
+        contact(list(subset), batch, subset, sheets)
+    before = {f.stem:f for f in (goal/'rejected_phase2').glob('*.webp')}
+    if len(before)!=16 or not before.keys() <= set(LARGE):
+        raise ValueError('Expected the sixteen supplied views')
+    for name, source in before.items():
+        shutil.copyfile(source, OUT/'before'/source.name)
+    for key in LARGE:
+        shutil.copyfile(files[key], OUT/'after'/(key+'.jpg'))
+    output = {'runs': runs, 'source': provenance, 'sheets': sheets, 'views': LARGE,
+              'matched': {k:{f:records[k][f] for f in old[k]} for k in old},
+              'sha256': {f.relative_to(OUT).as_posix():digest(f)
+                         for d in ['before','after','sheets'] for f in sorted((OUT/d).iterdir()) if f.is_file()}}
+    (OUT/'frames.json').write_text(json.dumps(output,indent=1)+'\n')
+    print(len(records), 'unique views,', len(old), 'matched,', len(set(sheets.values())), 'sheets')
+
+
+if __name__=='__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('captures',type=Path)
+    cli.add_argument('goal',type=Path)
+    args=cli.parse_args()
+    assemble(args.captures,args.goal)

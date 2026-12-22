@@ -1,8 +1,53 @@
 """Mutate private copies of the deployed fixtures. No GIS dependencies."""
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
+import woodlands
 from verify import BEND, checked_surveys, read, validate_bend, validate_property
+
+
+class RecoverySources(unittest.TestCase):
+    def test_regional_rollback(self):
+        read_text = woodlands.Path.read_text
+        for file, before, after, error in [
+            ("dem_terrain.gd", "CANOPY.SPECIES.size()", "2", "CANOPY"),
+            ("dem_terrain.gd", "_tree_kinds[species][1]", "_tree_kinds[species][0]", "_dress_far_tree"),
+            ("dem_terrain.gd", "_plants.meshes.pasture_far", "_far_tuft", "pasture_far"),
+            ("cove_recovery.gd", "const FIRST := 8", "const FIRST := 23", "FIRST"),
+            ("cove_recovery.gd", '"forest_leaves_04"', '"forest_leaves_02"', "Woodlands soil"),
+            ("cove_recovery.gdshaderinc", "course(turf_diffuse", "course(loam_diffuse", "turf_diffuse"),
+            ("cove_outcrop.gd", '"talus3"', '"stone0"', "talus3"),
+            ("canopy.glb.import", "meshes/generate_lods=true", "meshes/generate_lods=false", "generate_lods"),
+            ("cove_understory.gdshader", "texture(relief,", "texture(pigment,", "relief"),
+            ("cove_building.gd", 'fittings("lunch_room")', 'fittings("main_street")', "lunch_room"),
+            ("cove_fittings.gd", "_tractor_finish(slot)", "finish(slot)", "_tractor_finish"),
+            ("serrate_nor_gl.jpg.import", "compress/normal_map=1", "compress/normal_map=2", "normal packing"),
+            ("oxblood.jpg.import", "mipmaps/generate=true", "mipmaps/generate=false", "mipmaps"),
+        ]:
+            def changed(path, **kwargs):
+                text = read_text(path, **kwargs)
+                return text.replace(before, after) if path.name == file else text
+
+            with self.subTest(file=file, change=before), patch.object(woodlands.Path, "read_text", changed):
+                with self.assertRaisesRegex(ValueError, error):
+                    woodlands.check_recovery()
+
+    def test_orphaned_slots(self):
+        # Leave every material and mesh in the file but point the site at another mesh.
+        glb = woodlands.glb
+        for asset, name, other in [("fleet", "tractor", "pickup_truck"),
+                                   ("lunch_room", "diner_booth", "stool")]:
+            def changed(path):
+                model = glb(path)
+                if path.stem == asset:
+                    nodes = {n["name"]: n for n in model["nodes"]}
+                    nodes[name]["mesh"] = nodes[other]["mesh"]
+                return model
+
+            with self.subTest(name=name), patch.object(woodlands, "glb", changed):
+                with self.assertRaisesRegex(ValueError, name+" material slots"):
+                    woodlands.check_recovery()
 
 
 class PropertyContract(unittest.TestCase):

@@ -168,7 +168,8 @@ func _survey() -> void:
 		await _frame(key,"clear",hour,0.)
 		if region=="woodlands" and args.has("range") and key.ends_with("_evening"):
 			await _frame(key,"west",16.35,.13)
-		if args.has("diagnostic") and key in STATES[region]:
+		var check_state: bool = key in STATES[region] or (region=="woodlands" and args.has("recovery_states"))
+		if args.has("diagnostic") and check_state:
 			grade.env.adjustment_enabled = false
 			await _frame(key,"plain",hour,0.)
 			grade.env.adjustment_enabled = true
@@ -179,7 +180,7 @@ func _survey() -> void:
 			await _frame(key,"gold",17.95,.18)
 			await _frame(key,"night",23.,.18)
 			await _frame(key,"overcast",hour,.95)
-		if args.has("states") and key in STATES[region]:
+		if args.has("states") and check_state:
 			await _frame(key,"gold",17.95,.18)
 			await _frame(key,"night",23.,.18)
 			if air:
@@ -300,10 +301,12 @@ func _walk(meta: Dictionary) -> void:
 # route. Run with --fixed-fps 60. The optional clip records every second tick.
 func _market_walk(meta: Dictionary) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var lot := raid.zone.get_node("Settlements/General Store") as Node3D
+	var diner := args.has("diner")
+	var site := "Cove Diner" if diner else "General Store"
+	var lot := raid.zone.get_node("Settlements/"+site) as Node3D
 	var player := raid.player
 	var terrain: DemTerrain = raid.zone.terrain
-	var start := lot.to_global(Vector3(4.64,.17,13.81))
+	var start := lot.to_global(Vector3(0.,.17,9.18) if diner else Vector3(4.64,.17,13.81))
 	terrain._ensure_solid(start,1,100)
 	terrain._show_ground(Vector2(start.x,start.z),DemTerrain.SPLIT)
 	player.intent_override = DPMIntent.new()
@@ -321,6 +324,14 @@ func _market_walk(meta: Dictionary) -> void:
 		[.01,-3.32,-1.68],[0.,2.38,-2.86],[0.,6.,-3.14],[0.,8.85,-3.14],
 		[7.4,9.24,-2.],[9.8,4.,.32],[9.8,-8.6,.82],[.3,-8.6,2.],
 	]
+	if diner:
+		points = [
+			[0.,7.68,0.],[0.,5.78,0.],[0.,4.05,-.08],[0.,2.16,.29],
+			[0.,.18,-1.19],[1.03,.18,-1.19],[2.31,0.,-1.58],[2.31,-1.69,-1.58],
+			[2.31,-2.78,-1.58],[.04,-2.98,-.06],[0.,-3.7,.55],
+			[-3.42,-3.7,.96],[-3.42,-1.33,1.47],[-3.42,2.49,1.47],
+			[0.,2.78,-2.86],[0.,6.,-3.14],[0.,8.85,-3.14],
+		]
 	var tick := 0
 	var frame := 0
 	var ok := true
@@ -358,9 +369,9 @@ func _market_walk(meta: Dictionary) -> void:
 		var label := "point_%02d"%i
 		rows[label] = {"feet":str(position_local),"eye":str(player.camera.global_position),
 			"grounded":player.is_on_floor(),"reached":reached,"route_samples":path.size(),"tick":tick}
-		print("STORE WALK ",label," ",rows[label])
+		print("DINER WALK " if diner else "STORE WALK ",label," ",rows[label])
 		if raid.zone.current_building>=0:
-			visited = visited or raid.zone.map_data.buildings[raid.zone.current_building].name=="General Store"
+			visited = visited or raid.zone.map_data.buildings[raid.zone.current_building].name==site
 		if raid.finished or not reached or path.is_empty() or path[-1].distance_to(target)>.5:
 			ok = false
 			break
@@ -369,7 +380,7 @@ func _market_walk(meta: Dictionary) -> void:
 	var file := FileAccess.open(folder.path_join("manifest.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify(meta,"\t"))
 	file.close()
-	print("STORE WALK completed ",ok," visited ",visited," ticks ",tick)
+	print("DINER WALK completed " if diner else "STORE WALK completed ",ok," visited ",visited," ticks ",tick)
 	if not raid.finished:
 		raid.abandon()
 	raid.queue_free()

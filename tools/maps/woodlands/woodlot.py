@@ -194,7 +194,7 @@ def project(name,layers):
     return [(name+'_horizon',np.array(quads),np.array(normals),np.array(coords),np.array(tri))]
 
 
-def write_glb(groups):
+def write_glb(groups, destination=None):
     doc = dict(asset={'version':'2.0'},scenes=[{'nodes':[]}],scene=0,nodes=[],meshes=[],materials=[],accessors=[],bufferViews=[])
     data = bytearray()
     def add(values,index=False):
@@ -222,7 +222,7 @@ def write_glb(groups):
     doc['buffers']=[dict(byteLength=len(data))]
     header=json.dumps(doc,separators=(',',':')).encode()
     header+=b' '*(-len(header)%4)
-    with (ROOT/'woodlot.glb').open('wb') as f:
+    with (destination or ROOT/'woodlot.glb').open('wb') as f:
         f.write(struct.pack('<4sIII4s',b'glTF',2,28+len(header)+len(data),len(header),b'JSON'))
         f.write(header)
         f.write(struct.pack('<I4s',len(data),b'BIN\0'))

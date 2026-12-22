@@ -2,7 +2,7 @@
 
 The [Phase 1 General Store comparison](../Market/index.html) supersedes the store images below for current review. The owner approved the [benchmark](../Market/README.md). Earlier reviews remain historical evidence.
 
-**The [Woodlands Phase 2 review](Woodlands/Phase2/README.md) and [matched views](Woodlands/Phase2/index.html) supersede the Woodlands entries below.** Earlier photographic acceptance and the other regions remain open. Start with the [offline comparison viewer](index.html), [deployments and walks](routes.html), [iteration notes](REVIEW.md) and [120 gate decisions](compliance.csv). The viewer opens each original image directly. If the photograph is absent, select the extracted Last_Haul_Photorealistic_Map_Art_Direction folder. No photographs were imported into the game.
+**The owner rejected [Woodlands Phase 2](Woodlands/Phase2/README.md). The [local corrective trial](Woodlands/Recovery/README.md) awaits review.** Earlier photographic acceptance and the other regions remain open. Start with the [offline comparison viewer](index.html), [deployments and walks](routes.html), [iteration notes](REVIEW.md) and [120 gate decisions](compliance.csv). The viewer opens each original image directly. If the photograph is absent, select the extracted Last_Haul_Photorealistic_Map_Art_Direction folder. No photographs were imported into the game.
 
 ## Property results
 

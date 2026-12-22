@@ -4,6 +4,14 @@ extends RefCounted
 const ROOT := "res://assets/terrain/cove/"
 const VEHICLES := ["car_green","car_rust","delivery_van","pickup_truck","truck_box"]
 const SURFACE := {
+	"merchant_print":["","ffffff"],"shop_green":["metal_painted","215550"],
+	"shop_canvas":["fabric_canvas","246056"],"shop_ink":["metal_painted","213442"],
+	"homestead_check":["fabric","ffffff"],"homestead_spruce":["fabric","ffffff"],
+	"homestead_ridge":["drywall","ffffff"],
+	"homestead_coverlet":["fabric","ffffff"],"homestead_dogwood":["drywall","ffffff"],
+	"homestead_pine":["wood","416357"],"homestead_lime":["wood","e7ddc0"],
+	"lunch_welt":["fabric","c59768"],"lunch_side":["fabric","913a31"],
+	"imprint":["","ffffff"],"oxblood":["","ffffff"],"linen_top":["","ffffff"],
 	"market_print":["","ffffff"],"main_street_print":["","ffffff"],"vinyl":["plastic_moulded","ad4030"],
 	"opal":["plastic","fffde2"],"amber":["plastic","783b21"],
 	"fleet_white":["metal_painted","e3dfc9"],"fleet_red":["metal_painted","ac4236"],
@@ -57,22 +65,80 @@ func load_set(path: String) -> void:
 		mesh.resource_name = str(item.name)
 		for i in mesh.get_surface_count():
 			var slot := mesh.surface_get_material(i).resource_name
-			mesh.surface_set_material(i,_sills() if item.name=="car_rust" and slot=="corroded" else finish(slot))
+			if item.name=="tractor" and slot.begins_with("farm_"):
+				mesh.surface_set_material(i,_tractor_finish(slot))
+			elif slot.begins_with("road_"):
+				mesh.surface_set_material(i,_motor_finish(slot))
+			else:
+				mesh.surface_set_material(i,finish(slot))
 		meshes[str(item.name)] = mesh
 	scene.free()
 
-func _sills() -> ShaderMaterial:
+func _tractor_finish(slot: String) -> ShaderMaterial:
+	# Keep the tractor's paint, tread dust and exposed castings off other vehicles.
+	const FINISH := {
+		"farm_vermilion":["redpaint","8f2017"],
+		"farm_enamel":["enamel","b6aa90"],
+		"farm_cast":["redpaint","612119"],
+		"farm_iron":["iron","403d34"],
+		"farm_tire":["rubber","212121"],
+	}
 	var mat := ShaderMaterial.new()
-	mat.resource_name = "sills"
-	mat.shader = preload("res://shaders/cove_sill.gdshader")
-	var paint := finish("redpaint")
+	mat.resource_name = slot
+	mat.shader = preload("res://shaders/cove_tractor.gdshader")
+	var base := finish(FINISH[slot][0])
 	var rust := finish("corroded")
+	mat.set_shader_parameter("tint",Color(FINISH[slot][1]))
+	mat.set_shader_parameter("tire",slot=="farm_tire")
+	mat.set_shader_parameter("iron",slot=="farm_iron")
+	mat.set_shader_parameter("casting",slot=="farm_cast")
+	mat.set_shader_parameter("paint",base.albedo_texture)
+	mat.set_shader_parameter("relief",base.normal_texture)
+	mat.set_shader_parameter("orm",base.roughness_texture)
+	mat.set_shader_parameter("oxide",rust.albedo_texture)
+	mat.set_shader_parameter("pitting",rust.normal_texture)
+	mat.set_shader_parameter("damage",preload("res://assets/materials/shared/wear_mask.jpg"))
+	return mat
+
+func _motor_finish(slot: String) -> Material:
+	if palette.has(slot):
+		return palette[slot]
+	if slot in ["road_ink","road_glass"]:
+		var sheet := StandardMaterial3D.new()
+		sheet.resource_name = slot
+		sheet.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if slot=="road_ink":
+			sheet.albedo_texture = preload("res://assets/terrain/cove/motor_print.png")
+			sheet.roughness = .61
+		else:
+			sheet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+			sheet.albedo_color = Color("455960",.48)
+			sheet.roughness = .145
+			sheet.metallic = .19
+			sheet.cull_mode = BaseMaterial3D.CULL_DISABLED
+		palette[slot] = sheet
+		return sheet
+	const FINISHES := {
+		"road_pine":"27584e","road_oxide":"7d3727","road_red":"8b251e","road_white":"d8d4bd",
+		"road_blue":"20446c","road_amber":"e3a22d","road_scarlet":"942718",
+		"road_tread":"464548","road_floor":"ac9c89","road_sage":"357467"}
+	var mat := ShaderMaterial.new()
+	mat.resource_name = slot
+	mat.shader = preload("res://shaders/cove_motor.gdshader")
+	var paint := finish("cast" if slot=="road_floor" else "rubber" if slot=="road_tread" else "redpaint")
+	var rust := finish("corroded")
+	mat.set_shader_parameter("tint",Color(FINISHES[slot]))
+	mat.set_shader_parameter("worn",slot=="road_oxide")
+	mat.set_shader_parameter("machine",slot in ["road_blue","road_amber","road_scarlet","road_sage"])
+	mat.set_shader_parameter("tire",slot=="road_tread")
+	mat.set_shader_parameter("floor_slab",slot=="road_floor")
 	mat.set_shader_parameter("paint",paint.albedo_texture)
 	mat.set_shader_parameter("relief",paint.normal_texture)
 	mat.set_shader_parameter("orm",paint.roughness_texture)
 	mat.set_shader_parameter("oxide",rust.albedo_texture)
 	mat.set_shader_parameter("pitting",rust.normal_texture)
 	mat.set_shader_parameter("damage",preload("res://assets/materials/shared/wear_mask.jpg"))
+	palette[slot] = mat
 	return mat
 
 func finish(key: String) -> StandardMaterial3D:
@@ -84,7 +150,20 @@ func finish(key: String) -> StandardMaterial3D:
 	mat.albedo_color = Color(spec[1])
 	mat.metallic = spec[2] if spec.size()>2 else 0.0
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if key in ["main_street_print","market_print"]:
+	if key=="imprint":
+		mat.albedo_texture = preload("res://assets/terrain/cove/lunch/imprint.png")
+		mat.roughness = .62
+	elif key in ["oxblood","linen_top"]:
+		var src := ROOT+"lunch/"+key
+		mat.albedo_texture = load(src+".jpg")
+		mat.roughness_texture = load(src+"_arm.jpg")
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		mat.ao_enabled = true
+		mat.ao_texture = mat.roughness_texture
+		mat.normal_enabled = true
+		mat.normal_texture = load(src+"_nor_gl.jpg")
+		mat.normal_scale = .66
+	elif key in ["main_street_print","market_print","merchant_print"]:
 		mat.albedo_texture = load(ROOT+key+".png")
 		mat.roughness = .54
 	elif key == "transfer":
@@ -103,6 +182,11 @@ func finish(key: String) -> StandardMaterial3D:
 		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		mat.ao_enabled = true
 		mat.ao_texture = mat.roughness_texture
+		if key in ["homestead_check","homestead_spruce","homestead_coverlet","homestead_dogwood","homestead_ridge"]:
+			mat.albedo_texture = load(ROOT+"homestead/"+key.trim_prefix("homestead_")+".jpg")
+			mat.normal_scale = .32
+			if key in ["homestead_check","homestead_spruce"]:
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		if key.begins_with("fleet_"):
 			mat.normal_scale = 0.36
 			if spec[0]=="metal_painted":

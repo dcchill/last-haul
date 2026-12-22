@@ -41,7 +41,7 @@ static func register(zone: ZoneWoodlands, root: Node3D, shared: Dictionary, buil
 	var ground := zone.terrain
 	var apron := Rect2(CENTER+Vector2(-40,-20),Vector2(72,52))
 	ground.grade_plot(apron,ground.height_at(CENTER.x,CENTER.y),16)
-	ground.reserve_plot(apron,true)
+	ground.reserve_plot(apron.grow(5.),true)
 	# Leave the grass in the play yard, behind the west wing and in the verge.
 	ground.reserve_plot(Rect2(CENTER+Vector2(-28.5,-10),Vector2(55,19)))
 	ground.reserve_plot(Rect2(CENTER+Vector2(-15.5,-13),Vector2(14,4)))
@@ -58,10 +58,10 @@ static func register(zone: ZoneWoodlands, root: Node3D, shared: Dictionary, buil
 	ground.wear_lane(CENTER+Vector2(29,0),CENTER+Vector2(24,19),1.6)
 	# Shade trees along the yard and a remnant windbreak behind the gym.
 	for tree in [[-30,16,4,1.66],[-16.1,21.1,4,1.68],[-34,11,1,1.64],[-37,6,0,1.83],
-		[-31,-7,4,1.48],[-29,-15,0,1.89],[-22,-17,1,1.54],[-19,-14,4,1.42],
-		[-11,-19,4,1.77],[-4,-18,0,1.56],[2,-15,1,1.9],[8,-19,0,1.86],
-		[18,-19,1,1.74],[28,-17,0,1.75],[30,-11,4,1.88],[31,-6,1,1.64],
-		[30,12,4,1.82],[29,18,1,1.62],[28,24,4,1.51],[-11,30.95,4,1.43]]:
+		[-35,-7,4,1.21],[-32,-17,0,1.28],[-22,-18,1,1.34],[-19,-16,4,1.16],
+		[-11,-20,4,1.27],[-4,-19,0,1.19],[1,-20,1,1.28],[8,-23,0,1.13],
+		[18,-23,1,1.16],[28,-23,0,1.12],[33,-14,4,1.15],[34,-6,1,1.27],
+		[32,13,4,1.24],[29,18,1,1.62],[28,24,4,1.51],[-11,30.95,4,1.43]]:
 		var pt := CENTER+Vector2(tree[0],tree[1])
 		ground.plant_tree(pt,tree[2],tree[3],tree[0]*0.663)
 	zone.map_data.shapes.append({"points":drive,"color":Color("bcb8aa"),"width":2*HALF_WIDTH,"road":true,"filled":false})

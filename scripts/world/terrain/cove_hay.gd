@@ -22,16 +22,16 @@ static func build(loft: bool, variant: int) -> ArrayMesh:
 	random.seed = 7193 + 127*variant + int(loft)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var half_size := Vector3(0.69 if loft else 0.905,0.351,0.54 if loft else 0.575)
+	var half_size := Vector3(.548,.24,.332)
 	var n := PROFILE.size()
 	var rings: Array[PackedVector3Array] = []
 	var cursor := 0
 	for i in SLICE.size():
 		var x: float = SLICE[i]
 		var tie := i==5 or i==14
-		var squeeze := 0.942 if tie else (0.858 if absf(x)==1 else random.randf_range(0.974,1.024))
+		var squeeze := 0.933 if tie else (0.858 if absf(x)==1 else random.randf_range(0.974,1.024))
 		var row := PackedVector3Array()
-		var shade := random.randf_range(0.79,1) if not tie else 0.63
+		var shade := random.randf_range(0.61,1) if not tie else 0.63
 		for j in n+1:
 			var corner: Vector2 = PROFILE[j%n]
 			var p := half_size*Vector3(x,corner.x*squeeze,corner.y*squeeze)
@@ -75,11 +75,44 @@ static func build(loft: bool, variant: int) -> ArrayMesh:
 			var p := rings[i][j]*Vector3(1,1.039,1.027)
 			p.y = maxf(-half_size.y,p.y)
 			for s in [-1,1]:
-				_vertex(st,p+Vector3(0.008*s,0,0),CORD,Vector2(s*0.01,j*0.13))
+				_vertex(st,p+Vector3(0.004*s,0,0),CORD,Vector2(s*0.01,j*0.13))
 			if j<n:
 				for k in [0,2,1,1,2,3]:
 					st.add_index(cursor+k)
 			cursor += 2
+	st.generate_normals()
+	st.generate_tangents()
+	return st.commit()
+
+# Loose leaves and broken stems collect along the feed rail, beneath the
+# ladder and in the cracks of the cleared central passage. One near batch.
+static func chaff() -> ArrayMesh:
+	var r := RandomNumberGenerator.new()
+	r.seed = 76114
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for nest in 85:
+		var side := 1. if nest%2 else -1.
+		var origin := Vector3(side*r.randf_range(2.37,6.6),0,r.randf_range(-8.,8.))
+		if nest<25:
+			origin.x = side*(2.79+.41*sin(nest))
+		if nest<6:
+			origin = Vector3(-2.82,0,4.72)
+		for i in r.randi_range(52,158):
+			var drift := Vector3(r.randfn(0,.36),0,r.randfn(0,.509))
+			var p := origin+drift
+			if absf(p.z)>9.16 or absf(p.x)>7.18:
+				continue
+			var a := r.randf()*TAU
+			var tip := Vector3(sin(a),0,cos(a))*r.randf_range(.057,.276)
+			var span := Vector3(tip.z,0,-tip.x).normalized()*r.randf_range(.002,.009)
+			var tint := Color("fff3cd").darkened(r.randf_range(.04,.56))
+			p.y = r.randf_range(.002,.009)
+			var h := r.randf_range(.011,.064)*exp(-drift.length()*2.6)
+			var knee := p+tip*.553+Vector3.UP*h+span*r.randf_range(-2.,2.)
+			for v in [p-span,p+span,knee+span,knee+span,knee-span,p-span,knee-span,knee+span,p+tip]:
+				_vertex(st,v,tint,Vector2(v.x,v.z))
+	st.index()
 	st.generate_normals()
 	st.generate_tangents()
 	return st.commit()

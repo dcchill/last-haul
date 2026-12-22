@@ -1,242 +1,178 @@
-"""Non-drivable Woodlands roadside fleet. Blender background, +Z forward.
-The body, lip and wheel wells share arch samples. The stock pickup and van
-have a longitudinal X axis in the existing deployment.
+"""Woodlands static fleet. Blender background, metres, +Z radiators.
+The pickup and van follow the survey's longitudinal X axis.
+blender --background --factory-startup --python tools/maps/woodlands/fleet.py
 """
 import sys
 from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(__file__).parent/'fidelity'))
-from forms import X,Y,Z,V,pi,tau,cos,sin,rx,ry,rz,group,groups,part,box,beam,bridge,lathe,ring,rod,bend,sweep,save,SIDES
+from forms import X,Y,Z,V,pi,ry,group,groups,box,beam,bridge,rod,bend,sweep,save,SIDES
+from farm_tractor import tractor
+from road_fleet import sedan, cab, lower, running, bumper, label, RIM, FRAME, TRIM
 
 STEEL = 'fleet_steel'
-TRIM = 'fleet_trim'
-TYRE = 'fleet_tire'
-GLASS = 'fleet_glass'
 
 
-def wheel(p,s,r,w,farm=False):
-    # Retained hub nuts, bead, a dished metal centre and shouldered tread.
-    p = V(p)
-    axis = X*s
-    def turn(m,profile,n=28):
-        lathe(m,p,axis,[(i*w,j*r) for i,j in profile],n)
-    turn(TYRE,[(-.47,.46),(-.5,.73),(-.41,.928),(-.31,.992),(.32,1),(.43,.929),(.51,.79),(.472,.589),(.432,.473)],36)
-    for rr in [.635,.821]:
-        ring(TRIM,p+axis*w*.481,axis,r*rr,.006)
-    turn('corroded' if farm else STEEL,[(.405,.524),(.495,.546),(.527,.513),(.523,.479),
-         (.436,.461),(.438,.344),(.528,.259),(.54,.116)])
-    turn('fleet_frame',[(.49,.19),(.562,.154),(.618,.15),(.653,.11)],16)
+def radiator(w,h,r,L,heavy):
+    if heavy:
+        box(TRIM,(0,h-.69,L+.022),(1.128,.202,.052),.017)
+        for j in range(4):
+            box('zinc',(0,h-.768+j*.046,L+.047),(1.072,.017,.057),.004)
+    box(TRIM,(0,h-.318,L+.007),(1.813*w,.453,.094),.041)
     for i in range(8):
-        a = i*pi/4
-        offset = Y*cos(a)+Z*sin(a)
-        start = p+offset*(.243*r)+axis*(w*.51)
-        rod('bolt',start,start+axis*.026,.013,6)
-        start = p+offset*(.398*r)+axis*(w*.429)
-        rod(TRIM,start,start+axis*.009,r*.058,10)
-    if farm:
-        for n in range(25):
-            for t in SIDES:
-                rotation = rx(n*tau/25+t*.067)
-                box(TYRE,p+rotation@V((w*.24*t,r*.986,0)),(w*.615,.052,.081),.009,rotation@ry(t*.61))
-    else:
-        for t in SIDES:
-            ring(TRIM,p+axis*(t*w*.196),axis,r*.99,.006)
-
-
-def shell(width,height,floor,stations):
-    # Sheet steel side, crease at waist height, crowned deck and return.
-    loops = []
-    for z,lower,inset,dip in stations:
-        w,h = width-inset,height-dip
-        side = [(w-.064,lower),(w-.012,lower+.022),(w,lower+.061),
-                (w,h-.074),(w-.022,h-.031),(w-.058,h-.01),(w*.57,h+.008)]
-        profile = side+[(0,h+.015)]+[(-x,y) for x,y in side[::-1]]
-        loops.append([V((x,y,z)) for x,y in profile])
-    return loops
-
-
-def arches(paint,w,h,lo,hi,wheels,r):
-    y0 = r*.81
-    stations = [(lo,y0,.119,.107),(lo+.034,y0,.062,.073),(lo+.15,y0,.005,.011)]
-    for mid in wheels:
-        R = r+.063
-        for s in SIDES:
-            arch = []
-            for j in range(19):
-                a = pi*j/18
-                arch.append(V((s*(w+.001),r+sin(a)*R,mid-cos(a)*R)))
-            sweep(TRIM,arch,.022,7)
-            sweep(paint,[v+Y*.016 for v in arch],.016,6)
-        stations.append((mid-R-.026,y0,0.,0.))
-        stations.extend((v.z,v.y,0.,0.) for v in arch)
-        stations.append((mid+R+.026,y0,0.,0.))
-    stations.extend([(hi-.18,y0,.012,.007),(hi-.053,y0,.057,.048),(hi,y0,.106,.109)])
-    bridge(paint,shell(w,h,y0,stations))
-    box('fleet_frame',(0,r*.97,(hi+lo)/2),(w*1.48,r*.64,hi-lo-.26),.054)
+        box(STEEL,(0,h-.504+i*.053,L+.067),(.921*w,.028,.063),.008)
     for s in SIDES:
-        for mid in wheels:
-            wheel((s*(w-.091),r,mid),s,r,r*.622)
+        point = V((s*.687*w,h-.277,L+.042))
+        box(STEEL,point,(.426*w,.267,.069),.031)
+        box('ivory',point+Z*.029,(.386*w,.223,.061),.021)
+        box('fleet_amber',point-Y*.187,(.39*w,.097,.055),.018)
+        for i in range(8):
+            box('zinc',point+Z*.061+X*(i-3.5)*.041,(.004,.183,.005),.001)
+        beam(RIM,(s*.48*w,h-.542,L+.086),(s*.48*w,h-.106,L+.086),.039,.049)
+        sweep(TRIM,[(s*.719*w,h+.016,L-.731),(s*.719*w,h+.013,L-.146),
+                    (s*.689*w,h-.042,L-.023)],.006,6)
+        box(RIM,(s*.27*w,h-.317,L+.094),(.017,.39,.021),.005)
+        if heavy:
+            for j in range(2):
+                box('road_blue',(s*(w+.011),1.109+j*.063,2.019),(.017,.043,1.471),.002)
+            bend(RIM,[(s*.927,.894,1.672),(s*1.216,.914,1.672),(s*1.216,2.117,1.793),
+                      (s*.926,2.137,1.793)],.018)
+            box(TRIM,(s*1.184,1.737,1.782),(.168,.47,.094),.035)
+            box('mirror',(s*1.184,1.737,1.74),(.132,.43,.021),.01)
+    box('navy',(0,h-.296,L+.106),(.228,.089,.034),.014)
+    box(RIM,(0,h-.296,L+.125),(.157,.019,.014))
+    bumper(STEEL,w,r,L,1)
 
 
-def glass(points):
-    # The perimeter gasket is proud of the glass and under the welded pillars.
-    part(GLASS,points,[(0,1,2,3)])
-    sweep(TRIM,[V(v) for v in points],.019,7,True)
-
-
-def cab(paint,w,h,roof,back,front,slope,tail,split):
-    top = w*.845
-    outline = [(back,w,h+.016),(back+tail,top,roof-.092),
-               (back+tail+.079,top-.02,roof-.04),(front-slope-.103,top-.027,roof-.041),
-               (front-slope,top,roof-.087),(front,w,h+.016)]
-    # Glass panels form actual openings between the pillars.
-    a,b = back+tail,front-slope
-    box(paint,(0,roof-.048,(a+b)*.5),(top*2+.018,.111,b-a+.114),.048)
-    for side,f,g in [(1,front,b),(-1,back,a)]:
-        corners = [(side*w,h,f),(-side*w,h,f),(-side*top,roof-.063,g),(side*top,roof-.063,g)]
-        glass([corners[i] for i in (1,0,3,2)])
-        for t in SIDES:
-            beam(paint,(t*w,h-.018,f),(t*top,roof-.04,g),.077,.079,.017)
-        if side>0:
-            for x in (-.37,.37):
-                bend(TRIM,[(x+.174,h+.028,f+.011),(x+.072,h+.093,f-.026),(x-.337,h+.111,f-.046)],.012)
-    # Fixed glazing strips are split by B-pillars and rounded belt moldings.
+def pickup(w,L,r):
+    # Open load bed, wheel tubs, pressed floor channels and recessed gate hardware.
+    bed = -1.66
     for s in SIDES:
-        runs = [(back,a),(front,b)]
-        if split:
-            runs.insert(1,((back+front)*.5,(a+b)*.5))
-        for j,((l,tl),(u,tu)) in enumerate(zip(runs,runs[1:])):
-            points = [(s*w,h,l),(s*w,h,u),(s*top,roof-.061,tu),(s*top,roof-.061,tl)]
-            glass(points[::-1] if s==1 else points)
-            if j:
-                beam(paint,(s*w,h,l),(s*top,roof-.047,tl),.087,.094,.011)
-            z = l+.178
-            box(TRIM,(s*(w+.012),h-.122,z),(.041,.064,.217),.012)
-            box(STEEL,(s*(w+.026),h-.112,z),(.036,.026,.169),.006)
-            rod(TRIM,(s*(w+.006),h-.012,l),(s*(w+.006),h-.538,l),.008,6)
-        box('fleet_chrome',(s*(w+.005),h-.034,(front+back)/2),(.022,.019,front-back),.005)
-        rod(TRIM,(s*w,h+.02,front-.22),(s*(w+.149),h+.11,front-.238),.022)
-        box(paint,(s*(w+.147),h+.146,front-.222),(.194,.134,.134),.041)
-        box('mirror',(s*(w+.148),h+.148,front-.283),(.157,.101,.019),.008)
+        x = s*(w-.079)
+        box('road_red',(x,1.058,bed),(.153,.383,2.088),.039)
+        box(TRIM,(x,1.254,bed),(.156,.029,2.094),.011)
+        box('road_red',(x-s*.134,.931,-1.704),(.307,.352,.861),.077)
+        box('road_red',(s*w,.978,bed),(.021,.067,1.97),.011)
+        box('fleet_tail',(s*(w-.124),.871,-L-.018),(.164,.441,.098),.036)
+        box('ivory',(s*(w-.124),.816,-L-.074),(.131,.094,.022),.009)
+        for j in range(5):
+            box('fleet_tail',(s*(w-.124),.893+j*.033,-L-.068),(.136,.011,.011))
+        box('zinc',(s*.789,.989,-L-.016),(.057,.156,.041),.005)
+        bend(STEEL,[(s*(w-.038),.34,-.619),(s*(w+.052),.216,-.601),
+                    (s*(w+.052),.216,.854),(s*(w-.038),.34,.871)],.036,.067)
+        box('iron',(s*(w-.061),1.246,-.629),(.039,.025,.066),.004)
+        box('zinc',(s*(w+.011),.993,1.217),(.019,.077,.251),.006)
+        box('fleet_amber',(s*(w+.022),.995,1.225),(.009,.043,.223),.003)
+        sweep(TRIM,[(s*(w+.012),.917,z) for z in (-2.606,-.639)],.008,6)
+    box('fleet_frame',(0,.945,bed),(1.683,.024,1.991),.009)
+    for i in range(-8,9):
+        box(TRIM,(i*.091,.963,bed),(.041,.019,1.913),.005)
+    box('road_red',(0,1.057,-L+.041),(1.671,.369,.142),.026)
+    box(TRIM,(0,1.116,-L-.038),(.317,.089,.037),.012)
+    box(STEEL,(0,1.139,-L-.058),(.213,.024,.027),.006)
+    box(TRIM,(0,.728,-L-.018),(1.561,.184,.051),.016)
+    box('road_red',(0,.727,-L-.042),(1.515,.14,.018),.008)
+    bumper(STEEL,w,r,L,-1)
 
 
-def grille(w,h,z):
-    box(TRIM,(0,h-.274,z),(w*1.724,.32,.067),.019)
-    for i in range(7):
-        box(STEEL,(0,h-.39+i*.041,z+.037),(w*.866,.013,.023),.003)
+def van(w,h,L,r):
+    # Folded cargo shell, split rear doors and a sliding side door on a lower track.
+    rows=[]
+    for z,f in [(-L,.134),(-L+.062,.041),(-L+.187,0),(.087,0),(.189,.071),(.246,.099)]:
+        side = [(w-.029-f,h-.084),(w-.004-f,h+.062),(w-.034-f,1.868),
+                (w-.092-f,2.224),(w-.124-f,2.294),(w-.219-f,2.337)]
+        rows.append([(x,y,z) for x,y in side+[(0,2.356)]+[(-x,y) for x,y in side[::-1]]])
+    bridge('road_white',rows)
     for s in SIDES:
-        p = V((s*w*.659,h-.229,z+.024))
-        box(STEEL,p,(w*.417,.167,.045),.015)
-        box('ivory',p+Z*.019,(w*.399,.144,.042),.011)
-        for i in range(7):
-            box('zinc',p+Z*.042+X*(i-3)*.033,(.003,.131,.003),0)
-        box('fleet_amber',p-Y*.123,(w*.385,.055,.048),.009)
-    box('fleet_frame',(0,h-.243,z+.061),(.126,.081,.014),.005)
-    box('fleet_chrome',(0,h-.243,z+.072),(.094,.017,.012),.003)
+        box(TRIM,(s*.384,1.692,-L-.021),(.683,.802,.056),.024)
+        box('fleet_glass',(s*.384,1.692,-L-.055),(.632,.746,.048),.02)
+        box('fleet_tail',(s*.875,1.041,-L+.021),(.158,.444,.116),.043)
+        box('fleet_amber',(s*.875,1.141,-L-.037),(.113,.126,.024),.011)
+        for y in (.774,1.943):
+            box('zinc',(s*.798,y,-L-.058),(.121,.105,.071),.009)
+        box('fleet_frame',(s*.371,.708,-L-.021),(.664,.046,.033))
+        for y in (.934,1.216):
+            box('road_blue',(s*(w+.012),y,-1.223),(.023,.036,2.42),.008)
+        for z in (-1.161,.053):
+            bend(TRIM,[(s*(w+.014),.389,z),(s*(w+.012),.731,z),
+                       (s*w,1.24,z),(s*(w-.036),1.869,z),(s*(w-.084),2.177,z)],.008)
+        box(TRIM,(s*w,1.142,-.107),(.051,.061,.251),.018)
+        # Raised channel for the sliding panel and twin roof bows.
+        box(STEEL,(s*(w-.059),2.14,-1.184),(.048,.061,2.233),.013)
+        for z in (-1.892,.507):
+            beam('zinc',(s*.747,2.261,z),(s*.807,2.501,z),.054,.069)
+            box(TRIM,(s*.778,2.387,z),(.118,.079,.085),.008)
+        box('iron',(s*.805,2.497,-.691),(.038,.043,2.849),.009)
+    for z in (-1.892,.507):
+        box('zinc',(0,2.433,z),(1.771,.081,.071),.014)
+    box(TRIM,(0,1.379,-L-.021),(.017,1.779,.024))
+    box(STEEL,(.122,1.047,-L-.036),(.191,.044,.04),.009)
+    bumper(TRIM,w,r,L,-1)
 
 
-def body(kind,paint,w,h,r,L,axles):
+def box_truck():
+    # Riveted corner angles, roll-up slats, latches, mudflaps and sill underride guard.
+    z = -1.352
+    box('road_white',(0,2.196,z),(2.381,2.342,4.861),.066)
+    for s in SIDES:
+        x = s*1.196
+        box(FRAME,(s*.602,.863,z),(.143,.272,4.841),.018)
+        for i in range(9):
+            k = z+(i-4)*.581
+            box('zinc',(x,2.217,k),(.021,2.227,.039),.005)
+            for j in range(6):
+                rod(RIM,(x,1.258+j*.37,k),(x+s*.019,1.258+j*.37,k),.012,7)
+        for y in (1.08,3.30):
+            box('zinc',(x,y,z),(.058,.14,4.885),.019)
+            for j in range(9):
+                box('fleet_tail' if j%2 else 'ivory',(x+s*.031,y,z+(j-4)*.527),(.013,.056,.505),.005)
+        box(STEEL,(s*1.114,2.163,-3.797),(.163,2.38,.104),.021)
+        for y in (1.226,2.403,3.063):
+            box(TRIM,(s*.84,y,-3.827),(.274,.079,.047),.009)
+        rod('zinc',(s*.846,1.108,-3.865),(s*.846,3.245,-3.865),.023)
+        box('fleet_tail',(s*.938,.899,-3.797),(.303,.14,.106),.018)
+        box('rubber',(s*.89,.493,-3.016),(.381,.705,.029),.009)
+        box(FRAME,(s*.912,.623,.87),(.427,.481,1.277),.053)
+        for y in (.295,.499):
+            box('zinc',(s*1.065,y,1.684),(.331,.046,1.062),.009)
+        for i in range(1 if s<0 else 0,3):
+            box('fleet_amber',(s*i*.297,2.427,2.639),(.137,.059,.168),.024)
+        box(STEEL,(s*.673,.518,-3.684),(.12,.831,.112),.009)
+    box('zinc',(0,.238,-3.706),(2.16,.141,.164),.012)
+    for j in range(11):
+        box('zinc',(0,1.146+j*.209,-3.793),(2.043,.026,.046))
+    box('iron',(0,1.114,-3.813),(2.082,.122,.093),.01)
+    bend(RIM,[(-.154,1.232,-3.793),(-.154,1.247,-3.927),(.154,1.247,-3.927),(.154,1.232,-3.793)],.018)
+
+
+def commercial(kind,paint,w,h,r,L,axles,roof,back,front,tail,slope,plate):
     group(kind)
-    arches(paint,w,h,-L,L,axles,r)
-    grille(w,h,L)
-    for s in SIDES:
-        box(STEEL,(0,r+.041,s*(L+.012)),(w*2,.167,.193),.046)
-        box(TRIM,(0,r+.048,s*(L+.102)),(w*1.96,.086,.037),.012)
-        box('ivory',(0,r+.026,s*(L+.124)),(.314,.151,.014))
-        for j in range(6):
-            box('navy',((j-2.5)*.041,r+.026,s*(L+.134)),(.024,.063,.008))
-        box('fleet_tail',(s*(w-.24),h-.281,-L-.011),(.22,.244,.051),.019)
-        box('fleet_amber',(s*(w-.24),h-.215,-L-.044),(.199,.071,.02))
-        beam(TRIM,(s*w,r*1.36,axles[0]+r+.091),(s*w,r*1.36,axles[1]-r-.091),.026,.058,.004)
-    if kind.startswith('car_'):
-        cab(paint,w,h,1.395,-1.43,1.066,.699,.545,True)
+    truck = kind=='truck_box'
+    running(w,r,axles,truck)
+    lower(paint,w,h,r,1.104 if truck else -L,L,axles[1:] if truck else axles,False)
+    cab(paint,w,h,roof,back,front,tail,slope,False)
+    radiator(w,h,r,L,truck)
+    if truck:
+        box_truck()
     elif kind=='pickup_truck':
-        cab(paint,w,h,1.935,-.559,1.28,.517,.081,False)
-        for s in SIDES:
-            box(paint,(s*(w-.071),h+.05,-1.649),(.149,.146,2.162),.023)
-            box(TRIM,(s*(w-.071),h+.121,-1.649),(.132,.027,2.16),.009)
-        box(TRIM,(0,h+.022,-1.676),(2*w-.279,.038,2.158),.014)
-        for i in range(-7,8):
-            box('fleet_frame',(i*.095,h+.044,-1.668),(.034,.015,2.029))
-        box(paint,(0,h+.053,-L+.059),(w*1.89,.146,.122),.021)
-        box('fleet_frame',(0,h-.17,-L-.026),(.381,.091,.063),.012)
-    elif kind=='delivery_van':
-        cab(paint,w,h,2.251,.078,1.991,.619,.042,False)
-        box(paint,(0,(2.312+h)/2,-1.24),(w*1.98,2.351-h,2.785),.12)
-        for s in SIDES:
-            box(paint,(s*w,1.688,-1.24),(.028,.762,2.306),.011)
-            for y in (1.236,1.285,2.168):
-                box(STEEL,(s*w,y,-1.254),(.038,.022,2.459))
-            box('fleet_glass',(s*.427,1.775,-L-.033),(.733,.616,.034),.013)
-            box('rubber',(s*.417,1.775,-L-.012),(.783,.661,.036),.015)
-            for y in (.792,1.763):
-                box(STEEL,(s*.854,y,-L-.029),(.116,.051,.066))
-        box(TRIM,(0,1.383,-L-.027),(.018,1.65,.012))
+        pickup(w,L,r)
     else:
-        cab(paint,w,h,2.478,1.22,3.453,.512,.039,False)
-        box('enamel',(0,2.078,-1.344),(2.401,2.628,4.891),.058)
-        for s in SIDES:
-            for i in range(15):
-                z = i*.334-3.692
-                box('zinc',(s*1.2,2.08,z),(.033,2.533,.021))
-            for y in (.782,3.348):
-                box('zinc',(s*1.206,y,-1.345),(.059,.132,4.878))
-            box('iron',(s*1.133,2.063,-3.791),(.142,2.592,.121))
-            rod('zinc',(s*.366,.816,-3.888),(s*.366,3.292,-3.888),.03)
-        for i in range(12):
-            box('zinc',(0,.915+i*.207,-3.795),(2.146,.028,.031))
-    if kind in ['pickup_truck','delivery_van']:
-        for mat,verts,polys,uv in groups[kind]:
-            for i,p in enumerate(verts):
-                verts[i] = ry(pi/2)@p
-
-
-def tractor():
-    group('tractor')
-    for z,r,width in [(-1,.761,.389),(1.22,.439,.237)]:
-        rod('iron',(-.917,r,z),(.917,r,z),.092)
-        for s in SIDES:
-            wheel((s*.898,r,z),s,r,width,True)
-    box('iron',(0,.681,.069),(.826,.293,3.528),.057)
-    box('olive',(0,1.256,.714),(.94,.878,2.028),.117)
-    box('olive',(0,1.651,.76),(1.011,.175,2.046),.067)
-    box('iron',(0,1.238,1.739),(.807,.698,.109),.051)
-    for i in range(18):
-        rod('zinc',((i-8.5)*.04,.944,1.797),((i-8.5)*.04,1.541,1.797),.009,8)
-    box('corroded',(0,.623,1.85),(1.653,.145,.17),.016)
+        van(w,h,L,r)
     for s in SIDES:
-        for i in range(12):
-            box('iron',(s*.479,1.277,.655+i*.066),(.021,.359,.029),.004,rx(-.126))
-        lathe('iron',(s*.543,1.486,1.511),Z,[(-.126,.046),(-.071,.112),(.048,.114)])
-        rod('ivory',(s*.543,1.486,1.561),(s*.543,1.486,1.579),.098)
-        bend('iron',[(s*.302,.8,-.414),(s*.68,.715,-.419),(s*.698,.41,-.423)],.029)
-        for i in range(2):
-            box('zinc',(s*.69,.396+i*.236,-.181),(.339,.048,.523),.009)
-        # Rolled fenders follow the rear tyres.
-        curves = []
-        for x in [.648,1.124]:
-            curves.append([V((s*x,.746+.898*sin(a*pi/32),-1+.898*cos(a*pi/32))) for a in range(5,28)])
-        for curve in curves:
-            sweep('corroded',curve,.022)
-        for a,b,c,d in zip(curves[0],curves[0][1:],curves[1],curves[1][1:]):
-            part('olive',[a,b,d,c],[(0,1,2,3),(3,2,1,0)])
-        beam('iron',(s*.46,.721,-1),(s*.67,1.63,-1),.087,.05)
-    lathe('iron',(.294,1.694,.729),Y,[(0,.078),(.161,.069),(.179,.091),(.652,.091),(.673,.046),(.998,.046)])
-    ring('iron',(.294,2.691,.729),Y,.046,.008)
-    rod('iron',(0,.76,-.391),(0,1.626,-.633),.043)
-    ring(TRIM,(0,1.636,-.635),(0,1,-.29),.234,.024)
-    for j in range(3):
-        rod('iron',(0,1.636,-.635),(.231*cos(j*tau/3),1.636+.065*sin(j*tau/3),-.635+.225*sin(j*tau/3)),.009)
-    rod('iron',(0,.694,-1.121),(0,1.19,-1.121),.083)
-    box(TRIM,(0,1.247,-1.18),(.564,.163,.556),.063)
-    box(TRIM,(0,1.543,-1.41),(.54,.539,.127),.054,rx(-.161))
+        p = V((0,r+.038,s*(L+.173))) if not truck or s>0 else V((0,.873,-3.791))
+        box('zinc',p,(.339,.181,.026),.009)
+        label(plate,p+s*.014*Z,.311,.154,ry(pi if s<0 else 0))
+    if not truck:
+        for _,verts,_,_ in groups[kind]:
+            for i,v in enumerate(verts):
+                verts[i] = ry(pi/2)@v
 
 
 if __name__=='__main__':
-    for kind,paint in [('car_green','fleet_olive'),('car_rust','corroded')]:
-        body(kind,paint,.857,.857,.305,2.118,[-1.328,1.362])
-    body('pickup_truck','fleet_red',.973,1.139,.389,2.75,[-1.704,1.749])
-    body('delivery_van','fleet_white',.992,1.161,.382,2.595,[-1.626,1.741])
-    body('truck_box','fleet_white',1.059,1.356,.46,3.762,[-2.458,2.641])
+    sedan('car_green','road_pine')
+    sedan('car_rust','road_oxide',True)
+    commercial('pickup_truck','road_red',.977,1.192,.389,2.721,(-1.704,1.749),1.936,-.557,1.307,.093,.51,2)
+    commercial('delivery_van','road_white',.993,1.173,.38,2.581,(-1.621,1.746),2.33,.134,2.092,.063,.659,3)
+    commercial('truck_box','road_white',1.057,1.418,.46,3.69,(-2.458,2.61),2.427,1.259,3.161,.083,.453,4)
     tractor()
     save('fleet.glb')

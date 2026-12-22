@@ -106,6 +106,8 @@ func _berm() -> void:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(terrain.earthwork_material())
 	var rows := []
+	var cover := RandomNumberGenerator.new()
+	cover.seed = 829725
 	for j in 27:
 		var row := PackedVector3Array()
 		for i in 35:
@@ -113,22 +115,54 @@ func _berm() -> void:
 			var z := 8.75-j*1.14
 			var t := maxf(absf(x)-6,-z-9)
 			var fill := 4.04+maxf(0,6.2-absf(x))*0.17+0.19*sin(x*1.3+z*0.53)
+			if j==0:
+				fill = minf(fill,lerpf(4.121,3.667,smoothstep(4.,5.89,absf(x))))
 			row.append(Vector3(x,lerpf(fill,land(x,z)-0.55,smoothstep(0,12,t)),z))
 		rows.append(row)
 		if j==0:
+			_wing_fill(surface,row)
 			continue
 		for i in 34:
 			for v in [rows[j-1][i],row[i],rows[j-1][i+1],rows[j-1][i+1],row[i],row[i+1]]:
 				var world: Vector3 = transform*v
 				surface.set_color(Color(terrain.forest_at(world.x,world.z),0.,0.))
 				surface.add_vertex(v)
-			# Keep the vents, retaining wall and entry free. Root small groups
-			# in the actual embankment vertices, including its back slope.
-			var at := row[i]
-			var drift := sin(at.x*.79+at.z*.38)+cos(at.z*.93-at.x*.18)
-			if j>2 and j<25 and absf(at.x)<17.6 and drift>.476 and at.y>land(at.x,at.z)+.075:
-				var id := "rough1" if (i+j)%3==0 else ("fern1" if drift>1.69 else "grass3")
-				planting(id,at.x,at.y-.047,at.z,i*1.13+j*.49,.647+.16*drift)
+			# Sample the same pair of triangles as the walk surface. Leave the
+			# access apron, vent collars, inspection track and wall uncovered.
+			if j<=2 or j>=26 or absf(row[i].x)>18.:
+				continue
+			for k in 6:
+				var u := cover.randf()
+				var v := cover.randf()
+				var a: Vector3 = rows[j-1][i]
+				var b := row[i]
+				var c: Vector3 = rows[j-1][i+1]
+				if u+v>1.:
+					a = row[i+1]
+					u = 1.-u
+					v = 1.-v
+				var at := a+(b-a)*u+(c-a)*v
+				if at.y<land(at.x,at.z)+.025 or (absf(at.z+5.)<1.46 and absf(at.x+3.15)<2.36):
+					continue
+				var drift := sin(at.x*.69+at.z*.39)+cos(at.z*.94-at.x*.18)+.54*sin(at.x*1.86+at.z)
+				var stone := drift<-.76
+				if cover.randf()>(.41 if stone else .69+.29*drift):
+					continue
+				var id := "tuft"+str(k%3)
+				var spread := cover.randf_range(.99,2.06)*(.9+.22*drift)
+				if stone:
+					id = "scree"
+					spread = cover.randf_range(.047,.24)
+				elif k==2 and drift>.4:
+					id = "fern1"
+					spread *= .77
+				elif k==4 and drift>1.16 and at.y<3.88:
+					id = "edge_brush"
+					spread *= .47
+				var normal := (c-a).cross(b-a).normalized()
+				if normal.y<0.:
+					normal = -normal
+				planting(id,at.x,at.y-.026,at.z,k*2.72+j*.49,spread,normal)
 	surface.index()
 	surface.generate_normals()
 	var earth := MeshInstance3D.new()
@@ -138,3 +172,32 @@ func _berm() -> void:
 	earth.get_child(0).set_meta("surface","grass")
 	DistanceFade.settle(earth,360,40)
 	terrain.reserve_plot(Rect2(position.x-20,position.z-21,40,30))
+
+# Match the edge of the first row exactly, then follow the flare of each
+# retaining wall. Bury the toe below the survey. The open apron stays clear.
+func _wing_fill(surface: SurfaceTool, crest: PackedVector3Array) -> void:
+	for side in [-1,1]:
+		var last := PackedVector3Array()
+		for j in 9:
+			var t := float(j)/8.
+			var row := PackedVector3Array()
+			for i in 13:
+				var start := crest[17+side*(5+i)]
+				var x: float = start.x+side*3.37*t*(1.-i/12.)
+				var z := start.z+6.066*t
+				var y := lerpf(start.y,land(x,z)-.36,t)
+				y += sin(t*PI)*minf(1.,i*.36)*(.29+.19*sin(.92*x+.68*z))
+				var p := Vector3(x,y,z)
+				row.append(p)
+				if not i or not j:
+					continue
+				var left := i-1 if side>0 else i
+				var right := i if side>0 else i-1
+				for v in [row[left],last[left],row[right],row[right],last[left],last[right]]:
+					var world: Vector3 = transform*v
+					surface.set_color(Color(terrain.forest_at(world.x,world.z),0.,0.))
+					surface.add_vertex(v)
+				if p.y-land(x,z)>.12 and sin(x*1.12+z*.78)>-.42:
+					var normal := (row[right]-row[left]).cross(last[i]-p).normalized()
+					planting("fern2" if i%3==0 else "tuft2",x,y-.027,z,2.26*i,1.19+.34*cos(i*j),normal)
+			last = row

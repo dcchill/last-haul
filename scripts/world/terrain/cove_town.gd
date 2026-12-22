@@ -145,8 +145,17 @@ func _tank() -> void:
 		tube("zinc",rung-Vector3.RIGHT*0.25,rung+Vector3.RIGHT*0.25,0.021,-1,10)
 	solid("metal",p+Vector3.UP*5,Vector3(0.44,10,0.44))
 
+const SERVICE := "motor_service"
+
 func _garage() -> void:
-	slab("stone")
+	# The survey floor remains Y=0. The slab falls to the graded forecourt.
+	box("basalt",0,-.32,0,w*2,.46,d*2,true)
+	solid("concrete",Vector3(0,-.045,0),Vector3(w*2,.09,d*2))
+	fitting(SERVICE,"service_slab",Vector3.ZERO)
+	var fall := Basis(Vector3.RIGHT,.077)
+	solid("concrete",Vector3(0,-.083,5.99),Vector3(12.94,.092,.98),fall)
+	solid("concrete",Vector3(0,-.124,8.26),Vector3(12.94,.083,3.56))
+	_garage_frontage()
 	_garage_fitout()
 	for s in [-1,1]:
 		box("umber",s*5.57,2.31,d-0.12,1.86,4.62,0.24,true)
@@ -164,17 +173,63 @@ func _garage() -> void:
 	box("umber",0,2.43,-d+0.1,2*w,4.86,0.21,true)
 	box("stone",0,2.32,d-0.09,0.39,4.64,0.35,true)
 	box("tin",0,4.87,0,2*w+0.45,0.17,2*d+0.47,true)
-	box("slate",0,4.95,d+0.12,2*w+0.31,0.67,0.31)
-	plaque("MOTOR   SERVICE",0,4.96,d+0.32,7.43,0.86,"oxide")
-	prop("car_green",2.38,0,0,PI)
-	prop("+engine_hoist",-3.86,0,-1.36,0.24)
-	prop("+floor_jack",0.88,0,3.19,0.28)
-	prop("+tire_stack",-5.45,0,2.88)
-	prop("+oil_drain_pan",-1.39,0,-0.76,0.12,false)
-	prop("+industrial_workbench",0.89,0,-4.51)
-	prop("tool_chest",5.41,0,-2.87,-PI/2)
-	prop("+air_hose_reel",5.57,0,1.85)
-	prop("car_rust",-7.26,-0.1,8.67,-0.28)
+	prop("car_green",2.38,.49,0,PI)
+	prop("car_rust",-7.26,-.1,8.67,-.28)
+
+func _garage_frontage() -> void:
+	# Stepped brick head and coping return around the two-bay roof.
+	box("umber",0,5.131,d-.131,2*w,.782,.288)
+	box("umber",0,5.663,d-.114,6.721,.421,.311)
+	box("basalt",0,5.891,d-.091,6.888,.115,.398)
+	box("zinc",0,5.953,d-.091,6.963,.039,.444)
+	box("green",0,4.691,d+.042,13.22,.247,.188)
+	box("enamel",0,4.73,d+.151,13.21,.041,.049)
+	fitting(SERVICE,"bay_letters",Vector3(0,5.283,d+.224))
+	for s in [-1,1]:
+		box("basalt",4.925*s,5.556,d-.109,3.299,.117,.407)
+		box("zinc",4.925*s,5.627,d-.109,3.302,.041,.457)
+		box("umber",6.365*s,5.106,0,.267,.428,10.781)
+		box("zinc",6.365*s,5.346,0,.392,.076,10.87)
+		box("basalt",6.515*s,.344,0,.142,.843,11.08)
+		for z in [-5.17,-1.72,1.73,5.18]:
+			box("umber",s*6.554,2.48,z,.185,5.02,.441)
+			box("basalt",s*6.56,.358,z,.245,.94,.513)
+			box("basalt",s*6.56,4.713,z,.248,.243,.55)
+		box("stone",s*6.519,2.88,0,.17,.124,10.82)
+		fitting(SERVICE,"bay_hood",Vector3(2.45*s,0,d+.097))
+		fitting(SERVICE,"service_notice"+str(7 if s<0 else 8),Vector3(5.521*s,2.091,d+.034))
+		fitting(SERVICE,"service_notice"+str(12 if s<0 else 13),Vector3(s*6.531,1.76,3.391),Basis(Vector3.UP,s*PI/2))
+		box("basalt",5.577*s,.321,d+.051,1.862,.667,.175)
+		var foot := Vector3(5.067*s,0,d+.651)
+		tube("gold",foot-Vector3.UP*.083,foot+Vector3.UP*.971,.099,-1,20)
+		tube("basalt",foot+Vector3.UP*.956,foot+Vector3.UP*.987,.098,.086,20)
+		for j in 2:
+			tube("iron",foot+Vector3.UP*(.521+.176*j),foot+Vector3.UP*(.61+.176*j),.101,-1,20)
+		solid("metal",foot+Vector3.UP*.461,Vector3(.191,1.034,.191))
+		# Rear drains and high windows share the exterior pier spacing.
+		box("zinc",6.59*s,4.951,0,.241,.159,10.91)
+		var x: float = s*6.747
+		conduit("zinc",[Vector3(6.51*s,4.93,-4.846),Vector3(x,4.671,-4.846),
+			Vector3(x,.18,-4.846),Vector3(x+.21*s,.081,-4.846)],.077)
+		for y in [.75,2.43,4.28]:
+			box("iron",x-.038*s,y,-4.846,.26,.067,.179)
+		for z in range(-4,5,2):
+			box("tin",2.61*s,4.977,z,.063,.057,1.981)
+	box("zinc",0,4.866,-d-.091,13.391,.21,.271)
+	box("basalt",0,.314,-d-.026,13.093,.821,.15)
+	fitting(SERVICE,"roof_extract",Vector3(3.14,4.954,-3.079))
+	fitting(SERVICE,"wall_vent",Vector3(4.438,3.413,-d-.038),Basis(Vector3.UP,PI))
+	fitting(SERVICE,"meter_box",Vector3(-3.46,1.71,-d-.108),Basis(Vector3.UP,PI))
+	for i in 3:
+		var x := -3.57+i*.12
+		conduit("zinc",[Vector3(x,-.105,-d-.124),Vector3(x,4.296-i*.11,-d-.124),
+			Vector3(4.7,4.296-i*.11,-d-.124),Vector3(4.7,4.167-i*.11,-d+.036)],.037)
+	for i in range(-4,5):
+		box("iron",i*1.21,4.185,-d-.081,.057,.393,.186)
+	for x in [-1.92,2.37]:
+		tube("zinc",Vector3(x,4.933,-2.351),Vector3(x,5.733,-2.351),.146)
+		tube("iron",Vector3(x,5.709,-2.351),Vector3(x,5.812,-2.351),.238,.041)
+
 
 func _roadside() -> void:
 	# Water services and the old open drain run between the forecourt and the road.
@@ -185,7 +240,7 @@ func _roadside() -> void:
 		if j!=7:
 			box("basalt",x,y-0.028,12.08,1.975,0.21,0.156,true)
 		if j in [0,10,13]:
-			planting("grass0",x,y+0.032,11.31,j*0.7,0.66)
+			planting("tuft0",x,y+0.032,11.31,j*0.7,0.66)
 	for s in [-1,1]:
 		box("tar",s*7.78,0.29,5.74,0.176,0.67,3.32,true)
 		for i in 3:
@@ -245,39 +300,49 @@ func _garage_fitout() -> void:
 		for z in [-3.38,2.91]:
 			box("zinc",s*2.94,3.97,z,0.024,1.09,0.024)
 			strip_light(s*2.94,3.43,z,Color("f4dfc3"),3.4)
-	# Vehicle lift with joint housings, sill pads, hose loop and a used drip pan.
+	# Two independent bays. Cabinet fronts face the bench and cart route.
+	fitting(SERVICE,"hydraulic_lift",Vector3(2.38,0,0))
 	for s in [-1,1]:
-		var x: float = 2.42+1.62*s
-		box("slate",x,1.78,0,0.33,3.56,0.43,true)
-		box("iron",x,0.08,0,0.62,0.15,0.86)
-		box("zinc",x,1.96,0.226,0.126,2.96,0.087)
-		box("gold",x,0.47,0.23,0.37,0.52,0.23)
-		for t in [-1,1]:
-			var pad := Vector3(x-s*0.92,0.14,t*1.08)
-			var pivot := Vector3(x,0.172,t*0.219)
-			beam("gold",pivot,pad,0.13,0.17)
-			tube("iron",pivot-Vector3.UP*0.073,pivot+Vector3.UP*0.169,0.101)
-			tube("zinc",pad,pad+Vector3.UP*0.097,0.066)
-			tube("rubber",pad+Vector3.UP*0.095,pad+Vector3.UP*0.13,0.104)
-			for a in [-1,1]:
-				var p := Vector3(x+a*0.239,0.141,t*0.334)
-				tube("zinc",p,p+Vector3.UP*0.071,0.036,-1,6)
-		if s>0:
-			fitting("sitework","isolator",Vector3(x+0.225,1.044,0),Basis(Vector3.UP,PI/2))
-			conduit("rubber",[Vector3(x+0.24,1.03,0.085),Vector3(x+0.36,0.8,0.085),Vector3(x+0.19,0.588,0.082),Vector3(x,0.495,0.124)],0.023)
-		box("gold",2.42+1.94*s,0.007,-0.11,0.082,0.013,9.71)
-	box("slate",2.42,3.51,0,3.56,0.21,0.46)
-	box("iron",0,1.14,-5.33,12.45,0.12,0.23)
-	_panel(0.63,1.98,-5.34,2.32,1.24)
-	slats(4.44,3.41,-5.35,1.64,0.91)
+		solid("metal",Vector3(2.38+1.62*s,1.843,0),Vector3(.336,3.684,.448))
+	box("iron",0,1.14,-5.277,12.45,.101,.049)
+	box("enamel",0,.665,-5.282,12.409,1.331,.089)
+	box("oxide",0,1.41,-5.221,12.409,.15,.052)
+	slats(4.44,3.41,-5.21,1.64,.91)
+	fitting(SERVICE,"air_manifold",Vector3(4.39,2.091,-5.202))
+	fitting(SERVICE,"service_notice15",Vector3(-2.482,2.147,-5.237))
+	for i in 2:
+		var y := 2.616+.129*i
+		conduit("zinc",[Vector3(-6.18,y,3.749),Vector3(-6.18,y,-5.142),
+			Vector3(6.059,y,-5.142),Vector3(6.059,y,3.743)],.032)
+		for j in 7:
+			box("iron",-5.513+j*1.783,y,-5.19,.054,.127,.178)
+	for s in [-1,1]:
+		fitting("sitework","isolator",Vector3(6.006*s,1.897,2.017),Basis(Vector3.UP,-s*PI/2))
+		tube("iron",Vector3(6.031*s,1.956,2.017),Vector3(6.031*s,2.754,2.017),.037)
+		for z in [-3.38,2.91]:
+			tube("iron",Vector3(2.94*s,4.421,z),Vector3(2.94*s,4.421,-5.143),.026)
+	_service_gear("parts_bench",.879,-4.746)
+	_service_gear("rolling_chest",5.568,-2.841,-PI/2)
+	_service_gear("shop_crane",-3.86,-1.36,.24)
+	_service_gear("trolley_jack",.88,3.19,.28)
+	_service_gear("air_reel",5.348,1.85)
+	_service_gear("compressor",5.61,3.676,-PI/2)
+	_service_gear("store_rack",-5.783,-.68,PI/2)
+	_service_gear("stack",-5.45,2.88)
 	for i in 3:
-		ring("rubber",Vector3(4.4,1.91,-5.2+i*0.055),0.43+i*0.049,0.026)
-	prop("+jack_stands",-3.29,0,2.04,0.36,false)
-	prop("+loose_hose_with_fittings",4.94,0.015,0,0.27,false)
-	prop("+damaged_drain_grate",-1.72,0.004,3.88,0,false)
+		_service_gear("stack",-4.43+i*.849,-4.808+i*.145)
+	prop("+jack_stands",-3.29,0,2.04,.36,false)
+	prop("+oil_drain_pan",-1.39,0,-.76,.12,false)
+	prop("+loose_hose_with_fittings",4.94,.015,0,.27,false)
+	prop("+damaged_drain_grate",-1.72,.004,3.88,0,false)
 	prop("+steel_locker_damaged",-5.64,0,-4.41,PI/2)
-	prop("+tire_stack",-4.43,0,-4.94)
-	prop("+tire_stack",-3.47,0,-4.72)
-	prop("+tire_stack",-2.87,0,-4.29)
 	prop("+work_light_tripod",-2.42,0,-2.94)
-	prop("+open_paint_tin",-5.46,0,1.55,0.1,false)
+	spill(Vector3(-3.,2.8,-.12),.59,6.2)
+	spill(Vector3(3.,2.8,-.12),.56,6.2)
+
+func _service_gear(id: String,x: float,z: float,turn := 0.) -> void:
+	var axes := Basis(Vector3.UP,turn)
+	var p := Vector3(x,0,z)
+	var bounds: AABB = fittings(SERVICE).meshes[id].get_aabb()
+	fitting(SERVICE,id,p,axes)
+	solid("metal",p+axes*bounds.get_center(),bounds.size,axes)

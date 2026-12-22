@@ -83,3 +83,47 @@ Poly Haven [CC0 1.0](https://polyhaven.com/license) listings checked on 22 Decem
 | [Sofa 03](https://polyhaven.com/a/sofa_03) | Fran Calvente | Farmhouse parlor |
 
 The checkout equipment, stock, shop fronts, millwork, lettering, seating, lights, farm machinery and static vehicle bodies in the two new Blender libraries are original project geometry and artwork. See [Main Street](../../../tools/maps/woodlands/main_street.py), [lettering](../../../tools/maps/woodlands/main_street_print.py) and [fleet](../../../tools/maps/woodlands/fleet.py). The lettering generator uses the project's IBM Plex Mono and system Liberation fonts. The map-only water normal is synthesized from periodic wave slopes.
+
+## Woodlands corrective benchmark · checkpoint A
+
+The trial covers the two road sections, meadow, lookout, Cove Farm tractor and Cove Diner. The [acquisition catalog](../../../Documentation/AssetProduction/ASSET_ACQUISITION_CATALOG.xlsx) records the individual downloads and original builds. These assets are in the game for review. Owner approval and wider deployment remain open.
+
+### Land and vegetation
+
+The following [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/) assets were acquired and checked on 22 December 2026 under CC0 1.0. Commercial use, changes and redistribution are permitted without attribution. The bundled Woodlands photographs were used for study only.
+
+| Source | Artist | Use in the trial |
+|---|---|---|
+| [Sparse Grass](https://polyhaven.com/a/sparse_grass) | Amal Kumar | Meadow substrate, 2 m |
+| [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04) | Rob Tuytel | Litter in sheltered ground, 1.5 m |
+| [Forest Ground 05](https://polyhaven.com/a/forest_ground_05) | Charlotte Baglioni | Exposed forest soil, 2 m |
+| [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01) | Rob Tuytel | Loose aggregate and verge, 3 m |
+| [Stony Dirt Path](https://polyhaven.com/a/stony_dirt_path) | eye-candy.xyz | Compacted fines, tracks and scree, 2.17 m |
+| [Worn Asphalt](https://polyhaven.com/a/worn_asphalt) | Amal Kumar | Sealed road, 2 m |
+| [Rock Face 03](https://polyhaven.com/a/rock_face_03) | Dario Barresi, Rico Cilliers | Exposed bedrock, 2.7 m. Woodlands has its own 2K maps. |
+| [Grass Medium 01](https://polyhaven.com/a/grass_medium_01) | Rob Tuytel, Rico Cilliers | Curved tillers, upright seed heads and distant meadow patches |
+| [Dandelion 01](https://polyhaven.com/a/dandelion_01) | Rob Tuytel, Rico Cilliers | Reduced flowering plant in meadow openings |
+| [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Kless Gyzen | Rock ledges, talus and small loose fragments |
+| [Jolcham Oak Bark 01](https://polyhaven.com/a/jolcham_oak_bark_01) | Charlotte Baglioni | Lichen and fissures on rough hardwood stems |
+| [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark) | Charlotte Baglioni | Plated bark on maple and hemlock forms |
+| [Leaf Set 005](https://ambientcg.com/a/LeafSet005) | Lennart Demes | Serrated leaves on hardwoods and coppice shoots |
+| [Leaf Set 010](https://ambientcg.com/a/LeafSet010) | Lennart Demes | Lobed leaves on maple shoots |
+
+[Canopy scan preparation](../../../tools/maps/woodlands/canopy_scans.py) checks the leaf archives and bark maps and reuses Fir Tree 01 from the General Store verge for needle sprays. The [tree generator](../../../tools/maps/woodlands/cove_canopy.py) builds five original branching structures, curved cutouts and eight color and normal views per tree in `canopy/`. The [terrain converter](../../../tools/maps/woodlands/cove_recovery.py) checks the Poly Haven digests and builds `woodlot/recovery/understory.glb` and its maps. The coppice uses the canopy's serrated leaf atlas. Runtime bindings use sRGB color, linear OpenGL normals and linear occlusion, roughness and metallic channels.
+
+### Tractor and diner
+
+The [tractor](../../../tools/maps/woodlands/fidelity/farm_tractor.py) in [fleet.glb](fleet.glb) is original scenery. Its fitted wheels, tread, engine, operator controls and worn finishes use the existing [project materials](../../materials/CREDITS.md), including ambientCG Metal046B, Metal032, Rubber004, Rust009 and the shared wear mask. The [diner furniture and service fittings](../../../tools/maps/woodlands/lunch_room.py) and [upholstery, surfaces and printed graphics](../../../tools/maps/woodlands/lunch_finishes.py) are original. The printed sheet uses the project's [IBM Plex Mono](../../ui/type/ibmplexmono/OFL.txt), Liberation Serif and Liberation Sans. The diner supplies rasterized graphics and adds no font files.
+
+### Rebuild
+
+The Blender MCP connection was unavailable. These original models were built using Blender 5.3.1 in background mode. Use an external cache, the Python dependencies listed for the General Store verge, and Pillow and NumPy in Blender. Keep the checked-in Godot import settings for compression, mipmaps and mesh detail.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/maps/woodlands/cove_canopy.py -- /external/cache
+python tools/maps/woodlands/cove_recovery.py /external/cache
+blender -b --factory-startup --python-exit-code 1 -P tools/maps/woodlands/fleet.py
+python tools/maps/woodlands/lunch_finishes.py
+blender -b --factory-startup --python-exit-code 1 -P tools/maps/woodlands/lunch_room.py
+godot --headless --path . --import
+```

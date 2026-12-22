@@ -13,6 +13,8 @@ const FEATURE_MASK := "res://assets/terrain/woodlands_features.png"
 const SHADER := preload("res://shaders/dem_terrain.gdshader")
 # The full DEM continues beyond the play boundary, including the distant ridges.
 const PLAY := Rect2(-4436, -3172, 9884, 5980)
+var _tilled := Vector2(100000.,100000.)
+var _parked := Vector2(100000.,100000.)
 var _wear := {} # sample index -> signed distance to crushed stone, encoded for vertices
 
 ## Cells along a tile's edge, for ground meshes and collision alike.
@@ -83,7 +85,8 @@ var _far_grass := {"tiles": {}, "jobs": {}}
 var _far_tuft: Mesh
 var _tree_kinds: Array = []  # [full mesh, distant mesh]
 var _plants
-const BRAMBLE := 7
+const CANOPY := preload("res://scripts/world/terrain/cove_canopy.gd")
+const RECOVERY := preload("res://scripts/world/terrain/cove_recovery.gd")
 const WOODLOT := preload("res://scripts/world/terrain/cove_woodlot.gd")
 signal rain_changed(rate: float)
 var rain := 0.0
@@ -203,6 +206,23 @@ func grade_plot(rect: Rect2, level: float, blend: float) -> void:
 				continue
 			var h := lerpf(level,_sample(i,j),smoothstep(0,blend,dist))
 			_raw.encode_u16((j*_nx+i)*2,roundi(h/_step))
+
+# The tractor is parked parallel to the farm drive (world X).
+func mark_tractor(at: Vector3) -> void:
+	_parked = Vector2(at.x,at.z)
+	_sync_farm()
+
+func mark_garden(at: Vector3) -> void:
+	_tilled = Vector2(at.x,at.z)
+	_sync_farm()
+
+func _sync_farm() -> void:
+	if _material:
+		_material.set_shader_parameter("parked",_parked)
+		_material.set_shader_parameter("tilled",_tilled)
+	for lane: ShaderMaterial in _road_mats.values():
+		lane.set_shader_parameter("parked",_parked)
+		lane.set_shader_parameter("tilled",_tilled)
 
 func wear_lane(a: Vector2, b: Vector2, half: float) -> void:
 	var edge := Rect2(a,Vector2.ZERO).expand(b).grow(half+7)
@@ -333,8 +353,9 @@ func _update_foliage_distance() -> void:
 	_streamed_at = Vector2.INF
 
 func _set_far_grass_fade(reach: float) -> void:
+	var brush := _plants.meshes.edge_brush.surface_get_material(0) as ShaderMaterial
+	brush.set_shader_parameter("fade_far",Vector2(1.64,FAR_GRASS_SCALE)*reach)
 	var mat := _far_tuft.surface_get_material(0) as ShaderMaterial
-	# Grow the distant patch while the four close cards recede.
 	mat.set_shader_parameter("fade_near", Vector2(0.5, 0.85) * reach)
 	mat.set_shader_parameter("fade_far", Vector2(1.45, FAR_GRASS_SCALE) * reach)
 
@@ -464,6 +485,9 @@ func _prepare_material() -> void:
 		_material.set_shader_parameter("rain",rain)
 		_material.set_shader_parameter("frost",load("res://assets/terrain/cove/frost.png"))
 		WOODLOT.bind_soil(_material)
+		RECOVERY.bind_soil(_material)
+		_material.set_shader_parameter("parked",_parked)
+		_material.set_shader_parameter("tilled",_tilled)
 		for layer in ["shoulder","litter"]:
 			var scan := "asphalt_02" if layer == "shoulder" else "leaf_scattered_gravel"
 			var base := "res://assets/terrain/cove/market/" + scan
@@ -1025,9 +1049,11 @@ func _load_meshes() -> void:
 		return
 	_detail = Graphics.level("vegetation",3)
 	_reach = _foliage_reach()
-	_plants = WOODLOT.new(_reach, _tree_swap(), TREE_RANGE)
+	_plants = WOODLOT.new(_reach)
+	RECOVERY.install(_plants,_reach)
+	CANOPY.install(_plants,_tree_swap(),TREE_RANGE)
 	_tree_kinds = _plants.trees
-	_far_tuft = _plants.make_far_grass()
+	_far_tuft = _plants.meshes.pasture_far
 	_plants.apply_rain(rain)
 	_set_far_grass_fade(_reach)
 
@@ -1036,9 +1062,17 @@ func _tree_swap() -> float:
 	return TREE_FULL * (0.62 + _detail * 0.15)
 
 func _plan_trees(area: Rect2) -> Array:
-	var by_species: Array = [[], [], [], [], []]
+	var by_species: Array = []
+	for i in CANOPY.SPECIES.size():
+		by_species.append([])
 	for tree in _trees_in(area):
-		by_species[tree[1]].append(tree[0])
+		var species: int = tree[1]
+		var base: Vector3 = tree[0].origin
+		var point := Vector2(base.x,base.z)
+		# Open-grown hardwoods share the field edge with old maples.
+		if species==4 and hash(point)%100<46:
+			species = 3
+		by_species[species].append(tree[0])
 	return _planned(by_species, area)
 
 func _dress_far_tree(mmi: MultiMeshInstance3D, species: int) -> void:
@@ -1047,7 +1081,7 @@ func _dress_far_tree(mmi: MultiMeshInstance3D, species: int) -> void:
 
 func _dress_full_tree(mmi: MultiMeshInstance3D, species: int) -> void:
 	mmi.multimesh.mesh = _tree_kinds[species][0]
-	mmi.lod_bias = .77 if _detail>=2 else .55
+	mmi.lod_bias = 1.42 if _detail>=2 else 1.02
 
 ## Brings every kind of vegetation around `at` up to date; true once it all is.
 func _stream_plants(at: Vector3, wait := false) -> bool:
@@ -1059,119 +1093,39 @@ func _stream_plants(at: Vector3, wait := false) -> bool:
 
 func _plan_grass(area: Rect2, distant := false) -> Array:
 	var groups := []
-	for i in WOODLOT.BED.size():
+	for i in RECOVERY.BRUSH+1:
 		groups.append([])
-	if not distant:
+	if distant:
+		RECOVERY.edge_brush(self,area,groups)
+	else:
+		# Authored regrowth codes survive changes to the mesh table.
+		const SLOTS := [RECOVERY.FIRST,0,RECOVERY.BRUSH,6,7,RECOVERY.SCREE,RECOVERY.BRUSH]
 		for plant in _regrowth.get(Vector2i(area.position/GRASS_TILE),[]):
 			if not plot_at(plant[0],true):
-				groups[plant[1]].append(plant[2])
+				groups[SLOTS[plant[1]]].append(plant[2])
 	_scatter(area, GRASS_CELL, 11, func(x: float, z: float, rng: RandomNumberGenerator):
 		var point := Vector2(x,z)
 		var f := feature_at(x,z)
 		if f.x > 0.54 or f.y > 0.515 or YARD.has_point(point) or plot_at(point,true):
 			return
-		var patch := _noise.get_noise_2d(x,z)
-		var bank := smoothstep(0.12,0.39,f.y)
-		patch += bank*0.13
-		var pick := rng.randf()
-		if pick > (0.69+patch*0.58)*(0.52+_detail*0.24):
-			return
-		if f.x > 0.39:
-			var road := _roads.nearest(x,z)
-			if not road.is_empty() and road.dist < road.half+0.13:
-				return
-		var slope := slope_at(x,z)
-		var y := height_at(x,z)
-		var forest := _forest(slope,y)
-		# Regrowth runs in patches along damp openings. Keep the existing
-		# log, stone and shrub seeds, and preserve the mown floor of the valley.
-		if not distant and slope < .49 and f.x < .42 and f.y < .465 and pick > .19:
-			var edge := smoothstep(.16,.36,f.x)
-			var refuge := maxf(bank,maxf(forest,edge))
-			var nest := _noise.get_noise_2d(x*.31+94.,z*.31-132.) + patch*.58
-			if refuge > .26 and nest > -.08 and not _cleared(x,z):
-				var rate := smoothstep(-.08,.34,nest)*refuge*(.18+.076*_detail)
-				if pick < .19+rate:
-					var type := BRAMBLE if pick < .19+rate*.38 else (10 if bank>.25 else 1)
-					var scale_leaf := .74 + .59*absf(patch) + .17*bank
-					var axis := Basis(Vector3.UP,TAU*pick*47.).scaled(Vector3.ONE*scale_leaf)
-					groups[type].append(Transform3D(axis,Vector3(x,y-.022,z)))
-					return
-		var kind := 0
-		var size := rng.randf_range(0.57,1.36)
-		if slope > 0.88 and pick > 0.12:
-			return
-		if pick < 0.021+bank*0.074 or slope > 0.88:
-			kind = [5,13,14][rng.randi_range(0,2)]
-			size *= rng.randf_range(.033,.124) * (1.72 if slope>.55 else 1.)
-		elif pick < 0.032 and forest > 0.6 and slope < 0.34:
-			kind = 3 if pick < 0.026 else 4
-			size *= .58
-		elif pick < 0.058 and forest > 0.6 and patch > 0 and not _cleared(x,z):
-			kind = 6
-			size *= 1.24
-		elif forest>.37 and pick<.094 and bank<.3:
-			kind = 11 if pick<.071 else 12
-		elif pick < 0.15+0.07*bank and patch > 0.015 and (forest > 0.35 or bank>0.35):
-			kind = 2 if patch>.193 else 17
-			size *= .59+.35*bank
-		elif pick < 0.22 and (forest > 0.4 or f.y > 0.32) and patch > -0.18:
-			kind = 1 if patch>.12 else 10
-		elif slope > 0.77 or pick > 0.66+patch*0.55-forest*0.24:
-			return
-		if distant and kind != 0:
-			return
-		if kind in [2,3,4,6] and (f.x > 0.39 or _cleared(x,z)):
-			return
-		var basis := Basis(Vector3.UP,rng.randf()*TAU)
-		if kind == 4:
-			var axis := basis.x
-			axis.y = (height_at(x+axis.x,z+axis.z)-height_at(x-axis.x,z-axis.z))*0.5
-			basis = Basis(axis.normalized(),basis.z.cross(axis).normalized(),basis.z)
-		# A coarse understory layer follows moisture and rock exposure.
-		# Individual crowns remain clear of trail and road reservations.
-		if not distant and f.x<.44 and slope<.72 and not _cleared(x,z):
-			var density := maxf(forest,bank)
-			var border := smoothstep(.12,.39,f.x)
-			var shelter := _noise.get_noise_2d(x*.53,z*.53)
-			if maxf(density,border)>.36 and shelter+patch*.41>-.25:
-				if pick<.31 and kind!=4:
-					kind = 19 if bank>.33 or shelter>.12 else 1
-					size = rng.randf_range(1.18,2.27)
-				elif pick>.43 and shelter>.05:
-					kind = 20 if bank<.32 else 17
-					size = rng.randf_range(.69,1.47)
-		var height := size
-		if kind == 0:
-			var swale := _noise.get_noise_2d(x*.24,z*.24)
-			height *= clampf(.96+patch+swale*.74-forest*.33+.24*bank,.49,1.43)
-			size *= 1.51+.31*swale
-			if not distant:
-				if forest>.53 and pick>.43:
-					kind = 16
-					height *= 1.84
-				elif forest<.54 and bank<.24 and slope<.39 and pick>.14 and f.x<.39:
-					kind = 21 if pick<.45 else 22
-					size *= .83
-					height *= .87+swale*.32
-				elif pick<.33+swale*.18:
-					kind = 9 if patch+bank>.09 else 15
-					height *= 1.37
-					size *= 1.21
-				else:
-					kind = 8 if swale>-.05 else 18
-					size *= .84
-					height *= 1.13
-		basis = basis.scaled(Vector3(size,height,size))
-		groups[kind].append(Transform3D(basis,Vector3(x,y-(.074 if kind==4 else .016),z))), 3 if distant else 1)
+		RECOVERY.plant(self,groups,point,f,rng,distant), 3 if distant else 1)
 	return _planned(groups, area)
 
-func _dress_far_grass(mmi: MultiMeshInstance3D, _kind: int) -> void:
+func _dress_far_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
+	if kind==RECOVERY.BRUSH:
+		mmi.multimesh.mesh = _plants.meshes.edge_brush
+		return
+	assert(kind==RECOVERY.FAR)
 	mmi.multimesh.mesh = _far_tuft
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _dress_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
+	if kind==RECOVERY.BRUSH:
+		mmi.multimesh.mesh = _plants.meshes.edge_brush
+		return
 	mmi.multimesh.mesh = _plants.ground[kind]
-	mmi.lod_bias = 1.52 if kind in [0,8,9,15,18,21,22] else .96
-	if kind in [0,1,5,7,8,9,10,11,12,13,14,15,16,18,19,21,22] or _detail < 2:
+	if kind>=RECOVERY.FIRST and kind<RECOVERY.FLOWER:
+		RECOVERY.dress_close(mmi,_plants,kind,GRASS_TILE)
+	mmi.lod_bias = .96
+	if (kind>=3 and kind not in [6,7]) or _detail<2:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

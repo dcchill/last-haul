@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woodlands · Checkpoint A | Last Haul</title>
+<style>
+  :root { color-scheme:dark; --paper:#f3f3e9; --line:#3a413d; --mark:#e7b46e; --mute:#b5bcb4; }
+  * { box-sizing:border-box }
+  body { background:#141816; color:var(--paper); margin:auto; padding:18px 3vw;
+    max-width:min(2000px,calc(165vh + 3vw)); font:15px/1.42 system-ui,sans-serif }
+  header,footer,section,nav { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+  header { padding-bottom:12px }
+  strong,small,nav span { font:600 12px/1.4 ui-monospace,monospace; letter-spacing:.1em; color:var(--mark); text-transform:uppercase }
+  small { color:var(--mute); font-weight:400 }
+  h1 { margin:0; line-height:1.1; font-size:clamp(22px,2vw,32px); letter-spacing:-.03em; font-weight:550 }
+  a,button { color:inherit; font:inherit; text-underline-offset:.24em }
+  nav { display:grid; grid-template-columns:repeat(6,1fr); gap:0; margin:0 0 14px }
+  nav a { padding:11px 2px; border-block:1px solid var(--line); text-decoration:none; color:var(--mute) }
+  nav span { color:#929f94; margin-right:.7em }
+  a:hover,button:hover,nav a[aria-current] span { color:var(--mark) }
+  nav a[aria-current] { border-bottom-color:var(--mark); color:var(--paper) }
+  section { margin-bottom:12px }
+  button { background:none; border:1px solid var(--line); border-radius:4px; padding:6px 15px; cursor:pointer }
+  button[aria-pressed=true] { background:var(--paper); color:#111713 }
+  figure { margin:0; position:relative; aspect-ratio:16/9; background:#090c0b; overflow:hidden; --split:0% }
+  img,input { width:100%; height:100%; position:absolute; inset:0; display:block }
+  #before { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  input { margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y }
+  figure:focus-within { outline:3px solid var(--mark) }
+  #handle { position:absolute; background:white; width:2px; top:0; bottom:0; left:var(--split); box-shadow:0 0 5px #000 }
+  #handle::after { content:"◀  ▶"; white-space:pre; position:absolute; top:50%; left:1px; transform:translate(-50%,-50%);
+    font-size:11px; padding:13px 8px; border-radius:50%; background:#141816e6; border:1px solid white }
+  [hidden] { display:none }
+  footer { padding:12px 0; color:var(--mute); font-size:14px }
+  p { margin:0; flex:1 1 55% }
+  footer div { display:flex; gap:16px }
+  @media(max-width:800px) { nav {grid-template-columns:repeat(3,1fr)} nav a {font-size:13px}
+    body {padding:14px 2.5vw} header {gap:4px} small {font-size:10px} button {padding:7px 12px} }
+</style>
+<header><strong>Last Haul　 /　 Woodlands　 /　 A</strong>
+<small>Godot 4.7.2　·　Ultra　·　1920 × 1080　·　10:15 clear</small></header>
+<nav aria-label="Matched cameras">
+  <a href="#road_07"><span>01</span>Road</a>
+  <a href="#plain"><span>02</span>Meadow</a>
+  <a href="#lookout"><span>03</span>Lookout</a>
+  <a href="#farmhouse_tractor"><span>04</span>Tractor</a>
+  <a href="#cove_diner_inside"><span>05</span>Diner</a>
+  <a href="#cove_diner_table"><span>06</span>Booth</a>
+</nav>
+<section>
+  <h1 aria-live="polite">Wooded road</h1>
+  <div role="group" aria-label="Comparison mode">
+    <button data-value="100">Before</button>
+    <button data-value="50">Split</button>
+    <button data-value="0" aria-pressed="true">After</button>
+  </div>
+</section>
+<figure>
+  <img id="after" alt="Checkpoint A" src="after/road_07.jpg">
+  <img id="before" alt="Phase 2" src="before/road_07.webp">
+  <div id="handle" hidden></div>
+  <input type="range" min="0" max="100" value="0" aria-label="Reveal original on the left" title="Drag to compare the original on the left with the revision on the right">
+</figure>
+<footer>
+  <p id="note"></p>
+  <div><a id="old" href="before/road_07.webp">Original WebP</a><a id="new" href="after/road_07.jpg">Full-size JPEG</a></div>
+</footer>
+<footer>
+  <p>Drag across the image to compare. The original is on the left. Keys 1–6 switch views.</p>
+  <div><a href="README.md">Source ledger</a><a href="frames.json">Measurements</a></div>
+</footer>
+<script>
+const stations = {
+  road_07: ["Wooded road", "Road 07 · Gravel, shoulder wear, fern beds and the transition between shaded and open canopy."],
+  plain: ["Open meadow", "Field edge · Compare the individual stems near the camera and the trunks along the far opening."],
+  lookout: ["Ridge Lookout", "Summit trail · Fractured ledges, ground contact and the clear walking line between the banks."],
+  farmhouse_tractor: ["Farmhouse tractor", "Farmyard · Static tractor with exposed engine, separate wheel assemblies and compressed grass."],
+  cove_diner_inside: ["Cove Diner", "Dining room · Service counter, tiled aisle, loose tables, window booths and local task lighting."],
+  cove_diner_table: ["Window booth", "Last check · Cushion seams, contact wear, laminate edging, coffee ring and used place setting."]
+}
+const find = s => document.querySelector(s)
+const views = [...document.querySelectorAll("nav a")]
+const buttons = [...document.querySelectorAll("button")]
+const slider = find("input")
+function reveal(amount) {
+  slider.value = amount
+  find("figure").style.setProperty("--split",amount+"%")
+  const split = amount>0 && amount<100
+  find("#handle").hidden = !split
+  buttons.forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.value)===(split?50:amount)))
+  slider.setAttribute("aria-valuetext",amount+" percent original, "+(100-amount)+" percent revised")
+}
+function visit() {
+  const id = Object.hasOwn(stations,location.hash.slice(1)) ? location.hash.slice(1) : "road_07"
+  for(const a of views) {
+    if (a.hash==="#"+id) a.setAttribute("aria-current","page")
+    else a.removeAttribute("aria-current")
+  }
+  const [title, text] = stations[id]
+  find("h1").textContent = title
+  find("#note").textContent = text
+  find("#before").src = find("#old").href = "before/"+id+".webp"
+  find("#after").src = find("#new").href = "after/"+id+".jpg"
+  find("#before").alt = title+" in the rejected Phase 2 build"
+  find("#after").alt = title+" in the proposed revision"
+}
+slider.oninput = () => reveal(slider.valueAsNumber)
+buttons.forEach(b=>b.onclick=()=>reveal(Number(b.dataset.value)))
+window.onhashchange=visit
+window.onkeydown=e=>{
+  if(e.ctrlKey || e.altKey || e.metaKey) return
+  if(/^[1-6]$/.test(e.key)) location.hash=views[Number(e.key)-1].hash
+}
+visit()
+reveal(0)
+</script>
+</html>

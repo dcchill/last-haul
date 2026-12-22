@@ -3,6 +3,18 @@ extends RefCounted
 ## exist. New positions use the same local metre frame as each building.
 const ROUTE := ["forest","understory","stand","road","verge","valley","glade","gap","slope","ford","water","creek","height","bank","pasture","turn","shoulder","quarry","trace","grade","grove","track","plain","general_store_approach"]
 const EXTRA := {
+	# Offset by four metres for trunk or brush obstructions. Keep every
+	# original sector camera and its obstruction in the comparison.
+	"a7_path":[2001.,-2643.,1.63,2014.,-2648.],
+	"a3_path":[-1999.,-2643.,1.63,-1986.,-2648.],
+	"c3_path":[-1999.,-643.,1.63,-1986.,-648.],
+	"b7_path":[2001.,-1643.,1.63,2014.,-1648.],
+	"e2_path":[-2999.,1357.,1.63,-2986.,1352.],
+	"ridge_detail":[1632.47,-2608.2,1.62,1631.05,-2607.84,.35],
+	"pasture_detail":[-265.,-107.,1.62,-265.62,-108.31,.19],
+	"gravel_edge":[-401.56,-1877.29,1.62,-401.7,-1874.25,.18],
+	"pasture_trunk":[-230.15,-129.86,1.62,-228.477,-130.953,1.42],
+	"farm_hood":[-337.1,-269.22,1.57,-335.9,-270.52,1.18],
 	"lookout":[1634.,-2609.,1.63,1617.,-2566.],
 	"headwaters":[2351.,2219.,1.63,2346.,2224.],
 	"cedar":[-2905.,-2069.,1.62,-2902.,-2064.],
@@ -115,6 +127,7 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 				"eidolon_bunker":
 					views.erase("side")
 					views.erase("rear")
+					views.return_west = [Vector3(-12.,1.68,16.4),Vector3(-8.1,2.12,9.72)]
 					views.berm = [Vector3(4.34,6.094,-1.613),Vector3(-3.12,5.,-4.72)]
 					views.bank = [Vector3(19.,2.451,10.83),Vector3(4.1,2.785,2.45)]
 					views.bank_rear = [Vector3(-3.47,site.land(-3.47,-24.42)+1.64,-24.42),Vector3(0.,4.71,-7.28)]
@@ -135,6 +148,7 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 					views.erase("detail")
 					views.infeed = [Vector3(2.73,1.61,8.81),Vector3(-.92,1.,5.84)]
 				"hay_barn":
+					views.gear = [Vector3(.83,1.58,4.89),Vector3(2.728,.767,3.537)]
 					views.manger = [Vector3(-2.,1.63,4.14),Vector3(-4.5,1.7,-1.8)]
 			if key in ["farmhouse","hay_barn","henhouse","orchard_house","meadow_cabin","tenant_house","mill_house","roadside_garage","orchard_cottage","parsonage","hill_cottage","joinery","potter_house","riverside_house","tenant_cottage","boarding_house"]:
 				views.drive = [Vector3(1.2,1.66,d+14.21),Vector3(0,1.19,d+1.61)]

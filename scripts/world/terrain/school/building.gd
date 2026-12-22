@@ -11,7 +11,7 @@ func finish(key: String) -> Material:
 			"plaster":["lime","ded8bc",0.63], "dado":["lime","819b93",0.67],
 			"porcelain":["enamel","f6efe2",0.95], "trim":["slate","394849",0.71],
 			"masonry":["brick","eed4be",0.84], "line":["lime","fff3ce",0.8],
-			"court":["board","e0ab71",0.31], "asphalt":["drive","dad7d1",.333],
+			"court":["board","e0ab71",0.31], "asphalt":["drive","dad7d1",.5],
 			"vct":["stone","e2d9bd",0.47],"acoustic":["lime","e5dfce",0.67],
 		}[key.get_file()]
 		var mat: StandardMaterial3D = super.finish(spec[0]).duplicate()

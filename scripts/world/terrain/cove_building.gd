@@ -1,22 +1,23 @@
 extends Node3D
 ## One local frame per lot. The finished floor is y=0, w and d are half extents.
+const GRANGE := preload("res://scripts/world/terrain/cove_grange.gd")
 const BOUNDS = preload("res://scripts/world/terrain/cove_bounds.gd")
 const FRONTAGE := preload("res://scripts/world/terrain/cove_frontage.gd")
 const Boards := preload("res://scripts/world/regional/boards.gd")
 const LOTS := preload("res://scripts/world/terrain/cove_lots.gd")
 const COMMERCE := preload("res://scripts/world/terrain/cove_commerce.gd")
 const SCANS := {
-	"drive":["asphalt_02",3.,"dfdad4"],
-	"earth":["forest_ground_06",2.94,"ccb796"],"grit":["gravel_road",3.45,"dbe5ff"],
+	"drive":["worn_asphalt",2.,"dfdad4"],
+	"earth":["forest_ground_05",2.,"ccb796"],"grit":["stony_dirt_path",2.17,"dbe5ff"],
 	"basalt":["cracked_concrete_02",2.23,"b6b8ae"],
 	"brick":["brick_wall_001",1.19,"fff6ea"],"umber":["brick_wall_001",1.19,"dfc4ad"],
 	"wash":["painted_worn_brick",1.47,"fbf7ea"],"floor_oak":["wood_floor_worn",1.62,"c0d8f2"],
 	"stone":["cracked_concrete_02",2.23,"f4efe1"],"paving":["cracked_concrete_02",2.23,"d7d2c6"]}
 const PALETTE := {
-	"wash":["brick","ffffff"],"paving":["concrete","ffffff"],
+	"thresh":["concrete","ffffff"],"wash":["brick","ffffff"],"paving":["concrete","ffffff"],
 	"lap_cream":["wood","a0927a"],"lap_red":["wood","8e3f2b"],
 	"lap_sage":["wood","617665"],"lap_aged":["wood","705848"],
-	"floor_oak":["wood","805f44"],
+	"floor_oak":["wood","805f44"],"marble_tile":["wood","ffffff"],
 	"farm_sage":["metal_painted","779073"],"farm_iron":["steel","514f49"],
 	"farm_rust":["rust","ae7958"],"farm_rubber":["rubber","3d3b36"],
 	"farm_tin":["stainless","99958b"],"farm_dust":["plastic","e6cea3"],
@@ -93,7 +94,10 @@ func construct(ground: DemTerrain, site: Array, finishes: Dictionary) -> void:
 		_ruins()
 	else:
 		box("stone",0,-1.07,0,w*2,1.9,d*2,true)
-		var deck := "oak" if published_cabin() else "basalt" if barn else "floor_oak"
+		var deck := "oak" if published_cabin() else "thresh" if barn else "floor_oak"
+		if title=="Cove Diner":
+			# The composition tile is glued to the existing timber deck.
+			deck = "marble_tile"
 		box(deck if opened else "stone",0,-0.06,0,w*2,0.12,d*2,true)
 		if town and title != "Chapel":
 			_shop()
@@ -108,7 +112,7 @@ func construct(ground: DemTerrain, site: Array, finishes: Dictionary) -> void:
 	if town:
 		_street()
 	if barn:
-		_barn_front()
+		GRANGE.new(self).hay_door()
 	if home:
 		_farm()
 	flush()
@@ -188,7 +192,12 @@ func _regrow() -> void:
 			var sapling := ruin and i==1
 			if has_meta("peds_vegetation"):
 				get_meta("peds_vegetation").append(Vector3(x,land(x,z),z))
-			terrain.add_regrowth(Vector2(p.x,p.z),6 if sapling else (1 if i%3 else 2),
+			var kind := 6 if sapling else (1 if i%3 else 2)
+			# A mature shrub spans more than the two metre alley and sends
+			# branches through the booth wall. Keep low ferns at those roots.
+			if title=="Cove Diner" and x>w and absf(z)<d:
+				kind = 1
+			terrain.add_regrowth(Vector2(p.x,p.z),kind,
 				0.48 if sapling else growth.randf_range(0.52,1.27),growth.randf()*TAU)
 
 func land(x: float,z: float) -> float:
@@ -204,9 +213,32 @@ func has_wash_station() -> bool:
 	return title in ["Ridge Cabin","Hollow Cabin","Potter House","Orchard Cottage","Meadow Cabin"]
 
 func finish(key: String) -> Material:
+	if key=="thresh" and key not in materials:
+		const CAST := "res://assets/terrain/cove/market/cracked_concrete_02"
+		var floor_mat := ShaderMaterial.new()
+		floor_mat.shader = preload("res://shaders/cove_thresh.gdshader")
+		floor_mat.set_shader_parameter("slab",load(CAST+"_diffuse.jpg"))
+		floor_mat.set_shader_parameter("fracture",load(CAST+"_nor_gl.jpg"))
+		floor_mat.set_shader_parameter("arm",load(CAST+"_arm.jpg"))
+		floor_mat.set_shader_parameter("chaff",load("res://assets/terrain/cove/hay_albedo.png"))
+		floor_mat.set_shader_parameter("stem",load("res://assets/terrain/cove/hay_normal.png"))
+		floor_mat.set_shader_parameter("dust",load("res://assets/materials/shared/wear_mask.jpg"))
+		materials[key] = floor_mat
+	if key.begins_with("batten_") and key not in materials:
+		materials[key] = Boards.make(Boards.BATTEN,PALETTE[key.replace("batten_","lap_")][1],"745237",true)
+	if key=="marble_tile" and not materials.has(key):
+		var tile := ShaderMaterial.new()
+		tile.resource_name = key
+		tile.shader = preload("res://shaders/cove_diner_floor.gdshader")
+		const SHEET := "res://assets/terrain/cove/lunch/"
+		tile.set_shader_parameter("tile",load(SHEET+"marble_tile.jpg"))
+		tile.set_shader_parameter("relief",load(SHEET+"marble_tile_nor_gl.jpg"))
+		tile.set_shader_parameter("arm",load(SHEET+"marble_tile_arm.jpg"))
+		tile.set_shader_parameter("use_marks",load(SHEET+"service_lane.png"))
+		materials[key] = tile
 	if key in SCANS and not materials.has(key):
 		var scan: Array = SCANS[key]
-		var folder := "woodlot" if key in ["earth","grit"] else "market"
+		var folder := "woodlot/recovery" if key in ["drive","earth","grit"] else "market"
 		var path: String = "res://assets/terrain/cove/"+folder+"/"+scan[0]
 		var mat := StandardMaterial3D.new()
 		mat.resource_name = scan[0]
@@ -394,11 +426,11 @@ func lettering(words: String,y: float,z: float,width: float,x := 0.0) -> void:
 	add_child(label)
 
 # Static copies only. Use the authored mesh bounds for contact and simple collision.
-func planting(id: String,x: float,y: float,z: float,turn: float,scale_by: float) -> void:
+func planting(id: String,x: float,y: float,z: float,turn: float,scale_by: float,up := Vector3.UP) -> void:
 	var mesh := terrain.local_plant(id)
 	if not prop_batches.has(mesh):
 		prop_batches[mesh] = []
-	var basis := Basis(Vector3.UP,turn).scaled(Vector3.ONE*scale_by)
+	var basis := Basis(Quaternion(Vector3.UP,up))*Basis(Vector3.UP,turn).scaled(Vector3.ONE*scale_by)
 	prop_batches[mesh].append(Transform3D(basis,Vector3(x,y-.008,z)))
 
 func furniture(id: String,at: Vector3,size: float,angle: float) -> void:
@@ -423,8 +455,17 @@ func prop(id: String,x: float,y: float,z: float,turn := 0.0,block := true) -> vo
 	var bounds: AABB = BOUNDS.ENVELOPES[path]
 	var library = fittings("valley_props")
 	var parts: Array
-	if id=="diner_booth" or (id=="store_shelf" and title=="Pharmacy"):
-		parts = [fittings("main_street").fit("dispensary" if id=="store_shelf" else id,bounds)]
+	if id=="diner_booth":
+		# Native size within the old collision. Keep the laminate at 757 mm.
+		parts = [[fittings("lunch_room").meshes[id],Transform3D.IDENTITY]]
+	elif (home or has_wash_station()) and id in ["dining_table","coffee_table"]:
+		# Match the actual search supports at 764 mm and 440 mm.
+		var kind := "dining" if home or title in ["Ridge Cabin","Orchard Cottage"] else "breakfast"
+		if id=="coffee_table":
+			kind = "reading"
+		parts = [[fittings("homestead").meshes[kind],Transform3D.IDENTITY]]
+	elif id=="store_shelf" and title=="Pharmacy":
+		parts = [fittings("main_street").fit("dispensary",bounds)]
 	elif id in library.VEHICLES:
 		parts = [fittings("fleet").fit(id,bounds)]
 	else:
@@ -432,6 +473,8 @@ func prop(id: String,x: float,y: float,z: float,turn := 0.0,block := true) -> vo
 	var axes := Basis(Vector3.UP,turn)
 	var centre := Vector3(x,y+bounds.size.y/2,z)
 	var placement := Transform3D(axes,centre-axes*bounds.get_center())
+	if (home or has_wash_station()) and id in ["bed_single","bed_double"]:
+		fitting("homestead","single" if id=="bed_single" else "double",placement.origin,axes)
 	if opened and absf(x)<w and absf(z)<d and id in ["fridge","kitchen_counter","nightstand","dresser","wardrobe","store_shelf","crate","desk","coffee_table","dining_table"]:
 		storage_locations.append({"fixture":id,"xf":placement,"bounds":bounds,
 			"surface":id in ["coffee_table","dining_table"]})
@@ -448,24 +491,7 @@ func prop(id: String,x: float,y: float,z: float,turn := 0.0,block := true) -> vo
 func _shop() -> void:
 	COMMERCE.new(self).build()
 
-func _identity(trim: String) -> void:
-	if title in ["Barber","Hardware"]:
-		var count := int((w-0.65)*5)
-		var stripe := (w-0.65)*2/count
-		for i in count:
-			if title=="Hardware" and i in [3,4,6]:
-				continue
-			var tone := "cream" if i%3==0 else trim
-			var x := (i-(count-1)*0.5)*stripe
-			box(tone,x,2.56,d+0.78,stripe,0.045,1.61,false,Basis(Vector3.RIGHT,0.21))
-			box(tone,x,2.30,d+1.56,stripe,0.19,0.042)
-		for s in [-1,1]:
-			beam("iron",Vector3(s*(w-0.69),1.86,d),Vector3(s*(w-0.69),2.38,d+1.56),0.045,0.045)
-	if title=="Pharmacy":
-		box("green",w-0.5,3.8,d+0.84,0.15,1.45,1.45)
-		for s in [-1,1]:
-			box("cream",w-0.5+s*0.09,3.8,d+0.84,0.04,1,0.33)
-			box("cream",w-0.5+s*0.09,3.8,d+0.84,0.05,0.33,1)
+func _evacuation_notice() -> void:
 	if title in ["Sheriff","Post Office"]:
 		box("cream",0,1.48,d+0.195,0.88,0.52,0.025)
 		box("red",0,1.48,d+0.216,0.85,0.46,0.02)
@@ -568,36 +594,14 @@ func _country() -> void:
 	else:
 		front._wall(w,0,h,[[0.,0.,gap*2,lintel]])
 	if garage or barn:
-		box("iron",0,lintel+0.2,d+0.14,minf(9,w*2),0.14,0.18)
-		for s in [-1,1]:
-			var x: float = s*(3.12 if barn else 1.01)
-			box("red" if barn else "aged",x,lintel/2,d+0.13,2.02,lintel,0.14,true)
-			for end in [-1,1]:
-				box("cream",x+end*0.95,lintel/2,d+0.24,0.11,lintel,0.09)
-				beam("cream",Vector3(x-0.95,lintel/2+end*(lintel/2-0.12),d+0.3),Vector3(x+0.95,lintel/2-end*(lintel/2-0.12),d+0.3),0.12,0.07)
-				box("iron",x+end*0.75,lintel,d+0.26,0.1,0.52,0.064)
-			box("iron",x-s*0.8,1.14,d+0.34,0.047,0.32,0.09)
-			for t in [-1,1]:
-				box("iron",x-s*0.8,1.14+t*0.142,d+0.282,0.056,0.042,0.176)
-				box("iron",x+t*0.75,lintel+0.21,d+0.261,0.196,0.158,0.083)
-				box("zinc",x+t*0.75,lintel+0.21,d+0.309,0.056,0.052,0.028)
+		GRANGE.new(self).sliders(lintel)
 	elif not opened:
 		_board_door()
 	_roof(h,pitch,paint)
 	if garage or barn or chapel:
 		FRONTAGE.new(self).outbuilding(garage)
 	if chapel:
-		box("cream",0,7.13,d-1.26,2.42,4.18,2.42)
-		box("tar",0,8.21,d,1.33,1.4,0.12)
-		for i in 7:
-			box("sage",0,7.6+i*0.19,d+0.08,1.34,0.08,0.14)
-		var spire := CylinderMesh.new()
-		spire.radial_segments = 4
-		spire.bottom_radius = 2
-		spire.top_radius = 0.04
-		emit("tin",spire,Vector3(0,11,d-1.26),Vector3(1,1.86,1),Basis(Vector3.UP,PI/4))
-		box("cream",0,13.2,d-1.26,0.12,1.36,0.12)
-		box("cream",0,13.41,d-1.26,0.82,0.12,0.12)
+		GRANGE.new(self).belfry()
 
 func _roof(h: float,pitch: float,paint: String) -> void:
 	var ridge := h+w*pitch
@@ -687,12 +691,12 @@ func _inside() -> void:
 		FRONTAGE.new(self).counter()
 		COMMERCE.new(self).fixtures()
 		fitting("main_street","coffee",Vector3(-1.94,1.045,.34))
-		prop("+papers_caught_against_obstacles",0.6,0.01,2,0,false)
 		if title=="Cove Diner":
 			prop("+coffee_maker",-2.22,1.045,-2.01,PI/2,false)
 			prop("stove",-4.57,0,-2,PI/2)
 			prop("fridge",-4.57,0,-3.37,PI/2)
 		else:
+			prop("+papers_caught_against_obstacles",0.6,0.01,2,0,false)
 			for x in [-2.8,2.8]:
 				prop("med_cabinet",x,0,-d+0.78)
 			prop("crate",2.4,0,2.7,0.14)
@@ -709,30 +713,14 @@ func _inside() -> void:
 	if barn:
 		for z in [-5.,1.,6.]:
 			spill(Vector3(0,3.52,z),1.01,8.22)
-		_barn_details()
-		for j in 5:
-			var z := -8+j*4
-			box("aged",0,5.73,z,w*2,0.3,0.23)
-			for s in [-1,1]:
-				box("oak",s*3.23,2.86,z,0.24,5.72,0.24,true)
-				box("iron",s*3.23,0.134,z,0.272,0.268,0.273)
-				box("iron",s*3.23,4.236,z,0.283,0.174,0.277)
-				beam("oak",Vector3(s*3.23,4.2,z),Vector3(s*1.76,5.63,z),0.19,0.17)
-				beam("aged",Vector3(s*w,5.72,z),Vector3(0,9.64,z),0.2,0.19)
-				for k in 4:
-					box("aged",s*5.27,0.29+k*0.29,z,4.04,0.19,0.11)
-				solid("wood",Vector3(s*5.27,0.71,z),Vector3(4.04,1.42,0.11))
-		box("oak",-5.24,3,0,4.13,0.24,d*2-0.4,true)
-		for j in 14:
-			var bale := -rng.randf_range(4,6.4)
-			_bale(Vector3(bale,3.471,-8+j*1.19),true,j)
-		for s in [-1,1]:
-			box("oak",-3.02,1.79,5+s*0.29,0.086,3.58,0.09)
-		for j in 12:
-			box("aged",-3.02,0.2+j*0.29,5,0.08,0.06,0.59)
-		prop("+fertilizer_sacks",4.5,0,6)
-		prop("barrel",-4.4,0,6)
-		prop("crate",2.1,0,-7)
+		for side in [-1.,1.]:
+			for depth in [-4.,4.]:
+				spill(Vector3(4.57*side,2.27,depth),.63,5.63)
+		_pendant(0,5.69,4,2.04)
+		_pendant(0,5.69,-4,2.04)
+		var stable := GRANGE.new(self)
+		stable.stalls()
+		stable.feed()
 		return
 	if home:
 		fitting("main_street","entry_mat",Vector3(.05,.001,d-.837))
@@ -744,7 +732,7 @@ func _inside() -> void:
 		_upper_floor()
 		_pendant(-2.54,2.82,-1.96,0.71)
 		_pendant(1.6,5.86,2.8,0.54)
-		_panel(-3.32,1.56,0.089,1.43,0.84)
+		fitting("homestead","landscape",Vector3(-4.12,1.56,.076))
 		prop("+child_backpack",1.3,3,-1,0.75,false)
 		prop("kitchen_counter",-2.7,0,-d+0.74)
 		prop("fridge",-0.56,0,-d+0.79)
@@ -814,6 +802,7 @@ func _upper_floor() -> void:
 
 func _ruins() -> void:
 	var charred := title.begins_with("Burned")
+	preload("res://scripts/world/terrain/cove_residence.gd").remains(self,charred)
 	var timber := "tar" if charred else "aged"
 	box("umber",-w+1,1.51,-d+1,1.02,4.63,0.95,true)
 	# Bonded hearth, projecting lintel, flue and exposed courses at the break.
@@ -852,7 +841,7 @@ func _weather() -> void:
 			var x: float = s*(w+.29)
 			var spread := rng.randf_range(.29,.72)
 			if not town and i%2:
-				planting("fern2" if i%3 else "rough0",x,land(x,z),z,i*2.41,spread)
+				planting("fern2" if i%3 else "tuft1",x,land(x,z),z,i*2.41,spread)
 		var x: float = s*(w+0.32)
 		planting("nettle0",x,land(x,d-0.36),d-0.36,s*0.76,0.59)
 		for j in (6 if town else 0):
@@ -871,7 +860,22 @@ func _street() -> void:
 		box("paving",x,y-0.079,d+walk/2,width-0.018,0.29,walk,true)
 		box("stone",x,y-0.051,d+walk+0.09,width-0.012,0.26,0.17,true)
 	terrain.reserve_plot(Rect2(Vector2(position.x+basis.z.x*(d+walk/2)-walk/2,position.z-w),Vector2(walk+0.18,2*w)))
-	planting("grass0",w-0.33,land(w-0.33,d+1)+0.065,d+1,0,0.66)
+	# Grass survives in fractured curb joints, around the poles and at the
+	# two ends of each slab run. Keep entries and the parking strip clear.
+	var weeds := RandomNumberGenerator.new()
+	weeds.seed = title.hash()+137
+	for side in [-1.,1.]:
+		for i in 29:
+			var x: float = side*(w-weeds.randf_range(.18,minf(w*.63,2.94)))
+			var z := d+2.45+weeds.randf_range(.01,.43)
+			if i<5:
+				x = side*(w-.009)
+				z = d+weeds.randf_range(.17,2.14)
+			var stature := weeds.randf_range(.32,1.19)
+			var id := "tuft"+str(i%3)
+			if i%9==5:
+				id = "nettle1"
+			planting(id,x,land(x,z)+(.063 if i<5 else 0.),z,i*2.39,stature)
 	if title in ["General Store","Cove Diner","Mountain Hotel"]:
 		var x := w-0.56
 		var z := d+2.76
@@ -896,11 +900,6 @@ func _street() -> void:
 					last = p
 	if title in ["Hardware","Barber"]:
 		prop("pickup_truck",0,land(0,d+3.57),d+3.57,0.055)
-	if title=="Chapel":
-		for j in 6:
-			var x := 6.67+(j%2)*2.02
-			var z := -4.0+floorf(j/2.0)*3
-			box("stone",x,land(x,z)+0.36,z,0.63,0.92,0.17,true,Basis(Vector3.BACK,j*0.037))
 	if title in ["Post Office","Pharmacy"]:
 		prop("+torn_refuse_sack",-w+1.72,land(-w+1.72,-d-0.73),-d-0.73,0,false)
 		prop("barrel",-w+.79,land(-w+.79,-d-0.57),-d-0.57)
@@ -918,21 +917,32 @@ func _farm() -> void:
 		earth.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for k in 52:
 			var x := -55.44+k*.257
-			var height := (.138+.033*sin(k*.57+j*11.))*smoothstep(0.,2.,minf(k,51-k))
+			var broken := .5+.5*sin(j*6.91+k*.49+sin(k*.26)*1.59)
+			var height := (.096+.094*broken)*smoothstep(0.,3.4+2.*sin(j),minf(k,51-k))
 			var line := z+.09*sin(j*71.+k*.181)
 			for i in 7:
-				var q := line+(i-3)*.156
+				var q := line+(i-3)*(.155+broken*.048)+.035*sin(i*3.1+k*.92)
 				earth.set_uv(Vector2(x,q))
-				earth.add_vertex(Vector3(x,land(x,q)+height*sin(i*PI/6)-.034,q))
+				earth.add_vertex(Vector3(x,land(x,q)+height*sin(i*PI/6)+sin(k*7.12+i*1.14)*.019-.029,q))
 				if i<6 and k<51:
 					for v in [0,7,1,1,7,8]:
 						earth.add_index(k*7+i+v)
-			if k%3==0 and j not in [2,6,7] and k>1 and k<49:
-				planting("nettle2" if j%2 else "nettle0",x,land(x,line)+height-.049,line,j*2.23+k,.61+.25*sin(k+j))
+			if k<2 or k>=50:
+				continue
+			if k%2==0 and j not in [2,6,7] and broken>.18:
+				var strength := .77+.75*broken
+				planting("nettle2" if j%2 else "nettle0",x,land(x,line)+height-.047,line,j*2.23+k,strength)
+				planting("tuft1",x+.08,land(x,line)+height-.055,line+.116,k*1.3,.79)
+			elif broken>.64:
+				planting("tuft0",x,land(x,line)+height-.048,line,k,.71)
+			for i in 2 if broken>.28 else 1:
+				var edge := line+(.61+.29*absf(sin(k*7.76+j)))*(1 if i else -1)
+				planting("scree" if k%3 else "tuft0",x,land(x,edge)-.004,edge,k*1.52,.038+.056*broken if k%3 else .62)
 		earth.generate_normals()
 		earth.generate_tangents()
 		emit("earth",earth.commit(),Vector3.ZERO,Vector3.ONE,Basis.IDENTITY)
-	var field := transform*Vector3(-48.75,0,10)
+	var field := transform*Vector3(-48.75,0,9.9)
+	terrain.mark_garden(field)
 	terrain.reserve_plot(Rect2(field.x-10.1,field.z-7.19,20.2,14.38))
 	for i in 2:
 		var z := -25.5 if i==0 else 21.0
@@ -955,6 +965,7 @@ func _farm() -> void:
 	prop("+fertilizer_sacks_split",-11,land(-11,1),1,0,false)
 
 func _tractor(x: float,z: float) -> void:
+	terrain.mark_tractor(transform*Vector3(x,0,z))
 	var y := land(x,z)
 	fitting("fleet","tractor",Vector3(x,y+.017,z))
 	solid("metal",Vector3(x,y+0.85,z),Vector3(2.25,1.7,3.49))
@@ -978,19 +989,40 @@ func _pendant(x: float,ceiling: float,z: float,drop: float,task := false) -> voi
 	tube("rubber",Vector3(x,y+.089,z),Vector3(x,ceiling,z),.011)
 	tube("iron",Vector3(x,ceiling-.045,z),Vector3(x,ceiling,z),.073)
 	fitting("main_street","pendant",Vector3(x,y,z))
-	var light := OmniLight3D.new()
+	var light: Light3D
+	var booth := title=="Cove Diner" and x>0.
+	if booth:
+		# The enamel reflector casts down onto the table. A single cone
+		# keeps the floor contact without drawing the entire room six times.
+		var down := SpotLight3D.new()
+		down.rotation.x = -PI/2
+		down.spot_angle = 73.
+		down.spot_angle_attenuation = .41
+		down.spot_range = 3.12
+		down.spot_attenuation = .86
+		light = down
+	else:
+		var globe := OmniLight3D.new()
+		globe.omni_range = 3.12 if task else (5.4 if barn else 4.48)
+		if not town:
+			globe.omni_attenuation = .76
+		light = globe
 	light.position = Vector3(x,y-0.24,z)
-	light.omni_range = 3.12 if task else (5.4 if barn else 4.48)
 	light.light_energy = 1.18 if task else (2.45 if barn else 1.72)
 	light.light_color = Color("ffe4ba")
-	light.shadow_enabled = not task
+	light.shadow_enabled = not task or booth
+	if title=="Cove Diner":
+		light.light_size = .087
+		light.light_specular = .42
+		light.shadow_bias = .019
+		light.shadow_normal_bias = .29
+		light.shadow_opacity = .75
 	if not town:
 		# A frosted emitter softens the shade's hard ceiling shadow. Retain
 		# cast shadows on furniture and reduce the hot spot in the glazing.
 		light.light_specular = 0.
 		light.light_size = .16
 		light.light_energy = 1.56 if task else (3.4 if barn else 2.24)
-		light.omni_attenuation = .76
 		light.shadow_opacity = .62
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 28
@@ -1032,9 +1064,8 @@ func _panel(x: float,y: float,z: float,a: float,b: float) -> void:
 
 func _shop_details() -> void:
 	if title=="Pharmacy":
-		_panel(-1.46,2.35,-d+0.236,1.64,0.88)
-		box("green",1.49,2.41,-d+0.29,3.36,0.65,0.11)
-		lettering("PRESCRIPTIONS",2.41,-d+0.359,2.78,1.49)
+		_panel(-2.369,2.443,-d+.181,1.457,.821)
+		fitting("merchants","script_header",Vector3(.493,2.501,-d+.178))
 	elif title=="Cove Diner":
 		# Waiting bench, coat hooks and a hat shelf above the chair backs.
 		box("oak",1.49,1.765,-d+.25,2.48,.189,.062)
@@ -1052,9 +1083,9 @@ func _shop_details() -> void:
 		box("oak",2.487,1.182,-d+.284,4.945,.094,.101)
 		box("red",2.487,1.266,-d+.267,4.945,.06,.064)
 		box("enamel",2.487,1.324,-d+.267,4.945,.024,.064)
-		box("iron",1.487,2.549,-d+.301,.286,.116,.148)
-		box("enamel",1.487,2.541,-d+.407,1.629,.085,.185)
-		box("zinc",1.487,2.486,-d+.416,1.535,.025,.16)
+		box("iron",1.487,2.713,-d+.301,.286,.116,.148)
+		box("enamel",1.487,2.705,-d+.407,1.629,.085,.185)
+		box("zinc",1.487,2.65,-d+.416,1.535,.025,.16)
 	else:
 		# Spillover stock sits on a bracketed beam clear of the circulation.
 		box("aged",0,2.098,-d+.542,7.994,.067,.64)
@@ -1085,52 +1116,8 @@ func _bale(centre: Vector3,loft: bool,index: int) -> void:
 	var id := (3 if loft else 0)+index%3
 	if not hay_meshes.has(id):
 		hay_meshes[id] = preload("res://scripts/world/terrain/cove_hay.gd").build(loft,index%3)
-	var turn := (PI if index%2 else 0.0) + (0.007 if loft else 0.051)*sin(index+centre.x)
+	var turn := (PI if index%2 else 0.0) + (0.029 if loft else 0.042)*sin(index+centre.x)
 	emit("hay",hay_meshes[id],centre,Vector3.ONE,Basis(Vector3.UP,turn))
-
-func _barn_details() -> void:
-	# Horseshoe aisle, loaded hay end and an open bay under the loft.
-	for side in [-1,1]:
-		for depth in [-4.,4.]:
-			spill(Vector3(4.57*side,2.27,depth),.63,5.63)
-	for i in 3:
-		for j in 2:
-			_bale(Vector3(-4.47-i*1.21,.351,-7.82+j*.892),false,i+j)
-			if i!=2 or j==0:
-				_bale(Vector3(-4.46-i*1.21,1.023,-7.764+j*.873),false,i+2)
-	solid("wood",Vector3(-5.67,.691,-7.37),Vector3(3.589,1.381,1.787))
-	_pendant(0,5.69,4,2.04)
-	_pendant(0,5.69,-4,2.04)
-	for s in [-1,1]:
-		for i in 19:
-			box("aged",s*(w-0.21),2.78,i-9,0.12,5.56,0.083)
-		for j in 3:
-			box("oak",s*(w-0.31),1.55+j*1.72,0,0.14,0.17,d*2-0.4)
-		for i in 3:
-			var z := -6+i*4
-			_bale(Vector3(s*5.57,0.351,z),false,i+(3 if s<0 else 0))
-	prop("+mooring_rope_coil",2.42,0,5,0,false)
-	prop("+watering_can",4.36,0,1.1,0,false)
-	prop("+industrial_workbench",0,0,-8.42)
-	prop("+stepladder",-1.96,0,-5.32,0.45)
-	prop("+folded_burlap_sack",2.35,0,1.1,0,false)
-
-func _barn_front() -> void:
-	for s in [-1,1]:
-		for i in 7:
-			box("aged" if i%3==1 else "red",s*(0.3+i*0.57),6.53,d+0.027,0.055,3.45-i*0.29,0.085)
-		beam("cream",Vector3(s*6.87,5.87,d+0.11),Vector3(s*1.77,4.61,d+0.11),0.14,0.097)
-	box("cream",0,5.83,d+0.09,w*2,0.14,0.13)
-	box("cream",0,6.93,d+0.146,2.37,1.94,0.15)
-	box("tar",0,6.93,d+0.233,2.13,1.7,0.04)
-	for i in 9:
-		box("aged",0,6.2+i*0.18,d+0.295,2.11,0.116,0.11,false,Basis(Vector3.RIGHT,0.22))
-	box("rust",0,4.67,d+0.41,8.59,0.09,0.92,false,Basis(Vector3.RIGHT,0.24))
-	for s in [-1,1]:
-		beam("iron",Vector3(s*3.65,4.38,d+0.09),Vector3(s*3.65,4.56,d+0.77),0.08,0.06)
-		for j in 5:
-			box("aged",s*(2.24+j*0.44),1.94,d+0.213,0.037,3.83,0.036)
-
 
 func _shop_sides(h: float) -> void:
 	var pipe := CylinderMesh.new()

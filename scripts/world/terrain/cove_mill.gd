@@ -175,7 +175,7 @@ func _stock() -> void:
 	prop("+bent_corrugated_offcuts",7.94,-0.093,22.87,0.11,false)
 	prop("+wheel_chocks",-14.67,-0.098,25.57,1.44,false)
 	for x in [-11.75,-8.17,8.7]:
-		planting("rough1",x,-0.11,17.41,x,0.7)
+		planting("tuft2",x,-0.11,17.41,x,0.7)
 		prop("+splintered_boards",x,-0.093,18.2,x*0.4,false)
 	for i in 3:
 		var x := -5.39-i*0.73
