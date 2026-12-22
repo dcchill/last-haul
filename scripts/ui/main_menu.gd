@@ -170,6 +170,7 @@ func _build_credits() -> void:
 	v.add_child(UITheme.wrapped("JLTV and MH-6 Little Bird Helicopter by ALI1388 on Sketchfab (CC BY 4.0). Optimized, textured and rigged for Last Haul. Source links in assets/vehicles/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("Tactical Combat Gloves 3D Model by Exactly (CC BY 4.0). Fitted to both player rigs. See assets/survivor/hands/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("P9 adapted from 9mm Pistol | First Person Animations by 1Matzh, with models by Urpo and Blue Spirit (CC BY 4.0). Sources and changes in assets/weapons/pistol/CREDITS.md.", UITheme.TEXT, 518))
+	v.add_child(UITheme.wrapped("Probable source for the VZOR-4 model is ZENITCO VZOR-4 red dot sight by suspensy on Sketchfab (CC BY 4.0). Glass and textures adapted for Last Haul. See assets/weapons/vzor/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("Motion adapted from The 100STYLE Dataset by Ian Mason (CC BY 4.0) and Quaternius Universal Animation Library (CC0). See assets/survivor/anim/LICENSE.txt.",UITheme.TEXT,518))
 	v.add_child(UITheme.label("Sound (CC-BY 3.0)", 15, UITheme.ACCENT))
 	v.add_child(UITheme.wrapped("ZombiePackSFX by colodical. Horror Sound Effects Library by Little Robot Sound Factory.", UITheme.TEXT, 540))

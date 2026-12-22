@@ -156,11 +156,18 @@ static func item(data, depth: int) -> bool:
 				# Provenance only. Ownership still comes from the host inventory.
 				if not data[key] is String or data[key].length()>64 or data[key].is_empty():
 					return false
+			"service":
+				const Log := preload("res://scripts/inventory/service_record.gd")
+				if not data.has("market_id") or not Log.tracks(def) or not Log.valid(data.service):
+					return false
 			"id","ammo","finish","tag","lube","jam":
 				if not data[key] is String or data[key].length() > 128:
 					return false
 			"contents":
 				if not def.has("container") or not grid(data.contents,def.container.w,def.container.h,depth+1,def.container.get("thermal_case",false)):
+					return false
+			"parts_version":
+				if not data.has("parts") or not def.get("weapon", {}).has("separated_factory") or not integer(data[key], 1, WeaponParts.parts_version(data.id)):
 					return false
 			"rail_positions":
 				if not data.has("parts") or not WeaponParts.Rails.well_formed(data[key]):
@@ -179,11 +186,11 @@ static func item(data, depth: int) -> bool:
 				return false
 	if data.has("parts"):
 		var built := ItemStack.from_dict(data)
-		if not WeaponParts.Rails.valid(built.id,built.parts,data.get("rail_positions",{})):
+		# A peer must supply the exact requested position. Save recovery may
+		# move stale positions, so check the original wire data here.
+		built.rail_positions = data.get("rail_positions",{})
+		if WeaponParts.validate_build(built) != "":
 			return false
-		for part in built.parts.values():
-			if WeaponParts.refusal(built,part) != "":
-				return false
 	return true
 
 static func valid(data) -> bool:

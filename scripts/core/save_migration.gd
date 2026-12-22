@@ -55,9 +55,9 @@ static func fit_new_furniture(value: Variant) -> void:
 	if id == "rifle_ak47":
 		give = {"handguard": "part_ak_handguard_wood", "stock": "part_ak_stock_wood"}
 		if parts.has("under") or parts.has("side"):
-			give.handguard = "part_ak_handguard_short"
+			give.handguard = "part_ak_zenit_liderhg"
 		if parts.has("optic"):
-			give["mount"] = "part_ak_railed_cover"
+			give["mount"] = "part_ak_zenit_b13"
 	elif id == "rifle_rem700":
 		give = {"stock": "part_bolt_stock_wood"}
 	for slot in give:
@@ -80,13 +80,41 @@ static func reseat_attachments(roots: Array) -> Array:
 		seen[gun] = true
 		if gun.contents:
 			pending.append_array(gun.contents.stacks())
-		if gun.parts.is_empty():
+		if gun.parts.is_empty() or not WeaponParts.moddable(gun) or WeaponParts.validate_build(gun) == "":
 			continue
-		var plan := WeaponParts._plan(gun,"",null)
+		var plan := WeaponParts.removal_plan(gun)
 		WeaponParts._commit(gun,plan)
 		for part in plan.out:
 			returns.append(part.to_dict())
 	return returns
+
+## An unknown loose item cannot occupy a cell without its dimensions.
+## Preserve records from the attachment ID namespace in owned grids only.
+## Never recover market stock, design references or forfeited raid gear.
+static func missing_loose_attachments(data: Dictionary, containers: Dictionary) -> Array:
+	var pending := [data.get("stash",{})]
+	for key in containers:
+		pending.append(data.get("bunker",{}).get("containers",{}).get(key,{}))
+	if not data.get("raid_in_progress",false):
+		var kit: Dictionary = data.get("loadout",{})
+		pending.append(kit.get("pockets",{}))
+		for slot in Loadout.SLOTS + ["hands"]:
+			if kit.get(slot) is Dictionary:
+				pending.append(kit[slot].get("contents",{}))
+	var missing := []
+	while not pending.is_empty():
+		var grid = pending.pop_back()
+		if not grid is Dictionary or not grid.get("entries") is Array:
+			continue
+		for entry in grid.entries:
+			var item = entry.get("item") if entry is Dictionary else null
+			if not item is Dictionary or not item.get("id") is String:
+				continue
+			if item.id.begins_with("part_") and not ItemDB.has(ItemStack.REPLACED_PARTS.get(item.id,item.id)):
+				missing.append(item.duplicate(true))
+			elif item.has("contents") and ItemDB.get_def(item.id).has("container"):
+				pending.append(item.contents)
+	return missing
 
 ## v5 gave survivors a background and traits. Builds a valid one for an older save. The seed
 ## comes from the save itself, so loading it again before saving gives the same survivor. It

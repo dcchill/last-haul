@@ -140,7 +140,8 @@ func adjust_look(look: Dictionary, late: float) -> void:
 
 func light_for_hour(hour: float) -> void:
 	super.light_for_hour(hour)
-	_window_light(hour)
+	if not atmosphere:
+		_window_light(hour)
 
 func _window_light(hour: float) -> void:
 	var day := (1.0-DayCycle.darkness(hour))*clampf(_sun.light_energy/2.5,0,1)

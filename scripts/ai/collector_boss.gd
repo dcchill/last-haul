@@ -12,7 +12,7 @@ const FIT_OUT := {
 	"handguard": "part_galil_handguard_modern",
 	"stock": "part_galil_stock_modern",
 	"under": "part_galil_grip_vertical",
-	"optic": "part_scope_1_4x",
+	"optic": "part_combat_4x",
 }
 const MODEL := "collector"
 const HEIGHT_M := 1.95
@@ -71,8 +71,15 @@ func setup(raid: Raid, spawn: Dictionary, _weapon_id: String, seed: int) -> void
 	_look = MODEL
 	if weapon_stack == null:
 		return
+	var trial := ItemStack.create(GALIL)
 	for slot in FIT_OUT:
-		weapon_stack.parts[slot] = ItemStack.create(FIT_OUT[slot])
+		trial.parts[slot] = ItemStack.create(FIT_OUT[slot])
+	var error := WeaponParts.validate_build(trial)
+	if error != "":
+		push_error("Invalid Collector build: " + error)
+		return
+	for slot in FIT_OUT:
+		weapon_stack.parts[slot] = trial.parts[slot]
 	weapon_def = WeaponParts.effective(weapon_stack)
 	reserve_rounds = int(weapon_def.get("mag", 30)) * MAGS
 

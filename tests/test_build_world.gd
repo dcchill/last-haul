@@ -386,6 +386,17 @@ func test_gunsmith_hub() -> void:
 	t.check(not panel.order.review([panel.gun],panel.d,0).error.is_empty(),"reference rejected by service")
 	panel._load(Profile.gunsmith.presets[0].design)
 	t.eq(panel.gun.id,"rifle_m4_carbine","load switches to compatible owned weapon")
+	var parallax = panel.references.filter(func(s): return s.id == "rifle_parallax").front()
+	panel.picker.select(panel.guns.find(parallax))
+	panel._select(panel.picker.selected)
+	for key in ["optic","muzzle"]:
+		panel.slot = key
+		panel._refresh()
+		t.check(panel.remove_button.disabled and panel.category.tooltip_text.contains("Integrated"), "fixed "+key)
+		for mesh in panel.preview.pivot.find_children("*","MeshInstance3D",true,false):
+			t.check(mesh.material_overlay == null, "no removable part tint on integrated "+key)
+		if capture != "":
+			await _photo(capture+"/integrated_"+key)
 	hub.build_ui.close()
 	await t.get_tree().process_frame
 	if capture != "":
@@ -393,6 +404,10 @@ func test_gunsmith_hub() -> void:
 	await _close(hub)
 
 func _photo(path: String) -> void:
+	# Keep the preview's hover instructions off the model in long captures.
+	var mouse := InputEventMouseMotion.new()
+	mouse.position = Vector2.ONE
+	t.get_viewport().push_input(mouse, true)
 	for i in 14:
 		await t.get_tree().process_frame
 	await RenderingServer.frame_post_draw

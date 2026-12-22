@@ -2,7 +2,7 @@
 
 The sources are third-party optics and two kitbash grip sheets delivered under
 `temp/new attachments` (override with LH_ATTACH_SRC). Each entry in ITEMS becomes one GLB
-and JSON under assets/weapons/attachments/<folder>/. Kitbash sheets hold many grips in
+and JSON under the external review folder. Kitbash sheets hold many grips in
 one file: each grip is its own entry, picked out of the sheet by object name.
 
 Run from the repo root with the system Python (PIL and numpy). It prepares the textures,
@@ -11,9 +11,10 @@ then runs Blender on this same file for the geometry:
     python tools/weapons/attachments/supplied.py export [id ...]
     python tools/weapons/attachments/supplied.py review [id ...]
 
-`export` writes the GLB and JSON. `review` renders textured and untextured views to
-.tmp/supplied_attachments/review/. Set BLENDER to the Blender executable if it isn't the
-default install. Afterwards run `godot --headless --path . --import` and bake the icons.
+Set LH_ATTACH_REVIEW to a fresh external folder. The default export keeps full
+geometry. For a measured comparison in a second folder, set LH_ATTACH_BUDGETS
+to a JSON object mapping individual item IDs to positive triangle targets.
+Review both passes in Godot before promoting any export.
 
 Authoring axes in Blender: X right, Y forward, Z up. The GLB is written Y-up with -Z
 forward, like the rest of the attachment library. Optics sit with their lowest point on
@@ -30,8 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SRC = Path(os.environ.get("LH_ATTACH_SRC", ROOT / "temp/new attachments"))
-STAGE = ROOT / ".tmp/supplied_attachments"
-LIBRARY = ROOT / "assets/weapons/attachments"
+STAGE = Path(os.environ.get("LH_ATTACH_REVIEW", ROOT)).resolve()
+LIBRARY = STAGE / "assets/weapons/attachments"
 BLENDER = os.environ.get("BLENDER", "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe")
 
 AFG = "kitbash-afg/source/B_Kitbash AFG.fbx"
@@ -71,15 +72,15 @@ TEX = {
 }
 
 
-def optic(src, kind, fwd, up, mats, budget=9000, size=1024, **extra):
-    return dict(src=src, kind=kind, fwd=fwd, up=up, mats=mats, budget=budget, size=size, **extra)
+def optic(src, kind, fwd, up, mats, size=1024, **extra):
+    return dict(src=src, kind=kind, fwd=fwd, up=up, mats=mats, size=size, **extra)
 
 
-def grip(sheet, names, kind):
+def grip(sheet, names, kind, *, reverse=False):
     # The angled sheet faces the opposite way to the vertical sheet.
     # Rotate before baking and measuring GripL so the hand follows the mesh.
-    fwd = "-X" if kind == "afg" else "+X"
-    return dict(src=sheet, kind=kind, fwd=fwd, up="+Z", keep=names, budget=2400, size=512, bake=True)
+    fwd = "-X" if kind == "afg" or reverse else "+X"
+    return dict(src=sheet, kind=kind, fwd=fwd, up="+Z", keep=names, size=512, bake=True)
 
 
 # id -> how to make it. `mats` maps source material names to a texture set, "glass", or
@@ -95,12 +96,12 @@ ITEMS = {
     # The opacity map isolates the objective glass only. The eyepiece marker
     # and aperture are measured at the opening of the rear housing.
     "optics/acog_4x": optic("acog-scope/source/ACOG Scope.zip!ACOG Scope.obj", "scope", "-X", "+Z",
-        {"ACOG": "split:acog"}, budget=14000, size=2048, eyepiece=(-0.0700, 0.0398, 0.0120)),
+        {"ACOG": "split:acog"}, size=2048, eyepiece=(-0.0700, 0.0398, 0.0120)),
     "optics/elcan_3x": optic("elcan-specter-tr/source/Scope.fbx", "scope", "+X", "+Z",
-        {"M_Scope": "elcan", "M_ScopeGlass": "glass"}, budget=14000, size=2048, drop_thin=True),
+        {"M_Scope": "elcan", "M_ScopeGlass": "glass"}, size=2048),
     "optics/sniper_6x": optic("sniper-scope/source/scope joined.zip!scope joined.obj", "scope", "+Y", "+Z",
-        {"Material.001": "sniper", "Material": "glass", "Material.002": "glass"}, budget=16000, size=2048,
-        length=0.34, drop_thin=True),
+        {"Material.001": "sniper", "Material": "glass", "Material.002": "glass"}, size=2048,
+        length=0.34),
     "optics/vzor_collimator": optic(VZOR, "dot", "-Y", "+Z",
         {"vzor3": "vzor3", "pv30": "pv30", "vzor3glass": "glass"}, keep=["vzor3glass_low"]),
     "optics/magnifier_3x": optic("3xmagnifier/source/magnifierfbx.fbx", "magnifier", "+X", "+Z",
@@ -117,12 +118,12 @@ ITEMS = {
     "rail/afg_hexcut": grip(AFG, ["AFG Picatinny Hex Cut"], "afg"),
     "rail/vfg_minimal": grip(VFG, ["Foregrip Picatinny Minimal"], "vfg"),
     "rail/vfg_basic": grip(VFG, ["Foregrip Picatinny Basic"], "vfg"),
-    "rail/vfg_freeman": grip(VFG, ["Foregrip Picatinny Freeman1337"], "vfg"),
+    "rail/vfg_freeman": grip(VFG, ["Foregrip Picatinny Freeman1337"], "vfg", reverse=True),
     "rail/vfg_heretic": grip(VFG, ["Foregrip Picatinny Heretic"], "vfg"),
     "rail/vfg_argus": grip(VFG, ["Foregrip Picatinny ARGUS RVG-S"], "vfg"),
     "rail/vfg_ridged": grip(VFG, ["Foregrip Picatinny Ridged"], "vfg"),
     "rail/vfg_rvg": grip(VFG, ["Foregrip Picatinny RVG"], "vfg"),
-    "rail/vfg_bcm": grip(VFG, ["Foregrip Picatinny BCM"], "vfg"),
+    "rail/vfg_bcm": grip(VFG, ["Foregrip Picatinny BCM"], "vfg", reverse=True),
 }
 
 POLYMER = (0.052, 0.055, 0.054)
@@ -154,7 +155,9 @@ def source_path(spec):
         with zipfile.ZipFile(SRC / archive) as z:
             for name in z.namelist():
                 # Only plain relative names: never write outside the stage.
-                if name.startswith(("/", "\\")) or ".." in Path(name).parts:
+                if (Path(name).drive or name.startswith(("/", "\\")) or ".." in Path(name).parts
+                        or not (folder / name).resolve().is_relative_to(folder.resolve())
+                        or Path(name).suffix.lower() not in {".fbx", ".obj", ".mtl", ".png", ".jpg", ".tga"}):
                     continue
                 z.extract(name, folder)
     return target
@@ -227,7 +230,7 @@ def run_blender(mode, ids):
         if ITEMS[item_id]["src"].endswith("!"):
             continue
         source_path(ITEMS[item_id]["src"])
-    cmd = [BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "-P", __file__, "--", "blender", mode, *ids]
+    cmd = [BLENDER, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1", "-P", __file__, "--", "blender", mode, *ids]
     subprocess.run(cmd, check=True)
 
 
@@ -439,32 +442,6 @@ def blender(mode, ids):
             obj.data.transform(Matrix.Scale(s, 4))
         obj.data.update()
 
-    def drop_thin(obj):
-        """Removes cords and wires: islands that are long but have almost no surface."""
-        bm = bmesh.new()
-        bm.from_mesh(obj.data)
-        seen, doomed = set(), []
-        for v in bm.verts:
-            if v in seen:
-                continue
-            stack, island = [v], []
-            while stack:
-                x = stack.pop()
-                if x in seen:
-                    continue
-                seen.add(x)
-                island.append(x)
-                stack.extend(e.other_vert(x) for e in x.link_edges)
-            faces = {f for x in island for f in x.link_faces}
-            pts = np.array([x.co[:] for x in island])
-            length = float((pts.max(0) - pts.min(0)).max())
-            if length > 0.06 and sum(f.calc_area() for f in faces) / length < 0.03:
-                doomed.extend(island)
-        bmesh.ops.delete(bm, geom=doomed, context="VERTS")
-        bm.to_mesh(obj.data)
-        bm.free()
-        print("dropped", len(doomed), "cord vertices", flush=True)
-
     def reduce(obj, budget):
         count = tris(obj)
         if count <= budget:
@@ -634,11 +611,16 @@ def blender(mode, ids):
         obj.name = slug
         obj.data.name = slug
         orient(obj, cfg)
+        budget = json.loads(os.environ.get("LH_ATTACH_BUDGETS", "{}")).get(item_id)
+        if budget is not None and (type(budget) is not int or budget <= 0):
+            raise ValueError(f"Invalid review budget for {item_id}")
+        print("Candidate", item_id, "input", tris(obj), "target", budget or "intact", LIBRARY, flush=True)
         if cfg.get("bake"):
             high = obj.copy()
             high.data = obj.data.copy()
             bpy.context.scene.collection.objects.link(high)
-            reduced = reduce(obj, cfg["budget"])
+            if budget:
+                reduce(obj, budget)
             smooth(obj)
             place(obj, cfg)
             co = np.array([v.co[:] for v in high.data.vertices])
@@ -647,9 +629,7 @@ def blender(mode, ids):
             bake_grip(obj, high, slug, cfg["size"])
         else:
             remap(obj, cfg)
-            if cfg.get("drop_thin"):
-                drop_thin(obj)
-            if reduce(obj, cfg["budget"]):
+            if budget and reduce(obj, budget):
                 smooth(obj)
             place(obj, cfg)
         meta = markers(obj, cfg)
@@ -743,6 +723,8 @@ def blender(mode, ids):
 
 
 if __name__ == "__main__":
+    if STAGE.is_relative_to(ROOT) or STAGE.is_relative_to(SRC.resolve()):
+        raise SystemExit("Set LH_ATTACH_REVIEW outside the project and the source library")
     if "--" in sys.argv and sys.argv[sys.argv.index("--") + 1] == "blender":
         args = sys.argv[sys.argv.index("--") + 2:]
         blender(args[0], args[1:])

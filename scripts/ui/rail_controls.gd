@@ -50,7 +50,7 @@ func present(s: ItemStack, slot: String, root: Node3D) -> void:
 	dragging = false
 	meshes.clear()
 	model = root
-	selected = "optic" if slot=="magnifier" else slot
+	selected = "optic" if slot=="magnifier" or (slot=="riser" and s and s.parts.has("riser")) else slot
 	rows = Rails.choices(s,selected) if model and s else []
 	surface.queue_redraw()
 	visible = rows.size()>1
@@ -68,7 +68,8 @@ func present(s: ItemStack, slot: String, root: Node3D) -> void:
 	tint.albedo_color = Color("44eca638")
 	for m: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 		var parent := String(m.get_parent().name)
-		if m.get_meta("slot","")==selected or parent=="Part_"+selected or (selected=="optic" and parent in ["Optic","Part_magnifier"]):
+		var paired: bool = parent in ["Optic","Part_magnifier","Part_riser"] or m.get_meta("slot","")=="riser"
+		if m.get_meta("slot","")==selected or parent=="Part_"+selected or (selected=="optic" and paired):
 			meshes[m] = m.position
 			m.material_overlay = tint
 	_update()

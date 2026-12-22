@@ -158,6 +158,8 @@ func begin(anchor: Node3D, title: String, grid: InvGrid) -> bool:
 		_heading = player.dpm.state.body_yaw + PI - .55
 	var compact := anchor is LootContainer and anchor.name != "Corpse" and grid.width*grid.height <= 12
 	var gear := _is_hub or not anchor
+	screen.size_2d_override_stretch = false
+	screen.size_2d_override = Vector2i.ZERO
 	screen.size = Vector2i(1080,788) if gear else Vector2i(614,500) if compact else Vector2i(730,684)
 	_width = .70 if _is_hub else .64 if gear else .49 if compact else .59
 	if not _solve():

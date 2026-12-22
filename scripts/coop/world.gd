@@ -4,6 +4,8 @@ extends Node
 const Manifest := preload("res://scripts/coop/manifest.gd")
 const Rescue := preload("res://scripts/coop/rescue.gd")
 const Presentation := preload("res://scripts/coop/survivor_pose.gd")
+const FieldReports := preload("res://scripts/events/field_reports.gd")
+const FieldStation := preload("res://scripts/lore/field_station.gd")
 const PERIOD := 1.0/30.0
 const SILENCE := 350
 const PLAYING := ["alive","down"]
@@ -65,14 +67,25 @@ func _distress(slot: String) -> void:
 func _radio() -> bool:
 	return raid and scene.inventory_ui != null and scene.inventory_ui.svc.gain() > 0.0
 
-func announce(event: String) -> bool:
+func announce(event: String, recipients := {}) -> bool:
 	var sent := false
 	for slot in actors:
-		if slot==Coop.mine or not Coop.roster[slot].live or Coop.roster[slot].state not in PLAYING:
+		if slot==Coop.mine or recipients.has(slot) or not Coop.roster[slot].live or Coop.roster[slot].state not in PLAYING:
 			continue
 		if inputs.get(slot,{}).get("radio",false)==true and Coop.voice.radio_limit(slot,true)>0.0:
-			sent = Coop.send_to(slot,{"op":"announcement","raid":Coop.raid_id,"event":event}) or sent
+			if Coop.send_to(slot,{"op":"announcement","raid":Coop.raid_id,"event":event}):
+				recipients[slot] = true
+				sent = true
 	return sent
+
+# Physical receiver state replicates independently of the radio message.
+# The guest still has to walk up and inspect it to get a field copy.
+func receiver_state(site: String, active: bool, to := "") -> void:
+	if not raid or not Coop.authority():
+		return
+	for slot in actors:
+		if slot!=Coop.mine and (to=="" or slot==to) and Coop.roster[slot].live:
+			Coop.send_to(slot,{"op":"receiver","raid":Coop.raid_id,"site":site,"active":active})
 
 func can_read(slot: String, id: String) -> bool:
 	return intel.allowed(id,Coop.plans.get(slot,{}).get("dispatch",""))
@@ -214,8 +227,16 @@ func resync(slot: String) -> void:
 	items.resync(slot)
 	for id in intel.originals.get(slot,[]):
 		Coop.send_to(slot,{"op":"record","raid":Coop.raid_id,"id":id,"silent":true})
+	for site in actors[slot].get_meta("visited_desks",[]):
+		Coop.send_to(slot,{"op":"field_visit","raid":Coop.raid_id,"site":site,"silent":true})
 	for packet in changed_doors.values():
 		Coop.send_to(slot,packet)
+	if raid and scene.world_events:
+		for e in scene.world_events.active.values():
+			if e.id=="receiver_fault":
+				receiver_state(e.anchor.site,true,slot)
+			if e.has("recipients"):
+				e.recipients.erase(slot)
 	_exits(slot)
 
 func _formation(p: Player, index: int) -> Vector3:
@@ -418,6 +439,29 @@ func _packet(slot: String, msg: Dictionary) -> void:
 		_mark(msg)
 	elif raid and msg.op=="announcement" and msg.get("event") is String and msg.event.begins_with("rl_") and _radio():
 		scene.receiver().request(msg.event,self)
+	elif raid and msg.op=="announcement" and msg.get("event") is String and msg.event.begins_with(FieldReports.PREFIX) and _radio():
+		FieldReports.receive(scene,msg.event.trim_prefix(FieldReports.PREFIX))
+	elif raid and msg.op=="receiver" and msg.get("site") is String and msg.get("active") is bool:
+		var collection := scene.zone.get_node_or_null("FieldRecords") as Node
+		if collection:
+			for station in collection.get_children():
+				if station.site == msg.site:
+					if msg.active:
+						station.set_meta("receiver_fault",true)
+					elif station.has_meta("receiver_fault"):
+						station.remove_meta("receiver_fault")
+					break
+	elif raid and msg.op=="field_visit" and msg.get("site") is String:
+		var collection := scene.zone.get_node_or_null("FieldRecords") as Node
+		if collection:
+			for station in collection.get_children():
+				if station.site==msg.site:
+					if msg.get("silent",false) or scene.player.ui_open or not scene.inventory_ui.can_open():
+						if FieldStation.Evidence.copy(station.records):
+							station.log_visit(scene.player)
+					else:
+						station.interact(scene.player)
+					break
 	elif raid and msg.op in ["record","copy"] and RecordNote.RECORDS.has(msg.get("id")):
 		if msg.op=="copy":
 			_copy_record(msg.from,msg.id)
@@ -622,7 +666,16 @@ func _actions(slot: String, p: Player, flags: int) -> void:
 		_sync_pack(slot)
 	elif it is LootContainer:
 		it.interact(p)
+		if scene.world_events:
+			scene.world_events.interacted(it,p)
 		storage.begin(slot,p,it,it.grid,it.label)
+	elif it is FieldStation:
+		# This focus is the host's in-reach raycast for the remote actor.
+		# Never open the host's reader or add to the host's evidence.
+		it.log_visit(p)
+		if scene.world_events:
+			scene.world_events.interacted(it,p)
+		Coop.send_to(slot,{"op":"field_visit","raid":Coop.raid_id,"site":it.site})
 	else:
 		it.interact(p)
 
@@ -635,6 +688,7 @@ func _vitals(slot: String, p: Player) -> void:
 	for e in p.helix.slots:
 		slots.append([e.tier,roundi((scene.elapsed+e.active_t)*100) if e.active_t>0 else 0,roundi((scene.elapsed+e.cooldown_t)*100) if e.cooldown_t>0 else 0,e.get("serial",0),e.get("shield",0),e.cooldown])
 	Coop.send_to(slot,{"op":"vitals","raid":Coop.raid_id,"time":scene.elapsed,"climate":scene.thermal.sim_time,
+		"shots":p.weapons.shots_fired,
 		"body":[s.energy,s.hydration,p.condition.oxygen,p.condition.bleeding,p.thermal.body.core_c,p.thermal.wetness,p.stamina],
 		"injuries":s.injuries,"infection":s.infection,"slots":slots,"fatigue":p.helix.afters.map(func(a): return [a.family,a.t]),"strain":[s.genome.instability,s.genome.crisis,p.helix.last_stand_used],"slow":budget.overloaded},2)
 
@@ -642,6 +696,7 @@ func _receive_vitals(p: Player, msg: Dictionary) -> void:
 	if msg.time < p.get_meta("last_vitals",-1.0):
 		return
 	p.set_meta("last_vitals",msg.time)
+	p.set_meta("verified_shots",int(msg.get("shots",0)))
 	Profile.genome.instability = msg.strain[0]
 	Profile.genome.crisis = msg.strain[1]
 	p.helix.last_stand_used = msg.strain[2]
@@ -887,8 +942,12 @@ func _resolve(slot: String, outcome: String, where: String, grant := {}) -> void
 			for id in scene.pending_discoveries:
 				Profile.add_discovery(id)
 		result = scene.build_result(outcome,where)
+		fleet.secure_field_aircraft(scene, result.aircraft.owned, storage)
 	else:
 		result = {"outcome":outcome,"extract_name":where,"duration":scene.elapsed,"conditions":scene.conditions,
+			"distress_assists":p.get_meta("distress_assists",0),
+			"west_witness":p.get_meta("west_witness",0),
+			"visited_desks":p.get_meta("visited_desks",[]).duplicate(),
 			"growth":Manifest.growth(p.survivor),"learned":p.character.ledger.get("gained",{}).duplicate(),
 			"helix_activations":p.helix.activations,"helix_successes":p.helix.successes.size(),"damage_taken":p.condition.damage_taken,
 			"death_cause":p.get_meta("death_cause",""),"health_before":Coop.plans[slot].health,

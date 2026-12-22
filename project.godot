@@ -91,6 +91,14 @@ occlusion_culling/use_occlusion_culling=true
 
 [shader_globals]
 
+lh_air={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+lh_cloud_ray={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 lh_foliage_player={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

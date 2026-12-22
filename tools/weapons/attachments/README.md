@@ -1,12 +1,14 @@
 # Attachment production
 
+Start with the [current attachment standard, tests and recovery evidence](../../../Documentation/AssetProduction/Equipment/Attachments/README.md). The showroom and batch notes below describe the original library. The live registry and the shared evaluator determine game eligibility.
+
 The development showroom and production tools use the [original 62-model manifest](../../../assets/weapons/attachments/manifest.json). The [game catalog](../../../data/attachments.json) also includes models from the supplied art collection.
 
 ## Supplied art collection
 
 [supplied.py](supplied.py) reads the ten source folders in `temp/new attachments` or `LH_ATTACH_SRC`. The sources are user-supplied third-party art. Redistribution rights have not been verified. The exporter separates 15 grip meshes and nine optic models, preserves authored maps where available and bakes 512 px polymer maps from the grip meshes in Blender. The polymer pass uses the source relief for occlusion, localized dust and edge burnishing. Glass stays on a separate material.
 
-Run `python -B tools/weapons/attachments/supplied.py export` to rebuild the models. Use `python -B tools/weapons/attachments/build_catalog.py --catalog-only` to update the catalog and its reference table while preserving the original models' placement files. Import in Godot before running [the inventory icon baker](../../icons/bake_item_icons.gd) with a comma-separated list of affected IDs.
+Set `LH_ATTACH_SRC` to the available source library and `LH_ATTACH_REVIEW` to a fresh absolute directory outside both the project and the originals. Run `python -B tools/weapons/attachments/supplied.py export` for intact candidates. Only set `LH_ATTACH_BUDGETS` for a separate comparison in a different directory. It accepts a JSON object keyed by individual exporter IDs such as `optics/mro_dot`. Inspect the model and glass, compare all distances in Godot and transfer only reviewed exports. The earlier kitbash archive was absent at the latest review. Do not replace these runtime files with guessed reconstructions. Run `python -B tools/weapons/attachments/build_catalog.py --catalog-only` only for a reviewed change to registration and check the resulting diff for accidental losses. Follow the [complete bake and validation sequence](../../../Documentation/AssetProduction/Equipment/Attachments/README.md).
 
 [build_catalog.py](build_catalog.py) uses 22 of the supplied models. The Micro Red Dot and Compact Holographic Sight replace the legacy Red Dot Sight and Holographic Sight in shops, loot and saved inventories.
 
@@ -14,7 +16,7 @@ The Micro Red Dot, Compact Holographic Sight and Open Reflex Sight open the Magn
 
 ## Visual references and existing assets
 
-The [current art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) governs style. For the catalog, the supplied brief and existing Last Haul assets are the reference set. Silhouette variations are original art interpretations. Use the default low-poly hosts.
+The [current art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) governs style. For the catalog, the supplied brief and existing Last Haul assets are the reference set. Silhouette variations are original art interpretations. Use current playable hosts, including the optional HD factory build where applicable.
 
 | Host | Production reference | Visual notes |
 |---|---|---|
@@ -24,10 +26,10 @@ The [current art bible](../../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.
 | Vektor M45 | `assets/weapons/vektor_m45/vektor_m45.glb`, `tools/weapons/vektor_m45/vektor_m45.blend` | Modular polymer silhouette and recessed controls. |
 | SMG | `assets/weapons/smg/smg.glb`, `tools/weapons/ump45/ump45.blend` | K-45 Hornet with a squared body, narrow handguard and folding outline. |
 | Galil | `assets/weapons/galil/receiver.glb`, `tools/weapons/galil/galil.blend` | Rigid stamped outline, classic wood and modern rail references. |
-| Model 700 | `assets/weapons/rem700/rem700.glb` | Low-poly bolt-action host with a one-piece stock and receiver mesh. |
+| Model 700 | `assets/weapons/rem700/rem700.glb` | Bolt-action host with a one-piece stock and receiver mesh. |
 | Parallax | `assets/weapons/parallax/receiver.glb`, `tools/weapons/parallax/parallax.blend` | Eidolon bullpup with angular dark composite surfaces, inset electronics and restrained indicators. |
 
-The existing export inventory has 43 GLBs under `assets/weapons` and one experimental HD AK under `assets/weapons_hd`. The modular AR-15 folders contain the existing rails, sights, optics, grips, suppressor, stocks and barrels. The Galil has its own optic, grips and furniture. Parallax's existing thermal optic is the reference for the two larger Eidolon sensor packages.
+The initial export inventory had 43 GLBs under `assets/weapons` and one experimental HD AK under `assets/weapons_hd`. The modular AR-15 folders contain the existing rails, sights, optics, grips, suppressor, stocks and barrels. The Galil has its own optic, grips and furniture. Parallax's existing thermal optic is the reference for the two larger Eidolon sensor packages.
 
 The wooden AK furniture reuses editable source geometry and the original packed 512-pixel wood PBR. The AR carbine flash hider and SMG folding stock are extracted from existing GLBs and linked back to their editable generators. The Vektor skeleton stock uses the existing editable skeleton, hinge, and shoulder pad with catalog finishes.
 

@@ -35,7 +35,7 @@ func _ready():
 	var items = JSON.parse_string(FileAccess.get_file_as_string("res://data/attachments.json")).items
 	var ids = items.keys()
 	if not mounted:
-		ids.append_array(["rifle_ak47","rifle_m4_carbine"])
+		ids.append_array(["rifle_ak47","rifle_slr"])
 	for id in ids:
 		var m
 		if mounted:

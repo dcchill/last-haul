@@ -128,7 +128,14 @@ func _lamp(at: Vector3, energy: float, reach: float) -> void:
 	l.distance_fade_length = 12
 	add_child(l)
 
+func set_rain(rate: float) -> void:
+	# Only the exposed standing seams and upper sheet share this finish.
+	var roof: StandardMaterial3D = materials.roof
+	roof.roughness = lerpf(1.,.58,rate)
+	roof.albedo_color = Color("535251").lerp(Color("414347"),rate)
+
 func _shell() -> void:
+	materials.roof = materials.frame.duplicate()
 	_box("slab",Vector3(0,-0.41,0),Vector3(4.95,0.8,4.14),true)
 	_box("deck",Vector3(0,-0.025,0),Vector3(4.72,0.05,3.92))
 	_box("slab",Vector3(-1.43,-0.29,-2.35),Vector3(1.7,0.28,0.6),true)
@@ -160,10 +167,10 @@ func _shell() -> void:
 	for i in 20:
 		_box("panel",Vector3(-0.72+i*0.16,0.51,-2.09),Vector3(0.04,0.95,0.04))
 	_box("plaster",Vector3(0,2.8,0),Vector3(5.1,0.16,4.28),true)
-	_box("frame",Vector3(0,2.96,-0.23),Vector3(5.83,0.18,5.22),true)
+	_box("roof",Vector3(0,2.96,-0.23),Vector3(5.83,0.18,5.22),true)
 	_box("rust",Vector3(0,2.94,-2.85),Vector3(5.87,0.13,0.065))
 	for i in 21:
-		_box("frame",Vector3(i*0.28-2.8,3.07,-0.22),Vector3(0.036,0.065,5.15))
+		_box("roof",Vector3(i*0.28-2.8,3.07,-0.22),Vector3(0.036,0.065,5.15))
 	_box("panel",Vector3(-0.74,1.1,-1.43),Vector3(0.09,2.2,1.11),true)
 	for y in [0.126,1.12,2.112]:
 		_rod("steel",Vector3(-0.787,y-0.067,-1.929),Vector3(-0.787,y+0.067,-1.929),0.024)

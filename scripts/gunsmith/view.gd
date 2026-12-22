@@ -52,6 +52,8 @@ func present(s: ItemStack, slot: String, physical: bool, tier: int) -> void:
 func _frame() -> void:
 	if not item:
 		return
+	if _backdrop:
+		_backdrop.visible = not test and not table
 	_fit = maxf(.62,1.52*size.y/maxf(1,size.x)) if table else _needed()
 	camera.size = _fit / zoom
 	if test:

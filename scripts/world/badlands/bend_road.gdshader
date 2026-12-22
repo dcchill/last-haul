@@ -1,5 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley;
+#include "res://shaders/regional_clouds.gdshaderinc"
+varying float elevation;
+uniform float heat = 0.;
 uniform sampler2D pavement : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cracks : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grit : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -8,6 +11,7 @@ varying vec2 pos;
 
 void vertex() {
 	pos = VERTEX.xz;
+	elevation = VERTEX.y;
 }
 
 void fragment() {
@@ -32,7 +36,7 @@ void fragment() {
 	float shoulder = smoothstep(3.74-aa,4.15+aa,crossfall+eroded-.33);
 	if (UV.y < -14.) { shoulder=1.; }
 	float distance_fade = smoothstep(36.,170.,length(VERTEX));
-	vec3 aggregate=vec3(.204,.092,.042)*(.08+.98*stone+.63*dirt+.51*gravel+.51*patch);
+	vec3 aggregate=vec3(.18,.112,.067)*(.08+.98*stone+.63*dirt+.51*gravel+.51*patch);
 	vec3 coal = (tar*vec3(.25,.275,.30)+vec3(.015,.017,.019))*(.84-.125*ruts+.47*stone+.25*patch);
 	coal = mix(coal,aggregate,smoothstep(3.12,4.57,crossfall+eroded*.35)*.74);
 	float paint = clamp(.07+wear*.75+patch*.12,.07,.94)*(1.-distance_fade);
@@ -43,9 +47,14 @@ void fragment() {
 	// keeping the entire gravel fill opaque down to the terrain.
 	aggregate *= .89+.23*runoff+.19*gravel;
 	aggregate *= mix(.72+1.05*runoff,1.17+.48*stone,smoothstep(4.,5.5,crossfall));
-	ALBEDO = mix(coal,aggregate,shoulder);
+	ALBEDO = mix(coal,aggregate,shoulder)*cloud_shadow(vec3(pos.x,elevation,pos.y));
 	ROUGHNESS = mix(.72-.09*ruts,.91,shoulder);
 	vec2 bump = mix(texture(cracks,road).rg,texture(pebbles,pos*.44).rg,shoulder)-.5;
 	NORMAL = normalize(NORMAL+(VIEW_MATRIX*vec4(bump.x,0.,-bump.y,0.)).xyz*1.24);
+	// Faint, moving sky glints at grazing angles only. Stay on the
+	// pavement surface so silhouettes and sights are never refracted.
+	float air = heat*(1.-shoulder)*smoothstep(42.,106.,length(VERTEX))*(1.-distance_fade*.64);
+	float eddy = texture(grit,pos*vec2(.21,.058)+vec2(lh_sky_time*.12,0.)).r;
+	EMISSION = vec3(.12,.154,.175)*air*smoothstep(.035,.28,eddy)*smoothstep(.92,1.,1.-abs(dot(NORMAL,VIEW)));
 	SPECULAR=.21;
 }

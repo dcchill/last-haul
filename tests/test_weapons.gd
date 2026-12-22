@@ -57,9 +57,9 @@ func test_native_art_sets_have_complete_materials() -> void:
 	# and cartridge. Neither belongs in a world or inventory assembly.
 	var budgets := {"pistol_p9": Vector2i(7161, 7161), "shotgun_farmhand": Vector2i(12000, 25000),
 		"rifle_rem700": Vector2i(18000, 35000), "rifle_galil": Vector2i(15000, 30000),
-		"rifle_ak47": Vector2i(15000, 30000), "rifle_m4_carbine": Vector2i(15000, 30000),
+		"rifle_ak47": Vector2i(15000, 30000),
 		"rifle_m16_service": Vector2i(15000, 30000)}
-	for id in ["rifle_parallax", "rifle_m16_service", "rifle_m4_carbine", "smg_hornet", "smg_vektor_m45",
+	for id in ["rifle_parallax", "rifle_m16_service", "smg_hornet", "smg_vektor_m45",
 			"pistol_p9", "shotgun_farmhand", "rifle_rem700", "rifle_galil", "rifle_ak47"]:
 		var model := WeaponModels.build_stack(ItemStack.create(id))
 		var count := 0
@@ -366,9 +366,9 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["launcher_rook", "lmg_m249_field", "lmg_m249_para", "pistol_p9", "rifle_ak47", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_rem700", "rifle_slr", "rifle_vss", "shotgun_farmhand", "smg_fmg9", "smg_ghm9", "smg_hornet", "smg_vektor_m45"]
+const ROSTER := ["launcher_rook", "lmg_m249_field", "lmg_m249_para", "pistol_p9", "rifle_ak47", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_rem700", "rifle_slr", "rifle_vss", "shotgun_farmhand", "smg_fmg9", "smg_ghm9", "smg_hornet", "smg_vektor_m45"]
 ## Built from swappable parts, so they have no fixed stats to record.
-const MODULAR := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_m4_carbine", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9"]
+const MODULAR := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9"]
 
 func test_viewmodel_forearm_motion() -> void:
 	# These motions used to flip the twist bones while both wrist targets
@@ -610,10 +610,7 @@ func test_model_700_bolt() -> void:
 
 func test_viewmodel_contacts_and_recovery() -> void:
 	var profiles := PlayerWeapons.Handling.Carry.PROFILE
-	t.check(not profiles.has("rifle_m4_carbine"), "M4 keeps its own wrist and reload tracks")
 	for id in ROSTER:
-		if id == "rifle_m4_carbine":
-			continue
 		t.check(profiles.has(ItemDB.weapon(id).get("pose", id)), id + " has a first-person profile")
 		var w := PlayerWeapons.new()
 		w.stack = ItemStack.create(id)
@@ -747,15 +744,15 @@ func test_viewmodel_contacts_and_recovery() -> void:
 
 func test_mcx_assembly() -> void:
 	var stack := ItemStack.create("rifle_mcx")
-	t.check(stack.parts.is_empty(), "MCX starts with no accessories")
+	t.check(stack.parts.keys() == ["muzzle"] and stack.parts.muzzle.id == "part_mcx_flash_hider", "MCX starts with its original removable flash hider")
 	var grid := InvGrid.new(8, 8)
-	for id in ["part_red_dot_micro", "part_supp_military"]:
+	for id in ["part_red_dot_micro", "part_muzzle_brake"]:
 		var accessory := ItemStack.create(id)
 		grid.add_auto(accessory)
 		t.eq(WeaponParts.fit(stack, accessory, [grid]), "", "MCX accepts " + id)
 	var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(stack.to_dict())))
 	t.eq(restored.parts.optic.id, "part_red_dot_micro", "MCX saves an optional optic")
-	t.eq(restored.parts.muzzle.id, "part_supp_military", "MCX saves an optional suppressor")
+	t.eq(restored.parts.muzzle.id, "part_muzzle_brake", "MCX saves an optional brake")
 	var fitted := WeaponModels.build_stack(restored)
 	t.check(fitted.has_node("Optic/ScopeLens"), "MCX uses the catalog optic")
 	var fitted_meshes := fitted.get_node("Body").get_children().map(func(node): return node.mesh)
@@ -764,7 +761,7 @@ func test_mcx_assembly() -> void:
 	var bare := WeaponModels.build_stack(restored)
 	t.check(not bare.has_node("Optic"), "no baked-in optic")
 	t.check(bare.get_node("Muzzle").position.z > fitted.get_node("Muzzle").position.z, "MCX restores the default marker")
-	t.eq(bare.get_node("Body").get_child_count(), 2, "MCX restores the bare exterior")
+	t.eq(bare.get_node("Body").get_child_count(), 1, "MCX stripped exterior has no baked hider")
 	var shared := bare.get_node("Body").get_children().filter(func(node): return node.mesh in fitted_meshes)
 	t.eq(shared.size(), 1, "the removable accessory replaces only the original trim")
 	for group in ["Mag", "Action", "Trigger"]:

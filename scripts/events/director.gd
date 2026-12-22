@@ -3,6 +3,7 @@ extends Node3D
 const Operations := preload("res://scripts/events/operations.gd")
 const Flights := preload("res://scripts/events/flights.gd")
 const Effects := preload("res://scripts/events/effects.gd")
+const Reports := preload("res://scripts/events/field_reports.gd")
 const Ground := ["patrol","checkpoint","convoy","recovery","tech_recovery","quarantine","rescue"]
 const Inserts := ["insert","research","containment"]
 const Strikes := ["containment_strike","support_strike","facility_strike"]
@@ -41,6 +42,10 @@ var _last_step := 0.0
 var ops := Operations.new()
 var flights := Flights.new()
 var fx := Effects.new()
+var reports := Reports.new()
+var results := []
+var eligible_rolls := {}
+var starts := {}
 
 func begin(r: Raid) -> void:
 	name = "WorldEvents"
@@ -54,12 +59,20 @@ func begin(r: Raid) -> void:
 	fx.host = self
 	next_roll = rng.randf_range(22,74)
 	_build_regions()
+	reports.bind(self,Profile.career.regions.get(raid.conditions.zone,{}))
+	raid.player.interacted.connect(interacted.bind(raid.player))
 	Stimuli.register(self)
+
+func interacted(target, actor: Player) -> void:
+	reports.interacted(target,actor)
 
 func _exit_tree() -> void:
 	Stimuli.unregister(self)
 	for e in active.values():
+		reports.release(e)
 		fx.restore(e)
+	reports.host = null
+	reports.raid = null
 	ops.host = null
 	flights.host = null
 	fx.host = null
@@ -310,11 +323,17 @@ func _blocked(id: String, manual: bool) -> String:
 		return "native groups"
 	if d.category == "horde" and not raid.drifters:
 		return "population"
+	if d.category == "report":
+		return reports.blocked(id,manual)
 	return ""
 
 func _eligible(id: String, site: Dictionary) -> bool:
 	var d: Dictionary = cfg.events[id]
+	if d.category == "report":
+		return not reports.eligible(id,site.id).is_empty()
 	if d.requires != "" and not site.flags.get(d.requires,false):
+		return false
+	if id=="mayday" and (site.indoor or site.facility or not safe_impact(site.p)):
 		return false
 	if d.category == "horde" and site.groups.is_empty():
 		return false
@@ -334,6 +353,8 @@ func _eligible(id: String, site: Dictionary) -> bool:
 		return false
 	if id in ["blackout","machinery"] and site.machine.switched_on != (id=="blackout"):
 		return false
+	if id=="blackout" and (not site.machine.running or site.machine.def.has("provides_power")):
+		return false
 	for e in active.values():
 		if e.site == site.id and e.id in ["lockdown","blackout"] and id in ["maintenance","machinery"]:
 			return false
@@ -345,8 +366,27 @@ func _eligible(id: String, site: Dictionary) -> bool:
 			return false
 	return true
 
+func safe_impact(at: Vector3) -> bool:
+	if raid.field_distance(at)<65:
+		return false
+	for exit: ExtractionPoint in raid.zone.extractions:
+		if at.distance_to(exit.zone_pos())<exit.radius+38:
+			return false
+	var stations := raid.zone.get_node_or_null("FieldRecords")
+	if stations:
+		for desk: Node3D in stations.get_children():
+			if at.distance_to(desk.global_position)<36:
+				return false
+	return true
+
 func candidates(id: String, region := -1, sampled := false) -> Array:
 	var sites := []
+	if cfg.events[id].category == "report":
+		# Authored stops can be a long walk from the twelve sampled AI regions.
+		for key in reports.anchors.get(id,{}):
+			if (region < 0 or key == region) and _eligible(id,locations[key]):
+				sites.append(locations[key])
+		return sites
 	for site in (sample_sites if sampled else locations.values()):
 		if sampled and Coop.phase=="active" and raid.field_distance(site.p)>Balance.SITE_RADIUS:
 			continue
@@ -385,6 +425,7 @@ func start(id: String, region := -1, manual := true, nearby := false) -> String:
 		e = {"serial":serial+1,"id":id,"category":d.category,"site":site.id,"p":site.p,"phase":"active","since":now,"age":0.0,"duration":d.duration,"members":[],"next":0.0,"nodes":[]}
 		var ok := true
 		match d.category:
+			"report": ok = reports.begin(e)
 			"air","rotor": ok = flights.begin(e,site)
 			"ambient","weather": fx.begin(e,site)
 			_: ok = ops.begin(e,site)
@@ -402,6 +443,16 @@ func start(id: String, region := -1, manual := true, nearby := false) -> String:
 	return "started %d %s at %d"%[serial,id,e.site]
 
 func _select() -> void:
+	var id := _draw()
+	if id != "":
+		var result := start(id,-1,false)
+		if result.begins_with("started") and OS.is_debug_build():
+			starts[id] = int(starts.get(id,0))+1
+	sample_sites.clear()
+
+# A diagnostic can exercise the real sampler against a live region snapshot
+# without spawning waves or rerolling any of the underlying loot tables.
+func _draw() -> String:
 	rolls += 1
 	var pick := rng.randf()
 	var tier := ""
@@ -411,12 +462,12 @@ func _select() -> void:
 			tier = k
 			break
 	if tier == "" or rng.randf()<.31 or now<ready_at.get(tier,0):
-		return
+		return ""
 	# Draw a bounded map-wide sample. Recent incidents get a seat in
 	# the sample but still need their own live eligibility and roll.
 	var pool := locations.values()
 	if pool.is_empty():
-		return
+		return ""
 	sample_sites.clear()
 	var offset := rng.randi_range(0,pool.size()-1)
 	for i in mini(12,pool.size()):
@@ -440,18 +491,24 @@ func _select() -> void:
 		var sites := candidates(id,-1,true)
 		if sites.is_empty():
 			continue
+		if OS.is_debug_build():
+			eligible_rolls[id] = int(eligible_rolls.get(id,0))+1
 		ids.append(id)
-		weights.append(d.weights[map] * (1.5 if d.requires!="" else 1.0))
-	if not ids.is_empty():
-		start(ids[rng.rand_weighted(weights)],-1,false)
-	sample_sites.clear()
+		weights.append(reports.weight(id,d.weights[map]) * (1.5 if d.requires!="" and d.category!="report" else 1.0))
+	return "" if ids.is_empty() else ids[rng.rand_weighted(weights)]
 
 func finish(e: Dictionary, result: String) -> void:
 	if not active.has(e.serial):
 		return
 	active.erase(e.serial)
-	if result=="interrupted":
-		resources.personnel += int(e.get("reserved",0))
+	reports.release(e)
+	if cfg.events[e.id].has("family"):
+		results.append(_fact(e,result))
+		if results.size()>48:
+			results.pop_front()
+	# Deploy and disembark consume this reservation by setting it to zero.
+	# A storm, a crash or an abort before touchdown never creates the squad.
+	resources.personnel += int(e.get("reserved",0))
 	cost -= int(cfg.tiers[cfg.events[e.id].tier][1])
 	fx.restore(e)
 	for n in e.nodes:
@@ -460,6 +517,20 @@ func finish(e: Dictionary, result: String) -> void:
 	history.append({"id":e.id,"serial":e.serial,"site":e.site,"result":result,"at":now,"members":e.members})
 	if history.size() > 64:
 		history.pop_front()
+
+func _fact(e: Dictionary, result: String) -> Dictionary:
+	return {"id":e.id,"family":cfg.events[e.id].family,"site":e.site,"serial":e.serial,
+		"at":int(now),"result":result,"observed":e.get("observed",false),
+		"helper":e.get("helper",false),"anchor":e.get("key","")}
+
+# Resolution reads a snapshot. It may be called for several squad members,
+# so never retire actors, roll RNG or apply the regional change here.
+func outcomes() -> Array:
+	var facts := results.duplicate(true)
+	for e in active.values():
+		if cfg.events[e.id].has("family"):
+			facts.append(_fact(e,e.get("result","unresolved")))
+	return facts
 
 func _physics_process(dt: float) -> void:
 	if not raid or not raid.started or raid.finished:
@@ -485,6 +556,9 @@ func _physics_process(dt: float) -> void:
 			e.age = now-e.since
 			if now>=e.next:
 				e.next = now+1.0
+				reports.tick(e)
+				if not active.has(e.serial):
+					continue
 				ops.tick(e,locations[e.site])
 				if not active.has(e.serial):
 					continue
@@ -506,6 +580,9 @@ func command(args: PackedStringArray) -> String:
 	var cmd := "status" if args.is_empty() else args[0]
 	var id := args[1] if args.size()>1 else ""
 	match cmd:
+		"reports":
+			return str({"region":reports.region,"issued":reports.issued,"next":reports.next_at,
+				"eligible":eligible_rolls,"starts":starts,"results":outcomes()})
 		"play":
 			if args.size()>3 or (args.size()==3 and (not args[2].is_valid_int() or int(args[2])<0)):
 				return "Usage: events play [id] [region]"

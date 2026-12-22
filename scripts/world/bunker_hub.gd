@@ -28,14 +28,17 @@ var _visiting: Node
 
 func party_layout() -> Dictionary:
 	var instances := {}
+	var models := {}
 	for key in Profile.bunker.instances:
 		var shown := {}
 		for field in ["def","variant","pos","yaw","parent","lpos","lyaw","room","phase","start","done","duration"]:
 			if Profile.bunker.instances[key].has(field):
 				shown[field] = Profile.bunker.instances[key][field]
 		instances[key] = shown
+		for slot in Profile.bunker.displays.get(key, {}):
+			models.get_or_add(key, {})[slot] = preload("res://scripts/build/field_case.gd").preview(Profile.bunker.displays[key][slot])
 	return {"version":BuildState.VERSION,"instances":instances,"rooms":Profile.bunker.rooms,
-		"finishes":Profile.bunker.finishes}
+		"finishes":Profile.bunker.finishes,"case_models":models}
 
 func visit(layout: Dictionary) -> void:
 	if not _visiting:
@@ -46,6 +49,7 @@ func visit(layout: Dictionary) -> void:
 		build_world.service.autosave = false
 		build_world._timer.stop()
 	_visiting.bunker.from_dict(layout)
+	_visiting.bunker.guest_models = layout.get("case_models", {})
 	build_world.sync()
 
 func _exit_tree() -> void:
@@ -184,13 +188,33 @@ func _setup_build(layer: CanvasLayer) -> void:
 			inventory_ui.svc.pc_id = id
 			inventory_ui.svc.changed.emit())
 	build_world.panel_requested.connect(build_ui.open_text)
+	build_world.station_requested.connect(_use_station)
 	build_ui.opened.connect(func():
 		build_mode.ui_open = true
 		_set_ui(true))
 	build_ui.closed.connect(func():
+		# Refresh existing parked models after desk work without touching
+		# their bay placement or spawning another copy of the vehicle.
+		if build_ui.kind == "text" and build_ui._extra.get("title") == "Garage":
+			for vehicle in garage_vehicles:
+				if is_instance_valid(vehicle) and vehicle.has_meta("garage_uid"):
+					var bay := VehicleGarage.record(Profile, vehicle.get_meta("garage_uid"))
+					if not bay.is_empty():
+						vehicle.state.from_dict(bay.data.get("state", {}))
 		build_mode.ui_open = false
 		if not services.visible and not pause_menu.visible:
 			_set_ui(false))
+
+func _use_station(id: String, capability: String) -> void:
+	match capability:
+		"medical":
+			open_service("Medical")
+			services.tabs.current_tab = 2
+			services.tabs.set_tab_hidden(1,true)
+		"radio":
+			inventory_ui.open("Operations")
+		"display","crafting":
+			build_ui.open_station(id, capability)
 
 ## Stands each stored vehicle in a bay of the garage, replacing what stood there.
 func show_garage() -> void:

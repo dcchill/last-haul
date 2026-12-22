@@ -44,7 +44,7 @@ func test_galil_stats() -> void:
 	t.eq(int(w.mag), 30, "it takes a 30-round magazine")
 	t.eq(int(w.rpm), 650, "it fires about 650 rounds a minute")
 	t.check(absf(s.total_weight() - 4.0) < 0.05, "a stock Galil weighs 4 kg (got %.2f)" % s.total_weight())
-	t.eq(s.parts.keys().size(), 3, "a stock Galil comes with barrel, handguard and stock")
+	t.eq(s.parts.keys().size(), 5, "a stock Galil comes with barrel, handguard, stock, grip and muzzle")
 	t.check(not WeaponParts.slots(s).has("under"), "and has no under rail")
 	t.eq(WeaponParts.sight_kind(s), "iron", "it aims over its iron sights")
 
@@ -59,31 +59,30 @@ func test_galil_parts_fit_rules() -> void:
 	t.eq(_fit(s, "part_galil_handguard_classic", g), "", "the classic handguard swaps back in")
 	t.check(not s.parts.has("under"), "and the grip comes off with the rail it sat on")
 	t.check(not WeaponParts.refusal(s, ItemStack.create("part_stock_m4")) == "", "AR-15 parts do not fit a Galil")
-	var m4 := ItemStack.create("rifle_m4_carbine")
-	t.check(WeaponParts.refusal(m4, ItemStack.create("part_galil_stock_modern")) != "", "and Galil parts do not fit an M4")
+	var slr := ItemStack.create("rifle_slr")
+	t.check(WeaponParts.refusal(slr, ItemStack.create("part_galil_stock_modern")) != "", "and Galil parts do not fit an SLR")
 	var eff := WeaponParts.effective(s)
 	var base := WeaponParts.effective(ItemStack.create("rifle_galil"))
 	t.check(float(eff.recoil_v) < float(base.recoil_v), "the modern build kicks less than the classic")
 
-func test_galil_takes_the_variable_scope() -> void:
+func test_galil_takes_the_fixed_scope() -> void:
 	var s := ItemStack.create("rifle_galil")
 	var g := _grid()
 	t.check(WeaponParts.slots(s).has("optic"), "the Galil has an optic slot")
 	t.eq(WeaponParts.sight_kind(s), "iron", "bare, it aims over its irons")
-	t.eq(_fit(s, "part_scope_1_4x", g), "", "the 1-4x scope goes on")
+	t.eq(_fit(s, "part_combat_4x", g), "", "the fixed 4x scope goes on")
 	t.eq(WeaponParts.sight_kind(s), "scope", "and it is a scope sight")
-	t.eq(WeaponParts.zoom_range(s), Vector2(1, 4), "that zooms from 1x to 4x")
+	t.eq(WeaponParts.zoom_range(s), Vector2(4, 4), "fixed four-power view")
 	var gun := WeaponModels.build_stack(s)
 	var lens := gun.find_child("ScopeLens", true, false)
 	t.check(lens != null, "the scope is drawn, with its lens")
 	var sight := (gun.get_node("Sight") as Node3D).position
 	t.check(sight.y > 0.06 and sight.z > -0.1, "and aiming looks through it (%s)" % str(sight))
 	gun.free()
-	var m4 := ItemStack.create("rifle_m4_carbine")
-	m4.parts.erase("rear")
-	t.eq(_fit(m4, "part_scope_1_4x", _grid()), "", "the same scope still fits an M4")
-	t.check(WeaponParts.refusal(ItemStack.create("rifle_rem700"), ItemStack.create("part_scope_1_4x")) == "", "and the 700")
-	t.check(WeaponParts.refusal(ItemStack.create("rifle_galil"), ItemStack.create("part_carry_handle")) != "", "the M4 carry handle still does not fit the Galil")
+	var slr := ItemStack.create("rifle_slr")
+	t.eq(_fit(slr, "part_combat_4x", _grid()), "", "the same scope still fits an SLR")
+	t.check(WeaponParts.refusal(ItemStack.create("rifle_rem700"), ItemStack.create("part_combat_4x")) == "", "and the 700")
+	t.check(WeaponParts.refusal(ItemStack.create("rifle_galil"), ItemStack.create("part_slr_sights")) != "", "the SLR sights still does not fit the Galil")
 
 func _galil_art(stack: ItemStack) -> Dictionary:
 	var model := WeaponModels.build_stack(stack)
@@ -109,7 +108,7 @@ func test_galil_cosmetics() -> void:
 				t.eq(_fit(s, "part_galil_stock_modern", grid), "", "complete the ACE appearance")
 			"collector":
 				t.eq(_fit(s, "part_galil_grip_vertical", grid), "", "Collector grip")
-				t.eq(_fit(s, "part_scope_1_4x", grid), "", "Collector optic")
+				t.eq(_fit(s, "part_combat_4x", grid), "", "Collector optic")
 			"stock_only":
 				t.eq(_fit(s, "part_galil_handguard_classic", grid), "", "return to the IMI appearance")
 		var art := _galil_art(s)
@@ -203,7 +202,7 @@ func test_boss_stats_and_gear() -> void:
 	t.eq(boss.weapon_stack.parts.handguard.id, "part_galil_handguard_modern", "with the modern handguard")
 	t.eq(boss.weapon_stack.parts.stock.id, "part_galil_stock_modern", "and the modern stock")
 	t.eq(boss.weapon_stack.parts.under.id, "part_galil_grip_vertical", "and a vertical grip")
-	t.eq(boss.weapon_stack.parts.optic.id, "part_scope_1_4x", "and the 1-4x scope")
+	t.eq(boss.weapon_stack.parts.optic.id, "part_combat_4x", "and the fixed 4x scope")
 	t.check(boss._model != null and boss._model.kind == "collector", "he wears his own model")
 	t.eq(boss.collision_layer, scav.collision_layer, "his body is on the scav layer, so bullets reach his hitboxes")
 	t.eq(boss._hitboxes.size(), 2, "he has a torso and a head")

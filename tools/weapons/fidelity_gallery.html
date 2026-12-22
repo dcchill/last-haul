@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Haul · Equipment inspection</title>
+<style>
+:root{color-scheme:dark;--ink:#edf2f2;--soft:#aebcbf;--brass:#f2be75;--line:#354043}
+*{box-sizing:border-box}
+body{max-width:1470px;margin:0 auto;background:#121719;color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:clamp(14px,3vw,54px)}
+header,nav,.split,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;border-color:var(--line);padding:12px 0}
+header{border-bottom:1px solid var(--line);margin-bottom:20px}
+footer{border-top:1px solid var(--line);margin-top:24px}
+a{color:var(--brass);text-underline-offset:4px}
+nav{gap:8px}
+b,label,small{font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+b{color:var(--brass)}
+small,label,p,footer{color:var(--soft)}
+h1{letter-spacing:-.035em;font-weight:590;margin:8px 0 0;font-size:clamp(1.6rem,3vw,2.6rem)}
+select,button{color:var(--ink);padding:8px 12px;background:#20282b;border:1px solid #485557;font:inherit;border-radius:5px;max-width:100%;cursor:pointer}
+option{background:#182022}
+button:hover,select:hover{border-color:var(--brass)}
+#item{flex:1;min-width:min(320px,100%)}
+#view{flex:0 1 260px}
+#stage{width:100%;overflow:hidden;aspect-ratio:1320/352;position:relative;background:#626971;border-radius:4px}
+#stage:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-right:2px solid var(--line)}
+#sheet{width:100%;display:block}
+.split{margin:18px 0 6px;justify-content:space-between}
+.split label{flex:1;text-align:center}
+main{display:grid;grid-template-columns:2fr 1fr;gap:5%;margin-top:18px}
+p{margin:5px 0 10px}
+#notes{color:var(--ink)}
+#parts{font-size:14px;padding:0;margin:6px 0}
+#parts li{display:flex;gap:10px;justify-content:space-between;list-style:none;border-bottom:1px solid var(--line);padding:4px 0}
+#price{font-variant-numeric:tabular-nums}
+#ref{max-width:100%;max-height:460px;border-radius:4px}
+@media(max-width:680px){main{display:block}#view{flex:1}#item{flex-basis:100%}select,button{font-size:14px;padding:8px}}
+</style></head>
+<body>
+<header><b>Last Haul &nbsp; / &nbsp; Equipment &nbsp; 01</b>
+<nav><a href="catalog.csv">Review ledger</a> · <a href="triangles.csv">Triangle counts</a> · <a href="recovery.csv">Sources</a></nav></header>
+<nav><button id="prev" aria-label="Previous item">←</button><button id="next" aria-label="Next item">→</button>
+<select id="item" aria-label="Equipment"></select><select id="view" aria-label="View"></select></nav>
+<h1 id="name"></h1>
+<small id="summary"></small>
+<div class="split"><label id="old"></label><label id="new"></label></div>
+<div id="stage"><img id="sheet" alt="Two side-by-side Godot captures"></div>
+<main><section><b>Inspection</b><p id="notes"></p><p id="issues"></p>
+<p id="detail"></p><p id="related"></p>
+<details id="reference"><summary>Local study references</summary>
+<p><select id="board" aria-label="Reference"></select></p>
+<img id="ref" alt="See the reference board in the separate offline pack">
+<p>Private study copies from the offline pack. <a href="../../../../Last_Haul_Weapon_Visual_Fidelity_Overhaul_Offline/REFERENCE_PROVENANCE.md">Attribution</a></p>
+</details></section><aside><b id="price"></b><ul id="parts"></ul></aside></main>
+<footer>Use ← and → to step through the catalog. Choose a view to compare finishes or poses.
+<a href="views/smg_fmg9.webp" id="expand">Open whole sheet</a></footer>
+<script>
+const data = /*ITEMS*/{}
+const $ = id => document.getElementById(id)
+const keys = Object.keys(data)
+const refs = ["A01_PBR_dark_finishes.jpg","A02_PBR_alternate_view.jpg","A03_studio_surface_clarity.jpg","A04_portfolio_lighting.png","B01_dark_brushed_aluminum.jpg","B02_molded_polymer_finishes.png","B03_polymer_microtexture.jpg","B04_rubber_surface.webp","B05_localized_paint_wear.jpg","B06_used_equipment_patina.jpg"]
+refs.forEach(r=>$("board").add(new Option(r.split(".")[0].replaceAll("_"," "),r)))
+keys.forEach(k=>$("item").add(new Option(data[k].name+"    /    "+k,k)))
+const link = (k,name) => {
+  const a=document.createElement("a")
+  a.href="#"+k
+  a.textContent=name
+  return a
+}
+function show(){
+  const key=$("item").value, d=data[key], name=$("view").value
+  const raid=d.raid.includes(name), options=raid?d.raid:d.views
+  const path="views/"+key+(raid?"-raid":"")+".webp"
+  $("stage").style.aspectRatio=raid?"1536/432":"1320/352"
+  $("sheet").src=path
+  $("sheet").style.transform="translateY("+(-100*options.indexOf(name)/options.length)+"%)"
+  $("expand").href=path
+  const vs=name.split(" vs ")
+  $("old").textContent=vs.length>1?vs[0]:d.origin===key?"Before":"Original · "+data[d.origin].name
+  $("new").textContent=vs.length>1?vs[1].replaceAll("_"," "):d.origin===key?"Revised":"Separated part"
+  const counts=d.variants[name] || d.counts
+  const caption=name==="slot empty vs fitted"?data[d.fitted].name:d.variants[name]?"Shown build":"Default"
+  $("price").textContent=Object.values(counts).reduce((a,b)=>a+b,0).toLocaleString()+" triangles · "+caption
+  $("parts").replaceChildren()
+  const names={body:key.startsWith("part_")&&!d.variants[name]?"Loose part":"Base assembly",front_sight:"Barrel front sight",stock_guard:"Stock guard",muzzle:"Fixed suppressor",optic:"Thermal unit"}
+  for(const [id,cost] of Object.entries(counts)){
+    const li=document.createElement("li"), num=document.createElement("span")
+    num.textContent=cost.toLocaleString()
+    li.append(data[id]?link(id,data[id].name):names[id] || id,num)
+    if(id===key) li.style.color="var(--brass)"
+    $("parts").append(li)
+  }
+  $("detail").textContent=raid?"Woodlands · Playable camera or external profile. Pose timing and vegetation can vary.":name==="field"||name.includes("paint")||name.includes("use")?"FIELD OS · Live preview on a common gray backing. Lighting and framing changed with the preview.":"Godot studio · Fixed lighting and exposure. The detail view intentionally crops the object."
+}
+function study(){
+  if($("reference").open) $("ref").src="../../../../Last_Haul_Weapon_Visual_Fidelity_Overhaul_Offline/references/"+$("board").value
+}
+function load(){
+  const key=Object.hasOwn(data,location.hash.slice(1))?location.hash.slice(1):"smg_fmg9"
+  const d=data[key], current=$("view").value
+  $("item").value=key
+  $("name").textContent=d.name
+  $("summary").textContent=(keys.indexOf(key)+1)+" / "+keys.length+"    ·    "+key+"    ·    "+d.status+"    ·    "+d.source_status
+  $("notes").textContent=d.baseline+" "+d.changes
+  $("issues").textContent=d.issues
+  $("view").replaceChildren()
+  for(const v of [...d.views,...d.raid]) $("view").add(new Option((d.raid.includes(v)?"Raid · ":"")+v.replaceAll("_"," "),v))
+  if([...d.views,...d.raid].includes(current)) $("view").value=current
+  $("related").replaceChildren()
+  for(const host of d.hosts) $("related").append(link(host,data[host].name),"  ")
+  $("board").selectedIndex=/grip|stock|guard|pmag/.test(key)?5:/scope|sight|light|dot/.test(key)?2:/ak47|rook/.test(key)?8:0
+  study()
+  show()
+}
+function move(n){location.hash=keys[(keys.indexOf($("item").value)+n+keys.length)%keys.length]}
+$("prev").onclick=()=>move(-1)
+$("next").onclick=()=>move(1)
+$("view").onchange=show
+$("item").onchange=()=>{location.hash=$("item").value}
+$("reference").ontoggle=study
+$("board").onchange=study
+window.onhashchange=load
+window.onkeydown=e=>{if(e.target.tagName!=="SELECT" && ["ArrowLeft","ArrowRight"].includes(e.key)) move(e.key==="ArrowRight"?1:-1)}
+load()
+</script>
+</body></html>

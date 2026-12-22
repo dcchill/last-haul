@@ -27,6 +27,9 @@ var variant := ""
 var search := ""
 var manage_id := ""
 var container_id := ""
+var station_slot := "tray"
+var station_gun: ItemStack
+var station_archive := false
 var _body: Control
 var _msg: Label
 var _msg_text := ""
@@ -62,6 +65,17 @@ func open_manage(iid: String) -> void:
 
 func open_storage() -> void:
 	kind = "storage"
+	_show()
+
+func open_station(iid: String, capability: String) -> void:
+	if capability not in ["display","crafting"] or not world.pieces.has(iid):
+		return
+	manage_id = iid
+	kind = capability
+	station_slot = "tray"
+	station_gun = null
+	station_archive = false
+	_msg_text = ""
 	_show()
 
 func open_container(iid: String) -> void:
@@ -137,6 +151,8 @@ func _rebuild() -> void:
 		"manage": title = "MANAGE"
 		"storage": title = "BUNKER STORAGE"
 		"container": title = "CONTAINER"
+		"display": title = "FIELD CASE"
+		"crafting": title = "WEAPON MAINTENANCE"
 		"text": title = String(_extra.get("title", ""))
 	if kind == "text" and title == "Gunsmith":
 		var bench := preload("res://scripts/gunsmith/panel.gd").new()
@@ -144,9 +160,11 @@ func _rebuild() -> void:
 		dim.add_child(bench)
 		return
 	if kind == "text":
-		min_size = Vector2(1080,574) if title=="Garage" else Vector2(520,220)
+		min_size = Vector2(minf(vp.x - 24, 1080), minf(vp.y - 24, 644)) if title=="Garage" else Vector2(520,220)
 	elif kind == "manage":
 		min_size = Vector2(560, 380)
+	elif kind in ["display","crafting"]:
+		min_size = Vector2(908, minf(vp.y * .88,710))
 	var holder := CenterContainer.new()
 	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(holder)
@@ -170,11 +188,11 @@ func _rebuild() -> void:
 			_manage(detail)
 		"storage": _storage(box)
 		"container": _container(box)
+		"display", "crafting":
+			preload("res://scripts/build/station_panel.gd").populate(self, box, world.pieces.get(manage_id))
 		"text":
 			if title=="Garage":
 				box.add_child(preload("res://scripts/ui/garage_view.gd").new())
-				if OS.is_debug_build():
-					box.add_child(UITheme.wrapped(String(_extra.text).split("\n")[-1],UITheme.DIM))
 			else:
 				box.add_child(UITheme.wrapped(String(_extra.get("text","")),UITheme.TEXT,480))
 	_msg = UITheme.label(_msg_text, 14, UITheme.WARN)
@@ -323,9 +341,10 @@ func _manage(box: VBoxContainer) -> void:
 			var check := service.upgrade_check(manage_id,opt.id)
 			var column := VBoxContainer.new()
 			actions.add_child(column)
-			var upgrade := UITheme.button("%s · %s" % [opt.name,BuildDefs.duration_text(opt.duration)], func():
+			var time := BuildDefs.duration_text(opt.duration) if opt.duration > 0 else "Ready now"
+			var upgrade := UITheme.button("%s · %s" % [opt.name,time], func():
 				var r := service.begin_upgrade(manage_id, String(opt.id))
-				say("Upgrade started." if r.ok else String(r.reason))
+				say(("Ready to finalize." if opt.duration == 0 else "Upgrade started.") if r.ok else String(r.reason))
 				_rebuild(), 380)
 			column.add_child(upgrade)
 			column.add_child(UITheme.wrapped(BuildDefs.cost_text(opt.cost)+"\n"+str(target.get("desc","")),UITheme.DIM,380))

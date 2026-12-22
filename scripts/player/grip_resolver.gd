@@ -4,6 +4,7 @@ extends RefCounted
 const Pose := preload("res://scripts/player/hand_pose.gd")
 const Weapons := preload("res://scripts/player/weapon_grips.gd")
 const Parts := preload("res://scripts/player/attachment_grips.gd")
+const Armory := preload("res://scripts/player/armory_hands.gd")
 const M4 := preload("res://scripts/player/m4_finger_poses.gd")
 const MARKERS := ["GripL", "GripR"]
 const SIDES := ["left", "right"]
@@ -14,6 +15,10 @@ const FACTORY := {
 	"part_galil_handguard_classic": "rifle_galil",
 }
 const PRIORITY := {"stock": 5, "handguard": 10, "grip": 15, "under": 20}
+# These contact surfaces were split out of the host without moving any
+# vertices. The same AR grip uses different authored hands on M4 and M16.
+const RECEIVER_POSE := ["part_smg_handguard_factory", "part_vektor_handguard_factory",
+	"part_ar_grip_factory", "part_ak_grip_factory", "part_galil_grip_factory"]
 # The procedural thumb release and the authored slide pull share finger
 # chains but approach the controls from different palm frames. These were
 # fitted with fit_contacts.py against the rigid assembly.
@@ -23,10 +28,44 @@ const PROCEDURAL_WRISTS := {
 		[Vector3(0.0477558, -0.0065922, 0.1052744), Quaternion(-0.4211157, -0.529612, 0.4801835, 0.5582083)],
 	],
 }
-# The folded hinge shares its contact surface with the host rail. Its
-# side lip on the Galil and lower shroud on the Hornet need separate fits.
+# Local offsets from the assembled glove contact checks in hand_matrix.
+# The rail provider takes precedence over the receiver where it replaces
+# the lip under the fingers. Never translate the actual weapon or rail.
 const RAIL_CLEARANCE := {
-	"part_grip_folding": {"rifle_galil": Vector3(-0.004, -0.004, 0), "smg_hornet": Vector3(0, -0.004, 0)},
+	"part_grip_folding": {
+		"smg_hornet": Vector3(0, -0.004, 0),
+		"part_smg_handguard_short": Vector3(0.006, -0.004, 0),
+		"part_smg_handguard_long": Vector3(0.006, -0.004, 0),
+		"smg_vektor_m45": Vector3(0.008, -0.002, 0),
+		"part_ak_handguard_short": Vector3(0.008, -0.002, 0),
+		"part_ak_handguard_long": Vector3(0.006, -0.002, 0),
+		"part_handguard_light": Vector3(0.006, -0.002, 0),
+		"rifle_mcx": Vector3(0.006, -0.002, 0),
+		"part_galil_handguard_modern": Vector3(0.008, -0.011, 0),
+		"part_galil_handguard_long": Vector3(0.008, -0.008, 0),
+		"lmg_m249_field": Vector3(0.004, -0.002, 0),
+		"lmg_m249_para": Vector3(0.004, -0.002, 0),
+	},
+	"part_hand_stop": {
+		"part_galil_handguard_modern": Vector3(0.004, -0.002, 0),
+		"part_galil_handguard_long": Vector3(0.002, 0, 0),
+		"lmg_m249_field": Vector3(0.004, -0.002, 0),
+		"lmg_m249_para": Vector3(0.004, -0.002, 0),
+	},
+	"part_grip_vertical": {"part_ak_handguard_short": Vector3(0, -0.004, 0)},
+	"part_vfg_minimal": {"part_ak_handguard_short": Vector3(0, -0.004, 0)},
+	"part_vfg_freeman": {"part_ak_handguard_short": Vector3(0, -0.002, 0), "part_ak_handguard_long": Vector3(0, -0.002, 0)},
+	"part_vfg_heretic": {"part_ak_handguard_short": Vector3(0, -0.004, 0), "part_ak_handguard_long": Vector3(0, -0.004, 0)},
+	"part_vfg_ridged": {"part_ak_handguard_short": Vector3(0, -0.004, 0), "part_ak_handguard_long": Vector3(0, -0.004, 0)},
+	"part_bipod": {
+		"part_vektor_handguard_compact": Vector3(0.002, 0, 0),
+		"part_vektor_handguard_long": Vector3(0.004, -0.014, 0),
+		"part_handguard_ris": Vector3(0, 0, -0.008),
+		"part_handguard_light": Vector3(0.004, -0.001, -0.012),
+		"rifle_mcx": Vector3(0.006, -0.001, -0.012),
+	},
+	"part_ak_zenit_rk3a": {"part_ak_zenit_liderhg": Vector3(0.002, 0, 0)},
+	"part_galil_grip_ergo": {"part_galil_handguard_modern": Vector3(-0.002, -0.006, 0)},
 }
 # The stock is the fore-end on this family. Relative corrections retain
 # the existing fit behind the long tip of the hunting stock.
@@ -56,7 +95,7 @@ static func has_weapon(id: String) -> bool:
 	return id == "rifle_m4_carbine" or Weapons.POSES.has(pose_id(id))
 
 static func has_part(id: String) -> bool:
-	return Parts.POSES.has(id) or FACTORY.has(id) or FORE_END.has(id) or id == "part_bipod"
+	return Parts.POSES.has(id) or Armory.POSES.has(id + "/left") or FACTORY.has(id) or FORE_END.has(id) or id == "part_bipod" or id in RECEIVER_POSE
 
 static func library_pose(id: String, side: int, from_clip := false) -> Pose:
 	var key := "%s/%d" % [id, side]
@@ -66,7 +105,13 @@ static func library_pose(id: String, side: int, from_clip := false) -> Pose:
 		return _library[key]
 	var row: Array
 	var profile: String = FACTORY.get(id, pose_id(id))
-	if profile == "rifle_m4_carbine":
+	# Geometry-specific contact can differ even when the action animation
+	# intentionally follows another weapon. Keep the original action alias.
+	var fit := id + "/" + str(SIDES[side])
+	if Armory.POSES.has(fit):
+		profile = id
+		row = Armory.POSES[fit]
+	elif profile == "rifle_m4_carbine":
 		row = Pose.m4_row(side, M4.POSES.support if side == 0 else M4.POSES.right)
 	elif Weapons.POSES.has(profile):
 		row = Weapons.POSES[profile].get(SIDES[side], [])
@@ -188,10 +233,10 @@ func _init(item: ItemStack, model: Node3D, from_clip := false) -> void:
 				continue
 			var frame: Transform3D = mount.frame
 			var anchor: Transform3D = mount.get(marker, anchors[side])
-			if side == 0 and RAIL_CLEARANCE.has(part.id):
-				anchor = anchor.translated_local(RAIL_CLEARANCE[part.id].get(weapon_id,Vector3.ZERO))
 			var override := library_pose(part.id, side) if builtin else null
-			if FORE_END.has(part.id) and side == 0:
+			if part.id in RECEIVER_POSE and builtin:
+				override = poses[side]
+			elif FORE_END.has(part.id) and side == 0:
 				anchor.origin += FORE_END[part.id]
 			elif part.id == "part_bipod" and side == 0:
 				# Bear on the rail behind the folded mount, never on its legs.
@@ -201,6 +246,10 @@ func _init(item: ItemStack, model: Node3D, from_clip := false) -> void:
 			elif not override and not mount.has(marker) and custom.is_empty():
 				diagnostics.append("Using host grip for " + part.id)
 				continue
+			if builtin and RAIL_CLEARANCE.has(part.id):
+				var offsets: Dictionary = RAIL_CLEARANCE[part.id]
+				var provider: String = item.parts.handguard.id if item.parts.has("handguard") else ""
+				anchor = anchor.translated_local(offsets.get(provider,offsets.get(weapon_id,Vector3.ZERO)))
 			_apply(side,part.id,anchor,override,custom,frame,rank)
 	for key in ["Mag", "Action", "Trigger", "ReloadSpare"]:
 		var node := model.get_node_or_null(key) as Node3D

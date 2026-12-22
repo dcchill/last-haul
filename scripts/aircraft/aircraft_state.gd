@@ -56,6 +56,8 @@ var dirt := 0.4
 var wear := 0.3
 var flight_s := 0.0
 var km := 0.0
+const Log := preload("res://scripts/inventory/service_record.gd")
+var service := {}
 var lifecycle := INACTIVE
 ## The engine has failed and needs repair before it will start again.
 var engine_failed := false
@@ -126,7 +128,10 @@ func instability() -> float:
 func damage(amount: float) -> bool:
 	if destroyed() or amount <= 0.0:
 		return false
+	var before := stage()
 	health = maxf(0.0, health - amount)
+	if stage() > before:
+		Log.record(service, "damage", "hit")
 	# Only a critically damaged airframe can lose its engine, and only to a blow: the bigger the
 	# hit, the likelier. A sound aircraft never fails by itself.
 	var d: Dictionary = def.get("damage", {})
@@ -144,6 +149,8 @@ func repair(amount: float, cap := 1.0) -> float:
 	health = clampf(health + maxf(0.0, amount), 0.0, maxf(limit, health))
 	if health_frac() >= float(def.get("damage", {}).get("engine_fail_health", 0.1)):
 		engine_failed = false
+	if health > before:
+		Log.record(service, "services", "repair")
 	return health - before
 
 func start_blocker() -> String:
@@ -344,7 +351,7 @@ func to_dict() -> Dictionary:
 	var st := {}
 	for pylon: String in stores:
 		st[pylon] = {"weapon": String(stores[pylon].weapon), "rounds": rounds(pylon)}
-	return {
+	var saved := {
 		"type": type_id,
 		"fuel": snappedf(fuel_l, 0.01),
 		"health": snappedf(health, 0.1),
@@ -358,10 +365,14 @@ func to_dict() -> Dictionary:
 		"engine_failed": engine_failed,
 		"destroyed": destroyed(),
 	}
+	if not service.is_empty():
+		saved.service = service.duplicate(true)
+	return saved
 
 ## Reads a saved state. Values are clamped, so a hand-edited save cannot hold more fuel or
 ## ammunition than the airframe carries, or less than none.
 func from_dict(d: Dictionary) -> void:
+	service = Log.restore(d.get("service", {}))
 	var lo := String(d.get("loadout", "unarmed"))
 	if AircraftDB.loadout(lo).is_empty():
 		lo = "unarmed"

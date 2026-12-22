@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
+global uniform vec4 lh_air;
 uniform sampler2D sprig : source_color, filter_linear_mipmap, repeat_disable;
 uniform float reach;
 uniform bool grass;
@@ -19,7 +20,7 @@ void vertex() {
 	if ((UV.x>=0.0 || grass) && range<120.0) {
 		float gust=sin(dot(origin.xz,vec2(.3,.17))+TIME*1.7)+.35*sin(4.3*TIME+origin.z);
 		float bend=grass ? height*height*3. : (1.-UV.y)*min(1.,VERTEX.y);
-		VERTEX.x+=.026*gust*bend*(1.-smoothstep(75.,120.,range));
+		VERTEX.x+=.026*lh_air.w*gust*bend*(1.-smoothstep(75.,120.,range));
 	}
 }
 void fragment() {
@@ -32,7 +33,9 @@ void fragment() {
 		// Thin stems carry many differently oriented leaves. Soften the
 		// broad planar highlight of each fan without flattening its twigs.
 		NORMAL=normalize(mix(NORMAL,VIEW_MATRIX[1].xyz,.46));
-		BACKLIGHT=albedo*.29;
+		float dry = willow ? .08 : .28;
+		albedo = mix(albedo,vec3(1.07,.97,.78)*dot(albedo,vec3(.23,.64,.13)),dry);
+		BACKLIGHT=albedo*.22;
 	} else if (willow && range<85.) {
 		// Borrow the longitudinal furrows from the existing bark set.
 		// Desaturate them and retain the red-grey willow stem colour.

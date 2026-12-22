@@ -1,4 +1,4 @@
-﻿# Last Haul attachment review
+# Last Haul attachment review
 
 ## Rail placement
 
@@ -80,3 +80,12 @@ Run from the project root with Blender 5.3, Python 3.12 with NumPy, SciPy and Pi
     godot --path . --rendering-method gl_compatibility res://tools/weapons/attachments/catalog_review.tscn -- LOOSE
     godot --path . --rendering-method gl_compatibility res://tools/weapons/attachments/catalog_review.tscn -- MOUNTED --mounted
     godot --path . --rendering-method gl_compatibility res://tools/weapons/attachments/catalog_review.tscn -- FIELD --field
+
+
+## BCM and Freeman orientation
+
+21 December 2026. The supplied BCM and FREEMAN foregrips faced backward in the baseline M249 Field assembly. Both meshes now turn 180° around the existing vertical pivot. The source export orientations, support-hand anchor positions and asymmetric rail footprints follow the turn. The inventory icons were rebaked from FIELD OS.
+
+Godot 4.7.2 matched mounted and loose views for both grips are in the `before-mounted`, `after-mounted`, `before-loose` and `after-loose` folders under `%TEMP%/last-haul-foregrip-orientation`. The mounted views confirm that both clamps remain seated and the grip bodies face the corrected direction. The [approved Woodlands deployment view](../../../Woodlands/after/deployment.jpg) guided the gameplay distance check. The revised Woodlands daytime captures are in `after-bcm` and `after-freeman`. The M249 body obscures the grips in that first-person view, so the mounted profiles provide the orientation evidence.
+
+The GLB buffers match the baseline byte for byte. Godot measured 2,400 triangles and one normal-mapped surface with tangents and LODs per grip. The weapon, attachment, Parallax, inventory and thermal suites passed 30,159 assertions, including 9,093 rail stops. The compile check passed 674 scripts. Navigation and shutdown diagnostics also appeared in the baseline. Frame timing, animation poses, and alternate lighting remain unverified.

@@ -49,12 +49,23 @@ func _ready() -> void:
 		"died": sub = "Killed after %s.%s Everything you carried is lost." % [_time(result.get("duration", 0.0)), _cause()]
 		"mia": sub = "Contact lost. You made it back to the settlement eventually, without your gear."
 	mast.add_child(UITheme.wrapped(sub,UITheme.TEXT))
+	if result.get("save_pending",false):
+		v.add_child(UITheme.wrapped("Return not saved. Check available storage and save in the bunker before closing the game.",UITheme.WARN,900))
+	if result.has("dispatch"):
+		v.add_child(UITheme.wrapped(result.dispatch,UITheme.ACCENT,900))
 	if result.has("pending"):
 		v.add_child(UITheme.wrapped("Squad transfers    %d delivered    %d pending    %d cancelled" % [result.delivered,result.pending,result.cancelled], UITheme.TEXT, 900))
 	if result.has("vehicle_kept"):
 		v.add_child(UITheme.wrapped("Your vehicle came home with you and is in the garage.", UITheme.GOOD, 900))
 	if result.has("vehicle_lost"):
 		v.add_child(UITheme.wrapped("Vehicle lost: %s." % result.vehicle_lost, UITheme.DANGER, 900))
+	if result.has("aircraft_kept"):
+		v.add_child(UITheme.wrapped("%s returned to the hangar." % result.aircraft_kept, UITheme.GOOD, 900))
+	if result.has("aircraft_left"):
+		var fee := "  /  %d scrip charged" % result.aircraft_fee if result.has("aircraft_fee") else ""
+		v.add_child(UITheme.wrapped("Left in the field  /  %s%s. Check Downed Bird in FIELD OS." % [result.aircraft_left, fee], UITheme.WARN, 900))
+	if result.has("aircraft_lost"):
+		v.add_child(UITheme.wrapped("Aircraft lost  /  %s." % result.aircraft_lost, UITheme.DANGER, 900))
 	v.add_child(HSeparator.new())
 	var facts := HBoxContainer.new()
 	facts.add_theme_constant_override("separation",24)

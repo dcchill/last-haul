@@ -108,6 +108,13 @@ static func apply_env(env: Environment) -> void:
 
 static func apply_sun(sun: DirectionalLight3D) -> void:
 	sun.directional_shadow_max_distance = SHADOWS[level("shadows", 3)][2]
+	if sun.has_meta("basin_cascades"):
+		# Retain the canyon splits on a live settings change, too.
+		var tier := level("shadows",3)
+		sun.directional_shadow_max_distance = [340.,780.,1650.,1900.][tier]
+		sun.directional_shadow_split_1 = [ .12,.033,.017,.017 ][tier]
+		sun.directional_shadow_split_2 = .069
+		sun.directional_shadow_split_3 = .293
 	# Low renders two cascades instead of four: half the shadow passes over the scene.
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if level("shadows", 3) == 0 \
 		else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS

@@ -30,13 +30,17 @@ static func apply_gear(p: Player, row: Dictionary) -> void:
 	if row.has("weapon") and ItemDB.has(row.weapon) and not ItemDB.weapon(row.weapon).is_empty():
 		weapon = ItemStack.create(row.weapon)
 		weapon.parts.clear()
+		if not row.get("parts") is Dictionary or not WeaponParts.Rails.well_formed(row.get("rail_positions",{})):
+			return
 		for slot in row.parts:
-			var data: Array = row.parts[slot]
-			if ItemDB.has(data[0]):
-				var part := ItemStack.create(data[0])
-				part.finish = data[1]
-				weapon.parts[slot] = part
-		if row.has("rail_positions") and WeaponParts.Rails.valid(weapon.id,weapon.parts,row.rail_positions):
-			weapon.rail_positions = WeaponParts.Rails.resolve(weapon.id,weapon.parts,row.rail_positions).positions
+			var data = row.parts[slot]
+			if not data is Array or data.size() != 2 or not data[0] is String or not data[1] is String or not ItemDB.has(data[0]):
+				return
+			var part := ItemStack.create(data[0])
+			part.finish = data[1]
+			weapon.parts[slot] = part
+		weapon.rail_positions = row.get("rail_positions",{}).duplicate(true)
+		if WeaponParts.validate_build(weapon) != "":
+			return
 	p.loadout.slots.primary = weapon
 	p.weapons._set_weapon("primary" if weapon else "")

@@ -77,8 +77,22 @@ func run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(rx.active.is_empty(),"invalidated sender")
+	var captions: bool = Game.settings.radio_subtitles
+	Game.settings.radio_subtitles = false
+	check(not rx.burst("dry",dispatch,"Aid","Count requested.",0),"no reception without signal")
+	check(rx.burst("call",dispatch,"Aid","Count requested.",.6),"field data burst")
+	timeout = Time.get_ticks_msec()+3000
+	while rx.strip.caption=="" and Time.get_ticks_msec()<timeout:
+		await get_tree().process_frame
+	check(rx.strip.visible and rx.strip.caption=="Count requested." and rx.strip.level==0,"readable text without voice or subtitles")
+	Game.settings.radio_subtitles = captions
+	check(rx.request("rl_warn",dispatch) and rx.active.id=="rl_warn","normal priority warning preempts text")
+	check(rx.burst("pending",dispatch,"Aid","Received.",.9) and rx.pending.size()==1,"secondary report waits")
+	rx.cancel(dispatch)
+	check(rx.active.is_empty() and rx.pending.is_empty(),"teardown removes queued data")
 	rx.queue_free()
-	await get_tree().process_frame
+	# Dummy audio releases stopped streams on its mixer thread.
+	await get_tree().create_timer(.16).timeout
 	check(AudioServer.bus_count==buses,"bus teardown")
 	print("RADIO ",count," checks, failures ",failures," peak ",peak)
 	get_tree().quit(int(failures>0))

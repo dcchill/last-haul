@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+global uniform vec4 lh_air;
 uniform float wind = 0.018;
 uniform float threshold = 0.37;
 
@@ -25,7 +26,7 @@ void vertex(){
 		COLOR.rgb *= mix(match_tone,1.0,own);
 	}
 	float wave = sin(dot(p.xz,vec2(0.47,0.24)) + TIME*1.53) + 0.43*sin(TIME*2.53 + p.z);
-	VERTEX.x += wave*wind*(1.0-UV.y);
+	VERTEX.x += wave*wind*(1.0-UV.y)*lh_air.w*mix(1.08,.58,fade_grow);
 	VERTEX = fade_collapse(VERTEX,fade_shown);
 }
 void fragment(){
@@ -37,7 +38,10 @@ void fragment(){
 	ALPHA_SCISSOR_THRESHOLD = threshold;
 	// Both faces share the same outward canopy normal.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	ALBEDO = leaf.rgb * COLOR.rgb;
+	vec3 pigment = leaf.rgb * COLOR.rgb;
+	float green = smoothstep(.01,.14,pigment.g-pigment.b);
+	vec3 moss = pigment * vec3(.83,.88,1.06);
+	ALBEDO = mix(pigment,mix(moss,vec3(dot(moss,vec3(.21,.72,.07))),.13),green);
 	ROUGHNESS = 0.88;
-	BACKLIGHT = ALBEDO * 0.42;
+	BACKLIGHT = ALBEDO * 0.29;
 }

@@ -15,9 +15,9 @@ ROOT = Path("assets/weapons")
 # Connected shells in the source artwork, ordered by first welded position.
 MASKS = {
     "ak47/ak47_split": {"Body_Geometry": (36, [15, 17, 20])},
-    "vektor_m45/vektor_m45_split": {"Body": (67, [24, 50, 57])},
+    "vektor_m45/vektor_m45_split": {"Body": (65, [24, 50, 55])},
     "attachments/ak47/zenit_ak47": {
-        "Artwork_barrel": (26, [11, 18, 22]),
+        "Artwork_barrel": (25, [10, 17, 21]),
         "Artwork_receiver": (63, [17, 29, 35]),
     },
     "shotgun/shotgun": {"Body": (32, [31])},

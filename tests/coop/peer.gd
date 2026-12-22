@@ -1,4 +1,6 @@
 extends Node
+var check_dispatch := OS.get_environment("LH_COOP_DISPATCH")=="1"
+var restored_visit := false
 var check_helix := OS.get_environment("LH_COOP_HELIX")=="1"
 var river := OS.get_environment("LH_COOP_RIVER")=="1"
 var household := ""
@@ -71,6 +73,10 @@ func _ready() -> void:
 		if not check_helix:
 			Coop.wire.impairment = stress
 	Profile.currency = currency if restart!=2 else 0
+	if check_dispatch and not host and restart!=2:
+		if preload("res://scripts/campaign/career.gd").perform(Profile,"accept","count")!="":
+			fail("personal order")
+			return
 	start = Time.get_ticks_msec()
 	timeout = start + (450000 if full else 240000)
 	if restart!=2 and not Coop.Manifest.valid(Coop.Manifest.pack(Profile)):
@@ -82,6 +88,11 @@ func _ready() -> void:
 		elif full and not light:
 			print("COOP_BUILD ",Time.get_ticks_msec())
 			raid = Raid.new()
+			if check_dispatch:
+				raid.ready_to_play.connect(func():
+					raid.inventory_ui = preload("res://scripts/ui/inventory_screen.gd").new()
+					raid.add_child(raid.inventory_ui)
+					Raid.Fieldwork.connect_player(raid,raid.zone))
 			raid.ready_to_play.connect(func(): print("COOP_INSERT ",Time.get_ticks_msec()," ",raid.player.global_position))
 			raid.headless_test = true
 			raid.setup(c)
@@ -100,8 +111,11 @@ func _ready() -> void:
 			fail("missing snapshots")
 			return
 		var died := offline_death and not host
-		if outcome.get("outcome") != ("died" if died else "extracted") or Profile.coop_pending or not Profile.load_save() or Profile.stats.extracts != int(not died) or Profile.currency != currency:
+		var pay := 105 if check_dispatch and not host else 0
+		if outcome.get("outcome") != ("died" if died else "extracted") or Profile.coop_pending or not Profile.load_save() or Profile.stats.extracts != int(not died) or Profile.currency != currency+pay:
 			fail("settlement")
+		elif check_dispatch and (Profile.career.jobs!=int(not host) or ("qw_tour_card" in Profile.tablet.evidence)==host or (not host and not restored_visit)):
+			fail("guest field copy or personal credit")
 		elif check_helix and not host and (Profile.genome.instability<=0 or Profile.genome.instability>6.01):
 			fail("instability settlement")
 		elif died and (not Profile.loadout.is_empty() or Profile.stats.deaths!=1):
@@ -110,6 +124,8 @@ func _ready() -> void:
 			fail("household transfer after reload")
 		elif seats and stage!=3:
 			fail("seat checks incomplete")
+		elif seats and host and not _seat_hold_saved():
+			fail("field aircraft cargo ownership after reload")
 		elif trade and (Profile.loadout.count_item("med_bandage")!=(4 if host else 0) or (host and (outcome.get("delivered",0)!=1 or outcome.get("pending",-1)!=0))):
 			fail("trade on disk "+str(Profile.loadout.count_item("med_bandage"))+" "+str(outcome.get("delivered")))
 		else:
@@ -167,6 +183,20 @@ func _process(_dt: float) -> void:
 				old_peer = Coop.routes.find_key("2")
 				if full:
 					original_player = Coop.world.actors["2"]
+					if check_dispatch:
+						# Host focus fixture. The solo campaign route exercises the
+						# raycast. Run the actual interaction and packet path here.
+						var desk := raid.zone.get_node("FieldRecords/Evidence_visitor")
+						raid.player.input_enabled = false
+						if desk.get_prompt(original_player)=="":
+							fail("guest locked behind host tablet")
+							return
+						raid.player.input_enabled = true
+						original_player.focus = desk
+						for tick in 160: Coop.world._actions("2",original_player,8)
+						if "visitor" not in original_player.get_meta("visited_desks",[]):
+							fail("host interaction")
+							return
 			if not Coop.roster["2"].live or not Coop.roster["2"].loaded or Coop.routes.find_key("2")==old_peer:
 				return
 			if full and original_player!=Coop.world.actors["2"]:
@@ -272,12 +302,20 @@ func _process(_dt: float) -> void:
 		for slot in Coop.roster:
 			Coop.finish(slot,{"outcome":"extracted","kills":{},"duration":1.0},Coop.plans[slot])
 	elif not host and Coop.phase=="active" and restart==1:
+		if check_dispatch and "qw_tour_card" not in Profile.tablet.evidence:
+			return
 		frames += 1
 		if frames>=30:
 			print("COOP_RESTART")
 			done = true
 			get_tree().quit()
 	elif full and not host and Coop.phase=="active":
+		if check_dispatch and not restored_visit and raid and raid.player and "visitor" in raid.player.get_meta("visited_desks",[]):
+			if raid.inventory_ui.is_open or "qw_tour_card" not in Profile.tablet.evidence:
+				fail("silent guest restore")
+				return
+			print("COOP_FIELD restored guest evidence")
+			restored_visit = true
 		if check_helix and not activated:
 			Coop.request("ability",{"index":0})
 			activated = true
@@ -386,7 +424,32 @@ func _seat_host(guest: Player) -> void:
 				return
 			guest.leave_aircraft(true)
 			raid.player.leave_aircraft(true)
+			# Both players leave their actual sidearms aboard an owned
+			# Kestrel and extract on foot. The host settles first.
+			air.freeze = true
+			air.set_physics_process(false)
+			air.uid = AircraftHangar.store(Profile,air.type_id,air.to_dict())
+			for rider: Player in [raid.player,guest]:
+				var pistol := rider.loadout.unequip("secondary")
+				if pistol==null or pistol.raid_origin!=Coop.world.actors.find_key(rider) or not air.cargo.add_auto(pistol):
+					fail("seat cargo setup")
+					return
+				air.set_meta("pistol_"+pistol.raid_origin,pistol.market_id)
+			currency = maxi(0,currency-int(AircraftHangar.cfg().abandon_fee_scrip))
 			stage = 3
+
+func _seat_hold_saved() -> bool:
+	var record := AircraftHangar.record(Profile,air.uid)
+	if record.is_empty() or record.status!=AircraftHangar.FIELD:
+		return false
+	var saved := InvGrid.from_dict(record.data.cargo).stacks()
+	var live := air.cargo.stacks()
+	if saved.size()!=1 or live.size()!=1 or not air.cargo.has_meta("recovery_hold"):
+		return false
+	if saved[0].market_id!=air.get_meta("pistol_1") or live[0].market_id!=air.get_meta("pistol_2"):
+		return false
+	print("COOP_FIELD_HOLD one owner weapon recoverable, one guest weapon in the live scene")
+	return true
 
 func _seat_guest() -> void:
 	var p := raid.player

@@ -83,7 +83,9 @@ var _far_grass := {"tiles": {}, "jobs": {}}
 var _far_tuft: Mesh
 var _tree_kinds: Array = []  # [full mesh, distant mesh]
 var _plants
+signal rain_changed(rate: float)
 var rain := 0.0
+var wet_materials: Array[ShaderMaterial] = []
 var _detail := 2
 var _streamed_at := Vector2.INF
 var _reach := GRASS_RANGE
@@ -392,10 +394,25 @@ func _build_tile(k: Vector3i) -> void:
 	_built[k] = arrays
 	_built_lock.unlock()
 
+func apply_rain(rate: float) -> void:
+	if is_equal_approx(rate,rain):
+		return
+	rain = rate
+	if _material:
+		_material.set_shader_parameter("rain",rain)
+	for mat: ShaderMaterial in _road_mats.values():
+		mat.set_shader_parameter("rain",rain)
+	for material in wet_materials:
+		material.set_shader_parameter("rain",rate)
+	rain_changed.emit(rate)
+	if _plants:
+		_plants.apply_rain(rate)
+
 func _prepare_material() -> void:
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
+		_material.set_shader_parameter("cloud_field", ZoneOutdoor._clouds())
 		_material.set_shader_parameter("rain",rain)
 		_material.set_shader_parameter("frost",load("res://assets/terrain/cove/frost.png"))
 		for family in ["sward","duff","earth","asphalt","gravel"]:
@@ -954,6 +971,7 @@ func _load_meshes() -> void:
 	if not _tree_kinds.is_empty():
 		return
 	_plants = preload("res://scripts/world/terrain/cove_plants.gd").new(_reach, _tree_swap(), TREE_RANGE)
+	_plants.apply_rain(rain)
 	_tree_kinds = _plants.trees
 	_far_tuft = _plants.make_far_grass()
 	_set_far_grass_fade(_reach)

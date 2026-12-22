@@ -91,6 +91,17 @@ func test_catalog() -> void:
 		renderer.free()
 		arms.free()
 
+func test_split_contacts_match_the_original_hand() -> void:
+	for id in ["smg_hornet", "smg_vektor_m45", "rifle_ak47", "rifle_m4_carbine", "rifle_m16_service", "rifle_galil"]:
+		var gun := ItemStack.create(id)
+		var model := WeaponModels.build_stack(gun, false)
+		var side := 0 if id.begins_with("smg_") else 1
+		for clip in [false, true]:
+			var profile := Resolver.new(gun, model, clip)
+			t.check(profile.poses[side] == Resolver.library_pose(id, side, clip), id + " keeps the original fingers")
+			t.check(profile.wrist(side).is_equal_approx(profile.default_wrists[side]), id + " keeps the original wrist")
+		model.free()
+
 func test_held_part_origins() -> void:
 	var items := []
 	for id in ItemDB.items:
@@ -467,6 +478,100 @@ func test_live_rebuild_and_body() -> void:
 	t.eq(WeaponParts.remove(item,"under",[bag]), "", "remove")
 	player.loadout.changed.emit()
 	t.check(w.grip_hands != active and w.grip_hands.support.is_equal_approx(start.support), "removal restores baseline")
+	arena.free()
+	Profile.new_profile()
+
+func test_fitted_armory_contacts() -> void:
+	for id in ["rifle_m200","rifle_l115a3","rifle_slr","lmg_m249_field","lmg_m249_para"]:
+		var item := ItemStack.create(id)
+		var model := WeaponModels.build_stack(item)
+		var h := Hands.new(item,model)
+		var both: bool = id in ["rifle_m200","rifle_l115a3"]
+		t.eq(h.profile.poses[0].resource_name, id if both else item.parts.under.id, id + " uses the fitted contact")
+		t.check(h.profile.poses[0] != Resolver.library_pose(Resolver.pose_id(id),0), id + " support differs from animation alias")
+		if both:
+			t.eq(h.profile.poses[1].resource_name,id,id + " has receiver-specific right hand")
+		t.check(h._poses == Hands.Grips.POSES[Resolver.pose_id(id)], id + " keeps the original actions")
+		model.free()
+
+func _tick_rig(p: Player, frames: int) -> void:
+	var w := p.weapons
+	for tick in frames:
+		w.state_t += 1.0/60
+		if w.state in ["drawing","holstering","inspecting"]:
+			w._handle_states(1.0/60)
+		w._animate(1.0/60)
+		w.grip_hands.pose(w.arms,w.model.transform)
+		p.body.update_pose(1.0/60,p.global_position)
+
+func _check_contacts(p: Player, left: String, right: String, phase: String) -> void:
+	var w := p.weapons
+	var h := w.grip_hands
+	t.eq(h.profile.sources,[left,right],phase + " current grip owners")
+	var view := w.model.transform.affine_inverse() * w.arms.transform
+	for side in 2:
+		var target := h.profile.wrist(side)
+		var bone: int = w.arms._chains[side][4]
+		var position := view * w.arms.rig.get_bone_global_pose(bone).origin
+		t.check(h.channels[side].wrist.is_equal_approx(target) and position.distance_to(target.origin) < 0.001, phase + " view wrist")
+		var body := p.body._weapon_pose(p.body.joints) * h.body_target(side)
+		t.check(p.body._points[PlayerAnimator.ARM_L+4*side+2].distance_to(body.origin)<0.001,phase + " body wrist")
+	for key in w.arms._finger_keys:
+		var pose := h.profile.poses[0 if key[4] else 1]
+		var rotation := w.arms.rig.get_bone_pose_rotation(key[0])
+		t.check(rotation.angle_to(pose.fingers[3*key[3]+key[6]])<0.002,phase + " " + str(key[5]))
+
+func test_both_hands_recover_on_live_build() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var p := arena.player
+	var w := p.weapons
+	p.dpm.state.grounded = true
+	var item := ItemStack.create("rifle_ak47")
+	p.loadout.slots.primary = item
+	w._set_weapon("primary")
+	w.arms = PlayerWeapons.ViewHands.new()
+	w.viewmodel.add_child(w.arms)
+	_tick_rig(p,60)
+	var initial := w.grip_hands
+	for id in ["part_ak_handguard_long","part_grip_vertical","part_ak_grip_ergo"]:
+		t.check(_fit(item,id),"live fit " + id)
+		p.loadout.changed.emit()
+		_tick_rig(p,2)
+	_tick_rig(p,60)
+	var active := w.grip_hands
+	t.check(not active.support.is_equal_approx(initial.support) and not active.firing.is_equal_approx(initial.firing),"both wrists changed")
+	_check_contacts(p,"part_grip_vertical","part_ak_grip_ergo","fitted")
+	w._start_inspect()
+	_tick_rig(p,180)
+	t.eq(w.state,"idle","finished inspection")
+	_check_contacts(p,"part_grip_vertical","part_ak_grip_ergo","inspection recovery")
+	var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(item.to_dict())))
+	w._reload_empty = true
+	w.state = "reloading"
+	w.state_t = 0.0
+	_tick_rig(p,roundi(w.reload_total()*0.82*60))
+	t.check(w.grip_hands.channels[1].weight < 0.1,"action owns right wrist")
+	for slot in ["under","grip"]:
+		t.eq(WeaponParts.remove(item,slot,[InvGrid.new(12,12)]),"","interrupt and remove " + slot)
+		p.loadout.changed.emit()
+	_tick_rig(p,60)
+	_check_contacts(p,"part_ak_handguard_long",item.id,"removed during action")
+	p.loadout.slots.primary = restored
+	p.loadout.changed.emit()
+	_tick_rig(p,60)
+	w.state = "reloading"
+	w.state_t = 0.0
+	_tick_rig(p,roundi(w.reload_total()*0.2*60))
+	t.check(w.grip_hands.channels[0].weight < 0.1,"action owns left wrist")
+	w.request_slot("secondary")
+	_tick_rig(p,60)
+	t.eq(w.slot,"secondary","switch interrupted the reload")
+	w.request_slot("primary")
+	_tick_rig(p,60)
+	_check_contacts(p,"part_grip_vertical","part_ak_grip_ergo","restored after switch")
+	t.check(w.grip_hands.support.is_equal_approx(active.support) and w.grip_hands.firing.is_equal_approx(active.firing),"saved fits survive switching")
 	arena.free()
 	Profile.new_profile()
 

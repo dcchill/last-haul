@@ -470,8 +470,15 @@ func _apply_medicine(s: ItemStack, helper: PlayerCondition) -> void:
 ## Services a weapon and credits what actually improved. Shared with the settlement.
 static func service(target: ItemStack, item: ItemStack, c: CharacterProgression) -> String:
 	var before := Reliability.neglect(target)
-	var msg := Reliability.apply_maintenance(String(item.def().maintenance.kind), target, item, c.mod("clean_strip_mult"))
+	var fouling := target.fouling
+	var stoppage := target.jam
+	var kind := String(item.def().maintenance.kind)
+	var msg := Reliability.apply_maintenance(kind, target, item, c.mod("clean_strip_mult"))
 	var better := before - Reliability.neglect(target)
+	# Cleaning strips oil, so it can clear a jam or remove carbon even
+	# when the overall neglect score does not improve.
+	if better > 0.0001 or target.fouling < fouling or target.jam != stoppage:
+		preload("res://scripts/inventory/service_record.gd").work_on(target, "services", kind)
 	if better > 0.05:
 		c.award("service", {"scale": better})
 	return msg

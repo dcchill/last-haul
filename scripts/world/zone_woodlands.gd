@@ -8,8 +8,6 @@ const TITLE := "Woodlands"
 const BRIEF := "Follow the old JCC relief route from the relay to the timber mill and the eastern trading street. Exploration only. No extraction points are available."
 const BOUNDS := DemTerrain.PLAY
 const MAP_IMAGE := "res://assets/terrain/woodlands_map.png"
-## The shared outdoor fog is tuned for streets; thinned so the ridges can be seen.
-const FOG_SCALE := 0.107
 const INSERTION_IDS := ["woodlands_northwest", "woodlands_northeast", "woodlands_southeast", "woodlands_southwest"]
 const INSERTION_TITLES := {
 	"woodlands_northwest": "Northwest Ridge",
@@ -21,7 +19,11 @@ const INSERTION_TITLES := {
 const STATION := preload("res://scripts/world/terrain/cove_station.gd")
 var terrain: DemTerrain
 var school: Node3D
-var _night := 0.0
+var _dispatch: STATION
+var _mist: FogMaterial
+# Channel samples in woodlands_features.json, clear of the occupied lots.
+const POOLS := [Vector2(-2711.6,1095.2),Vector2(-2681.2,840.5),Vector2(2348.4,2221.7),
+	Vector2(644.,419.5),Vector2(4113.9,-385.4)]
 
 const FOREST_AMBIENCE_ENTER := 0.68
 const FOREST_AMBIENCE_EXIT := 0.42
@@ -33,14 +35,20 @@ static func ambience_for_forest_cover(cover: float, previous_track: String = "")
 
 func ambience_track_at(world_position: Vector3, previous_track: String = "") -> String:
 	var local := terrain.to_local(world_position)
-	return ambience_for_forest_cover(terrain.forest_at(local.x, local.z), previous_track)
+	var cover := terrain.forest_at(local.x, local.z)
+	if atmosphere:
+		if atmosphere.wet > .09 or atmosphere.wind > (4. if previous_track=="wind" else 5.):
+			return "forest_wind" if cover > .42 else "wind"
+		if grade.night > .55:
+			return "crickets"
+	return ambience_for_forest_cover(cover, previous_track)
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	display_name = TITLE
 	bounds = BOUNDS
 	terrain = get_node("Terrain")
+	atmosphere = Regional.new(Regional.COVE,conditions_)
 	build_outdoor(rng_, conditions_, INSERTION_IDS[0])
-	grade.base_density *= FOG_SCALE
 	var chart := AtlasTexture.new()
 	chart.atlas = load(MAP_IMAGE)
 	var survey := terrain.survey_extent()
@@ -53,30 +61,15 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	for ins in insertions:
 		if ins.id != insertion_id:
 			spots.append(ins.pos)
-	_env.tonemap_exposure = 1.36
-	_env.adjustment_saturation = 1.02
-	_env.adjustment_contrast = 1.025
-	_env.glow_intensity = 0.2
-	_env.glow_bloom = 0.015
-	_env.volumetric_fog_length = 98.0
-	_env.volumetric_fog_ambient_inject = 0.28
-	_env.volumetric_fog_anisotropy = 0.43
-	_env.ssao_radius = 0.84
-	_env.ssao_intensity = 1.45
-	_sun.directional_shadow_blend_splits = true
-	_sun.light_volumetric_fog_energy = 0.66
-	var climate: Dictionary = conditions_.get("climate",{})
-	if climate.get("precip","") == "rain":
-		terrain.rain = float(climate.get("precip_rate",0.0))
 	var settlements := preload("res://scripts/world/terrain/cove_settlements.gd").new()
 	add_child(settlements)
 	settlements.build(self)
 	preload("res://scripts/world/terrain/cove_plan.gd").new().build(self)
 	preload("res://scripts/world/terrain/cove_backcountry.gd").new().build(self)
 	terrain.prime(spots)
-	var station := STATION.new()
-	add_child(station)
-	station.build(terrain)
+	_dispatch = STATION.new()
+	add_child(_dispatch)
+	_dispatch.build(terrain)
 	landmarks["station_07"] = terrain.OFFICE
 	bld("HELIX • Station 07",Rect2(terrain.OFFICE.x-2.4,terrain.OFFICE.z-2.0,4.8,4.0))
 	for insertion in insertions:
@@ -84,46 +77,30 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		add_child(post)
 		post.build(terrain,insertion)
 
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		_mist = FogMaterial.new()
+		_mist.albedo = Color("b8c9ce")
+		_mist.edge_fade = 2.4
+		_mist.density = 0.
+		for p: Vector2 in POOLS:
+			var cloud := FogVolume.new()
+			cloud.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
+			cloud.material = _mist
+			cloud.size = Vector3(42.,4.5,36.)
+			cloud.position = Vector3(p.x,terrain.height_at(p.x,p.y)+.62,p.y)
+			add_child(cloud)
+	light_for_hour(DayCycle.start_hour(conditions))
+
 func sun_height() -> float:
 	return 0.8
 
 func light_for_hour(hour: float) -> void:
-	_night = DayCycle.darkness(hour)
 	super.light_for_hour(hour)
-
-func adjust_look(look: Dictionary, late: float) -> void:
-	# Preserve the common weather attenuation and the night palette.
-	var daylight := 1.0-late
-	look.sun_energy *= 1.45+daylight*2.75
-	look.ambient *= 1.54+daylight*1.12
-	look.ambient_gain *= 1.15
-	look.sun_color = (look.sun_color as Color).lerp(Color(1.0,0.90,0.74),daylight*0.68)
-	look.shadow_blur *= 0.64
-	look.sun_disc_radius = 0.54
-	look.sun_disc_strength *= 4.0
-	look.glow_strength *= 1.5
-	look.sun_scatter *= 0.53
-	var clear: bool = conditions.get("weather","clear") == "clear" and conditions.get("climate",{}).get("precip","") == ""
-	if clear:
-		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.67,0.76,0.85),daylight)
-		look.belly_color = (look.belly_color as Color).lerp(Color(0.53,0.64,0.74),daylight)
-		look.gap_color = (look.gap_color as Color).lerp(Color(0.97,0.94,0.87),daylight)
-	# Keep a cool, diffuse sky above the trees after direct light falls below the ridges.
-	var dusk := late*(1.0-_night)
-	look.ambient_gain *= 1.0+1.65*dusk+0.58*_night
-	look.ambient *= 1.0+0.88*dusk
-	look.cloud_color = (look.cloud_color as Color).lerp(Color(0.43,0.49,0.59),dusk)
-	look.belly_color = (look.belly_color as Color).lerp(Color(0.30,0.34,0.42),dusk)
-	look.gap_color = (look.gap_color as Color).lerp(Color(0.58,0.52,0.48),dusk)
-	if clear and dusk > 0.0:
-		# A low, warm key against blue skylight. Keep the shared horizon fade.
-		look.sun_energy = lerpf(look.sun_energy, minf(look.sun_energy * 6.0, 4.4), dusk)
-		look.sun_color = (look.sun_color as Color).lerp(Color(1.0,0.60,0.24),dusk)
-		look.sun_scatter *= 1.0 - 0.82 * dusk
-		look.cloud_color = (look.cloud_color as Color).lerp(Color(0.32,0.52,0.82),dusk)
-		look.belly_color = (look.belly_color as Color).lerp(Color(0.24,0.31,0.48),dusk)
-		look.glow_color = (look.glow_color as Color).lerp(Color(1.0,0.55,0.21),dusk)
-		look.glow_strength += 1.9 * dusk
-		look.band_strength += 1.6 * dusk
-		look.sun_disc_color = (look.sun_disc_color as Color).lerp(Color(1.0,0.81,0.44),dusk)
-		look.sun_disc_strength *= 1.0 + 5.0 * dusk
+	if terrain and atmosphere:
+		terrain.apply_rain(atmosphere.wet)
+		if _mist:
+			var stillness := 1.-smoothstep(2.,6.,atmosphere.wind)
+			var damp := smoothstep(.44,.92,atmosphere.humidity)
+			_mist.density = (.002+.018*maxf(damp,atmosphere.wet)) * stillness * (1.+grade.late*.42)
+		if _dispatch:
+			_dispatch.set_rain(atmosphere.wet)

@@ -361,6 +361,12 @@ def ledgers(land):
         row.extend([original["containers"].get("stores","")," | ".join(installed)])
     phase2.extend_coverage(rows,land)
     overhaul.extend_coverage(rows,extra)
+    for row in rows[1:]:
+        if row[0]=="bunker" and row[3]=="quarters":
+            row[-3:]=["Optional field case and restored stations. No generated stock",
+                      "../Replayability/Bunker.md",
+                      "Aisle and close view inspected. Other player layouts open" if row[4]=="open"
+                      else "Expansion retained. Player placement review open"]
     return {"coverage.csv":rows,"summary.csv":summary,"archetypes.csv":catalog,"structures.csv":extra}
 
 
@@ -455,6 +461,10 @@ def evidence():
         require(not log["capture_failures"] and not log["failures"],"Rejected bunker capture")
     for name in ("Floor1_Top","Floor2_Top","HallEntrance","StartingRoom","SurfaceReturn","UpperBalcony","Materials_Hall"):
         check(OUT/"bunker"/(name+".jpg"))
+    replay=OUT.parent/"Replayability"
+    require((replay/"Bunker.md").is_file(),"Missing field case placement notes")
+    for name in ("before_approach","before_near","after_approach","after_near","side","unlit_near"):
+        check(replay/"case"/(name+".jpg"))
     for name in ("RandomGoods","Materials","Medical","ApparelArmor","ArmsDealer","Gunsmith","FoodEast","FoodWest"):
         for position in ("Front","Counter"):
             check(OUT/"bunker"/(position+"_"+name+".jpg"))

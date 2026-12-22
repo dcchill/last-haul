@@ -75,23 +75,48 @@ func test_model_builds_with_its_integrated_scope() -> void:
 	var muzzle := (m.get_node("Muzzle") as Node3D).position.z
 	t.check(muzzle < -0.6, "the suppressor runs out to the muzzle (%.2f)" % muzzle)
 	var tris := 0
-	for mi in m.find_children("*", "MeshInstance3D", true, false):
-		var mesh: Mesh = (mi as MeshInstance3D).mesh
+	var optic_tris := 0
+	var fixed_tris := 0
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		var mesh := mi.mesh
 		for i in mesh.get_surface_count():
 			var arrays := mesh.surface_get_arrays(i)
-			tris += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			var count := (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			tris += count
+			if mi.get_parent() == optic:
+				optic_tris += count
+			elif mi.get_meta("slot", "") == "muzzle":
+				fixed_tris += count
+				var shell := mi.transform * mi.get_aabb()
+				t.check(absf(shell.position.z - muzzle) < .0001, "fixed shell reaches the original marker")
 			var mat := mesh.surface_get_material(i) as BaseMaterial3D
 			t.check(arrays[Mesh.ARRAY_TEX_UV] != null and arrays[Mesh.ARRAY_TANGENT] != null,
 				"%s surface %d has UVs and tangents" % [mi.name, i])
 			t.check(mat != null and mat.albedo_texture != null and mat.normal_enabled and mat.normal_texture != null,
 				"%s surface %d has color and normal maps" % [mi.name, i])
-	# The supplied Meshy artwork is a texture-only revision.
+	t.eq(optic_tris, 1306, "original integrated optic")
+	t.eq(fixed_tris, 346, "one disconnected exterior island is now a fixed module")
+	t.eq(tris - optic_tris - fixed_tris, 3876, "receiver and animated meshes")
 	t.eq(tris, 5528, "supplied Parallax triangle count")
+	m.free()
+
+func test_parallax_sensor_keeps_fixed_shell() -> void:
+	var s := _rifle()
+	t.eq(_fit(s, "part_px_thermal"), "", "enhanced sensor fitted")
+	var restored := ItemStack.from_dict(s.to_dict())
+	var m := WeaponModels.build_stack(restored)
+	t.check(not restored.parts.has("muzzle"), "fixed shell adds no inventory item")
+	t.eq(m.find_children("ScopeLens", "Marker3D", true, false).size(), 1, "only the active optic has a lens")
+	var shells := 0
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		if mi.get_meta("slot", "") == "muzzle":
+			shells += 1
+	t.eq(shells, 1, "sensor overrides keep exactly one fixed shell")
 	m.free()
 
 func test_integrated_parts_cannot_be_replaced_or_doubled() -> void:
 	var s := _rifle()
-	for id in ["part_scope_6x", "part_red_dot_micro", "part_scope_1_4x", "part_suppressor"]:
+	for id in ["part_scope_6x", "part_red_dot_micro", "part_combat_4x", "part_ghm9_can"]:
 		t.check(_fit(s, id) != "", "%s does not fit" % id)
 	t.check(WeaponParts.slots(s) == ["stock", "under", "side", "module", "sensor"], "rails and the Eidolon sockets, no optic or muzzle")
 	t.check(bool(WeaponParts.effective(s).suppressed), "the suppressor is always there")
@@ -99,11 +124,10 @@ func test_integrated_parts_cannot_be_replaced_or_doubled() -> void:
 func test_optional_attachments_fit_and_keep_the_suppressor() -> void:
 	var s := _rifle()
 	t.eq(_fit(s, "part_bipod"), "", "bipod on the under rail")
-	t.eq(_fit(s, "part_weapon_light"), "", "light on the side rail")
+	t.check("side" in WeaponParts.slots(s), "side rail stays available")
 	t.check(bool(WeaponParts.effective(s).suppressed), "still suppressed with parts fitted")
-	t.eq(_fit(s, "part_laser_sight"), "", "a laser replaces the light")
 	var m := WeaponModels.build_stack(s)
-	t.check(m.get_node_or_null("Laser") != null, "the laser marker comes with it")
+	t.check(m.get_node_or_null("Laser") == null, "no laser on the empty rail")
 	t.check(m.get_node_or_null("Optic") != null, "the scope stays")
 	m.free()
 

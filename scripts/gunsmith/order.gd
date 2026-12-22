@@ -16,6 +16,8 @@ func rules() -> Dictionary:
 
 static func design(gun: ItemStack) -> Dictionary:
 	var d := {"id":gun.id, "parts":{}, "paint":gun.finish, "name":gun.custom_name, "finishes":{}}
+	if ItemDB.weapon(gun.id).has("separated_factory"):
+		d.parts_version = WeaponParts.parts_version(gun.id)
 	if not gun.rail_positions.is_empty():
 		d.rail_positions = gun.rail_positions.duplicate(true)
 	for k in gun.parts:
@@ -31,8 +33,10 @@ static func valid(d) -> bool:
 		return false
 	if not WeaponParts.Rails.well_formed(d.get("rail_positions",{})):
 		return false
+	if d.has("parts_version") and (typeof(d.parts_version) not in [TYPE_INT,TYPE_FLOAT] or (d.parts_version != 1 and d.parts_version != WeaponParts.parts_version(d.id))):
+		return false
 	for k in d:
-		if k not in ["id","parts","paint","name","finishes","rail_positions"]:
+		if k not in ["id","parts","paint","name","finishes","rail_positions","parts_version"]:
 			return false
 	for k in d.parts:
 		if not (k is String or k is StringName) or not d.parts[k] is String or not d.finishes.get(k,"") is String:
@@ -41,6 +45,74 @@ static func valid(d) -> bool:
 		if not d.parts.has(k):
 			return false
 	return true
+
+## Loadable presets and drafts must have a valid build even without an order.
+## Incomplete weapons are permitted while planning. Ownership is checked at quote time.
+static func preview_design(d) -> ItemStack:
+	if not valid(d):
+		return null
+	d = migrate_design(d)
+	if not ItemDB.weapon(d.id).has("slots"):
+		return null
+	var host := ItemStack.create(d.id)
+	host.parts.clear()
+	host.finish = d.paint
+	host.rail_positions = d.get("rail_positions",{}).duplicate(true)
+	for k in d.parts:
+		var id: String = d.parts[k]
+		if not ItemDB.get_def(id).has("part"):
+			return null
+		var part := ItemStack.create(id)
+		part.finish = d.finishes.get(k,"")
+		if part.finish != "" and part.finish not in WeaponParts.part_of(part).get("finishes",[]):
+			return null
+		host.parts[k] = part
+	return host if WeaponParts.validate_build(host) == "" else null
+
+## Designs hold part IDs instead of serialized ItemStacks. Match the save
+## migration without creating inventory or refitting a deliberately empty slot.
+static func migrate_design(d: Dictionary) -> Dictionary:
+	if not valid(d) or (d.id != "rifle_m4_carbine" and not ItemDB.has(d.id)):
+		return d
+	var records := {}
+	for slot in d.parts:
+		records[slot] = {"id":d.parts[slot]}
+	var updated := d.duplicate(true)
+	if d.id == "rifle_m4_carbine":
+		updated.id = "rifle_slr"
+	updated.parts.clear()
+	var migrated := ItemStack.migrate_loadout(d.id, records)
+	for slot in migrated:
+		updated.parts[slot] = migrated[slot].id
+	for slot in updated.finishes.keys():
+		if updated.parts.get(slot) != d.parts[slot]:
+			updated.finishes.erase(slot)
+	d = updated
+	for k in updated.parts:
+		var id: String = updated.parts[k]
+		updated.parts[k] = ItemStack.REPLACED_PARTS.get(id,id)
+	if updated.parts.get("optic") == "part_magnifier_3x" and not updated.parts.has("magnifier"):
+		updated.parts.optic = "part_red_dot_micro"
+		updated.parts.magnifier = "part_magnifier_3x"
+		if updated.finishes.has("optic"):
+			updated.finishes.magnifier = updated.finishes.optic
+			updated.finishes.erase("optic")
+	if int(d.get("parts_version", 0)) < WeaponParts.parts_version(d.id) and ItemDB.weapon(d.id).has("separated_factory"):
+		updated.parts.merge(WeaponParts.legacy_factory(d.id, updated.parts, int(d.get("parts_version", 0))))
+		updated.parts_version = WeaponParts.parts_version(d.id)
+	return updated
+
+static func migrate_book(book: Dictionary) -> void:
+	if book.drafts.has("rifle_m4_carbine"):
+		if not book.drafts.has("rifle_slr"):
+			book.drafts.rifle_slr = book.drafts.rifle_m4_carbine
+		book.drafts.erase("rifle_m4_carbine")
+	for id in book.drafts:
+		if book.drafts[id] is Dictionary:
+			book.drafts[id] = migrate_design(book.drafts[id])
+	for entry in book.presets + book.lists:
+		if entry is Dictionary and entry.get("design") is Dictionary:
+			entry.design = migrate_design(entry.design)
 
 static func grids() -> Array:
 	var out := []
@@ -105,6 +177,10 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 	if cap.is_empty() or guns.is_empty() or not valid(d) or (guns.size() > 1 and cap.tier < 3):
 		r.error = "Station or design unavailable"
 		return r
+	d = migrate_design(d)
+	if not preview_design(d):
+		r.error = "Missing or incompatible parts. Check mounts and positions."
+		return r
 	var stock := inventory()
 	var shops := offers()
 	r.lots = []
@@ -114,6 +190,9 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 	for gun: ItemStack in guns:
 		if gun == null or (not reference_only and not owned.has(gun)) or gun.id != d.id:
 			r.error = "Weapon unavailable"
+			return r
+		if not gun.unresolved_parts.is_empty():
+			r.error = WeaponParts.UNRESOLVED
 			return r
 		owned.erase(gun)
 		var trial := ItemStack.from_dict(gun.to_dict())
@@ -135,10 +214,6 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 					r.lines.append("Return   /   " + ItemDB.display_name(gun.parts[k].id))
 		for k in d.parts:
 			var id: String = d.parts[k]
-			if not ItemDB.has(id) or ItemDB.get_def(id).get("part",{}).get("slot") != k or not WeaponParts.matches_host(gun.def().weapon,ItemDB.get_def(id).part):
-				r.lines.append("Missing   /   " + id)
-				r.error = "Missing or changed content"
-				continue
 			var s: ItemStack = gun.parts.get(k)
 			var label := "Factory reference" if reference_only else "Installed"
 			if not s or s.id != id:
@@ -158,7 +233,7 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 							r.lots.append(lot.key)
 							var cost: int = lot.price+DeCay.freight(lot)
 							r.subtotal += cost
-							label = "deCay $%d + $%d freight / %dh" % [lot.price,DeCay.freight(lot),DeCay.eta(lot)]
+							label = "deCay $%d + $%d freight / %d min" % [lot.price,DeCay.freight(lot),DeCay.eta(lot)]
 							s = ItemStack.from_dict(lot.s)
 					elif not shops.has(id) or shops[id].lock != "":
 						r.error = "Unavailable parts"
@@ -176,20 +251,15 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 					copy.finish = d.finishes[k]
 			trial.parts[k] = copy
 		var positions: Dictionary = d.get("rail_positions",{})
-		if not WeaponParts.Rails.valid(gun.id,trial.parts,positions):
-			r.error = "Check rail positions and clearance"
+		trial.rail_positions = positions
+		var why := WeaponParts.validate_build(trial)
+		if why != "":
+			r.error = why
 		trial.rail_positions = WeaponParts.Rails.resolve(gun.id,trial.parts,positions).positions
 		if trial.rail_positions != gun.rail_positions:
 			r.lines.append("Adjust rail positions")
 		if not WeaponParts.has_barrel(trial) or WeaponParts.needs_magazine(trial):
 			r.error = "Incomplete weapon. Fit the barrel and required magazine."
-		var rounds := trial.rounds
-		trial.rounds = 0
-		for part in trial.parts.values():
-			var why := WeaponParts.refusal(trial,part)
-			if why != "":
-				r.error = why
-		trial.rounds = rounds
 		r.jobs.append({"gun":gun,"trial":trial,"parts":parts,"out":removed,"positions":trial.rail_positions})
 	r.fee = 0 if market else ceili(r.subtotal * float(cap.fee) / 100.0)
 	r.total = r.subtotal + r.fee
@@ -236,7 +306,7 @@ func _apply(r: Dictionary) -> String:
 		touched[pair[0]] = true
 	for j in r.jobs:
 		var gun: ItemStack = j.gun
-		saved[gun] = [gun.parts,gun.finish,gun.custom_name,gun.found_in_raid,gun.rail_positions]
+		saved[gun] = [gun.parts,gun.finish,gun.custom_name,gun.found_in_raid,gun.rail_positions,gun.market_id,gun.service.duplicate(true)]
 		for p in j.out + j.parts.values():
 			saved[p] = [p.parts,p.finish,p.custom_name,p.found_in_raid]
 		WeaponParts._commit(gun,j)
@@ -276,6 +346,8 @@ func _apply(r: Dictionary) -> String:
 			s.custom_name = old[2]
 			if old.size() > 4:
 				s.rail_positions = old[4]
+				s.market_id = old[5]
+				s.service = old[6]
 			if old.size() > 3:
 				s.found_in_raid = old[3]
 		return error

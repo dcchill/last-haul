@@ -282,7 +282,7 @@ func test_item_defs_complete() -> void:
 func test_rifle_ammo_variants() -> void:
 	var cases := [
 		{"weapon": "rifle_ak47", "caliber": "762x39", "standard": "ammo_762x39", "ap": "ammo_762x39_ap", "sp": "ammo_762x39_sp"},
-		{"weapon": "rifle_m4_carbine", "caliber": "556", "standard": "ammo_556_nato", "ap": "ammo_556_nato_ap", "sp": "ammo_556_nato_sp"},
+		{"weapon": "rifle_slr", "caliber": "556", "standard": "ammo_556_nato", "ap": "ammo_556_nato_ap", "sp": "ammo_556_nato_sp"},
 	]
 	for c in cases:
 		var ids := ItemDB.ammo_ids_for_caliber(c.caliber)

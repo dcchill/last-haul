@@ -2,7 +2,9 @@
 
 The Arms Dealer sells the eleven builds and their ammunition. The Gunsmith sells the removable parts. Weapon crates can also yield the new builds, ammunition, PMAGs and VZOR-4. See the [catalog](../../../../data/armory.json), [asset inventory](../inventory.csv) and [rebuild instructions](../../../../tools/weapons/armory/README.md).
 
-[![The eleven factory builds, 34 removable parts and four ammunition types](inventory.jpg)](inventory.jpg)
+[![Original inventory with eleven builds, 34 removable parts and four ammunition types](inventory.jpg)](inventory.jpg)
+
+The current set has 42 removable parts. See the [separation and lens review](../Fidelity/armory.md) for individual triangle counts, fixed modules and factory comparisons. The sheets on this page document the original import.
 
 ## Rates and damage
 
@@ -28,9 +30,21 @@ Semi-auto and bolt-action RPM values set the shortest game interval between shot
 
 Unload before detaching or replacing a magazine. Loose rounds stay in the inventory system. Fit a compatible magazine before reloading. Val and VSS magazines interchange and set capacity to 20 or 10. The SLR and QBZ-97 share magazines. The two M249s share drums. The three AK PMAG finishes replace the standard AK-47 magazine in its existing animated socket. Removing an optional PMAG restores the original AK magazine.
 
-The VZOR-4 takes the catalog magnifiers. Each supplied M249 sight and hinged magnifier comes off as one rail assembly. The Field magnifier sits to the side and the Para uses the raised 3× configuration. The FMG sight handle, SLR light and foregrip, long rifle optics and other fitted accessories have separate inventory models. The Val and VSS have integral suppressors. Their muzzle slots stay closed.
+The Field and PARA holographic sights fit top rails and accept a removable riser. Both M249 magnifiers use the raised PARA hinge and provide a fixed 3× view behind compatible dots, including the VZOR-4. Each sight works alone. Removing it returns its riser and magnifier to inventory. The three pieces move together when repositioned on a rail. The SLR, QBZ-191 and both M249s have removable paired iron sights. The SLR and QBZ-97 have removable factory muzzle fittings. The FMG sight handle, SLR light and foregrip, long rifle optics and other fitted accessories have separate inventory models. The Val and VSS integral suppressors have separate meshes. Their muzzle slots stay closed.
 
 The importer retains the supplied color, normal and material maps and derives edge and recess masks for the game's finish treatment. Close views show wear on exposed corners, handled grips, magazine faces and sight housings. The mounts, magazine pivots and sight axes use the supplied geometry. Hand motion uses existing weapon profiles. The source pack came from the project owner. Redistribution rights remain unverified.
+
+## Detachable optics review
+
+The supplied Field housing and riser retain 4,779 and 2,954 triangles respectively. The raised PARA magnifier contributes 11,438 triangles. The split adds one separately rendered part to each factory setup. The Field now uses the scope viewport during magnified aim. Frame time changes remain unmeasured.
+
+The first contact audit found gaps on the AK side mount and Hornet. Lowering the unraised Field housing by 2 mm cleared both. The [repeat fit audit](optics/fit.csv) screened 380 builds across 18 hosts. Its automated bounds checks do not establish visual clearance at every stop. The [Woodlands aiming checks](optics/ads.csv) measured a maximum offset of 0.43 pixels at 1024 × 576.
+
+| Setup | First-person view |
+|---|---|
+| Factory M249 | [Field](optics/00001.jpg) and [PARA](optics/00002.jpg) |
+| M4 with rotated VZOR-4 | [Alone](optics/00003.jpg) and [with Field magnifier](optics/00004.jpg) |
+| M4 with Field holo | [Alone](optics/00005.jpg), [low 3×](optics/00006.jpg), [raised 3×](optics/00007.jpg) and [generic 3×](optics/00008.jpg) |
 
 ## Woodlands verification
 

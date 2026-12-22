@@ -2,13 +2,18 @@
 .godot/
 /staging/asset_pipeline/*
 !/staging/asset_pipeline/.gdignore
-/tools/asset_pipeline/**/__pycache__/
 /android/
 builds/
 *.tmp
 *.log
 *.bak
 graphify-out/
+# Generated Python and Blender files.
+__pycache__/
+*.pyc
+*.blend[0-9]*
+# Godot's temporary copies of the shipped latency upscaling libraries.
+/addons/latency_upscaling/bin/~*.dll
 # Downloaded voxel reference is not a game dependency.
 addons/zylann.voxel/
 export_credentials.cfg
@@ -19,6 +24,7 @@ Thumbs.db
 assets/topo/
 /temp/
 /.animation-local/
-/tools/local_animation/__pycache__/
-/tools/animation_review/__pycache__/
 /.codex/config.toml
+/Documentation/AssetProduction/
+/Documentation/Environment/
+/Documentation/Replayability/

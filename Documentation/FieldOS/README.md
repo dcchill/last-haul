@@ -1,5 +1,7 @@
 # FIELD OS implementation and review
 
+Open **Operations** with F2. The [survivor campaign guide](../Replayability/README.md) covers Dispatch, Projects, Inquiries, Intel and Journal. Deployment retains each region’s local assignments. Accept and file personal work in your own bunker.
+
 In a deployment, the [FIELD OS radio receiver](../Whiteout/Overseer.md#authoring-a-transmission) can play voice messages with a compact signal trace and subtitles. It leaves the tablet stowed. The Audio settings control radio volume and subtitles. [First-person view](../Whiteout/validation/overseer/first.jpg) and [third-person view](../Whiteout/validation/overseer/third.jpg) show the overlay.
 
 FIELD OS runs in the bunker and during deployments. Start with [the approach](approach.jpg), [Home](home.jpg), [Inventory](inventory.jpg), [Navigation](navigation.jpg) and [Medical](medical.jpg). [Before](before.jpg) and [after](after.jpg) show the surrounding raid. These are Godot captures from the Everglades review scene.

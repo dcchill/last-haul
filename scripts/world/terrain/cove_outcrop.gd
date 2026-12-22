@@ -18,6 +18,7 @@ func start(terrain: DemTerrain,title: String,center: Vector2) -> void:
 	stone.set_shader_parameter("pits",preload("res://assets/materials/gravel/gravel_normal.jpg"))
 	stone.set_shader_parameter("orm",preload("res://assets/materials/gravel/gravel_orm.jpg"))
 	stone.set_shader_parameter("rain",terrain.rain)
+	terrain.wet_materials.append(stone)
 	for batch: SurfaceTool in [bodies,cobbles]:
 		batch.begin(Mesh.PRIMITIVE_TRIANGLES)
 		batch.set_material(stone)

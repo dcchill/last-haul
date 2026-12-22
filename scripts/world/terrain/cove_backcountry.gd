@@ -76,11 +76,17 @@ func _banks(ground: DemTerrain,ford: STONE,bridge: BRIDGE) -> void:
 				ground.add_regrowth(FORD+Vector2(x,z),1 if j%4 else 5,rng.randf_range(0.51,0.95),j*2.14)
 	shore.flush()
 	ford.flush()
-	# Drips from the sheltered timber only when the raid starts in rain.
-	if ground.rain>0:
-		var drip := Sfx.make_loop_3d("drip_loop",-20.0,13.0)
-		drip.position = Vector3(0,-0.38,0)
-		bridge.add_child(drip)
+	# Keep one local emitter. Let the deck drain after the shower.
+	var drip := Sfx.make_loop_3d("drip_loop",-20.0,13.0)
+	drip.position = Vector3(0,-0.38,0)
+	drip.autoplay = ground.rain > .02
+	bridge.add_child(drip)
+	ground.rain_changed.connect(func(rate: float):
+		if rate > .02 and not drip.playing:
+			drip.play()
+		elif rate <= .02 and drip.playing:
+			drip.stop()
+		drip.volume_db = Sfx.gain_db("drip_loop")-20.+linear_to_db(clampf(rate*2.,.01,1.)))
 
 func _headwaters(ground: DemTerrain,gorge: STONE) -> void:
 	# Inclined headwater reach. Keep a walkable bank to the west.
@@ -116,6 +122,8 @@ func _headwaters(ground: DemTerrain,gorge: STONE) -> void:
 	rush.unit_size = 7
 	rush.position = Vector3(0,0.33,0)
 	gorge.add_child(rush)
+	ground.rain_changed.connect(func(rate: float):
+		rush.volume_db = Sfx.gain_db("rain_loop")-10.5+rate*3.)
 
 func _ridge(ground: DemTerrain,summit: STONE) -> void:
 	# Exposed shoulder, open downhill to the southwest. Preserve the trees

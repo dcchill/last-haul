@@ -117,9 +117,6 @@ static func _glyph(ci: CanvasItem, cat: String, s: ItemStack, r: Rect2, col: Col
 			ci.draw_rect(Rect2(c - Vector2(m * 0.5, m * 0.8), Vector2(m, m * 1.6)), col)
 			ci.draw_rect(Rect2(c - Vector2(m * 0.25, m), Vector2(m * 0.5, m * 0.25)), col)
 
-const PLATFORM_NAME := {"ak47": "AK-47", "ar15": "M4/M16", "galil": "Galil", "vektor": "Vektor M45", "smg": "K-45",
-	"bolt": "Model 700", "shotgun": "Farmhand", "pistol": "P9", "parallax": "M-77"}
-
 ## Multi-line description for the detail panel.
 static func treatment(s: ItemStack) -> String:
 	var m: Dictionary = s.def().get("medical",{})
@@ -132,9 +129,13 @@ static func treatment(s: ItemStack) -> String:
 		effects.append("Health +%d" % m.heal)
 	return " · ".join(effects)
 
+const Log := preload("res://scripts/inventory/service_record.gd")
+
 static func summary(s: ItemStack, loadout: Loadout) -> String:
 	var d := s.def()
 	var lines := ["%s · %d × %d · %.2f kg" % [ItemDB.CATEGORY_LABEL.get(d.category,d.category),d.w,d.h,s.total_weight()]]
+	if not s.service.is_empty():
+		lines.append(Log.summary(s.service))
 	if d.has("weapon"):
 		var w := WeaponParts.effective(s)
 		lines.append("%s · %d / %d loaded" % [ItemDB.display_name(s.ammo_type),s.rounds,w.mag])
@@ -168,12 +169,17 @@ static func summary(s: ItemStack, loadout: Loadout) -> String:
 				var before := WeaponParts.effective(worn)
 				var after := WeaponParts.effective(s)
 				lines.append("Aim time %+.2f s · Recoil %+.1f" % [after.ads_time-before.ads_time,after.recoil_v-before.recoil_v])
+	var project := preload("res://scripts/campaign/projects.gd").use_for(Profile,s.id)
+	if project!="":
+		lines.append(project)
 	lines.append(d.get("desc",""))
 	return "\n".join(lines)
 
 static func describe(s: ItemStack) -> String:
 	var d := s.def()
 	var lines := []
+	if Log.tracks(d):
+		lines.append(Log.summary(s.service, true))
 	lines.append("%s · %s · %s" % [ItemDB.CATEGORY_LABEL.get(d.category, d.category), String(d.rarity).capitalize(), "%dx%d" % [int(d.w), int(d.h)]])
 	lines.append("Weight %.2f kg · Value %s (sells for %s)" % [s.total_weight(), UITheme.money(s.total_value()), UITheme.money(int(s.total_value() * 0.6))])
 	if d.has("weapon"):
@@ -194,19 +200,13 @@ static func describe(s: ItemStack) -> String:
 			lines.append(rs)
 	if d.has("part"):
 		var guns: Array = []
-		if not d.part.has("hosts"):
-			for family in [d.part.platform] + d.part.get("also", []):
-				guns.append(PLATFORM_NAME.get(family, family))
 		for candidate in ItemDB.items.values():
-			var host: Dictionary = candidate.get("weapon", {})
-			if not WeaponParts.matches_host(host, d.part):
-				continue
-			if not d.part.has("hosts") and host.model == host.platform:
-				continue
-			if d.part.slot in host.slots or (d.part.slot == "magnifier" and "optic" in host.slots):
-				if not candidate.short in guns:
-					guns.append(candidate.short)
-		lines.append("%s · fits %s" % [WeaponParts.LABEL[d.part.slot], ", ".join(guns)])
+			var host: Dictionary = candidate.get("weapon",{})
+			if WeaponParts.matches_host(host,d.part) and WeaponParts.refusal(ItemStack.create(candidate.id),s) == "":
+				guns.append(candidate.short)
+		lines.append(WeaponParts.LABEL[d.part.slot])
+		lines.append("Fits factory builds / " + (", ".join(guns) if not guns.is_empty() else "Requires changes"))
+		lines.append("Check Modify for the current build.")
 		if not d.part.get("opens", []).is_empty():
 			lines.append("Opens: " + ", ".join(d.part.opens.map(func(o): return WeaponParts.LABEL[o])))
 		var fx := WeaponStats.describe(d.part.get("mods", {}))
@@ -261,5 +261,8 @@ static func describe(s: ItemStack) -> String:
 	if s.found_in_raid:
 		lines.append("Found in this raid")
 	lines.append("")
+	var project := preload("res://scripts/campaign/projects.gd").use_for(Profile,s.id)
+	if project!="":
+		lines.append(project)
 	lines.append(String(d.get("desc", "")))
 	return "\n".join(lines)

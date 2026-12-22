@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_back, fog_disabled;
-uniform sampler2D screen : source_color, filter_nearest, repeat_disable;
+uniform sampler2D screen : source_color, filter_linear, repeat_disable;
 uniform float gain = 1.;
 uniform float sweep = -1.;
 uniform float raster = 0.;

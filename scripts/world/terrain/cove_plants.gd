@@ -87,6 +87,16 @@ func _valley_tree(far: bool) -> Mesh:
 	leaves.commit(mesh)
 	return mesh
 
+func apply_rain(rate: float) -> void:
+	for band in [_full_tree,_far_tree,_solid_ground]:
+		if _materials.has(band):
+			var mat: ShaderMaterial = _materials[band]
+			mat.set_shader_parameter("albedo",Color.WHITE.lerp(Color("cecfcc"),rate))
+			mat.set_shader_parameter("roughness_v",lerpf(.92,.65,rate))
+	var stone: ShaderMaterial = ground[5].surface_get_material(0)
+	stone.set_shader_parameter("albedo",Color(.75,.72,.67).lerp(Color(.54,.53,.50),rate))
+	stone.set_shader_parameter("roughness_v",lerpf(.96,.48,rate))
+
 func _bark(fade: Array) -> Material:
 	if not _materials.has(fade):
 		_materials[fade] = DistanceFade.build(bark,fade[0],fade[1])

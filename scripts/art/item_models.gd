@@ -102,7 +102,10 @@ static func build_stack(s: ItemStack) -> Node3D:
 	if id.begins_with("cloth_redline_"):
 		return _redline_clothing(id)
 	if d.has("part"):
-		return _loose_part(d.part,s.finish)
+		var loose := _loose_part(d.part,s.finish)
+		if d.part.has("durability"):
+			WeaponModels.update_condition(loose, s)
+		return loose
 	if d.has("weapon"):
 		var w := WeaponModels.build_stack(s)
 		w.rotation_degrees = Vector3(0, 90, 90)

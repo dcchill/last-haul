@@ -6,19 +6,24 @@ const VENDORS := {
 	"Holt — Quartermaster": [
 		"smg_ghm9", "part_mag_ghm9", "part_ghm9_can", "rifle_slr", "part_mag_slr", "rifle_as_val",
 		"part_mag_as_val", "rifle_vss", "part_mag_vss", "rifle_m200", "part_mag_m200", "rifle_l115a3",
-		"part_mag_l115a3", "lmg_m249_field", "part_mag_m249", "part_m249_optic", "part_m249_grip", "part_m249_legs",
+		"part_mag_l115a3", "lmg_m249_field", "part_mag_m249", "part_m249_optic", "part_m249_riser", "part_m249_grip", "part_m249_legs",
 		"lmg_m249_para", "part_mag_m249_para", "part_m249_para_optic", "part_m249_para_grip",
 		"part_m249_para_legs", "smg_fmg9", "part_fmg_handle", "part_mag_fmg9", "rifle_qbz191", "part_mag_qbz191", "rifle_qbz97",
-		"part_mag_qbz97", "part_slr_can", "part_m249_can", "part_m249_para_can", "part_l115a3_can",
+		"part_mag_qbz97", "part_m249_can", "part_m249_para_can", "part_l115a3_can",
 		"part_vss_scope", "part_m200_scope", "part_m200_bipod", "part_l115a3_scope", "part_l115a3_bipod",
-		"part_slr_angled", "part_slr_light", "part_vzor4", "part_pmag_black", "part_pmag_white",
+		"part_slr_angled", "part_vzor4", "part_pmag_black", "part_pmag_white",
 		"part_pmag_yellow", "ammo_9x39", "ammo_58x42", "ammo_338", "ammo_408",
-		"pistol_p9", "smg_hornet", "smg_vektor_m45", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
-		"part_barrel_145", "part_barrel_145_no_sight", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_handguard_ris", "part_handguard_slim", "part_stock_m4", "part_stock_m16",
-		"part_carry_handle", "part_flip_sights", "part_red_dot_micro", "part_scope_6x", "part_scope_1_4x", "part_holo_compact", "part_laser_sight", "part_bipod", "part_grip_angled", "part_grip_vertical", "part_hand_stop", "part_weapon_light", "part_suppressor",
+		"pistol_p9", "smg_hornet", "smg_vektor_m45", "shotgun_farmhand", "rifle_rem700", "rifle_ak47", "rifle_mcx", "rifle_m16_service", "ammo_9mm", "ammo_45", "ammo_12buck", "ammo_12slug", "ammo_762", "ammo_762x39", "ammo_762x39_ap", "ammo_762x39_sp", "ammo_556_nato", "ammo_556_nato_ap", "ammo_556_nato_sp",
+		"part_barrel_145", "part_barrel_145_no_sight", "part_barrel_20", "part_handguard_m4", "part_handguard_m16", "part_stock_m4", "part_stock_m16",
+		"part_red_dot_micro", "part_scope_6x", "part_holo_compact", "part_bipod", "part_grip_angled", "part_grip_vertical", "part_hand_stop",
 		"part_ak_zenit_liderhg", "part_ak_zenit_pt1", "part_ak_zenit_rk3a", "part_ak_zenit_b13",
-		"part_ak_zenit_npn2", "part_ak_zenit_rl1", "part_ak_zenit_rp5",
+		"part_ak_zenit_npn2", "part_ak_zenit_rl1",
 		"part_magnifier_3x", "part_magnifier_compact",
+		"part_slr_flash_hider", "part_qbz97_flash_hider", "part_slr_sights", "part_qbz191_sights",
+		"part_m249_sights", "part_m249_para_sights", "part_m249_magnifier", "part_m249_para_magnifier",
+		"part_smg_stock_factory", "part_smg_handguard_factory", "part_smg_muzzle_factory", "part_vektor_stock_factory",
+		"part_vektor_handguard_factory", "part_vektor_muzzle_factory", "part_ak_grip_factory", "part_mcx_flash_hider",
+		"part_ar_grip_factory", "part_ar_muzzle_factory", "part_galil_grip_factory", "part_galil_muzzle_factory",
 		"part_afg_futuristic", "part_afg_gwh", "part_afg_hera",
 		"part_afg_jrc3", "part_afg_keymod",
 		"part_vfg_minimal", "part_vfg_freeman",
@@ -70,12 +75,26 @@ static func stock(shop: String) -> Array:
 static func quantity(id: String) -> int:
 	return BUY_QTY.get(id, 1)
 
+static func priority_desk(id: String) -> String:
+	if id in ["ind_wire","ind_cell","ind_gears","ind_fuse"]:
+		return "West"
+	if id in ["drink_water","drink_electrolyte","drink_thermos"]:
+		return "East"
+	if id in ["med_bandage","med_kit"]:
+		return "Central"
+	return ""
+
 static func price(id: String) -> int:
 	var cost := ItemDB.buy_price(id) * quantity(id)
 	if not Profile.decay.is_empty() and DeCay.allowed():
 		var factor: float = Profile.decay.pressure.get("0"+ItemDB.category(id),1.0)
 		cost = roundi(cost*clampf(lerpf(1,factor,0.18),0.94,1.14))
-	return int(cost * 1.6) if id == "ind_fuse" else cost
+	if id=="ind_fuse":
+		cost = int(cost*1.6)
+	var desk := priority_desk(id)
+	if desk!="" and Profile.Career.priority(Profile.career,desk):
+		cost = maxi(ceili(cost*.92),ItemDB.sell_price(id)*quantity(id))
+	return cost
 
 static func locked(id: String) -> String:
 	if id == "treat_serum" and not Profile.has_discovery("ex7_notes"):
@@ -94,6 +113,7 @@ static func buy(shop: String, id: String) -> String:
 	if cost < 0 or not Profile.can_afford(cost):
 		return "Not enough scrip"
 	var stack := ItemStack.create(id, quantity(id))
+	preload("res://scripts/inventory/service_record.gd").received(stack, "vendor")
 	if stack.def().has("weapon"):
 		var ammo := ItemDB.ammo_ids_for_caliber(stack.def().weapon.caliber)
 		if not ammo.is_empty():

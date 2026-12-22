@@ -102,8 +102,8 @@ EXISTING = [
          weight=0.75, value=450, size=(3, 1), model="barrel_145", icon="part_barrel_145",
          opens=["muzzle"], front_sight=False, hides=["FrontSight"]),
     part("part_barrel_20", '20" Rifle Barrel', '20"', "uncommon", "barrel", ["ar15"],
-         "Full-length rifle barrel with a fixed front sight post. Tighter groups and longer reach, slower to swing.",
-         weight=1.0, value=550, size=(4, 1), model="barrel_20", opens=["muzzle"], front_sight=True,
+         "Full-length rifle barrel. Tighter groups and longer reach, slower to swing.",
+         weight=1.0, value=550, size=(4, 1), model="barrel_20", opens=["muzzle"], front_sight=False, hides=["FrontSight"],
          mods={"erg": -8, "range": 12, "sw": -4}, base={"spread_ads": 0.5, "ads_fov": 0.93}),
     part("part_handguard_m4", "M4 Handguard", "M4 HG", "common", "handguard", ["ar15"],
          "Ribbed polymer carbine handguard. No rails.", weight=0.28, value=120, size=(2, 1),
@@ -178,12 +178,49 @@ EXISTING = [
     part("part_galil_stock_folding", "Galil Folding Stock", "GAL FOLD", "uncommon", "stock", ["galil"],
          "Tubular side-folding stock, held out. Thin on the shoulder.", weight=0.45, value=240, size=(3, 1),
          model="stock_folding", base={"recoil_v": 1.05, "handling": 1.02}),
-    part("part_galil_stock_modern", "Galil Modern Stock", "GAL MOD ST", "epic", "stock", ["galil"],
+    part("part_galil_stock_modern", "Galil ACE Stock", "GAL ACE ST", "epic", "stock", ["galil"],
          "Adjustable stock with a cheek riser and a rubber pad. Only the Collector has one.", weight=0.50,
          value=2200, size=(2, 1), model="stock_modern", mods={"vr": -5, "hr": -3, "erg": 3}),
     part("part_galil_grip_vertical", "Galil Vertical Foregrip", "GAL V GRIP", "uncommon", "under", ["galil"],
          "Vertical foregrip for the Galil's under rail. Holds the muzzle down.", weight=0.14, value=260,
          model="grip_vertical", mods={"vr": -6, "hr": -3}),
+]
+
+# The artwork for these items is extracted by split_factory.py. Their mass
+# and price come out of the host so a complete factory build costs the same.
+FACTORY = [
+    part("part_smg_stock_factory", "K-45 Factory Stock", "K-45 STOCK", "common", "stock", ["smg"],
+         "The original Hornet frame stock with its rear sling loop.", size=(2, 1),
+         weight=0.3, value=140, model="stock_factory", hosts=["smg"]),
+    part("part_smg_handguard_factory", "K-45 Factory Handguard", "K-45 GUARD", "common", "handguard", ["smg"],
+         "The Hornet's molded handguard, front sling loop and rails.", size=(2, 1),
+         weight=0.24, value=120, model="handguard_factory", hosts=["smg"], opens=["under", "side"]),
+    part("part_smg_muzzle_factory", "K-45 Muzzle Collar", "K-45 COLLAR", "common", "muzzle", ["smg"],
+         "Short dark collar from the Hornet.", weight=0.06, value=60, model="muzzle_factory", hosts=["smg"]),
+    part("part_vektor_stock_factory", "M45 Factory Stock", "M45 STOCK", "common", "stock", ["vektor"],
+         "The Vektor's full-length factory stock.", size=(2, 1),
+         weight=0.34, value=170, model="stock_factory", folder="vektor_m45", hosts=["vektor_m45"]),
+    part("part_vektor_handguard_factory", "M45 Factory Handguard", "M45 GUARD", "common", "handguard", ["vektor"],
+         "Vektor fore-end with the original lower and side rails.", size=(2, 1),
+         weight=0.25, value=150, model="handguard_factory", folder="vektor_m45", hosts=["vektor_m45"], opens=["under", "side"]),
+    part("part_vektor_muzzle_factory", "M45 Muzzle Collar", "M45 COLLAR", "common", "muzzle", ["vektor"],
+         "Dark steel factory collar for the M45.", weight=0.06, value=70, model="muzzle_factory",
+         folder="vektor_m45", hosts=["vektor_m45"]),
+    part("part_ak_grip_factory", "AK Bakelite Grip", "AK BAKELITE", "common", "grip", ["ak47"],
+         "Mottled brown grip with a smooth patch where the thumb rests.", weight=0.1, value=80, model="grip_factory", hosts=["ak47"]),
+    part("part_ak_muzzle_factory", "AK Factory Muzzle Cap", "AK CAP", "common", "muzzle", ["ak47"],
+         "A short steel cap with a slanted front edge.", weight=0.06, value=70, model="muzzle_factory", hosts=["ak47"]),
+    part("part_mcx_flash_hider", "MCX Factory Flash Hider", "MCX HIDER", "common", "muzzle", ["ar15"],
+         "Short slotted tip from the Station 07 carbine.", weight=0.08, value=120,
+         model="flash_hider", folder="mcx", hosts=["mcx"]),
+    part("part_ar_grip_factory", "Service Rifle Grip", "AR GRIP", "common", "grip", ["ar15"],
+         "The original black grip from the checkpoint rifles.", weight=0.1, value=80, model="grip_factory", hosts=["ar15"]),
+    part("part_ar_muzzle_factory", "Service Rifle Flash Hider", "AR HIDER", "common", "muzzle", ["ar15"],
+         "Issued with both lengths of the checkpoint rifle.", weight=0.08, value=90, model="muzzle_factory", hosts=["ar15"]),
+    part("part_galil_grip_factory", "Galil Factory Grip", "GAL GRIP", "common", "grip", ["galil"],
+         "The Galil's worn factory grip.", weight=0.1, value=80, model="grip_factory", hosts=["galil"]),
+    part("part_galil_muzzle_factory", "Galil Flash Hider", "GAL HIDER", "common", "muzzle", ["galil"],
+         "A steel flash hider from the Collector's rifle.", weight=0.08, value=90, model="muzzle_factory", hosts=["galil"]),
 ]
 
 # ================================================================ the 62 library parts
@@ -325,10 +362,11 @@ new("vektor_m45/reinforced_tactical_stock", "part_vektor_stock_reinforced", "M45
     "rare", "stock", VK, 0.60, 1100, "Braced stock that soaks up the .45.", size=(2, 1),
     mods={"vr": -7, "hr": -5, "erg": -4})
 new("vektor_m45/compact_handguard", "part_vektor_handguard_compact", "M45 Compact Handguard", "M45 SHORT HG", "uncommon",
-    "handguard", VK, 0.22, 380, "Short polymer handguard.", size=(2, 1), mods={"erg": 5, "stb": -3}, opens=["cover"])
+    "handguard", VK, 0.22, 380, "Short polymer handguard.", size=(2, 1), mods={"erg": 5, "stb": -3},
+    opens=["under", "side", "cover"])
 new("vektor_m45/extended_handguard", "part_vektor_handguard_long", "M45 Extended Handguard", "M45 LONG HG", "rare",
     "handguard", VK, 0.40, 900, "Long handguard for a steadier support hand.", size=(2, 1),
-    mods={"vr": -4, "hr": -4, "erg": -3}, opens=["cover"])
+    mods={"vr": -4, "hr": -4, "erg": -3}, opens=["under", "side", "cover"])
 
 # SMG
 SMG = ["smg"]
@@ -337,10 +375,11 @@ new("smg/skeleton_folding_stock", "part_smg_stock_skeleton", "SMG Skeleton Foldi
 new("smg/adjustable_tactical_stock", "part_smg_stock_tactical", "SMG Adjustable Tactical Stock", "SMG TAC ST", "uncommon",
     "stock", SMG, 0.42, 560, "Adjustable stock.", size=(2, 1), mods={"vr": -5, "hr": -4, "erg": 1})
 new("smg/short_tactical_handguard", "part_smg_handguard_short", "SMG Short Tactical Handguard", "SMG SHORT HG", "uncommon",
-    "handguard", SMG, 0.30, 480, "Short railed handguard.", size=(2, 1), mods={"erg": 5, "hr": -2}, opens=["cover"])
+    "handguard", SMG, 0.30, 480, "Short railed handguard.", size=(2, 1), mods={"erg": 5, "hr": -2},
+    opens=["under", "side", "cover"])
 new("smg/extended_tactical_handguard", "part_smg_handguard_long", "SMG Extended Tactical Handguard", "SMG LONG HG", "rare",
     "handguard", SMG, 0.46, 950, "Long railed handguard.", size=(2, 1), mods={"vr": -4, "hr": -5, "erg": -4},
-    opens=["cover"])
+    opens=["under", "side", "cover"])
 
 # Galil
 GAL = ["galil"]
@@ -537,12 +576,13 @@ HOSTS = {
     "ak47/ak47": _split("stock", "handguard", "grip", "muzzle", "dustcover", glb="ak47_split",
                         mounts={"muzzle_base": [0.505, 0, 0]}),
     "vektor_m45/vektor_m45": _split("stock", "handguard", "muzzle", glb="vektor_m45_split", mounts={
-        "optic": [0.05, 0.05, 0], "muzzle": [0.368, 0, 0], "muzzle_base": [0.322, 0, 0],
+        "optic": [0.05, 0.05, 0], "muzzle": [0.361, 0, 0], "muzzle_base": [0.322, 0, 0],
+        "bare_muzzle": [0.3231, 0, 0],
         "under": [0.23, -0.037, 0], "side": [0.23, -0.006, -0.036]}),
     "rem700/rem700": _split("stock", glb="rem700_split"),
     # The K-45 already has a node per component.
     "smg/smg": {"groups": {"stock": ["Stock", "SlingLoopRear"], "handguard": ["Handguard", "SlingLoopFront"],
-                           "muzzle": ["Muzzle"]}, "mounts": {"muzzle_base": [0.375, 0, 0]}},
+                           "muzzle": ["Muzzle"]}, "mounts": {"muzzle_base": [0.375, 0, 0], "bare_muzzle": [0.395, 0, 0]}},
     "ar15/barrel_145": {"mounts": {"muzzle_base": [0.503, 0, 0]}},
     "ar15/barrel_20": {"mounts": {"muzzle_base": [0.643, 0, 0]}},
     "ar15/handguard_ris": {"mounts": {"cover": [0.272, 0.036, 0]}},
@@ -592,13 +632,27 @@ def supplied_parts(parts):
     for key, slug in (REPLACEMENTS | {s: s for s in VARIANTS}).items():
         p = parts["part_" + key]["part"]
         p.update(model=models[slug], set="attachments", library=models[slug])
+    # Keep the art library available for rework. Retire specific devices so
+    # future side-rail models can use the existing sockets and fit rules.
+    retired = """
+        reflex_open scope_1_4x scope_1_8x scope_8_16x
+        ak_handguard_polymer ak_handguard_short ak_handguard_long
+        ak_stock_polymer ak_stock_tactical ak_stock_precision ak_side_mount ak_railed_cover ak_grip_ergo
+        compensator suppressor supp_compact supp_precision supp_oilcan supp_military grip_folding
+        handguard_ris handguard_slim handguard_light stock_skeleton stock_padded stock_precision
+        ar_grip_ergo ar_grip_rubber galil_handguard_polymer galil_handguard_long galil_stock_precision
+        carry_handle flip_sights ak_zenit_rp5 laser_sight weapon_light light_improvised light_high
+        laser_light ir_module
+    """
+    for slug in retired.split():
+        del parts["part_" + slug]
     dots = [key for key, entry in parts.items() if entry["part"].get("sight") == "dot"]
     for key in dots:
         parts[key]["part"]["opens"] = ["magnifier"]
     armory = json.loads((ROOT / "data/armory.json").read_text(encoding="utf8"))["items"]
     dots.extend(k for k, v in armory.items() if "magnifier" in v.get("part", {}).get("opens", []))
     mag = parts["part_magnifier_3x"]
-    mag["desc"] = "Adds a fixed 3× view to a red dot, reflex or holographic sight."
+    mag["desc"] = "Adds a fixed 3× view to a red dot or holographic sight."
     mag["part"].update(slot="magnifier", needs={"optic": dots}, also=parts["part_red_dot_micro"]["part"]["also"])
 
 
@@ -624,6 +678,9 @@ def main():
         (LIB / (lib + ".json")).write_text(text + "\n", encoding="utf-8", newline="\n")
     assert len(parts) == 96, len(parts)
     supplied_parts(parts)
+    for item_id, definition in FACTORY:
+        assert item_id not in parts, item_id
+        parts[item_id] = definition
     doc = {"version": 1, "stats": STATS, "conditional_limits": CONDITIONAL_LIMITS, "floor": FLOOR, "items": parts}
     lines = ["{", ' "version": 1,', ' "hosts": ' + json.dumps(HOSTS) + ",", ' "stats": ' + json.dumps(STATS) + ",",
              ' "conditional_limits": ' + json.dumps(CONDITIONAL_LIMITS) + ",", ' "floor": %s,' % FLOOR, ' "items": {']
@@ -636,7 +693,7 @@ def main():
 
 
 DOC = ROOT / "Documentation/development/Weapon Attachments/CATALOG.md"
-GUNS = {"ak47": "AK-47", "ar15": "M4/M16", "galil": "Galil", "vektor": "Vektor", "smg": "Hornet", "bolt": "M700",
+GUNS = {"ak47": "AK-47", "ar15": "AR-15", "galil": "Galil", "vektor": "Vektor", "smg": "Hornet", "bolt": "M700",
         "shotgun": "Shotgun", "pistol": "Pistol", "parallax": "Parallax"}
 
 
@@ -677,7 +734,8 @@ def write_doc(parts):
             p = d["part"]
             if p["slot"] != slot:
                 continue
-            guns = ", ".join(GUNS[g] for g in [p["platform"]] + p.get("also", []))
+            guns = ", ".join(p["hosts"]).upper() if "hosts" in p else ", ".join(
+                GUNS[g] for g in [p["platform"]] + p.get("also", []))
             lines.append("| %s | `%s` | %s | %s | %.2f | %d | %s | %s |" % (
                 d["name"], item_id, guns, d["rarity"], d["weight"], d["value"], effects(p["mods"]), notes(p)))
         lines.append("")

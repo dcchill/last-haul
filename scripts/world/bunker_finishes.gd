@@ -43,6 +43,10 @@ static func _prepare(bunker: Node3D) -> void:
 			st.append_from(piece.mesh,0,piece.transform)
 		st.set_material(key[2])
 		var section := MeshInstance3D.new()
+		# The baked bricks already use @MeshInstance3D@N names. After several
+		# hub visits Godot's automatic counter can collide with a brick that
+		# is about to be freed and leave its replacement outside the tree.
+		section.name = "MasonryBatch%d" % batches
 		section.mesh = st.commit()
 		section.cast_shadow = key[3]
 		section.set_instance_shader_parameter("floor_y",key[4])

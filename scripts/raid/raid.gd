@@ -50,6 +50,7 @@ var extracted_vehicle: Vehicle = null
 var elapsed := 0.0
 var infected: Array = []
 var world_events: Node
+var admission := 0
 var redline_alert := false
 var redline_involved := {}
 var drifters: Node
@@ -164,6 +165,7 @@ func setup(cond: Dictionary) -> void:
 
 func _ready() -> void:
 	name = "Raid"
+	admission = Profile.raid_counter if Profile.raid_in_progress else 0
 	Game.raid = self
 	Stimuli.reset()
 	Sfx.world_root = self
@@ -508,7 +510,7 @@ func _insert() -> void:
 		else:
 			ballistics.surface_impact.connect(detailing.impact)
 	started = true
-	if Coop.authority() and conditions.get("world_events", not headless_test) and conditions.get("zone") in ["woodlands","everglades","whiteout"] and conditions.get("population") != "none" and not conditions.get("whiteout_clear",false):
+	if Coop.authority() and conditions.get("world_events", not headless_test) and conditions.get("zone") in ["woodlands","everglades","whiteout","badlands"] and conditions.get("population") != "none" and not conditions.get("whiteout_clear",false):
 		world_events = preload("res://scripts/events/director.gd").new()
 		add_child(world_events)
 		world_events.begin(self)
@@ -1012,7 +1014,24 @@ func _update_map_ambience() -> void:
 	if headless_test or player == null or zone == null:
 		return
 	var track := ""
-	if conditions.get("climate", {}).get("precip", "") == "rain":
+	var gain := 0.
+	var outside := zone as ZoneOutdoor
+	if outside and outside.atmosphere:
+		# ThermalFx owns the actual rain loop and shelter attenuation.
+		# Leave the area channel available for wind and quiet wildlife.
+		track = zone.ambience_track_at(player.global_position,_current_ambience_track)
+		if track.is_empty():
+			track = "wind"
+		var air := outside.atmosphere
+		gain = -10.*outside.grade._indoors()-4.*air.wet
+		if track in ["wind","forest_wind"]:
+			gain -= 7.*(1.-smoothstep(.4,5.,air.wind*air.wind_exposure))
+		elif track in ["birds","crickets"]:
+			gain -= 4.+3.*(1.+sin(air.phase+air.elapsed*.056))
+		if track == _current_ambience_track:
+			AmbienceManager.trim_area(track,gain)
+			return
+	elif conditions.get("climate", {}).get("precip", "") == "rain":
 		track = "rain"
 	else:
 		track = zone.ambience_track_at(player.global_position, _current_ambience_track)
@@ -1021,7 +1040,7 @@ func _update_map_ambience() -> void:
 	if track.is_empty() or track == _current_ambience_track:
 		return
 	_current_ambience_track = track
-	AmbienceManager.play_ambience(track)
+	AmbienceManager.play_ambience(track,2.,gain)
 
 ## Distant calm infected stop simulating until the player approaches or a
 ## stimulus reaches them (see Infected.on_stimulus).
@@ -1179,8 +1198,11 @@ func build_result(outcome: String, where: String) -> Dictionary:
 		if s.found_in_raid:
 			found_items.append({"id": s.id, "count": s.count, "value": s.total_value()})
 			value += s.total_value()
-	return {
+	var result := {
 		"outcome": outcome,
+		"visited_desks": player.get_meta("visited_desks",[]).duplicate() if player else [],
+		"west_witness": player.get_meta("west_witness",0) if player else 0,
+		"operations": world_events.outcomes() if world_events and world_events.has_method("outcomes") else [],
 		"vehicle": vehicle_result(outcome),
 		"aircraft": AircraftHangar.raid_result(self, outcome),
 		"extract_name": where,
@@ -1209,6 +1231,9 @@ func build_result(outcome: String, where: String) -> Dictionary:
 		"helix_successes": player.helix.successes.size() if player else 0,
 		"learned": player.character.ledger.get("gained", {}).duplicate() if player else {},
 	}
+	if admission>0:
+		result["admission"] = admission
+	return result
 
 func _finish(outcome: String, where: String) -> void:
 	if has_node("FieldReceiver"):

@@ -106,10 +106,10 @@
       "category": "weapon",
       "w": 4,
       "h": 2,
-      "weight": 2.65,
-      "value": 2250,
+      "weight": 2.42,
+      "value": 1810,
       "rarity": "rare",
-      "desc": "A short 5.56 semi-automatic with folding sights, an angled grip and a rail light.",
+      "desc": "A short 5.56 semi-automatic with folding sights and an angled grip.",
       "weapon": {
         "slot": "primary",
         "caliber": "556",
@@ -144,13 +144,20 @@
           "muzzle",
           "side",
           "under",
-          "cover"
+          "cover",
+          "rear"
         ],
         "factory": {
           "magazine": "part_mag_slr",
           "under": "part_slr_angled",
-          "side": "part_slr_light"
-        }
+          "muzzle": "part_slr_flash_hider",
+          "rear": "part_slr_sights"
+        },
+        "separated_factory": [
+          "muzzle",
+          "rear"
+        ],
+        "inertia_kg": 2.65
       }
     },
     "part_mag_slr": {
@@ -474,8 +481,8 @@
       "category": "weapon",
       "w": 5,
       "h": 2,
-      "weight": 6.35,
-      "value": 4800,
+      "weight": 6.2,
+      "value": 4540,
       "rarity": "rare",
       "desc": "A field-built 5.56 support gun with a drum, folding bipod, foregrip and removable sight assembly.",
       "weapon": {
@@ -509,15 +516,25 @@
           "magazine",
           "under",
           "muzzle",
-          "bipod"
+          "bipod",
+          "rear"
         ],
         "factory": {
           "magazine": "part_mag_m249",
           "optic": "part_m249_optic",
           "under": "part_m249_grip",
           "muzzle": "part_m249_can",
-          "bipod": "part_m249_legs"
-        }
+          "bipod": "part_m249_legs",
+          "rear": "part_m249_sights",
+          "magnifier": "part_m249_magnifier",
+          "riser": "part_m249_riser"
+        },
+        "separated_factory": [
+          "rear",
+          "magnifier",
+          "riser"
+        ],
+        "inertia_kg": 6.35
       }
     },
     "part_mag_m249": {
@@ -544,15 +561,15 @@
       }
     },
     "part_m249_optic": {
-      "name": "M249 reflex sight and folded magnifier",
-      "short": "M249 DOT",
+      "name": "Field holographic sight",
+      "short": "FIELD HOLO",
       "category": "part",
       "w": 2,
       "h": 1,
-      "weight": 0.63,
-      "value": 1550,
+      "weight": 0.22,
+      "value": 550,
       "rarity": "rare",
-      "desc": "The magnifier is parked beside the reflex sight.",
+      "desc": "Rail-mounted holographic sight. Accepts a detachable riser and a 3× magnifier.",
       "part": {
         "platform": "ar15",
         "slot": "optic",
@@ -563,8 +580,17 @@
         },
         "time": 2.0,
         "sight": "dot",
-        "hosts": [
-          "m249"
+        "opens": [
+          "riser",
+          "magnifier"
+        ],
+        "also": [
+          "ak47",
+          "smg",
+          "vektor",
+          "bolt",
+          "galil",
+          "shotgun"
         ]
       }
     },
@@ -637,8 +663,8 @@
       "category": "weapon",
       "w": 5,
       "h": 2,
-      "weight": 6.05,
-      "value": 4800,
+      "weight": 5.9,
+      "value": 4540,
       "rarity": "rare",
       "desc": "A field-built 5.56 support gun with a drum, folding bipod, foregrip and removable sight assembly.",
       "weapon": {
@@ -672,15 +698,25 @@
           "magazine",
           "under",
           "muzzle",
-          "bipod"
+          "bipod",
+          "rear"
         ],
         "factory": {
           "magazine": "part_mag_m249_para",
           "optic": "part_m249_para_optic",
           "under": "part_m249_para_grip",
           "muzzle": "part_m249_para_can",
-          "bipod": "part_m249_para_legs"
-        }
+          "bipod": "part_m249_para_legs",
+          "rear": "part_m249_para_sights",
+          "magnifier": "part_m249_para_magnifier",
+          "riser": "part_m249_riser"
+        },
+        "separated_factory": [
+          "rear",
+          "magnifier",
+          "riser"
+        ],
+        "inertia_kg": 6.05
       }
     },
     "part_mag_m249_para": {
@@ -707,15 +743,15 @@
       }
     },
     "part_m249_para_optic": {
-      "name": "PARA magnified reflex sight",
-      "short": "PARA 3X",
+      "name": "PARA holographic sight",
+      "short": "PARA HOLO",
       "category": "part",
       "w": 2,
       "h": 1,
-      "weight": 0.63,
-      "value": 1550,
+      "weight": 0.22,
+      "value": 550,
       "rarity": "rare",
-      "desc": "A reflex sight and magnifier on a common base.",
+      "desc": "Rail-mounted holographic sight. Accepts a detachable riser and a 3× magnifier.",
       "part": {
         "platform": "ar15",
         "slot": "optic",
@@ -725,13 +761,18 @@
           "erg": -6
         },
         "time": 2.0,
-        "sight": "scope",
-        "zoom": [
-          3,
-          3
+        "sight": "dot",
+        "opens": [
+          "riser",
+          "magnifier"
         ],
-        "hosts": [
-          "m249_para"
+        "also": [
+          "ak47",
+          "smg",
+          "vektor",
+          "bolt",
+          "galil",
+          "shotgun"
         ]
       }
     },
@@ -875,8 +916,8 @@
       "category": "weapon",
       "w": 4,
       "h": 2,
-      "weight": 2.95,
-      "value": 3100,
+      "weight": 2.8,
+      "value": 2840,
       "rarity": "rare",
       "desc": "A 5.8x42 service rifle with a long top rail and folding sights.",
       "weapon": {
@@ -913,11 +954,17 @@
           "muzzle",
           "under",
           "side",
-          "cover"
+          "cover",
+          "rear"
         ],
         "factory": {
-          "magazine": "part_mag_qbz191"
-        }
+          "magazine": "part_mag_qbz191",
+          "rear": "part_qbz191_sights"
+        },
+        "separated_factory": [
+          "rear"
+        ],
+        "inertia_kg": 2.95
       }
     },
     "part_mag_qbz191": {
@@ -948,8 +995,8 @@
       "category": "weapon",
       "w": 4,
       "h": 2,
-      "weight": 3.12,
-      "value": 2700,
+      "weight": 3.04,
+      "value": 2520,
       "rarity": "rare",
       "desc": "A 5.56 bullpup with the magazine behind the grip and a high sight rail.",
       "weapon": {
@@ -988,8 +1035,13 @@
         ],
         "factory": {
           "magazine": "part_mag_qbz97",
-          "optic": "part_vzor4"
-        }
+          "optic": "part_vzor4",
+          "muzzle": "part_qbz97_flash_hider"
+        },
+        "separated_factory": [
+          "muzzle"
+        ],
+        "inertia_kg": 3.12
       }
     },
     "part_mag_qbz97": {
@@ -1012,33 +1064,6 @@
         "hosts": [
           "slr",
           "qbz97"
-        ]
-      }
-    },
-    "part_slr_can": {
-      "name": "SLR suppressor",
-      "short": "SLR CAN",
-      "category": "part",
-      "w": 2,
-      "h": 1,
-      "weight": 0.43,
-      "value": 960,
-      "rarity": "uncommon",
-      "desc": "A removable suppressor for the SLR.",
-      "part": {
-        "platform": "ar15",
-        "slot": "muzzle",
-        "model": "suppressor",
-        "set": "slr",
-        "mods": {
-          "ns": -40,
-          "erg": -5,
-          "heat": 12
-        },
-        "time": 2.0,
-        "suppressed": true,
-        "hosts": [
-          "slr"
         ]
       }
     },
@@ -1306,39 +1331,6 @@
         }
       }
     },
-    "part_slr_light": {
-      "name": "SLR rail light",
-      "short": "SLR LIGHT",
-      "category": "part",
-      "w": 1,
-      "h": 1,
-      "weight": 0.16,
-      "value": 470,
-      "rarity": "uncommon",
-      "desc": "Offset rail light for the SLR handguard.",
-      "part": {
-        "platform": "ar15",
-        "slot": "side",
-        "model": "light",
-        "set": "slr",
-        "mods": {
-          "erg": -2
-        },
-        "time": 2.0,
-        "device": {
-          "light": {
-            "energy": 5.5,
-            "range": 38,
-            "angle": 21,
-            "color": "ffe6b8",
-            "detect": 1.5
-          }
-        },
-        "hosts": [
-          "slr"
-        ]
-      }
-    },
     "part_vzor4": {
       "name": "Zenitco VZOR-4 red dot",
       "short": "VZOR-4",
@@ -1563,6 +1555,259 @@
           "fmg9"
         ],
         "sight": "iron"
+      }
+    },
+    "part_slr_flash_hider": {
+      "name": "SLR factory muzzle device",
+      "short": "SLR TIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.08,
+      "value": 180,
+      "rarity": "uncommon",
+      "desc": "The original muzzle fitting for the SLR.",
+      "part": {
+        "platform": "ar15",
+        "slot": "muzzle",
+        "model": "flash_hider",
+        "set": "slr",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "slr"
+        ]
+      }
+    },
+    "part_qbz97_flash_hider": {
+      "name": "QBZ-97 factory muzzle device",
+      "short": "QBZ-97 TIP",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.08,
+      "value": 180,
+      "rarity": "uncommon",
+      "desc": "The original muzzle fitting for the QBZ-97.",
+      "part": {
+        "platform": "ar15",
+        "slot": "muzzle",
+        "model": "flash_hider",
+        "set": "qbz97",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "qbz97"
+        ]
+      }
+    },
+    "part_slr_sights": {
+      "name": "SLR iron sights",
+      "short": "SLR IRON",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 260,
+      "rarity": "uncommon",
+      "desc": "A matched set of front and rear sights for the SLR.",
+      "part": {
+        "platform": "ar15",
+        "slot": "rear",
+        "model": "sights",
+        "set": "slr",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "slr"
+        ],
+        "paired_irons": true
+      }
+    },
+    "part_qbz191_sights": {
+      "name": "QBZ-191 iron sights",
+      "short": "QBZ-191 IRON",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 260,
+      "rarity": "uncommon",
+      "desc": "A matched set of front and rear sights for the QBZ-191.",
+      "part": {
+        "platform": "ar15",
+        "slot": "rear",
+        "model": "sights",
+        "set": "qbz191",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "qbz191"
+        ],
+        "paired_irons": true
+      }
+    },
+    "part_m249_sights": {
+      "name": "M249 iron sights",
+      "short": "M249 IRON",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 260,
+      "rarity": "uncommon",
+      "desc": "A matched set of front and rear sights for the M249.",
+      "part": {
+        "platform": "ar15",
+        "slot": "rear",
+        "model": "sights",
+        "set": "m249",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "m249"
+        ],
+        "paired_irons": true,
+        "folded_backup": true
+      }
+    },
+    "part_m249_magnifier": {
+      "name": "Field 3× magnifier",
+      "short": "FIELD 3×",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.32,
+      "value": 850,
+      "rarity": "rare",
+      "desc": "Adds a fixed 3× view behind a red dot or holographic sight.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magnifier",
+        "model": "magnifier",
+        "set": "m249_para",
+        "mods": {},
+        "time": 2.0,
+        "needs": {
+          "optic": [
+            "part_m249_optic",
+            "part_m249_para_optic",
+            "part_holo_compact",
+            "part_red_dot_micro",
+            "part_vzor4"
+          ]
+        },
+        "sight": "scope",
+        "also": [
+          "ak47",
+          "smg",
+          "vektor",
+          "bolt",
+          "galil",
+          "shotgun"
+        ],
+        "zoom": [
+          3,
+          3
+        ]
+      }
+    },
+    "part_m249_para_sights": {
+      "name": "PARA iron sights",
+      "short": "PARA IRON",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.15,
+      "value": 260,
+      "rarity": "uncommon",
+      "desc": "A matched set of front and rear sights for the PARA.",
+      "part": {
+        "platform": "ar15",
+        "slot": "rear",
+        "model": "sights",
+        "set": "m249_para",
+        "mods": {},
+        "time": 2.0,
+        "hosts": [
+          "m249_para"
+        ],
+        "paired_irons": true,
+        "folded_backup": true
+      }
+    },
+    "part_m249_para_magnifier": {
+      "name": "PARA 3× magnifier",
+      "short": "PARA 3×",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.32,
+      "value": 850,
+      "rarity": "rare",
+      "desc": "Adds a fixed 3× view behind a red dot or holographic sight.",
+      "part": {
+        "platform": "ar15",
+        "slot": "magnifier",
+        "model": "magnifier",
+        "set": "m249_para",
+        "mods": {},
+        "time": 2.0,
+        "needs": {
+          "optic": [
+            "part_m249_optic",
+            "part_m249_para_optic",
+            "part_holo_compact",
+            "part_red_dot_micro",
+            "part_vzor4"
+          ]
+        },
+        "sight": "scope",
+        "zoom": [
+          3,
+          3
+        ],
+        "also": [
+          "ak47",
+          "smg",
+          "vektor",
+          "bolt",
+          "galil",
+          "shotgun"
+        ]
+      }
+    },
+    "part_m249_riser": {
+      "name": "M249 holographic sight riser",
+      "short": "HOLO RISER",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.09,
+      "value": 150,
+      "rarity": "uncommon",
+      "desc": "Raises a Field or PARA holographic sight above the rail.",
+      "part": {
+        "platform": "ar15",
+        "slot": "riser",
+        "model": "riser",
+        "set": "m249",
+        "mods": {},
+        "time": 2.0,
+        "also": [
+          "ak47",
+          "smg",
+          "vektor",
+          "bolt",
+          "galil",
+          "shotgun"
+        ],
+        "needs": {
+          "optic": [
+            "part_m249_optic",
+            "part_m249_para_optic"
+          ]
+        }
       }
     }
   }

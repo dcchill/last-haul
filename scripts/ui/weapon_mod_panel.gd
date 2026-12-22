@@ -6,6 +6,8 @@ extends Control
 
 signal closed
 
+const Studio := preload("res://scripts/art/item_studio.gd")
+
 var stack: ItemStack
 var loadout: Loadout
 var other: InvGrid = null
@@ -22,6 +24,7 @@ var _msg: Label
 var _bar: ProgressBar
 var _selected := ""
 var _pending := Callable()
+var _refresh_pending := false
 var _left := 0.0
 var _total := 0.0
 
@@ -33,8 +36,26 @@ func setup(s: ItemStack, l: Loadout, other_grid: InvGrid, p: Player) -> void:
 	player = p
 	if player != null:
 		player.condition.damaged.connect(_on_hurt)
+	loadout.changed.connect(_inventory_changed)
+	if other != null:
+		other.changed.connect(_inventory_changed)
 	_build()
 	_refresh()
+
+func _inventory_changed() -> void:
+	if not _refresh_pending:
+		_refresh_pending = true
+		_refresh_inventory.call_deferred()
+
+func _refresh_inventory() -> void:
+	if _refresh_pending and is_inside_tree() and not is_queued_for_deletion():
+		if not _accessible():
+			close()
+		else:
+			_refresh()
+
+func _accessible() -> bool:
+	return loadout.holds(stack) or (other != null and other.contains(stack))
 
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -67,7 +88,9 @@ func _build() -> void:
 	_vp.own_world_3d = true
 	_vp.transparent_bg = true
 	_vp.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	holder.resized.connect(_frame_model)
+	Studio.backdrop(holder)
+	# The container's resize can arrive before the stretched viewport has its size.
+	_vp.size_changed.connect(_frame_model)
 	holder.add_child(_vp)
 	_studio()
 	_rail.attach(holder)
@@ -105,24 +128,12 @@ func _build() -> void:
 	sc.add_child(_choices)
 
 func _studio() -> void:
-	var e := Environment.new()
-	e.background_mode = Environment.BG_CLEAR_COLOR
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.75, 0.78, 0.82)
-	e.ambient_light_energy = 1.0
-	var we := WorldEnvironment.new()
-	we.environment = e
-	_vp.add_child(we)
+	Studio.light(_vp, true)
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 0.0, 1.5)
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size=0.7
 	_vp.add_child(cam)
-	for l in [[Vector3(-45, -35, 0), 2.2], [Vector3(-10, 60, 0), 0.8]]:
-		var s := DirectionalLight3D.new()
-		s.rotation_degrees = l[0]
-		s.light_energy = l[1]
-		cam.add_child(s)
 	_pivot = Node3D.new()
 	_pivot.rotation_degrees = Vector3(8, 64, 0)
 	_vp.add_child(_pivot)
@@ -132,13 +143,15 @@ func _frame_model() -> void:
 		return
 	var bounds := AABB()
 	for mesh in _pivot.find_children("*","MeshInstance3D",true,false):
-		var aabb:AABB=mesh.global_transform*mesh.get_aabb()
-		bounds=bounds.merge(aabb) if bounds.has_volume() else aabb
+		if not mesh.is_visible_in_tree():
+			continue
+		var aabb: AABB = mesh.global_transform * mesh.get_aabb()
+		bounds = bounds.merge(aabb) if bounds.has_volume() else aabb
 	var cam := _vp.get_camera_3d()
 	if cam and bounds.has_volume():
-		cam.position=bounds.get_center()+Vector3(0,0,2)
-		cam.size=maxf(0.28,maxf(bounds.size.y,bounds.size.x*_vp.size.y/maxf(_vp.size.x,1))*1.20)
-	_vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+		cam.position = bounds.get_center() + Vector3(0, 0, 2)
+		cam.size = Studio.fit(bounds.size.x, bounds.size.y, Vector2(_vp.size))
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_rail.surface.queue_redraw()
 
 func _move_rail(slot: String, target: Array, expected: String) -> void:
@@ -165,10 +178,12 @@ func locked(slot: String) -> bool:
 	return player != null and slot in WeaponParts.BENCH
 
 func _refresh() -> void:
+	_refresh_pending = false
 	_show_stats(stack)
 	for c in _slots.get_children():
+		_slots.remove_child(c)
 		c.queue_free()
-	var open := WeaponParts.slots(stack)
+	var open := WeaponParts.editor_slots(stack)
 	if not _selected in open:
 		_selected = open[0] if not open.is_empty() else ""
 	_show_model(stack)
@@ -196,7 +211,11 @@ func _select(slot: String) -> void:
 
 func _list_choices() -> void:
 	for c in _choices.get_children():
+		_choices.remove_child(c)
 		c.queue_free()
+	if not stack.unresolved_parts.is_empty():
+		_choices.add_child(UITheme.wrapped(WeaponParts.UNRESOLVED,UITheme.WARN,280))
+		return
 	if _selected == "":
 		return
 	var fitted: ItemStack = stack.parts.get(_selected)
@@ -206,44 +225,58 @@ func _list_choices() -> void:
 		_choices.add_child(UITheme.wrapped("Needs a bench. Change this in the settlement.", UITheme.DIM, 280))
 		return
 	if fitted != null:
-		var gone := WeaponParts.would_remove(stack, _selected)
-		var remove := UITheme.button("Remove", _act.bind(WeaponParts.remove.bind(stack, _selected, grids()), WeaponParts.swap_time(fitted)), 120)
+		var result := WeaponParts.evaluate(stack,_selected,null,"remove")
+		if result.code != "ok":
+			_choices.add_child(UITheme.wrapped(result.message,UITheme.WARN,280))
+			return
+		var hint := WeaponParts.returns_hint(stack,_selected,null)
+		var remove := UITheme.button("Remove", _act.bind(_change.bind(_selected,null,WeaponParts.signature(stack),fitted), WeaponParts.swap_time(fitted)), 120)
 		remove.mouse_entered.connect(_preview.bind(_selected, null))
 		remove.mouse_exited.connect(_restore)
 		_choices.add_child(remove)
-		if gone.size() > 1:
-			_choices.add_child(UITheme.wrapped("Also takes off: " + ", ".join(gone.slice(1).map(func(p): return ItemDB.display_name(p.id))), UITheme.WARN, 280))
+		if hint != "":
+			_choices.add_child(UITheme.wrapped(hint, UITheme.WARN, 280))
 		_choices.add_child(HSeparator.new())
+	var ids := WeaponParts.compatible_ids(stack,_selected)
 	var any := false
 	for g in grids():
 		for s: ItemStack in g.stacks():
 			var p := WeaponParts.part_of(s)
-			if p.get("slot", "") != _selected:
+			if s.id not in ids:
 				continue
 			any = true
 			_choice(s, p)
 	if not any:
-		_choices.add_child(UITheme.wrapped("No parts for this slot in reach.", UITheme.DIM, 280))
+		var text := WeaponParts.empty_hint(stack,_selected) if ids.is_empty() else "No compatible attachments in your inventory."
+		_choices.add_child(UITheme.wrapped(text, UITheme.DIM, 280))
+
+## Refresh the inventory sources at commit time. A field action can take seconds.
+func _change(slot: String, part: ItemStack, expected: String, old: ItemStack) -> String:
+	if slot != _selected or locked(slot) or WeaponParts.signature(stack) != expected or stack.parts.get(slot) != old:
+		return "The weapon changed"
+	if part == null:
+		return WeaponParts.remove(stack,slot,grids())
+	if WeaponParts.part_of(part).get("slot") != slot:
+		return "Wrong slot"
+	return WeaponParts.fit(stack,part,grids())
 
 func _choice(s: ItemStack, p: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.add_child(ItemIcons.rect(s.id,Vector2(72,36),s))
-	var why := WeaponParts.refusal(stack, s)
-	var b := UITheme.button(UITheme.fit(ItemDB.display_name(s.id), 190), _act.bind(WeaponParts.fit.bind(stack, s, grids()), WeaponParts.swap_time(s)), 205)
-	b.tooltip_text = ItemDB.display_name(s.id) + (" · "+why if why != "" else "")
-	b.disabled = why != ""
+	var b := UITheme.button(UITheme.fit(ItemDB.display_name(s.id), 190), _act.bind(_change.bind(_selected,s,WeaponParts.signature(stack),stack.parts.get(_selected)), WeaponParts.swap_time(s)), 205)
+	b.tooltip_text = ItemDB.display_name(s.id)
 	b.mouse_entered.connect(_preview.bind(_selected, s))
 	b.mouse_exited.connect(_restore)
 	row.add_child(b)
 	_choices.add_child(row)
+	var hint := WeaponParts.returns_hint(stack,_selected,s)
+	if hint != "":
+		_choices.add_child(UITheme.wrapped(hint,UITheme.WARN,280))
 	var rarity := String(s.def().rarity)
 	var info := "%s · %+.2f kg" % [rarity.capitalize(), s.total_weight() - (stack.parts[_selected].total_weight() if stack.parts.has(_selected) else 0.0)]
 	if player != null:
 		info += " · %.1fs" % WeaponParts.swap_time(s)
 	_choices.add_child(UITheme.wrapped(info, ItemDB.RARITY_COLOR.get(rarity, UITheme.DIM), 280))
-	if why != "":
-		_choices.add_child(UITheme.wrapped(why, UITheme.WARN, 280))
-		return
 	var lines := [WeaponStats.describe(p.get("mods", {}))]
 	lines.append_array(WeaponStats.describe_conditions(p))
 	if p.has("durability"):
@@ -260,25 +293,27 @@ func _finish_button(part: ItemStack) -> void:
 	var all: Array = [""] + finishes
 	var next := String(all[(all.find(part.finish) + 1) % all.size()])
 	_choices.add_child(UITheme.button("Finish: %s" % (part.finish.capitalize() if part.finish != "" else "Factory"), func():
+		if not _accessible() or stack.parts.get(_selected) != part:
+			return
 		part.finish = next
 		loadout.changed.emit()
 		if player == null:
 			Profile.save()
 		_refresh(), 200))
 
-## The weapon as it would be with `part` in `slot` (null: emptied), cascades included.
-func _trial(slot: String, part: ItemStack) -> ItemStack:
+func _preview(slot: String, part: ItemStack) -> void:
+	if slot != _selected or locked(slot):
+		return
+	var result := WeaponParts.evaluate(stack,slot,part,"fit" if part else "remove")
+	if result.code != "ok":
+		return
 	var trial := ItemStack.create(stack.id)
-	var plan := WeaponParts._plan(stack,slot,part)
+	var plan: Dictionary = result.plan
 	trial.parts = plan.parts
 	trial.rail_positions = plan.positions
 	trial.finish = stack.finish
-	return trial
-
-func _preview(slot: String, part: ItemStack) -> void:
-	if part != null and WeaponParts.refusal(stack, part) != "":
-		return
-	var trial := _trial(slot, part)
+	trial.fouling = stack.fouling
+	trial.optic = stack.optic
 	_show_model(trial)
 	_show_stats(stack, trial)
 
@@ -380,7 +415,7 @@ func _process(dt: float) -> void:
 
 func _apply(change: Callable) -> void:
 	# The weapon may have been dropped or sold while this was open.
-	if not loadout.holds(stack) and not (other != null and other.contains(stack)):
+	if not _accessible():
 		close()
 		return
 	var why: String = change.call()

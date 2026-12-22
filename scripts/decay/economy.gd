@@ -83,7 +83,9 @@ func scavenge(a: Dictionary) -> void:
 							a.bag.append(removed.to_dict())
 						break
 			if a.job!="Gunsmith" and not s.parts.is_empty() and rng.randf()<0.25:
-				s.parts.erase(s.parts.keys().back())
+				var result := WeaponParts.evaluate(s,s.parts.keys().back(),null,"remove")
+				if result.code == "ok":
+					WeaponParts._commit(s,result.plan)
 		s.market_id = "relay-"+key()
 		a.bag.append(s.to_dict())
 		d.produced += s.count
@@ -218,8 +220,16 @@ func tick(world := {}) -> void:
 				shock = 0.65
 			elif event in ["Horde","Storm","Redline blockade"]:
 				shock = 0.25
+			# Freight receipts affect new quotes only. Essential medicines,
+			# food, ammunition and existing escrow keep their ordinary rules.
+			if cat in ["material","industrial","electronics","vehicle"]:
+				shock += clampf(d.get("freight",{}).get(str(r),0.0),-0.12,0.255)
 			var target := clampf(1.0+shock+0.09*demand.get(k,0)-0.035*supply.get(k,0),0.65,1.95)
 			d.pressure[k] = lerpf(d.pressure.get(k,1.0),target,(0.35 if cat in ["medical","ammo"] else 0.14)*d.get("difficulty",1.0))
+	for key in d.get("freight",{}).keys():
+		d.freight[key] *= 0.82
+		if absf(d.freight[key])<0.005:
+			d.freight.erase(key)
 	if int(d.hour)%6==0:
 		d.history.append({"hour":d.hour,"prices":d.pressure.duplicate(),"products":scarcity.duplicate(),"demand":demand})
 		if d.history.size()>120:

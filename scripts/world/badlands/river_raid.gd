@@ -22,7 +22,8 @@ const SERVICES := {"hangar":"bl_flightline","flight":"office_desk","quarters":"l
 var land := Land.new()
 var washes := preload("res://scripts/world/badlands/washes.gd").new()
 var daylight_hour := 9.7
-var basin_sky := ShaderMaterial.new()
+var _windows: Array[OmniLight3D] = []
+var _street: Array[OmniLight3D] = []
 var dust := ShaderMaterial.new()
 # Bearing on arrival, junction, approach width and the first leg of
 # each outgoing road. The last turn toward Site 09 follows the bridge.
@@ -50,31 +51,8 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		var row: Array = plan.spawns[i]
 		var id: String = Manifest.INSERTIONS.keys()[i]
 		insertions.append({"id":id,"name":Manifest.INSERTIONS[id],"pos":Vector3(row[0],row[1],row[2]),"yaw":row[3]})
+	atmosphere = Regional.new(Regional.BEND,conditions_)
 	build_outdoor(rng_,conditions_,insertions[0].id)
-	grade.base_density = .00063 if conditions.get("weather")=="fog" else .000081
-	basin_sky.shader = preload("res://scripts/world/badlands/bend_sky.gdshader")
-	_env.sky.sky_material = basin_sky
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color("acbfe2")
-	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	_env.volumetric_fog_length = 26.
-	_env.ssao_light_affect = .34
-	_env.ssao_intensity = 2.43
-	_env.volumetric_fog_ambient_inject = .23
-	_sun.light_volumetric_fog_energy = .32
-	_sun.directional_shadow_max_distance = 1650.
-	_sun.directional_shadow_split_1 = .017
-	_sun.directional_shadow_split_2 = .069
-	_sun.directional_shadow_split_3 = .293
-	_sun.shadow_bias = .031
-	_sun.shadow_normal_bias = 1.15
-	_env.ambient_light_sky_contribution = .29
-	_env.tonemap_exposure = 1.06
-	_env.adjustment_saturation = 1.025
-	_env.adjustment_contrast = 1.016
-	_env.glow_intensity = .17
-	_env.glow_bloom = .012
-	_sun.directional_shadow_blend_splits = true
 	map_data.backdrop = load(Manifest.CHART)
 	land.name = "Terrain"
 	add_child(land)
@@ -126,15 +104,20 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		_dust()
 	get_tree().physics_frame.connect(_signs,CONNECT_ONE_SHOT)
 	get_tree().physics_frame.connect(_ground_beacons,CONNECT_ONE_SHOT)
-	light_for_hour(conditions.get("climate",{}).get("start_hour",9.7))
+	for lamp in get_tree().get_nodes_in_group("mercy_daylight"):
+		if is_ancestor_of(lamp):
+			_windows.append(lamp)
+	for lamp in get_tree().get_nodes_in_group("river_streetlights"):
+		if is_ancestor_of(lamp):
+			_street.append(lamp)
+	light_for_hour(DayCycle.start_hour(conditions))
 
 func _signs() -> void:
 	preload("res://scripts/world/badlands/wayfinding.gd").place(get_node("Districts"),plan.sites,GUIDES)
 
 func _dust() -> void:
-	var strong: bool = conditions.get("weather")=="fog"
 	dust.shader = preload("res://scripts/world/badlands/windblown.gdshader")
-	dust.set_shader_parameter("opacity",.337 if strong else .19)
+	var strong := atmosphere.front
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 322
 	for at: Vector3 in [Vector3(1280,31.41,1679),Vector3(-1031,8.3,1308),Vector3(785,22.92,1467),Vector3(1598,37.3,2048)]:
@@ -173,33 +156,29 @@ func ambience_track_at(at: Vector3, previous: String = "") -> String:
 func light_for_hour(hour: float) -> void:
 	daylight_hour = hour
 	super.light_for_hour(hour)
-	if not basin_sky.shader:
+	if not land.ground:
 		return
-	var late := DayCycle.lateness(hour)
 	var night := DayCycle.darkness(hour)
-	var daylight := 1.-night
-	var fog: bool = conditions.get("weather")=="fog"
-	basin_sky.set_shader_parameter("twilight",late)
-	basin_sky.set_shader_parameter("night",night)
-	basin_sky.set_shader_parameter("drift",(hour-9.7)*.13)
-	basin_sky.set_shader_parameter("sunlight",_sun.basis.z)
-	basin_sky.set_shader_parameter("storm",.913 if fog else .13*late)
+	var late := DayCycle.lateness(hour)
+	var day := 1.-night
 	if land.strip:
 		land.strip.material_override.set_shader_parameter("night",night)
+	var heat := atmosphere.heat*(1.-atmosphere.cover)*smoothstep(.44,.79,_sun.basis.z.y)*day
+	land.highway.material_override.set_shader_parameter("heat",heat)
 	if dust.shader:
-		dust.set_shader_parameter("sunlight",Color("c29975").lerp(Color("cd7341"),late).lerp(Color("283145"),night))
-	var strength := lerpf(1.697,1.464,late)*smoothstep(-1.,5.,DayCycle.sun_elevation(hour))
-	_sun.light_energy = (strength+night*.174)*(.54 if fog else 1.)
-	washes.update_daylight(_sun.light_energy*daylight)
-	_sun.light_color = Color("fff2dc").lerp(Color("ffac72"),late).lerp(Color("a2b6ed"),night)
-	_env.ambient_light_color = Color("acbfe2").lerp(Color("8ba5cf"),night)
-	grade.set_time(late,night,lerpf(lerpf(.384,.489,late),.103,night),.049)
-	for lamp in get_tree().get_nodes_in_group("river_streetlights"):
-		if is_ancestor_of(lamp):
-			lamp.light_energy = 1.86*night
-	for lamp in get_tree().get_nodes_in_group("mercy_daylight"):
-		if is_ancestor_of(lamp):
-			lamp.light_energy = daylight*.53
+		var gust := smoothstep(1.1,4.,atmosphere.wind)
+		var pulse := .5+.5*sin(atmosphere.elapsed*.19+atmosphere.phase)
+		dust.set_shader_parameter("opacity",(.36 if atmosphere.front else .22)*gust*(.35+.65*pulse)*(1.-atmosphere.wet))
+		dust.set_shader_parameter("sunlight",Color("c6ae90").lerp(Color("cd8551"),late).lerp(Color("283145"),night))
+	washes.update_daylight(_sun.light_energy*day)
+	for lamp in _street:
+		lamp.light_energy = 1.86*night
+	for lamp in _windows:
+		var normal := Vector3.LEFT if lamp.position.x < 1. else Vector3.RIGHT if lamp.position.x > 13. else Vector3.BACK
+		var facing := (lamp.global_basis * normal).dot(_sun.basis.z)
+		var spill := maxf(0.,facing)*_sun.light_energy
+		lamp.light_energy = day*(.32+.16*spill)+night*(.061+.16*spill)
+		lamp.light_color = Color("d0d9e1").lerp(_sun.light_color,clampf(spill*.61,0.,1.)).lerp(Color("96afce"),night)
 
 func _room(root: Node3D, key: String, info: Dictionary) -> void:
 	var room: MapBuilding = BUILD[key].new() if BUILD.has(key) else preload("res://scripts/world/badlands/street_block.gd").new()

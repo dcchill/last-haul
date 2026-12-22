@@ -18,6 +18,8 @@ var temp_c := 16.0
 var ambient_c := 16.0
 ## Kilometres driven.
 var odometer_km := 0.0
+const Log := preload("res://scripts/inventory/service_record.gd")
+var service := {}
 ## Fitted modification per category (category -> mod id, see "mods" in the data) and the paint.
 var mods: Dictionary = {}
 var paint := "factory"
@@ -286,7 +288,11 @@ func damage(id: String, amount: float) -> void:
 	var fragile: float = part_of(id).get("fragile", 0.0)
 	if fragile > 0.0 and amount >= fragile:
 		amount = 1.0
+	var before := band(condition(id))
 	parts[id].condition = maxf(0.0, condition(id) - amount)
+	# Report a component changing condition bands, never each heat tick.
+	if band(condition(id)) < before:
+		Log.record(service, "damage", "hit/" + slot(id).part)
 
 func _damage_all(table: Dictionary, amount: float) -> void:
 	for id: String in table:
@@ -333,9 +339,13 @@ func remove(id: String) -> ItemStack:
 	return s
 
 func to_dict() -> Dictionary:
-	return {"parts": parts.duplicate(true), "fuel": fuel_l, "temp": temp_c, "km": odometer_km, "mods": mods.duplicate(), "paint": paint}
+	var saved := {"parts": parts.duplicate(true), "fuel": fuel_l, "temp": temp_c, "km": odometer_km, "mods": mods.duplicate(), "paint": paint}
+	if not service.is_empty():
+		saved.service = service.duplicate(true)
+	return saved
 
 func from_dict(d: Dictionary) -> void:
+	service = Log.restore(d.get("service", {}))
 	var saved: Dictionary = d.get("parts", {})
 	for id: String in parts:
 		if not saved.has(id):

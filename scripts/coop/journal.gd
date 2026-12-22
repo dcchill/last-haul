@@ -58,7 +58,7 @@ func prepare(raid: String, profile: Node, ticket := {}) -> bool:
 ## arrive as floats, so compare values directly.
 func _compatible_image(profile: Node) -> bool:
 	var version = record.image.get("version")
-	return version == profile.SAVE_VERSION or version == 10
+	return version == profile.SAVE_VERSION or version == 10 or version == 11
 
 ## The new process must already own the profile writer. Take over the
 ## prepared entry before reconstructing the raid in memory.

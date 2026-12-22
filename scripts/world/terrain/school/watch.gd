@@ -69,7 +69,7 @@ func _materialize(i: int) -> void:
 	if detail[1] in ["guard","command","supply"]:
 		model.wear(ItemModels.worn_helmet("helmet_ballistic"))
 	if detail[1]=="guard":
-		var rifle := WeaponModels.build_stack(ItemStack.create("rifle_m4_carbine"),false)
+		var rifle := WeaponModels.build_stack(ItemStack.create("rifle_slr"),false)
 		member.add_child(rifle)
 		model.hold(rifle)
 	else:

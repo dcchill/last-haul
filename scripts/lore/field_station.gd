@@ -50,9 +50,19 @@ func _box(body: CollisionObject3D, center: Vector3, size: Vector3) -> void:
 	collision.position = center
 	body.add_child(collision)
 
-func get_prompt(_p) -> String:
-	if not screen or not screen.can_open():
+func get_prompt(p) -> String:
+	if not screen:
 		return ""
+	# A host who already extracted has a closed tablet. The guest's focus
+	# still belongs to the active guest and is checked on their own actor.
+	if p is Player and p.remote and Coop.authority():
+		if p.dead or p.down or p.ui_open or p.seated() or p.condition.using_item() or p.traversing() or p.swimming():
+			return ""
+		return "Inspect  /  " + Evidence.record(record_id).label
+	if not screen.can_open():
+		return ""
+	if has_meta("receiver_fault"):
+		return "Restart receiver  /  " + Evidence.record(record_id).label
 	var verb := "Revisit" if record_id in Profile.tablet.evidence else "Inspect"
 	return "%s  /  %s" % [verb, Evidence.record(record_id).label]
 
@@ -62,5 +72,13 @@ func interact(p) -> void:
 	if not Evidence.copy(records):
 		screen.svc.notify("Field copy failed. Check save storage and try again.", true)
 		return
+	if p is Player and Profile.raid_in_progress:
+		log_visit(p)
 	Evidence.stop()
 	screen.open_evidence(record_id)
+
+func log_visit(p: Player) -> void:
+	var visited: Array = p.get_meta("visited_desks",[])
+	if site not in visited:
+		visited.append(site)
+		p.set_meta("visited_desks",visited)

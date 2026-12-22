@@ -24,6 +24,9 @@ func refresh() -> void:
 	var def := BuildDefs.buildable(i.def)
 	var up_state := String(i.upgrade.get("state", ""))
 	var key := "%s|%s|%s|%s|%s" % [i.def, i.variant, i.phase, up_state, str(i.yaw)]
+	if i.def == "field_case":
+		var state := world.service.st()
+		key += "|%d|%d" % [hash(state.displays.get(iid, {})), hash(state.guest_models.get(iid, {}))]
 	position = world.service.st().world_pos(i)
 	rotation = Vector3(0, float(i.yaw), 0)
 	if key != _key:
@@ -57,6 +60,10 @@ func _rebuild(i: Dictionary, def: Dictionary) -> void:
 			_mesh.set_surface_override_material(gs, gm[gs])
 		_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh)
+	if done and i.def == "field_case":
+		var state := world.service.st()
+		preload("res://scripts/build/field_case_art.gd").index_card(_mesh)
+		preload("res://scripts/build/field_case.gd").install(_mesh, state.displays.get(iid, {}), state.guest_models.get(iid, {}))
 	var smith := BuildDefs.capability(def, "gunsmith")
 	if done and not smith.is_empty():
 		preload("res://scripts/gunsmith/dressing.gd").install(_mesh, int(smith.tier))

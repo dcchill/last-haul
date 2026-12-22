@@ -14,6 +14,9 @@ var label := "Cabinet"
 var table_id := "crate"
 var grid: InvGrid
 var searched := false
+# Transient identity only. An AI search or a replicated open can precede
+# player interaction during the same frame.
+var first_searcher := 0
 var search_time := 2.0
 var locked := false
 var hidden := false
@@ -139,6 +142,8 @@ func on_hold_tick(p, dt: float) -> void:
 
 func interact(p) -> void:
 	if not searched:
+		if p is Player:
+			first_searcher = p.get_instance_id()
 		var c := CharacterProgression.of(p)
 		var id := str(get_instance_id())
 		c.award("search", {"source": id, "scale": clampf(0.4 + grid_value() / 800.0, 0.4, 2.0)})

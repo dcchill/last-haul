@@ -95,10 +95,28 @@ func open(p) -> void:
 		if d.level<3 and not Profile.raid_in_progress:
 			button(right,"Expand network   $%d" % (350*(d.level+1)),send.bind("install"))
 		page.body(right,"Access %d regions • %d listings • %d inbound slots" % [d.level,DeCay.slots(),d.level*6])
+		var parcel_buttons := {}
 		for id in d.shipments:
-			var parcel: Dictionary = d.shipments[id]
-			var b := button(left,"%s ×%d   /   %s" % [ItemDB.display_name(parcel.s.id),parcel.s.count,("Collect at bunker" if Profile.raid_in_progress else "Collect") if parcel.ready else "Arrives in %dh" % (parcel.due-d.hour)],send.bind("claim",{"key":id}))
-			b.disabled = not parcel.ready or Profile.raid_in_progress
+			var b := button(left,"",send.bind("claim",{"key":id}))
+			update_parcel(b,d.shipments[id])
+			if not d.shipments[id].ready:
+				parcel_buttons[id] = b
+		if not parcel_buttons.is_empty():
+			var timer := Timer.new()
+			add_child(timer)
+			timer.timeout.connect(func():
+				for id in parcel_buttons.keys():
+					var b: Button = parcel_buttons[id]
+					var parcel: Dictionary = d.shipments.get(id,{})
+					if parcel.is_empty():
+						b.queue_free()
+					else:
+						update_parcel(b,parcel)
+					if parcel.is_empty() or parcel.ready:
+						parcel_buttons.erase(id)
+				if parcel_buttons.is_empty():
+					timer.queue_free())
+			timer.start(1.0)
 		for id in d.get("motors",{}):
 			var lot: Dictionary = d.motors[id]
 			if lot.r>=d.level and lot.due==0:
@@ -154,6 +172,14 @@ func open(p) -> void:
 					button(right,ItemDB.display_name(id),func(): send("order",{"key":id,"amount":int(amount.text),"r":region,"hours":24,"n":int(qty.text),"minimum":int(minimum.text)}))
 		else:
 			page.body(right,"Search for at least two letters to request an item.")
+
+func update_parcel(b: Button,parcel: Dictionary) -> void:
+	var status := "Collect at bunker" if Profile.raid_in_progress else "Collect"
+	if not parcel.ready:
+		status = "Arrives in %d min" % DeCay.shipment_minutes_left(parcel)
+	b.text = "%s ×%d   /   %s" % [ItemDB.display_name(parcel.s.id),parcel.s.count,status]
+	b.tooltip_text = b.text
+	b.disabled = not parcel.ready or Profile.raid_in_progress
 
 func pickup_status(strip: Control) -> void:
 	var status = UI.label(strip,"Air collection / "+d.pickup.state)
@@ -320,14 +346,14 @@ func detail(o: Dictionary) -> void:
 		page.body(right,"Bids in the final 30 seconds add 30 seconds.")
 	else:
 		var cost := DeCay.freight(o)
-		page.body(right,"Bunker delivery  /  $%d shipping  /  %dh" % [cost,DeCay.eta(o)])
+		page.body(right,"Bunker delivery  /  $%d shipping  /  %d min" % [cost,DeCay.eta(o)])
 		var label := "Accept trade" if o.kind=="swap" else "Buy now"
 		_primary(label+"     "+Storefront.Listing.dollars(o.price+cost)+" delivered",send.bind("buy",{"key":o.key,"quote":o.price,"fast":false,"insured":false}))
 		var alternatives := UI.row(right)
 		for mode in ["Express","Insured"]:
 			var fast: bool = mode=="Express"
 			var insured: bool = mode=="Insured"
-			var alternative := button(alternatives,"%s  %s  /  %dh" % [mode,Storefront.Listing.dollars(o.price+DeCay.freight(o,fast,insured)),DeCay.eta(o,fast)],send.bind("buy",{"key":o.key,"quote":o.price,"fast":fast,"insured":insured}))
+			var alternative := button(alternatives,"%s  %s  /  %d min" % [mode,Storefront.Listing.dollars(o.price+DeCay.freight(o,fast,insured)),DeCay.eta(o,fast)],send.bind("buy",{"key":o.key,"quote":o.price,"fast":fast,"insured":insured}))
 			alternative.add_theme_font_override("font",UI.Design.FACE)
 			alternative.add_theme_font_size_override("font_size",20)
 	var row := UI.row(right)
@@ -348,10 +374,11 @@ func detail(o: Dictionary) -> void:
 	button(left,"Unpin" if mem.get("compare")==o.key else "Pin for comparison",page.choose.bind("compare","" if mem.get("compare")==o.key else o.key))
 	if ItemDB.category(o.s.id)=="part":
 		var fits := PackedStringArray()
+		var candidate := ItemStack.from_dict(o.s)
 		for gun in preload("res://scripts/gunsmith/order.gd").weapons():
-			if WeaponParts.matches_host(gun.def().weapon,ItemDB.get_def(o.s.id).part):
+			if WeaponParts.refusal(gun,candidate) == "":
 				fits.append(ItemDB.display_name(gun.id))
-		page.body(left,"Compatible hosts / "+(", ".join(fits) if fits.size() else "None owned"))
+		page.body(left,"Fits current builds / "+(", ".join(fits) if fits.size() else "None owned"))
 	if o.kind=="sale" and not o.dark:
 		var bulk := input(right,"","Source quantity across sellers")
 		button(right,"Quote bulk",func():

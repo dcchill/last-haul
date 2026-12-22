@@ -14,6 +14,14 @@ def extend_coverage(rows, structures):
             fixtures.setdefault((item["map"], item["instance"]), []).append(item)
     inventory = {zone: json.loads((BASE / "revised" / f"{zone}_materials.json").read_text())
                  for zone in ("woodlands", "badlands")}
+    lighting = {
+        ("woodlands", "HELIX \u2022 Station 07"): "office",
+        ("woodlands", "Valley/Industrial Sawmill"): "mill",
+        ("woodlands", "Valley/Relay Station"): "relay",
+        ("woodlands", "Valley/Eidolon bunker"): "vault",
+        ("badlands", "Districts/command"): "command",
+        ("badlands", "Districts/cottage"): "lounge",
+    }
     rows[0].extend(["regional_work", "regional_evidence", "regional_review"])
     for row in rows[1:]:
         zone, instance, title = row[:3]
@@ -50,7 +58,17 @@ def extend_coverage(rows, structures):
                 review = "Approach surveyed. Open full property review"
         if not (BASE / proof).is_file():
             raise ValueError(f"Missing evidence for {instance} at {proof}")
+        if (zone, instance) in lighting:
+            key = lighting.pop((zone, instance))
+            for stage in ("before", "after"):
+                frame = f"Atmosphere/{stage}/{zone}/{key}_clear.jpg"
+                if not (BASE / frame).is_file():
+                    raise ValueError(f"Missing light comparison {frame}")
+            work += " + regional daylight"
+            review += f". Matched light in ../Environment/{frame}"
         row.extend([work, "../Environment/" + proof, review])
+    if lighting:
+        raise ValueError(f"Unmatched lighting survey {list(lighting)}")
     if fixtures or any(inventory.values()):
         raise ValueError(f"Unmatched survey entries {list(fixtures)} / {[list(x) for x in inventory.values()]}")
     for name, policy in [("Creek Footbridge", "Pedestrian crossing and approach"),

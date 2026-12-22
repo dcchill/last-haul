@@ -29,7 +29,7 @@
   }
  },
  "smg_vektor_m45": {
-  "weight": 2.7,
+  "weight": 2.05,
   "weapon": {
    "slot": "primary",
    "caliber": "45",
@@ -58,15 +58,24 @@
     "handguard",
     "stock",
     "optic",
-    "muzzle",
-    "under",
-    "side"
+    "muzzle"
    ],
-   "aim_drain": 1.2
+   "aim_drain": 1.2,
+   "inertia_kg": 2.7,
+   "factory": {
+    "handguard": "part_vektor_handguard_factory",
+    "stock": "part_vektor_stock_factory",
+    "muzzle": "part_vektor_muzzle_factory"
+   },
+   "separated_factory": [
+    "handguard",
+    "stock",
+    "muzzle"
+   ]
   }
  },
  "smg_hornet": {
-  "weight": 2.7,
+  "weight": 2.1,
   "weapon": {
    "slot": "primary",
    "caliber": "45",
@@ -93,15 +102,24 @@
     "handguard",
     "stock",
     "optic",
-    "muzzle",
-    "under",
-    "side"
+    "muzzle"
    ],
-   "aim_drain": 1.2
+   "aim_drain": 1.2,
+   "inertia_kg": 2.7,
+   "factory": {
+    "handguard": "part_smg_handguard_factory",
+    "stock": "part_smg_stock_factory",
+    "muzzle": "part_smg_muzzle_factory"
+   },
+   "separated_factory": [
+    "handguard",
+    "stock",
+    "muzzle"
+   ]
   }
  },
  "rifle_ak47": {
-  "weight": 3.4,
+  "weight": 3.24,
   "weapon": {
    "slot": "primary",
    "caliber": "762x39",
@@ -152,10 +170,16 @@
    },
    "factory": {
     "handguard": "part_ak_handguard_wood",
-    "stock": "part_ak_stock_wood"
+    "stock": "part_ak_stock_wood",
+    "grip": "part_ak_grip_factory",
+    "muzzle": "part_ak_muzzle_factory"
    },
    "sound": "ak",
-   "cycle_action": true
+   "cycle_action": true,
+   "separated_factory": [
+    "grip",
+    "muzzle"
+   ]
   }
  },
  "pistol_p9": {

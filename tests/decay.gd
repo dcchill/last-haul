@@ -37,10 +37,31 @@ func _ready() -> void:
 	assert(m.offline_steps(3600)==12 and m.offline_steps(72*3600)==198 and m.offline_steps(730000)==198)
 	assert(d.history.size()==120 and d.motors.size()>0)
 	transactions()
+	deliveries()
 	auctions()
 	recovery()
 	print("PASS recovery")
 	get_tree().quit()
+
+
+func deliveries() -> void:
+	var m = DeCay
+	Profile.decay = m.eco.start(42)
+	var d = m.d
+	var now := int(Time.get_unix_time_from_system())
+	var hour: int = d.hour
+	var item := ItemStack.create("med_bandage").to_dict()
+	m.ship(item,3,"",0,false,0,now)
+	var parcel: Dictionary = d.shipments.values()[0]
+	assert(parcel.due_at==now+180)
+	assert(not m.advance_shipments(now+179) and not parcel.ready)
+	assert(m.advance_shipments(now+180) and parcel.ready and d.hour==hour)
+	assert(not m.advance_shipments(now+181))
+	d.shipments.legacy = {"s":item,"due":hour+1,"source":"","ready":false}
+	var legacy_due: int = int(d.last)+m.HOUR
+	assert(not m.advance_shipments(legacy_due-1))
+	assert(m.advance_shipments(legacy_due) and d.shipments.legacy.ready)
+	print("PASS minute deliveries and legacy shipments")
 
 
 func transactions() -> void:
@@ -135,6 +156,22 @@ func transactions() -> void:
 		m.step()
 	m.assemble()
 	assert(gun.parts.has("optic") and d.jobs.is_empty())
+	# A delivery quoted before a factory component became a removable part.
+	var legacy := ItemStack.create("rifle_mcx")
+	assert(Profile.stash.add_auto(legacy))
+	legacy.market_id = "existing-order"
+	var original := smith.design(legacy)
+	original.erase("parts_version")
+	original.parts.erase("muzzle")
+	var old_target := original.duplicate(true)
+	old_target.parts.optic = "part_red_dot_micro"
+	d.jobs.append({"weapon":legacy.market_id, "bench":"bench", "design":old_target,
+			"original":original, "packages":["legacy"]})
+	d.shipments.legacy = {"ready":true, "s":ItemStack.create(old_target.parts.optic).to_dict()}
+	var current_muzzle: ItemStack = legacy.parts.muzzle
+	m.assemble()
+	assert(d.jobs.is_empty() and not d.shipments.has("legacy"))
+	assert(legacy.parts.optic.id == old_target.parts.optic and legacy.parts.muzzle == current_muzzle)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71
 	var sales := 0

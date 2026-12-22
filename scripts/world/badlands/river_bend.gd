@@ -82,6 +82,7 @@ static func read_mesh(f: Object, paving: Parking = null, routes := {}) -> ArrayM
 
 func build(f: Object, clearing := Rect2(), routes := {}, wash_clearance := {}) -> void:
 	stone.shader = ROCK
+	stone.set_shader_parameter("cloud_field",ZoneOutdoor._clouds())
 	stone.set_shader_parameter("grit",preload("res://assets/materials/badlands/dry_ground_rocks_albedo.jpg"))
 	stone.set_shader_parameter("grit_n",preload("res://assets/materials/badlands/dry_ground_rocks_normal.jpg"))
 	for key: String in SETS:
@@ -100,6 +101,7 @@ func build(f: Object, clearing := Rect2(), routes := {}, wash_clearance := {}) -
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var tar := ShaderMaterial.new()
 	tar.shader = preload("res://scripts/world/badlands/bend_road.gdshader")
+	tar.set_shader_parameter("cloud_field",ZoneOutdoor._clouds())
 	tar.set_shader_parameter("pavement",preload("res://assets/materials/asphalt/asphalt_albedo.jpg"))
 	tar.set_shader_parameter("cracks",preload("res://assets/materials/asphalt/asphalt_normal.jpg"))
 	tar.set_shader_parameter("grit",preload("res://assets/materials/badlands/gravelly_sand_albedo.jpg"))

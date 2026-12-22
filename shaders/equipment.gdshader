@@ -12,7 +12,16 @@ uniform float rough;
 uniform float metal;
 uniform bool wood;
 uniform bool palette;
+uniform bool hd_ak = false;
 uniform bool use_color;
+uniform vec4 response_profile = vec4(0.0, 0.0, 0.0, 0.5);
+uniform float toe = 0.0;
+uniform bool has_occlusion = false;
+uniform bool clear_lens = false;
+uniform bool tube_enamel = false;
+uniform vec4 coat : source_color = vec4(0.0);
+uniform sampler2D pattern : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
+instance uniform float deposits = 0.0;
 
 varying vec3 local_pos;
 varying vec3 local_normal;
@@ -42,10 +51,32 @@ float grain(vec3 p) {
 void fragment() {
 	vec3 color = base.rgb * texture(paint, UV).rgb;
 	if (use_color) { color *= COLOR.rgb; }
-	vec2 response = texture(orm, UV).gb;
-	float metallic = metal * response.y;
-	float finish = rough * response.x;
+	vec3 response = texture(orm, UV).rgb;
+	float metallic = mix(metal * response.b, response_profile.x, response_profile.z);
+	float finish = mix(rough * response.g, response_profile.y, response_profile.z);
+	// Recover near-black paint without raising white lettering or baking light.
+	color += toe * vec3(0.86,0.96,1.04) * (1.0 - smoothstep(0.01,0.10,max(color.r,max(color.g,color.b))));
+	AO = has_occlusion ? mix(1.0, response.r, 0.64) : 1.0;
+	if (coat.a > 0.0) {
+		// Apply gun paint after decoding the source. Keep bright printed marks.
+		float body = 1.0 - smoothstep(0.12,0.55,max(color.r,max(color.g,color.b)));
+		vec3 camo = surface_sample(pattern,local_pos*2.5,surface_weights(local_normal)).rgb;
+		color = mix(color, coat.rgb * (0.16 + 0.84*color) * camo, body * 0.73);
+		metallic *= 1.0 - 0.85*body;
+		finish = mix(finish,0.57,0.35*body);
+	}
 	float timber = wood ? 1.0 : 0.0;
+	if (hd_ak) {
+		// The optional single-sheet export bakes orange varnish and almost
+		// mirror black into one swatch. Use chroma to recover its two finishes.
+		float lacquer = smoothstep(0.026,0.087,color.r - color.g);
+		timber = lacquer;
+		vec3 steel = vec3(dot(color, vec3(0.23,0.61,0.16))) * vec3(0.79,0.94,1.06);
+		vec3 stain = color * vec3(0.36,0.58,0.64) + vec3(0.016,0.012,0.009);
+		color = mix(steel, stain, lacquer);
+		finish = mix(0.39,0.54,lacquer) + 0.09*(response.g - 0.5);
+		metallic = mix(0.64,0.0,lacquer);
+	}
 	if (palette) {
 		// Legacy swatches combine warm stained timber and cool dark hardware.
 		float warm = smoothstep(0.025, 0.09, color.r - color.b);
@@ -65,28 +96,45 @@ void fragment() {
 	float line = (1.0 - smoothstep(0.12, 0.32, fibre)) * detail;
 	// UV2.x marks exposed edges. Break up the polish along them without
 	// letting patina chips and scratches strip paint on flat panels.
-	float cavity = command_shell ? 0.0 : UV2.y;
-	float edge = command_shell ? 0.0 : smoothstep(0.14, 0.38, UV2.x);
-	edge *= 1.0 - 0.8 * cavity;
+	float cavity = command_shell || clear_lens ? 0.0 : clamp(UV2.y * 2.6, 0.0, 1.0);
+	float edge = command_shell || clear_lens ? 0.0 : smoothstep(0.23, 0.39, UV2.x);
+	edge *= 1.0 - cavity;
 	vec4 wear = surface_sample(patina,local_pos*2.16+vec3(.22,.45,.18),surface_weights(local_normal));
-	float contact = smoothstep(0.28, 0.78, patch + tooth * 0.45);
-	float rub = edge * (0.08 + 0.32 * contact + 0.28 * wear.a + 0.12 * wear.b);
-	float dust = wear.g * (0.04 + 0.22 * cavity) * (1.0 - edge);
-	color *= 1.0 + timber * ((fibre - 0.5) * 0.48 - line * 0.26) * detail;
-	color += vec3(0.045, 0.043, 0.04) * line * metallic * rub;
-	color *= (1.0 - 0.32*cavity) * (0.95 + 0.10 * wear.r);
-	color = mix(color,vec3(.16,.114,.074),dust);
-	finish += 0.34 * dust + 0.06 * (wear.r - 0.5);
-	metallic *= 1.0-dust;
-	vec3 exposed = mix(mix(color * 1.65, vec3(0.32,0.33,0.33), metallic), vec3(0.34,0.17,0.065), timber);
-	ALBEDO = mix(color * (0.96 + 0.08 * patch + 0.16 * tooth), exposed, rub * 0.65);
-	METALLIC = mix(metallic, sqrt(metallic), rub);
-	ROUGHNESS = clamp(finish + (patch - 0.5) * 0.08 + tooth * 0.14 - rub * 0.30, 0.2, 0.95);
+	float contact = smoothstep(0.52, 0.81, patch + tooth * 0.14);
+	float rub = edge * response_profile.w * contact * (0.22 + 0.50 * wear.a + 0.28 * wear.b);
+	if (tube_enamel) {
+		// The Rook has no UV paint sheet. Dirt lodges at the strap edges.
+		// The outer paint bands get rubbed in transport, leaving the centre intact.
+		float x = local_pos.x;
+		float rings = min(abs(x + 0.156), min(abs(x - 0.055), abs(x - 0.276)));
+		float seam = 1.0 - smoothstep(0.013, 0.038, rings);
+		float ends = smoothstep(0.26, 0.39, abs(x - 0.11));
+		float abrasion = max(seam * 0.7, ends) * smoothstep(0.28, 0.77, patch);
+		float loss = abrasion * smoothstep(0.14, 0.68, 0.8*wear.b + wear.a + line*0.32);
+		float fade = smoothstep(0.0, 0.08, local_pos.y) * wear.r;
+		color *= 0.80 + 0.26*fade + 0.22*(wear.r-0.5) + 0.13*tooth;
+		color *= 1.0 - 0.48*seam*(0.35 + wear.g) - 0.22*wear.g;
+		color = mix(color, vec3(0.075,0.072,0.062), loss);
+		finish += 0.12*wear.g - 0.14*loss;
+		metallic = mix(metallic, 0.72, loss);
+	}
+	float soot = clear_lens ? 0.0 : deposits * (0.09 + 0.31*cavity + 0.24*patch);
+	float dust = clear_lens ? 0.0 : wear.g * (0.004 + 0.043*cavity) * (1.0 - edge);
+	float grain_scale = mix(0.074,0.026,metallic);
+	color *= 1.0 + timber * ((fibre - 0.5) * 0.36 - line * 0.14) * detail;
+	color *= 1.0 + (wear.r - 0.5)*0.05 + (patch - 0.5)*0.045 + tooth*grain_scale;
+	color = mix(color,vec3(0.125,0.097,0.062),dust);
+	// Polish rubber and resin without turning the substrate silver.
+	vec3 exposed = mix(color * 1.17, vec3(0.21,0.22,0.23), metallic);
+	ALBEDO = mix(mix(color,exposed,rub * 0.54),vec3(0.009,0.007,0.005),soot);
+	METALLIC = metallic * (1.0 - dust - soot);
+	ROUGHNESS = clamp(finish + dust + 0.33*soot + (patch - 0.5)*0.054
+		+ tooth*grain_scale - rub*0.22 + metallic*(fibre - 0.5)*detail*0.055, 0.23, 0.94);
 	vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
 	vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
 	vec3 r = cross(dy,n), s = cross(n,dx);
 	float det = dot(dx,r);
-	float height = tooth * mix(0.00011, 0.00004, metallic) - line * rub * 0.00004;
+	float height = clear_lens ? 0.0 : tooth * mix(0.000043, 0.000012, metallic) - line * rub * 0.000018;
 	vec3 grad = r * dFdx(height) + s * dFdy(height);
 	NORMAL = normalize(n - sign(det) * grad / max(abs(det), 1e-12));
 	if (depth > 0.0) {

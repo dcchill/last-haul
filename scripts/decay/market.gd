@@ -2,6 +2,7 @@ extends Node
 const Economy := preload("res://scripts/decay/economy.gd")
 const HOUR := 300
 const EXTENSION := 30
+const MINUTE := 60
 var eco := Economy.new()
 var d: Dictionary:
 	get: return Profile.decay
@@ -54,7 +55,9 @@ func _process(dt: float) -> void:
 		save_needed = true
 		if sales<d.sales:
 			ambient()
-	if advance_auctions(now) or save_needed:
+	var auctions_changed := advance_auctions(now)
+	var shipments_changed := advance_shipments(now)
+	if auctions_changed or shipments_changed or save_needed:
 		Profile.checkpoint_market()
 	if poll>0:
 		return
@@ -80,8 +83,18 @@ func freight(o: Dictionary,fast := false,insured := false) -> int:
 func eta(o: Dictionary,fast := false) -> int:
 	return maxi(1,2+int(o.r)*2-int(d.level)+(4 if d.events[o.r] in ["Storm","Horde","Redline blockade"] else 0)+(3 if ItemDB.is_bulky(o.s.id) else 0))/(2 if fast else 1)+1
 
-func ship(s: Dictionary,hours: int,source := "",paid := 0,insured := false,gross := 0) -> void:
-	d.shipments[eco.key()] = {"s":s,"due":d.hour+hours,"source":source,"paid":paid,"gross":maxi(paid,gross),"insured":insured,"ready":hours==0}
+func ship(s: Dictionary,minutes: int,source := "",paid := 0,insured := false,gross := 0,dispatched_at := 0) -> void:
+	if dispatched_at == 0:
+		dispatched_at = int(Time.get_unix_time_from_system())
+	d.shipments[eco.key()] = {"s":s,"due_at":dispatched_at+minutes*MINUTE,"source":source,"paid":paid,"gross":maxi(paid,gross),"insured":insured,"ready":minutes==0}
+
+func shipment_due_at(parcel: Dictionary) -> int:
+	if parcel.has("due_at"):
+		return int(parcel.due_at)
+	return int(d.last)+(int(parcel.due)-int(d.hour))*HOUR
+
+func shipment_minutes_left(parcel: Dictionary) -> int:
+	return maxi(1,ceili((shipment_due_at(parcel)-Time.get_unix_time_from_system())/MINUTE))
 
 func reputation(a: Dictionary,msg: String,change := 1) -> void:
 	a.rep = clampi(a.rep+change,0,100)
@@ -130,7 +143,7 @@ func settle(o: Dictionary,buyer: String,fast := false,insured := false) -> void:
 	d.sink += o.price-net
 	if buyer=="me":
 		Profile.currency += refund+o.get("reserved",0)-freight(o,fast,insured)
-		ship(o.s,eta(o,fast),o.owner,net,insured,o.price)
+		ship(o.s,eta(o,fast),o.owner,net,insured,o.price,int(o.closes_at) if o.kind=="auction" else 0)
 		receipt("Buy",o.s,-o.price-freight(o,fast,insured),o.owner)
 		d.shipments[str(d.serial)].exchange = o.get("exchange",[])
 		d.shipments[str(d.serial)].misleading = o.get("claim",0.0)-eco.quality(o.s)>0.1
@@ -170,7 +183,7 @@ func expire(o: Dictionary) -> void:
 	else:
 		d.people[o.owner].bag.append(o.s)
 
-func fill(order: Dictionary) -> void:
+func fill(order: Dictionary,dispatched_at := 0) -> void:
 	for a in d.people.values():
 		if d.get("away",{}).get(a.key,0)>d.hour or a.region!=order.r or d.shipments.size()>=d.level*6:
 			continue
@@ -186,7 +199,7 @@ func fill(order: Dictionary) -> void:
 			if s.count==0:
 				a.bag.erase(s)
 			order.s.count -= n
-			ship(parcel,eta(order),a.key,order.price*n)
+			ship(parcel,eta(order),a.key,order.price*n,false,0,dispatched_at)
 			receipt("Order",parcel,-order.price*n,a.key)
 			if order.s.count==0:
 				d.book.erase(order.key)
@@ -217,7 +230,7 @@ func consider_offer(o: Dictionary,now: int) -> void:
 		for lot in payment:
 			a.bag.erase(lot)
 			if o.owner=="":
-				ship(lot,eta(o))
+				ship(lot,eta(o),"",0,false,0,now)
 			else:
 				d.people[o.owner].bag.append(lot)
 	settle(o,a.key)
@@ -256,17 +269,25 @@ func step() -> void:
 			continue
 		if o.kind=="order":
 			if d.events[o.r]!="Outage":
-				fill(o)
+				fill(o,int(d.last))
 			continue
 		if d.watch.has(o.s.id) and o.owner!="" and accessible(o) and o.price<d.watch[o.s.id]:
 			d.watch[o.s.id] = o.price
 			note("Price drop / %s $%d" % [ItemDB.display_name(o.s.id),o.price])
 		if o.kind!="auction":
 			consider_offer(o,d.last)
+	d.state = str(eco.rng.state)
+	advance_shipments(int(d.last))
+
+func advance_shipments(now: int) -> bool:
+	eco.d = d
+	eco.rng.state = int(d.state)
+	var changed := false
 	for id in d.shipments.keys():
 		var p: Dictionary = d.shipments[id]
-		if p.ready or p.due>d.hour:
+		if p.ready or shipment_due_at(p)>now:
 			continue
+		changed = true
 		if p.source!="":
 			var a: Dictionary = d.people[p.source]
 			var dispute: bool = p.get("misleading",false)
@@ -281,7 +302,7 @@ func step() -> void:
 					note("Delivery failed • refunded $%d" % p.get("gross",p.paid))
 					d.shipments.erase(id)
 					continue
-				p.due += 2
+				p.due_at = now+2*MINUTE
 				reputation(a,"Delayed",-2)
 				note("Route delayed • "+p.s.id)
 				continue
@@ -292,6 +313,7 @@ func step() -> void:
 		p.ready = true
 		note("At bunker • "+ItemDB.display_name(p.s.id))
 	d.state = str(eco.rng.state)
+	return changed
 
 func transact(svc,op: String,args := {}) -> String:
 	if not allowed() or (op!="install" and (d.is_empty() or not online(svc))):
@@ -379,6 +401,7 @@ func change(op: String,x: Dictionary) -> String:
 		var lot: Dictionary = d.motors[id]
 		if lot.due==0 or lot.due>d.hour or VehicleGarage.store(Profile,lot.type,lot.data,id)=="":
 			return "Check ETA and bay capacity"
+		VehicleGarage.record(Profile,id).data.state.get_or_add("service",{}).get_or_add("source","relay")
 		var seller: Dictionary = d.people[lot.owner]
 		seller.cash += floori(lot.price*0.85)
 		reputation(seller,"Vehicle delivered")
@@ -388,6 +411,8 @@ func change(op: String,x: Dictionary) -> String:
 		if raid or not d.shipments.has(id) or not d.shipments[id].ready:
 			return "Bunker collection only"
 		var item := ItemStack.from_dict(d.shipments[id].s)
+		if d.shipments[id].get("source","")!="":
+			preload("res://scripts/inventory/service_record.gd").received(item, "relay")
 		var space := Profile.stash.find_space(item)
 		if space.is_empty() or not Profile.stash.place(item,space.pos,space.rot):
 			return "Make space in stash"
@@ -545,6 +570,11 @@ func list_field(s: ItemStack,price: int) -> String:
 func chance(price: int,fair: int,grade: float,gain: float,activity: float) -> float:
 	return clampf(0.055*pow(float(fair)/price,1.5)*(0.55+grade*0.45)*minf(1.2,gain)*activity,0,0.22)
 
+## Shared with field notices. Individual listing and radio checks stay
+## with the owner. This gate never cancels a flight already in progress.
+func collection_interrupted(raid: Raid) -> bool:
+	return raid.redline_alert or d.events[0] in ["Outage","Horde","Storm","Redline blockade"] or raid.conditions.get("weather","") in ["storm","blizzard"]
+
 func check_field() -> void:
 	if not d.has("pickup") or not is_instance_valid(field.raid) or field.raid!=Game.raid or field.raid.finished:
 		field.clear()
@@ -565,7 +595,7 @@ func check_field() -> void:
 	if raid.elapsed<field.when or q.state!="Listed":
 		return
 	var svc = raid.inventory_ui.svc
-	if not online(svc) or svc.underground or raid.redline_alert or d.events[0] in ["Horde","Storm","Redline blockade"] or raid.conditions.get("weather","") in ["storm","blizzard"]:
+	if not online(svc) or svc.underground or collection_interrupted(raid):
 		return
 	var candidates := []
 	var probability := field_probability(field.item,q.price,svc.gain(),candidates)
@@ -702,12 +732,13 @@ func assemble() -> void:
 			return
 		var g := InvGrid.new(20,20)
 		var part := ItemStack.from_dict(d.shipments[id].s)
+		preload("res://scripts/inventory/service_record.gd").received(part, "relay")
 		if not g.add_auto(part):
 			return
 		incoming.append([g,part])
 	var order = load("res://scripts/gunsmith/order.gd").new(job.bench)
 	for gun in order.weapons():
-		if gun.market_id!=job.weapon or order.design(gun)!=job.original:
+		if gun.market_id != job.weapon or order.design(gun) != order.migrate_design(job.original):
 			continue
 		var plan: Dictionary = order.plan([gun],job.design,0,false,false,incoming)
 		if plan.error!="" or plan.total!=0:
@@ -741,10 +772,11 @@ func world_events() -> Dictionary:
 	if raid.world_events:
 		for event in raid.world_events.active.values():
 			match event.id:
-				"convoy","checkpoint": effects[region] = "JCC convoy"
+				"convoy": effects[region] = "Redline blockade"
+				"checkpoint": effects[region] = "JCC convoy"
 				"research","tech_recovery": effects[region] = "Eidolon salvage"
 				"containment","quarantine": effects[region] = "Bloom"
-				"horde": effects[region] = "Horde"
+				"horde","migration": effects[region] = "Horde"
 	return effects
 
 func ambient() -> void:

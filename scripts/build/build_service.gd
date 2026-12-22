@@ -424,6 +424,8 @@ func relocate(iid: String, pos: Vector3, yaw: float, new_parent: String = KEEP, 
 ## What blocks dismantling a completed piece, as readable lines. Empty when nothing does.
 func dismantle_blockers(iid: String) -> Array:
 	var out: Array = []
+	if not st().displays.get(iid, {}).is_empty():
+		out.append("return the displayed items to the stash")
 	for cid in st().children_of(iid):
 		var c: Dictionary = st().instances[cid]
 		out.append("%s is resting on it" % String(BuildDefs.buildable(c.def).get("name", c.def)))
@@ -479,16 +481,37 @@ func upgrade_options(iid: String) -> Array:
 ## Starts an in-place upgrade. Materials are spent now; the piece keeps working as it is until the
 ## upgrade is finalized, and cancelling refunds the materials in full.
 func begin_upgrade(iid: String, upgrade_id: String) -> Dictionary:
+	if not Coop.authority() or profile.raid_in_progress or profile.coop_pending:
+		return fail("Only the bunker owner can make changes here.")
 	var check := upgrade_check(iid,upgrade_id)
 	if not check.ok:
 		return check
 	var inst: Dictionary = st().instances[iid]
 	var up: Dictionary = check.upgrade
+	var previous := {}
+	for step in check.plan.steps:
+		var source: InvGrid = step.source.grid
+		if not previous.has(source):
+			previous[source] = source.entries.duplicate()
+			source.set_block_signals(true)
 	var consumed := inv.apply_take(check.plan)
 	var t := now()
-	inst.upgrade = {"id": upgrade_id, "target": up.target, "state": "building", "start": t, "done": t + float(up.duration),
+	inst.upgrade = {"id": upgrade_id, "target": up.target, "state": "ready" if up.duration == 0 else "building", "start": t, "done": t + float(up.duration),
 		"duration": float(up.duration), "consumed": consumed}
-	_commit("upgrade_begin", iid)
+	var saved: bool = not autosave or profile.save()
+	if not saved:
+		inst.upgrade = {}
+		for step in check.plan.steps:
+			step.stack.count += step.n
+	for source in previous:
+		if not saved:
+			source.entries = previous[source]
+		source.set_block_signals(false)
+		if saved:
+			source.changed.emit()
+	if not saved:
+		return fail("Couldn't save. Materials returned.")
+	changed.emit("upgrade_begin", iid)
 	return ok()
 
 ## Read-only preflight shared by the menu and the committing action.
@@ -519,6 +542,8 @@ func upgrade_check(iid: String, upgrade_id: String) -> Dictionary:
 func _upgrade_fits(iid: String, inst: Dictionary, target: Dictionary) -> String:
 	var pos := st().world_pos(inst)
 	var group := st().subtree(iid)
+	if target.id == "field_case" and group.size() > 1:
+		return "Clear the tabletop before fitting the case."
 	var plan: Array = [{"id": iid, "def": target.id, "pos": pos, "yaw": float(inst.yaw), "parent": inst.parent, "completed": true}]
 	for gid in group:
 		if gid == iid:
@@ -543,6 +568,8 @@ func _upgrade_fits(iid: String, inst: Dictionary, target: Dictionary) -> String:
 	return ""
 
 func finalize_upgrade(iid: String, blockers: Array = []) -> Dictionary:
+	if not Coop.authority() or profile.raid_in_progress or profile.coop_pending:
+		return fail("Only the bunker owner can make changes here.")
 	if not st().instances.has(iid):
 		return fail("That is not there any more.", "missing")
 	var inst: Dictionary = st().instances[iid]
@@ -559,6 +586,10 @@ func finalize_upgrade(iid: String, blockers: Array = []) -> Dictionary:
 		return fail(why, "no_fit")
 	if _blocked_by({"phase": "x", "pos": inst.pos, "yaw": inst.yaw}, target, blockers):
 		return fail("Something is standing where it would go. Step out of the way.", "occupied")
+	var previous := inst.duplicate(true)
+	var funds: int = profile.currency
+	var storage := st().containers.duplicate()
+	var seq := st().seq
 	var missing := _commission(target)
 	if missing != "":
 		return fail(missing)
@@ -579,10 +610,19 @@ func finalize_upgrade(iid: String, blockers: Array = []) -> Dictionary:
 			st().containers[inst.container] = bigger
 	else:
 		_make_container(inst)
-	_commit("upgrade_done", iid)
+	if autosave and not profile.save():
+		st().instances[iid] = previous
+		st().containers = storage
+		st().seq = seq
+		profile.currency = funds
+		profile.changed.emit()
+		return fail("Couldn't save. The upgrade is still ready.")
+	changed.emit("upgrade_done",iid)
 	return ok()
 
 func cancel_upgrade(iid: String) -> Dictionary:
+	if not Coop.authority() or profile.raid_in_progress or profile.coop_pending:
+		return fail("Only the bunker owner can make changes here.")
 	if not st().instances.has(iid):
 		return fail("That is not there any more.", "missing")
 	var inst: Dictionary = st().instances[iid]
@@ -591,9 +631,46 @@ func cancel_upgrade(iid: String) -> Dictionary:
 	var refund: Array = inst.upgrade.consumed
 	if not inv.plan_deposit(refund).ok:
 		return fail("There is no room to take the materials back.", "no_room")
-	inv.apply_deposit(refund)
+	# A refund can merge with supplies in any grid. Keep the live stack
+	# references so an unsuccessful disk write cannot deliver a second copy.
+	var job: Dictionary = inst.upgrade
+	var previous := {}
+	var merged := {}
+	var carried: Loadout = profile.loadout
+	var slots := carried.slots.duplicate()
+	carried.set_block_signals(true)
+	for source in inv.sources():
+		var grid: InvGrid = source.grid
+		previous[grid] = grid.entries.duplicate()
+		grid.set_block_signals(true)
+		for stack: ItemStack in grid.stacks():
+			if stack.max_stack() > 1:
+				merged[stack] = [stack.count,stack.potency,stack.moisture,stack.temp_c,stack.recovered,stack.found_in_raid]
+	var unplaced := inv.apply_deposit(refund)
 	inst.upgrade = {}
-	_commit("upgrade_cancel", iid)
+	var saved: bool = unplaced.is_empty() and (not autosave or profile.save())
+	if not saved:
+		inst.upgrade = job
+		carried.slots = slots
+		for stack: ItemStack in merged:
+			var old: Array = merged[stack]
+			stack.count = old[0]
+			stack.potency = old[1]
+			stack.moisture = old[2]
+			stack.temp_c = old[3]
+			stack.recovered = old[4]
+			stack.found_in_raid = old[5]
+	for grid: InvGrid in previous:
+		if not saved:
+			grid.entries = previous[grid]
+		grid.set_block_signals(false)
+		if saved:
+			grid.changed.emit()
+	carried.set_block_signals(false)
+	if not saved:
+		return fail("Couldn't return the materials. The upgrade is still in place.")
+	carried.changed.emit()
+	changed.emit("upgrade_cancel", iid)
 	return ok()
 
 # ------------------------------------------------------------------ purchased furniture

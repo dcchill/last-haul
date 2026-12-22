@@ -15,7 +15,9 @@ func _setup(stock := true) -> void:
 	Profile.stash.clear()
 	clock[0] = 1000.0
 	svc = BuildService.new(Profile)
-	svc.now_fn = func(): return clock[0]
+	# Capture only the clock so the service cannot retain its own test suite.
+	var time := clock
+	svc.now_fn = func(): return time[0]
 	svc.autosave = false
 	if stock:
 		for id in ["mat_lumber", "mat_scrap_metal", "mat_hardware", "mat_fabric", "mat_paint", "mat_cement", "mat_panel"]:
@@ -910,4 +912,44 @@ func test_gunsmith_factory_roundtrip() -> void:
 		t.eq(quote.error,"",id+" factory configuration")
 		t.eq(quote.total,0,id+" no purchases")
 		t.check(smith.review([gun],spec,0).error != "","unowned receiver rejected")
+	Profile.delete_save()
+
+func test_gunsmith_legacy_factory_designs() -> void:
+	_setup()
+	_give("tool_vehicle",1)
+	var smith := preload("res://scripts/gunsmith/order.gd").new(_build("gunsmith_1",4,26))
+	for id in ItemDB.items:
+		var weapon := ItemDB.weapon(id)
+		if not weapon.has("separated_factory"):
+			continue
+		var gun := ItemStack.create(id)
+		var current := smith.design(gun)
+		var old := current.duplicate(true)
+		old.erase("parts_version")
+		for k in weapon.separated_factory:
+			old.parts.erase(k)
+		var book := {"drafts":{id:old}, "presets":[{"design":old}], "lists":[{"design":old}]}
+		smith.migrate_book(book)
+		for restored in [book.drafts[id], book.presets[0].design, book.lists[0].design]:
+			t.eq(restored, current, id+" old design restores factory appearance")
+		var quote := smith.plan([gun],old,0,true)
+		t.eq(quote.error,"",id+" old order still fits")
+		t.check(quote.back.is_empty() and quote.take.is_empty() and quote.total == 0, id+" no inventory movement")
+		old.parts_version = current.parts_version
+		var explicit = JSON.parse_string(JSON.stringify(old))
+		t.check(smith.valid(explicit), "current clipboard version")
+		t.eq(smith.migrate_design(explicit).parts, old.parts, id+" stripped design stays stripped")
+		old.parts_version = 3
+		t.check(not smith.valid(old), "unknown designs cannot silently lose parts")
+	var custom := smith.design(ItemStack.create("lmg_m249_field"))
+	custom.erase("parts_version")
+	custom.parts.erase("magnifier")
+	custom.parts.optic = "part_red_dot_micro"
+	custom.finishes.optic = "tan"
+	custom.rail_positions = {"optic":["top",1]}
+	var restored := smith.migrate_design(custom)
+	t.check(not restored.parts.has("magnifier"), "do not add magnifier to unrelated optic")
+	t.eq(restored.parts.optic, "part_red_dot_micro", "preserve explicit replacement")
+	t.eq(restored.finishes, custom.finishes, "preserve paint")
+	t.eq(restored.rail_positions, custom.rail_positions, "preserve rail stops")
 	Profile.delete_save()

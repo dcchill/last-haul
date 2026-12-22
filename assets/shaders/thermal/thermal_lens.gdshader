@@ -68,6 +68,7 @@ float box(vec2 p, vec2 lo, vec2 hi) {
 
 void fragment() {
 	vec2 uv = UV;
+	vec2 footprint = max(fwidth(UV), vec2(0.00001));
 	float r = length((UV - vec2(0.5)) * 2.0);
 	if (r > 0.94) discard;
 	float grain = hash(floor(uv * 256.0) + vec2(seed * 13.1, seed * 7.7)) - 0.5;
@@ -146,12 +147,20 @@ void fragment() {
 	col *= 1.0 - smoothstep(0.72, 0.94, r);
 	// Reticle: a fine cross with a centre gap and stadia ticks.
 	vec2 d = abs(UV - vec2(0.5));
-	float w = 0.0022;
-	float ret = max(step(d.x, w) * step(0.02, d.y), step(d.y, w) * step(0.02, d.x));
+	// Keep both lines visible when the eye moves between pixels. Preserve
+	// the authored gap and ticks, with a fine edge against dark backgrounds.
+	vec2 width = max(vec2(0.0022) / footprint, vec2(0.75));
+	vec2 dist = d / footprint - width;
+	vec2 cross_mask = step(vec2(0.02), d.yx);
+	vec2 core = (1.0 - smoothstep(vec2(-0.5), vec2(0.5), dist)) * cross_mask;
+	vec2 edge = (1.0 - smoothstep(vec2(0.2), vec2(1.2), dist)) * cross_mask;
+	float ret = max(core.x, core.y);
 	for (int i = 1; i <= 3; i++) {
 		float k = float(i) * 0.08;
-		ret = max(ret, step(abs(UV.y - 0.5 - k), w) * step(d.x, 0.012 - float(i) * 0.002));
+		float line = abs(UV.y - 0.5 - k) / footprint.y - width.y;
+		ret = max(ret, (1.0 - smoothstep(-0.5, 0.5, line)) * step(d.x, 0.012 - float(i) * 0.002));
 	}
+	col = mix(col, vec3(0.18), max(edge.x, edge.y) * 0.45);
 	col = mix(col, vec3(0.0), ret * 0.9);
 	if (mode > 0 && mode_marks > 0.5) {
 		// Mode marks along the top: the selected one is solid.

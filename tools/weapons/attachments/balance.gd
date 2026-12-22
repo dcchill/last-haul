@@ -9,60 +9,60 @@ const KINDS := ["default", "budget", "lightweight", "general", "stability", "spe
 ## Part ids without "part_", fitted in order; "-slot" takes a factory part off.
 const BUILDS := {
 	"rifle_ak47": {
-		"budget": "ak_stock_polymer,ak_side_mount,reflex_open",
-		"lightweight": "ak_handguard_short,ak_stock_skeleton,ak_side_mount,red_dot_micro",
-		"general": "ak_handguard_short,ak_stock_tactical,ak_railed_cover,red_dot_micro,ak_grip_ergo,grip_angled,compensator,light_high",
-		"stability": "ak_handguard_long,ak_stock_precision,ak_side_mount,red_dot_micro,grip_vertical,muzzle_brake,bipod",
-		"specialised": "ak_handguard_short,ak_stock_tactical,ak_side_mount,scope_nv,ak_grip_ergo,supp_military,ir_module",
+		"budget": "ak_zenit_b13,red_dot_micro",
+		"lightweight": "ak_zenit_liderhg,ak_stock_skeleton,ak_zenit_b13,red_dot_micro",
+		"general": "ak_zenit_liderhg,ak_zenit_b13,red_dot_micro,grip_angled",
+		"stability": "ak_zenit_liderhg,ak_zenit_b13,red_dot_micro,grip_vertical,muzzle_brake,bipod",
+		"specialised": "ak_zenit_liderhg,ak_zenit_b13,scope_nv",
 	},
-	"rifle_m4_carbine": {
-		"budget": "stock_skeleton,-rear,reflex_open",
-		"lightweight": "handguard_slim,stock_skeleton,-rear,red_dot_micro,hand_stop,ar_grip_ergo",
-		"general": "handguard_ris,stock_padded,-rear,holo_compact,grip_angled,ar_grip_ergo,compensator,laser_light",
-		"stability": "handguard_ris,stock_precision,-rear,red_dot_micro,grip_vertical,ar_grip_rubber,muzzle_brake,bipod",
-		"specialised": "handguard_slim,stock_padded,-rear,scope_thermal_exp,grip_skeleton,supp_military",
+	"rifle_slr": {
+		"budget": "red_dot_micro",
+		"lightweight": "red_dot_micro,hand_stop",
+		"general": "holo_compact,grip_angled",
+		"stability": "red_dot_micro,grip_vertical,muzzle_brake,bipod",
+		"specialised": "scope_thermal_exp,grip_skeleton",
 	},
 	"rifle_m16_service": {
-		"budget": "stock_skeleton,-rear,reflex_open",
-		"lightweight": "handguard_slim,barrel_145,stock_skeleton,-rear,red_dot_micro",
-		"general": "handguard_slim,stock_padded,-rear,prism_3x,grip_angled,ar_grip_ergo,compensator",
-		"stability": "handguard_slim,stock_precision,-rear,combat_4x,grip_vertical,ar_grip_rubber,muzzle_brake,bipod",
-		"specialised": "handguard_slim,stock_precision,-rear,scope_8_16x,bipod,supp_precision",
+		"budget": "red_dot_micro",
+		"lightweight": "-handguard,barrel_145_no_sight,handguard_m4,stock_m4,red_dot_micro",
+		"general": "prism_3x",
+		"stability": "combat_4x,muzzle_brake",
+		"specialised": "scope_6x",
 	},
 	"smg_vektor_m45": {
-		"budget": "vektor_stock_compact,reflex_open",
+		"budget": "vektor_stock_compact,red_dot_micro",
 		"lightweight": "vektor_handguard_compact,vektor_stock_skeleton,red_dot_micro,hand_stop",
-		"general": "vektor_handguard_compact,vektor_stock_compact,red_dot_micro,compensator,grip_angled,laser_sight",
-		"stability": "vektor_handguard_long,vektor_stock_reinforced,holo_compact,grip_vertical,compensator,bipod",
-		"specialised": "vektor_stock_compact,red_dot_micro,supp_compact,grip_skeleton,ir_module",
+		"general": "vektor_handguard_compact,vektor_stock_compact,red_dot_micro,grip_angled",
+		"stability": "vektor_handguard_long,vektor_stock_reinforced,holo_compact,grip_vertical,bipod",
+		"specialised": "vektor_stock_compact,red_dot_micro,grip_skeleton",
 	},
 	"smg_hornet": {
-		"budget": "smg_stock_skeleton,reflex_open",
+		"budget": "smg_stock_skeleton,red_dot_micro",
 		"lightweight": "smg_handguard_short,smg_stock_skeleton,red_dot_micro,hand_stop",
-		"general": "smg_handguard_short,smg_stock_tactical,red_dot_micro,compensator,grip_angled,laser_sight",
-		"stability": "smg_handguard_long,smg_stock_tactical,holo_compact,grip_vertical,compensator,bipod",
-		"specialised": "smg_handguard_long,red_dot_micro,supp_compact,grip_skeleton,ir_module",
+		"general": "smg_handguard_short,smg_stock_tactical,red_dot_micro,grip_angled",
+		"stability": "smg_handguard_long,smg_stock_tactical,holo_compact,grip_vertical,bipod",
+		"specialised": "smg_handguard_long,red_dot_micro,grip_skeleton",
 	},
 	"rifle_galil": {
-		"budget": "reflex_open",
-		"lightweight": "galil_handguard_polymer,galil_grip_ergo,red_dot_micro",
-		"general": "galil_handguard_modern,galil_stock_modern,red_dot_micro,galil_grip_ergo,grip_angled,compensator,light_high",
-		"stability": "galil_handguard_long,galil_stock_precision,combat_4x,galil_grip_vertical,muzzle_brake,bipod",
-		"specialised": "galil_handguard_long,galil_stock_precision,scope_8_16x,bipod,supp_precision",
+		"budget": "red_dot_micro",
+		"lightweight": "galil_grip_ergo,red_dot_micro",
+		"general": "galil_handguard_modern,galil_stock_modern,red_dot_micro,galil_grip_ergo,grip_angled",
+		"stability": "galil_handguard_modern,combat_4x,galil_grip_vertical,muzzle_brake,bipod",
+		"specialised": "galil_handguard_modern,scope_6x,bipod",
 	},
 	"rifle_rem700": {
-		"budget": "reflex_open",
+		"budget": "red_dot_micro",
 		"lightweight": "bolt_chassis_skeleton,red_dot_micro",
-		"general": "bolt_stock_polymer,scope_1_4x,compensator",
-		"stability": "bolt_chassis_precision,scope_1_8x,cheek_rest,bipod,muzzle_brake",
-		"specialised": "bolt_chassis_precision,scope_8_16x,cheek_rest,bipod,supp_precision",
+		"general": "bolt_stock_polymer,combat_4x",
+		"stability": "bolt_chassis_precision,combat_4x,cheek_rest,bipod,muzzle_brake",
+		"specialised": "bolt_chassis_precision,scope_6x,cheek_rest,bipod",
 	},
 	"rifle_parallax": {
-		"budget": "light_improvised",
+		"budget": "bipod",
 		"lightweight": "px_stock",
-		"general": "px_stock,laser_light",
+		"general": "px_stock,px_stabilizer",
 		"stability": "px_stabilizer,bipod",
-		"specialised": "px_thermal,px_stabilizer,ir_module",
+		"specialised": "px_thermal,px_stabilizer",
 	},
 }
 
@@ -231,8 +231,8 @@ func _performance() -> void:
 	_lines.append("")
 	var gun := "rifle_ak47"
 	var bare := ItemStack.create(gun)
-	var full := make(gun, "ak_handguard_long,ak_stock_precision,ak_railed_cover,scope_1_8x,ak_grip_ergo,grip_folding,laser_light,rail_covers,supp_military")
-	for pair in [["Factory AK", bare], ["AK with nine parts", full], ["Factory M4", ItemStack.create("rifle_m4_carbine")], ["Pistol", ItemStack.create("pistol_p9")]]:
+	var full := make(gun, "ak_zenit_liderhg,ak_zenit_b13,combat_4x,grip_vertical,rail_covers")
+	for pair in [["Factory AK", bare], ["Fitted AK", full], ["Factory SLR", ItemStack.create("rifle_slr")], ["Pistol", ItemStack.create("pistol_p9")]]:
 		var s: ItemStack = pair[1]
 		var t0 := Time.get_ticks_usec()
 		for i in 2000:

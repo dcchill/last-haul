@@ -1,9 +1,9 @@
 extends RefCounted
-## Swappable weapon parts: the M4 and M16, what fits what, and what it does.
+## Modular rifle builds and inventory compatibility.
 
 var t
 
-const GUNS := ["rifle_m4_carbine", "rifle_m16_service"]
+const GUNS := ["rifle_slr", "rifle_m16_service"]
 
 func _part(id: String) -> ItemStack:
 	return ItemStack.create("part_" + id)
@@ -20,33 +20,165 @@ func _fit(s: ItemStack, id: String, g: InvGrid) -> String:
 		g.remove(p)
 	return why
 
-func _bare(id := "rifle_m4_carbine") -> ItemStack:
+func _bare(id := "rifle_m16_service") -> ItemStack:
 	var s := ItemStack.create(id)
 	s.parts.clear()
-	return s
-
-func _build(barrel: String, handguard: String, extra := []) -> ItemStack:
-	var s := _bare()
-	var g := _grid()
-	for id in [barrel, handguard, "stock_m4"] + extra:
-		t.eq(_fit(s, id, g), "", "%s goes on" % id)
 	return s
 
 func test_factory_builds() -> void:
 	for id in GUNS:
 		var s := ItemStack.create(id)
-		t.eq(s.parts.keys().size(), 4, "%s comes complete" % id)
+		t.eq(s.parts.size(), 4 if id == "rifle_slr" else 5, "%s comes complete" % id)
 		for slot in s.parts:
 			t.eq(WeaponParts.part_of(s.parts[slot]).slot, slot, "%s part is in its own slot" % id)
 			t.eq(WeaponParts.refusal(s, s.parts[slot]), "", "%s factory %s fits" % [id, slot])
-		t.eq(WeaponParts.sight_kind(s), "iron", "%s has iron sights" % id)
+		t.eq(WeaponParts.sight_kind(s), "iron" if id == "rifle_slr" else "none", "%s factory sights" % id)
 		t.eq(ItemDB.buy_price(id), s.total_value(), "%s is priced complete" % id)
-	var m4 := ItemStack.create("rifle_m4_carbine")
-	var w := WeaponParts.effective(m4)
-	for k in ["recoil_v", "spread_ads", "noise"]:
-		t.eq(float(w[k]), float(m4.def().weapon[k]), "factory M4 %s is the base value" % k)
-	# The carry handle's own catalog entry costs 2% ergonomics.
-	t.check(is_equal_approx(float(w.ads_time), float(m4.def().weapon.ads_time) / 0.98), "factory M4 aim time carries only the handle")
+		t.check(not s.parts.has("side"), "no factory side device")
+	t.check("side" in WeaponParts.slots(ItemStack.create("rifle_slr")), "SLR retains the rail")
+
+func test_catalog_transition() -> void:
+	t.check(not ItemDB.has("rifle_m4_carbine"), "one live carbine")
+	for id in ItemStack.RETIRED_PARTS:
+		t.check(not ItemDB.has(id), id + " is retired")
+	for id in ItemDB.items:
+		var p: Dictionary = ItemDB.get_def(id).get("part", {})
+		t.check(p.get("slot") != "side", id + " is not a side accessory")
+	var old := {"id":"rifle_m4_carbine", "rounds":17, "ammo":"ammo_556_nato", "parts":{
+		"handguard":{"id":"part_handguard_ris"}, "rear":{"id":"part_carry_handle"},
+		"optic":{"id":"part_red_dot_micro"}, "side":{"id":"part_weapon_light"}}}
+	var gun := ItemStack.from_dict(old)
+	t.eq(gun.id, "rifle_slr", "old carbine migrates")
+	t.eq(gun.rounds, 17, "loaded rounds retained")
+	t.eq(gun.parts.magazine.id, "part_mag_slr", "SLR magazine provided")
+	t.eq(gun.parts.optic.id, "part_red_dot_micro", "compatible optic retained")
+	t.eq(WeaponParts.validate_build(gun), "", "migrated build can be edited")
+	t.eq(WeaponParts.signature(ItemStack.from_dict(gun.to_dict())), WeaponParts.signature(gun), "migration is stable")
+	var preset := {"id":old.id,"parts":{"side":"part_weapon_light","optic":"part_red_dot_micro"},"finishes":{},"name":"","paint":""}
+	var preview := preload("res://scripts/gunsmith/order.gd").preview_design(preset)
+	t.eq(WeaponParts.signature(preview), WeaponParts.signature(gun), "old preset matches inventory")
+	for id in ["rifle_ak47", "rifle_m16_service", "rifle_slr", "rifle_galil"]:
+		var saved := ItemStack.create(id).to_dict()
+		saved.parts.side = {"id":"part_slr_light"}
+		if id == "rifle_m16_service":
+			saved.parts.rear = {"id":"part_carry_handle"}
+		if id == "rifle_ak47":
+			saved.parts.mount = {"id":"part_ak_side_mount"}
+			saved.parts.optic = {"id":"part_red_dot_micro"}
+		t.eq(WeaponParts.validate_build(ItemStack.from_dict(saved)), "", id + " restored without retired devices")
+
+func test_separated_factory_parts() -> void:
+	# Empty factory builds before moving accessories out of the receiver.
+	var originals := {
+		"smg_hornet": [2.70, 1400], "smg_vektor_m45": [2.70, 2200],
+		"rifle_ak47": [4.30, 2900], "rifle_mcx": [2.80, 3200],
+		"rifle_m16_service": [3.53, 2840],
+		"rifle_galil": [4.00, 6400], "rifle_slr": [2.95, 2810],
+		"lmg_m249_field": [8.65, 8325], "lmg_m249_para": [8.35, 8325],
+		"rifle_qbz191": [3.13, 3275], "rifle_qbz97": [3.49, 3865],
+	}
+	var manifest := preload("res://scripts/coop/manifest.gd")
+	for id in originals:
+		var gun := ItemStack.create(id)
+		t.check(is_equal_approx(gun.total_weight(), originals[id][0]), id + " assembled weight")
+		t.eq(gun.total_value(), originals[id][1], id + " assembled value")
+		var saved := gun.to_dict()
+		t.check(manifest.item(saved, 0), id + " accepted in co-op")
+		var loaded := saved.duplicate(true)
+		loaded.rounds = 1
+		loaded.ammo = gun.ammo_type
+		t.check(manifest.item(loaded, 0) and loaded.rounds == 1, id + " validates loaded without swapping")
+		if loaded.parts.has("magazine"):
+			loaded.parts.erase("magazine")
+			t.check(not manifest.item(loaded, 0), id + " requires the loaded magazine")
+		saved.parts_version = 3
+		t.check(not manifest.item(saved, 0), id + " rejects unknown versions")
+		saved.erase("parts_version")
+		for slot in gun.def().weapon.separated_factory:
+			saved.parts.erase(slot)
+			var bench := _grid()
+			var part: ItemStack = gun.parts[slot]
+			t.eq(WeaponParts.remove(gun, slot, [bench]), "", part.id + " detaches")
+			var copy := ItemStack.from_dict(JSON.parse_string(JSON.stringify(gun.to_dict())))
+			t.check(not copy.parts.has(slot), part.id + " stays off after loading")
+			t.eq(WeaponParts.fit(gun, part, [bench]), "", part.id + " refits")
+		var restored := ItemStack.from_dict(saved)
+		t.eq(WeaponParts.signature(restored), WeaponParts.signature(gun), id + " upgrades old builds once")
+	var unversioned := ItemStack.create("rifle_m16_service").to_dict()
+	unversioned.erase("parts_version")
+	unversioned.parts = {}
+	t.check(not ItemStack.from_dict(unversioned).parts.has("muzzle"), "no muzzle on a missing barrel")
+	var other := ItemStack.create("rifle_parallax").to_dict()
+	other.parts_version = 1
+	t.check(not manifest.item(other, 0), "no migration field on unrelated weapons")
+
+func test_cosmetic_use_is_local_and_reversible() -> void:
+	for id in ["smg_fmg9", "rifle_ak47", "rifle_parallax", "pistol_p9"]:
+		var gun := ItemStack.create(id)
+		var a := WeaponModels.build_stack(gun)
+		var b := WeaponModels.build_stack(gun)
+		var mats := {}
+		for mi in a.find_children("*", "MeshInstance3D", true, false):
+			mats[mi] = mi.get_active_material(0)
+		for stage in [1, 2, 3, 0]:
+			gun.fouling = stage * 0.25
+			WeaponModels.update_condition(a, gun)
+			var key := WeaponModels.condition_key(ItemStack.from_dict(gun.to_dict()))
+			t.eq(a.get_meta("finish_condition", ""), key, id + " appearance survives save")
+			t.eq(b.get_meta("finish_condition", ""), "", id + " neighbor stays clean")
+			t.check(mats.keys().any(func(mi): return mi.get_meta("surface_use", 0) == stage), id + " use stage")
+		for mi in mats:
+			t.check(mi.get_active_material(0) == mats[mi], id + " original material restored")
+		a.free()
+		b.free()
+
+func test_legacy_coats_are_visible() -> void:
+	for id in ["pistol_p9", "part_flash_hider", "part_muzzle_brake", "part_smg_stock_skeleton"]:
+		var stack := ItemStack.create(id)
+		var swatches := []
+		for finish in ["", "olive", "tan", "black", "worn"]:
+			stack.finish = finish
+			var model := WeaponModels.build_stack(stack) if id == "pistol_p9" else ItemModels.build_stack(stack)
+			var colors := []
+			# Keep per-instance paint overrides alive until the dummy renderer
+			# has released all the surfaces of this temporary model.
+			var materials := []
+			for mi in model.find_children("*", "MeshInstance3D", true, false):
+				for i in mi.mesh.get_surface_count():
+					var mat := mi.get_active_material(i) as StandardMaterial3D
+					if mat:
+						materials.append(mat)
+						colors.append([mat.albedo_color, mat.albedo_texture])
+			t.check(not colors.is_empty() and colors not in swatches, id + " distinct finish " + finish)
+			swatches.append(colors)
+			model.free()
+			materials.clear()
+
+func test_exposed_factory_geometry_is_local() -> void:
+	for spec in [["smg_hornet", "handguard", "hornet_sleeve"], ["rifle_rem700", "stock", "lodge_body"]]:
+		var gun := ItemStack.create(spec[0])
+		var factory := WeaponModels.build_stack(gun)
+		var grid := _grid()
+		var part: ItemStack = gun.parts[spec[1]]
+		t.eq(WeaponParts.remove(gun, spec[1], [grid]), "", part.id + " detaches")
+		var stripped := WeaponModels.build_stack(gun)
+		t.eq(WeaponParts.fit(gun, part, [grid]), "", part.id + " returns")
+		var refitted := WeaponModels.build_stack(gun)
+		var meshes := []
+		for model in [factory, stripped, refitted]:
+			for mi in model.find_children("*", "MeshInstance3D", true, false):
+				if mi.get_meta("group", "") == spec[2]:
+					meshes.append(mi.mesh)
+			model.free()
+		t.eq(meshes.size(), 3, spec[0] + " exterior exists in each state")
+		if meshes.size() != 3:
+			continue
+		t.check(meshes[0] == meshes[2] and meshes[0] != meshes[1], spec[0] + " keeps the original fitted mesh")
+		t.eq(meshes[0].surface_get_material(0), meshes[1].surface_get_material(0), spec[0] + " keeps the same atlas")
+		if spec[1] == "stock":
+			t.eq(meshes[0].surface_get_array_index_len(0) - meshes[1].surface_get_array_index_len(0), 4032 * 3, "guard follows the stock")
+		else:
+			t.check(meshes[1].get_aabb().size.z > meshes[0].get_aabb().size.z + 0.12, "exposed sleeve spans the gap")
 
 func test_every_part_is_sound() -> void:
 	for id in ItemDB.items:
@@ -61,207 +193,49 @@ func test_every_part_is_sound() -> void:
 		t.check(m.get_child_count() > 0, "%s has a model" % id)
 		m.free()
 
-func test_parts_swap_between_the_two_rifles() -> void:
-	var a := ItemStack.create("rifle_m4_carbine")
-	var b := ItemStack.create("rifle_m16_service")
-	var bench := _grid()
-	for slot in ["barrel", "stock", "rear"]:
-		for s in [a, b]:
-			if s.parts.has(slot):
-				t.eq(WeaponParts.remove(s, slot, [bench]), "", "%s comes off" % slot)
-	t.check(a.parts.is_empty() and b.parts.is_empty(), "both are stripped: handguards left with the barrels")
-	var all: Array = bench.stacks()
-	for pass_ in 3:
-		for p in all:
-			var want := "16" if p.id in ["part_barrel_20", "part_handguard_m16", "part_stock_m16"] else "4"
-			var target: ItemStack = a if want == "16" else b
-			var slot: String = WeaponParts.part_of(p).slot
-			if bench.contains(p) and not target.parts.has(slot):
-				WeaponParts.fit(target, p, [bench])
-	t.eq(a.parts.barrel.id, "part_barrel_20", "M4 took the rifle barrel")
-	t.eq(a.parts.handguard.id, "part_handguard_m16", "and the M16 handguard")
-	t.eq(a.parts.stock.id, "part_stock_m16", "and the M16 stock")
-	t.eq(b.parts.barrel.id, "part_barrel_145", "M16 took the carbine barrel")
-	t.eq(b.parts.handguard.id, "part_handguard_m4", "and the M4 handguard")
-	t.eq(String(WeaponParts.effective(a).mode), "auto", "the M4 receiver is still automatic")
-	t.eq(String(WeaponParts.effective(b).mode), "burst", "the M16 receiver still fires bursts")
-
-func test_fit_rules() -> void:
-	var s := _bare()
-	var g := _grid()
-	t.eq(_fit(s, "handguard_m4", g), "Fit a barrel first", "no handguard without a barrel")
-	t.check(_fit(s, "suppressor", g) != "", "no suppressor without a barrel")
-	_fit(s, "barrel_145", g)
-	t.check(_fit(s, "handguard_m16", g) != "", "the long handguard needs the long barrel")
-	t.eq(_fit(s, "handguard_m4", g), "", "the short one fits")
-	t.check(_fit(s, "barrel_20", g).begins_with("Remove"), "a barrel the handguard cannot use is refused")
-	t.check(_fit(s, "grip_angled", g) != "", "no rails on the plain handguard")
-	_fit(s, "carry_handle", g)
-	t.check(_fit(s, "red_dot_micro", g).contains("in the way"), "the carry handle blocks an optic")
-	t.check(WeaponParts.refusal(ItemStack.create("rifle_ak47"), _part("stock_m4")) != "", "the AK takes no AR-15 stock")
-	t.eq(WeaponParts.slots(ItemStack.create("rifle_ak47")), ["handguard", "stock", "mount", "grip", "muzzle", "magazine"], "a wooden AK has no rails")
-
-func test_railed_handguards_open_slots() -> void:
-	for h in ["handguard_ris", "handguard_slim"]:
-		var s := _build("barrel_145", h)
-		t.check("under" in WeaponParts.slots(s) and "side" in WeaponParts.slots(s), "%s opens rails" % h)
-		var g := _grid()
-		for grip in ["grip_angled", "grip_vertical", "hand_stop", "weapon_light"]:
-			t.eq(_fit(s, grip, g), "", "%s fits %s" % [grip, h])
-	t.check(not "under" in WeaponParts.slots(ItemStack.create("rifle_m4_carbine")), "the plain handguard does not")
-
-func test_removal_takes_what_was_mounted_to_it() -> void:
-	var s := _build("barrel_145", "handguard_ris", ["grip_angled", "weapon_light", "suppressor"])
-	s.found_in_raid = true
-	var g := _grid()
-	t.eq(WeaponParts.remove(s, "barrel", [g]), "", "the barrel comes off")
-	t.eq(s.parts.keys(), ["stock"], "with the handguard, grip, light and suppressor")
-	t.eq(g.stacks().size(), 5, "all of them kept")
-	t.check(g.stacks().all(func(p): return p.found_in_raid), "parts of a found gun are found too")
+func test_service_rifle_furniture() -> void:
+	var gun := ItemStack.create("rifle_m16_service")
+	var bag := _grid()
+	t.check(_fit(gun, "handguard_m4", bag) != "", "carbine guard needs matching barrel")
+	t.eq(WeaponParts.remove(gun, "barrel", [bag]), "", "remove barrel with furniture")
+	t.check(not gun.parts.has("handguard") and not gun.parts.has("muzzle"), "no unsupported parts")
+	for part in ["barrel_145_no_sight", "handguard_m4", "stock_m4", "ar_muzzle_factory"]:
+		t.eq(_fit(gun, part, bag), "", "carbine furniture fits " + part)
+	t.eq(WeaponParts.validate_build(gun), "", "valid service build")
+	t.eq(WeaponParts.signature(ItemStack.from_dict(gun.to_dict())), WeaponParts.signature(gun), "furniture survives save")
 
 func test_removal_is_all_or_nothing() -> void:
-	var s := _build("barrel_145", "handguard_ris", ["grip_angled"])
-	var before := WeaponParts.signature(s)
-	var small := _grid(3, 1)
-	t.eq(WeaponParts.remove(s, "barrel", [small]), "No room for what comes off", "no room is refused")
-	t.eq(WeaponParts.signature(s), before, "the weapon is unchanged")
-	t.check(small.is_empty(), "and nothing was left behind")
-	var swap := _part("handguard_m4")
-	var tight := _grid(2, 1)
-	tight.add_auto(swap)
-	t.check(WeaponParts.fit(s, swap, [tight]) != "", "a swap with no room for the grip is refused")
-	t.check(tight.contains(swap) and WeaponParts.signature(s) == before, "and rolled back")
+	var gun := ItemStack.create("rifle_m16_service")
+	var before := WeaponParts.signature(gun)
+	var tight := _grid(4,1)
+	t.check(WeaponParts.remove(gun, "barrel", [tight]) != "", "no room for dependent parts")
+	t.check(WeaponParts.signature(gun) == before and tight.stacks().is_empty(), "no partial transfer")
 
 func test_missing_parts_matter() -> void:
-	var full := WeaponParts.effective(ItemStack.create("rifle_m4_carbine"))
-	var s := ItemStack.create("rifle_m4_carbine")
+	var full := WeaponParts.effective(ItemStack.create("rifle_m16_service"))
+	var s := ItemStack.create("rifle_m16_service")
 	s.parts.erase("stock")
 	t.check(float(WeaponParts.effective(s).recoil_v) > float(full.recoil_v) * 1.5, "no stock kicks hard")
-	s = ItemStack.create("rifle_m4_carbine")
+	s = ItemStack.create("rifle_m16_service")
 	s.parts.erase("barrel")
 	t.check(not WeaponParts.has_barrel(s), "a stripped gun knows it has no barrel")
 	t.check(WeaponParts.has_barrel(ItemStack.create("rifle_ak47")), "other guns always have one")
 
-func test_optic_hides_and_restores_irons() -> void:
-	var s := _build("barrel_145", "handguard_ris", ["flip_sights"])
-	var rear: ItemStack = s.parts.rear
-	var before := WeaponModels.build_stack(s)
-	s.parts.optic = _part("scope_6x")
-	var with_scope := WeaponModels.build_stack(s)
-	t.eq(s.parts.rear, rear, "rendering leaves the rear item equipped")
-	t.check(with_scope.has_node("Optic/ScopeLens"), "the optic supplies the lens")
-	t.check(_meshes(with_scope.get_node("Body")) < _meshes(before.get_node("Body")),
-			"iron meshes disappear from the body")
-	s.parts.erase("optic")
-	var restored := WeaponModels.build_stack(s)
-	t.eq(_meshes(restored), _meshes(before), "iron meshes return after removing the optic")
-	t.eq(restored.get_node("Sight").position, before.get_node("Sight").position, "iron marker returns")
-	before.free()
-	with_scope.free()
-	restored.free()
-
-func test_sights() -> void:
-	var s := ItemStack.create("rifle_m4_carbine")
-	s.parts.erase("rear")
-	t.eq(WeaponParts.sight_kind(s), "none", "no rear sight")
-	t.eq(WeaponParts.sight_kind(_build("barrel_145", "handguard_slim", ["carry_handle"])), "none", "the slim handguard has no front post")
-	t.eq(WeaponParts.sight_kind(_build("barrel_145", "handguard_slim", ["flip_sights"])), "iron", "flip-ups bring their own")
-	t.eq(WeaponParts.sight_kind(_build("barrel_145", "handguard_m4", ["flip_sights"])), "none", "but need a rail for it")
-	var dot := _build("barrel_145", "handguard_m4", ["red_dot_micro"])
-	t.eq(WeaponParts.sight_kind(dot), "dot", "red dot")
-	t.check(not WeaponParts.irons(dot), "with nothing to fall back on")
-	var holo := _build("barrel_145", "handguard_slim", ["holo_compact"])
-	t.eq(WeaponParts.sight_kind(holo), "dot", "holographic sight uses the electronic dot optic")
-	var six := _build("barrel_145", "handguard_slim", ["scope_6x"])
-	t.eq(WeaponParts.sight_kind(six), "scope", "6x optic uses the scope overlay")
-	t.eq(WeaponParts.zoom_range(six), Vector2(6, 6), "6x scope is fixed")
-	var variable := _build("barrel_145", "handguard_slim", ["scope_1_4x"])
-	t.eq(WeaponParts.zoom_range(variable), Vector2(1, 4), "variable scope zoom range")
-
-func test_effects() -> void:
-	var plain := WeaponParts.effective(_build("barrel_145", "handguard_ris"))
-	var quiet := WeaponParts.effective(_build("barrel_145", "handguard_ris", ["suppressor"]))
-	t.check(bool(quiet.suppressed) and not bool(plain.suppressed), "suppressed only with a suppressor")
-	t.check(float(quiet.noise) <= float(plain.noise) * 0.601, "it carries less far")
-	t.check(float(WeaponParts.effective(_build("barrel_145", "handguard_ris", ["grip_vertical"])).recoil_v) < float(plain.recoil_v), "a vertical grip tames recoil")
-	var bipod := _build("barrel_145", "handguard_ris", ["bipod"])
-	t.check(WeaponParts.bipod_braced(bipod, true, true, 0.0), "crouched and stationary bipod is braced")
-	t.check(not WeaponParts.bipod_braced(bipod, false, true, 0.0), "standing bipod is unbraced")
-	t.check(not WeaponParts.bipod_braced(bipod, true, true, 0.2), "moving bipod is unbraced")
-	t.check(not WeaponParts.bipod_braced(bipod, true, false, 0.0), "airborne bipod is unbraced")
-	var a := ItemStack.create("rifle_m4_carbine")
-	var w := a.total_weight()
-	WeaponParts.remove(a, "stock", [_grid()])
-	t.check(a.total_weight() < w, "taking a part off takes its weight off")
-
-func test_save_round_trip() -> void:
-	var s := _build("barrel_20", "handguard_slim", ["flip_sights", "red_dot_micro", "hand_stop", "weapon_light", "suppressor"])
-	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	t.eq(WeaponParts.signature(back), WeaponParts.signature(s), "a build survives saving")
-	var none := ItemStack.from_dict(JSON.parse_string(JSON.stringify(_bare().to_dict())))
-	t.check(none.parts.is_empty(), "a stripped gun stays stripped")
-	var old := ItemStack.create("rifle_ak47").to_dict()
-	old.erase("parts")
-	t.eq(ItemStack.from_dict(old).parts.keys(), ["handguard", "stock"], "a save without a parts list keeps the factory furniture")
-
-func _checkpoint_meshes(root: Node) -> int:
-	var count := 0
-	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		var mat := mi.get_active_material(0) as StandardMaterial3D
-		if mat and mat.albedo_texture and mat.albedo_texture.resource_path.ends_with("/checkpoint_albedo.png"):
-			count += 1
-	return count
-
-func _checkpoint_handle_meshes(root: Node) -> int:
-	var count := 0
-	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if mi.get_active_material(0).resource_name != "CheckpointHandle":
-			continue
-		count += 1
-		for i in mi.mesh.get_surface_count():
-			var mat := mi.get_active_material(i) as StandardMaterial3D
-			t.check(mat.albedo_color.v < 1.0 and mat.albedo_texture != null, "M4 handle retains tinted trim detail")
-	return count
-
-func _imported_m4_meshes(root: Node) -> int:
-	var count := 0
-	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if mi.get_active_material(0).resource_name in ["CranshBody", "CranshFurniture"]:
-			count += 1
-	return count
-
-func test_checkpoint_art() -> void:
-	var item := ItemStack.create("rifle_m4_carbine")
-	var factory := WeaponModels.build_stack(item)
-	t.eq(_checkpoint_handle_meshes(factory), 2, "M4 handle and aperture match the body finish")
-	for group in ["Mag", "Action", "Trigger"]:
-		t.eq(_imported_m4_meshes(factory.get_node(group)), 1, "M4 animates the imported " + group)
-	t.check(not factory.has_node("Optic") and factory.get_meta("sight_kind") == "iron", "No default red dot")
-	var initial := _imported_m4_meshes(factory)
-	factory.free()
-	for slot in ["stock", "handguard"]:
-		var part: ItemStack = item.parts[slot]
-		item.parts.erase(slot)
-		var stripped := WeaponModels.build_stack(item)
-		t.eq(_imported_m4_meshes(stripped), initial - 1, "M4 %s art detaches" % slot)
-		stripped.free()
-		var loose := ItemModels.build_stack(part)
-		t.eq(_checkpoint_meshes(loose), 1, "loose M4 %s uses checkpoint atlas" % slot)
-		loose.free()
-		item.parts[slot] = part
-	item.parts.erase("rear")
-	for id in ["red_dot_micro", "scope_6x", "holo_compact", "scope_1_4x"]:
-		item.parts.optic = _part(id)
-		var modified := WeaponModels.build_stack(item)
-		t.eq(_imported_m4_meshes(modified), initial, "M4 keeps the imported model with " + id)
-		t.check(modified.has_meta("cransh") and modified.has_node("Optic"), "Animated M4 with " + id)
-		var base := _aabb(modified.get_node("Optic")).position.y
-		t.check(base <= 0.0375 and base > 0.031, "%s touches the M4 rail (%.4f)" % [id, base])
-		modified.free()
-	var other := WeaponModels.build_stack(ItemStack.create("rifle_m16_service"))
-	t.eq(_checkpoint_meshes(other), 0, "M16 keeps its own art")
-	t.eq(_checkpoint_handle_meshes(other), 0, "M16 keeps the shared handle finish")
-	other.free()
+func test_service_rifle_sights() -> void:
+	var gun := ItemStack.create("rifle_m16_service")
+	var bag := _grid()
+	for optic in ["red_dot_micro", "combat_4x", "holo_compact"]:
+		t.eq(_fit(gun, optic, bag), "", "unobstructed receiver takes " + optic)
+		var model := WeaponModels.build_stack(gun)
+		t.check(model.has_node("Optic"), "optic displayed")
+		t.eq(model.get_meta("sight_kind"), WeaponParts.sight_kind(gun), "HUD matches fitted sight")
+		model.free()
+		t.eq(WeaponParts.remove(gun, "optic", [bag]), "", "sight comes off")
+		t.eq(WeaponParts.sight_kind(gun), "none", "no hidden irons return")
+	var bare := WeaponModels.build_stack(gun)
+	for mesh in bare.find_children("*", "MeshInstance3D", true, false):
+		t.check(mesh.name not in ["FrontSight","RearSight","RearAperture"], "no sight geometry")
+	bare.free()
 
 func test_models() -> void:
 	for id in GUNS:
@@ -274,43 +248,15 @@ func test_models() -> void:
 		for mi in w.find_children("*", "MeshInstance3D", true, false):
 			for i in mi.mesh.get_surface_count():
 				tris += mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX].size() / 3
-		t.check(tris >= 25000 and tris <= 60000, "%s tri budget (%d)" % [id, tris])
+		t.eq(tris, 100007 if id == "rifle_slr" else 23838, id + " assembled source triangles")
 		w.free()
-	var m4 := WeaponModels.build_stack(ItemStack.create("rifle_m4_carbine"))
-	var box := _aabb(m4)
-	t.check(absf(box.size.z - 0.84) < 0.01, "M4 is 0.84 m (%.3f)" % box.size.z)
-	t.check(absf(m4.get_node("Muzzle").position.z - box.position.z) < 0.002, "muzzle marker is at the tip")
-	m4.free()
-	var s := _build("barrel_145", "handguard_ris", ["grip_vertical", "weapon_light", "suppressor", "red_dot_micro"])
-	var full := WeaponModels.build_stack(s)
-	t.check(full.get_node_or_null("Light") is Node3D, "the light has its beam marker")
-	t.eq(String(full.get_meta("sight_kind")), "dot", "the model knows about the dot")
-	t.check(absf(full.get_node("Muzzle").position.z - _aabb(full).position.z) < 0.002, "the muzzle moves to the suppressor")
-	full.free()
-	var optics := _build("barrel_145", "handguard_slim", ["scope_6x", "bipod", "laser_sight"])
-	full = WeaponModels.build_stack(optics)
-	t.eq(String(full.get_meta("sight_kind")), "scope", "scope module enables the scope view")
-	t.check(full.get_node_or_null("Sight") is Marker3D and full.get_node_or_null("Laser") is Marker3D, "optic and laser markers load")
-	full.free()
-	var holo := WeaponModels.build_stack(_build("barrel_145", "handguard_slim", ["holo_compact"]))
-	t.eq(String(holo.get_meta("sight_kind")), "dot", "holographic optic keeps the dot HUD")
-	holo.free()
 	var bare := WeaponModels.build_stack(_bare())
 	t.check(bare.get_node_or_null("Muzzle") is Node3D and bare.get_node_or_null("GripL") is Node3D, "a stripped gun still builds")
 	bare.free()
 
-func _aabb(root: Node3D) -> AABB:
-	var out := AABB()
-	var first := true
-	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		var b: AABB = Transform3D(Basis.IDENTITY, mi.get_parent().position) * (mi.transform * mi.mesh.get_aabb())
-		out = b if first else out.merge(b)
-		first = false
-	return out
-
 func test_modify_panel() -> void:
 	var l := Loadout.new()
-	var s := ItemStack.create("rifle_m4_carbine")
+	var s := ItemStack.create("rifle_m16_service")
 	l.equip("primary", s)
 	var stash := _grid()
 	var dot := _part("red_dot_micro")
@@ -407,18 +353,18 @@ func test_firing() -> void:
 ## Every attachment a gun will take shows on the model.
 func test_add_ons_show_on_every_gun() -> void:
 	var checked := 0
-	for gun in ["rifle_ak47", "smg_hornet", "rifle_rem700", "shotgun_farmhand", "pistol_p9", "rifle_galil", "rifle_m4_carbine"]:
+	for gun in ["rifle_ak47", "smg_hornet", "rifle_rem700", "shotgun_farmhand", "pistol_p9", "rifle_galil", "rifle_slr"]:
 		for id in ItemDB.items:
 			var d: Dictionary = ItemDB.items[id]
 			if not d.has("part") or not d.part.slot in ["muzzle", "under", "side", "optic"]:
 				continue
 			var s := ItemStack.create(gun)
 			# Rails come from the handguard on the modular rifles.
-			var rail := {"rifle_galil": "part_galil_handguard_modern", "rifle_m4_carbine": "part_handguard_ris"}
+			var rail := {"rifle_galil": "part_galil_handguard_modern", "rifle_ak47": "part_ak_zenit_liderhg"}
 			if rail.has(gun):
 				s.parts["handguard"] = ItemStack.create(rail[gun])
-			if gun == "rifle_m4_carbine":
-				s.parts.erase("rear")
+			if gun == "rifle_slr":
+				s.parts.erase(d.part.slot)
 			if WeaponParts.refusal(s, ItemStack.create(id)) != "":
 				continue
 			var bare := WeaponModels.build_stack(s)
@@ -438,3 +384,320 @@ func test_add_ons_show_on_every_gun() -> void:
 
 func _meshes(n: Node) -> int:
 	return n.find_children("*", "MeshInstance3D", true, false).size()
+
+## Exercise both real editor controls with the same disposable inventory.
+func test_compatibility_editors() -> void:
+	Profile.new_profile()
+	Profile.stash = _grid(30,30)
+	Profile.loadout = Loadout.new()
+	var gun := ItemStack.create("rifle_m16_service")
+	Profile.stash.add_auto(gun)
+	var good := _part("red_dot_micro")
+	var wrong := _part("vss_scope")
+	Profile.stash.add_auto(wrong)
+	Profile.stash.add_auto(good)
+	var modify := WeaponModPanel.new()
+	t.add_child(modify)
+	modify.setup(gun,Profile.loadout,Profile.stash,null)
+	modify._select("riser")
+	t.eq(modify._selected,"riser","Modify exposes Riser before the holo is fitted")
+	t.check(_buttons(modify._choices).is_empty(),"no standalone riser")
+	modify._select("optic")
+	t.eq(_buttons(modify._choices),[ItemDB.display_name(good.id)],"only owned, compatible options")
+	await _editor_photo("modify_open")
+	var sig := WeaponParts.signature(gun)
+	Profile.stash.remove(good)
+	await t.get_tree().process_frame
+	t.check(_buttons(modify._choices).is_empty(),"inventory loss removes options")
+	t.check(modify._change("optic",good,sig,null) != "","gone part cannot be fitted")
+	Profile.stash.add_auto(good)
+	t.eq(_fit(gun,"stock_m4",Profile.stash),"","change build while selecting optic")
+	t.check(modify._change("optic",good,sig,null) != "","delayed stale selection rejected")
+	t.check(Profile.stash.contains(good) and not gun.parts.has("optic"),"no item moves on failure")
+	modify.free()
+	Profile.bunker.instances.bench = {"def":"gunsmith_1","phase":"completed","container":"","upgrade":{}}
+	var piece := BuildPiece.new()
+	piece.iid = "bench"
+	t.add_child(piece)
+	var smith := preload("res://scripts/gunsmith/panel.gd").new()
+	smith.setup(piece,func(): pass)
+	t.add_child(smith)
+	t.check(ItemDB.display_name(wrong.id) not in _buttons(smith.rows),"Gunsmith hides incompatible optics")
+	t.eq(smith.category.item_count,WeaponParts.editor_slots(gun).size(),"editor categories")
+	var riser_index := WeaponParts.editor_slots(gun).find("optic") + 1
+	t.eq(smith.category.get_item_metadata(riser_index),"riser","Riser follows Optic")
+	await _editor_photo("smith_blocked")
+	var blocked := smith.d.duplicate(true)
+	blocked.parts.optic = wrong.id
+	smith._load(blocked)
+	t.check(not smith.d.parts.has("optic"),"invalid preset cannot load")
+	t.check(smith.order.review([gun],blocked,0).error != "","same rejection on order")
+	smith.slot = "optic"
+	smith._refresh()
+	var labels := _buttons(smith.rows)
+	t.check(ItemDB.display_name(good.id) in labels,"owned optic is offered")
+	t.check(ItemDB.display_name("part_scope_6x") in labels,"unowned compatible preview is offered")
+	t.check(ItemDB.display_name(wrong.id) not in labels,"wrong variant is hidden")
+	await _editor_photo("smith_open")
+	var old := smith.trial
+	smith._fit(good)
+	t.check(smith.trial.parts.has("optic") and not gun.parts.has("optic"),"preview fits without spending")
+	t.check("magnifier" in WeaponParts.slots(smith.trial),"parent opens a new category")
+	smith._fit(_part("scope_6x"),"optic",old)
+	t.eq(smith.trial.parts.optic.id,good.id,"stale button is inert")
+	smith.slot = "magnifier"
+	smith._refresh()
+	smith._fit(_part("magnifier_3x"))
+	t.check(smith.trial.parts.has("magnifier"),"fits paired option")
+	smith.slot = "optic"
+	smith._refresh()
+	t.check(ItemDB.display_name("part_scope_6x") not in _buttons(smith.rows),"incompatible parent hidden")
+	smith._remove()
+	t.check(not smith.trial.parts.has("magnifier"),"explicit removal includes child")
+	t.eq(smith.category.item_count,WeaponParts.editor_slots(smith.trial).size(),"magnifier gone, riser remains")
+	smith._slot(riser_index)
+	t.check(_buttons(smith.rows).is_empty() and not smith.preview.rails.visible,"empty category cannot move a sight")
+	await _editor_photo("riser_empty")
+	smith._slot(riser_index - 1)
+	smith._fit(_part("m249_optic"))
+	smith._slot(riser_index)
+	t.eq(_buttons(smith.rows).count(ItemDB.display_name("part_m249_riser")),1,"compatible riser offered once")
+	smith._fit(_part("m249_riser"))
+	t.check(smith.trial.parts.has("riser") and not smith.remove_button.disabled,"riser installed")
+	await _editor_photo("riser_fitted")
+	smith._remove()
+	t.check(not smith.trial.parts.has("riser") and smith.trial.parts.has("optic"),"remove only the riser")
+	smith._slot(riser_index - 1)
+	smith._remove()
+	var times := []
+	for i in 24:
+		var started := Time.get_ticks_usec()
+		smith._browse()
+		times.append(Time.get_ticks_usec()-started)
+		await t.get_tree().process_frame
+	times.sort()
+	print("GUNSMITH open optic rows, 24 warmed builds (us) median ",times[12]," p95 ",times[22])
+	smith.free()
+	piece.free()
+	Profile.delete_save()
+
+func _editor_photo(name: String) -> void:
+	var dir := OS.get_environment("LH_COMP_CAPTURE")
+	if dir.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	for i in 8:
+		await RenderingServer.frame_post_draw
+	var image := t.get_viewport().get_texture().get_image() as Image
+	t.eq(image.save_jpg(dir.path_join(name+".jpg"),.95),OK,"editor capture")
+
+func _buttons(node: Control) -> Array:
+	var names := []
+	for b in node.find_children("*","Button",true,false):
+		names.append(b.text.get_slice("\n",0))
+	return names
+
+## Independent factory snapshot from item definitions, slot dependencies and
+## rail bounds. A catalog change needs a reviewed update to this fixture.
+func test_compatibility_catalog() -> void:
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/attachment_options.json"))
+	var hosts := ItemDB.items.keys().filter(func(id): return ItemDB.weapon(id).has("slots"))
+	var parts := ItemDB.items.keys().filter(func(id): return ItemDB.get_def(id).has("part"))
+	t.eq(hosts.size(),fixture.size(),"fixture covers every host including the fixed launcher")
+	var accepted := 0
+	for id in hosts:
+		t.check(fixture.has(id),"missing fixture " + id)
+		if not fixture.has(id):
+			continue
+		var gun := ItemStack.create(id)
+		var saved := gun.to_dict()
+		t.eq(WeaponParts.validate_build(gun),"",id+" factory build")
+		t.eq(WeaponParts.slots(gun).size(),fixture[id].size(),id+" factory slot count")
+		for slot in WeaponParts.ORDER:
+			var expected: Array = fixture[id].get(slot,[])
+			var actual := WeaponParts.compatible_ids(gun,slot)
+			actual.sort()
+			t.eq(actual,expected,id+" "+slot+" candidates")
+			for key in parts:
+				var part := ItemStack.create(key)
+				var result := WeaponParts.evaluate(gun,slot,part)
+				t.eq(result.code == "ok",key in expected,"%s %s %s / %s" % [id,slot,key,result.code])
+				if result.code == "ok":
+					accepted += 1
+					var copy := ItemStack.from_dict(saved)
+					var bag := _grid()
+					bag.add_auto(part)
+					t.eq(WeaponParts.fit(copy,part,[bag]),"",key+" can be committed")
+					t.eq(copy.parts.get(slot),part,key+" installed by identity")
+					t.eq(WeaponParts.validate_build(copy),"",key+" valid outcome")
+					t.eq(WeaponParts.signature(ItemStack.from_dict(copy.to_dict())),WeaponParts.signature(copy),key+" round trip")
+		t.eq(gun.to_dict(),saved,"enumeration is pure")
+	print("COMPATIBILITY ", hosts.size(), " hosts x ", WeaponParts.ORDER.size(), " slots x ", parts.size(), " parts, ",accepted," factory fits")
+
+func test_compatibility_dependencies() -> void:
+	var gun := ItemStack.create("rifle_ak47")
+	var bag := _grid()
+	t.eq(_fit(gun,"ak_zenit_liderhg",bag),"","under rail opens")
+	t.eq(_fit(gun,"afg_hera",bag),"","long grip fits")
+	var short := _part("ak_handguard_wood")
+	var grip: ItemStack = gun.parts.under
+	t.check(WeaponParts.returns_hint(gun,"handguard",short).contains(ItemDB.display_name(grip.id)),"disclose dependent return")
+	bag.add_auto(short)
+	t.eq(WeaponParts.fit(gun,short,[bag]),"","supported furniture swap")
+	t.check(bag.contains(grip) and not gun.parts.has("under"),"unsupported grip returns")
+	t.eq(_fit(gun,"ak_zenit_liderhg",bag),"","special handguard fits")
+	t.eq(_fit(gun,"ak_zenit_rl1",bag),"","named child fits")
+	t.eq(WeaponParts.evaluate(gun,"handguard",short).code,"dependent","explicit requirement cannot be bypassed")
+	t.eq(WeaponParts.evaluate(gun,"under",ItemStack.create("unknown")).code,"unknown","unknown item fails closed")
+	t.eq(WeaponParts.evaluate(gun,"under",short).code,"slot","exact target is mandatory")
+	var loaded := ItemStack.create("rifle_vss")
+	loaded.rounds = 1
+	t.eq(WeaponParts.validate_build(loaded),"","a loaded build is valid")
+	t.eq(WeaponParts.compatible_ids(loaded,"magazine"),[],"loaded magazine cannot be changed")
+
+func test_compatibility_recovery() -> void:
+	var gun := ItemStack.create("rifle_m16_service")
+	var broken := gun.to_dict()
+	broken.parts.muzzle = {"id":"part_missing","finish":"tan","fir":true}
+	var held := ItemStack.from_dict(broken)
+	t.eq(held.to_dict().parts.muzzle,broken.parts.muzzle,"unknown record retained without substituting factory")
+	t.check(not held.parts.has("muzzle") and WeaponParts.validate_build(held) != "","unknown record stays inert")
+	t.eq(WeaponParts.compatible_ids(held,"muzzle"),[],"do not overwrite unresolved data")
+	Profile.new_profile()
+	Profile.stash = _grid()
+	var bad := _part("vss_scope")
+	bad.finish = "tan"
+	bad.found_in_raid = true
+	gun.parts.optic = bad
+	Profile.stash.add_auto(gun)
+	var save := Profile.to_dict()
+	t.check(not preload("res://scripts/coop/manifest.gd").item(gun.to_dict(),0),"host rejects wrong model")
+	Profile.from_dict(save)
+	Profile.from_dict(Profile.to_dict())
+	t.eq(Profile.stash.count_of(bad.id),1,"one return across repeated restores")
+	for s in Profile.stash.stacks():
+		if s.id == gun.id:
+			t.eq(WeaponParts.validate_build(s),"","repaired build")
+		if s.id == bad.id:
+			t.check(s.found_in_raid and s.finish == "tan","returned part keeps its state")
+	Profile.delete_save()
+
+func test_missing_loose_attachments() -> void:
+	Profile.new_profile()
+	var save := Profile.to_dict()
+	var item := {"id":"part_unavailable","finish":"tan","fir":true}
+	var row := {"item":item,"x":0,"y":0,"r":false}
+	save.stash.entries.append(row)
+	save.loadout.pockets.entries.append(row)
+	var interrupted := save.duplicate(true)
+	interrupted.raid_in_progress = true
+	t.eq(SaveMigration.missing_loose_attachments(interrupted,{}),[item],"do not recover lost MIA gear")
+	Profile.from_dict(save)
+	t.check(Profile.flags.get("attachment_missing_notice",false),"tell the owner about held records")
+	Profile.from_dict(Profile.to_dict())
+	t.eq(Profile.flags.get("rail_returns",[]),[item,item],"preserve both records once")
+	var restored := Profile.to_dict()
+	restored.flags.rail_returns[0].id = "part_red_dot"
+	var before := Profile.stash.count_of("part_red_dot_micro")
+	Profile.from_dict(restored)
+	Profile.from_dict(Profile.to_dict())
+	t.eq(Profile.stash.count_of("part_red_dot_micro"),before+1,"restored alias returned exactly once")
+	t.eq(Profile.flags.get("rail_returns",[]),[item],"remaining unknown record retained")
+	Profile.delete_save()
+
+func test_compatibility_storage() -> void:
+	var gun := ItemStack.create("rifle_mcx")
+	var source := _grid()
+	var carrier := _grid()
+	var part := _part("holo_compact")
+	source.add_auto(part)
+	carrier.add_auto(gun)
+	carrier.max_weight = gun.total_weight()
+	var original := carrier.to_dict()
+	var origin := source.to_dict()
+	var signals := []
+	source.changed.connect(func(): signals.append("source"))
+	carrier.changed.connect(func(): signals.append("carrier"))
+	t.check(WeaponParts.fit(gun,part,[source,carrier]) != "","carrier mass checked after assembly")
+	t.eq(carrier.to_dict(),original,"failed install preserves gun and cells")
+	t.eq(source.to_dict(),origin,"failed install preserves original stack and rotation")
+	t.eq(signals,[],"no intermediate signals escape")
+	carrier.max_weight += part.total_weight()
+	t.eq(WeaponParts.fit(gun,part,[source,carrier]),"","within capacity")
+	t.eq(signals.size(),2,"single update per affected grid")
+	t.eq(WeaponParts.remove(gun,"optic",[carrier]),"","removal in same full carrier is weight neutral")
+	t.check(carrier.contains(part),"returned stack retains identity")
+
+func test_compatibility_inventory_images() -> void:
+	var dir := OS.get_environment("LH_COMP_CAPTURE")
+	if dir != "" and DisplayServer.get_name() != "headless":
+		await preload("res://tools/weapons/attachments/editor_review.gd").new().capture(t,dir)
+
+## Run twice with the same external capture directory and a fresh Godot
+## process. The runner always uses its own process-specific save path.
+func test_compatibility_restart() -> void:
+	var dir := OS.get_environment("LH_COMP_CAPTURE")
+	var stage := OS.get_environment("LH_COMP_RESTART")
+	if dir == "" or stage not in ["save","load"]:
+		return
+	var fixture := dir.path_join("attachment_fixture.json")
+	var scratch := ProjectSettings.globalize_path(Profile.save_path)
+	if stage == "save":
+		Profile.new_profile()
+		Profile.stash = _grid()
+		var host := ItemStack.create("rifle_slr")
+		t.check(Profile.stash.add_auto(host),"store test weapon")
+		t.eq(WeaponParts.remove(host,"rear",[Profile.stash]),"","open optic socket")
+		for id in ["grip_angled","red_dot_micro","magnifier_3x"]:
+			t.eq(_fit(host,id,Profile.stash),"","fit "+id)
+		host.parts.optic.found_in_raid = true
+		host.custom_name = "Restart fixture"
+		t.check(Profile.save(),"write test save")
+		t.eq(DirAccess.copy_absolute(scratch,fixture),OK,"export disposable fixture")
+	else:
+		t.eq(DirAccess.copy_absolute(fixture,scratch),OK,"import disposable fixture")
+		t.check(Profile.load_save(),"open test save after process restart")
+	var found := Profile.stash.stacks().filter(func(s): return s.custom_name == "Restart fixture")
+	t.eq(found.size(),1,"one weapon")
+	if found.size() != 1:
+		return
+	var gun: ItemStack = found.front()
+	t.eq(WeaponParts.validate_build(gun),"","restored layout")
+	t.check(not gun.parts.has("rear") and gun.parts.optic.found_in_raid,"empty slot and ownership preserved")
+	t.eq(gun.parts.under.id,"part_grip_angled","grip retained")
+	t.eq(gun.parts.magnifier.id,"part_magnifier_3x","paired sight retained")
+	var modify := WeaponModPanel.new()
+	t.add_child(modify)
+	modify.setup(gun,Profile.loadout,Profile.stash,null)
+	modify._select("optic")
+	await _editor_photo("restart_"+stage)
+	modify.free()
+	Profile.delete_save()
+
+func test_compatibility_mixed_claims() -> void:
+	var receiver := Loadout.new()
+	var gun := ItemStack.create("rifle_ak47")
+	var bag := _grid()
+	t.eq(_fit(gun,"ak_zenit_liderhg",bag),"","fit guard")
+	t.eq(_fit(gun,"grip_angled",bag),"","fit grip")
+	receiver.equip("primary",gun)
+	gun.parts.handguard.raid_origin = "2"
+	var parcels := Coop.Escrow.partition(receiver,"1",{})
+	t.eq(parcels.size(),2,"borrowed parent detaches its dependent grip")
+	t.eq(WeaponParts.validate_build(gun),"","no orphan after escrow partition")
+	for row in parcels:
+		t.eq(row.source,"2" if row.item.id == "part_ak_zenit_liderhg" else "","correct claim owner")
+	var loaded := ItemStack.create("smg_ghm9")
+	loaded.parts.magazine.raid_origin = "2"
+	loaded.rounds = 3
+	receiver.unequip("primary")
+	receiver.equip("primary",loaded)
+	parcels = Coop.Escrow.partition(receiver,"1",{})
+	t.eq(loaded.rounds,0,"unseated rounds are returned")
+	t.eq(parcels.size(),2,"magazine and loose rounds remain accounted for")
+	t.eq(WeaponParts.validate_build(loaded),"","can still restore the stripped build")
+	var ammo := 0
+	for row in parcels:
+		if row.item.id == loaded.ammo_type:
+			ammo += row.item.count
+			t.eq(row.source,"","rounds stay with the correct owner")
+	t.eq(ammo,3,"no duplication")

@@ -18,6 +18,7 @@ func build_site() -> void:
 	finish_wood.set_shader_parameter("orm",preload("res://assets/materials/wood/wood_orm.jpg"))
 	finish_wood.set_shader_parameter("wear",preload("res://assets/materials/shared/wear_mask.jpg"))
 	finish_wood.set_shader_parameter("rain",terrain.rain)
+	terrain.wet_materials.append(finish_wood)
 	lumber.begin(Mesh.PRIMITIVE_TRIANGLES)
 	lumber.set_material(finish_wood)
 	batches[STOCK] = lumber

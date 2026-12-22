@@ -8,14 +8,19 @@ Use Python with Blender's `bpy==4.3.0` for extraction. The conversion step uses 
 $source = Join-Path $HOME 'Downloads\new guns'
 $stage = Join-Path $env:TEMP ("armory-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage
-Get-ChildItem $source -Recurse -File | Where-Object Extension -In '.zip','.rar' | ForEach-Object {
-    & 'C:\Program Files\7-Zip\7z.exe' x $_.FullName "-o$stage\$($_.Directory.Parent.Name)" -y
+$builder = (Resolve-Path 'tools/weapons/armory/build.py').Path
+# Stage the listed archive members here before extracting.
+& $blenderPython -B tools/weapons/armory/extract.py $source $stage
+Push-Location $stage
+try {
+    py -B $builder $source $stage slr l115a3 m200 vzor m249 m249_para
+} finally {
+    Pop-Location
 }
-& $blenderPython tools/weapons/armory/extract.py $source $stage
-py tools/weapons/armory/build.py $source $stage
-& $godot --headless --path . --import
-py tools/weapons/audit_art.py
+& $blenderPython -B tools/weapons/attachments/field_grips.py $stage
 ```
+
+Inspect archive listings first. Use the [verified member inventory](../../../Documentation/AssetProduction/Equipment/Fidelity/recovery.csv) to extract only the required model data and textures into an empty directory named for each source under the stage. Keep the original scene names. Reject traversal, links and executable content. The user-supplied archives stay private. Use a fresh directory for each candidate. [Review the imported candidates](../../../Documentation/AssetProduction/Equipment/Attachments/README.md) separately and back up the existing project files before promoting individual approved outputs. Do not copy whole receiver folders. The grip generator supersedes the two supplied grip bodies and reuses the project markers. After promotion run Godot import and `py tools/weapons/audit_art.py`.
 
 The extractor records transformed triangles and an ordered object and material table. It also unpacks the VSS textures. The build checks each triangle array against [sources.json](sources.json) before using its object or connected component indices. Keep the manifest in order. Inspect the selections again if Blender or the supplied geometry changes. Append output folder names such as `m249 m249_para` to build only those models. Output is relative to the working directory, under `assets/weapons`.
 

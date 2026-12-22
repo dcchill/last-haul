@@ -125,6 +125,18 @@ func test_badlands_deployment() -> void:
 	for p: Vector3 in raid.drifters.habitat.destinations:
 		t.check(center.distance_to(p) > 300, "hordes prefer the outer districts")
 	t.check(raid.drifters.pop.conserved(), "drifter population conserved")
+	# The watch can share local alarm without identifying a distant attacker.
+	var sentry: Scavenger = sentries.front()
+	var shooter := raid.player
+	var hit := DamageInfo.melee(1.0,sentry.global_position,Vector3.RIGHT,shooter)
+	shooter.global_position = sentry.global_position+Vector3.RIGHT*500.0
+	sentry.apply_damage(hit)
+	t.check(not shooter.has_meta("west_witness"),"no identification outside vision")
+	shooter.global_position = sentry.global_position+Vector3.RIGHT*1.6
+	sentry.apply_damage(hit)
+	t.eq(shooter.get_meta("west_witness",0),1,"visible hit identified once")
+	sentry.apply_damage(hit)
+	t.eq(raid.build_result("mia","").west_witness,2,"repeat report through real raid result")
 	var empty := Zone.new()
 	empty.conditions = {"population": "none"}
 	Encounters.new().place(empty, z.plan)

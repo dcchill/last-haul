@@ -1,5 +1,7 @@
 # JCC and One Nation · Change log
 
+**December 21, 2026 · Gameplay update**   The [survivor campaign](../Replayability/README.md) now stores first posting, personal investigations, regional standing and a signed outcome in profile v12. Its proposed assignment writing and thresholds remain subject to playtesting. The December 17 audit below records the earlier state. Its combat affiliation migration remains open.
+
 **December 17, 2026 · Canon edition 1.1 · Author spoilers**
 
 The [master canon](Last_Haul_Quarantine_War_Canon.md) remains the historical authority. This revision applies the creator's JCC and Main Campaign Lore Update to the existing project. The earlier Quarantine War integration brief supplies historical context. The [197-entry register](JCC_DECISIONS.md) tracks 16 + 28 + 29 + 34 + 46 + 44 selections separately from the 42 war decisions. Later explicit rulings prevail. Round 7's questionnaire has no blanket approval. The school outpost is outside this revision.

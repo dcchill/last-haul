@@ -6,14 +6,21 @@ static func xyz(v: Vector3) -> Array:
 	return [v.x, v.y, v.z]
 
 func _ready() -> void:
-	var out := OS.get_cmdline_user_args()[0]
+	var args := OS.get_cmdline_user_args()
+	var out := args[0]
 	var hands := PlayerWeapons.ViewHands.new()
 	add_child(hands)
-	var defs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json")).items
+	var defs: Dictionary = ItemDB.items if args.has("armory") else JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json")).items
 	for id in defs:
 		if not defs[id].has("weapon") or id == "rifle_m4_carbine":
 			continue
-		var gun := WeaponModels.build_stack(ItemStack.create(id), false)
+		if args.has("armory") and not defs[id].weapon.has("pose"):
+			continue
+		var item := ItemStack.create(id)
+		if args.has("bare") and item.parts.has("under"):
+			var error := WeaponParts.remove(item,"under",[InvGrid.new(12,12)])
+			assert(error.is_empty())
+		var gun := WeaponModels.build_stack(item, false)
 		add_child(gun)
 		var right: Vector3 = gun.get_node("GripR").position
 		var left: Vector3 = gun.get_node("GripL").position

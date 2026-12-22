@@ -114,6 +114,18 @@ func _ready() -> void:
 		"survivor": tabs.current_tab = 4
 	_show_refund()
 	_show_identity()
+	var count := int(Profile.flags.get("attachment_returns_notice",0))
+	var missing := Profile.flags.erase("attachment_missing_notice")
+	if count > 0 or missing:
+		Profile.flags.erase("attachment_returns_notice")
+		var messages := []
+		if count > 0:
+			messages.append("One attachment no longer fits. Check the stash." if count == 1 else "%d attachments no longer fit. Check the stash." % count)
+		if missing:
+			messages.append("Unknown parts held for return. Restore missing content first.")
+		if Profile.flags.has("rail_returns") and count > 0:
+			messages.append("Make room for pending returns.")
+		_say(" ".join(messages))
 
 ## Once after an upgrade: what was retired from this save, and what was paid for it.
 func _show_refund() -> void:
@@ -281,6 +293,11 @@ func _build_trader() -> void:
 			name_l.mouse_filter = Control.MOUSE_FILTER_PASS
 			h.add_child(name_l)
 			var p_l := UITheme.label(UITheme.money(price), 14, UITheme.DIM)
+			var desk := Trading.priority_desk(id)
+			if desk!="" and Profile.Career.priority(Profile.career,desk):
+				p_l.add_theme_color_override("font_color",UITheme.GOOD)
+				p_l.tooltip_text = desk+" priority supply rate"
+				p_l.mouse_filter = Control.MOUSE_FILTER_PASS
 			p_l.custom_minimum_size.x = 104
 			p_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			h.add_child(p_l)
@@ -455,6 +472,9 @@ func _build_medical() -> void:
 	var missing := Profile.max_health() - Profile.health
 	var injury_load := LimbInjuries.treatable(Profile.injuries, Profile.character.injury_floors())
 	var heal_cost := int(ceil(missing * 6.0 + injury_load * 120.0))
+	if Profile.Career.priority(Profile.career,"Central"):
+		heal_cost = ceili(heal_cost*.9)
+		left.add_child(UITheme.wrapped("Central relief   /   Ten percent of wound care covered.",UITheme.GOOD,550))
 	var hb := UITheme.button("Treat wounds to full (%s)" % UITheme.money(heal_cost), func():
 		if Profile.spend(heal_cost):
 			Profile.health = Profile.max_health()
@@ -721,9 +741,22 @@ func _build_ops() -> void:
 		fl_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		fl_lab.custom_minimum_size.x = 0
 		ops.add_child(fl_lab)
+	var bulletin := Profile.Career.bulletin(Profile,zone_id)
+	var assignment := Profile.Career.Story.current(Profile.career)
+	if Profile.career.order!="":
+		assignment = Profile.Career.Orders.WORK[Profile.career.order]
+	if bulletin!="":
+		ops = UITheme.section(file,"Field reports")
+		ops.add_child(UITheme.wrapped(bulletin,UITheme.TEXT))
+	if not assignment.is_empty() and Profile.Career.Orders.SITES[assignment.site][0]==zone_id:
+		ops = UITheme.section(file,assignment.title)
+		ops.add_child(UITheme.wrapped(Profile.Career.Orders.terms(assignment,Profile),UITheme.ACCENT))
 	ops = UITheme.section(file,"Loadout check")
 	var l2 := Profile.loadout
 	var warnings := []
+	var transport := VehicleGarage.departure_note(Profile,zone_id)
+	if transport!="":
+		warnings.append([transport,UITheme.WARN])
 	var manifest := []
 	for slot in ["primary","secondary","armor","helmet","rig","backpack"]:
 		var stack: ItemStack = l2.get_slot(slot)
@@ -780,6 +813,7 @@ func _build_ops() -> void:
 	if not has_weapon and Profile.owned_count("pistol_p9") == 0 and Profile.stash.stacks().filter(func(s): return s.def().has("weapon")).is_empty():
 		ops.add_child(UITheme.button("Request settlement issue kit (free P9, 24 rounds, bandage)", func():
 			var p9 := ItemStack.create("pistol_p9")
+			Profile.ServiceRecord.received(p9,"issue")
 			p9.ammo_type = "ammo_9mm"
 			p9.rounds = 12
 			l2.equip("secondary", p9)
@@ -817,5 +851,8 @@ func _deploy() -> void:
 	var c := conditions
 	if not Raid.is_zone_active(String(c.get("zone", ""))):
 		return
-	c.raid_no = Profile.begin_raid()
+	c.raid_no = Profile.begin_raid(c.zone)
+	if c.raid_no<0:
+		_say("Couldn’t save the departure. Check available storage and try again.")
+		return
 	Game.deploy(c)

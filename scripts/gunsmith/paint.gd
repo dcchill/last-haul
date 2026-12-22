@@ -24,11 +24,21 @@ static func apply(model: Node3D, key: String) -> void:
 	if not COLORS.has(key):
 		return
 	for mesh: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
-		if not mesh.mesh or mesh.get_parent().name == "Optic":
+		if not mesh.mesh or mesh.get_parent().name in [&"Optic", &"Part_magnifier"]:
 			continue
 		for i in mesh.mesh.get_surface_count():
-			var src := mesh.get_active_material(i) as StandardMaterial3D
-			if not src or src.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or src.emission_enabled:
+			var active := mesh.get_active_material(i)
+			if active is ShaderMaterial and active.shader == WeaponModels.EquipmentSurface.SURFACE:
+				if active.resource_name.to_lower() in ["rubber", "flashlight glass", "lamp", "brushed"]:
+					continue
+				var layer := active.duplicate() as ShaderMaterial
+				layer.set_shader_parameter("coat", Color(COLORS[key]))
+				if key in ["woodland", "worn"]:
+					layer.set_shader_parameter("pattern", pattern(key))
+				mesh.set_surface_override_material(i, layer)
+				continue
+			var src := active as StandardMaterial3D
+			if not src or src.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or (src.emission_enabled and src.resource_name != "P9"):
 				continue
 			var label := src.resource_name.to_lower()
 			if ["lens","glass","rubber","wood","attachment"].any(func(k): return label.contains(k)):

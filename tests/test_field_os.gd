@@ -3,6 +3,80 @@ var t
 const Service := preload("res://scripts/field_os/service.gd")
 const Station := preload("res://scripts/field_os/station.gd")
 
+func test_weapon_preview_lighting_and_condition() -> void:
+	var pane := Control.new()
+	pane.size = Vector2(640, 360)
+	t.add_child(pane)
+	var preview := preload("res://scripts/field_os/preview.gd").new()
+	pane.add_child(preview)
+	var rifle := ItemStack.create("rifle_parallax")
+	preview.inspect(rifle)
+	t.check(preview.vp.transparent_bg and preview._backdrop.show_behind_parent, "bake retains alpha")
+	t.eq(preview._lighting.environment.tonemap_mode, Environment.TONE_MAPPER_AGX, "studio rolloff")
+	t.check(not ItemIcons._custom(rifle), "factory equipment can use baked icons")
+	var original := preview._variant
+	var signature := WeaponParts.signature(rifle)
+	rifle.fouling = .88
+	preview.inspect(rifle)
+	t.check(preview._variant != original and ItemIcons._custom(rifle), "condition refreshes the same stack")
+	t.eq(WeaponParts.signature(rifle), signature, "cosmetic key is independent of gameplay signature")
+	var worn := preview._variant
+	rifle.fouling = .9
+	preview.inspect(rifle)
+	t.eq(preview._variant, worn, "no extra icon in the same condition band")
+	var can := ItemStack.create("part_supp_oilcan")
+	can.durability *= .25
+	t.check(ItemIcons._custom(can), "loose parts respond to wear")
+	preview.inspect(can)
+	t.check(preview._backdrop != null, "attachment studio")
+	preview.inspect(ItemStack.create("med_jcc_tq1"))
+	t.check(preview._backdrop == null, "ordinary items retain the original pane")
+	t.eq(preview._lighting.environment.ambient_light_energy, .50, "restore original light after reuse")
+	t.eq(preview.vp.find_children("*", "DirectionalLight3D", true, false).size(), 3, "no duplicate lamps")
+	pane.free()
+
+func test_weapon_icon_render_queue() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for id in ["rifle_parallax", "pistol_p9", "part_supp_oilcan"]:
+		var worn := ItemStack.create(id)
+		worn.fouling = .28
+		worn.durability *= .72
+		var stale := ItemIcons.for_stack(worn)
+		ItemIcons.used(stale)
+		worn.fouling = .89
+		worn.durability *= .1
+		for rotated in [false, true]:
+			# Give both renders the same viewport size and downsampling.
+			var clean := ItemIcons._assembly(ItemStack.create(id), rotated)
+			var changed := ItemIcons.for_stack(worn, rotated)
+			for frame in 80:
+				if not ItemIcons._running:
+					break
+				await t.get_tree().process_frame
+			t.check(not ItemIcons._running and not ItemIcons._used.has(stale), "discard stale icon and bounds")
+			t.check(clean and changed, id + " icon available")
+			if clean and changed:
+				var image := changed.get_image()
+				t.check(image.get_used_rect().has_area() and image.get_data() != clean.get_image().get_data(), id + " visible use")
+				t.eq(ItemIcons.for_stack(worn, rotated), changed, "reuse completed queue entry")
+
+func test_weapon_modify_initial_frame() -> void:
+	var panel := WeaponModPanel.new()
+	panel.setup(ItemStack.create("rifle_mcx"), Loadout.new(), null, null)
+	t.add_child(panel)
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var camera := panel._vp.get_camera_3d()
+	var frame := Rect2(Vector2.ZERO, Vector2(panel._vp.size)).grow(-1)
+	for mi: MeshInstance3D in panel._pivot.find_children("*", "MeshInstance3D", true, false):
+		if mi.is_visible_in_tree():
+			var box := mi.get_aabb()
+			for i in 8:
+				var p := camera.unproject_position(mi.to_global(box.get_endpoint(i)))
+				t.check(frame.has_point(p), "entire assembly fits before first mouse movement")
+	panel.free()
+
 func test_migration_and_loss() -> void:
 	Profile.new_profile()
 	var legacy := Profile.to_dict()

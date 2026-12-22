@@ -103,6 +103,8 @@ func begin(e: Dictionary,site: Dictionary) -> bool:
 			var groups: Array = site.groups.duplicate()
 			groups.sort_custom(func(a,b): return pop.groups[a].members.size()>pop.groups[b].members.size())
 			for gid in groups:
+				if host.active.values().any(func(job): return job.category=="horde" and gid in job.members):
+					continue
 				var g: Pop.Horde = pop.groups[gid]
 				if (e.id=="wake") != (g.mode==Pop.Mode.DORMANT) or g.mode==Pop.Mode.PURSUE:
 					continue

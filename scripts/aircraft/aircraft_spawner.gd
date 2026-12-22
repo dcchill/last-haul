@@ -88,6 +88,8 @@ static func set_down(raid: Raid, rec: Dictionary) -> Aircraft:
 
 static func _adopt(a: Aircraft, rec: Dictionary) -> void:
 	a.from_dict(rec.data)
+	for item: ItemStack in a.cargo.stacks():
+		item.mark_brought_in()
 	a.uid = String(rec.uid)
 	a.faction = "player"
 	a.refresh()

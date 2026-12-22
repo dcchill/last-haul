@@ -1,6 +1,7 @@
 // Woodlands. Ground tiles and road ribbons share world projection and the surveyed feature mask.
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
+#include "res://shaders/regional_clouds.gdshaderinc"
 
 uniform sampler2D features : filter_linear_mipmap, repeat_disable;
 uniform sampler2D frost : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -57,7 +58,7 @@ void fragment(){
 	float forest = COLOR.r;
 	float yard = ribbon == 0 ? COLOR.g + (macro-.5)*.15 + (grain-.5)*.028 : 0.;
 	float canopy = smoothstep(172.0,430.0,dist);
-	vec3 col = mix(vec3(.15,.147,.077),vec3(.037,.058,.031),forest) * (.51+macro);
+	vec3 col = mix(vec3(.107,.119,.076),vec3(.028,.05,.037),forest) * (.51+macro);
 	vec2 tangent_n = vec2(0.0);
 	vec2 ar = vec2(1.0,.88);
 	if (dist < 430.0) {
@@ -69,7 +70,7 @@ void fragment(){
 		float mulch = smoothstep(.27,.62,macro+.18*forest+soil.r*.86-.09);
 		float worn = max(smoothstep(.23,.49,yard),max(1.0-smoothstep(.1,1.95,edge+macro*.76),wet));
 		float leaves = smoothstep(.37,.59,mulch+litter.g*.35);
-		vec3 base = mix(meadow*vec3(.64,.72,.51),litter*1.32,forest);
+		vec3 base = mix(meadow*vec3(.53,.62,.61),litter*vec3(1.08,1.16,1.21),forest);
 		vec3 land = mix(soil*1.06,base,leaves*(1.0-worn));
 		vec2 nm = mix(texture(sward_n,q*.67).xy,texture(duff_n,q*.87).xy,forest);
 		vec2 orm = mix(texture(sward_orm,q*.67).rg,texture(duff_orm,q*.87).rg,forest);
@@ -127,10 +128,10 @@ void fragment(){
 		tangent_n = mix(tangent_n,(norm*2.0-1.0)*.68,pave);
 		ar = mix(ar,orm,pave);
 	}
-	float moisture = clamp(wet*.77+rain*.8+smoothstep(.59,.81,macro)*.39,0.0,1.0);
+	float moisture = clamp(wet*.71+rain*(.44+.42*macro)+smoothstep(.56,.81,macro)*.36+.12*forest*(1.-pave),0.0,1.0);
 	col *= (.70+macro*.57)*(.78+.4*noise(p*.009));
-	ALBEDO = col*(1.0-moisture*.45);
-	ROUGHNESS = mix(clamp(ar.y,.48,.99),.23,moisture);
+	ALBEDO = col*(1.0-moisture*.42)*cloud_shadow(world);
+	ROUGHNESS = mix(clamp(ar.y,.48,.99),mix(.52,.28,max(wet,pave)),moisture);
 	AO = ar.x;
 	SPECULAR = mix(.115,.34,max(pave,moisture));
 	vec3 bump = vec3(tangent_n.x,0.0,-tangent_n.y);

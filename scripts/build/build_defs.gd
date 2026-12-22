@@ -352,7 +352,7 @@ static func validate() -> Array:
 		if not d.get("method", "") in METHODS:
 			out.append("%s: unknown method '%s'" % [w, d.get("method", "")])
 		var method: String = d.get("method", "")
-		if float(d.get("duration", 0)) < 0.0 or (float(d.get("duration", 0)) <= 0.0 and method not in ["purchase_only"]):
+		if float(d.get("duration", 0)) < 0.0 or (float(d.get("duration", 0)) <= 0.0 and method not in ["purchase_only", "upgrade_only"]):
 			out.append("%s: duration must be positive" % w)
 		_cost_errors(w, d.get("cost", {}), out)
 		if method in ["raw", "components", "blueprint", "restoration"] and (d.get("cost", {}) as Dictionary).is_empty():
@@ -393,8 +393,8 @@ static func validate() -> Array:
 			upgrade_ids[u.get("id", "")] = true
 			if not _buildables.has(u.get("target", "")) or u.get("target", "") == id:
 				out.append("%s: invalid target '%s'" % [uw, u.get("target", "")])
-			if float(u.get("duration", 0)) <= 0.0:
-				out.append("%s: duration must be positive" % uw)
+			if float(u.get("duration", -1)) < 0.0:
+				out.append("%s: duration must be zero or longer" % uw)
 			_cost_errors(uw, u.get("cost", {}), out)
 			if (u.get("cost", {}) as Dictionary).is_empty():
 				out.append("%s: needs a cost" % uw)

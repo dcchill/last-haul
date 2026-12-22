@@ -17,14 +17,26 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_test_disabled;
 uniform sampler2D scope_tex : filter_linear;
 uniform bool magnified_dot = false;
+uniform bool dot_active = false;
 void fragment() {
+	// A magnifier uses the dot in its own picture. The unscoped HUD
+	// reticle is hidden while this viewport is live.
+	vec2 footprint = max(fwidth(UV), vec2(0.00001));
+	vec2 pixel = (UV - vec2(0.5)) / footprint;
 	float r = length((UV - vec2(0.5)) * 2.0);
 	if (r > 0.94) discard;
-	float crosshair = max(1.0 - smoothstep(0.003, 0.0055, abs(UV.x - 0.5)), 1.0 - smoothstep(0.003, 0.0055, abs(UV.y - 0.5)));
 	// Darkens toward the tube wall.
 	vec3 view = texture(scope_tex, UV).rgb * (1.0 - smoothstep(0.72, 0.94, r));
-	// The normal powered dot is drawn by the HUD over the magnified image.
-	ALBEDO = magnified_dot ? view : mix(view, vec3(0.0), crosshair);
+	if (magnified_dot) {
+		float point = dot_active ? 1.0 - smoothstep(2.1, 3.1, length(pixel)) : 0.0;
+		ALBEDO = mix(view, vec3(3.0, 0.005, 0.002), point);
+	} else {
+		// Retain fine lines when the far rail seat projects below one texel.
+		vec2 width = max(vec2(0.00425) / footprint, vec2(0.75));
+		vec2 mask = 1.0 - smoothstep(width - 0.5, width + 0.5, abs(pixel));
+		float crosshair = max(mask.x, mask.y);
+		ALBEDO = mix(view, vec3(0.0), crosshair);
+	}
 	ALPHA = 1.0;
 }
 """
@@ -313,6 +325,14 @@ func scope_overlay() -> float:
 func scope_magnification() -> int:
 	return roundi(_scope_zoom)
 
+## Keep the zoom readout clear of the actual moving picture. HUD coordinates
+## may be scaled independently of the render target.
+func scope_label_y(height: float) -> float:
+	var lens := viewmodel.transform * (model.transform * _scope_center)
+	var focal := 0.5 * height / tan(deg_to_rad(player.camera.fov) * 0.5)
+	var lower_rim := (_scope_radius - lens.y) * focal / maxf(player.camera.near, -lens.z)
+	return minf(height - 30.0, height * 0.5 + maxf(78.0, lower_rim + 22.0))
+
 func laser_visible() -> bool:
 	return _laser_visible
 
@@ -395,6 +415,8 @@ func _on_loadout_changed() -> void:
 		_set_weapon(slot)
 		state = "drawing"
 		state_t = 0.0
+	elif stack != null and model:
+		WeaponModels.update_condition(model, stack)
 	elif slot == "" and stack == null and not _lowered_for_item and state != "holstering":
 		var fb := _fallback_slot()
 		if fb != "" and state == "idle" and player.loadout.slots[fb] != null and _draw_target == "":
@@ -540,6 +562,7 @@ func _build_flash() -> void:
 	mk.tube("muzzle", Vector3.ZERO, Vector3(0, 0, -0.14), 0.03, 0.0, 6)
 	flash.add_child(mk.build_instance(false))
 	flash.position = mz.position if mz else Vector3(0, 0, -0.5)
+	flash.position += model.get_meta("flash_offset",Vector3.ZERO)
 	flash.visible = false
 	model.add_child(flash)
 	flash_light = OmniLight3D.new()
@@ -553,7 +576,7 @@ func _build_flash() -> void:
 	flash_light.position = Vector3(0, 0, -0.1)
 
 func _build_scope_display() -> void:
-	var paired := stack.parts.has("magnifier")
+	var paired := WeaponParts.magnified(stack)
 	var optic := model.get_node_or_null("Part_magnifier" if paired else "Optic") as Node3D
 	var lens: Marker3D
 	if optic:
@@ -586,6 +609,8 @@ func _build_scope_display() -> void:
 		material.shader = shader
 		material.set_shader_parameter("scope_tex", _scope_texture)
 		material.set_shader_parameter("magnified_dot", paired)
+		if paired:
+			material.set_shader_parameter("dot_active", dot_sight())
 		# After the weapon's grime passes, which otherwise paint the inside of the tube over the lens.
 		material.render_priority = Material.RENDER_PRIORITY_MAX
 	_scope_display.material_override = material
@@ -753,9 +778,9 @@ func _update_aim(dt: float) -> bool:
 			step = int(Input.is_action_just_pressed("scope_zoom_in")) - int(Input.is_action_just_pressed("scope_zoom_out"))
 		var steps := WeaponParts.zoom_steps(stack)
 		if step != 0 and thermal.forced_zoom() > 0.0:
-			notice.emit("Backup glass is fixed at %dÃ—" % int(thermal.forced_zoom()), "info")
+			notice.emit("Backup glass is fixed at %d×" % int(thermal.forced_zoom()), "info")
 		elif step != 0 and not steps.is_empty():
-			# Fixed digital magnifications: 2Ã—, 4Ã—, 8Ã—.
+			# Fixed digital magnifications follow the equipped scope's steps.
 			var i := clampi(steps.find(_scope_zoom_target) + step, 0, steps.size() - 1)
 			if float(steps[i]) != _scope_zoom_target:
 				_scope_zoom_target = float(steps[i])
@@ -925,6 +950,7 @@ func _fire() -> void:
 				_pump())
 	fired.emit(stack.id)
 	_wear_muzzle()
+	WeaponModels.update_condition(model, stack)
 
 ## A wearing muzzle device (the oil-can suppressor) loses a shot; spent, it stops working.
 func _wear_muzzle() -> void:
@@ -1415,6 +1441,7 @@ func _animate(dt: float) -> void:
 	var eye_d: float = {"scope": 0.05, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
 	var ads_pos := Vector3(0, 0, -eye_d) - (sight.position if sight else Vector3.ZERO)
 	ads_pos.z -= float(model.get_meta("sight_travel",0.0))
+	ads_pos -= model.get_meta("eyepiece_offset",Vector3.ZERO)
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
 
@@ -1549,6 +1576,8 @@ func _update_scope_camera(dt := 0.0) -> void:
 	if open <= 0.0:
 		thermal.update(0.0, dt, _scope_camera, _scope_env)
 		return
+	if WeaponParts.magnified(stack):
+		_scope_display.material_override.set_shader_parameter("dot_active", dot_sight())
 	_scope_camera.cull_mask = player.camera.cull_mask & ~PlayerBody.FP_ONLY_LAYER
 	_scope_camera.set_cull_mask_value(2, false)
 	_sync_scope_environment()

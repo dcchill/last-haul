@@ -17,7 +17,8 @@
   "maps": [
     "woodlands",
     "everglades",
-    "whiteout"
+    "whiteout",
+    "badlands"
   ],
   "events": {
     "flyover": {
@@ -25,7 +26,7 @@
       "tier": "ambient",
       "duration": 18,
       "cooldown": 240,
-      "weights": [7,1,7],
+      "weights": [7,1,7,0],
       "requires": ""
     },
     "low_pass": {
@@ -33,7 +34,7 @@
       "tier": "minor",
       "duration": 25,
       "cooldown": 320,
-      "weights": [7,2,0],
+      "weights": [7,2,0,0],
       "requires": ""
     },
     "formation": {
@@ -41,7 +42,7 @@
       "tier": "major",
       "duration": 30,
       "cooldown": 600,
-      "weights": [4,1,1],
+      "weights": [4,1,1,0],
       "requires": ""
     },
     "recon_flight": {
@@ -49,7 +50,7 @@
       "tier": "minor",
       "duration": 26,
       "cooldown": 300,
-      "weights": [4,2,3],
+      "weights": [4,2,3,0],
       "requires": ""
     },
     "horizon": {
@@ -57,7 +58,7 @@
       "tier": "ambient",
       "duration": 35,
       "cooldown": 190,
-      "weights": [6,3,5],
+      "weights": [6,3,5,3],
       "requires": ""
     },
     "containment_strike": {
@@ -65,7 +66,7 @@
       "tier": "exceptional",
       "duration": 40,
       "cooldown": 900,
-      "weights": [4,2,0],
+      "weights": [4,2,0,0],
       "requires": "mass"
     },
     "support_strike": {
@@ -73,7 +74,7 @@
       "tier": "exceptional",
       "duration": 40,
       "cooldown": 900,
-      "weights": [2,2,0],
+      "weights": [2,2,0,0],
       "requires": "battle"
     },
     "facility_strike": {
@@ -81,15 +82,16 @@
       "tier": "exceptional",
       "duration": 40,
       "cooldown": 900,
-      "weights": [0,1,0],
+      "weights": [0,1,0,0],
       "requires": "breach"
     },
     "mayday": {
+      "family": "EV-01",
       "category": "air",
       "tier": "exceptional",
       "duration": 40,
       "cooldown": 1200,
-      "weights": [1,1,0],
+      "weights": [1,1,0,0],
       "requires": "storm"
     },
     "recon": {
@@ -97,7 +99,7 @@
       "tier": "ambient",
       "duration": 50,
       "cooldown": 320,
-      "weights": [8,3,0],
+      "weights": [8,3,0,0],
       "requires": ""
     },
     "night_watch": {
@@ -105,7 +107,7 @@
       "tier": "minor",
       "duration": 65,
       "cooldown": 300,
-      "weights": [6,4,0],
+      "weights": [6,4,0,0],
       "requires": "night"
     },
     "insert": {
@@ -113,7 +115,7 @@
       "tier": "major",
       "duration": 190,
       "cooldown": 400,
-      "weights": [11,5,0],
+      "weights": [11,5,0,0],
       "requires": ""
     },
     "containment": {
@@ -121,7 +123,7 @@
       "tier": "major",
       "duration": 200,
       "cooldown": 360,
-      "weights": [9,8,0],
+      "weights": [9,8,0,0],
       "requires": "infected"
     },
     "research": {
@@ -129,7 +131,7 @@
       "tier": "major",
       "duration": 185,
       "cooldown": 400,
-      "weights": [0,10,0],
+      "weights": [0,10,0,0],
       "requires": "facility"
     },
     "medevac": {
@@ -137,7 +139,7 @@
       "tier": "major",
       "duration": 130,
       "cooldown": 360,
-      "weights": [8,6,0],
+      "weights": [8,6,0,0],
       "requires": "wounded"
     },
     "overwatch": {
@@ -145,15 +147,16 @@
       "tier": "major",
       "duration": 90,
       "cooldown": 300,
-      "weights": [6,6,0],
+      "weights": [6,6,0,0],
       "requires": "battle"
     },
     "forced_landing": {
+      "family": "EV-01",
       "category": "rotor",
       "tier": "exceptional",
       "duration": 80,
       "cooldown": 700,
-      "weights": [2,3,0],
+      "weights": [2,3,0,0],
       "requires": "storm"
     },
     "patrol": {
@@ -161,7 +164,7 @@
       "tier": "ambient",
       "duration": 135,
       "cooldown": 260,
-      "weights": [8,3,2],
+      "weights": [8,3,2,0],
       "requires": ""
     },
     "checkpoint": {
@@ -169,15 +172,16 @@
       "tier": "minor",
       "duration": 160,
       "cooldown": 300,
-      "weights": [8,3,0],
+      "weights": [8,3,0,0],
       "requires": ""
     },
     "convoy": {
+      "family": "EV-02",
       "category": "ground",
       "tier": "major",
       "duration": 180,
       "cooldown": 600,
-      "weights": [9,0,0],
+      "weights": [9,0,0,0],
       "requires": "road"
     },
     "recovery": {
@@ -185,7 +189,7 @@
       "tier": "minor",
       "duration": 170,
       "cooldown": 240,
-      "weights": [7,6,0],
+      "weights": [7,6,0,0],
       "requires": "wreck"
     },
     "tech_recovery": {
@@ -193,7 +197,7 @@
       "tier": "major",
       "duration": 175,
       "cooldown": 320,
-      "weights": [0,9,7],
+      "weights": [0,9,7,0],
       "requires": "facility"
     },
     "quarantine": {
@@ -201,7 +205,7 @@
       "tier": "major",
       "duration": 150,
       "cooldown": 290,
-      "weights": [5,7,4],
+      "weights": [5,7,4,0],
       "requires": "infected"
     },
     "rescue": {
@@ -209,31 +213,34 @@
       "tier": "minor",
       "duration": 130,
       "cooldown": 250,
-      "weights": [6,5,2],
+      "weights": [6,5,2,0],
       "requires": "wounded"
     },
     "migration": {
+      "family": "EV-04",
       "category": "horde",
       "tier": "major",
       "duration": 130,
       "cooldown": 260,
-      "weights": [12,6,3],
+      "weights": [12,6,3,8],
       "requires": "horde"
     },
     "converge": {
+      "family": "EV-04",
       "category": "horde",
       "tier": "minor",
       "duration": 105,
       "cooldown": 170,
-      "weights": [6,6,4],
+      "weights": [6,6,4,4],
       "requires": "noise"
     },
     "overrun": {
+      "family": "EV-04",
       "category": "horde",
       "tier": "major",
       "duration": 135,
       "cooldown": 270,
-      "weights": [5,5,3],
+      "weights": [5,5,3,0],
       "requires": "scavs"
     },
     "wake": {
@@ -241,7 +248,7 @@
       "tier": "minor",
       "duration": 80,
       "cooldown": 180,
-      "weights": [1,6,9],
+      "weights": [1,6,9,2],
       "requires": "dormant"
     },
     "fragment": {
@@ -249,7 +256,7 @@
       "tier": "minor",
       "duration": 75,
       "cooldown": 160,
-      "weights": [3,3,3],
+      "weights": [3,3,3,3],
       "requires": "noise"
     },
     "expedition": {
@@ -257,7 +264,7 @@
       "tier": "minor",
       "duration": 120,
       "cooldown": 170,
-      "weights": [10,6,3],
+      "weights": [10,6,3,4],
       "requires": "scavs"
     },
     "camp": {
@@ -265,7 +272,7 @@
       "tier": "ambient",
       "duration": 100,
       "cooldown": 160,
-      "weights": [8,4,3],
+      "weights": [8,4,3,0],
       "requires": "scavs"
     },
     "salvage": {
@@ -273,7 +280,7 @@
       "tier": "minor",
       "duration": 160,
       "cooldown": 160,
-      "weights": [9,6,4],
+      "weights": [9,6,4,4],
       "requires": "aftermath"
     },
     "investigate": {
@@ -281,7 +288,7 @@
       "tier": "ambient",
       "duration": 80,
       "cooldown": 120,
-      "weights": [6,5,3],
+      "weights": [6,5,3,4],
       "requires": "noise"
     },
     "retreat": {
@@ -289,7 +296,7 @@
       "tier": "minor",
       "duration": 90,
       "cooldown": 160,
-      "weights": [6,5,4],
+      "weights": [6,5,4,3],
       "requires": "hurt_scav"
     },
     "vehicle_search": {
@@ -297,7 +304,7 @@
       "tier": "minor",
       "duration": 90,
       "cooldown": 200,
-      "weights": [4,4,0],
+      "weights": [4,4,0,0],
       "requires": "vehicle"
     },
     "drone": {
@@ -305,7 +312,7 @@
       "tier": "minor",
       "duration": 100,
       "cooldown": 240,
-      "weights": [0,9,8],
+      "weights": [0,9,8,0],
       "requires": "facility"
     },
     "sweep": {
@@ -313,7 +320,7 @@
       "tier": "major",
       "duration": 150,
       "cooldown": 300,
-      "weights": [0,8,9],
+      "weights": [0,8,9,0],
       "requires": "facility"
     },
     "lockdown": {
@@ -321,7 +328,7 @@
       "tier": "major",
       "duration": 70,
       "cooldown": 320,
-      "weights": [0,0,9],
+      "weights": [0,0,9,0],
       "requires": "gate"
     },
     "counter_incursion": {
@@ -329,7 +336,7 @@
       "tier": "major",
       "duration": 110,
       "cooldown": 260,
-      "weights": [0,8,8],
+      "weights": [0,8,8,0],
       "requires": "incursion"
     },
     "maintenance": {
@@ -337,7 +344,7 @@
       "tier": "ambient",
       "duration": 85,
       "cooldown": 240,
-      "weights": [0,4,6],
+      "weights": [0,4,6,0],
       "requires": "facility"
     },
     "malfunction": {
@@ -345,23 +352,25 @@
       "tier": "minor",
       "duration": 65,
       "cooldown": 290,
-      "weights": [0,4,6],
+      "weights": [0,4,6,0],
       "requires": "facility"
     },
     "squall": {
+      "family": "EV-09",
       "category": "weather",
       "tier": "minor",
       "duration": 125,
       "cooldown": 360,
-      "weights": [4,9,8],
+      "weights": [4,9,8,0],
       "requires": ""
     },
     "gale": {
+      "family": "EV-09",
       "category": "weather",
       "tier": "minor",
       "duration": 90,
       "cooldown": 240,
-      "weights": [5,5,8],
+      "weights": [5,5,8,7],
       "requires": ""
     },
     "transmission": {
@@ -369,7 +378,7 @@
       "tier": "ambient",
       "duration": 22,
       "cooldown": 220,
-      "weights": [4,4,7],
+      "weights": [4,4,7,0],
       "requires": ""
     },
     "alarm": {
@@ -377,7 +386,7 @@
       "tier": "minor",
       "duration": 43,
       "cooldown": 210,
-      "weights": [0,5,9],
+      "weights": [0,5,9,0],
       "requires": "facility"
     },
     "machinery": {
@@ -385,15 +394,16 @@
       "tier": "minor",
       "duration": 80,
       "cooldown": 200,
-      "weights": [3,6,6],
+      "weights": [3,6,6,0],
       "requires": "machine"
     },
     "blackout": {
+      "family": "EV-06",
       "category": "ambient",
       "tier": "minor",
       "duration": 90,
       "cooldown": 290,
-      "weights": [0,6,6],
+      "weights": [0,6,6,0],
       "requires": "machine"
     },
     "flare": {
@@ -401,7 +411,7 @@
       "tier": "ambient",
       "duration": 40,
       "cooldown": 210,
-      "weights": [7,4,2],
+      "weights": [7,4,2,0],
       "requires": ""
     },
     "fire": {
@@ -409,8 +419,71 @@
       "tier": "minor",
       "duration": 100,
       "cooldown": 260,
-      "weights": [4,4,2],
+      "weights": [4,4,2,0],
       "requires": "aftermath"
+    },
+    "distress": {
+      "family": "EV-03",
+      "category": "report",
+      "tier": "minor",
+      "duration": 2400,
+      "cooldown": 1200,
+      "weights": [0,8,0,10],
+      "requires": "distress"
+    },
+    "supply_drop": {
+      "family": "EV-05",
+      "category": "report",
+      "tier": "major",
+      "duration": 2400,
+      "cooldown": 1200,
+      "weights": [0,9,0,10],
+      "requires": "supply_drop"
+    },
+    "receiver_fault": {
+      "family": "EV-06",
+      "category": "report",
+      "tier": "minor",
+      "duration": 460,
+      "cooldown": 900,
+      "weights": [3,4,5,6],
+      "requires": "receiver_fault"
+    },
+    "sighting": {
+      "family": "EV-07",
+      "category": "report",
+      "tier": "minor",
+      "duration": 95,
+      "cooldown": 580,
+      "weights": [0,5,5,5],
+      "requires": "sighting"
+    },
+    "survivor_site": {
+      "family": "EV-08",
+      "category": "report",
+      "tier": "ambient",
+      "duration": 2400,
+      "cooldown": 1100,
+      "weights": [0,4,0,5],
+      "requires": "survivor_site"
+    },
+    "signal": {
+      "family": "EV-10",
+      "category": "report",
+      "tier": "ambient",
+      "duration": 1800,
+      "cooldown": 1230,
+      "weights": [6,4,4,4],
+      "requires": "signal"
+    },
+    "logistics": {
+      "family": "EV-11",
+      "category": "report",
+      "tier": "minor",
+      "duration": 45,
+      "cooldown": 700,
+      "weights": [2,3,2,3],
+      "requires": "logistics"
     }
   }
 }

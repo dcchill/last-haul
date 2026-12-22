@@ -248,8 +248,8 @@ func _review() -> void:
 		ScreenFx.apply()
 	if args.has("overcast"):
 		# Review diffuse lighting without introducing another raid weather type.
-		raid.zone._sun.light_energy *= .32
-		raid.zone.basin_sky.set_shader_parameter("storm",1.)
+		raid.zone.atmosphere.cover = 1.
+		raid.zone.light_for_hour(raid.zone.daylight_hour)
 	if args.has("torch"):
 		raid.zone.light_for_hour(23.)
 		for lamp in raid.zone.find_children("*","Light3D",true,false):

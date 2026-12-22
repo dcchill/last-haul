@@ -35,7 +35,6 @@ static func build(model: String, procedural := false, allow_hd := true, scoped :
 
 const MODULE_DIR := "res://assets/weapons/%s/%s"
 const CHECKPOINT_ART := "res://assets/weapons/ar15/checkpoint.glb"
-const M4_ART := "res://assets/weapons/m4/cransh.scn"
 static var _module_meta: Dictionary = {}
 
 ## Loose parts and the M16 retain their existing artwork.
@@ -47,7 +46,42 @@ static func build_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	var model := _unpainted_stack(s, allow_hd)
 	if s.finish != "":
 		preload("res://scripts/gunsmith/paint.gd").apply(model,s.finish)
+	update_condition(model, s)
 	return model
+
+## Only state already carried by the save. Factory builds share the baked icon.
+static func _stage(used: float) -> int:
+	return clampi(floori(snappedf(used, 0.001) * 4.0), 0, 3)
+
+static func _part_stage(part: ItemStack) -> int:
+	var capacity := float(WeaponParts.part_of(part).get("durability", 0.0))
+	return _stage(1.0 - part.durability / capacity) if capacity > 0 else 0
+
+static func condition_key(s: ItemStack) -> String:
+	if s == null:
+		return ""
+	var carbon := _stage(s.fouling) if s.def().has("weapon") else 0
+	var glass := _stage(1.0 - s.optic) if ThermalOptic.fitted(s) else 0
+	var can := _part_stage(s.parts.get("muzzle", s))
+	return "" if not (carbon or glass or can) else "%d%d%d" % [carbon, glass, can]
+
+static func update_condition(model: Node3D, s: ItemStack) -> void:
+	var key := condition_key(s)
+	if not model or key == model.get_meta("finish_condition", ""):
+		return
+	model.set_meta("finish_condition", key)
+	var stages := key if key != "" else "000"
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var holder := mi.get_parent().name
+		var slot := String(mi.get_meta("slot", ""))
+		var stage := 0
+		if holder == &"Optic" or slot == "sensor":
+			stage = int(stages[1])
+		elif s.def().has("part") or holder == &"Part_muzzle" or slot == "muzzle":
+			stage = maxi(int(stages[0]), int(stages[2]))
+		elif holder in [&"Body", &"Action"] and slot in ["", "barrel"]:
+			stage = int(stages[0])
+		EquipmentSurface.condition(mi, stage)
 
 static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 	var w: Dictionary = s.def().get("weapon", {})
@@ -65,15 +99,15 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 			sockets[key] = Transform3D(Basis.IDENTITY,_side_to_weapon(base.markers[key]))
 	root.set_meta("grip_defaults",sockets)
 	var use := [[base, "receiver", Vector3.ZERO, set_name]]
+	var hidden := []
 	var mounts: Dictionary = (base.mounts as Dictionary).duplicate()
 	var layout := WeaponParts.Rails.resolve(s.id,s.parts,s.rail_positions)
-	var m4 := s.id == "rifle_m4_carbine"
-	if m4:
-		# This receiver's rail crests are at Y = 0.037435 in model space.
-		mounts.optic = [0.062, 0.0374, 0.0]
-		root.set_meta("cransh", true)
 	# Modules built into the receiver (the M-77's thermal scope): always fitted, at their mount.
 	var integrated: Dictionary = base.get("integrated", {})
+	for model in base.get("fixed", {}):
+		var fixed := _module(set_name, model)
+		if not fixed.is_empty():
+			use.append([fixed, model, Vector3.ZERO, set_name, "", base.fixed[model]])
 	for model in integrated:
 		# A fitted sensor module is the scope, so the built-in one comes off.
 		if s.parts.has("sensor"):
@@ -85,13 +119,15 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		if slot == "magnifier" or not s.parts.has(slot):
 			continue
 		# Keep the saved rear item, but omit its visual, companion and markers.
-		if slot == "rear" and s.parts.has("optic"):
+		if slot == "rear" and s.parts.has("optic") and not WeaponParts.part_of(s.parts[slot]).get("folded_backup", false):
 			continue
 		var fitted := WeaponParts.part_of(s.parts[slot])
 		var part: String = fitted.model
 		# A part borrowed from another family (AR-15 optics on a Galil) keeps its own model.
 		var family := set_name if set_name == w.platform else String(fitted.platform)
 		var folder := String(fitted.get("set", family))
+		if folder == "ar15" and part == "muzzle_factory" and s.parts.has("barrel") and s.parts.barrel.id == "part_barrel_20":
+			part = "muzzle_factory_long"
 		if _module(folder, part).is_empty():
 			folder = String(fitted.platform)
 		var meta := _module(folder, part)
@@ -106,20 +142,19 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		mounts.merge(meta.mounts, true)
 		var extra: Dictionary = meta.get("companion", {})
 		if not extra.is_empty() and mounts.has(extra.mount):
-			use.append([_module(folder, extra.model), extra.model, _side_to_weapon(mounts[extra.mount]), folder])
-	var hidden := []
+			use.append([_module(folder, extra.model), extra.model, _side_to_weapon(mounts[extra.mount]), folder, "", slot])
+			# The front leaf replaces the fixed post only when its rail exists.
+			if fitted.get("own_front",false) and extra.mount == "front":
+				hidden.append("FrontSight")
 	for u in use:
 		hidden.append_array(u[0].get("hides", []))
 	for fitted in s.parts.values():
 		hidden.append_array(WeaponParts.part_of(fitted).get("hides", []))
+	if w.get("no_irons", false):
+		hidden.append_array(["FrontSight", "RearSight"])
 	if s.parts.has("optic"):
 		hidden.append_array(["FrontSight", "RearSight"])
 		hidden.append_array(base.get("optic_hides", []))
-	# The imported long handguard takes the game's rail-mounted front mesh.
-	if m4 and s.parts.has("handguard") and s.parts.handguard.id == "part_handguard_m4" \
-			and s.parts.has("barrel") and not "FrontSight" in hidden:
-		hidden.append("FrontSight")
-		use.append([_module(set_name, "flip_front"), "flip_front", Vector3(0, 0.0363, -0.431), set_name])
 	var holders := {}
 	for part in ["Body", "Mag", "Action", "Trigger"]:
 		holders[part] = Node3D.new()
@@ -142,17 +177,25 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 			and s.parts.handguard.id == "part_galil_handguard_modern" and s.parts.stock.id == "part_galil_stock_modern"
 	for u in use:
 		var scene: Node
-		if _m4_furniture(u[3], u[1]) or (m4 and u[1] == "receiver"):
+		if _m4_furniture(u[3], u[1]):
 			if not m4_art:
-				m4_art = _scene(M4_ART if m4 else CHECKPOINT_ART).instantiate()
+				m4_art = _scene(CHECKPOINT_ART).instantiate()
 			scene = m4_art
-		elif ace and u[3] == "galil" and u[1] in ["receiver", "barrel_long"]:
+		elif ace and u[3] == "galil" and u[1] in ["receiver", "barrel_long", "grip_factory", "muzzle_factory"]:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + "_ace.glb").instantiate()
 		else:
 			scene = _scene(MODULE_DIR % [u[3], u[1]] + ".glb").instantiate()
 		var slot_key := String(u[5]) if u.size()>5 else ""
 		var turn := _turn(u[0],u[2],slot_key)
 		var at: Vector3 = u[2] + turn.basis * _side_to_weapon(u[0].origin)
+		# Only the rendered shell moves. Preserve animation, hand and effect
+		# markers, including the absolute factory pieces. The ACE barrel ends
+		# earlier than the standard one, even with the same nominal socket.
+		if slot_key == "muzzle" and s.parts.has(slot_key) and not u[0].get("absolute",false):
+			if ace:
+				at.z += 0.0047 if u[0].get("seat","") == "muzzle_base" else 0.0038
+			elif set_name == "fmg9" and s.parts[slot_key].id == "part_flash_hider":
+				at.z += 0.0004
 		var is_optic: bool = String(u[1]).begins_with("scope_") or bool(u[0].get("optic", false)) \
 				or (s.parts.has("optic") and u[1] == WeaponParts.part_of(s.parts.optic).model)
 		if is_optic and not holders.has("Optic"):
@@ -173,13 +216,13 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 				holder.position = at + xf.origin
 			var m := MeshInstance3D.new()
 			m.name = "Mesh"
+			if set_name == "fmg9" and u[1] == "receiver":
+				m.set_meta("finish_region", node_name)
 			if u.size() > 5:
 				m.set_meta("slot",u[5])
 			m.mesh = src.mesh
 			m.transform = Transform3D(xf.basis, at + xf.origin - holder.position)
-			if m4 and u[1] == "carry_handle":
-				_checkpoint_handle(m, node_name)
-			_finish(m, String(u[4]) if u.size() > 4 else "")
+			_finish(m, String(u[4]) if u.size() > 4 else "", u[1])
 			_clear_glass(m, String(u[0].get("see_through", "")))
 			_open_tube(m, u[0].get("open_tube", []))
 			EquipmentSurface.apply(m)
@@ -196,6 +239,8 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 				marks[k] = turn.basis * _side_to_weapon(u[0].markers[k]) + u[2]
 	if m4_art:
 		m4_art.free()
+	if ace and s.parts.has("barrel") and not s.parts.has("muzzle"):
+		marks.Muzzle = Vector3(0, 0, -0.4587)
 	for k in marks:
 		var mk := Marker3D.new()
 		mk.name = k
@@ -285,7 +330,8 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 	# The matching set uses the supplied exterior in the same coordinate frame
 	# as its seven independent modules. Mixed builds retain the modular host.
 	var root: Node3D
-	if set_name == "ak47" and not s.parts.has("muzzle") and ["handguard", "stock", "grip", "mount"].all(
+	if set_name == "ak47" and (not s.parts.has("muzzle") or s.parts.muzzle.id == "part_ak_muzzle_factory") \
+			and ["handguard", "stock", "grip", "mount"].all(
 			func(k): return s.parts.has(k) and s.parts[k].id.begins_with("part_ak_zenit_")):
 		root = Node3D.new()
 		root.name = "Weapon_ak47"
@@ -315,7 +361,11 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 			continue
 		var part := WeaponParts.part_of(s.parts[slot])
 		var folder := String(part.get("set", part.platform))
-		var meta := _module(folder, String(part.model))
+		var model := String(part.model)
+		if host_art == "zenit_ak47" and s.parts[slot].id == "part_ak_muzzle_factory":
+			folder = "attachments"
+			model = "ak47/zenit_muzzle_factory"
+		var meta := _module(folder, model)
 		# A cheek rest or rail cover sits on top of furniture, it does not replace it.
 		if slot in ["handguard", "stock", "grip"]:
 			hidden[slot] = true
@@ -328,7 +378,11 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		if slot == "muzzle" and meta.get("seat", "") != "" and mounts.has(meta.seat):
 			hidden["muzzle"] = true
 		var at := _placed(root,slot,layout,meta,mounts)
-		var node := build_part(folder, String(part.model), part.get("hides", []), s.parts[slot].finish)
+		# The long Vektor shell wraps down at its front edge. Move the
+		# asymmetric grip's visual frame and hand together to clear it.
+		if slot == "under" and s.id == "smg_vektor_m45" and s.parts[slot].id == "part_afg_jrc3":
+			at.z += .012
+		var node := build_part(folder, model, part.get("hides", []), s.parts[slot].finish)
 		if slot == "magazine":
 			# The AK carries its standard magazine in the host scene. Reuse
 			# the animated socket for the replacement in both AK exteriors.
@@ -342,6 +396,13 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 		# Keep the loose preview and the cached mesh shared between both builds.
 		var placement: Dictionary = meta.get("placements", {}).get(host_art, meta)
 		var rotation := _turn(meta,at,slot).basis
+		if s.id == "smg_vektor_m45":
+			if slot == "cover" and s.parts[slot].id == "part_rail_covers":
+				# Short rubber ladder in the rising channel. Keep its rear
+				# edge at the chosen stop and clear the raised front sight.
+				at.y += .0003 + (-at.z - .215) * .07
+				at.z += .0235
+				rotation = Basis(Vector3.RIGHT, .07) * Basis.from_scale(Vector3(1,1,.55))
 		node.transform = Transform3D(rotation, at + rotation * _side_to_weapon(placement.get("origin", [0, 0, 0])))
 		if placement.has("width_scale"):
 			node.scale.x = placement.width_scale
@@ -362,14 +423,74 @@ static func _build_with_add_ons(s: ItemStack, set_name: String, allow_hd: bool) 
 			mk.position = _side_to_weapon(marks[k]) if parent == node else at + rotation * _side_to_weapon(marks[k])
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var group = mi.get_meta("group", "")
+		if group == "hornet_sleeve" and not s.parts.has("handguard"):
+			mi.mesh = _exposed_hornet_sleeve(mi.mesh)
+		elif group == "lodge_body" and not s.parts.has("stock"):
+			mi.mesh = _without_lodge_guard(mi.mesh)
 		if (hidden.has(group) and groups.has(group)) or (s.parts.has("optic") and group == "iron_sight"):
 			mi.get_parent().remove_child(mi)
 			mi.free()
+	if hidden.has("muzzle") and not s.parts.has("muzzle") and mounts.has("muzzle_base"):
+		root.get_node("Muzzle").position = _side_to_weapon(mounts.get("bare_muzzle", mounts.muzzle_base))
 	# Without an optic the gun keeps its own sights (a bead stays a bead).
 	if s.parts.has("optic"):
 		root.set_meta("sight_kind", WeaponParts.sight_kind(s))
 		_add_magnifier(root, s)
 	return root
+
+static var _hornet_sleeve: ArrayMesh
+
+## The Hornet export ends the sleeve inside the solid handguard. With the
+## guard off, shift only the rear rim back into the receiver. Keep the front
+## collar, material, wear masks and fitted weapon's shared mesh untouched.
+static func _exposed_hornet_sleeve(source: ArrayMesh) -> ArrayMesh:
+	if _hornet_sleeve:
+		return _hornet_sleeve
+	var result := ArrayMesh.new()
+	var surfaces: Array = source.get("_surfaces")
+	for i in source.get_surface_count():
+		var arrays := source.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for j in points.size():
+			if points[j].z > -0.395:
+				points[j].z += 0.126
+		arrays[Mesh.ARRAY_VERTEX] = points
+		var lods := _merged_lods([{"info": surfaces[i], "scale": 3.0}], arrays)
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
+		result.surface_set_material(i, source.surface_get_material(i))
+	_hornet_sleeve = result
+	return result
+
+static var _lodge_bodies := {}
+
+## The Model 700 export joins the two stock-mounted guard shells to Body.
+## There is a clear gap in local Y between those shells and the receiver on
+## both sight variants. Omit the shells at every LOD while the stock is off.
+static func _without_lodge_guard(source: ArrayMesh) -> ArrayMesh:
+	if _lodge_bodies.has(source):
+		return _lodge_bodies[source]
+	var result := ArrayMesh.new()
+	var surfaces: Array = source.get("_surfaces")
+	for i in source.get_surface_count():
+		var arrays := source.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var lods := _merged_lods([{"info": surfaces[i], "scale": 1.0}], arrays)
+		arrays[Mesh.ARRAY_INDEX] = _lodge_body_indices(points, arrays[Mesh.ARRAY_INDEX])
+		for error in lods:
+			lods[error] = _lodge_body_indices(points, lods[error])
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
+		result.surface_set_material(i, source.surface_get_material(i))
+	_lodge_bodies[source] = result
+	return result
+
+static func _lodge_body_indices(points: PackedVector3Array, indices: PackedInt32Array) -> PackedInt32Array:
+	var kept := PackedInt32Array()
+	for j in range(0, indices.size(), 3):
+		if points[indices[j]].y >= -0.03385:
+			kept.append(indices[j])
+			kept.append(indices[j + 1])
+			kept.append(indices[j + 2])
+	return kept
 
 ## Preserve the actual part frame even when its meshes are flattened into Body.
 ## Marker metadata is seat-relative. Mesh vertices are relative to the part pivot.
@@ -386,7 +507,7 @@ static func _record_mount(root: Node3D, slot: String, meta: Dictionary, seat: Ve
 
 ## Keep the same paired preview on both modular and single-scene hosts.
 static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
-	if not s.parts.has("magnifier"):
+	if not s.parts.has("magnifier") or not s.parts.has("optic"):
 		return
 	var optic := root.get_node_or_null("Optic") as Node3D
 	var sight := root.get_node_or_null("Sight") as Marker3D
@@ -397,7 +518,7 @@ static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
 	var meta := _module(part["set"], part.model)
 	var extra := build_part(part["set"], part.model, [], item.finish)
 	extra.name = "Part_magnifier"
-	var pair: Array = WeaponParts.Rails.PAIR.get(s.parts.optic.id,[])
+	var pair: Array = WeaponParts.Rails.pairing(s.parts)
 	if pair.is_empty():
 		extra.free()
 		return
@@ -408,9 +529,61 @@ static func _add_magnifier(root: Node3D, s: ItemStack) -> void:
 	extra.set_meta("lens_radius", float(meta.lens_radius))
 	extra.scale = Vector3.ONE * float(pair[1])
 	extra.position = optic.position + Vector3.BACK * float(pair[0])*0.001
-	extra.position.y = sight.position.y - lens.position.y * extra.scale.y
 	root.add_child(extra)
-	sight.position = extra.transform * lens.position + Vector3.BACK * 0.011
+	# Keep the raised hinge on the rail as the optical axis changes.
+	var rail_y := optic.position.y - WeaponParts.Rails.optic_lift(s.parts)
+	if part["set"] == "m249_para":
+		extra.scale = Vector3.ONE * ((sight.position.y - rail_y) / lens.position.y)
+	extra.position.y = sight.position.y - lens.position.y * extra.scale.y
+	if item.id == "part_magnifier_3x" and s.parts.has("riser"):
+		_m249_magnifier_carrier(extra, s, rail_y)
+	# A separate marker preserves the Para's authored sight axis and hinge.
+	# Only the player camera needs to frame its off-centre eyepiece.
+	if meta.markers.has("Sight"):
+		sight.position = extra.transform * _side_to_weapon(meta.markers.Sight)
+		root.set_meta("eyepiece_offset", extra.transform * lens.position - sight.position - Vector3.FORWARD * 0.010)
+	else:
+		sight.position = extra.transform * lens.position + Vector3.BACK * 0.011
+
+static var _m249_carriers := {}
+
+## These two raised optics leave the generic magnifier above the cover.
+## Its sculpted saddle follows the part, leaving loose and factory art alone.
+## The optional folded sight already fills the lower portion of the casting.
+static func _m249_magnifier_carrier(extra: Node3D, s: ItemStack, rail_y: float) -> void:
+	var folded := s.parts.has("rear") and s.id in ["lmg_m249_field", "lmg_m249_para"] and not s.rail_positions.has("optic")
+	var key: String = "folded" if folded else s.parts.optic.id
+	if not _m249_carriers.has(key):
+		var mk := MeshKit.new()
+		mk.push_at(Vector3(0, 0, 0.027), Vector3.ZERO, Vector3.ONE * 0.001)
+		# Narrow crown inside the shoe, with a rolled edge below its side plates.
+		mk.box("steel_dark", Vector3(0, 4.25, 0), Vector3(15.5, 10, 32), 1.1)
+		mk.box("steel_dark", Vector3(0, -0.45, 0), Vector3(33, 2, 35), 0.5)
+		if not folded:
+			# Flare the lower edge onto the sloped cover. The recessed web
+			# and two raised bosses break up the broad faces in inspection.
+			var floor_y := rail_y - 0.0013 - extra.position.y
+			floor_y *= 1000.0
+			var mid := floor_y * 0.5
+			mk.box("steel_dark", Vector3(0, floor_y + 2.8, -3), Vector3(32, 5.6, 42), 1)
+			mk.box("metal_black", Vector3(0, mid, -2), Vector3(22, -floor_y - 3, 33), 2)
+			for sign: float in [-1.0, 1.0]:
+				var z := -2.0 + sign * 10.5
+				mk.box("steel_dark", Vector3(0, mid, z), Vector3(27, -floor_y - 1, 11), 1.25,
+						Vector3(-sign * 10, 0, 0))
+				for side: float in [-1.0, 1.0]:
+					var center := Vector3(13.3 * side, mid, z)
+					var axis := Vector3.RIGHT * side
+					mk.tube("metal_black", center, center + axis * 0.8, 4.2, 4.0, 20)
+					mk.tube("steel_dark", center + axis * 0.7, center + axis * 1.55, 3.2, 2.8, 16)
+					mk.tube("metal_black", center + axis * 1.5, center + axis * 1.6, 1.65, 1.65, 6)
+		mk.pop()
+		_m249_carriers[key] = mk.build()
+	var carrier := MeshInstance3D.new()
+	carrier.name = "Carrier"
+	carrier.mesh = _m249_carriers[key]
+	EquipmentSurface.apply(carrier, true)
+	extra.add_child(carrier)
 
 static func _placed(root: Node3D, slot: String, layout: Dictionary, meta: Dictionary, mounts: Dictionary) -> Vector3:
 	if not layout.seats.has(slot):
@@ -454,26 +627,6 @@ static func _sources(scene: Node, nodes) -> Array:
 			out.append(src)
 	return out
 
-## The shared handle has its own UV layout. Tint its trim maps to match
-## Checkpoint graphite while keeping the stamped detail and worn edges.
-static var _handle_materials := {}
-
-static func _checkpoint_handle(m: MeshInstance3D, node_name: String) -> void:
-	for i in m.mesh.get_surface_count():
-		var source := m.mesh.surface_get_material(i) as StandardMaterial3D
-		var key := [source, node_name]
-		if not _handle_materials.has(key):
-			var mat := source.duplicate() as StandardMaterial3D
-			mat.resource_name = "CheckpointHandle"
-			if node_name == "RearAperture" or source.resource_name == "Polymer":
-				mat.albedo_color = Color("d2dce6")
-			else:
-				mat.albedo_color = Color("717e93")
-			mat.metallic = 0.55
-			mat.normal_scale = 0.65
-			_handle_materials[key] = mat
-		m.set_surface_override_material(i, _handle_materials[key])
-
 const FINISH_PATH := "res://assets/weapons/attachments/shared_materials/%s.tres"
 ## Material names that take a finish; rubber, optics, steel and wood keep their own.
 const COATED := ["Polymer", "Anodized", "Olive", "Tan", "Worn", "Composite"]
@@ -498,13 +651,23 @@ static func _painted(source: StandardMaterial3D, paint: StandardMaterial3D) -> S
 		_painted_materials[key] = coated
 	return _painted_materials[key]
 
-static func _finish(m: MeshInstance3D, finish: String) -> void:
+# Older accessory exports omit the "Attachment" prefix. Restrict paint to
+# the actual housing so their rubber, bare fasteners and contacts stay intact.
+const LEGACY_COATS := {
+	"muzzle/flash_hider": ["Metal", "Polymer"],
+	"muzzle/heavy_muzzle_brake": ["Attachment | Steel"],
+	"smg/skeleton_folding_stock": ["Metal", "Polymer"],
+}
+
+static func _finish(m: MeshInstance3D, finish: String, part: String) -> void:
 	if finish == "" or not ResourceLoader.exists(FINISH_PATH % finish):
 		return
 	var mat := load(FINISH_PATH % finish) as StandardMaterial3D
 	for surface in m.mesh.get_surface_count():
 		var source := m.mesh.surface_get_material(surface)
-		if source is StandardMaterial3D and source.resource_name.begins_with("Attachment") and COATED.any(func(k): return source.resource_name.ends_with(k)):
+		if not source is StandardMaterial3D:
+			continue
+		if source.resource_name in LEGACY_COATS.get(part, []) or (source.resource_name.begins_with("Attachment") and COATED.any(func(k): return source.resource_name.ends_with(k))):
 			m.set_surface_override_material(surface, _painted(source, mat))
 
 static var _scenes := {}
@@ -614,7 +777,7 @@ static func build_part(set_name: String, part: String, hides := [], finish := ""
 		var m := MeshInstance3D.new()
 		m.mesh = src.mesh
 		m.transform = _relative_xf(src, scene)
-		_finish(m, finish)
+		_finish(m, finish, part)
 		_clear_glass(m, String(meta.get("see_through", "")))
 		_open_tube(m, meta.get("open_tube", []))
 		root.add_child(m)
@@ -779,6 +942,10 @@ static func _from_asset(root: Node3D, model: String, dir := ASSET_DIR, scoped :=
 						m.name = "Mesh"
 					if group_of.has(node_name):
 						m.set_meta("group", group_of[node_name])
+					elif model == "smg" and node_name == "Barrel":
+						m.set_meta("group", "hornet_sleeve")
+					elif model == "rem700" and node_name == "Body":
+						m.set_meta("group", "lodge_body")
 					elif node_name in ["FrontSight", "RearSight"]:
 						m.set_meta("group", "iron_sight")
 					m.mesh = (mi as MeshInstance3D).mesh

@@ -4,6 +4,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, unshad
 // A small group of leeward dust trails. Fade against the true ground depth
 // so the base can pass over a rock face or through a fold in the gravel.
 uniform sampler2D depth_buffer : hint_depth_texture, repeat_disable, filter_nearest;
+global uniform float lh_sky_time;
 uniform float opacity = .28;
 uniform vec3 sunlight : source_color = vec3(.76,.58,.43);
 varying float phase;
@@ -23,7 +24,7 @@ float dust(vec2 uv) {
 }
 
 void vertex() {
-	phase=fract(TIME*.045+INSTANCE_CUSTOM.r);
+	phase=fract(lh_sky_time*.057+INSTANCE_CUSTOM.r);
 	float swell=sin(phase*PI);
 	vec3 origin=MODEL_MATRIX[3].xyz+vec3(1.,.114,-.262)*(phase-.27)*33.;
 	float d=distance(CAMERA_POSITION_WORLD,origin);

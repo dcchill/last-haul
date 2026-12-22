@@ -1,5 +1,7 @@
 extends SubViewportContainer
 const Studio := preload("res://scripts/art/item_studio.gd")
+var _lighting: WorldEnvironment
+var _backdrop: TextureRect
 var _variant := ""
 ## Static between drag events. Models use the same builder as loose items.
 var vp := SubViewport.new()
@@ -23,13 +25,12 @@ func _ready() -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.position.z = 3
 	vp.add_child(camera)
-	Studio.light(vp)
 	visibility_changed.connect(_refresh)
 	resized.connect(_frame)
 	_refresh()
 
 func inspect(stack: ItemStack) -> void:
-	var variant := stack.finish + WeaponParts.signature(stack) if stack else ""
+	var variant := ItemIcons.preview_key(stack) if stack else ""
 	if stack == item and variant == _variant:
 		return
 	_variant = variant
@@ -41,6 +42,7 @@ func inspect(stack: ItemStack) -> void:
 	if stack:
 		# Loose guns lie flat on the ground. Here they stand in profile, muzzle to the right.
 		var gun := stack.def().has("weapon")
+		_set_lighting(gun or stack.def().has("part"))
 		var model := WeaponModels.build_stack(stack) if gun else ItemModels.build_stack(stack)
 		if gun:
 			model.rotation.y = -PI * 0.5
@@ -52,12 +54,24 @@ func inspect(stack: ItemStack) -> void:
 		pivot.rotation = Studio.pose(stack,_bounds)
 	_frame()
 
+func _set_lighting(equipment: bool) -> void:
+	if _lighting and equipment == (_backdrop != null):
+		return
+	if _lighting:
+		_lighting.free()
+	_lighting = Studio.light(vp, equipment)
+	if equipment:
+		_backdrop = Studio.backdrop(self)
+	elif _backdrop:
+		_backdrop.free()
+		_backdrop = null
+
 ## Camera height that holds the item as it is turned now, in this wide or narrow pane.
 func _needed() -> float:
 	var b := pivot.basis
 	var w := absf(b.x.x) * _bounds.x + absf(b.y.x) * _bounds.y + absf(b.z.x) * _bounds.z
 	var h := absf(b.x.y) * _bounds.x + absf(b.y.y) * _bounds.y + absf(b.z.y) * _bounds.z
-	return maxf(0.005, maxf(h, w * size.y / maxf(1.0, size.x)) * 1.09)
+	return Studio.fit(w, h, size)
 
 func _frame() -> void:
 	_fit = _needed()

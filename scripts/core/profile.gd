@@ -5,7 +5,10 @@ extends Node
 
 signal changed
 
-const SAVE_VERSION := 11
+const SAVE_VERSION := 12
+const Career := preload("res://scripts/campaign/career.gd")
+const ServiceRecord := preload("res://scripts/inventory/service_record.gd")
+var career := Career.fresh()
 const FieldStore := preload("res://scripts/field_os/store.gd")
 var tablet := FieldStore.restore()
 const DEFAULT_PATH := "user://last_haul_profile.json"
@@ -86,6 +89,7 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 func new_profile() -> void:
+	career = Career.fresh()
 	decay = {}
 	tablet = FieldStore.restore()
 	currency = 1800
@@ -134,6 +138,8 @@ func new_profile() -> void:
 	stash.add_auto(ItemStack.create("med_bandage", 2))
 	stash.add_auto(ItemStack.create("shotgun_farmhand"))
 	stash.add_auto(ItemStack.create("ammo_12buck", 16))
+	for gear in loadout.all_stacks_flat() + stash.stacks():
+		ServiceRecord.received(gear,"issue")
 	changed.emit()
 
 func _loaded(weapon_id: String, ammo_id: String) -> ItemStack:
@@ -166,9 +172,14 @@ func add_discovery(id: String) -> bool:
 
 # ---------------------------------------------------------------- raid lifecycle
 
-func begin_raid() -> int:
+func begin_raid(zone := "") -> int:
+	var before := {} if coop_pending else to_dict()
 	raid_counter += 1
+	career.away = zone
+	career.ticket = "" if coop_pending else Coop.random_id()
 	raid_in_progress = true
+	for stack: ItemStack in loadout.all_stacks_flat():
+		stack.mark_brought_in()
 	if not coop_pending or Coop.authority():
 		VehicleGarage.deploy(self)
 		aircraft_notice = AircraftHangar.deploy(self)
@@ -177,8 +188,10 @@ func begin_raid() -> int:
 		deployed_aircraft = ""
 	stats.raids = int(stats.get("raids", 0)) + 1
 	character.begin_raid()
-	save()
 	_raid_save = to_dict()
+	if not _write(_raid_save):
+		from_dict(before)
+		return -1
 	return raid_counter
 
 ## Writes what has been learned so far into the save made when this raid began. Nothing else
@@ -208,6 +221,12 @@ func checkpoint_market() -> bool:
 ## Loss rule (prototype): death/MIA forfeits everything equipped and carried;
 ## the stash and currency are never at risk.
 func apply_raid_result(result: Dictionary) -> void:
+	# Per-owner admission serials are independent of the squad host's raid_no.
+	if result.has("admission") and (not raid_in_progress or result.admission!=raid_counter or raid_counter<=career.last):
+		return
+	var admitted := raid_in_progress
+	if admitted and not coop_pending:
+		result["admission"] = raid_counter
 	# Interrupted raid cargo follows the normal MIA loss rule. Refund uncompleted escrow.
 	if decay.has("pickup"):
 		var pending: Dictionary = decay.pickup
@@ -226,6 +245,8 @@ func apply_raid_result(result: Dictionary) -> void:
 	FieldStore.settle(tablet, outcome == "extracted")
 	VehicleGarage.settle(self, result)
 	AircraftHangar.settle(self, result)
+	if admitted:
+		Career.settle(self,result,not coop_pending or Coop.authority())
 	var lost: Array = []
 	if outcome == "extracted":
 		stats.extracts = int(stats.get("extracts", 0)) + 1
@@ -234,6 +255,8 @@ func apply_raid_result(result: Dictionary) -> void:
 		stats.best_haul = max(int(stats.get("best_haul", 0)), v)
 		if result.get("conditions", {}).get("zone") == "badlands":
 			preload("res://scripts/world/badlands/dispatch.gd").file_returns(self)
+		if admitted:
+			ServiceRecord.extracted(loadout,result)
 		# Everything carried out is now verified salvage.
 		for s in loadout.all_stacks_flat():
 			s.found_in_raid = false
@@ -263,7 +286,13 @@ func apply_raid_result(result: Dictionary) -> void:
 		Reliability.settle_between_raids(s)
 	result["lost"] = lost
 	last_result = result
-	save()
+	if admitted and not coop_pending:
+		# A crash between flush and rename leaves one complete candidate.
+		# Only this exact admission can promote it during the next load.
+		if not _write_image(to_dict(),".return"):
+			result.save_pending = true
+	else:
+		save()
 	changed.emit()
 
 ## Free settlement rest: brings health up to a floor without cost.
@@ -322,6 +351,8 @@ func mutate(op: String,id: String,expected: String) -> String:
 		return why
 	if op=="learn" and expected=="0":
 		character.award("establish", {"source":id})
+	if op=="analyze":
+		career.milestones.get_or_add(id+" study",raid_counter)
 	if not save():
 		from_dict(before)
 		return "Storage unavailable. Procedure cancelled."
@@ -351,6 +382,7 @@ func equipped_adaptations() -> Array:
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
+		"career": career.duplicate(true),
 		"tablet": tablet.duplicate(true),
 		"decay": decay.duplicate(true),
 		"currency": currency,
@@ -438,6 +470,7 @@ func from_dict(d: Dictionary) -> void:
 		flags["retired_refund"] = retired
 	stats = d.get("stats", stats)
 	raid_counter = int(d.get("raid_counter", 0))
+	career = Career.restore(d.get("career"), raid_counter)
 	raid_in_progress = bool(d.get("raid_in_progress", false))
 	gunsmith = d.gunsmith.duplicate(true) if d.get("gunsmith") is Dictionary else {}
 	# v6 added the bunker. Older saves simply start with an empty one.
@@ -472,18 +505,25 @@ func from_dict(d: Dictionary) -> void:
 	if version < 5:
 		SaveMigration.assign_identity(character, d)
 		flags["assigned_identity"] = true
-	if version < 11:
-		# Only owned stacks. Never refund a preset, shop listing, or a
-		# carried weapon forfeited by an unfinished raid.
-		var roots := stash.stacks()
-		for container in bunker.containers.values():
-			roots.append_array(container.stacks())
-		if not raid_in_progress:
-			roots.append_array(loadout.all_stacks_flat())
-		var returns := SaveMigration.reseat_attachments(roots)
-		if not returns.is_empty():
-			flags["rail_returns"] = returns
-			_retry_rail_returns()
+	# Check owned builds on every restore. Catalog and supplied models can
+	# change without a save schema bump. Do not refund shop stock or presets.
+	var roots := stash.stacks()
+	for container in bunker.containers.values():
+		roots.append_array(container.stacks())
+	for sockets in bunker.displays.values():
+		roots.append_array(sockets.values())
+	if not raid_in_progress:
+		roots.append_array(loadout.all_stacks_flat())
+	var returns := SaveMigration.reseat_attachments(roots)
+	if not returns.is_empty():
+		flags.get_or_add("rail_returns",[]).append_array(returns)
+		flags["attachment_returns_notice"] = int(flags.get("attachment_returns_notice",0)) + returns.size()
+	var missing := SaveMigration.missing_loose_attachments(d,bunker.containers)
+	if not missing.is_empty():
+		flags.get_or_add("rail_returns",[]).append_array(missing)
+		flags["attachment_missing_notice"] = true
+	if flags.has("rail_returns"):
+		_retry_rail_returns()
 	if raid_in_progress:
 		# The previous session ended inside a raid. Resolve it as missing in action.
 		recovered_mia = true
@@ -496,6 +536,9 @@ func _retry_rail_returns() -> void:
 		return
 	var waiting := []
 	for record in flags.rail_returns:
+		if not record is Dictionary or not record.get("id") is String or not ItemDB.get_def(ItemStack.REPLACED_PARTS.get(record.id,record.id)).has("part"):
+			waiting.append(record)
+			continue
 		var part := ItemStack.from_dict(record)
 		if not part or not stash.add_auto(part):
 			waiting.append(record)
@@ -512,11 +555,11 @@ func _write(data: Dictionary) -> bool:
 		return true # The owner journal publishes the final image once.
 	return _write_image(data)
 
-func _write_image(data: Dictionary) -> bool:
+func _write_image(data: Dictionary, suffix := ".tmp") -> bool:
 	if not claim_save():
 		return false
 	var text := JSON.stringify(data, "  ")
-	var tmp := save_path + ".tmp"
+	var tmp := save_path + suffix
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_error("Profile: cannot write %s" % tmp)
@@ -551,11 +594,32 @@ func load_save() -> bool:
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(save_path), ProjectSettings.globalize_path(save_path + ".corrupt"))
 		return false
 	var version := int(parsed.get("version", 1))
+	if version>SAVE_VERSION or (parsed.get("career") is Dictionary and parsed.career.get("schema",1)!=1):
+		push_error("Profile requires a different save version. Original left untouched.")
+		return false
+	if version==SAVE_VERSION and parsed.get("raid_in_progress")==true and parsed.get("career") is Dictionary:
+		var path := save_path+".return"
+		var ticket = parsed.career.get("ticket","")
+		if ticket is String and ticket!="" and FileAccess.file_exists(path):
+			var candidate = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if _matching_return(parsed,candidate):
+				var dir := DirAccess.open(save_path.get_base_dir())
+				if not dir or dir.rename(path.get_file(),save_path.get_file())!=OK:
+					return false
+				parsed = candidate
 	if version < SAVE_VERSION:
 		_backup_old_save(version)
 	from_dict(parsed)
 	changed.emit()
 	return true
+
+func _matching_return(original: Dictionary, candidate: Variant) -> bool:
+	if not candidate is Dictionary or not candidate.has_all(original.keys()):
+		return false
+	if candidate.version!=SAVE_VERSION or candidate.raid_in_progress!=false or candidate.raid_counter!=original.raid_counter:
+		return false
+	var record = candidate.get("career")
+	return record is Dictionary and record.get("schema")==1 and record.get("ticket")==original.career.ticket and record.get("last")==original.raid_counter and record.get("journal") is Array and not record.journal.is_empty() and record.journal[0] is Dictionary and record.journal[0].get("raid")==original.raid_counter
 
 ## Keeps the file as it was before an upgrade. Never replaces an earlier backup.
 func _backup_old_save(version: int) -> void:

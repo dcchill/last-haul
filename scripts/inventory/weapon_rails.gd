@@ -2,9 +2,7 @@ extends RefCounted
 ## Discrete seats in the imported weapon's side frame, in millimetres.
 ## [rear edge, front edge, height, preferred centre, optional side distance].
 ## Positive side distance exposes both faces. Zero is a lower accessory socket.
-## The model ID alone cannot distinguish the two AR receivers.
 const BASE := {
-	"rifle_m4_carbine":{"optic":[-59,162,37.4,62]},
 	"rifle_m16_service":{"optic":[-64,146,38,62]},
 	"rifle_mcx":{"optic":[-81,298,43.9,68],"under":[139,301,-26,219],"side":[179,301,0,235,24],"cover":[170,298,43.9,226]},
 	"rifle_slr":{"optic":[-64,145,29.8,65],"under":[143,326,-27,230],"side":[279,346,0,312,26],"cover":[164,269,35,216]},
@@ -21,8 +19,8 @@ const BASE := {
 	"smg_fmg9":{"optic":[-65,162,42,59]},
 	"shotgun_farmhand":{"optic":[-28,146,23,40]},
 	"pistol_p9":{"side":[51,99,-25.4,75,0]},
-	"lmg_m249_field":{"under":[159,269,-91,220]},
-	"lmg_m249_para":{"under":[155,268,-88,214]},
+	"lmg_m249_field":{"optic":[-135,103,25,3],"under":[159,269,-91,220]},
+	"lmg_m249_para":{"optic":[-135,103,33,3],"under":[155,268,-88,214]},
 }
 const FURNITURE := {
 	"part_ak_side_mount":{"optic":[-46,61,72,0]},
@@ -47,7 +45,8 @@ const FURNITURE := {
 ## the housing for clearance above an adjacent top rail. Unlisted catalog
 ## parts (including dedicated bipods, hinged optics and trim) use fixed seats.
 const CONTACT := {
-	"part_holo_compact":[-52,30,53], "part_vzor4":[-20,35,38],
+	"part_holo_compact":[-52,30,53], "part_vzor4":[-35,20,39],
+	"part_m249_optic":[-7,58,76], "part_m249_para_optic":[-8,57,75],
 	"part_red_dot_micro":[-40,13,40], "part_reflex_open":[-25,25,25],
 	"part_scope_6x":[-19,81,170], "part_scope_1_4x":[-37,37,56],
 	"part_prism_3x":[-5,60,106], "part_combat_4x":[-72,12,72],
@@ -60,9 +59,9 @@ const CONTACT := {
 	"part_grip_folding":[-23,23], "part_bipod":[-28,28],
 	"part_afg_futuristic":[-61,61], "part_afg_gwh":[-22,54],
 	"part_afg_hera":[-76,86], "part_afg_jrc3":[-67,67], "part_afg_keymod":[-42,65],
-	"part_vfg_minimal":[-23,23], "part_vfg_freeman":[-29,20],
+	"part_vfg_minimal":[-23,23], "part_vfg_freeman":[-20,29],
 	"part_vfg_heretic":[-23,23], "part_vfg_ridged":[-23,22],
-	"part_vfg_rvg":[-24,24], "part_vfg_bcm":[-28,26],
+	"part_vfg_rvg":[-24,24], "part_vfg_bcm":[-26,28],
 	"part_slr_angled":[-57,58], "part_rail_covers":[-52,52],
 	"part_laser_sight":[-30,30], "part_weapon_light":[-18,18],
 	"part_light_improvised":[-40,16], "part_light_high":[-40,16],
@@ -70,6 +69,7 @@ const CONTACT := {
 }
 ## Distance between pivots and scale to align the paired lens to each dot.
 const PAIR := {
+	"part_m249_optic":[85,1.0], "part_m249_para_optic":[85,1.0],
 	"part_holo_compact":[105,1.166], "part_reflex_open":[60,0.76],
 	"part_red_dot_micro":[77,0.79], "part_vzor4":[71,0.70],
 }
@@ -81,6 +81,19 @@ const OUTWARD := {
 }
 const STEP := 10
 const SLOTS := ["optic","cover","under","side"]
+
+static func optic_lift(parts: Dictionary) -> float:
+	if parts.has("riser"):
+		return 0.027
+	# The Field housing has a recessed foot relative to the PARA.
+	return -0.002 if parts.optic.id == "part_m249_optic" else 0.0
+
+## The low holo leaves the back of the rail free for the hinge.
+static func pairing(parts: Dictionary) -> Array:
+	var id: String = parts.optic.id
+	if id in ["part_m249_optic", "part_m249_para_optic"] and not parts.has("riser"):
+		return [55, 1.0] if parts.magnifier.id == "part_magnifier_3x" else [48, 1.0]
+	return PAIR.get(id, [])
 
 static func rail(id: String, parts: Dictionary, slot: String) -> Array:
 	for key in ["mount","handguard","stock"]:
@@ -103,6 +116,8 @@ static func options(id: String, parts: Dictionary, slot: String) -> Array:
 		return []
 	var key: String = parts[slot].id
 	var foot: Array = CONTACT[key]
+	if slot == "optic" and parts.has("riser"):
+		foot = [-51,46,83]
 	var low: float = r[0]-foot[0]
 	var high: float = r[1]-foot[1]
 	if slot == "optic":
@@ -110,8 +125,13 @@ static func options(id: String, parts: Dictionary, slot: String) -> Array:
 		if parts.has("magnifier"):
 			if not dot:
 				return []
-			var pair: Array = PAIR[key]
-			low = maxf(low,r[0]+pair[0]+44*pair[1])
+			var pair := pairing(parts)
+			# The raised hinge has a forward shoe. Only the generic
+			# magnifier extends its rail contact behind the pivot.
+			var rear: float = pair[0]
+			if parts.magnifier.id == "part_magnifier_3x":
+				rear += 44 * pair[1]
+			low = maxf(low, r[0] + rear)
 			# Favour a centred pair when room at the rear is limited.
 			dot = false
 		var centre := clampf(r[3],low,maxf(low,high))
@@ -202,6 +222,10 @@ static func resolve(id: String, parts: Dictionary, positions: Dictionary) -> Dic
 		seats[slot] = chosen
 		if chosen.key[1]!=0 or chosen.key[0]=="right":
 			saved[slot] = chosen.key
+	if seats.has("optic"):
+		if parts.has("riser"):
+			seats.riser = seats.optic.duplicate()
+		seats.optic.seat += Vector3.UP * optic_lift(parts)
 	return {"seats":seats,"positions":saved,"missing":missing}
 
 static func well_formed(data) -> bool:
@@ -227,7 +251,7 @@ static func valid(id: String, parts: Dictionary, data) -> bool:
 	return true
 
 static func move(s: ItemStack, slot: String, target: Array, expected: String) -> String:
-	if not well_formed({slot:target}) or WeaponParts.signature(s)!=expected:
+	if not well_formed({slot:target}) or WeaponParts.signature(s)!=expected or WeaponParts.validate_build(s)!="":
 		return "The weapon changed"
 	var row := nearest(choices(s,slot),target)
 	if row.is_empty() or row.key!=target:

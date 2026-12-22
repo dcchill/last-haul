@@ -3,6 +3,28 @@ const Spawner := preload("res://scripts/aircraft/aircraft_spawner.gd")
 const Jet := preload("res://scripts/events/jet.gd")
 var host: Node
 
+# Nearby inserts promote both passengers on the landing tick. Keep their
+# possible packed scenes in the loader cache only for the approach. The
+# simulation still chooses kit and creates the actors at touchdown.
+const CREW_MODELS := &"approach_crew_models"
+
+static func _warm_crew(a: Aircraft) -> void:
+	var tree := a.get_tree()
+	a.set_meta(CREW_MODELS,[])
+	for look: String in Redline.LOOKS:
+		var path := ScavModel.PATH % look
+		if not ResourceLoader.exists(path) or ResourceLoader.load_threaded_request(path,"PackedScene")!=OK:
+			continue
+		# One request at a time. Always drain it, even after a cancellation
+		# or map change. No retained references to the event or director.
+		while ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await tree.process_frame
+		var scene := ResourceLoader.load_threaded_get(path) as PackedScene
+		if not is_instance_valid(a) or a.is_queued_for_deletion() or not a.has_meta(CREW_MODELS):
+			return
+		if scene:
+			a.get_meta(CREW_MODELS).append(scene)
+
 func begin(e: Dictionary,site: Dictionary) -> bool:
 	var raid: Raid = host.raid
 	var bounds := raid.zone.bounds
@@ -13,7 +35,7 @@ func begin(e: Dictionary,site: Dictionary) -> bool:
 		e.lands = e.id in host.Inserts or e.id in ["medevac","forced_landing"]
 		if e.lands:
 			e.lz = landing(site.p)
-			if not e.lz.is_finite():
+			if not e.lz.is_finite() or (e.id=="forced_landing" and not host.safe_impact(e.lz)):
 				return false
 		else:
 			e.lz = site.p
@@ -147,6 +169,12 @@ func update(e: Dictionary,dt: float) -> void:
 					var hit := raid.get_world_3d().direct_space_state.intersect_ray(query)
 					if not hit.is_empty():
 						p.y = hit.position.y
+					if e.id=="mayday" and (hit.is_empty() or WaterBody.submersion(raid.get_tree(),p)>.05):
+						host.finish(e,"aborted")
+						return
+				if e.id=="mayday" and not host.safe_impact(p):
+					host.finish(e,"aborted")
+					return
 				jet.crash(p)
 				e.nodes.erase(jet)
 				host.fx.impact(p,true)
@@ -182,18 +210,30 @@ func rotor(e: Dictionary,dt: float) -> void:
 	var raid: Raid = host.raid
 	var t: float = e.age
 	if a.wrecked:
+		a.remove_meta(CREW_MODELS)
 		host.trace(a.global_position,"wreck")
 		e.nodes.erase(a)
 		host.finish(e,"crashed")
 		return
-	if e.failure and t>=14:
+	var safe_touch := Vector3.INF
+	if e.failure and t>=(20.5 if e.id=="forced_landing" else 14.0):
 		e.failure = false
-		a._take(a.state.max_health()*.72,"failure")
+		# Weather can damage the aircraft only over a clear response area.
+		# Damage inflicted by actual combat still follows the emergency path.
+		var below := a.global_position-Vector3.UP*a.flight.agl
+		safe_touch = landing(e.lz if e.id=="forced_landing" else below)
+		if safe_touch.is_finite() and host.safe_impact(safe_touch):
+			a._take(a.state.max_health()*.72,"failure")
+		elif e.id=="forced_landing":
+			e.result = "aborted"
+			e.wave_off = a.global_position
+			e.wave_at = t
 	if a.doomed or a.state.health_frac()<.39 or a.state.engine_failed or a.state.fuel_l<=0 or a.flight.icing>.9:
 		if not e.has("emergency"):
+			a.remove_meta(CREW_MODELS)
 			e.emergency = t
 			e.origin = a.global_position
-			e.touch = landing(a.global_position-Vector3.UP*a.flight.agl)
+			e.touch = safe_touch if safe_touch.is_finite() else landing(a.global_position-Vector3.UP*a.flight.agl)
 			if not e.touch.is_finite():
 				e.touch = e.origin-Vector3.UP*a.flight.agl
 				a.doomed = true
@@ -216,10 +256,19 @@ func rotor(e: Dictionary,dt: float) -> void:
 				a.freeze = false
 			host.finish(e,"down")
 		return
+	if e.id in host.Inserts and t<24 and not a.has_meta(CREW_MODELS) and raid.field_distance(e.lz)<150:
+		_warm_crew(a)
 	var p: Vector3 = e.lz
 	var hold := 27.0 if e.id=="medevac" else (9.0 if e.lands else 23.0)
 	var elapsed := t-29-hold
-	if t<29:
+	if e.has("wave_off"):
+		var climb: float = t-e.wave_at
+		e.phase = "departing"
+		p = e.wave_off + Vector3.UP*minf(climb*6.5,120) + e.dir*climb*35
+		if (climb>28 and host.ops.hidden(p)) or climb>48:
+			host.finish(e,"aborted")
+			return
+	elif t<29:
 		var approach := clampf(t/23,0,1)
 		p -= e.dir*620.0*pow(1-approach,1.5)
 		p.y += lerpf(128,0 if e.lands else 45,smoothstep(9,29,t))
@@ -237,6 +286,7 @@ func rotor(e: Dictionary,dt: float) -> void:
 				host.resources.personnel += e.reserved
 				e.reserved = 0
 				e.members = host.ops.deploy(p,host.locations[e.site],"lift_%d"%e.serial,true,a.global_basis.x)
+				a.remove_meta(CREW_MODELS)
 				if e.members.is_empty():
 					e.result = "landing obstructed"
 				else:

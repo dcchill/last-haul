@@ -108,10 +108,9 @@ func _frames(id: String, dir: String) -> void:
 		for hour: float in [9.7,18.28,23.]:
 			if hour != 9.7 and (not args.has("lighting") or not focus):
 				continue
-			zone.light_for_hour(hour)
 			if bend and args.has("overcast"):
-				zone._sun.light_energy *= .32
-				zone.basin_sky.set_shader_parameter("storm",1.)
+				zone.atmosphere.cover = 1.
+			zone.light_for_hour(hour)
 			for angle: String in views:
 				if hour != 9.7 and angle not in ["approach","clapboard","inside"]:
 					continue

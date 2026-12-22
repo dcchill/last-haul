@@ -361,7 +361,7 @@ func _draw_hud() -> void:
 		if w.thermal.stack != null:
 			zoom_text = w.thermal.status_text(w.scope_magnification())
 			zoom_col = UITheme.WARN if w.thermal.status_warn() else UITheme.DIM
-		_txt(Vector2(0, c.y + 78), zoom_text, 13, zoom_col, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		_txt(Vector2(0, w.scope_label_y(vs.y)), zoom_text, 13, zoom_col, HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	# Infection: advanced-stage peripheral pulse; critical adds a heartbeat-synced throb
 	var stage := Infection.stage_index(inf)
 	var critical := Infection.is_critical(inf)

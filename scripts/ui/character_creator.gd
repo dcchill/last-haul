@@ -18,6 +18,7 @@ const INNER_W := 630.0
 
 var look := SurvivorLook.default_look()
 var background := "office_worker"
+var command := "East"
 var traits: Array = []
 var trait_params: Dictionary = {}
 var step := 0
@@ -288,6 +289,7 @@ func begin_game() -> void:
 		_refresh("Save unavailable. Close other sessions and check your backups.")
 		return
 	Profile.new_profile()
+	Profile.career.command = command
 	Profile.look = SurvivorLook.sanitize(look)
 	Profile.character.apply_identity(background, traits, trait_params)
 	Profile.character.apply_start_state(Profile.infection, Profile.injuries)
@@ -343,6 +345,10 @@ func _option(grid: GridContainer, id: String, text: String, cb: Callable, hover 
 
 func _page_look() -> void:
 	_heading("Act I    /    New Recruit    ·    JCC    ·    Autumn 2036")
+	var postings := _grid()
+	for side in ["East","West"]:
+		_option(postings,"jcc:"+side,"East   /   Rowan" if side=="East" else "West   /   Harlow",_post.bind(side))
+	_page.add_child(UITheme.wrapped("Your command gives more weight to your reports. Your posting stays on file.",UITheme.DIM,INNER_W))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_page.add_child(row)
@@ -379,6 +385,10 @@ func _page_look() -> void:
 			var style := b.get_theme_stylebox(state).duplicate() as StyleBox
 			style.content_margin_top = 224
 			b.add_theme_stylebox_override(state, style)
+
+func _post(side: String) -> void:
+	command = side
+	_refresh()
 
 func _turn(angle: float) -> void:
 	_spin = false
@@ -419,6 +429,7 @@ func _page_skills() -> void:
 	CharacterProfileUI.skills(_page, draft().skills, INNER_W)
 
 func _page_summary() -> void:
+	_heading("JCC   /   "+command+"ern Command")
 	var c := draft()
 	CharacterProfileUI.fill(_page, c, INNER_W)
 	CharacterProfileUI.skills(_page, c.skills, INNER_W, true)
@@ -430,7 +441,7 @@ func _refresh(problem := "") -> void:
 		(_tabs[i] as Button).set_pressed_no_signal(i == step)
 	for id: String in _buttons:
 		var b: Button = _buttons[id]
-		var on: bool = id in traits or id == "bg:" + background
+		var on: bool = id in traits or id == "bg:" + background or id=="jcc:"+command
 		b.set_pressed_no_signal(on)
 		if TraitDB.has(id):
 			var open: bool = on or TraitManager.blocker(traits, id, background) == ""

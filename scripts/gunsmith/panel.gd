@@ -10,6 +10,7 @@ var guns := []
 var references := []
 var gun: ItemStack
 var d := {}
+var invalid_draft := false
 var undo := []
 var redo := []
 var slot := ""
@@ -28,9 +29,9 @@ var status := UITheme.label("",14,UITheme.WARN)
 var price := UITheme.label("",17,UITheme.ACCENT)
 var picker := OptionButton.new()
 var category := OptionButton.new()
+var remove_button: Button
 var action := UITheme.button("Review order",_review)
 var stars := false
-var only_fit := false
 var review := false
 var relay_ticket := ""
 var trial: ItemStack
@@ -48,6 +49,7 @@ func setup(p: BuildPiece, close: Callable) -> void:
 	cap = order.rules()
 	book = Profile.gunsmith
 	book.merge({"presets":[],"lists":[],"favorites":[],"drafts":{},"budget":0,"physical":false})
+	Order.migrate_book(book)
 
 func _row(parent) -> HBoxContainer:
 	var h := HBoxContainer.new()
@@ -182,9 +184,9 @@ func _select(i: int) -> void:
 	undo.clear()
 	redo.clear()
 	comparison = null
-	d = book.drafts.get(gun.id,Order.design(gun)).duplicate(true)
-	if not Order.valid(d):
-		d = Order.design(gun)
+	var draft = book.drafts.get(gun.id,Order.design(gun))
+	invalid_draft = not draft is Dictionary or draft.get("id") != gun.id or not Order.preview_design(draft)
+	d = Order.design(gun) if invalid_draft else draft.duplicate(true)
 	slot = ""
 	batch.max_value = guns.filter(func(g): return g.id == gun.id).size()
 	batch.value = 1
@@ -252,13 +254,10 @@ func _tab(t: String) -> void:
 		if not category.item_selected.is_connected(_slot):
 			category.item_selected.connect(_slot)
 		var row := _row(tools)
-		_button(row,"Remove",_remove)
+		remove_button = _button(row,"Remove",_remove)
 		var fav := _button(row,"Favorites",_stars)
 		fav.toggle_mode = true
 		fav.set_pressed_no_signal(stars)
-		var fits := _button(row,"Fits",_filter_fit)
-		fits.toggle_mode = true
-		fits.set_pressed_no_signal(only_fit)
 	elif tab in ["Presets","Lists"]:
 		library = "lists" if tab == "Lists" else "presets"
 		selected = -1
@@ -285,10 +284,6 @@ func _slot(i: int) -> void:
 	slot = category.get_item_metadata(i)
 	_refresh()
 
-func _filter_fit() -> void:
-	only_fit = not only_fit
-	_browse()
-
 func _stars() -> void:
 	stars = not stars
 	_browse()
@@ -310,11 +305,15 @@ func _set_positions(next: Dictionary, positions: Dictionary) -> void:
 		next.rail_positions = positions
 
 func _remove() -> void:
+	var result := WeaponParts.evaluate(trial,slot,null,"remove")
+	if result.code != "ok":
+		status.text = result.message
+		return
 	var next := d.duplicate(true)
 	Sfx.play("mag_out",-18)
 	next.parts.erase(slot)
 	next.finishes.erase(slot)
-	var plan := WeaponParts._plan(trial,slot,null)
+	var plan: Dictionary = result.plan
 	_set_positions(next,plan.positions)
 	for part in plan.out:
 		var k: String = WeaponParts.part_of(part).slot
@@ -329,36 +328,57 @@ func _refresh() -> void:
 	relay_ticket = ""
 	action.text = "Review order"
 	order.pending = ""
-	if d == Order.design(gun):
-		book.drafts.erase(gun.id)
-	else:
+	if d != Order.design(gun):
+		invalid_draft = false
 		book.drafts[gun.id] = d.duplicate(true)
+	elif not invalid_draft:
+		book.drafts.erase(gun.id)
 	var r: Dictionary = order.plan(_group(),d,book.budget,gun in references)
 	if r.jobs.is_empty():
 		status.text = r.error
 		action.disabled = true
+		trial = null
+		_clear(rows)
+		_clear(summary)
+		category.clear()
+		if tab == "Parts":
+			remove_button.disabled = true
+		preview.hide()
+		preview.rails.hide()
+		if is_instance_valid(real):
+			real.free()
+		price.text = ""
 		return
+	preview.show()
 	trial = r.jobs[0].trial
 	stock = Order.inventory()
 	shops = Order.offers()
-	var keys := WeaponParts.slots(trial)
-	for k in d.parts:
-		if k not in keys:
-			keys.append(k)
-	for id in ItemDB.items:
-		var part: Dictionary = ItemDB.items[id].get("part",{})
-		if part.has("slot") and part.slot not in keys:
-			keys.append(part.slot)
+	var keys := WeaponParts.editor_slots(trial)
+	# Built-in modules stay visible for inspection, with no removable options.
+	var integrated := []
+	if "optic" not in keys and not WeaponParts.integrated_optic(trial).is_empty():
+		integrated.append("optic")
+	if "muzzle" not in keys and trial.def().weapon.get("suppressed", false):
+		integrated.append("muzzle")
+	keys.append_array(integrated)
 	if slot not in keys:
-		slot = "optic" if "optic" in keys else keys.front()
+		slot = "optic" if "optic" in keys else (keys.front() if not keys.is_empty() else "")
 	category.clear()
 	for k in keys:
 		var id: String = d.parts.get(k,"")
-		category.add_item("%s   /   %s" % [WeaponParts.LABEL.get(k,k),ItemDB.display_name(id) if id != "" else "Empty"])
+		var label := ItemDB.display_name(id) if id != "" else "Empty"
+		category.add_item("%s   /   %s" % [WeaponParts.LABEL.get(k,k), "Integrated" if k in integrated else label])
 		category.set_item_metadata(category.item_count-1,k)
 	category.select(keys.find(slot))
-	category.tooltip_text = category.get_item_text(category.selected)
-	preview.present(trial,slot if tab == "Parts" else "",book.physical,cap.tier)
+	category.tooltip_text = category.get_item_text(category.selected) if category.selected >= 0 else ""
+	if tab == "Parts":
+		remove_button.disabled = not trial.parts.has(slot)
+		remove_button.tooltip_text = ""
+		if trial.parts.has(slot):
+			var removal := WeaponParts.evaluate(trial,slot,null,"remove")
+			remove_button.disabled = removal.code != "ok"
+			remove_button.tooltip_text = WeaponParts.returns_hint(trial,slot,null)
+	preview.present(trial,slot if tab == "Parts" and slot not in integrated else "",book.physical,cap.tier)
 	if is_instance_valid(real):
 		real.free()
 	real = Dressing.stand(trial)
@@ -368,6 +388,8 @@ func _refresh() -> void:
 	action.disabled = gun in references
 	if action.disabled:
 		status.text = "Reference only    /    Acquire this weapon before assembly. Estimate assumes factory parts."
+	if invalid_draft:
+		status.text = "Saved draft no longer fits. Editing this weapon replaces that draft."
 	_clear(summary)
 	_stats(comparison if comparison else gun,trial)
 	_lines(r)
@@ -448,30 +470,24 @@ func _browse() -> void:
 		_button(rows,"Clear target",preview.range_mode.bind(true))
 
 func _parts() -> void:
-	var candidates := []
-	for id in ItemDB.items:
-		var p: Dictionary = ItemDB.items[id].get("part",{})
-		if p.get("slot") != slot or stars and id not in book.favorites:
+	var candidates := WeaponParts.compatible_ids(trial,slot)
+	candidates.reverse() # Preserve the planner order for supported hosts.
+	for id in candidates:
+		if stars and id not in book.favorites:
 			continue
 		if search.text != "" and not ItemDB.display_name(id).to_lower().contains(search.text.to_lower()):
 			continue
-		if WeaponParts.matches_host(gun.def().weapon,p):
-			candidates.push_front(id)
-		else:
-			candidates.append(id)
-	for id in candidates:
 		var item := ItemStack.create(id)
-		var why := WeaponParts.refusal(trial,item)
-		if only_fit and why != "":
-			continue
 		var installed: bool = gun not in references and gun.parts.has(slot) and gun.parts[slot].id == id
 		var label := "Installed" if installed else Order.source(id,stock,shops)
+		var hint := WeaponParts.returns_hint(trial,slot,item)
+		if hint != "":
+			label += "\n" + hint
 		var row := _row(rows)
-		var hint := label if why == "" or d.parts.get(slot)==id else "Blocked  /  "+label
-		var b := _button(row,ItemDB.display_name(id)+"\n"+hint,_fit.bind(item))
+		var b := _button(row,ItemDB.display_name(id)+"\n"+label,_fit.bind(item,slot,trial))
 		b.add_theme_font_size_override("font_size",12)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.tooltip_text = ItemDB.display_name(id)+"\n"+label+"\n"+why
+		b.tooltip_text = ItemDB.display_name(id)+"\n"+label
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -481,15 +497,23 @@ func _parts() -> void:
 			b.add_theme_color_override("font_color",UITheme.ACCENT)
 		_button(row,"★" if id in book.favorites else "☆",_favorite.bind(id))
 
-func _fit(part: ItemStack) -> void:
-	var why := WeaponParts.refusal(trial,part)
-	if why != "" and why != "Unload rounds first":
-		preview.present(part,"",false,cap.tier)
-		status.text = why + "    /    Inspecting loose part"
+	if rows.get_child_count() == 0:
+		var text := WeaponParts.empty_hint(trial,slot) if candidates.is_empty() else "No matches for these filters."
+		rows.add_child(UITheme.wrapped(text,UITheme.DIM,245))
+
+func _fit(part: ItemStack, expected_slot := "", expected_trial: ItemStack = null) -> void:
+	if expected_trial and (trial != expected_trial or slot != expected_slot):
+		status.text = "Design changed. Select the part again."
+		return
+	var result := WeaponParts.evaluate(trial,slot,part)
+	if result.code != "ok":
+		status.text = result.message
+		return
+	if d.parts.get(slot) == part.id:
 		return
 	var next := d.duplicate(true)
 	Sfx.play("relay_click",-13)
-	var plan := WeaponParts._plan(trial,slot,part)
+	var plan: Dictionary = result.plan
 	_set_positions(next,plan.positions)
 	for removed in plan.out:
 		var lost: String = WeaponParts.part_of(removed).slot
@@ -542,48 +566,36 @@ func _exit_tree() -> void:
 
 func _presets() -> void:
 	for i in book[library].size():
-		var e: Dictionary = book[library][i]
+		var e = book[library][i]
+		if not e is Dictionary or not e.get("title") is String or not Order.valid(e.get("design")):
+			rows.add_child(UITheme.wrapped("Invalid saved design.",UITheme.WARN,240))
+			continue
 		if search.text != "" and not e.title.to_lower().contains(search.text.to_lower()):
 			continue
 		var data: Dictionary = e.design
-		var host: ItemStack
-		if ItemDB.has(data.id):
-			host = ItemStack.create(data.id)
-		var missing := []
+		var host := Order.preview_design(data)
 		var need := []
 		if host:
-			host.parts = {}
-			host.finish = data.paint
-			host.rail_positions = data.get("rail_positions",{}).duplicate(true)
 			for k in data.parts:
 				var id: String = data.parts[k]
-				if not ItemDB.has(id) or ItemDB.get_def(id).get("part",{}).get("slot") != k or not WeaponParts.matches_host(host.def().get("weapon",{}),ItemDB.get_def(id).part):
-					missing.append(id)
-					continue
-				host.parts[k] = ItemStack.create(id)
-				host.parts[k].finish = data.finishes.get(k,"")
 				if stock.get(id,[]).is_empty() and not guns.any(func(g): return g not in references and g.id == data.id and g.parts.has(k) and g.parts[k].id == id):
 					need.append(ItemDB.display_name(id)+" · "+Order.source(id,stock,shops))
-		else:
-			missing.append(data.id)
 		var btn := _button(rows,e.title+"\n"+(ItemDB.display_name(data.id) if host else data.id),_pick.bind(i))
 		btn.clip_text = true
 		if host and WeaponParts.moddable(host):
 			btn.icon = ItemIcons.for_stack(host)
 			btn.add_theme_constant_override("icon_max_width",72)
-		if not missing.is_empty():
-			rows.add_child(UITheme.wrapped("Missing   /   "+", ".join(missing),UITheme.WARN,240))
-		if library == "lists":
+		if not host:
+			rows.add_child(UITheme.wrapped("Missing or incompatible parts.",UITheme.WARN,240))
+		elif library == "lists":
 			rows.add_child(UITheme.wrapped("\n".join(need) if not need.is_empty() else "All available parts owned",UITheme.DIM,240))
 		if selected == i:
 			var row := _row(rows)
-			var cannot_load := not host or not WeaponParts.moddable(host)
-			if cannot_load:
-				rows.add_child(UITheme.wrapped("Load requires a supported weapon.",UITheme.WARN,240))
-			elif data.id != gun.id:
+			var cannot_load := host == null
+			if host and data.id != gun.id:
 				rows.add_child(UITheme.wrapped("Compare requires the same weapon model.",UITheme.DIM,240))
 			_button(row,"Load",_load.bind(data)).disabled = cannot_load
-			_button(row,"Compare",_compare.bind(host)).disabled = data.id != gun.id or not missing.is_empty()
+			_button(row,"Compare",_compare.bind(host)).disabled = cannot_load or data.id != gun.id
 			_button(row,"Copy",_copy.bind(e))
 			row = _row(rows)
 			_button(row,"Rename",_rename)
@@ -595,6 +607,10 @@ func _pick(i: int) -> void:
 	_browse()
 
 func _load(data: Dictionary) -> void:
+	if not Order.preview_design(data):
+		status.text = "Missing or incompatible parts."
+		return
+	data = Order.migrate_design(data)
 	if data.id != gun.id:
 		for i in guns.size():
 			if guns[i].id == data.id:
@@ -642,10 +658,10 @@ func _export() -> void:
 func _import() -> void:
 	var raw := DisplayServer.clipboard_get()
 	var e = JSON.parse_string(raw) if raw.length() < 8192 else null
-	if not e is Dictionary or e.get("version") != 1 or not Order.valid(e.get("design")) or not e.get("title") is String:
+	if not e is Dictionary or e.get("version") != 1 or not Order.preview_design(e.get("design")) or not e.get("title") is String:
 		status.text = "Invalid clipboard design"
 		return
-	_copy({"title":e.title.left(40),"design":e.design},false)
+	_copy({"title":e.title.left(40),"design":Order.migrate_design(e.design)},false)
 
 func _relay() -> void:
 	review = false

@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends TextureRect
 ## Dedicated first-person render layer. Prevents near walls clipping through the display.
 const RES := Vector2i(1360, 800)
 const GLASS := Vector2(0.175, 0.10294)
@@ -16,11 +16,13 @@ var fill := OmniLight3D.new()
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
-	stretch = true
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	view.transparent_bg = true
 	view.own_world_3d = true
 	view.gui_disable_input = true
 	add_child(view)
+	texture = view.get_texture()
 	cam.near = 0.01
 	cam.fov = 22.0
 	view.add_child(cam)
@@ -38,7 +40,7 @@ func _ready() -> void:
 	screen.disable_3d = true
 	screen.msaa_2d = Viewport.MSAA_DISABLED
 	screen.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-	screen.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	screen.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
 	screen.gui_embed_subwindows = true
 	screen.handle_input_locally = true
 	view.add_child(screen)
@@ -80,8 +82,27 @@ func refresh(fault := 0.0) -> void:
 	if not Game.settings.ui_distortion and not Game.settings.ui_scanlines:
 		_stop_refresh()
 
+func _visible_height(aspect: float) -> float:
+	return maxf(0.161, 0.259 / aspect) / clampf(Game.settings.tablet_zoom, 1.0, 1.3)
+
+func _sync_resolution() -> void:
+	# Canvas stretch measures the HUD in logical units. Render the case in output pixels.
+	var pixels := Vector2i(get_viewport().get_texture().get_size())
+	if pixels.x < 2 or pixels.y < 2:
+		return
+	if view.size != pixels:
+		view.size = pixels
+	# Keep layout and projected pointer coordinates in RES units at every reading distance.
+	var glass_height := pixels.y * GLASS.y / _visible_height(float(pixels.x) / pixels.y)
+	var scale_factor := clampf(glass_height / RES.y, 1.0, 2.0)
+	var target := Vector2i((Vector2(RES) * scale_factor).round())
+	if screen.size != target:
+		screen.size = target
+
 func wake() -> void:
-	screen.size = RES
+	screen.size_2d_override = RES
+	screen.size_2d_override_stretch = true
+	_sync_resolution()
 	screen.transparent_bg = false
 	refresh()
 	show()
@@ -94,9 +115,12 @@ func sleep() -> void:
 	hide()
 	screen.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	# Release the full-resolution 3D buffers while the tablet is stowed.
+	view.size = Vector2i(2, 2)
 	screen.process_mode = Node.PROCESS_MODE_DISABLED
 
 func pose(fraction: float, prefs: Dictionary) -> void:
+	_sync_resolution()
 	var t := smoothstep(0.0, 1.0, fraction)
 	if Game.settings.ui_reduce_motion:
 		t = 1.0
@@ -104,8 +128,7 @@ func pose(fraction: float, prefs: Dictionary) -> void:
 	else:
 		modulate.a = 1.0
 	var aspect := size.x / maxf(1, size.y)
-	var depth := maxf(0.161, 0.259 / aspect) / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
-	depth /= clampf(Game.settings.tablet_zoom, 1.0, 1.3)
+	var depth := _visible_height(aspect) / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
 	rig.position = Vector3(-0.04, -0.175, -0.09) * (1.0 - t) + Vector3(-0.005, -0.001, -depth)
 	rig.rotation = Vector3(-0.9, -0.35, 0.35) * (1.0 - t) + Vector3(-0.033, 0.043, -0.012)
 	if _brightness != prefs.brightness:

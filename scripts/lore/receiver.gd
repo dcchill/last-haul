@@ -51,6 +51,9 @@ func _combat() -> void:
 func _priority_traffic() -> bool:
 	return _raid != null and _raid.radio != null and not _raid.radio.active.is_empty()
 
+func played(site: String) -> bool:
+	return _played.has(site)
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(listener) or listener.dead or (_raid and _raid.finished):
 		stop()
@@ -77,7 +80,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_check = .33
 	for station in stations:
-		if not is_instance_valid(station) or _played.has(station.site):
+		if not is_instance_valid(station) or _played.has(station.site) or station.has_meta("receiver_fault"):
 			continue
 		var at: Vector3 = station.to_global(station.speaker)
 		if listener.eye_pos().distance_squared_to(at) > HEAR * HEAR:

@@ -31,9 +31,20 @@ static func unobstructed(p: Player, anchor: Node3D) -> bool:
 func begin(slot: String, p: Player, anchor: Node3D, grid: InvGrid, title: String) -> void:
 	if not reachable(p,anchor):
 		return
+	if grid.has_meta("recovery_hold"):
+		title = "Unclaimed cargo   /   Take only"
 	sequence += 1
 	sessions[slot] = {"anchor":anchor,"grid":grid,"title":title,"session":sequence,"rev":0,"signature":[]}
 	publish(slot,true)
+
+## Invalidate every open view before custody of the aircraft hold changes.
+func seal_hold(grid: InvGrid) -> void:
+	grid.set_meta("recovery_hold", true)
+	for slot in sessions.keys():
+		var view: Dictionary = sessions[slot]
+		if view.grid == grid:
+			sessions.erase(slot)
+			Coop.send_to(slot,{"op":"close_grid","raid":Coop.raid_id,"session":view.session})
 
 func signature(grid: InvGrid) -> Array:
 	var out := []
@@ -117,6 +128,8 @@ func transfer(slot: String, p: Player, msg: Dictionary) -> bool:
 	var command = msg.get("command")
 	var matching: bool = msg.get("matching", false) == true
 	if command=="store":
+		if grid.has_meta("recovery_hold"):
+			return false
 		for s: ItemStack in p.loadout.all_stacks_flat():
 			if s.uid!=msg.get("handle"):
 				continue

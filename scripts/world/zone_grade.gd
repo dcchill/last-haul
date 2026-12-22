@@ -170,6 +170,21 @@ func _process(dt: float) -> void:
 		_dust.global_position = p
 		_drift.emitting = _room_mood == ""
 		_drift.global_position = p
+		if zone.atmosphere:
+			var air := zone.atmosphere
+			if zone is ZoneWoodlands:
+				var terrain := (zone as ZoneWoodlands).terrain
+				var road := smoothstep(.19,.53,terrain.feature_at(p.x,p.z).x)
+				var trees := terrain.forest_at(p.x,p.z)
+				var ridge := smoothstep(390.,650.,p.y)
+				var open := maxf(road,ridge)
+				air.wind_exposure = lerpf(air.wind_exposure,1.-.44*trees*(1.-open)+.19*open,.23)
+			var breeze := air.wind_exposure*minf(air.wind,8.)*(.21 if air.desert else .12)
+			var process := _drift.process_material as ParticleProcessMaterial
+			process.gravity = Vector3(breeze,-.014,-.26*breeze)*.17
+			_drift.amount_ratio = (.26+.54*smoothstep(0.,5.,air.wind))*(1.-air.wet)
+			_drift.visible = _room_mood == ""
+			_dust.visible = not _drift.visible
 	var outdoor := _outdoor(p)
 	var target := _mood_values(_room_mood) if _room_mood != "" else outdoor
 	# Doorways blend over about a second; districts blend spatially as well.
@@ -177,7 +192,8 @@ func _process(dt: float) -> void:
 	for key in _cur:
 		_cur[key] = lerp(_cur[key], target[key], k)
 	_horizon = _horizon.lerp(outdoor.fog, k)
-	_sky_time += dt * sky_drift
+	if not zone.atmosphere or not Game.raid:
+		_sky_time += dt * sky_drift
 	_apply()
 	_apply_sky()
 
@@ -192,18 +208,38 @@ func snap() -> void:
 	_apply()
 	_apply_sky()
 
+func _exit_tree() -> void:
+	if zone and zone.atmosphere:
+		RenderingServer.global_shader_parameter_set(&"lh_air",Vector4(0,0,0,1))
+		RenderingServer.global_shader_parameter_set(&"lh_cloud_ray",Vector4.ZERO)
+
 func _apply_sky() -> void:
+	if zone.atmosphere and is_inside_tree():
+		var cam := get_viewport().get_camera_3d()
+		if cam:
+			zone.atmosphere.publish(zone,cam.global_position)
 	RenderingServer.global_shader_parameter_set(&"lh_sky_horizon", _horizon)
 	RenderingServer.global_shader_parameter_set(&"lh_sky_time", _sky_time)
 
 func _apply() -> void:
-	env.fog_light_color = _cur.fog
-	env.fog_density = base_density * _time_density * _cur.dens
-	env.ambient_light_energy = base_ambient * _cur.amb
-	# No sun glowing in the fog indoors.
-	env.fog_sun_scatter = base_scatter * (1.0 - _indoors())
 	env.volumetric_fog_enabled = bool(Game.settings.get("haze", true))
-	env.volumetric_fog_density = _cur.haze
+	if zone.atmosphere:
+		# Keep the outside air visible through openings. Only the short
+		# volumetric pass and diffuse bounce ease down across a threshold.
+		var air := zone.atmosphere
+		var inside := _indoors()
+		env.fog_light_color = air.horizon
+		env.fog_density = base_density * _time_density
+		env.fog_sun_scatter = base_scatter
+		env.ambient_light_energy = base_ambient * lerpf(1.,air.profile.indoor,inside)
+		env.volumetric_fog_density = air.profile.mist*(1.+air.wet*.85+air.storm*.56)*lerpf(1.,.28,inside)
+	else:
+		env.fog_light_color = _cur.fog
+		env.fog_density = base_density * _time_density * _cur.dens
+		env.ambient_light_energy = base_ambient * _cur.amb
+		# No sun glowing in the fog indoors.
+		env.fog_sun_scatter = base_scatter * (1.0 - _indoors())
+		env.volumetric_fog_density = _cur.haze
 	_apply_fill()
 
 ## SDFGI replaces the sky ambient, which would leave unlit rooms pitch black. Two weak
@@ -259,6 +295,8 @@ func _roofed(p: Vector3) -> bool:
 
 func _outdoor(p: Vector3) -> Dictionary:
 	var acc := _mood_values("outskirts")
+	if zone.atmosphere:
+		acc.fog = zone.atmosphere.horizon
 	var q := Vector2(p.x, p.z)
 	for d in zone.districts():
 		var r: Rect2 = d.rect

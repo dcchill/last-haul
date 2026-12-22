@@ -1,5 +1,7 @@
 # Last Haul co-op integration
 
+The [survivor campaign update](../Replayability/README.md) uses profile v12 and matching squad content `lh-v12-20261221.1`. It adds per-player field records, owner-local rewards, silent rejoin and [aircraft hold custody](../Replayability/Service.md). The migration matrix below describes the earlier baseline.
+
 ## Migration matrix
 
 Baseline e66554e6, Godot 4.7.2 ed1daf0bf, Windows Desktop, Forward+, Jolt with interpolation. Inputs are registered in Game. ItemDB, Profile, Sfx, Game and ScreenFx are local autoloads. Level Designer and Proton Scatter are editor plugins. Native scav simulation lives under native/src. There is no Steam binding in this checkout. Existing graphics, terrain, FIELD OS and Woodlands test edits predate this pass.

@@ -1,10 +1,10 @@
 # Raid world events
 
-The [raid](../../scripts/raid/raid.gd) starts one [director](../../scripts/events/director.gd) after insertion on Woodlands, Everglades and Whiteout. Empty raids and cleared Whiteout skip it. Headless fixtures opt in with `conditions.world_events = true`. No saved profile schema changes are required.
+The [raid](../../scripts/raid/raid.gd) starts one host [director](../../scripts/events/director.gd) after insertion on Woodlands, Everglades, Whiteout and Badlands. Empty raids and cleared Whiteout skip it. Headless fixtures opt in with `conditions.world_events = true`. The [deployment report](../Replayability/Events.md) covers FIELD OS leads, regional memory and career settlement.
 
 ## Authoring and reproduction
 
-The [pool](../../data/world_events.json) contains 49 definitions. Each row selects an operation, intensity, lifetime in seconds, cooldown in seconds, map weights in the declared map order, and a live site requirement. A zero weight excludes that map. Each tier specifies its selection probability, concurrent cost and cooldown. The ambient, minor, major and exceptional probabilities are 57%, 31%, 10.5% and 1.5% before filtering. The first attempt falls between 22 and 74 seconds. Later attempts are spaced 33 to 83 seconds apart. A 31 percent quiet roll, cooldowns, unmet requirements and resource limits can all leave the world quiet. One raid has up to four simultaneous events and eight cost units. Personnel, security units, helicopter deployments and convoys have separate finite budgets.
+The [pool](../../data/world_events.json) contains 56 definitions. Each row selects an operation, intensity, lifetime in seconds, cooldown in seconds, map weights in the declared map order, and a live site requirement. A zero weight excludes that map. Each tier specifies its selection probability, concurrent cost and cooldown. The ambient, minor, major and exceptional probabilities are 57%, 31%, 10.5% and 1.5% before filtering. The first attempt falls between 22 and 74 seconds. Later attempts are spaced 33 to 83 seconds apart. A 31 percent quiet roll, cooldowns, unmet requirements and resource limits can all leave the world quiet. One raid has up to four simultaneous events and eight cost units. Personnel, security units, helicopter deployments and convoys have separate finite budgets.
 
 The director draws a spread of up to twelve regions across the map plus active regions and recent evidence. It refreshes participating regions during a job. Debug inspection can scan the entire map. The native AI owns group utility, travel, morale, abstract encounters and item choice. The director offers temporary objectives through the [native group scorer](../../native/src/core/groups.cpp). Other decisions can win. Drifter events use [existing slots and horde memory](../../scripts/ai/drifters/population.gd). Groups can split or merge. Death removes the slot from live membership. The raid retains damage, bodies and transferred inventory after the originating event expires.
 
@@ -16,6 +16,7 @@ Use the existing developer console. Region numbers are native region IDs for the
 | `playevent insert` or `events play insert` | Try nearby landing sites in distance order. The console reports the location and distance |
 | `events play flare 15` | Limit the test to region 15. All normal map, budget and safety checks still apply |
 | `events list` | Check map weights, requirements, cooldowns and eligible site counts |
+| `events reports` | Inspect regional pressure, issued reports, eligible draws, automatic starts and outcomes in this deployment |
 | `events regions` | Look up site names, positions and stable IDs |
 | `events inspect containment_strike` | Inspect dependency and eligible region IDs |
 | `events start insert` | Ask for a validated landing site |

@@ -22,7 +22,7 @@ static func art_id(id: String) -> String:
 
 static func for_stack(s: ItemStack, rot := false) -> Texture2D:
 	var key := s.id
-	if WeaponParts.moddable(s) and _custom(s) and DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and _custom(s):
 		return _assembly(s,rot)
 	if s.finish != "" and s.finish in s.def().get("part",{}).get("finishes",[]):
 		key += "__"+s.finish
@@ -32,6 +32,13 @@ static func for_stack(s: ItemStack, rot := false) -> Texture2D:
 	return t if t else _tex_at(DIR+"large/"+s.id+".png",rot)
 
 static func _custom(stack: ItemStack) -> bool:
+	var definition := stack.def()
+	if not (definition.has("weapon") or definition.has("part")):
+		return false
+	if WeaponModels.condition_key(stack) != "":
+		return true
+	if not WeaponParts.moddable(stack):
+		return false
 	if stack.finish != "" or not stack.rail_positions.is_empty():
 		return true
 	var factory := WeaponParts.factory(stack.id)
@@ -43,10 +50,16 @@ static func _custom(stack: ItemStack) -> bool:
 			return true
 	return false
 
+## Cosmetic changes should only invalidate renders, never a pending gameplay action.
+static func preview_key(stack: ItemStack) -> String:
+	var hd := stack.id == "rifle_ak47" and WeaponModels.hd
+	return WeaponParts.signature(stack) + ("#hd" if hd else "") + ":" + WeaponModels.condition_key(stack)
+
 ## Only configurations that cannot be baked ahead enter this bounded, serial queue.
 ## Update the same Texture RID so controls need no callbacks after a switch or close.
 static func _assembly(s: ItemStack, rot: bool) -> Texture2D:
-	var key := s.id + WeaponParts.signature(s) + ("#r" if rot else "")
+	var variant := preview_key(s)
+	var key := s.id + variant + ("#r" if rot else "")
 	if _assemblies.has(key):
 		return _assemblies[key]
 	var base := _tex_at(DIR+"large/"+s.id+".png",rot)
@@ -58,7 +71,7 @@ static func _assembly(s: ItemStack, rot: bool) -> Texture2D:
 		_used.erase(_assemblies[oldest])
 		_assemblies.erase(oldest)
 	_assemblies[key] = texture
-	_requests.append([s,WeaponParts.signature(s),rot,texture,key])
+	_requests.append([s,variant,rot,texture,key])
 	if not _running:
 		_running = true
 		_render_queue.call_deferred()
@@ -76,8 +89,9 @@ static func _render_queue() -> void:
 		var job: Array = _requests.pop_front()
 		if _assemblies.get(job[4]) != job[3]:
 			continue
-		if WeaponParts.signature(job[0]) != job[1]:
+		if preview_key(job[0]) != job[1]:
 			# A rapid second change invalidated the pending view.
+			_used.erase(job[3])
 			_assemblies.erase(job[4])
 			continue
 		preview.inspect(job[0])

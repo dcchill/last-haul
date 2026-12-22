@@ -57,7 +57,7 @@
     },
     "wooden_table": {
       "name": "Wooden Table", "category": "living",
-      "desc": "A sturdy table. Things can be set on top of it, and move with it.",
+      "desc": "Holds lamps and equipment. Clear the top to fit a field case for weapons and keepsakes.",
       "model": {"custom": "work_table"},
       "method": "raw", "duration": 30,
       "cost": {"mat_lumber": 5, "mat_hardware": 3},
@@ -70,7 +70,25 @@
       },
       "placement": {"category": "functional", "surface": "floor", "footprint": [1.6, 0.9], "height": 0.76, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3,
         "supports": [{"type": "tabletop", "size": [1.5, 0.8], "center": [0, 0], "top": 0.76}]},
-      "capabilities": []
+      "capabilities": [],
+      "upgrades": [{"id": "field_case", "target": "field_case", "name": "Fit a field case", "duration": 0,
+        "cost": {"mat_scrap_metal": 2, "mat_fabric": 2, "mat_hardware": 3, "ind_cell": 1}}]
+    },
+    "field_case": {
+      "name": "Field Case", "category": "decor",
+      "desc": "One long tray and three pockets for keepsakes. Return an item to the stash before you sell it or take it on a raid.",
+      "model": {"custom": "field_case"},
+      "method": "upgrade_only", "duration": 0,
+      "cost": {"mat_scrap_metal": 2, "mat_fabric": 2, "mat_hardware": 3, "ind_cell": 1},
+      "recipe": {"basic": true},
+      "variants": {
+        "worn": {"name": "Worn wood", "overrides": {}},
+        "dark": {"name": "Dark wood", "overrides": {"wood": "wood_dark"}},
+        "light": {"name": "Light wood", "overrides": {"wood_dark": "plywood", "wood": "plywood"}},
+        "painted": {"name": "Painted metal", "overrides": {"wood": "metal_grey", "wood_dark": "metal_grey"}}
+      },
+      "placement": {"category": "functional", "surface": "floor", "footprint": [1.6, 0.9], "height": 1.61, "rot_step": 15, "grid": 0.25, "wall_snap": 0.3, "clearance": {"depth": 0.65}},
+      "capabilities": [{"type": "display"}]
     },
     "desk_lamp": {
       "name": "Desk Lamp", "category": "lighting",
@@ -177,7 +195,7 @@
     },
     "workbench": {
       "name": "Workbench", "category": "workshop",
-      "desc": "A heavy bench with a vise. The start of a proper workshop.",
+      "desc": "Use supplies from the stash to service an equipped weapon.",
       "model": {"prop": "industrial_workbench", "kind": "workbench"},
       "method": "raw", "duration": 60,
       "cost": {"mat_lumber": 6, "mat_scrap_metal": 4, "mat_hardware": 6},
@@ -196,7 +214,7 @@
     },
     "workbench_improved": {
       "name": "Improved Workbench", "category": "workshop",
-      "desc": "A reinforced bench with a tool rack and a heavier top. Reached by improving a workbench.",
+      "desc": "A reinforced bench with a tool rack. Service weapons straight from the stash or your loadout.",
       "model": {"prop": "scavenger_workbench", "kind": "scavenger_workbench"},
       "method": "upgrade_only", "duration": 60,
       "cost": {"mat_scrap_metal": 6, "mat_hardware": 6, "ind_gears": 1},

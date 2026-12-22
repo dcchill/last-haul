@@ -12,6 +12,8 @@ static func roots(kit: Loadout) -> Array:
 	return out
 
 static func _mark(s: ItemStack, slot: String) -> void:
+	if slot!="":
+		s.found_in_raid = false
 	s.raid_origin = slot
 	s.round_origins.clear()
 	for i in s.rounds:
@@ -43,6 +45,23 @@ static func unloaded(s: ItemStack) -> Array:
 static func _dependency(source: String, receiver: String, confirmed: Dictionary) -> String:
 	return "" if source == receiver or confirmed.has(source) else source
 
+## A field recovery is a snapshot, not a delivery. A bag or weapon with any
+## unresolved material stays together and accessible to the players still out.
+static func pending(s: ItemStack, receiver: String, confirmed: Dictionary) -> bool:
+	if _dependency(s.raid_origin, receiver, confirmed) != "":
+		return true
+	for origin in s.round_origins:
+		if _dependency(origin, receiver, confirmed) != "":
+			return true
+	for part: ItemStack in s.parts.values():
+		if pending(part, receiver, confirmed):
+			return true
+	if s.contents:
+		for child: ItemStack in s.contents.stacks():
+			if pending(child, receiver, confirmed):
+				return true
+	return false
+
 ## Split only across ownership boundaries. Independent contents from a
 ## dependent bag go to the owner's delivery reserve with no prerequisite.
 static func _partition(s: ItemStack, parent: String, receiver: String, confirmed: Dictionary, parcels: Array) -> bool:
@@ -59,6 +78,17 @@ static func _partition(s: ItemStack, parent: String, receiver: String, confirmed
 		for ammo in unloaded(s):
 			if _partition(ammo,source,receiver,confirmed,parcels):
 				s.rounds -= ammo.count
+	if WeaponParts.moddable(s) and WeaponParts.validate_build(s) != "":
+		# A borrowed parent can leave a child (or loaded rounds) without a
+		# seat. The remaining items already share this receiver's claim.
+		var plan := WeaponParts.removal_plan(s)
+		WeaponParts._commit(s,plan)
+		for part in plan.out:
+			parcels.append({"source":source,"item":part.to_dict()})
+		if WeaponParts.needs_magazine(s) and s.rounds > 0:
+			for ammo in unloaded(s):
+				parcels.append({"source":source,"item":ammo.to_dict()})
+			s.rounds = 0
 	s.raid_origin = ""
 	s.round_origins.clear()
 	if source == parent:

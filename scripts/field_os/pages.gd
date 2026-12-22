@@ -8,6 +8,7 @@ const Evidence := preload("res://scripts/lore/evidence.gd")
 const Reader := preload("res://scripts/field_os/evidence_reader.gd")
 const Flow := preload("res://scripts/ui/workflow.gd")
 const Manual := preload("res://scripts/field_os/manual.gd")
+const Operations := preload("res://scripts/field_os/operations.gd")
 var shell
 var host
 var svc
@@ -474,6 +475,8 @@ func helix() -> void:
 	live.assay = assay
 
 func extra() -> void:
+	if active=="Operations":
+		Operations.tabs(self)
 	if active=="deCay" and not (svc.providers.has("market") and svc.computer()):
 		var app = preload("res://scripts/decay/app.gd").new()
 		add_child(app)
@@ -746,6 +749,8 @@ func _stock(shop: String) -> void:
 			break
 
 func operations() -> void:
+	if Operations.show_section(self):
+		return
 	head(left,"DEPLOYMENT")
 	if raid:
 		Press.summary(left,svc.zone_id,raid.zone.display_name,UI.GREEN,476)
@@ -757,25 +762,22 @@ func operations() -> void:
 	else:
 		Art.add(left,"Archive",UI.GREEN,224)
 		body(left,"Plan a deployment at the expedition desk.")
+	Operations.summary(self)
 	for section in AircraftIntel.sections(raid):
 		head(left,section[0])
 		body(left,"\n".join(section[1]))
-	head(right,"ASSIGNMENTS")
 	var relay := not Profile.decay.is_empty() and not DeCay.underground()
 	if relay:
 		head(right,"deCay / Private relay")
 		body(right,"Deliver reliable trade to earn access to restricted listings.")
 		body(right,"Relay %d/3    Sales %d/5    Deliveries %d/3" % [Profile.decay.level,Profile.decay.rep,Profile.decay.get("delivered",0)])
 		UI.button(right,"Open deCay",shell.activate.bind("deCay"))
-	if not svc.providers.has("quests") and relay:
-		return
 	if not svc.providers.has("quests"):
-		UI.label(right,"00",82,UI.DIM)
-		body(right,"No assignments received.")
 		return
 	var assignments:Array=svc.providers.quests.visible_assignments()
-	if assignments.is_empty() and not relay:
-		body(right,"No assignments received.")
+	if assignments.is_empty():
+		return
+	head(right,"LOCAL ASSIGNMENTS")
 	for q in assignments:
 		if q.has("source"):
 			UI.label(right,String(q.source).to_upper(),19,Design.ICE,true)

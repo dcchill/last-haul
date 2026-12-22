@@ -8,6 +8,8 @@ extends Zone
 var power_lamps: Array = []
 ## District colour and atmosphere controller (see ZoneGrade).
 var grade: ZoneGrade
+const Regional := preload("res://scripts/world/regional_atmosphere.gd")
+var atmosphere: Regional
 var _env: Environment
 var _sky: ShaderMaterial
 var _sun: DirectionalLight3D
@@ -196,6 +198,10 @@ static func _clouds() -> ImageTexture:
 
 func _sky_material(look: Dictionary, fog_col: Color) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
+	if atmosphere:
+		mat.shader = preload("res://shaders/regional_sky.gdshader")
+		mat.set_shader_parameter("cloud_field",_clouds())
+		return mat
 	mat.shader = SKY_SHADER
 	for u in SKY_SHADER.get_shader_uniform_list():
 		if look.has(u.name):
@@ -270,6 +276,8 @@ func _environment() -> void:
 	_env = env
 	_sun = sun
 	Graphics.register(we, sun)
+	if atmosphere:
+		atmosphere.configure(env,sun,_sky)
 	grade = ZoneGrade.new()
 	grade.name = "ZoneGrade"
 	grade.sky_drift = 0.6 + float(conditions.get("climate", {}).get("wind", 0.0)) * 0.12
@@ -301,6 +309,9 @@ func sun_height() -> float:
 
 ## Puts the sun or moon, the sky, fog and lamps where they belong at `hour`.
 func light_for_hour(hour: float) -> void:
+	if atmosphere:
+		atmosphere.light(self,hour)
+		return
 	var late := DayCycle.lateness(hour)
 	var look := sky_look(conditions, hour)
 	adjust_look(look, late)

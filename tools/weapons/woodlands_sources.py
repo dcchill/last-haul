@@ -18,7 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2] / 'assets/weapons'
 # The supplied Parallax bakes the finish into its primary PBR atlas.
 # Separate catalog accessories still require the second mask layer.
-SINGLE_UV = {'parallax/receiver.glb', 'parallax/scope_thermal.glb'}
+SINGLE_UV = {'parallax/receiver.glb', 'parallax/scope_thermal.glb', 'parallax/suppressor.glb'}
 
 
 @contextmanager

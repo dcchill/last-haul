@@ -1,10 +1,14 @@
 # Last Haul equipment art review
 
+Use the [attachment standard and current review](Attachments/README.md) for attachment art, editor eligibility, persistence, hands, sights and icons. It supersedes the earlier attachment measurements below.
+
+The [weapon fidelity review](Fidelity/README.md) records the earlier set of 23 weapons and 164 attachments. Open the [offline comparison gallery](Fidelity/gallery.html) for Godot views or the [triangle ledger](Fidelity/triangles.csv) for loose and fitted costs.
+
 The [armory review](Armory/README.md) covers the eleven supplied builds, removable parts, ammunition, rate sources and Godot captures.
 
 The [MCX Dispatch review](Dispatch/README.md) covers the bare game asset, optional catalog accessories, new finish and Woodlands captures.
 
-The [Galil review](Galil/README.md) covers the supplied IMI and ACE artwork. The [M4 and AK integration review](Checkpoint/README.md) covers the current game assets, captures and remaining checks. The [collection review](Atelier/Collection/README.md) records the previous AK-47 pilot and eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.
+The [Galil review](Galil/README.md) covers the supplied IMI and ACE artwork. The [M4 and AK integration review](Checkpoint/README.md) documents the earlier M4 and AK assets and captures. The [collection review](Atelier/Collection/README.md) records the previous AK-47 pilot and eight studies in the private playable copy. See the [reconstruction review](Reconstruction/README.md) for the benchmark and photographic register. The earlier revisions below remain production history.
 
 ## Quality standard
 

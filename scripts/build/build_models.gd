@@ -6,7 +6,7 @@ extends RefCounted
 ## material key, which is how a variant swaps one material for another without copying a mesh.
 ## Objects face +Z. Wall objects have their origin on the wall plane, ceiling objects on the ceiling.
 
-const CUSTOM := ["gunsmith_1", "gunsmith_2", "gunsmith_3", "work_table", "desk_lamp", "wall_shelf", "wall_poster", "rug", "personal_computer", "ceiling_light"]
+const CUSTOM := ["gunsmith_1", "gunsmith_2", "gunsmith_3", "work_table", "field_case", "desk_lamp", "wall_shelf", "wall_poster", "rug", "personal_computer", "ceiling_light"]
 
 static var _cache: Dictionary = {}
 static var _mats: Dictionary = {}
@@ -62,7 +62,7 @@ static func entry(name: String) -> Dictionary:
 				preload("res://scripts/gunsmith/dressing.gd").kit(mk, int(name.right(1)))
 				cols.append([Vector3(0,.42,0), Vector3(2,.84,.87)])
 				cols.append([Vector3(0,1.24,-.402), Vector3(2,.8,.06)])
-			"work_table":
+			"work_table", "field_case":
 				mk.box("wood", Vector3(0, 0.74, 0), Vector3(1.6, 0.05, 0.9), 0.01)
 				for x in [-0.72, 0.72]:
 					for z in [-0.38, 0.38]:
@@ -70,6 +70,8 @@ static func entry(name: String) -> Dictionary:
 				mk.box("wood_dark", Vector3(0, 0.16, 0.38), Vector3(1.38, 0.05, 0.04))
 				mk.box("wood_dark", Vector3(0, 0.16, -0.38), Vector3(1.38, 0.05, 0.04))
 				cols.append([Vector3(0, 0.38, 0), Vector3(1.6, 0.76, 0.9)])
+				if name == "field_case":
+					preload("res://scripts/build/field_case_art.gd").assemble(mk, cols)
 			"desk_lamp":
 				mk.cyl("metal_olive", Vector3(0, 0.015, 0), 0.09, 0.03, 12)
 				mk.tube("steel_dark", Vector3(0, 0.03, 0), Vector3(0.03, 0.30, 0), 0.012, 0.012, 6)

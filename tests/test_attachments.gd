@@ -36,11 +36,16 @@ func test_loose_art_merge_preserves_lod_indices() -> void:
 	root.free()
 
 const GUNS := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_l115a3", "rifle_m200", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9",
-	"rifle_ak47", "rifle_m4_carbine", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
+	"rifle_ak47", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
 	"rifle_rem700", "rifle_parallax", "shotgun_farmhand", "pistol_p9"]
 
 ## The brief's balance catalog, typed here independently of the generator.
 const BRIEF := {
+	"slr_flash_hider": {}, "qbz97_flash_hider": {}, "slr_sights": {}, "qbz191_sights": {},
+	"m249_riser": {}, "m249_sights": {}, "m249_para_sights": {}, "m249_magnifier": {}, "m249_para_magnifier": {},
+	"smg_stock_factory": {}, "smg_handguard_factory": {}, "smg_muzzle_factory": {}, "vektor_stock_factory": {},
+	"vektor_handguard_factory": {}, "vektor_muzzle_factory": {}, "ak_grip_factory": {}, "ak_muzzle_factory": {}, "mcx_flash_hider": {},
+	"ar_grip_factory": {}, "ar_muzzle_factory": {}, "galil_grip_factory": {}, "galil_muzzle_factory": {},
 	"mag_ghm9": {},
 	"ghm9_can": {"ns": -42, "erg": -3, "heat": 10},
 	"mag_slr": {},
@@ -59,7 +64,6 @@ const BRIEF := {
 	"mag_fmg9": {},
 	"mag_qbz191": {},
 	"mag_qbz97": {},
-	"slr_can": {"ns": -40, "erg": -5, "heat": 12},
 	"m249_can": {"ns": -40, "erg": -5, "heat": 12},
 	"m249_para_can": {"ns": -40, "erg": -5, "heat": 12},
 	"l115a3_can": {"ns": -40, "erg": -5, "heat": 12},
@@ -70,7 +74,6 @@ const BRIEF := {
 	"l115a3_bipod": {},
 	"fmg_handle": {},
 	"slr_angled": {"vr": -6, "erg": 3},
-	"slr_light": {"erg": -2},
 	"vzor4": {"erg": -1},
 	"pmag_black": {},
 	"pmag_white": {},
@@ -90,44 +93,35 @@ const BRIEF := {
 	"vfg_rvg": {"vr": -7, "hr": -2},
 	"vfg_bcm": {"vr": -7, "hr": -2},
 	"ak_zenit_liderhg": {}, "ak_zenit_pt1": {}, "ak_zenit_rk3a": {}, "ak_zenit_b13": {},
-	"ak_zenit_npn2": {}, "ak_zenit_rl1": {}, "ak_zenit_rp5": {},
-	"ak_side_mount": {"erg": -3}, "ak_railed_cover": {"erg": -1}, "ak_handguard_wood": {},
-	"ak_handguard_polymer": {"erg": 4, "stb": -2}, "ak_handguard_short": {"erg": 6, "hr": -2},
-	"ak_handguard_long": {"vr": -4, "hr": -5, "erg": -4}, "ak_stock_wood": {}, "ak_stock_polymer": {"erg": 4, "vr": 2},
-	"ak_stock_skeleton": {"erg": 8, "vr": 5, "sw": 3}, "ak_stock_tactical": {"vr": -5, "hr": -3, "erg": 2},
-	"ak_stock_precision": {"vr": -8, "sw": -12, "erg": -8}, "ak_grip_ergo": {"erg": 6, "sw": -3},
-	"reflex_open": {"erg": 2}, "red_dot_micro": {"erg": 3}, "prism_3x": {"erg": -4}, "combat_4x": {"erg": -6},
-	"scope_1_8x": {"erg": -9, "sd": 4}, "scope_8_16x": {"erg": -14, "sd": 8}, "scope_nv": {"erg": -10, "sd": 5},
+	"ak_zenit_npn2": {}, "ak_zenit_rl1": {},
+	"ak_handguard_wood": {},
+	"ak_stock_wood": {},
+	"ak_stock_skeleton": {"erg": 8, "vr": 5, "sw": 3},
+	"red_dot_micro": {"erg": 3}, "prism_3x": {"erg": -4}, "combat_4x": {"erg": -6},
+	"scope_nv": {"erg": -10, "sd": 5},
 	"scope_thermal_exp": {"erg": -12, "sd": 6},
-	"flash_hider": {"flash": -40}, "compensator": {"vr": -6, "hr": -4, "ns": 8},
-	"muzzle_brake": {"vr": -12, "hr": -6, "ns": 15, "erg": -4}, "supp_compact": {"ns": -40, "erg": -3, "heat": 10},
-	"supp_precision": {"ns": -45, "sw": -3, "erg": -8, "heat": 12}, "supp_oilcan": {"ns": -25, "erg": -10, "heat": 20},
-	"supp_military": {"ns": -50, "erg": -4, "heat": 8},
-	"grip_stubby": {"vr": -4, "erg": 3}, "grip_skeleton": {"hr": -4, "erg": 5}, "grip_folding": {"vr": -3, "hr": -3, "erg": 2},
-	"light_improvised": {"erg": -3}, "light_high": {"erg": -4}, "laser_light": {"erg": -4}, "ir_module": {"erg": -2},
+	"flash_hider": {"flash": -40},
+	"muzzle_brake": {"vr": -12, "hr": -6, "ns": 15, "erg": -4},
+
+	"grip_stubby": {"vr": -4, "erg": 3}, "grip_skeleton": {"hr": -4, "erg": 5},
 	"rail_covers": {"erg": 1, "heat_penalty": -5},
-	"handguard_light": {"erg": 7, "hr": 2}, "stock_skeleton": {"erg": 8, "vr": 4},
-	"stock_padded": {"vr": -6, "sw": -4, "erg": -2}, "stock_precision": {"vr": -8, "sw": -12, "erg": -7},
-	"ar_grip_ergo": {"erg": 5, "sw": -2}, "ar_grip_rubber": {"erg": 3, "hr": -3},
+
 	"vektor_stock_compact": {"erg": 6, "vr": 4}, "vektor_stock_skeleton": {"erg": 9, "sw": 5},
 	"vektor_stock_reinforced": {"vr": -7, "hr": -5, "erg": -4}, "vektor_handguard_compact": {"erg": 5, "stb": -3},
 	"vektor_handguard_long": {"vr": -4, "hr": -4, "erg": -3},
 	"smg_stock_skeleton": {"erg": 7, "vr": 4}, "smg_stock_tactical": {"vr": -5, "hr": -4, "erg": 1},
 	"smg_handguard_short": {"erg": 5, "hr": -2}, "smg_handguard_long": {"vr": -4, "hr": -5, "erg": -4},
-	"galil_handguard_polymer": {"erg": 5, "stb": -2}, "galil_handguard_long": {"vr": -5, "hr": -6, "erg": -5},
-	"galil_stock_precision": {"vr": -9, "sw": -10, "erg": -8}, "galil_grip_ergo": {"erg": 5, "hr": -2},
+	"galil_grip_ergo": {"erg": 5, "hr": -2},
 	"bolt_stock_wood": {}, "bolt_stock_polymer": {"erg": 5, "sd": -4, "sw": 3},
 	"bolt_chassis_precision": {"sw": -18, "stb": 10, "erg": -10}, "bolt_chassis_skeleton": {"erg": 10, "sd": -12, "sw": 5},
 	"cheek_rest": {"sw": -6, "stb": 3},
 	"px_thermal": {"erg": -4}, "px_stabilizer": {}, "px_stock": {"erg": 8, "sd": -10},
-	"scope_6x": {"erg": -9, "sd": 4}, "scope_1_4x": {"erg": -5},
-	"flip_sights": {}, "carry_handle": {"erg": -2},
-	"laser_sight": {}, "weapon_light": {"erg": -2}, "bipod": {"erg": -5}, "grip_angled": {"hr": -5, "erg": 4},
+	"scope_6x": {"erg": -9, "sd": 4},
+	"bipod": {"erg": -5}, "grip_angled": {"hr": -5, "erg": 4},
 	"grip_vertical": {"vr": -7, "hr": -2}, "galil_grip_vertical": {"vr": -6, "hr": -3}, "hand_stop": {"erg": 5, "hr": -2},
-	"suppressor": {"ns": -40, "erg": -6, "heat": 12},
 	"barrel_145": {}, "barrel_145_no_sight": {}, "barrel_20": {"erg": -8, "range": 12, "sw": -4}, "galil_barrel_long": {},
-	"handguard_m4": {}, "handguard_m16": {}, "handguard_ris": {"vr": -3, "hr": -3, "erg": -4},
-	"handguard_slim": {"erg": 4, "hr": -3}, "galil_handguard_classic": {}, "galil_handguard_modern": {"hr": -4, "erg": 2},
+	"handguard_m4": {}, "handguard_m16": {},
+	"galil_handguard_classic": {}, "galil_handguard_modern": {"hr": -4, "erg": 2},
 	"stock_m4": {}, "stock_m16": {}, "galil_stock_folding": {}, "galil_stock_modern": {"vr": -5, "hr": -3, "erg": 3},
 }
 
@@ -154,13 +148,13 @@ func _gun(id: String, extra := []) -> ItemStack:
 
 func test_zenit_set_survives_save() -> void:
 	var pieces := {"handguard": "ak_zenit_liderhg", "stock": "ak_zenit_pt1", "grip": "ak_zenit_rk3a",
-		"mount": "ak_zenit_b13", "cover": "ak_zenit_npn2", "under": "ak_zenit_rl1", "side": "ak_zenit_rp5"}
+		"mount": "ak_zenit_b13", "cover": "ak_zenit_npn2", "under": "ak_zenit_rl1"}
 	var stock := Trading.stock("Gunsmith")
 	var s := _gun("rifle_ak47", pieces.values())
 	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	var model := WeaponModels.build_stack(back)
 	t.eq(model.get_meta("real"), "akm_zntc2.fbx", "matching set uses the supplied artwork")
-	t.eq(model.find_children("*", "MeshInstance3D", true, false).size(), 11, "all source groups visible once")
+	t.eq(model.find_children("*", "MeshInstance3D", true, false).size(), 11, "all retained source groups including the separated cap visible once")
 	model.free()
 	var g := InvGrid.new(10, 10)
 	var slots := pieces.keys()
@@ -208,11 +202,11 @@ func test_definitions_are_sound() -> void:
 			t.eq(p.model, p.library, "catalog model matches library")
 			t.check(not used.has(p.library), "unique model for %s" % id)
 			used[p.library] = true
-	var replaced := ["optics/micro_red_dot", "optics/3x_prism_optic", "optics/4x_fixed_combat_optic",
-		"rail/stubby_vertical_grip", "rail/skeleton_foregrip"]
+	var available := {}
 	for row in manifest:
-		t.eq(used.has(row.id), not row.id in replaced, "library model %s" % row.id)
-	t.eq(used.size(), manifest.size() - replaced.size() + 22, "all supplied models are used")
+		available[row.id] = true
+	var supplied := used.keys().filter(func(key): return not available.has(key))
+	t.eq(supplied.size(), 22, "all supplied models are used")
 
 func test_stacking_and_limits() -> void:
 	var three := {}
@@ -223,14 +217,14 @@ func test_stacking_and_limits() -> void:
 	WeaponStats._limit(wild, func(stat): return WeaponStats.config().stats[stat].get("limit", 0.0))
 	for pair in [["vr", 0.65], ["erg", 1.3], ["sw", 0.6], ["ns", 0.4], ["hfs", 0.75], ["sd", 0.75], ["stb", 1.3], ["hr", 0.65], ["heat", 4.0]]:
 		t.check(is_equal_approx(float(wild[pair[0]]), pair[1]), "%s limit (%s)" % pair)
-	var a := _gun("rifle_ak47", ["ak_handguard_short", "ak_stock_precision", "ak_grip_ergo", "grip_vertical"])
+	var a := _gun("rifle_ak47", ["ak_zenit_liderhg", "ak_stock_skeleton", "ak_zenit_rk3a", "grip_vertical"])
 	var m := WeaponStats.passive(a.parts)
-	t.check(is_equal_approx(float(m.sw), 0.88 * 0.97), "sway multiplies")
-	t.check(is_equal_approx(float(m.erg), 1.06 * 0.92 * 1.06), "ergonomics multiplies")
+	t.check(is_equal_approx(float(m.sw), 1.03), "sway multiplies")
+	t.check(is_equal_approx(float(m.erg), 1.08), "ergonomics multiplies")
 
 func test_order_and_restoration() -> void:
-	var one := _gun("rifle_ak47", ["ak_handguard_short", "ak_side_mount", "prism_3x", "ak_grip_ergo", "grip_stubby", "compensator"])
-	var two := _gun("rifle_ak47", ["compensator", "ak_grip_ergo", "ak_side_mount", "ak_handguard_short", "grip_stubby", "prism_3x"])
+	var one := _gun("rifle_ak47", ["ak_zenit_liderhg", "ak_zenit_b13", "prism_3x", "ak_zenit_rk3a", "grip_stubby", "muzzle_brake"])
+	var two := _gun("rifle_ak47", ["muzzle_brake", "ak_zenit_rk3a", "ak_zenit_b13", "ak_zenit_liderhg", "grip_stubby", "prism_3x"])
 	var w1 := WeaponParts.effective(one)
 	var w2 := WeaponParts.effective(two)
 	t.check(w1 == w2, "installation order does not matter")
@@ -265,13 +259,13 @@ func test_ak_gating_and_cascade() -> void:
 	var g := InvGrid.new(20, 20)
 	t.check(_fit(s, "red_dot_micro", g) != "", "no optic without a mount")
 	t.check(_fit(s, "grip_vertical", g) != "", "no grip on a wooden handguard")
-	t.eq(_fit(s, "ak_side_mount", g), "", "the side mount goes on")
+	t.eq(_fit(s, "ak_zenit_b13", g), "", "the Zenit mount goes on")
 	t.eq(_fit(s, "red_dot_micro", g), "", "and carries a sight")
-	t.eq(_fit(s, "ak_handguard_long", g), "", "tactical handguard swaps in")
+	t.eq(_fit(s, "ak_zenit_liderhg", g), "", "tactical handguard swaps in")
 	t.check(g.stacks().any(func(p): return p.id == "part_ak_handguard_wood"), "the wood goes to the bag")
 	t.eq(_fit(s, "grip_vertical", g), "", "grip goes on the rail")
 	t.eq(_fit(s, "rail_covers", g), "", "covers go on the rail")
-	t.eq(_fit(s, "ak_handguard_short", g), "", "another railed handguard keeps what is on it")
+	t.eq(_fit(s, "ak_zenit_pt1", g), "", "stock change keeps rail accessories")
 	t.check(s.parts.has("under") and s.parts.has("cover"), "grip and covers stayed")
 	t.eq(WeaponParts.remove(s, "handguard", [g]), "", "handguard comes off")
 	t.check(not s.parts.has("under") and not s.parts.has("cover"), "nothing is left floating")
@@ -279,7 +273,7 @@ func test_ak_gating_and_cascade() -> void:
 	t.check(not s.parts.has("optic"), "with its sight")
 
 func test_a_full_bag_changes_nothing() -> void:
-	var s := _gun("rifle_ak47", ["ak_handguard_short", "grip_vertical"])
+	var s := _gun("rifle_ak47", ["ak_zenit_liderhg", "grip_vertical"])
 	var tiny := InvGrid.new(2, 1)
 	var before := WeaponParts.signature(s)
 	t.check(WeaponParts.remove(s, "handguard", [tiny]) != "", "no room for handguard and grip")
@@ -289,7 +283,7 @@ func test_a_full_bag_changes_nothing() -> void:
 func test_nothing_is_duplicated() -> void:
 	var s := ItemStack.create("rifle_ak47")
 	var g := InvGrid.new(20, 20)
-	for id in ["ak_handguard_short", "grip_vertical", "ak_side_mount", "micro_x"]:
+	for id in ["ak_zenit_liderhg", "grip_vertical", "ak_zenit_b13", "micro_x"]:
 		if ItemDB.has("part_" + id):
 			g.add_auto(_part(id))
 	var count := func(): return g.stacks().size() + s.parts.size()
@@ -304,14 +298,11 @@ func test_nothing_is_duplicated() -> void:
 		t.eq(count.call(), total, "removing only moves parts")
 
 func test_conditional_effects() -> void:
-	var laser := _gun("rifle_ak47", ["ak_handguard_short", "laser_sight"])
-	var off := WeaponParts.effective(laser)
-	t.check(is_equal_approx(float(off.spread_hip), 3.0), "laser off gives nothing")
-	t.check(is_equal_approx(float(WeaponParts.effective(laser, {"laser": true}).spread_hip), 3.0 * 0.88), "laser on")
-	var ir := _gun("rifle_ak47", ["ak_handguard_short", "ir_module"])
-	t.check(is_equal_approx(float(WeaponParts.effective(ir, {"laser": true}).spread_hip), 3.0), "IR needs its own condition")
-	t.check(is_equal_approx(float(WeaponParts.effective(ir, {"ir": true}).spread_hip), 3.0 * 0.88), "IR in the dark")
-	var pod := _gun("rifle_ak47", ["ak_handguard_short", "bipod"])
+	var empty := _gun("rifle_ak47", ["ak_zenit_liderhg"])
+	t.check("side" in WeaponParts.editor_slots(empty), "editor retains side rail")
+	t.eq(WeaponParts.compatible_ids(empty,"side"), [], "no side equipment available")
+	t.eq(WeaponParts.effective(empty, {"laser":true,"ir":true}), WeaponParts.effective(empty), "no bonus from empty rail")
+	var pod := _gun("rifle_ak47", ["ak_zenit_liderhg", "bipod"])
 	var folded := WeaponParts.effective(pod)
 	var down := WeaponParts.effective(pod, {"bipod": true})
 	t.check(is_equal_approx(float(down.get("sway", 1.0)), 0.4), "deployed sway passes the passive limit")
@@ -323,24 +314,17 @@ func test_conditional_effects() -> void:
 	t.check(is_equal_approx(float(still.recoil_recover), 8.0 * 1.15), "stabiliser stability")
 	t.check(is_equal_approx(float(WeaponParts.effective(px).sway), 0.8), "stabiliser off")
 
-func test_suppressor_wear() -> void:
-	var s := _gun("rifle_m4_carbine", ["supp_oilcan"])
-	var can: ItemStack = s.parts.muzzle
-	t.eq(int(can.durability), 120, "starts whole")
-	var fresh := WeaponParts.effective(s)
-	var sig := WeaponParts.signature(s)
-	can.durability = 0.0
-	var spent := WeaponParts.effective(s)
-	t.check(fresh.suppressed and not spent.suppressed, "stops suppressing")
-	t.check(is_equal_approx(float(spent.noise), 105.0), "as loud as without it")
-	t.check(is_equal_approx(float(spent.heat), 1.2) and float(spent.handling) < 1.1, "still heats and weighs on handling")
-	t.check(WeaponParts.signature(s) != sig, "the build is seen to change")
-	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	t.eq(back.parts.muzzle.durability, 0.0, "wear survives saving")
+func test_factory_suppressors() -> void:
+	for id in ["smg_ghm9","lmg_m249_field","lmg_m249_para","rifle_l115a3"]:
+		var gun := ItemStack.create(id)
+		var bag := InvGrid.new(10,10)
+		t.check(WeaponParts.effective(gun).get("suppressed",false), id+" suppressed at issue")
+		t.eq(WeaponParts.remove(gun,"muzzle",[bag]), "", "remove factory suppressor")
+		t.check(not WeaponParts.effective(gun).get("suppressed",false), id+" unsuppressed after removal")
 
 func test_save_round_trip() -> void:
-	var s := _gun("rifle_ak47", ["ak_handguard_long", "ak_railed_cover", "scope_1_8x", "ak_stock_precision", "ak_grip_ergo",
-		"supp_military", "grip_folding", "laser_light", "rail_covers"])
+	var s := _gun("rifle_ak47", ["ak_zenit_liderhg", "ak_zenit_b13", "combat_4x", "ak_stock_skeleton", "ak_zenit_rk3a",
+		"muzzle_brake", "grip_vertical", "rail_covers"])
 	s.parts.handguard.finish = "tan"
 	var back := ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	t.eq(WeaponParts.signature(back), WeaponParts.signature(s), "nested build survives")
@@ -364,9 +348,9 @@ func test_old_saves_keep_their_guns() -> void:
 	SaveMigration.fit_new_furniture(save)
 	t.eq(JSON.stringify(save), once, "migrating twice changes nothing")
 	var got := ItemStack.from_dict(ak)
-	t.eq(got.parts.size(), 5, "optic and grip kept, furniture and mount added")
-	t.eq(got.parts.handguard.id, "part_ak_handguard_short", "a rail for the grip")
-	t.eq(got.parts.mount.id, "part_ak_railed_cover", "a rail for the sight")
+	t.eq(got.parts.size(), 7, "optic and foregrip kept, furniture, pistol grip, cap and mount added")
+	t.eq(got.parts.handguard.id, "part_ak_zenit_liderhg", "a rail for the grip")
+	t.eq(got.parts.mount.id, "part_ak_zenit_b13", "a rail for the sight")
 	t.check(got.parts.mount.found_in_raid, "granted parts follow the gun")
 	for slot in got.parts:
 		var trial := ItemStack.create("rifle_ak47")
@@ -395,10 +379,10 @@ func test_magnifier_pair() -> void:
 		t.eq(ItemStack.from_dict({"id": old}).id, updated, "old sight migrates")
 		t.check(updated in Trading.stock("Gunsmith") and not old in Trading.stock("Gunsmith"), "current shop stock")
 	var legacy := ItemStack.from_dict({"id": "rifle_ak47", "parts": {
-		"mount": {"id": "part_ak_side_mount"}, "optic": {"id": "part_magnifier_3x", "fir": true}}})
+		"mount": {"id": "part_ak_zenit_b13"}, "optic": {"id": "part_magnifier_3x", "fir": true}}})
 	t.check(legacy.parts.magnifier.found_in_raid and legacy.parts.optic.id == "part_red_dot_micro", "legacy pair")
-	for dot in ["red_dot_micro", "holo_compact", "reflex_open"]:
-		var s := _gun("rifle_ak47", ["ak_railed_cover"])
+	for dot in ["red_dot_micro", "holo_compact"]:
+		var s := _gun("rifle_slr")
 		t.check(_fit(s, "magnifier_3x", g) != "", "no standalone magnifier")
 		t.eq(_fit(s, dot, g), "", "base sight")
 		t.check("magnifier" in WeaponParts.slots(s), "magnifier slot opens")
@@ -414,6 +398,9 @@ func test_magnifier_pair() -> void:
 		pw.ads_t = 1.0
 		pw._build_scope_display()
 		t.check(m.has_node("Part_magnifier/ScopeDisplay") and pw.dot_sight(), "paired view retains powered dot")
+		var lens := pw._scope_display.material_override as ShaderMaterial
+		t.check(lens.get_shader_parameter("magnified_dot") and lens.get_shader_parameter("dot_active"),
+			"the lens draws the powered dot when the HUD reticle is suppressed")
 		pw.optic_powered = false
 		t.check(not pw.dot_sight(), "magnification does not bypass battery state")
 		pw.free()
@@ -497,14 +484,14 @@ func _contact_height(parent: Node3D, child: Node3D, above: bool) -> float:
 	return (start.y + (-closest if above else closest)) / SCALE
 
 func test_ak_accessories_follow_replacement_meshes() -> void:
-	for guard in ["ak_handguard_short", "ak_handguard_long", "ak_zenit_liderhg"]:
+	for guard in ["ak_zenit_liderhg"]:
 		var model := WeaponModels.build_stack(_gun("rifle_ak47", [guard, "grip_stubby"]))
 		var grip := model.get_node("Part_under") as Node3D
 		var bottom := _contact_height(model.get_node("Part_handguard"), grip, false)
 		var top: float = grip.position.y + _boxes(grip)[0].end.y
 		t.check(absf(top - bottom) < 0.0015, "%s grip meets local underside (%.4f vs %.4f)" % [guard, top, bottom])
 		model.free()
-	for parts in [["ak_side_mount"], ["ak_railed_cover"], ["ak_zenit_b13"],
+	for parts in [["ak_zenit_b13"],
 			["ak_zenit_liderhg", "ak_zenit_pt1", "ak_zenit_rk3a", "ak_zenit_b13"]]:
 		var model := WeaponModels.build_stack(_gun("rifle_ak47", parts + ["red_dot_micro"]))
 		var optic := model.get_node("Optic") as Node3D
@@ -515,8 +502,8 @@ func test_ak_accessories_follow_replacement_meshes() -> void:
 
 ## A factory gun with `id` on it, fitting whatever it needs first, or null if it never goes on.
 func _with(gun: String, id: String) -> ItemStack:
-	var helpers := [[], ["ak_side_mount"], ["ak_handguard_short"], ["ak_zenit_liderhg"], ["handguard_ris"], ["handguard_slim"],
-		["galil_handguard_long"], ["smg_handguard_short"], ["vektor_handguard_compact"], ["bolt_stock_wood"],
+	var helpers := [[], ["ak_zenit_b13"], ["ak_zenit_liderhg"],
+		["galil_handguard_modern"], ["smg_handguard_short"], ["vektor_handguard_compact"], ["bolt_stock_wood"],
 		["-handguard", "barrel_20"], ["-handguard", "barrel_145"], ["-rear"], ["-barrel"]]
 	for help in helpers:
 		var s := ItemStack.create(gun)
@@ -603,23 +590,6 @@ func _heard() -> float:
 	var shots: Array = Stimuli.recent.filter(func(e): return e.kind == "gunshot")
 	return float(shots[0].radius) if not shots.is_empty() else -1.0
 
-func test_firing_wears_the_oil_can_and_carries_the_noise() -> void:
-	var gun := _gun("rifle_m4_carbine", ["supp_oilcan"])
-	gun.parts.muzzle.durability = 2.0
-	var r: Raid = await _deploy(gun)
-	var pw: PlayerWeapons = r.player.weapons
-	_shoot(r)
-	t.check(is_equal_approx(_heard(), 105.0 * 0.75), "heard at the suppressed distance (%.1f)" % _heard())
-	t.eq(int(pw.stack.parts.muzzle.durability), 1, "a shot wears the can")
-	_shoot(r)
-	t.eq(int(pw.stack.parts.muzzle.durability), 0, "and the last one finishes it")
-	t.check(not pw.wdef.suppressed, "the weapon in hand updates")
-	_shoot(r)
-	t.check(is_equal_approx(_heard(), 105.0), "now heard like a bare muzzle (%.1f)" % _heard())
-	t.eq(int(pw.stack.parts.muzzle.durability), 0, "a spent can stays spent")
-	r.queue_free()
-	await t.get_tree().process_frame
-
 func test_aiming_costs_stamina() -> void:
 	var r: Raid = await _deploy(_gun("rifle_rem700"))
 	var pw: PlayerWeapons = r.player.weapons
@@ -635,16 +605,9 @@ func test_aiming_costs_stamina() -> void:
 	r.queue_free()
 	await t.get_tree().process_frame
 
-func test_laser_bipod_and_light_in_play() -> void:
-	var r: Raid = await _deploy(_gun("rifle_ak47", ["ak_handguard_short", "laser_sight", "bipod"]))
+func test_bipod_in_play() -> void:
+	var r: Raid = await _deploy(_gun("rifle_ak47", ["ak_zenit_liderhg", "bipod"]))
 	var pw: PlayerWeapons = r.player.weapons
-	var hip := 3.0
-	t.check(is_equal_approx(float(pw.wdef.spread_hip), hip * 0.88), "the laser is on when drawn")
-	Input.action_press("weapon_device")
-	await t.get_tree().process_frame
-	await t.get_tree().process_frame
-	Input.action_release("weapon_device")
-	t.check(is_equal_approx(float(pw.wdef.spread_hip), hip), "P switches it off")
 	var standing := float(pw.wdef.recoil_v)
 	r.player.crouching = true
 	t.check(WeaponParts.bipod_braced(pw.stack, true, true, 0.0), "crouched and still braces")
@@ -652,81 +615,28 @@ func test_laser_bipod_and_light_in_play() -> void:
 	r.queue_free()
 	await t.get_tree().process_frame
 
-	r = await _deploy(_gun("rifle_ak47", ["ak_handguard_short", "light_high"]), "dusk")
-	r.player.flashlight.visible = true
-	await _wait(0.2)
-	var want := float(ItemDB.get_def("part_light_high").part.device.light.detect)
-	t.check(is_equal_approx(r.player.light_detect_mult(), want), "the mounted light sets how far you are seen")
-	r.player.weapons.request_slot("")
-	await _wait(1.0)
-	t.check(is_equal_approx(r.player.light_detect_mult(), Player.HAND_LAMP_DETECT), "holstered, it is the hand lamp again")
-	r.player.flashlight.visible = false
-	t.eq(r.player.light_detect_mult(), 1.0, "and nothing when off")
-	r.queue_free()
-	await t.get_tree().process_frame
-
-func test_m4_reload_exchange_and_cancel() -> void:
-	var r: Raid = await _deploy(_gun("rifle_m4_carbine"))
+func test_slr_reload_exchange_and_cancel() -> void:
+	var r: Raid = await _deploy(_gun("rifle_slr"))
 	var pw: PlayerWeapons = r.player.weapons
-	var m := pw._m4
-	for empty in [false,true]:
-		var initial := 0 if empty else 8
+	for initial in [0,8]:
 		pw.stack.rounds = initial
-		t.check(r.player.loadout.add_auto(ItemStack.create(pw.stack.ammo_type,30)), "M4 reserve")
-		for phase in [0.15,0.39,0.55]:
-			pw.start_reload()
-			t.eq(pw.state,"reloading","M4 starts")
-			pw.state_t = phase*pw.reload_total()
-			pw._process_reload()
-			m.reload_pose(phase,empty)
-			pw._cancel_reload()
-			t.eq(pw.stack.rounds,initial,"interruption before seating")
-			t.check(m.mag.visible and not m.spare.visible and m.mag.transform.is_equal_approx(m.rest),"mag reset")
-			t.check(m.wrist == Transform3D.IDENTITY and m.action.position == m.action_rest,"arm and action reset")
+		t.check(r.player.loadout.add_auto(ItemStack.create(pw.stack.ammo_type,30)), "SLR reserve")
 		var reserve := pw.reserve_count()
 		pw.start_reload()
-		var total := pw.reload_total()
-		for phase in [0.18,0.42,0.48,0.52,0.56,0.61,0.62,0.65,0.84,0.86,1.0]:
-			pw.state_t = phase*total
-			pw._process_reload()
-			m.reload_pose(phase,empty)
-			t.check(m.action.position == m.action_rest, "M4 charging handle stays latched during the exchange")
-			t.eq(pw.stack.rounds,initial if phase<0.62 else (30 if empty else 31),"M4 transfer at seating")
-			if phase==0.42:
-				t.check(m.spare.visible and m.mag.visible!=empty,"retention versus empty drop")
-			if phase >= 0.48 and phase <= 0.65:
-				var held := m.spare if phase < 0.62 else m.mag
-				var wrist := m.support + m.wrist * m.WRIST_OFFSET
-				t.check(held.visible and wrist.distance_to(held.transform * m.INSERT_GRIP) < 0.001, "M4 wrist stays with incoming magazine")
-				t.check(m.fingers.grasp == 1.0 and m.fingers.strip == 0.0, "M4 fingers keep hold through seating")
-			if phase==0.62:
-				t.check(m.mag.visible and m.mag.transform.is_equal_approx(m.rest),"seated")
-			if phase == 0.84:
-				t.eq(m.fingers.press, 1.0 if empty else 0.0, "M4 presses catch only on empty")
-				if empty:
-					var wrist := m.support + m.wrist * m.WRIST_OFFSET
-					t.check(wrist.is_equal_approx(m.CATCH_GRIP), "M4 wrist reaches bolt catch")
-		t.eq(pw.state,"idle","M4 finishes")
-		t.eq(pw.reserve_count()+pw.stack.rounds,reserve+initial,"M4 conserves ammo")
-	pw.stack.rounds = 0
-	t.check(r.player.loadout.add_auto(ItemStack.create(pw.stack.ammo_type,30)), "M4 reserve for interrupted swap")
-	pw.start_reload()
-	pw.state_t = pw.reload_total() * 0.54
-	pw._process_reload()
-	var raised := m.reload_pose(0.54, true)
-	var held_before := m.spare.transform
-	pw.request_slot("")
-	t.check(pw._reload_events.is_empty() and pw.stack.rounds == 0, "M4 swap cancels ammo transfer immediately")
-	t.check(m.movement(0, 0, 0).is_equal_approx(raised), "M4 starts holstering from the visible pose")
-	t.check(m.movement(0, 0, 0.75).origin.y < 0.0, "M4 lowers during interrupted swap")
-	t.check(m.spare.visible and m.spare.transform.is_equal_approx(held_before), "M4 carries the held magazine out of frame")
-	await _wait(pw.SWAP_TIME + 0.15)
-	t.check(pw.stack == null and pw._m4 == null, "M4 and spare leave together")
+		t.eq(pw.state,"reloading","SLR reload starts")
+		pw.state_t = 0.15 * pw.reload_total()
+		pw._process_reload()
+		pw._cancel_reload()
+		t.eq(pw.stack.rounds,initial,"interruption before seating")
+		pw.start_reload()
+		await _wait(pw.reload_total() + 0.3)
+		t.check(pw.stack.rounds >= 30, "SLR magazine filled")
+		t.eq(pw.stack.rounds + pw.reserve_count(),initial + reserve,"rounds conserved")
 	r.queue_free()
 	await t.get_tree().process_frame
 
 func test_reload_switch_and_third_person_keep_the_build() -> void:
-	var gun := _gun("rifle_ak47", ["ak_handguard_long", "ak_stock_precision", "ak_side_mount", "prism_3x", "grip_folding", "supp_military"])
+	var gun := _gun("rifle_ak47", ["ak_zenit_liderhg", "ak_stock_skeleton", "ak_zenit_b13", "prism_3x", "grip_vertical", "muzzle_brake"])
 	var r: Raid = await _deploy(gun)
 	var pw: PlayerWeapons = r.player.weapons
 	var built := WeaponParts.signature(pw.stack)
@@ -752,7 +662,7 @@ func test_reload_switch_and_third_person_keep_the_build() -> void:
 func test_installing_in_a_raid_can_be_interrupted() -> void:
 	var r: Raid = await _deploy(_gun("rifle_ak47"))
 	var pw: PlayerWeapons = r.player.weapons
-	var mount := _part("ak_side_mount")
+	var mount := _part("ak_zenit_b13")
 	Profile.loadout.add_auto(mount)
 	var panel := WeaponModPanel.new()
 	panel.setup(pw.stack, r.player.loadout, null, r.player)
@@ -818,7 +728,7 @@ func test_a_version_6_save_loads_with_its_guns_whole() -> void:
 	t.check(Profile.load_save(), "loaded")
 	var rifle: ItemStack = Profile.stash.stacks().filter(func(s): return s.id == "rifle_ak47")[0]
 	t.eq(rifle.parts.under.id, "part_grip_vertical", "the grip survives")
-	t.eq(rifle.parts.handguard.id, "part_ak_handguard_short", "on a handguard that takes it")
+	t.eq(rifle.parts.handguard.id, "part_ak_zenit_liderhg", "on a handguard that takes it")
 	t.eq(rifle.parts.stock.id, "part_ak_stock_wood", "with its stock")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.save_path + ".v6.bak"))
 	Profile.new_profile()
@@ -879,10 +789,159 @@ func test_armory_builds_and_magazines() -> void:
 	t.eq(_fit(vss, "mag_as_val", bag), "", "shared 9x39 magazine")
 	t.eq(int(WeaponParts.effective(vss).mag), 20, "larger magazine sets capacity")
 	t.check(_fit(vss, "mag_qbz191", bag) != "", "reject unrelated rifle magazines")
-	t.check(_fit(vss, "suppressor", bag) != "", "integral suppressor cannot be stacked")
+	t.check(_fit(vss, "ghm9_can", bag) != "", "integral suppressor cannot be stacked")
 	t.check(_fit(vss, "vzor4", bag) != "", "dedicated VSS mount has no top rail")
 	var rail_gun := ItemStack.create("smg_ghm9")
 	t.eq(_fit(rail_gun, "magnifier_3x", bag), "", "magnifier behind new dot")
+
+func _triangles(model: Node3D, slot := "") -> int:
+	var total := 0
+	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if slot != "" and m.get_meta("slot", "") != slot:
+			continue
+		for surface in m.mesh.get_surface_count():
+			total += int(m.mesh.surface_get_array_index_len(surface) / 3)
+	return total
+
+func test_armory_muzzle_modules() -> void:
+	# Factory tip, bare seat and the source triangle count of the removed fitting.
+	for row in [["rifle_slr", 0.436, 0.390, 3452], ["rifle_qbz97", 0.369, 0.298, 1904]]:
+		var gun := _gun(row[0])
+		var bag := InvGrid.new(4, 4)
+		var tip: ItemStack = gun.parts.muzzle
+		var fitted := WeaponModels.build_stack(gun)
+		t.check(is_equal_approx(-fitted.get_node("Muzzle").position.z, row[1]), gun.id + " factory tip")
+		t.eq(WeaponParts.remove(gun, "muzzle", [bag]), "", gun.id + " remove factory tip")
+		var bare := WeaponModels.build_stack(gun)
+		t.check(is_equal_approx(-bare.get_node("Muzzle").position.z, row[2]), gun.id + " bare seat")
+		t.eq(_triangles(fitted) - _triangles(bare), row[3], gun.id + " only the tip comes off")
+		t.eq(WeaponParts.fit(gun, tip, [bag]), "", gun.id + " refit original tip")
+		bare.free()
+		fitted.free()
+	for row in [["rifle_as_val", 4104], ["rifle_vss", 284]]:
+		var gun := _gun(row[0])
+		var model := WeaponModels.build_stack(gun)
+		t.check("muzzle" not in WeaponParts.slots(gun), gun.id + " integral suppressor stays fixed")
+		t.eq(_triangles(model, "muzzle"), row[1], gun.id + " separate integral suppressor")
+		model.free()
+
+func test_armory_lenses() -> void:
+	_check_lenses("rifle_m200","m200","optic",256)
+	_check_lenses("rifle_l115a3","l115a3","optic",1020)
+	_check_lenses("smg_ghm9","vzor","vzor4",276)
+
+func _check_lenses(gun: String, folder: String, model: String, expected: int) -> void:
+	var fitted := WeaponModels.build_stack(_gun(gun))
+	var loose := WeaponModels.build_part(folder,model)
+	for glass in [loose, fitted.get_node("Optic")]:
+		var lenses := 0
+		for m: MeshInstance3D in glass.find_children("*", "MeshInstance3D", true, false):
+			for surface in m.mesh.get_surface_count():
+				var mat := m.get_active_material(surface) as StandardMaterial3D
+				if mat and mat.resource_name == "SightGlass":
+					t.eq(mat.transparency, BaseMaterial3D.TRANSPARENCY_ALPHA, gun+" transparent lens surface")
+					lenses += int(m.mesh.surface_get_array_index_len(surface) / 3)
+		t.eq(lenses,expected,gun+" retains all lens islands")
+	loose.free()
+	fitted.free()
+
+func test_transfer_holographic_parts() -> void:
+	var bag := InvGrid.new(30, 30)
+	var m249 := ItemStack.create("lmg_m249_field")
+	var old := m249.to_dict()
+	old.parts_version = 1
+	old.parts.erase("riser")
+	old.parts.erase("magnifier")
+	var restored := ItemStack.from_dict(old)
+	t.check(restored.parts.has("riser") and not restored.parts.has("magnifier"), "v1 splits only the existing holo")
+	var parts := m249.parts.duplicate()
+	t.eq(WeaponParts.remove(m249, "optic", [bag]), "", "detach complete sight")
+	var gun := _gun("rifle_mcx")
+	for slot in ["optic", "riser", "magnifier"]:
+		t.eq(WeaponParts.fit(gun, parts[slot], [bag]), "", "transfer " + slot)
+	var raised := WeaponModels.build_stack(gun)
+	t.eq(WeaponParts.remove(gun, "riser", [bag]), "", "lower sight without detaching magnifier")
+	var low := WeaponModels.build_stack(gun)
+	t.check(is_equal_approx(raised.get_node("Optic").position.y - low.get_node("Optic").position.y, 0.029), "riser height")
+	t.eq(WeaponParts.zoom_range(gun), Vector2(3, 3), "low pair still magnifies")
+	t.eq(WeaponParts.remove(gun, "magnifier", [bag]), "", "detach hinge")
+	t.eq(WeaponParts.zoom_range(gun), Vector2.ONE, "unmagnified holo")
+	raised.free()
+	low.free()
+	var zenit := _gun("rifle_ak47", ["ak_zenit_b13", "m249_optic", "m249_magnifier"])
+	t.eq(WeaponParts.zoom_range(zenit), Vector2(3, 3), "low pair on Zenit mount")
+	t.eq(WeaponParts.fit(zenit, parts.riser, [bag]), "", "Zenit mount accepts raised pair")
+	t.eq(WeaponParts.validate_build(zenit), "", "raised pair has clearance")
+
+func test_m249_alternate_magnifier_carrier() -> void:
+	for id in ["lmg_m249_field", "lmg_m249_para"]:
+		var gun := _gun(id)
+		var bag := InvGrid.new(16, 16)
+		t.eq(_fit(gun, "magnifier_3x", bag), "", id + " install generic magnifier")
+		var sight := Vector3.ZERO
+		for folded in [true, false]:
+			if not folded:
+				t.eq(WeaponParts.remove(gun, "rear", [bag]), "", id + " omit folded sights")
+			var pair := WeaponModels.build_stack(gun)
+			var carrier := pair.get_node("Part_magnifier/Carrier") as MeshInstance3D
+			var bounds := WeaponModels._relative_xf(carrier, pair) * carrier.get_aabb()
+			var seat := 0.0504 if id == "lmg_m249_field" else 0.0572
+			if not folded:
+				seat = 0.0244 if id == "lmg_m249_field" else 0.032
+			t.check(bounds.position.y <= seat and bounds.position.y > seat - 0.001,
+				id + " carrier meets the active cover or folded sight")
+			var holder := pair.get_node("Part_magnifier") as Node3D
+			t.check(bounds.end.y > holder.position.y + 0.009, id + " crown meets underside of housing")
+			if folded:
+				sight = pair.get_node("Sight").position
+			else:
+				t.check(sight.is_equal_approx(pair.get_node("Sight").position), id + " unchanged lens framing")
+			pair.free()
+
+func test_armory_paired_sights() -> void:
+	for id in ["rifle_slr", "rifle_qbz191", "lmg_m249_field", "lmg_m249_para"]:
+		var gun := _gun(id)
+		var bag := InvGrid.new(8, 8)
+		if gun.parts.has("magnifier"):
+			var para: bool = id == "lmg_m249_para"
+			var pair := WeaponModels.build_stack(gun)
+			var glass: ItemStack = gun.parts.magnifier
+			var aim := Vector3(0, 0.1035, 0.139) if para else Vector3(0, 0.097, 0.14021277)
+			var holder := pair.get_node("Part_magnifier") as Node3D
+			t.check(not holder.has_node("Carrier"), id + " factory magnifier keeps its own hinge")
+			var dot := pair.get_node("Optic") as Node3D
+			t.check(holder.position.is_equal_approx(dot.position + Vector3.BACK * 0.085 - Vector3.UP * 0.027), id + " seated hinge")
+			t.check(aim.is_equal_approx(pair.get_node("Sight").position), id + " retained sight axis")
+			if para:
+				var lens: Vector3 = holder.transform * holder.get_node("ScopeLens").position
+				var offset: Vector3 = pair.get_meta("eyepiece_offset")
+				t.check((lens - offset).is_equal_approx(aim + Vector3.FORWARD * 0.010), "Para lens projects at the authored depth")
+			t.eq(WeaponParts.zoom_range(gun), Vector2(3, 3), id + " factory zoom")
+			t.eq(WeaponParts.remove(gun, "magnifier", [bag]), "", id + " remove magnifier")
+			var single := WeaponModels.build_stack(gun)
+			t.eq(WeaponParts.sight_kind(gun), "dot", id + " standalone holo")
+			t.check(single.has_node("Optic/ScopeLens") and not single.has_node("Part_magnifier"), id + " clear dot")
+			t.eq(_triangles(pair) - _triangles(single), _triangles(holder), id + " only magnifier comes off")
+			t.eq(WeaponParts.fit(gun, glass, [bag]), "", id + " restore magnifier")
+			t.eq(WeaponParts.remove(gun, "optic", [bag]), "", id + " remove optic with magnifier")
+			t.check(bag.contains(glass) and not gun.parts.has("magnifier"), id + " returns dependent part")
+			single.free()
+			pair.free()
+		t.eq(WeaponParts.sight_kind(gun), "iron", id + " front and rear in use")
+		var irons := WeaponModels.build_stack(gun)
+		var rear: ItemStack = gun.parts.rear
+		t.eq(WeaponParts.remove(gun, "rear", [bag]), "", id + " remove paired sights")
+		var bare := WeaponModels.build_stack(gun)
+		t.eq(WeaponParts.sight_kind(gun), "none", id + " irons absent")
+		var front := WeaponModels.build_part(gun.def().weapon.model, "front_sight")
+		var loose := WeaponModels.build_part(gun.def().weapon.model, "sights")
+		t.eq(_triangles(irons, "rear"), _triangles(loose) + _triangles(front), id + " paired geometry")
+		t.eq(_triangles(irons) - _triangles(bare), _triangles(irons, "rear"), id + " both sights come off")
+		t.eq(WeaponParts.fit(gun, rear, [bag]), "", id + " restore both sights")
+		loose.free()
+		front.free()
+		bare.free()
+		irons.free()
 
 const Rails := WeaponParts.Rails
 
@@ -890,12 +949,12 @@ func test_rail_catalog() -> void:
 	preload("res://tools/weapons/attachments/rail_audit.gd").run(t,OS.get_environment("LH_RAIL_REPORT"))
 
 func test_rail_travel() -> void:
-	for s in [_gun("rifle_mcx",["holo_compact","laser_light","grip_vertical"]),
-			_gun("rifle_ak47",["ak_railed_cover","ak_handguard_long","holo_compact","laser_light","grip_vertical"])]:
+	for s in [_gun("rifle_mcx",["holo_compact","grip_vertical"]),
+			_gun("rifle_ak47",["ak_zenit_b13","ak_zenit_liderhg","holo_compact","grip_vertical"])]:
 		var stats := WeaponParts.effective(s)
 		var original := WeaponParts.signature(s)
 		var before := WeaponModels.build_stack(s)
-		for slot in ["optic","side","under"]:
+		for slot in ["optic","under"]:
 			var rows := Rails.choices(s,slot)
 			t.check(rows.size()>1,"several stops on "+slot)
 			var old := WeaponParts.signature(s)
@@ -905,8 +964,7 @@ func test_rail_travel() -> void:
 		var after := WeaponModels.build_stack(s)
 		t.check(before.get_node("Sight").position.z > after.get_node("Sight").position.z,"sight travels forward")
 		t.check(before.get_node("GripL").position.z > after.get_node("GripL").position.z,"hand follows grip")
-		for key in ["Laser","Light"]:
-			t.check(before.get_node(key).position.x < -0.03 and after.get_node(key).position.x > 0.03,key+" follows the outward face")
+		t.check("side" in WeaponParts.editor_slots(s), "empty side rail stays selectable")
 		t.check(original!=WeaponParts.signature(s) and stats==WeaponParts.effective(s),"visual change only")
 		var json = JSON.parse_string(JSON.stringify(s.to_dict()))
 		var copy := ItemStack.from_dict(json)
@@ -920,13 +978,10 @@ func test_rail_travel() -> void:
 
 func test_rail_clearance_and_migration() -> void:
 	var s := _gun("rifle_mcx",["holo_compact","rail_covers"])
-	var scoped := _gun("rifle_mcx",["scope_1_8x","rail_covers"])
+	var scoped := _gun("rifle_mcx",["combat_4x","rail_covers"])
 	var layout := Rails.resolve(scoped.id,scoped.parts,scoped.rail_positions)
 	t.check(layout.missing.is_empty() and not Rails.conflicts(layout.seats.optic,layout.seats.cover),"use both ends of a shared rail")
-	var pistol := _gun("pistol_p9",["weapon_light"])
-	var lamp := WeaponModels.build_stack(pistol)
-	t.check(absf(lamp.get_node("Light").position.x)<0.001 and lamp.get_node("Light").position.y < -0.04,"pistol lamp faces down from the frame")
-	lamp.free()
+	t.check("side" in WeaponParts.editor_slots(_gun("pistol_p9")), "pistol socket retained")
 	var rows := Rails.choices(s,"optic")
 	t.check(rows.back().blocked,"cover blocks forward stops")
 	t.check(Rails.move(s,"optic",rows.back().key,WeaponParts.signature(s))!="","cannot overlap the cover")
@@ -936,9 +991,9 @@ func test_rail_clearance_and_migration() -> void:
 		var frame: Transform3D = model.get_meta("grip_mounts").cover.frame
 		t.check(frame.origin.y>0.025 and frame.origin.z< -0.18,"cover clears receiver "+id)
 		model.free()
-	var ak := _gun("rifle_ak47",["ak_handguard_long","afg_hera"])
+	var ak := _gun("rifle_ak47",["ak_zenit_liderhg","afg_hera"])
 	var tiny := InvGrid.new(2,1)
-	var small := _part("ak_handguard_short")
+	var small := _part("ak_handguard_wood")
 	tiny.add_auto(small)
 	t.check(WeaponParts.fit(ak,small,[tiny])!="" and ak.parts.has("under"),"shorter rail swap is atomic")
 	Profile.new_profile()

@@ -54,6 +54,9 @@ func refresh() -> void:
 				map.text += "  /  Leader selects"
 			add_child(map)
 			if Coop.wire.hosting and (Profile.selected_vehicle!="" or Profile.selected_aircraft!=""):
+				var note := VehicleGarage.departure_note(Profile,Coop.zone)
+				if note != "":
+					add_child(UITheme.wrapped(note, UITheme.WARN,410))
 				add_child(UITheme.button("Crew access   /   "+("Squad" if Coop.share_transport else "Owner only"),func():
 					Coop.share_transport = not Coop.share_transport
 					refresh()))

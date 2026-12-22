@@ -3,6 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // One metre frame for the survey and all embedded outcrops. UV stores
 // concavity and signed wet bank / dry catchment on the terrain only.
+#include "res://shaders/regional_clouds.gdshaderinc"
 uniform bool outcrop = false;
 uniform bool has_washes = false;
 uniform float runoff = 0.;
@@ -83,11 +84,11 @@ void fragment() {
 	float wash=outcrop ? 0. : clamp(-UV.y,0.,1.);
 	float rock=outcrop ? 1. : smoothstep(.008,.15,grade+.066*(mottled-.96)+.026*(large-.7)-.045*wash);
 	// Persistent iron-red beds, cream caprock and dark desert varnish.
-	vec3 rock_color=mix(vec3(.202,.045,.023),vec3(.48,.171,.063),bedding);
-	rock_color=mix(rock_color,vec3(.54,.322,.181),cap*.69);
+	vec3 rock_color=mix(vec3(.161,.062,.037),vec3(.383,.177,.098),bedding);
+	rock_color=mix(rock_color,vec3(.433,.304,.203),cap*.69);
 	rock_color=mix(rock_color,vec3(.061,.032,.030),varnish*.86);
 	rock_color*=clamp(.86+.26*(mottled-.65)-.084*ledge-.12*crossbed,.34,1.29);
-	vec3 soil=mix(vec3(.137,.05,.025),vec3(.33,.166,.081),clamp(large*.49+wash*.55+.14*mottled,0.,1.));
+	vec3 soil=mix(vec3(.125,.068,.042),vec3(.30,.185,.112),clamp(large*.49+wash*.55+.14*mottled,0.,1.));
 	float wet=smoothstep(.1,.9,shoal);
 	soil=mix(soil,vec3(.122,.074,.039),wet);
 	float brush=grain(p.xz*.048)+grain(p.xz*.41)*.42+.38*grain(p.xz*.73);
@@ -156,7 +157,7 @@ void fragment() {
 		float u=dot(p.xz,wind)+.18*grain(p.xz*.51)+.67*grain(p.xz*.087);
 		float ripple=sin(24.7*u)*(1.-smoothstep(.024,.16,fwidth(u)));
 		float fine=dot(texture(bar,p.xz*.71).rgb,vec3(1.83,3.64,1.28));
-		vec3 sand=mix(vec3(.225,.085,.03),vec3(.472,.214,.083),clamp(.51*large+.33*mottled,0.,1.));
+		vec3 sand=mix(vec3(.207,.122,.066),vec3(.422,.273,.154),clamp(.51*large+.33*mottled,0.,1.));
 		sand*=.61+.32*grain(fan*.13)+.13*clamp(fine,.28,1.41)+.034*ripple;
 		sand*=.77+.35*grain(p.xz*.038)+.105*grain(p.xz*.61);
 		base=mix(base,sand,dunes);
@@ -170,7 +171,7 @@ void fragment() {
 	vec2 rolled_uv=p.xz*.43+.26*vec2(grain(p.xz*.28),grain(p.zx*.37));
 	float grit_level=dot(texture(grit,rolled_uv).rgb,vec3(1.35,2.86,1.27));
 	grit_level=mix(grit_level,clamp(.71+.33*scatter,.55,1.21),smoothstep(14.,85.,dist));
-	vec3 rolled=vec3(.197,.124,.079)*(.64+.38*binder)*clamp(grit_level,.49,1.58);
+	vec3 rolled=vec3(.185,.131,.089)*(.64+.38*binder)*clamp(grit_level,.49,1.58);
 	base=mix(base,rolled,fill*.76);
 	float exposure=mix(clamp(1.-.045*convex,.45,1.12),1.,smoothstep(13.,16.,convex));
 	base*=exposure*(.92+.16*large);
@@ -198,6 +199,7 @@ void fragment() {
 		base*=1.-.41*stain_wet;
 		rough=mix(rough,.39,stain_wet);
 	}
+	base *= cloud_shadow(p);
 	// Distant grey scarps retain the same change of bedding in clear air.
 	float grey=smoothstep(1650.,6200.,dist)*.78;
 	ALBEDO=mix(base,vec3(.82,.84,.93)*dot(base,vec3(.32,.52,.16)),grey);

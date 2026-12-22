@@ -17,6 +17,7 @@ const STEP := 0.1
 
 var zone: ZoneOutdoor
 var _step := -1
+var _next_sample := 0.
 
 ## 0..1 through the day, or through the night when `night` is true.
 static func _arc(hour: float, night: bool) -> float:
@@ -67,6 +68,16 @@ func _process(_dt: float) -> void:
 	var hour := raid.thermal.state.hour
 	if raid.thermal.climate.get("id", "") == "neutral":
 		hour = start_hour(zone.conditions) + raid.thermal.sim_time * ThermalDB.num("clock_rate", 12.0) / 3600.0
+	if zone.atmosphere:
+		# Small key and sky steps through dawn and fronts. The deck itself
+		# tracks the unquantized clock between radiance updates.
+		var now := raid.thermal.sim_time
+		zone.grade._sky_time = raid.thermal.presentation_seconds() * zone.atmosphere.speed
+		if now >= _next_sample:
+			_next_sample = now + .5
+			zone.atmosphere.sample(raid.thermal.state,now)
+			zone.light_for_hour(hour)
+		return
 	var step := floori(hour / STEP)
 	if step != _step:
 		_step = step

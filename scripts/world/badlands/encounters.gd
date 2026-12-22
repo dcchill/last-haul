@@ -71,6 +71,6 @@ static func _deploy_watch(raid: Raid, court: Vector3, points := {}) -> void:
 		var guard := Watch.new()
 		guard.offenders = offenders
 		guard.setup(raid, {"pos": post, "patrol": [turn, post], "squad_id": "west_watch"},
-			"rifle_m16_service" if side < 0 else "rifle_m4_carbine", hash([raid.conditions.seed, "watch", side]))
+			"rifle_m16_service" if side < 0 else "rifle_slr", hash([raid.conditions.seed, "watch", side]))
 		raid.add_child(guard)
 		raid.scavengers.append(guard)

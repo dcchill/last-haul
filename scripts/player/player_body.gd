@@ -781,7 +781,9 @@ func _solve_arm(i: int, k: float, goal: Vector3, hand: Basis, pole: Vector3) -> 
 				var remaining := goal - sh
 				var gap := remaining.length() - (upper_arm + forearm - 0.012)
 				if gap > 0.0:
-					var glide := remaining.normalized() * minf(0.065, gap) * k
+					# The longest forward stop can leave the support glove
+					# 6 mm short even after the clavicle has fully turned.
+					var glide := remaining.normalized() * minf(0.074 if i == 0 else 0.065, gap) * k
 					_points[up - 1] += glide
 					sh += glide
 				_points[up] = sh

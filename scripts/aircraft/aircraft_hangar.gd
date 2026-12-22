@@ -13,6 +13,7 @@ extends RefCounted
 
 const STORED := "stored"
 const FIELD := "field"
+const Log := preload("res://scripts/inventory/service_record.gd")
 
 static func cfg() -> Dictionary:
 	return AircraftDB.section("hangar")
@@ -82,6 +83,7 @@ static func buy(p: Object, type: String) -> Dictionary:
 	var st := AircraftState.new(AircraftDB.get_def(type), type)
 	st.paint_id = "civilian"
 	st.fuel_l = st.fuel_capacity()
+	st.service.source = "hangar"
 	p.spend(cost)
 	var uid := store(p, type, {"type": type, "state": st.to_dict(), "cargo": {}, "faction": "player"})
 	return {"ok": true, "uid": uid, "cost": cost}
@@ -135,6 +137,7 @@ static func repair(p: Object, uid: String) -> Dictionary:
 	var def := AircraftDB.get_def(String(rec.type))
 	rec.data.state["health"] = float(def.health.max)
 	rec.data.state["engine_failed"] = false
+	Log.record(rec.data.state.get_or_add("service", {}), "services", "repair")
 	return {"ok": true, "cost": cost}
 
 static func refuel_cost(rec: Dictionary) -> int:
@@ -192,6 +195,7 @@ static func refit(p: Object, uid: String, target: String) -> Dictionary:
 		saved.stores = st.stores
 		rec.erase("stored_pods")
 	saved.loadout = target
+	Log.record(saved.get_or_add("service", {}), "changes", "refit")
 	return {"ok": true, "note": "Fitted %s for %d scrip." % [AircraftDB.loadout(target).name, plan.cost]}
 
 ## Quote one belt against a copy of the fitted stores. The dealer delivers straight
@@ -272,11 +276,17 @@ static func settle(p: Object, result: Dictionary) -> void:
 	# Flew out: home it goes, owned or claimed.
 	if String(result.get("outcome", "")) == "extracted" and not flown.is_empty():
 		var uid := String(flown.get("uid", ""))
+		var recovered: bool = record(p, uid).get("status", "") == FIELD
 		var kept := store(p, String(flown.type), flown.data, uid if find(p, uid) >= 0 else "")
 		if kept == "":
 			lost.append("%s (no free berth)" % name_of(flown))
 		else:
 			result["aircraft_kept"] = name_of(flown)
+			var saved: Dictionary = record(p, kept).data.get_or_add("state", {})
+			var log: Dictionary = saved.get_or_add("service", {})
+			Log.returned(log, result, uid.is_empty())
+			if recovered:
+				Log.record(log, "", "recovery")
 			handled[kept] = true
 	# Owned airframes the raid knew about: destroyed, or left somewhere on the map.
 	for d: Dictionary in info.get("owned", []):
@@ -292,6 +302,8 @@ static func settle(p: Object, result: Dictionary) -> void:
 		var already := String(rec.status) == FIELD
 		rec["data"] = (d.data as Dictionary).duplicate(true)
 		rec["status"] = FIELD
+		if not already:
+			Log.record(rec.data.get_or_add("state", {}).get_or_add("service", {}), "", "abandoned")
 		rec["site"] = {"zone": String(d.zone), "pos": d.pos, "yaw": float(d.get("yaw", 0.0))}
 		# Visiting it without flying it out does not restart the clock.
 		rec["raids_left"] = int(rec.get("raids_left", 0)) - 1 if already else int(recovery_cfg().get("raids", 3))

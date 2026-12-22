@@ -50,6 +50,33 @@ func departing(v, actors: Dictionary) -> Dictionary:
 	var record := {"type":v.type_id,"uid":v.uid if v is Aircraft else v.get_meta("garage_uid",""),"data":v.to_dict()}
 	return {"members":members,"owner":owner,"record":record,"parcels":parcels}
 
+## The host can settle while passengers are still flying. Only the owned,
+## surviving aircraft listed as left behind get a recovery snapshot. Keep
+## pending guest property in the live hold. Nothing is mailed to the bunker.
+func secure_field_aircraft(scene: Node, owned: Array, storage: RefCounted) -> void:
+	if owned.is_empty():
+		return
+	for a in scene.get_tree().get_nodes_in_group("aircraft"):
+		if not a is Aircraft or not scene.is_ancestor_of(a) or a.wrecked or a.uid == "" or a.has_meta("departed"):
+			continue
+		if a.cargo.has_meta("recovery_hold") or AircraftHangar.find(Profile, a.uid) < 0:
+			continue
+		for row: Dictionary in owned:
+			if row.uid != a.uid or row.destroyed:
+				continue
+			storage.seal_hold(a.cargo)
+			var saved := InvGrid.new(a.cargo.width, a.cargo.height)
+			saved.allow_bulky = a.cargo.allow_bulky
+			for entry in a.cargo.entries.duplicate():
+				if not Coop.Escrow.pending(entry.stack, Coop.mine, Coop.receipts) and a.cargo.remove(entry.stack):
+					saved.entries.append(entry)
+			row.data.cargo = saved.to_dict()
+			# Pod rounds are already in the saved state. A later crash in
+			# the live scene must not spill a second set into the wreck.
+			a.state.unload_all()
+			a.refresh()
+			break
+
 func refresh(scene: Raid, tick: int, actors: Dictionary) -> void:
 	if tick%30==1:
 		register(scene)

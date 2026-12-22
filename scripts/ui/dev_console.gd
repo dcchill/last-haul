@@ -12,7 +12,7 @@ const USAGE := {
 	"playevent": "playevent [id] [region] - play a nearby event (default flyover). Also events play. Close console to resume.",
 	"helicopter": "helicopter [kestrel|transport|exit] - pilot a fueled armed or six-seat transport Kestrel, or get out after landing. Aliases: heli, helo, aircraft",
 	"helo": "helo redline [count] - pilot a Kestrel with Redline operators nearby",
-	"events": "events list | regions | start <id> [region] | status | inspect <id> | disable/enable <category> | tune <id> <weight> <cooldown> | seed <n> | stop <serial>",
+	"events": "events list | regions | start <id> [region] | status | reports | inspect <id> | disable/enable <category> | tune <id> <weight> <cooldown> | seed <n> | stop <serial>",
 	"redline": "redline [count] | redline helo | redline both [count] - operators, a hovering Redline Kestrel, or both. 1-8 operators, default 2, first carries a Rook.",
 	"horde": "horde <count> - queue Drifters ahead of the player (close console to resume)",
 	"godmode": "godmode [on|off] - take no damage (raid only)",

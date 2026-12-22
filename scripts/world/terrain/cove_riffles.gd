@@ -75,6 +75,7 @@ static func build_reach(ground: DemTerrain,run: Array[Vector3],half: float) -> b
 	water.set_shader_parameter("alluvium",preload("res://assets/materials/gravel/gravel_albedo.jpg"))
 	water.set_shader_parameter("rough_water",swift)
 	water.set_shader_parameter("rain",ground.rain)
+	ground.wet_materials.append(water)
 	mi.material_override = water
 	ground.add_child(mi)
 	return true

@@ -5,7 +5,8 @@ extends RefCounted
 ## and interior finishes. Instances are plain dictionaries keyed by a stable id, so scenes can
 ## be unloaded and rebuilt freely. Saved inside the profile; see Profile.to_dict().
 
-const VERSION := 1
+const VERSION := 2
+const Case := preload("res://scripts/build/field_case.gd")
 
 ## Lifecycle of a placed object. PREVIEW exists only while the player is aiming; it is never saved.
 enum Phase { PREVIEW, UNDER_CONSTRUCTION, READY_TO_FINALIZE, COMPLETED, CANCELLED }
@@ -30,6 +31,12 @@ static func phase_of(name: String) -> int:
 var instances: Dictionary = {}
 ## container id -> InvGrid. Physical storage; the aggregate view in BuildInventory only reads these.
 var containers: Dictionary = {}
+## Furniture ID -> socket -> owned ItemStack. Never an automatic storage destination.
+var displays: Dictionary = {}
+## Catalogued types stay known after a sale. No saved item or ownership rights here.
+var catalogued: Dictionary = {}
+## A guest sees models only. Excluded from saves and every transfer path.
+var guest_models: Dictionary = {}
 ## recipe id -> {"source", "at"}. Basic recipes are never listed here.
 var recipes: Dictionary = {}
 ## definition id -> count of packed furniture the player owns but has not placed.
@@ -50,6 +57,9 @@ var quarantine: Array = []
 func reset() -> void:
 	instances = {}
 	containers = {}
+	displays = {}
+	catalogued = {}
+	guest_models = {}
 	recipes = {}
 	owned = {}
 	rooms = {}
@@ -122,9 +132,14 @@ func to_dict() -> Dictionary:
 	var grids := {}
 	for cid in containers:
 		grids[cid] = (containers[cid] as InvGrid).to_dict()
+	var cases := {}
+	for iid in displays:
+		for slot in displays[iid]:
+			cases.get_or_add(iid, {})[slot] = displays[iid][slot].to_dict()
 	return {
 		"version": VERSION, "seq": seq, "last_seen": last_seen,
 		"instances": instances.duplicate(true), "containers": grids,
+		"displays": cases, "catalogued": catalogued.duplicate(),
 		"recipes": recipes.duplicate(true), "owned": owned.duplicate(), "rooms": rooms.duplicate(),
 		"finishes": finishes.duplicate(true), "surface_jobs": surface_jobs.duplicate(true),
 		"quarantine": quarantine.duplicate(true),
@@ -134,6 +149,8 @@ func to_dict() -> Dictionary:
 ## reported in `diagnostics`; unreadable records are quarantined rather than discarded.
 func from_dict(d: Dictionary) -> void:
 	reset()
+	if d.get("quarantine") is Array:
+		quarantine = d.quarantine.duplicate(true)
 	var version := int(d.get("version", 0))
 	if version > VERSION:
 		diagnostics.append("bunker data is version %d, newer than this game (%d); loading what is understood" % [version, VERSION])
@@ -198,6 +215,28 @@ func from_dict(d: Dictionary) -> void:
 			surface_jobs[jid] = j
 		else:
 			quarantine.append({"id": jid, "raw": j})
+	if d.get("catalogued") is Dictionary:
+		for item in d.catalogued:
+			if item is String and d.catalogued[item] == true and Case.known_type(item):
+				catalogued[item] = true
+	if d.get("displays") is Dictionary:
+		var seen := {}
+		for iid in d.displays:
+			var sockets = d.displays[iid]
+			if not (sockets is Dictionary and instances.get(iid, {}).get("def") == "field_case"):
+				quarantine.append({"display": iid, "raw": sockets})
+				diagnostics.append("Unknown display '%s' set aside" % iid)
+				continue
+			for slot in sockets:
+				var raw = sockets[slot]
+				if not (slot in Case.SLOTS and raw is Dictionary and raw.get("id") is String \
+						and Case.known_type(raw.id) and raw.get("count",1) == 1 \
+						and raw.get("market_id") is String and not raw.market_id.is_empty() and not seen.has(raw.market_id)):
+					quarantine.append({"display": iid, "slot": slot, "raw": raw})
+					diagnostics.append("Unreadable display '%s' slot '%s' set aside" % [iid, slot])
+					continue
+				seen[raw.market_id] = true
+				displays.get_or_add(iid, {})[slot] = ItemStack.from_dict(raw)
 
 static func _sane(inst: Dictionary) -> bool:
 	return inst.has("def") and inst.get("pos") is Array and (inst.pos as Array).size() == 3

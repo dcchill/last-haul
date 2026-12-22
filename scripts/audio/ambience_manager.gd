@@ -40,14 +40,30 @@ func _ensure_ambience_bus() -> void:
 	AudioServer.set_bus_name(bus_index, "Ambience")
 	AudioServer.set_bus_send(bus_index, "Master")
 
-func play_ambience(name: String, fade_time: float = 2.0) -> void:
+## Regional beds only. Never raise a track above its authored gain or
+## compete with a track change. The raid polls at one second intervals.
+func trim_area(track: String, offset: float) -> void:
+	if _fade_tween and _fade_tween.is_running():
+		return
+	for player in _players:
+		if player.playing and player.get_meta("track_name","") == track:
+			var target := float(TRACK_GAINS_DB.get(track,0.))+minf(offset,0.)
+			if absf(target-player.volume_db) > .2:
+				_fade_tween = create_tween()
+				_fade_tween.tween_property(player,"volume_db",target,.85)
+			return
+	# A fast return across a boundary can request the outgoing track
+	# while it is still fading. Restore it once that fade has finished.
+	play_ambience(track,2.,offset)
+
+func play_ambience(name: String, fade_time: float = 2.0, offset := 0.) -> void:
 	if not TRACKS.has(name):
 		push_warning("AmbienceManager: unknown ambience track '%s'" % name)
 		return
 	var stream := _stream_for_track(name)
 	if stream == null:
 		return
-	var target_volume_db := float(TRACK_GAINS_DB.get(name, 0.0))
+	var target_volume_db := float(TRACK_GAINS_DB.get(name, 0.0))+minf(offset,0.)
 	for player in _players:
 		if player.is_playing() and player.get_meta("track_name", "") == name:
 			return

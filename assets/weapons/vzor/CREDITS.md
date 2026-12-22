@@ -1,0 +1,7 @@
+# VZOR-4
+
+Probable original artwork for `part_vzor4` is [ZENITCO VZOR-4 red dot sight](https://sketchfab.com/3d-models/zenitco-vzor-4-red-dot-sight-d1a488b627e846ec8378ee426a670441) by [suspensy](https://sketchfab.com/suspensy), published under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The [Sketchfab record](https://api.sketchfab.com/v3/models/d1a488b627e846ec8378ee426a670441) confirmed the creator, title and license on 21 December 2026.
+
+Last Haul separated one housing from the supplied scene, converted the axes, restored the 21,924 housing triangles and 276 glass triangles, assigned transparent glass and repacked the 2048-pixel colour, normal and material maps. The game applies its own surface wear, visual markers and reticle. No other props in the source scene are included in this export.
+
+The owner supplied `zenitco-vzor-4-red-dot-sight/source/vzor4.rar` with SHA-256 `72e7c9b13c8601e75a5a3b46ea88d7efceba6dee24fb2615b9c7413001ecb51e`. The [source survey](../../../Documentation/AssetProduction/Equipment/Fidelity/recovery.csv) identifies its `all.fbx` member. The folder name, 215,048-triangle scene and named texture families for the sight, glass, button, cable and charger match the public record and listing. The supplied package has no license receipt or independently confirmed upstream file hash. Verify the package and included map rights before redistribution. This credit applies only to this probable source. The separate VZOR magnifier and compact collimator came from another package.

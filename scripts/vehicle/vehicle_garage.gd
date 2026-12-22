@@ -7,6 +7,7 @@ extends RefCounted
 ## unless one is being worked on. `p` is the Profile (a throwaway one in tests).
 
 const FUEL_ITEM := "fuel_gasoline"
+const Log := preload("res://scripts/inventory/service_record.gd")
 
 static func cfg() -> Dictionary:
 	return VehicleDB.data().get("garage", {})
@@ -87,6 +88,22 @@ static func summary(rec: Dictionary) -> String:
 
 # ------------------------------------------------------------------ raid
 
+static func departure_note(p: Object, zone: String) -> String:
+	if not Coop.authority():
+		return ""
+	var lines := PackedStringArray()
+	var ground := record(p, p.selected_vehicle)
+	if not ground.is_empty():
+		if zone in ["whiteout", "woodlands"]:
+			lines.append("%s selected. No road exit here. Leave it in the garage to keep it." % name_of(ground))
+		else:
+			lines.append("%s selected. Drive it out or lose it." % name_of(ground))
+	var air := AircraftHangar.record(p, p.selected_aircraft)
+	if not air.is_empty() and AircraftDB.supports(air.type, zone):
+		var fee := int(AircraftHangar.cfg().get("deploy_fee_scrip", 0))
+		lines.append("%s selected. Crew fee %d scrip." % [AircraftHangar.name_of(air), fee] if p.can_afford(fee) else "Not enough scrip for the flight crew. Aircraft stays home.")
+	return "\n".join(lines)
+
 ## Marks the chosen vehicle as the one out on this deployment.
 static func deploy(p: Object) -> void:
 	p.deployed_vehicle = p.selected_vehicle if find(p, p.selected_vehicle) >= 0 else ""
@@ -136,6 +153,8 @@ static func settle(p: Object, result: Dictionary) -> void:
 			lost_name = "%s (no free bay)" % VehicleDB.get_def(String(b.type)).get("name", b.type)
 		else:
 			result["vehicle_kept"] = kept
+			var saved: Dictionary = record(p, kept).data.get_or_add("state", {})
+			Log.returned(saved.get_or_add("service", {}), result, uid.is_empty())
 	if out != "" and kept != out:
 		var rec := record(p, out)
 		if not rec.is_empty():
@@ -170,6 +189,7 @@ static func overhaul(p: Object, uid: String) -> Dictionary:
 		# Parts that are not fitted stay missing: the garage mends, it does not supply.
 		if String(part.get("item", "")) != "":
 			part["condition"] = 1.0
+	Log.record(rec.data.state.get_or_add("service", {}), "services", "overhaul")
 	return {"ok": true, "cost": cost}
 
 ## Pours fuel from the stash and the bunker's containers into the stored tank.
@@ -227,6 +247,7 @@ static func fit_mod(p: Object, uid: String, mod_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Missing %s" % VehicleService.materials_text(plan.missing), "missing": plan.missing}
 	inv.apply_take(plan)
 	v.state.fit_mod(mod_id)
+	Log.record(v.state.service, "changes", "fit")
 	v.refresh()
 	rec["data"] = v.to_dict()
 	v.free()
@@ -250,6 +271,7 @@ static func set_paint(p: Object, uid: String, paint_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Missing %s" % VehicleService.materials_text(plan.missing)}
 	inv.apply_take(plan)
 	rec.data.state["paint"] = paint_id
+	Log.record(rec.data.state.get_or_add("service", {}), "changes", "paint")
 	return {"ok": true}
 
 ## What the dispatch desk's panel shows.
@@ -261,7 +283,7 @@ static func panel_text(p: Object = null) -> String:
 	for rec: Dictionary in pr.vehicles:
 		lines.append("%s%s" % ["> " if rec.uid == pr.selected_vehicle else "  ", summary(rec)])
 	lines.append("")
-	lines.append("Use the console: garage list, select <n>, overhaul <n>, refuel <n> <litres>, mod <n> <id>, paint <n> <id>.")
+	lines.append("Choose a bay to inspect it. Select a vehicle for deployment separately.")
 	return "\n".join(lines)
 
 static func _no(why: String) -> Dictionary:

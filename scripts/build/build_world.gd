@@ -9,6 +9,7 @@ signal message(text: String)
 signal computer_requested(iid: String)
 signal open_storage_requested(iid: String)
 signal panel_requested(title: String, text: String)
+signal station_requested(iid: String, capability: String)
 
 const FINISH_OFFSET := 0.003
 
@@ -305,6 +306,9 @@ func inspect(iid: String) -> void:
 
 func activate(iid: String, action: Dictionary) -> void:
 	match String(action.action):
+		"station":
+			if Coop.authority() and service.profile == Profile and not Profile.coop_pending and pieces.has(iid):
+				station_requested.emit(iid, action.type)
 		"storage":
 			open_storage_requested.emit(iid)
 		"toggle_light":

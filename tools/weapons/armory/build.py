@@ -43,6 +43,19 @@ def components(a):
 
 src = Path(sys.argv[1])
 out = Path("assets/weapons")
+if out.resolve().is_relative_to(Path(__file__).resolve().parents[3]) or out.resolve().is_relative_to(src.resolve()):
+    raise SystemExit("Run from an external review directory. Compare imported candidates before copying selected files.")
+
+# Keep all accessory corners unless a specific source needs a lighter
+# inspection mesh. These limits are independent of the receiver budgets.
+REDUCTION = {
+    ("slr", "receiver"): .74,
+    ("m200", "receiver"): .105,
+    ("l115a3", "receiver"): .36,
+    ("m200", "optic"): .245,
+    ("m200", "magazine"): .32,
+    ("m200", "bipod"): .42,
+}
 
 
 def maps(i, mat):
@@ -79,12 +92,24 @@ def texture(folder, i, mat):
             if mat in ["Hand_Guard", "Upper Receiver", "Lower Receiver", "ButtStock", "Magazine", "Pistol_Grip"]
             else 512
         )
-    if i == 1 and mat != "M_externals" or i == 9 and mat != "Gun" or i in (6, 11):
+    if i == 1 and mat != "M_externals" or i == 9 and mat != "Gun" or i == 6:
         size = 1024
+
+    # Preserve the original high-coverage SLR sheets and normal detail on the rail.
+    restore = i in (7, 11) or (i == 0 and mat in {
+        "Upper Receiver", "Lower Receiver", "Picatinny Rail", "Hand_Guard",
+        "Charging Handle", "ButtStock", "Iron Sight",
+    })
+    packed_resize = restore and i == 0
+    if packed_resize:
+        size = 2048 if mat in {"Hand_Guard", "Upper Receiver"} else 1024
 
     def read(key, mode="RGB"):
         im = Image.open(tex[key]).convert(mode)
-        im.thumbnail((size, size), Image.Resampling.LANCZOS)
+        # Convert SLR DirectX normals, gloss and clamped specular on the
+        # original 2K grids. Filtering first changes small material boundaries.
+        if not packed_resize:
+            im.thumbnail((size, size), Image.Resampling.LANCZOS)
         return im
 
     color = read(next(k for k in ["basecolor", "diffuse", "albedo"] if k in tex))
@@ -103,12 +128,17 @@ def texture(folder, i, mat):
         metal = channel("metallic")
         if i == 0:
             metal = channel("specular").point(lambda x: min(210, max(0, (x - 40) * 1.8)))
-        orm = Image.merge("RGB", (channel("ao" if "ao" in tex else "ambientocclusion", 255), rough, metal))
+        # The M200 optic uses TD_Checker_Mixed_AO.png. Its base rifle has
+        # no supplied AO, so leave that red channel neutral.
+        ao = next((k for k in ("ao", "ambientocclusion", "mixedao") if k in tex), None)
+        orm = Image.merge("RGB", (channel(ao, 255), rough, metal))
     urls = []
     for im, suffix in [(color, "paint"), (normal, "normal"), (orm, "orm")]:
         name = prefix.lower().replace(".", "_") + "_" + suffix + ".jpg"
         urls.append(name)
-        im.save(folder / name, quality=94, subsampling=0, optimize=False)
+        if packed_resize:
+            im.thumbnail((size, size), Image.Resampling.LANCZOS)
+        im.save(folder / name, quality=98 if restore else 94, subsampling=0, optimize=False)
         settings = folder / (name + ".import")
         if not settings.exists():
             normal = 1 if suffix == "normal" else 0
@@ -161,7 +191,16 @@ def write(folder, part, i, tab, groups, meta):
             raw = a[labels == mat].reshape(-1, 8).copy()
             if not len(raw):
                 continue
-            if mat not in materials:
+            if mat == "Optical_Glass" and mat not in materials:
+                materials[mat] = len(gl["materials"])
+                gl["materials"].append({
+                    "name": str(mat), "doubleSided": True, "alphaMode": "BLEND",
+                    "pbrMetallicRoughness": {
+                        "baseColorFactor": [0.3, 0.75, 0.7, 0.1],
+                        "metallicFactor": 0.0, "roughnessFactor": 0.1,
+                    },
+                })
+            elif mat not in materials:
                 urls = texture(folder, i, str(mat))
                 k = len(gl["images"])
                 for url in urls:
@@ -187,12 +226,23 @@ def write(folder, part, i, tab, groups, meta):
             _, first, ix = np.unique(raw.view("V32").ravel(), return_index=True, return_inverse=True)
             verts = raw[first]
             ix = ix.astype(np.uint32)
-            if i in (0, 3, 4, 11) and len(ix) > 4500:
+            ratio = REDUCTION.get((folder.name, part))
+            if ratio and len(ix) > 4500 and mat != "Optical_Glass":
                 reduced = np.empty_like(ix)
-                ratio = {0: 0.74, 3: 0.105, 4: 0.36, 11: 0.5}[i]
+                print("preview", folder / part, mat, len(ix) // 3, "target fraction", ratio)
                 count = meshoptimizer.simplify(
                     reduced, ix, verts, target_index_count=int(len(ix) * ratio) // 3 * 3, target_error=0.002
                 )
+                if (folder.name, part) == ("m200", "optic"):
+                    # Simplification collapsed three faces and produced 14
+                    # redundant index triples in the double-sided housing.
+                    # Never weld UV seams, lens surfaces or split normals.
+                    faces = reduced[:count].reshape(-1, 3)
+                    a0, a1, a2 = verts[faces.T, :3].astype(float)
+                    faces = faces[np.any(np.cross(a1-a0, a2-a0) != 0, axis=1)]
+                    _, unique = np.unique(np.sort(faces, axis=1), axis=0, return_index=True)
+                    reduced = faces[np.sort(unique)].ravel()
+                    count = len(reduced)
                 used, ix = np.unique(reduced[:count], return_inverse=True)
                 ix = ix.astype(np.uint32)
                 verts = verts[used]
@@ -277,6 +327,7 @@ def build(
         mounts["under"] = under
     marks = {"GripR": right, "GripL": left, "Muzzle": (tip, 0, 0), "Sight": sight}
     remaining = np.ones(len(a), bool)
+    fixed = {}
     groups = {}
 
     def move(name, mask, pivot=None):
@@ -287,12 +338,16 @@ def build(
             pivot = ((pts.min((0, 1)) + pts.max((0, 1))) * 0.5).round(5).tolist()
         groups[name] = a[mask], o[mask], pivot
 
-    def part(name, mask, slot, markers=None, **opts):
+    def part(name, mask, slot, markers=None, node="Accessory", **opts):
         mask = remaining & mask
+        if not mask.any():
+            raise ValueError(f"{model} has no geometry for {name}")
         remaining[mask] = False
         sub = a[mask].copy()
-        sub[:, :, :3] -= mounts[slot]
-        node = "Magazine" if slot == "magazine" else "Accessory"
+        if slot is not None:
+            sub[:, :, :3] -= mounts[slot]
+        if slot == "magazine":
+            node = "Magazine"
         meta = dict(nodes=[node], origin=zero, markers=markers or {}, mounts={}, **opts)
         write(folder, name, i, tab, {node: (sub, o[mask], zero)}, meta)
 
@@ -310,6 +365,24 @@ def build(
     def suppress(mask, length):
         part("suppressor", mask, "muzzle", {"Muzzle": (length, 0, 0)}, seat="muzzle_base", hides=["FlashHider"])
 
+    def integral_suppressor(mask):
+        # These shells retain receiver coordinates and the receiver's muzzle
+        # marker. Neither host exposes a removable muzzle slot.
+        fixed["suppressor"] = "muzzle"
+        part("suppressor", mask, None)
+
+    def flash_hider(mask, end):
+        # A bare receiver keeps the original muzzle seat. Restore the original
+        # factory marker only while the detached exterior is present.
+        part("flash_hider", mask, "muzzle", {"Muzzle": (round(end - tip, 6), 0, 0)}, seat="muzzle_base")
+
+    def sights(rear, front):
+        # Match the kit's paired sights. The inventory model shows the rear
+        # unit and the fitted model adds its distant front companion.
+        mounts["rear"] = mounts["front"] = zero
+        part("sights", rear, "rear", companion={"mount": "front", "model": "front_sight"})
+        part("front_sight", front, "front", node="FrontSight")
+
     if i == 2:
         part("magazine", pick(3, 4), "magazine")
         move("ChargingHandle", pick(0))
@@ -322,13 +395,12 @@ def build(
         part("magazine", pick(*range(105, 114)), "magazine")
         move("ChargingHandle", pick(*range(8)))
         move("Trigger", pick(44))
-        move("RearSight", np.array([t[1] == "Iron Sight" for t in tab])[o])
-        move("FlashHider", pick(55))
+        sights(pick(78, 79, 80, 85), pick(81, 82, 83, 84))
+        flash_hider(pick(55), 0.436)
         a[pick(121, 122, 123, 124), :, 0] -= 0.054
         suppress(pick(121, 122, 123, 124), 0.162)
         part("angled", pick(*range(129, 136)), "under", {"GripL": (-0.007, -0.022, 0)})
         part("light", pick(*range(63, 78)), "side", {"Light": (0.066, -0.024, -0.022)})
-        marks["Muzzle"] = (0.436, 0, 0)
     if i == 1:
         # The supplied scene has loose display hardware above the stock
         # and beside the cover. Keep only the assembled exterior.
@@ -336,18 +408,46 @@ def build(
             3, 4, 5, 6, 7, 11, 12, 17, 18, 19, 20, 21, 28, 30, 36, 42, 43, 44, 59
         )
         part("magazine", pick(44), "magazine")
+        integral_suppressor(pick(28))
         move("ChargingHandle", pick(43, 42))
         move("Trigger", pick(5))
         marks["Muzzle"] = (0.528, 0, 0)
     if i == 3:
         part("magazine", pick(2, 40, 52, 95), "magazine")
-        scope(o == 1, -0.138, 0.03, 0.019)
+        # The two curved lens disks are independent islands. A radius cut
+        # leaves opaque shards around their edges. Keep both disks intact and
+        # use the existing sight-glass material on this surface alone.
+        scope_mask = o == 1
+        lenses = pick(98, 99)
+        if not scope_mask[lenses].all() or lenses.sum() != 256:
+            raise ValueError("Unexpected M200 lens topology")
+        o[lenses] = len(tab)
+        tab.append(["Glass", "Optical_Glass", int(lenses.sum())])
+        part(
+            "optic", scope_mask, "optic",
+            {"Sight": (-0.148, 0.03, 0), "ScopeLens": (-0.138, 0.03, 0)},
+            optic=True, lens_radius=0.019, see_through="Optical_Glass",
+        )
         move("Trigger", pick(53))
         move("ChargingHandle", pick(15))
         part("bipod", pick(11, 12, 42, 45, 46, 54, 55, 56, 59), "under")
     if i == 4:
         part("magazine", pick(17, 53, 54, 55, 56, 57), "magazine")
-        scope(o == 1, -0.2, 0.031, 0.015)
+        # The supplied scope packs four intact lens islands into the opaque
+        # housing material. Identify them before cutting the scope out. Keep
+        # the entire curved glass, including the wider front rim, at all LODs.
+        shell = o == 1
+        lenses = np.zeros_like(shell)
+        lenses[shell] = np.isin(components(a[shell]), (34, 35, 37, 38))
+        if lenses.sum() != 1020:
+            raise ValueError("Unexpected L115 lens topology")
+        o[lenses] = len(tab)
+        tab.append(["Glass", "Optical_Glass", int(lenses.sum())])
+        part(
+            "optic", shell, "optic",
+            {"Sight": (-0.21, 0.031, 0), "ScopeLens": (-0.2, 0.031, 0)},
+            optic=True, lens_radius=0.015, see_through="Optical_Glass",
+        )
         move("Trigger", pick(89))
         move("ChargingHandle", pick(93, 94, 90))
         suppress(pick(22), 0.174)
@@ -363,23 +463,45 @@ def build(
             suppress(pick(69), 0.15)
             part("grip", pick(67, 170, 305, 293), "under", {"GripL": (0, -0.055, 0)})
             move("ChargingHandle", pick(32))
-            move("FrontSight", pick(61))
+            sights(pick(48, 301, 255, 257, 302, 215, 220, 282, 62, 53, 242, 269, 318), pick(61))
         else:
             part("magazine", pick(38), "magazine")
             suppress(pick(66), 0.15)
             part("grip", pick(68, 171, 304), "under", {"GripL": (0, -0.055, 0)})
             move("ChargingHandle", pick(31))
-            move("FrontSight", pick(60))
-        # Separate the rail assembly as a unit, including its hinged magnifier.
+            sights(pick(47, 300, 254, 256, 303, 219, 216, 290, 63, 50, 240, 268, 319), pick(60))
+        # Preserve the supplied hinge positions. The common rail shoe belongs
+        # to the dot. Its Field version sits just below the upper shell cut.
         mn = np.full((c.max() + 1, 3), np.inf)
         np.minimum.at(mn, c, a[:, :, :3].min(1))
         mx = np.full_like(mn, -np.inf)
         np.maximum.at(mx, c, a[:, :, :3].max(1))
         cut = (mn[c, 1] > 0.023) & (mn[c, 0] > -0.14) & (mx[c, 0] < 0.103) & (mn[c, 2] > -0.045)
+        shoe = pick(27 if variant else 28)
+        dot = (cut & (mx[c, 0] > -0.006)) | shoe
+        height = 0.0705 if variant else 0.072
+        # Separate complete islands below the holographic housing.
+        # Both variants use the Field shoe at runtime.
+        riser = dot & (mn[c, 1] < optic[1] + 0.021)
         if variant:
-            scope(cut, -0.132, 0.0705, 0.012)
+            remaining[riser] = False
         else:
-            scope(cut, -0.009, 0.072, 0.0175)
+            part("riser", riser, "optic")
+        mounts["optic"] = (optic[0], optic[1] + 0.027, optic[2])
+        scope(dot, -0.009, round(height - 0.027, 5), 0.0175)
+        mounts["optic"] = optic
+        # Pair offsets in WeaponRails are relative to the existing optic pivot.
+        mounts["magnifier"] = (round(optic[0] - 0.085, 6), optic[1], optic[2])
+        # The Para's eyepiece is off the imported mesh origin. Follow its
+        # inner rim in the local side frame, leaving the parked Field unit alone.
+        markers = ({"Sight": (-0.057, height, 0), "ScopeLens": (-0.041, height, -0.00204)}
+                   if variant else {"ScopeLens": (-0.047, 0.035, 0)})
+        part(
+            "magnifier", cut, "magnifier",
+            markers,
+            lens_radius=0.012,
+            open_tube=[height, 0.01272] if variant else [],
+        )
     if i == 7:
         part("magazine", pick(9, 13), "magazine")
         move("Trigger", pick(12))
@@ -395,21 +517,21 @@ def build(
         part("magazine", o == 1, "magazine")
         move("Trigger", pick(34))
         move("ChargingHandle", pick(14))
-        move("RearSight", pick(8, 9, 11, 18))
+        sights(pick(9, 11), pick(8, 18))
     if i == 9:
         remaining &= o != 5
         part("magazine", o == 6, "magazine")
-        move("FlashHider", o == 4)
+        flash_hider(o == 4, 0.369)
         move("Trigger", pick(15))
         move("ChargingHandle", pick(6))
         # The small post must disappear with its base when an optic is fitted.
         move("FrontSight", pick(10, 32))
-        marks["Muzzle"] = (0.369, 0, 0)
     if i == 10:
         remaining &= ~pick(9, 22)
         # Tuck the detached tab into the lower edge of the guard.
         a[pick(21), :, :2] += (-0.004, 0.004)
         part("magazine", pick(3), "magazine")
+        integral_suppressor(pick(8))
         move("Trigger", pick(16))
         move("ChargingHandle", pick(12))
         scope((o == 1) & ~pick(2, 8, 14, 19, 20, 29, 31, 35, 36, 37, 49, 56, 61, 62), -0.176, 0.051, 0.018)
@@ -429,6 +551,7 @@ def build(
             "nodes": list(groups),
             "markers": marks,
             "mounts": mounts,
+            **({"fixed": fixed} if fixed else {}),
         },
     )
 
@@ -605,7 +728,15 @@ if __name__ == "__main__":
             continue
         a, o, tab = get(i)
         for idx, name in [(0, "black"), (1, "yellow"), (2, "white")] if i == 6 else [(9, "vzor4")]:
-            sub = a[o == idx].copy()
+            selected = o == idx
+            if i == 11:
+                # The next material on this same object owns all four small
+                # windows. Do not punch triangles out of the front grille.
+                if tab[10] != [tab[9][0], "vzorGlass", 276]:
+                    raise ValueError("Unexpected VZOR glass assignment")
+                selected |= o == 10
+                tab[10][1] = "Optical_Glass"
+            sub = a[selected].copy()
             meta = {"nodes": ["Magazine" if i == 6 else "Housing"], "origin": zero, "markers": {}, "mounts": {}}
             if i == 6:
                 sub[:, :, :3] -= np.array([sub[:, :, 0].min() + 0.037, sub[:, :, 1].mean(), 0.067])
@@ -616,11 +747,11 @@ if __name__ == "__main__":
                 # upper and side windows offset the housing's bounding box.
                 sub[:, :, :3] -= (0.02855, -0.033, 0.003)
                 for j in (0, 3):
-                    sub[:, :, j : j + 3] = sub[:, :, [j + 1, j + 2, j]]
+                    sub[:, :, j : j + 3] = sub[:, :, [j + 1, j + 2, j]] * [-1, 1, -1]
                 meta.update(
                     optic=True,
                     markers={"Sight": (-0.044, 0.03092, 0), "ScopeLens": (-0.035, 0.03092, 0)},
                     lens_radius=0.0082,
-                    open_tube=[0.03092, 0.009],
+                    see_through="Optical_Glass",
                 )
-            write(out / model, name, i, tab, {meta["nodes"][0]: (sub, o[o == idx], zero)}, meta)
+            write(out / model, name, i, tab, {meta["nodes"][0]: (sub, o[selected], zero)}, meta)

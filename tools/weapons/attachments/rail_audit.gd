@@ -5,7 +5,7 @@ const Rails := WeaponParts.Rails
 
 static func variants(id: String) -> Array:
 	var factory := ItemStack.create(id)
-	var result := [factory]
+	var variants_out := [factory]
 	for key in ItemDB.items:
 		var p: Dictionary = ItemDB.items[key].get("part",{})
 		if not Rails.FURNITURE.has(key) or not WeaponParts.matches_host(factory.def().weapon,p):
@@ -14,10 +14,11 @@ static func variants(id: String) -> Array:
 		if p.has("needs") and p.needs.has("barrel"):
 			s.parts.barrel = ItemStack.create(p.needs.barrel[0])
 		var part := ItemStack.create(key)
-		if WeaponParts.refusal(s,part).is_empty():
-			WeaponParts._commit(s,WeaponParts._plan(s,p.slot,part))
-			result.append(s)
-	return result
+		var result := WeaponParts.evaluate(s,p.slot,part)
+		if result.code == "ok":
+			WeaponParts._commit(s,result.plan)
+			variants_out.append(s)
+	return variants_out
 
 static func run(t, path: String) -> void:
 	var f := FileAccess.open(path,FileAccess.WRITE) if not path.is_empty() else null
@@ -49,13 +50,14 @@ static func run(t, path: String) -> void:
 					s.parts.erase("rear")
 				if p.slot=="magnifier":
 					s.parts.optic = ItemStack.create("part_red_dot_micro")
-				var why := WeaponParts.refusal(s,part)
+				var result := WeaponParts.evaluate(s,p.slot,part)
+				var why: String = result.message
 				var prefix := PackedStringArray([id,"+".join(furniture),key])
 				if why!="" or not Rails.CONTACT.has(key):
 					if f:
 						f.store_csv_line(prefix+PackedStringArray([why if why!="" else "fixed or paired","","","","",""]))
 					continue
-				WeaponParts._commit(s,WeaponParts._plan(s,p.slot,part))
+				WeaponParts._commit(s,result.plan)
 				var rows := Rails.choices(s,p.slot)
 				var r := Rails.rail(id,s.parts,p.slot)
 				var foot: Array = Rails.CONTACT[key]

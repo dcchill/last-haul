@@ -135,6 +135,11 @@ func innermost(p: Vector3) -> ThermalVolume:
 			best = v
 	return best
 
+## Interpolate visual drift between fixed simulation ticks without
+## advancing weather, body temperature or the gameplay clock.
+func presentation_seconds() -> float:
+	return sim_time + _acc
+
 func _physics_process(dt: float) -> void:
 	_acc += dt
 	var n := 0

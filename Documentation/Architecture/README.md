@@ -8,7 +8,7 @@ The gallery works from disk. Open `index.html` in a browser, choose a map and us
 
 ## What changed
 
-The original [towns archive](../Badlands/redrock/towns.zip) contained 22 numbered inspection sets plus wider views and diagnostics. It helped isolate repeated porch, back wall, furniture and hall compositions. The live River Bend path starts at [Badlands](../../scenes/maps/badlands/badlands.tscn). An earlier Owens deployment also exists. Its source and legacy fixtures are recorded separately.
+The [town inspection captures](../Badlands/redrock/towns/) include 22 numbered inspection sets, wider views and diagnostics. This evidence helped identify repeated porch, back wall, furniture and hall layouts. The live River Bend path starts at [Badlands](../../scenes/maps/badlands/badlands.tscn). An earlier Owens deployment also exists. Its source and legacy fixtures are recorded separately.
 
 The former street drawing placed a single `stores` holder at a property point. A second system created district cargo. At the 102 residential addresses the first holder was a duffel at 72 and a suitcase at 30. A generic placement substitute in the Whiteout fitout and a luggage rule in the retired district path needed separate fixes. Several hand-built maps already used room schedules and had no comparable building-wide roll.
 

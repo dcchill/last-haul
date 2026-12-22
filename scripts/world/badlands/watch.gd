@@ -32,6 +32,17 @@ func hostile_to(actor: Object) -> bool:
 	var member: Object = actor.pilot() if actor is Aircraft else actor
 	return is_instance_valid(member) and offenders.has(member.get_instance_id())
 
+func _react_to_attacker(info: DamageInfo) -> void:
+	# The existing hit prefilter can alert the post without identifying a
+	# shooter. Only a surviving sentry with actual sight can file a report.
+	var shooter := info.source as Player
+	if hp>0 and info.amount>0 and is_instance_valid(shooter) and _sees_actor(shooter):
+		var hits := int(shooter.get_meta("west_witness",0))
+		shooter.set_meta("west_witness",mini(hits+1,2))
+		if hits==0 and shooter==raid_ref.player:
+			raid_ref.notify("Ellis watch   /   Cease fire. I can see you.")
+	super._react_to_attacker(info)
+
 func provoke_west_watch(actor: Object) -> void:
 	if not is_instance_valid(actor):
 		return

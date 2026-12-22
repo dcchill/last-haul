@@ -145,6 +145,8 @@ static func bring_own(raid: Node) -> Vehicle:
 	var v := VehicleGarage.build(rec)
 	if v == null:
 		return null
+	for item: ItemStack in v.cargo.stacks():
+		item.mark_brought_in()
 	raid.add_child(v)
 	var spawn: Transform3D = raid.zone.player_spawn
 	var space: PhysicsDirectSpaceState3D = raid.get_world_3d().direct_space_state

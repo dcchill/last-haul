@@ -381,7 +381,10 @@ func test_console_typing_does_not_trigger_bunker_hotkeys() -> void:
 func test_stored_vehicles_stand_in_the_garage_bays() -> void:
 	var hub = await _open()
 	t.eq(hub.garage_vehicles.size(), 0, "no vehicles, empty bays")
-	var uid := VehicleGarage.store(Profile, "suv_utility", Vehicle.create("suv_utility").to_dict())
+	var recovered := Vehicle.create("suv_utility")
+	recovered.state.damage("radiator", 0.55)
+	var uid := VehicleGarage.store(Profile, "suv_utility", recovered.to_dict())
+	recovered.free()
 	t.check(uid != "", "a vehicle is stored")
 	hub.show_garage()
 	await t.get_tree().physics_frame
@@ -390,5 +393,18 @@ func test_stored_vehicles_stand_in_the_garage_bays() -> void:
 	t.check(v.freeze and v.global_position.is_equal_approx(hub.bunker.get_node("Markers/GarageBay1").global_position), "frozen in the first bay")
 	t.check(v.find_children("*", "VehicleInteractPoint", true, false).is_empty(), "scenery has nothing to operate")
 	t.check(hub.targets.has("garage") and hub.targets.garage.position == hub.bunker.get_node("Markers/GarageDesk").position, "the desk is a target")
+	Profile.bunker.instances.desk = {"id":"desk", "def":"garage_bay", "phase":"completed", "container":""}
+	hub.targets.garage.interact(hub.player)
+	t.check(hub.build_ui.visible and hub.player.ui_open, "the in-world desk opens the garage")
+	var cost := VehicleGarage.overhaul_cost(VehicleGarage.record(Profile, uid))
+	var cash := Profile.currency
+	for button in hub.build_ui.find_children("*", "Button", true, false):
+		if button.text.begins_with("Overhaul"):
+			button.pressed.emit()
+			break
+	t.check(cost > 0 and Profile.currency == cash - cost, "paid for work through the desk")
+	hub.build_ui.close()
+	t.check(not hub.player.ui_open and Profile.selected_vehicle == "", "service leaves deployment alone")
+	t.check(hub.garage_vehicles == [v] and v.state.condition("radiator") == 1.0, "refresh the same parked vehicle")
 	hub.queue_free()
 	await t.get_tree().process_frame

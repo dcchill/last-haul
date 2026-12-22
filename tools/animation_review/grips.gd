@@ -45,15 +45,16 @@ func _build(id: String) -> void:
 
 func _fit(slot: String, id: String) -> void:
 	var bag := InvGrid.new(12,12)
+	var reason: String
 	if id == "":
-		WeaponParts.remove(w.stack,slot,[bag])
+		reason = WeaponParts.remove(w.stack,slot,[bag])
 	else:
 		var part := ItemStack.create(id)
 		bag.add_auto(part)
-		var reason := WeaponParts.fit(w.stack,part,[bag])
-		if reason != "":
-			message.text = reason
-			return
+		reason = WeaponParts.fit(w.stack,part,[bag])
+	if reason != "":
+		message.text = reason
+		return
 	_rebuild()
 
 func _rebuild() -> void:
@@ -106,7 +107,8 @@ func _ui() -> void:
 			weapons.append(id)
 			if Resolver.has_weapon(id):
 				poses.append(id)
-		if id in Resolver.Parts.POSES and (def.part.slot == "grip") == (side == 1):
+		if (id in Resolver.Parts.POSES or Resolver.Armory.POSES.has(id + "/" + str(Resolver.SIDES[side]))) \
+				and def.has("part") and (def.part.slot == "grip") == (side == 1):
 			poses.append(id)
 	_choice("Weapon",weapons,w.stack.id,_build)
 	for slot in WeaponParts.slots(w.stack):
@@ -114,9 +116,9 @@ func _ui() -> void:
 			continue
 		var options := [""]
 		var current: String = w.stack.parts[slot].id if w.stack.parts.has(slot) else ""
-		for id in ids:
-			if ItemDB.items[id].get("part",{}).get("slot") == slot and WeaponParts.refusal(w.stack,ItemStack.create(id)).is_empty():
-				options.append(id)
+		var compatible := WeaponParts.compatible_ids(w.stack,slot)
+		compatible.sort()
+		options.append_array(compatible)
 		if options.size() > 1:
 			_choice(WeaponParts.LABEL[slot],options,current,func(id): _fit(slot,id))
 	var row := HBoxContainer.new()

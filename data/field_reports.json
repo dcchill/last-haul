@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "limit": 2,
+  "spacing": 210,
+  "entries": {
+    "dry_run": {
+      "zone": "badlands", "event": "distress", "sender": "JCC West / Aid",
+      "label": "Medevac halt", "table": "medical_case",
+      "text": "We're down to a roll of tape. Check the medical case by the wheelchair, west of Camp Haven. Send a count when you open it."
+    },
+    "ranger_check": {
+      "zone": "everglades", "event": "distress", "sender": "JCC East / Aid",
+      "label": "Medical Cart", "table": "medical_case",
+      "text": "Two hurt and we can't get through. Check the medical cart southeast of Ranger Station. We need a count before we move them."
+    },
+    "spare_load": {
+      "zone": "badlands", "event": "supply_drop", "sender": "Road crew / Relief",
+      "label": "Aid convoy", "table": "medical_case",
+      "text": "Left a case with the aid convoy between the exchange and Camp Haven. Look for the wheelchair. Take what you can use."
+    },
+    "tailgate": {
+      "zone": "badlands", "event": "supply_drop", "sender": "Road crew / Relief",
+      "label": "Convoy tail", "table": "food_supply",
+      "text": "Last food drop went out on the road southwest of Camp Haven. Crate by a traffic cone. No one stayed to guard it."
+    },
+    "cold_store": {
+      "zone": "everglades", "event": "supply_drop", "sender": "Skiff crew / Relief",
+      "label": "Ration Box", "table": "food_supply",
+      "text": "Boat's empty. Last ration box went ashore on the west side of Gulf Cold Storage. Check there before you cross."
+    },
+    "borrowed_chair": {
+      "zone": "badlands", "event": "survivor_site", "sender": "Open channel / Camp",
+      "label": "Salvage camp", "table": "food_supply",
+      "text": "We pulled out of the camp southeast of the Boneyard. Left a cooler by the lawn chair. Guy who owns the chair wants it back."
+    },
+    "forgotten": {
+      "zone": "everglades", "event": "survivor_site", "sender": "Open channel / Camp",
+      "label": "Waterlogged Duffel", "table": "survivor_stash",
+      "text": "Got the kids off Heron Island. One bag's still there, west side. If you go looking for it, the strap won't hold."
+    },
+    "bowl_line": {
+      "zone": "woodlands", "event": "signal", "sender": "Unidentified / Loop",
+      "station": "relay", "record": "qw_limit",
+      "text": "The kitchen bulletin's back on the air. Listen through the gap after August. There's an order on the rack at the relay station."
+    },
+    "orange_vests": {
+      "zone": "everglades", "event": "signal", "sender": "Unidentified / Loop",
+      "station": "marina", "record": "qw_shore",
+      "text": "A voice keeps reading sizes between the tide reports. Check the vest list at the marina in North Camp."
+    },
+    "half_ticket": {
+      "zone": "whiteout", "event": "signal", "sender": "Unidentified / Loop",
+      "station": "cable", "record": "qw_stubs",
+      "text": "Same freight delay every few minutes. G04 still has the order stubs. Check how much made it up the mountain."
+    },
+    "saw_stop": {
+      "zone": "badlands", "event": "signal", "sender": "Unidentified / Loop",
+      "station": "bl_boneyard", "record": "qw_boneyard_seal",
+      "text": "A man keeps telling the saw crew to stop. I hear knocking every time the tape comes around. Check the records at the Boneyard."
+    },
+    "intake_fuse": {
+      "zone": "woodlands", "event": "receiver_fault", "sender": "Relay service",
+      "station": "intake", "record": "qw_relocation",
+      "text": "The coach announcement cut out at the quarantine intake. Inspect the family desk to restart the receiver."
+    },
+    "count_cards": {
+      "zone": "everglades", "event": "receiver_fault", "sender": "Relay service",
+      "station": "visitor", "record": "qw_visitors",
+      "text": "EDEN's public address loop went quiet. Inspect the visitor desk by the count cards to restart it."
+    },
+    "shift_fault": {
+      "zone": "whiteout", "event": "receiver_fault", "sender": "Relay service",
+      "station": "cable", "record": "qw_cable_call",
+      "text": "G04 lost its freight announcement. Inspect the paperwork at the cable terminal to restart the receiver. Car service is on a separate circuit."
+    },
+    "bus_radio": {
+      "zone": "badlands", "event": "receiver_fault", "sender": "Relay service",
+      "station": "bl_mercy", "record": "qw_mercy_call",
+      "text": "The school transport channel dropped out. Inspect the driver's papers in Mercy Springs to restart the receiver."
+    },
+    "ground_stop": {
+      "event": "logistics", "sender": "DeCay / Dispatch",
+      "text": "New field collections on hold. Check DeCay before packing anything. Leave the cargo with its owner."
+    }
+  }
+}

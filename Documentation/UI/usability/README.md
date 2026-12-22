@@ -1,6 +1,6 @@
 # Last Haul player experience review
 
-[Prioritized issue ledger](ledger.md) · [Interaction and design specification](spec.md) · [Validation, captures and outstanding checks](validation.md) · [Source inventory](sources.csv) · [FIELD OS reference](../../FieldOS/README.md)
+[UI and description voice audit](voice-audit.md) · [Prioritized issue ledger](ledger.md) · [Interaction and design specification](spec.md) · [Validation, captures and outstanding checks](validation.md) · [Source inventory](sources.csv) · [FIELD OS reference](../../FieldOS/README.md)
 
 ## Scope and method
 

@@ -18,7 +18,7 @@ func review() -> void:
 				push_error("Invalid review finish")
 				get_tree().quit(1)
 				return
-		elif option not in ["rain", "low", "roundtrip", "hd", "motion", "still"]:
+		elif option not in ["rain", "low", "roundtrip", "hd", "motion", "still", "studio"]:
 			push_error("Unknown capture option " + option)
 			get_tree().quit(1)
 			return
@@ -147,6 +147,9 @@ func review() -> void:
 	climate.start_hour = 9.5
 	climate.precip = ""
 	conditions.merge({"insertion":"woodlands_northwest","time":"day","weather":"clear","climate":climate},true)
+	if args.has("studio"):
+		# An encounter can obscure the subject or interrupt the walk into Station 07.
+		conditions.population = "none"
 	if args.has("rain"):
 		climate.merge({"precip":"rain","precip_rate":0.75,"name":"Rain",
 			"front_start":-120.0,"front_len":1800.0},true)
@@ -157,6 +160,8 @@ func review() -> void:
 		await get_tree().process_frame
 	print("RAID ready ms ", Time.get_ticks_msec() - load_start)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if args.has("studio"):
+		raid.player.view.set_third_person(false)
 	raid.zone.get_node("DayCycle").set_process(false)
 	raid.zone.light_for_hour(9.5)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),true)
@@ -227,6 +232,10 @@ func review() -> void:
 			Input.action_release("aim")
 			await get_tree().create_timer(0.8).timeout
 			save(folder,"hip_"+label)
+	if args.has("studio") and not raid.player.weapons.viewmodel.is_visible_in_tree():
+		push_error("Missing first-person view")
+		get_tree().quit(1)
+		return
 	save(folder,"day")
 	if args.has("still"):
 		get_tree().quit()

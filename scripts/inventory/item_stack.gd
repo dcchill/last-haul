@@ -5,6 +5,8 @@ extends RefCounted
 static var _next_uid := 1
 
 var market_id := ""
+## Optional per-instance field history. See service_record.gd.
+var service := {}
 var uid: int
 ## Host-only raid attribution. Never deserialize ownership from the player.
 var raid_origin := ""
@@ -46,6 +48,9 @@ var battery := 1.0
 var optic := 1.0
 ## Weapons with swappable parts: slot -> ItemStack. See WeaponParts.
 var parts: Dictionary = {}
+## Keep unrecognized saved records inert. Serialize them back in their original
+## slots until the item definition is available again. Never grant substitutes.
+var unresolved_parts: Dictionary = {}
 ## Weapon-local face and stop overrides. Loose parts never carry them.
 var rail_positions: Dictionary = {}
 
@@ -135,6 +140,15 @@ func total_value() -> int:
 		v += p.total_value()
 	return v
 
+## Saved gear and its contents cannot prove a fresh recovery on a later trip.
+func mark_brought_in() -> void:
+	found_in_raid = false
+	for component: ItemStack in parts.values():
+		component.mark_brought_in()
+	if contents:
+		for nested: ItemStack in contents.stacks():
+			nested.mark_brought_in()
+
 func can_merge_with(other: ItemStack) -> bool:
 	return other != null and other != self and other.id == id and other.raid_origin == raid_origin and max_stack() > 1 and count < max_stack()
 
@@ -172,6 +186,8 @@ func to_dict() -> Dictionary:
 	var d := {"id": id, "count": count}
 	if market_id!="":
 		d.market_id = market_id
+	if not service.is_empty():
+		d.service = service.duplicate(true)
 	if found_in_raid:
 		d["fir"] = true
 	if rounds > 0:
@@ -209,9 +225,11 @@ func to_dict() -> Dictionary:
 		if jam != "":
 			d["jam"] = jam
 		if WeaponParts.moddable(self):
+			if def().weapon.has("separated_factory"):
+				d["parts_version"] = WeaponParts.parts_version(id)
 			if not rail_positions.is_empty():
 				d["rail_positions"] = rail_positions.duplicate(true)
-			d["parts"] = {}
+			d["parts"] = unresolved_parts.duplicate(true)
 			for slot in parts:
 				d["parts"][slot] = parts[slot].to_dict()
 	return d
@@ -228,14 +246,57 @@ const REPLACED_PARTS := {
 	"part_vfg_bubble": "part_grip_vertical",
 }
 
+## Removed equipment must not lock a saved build as an unknown attachment.
+## Unrecognized IDs still use the normal recovery path.
+const RETIRED_PARTS := [
+	"part_ak_grip_ergo", "part_ak_handguard_long", "part_ak_handguard_polymer",
+	"part_ak_handguard_short", "part_ak_railed_cover", "part_ak_side_mount",
+	"part_ak_stock_polymer", "part_ak_stock_precision", "part_ak_stock_tactical",
+	"part_ak_zenit_rp5", "part_ar_grip_ergo", "part_ar_grip_rubber",
+	"part_carry_handle", "part_compensator", "part_flip_sights",
+	"part_galil_handguard_long", "part_galil_handguard_polymer", "part_galil_stock_precision",
+	"part_grip_folding", "part_handguard_light", "part_handguard_ris",
+	"part_handguard_slim", "part_ir_module", "part_laser_light",
+	"part_laser_sight", "part_light_high", "part_light_improvised",
+	"part_reflex_open", "part_scope_1_4x", "part_scope_1_8x",
+	"part_scope_8_16x", "part_slr_can", "part_slr_light",
+	"part_stock_padded", "part_stock_precision", "part_stock_skeleton",
+	"part_supp_compact", "part_supp_military", "part_supp_oilcan",
+	"part_supp_precision", "part_suppressor", "part_weapon_light",
+]
+
+static func migrate_loadout(saved_id: String, records: Dictionary) -> Dictionary:
+	var carbine := saved_id == "rifle_m4_carbine"
+	var factory := WeaponParts.factory("rifle_slr" if carbine else saved_id)
+	var result := {}
+	if carbine:
+		for key in factory:
+			result[key] = {"id":factory[key]}
+	for key in records:
+		var record = records[key]
+		if carbine and key in ["barrel","grip","stock","handguard","rear"]:
+			continue
+		if record is Dictionary and record.get("id") in RETIRED_PARTS:
+			if key == "mount" and saved_id == "rifle_ak47" and records.has("optic"):
+				result[key] = {"id":"part_ak_zenit_b13"}
+			elif key == "handguard" and saved_id == "rifle_ak47" and (records.has("under") or records.has("cover")):
+				result[key] = {"id":"part_ak_zenit_liderhg"}
+			elif factory.has(key):
+				result[key] = {"id":factory[key]}
+			continue
+		result[key] = record
+	return result
+
 static func from_dict(d: Dictionary) -> ItemStack:
 	var saved_id: String = d.get("id", "")
-	var item_id: String = REPLACED_PARTS.get(saved_id, saved_id)
+	var item_id: String = "rifle_slr" if saved_id == "rifle_m4_carbine" else REPLACED_PARTS.get(saved_id, saved_id)
 	if not ItemDB.has(item_id):
-		push_warning("ItemStack: dropping unknown item id '%s' from save" % item_id)
+		push_warning("ItemStack: cannot instantiate unknown item id '%s'" % item_id)
 		return null
 	var s := ItemStack.create(item_id, int(d.get("count", 1)))
 	s.market_id = d.get("market_id","")
+	if d.has("service") and not s.market_id.is_empty() and preload("res://scripts/inventory/service_record.gd").tracks(s.def()):
+		s.service = preload("res://scripts/inventory/service_record.gd").restore(d.service)
 	s.found_in_raid = bool(d.get("fir", false))
 	s.rounds = int(d.get("rounds", 0))
 	if d.has("ammo") and ItemDB.has(d["ammo"]):
@@ -262,15 +323,35 @@ static func from_dict(d: Dictionary) -> ItemStack:
 	# A saved build is exact: an empty slot stays empty.
 	if WeaponParts.moddable(s) and d.get("parts") is Dictionary:
 		s.parts.clear()
-		for slot in d["parts"]:
-			var p := ItemStack.from_dict(d["parts"][slot])
-			if slot == "optic" and p != null and p.id == "part_magnifier_3x":
+		var records := migrate_loadout(saved_id, d.parts)
+		for slot in records:
+			var record = records[slot]
+			if not record is Dictionary or not record.get("id") is String or not ItemDB.get_def(REPLACED_PARTS.get(record.id,record.id)).has("part"):
+				s.unresolved_parts[slot] = record
+				push_warning("ItemStack: preserving unknown attachment on %s in %s" % [item_id,slot])
+				continue
+			var p := ItemStack.from_dict(record)
+			if slot == "optic" and not d.parts.has("magnifier") and p != null and p.id == "part_magnifier_3x":
 				# Previous saves used the magnifier as the entire optic.
 				s.parts.optic = ItemStack.create("part_red_dot_micro")
 				s.parts.magnifier = p
 				continue
 			if p != null and WeaponParts.part_of(p).get("slot", "") == slot:
 				s.parts[slot] = p
+			else:
+				s.unresolved_parts[slot] = record
+				push_warning("ItemStack: preserving misplaced attachment on %s in %s" % [item_id,slot])
+		if int(d.get("parts_version", 0)) < WeaponParts.parts_version(s.id) and s.def().weapon.has("separated_factory"):
+			var ids := {}
+			for slot in s.unresolved_parts:
+				ids[slot] = ""
+			for slot in s.parts:
+				ids[slot] = s.parts[slot].id
+			var missing := WeaponParts.legacy_factory(s.id, ids, int(d.get("parts_version", 0)))
+			for slot in missing:
+				var factory_part := ItemStack.create(missing[slot])
+				factory_part.found_in_raid = s.found_in_raid
+				s.parts[slot] = factory_part
 		if d.has("rail_positions") and WeaponParts.Rails.well_formed(d.rail_positions):
 			s.rail_positions = WeaponParts.Rails.resolve(s.id,s.parts,d.rail_positions).positions
 	return s

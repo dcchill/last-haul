@@ -1,14 +1,24 @@
 extends Node
 ## Capture the real FIELD OS preview into both established texture interfaces.
-## Pass a comma-separated ID list for a proof. Omit arguments for a clean rebuild.
+## Pass a comma-separated ID list for a proof or --weapons for the full armory.
+## --attachments covers every loose ID and finish. Optionally append host IDs.
+## Omit arguments for a clean rebuild.
 const Preview := preload("res://scripts/field_os/preview.gd")
 const PROOFS := "res://.tmp/loot_proofs/"
 var preview
 var failed := 0
+var rendered := 0
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	var ids: Array = ItemDB.items.keys() if args.is_empty() else Array(args[0].split(","))
+	var ids := ItemDB.items.keys()
+	if "--attachments" in args:
+		ids = ids.filter(func(id): return ItemDB.items[id].has("part") or (id in args and ItemDB.items[id].has("weapon")))
+		ids.sort()
+	elif "--weapons" in args:
+		ids = ids.filter(func(id): return ItemDB.items[id].has("weapon") or ItemDB.items[id].has("part"))
+	elif not args.is_empty():
+		ids = Array(args[0].split(","))
 	for dir in [ItemIcons.DIR,ItemIcons.DIR+"large/",PROOFS]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var frame := Control.new()
@@ -27,11 +37,16 @@ func _ready() -> void:
 			WeaponModels.hd = true
 			await _bake(ItemStack.create(id),id+"__hd")
 			WeaponModels.hd = false
-	print("Baked ",ids.size()," IDs and variants. Errors ",failed)
+	print("Baked ",ids.size()," IDs, ",rendered," views. Errors ",failed)
 	get_tree().quit(int(failed>0))
 
 func _bake(s: ItemStack,key: String) -> void:
 	preview.inspect(s)
+	if s.def().has("part"):
+		# Keep even small bevels and thin glass at inspection detail.
+		preview.vp.mesh_lod_threshold = 0.01
+	else:
+		preview.vp.mesh_lod_threshold = 0.25
 	await RenderingServer.frame_post_draw
 	var image: Image = preview.vp.get_texture().get_image()
 	image.convert(Image.FORMAT_RGBA8)
@@ -45,6 +60,7 @@ func _bake(s: ItemStack,key: String) -> void:
 	_save(crop,Vector2i(96,96),ItemIcons.DIR+"large/"+key+".png")
 	if key == s.id:
 		_save(crop,ItemIcons.grid_size(key),ItemIcons.DIR+key+".png")
+	rendered += 1
 
 func _save(crop: Image, size: Vector2i, path: String) -> void:
 	var room := Vector2(size-Vector2i(4,4))

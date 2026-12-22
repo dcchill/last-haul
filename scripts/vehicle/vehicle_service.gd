@@ -86,9 +86,11 @@ static func perform(v: Vehicle, id: String, loadout: Loadout, place := FIELD, re
 		"replace":
 			if not loadout.remove_stack(p.stack):
 				return false
+			var fuel := st.fuel_l
 			var old := st.remove(id)
 			if not loadout.add_auto(old):
 				st.install(id, old)
+				st.fuel_l = fuel
 				loadout.add_auto(p.stack)
 				return false
 			st.install(id, p.stack)
@@ -100,6 +102,8 @@ static func perform(v: Vehicle, id: String, loadout: Loadout, place := FIELD, re
 			st.parts[id].condition = minf(cap, st.condition(id) + float(repair.gain))
 		_:
 			return false
+	var action := "replacement" if p.verb == "replace" else String(p.verb)
+	preload("res://scripts/inventory/service_record.gd").record(st.service, "changes" if action == "remove" else "services", action + "/" + st.slot(id).part)
 	v.refresh()
 	return true
 
