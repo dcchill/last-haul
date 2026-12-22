@@ -386,7 +386,7 @@ def build(
         part("magazine", pick(35, 36), "magazine")
         part("stock", pick(*range(47, 58)), "stock")
         part("grip", pick(46), "grip")
-        # Built into the 74U cover. The same artwork is sold loose for the AK-105.
+        # Built into the 74U cover.
         part("rail", pick(18, 21), "rail")
         suppress(pick(0, 1, 2), 0.2623)
         move("ChargingHandle", pick(31, 34), (0.135, 0.016, 0.013))
@@ -400,7 +400,9 @@ def build(
         # The inverted spare, its three exposed rounds and the binder are
         # separate objects. Only the seated magazine belongs in this build.
         remaining &= ~pick(13, 14, 15, 16, 17)
-        mounts.update(stock=(-0.091, -0.01, 0), grip=(-0.038, -0.035, 0), mount=(-0.025, 0.047, 0))
+        mounts.update(stock=(-0.091, -0.01, 0), grip=(-0.038, -0.035, 0),
+                      handguard=(0.178, 0, 0), optic=(0, 0.0491, 0))
+        part("handguard", pick(9), "handguard")
         part("stock", pick(2, 3), "stock")
         part("grip", pick(4), "grip")
         flash_hider(pick(10), 0.50962)

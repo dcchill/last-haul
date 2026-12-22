@@ -4,7 +4,7 @@ The Arms Dealer sells the thirteen builds and their ammunition. The Gunsmith sel
 
 [![Original inventory with eleven builds, 34 removable parts and four ammunition types](inventory.jpg)](inventory.jpg)
 
-The armory catalog has 57 removable parts. See the [separation and lens review](../Fidelity/armory.md) for individual triangle counts, fixed modules and factory comparisons from the original import.
+The armory catalog has 58 removable parts. See the [separation and lens review](../Fidelity/armory.md) for individual triangle counts, fixed modules and factory comparisons from the original import.
 
 ## Native textures
 
@@ -30,11 +30,11 @@ After the GHM9 pilot, the [dimension test](../../../../tests/test_weapons.gd) ca
 
 The [4K retest in Woodlands](aks74u-4k.jpg) shows the factory sights and the directly fitted compact holographic sight at three positions. Godot 4.7.2 on an RTX 4090 at 1080p High measured 2.32 ms mean, 2.79 ms p95 and 1,463 calls in the factory view. The focused weapon and attachment run passed 66,424 checks including old saves, part swaps and sight clearance.
 
-The AKS-74U has an integral optic rail. Fit sights directly to its cover. Older saves and Gunsmith designs keep their sights and absorb the old mount into the receiver. The compact stock, pistol grip, 30-round magazine and PBS suppressor all fit the AK-105. The AK-105 folding stock, pistol grip, brake and magazine fit the AKS-74U. Both use the existing 5.45×39 ammunition and AK motion clips. Unload before exchanging magazines. Suppression follows the PBS. On the AK-105, removing the separate rail returns its sights to inventory. Each handguard stays with its receiver because their lengths and front supports differ.
+The AKS-74U and AK-105 take optics directly on their railed covers. Older saves and Gunsmith designs keep their sights and absorb the old mount into the receiver. The compact stock, pistol grip, 30-round magazine and PBS suppressor all fit the AK-105. The AK-105 folding stock, pistol grip, brake and magazine fit the AKS-74U. Both use the existing 5.45×39 ammunition and AK motion clips. Unload before exchanging magazines. Suppression follows the PBS. The two AK-105 handguards do not fit the shorter AKS-74U. Its handguard remains fixed.
 
 [Factory builds in Woodlands](aks74u-comparison.jpg) · [Swapped builds](aks74u-swaps.jpg) · [Blender profiles](aks74u-profiles.jpg) · [Empty and tactical reloads](aks74u-motion.jpg) · [Rail positions](aks74u-opticpair.jpg)
 
-The left column shows the AKS-74U. The right column shows the AK-105, except in the reload sheet, which shows the AKS-74U from four angles. The mixed AKS-74U uses the AK-105 brake, magazine, stock and grip with a VZOR-4 on its own rail. The mixed AK-105 uses all four AKS-74U parts and a separate copy of the rail. The rail review shows a compact holographic sight and a VZOR-4 with a 3× magnifier.
+The left column shows the AKS-74U. The right column shows the AK-105, except in the reload sheet, which shows the AKS-74U from four angles. The mixed AKS-74U uses the AK-105 brake, magazine, stock and grip with a VZOR-4 on its own rail. The earlier mixed AK-105 capture shows all four AKS-74U parts and the retired rail. The rail review shows a compact holographic sight and a VZOR-4 with a 3× magnifier.
 
 The supplied `krinkov-aks-74u/source/AKSU-74_final.fbx` contains the separate accessories and the tan furniture. The [import](../../../../tools/weapons/armory/README.md#aks-74u) uses its matching color, normal, metallic and roughness maps at the supplied 4096 × 4096 resolution. The three compressed maps with mipmaps occupy about 42.7 MiB, up from 10.7 MiB at 2048². Occlusion is neutral. The folded display variant and its unrelated maps are excluded. The author and redistribution rights remain unverified. Keep the source private and hold public release pending clearance.
 
@@ -45,6 +45,14 @@ Godot 4.7.2 measured 54,112 triangles across eight surfaces on the AKS-74U and 1
 The seven weapon, inventory and trading suites passed 85,775 checks. The expanded weapon and part tests passed 67,274 checks on repeat. The loose parts retained geometry, normal maps and LODs in all four finish checks. The wider run reproduced 19 grip failures and ten script errors with the previous catalog and scripts. Navigation and exit resource diagnostics remain open. Network playback, lower-end hardware, close inspection of the small stock lettering and finger contact during interrupted actions still need review.
 
 ## AK-105
+
+Choose **Optic** in [Modify](ak105-slots.jpg) to fit a sight directly to the 49.1 mm high rail. The [Godot comparison](ak105-optics.png) shows the compact holographic sight on the left and the VZOR-4 with a 3? magnifier on the right after saving and loading. Rows show the nearest, default and farthest positions, then the view from the hip. Loose rails refund 295 scrip each.
+
+In Modify, use **Handguard** for the factory or short guard, **Under rail** for a foregrip and **Pistol grip** for the trigger hand. The [factory lower rail](ak105-vertical.webp) accepts 16 grips and hand stops. The [short handguard](ak105-short.webp) uses the existing compact AK artwork. Switching to it returns the longer HERA grip to inventory. The RK3A joins the two 5.45 pistol grips on the AK-105. Earlier saves and Gunsmith designs recover the factory guard once. Removing it now leaves the slot empty after loading.
+
+The 1,763 triangles of the supplied `HAND_GUARD` retain the 4K maps. The factory rifle still totals 17,825 triangles, 3.18 kg empty and 3,050 in value. All eight surfaces have tangents, normals and LODs. The short guard moved forward 5 mm to meet the collar. The [reload comparison](ak105-contact.png) shows the first RK3A test on the left and the corrected AK-105 hand pose on the right.
+
+Godot 4.7.2 Forward+ on an RTX 4090 at 1080p recorded 1,463 calls and 490 MiB of scene textures on the factory rifle. The short guard, vertical grip and RK3A recorded 1,467 calls and 508 MiB. The 150-frame samples averaged 4.06 and 3.59 ms respectively with other work running. The seven suites passed 87,493 checks before the final fit corrections. The retest passed 68,391 checks including hand contacts, saved designs and fit options. Navigation and shutdown warnings remain open. Network play and lower-end hardware remain unverified.
 
 The player supplied `ak-105/source/ak105spraypainted.fbx` and five texture maps. Creator and redistribution rights remain unverified. The [import](../../../../tools/weapons/armory/README.md#ak-105) preserves the original UVs, worn sand paint, normal map and packed occlusion, roughness and metallic channels. Only the seated magazine remains. The inverted spare, its exposed rounds and the binder were removed.
 

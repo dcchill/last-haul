@@ -933,8 +933,38 @@ func test_fmg_handle_draw() -> void:
 	arena.free()
 	Profile.new_profile()
 
+func test_slr_held_fire() -> void:
+	Profile.new_profile()
+	var gun := ItemStack.create("rifle_slr")
+	gun.ammo_type = "ammo_556_nato"
+	gun.rounds = 30
+	Profile.loadout.unequip("primary")
+	Profile.loadout.equip("primary", gun)
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var w := arena.player.weapons
+	var action := w.model.get_node("Action") as Node3D
+	var closed := action.transform
+	var dt := 1.0 / 60.0
+	w.state_t = w.draw_time()
+	w._process(dt)
+	Input.action_press("fire")
+	for frame in 48:
+		w._process(dt)
+	Input.action_release("fire")
+	var fired := w.shots_fired
+	for frame in 12:
+		w._process(dt)
+	t.check(fired > 3, "SLR keeps firing on a single trigger hold")
+	t.eq(gun.rounds, 30 - fired, "SLR spends one round per shot and stops on release")
+	t.check(w._cycle_tween == null and action.transform.is_equal_approx(closed), "SLR charging handle stays latched during fire")
+	w._handling._reload_action(0.835)
+	t.check(is_equal_approx(action.position.z - closed.origin.z, w.wdef.action_travel), "SLR charging handle retains its manual travel")
+	arena.free()
+	Profile.new_profile()
+
 func test_armory_action_travel() -> void:
-	for id in ["smg_ghm9", "smg_fmg9", "rifle_as_val", "rifle_vss", "rifle_qbz191", "rifle_qbz97", "rifle_slr"]:
+	for id in ["smg_ghm9", "smg_fmg9", "rifle_as_val", "rifle_vss", "rifle_qbz191", "rifle_qbz97"]:
 		var w := PlayerWeapons.new()
 		w.stack = ItemStack.create(id)
 		w.wdef = w.stack.def().weapon

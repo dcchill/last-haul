@@ -13,6 +13,7 @@ var failures := 0
 var counts := {}
 const ZENIT := ["ak_zenit_liderhg","ak_zenit_pt1","ak_zenit_rk3a","ak_zenit_b13"]
 const BUILDS := {
+	"rifle_ak105": {"factory_grip": ["grip_vertical"], "short": ["ak105_railed", "ak_zenit_rk3a", "grip_angled"]},
 	"rifle_ak47": {"scoped": ["ak_side_mount","red_dot_micro"], "zenit_ak47": ZENIT, "zenit_ak47_scoped": ZENIT + ["red_dot_micro"]},
 	"shotgun_farmhand": {"scoped": ["red_dot_micro"]},
 	"rifle_rem700": {"scoped": ["scope_1_4x"]},

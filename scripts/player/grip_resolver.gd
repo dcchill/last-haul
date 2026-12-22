@@ -9,6 +9,7 @@ const M4 := preload("res://scripts/player/m4_finger_poses.gd")
 const MARKERS := ["GripL", "GripR"]
 const SIDES := ["left", "right"]
 const FACTORY := {
+	"part_ak105_railed": "part_ak_handguard_short",
 	"part_slr_bcm": "part_vfg_bcm",
 	"part_handguard_m4": "rifle_m4_carbine",
 	"part_handguard_m16": "rifle_m16_service",
@@ -19,7 +20,7 @@ const PRIORITY := {"stock": 5, "handguard": 10, "grip": 15, "under": 20}
 # These parts keep the receiver's hand contact, including the cutaway SLR grip.
 const RECEIVER_POSE := ["part_smg_handguard_factory", "part_vektor_handguard_factory",
 	"part_ar_grip_factory", "part_ak_grip_factory", "part_galil_grip_factory", "part_slr_skeleton",
-	"part_ak105_grip", "part_aks74u_grip"]
+	"part_ak105_grip", "part_aks74u_grip", "part_ak105_handguard"]
 # The procedural thumb release and the authored slide pull share finger
 # chains but approach the controls from different palm frames. These were
 # fitted with fit_contacts.py against the rigid assembly.
@@ -235,7 +236,8 @@ func _init(item: ItemStack, model: Node3D, from_clip := false) -> void:
 			var frame: Transform3D = mount.frame
 			var anchor: Transform3D = mount.get(marker, anchors[side])
 			var override := library_pose(part.id, side) if builtin else null
-			if part.id in RECEIVER_POSE and builtin:
+			# The 105 seats the RK3A at its factory grip, forward of the AK-47 pose.
+			if builtin and (part.id in RECEIVER_POSE or (weapon_id == "rifle_ak105" and part.id == "part_ak_zenit_rk3a")):
 				override = poses[side]
 			elif FORE_END.has(part.id) and side == 0:
 				anchor.origin += FORE_END[part.id]
@@ -250,6 +252,8 @@ func _init(item: ItemStack, model: Node3D, from_clip := false) -> void:
 			if builtin and RAIL_CLEARANCE.has(part.id):
 				var offsets: Dictionary = RAIL_CLEARANCE[part.id]
 				var provider: String = item.parts.handguard.id if item.parts.has("handguard") else ""
+				if provider == "part_ak105_railed":
+					provider = FACTORY[provider]
 				anchor = anchor.translated_local(offsets.get(provider,offsets.get(weapon_id,Vector3.ZERO)))
 			_apply(side,part.id,anchor,override,custom,frame,rank)
 	for key in ["Mag", "Action", "Trigger", "ReloadSpare"]:

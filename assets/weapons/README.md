@@ -14,7 +14,7 @@ Legacy `qt_` exports used cmodel (`C:\Users\daria\Desktop\cmodel`, override with
 | `vektor_m45` | Vektor M45 | none: original, built by script (below) | n/a | 0.69 m | iron |
 | `m4` | M4A1 Carbine | AssaultRifle2_1 | qt_carbine1 | 0.84 m | iron |
 | `ak47` | AK-47 | supplied FBX, see review below | n/a | 0.88 m | iron |
-| `ak105` | AK-105 | [supplied FBX and texture maps](../../Documentation/AssetProduction/Equipment/Armory/README.md#ak-105) | receiver + four parts | 0.827 m | iron |
+| `ak105` | AK-105 | [supplied FBX and texture maps](../../Documentation/AssetProduction/Equipment/Armory/README.md#ak-105) | receiver + five parts | 0.827 m | iron |
 | `aks74u` | AKS-74U | [supplied FBX and texture maps](../../Documentation/AssetProduction/Equipment/Armory/README.md#aks-74u) | railed receiver + four parts | 0.858 m | iron |
 | `rem700` | Model 700 Hunting Rifle | SniperRifle_1, scope stripped | qt_sniper1 | 1.10 m | iron |
 | `rifle` | MR-7 Warden | SniperRifle_4, scope stripped | qt_sniper4 | 1.10 m | iron |

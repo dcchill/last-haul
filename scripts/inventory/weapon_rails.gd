@@ -3,8 +3,8 @@ extends RefCounted
 ## [rear edge, front edge, height, preferred centre, optional side distance].
 ## Positive side distance exposes both faces. Zero is a lower accessory socket.
 const BASE := {
-	# The 74U has a railed cover. The AK-105 opens its optic slot with a separate rail.
-	"rifle_ak105":{"optic":[-70,66,50,0]},
+	# Both 5.45 AKs have railed covers.
+	"rifle_ak105":{"optic":[-70,100,49.1,0]},
 	"rifle_aks74u":{"optic":[-45,91,44,25]},
 	"rifle_m16_service":{"optic":[-64,146,38,62]},
 	"rifle_mcx":{"optic":[-81,298,43.9,68],"under":[139,301,-26,219],"side":[179,301,0,235,24],"cover":[170,298,43.9,226]},
@@ -26,6 +26,8 @@ const BASE := {
 	"lmg_m249_para":{"optic":[-135,103,33,3],"under":[155,268,-88,214]},
 }
 const FURNITURE := {
+	"part_ak105_handguard":{"under":[179,346,-26.5,250]},
+	"part_ak105_railed":{"under":[180,324,-32,255]},
 	"part_ak_side_mount":{"optic":[-46,61,72,0]},
 	"part_ak_railed_cover":{"optic":[-73,114,55,30]},
 	"part_ak_zenit_b13":{"optic":[-108,76,56,0]},

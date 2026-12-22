@@ -136,6 +136,13 @@ static func _unpainted_stack(s: ItemStack, allow_hd := true) -> Node3D:
 		if slot in layout.missing:
 			continue
 		var seat := _placed(root,slot,layout,meta,mounts)
+		# These shared pieces use the AK-47's absolute frame. Match the
+		# AK-105's grip face and front handguard collar on this host only.
+		if set_name == "ak105":
+			if part == "ak47/zenit_rk3a":
+				seat += Vector3(0, 0.004, -0.041)
+			elif part == "ak47/short_tactical_handguard":
+				seat.z -= 0.005
 		var rotation := _turn(meta,seat,slot)
 		_record_mount(root, slot, meta, seat, Transform3D(rotation.basis, seat + rotation.basis * _side_to_weapon(meta.origin)))
 		use.append([meta, part, seat, folder, s.parts[slot].finish, slot])

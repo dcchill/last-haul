@@ -28,15 +28,23 @@ static func part_of(s: ItemStack) -> Dictionary:
 static func factory(weapon_id: String) -> Dictionary:
 	return ItemDB.weapon(weapon_id).get("factory", {})
 
-## Version 1 separated factory furniture. Version 2 splits the raised holo.
+## Version 2 separates one more part on the affected hosts.
+static func _second_split(id: String) -> String:
+	if id == "rifle_ak105":
+		return "handguard"
+	return "riser" if factory(id).has("riser") else ""
+
 static func parts_version(id: String) -> int:
-	return 2 if factory(id).has("riser") else 1
+	return 1 if _second_split(id).is_empty() else 2
 
 static func legacy_factory(id: String, fitted: Dictionary, version := 0) -> Dictionary:
+	if version >= parts_version(id):
+		return {}
 	var w := ItemDB.weapon(id)
 	var missing := {}
+	var second := _second_split(id)
 	for slot in w.get("separated_factory", []):
-		if version >= parts_version(id) or (version == 1 and slot != "riser"):
+		if version == 1 and slot != second:
 			continue
 		if slot == "magnifier" and w.factory.has("riser") and fitted.get("optic") != w.factory.optic:
 			continue

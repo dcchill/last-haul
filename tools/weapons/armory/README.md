@@ -23,13 +23,15 @@ try {
 }
 ```
 
-Review the receiver, stock, grip, brake, single magazine and three shared 4096 × 4096 textures in `assets/weapons/ak105` under the stage. The builder copies the supplied `ak_albedo.jpg` directly to `ak_paint.jpg` and keeps the normal and packed material maps at source resolution. Keep the existing import UIDs. For the ammunition and icons use the workflow below with `ammo_545x39` for the studio and `rifle_ak105,part_mag_ak105,part_ak105_stock,part_ak105_grip,part_ak105_brake,ammo_545x39` for the icon baker.
+Review the receiver, handguard, stock, grip, brake, single magazine and three shared 4096 × 4096 textures in `assets/weapons/ak105` under the stage. The builder copies the supplied `ak_albedo.jpg` directly to `ak_paint.jpg` and keeps the normal and packed material maps at source resolution. Keep the existing import UIDs. For the ammunition and icons use the workflow below with `ammo_545x39` for the studio and `rifle_ak105,part_mag_ak105,part_ak105_handguard,part_ak105_railed,part_ak105_stock,part_ak105_grip,part_ak105_brake,ammo_545x39` for the icon baker.
+
+The factory guard uses object 9 (`HAND_GUARD`) from the verified extraction. The short option reuses `attachments/ak47/short_tactical_handguard`. Keep the retired AK-47 catalog ID retired. For [fit checks](../../../Documentation/AssetProduction/Equipment/Armory/README.md#ak-105), run the raid review with `rifle_ak105 ak105_kit studio roundtrip` and the fidelity review with `rifle_ak105 --builds` after separate absolute output directories.
 
 ## AKS-74U
 
-Repeat the AK-105 commands in a fresh stage with `Downloads\krinkov-aks-74u` as the source and `aks74u` as the builder argument. Blender 5.3.1 through bpy loads only `source/AKSU-74_final.fbx`. Keep both original FBXs untouched. The extractor cuts the rear sight channel before hashing the triangle array. The builder aligns the action with the AK pose and reuses the native 4096² atlas for all six GLBs. Keep the rail in the receiver’s integrated modules. Its separate catalog entry serves the AK-105 only.
+Repeat the AK-105 commands in a fresh stage with `Downloads\krinkov-aks-74u` as the source and `aks74u` as the builder argument. Blender 5.3.1 through bpy loads only `source/AKSU-74_final.fbx`. Keep both original FBXs untouched. The extractor cuts the rear sight channel before hashing the triangle array. The builder aligns the action with the AK pose and reuses the native 4096² atlas for all six GLBs. Keep the rail in the receiver’s integrated modules. The AK-105 has its own rail in the receiver mesh.
 
-Review the receiver, magazine, stock, grip, rail and suppressor under `assets/weapons/aks74u`. After import, bake `rifle_aks74u,part_mag_aks74u,part_aks74u_stock,part_aks74u_grip,part_aks74u_rail,part_aks74u_pbs`. Run the handling scene with `multi draft only rifle_aks74u rifle_ak105 clips empty tactical` after its absolute output directory.
+Review the receiver, magazine, stock, grip, rail and suppressor under `assets/weapons/aks74u`. After import, bake `rifle_aks74u,part_mag_aks74u,part_aks74u_stock,part_aks74u_grip,part_aks74u_pbs`. Run the handling scene with `multi draft only rifle_aks74u rifle_ak105 clips empty tactical` after its absolute output directory.
 
 Use a separate absolute capture folder for each [Woodlands review](../../../Documentation/AssetProduction/Equipment/Armory/README.md#aks-74u). Append the following arguments to the raid review command after the folder.
 

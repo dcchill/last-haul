@@ -6,10 +6,10 @@
       "category": "weapon",
       "w": 4,
       "h": 2,
-      "weight": 2.48,
-      "value": 2275,
+      "weight": 2.26,
+      "value": 2095,
       "rarity": "rare",
-      "desc": "Short 5.45x39 rifle with a folding stock and a single curved magazine. Brown paint shows through the worn sand coat.",
+      "desc": "Short 5.45x39 rifle with a folding stock and a built-in optic rail. Brown paint shows through the worn sand coat.",
       "weapon": {
         "slot": "primary",
         "caliber": "545x39",
@@ -38,19 +38,22 @@
         "platform": "ak105",
         "pose": "rifle_ak47",
         "slots": [
+          "handguard",
           "stock",
-          "mount",
+          "optic",
           "grip",
           "muzzle",
           "magazine"
         ],
         "factory": {
+          "handguard": "part_ak105_handguard",
           "stock": "part_ak105_stock",
           "grip": "part_ak105_grip",
           "muzzle": "part_ak105_brake",
           "magazine": "part_mag_ak105"
         },
         "separated_factory": [
+          "handguard",
           "stock",
           "grip",
           "muzzle"
@@ -181,6 +184,45 @@
         "mods": {}
       }
     },
+    "part_ak105_handguard": {
+      "name": "AK-105 handguard",
+      "short": "105 HG",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.22,
+      "value": 180,
+      "rarity": "uncommon",
+      "desc": "Sand paint has worn through on the ribs. The full-length lower rail takes a foregrip or hand stop.",
+      "part": {
+        "platform": "ak105",
+        "slot": "handguard",
+        "model": "handguard",
+        "hosts": ["ak105"],
+        "opens": ["under"],
+        "mods": {}
+      }
+    },
+    "part_ak105_railed": {
+      "name": "AK-105 short handguard",
+      "short": "105 SHORT HG",
+      "category": "part",
+      "w": 2,
+      "h": 1,
+      "weight": 0.31,
+      "value": 460,
+      "rarity": "uncommon",
+      "desc": "Short black handguard for the AK-105. The lower rail takes a foregrip or hand stop.",
+      "part": {
+        "platform": "ak105",
+        "slot": "handguard",
+        "model": "ak47/short_tactical_handguard",
+        "set": "attachments",
+        "hosts": ["ak105"],
+        "opens": ["under"],
+        "mods": {}
+      }
+    },
     "part_ak105_grip": {
       "name": "AK-105 pistol grip",
       "short": "105 GRIP",
@@ -272,30 +314,6 @@
         "mods": {
           "erg": 1
         }
-      }
-    },
-    "part_aks74u_rail": {
-      "name": "AK-105 optic rail",
-      "short": "105 RAIL",
-      "category": "part",
-      "w": 2,
-      "h": 1,
-      "weight": 0.08,
-      "value": 295,
-      "rarity": "uncommon",
-      "desc": "Adds a compact sight rail to the AK-105. The AKS-74U has one built in.",
-      "part": {
-        "platform": "ak105",
-        "slot": "mount",
-        "model": "rail",
-        "set": "aks74u",
-        "hosts": [
-          "ak105"
-        ],
-        "mods": {},
-        "opens": [
-          "optic"
-        ]
       }
     },
     "part_aks74u_pbs": {
@@ -461,11 +479,11 @@
       "weight": 2.42,
       "value": 1810,
       "rarity": "rare",
-      "desc": "A short 5.56 semi-automatic with folding sights and an angled grip.",
+      "desc": "A short 5.56 automatic carbine with folding sights and an angled grip.",
       "weapon": {
         "slot": "primary",
         "caliber": "556",
-        "mode": "semi",
+        "mode": "auto",
         "rpm": 480,
         "mag": 30,
         "damage": 46,
@@ -485,7 +503,6 @@
         "handling": 1.0,
         "aim_drain": 2.1,
         "model": "slr",
-        "cycle_action": true,
         "action_travel": 0.045,
         "sound": "carbine",
         "platform": "ar15",

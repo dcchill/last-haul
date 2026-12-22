@@ -129,6 +129,9 @@ func test_545_ak_interchange() -> void:
 		for slot in kit:
 			var part := ItemStack.create(kit[slot])
 			t.check(part.id in Trading.stock("Gunsmith"), part.id + " sold loose")
+			if slot == "handguard":
+				t.check(WeaponParts.refusal(gun, part) != "", "105 handguard does not fit the 74U")
+				continue
 			bag.add_auto(part)
 			t.eq(WeaponParts.fit(gun, part, [bag]), "", id + " accepts " + part.id)
 		var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(gun.to_dict())))
@@ -141,23 +144,61 @@ func test_545_ak_interchange() -> void:
 		t.check(is_equal_approx(-model.get_node("Muzzle").position.z, 0.7053 if id == "rifle_ak105" else 0.38302),
 			"muzzle effects follow the fitted part")
 		model.free()
-		if id == "rifle_ak105":
-			t.eq(_fit(gun, "aks74u_rail", bag), "", "AK-105 takes the loose rail")
-		else:
-			t.check("mount" not in WeaponParts.slots(gun), "74U has no separate mount slot")
-			t.check(_fit(gun, "aks74u_rail", bag) != "", "cannot double up the built-in rail")
+		var slots := WeaponParts.editor_slots(gun)
+		t.check("optic" in slots and "mount" not in slots, id + " integrated top rail")
 		t.eq(_fit(gun, "vzor4", bag), "", "rail accepts VZOR-4")
 		t.eq(_fit(gun, "magnifier_3x", bag), "", "rail accepts paired sight")
-		if id == "rifle_aks74u":
-			var old := gun.to_dict()
-			old.parts.mount = {"id":"part_aks74u_rail"}
-			var migrated := ItemStack.from_dict(old)
-			t.eq(WeaponParts.signature(migrated), WeaponParts.signature(gun), "old rail absorbed without losing sights")
-			t.eq(WeaponParts.validate_build(migrated), "", "migrated 74U is editable")
-			continue
-		t.eq(WeaponParts.remove(gun, "mount", [bag]), "", "rail detaches")
-		t.check(not gun.parts.has("optic") and not gun.parts.has("magnifier"), "no floating optics")
-		t.check(_fit(gun, "vzor4", bag) != "", "optic needs the rail")
+		var old := gun.to_dict()
+		old.parts.mount = {"id":"part_aks74u_rail"}
+		var migrated := ItemStack.from_dict(old)
+		t.eq(WeaponParts.signature(migrated), WeaponParts.signature(gun), "old rail absorbed without losing sights")
+		t.eq(WeaponParts.validate_build(migrated), "", id + " migrated build is editable")
+		var order := preload("res://scripts/gunsmith/order.gd")
+		var design := order.design(gun)
+		design.parts.mount = "part_aks74u_rail"
+		t.eq(WeaponParts.signature(order.preview_design(design)), WeaponParts.signature(gun), id + " saved rail design")
+
+func test_ak105_handguard_and_grips() -> void:
+	var order := preload("res://scripts/gunsmith/order.gd")
+	var gun := ItemStack.create("rifle_ak105")
+	var bag := _grid()
+	var old := gun.to_dict()
+	old.parts_version = 1
+	old.parts.erase("handguard")
+	old.parts.erase("grip")
+	var upgraded := ItemStack.from_dict(old)
+	t.eq(upgraded.parts.handguard.id, "part_ak105_handguard", "restore previously fixed handguard")
+	t.check(not upgraded.parts.has("grip"), "keep a previously removed pistol grip off")
+	var design := order.design(gun)
+	design.parts_version = 1
+	design.parts.erase("handguard")
+	t.eq(order.preview_design(design).parts.handguard.id, "part_ak105_handguard", "upgrade saved design")
+	t.check("part_ak105_railed" in Trading.stock("Gunsmith"), "railed handguard sold loose")
+	t.check("under" in WeaponParts.editor_slots(gun), "factory handguard offers its lower rail")
+	t.eq(_fit(gun, "afg_hera", bag), "", "long foregrip fits the factory rail")
+	var long_grip: ItemStack = gun.parts.under
+	t.eq(_fit(gun, "ak105_railed", bag), "", "swap handguard")
+	t.check(bag.contains(long_grip) and not gun.parts.has("under"), "return grip too long for short rail")
+	t.check("under" in WeaponParts.editor_slots(gun), "show lower rail in Gunsmith")
+	t.eq(_fit(gun, "ak_zenit_rk3a", bag), "", "fit pistol grip")
+	t.eq(_fit(gun, "grip_vertical", bag), "", "fit foregrip")
+	t.check(WeaponParts.Rails.choices(gun, "under").size() > 1, "foregrip can slide")
+	var preview := order.preview_design(order.design(gun))
+	t.eq(WeaponParts.signature(preview), WeaponParts.signature(gun), "Gunsmith retains both grips")
+	var model := WeaponModels.build_stack(preview)
+	var mounts: Dictionary = model.get_meta("grip_mounts")
+	t.check(mounts.has("grip") and mounts.has("handguard") and mounts.has("under"), "both grips and guard mounted")
+	t.check(model.get_node("GripL").position.y < -0.07, "support hand follows vertical grip")
+	var hands := preload("res://scripts/player/grip_resolver.gd").new(preview, model)
+	t.eq(hands.sources, ["part_grip_vertical", "part_ak_zenit_rk3a"], "independent hand contacts")
+	t.check(hands.wrist(1).is_equal_approx(hands.default_wrists[1]), "RK3A keeps the AK-105 trigger hand seated")
+	model.free()
+	var front: ItemStack = gun.parts.under
+	t.eq(WeaponParts.remove(gun, "handguard", [bag]), "", "remove railed handguard")
+	t.check("under" not in WeaponParts.editor_slots(gun), "no floating rail after removal")
+	t.check(bag.contains(front) and not gun.parts.has("under"), "return foregrip with rail")
+	t.eq(gun.parts.grip.id, "part_ak_zenit_rk3a", "retain pistol grip")
+	t.check(not order.preview_design(order.design(gun)).parts.has("handguard"), "stripped design stays stripped")
 
 func test_cosmetic_use_is_local_and_reversible() -> void:
 	for id in ["smg_fmg9", "rifle_ak47", "rifle_parallax", "pistol_p9"]:
@@ -626,6 +667,18 @@ func test_compatibility_recovery() -> void:
 			t.eq(WeaponParts.validate_build(s),"","repaired build")
 		if s.id == bad.id:
 			t.check(s.found_in_raid and s.finish == "tan","returned part keeps its state")
+	Profile.delete_save()
+
+func test_ak105_loose_rail_refund() -> void:
+	Profile.new_profile()
+	var save := Profile.to_dict()
+	var before := Profile.currency
+	save.stash.entries.append({"item":{"id":"part_aks74u_rail"},"x":0,"y":0,"r":false})
+	Profile.from_dict(save)
+	t.eq(Profile.currency, before + 295, "refund loose AK-105 rail")
+	t.check(not Profile.flags.has("rail_returns"), "retired rail never waits for restoration")
+	Profile.from_dict(Profile.to_dict())
+	t.eq(Profile.currency, before + 295, "refund once")
 	Profile.delete_save()
 
 func test_missing_loose_attachments() -> void:

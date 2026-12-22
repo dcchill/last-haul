@@ -26,11 +26,13 @@
     "side": []
   },
   "rifle_ak105": {
-    "grip": ["part_ak105_grip", "part_aks74u_grip"],
+    "grip": ["part_ak105_grip", "part_ak_zenit_rk3a", "part_aks74u_grip"],
+    "handguard": ["part_ak105_handguard", "part_ak105_railed"],
     "magazine": ["part_mag_ak105", "part_mag_aks74u"],
-    "mount": ["part_aks74u_rail"],
     "muzzle": ["part_ak105_brake", "part_aks74u_pbs"],
-    "stock": ["part_ak105_stock", "part_aks74u_stock"]
+    "optic": ["part_holo_compact", "part_red_dot_micro", "part_vzor4"],
+    "stock": ["part_ak105_stock", "part_aks74u_stock"],
+    "under": ["part_afg_futuristic", "part_afg_gwh", "part_afg_hera", "part_afg_jrc3", "part_afg_keymod", "part_grip_angled", "part_grip_skeleton", "part_grip_stubby", "part_grip_vertical", "part_hand_stop", "part_vfg_bcm", "part_vfg_freeman", "part_vfg_heretic", "part_vfg_minimal", "part_vfg_ridged", "part_vfg_rvg"]
   },
   "rifle_ak47": {
     "grip": ["part_ak_grip_factory", "part_ak_zenit_rk3a"],

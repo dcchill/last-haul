@@ -1,8 +1,9 @@
 source,catalog_ids,triangles,primitives,attributes_on_all,lod_requested,materials,images
 assets/weapons/ak105/flash_hider.glb,part_ak105_brake,1184,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
 assets/weapons/ak105/grip.glb,part_ak105_grip,328,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
+assets/weapons/ak105/handguard.glb,part_ak105_handguard,1763,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
 assets/weapons/ak105/magazine.glb,part_mag_ak105,1332,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
-assets/weapons/ak105/receiver.glb,rifle_ak105,11398,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
+assets/weapons/ak105/receiver.glb,rifle_ak105,9635,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
 assets/weapons/ak105/stock.glb,part_ak105_stock,3583,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,ak,ak_paint.jpg | ak_normal.jpg | ak_orm.jpg
 assets/weapons/ak47/ak47.glb,rifle_ak47,19307,8,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel | Reddish lacquered hardwood | Recessed charcoal steel | Mottled brown Bakelite | Rubbed blued steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
 assets/weapons/ak47/ak47_split.glb,rifle_ak47,19307,13,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel | Mottled brown Bakelite | Reddish lacquered hardwood | Rubbed blued steel | Recessed charcoal steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
@@ -11,7 +12,7 @@ assets/weapons/ak47/grip_factory.glb,part_ak_grip_factory,502,1,NORMAL TEXCOORD_
 assets/weapons/ak47/muzzle_factory.glb,part_ak_muzzle_factory,636,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Blued steel,ak47_albedo.png | ak47_orm.png | ak47_normal.png
 assets/weapons/aks74u/grip.glb,part_aks74u_grip,2120,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
 assets/weapons/aks74u/magazine.glb,part_mag_aks74u,5146,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
-assets/weapons/aks74u/rail.glb,part_aks74u_rail,940,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
+assets/weapons/aks74u/rail.glb,,940,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
 assets/weapons/aks74u/receiver.glb,rifle_aks74u,34912,3,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
 assets/weapons/aks74u/stock.glb,part_aks74u_stock,8016,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
 assets/weapons/aks74u/suppressor.glb,part_aks74u_pbs,2978,1,NORMAL TEXCOORD_0 TEXCOORD_1,True,Material.001,aksu-74_final_material_001_paint.jpg | aksu-74_final_material_001_normal.jpg | aksu-74_final_material_001_orm.jpg
@@ -52,7 +53,7 @@ assets/weapons/attachments/ak47/polymer_handguard.glb,,6480,5,NORMAL TEXCOORD_0 
 assets/weapons/attachments/ak47/polymer_stock.glb,,4102,5,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Polymer | Attachment | Rubber | Attachment | Anodized,extra_albedo.png | extra_orm.png | extra_normal.png
 assets/weapons/attachments/ak47/precision_stock.glb,,3616,6,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Steel | Attachment | Rubber | Attachment | Polymer | Attachment | Anodized | Attachment | Olive,extra_albedo.png | extra_orm.png | extra_normal.png
 assets/weapons/attachments/ak47/railed_dust_cover.glb,,1914,15,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Anodized | Attachment | Steel,extra_albedo.png | extra_orm.png | extra_normal.png
-assets/weapons/attachments/ak47/short_tactical_handguard.glb,,16104,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Anodized | Attachment | Rubber | Attachment | Steel,../shared_materials/casting_color.png | ../shared_materials/casting_normal.png | ../shared_materials/casting_orm.png
+assets/weapons/attachments/ak47/short_tactical_handguard.glb,part_ak105_railed,16104,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Anodized | Attachment | Rubber | Attachment | Steel,../shared_materials/casting_color.png | ../shared_materials/casting_normal.png | ../shared_materials/casting_orm.png
 assets/weapons/attachments/ak47/side_scope_mount.glb,,1836,11,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Anodized | Attachment | Steel,extra_albedo.png | extra_orm.png | extra_normal.png
 assets/weapons/attachments/ak47/skeleton_folding_stock.glb,part_ak_stock_skeleton,2780,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Attachment | Anodized | Attachment | Rubber | Attachment | Steel,extra_albedo.png | extra_orm.png | extra_normal.png
 assets/weapons/attachments/ak47/wooden_handguard.glb,part_ak_handguard_wood,1729,4,NORMAL TEXCOORD_0 TEXCOORD_1,True,Scratched russet Bakelite | Blued steel,ak_resin_albedo.png | ak_resin_orm.png | ak_resin_normal.png | ../../ak47/ak47_albedo.png | ../../ak47/ak47_orm.png | ../../ak47/ak47_normal.png

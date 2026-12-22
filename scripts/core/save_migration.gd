@@ -116,6 +116,14 @@ static func missing_loose_attachments(data: Dictionary, containers: Dictionary) 
 				pending.append(item.contents)
 	return missing
 
+## Loose retired attachments have already been excluded from the loaded grids.
+static func refund_retired_parts(missing: Array, notice: Dictionary) -> int:
+	var before := int(notice.refund)
+	for i in range(missing.size() - 1, -1, -1):
+		if retired().has(missing[i].id) and _take(missing[i], notice):
+			missing.remove_at(i)
+	return int(notice.refund) - before
+
 ## v5 gave survivors a background and traits. Builds a valid one for an older save. The seed
 ## comes from the save itself, so loading it again before saving gives the same survivor. It
 ## leaves out traits that change starting HELIX or injuries, so nothing earned is altered.

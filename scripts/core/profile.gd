@@ -519,6 +519,11 @@ func from_dict(d: Dictionary) -> void:
 		flags.get_or_add("rail_returns",[]).append_array(returns)
 		flags["attachment_returns_notice"] = int(flags.get("attachment_returns_notice",0)) + returns.size()
 	var missing := SaveMigration.missing_loose_attachments(d,bunker.containers)
+	var notice: Dictionary = flags.get("retired_refund", {"refund":0, "items":{}})
+	var refund := SaveMigration.refund_retired_parts(missing, notice)
+	if refund > 0:
+		currency += refund
+		flags["retired_refund"] = notice
 	if not missing.is_empty():
 		flags.get_or_add("rail_returns",[]).append_array(missing)
 		flags["attachment_missing_notice"] = true

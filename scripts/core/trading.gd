@@ -5,8 +5,8 @@ extends RefCounted
 const VENDORS := {
 	"Holt — Quartermaster": [
 		"rifle_ak105", "rifle_aks74u", "part_mag_ak105", "part_mag_aks74u", "ammo_545x39",
-		"part_ak105_stock", "part_ak105_grip", "part_ak105_brake",
-		"part_aks74u_stock", "part_aks74u_grip", "part_aks74u_rail", "part_aks74u_pbs",
+		"part_ak105_handguard", "part_ak105_railed", "part_ak105_stock", "part_ak105_grip", "part_ak105_brake",
+		"part_aks74u_stock", "part_aks74u_grip", "part_aks74u_pbs",
 		"smg_ghm9", "part_mag_ghm9", "part_ghm9_can", "rifle_slr", "part_mag_slr", "rifle_as_val",
 		"part_mag_as_val", "rifle_vss", "part_mag_vss", "rifle_m200", "part_mag_m200", "rifle_l115a3",
 		"part_mag_l115a3", "lmg_m249_field", "part_mag_m249", "part_m249_optic", "part_m249_riser", "part_m249_grip", "part_m249_legs",
