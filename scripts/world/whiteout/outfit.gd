@@ -191,6 +191,24 @@ func treatment(role: String, title: String, width: float,depth: float,height: fl
 	var y := height-.28
 	var x := width*.5
 	var z := depth*.5
+	if code=="C04":
+		if title=="Dirty change":
+			_aprons(.058,-z+.151,true)
+		elif title=="Showers":
+			_aprons(-1.16,-z+.151,false)
+			# Soap and folded stock wait above the dry end, away from the hose.
+			m.box(ZINC,Vector3(-1.19,2.163,-z+.259),Vector3(1.53,.041,.357),.007)
+			for side: int in [-1,1]:
+				m.tube(DARK,Vector3(-1.19+.671*side,1.98,-z+.055),
+					Vector3(-1.19+.671*side,2.145,-z+.369),.016)
+			for i in 3:
+				m.box("pbr_fabric_white",Vector3(-1.47,2.219+.07*i,-z+.272),Vector3(.549,.071,.272),.026)
+			for i in 2:
+				var p := Vector3(-.958+.193*i,2.183,-z+.26)
+				m.cyl("plastic_white",p+Vector3.UP*.103,.074,.209,22)
+				m.tube("plastic_white",p+Vector3.UP*.206,p+Vector3.UP*.232,.074,.032,22)
+				m.cyl(SLATE,p+Vector3.UP*.245,.036,.033,16)
+				m.cyl("pbr_fabric_tan",p+Vector3.UP*.12,.075,.082,22)
 	if code=="A01" and title=="Lockers":
 		m.push_at(Vector3(-1.96,1.73,-z+.15))
 		_pegs()
@@ -279,7 +297,7 @@ func treatment(role: String, title: String, width: float,depth: float,height: fl
 			m.box(ORANGE,Vector3(-x+.63,2.64,-z+.196),Vector3(.47,.39,.047))
 	if height>=4.7 and width>=7.0 and title!="Shift desk":
 		_upper(role,width,depth,y)
-	if code in ["E03","E04","E05","F07","C04","F05","D04","A02"] and closed and width>5.3:
+	if code in ["E03","E04","E05","F07","F05","D04","A02"] and closed and width>5.3:
 		_station(width,depth,title)
 	if title=="Shift desk":
 		_shift(width,depth,y)
@@ -775,3 +793,35 @@ func _timetable(top: String,bottom: String,ceiling: float,z: float) -> void:
 		label.transform = m.xform*Transform3D(Basis.IDENTITY,p+Vector3(0,.178*side,.113))
 		label.visibility_range_end = 17
 		host.add_child(label)
+
+# Recessed wet return alongside the drying racks. Corrosion-resistant
+# hangers hold rubber aprons clear of the inlet and the continuous bench.
+func _aprons(x: float, z: float, double: bool) -> void:
+	m.push_at(Vector3(x,1.893,z))
+	m.box(DARK,Vector3.ZERO,Vector3(1.448,.122,.057),.006)
+	m.box(ZINC,Vector3(0,.061,.024),Vector3(1.474,.016,.082),.003)
+	for i in 4:
+		var hook := Vector3((i-1.5)*.36,0,.021)
+		m.tube(ZINC,hook,hook+Vector3.BACK*.135,.014,-1,10)
+		m.cyl(ZINC,hook+Vector3(0,.014,.132),.016,.052,12)
+		m.cyl(DARK,hook+Vector3(0,.046,.132),.019,.018,10)
+	for j in (2 if double else 1):
+		var at := Vector3((.5 if j==1 else -1.5)*.36,.019,.134)
+		var cloth := "pbr_fabric_tan" if j==1 else "pbr_fabric_blue"
+		for s: int in [-1,1]:
+			m.tube(cloth,at,at+Vector3(.145*s,-.231,.016),.013,-1,8)
+		var prev := []
+		for i in 21:
+			var v := i*.05
+			var row := []
+			for k in 17:
+				var u := (k-8)*.125
+				var wave := sin(11*u+3*v+j)*.027+.009*cos(21*u-3*v)
+				var p := at+Vector3(u*(.156+.126*smoothstep(.13,.38,v)),
+					-.228-v*1.051+.021*v*sin(7*u+j),.015+wave+.051*v)
+				if i and k:
+					m.quad("pbr_fabric_grey" if i==20 or k in [1,16] else cloth,
+						prev[k-1],prev[k],p,row[k-1],Vector3.BACK)
+				row.append(p)
+			prev = row
+	m.pop()

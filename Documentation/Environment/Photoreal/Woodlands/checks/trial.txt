@@ -1,0 +1,193 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: 'res://native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 5726
+OUTPUT (1920, 1080) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1920, 1080) 0
+MAX ms 14.978 over16.67 0
+BENCH deployment fps 256.2 mean 3.90 p95 6.87 p99 12.30 cpu 0.83 gpu 1.38 calls 1442 prim 2647854 video 667 tex 454
+SITE ridge_cabin [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (-2640.0, 383.06, -2102.0)] FOV 80.0
+POSE ridge_cabin_oblique [X: (0.78488, 0.0, 0.619648), Y: (-0.045441, 0.997308, 0.057558), Z: (-0.617979, -0.073333, 0.782767), O: (-2644.5, 384.236, -2095.1)]
+SHOT ridge_cabin_oblique (1920, 1080) 0
+MAX ms 4.068 over16.67 0
+BENCH ridge_cabin_oblique fps 388.5 mean 2.57 p95 3.66 p99 4.07 cpu 1.04 gpu 1.48 calls 1944 prim 2985687 video 707 tex 492
+SHOT ridge_cabin_oblique_clay (1920, 1080) 0
+POSE ridge_cabin_porch [X: (0.746622, 0.0, -0.665248), Y: (-0.074875, 0.993646, -0.084034), Z: (0.661021, 0.112552, 0.741878), O: (-2641.2, 384.4301, -2096.46)]
+SHOT ridge_cabin_porch (1920, 1080) 0
+POSE ridge_cabin_front [X: (1.0, 0.0, 0.0), Y: (0.0, 0.995289, 0.09695), Z: (0.0, -0.09695, 0.995289), O: (-2640.0, 384.414, -2093.6)]
+SHOT ridge_cabin_front (1920, 1080) 0
+POSE ridge_cabin_side [X: (0.268786, 0.0, -0.9632), Y: (0.31282, 0.945792, 0.087294), Z: (0.910987, -0.324772, 0.254216), O: (-2632.2, 383.367, -2100.8)]
+SHOT ridge_cabin_side (1920, 1080) 0
+POSE ridge_cabin_roof [X: (0.840743, 0.0, -0.541434), Y: (-0.428506, 0.611261, -0.665389), Z: (0.330958, 0.791429, 0.513914), O: (-2636.78, 392.26, -2097.0)]
+SHOT ridge_cabin_roof (1920, 1080) 0
+POSE ridge_cabin_rear [X: (-0.816109, 0.0, 0.577898), Y: (-0.07272, 0.992051, -0.102695), Z: (-0.573304, -0.125835, -0.809622), O: (-2643.045, 384.2017, -2109.3)]
+SHOT ridge_cabin_rear (1920, 1080) 0
+SHOT ridge_cabin_rear_clay (1920, 1080) 0
+POSE ridge_cabin_stock [X: (-0.733132, 0.0, 0.680086), Y: (0.021008, 0.999523, 0.022646), Z: (-0.679762, 0.03089, -0.732782), O: (-2642.4, 384.2818, -2107.34)]
+SHOT ridge_cabin_stock (1920, 1080) 0
+POSE ridge_cabin_lap [X: (-0.620921, 0.0, -0.783873), Y: (0.275496, 0.936205, -0.218226), Z: (0.733865, -0.351455, -0.581309), O: (-2635.49, 384.0863, -2104.45)]
+SHOT ridge_cabin_lap (1920, 1080) 0
+POSE ridge_cabin_entry [X: (0.998454, 0.0, -0.055585), Y: (-0.004836, 0.996208, -0.086874), Z: (0.055375, 0.087009, 0.994667), O: (-2639.84, 384.69, -2098.15)]
+SHOT ridge_cabin_entry (1920, 1080) 0
+POSE ridge_cabin_room [X: (0.979738, 0.0, -0.200282), Y: (-0.021557, 0.994191, -0.105451), Z: (0.199119, 0.107632, 0.974047), O: (-2639.95, 384.69, -2100.03)]
+SHOT ridge_cabin_room (1920, 1080) 0
+MAX ms 4.358 over16.67 0
+BENCH ridge_cabin_room fps 349.2 mean 2.86 p95 3.80 p99 4.34 cpu 1.21 gpu 1.71 calls 2475 prim 4465343 video 707 tex 492
+SHOT ridge_cabin_room_clay (1920, 1080) 0
+POSE ridge_cabin_hearth [X: (0.754973, 0.0, -0.655756), Y: (-0.204306, 0.950227, -0.235218), Z: (0.623117, 0.311559, 0.717395), O: (-2641.04, 384.69, -2102.26)]
+SHOT ridge_cabin_hearth (1920, 1080) 0
+POSE ridge_cabin_work [X: (0.997747, 0.0, -0.067086), Y: (-0.024226, 0.932522, -0.360301), Z: (0.062559, 0.361114, 0.930421), O: (-2639.77, 384.69, -2103.08)]
+SHOT ridge_cabin_work (1920, 1080) 0
+POSE ridge_cabin_bed [X: (0.781723, 0.0, 0.623626), Y: (0.17395, 0.960311, -0.218048), Z: (-0.598875, 0.278933, 0.750697), O: (-2638.96, 384.69, -2101.95)]
+SHOT ridge_cabin_bed (1920, 1080) 0
+POSE ridge_cabin_reverse [X: (-0.96496, 0.0, 0.262396), Y: (0.032508, 0.992296, 0.119547), Z: (-0.260375, 0.123888, -0.957526), O: (-2640.64, 384.69, -2103.56)]
+SHOT ridge_cabin_reverse (1920, 1080) 0
+SHOT ridge_cabin_approach (1920, 1080) 0
+SHOT ridge_cabin_door (1920, 1080) 0
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-0.999434, 0.0, -0.001538) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+SHOT ridge_cabin_inside (1920, 1080) 0
+WALK ridge_cabin (0.0, 0.000977, -1.234375) floor true
+SITE hollow_cabin [X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0), O: (3318.0, 260.32, -656.0)] FOV 80.0
+POSE hollow_cabin_oblique [X: (-0.75176, 0.0, -0.659437), Y: (0.01565, 0.999718, -0.017841), Z: (0.659251, -0.023732, -0.751548), O: (3323.0, 261.85, -662.9)]
+SHOT hollow_cabin_oblique (1920, 1080) 0
+MAX ms 4.524 over16.67 0
+BENCH hollow_cabin_oblique fps 394.8 mean 2.53 p95 3.38 p99 4.42 cpu 1.00 gpu 1.12 calls 1361 prim 1245504 video 731 tex 501
+SHOT hollow_cabin_oblique_clay (1920, 1080) 0
+POSE hollow_cabin_porch [X: (-0.663365, 0.0, 0.748296), Y: (0.111663, 0.988804, 0.098989), Z: (-0.739918, 0.149223, -0.655938), O: (3319.2, 261.85, -661.54)]
+SHOT hollow_cabin_porch (1920, 1080) 0
+POSE hollow_cabin_front [X: (-1.0, 0.0, 0.0), Y: (-0.0, 0.998398, -0.056576), Z: (-0.0, -0.056576, -0.998398), O: (3318.0, 261.894, -664.4)]
+SHOT hollow_cabin_front (1920, 1080) 0
+POSE hollow_cabin_side [X: (-0.268799, 0.0, 0.963196), Y: (-0.066722, 0.997598, -0.01862), Z: (-0.960883, -0.069272, -0.268153), O: (3309.7, 261.85, -657.2)]
+SHOT hollow_cabin_side (1920, 1080) 0
+POSE hollow_cabin_roof [X: (-0.805385, 0.0, 0.592752), Y: (0.461449, 0.627662, 0.626981), Z: (-0.372048, 0.778486, -0.50551), O: (3314.32, 269.52, -661.0)]
+SHOT hollow_cabin_roof (1920, 1080) 0
+POSE hollow_cabin_rear [X: (0.77733, 0.0, -0.629093), Y: (0.031802, 0.998721, 0.039296), Z: (0.628289, -0.050552, 0.776336), O: (3321.48, 261.85, -648.7)]
+SHOT hollow_cabin_rear (1920, 1080) 0
+SHOT hollow_cabin_rear_clay (1920, 1080) 0
+POSE hollow_cabin_stock [X: (0.7331, 0.0, -0.680121), Y: (-0.099158, 0.989315, -0.106882), Z: (0.672854, 0.145795, 0.725267), O: (3320.4, 261.85, -650.66)]
+SHOT hollow_cabin_stock (1920, 1080) 0
+POSE hollow_cabin_lap [X: (0.620892, 0.0, 0.783896), Y: (0.01216, 0.99988, -0.009631), Z: (-0.783802, 0.015512, 0.620817), O: (3312.99, 261.85, -653.55)]
+SHOT hollow_cabin_lap (1920, 1080) 0
+POSE hollow_cabin_entry [X: (-0.998454, 0.0, 0.055586), Y: (0.004837, 0.996207, 0.086875), Z: (-0.055375, 0.08701, -0.994667), O: (3317.84, 261.95, -659.85)]
+SHOT hollow_cabin_entry (1920, 1080) 0
+POSE hollow_cabin_room [X: (-0.97974, 0.0, 0.200276), Y: (0.021555, 0.994191, 0.105448), Z: (-0.199113, 0.107628, -0.974048), O: (3317.95, 261.95, -657.97)]
+SHOT hollow_cabin_room (1920, 1080) 0
+MAX ms 5.923 over16.67 0
+BENCH hollow_cabin_room fps 356.1 mean 2.81 p95 4.02 p99 4.71 cpu 1.07 gpu 1.13 calls 1187 prim 1142986 video 731 tex 501
+SHOT hollow_cabin_room_clay (1920, 1080) 0
+POSE hollow_cabin_hearth [X: (-0.654784, 0.0, 0.755816), Y: (0.206733, 0.961865, 0.179099), Z: (-0.726993, 0.273523, -0.629815), O: (3319.04, 261.95, -655.74)]
+SHOT hollow_cabin_hearth (1920, 1080) 0
+POSE hollow_cabin_work [X: (-0.997748, 0.0, 0.06708), Y: (0.024222, 0.932532, 0.360273), Z: (-0.062554, 0.361086, -0.930432), O: (3317.77, 261.95, -654.92)]
+SHOT hollow_cabin_work (1920, 1080) 0
+POSE hollow_cabin_bed [X: (-0.682462, 0.0, -0.730921), Y: (-0.179665, 0.969319, 0.167754), Z: (0.708496, 0.245807, -0.661523), O: (3316.96, 261.95, -656.05)]
+SHOT hollow_cabin_bed (1920, 1080) 0
+POSE hollow_cabin_reverse [X: (0.964959, 0.0, -0.262399), Y: (-0.032509, 0.992296, -0.119548), Z: (0.260378, 0.12389, 0.957525), O: (3318.64, 261.95, -654.44)]
+SHOT hollow_cabin_reverse (1920, 1080) 0
+SHOT hollow_cabin_approach (1920, 1080) 0
+SHOT hollow_cabin_door (1920, 1080) 0
+SHOT hollow_cabin_inside (1920, 1080) 0
+WALK hollow_cabin (0.0, 0.000031, -1.211182) floor true
+SITE general_store [X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0), O: (-2156.0, 221.9, 265.0)] FOV 80.0
+POSE general_store_stock [X: (0.037747, 0.0, -0.999287), Y: (0.025797, 0.999667, 0.000974), Z: (0.998954, -0.025816, 0.037734), O: (-2155.97, 223.53, 264.6)]
+SHOT general_store_stock (1920, 1080) 0
+POSE general_store_sign [X: (-0.419058, 0.0, -0.907959), Y: (0.206851, 0.973703, -0.09547), Z: (0.884083, -0.22782, -0.408038), O: (-2149.5, 223.445, 257.0)]
+SHOT general_store_sign (1920, 1080) 0
+SITE cove_diner [X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0), O: (-2156.0, 221.785, 289.0)] FOV 80.0
+POSE cove_diner_stock [X: (0.037747, 0.0, -0.999287), Y: (0.025797, 0.999667, 0.000974), Z: (0.998954, -0.025816, 0.037734), O: (-2155.97, 223.415, 288.6)]
+SHOT cove_diner_stock (1920, 1080) 0
+SITE sheriff [X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-2130.0, 221.98, 262.0)] FOV 80.0
+POSE sheriff_sign [X: (-0.419058, 0.0, 0.907959), Y: (-0.213858, 0.971865, -0.098704), Z: (-0.882414, -0.235537, -0.407268), O: (-2136.5, 223.465, 254.5)]
+SHOT sheriff_sign (1920, 1080) 0
+SITE pharmacy [X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-2130.0, 221.95, 284.0)] FOV 80.0
+POSE pharmacy_stock [X: (-0.037747, 0.0, 0.999287), Y: (-0.025797, 0.999667, -0.000974), Z: (-0.998954, -0.025816, -0.037734), O: (-2130.03, 223.58, 284.4)]
+SHOT pharmacy_stock (1920, 1080) 0
+MODE 4 starts 0 exits 0 containers

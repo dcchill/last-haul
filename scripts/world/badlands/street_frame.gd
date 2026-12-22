@@ -1,6 +1,7 @@
 extends "res://scripts/world/badlands/bend_building.gd"
 ## River Bend infill. Street-facing +Z, ground-floor datum at the top of
 ## the slab. Large silhouettes stay resident from the opposite canyon rim.
+const Diner := preload("res://scripts/world/badlands/diner.gd")
 const PINE := "pbr_planks_bare@weathered"
 const OAK := "pbr_wood_dark@aged"
 const BLUE := "pbr_metal_painted_blue@weathered"
@@ -477,16 +478,16 @@ func _diner() -> void:
 	for bay: Dictionary in layout.bays:
 		var x: float = bay.x
 		var w: float = bay.width
-		var p := Vector3(x,2.94,b+2.074)
-		panel(WHITE,p,Vector3(w+.199,.181,1.34),.012)
-		m.box(trim,p+Vector3(0,-.018,.669),Vector3(w+.183,.262,.089),.011)
-		for s: float in SIDES:
-			var plate := p+Vector3(s*(w*.5-.13),.699,-.087)
-			m.box(IRON,plate,Vector3(.085,.16,.102),.005)
-			m.tube(GALV,plate,plate+Vector3(0,-.62,.659),.022)
-		for y in [.089,-.102]:
-			m.box(GALV,p+Vector3(0,y,.719),Vector3(w+.092,.027,.026),.004)
+		m.push_at(Vector3(x,3.063,bay.z+.141))
+		Diner.sunshade(self,w+.154,1.817,true)
+		m.pop()
 		m.box(trim,Vector3(bay.side*1.542,3.441,b+1.996),Vector3(.107,1.094,.173),.006)
+	# The side glazing runs under a separate suspended screen. Leave
+	# the downpipe clear on the right and the cooking window unshaded.
+	for side: float in SIDES:
+		m.push_at(Vector3(side*(a+.16),2.947,b*.331),Vector3(0,side*90,0))
+		Diner.sunshade(self,b*.964,1.185,false)
+		m.pop()
 	var center := Vector3(0,3.811,b+2.157)
 	m.box(trim,center,Vector3(7.31,.73,.285),.064)
 	for s: float in SIDES:
@@ -507,12 +508,9 @@ func _diner() -> void:
 func _order_window(width: float,high: float) -> void:
 	# A stainless pass shelf covers the wall reveal. Tickets hang below
 	# the radiant shelf. The stools are physical seats from the drawing.
-	m.box(GALV,Vector3(0,-.138,.077),Vector3(width+.22,.065,.72),.012)
-	m.box(trim,Vector3(0,-.164,.428),Vector3(width+.231,.089,.035),.008)
 	m.box(GALV,Vector3(0,.004,0),Vector3(width,.024,.245),.004)
 	for s: float in SIDES:
 		m.box(IRON,Vector3(s*(width*.5-.018),high*.5,0),Vector3(.043,high,.234),.004)
-		m.tube(GALV,Vector3(s*.853,-.507,.091),Vector3(s*.853,-.177,.393),.021)
 	m.box(IRON,Vector3(0,high-.059,.03),Vector3(width,.127,.31),.006)
 	m.box("light_warm",Vector3(0,high-.133,.063),Vector3(width-.15,.018,.084),.002)
 	for n in 5:
@@ -520,3 +518,40 @@ func _order_window(width: float,high: float) -> void:
 		m.box("pbr_paper_offwhite@aged",p,Vector3(.108,.181,.004),0,Vector3(0,0,5.-n*2.6))
 		m.cyl(RED,p+Vector3.UP*.067,.012,.011,8,Vector3.BACK)
 
+
+# Work in the projecting bay frame. The posts land on the original capped
+# court wall, well clear of both the ramp and its handrails. The ramada
+# takes the west bay where both returns are available.
+func _ramada(wing: Dictionary) -> void:
+	var wall: Array = layout.site_cuts[2 if wing.side<0 else 4]
+	var span: float = wing.width
+	var line: float = wall[1]-b
+	var depth: float = line-wing.depth
+	var base := .755
+	var head := 2.414
+	var offset := span*.5-.272
+	m.box(OAK,Vector3(0,head,line),Vector3(span+.167,.211,.213),.008)
+	m.box(OAK,Vector3(0,head,wing.depth+.19),Vector3(span+.049,.188,.153),.006)
+	for side: float in SIDES:
+		var x := side*offset
+		var foot := Vector3(x,base,line)
+		m.box(IRON,foot+Vector3.UP*.019,Vector3(.201,.043,.213),.005)
+		m.tube(OAK,foot+Vector3.UP*.038,Vector3(x,head-.09,line),.089,.075,14)
+		solid(Vector3(x,(base+head)*.5,line),Vector3(.178,head-base,.178))
+		m.box(IRON,foot+Vector3.UP*.104,Vector3(.172,.136,.181),.007)
+		m.cyl(GALV,foot+Vector3.UP*.119,.016,.205,10,Vector3.BACK)
+		m.box(OAK,Vector3(x,head-.122,line),Vector3(.341,.11,.183),.006)
+		m.tube(OAK,Vector3(x,1.783,line),Vector3(x-side*.631,head-.086,line),.057,.061,10)
+		m.cyl(IRON,Vector3(x,head,line),.021,.237,8,Vector3.BACK)
+	# Split cedar slats on round vigas, with a few weathered replacements.
+	for j in 6:
+		var x := (j-2.5)*(span-.321)/5.
+		var beam := Vector3(x,head+.18,wing.depth+.041)
+		m.tube(OAK,beam,beam+Vector3.BACK*(depth+.209),.089,.079,14)
+		solid(beam+Vector3.BACK*depth*.5,Vector3(.146,.156,depth+.38))
+	var slats := ceili(depth/.143)
+	for j in slats:
+		var z: float = wing.depth+.219+depth*(j+.5)/slats
+		var at := Vector3(.039*sin(j+serial),head+.281,z)
+		var tint := OAK if (j+serial)%11==0 else PINE
+		m.box(tint,at,Vector3(span+.079,.042,.083),.004,Vector3(2.,0,0))

@@ -9,6 +9,8 @@ const FULL := 116.0
 const FAR := 630.0
 
 var _rock_meshes: Array[Mesh]
+var _scree: Mesh
+var _krummholz: Mesh
 var _trees: Array
 var _ground
 var _clear: Array[Vector2] = []
@@ -53,6 +55,16 @@ func _meshes() -> void:
 					_ground.frost_surface(winter)
 					rime[material] = winter
 				mesh.surface_set_material(i,rime[material])
+	# The lower skirt of a wind-pruned fir, half buried in a drift.
+	# Borrow only the local shrub mesh. The shared cove kit remains intact.
+	_krummholz = lib.ground[2]
+	var tips := ShaderMaterial.new()
+	tips.shader = Fir
+	tips.set_shader_parameter("leaves",preload("res://assets/terrain/cove/bough.png"))
+	tips.set_shader_parameter("fade_grow",1.)
+	tips.set_shader_parameter("fade_far",Vector2(44.,82.))
+	_ground.frost_surface(tips)
+	_krummholz.surface_set_material(0,tips)
 	var stone := ShaderMaterial.new()
 	stone.shader = Rock
 	_ground.frost_surface(stone)
@@ -61,11 +73,13 @@ func _meshes() -> void:
 	for i in 4:
 		_rock_meshes.append(_outcrop(stone,i))
 
-func _outcrop(stone: Material, seed_id: int) -> Mesh:
+	_scree = _outcrop(stone,5,true)
+
+func _outcrop(stone: Material, seed_id: int, fragment := false) -> Mesh:
 	_rng.seed = 1577+seed_id*41
 	var rock := SphereMesh.new()
-	rock.radial_segments = 18
-	rock.rings = 10
+	rock.radial_segments = 7 if fragment else 26
+	rock.rings = 3 if fragment else 16
 	var arrays := rock.get_mesh_arrays()
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var faces: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -83,6 +97,11 @@ func _outcrop(stone: Material, seed_id: int) -> Mesh:
 		p.y = minf(p.y,0.63+.16*p.z+.05*p.x)
 		p.x += .085*cos(bed*8)+.24*p.y
 		p.z *= 1.0+.08*sin(p.x*8+bed*4)
+		if not fragment:
+			# Split the exposed lip along the same inclined beds.
+			var lip := sin(11.*bed+2.*sin(p.z*5.))
+			var split := absf(sin(7.*p.x+3.*p.z+bed))
+			p *= 1.+.036*lip-.07*exp(-split*13.)
 		points[i] = p
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -91,7 +110,35 @@ func _outcrop(stone: Material, seed_id: int) -> Mesh:
 		st.add_vertex(points[k])
 	st.index()
 	st.generate_normals()
-	return st.commit()
+	if fragment:
+		return st.commit()
+	# Decimate the original latitude grid at distance. Keep the actual cut
+	# positions and their normals so the snow boundary survives the switch.
+	# SurfaceTool merges pole and seam vertices when indexing.
+	var surface := st.commit_to_arrays()
+	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+	var grid := PackedInt32Array()
+	grid.resize(points.size())
+	for i in faces.size():
+		grid[faces[i]] = indices[i]
+	var stride := rock.radial_segments+1
+	var reduced := PackedInt32Array()
+	for row in range(0,rock.rings+1,2):
+		var next := mini(row+2,rock.rings+1)
+		for col in range(0,rock.radial_segments,2):
+			var end := mini(col+2,rock.radial_segments)
+			var a := grid[row*stride+col]
+			var b := grid[row*stride+end]
+			var c := grid[next*stride+col]
+			var d := grid[next*stride+end]
+			if row>0:
+				reduced.append_array(PackedInt32Array([a,b,c]))
+			if next<=rock.rings:
+				reduced.append_array(PackedInt32Array([b,d,c]))
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface,[],{.20:reduced})
+	mesh.surface_set_material(0,stone)
+	return mesh
 
 func _tile(corner: Vector2, tile_id: int) -> void:
 	var groups := {}
@@ -143,12 +190,58 @@ func _tile(corner: Vector2, tile_id: int) -> void:
 			body.free()
 	if _trees.is_empty():
 		return
+	_skirts(groups,tile_id)
 	for kind: int in groups:
 		if kind >= 4:
 			_batch(groups[kind],_rock_meshes[kind-4],0,740,true)
 		else:
 			_batch(groups[kind],_trees[kind][0],0,FULL+66,true)
 			_batch(groups[kind],_trees[kind][1],FULL-90,FAR+66,false)
+
+# Use separate rolls so a change to the skirting cannot move a single
+# collidable tree or outcrop. Small fragments and shoots have no solid.
+func _skirts(groups: Dictionary, tile_id: int) -> void:
+	var chips := []
+	var firs := []
+	var local := RandomNumberGenerator.new()
+	local.seed = hash(Vector2i(41007,tile_id))
+	var quality := Graphics.level("vegetation",3)
+	for kind: int in groups:
+		for xf: Transform3D in groups[kind]:
+			var origin := Vector2(xf.origin.x,xf.origin.z)
+			var altitude: float = _ground.height_at(origin.x,origin.y)
+			var fir := kind<4
+			if fir and (altitude>147. or _noise.get_noise_2dv(origin)<.06):
+				continue
+			var reach := xf.basis.x.length()
+			var fall := Vector2(altitude-_ground.height_at(origin.x+1.,origin.y),
+				altitude-_ground.height_at(origin.x,origin.y+1.)).normalized()
+			var axis := Vector2.RIGHT.rotated(.92*_noise.get_noise_2dv(origin*.63)) if fir else fall
+			if axis.is_zero_approx():
+				axis = Vector2.RIGHT.rotated(xf.origin.x+xf.origin.z)
+			var centre := origin+axis*(1.4 if fir else reach*1.1)
+			for j in (6 if fir else 11):
+				var radius := local.randf_range(.16,1.95 if fir else 4.3)
+				var p := centre+axis.rotated(local.randf_range(-1.62,1.62))*radius
+				var span := local.randf_range(.28,.68) if fir else local.randf_range(.095,.45)
+				var spin := local.randf()*TAU
+				if j>=3+quality*3 or maxf(absf(p.x),absf(p.y))>598. or not _free(p):
+					continue
+				if Rect2(403,-223,30,34).has_point(p):
+					continue
+				var point: Vector3 = _ground.ground(p)
+				var basis := Basis(Vector3.UP,spin)
+				if fir:
+					var height := span*(.47+.41*absf(sin(spin)))
+					var shape := Vector3(span*1.19,height,span*.84)
+					firs.append(Transform3D(basis.scaled_local(shape),point-Vector3.UP*.079))
+				else:
+					basis = basis.rotated(Vector3.RIGHT,.21*sin(spin))
+					chips.append(Transform3D(basis.scaled_local(Vector3(span,span*.59,span*.73)),point-Vector3.UP*span*.25))
+	if not firs.is_empty():
+		_batch(firs,_krummholz,0,151.,quality>=2)
+	if not chips.is_empty():
+		_batch(chips,_scree,0,181.,quality>=2)
 
 func _free(point: Vector2) -> bool:
 	for p in _clear:

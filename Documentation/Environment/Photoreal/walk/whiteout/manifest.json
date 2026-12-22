@@ -1,0 +1,412 @@
+{
+	"args": [
+		"whiteout",
+		"high",
+		"walk"
+	],
+	"conditions": {
+		"airboat": false,
+		"cable": true,
+		"climate": {
+			"bands": [
+				[
+					0,
+					2
+				],
+				[
+					511,
+					1
+				],
+				[
+					793,
+					4
+				],
+				[
+					1135,
+					1
+				],
+				[
+					1608,
+					3
+				],
+				[
+					1911,
+					2
+				],
+				[
+					2381,
+					4
+				],
+				[
+					2874,
+					0
+				],
+				[
+					3344,
+					1
+				]
+			],
+			"base_c": -14.1288719177246,
+			"clock_rate": 6.0,
+			"ground_offset": -1.8,
+			"humidity": 0.64,
+			"id": "borealis",
+			"interior_offset": 10.0,
+			"lapse": 0.071,
+			"name": "Borealis • Light snow",
+			"precip": "snow",
+			"precip_rate": 0.5,
+			"start_hour": 10.3477230072021,
+			"storm_risk": 0.545590460300446,
+			"swing_c": 1.8,
+			"trend_c_h": -0.15,
+			"wind": 4.4
+		},
+		"deadline": 3000.0,
+		"drain": false,
+		"drain_known": false,
+		"facility": {
+			"cable": 0.76,
+			"disabled": [],
+			"heating": 0.95,
+			"lift": true,
+			"lights": 0.95,
+			"surveillance": 0.96,
+			"weight": 28.0
+		},
+		"heat": {
+			"B1": 4.0,
+			"B2": 9.0,
+			"B3": 24.0,
+			"plant": 12.0,
+			"return": 38.0,
+			"shelter": 18.0,
+			"unheated": -7.0
+		},
+		"insertion": "east_landing",
+		"population": "none",
+		"profile": "stable",
+		"raid_no": 20,
+		"seed": 3000606457,
+		"time": "day",
+		"weather": "clear",
+		"whiteout_clear": true,
+		"world_events": false,
+		"zone": "whiteout"
+	},
+	"engine": "4.7.2-stable (flathub)",
+	"frames": {
+		"step_00": {
+			"ambient_track": "wind",
+			"basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]",
+			"cloud": 1.0,
+			"eye": "(540.5, 27.68728, -79.4)",
+			"foot": "(540.0, 25.92183, -82.0)",
+			"fov": 80.0,
+			"from_start": 0.00544357299804688,
+			"grounded": false,
+			"haze": true,
+			"hour": 10.3477230072021,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 0.0,
+			"snow": 0.333333333333333,
+			"wind": 7.216
+		},
+		"step_01": {
+			"ambient_track": "wind",
+			"basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]",
+			"cloud": 1.0,
+			"eye": "(540.5, 27.59047, -79.4)",
+			"foot": "(540.0, 25.83047, -82.00216)",
+			"fov": 80.0,
+			"from_start": 0.0968334600329399,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3493896738688,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 1.0,
+			"snow": 0.333333333333333,
+			"wind": 8.50795794999435
+		},
+		"step_02": {
+			"ambient_track": "wind",
+			"basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]",
+			"cloud": 1.0,
+			"eye": "(540.5, 27.57543, -81.86753)",
+			"foot": "(540.0, 25.81355, -84.51855)",
+			"fov": 80.0,
+			"from_start": 2.52112126350403,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3510563405355,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 2.0,
+			"snow": 0.333333333333333,
+			"wind": 8.89903193847301
+		},
+		"step_03": {
+			"ambient_track": "wind",
+			"basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]",
+			"cloud": 1.0,
+			"eye": "(540.5, 27.35375, -84.92962)",
+			"foot": "(540.0, 25.58828, -87.58069)",
+			"fov": 80.0,
+			"from_start": 5.59097480773926,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3527230072021,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 3.0,
+			"snow": 0.333333333333333,
+			"wind": 8.44278534360982
+		},
+		"step_04": {
+			"ambient_track": "wind",
+			"basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]",
+			"cloud": 1.0,
+			"eye": "(540.5, 27.15434, -87.6681)",
+			"foot": "(540.0, 25.39194, -90.31345)",
+			"fov": 80.0,
+			"from_start": 8.33067226409912,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3543896738688,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 4.0,
+			"snow": 0.333333333333333,
+			"wind": 8.01786542942648
+		},
+		"step_05": {
+			"ambient_track": "wind",
+			"basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]",
+			"cloud": 1.0,
+			"eye": "(540.5, 27.03642, -90.38966)",
+			"foot": "(540.0, 25.27505, -93.03501)",
+			"fov": 80.0,
+			"from_start": 11.0542688369751,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3560563405355,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 5.0,
+			"snow": 0.333333333333333,
+			"wind": 8.27236345094568
+		},
+		"step_06": {
+			"ambient_track": "wind",
+			"basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]",
+			"cloud": 1.0,
+			"eye": "(540.4979, 26.96852, -93.12134)",
+			"foot": "(540.0, 25.20882, -95.75355)",
+			"fov": 80.0,
+			"from_start": 13.7723007202148,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3577230072021,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 6.0,
+			"snow": 0.333333333333333,
+			"wind": 8.85889165428271
+		},
+		"step_07": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.5, 26.96027, -98.72649)",
+			"foot": "(539.9999, 25.20099, -96.12451)",
+			"fov": 80.0,
+			"from_start": 14.1431722640991,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3593896738688,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 7.0,
+			"snow": 0.333333333333333,
+			"wind": 8.8404457667738
+		},
+		"step_08": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.493, 27.00783, -96.5043)",
+			"foot": "(539.9928, 25.24911, -93.85944)",
+			"fov": 80.0,
+			"from_start": 11.878812789917,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3610563405355,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 8.0,
+			"snow": 0.333333333333333,
+			"wind": 7.80064065585849
+		},
+		"step_09": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.476, 27.10227, -93.81909)",
+			"foot": "(539.9756, 25.34442, -91.17458)",
+			"fov": 80.0,
+			"from_start": 9.19311141967773,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3627230072021,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 9.0,
+			"snow": 0.333333333333333,
+			"wind": 6.3803895285325
+		},
+		"step_10": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.454, 27.25299, -91.15761)",
+			"foot": "(539.9537, 25.49578, -88.51337)",
+			"fov": 80.0,
+			"from_start": 6.52781629562378,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3643896738688,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 10.0,
+			"snow": 0.333333333333333,
+			"wind": 5.61761220978267
+		},
+		"step_11": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.4377, 27.52874, -88.3721)",
+			"foot": "(539.9377, 25.76966, -85.7217)",
+			"fov": 80.0,
+			"from_start": 3.7255597114563,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3660563405355,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 11.0,
+			"snow": 0.333333333333333,
+			"wind": 5.83701512532094
+		},
+		"step_12": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.4377, 27.59073, -85.33465)",
+			"foot": "(539.9377, 25.83073, -82.6861)",
+			"fov": 80.0,
+			"from_start": 0.695659875869751,
+			"grounded": true,
+			"haze": false,
+			"hour": 10.3677230072021,
+			"rain": 0.0,
+			"scale": 0.670000016689301,
+			"simulation_s": 12.0,
+			"snow": 0.333333333333333,
+			"wind": 6.35219069106356
+		},
+		"step_13": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.4377, 27.59073, -84.82944)",
+			"foot": "(539.9377, 25.83073, -82.22944)",
+			"fov": 80.0,
+			"from_start": 0.256605416536331,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3693896738688,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 13.0,
+			"snow": 0.333333333333333,
+			"wind": 6.31155861960012
+		},
+		"step_14": {
+			"ambient_track": "wind",
+			"basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]",
+			"cloud": 1.0,
+			"eye": "(539.4377, 27.59073, -84.82944)",
+			"foot": "(539.9377, 25.83073, -82.22944)",
+			"fov": 80.0,
+			"from_start": 0.256605416536331,
+			"grounded": true,
+			"haze": true,
+			"hour": 10.3710563405355,
+			"rain": 0.0,
+			"scale": 1.0,
+			"simulation_s": 14.0,
+			"snow": 0.333333333333333,
+			"wind": 5.71015960832918
+		}
+	},
+	"gpu": "NVIDIA GeForce RTX 4090",
+	"holdouts": {
+		"bridge": [
+			"bridge",
+			"highstation",
+			"cooling",
+			"heat"
+		],
+		"highstation": [
+			"bridge",
+			"highstation",
+			"cooling",
+			"heat"
+		],
+		"icebank": [
+			"west",
+			"south",
+			"hydro",
+			"icebank"
+		],
+		"intake": [
+			"ward",
+			"intake",
+			"briefing",
+			"twins"
+		],
+		"nave": [
+			"ridge_office",
+			"plant",
+			"nave",
+			"array_path"
+		],
+		"plant": [
+			"ridge_office",
+			"plant",
+			"nave",
+			"array_path"
+		],
+		"south": [
+			"west",
+			"south",
+			"hydro",
+			"icebank"
+		],
+		"ward": [
+			"ward",
+			"intake",
+			"briefing",
+			"twins"
+		]
+	},
+	"load_ms": 8114,
+	"renderer": "forward_plus",
+	"resolution": "(1920, 1080)",
+	"sample_seed": 714023,
+	"scale": 1.0,
+	"tier": "High"
+}

@@ -29,7 +29,6 @@ AmbienceManager="*res://scripts/audio/ambience_manager.gd"
 Game="*res://scripts/core/game.gd"
 ScreenFx="*res://scripts/core/screen_fx.gd"
 Coop="*res://scripts/coop/session.gd"
-
 DeCay="*res://scripts/decay/market.gd"
 
 [debug]
@@ -58,6 +57,10 @@ enabled=PackedStringArray("res://addons/level_designer/plugin.cfg", "res://addon
 
 import/blender/enabled=false
 
+[latency_upscaling]
+
+reflex/mode=0
+
 [layer_names]
 
 3d_physics/layer_1="world"
@@ -67,10 +70,6 @@ import/blender/enabled=false
 3d_physics/layer_5="interact"
 3d_physics/layer_7="door"
 3d_physics/layer_8="ragdoll"
-
-[latency_upscaling]
-
-reflex/mode=0
 
 [navigation]
 

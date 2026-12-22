@@ -1,0 +1,96 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: 'res://native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 6147
+OUTPUT (1920, 1080) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1920, 1080) 0
+MAX ms 16.824 over16.67 1
+BENCH deployment fps 234.6 mean 4.26 p95 8.17 p99 9.85 cpu 0.86 gpu 1.31 calls 1441 prim 1293154 video 671 tex 454
+SITE potter_house [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (3066.0, 254.88, -577.0)] FOV 80.0
+POSE potter_house_oblique [X: (0.724141, 0.0, 0.689652), Y: (-0.015413, 0.99975, 0.016184), Z: (-0.68948, -0.022349, 0.72396), O: (3060.0, 256.3955, -569.1)]
+SHOT potter_house_oblique (1920, 1080) 0
+MAX ms 4.199 over16.67 0
+BENCH potter_house_oblique fps 367.2 mean 2.72 p95 3.58 p99 4.16 cpu 1.15 gpu 0.95 calls 1925 prim 1364737 video 737 tex 501
+POSE potter_house_porch [X: (0.529531, 0.0, -0.848291), Y: (-0.101453, 0.992823, -0.06333), Z: (0.842202, 0.119597, 0.52573), O: (3064.8, 256.41, -570.46)]
+SHOT potter_house_porch (1920, 1080) 0
+POSE potter_house_front [X: (1.0, 0.0, 0.0), Y: (0.0, 0.998, 0.063208), Z: (0.0, -0.063208, 0.998), O: (3066.0, 256.418, -567.6)]
+SHOT potter_house_front (1920, 1080) 0
+POSE potter_house_side [X: (0.268799, 0.0, -0.963196), Y: (0.059651, 0.998081, 0.016647), Z: (0.961348, -0.06193, 0.268283), O: (3075.3, 256.443, -575.8)]
+SHOT potter_house_side (1920, 1080) 0
+POSE potter_house_roof [X: (0.735924, 0.0, -0.677064), Y: (-0.507687, 0.661625, -0.551822), Z: (0.447962, 0.749835, 0.486905), O: (3070.6, 264.08, -572.0)]
+SHOT potter_house_roof (1920, 1080) 0
+POSE potter_house_rear [X: (-0.702999, 0.0, 0.711191), Y: (-0.035591, 0.998747, -0.035181), Z: (-0.7103, -0.050044, -0.702118), O: (3061.65, 256.3835, -585.3)]
+SHOT potter_house_rear (1920, 1080) 0
+POSE potter_house_stock [X: (-0.7331, 0.0, 0.680121), Y: (0.094176, 0.990367, 0.101512), Z: (-0.673569, 0.138469, -0.726038), O: (3063.6, 256.39, -583.34)]
+SHOT potter_house_stock (1920, 1080) 0
+POSE potter_house_lap [X: (-0.620892, 0.0, -0.783896), Y: (-0.012216, 0.999879, 0.009675), Z: (0.783801, 0.015583, -0.620817), O: (3072.01, 256.4101, -579.45)]
+SHOT potter_house_lap (1920, 1080) 0
+POSE potter_house_entry [X: (0.998923, 0.0, -0.04639), Y: (-0.003372, 0.997354, -0.07262), Z: (0.046267, 0.072698, 0.99628), O: (3066.16, 256.51, -572.15)]
+SHOT potter_house_entry (1920, 1080) 0
+POSE potter_house_room [X: (0.987414, 0.0, -0.158155), Y: (-0.013471, 0.996366, -0.084106), Z: (0.157581, 0.085179, 0.983826), O: (3066.05, 256.51, -574.03)]
+SHOT potter_house_room (1920, 1080) 0
+MAX ms 6.908 over16.67 0
+BENCH potter_house_room fps 334.5 mean 2.99 p95 4.06 p99 5.40 cpu 1.26 gpu 1.03 calls 2135 prim 1613087 video 739 tex 502
+POSE potter_house_hearth [X: (0.754973, 0.0, -0.655756), Y: (-0.204306, 0.950227, -0.235218), Z: (0.623117, 0.311559, 0.717395), O: (3063.46, 256.51, -578.26)]
+SHOT potter_house_hearth (1920, 1080) 0
+POSE potter_house_work [X: (0.997748, 0.0, -0.06708), Y: (-0.024221, 0.932536, -0.360264), Z: (0.062555, 0.361077, 0.930436), O: (3066.23, 256.51, -579.08)]
+SHOT potter_house_work (1920, 1080) 0
+POSE potter_house_bed [X: (0.474501, 0.0, 0.880255), Y: (0.191202, 0.976124, -0.103068), Z: (-0.859238, 0.217212, 0.463172), O: (3067.31, 256.51, -578.33)]
+SHOT potter_house_bed (1920, 1080) 0
+POSE potter_house_reverse [X: (-0.976022, 0.0, 0.217672), Y: (0.022425, 0.994679, 0.100551), Z: (-0.216514, 0.103022, -0.970829), O: (3065.36, 256.51, -578.56)]
+SHOT potter_house_reverse (1920, 1080) 0
+SHOT potter_house_approach (1920, 1080) 0
+SHOT potter_house_door (1920, 1080) 0
+SHOT potter_house_inside (1920, 1080) 0
+WALK potter_house (0.0, 0.000092, -1.228516) floor true
+SITE orchard_cottage [X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0), O: (3125.0, 256.82, -537.0)] FOV 80.0
+POSE orchard_cottage_oblique [X: (-0.768221, 0.0, -0.640184), Y: (0.016716, 0.999659, -0.02006), Z: (0.639966, -0.026112, -0.767959), O: (3130.0, 258.326, -544.4)]
+SHOT orchard_cottage_oblique (1920, 1080) 0
+MAX ms 4.074 over16.67 0
+BENCH orchard_cottage_oblique fps 383.6 mean 2.61 p95 3.53 p99 4.02 cpu 1.01 gpu 0.93 calls 1303 prim 1183811 video 738 tex 502
+POSE orchard_cottage_porch [X: (-0.663365, 0.0, 0.748296), Y: (0.111663, 0.988804, 0.098989), Z: (-0.739918, 0.149223, -0.655938), O: (3126.2, 258.35, -543.04)]
+SHOT orchard_cottage_porch (1920, 1080) 0
+POSE orchard_cottage_front [X: (-1.0, 0.0, 0.0), Y: (-0.0, 0.996105, -0.088178), Z: (-0.0, -0.088178, -0.996105), O: (3125.0, 258.222, -545.9)]
+SHOT orchard_cottage_front (1920, 1080) 0
+POSE orchard_cottage_side [X: (-0.268799, 0.0, 0.963196), Y: (-0.073789, 0.997061, -0.020592), Z: (-0.960366, -0.076609, -0.268009), O: (3116.7, 258.317, -538.2)]
+SHOT orchard_cottage_side (1920, 1080) 0
+POSE orchard_cottage_roof [X: (-0.805385, 0.0, 0.592752), Y: (0.461449, 0.627662, 0.626981), Z: (-0.372048, 0.778486, -0.50551), O: (3121.32, 266.02, -542.0)]
+SHOT orchard_cottage_roof (1920, 1080) 0
+POSE orchard_cottage_rear [X: (0.77733, 0.0, -0.629093), Y: (0.047629, 0.99713, 0.058852), Z: (0.627288, -0.07571, 0.775099), O: (3128.48, 258.21, -529.2)]
+SHOT orchard_cottage_rear (1920, 1080) 0
+POSE orchard_cottage_stock [X: (0.7331, 0.0, -0.680121), Y: (-0.087916, 0.99161, -0.094765), Z: (0.674415, 0.129266, 0.726949), O: (3127.4, 258.305, -531.16)]
+SHOT orchard_cottage_stock (1920, 1080) 0
+POSE orchard_cottage_lap [X: (0.620892, 0.0, 0.783896), Y: (0.012011, 0.999883, -0.009514), Z: (-0.783804, 0.015323, 0.620819), O: (3119.99, 258.3498, -534.55)]
+SHOT orchard_cottage_lap (1920, 1080) 0
+POSE orchard_cottage_entry [X: (-0.99872, 0.0, 0.050574), Y: (0.004006, 0.996858, 0.079114), Z: (-0.050415, 0.079215, -0.995582), O: (3124.84, 258.45, -541.35)]
+SHOT orchard_cottage_entry (1920, 1080) 0
+POSE orchard_cottage_room [X: (-0.98425, 0.0, 0.176781), Y: (0.016816, 0.995465, 0.093625), Z: (-0.175979, 0.095124, -0.979787), O: (3124.95, 258.45, -539.47)]
+SHOT orchard_cottage_room (1920, 1080) 0
+MAX ms 6.964 over16.67 0
+BENCH orchard_cottage_room fps 390.6 mean 2.56 p95 4.40 p99 6.76 cpu 0.98 gpu 0.97 calls 1146 prim 1001072 video 739 tex 502
+POSE orchard_cottage_hearth [X: (-0.754973, 0.0, 0.655756), Y: (0.204306, 0.950227, 0.235218), Z: (-0.623117, 0.311559, -0.717396), O: (3126.54, 258.45, -536.24)]
+SHOT orchard_cottage_hearth (1920, 1080) 0
+POSE orchard_cottage_work [X: (-0.997748, 0.0, 0.06708), Y: (0.024222, 0.932532, 0.360273), Z: (-0.062554, 0.361086, -0.930432), O: (3124.77, 258.45, -535.42)]
+SHOT orchard_cottage_work (1920, 1080) 0
+POSE orchard_cottage_bed [X: (-0.490034, 0.0, -0.871703), Y: (-0.288519, 0.943637, 0.162193), Z: (0.822571, 0.330983, -0.462414), O: (3123.69, 258.45, -535.67)]
+SHOT orchard_cottage_bed (1920, 1080) 0
+POSE orchard_cottage_reverse [X: (0.971262, 0.0, -0.238015), Y: (-0.026784, 0.993648, -0.109296), Z: (0.236503, 0.11253, 0.965092), O: (3125.64, 258.45, -535.44)]
+SHOT orchard_cottage_reverse (1920, 1080) 0
+SHOT orchard_cottage_approach (1920, 1080) 0
+SHOT orchard_cottage_door (1920, 1080) 0
+SHOT orchard_cottage_inside (1920, 1080) 0
+WALK orchard_cottage (0.0, 0.000122, -1.217163) floor true
+MODE 4 starts 0 exits 0 containers

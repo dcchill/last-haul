@@ -1,6 +1,6 @@
 # Last Haul regional environment review
 
-See the [Woodlands and Badlands lighting review](Atmosphere/README.md) and [matched daylight viewer](Atmosphere/index.html) for the later atmosphere pass.
+See the [three-map field review](Photoreal/README.md) and [matched daylight viewer](Photoreal/index.html) for the current Badlands, Woodlands and Whiteout work. The older Atmosphere capture folder is absent in this checkout.
 
 **Master goal open.** This revision changes five deployed environments. The [offline comparison viewer](index.html) contains 1,161 earlier and revised camera pairs. Open the HTML file locally, select a collection and use the arrow keys or the overlay slider. The [review record](iterations.csv) separates revised assemblies from open decisions.
 

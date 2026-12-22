@@ -1,6 +1,7 @@
 extends RefCounted
 ## Woodlands framing. A wall's local X follows its face, +Z points outside.
 ## Openings are [centre, sill, span, height] in metres from the floor.
+const CABIN := preload("res://scripts/world/terrain/cove_cabin.gd")
 var lot
 var w: float
 var d: float
@@ -136,6 +137,10 @@ func house(h: float,cladding: String) -> void:
 	if lot.home:
 		_wall(w,0.,3.,[[-4.25,1.16,1.33,1.08],[-.99,0.,1.44,2.34]])
 		_wall(w,3.,h,[[-4.69,3.91,1.15,1.32],[-.02,3.91,1.22,1.32],[4.39,4.1,.91,1.09]])
+	elif lot.has_wash_station():
+		# Rear frame faces -Z. Leave a clear reveal between the fuel rack
+		# and the relocated sash directly above the sink.
+		_wall(w,0.,low,[[0.,1.133,1.63,1.124]])
 	else:
 		_wall(w,0.,low,[[0.,1.44,1.37,.72]] if small else [[-w*.51,1.36,1.11,.96]])
 		if high:
@@ -158,6 +163,10 @@ func house(h: float,cladding: String) -> void:
 			_part("tar",end*(d+.01),h*.5,-.07,.082,h,.224)
 	var pitch := .61 if high else .55 if side_gable else .68 if small else .47
 	_roof(h,pitch,side_gable)
+	if lot.has_wash_station():
+		CABIN.new(lot).exterior(h,pitch,side_gable,paint)
+		_service()
+		return
 	if small:
 		_service()
 		return
@@ -380,7 +389,7 @@ func cabin_rooms() -> void:
 			lot.prop("+nursery_pot_stack",3.38,0,.12,.35,false)
 			lot.prop("+folded_camp_chair",2.47,0,-.45,.1)
 			lot.prop("shelf_metal",-2.19,0,-3.38)
-			lot.prop("+camp_lantern",1.23,0,-3.39,0,false)
+			lot.prop("+camp_lantern",-3.53,1.4225,-3.49,.32,false)
 		"Orchard Cottage":
 			lot.prop("bed_single",2.399,0,-2.601,PI/2)
 			lot.prop("dining_table",2.342,0,.881,.12)
@@ -398,8 +407,11 @@ func cabin_rooms() -> void:
 		"Meadow Cabin":
 			lot.prop("bed_single",w-1,0,-d+1.49)
 			lot.prop("dining_table",-w+1.38,0,.57,PI/2)
-			lot.prop("chair",-w+2.24,0,1.37,.73)
+			# The dining set already includes four chairs. Leave the entry
+			# clear of the former isolated office chair and unpack by the bench.
 			_worktable(2.923,0,2.24)
+			lot.prop("+tackle_box",3.295,.809,2.209,.118,false)
+			lot.prop("+dry_bag",2.207,0,1.691,.284,false)
 			lot.prop("+camp_lantern",2.599,.809,2.269,0,false)
 			lot.prop("+folded_camp_chair",3.54,0,.82,-1.3)
 		"Ridge Cabin":
@@ -407,7 +419,9 @@ func cabin_rooms() -> void:
 			lot.prop("dining_table",-2.11,0,.856)
 			lot.prop("+steel_locker",2.998,0,1.31,-PI/2)
 			lot.prop("+dry_bag",2.07,0,1.633,.376,false)
-			lot.prop("+camp_lantern",1.612,0,1.638,0,false)
+			lot.prop("+folded_camp_chair",2.32,0,2.534,.097)
+	if lot.has_wash_station():
+		CABIN.new(lot).interior()
 	_runner(.041,0.,.65,1.271,2.46)
 
 static func setback(title: String) -> float:

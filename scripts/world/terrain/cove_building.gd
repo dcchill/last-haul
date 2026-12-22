@@ -42,6 +42,7 @@ var hay_meshes := {}
 var bodies := {}
 var materials: Dictionary
 var near := false
+var window_spill: Array[SpotLight3D] = []
 ## Optional review hook, before batching erases the instance boundaries.
 static var census: Callable
 
@@ -177,6 +178,9 @@ func land(x: float,z: float) -> float:
 func published_cabin() -> bool:
 	return title=="Meadow Cabin"
 
+func has_wash_station() -> bool:
+	return title in ["Ridge Cabin","Hollow Cabin","Potter House","Orchard Cottage","Meadow Cabin"]
+
 func finish(key: String) -> Material:
 	if not materials.has(key) and (key.begins_with("lap_") or key=="floor_oak"):
 		var floorboards := key=="floor_oak"
@@ -277,6 +281,66 @@ func beam(key: String,a: Vector3,b: Vector3,width: float,depth: float,block := f
 	emit(key,cube,(a+b)/2,size,axes)
 	if block:
 		solid("wood",(a+b)/2,size,axes)
+
+## Tube axis follows the endpoints. A few cylinder profiles feed the per-finish
+## SurfaceTools, including tapered ducting, ferrules, bolts and dressed log ends.
+var cylinders := {}
+
+func tube(key: String,a: Vector3,b: Vector3,r: float,tip := -1.0,sides := 12) -> void:
+	if sides == 12 or sides>12 and r>0.25:
+		sides = maxi(sides,clampi(ceili(14.0+sqrt(r)*24),16,56))
+	var ratio := tip/r if tip >= 0 else 1.0
+	var profile := Vector2(sides,ratio)
+	if not cylinders.has(profile):
+		var cylinder := CylinderMesh.new()
+		cylinder.radial_segments = sides
+		cylinder.rings = 0
+		cylinder.top_radius = ratio
+		cylinder.bottom_radius = 1
+		cylinder.height = 1
+		cylinders[profile] = cylinder
+	emit(key,cylinders[profile],(a+b)*0.5,Vector3(r,a.distance_to(b),r),Basis(Quaternion(Vector3.UP,(b-a).normalized())))
+
+func conduit(key: String,pts: Array,r: float) -> void:
+	# Roll a continuous tube through the bend. A pair of capped cylinders
+	# leaves a wedge of daylight on the outside of a right-angle elbow.
+	var path: Array[Vector3] = [pts[0]]
+	for i in range(1,pts.size()-1):
+		var p: Vector3 = pts[i]
+		var a: Vector3 = pts[i-1]-p
+		var b: Vector3 = pts[i+1]-p
+		var span := minf(minf(a.length(),b.length())*0.42,maxf(0.049,r*2.86))
+		if span<0.001:
+			continue
+		var start := p+a.normalized()*span
+		var end := p+b.normalized()*span
+		var steps := 5 if a.normalized().dot(b.normalized())>-0.84 else 2
+		for j in steps+1:
+			path.append(start.bezier_interpolate(start.lerp(p,0.55),end.lerp(p,0.55),end,float(j)/steps))
+	path.append(pts.back())
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 10 if r<0.025 else 16
+	var axis := (path[1]-path[0]).normalized()
+	var right := axis.cross(Vector3.FORWARD if absf(axis.z)<0.9 else Vector3.RIGHT).normalized()
+	var length := 0.0
+	for j in path.size():
+		var tangent := (path[mini(j+1,path.size()-1)]-path[maxi(0,j-1)]).normalized()
+		right = Basis(Quaternion(axis,tangent))*right
+		axis = tangent
+		if j>0:
+			length += path[j].distance_to(path[j-1])
+		for i in sides+1:
+			var angle := TAU*i/sides
+			var normal := right*cos(angle)+right.cross(axis)*sin(angle)
+			mesh.set_normal(normal)
+			mesh.set_uv(Vector2(r*angle,length))
+			mesh.add_vertex(path[j]+normal*r)
+			if i<sides and j<path.size()-1:
+				for corner in [0,1,sides+1,sides+1,1,sides+2]:
+					mesh.add_index(j*(sides+1)+i+corner)
+	mesh.generate_tangents()
+	emit(key,mesh.commit(),Vector3.ZERO,Vector3.ONE,Basis.IDENTITY)
 
 func lettering(words: String,y: float,z: float,width: float,x := 0.0) -> void:
 	var label := Label3D.new()
@@ -735,20 +799,25 @@ func _inside() -> void:
 		FRONTAGE.new(self).farm_rooms()
 	else:
 		_pendant(0,2.81,0,0.58)
-		_panel(0.13,1.52,-d+0.2,1.18,0.77)
+		if not has_wash_station():
+			_panel(0.13,1.52,-d+0.2,1.18,0.77)
 		FRONTAGE.new(self).cabin_rooms()
-		box("umber",-w+0.92,0.76,-d+0.65,1.48,1.52,1.01,true)
-		box("tar",-w+0.92,0.47,-d+1.17,0.95,0.86,0.045)
-		box("basalt",-w+0.92,0.043,-d+1.27,1.71,0.085,0.47)
-		box("iron",-w+0.92,0.926,-d+1.198,1.128,0.095,0.12)
-		for s in [-1,1]:
-			box("brick",-w+0.92+s*0.542,0.47,-d+1.206,0.144,0.913,0.163)
-			box("iron",-w+0.92+s*0.33,0.195,-d+1.284,0.037,0.243,0.043)
-		for i in 5:
-			box("tar" if i%2 else "aged",-w+0.927,0.144+i*0.044,-d+1.236,0.573,0.051,0.082,false,Basis(Vector3.UP,0.11*sin(i)))
-		box("oak",-w+0.92,1.56,-d+0.65,1.65,0.11,1.26)
+		if not has_wash_station():
+			_legacy_hearth()
 		for j in 4:
 			box("tar",0,2.7,(j-1.5)*1.49,2*w-0.36,0.17,0.16)
+
+func _legacy_hearth() -> void:
+	box("umber",-w+0.92,0.76,-d+0.65,1.48,1.52,1.01,true)
+	box("tar",-w+0.92,0.47,-d+1.17,0.95,0.86,0.045)
+	box("basalt",-w+0.92,0.043,-d+1.27,1.71,0.085,0.47)
+	box("iron",-w+0.92,0.926,-d+1.198,1.128,0.095,0.12)
+	for s in [-1,1]:
+		box("brick",-w+0.92+s*0.542,0.47,-d+1.206,0.144,0.913,0.163)
+		box("iron",-w+0.92+s*0.33,0.195,-d+1.284,0.037,0.243,0.043)
+	for i in 5:
+		box("tar" if i%2 else "aged",-w+0.927,0.144+i*0.044,-d+1.236,0.573,0.051,0.082,false,Basis(Vector3.UP,0.11*sin(i)))
+	box("oak",-w+0.92,1.56,-d+0.65,1.65,0.11,1.26)
 
 func _upper_floor() -> void:
 	box("aged",-1.04,2.91,0,9.56,0.18,10.64,true)
@@ -978,6 +1047,14 @@ func _pendant(x: float,ceiling: float,z: float,drop: float,task := false) -> voi
 	light.light_energy = 1.18 if task else (2.45 if barn else 1.72)
 	light.light_color = Color("ffcf98")
 	light.shadow_enabled = not task
+	if has_wash_station():
+		# A frosted emitter softens the shade's hard ceiling shadow. Retain
+		# cast shadows on furniture and reduce the hot spot in the glazing.
+		light.light_specular = 0.
+		light.light_size = .16
+		light.light_energy = 1.41 if task else 2.16
+		light.omni_attenuation = .76
+		light.shadow_opacity = .62
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 28
 	light.distance_fade_length = 12
@@ -1019,9 +1096,42 @@ func _panel(x: float,y: float,z: float,a: float,b: float) -> void:
 func _shop_details() -> void:
 	_pendant(-1.84,3.14,0,0.68)
 	_pendant(1.34,3.14,-2,0.58)
-	_panel(-1.46,2.35,-d+0.236,1.64,0.88)
-	box("green",1.49,2.41,-d+0.29,3.36,0.65,0.11)
-	lettering("DAILY SPECIALS" if title=="Cove Diner" else ("PRESCRIPTIONS" if title=="Pharmacy" else "DRY GOODS"),2.41,-d+0.359,2.78,1.49)
+	if title=="Pharmacy":
+		_panel(-1.46,2.35,-d+0.236,1.64,0.88)
+		box("green",1.49,2.41,-d+0.29,3.36,0.65,0.11)
+		lettering("PRESCRIPTIONS",2.41,-d+0.359,2.78,1.49)
+	elif title=="Cove Diner":
+		# Waiting bench, coat hooks and a hat shelf above the chair backs.
+		box("oak",1.49,1.765,-d+.25,2.48,.189,.062)
+		box("tar",1.49,1.971,-d+.385,2.61,.055,.349)
+		for i in 6:
+			var x := .463+i*.411
+			conduit("zinc",[Vector3(x,1.79,-d+.27),Vector3(x,1.702,-d+.396),Vector3(x,1.762,-d+.437)],.011)
+			if i in [0,5]:
+				beam("iron",Vector3(x,1.816,-d+.28),Vector3(x,1.957,-d+.531),.028,.037)
+		prop("+folded_burlap_sack",.748,1.9985,-d+.401,.028,false)
+		prop("+child_backpack",.271,0,-d+.551,.326,false)
+		# Broken service light and the former cream/tomato wainscot by the booths.
+		for i in 24:
+			box("aged",.118+i*.206,.562,-d+.247,.202,1.12,.048)
+		box("oak",2.487,1.182,-d+.284,4.945,.094,.101)
+		box("red",2.487,1.266,-d+.267,4.945,.06,.064)
+		box("enamel",2.487,1.324,-d+.267,4.945,.024,.064)
+		box("iron",1.487,2.549,-d+.301,.286,.116,.148)
+		box("enamel",1.487,2.541,-d+.407,1.629,.085,.185)
+		box("zinc",1.487,2.486,-d+.416,1.535,.025,.16)
+	else:
+		# Spillover stock sits on a bracketed beam clear of the circulation.
+		box("aged",0,2.098,-d+.542,7.994,.067,.64)
+		for i in 6:
+			var x := (i-2.5)*1.472
+			box("iron",x,1.906,-d+.271,.061,.354,.086)
+			beam("iron",Vector3(x,1.768,-d+.29),Vector3(x,2.083,-d+.806),.039,.042)
+		for x: float in [-3.51,-2.73,.839,1.561]:
+			prop("+broken_produce_crate",x,2.1315,-d+.541,.058*x,false)
+		prop("+fertilizer_sacks",-1.368,2.1315,-d+.55,.026,false)
+		prop("+folded_burlap_sack",-2.077,2.1315,-d+.563,-.14,false)
+		prop("+nursery_pot_stack",3.138,2.1315,-d+.543,.082,false)
 	for j in 3:
 		box("iron",0,2.93,-4+j*0.086,2*w-0.44,0.055,0.056)
 	for s in [-1,1]:
@@ -1097,9 +1207,9 @@ func _shop_sides(h: float) -> void:
 		box("stone",s*(w+0.02),h-0.12,0,0.24,0.22,2*d)
 		box("rust",s*(w+0.068),1.45,-d+1.08,0.15,0.78,0.53)
 		box("iron",s*(w+0.09),0.61,-d+1.09,0.05,1.21,0.062)
-		if (title=="General Store" and s==1) or (title=="Sheriff" and s==-1):
-			_mural(s,"COVE FEED" if s==1 else "COUNTY",4.32,0.96)
-			_mural(s,"GRAIN   •   SEED" if s==1 else "SHERIFF",3.19,0.55)
+		if title=="General Store" and s==1:
+			_mural(s,"COVE FEED",4.32,0.96)
+			_mural(s,"GRAIN   •   SEED",3.19,0.55)
 			for y in [2.63,5.12]:
 				box("dust",s*(w+0.02),y,0,0.044,0.075,6.24)
 		elif h>5:

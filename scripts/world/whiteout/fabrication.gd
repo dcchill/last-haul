@@ -81,7 +81,7 @@ func footing(mat: String,x: float,z: float,sx: float,sz: float,top: float) -> vo
 		m.box(mat,c,size,.042)
 		t.box(BASE,Vector3(x,.24,z),Vector3(sx+.05,.78,sz+.05),.026)
 
-func cap(x: float,y: float,z: float,sx: float,sz: float,mat := DARK,thick := .34) -> void:
+func cap(x: float,y: float,z: float,sx: float,sz: float,mat := DARK,thick := .34, clear_gate := false) -> void:
 	box(mat,x,y-thick*.5,z,sx,thick,sz,.038)
 	box(ICE,x,y+.073,z,sx+.09,.153,sz+.09,.039)
 	for j in ceili(sx/4.8):
@@ -90,6 +90,8 @@ func cap(x: float,y: float,z: float,sx: float,sz: float,mat := DARK,thick := .34
 		m.box(ICE,root,Vector3(minf(sx*.28,1.09+drift*.73),.16+drift*.061,.188),.059)
 		for i in 6:
 			var at := root+Vector3(.104*(i-2.5),0,.049)
+			if clear_gate and absf(at.x)<1.91:
+				continue
 			var drop := (.36+.24*sin(j*3.24+i*2.2))*(1.+drift*.54)
 			t.tube(ICE,at,at+Vector3(.008,-drop,.015),.071,.005,6)
 

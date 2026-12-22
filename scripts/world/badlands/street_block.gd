@@ -89,6 +89,8 @@ func build(plan: Dictionary) -> void:
 		detail.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_kit(kit,Transform3D.IDENTITY,global_position.y)
 	finish()
+	if tenant=="cafe":
+		Diner.fit_counter(self)
 	for child in get_children():
 		if child is GeometryInstance3D and child.name in [&"Interior",&"FittingKit"]:
 			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -125,6 +127,12 @@ func _slab() -> void:
 	# thick buried toe on the downhill side, including the Mill Street cuts.
 	var run := 7.6-pad
 	var dy: float = layout.drop-.036
+	if tenant=="adobe" and dy<.53:
+		# The low courtyard sits on the near terrace. The far driveway
+		# reading can be half a metre below this bench. End the walk
+		# inside the court and bury the toe below the near grade.
+		run = 1.65
+		dy = clampf(layout.drop*.51,.145,.27)
 	if intake:
 		dy = global_position.y - (.031 + (14.38 if tenant=="records" else 14.54))
 	if intake:
@@ -404,17 +412,20 @@ func _veranda() -> void:
 				m.box(OAK,Vector3(x,.911,b+2.32),Vector3(span,.078,.141),.009)
 				solid(Vector3(x,.451,b+2.32),Vector3(span,.926,.122))
 	else:
-		var sign_y := h-.197 if family=="trade" else end
-		var sign_z := b+2.267 if family=="trade" else b+2.906
-		width = minf(a*1.7,9.23)
-		if family=="trade":
+		if family=="trade" and layout.site!=0:
+			_store_sign()
+		else:
+			var sign_y := h-.197 if family=="trade" else end
+			var sign_z := b+2.267 if family=="trade" else b+2.906
+			width = minf(a*1.7,9.23)
+			if family=="trade":
+				for s: float in SIDES:
+					m.tube(IRON,Vector3(s*1.01,h+.482,b+.18),Vector3(s*1.01,sign_y+.28,sign_z),.038)
+					m.box(IRON,Vector3(s*1.01,sign_y-.343,sign_z-.082),Vector3(.068,.763,.08))
+			m.box(trim,Vector3(0,sign_y,sign_z),Vector3(width,.765,.122),.014)
 			for s: float in SIDES:
-				m.tube(IRON,Vector3(s*1.01,h+.482,b+.18),Vector3(s*1.01,sign_y+.28,sign_z),.038)
-				m.box(IRON,Vector3(s*1.01,sign_y-.343,sign_z-.082),Vector3(.068,.763,.08))
-		m.box(trim,Vector3(0,sign_y,sign_z),Vector3(width,.765,.122),.014)
-		for s: float in SIDES:
-			m.box(WHITE,Vector3(0,sign_y+s*.328,sign_z+.063),Vector3(width-.09,.026,.01))
-		stencil(Vector3(0,sign_y,sign_z+.071),layout.sign,minf(.357,width*.97/layout.sign.length()))
+				m.box(WHITE,Vector3(0,sign_y+s*.328,sign_z+.063),Vector3(width-.09,.026,.01))
+			stencil(Vector3(0,sign_y,sign_z+.071),layout.sign,minf(.357,width*.97/layout.sign.length()))
 	if tenant in ["cafe","barber","pharmacy"]:
 		var panels := ceili((right-left)/.47)
 		var fold := (right-left)/panels
@@ -424,6 +435,48 @@ func _veranda() -> void:
 	elif tenant in ["market","post","laundry"]:
 		for y in [-.071,.066]:
 			m.box(WHITE,Vector3(centre,end+y,b+2.899),Vector3(right-left,.024,.023),.003)
+
+# Keep business identification at street distance. The generic office
+# descriptor belongs on a tenant plate within the recess.
+func _store_sign() -> void:
+	if tenant=="office":
+		# A held-open door hides a side plate. Set it on the lintel
+		# above the jamb and below the awning brackets.
+		var plate := Vector3(0,2.455,b+.186)
+		m.box(IRON,plate,Vector3(.831,.204,.05),.006)
+		for side: float in SIDES:
+			m.cyl(GALV,plate+Vector3(side*.389,0,.025),.008,.009,8,Vector3.BACK)
+		stencil(plate+Vector3.BACK*.028,layout.sign,.047)
+		return
+	var width := clampf(layout.sign.length()*.217+.47,2.96,5.56)
+	var pos := Vector3(0,h-.258,b+2.61)
+	m.box(trim,pos,Vector3(width,.532,.162),.012)
+	for side: float in SIDES:
+		var foot := Vector3(side*.994,2.84,b+2.53)
+		m.box(IRON,foot,Vector3(.197,.065,.346),.005)
+		m.box(IRON,foot+Vector3.UP*.282,Vector3(.076,.579,.082),.004)
+		m.tube(GALV,foot+Vector3(0,.475,0),foot+Vector3(0,0,-.748),.024)
+		m.box(GALV,pos+Vector3(0,side*.253,.021),Vector3(width+.043,.041,.164),.005)
+	stencil(pos+Vector3.BACK*.085,layout.sign,minf(.236,width*.89/layout.sign.length()))
+	if tenant=="barber":
+		_barber_pole()
+
+# A wall bracket and painted diagonal bands specify the business from
+# the sidewalk. No light, motor or interaction is connected to the pole.
+func _barber_pole() -> void:
+	m.push_at(Vector3(-1.205,1.608,b+.376))
+	m.box(IRON,Vector3(0,0,-.186),Vector3(.136,.794,.061),.006)
+	for s: float in SIDES:
+		m.cyl(GALV,Vector3(0,s*.334,-.083),.023,.201,12,Vector3.BACK)
+		m.cyl(GALV,Vector3(0,s*.334,0),.131,.096,24)
+		m.sphere(WHITE,Vector3(0,s*.387,0),Vector3(.115,.079,.115),2)
+	m.cyl(WHITE,Vector3.ZERO,.103,.596,32)
+	for i in 64:
+		var t := float(i)/64.
+		var p := Vector3.RIGHT.rotated(Vector3.UP,t*TAU*2.)*.1045+Vector3.UP*(.504*t-.286)
+		var q := Vector3.RIGHT.rotated(Vector3.UP,(t+1./64.)*TAU*2.)*.1045+Vector3.UP*(.504*(t+1./64.)-.286)
+		m.quad(RED,p,q,q+Vector3.UP*.066,p+Vector3.UP*.066,Vector3(p.x,0,p.z))
+	m.pop()
 
 func _joinery() -> void:
 	for wall: Array in layout.walls:
@@ -451,6 +504,8 @@ func _joinery() -> void:
 				jamb(w,height,t,OAK if gap[4]=="arch" else trim)
 				if gap[4]=="entry" and (home or family=="hall"):
 					pinned(w,height,t,1.,1.,trim)
+				elif gap[4]=="entry" and family=="trade":
+					Diner.entry(self,w,height,t)
 				elif gap[4]=="exit":
 					pinned(w,height,t,-1.,1.,trim,false)
 			m.pop()
@@ -468,6 +523,8 @@ func _services() -> void:
 		m.box(IRON,Vector3(x-.117,y,z),Vector3(.171,.037,.047),.003)
 	m.tube(IRON,Vector3(x,.24,z),Vector3(x+.21,.063,z),.059)
 	conduit(Vector3(-a*.81,0,-b-.166),180.,h)
+	if tenant=="cafe":
+		Diner.meter(self)
 	if home:
 		var pos := Vector3(a-.67,0,-b-1.08)
 		m.cyl(CONCRETE,pos+Vector3.DOWN*.481,.857,1.002,24)
@@ -542,6 +599,9 @@ func _occupation() -> void:
 			for j in 3:
 				m.box(IRON,Vector3(s*a*.42,h-.66,(j-1)*b*.61),Vector3(2.03,.153,.38))
 				m.box(WHITE,Vector3(s*a*.42,h-.754,(j-1)*b*.61),Vector3(1.844,.051,.294))
+		if family=="shed" and layout.site!=0:
+			_service_bay()
+			return
 		var title := "WEST   /   JCC" if layout.site==0 else "RECEIVING"
 		m.box(trim,Vector3(0,h*.664,-b+.245),Vector3(a*.91,h*.288,.085))
 		stencil(Vector3(0,h*.664,-b+.296),title,h*.098)
@@ -614,6 +674,26 @@ func _bay_on(side: float) -> bool:
 			return true
 	return false
 
+# The original painted serial remains legible near the door. Reserve a
+# receiving placard for actual merchandise deliveries and storage.
+func _service_bay() -> void:
+	var plate := Vector3(-1.963,2.668,-b+.202)
+	m.box(WHITE,plate,Vector3(.639,.367,.054),.009)
+	stencil(plate+Vector3.BACK*.031,"%02d" % (serial+1),.189,"3c4340")
+	if tenant in ["stores","shed"]:
+		var sign_pos := Vector3(0,2.674,-b+.205)
+		m.box(trim,sign_pos,Vector3(1.614,.364,.059),.008)
+		stencil(sign_pos+Vector3.BACK*.034,"RECEIVING",.143)
+	# Protected cable loop, surface conduit and work light at the lintel.
+	var feed := Vector3(1.22,3.234,-b+.315)
+	m.cyl(GALV,feed+Vector3.UP*(h-3.234)*.5,.024,h-3.234,12)
+	m.cyl(GALV,feed-Vector3.RIGHT*.61,.024,1.22,12,Vector3.RIGHT)
+	m.box(IRON,feed,Vector3(.213,.176,.121),.012)
+	for y in [3.47,h-.319]:
+		m.box(GALV,Vector3(1.22,y,-b+.302),Vector3(.106,.047,.096),.006)
+	m.box(IRON,Vector3(0,3.196,-b+.283),Vector3(1.209,.149,.257),.012)
+	m.box(WHITE,Vector3(0,3.117,-b+.316),Vector3(1.103,.071,.156),.012)
+
 func _extension(wing: Dictionary) -> void:
 	var w: float = wing.width
 	var d: float = wing.depth
@@ -633,7 +713,9 @@ func _extension(wing: Dictionary) -> void:
 		for s: float in SIDES:
 			m.box(BLOCK,Vector3(w*.5*s,h+rise*.5,d*.5),Vector3(.28,rise,d-.28))
 			m.box(trim,Vector3(w*.5*s,h+rise,d*.5),Vector3(.342,.072,d-.294),.009)
-		if home:
+		if home and (layout.bays.size()==1 or wing.side*global_basis.x.x<0):
+			_ramada(wing)
+		elif home:
 			for j in 6:
 				var x := (j-2.5)*(w-.34)/5.
 				m.cyl(OAK,Vector3(x,h-.188,d+.421),.082,1.04,14,Vector3.BACK)

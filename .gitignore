@@ -26,5 +26,8 @@ assets/topo/
 /.animation-local/
 /.codex/config.toml
 /Documentation/AssetProduction/
-/Documentation/Environment/
-/Documentation/Replayability/
+/Documentation/Environment/*
+!/Documentation/Environment/Photoreal/
+/Documentation/Replayability/*
+!/Documentation/Replayability/Bunker.md
+!/Documentation/Replayability/case/

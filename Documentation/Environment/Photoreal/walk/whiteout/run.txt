@@ -1,0 +1,101 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+FIT 857 rooms, 7784 articles, 323 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+WARNING: Navigation region synchronization had 1 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+LOAD 8114 (1920, 1080) NVIDIA GeForce RTX 4090 ["bridge", "highstation", "south", "icebank", "nave", "plant", "intake", "ward"]
+step_00 { "eye": "(540.5, 27.68728, -79.4)", "basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]", "fov": 80.0, "foot": "(540.0, 25.92183, -82.0)", "from_start": 0.00544357299805, "grounded": false, "hour": 10.3477230072021, "snow": 0.33333333333333, "cloud": 1.0, "wind": 7.216, "rain": 0.0, "simulation_s": 0.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_01 { "eye": "(540.5, 27.59047, -79.4)", "basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]", "fov": 80.0, "foot": "(540.0, 25.83047, -82.00216)", "from_start": 0.09683346003294, "grounded": true, "hour": 10.3493896738688, "snow": 0.33333333333333, "cloud": 1.0, "wind": 8.50795794999435, "rain": 0.0, "simulation_s": 1.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_02 { "eye": "(540.5, 27.57543, -81.86753)", "basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]", "fov": 80.0, "foot": "(540.0, 25.81355, -84.51855)", "from_start": 2.52112126350403, "grounded": true, "hour": 10.3510563405355, "snow": 0.33333333333333, "cloud": 1.0, "wind": 8.89903193847301, "rain": 0.0, "simulation_s": 2.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_03 { "eye": "(540.5, 27.35375, -84.92962)", "basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]", "fov": 80.0, "foot": "(540.0, 25.58828, -87.58069)", "from_start": 5.59097480773926, "grounded": true, "hour": 10.3527230072021, "snow": 0.33333333333333, "cloud": 1.0, "wind": 8.44278534360982, "rain": 0.0, "simulation_s": 3.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_04 { "eye": "(540.5, 27.15434, -87.6681)", "basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]", "fov": 80.0, "foot": "(540.0, 25.39194, -90.31345)", "from_start": 8.33067226409912, "grounded": true, "hour": 10.3543896738688, "snow": 0.33333333333333, "cloud": 1.0, "wind": 8.01786542942648, "rain": 0.0, "simulation_s": 4.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_05 { "eye": "(540.5, 27.03642, -90.38966)", "basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]", "fov": 80.0, "foot": "(540.0, 25.27505, -93.03501)", "from_start": 11.0542688369751, "grounded": true, "hour": 10.3560563405355, "snow": 0.33333333333333, "cloud": 1.0, "wind": 8.27236345094568, "rain": 0.0, "simulation_s": 5.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_06 { "eye": "(540.4979, 26.96852, -93.12134)", "basis": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]", "fov": 80.0, "foot": "(540.0, 25.20882, -95.75355)", "from_start": 13.7723007202148, "grounded": true, "hour": 10.3577230072021, "snow": 0.33333333333333, "cloud": 1.0, "wind": 8.85889165428271, "rain": 0.0, "simulation_s": 6.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_07 { "eye": "(539.5, 26.96027, -98.72649)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9999, 25.20099, -96.12451)", "from_start": 14.1431722640991, "grounded": true, "hour": 10.3593896738688, "snow": 0.33333333333333, "cloud": 1.0, "wind": 8.8404457667738, "rain": 0.0, "simulation_s": 7.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_08 { "eye": "(539.493, 27.00783, -96.5043)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9928, 25.24911, -93.85944)", "from_start": 11.878812789917, "grounded": true, "hour": 10.3610563405355, "snow": 0.33333333333333, "cloud": 1.0, "wind": 7.80064065585849, "rain": 0.0, "simulation_s": 8.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_09 { "eye": "(539.476, 27.10227, -93.81909)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9756, 25.34442, -91.17458)", "from_start": 9.19311141967773, "grounded": true, "hour": 10.3627230072021, "snow": 0.33333333333333, "cloud": 1.0, "wind": 6.3803895285325, "rain": 0.0, "simulation_s": 9.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_10 { "eye": "(539.454, 27.25299, -91.15761)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9537, 25.49578, -88.51337)", "from_start": 6.52781629562378, "grounded": true, "hour": 10.3643896738688, "snow": 0.33333333333333, "cloud": 1.0, "wind": 5.61761220978267, "rain": 0.0, "simulation_s": 10.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_11 { "eye": "(539.4377, 27.52874, -88.3721)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9377, 25.76966, -85.7217)", "from_start": 3.7255597114563, "grounded": true, "hour": 10.3660563405355, "snow": 0.33333333333333, "cloud": 1.0, "wind": 5.83701512532094, "rain": 0.0, "simulation_s": 11.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_12 { "eye": "(539.4377, 27.59073, -85.33465)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9377, 25.83073, -82.6861)", "from_start": 0.69565987586975, "grounded": true, "hour": 10.3677230072021, "snow": 0.33333333333333, "cloud": 1.0, "wind": 6.35219069106356, "rain": 0.0, "simulation_s": 12.0, "scale": 0.6700000166893, "haze": false, "ambient_track": "wind" }
+step_13 { "eye": "(539.4377, 27.59073, -84.82944)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9377, 25.83073, -82.22944)", "from_start": 0.25660541653633, "grounded": true, "hour": 10.3693896738688, "snow": 0.33333333333333, "cloud": 1.0, "wind": 6.31155861960012, "rain": 0.0, "simulation_s": 13.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+step_14 { "eye": "(539.4377, 27.59073, -84.82944)", "basis": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (-0.0, 0.0, -1.0)]", "fov": 80.0, "foot": "(539.9377, 25.83073, -82.22944)", "from_start": 0.25660541653633, "grounded": true, "hour": 10.3710563405355, "snow": 0.33333333333333, "cloud": 1.0, "wind": 5.71015960832918, "rain": 0.0, "simulation_s": 14.0, "scale": 1.0, "haze": true, "ambient_track": "wind" }
+EXIT whiteout clear true
+WARNING: 9 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

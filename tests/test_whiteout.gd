@@ -110,6 +110,19 @@ func test_borealis_furniture() -> void:
 	t.eq(Furniture.stock("pantry","Ice making"),"cold","sealed bins")
 	t.eq(Furniture.stock("pantry","Rations"),"food","provisions")
 
+func test_decontamination_fixtures() -> void:
+	const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
+	var station := Fixtures.entry("rinse_station")
+	var frame: ArrayMesh = station.mesh
+	t.check(AABB(Vector3(-.74,-.002,-.38),Vector3(1.48,2.34,.76)).encloses(frame.get_aabb()),"rinse unit exceeds wet bay")
+	for key in [Fixtures.WET,Fixtures.SEAL,Fixtures.COAT,Fixtures.WHEEL]:
+		t.check(frame.surface_find_by_name(key)>=0,"missing rinse finish "+key)
+	for kind in ["rinse_station","shower_bay","laundry_pair","folding_station","wash_sink"]:
+		var mesh: ArrayMesh = Fixtures.entry(kind).mesh
+		print("WET FIXTURE ",kind," ",mesh.get_aabb()," slots ",mesh.get_surface_count()," triangles ",mesh.get_faces().size()/3)
+		for i in mesh.get_surface_count():
+			t.check(mesh.surface_get_material(i)!=null,kind+" unbound "+mesh.surface_get_name(i))
+
 func test_shift_props() -> void:
 	const Shift := preload("res://scripts/world/whiteout/shift_props.gd")
 	var ids := {}

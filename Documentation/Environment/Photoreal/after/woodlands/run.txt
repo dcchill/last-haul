@@ -1,0 +1,59 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD 5125 (1920, 1080) NVIDIA GeForce RTX 4090 ["verge", "relay", "stand", "slope", "general_store_approach", "chapel_approach", "meadow_cabin_inside", "general_store_inside"]
+CAPTURE valley_clear (-2300.0, 222.96, 400.0) 
+CAPTURE road_clear (-218.0, 374.785, -2247.0) 
+CAPTURE road_plain (-218.0, 374.785, -2247.0) 
+CAPTURE road_gold (-218.0, 374.785, -2247.0) 
+CAPTURE road_night (-218.0, 374.785, -2247.0) 
+CAPTURE road_overcast (-218.0, 374.785, -2247.0) 
+CAPTURE forest_clear (-2908.0, 427.89, -2068.0) 
+CAPTURE forest_plain (-2908.0, 427.89, -2068.0) 
+CAPTURE forest_gold (-2908.0, 427.89, -2068.0) 
+CAPTURE forest_night (-2908.0, 427.89, -2068.0) 
+CAPTURE forest_overcast (-2908.0, 427.89, -2068.0) 
+CAPTURE understory_clear (-2906.0, 426.925, -2067.0) 
+CAPTURE water_clear (4098.0, 281.96, -392.4) 
+CAPTURE ford_clear (-2684.0, 224.53, 853.0) 
+CAPTURE creek_clear (597.0, 231.315, 411.0) 
+CAPTURE mill_clear (515.0, 232.03, 470.0) 
+CAPTURE door_clear (-203.89, 375.4211, -2241.62) 
+CAPTURE office_clear (-203.85, 375.627, -2237.15) interior
+CAPTURE office_plain (-203.85, 375.627, -2237.15) interior
+CAPTURE office_gold (-203.85, 375.627, -2237.15) interior
+CAPTURE office_night (-203.85, 375.627, -2237.15) interior
+CAPTURE office_overcast (-203.85, 375.627, -2237.15) interior
+CAPTURE farmhouse_clapboard_clear (-332.23, 231.315, -242.67) 
+CAPTURE farmhouse_front_clear (-347.72, 231.345, -250.0) 
+CAPTURE farmhouse_inside_clear (-335.47, 231.285, -249.81) interior
+CAPTURE ridge_cabin_inside_clear (-2639.81, 384.66, -2100.03) 
+CAPTURE reverse_clear (-202.35, 375.6253, -2237.31) interior
+CAPTURE verge_clear (-209.0, 375.25, -2250.0) 
+CAPTURE verge_side (-209.0, 375.25, -2250.0) 
+CAPTURE relay_clear (-2142.0, 276.32, 2410.0) 
+CAPTURE relay_side (-2142.0, 276.32, 2410.0) 
+CAPTURE stand_clear (-2881.0, 425.765, -2054.0) 
+CAPTURE stand_side (-2881.0, 425.765, -2054.0) 
+CAPTURE slope_clear (1684.0, 708.43, -2690.0) 
+CAPTURE slope_side (1684.0, 708.43, -2690.0) 
+CAPTURE general_store_approach_clear (-2141.25, 223.58, 257.95) 
+CAPTURE general_store_approach_side (-2141.25, 223.58, 257.95) 
+CAPTURE chapel_approach_clear (-2144.25, 223.56, 323.05) 
+CAPTURE chapel_approach_side (-2144.25, 223.56, 323.05) 
+CAPTURE meadow_cabin_inside_clear (-2695.81, 224.7, 630.47) 
+CAPTURE meadow_cabin_inside_side (-2695.81, 224.7, 630.47) 
+CAPTURE general_store_inside_clear (-2152.03, 223.5, 264.81) 
+CAPTURE general_store_inside_side (-2152.03, 223.5, 264.81) 

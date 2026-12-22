@@ -40,13 +40,16 @@ func install(land: Node3D, zone: Zone, data: WashBuffer) -> void:
 	water.shader = preload("res://scripts/world/badlands/wash_pool.gdshader")
 	water.set_shader_parameter("ripple",land.stone.get_shader_parameter("bar_n"))
 	var centers := PackedVector2Array()
+	var bed_heights := PackedFloat32Array()
 	for info: Dictionary in survey.pans:
 		centers.append(Vector2(info.at[0],info.at[1]))
+		bed_heights.append(info.bed[24])
 		if stage>0.:
 			var pool := Pool.new()
 			pool.fill(info,stage,water)
 			add_child(pool)
 	ground.set_shader_parameter("low_points",centers)
+	ground.set_shader_parameter("bed_heights",bed_heights)
 	for key in ["window","cut"]:
 		var path := PackedVector2Array()
 		for p: Array in survey.paths[key]:

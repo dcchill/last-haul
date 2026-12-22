@@ -50,6 +50,20 @@ func build() -> void:
 var accumulation := .28
 var _last_load := -.1
 
+# Derive the shading field from the exact noise used by Snow.contact.
+# Texel centres match the 2 m grid. The physics code keeps sampling continuously.
+func bind_drift(drift: FastNoiseLite) -> void:
+	if not _material:
+		return
+	var field := PackedByteArray()
+	field.resize(N*N)
+	for j in N:
+		for i in N:
+			field[j*N+i] = clampi(roundi(127.5+127.5*drift.get_noise_2d(i*2-600,j*2-600)),0,255)
+	var map := Image.create_from_data(N,N,false,Image.FORMAT_R8,field)
+	map.generate_mipmaps()
+	_material.set_shader_parameter("drifts",ImageTexture.create_from_image(map))
+
 func frost_surface(mat: ShaderMaterial) -> void:
 	_rime.append(mat)
 	mat.set_shader_parameter("snow_load",.265+accumulation*.56)

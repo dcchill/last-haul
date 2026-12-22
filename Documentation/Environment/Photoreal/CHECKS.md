@@ -1,0 +1,57 @@
+# Test record and limits
+
+## What was measured
+
+The [paired regional index](comparison.csv) covers 178 pairs. The main comparison has 40 pairs per map, including eight sampled stations and eight side views. The secondary runs supply 27 additional pairs, including nine comparisons with environment adjustments disabled. A repeated Whiteout timing run adds 31 pairs. The [viewer](index.html) shows 131 regional boards without the duplicate profile and supporting repeats, plus 23 property boards. Full-size JPEGs were saved from the viewport. The three site reports have additional captures and their own settings.
+
+Control hardware was a GeForce RTX 4090 running Vulkan Forward+ in Godot 4.7.2 on Linux. Regional cameras use 1920 × 1080, 1.0 scale, Ultra, 80° FOV, no upscaler, post effects on, VSync off. Clear frames use 10.25 solar hours, gold 17.95 and night 23. Weather comparisons set the visual sky cover or snow presentation for inspection. The adjustment-off pair leaves the physical lights, tone mapper and fog in place. No common neutral relighting was performed across the maps. Check the direct, grey assembly and room views in the property reports separately.
+
+For a static station the harness runs the real zone through Raid setup in test mode, suppresses population, positions a comparison camera, focuses streaming and holds the clock. Authored camera heights include building, close and elevated diagnostic views. The wind animation is not phase locked. Each clear sample uses 65 settling frames, then 32 after applying the state, then 100 timing intervals. Other state samples last four intervals. RenderingServer GPU and CPU readings and draw counts are snapshots. [Raw metrics](profile.csv) give medians across 23 distinct clear poses. Tail figures are medians of per-station percentiles. Load times include startup work and vary with file cache and concurrent tests.
+
+| Zone | Before and after GPU ms | Draws | Primitives | Peak VRAM MiB |
+| --- | --- | --- | --- | --- |
+| Badlands | 4.878 → 4.932 | 3,762 → 3,769 | 26.81M → 27.04M | 3,357 → 3,381 |
+| Woodlands | 2.951 → 3.112 | 1,814 → 1,894 | 1.26M → 1.37M | 1,349 → 1,358 |
+| Whiteout | 2.134 → 2.210 | 1,616 → 1,629 | 2.29M → 2.01M | 2,041 → 2,047 |
+
+The initial Whiteout revision took the median from 2.29M to 3.30M primitives. [The first measurements](rock_review/previous.csv) led to a projected-size LOD on the four outcrops. The retest reduced the median to 2.01M while retaining the same draw count as the initial revision. GPU time remains higher than the baseline. The median of the per-station mean intervals went from 2.48 to 5.58 ms in the main comparison. A separate [baseline](before_profile/whiteout/manifest.json) and [revision](profile/whiteout/manifest.json) without weather changes between poses recorded 5.95 and 5.31 ms, p95 9.59 and 9.73 ms and GPU 2.00 and 2.19 ms. These are development runs. Mixed background workloads, the suspended simulation and the absence of populated combat preclude an FPS or speedup claim. Low-end, multiplayer, long traversal and hardware with the native extensions are unverified.
+
+[Meadow PEDS](Woodlands/checks/peds_audit.txt) exceeded four of six strict comparison budgets. Low added 5.833 MiB of textures against 5 MiB in three views. At the approach Low and High added 18 and 31 draws against 12 and 24. The [1,224 fixture checks](Woodlands/checks/peds_verify.txt) and [published bundle comparison](Woodlands/checks/peds_identical.txt) passed. Retain the budget failures until the receiver textures and batching are revised and measured again.
+
+## Walks
+
+Live movement used normal third-person Raid controls with injected movement intent, HUD, active simulation, no population or random events, fixed 60 simulation steps per second and 15 frames per map at one-second intervals. High was selected, then Low at second 12 and High at second 13. These ordered samples demonstrate movement and settings changes. They cannot reveal every single-frame LOD transition. All three returned a clear raid pointer. The first sample records the insertion before the player settles. Each route reports contact on all 14 subsequent samples. The [sequence viewer](routes.html) provides scrubbing and playback at one sample per second.
+
+| Route | Conditions | Maximum / final displacement | Frames |
+| --- | --- | --- | --- |
+| [Badlands](walk/badlands/manifest.json) | Roll 13 with the local fog front | 16.9 / 0.2 m | [Out](walk/badlands/step_03.jpg) · [turn](walk/badlands/step_07.jpg) · [return](walk/badlands/step_11.jpg) |
+| [Woodlands](walk/woodlands/manifest.json) | Roll 13 with a rain front, initial rate 0.481 | 18.1 / 4.1 m | [Out](walk/woodlands/step_03.jpg) · [turn](walk/woodlands/step_07.jpg) · [return](walk/woodlands/step_11.jpg) |
+| [Whiteout](walk/whiteout/manifest.json) | First sampled daytime roll with falling snow, roll 20, initial rate 0.333, security suppressed | 14.1 / 0.3 m | [Out](walk/whiteout/step_03.jpg) · [turn](walk/whiteout/step_07.jpg) · [return](walk/whiteout/step_11.jpg) |
+
+## First playable frame
+
+[The game screen manager](../../../scripts/core/main.gd) removed the loading overlay before terrain presentation had caught up with the chase camera. The original walks revealed [absent ground](first_walk/whiteout/step_00.jpg) and [missing trees](first_walk/woodlands/step_00.jpg). A second test entered the actual raid screen and recorded 12 consecutive viewport images after the overlay closed. It reproduced the missing ground on the first Whiteout draw and missing trees through the third Woodlands draw.
+
+Moved the local streaming updates after the player camera and set the Whiteout far plane after the underground visibility decision. Kept the loading screen, spawn point, shared player logic and physics unchanged. The pair checks compare the first recorded camera and player positions. In the sequence viewer the left frame shows the pre-fix implementation of the same working revision. The [standalone walk](routes.html#whiteout/walk/0) also ran again after the fix. The regional timing tables predate this last update-order correction.
+
+| Deployment | Earlier frame and repeat at High | Ultra with unmodified roll 17 |
+| --- | --- | --- |
+| Whiteout | [Before](reveal/whiteout/visible_00.jpg) · [retest](loading/whiteout/visible_00.jpg) · [sequence](routes.html#whiteout/start/0) | [East landing](routes.html#whiteout/live/0) · [high population packet](live/whiteout/run.txt) |
+| Woodlands | [Before](reveal/woodlands/visible_00.jpg) · [retest](loading/woodlands/visible_00.jpg) · [sequence](routes.html#woodlands/start/0) | [Southwest](routes.html#woodlands/live/0) · [high population packet](live/woodlands/run.txt) |
+| Badlands | [Unchanged control](routes.html#badlands/start/0) | [Ellis apron](routes.html#badlands/live/0) · [medium population packet](live/badlands/run.txt) |
+
+All three Ultra deployments showed terrain from the first draw. Whiteout still shifts from warm to blue across [frame zero](live/whiteout/visible_00.jpg) and [frame eleven](live/whiteout/visible_11.jpg). Both retests kept the surface visible throughout. The tests measure a brief window. The population label records the raid packet, not an NPC count or a combat test. Logs include a Jolt job limit warning during loading and fallback AI on this machine. Verify lower hardware tiers, other insertions, first-person and network entry separately.
+
+## Regression record
+
+The same map ownership survey returned identical JSON files in [the original build](checks/reports-before.txt) and [the working build](checks/reports-after.txt). That includes the frozen Perimeter, Terminal and Eidolon scenes and the unrelated Everglades. The active map counts are 268 buildings and 1,078 containers on River Bend, 51 and zero in Woodlands, 60 and 332 in Whiteout. Survey equivalence checks recorded placement and allocation data. It cannot prove every interaction, network state, quest, hazard or navigation route.
+
+- [Godot compilation](checks/compile.txt), [15 property contract tests](checks/property-tests.txt), [965 wash checks](checks/washwalk.txt) and [asset catalog](checks/catalog.txt) completed with no failed assertions. The catalog reported 16 warnings.
+- The [first baseline](checks/before-map_scene.txt) had a Woodlands selection failure. The [repeat](checks/before-map_scene-repeat.txt) passed 14,952 checks. The [revised run](checks/after-map_scene-repeat.txt) passed 15,011. [Woodlands](checks/after-woodlands-final.txt) passed 467. [The combined run](checks/final-game.txt) passed 15,478 checks after the final lighting revision. The [outcrop repeat](checks/final-lod-game.txt) and [final run after the camera correction](checks/startup-game.txt) each passed the same 15,478 checks. Suites overlap. Do not add the counts.
+- [Badlands](Badlands/final-checks.txt) passed 201 checks including the six cafés, 22 sheds, 58 other entrances and extraction. The [site report](Badlands/README.md) covers a parallel test save collision, the fix to the dedicated test filename, consecutive counter poses and the original failures.
+- [Whiteout](Whiteout/README.md) includes 5,867 capsule checks, 330 search checks and a live extraction. Untreated HELIX infection prevented the deadline check in both [baseline](Whiteout/bands_before.txt) and [revision](Whiteout/bands_final.txt) at 1,656 seconds. A separate [protected clock probe](Whiteout/clock.txt) reached 3,000.1 s through five weather bands with death disabled for that probe only.
+- The [cross-zone run](checks/after-everglades.txt) passed 6,866 checks. Its [baseline](checks/before-everglades.txt) had 26 Eidolon failures. Standalone HQ traversal failed the same 43 of 193 assertions on [original](checks/before-eidolon_traverse-repeat.txt) and [current](checks/after-eidolon_traverse-repeat.txt) runs. Do not infer that the frozen mode works from the aggregate run.
+- [Original](checks/before-bunker_hub-repeat.txt) and [current](checks/after-bunker_hub-repeat.txt) inventory and hub suites failed five of 314 checks for part removal, weapon inspection and the embedded popup. An earlier combined baseline and a stalled hub attempt were replaced with the smaller suites. The separate [field case control](../../Replayability/Bunker.md) records an unavailable fixture and a placement-only repeat with an existing catalog entry.
+- [Original](checks/before-finishes.txt) and [current](checks/after-finishes.txt) material checks reported seven failures in 26,325 checks. Sewing and wear data are missing for Redline cap, gloves and wrap. Rook ammunition lacks a wear material. No unrelated item changes were made.
+- The [plain verifier](checks/architecture.txt) stops at absent Phase 2 data. With Git history it initially lacked the [field case record](checks/historical.txt). After recapturing that placement, [generation](checks/architecture-write.txt) and [verification](checks/architecture-retest.txt) passed with the supported argument `--phase2-from 0cb14b49`. It supplies 3,351 historical files in a temporary directory while retaining the current checkout's evidence.
+- Linux logs include missing latency-upscaling and native scav libraries, navigation edge warnings, invalid stale profile PID diagnostics and leaked resources during shutdown. The scoped captures used test filenames. Rendered gameplay with those native binaries, co-op, every quality tier, airborne and vehicle visibility under every front, and a full natural campaign loop remain open.

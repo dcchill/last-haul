@@ -1,6 +1,7 @@
 extends RefCounted
 ## Dress the measured supports in their own coordinate system. Rigid floor
 ## obstacles belong in fitout.py, never in this render pass.
+const Diner := preload("res://scripts/world/badlands/diner.gd")
 const Domestic := preload("res://scripts/world/badlands/domestic.gd")
 const Duty := preload("res://scripts/world/badlands/duty.gd")
 const Facility := preload("res://scripts/world/badlands/facility.gd")
@@ -75,6 +76,11 @@ func dress(block) -> void:
 			piece.name = "Movable_%d"%i
 			PbrRemat.apply(piece,"weathered")
 			DistanceFade.settle(piece.get_child(0),95.,5.)
+		elif plan.use=="cafe" and key=="dining_chair" and row[1]<0:
+			# Only the three counter seats. Preserve the cashier's chair.
+			Diner.stool(block,house)
+		elif plan.use=="cafe" and key=="bench":
+			Diner.banquette(block,house,variant)
 		elif key!="trunk":
 			block.fitting(key,m.xform)
 		match key:
@@ -105,7 +111,10 @@ func dress(block) -> void:
 					if plan.use=="cafe":
 						house._drop_lamp(Vector3(0,block.roof_height-.05,0),block.roof_height-2.48)
 						_practical(block,Vector3(0,2.38,0),.86,4.6,"ffe0ba")
-					if variant%4!=1:
+						# The clinic table dressing includes a second pendant.
+						if variant%3!=0:
+							Diner.condiments(house,Vector3(.614,.765,0),-11.)
+					elif variant%4!=1:
 						clinic._table(n,false)
 			"stove":
 				if block.home:
@@ -115,9 +124,6 @@ func dress(block) -> void:
 					# Reserve a lit camp lantern for the few occupied houses.
 					# Other appliances still get the trap, valves and shelf.
 					house._wash(true,serial%5==2)
-			"bench":
-				if plan.use=="cafe":
-					_banquette()
 			"kitchen_counter":
 				if block.home:
 					house._counter(true)
@@ -310,19 +316,15 @@ func _living(block) -> void:
 			m.pop()
 		m.pop()
 
-func _banquette() -> void:
-	# Vinyl slips over the seat, with a piped roll along the backrest.
-	var vinyl := house.CLAY if house.story%2 else house.SAGE
-	m.box(vinyl,Vector3(0,.472,0),Vector3(1.772,.111,.538),.038)
-	m.box(vinyl,Vector3(0,.764,-.201),Vector3(1.787,.584,.156),.039,Vector3(-6,0,0))
-	m.cyl(house.CANVAS,Vector3(0,1.048,-.232),.022,1.723,14,Vector3.RIGHT)
-	for i in 7:
-		m.cyl(vinyl,Vector3((i-3)*.247,.821,-.132),.013,.009,9,Vector3.BACK)
-
 func _lunch_service(block) -> void:
 	var a: float = block.a
 	var b: float = block.b
 	var h: float = block.h
+	Diner.pass_shelf(block,house)
+	Diner.prep(block,house)
+	Diner.receiving(block,house)
+	_practical(block,Vector3(2.68-a,1.302,.47-b),.21,2.41,"ffdfa7")
+	_practical(block,Vector3(1.064-a,1.961,-3.151),.54,2.86,"ffe2bb")
 	# The short-order menu and rails belong to the partition above the pass.
 	# Both sides stay clear of the kitchen route and the actual till search.
 	var pos := Vector3(2.43-a,2.805,-1.428)

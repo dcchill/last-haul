@@ -83,6 +83,7 @@ var _far_grass := {"tiles": {}, "jobs": {}}
 var _far_tuft: Mesh
 var _tree_kinds: Array = []  # [full mesh, distant mesh]
 var _plants
+const BRAMBLE := 7
 signal rain_changed(rate: float)
 var rain := 0.0
 var wet_materials: Array[ShaderMaterial] = []
@@ -407,6 +408,7 @@ func apply_rain(rate: float) -> void:
 	rain_changed.emit(rate)
 	if _plants:
 		_plants.apply_rain(rate)
+		_plants.ground[BRAMBLE].surface_get_material(0).set_shader_parameter("rain",rate)
 
 func _prepare_material() -> void:
 	if _material == null:
@@ -971,6 +973,13 @@ func _load_meshes() -> void:
 	if not _tree_kinds.is_empty():
 		return
 	_plants = preload("res://scripts/world/terrain/cove_plants.gd").new(_reach, _tree_swap(), TREE_RANGE)
+	# The cove tree library is shared with other biomes. Only the cove
+	# streamer requests the additional understory.
+	var understory := preload("res://scripts/world/terrain/cove_bramble.gd")
+	_plants.ground[0] = understory.sedge(_plants.ground[0].surface_get_material(0))
+	var bramble := understory.mesh(_reach)
+	bramble.surface_get_material(0).set_shader_parameter("rain",rain)
+	_plants.ground.append(bramble)
 	_plants.apply_rain(rain)
 	_tree_kinds = _plants.trees
 	_far_tuft = _plants.make_far_grass()
@@ -1002,7 +1011,7 @@ func _stream_plants(at: Vector3, wait := false) -> bool:
 	return _stream(_trees, at, TREE_TILE, TREE_RANGE, _plan_trees, _dress_far_tree, wait) and ready
 
 func _plan_grass(area: Rect2, distant := false) -> Array:
-	var groups := [[],[],[],[],[],[],[]]
+	var groups := [[],[],[],[],[],[],[],[]]
 	if not distant:
 		for plant in _regrowth.get(Vector2i(area.position/GRASS_TILE),[]):
 			if not plot_at(plant[0],true):
@@ -1025,6 +1034,20 @@ func _plan_grass(area: Rect2, distant := false) -> Array:
 		var slope := slope_at(x,z)
 		var y := height_at(x,z)
 		var forest := _forest(slope,y)
+		# Regrowth runs in patches along damp openings. Keep the existing
+		# log, stone and shrub seeds, and preserve the mown floor of the valley.
+		if not distant and slope < .49 and f.x < .42 and f.y < .465 and pick > .19:
+			var edge := smoothstep(.16,.36,f.x)
+			var refuge := maxf(bank,maxf(forest,edge))
+			var nest := _noise.get_noise_2d(x*.31+94.,z*.31-132.) + patch*.58
+			if refuge > .26 and nest > -.08 and not _cleared(x,z):
+				var rate := smoothstep(-.08,.34,nest)*refuge*(.18+.076*_detail)
+				if pick < .19+rate:
+					var type := BRAMBLE if pick < .19+rate*.31 else 1
+					var scale_leaf := .74 + .59*absf(patch) + .17*bank
+					var axis := Basis(Vector3.UP,TAU*pick*47.).scaled(Vector3.ONE*scale_leaf)
+					groups[type].append(Transform3D(axis,Vector3(x,y-.022,z)))
+					return
 		var kind := 0
 		var size := rng.randf_range(0.57,1.36)
 		if slope > 0.88 and pick > 0.085:
@@ -1054,7 +1077,9 @@ func _plan_grass(area: Rect2, distant := false) -> Array:
 			basis = Basis(axis.normalized(),basis.z.cross(axis).normalized(),basis.z)
 		var height := size
 		if kind == 0:
-			height *= clampf(0.79+patch-forest*0.23+0.25*bank,0.32,1.4)
+			var swale := _noise.get_noise_2d(x*.24,z*.24)
+			height *= clampf(.95+patch+swale*.74-forest*.26+.24*bank,.45,1.54)
+			size *= 1.16+.26*swale
 		basis = basis.scaled(Vector3(size,height,size))
 		groups[kind].append(Transform3D(basis,Vector3(x,y-0.025,z))), 3 if distant else 1)
 	return _planned(groups, area)

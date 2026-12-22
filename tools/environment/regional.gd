@@ -1,0 +1,267 @@
+extends "res://tools/maps/atmosphere.gd"
+## Reuse the atmosphere survey's instrumentation on all three deployed zones.
+## The archive supplies positions only. No historical imagery enters a render.
+const ALPINE := preload("res://tools/maps/whiteout/review.gd")
+const LAYOUTS := preload("res://tools/maps/whiteout/layouts.gd")
+const FIXED := {
+	"badlands": ["rim","highway","airstrip","juniper","terrace","bank","channel","channel_margin","window_trail","feeder","103_clapboard","porch","lounge","laundry","150_inside"],
+	"woodlands": ["valley","road","forest","understory","water","ford","creek","mill","door","office","farmhouse_clapboard","farmhouse_front","farmhouse_inside","ridge_cabin_inside","reverse"],
+	"whiteout": ["valley","ridge","approach","cable","east","ice","north","staff","freight","array","near","thermal","mess","washup","recovery"]
+}
+# Two independent draws without replacement from each of four site strata.
+const POOLS := {
+	"badlands":[["curve","narrows","orchardst","cottonwood"],["quarry","plateau","fuel","canyon"],["records_lot","mercy_drive","billetstep","towerstep"],["108_inside","151_inside","162_inside","173_inside"]],
+	"woodlands":[["verge","relay","vault"],["glade","stand","gap","slope"],["general_store_approach","chapel_approach","creek_cabin_approach"],["general_store_inside","meadow_cabin_inside","general_store_service","hardware_service"]],
+	"whiteout":[["bridge","highstation","cooling","heat"],["west","south","hydro","icebank"],["ridge_office","plant","nave","array_path"],["ward","intake","briefing","twins"]]
+}
+const EXTRA := {
+	"glade":[-2308,394,1.65,-2268,402], "stand":[-2881,-2054,1.65,-2900,-2060],
+	"gap":[-2697,818,1.65,-2683,841], "slope":[1684,-2690,1.65,1610,-2620],
+	"icebank":[424,-90,1.65,420,7,-98],"array_path":[-358,31,1.65,-347,224,2],
+	"thermal":[1,89.8,184,9,91,174]
+}
+const STATES := {"badlands":["channel","highway","lounge"], "woodlands":["forest","road","office"], "whiteout":["valley","staff","mess"]}
+const SAMPLE_SEED := 714023
+var archive := {}
+var selected := {}
+
+func _survey() -> void:
+	folder = args[0]
+	region = args[1]
+	DirAccess.make_dir_recursive_absolute(folder)
+	Profile.save_path = "user://regional_survey.json"
+	Profile.new_profile()
+	var tier := "Low" if args.has("low") else ("High" if args.has("high") else "Ultra")
+	Game.settings.merge(Graphics.PRESETS[tier],true)
+	Game.settings.merge({"show_fps":false,"psx":false,"post_fx":true,"upscaler":0,"fov":80.},true)
+	get_window().mode = Window.MODE_WINDOWED
+	get_window().borderless = true
+	get_window().size = Vector2i(1920,1080)
+	get_window().position = Vector2i(-5000,-5000)
+	Graphics.apply(get_tree())
+	ScreenFx.apply()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	await get_tree().process_frame
+	var cond := Raid.roll_conditions(13,[],region)
+	cond.merge({"population":"none","weather":"clear","time":"day"},true)
+	if region == "whiteout":
+		cond.whiteout_clear = true
+		cond.erase("climate")
+	else:
+		if region == "woodlands":
+			cond.climate = ThermalDB.neutral_climate()
+			cond.climate.merge({"id":"survey","humidity":.52},true)
+		cond.climate.merge({"start_hour":hour,"wind":2.8,"precip":"","precip_rate":0.},true)
+	var start := Time.get_ticks_msec()
+	raid.headless_test = not args.has("walk")
+	raid.staged = args.has("walk")
+	if raid.staged:
+		# Keep live weather and HUD. Suppress random event interruptions
+		# during the short repeatable player and graphics-preset check.
+		cond.world_events = false
+		if region == "whiteout":
+			# Exercise a naturally rolled falling-snow insertion. Record
+			# the actual raid number, seed and forecast in the manifest.
+			for roll in range(13,113):
+				cond = Raid.roll_conditions(roll,[],region)
+				if cond.climate.bands[0][1] == 2 and cond.time == "day":
+					break
+			cond.merge({"population":"none","whiteout_clear":true,"world_events":false},true)
+		elif region == "woodlands":
+			cond.climate.merge({"precip":"rain","precip_rate":.57,"front_start":-90.,"front_len":600.},true)
+		else:
+			cond.weather = "fog"
+	if args.has("loading"):
+		if args.has("live"):
+			cond = Raid.roll_conditions(17,[],region)
+		print("DEPLOY ",JSON.stringify(cond))
+		await _loading(cond)
+		return
+	raid.setup(cond)
+	add_child(raid)
+	while not raid.started and Time.get_ticks_msec()-start < 180000:
+		await get_tree().process_frame
+	if not raid.started:
+		get_tree().quit(2)
+		return
+	var order: Array = FIXED[region].duplicate()
+	if args.has("support"):
+		if region == "woodlands":
+			order.append("vault")
+		elif region == "badlands":
+			order.append("command")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SAMPLE_SEED
+	for pool: Array in POOLS[region]:
+		var available := pool.duplicate()
+		for i in 2:
+			var key: String = available.pop_at(rng.randi_range(0,available.size()-1))
+			selected[key] = pool
+			order.append(key)
+	var meta := {"load_ms":Time.get_ticks_msec()-start,"conditions":cond,"tier":tier,
+		"gpu":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),
+		"engine":Engine.get_version_info().string,"resolution":str(get_window().size),
+		"scale":get_viewport().scaling_3d_scale,"args":args.slice(1),"frames":rows,
+		"sample_seed":SAMPLE_SEED,"holdouts":selected}
+	print("LOAD ",meta.load_ms," ",meta.resolution," ",meta.gpu," ",selected.keys())
+	if raid.staged:
+		await _walk(meta)
+		return
+	raid.zone.get_node("DayCycle").set_process(false)
+	raid.player.set_physics_process(false)
+	raid.player.visible = false
+	raid.zone.set_physics_process(false)
+	cam = Camera3D.new()
+	add_child(cam)
+	cam.fov = Game.settings.fov
+	cam.near = raid.player.camera.near
+	cam.far = raid.player.camera.far
+	cam.current = true
+	grade = raid.zone.grade
+	grade.set_process(false)
+	air = raid.zone.atmosphere
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),true)
+	if region == "whiteout":
+		archive = LAYOUTS.views(raid.zone)
+		archive.thermal = EXTRA.thermal
+	else:
+		for part in ["original","detail_before"]:
+			var path := "res://Documentation/Environment/%s/%s_cameras.json" % [part,region]
+			var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+			for key in data:
+				var p: Vector3 = str_to_var("Vector3"+data[key][0])
+				var q: Vector3 = str_to_var("Vector3"+data[key][1])
+				archive[key] = [p.x,p.y,p.z,q.x,q.y,q.z]
+		if region == "badlands":
+			archive.merge(JSON.parse_string(FileAccess.get_file_as_string("res://Documentation/Environment/Badlands/after/cameras.json")))
+	for key: String in order:
+		if args.has("select") and not args.has(key):
+			continue
+		await _place(key)
+		for frame in 65:
+			await RenderingServer.frame_post_draw
+		await _frame(key,"clear",hour,0.)
+		if args.has("diagnostic") and key in STATES[region]:
+			grade.env.adjustment_enabled = false
+			await _frame(key,"plain",hour,0.)
+			grade.env.adjustment_enabled = true
+		if selected.has(key):
+			cam.rotate_y(PI*.5)
+			await _frame(key,"side",hour,0.)
+		if args.has("states") and key in STATES[region]:
+			await _frame(key,"gold",17.95,.18)
+			await _frame(key,"night",23.,.18)
+			if air:
+				await _frame(key,"overcast",hour,.95)
+			else:
+				raid.zone.grade.base_density = .015
+				raid.zone.snow.precipitation = .72
+				await _frame(key,"snow",hour,0.)
+				raid.zone.grade.base_density = .00132
+				raid.zone.snow.precipitation = 0.
+		var file := FileAccess.open(folder.path_join("manifest.json"),FileAccess.WRITE)
+		file.store_string(JSON.stringify(meta,"\t"))
+		file.close()
+	raid.abandon()
+	get_tree().quit()
+
+func _place(key: String) -> void:
+	if archive.has(key):
+		var v: Array = archive[key]
+		cam.position = Vector3(v[0],v[1],v[2])
+		cam.look_at(Vector3(v[3],v[4],v[5]))
+	elif region == "badlands":
+		await _bend(key)
+	elif region == "woodlands" and not EXTRA.has(key):
+		_cove(key)
+	else:
+		var v: Array = EXTRA.get(key,ALPINE.VIEWS.get(key))
+		var terrain = raid.zone.terrain
+		cam.position = Vector3(v[0],terrain.height_at(v[0],v[1])+v[2],v[1])
+		if region == "whiteout":
+			cam.look_at(Vector3(v[3],v[4],v[5]))
+		else:
+			cam.look_at(Vector3(v[3],terrain.height_at(v[3],v[4])+1.15,v[4]))
+	match region:
+		"badlands": raid.zone.land.focus(cam.position)
+		"woodlands": raid.zone.terrain._show_ground(Vector2(cam.position.x,cam.position.z),DemTerrain.SPLIT)
+		"whiteout": raid.zone.stream_at(cam.position,true)
+
+
+# Real raid input on an out-and-back route from the rolled insertion.
+# Check the actual loading overlay and the first frames the player sees.
+func _loading(cond: Dictionary) -> void:
+	raid.free()
+	var main := preload("res://scripts/core/main.gd").new()
+	add_child(main)
+	await get_tree().process_frame
+	main.show_screen("raid",{"conditions":cond})
+	raid = main.current
+	var start := Time.get_ticks_msec()
+	await RenderingServer.frame_post_draw
+	var ok := get_viewport().get_texture().get_image().save_jpg(folder.path_join("loading.jpg"),.94)==OK
+	while main.loading and Time.get_ticks_msec()-start < 180000:
+		await RenderingServer.frame_post_draw
+	if main.loading or not raid.started:
+		get_tree().quit(2)
+		return
+	for tick in 12:
+		if tick>0:
+			await RenderingServer.frame_post_draw
+		var eye := get_viewport().get_camera_3d()
+		print("REVEAL ",region," ",tick," ",eye.global_position," feet ",raid.player.global_position," grounded ",raid.player.is_on_floor())
+		var path := folder.path_join("visible_%02d.jpg" % tick)
+		if get_viewport().get_texture().get_image().save_jpg(path,.94)!=OK:
+			ok = false
+	get_tree().quit(0 if ok else 5)
+
+# Save the HUD, bodies, world-state clock and collision readout at one-second intervals.
+func _walk(meta: Dictionary) -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var player := raid.player
+	player.intent_override = DPMIntent.new()
+	var start := player.global_position
+	var yaw := player._yaw
+	var passed := true
+	for tick in 841:
+		await get_tree().physics_frame
+		if raid.finished:
+			passed = false
+			break
+		if tick == 60 or tick == 420:
+			player.intent_override.move = Vector2.UP
+		if tick == 360 or tick == 720:
+			player.intent_override.move = Vector2.ZERO
+		if tick>=360 and tick<420:
+			player._yaw = yaw + PI*smoothstep(360.,419.,tick)
+		if tick == 720 or tick == 780:
+			Game.settings.merge(Graphics.PRESETS.Low if tick == 720 else Graphics.PRESETS.High,true)
+			Graphics.apply(get_tree())
+			Game.settings_changed.emit()
+		if tick%60 != 0:
+			continue
+		await RenderingServer.frame_post_draw
+		var eye := get_viewport().get_camera_3d()
+		var state := raid.thermal.state
+		var id := "step_%02d" % (tick/60)
+		var path := folder.path_join(id+".jpg")
+		rows[id] = {"eye":str(eye.global_position),"basis":str(eye.global_basis),"fov":eye.fov,
+			"foot":str(player.global_position),"from_start":player.global_position.distance_to(start),
+			"grounded":player.is_on_floor(),"hour":state.hour,"snow":state.snow,"cloud":state.cloud,
+			"wind":state.wind,"rain":state.rain,"simulation_s":raid.thermal.sim_time,
+			"scale":get_viewport().scaling_3d_scale,"haze":raid.zone.grade.env.volumetric_fog_enabled,
+			"ambient_track":raid._current_ambience_track}
+		print(id," ",rows[id])
+		if get_viewport().get_texture().get_image().save_jpg(path,.94)!=OK:
+			passed = false
+	var file := FileAccess.open(folder.path_join("manifest.json"),FileAccess.WRITE)
+	file.store_string(JSON.stringify(meta,"\t"))
+	file.close()
+	if not raid.finished:
+		raid.abandon()
+	raid.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	print("EXIT ",region," clear ",Game.raid==null)
+	get_tree().quit(0 if passed and Game.raid==null else 5)

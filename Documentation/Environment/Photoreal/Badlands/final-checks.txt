@@ -1,0 +1,69 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+DEPLOY ellis_basin seed 145389254 ms 630
+DIVIDER block_150 opened false above 0 below 28 changed 28 mirrored 154
+WALK block_150 points 9 distance 32.6
+OPEN block_150 shelf_metal
+OPEN block_150 fridge
+TRANSFER block_150 Fridge drink_water
+OPEN block_150 checkout
+TRANSFER block_150 Till cabinet drink_water
+OPEN block_150 bookshelf
+DIVIDER block_180 opened false above 0 below 28 changed 28 mirrored 154
+WALK block_180 points 9 distance 33.6
+OPEN block_180 shelf_metal
+OPEN block_180 kitchen_counter
+DIVIDER block_180 opened true above 0 below 28 changed 28 mirrored 154
+SEARCH Till cabinet third person true spatial true eye distance 1.28164851665497
+OPEN block_180 bookshelf
+DIVIDER block_181 opened false above 0 below 28 changed 28 mirrored 154
+WALK block_181 points 9 distance 35.2
+OPEN block_181 shelf_metal
+OPEN block_181 fridge
+OPEN block_181 checkout
+OPEN block_181 bookshelf
+PICKUP drink_water total 4
+DIVIDER block_214 opened false above 0 below 28 changed 28 mirrored 154
+WALK block_214 points 9 distance 32.9
+OPEN block_214 shelf_metal
+OPEN block_214 fridge
+TRANSFER block_214 Fridge food_ration
+OPEN block_214 checkout
+TRANSFER block_214 Till cabinet food_canned
+OPEN block_214 bookshelf
+PICKUP drink_water total 6
+DIVIDER block_229 opened false above 0 below 28 changed 28 mirrored 154
+WALK block_229 points 9 distance 35.2
+OPEN block_229 shelf_metal
+OPEN block_229 fridge
+OPEN block_229 checkout
+OPEN block_229 bookshelf
+PICKUP food_ration total 4
+DIVIDER block_268 opened false above 0 below 28 changed 28 mirrored 154
+WALK block_268 points 9 distance 33.6
+OPEN block_268 shelf_metal
+OPEN block_268 kitchen_counter
+DIVIDER block_268 opened true above 0 below 28 changed 28 mirrored 154
+OPEN block_268 checkout
+OPEN block_268 bookshelf
+PICKUP food_ration total 5
+VISITED 6 restaurants, checked 22 service bays
+ENTERED 58 other shops and adobe homes from yard
+DEPART Ellis Command Court { "drink_water": 6, "food_ration": 5, "food_canned": 2 }
+RESULT 201 checks, 0 failures
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

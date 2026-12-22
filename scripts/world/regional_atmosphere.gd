@@ -3,13 +3,13 @@ extends RefCounted
 ## Colours are sRGB. Density is per metre. DayCycle supplies the solar arc.
 const COVE := {
 	"zenith":Color("7794a8"), "horizon":Color("a1b1b8"), "haze":.00073,
-	"sun":Color("fff6e8"), "key":3.28, "fill":.89, "exposure":1.31,
+	"sun":Color("fff6e8"), "key":3.24, "fill":1.03, "exposure":1.31,
 	"saturation":.946, "night_key":.64, "night_fill":.95,
 	"deck":.78, "mist":.00155, "indoor":.43,
 }
 const BEND := {
 	"zenith":Color("506e87"), "horizon":Color("a6afb3"), "haze":.000133,
-	"sun":Color("fff0d8"), "key":1.55, "fill":.405, "exposure":1.04,
+	"sun":Color("fff0d8"), "key":1.55, "fill":.46, "exposure":1.04,
 	"saturation":.94, "night_key":.195, "night_fill":.167,
 	"deck":.63, "mist":.00085, "indoor":.55,
 }

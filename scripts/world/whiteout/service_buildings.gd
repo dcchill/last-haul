@@ -28,6 +28,8 @@ func build() -> void:
 		"F07":
 			for x in [-w+.46,w-.46]:
 				footing(WOOD,x,d+2.91,.26,.29,4.49)
+	if code in ["C04","F06"]:
+		_returns()
 	if code!="C04":
 		footing(BASE,-w-.36,2.04,.782,2.35,.71)
 		k.solid(Vector3(-w-.338,1.49,2.04),Vector3(.66,1.58,2.31),Vector3.ZERO,"metal")
@@ -130,10 +132,13 @@ func _monitor(split: float,low: float,high: float,side: int,finish: String) -> v
 
 func _sign(width: float,depth: float,top: float) -> void:
 	var title := str(k.host.get_parent().terrain.plan.sites[code].name).to_upper()
-	var at := Vector3(0,top-.288,d+depth)
-	box(DARK,0,at.y,at.z,width,.555,.136,.018)
-	box(FIRE,-width*.5+1,at.y,at.z+.074,.056,.47,.021)
-	label(code,-width*.5+.57,at.y,at.z+.086,.263,64)
+	var small := code in ["C04","F06"]
+	if small:
+		width = 3.46
+	var at := Vector3(0,top-(.208 if small else .288),d+depth)
+	box(DARK,0,at.y,at.z,width,.395 if small else .555,.136,.018)
+	box(FIRE,-width*.5+1,at.y,at.z+.074,.056,.303 if small else .47,.021)
+	label(code,-width*.5+.57,at.y,at.z+.086,.212 if small else .263,64)
 	label(title,.51,at.y,at.z+.086,minf(.311,(width-1.34)*1.51/title.length()),72)
 	for s in [-1,1]:
 		bulkhead(Vector3(s*(width*.5-.18),top+.13,at.z),code=="C04")
@@ -185,10 +190,14 @@ func _wash_house() -> void:
 		m.tube(ZINC,Vector3(x,1.83,.51),Vector3(x,1.83,.94),.251)
 		line(m,"metal_grey",[Vector3(x,1.83,.83),Vector3(x,1.83,1.12),Vector3(x,4.34,1.12),Vector3(x,4.34,.06)],.207)
 		flange(t,n,Vector3(x,2.21,1.12),Vector3.UP,.211,8)
+		m.tube(DARK,Vector3(x,4.34,.093),Vector3(x,4.34,.291),.342,.224,24)
+		for y: float in [2.58,3.48]:
+			t.tube(DARK,Vector3(x,y,.371),Vector3(x,y,.981),.039,-1,12)
+			t.cyl(ZINC,Vector3(x,y,1.12),.224,.094,24)
 	restore()
 	# Separate receiving at the back and collection under the front return.
 	cap(-3.3,3.83,-d-1.61,12.16,3.56,SKIN,.36)
-	cap(3.11,3.62,d+1.53,12.68,3.41,SKIN,.34)
+	cap(3.11,3.62,d+1.53,12.68,3.41,SKIN,.34,true)
 	for x in [-w+.31,-2.66,2.66]:
 		_column(x,-d-3.02,3.47,1 if x<0 else -1)
 	for x in [-2.61,w-.32]:
@@ -278,6 +287,10 @@ func _decon() -> void:
 		_flue(x,2.49,8.87,1.67,.496)
 		line(m,ZINC,[Vector3(x,6.92,-5.18),Vector3(x,6.92,-8.41),Vector3(x,2.32,-8.41),Vector3(x,2.32,-7.5)],.382)
 		flange(t,n,Vector3(x,5.32,-8.41),Vector3.UP,.38)
+		m.tube(DARK,Vector3(x,4.02,-8.41),Vector3(x,4.33,-8.41),.653,.433,28)
+		t.cyl(ZINC,Vector3(x,4.342,-8.41),.448,.058,28)
+		t.cyl(ZINC,Vector3(x,3.53,-8.41),.471,.082,28)
+		flange(t,n,Vector3(x,2.32,-7.946),Vector3.BACK,.38,8)
 		box(DARK,x,1.87,-7.71,1.91,1.83,.417,.029)
 	for s in [-1,1]:
 		turn(Vector3(s*w,0,0),s*90)
@@ -295,7 +308,7 @@ func _decon() -> void:
 	# The rear trolley route passes under the duct bends. Keep it separate
 	# from the original 2 m gate and the rear entrance sign.
 	box(DARK,0,3.46,-d-3.59,w*2,.24,.24)
-	cap(3.77,3.49,d+2.11,13.16,4.46,ENAMEL,.44)
+	cap(3.77,3.49,d+2.11,13.16,4.46,ENAMEL,.44,true)
 	for x in [-2.43,2.17,5.61,9.89]:
 		m.tube(ZINC,Vector3(x,4.21,d+.12),Vector3(x,3.37,d+4.09),.064)
 		box(SKIN,x,3.012,d+2.11,.142,.189,4.36)
@@ -307,3 +320,169 @@ func _decon() -> void:
 		t.cyl(ZINC,p+Vector3.UP*1.67,.816,.086,20)
 		line(m,ZINC,[p+Vector3.UP*.71,p+Vector3.UP*.71+Vector3.FORWARD*1.87,Vector3(x,5.86,-.81)],.162)
 	rail(5.41,4.51,d-.38,8.06,FIRE)
+
+# Opposing wind returns shelter the clean handoff and the soiled intake.
+# Only the end bay is enclosed. Neither side crosses the gate or reader.
+func _returns() -> void:
+	for side: int in [-1,1]:
+		var front := side>0
+		var reach := (3.97 if front else 3.6) if code=="C04" else (2.97 if front else 3.02)
+		var rise := (3.05 if front else 3.56) if code=="C04" else (3.28 if front else 3.47)
+		var x := w-(.32 if code=="C04" or front else .31)
+		if code=="C04" and front:
+			footing(ENAMEL,x,d+reach,.22,.25,rise)
+		var span := reach-.56
+		var center := Vector3(side*x,0,side*(d+.43+span*.5))
+		var cart := Vector3(-x+.82,0,-d-1.83)
+		if not front:
+			k.solid(cart+Vector3.UP*.85,Vector3(1.12,1.73,.846),Vector3.ZERO,"metal")
+		k.solid(center+Vector3.UP*(rise-.28)*.5,Vector3(.177,rise+.28,span),Vector3.ZERO,"metal")
+		if not k.visual:
+			continue
+		# +Z faces in, +X runs away from the facade on either elevation.
+		turn(center,-90*side)
+		_screen(span,rise,front)
+		restore()
+		if front:
+			# Bridge the external drip edge back to the sloping roof line.
+			box(DARK,x,rise-.087,d+reach*.5,.182,.171,reach)
+		if not front:
+			# Clear the dirty-air risers at C04 and leave the wash-house
+			# window, trim and service phone untouched.
+			turn(cart,180)
+			_tender()
+			restore()
+	if k.visual:
+		_bump_rails()
+
+func _screen(span: float,rise: float,front: bool) -> void:
+	var edge := span*.5
+	var metal := ENAMEL if code=="C04" else SKIN
+	# The louvred head spills the pressure above a solid upstand. Bolt
+	# the retaining toes through the split cap into a continuous kerb.
+	box(BASE,0,.023,0,span,.68,.231,.022)
+	box(metal,0,1.138,0,span,1.59,.117,.014)
+	for x: float in [-edge+.045,edge-.045]:
+		box(DARK,x,(rise+.32)*.5,0,.098,rise-.32,.156,.008)
+		t.box(ZINC,Vector3(x,.376,0),Vector3(.185,.034,.224),.004)
+		for y: float in [.454,1.81,rise-.24]:
+			n.cyl(ZINC,Vector3(x,y,.083),.024,.027,6,Vector3.BACK)
+	for j in ceili(span/.24):
+		var x := span*((j+.5)/ceili(span/.24)-.5)
+		t.box(metal,Vector3(x,1.15,-.07),Vector3(.036,1.525,.037),.006)
+	for y: float in [.41,1.94,rise-.08]:
+		box(DARK,0,y,0,span,.087,.181,.008)
+		t.box(ZINC,Vector3(0,y+.043,-.018),Vector3(span,.017,.237))
+	for i in 5:
+		var y := lerpf(2.01,rise-.157,(i+.5)*.2)
+		m.box(metal,Vector3(0,y,0),Vector3(span-.15,.037,.213),.007,Vector3(-34,0,0))
+	box(ICE,0,1.996,-.119,span,.043,.085,.016)
+	# Leave a bank on the outer side only, tapered at the windward end.
+	var previous := []
+	for j in 17:
+		var u := j/16.
+		var x := (u-.5)*span
+		var height := .32+.092*sin(u*PI)+.058*cos(u*14+span)-.16*u
+		var row := []
+		for i in 5:
+			var v := i*.25
+			var p := Vector3(x,(1.-v*v)*height-.035,-.096-v*(height+.176))
+			if j in [0,16] or i==4:
+				p.y = -.39
+			if i>0 and j>0:
+				m.quad(ICE,previous[i-1],previous[i],p,row[i-1],Vector3.UP)
+			row.append(p)
+		previous = row
+	if front:
+		t.box(ZINC,Vector3(0,1.204,.083),Vector3(span-.29,.135,.055),.009)
+		_scoop(-.48,FIRE)
+		_scoop(.29,SKIN if code=="C04" else ENAMEL)
+		for x in [-.91,.76,.96]:
+			n.tube(DARK,Vector3(x,1.203,.099),Vector3(x,1.203,.202),.016,-1,10)
+			n.cyl(ZINC,Vector3(x,1.226,.202),.016,.068,10)
+	else:
+		t.tube(ZINC,Vector3(-edge+.061,.44,.12),Vector3(edge-.061,1.879,.12),.036,-1,10)
+
+# Stamped scoop with folded cheeks, a wear strip and a hollow D grip.
+func _scoop(x: float,paint: String) -> void:
+	t.push_at(Vector3(x,.096,.167))
+	var point := func(u: float,v: float) -> Vector3:
+		return Vector3(u*(.249+.038*v),.415*(1.-v),.035+.136*v*v+.047*pow(absf(u),10))
+	for j in 7:
+		var v := j/7.
+		var next := (j+1)/7.
+		for i in 8:
+			var u := i*.25-1.
+			var a: Vector3 = point.call(u,v)
+			var b: Vector3 = point.call(u+.25,v)
+			var c: Vector3 = point.call(u+.25,next)
+			var e: Vector3 = point.call(u,next)
+			for sign_z in [-1,1]:
+				t.quad(paint,a,b,c,e,Vector3.BACK*sign_z)
+			if j==6:
+				t.tube(ZINC,e,c,.014,-1,8,false)
+			if i in [1,3,5,7] and j<6:
+				t.tube(paint,a,e,.012,-1,8,false)
+	t.tube(DARK,Vector3(0,.252,.085),Vector3(0,.513,0),.045,.025,16)
+	t.cyl(ZINC,Vector3(0,.82,0),.021,.716,16)
+	t.cyl("rubber",Vector3(0,.978,0),.024,.167,16)
+	t.box(DARK,Vector3(0,1.108,0),Vector3(.091,.069,.089),.013)
+	for side in [-1,1]:
+		t.tube(paint,Vector3(0,1.169,0),Vector3(.091*side,1.312,0),.019,-1,12)
+	t.cyl("rubber",Vector3(0,1.312,0),.024,.201,16,Vector3.RIGHT)
+	t.pop()
+
+# Staged transfer stock stays on a braked roll cage, off the main lane.
+func _tender() -> void:
+	for x: float in [-.473,.473]:
+		for z: float in [-.343,.343]:
+			var wheel := Vector3(x,-.016,z)
+			t.cyl("rubber",wheel,.108,.061,20,Vector3.RIGHT)
+			t.cyl(ZINC,wheel,.058,.077,14,Vector3.RIGHT)
+			for s in [-1,1]:
+				t.box(DARK,wheel+Vector3(.044*s,.061,0),Vector3(.014,.139,.093),.006)
+			t.cyl(ZINC,wheel+Vector3.UP*.124,.069,.043,12)
+			m.cyl(ZINC,Vector3(x,.933,z),.026,1.53,12)
+		for y: float in [.41,.894,1.68]:
+			t.cyl(ZINC,Vector3(x,y,0),.021,.702,10,Vector3.BACK)
+		for j in 6:
+			t.cyl(ZINC,Vector3(x,1.045,(j-2.5)*.096),.008,1.27,8)
+	box(DARK,0,.145,0,1.12,.087,.844,.017)
+	for i in 6:
+		t.box(ZINC,Vector3(0,.195,(i-2.5)*.126),Vector3(1.06,.022,.117),.004)
+	for y: float in [.41,1.05,1.68]:
+		t.cyl(ZINC,Vector3(0,y,-.343),.022,.96,10,Vector3.RIGHT)
+	# Returned rolls have different loads but use the same tie points.
+	var rows := 2 if code=="F06" else 1
+	for row in rows:
+		for j in 3:
+			var p := Vector3((j-1)*.298,.354+row*.297,.01*row)
+			m.cyl("pbr_fabric_tan" if j==1 else "pbr_fabric_blue",p,.145,.624,24,Vector3.BACK)
+			t.cyl(DARK,p+Vector3.BACK*.313,.041,.016,16,Vector3.BACK)
+			for z: float in [-.218,.209]:
+				t.cyl("rubber",p+Vector3.BACK*z,.15,.038,24,Vector3.BACK)
+	# Put the second restraint on the outside of the first at the crossing.
+	for x in [-.46,.46]:
+		var face := .368 if x<0 else .4
+		for point in [Vector3(x,.226,.367),Vector3(-x,1.046,.367)]:
+			t.box(ZINC,point,Vector3(.072,.076,.084),.008)
+		t.tube(FIRE,Vector3(x,.226,face),Vector3(-x,1.046,face),.016,-1,8)
+
+func _bump_rails() -> void:
+	# Follow only solid faces of the central corridor. Stop at every jamb.
+	for wall in k.host.decks[0].walls:
+		if wall[0]!=1 or absf(absf(wall[1])-1.4)>.01:
+			continue
+		var offset: float = wall[1]-signf(wall[1])*.11
+		var cursor: float = wall[2]
+		var cuts: Array = wall[5].duplicate()
+		cuts.append([wall[3],0.])
+		for cut in cuts:
+			var end: float = cut[0]-cut[1]*.5
+			var span := end-cursor-.36
+			if span>.23:
+				var at := Vector3(offset,.864,(end+cursor)*.5)
+				t.box(ZINC,at,Vector3(.043,.192,span),.009)
+				t.box(SKIN,at-Vector3.RIGHT*signf(offset)*.028,Vector3(.038,.133,span-.038),.012)
+				t.box(DARK,Vector3(offset,.166,at.z),Vector3(.042,.327,span),.008)
+			cursor = cut[0]+cut[1]*.5

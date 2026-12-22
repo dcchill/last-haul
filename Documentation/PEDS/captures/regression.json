@@ -22,33 +22,36 @@
       "view": "approach",
       "tier": "low",
       "delta": {
-        "cpu": -0.101,
-        "gpu": 1.246,
-        "draws": 10.0,
-        "video_mb": 6.117,
+        "cpu": -0.009,
+        "gpu": 0.27,
+        "draws": 18.0,
+        "video_mb": 6.081,
         "texture_mb": 5.833
       },
-      "baseline_ms": 3.84086,
-      "frame_ms": 2.94579333333333,
+      "baseline_ms": 2.36902,
+      "frame_ms": 2.28416666666667,
       "over": [
+        "draws",
         "texture_mb"
       ],
-      "missed_60fps": 0
+      "missed_60fps": 2
     },
     {
       "map": "woodlands",
       "view": "approach",
       "tier": "high",
       "delta": {
-        "cpu": -0.145,
-        "gpu": 1.275,
-        "draws": 21.0,
-        "video_mb": 7.049,
+        "cpu": -0.087,
+        "gpu": 0.032,
+        "draws": 31.0,
+        "video_mb": 7.013,
         "texture_mb": 5.833
       },
-      "baseline_ms": 3.84086,
-      "frame_ms": 2.92685333333333,
-      "over": [],
+      "baseline_ms": 2.36902,
+      "frame_ms": 1.85028666666667,
+      "over": [
+        "draws"
+      ],
       "missed_60fps": 0
     },
     {
@@ -56,14 +59,14 @@
       "view": "near",
       "tier": "low",
       "delta": {
-        "cpu": -0.165,
-        "gpu": 0.274,
+        "cpu": 0.038,
+        "gpu": 0.182,
         "draws": 0.0,
-        "video_mb": 5.834,
+        "video_mb": 5.947,
         "texture_mb": 5.833
       },
-      "baseline_ms": 3.16204,
-      "frame_ms": 3.08892,
+      "baseline_ms": 1.69901333333333,
+      "frame_ms": 1.83256,
       "over": [
         "texture_mb"
       ],
@@ -74,14 +77,14 @@
       "view": "near",
       "tier": "high",
       "delta": {
-        "cpu": -0.157,
-        "gpu": 0.679,
-        "draws": 7.0,
-        "video_mb": 6.766,
+        "cpu": 0.038,
+        "gpu": 0.289,
+        "draws": 8.0,
+        "video_mb": 6.879,
         "texture_mb": 5.833
       },
-      "baseline_ms": 3.16204,
-      "frame_ms": 3.33635333333333,
+      "baseline_ms": 1.69901333333333,
+      "frame_ms": 1.83052,
       "over": [],
       "missed_60fps": 0
     },
@@ -90,14 +93,14 @@
       "view": "interior",
       "tier": "low",
       "delta": {
-        "cpu": -0.01,
-        "gpu": 0.098,
+        "cpu": -0.091,
+        "gpu": 0.071,
         "draws": 0.0,
         "video_mb": 5.834,
         "texture_mb": 5.833
       },
-      "baseline_ms": 2.98073333333333,
-      "frame_ms": 3.06188666666667,
+      "baseline_ms": 1.95257333333333,
+      "frame_ms": 1.7305,
       "over": [
         "texture_mb"
       ],
@@ -108,14 +111,14 @@
       "view": "interior",
       "tier": "high",
       "delta": {
-        "cpu": 0.101,
-        "gpu": 0.377,
+        "cpu": 0.238,
+        "gpu": 0.656,
         "draws": 1.0,
         "video_mb": 6.766,
         "texture_mb": 5.833
       },
-      "baseline_ms": 2.98073333333333,
-      "frame_ms": 3.33806,
+      "baseline_ms": 1.95257333333333,
+      "frame_ms": 2.90358666666667,
       "over": [],
       "missed_60fps": 0
     },
@@ -325,7 +328,15 @@
       "woodlands",
       "low_approach",
       [
+        "draws",
         "texture_mb"
+      ]
+    ],
+    [
+      "woodlands",
+      "high_approach",
+      [
+        "draws"
       ]
     ],
     [

@@ -1,0 +1,18 @@
+Using 3351 missing Phase 2 files from 0cb14b49406924258f1ffa4bea42949f06176552. Live files take precedence.
+Phase 2 coverage {'excluded': 108, 'reconstructed': 94, 'revised': 234, 'retained': 92}
+Traceback (most recent call last):
+  File "/home/dcchill/Documents/GitHub/last-haul/tools/architecture/verify.py", line 511, in <module>
+    main()
+    ~~~~^^
+  File "/home/dcchill/Documents/GitHub/last-haul/tools/architecture/verify.py", line 479, in main
+    verify(args)
+    ~~~~~~^^^^^^
+  File "/home/dcchill/Documents/GitHub/last-haul/tools/architecture/verify.py", line 488, in verify
+    evidence()
+    ~~~~~~~~^^
+  File "/home/dcchill/Documents/GitHub/last-haul/tools/architecture/verify.py", line 465, in evidence
+    require((replay/"Bunker.md").is_file(),"Missing field case placement notes")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dcchill/Documents/GitHub/last-haul/tools/architecture/verify.py", line 36, in require
+    raise ValueError(message)
+ValueError: Missing field case placement notes

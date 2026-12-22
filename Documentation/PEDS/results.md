@@ -8,7 +8,7 @@ Keep **Building weathering** off by default. Three opt-in pilots use existing ra
 
 ## Method
 
-The [capture runner](../../tools/peds/review.gd) loaded real maps with a separate review save, raid number 1, population disabled, clear daytime conditions and 10:00 lighting. It used Godot 4.7.2 Forward+ on Intel Iris Xe graphics and an i7-13700H. High graphics, 1920 × 1080 at 1.0 scale, no upscaling, grain or dither, uncapped, VSync disabled. The camera has a 63° field of view. For each camera it discarded 90 frames and measured 150. Views follow the same building-local transforms in each pass. The room, shelter and weather conditions are fixed for comparison.
+The [capture runner](../../tools/peds/review.gd) loaded real maps with a separate review save, raid number 1, population disabled, clear daytime conditions and 10:00 lighting. Godot 4.7.2 Forward+ ran the new Meadow Cabin capture on NVIDIA GeForce RTX 4090 and Intel(R) Core(TM) i7-14700K. Other table rows retain the original Intel Iris Xe and i7-13700H review. Individual JSON files identify hardware for later recaptures. Compare tiers within one pilot only. High graphics, 1920 × 1080 at 1.0 scale, no upscaling, grain or dither, uncapped, VSync disabled. The camera has a 63° field of view. For each camera it discarded 90 frames and measured 150. Views follow the same building-local transforms in each pass. The room, shelter and weather conditions are fixed for comparison.
 
 Each timing log contains mean, p95, p99, worst frame, count over 16.67 ms, CPU and GPU render time, draw calls, submitted primitives, video memory, texture memory and camera transforms. Frame times measure intervals between completed viewport draws. CPU and GPU times are the Godot viewport rendering counters. Memory and draw statistics are engine-wide samples at the end of each view. Memory deltas include residency and render targets. After a driver counter overflow, the Terminal run was repeated with timestamp validation. All six Terminal comparisons recorded 150 valid GPU readings each. Wall timing includes all frames. The cumulative order is original, Low, High with rollback between passes. The CPU number excludes simulation work. Other local work occurred during profiling, so these samples are screening data. Small negative deltas are noise.
 
@@ -16,9 +16,9 @@ Each timing log contains mean, p95, p99, worst frame, count over 16.67 ms, CPU a
 
 | Site and timing log | View | Original | Low | High |
 |---|---|---:|---:|---:|
-| [Meadow Cabin](captures/woodlands/timing.json) | approach | 27.87 / 26.04 | 30.15 / 29.41 | 32.72 / 31.47 |
-| [Meadow Cabin](captures/woodlands/timing.json) | near | 28.34 / 27.03 | 37.06 / 36.12 | 44.36 / 43.51 |
-| [Meadow Cabin](captures/woodlands/timing.json) | interior | 26.41 / 24.83 | 35.24 / 34.04 | 39.90 / 38.75 |
+| [Meadow Cabin](captures/woodlands/timing.json) | approach | 2.37 / 1.12 | 2.28 / 1.39 | 1.85 / 1.15 |
+| [Meadow Cabin](captures/woodlands/timing.json) | near | 1.70 / 1.23 | 1.83 / 1.41 | 1.83 / 1.52 |
+| [Meadow Cabin](captures/woodlands/timing.json) | interior | 1.95 / 1.34 | 1.73 / 1.41 | 2.90 / 2.00 |
 | [Family Cabin](captures/everglades/timing.json) | approach | 57.01 / 54.44 | 51.93 / 50.83 | 53.59 / 52.40 |
 | [Family Cabin](captures/everglades/timing.json) | near | 47.12 / 45.95 | 52.40 / 51.17 | 54.13 / 53.33 |
 | [B04](captures/whiteout/timing.json) | approach | 20.52 / 19.71 | 20.04 / 19.17 | 20.47 / 19.55 |
@@ -33,11 +33,11 @@ Each timing log contains mean, p95, p99, worst frame, count over 16.67 ms, CPU a
 | Low | 0.50 | 2.0 | 12 | 12 | 5 |
 | High | 0.75 | 3.0 | 24 | 20 | 8 |
 
-The GPU threshold uses the larger of the tabulated limit and 10% of existing GPU time. These are local engineering guardrails for one pilot per zone, separate from the [project targets](../ArtDirection/PERFORMANCE_STANDARDS.md). The strict check flagged 11 of 18 view/tier combinations. The largest GPU increase was 16.48 ms in the close view of Meadow Cabin on High. The development GPU already exceeds 16.67 ms without PEDS on these routes. No result certifies 60 FPS on the target GPUs. Repeat on idle target-class hardware with live population, HUD, combat, moving cameras across sectors, multiple detailed buildings and a longer raid before expanding deployment.
+The GPU threshold uses the larger of the tabulated limit and 10% of existing GPU time. These are local engineering guardrails for one pilot per zone, separate from the [project targets](../ArtDirection/PERFORMANCE_STANDARDS.md). The strict check flagged 6 of 18 view and tier combinations. The revised Meadow Cabin exceeded an incremental limit in 4 of its six combinations. Other table rows retain their historical hardware and conditions. Consult the linked regression data for the latest incremental costs. No result certifies 60 FPS on the target GPUs. Repeat on idle target-class hardware with live population, HUD, combat, moving cameras across sectors, multiple detailed buildings and a longer raid before expanding deployment.
 
 ## Visual and gameplay checks
 
-* Meadow Cabin keeps the doorway, table, fireplace, bed and notice board legible. Wear concentrates below the sill and along sunlit painted boards. The shadowed interior changes less. The cabin is the strongest case for further shader cost reduction.
+* Meadow Cabin now has a wash station, a window over the counter and a covered wood rack. Check the new [walk and holdout](../Environment/Photoreal/Woodlands/README.md) beside the weathering comparisons. The new publication only changes this cabin.
 * Family Cabin retains the existing wooden door, screened windows, interior equipment and exterior props. The additional humidity and finish wear are subtle over the existing weathered library.
 * B04 retains the room lights, lettering, warning stripes and cracked glass. Three eligible solid sections received actual corner cuts. Frost and concrete breakup show at the entrance. The existing authored crack in the glass comes from the source model.
 * Warehouse A shows dry hairline fractures, muted paint and abrasion at the lower trim. Thirteen solid sections received corner variants. This is a material study on an existing warehouse with Terminal lighting and terrain. It cannot verify an airbase layout. The [test manifest](captures/terminal/manifest.json) records the selected profile.
@@ -54,6 +54,8 @@ Both quality levels loaded materials with no stale-host warnings. Before and aft
 | Warehouse A | 9188 | 102 | 3 | 0 |
 
 ## Engineering checks
+
+The Meadow revision regenerated [its published bundle](../../addons/peds/published/woodlands.res.json) with the previous recipe and seed. [The current fixture run](../Environment/Photoreal/Woodlands/checks/peds_verify.txt) passed 1,224 checks. The off, Low and High comparison uses the published file directly. The records below describe the original engineering review.
 
 [Machine-readable checks](checks.json) · [Captured and published hashes](captures/equivalence.json)
 

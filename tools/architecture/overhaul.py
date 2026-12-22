@@ -8,6 +8,15 @@ FACES = ["earth render", "lap", "board and batten", "brick", "block", "enamel", 
 
 
 def extend_coverage(rows, structures):
+    district = BASE / "Photoreal"
+    rollout = {}
+    with (district / "rollout.csv").open(encoding="utf8", newline="") as file:
+        for item in csv.DictReader(file):
+            key = item["map"], item["instance"]
+            proof = district / item["proof"]
+            if key in rollout or not proof.is_file() or not item["work"].strip():
+                raise ValueError(f"Duplicate property or missing rollout evidence for {key}")
+            rollout[key] = item
     fixtures = {}
     with (BASE / "Interiors/iterations.csv").open(encoding="utf8", newline="") as file:
         for item in csv.DictReader(file):
@@ -60,13 +69,22 @@ def extend_coverage(rows, structures):
             raise ValueError(f"Missing evidence for {instance} at {proof}")
         if (zone, instance) in lighting:
             key = lighting.pop((zone, instance))
-            for stage in ("before", "after"):
-                frame = f"Atmosphere/{stage}/{zone}/{key}_clear.jpg"
+            # The old Atmosphere archive was never distributed with this checkout.
+            # Require two new renders per station, including the supplementary views.
+            stages = ("before_support", "support") if key in ("command", "vault") else ("before", "after")
+            for stage in stages:
+                frame = f"Photoreal/{stage}/{zone}/{key}_clear.jpg"
                 if not (BASE / frame).is_file():
                     raise ValueError(f"Missing light comparison {frame}")
             work += " + regional daylight"
             review += f". Matched light in ../Environment/{frame}"
+        if (zone, instance) in rollout:
+            item = rollout.pop((zone, instance))
+            work += " + " + item["work"]
+            review += f". Current view in ../Environment/Photoreal/{item['proof']}. Full acceptance open"
         row.extend([work, "../Environment/" + proof, review])
+    if rollout:
+        raise ValueError(f"Unknown deployment entries {list(rollout)}")
     if lighting:
         raise ValueError(f"Unmatched lighting survey {list(lighting)}")
     if fixtures or any(inventory.values()):

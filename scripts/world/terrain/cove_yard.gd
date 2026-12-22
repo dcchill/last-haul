@@ -12,66 +12,6 @@ func place(ground: DemTerrain, label: String, p: Vector2, half: Vector2, turns: 
 	w = half.x
 	d = half.y
 
-## Tube axis follows the endpoints. A few cylinder profiles feed the per-finish
-## SurfaceTools, including tapered ducting, ferrules, bolts and dressed log ends.
-var cylinders := {}
-
-func tube(key: String,a: Vector3,b: Vector3,r: float,tip := -1.0,sides := 12) -> void:
-	if sides == 12 or sides>12 and r>0.25:
-		sides = maxi(sides,clampi(ceili(14.0+sqrt(r)*24),16,56))
-	var ratio := tip/r if tip >= 0 else 1.0
-	var profile := Vector2(sides,ratio)
-	if not cylinders.has(profile):
-		var cylinder := CylinderMesh.new()
-		cylinder.radial_segments = sides
-		cylinder.rings = 0
-		cylinder.top_radius = ratio
-		cylinder.bottom_radius = 1
-		cylinder.height = 1
-		cylinders[profile] = cylinder
-	emit(key,cylinders[profile],(a+b)*0.5,Vector3(r,a.distance_to(b),r),Basis(Quaternion(Vector3.UP,(b-a).normalized())))
-
-func conduit(key: String,pts: Array,r: float) -> void:
-	# Roll a continuous tube through the bend. A pair of capped cylinders
-	# leaves a wedge of daylight on the outside of a right-angle elbow.
-	var path: Array[Vector3] = [pts[0]]
-	for i in range(1,pts.size()-1):
-		var p: Vector3 = pts[i]
-		var a: Vector3 = pts[i-1]-p
-		var b: Vector3 = pts[i+1]-p
-		var span := minf(minf(a.length(),b.length())*0.42,maxf(0.049,r*2.86))
-		if span<0.001:
-			continue
-		var start := p+a.normalized()*span
-		var end := p+b.normalized()*span
-		var steps := 5 if a.normalized().dot(b.normalized())>-0.84 else 2
-		for j in steps+1:
-			path.append(start.bezier_interpolate(start.lerp(p,0.55),end.lerp(p,0.55),end,float(j)/steps))
-	path.append(pts.back())
-	var mesh := SurfaceTool.new()
-	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var sides := 10 if r<0.025 else 16
-	var axis := (path[1]-path[0]).normalized()
-	var right := axis.cross(Vector3.FORWARD if absf(axis.z)<0.9 else Vector3.RIGHT).normalized()
-	var length := 0.0
-	for j in path.size():
-		var tangent := (path[mini(j+1,path.size()-1)]-path[maxi(0,j-1)]).normalized()
-		right = Basis(Quaternion(axis,tangent))*right
-		axis = tangent
-		if j>0:
-			length += path[j].distance_to(path[j-1])
-		for i in sides+1:
-			var angle := TAU*i/sides
-			var normal := right*cos(angle)+right.cross(axis)*sin(angle)
-			mesh.set_normal(normal)
-			mesh.set_uv(Vector2(r*angle,length))
-			mesh.add_vertex(path[j]+normal*r)
-			if i<sides and j<path.size()-1:
-				for corner in [0,1,sides+1,sides+1,1,sides+2]:
-					mesh.add_index(j*(sides+1)+i+corner)
-	mesh.generate_tangents()
-	emit(key,mesh.commit(),Vector3.ZERO,Vector3.ONE,Basis.IDENTITY)
-
 func ring(key: String,center: Vector3,r: float,wire: float) -> void:
 	var pts := []
 	for i in 21:

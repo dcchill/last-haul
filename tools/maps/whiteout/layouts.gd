@@ -184,6 +184,8 @@ func _contents(code: String, title: String, items: Array) -> void:
 		_expect("convector" in items,label)
 	if code=="B04" and title=="Cable drums":
 		_expect("reel_cradle" in items,label)
+	if code=="C04" and title=="Showers":
+		_expect(items.count("rinse_station")==1 and items.count("shower_bay")==2,label)
 	if code=="C04" and title in ["Dirty change","Clean change"]:
 		_expect("bathroom_sink" in items,label)
 	for kind in DESKTOPS:

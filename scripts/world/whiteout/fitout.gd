@@ -480,10 +480,15 @@ func _washroom() -> void:
 			if next!=Transform3D.IDENTITY:
 				_place("toilet",next.translated_local(Vector3(0,0,-.107)))
 		break
-	if _width>4.35:
+	# C04 has a hand basin in the existing vanity and a separate utility bath.
+	if _width>4.35 and not (_block.code=="C04" and showers):
 		_seat("bathroom_sink",0,false)
 	if showers:
-		_seat("bench",2,false)
+		if _block.code=="C04":
+			_station("bench",-1.13,rear+.688,0.)
+			_station("rinse_station",1.384,rear+.692,0.)
+		else:
+			_seat("bench",2,false)
 	elif _width>4:
 		_seat("trash_can",2,false)
 

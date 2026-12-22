@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+uniform sampler2D drifts : filter_linear_mipmap, repeat_disable;
 uniform sampler2D features : filter_linear_mipmap, repeat_disable;
 uniform sampler2D stone : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -31,6 +32,26 @@ float noise(vec2 at) {
 		mix(hash(p+vec2(0,1)),hash(p+vec2(1,1)),t.x),t.y);
 }
 
+// Old pressure seams under solid ice. Domain offsets bend the fractures
+// slightly. Only scattered, snow-filled sections catch the light.
+float fracture(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 uv = fract(p);
+	vec2 nearest = vec2(5.);
+	for (int y=-1; y<=1; y++) {
+		for (int x=-1; x<=1; x++) {
+			vec2 offset = vec2(float(x),float(y));
+			vec2 xy = cell+offset;
+			vec2 delta = offset+.08+.84*vec2(hash(xy),hash(xy+19.47))-uv;
+			float d = dot(delta,delta);
+			nearest = vec2(min(nearest.x,d),min(nearest.y,max(nearest.x,d)));
+		}
+	}
+	float edge = nearest.y-nearest.x;
+	float footprint = max(.003,fwidth(edge));
+	return (1.-smoothstep(.001,.009+footprint,edge))*.016/(.016+footprint);
+}
+
 void fragment() {
 	vec2 xz = point.xz;
 	vec3 n = normalize(ground_normal);
@@ -54,7 +75,19 @@ void fragment() {
 		rock *= (.29 + a*5.2)*(.39+1.22*layers);
 		snow = smoothstep(.13,.78,snow+(a.r-.24)*.55+(layers-.5)*.38);
 		snow = mix(snow*.48,snow,bench);
+		// Only undisturbed ground receives deep pillows. Keep the lanes,
+		// frozen lake and walks governed by their existing contact masks.
+		vec2 map_uv = (xz+601.)/1202.;
+		float depth = (texture(drifts,map_uv).r*2.-1.)*.69+accumulation*.52;
+		float wild = 1.-smoothstep(.06,.44,max(mask.r,max(mask.g,mask.b)));
+		float pillow = smoothstep(.08,.52,depth)*wild;
+		float scour = (1.-smoothstep(-.19,.15,depth))*wild;
 		float sastrugi = noise(vec2(uv.x*.88,uv.y*3.2+2.*weathering));
+		float crust = noise(vec2(uv.x*.29,uv.y*1.78+weathering*2.6+sastrugi*.17));
+		float exposed = smoothstep(.42,.83,crust*.56+weathering*.56+fleck*.41);
+		snow = mix(snow,1.,pillow*bench*.82);
+		snow *= 1.-scour*exposed*(.37+.46*(1.-bench));
+		powder *= .94+.18*pillow+.1*crust-.13*scour;
 		vec2 packed_uv = uv*.45 + .14*weathering;
 		float trough = texture(shadow,packed_uv).r;
 		vec3 crystals = texture(snowfield,packed_uv).rgb;
@@ -90,23 +123,29 @@ void fragment() {
 		if (ice>.001) {
 			// Mineral inclusions beneath old wind-scoured ice. These
 			// are fixed marks under a continuous, solid surface.
-			vec2 vein = uv+vec2(fleck*.39,sastrugi*.26);
+			vec2 vein = uv+vec2(crust*.27,sastrugi*.14)+fleck*.038;
 			float sediment = noise(vein*.307);
-			float trace = abs(sin(vein.x*.36 + vein.y*.23 + 2.73*sediment));
-			float seam = (1.-smoothstep(.0,.037+fwidth(trace),trace))*smoothstep(.30,.77,sediment);
+			float seam = fracture(vein*.118)*smoothstep(.25,.69,sediment)*detail;
 			float drift = noise(vec2(uv.x*.126,uv.y*.56+weathering*1.72));
-			float frost = smoothstep(.44,.75,weathering+fleck*.22+drift*.24+accumulation*.29-.17);
+			float bloom = texture(shadow,vein*.92).r;
+			float frost = smoothstep(.48,.71,weathering+fleck*.39+drift*.24+
+				accumulation*.29-.24+.18*(crust-.5)+.12*(bloom-.5));
 			vec3 ice_color = mix(vec3(.028,.071,.111),vec3(.134,.228,.299),sediment);
-			ice_color *= .43+.66*drift+fleck*.81;
-			ice_color += vec3(.33,.57,.7)*seam*.42;
+			ice_color *= (.35+.66*drift+fleck*.81)*(.86+.23*bloom);
+			ice_color += vec3(.33,.57,.7)*(seam*(.14+.37*crust)+.17*smoothstep(.51,.79,fleck)*detail);
 			base = mix(base,mix(ice_color,powder*.78,frost),ice);
-			roughness = mix(.91,.16+.59*frost+.09*drift,ice);
+			roughness = mix(.91,.14+.54*frost+.13*drift+.09*crust,ice);
 		}
 		vec2 micro = texture(grain,packed_uv).rg*2.-1.;
 		micro.y = -micro.y;
 		micro = mat2(vec2(.79,.62),vec2(-.62,.79))*micro;
+		vec2 crest = texture(grain,vec2(uv.x*.105,uv.y*.53+weathering*.23)).rg*2.-1.;
+		crest = mat2(vec2(.79,.62),vec2(-.62,.79))*vec2(crest.x*.29,-crest.y);
+		micro = mix(micro,micro*.6+crest*.98,wild*snow);
 		vec3 bumps = vec3(micro.x,0.,micro.y);
-		NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX)*bumps*detail*mix(.68,.079,ice));
+		bumps -= n*dot(bumps,n);
+		roughness -= .19*scour*(1.-snow*.51);
+		NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX)*bumps*detail*mix(.68,.074+.31*roughness,ice));
 		ALBEDO = base;
 	} else {
 		float outcrop = noise(vec2(uv.x*.031,point.y*.098+uv.y*.027));

@@ -2,6 +2,8 @@
 
 For architecture, materials, landscape and environmental storytelling, follow the [regional standard](Documentation/Environment/STANDARD.md) alongside the architecture skill. Record site and reference evidence, test shared dependencies and repeat matched in-game views after each correction. Protect existing modes and intentional wilderness.
 
+For Badlands, Woodlands and Whiteout, use the [regional photo comparisons and open checks](Documentation/Environment/Photoreal/README.md). Keep the original ordinary routes, adverse conditions, sampled stations and second installations in the review when revising a family.
+
 Use [`$last-haul-architecture`](.agents/skills/last-haul-architecture/SKILL.md) for architectural assets, maps, properties, interiors, environmental loot and related generation, prompts and reviews. Read its [regional patterns](.agents/skills/last-haul-architecture/references/architecture-patterns.md), [loot integration](.agents/skills/last-haul-architecture/references/loot-and-integration.md) and [quality gate](.agents/skills/last-haul-architecture/references/quality-gate.md). Record the reference, matched Godot views, failed checks, corrections and retest for each distinct design. Inspect each placement in its setting. Leave unresolved work open.
 
 Read and follow the mandatory [architecture and environmental loot standard](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) before changing a map, building, interior, environment asset, placement, loot source or related tool or prompt. Apply it to new and regenerated content. Update the [coverage ledger](Documentation/Architecture/coverage.csv) and run `python tools/architecture/verify.py` plus the relevant Godot checks.

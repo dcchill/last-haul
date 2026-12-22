@@ -1,0 +1,56 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+FIT 857 rooms, 7784 articles, 321 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+LOAD ms 2406 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0
+ERROR: F06 gate (0.0, 0.0, -8.36) blocked at (346.36, 10.12, 183.0) by /root/WhiteoutReview/Whiteout/Terrain/@StaticBody3D@144
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _sample (res://tools/maps/whiteout/access.gd:92)
+       [1] _transfer_routes (res://tools/maps/whiteout/access.gd:68)
+       [2] run (res://tools/maps/whiteout/access.gd:23)
+       [3] review (res://tools/maps/whiteout/review.gd:191)
+ERROR: F06 gate (0.0, 0.0, -8.91) no floor at (346.91, 10.12, 183.0) hit { "position": (346.91, 10.35035, 183.0), "normal": (-0.359289, 0.933226, 0.0), "face_index": -1, "collider_id": 398928645655, "collider": @StaticBody3D@144:<StaticBody3D#398928645655>, "shape": 0, "rid": RID(992137445443) }
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _sample (res://tools/maps/whiteout/access.gd:85)
+       [1] _transfer_routes (res://tools/maps/whiteout/access.gd:68)
+       [2] run (res://tools/maps/whiteout/access.gd:23)
+       [3] review (res://tools/maps/whiteout/review.gd:191)
+ERROR: F06 gate (0.0, 0.0, -9.46) no floor at (347.46, 10.12, 183.0) hit {  }
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _sample (res://tools/maps/whiteout/access.gd:85)
+       [1] _transfer_routes (res://tools/maps/whiteout/access.gd:68)
+       [2] run (res://tools/maps/whiteout/access.gd:23)
+       [3] review (res://tools/maps/whiteout/review.gd:191)
+ERROR: F06 gate (0.0, 0.0, -10.01) no floor at (348.01, 10.12, 183.0) hit {  }
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _sample (res://tools/maps/whiteout/access.gd:85)
+       [1] _transfer_routes (res://tools/maps/whiteout/access.gd:68)
+       [2] run (res://tools/maps/whiteout/access.gd:23)
+       [3] review (res://tools/maps/whiteout/review.gd:191)
+ERROR: F06 handoff (-6.88, 0.0, -8.21) blocked at (346.21, 10.12, 176.12) by /root/WhiteoutReview/Whiteout/Terrain/@StaticBody3D@144
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _sample (res://tools/maps/whiteout/access.gd:92)
+       [1] _transfer_routes (res://tools/maps/whiteout/access.gd:71)
+       [2] run (res://tools/maps/whiteout/access.gd:23)
+       [3] review (res://tools/maps/whiteout/review.gd:191)
+WALK 5867 capsule checks, 1006 openings, 124 flights, 857 room centres, failures 5
+DESKS 266 computer stations, 246 other task sets
+LAYOUT 857 rooms, 321 search targets, navigation false, failures 0

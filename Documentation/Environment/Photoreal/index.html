@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul · Regional field review</title>
+<style>
+* {box-sizing:border-box}
+body {max-width:1740px;margin:auto;padding:2vw;background:#141817;color:#eceee7;font:16px/1.52 system-ui}
+header,nav,footer {display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header {justify-content:space-between;border-bottom:1px solid #46524e;margin-bottom:24px}
+h1 {font-size:clamp(22px,2vw,36px);letter-spacing:-.04em}
+h2 {font-weight:500;font-size:1.14rem}
+a {color:#afdabf;text-underline-offset:.18em}
+label, figcaption,small {color:#bdc7c1}
+select,button,input::file-selector-button {border:1px solid #586b65;background:#202b28;border-radius:4px;color:#fff;padding:.55em;font:inherit}
+button,select,input::file-selector-button {cursor:pointer}
+main {display:grid;grid-template-columns:1fr 1fr;gap:1.25vw}
+figure {margin:0}
+img {width:100%;max-height:69vh;object-fit:contain;display:block;background:#0f1110}
+figure a {display:block}
+figcaption {padding:.4rem 0 .75rem}
+aside {max-width:52em}
+#source {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2vw;align-items:center}
+#source img {max-height:35vh}
+footer {border-top:1px solid #46524e;padding-top:1rem;margin-top:2rem}
+@media(max-width:770px){main,#source{display:block}select{max-width:84vw}}
+</style>
+<header><h1>Last Haul · Regional field review</h1>
+<nav><a href="routes.html">Deployments and walks</a><a href="README.md">Review</a><a href="comparison.csv">Cameras</a><a href="profile.csv">Frame times</a><a href="references.csv">Sources</a><a href="compliance.csv">Open checks</a></nav></header>
+<nav>
+<select id="region" aria-label="Map"><option>Badlands</option><option>Woodlands</option><option>Whiteout</option></select>
+<select id="set" aria-label="Series"><option value="property">Properties</option><option value="fixed">Fixed stations</option><option value="holdout">Sampled stations</option><option value="support">Diagnostic views</option></select>
+<button id="prev" aria-label="Previous station">←</button><select id="shot" aria-label="Station"></select><button id="next" aria-label="Next station">→</button>
+<span id="counter"></span><a id="details">Site notes</a>
+</nav>
+<h2>Open either frame at its original resolution to inspect materials and contact.</h2>
+<main>
+<figure><a><img alt="Original gameplay view"></a><figcaption>Original · bdd54b43</figcaption></figure>
+<figure><a><img alt="Revised gameplay view"></a><figcaption>Revised · working tree</figcaption></figure>
+<div id="source">
+<figure><a><img alt="Local study unavailable. Select the extracted reference directory below."></a></figure>
+<aside><h2 id="subject"></h2><p id="notes"></p><small id="credit"></small><p><a id="link" rel="noreferrer">Original study source</a></p></aside>
+</div>
+</main>
+<footer>
+<label>Offline study folder <input type="file" webkitdirectory multiple id="pack"></label>
+<small>Choose the extracted Last_Haul_Photorealistic_Map_Art_Direction folder if it has moved. All image comparisons run locally. No upload.</small>
+</footer>
+<script src="review.js"></script>
+<script>
+const get = id => document.getElementById(id)
+const region = get("region"), series = get("set"), shot = get("shot")
+let files = {}, queue = [], localURL = ""
+function display() {
+  const [zone,kind,name,ref,before,after] = queue[shot.selectedIndex]
+  const photo = review.photos[ref]
+  if(localURL) URL.revokeObjectURL(localURL)
+  localURL = files[photo.file] ? URL.createObjectURL(files[photo.file]) : ""
+  const example = localURL || "../../../../../../Downloads/Last_Haul_Photorealistic_Map_Art_Direction/"+photo.file
+  document.querySelectorAll("figure a").forEach((a,i)=>{
+    a.href = [before,after,example][i]
+    a.firstElementChild.src = a.href
+  })
+  get("counter").textContent = (shot.selectedIndex+1)+" / "+queue.length
+  get("details").href = region.value+"/README.md"
+  get("subject").textContent = photo.subject
+  get("credit").textContent = photo.credit+" · "+photo.rights
+  get("link").href = photo.source
+  get("notes").textContent = photo.study
+  location.replace("#"+[zone,kind,name].join("/"))
+}
+function refresh(name) {
+  queue = review.views.filter(v=>v[0]==region.value.toLowerCase() && v[1]==series.value)
+  shot.replaceChildren(...queue.map(v=>new Option(v[2].replaceAll("_"," "),v[2])))
+  if(queue.some(v=>v[2]==name)) shot.value = name
+  display()
+}
+function move(n) {
+  shot.selectedIndex=(shot.selectedIndex+n+queue.length)%queue.length
+  display()
+}
+get("prev").onclick=()=>move(-1)
+get("next").onclick=()=>move(1)
+region.onchange=series.onchange=()=>refresh()
+shot.onchange=display
+get("pack").onchange=e=>{
+  files = {}
+  for(const f of e.target.files) files[f.webkitRelativePath.split("/").slice(1).join("/")] = f
+  display()
+}
+const [zone,kind,name] = location.hash.slice(1).split("/")
+if(review.views.some(v=>v[0]==zone && v[1]==kind)){
+  region.value=zone[0].toUpperCase()+zone.slice(1)
+  series.value=kind
+}
+refresh(name)
+</script>
+</html>

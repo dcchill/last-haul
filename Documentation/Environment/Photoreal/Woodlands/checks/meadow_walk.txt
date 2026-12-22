@@ -1,0 +1,605 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: 'res://native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+LOAD ms 5065
+OUTPUT (1920, 1080) scale 1.0
+SPAWN (-2908.0, 426.2405, -2068.0) floor true enemies 0
+SHOT deployment (1920, 1080) 0
+MAX ms 10.926 over16.67 0
+BENCH deployment fps 220.0 mean 4.54 p95 8.75 p99 10.61 cpu 1.21 gpu 1.42 calls 1442 prim 1308046 video 672 tex 454
+SITE meadow_cabin [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (-2696.0, 223.1, 628.0)] FOV 80.0
+POSE meadow_cabin_oblique [X: (0.768221, 0.0, 0.640184), Y: (-0.01385, 0.999766, 0.01662), Z: (-0.640035, -0.021634, 0.768041), O: (-2701.0, 224.641, 635.4)]
+SHOT meadow_cabin_oblique (1920, 1080) 0
+MAX ms 12.416 over16.67 0
+BENCH meadow_cabin_oblique fps 210.2 mean 4.76 p95 9.93 p99 12.29 cpu 1.64 gpu 1.26 calls 1370 prim 1364937 video 713 tex 492
+SHOT meadow_cabin_oblique_clay (1920, 1080) 0
+POSE meadow_cabin_porch [X: (0.663365, 0.0, -0.748296), Y: (-0.110475, 0.989042, -0.097936), Z: (0.740096, 0.147636, 0.656096), O: (-2697.2, 224.6248, 634.04)]
+SHOT meadow_cabin_porch (1920, 1080) 0
+POSE meadow_cabin_front [X: (1.0, 0.0, 0.0), Y: (0.0, 0.99845, 0.055656), Z: (0.0, -0.055656, 0.99845), O: (-2696.0, 224.679, 636.9)]
+SHOT meadow_cabin_front (1920, 1080) 0
+SHOT meadow_cabin_front_18 (1920, 1080) 0
+SHOT meadow_cabin_front_22 (1920, 1080) 0
+POSE meadow_cabin_side [X: (0.268799, 0.0, -0.963196), Y: (0.059222, 0.998108, 0.016527), Z: (0.961374, -0.061485, 0.26829), O: (-2687.7, 224.665, 629.2)]
+SHOT meadow_cabin_side (1920, 1080) 0
+POSE meadow_cabin_roof [X: (0.805385, 0.0, -0.592752), Y: (-0.461449, 0.627663, -0.62698), Z: (0.372049, 0.778485, 0.50551), O: (-2692.32, 232.3, 633.0)]
+SHOT meadow_cabin_roof (1920, 1080) 0
+POSE meadow_cabin_rear [X: (-0.77733, 0.0, 0.629093), Y: (-0.042888, 0.997673, -0.052994), Z: (-0.627629, -0.068175, -0.775521), O: (-2699.48, 224.532, 620.2)]
+SHOT meadow_cabin_rear (1920, 1080) 0
+SHOT meadow_cabin_rear_clay (1920, 1080) 0
+POSE meadow_cabin_stock [X: (-0.7331, 0.0, 0.680121), Y: (0.079534, 0.993139, 0.08573), Z: (-0.675455, 0.116941, -0.72807), O: (-2698.4, 224.5516, 622.16)]
+SHOT meadow_cabin_stock (1920, 1080) 0
+POSE meadow_cabin_lap [X: (-0.620892, 0.0, -0.783896), Y: (0.011835, 0.999886, -0.009374), Z: (0.783807, -0.015098, -0.620821), O: (-2690.99, 224.5905, 625.55)]
+SHOT meadow_cabin_lap (1920, 1080) 0
+POSE meadow_cabin_entry [X: (0.99872, 0.0, -0.050574), Y: (-0.004006, 0.996858, -0.079114), Z: (0.050415, 0.079215, 0.995582), O: (-2695.84, 224.73, 632.35)]
+SHOT meadow_cabin_entry (1920, 1080) 0
+POSE meadow_cabin_room [X: (0.98425, 0.0, -0.176781), Y: (-0.016817, 0.995465, -0.093629), Z: (0.175979, 0.095127, 0.979787), O: (-2695.95, 224.73, 630.47)]
+SHOT meadow_cabin_room (1920, 1080) 0
+MAX ms 12.22 over16.67 0
+BENCH meadow_cabin_room fps 344.9 mean 2.90 p95 4.89 p99 10.94 cpu 1.07 gpu 1.44 calls 1535 prim 1351679 video 714 tex 492
+SHOT meadow_cabin_room_18 (1920, 1080) 0
+SHOT meadow_cabin_room_22 (1920, 1080) 0
+SHOT meadow_cabin_room_clay (1920, 1080) 0
+POSE meadow_cabin_hearth [X: (0.654785, 0.0, -0.755816), Y: (-0.206733, 0.961865, -0.179099), Z: (0.726993, 0.273523, 0.629815), O: (-2697.04, 224.73, 627.24)]
+SHOT meadow_cabin_hearth (1920, 1080) 0
+POSE meadow_cabin_work [X: (0.997748, 0.0, -0.06708), Y: (-0.024221, 0.932536, -0.360264), Z: (0.062555, 0.361077, 0.930436), O: (-2695.77, 224.73, 626.42)]
+SHOT meadow_cabin_work (1920, 1080) 0
+SHOT meadow_cabin_work_18 (1920, 1080) 0
+SHOT meadow_cabin_work_22 (1920, 1080) 0
+POSE meadow_cabin_bed [X: (0.76526, 0.0, 0.643721), Y: (0.140311, 0.975956, -0.166803), Z: (-0.628243, 0.217969, 0.74686), O: (-2694.96, 224.73, 628.05)]
+SHOT meadow_cabin_bed (1920, 1080) 0
+POSE meadow_cabin_reverse [X: (-0.971262, 0.0, 0.238015), Y: (0.026784, 0.993648, 0.109299), Z: (-0.236503, 0.112533, -0.965092), O: (-2696.64, 224.73, 626.44)]
+SHOT meadow_cabin_reverse (1920, 1080) 0
+SHOT meadow_cabin_approach (1920, 1080) 0
+SHOT meadow_cabin_door (1920, 1080) 0
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+ERROR: The axis Vector3 (-1.000512, 0.0, -0.002291) must be normalized.
+   at: set_axis_angle (core/math/basis.cpp:844)
+   GDScript backtrace (most recent call first):
+       [0] fit (res://scripts/player/terrain_feet.gd:49)
+       [1] _solve (res://scripts/player/player_body.gd:448)
+       [2] update_pose (res://scripts/player/player_body.gd:219)
+       [3] _process (res://scripts/player/player_body.gd:158)
+Terminated                 /app/bin/godot-bin "$@"

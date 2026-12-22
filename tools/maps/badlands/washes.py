@@ -253,6 +253,61 @@ def ledge(key, survey, stream):
     print(key, "triangles", len(faces), "height", verts[:,1].max()-level)
 
 
+def understory(survey, bare, trails, sites, road, catchment, moisture, vigor, hotspot):
+    """Spread from seed traps on the lee side of dry fans and braided banks."""
+    rng = np.random.default_rng(84891)
+    drainage = np.clip((catchment - .12) * 2.35, 0., 1.)
+    riparian = np.clip(moisture * 1.64, 0., 1.)
+    verge = np.exp(-np.maximum(road - 15., 0.) / 18.)
+    refuge = np.maximum.reduce([drainage, riparian, hotspot, .72 * verge])
+    # Wind leaves elongated islands and bare openings between them. Lower
+    # rates on sun-facing slopes keep the large dry exposures intact.
+    chance = (.016 + .48 * refuge**1.6) * (.36 + .64 * vigor)
+    j, i = np.nonzero((rng.random(bare.shape) < chance) & ~bare)
+    count = rng.poisson(4 + 11 * refuge[j, i] + 10 * riparian[j, i])
+    centre = np.c_[survey.x[j, i], survey.z[j, i]] + rng.uniform(-3., 3., (len(i), 2))
+    direction = rng.normal(.39, .62, len(i))
+    axis = np.repeat(np.c_[np.cos(direction), np.sin(direction)], count, axis=0)
+    length, width = rng.normal(size=(2, len(axis)))
+    p = np.repeat(centre, count, axis=0) + axis * (length * 2.24)[:, None]
+    p += axis[:, ::-1] * [-1., 1.] * (.81 * width)[:, None]
+    i, j = np.rint(p / 8 + 325).astype(int).T
+    keep = ~bare[j, i] & (trails.query(p)[0] > 1.65) & (sites.query(p)[0] > 1.45)
+    keep &= (survey.road.query(p)[0] > 11.) & (survey.lots.query(p)[0] > 47.)
+    keep &= (survey.special.query(p)[0] > 18.) & (survey.slope[j, i] < .48)
+    keep &= ~((abs(p[:, 0]-1232) < 8) & (abs(p[:, 1]-1304) < 13))
+    # Skip the two surveyed footings whose final grade is applied in Godot.
+    keep &= ~((abs(p[:, 0]-1302) < 73) & (abs(p[:, 1]+2057) < 85))
+    p, i, j = p[keep], i[keep], j[keep]
+    near, basin = cKDTree(list(PANS.values())).query(p)
+    rise = survey.sample(p) - survey.sample(np.array(list(PANS.values())))[basin]
+    damp = (moisture[j, i] > .23) | ((near < 19.) & (rise < .85))
+    r = rng.random(len(i))
+    # Ricegrass, stone flakes, small saltbush and yucca. At the waterline
+    # replace upland species with rushes and leave the channel centre bare.
+    kind = np.select([r < .55, r < .78, r < .91], [3, 4, 2], default=1)
+    kind[damp & (r < .75)] = 5
+    kind[damp & (r >= .75)] = 4
+    size = rng.uniform(.31, .94, len(i)) * (.8 + .42 * vigor[j, i])
+    size[kind == 4] *= .53
+    size[kind == 2] *= .62
+    live = ((near > 18.) | (rise > .095)) & (survey.sample(p) > 8.6)
+    # Lower, denser second growth where the retreating water strands
+    # plant litter. Follow the actual waterline height, not a radial ring.
+    edges = []
+    for centre in PANS.values():
+        offsets = rng.uniform(-13., 13., (3400, 2))
+        fringe = centre + offsets
+        elevation = survey.sample(fringe) - survey.sample(np.array([centre]))[0]
+        shelter = np.sin(fringe[:, 0]*.53 + fringe[:, 1]*.31) + np.cos(fringe[:, 1]*.96)
+        edges.append(fringe[(elevation > .21) & (elevation < .79) & (shelter > .18)])
+    fringe = np.vstack(edges)
+    plants = rng.choice([3, 4, 5], len(fringe), p=[.26, .31, .43])
+    widths = rng.uniform(.31, .83, len(fringe))
+    widths[plants == 4] *= .52
+    return np.vstack((p[live], fringe)), np.r_[kind[live], plants], np.r_[size[live], widths]
+
+
 def populate(survey, paths, stream):
     """Fit dry and damp communities with shared support and camera LOD.
 
@@ -324,6 +379,13 @@ def populate(survey, paths, stream):
     under = (abs(p[:,0]-1232)<7) & (abs(p[:,1]-1304)<12)
     kind[under] = 4
     size[under] *= .68
+    # Flood scour leaves open cuts with a dense fringe of seedling cohorts.
+    # Do this after the established plants so their positions and scale survive.
+    recruits, species, scales = understory(S, bare, trails, sites, road, catchment,
+                                           moisture, vigor, hotspot)
+    p = np.vstack((p, recruits))
+    kind = np.r_[kind, species]
+    size = np.r_[size, scales]
     heights = S.sample(p) - size*.043
     angles = rng.uniform(-np.pi, np.pi, len(p))
     groups = np.c_[kind, np.floor(p / 126)].astype(int)
@@ -392,7 +454,8 @@ def build():
     for name in ("window", "cut"):
         ledge(name, survey, stream)
     populate(survey, paths, stream)
-    return gzip.compress(stream.getvalue(), mtime=0)
+    assert stream.tell() < 24 * 1024**2, "Godot wash buffer exceeded"
+    return gzip.compress(stream.getvalue(), compresslevel=9, mtime=0)
 
 
 def delivered():

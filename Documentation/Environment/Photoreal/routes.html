@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul · Deployment and walk review</title>
+<style>
+* {box-sizing:border-box}
+body {max-width:1740px;margin:auto;padding:2vw;background:#141817;color:#eceee7;font:16px/1.52 system-ui}
+header,nav,footer {display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header {justify-content:space-between;border-bottom:1px solid #46524e;margin-bottom:24px}
+h1 {font-size:clamp(22px,2vw,36px);letter-spacing:-.04em}
+a {color:#afdabf;text-underline-offset:.18em}
+select,button {background:#242e2b;color:inherit;border:1px solid #53635e;padding:.5rem .75rem;font:inherit;border-radius:4px;cursor:pointer}
+button {min-width:3em}
+input {flex:auto;accent-color:#afdabf}
+main {display:flex;gap:1vw}
+figure {flex:1;margin:1em 0}
+img {width:100%;max-height:62vh;object-fit:contain;background:#0f1110;display:block}
+figcaption {color:#bdc7c1;padding:.4rem 0}
+footer {border-top:1px solid #46524e;padding-top:1rem}
+@media(max-width:770px){main{display:block}}
+</style>
+<header><h1>Last Haul · First playable frames</h1>
+<nav><a href="index.html">Photo comparisons</a><a href="CHECKS.md">Test record</a></nav></header>
+<nav>
+<select id="zone" aria-label="Map"><option>Whiteout</option><option>Woodlands</option><option>Badlands</option></select>
+<select id="series" aria-label="Route">
+<option value="start">Loading screen exit · High</option>
+<option value="live">Roll 17 · Ultra</option>
+<option value="walk">Walk and return · High</option>
+</select>
+<button id="prev" aria-label="Previous frame">←</button><button id="play">Play</button><button id="next" aria-label="Next frame">→</button>
+<input type="range" id="frame" min="0" max="11" value="0" aria-label="Frame">
+<output id="number" for="frame"></output>
+</nav>
+<main>
+<figure id="original"><a><img alt="Earlier capture"></a><figcaption>Before the camera update</figcaption></figure>
+<figure id="current"><a><img alt="Current capture"></a><figcaption id="label"></figcaption></figure>
+</main>
+<footer><span id="note"></span><a id="log">Run log</a><a id="screen">Loading screen</a></footer>
+<script>
+const byId=id=>document.getElementById(id)
+const zone=byId("zone"), series=byId("series"), frame=byId("frame"), play=byId("play")
+let timer=null
+function show() {
+  const map=zone.value.toLowerCase(), kind=series.value, walk=kind==="walk"
+  const index=Number(frame.value), pair=map!=="badlands" && kind==="start"
+  const file=(walk?"step_":"visible_")+String(index).padStart(2,"0")+".jpg"
+  const folder=(walk?"walk":kind==="live"?"live":pair?"loading":"reveal")+"/"+map+"/"
+  function picture(id,path) {
+    const link=byId(id).querySelector("a")
+    link.href=path
+    link.firstElementChild.src=path
+  }
+  byId("original").hidden=!pair
+  if(pair) picture("original","reveal/"+map+"/"+file)
+  picture("current",folder+file)
+  byId("log").href=folder+"run.txt"
+  byId("screen").hidden=walk
+  byId("screen").href=folder+"loading.jpg"
+  byId("number").textContent=walk?index+" s":"Frame "+index
+  byId("label").textContent=pair?"After the camera update":walk?"Third-person walk · "+(index===12?"Low":"High"):kind==="live"?"Normal deployment conditions":"Badlands control"
+  byId("note").textContent=walk?"One sample per second. Turn at 6 s, Low at 12 s and High at 13 s.":"First 12 consecutive frames after the overlay clears. Playback is slowed for inspection."
+  history.replaceState(null,"","#"+map+"/"+kind+"/"+index)
+}
+function stop(){ clearInterval(timer); timer=null; play.textContent="Play" }
+function step(n){ frame.value=(Number(frame.value)+n+Number(frame.max)+1)%(Number(frame.max)+1); show() }
+function reset(n=0){stop();frame.max=series.value==="walk"?14:11;frame.value=n;show()}
+byId("prev").onclick=()=>{stop();step(-1)}
+byId("next").onclick=()=>{stop();step(1)}
+frame.oninput=()=>{stop();show()}
+zone.onchange=series.onchange=()=>reset()
+play.onclick=()=>{
+  if(timer){stop();return}
+  play.textContent="Pause"
+  timer=setInterval(()=>step(1),series.value==="walk"?1000:280)
+}
+const [map,kind,number]=location.hash.slice(1).split("/")
+for(const option of zone.options) if(option.value.toLowerCase()===map) zone.value=option.value
+for(const option of series.options) if(option.value===kind) series.value=kind
+reset(Number(number)||0)
+</script>
+</html>

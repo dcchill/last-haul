@@ -1,0 +1,26 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/.lh-baseline-bdd54b43/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+RUN test_field_case.test_field_case_hub
+FAIL [test_field_case.test_field_case_hub] missing button Display   /   Westbound
+FAIL [test_field_case.test_field_case_hub] moved original (got <null>, expected <RefCounted#-9223370773933049516>)
+SCRIPT ERROR: Invalid access to property or key 'inst_000001_198f' on a base object of type 'Dictionary'.
+          at: test_field_case_hub (res://tests/test_field_case.gd:141)
+          GDScript backtrace (most recent call first):
+              [0] test_field_case_hub (res://tests/test_field_case.gd:141)
+RUN test_field_case.test_collection_models
+RUN test_field_case.test_workbench_maintenance
+RUN test_field_case.test_installed_stations
+
+124 checks, 2 failures

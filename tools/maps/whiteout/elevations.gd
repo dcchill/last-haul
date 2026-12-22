@@ -85,6 +85,8 @@ static func compose(zone, args: PackedStringArray) -> Dictionary:
 	var views := {}
 	var heroes := args.has("heroes")
 	var tour := SERVICE if args.has("service") else (WORKSHOPS if args.has("workshops") else [])
+	if args.has("wet_sites"):
+		tour = ["C04","F06"]
 	for code: String in zone.terrain.plan.sites:
 		if code=="A03" or (heroes and code not in ["A01","D01"]):
 			continue
@@ -199,11 +201,63 @@ static func compose(zone, args: PackedStringArray) -> Dictionary:
 				var eye := center+along*float(r[6])*(float(r[4-axis]-r[2-axis])*.5-.61)
 				_frame(views,code+"_"+r[0].to_snake_case().replace(" ","_"),
 					block.to_global(eye+Vector3.UP*1.63),block.to_global(center+Vector3.UP*1.28))
+		if args.has("wet_sites"):
+			_wet_sites(zone,views,args)
 		if args.has("sample"):
 			for key in views.keys():
 				if key not in SERVICE_SAMPLE:
 					views.erase(key)
 	return views
+
+# Keep the normal field of view for both the threshold sequence and service
+# inspections. Front is local +Z on both blocks, including the rotated laundry.
+static func _wet_sites(zone: Node3D, views: Dictionary, args: PackedStringArray) -> void:
+	const Layouts := preload("res://tools/maps/whiteout/layouts.gd")
+	views.merge(Layouts.views(zone,{
+		"C04_bay":["C04",0,"Showers",1.61,.93,3.57,1.24,-.42],
+		"C04_mix":["C04",0,"Showers",1.48,-.95,1.21,1.37,-2.64],
+		"C04_dry":["C04",0,"Dirty change",.14,-.92,.68,1.47,-2.72],
+		"F06_control":["F06",0,"Laundry",-.91,-1.73,-.97,1.57,-3.14],
+		"F06_sink":["F06",0,"Soiled intake",-.68,-.49,-2.39,1.07,-.4],
+		"F06_iron":["F06",0,"Sorting",-.38,-1.28,.33,1.03,-2.78],
+	}))
+	for code in ["C04","F06"]:
+		var b: Node3D = zone.get_node(code)
+		var d := float(b.footprint.size.y)*.5
+		var at := b.to_global(Vector3(0,1.6,d))
+		for i in 4:
+			var eye := b.to_global(Vector3(.28,1.62,d+4.3-1.95*i))
+			_frame(views,code+"_walk_"+str(i),eye,at-b.global_basis.z*5.8)
+		_frame(views,code+"_wind",b.to_global(Vector3(2.95,1.62,d+4.34)),
+			b.to_global(Vector3(8.94,1.42,d+1.52)))
+		_frame(views,code+"_load",b.to_global(Vector3(-.13,1.62,-d-5.56)),
+			b.to_global(Vector3(-5.72,1.53,-d-1.24)))
+		_frame(views,code+"_return",b.to_global(Vector3(-3.13,1.62,-d-2.64)),
+			b.to_global(Vector3(-7.51,1.48,-d-1.39)))
+		var reach := 2.14 if code=="C04" else 1.7
+		var w := float(b.footprint.size.x)*.5
+		_frame(views,code+"_scoops",b.to_global(Vector3(w-1.77,1.62,d+reach+.41)),
+			b.to_global(Vector3(w-.49,1.01,d+reach)))
+		_frame(views,code+"_cage",b.to_global(Vector3(-w+2.47,1.62,-d-3.84)),
+			b.to_global(Vector3(-w+1.17,.77,-d-1.91)))
+		for kind in zone.fitout.interiors[code]:
+			for xf: Transform3D in zone.fitout.interiors[code][kind]:
+				print("FIXTURE ",code," ",kind," ",xf.origin," yaw ",rad_to_deg(xf.basis.get_euler().y))
+	if args.has("fittings"):
+		for key in views.keys():
+			if key.substr(4) not in ["scoops","cage"]:
+				views.erase(key)
+		for id in zone.fitout.interiors:
+			var block := zone.get_node(id) as Node3D
+			var index := 0
+			for stall: Transform3D in zone.fitout.interiors[id].get("shower_bay",[]):
+				var frame := block.global_transform*stall
+				_frame(views,"%s_stall_%02d" % [id,index],frame*Vector3(.11,1.62,1.21),
+					frame*Vector3(-.16,1.17,0))
+				index += 1
+	for shot: Array in views.values():
+		shot.append(Game.settings.fov)
+	print("SURVEY CAMERAS ",JSON.stringify(views))
 
 # Revisit the front and service doors at eye height, including the snow
 # surface underfoot. Follow the same route inside with the room cameras.

@@ -1,0 +1,38 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4090
+
+DEPLOY {"airboat":false,"climate":{"base_c":27.0,"front_len":0.0,"front_start":0.0,"ground_offset":4.0,"humidity":0.18,"id":"high_desert","interior_offset":0.0,"name":"High desert","precip":"","precip_rate":0.0,"start_hour":17.4,"swing_c":5.0,"trend_c_h":0.0,"wind":2.8},"drain":false,"drain_known":false,"insertion":"ellis_apron","population":"medium","raid_no":17,"seed":1872642076,"time":"dusk","weather":"clear","zone":"badlands"}
+WARNING: Scav AI: the native extension (lasthaul_scav) is not loaded; ordinary scavs use the legacy brain
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] wanted (res://scripts/ai/scav/scav_director.gd:80)
+         [1] _scav_director (res://scripts/raid/raid.gd:679)
+         [2] _spawn_infected (res://scripts/raid/raid.gd:582)
+         [3] _insert (res://scripts/raid/raid.gd:491)
+         [4] _stage (res://scripts/raid/raid.gd:238)
+REVEAL badlands 0 (-702.267, 9.1991, 666.0016) feet (-704.0, 7.4391, 664.0) grounded false
+REVEAL badlands 1 (-702.267, 9.117414, 666.0016) feet (-704.0, 7.3411, 664.0) grounded false
+REVEAL badlands 2 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 3 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 4 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 5 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 6 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 7 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 8 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 9 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 10 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+REVEAL badlands 11 (-702.267, 9.099568, 666.0016) feet (-704.0, 7.339569, 664.0) grounded true
+WARNING: 11 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

@@ -83,7 +83,9 @@ func review() -> void:
 		save(folder,"deployment")
 	if args.has("live"):
 		await measure("deployment")
-		if args.has("backcountry"):
+		if args.has("cabins"):
+			await cabin_walk(raid,folder)
+		elif args.has("backcountry"):
 			await backcountry_walk(raid,folder)
 		elif args.has("school"):
 			await school_walk(raid,folder)
@@ -572,3 +574,113 @@ func traverse(raid: Raid, folder: String) -> void:
 func save(folder: String,label: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	print("SHOT ",label," ",img.get_size()," ",img.save_jpg(folder.path_join(label+".jpg"),0.95))
+
+## Live raid, fixed cameras in lot coordinates, then the normal player controller.
+func cabin_walk(raid: Raid, folder: String) -> void:
+	var terrain: DemTerrain = raid.zone.terrain
+	var player := raid.player
+	player.intent_override = DPMIntent.new()
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.fov = Game.settings.fov
+	camera.far = player.camera.far
+	var args := OS.get_cmdline_user_args()
+	var valley := args.has("cottages")
+	var sites := ["Potter House","Orchard Cottage"] if valley else ["Ridge Cabin","Hollow Cabin","General Store","Cove Diner","Sheriff","Pharmacy"]
+	if args.has("meadow"):
+		sites = ["Meadow Cabin"]
+	for title in sites:
+		var lot := raid.zone.get_node(("Valley/" if valley else "Settlements/")+title) as Node3D
+		var key: String = title.to_snake_case()
+		var w: float = lot.get("w")
+		var d: float = lot.get("d")
+		var start := lot.to_global(Vector3(0,0,d+6.0))
+		start.y = terrain.height_at(start.x,start.z)+.28
+		terrain._ensure_solid(start,1,100)
+		terrain._show_ground(Vector2(lot.position.x,lot.position.z),DemTerrain.SPLIT)
+		player.global_position = start
+		player.velocity = Vector3.ZERO
+		player._yaw = lot.rotation.y
+		player.dpm.state.body_yaw = player._yaw
+		player.reset_physics_interpolation()
+		await settle(180)
+		print("SITE ",key," ",lot.global_transform," FOV ",camera.fov)
+		var views := {}
+		if valley or title.ends_with("Cabin"):
+			views = {
+				"oblique":[-w-1.,1.63,d+3.9,0,1.71,d*.4],
+				"porch":[-1.2,1.63,d+2.54,-w+.42,1.05,d+.43],
+				"front":[0,1.63,d+5.4,0,1.88,d],
+				"side":[w+4.3,1.63,1.2,w,1.84,0],
+				"roof":[w*.92,9.2,5,0,1.5,0],
+				"rear":[-w*.87,1.63,-d-4.3,0,1.81,-d],
+				"stock":[-2.4,1.63,-d-2.34,-.6,1.14,-d-.4],
+				"lap":[w+1.01,1.63,-2.45,w,1.51,-1.65],
+				"entry":[.16,1.63,d+.85,-.12,1.19,-1.18],
+				"room":[.05,1.63,d-1.03,-.69,1.23,-1.65],
+				"hearth":[-w+2.46 if valley else -1.04,1.63,-d+2.74,-w+.94,.87,-d+.99],
+				"work":[.23,1.63,-d+1.92,.14,1.11,-d+.58],
+				"bed":[1.31 if valley else 1.04,1.63,-1.33 if valley else .05,w-1,.95,-d+1.22],
+				"reverse":[-.64,1.63,-1.56,.6,1.04,d],
+			}
+		elif title=="Sheriff":
+			views["sign"] = [-w-3.,1.63,d+1.5,-w,3.22,0]
+		else:
+			views["stock"] = [.4,1.63,.03,.59,1.76,-d]
+			if title=="General Store":
+				views["sign"] = [w+3.,1.63,d+1.5,w,3.22,0]
+		camera.current = true
+		for kind: String in views:
+			var v: Array = views[kind]
+			camera.position = lot.to_global(Vector3(v[0],v[1],v[2]))
+			if kind in ["oblique","front","side","rear","stock","lap","sign","porch"] and (absf(v[2])>d or absf(v[0])>w):
+				camera.position.y = terrain.height_at(camera.position.x,camera.position.z)+v[1]
+			camera.look_at(lot.to_global(Vector3(v[3],v[4],v[5])))
+			raid.zone.grade.snap()
+			await settle(48)
+			print("POSE ", key, "_",kind," ",camera.global_transform)
+			save(folder,key+"_"+kind)
+			if kind in ["oblique","room"]:
+				await measure(key+"_"+kind)
+			if kind in ["front","work","room"] and args.has("clay"):
+				for hour: float in [18.0,22.0,9.5]:
+					raid.zone.light_for_hour(hour)
+					raid.zone.grade.snap()
+					await settle(32)
+					if hour!=9.5:
+						save(folder,key+"_"+kind+"_"+str(int(hour)))
+			if kind in ["oblique","rear","room"] and args.has("clay"):
+				var clay := StandardMaterial3D.new()
+				clay.albedo_color = Color("bcb7ac")
+				var opaque: Array[GeometryInstance3D] = []
+				for child in lot.get_children():
+					if child is GeometryInstance3D and child.get_meta("peds_slot","")!="pane":
+						opaque.append(child)
+						child.material_override = clay
+				await settle(32)
+				save(folder,key+"_"+kind+"_clay")
+				for child in opaque:
+					child.material_override = null
+		player.camera.current = true
+		if not valley and not title.ends_with("Cabin"):
+			continue
+		for i in 28:
+			await get_tree().physics_frame
+		save(folder,key+"_approach")
+		player.intent_override.move = Vector2(0,-1)
+		var threshold := false
+		for i in 300:
+			await get_tree().physics_frame
+			if not threshold and lot.to_local(player.position).z < d+.42:
+				threshold = true
+				save(folder,key+"_door")
+			if lot.to_local(player.position).z < -.91:
+				break
+		player.intent_override.move = Vector2.ZERO
+		await settle(60)
+		save(folder,key+"_inside")
+		print("WALK ",key," ",lot.to_local(player.position)," floor ",player.is_on_floor())
+		if not player.is_on_floor() or lot.to_local(player.position).z >= -.91:
+			push_error("Walk stopped before cabin worktop "+key)
+	print("MODE ",raid.zone.insertions.size()," starts ",raid.zone.extractions.size()," exits ",raid.zone.containers.size()," containers")
+	camera.free()

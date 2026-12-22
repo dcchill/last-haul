@@ -7,7 +7,7 @@ const DARK := "steel_dark"
 const WHITE := "metal_white"
 const BLUE := "metal_blue"
 const GRIP := "rubber"
-const KINDS := ["shower_bay","wc_screen","wash_sink","meal_counter","tray_counter","linen_cart","weight_rack","gym_bench",
+const KINDS := ["rinse_station","shower_bay","wc_screen","wash_sink","meal_counter","tray_counter","linen_cart","weight_rack","gym_bench",
 	"laundry_pair","folding_station","reel_cradle","convector","duplex_filter","heat_station"]
 static var cache := {}
 var m := MeshKit.new()
@@ -163,19 +163,38 @@ func laundry_pair() -> void:
 		for i in 4:
 			m.cyl("paint_orange" if i==3 else STEEL,Vector3(.105+i*.048,.368,.383),.014,.022,12,Vector3.BACK)
 		m.cyl(GRIP,Vector3(.324,.369,.39),.056,.055,20,Vector3.BACK)
-		m.cyl(STEEL,Vector3(.324,.369,.418),.043,.011,20,Vector3.BACK)
+		m.cyl(WET,Vector3(.324,.369,.418),.043,.011,28,Vector3.BACK)
+		m.box(RAIL,Vector3(-.097,.369,.398),Vector3(.238,.059,.004),.001)
+		for i in 13:
+			var a := (i-6)*21.
+			var p := Vector3(.324,.369,.379)+Vector3.UP.rotated(Vector3.BACK,deg_to_rad(a))*.065
+			m.box(ENAMEL,p,Vector3(.003,.009 if i%3 else .016,.003),0,Vector3(0,0,a))
+		var needle := Vector3.UP.rotated(Vector3.BACK,deg_to_rad(42.*level-21))
+		m.tube(RAIL,Vector3(.324,.369,.425)+needle*.022,Vector3(.324,.369,.425)+needle*.041,.003)
+		for side in [-1,1]:
+			m.cyl(WET,Vector3(.371*side,.315,.38),.005,.004,8,Vector3.BACK)
+		m.box(SEAL,Vector3(-.301,.373,.405),Vector3(.067,.007,.006),.001)
+		m.box(WET,Vector3(-.301,.354,.408),Vector3(.078,.009,.018),.002)
 		m.push_at(Vector3(0,-.048,.367))
 		m.cyl(GRIP,Vector3.ZERO,.322,.022,40,Vector3.BACK)
-		m.cyl(STEEL,Vector3.BACK*.034,.308,.052,40,Vector3.BACK)
+		m.tube(WET,Vector3.BACK*.009,Vector3.BACK*.044,.312,.301,48)
+		m.tube(WET,Vector3.BACK*.044,Vector3.BACK*.053,.301,.26,48)
 		m.cyl(DARK,Vector3.BACK*.059,.26,.016,40,Vector3.BACK)
-		m.cyl("glass_dirty",Vector3.BACK*.067,.227,.009,40,Vector3.BACK)
+		m.cyl(SEAL,Vector3.BACK*.066,.246,.014,48,Vector3.BACK)
+		m.tube("glass_dirty",Vector3.BACK*.074,Vector3.BACK*.089,.227,.184,48)
+		m.cyl("glass_dirty",Vector3.BACK*.089,.184,.009,48,Vector3.BACK)
+		for j in 12:
+			if j%6:
+				var p := Vector3(.238,0,.074).rotated(Vector3.BACK,j*TAU/12)
+				m.cyl(WET,p,.005,.007,8,Vector3.BACK)
 		for j in 40:
 			var a := Vector3(.282,0,.061).rotated(Vector3.BACK,j*TAU/40)
 			m.tube("metal_galv",a,a.rotated(Vector3.BACK,TAU/40),.019,-1,8,false)
 		m.box(DARK,Vector3(-.309,0,.036),Vector3(.069,.166,.077),.013)
 		m.cyl(STEEL,Vector3(-.293,0,.074),.012,.159,12)
 		m.box(WHITE,Vector3(.293,0,.073),Vector3(.079,.214,.062),.014)
-		m.cyl(STEEL,Vector3(.308,0,.106),.013,.173,12)
+		Fabrication.line(m,WET,[Vector3(.308,-.082,.087),Vector3(.308,-.082,.136),
+			Vector3(.308,.082,.136),Vector3(.308,.082,.087)],.012,12)
 		m.pop()
 		m.pop()
 	m.box(DARK,Vector3(0,2.023,-.041),Vector3(.821,.138,.784),.013)
@@ -208,6 +227,16 @@ func folding_station() -> void:
 	m.box("cardboard",Vector3.ZERO,Vector3(.256,.012,.356),.005)
 	m.box("paper",Vector3.UP*.01,Vector3(.222,.009,.311))
 	m.box(STEEL,Vector3(0,.021,-.136),Vector3(.097,.016,.045),.004)
+	for i in 11:
+		var y := -.087+i*.02
+		m.box(DARK,Vector3(-.013,.015,y),Vector3(.163,.002,.002))
+		if i<7:
+			m.box(COAT,Vector3(-.082,.016,y-.005),Vector3(.023,.002,.005))
+	m.push_at(Vector3(.091,.022,.043),Vector3(0,-7,0))
+	m.cyl(COAT,Vector3.ZERO,.006,.139,12,Vector3.BACK)
+	m.cyl(RAIL,Vector3.BACK*.059,.008,.049,12,Vector3.BACK)
+	m.tube(WET,Vector3.FORWARD*.069,Vector3.FORWARD*.079,.006,.001,10)
+	m.pop()
 	m.pop()
 
 func reel_cradle() -> void:
@@ -300,11 +329,27 @@ func shower_bay() -> void:
 	m.cyl(STEEL,Vector3(0,2.129,.378),.016,1.14,12,Vector3.RIGHT)
 	for i in 7:
 		var x := -.526+.047*i
-		var z := .363+.033*(i%2)
 		m.cyl(STEEL,Vector3(x,2.083,.378),.008,.111)
-		m.box("fabric_blue",Vector3(x,1.103,z),Vector3(.057,1.882,.053),.013)
-		m.box("fabric_tan",Vector3(x,1.796,z),Vector3(.058,.11,.059),.008)
-		m.box("fabric_grey",Vector3(x,.201,z),Vector3(.057,.067,.058),.007)
+	# The folded sheet hangs from the clips with a flared lower hem.
+	# Keep both faces and the existing clear standing area in the bay.
+	var previous := []
+	var heights := [2.049,1.871,1.781,1.755,1.172,.523,.225,.184,.147]
+	for j in heights.size():
+		var row := []
+		var v := float(j)/(heights.size()-1)
+		for i in 37:
+			var u := i/36.
+			var x := -.526+u*(.282+.037*v)+.007*v*sin(9*u+v)
+			var y: float = heights[j]+.009*v*sin(22*u)-.007*(1.-cos(u*12*PI))
+			var p := Vector3(x,y,.378+(.023+.012*v)*sin(u*12*PI+v*.54)-.019*v*v)
+			if j and i:
+				var mat := "pbr_fabric_blue"
+				if j==2: mat = "pbr_fabric_tan"
+				if j in [3,7] or i==36: mat = "pbr_fabric_grey"
+				for side in [-1,1]:
+					m.quad(mat,previous[i-1],previous[i],p,row[i-1],Vector3.BACK*side)
+			row.append(p)
+		previous = row
 	m.box(STEEL,Vector3(.363,1.23,-.33),Vector3(.279,.021,.169),.005)
 	m.box("plastic_white",Vector3(.405,1.325,-.331),Vector3(.078,.173,.067),.014)
 	m.cyl(BLUE,Vector3(.405,1.425,-.331),.026,.033)
@@ -471,3 +516,77 @@ func gym_bench() -> void:
 	m.box("leather",Vector3(0,.458,0),Vector3(1.275,.021,.324),.009)
 	for s in [-1,1]:
 		m.box("fabric_tan",Vector3(0,.451,s*.164),Vector3(1.237,.006,.004))
+
+# A decontamination station for returnable equipment. The wet frame lives
+# opposite the dry bench. The same hose and mixer fit the linen scrub sink.
+func rinse_station() -> void:
+	_solid(Vector3(0,.482,0),Vector3(1.466,.966,.721))
+	_solid(Vector3(0,1.614,-.206),Vector3(1.453,1.304,.303))
+	for x: float in [-.657,.657]:
+		for z: float in [-.309,.309]:
+			m.cyl(SEAL,Vector3(x,.021,z),.057,.042,14)
+			m.box(RAIL,Vector3(x,.454,z),Vector3(.057,.846,.056),.005)
+			m.cyl(WET,Vector3(x,.092,z),.043,.054,16)
+		m.box(WET,Vector3(x,.24,0),Vector3(.037,.053,.658),.004)
+		m.box(WET,Vector3(x,.785,0),Vector3(.033,.307,.649),.008)
+		m.box(RAIL,Vector3(x,1.573,-.294),Vector3(.059,1.477,.067),.005)
+	m.box(WET,Vector3(0,.655,0),Vector3(1.342,.035,.661),.008)
+	m.box(COAT,Vector3(0,.789,.32),Vector3(1.34,.288,.032),.008)
+	m.box(ENAMEL,Vector3(0,1.426,-.322),Vector3(1.461,1.556,.038),.009)
+	m.cyl(WET,Vector3(0,.93,.329),.026,1.452,24,Vector3.RIGHT)
+	for i in 16:
+		m.cyl(WET,Vector3((i-7.5)*.081,.819,.006),.012,.631,12,Vector3.BACK)
+	m.cyl(WET,Vector3(0,.519,.108),.044,.274,16)
+	m.cyl(SEAL,Vector3(0,.638,.108),.069,.042,16)
+	Fabrication.line(m,WET,[Vector3(0,.436,.108),Vector3(0,.21,.108),Vector3(0,.21,-.145),
+		Vector3(0,.415,-.145),Vector3(0,.415,-.272),Vector3(0,.021,-.272)],.043,12)
+	m.cyl(RAIL,Vector3(0,.026,-.272),.097,.052,16)
+	m.box(RAIL,Vector3(0,2.281,-.291),Vector3(1.453,.069,.088),.006)
+	m.push_at(Vector3(0,1.804,-.303))
+	_rinse_head()
+	m.pop()
+
+# Spring reel with a swivel union, rolled cheeks and a trigger lance on
+# a separate dock. The pressure hose hangs in a U under its own weight.
+static func intake_head(target: MeshKit) -> void:
+	var head := new()
+	head.m = target
+	head.m.box(ENAMEL,Vector3(0,0,-.022),Vector3(2.2,.763,.037),.007)
+	head._rinse_head()
+
+func _rinse_head() -> void:
+	for side: int in [-1,1]:
+		var x := .344+side*.152
+		m.box(RAIL,Vector3(x,-.067,.031),Vector3(.055,.461,.077),.003)
+		m.tube(WET,Vector3(x,-.264,.064),Vector3(x,0,.229),.024,-1,12)
+		m.cyl(COAT,Vector3(x,0,.23),.211,.025,32,Vector3.RIGHT)
+		m.cyl(WET,Vector3(x,0,.23),.057,.063,20,Vector3.RIGHT)
+		m.cyl(RAIL,Vector3(x,0,.23),.029,.071,6,Vector3.RIGHT)
+	# Keep the mounting plate separate from the hose convolutions.
+	m.cyl(RAIL,Vector3(.344,0,.23),.139,.292,28,Vector3.RIGHT)
+	for i in 10:
+		m.cyl(SEAL,Vector3(.223+i*.027,0,.23),.173,.024,32,Vector3.RIGHT)
+	var last := Vector3(.208,.024,.398)
+	for i in range(1,31):
+		var a := PI*i/30.
+		var next := Vector3(.208+.337*(1.-cos(a))*.5,-.54*sin(a)-.222*a/PI,.398-.21*a/PI)
+		m.tube(SEAL,last,next,.014,-1,10,false)
+		last = next
+	m.cyl(WET,last+Vector3.UP*.026,.023,.079,8)
+	m.cyl(RAIL,last+Vector3.UP*.112,.027,.139,14)
+	m.tube(WET,last+Vector3.UP*.173,last+Vector3(-.013,.316,.134),.022,.016,12)
+	m.cyl(COAT,last+Vector3(-.013,.316,.14),.029,.053,14,Vector3.BACK)
+	m.box(WHEEL,last+Vector3(0,.1,.043),Vector3(.013,.103,.016),.004,Vector3(13,0,0))
+	m.box(RAIL,Vector3(.556,-.109,.086),Vector3(.079,.053,.194),.006)
+	# Mixing rail, isolation wheel and the local check gauge.
+	m.box(COAT,Vector3(-.304,-.043,.028),Vector3(.665,.486,.049),.009)
+	m.cyl(WET,Vector3(-.277,-.166,.099),.034,.563,16,Vector3.RIGHT)
+	for x: float in [-.512,-.102]:
+		m.cyl(WET,Vector3(x,-.229,.098),.029,.181,14)
+		m.cyl(RAIL,Vector3(x,-.274,.098),.043,.048,8)
+		m.cyl(WET,Vector3(x,-.319,.043),.029,.159,12,Vector3.BACK)
+	m.cyl(RAIL,Vector3(-.473,-.039,.132),.062,.158,16,Vector3.BACK)
+	_handwheel(Vector3(-.473,-.039,.291),WHEEL)
+	_gauge(Vector3(-.198,-.018,.16),34)
+	Fabrication.line(m,WET,[Vector3(-.048,-.166,.099),Vector3(.101,-.166,.099),
+		Vector3(.101,0,.099),Vector3(.101,0,.23),Vector3(.169,0,.23)],.021,12)

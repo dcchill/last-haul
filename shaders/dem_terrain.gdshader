@@ -69,11 +69,21 @@ void fragment(){
 		vec3 meadow = texture(sward,q*.67).rgb;
 		float mulch = smoothstep(.27,.62,macro+.18*forest+soil.r*.86-.09);
 		float worn = max(smoothstep(.23,.49,yard),max(1.0-smoothstep(.1,1.95,edge+macro*.76),wet));
-		float leaves = smoothstep(.37,.59,mulch+litter.g*.35);
+		// On the forest floor water collects in the low patches of
+		// duff. Break up the repeated 3 m leaf print with smaller mattes
+		// of dry litter and let gravel show in the drainage slots.
+		float hollow = smoothstep(.28,.71,noise(p*.16)+.23*wet);
+		float leaves = smoothstep(.28,.68,mulch+litter.g*.56-.17*hollow);
+		vec2 sweep = vec2(-p.y,p.x)*.49;
+		float windrow = forest*smoothstep(.39,.74,macro+.42*litter.r-.24*hollow);
+		litter = mix(litter,texture(duff,sweep).rgb*vec3(1.29,1.13,.94),windrow);
 		vec3 base = mix(meadow*vec3(.53,.62,.61),litter*vec3(1.08,1.16,1.21),forest);
 		vec3 land = mix(soil*1.06,base,leaves*(1.0-worn));
 		vec2 nm = mix(texture(sward_n,q*.67).xy,texture(duff_n,q*.87).xy,forest);
 		vec2 orm = mix(texture(sward_orm,q*.67).rg,texture(duff_orm,q*.87).rg,forest);
+		vec2 turned = texture(duff_n,sweep).xy;
+		nm = mix(nm,vec2(1.-turned.y,turned.x),windrow);
+		orm = mix(orm,texture(duff_orm,sweep).rg,windrow);
 		nm = mix(texture(earth_n,side).xy,nm,leaves*(1.0-worn));
 		orm = mix(texture(earth_orm,side).rg,orm,leaves*(1.0-worn));
 		float shingle = max(rock,max(1.0-smoothstep(.04,1.29,edge+macro*.48),1.0-smoothstep(.1,1.7,bank)));

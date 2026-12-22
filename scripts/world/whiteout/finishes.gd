@@ -63,12 +63,28 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 					outfit.ink.sheet(xf,plate,Vector2(.118,.105),14+floori(number/64.0)%2,number%64)
 			if kind=="writing" and outfit.powered:
 				_pool(xf*Vector3(-.139,.282,-.079),true,.93)
+			if kind=="rinse_station" or (kind=="wash_sink" and block.code=="F06"):
+				# The cabinet backs stop short of the wall. Return both mixer
+				# ports to cast sleeves through the face of the wet chase.
+				m.push(xf)
+				for x: float in [-.512,-.102]:
+					m.cyl(Fixtures.WET,Vector3(x,1.485,-.47),.031,.421,16,Vector3.BACK)
+					m.cyl(Fixtures.RAIL,Vector3(x,1.485,-.368),.052,.061,8,Vector3.BACK)
+				m.pop()
+			if kind=="rinse_station":
+				_task_strip(xf,Vector3(0,2.281,-.204),1.298)
 			if kind=="wash_sink":
 				if block.code!="F06":
 					var rack := KitLib.instance("dish_rack",{"solid":false})
 					rack.transform = xf.translated_local(Vector3(.686,.928,0))
 					group.add_child(rack)
-				_task_strip(xf,Vector3(0,1.47,-.265),1.91)
+					_task_strip(xf,Vector3(0,1.47,-.265),1.91)
+				else:
+					var face := xf.translated_local(Vector3(0,1.804,-.31))
+					m.push(face)
+					Fixtures.intake_head(m)
+					m.pop()
+					_task_strip(xf,Vector3(0,2.208,-.273),2.2)
 			if kind in ["laundry_pair","convector"]:
 				var dryer: bool = kind=="laundry_pair"
 				var p := Vector3(0,2.054 if dryer else 1.105,-.158 if dryer else -.074)

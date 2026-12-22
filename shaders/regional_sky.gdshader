@@ -31,14 +31,19 @@ void sky() {
 	float front = storm*smoothstep(-.58,.48,-d.x+.24*mass);
 	float thickness = mass*.72 + detail*.21 + curls*.07 + front*.11;
 	float edge = .69 - cover*.39;
-	float opacity = show_clouds ? smoothstep(edge-.07,edge+.088,thickness) : 0.;
+	float fringe = mix(.024,.065,smoothstep(.12,.71,cover));
+	float opacity = show_clouds ? smoothstep(edge-fringe,edge+.082,thickness) : 0.;
 	float belly = smoothstep(edge-.03,edge+.26,thickness + .48*(shoulder-mass));
 	// Higher ice streaks shear across gaps in the lower broken deck.
-	vec2 high = slope * vec2(.067,.32) + vec2(-.00048,.00012)*t;
+	// Patchy cirrus in a separate layer. A continuous stretched noise
+	// field made parallel speed lines across the entire clear sky.
+	vec2 high = slope * vec2(.087,.24) + vec2(-.00048,.00012)*t;
+	float ice = texture(cloud_field,high*.54).r;
+	high.y += .083*ice;
 	float streak = smoothstep(.43,.78,texture(cloud_field,high+mass*.035).g);
 	vec3 air = mix(zenith,vec3(.09,.12,.16),cover*.64);
 	air = mix(air,vec3(.052,.083,.15),twilight);
-	if (show_clouds) { air += streak * .046 * (1.-cover); }
+	if (show_clouds) { air += streak * .026 * smoothstep(.45,.68,ice) * (1.-cover); }
 	vec3 rim = mix(vec3(1.06,1.04,1.),vec3(.69,.34,.17),twilight);
 	vec3 base = mix(vec3(.19,.243,.295),vec3(.11,.105,.142),twilight);
 	base *= 1.-.49*front;

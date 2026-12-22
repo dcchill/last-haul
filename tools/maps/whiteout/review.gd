@@ -70,6 +70,14 @@ func review() -> void:
 		if arg.begins_with("roll="):
 			roll = arg.trim_prefix("roll=").to_int()
 	var cond := Raid.roll_conditions(roll, [], "whiteout")
+	if args.has("wet_sites"):
+		if args.has("emergency"):
+			for candidate in range(1,220):
+				cond = Raid.roll_conditions(candidate, [], "whiteout")
+				if cond.profile=="emergency":
+					break
+			check(cond.profile=="emergency","No emergency raid")
+		print("SITE RAID ",cond.raid_no," seed ",cond.seed," profile ",cond.profile," disabled ",cond.facility.disabled)
 	if args.has("haul"):
 		cond.insertion = "freight_verge"
 	if args.has("weather"):
@@ -142,6 +150,8 @@ func review() -> void:
 			failures += preload("res://tools/maps/whiteout/traverse.gd").new().shafts(raid)
 		if args.has("room_walk"):
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().rooms(raid)
+		if args.has("wet_walk"):
+			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().rooms(raid,true)
 		if args.has("walk"):
 			failures += await preload("res://tools/maps/whiteout/traverse.gd").new().walk(raid)
 		if args.has("hydro_stairs"):
@@ -182,10 +192,11 @@ func review() -> void:
 	if args.has("layouts"):
 		failures += Layouts.new().audit(zone,args.has("live"))
 	if not headless and not args.has("tablet") and not args.has("dynamic"):
-		if args.has("series"):
+		if args.has("series") or args.has("wet_light"):
 			var options := args.duplicate()
 			var base := folder
-			for mode in ["day","inside","dusk","night","heavy","storm"]:
+			var modes := ["day","dusk","night"] if args.has("wet_light") else ["day","inside","dusk","night","heavy","storm"]
+			for mode in modes:
 				args = options.duplicate()
 				args.append(mode)
 				if mode=="dusk":
@@ -534,6 +545,24 @@ func photograph() -> void:
 			check(not zone.lift.request(1,null) and zone.lift.openness==0,"Disabled lift accepted a call")
 	if args.has("architecture"):
 		views = Elevations.compose(zone,args)
+		if args.has("wet_light"):
+			for key in views.keys():
+				if key.substr(4) not in ["street","walk_1","walk_3","mix","showers","sink","laundry"]:
+					views.erase(key)
+		if args.has("wet_sites") and args.has("clay"):
+			var neutral := StandardMaterial3D.new()
+			neutral.albedo_color = Color("969696")
+			for code in ["C04","F06"]:
+				var b := zone.get_node(code) as Node3D
+				for key in ["Envelope","Weather seals","Trim"]:
+					var part := b.get_node(key) as MeshInstance3D
+					for surface in part.mesh.get_surface_count():
+						var mat := (part.mesh as ArrayMesh).surface_get_name(surface)
+						if not mat.begins_with("glass") and not mat.begins_with("light"):
+							part.set_surface_override_material(surface,neutral)
+			for key in views.keys():
+				if key.substr(4) not in ["quarter","wind","return","front"]:
+					views.erase(key)
 	if args.has("props"):
 		views = _prop_cameras()
 	for key in views:

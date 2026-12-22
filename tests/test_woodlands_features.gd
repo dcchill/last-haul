@@ -214,12 +214,50 @@ func test_settlement_routes() -> void:
 		await _walk(p,lot,lot.d-1.1,0.0)
 		zone.update_visited(p.position)
 		t.check(zone.current_building>=0 and zone.map_data.buildings[zone.current_building].name==lot.title,"visit "+lot.title)
+		if lot.title in ["Ridge Cabin","Hollow Cabin","Meadow Cabin"]:
+			await _cabin_return(p,lot)
+		if lot.title=="Meadow Cabin":
+			t.eq(lot.window_spill.size(),4,"Meadow sash and door lights")
+			zone.light_for_hour(22.)
+			for light in lot.window_spill:
+				t.check(light.light_energy<.05,"Meadow spill switches off at night")
+			zone.light_for_hour(10.)
+			for light in lot.window_spill:
+				t.check(light.light_energy>.5,"daylight through Meadow openings")
 		if lot.home:
 			p.global_position = lot.to_global(Vector3(4.78,0.12,3.92))
 			p.velocity = Vector3.ZERO
 			await _walk(p,lot,-3.58,3.0)
 	t.eq(accessible,8,"open interiors")
 	raid.free()
+
+# Check the waist-high fixtures, the route to the back wall and the return
+# over the ramp with the same controller used on the approach.
+func _cabin_return(p: Player,lot) -> void:
+	var label: String = lot.title
+	t.eq(lot.storage_locations.size(),1,"one dormant table support at "+label)
+	if lot.storage_locations.size()==1:
+		t.eq(lot.storage_locations[0].fixture,"dining_table","dormant fixture identity at "+label)
+	var space: PhysicsDirectSpaceState3D = lot.get_world_3d().direct_space_state
+	for probe in [[Vector3(0,1.6,-1.),Vector3(0,1.6,-lot.d-.4),"glass"],
+			[Vector3(0,.71,-1.),Vector3(0,.71,-lot.d+.35),"wood"],
+			[Vector3(-lot.w+.91,.57,-.51),Vector3(-lot.w+.91,.57,-lot.d+.34),"concrete"],
+			[Vector3(-lot.w+1.25,.47,-lot.d-2.),Vector3(-lot.w+1.25,.47,-lot.d-.1),"wood"]]:
+		var ray := PhysicsRayQueryParameters3D.create(lot.to_global(probe[0]),lot.to_global(probe[1]),1)
+		var hit := space.intersect_ray(ray)
+		t.check(not hit.is_empty() and hit.collider.get_parent()==lot and hit.collider.get_meta("surface","")==probe[2],
+				"surface at %s %s" % [label,probe[0]])
+	await _walk(p,lot,-.93,0.)
+	p._yaw = lot.rotation.y + PI
+	p.intent_override.move = Vector2(0,-1)
+	for frame in 230:
+		await t.get_tree().physics_frame
+		if lot.to_local(p.position).z > lot.d+3.93:
+			break
+	p.intent_override.move = Vector2.ZERO
+	for i in 24:
+		await t.get_tree().physics_frame
+	t.check(p.is_on_floor() and lot.to_local(p.position).z > lot.d+3.93,"returned from "+label)
 
 func test_valley_routes_and_chart() -> void:
 	Profile.new_profile()
@@ -277,6 +315,8 @@ func test_valley_routes_and_chart() -> void:
 		await _walk(p,annex,annex.d-1.4,0.0)
 		zone.update_visited(p.position)
 		t.check(zone.current_building>=0,"entered "+name)
+		if name!="Motor Service":
+			await _cabin_return(p,annex)
 	# Both approaches to the timber crossing, including the off-deck transitions.
 	for side in [-1,1]:
 		var start := Vector3(646+side*22,0,412)

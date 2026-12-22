@@ -8,6 +8,8 @@ uniform bool outcrop = false;
 uniform bool has_washes = false;
 uniform float runoff = 0.;
 uniform vec2 low_points[8];
+uniform float bed_heights[8];
+varying float bed_level;
 uniform sampler2D footpaths : filter_linear_mipmap_anisotropic, repeat_disable;
 varying float low_bank;
 uniform sampler2D grit : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -31,11 +33,15 @@ void vertex() {
 	p = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	n = normalize(MODEL_NORMAL_MATRIX*NORMAL);
 	low_bank = 0.;
-	if (has_washes && runoff > 0.) {
+	bed_level = 0.;
+	if (has_washes) {
 		float nearest = 729.;
 		for(int i=0; i<8; i++) {
 			vec2 v=p.xz-low_points[i];
-			nearest=min(nearest, dot(v,v));
+			if (dot(v,v)<nearest) {
+				nearest=dot(v,v);
+				bed_level=bed_heights[i];
+			}
 		}
 		low_bank=1.-smoothstep(16.,580.,nearest);
 	}
@@ -195,7 +201,13 @@ void fragment() {
 			base*=mix(1.,clamp(flakes,.49,1.76),gravel*detail);
 			perturb=mix(perturb,vec3(grit_detail.x,0.,-grit_detail.y)*1.24,gravel*detail*.74);
 		}
-		float stain_wet=smoothstep(.11,.93,low_bank*(.77+.33*binder))*runoff;
+		// A pale evaporite line follows the last full stage above the
+		// darker mud fringe. Use the surveyed low point for each basin.
+		float bank = smoothstep(.32,.93,low_bank);
+		float rise = p.y-bed_level+(binder-.74)*.084;
+		float tide = bank*(1.-smoothstep(.018,.091,abs(rise-.34)));
+		float stain_wet = bank*(1.-smoothstep(.04,.39,rise-runoff*.30))*(.36+.64*runoff);
+		base = mix(base,vec3(.34,.25,.17)*clamp(grit_level,.45,1.41),tide*.64);
 		base*=1.-.41*stain_wet;
 		rough=mix(rough,.39,stain_wet);
 	}

@@ -101,6 +101,12 @@ func _depart(idx: int) -> void:
 
 func _exposure() -> void:
 	var th := raid.thermal
+	# The standard trial still includes untreated HELIX. Isolate only the
+	# environmental clock and deadline when explicitly requested.
+	var protected := OS.get_cmdline_user_args().has("protected_clock")
+	if protected:
+		p.condition.god_mode = true
+		print("CLOCK PROBE death disabled")
 	# Include all five bands in a single clock test.
 	th.climate.bands = [[0,0],[320,1],[760,2],[1200,3],[1600,4],[2190,1],[2720,0]]
 	var initial := th.state.hour
@@ -117,6 +123,7 @@ func _exposure() -> void:
 			cold = p.thermal.body.core_c
 		await tree.physics_frame
 		if p.dead:
+			print("ENDURANCE stopped at ",raid.elapsed," cause ",p.get_meta("death_cause","unknown"))
 			break
 		peak_snow = maxf(peak_snow,raid.zone.terrain.accumulation)
 		low_snow = minf(low_snow,raid.zone.terrain.accumulation)

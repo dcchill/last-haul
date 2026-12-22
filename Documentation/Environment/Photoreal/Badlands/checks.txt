@@ -1,0 +1,49 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+DEPLOY ellis_basin seed 145389254 ms 632
+WALK block_150 points 9 distance 32.6
+OPEN block_150 shelf_metal
+OPEN block_150 fridge
+TRANSFER block_150 Fridge drink_water
+OPEN block_150 checkout
+TRANSFER block_150 Till cabinet drink_water
+OPEN block_150 bookshelf
+WALK block_180 points 9 distance 33.6
+OPEN block_180 shelf_metal
+OPEN block_180 kitchen_counter
+SEARCH Till cabinet third person true spatial true eye distance 1.28164851665497
+OPEN block_180 bookshelf
+WALK block_181 points 9 distance 35.2
+OPEN block_181 shelf_metal
+OPEN block_181 fridge
+OPEN block_181 checkout
+OPEN block_181 bookshelf
+PICKUP drink_water total 4
+WALK block_214 points 9 distance 32.9
+OPEN block_214 shelf_metal
+OPEN block_214 fridge
+TRANSFER block_214 Fridge food_ration
+OPEN block_214 checkout
+TRANSFER block_214 Till cabinet food_canned
+OPEN block_214 bookshelf
+PICKUP drink_water total 6
+WALK block_229 points 9 distance 35.2
+OPEN block_229 shelf_metal
+OPEN block_229 fridge
+OPEN block_229 checkout
+OPEN block_229 bookshelf
+PICKUP food_ration total 4
+WALK block_268 points 9 distance 33.6
+OPEN block_268 shelf_metal
+OPEN block_268 kitchen_counter
+OPEN block_268 checkout
+OPEN block_268 bookshelf
+PICKUP food_ration total 5
+VISITED 6 restaurants, checked 22 service bays
+ENTERED 58 other shops and adobe homes from yard
+DEPART Ellis Command Court { "drink_water": 6, "food_ration": 5, "food_canned": 2 }
+RESULT 185 checks, 0 failures

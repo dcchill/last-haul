@@ -1,0 +1,121 @@
+map,gate,requirement,status,evidence,decision_and_remaining_work
+Badlands,GA01,Current checkout audited; current modes/scene ownership established,PASS,README.md,"Mode, construction owner and protected scope audited at bdd54b43"
+Badlands,GA02,Scope isolated to three maps; non-targets protected,NOT VERIFIED,checks/reports-after/badlands.json,Seven survey pairs match. Standalone frozen HQ navigation and hub tests fail on both builds
+Badlands,GA03,Real descriptive reference matrix and approved original art principles,PASS,references.csv,"Photographs separated from previews, earlier gameplay and supporting documents"
+Badlands,GA04,Fixed raw baseline stations captured before work,PASS,before/badlands/manifest.json,15 fixed stations and eight independently sampled locations on the preserved checkout
+Badlands,GA05,All three production benchmarks pass,FAIL,Badlands/README.md,"No regional benchmark signed off. Unsealed street contact, repeated arid shrubs and cliff bands"
+Badlands,GA06,Clear-day lighting and calibrated PBR pass without hiding behind grading,NOT VERIFIED,support/badlands/lounge_plain.jpg,Adjustment-off comparison retains the authored lighting. No common neutral relight across all assets
+Badlands,GA07,Flat legacy siding and major low-quality materials actually corrected,FAIL,Badlands/README.md,Changed surfaces do not cover every wall system and older inventory finish
+Badlands,GA08,"Credible exterior construction, props, furnishing and functional rooms",NOT VERIFIED,Badlands/README.md,"River Bend cafés, storefronts, service sheds and home courts inspected. Other plans still open"
+Badlands,GA09,Believable terrain/road/site transitions across ordinary routes,NOT VERIFIED,holdouts.csv,"Unsealed street contact, repeated arid shrubs and cliff bands"
+Badlands,GA10,Ecologically coherent vegetation or snow/rock landscape with substantial contextually appropriate density and layering,NOT VERIFIED,sectors.csv,Concentrated lower plants and talus outside exclusion lanes. Sector-wide ground contact unverified
+Badlands,GA11,Climate-specific contextual PEDS weathering and shared profile integration,NOT VERIFIED,Badlands/README.md,Localized erosion only. Full PEDS integration open
+Badlands,GA12,"Weather/time, shadows, sky and exposure coherent; no default masking",NOT VERIFIED,after/badlands/highway_clear.jpg,"Matched light states recorded. Full weather, motion and exposure matrix open"
+Badlands,GA13,Actual interior/exterior light transition and practical state verified,NOT VERIFIED,Badlands/walk/block_150_01.jpg,Interior approach tested. Continuous two-way lighting under every supported state remains open
+Badlands,GA14,Map-wide coverage and intentional-open-space justification,NOT VERIFIED,SECTORS.md,All sectors inventoried. Unvisited cells remain open
+Badlands,GA15,Badlands geographic richness while preserving real desert openness,FAIL,after/badlands/highway_clear.jpg,"Unsealed street contact, repeated arid shrubs and cliff bands"
+Badlands,GA16,"Woodlands forest floor, ecology and credible rural properties without overbuilding",NOT APPLICABLE,README.md,Specific to Woodlands
+Badlands,GA17,"Whiteout snow, ice, alpine facility, power-state and isolation",NOT APPLICABLE,README.md,Specific to Whiteout
+Badlands,GA18,"Actual traversal, navigation, interactions and visibility preserved",NOT VERIFIED,Badlands/README.md,Local walks and clearance checks only. Complete AI and visibility comparisons remain open
+Badlands,GA19,"Existing mode, progression, loot, quest, faction, vehicle/thermal/security systems preserved",NOT VERIFIED,checks/after-map_scene-repeat.txt,Mode tests and survey counts checked. Full progression and protected gameplay unverified
+Badlands,GA20,"Real loading, quality settings, stability and state isolation",NOT VERIFIED,live/badlands/run.txt,High and normal roll 17 at Ultra. Native libraries and full settings matrix remain open
+Badlands,GA21,Runtime performance profiled or limitations explicitly recorded,PASS,profile.csv,Measured on RTX 4090. Mixed workloads prevent a reliable speedup claim
+Badlands,GA22,"Asset provenance, stable IDs, deterministic/reversible migrations",PASS,textures.csv,Original assets and existing credited bindings. Deployment identities compared and local regeneration recorded
+Badlands,GA23,Reusable authoring constraints and permanent quality standard established,PASS,../STANDARD.md,Permanent guidance linked in AGENTS.md
+Badlands,GA24,Final fixed-view comparison and visible defect review completed,PASS,comparison.csv,Fixed pairs checked with recorded residual defects. Visual acceptance separate
+Badlands,GA25,"Actual implemented changes, no substituted mockups or concept scenes",PASS,Badlands/README.md,"River Bend cafés, storefronts, service sheds and home courts run in the deployed zone"
+Badlands,GA26,"Real photographic references, not other game art/concept images, define physical target",PASS,index.html,"Boards link actual offline photographs, credits and in-engine images. References are analogues"
+Badlands,GA27,Every major material/asset family obeys measured or reference-derived world scale and physical surface response,NOT VERIFIED,textures.csv,Measured selected repeats and checked import metadata. All assets and illuminants not calibrated
+Badlands,GA28,Correctable visibly low-poly/synthetic/placeholder assets rebuilt or legally replaced,FAIL,Badlands/README.md,"Unsealed street contact, repeated arid shrubs and cliff bands"
+Badlands,GA29,"Landscape, ecology, architecture and material weathering have physically plausible formation/use context",NOT VERIFIED,after/badlands/highway_clear.jpg,Close and distant views sampled. Review natural variation across remaining cells
+Badlands,GA30,Highest-quality compatible rendering evaluated and photometrically coherent relationships proven,NOT VERIFIED,profile.csv,Ultra Forward+ tested. Cross-hardware light calibration unverified
+Badlands,GA31,Reproducible 24+ additional holdout views independently pass the photo-reference visual test,FAIL,holdouts.csv,"Unsealed street contact, repeated arid shrubs and cliff bands"
+Badlands,GA32,Continue improving all significant correctable realism defects; no “good enough for a game” sign-off,FAIL,REVIEW.md,Important visible defects remain. Continue from recorded stations
+Badlands,GA33,Building geometry improved in the actual map,NOT VERIFIED,Badlands/README.md,"River Bend cafés, storefronts, service sheds and home courts. Broader assembly and physical junction checks remain"
+Badlands,GA34,"Floor plans, room functions and exterior align",NOT VERIFIED,Badlands/walk/block_150_01.jpg,"Local walkthroughs, no exhaustive correspondence between plans and every deployed room"
+Badlands,GA35,Properties and service sides are fully integrated,NOT VERIFIED,Badlands/README.md,Local rear and entry work. Check all adjoining grades and service approaches
+Badlands,GA36,Prop models and fixtures improved in the actual map,NOT VERIFIED,Badlands/README.md,Dining and gas service revised. Check vacant shops and common kitchen stock
+Badlands,GA37,Room layouts and exterior dressing support believable use; enrich contextually cluttered spaces and correct unnecessary text signage,NOT VERIFIED,Badlands/README.md,Selected nonfunctional text reduced and fixtures dressed. Dining and gas service revised. Check vacant shops and common kitchen stock
+Badlands,GA38,"Moving parts, interaction and loot behavior preserved",NOT VERIFIED,Badlands/README.md,Café transfers exercised. Check remaining search and persistence paths
+Badlands,GA39,Replacements survive production generation and streaming,NOT VERIFIED,rollout.csv,"Deployment and reload samples recorded. Full regeneration, streaming and equivalence across all properties open"
+Badlands,GA40,Architecture and props each pass beyond the benchmark,FAIL,Badlands/README.md,"V8 and V9 open. Unsealed street contact, repeated arid shrubs and cliff bands. Dining and gas service revised. Check vacant shops and common kitchen stock"
+Woodlands,GA01,Current checkout audited; current modes/scene ownership established,PASS,README.md,"Mode, construction owner and protected scope audited at bdd54b43"
+Woodlands,GA02,Scope isolated to three maps; non-targets protected,NOT VERIFIED,checks/reports-after/woodlands.json,Seven survey pairs match. Standalone frozen HQ navigation and hub tests fail on both builds
+Woodlands,GA03,Real descriptive reference matrix and approved original art principles,PASS,references.csv,"Photographs separated from previews, earlier gameplay and supporting documents"
+Woodlands,GA04,Fixed raw baseline stations captured before work,PASS,before/woodlands/manifest.json,15 fixed stations and eight independently sampled locations on the preserved checkout
+Woodlands,GA05,All three production benchmarks pass,FAIL,Woodlands/README.md,"No regional benchmark signed off. Forest shadows, repeated roof repairs and shop stock"
+Woodlands,GA06,Clear-day lighting and calibrated PBR pass without hiding behind grading,NOT VERIFIED,support/woodlands/office_plain.jpg,Adjustment-off comparison retains the authored lighting. No common neutral relight across all assets
+Woodlands,GA07,Flat legacy siding and major low-quality materials actually corrected,FAIL,Woodlands/README.md,Changed surfaces do not cover every wall system and older inventory finish
+Woodlands,GA08,"Credible exterior construction, props, furnishing and functional rooms",NOT VERIFIED,Woodlands/README.md,"Cove cabins, cottages and shop service areas inspected. Other plans still open"
+Woodlands,GA09,Believable terrain/road/site transitions across ordinary routes,NOT VERIFIED,holdouts.csv,"Forest shadows, repeated roof repairs and shop stock"
+Woodlands,GA10,Ecologically coherent vegetation or snow/rock landscape with substantial contextually appropriate density and layering,NOT VERIFIED,sectors.csv,Regrowth in damp gaps and broken litter scale. Sector-wide ground contact unverified
+Woodlands,GA11,Climate-specific contextual PEDS weathering and shared profile integration,NOT VERIFIED,Woodlands/README.md,Meadow receiver rebaked. Broader receiver coverage and strict budgets open
+Woodlands,GA12,"Weather/time, shadows, sky and exposure coherent; no default masking",NOT VERIFIED,after/woodlands/forest_clear.jpg,"Matched light states recorded. Full weather, motion and exposure matrix open"
+Woodlands,GA13,Actual interior/exterior light transition and practical state verified,NOT VERIFIED,Woodlands/after/ridge_cabin_approach.jpg,Interior approach tested. Continuous two-way lighting under every supported state remains open
+Woodlands,GA14,Map-wide coverage and intentional-open-space justification,NOT VERIFIED,SECTORS.md,All sectors inventoried. Unvisited cells remain open
+Woodlands,GA15,Badlands geographic richness while preserving real desert openness,NOT APPLICABLE,README.md,Specific to Badlands
+Woodlands,GA16,"Woodlands forest floor, ecology and credible rural properties without overbuilding",FAIL,after/woodlands/forest_clear.jpg,"Forest shadows, repeated roof repairs and shop stock"
+Woodlands,GA17,"Whiteout snow, ice, alpine facility, power-state and isolation",NOT APPLICABLE,README.md,Specific to Whiteout
+Woodlands,GA18,"Actual traversal, navigation, interactions and visibility preserved",NOT VERIFIED,Woodlands/README.md,Local walks and clearance checks only. Complete AI and visibility comparisons remain open
+Woodlands,GA19,"Existing mode, progression, loot, quest, faction, vehicle/thermal/security systems preserved",NOT VERIFIED,checks/after-map_scene-repeat.txt,Mode tests and survey counts checked. Full progression and protected gameplay unverified
+Woodlands,GA20,"Real loading, quality settings, stability and state isolation",NOT VERIFIED,live/woodlands/run.txt,High and normal roll 17 at Ultra. Native libraries and full settings matrix remain open
+Woodlands,GA21,Runtime performance profiled or limitations explicitly recorded,PASS,profile.csv,Measured on RTX 4090. Mixed workloads prevent a reliable speedup claim
+Woodlands,GA22,"Asset provenance, stable IDs, deterministic/reversible migrations",PASS,textures.csv,Original assets and existing credited bindings. Deployment identities compared and local regeneration recorded
+Woodlands,GA23,Reusable authoring constraints and permanent quality standard established,PASS,../STANDARD.md,Permanent guidance linked in AGENTS.md
+Woodlands,GA24,Final fixed-view comparison and visible defect review completed,PASS,comparison.csv,Fixed pairs checked with recorded residual defects. Visual acceptance separate
+Woodlands,GA25,"Actual implemented changes, no substituted mockups or concept scenes",PASS,Woodlands/README.md,"Cove cabins, cottages and shop service areas run in the deployed zone"
+Woodlands,GA26,"Real photographic references, not other game art/concept images, define physical target",PASS,index.html,"Boards link actual offline photographs, credits and in-engine images. References are analogues"
+Woodlands,GA27,Every major material/asset family obeys measured or reference-derived world scale and physical surface response,NOT VERIFIED,textures.csv,Measured selected repeats and checked import metadata. All assets and illuminants not calibrated
+Woodlands,GA28,Correctable visibly low-poly/synthetic/placeholder assets rebuilt or legally replaced,FAIL,Woodlands/README.md,"Forest shadows, repeated roof repairs and shop stock"
+Woodlands,GA29,"Landscape, ecology, architecture and material weathering have physically plausible formation/use context",NOT VERIFIED,after/woodlands/forest_clear.jpg,Close and distant views sampled. Review natural variation across remaining cells
+Woodlands,GA30,Highest-quality compatible rendering evaluated and photometrically coherent relationships proven,NOT VERIFIED,profile.csv,Ultra Forward+ tested. Cross-hardware light calibration unverified
+Woodlands,GA31,Reproducible 24+ additional holdout views independently pass the photo-reference visual test,FAIL,holdouts.csv,"Forest shadows, repeated roof repairs and shop stock"
+Woodlands,GA32,Continue improving all significant correctable realism defects; no “good enough for a game” sign-off,FAIL,REVIEW.md,Important visible defects remain. Continue from recorded stations
+Woodlands,GA33,Building geometry improved in the actual map,NOT VERIFIED,Woodlands/README.md,"Cove cabins, cottages and shop service areas. Broader assembly and physical junction checks remain"
+Woodlands,GA34,"Floor plans, room functions and exterior align",NOT VERIFIED,Woodlands/after/ridge_cabin_approach.jpg,"Local walkthroughs, no exhaustive correspondence between plans and every deployed room"
+Woodlands,GA35,Properties and service sides are fully integrated,NOT VERIFIED,Woodlands/README.md,Local rear and entry work. Check all adjoining grades and service approaches
+Woodlands,GA36,Prop models and fixtures improved in the actual map,NOT VERIFIED,Woodlands/README.md,Hearth and washing revised. More evidence needed for ordinary merchandise
+Woodlands,GA37,Room layouts and exterior dressing support believable use; enrich contextually cluttered spaces and correct unnecessary text signage,NOT VERIFIED,Woodlands/README.md,Selected nonfunctional text reduced and fixtures dressed. Hearth and washing revised. More evidence needed for ordinary merchandise
+Woodlands,GA38,"Moving parts, interaction and loot behavior preserved",NOT VERIFIED,Woodlands/README.md,Exploration has no raid allocation. Verify remaining world interactions
+Woodlands,GA39,Replacements survive production generation and streaming,NOT VERIFIED,rollout.csv,"Deployment and reload samples recorded. Full regeneration, streaming and equivalence across all properties open"
+Woodlands,GA40,Architecture and props each pass beyond the benchmark,FAIL,Woodlands/README.md,"V8 and V9 open. Forest shadows, repeated roof repairs and shop stock. Hearth and washing revised. More evidence needed for ordinary merchandise"
+Whiteout,GA01,Current checkout audited; current modes/scene ownership established,PASS,README.md,"Mode, construction owner and protected scope audited at bdd54b43"
+Whiteout,GA02,Scope isolated to three maps; non-targets protected,NOT VERIFIED,checks/reports-after/whiteout.json,Seven survey pairs match. Standalone frozen HQ navigation and hub tests fail on both builds
+Whiteout,GA03,Real descriptive reference matrix and approved original art principles,PASS,references.csv,"Photographs separated from previews, earlier gameplay and supporting documents"
+Whiteout,GA04,Fixed raw baseline stations captured before work,PASS,before/whiteout/manifest.json,15 fixed stations and eight independently sampled locations on the preserved checkout
+Whiteout,GA05,All three production benchmarks pass,FAIL,Whiteout/README.md,"No regional benchmark signed off. Ice grain, roof rime, exposed stone and repeated wet service finishes"
+Whiteout,GA06,Clear-day lighting and calibrated PBR pass without hiding behind grading,NOT VERIFIED,support/whiteout/mess_plain.jpg,Adjustment-off comparison retains the authored lighting. No common neutral relight across all assets
+Whiteout,GA07,Flat legacy siding and major low-quality materials actually corrected,FAIL,Whiteout/README.md,Changed surfaces do not cover every wall system and older inventory finish
+Whiteout,GA08,"Credible exterior construction, props, furnishing and functional rooms",NOT VERIFIED,Whiteout/README.md,"Borealis C04, F06 and the common shower fitting inspected. Other plans still open"
+Whiteout,GA09,Believable terrain/road/site transitions across ordinary routes,NOT VERIFIED,holdouts.csv,"Ice grain, roof rime, exposed stone and repeated wet service finishes"
+Whiteout,GA10,Ecologically coherent vegetation or snow/rock landscape with substantial contextually appropriate density and layering,NOT VERIFIED,sectors.csv,"Drift, fir skirts, pressure seams and skirting talus. Sector-wide ground contact unverified"
+Whiteout,GA11,Climate-specific contextual PEDS weathering and shared profile integration,NOT VERIFIED,Whiteout/README.md,Live snow loads and wet fittings. Remaining PEDS receivers unverified
+Whiteout,GA12,"Weather/time, shadows, sky and exposure coherent; no default masking",NOT VERIFIED,after/whiteout/valley_clear.jpg,"Matched light states recorded. Full weather, motion and exposure matrix open"
+Whiteout,GA13,Actual interior/exterior light transition and practical state verified,NOT VERIFIED,Whiteout/revised/C04_walk_1.jpg,Interior approach tested. Continuous two-way lighting under every supported state remains open
+Whiteout,GA14,Map-wide coverage and intentional-open-space justification,NOT VERIFIED,SECTORS.md,All sectors inventoried. Unvisited cells remain open
+Whiteout,GA15,Badlands geographic richness while preserving real desert openness,NOT APPLICABLE,README.md,Specific to Badlands
+Whiteout,GA16,"Woodlands forest floor, ecology and credible rural properties without overbuilding",NOT APPLICABLE,README.md,Specific to Woodlands
+Whiteout,GA17,"Whiteout snow, ice, alpine facility, power-state and isolation",FAIL,after/whiteout/valley_clear.jpg,"Ice grain, roof rime, exposed stone and repeated wet service finishes"
+Whiteout,GA18,"Actual traversal, navigation, interactions and visibility preserved",NOT VERIFIED,Whiteout/README.md,Local walks and clearance checks only. Complete AI and visibility comparisons remain open
+Whiteout,GA19,"Existing mode, progression, loot, quest, faction, vehicle/thermal/security systems preserved",NOT VERIFIED,checks/after-map_scene-repeat.txt,Mode tests and survey counts checked. Full progression and protected gameplay unverified
+Whiteout,GA20,"Real loading, quality settings, stability and state isolation",NOT VERIFIED,live/whiteout/run.txt,High and normal roll 17 at Ultra. Native libraries and full settings matrix remain open
+Whiteout,GA21,Runtime performance profiled or limitations explicitly recorded,PASS,profile.csv,Measured on RTX 4090. Mixed workloads prevent a reliable speedup claim
+Whiteout,GA22,"Asset provenance, stable IDs, deterministic/reversible migrations",PASS,textures.csv,Original assets and existing credited bindings. Deployment identities compared and local regeneration recorded
+Whiteout,GA23,Reusable authoring constraints and permanent quality standard established,PASS,../STANDARD.md,Permanent guidance linked in AGENTS.md
+Whiteout,GA24,Final fixed-view comparison and visible defect review completed,PASS,comparison.csv,Fixed pairs checked with recorded residual defects. Visual acceptance separate
+Whiteout,GA25,"Actual implemented changes, no substituted mockups or concept scenes",PASS,Whiteout/README.md,"Borealis C04, F06 and the common shower fitting run in the deployed zone"
+Whiteout,GA26,"Real photographic references, not other game art/concept images, define physical target",PASS,index.html,"Boards link actual offline photographs, credits and in-engine images. References are analogues"
+Whiteout,GA27,Every major material/asset family obeys measured or reference-derived world scale and physical surface response,NOT VERIFIED,textures.csv,Measured selected repeats and checked import metadata. All assets and illuminants not calibrated
+Whiteout,GA28,Correctable visibly low-poly/synthetic/placeholder assets rebuilt or legally replaced,FAIL,Whiteout/README.md,"Ice grain, roof rime, exposed stone and repeated wet service finishes"
+Whiteout,GA29,"Landscape, ecology, architecture and material weathering have physically plausible formation/use context",NOT VERIFIED,after/whiteout/valley_clear.jpg,Close and distant views sampled. Review natural variation across remaining cells
+Whiteout,GA30,Highest-quality compatible rendering evaluated and photometrically coherent relationships proven,NOT VERIFIED,profile.csv,Ultra Forward+ tested. Cross-hardware light calibration unverified
+Whiteout,GA31,Reproducible 24+ additional holdout views independently pass the photo-reference visual test,FAIL,holdouts.csv,"Ice grain, roof rime, exposed stone and repeated wet service finishes"
+Whiteout,GA32,Continue improving all significant correctable realism defects; no “good enough for a game” sign-off,FAIL,REVIEW.md,Important visible defects remain. Continue from recorded stations
+Whiteout,GA33,Building geometry improved in the actual map,NOT VERIFIED,Whiteout/README.md,"Borealis C04, F06 and the common shower fitting. Broader assembly and physical junction checks remain"
+Whiteout,GA34,"Floor plans, room functions and exterior align",NOT VERIFIED,Whiteout/revised/C04_walk_1.jpg,"Local walkthroughs, no exhaustive correspondence between plans and every deployed room"
+Whiteout,GA35,Properties and service sides are fully integrated,NOT VERIFIED,Whiteout/README.md,Local rear and entry work. Check all adjoining grades and service approaches
+Whiteout,GA36,Prop models and fixtures improved in the actual map,NOT VERIFIED,Whiteout/README.md,Shower and utility work revised. Inspect repeated use marks across departments
+Whiteout,GA37,Room layouts and exterior dressing support believable use; enrich contextually cluttered spaces and correct unnecessary text signage,NOT VERIFIED,Whiteout/README.md,Selected nonfunctional text reduced and fixtures dressed. Shower and utility work revised. Inspect repeated use marks across departments
+Whiteout,GA38,"Moving parts, interaction and loot behavior preserved",NOT VERIFIED,Whiteout/README.md,Wet service route and searches exercised. Remaining access and failure states open
+Whiteout,GA39,Replacements survive production generation and streaming,NOT VERIFIED,rollout.csv,"Deployment and reload samples recorded. Full regeneration, streaming and equivalence across all properties open"
+Whiteout,GA40,Architecture and props each pass beyond the benchmark,FAIL,Whiteout/README.md,"V8 and V9 open. Ice grain, roof rime, exposed stone and repeated wet service finishes. Shower and utility work revised. Inspect repeated use marks across departments"

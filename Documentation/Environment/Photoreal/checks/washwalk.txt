@@ -1,0 +1,27 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+DEPLOYMENT stage 0.3 registries 1078 nav 62990
+PAN channel wet 118 dry 323
+PAN quarry wet 48 dry 393
+PAN canyon wet 3 dry 438
+PAN fuel wet 6 dry 435
+PAN ellisside wet 14 dry 427
+PAN mercy wet 6 dry 435
+PAN plateau wet 5 dry 436
+PAN freight wet 27 dry 414
+LINE posts 39 minimum midspan clearance 8.98844623565674
+PASSAGE window sampled 184 roof (176.0, 39.41552, 264.0)
+PASSAGE cut sampled 105 roof (1232.0, 49.53448, 1304.0)
+WASH 965 checks, 0 failures

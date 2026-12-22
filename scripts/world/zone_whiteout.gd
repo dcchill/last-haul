@@ -19,6 +19,7 @@ var population := preload("res://scripts/world/whiteout/population.gd").new()
 var fitout := preload("res://scripts/world/whiteout/fitout.gd").new()
 var archive := preload("res://scripts/world/whiteout/archive.gd").new()
 var _stream_time := 0.0
+var _solar_hour := 0.
 var _under_rock := false
 var _surface := []
 const SECTOR_REACH := 57.0
@@ -35,6 +36,9 @@ func districts() -> Array:
 	return [{"rect":Terrain.AREA, "mood":"borealis"}]
 
 func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
+	# Classify the surface using the chase camera's presented pose. Reading
+	# its previous position on insertion can hide the entire mountainside.
+	process_priority = 1
 	plans = JSON.parse_string(FileAccess.get_file_as_string(PLANS))
 	display_name = MANIFEST.TITLE
 	bounds = Terrain.AREA
@@ -57,6 +61,7 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	snow.name = "Snow"
 	add_child(snow)
 	snow.build(terrain)
+	terrain.bind_drift(snow.drift)
 	lift = FreightLift.new()
 	lift.name = "FreightLift"
 	add_child(lift)
@@ -286,11 +291,11 @@ func _fade_cable(dead: bool) -> void:
 func _process(dt: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera:
-		camera.far = 96.0 if _under_rock else 13000.0
 		_stream_time -= dt
 		if _stream_time <= 0 and DisplayServer.get_name() != "headless":
 			stream_at(camera.global_position)
 			_stream_time = .1
+		camera.far = 96.0 if _under_rock else 13000.0
 
 func sun_height() -> float:
 	return 0.71
@@ -298,8 +303,35 @@ func sun_height() -> float:
 func _fog_colour(hour: float) -> Color:
 	return Color(.53,.63,.76).lerp(Color(.32,.40,.52),DayCycle.lateness(hour)).lerp(Color(.14,.20,.28),DayCycle.darkness(hour))
 
+func light_for_hour(hour: float) -> void:
+	_solar_hour = hour
+	super.light_for_hour(hour)
+
 func adjust_look(look: Dictionary, late: float) -> void:
 	var day := 1.0-late
+	var fog: bool = conditions.get("weather","") == "fog"
+	var cover := 1. if fog else 0.
+	var climate: Dictionary = conditions.get("climate",{})
+	var rate := snow.precipitation if snow else 0.
+	if climate.has("bands"):
+		# The raid packet describes the first band only. Sample it at
+		# insertion, then use the thermal clock's interpolated storm state.
+		var state := Climate.State.new()
+		if snow and snow.world:
+			state = snow.world.state
+		else:
+			Climate.sample(climate,0.,state)
+		rate = state.snow
+		cover = maxf(cover,state.cloud)
+	elif climate.get("precip","") == "snow":
+		rate = maxf(rate,climate.get("precip_rate",0.))
+	cover = maxf(cover,rate)
+	if climate.has("bands") or rate>0.:
+		var local := {"weather":"fog" if fog else "clear"}
+		var dry := sky_look(local,_solar_hour)
+		local.climate = {"precip":"snow","precip_rate":rate}
+		look.merge(_mix_looks(dry,sky_look(local,_solar_hour),cover),true)
+	var clear := day*(1.-smoothstep(.05,.84,cover))
 	# Keep the reflected blue of the snowfield while the sun is below the
 	# ridge and the moon has yet to rise. The moon takes over gradually.
 	var twilight := late*(1.0-smoothstep(.58,2.4,look.ambient_gain))
@@ -317,3 +349,13 @@ func adjust_look(look: Dictionary, late: float) -> void:
 	look.belly_color = (look.belly_color as Color).lerp(Color(.20,.23,.29),twilight)
 	look.gap_color = (look.gap_color as Color).lerp(Color(.43,.50,.61),twilight)
 	look.ground_color = (look.ground_color as Color).lerp(Color(.13,.16,.23),twilight)
+	# Colder sky openings between fronts and a warm, directional key.
+	# Retain the existing twilight fill and full storm veil.
+	look.sun_disc_radius = lerpf(look.sun_disc_radius,.32,clear)
+	look.cloud_color = (look.cloud_color as Color).lerp(Color(.49,.65,.81),clear*.86)
+	look.belly_color = (look.belly_color as Color).lerp(Color(.28,.47,.67),clear*.91)
+	look.gap_color = (look.gap_color as Color).lerp(Color(.91,.94,.98),clear)
+	look.ground_color = (look.ground_color as Color).lerp(Color(.43,.49,.56),day*.67)
+	look.sun_color = (look.sun_color as Color).lerp(Color(1.,.965,.91),clear*.92)
+	look.sun_energy *= 1.+.24*clear
+	look.shadow_blur *= 1.-.29*clear

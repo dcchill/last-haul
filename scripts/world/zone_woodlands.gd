@@ -21,6 +21,7 @@ var terrain: DemTerrain
 var school: Node3D
 var _dispatch: STATION
 var _mist: FogMaterial
+var _meadow_spill: Array[SpotLight3D] = []
 # Channel samples in woodlands_features.json, clear of the occupied lots.
 const POOLS := [Vector2(-2711.6,1095.2),Vector2(-2681.2,840.5),Vector2(2348.4,2221.7),
 	Vector2(644.,419.5),Vector2(4113.9,-385.4)]
@@ -47,6 +48,9 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	display_name = TITLE
 	bounds = BOUNDS
 	terrain = get_node("Terrain")
+	# Stream after the chase camera moves. Its initial origin is kilometres
+	# from the preloaded insertion and would evict those trees immediately.
+	terrain.process_priority = 1
 	atmosphere = Regional.new(Regional.COVE,conditions_)
 	build_outdoor(rng_, conditions_, INSERTION_IDS[0])
 	var chart := AtlasTexture.new()
@@ -64,6 +68,7 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	var settlements := preload("res://scripts/world/terrain/cove_settlements.gd").new()
 	add_child(settlements)
 	settlements.build(self)
+	_meadow_spill = settlements.get_node("Meadow Cabin").window_spill
 	preload("res://scripts/world/terrain/cove_plan.gd").new().build(self)
 	preload("res://scripts/world/terrain/cove_backcountry.gd").new().build(self)
 	terrain.prime(spots)
@@ -98,6 +103,9 @@ func light_for_hour(hour: float) -> void:
 	super.light_for_hour(hour)
 	if terrain and atmosphere:
 		terrain.apply_rain(atmosphere.wet)
+		var daylight := (1.-grade.night)*(1.-grade.late*.48)*(1.-atmosphere.wet*.31)
+		for light in _meadow_spill:
+			light.light_energy = 1.74*daylight
 		if _mist:
 			var stillness := 1.-smoothstep(2.,6.,atmosphere.wind)
 			var damp := smoothstep(.44,.92,atmosphere.humidity)

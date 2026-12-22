@@ -1,0 +1,168 @@
+eidolon_traverse
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/.lh-baseline-bdd54b43/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+RUN test_eidolon_traverse.test_pilot_rooms_are_kit_finished
+RUN test_eidolon_traverse.test_kit_rooms_have_a_lighting_identity
+RUN test_eidolon_traverse.test_room_mood_override_reaches_the_grade
+RUN test_eidolon_traverse.test_every_place_is_reachable
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property border_size is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:364)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+WARNING: Scav AI: the native extension (lasthaul_scav) is not loaded; ordinary scavs use the legacy brain
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] wanted (res://scripts/ai/scav/scav_director.gd:80)
+         [1] _scav_director (res://scripts/raid/raid.gd:679)
+         [2] _spawn_infected (res://scripts/raid/raid.gd:582)
+         [3] _insert (res://scripts/raid/raid.gd:491)
+         [4] _on_nav_ready (res://scripts/raid/raid.gd:483)
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the garage ground
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the garage first deck
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the garage roof
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the HQ lobby
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the HQ courtyard
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the HQ first floor west
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the HQ boardroom
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the HQ top floor east
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the skybridge
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the R&D prototype hall
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the R&D first floor gallery
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the R&D rack room
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the security ops
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the security monitor floor
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the stair house
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the foot of the stair
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the stair landing
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the ramp bay foot
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the ramp lane
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the cooling
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the switchgear
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the north service run
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the stair run
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the AI core west door
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the AI core east door
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the AI core south door
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the AI core
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the west corridor
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the loot nook
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the crawlway
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the depot
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the bottom lane
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the security room
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the security cache
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the prototype room
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the prototype observation
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] path reaches the substructure lift
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] insertion treeline reaches 0 open extracts
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] insertion north_gate reaches 0 open extracts
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] insertion south_road reaches 0 open extracts
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] key_eidolon_cache can be reached ((139.5, 9.2, 76.0))
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] key_eidolon_security can be reached ((214.3, 0.86, 311.0))
+FAIL [test_eidolon_traverse.test_every_place_is_reachable] key_eidolon_proto can be reached ((305.5, 1.02, 140.0))
+
+193 checks, 43 failures

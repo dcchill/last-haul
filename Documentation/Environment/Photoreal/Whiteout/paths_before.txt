@@ -1,0 +1,161 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+ENTRY rock_shelter
+FIT 857 rooms, 7784 articles, 319 active searches, empty 0 []
+FIT groups 432 supported equipment sets 542
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 1 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+WARNING: Navigation region synchronization had 2 edge error(s).
+More than 2 edges tried to occupy the same map rasterization space.
+This causes a logical error in the navigation mesh geometry and is commonly caused by overlap or too densely placed edges.
+Consider baking with a higher 'cell_size', greater geometry margin, and less detailed bake objects to cause fewer edges.
+Consider lowering the 'navigation/3d/merge_rasterizer_cell_scale' in the project settings.
+This warning can be toggled under 'navigation/3d/warnings/navmesh_edge_merge_errors' in the project settings.
+     at: _build_step_find_edge_connection_pairs (modules/navigation_3d/3d/nav_region_builder_3d.cpp:219)
+RAID ready ms 4556
+NAV ms 1822 polygons 356004
+SYNCED 100 in 54 ms, map iteration 4
+EMPTY 0
+PROBE north_col offset (0.0, 0.110001, 0.0)
+PROBE relay_saddle offset (-0.009552, 0.086655, -0.001709)
+PROBE snow_gauge offset (0.004868, 0.157181, -0.007141)
+PROBE intake_trail offset (0.0, 0.139999, 0.0)
+PROBE north_cut offset (0.004089, 0.148457, 0.00415)
+PROBE penstock offset (0.000305, 0.152374, -0.001892)
+PROBE western_firs offset (-0.001648, 0.139755, -0.002502)
+PROBE old_trace offset (-0.002502, 0.141739, 0.000839)
+PROBE timber_spur offset (-0.00293, 0.218826, -0.001915)
+PROBE survey_bench offset (0.00531, 0.220108, 0.000305)
+PROBE rock_shelter offset (-0.002258, 0.172989, -0.001495)
+PROBE south_ridge offset (0.000488, 0.140549, 0.002228)
+PROBE service_cairn offset (0.001007, 0.144318, -0.002014)
+PROBE tree_line offset (0.0, 0.199997, 0.0)
+PROBE freight_verge offset (-0.00032, 0.097614, -0.001221)
+PROBE moraine offset (0.002228, 0.188026, -0.003357)
+PROBE east_pass offset (0.0, 0.150009, 0.0)
+PROBE reservoir_overlook offset (-0.00238, 0.157951, 0.003586)
+PROBE east_landing offset (0.000854, 0.133652, 0.003433)
+PROBE dam_shoulder offset (0.003479, 0.206645, 0.0)
+WALKED 0 (-60.575, 150.1207, -329.1482)
+DPM 206 ticks, 9.59817504882812 m, 4 waypoints, exit (-60.575, 150.1207, -325.6712)
+WALKED 0 (-49.425, 150.1207, -329.1482)
+DPM 412 ticks, 19.1963500976562 m, 4 waypoints, exit (-49.425, 150.1207, -325.6712)
+WALKED 0 (-60.575, 150.1207, -320.857)
+DPM 618 ticks, 28.7946472167969 m, 4 waypoints, exit (-60.575, 150.1207, -324.3288)
+WALKED 0 (-49.425, 150.1207, -320.857)
+DPM 824 ticks, 38.3929443359375 m, 4 waypoints, exit (-49.425, 150.1207, -324.3288)
+WALKED 0 (340.875, 10.1207, 178.1064)
+DPM 1072 ticks, 50.4464985132217 m, 4 waypoints, exit (340.875, 10.1207, 182.324)
+WALKED 0 (335.125, 10.1207, 178.1064)
+DPM 1320 ticks, 62.4244495630264 m, 4 waypoints, exit (335.125, 10.1207, 182.324)
+WALKED 0 (340.4178, 10.1207, 187.8887)
+DPM 1568 ticks, 74.4025532007217 m, 4 waypoints, exit (340.4178, 10.1207, 183.676)
+WALKED 0 (334.6678, 10.1207, 187.8887)
+DPM 1816 ticks, 86.3806568384171 m, 4 waypoints, exit (334.6678, 10.1207, 183.676)
+ROOM WALK 8 round trips, 86.3806568384171 m, failures 0
+DESKS 266 computer stations, 246 other task sets
+LAYOUT 857 rooms, 319 search targets, navigation true, failures 0
+SEARCH B04 Cable drums / electronics case loose_tech hold 1.96 stacks 1 Open Cable drums / electronics case
+SEARCH C04 Clean change / locker locker hold 2.156 stacks 1 Open Clean change / locker
+SEARCH D04 Change / locker locker hold 2.156 stacks 1 Open Change / locker
+SEARCH D04 WC / bathroom cabinet bathroom_cabinet hold 1.372 stacks 0 Open WC / bathroom cabinet (empty)
+SEARCH D04 Watch / electronics case electronics_case hold 1.764 stacks 2 Open Watch / electronics case
+SEARCH E02 Inspection / filing cabinet filing_drawer hold 1.176 stacks 1 Open Inspection / filing cabinet
+SEARCH F02 Living 1 / tv stand quick_bag hold 1.274 stacks 1 Open Living 1 / tv stand
+SEARCH F02 Bedroom 2 / nightstand house_bedroom hold 1.96 stacks 1 Open Bedroom 2 / nightstand
+SEARCH F02 Bath 2 / bathroom cabinet bathroom_cabinet hold 1.372 stacks 0 Open Bath 2 / bathroom cabinet (empty)
+SEARCH F02 Riser service / tool box tool_kit hold 1.372 stacks 1 Open Riser service / tool box
+SEARCH F02 Bedroom 3 / nightstand house_bedroom hold 1.96 stacks 1 Open Bedroom 3 / nightstand
+SEARCH F02 Kitchen 4 / food cooler house_kitchen hold 1.764 stacks 2 Open Kitchen 4 / food cooler
+SEARCH F02 Bedroom 4 / nightstand house_bedroom hold 1.96 stacks 2 Open Bedroom 4 / nightstand
+SEARCH F02 Linen / bathroom cabinet quick_bag hold 1.274 stacks 1 Open Linen / bathroom cabinet
+SEARCH F02 Riser service / tool box tool_kit hold 1.372 stacks 2 Open Riser service / tool box
+SEARCH F02 Guest room / nightstand house_bedroom hold 1.96 stacks 2 Open Guest room / nightstand
+SEARCH F02 Washroom / bathroom cabinet bathroom_cabinet hold 1.372 stacks 1 Open Washroom / bathroom cabinet
+SEARCH F02 Living / tv stand quick_bag hold 1.274 stacks 2 Open Living / tv stand
+SEARCH F06 Soiled intake / shelf metal quick_bag hold 1.274 stacks 3 Open Soiled intake / shelf metal
+SEARCH F07 Drying / shelf metal quick_bag hold 1.274 stacks 3 Open Drying / shelf metal
+SEARCH G02 WC / bathroom cabinet bathroom_cabinet hold 1.372 stacks 1 Open WC / bathroom cabinet
+SEARCH G02 Inspection / filing cabinet filing_drawer hold 1.176 stacks 0 Open Inspection / filing cabinet (empty)
+SEARCH locker Engineer locker locker hold 2.156 stacks 2 Open Engineer locker
+SEARCH filing_cabinet Shift files filing_drawer hold 1.176 stacks 1 Open Shift files
+SEARCH tool_chest Fitter's chest tool_cabinet hold 2.548 stacks 3 Open Fitter's chest
+SEARCH electronics_case Telemetry spares electronics_case hold 1.764 stacks 2 Open Telemetry spares
+SEARCH tool_chest Filter tools tool_cabinet hold 2.548 stacks 2 Open Filter tools
+SEARCH duffel_bag Night shift bag quick_bag hold 1.274 stacks 2 Open Night shift bag
+SEARCH metal_crate Undelivered stock crate hold 2.352 stacks 2 Open Undelivered stock
+SEARCH medical_case Responder kit medical_case hold 1.568 stacks 3 Open Responder kit
+SEARCH research_case Treatment records wo_restricted hold 3.724 stacks 5 Open Treatment records
+SEARCH electronics_case Panel spares wo_compute hold 3.185 stacks 2 Open Panel spares
+SEARCH electronics_case Gamma reserve wo_compute hold 3.185 stacks 3 Open Gamma reserve
+SEARCH total 330 locked 0 initially empty 26 stacks 574 failures 0
+LOAD ms 11273 window (64, 64)
+SURVEY 1004 surface probes, 21 overlying hits, 1204 scenery probes, failures 0

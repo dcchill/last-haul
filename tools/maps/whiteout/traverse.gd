@@ -8,12 +8,18 @@ var routes := 0
 var steps := 0
 var distance := 0.0
 
-func rooms(raid: Raid) -> int:
+func rooms(raid: Raid, wet_sites := false) -> int:
 	# Cross the actual threshold, walk down the aisle and turn back out.
 	player = raid.player
 	var initial := player.condition.god_mode
 	player.condition.god_mode = true
-	for spec in [["F01",0,"Twin 03",-2.28],["F03",0,"Serving",-2.3],["F04",1,"Ward 2",-2.38]]:
+	var cases := [["F01",0,"Twin 03",-2.28],["F03",0,"Serving",-2.3],["F04",1,"Ward 2",-2.38]]
+	if wet_sites:
+		cases.clear()
+		for code in ["C04","F06"]:
+			for room in raid.zone.survey.catalogue[code].decks[0].rooms:
+				cases.append([code,0,room[0],-1.21 if code=="C04" else -1.65])
+	for spec in cases:
 		var b: Node3D = raid.zone.survey.catalogue[spec[0]]
 		var deck: Dictionary = b.decks[spec[1]]
 		for r in deck.rooms:
@@ -38,7 +44,7 @@ func rooms(raid: Raid) -> int:
 			if await _follow(targets,false):
 				push_error("Blocked aisle "+spec[2])
 				errors += 1
-	if routes!=3:
+	if routes!=(8 if wet_sites else 3):
 		errors += 1
 	player.condition.god_mode = initial
 	print("ROOM WALK ",routes," round trips, ",distance," m, failures ",errors)

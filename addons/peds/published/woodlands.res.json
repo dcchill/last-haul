@@ -59,38 +59,53 @@
         ],
         [
           "",
+          "concrete",
+          0.95
+        ],
+        [
+          "",
           "brick",
+          0.95
+        ],
+        [
+          "",
+          "metal",
           0.95
         ]
       ],
       "climate": "woodlands",
       "condition": "abandoned",
       "decal_limit": 4,
-      "details": 15,
-      "hash": "fbc59f67cc6a028e0b05d83d59ce66003f3652f8faec36b6d5d7ffca9717fa0d",
+      "details": 20,
+      "hash": "1d08111c590de949ad76a81665c93fac0a04771d75ab75da2a9ac599296f2371",
       "openings": 7,
       "physical": [
         "leaves",
+        "repairs",
+        "splinter",
         "leaves",
-        "repairs",
-        "splinter",
         "splinter",
         "splinter",
         "splinter",
         "splinter",
         "splinter",
         "repairs",
-        "rubble",
         "repairs",
         "repairs",
+        "repairs",
+        "repairs",
+        "leaves",
+        "glass",
+        "leaves",
         "vine",
-        "leaves"
+        "vine",
+        "glass"
       ],
       "protected": 7,
       "rooms": [
         "cabin"
       ],
-      "samples": 81,
+      "samples": 90,
       "seed": 90673705,
       "sources": [
         [
@@ -171,7 +186,21 @@
           ]
         ],
         [
+          ":basalt",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
           ":brick",
+          "",
+          [
+            ""
+          ]
+        ],
+        [
+          ":slate",
           "",
           [
             ""
@@ -180,13 +209,13 @@
       ],
       "stats": {
         "concave": 4,
-        "connected": 7700,
-        "convex": 11964,
+        "connected": 10856,
+        "convex": 17016,
         "corners": 0,
-        "exposed": 457,
-        "interior": 613,
-        "rejected": 6026,
-        "sheltered": 5486
+        "exposed": 774,
+        "interior": 598,
+        "rejected": 8016,
+        "sheltered": 8848
       },
       "usage": "residential",
       "weights": {
@@ -242,7 +271,7 @@
     "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
     "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
   },
-  "digest": "e8a94ea76467ca6d4c6ba9b87ddd5a7d3c30a1b969e706108c86369a02c3e356",
+  "digest": "31e1563a86834fe6bc42cd45f352ac5e76de49f5e44231bc7225d4b013901a19",
   "errors": [],
   "hits": 0,
   "skipped": [],

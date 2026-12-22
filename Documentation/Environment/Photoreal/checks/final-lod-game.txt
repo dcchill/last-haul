@@ -1,0 +1,223 @@
+map_scene,architecture,day_cycle,map_availability,roads,water,whiteout,badlands_encounters,woodlands_features
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+RUN test_badlands_encounters.test_dispatch_extraction
+RUN test_badlands_encounters.test_west_watch
+RUN test_badlands_encounters.test_badlands_deployment
+WARNING: Scav AI: the native extension (lasthaul_scav) is not loaded; ordinary scavs use the legacy brain
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] wanted (res://scripts/ai/scav/scav_director.gd:80)
+         [1] _scav_director (res://scripts/raid/raid.gd:679)
+         [2] _spawn_infected (res://scripts/raid/raid.gd:582)
+         [3] _insert (res://scripts/raid/raid.gd:491)
+         [4] _on_nav_ready (res://scripts/raid/raid.gd:483)
+RUN test_architecture.test_installed_storage_contract
+RUN test_whiteout.test_rolls_have_consistent_services_and_clock
+RUN test_whiteout.test_operations_and_rations_have_distinct_furniture
+RUN test_whiteout.test_room_names_keep_their_department_and_stock
+RUN test_whiteout.test_local_fixtures
+RUN test_whiteout.test_borealis_furniture
+RUN test_whiteout.test_decontamination_fixtures
+WET FIXTURE rinse_station [P: (-0.7305, 0.0, -0.367136), S: (1.461, 2.3155, 0.731707)] slots 6 triangles 7952
+WET FIXTURE shower_bay [P: (-0.615399, 0.0, -0.492399), S: (1.230797, 2.2315, 0.984797)] slots 12 triangles 4276
+WET FIXTURE laundry_pair [P: (-0.412, 0.0, -0.4465), S: (0.824, 2.092, 0.9615)] slots 12 triangles 8024
+WET FIXTURE folding_station [P: (-0.92, 0.0, -0.39), S: (1.84, 1.275, 0.796666)] slots 13 triangles 1880
+WET FIXTURE wash_sink [P: (-1.1, 0.0, -0.375), S: (2.2, 1.44, 0.731)] slots 6 triangles 2792
+RUN test_whiteout.test_shift_props
+RUN test_whiteout.test_schedule_and_contents
+RUN test_whiteout.test_surface_routes_match_the_baked_ground
+RUN test_whiteout.test_stairs_meet_the_next_slab
+RUN test_map_scene.test_baked_faces_do_not_fight
+RUN test_map_scene.test_architecture_does_not_wobble
+WARNING: res://scenes/maps/everglades/everglades.tscn:14 - ext_resource, invalid UID: uid://bb4h3a0e53wru - using text path instead: res://scenes/maps/everglades/buildings/boat_shed.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] make_zone (res://scripts/raid/raid.gd:340)
+         [1] test_architecture_does_not_wobble (res://tests/test_map_scene.gd:29)
+         [2] _ready (res://tests/run_tests.gd:60)
+         [3] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+WARNING: res://scenes/maps/everglades/everglades.tscn:17 - ext_resource, invalid UID: uid://0tw8ooa4jchl - using text path instead: res://scenes/maps/everglades/buildings/bait_marina.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] make_zone (res://scripts/raid/raid.gd:340)
+         [1] test_architecture_does_not_wobble (res://tests/test_map_scene.gd:29)
+         [2] _ready (res://tests/run_tests.gd:60)
+         [3] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+RUN test_map_scene.test_every_piece_is_configured
+  map pieces: 9948
+WARNING: res://scenes/maps/everglades/everglades.tscn:14 - ext_resource, invalid UID: uid://bb4h3a0e53wru - using text path instead: res://scenes/maps/everglades/buildings/boat_shed.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] make_zone (res://scripts/raid/raid.gd:340)
+         [1] test_every_piece_is_configured (res://tests/test_map_scene.gd:55)
+         [2] _ready (res://tests/run_tests.gd:60)
+         [3] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+WARNING: res://scenes/maps/everglades/everglades.tscn:17 - ext_resource, invalid UID: uid://0tw8ooa4jchl - using text path instead: res://scenes/maps/everglades/buildings/bait_marina.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] make_zone (res://scripts/raid/raid.gd:340)
+         [1] test_every_piece_is_configured (res://tests/test_map_scene.gd:55)
+         [2] _ready (res://tests/run_tests.gd:60)
+         [3] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+  map pieces: 12229
+RUN test_map_scene.test_relief_stays_clear_of_fixed_things
+WARNING: res://scenes/maps/everglades/everglades.tscn:14 - ext_resource, invalid UID: uid://bb4h3a0e53wru - using text path instead: res://scenes/maps/everglades/buildings/boat_shed.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] test_relief_stays_clear_of_fixed_things (res://tests/test_map_scene.gd:90)
+         [1] _ready (res://tests/run_tests.gd:60)
+         [2] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+WARNING: res://scenes/maps/everglades/everglades.tscn:17 - ext_resource, invalid UID: uid://0tw8ooa4jchl - using text path instead: res://scenes/maps/everglades/buildings/bait_marina.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] test_relief_stays_clear_of_fixed_things (res://tests/test_map_scene.gd:90)
+         [1] _ready (res://tests/run_tests.gd:60)
+         [2] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+RUN test_map_scene.test_every_insertion_is_placed
+RUN test_map_scene.test_contents_follow_a_moved_building
+RUN test_map_scene.test_scaled_and_tilted_container
+RUN test_map_availability.test_badlands_chart_matches_river_bend
+RUN test_map_availability.test_registry_and_preserved_scenes
+WARNING: res://scenes/maps/everglades/everglades.tscn:14 - ext_resource, invalid UID: uid://bb4h3a0e53wru - using text path instead: res://scenes/maps/everglades/buildings/boat_shed.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] make_zone (res://scripts/raid/raid.gd:340)
+         [1] test_registry_and_preserved_scenes (res://tests/test_map_availability.gd:44)
+         [2] _ready (res://tests/run_tests.gd:60)
+         [3] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+WARNING: res://scenes/maps/everglades/everglades.tscn:17 - ext_resource, invalid UID: uid://0tw8ooa4jchl - using text path instead: res://scenes/maps/everglades/buildings/bait_marina.tscn
+     at: load (scene/resources/resource_format_text.cpp:501)
+     GDScript backtrace (most recent call first):
+         [0] make_zone (res://scripts/raid/raid.gd:340)
+         [1] test_registry_and_preserved_scenes (res://tests/test_map_availability.gd:44)
+         [2] _ready (res://tests/run_tests.gd:60)
+         [3] test_badlands_deployment (res://tests/test_badlands_encounters.gd:145)
+RUN test_map_availability.test_game_deployment_gate
+RUN test_map_availability.test_hub_recovers_stale_selection_and_rejects_frozen_deployment
+RUN test_map_availability.test_badlands_legacy_aircraft
+RUN test_map_availability.test_badlands_playable_survey
+WARNING: Scav AI: the native extension (lasthaul_scav) is not loaded; ordinary scavs use the legacy brain
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] wanted (res://scripts/ai/scav/scav_director.gd:80)
+         [1] _scav_director (res://scripts/raid/raid.gd:679)
+         [2] _spawn_infected (res://scripts/raid/raid.gd:582)
+         [3] _insert (res://scripts/raid/raid.gd:491)
+         [4] _stage (res://scripts/raid/raid.gd:238)
+RUN test_map_availability.test_woodlands_deploys_onto_grass_terrain
+RUN test_day_cycle.test_sun_and_moon_cross_the_sky
+RUN test_day_cycle.test_sky_follows_the_hour
+RUN test_day_cycle.test_badlands_raid_clock
+RUN test_day_cycle.test_start_hour
+RUN test_day_cycle.test_regional_front_and_recovery
+RUN test_day_cycle.test_canyon_settings_reapply
+RUN test_day_cycle.test_regional_handoff_and_contamination
+RUN test_water.test_basement_openings
+RUN test_water.test_basement_stays_dry_beside_river
+RUN test_water.test_riverbed_shape_and_collision
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+RUN test_water.test_banks_can_be_walked_out_of
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+RUN test_water.test_dry_ditches_and_mounds
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] test_dry_ditches_and_mounds (res://tests/test_water.gd:206)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] test_dry_ditches_and_mounds (res://tests/test_water.gd:206)
+RUN test_water.test_dry_cut_into_water_is_reported
+RUN test_water.test_navmesh_stays_out_of_deep_water
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+RUN test_water.test_bridge_stays_walkable
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+RUN test_water.test_infected_flee_from_a_swimmer
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+RUN test_water.test_infected_flee_from_an_island
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+RUN test_water.test_momentum_never_carries_infected_into_water
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+     GDScript backtrace (most recent call first):
+         [0] _bed (res://tests/test_water.gd:91)
+RUN test_woodlands_features.test_live_foliage_distance
+RUN test_woodlands_features.test_mask_matches_features
+RUN test_woodlands_features.test_streams_lie_below_their_banks
+RUN test_woodlands_features.test_water_is_built
+RUN test_woodlands_features.test_cove_scatter_keeps_trunk_collision_in_sync
+RUN test_woodlands_features.test_station_footpath_and_survey_network
+RUN test_woodlands_features.test_settlement_routes
+RUN test_woodlands_features.test_valley_routes_and_chart
+RUN test_woodlands_features.test_backcountry_routes
+RUN test_roads.test_network_loads_and_is_connected
+RUN test_roads.test_grade_within_limit
+RUN test_roads.test_north_climb_meets_valley_lane
+RUN test_roads.test_nearest_and_ribbon
+RUN test_roads.test_terrain_builds_road_collision
+RUN test_roads.test_road_surfaces_follow_the_graded_grid
+
+15478 checks, 0 failures
+WARNING: 40 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 7 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

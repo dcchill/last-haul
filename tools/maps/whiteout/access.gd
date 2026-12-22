@@ -19,6 +19,8 @@ func run(zone: Node3D) -> int:
 	for block in zone.get_children():
 		if not block is MapBuilding:
 			continue
+		if block.code in ["C04","F06"]:
+			_transfer_routes(block)
 		for d in block.decks:
 			for w in d.walls:
 				for gap in w[5]:
@@ -55,6 +57,28 @@ func run(zone: Node3D) -> int:
 				_sample(block,c+Vector3(1,0,-.64*spec[2]),"top step")
 	print("WALK ",tests," capsule checks, ",doors," openings, ",flights," flights, ",rooms," room centres, failures ",failures)
 	return failures
+
+func _transfer_routes(block: Node3D) -> void:
+	var w: float = block.footprint.size.x*.5
+	var d: float = block.footprint.size.y*.5
+	# A curtain, cart or return panel must not sever the service approach.
+	# Probe the canopy both ways and the actual stands beside the racks.
+	for side in [-1,1]:
+		for i in 7:
+			_yard(block,Vector3(0,0,side*(d+.71+.55*i)),"gate")
+		for i in 9:
+			_yard(block,Vector3(side*lerpf(0,w-2.21,i/8.0),0,side*(d+1.811)),"cart lane")
+		_yard(block,Vector3(side*(w-2.12),0,side*(d+2.21)),"handoff")
+	if block.code=="C04":
+		_sample(block,Vector3(6.959,0,-5.28),"rinse stand")
+	else:
+		_sample(block,Vector3(-5.05,0,-1.618),"scrub stand")
+
+func _yard(block: Node3D, pos: Vector3, label: String) -> void:
+	# The laundry backs onto a grade rising away from the receiving doors.
+	var p := block.global_transform*pos
+	pos.y = block.get_parent().terrain.height_at(p.x,p.z)-block.global_position.y
+	_sample(block,pos,label,true)
 
 func _sample(block: Node3D, pos: Vector3, label: String, slope := false) -> void:
 	var p := block.global_transform*pos

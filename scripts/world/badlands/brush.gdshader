@@ -11,6 +11,14 @@ varying float hue;
 varying float range;
 void vertex() {
 	vec3 origin=MODEL_MATRIX[3].xyz;
+	// Both sides of a stool share the same root. Vary spread and habit
+	// per crown, letting a broken side admit daylight through the forks.
+	if (!willow && !grass) {
+		float open = sin(dot(origin.xz,vec2(1.34,2.31)));
+		float side = smoothstep(-.28,.28,VERTEX.z*sign(open));
+		VERTEX.y *= 1.03 + .19*open - .32*side*abs(open);
+		VERTEX.x *= 1.03 - .18*open;
+	}
 	hue=fract(dot(origin.xz,vec2(.1234,.8273)));
 	range=distance(CAMERA_POSITION_WORLD,origin);
 	// Lean the crown and every connected stem together. A willow's base
@@ -32,7 +40,10 @@ void fragment() {
 		alpha=leaf.a;
 		// Thin stems carry many differently oriented leaves. Soften the
 		// broad planar highlight of each fan without flattening its twigs.
-		NORMAL=normalize(mix(NORMAL,VIEW_MATRIX[1].xyz,.46));
+		vec3 crown = normalize((FRONT_FACING ? NORMAL : -NORMAL) + VIEW_MATRIX[1].xyz*1.25);
+		NORMAL = normalize(mix(crown,VIEW_MATRIX[1].xyz,.29));
+		// Sun-bleached tips above sheltered, woodier growth.
+		albedo *= mix(vec3(.76,.77,.72),vec3(1.31,1.22,1.04),1.-UV.y);
 		float dry = willow ? .08 : .28;
 		albedo = mix(albedo,vec3(1.07,.97,.78)*dot(albedo,vec3(.23,.64,.13)),dry);
 		BACKLIGHT=albedo*.22;
@@ -51,5 +62,5 @@ void fragment() {
 	ROUGHNESS=.91;
 	SPECULAR=.19;
 	ALPHA=alpha;
-	ALPHA_SCISSOR_THRESHOLD=mix(.49,.26,smoothstep(8.,50.,range))+smoothstep(reach*.7,reach,range);
+	ALPHA_SCISSOR_THRESHOLD=mix(.54,.33,smoothstep(9.,64.,range))+smoothstep(reach*.7,reach,range);
 }

@@ -330,14 +330,20 @@ func _talus() -> void:
 func _sprig(kind: int) -> ImageTexture:
 	var im := Image.create_empty(256,256,false,Image.FORMAT_RGBA8)
 	im.fill(Color(.61,.6,.58,0))
+	# Fan axes spread across the whole crown. Leave windows between
+	# sprays and taper lateral growth instead of clipping every tip
+	# into the same rectangular inset on the atlas.
 	for stem in (6 if kind==0 else 5):
 		var start := Vector2(128,255)
-		var tip := Vector2(128+_rand(-88,88),_rand(29,85))
+		var lateral := (float(stem)/(5. if kind==0 else 4.)-.5)*1.8
+		var tip := Vector2(128+96*lateral+_rand(-10,10),_rand(24,60)+lateral*lateral*83)
 		_line(im,start,tip,Color(.50,.39,.27))
 		for j in 14:
 			var a := start.lerp(tip,_rand(.18,.97))
-			var dir := Vector2(_rand(-.92,.92),_rand(-1.0,-.16)).normalized()
-			var b := (a+dir*_rand(18,62)).clamp(Vector2(22,22),Vector2(234,228))
+			var dir := Vector2(_rand(-.92,.92)+.28*lateral,_rand(-1.0,-.16)).normalized()
+			var b := a+dir*_rand(17,49)
+			if b.x<17 or b.x>239 or b.y<17:
+				b = a.lerp(b,.33)
 			_line(im,a,b,Color(.59,.52,.39))
 			if kind==3 and j%2==0:
 				# Small clusters of faded golden flower heads, held above the leaves.
