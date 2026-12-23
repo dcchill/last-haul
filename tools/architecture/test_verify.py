@@ -17,7 +17,7 @@ class RecoverySources(unittest.TestCase):
             ("cove_recovery.gd", "const FIRST := 8", "const FIRST := 23", "FIRST"),
             ("cove_recovery.gd", '"forest_leaves_04"', '"forest_leaves_02"', "Woodlands soil"),
             ("cove_recovery.gdshaderinc", "course(turf_diffuse", "course(loam_diffuse", "turf_diffuse"),
-            ("cove_outcrop.gd", '"talus3"', '"stone0"', "talus3"),
+            ("cove_outcrop.gd", '"talus3"', '"talus2"', "talus3"),
             ("canopy.glb.import", "meshes/generate_lods=true", "meshes/generate_lods=false", "generate_lods"),
             ("cove_understory.gdshader", "texture(relief,", "texture(pigment,", "relief"),
             ("cove_building.gd", 'fittings("lunch_room")', 'fittings("main_street")', "lunch_room"),

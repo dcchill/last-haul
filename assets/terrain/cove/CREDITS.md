@@ -127,3 +127,12 @@ python tools/maps/woodlands/lunch_finishes.py
 blender -b --factory-startup --python-exit-code 1 -P tools/maps/woodlands/lunch_room.py
 godot --headless --path . --import
 ```
+
+## Woodlands regional recovery · Checkpoint B
+
+The [installation ledger](../../../Documentation/Environment/Photoreal/Woodlands/Pass/README.md) traces the checkpoint A scans and original meshes into their Woodlands deployments. No new third-party assets were acquired for this stage. The research photographs remain outside the game. The additional original models use the existing project materials and new authored print and fabric sheets. See [dwellings](../../../Documentation/Environment/Photoreal/Woodlands/Pass/Homes.md), [Main Street](../../../Documentation/Environment/Photoreal/Woodlands/Pass/Shops.md) and [vehicles and workshops](../../../Documentation/Environment/Photoreal/Woodlands/Pass/Fleet.md) for sources and rebuild commands. Build the farm and chapel fittings from the root with Blender 5.3.1 and keep the tracked Godot import settings.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/maps/woodlands/grange.py
+godot --headless --path . --import
+```

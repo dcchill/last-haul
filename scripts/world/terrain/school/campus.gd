@@ -357,18 +357,18 @@ func _weathering() -> void:
 
 func _motor() -> void:
 	prop("pickup_truck",12.973,LOT,17.649,1.412)
-	# Repaint only this vehicle. Other valley lots share the same cached parts.
-	for mesh: Mesh in prop_batches.keys():
-		var local: Mesh
-		for i in mesh.get_surface_count():
-			var mat := mesh.surface_get_material(i)
-			if mat and mat.resource_name=="fleet_red":
-				if not local:
-					local = mesh.duplicate()
-				local.surface_set_material(i,fittings("valley_props").finish("fleet_olive"))
-		if local:
-			prop_batches[local] = prop_batches[mesh]
-			prop_batches.erase(mesh)
+	# Keep the fleet shader and surface wear. Only the school pickup is olive.
+	var pickup: Mesh = fittings("fleet").meshes.pickup_truck
+	var local: Mesh = pickup.duplicate()
+	for i in pickup.get_surface_count():
+		var mat := pickup.surface_get_material(i)
+		if mat is ShaderMaterial and mat.resource_name=="road_red":
+			var paint := mat.duplicate() as ShaderMaterial
+			paint.resource_name = "road_olive"
+			paint.set_shader_parameter("tint",Color(fittings("fleet").SURFACE["fleet_olive"][1]))
+			local.surface_set_material(i,paint)
+	prop_batches[local] = prop_batches[pickup]
+	prop_batches.erase(pickup)
 	_truck_cover()
 	prop("delivery_van",21.693,LOT,17.41,1.526)
 	prop("+wheel_chocks",12.71,LOT,20.676,0.061,false)

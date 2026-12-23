@@ -9,7 +9,12 @@ const EXTRA := {
 	"a3_path":[-1999.,-2643.,1.63,-1986.,-2648.],
 	"c3_path":[-1999.,-643.,1.63,-1986.,-648.],
 	"b7_path":[2001.,-1643.,1.63,2014.,-1648.],
+	"e2_lee":[-3009.,1357.,1.63,-3021.,1354.],
 	"e2_path":[-2999.,1357.,1.63,-2986.,1352.],
+	# The E2 eye station is inside a thicket. Check its footprint from
+	# above and look back into the stand from across the slope.
+	"e2_above":[-3007.,1354.,7.2,-3003.,1357.,.2],
+	"e2_cross_slope":[-2996.,1342.,1.63,-3003.,1357.],
 	"ridge_detail":[1632.47,-2608.2,1.62,1631.05,-2607.84,.35],
 	"pasture_detail":[-265.,-107.,1.62,-265.62,-108.31,.19],
 	"gravel_edge":[-401.56,-1877.29,1.62,-401.7,-1874.25,.18],
@@ -142,10 +147,26 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 					views.kitchen = [Vector3(-1.31,1.65,-1.02),Vector3(-3.27,1.17,-4.33)]
 					views.fields = [Vector3(-39.,1.69,18.),Vector3(-48.,.86,5.)]
 					views.tractor = [Vector3(-17.,1.64,8.),Vector3(-21.,1.23,4.)]
+				"hardware":
+					views.pickup = [Vector3(-4.19,1.64,12.249),Vector3(0,.96,9.07)]
+				"barber":
+					views.pickup = [Vector3(4.126,1.59,11.81),Vector3(0,.91,8.57)]
+				"small_town":
+					views.van = [Vector3(16.687,1.58,8.93),Vector3(12.72,1.083,6)]
+				"quarantine_zone":
+					views.van = [Vector3(8.92,1.61,17.517),Vector3(12.24,.982,13.47)]
+					views.truck = [Vector3(18.253,1.55,-15.711),Vector3(15.32,1.43,-10)]
+					views.liftgate = [Vector3(19.2,1.58,-4.09),Vector3(15.32,1.37,-10)]
 				"motor_service":
+					views.car = [Vector3(5.77,1.58,3.58),Vector3(2.38,1.22,0)]
+					views.nose = [Vector3(3.15,1.61,-3.86),Vector3(2.38,1.135,-1.87)]
+					views.old = [Vector3(-3.483,1.53,12.317),Vector3(-7.22,.81,8.67)]
+					views.gear = [Vector3(.86,1.57,-3.33),Vector3(.81,1.247,-4.74)]
+					views.crane = [Vector3(-2.58,1.59,.061),Vector3(-3.67,.949,-.67)]
 					views.lift = [Vector3(-.84,1.61,3.89),Vector3(2.69,.72,0)]
 				"industrial_sawmill":
 					views.erase("detail")
+					views.pickup = [Vector3(-10.57,1.51,26.66),Vector3(-15.23,.98,23.34)]
 					views.infeed = [Vector3(2.73,1.61,8.81),Vector3(-.92,1.,5.84)]
 				"hay_barn":
 					views.gear = [Vector3(.83,1.58,4.89),Vector3(2.728,.767,3.537)]
@@ -157,6 +178,9 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 					"ridge_cabin":Vector2(-2.11,.856),"meadow_cabin":Vector2(-w+1.38,.57),
 					"hollow_cabin":Vector2(-2.54,.722)}[key]
 				views.table = [Vector3(t.x-signf(t.x)*1.39,1.55,t.y+.47),Vector3(t.x,.876,t.y)]
+			# Supplemental rake checks keep all five original overheads.
+			if key in ["ridge_cabin","hunting_shack","forestry_shack","old_homestead","burned_homestead"]:
+				views.rake = [Vector3(w+.32,5.84,d*.31),Vector3(-.31,3.482,-d*.06)]
 			if key in ["forestry_shack","burned_homestead"]:
 				views.pitch = [Vector3(-w-.45,7.,d*.44),Vector3(0.,2.61,0.)]
 			if key=="small_town":
@@ -171,6 +195,16 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 		if not key in order:
 			order.append(key)
 	archive.general_store_stock = [-2155.4,223.5,264.75,-2156.2,223.08,262.9]
+	if args.has("drying_yard_pickup"):
+		_record(archive,"drying_yard_pickup",zone.get_node("Valley/Drying Yard"),
+			Vector3(13.53,1.56,12.49),Vector3(9.81,.95,9.3))
+		order.append("drying_yard_pickup")
+	for side in ["pickup","van"]:
+		var id: String = "school_"+side
+		if args.has(id):
+			var x := 12.973 if side=="pickup" else 21.693
+			_record(archive,id,zone.school,Vector3(x-3.69,1.6,22.16),Vector3(x,.91,17.47))
+			order.append(id)
 	for id in ["school_approach","school_side","school_rear","school_roof","school_jamb","school_hall"]:
 		var p: Vector3 = {"school_approach":Vector3(16,1.64,31),"school_side":Vector3(33,1.64,7),
 			"school_rear":Vector3(-25,1.64,-26),"school_roof":Vector3(12,47,20),"school_jamb":Vector3(1.2,1.64,13),"school_hall":Vector3(-19,1.64,0)}[id]

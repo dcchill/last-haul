@@ -431,15 +431,7 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 				_rod("frame",Vector3.UP*5.86,pt,0.016)
 				_emit("bone",bulb,pt,Vector3(0.16,0.1,0.16))
 		"woodlands_southeast":
-			var worktop := transform*Vector3(-.66,0,0)
-			terrain.reserve_plot(Rect2(Vector2(worktop.x,worktop.z),Vector2.ZERO).grow(1.371))
-			_box("blue",Vector3(-0.66,0.76,0),Vector3(1.21,0.1,0.66),true)
-			_box("frame",Vector3(-0.66,0.775,0.33),Vector3(1.21,0.03,0.019))
-			_box("frame",Vector3(-0.66,0.225,-0.234),Vector3(1.032,0.061,0.052))
-			for x in [-1.16,-0.18]:
-				_box("frame",Vector3(x,0.28,0),Vector3(0.07,0.9,0.53),true)
-			_prop("specimen_bag_tray",Vector3(-0.39,0.81,0),0.42)
-			_prop("tackle_box",Vector3(-0.94,0.81,-0.06),-0.12)
+			_sample_bench(terrain)
 		"woodlands_southwest":
 			_rod("frame",Vector3.UP*1.97,Vector3.UP*2.48,0.037)
 			_box("amber",Vector3(0,2.5,0),Vector3(0.57,0.29,0.21))
@@ -449,3 +441,24 @@ func _outpost(terrain: DemTerrain, marker: Dictionary) -> void:
 			_box("light",Vector3(0,2.5,0.11),Vector3(0.47,0.22,0.032))
 			_lamp(Vector3(0,2.41,0.37),2.0,5.0)
 			_prop("coiled_extension_cord",Vector3(0.25,0.035,0),0.72)
+
+# Keep the sample tray and case on the downhill side of the marker. The
+# ground rises through the opposite end of a level 1.21 m work surface.
+func _sample_bench(terrain: DemTerrain) -> void:
+	var worktop := transform*Vector3(.789,0,0)
+	terrain.reserve_plot(Rect2(Vector2(worktop.x,worktop.z),Vector2.ZERO).grow(1.37))
+	_box("blue",Vector3(.789,.736,0),Vector3(1.21,.048,.66),true)
+	for z in [-.301,.301]:
+		_box("frame",Vector3(.789,.69,z),Vector3(1.195,.066,.042))
+		_box("bone",Vector3(.789,.741,z*1.095),Vector3(1.21,.019,.011))
+		for x in [.266,1.312]:
+			var p := Vector3(x,0,z*.84)
+			var world := transform*p
+			var base := terrain.height_at(world.x,world.z)-position.y
+			var height := .684-base+.096
+			_box("frame",p+Vector3.UP*(.684-height*.5),Vector3(.061,height,.061),true)
+			_box("rust",p+Vector3.UP*base,Vector3(.119,.032,.121))
+			_rod("bone",Vector3(x,.691,z),Vector3(x,.691,z*1.104),.013)
+			_rod("frame",p+Vector3.UP*.387,Vector3(lerpf(x,.789,.52),.694,p.z),.017)
+	_prop("specimen_bag_tray",Vector3(.51,.76,0),-.12)
+	_prop("tackle_box",Vector3(1.065,.76,-.032),-.12)

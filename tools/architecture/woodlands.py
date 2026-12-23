@@ -220,7 +220,9 @@ def check_recovery_streams():
 
 
 def check_recovery():
+    from woodlands_kits import check_kits
     check_recovery_streams()
+    check_kits()
     canopy, field, lunch = COVE/"canopy", COVE/"woodlot/recovery", COVE/"lunch"
     shaders, cook = ROOT/"shaders", ROOT/"tools/maps/woodlands"
     for owner, shader, channels in [
@@ -336,8 +338,7 @@ def extend_coverage(rows, structures):
     kits = check_lots()
     proof = json.loads((PROOF / "frames.json").read_text(encoding="utf8"))
     sheets = proof["sheets"]
-    prefix = "../Environment/Photoreal/Woodlands/Phase2/"
-    recovery = "../Environment/Photoreal/Woodlands/Recovery/"
+    prefix = "../Environment/Photoreal/Woodlands/Pass/"
     trial = PROOF.parent / "Recovery"
     for name in ("index.html", "README.md", "frames.json"):
         require((trial / name).is_file(), "Missing recovery record " + name)
@@ -357,21 +358,6 @@ def extend_coverage(rows, structures):
             path = trial / folder / (view + ext)
             require(hashlib.sha256(path.read_bytes()).hexdigest() == pairs["sha256"][folder][view],
                     "Changed recovery view " + str(path))
-    pending = {
-        "Cove Diner": "main_street booth → lunch_room.glb, tiled service floor and fitted tables. Verge open",
-        "Farmhouse": "fleet tractor reconstructed in place. Woodlands drive. Parlor and wider farm open",
-        "Motor Service": "Rejected fleet car, lift, equipment and work areas",
-        "Meadow Cabin": "Rejected repeated furnishings and sparse table",
-        "Hay Barn": "Rejected bay joints, hay staging and equipment",
-        "Pharmacy": "Keep frontage and stock layout. Revisit signs, stock variation, truck and verge",
-        "Eidolon bunker": "Landscape only. Bank unresolved. Structure excluded",
-    }
-
-    def sheet(station):
-        name = sheets[station]
-        require((PROOF / name).is_file() and station in proof["matched"], station)
-        return prefix + name
-
     require(set(sheets) == proof["matched"].keys(), "Capture sheet mismatch")
     for name in set(sheets.values()):
         require((PROOF / name).is_file(), name)
@@ -380,21 +366,72 @@ def extend_coverage(rows, structures):
             require(tag in proof["matched"] and (PROOF / step / (tag+".jpg")).is_file(), tag)
     for page in ["index.html", "README.md", "survey.json"]:
         require((PROOF / page).is_file(), page)
+    current = PROOF.parent / "Pass"
+    report = json.loads((current/"frames.json").read_text(encoding="utf8"))
+    require(report["matched"] == proof["matched"], "Capture positions, light or weather changed")
+    sheets = report["sheets"]
+    for page in ["index.html", "README.md", "Fleet.md", "Homes.md", "Shops.md"]:
+        require((current/page).is_file(), page)
+    for station, reference in proof["matched"].items():
+        run = report["runs"][report["source"][station]]
+        frame = run["frames"].get(station, run["frames"].get(station+"_clear"))
+        require(frame and reference.items() <= frame.items(), "Unmatched Godot station " + station)
+        for setting in ("resolution", "scale", "tier", "renderer", "sample_seed"):
+            require(run[setting] == proof[setting], "Woodlands settings " + setting)
+        require(station in sheets, "Missing review sheet " + station)
+    low = report["runs"]["low"]
+    require(low["tier"] == "Low" and low["conditions"] == proof["conditions"]
+            and len(low["frames"]) == 12, "Low quality regression run")
+    for name, frame in low["frames"].items():
+        station = name.removesuffix("_clear")
+        require("low_" + name in sheets and all(frame[k] == v
+                for k,v in proof["matched"][station].items() if k != "shadow_range"),
+                "Low station " + station)
+    for batch, count in (("market", 19), ("diner", 17)):
+        walk = report["runs"][batch]
+        require(walk["visited"] and len(walk["frames"]) == count
+                and all(batch+"_"+key in sheets for key in walk["frames"]) and all(
+            point["reached"] and point["grounded"] and point["route_samples"]
+            for point in walk["frames"].values()), "Controller stops at " + batch)
+    for station in proof["performance"]:
+        require(report["runs"]["time"]["frames"][station+"_clear"]["samples"] == 100,
+                "Missing timed station " + station)
+    originals = {"plain", "road_03", "road_07", "lookout", "eidolon_bunker_bank_rear",
+                 "motor_service_lift", "farmhouse_drive", "farmhouse_tractor", "farmhouse_inside",
+                 "meadow_cabin_table", "cove_diner_approach", "cove_diner_inside", "cove_diner_table",
+                 "hay_barn_inside", "pharmacy_evening_west", "pharmacy_stock"}
+    require(originals <= set(report["views"]) <= set(sheets), "Missing owner comparison")
+    viewer = (current/"index.html").read_text(encoding="utf8")
+    gallery = re.findall(r'\["(\w+)","[^"]+",(true|false),', viewer)
+    require([name for name, _ in gallery] == report["views"] and
+            {name for name, matched in gallery if matched == "true"} == originals,
+            "Woodlands viewer pairs")
+    counts = re.findall(r'\["(\w+)","[^"]+",(\d+)\]', viewer)
+    require({f"sheets/{name}-{i:02d}.jpg" for name,count in counts for i in range(1,int(count)+1)}
+            == set(sheets.values()), "Woodlands viewer sheet links")
+    for file in (set(sheets.values()) | {"after/"+v+".jpg" for v in report["views"]}
+                 | {"before/"+v+".webp" for v in originals}):
+        require(hashlib.sha256((current/file).read_bytes()).hexdigest()==report["sha256"][file],
+                "Changed Woodlands review file " + file)
+
+    def sheet(station):
+        return prefix + sheets[station]
+
     treatment = {
-        "shop": "generic _shop → cove_commerce + main_street.glb. Fit front, return, lettering and apron",
-        "chapel": "retain chapel, repair bare thresholds with scanned pavement and verge",
-        "farmhouse": "bare parlor and yard → cove_frontage + woodlot furniture, cove_lots, fleet",
-        "barn": "empty farm apron → cove_lots, hay staging and scanned track. Retain loft",
-        "cabin": "repeated room → cove_frontage + main_street table fittings and scanned floor",
-        "cottage": "uniform yard → cove_lots, woodlot planting and scanned finishes. Retain closed shell",
-        "garage": "bare approach → cove_lots and scanned drive. Retain door clearance",
-        "ruin": "retain break and hearth. Replace slab weeds and coarse ground with woodlot",
-        "cove_town": "generic rack → cove_market dry goods and fitted stock. Retain produce bins",
-        "cove_bunker": "flat berm and tufts → grass_ground and woodlot rough1. Retain cut and doors",
-        "cove_relay": "retain exchange and feeds. Replace generic apron, wall and light finishes",
-        "cove_intake": "retain quarantine tents. Replace weed and fleet sources, gravel and fixtures",
-        "cove_mill": "retain infeed and saw. Replace verge, gravel, fleet and light sources",
-        "school": "shared asphalt and weed dressing → asphalt_02 and woodlot. Retain school plan",
+        "shop": "flat signs and repeated shades → merchants.glb lettering, wall brackets, returns and planted curb",
+        "chapel": "plain tower → cove_grange four-sided louvres, flashed spire, plinth and dressed markers",
+        "farmhouse": "bare parlor → homestead.glb, wainscot, pantry, porch, tilled rows and revised fleet tractor",
+        "barn": "bare bays and overlapping hay → cove_grange, grange.glb, sliding doors, feed cart, loft and thresh floor",
+        "cabin": "repeated furnishings → cove_residence and homestead.glb, fitted table, textiles, porch and rain goods",
+        "cottage": "generic closed shell → cove_residence gable and service variants. Retain closed access",
+        "garage": "matching flat X doors → cove_grange sliders, hardware, local trim and utility service",
+        "ruin": "isolated upright posts → cove_residence remains, charred or collapsed courses. Retain hearth",
+        "cove_town": "retain market bins and stock. Fit new van, planted edge and aggregate",
+        "cove_bunker": "landscape only. Bridge open fill to wing walls and root grass on the collision triangles",
+        "cove_relay": "retain exchange and feeds. Replace soil, edge growth and tree sources",
+        "cove_intake": "lap the canvas eave, replace van, truck, grass and loose aggregate",
+        "cove_mill": "retain saw and infeed. Replace yard pickup, edge cover, soil and landing rock",
+        "school": "worn_asphalt, revised pickup and van, set windbreak back from gym and clinic glazing",
     }
     for row in rows[1:]:
         if row[0] != "woodlands":
@@ -406,7 +443,7 @@ def extend_coverage(rows, structures):
             continue
         if title == "General Store":
             kits.pop(title)
-            row[-1] += ". Woodlands 2 regression, 19 controller stops. See " + sheet("general_store_approach")
+            row[-1] += ". Woodlands B regression, 19 controller stops. See " + sheet("general_store_approach")
             continue
         if title.endswith("Station 07"):
             key, work = "station_approach", "Retain Station 07. Recheck indirect light, tree and ground replacement at entry"
@@ -416,9 +453,9 @@ def extend_coverage(rows, structures):
                 key = "school"
             work = treatment[kit]
             if title == "Motor Service":
-                work = "old static car bodies → fleet.glb. Retain service lift and work bays"
+                work = "block lift and cars → motor_service.glb, rebuilt fleet.glb sedans, fitted bench, compressor and forecourt"
             if title in ("Cove Diner", "Pharmacy"):
-                work += " plus " + ("booths and counter" if title == "Cove Diner" else "dispensary and stock")
+                work += " plus " + ("lunch_room.glb booths and counter" if title == "Cove Diner" else "dispensary, customer counter and stocked shelves")
             rear = {"eidolon_bunker": "bank_rear"}.get(key, "rear")
             side = "bank" if key == "eidolon_bunker" else ("alley" if kit in ("shop", "chapel") else "side")
             for view in ("jamb", "roof", rear, side):
@@ -429,13 +466,9 @@ def extend_coverage(rows, structures):
         else:
             work = "retain crossing or closure. Replace shared road, margin and stand sources"
         review = "Surveyed in Godot. Access and allocation retained. Limits and follow-up in " + prefix + "README.md"
-        if title in ("Burned Homestead", "Forestry Shack"):
-            review += ". Second diagnostic under the canopy in " + sheet(title.lower().replace(" ", "_")+"_pitch")
-        row[-3:] = ["Woodlands 2. " + work, sheet(key), review]
-        if title in pending:
-            row[-3] += ". Recovery A. " + pending[title]
-            row[-2] += " | " + recovery + "README.md"
-            row[-1] = "Phase 2 rejected. Open pending owner review. " + review
+        if title in ("Burned Homestead", "Old Homestead", "Ridge Cabin", "Hunting Shack", "Forestry Shack"):
+            review += ". Below-canopy view in " + sheet(title.lower().replace(" ", "_")+"_rake")
+        row[-3:] = ["Woodlands B. " + work, sheet(key), review + " Owner review open."]
     require(not kits, f"Unrecorded properties {list(kits)}")
     terrain = "scripts/world/terrain/dem_terrain.gd"
     with (PHOTO / "sectors.csv").open(newline="", encoding="utf8") as source:
@@ -450,25 +483,26 @@ def extend_coverage(rows, structures):
         if row[1].startswith("Survey post "):
             tag = "post_" + ("northwest", "northeast", "southeast", "southwest")[int(row[1][-1])-1]
         if tag:
-            row[3] += " Woodlands 2. Retain route, replace ground and vegetation with cove_woodlot. " + sheet(tag)
+            row[3] += " Woodlands B. Retain route, replace ground, vegetation and rocks via cove_recovery and cove_canopy. " + sheet(tag)
         if tag == "lookout":
-            row[3] += " Recovery A trial. stone0–2 → talus0–6 and scree. Pending. " + recovery + "index.html#lookout"
+            row[3] += " stone0–2 → talus0–6 and scree. " + prefix + "after/lookout.jpg"
     for site in sectors:
         tag = "sector_" + site["sector"].lower()
         structures.append(["woodlands", tag, terrain,
-            f"Woodlands 2. {site['classification']}. Repetitive floor and crowns. "
-            f"cove_plants + original soil → cove_woodlot BED, SPECIES, SOIL. Keep access. "
+            f"Woodlands B. {site['classification']}. Repetitive floor and crowns. "
+            f"cove_woodlot crowns, grass and soil → cove_canopy + cove_recovery. Keep access. "
             f"One eye station in {sheet(tag)}. Check continuous travel separately."])
-        if site["sector"] in {"A7", "B5", "C4", "C5"}:
-            structures[-1][-1] += " Local trial only. Canopy, soil and understory pending. " + recovery + "README.md"
+        if site["sector"] in {"A3", "A7", "B7", "C3", "E2"}:
+            structures[-1][-1] += " Obstructed. Secondary footing in " + sheet(site["sector"].lower()+"_path")
+        if site["sector"] == "E2":
+            structures[-1][-1] += (" Dense thicket. Cross-slope and elevated checks in " + sheet("e2_above")
+                                    + ". Check the ford separately in " + sheet("ford"))
     for road in roads:
         tag = f"road_{road['id']:02d}"
-        scan = {"main": "asphalt_02", "gravel": "gravel_road + gravel_floor_03"}[road["cls"]]
+        scan = {"main": "worn_asphalt", "gravel": "stony_dirt_path + gravel_ground_01"}[road["cls"]]
         structures.append(["woodlands", tag, terrain,
-            f"Woodlands 2. {road['cls']} ribbon. Generic shared road → {scan} with separate edge masks. "
+            f"Woodlands B. {road['cls']} ribbon. Generic shared road → {scan} with separate edge masks. "
             f"Keep alignment and grade. Midpoint in {sheet(tag)}. Ends not individually walked."])
-        if tag in ("road_03", "road_07"):
-            structures[-1][-1] += " Recovery A midpoint only. cove_recovery.SOIL pending. " + recovery + "README.md"
     for entries, expected, pattern in [
         (sectors, {"sector_"+s["sector"].lower() for s in sectors}, r"sector_[a-z]\d+"),
         (roads, {f"road_{r['id']:02d}" for r in roads}, r"road_\d+"),

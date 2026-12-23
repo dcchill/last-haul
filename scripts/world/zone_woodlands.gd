@@ -71,16 +71,17 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	_meadow_spill = settlements.get_node("Meadow Cabin").window_spill
 	preload("res://scripts/world/terrain/cove_plan.gd").new().build(self)
 	preload("res://scripts/world/terrain/cove_backcountry.gd").new().build(self)
+	# Include the field bench in the clearance map before any spawn tile streams.
+	for insertion in insertions:
+		var post := STATION.new()
+		add_child(post)
+		post.build(terrain,insertion)
 	terrain.prime(spots)
 	_dispatch = STATION.new()
 	add_child(_dispatch)
 	_dispatch.build(terrain)
 	landmarks["station_07"] = terrain.OFFICE
 	bld("HELIX • Station 07",Rect2(terrain.OFFICE.x-2.4,terrain.OFFICE.z-2.0,4.8,4.0))
-	for insertion in insertions:
-		var post := STATION.new()
-		add_child(post)
-		post.build(terrain,insertion)
 
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		_mist = FogMaterial.new()

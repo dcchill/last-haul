@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Documentation/Environment/Photoreal/Woodlands/Pass'
 OLD = OUT.parent / 'Phase2'
-BATCHES = 'sect1 sect2 roads public homes shops routes RAIN plus post time'.split()
+BATCHES = 'region plus RAIN time extra slope campus'.split()
 LARGE = '''pharmacy_evening_west hay_barn_approach farmhouse_approach motor_service_approach
 cove_diner_approach roadside_garage_approach chapel_approach valley_bank_evening_west
 farmhouse_inside motor_service_lift pharmacy_stock meadow_cabin_table hay_barn_inside
@@ -58,6 +58,8 @@ def assemble(parent, goal):
         for field in ['resolution', 'scale', 'tier', 'renderer', 'sample_seed']:
             if run[field] != base[field]:
                 raise ValueError((batch, field))
+        if batch != 'RAIN' and run['conditions'] != base['conditions']:
+            raise ValueError((batch, 'raid conditions'))
         runs[batch] = run
         for tag, frame in run['frames'].items():
             key = tag.removesuffix('_clear')
@@ -69,15 +71,46 @@ def assemble(parent, goal):
     missing = set(old) - records.keys()
     if missing:
         raise ValueError(missing)
+    for batch in BATCHES:
+        if batch == 'RAIN':
+            continue
+        run = runs[batch]
+        names = {name.removesuffix('_clear').replace('_evening_west','_evening') for name in run['frames']}
+        wanted = set(run['args']) - {'woodlands','range','states','select','preview','sectors','roads'}
+        if not wanted <= names:
+            raise ValueError(f'Missing requested {batch} cameras {sorted(wanted - names)}')
     sheets = {}
-    for name, subset in [('places', list(old)[:215]), ('rooms', list(old)[215:323]),
-                         ('routes', list(old)[323:377]), ('sectors', list(old)[377:437]),
-                         ('roads', list(old)[437:477]), ('conditions', list(old)[477:]),
-                         ('extra', sorted(records.keys()-old.keys()))]:
+    # The archived grid interleaves roads and sectors. Preserve station order
+    # within each family, including the second half of both surveys.
+    families = {'places': ('sites-',), 'streets': ('doors.', 'drives.'),
+                'rooms': ('rooms-', 'counters.', 'farm.', 'tables.', 'school.'),
+                'routes': ('services.', 'station.', 'pitches.', 'route.'),
+                'sectors': ('land-',), 'roads': ('road-',),
+                'conditions': ('conditions.', 'insertion.')}
+    for name, prefixes in families.items():
+        subset = [k for k in old if base['sheets'][k].startswith(prefixes)]
         contact(subset, name, files, sheets)
+    if sheets.keys() != old.keys():
+        raise ValueError('Unclassified historical stations')
+    contact(sorted(records.keys()-old.keys()), 'extra', files, sheets)
     for batch in ['low', 'market', 'diner']:
         folder = parent/('woods'+batch)
         run = json.loads((folder/'manifest.json').read_text())
+        if batch == 'low':
+            expected = set(run['args']) - {'woodlands','range','preview','low','select'}
+            if (run['tier'] != 'Low' or run['conditions'] != base['conditions']
+                    or {k+'_clear' for k in expected} != run['frames'].keys()):
+                raise ValueError('Incorrect Low survey')
+            for key in expected:
+                # The Low preset shortens the directional shadow range.
+                station = {k:v for k,v in old[key].items() if k != 'shadow_range'}
+                if not station.items() <= run['frames'][key+'_clear'].items():
+                    raise ValueError(('low', key))
+        else:
+            if not run.get('visited') or len(run['frames']) != {'market':19, 'diner':17}[batch]:
+                raise ValueError(f'Incomplete walk in {batch}')
+            if any(not (p['grounded'] and p['reached'] and p['route_samples']) for p in run['frames'].values()):
+                raise ValueError(f'Failed stop in {batch}')
         runs[batch] = run
         subset = {}
         for key in run['frames']:

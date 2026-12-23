@@ -173,11 +173,30 @@ func test_station_footpath_and_survey_network() -> void:
 	t.eq(zone.containers.size(), 0, "set dressing does not spawn loot")
 	t.eq(zone.enemy_spawns.size(), 0, "no scene spawners needed on the terrain")
 	t.check(raid.drifters.pop.id.size()>0 and raid.drifters.pop.conserved(), "settlement Drifters use terrain heights")
+	var shoots := 0
 	for ins in zone.insertions:
+		var start := Vector2(ins.pos.x,ins.pos.z)
+		var groups := []
+		for i in DemTerrain.RECOVERY.BRUSH+1:
+			groups.append([])
+		DemTerrain.RECOVERY.edge_brush(zone.terrain, Rect2(start-Vector2.ONE*23.,Vector2.ONE*46.),groups)
+		var clear := true
+		for shoot: Transform3D in groups[DemTerrain.RECOVERY.BRUSH]:
+			if Vector2(shoot.origin.x,shoot.origin.z).distance_to(start) <= 17.:
+				shoots += 1
+				clear = clear and shoot.basis.y.length() < 1.
+		t.check(clear,"short coppice at the clearing edge for "+ins.id)
 		var marker := zone.get_node_or_null("Survey_"+ins.id)
 		t.check(marker != null, "survey marker for "+ins.id)
 		if marker:
 			t.check(marker.position.distance_to(ins.pos)>5.0, "clear player start at "+ins.id)
+			if ins.id=="woodlands_southeast":
+				for x in [.184,.789,1.394]:
+					for z in [-.33,.33]:
+						var edge: Vector3 = marker.to_global(Vector3(x,.712,z))
+						t.check(zone.terrain.plot_at(Vector2(edge.x,edge.z),true),"sample bench clear of growth")
+						t.check(edge.y-zone.terrain.height_at(edge.x,edge.z)>.35,"sample bench above grade")
+	t.check(shoots > 0,"retain young growth around survey clearings")
 	var p := raid.player
 	var door := DemTerrain.OFFICE+Vector3(-1.43,0,-4.9)
 	door.y = zone.terrain.height_at(door.x,door.z)+0.18
@@ -604,6 +623,16 @@ func _school_services(zone: ZoneWoodlands,p: Player,lot: Node3D) -> void:
 	zone.update_visited(p.position)
 	service.setup(p,zone.get_parent(),null)
 	t.check(lot.has_node("EastWatch") and lot.get_meta("faction")==Layout.FACTION,"occupied Eastern post")
+	var olive := false
+	for item in lot.get_children():
+		if item is MeshInstance3D and item.mesh:
+			for slot in item.mesh.get_surface_count():
+				var coat: Material = item.mesh.surface_get_material(slot)
+				if coat is ShaderMaterial and coat.resource_name=="road_olive":
+					olive = coat.shader==preload("res://shaders/cove_motor.gdshader") and coat.get_shader_parameter("tint")==Color("7a805c")
+	t.check(olive,"olive canvas pickup retains road wear at the school")
+	var fleet = preload("res://scripts/world/terrain/cove_fittings.gd").acquire("fleet")
+	t.eq(fleet.palette.road_red.get_shader_parameter("tint"),Color("8b251e"),"civilian pickup retains red paint")
 	t.eq(service.station,lot.get_node("VisitorTerminal"),"reception link")
 	lot.set_local_power(false)
 	t.check(not service.station.live() and not lot.materials.bulb.emission_enabled,"local generator disconnect")

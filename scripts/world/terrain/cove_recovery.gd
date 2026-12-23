@@ -104,6 +104,13 @@ static func edge_brush(terrain, area: Rect2, groups: Array) -> void:
 			if terrain.YARD.has_point(q) or terrain.plot_at(q) or terrain._cleared(q.x,q.y) or terrain._on_feature(q.x,q.y,1.):
 				continue
 			var size := h*rng.randf_range(.66,1.28)
+			# Young shoots along the margins of the four maintained clearings.
+			# Keep the walk out below eye level, then blend into mature coppice.
+			for pin: Vector3 in terrain._pins:
+				var r2 := q.distance_squared_to(Vector2(pin.x,pin.z))
+				if r2 < 28.*28.:
+					size = lerpf(.4+.15*size,size,smoothstep(17.,28.,sqrt(r2)))
+					break
 			var axis := Basis(Vector3.UP,a).scaled_local(Vector3(1.12,1.16,1.06)*size)
 			var at := Vector3(q.x,terrain.height_at(q.x,q.y)-.056,q.y)
 			groups[BRUSH].append(Transform3D(axis,at))

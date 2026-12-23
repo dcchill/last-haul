@@ -2,7 +2,7 @@
 
 [Open the 24 matched gameplay pairs and survey sheets](index.html) · [Approved reference](../../../../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) · [Property ledger](../../../../Architecture/coverage.csv) · [Sector and route ledger](../../../../Architecture/structures.csv) · [Capture records and timings](frames.json)
 
-**Owner rejected this rollout.** See the [corrective ledger and approval hold](../Recovery/README.md). These 22 December 2026 Woodlands views document the historical Phase 1 and Phase 2 builds. The four original General Store images remain the owner-approved standard.
+**Owner rejected this rollout.** See the [accepted corrective trial](../Recovery/README.md) and [current Woodlands review](../Pass/README.md). These 22 December 2026 Woodlands views document the historical Phase 1 and Phase 2 builds. The four original General Store images remain the owner-approved standard.
 
 The property ledger covers 26 Settlements lots, ten other houses, six Valley sites, the school, Station 07, five crossings or closures and one map alias. Covered Market points to Small Town. The companion structures ledger includes the 60 existing kilometre sectors, 20 paved and 20 gravel road IDs, four insertion posts and the secondary paths and crossings. A sector or road row represents one view at the recorded coordinates. It cannot establish visibility from every clearing or continuous passage along an entire route.
 

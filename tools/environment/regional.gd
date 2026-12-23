@@ -367,6 +367,10 @@ func _market_walk(meta: Dictionary) -> void:
 				break
 		var position_local := lot.to_local(player.global_position)
 		var label := "point_%02d"%i
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			if get_viewport().get_texture().get_image().save_jpg(folder.path_join(label+".jpg"),.94)!=OK:
+				ok = false
 		rows[label] = {"feet":str(position_local),"eye":str(player.camera.global_position),
 			"grounded":player.is_on_floor(),"reached":reached,"route_samples":path.size(),"tick":tick}
 		print("DINER WALK " if diner else "STORE WALK ",label," ",rows[label])

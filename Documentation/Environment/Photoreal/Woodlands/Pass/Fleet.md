@@ -30,7 +30,7 @@ godot --path . --resolution 1920x1080 --disable-vsync --audio-driver Dummy res:/
 
 The first Godot sedan looked too narrow after fitting the mirrors. Shorter stalks gave the body more of its original envelope. The first shop inspection found a jack label spanning the rails, a lift pad too near a tire, stock overlap below the bench and a stripe crossing a van wheel. Added a formed jack cover, moved the pads inboard, spaced the bottles and raised the stripe. Added a compressor on the return wall and a bearing job on the bench.
 
-Additional temporary survey keys use the same regional renderer and local metre frame. They are diagnostic views outside the stock survey command.
+The additional keys in the [Woodlands survey](../../../../../tools/environment/woodlands.gd) use the regional renderer and local metre frame. Request them individually with `range select` or replay the `extra` run in the [regional record](frames.json).
 
 | Key | Eye → target |
 | --- | --- |
@@ -48,3 +48,5 @@ The five replacement bodies have 47,940–52,706 triangles each at full detail. 
 The pickup and van repeat their respective body colors and plate graphics. The static equipment has simplified collision and no working controls. The rear and Barber views fall in deep shade. Full traffic-distance LOD transitions, shipping-platform performance and multiplayer traversal remain unverified.
 
 A second Blender 5.3.1 build in a separate folder matched every scene-node and material association, position, normal, UV and index in the two shipped GLBs. The maximum absolute tangent component difference was 0.000101 after rounding up. The exports differ at the byte level.
+
+The [school yard](../../../../../scripts/world/terrain/school/campus.gd) uses the same pickup under a tensioned, marked canvas cover. The first school retest caught a red truck because the local repaint still selected the retired `fleet_red` slot. The campus now duplicates only the pickup and its `road_red` paint, retaining the shader and using the existing olive tint. Compare [school pickup and van](sheets/extra-03.jpg), [Hardware](sheets/extra-02.jpg) and [Barber](sheets/extra-01.jpg) in the repeated campus run. Civilian pickups remain red.

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woodlands · Checkpoint B | Last Haul</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #f2f1e6; --dim: #b6c1b9; --rule: #3e4941;
+  --gold: #efbd77; --pine: #111714;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0 auto; background: var(--pine); color: var(--ink); max-width: 2120px; padding: 0 3vw 2rem }
+header, section, .row, nav, .controls, footer { display: flex; align-items: center; gap: 12px }
+header, section, .row, footer { justify-content: space-between; flex-wrap: wrap }
+header { padding: 15px 0; border-bottom: 1px solid var(--rule); color: var(--dim); font-size: .9rem }
+.brand, .eyebrow, .count, small, figcaption, #settings, kbd {
+  font: 600 12px/1.4 ui-monospace, monospace; letter-spacing: .09em; text-transform: uppercase;
+}
+.brand { color: var(--ink); display: flex; gap: 13px; align-items: center }
+.brand::before { content: ""; width: 24px; height: 17px; transform: skew(-20deg);
+  background: repeating-linear-gradient(to right,var(--gold) 0 6px,transparent 6px 9px) }
+.brand span { font-weight: 400; color: var(--dim) }
+a { color: inherit; text-underline-offset: .24em }
+a:hover, .eyebrow, .count, .current { color: var(--gold) }
+a:focus-visible, button:focus-visible, select:focus-visible, .wipe:focus-within { outline: 2px solid var(--gold); outline-offset: 4px }
+nav { gap: 16px }
+button, select { font: inherit; color: inherit; background: #18211c; border: 1px solid var(--rule); border-radius: 4px; min-height: 39px; cursor: pointer }
+button { padding: 7px 13px }
+button:hover, select:hover { border-color: var(--gold); color: var(--gold) }
+button[aria-pressed=true] { color: var(--pine); background: var(--gold); border-color: var(--gold) }
+select { width: min(310px, 55vw); padding: 6px }
+section { padding: 20px 0 12px }
+h1, h2 { margin: 0; text-wrap: balance; line-height: 1.2; letter-spacing: -.035em }
+h1 { font-size: clamp(25px, 2.3vw, 44px); font-weight: 580; margin-top: 3px }
+h2 { font-size: 22px; font-weight: 560 }
+.controls { gap: 5px }
+.arrow { font-size: 20px; line-height: 1; padding-inline: 11px }
+.count { margin-right: 9px; white-space: nowrap }
+#settings { color: var(--dim); font-weight: 400; letter-spacing: .05em }
+#tools { min-height: 42px; margin-bottom: 9px }
+#tools button { font-size: .9rem; min-height: 34px; padding: 5px 12px }
+#stage { display: grid; gap: 13px; grid-template-columns: 1fr 1fr }
+#stage:not(.pair) { display: block; width: min(100%, max(68vw, 111vh)); max-width: 1480px; margin: auto }
+figure { margin: 0; min-width: 0 }
+figcaption { display: flex; justify-content: space-between; gap: 8px; color: var(--dim); margin: 0 0 7px }
+figure img, .wipe { width: 100%; background: #070b09; aspect-ratio: 16/9; display: block }
+figure a { display: block; cursor: zoom-in }
+.wipe { overflow: hidden; position: relative; --cut: 50% }
+.wipe img, .wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0 }
+.wipe input { cursor: ew-resize; opacity: 0; touch-action: pan-y }
+#left { clip-path: inset(0 calc(100% - var(--cut)) 0 0) }
+#bar { position: absolute; inset: 0 auto 0 var(--cut); width: 2px; background: white; box-shadow: 0 0 6px #111 }
+#bar::after { content: "◀  ▶"; white-space: pre; position: absolute; top: 50%; transform: translate(-50%,-50%);
+  font: 12px system-ui,sans-serif; padding: 12px 7px; background: #111714df; border: 1px solid white; border-radius: 50% }
+footer { padding: 14px 0 18px; border-bottom: 1px solid var(--rule); color: var(--dim); font-size: .93rem }
+p { margin: 0; max-width: 80ch }
+#caption { color: var(--ink); flex: 1 1 380px }
+#files { flex-wrap: wrap }
+#hint { max-width: none; color: var(--dim); font-size: .86rem }
+details { margin: 14px 0; border-block: 1px solid var(--rule); font-size: .93rem }
+summary { cursor: pointer; padding: 11px 0; color: var(--gold); font-weight: 520 }
+#sheets { padding-bottom: 12px }
+#sheets div { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; padding: 4px 0 }
+#sheets span { min-width: 190px; color: var(--dim) }
+#sheets a { padding: 5px 9px; font-variant-numeric: tabular-nums; background: #18211c }
+kbd { color: var(--ink); letter-spacing: 0 }
+#gallery { margin: 15px 0 28px; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(213px,100%),1fr)); gap: 19px 13px }
+#gallery a { display: grid; gap: 6px; text-decoration: none; font-weight: 500; font-size: .92rem }
+#gallery img { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #070b09 }
+#gallery a[aria-current] img { outline: 2px solid var(--gold); outline-offset: 2px }
+#gallery a[aria-current] { color: var(--gold) }
+small { color: var(--dim); margin-right: 7px; font-size: 11px }
+@media (max-width: 860px) {
+  #stage.pair { grid-template-columns: 1fr }
+  #stage:not(.pair) { width: 100% }
+  body { padding-inline: 3.4vw }
+  section { padding-top: 14px }
+  #tools { flex-direction: column-reverse; align-items: flex-start }
+  .brand { gap: 8px }
+  .brand, .eyebrow, figcaption, #settings { font-size: 11px }
+  header { gap: 8px }
+  #gallery { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #filters, #modes { flex-wrap: wrap }
+  #filters button, #tools button { padding: 7px; font-size: 13px }
+  #picker { flex: 1; min-width: 0; width: 0 }
+  #browse { width: 100% }
+  .count { margin-right: 2px }
+  #hint { display: none }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Last Haul <span>/ Woodlands</span> <span>/ Checkpoint B</span></div>
+  <nav aria-label="Review files">
+    <a href="../Recovery/index.html">Checkpoint A</a>
+    <a href="README.md">Field notes</a>
+    <a href="frames.json">Capture data</a>
+  </nav>
+</header>
+<main>
+  <section aria-label="Camera">
+    <div aria-live="polite">
+      <div class="eyebrow" id="type"></div>
+      <h1>Woodlands</h1>
+    </div>
+    <div id="browse" class="controls">
+      <span class="count" id="count" aria-live="polite"></span>
+      <button class="arrow" id="prev" aria-label="Previous view" title="Previous view (←)">←</button>
+      <select id="picker" aria-label="Choose a view"></select>
+      <button class="arrow" id="next" aria-label="Next view" title="Next view (→)">→</button>
+    </div>
+  </section>
+  <div id="tools" class="row">
+    <span id="settings"></span>
+    <div role="group" id="modes" class="controls" aria-label="Comparison mode">
+      <button data-mode="pair" title="Compare side by side (1)">Side by side</button>
+      <button data-mode="split" title="Drag to compare (2)">Split</button>
+      <button data-mode="original" title="Show original (3)">Original</button>
+      <button data-mode="revised" title="Show revision (4)">Revised</button>
+    </div>
+  </div>
+  <div id="stage" class="pair">
+    <figure id="original">
+      <figcaption><span>Original</span><span>Phase 2</span></figcaption>
+      <a target="_blank" rel="noopener" title="Inspect original at full resolution"><img alt=""></a>
+    </figure>
+    <figure id="revised">
+      <figcaption class="current"><span>Revised</span><span>Checkpoint B</span></figcaption>
+      <a target="_blank" rel="noopener" title="Inspect revision at full resolution"><img alt=""></a>
+    </figure>
+    <figure id="split" hidden>
+      <figcaption><span>Original</span><span class="current">Revised</span></figcaption>
+      <div class="wipe">
+        <img id="right" alt="">
+        <img id="left" alt="">
+        <div id="bar"></div>
+        <input type="range" value="50" min="0" max="100" aria-label="Reveal original on the left">
+      </div>
+    </figure>
+  </div>
+  <footer>
+    <p id="caption"></p>
+    <nav id="files" aria-label="Full resolution files">
+      <a id="old" target="_blank" rel="noopener">Original ↗</a>
+      <a id="new" target="_blank" rel="noopener">Full-size revision ↗</a>
+    </nav>
+  </footer>
+  <section aria-label="View groups">
+    <h2>Field index</h2>
+    <div role="group" id="filters" class="controls" aria-label="Browse by comparison availability">
+      <button data-filter="all">All views</button>
+      <button data-filter="matched">Matched pairs</button>
+      <button data-filter="extra">Additional views</button>
+    </div>
+  </section>
+  <p id="hint">Use <kbd>← →</kbd> to move through the selected group. Keys <kbd>1–4</kbd> switch comparison modes. Drag the divider in Split.</p>
+  <details>
+    <summary>Full survey · 589 frames on 43 sheets</summary>
+    <div id="sheets"></div>
+  </details>
+  <div id="gallery"></div>
+  <noscript>Enable JavaScript to compare views, or open the <a href="after/">revisions</a> and <a href="before/">originals</a> directly.</noscript>
+</main>
+<script>
+// Ordered as in tools/environment/woodlands_review.py. Only the sixteen
+// cameras with owner-supplied WebPs have a comparison.
+const views = [
+  ["pharmacy_evening_west","Pharmacy frontage",true,"Compare the fascia, folded shades, curb planting and parked pickup in the afternoon light."],
+  ["hay_barn_approach","Hay Barn approach",false,"Follow the farm track to the sliding doors, loft hoist and covered implement bay."],
+  ["farmhouse_approach","Farmhouse porch",false,"Look along the gallery rails and up to the roofline, rainwater fittings and porch posts."],
+  ["motor_service_approach","Motor Service forecourt",false,"The two work bays open onto the same graded yard."],
+  ["cove_diner_approach","Cove Diner frontage",true,"Check the diner lettering, canopy supports, adjacent storefronts and worn street edge."],
+  ["roadside_garage_approach","Roadside Garage",false,"Glazed sliders and a repair sign distinguish the closed garage from the farm equipment shed."],
+  ["chapel_approach","Chapel approach",false,"Trace the entry porch up through the louvers to the belfry."],
+  ["valley_bank_evening_west","Valley Bank frontage",false,"Check the bank lettering and shaded entry from across the street."],
+  ["farmhouse_inside","Farmhouse parlor",true,"Compare the wall finish, curtains, reading corner and path past the kitchen table."],
+  ["motor_service_lift","Motor Service lift",true,"Inspect the raised sedan, wheel openings, lift arms and tool storage around the bay."],
+  ["pharmacy_stock","Pharmacy stock",true,"Compare the containers, shelf labels and prescription work area at arm’s length."],
+  ["meadow_cabin_table","Meadow Cabin table",true,"Check the tabletop, chairs and the objects left within reach."],
+  ["hay_barn_inside","Hay Barn aisle",true,"Compare the roof trusses, pegged braces, feed rails and loose hay along the aisle."],
+  ["hay_barn_gear","Feed cart and fork",false,"Inspect the cart’s wheel hubs, hopper, handles and parking feet beside the feed bay."],
+  ["hay_barn_jamb","Hay Barn threshold",false,"Look past the door pulls and running gear to the loft landing and central aisle."],
+  ["cove_diner_inside","Cove Diner dining room",true,"Follow the service path from the booths to the counter and the kitchen pass."],
+  ["cove_diner_table","Cove Diner booth",true,"Compare the upholstered seams, laminate edging and used place setting."],
+  ["farmhouse_drive","Farmhouse drive",true,"Check the change from compacted gravel to grass at the edge of the yard."],
+  ["farmhouse_tractor","Farm tractor",true,"Inspect the tread, hubs, grille and engine, then check the contact with the grass."],
+  ["forest","Forest floor",false,"Look through the understory to the shaded stand around the survey post."],
+  ["road_03","Road 03 · Pavement",true,"Compare pavement wear, the broken edge of the shoulder and the mixed canopy."],
+  ["road_07","Road 07 · Gravel",true,"Follow the compacted wheel paths past the ferns and into the clearing."],
+  ["plain","Open meadow",true,"Compare the nearest grass stems and the irregular tree line across the field."],
+  ["lookout","Ridge Lookout",true,"Inspect the fractured ledges, loose stone and trail between the banks."],
+  ["eidolon_bunker_bank_rear","Rear embankment",true,"Check how the exposed soil, scattered stone and vegetation follow the bank behind the vents."],
+  ["eidolon_bunker_approach","Entrance embankment",false,"The earth cover slopes down to meet the existing flared retaining walls."],
+  ["headwaters","Headwaters",false,"Follow the stream through the rock beds under the closed canopy."],
+  ["grade","Valley approach",false,"Look down the connecting road toward the market and Motor Service."],
+  ["step_06","Rain on the ridge",false,"Six seconds into the live controller walk from the northeast insertion."]
+].map(([id,title,matched,caption]) => ({id,title,matched,caption}))
+const get = s => document.querySelector(s)
+const picker = get("#picker")
+const filters = [...document.querySelectorAll("[data-filter]")]
+const modes = [...document.querySelectorAll("[data-mode]")]
+const range = get("input")
+const pad = n => String(n).padStart(2,"0")
+const revised = v => "after/"+v.id+".jpg"
+const original = v => "before/"+v.id+".webp"
+const groups = {all:views, matched:views.filter(v=>v.matched), extra:views.filter(v=>!v.matched)}
+let list = views, active, preferred = "pair"
+
+function choose(v) {
+  if (v !== active) location.hash = v.id
+  else scrollTo(0,0)
+}
+function step(amount) {
+  choose(list[(list.indexOf(active)+amount+list.length)%list.length])
+}
+function filter(group) {
+  list = groups[group]
+  for (const b of filters) b.setAttribute("aria-pressed", b.dataset.filter===group)
+  picker.replaceChildren()
+  get("#gallery").replaceChildren()
+  for (const [index,v] of list.entries()) {
+    picker.add(new Option(v.title,v.id))
+    const link = document.createElement("a")
+    link.href = "#"+v.id
+    link.onclick = () => { if (active===v) scrollTo(0,0) }
+    const thumb = new Image()
+    thumb.alt = ""
+    thumb.loading = index < 12 ? "eager" : "lazy"
+    thumb.src = revised(v)
+    const name = document.createElement("div")
+    const number = document.createElement("small")
+    number.textContent = pad(index+1)
+    name.append(number,v.title)
+    link.append(thumb,name)
+    get("#gallery").append(link)
+  }
+  if (active && !list.includes(active)) choose(list[0])
+  else if (active) updateIndex()
+}
+function updateIndex() {
+  picker.value = active.id
+  get("#count").textContent = pad(list.indexOf(active)+1)+" / "+pad(list.length)
+  for (const link of get("#gallery").children) {
+    if (link.hash==="#"+active.id) link.setAttribute("aria-current","page")
+    else link.removeAttribute("aria-current")
+  }
+}
+function mode(name) {
+  get("#stage").className = name
+  get("#original").hidden = name!=="original" && name!=="pair"
+  get("#revised").hidden = name!=="revised" && name!=="pair"
+  get("#split").hidden = name!=="split"
+  get("#modes").hidden = !active.matched
+  for (const b of modes) b.setAttribute("aria-pressed",b.dataset.mode===name)
+}
+function visit() {
+  active = views.find(v=>"#"+v.id===location.hash) || views[0]
+  if (!list.includes(active)) filter("all")
+  updateIndex()
+  get("h1").textContent = active.title
+  get("#type").textContent = active.matched ? "Matched pair" : "Additional view"
+  const light = active.id==="step_06" ? "Rain" : active.id.endsWith("_west") ? "16:21" : "10:15"
+  get("#settings").textContent = "Godot  ·  1920 × 1080  ·  "+light
+  get("#caption").textContent = active.caption
+  get("#old").hidden = !active.matched
+  get("#new").href = get("#revised a").href = get("#revised img").src = get("#right").src = revised(active)
+  get("#revised img").alt = get("#right").alt = active.title+" in Checkpoint B"
+  if (active.matched) {
+    get("#old").href = get("#original a").href = get("#original img").src = get("#left").src = original(active)
+    get("#original img").alt = get("#left").alt = active.title+" in the original Phase 2 build"
+  }
+  mode(active.matched ? preferred : "revised")
+  scrollTo(0,0)
+}
+function reveal() {
+  get(".wipe").style.setProperty("--cut",range.value+"%")
+  range.setAttribute("aria-valuetext",range.value+" percent original on the left")
+}
+for (const b of filters) {
+  b.textContent += "  "+groups[b.dataset.filter].length
+  b.onclick = () => filter(b.dataset.filter)
+}
+for (const b of modes) b.onclick = () => {
+  preferred = b.dataset.mode
+  mode(preferred)
+}
+picker.onchange = () => choose(list[picker.selectedIndex])
+get("#next").onclick = () => step(1)
+get("#prev").onclick = () => step(-1)
+range.oninput = reveal
+window.onhashchange = visit
+window.onkeydown = e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target===picker || e.target===range) return
+  if (e.key==="ArrowRight" || e.key==="ArrowLeft") {
+    e.preventDefault()
+    step(e.key==="ArrowRight" ? 1 : -1)
+  }
+  if (active.matched && /^[1-4]$/.test(e.key)) modes[Number(e.key)-1].click()
+}
+// Keep the index available over file:// where a JSON fetch may be blocked.
+const sheets = [
+  ["places","Property exteriors",14], ["streets","Late sun and drives",2],
+  ["rooms","Interiors and details",6], ["routes","Routes and services",4],
+  ["sectors","Sectors",4], ["roads","Roads",3], ["conditions","Light and weather",2],
+  ["extra","Supplemental views",3], ["low","Low preset",1],
+  ["market","General Store walk",2], ["diner","Cove Diner walk",2]
+]
+for (const [prefix,title,count] of sheets) {
+  const row = document.createElement("div")
+  const label = document.createElement("span")
+  label.textContent = title
+  row.append(label)
+  for (let n=1; n<=count; n++) {
+    const link = document.createElement("a")
+    link.href = "sheets/"+prefix+"-"+pad(n)+".jpg"
+    link.textContent = pad(n)
+    link.setAttribute("aria-label",title+" sheet "+n)
+    row.append(link)
+  }
+  get("#sheets").append(row)
+}
+filter("all")
+visit()
+reveal()
+</script>
+</body>
+</html>
