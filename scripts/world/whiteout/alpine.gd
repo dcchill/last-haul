@@ -1,15 +1,14 @@
 extends Node3D
 ## Permanent stands and talus. Generate collision and render instances from one
 ## deterministic placement, independent of the raid seed and quality settings.
-const Plants := preload("res://scripts/world/terrain/cove_plants.gd")
-const Fir := preload("res://shaders/whiteout_fir.gdshader")
-const Rock := preload("res://shaders/whiteout_outcrop.gdshader")
+const Pack := preload("res://scripts/world/whiteout/snowpack.gd")
 const TILE := 80
 const FULL := 116.0
 const FAR := 630.0
 
 var _rock_meshes: Array[Mesh]
 var _scree: Mesh
+var _well: Mesh
 var _krummholz: Mesh
 var _trees: Array
 var _ground
@@ -36,109 +35,14 @@ func build(terrain, insertions: Array) -> void:
 	_trees.clear()
 
 func _meshes() -> void:
-	var lib := Plants.new(38.0,FULL,FAR)
-	_trees = lib.trees
-	var rime := {}
-	for pair in _trees:
-		for lod in 2:
-			var mesh: Mesh = pair[lod]
-			for i in mesh.get_surface_count():
-				var material := mesh.surface_get_material(i) as ShaderMaterial
-				if material == null or material.shader != Plants.LEAF:
-					continue
-				if not rime.has(material):
-					var winter := ShaderMaterial.new()
-					winter.shader = Fir
-					for key in ["leaves","fade_near","fade_far"]:
-						winter.set_shader_parameter(key,material.get_shader_parameter(key))
-					winter.set_shader_parameter("far_tree",float(lod))
-					_ground.frost_surface(winter)
-					rime[material] = winter
-				mesh.surface_set_material(i,rime[material])
-	# The lower skirt of a wind-pruned fir, half buried in a drift.
-	# Borrow only the local shrub mesh. The shared cove kit remains intact.
-	_krummholz = lib.ground[2]
-	var tips := ShaderMaterial.new()
-	tips.shader = Fir
-	tips.set_shader_parameter("leaves",preload("res://assets/terrain/cove/bough.png"))
-	tips.set_shader_parameter("fade_grow",1.)
-	tips.set_shader_parameter("fade_far",Vector2(44.,82.))
-	_ground.frost_surface(tips)
-	_krummholz.surface_set_material(0,tips)
-	var stone := ShaderMaterial.new()
-	stone.shader = Rock
-	_ground.frost_surface(stone)
-	stone.set_shader_parameter("stone",load("res://assets/materials/gravel/gravel_albedo.jpg"))
-	stone.set_shader_parameter("grain",load("res://assets/materials/gravel/gravel_normal.jpg"))
-	for i in 4:
-		_rock_meshes.append(_outcrop(stone,i))
-
-	_scree = _outcrop(stone,5,true)
-
-func _outcrop(stone: Material, seed_id: int, fragment := false) -> Mesh:
-	_rng.seed = 1577+seed_id*41
-	var rock := SphereMesh.new()
-	rock.radial_segments = 7 if fragment else 26
-	rock.rings = 3 if fragment else 16
-	var arrays := rock.get_mesh_arrays()
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var faces: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	var planes: Array[Vector3] = []
-	for j in 11:
-		var dir := Vector3(_rng.randf_range(-1,1),_rng.randf_range(-.7,.7),_rng.randf_range(-1,1))
-		planes.append(dir.normalized()*_rng.randf_range(1.02,1.64))
-	for i in points.size():
-		var p := points[i].normalized()
-		var cut := .95
-		for axis in planes:
-			cut = maxf(cut,p.dot(axis))
-		p /= cut
-		var bed := p.y*1.3-.24*p.x+.12*p.z
-		p.y = minf(p.y,0.63+.16*p.z+.05*p.x)
-		p.x += .085*cos(bed*8)+.24*p.y
-		p.z *= 1.0+.08*sin(p.x*8+bed*4)
-		if not fragment:
-			# Split the exposed lip along the same inclined beds.
-			var lip := sin(11.*bed+2.*sin(p.z*5.))
-			var split := absf(sin(7.*p.x+3.*p.z+bed))
-			p *= 1.+.036*lip-.07*exp(-split*13.)
-		points[i] = p
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(stone)
-	for k in faces:
-		st.add_vertex(points[k])
-	st.index()
-	st.generate_normals()
-	if fragment:
-		return st.commit()
-	# Decimate the original latitude grid at distance. Keep the actual cut
-	# positions and their normals so the snow boundary survives the switch.
-	# SurfaceTool merges pole and seam vertices when indexing.
-	var surface := st.commit_to_arrays()
-	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
-	var grid := PackedInt32Array()
-	grid.resize(points.size())
-	for i in faces.size():
-		grid[faces[i]] = indices[i]
-	var stride := rock.radial_segments+1
-	var reduced := PackedInt32Array()
-	for row in range(0,rock.rings+1,2):
-		var next := mini(row+2,rock.rings+1)
-		for col in range(0,rock.radial_segments,2):
-			var end := mini(col+2,rock.radial_segments)
-			var a := grid[row*stride+col]
-			var b := grid[row*stride+end]
-			var c := grid[next*stride+col]
-			var d := grid[next*stride+end]
-			if row>0:
-				reduced.append_array(PackedInt32Array([a,b,c]))
-			if next<=rock.rings:
-				reduced.append_array(PackedInt32Array([b,d,c]))
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface,[],{.20:reduced})
-	mesh.surface_set_material(0,stone)
-	return mesh
+	var bank := Pack.library(_ground,FULL,FAR)
+	for id: String in Pack.TREES:
+		_trees.append([bank[id],bank[id+"_far"]])
+	for id: String in Pack.LEDGES:
+		_rock_meshes.append(bank[id])
+	_krummholz = bank.krummholz
+	_scree = bank.scree
+	_well = preload("res://scripts/world/whiteout/windrows.gd").well(_ground)
 
 func _tile(corner: Vector2, tile_id: int) -> void:
 	var groups := {}
@@ -202,6 +106,7 @@ func _tile(corner: Vector2, tile_id: int) -> void:
 # collidable tree or outcrop. Small fragments and shoots have no solid.
 func _skirts(groups: Dictionary, tile_id: int) -> void:
 	var chips := []
+	var wells := []
 	var firs := []
 	var local := RandomNumberGenerator.new()
 	local.seed = hash(Vector2i(41007,tile_id))
@@ -211,6 +116,11 @@ func _skirts(groups: Dictionary, tile_id: int) -> void:
 			var origin := Vector2(xf.origin.x,xf.origin.z)
 			var altitude: float = _ground.height_at(origin.x,origin.y)
 			var fir := kind<4
+			if fir:
+				var slope := Vector3(altitude-_ground.height_at(origin.x+1.,origin.y),1.,
+					altitude-_ground.height_at(origin.x,origin.y+1.)).normalized()
+				var tilt := Basis(Quaternion(Vector3.UP,slope))
+				wells.append(Transform3D(tilt*xf.basis,xf.origin+Vector3.UP*.13))
 			if fir and (altitude>147. or _noise.get_noise_2dv(origin)<.06):
 				continue
 			var reach := xf.basis.x.length()
@@ -238,6 +148,8 @@ func _skirts(groups: Dictionary, tile_id: int) -> void:
 				else:
 					basis = basis.rotated(Vector3.RIGHT,.21*sin(spin))
 					chips.append(Transform3D(basis.scaled_local(Vector3(span,span*.59,span*.73)),point-Vector3.UP*span*.25))
+	if not wells.is_empty():
+		_batch(wells,_well,0,95.,false)
 	if not firs.is_empty():
 		_batch(firs,_krummholz,0,151.,quality>=2)
 	if not chips.is_empty():
@@ -274,8 +186,11 @@ func _batch(group: Array, mesh: Mesh, start: float, finish: float, shadows: bool
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = mesh
 	batch.instance_count = group.size()
+	var fit := Transform3D.IDENTITY
+	if mesh.resource_name in Pack.LEDGES or mesh.resource_name in ["krummholz","scree"]:
+		fit = Pack.trim(mesh)
 	for i in group.size():
-		batch.set_instance_transform(i,group[i])
+		batch.set_instance_transform(i,group[i]*fit)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = batch
 	node.visibility_range_begin = start

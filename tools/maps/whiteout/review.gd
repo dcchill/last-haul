@@ -1,4 +1,5 @@
 extends Node
+const Parlors := preload("res://tools/maps/whiteout/parlor_survey.gd")
 const Elevations := preload("res://tools/maps/whiteout/elevations.gd")
 const Shift := preload("res://scripts/world/whiteout/shift_props.gd")
 const Layouts := preload("res://tools/maps/whiteout/layouts.gd")
@@ -187,6 +188,8 @@ func review() -> void:
 	verify_ground()
 	if headless and args.has("props"):
 		_prop_cameras()
+	if headless and args.has("parlors"):
+		Parlors.new().compose(self)
 	if args.has("access"):
 		failures += preload("res://tools/maps/whiteout/access.gd").new().run(zone)
 	if args.has("layouts"):
@@ -518,7 +521,7 @@ func photograph() -> void:
 		views["sd4"] = [-2.39,95.53,185.39,0,96.05,184]
 		views["transfer"] = [4.28,65.76,181.22,4,65.24,179.32]
 	if args.has("rooms"):
-		views = _room_cameras()
+		views = Parlors.new().compose(self) if args.has("parlors") else _room_cameras()
 	if args.has("layouts"):
 		var shots := Layouts.INTERIORS if args.has("interiors") else Layouts.SHOTS
 		views = Layouts.views(zone,shots)
@@ -544,7 +547,7 @@ func photograph() -> void:
 			_check_lift_signs("OUT OF SERVICE",-1,"light_red")
 			check(not zone.lift.request(1,null) and zone.lift.openness==0,"Disabled lift accepted a call")
 	if args.has("architecture"):
-		views = Elevations.compose(zone,args)
+		views = preload("res://tools/maps/whiteout/build_review.gd").compose(self) if args.has("building") else Elevations.compose(zone,args)
 		if args.has("wet_light"):
 			for key in views.keys():
 				if key.substr(4) not in ["street","walk_1","walk_3","mix","showers","sink","laundry"]:
@@ -575,6 +578,8 @@ func photograph() -> void:
 		if args.has("layouts") or args.has("props") or args.has("architecture") or args.has("inside") or args.has("rooms") or args.has("cast") or args.has("cab") or args.has("hydro_stairs"):
 			cam.position = Vector3(a[0],a[1],a[2])
 		zone.stream_at(cam.position,true)
+		if args.has("building") and args.has("walkthrough"):
+			preload("res://tools/maps/whiteout/build_review.gd").inspect(self,key)
 		if args.has("flashlight") and args.has("live"):
 			for light in zone.find_children("*","Light3D",true,false):
 				light.visible = false
@@ -588,12 +593,12 @@ func photograph() -> void:
 			zone.terrain.accumulate(660,zone.snow.precipitation)
 		cam.look_at(Vector3(a[3],a[4],a[5]))
 		zone.grade.snap()
-		for frame in (30 if args.has("quick") else 90):
+		for frame in (8 if args.has("walkthrough") else (30 if args.has("quick") else 90)):
 			await RenderingServer.frame_post_draw
 		var sample_prop: bool = args.has("props") and key in ["weather","departure","archive"]
 		var sample_aftermath: bool = args.has("aftermath") and key in ["A01_entry","F01_entry","personnel","lockers","pharmacy","twin03"]
 		var sample_service: bool = args.has("service") and key in Elevations.SERVICE_SAMPLE
-		if not args.has("quick") and (sample_service or args.has("layouts") or sample_prop or sample_aftermath or args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
+		if not args.has("quick") and (key in Parlors.SAMPLE or sample_service or args.has("layouts") or sample_prop or sample_aftermath or args.has("footways") or args.has("cab") or key in Elevations.SAMPLE or key in ["valley","near","ice","B1","B2","thermal","gamma","stair","return"]):
 			await measure(key,rid)
 		var img := get_viewport().get_texture().get_image()
 		check(img.save_jpg(folder.path_join(key+".jpg"),.94)==OK,"Capture failed")

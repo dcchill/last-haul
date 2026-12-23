@@ -518,6 +518,7 @@ func _process(dt: float) -> void:
 	var focus = device.screen.gui_get_focus_owner()
 	player.tablet_typing = focus is LineEdit or focus is TextEdit
 	fraction = move_toward(fraction, 1.0 if is_open else 0.0, dt / (0.64 if is_open else 0.4))
+	device.follow(player,dt)
 	device.pose(fraction, svc.data.prefs)
 	if not is_open and fraction == 0:
 		_restore()

@@ -454,9 +454,9 @@ func _aabb(root: Node3D) -> AABB:
 		first = false
 	return out
 
-const ROSTER := ["launcher_rook", "lmg_m249_field", "lmg_m249_para", "pistol_p9", "rifle_ak105", "rifle_ak47", "rifle_aks74u", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_rem700", "rifle_slr", "rifle_vss", "shotgun_farmhand", "smg_fmg9", "smg_ghm9", "smg_hornet", "smg_vektor_m45"]
+const ROSTER := ["launcher_rook", "lmg_m249_field", "lmg_m249_para", "pistol_p9", "rifle_ak105", "rifle_ak47", "rifle_aks74u", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_meridian", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_rem700", "rifle_slr", "rifle_vss", "shotgun_farmhand", "smg_fmg9", "smg_ghm9", "smg_hornet", "smg_vektor_m45"]
 ## Built from swappable parts, so they have no fixed stats to record.
-const MODULAR := ["lmg_m249_field", "lmg_m249_para", "rifle_ak105", "rifle_aks74u", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9"]
+const MODULAR := ["lmg_m249_field", "lmg_m249_para", "rifle_ak105", "rifle_aks74u", "rifle_as_val", "rifle_galil", "rifle_l115a3", "rifle_m16_service", "rifle_m200", "rifle_mcx", "rifle_meridian", "rifle_parallax", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9"]
 
 func test_viewmodel_forearm_motion() -> void:
 	# These motions used to flip the twist bones while both wrist targets

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bdhruiwvlmyyq"]
 
+[ext_resource type="Script" path="res://scripts/world/terrain/blackwater_parlor.gd" id="parlor"]
 [ext_resource type="Script" uid="uid://16jdgda3oupt" path="res://scripts/world/map/map_building.gd" id="1_73siu"]
 [ext_resource type="Script" uid="uid://clb8rd048y8cj" path="res://scripts/world/map/map_door.gd" id="2_5m4j7"]
 [ext_resource type="Script" uid="uid://cp10wpqs7x2fu" path="res://scripts/world/map/map_prop.gd" id="3_k3odi"]
@@ -93,7 +94,6 @@
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_kitchenette_m3120_424_900_1.res" id="76_xse74"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_table_m2600_424_600_1.res" id="77_xq8ta"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_table_m2500_424_1100_1.res" id="78_1ool6"]
-[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_sofa_m2100_424_500_1.res" id="79_wwras"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_deskcluster_m1600_424_600_1.res" id="80_i5ku4"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_deskcluster_m1600_424_1100_1.res" id="81_6qo7l"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_deskcluster_m800_424_600_1.res" id="82_fqbyf"]
@@ -114,7 +114,6 @@
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_director_desk_3100_424_1460_1.res" id="97_6810x"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_bookshelf_2300_424_1200_1.res" id="98_pmr4s"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_model_3550_424_900_1.res" id="99_mh6ip"]
-[ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_sofa_3790_424_1300_1.res" id="100_puk4m"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_board_m806_161_m140_1.res" id="101_jm665"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_extinguisher_m1999_81_m140_1.res" id="102_k7air"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/eden/meshes/props/eden_headquarters_board_m2900_161_140_1.res" id="103_6cbbc"]
@@ -6297,10 +6296,10 @@ metadata/thickness = 0.14
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("BoxShape3D_6qo7l")
 
-[node name="Mesh" type="MeshInstance3D" parent="Furnishings/Sofa" unique_id=1546430650]
-cast_shadow = 0
-mesh = ExtResource("79_wwras")
-script = ExtResource("18_2jud7")
+[node name="Seat" type="Node3D" parent="Furnishings/Sofa" unique_id=1546430650]
+script = ExtResource("parlor")
+kind = "sofa"
+solid = false
 
 [node name="Deskcluster" type="Node3D" parent="Furnishings" unique_id=1008510586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4.24, 6)
@@ -6943,7 +6942,7 @@ metadata/gen_id = "director_desk_3100_424_1460#1"
 
 [node name="Armchair" type="Node3D" parent="Furnishings/DirectorDesk" unique_id=1441134382]
 transform = Transform3D(0.9135454, 0, 0.40673664, 0, 1, 0, -0.40673664, 0, 0.9135454, 0.2, 0, -1.02)
-script = ExtResource("4_wqbqj")
+script = ExtResource("parlor")
 kind = "armchair"
 solid = false
 remat = "abandoned"
@@ -7036,10 +7035,10 @@ metadata/thickness = 0.14
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("BoxShape3D_k7air")
 
-[node name="Mesh" type="MeshInstance3D" parent="Furnishings/Sofa2" unique_id=400066958]
-cast_shadow = 0
-mesh = ExtResource("100_puk4m")
-script = ExtResource("18_2jud7")
+[node name="Seat" type="Node3D" parent="Furnishings/Sofa2" unique_id=400066958]
+script = ExtResource("parlor")
+kind = "sofa"
+solid = false
 
 [node name="Board" type="Node3D" parent="Furnishings" unique_id=1043355261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.06, 1.61, -1.405)

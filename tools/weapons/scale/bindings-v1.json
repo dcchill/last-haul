@@ -983,6 +983,26 @@
   "f44f69ff0a9d7b7d6e35bd4703ad67d61e66249ea55782635a48c0b3ec452938",
   "b6685a6ce9770289b06f1851fade43889c0a8bfb082bda1111c7444971a168ea"
  ],
+ "assets/weapons/meridian/cap.glb": [
+  "791ad04adc993d323a08656dfddc755ac22260e7ee7dc2d5f0538057bacd8f47",
+  "64b44b2c55ace71aca167a0339dc212b85e603899802858d57fda839f2c4146d",
+  "283dc9589546042547b9eb23e9a8a981d39b0bfccc6b961cd6a884333ff12e6d"
+ ],
+ "assets/weapons/meridian/magazine.glb": [
+  "49a8ce96d1eb763b44352a9172268d1c353f170ed7aedff95f29360698606c6d",
+  "01a9b93e71a54b99c7d37857d602da885a0c0dc6fc96901d9a94a612f1b5c69e",
+  "e100d7e9c426d86a7b1cc44170a7509db5bad99be71201b9ecb317d2fa562609"
+ ],
+ "assets/weapons/meridian/receiver.glb": [
+  "717f95880777a5082b12f86dd79ea3cccc682ecc85ab3f0446d5c43d3aeb8b4f",
+  "22b6408e779567e0a46a656b42724ff3155422f7179df3286c52b83e74217d99",
+  "90e4ab60a917545b09d42f1b699846d2dbeeb3cbb6b9ff452b38079f4db4ef52"
+ ],
+ "assets/weapons/meridian/reflex.glb": [
+  "f588972fc51f8e0fda43c3cf78365b0188c3ca8153ed1751d616a27f089469c0",
+  "8ba9c7521c85a85145befab8de829d7c3d1360525211e7e25a12797740b6be40",
+  "f66c6472cc4a600e1e8a5c858eed2d8430313fc0ba05bc7e7d6d611c4808d056"
+ ],
  "assets/weapons/parallax/receiver.glb": [
   "02e937fcdcd905f1dd0d3e4fbb9a9a70fba4a20aa823acc923125133c6e970d4",
   "84feb988e61eb813907c77bfc0a5db7033de11141b3835dd75b93a126e7c67ee",
@@ -2196,6 +2216,15 @@
   "set": "m249_para",
   "slot": "magazine"
  },
+ "part_mag_meridian": {
+  "hosts": [
+   "meridian"
+  ],
+  "model": "magazine",
+  "platform": "vektor",
+  "set": "meridian",
+  "slot": "magazine"
+ },
  "part_mag_qbz191": {
   "hosts": [
    "qbz191"
@@ -2294,6 +2323,24 @@
   "platform": "ar15",
   "set": "mcx",
   "slot": "muzzle"
+ },
+ "part_meridian_cap": {
+  "hosts": [
+   "meridian"
+  ],
+  "model": "cap",
+  "platform": "vektor",
+  "set": "meridian",
+  "slot": "muzzle"
+ },
+ "part_meridian_reflex": {
+  "hosts": [
+   "meridian"
+  ],
+  "model": "reflex",
+  "platform": "vektor",
+  "set": "meridian",
+  "slot": "optic"
  },
  "part_muzzle_brake": {
   "also": [
@@ -3035,6 +3082,23 @@
    "muzzle",
    "under",
    "side",
+   "cover"
+  ]
+ },
+ "rifle_meridian": {
+  "factory": {
+   "magazine": "part_mag_meridian",
+   "muzzle": "part_meridian_cap",
+   "optic": "part_meridian_reflex"
+  },
+  "model": "meridian",
+  "platform": "vektor",
+  "slot": "primary",
+  "slots": [
+   "optic",
+   "magazine",
+   "muzzle",
+   "under",
    "cover"
   ]
  },

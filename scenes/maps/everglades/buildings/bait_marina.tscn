@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/terrain/blackwater_parlor.gd" id="parlor"]
 [ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_qxj0t"]
 [ext_resource type="Script" path="res://scripts/world/map/map_sign.gd" id="2_seel5"]
 [ext_resource type="Script" path="res://scripts/world/flicker.gd" id="3_tp88a"]
@@ -1602,7 +1603,7 @@ remat = "abandoned"
 
 [node name="Armchair7" type="Node3D" parent="Rooms/Office" unique_id=2114161059]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.8164501, 0, 3.2150002)
-script = ExtResource("8_lhcud")
+script = ExtResource("parlor")
 kind = "armchair"
 remat = "abandoned"
 

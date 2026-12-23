@@ -1,7 +1,7 @@
 map,structure,source,policy
 everglades,HighwayBridge,scenes/maps/everglades/districts/structures.tscn,Authored site or exterior group. Retain its existing allocation.
-everglades,FootbridgeWest,scenes/maps/everglades/districts/structures.tscn,Authored site or exterior group. Retain its existing allocation.
-everglades,FootbridgeEast,scenes/maps/everglades/districts/structures.tscn,Authored site or exterior group. Retain its existing allocation.
+everglades,FootbridgeWest,scenes/maps/everglades/districts/structures.tscn,"Timber and ironwork follow surviving spans. Keep deck, rail gaps and collisions."
+everglades,FootbridgeEast,scenes/maps/everglades/districts/structures.tscn,"Timber and ironwork follow surviving spans. Keep deck, rail gaps and collisions."
 everglades,Trawler,scenes/maps/everglades/districts/structures.tscn,Authored site or exterior group. Retain its existing allocation.
 everglades,IslandBoat,scenes/maps/everglades/districts/structures.tscn,Authored site or exterior group. Retain its existing allocation.
 everglades,Workboat,scenes/maps/everglades/districts/structures.tscn,Authored site or exterior group. Retain its existing allocation.
@@ -173,3 +173,7 @@ woodlands,road_36,scripts/world/terrain/dem_terrain.gd,Woodlands B. gravel ribbo
 woodlands,road_37,scripts/world/terrain/dem_terrain.gd,Woodlands B. main ribbon. Generic shared road → worn_asphalt with separate edge masks. Keep alignment and grade. Midpoint in ../Environment/Photoreal/Woodlands/Pass/sheets/roads-03.jpg. Ends not individually walked.
 woodlands,road_38,scripts/world/terrain/dem_terrain.gd,Woodlands B. main ribbon. Generic shared road → worn_asphalt with separate edge masks. Keep alignment and grade. Midpoint in ../Environment/Photoreal/Woodlands/Pass/sheets/roads-03.jpg. Ends not individually walked.
 woodlands,road_39,scripts/world/terrain/dem_terrain.gd,Woodlands B. gravel ribbon. Generic shared road → stony_dirt_path + gravel_ground_01 with separate edge masks. Keep alignment and grade. Midpoint in ../Environment/Photoreal/Woodlands/Pass/sheets/roads-03.jpg. Ends not individually walked.
+whiteout,B02,scripts/world/whiteout/works.gd,Open plant yard. Service hardware and snow contact. Existing allocation.
+whiteout,D02,scripts/world/whiteout/works.gd,Open plant yard. Service hardware and snow contact. Existing allocation.
+whiteout,H03,scripts/world/whiteout/works.gd,Open plant yard. Service hardware and snow contact. Existing allocation.
+whiteout,H04,scripts/world/whiteout/works.gd,Open plant yard. Service hardware and snow contact. Existing allocation.

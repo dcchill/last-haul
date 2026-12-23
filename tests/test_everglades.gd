@@ -77,8 +77,61 @@ func test_shore_batches() -> void:
 	t.check(expected.is_empty(),"every palm survives re-batching")
 	host.free()
 
+func _regional_layers(zone: ZoneEverglades) -> void:
+	var patches := zone.get_node("TidalGrass")
+	var blades := 0
+	for mm: MultiMeshInstance3D in patches.find_children("*","MultiMeshInstance3D",true,false):
+		blades += mm.multimesh.instance_count
+	t.eq(patches.get_child_count(),4,"all four authored patches installed")
+	t.eq(blades,17414,"every projected grass root retained")
+	for patch in zone.find_children("ProtonScatter*","Node3D",false,false):
+		t.check(not patch.force_rebuild_on_load,"no delayed rebuild of "+patch.name)
+	var near := 0
+	var distant := 0
+	var bridges := 0
+	var mismatches := []
+	for child in zone.get_children():
+		if not child is MultiMeshInstance3D:
+			continue
+		var id := String(child.name)
+		var mm: MultiMesh = child.multimesh
+		if id.begins_with("Batch_tree_"):
+			near += mm.instance_count
+			if not mm.mesh.resource_name.begins_with("Delta_tree_"):
+				mismatches.append(id)
+		elif id.begins_with("Lod_tree_"):
+			distant += mm.instance_count
+			if not mm.mesh.resource_name.ends_with("_distant"):
+				mismatches.append(id)
+	t.eq(near,5137,"authored wetland roots")
+	t.eq(distant,near,"one far crown for every tree")
+	t.check(mismatches.is_empty(),"no legacy canopy in either band")
+	t.eq(zone.fleet.count,28,"parked and searchable Gulf Coast vehicles")
+	for kind: String in zone.fleet.TYPES:
+		var bounds: AABB = zone.fleet.frames[kind]*zone.fleet.parked[kind].get_aabb()
+		var old: AABB = Props.entry(kind).mesh.get_aabb()
+		t.check(bounds.position.distance_to(old.position)<.001 and bounds.size.distance_to(old.size)<.001,kind+" collision fit")
+	for bridge in zone.find_children("Footbridge*","Node3D",true,false):
+		if not bridge.has_node("Body_plank/Box0"):
+			continue
+		var deck: MeshInstance3D = bridge.get_node("Mesh")
+		t.check(deck.mesh.resource_name.begins_with("Blackwater_Footbridge"),"timber assembly "+bridge.name)
+		var floor_shape: CollisionShape3D = bridge.get_node("Body_plank/Box0")
+		t.check(deck.global_position.distance_to(floor_shape.global_position+Vector3.UP*.05)<.001,"deck frame matches collider")
+		bridges += 1
+	t.eq(bridges,2,"both footbridges")
+	var rocks: MultiMeshInstance3D = zone.get_node("Blackwater/FordStones")
+	t.check(rocks.multimesh.instance_count>0,"shallow crossing markers")
+	var count := 0
+	for tile in zone.get_node("RiverGround").get_children():
+		if tile is MeshInstance3D:
+			count += 1
+			t.check(tile.material_override is ShaderMaterial and tile.material_override.shader==preload("res://shaders/blackwater_ground.gdshader"),"wetland terrain tile")
+	t.check(count>0,"terrain present")
+
 func test_crossings_and_exits() -> void:
 	var r: Raid = await _raid()
+	_regional_layers(r.zone)
 	var map := r.get_world_3d().navigation_map
 	t.eq(r.zone.display_name, ZoneEverglades.TITLE, "the Everglades loaded")
 	t.check(r.routes._current(map), "the tile index belongs to this live navigation map")

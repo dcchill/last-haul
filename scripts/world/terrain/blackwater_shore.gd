@@ -10,6 +10,23 @@ static var meshes := {}
 var rng := RandomNumberGenerator.new()
 
 var cells := {}
+const LEAVES := {"needles_palm":"647833","needles_palm_dry":"947045","sawgrass":"809449",
+	"sawgrass_dry":"c39c5d","lilypad":"557837","lilypad_brown":"765c35","duckweed":"668240"}
+var foliage := {}
+
+func _wet_mesh(kind: String, band: Vector2, rain: float) -> Mesh:
+	# DistanceFade caches shared meshes. Keep each raid's rain on a private
+	# copy to avoid changing a simultaneously loaded map or tool preview.
+	if not foliage.has(kind):
+		var mesh: ArrayMesh = DistanceFade.mesh(model(kind),Vector2.ZERO,band).duplicate()
+		for i in mesh.get_surface_count():
+			var m := mesh.surface_get_material(i)
+			if m is ShaderMaterial and m.get_shader_parameter("rain")!=null:
+				m = m.duplicate()
+				m.set_shader_parameter("rain",rain)
+				mesh.surface_set_material(i,m)
+		foliage[kind] = mesh
+	return foliage[kind]
 
 # Only non-colliding plants use this path. Read the original transforms before
 # submission, since the headless renderer cannot read back MultiMesh buffers.
@@ -22,6 +39,8 @@ func scatter(kind: String, xf: Transform3D) -> void:
 	cells[key].transforms.append(xf)
 
 func dress(zone: Node3D) -> void:
+	var climate: Dictionary = zone.conditions.get("climate",{}) if zone is ZoneEverglades else {}
+	var rain: float = climate.get("precip_rate",0.) if climate.get("precip")=="rain" else 0.
 	for node in zone.find_children("*","MultiMeshInstance3D",true,false):
 		var label := String(node.name)
 		if label == "Textured_outboard_motor":
@@ -41,7 +60,7 @@ func dress(zone: Node3D) -> void:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = DistanceFade.mesh(model(kind),Vector2.ZERO,band)
+		mm.mesh = _wet_mesh(kind,band,rain)
 		mm.instance_count = transforms.size()
 		for i in transforms.size():
 			mm.set_instance_transform(i,transforms[i])
@@ -70,6 +89,21 @@ func model(kind: String) -> ArrayMesh:
 		var key := mesh.surface_get_name(i)
 		if key == "driftwood":
 			mesh.surface_set_material(i,PbrLib.get_mat("pbr_wood_dark@weathered",PbrLib.Mapping.OBJECT))
+		elif key=="bark_cypress":
+			var wood_surface := ShaderMaterial.new()
+			wood_surface.shader = preload("res://shaders/blackwater_bark.gdshader")
+			var path := "res://assets/terrain/cove/canopy/jolcham_oak_bark_01"
+			wood_surface.set_shader_parameter("bark",load(path+"_Diffuse.jpg"))
+			wood_surface.set_shader_parameter("bark_n",load(path+"_nor_gl.jpg"))
+			wood_surface.set_shader_parameter("arm",load(path+"_arm.jpg"))
+			mesh.surface_set_material(i,wood_surface)
+		elif key in LEAVES:
+			var blade := ShaderMaterial.new()
+			blade.shader = preload("res://shaders/blackwater_blade.gdshader")
+			blade.set_shader_parameter("tint",Color(LEAVES[key]))
+			blade.set_shader_parameter("film",preload("res://assets/terrain/cove/canopy/trident_maple_bark_arm.jpg"))
+			blade.set_shader_parameter("height",maxf(mesh.get_aabb().end.y,.12))
+			mesh.surface_set_material(i,blade)
 		elif kind in Props.GROUND_PLANTS and key != "duckweed":
 			mesh.surface_set_material(i,Mats.ground_plant(mesh.surface_get_material(i),mesh.get_aabb().end.y))
 	meshes[kind] = mesh
@@ -79,47 +113,62 @@ func radial(a: float) -> Vector3:
 	return Vector3(cos(a),0,sin(a))
 
 func palm(mk: MeshKit) -> void:
-	# Fan segments share a folded base and split into downturned tips.
-	for i in 10:
-		var a := 2.4*i
+	# A pleated fan shares its lower web. Each pair of half-leaves then
+	# separates, with its own torn length, crest and downturned end.
+	for i in 13:
+		var a := i*2.4+rng.randf_range(-.21,.21)
 		var d := radial(a)
-		var rise := i/10.0
-		var hub := d*(0.48-0.23*rise)+Vector3.UP*(0.24+0.51*rise)
-		var elbow := hub*0.54+Vector3.UP*0.073
-		mk.tube("sawgrass_dry",Vector3.ZERO,elbow,0.026,0.015,6)
-		mk.tube("sawgrass_dry",elbow,hub,0.015,0.01,6)
-		var mat := "needles_palm_dry" if i<2 else "needles_palm"
-		for j in range(-8,9):
-			var v := radial(a+j*0.132)
-			var side := v.cross(Vector3.UP)
-			var length := (0.65-absf(j)*0.023)*rng.randf_range(0.88,1.1)
-			var mid := hub+(v+Vector3.UP*rise)*length*0.56
-			var ridge := mid+Vector3.UP*0.018
-			var tip := hub+(v+Vector3.UP*(rise-0.37))*length
-			for s: int in [-1,1]:
-				var edge := mid+side*s*length*0.042
-				mk.poly(mat,[hub,edge,ridge],Vector3.UP)
-				mk.poly(mat,[ridge,edge,tip+side*s*0.007],Vector3.UP)
+		var rise := i/13.+rng.randf_range(-.046,.046)
+		var hub := d*(.57-.31*rise)+Vector3.UP*(.14+.57*rise)
+		var elbow := hub*.52+Vector3.UP*.05
+		mk.tube("sawgrass_dry",Vector3.ZERO,elbow,.022,.016,6)
+		mk.tube("sawgrass",elbow,hub,.016,.008,6)
+		var mat := "needles_palm_dry" if i<3 else "needles_palm"
+		var droop := rng.randf_range(.34,.7)
+		for j in range(-11,12):
+			var v := radial(a+j*.104)
+			var across := v.cross(Vector3.UP)
+			var reach := (.67-absf(j)*.016)
+			var length := rng.randf_range(.73,1.09)
+			var curl := rng.randf_range(.014,.123)
+			var previous := hub
+			var width := 0.
+			for step in range(1,5):
+				var t := [.0,.27,.57,.81*length,length][step] as float
+				var c := hub+v*reach*t+Vector3.UP*reach*(t*(rise*.94+.33)-t*t*droop)-Vector3.UP*curl*smoothstep(.57,.99,t)
+				var w := .053*reach*t*(1. if step<=2 else .67 if step==3 else .05)
+				for sign_ in [-1.,1.]:
+					var normal: Vector3 = (Vector3.UP+across*sign_*.46+v*(t*droop*2.-rise-.33)).normalized()
+					var edge: Vector3 = c+(across*sign_-Vector3.UP*.44)*w
+					if step==1:
+						mk.poly(mat,[previous,c,edge],normal)
+					else:
+						mk.quad(mat,previous,c,edge,previous+(across*sign_-Vector3.UP*.44)*width,normal)
+				previous=c
+				width=w
 
 func blades(mk: MeshKit, foot: Vector3, count: int, height: float) -> void:
 	for j in count:
-		var d := radial(j*2.4+foot.x*7)
-		var side := d.cross(Vector3.UP)*0.016
-		var h := height*rng.randf_range(0.6,1.15)
-		var v := Vector3.UP*h
-		var bend := d*h*rng.randf_range(0.17,0.56)
-		var mat := "sawgrass_dry" if j%6 == 0 else "sawgrass"
-		var mid := foot+v*0.62+bend*0.16
-		var end := foot+v*0.91+bend*0.47
-		mk.quad(mat,foot-side,foot+side,mid+side,mid-side,d)
-		mk.quad(mat,mid-side,mid+side,end+side*0.64,end-side*0.64,d)
-		mk.poly(mat,[end-side*0.64,end+side*0.64,foot+v+bend],d)
+		var d := radial(j*2.4+foot.x*7.)
+		var h := height*rng.randf_range(.57,1.2)
+		var bend := d*h*rng.randf_range(.19,.64)
+		var mat := "sawgrass_dry" if j%6==0 else "sawgrass"
+		var side := d.cross(Vector3.UP)*rng.randf_range(.009,.021)
+		var last := foot
+		var prev := side
+		for k in range(1,7):
+			var t := k/6.
+			var pos := foot+Vector3.UP*h*(t-t*t*t*.21)+bend*t*t
+			var edge := side*(1.-t*t*.98)
+			mk.quad(mat,last-prev,last+prev,pos+edge,pos-edge,(d+Vector3.UP*t).normalized())
+			prev=edge
+			last=pos
 
 func reeds(mk: MeshKit) -> void:
 	for i in 8:
 		var foot := radial(i*2.4)*sqrt(i/8.0)*0.42
 		var axis := Vector3.UP*rng.randf_range(1.27,1.83)+foot*0.47
-		blades(mk,foot,8,axis.y*0.86)
+		blades(mk,foot,13,axis.y*1.03)
 		mk.tube("sawgrass",foot,foot+axis,0.012,0.004,7)
 		var base := foot+axis*0.813
 		var head := foot+axis*0.95
@@ -156,7 +205,7 @@ func knees(mk: MeshKit) -> void:
 		var r := rng.randf_range(0.075,0.141)
 		var v := Vector3.UP*h+radial(i)*0.086
 		wood(mk,"bark_cypress",[foot,foot+v*0.38,foot+v*0.69+radial(i)*0.045,
-			foot+v*0.94,foot+v],[r*1.54,r,r*0.59,r*0.42,r*0.22],12)
+			foot+v*0.94,foot+v],[r*1.54,r,r*0.63,r*0.39,r*0.13],22)
 
 func log_mesh(mk: MeshKit) -> void:
 	var path := []

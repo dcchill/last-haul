@@ -81,6 +81,7 @@ func _ready() -> void:
 			target.add_child(model)
 			model.look_at(customer.global_position)
 			model.relax()
+			model.expression.configure("civilian",hash(shop))
 			shopkeepers.append(model)
 	_target("quarters", "Open quarters · Stash and survivor", bunker.get_node("Markers/StartingPlayerRoom").position)
 	_target("operations", "Plan deployment", bunker.get_node("Markers/ExpeditionSelectionInteraction").position)
@@ -259,6 +260,8 @@ func _process(dt: float) -> void:
 		_visiting.free()
 		_visiting = null
 	for model in shopkeepers:
+		var local := model.to_local(player.global_position)
+		model.focus = local if local.length_squared()<12 and local.z<-.2 else Vector3.ZERO
 		model.animate(dt, 0.0, Vector3.ZERO)
 	reticle.visible = not player.ui_open
 	reticle.text = "+" if player.focus_prompt!="" else ""

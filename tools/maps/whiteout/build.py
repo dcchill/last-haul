@@ -349,6 +349,8 @@ def export(h, mask, mid, far):
     meta = dict(sites=sites, roads=ROADS, walks=WALKS, stairs=stairs(), insertions=INSERTIONS, exits=EXITS,
                 lake_level=ICE, far_origin=[-X,-Z], version=1)
     (DATA/"whiteout.json").write_text(json.dumps(meta,indent=2)+"\n", encoding="utf8", newline="\n")
+    from snowline import bake as snowline
+    snowline(meta)
 
 
 if __name__ == "__main__":

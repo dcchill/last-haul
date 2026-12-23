@@ -171,6 +171,11 @@ func _survey() -> void:
 	if region=="woodlands" and args.has("range"):
 		selected.clear()
 		order = preload("res://tools/environment/woodlands.gd").survey(raid.zone,archive,args)
+	if region=="whiteout" and args.has("snowline"):
+		selected.clear()
+		order = preload("res://tools/environment/snowline.gd").survey(raid.zone,archive)
+		if args.has("footings"):
+			order = preload("res://tools/environment/snowline.gd").footings(raid.zone,archive)
 	for key: String in order:
 		if args.has("select") and not args.has(key):
 			continue

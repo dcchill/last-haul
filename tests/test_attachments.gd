@@ -35,12 +35,13 @@ func test_loose_art_merge_preserves_lod_indices() -> void:
 	WeaponModels._merged.erase("test_lod_merge")
 	root.free()
 
-const GUNS := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_l115a3", "rifle_m200", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_vss", "smg_fmg9", "smg_ghm9",
+const GUNS := ["lmg_m249_field", "lmg_m249_para", "rifle_as_val", "rifle_l115a3", "rifle_m200", "rifle_qbz191", "rifle_qbz97", "rifle_slr", "rifle_meridian", "rifle_vss", "smg_fmg9", "smg_ghm9",
 	"rifle_ak105", "rifle_aks74u", "rifle_ak47", "rifle_mcx", "rifle_m16_service", "smg_vektor_m45", "smg_hornet", "rifle_galil",
 	"rifle_rem700", "rifle_parallax", "shotgun_farmhand", "pistol_p9"]
 
 ## The brief's balance catalog, typed here independently of the generator.
 const BRIEF := {
+	"mag_meridian": {}, "meridian_reflex": {}, "meridian_cap": {},
 	"slr_peq15": {"erg": -2},
 	"slr_edc1": {"erg": -2},
 	"slr_peq_edc": {"erg": -4},
@@ -909,6 +910,7 @@ func test_armory_muzzle_modules() -> void:
 		model.free()
 
 func test_armory_lenses() -> void:
+	_check_lenses("rifle_meridian","meridian","reflex",284)
 	_check_lenses("rifle_m200","m200","optic",256)
 	_check_lenses("rifle_l115a3","l115a3","optic",1020)
 	_check_lenses("smg_ghm9","vzor","vzor4",276)

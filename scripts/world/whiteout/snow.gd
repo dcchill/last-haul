@@ -64,13 +64,10 @@ func _particles() -> void:
 	pm.scale_max = 1.2
 	flakes.process_material = pm
 	var mesh := QuadMesh.new()
-	mesh.size = Vector2(.029,.043)
-	var mat := StandardMaterial3D.new()
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(.9,.95,1.0,.83)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
-	mesh.material = mat
+	mesh.size = Vector2(.041,.078)
+	var crystal := ShaderMaterial.new()
+	crystal.shader = preload("res://shaders/whiteout_flake.gdshader")
+	mesh.material = crystal
 	flakes.draw_pass_1 = mesh
 	flakes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(flakes)
@@ -109,6 +106,20 @@ func _process(dt: float) -> void:
 		world.sample(p,_sample)
 		snow = _sample.snow if _sample.shelter<.25 else 0.0
 		wind = _sample.wind
+	elif snow>.025:
+		# Campaigns without a thermal world can still request snowfall.
+		# Use the live top floor and the building's local footprint.
+		if p.y<terrain.height_at(p.x,p.z):
+			snow = 0.
+		else:
+			for block in get_parent().survey.catalogue.values():
+				var local: Vector3 = block.to_local(p)
+				if local.y<0 or not block.footprint.has_point(Vector2(local.x,local.z)):
+					continue
+				var top: Dictionary = block.decks[-1]
+				if local.y<top.y+top.h:
+					snow = 0.
+					break
 	flakes.emitting = snow>.025
 	flakes.visible = flakes.emitting
 	if flakes.emitting:

@@ -21,7 +21,13 @@ const EDGE := "pbr_steel_dark@aged"
 const OAK := "pbr_wood_dark@aged"
 const CARD := "pbr_paper_kraft"
 
+var buildings := preload("res://scripts/world/terrain/blackwater_buildings.gd").new()
+
+func doors(zone: ZoneOutdoor) -> void:
+	buildings.doors(zone)
+
 func dress(zone: ZoneOutdoor) -> void:
+	buildings.fit(zone)
 	for item in zone.find_children("*","Node3D",true,false):
 		if not (item is MapFurniture or item is MapContainer or item is MapProp):
 			continue
@@ -37,6 +43,8 @@ func dress(zone: ZoneOutdoor) -> void:
 		var marina := String(host.name).contains("Marina")
 		var ranger := String(host.name).contains("Ranger")
 		var variant := "dispatch" if office and (marina or ranger) else kind
+		if kind=="coffee_table" and item.get_parent().name=="Manager":
+			variant = "ledger"
 		if variant=="desk":
 			var location := "%s/%s/%s" % [host.scene_file_path.get_file().get_basename(),item.get_parent().name,item.name]
 			var station: String = STATIONS.get(location,"")
@@ -56,6 +64,8 @@ func dress(zone: ZoneOutdoor) -> void:
 				mk.pop()
 				if kind == "nightstand":
 					_book(mk,Vector3(-0.085,0.565,0),-12)
+				elif variant=="ledger":
+					_book(mk,Vector3(-.22,.426,.03),14)
 			cache[variant] = _finish(mk)
 		_show(node,cache[variant],32)
 		if variant == "dispatch":

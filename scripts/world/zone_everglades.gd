@@ -98,6 +98,7 @@ static func exit_lines(c: Dictionary) -> Array:
 func districts() -> Array:
 	return DISTRICTS
 
+var fleet := preload("res://scripts/world/terrain/blackwater_fleet.gd").new()
 var shore := preload("res://scripts/world/terrain/blackwater_shore.gd").new()
 
 func prop_at(kind: String, xf: Transform3D, solid := true) -> void:
@@ -106,16 +107,19 @@ func prop_at(kind: String, xf: Transform3D, solid := true) -> void:
 	else:
 		super.prop_at(kind,xf,solid)
 
+# The four authored patches are static and have no collision. Replaying
+# the original 15 m chunks avoids a late physics projection during play.
+# tools/maps/everglades/tide_grass.tscn re-enables the editable sources.
 func _enter_tree() -> void:
-	# The small authored grass patches can still be projecting onto terrain
-	# when a raid unloads. Joining their workers during tree exit deadlocks
-	# the physics query. Keep the same modifiers and seed on the main thread.
 	for patch in get_children():
 		if patch.name.begins_with("ProtonScatter") and "dbg_disable_thread" in patch:
 			patch.dbg_disable_thread = true
+			patch.force_rebuild_on_load = false
 
 func container_at(parent: Node3D, kind: String, xf: Transform3D, label: String, table: String) -> LootContainer:
 	var box := super.container_at(parent,kind,xf,label,table)
+	if fleet.TYPES.has(kind):
+		fleet.hosts[box.get_parent()] = kind
 	# The host checks sight to the trigger centre. A closed cabinet's own
 	# solid door can be the first hit. Resolve only this fixture's solid to
 	# its existing trigger, leaving walls and neighbouring props opaque.
@@ -139,9 +143,14 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		if boat != null:
 			boat.free()
 	_map_rivers()
-	preload("res://scripts/world/terrain/blackwater_rooms.gd").new().dress(self)
+	var interior := preload("res://scripts/world/terrain/blackwater_rooms.gd").new()
+	interior.dress(self)
 	build_outdoor(rng_, conditions_, INSERTION_IDS[0])
+	interior.doors(self)
 	shore.dress(self)
+	fleet.install(self)
+	if not $ProtonScatter.force_rebuild_on_load:
+		add_child(preload("res://assets/terrain/blackwater/patches.scn").instantiate())
 	_env.tonemap_exposure = 1.31
 	_env.adjustment_saturation = 1.05
 	_env.adjustment_contrast = 1.025

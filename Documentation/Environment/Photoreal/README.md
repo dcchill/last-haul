@@ -6,6 +6,8 @@ The [Phase 1 General Store comparison](../Market/index.html) supersedes the stor
 
 Review the current [River Bend comparison](Badlands/Pass/index.html) and [field record](Badlands/Pass/README.md) for Badlands. Owner review is open.
 
+Compare the [seating and low tables in Everglades and Whiteout](Furniture.md). The owner requested this furniture pass for both regions. The wider Whiteout review remains open.
+
 ## Property results
 
 | Area | Building work and second installation | Props and second installation | Test and remaining risk |

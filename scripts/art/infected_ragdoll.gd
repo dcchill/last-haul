@@ -32,7 +32,9 @@ static var _profiles := {}
 ## Builds the (not yet simulating) ragdoll under `skel`. `lateral` is the creature's right-left
 ## axis in world space (the knee/elbow hinge axis). Returns null if the skeleton doesn't fit.
 static func build(skel: Skeleton3D, kind: String, lateral: Vector3) -> PhysicalBoneSimulator3D:
-	var prof: Array = _profile(skel, kind)
+	return assemble(skel,_profile(skel,kind),lateral)
+
+static func assemble(skel: Skeleton3D, prof: Array, lateral: Vector3) -> PhysicalBoneSimulator3D:
 	if prof.is_empty():
 		return null
 	var sim := PhysicalBoneSimulator3D.new()

@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 
 import cameras
+import regional_furniture
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Documentation/Environment/Photoreal/Badlands/Pass'
 CODE = ROOT / 'scripts/world/badlands'
+PARLOR = OUT.parent / 'Furniture'
 FIELDS = 'eye basis fov hour cover sky_time exposure sun ambient wind shadow_range wet storm fog'.split()
 
 
@@ -26,7 +28,8 @@ def source_checks():
                              'key+"_orm", load(path+"_arm.jpg")'],
         'bend_fleet.gd': ['Stock.acquire("fleet")','stock.fit(id,bounds)','bend/registrations.png'],
         'street_frame.gd': ['street_finish.gd'],
-        'street_interiors.gd': ['river_fittings.gd','fittings.install','fittings.finish()'],
+        'street_interiors.gd': ['river_fittings.gd','fittings.install','fittings.finish()','fittings.open_book()'],
+        'river_fittings.gd': ['regional/parlor.gd', 'stock.parlor.parts(id,dye)', 'block.furnish_body(kind,xf,true)', '_parlor(kind,xf,n)'],
         'building_palette.gd': ['street_masonry.gdshader'],
         'frontage.gd': ['bend_fleet.gd','fleet.fit'],
         'vegetation.gd': ['bend_shale.gd','bend_flora.gd','Flora.new().build(Flora.WILLOW,true)'],
@@ -53,6 +56,29 @@ def source_checks():
     for file in ['registrations.png','service_print.png','coffee_print.png']:
         path = ROOT/'assets/terrain/bend'/file
         require(path.is_file() and Path(str(path)+'.import').is_file(), file)
+
+
+def furniture(plan):
+    cameras = json.loads((PARLOR/'cameras.json').read_text())
+    with (PARLOR/'placements.csv').open(newline='',encoding='utf8') as file:
+        rows = list(csv.DictReader(file))
+    expected = {}
+    for key, block in plan['blocks'].items():
+        for i, (kind,x,z,yaw) in enumerate(block['furniture']):
+            if kind in ('coffee_table','armchair','sofa','sofa_red'):
+                expected[f'{key[6:]}_{i:02d}_{kind}'] = [key,x,z,yaw]
+    require(list(cameras)==list(expected)==[r['camera'] for r in rows], 'Furniture coverage')
+    visited = {}
+    for row in rows:
+        name = row['camera']
+        key = row['block']
+        require(expected[name]==[key,*[float(row[f]) for f in ('x','z','yaw')]] and
+                abs(cameras[name][1]-plan['blocks'][key]['floor_y']-1.62)<.001 and
+                (PARLOR/row['sheet']).is_file(),name)
+        visited.setdefault(key,[]).append(row['model'])
+    for model in regional_furniture.IMPORTS:
+        require(sum(model in lot for lot in visited.values())>=2,model+' second installation')
+    return visited
 
 
 def survey(plan):
@@ -126,6 +152,7 @@ def survey(plan):
 def extend_coverage(rows):
     plan = json.loads(cameras.LAND.read_text())
     sheets = survey(plan)
+    models = furniture(plan)
     prefix = '../Environment/Photoreal/Badlands/Pass/'
     yards = {row['name']:i for i,row in enumerate(plan['yards'])}
     seen = set()
@@ -142,6 +169,9 @@ def extend_coverage(rows):
             work = 'River Bend • '+family+'. Street finish, facade and approach'
             if family=='house':
                 work += ', parlor and dining fittings'
+            if key in models:
+                work += '. Seating and tables reviewed in Furniture/placements.csv'
+                status += '. Matched views for '+', '.join(dict.fromkeys(models[key]))
             if n in ('242','243'):
                 status += '. Parking markings clear the stair edges'
         elif key in plan['buildings']:

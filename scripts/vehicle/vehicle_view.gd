@@ -66,6 +66,7 @@ func _process(dt: float) -> void:
 	_hud()
 
 func _place(dt: float) -> void:
+	camera.set_cull_mask_value(11,third_person)
 	var v := player.vehicle
 	var xf := v.get_global_transform_interpolated()
 	camera.fov = Game.settings.fov

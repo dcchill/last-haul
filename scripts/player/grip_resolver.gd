@@ -57,8 +57,8 @@ const RAIL_CLEARANCE := {
 	"part_grip_vertical": {"part_ak_handguard_short": Vector3(0, -0.004, 0)},
 	"part_vfg_minimal": {"part_ak_handguard_short": Vector3(0, -0.004, 0)},
 	"part_vfg_freeman": {"part_ak_handguard_short": Vector3(0, -0.002, 0), "part_ak_handguard_long": Vector3(0, -0.002, 0)},
-	"part_vfg_heretic": {"part_ak_handguard_short": Vector3(0, -0.004, 0), "part_ak_handguard_long": Vector3(0, -0.004, 0)},
-	"part_vfg_ridged": {"part_ak_handguard_short": Vector3(0, -0.004, 0), "part_ak_handguard_long": Vector3(0, -0.004, 0)},
+	"part_vfg_heretic": {"rifle_meridian": Vector3(0, -0.004, 0), "part_ak_handguard_short": Vector3(0, -0.004, 0), "part_ak_handguard_long": Vector3(0, -0.004, 0)},
+	"part_vfg_ridged": {"rifle_meridian": Vector3(0, -0.004, 0), "part_ak_handguard_short": Vector3(0, -0.004, 0), "part_ak_handguard_long": Vector3(0, -0.004, 0)},
 	"part_bipod": {
 		"part_vektor_handguard_compact": Vector3(0.002, 0, 0),
 		"part_vektor_handguard_long": Vector3(0.004, -0.014, 0),
@@ -91,7 +91,7 @@ var long_gun := true
 var moving := {}
 
 static func pose_id(id: String) -> String:
-	return ItemDB.weapon(id).get("pose", id)
+	return id if Weapons.POSES.has(id) else ItemDB.weapon(id).get("pose", id)
 
 static func has_weapon(id: String) -> bool:
 	return id == "rifle_m4_carbine" or Weapons.POSES.has(pose_id(id))

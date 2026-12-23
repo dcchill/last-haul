@@ -13,6 +13,7 @@ const FLEX := {
 ## The view rig supplies arms and hands. Exclude the head and neck around the eye.
 const VIEW_BONES := ["Hips", "Spine", "Spine1", "Spine2", "Shoulder", "UpLeg", "Leg", "Foot", "ToeBase", "Toe_End"]
 
+var rig := preload("res://scripts/human/rig.gd").new()
 var skeleton: Skeleton3D
 var body_mesh: MeshInstance3D
 var lower_mesh: MeshInstance3D
@@ -78,6 +79,8 @@ func _assemble(model: Node3D) -> bool:
 	var skel_in_model := InfectedSkin._relative(skeleton, model)
 	model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	_to_body = model.transform * skel_in_model
+	if not rig.bind(skeleton,_to_body):
+		return false
 	_to_skel = _to_body.affine_inverse()
 	_r = _to_body.basis.orthonormalized()
 	_r_inv = _r.inverse()

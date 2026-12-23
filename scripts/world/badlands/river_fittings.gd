@@ -2,6 +2,7 @@ extends RefCounted
 ## Fixed River Bend fittings in the measured floor frame. Real searches still
 ## belong to the street plan. No extra pickups, moving fronts or floor boxes.
 const Diner := preload("res://scripts/world/badlands/diner.gd")
+const Parlor := preload("res://scripts/world/regional/parlor.gd")
 const Library := preload("res://scripts/world/terrain/cove_fittings.gd")
 const CAFE := preload("res://assets/terrain/bend/coffee_print.png")
 const PARTS := preload("res://assets/terrain/bend/service_print.png")
@@ -9,11 +10,20 @@ const HOME := "homestead"
 const DINER := "lunch_room"
 const MARKET := "market"
 const SIDES := [-1.,1.]
+# Separate cycles keep adjacent addresses from buying matching suites.
+const CHAIRS := [Parlor.CLUB,Parlor.ROCKER,Parlor.SWIVEL,Parlor.CLUB,Parlor.ROCKER,Parlor.SWIVEL,Parlor.OVAL]
+const COUCHES := [
+	Parlor.TUFTED,Parlor.ROLL_ARM,Parlor.SETTEE,Parlor.QUILT,Parlor.ROLL_ARM,Parlor.TUFTED,
+	Parlor.QUILT,Parlor.TUFTED,Parlor.SETTEE,Parlor.ROLL_ARM,Parlor.ROLL_ARM]
+const TABLES := [
+	Parlor.WALNUT,Parlor.INLAY,Parlor.WALNUT,Parlor.PAINTED,Parlor.WALNUT,Parlor.INLAY,Parlor.INLAY,
+	Parlor.WALNUT,Parlor.PAINTED,Parlor.WALNUT,Parlor.PAINTED,Parlor.INLAY,Parlor.WALNUT]
 
 # Share the imported arrays for the life of the street. Duplicate only the
-# material slots that carry regional printing or a different upholstery dye.
+# material slots that carry regional printing.
 class Stock:
 	var table: Mesh
+	var parlor := Parlor.new()
 	var libraries := {}
 	var variants := {}
 
@@ -41,7 +51,6 @@ class Stock:
 				match variant:
 					"coffee": material.albedo_texture = CAFE
 					"service": material.albedo_texture = PARTS
-					_: material.albedo_color *= Color(variant)
 				copy.surface_set_material(i,material)
 			variants[variant][mesh] = copy
 		return variants[variant][mesh]
@@ -108,42 +117,50 @@ func install(kind: String, n: int) -> bool:
 				_supper(xf)
 			else:
 				_lunch(n)
-		"coffee_table":
-			# Keep the plan's loose radio and mug on the 426 mm surface.
-			_place(HOME,"reading",xf.scaled_local(Vector3(1,.426/.44,1)))
-		"armchair","sofa","sofa_red":
-			_seating(kind,xf,n)
+		"coffee_table","armchair","sofa","sofa_red":
+			_parlor(kind,xf,n)
 		_:
 			return false
-	# MapBuilding.furnish would also emit the old mesh. Keep its exact
-	# body grouping, ballistic metadata and authored support volumes here.
-	var entry := Props.entry(kind)
-	if not block._bodies.has(kind):
-		var body := StaticBody3D.new()
-		body.name = "Furn_"+kind
-		body.collision_layer = 1
-		body.collision_mask = 0
-		body.set_meta("surface",entry.info.surface)
-		body.set_meta("pen_resist",entry.info.pen)
-		body.set_meta("thickness",.1)
-		block.add_child(body)
-		block._bodies[kind] = body
-	Zone.add_boxes(block._bodies[kind],entry.cols,xf)
+	block.furnish_body(kind,xf,true)
 	return true
 
-func _seating(kind: String, xf: Transform3D, n: int) -> void:
-	var arm := kind=="armchair"
-	var id := "modern_arm_chair_01" if arm else "sofa_03"
-	var scan: Array = stock.library(HOME).furniture_parts(id)
-	var source: AABB = scan[0]
-	var size := Vector3(.88,.93,.89) if arm else Vector3(1.99,.92,.89)
-	var scale := Basis.from_scale(size/source.size)
-	var seat := Transform3D(scale,Vector3.UP*size.y*.5-scale*source.get_center())
-	var dye: String = ["edcfad","e5f0ea","acbdba",""][int(block.serial+n)%4]
+func parlor_model(kind: String, n: int) -> String:
+	var address: int = block.serial
+	if not block.home:
+		# Contract purchases stay together through the waiting rooms and
+		# motel wings. The day room has two generations of seating.
+		if kind=="coffee_table":
+			return Parlor.WALNUT if block.tenant=="rec" and n<2 else Parlor.INLAY
+		if kind=="armchair":
+			return Parlor.CLUB if block.tenant=="rec" or (block.tenant=="motel" and address%2==0) else Parlor.SWIVEL
+		return Parlor.TUFTED if n<2 else Parlor.ROLL_ARM
+	if kind=="coffee_table":
+		return TABLES[address%TABLES.size()]
+	if kind=="armchair":
+		var chair: String = CHAIRS[address%CHAIRS.size()]
+		if n>0:
+			# A second reading chair lives in the ranch bedroom.
+			if chair!=Parlor.ROCKER and address%3!=0:
+				return Parlor.ROCKER
+			return Parlor.OVAL if chair==Parlor.CLUB else Parlor.CLUB
+		return chair
 	if kind=="sofa_red":
-		dye = "f38e79"
-	for part: Array in scan[1]:
-		_add(stock.finish(part[0],dye),xf*seat*part[1])
+		return Parlor.SETTEE if address%3==0 else Parlor.ROLL_ARM
+	return COUCHES[address%COUCHES.size()]
+
+func _parlor(kind: String, xf: Transform3D, n: int) -> void:
+	var id := parlor_model(kind,n)
+	var dye := ""
+	if id in [Parlor.CLUB,Parlor.ROLL_ARM,Parlor.OVAL,Parlor.SETTEE]:
+		dye = ["edcfad","e5f0ea","acbdba",""][int(block.serial+n)%4]
+	if kind=="sofa_red":
+		dye = "bf6658" if id==Parlor.SETTEE else "f38e79"
+	for part: Array in stock.parlor.parts(id,dye):
+		_add(part[0],xf*part[1])
+
+func open_book() -> void:
+	var at := Transform3D(Basis(Vector3.UP,-.12),Vector3(-.18,.426,0))
+	_place(HOME,"loose_pages",block.m.xform*at)
 
 func _supper(xf: Transform3D) -> void:
 	var story: int = block.serial%5

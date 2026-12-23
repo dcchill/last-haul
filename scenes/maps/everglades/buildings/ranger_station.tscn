@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/terrain/blackwater_parlor.gd" id="parlor"]
 [ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_31awb"]
 [ext_resource type="Script" path="res://scripts/world/flicker.gd" id="2_a5cbu"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/meshes/ranger_station_mesh.res" id="3_8kp3s"]
@@ -1663,7 +1664,7 @@ remat = "abandoned"
 
 [node name="Sofa3" type="Node3D" parent="Rooms/Break" unique_id=436862955]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.28464985, 0, 3.465)
-script = ExtResource("8_c0x31")
+script = ExtResource("parlor")
 kind = "sofa"
 remat = "abandoned"
 

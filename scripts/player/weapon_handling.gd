@@ -11,6 +11,7 @@ const RETURN_TIME := 0.14
 var hands: Hands
 var carry: Carry
 var id: String
+var reload_pose: String
 var mag: Node3D
 var action: Node3D
 var trigger: Node3D
@@ -42,6 +43,7 @@ var _travel := 0.0
 
 func _init(stack: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> void:
 	id = stack.id
+	reload_pose = stack.def().weapon.get("reload_pose", id)
 	_stack = stack
 	hands = Hands.new(stack, model, motion_rig)
 	carry = Carry.new(id)
@@ -109,7 +111,7 @@ func state_pose(w) -> Array:
 	var rot := Vector3(0.52, 0.354, -0.89)
 	var turn := Vector3(-0.25, -0.23, 0.73)
 	var shift := Vector3(0.022, -0.02, -0.092)
-	match id:
+	match reload_pose:
 		"pistol_p9":
 			pos = Vector3(-0.049, 0.159, 0.104)
 			rot = Vector3(0.42, 0.39, -0.76)
@@ -448,10 +450,10 @@ func _ak_exchange(weapon: Transform3D, f: float, empty: bool) -> void:
 const GALIL_LIP := Vector3(0, 0.047, -0.042)
 
 func _exchange(weapon: Transform3D, f: float, empty: bool) -> void:
-	var drop := empty and (pistol or id in ["rifle_m16_service", "rifle_mcx"])
+	var drop := empty and (pistol or reload_pose in ["rifle_m16_service", "rifle_mcx"])
 	# The retained magazine follows the third-person wrist at the pouch.
 	# The discarded one continues on its own fall trajectory.
-	hands.pouch_exchange = id == "rifle_mcx"
+	hands.pouch_exchange = reload_pose == "rifle_mcx"
 	hands.pouch_magazine = hands.pouch_exchange and (not drop or f >= 0.38)
 	var long_mag := id == "smg_vektor_m45"
 	var take := smoothstep(0.014, 0.331 if drop else 0.153, f)

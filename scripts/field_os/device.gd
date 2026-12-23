@@ -9,6 +9,7 @@ var rig := Node3D.new()
 var panel := MeshInstance3D.new()
 var glass := ShaderMaterial.new()
 var _refresh_tween: Tween
+var _sway := Vector2.ZERO
 var _brightness := -1.0
 var housing := preload("res://scripts/field_os/housing.gd").new()
 var fill := OmniLight3D.new()
@@ -119,6 +120,13 @@ func sleep() -> void:
 	view.size = Vector2i(2, 2)
 	screen.process_mode = Node.PROCESS_MODE_DISABLED
 
+func follow(player: Player, dt: float) -> void:
+	var motion := Vector2.ZERO
+	if player.body and player.body.anim and not player.seated() and player.dpm.state.grounded:
+		var step := TAU*player.body.phase()
+		motion = Vector2(sin(step)*.0012,-cos(step*2)*.0008)*player.body.anim.moving
+	_sway = _sway.lerp(motion,1-exp(-11*dt))
+
 func pose(fraction: float, prefs: Dictionary) -> void:
 	_sync_resolution()
 	var t := smoothstep(0.0, 1.0, fraction)
@@ -131,6 +139,11 @@ func pose(fraction: float, prefs: Dictionary) -> void:
 	var depth := _visible_height(aspect) / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
 	rig.position = Vector3(-0.04, -0.175, -0.09) * (1.0 - t) + Vector3(-0.005, -0.001, -depth)
 	rig.rotation = Vector3(-0.9, -0.35, 0.35) * (1.0 - t) + Vector3(-0.033, 0.043, -0.012)
+	if not Game.settings.ui_reduce_motion:
+		# Position and pointer ray use the same real glass panel throughout.
+		var arc := sin(PI*t)
+		rig.position += Vector3(-.012*arc+_sway.x*t,.013*arc+_sway.y*t,.033*arc)
+		rig.rotation.z -= .07*arc
 	if _brightness != prefs.brightness:
 		_brightness = prefs.brightness
 		glass.set_shader_parameter("gain",pow(_brightness,2.2))

@@ -2,6 +2,7 @@ extends RefCounted
 ## Construction exceptions in the five occupied shells. Coordinates are relative
 ## to room centres. Never substitute or remove a searchable or quest piece.
 const Gen := preload("res://tools/maps/everglades/gen.gd")
+const Parlor := preload("res://scripts/world/terrain/blackwater_parlor.gd")
 const MOVES := {
 	"boat_shed":{"Office/Boxes8":[.36,2.17,-7.]},
 	"bait_marina":{
@@ -27,6 +28,19 @@ static func fit(root: Node,key: String) -> void:
 	var rooms := root.get_node_or_null("Rooms")
 	if not rooms:
 		return
+	# Camp retrofits preserve the scene's pieces. Keep a fresh room build
+	# on the same scripts without changing any searchable or loose item.
+	if key in ["family_cabin","gulf_lodge","ranger_station","bait_marina","cold_store"]:
+		for room in rooms.get_children():
+			for item in room.get_children():
+				if item is MapFurniture and Parlor.PROFILES.has("%s/%s" % [room.name,item.kind]):
+					var kind: String = item.kind
+					var solid: bool = item.solid
+					var remat: String = item.remat
+					item.set_script(Parlor)
+					item.kind = kind
+					item.solid = solid
+					item.remat = remat
 	if key=="gulf_lodge":
 		for i in range(1,8):
 			var bath := rooms.get_node("Bath%d"%i)

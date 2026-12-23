@@ -1,6 +1,9 @@
 extends RefCounted
 ## Assemble the surveyed decks in local metres. Keep one solid per material
 ## family and separate the structural envelope from close-range fittings.
+const WinterFinish := preload("res://scripts/world/whiteout/winter_finish.gd")
+const Lining := preload("res://scripts/world/whiteout/lining.gd")
+var lining: Lining
 var host: Node3D
 var exterior := MeshKit.new()
 var intermediate := MeshKit.new()
@@ -38,6 +41,8 @@ func cladding(mesh: MeshInstance3D) -> void:
 			var metal := ShaderMaterial.new()
 			metal.shader = preload("res://shaders/whiteout_skin.gdshader")
 			metal.set_shader_parameter("grain",Mats.texture("metal_worn"))
+			metal.set_shader_parameter("relief",preload("res://assets/materials/metal_painted/metal_painted_normal.jpg"))
+			metal.set_shader_parameter("pack",preload("res://assets/materials/metal_painted/metal_painted_orm.jpg"))
 			metal.set_shader_parameter("paint",Color(COAT[key][1]))
 			metal.set_shader_parameter("room_light",tint)
 			metal.set_shader_parameter("finish",COAT[key][0])
@@ -46,6 +51,10 @@ func cladding(mesh: MeshInstance3D) -> void:
 
 func _init(parent: Node3D) -> void:
 	host = parent
+	var block := parent.get_parent() if parent.name=="Sector" else parent
+	if block is MapBuilding:
+		lining = Lining.new()
+		lining.configure(interior,block.code)
 
 func solid(p: Vector3, size: Vector3, rot := Vector3.ZERO, surface := "concrete") -> void:
 	if not collision:
@@ -72,17 +81,14 @@ func _batch(kit: MeshKit, label: String, distance: float, shadows: bool) -> void
 	Mats.make_still(mesh.mesh)
 	if kit==detail:
 		labels.apply(mesh.mesh)
+	if lining or String(host.name) in WinterFinish.PLANT:
+		var code := lining.code if lining else String(host.name)
+		WinterFinish.bind(mesh,mesh.mesh,code,kit==interior)
 	if kit==exterior and host is MapBuilding and not buried:
 		cladding(mesh)
 		var surface: int = mesh.mesh.surface_find_by_name("concrete_panel")
 		if surface>=0:
-			var concrete := ShaderMaterial.new()
-			concrete.shader = preload("res://shaders/whiteout_precast.gdshader")
-			concrete.set_shader_parameter("aggregate",Mats.texture("concrete_stained"))
-			concrete.set_shader_parameter("extent",host.footprint.size*.5)
-			concrete.set_shader_parameter("pitch",float(host.decks[0].h))
-			concrete.set_shader_parameter("tint",Color("999796") if host.code.begins_with("A") else Color("828687"))
-			mesh.set_surface_override_material(surface,concrete)
+			mesh.set_surface_override_material(surface,WinterFinish.cast_panel(host))
 		var cover: int = mesh.mesh.surface_find_by_name("concrete_white")
 		if cover>=0:
 			mesh.set_surface_override_material(cover,host.get_parent().terrain.ledge)
@@ -166,6 +172,8 @@ static func along(axis: int, u: float, y: float, v: float) -> Vector3:
 	return Vector3(u,y,v) if axis == 0 else Vector3(v,y,u)
 
 func wall(deck: Dictionary, line: Array) -> void:
+	if visual and lining:
+		lining.course(deck,line)
 	var axis := int(line[0])
 	var v := float(line[1])
 	var edge := float(line[2])
@@ -414,3 +422,4 @@ func dress(code: String, foot: Rect2, height: float) -> void:
 		site.build()
 	if visual and not buried:
 		preload('res://scripts/world/whiteout/facade.gd').new().install(self,code,foot.size*.5,height)
+		preload("res://scripts/world/whiteout/winter_front.gd").new().fit(self,height)

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/terrain/blackwater_parlor.gd" id="parlor"]
 [ext_resource type="Script" path="res://scripts/world/map/map_building.gd" id="1_tagat"]
 [ext_resource type="ArrayMesh" path="res://scenes/maps/everglades/meshes/family_cabin_mesh.res" id="2_2ruim"]
 [ext_resource type="Script" path="res://scripts/world/map/map_mesh.gd" id="3_u0dos"]
@@ -839,19 +840,19 @@ remat = "abandoned"
 
 [node name="Armchair3" type="Node3D" parent="Rooms/Living" unique_id=782940865]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.3619995, 0, -0.5117)
-script = ExtResource("6_7nhqs")
+script = ExtResource("parlor")
 kind = "armchair"
 remat = "abandoned"
 
 [node name="Sofa4" type="Node3D" parent="Rooms/Living" unique_id=79664974]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.3000002, 0, -2.7)
-script = ExtResource("6_7nhqs")
+script = ExtResource("parlor")
 kind = "sofa"
 remat = "abandoned"
 
 [node name="CoffeeTable5" type="Node3D" parent="Rooms/Living" unique_id=1368354509]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -2, 0, -1.9)
-script = ExtResource("6_7nhqs")
+script = ExtResource("parlor")
 kind = "coffee_table"
 remat = "abandoned"
 
@@ -1061,7 +1062,7 @@ remat = "abandoned"
 
 [node name="Armchair4" type="Node3D" parent="Rooms/Bedroom" unique_id=648455200]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.4281502, 0, 3.3400002)
-script = ExtResource("6_7nhqs")
+script = ExtResource("parlor")
 kind = "armchair"
 remat = "abandoned"
 

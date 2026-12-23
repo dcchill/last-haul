@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Private Woodlands meshes, with their own material slots. A cached copy keeps
 ## shared GLBs and the imported scene resources immutable across raids.
@@ -230,9 +231,10 @@ func finish(key: String) -> StandardMaterial3D:
 # handle pivots. Preserve UVs and PBR slots from the source glTF.
 var scanned := {}
 
-func furniture_parts(id: String) -> Array:
-	if not scanned.has(id):
-		var scene: PackedScene = load(ROOT+"woodlot/"+id+"/"+id+".gltf")
+func furniture_parts(id: String, folder := ROOT+"woodlot/") -> Array:
+	var path := folder+id+"/"+id+".gltf"
+	if not scanned.has(path):
+		var scene: PackedScene = load(path)
 		var root := scene.instantiate() as Node3D
 		var parts := []
 		var bounds := AABB()
@@ -246,6 +248,6 @@ func furniture_parts(id: String) -> Array:
 			bounds = rect if parts.is_empty() else bounds.merge(rect)
 			parts.append([node.mesh,xf])
 		root.free()
-		assert(not parts.is_empty(),"Empty Woodlands import "+id)
-		scanned[id] = [bounds,parts]
-	return scanned[id]
+		assert(not parts.is_empty(),"Empty furniture import "+path)
+		scanned[path] = [bounds,parts]
+	return scanned[path]

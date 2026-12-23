@@ -1,6 +1,7 @@
 extends RefCounted
 ## Department finishes are keyed to the use of each room. Keep the material
 ## count low and attach one near mesh to the same visibility group as the props.
+const WinterFinish := preload("res://scripts/world/whiteout/winter_finish.gd")
 const Program := preload("res://scripts/world/whiteout/program.gd")
 const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
 const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
@@ -15,6 +16,8 @@ const NOTICES := {
 	"G":"DEPARTURES   /   06.40    07.05", "H":"INTAKE   /   ICE WARNING",
 	"B1":"ISOLATED SECTIONS   /   NIGHT SHIFT", "B2":"TRANSFER HOLD   /   NO ADMISSION",
 	"B3":"COOLING   /   STANDBY ROTATION"}
+const BayStock := preload("res://scripts/world/whiteout/bay_stock.gd")
+var stock: BayStock
 var m := MeshKit.new()
 const Outfit := preload("res://scripts/world/whiteout/outfit.gd")
 const Aftermath := preload("res://scripts/world/whiteout/aftermath.gd")
@@ -34,6 +37,7 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 	sector = str(block.level) if block.level!="" else str(block.code).left(1)
 	random.seed = hash(block.code)
 	outfit = Outfit.new(m,group,block)
+	stock = BayStock.new(outfit)
 	if block.level=="":
 		aftermath = Aftermath.new(m,outfit.ink,group)
 		aftermath.items = items
@@ -51,6 +55,8 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 		var bounds: AABB = Fixtures.entry(kind).mesh.get_aabb()
 		for i in items[kind].size():
 			var xf: Transform3D = items[kind][i]
+			if kind in Furniture.JOBS:
+				stock.task(kind,xf,i)
 			if kind not in ["computer_workstation","sample_rack","research_case","wc_screen","shower_bay"] and kind not in Fixtures.Furniture.JOBS:
 				_shadow(kind,bounds,xf)
 			if kind=="locker":
@@ -132,6 +138,7 @@ func finish(block: Node3D, group: Node3D, items: Dictionary) -> void:
 		# card never draws through the pictures and duty rosters.
 		Shift.finish_mesh(item.mesh)
 		outfit.ink.apply(item.mesh)
+		WinterFinish.bind(item,item.mesh,block.code,false,true)
 		group.add_child(item)
 	if shadows.size():
 		_occlusion()
@@ -266,6 +273,18 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 	var wall_center := Vector3(0,1.74,-z+.15)
 	var backed := _backed(deck,xf*wall_center,axis,1.32)
 	outfit.treatment(role,r[0],width,depth,deck.h,backed)
+	stock.station(role,width,depth,deck.h,outfit.serial,r[0])
+	if backed:
+		m.push_at(Vector3(0,0,-z+.073))
+		stock.duty(outfit.code,r[0])
+		m.pop()
+	if width>5.6 and deck.h>=3.6 and role in ["cold","lab","power","thermal","cooling"] and outfit.boards==0:
+		if _backed(deck,xf*wall_center,axis,minf(width*.48,3.47)):
+			m.push_at(Vector3(0,0,-z+.12))
+			stock.header(width,deck.h,role,outfit.serial)
+			m.pop()
+	if outfit.code in WinterFinish.RESIDENTIAL and (role in SOFT or role in ["canteen","staff"]):
+		m.box("wood_floor",Vector3(0,-.005,0),Vector3(width-.204,.014,depth-.204))
 	if width>=7.68 and depth>=6.8 and (sector in ["B1","B2","B3"] or outfit.code in ["A00","A03","C00","C01","C02","D03","H01","H02"]):
 		RoomServices.new().fit(m,role,width,depth,deck.h,r[0])
 	if outfit.code in ["F06","C04"]:
@@ -293,6 +312,7 @@ func _room(deck: Dictionary, r: Array, role: String) -> void:
 			if _backed(deck,xf*point,1-axis,1.38):
 				m.push_at(point,Vector3(0,-90*side,0))
 				outfit.return_wall(role,r[0],side)
+				stock.return_wall(role,side)
 				m.pop()
 	if role in WET:
 		m.box("tile" if role in ["wash","kitchen"] else "lino",Vector3.ZERO,Vector3(width-.24,.01,depth-.24))

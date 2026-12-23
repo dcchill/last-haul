@@ -255,3 +255,24 @@ func test_stairs_meet_the_next_slab() -> void:
 							clear = true
 							break
 				t.check(clear,"%s L%d return stair has an aligned opening" % [code,i+1])
+
+func test_snowpack_centres_match_service_routes() -> void:
+	const Pack := preload("res://scripts/world/whiteout/snowpack.gd")
+	var site: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Manifest.FILE))
+	var width := Pack.WIDTH
+	var count := width*width*3
+	var sweep := FileAccess.get_file_as_bytes(Pack.SWEEP).decompress_dynamic(count,FileAccess.COMPRESSION_GZIP)
+	t.eq(sweep.size(),count,"one RGB8 texel per half metre of Whiteout")
+	if sweep.size()!=count:
+		return
+	# The nearest half-metre texel to a segment centre can be at most
+	# sqrt(2)/4 m away, plus half a quantization interval of 8/255 m.
+	for channel in 2:
+		var routes: Dictionary = site.roads if channel==0 else site.walks
+		for label: String in routes:
+			var line: Array = routes[label]
+			for i in range(1,line.size()):
+				var mid := Vector2(line[i-1][0]+line[i][0],line[i-1][1]+line[i][1])*.5
+				var px := Vector2i((mid+Vector2(600,600))*2.)
+				var d: float = sweep[3*(width*px.y+px.x)+channel]*8./255.
+				t.check(d<.37,"snow sweep misses "+label+" at "+str(mid))

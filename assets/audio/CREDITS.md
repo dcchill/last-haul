@@ -55,6 +55,11 @@ terms before a public build.
 
 | Clip | Source pack | Original file | License |
 |---|---|---|---|
+| weapons/shot_meridian_1.wav | The Free Firearm Sound Library (Prepared) + Handgun Reload Sound Effect | Remix of shot_pistol_3.wav, shot_carbine_1.wav and mag_in_1.wav | CC0 |
+| weapons/shot_meridian_2.wav | The Free Firearm Sound Library (Prepared) + Handgun Reload Sound Effect | Remix of shot_pistol_4.wav, shot_carbine_2.wav and mag_in_1.wav | CC0 |
+| weapons/shot_meridian_3.wav | The Free Firearm Sound Library (Prepared) + Handgun Reload Sound Effect | Remix of shot_pistol_5.wav, shot_carbine_1.wav and mag_in_1.wav | CC0 |
+| weapons/shot_meridian_4.wav | The Free Firearm Sound Library (Prepared) + Handgun Reload Sound Effect | Remix of shot_pistol_4.wav, shot_carbine_1.wav and mag_in_1.wav | CC0 |
+| weapons/shot_meridian_5.wav | The Free Firearm Sound Library (Prepared) + Handgun Reload Sound Effect | Remix of shot_pistol_3.wav, shot_carbine_2.wav and mag_in_1.wav | CC0 |
 | weapons/shot_pistol_1.wav | The Free Firearm Sound Library (Prepared) | 1911/A_42P.wav | CC0 |
 | weapons/shot_pistol_2.wav | The Free Firearm Sound Library (Prepared) | 1911/A_42P.wav | CC0 |
 | weapons/shot_pistol_3.wav | The Free Firearm Sound Library (Prepared) | Walther PPQ/X_39P.wav | CC0 |

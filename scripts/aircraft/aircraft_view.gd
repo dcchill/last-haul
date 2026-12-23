@@ -95,6 +95,7 @@ func _process(dt: float) -> void:
 	_place(dt)
 
 func _place(dt: float) -> void:
+	camera.set_cull_mask_value(11,third_person)
 	var a := player.aircraft
 	var xf := a.get_global_transform_interpolated()
 	camera.fov = Game.settings.fov

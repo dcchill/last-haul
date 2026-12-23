@@ -235,9 +235,12 @@ func _ready() -> void:
 	_model = ScavModel.create(_look if _look != "" else ScavModel.KINDS[0])
 	if _model:
 		add_child(_model)
+		var traits := {"bravery": [50,26,79][_temperament]}
+		_model.expression.configure(String(get_meta("faction",kind)),_rng.seed,traits)
+		_model.expression.burden = clampf(.15+.17*gear_stacks.size(),0,1)
 		var weapon := WeaponModels.build_stack(weapon_stack)
 		add_child(weapon)
-		_model.hold(weapon)
+		_model.hold(weapon,weapon_stack)
 		_held_weapon = weapon
 		thermal_signature = ThermalSignature.attach(self, "human", _model)
 		if helmet_stack != null:
@@ -1354,6 +1357,7 @@ func _update_model_animation(dt: float) -> void:
 	elif target != null and is_instance_valid(target) and _sees_actor(target):
 		aim_direction = to_local(raid_ref.actor_eye_pos(target))
 	var reload_progress := 1.0 - _reload_t / _reload_duration if _reload_t > 0.0 else -1.0
+	_model.focus = to_local(_last_known+Vector3.UP*1.4)-Vector3.UP*1.4 if _last_seen_t<2 and aim_direction.is_zero_approx() else Vector3.ZERO
 	_model.animate(dt, Vector2(velocity.x, velocity.z).length(), aim_direction, reload_progress)
 
 func _finish_reload() -> void:
@@ -1432,7 +1436,16 @@ func _handle_doors(dt: float) -> void:
 	var door = hit.collider.get_meta("interactable") if hit.collider.has_meta("interactable") else null
 	if door is Door and not door.is_open and not door.locked:
 		_door_pause = 0.7
+		if _model and door.panel:
+			var side := signf(door.panel.to_local(global_position).z)
+			var handle := Transform3D(Basis.IDENTITY,Vector3(door.width-.1,1,side*.045))
+			_model.interaction.reserve(_model,door.panel,handle,"open",.53)
 		door.force_open(global_position)
+
+func _pose_hit(info: DamageInfo, damage: float) -> void:
+	if _model and damage>0:
+		_model.expression.hit(global_basis.inverse()*info.direction,damage)
+		_model.expression.wound = clampf(1-hp/max_hp,0,1)
 
 func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 	if state != S.DEAD and info.amount > 0:
@@ -1442,6 +1455,7 @@ func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 	var damage: float = info.amount * hb.multiplier
 	damage = Helmet.absorb(helmet_stack, info, damage)
 	hp -= damage
+	_pose_hit(info,damage)
 	_recently_hit_t = 1.5
 	_under_fire_t = UNDER_FIRE_S
 	_cover_hit_flag = true
@@ -1457,6 +1471,7 @@ func apply_damage(info: DamageInfo) -> void:
 	if info.amount > 0:
 		raid_ref.provoke_redline(info.source, self)
 	hp -= info.amount
+	_pose_hit(info,info.amount)
 	if raid_ref.are_hostile(self, info.source):
 		_under_fire_t = UNDER_FIRE_S
 		_cover_hit_flag = true
@@ -1492,11 +1507,15 @@ func _sees_actor(actor: Node3D) -> bool:
 		return false
 	return line_of_sight(eye_pos(), raid_ref.actor_eye_pos(actor))
 
+const Fall := preload("res://scripts/human/fall.gd")
+
 func die(info: DamageInfo) -> void:
 	if state == S.DEAD:
 		return
 	if thermal_signature != null:
 		thermal_signature.mark_dead(ThermalSignature.now(), _thermal_air_c())
+	var fall_motion := _model!=null and kind!="overseer" and Fall.permitted(_model)
+	var momentum := velocity
 	state = S.DEAD
 	hp = 0.0
 	velocity = Vector3.ZERO
@@ -1512,14 +1531,14 @@ func die(info: DamageInfo) -> void:
 	_crouch_blend = 0.0
 	_cover = Cover.NONE
 	_cover_search = null
-	if _model:
+	if _model and not fall_motion:
 		_model.set_crouch(0.0)
 		_model.relax()
 	raid_ref.on_scavenger_killed(self, info)
-	_become_corpse()
+	_become_corpse(fall_motion,momentum,info.direction)
 
 ## Lays the body down and makes it a container: the gear is only had by searching it.
-func _become_corpse() -> void:
+func _become_corpse(physical := false, momentum := Vector3.ZERO, impulse := Vector3.ZERO) -> void:
 	# On its back, unless something is in the way behind; then face down.
 	var behind := global_basis.z
 	var low := global_position + Vector3.UP * 0.4
@@ -1529,7 +1548,11 @@ func _become_corpse() -> void:
 			child.queue_free()
 		elif child is Node3D and not child is CollisionShape3D:
 			var lain := child as Node3D
-			lain.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * fall), Vector3(0, BODY_LIFT, 0)) * lain.transform
+			var rest := Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * fall), Vector3(0, BODY_LIFT, 0)) * lain.transform
+			if physical and child==_model:
+				Fall.new().begin(_model,rest,momentum,behind*fall*1.4+impulse.limit_length(.5))
+			else:
+				lain.transform = rest
 
 	corpse = LootContainer.new()
 	corpse.name = "Corpse"

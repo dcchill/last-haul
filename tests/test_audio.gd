@@ -6,8 +6,89 @@ var t
 
 const LOOPS := ["wind_loop", "hum_loop", "buzz_loop", "drone_loop", "rain_loop", "fire_loop", "generator_loop", "fridge_loop", "drip_loop"]
 ## Cue names built at runtime ("shot_" + sound, "step_" + surface).
-const DYNAMIC := ["shot_pistol", "shot_smg", "shot_rifle", "shot_carbine", "shot_ak", "shot_lmg",
+const DYNAMIC := ["shot_pistol", "shot_smg", "shot_rifle", "shot_carbine", "shot_meridian", "shot_ak", "shot_lmg",
 	"shot_shotgun", "step_concrete", "step_grass", "step_metal", "step_wood"]
+
+func test_meridian_playback() -> void:
+	var clips := Sfx.variants("shot_meridian")
+	t.check(clips.size() >= 3, "Meridian has multiple recorded takes")
+	for clip in clips:
+		t.check(clip is AudioStreamWAV and not clip.stereo and clip.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+			"each shot is a spatializable mono one-shot")
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var gun := ItemStack.create("rifle_meridian")
+	gun.rounds = 2
+	arena.player.loadout.slots.primary = gun
+	var w := arena.player.weapons
+	var first := Sfx.get_child_count()
+	w._set_weapon("secondary")
+	w.request_slot("primary")
+	w.state_t = w.SWAP_TIME
+	w._handle_states(0.0)
+	t.check(Sfx.get_child_count() > first and Sfx.get_child(-1).stream in Sfx.variants("weapon_raise"),
+		"switching to the Meridian plays the shared raise cue")
+	w.state = "idle"
+	var last: AudioStream
+	for third in [false, true]:
+		arena.player.view.set_third_person(third)
+		var count := Sfx.get_child_count()
+		w._fire()
+		t.eq(Sfx.get_child_count(), count + 1, "one shot voice per local firing event")
+		if Sfx.get_child_count() > count:
+			var shot := Sfx.get_child(count) as AudioStreamPlayer
+			t.check(shot and shot.stream in clips and shot.bus == "SFX", "both player cameras use the Meridian cue")
+			t.check(shot and shot.stream != last, "avoid immediate repeats")
+			last = shot.stream if shot else null
+	w._fire_cd = 0.0
+	w._semi_ready = true
+	w._try_fire()
+	t.check(Sfx.get_child(-1).stream in Sfx.variants("dry_fire"), "empty carbine clicks without a report")
+	t.check(arena.player.loadout.add_auto(ItemStack.create(gun.ammo_type, 30)), "reserve ammunition")
+	var before_reload := Sfx.get_child_count()
+	w.start_reload()
+	w.state_t = w.reload_total()
+	w._process_reload()
+	var cues := ["mag_out", "mag_in", "bolt"]
+	t.eq(Sfx.get_child_count() - before_reload, cues.size(), "empty reload plays three cues")
+	for i in mini(cues.size(), Sfx.get_child_count() - before_reload):
+		t.check(Sfx.get_child(before_reload + i).stream in Sfx.variants(cues[i]), "plays " + cues[i])
+	var preview := preload("res://scripts/gunsmith/view.gd").new()
+	arena.add_child(preview)
+	preview.rails.attach(preview)
+	arena.add_child(preview.rails)
+	preview.inspect(gun)
+	preview.range_mode(true)
+	preview.present(gun, "", false, 1)
+	preview._fire()
+	t.check(Sfx.get_child(-1).stream in clips and Sfx.get_child(-1).volume_db < Sfx.gain_db("shot_meridian"),
+		"the gunsmith range plays a quieter Meridian shot")
+	for voice in Sfx.get_children().slice(first):
+		voice.free()
+	arena.free()
+
+func test_meridian_spatial_shot() -> void:
+	var previous := Sfx.world_root
+	var world := Node3D.new()
+	t.add_child(world)
+	Sfx.world_root = world
+	var raid := Raid.new()
+	var agent := ScavAgent.new()
+	agent.setup_agent(null, raid, 1, 1, ScavInventory.roll(7, "rifle_meridian"), Vector3.FORWARD * 25, 0, "scavenger", "", "")
+	world.add_child(agent)
+	agent._attack_point = Vector3.ZERO
+	agent._shoot(false)
+	var shot := world.get_child(-1) as AudioStreamPlayer3D
+	t.check(shot and shot.stream in Sfx.variants("shot_meridian"), "NPC shot uses the same recorded set")
+	if shot:
+		t.check(shot.bus == "SFX" and shot.global_position.is_equal_approx(agent.eye_pos()), "world shot follows NPC position and bus")
+		t.check(is_equal_approx(shot.max_distance, 80.0 * Sfx.hearing) and is_equal_approx(shot.unit_size, 6.0 * Sfx.hearing),
+			"audible range follows survivor hearing")
+		t.check(shot.attenuation_filter_db < 0.0, "high frequencies attenuate with distance")
+	Sfx.world_root = previous
+	world.free()
+	raid.free()
 
 func test_every_cue_loads() -> void:
 	var names: Array = Sfx.cue_names()

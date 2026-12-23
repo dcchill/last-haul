@@ -660,13 +660,32 @@ func drapes(width: float,depth: float,height: float,executive: bool) -> void:
 	var top := height-.62
 	m.box(WOOD,Vector3(0,top,z),Vector3(width-.29,.14,.36))
 	m.box("brass",Vector3(0,top-.052,z+.19),Vector3(width-.33,.026,.038))
-	for s in [-1,1]:
-		for i in (8 if executive else 4):
-			var p := Vector3((width*.5-.27-.079*i)*s,top*.5+.143,z+(i%2)*.039)
-			m.box("fabric_tan" if executive else "fabric_blue",p,Vector3(.099,top-.265,.068),.013)
-			m.box("brass",p+Vector3(0,1.16-p.y,.049),Vector3(.089,.069,.043))
+	var fabric := "fabric_tan" if executive else "fabric_blue"
+	var span := .856 if executive else .579
+	var count := 40 if executive else 28
+	for s: int in [-1,1]:
+		var previous := PackedVector3Array()
+		for i in count+1:
+			var u := float(i)/count
+			var column := PackedVector3Array()
+			var levels := [.216,1.01,1.16,1.38,top-.32,top-.062]
+			var mix_width := [1.,.59,.53,.59,.92,.98]
+			for j in levels.size():
+				var spread: float = mix_width[j]
+				var wave := sin(i*PI*.5+.34*j+.89*sin(u*8.94))
+				var x := (width*.5-.229-u*span*spread)*s
+				var at := Vector3(x,levels[j]+(.027*wave if j==0 else 0.),z+.071+wave*.077*spread)
+				column.append(at)
+				if j>0 and i>0:
+					m.quad(fabric,previous[j-1],previous[j],column[j],column[j-1],Vector3.BACK)
+			previous = column
+			if i%4==0:
+				m.cyl("brass",column[-1],.021,.091,10)
+		var tie := Vector3((width*.5-.235-.261*span)*s,1.16,z+.134)
+		m.box("brass",tie,Vector3(span*.598,.062,.037),.009)
+		m.cyl(ZINC,tie+Vector3.BACK*.027,.021,.019,10,Vector3.BACK)
 		if executive:
-			var p := Vector3((width*.5-.91)*s,top-.27,z)
+			var p := Vector3((width*.5-1.326)*s,top-.27,z)
 			m.tube("brass",p,p+Vector3.UP*.281,.012)
 			m.tube(WOOD,p-Vector3.UP*.27,p,.169,.07,12)
 			m.cyl(WARM if powered else "metal_grey",p-Vector3.UP*.27,.146,.032,12)

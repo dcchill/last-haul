@@ -125,6 +125,9 @@ static func consignment_roll(state: String, hour: int) -> String:
 
 func consign() -> void:
 	var id := consignment_roll(d.state, int(d.hour))
+	# Field surplus can fill a quiet hour. Keep the optic draw and priority intact.
+	if id == "" and hash([d.state, int(d.hour), "armory surplus"]) % 128 == 0:
+		id = "rifle_meridian"
 	if id == "" or d.book.size() >= LIMIT:
 		return
 	for lot in d.book.values():
@@ -139,12 +142,15 @@ func consign() -> void:
 	var seller: Dictionary = sellers[rng.randi_range(0, sellers.size() - 1)]
 	var item := ItemStack.create(id)
 	item.market_id = "relay-" + key()
-	item.optic = rng.randf_range(0.55, 1.0)
-	item.battery = rng.randf_range(0.14, 0.97)
+	if Optic.is_ar(id):
+		item.optic = rng.randf_range(0.55, 1.0)
+		item.battery = rng.randf_range(0.14, 0.97)
+	else:
+		item.fouling = rng.randf_range(0.05, 0.5)
 	var payload := item.to_dict()
 	var ask := roundi(value(payload, seller.region) * clampf(seller.markup, 0.97, 1.04))
 	var lot := offer(seller.key, payload, seller.region, ask, "sale", rng.randi_range(12, 24))
-	lot.claim = item.optic
+	lot.claim = quality(payload)
 	lot.consigned = true
 	lot.description = "Pulled from a field kit. Check the wear."
 	d.produced += 1

@@ -1,78 +1,188 @@
 extends RefCounted
-## Rebuild near foliage and palm stems while retaining authored crown positions,
-## roots, Spanish moss and distant silhouettes.
+## Each crown grows from its own branch tips in both distance bands.
 const SWAP := Vector2(TreeModels.LOD_RANGE-TreeModels.LOD_BLEND,TreeModels.LOD_RANGE)
+const INCOMING := SWAP - Vector2.ONE*TreeModels.LOD_BLEND
+const SOURCE := "res://assets/terrain/cove/canopy/"
 var rng := RandomNumberGenerator.new()
 var library := {}
+var rain := 0.
 
-func dress(zone: Node3D, plants: RefCounted) -> void:
-	var reeds: Mesh = TexturedModels.scaled(plants.ground[0],Vector3(1.4,2.43,1.4))
+func dress(zone: Node3D, plants: RefCounted, amount: float) -> void:
+	rain = amount
+	var reeds: Mesh = TexturedModels.scaled(plants.meshes.pasture1,Vector3(1.16,1.85,1.16))
 	var sedge: ShaderMaterial = reeds.surface_get_material(0).duplicate()
+	sedge.set_shader_parameter("fade_near",Vector2.ZERO)
 	sedge.set_shader_parameter("fade_far",DistanceFade.band(120))
 	reeds.surface_set_material(0,sedge)
+	var replacements := {"grass_tuft":plants.meshes.pasture0,"sawgrass_clump":reeds,"bush":plants.meshes.edge_brush,
+		"stump":plants.meshes.stump0,"fallen_trunk":plants.meshes.windfall0}
+	for key in ["stump","fallen_trunk"]:
+		var src: ArrayMesh = replacements[key]
+		var original: AABB = Props.entry(key).mesh.get_aabb()
+		var scaled := TexturedModels.scaled(src,original.size/src.get_aabb().size)
+		for i in scaled.get_surface_count():
+			var mat: ShaderMaterial = scaled.surface_get_material(i).duplicate()
+			mat.set_shader_parameter("fade_far",DistanceFade.band(PropBatch.vis_range(original)))
+			scaled.surface_set_material(i,mat)
+		replacements[key] = scaled
 	for node in zone.get_children():
 		if not node is MultiMeshInstance3D:
 			continue
-		if String(node.name).begins_with("Batch_grass_tuft_"):
-			node.multimesh.mesh = plants.ground[0]
+		var label := String(node.name)
+		var far := label.begins_with("Lod_tree_")
+		if not far and not label.begins_with("Batch_"):
 			continue
-		if String(node.name).begins_with("Batch_sawgrass_clump_"):
-			node.multimesh.mesh = reeds
-		if not String(node.name).begins_with("Batch_tree_"):
-			continue
-		var src: ArrayMesh = node.multimesh.mesh
-		if not library.has(src):
-			rng.seed = hash(String(node.name).get_slice("_",2)+String(node.name).get_slice("_",3))
-			library[src] = rebuild(src,plants)
-		node.multimesh.mesh = library[src]
+		var kind: String = label.substr(label.find("_")+1).rsplit("_",true,2)[0]
+		if replacements.has(kind):
+			node.multimesh.mesh = replacements[kind]
+		elif kind.begins_with("tree_"):
+			var id := kind+("_distant" if far else "")
+			if not library.has(id):
+				rng.seed = hash(kind)
+				var model: ArrayMesh = Props.entry(kind).mesh
+				library[id] = rebuild(model,far)
+				library[id].resource_name = "Delta_"+id
+			node.multimesh.mesh = library[id]
+			if far:
+				node.visibility_range_end = 428.
 
-func rebuild(src: ArrayMesh, plants: RefCounted) -> ArrayMesh:
+func _band(shader: ShaderMaterial, far: bool) -> void:
+	shader.set_shader_parameter("fade_near",INCOMING if far else Vector2.ZERO)
+	shader.set_shader_parameter("fade_far",Vector2(260,330) if far else SWAP)
+	shader.set_shader_parameter("rain",rain)
+
+func _bark(palm: bool, far: bool) -> ShaderMaterial:
+	var bark := ShaderMaterial.new()
+	bark.shader = preload("res://shaders/blackwater_bark.gdshader")
+	var base := SOURCE+("trident_maple_bark" if palm else "jolcham_oak_bark_01")
+	bark.set_shader_parameter("bark",load(base+"_Diffuse.jpg"))
+	bark.set_shader_parameter("bark_n",load(base+"_nor_gl.jpg"))
+	bark.set_shader_parameter("arm",load(base+"_arm.jpg"))
+	bark.set_shader_parameter("palm",palm)
+	_band(bark,far)
+	return bark
+
+func _spray(cypress: bool, far: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/blackwater_spray.gdshader")
+	var base := SOURCE+("needles" if cypress else "serrate")
+	mat.set_shader_parameter("pigment",load(base+"_Diffuse.png"))
+	mat.set_shader_parameter("relief",load(base+"_nor_gl.jpg"))
+	mat.set_shader_parameter("arm",load(base+"_arm.jpg"))
+	_band(mat,far)
+	return mat
+
+func _leaf(st: SurfaceTool, start: Vector3, tip: Vector3, span: Vector3, side: Vector3, hue: Color, uv: Vector2) -> void:
+	for j in [0,1,2,0,2,3]:
+		var end: bool = j==1 or j==2
+		var right: bool = j>=2
+		var d := 1. if right else -1.
+		st.set_color(Color(hue,1. if end else 0.))
+		st.set_normal((Vector3.UP+side*.63+d*span*.32).normalized())
+		st.set_uv(uv+Vector2(.498 if right else .002,.002 if end else .498))
+		st.add_vertex((tip if end else start)+span*d)
+
+func _leaves(out: ArrayMesh, points: PackedVector3Array, cypress: bool, far: bool) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(_spray(cypress,far))
+	for j in range(0,points.size()-2,6):
+		var center := (points[j]+points[j+1]+points[j+2])/3.
+		var dir := Vector3.RIGHT.rotated(Vector3.UP,rng.randf()*TAU)
+		var wide := rng.randf_range(.61,1.24)*(1.2 if cypress else .8)
+		var tone := (Color(.94,.96,.61) if cypress else Color(.53,.71,.64))*rng.randf_range(.62,1.15)
+		var aim := center+(dir+Vector3.UP*rng.randf_range(-.55,.49))*wide
+		var across := dir.cross(Vector3.UP)
+		var uv := Vector2((j/6)%2,(j/12)%2)*.5
+		if far and j%18: continue
+		_leaf(st,center-dir*.32,aim,across*wide*(1.23 if far else .73),dir,tone,uv)
+		_leaf(st,center-dir*.23,aim+Vector3.DOWN*.21,(Vector3.UP+across*.33)*wide*(1.04 if far else .61),across,tone,uv)
+	st.commit(out)
+
+func rebuild(src: ArrayMesh, far: bool) -> ArrayMesh:
 	var out := ArrayMesh.new()
+	var palm := src.surface_find_by_name("bark_palm")>=0
+	var cypress := src.surface_find_by_name("bark_cypress")>=0
 	var tip := Vector3.DOWN
-	var palm := src.surface_find_by_name("bark_palm") >= 0
 	for i in src.get_surface_count():
 		var key := src.surface_get_name(i)
-		if key in ["needles_palm","needles_palm_dry","needles_cypress","needles_mangrove"]:
-			continue
 		var arrays := src.surface_get_arrays(i)
-		var mat := src.surface_get_material(i)
-		if key.begins_with("bark_"):
-			var bark := ShaderMaterial.new()
-			bark.shader = preload("res://shaders/blackwater_bark.gdshader")
-			bark.set_shader_parameter("bark",plants.bark.albedo_texture)
-			bark.set_shader_parameter("bark_n",plants.bark.normal_texture)
-			bark.set_shader_parameter("palm",palm)
-			bark.set_shader_parameter("fade_far",SWAP)
-			mat = bark
-			for p: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
-				if p.y > tip.y:
-					tip = p
-			if key == "bark_palm":
-				_stem(out,tip,arrays[Mesh.ARRAY_VERTEX],bark)
-				continue
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		out.surface_set_material(out.get_surface_count()-1,mat)
-	for key in ["needles_cypress","needles_mangrove"]:
-		var idx := src.surface_find_by_name(key)
-		if idx >= 0:
-			var points: PackedVector3Array = src.surface_get_arrays(idx)[Mesh.ARRAY_VERTEX]
-			var st: SurfaceTool = plants._surface(plants._leaf("bough",[Vector2.ZERO,SWAP]))
-			var cypress: bool = key == "needles_cypress"
-			# Sample branch sprays, including the flat leader of bald cypress.
-			for j in range(0,points.size()-2,9):
-				var center := (points[j]+points[j+1]+points[j+2])/3.0
-				var dir := Vector3.RIGHT.rotated(Vector3.UP,rng.randf()*TAU)
-				var span := rng.randf_range(0.64,1.25) * (1.38 if cypress else 0.89)
-				var shade := rng.randf_range(0.62,1.15)
-				var tone := Color(0.97,1.12,0.66) if cypress else Color(0.65,0.87,0.72)
-				var end := center + (dir+Vector3.UP*rng.randf_range(-0.58,0.58))*span
-				var side := dir.cross(Vector3.UP)
-				plants._card(st,center-dir*0.24,end,side*span*1.17,Vector3.UP+dir*0.5,tone*shade)
-				plants._card(st,center-dir*0.17,end+Vector3.DOWN*0.19,(Vector3.UP+side*0.38)*span,dir+Vector3.UP,tone*shade)
-			st.commit(out)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if key in ["needles_cypress","needles_mangrove"]:
+			_leaves(out,points,cypress,far)
+		elif key=="needles_moss" and not far:
+			_moss(out,points)
+		elif key.begins_with("bark_"):
+			var mat := _bark(palm,far)
+			if palm:
+				for p: Vector3 in points:
+					if p.y>tip.y: tip=p
+				_stem(out,tip,points,mat)
+			else:
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+				out.surface_set_material(out.get_surface_count()-1,mat)
+				if cypress and not far:
+					_epiphytes(out,points)
 	if palm:
-		fronds(out,tip,src.surface_find_by_name("needles_palm") < 0)
+		fronds(out,tip,src.surface_find_by_name("needles_palm")<0,far)
 	return out
+
+# Narrow curved blades anchored to the lower, flared stem. The dry basal
+# skirt hangs below the green centre. A few stems carry red flower bracts.
+func _epiphytes(out: ArrayMesh, points: PackedVector3Array) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var heights := [.93,1.58,2.82,4.32]
+	for k in heights.size():
+		var at := Vector3.ZERO
+		var dist := INF
+		var aim := Vector3.RIGHT.rotated(Vector3.UP,k*2.4)
+		for p in points:
+			var d := absf(p.y-heights[k])+.38*p.length_squared()/(1.+p.y*p.y)-.26*p.dot(aim)
+			if d<dist:
+				dist=d
+				at=p
+		var root := at+aim*.013
+		for i in 28:
+			var dir := aim.rotated(Vector3.UP,1.81*sin(i*2.4))
+			var side := dir.cross(Vector3.UP)
+			var h := i/28.
+			var tone := Color(.134,.074,.025) if i<8 else Color(.17,.275,.052)
+			if i>24 and k%2: tone=Color(.41,.026,.013)
+			var last := root
+			for j in range(1,6):
+				var t := j*.2
+				var q := root+dir*t*(.29-.14*h)+Vector3.UP*(t*(.22+.14*h)-t*t*(1.-h)*.59)
+				blade(st,last,q+(q-last)*.48,side*(.022-.014*t),tone)
+				last=q
+	var mat := _frond_material(Vector3.ZERO,false)
+	st.set_material(mat)
+	st.commit(out)
+
+# Start at the surveyed attachment on each cypress limb. Tangled,
+# sun-bleached strands end independently below the branch.
+func _moss(out: ArrayMesh, points: PackedVector3Array) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var material := _frond_material(Vector3.ZERO,false)
+	material.set_shader_parameter("fade_far",DistanceFade.band(58.))
+	st.set_material(material)
+	for j in range(0,points.size()-8,9):
+		var root := (points[j]+points[j+2])*.5
+		var drop := maxf(root.y-points[j+7].y,.35)
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,j)
+		for k in 4:
+			var offset := sin(k*2.4+j)
+			var tone := Color(.24,.253,.147)*(.86+.34*offset)
+			var base := root
+			var side := axis.rotated(Vector3.UP,k*2.4)
+			for i in range(1,5):
+				var t := i*.25
+				var end := root+Vector3.DOWN*drop*t*(1.36+.49*offset)
+				end += side*.047*sin(t*8.+k)+axis*t*offset*.126
+				blade(st,base,end+(end-base)*.49,side.cross(Vector3.UP)*(.033-.017*t),tone)
+				base = end
+	st.commit(out)
 
 func _stem(out: ArrayMesh, tip: Vector3, points: PackedVector3Array, bark: Material) -> void:
 	# The original base flare and crown peg locate the leaning palm axis.
@@ -117,7 +227,7 @@ func blade(st: SurfaceTool, a: Vector3, b: Vector3, width: Vector3, color: Color
 	st.set_color(color)
 	st.add_vertex(b)
 
-func fronds(out: ArrayMesh, tip: Vector3, dead: bool) -> void:
+func fronds(out: ArrayMesh, tip: Vector3, dead: bool, far: bool) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var fan := tip.y < 6.0 and not dead
@@ -130,16 +240,22 @@ func fronds(out: ArrayMesh, tip: Vector3, dead: bool) -> void:
 		var root := tip-Vector3.UP*0.17
 		var rise := f*1.2+0.16
 		var prev := root
-		var steps := 9 if fan else 20
+		var steps := (6 if far else 10) if fan else (9 if far else 24)
 		for j in range(1,steps+1):
 			var t := float(j)/steps
 			var at := root + length*(d*t+Vector3.UP*(rise*t-t*t*(1.02-0.4*f)))
 			blade(st,prev,at+(at-prev),side*(0.038-0.023*t),tone)
-			if not fan and j>2:
+			if not fan and t>.14:
 				for s: int in [-1,1]:
 					var wing := (0.14+0.44*sin(t*PI))*rng.randf_range(0.77,1.15)
 					var end := at+(side*s+d*0.53-Vector3.UP*(0.48+t*0.55))*wing
-					blade(st,at,end,(at-prev)*0.73,tone*rng.randf_range(0.8,1.14))
+					var shade := tone*(.82+.27*sin(i*42.3+j*1.317))
+					var middle := at.lerp(end,.58)+Vector3.UP*wing*.133
+					if far:
+						blade(st,at,end,(at-prev)*.61,shade)
+					else:
+						blade(st,at,middle+(middle-at)*.64,(at-prev)*.73,shade)
+						blade(st,middle,end,(at-prev)*.48,shade*.83)
 			prev = at
 		if fan:
 			for j in range(-12,13):
@@ -149,9 +265,13 @@ func fronds(out: ArrayMesh, tip: Vector3, dead: bool) -> void:
 				var w := vec.cross(Vector3.UP)*0.044
 				blade(st,fold,prev,w,tone)
 				blade(st,fold,end,w,tone*0.89)
+	st.set_material(_frond_material(tip,far))
+	st.commit(out)
+
+func _frond_material(tip: Vector3, far: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/blackwater_frond.gdshader")
 	mat.set_shader_parameter("crown",tip)
-	mat.set_shader_parameter("fade_far",SWAP)
-	st.set_material(mat)
-	st.commit(out)
+	mat.set_shader_parameter("film",load(SOURCE+"trident_maple_bark_arm.jpg"))
+	_band(mat,far)
+	return mat

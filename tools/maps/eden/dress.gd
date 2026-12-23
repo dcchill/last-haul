@@ -7,6 +7,7 @@ extends RefCounted
 ## hash of the planned position, so every build is the same.
 
 const Gen := preload("res://tools/maps/everglades/gen.gd")
+const Parlor := preload("res://scripts/world/terrain/blackwater_parlor.gd")
 const Finish := preload("res://tools/maps/eden/finish.gd")
 const ROOT := "res://scenes/maps/everglades/eden/"
 
@@ -97,6 +98,14 @@ func _cyl(mat: String, x: float, y: float, z: float, r: float, h: float, sides :
 ## Rematerialed library furniture, without collision of its own.
 func _furn(kind: String, pos: Vector3, yaw := 0.0) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), pos)
+	if kind == "armchair":
+		var chair := Parlor.new()
+		chair.transform = xf
+		chair.kind = kind
+		chair.solid = false
+		chair.remat = WEAR
+		Gen.node(_node, chair, "Armchair")
+		return
 	Gen.piece(_node, "map_furniture", kind.to_pascal_case(), xf, {"kind": kind, "solid": false, "remat": WEAR})
 
 func _kit(module: String, pos: Vector3, yaw := 0.0, scale := Vector3.ONE) -> void:
@@ -684,18 +693,12 @@ func _curtain(w: float, _d: float, h: float) -> void:
 		var drop := h - 0.2 - (0.06 if i % 5 == 0 else 0.0)
 		_box("pbr_fabric_white@dirty", x, h - drop * 0.5, 0.025 if i % 2 == 0 else -0.025, 0.15, drop, 0.012, 22.0 if i % 2 == 0 else -22.0)
 
-func _sofa(w: float, d: float, h: float) -> void:
-	var cloth := "pbr_fabric_blue@aged"
-	_box(cloth, 0, h * 0.28, 0, w, h * 0.36, d, 0.0, 0.05)
-	_box(cloth, 0, h * 0.78, -d * 0.36, w, h * 0.66, d * 0.28, 0.0, 0.07)
-	for x: float in [-w * 0.5 + 0.1, w * 0.5 - 0.1]:
-		_box(cloth, x, h * 0.62, 0.02, 0.2, h * 0.34, d - 0.04, 0.0, 0.06)
-		_box(PLASTIC, x, h * 0.05, 0, 0.08, h * 0.1, d - 0.2)
-	var n := maxi(1, int((w - 0.4) / 0.6))
-	for i in n:
-		var x := -(w - 0.4) * 0.5 + (w - 0.4) * (i + 0.5) / n
-		_box(cloth, x, h * 0.54, d * 0.12, (w - 0.4) / n - 0.02, 0.14, d * 0.72, _roll(i, 5) - 2, 0.05)
-	_box("pbr_fabric_tan@dirty", -w * 0.18, h * 0.64, d * 0.08, 0.7, 0.05, 0.5, 18.0, 0.02)
+func _sofa(_w: float, _d: float, _h: float) -> void:
+	# place() supplies the original plank volume for this whole fitting.
+	var seat := Parlor.new()
+	seat.kind = "sofa"
+	seat.solid = false
+	Gen.node(_node, seat, "Seat")
 
 ## A slatted bench; a bag or a coat left on some.
 func _seat(w: float, d: float, h: float) -> void:

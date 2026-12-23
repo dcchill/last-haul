@@ -1,6 +1,7 @@
 extends RefCounted
 ## Fit a scheduled room from its rear wall towards the doorway. The door
 ## swing, stair cuts, through aisle and work surface clearances take priority.
+const Seating := preload("res://scripts/world/whiteout/seating.gd")
 const Program := preload("res://scripts/world/whiteout/program.gd")
 const Fixtures := preload("res://scripts/world/whiteout/room_fixtures.gd")
 const Furniture := preload("res://scripts/world/whiteout/furniture.gd")
@@ -24,6 +25,7 @@ var zone: Zone
 var operations
 var tickets := {}
 var interiors := {}
+var seating := Seating.new()
 var displays := {}
 var _models := {}
 var _counts := {}
@@ -771,7 +773,9 @@ func _place(kind: String, xf: Transform3D) -> void:
 	placed += 1
 	var index: int = _counts.get(kind,0)
 	_counts[kind] = index+1
-	if kind in Furniture.REPLACEMENTS:
+	if kind in Seating.KINDS:
+		seating.reserve(_block.code,_title,_role,_room_seed,kind,index,xf,_floor.y)
+	elif kind in Furniture.REPLACEMENTS:
 		var model := Furniture.model(kind,_role,_title,_room_seed,index)
 		if _block.level=="":
 			var bay := Furniture.stripped(kind,xf)
@@ -823,22 +827,32 @@ func show_fittings(b: Node3D) -> void:
 	var visible := groups.duplicate()
 	for key in Furniture.REPLACEMENTS:
 		visible.erase(key)
+	if seating.rooms.has(b.code):
+		for kind in Seating.KINDS:
+			visible.erase(kind)
+		var seats := seating.batches(b.code)
+		for mesh: Mesh in seats:
+			_display(root,"Parlor",mesh,seats[mesh])
 	visible.merge(displays[b.code])
 	for kind in visible:
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
+		var mesh: Mesh
 		if b.code=="C02" and kind=="transfer_bench":
-			batch.mesh = Furniture.entry("transfer_open").mesh
+			mesh = Furniture.entry("transfer_open").mesh
 		else:
-			batch.mesh = Furniture.entry(kind).mesh if displays[b.code].has(kind) else Fixtures.entry(kind).mesh
-		var xforms: Array = visible[kind]
-		batch.instance_count = xforms.size()
-		for i in xforms.size():
-			batch.set_instance_transform(i,xforms[i])
-		var node := MultiMeshInstance3D.new()
-		node.multimesh = batch
-		node.name = kind
-		if kind in Fixtures.KINDS:
-			node.visibility_range_end = 36.0
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(node)
+			mesh = Furniture.entry(kind).mesh if displays[b.code].has(kind) else Fixtures.entry(kind).mesh
+		_display(root,kind,mesh,visible[kind])
+
+func _display(root: Node3D, kind: String, mesh: Mesh, xforms: Array) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = xforms.size()
+	for i in xforms.size():
+		batch.set_instance_transform(i,xforms[i])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = batch
+	node.name = kind
+	if kind in Fixtures.KINDS:
+		node.visibility_range_end = 36.0
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(node)

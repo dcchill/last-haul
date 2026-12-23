@@ -4,7 +4,7 @@ extends Node3D
 
 const PLAN := "res://data/terrain/whiteout.json"
 const HEIGHTS := "res://data/terrain/whiteout_height.gz"
-const GROUND := preload("res://shaders/whiteout_ground.gdshader")
+const Pack := preload("res://scripts/world/whiteout/snowpack.gd")
 const AREA := Rect2(-600, -600, 1200, 1200)
 const N := 601
 const MASK_OFFSET := 2 * (N * N * 2 + 501 * 501)
@@ -18,6 +18,7 @@ var _distant: ShaderMaterial
 var _rime: Array[ShaderMaterial] = []
 var _glass := {}
 var ledge: ShaderMaterial
+var windrow: ShaderMaterial
 
 func build() -> void:
 	plan = JSON.parse_string(FileAccess.get_file_as_string(PLAN))
@@ -27,14 +28,7 @@ func build() -> void:
 	if visual:
 		var mask := Image.create_from_data(N, N, false, Image.FORMAT_RGB8, _raw.slice(MASK_OFFSET))
 		mask.generate_mipmaps()
-		_material = ShaderMaterial.new()
-		_material.shader = GROUND
-		_material.set_shader_parameter("features", ImageTexture.create_from_image(mask))
-		_material.set_shader_parameter("stone", load("res://assets/materials/gravel/gravel_albedo.jpg"))
-		_material.set_shader_parameter("asphalt", load("res://assets/materials/asphalt/asphalt_albedo.jpg"))
-		_material.set_shader_parameter("grain", load("res://assets/terrain/whiteout/snow_02_nor_gl_1k.jpg"))
-		_material.set_shader_parameter("snowfield", load("res://assets/terrain/whiteout/snow_02_diff_1k.jpg"))
-		_material.set_shader_parameter("shadow", load("res://assets/terrain/whiteout/snow_02_ao_1k.jpg"))
+		_material = Pack.ground(ImageTexture.create_from_image(mask))
 		_distant = _material.duplicate()
 		_distant.set_shader_parameter("backdrop", true)
 		ledge = ShaderMaterial.new()

@@ -2,6 +2,8 @@ shader_type spatial;
 // Folded sheet, anodised rainscreen and insulated vision spandrels.
 // Position in shop metres. Derivatives fade the narrow seams in the distance.
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D relief : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D pack : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 paint : source_color;
 uniform vec3 room_light : source_color;
 uniform int finish;
@@ -62,4 +64,18 @@ void fragment() {
 	wet *= (1.-abs(axis.y))*smoothstep(.19,.66,n*.36+run*.24+fract(uv.y/cell.y)*.36);
 	ALBEDO *= vec3(1.)-wet*vec3(.39,.47,.51);
 	ROUGHNESS = mix(ROUGHNESS,.73,wet*.67);
+
+	if (finish != 2) {
+		vec2 coating_uv = uv*.53+world.xz*.013;
+		vec3 arm = texture(pack,coating_uv).rgb;
+		vec2 rough = (texture(relief,coating_uv).rg-.5)*1.56;
+		vec3 right = abs(axis.x)>.69 ? vec3(0,0,1) : vec3(1,0,0);
+		vec3 up = abs(axis.y)>.69 ? vec3(0,0,1) : vec3(0,1,0);
+		NORMAL = normalize(NORMAL+mat3(VIEW_MATRIX*MODEL_MATRIX)*(rough.x*right+rough.y*up));
+		AO = arm.r;
+		float frost = smoothstep(.53,.82,streak*.51+n*.34+run*.25)*(.31+max(0.,axis.y)*.63);
+		ALBEDO = mix(ALBEDO,vec3(.59,.67,.73),frost);
+		ROUGHNESS = mix(ROUGHNESS,arm.g,.42)+.11*frost;
+		METALLIC *= 1.-frost;
+	}
 }

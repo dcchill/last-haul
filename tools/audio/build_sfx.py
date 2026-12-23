@@ -1,6 +1,7 @@
 """Builds the game's sound library from downloaded CC0 / CC-BY packs.
 
 Usage:  python tools/audio/build_sfx.py <source_dir>
+        python tools/audio/build_sfx.py --meridian  (remix the existing WAVs only)
 
 <source_dir> holds the packs listed in SOURCES (download page in each entry),
 extracted under the relative paths in BASE. Kenney packs unzip into
@@ -22,6 +23,7 @@ import os
 import shutil
 import struct
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -328,8 +330,52 @@ def process_wav(src, ops):
 
 # ------------------------------------------------------------------ build
 
+def build_meridian():
+	"""Premix the Meridian as one voice per shot, from the bank's CC0 recordings."""
+	folder = Path(OUT_AUDIO, "weapons")
+	rate = 48000
+	t = np.arange(round(0.86 * rate)) / rate
+
+	def layer(stem, speed=1.0, offset=0.0):
+		x, sr = read_wav(str(folder / (stem + ".wav")))
+		return np.interp(t * speed + offset, np.arange(len(x)) / sr, x, left=0, right=0)
+
+	# Keep the pistol's quick attack above a short, lower carbine report.
+	# Trim a quiet pair of latch clicks from the existing magazine recording.
+	f = np.fft.rfftfreq(len(t), 1 / rate)
+	crossover = 1 / (1 + (f / 490) ** 4)
+	files, rows = [], []
+	for i, (p, c, speed) in enumerate([(3, 1, .86), (4, 2, .89), (5, 1, .88), (4, 1, .85), (3, 2, .87)], 1):
+		pistol, carbine = f"shot_pistol_{p}", f"shot_carbine_{c}"
+		snap = np.fft.rfft(layer(pistol)) * (1 - crossover)
+		body = np.fft.rfft(layer(carbine, speed)) * crossover
+		mix = np.fft.irfft(snap + 1.35 * body)
+		click = layer("mag_in_1", 1.08, .11)
+		mix += .078 * click * np.interp(t, [.029, .038, .080, .103], [0, 1, 1, 0])
+		mix = fade(mix, rate, .002, .35)
+		mix *= 10 ** (-1.5 / 20) / np.abs(mix).max()
+		name = f"shot_meridian_{i}.wav"
+		write_wav(folder / name, mix, rate)
+		files.append("res://assets/audio/weapons/" + name)
+		rows.append(f"| weapons/{name} | {SOURCES['firearm'][0]} + {SOURCES['handgun_reload'][0]} | "
+					f"Remix of {pistol}.wav, {carbine}.wav and mag_in_1.wav | CC0 |")
+
+	manifest = Path(OUT_MANIFEST)
+	bank = json.loads(manifest.read_text(encoding="utf8"))
+	bank["shot_meridian"] = dict(files=files, gain_db=-1.5, loop=False)
+	manifest.write_text(json.dumps(bank, indent=2) + "\n", encoding="utf8", newline="\n")
+	credits = Path(OUT_AUDIO, "CREDITS.md")
+	lines = [s for s in credits.read_text(encoding="utf8").splitlines() if not s.startswith("| weapons/shot_meridian_")]
+	start = lines.index("|---|---|---|---|", lines.index("## Clip sources")) + 1
+	lines[start:start] = rows
+	credits.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
+	print("Meridian audio:", len(files), "remixes")
+
 def main():
 	import whiteout
+	if sys.argv[1:] == ["--meridian"]:
+		build_meridian()
+		return
 	if len(sys.argv) == 3 and sys.argv[1] == "--whiteout":
 		whiteout.build(sys.argv[2], OUT_AUDIO, OUT_MANIFEST)
 		return
@@ -372,6 +418,7 @@ def main():
 		with open(os.path.join(OUT_AUDIO, "CREDITS.md"), "a", newline="\n", encoding="utf-8") as f:
 			f.write(extra_credits)
 	print("built %d cues, %d clips" % (len(manifest), len(credits)))
+	build_meridian()
 
 def write_credits(rows):
 	used = sorted({p for _, p, _ in rows}, key=lambda p: (SOURCES[p][2] != "CC0", SOURCES[p][1].lower(), SOURCES[p][0]))

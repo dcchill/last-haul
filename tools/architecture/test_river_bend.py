@@ -17,6 +17,7 @@ class RiverBend(unittest.TestCase):
             ('vegetation.gd', 'Flora.WILLOW,true', 'Flora.WILLOW,false'),
             ('ellis_strip.gdshader', 'shoulder_mix(', 'texture('),
             ('street_interiors.gd', 'fittings.install', 'house.install'),
+            ('river_fittings.gd', 'stock.parlor.parts(id,dye)', 'stock.legacy.parts(id,dye)'),
         ):
             def substitute(path, *args, **kwargs):
                 text = original(path, *args, **kwargs)
@@ -25,6 +26,13 @@ class RiverBend(unittest.TestCase):
             with self.subTest(script=script), patch.object(Path, 'read_text', substitute):
                 with self.assertRaisesRegex(ValueError,script):
                     bend.source_checks()
+
+    def test_moved_seat(self):
+        plan = json.loads(bend.cameras.LAND.read_text())
+        chair = next(r for r in plan['blocks']['block_163']['furniture'] if r[0]=='armchair')
+        chair[1] += .2
+        with self.assertRaisesRegex(ValueError,'163_.*armchair'):
+            bend.furniture(plan)
 
     def test_raised_low_camera(self):
         original = Path.read_text

@@ -5,6 +5,8 @@ description: Produce and review nonfunctional Last Haul equipment art, game-only
 
 # Last Haul equipment art
 
+For new or revised fictional weapons, apply the [weapon art standard](../last-haul-weapon-art-standard/SKILL.md) before authoring. Use its visual gate before gameplay integration and repeat the comparison on the playable build.
+
 For hard-surface game art, follow the [native Blender workflow](../../../Documentation/AssetProduction/ASSET_PIPELINE.md#native-hard-surfaces) with scenario-blender-expert and scenario-blender-hard-surface. Preserve the project references and importer contracts below. Use local Blender for modeling and inspection. Keep generative services opt-in. Review the single candidate before batch work.
 
 

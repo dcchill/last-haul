@@ -2511,6 +2511,33 @@
   "source": "assets/weapons/m249_para/magazine.glb",
   "visual": "review"
  },
+ "part_mag_meridian": {
+  "bases": [
+   "[X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0)]"
+  ],
+  "case": null,
+  "confidence": "high for transform only",
+  "disposition": "ALTERNATIVE_ANCHOR",
+  "family": "vektor",
+  "finish": [],
+  "min": [
+   -0.0468020662665367,
+   0.0,
+   -0.0151360025629401
+  ],
+  "model": "magazine",
+  "ratios": null,
+  "reference": "authored magazine mesh and mounted frame",
+  "signature": "part_mag_meridian",
+  "size": [
+   0.0936041325330734,
+   0.147978737950325,
+   0.0302720051258802
+  ],
+  "slot": "magazine",
+  "source": "assets/weapons/meridian/magazine.glb",
+  "visual": "review"
+ },
  "part_mag_qbz191": {
   "bases": [
    "[X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0)]"
@@ -2708,6 +2735,60 @@
   ],
   "slot": "muzzle",
   "source": "assets/weapons/mcx/flash_hider.glb",
+  "visual": "review"
+ },
+ "part_meridian_cap": {
+  "bases": [
+   "[X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0)]"
+  ],
+  "case": null,
+  "confidence": "high for transform only",
+  "disposition": "ALTERNATIVE_ANCHOR",
+  "family": "vektor",
+  "finish": [],
+  "min": [
+   -0.0237790048122406,
+   0.0,
+   -0.0153475683182478
+  ],
+  "model": "cap",
+  "ratios": null,
+  "reference": "authored muzzle mesh and mounted frame",
+  "signature": "part_meridian_cap",
+  "size": [
+   0.0475580096244812,
+   0.0306951347738504,
+   0.0306951366364956
+  ],
+  "slot": "muzzle",
+  "source": "assets/weapons/meridian/cap.glb",
+  "visual": "review"
+ },
+ "part_meridian_reflex": {
+  "bases": [
+   "[X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0)]"
+  ],
+  "case": null,
+  "confidence": "high for transform only",
+  "disposition": "ALTERNATIVE_ANCHOR",
+  "family": "vektor",
+  "finish": [],
+  "min": [
+   -0.0408499985933304,
+   0.0,
+   -0.0165378022938967
+  ],
+  "model": "reflex",
+  "ratios": null,
+  "reference": "authored optic mesh and mounted frame",
+  "signature": "part_meridian_reflex",
+  "size": [
+   0.0816999971866608,
+   0.0460099950432777,
+   0.0330756045877934
+  ],
+  "slot": "optic",
+  "source": "assets/weapons/meridian/reflex.glb",
   "visual": "review"
  },
  "part_muzzle_brake": {
@@ -4663,6 +4744,63 @@
   "slot": "primary",
   "source": "assets/weapons/mcx/receiver.glb",
   "visual": "investigate"
+ },
+ "rifle_meridian": {
+  "bases": [
+   "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0)]"
+  ],
+  "case": null,
+  "confidence": "medium",
+  "disposition": "PASS",
+  "family": "vektor",
+  "finish": [],
+  "markers": {
+   "GripL": [
+    0.0,
+    -0.0350000001490116,
+    -0.233999997377396
+   ],
+   "GripR": [
+    0.0,
+    -0.0890000015497208,
+    0.0549999997019768
+   ],
+   "Muzzle": [
+    0.0,
+    0.0,
+    -0.545499980449677
+   ],
+   "Optic/ScopeLens": [
+    0.0,
+    0.060869999229908,
+    -0.0497800037264824
+   ],
+   "Sight": [
+    0.0,
+    0.060869999229908,
+    -0.0430000014603138
+   ]
+  },
+  "min": [
+   -0.0279929991811514,
+   -0.198617279529572,
+   -0.545498013496399
+  ],
+  "model": "meridian",
+  "ratios": [
+   1.0,
+   1.0
+  ],
+  "reference": "LH-rail-1",
+  "signature": "meridian|part_meridian_reflex|part_meridian_cap|part_mag_meridian",
+  "size": [
+   0.0559859983623028,
+   0.271287262439728,
+   0.84783923625946
+  ],
+  "slot": "primary",
+  "source": "assets/weapons/meridian/receiver.glb",
+  "visual": "within tolerance"
  },
  "rifle_parallax": {
   "bases": [

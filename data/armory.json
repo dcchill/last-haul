@@ -470,6 +470,131 @@
         ]
       }
     },
+    "rifle_meridian": {
+      "name": "Vektor PC-9 Meridian",
+      "short": "PC-9",
+      "category": "weapon",
+      "manufacturer": "Vektor",
+      "classification": "Pistol-calibre carbine",
+      "w": 5,
+      "h": 2,
+      "weight": 2.36,
+      "value": 4800,
+      "rarity": "rare",
+      "desc": "Vektor sold this 9 mm carbine to corporate security in 2041. A few went to Eidolon contractors. The tiny inventory stamp is still there. Full auto with a tight grouping and very little kick. Struggles against heavy armor.",
+      "weapon": {
+        "slot": "primary",
+        "caliber": "9mm",
+        "mode": "auto",
+        "rpm": 420,
+        "mag": 30,
+        "damage": 37,
+        "reload": 2.1,
+        "reload_empty": 2.65,
+        "reload_style": "mag",
+        "recoil_v": 0.34,
+        "recoil_h": 0.08,
+        "recoil_recover": 10.0,
+        "spread_hip": 1.65,
+        "spread_ads": 0.06,
+        "spread_move": 1.25,
+        "bloom": 0.03,
+        "ads_time": 0.195,
+        "ads_fov": 55,
+        "noise": 87,
+        "handling": 1.13,
+        "aim_drain": 1.6,
+        "inertia_kg": 2.8,
+        "handling_class": "smg",
+        "model": "meridian",
+        "sound": "meridian",
+        "platform": "vektor",
+        "pose": "rifle_mcx",
+        "reload_pose": "rifle_mcx",
+        "slots": [
+          "optic",
+          "magazine",
+          "muzzle",
+          "under",
+          "cover"
+        ],
+        "factory": {
+          "magazine": "part_mag_meridian",
+          "optic": "part_meridian_reflex",
+          "muzzle": "part_meridian_cap"
+        }
+      }
+    },
+    "part_mag_meridian": {
+      "name": "Meridian 30-round magazine",
+      "short": "PC-9 MAG",
+      "manufacturer": "Vektor",
+      "category": "part",
+      "w": 1,
+      "h": 2,
+      "weight": 0.18,
+      "value": 180,
+      "rarity": "uncommon",
+      "desc": "The white V is stamped near the heel. Holds 30 rounds of 9 mm for the PC-9.",
+      "part": {
+        "platform": "vektor",
+        "slot": "magazine",
+        "model": "magazine",
+        "set": "meridian",
+        "hosts": [
+          "meridian"
+        ],
+        "mods": {},
+        "time": 2.0
+      }
+    },
+    "part_meridian_reflex": {
+      "name": "Vektor Meridian reflex sight",
+      "short": "PC-9 DOT",
+      "manufacturer": "Vektor",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.14,
+      "value": 550,
+      "rarity": "uncommon",
+      "desc": "Low open sight issued with the PC-9. An amber light sits just below the glass.",
+      "part": {
+        "platform": "vektor",
+        "slot": "optic",
+        "model": "reflex",
+        "set": "meridian",
+        "hosts": [
+          "meridian"
+        ],
+        "mods": {},
+        "time": 2.0,
+        "sight": "dot"
+      }
+    },
+    "part_meridian_cap": {
+      "name": "Meridian factory cap",
+      "short": "PC-9 CAP",
+      "manufacturer": "Vektor",
+      "category": "part",
+      "w": 1,
+      "h": 1,
+      "weight": 0.08,
+      "value": 120,
+      "rarity": "uncommon",
+      "desc": "Short graphite cap with a pair of recessed slots on each side.",
+      "part": {
+        "platform": "vektor",
+        "slot": "muzzle",
+        "model": "cap",
+        "set": "meridian",
+        "hosts": [
+          "meridian"
+        ],
+        "mods": {},
+        "time": 2.0
+      }
+    },
     "rifle_slr": {
       "name": "SLR AR-15",
       "short": "SLR",

@@ -35,7 +35,15 @@ func furnish(kind: String, t: Transform3D, solid: bool, remat := "") -> void:
 		_textured[kind].append(t)
 	else:
 		_kit.add_mesh(e.mesh, t, PbrRemat.prop_table(remat if remat != "" else PbrRemat.prop_wear(kind)))
-	if not solid or e.cols.is_empty():
+	furnish_body(kind, t, solid)
+
+## Regional assemblies supply their own display meshes. Keep the same physical
+## prop and ballistic surface as a standard furnishing in building space.
+func furnish_body(kind: String, t: Transform3D, solid: bool) -> void:
+	if not solid:
+		return
+	var e := Props.entry(kind)
+	if e.cols.is_empty():
 		return
 	if not _bodies.has(kind):
 		var b := StaticBody3D.new()

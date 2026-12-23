@@ -3,6 +3,8 @@ import csv
 import json
 import woodlands
 import river_bend
+import regional_furniture
+import regional_pass
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2] / "Documentation/Environment"
@@ -120,3 +122,5 @@ def extend_coverage(rows, structures):
 
     woodlands.extend_coverage(rows, structures)
     river_bend.extend_coverage(rows)
+    regional_furniture.extend_coverage(rows)
+    regional_pass.extend_coverage(rows, structures)

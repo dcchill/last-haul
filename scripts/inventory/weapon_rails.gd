@@ -8,6 +8,7 @@ const BASE := {
 	"rifle_aks74u":{"optic":[-45,91,44,25]},
 	"rifle_m16_service":{"optic":[-64,146,38,62]},
 	"rifle_mcx":{"optic":[-81,298,43.9,68],"under":[139,301,-26,219],"side":[179,301,0,235,24],"cover":[170,298,43.9,226]},
+	"rifle_meridian":{"optic":[-52,215,29.67,30],"under":[193,440,-35.26,257],"cover":[253,419,29.67,336]},
 	"rifle_slr":{"optic":[-64,145,29.8,65],"under":[143,326,-27,230],"side":[279,346,0,312,26],"cover":[164,269,35,216]},
 	"rifle_qbz191":{"optic":[-24,300,44.5,90],"under":[176,362,-20,233],"side":[299,363,5,330,24],"cover":[165,300,44.5,230]},
 	"rifle_qbz97":{"optic":[-113,154,72,42],"under":[86,166,-29,128]},
@@ -50,6 +51,7 @@ const FURNITURE := {
 ## the housing for clearance above an adjacent top rail. Unlisted catalog
 ## parts (including dedicated bipods, hinged optics and trim) use fixed seats.
 const CONTACT := {
+	"part_meridian_reflex":[-28,33,46],
 	"part_slr_bcm":[-25,26], "part_slr_peq15":[-28,28],
 	"part_slr_edc1":[-15,15], "part_slr_peq_edc":[-28,28],
 	"part_ar_sentinel":[-28,28,52], "part_ar_spectre":[-28,28,52],

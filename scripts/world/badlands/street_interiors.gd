@@ -102,7 +102,10 @@ func dress(block) -> void:
 				elif plan.use!="cells":
 					house._reading_light(false,block.home and row[2]>0. and serial%4!=0)
 			"coffee_table":
-				if serial%3==0:
+				# Only the settings without a loose radio or photo have room.
+				if block.home and serial%6==3:
+					fittings.open_book()
+				elif serial%3==0:
 					house._book(Vector3(-.18,.426,0),14,house.accent)
 			"dining_table":
 				if block.home:

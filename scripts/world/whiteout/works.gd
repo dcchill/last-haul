@@ -2,6 +2,7 @@ extends Node3D
 ## Plant yards and connections on the graded survey.
 const Structure := preload("res://scripts/world/whiteout/structure.gd")
 const Shop := preload("res://scripts/world/whiteout/fabrication.gd")
+const PlantDetail := preload("res://scripts/world/whiteout/plant_detail.gd")
 var terrain
 var kit: Structure
 
@@ -32,6 +33,7 @@ func build(zone: Zone) -> void:
 	kit.finish()
 	kit = null
 	if DisplayServer.get_name()!="headless":
+		preload("res://scripts/world/whiteout/windrows.gd").new().build(self,zone)
 		_verges()
 		_trail_wands()
 	for code: String in ["B02","D02","H03","H04"]:
@@ -63,6 +65,25 @@ func _hillside_stair(label: String, profile: Array) -> void:
 			kit.flight(a,b,WIDTH,true)
 		a = b
 
+func _wand(batch: MeshKit, p: Vector3, up: Vector3, road: bool, light: bool) -> void:
+	var base := .53 if road else .35
+	var top := 1.76 if road else 1.37
+	var axis := up.normalized()
+	batch.tube("pbr_rubber",p-up*.16,p+up*base,.054,.037,10)
+	for i in 3:
+		batch.cyl("pbr_rubber",p+up*(base-.036*i),.046,.023,10,axis)
+	batch.tube("metal_galv",p+up*base,p+up*(base+.077),.039,.031,10)
+	batch.tube("paint_orange",p+up*(base+.067),p+up*top,.029,.023,10)
+	for h in ([top-.21,top-.64] if road else [top-.21]):
+		batch.cyl("metal_white",p+up*h,.031,.152,10,axis)
+		for side: int in [-1,1]:
+			batch.cyl("steel_dark",p+up*(h+.082*side),.0315,.012,10,axis)
+	batch.cyl("pbr_rubber",p+up*top,.03,.038,10,axis)
+	if light:
+		batch.cyl("metal_galv",p+up*(top+.026),.056,.025,10,axis)
+		batch.tube("light_amber",p+up*(top+.038),p+up*(top+.11),.054,.05,12)
+		batch.cyl("metal_white",p+up*(top+.11),.051,.011,10,axis)
+
 func _trail_wands() -> void:
 	# Single short poles on the exposed side distinguish the contour trails
 	# from the paired traffic wands. Keep them clear of the road crossings.
@@ -84,19 +105,17 @@ func _trail_wands() -> void:
 					p = other
 				if center.distance_to(Vector2(route.back()[0],route.back()[1]))<9.0:
 					continue
-				markers.tube("rubber",p-Vector3.UP*.16,p+Vector3.UP*.35,.047,.039,6)
-				markers.tube("paint_orange",p+Vector3.UP*.35,p+Vector3.UP*1.37,.035,.028,6)
-				markers.cyl("metal_white",p+Vector3.UP*1.17,.035,.18,6)
+				_wand(markers,p,Vector3.UP,false,false)
 			distance -= length
 			if (i%3==0 or i==route.size()-1) and not markers.is_empty():
-				var section := markers.build_instance(false)
+				var section := markers.build_instance()
 				section.visibility_range_end = 125.0
 				section.visibility_range_end_margin = 8
 				add_child(section)
 				markers = MeshKit.new()
 
 func _verges() -> void:
-	# Flexible 43 mm snow wands pick out the working road in poor light.
+	# Flexible fibreglass snow wands pick out the working road in poor light.
 	# Group short lengths so each road can fall out of view around a bend.
 	for label in terrain.plan.roads:
 		var route: Array = terrain.plan.roads[label]
@@ -118,15 +137,10 @@ func _verges() -> void:
 						continue
 					var p: Vector3 = terrain.ground(loc)
 					var up := Vector3(direction.x*.042,1,direction.y*.042)
-					near.tube("rubber",p-up*.11,p+up*.57,.04,.037,6)
-					near.tube("paint_orange",p+up*.57,p+up*1.76,.024,.018,6)
-					for h in [.86,1.49]:
-						near.cyl("metal_white",p+up*h,.027,.13,6,up.normalized())
-					if index%4==0 and side==1:
-						near.cyl("light_amber",p+up*1.77,.053,.078,8)
+					_wand(near,p,up,true,index%4==0 and side==1)
 			distance-=length
 			if (j%3==0 or j==route.size()-1) and not near.is_empty():
-				var edge := near.build_instance(false)
+				var edge := near.build_instance()
 				edge.visibility_range_end = 137.0
 				edge.visibility_range_end_margin = 8
 				add_child(edge)
@@ -195,6 +209,7 @@ func _dish(p: Vector3, yaw: float) -> void:
 	kit.solid(p+Vector3.UP*4,Vector3(3.2,7,3.2),Vector3.ZERO,"metal")
 	if not kit.visual:
 		return
+	PlantDetail.mast(kit,p)
 	var mk := kit.exterior
 	mk.cyl("metal_galv",p+Vector3.UP*4.4,1.74,6.2,16)
 	mk.cyl("paint_orange",p+Vector3.UP*6.4,1.86,.54,16)
@@ -249,6 +264,7 @@ func _cooler(p: Vector3) -> void:
 	kit.box(kit.exterior,"metal_galv",p+Vector3.UP*4,Vector3(8.4,5.3,8.4))
 	if not kit.visual:
 		return
+	PlantDetail.cooler(kit,p)
 	var mk := kit.exterior
 	mk.cyl("steel_dark",p+Vector3.UP*6.85,3.6,.55,20)
 	for j in 32:
@@ -486,6 +502,7 @@ func _gondola(rope: Vector3, active: bool) -> void:
 	mk.cyl("light_red",p-Vector3.UP*1.44,.09,.14)
 
 func _transformer(p: Vector3) -> void:
+	PlantDetail.bank(kit,p)
 	var body := kit.exterior
 	var trim := kit.intermediate
 	body.box("steel_dark",p+Vector3.UP*3.69,Vector3(6.72,.23,4.78))
@@ -520,6 +537,7 @@ func _transformer(p: Vector3) -> void:
 				a = b
 
 func _receiver(p: Vector3) -> void:
+	PlantDetail.receiver(kit,p)
 	var body := kit.exterior
 	var trim := kit.intermediate
 	body.cyl("metal_galv",p+Vector3.UP*4,3.32,6.6,32)

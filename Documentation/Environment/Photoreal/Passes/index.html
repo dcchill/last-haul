@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul · Blackwater and Borealis</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#101515;color:#f4f0e5;font:16px/1.4 system-ui,sans-serif;--accent:#e1b87c}
+body.winter{--accent:#a4d4ef}main{max-width:1440px;width:min(96%,148vh);margin:auto;padding:22px 0}
+header,nav,footer,.controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:1rem}h1{font-size:1.18rem;font-weight:550;letter-spacing:.04em;margin:.25rem 0}
+small{color:#b6beb8;letter-spacing:.13em;text-transform:uppercase;font-size:.73rem}
+button,select,a{font:inherit;color:inherit;cursor:pointer}button,select{background:#202927;border:1px solid #3e4a48;padding:.48rem .9rem;border-radius:.3rem}
+button:hover,select:hover{border-color:var(--accent)}button[aria-pressed=true]{color:#101515;background:var(--accent);border-color:var(--accent)}
+a{color:var(--accent);text-underline-offset:4px}section{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;--x:38%}
+img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}#old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#cut{position:absolute;top:0;height:100%;left:var(--x);width:2px;background:#fff9;box-shadow:0 0 4px #0007}
+#cut:after{content:'‹  ›';position:absolute;white-space:pre;left:1px;top:50%;transform:translate(-50%,-50%);padding:.52rem .7rem;border-radius:50%;background:#0c1010bd;border:1px solid ivory}
+input{position:absolute;width:100%;height:100%;inset:0;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+section:focus-within{outline:2px solid var(--accent)}.tag{position:absolute;top:12px;border-radius:3px;padding:.3rem .65rem;background:#101515d9;pointer-events:none;font-size:.82rem}
+#before{left:12px}#after{right:12px}.controls{margin-top:.75rem}select{flex:1;min-width:10rem}output{font-variant-numeric:tabular-nums;margin:0 .4rem}footer{justify-content:space-between;color:#aebbb4;font-size:.87rem;margin-top:1rem}
+@media(max-width:660px){.controls select{order:-1;flex-basis:100%}button{padding:.42rem .58rem}small{letter-spacing:.06em}main{width:94%}}
+</style>
+<main>
+<header><div><small>Last Haul &nbsp; / &nbsp; Field review &nbsp; / &nbsp; 23 Dec 2026</small><h1 id="title">Matched gameplay views</h1></div>
+<nav aria-label="Region"><button id="glades">Everglades</button><button id="snow">Whiteout</button></nav></header>
+<section aria-label="Before and after">
+<img id="new" alt="Revised game view"><img id="old" alt="Previous game view"><div id="cut"></div>
+<span class="tag" id="before">Before</span><span class="tag" id="after">After</span>
+<input type="range" step=".1" id="wipe" value="38" aria-label="Reveal previous image">
+</section>
+<div class="controls"><button id="prev" aria-label="Previous view">←</button><button id="next" aria-label="Next view">→</button>
+<output id="count"></output><select id="views" aria-label="Camera">
+<option data-region="Everglades" value="highway">Coast highway</option>
+<option data-region="Everglades" value="west_arm">Cypress ford</option>
+<option data-region="Everglades" value="grove">Palm grove</option>
+<option data-region="Everglades" value="rail">West footbridge</option>
+<option data-region="Everglades" value="fronds">Saw palmetto</option>
+<option data-region="Everglades" value="north_wreck">Roadside sedan</option>
+<option data-region="Everglades" value="grove_low">Understory</option>
+<option data-region="Everglades" value="family_cabin_door">Cabin porch</option>
+<option data-region="Everglades" value="family_cabin_01_kitchen">Family kitchen</option>
+<option data-region="Everglades" value="bait_marina_door">Bait and tackle</option>
+<option data-region="Everglades" value="bait_marina_04_workshop">Boat workshop</option>
+<option data-region="Everglades" value="conservatory_door">Eden conservatory</option>
+<option data-region="Everglades" value="headquarters_00_hall">Eden headquarters</option>
+<option data-region="Everglades" value="bunkhouse_00_break">Crew mess</option>
+<option data-region="Whiteout" value="freight_road_clear">Freight road</option>
+<option data-region="Whiteout" value="spruce_clear">Spruce stand</option>
+<option data-region="Whiteout" value="switchback_edge_clear">Upper switchback</option>
+<option data-region="Whiteout" value="rock_cut_clear">Rock cut</option>
+<option data-region="Whiteout" value="lake_ice_clear">Reservoir ice</option>
+<option data-region="Whiteout" value="research_climb_clear">Research climb</option>
+<option data-region="Whiteout" value="A01_street">Administration</option>
+<option data-region="Whiteout" value="A01_door">Main entrance</option>
+<option data-region="Whiteout" value="A01_lobby">Wayfinding</option>
+<option data-region="Whiteout" value="F01_room">Staff quarters</option>
+<option data-region="Whiteout" value="C02_room">Research lab</option>
+<option data-region="Whiteout" value="D01_street">Process lines</option>
+<option data-region="Whiteout" value="H03_transformer">Transformer yard</option>
+<option data-region="Whiteout" value="B2-04_room">Lower plant room</option>
+</select><button id="left">Before</button><button id="split">Compare</button><button id="right">After</button></div>
+<footer><span>Drag the divider or use the arrow keys. Both frames come from Godot.</span>
+<nav><a id="previous">Open before</a> · <a id="current">Open after</a> · <a id="field">Field record</a></nav></footer>
+<noscript><a href="../Everglades/Pass/comparison.jpg">Everglades</a> · <a href="../Whiteout/Pass/comparison.jpg">Whiteout</a></noscript>
+</main>
+<script>
+const el=id=>document.getElementById(id),pick=el('views'),wipe=el('wipe');
+const records=Array.from(pick.options);
+function move(val){
+ wipe.value=val;
+ document.querySelector('section').style.setProperty('--x',val+'%');
+ el('before').hidden=val<16;
+ el('after').hidden=val>84;
+ el('cut').hidden=val==0||val==100;
+}
+function show(){
+ const option=pick.selectedOptions[0], key=option.value, region=option.dataset.region;
+ el('title').textContent=(region==='Whiteout'?'Borealis':'Blackwater')+' / '+option.text;
+ el('count').textContent=String(pick.selectedIndex+1).padStart(2,'0')+' / '+pick.length;
+ el('field').href='../'+region+'/Pass/README.md';
+ el('previous').href=el('old').src='before/'+key+'.jpg';
+ el('current').href=el('new').src='after/'+key+'.jpg';
+ history.replaceState(null,'','#'+key);
+}
+function choose(region,key){
+ document.body.classList.toggle('winter',region==='Whiteout');
+ for(const id of ['glades','snow'])el(id).setAttribute('aria-pressed',el(id).textContent===region);
+ pick.replaceChildren(...records.filter(item=>item.dataset.region===region));
+ pick.value=key||pick.options[0].value;
+ show();
+}
+function step(n){pick.selectedIndex=(pick.selectedIndex+n+pick.length)%pick.length;show()}
+for(const id of ['glades','snow'])el(id).onclick=()=>choose(el(id).textContent);
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('left').onclick=()=>move(100);el('right').onclick=()=>move(0);el('split').onclick=()=>move(50);
+pick.onchange=show;wipe.oninput=()=>move(+wipe.value);
+document.addEventListener('keydown',event=>{
+ if([pick,wipe].includes(event.target))return;
+ if(event.key==='ArrowLeft')step(-1);
+ if(event.key==='ArrowRight')step(1);
+});
+const requested=records.find(item=>item.value===location.hash.slice(1))||records[0];
+choose(requested.dataset.region,requested.value);
+</script>
+</html>

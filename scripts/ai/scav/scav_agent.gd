@@ -88,6 +88,7 @@ var _look_len := 1.0
 var _freeze_t := 0.0
 var _indoor := false
 var _indoor_t := 0.0
+var _condition_t := 0.0
 
 ## Prepares the body for a record before it enters the tree.
 func setup_agent(owner: Node, raid: Raid, id: int, generation: int, inventory: ScavInventory, pos: Vector3, yaw: float, faction_name: String, squad: String, coat_name: String) -> void:
@@ -120,6 +121,10 @@ func setup_agent(owner: Node, raid: Raid, id: int, generation: int, inventory: S
 
 func _ready() -> void:
 	super._ready()
+	if _model and director is ScavDirector and director.sim:
+		var record: Dictionary = director.sim.inspect(record_id)
+		_model.expression.configure(faction,int(record.get("seed",record_id)),record.get("personality",{}))
+		_condition_t = float(record_id%17)*.052
 	# Sounds go to the director, which forwards them to the native simulation.
 	Stimuli.unregister(self)
 	var legs := BoxShape3D.new()
@@ -199,6 +204,14 @@ func command(c: Dictionary) -> void:
 				_interact_key = 0
 				_report(Ev.INTERACT_FAILED, seq)
 			else:
+				if _model and director is ScavDirector:
+					var container: LootContainer = director.loot_nodes.get(_interact_key)
+					if is_instance_valid(container) and container.prop_mesh:
+						var mesh := container.prop_mesh
+						var bounds := mesh.get_aabb()
+						var local := bounds.get_center()
+						local.y = bounds.end.y
+						_model.interaction.reserve(_model,mesh,Transform3D(Basis.IDENTITY,local),"search",_interact_t)
 				Sfx.play_at("rummage", global_position + Vector3.UP * 0.6, -2.0, 18.0)
 		Cmd.USE_ITEM:
 			_use_kind = int(c.i0)
@@ -228,6 +241,8 @@ func command(c: Dictionary) -> void:
 			_cover_seq = 0
 			_hold_spot = Vector3.INF
 			_interact_key = 0
+			if _model:
+				_model.interaction.cancel()
 			_use_kind = -1
 			_look_t = 0.0
 			_freeze_t = 0.0
@@ -575,7 +590,7 @@ func _hold_new_weapon() -> void:
 	if _model != null and weapon_stack != null:
 		var w := WeaponModels.build_stack(weapon_stack)
 		add_child(w)
-		_model.hold(w)
+		_model.hold(w,weapon_stack)
 		_held_weapon = w
 
 ## Called after the inventory changed outside the body (looting, abstract use).
@@ -672,6 +687,15 @@ func _use(dt: float) -> void:
 func _animate(dt: float) -> void:
 	if _model == null:
 		return
+	_condition_t -= dt
+	if _condition_t<=0 and _model.schedule.level<2 and director is ScavDirector and director.sim:
+		_condition_t = 1.0
+		var record: Dictionary = director.sim.inspect(record_id)
+		if record.has("body"):
+			_model.expression.cold_stress = record.body.cold
+			_model.expression.fatigue = record.psych.fatigue*.01
+			_model.expression.wound = clampf(1.0-record.body.hp/maxf(1,record.body.max_hp),0,1)
+			_model.motion.leg_stress = record.body.legs
 	var aim_direction := Vector3.ZERO
 	if is_instance_valid(_air_lock.candidate):
 		aim_direction = to_local(Rocket.aim_point(_air_lock.candidate))
@@ -701,6 +725,7 @@ func apply_hit(info: DamageInfo, hb: Hitbox) -> Dictionary:
 	var damage: float = info.amount * hb.multiplier
 	damage = Helmet.absorb(helmet_stack, info, damage)
 	hp -= damage
+	_pose_hit(info,damage)
 	_recently_hit_t = 1.5
 	director.agent_damaged(self, damage, _zone_code(hb.zone), info)
 	if hp <= 0.0:
@@ -714,6 +739,7 @@ func apply_damage(info: DamageInfo) -> void:
 	if info.amount > 0:
 		raid_ref.provoke_redline(info.source, self)
 	hp -= info.amount
+	_pose_hit(info,info.amount)
 	_recently_hit_t = 1.5
 	director.agent_damaged(self, info.amount, 0, info)
 	if hp <= 0.0:

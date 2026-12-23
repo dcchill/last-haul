@@ -57,7 +57,10 @@ var _facing_off := 0.0
 var _hip_yaw := 0.0
 var _backpedal := false
 var _feet := preload("res://scripts/player/terrain_feet.gd").new()
-var _lod_time := 0.0
+var schedule := preload("res://scripts/human/schedule.gd").new()
+var seat_pose := preload("res://scripts/human/seated.gd").new()
+var _strain := Vector2.ZERO
+var _shiver_clock := 0.0
 var _near := true
 var _glance := 0.0
 var _was_moving := false
@@ -144,17 +147,20 @@ static func _frame(dir: Vector3, hinge: Vector3) -> Basis:
 
 func _process(dt: float) -> void:
 	if player == null or player.dead:
+		seat_pose.clear()
 		if tissue: tissue.hide()
 		return
+	if player.seated() and not visible:
+		_feet.reset()
+		seat_pose.update(player,dt)
+		return
+	if seat_pose.skin:
+		seat_pose.clear()
 	if player.remote:
-		var cam := get_viewport().get_camera_3d()
-		var dist := cam.global_position.distance_to(player.global_position) if cam else 0.0
-		_near = dist < 16.0
-		_lod_time += dt
-		if _lod_time < (0.1 if dist > 40 else 0.05 if not _near else 0.0):
+		dt = schedule.take(player,dt,player.evacuating!=0 or player.down)
+		if dt<0:
 			return
-		dt = minf(_lod_time, 0.15)
-		_lod_time = 0.0
+		_near = schedule.level<=1
 	update_pose(dt, player.get_global_transform_interpolated().origin)
 
 ## The same rig settles onto its chest. The head rests on one cheek and
@@ -438,14 +444,22 @@ func _solve(s: DPMState, dt: float) -> void:
 		if player.condition and (player.condition.treating or player.condition.accepts_aid) and s.grounded and s.stance==DPMState.Stance.STAND:
 			var brace := (1.0-anim.moving)*(1.0-_crouch)
 			_turns[b] = _turns[b].slerp(hips,brace)
+	# Only thermal physiology and actual limb state drive this addition.
+	var cold := player.thermal.body.shiver if player.thermal else 0.0
+	var heat := player.thermal.body.sweat if player.thermal else 0.0
+	var guard := LimbInjuries.sev(player.survivor.injuries,"torso")
+	_shiver_clock = fposmod(_shiver_clock+dt*45,TAU)
+	_strain = _strain.lerp(Vector2(cold,heat*.035+guard*.07+cold*.06),1-exp(-dt*6))
 	_turn_spine(s, twist, upright, aims)
 	var mid := hips * Vector3(anim.hip.x, 0.0, anim.hip.z)
 	mid.y = anim.hip.y
 	_points[A.HIPS] = mid + _turns[A.HIPS] * (anim.rest[A.HIPS] - anim.hip_mid)
 	_chain(range(1, A.BONES.size()))
 	_fit_legs(hips)
-	if player.orbiting() and _near:
+	if _near:
 		_feet.fit(self, dt)
+	else:
+		_feet.reset()
 	_solve_arms(s, dt, twist)
 	_write_joints()
 
@@ -486,6 +500,9 @@ func _turn_spine(s: DPMState, twist: float, upright: float, aims: bool) -> void:
 	var pitch := clampf(s.camera_pitch, -1.2, 1.2)
 	var aim_pitch := pitch * 0.22 * upright if aims else 0.0
 	var lean := s.lean * upright
+	if _near and not s.swimming:
+		lean.x += sin(_shiver_clock)*_strain.x*.005*upright
+		lean.y += _strain.y*upright
 	if player.orbiting():
 		var grade := -s.ground_normal.dot(s.move_dir)
 		var load_w := clampf(player.burden() / player.carry_limit(), 0.0, 1.0)
